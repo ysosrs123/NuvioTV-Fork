@@ -76,6 +76,10 @@ internal fun PlayerRuntimeController.switchToInternalPlayerEngine(
     reason: String = "manual-switch"
 ) {
     if (currentStreamUrl.isBlank()) return
+    if (targetEngine == InternalPlayerEngine.MVP_PLAYER && clearKeysNeedExoPlayer) {
+        Log.i(PlayerRuntimeController.TAG, "Engine switch to libmpv skipped: ClearKey stream is not DASH or MP4")
+        return
+    }
 
     beginSwitchTraceSession(reason = reason, targetEngine = targetEngine)
     val targetEngineLabel = targetEngineLabel(targetEngine)
@@ -225,7 +229,7 @@ private fun PlayerRuntimeController.captureCurrentAudioSelectionForEngineSwitch(
     sourceEngine: InternalPlayerEngine
 ): PlayerRuntimeController.RememberedTrackSelection? {
     val mpvSelected = if (sourceEngine == InternalPlayerEngine.MVP_PLAYER) {
-        mpvView?.readTrackSnapshot()?.audioTracks?.firstOrNull { it.isSelected }
+        mpvView?.latestTrackSnapshot()?.audioTracks?.firstOrNull { it.isSelected }
     } else {
         null
     }
@@ -301,7 +305,7 @@ private fun PlayerRuntimeController.captureCurrentSubtitleSelectionForEngineSwit
         val languageIndexHint: Int?
     )
 
-    val mpvSnapshot = if (sourceEngine == InternalPlayerEngine.MVP_PLAYER) mpvView?.readTrackSnapshot() else null
+    val mpvSnapshot = if (sourceEngine == InternalPlayerEngine.MVP_PLAYER) mpvView?.latestTrackSnapshot() else null
     logSwitchTrace(
         stage = "capture-subtitle-start",
         message = "sourceEngine=$sourceEngine uiSubtitleCount=${state.subtitleTracks.size} " +

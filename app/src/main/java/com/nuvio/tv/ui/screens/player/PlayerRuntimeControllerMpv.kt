@@ -9,7 +9,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 
 private const val MPV_RESUME_SEEK_TOLERANCE_MS = 1500L
@@ -49,6 +48,7 @@ private fun PlayerRuntimeController.startMpvOnAttachedView(view: NuvioMpvSurface
         view.applyHardwareDecodeMode(mpvHardwareDecodeModeSetting)
         applyMpvDirectDecodeMode(view)
         registerMpvEventRelay(view)
+        view.applyClearKeys(currentClearKeys)
         view.setMedia(currentStreamUrl, currentHeaders)
         val playerInitLine =
             "PLAYER_INIT: engine=MPV host=${currentStreamUrl.safeMpvTraceHost()} " +
@@ -62,9 +62,10 @@ private fun PlayerRuntimeController.startMpvOnAttachedView(view: NuvioMpvSurface
         view.applySubtitleLanguagePreferences(
             preferred = _uiState.value.subtitleStyle.preferredLanguage,
             secondary = _uiState.value.subtitleStyle.secondaryPreferredLanguage,
-            tertiary = _uiState.value.subtitleStyle.tertiaryPreferredLanguage
+            tertiary = _uiState.value.subtitleStyle.tertiaryPreferredLanguage,
+            reselectForNewLoad = true
         )
-        view.applySubtitleStyle(_uiState.value.effectiveSubtitleStyle, _uiState.value.effectiveAssSubtitleStyle)
+        view.applySubtitleStyle(_uiState.value.effectiveSubtitleStyle)
         view.setSubtitleDelayMs(mpvSubtitleDelayMs(_uiState.value.subtitleDelayMs))
         applyMpvPassthroughCodecs(view)
         view.applyBluetoothAudioRoute(currentAudioOutputRoute?.isBluetooth == true)
@@ -190,6 +191,7 @@ private fun PlayerRuntimeController.startMpvPlayback(
             .takeIf { it > 0L }
             ?: (_uiState.value.pendingSeekPosition?.coerceAtLeast(0L) ?: 0L)
         playbackAnalyticsDiagnostics.setStartupStartPosition(initialResumePosition)
+        view.applyClearKeys(currentClearKeys)
         view.setMedia(url, headers, initialResumePosition)
         com.nuvio.tv.core.player.PlaybackMemoryFacts.onMpvStarted(mpvHardwareDecodeModeSetting.name.lowercase())
         val playerInitLine =
@@ -209,9 +211,10 @@ private fun PlayerRuntimeController.startMpvPlayback(
         view.applySubtitleLanguagePreferences(
             preferred = _uiState.value.subtitleStyle.preferredLanguage,
             secondary = _uiState.value.subtitleStyle.secondaryPreferredLanguage,
-            tertiary = _uiState.value.subtitleStyle.tertiaryPreferredLanguage
+            tertiary = _uiState.value.subtitleStyle.tertiaryPreferredLanguage,
+            reselectForNewLoad = true
         )
-        view.applySubtitleStyle(_uiState.value.effectiveSubtitleStyle, _uiState.value.effectiveAssSubtitleStyle)
+        view.applySubtitleStyle(_uiState.value.effectiveSubtitleStyle)
         view.setSubtitleDelayMs(mpvSubtitleDelayMs(_uiState.value.subtitleDelayMs))
         applyMpvPassthroughCodecs(view)
         view.applyBluetoothAudioRoute(currentAudioOutputRoute?.isBluetooth == true)
@@ -295,20 +298,53 @@ private fun PlayerRuntimeController.waitForMpvRelease(
     stillWanted: () -> Boolean,
     start: () -> Unit
 ): Boolean {
+    // MPV's hardware decoding asks for the same decoder a film that just closed may still be releasing.
+    val codecs = com.nuvio.tv.core.player.VideoCodecReleaseGate.shared
+    if (codecs.pendingCount() > 0) {
+        scope.launch {
+            withContext(kotlinx.coroutines.Dispatchers.IO) { codecs.awaitPending(who = "mpv") }
+            if (!stillWanted()) return@launch
+            if (!waitForMpvWorker(view, allowEngineFailover, stillWanted, start)) start()
+        }
+        return true
+    }
+    return waitForMpvWorker(view, allowEngineFailover, stillWanted, start)
+}
+
+private fun PlayerRuntimeController.waitForMpvWorker(
+    view: NuvioMpvSurfaceView,
+    allowEngineFailover: Boolean,
+    stillWanted: () -> Boolean,
+    start: () -> Unit
+): Boolean {
     val worker = MpvWorker.shared
     if (view.isMpvLoaded || !worker.isBusy) return false
+    if (worker.stillHung) {
+        failMpvStartBehindHungRelease(allowEngineFailover, waitedMs = 0L)
+        return true
+    }
     scope.launch {
-        val released = withTimeoutOrNull(MPV_RELEASE_WAIT_MS) { worker.awaitIdleSuspending() } != null
+        val released = worker.awaitIdleSuspending(MPV_RELEASE_WAIT_MS)
         if (!stillWanted()) return@launch
-        if (released) start() else failMpvStartBehindHungRelease(allowEngineFailover)
+        if (released) {
+            start()
+        } else {
+            worker.noteHungRelease()
+            failMpvStartBehindHungRelease(allowEngineFailover, waitedMs = MPV_RELEASE_WAIT_MS)
+        }
     }
     return true
 }
 
 /** The last MPV player never finished closing, so a new one cannot start: ExoPlayer takes over, or the error shows. */
-private fun PlayerRuntimeController.failMpvStartBehindHungRelease(allowEngineFailover: Boolean) {
-    Log.w(PlayerRuntimeController.TAG, "MPV_RELEASE_HUNG: previous libmpv still closing after ${MPV_RELEASE_WAIT_MS}ms")
-    playbackAnalyticsDiagnostics.recordRawEventLine("MPV_RELEASE_HUNG: waitedMs=$MPV_RELEASE_WAIT_MS")
+private fun PlayerRuntimeController.failMpvStartBehindHungRelease(allowEngineFailover: Boolean, waitedMs: Long) {
+    val workerBusy = MpvWorker.shared.isBusy
+    Log.w(
+        PlayerRuntimeController.TAG,
+        "MPV_RELEASE_HUNG: previous libmpv still closing waitedMs=$waitedMs workerBusy=$workerBusy" +
+            if (waitedMs == 0L) " (an earlier start already gave up on it)" else ""
+    )
+    playbackAnalyticsDiagnostics.recordRawEventLine("MPV_RELEASE_HUNG: waitedMs=$waitedMs workerBusy=$workerBusy")
     val explanation = context.getString(com.nuvio.tv.R.string.player_error_mpv_playback_failed)
     if (maybeAutoSwitchInternalPlayerOnStartupError(detailedError = explanation, allowEngineFailover = allowEngineFailover)) return
     cancelNextEpisodeAutoPlayOnFatalError()
@@ -390,9 +426,9 @@ internal fun PlayerRuntimeController.releaseForBackground(atPause: Boolean = fal
     emitPauseScrobbleForCurrentProgress()
     pendingBackgroundCrashRecovery = true
     errorRetryJob?.cancel()
-    val stopTrim = (_loadControl as? com.nuvio.tv.core.player.BufferBudgetControl)?.stopTrim
-    stopTrim?.trimUntilEmpty()
-    releasePlayer(flushPlaybackState = false)
+    // The same off-screen-thread close as leaving the player (Home, the box going to sleep), and the buffer
+    // is freed once the player has let go of it instead of while it is still playing into it.
+    releasePlayer(flushPlaybackState = false, trimBufferInBackground = true, leavingApp = true)
 }
 
 /**
@@ -475,6 +511,11 @@ internal fun PlayerRuntimeController.markMpvTracksStale() {
     mpvTrackRefreshGate.markStale()
 }
 
+/** Makes the next progress tick re-read mpv chapters. Safe to call from any thread. */
+internal fun PlayerRuntimeController.markMpvChaptersStale() {
+    mpvChapterRefreshGate.markStale()
+}
+
 /**
  * Progress-tick entry point. Reading the track list costs about a dozen synchronous mpv property
  * reads per track on the main thread, so the tick only re-reads it after mpv reports a
@@ -516,6 +557,48 @@ private fun PlayerRuntimeController.followMpvAudioOutput() {
     }
 }
 
+/**
+ * Reads mpv's chapters off the main thread after mpv reports a chapter-list change, the first frame
+ * or the chapters switch turned on. Waits while mpv still reports the outgoing file, so a next
+ * episode loaded in place never gets the previous episode's chapters.
+ */
+internal fun PlayerRuntimeController.updateMpvChaptersOnTick() {
+    if (!isUsingMpvEngine() || mpvTrackRefreshInProgress) return
+    if (!mpvChapterRefreshGate.isStale) return
+    if (!chaptersEnabled && !skipIntroEnabled) return
+    val view = mpvView ?: return
+    val read = shouldReadMpvChapters(
+        fromRequestedMedia = view.isPositionFromRequestedMedia(),
+        chaptersStreamUrl = mpvChaptersStreamUrl,
+        currentStreamUrl = currentStreamUrl,
+        hasSkipDetectionChapters = skipDetectionChapters.isNotEmpty(),
+        showChapters = chaptersEnabled,
+        hasUiChapters = mpvChapters.isNotEmpty()
+    )
+    if (!read) {
+        if (view.isPositionFromRequestedMedia()) {
+            mpvChapterRefreshGate.onRefreshStarted()
+            refreshMpvChapters(emptyList())
+        }
+        return
+    }
+    mpvChapterRefreshGate.onRefreshStarted()
+    val streamUrlAtRefresh = currentStreamUrl
+    val generation = view.coreGeneration
+    scope.launch {
+        val chapters = try {
+            withContext(MpvWorker.shared.dispatcher) { view.readChapters(generation) }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Throwable) {
+            Log.w(PlayerRuntimeController.TAG, "Failed to read MPV chapters: ${error.message}")
+            return@launch
+        }
+        if (!isUsingMpvEngine() || mpvView !== view || currentStreamUrl != streamUrlAtRefresh) return@launch
+        refreshMpvChapters(chapters)
+    }
+}
+
 /** mpv only reports the video transfer once it has decoded video params, so this is re-read each tick. */
 private fun PlayerRuntimeController.updateMpvHdrVideoState() {
     if (!isUsingMpvEngine()) return
@@ -541,11 +624,12 @@ internal fun PlayerRuntimeController.updateMpvAvailableTracks() {
     mpvTrackRefreshInProgress = true
     mpvTrackRefreshJob = scope.launch {
         try {
-            val wantChapters = chaptersEnabled || skipIntroEnabled
-            val generation = view.coreGeneration
+            val wantChapters = (chaptersEnabled || skipIntroEnabled) && view.isPositionFromRequestedMedia()
+            if (!wantChapters) markMpvChaptersStale()
+            val token = view.mediaToken()
             // Track reads wait on mpv's core, which a stalled stream can hold for seconds.
             val (snapshot, chapters) = withContext(MpvWorker.shared.dispatcher) {
-                view.readTrackSnapshot(generation) to if (wantChapters) view.readChapters(generation) else emptyList()
+                view.readTrackSnapshot(token) to if (wantChapters) view.readChapters(token.core) else emptyList()
             }
             if (!isUsingMpvEngine() || mpvView !== view || currentStreamUrl != streamUrlAtRefresh) return@launch
             applyMpvTrackSnapshot(snapshot)

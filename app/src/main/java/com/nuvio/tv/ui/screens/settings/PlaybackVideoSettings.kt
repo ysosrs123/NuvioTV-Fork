@@ -56,6 +56,7 @@ import kotlinx.coroutines.withContext
 internal fun PlaybackVideoSection(
     settings: PlayerSettings,
     transparentLetterbox: Boolean,
+    zeroDoviLevel5: Boolean,
     onUpdate: PlaybackSettingsUpdate,
     onOpenDialog: (PlaybackDialog) -> Unit
 ) {
@@ -167,6 +168,13 @@ internal fun PlaybackVideoSection(
                 enabled = enabled
             )
         }
+        SettingsToggleRow(
+            title = stringResource(R.string.audio_zero_dovi_l5_title),
+            subtitle = stringResource(R.string.audio_zero_dovi_l5_sub),
+            checked = zeroDoviLevel5,
+            onToggle = { onUpdate { setZeroDoviLevel5(!zeroDoviLevel5) } },
+            enabled = enabled
+        )
         SettingsToggleRow(
             title = stringResource(R.string.audio_strip_hdr10plus_title),
             subtitle = stringResource(R.string.audio_strip_hdr10plus_sub),

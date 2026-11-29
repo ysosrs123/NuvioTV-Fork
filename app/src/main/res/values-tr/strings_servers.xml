@@ -148,7 +148,7 @@
     <string name="silo_code_waiting">Onay bekleniyor · kodun geçerlilik süresi: %1$s</string>
     <string name="silo_code_opened">Telefonunuzda açıldı. Girişi orada tamamlayın.</string>
     <string name="silo_code_denied">Giriş reddedildi veya geri çekildi. Tekrar denemek için yeni kod alın.</string>
-    <string name="silo_code_unavailable">Bu sunucu kodla girişi desteklemiyor.</string>
+    <string name="silo_code_unavailable">Bu sunucu kodla girişi sunmuyor.</string>
     <string name="silo_code_failed">Sunucudan kod alınamadı.</string>
     <string name="silo_code_qr">Silo\'ya giriş için QR kodu</string>
     <string name="silo_network_known">Sunucunuz bu TV\'yi Tailscale üzerinden tanıyor.</string>
@@ -185,7 +185,7 @@
     <string name="plex_servers_subtitle">%1$s olarak giriş yapıldı. Bu sunucular Plex hesabınızda.</string>
     <string name="plex_servers_none">Bu Plex hesabında Plex Media Server yok.</string>
     <string name="plex_servers_later">Daha sonra aynı yolla başka bir Plex sunucusu ekleyebilirsiniz.</string>
-    <string name="plex_server_owned">Sizin sunucunuz</string>
+    <string name="plex_server_owned">Sunucunuz</string>
     <string name="plex_server_shared">Sizinle paylaşıldı</string>
     <string name="plex_reach_local">Ev ağı</string>
     <string name="plex_reach_remote">İnternet</string>

@@ -84,8 +84,6 @@ internal fun ModernSidebarBlurPanel(
     sidebarLabelAlpha: Float,
     sidebarIconScale: Float,
     sidebarExpandProgress: () -> Float,
-    isSidebarExpanded: Boolean,
-    sidebarCollapsePending: Boolean,
     blurEnabled: Boolean,
     sidebarHazeState: HazeState,
     panelShape: RoundedCornerShape,
@@ -105,10 +103,7 @@ internal fun ModernSidebarBlurPanel(
     // Reading its progress in composition would rebuild the panel every frame.
     val delayedBlurProgress = if (v2Glass != null) 1f else
         ((sidebarExpandProgress() - 0.34f) / 0.66f).coerceIn(0f, 1f)
-    val showPanelBlur = blurEnabled &&
-        isSidebarExpanded &&
-        !sidebarCollapsePending &&
-        delayedBlurProgress > 0f
+    val showPanelBlur = blurEnabled && delayedBlurProgress > 0f
     val expandedPanelBlurModifier = if (showPanelBlur && v2Glass == null) {
         Modifier.hazeEffect(state = sidebarHazeState) {
             blurRadius = if (v2Glass != null) v2Glass.blurRadiusDp.dp else NuvioTheme.effects.blurPanel * delayedBlurProgress

@@ -10,7 +10,26 @@ import kotlinx.coroutines.launch
 internal fun PlayerRuntimeController.applyChaptersEnabled(enabled: Boolean) {
     if (enabled == chaptersEnabled) return
     chaptersEnabled = enabled
+    if (enabled && isUsingMpvEngine()) markMpvChaptersStale()
     refreshChapters()
+}
+
+internal fun shouldReadMpvChapters(
+    fromRequestedMedia: Boolean,
+    chaptersStreamUrl: String?,
+    currentStreamUrl: String,
+    hasSkipDetectionChapters: Boolean,
+    showChapters: Boolean,
+    hasUiChapters: Boolean
+): Boolean {
+    if (!fromRequestedMedia) return false
+    if (chaptersStreamUrl == currentStreamUrl &&
+        hasSkipDetectionChapters &&
+        (!showChapters || hasUiChapters)
+    ) {
+        return false
+    }
+    return true
 }
 
 /** The file's own chapters, else the media server's named chapters for the title. */
@@ -157,6 +176,7 @@ internal fun PlayerRuntimeController.recomputeChapterSkipIntervalsIfNeeded() {
 }
 
 internal fun PlayerRuntimeController.clearChapterSkipState() {
+    mpvChaptersStreamUrl = null
     skipDetectionChapters = emptyList()
     chapterSkipIntervals = emptyList()
     skipChaptersComputedForDuration = 0L

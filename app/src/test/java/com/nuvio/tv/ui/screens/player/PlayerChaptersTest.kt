@@ -165,4 +165,84 @@ class PlayerChaptersTest {
             PlayerChapters.fromMpv(mpv)
         )
     }
+
+    @Test
+    fun `mpv chapters are not read while mpv still reports outgoing media`() {
+        assertFalse(
+            shouldReadMpvChapters(
+                fromRequestedMedia = false,
+                chaptersStreamUrl = null,
+                currentStreamUrl = "https://cdn.example/ep2.mkv",
+                hasSkipDetectionChapters = false,
+                showChapters = true,
+                hasUiChapters = false
+            )
+        )
+    }
+
+    @Test
+    fun `mpv chapters are read when stream url changes`() {
+        assertTrue(
+            shouldReadMpvChapters(
+                fromRequestedMedia = true,
+                chaptersStreamUrl = "https://cdn.example/ep1.mkv",
+                currentStreamUrl = "https://cdn.example/ep2.mkv",
+                hasSkipDetectionChapters = true,
+                showChapters = true,
+                hasUiChapters = true
+            )
+        )
+    }
+
+    @Test
+    fun `mpv chapters are retried when previous read returned empty`() {
+        assertTrue(
+            shouldReadMpvChapters(
+                fromRequestedMedia = true,
+                chaptersStreamUrl = "https://cdn.example/ep2.mkv",
+                currentStreamUrl = "https://cdn.example/ep2.mkv",
+                hasSkipDetectionChapters = false,
+                showChapters = true,
+                hasUiChapters = false
+            )
+        )
+    }
+
+    @Test
+    fun `mpv chapters are read when chapters ui is enabled mid-stream`() {
+        assertTrue(
+            shouldReadMpvChapters(
+                fromRequestedMedia = true,
+                chaptersStreamUrl = "https://cdn.example/ep2.mkv",
+                currentStreamUrl = "https://cdn.example/ep2.mkv",
+                hasSkipDetectionChapters = true,
+                showChapters = true,
+                hasUiChapters = false
+            )
+        )
+    }
+
+    @Test
+    fun `mpv chapters are skipped once already read for current stream`() {
+        assertFalse(
+            shouldReadMpvChapters(
+                fromRequestedMedia = true,
+                chaptersStreamUrl = "https://cdn.example/ep2.mkv",
+                currentStreamUrl = "https://cdn.example/ep2.mkv",
+                hasSkipDetectionChapters = true,
+                showChapters = false,
+                hasUiChapters = false
+            )
+        )
+        assertFalse(
+            shouldReadMpvChapters(
+                fromRequestedMedia = true,
+                chaptersStreamUrl = "https://cdn.example/ep2.mkv",
+                currentStreamUrl = "https://cdn.example/ep2.mkv",
+                hasSkipDetectionChapters = true,
+                showChapters = true,
+                hasUiChapters = true
+            )
+        )
+    }
 }

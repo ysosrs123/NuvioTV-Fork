@@ -34,6 +34,12 @@ import com.nuvio.tv.data.local.RemoteButtonMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.runtime.withFrameNanos
 
 @Composable
 fun PlaybackSettingsScreen(
@@ -50,6 +56,8 @@ fun PlaybackSettingsScreen(
     }
 }
 
+private const val PLAYBACK_ENTRY_FOCUS_FRAMES = 10
+
 @Composable
 fun PlaybackSettingsContent(
     viewModel: PlaybackSettingsViewModel = hiltViewModel(),
@@ -57,9 +65,22 @@ fun PlaybackSettingsContent(
     onOpenConnectedServices: (() -> Unit)? = null,
     returnToQualityRules: Boolean = false
 ) {
-    val playerSettings by viewModel.playerSettings.collectAsStateWithLifecycle(initialValue = PlayerSettings())
+    val loadedSettings by viewModel.playerSettings.collectAsStateWithLifecycle(initialValue = null)
+    val playerSettings = loadedSettings ?: PlayerSettings()
+    // The sections wait for the saved settings, so they never show defaults first; a holder keeps the
+    // page's entry focus until then and hands it on.
+    var entryPending by remember { mutableStateOf(false) }
+    LaunchedEffect(loadedSettings != null) {
+        if (loadedSettings == null || !entryPending) return@LaunchedEffect
+        entryPending = false
+        repeat(PLAYBACK_ENTRY_FOCUS_FRAMES) {
+            withFrameNanos { }
+            if (runCatching { initialFocusRequester?.requestFocus() == true }.getOrDefault(false)) return@LaunchedEffect
+        }
+    }
     val transparentLetterbox by viewModel.transparentLetterbox.collectAsStateWithLifecycle(initialValue = false)
     val remoteButtons by viewModel.remoteButtons.collectAsStateWithLifecycle(initialValue = RemoteButtonMap.DEFAULT)
+    val zeroDoviLevel5 by viewModel.zeroDoviLevel5.collectAsStateWithLifecycle(initialValue = false)
     val releaseDecoderOnBackground by viewModel.releaseDecoderOnBackground.collectAsStateWithLifecycle(initialValue = false)
     val torrentSettings by viewModel.torrentSettingsFlow.collectAsStateWithLifecycle(initialValue = TorrentSettingsData())
     val torrentCacheState by viewModel.torrentCacheState.collectAsStateWithLifecycle()
@@ -140,11 +161,16 @@ fun PlaybackSettingsContent(
                 .fillMaxWidth()
                 .weight(1f)
         ) {
-            PlaybackSettingsSections(
+            if (loadedSettings == null) {
+                if (initialFocusRequester != null) {
+                    SettingsEntryHolder(initialFocusRequester) { entryPending = it }
+                }
+            } else PlaybackSettingsSections(
                 playerSettings = playerSettings,
                 p2p = p2p,
                 transparentLetterbox = transparentLetterbox,
                 remoteButtons = remoteButtons,
+                zeroDoviLevel5 = zeroDoviLevel5,
                 releaseDecoderOnBackground = releaseDecoderOnBackground,
                 onUpdate = onUpdate,
                 onOpenDialog = { openDialog = it },

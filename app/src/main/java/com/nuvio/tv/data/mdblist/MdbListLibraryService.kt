@@ -9,11 +9,14 @@ import com.nuvio.tv.domain.model.LibraryEntryInput
 import com.nuvio.tv.domain.model.ListMembershipChanges
 import com.nuvio.tv.domain.model.ListMembershipSnapshot
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
@@ -25,7 +28,8 @@ class MdbListLibraryService(
     auth: MdbListAuthStore,
     activeProfileId: StateFlow<Int>,
     private val coroutineScope: CoroutineScope,
-    private val now: () -> Long = System::currentTimeMillis
+    private val now: () -> Long = System::currentTimeMillis,
+    projectionDispatcher: CoroutineDispatcher = Dispatchers.Default
 ) {
     private val writer = MdbListLibraryWriter(api, sync, now)
     val listManager: TrackingListManager = writer
@@ -38,10 +42,16 @@ class MdbListLibraryService(
         }
     }.distinctUntilChanged()
     private val snapshots = allSnapshots.onEach { refreshAsync() }
+    private val projectionLock = Any()
+    @Volatile
+    private var cachedProjection: CachedProjection? = null
+
+    // Every membership observer (each detail screen observes two) and the library items share one
+    // projection per snapshot and pending writes, built off the main thread: it walks every item of
+    // every visible list.
     private val projection = combine(snapshots, writer.pendingWrites) { library, _ ->
-        val writes = writer.pendingWrites(runCatching { sync.currentScope() }.getOrNull())
-        MdbListLibraryProjection((library ?: MdbListLibrarySnapshot()).withWrites(writes).visible())
-    }
+        projectionOf(library, writer.pendingWrites(runCatching { sync.currentScope() }.getOrNull()))
+    }.flowOn(projectionDispatcher)
 
     /** Every list that can be hidden, with whether it is shown in the library, for MDBList settings. */
     val listOptions = allSnapshots.map { it?.listOptions().orEmpty() }.distinctUntilChanged()
@@ -53,6 +63,22 @@ class MdbListLibraryService(
     }.distinctUntilChanged()
 
     fun observeMembership(id: String, type: String) = projection.map { it.membership(id, type) }.distinctUntilChanged()
+
+    private fun projectionOf(
+        library: MdbListLibrarySnapshot?,
+        writes: List<MdbListMembershipWrite>
+    ): MdbListLibraryProjection {
+        if (library == null) {
+            cachedProjection = null
+            return MdbListLibraryProjection(MdbListLibrarySnapshot().withWrites(writes).visible())
+        }
+        cachedProjection?.takeIf { it.library === library && it.writes == writes }?.let { return it.projection }
+        return synchronized(projectionLock) {
+            cachedProjection?.takeIf { it.library === library && it.writes == writes }?.projection
+                ?: MdbListLibraryProjection(library.withWrites(writes).visible())
+                    .also { cachedProjection = CachedProjection(library, writes, it) }
+        }
+    }
 
     suspend fun getMembershipSnapshot(input: LibraryEntryInput): ListMembershipSnapshot {
         val scope = sync.currentScope()
@@ -167,6 +193,12 @@ class MdbListLibraryService(
     private companion object {
         const val TAG = "MdbListLibrary"
     }
+
+    private class CachedProjection(
+        val library: MdbListLibrarySnapshot,
+        val writes: List<MdbListMembershipWrite>,
+        val projection: MdbListLibraryProjection
+    )
 
     private data class LibraryLoadState(
         val scope: MdbListAuthScope? = null,

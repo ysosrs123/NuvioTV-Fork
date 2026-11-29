@@ -439,16 +439,6 @@ class MetaRepositoryImpl @Inject constructor(
         val fromTitlePage = currentCaller() == TITLE_PAGE_META_CALLER
         val flightKey = "$cacheKey|$addonSet" + if (fromTitlePage) "|$TITLE_PAGE_META_CALLER" else ""
 
-        // Joining a lookup that is already running shares its outcome, failures included.
-        // Running the loop again after a shared failure doubled the requests to an addon that
-        // was already struggling.
-        inFlightAddonMeta[flightKey]?.let { existingDeferred ->
-            noteJoined(existingDeferred, currentCaller())
-            emit(lookupOutcome(existingDeferred.await(), type.trim(), id))
-            return@flow
-        }
-
-        emit(NetworkResult.Loading)
         val caller = currentCaller()
 
         val requestedType = type.trim()
@@ -496,6 +486,28 @@ class MetaRepositoryImpl @Inject constructor(
                 }
             }
         }
+
+        val topCandidateAddon = prioritizedCandidates.firstOrNull()?.first
+        if (sourceAddonBaseUrl != null && topCandidateAddon != null &&
+            normalizedAddonKey(topCandidateAddon.baseUrl) == normalizedAddonKey(sourceAddonBaseUrl)
+        ) {
+            emit(NetworkResult.Error("Source addon sufficient", NetworkResult.SOURCE_SUFFICIENT_CODE))
+            return@flow
+        }
+
+        // Joining a lookup that is already running shares its outcome, failures included.
+        // Running the loop again after a shared failure doubled the requests to an addon that
+        // was already struggling. Only "the source addon is enough" belongs to the caller that has one.
+        inFlightAddonMeta[flightKey]?.let { existingDeferred ->
+            noteJoined(existingDeferred, caller)
+            val joined = existingDeferred.await()
+            if (joined !is MetaLookupResult.SourceSufficient || sourceAddonBaseUrl != null) {
+                emit(lookupOutcome(joined, requestedType, id))
+                return@flow
+            }
+        }
+
+        emit(NetworkResult.Loading)
 
         if (prioritizedCandidates.isEmpty()) {
             // Last resort, in this order: addons with meta whose idPrefixes match, addons with a catalog of this

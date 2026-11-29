@@ -52,6 +52,7 @@ internal fun PlaybackSettingsSections(
     playerSettings: PlayerSettings,
     p2p: P2pSettingsUi,
     transparentLetterbox: Boolean,
+    zeroDoviLevel5: Boolean,
     releaseDecoderOnBackground: Boolean,
     onUpdate: PlaybackSettingsUpdate,
     onOpenDialog: (PlaybackDialog) -> Unit,
@@ -63,7 +64,7 @@ internal fun PlaybackSettingsSections(
     onShowControlLayoutEditor: (() -> Unit)? = null,
     returnToQualityRules: Boolean = false
 ) {
-    val sections = visiblePlaybackSections(playerSettings)
+    val sections = remember(playerSettings.usesExoPlayerEngine) { visiblePlaybackSections(playerSettings) }
     var expandedSections by rememberSaveable {
         mutableStateOf(
             if (returnToQualityRules) listOf(PlaybackSection.STREAM_SELECTION.name) else emptyList()
@@ -108,6 +109,7 @@ internal fun PlaybackSettingsSections(
                         p2p = p2p,
                         transparentLetterbox = transparentLetterbox,
                         remoteButtons = remoteButtons,
+                        zeroDoviLevel5 = zeroDoviLevel5,
                         releaseDecoderOnBackground = releaseDecoderOnBackground,
                         onUpdate = onUpdate,
                         onOpenDialog = onOpenDialog,
@@ -131,6 +133,7 @@ private fun PlaybackSectionContent(
     p2p: P2pSettingsUi,
     transparentLetterbox: Boolean,
     remoteButtons: RemoteButtonMap,
+    zeroDoviLevel5: Boolean,
     releaseDecoderOnBackground: Boolean,
     onUpdate: PlaybackSettingsUpdate,
     onOpenDialog: (PlaybackDialog) -> Unit,
@@ -173,7 +176,7 @@ private fun PlaybackSectionContent(
         }
         PlaybackSection.AUDIO -> PlaybackAudioSection(playerSettings, onUpdate, onOpenDialog)
         PlaybackSection.SUBTITLES -> PlaybackSubtitlesSection(playerSettings, onUpdate, onOpenDialog)
-        PlaybackSection.VIDEO -> PlaybackVideoSection(playerSettings, transparentLetterbox, onUpdate, onOpenDialog)
+        PlaybackSection.VIDEO -> PlaybackVideoSection(playerSettings, transparentLetterbox, zeroDoviLevel5, onUpdate, onOpenDialog)
         PlaybackSection.BUFFER_NETWORK -> PlaybackBufferNetworkSection(playerSettings, onUpdate, onMemorySettingChanged)
         PlaybackSection.P2P -> PlaybackP2pSection(p2p, onUpdate, onOpenDialog, onClearTorrentCache)
     }
@@ -187,13 +190,13 @@ private fun PlaybackThumbnailRows(
     val context = LocalContext.current
     val internalPlayer = settings.playerPreference != PlayerPreference.EXTERNAL
     // Null until the store has answered: the rows below are not greyed out for that first frame.
-    val seekThumbModeRead by SeekThumbnailPreferences.modeFlow(context)
+    val seekThumbModeRead by remember(context) { SeekThumbnailPreferences.modeFlow(context) }
         .collectAsState<SeekThumbMode, SeekThumbMode?>(initial = null)
     val seekThumbsOn = seekThumbModeRead != SeekThumbMode.OFF
-    val seekThumbPrepareRead by SeekThumbnailPreferences.prepareModeFlow(context)
+    val seekThumbPrepareRead by remember(context) { SeekThumbnailPreferences.prepareModeFlow(context) }
         .collectAsState<ThumbPrepareMode, ThumbPrepareMode?>(initial = null)
     val seekThumbPrepare = seekThumbPrepareRead ?: ThumbPrepareMode.OFF
-    val seekThumbHardware by SeekThumbnailPreferences.hardwareFlow(context).collectAsState(initial = true)
+    val seekThumbHardware by remember(context) { SeekThumbnailPreferences.hardwareFlow(context) }.collectAsState(initial = true)
     var seekThumbStoredBytes by remember { mutableStateOf(-1L) }
     val seekThumbScope = rememberCoroutineScope()
     var showClearSeekThumbs by remember { mutableStateOf(false) }

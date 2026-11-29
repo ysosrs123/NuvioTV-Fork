@@ -184,7 +184,7 @@
     <string name="plex_servers_none">Δεν υπάρχει Plex Media Server σε αυτόν τον λογαριασμό Plex.</string>
     <string name="plex_servers_later">Μπορείτε να προσθέσετε άλλον διακομιστή Plex αργότερα με τον ίδιο τρόπο.</string>
     <string name="plex_server_owned">Ο διακομιστής σας</string>
-    <string name="plex_server_shared">Κοινόχρηστος με εσάς</string>
+    <string name="plex_server_shared">Κοινόχρηστος σε εσάς</string>
     <string name="plex_reach_local">Οικιακό δίκτυο</string>
     <string name="plex_reach_remote">Διαδίκτυο</string>
     <string name="plex_reach_relay">Μόνο Relay</string>
