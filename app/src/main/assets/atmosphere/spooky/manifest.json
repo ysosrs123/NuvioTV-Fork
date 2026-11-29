@@ -1,0 +1,339 @@
+{
+ "theme": "spooky",
+ "atlas": "atlas.webp",
+ "atlasSize": [
+  512,
+  512
+ ],
+ "atlasBytesInMemory": 1048576,
+ "stageDp": [
+  960,
+  540
+ ],
+ "pxPerDpAt1080p": 2,
+ "notes": [
+  "bat*: flat silhouettes; bats.json holds the same outlines as path data in a -1..1 box (half a wingspan = 1, y down).",
+  "fog*: stretched 4x; they hold only low detail. Two layers of two or three tiles each, scrolling at different speeds.",
+  "web: anchor is the screen's top right corner.",
+  "All sprites are straight (non-premultiplied) alpha with colour kept under transparent pixels."
+ ],
+ "sprites": [
+  {
+   "name": "fog0",
+   "rect": [
+    2,
+    2,
+    128,
+    64
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    520,
+    150
+   ],
+   "layer": "fog",
+   "blend": "normal",
+   "sizeIs": "[width, height]"
+  },
+  {
+   "name": "fog1",
+   "rect": [
+    132,
+    2,
+    128,
+    64
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    520,
+    150
+   ],
+   "layer": "fog",
+   "blend": "normal",
+   "sizeIs": "[width, height]"
+  },
+  {
+   "name": "fog2",
+   "rect": [
+    262,
+    2,
+    128,
+    64
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    520,
+    150
+   ],
+   "layer": "fog",
+   "blend": "normal",
+   "sizeIs": "[width, height]"
+  },
+  {
+   "name": "bat0",
+   "rect": [
+    2,
+    68,
+    80,
+    72
+   ],
+   "anchor": [
+    0.5,
+    0.56
+   ],
+   "sizeDp": [
+    30,
+    58
+   ],
+   "layer": "mid",
+   "blend": "normal",
+   "sizeIs": "width"
+  },
+  {
+   "name": "bat1",
+   "rect": [
+    84,
+    68,
+    80,
+    72
+   ],
+   "anchor": [
+    0.5,
+    0.56
+   ],
+   "sizeDp": [
+    30,
+    58
+   ],
+   "layer": "mid",
+   "blend": "normal",
+   "sizeIs": "width"
+  },
+  {
+   "name": "bat2",
+   "rect": [
+    166,
+    68,
+    80,
+    72
+   ],
+   "anchor": [
+    0.5,
+    0.56
+   ],
+   "sizeDp": [
+    30,
+    58
+   ],
+   "layer": "mid",
+   "blend": "normal",
+   "sizeIs": "width"
+  },
+  {
+   "name": "bat3",
+   "rect": [
+    248,
+    68,
+    80,
+    72
+   ],
+   "anchor": [
+    0.5,
+    0.56
+   ],
+   "sizeDp": [
+    30,
+    58
+   ],
+   "layer": "mid",
+   "blend": "normal",
+   "sizeIs": "width"
+  },
+  {
+   "name": "bat4",
+   "rect": [
+    330,
+    68,
+    80,
+    72
+   ],
+   "anchor": [
+    0.5,
+    0.56
+   ],
+   "sizeDp": [
+    30,
+    58
+   ],
+   "layer": "mid",
+   "blend": "normal",
+   "sizeIs": "width"
+  },
+  {
+   "name": "bat5",
+   "rect": [
+    412,
+    68,
+    80,
+    72
+   ],
+   "anchor": [
+    0.5,
+    0.56
+   ],
+   "sizeDp": [
+    30,
+    58
+   ],
+   "layer": "mid",
+   "blend": "normal",
+   "sizeIs": "width"
+  },
+  {
+   "name": "batGlide",
+   "rect": [
+    2,
+    142,
+    80,
+    72
+   ],
+   "anchor": [
+    0.5,
+    0.56
+   ],
+   "sizeDp": [
+    30,
+    58
+   ],
+   "layer": "mid",
+   "blend": "normal",
+   "sizeIs": "width"
+  },
+  {
+   "name": "web",
+   "rect": [
+    84,
+    142,
+    128,
+    128
+   ],
+   "anchor": [
+    1.0,
+    0.0
+   ],
+   "sizeDp": [
+    96,
+    120
+   ],
+   "layer": "corner",
+   "blend": "normal"
+  },
+  {
+   "name": "vignette",
+   "rect": [
+    214,
+    142,
+    96,
+    96
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    960,
+    300
+   ],
+   "layer": "edges",
+   "blend": "normal",
+   "sizeIs": "[width, height] stretched over the hero"
+  },
+  {
+   "name": "candle",
+   "rect": [
+    312,
+    142,
+    64,
+    64
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    380,
+    300
+   ],
+   "layer": "light",
+   "blend": "additive",
+   "sizeIs": "[width, height]"
+  },
+  {
+   "name": "spider0",
+   "rect": [
+    378,
+    142,
+    32,
+    32
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    8,
+    11
+   ],
+   "layer": "corner",
+   "blend": "normal"
+  },
+  {
+   "name": "spider1",
+   "rect": [
+    412,
+    142,
+    32,
+    32
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    8,
+    11
+   ],
+   "layer": "corner",
+   "blend": "normal"
+  },
+  {
+   "name": "thread",
+   "rect": [
+    446,
+    142,
+    4,
+    32
+   ],
+   "anchor": [
+    0.5,
+    0.0
+   ],
+   "sizeDp": [
+    1,
+    80
+   ],
+   "layer": "corner",
+   "blend": "normal",
+   "sizeIs": "[width, stretch the length]"
+  }
+ ]
+}

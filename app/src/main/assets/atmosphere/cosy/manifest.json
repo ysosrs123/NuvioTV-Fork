@@ -1,0 +1,261 @@
+{
+ "theme": "cosy",
+ "atlas": "atlas.webp",
+ "atlasSize": [
+  512,
+  512
+ ],
+ "atlasBytesInMemory": 1048576,
+ "stageDp": [
+  960,
+  540
+ ],
+ "pxPerDpAt1080p": 2,
+ "notes": [
+  "ember<shape><heat>: pick heat from the ember's age (0 fresh, 1 mid-life, 2 dying).",
+  "fire*: stretched about 4x; low detail only.",
+  "All sprites are straight (non-premultiplied) alpha with colour kept under transparent pixels."
+ ],
+ "sprites": [
+  {
+   "name": "ember00",
+   "rect": [
+    2,
+    2,
+    24,
+    24
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    5,
+    12
+   ],
+   "layer": "mid",
+   "blend": "additive",
+   "heat": 0
+  },
+  {
+   "name": "ember01",
+   "rect": [
+    28,
+    2,
+    24,
+    24
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    5,
+    12
+   ],
+   "layer": "mid",
+   "blend": "additive",
+   "heat": 1
+  },
+  {
+   "name": "ember02",
+   "rect": [
+    54,
+    2,
+    24,
+    24
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    5,
+    12
+   ],
+   "layer": "mid",
+   "blend": "additive",
+   "heat": 2
+  },
+  {
+   "name": "ember10",
+   "rect": [
+    80,
+    2,
+    24,
+    24
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    5,
+    12
+   ],
+   "layer": "mid",
+   "blend": "additive",
+   "heat": 0
+  },
+  {
+   "name": "ember11",
+   "rect": [
+    106,
+    2,
+    24,
+    24
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    5,
+    12
+   ],
+   "layer": "mid",
+   "blend": "additive",
+   "heat": 1
+  },
+  {
+   "name": "ember12",
+   "rect": [
+    132,
+    2,
+    24,
+    24
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    5,
+    12
+   ],
+   "layer": "mid",
+   "blend": "additive",
+   "heat": 2
+  },
+  {
+   "name": "ember20",
+   "rect": [
+    158,
+    2,
+    24,
+    24
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    5,
+    12
+   ],
+   "layer": "mid",
+   "blend": "additive",
+   "heat": 0
+  },
+  {
+   "name": "ember21",
+   "rect": [
+    184,
+    2,
+    24,
+    24
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    5,
+    12
+   ],
+   "layer": "mid",
+   "blend": "additive",
+   "heat": 1
+  },
+  {
+   "name": "ember22",
+   "rect": [
+    210,
+    2,
+    24,
+    24
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    5,
+    12
+   ],
+   "layer": "mid",
+   "blend": "additive",
+   "heat": 2
+  },
+  {
+   "name": "fire0",
+   "rect": [
+    2,
+    28,
+    128,
+    128
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    520,
+    420
+   ],
+   "layer": "light",
+   "blend": "additive",
+   "sizeIs": "[width, height]"
+  },
+  {
+   "name": "fire1",
+   "rect": [
+    132,
+    28,
+    128,
+    128
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    520,
+    420
+   ],
+   "layer": "light",
+   "blend": "additive",
+   "sizeIs": "[width, height]"
+  },
+  {
+   "name": "vignette",
+   "rect": [
+    262,
+    28,
+    96,
+    96
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    1440,
+    280
+   ],
+   "layer": "edges",
+   "blend": "normal",
+   "sizeIs": "top half only, stretched over the hero"
+  }
+ ]
+}

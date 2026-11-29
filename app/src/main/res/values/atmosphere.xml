@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="atmosphere_title">Atmosphere</string>
+    <string name="atmosphere_subtitle">Seasonal and mood effects on Home, Who\'s watching and the intro, for this profile</string>
+    <string name="atmosphere_subtitle_home">Seasonal and mood effects on Home, for this profile</string>
+    <string name="atmosphere_off_hint">Choose a theme to turn Atmosphere on</string>
+    <string name="atmosphere_mode_off">Off</string>
+    <string name="atmosphere_mode_special_days">On special days</string>
+    <string name="atmosphere_mode_always">Always</string>
+    <string name="atmosphere_group_special_days">Special days</string>
+    <string name="atmosphere_group_any_time">Any time</string>
+
+    <string name="atmosphere_theme_christmas">Christmas</string>
+    <string name="atmosphere_theme_new_year">New Year</string>
+    <string name="atmosphere_theme_spooky">Spooky</string>
+    <string name="atmosphere_theme_lunar_new_year">Lunar New Year</string>
+    <string name="atmosphere_theme_valentines">Valentine\'s</string>
+    <string name="atmosphere_theme_easter">Easter and autumn</string>
+    <string name="atmosphere_theme_storm">Storm</string>
+    <string name="atmosphere_theme_cosy">Cosy</string>
+    <string name="atmosphere_theme_cinema">Cinema night</string>
+    <string name="atmosphere_theme_sakura">Sakura</string>
+    <string name="atmosphere_theme_neon">Neon City</string>
+
+    <string name="atmosphere_when_christmas">1 to 26 December</string>
+    <string name="atmosphere_when_new_year">31 December and 1 January</string>
+    <string name="atmosphere_when_spooky">24 to 31 October</string>
+    <string name="atmosphere_when_lunar_new_year">From the eve to the Lantern Festival</string>
+    <string name="atmosphere_when_valentines">13 and 14 February</string>
+    <string name="atmosphere_when_easter">Easter long weekend</string>
+
+    <string name="atmosphere_amount_title">Amount of effects</string>
+    <string name="atmosphere_amount_subtitle">More never goes past what this device handles smoothly</string>
+    <string name="atmosphere_amount_less">Less</string>
+    <string name="atmosphere_amount_normal">Normal</string>
+    <string name="atmosphere_amount_more">More</string>
+
+    <string name="atmosphere_greeting_title">Greeting</string>
+    <string name="atmosphere_greeting_subtitle">A line above the title on Home on special days</string>
+    <string name="atmosphere_decorations_title">Avatar decorations</string>
+    <string name="atmosphere_decorations_subtitle">Hats and other touches on this profile\'s avatar on Who\'s watching. The effects there follow the last profile used</string>
+    <string name="atmosphere_opening_sound_title">Opening sound</string>
+    <string name="atmosphere_opening_sound_subtitle">The intro plays the theme\'s own sound. Needs Intro sound on</string>
+    <string name="atmosphere_moment_sounds_title">Moment sounds</string>
+    <string name="atmosphere_moment_sounds_subtitle">Thunder after lightning, fireworks at midnight. Needs Intro sound on</string>
+    <string name="atmosphere_background_sound_title">Background sound</string>
+    <string name="atmosphere_background_sound_subtitle">Quiet rain, fire or wind on Home. Stops for trailers and playback</string>
+    <string name="atmosphere_less_flashing_title">Less flashing</string>
+    <string name="atmosphere_less_flashing_subtitle">Lightning and fireworks become a soft glow</string>
+
+    <string name="atmosphere_greeting_christmas">Merry Christmas, %1$s</string>
+    <string name="atmosphere_greeting_new_year_eve">New Year\'s Eve, %1$s</string>
+    <string name="atmosphere_greeting_new_year">Happy New Year, %1$s</string>
+    <string name="atmosphere_greeting_spooky">Happy Halloween, %1$s</string>
+    <string name="atmosphere_greeting_lunar_new_year">Happy Lunar New Year, %1$s</string>
+    <string name="atmosphere_greeting_valentines">Happy Valentine\'s Day, %1$s</string>
+    <string name="atmosphere_greeting_easter">Happy Easter, %1$s</string>
+
+    <string name="atmosphere_about_christmas">Snow, a colder picture and a greeting</string>
+    <string name="atmosphere_about_new_year">Fireworks and a greeting</string>
+    <string name="atmosphere_about_spooky">Drifting fog, bats, a colder and darker picture, and a greeting</string>
+    <string name="atmosphere_about_lunar_new_year">Rising lanterns, gold dust, a warmer picture and a greeting</string>
+    <string name="atmosphere_about_valentines">Falling rose petals, a warmer picture and a greeting</string>
+    <string name="atmosphere_about_easter">Tumbling autumn leaves and a greeting</string>
+    <string name="atmosphere_about_easter_north">Spring blossom petals and a greeting</string>
+    <string name="atmosphere_about_storm">Rain, lightning and a darker, colder picture</string>
+    <string name="atmosphere_about_cosy">Rising embers and warm firelight</string>
+    <string name="atmosphere_about_cinema">A projector beam with dust and fine film grain</string>
+    <string name="atmosphere_about_sakura">Cherry blossom petals and a soft pink picture</string>
+    <string name="atmosphere_about_neon">City lights, light rain and a violet picture</string>
+    <string name="atmosphere_try_hint">Hold OK to try it on Home for %1$d seconds</string>
+
+    <string name="atmosphere_pretend_title" translatable="false">Pretend the date</string>
+    <string name="atmosphere_pretend_subtitle" translatable="false">Test builds only. Shows any special day now. Nothing is saved, and it ends when the app closes</string>
+    <string name="atmosphere_pretend_real" translatable="false">Real date and time</string>
+</resources>

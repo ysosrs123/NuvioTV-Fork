@@ -1,0 +1,477 @@
+{
+ "theme": "storm",
+ "atlas": "atlas.webp",
+ "atlasSize": [
+  512,
+  512
+ ],
+ "atlasBytesInMemory": 1048576,
+ "stageDp": [
+  960,
+  540
+ ],
+ "pxPerDpAt1080p": 2,
+ "notes": [
+  "sizeDp is [min, max] of the measure named in sizeIs (default: the longer side).",
+  "Streaks and sheets are drawn rotated to the wind slant; their own long axis is vertical.",
+  "bolt: lay one copy per channel segment, rotated to the segment, length = segment length + 3 dp.",
+  "glow*: stretched to about 600 x 380 dp. They hold only low detail, so the enlargement is clean.",
+  "All sprites are straight (non-premultiplied) alpha with colour kept under transparent pixels."
+ ],
+ "sprites": [
+  {
+   "name": "sheet0",
+   "rect": [
+    2,
+    2,
+    128,
+    128
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    100,
+    140
+   ],
+   "layer": "far",
+   "blend": "normal"
+  },
+  {
+   "name": "sheet1",
+   "rect": [
+    132,
+    2,
+    128,
+    128
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    100,
+    140
+   ],
+   "layer": "far",
+   "blend": "normal"
+  },
+  {
+   "name": "sheet2",
+   "rect": [
+    262,
+    2,
+    128,
+    128
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    100,
+    140
+   ],
+   "layer": "far",
+   "blend": "normal"
+  },
+  {
+   "name": "streakNear0",
+   "rect": [
+    392,
+    2,
+    12,
+    128
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    30,
+    48
+   ],
+   "layer": "near",
+   "blend": "normal",
+   "sizeIs": "length"
+  },
+  {
+   "name": "streakNear1",
+   "rect": [
+    406,
+    2,
+    12,
+    128
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    30,
+    48
+   ],
+   "layer": "near",
+   "blend": "normal",
+   "sizeIs": "length"
+  },
+  {
+   "name": "streakNear2",
+   "rect": [
+    420,
+    2,
+    12,
+    128
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    30,
+    48
+   ],
+   "layer": "near",
+   "blend": "normal",
+   "sizeIs": "length"
+  },
+  {
+   "name": "streakMid0",
+   "rect": [
+    434,
+    2,
+    8,
+    96
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    17,
+    27
+   ],
+   "layer": "mid",
+   "blend": "normal",
+   "sizeIs": "length"
+  },
+  {
+   "name": "streakMid1",
+   "rect": [
+    444,
+    2,
+    8,
+    96
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    17,
+    27
+   ],
+   "layer": "mid",
+   "blend": "normal",
+   "sizeIs": "length"
+  },
+  {
+   "name": "streakMid2",
+   "rect": [
+    454,
+    2,
+    8,
+    96
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    17,
+    27
+   ],
+   "layer": "mid",
+   "blend": "normal",
+   "sizeIs": "length"
+  },
+  {
+   "name": "trail",
+   "rect": [
+    464,
+    2,
+    16,
+    64
+   ],
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "sizeDp": [
+    5,
+    9
+   ],
+   "layer": "glass",
+   "blend": "normal",
+   "sizeIs": "width; stretch the length"
+  },
+  {
+   "name": "glow0",
+   "rect": [
+    2,
+    132,
+    128,
+    128
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    520,
+    700
+   ],
+   "layer": "sky",
+   "blend": "additive"
+  },
+  {
+   "name": "glow1",
+   "rect": [
+    132,
+    132,
+    128,
+    128
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    520,
+    700
+   ],
+   "layer": "sky",
+   "blend": "additive"
+  },
+  {
+   "name": "drop0",
+   "rect": [
+    262,
+    132,
+    48,
+    56
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    9,
+    17
+   ],
+   "layer": "glass",
+   "blend": "normal",
+   "sizeIs": "width"
+  },
+  {
+   "name": "drop1",
+   "rect": [
+    312,
+    132,
+    48,
+    56
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    9,
+    17
+   ],
+   "layer": "glass",
+   "blend": "normal",
+   "sizeIs": "width"
+  },
+  {
+   "name": "drop2",
+   "rect": [
+    362,
+    132,
+    48,
+    56
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    9,
+    17
+   ],
+   "layer": "glass",
+   "blend": "normal",
+   "sizeIs": "width"
+  },
+  {
+   "name": "drop3",
+   "rect": [
+    412,
+    132,
+    48,
+    56
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    9,
+    17
+   ],
+   "layer": "glass",
+   "blend": "normal",
+   "sizeIs": "width"
+  },
+  {
+   "name": "bolt",
+   "rect": [
+    2,
+    262,
+    128,
+    28
+   ],
+   "anchor": [
+    0.0,
+    0.5
+   ],
+   "sizeDp": [
+    4,
+    10
+   ],
+   "layer": "sky",
+   "blend": "additive",
+   "sizeIs": "thickness; stretch the length"
+  },
+  {
+   "name": "bead0",
+   "rect": [
+    132,
+    262,
+    16,
+    18
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    2.5,
+    4
+   ],
+   "layer": "glass",
+   "blend": "normal",
+   "sizeIs": "width"
+  },
+  {
+   "name": "bead1",
+   "rect": [
+    150,
+    262,
+    16,
+    18
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    2.5,
+    4
+   ],
+   "layer": "glass",
+   "blend": "normal",
+   "sizeIs": "width"
+  },
+  {
+   "name": "splash0",
+   "rect": [
+    168,
+    262,
+    32,
+    24
+   ],
+   "anchor": [
+    0.5,
+    0.9375
+   ],
+   "sizeDp": [
+    20,
+    28
+   ],
+   "layer": "card",
+   "blend": "normal",
+   "sizeIs": "width"
+  },
+  {
+   "name": "splash1",
+   "rect": [
+    202,
+    262,
+    32,
+    24
+   ],
+   "anchor": [
+    0.5,
+    0.9375
+   ],
+   "sizeDp": [
+    20,
+    28
+   ],
+   "layer": "card",
+   "blend": "normal",
+   "sizeIs": "width"
+  },
+  {
+   "name": "splash2",
+   "rect": [
+    236,
+    262,
+    32,
+    24
+   ],
+   "anchor": [
+    0.5,
+    0.9375
+   ],
+   "sizeDp": [
+    20,
+    28
+   ],
+   "layer": "card",
+   "blend": "normal",
+   "sizeIs": "width"
+  },
+  {
+   "name": "dropFlash",
+   "rect": [
+    270,
+    262,
+    24,
+    24
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    6,
+    10
+   ],
+   "layer": "glass",
+   "blend": "additive"
+  }
+ ]
+}

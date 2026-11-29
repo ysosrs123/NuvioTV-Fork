@@ -1,0 +1,67 @@
+{
+ "theme": "new_year",
+ "order": "Android ColorMatrix: 4 rows (R,G,B,A) x 5 columns (r,g,b,a,offset 0..255)",
+ "easeInSeconds": 1.0,
+ "cinematicGlass": [
+  0.709,
+  0.055,
+  0.0056,
+  0.0,
+  -2.6418,
+  0.0172,
+  0.7881,
+  0.0059,
+  0.0,
+  -1.7846,
+  0.0195,
+  0.0655,
+  0.8303,
+  0.0,
+  1.8584,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0
+ ],
+ "pureLiquidDark": [
+  0.8545,
+  0.0275,
+  0.0028,
+  0.0,
+  -1.3209,
+  0.0086,
+  0.894,
+  0.0029,
+  0.0,
+  -0.8923,
+  0.0097,
+  0.0327,
+  0.9151,
+  0.0,
+  0.9292,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0
+ ],
+ "recipe": {
+  "sat": 0.9,
+  "contrast": 1.04,
+  "pivot": 0.35,
+  "gain": [
+   0.74,
+   0.78,
+   0.88
+  ],
+  "offset": [
+   0,
+   1,
+   5
+  ],
+  "modes": "eve and midnight only; on 1 Jan (confetti) the picture is left as it is"
+ },
+ "modes": "eve and midnight only; on 1 Jan (confetti) the picture is left as it is",
+ "notes": "Apply to the hero picture only (the media layer), never to text, cards or the picture the accent is read from."
+}

@@ -1,0 +1,46 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp" android:height="170dp"
+    android:viewportWidth="200" android:viewportHeight="170">
+    <path
+        android:pathData="M38 114C40 72 74 28 118 24C150 21 172 44 178 74L162 80C158 62 148 52 134 54C142 72 150 92 154 110Z"
+        android:fillColor="#D63A32"
+        android:strokeColor="#1B2438"
+        android:strokeWidth="6.5"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M134 54C142 72 150 92 154 110L122 112C126 90 123 70 112 50C120 49 128 50 134 54Z"
+        android:fillColor="#AE2A2C" />
+    <path
+        android:pathData="M134 54C128 46 120 42 110 42"
+        android:strokeColor="#1B2438"
+        android:strokeWidth="5"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M38 114C40 72 74 28 118 24C150 21 172 44 178 74L162 80C158 62 148 52 134 54C142 72 150 92 154 110"
+        android:strokeColor="#1B2438"
+        android:strokeWidth="6.5"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M157,86a15,15 0 1,0 30,0a15,15 0 1,0 -30,0Z"
+        android:fillColor="#F5F7FB"
+        android:strokeColor="#1B2438"
+        android:strokeWidth="6.5"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M160 92A15 15 0 0 0 186 91A15 15 0 0 1 160 92Z"
+        android:fillColor="#D5DCE8" />
+    <path
+        android:pathData="M26 113C24 101 34 96 46 98C80 105 120 104 152 96C164 93 172 100 171 112C170 124 161 128 150 130C116 138 78 138 44 132C32 130 27 124 26 113Z"
+        android:fillColor="#F5F7FB"
+        android:strokeColor="#1B2438"
+        android:strokeWidth="6.5"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M31 120C60 131 130 131 166 118C165 124 159 127 150 129C116 136 78 136 45 130C37 129 32 125 31 120Z"
+        android:fillColor="#D5DCE8" />
+</vector>

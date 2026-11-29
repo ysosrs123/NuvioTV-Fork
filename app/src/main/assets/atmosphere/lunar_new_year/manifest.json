@@ -1,0 +1,197 @@
+{
+ "theme": "lunar_new_year",
+ "atlas": "atlas.webp",
+ "atlasSize": [
+  512,
+  512
+ ],
+ "atlasBytesInMemory": 1048576,
+ "stageDp": [
+  960,
+  540
+ ],
+ "pxPerDpAt1080p": 2,
+ "notes": [
+  "Each lantern is two quads: the lantern itself, then 'glow' over its lower half, additive, with the flicker.",
+  "All sprites are straight (non-premultiplied) alpha with colour kept under transparent pixels."
+ ],
+ "sprites": [
+  {
+   "name": "lanternSky0",
+   "rect": [
+    2,
+    2,
+    88,
+    124
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    26,
+    62
+   ],
+   "layer": "mid",
+   "blend": "normal",
+   "sizeIs": "width",
+   "aspect": 1.4090909090909092
+  },
+  {
+   "name": "lanternSky1",
+   "rect": [
+    92,
+    2,
+    100,
+    116
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    28,
+    66
+   ],
+   "layer": "mid",
+   "blend": "normal",
+   "sizeIs": "width",
+   "aspect": 1.16
+  },
+  {
+   "name": "lanternRound",
+   "rect": [
+    194,
+    2,
+    96,
+    128
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    26,
+    60
+   ],
+   "layer": "mid",
+   "blend": "normal",
+   "sizeIs": "width",
+   "aspect": 1.3333333333333333
+  },
+  {
+   "name": "glow",
+   "rect": [
+    292,
+    2,
+    64,
+    64
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    60,
+    150
+   ],
+   "layer": "mid",
+   "blend": "additive"
+  },
+  {
+   "name": "dust0",
+   "rect": [
+    358,
+    2,
+    12,
+    12
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    2.5,
+    4.5
+   ],
+   "layer": "mid",
+   "blend": "additive"
+  },
+  {
+   "name": "dust1",
+   "rect": [
+    372,
+    2,
+    12,
+    12
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    2.5,
+    4.5
+   ],
+   "layer": "mid",
+   "blend": "additive"
+  },
+  {
+   "name": "dust2",
+   "rect": [
+    386,
+    2,
+    20,
+    20
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    5,
+    8
+   ],
+   "layer": "mid",
+   "blend": "additive"
+  },
+  {
+   "name": "dustField0",
+   "rect": [
+    408,
+    2,
+    96,
+    96
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    110,
+    160
+   ],
+   "layer": "mid",
+   "blend": "additive"
+  },
+  {
+   "name": "dustField1",
+   "rect": [
+    2,
+    132,
+    96,
+    96
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    110,
+    160
+   ],
+   "layer": "mid",
+   "blend": "additive"
+  }
+ ]
+}

@@ -1,0 +1,276 @@
+{
+ "theme": "sakura",
+ "atlas": "atlas.webp",
+ "atlasSize": [
+  512,
+  512
+ ],
+ "atlasBytesInMemory": 1048576,
+ "stageDp": [
+  960,
+  540
+ ],
+ "pxPerDpAt1080p": 2,
+ "notes": [
+  "petal*: base at the bottom of the sprite, tip at the top. Squash across the sprite's height as the petal pitches.",
+  "light*: drawn large and faint (alpha 0.10 to 0.22), drifting very slowly.",
+  "All sprites are straight (non-premultiplied) alpha with colour kept under transparent pixels."
+ ],
+ "sprites": [
+  {
+   "name": "petal0",
+   "rect": [
+    2,
+    2,
+    48,
+    48
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    12,
+    20
+   ],
+   "layer": "mid",
+   "blend": "normal",
+   "sizeIs": "length"
+  },
+  {
+   "name": "petal1",
+   "rect": [
+    52,
+    2,
+    48,
+    48
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    12,
+    20
+   ],
+   "layer": "mid",
+   "blend": "normal",
+   "sizeIs": "length"
+  },
+  {
+   "name": "petal2",
+   "rect": [
+    102,
+    2,
+    48,
+    48
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    12,
+    20
+   ],
+   "layer": "mid",
+   "blend": "normal",
+   "sizeIs": "length"
+  },
+  {
+   "name": "petal3",
+   "rect": [
+    152,
+    2,
+    48,
+    48
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    12,
+    20
+   ],
+   "layer": "mid",
+   "blend": "normal",
+   "sizeIs": "length"
+  },
+  {
+   "name": "petal4",
+   "rect": [
+    202,
+    2,
+    48,
+    48
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    12,
+    20
+   ],
+   "layer": "mid",
+   "blend": "normal",
+   "sizeIs": "length"
+  },
+  {
+   "name": "petal5",
+   "rect": [
+    252,
+    2,
+    48,
+    48
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    12,
+    20
+   ],
+   "layer": "mid",
+   "blend": "normal",
+   "sizeIs": "length"
+  },
+  {
+   "name": "petal6",
+   "rect": [
+    302,
+    2,
+    48,
+    48
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    12,
+    20
+   ],
+   "layer": "mid",
+   "blend": "normal",
+   "sizeIs": "length"
+  },
+  {
+   "name": "petal7",
+   "rect": [
+    352,
+    2,
+    48,
+    48
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    12,
+    20
+   ],
+   "layer": "mid",
+   "blend": "normal",
+   "sizeIs": "length"
+  },
+  {
+   "name": "blossom0",
+   "rect": [
+    2,
+    52,
+    64,
+    64
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    15,
+    22
+   ],
+   "layer": "mid",
+   "blend": "normal"
+  },
+  {
+   "name": "blossom1",
+   "rect": [
+    68,
+    52,
+    64,
+    64
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    15,
+    22
+   ],
+   "layer": "mid",
+   "blend": "normal"
+  },
+  {
+   "name": "light0",
+   "rect": [
+    134,
+    52,
+    64,
+    64
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    34,
+    80
+   ],
+   "layer": "far",
+   "blend": "additive"
+  },
+  {
+   "name": "light1",
+   "rect": [
+    200,
+    52,
+    64,
+    64
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    34,
+    80
+   ],
+   "layer": "far",
+   "blend": "additive"
+  },
+  {
+   "name": "light2",
+   "rect": [
+    266,
+    52,
+    64,
+    64
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    34,
+    80
+   ],
+   "layer": "far",
+   "blend": "additive"
+  }
+ ]
+}

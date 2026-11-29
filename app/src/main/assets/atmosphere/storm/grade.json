@@ -1,0 +1,66 @@
+{
+ "theme": "storm",
+ "order": "Android ColorMatrix: 4 rows (R,G,B,A) x 5 columns (r,g,b,a,offset 0..255)",
+ "easeInSeconds": 1.0,
+ "cinematicGlass": [
+  0.6146,
+  0.1579,
+  0.0159,
+  0.0,
+  -5.9568,
+  0.0508,
+  0.7852,
+  0.0172,
+  0.0,
+  -5.4464,
+  0.0572,
+  0.1925,
+  0.7115,
+  0.0,
+  -2.2624,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0
+ ],
+ "pureLiquidDark": [
+  0.8073,
+  0.0789,
+  0.008,
+  0.0,
+  -2.9784,
+  0.0254,
+  0.8926,
+  0.0086,
+  0.0,
+  -2.7232,
+  0.0286,
+  0.0962,
+  0.8557,
+  0.0,
+  -1.1312,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0
+ ],
+ "recipe": {
+  "sat": 0.72,
+  "contrast": 1.08,
+  "pivot": 0.4,
+  "gain": [
+   0.73,
+   0.79,
+   0.89
+  ],
+  "offset": [
+   0,
+   1,
+   5
+  ]
+ },
+ "modes": "all",
+ "notes": "Apply to the hero picture only (the media layer), never to text, cards or the picture the accent is read from."
+}

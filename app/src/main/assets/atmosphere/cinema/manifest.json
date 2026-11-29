@@ -1,0 +1,221 @@
+{
+ "theme": "cinema",
+ "atlas": "atlas.webp",
+ "atlasSize": [
+  512,
+  512
+ ],
+ "atlasBytesInMemory": 1048576,
+ "stageDp": [
+  960,
+  540
+ ],
+ "pxPerDpAt1080p": 2,
+ "notes": [
+  "beam: anchor is the lens; rotate it down-right from the top left corner and stretch it across the hero.",
+  "grain*: straight alpha with white and black specks; draw at low alpha (about 0.10) and move to a new offset 24 times a second.",
+  "curtain: not used on Home; it is here for the opening (curtains parting).",
+  "All sprites are straight (non-premultiplied) alpha with colour kept under transparent pixels."
+ ],
+ "sprites": [
+  {
+   "name": "beam",
+   "rect": [
+    2,
+    2,
+    128,
+    96
+   ],
+   "anchor": [
+    0.0,
+    0.5
+   ],
+   "sizeDp": [
+    760,
+    300
+   ],
+   "layer": "light",
+   "blend": "additive",
+   "sizeIs": "[length, width at the far end]"
+  },
+  {
+   "name": "grain0",
+   "rect": [
+    132,
+    2,
+    128,
+    128
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    128,
+    128
+   ],
+   "layer": "film",
+   "blend": "normal",
+   "tilesX": true,
+   "sizeIs": "[w, h] tiled over the hero"
+  },
+  {
+   "name": "grain1",
+   "rect": [
+    262,
+    2,
+    128,
+    128
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    128,
+    128
+   ],
+   "layer": "film",
+   "blend": "normal",
+   "tilesX": true,
+   "sizeIs": "[w, h] tiled over the hero"
+  },
+  {
+   "name": "vignette",
+   "rect": [
+    392,
+    2,
+    96,
+    96
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    1440,
+    280
+   ],
+   "layer": "edges",
+   "blend": "normal",
+   "sizeIs": "top half only, stretched over the hero"
+  },
+  {
+   "name": "curtain",
+   "rect": [
+    2,
+    132,
+    128,
+    128
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    128,
+    128
+   ],
+   "layer": "opening",
+   "blend": "normal",
+   "tilesX": true,
+   "sizeIs": "[w, h]; repeat sideways, stretch down"
+  },
+  {
+   "name": "scratch",
+   "rect": [
+    132,
+    132,
+    8,
+    128
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    2,
+    262
+   ],
+   "layer": "film",
+   "blend": "additive",
+   "sizeIs": "[width, height]"
+  },
+  {
+   "name": "mote0",
+   "rect": [
+    142,
+    132,
+    12,
+    12
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    2.2,
+    5.2
+   ],
+   "layer": "mid",
+   "blend": "additive"
+  },
+  {
+   "name": "mote1",
+   "rect": [
+    156,
+    132,
+    12,
+    12
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    2.2,
+    5.2
+   ],
+   "layer": "mid",
+   "blend": "additive"
+  },
+  {
+   "name": "mote2",
+   "rect": [
+    170,
+    132,
+    12,
+    12
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    2.2,
+    5.2
+   ],
+   "layer": "mid",
+   "blend": "additive"
+  },
+  {
+   "name": "mote3",
+   "rect": [
+    184,
+    132,
+    12,
+    12
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    2.2,
+    5.2
+   ],
+   "layer": "mid",
+   "blend": "additive"
+  }
+ ]
+}

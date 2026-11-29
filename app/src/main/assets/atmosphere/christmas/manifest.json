@@ -1,0 +1,741 @@
+{
+ "theme": "christmas",
+ "atlas": "atlas.webp",
+ "atlasSize": [
+  512,
+  512
+ ],
+ "atlasBytesInMemory": 1048576,
+ "stageDp": [
+  960,
+  540
+ ],
+ "pxPerDpAt1080p": 2,
+ "notes": [
+  "sizeDp is [min, max] on-screen size of the sprite's longer side; cap pieces are [width, height] at full growth.",
+  "Sprites are sized to be drawn close to 1:1 at 1080p (2 px per dp). Do not draw crystalBig* smaller than 20 dp: use crystal* instead, the fine arms shimmer when shrunk a lot.",
+  "cap*: anchor y is the card's top edge. Draw capLeft, then capMid tiles (stretch the last to fit), then capRight.",
+  "All sprites are straight (non-premultiplied) alpha with colour kept under transparent pixels."
+ ],
+ "sprites": [
+  {
+   "name": "crystalBig0",
+   "rect": [
+    2,
+    2,
+    112,
+    112
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    24,
+    44
+   ],
+   "layer": "near",
+   "blend": "normal",
+   "design": "dendrite"
+  },
+  {
+   "name": "crystalBig1",
+   "rect": [
+    116,
+    2,
+    112,
+    112
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    24,
+    44
+   ],
+   "layer": "near",
+   "blend": "normal",
+   "design": "stellarPlate"
+  },
+  {
+   "name": "crystalBig2",
+   "rect": [
+    230,
+    2,
+    112,
+    112
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    24,
+    44
+   ],
+   "layer": "near",
+   "blend": "normal",
+   "design": "plateDendrite"
+  },
+  {
+   "name": "crystalBig3",
+   "rect": [
+    344,
+    2,
+    112,
+    112
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    24,
+    44
+   ],
+   "layer": "near",
+   "blend": "normal",
+   "design": "fern"
+  },
+  {
+   "name": "crystal0",
+   "rect": [
+    2,
+    116,
+    56,
+    56
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    14,
+    26
+   ],
+   "layer": "mid",
+   "blend": "normal",
+   "design": "dendrite"
+  },
+  {
+   "name": "crystal1",
+   "rect": [
+    60,
+    116,
+    56,
+    56
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    14,
+    26
+   ],
+   "layer": "mid",
+   "blend": "normal",
+   "design": "fern"
+  },
+  {
+   "name": "crystal2",
+   "rect": [
+    118,
+    116,
+    56,
+    56
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    14,
+    26
+   ],
+   "layer": "mid",
+   "blend": "normal",
+   "design": "stellarPlate"
+  },
+  {
+   "name": "crystal3",
+   "rect": [
+    176,
+    116,
+    56,
+    56
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    14,
+    26
+   ],
+   "layer": "mid",
+   "blend": "normal",
+   "design": "sectoredPlate"
+  },
+  {
+   "name": "crystal4",
+   "rect": [
+    234,
+    116,
+    56,
+    56
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    14,
+    26
+   ],
+   "layer": "mid",
+   "blend": "normal",
+   "design": "star"
+  },
+  {
+   "name": "crystal5",
+   "rect": [
+    292,
+    116,
+    56,
+    56
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    14,
+    26
+   ],
+   "layer": "mid",
+   "blend": "normal",
+   "design": "plateDendrite"
+  },
+  {
+   "name": "crystal6",
+   "rect": [
+    350,
+    116,
+    56,
+    56
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    14,
+    26
+   ],
+   "layer": "mid",
+   "blend": "normal",
+   "design": "sidePlates"
+  },
+  {
+   "name": "crystal7",
+   "rect": [
+    408,
+    116,
+    56,
+    56
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    14,
+    26
+   ],
+   "layer": "mid",
+   "blend": "normal",
+   "design": "rimed"
+  },
+  {
+   "name": "crystal8",
+   "rect": [
+    2,
+    174,
+    56,
+    56
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    14,
+    26
+   ],
+   "layer": "mid",
+   "blend": "normal",
+   "design": "broken"
+  },
+  {
+   "name": "crystal9",
+   "rect": [
+    60,
+    174,
+    56,
+    56
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    9,
+    16
+   ],
+   "layer": "mid",
+   "blend": "normal",
+   "design": "needles"
+  },
+  {
+   "name": "clump0",
+   "rect": [
+    118,
+    174,
+    32,
+    32
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    5,
+    10
+   ],
+   "layer": "mid",
+   "blend": "normal"
+  },
+  {
+   "name": "clump1",
+   "rect": [
+    152,
+    174,
+    32,
+    32
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    5,
+    10
+   ],
+   "layer": "mid",
+   "blend": "normal"
+  },
+  {
+   "name": "clump2",
+   "rect": [
+    186,
+    174,
+    32,
+    32
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    5,
+    10
+   ],
+   "layer": "mid",
+   "blend": "normal"
+  },
+  {
+   "name": "clump3",
+   "rect": [
+    220,
+    174,
+    32,
+    32
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    5,
+    10
+   ],
+   "layer": "mid",
+   "blend": "normal"
+  },
+  {
+   "name": "clump4",
+   "rect": [
+    254,
+    174,
+    32,
+    32
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    5,
+    10
+   ],
+   "layer": "mid",
+   "blend": "normal"
+  },
+  {
+   "name": "clump5",
+   "rect": [
+    288,
+    174,
+    32,
+    32
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    5,
+    10
+   ],
+   "layer": "mid",
+   "blend": "normal"
+  },
+  {
+   "name": "dot0",
+   "rect": [
+    322,
+    174,
+    16,
+    16
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    2,
+    4.5
+   ],
+   "layer": "far",
+   "blend": "normal"
+  },
+  {
+   "name": "dot1",
+   "rect": [
+    340,
+    174,
+    16,
+    16
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    2,
+    4.5
+   ],
+   "layer": "far",
+   "blend": "normal"
+  },
+  {
+   "name": "dot2",
+   "rect": [
+    358,
+    174,
+    16,
+    16
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    2,
+    4.5
+   ],
+   "layer": "far",
+   "blend": "normal"
+  },
+  {
+   "name": "dot3",
+   "rect": [
+    376,
+    174,
+    16,
+    16
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    2,
+    4.5
+   ],
+   "layer": "far",
+   "blend": "normal"
+  },
+  {
+   "name": "dot4",
+   "rect": [
+    394,
+    174,
+    16,
+    16
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    2,
+    4.5
+   ],
+   "layer": "far",
+   "blend": "normal"
+  },
+  {
+   "name": "dot5",
+   "rect": [
+    412,
+    174,
+    16,
+    16
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    2,
+    4.5
+   ],
+   "layer": "far",
+   "blend": "normal"
+  },
+  {
+   "name": "dot6",
+   "rect": [
+    430,
+    174,
+    16,
+    16
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    2,
+    4.5
+   ],
+   "layer": "far",
+   "blend": "normal"
+  },
+  {
+   "name": "dot7",
+   "rect": [
+    448,
+    174,
+    16,
+    16
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    2,
+    4.5
+   ],
+   "layer": "far",
+   "blend": "normal"
+  },
+  {
+   "name": "glint",
+   "rect": [
+    466,
+    174,
+    32,
+    32
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    8,
+    14
+   ],
+   "layer": "mid",
+   "blend": "additive"
+  },
+  {
+   "name": "close0",
+   "rect": [
+    2,
+    232,
+    128,
+    128
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    36,
+    52
+   ],
+   "layer": "close",
+   "blend": "normal"
+  },
+  {
+   "name": "close1",
+   "rect": [
+    132,
+    232,
+    128,
+    128
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    36,
+    52
+   ],
+   "layer": "close",
+   "blend": "normal"
+  },
+  {
+   "name": "field0",
+   "rect": [
+    262,
+    232,
+    120,
+    120
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    105,
+    210
+   ],
+   "layer": "far",
+   "blend": "normal"
+  },
+  {
+   "name": "field1",
+   "rect": [
+    384,
+    232,
+    120,
+    120
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    105,
+    210
+   ],
+   "layer": "far",
+   "blend": "normal"
+  },
+  {
+   "name": "capLeft",
+   "rect": [
+    2,
+    362,
+    40,
+    36
+   ],
+   "anchor": [
+    0.0,
+    0.7777777777777778
+   ],
+   "sizeDp": [
+    14,
+    11
+   ],
+   "layer": "cap",
+   "blend": "normal"
+  },
+  {
+   "name": "capMid0",
+   "rect": [
+    44,
+    362,
+    128,
+    36
+   ],
+   "anchor": [
+    0.0,
+    0.7777777777777778
+   ],
+   "sizeDp": [
+    44,
+    11
+   ],
+   "layer": "cap",
+   "blend": "normal",
+   "tilesX": true
+  },
+  {
+   "name": "capMid1",
+   "rect": [
+    174,
+    362,
+    128,
+    36
+   ],
+   "anchor": [
+    0.0,
+    0.7777777777777778
+   ],
+   "sizeDp": [
+    44,
+    11
+   ],
+   "layer": "cap",
+   "blend": "normal",
+   "tilesX": true
+  },
+  {
+   "name": "capRight",
+   "rect": [
+    304,
+    362,
+    40,
+    36
+   ],
+   "anchor": [
+    1.0,
+    0.7777777777777778
+   ],
+   "sizeDp": [
+    14,
+    11
+   ],
+   "layer": "cap",
+   "blend": "normal"
+  }
+ ]
+}

@@ -1,0 +1,66 @@
+{
+ "theme": "lunar_new_year",
+ "order": "Android ColorMatrix: 4 rows (R,G,B,A) x 5 columns (r,g,b,a,offset 0..255)",
+ "easeInSeconds": 1.0,
+ "cinematicGlass": [
+  0.9719,
+  -0.0137,
+  -0.0014,
+  0.0,
+  1.7156,
+  -0.0035,
+  0.8367,
+  -0.0012,
+  0.0,
+  -1.856,
+  -0.0031,
+  -0.0104,
+  0.7415,
+  0.0,
+  -2.499,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0
+ ],
+ "pureLiquidDark": [
+  0.9859,
+  -0.0068,
+  -0.0007,
+  0.0,
+  0.8578,
+  -0.0018,
+  0.9184,
+  -0.0006,
+  0.0,
+  -0.928,
+  -0.0015,
+  -0.0052,
+  0.8708,
+  0.0,
+  -1.2495,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0
+ ],
+ "recipe": {
+  "sat": 1.02,
+  "contrast": 1.04,
+  "pivot": 0.35,
+  "gain": [
+   0.92,
+   0.8,
+   0.7
+  ],
+  "offset": [
+   5,
+   1,
+   0
+  ]
+ },
+ "modes": "all",
+ "notes": "Apply to the hero picture only (the media layer), never to text, cards or the picture the accent is read from."
+}
