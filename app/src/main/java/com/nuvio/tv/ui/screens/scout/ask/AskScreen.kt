@@ -951,7 +951,8 @@ private fun ResultsContent(state: AskUiState, viewModel: AskViewModel, onOpenTit
     val againButton = remember { FocusRequester() }
     LaunchedEffect(Unit) {
         gridState.scrollToItem(focusedIndex)
-        runCatching { first.requestFocus() }
+        // The card at that index is laid out a frame or two after the scroll.
+        first.requestFocusAfterFrames()
     }
 
     var seenPressed by remember { mutableStateOf(false) }

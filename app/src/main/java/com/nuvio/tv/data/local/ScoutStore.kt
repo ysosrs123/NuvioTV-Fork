@@ -209,8 +209,13 @@ class ScoutStore @Inject constructor(
         }
     }
 
-    suspend fun update(transform: (ScoutSettings) -> ScoutSettings) {
-        factory.get(profileManager.activeProfileId.value, FEATURE).edit {
+    val activeProfileId: Int get() = profileManager.activeProfileId.value
+
+    suspend fun update(transform: (ScoutSettings) -> ScoutSettings) = update(profileManager.activeProfileId.value, transform)
+
+    /** Writes to [profileId], which may no longer be the active profile by the time a delayed save runs. */
+    suspend fun update(profileId: Int, transform: (ScoutSettings) -> ScoutSettings) {
+        factory.get(profileId, FEATURE).edit {
             val next = transform(readSettings(it))
             it[ratingsEnabled] = next.ratingsEnabled
             it[askAfterFilm] = next.askAfterFilm

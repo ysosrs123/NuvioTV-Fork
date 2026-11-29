@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -39,6 +40,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import com.nuvio.tv.domain.model.ScoutProfile
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.focusable
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -55,6 +62,8 @@ import com.nuvio.tv.ui.scout.ScoutRateRow
 import com.nuvio.tv.ui.scout.ScoutRatingViewModel
 import com.nuvio.tv.ui.scout.labelRes
 
+private const val SCOUT_ENTRY_FOCUS_FRAMES = 10
+
 @Composable
 internal fun ScoutSettingsContent(
     initialFocusRequester: FocusRequester?,
@@ -64,8 +73,13 @@ internal fun ScoutSettingsContent(
     askAccess: com.nuvio.tv.ui.screens.scout.ask.AskAccessViewModel = hiltViewModel()
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val askHasKey by askAccess.hasKey.collectAsStateWithLifecycle()
-    val profile by viewModel.profile.collectAsStateWithLifecycle()
+    val askKeyKnown by askAccess.hasKeyKnown.collectAsStateWithLifecycle()
+    val loadedProfile by viewModel.loadedProfile.collectAsStateWithLifecycle()
+    val askHasKey = askKeyKnown == true
+    val profile = loadedProfile ?: ScoutProfile()
+    // The rows depend on the stored profile and on whether a key is saved, so they wait for both and focus
+    // lands on the first row instead of moving while rows are added and toggles flip.
+    val ready = loadedProfile != null && askKeyKnown != null
     val trackerSignedIn by viewModel.trackerSignedIn.collectAsStateWithLifecycle()
     val settings = profile.settings
     var showThumbs by rememberSaveable { mutableStateOf(false) }
@@ -105,6 +119,18 @@ internal fun ScoutSettingsContent(
         )
     }
 
+    // Kept above the Thumbs page so Back returns to the same place with focus on the row it came from.
+    val listState = rememberLazyListState()
+    val thumbsRow = remember { FocusRequester() }
+    var thumbsShown by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(showThumbs) {
+        if (showThumbs) thumbsShown = true
+        else if (thumbsShown) {
+            thumbsShown = false
+            // With every thumb cleared the row comes back disabled; the page's first row takes focus instead.
+            if (!thumbsRow.requestFocusAfterFrames()) initialFocusRequester?.requestFocusAfterFrames()
+        }
+    }
     if (showThumbs) {
         ScoutThumbsPage(
             entries = profile.ratings.values.sortedByDescending { it.ratedAt },
@@ -113,163 +139,193 @@ internal fun ScoutSettingsContent(
         return
     }
 
-    Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+    var entryPending by remember { mutableStateOf(false) }
+    LaunchedEffect(ready) {
+        if (!ready || !entryPending) return@LaunchedEffect
+        entryPending = false
+        repeat(SCOUT_ENTRY_FOCUS_FRAMES) {
+            withFrameNanos { }
+            if (runCatching { initialFocusRequester?.requestFocus() == true }.getOrDefault(false)) return@LaunchedEffect
+        }
+    }
+    if (ready) SettingsJumpScroll(listState, SettingsCategory.SCOUT)
+    LazyColumn(
+        state = listState,
+        modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        SettingsDetailHeader(
-            title = stringResource(R.string.scout_title),
-            subtitle = stringResource(R.string.scout_settings_subtitle)
-        )
-        SettingsGroupCard(modifier = Modifier.fillMaxWidth()) {
-            SettingsActionRow(
-                title = stringResource(R.string.scout_your_taste),
-                leadingIcon = Icons.Default.Insights,
-                subtitle = stringResource(R.string.scout_your_taste_sub),
-                onClick = onOpenTaste,
-                modifier = if (initialFocusRequester != null) Modifier.focusRequester(initialFocusRequester) else Modifier
+        item(key = "header") {
+            SettingsDetailHeader(
+                title = stringResource(R.string.scout_title),
+                subtitle = stringResource(R.string.scout_settings_subtitle)
             )
-            SettingsActionRow(
-                title = stringResource(R.string.scout_picks_quick_title),
-                leadingIcon = Icons.Default.Favorite,
-                subtitle = stringResource(R.string.scout_picks_quick_row_sub),
-                onClick = { onOpenRoute(com.nuvio.tv.ui.navigation.Screen.ScoutQuickStart.route) }
-            )
-            if (askHasKey) {
-                SettingsActionRow(
-                    title = stringResource(R.string.scout_picks_words_title),
-                    leadingIcon = Icons.Default.EditNote,
-                    subtitle = stringResource(R.string.scout_picks_words_row_sub),
-                    onClick = { onOpenRoute(com.nuvio.tv.ui.navigation.Screen.ScoutWords.route) }
-                )
+        }
+        if (!ready) {
+            if (initialFocusRequester != null) item(key = "loading") {
+                SettingsEntryHolder(initialFocusRequester) { entryPending = it }
             }
-            SettingsToggleRow(
-                title = stringResource(R.string.scout_menu_visible),
-                leadingIcon = Icons.Default.Menu,
-                subtitle = stringResource(R.string.scout_menu_visible_sub),
-                checked = settings.menuVisible,
-                onToggle = { viewModel.updateSettings { it.copy(menuVisible = !it.menuVisible) } }
-            )
+            return@LazyColumn
         }
-        SettingsGroupCard(title = stringResource(R.string.scout_settings_on_home)) {
-            SettingsToggleRow(
-                title = stringResource(R.string.scout_row_picked),
-                leadingIcon = Icons.Default.Recommend,
-                subtitle = stringResource(R.string.scout_row_picked_sub),
-                checked = settings.pickedRow,
-                onToggle = { viewModel.updateSettings { it.copy(pickedRow = !it.pickedRow) } }
-            )
-            SettingsToggleRow(
-                title = stringResource(R.string.scout_row_genre),
-                leadingIcon = Icons.Default.Category,
-                subtitle = stringResource(R.string.scout_row_genre_sub),
-                checked = settings.genreRows,
-                onToggle = { viewModel.updateSettings { it.copy(genreRows = !it.genreRows) } }
-            )
-            SettingsToggleRow(
-                title = stringResource(R.string.scout_row_because),
-                leadingIcon = Icons.Default.History,
-                subtitle = stringResource(R.string.scout_row_because_sub),
-                checked = settings.becauseRow,
-                onToggle = { viewModel.updateSettings { it.copy(becauseRow = !it.becauseRow) } }
-            )
-            SettingsToggleRow(
-                title = stringResource(R.string.scout_row_gems),
-                leadingIcon = Icons.Default.Diamond,
-                subtitle = stringResource(R.string.scout_row_gems_sub),
-                checked = settings.gemsRow,
-                onToggle = { viewModel.updateSettings { it.copy(gemsRow = !it.gemsRow) } }
-            )
-            SettingsToggleRow(
-                title = stringResource(R.string.scout_row_tiles),
-                leadingIcon = Icons.Default.GridView,
-                subtitle = stringResource(R.string.scout_row_tiles_sub),
-                checked = settings.tilesRow,
-                onToggle = { viewModel.updateSettings { it.copy(tilesRow = !it.tilesRow) } }
-            )
-            SettingsToggleRow(
-                title = stringResource(R.string.scout_row_mixes),
-                leadingIcon = Icons.Default.Shuffle,
-                subtitle = stringResource(R.string.scout_row_mixes_sub),
-                checked = settings.mixesRow,
-                onToggle = { viewModel.updateSettings { it.copy(mixesRow = !it.mixesRow) } }
-            )
-        }
-        SettingsGroupCard(title = stringResource(R.string.scout_settings_tune)) {
-            SettingsActionRow(
-                title = stringResource(R.string.scout_leave_out),
-                leadingIcon = Icons.Default.Block,
-                subtitle = stringResource(R.string.scout_leave_out_sub),
-                value = settings.leaveOutGenres.mapNotNull(genres::get).sorted().joinToString(", ")
-                    .ifBlank { stringResource(R.string.scout_leave_out_none) },
-                onClick = { showLeaveOut = true },
-                enabled = genres.isNotEmpty()
-            )
-            SettingsActionRow(
-                title = stringResource(R.string.scout_leave_out_languages),
-                leadingIcon = Icons.Default.Translate,
-                subtitle = stringResource(R.string.scout_leave_out_languages_sub),
-                value = languageNames.filter { it.first in settings.leaveOutLanguages }.joinToString(", ") { it.second }
-                    .ifBlank { stringResource(R.string.scout_leave_out_none) },
-                onClick = { showLeaveOutLanguages = true }
-            )
-        }
-        SettingsGroupCard(title = stringResource(R.string.scout_question_title)) {
-            SettingsActionRow(
-                title = stringResource(if (askHasKey) R.string.scout_question_settings_change else R.string.scout_question_settings_add),
-                leadingIcon = Icons.Default.QuestionAnswer,
-                subtitle = stringResource(R.string.scout_question_settings_sub),
-                value = stringResource(if (askHasKey) R.string.scout_question_settings_on else R.string.scout_question_settings_none),
-                onClick = {
-                    context.startActivity(
-                        android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("nuvio://scout-ask"))
-                            .setPackage(context.packageName)
+        item(key = "start") {
+            SettingsGroupCard(modifier = Modifier.fillMaxWidth()) {
+                SettingsActionRow(
+                    title = stringResource(R.string.scout_your_taste),
+                    leadingIcon = Icons.Default.Insights,
+                    subtitle = stringResource(R.string.scout_your_taste_sub),
+                    onClick = onOpenTaste,
+                    modifier = if (initialFocusRequester != null) Modifier.focusRequester(initialFocusRequester) else Modifier
+                )
+                SettingsActionRow(
+                    title = stringResource(R.string.scout_picks_quick_title),
+                    leadingIcon = Icons.Default.Favorite,
+                    subtitle = stringResource(R.string.scout_picks_quick_row_sub),
+                    onClick = { onOpenRoute(com.nuvio.tv.ui.navigation.Screen.ScoutQuickStart.route) }
+                )
+                if (askHasKey) {
+                    SettingsActionRow(
+                        title = stringResource(R.string.scout_picks_words_title),
+                        leadingIcon = Icons.Default.EditNote,
+                        subtitle = stringResource(R.string.scout_picks_words_row_sub),
+                        onClick = { onOpenRoute(com.nuvio.tv.ui.navigation.Screen.ScoutWords.route) }
                     )
                 }
-            )
+                SettingsToggleRow(
+                    title = stringResource(R.string.scout_menu_visible),
+                    leadingIcon = Icons.Default.Menu,
+                    subtitle = stringResource(R.string.scout_menu_visible_sub),
+                    checked = settings.menuVisible,
+                    onToggle = { viewModel.updateSettings { it.copy(menuVisible = !it.menuVisible) } }
+                )
+            }
         }
-        SettingsGroupCard(title = stringResource(R.string.scout_settings_ratings)) {
-            SettingsToggleRow(
-                title = stringResource(R.string.scout_ratings_enabled),
-                leadingIcon = Icons.Default.ThumbsUpDown,
-                subtitle = stringResource(R.string.scout_ratings_enabled_sub),
-                checked = settings.ratingsEnabled,
-                onToggle = { viewModel.updateSettings { it.copy(ratingsEnabled = !it.ratingsEnabled) } }
-            )
-            if (settings.ratingsEnabled) {
+        item(key = "home") {
+            SettingsGroupCard(title = stringResource(R.string.scout_settings_on_home)) {
                 SettingsToggleRow(
-                    title = stringResource(R.string.scout_ask_enabled),
-                    leadingIcon = Icons.Default.RateReview,
-                    subtitle = stringResource(R.string.scout_ask_enabled_sub),
-                    checked = settings.askAfterFilm,
-                    onToggle = { viewModel.updateSettings { it.copy(askAfterFilm = !it.askAfterFilm) } }
+                    title = stringResource(R.string.scout_row_picked),
+                    leadingIcon = Icons.Default.Recommend,
+                    subtitle = stringResource(R.string.scout_row_picked_sub),
+                    checked = settings.pickedRow,
+                    onToggle = { viewModel.updateSettings { it.copy(pickedRow = !it.pickedRow) } }
                 )
                 SettingsToggleRow(
-                    title = stringResource(R.string.scout_send_ratings),
-                    leadingIcon = Icons.Default.CloudUpload,
-                    subtitle = stringResource(R.string.scout_send_ratings_sub),
-                    checked = settings.sendToTrackers,
-                    onToggle = { viewModel.updateSettings { it.copy(sendToTrackers = !it.sendToTrackers) } }
+                    title = stringResource(R.string.scout_row_genre),
+                    leadingIcon = Icons.Default.Category,
+                    subtitle = stringResource(R.string.scout_row_genre_sub),
+                    checked = settings.genreRows,
+                    onToggle = { viewModel.updateSettings { it.copy(genreRows = !it.genreRows) } }
                 )
-                if (settings.sendToTrackers && !trackerSignedIn) {
-                    SettingsNote(text = stringResource(R.string.scout_send_ratings_none))
-                }
                 SettingsToggleRow(
-                    title = stringResource(R.string.scout_use_ratings),
-                    leadingIcon = Icons.Default.CloudDownload,
-                    subtitle = stringResource(R.string.scout_use_ratings_sub),
-                    checked = settings.useTrackerRatings,
-                    onToggle = { viewModel.updateSettings { it.copy(useTrackerRatings = !it.useTrackerRatings) } }
+                    title = stringResource(R.string.scout_row_because),
+                    leadingIcon = Icons.Default.History,
+                    subtitle = stringResource(R.string.scout_row_because_sub),
+                    checked = settings.becauseRow,
+                    onToggle = { viewModel.updateSettings { it.copy(becauseRow = !it.becauseRow) } }
+                )
+                SettingsToggleRow(
+                    title = stringResource(R.string.scout_row_gems),
+                    leadingIcon = Icons.Default.Diamond,
+                    subtitle = stringResource(R.string.scout_row_gems_sub),
+                    checked = settings.gemsRow,
+                    onToggle = { viewModel.updateSettings { it.copy(gemsRow = !it.gemsRow) } }
+                )
+                SettingsToggleRow(
+                    title = stringResource(R.string.scout_row_tiles),
+                    leadingIcon = Icons.Default.GridView,
+                    subtitle = stringResource(R.string.scout_row_tiles_sub),
+                    checked = settings.tilesRow,
+                    onToggle = { viewModel.updateSettings { it.copy(tilesRow = !it.tilesRow) } }
+                )
+                SettingsToggleRow(
+                    title = stringResource(R.string.scout_row_mixes),
+                    leadingIcon = Icons.Default.Shuffle,
+                    subtitle = stringResource(R.string.scout_row_mixes_sub),
+                    checked = settings.mixesRow,
+                    onToggle = { viewModel.updateSettings { it.copy(mixesRow = !it.mixesRow) } }
+                )
+            }
+        }
+        item(key = "tune") {
+            SettingsGroupCard(title = stringResource(R.string.scout_settings_tune)) {
+                SettingsActionRow(
+                    title = stringResource(R.string.scout_leave_out),
+                    leadingIcon = Icons.Default.Block,
+                    subtitle = stringResource(R.string.scout_leave_out_sub),
+                    value = settings.leaveOutGenres.mapNotNull(genres::get).sorted().joinToString(", ")
+                        .ifBlank { stringResource(R.string.scout_leave_out_none) },
+                    onClick = { showLeaveOut = true },
+                    enabled = genres.isNotEmpty()
                 )
                 SettingsActionRow(
-                    title = stringResource(R.string.scout_your_thumbs),
-                    leadingIcon = Icons.Default.ThumbUp,
-                    subtitle = pluralStringResource(R.plurals.scout_your_thumbs_sub, profile.ratings.size, profile.ratings.size),
-                    onClick = { showThumbs = true },
-                    enabled = profile.ratings.isNotEmpty()
+                    title = stringResource(R.string.scout_leave_out_languages),
+                    leadingIcon = Icons.Default.Translate,
+                    subtitle = stringResource(R.string.scout_leave_out_languages_sub),
+                    value = languageNames.filter { it.first in settings.leaveOutLanguages }.joinToString(", ") { it.second }
+                        .ifBlank { stringResource(R.string.scout_leave_out_none) },
+                    onClick = { showLeaveOutLanguages = true }
                 )
-            } else {
-                SettingsNote(text = stringResource(R.string.scout_ratings_off_note))
+            }
+        }
+        item(key = "question") {
+            SettingsGroupCard(title = stringResource(R.string.scout_question_title)) {
+                SettingsActionRow(
+                    title = stringResource(if (askHasKey) R.string.scout_question_settings_change else R.string.scout_question_settings_add),
+                    leadingIcon = Icons.Default.QuestionAnswer,
+                    subtitle = stringResource(R.string.scout_question_settings_sub),
+                    value = stringResource(if (askHasKey) R.string.scout_question_settings_on else R.string.scout_question_settings_none),
+                    onClick = {
+                        context.startActivity(
+                            android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("nuvio://scout-ask"))
+                                .setPackage(context.packageName)
+                        )
+                    }
+                )
+            }
+        }
+        item(key = "ratings") {
+            SettingsGroupCard(title = stringResource(R.string.scout_settings_ratings)) {
+                SettingsToggleRow(
+                    title = stringResource(R.string.scout_ratings_enabled),
+                    leadingIcon = Icons.Default.ThumbsUpDown,
+                    subtitle = stringResource(R.string.scout_ratings_enabled_sub),
+                    checked = settings.ratingsEnabled,
+                    onToggle = { viewModel.updateSettings { it.copy(ratingsEnabled = !it.ratingsEnabled) } }
+                )
+                if (settings.ratingsEnabled) {
+                    SettingsToggleRow(
+                        title = stringResource(R.string.scout_ask_enabled),
+                        leadingIcon = Icons.Default.RateReview,
+                        subtitle = stringResource(R.string.scout_ask_enabled_sub),
+                        checked = settings.askAfterFilm,
+                        onToggle = { viewModel.updateSettings { it.copy(askAfterFilm = !it.askAfterFilm) } }
+                    )
+                    SettingsToggleRow(
+                        title = stringResource(R.string.scout_send_ratings),
+                        leadingIcon = Icons.Default.CloudUpload,
+                        subtitle = stringResource(R.string.scout_send_ratings_sub),
+                        checked = settings.sendToTrackers,
+                        onToggle = { viewModel.updateSettings { it.copy(sendToTrackers = !it.sendToTrackers) } }
+                    )
+                    if (settings.sendToTrackers && !trackerSignedIn) {
+                        SettingsNote(text = stringResource(R.string.scout_send_ratings_none))
+                    }
+                    SettingsToggleRow(
+                        title = stringResource(R.string.scout_use_ratings),
+                        leadingIcon = Icons.Default.CloudDownload,
+                        subtitle = stringResource(R.string.scout_use_ratings_sub),
+                        checked = settings.useTrackerRatings,
+                        onToggle = { viewModel.updateSettings { it.copy(useTrackerRatings = !it.useTrackerRatings) } }
+                    )
+                    SettingsActionRow(
+                        title = stringResource(R.string.scout_your_thumbs),
+                        leadingIcon = Icons.Default.ThumbUp,
+                        subtitle = pluralStringResource(R.plurals.scout_your_thumbs_sub, profile.ratings.size, profile.ratings.size),
+                        onClick = { showThumbs = true },
+                        enabled = profile.ratings.isNotEmpty(),
+                        modifier = Modifier.focusRequester(thumbsRow)
+                    )
+                } else {
+                    SettingsNote(text = stringResource(R.string.scout_ratings_off_note))
+                }
             }
         }
     }

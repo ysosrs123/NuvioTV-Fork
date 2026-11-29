@@ -31,6 +31,10 @@ class ScoutRatingViewModel @Inject constructor(
     val profile: StateFlow<ScoutProfile> = store.profile
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ScoutProfile())
 
+    /** Null until the stored profile has been read, for pages that must not show placeholder values. */
+    val loadedProfile: StateFlow<ScoutProfile?> = store.profile
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     /** Whether this profile is signed in to a tracker that takes ratings. */
     val trackerSignedIn: StateFlow<Boolean> = trackers.providers()
         .filter { it.descriptor.id != TrackingProviderId.FLOPPY }

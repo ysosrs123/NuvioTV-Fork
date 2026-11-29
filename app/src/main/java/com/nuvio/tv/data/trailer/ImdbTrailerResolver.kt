@@ -136,6 +136,7 @@ class ImdbTrailerResolver @Inject constructor(
         var created: WebView? = null
         return try {
             val wv = WebView(appContext).also { created = it }
+            com.nuvio.tv.data.repository.WebViewUse.made(android.os.SystemClock.elapsedRealtime())
             configureWebView(wv, flag)
             val w = 1280
             val h = 720

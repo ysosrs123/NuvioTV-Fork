@@ -16,6 +16,36 @@ class UniqueRowKeysTest {
     }
 
     @Test
+    fun `cards that share a key in a row are told apart`() {
+        val rows = listOf(rowOf("r", 0, "x", "y", "x", "x#1"))
+        assertEquals(listOf("x", "y", "x#2", "x#1"), withUniqueRowKeys(rows).single().items.list.map { it.key })
+    }
+
+    @Test
+    fun `rows whose cards are all different come back untouched`() {
+        val rows = listOf(rowOf("r", 0, "x", "y"), rowOf("s", 1, "x"))
+        assertSame(rows, withUniqueRowKeys(rows))
+    }
+
+    private fun rowOf(key: String, index: Int, vararg itemKeys: String) =
+        row(key, index).copy(items = itemKeys.map { card(it) }.asStable())
+
+    private fun card(key: String) = ModernCarouselItem(
+        key = key,
+        title = key,
+        subtitle = null,
+        imageUrl = null,
+        heroPreview = HeroPreview(
+            title = key, logo = null, description = null, contentTypeText = null, yearText = null, imdbText = null,
+            genres = emptyList<String>().asStable(), poster = null, backdrop = null, imageUrl = null
+        ),
+        payload = ModernPayload.Catalog(
+            focusKey = key, itemId = key, itemType = "movie", addonBaseUrl = "", trailerTitle = key,
+            trailerReleaseInfo = null, trailerApiType = "movie"
+        )
+    )
+
+    @Test
     fun `a list without repeats comes back untouched`() {
         val rows = listOf(row("a", 0), row("b", 1))
         assertSame(rows, withUniqueRowKeys(rows))

@@ -86,6 +86,8 @@ data class ScoutScreenState(
     val rowLoading: Boolean = true,
     val nothing: Boolean = false,
     val hero: ScoutShownPick? = null,
+    /** What is known about the row's titles, so a tile and the top of the page give the same reason. */
+    val details: Map<String, ScoutPickDetail> = emptyMap(),
     val heroLogo: String? = null,
     val fromCountryOffered: Boolean = false,
     val pinFor: UserProfile? = null,
@@ -258,7 +260,7 @@ class ScoutViewModel @Inject constructor(
         coroutineScope {
             if (key !in details) launch {
                 finder.detail(pick, withRating)?.let { found ->
-                    details[key] = found
+                    noteDetail(key, found)
                     _state.update { s -> if (s.hero?.pick?.key == key) s.copy(hero = s.hero?.copy(detail = found)) else s }
                 }
             }
@@ -268,6 +270,11 @@ class ScoutViewModel @Inject constructor(
                 _state.update { s -> if (s.hero?.pick?.key == key) s.copy(heroLogo = found) else s }
             }
         }
+    }
+
+    private fun noteDetail(key: String, found: ScoutPickDetail) {
+        details[key] = found
+        _state.update { it.copy(details = it.details + (key to found)) }
     }
 
     private fun rowKey(s: ScoutScreenState) = s.answers.encode() + "|" + s.others.sorted().joinToString(",") + "|" + s.surprise
@@ -348,7 +355,7 @@ class ScoutViewModel @Inject constructor(
         if (s.kids && mood != null && picks.isEmpty()) _state.update { it.copy(emptyMoods = it.emptyMoods + s.moodKey(mood)) }
         val top = picks.firstOrNull() ?: return
         coroutineScope {
-            launch { finder.detail(top, s.answers.family)?.let { details[top.key] = it } }
+            launch { finder.detail(top, s.answers.family)?.let { noteDetail(top.key, it) } }
             launch { logos[top.key] = finder.logo(top) }
             launch { saveImage(top.backdrop?.let { sizedHomeArtworkUrl(it, SCOUT_BACKDROP_WIDTH) }) }
             picks.take(WARM_TILES).forEach { pick ->
@@ -402,7 +409,7 @@ class ScoutViewModel @Inject constructor(
             if (kept.size == ROW_SIZE) break
             if (pick.tv && checks < MAX_EPISODE_CHECKS) {
                 checks++
-                val detail = details[pick.key] ?: finder.detail(pick, answers.family)?.also { details[pick.key] = it }
+                val detail = details[pick.key] ?: finder.detail(pick, answers.family)?.also { noteDetail(pick.key, it) }
                 if (!scoutEpisodeFits(detail)) continue
             }
             kept += pick

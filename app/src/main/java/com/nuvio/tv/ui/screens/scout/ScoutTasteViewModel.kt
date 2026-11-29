@@ -34,6 +34,47 @@ import javax.inject.Inject
 
 private const val SHAPING_TITLES = 12
 private const val RECENT_TITLES = 20
+private const val TASTE_ROW_SAVE_MS = 1_000L
+
+internal data class TasteRowChoice(val profileId: Int, val row: String)
+
+private val closingSaves = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
+
+/**
+ * Saves a choice once it has rested for [delayMs]. [close] saves one still waiting on [closing], because the
+ * screen's own scope is already cancelled by the time the screen is cleared.
+ */
+internal class TasteRowSaver(
+    private val scope: kotlinx.coroutines.CoroutineScope,
+    private val closing: kotlinx.coroutines.CoroutineScope,
+    private val delayMs: Long,
+    private val save: suspend (TasteRowChoice) -> Unit
+) {
+    var pending: TasteRowChoice? = null
+        private set
+    private var job: kotlinx.coroutines.Job? = null
+
+    fun choose(choice: TasteRowChoice) {
+        pending = choice
+        job?.cancel()
+        job = scope.launch {
+            kotlinx.coroutines.delay(delayMs)
+            val waiting = pending ?: return@launch
+            pending = null
+            save(waiting)
+        }
+    }
+
+    fun close() {
+        val waiting = pending ?: return
+        pending = null
+        closing.launch { save(waiting) }
+    }
+}
+
+internal suspend fun saveTasteRow(store: ScoutStore, choice: TasteRowChoice) {
+    store.update(choice.profileId) { if (it.tasteRow == choice.row) it else it.copy(tasteRow = choice.row) }
+}
 
 /** A title that counts most towards the picks, shown with the thumb it was given. */
 data class ScoutShapingTitle(val id: String, val type: String, val name: String, val poster: String?, val rating: ScoutRating?, val backdrop: String? = null)
@@ -101,7 +142,22 @@ class ScoutTasteViewModel @Inject constructor(
         )
     }.flowOn(Dispatchers.Default).conflate().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ScoutTasteState())
 
+    // The row shows at once from memory; the choice is saved once the viewer has rested on it, not on every move.
+    // It is saved for the profile that made it, and still saved if the screen closes before the rest is over.
+    private val _rowShown = MutableStateFlow<TasteRowChoice?>(null)
+    internal val rowShown: StateFlow<TasteRowChoice?> = _rowShown
+    private val rowSaver = TasteRowSaver(viewModelScope, closingSaves, TASTE_ROW_SAVE_MS) { saveTasteRow(store, it) }
+
     init {
+        // The row in memory gives way once the store agrees with it, or once another profile is shown.
+        viewModelScope.launch {
+            store.profile.collect { profile ->
+                val shown = _rowShown.value ?: return@collect
+                if (profile.profileId != shown.profileId || (rowSaver.pending == null && profile.settings.tasteRow == shown.row)) {
+                    _rowShown.value = null
+                }
+            }
+        }
         viewModelScope.launch { engine.refreshIfDue() }
         viewModelScope.launch {
             watched.value = withContext(Dispatchers.Default) { watchProgress.tasteHistory.first() }
@@ -118,7 +174,14 @@ class ScoutTasteViewModel @Inject constructor(
     }
 
     fun showRow(row: String) {
-        viewModelScope.launch { store.update { it.copy(tasteRow = row) } }
+        val choice = TasteRowChoice(store.activeProfileId, row)
+        _rowShown.value = choice
+        rowSaver.choose(choice)
+    }
+
+    override fun onCleared() {
+        rowSaver.close()
+        super.onCleared()
     }
 
     fun skip(pick: ScoutPick) {

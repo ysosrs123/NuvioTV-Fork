@@ -15,10 +15,10 @@ import com.nuvio.tv.data.simkl.SimklApiException
 import com.nuvio.tv.data.simkl.SimklApiRequest
 import com.nuvio.tv.data.simkl.SimklHttpMethod
 import com.nuvio.tv.data.simkl.SimklLibraryEntry
-import com.nuvio.tv.data.simkl.SimklListStatus
 import com.nuvio.tv.data.simkl.SimklRetryPolicy
 import com.nuvio.tv.data.simkl.SimklSyncRepository
 import com.nuvio.tv.data.simkl.idValue
+import com.nuvio.tv.data.simkl.watchedSomething
 import com.nuvio.tv.data.wetrakr.WeTrakrApiClient
 import com.nuvio.tv.data.wetrakr.WeTrakrSyncRepository
 import java.time.Instant
@@ -162,9 +162,6 @@ class SimklRatingClient @Inject constructor(
             ids.idValue("tmdb")?.toLongOrNull()
         ).takeIf { it.hasIds }
     }
-
-    private fun SimklLibraryEntry.watchedSomething(): Boolean =
-        status == SimklListStatus.COMPLETED || watchedEpisodesCount > 0 || !lastWatchedAt.isNullOrBlank()
 }
 
 @Singleton

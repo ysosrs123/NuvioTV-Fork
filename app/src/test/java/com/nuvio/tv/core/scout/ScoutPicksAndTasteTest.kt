@@ -40,6 +40,14 @@ class ScoutPicksAndTasteTest {
     }
 
     @Test
+    fun `a well known series is not called little seen`() {
+        val series = ScoutPick(tmdbId = 2, tv = true, name = "S", rating = 7.9f, votes = 3000)
+        assertEquals(ScoutWhy.WellRated, scoutWhy(series, null))
+        assertEquals(ScoutWhy.Gem, scoutWhy(series.copy(votes = SCOUT_GEM_MAX_VOTES_TV), null))
+        assertEquals(ScoutWhy.Gem, scoutWhy(pick(1, 7.9f, 3000), null))
+    }
+
+    @Test
     fun `a long show does not count as a quick episode`() {
         assertFalse(scoutEpisodeFits(ScoutPickDetail(minutes = 42)))
         assertTrue(scoutEpisodeFits(ScoutPickDetail(minutes = 22)))

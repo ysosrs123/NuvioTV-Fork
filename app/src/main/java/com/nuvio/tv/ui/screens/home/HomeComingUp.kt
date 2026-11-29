@@ -339,6 +339,7 @@ class CalendarComingUpSource @Inject constructor(
                     }, CALENDAR_COMING_UP_MAX + upcomingItems.size)
                         .mapNotNull { calendarComingUpCard(it, text, formats, ::cachedArt, upcomingOnly = it.title.key !in calendarKeys) }
                         .distinctBy { Triple(it.info.contentId, it.info.season, it.info.episode) }
+                        .distinctBy(::continueWatchingItemKey)
                 }.onStart { if (calendar.state.value.watched == null) calendar.reloadWatched() }
             }
             .distinctUntilChanged()

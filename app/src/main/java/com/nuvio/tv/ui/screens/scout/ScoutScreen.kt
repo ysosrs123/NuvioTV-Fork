@@ -146,8 +146,22 @@ import com.nuvio.tv.ui.v2.components.nuvioGlass
 import com.nuvio.tv.ui.v2.components.nuvioV2Focus
 import com.nuvio.tv.ui.v2.components.sidebarPageContent
 import java.util.Locale
+import kotlinx.coroutines.delay
 
 private const val BULLET = " • "
+private const val MIX_ART_SETTLE_MS = 250L
+private const val FOCUS_MODIFIER_CAP = 256
+
+/** The Mixes backdrop follows the focused tile once it has rested there, as the picks' hero does. */
+@Composable
+private fun settledMixArt(art: String?): String? {
+    val shown = remember { mutableStateOf(art) }
+    LaunchedEffect(art) {
+        if (shown.value != null && art != null) delay(MIX_ART_SETTLE_MS)
+        shown.value = art
+    }
+    return shown.value
+}
 private const val TAB_TASTE = "tab_taste"
 private const val TAB_MOOD = "mood_"
 private const val TAB_TUNE = "tune_"
@@ -221,9 +235,14 @@ fun ScoutScreen(
     val readyState = readyModel?.state?.collectAsStateWithLifecycle()?.value
     LaunchedEffect(readyModel, state.answers.family, state.kids) { readyModel?.setFamily(state.answers.family || state.kids) }
     BackHandler(enabled = mixesOpen && !startOnMixes) { mixesOpen = false }
-    fun focus(key: String): Modifier = Modifier
-        .focusRequester(requesters.getOrPut(key) { FocusRequester() })
-        .onFocusChanged { if (it.isFocused && viewModel.focusPending == null) viewModel.focusKey = key }
+    // One modifier per key, kept: a new one on every pass would stop each word, tab and tile from skipping.
+    val focusModifiers = remember { HashMap<String, Modifier>() }
+    fun focus(key: String): Modifier = focusModifiers.getOrPut(key) {
+        if (focusModifiers.size >= FOCUS_MODIFIER_CAP) focusModifiers.clear()
+        Modifier
+            .focusRequester(requesters.getOrPut(key) { FocusRequester() })
+            .onFocusChanged { if (it.isFocused && viewModel.focusPending == null) viewModel.focusKey = key }
+    }
 
     BackHandler(enabled = showThumbs) { showThumbs = false }
     BackHandler(enabled = !showThumbs && (state.surprise || state.moreLike != null || state.asking)) { viewModel.backToMoods() }
@@ -275,12 +294,13 @@ fun ScoutScreen(
     if (state.pinFor == null) BoxWithConstraints(Modifier.fillMaxSize().background(NuvioTheme.colors.Background)) {
         val compact = maxHeight < COMPACT_PAGE
         val tallest = maxHeight * .31f
-        ScoutBackdrop(
+        // Mixes covers the whole page, so the picks backdrop under it is not drawn while it is open.
+        if (!mixesOpen) ScoutBackdrop(
             picture = if (onTaste) taste?.summary?.backdrops?.firstOrNull() else state.hero?.pick?.backdrop,
             wide = onTaste
         )
         if (mixesOpen) Box(Modifier.matchParentSize().background(NuvioTheme.colors.Background)) {
-            ScoutBackdrop(readyState?.focusedTile?.art)
+            ScoutBackdrop(settledMixArt(readyState?.focusedTile?.art))
         }
         BoxWithConstraints(
             modifier = Modifier
@@ -382,7 +402,9 @@ fun ScoutScreen(
             } else if (!onTaste) {
                 ScoutMoodLine(state, onTaste, onAsk?.let { { viewModel.openAsk() } }, ::focus)
             }
-            val tabs = scoutTabItems(state)
+            // The same list instance while the tabs read the same, so the tab row can skip a rebuild.
+            val builtTabs = scoutTabItems(state)
+            val tabs = remember(builtTabs) { builtTabs }
             if (!onTaste) key(state.surprise, state.asking) {
                 ScoutTabs(
                     items = tabs,
@@ -771,7 +793,7 @@ private fun ScoutPickRow(
                 ScoutWideTile(
                     picture = pick.backdrop ?: pick.poster,
                     title = pick.name,
-                    line = scoutReasonLine(ScoutShownPick(pick, null, pick.key in state.everyone, pick.aiReason.takeIf { state.asking })),
+                    line = scoutReasonLine(ScoutShownPick(pick, state.details[pick.key], pick.key in state.everyone, pick.aiReason.takeIf { state.asking })),
                     height = height,
                     onClick = { onOpenTitle("tmdb:${pick.tmdbId}", if (pick.tv) "series" else "movie") },
                     onLongClick = { onLongPress(pick) },

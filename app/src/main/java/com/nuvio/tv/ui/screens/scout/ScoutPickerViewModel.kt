@@ -69,9 +69,17 @@ class ScoutPickerViewModel @Inject constructor(
         if (group != _state.value.group) show(group)
     }
 
+    /** After a change of app language the tiles already shown are built again with the new titles. */
+    fun followAppLanguage() {
+        if (localizedTag != null && localizedTag != com.nuvio.tv.LocaleCache.localeTag) show(_state.value.group)
+    }
+
     private fun show(group: ScoutSliceGroup) {
         val slices = ScoutSlices.inGroup(group).filter { provider.offered(it, leftOut) }
         if (openedTile != null && slices.none { it.id == openedTile }) openedTile = null
+        localized = context.withAppLocale()
+        localizedTag = com.nuvio.tv.LocaleCache.localeTag
+        titles.clear()
         _state.value = ScoutPickerState(group, slices.map(::tile))
         coverJob?.cancel()
         coverJob = viewModelScope.launch {
@@ -88,13 +96,27 @@ class ScoutPickerViewModel @Inject constructor(
         }
     }
 
+    // One locale context and one title per tile for each group shown, not a new configuration context
+    // every time a cover arrives.
+    private var localized: android.content.Context? = null
+    private var localizedTag: String? = null
+    private val titles = HashMap<String, String>()
+
     private fun tile(slice: ScoutSlice): ScoutPickerTile {
         val bundled = provider.bundledCover(slice)
         val otherwise = bundled ?: covers[slice.id]
         val pinned = SCOUT_PINNED_ART[slice.id]?.let { TMDB_ORIGINAL + it }
         return ScoutPickerTile(
             id = slice.id,
-            title = slice.title { res, args -> context.withAppLocale().getString(res, *args) },
+            title = titles.getOrPut(slice.id + "|" + com.nuvio.tv.LocaleCache.localeTag) {
+                val tag = com.nuvio.tv.LocaleCache.localeTag
+                if (tag != localizedTag) {
+                    localizedTag = tag
+                    localized = context.withAppLocale()
+                }
+                val strings = localized ?: context
+                slice.title { res, args -> strings.getString(res, *args) }
+            },
             cover = pinned ?: otherwise,
             showTitle = !(bundled != null && slice.group == ScoutSliceGroup.DECADE),
             fallback = otherwise.takeIf { pinned != null }

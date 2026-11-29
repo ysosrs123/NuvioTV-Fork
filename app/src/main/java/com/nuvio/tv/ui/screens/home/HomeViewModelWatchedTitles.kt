@@ -116,7 +116,9 @@ internal fun HomeViewModel.observeBuiltInRowChangesPipeline() {
             .map { addons -> addons.filter { addon -> addon.enabledHomeCatalogs(this@observeBuiltInRowChangesPipeline).isNotEmpty() } }
             .distinctUntilChanged()
             .flatMapLatest { addons ->
-                addons.map { addon -> builtInCatalogs.rowChanges(addon.id).map { addon } }.merge()
+                addons.map { addon ->
+                    builtInCatalogs.rowChanges(addon.id).heldWhileHomeAway(cwHomeOwner.map { it.active }).map { addon }
+                }.merge()
             }
             .collect { addon ->
                 addon.enabledHomeCatalogs(this@observeBuiltInRowChangesPipeline).forEach { catalog ->

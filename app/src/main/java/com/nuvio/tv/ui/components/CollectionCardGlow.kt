@@ -9,7 +9,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
@@ -21,6 +23,7 @@ import androidx.tv.material3.Glow
 import coil3.BitmapImage
 import coil3.Image
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.withContext
 import kotlin.math.max
 
@@ -59,6 +62,49 @@ fun rememberArtworkBackedFocusGlow(
             artworkColor = withContext(Dispatchers.Default) {
                 sampleCoverGlow(cover.bitmap) ?: fallback
             }
+        }
+    }
+
+    val glowColor = artworkColor ?: fallback
+    return remember(glowColor) {
+        Glow(
+            elevationColor = glowColor,
+            elevation = 28.dp
+        )
+    }
+}
+
+/**
+ * [rememberArtworkBackedFocusGlow] for a card that draws its focus without recomposing: the cover
+ * and the focus are read outside composition, so only a new glow colour recomposes the card.
+ */
+@Composable
+fun rememberDeferredArtworkFocusGlow(
+    cover: () -> Image?,
+    isFocused: () -> Boolean,
+    fallbackSeed: String,
+    enabled: Boolean,
+    fallbackColor: Color = NuvioTheme.colors.FocusBackground
+): Glow {
+    if (!enabled) return Glow.None
+
+    val fallback = remember(fallbackSeed, fallbackColor) {
+        deriveFallbackGlowColor(fallbackSeed, fallbackColor)
+    }
+    val currentCover by rememberUpdatedState(cover)
+    val currentIsFocused by rememberUpdatedState(isFocused)
+    var artworkColor by remember(fallback) { mutableStateOf<Color?>(null) }
+    LaunchedEffect(fallback) {
+        var sampled: Image? = null
+        snapshotFlow { currentIsFocused() to currentCover() }.collectLatest { (focused, image) ->
+            if (!focused || image === sampled) return@collectLatest
+            if (image !is BitmapImage) {
+                artworkColor = null
+                sampled = null
+                return@collectLatest
+            }
+            artworkColor = withContext(Dispatchers.Default) { sampleCoverGlow(image.bitmap) } ?: fallback
+            sampled = image
         }
     }
 

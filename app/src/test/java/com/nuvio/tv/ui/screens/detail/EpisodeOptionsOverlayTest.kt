@@ -117,12 +117,37 @@ class EpisodeOptionsOverlayTest {
     }
 
     @Test
-    fun `pending watched change disables only the watched toggle`() {
+    fun `pending watched change disables only the watched and rewatched toggles`() {
+        val toggles = setOf(EpisodeOverlayActionKind.TOGGLE_WATCHED, EpisodeOverlayActionKind.TOGGLE_REWATCHED)
         EpisodeOverlayActionKind.entries.forEach { kind ->
             assertEquals(
-                kind != EpisodeOverlayActionKind.TOGGLE_WATCHED,
+                kind !in toggles,
                 isEpisodeOverlayActionEnabled(kind, isPending = true, isPlayEnabled = true)
             )
         }
+    }
+
+    @Test
+    fun `a watched episode in a running rewatch offers the rewatch action first`() {
+        fun kinds(isRewatched: Boolean) = episodeOverlayActionKinds(
+            hasPreviousEpisodes = false,
+            showOpenEpisodeComments = false,
+            showPlayManually = false,
+            hasProgress = false,
+            isPlayEnabled = true,
+            isWatched = true,
+            isRewatched = isRewatched,
+            hasActiveRewatch = true
+        )
+        assertEquals(
+            listOf(
+                EpisodeOverlayActionKind.TOGGLE_REWATCHED,
+                EpisodeOverlayActionKind.TOGGLE_WATCHED,
+                EpisodeOverlayActionKind.TOGGLE_SEASON_WATCHED,
+                EpisodeOverlayActionKind.PLAY
+            ),
+            kinds(isRewatched = false)
+        )
+        assertFalse(EpisodeOverlayActionKind.TOGGLE_WATCHED in kinds(isRewatched = true))
     }
 }

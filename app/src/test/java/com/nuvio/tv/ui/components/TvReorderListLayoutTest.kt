@@ -281,6 +281,18 @@ class TvReorderListLayoutTest {
     }
 
     @Test
+    fun `a move only touches the slots between its start and its end`() {
+        val keys = List(3_000) { "row$it" }
+        for ((from, to) in listOf(1_500 to 1_501, 1_500 to 1_499, 10 to 40, 40 to 10)) {
+            val moved = keys.toMutableList().apply { add(to, removeAt(from)) }
+            val changed = keys.indices.filter { keys[it] != moved[it] }
+            val range = movedSlotRange(from, to)
+            assertTrue(changed.all { it in range })
+            assertEquals(changed.size, range.count())
+        }
+    }
+
+    @Test
     fun `anchored header scroll grows by header delta to keep list stationary`() {
         val target = computeAnchoredHeaderScrollPx(
             preMeasureScrollPx = 700,

@@ -104,6 +104,24 @@ fun scoutAskTargetFor(
     }
 }
 
+/**
+ * Whichever way the player closes (Back, the film ending by itself, the end-of-episode prompt), the
+ * question is offered once, and not when the player goes straight on to the next episode.
+ */
+fun scoutAskTargetOnClose(
+    alreadyOffered: Boolean,
+    continuesToNextEpisode: Boolean,
+    completed: Boolean,
+    contentId: String?,
+    contentType: String?,
+    name: String?,
+    season: Int?,
+    nextEpisodeSeason: Int?
+): ScoutAskTarget? {
+    if (alreadyOffered || continuesToNextEpisode) return null
+    return scoutAskTargetFor(completed, contentId, contentType, name, null, season, nextEpisodeSeason)
+}
+
 private const val FIELD = '\u001F'
 
 internal fun encodeScoutRating(entry: ScoutRatingEntry): String =

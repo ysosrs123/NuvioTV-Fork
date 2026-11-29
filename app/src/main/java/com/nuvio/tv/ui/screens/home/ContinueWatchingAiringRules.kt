@@ -1,5 +1,12 @@
 package com.nuvio.tv.ui.screens.home
 
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.yield
+
 /**
  * Pure Continue Watching rules for currently-airing / fully-watched series.
  * Kept free of Android / ViewModel dependencies so unit tests can lock the
@@ -77,4 +84,30 @@ fun isFullyWatchedAgainstAiredList(
 ): Boolean {
     if (airedEpisodes.isEmpty()) return false
     return airedEpisodes.all { it in watchedEpisodes }
+}
+
+/**
+ * Looks up the aired episodes of [groups] a chunk at a time and hands each finished chunk to [publish], so the result
+ * does not depend on a cache that holds fewer shows than the viewer has watched, and a pass that is cut short keeps
+ * what it has done.
+ */
+internal suspend fun resolveBadgeGroupsInChunks(
+    groups: List<List<String>>,
+    concurrency: Int,
+    chunkSize: Int,
+    resolve: suspend (List<String>) -> Map<String, Set<Pair<Int, Int>>>,
+    publish: suspend (Map<String, Set<Pair<Int, Int>>>) -> Unit,
+    published: (List<List<String>>) -> Unit = {}
+) {
+    if (groups.isEmpty()) return
+    val gate = Semaphore(concurrency.coerceAtLeast(1))
+    groups.chunked(chunkSize.coerceAtLeast(1)).forEach { chunk ->
+        val aired = HashMap<String, Set<Pair<Int, Int>>>()
+        coroutineScope {
+            chunk.map { group -> async { gate.withPermit { resolve(group) } } }.awaitAll()
+        }.forEach(aired::putAll)
+        publish(aired)
+        published(chunk)
+        yield()
+    }
 }

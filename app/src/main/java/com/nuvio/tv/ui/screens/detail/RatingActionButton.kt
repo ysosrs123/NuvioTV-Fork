@@ -71,6 +71,28 @@ internal fun RatingActionButton(
         ?: stringResource(R.string.rating_rate)
     val description = "${stringResource(R.string.rating_your_rating)}, $label"
 
+    if (com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null) {
+        val pillLabel = rating?.let { stringResource(R.string.rating_rated, formatRating(it)) }
+            ?: stringResource(R.string.rating_rate)
+        com.nuvio.tv.ui.v2.components.NuvioActionPill(
+            onClick = onClick,
+            modifier = Modifier
+                .onFocusChanged { if (it.isFocused) onFocused() }
+                .focusProperties { up = FocusRequester.Cancel }
+                .semantics { contentDescription = description },
+            stationary = true
+        ) {
+            Icon(
+                imageVector = if (rated) Icons.Rounded.Star else Icons.Rounded.StarOutline,
+                contentDescription = null,
+                modifier = Modifier.size(17.dp)
+            )
+            androidx.compose.foundation.layout.Spacer(Modifier.size(8.dp))
+            Text(pillLabel, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+        }
+        return
+    }
+
     LaunchedEffect(rating) {
         if (rating == shown) return@LaunchedEffect
         shown = rating

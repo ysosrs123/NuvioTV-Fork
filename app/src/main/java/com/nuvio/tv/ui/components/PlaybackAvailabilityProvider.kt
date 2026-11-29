@@ -31,14 +31,27 @@ import javax.inject.Inject
 internal val LocalPlaybackAvailability = compositionLocalOf { PlaybackAvailability() }
 
 @HiltViewModel
-internal class PlaybackAvailabilityViewModel @Inject constructor(
+internal class PlaybackAvailabilityViewModel(
     addonRepository: AddonRepository,
     pluginDataStore: PluginDataStore,
     metaRepository: MetaRepository,
     usenetSettings: UsenetSourceSettings,
     serverRepository: ServerRepository,
-    serverStreams: ServerStreams
+    serverStreams: ServerStreams,
+    builtInUsenet: Boolean
 ) : ViewModel() {
+    @Inject constructor(
+        addonRepository: AddonRepository,
+        pluginDataStore: PluginDataStore,
+        metaRepository: MetaRepository,
+        usenetSettings: UsenetSourceSettings,
+        serverRepository: ServerRepository,
+        serverStreams: ServerStreams
+    ) : this(
+        addonRepository, pluginDataStore, metaRepository, usenetSettings, serverRepository, serverStreams,
+        com.nuvio.tv.core.usenet.BuiltInUsenet.available
+    )
+
     private val enabledScrapers = if (AppFeaturePolicy.pluginsEnabled) {
         combine(pluginDataStore.scrapers, pluginDataStore.pluginsEnabled) { scrapers, enabled ->
             if (enabled) scrapers.filter { it.enabled } else emptyList()
@@ -48,8 +61,12 @@ internal class PlaybackAvailabilityViewModel @Inject constructor(
     }
 
     // Reading the settings decrypts them: keep it off the main thread, and only pass on changes.
-    private val usenetReady = usenetSettings.snapshots.map { (_, result) -> result.getOrNull()?.ready == true }
-        .distinctUntilChanged().flowOn(Dispatchers.IO)
+    private val usenetReady = if (builtInUsenet) {
+        usenetSettings.snapshots.map { (_, result) -> result.getOrNull()?.ready == true }
+            .distinctUntilChanged().flowOn(Dispatchers.IO)
+    } else {
+        flowOf(false)
+    }
 
     val availability = combine(
         addonRepository.getInstalledAddons(),

@@ -22,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -115,18 +114,14 @@ internal fun RatingPanel(
 ) {
     val current = state.rating
     var value by remember { mutableIntStateOf(current?.roundToInt()?.coerceIn(0, TrackingRatings.MAX) ?: 0) }
-    var saving by remember { mutableStateOf(false) }
+    val saving = viewModel.isSaving(media)
     val provider = state.provider?.let { trackingProviderName(it) }.orEmpty()
     val starsFocusRequester = remember { FocusRequester() }
     val canSave = !saving && value > 0 && value.toDouble() != current
 
+    // The write can take a while on a bad connection; the page's message reports how it ended.
     fun submit(rating: Int?) {
-        if (saving) return
-        saving = true
-        viewModel.rate(media, rating, state.provider) {
-            saving = false
-            onFinished()
-        }
+        if (viewModel.rate(media, rating, state.provider)) onFinished()
     }
 
     LaunchedEffect(Unit) {
@@ -224,6 +219,8 @@ internal fun trackingProviderNameRes(provider: TrackingProviderId): Int = when (
     TrackingProviderId.TRAKT -> R.string.trakt_name
     TrackingProviderId.SIMKL -> R.string.simkl_name
     TrackingProviderId.MDBLIST -> R.string.mdblist_name
+    TrackingProviderId.FLOPPY -> R.string.floppy_name
+    TrackingProviderId.WETRAKR -> R.string.wetrakr_name
 }
 
 internal fun formatRating(value: Double): String =

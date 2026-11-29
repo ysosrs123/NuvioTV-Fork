@@ -61,9 +61,12 @@ internal fun askLineSentence(query: String): Boolean =
 /** True once this profile has an AI key. Stage 2's Ask button uses the same answer. */
 @HiltViewModel
 class AskAccessViewModel @Inject constructor(vault: dagger.Lazy<AskKeyVault>) : ViewModel() {
-    val hasKey: StateFlow<Boolean> =
-        (if (ScoutAskFeature.available) vault.get().keys.map { it.activeConfig != null }.flowOn(Dispatchers.IO) else flowOf(false))
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+    private val keyPresent =
+        if (ScoutAskFeature.available) vault.get().keys.map { it.activeConfig != null }.flowOn(Dispatchers.IO) else flowOf(false)
+    val hasKey: StateFlow<Boolean> = keyPresent.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    /** Null until the key store has answered. */
+    val hasKeyKnown: StateFlow<Boolean?> = keyPresent.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 }
 
 @Composable

@@ -78,11 +78,12 @@ data class ScoutGroupMember(val pool: ScoutPool?, val exclusions: ScoutExclusion
 
 fun scoutWhy(pick: ScoutPick, detail: ScoutPickDetail?, suitsEveryone: Boolean = false): ScoutWhy {
     val rating = pick.rating ?: 0f
+    val gemMaxVotes = if (pick.tv) SCOUT_GEM_MAX_VOTES_TV else SCOUT_GEM_MAX_VOTES
     return when {
         suitsEveryone -> ScoutWhy.SuitsEveryone
         !pick.seedName.isNullOrBlank() -> ScoutWhy.Close(pick.seedName)
         detail?.ended == true -> ScoutWhy.Finished
-        (pick.votes ?: Int.MAX_VALUE) <= SCOUT_GEM_MAX_VOTES && rating >= GEM_RATING -> ScoutWhy.Gem
+        (pick.votes ?: Int.MAX_VALUE) <= gemMaxVotes && rating >= GEM_RATING -> ScoutWhy.Gem
         rating >= WELL_RATED -> ScoutWhy.WellRated
         else -> ScoutWhy.New
     }

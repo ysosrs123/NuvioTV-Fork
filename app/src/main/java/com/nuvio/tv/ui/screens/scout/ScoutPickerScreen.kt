@@ -66,6 +66,7 @@ fun ScoutPickerScreen(
     val first = remember { FocusRequester() }
     val opened = remember { FocusRequester() }
     BackHandler(onBack = onBack)
+    LaunchedEffect(Unit) { viewModel.followAppLanguage() }
     LaunchedEffect(Unit) {
         val landed = viewModel.openedTile != null && opened.requestFocusAfterFrames()
         if (!landed) runCatching { first.requestFocus() }

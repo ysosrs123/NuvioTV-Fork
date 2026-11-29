@@ -41,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
@@ -215,7 +216,8 @@ internal fun ScoutTasteBottom(
 ) {
     val settings = state.profile.settings
     val showNudge = settings.ratingsEnabled && state.nudge != null
-    val row = state.profile.settings.tasteRow.let { chosen ->
+    val rowShown by viewModel.rowShown.collectAsState()
+    val row = (rowShown?.takeIf { it.profileId == state.profile.profileId }?.row ?: state.profile.settings.tasteRow).let { chosen ->
         when {
             chosen == SCOUT_ROW_LEARN && !showNudge -> SCOUT_ROW_TITLES
             chosen == SCOUT_ROW_TITLES && state.shaping.isEmpty() -> SCOUT_ROW_DIRECTORS

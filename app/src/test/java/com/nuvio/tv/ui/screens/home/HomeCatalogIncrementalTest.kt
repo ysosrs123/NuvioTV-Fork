@@ -150,6 +150,8 @@ class HomeCatalogIncrementalTest {
             cwEnrichmentCache = cwEnrichmentCache,
             profileManager = profileManager,
             tvRecommendationManager = mockk(relaxed = true),
+            simklSyncRepository = mockk(relaxed = true) { every { state } returns MutableStateFlow(com.nuvio.tv.data.simkl.SimklSyncState()) },
+            simklRewatchWriter = mockk(relaxed = true),
             homeRefreshSignal = mockk(relaxed = true),
             prefetchSelectionSupplier = mockk(relaxed = true),
             streamRepository = mockk(relaxed = true),
