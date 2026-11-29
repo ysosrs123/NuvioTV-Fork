@@ -22,7 +22,9 @@ internal data class SettingsSearchEntry(
     val modes: SettingsSearchModes = SettingsSearchModes.BOTH,
     val literalTitle: String? = null,
     val keywords: List<String> = emptyList(),
-    val look: SettingsSearchLook = SettingsSearchLook.BOTH
+    val look: SettingsSearchLook = SettingsSearchLook.BOTH,
+    /** The row only exists on a box with the memory for Atmosphere's background sound. */
+    val needsRoomForBackgroundSound: Boolean = false
 )
 
 internal fun SettingsSearchEntry.availableIn(isEssentialMode: Boolean): Boolean = when (modes) {
@@ -30,6 +32,9 @@ internal fun SettingsSearchEntry.availableIn(isEssentialMode: Boolean): Boolean 
     SettingsSearchModes.ADVANCED -> !isEssentialMode
     SettingsSearchModes.ESSENTIAL -> isEssentialMode
 }
+
+internal fun SettingsSearchEntry.fitsBox(roomForBackgroundSound: Boolean): Boolean =
+    !needsRoomForBackgroundSound || roomForBackgroundSound
 
 internal fun SettingsSearchEntry.shownIn(isV2: Boolean): Boolean = when (look) {
     SettingsSearchLook.BOTH -> true

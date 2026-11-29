@@ -43,6 +43,7 @@ import com.nuvio.tv.ui.screens.scout.ask.QuestionField
 import com.nuvio.tv.ui.screens.scout.ask.rememberAskVoice
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
+import com.nuvio.tv.ui.v2.atmosphere.roomForBackgroundSound
 import java.util.Locale
 
 private class SettingsSearchItem(
@@ -66,6 +67,7 @@ private fun Context.searchItems(entries: List<SettingsSearchEntry>): List<Settin
             entry.playback != null -> text(entry.playback.title)
             entry.layout != null -> text(entry.layout.title)
             entry.integration == IntegrationSettingsSection.Debrid -> text(R.string.debrid_title)
+            entry.integration == IntegrationSettingsSection.Usenet -> text(R.string.usenet_title)
             entry.integration == IntegrationSettingsSection.Tmdb -> "TMDB"
             entry.integration == IntegrationSettingsSection.MdbList -> text(R.string.mdblist_title)
             entry.integration == IntegrationSettingsSection.AnimeSkip -> "Anime-Skip"
@@ -120,8 +122,9 @@ internal fun SettingsSearchContent(
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val isV2 = LocalV2Appearance.current != null
-    val inReach = remember(visibleCategories, isV2) {
-        SETTINGS_SEARCH_ENTRIES.filter { it.category in visibleCategories && it.shownIn(isV2) }
+    val inReach = remember(visibleCategories, isV2, context) {
+        val room = context.roomForBackgroundSound()
+        SETTINGS_SEARCH_ENTRIES.filter { it.category in visibleCategories && it.shownIn(isV2) && it.fitsBox(room) }
     }
     val items = remember(context, inReach) { context.searchItems(inReach) }
     val found = remember(items, query) {

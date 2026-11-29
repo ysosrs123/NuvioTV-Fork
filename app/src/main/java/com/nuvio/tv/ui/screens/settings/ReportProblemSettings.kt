@@ -54,6 +54,7 @@ internal enum class ReportWhere(val key: String, @StringRes val label: Int) {
     Addons("addons", R.string.report_where_addons),
     MediaServers("media_servers", R.string.report_where_servers),
     WatchParty("watch_party", R.string.report_where_party),
+    BuiltInUsenet("built_in_usenet", R.string.usenet_builtin_addon_title),
     Elsewhere("somewhere_else", R.string.report_where_other)
 }
 

@@ -39,13 +39,16 @@ import com.nuvio.tv.ui.v2.quality.VisualQualityTier
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
 import kotlinx.coroutines.launch
 
+internal enum class V2PreferencePart { EXPERIENCE, QUALITY, SCALE }
+
+/** One group card per part, so the Appearance page can give each its own lazy item. */
 @Composable
-internal fun V2PreferenceControls(initialFocusRequester: FocusRequester? = null) {
+internal fun V2PreferenceControls(part: V2PreferencePart, initialFocusRequester: FocusRequester? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val device = LocalDeviceUiPreferences.current
     val appearance = LocalV2Appearance.current
-    SettingsGroupCard(title = stringResource(R.string.v2_experience_title)) {
+    if (part == V2PreferencePart.EXPERIENCE) SettingsGroupCard(title = stringResource(R.string.v2_experience_title)) {
         V2ChoiceRow(
             title = stringResource(R.string.v2_experience_title),
             subtitle = stringResource(R.string.v2_experience_subtitle),
@@ -105,7 +108,7 @@ internal fun V2PreferenceControls(initialFocusRequester: FocusRequester? = null)
                 subtitle = stringResource(R.string.v2_accent_fixed_hint),
                 selected = appearance.accentMode,
                 options = listOf(
-                    AccentMode.FIXED_THEME to com.nuvio.tv.ui.theme.LocalAppTheme.current.localizedName(),
+                    AccentMode.FIXED_THEME to "${stringResource(R.string.v2_accent_fixed)} (${com.nuvio.tv.ui.theme.LocalAppTheme.current.localizedName()})",
                     AccentMode.ADAPTIVE_ARTWORK to stringResource(R.string.v2_accent_artwork)
                 ),
                 onSelect = { value ->
@@ -199,6 +202,14 @@ internal fun V2PreferenceControls(initialFocusRequester: FocusRequester? = null)
                 ),
                 onSelect = { value -> V2AppearancePreferenceStore.update(context) { it.copy(settingsBackground = value) } }
             )
+            SettingsToggleRow(
+                title = stringResource(R.string.profile_picker_posters_title),
+                subtitle = stringResource(R.string.profile_picker_posters_subtitle),
+                checked = appearance.profilePickerPosters,
+                onToggle = { scope.launch {
+                    V2AppearancePreferenceStore.update(context) { it.copy(profilePickerPosters = !it.profilePickerPosters) }
+                } }
+            )
             V2ChoiceRow(
                 title = stringResource(R.string.v2_settings_presentation),
                 selected = appearance.settingsPresentation,
@@ -212,7 +223,7 @@ internal fun V2PreferenceControls(initialFocusRequester: FocusRequester? = null)
             )
         }
     }
-    if (appearance != null) {
+    if (appearance != null && part == V2PreferencePart.QUALITY) {
         SettingsGroupCard(title = stringResource(R.string.v2_quality_title)) {
             V2ChoiceRow(
                 title = stringResource(R.string.v2_quality_title),
@@ -229,6 +240,8 @@ internal fun V2PreferenceControls(initialFocusRequester: FocusRequester? = null)
                 }
             )
         }
+    }
+    if (appearance != null && part == V2PreferencePart.SCALE) {
         SettingsGroupCard(title = stringResource(R.string.ui_scale_title)) {
             V2ChoiceRow(
                 title = stringResource(R.string.ui_scale_title),

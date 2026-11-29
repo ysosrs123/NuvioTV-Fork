@@ -1,6 +1,9 @@
 package com.nuvio.tv.ui.screens.settings
 
 import android.content.Context
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
@@ -67,7 +70,9 @@ import com.nuvio.tv.core.formatcheck.DolbyVisionRoute
 import com.nuvio.tv.core.formatcheck.FormatCheckAnswers
 import com.nuvio.tv.core.formatcheck.FormatCheckCatalog
 import com.nuvio.tv.core.formatcheck.FormatCheckMode
+import com.nuvio.tv.core.formatcheck.FormatCheckNoPicture
 import com.nuvio.tv.core.formatcheck.FormatCheckPack
+import com.nuvio.tv.core.formatcheck.FormatCheckPlayerGuard
 import com.nuvio.tv.core.formatcheck.FormatCheckRunState
 import com.nuvio.tv.core.formatcheck.FormatCheckSession
 import com.nuvio.tv.core.formatcheck.FormatCheckStore
@@ -85,6 +90,10 @@ import com.nuvio.tv.core.formatcheck.LocalClipServer
 import com.nuvio.tv.core.formatcheck.QuestionKind
 import com.nuvio.tv.core.formatcheck.SavedFormatCheck
 import com.nuvio.tv.core.formatcheck.StreamAction
+import com.nuvio.tv.core.player.PlayerStrays
+import com.nuvio.tv.core.report.PlaybackRecorder
+import com.nuvio.tv.core.report.RecorderEvent
+import com.nuvio.tv.data.repository.ArcBreadcrumbs
 import com.nuvio.tv.ui.navigation.Screen
 import com.nuvio.tv.ui.screens.player.AudioOutputRouteDetector
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -93,19 +102,25 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.map
 
 private const val FIRST_PICTURE_TIMEOUT_MS = 15_000L
 private const val WATCH_MS = 3_000L
 private const val BETWEEN_CLIPS_MS = 1_000L
+private const val TAG = "FormatCheck"
 
 private enum class FormatCheckPage { START, RESULTS, SUGGESTIONS }
 
 private enum class SuggestionChoice { WARN, HIDE, APPLY, LEAVE }
 
+/** Wraps the stored result so "not read yet" and "no result saved" are told apart. */
+private class SavedRead(val check: SavedFormatCheck?)
+
 @Composable
 fun FormatCheckScreen(onBackPress: () -> Unit) {
     val context = LocalContext.current
-    val saved by remember { FormatCheckStore.results(context) }.collectAsState(initial = null)
+    val savedRead by remember { FormatCheckStore.results(context).map { SavedRead(it) } }.collectAsState(initial = null)
+    val saved = savedRead?.check
     val runState by FormatCheckSession.state.collectAsState()
     var page by remember { mutableStateOf<FormatCheckPage?>(null) }
     val shown = page ?: if (saved != null) FormatCheckPage.RESULTS else FormatCheckPage.START
@@ -117,6 +132,8 @@ fun FormatCheckScreen(onBackPress: () -> Unit) {
         // Between clips this page shows behind the run panel; the last run's results would read as this one's.
         if (running) return@Box
         SettingsPageAtmosphere()
+        // Until the stored result is read, the start page would take focus and then give way to the results.
+        if (savedRead == null) return@Box
         when (shown) {
             FormatCheckPage.START -> StartPage(
                 couldNotPrepare = runState == FormatCheckRunState.Failed,
@@ -281,12 +298,13 @@ private fun settingNoteLabel(note: FormatSettingNote): String = stringResource(
         FormatSettingNote.DV5_CONVERT -> R.string.format_check_note_dv5
         FormatSettingNote.HDR10_PLUS_STRIPPED -> R.string.format_check_note_hdr10_plus
         FormatSettingNote.CLOSED_APP_LAST_RUN -> R.string.format_check_note_closed_app
+        FormatSettingNote.DV_CLIP_NOT_JUDGED -> R.string.format_check_dv_clip_not_judged
     }
 )
 
 @Composable
 private fun rowDetail(clip: FormatClip, result: ClipResult?): String = buildList {
-    if (result?.settingNotes?.contains(FormatSettingNote.CLOSED_APP_LAST_RUN) != true) add(verdictReason(clip, result))
+    if (result?.settingNotes?.any(FormatCheckVerdicts::replacesReason) != true) add(verdictReason(clip, result))
     result?.let { r ->
         val infoOnly = clip.question?.let(FormatCheckVerdicts::answerIsInfoOnly) == true
         if (infoOnly && r.answer != null && r.verdict != FormatVerdict.CONFIRMED && r.verdict != FormatVerdict.NOT_AS_EXPECTED) {
@@ -705,9 +723,21 @@ private fun answerLabel(answer: String): String = stringResource(
 fun BoxScope.FormatCheckHost(navController: NavController) {
     val context = LocalContext.current
     val state by FormatCheckSession.state.collectAsState()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(Unit) {
-        launch { FormatCheckSession.openRequests.collect { navController.navigate(Screen.FormatCheck.route) } }
-        FormatCheckSession.startRequests.collect { start -> runFormatCheck(context, navController, start) }
+        fun inFront() = lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+        launch { FormatCheckSession.openRequests.collect { if (inFront()) navController.navigate(Screen.FormatCheck.route) } }
+        FormatCheckSession.startRequests.collect { start ->
+            if (!FormatCheckSession.takeRun(inFront())) {
+                ArcBreadcrumbs.note("format_check start left to another screen state=${lifecycle.currentState.name}")
+                return@collect
+            }
+            try {
+                runFormatCheck(context, navController, start)
+            } finally {
+                FormatCheckSession.endRun()
+            }
+        }
     }
     when (val current = state) {
         FormatCheckRunState.Preparing -> ProgressPill(stringResource(R.string.format_check_preparing))
@@ -1023,7 +1053,13 @@ private suspend fun runFormatCheck(context: Context, nav: NavController, start: 
         return
     }
     val server = LocalClipServer(folder)
-    server.start()
+    if (!server.start()) {
+        server.stop()
+        FormatCheckPack.delete(context)
+        FormatCheckSession.setActive(false)
+        FormatCheckSession.setState(FormatCheckRunState.Failed)
+        return
+    }
     val results = mutableListOf<ClipResult>()
     val settings = currentCheckSettings(context)
     val closedAppLastRun = runCatching { FormatCheckStore.runningClip(context) }.getOrNull()
@@ -1038,18 +1074,25 @@ private suspend fun runFormatCheck(context: Context, nav: NavController, start: 
             var result = playClip(nav, server, mode, clip, index, clips.size, settings) ?: break
             // A format has to fail twice before it counts as failed.
             if (result.verdict == FormatVerdict.FAILED) {
+                if (playersPiledUp()) break
                 result = playClip(nav, server, mode, clip, index, clips.size, settings) ?: break
             }
-            results += result.copy(settingNotes = FormatCheckSettingNotes.forClip(clip, settings))
+            if (server.outOfThreads) break
+            results += result.copy(settingNotes = result.settingNotes + FormatCheckSettingNotes.forClip(clip, settings))
             FormatCheckSession.noteResult(clip.id, result.verdict)
+            if (playersPiledUp()) break
         }
     } finally {
-        FormatCheckSession.setState(FormatCheckRunState.Idle)
+        FormatCheckSession.setState(if (server.outOfThreads) FormatCheckRunState.Failed else FormatCheckRunState.Idle)
         FormatCheckSession.setActive(false)
         server.stop()
         FormatCheckPack.delete(context)
         nav.popBackStack(Screen.FormatCheck.route, inclusive = false)
         withContext(NonCancellable) { runCatching { FormatCheckStore.setRunningClip(context, null) } }
+    }
+    if (server.outOfThreads) {
+        Log.w(TAG, "Format check stopped: no room for another thread")
+        return
     }
     val earlier = FormatCheckStore.results(context).first()
     if (start.only != null && earlier != null) {
@@ -1087,6 +1130,7 @@ private suspend fun playClip(
     while (true) {
         FormatCheckSession.beginClip()
         FormatCheckSession.setState(FormatCheckRunState.Playing(index, total, clip, null))
+        ArcBreadcrumbs.note(FormatCheckPlayerGuard.breadcrumb(clip.id, settings.mpvChosen))
         nav.navigate(
             Screen.Player.createRoute(
                 streamUrl = server.url(clip.file),
@@ -1106,10 +1150,17 @@ private suspend fun playClip(
             if (seen.firstFrame || seen.error != null) break
             if (seen.movedToMpv && !extended) {
                 extended = true
+                ArcBreadcrumbs.note(FormatCheckPlayerGuard.breadcrumb(clip.id, mpv = true))
                 waited = 0L
             }
             delay(200)
             waited += 200
+        }
+        val noPicture = FormatCheckSession.noPictureFacts()
+        noPicture?.let { facts ->
+            val line = FormatCheckNoPicture.line(clip.id, facts)
+            Log.w(TAG, line)
+            PlaybackRecorder.event(RecorderEvent.TRACK, line)
         }
         var answer: String? = null
         val question = clip.questionFor(settings).takeIf { mode == FormatCheckMode.FULL }
@@ -1124,8 +1175,8 @@ private suspend fun playClip(
             answer = pending.await()
             FormatCheckSession.setState(FormatCheckRunState.Playing(index, total, clip, null))
             if (answer == FormatCheckAnswers.SHOW_AGAIN) {
-                nav.popBackStack(Screen.FormatCheck.route, inclusive = false)
-                delay(BETWEEN_CLIPS_MS)
+                closeClipPlayer(nav)
+                if (playersPiledUp()) return null
                 continue
             }
         } else if (played) {
@@ -1139,8 +1190,27 @@ private suspend fun playClip(
         val seen = FormatCheckSession.observation.value
         var verdict = FormatCheckVerdicts.of(seen, audioOnly = clip.group == FormatGroup.AUDIO, dolbyVision = clip.dolbyVision)
         if (question != null) verdict = FormatCheckVerdicts.withAnswer(verdict, question, answer)
-        nav.popBackStack(Screen.FormatCheck.route, inclusive = false)
-        delay(BETWEEN_CLIPS_MS)
+        closeClipPlayer(nav)
+        if (verdict == FormatVerdict.FAILED && noPicture != null && FormatCheckNoPicture.cannotJudge(clip, noPicture)) {
+            return FormatCheckVerdicts.notJudged(clip.id, seen.decoder)
+        }
         return ClipResult(clip.id, verdict, seen.decoder, seen.droppedFrames, seen.passthrough, answer, seen.dolbyVisionRoute)
     }
+}
+
+private suspend fun closeClipPlayer(nav: NavController) {
+    nav.popBackStack(Screen.FormatCheck.route, inclusive = false)
+    delay(BETWEEN_CLIPS_MS)
+    PlayerStrays.awaitGone(allowed = 0, maxWaitMs = FormatCheckPlayerGuard.MAX_WAIT_MS, includeMpv = true)
+}
+
+/** Checked after [closeClipPlayer] has waited, so the run stops instead of opening yet another player. */
+private fun playersPiledUp(): Boolean {
+    val exo = PlayerStrays.playbackThreads()
+    val mpv = PlayerStrays.mpvPlayers()
+    val left = FormatCheckPlayerGuard.playersLeft(exo, mpv)
+    if (FormatCheckPlayerGuard.step(left, FormatCheckPlayerGuard.MAX_WAIT_MS) != FormatCheckPlayerGuard.Step.STOP_RUN) return false
+    Log.w(TAG, FormatCheckPlayerGuard.stoppedLine(exo, mpv))
+    ArcBreadcrumbs.note("format_check stopped players=$left mpv=$mpv")
+    return true
 }

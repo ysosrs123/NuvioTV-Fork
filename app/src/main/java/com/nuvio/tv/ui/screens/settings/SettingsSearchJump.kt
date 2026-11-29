@@ -17,6 +17,13 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Shape
 import com.nuvio.tv.ui.theme.NuvioTheme
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.unit.dp
 
 private const val SCROLL_STEP_OF_PAGE = 0.7f
 
@@ -60,8 +67,9 @@ internal fun Modifier.settingsJumpAnchor(title: String, shape: Shape): Modifier 
     val jump = LocalSettingsJump.current ?: return this
     val requester = remember { FocusRequester() }
     val target = jump.target?.takeIf { it.title == title }
-    LaunchedEffect(target?.id) {
-        val id = target?.id ?: return@LaunchedEffect
+    // Only the row a search points at starts the wait; every other row stays free of a coroutine.
+    if (target != null) LaunchedEffect(target.id) {
+        val id = target.id
         while (jump.target?.id == id) {
             if (runCatching { requester.requestFocus() }.getOrDefault(false)) {
                 jump.land()
@@ -109,4 +117,23 @@ internal fun SettingsJumpScroll(
             runCatching { listState.scrollBy(listState.layoutInfo.viewportSize.height * SCROLL_STEP_OF_PAGE) }
         }
     }
+}
+
+/**
+ * Keeps a page's entry focus while its values are read, so focus can be handed on to the first row once they are.
+ * A key pressed on it (Left to the menu, Back) means the viewer has moved on, and the hand-on is dropped.
+ */
+@Composable
+internal fun SettingsEntryHolder(focusRequester: FocusRequester, onWanted: (Boolean) -> Unit) {
+    Box(
+        Modifier
+            .size(1.dp)
+            .focusRequester(focusRequester)
+            .onFocusChanged { if (it.isFocused) onWanted(true) }
+            .onPreviewKeyEvent { event ->
+                if (event.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) onWanted(false)
+                false
+            }
+            .focusable()
+    )
 }

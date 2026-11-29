@@ -37,16 +37,28 @@ internal fun audioSyncSettingsItems(enabled: Boolean) {
         SettingsActionRow(
             title = stringResource(R.string.audio_sync_model_title, model.sizeMb),
             subtitle = when {
+                !model.supported -> stringResource(R.string.audio_sync_model_needs_memory)
                 model.downloading -> stringResource(R.string.audio_sync_model_downloading, (model.progress * 100).toInt())
                 model.downloaded -> stringResource(R.string.audio_sync_model_ready)
                 model.error != null -> stringResource(R.string.audio_sync_model_failed)
                 else -> stringResource(R.string.audio_sync_model_description)
             },
-            value = stringResource(if (model.downloaded) R.string.audio_sync_model_delete else R.string.audio_sync_model_download),
-            enabled = enabled && model.supported && !model.downloading,
+            value = stringResource(
+                when {
+                    model.downloading -> R.string.action_cancel
+                    model.downloaded -> R.string.audio_sync_model_delete
+                    else -> R.string.audio_sync_model_download
+                },
+            ),
+            // Stays focusable while it downloads: a row that turns itself off drops the focus.
+            // A box too small for the model can still delete one it already has.
+            enabled = enabled && (model.supported || model.downloaded),
             onClick = {
-                if (model.downloaded) SubtitleSyncStatus.modelActions?.delete()
-                else SubtitleSyncStatus.modelActions?.download()
+                when {
+                    model.downloading -> SubtitleSyncStatus.modelActions?.cancel()
+                    model.downloaded -> SubtitleSyncStatus.modelActions?.delete()
+                    else -> SubtitleSyncStatus.modelActions?.download()
+                }
             },
         )
         var showSamplingDialog by remember { mutableStateOf(false) }

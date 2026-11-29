@@ -230,15 +230,19 @@ internal fun PlaybackVideoSection(
     }
 }
 
+// The section opens with the last reading instead of Unknown, so its rows do not change size a frame later.
+private var lastDisplayCapabilities = DisplayCapabilities.Snapshot.Unknown
+
 @Composable
 private fun rememberDisplayCapabilities(): DisplayCapabilities.Snapshot {
     val context = LocalContext.current
     val activity = remember(context) { context.findActivity() }
-    var snapshot by remember { mutableStateOf(DisplayCapabilities.Snapshot.Unknown) }
+    var snapshot by remember { mutableStateOf(lastDisplayCapabilities) }
     LaunchedEffect(activity) {
         if (activity != null) {
             snapshot = DisplayCapabilities.detect(activity)
-            DisplayCapabilities.logSummary(snapshot)
+            if (snapshot != lastDisplayCapabilities) DisplayCapabilities.logSummary(snapshot)
+            lastDisplayCapabilities = snapshot
         } else {
             android.util.Log.w("DisplayCapabilities", "Settings: could not resolve host Activity from LocalContext")
         }

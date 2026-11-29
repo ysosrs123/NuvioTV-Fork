@@ -16,8 +16,6 @@ import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -109,6 +107,14 @@ fun ThemeSettingsScreen(
     }
 }
 
+// The Nuvio V2 page's lazy items in the order they are listed below. Keep it in step with the list:
+// the return from trying an Atmosphere theme scrolls to the index taken from here.
+internal val AppearanceV2ItemOrder = listOf(
+    "header", "v2_experience", "v2_quality", "v2_scale", "color_theme", "atmosphere",
+    "screensaver", "launcher_artwork", "font_language"
+)
+internal val APPEARANCE_ATMOSPHERE_ITEM = AppearanceV2ItemOrder.indexOf("atmosphere")
+
 @Composable
 fun ThemeSettingsContent(
     viewModel: ThemeSettingsViewModel = hiltViewModel(),
@@ -182,215 +188,253 @@ fun ThemeSettingsContent(
         }
     }
 
-    val themeScrollState = rememberScrollState()
+    val pageState = rememberLazyListState()
     val themeRowState = rememberLazyListState()
     val displayedThemes = remember(uiState.availableThemes) {
         uiState.availableThemes.sortedBy { if (it == AppTheme.GLASS) 0 else 1 }
     }
     var initialTheme by remember { mutableStateOf<AppTheme?>(null) }
     val settingsJump = LocalSettingsJump.current
+    val atmosphereViewModel: AtmosphereSettingsViewModel = hiltViewModel()
+    val triedThemeWaiting = remember { atmosphereViewModel.triedThemeWaiting }
     LaunchedEffect(uiState.themesLoaded) {
         if (!uiState.themesLoaded || initialTheme != null) return@LaunchedEffect
         initialTheme = uiState.selectedTheme
         val selectedIndex = displayedThemes.indexOf(initialTheme)
         if (selectedIndex < 0) return@LaunchedEffect
-        themeRowState.scrollToItem(selectedIndex)
-        if (settingsJump?.busy != true) initialFocusRequester?.requestFocusAfterFrames()
+        // The colour row may sit below the screen in the page list and not be laid out yet; a suspending scroll
+        // would wait for that and only then take focus, pulling it back up mid-scroll. This places it without waiting.
+        themeRowState.requestScrollToItem(selectedIndex)
+        if (appearanceTakesFirstFocus(settingsJump?.busy == true, triedThemeWaiting)) {
+            initialFocusRequester?.requestFocusAfterFrames()
+        }
+    }
+    // Rows further down are built only as they come near the screen, so a search result walks the list to them.
+    SettingsJumpScroll(pageState, SettingsCategory.APPEARANCE)
+    // Back from trying a theme on Home: bring the Atmosphere card in so its held row can take focus.
+    LaunchedEffect(Unit) {
+        if (isV2 && triedThemeWaiting) pageState.scrollToItem(APPEARANCE_ATMOSPHERE_ITEM)
     }
     Box(modifier = Modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(themeScrollState),
+        LazyColumn(
+            state = pageState,
+            modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            SettingsDetailHeader(
-                title = stringResource(R.string.appearance_title),
-                subtitle = stringResource(R.string.appearance_subtitle)
-            )
-
-            V2PreferenceControls(if (isV2) initialFocusRequester else null)
-
-            SettingsGroupCard(
-                modifier = Modifier.fillMaxWidth(),
-                title = stringResource(R.string.appearance_color_theme),
-                subtitle = stringResource(R.string.appearance_color_theme_subtitle)
-            ) {
-                Box(modifier = Modifier.fillMaxWidth()) {
-                    LazyRow(
-                        state = themeRowState,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .settingsOptionRow(firstThemeFocusRequester),
-                        contentPadding = PaddingValues(horizontal = NuvioTheme.spacing.xs, vertical = NuvioTheme.spacing.xs),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        itemsIndexed(
-                            items = displayedThemes,
-                            key = { _, theme -> theme.name }
-                        ) { themeIndex, theme ->
-                            ThemeSwatchChip(
-                                theme = theme,
-                                customColors = uiState.customThemeColors,
-                                isSelected = theme == uiState.selectedTheme,
-                                onClick = {
-                                    if (theme == AppTheme.CUSTOM) {
-                                        restoreCustomThemeFocus = true
-                                        showCustomThemeDialog = true
-                                    } else {
-                                        viewModel.onEvent(ThemeSettingsEvent.SelectTheme(theme))
-                                    }
-                                },
-                                modifier = if (
-                                    !isV2 && uiState.themesLoaded &&
-                                    theme == initialTheme &&
-                                    initialFocusRequester != null
-                                ) {
-                                    Modifier.focusRequester(initialFocusRequester)
-                                } else {
-                                    Modifier
-                                }.then(
-                                    if (themeIndex == 0) {
-                                        Modifier.focusRequester(firstThemeFocusRequester)
-                                    } else {
-                                        Modifier
-                                    }
-                                ).then(
-                                    if (theme == AppTheme.CUSTOM) Modifier.focusRequester(customThemeFocusRequester)
-                                    else Modifier
-                                ).then(
-                                    if (theme == uiState.selectedTheme) {
-                                        Modifier.settingsJumpAnchor(
-                                            stringResource(R.string.appearance_color_theme),
-                                            androidx.compose.foundation.shape.CircleShape
-                                        )
+            item(key = "header") {
+                SettingsDetailHeader(
+                    title = stringResource(R.string.appearance_title),
+                    subtitle = stringResource(R.string.appearance_subtitle)
+                )
+            }
+            item(key = "v2_experience") {
+                V2PreferenceControls(V2PreferencePart.EXPERIENCE, if (isV2) initialFocusRequester else null)
+            }
+            if (isV2) {
+                item(key = "v2_quality") { V2PreferenceControls(V2PreferencePart.QUALITY) }
+                item(key = "v2_scale") { V2PreferenceControls(V2PreferencePart.SCALE) }
+            }
+            item(key = "color_theme") {
+                SettingsGroupCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    title = stringResource(R.string.appearance_color_theme),
+                    subtitle = stringResource(R.string.appearance_color_theme_subtitle)
+                ) {
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        LazyRow(
+                            state = themeRowState,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .settingsOptionRow(firstThemeFocusRequester),
+                            contentPadding = PaddingValues(horizontal = NuvioTheme.spacing.xs, vertical = NuvioTheme.spacing.xs),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            itemsIndexed(
+                                items = displayedThemes,
+                                key = { _, theme -> theme.name }
+                            ) { themeIndex, theme ->
+                                ThemeSwatchChip(
+                                    theme = theme,
+                                    customColors = uiState.customThemeColors,
+                                    isSelected = theme == uiState.selectedTheme,
+                                    onClick = {
+                                        if (theme == AppTheme.CUSTOM) {
+                                            restoreCustomThemeFocus = true
+                                            showCustomThemeDialog = true
+                                        } else {
+                                            viewModel.onEvent(ThemeSettingsEvent.SelectTheme(theme))
+                                        }
+                                    },
+                                    modifier = if (
+                                        !isV2 && uiState.themesLoaded &&
+                                        theme == initialTheme &&
+                                        initialFocusRequester != null
+                                    ) {
+                                        Modifier.focusRequester(initialFocusRequester)
                                     } else {
                                         Modifier
-                                    }
+                                    }.then(
+                                        if (themeIndex == 0) {
+                                            Modifier.focusRequester(firstThemeFocusRequester)
+                                        } else {
+                                            Modifier
+                                        }
+                                    ).then(
+                                        if (theme == AppTheme.CUSTOM) Modifier.focusRequester(customThemeFocusRequester)
+                                        else Modifier
+                                    ).then(
+                                        if (theme == uiState.selectedTheme) {
+                                            Modifier.settingsJumpAnchor(
+                                                stringResource(R.string.appearance_color_theme),
+                                                androidx.compose.foundation.shape.CircleShape
+                                            )
+                                        } else {
+                                            Modifier
+                                        }
+                                    )
                                 )
+                            }
+                            items(
+                                items = uiState.lockedThemes,
+                                key = { theme -> "locked_${theme.name}" }
+                            ) { theme ->
+                                ThemeSwatchChip(
+                                    theme = theme,
+                                    customColors = uiState.customThemeColors,
+                                    isSelected = false,
+                                    locked = true,
+                                    onClick = { showSupportDialog = true }
+                                )
+                            }
+                        }
+                        SettingsHorizontalScrollIndicators(state = themeRowState)
+                    }
+                    if (LocalV2Appearance.current == null) {
+                        SettingsToggleRow(
+                            title = stringResource(R.string.appearance_amoled_mode),
+                            subtitle = stringResource(R.string.appearance_amoled_mode_subtitle),
+                            checked = uiState.amoledMode,
+                            onToggle = {
+                                viewModel.onEvent(ThemeSettingsEvent.ToggleAmoledMode(!uiState.amoledMode))
+                            }
+                        )
+                        if (uiState.amoledMode) {
+                            SettingsToggleRow(
+                                title = stringResource(R.string.appearance_amoled_surfaces_mode),
+                                subtitle = stringResource(R.string.appearance_amoled_surfaces_mode_subtitle),
+                                checked = uiState.amoledSurfacesMode,
+                                onToggle = {
+                                    viewModel.onEvent(
+                                        ThemeSettingsEvent.ToggleAmoledSurfacesMode(!uiState.amoledSurfacesMode)
+                                    )
+                                }
                             )
                         }
-                        items(
-                            items = uiState.lockedThemes,
-                            key = { theme -> "locked_${theme.name}" }
-                        ) { theme ->
-                            ThemeSwatchChip(
-                                theme = theme,
-                                customColors = uiState.customThemeColors,
-                                isSelected = false,
-                                locked = true,
-                                onClick = { showSupportDialog = true }
+                        val pickerScope = rememberCoroutineScope()
+                        val pickerAppearance by remember(context) {
+                            com.nuvio.tv.data.local.V2AppearancePreferenceStore.flow(context)
+                        }.collectAsState(initial = null)
+                        pickerAppearance?.let { stored ->
+                            SettingsToggleRow(
+                                title = stringResource(R.string.profile_picker_posters_title),
+                                subtitle = stringResource(R.string.profile_picker_posters_subtitle),
+                                checked = stored.profilePickerPosters,
+                                onToggle = { pickerScope.launch {
+                                    com.nuvio.tv.data.local.V2AppearancePreferenceStore.update(context) {
+                                        it.copy(profilePickerPosters = !it.profilePickerPosters)
+                                    }
+                                } }
                             )
                         }
                     }
-                    SettingsHorizontalScrollIndicators(state = themeRowState)
                 }
-                if (LocalV2Appearance.current == null) {
+            }
+            if (isV2) item(key = "atmosphere") {
+                AtmosphereSettingsControls(pageScrolling = { pageState.isScrollInProgress }, viewModel = atmosphereViewModel)
+            }
+            item(key = "screensaver") {
+                SettingsGroupCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    title = stringResource(R.string.appearance_screensaver_group_title),
+                    subtitle = stringResource(R.string.appearance_screensaver_group_subtitle)
+                ) {
+                    val ambientViewModel: AmbientModeSettingsViewModel = hiltViewModel()
+                    val ambientEnabled = ambientViewModel.uiState.collectAsStateWithLifecycle().value.settings.enabled
+                    val dimRuns = !(ambientEnabled && AMBIENT_BEFORE_OLED_DIM)
+                    AmbientModeSettingsRows(ambientViewModel)
+                    var showScreensaverTimeoutDialog by remember { mutableStateOf(false) }
+                    var showScreensaverDimDialog by remember { mutableStateOf(false) }
                     SettingsToggleRow(
-                        title = stringResource(R.string.appearance_amoled_mode),
-                        subtitle = stringResource(R.string.appearance_amoled_mode_subtitle),
-                        checked = uiState.amoledMode,
+                        title = stringResource(R.string.appearance_screensaver_enabled),
+                        subtitle = stringResource(R.string.appearance_screensaver_enabled_subtitle),
+                        checked = uiState.screensaverEnabled,
+                        enabled = dimRuns,
                         onToggle = {
-                            viewModel.onEvent(ThemeSettingsEvent.ToggleAmoledMode(!uiState.amoledMode))
+                            viewModel.onEvent(ThemeSettingsEvent.ToggleScreensaver(!uiState.screensaverEnabled))
                         }
                     )
-                    if (uiState.amoledMode) {
-                        SettingsToggleRow(
-                            title = stringResource(R.string.appearance_amoled_surfaces_mode),
-                            subtitle = stringResource(R.string.appearance_amoled_surfaces_mode_subtitle),
-                            checked = uiState.amoledSurfacesMode,
-                            onToggle = {
-                                viewModel.onEvent(
-                                    ThemeSettingsEvent.ToggleAmoledSurfacesMode(!uiState.amoledSurfacesMode)
+                    if (uiState.screensaverEnabled && dimRuns) {
+                        SettingsActionRow(
+                            title = stringResource(R.string.appearance_screensaver_timeout),
+                            subtitle = stringResource(R.string.appearance_screensaver_timeout_subtitle),
+                            value = stringResource(R.string.appearance_screensaver_timeout_option, uiState.screensaverTimeoutMinutes),
+                            onClick = { showScreensaverTimeoutDialog = true }
+                        )
+                        SettingsActionRow(
+                            title = stringResource(R.string.appearance_screensaver_dim),
+                            subtitle = stringResource(R.string.appearance_screensaver_dim_subtitle),
+                            value = stringResource(R.string.appearance_screensaver_dim_option, uiState.screensaverDimPercent),
+                            onClick = { showScreensaverDimDialog = true }
+                        )
+                    }
+                    if (showScreensaverTimeoutDialog) {
+                        SettingsSingleChoiceDialog(
+                            title = stringResource(R.string.appearance_screensaver_timeout),
+                            options = listOf(2, 5, 10).map { minutes ->
+                                SettingsPickerOption(
+                                    minutes,
+                                    stringResource(R.string.appearance_screensaver_timeout_option, minutes)
                                 )
-                            }
+                            },
+                            selectedValue = uiState.screensaverTimeoutMinutes,
+                            onOptionSelected = { minutes ->
+                                viewModel.onEvent(ThemeSettingsEvent.SelectScreensaverTimeout(minutes))
+                                showScreensaverTimeoutDialog = false
+                            },
+                            onDismiss = { showScreensaverTimeoutDialog = false }
+                        )
+                    }
+                    if (showScreensaverDimDialog) {
+                        SettingsSingleChoiceDialog(
+                            title = stringResource(R.string.appearance_screensaver_dim),
+                            options = listOf(
+                                SettingsPickerOption(
+                                    50,
+                                    stringResource(R.string.appearance_screensaver_dim_option, 50),
+                                    stringResource(R.string.appearance_screensaver_dim_gentle)
+                                ),
+                                SettingsPickerOption(
+                                    70,
+                                    stringResource(R.string.appearance_screensaver_dim_option, 70),
+                                    stringResource(R.string.appearance_screensaver_dim_balanced)
+                                ),
+                                SettingsPickerOption(
+                                    85,
+                                    stringResource(R.string.appearance_screensaver_dim_option, 85),
+                                    stringResource(R.string.appearance_screensaver_dim_strong)
+                                )
+                            ),
+                            selectedValue = uiState.screensaverDimPercent,
+                            onOptionSelected = { percent ->
+                                viewModel.onEvent(ThemeSettingsEvent.SelectScreensaverDim(percent))
+                                showScreensaverDimDialog = false
+                            },
+                            onDismiss = { showScreensaverDimDialog = false }
                         )
                     }
                 }
             }
-
-            SettingsGroupCard(
-                modifier = Modifier.fillMaxWidth(),
-                title = stringResource(R.string.appearance_screensaver_group_title),
-                subtitle = stringResource(R.string.appearance_screensaver_group_subtitle)
-            ) {
-                val ambientViewModel: AmbientModeSettingsViewModel = hiltViewModel()
-                val ambientEnabled = ambientViewModel.uiState.collectAsStateWithLifecycle().value.settings.enabled
-                val dimRuns = !(ambientEnabled && AMBIENT_BEFORE_OLED_DIM)
-                AmbientModeSettingsRows(ambientViewModel)
-                var showScreensaverTimeoutDialog by remember { mutableStateOf(false) }
-                var showScreensaverDimDialog by remember { mutableStateOf(false) }
-                SettingsToggleRow(
-                    title = stringResource(R.string.appearance_screensaver_enabled),
-                    subtitle = stringResource(R.string.appearance_screensaver_enabled_subtitle),
-                    checked = uiState.screensaverEnabled,
-                    enabled = dimRuns,
-                    onToggle = {
-                        viewModel.onEvent(ThemeSettingsEvent.ToggleScreensaver(!uiState.screensaverEnabled))
-                    }
-                )
-                if (uiState.screensaverEnabled && dimRuns) {
-                    SettingsActionRow(
-                        title = stringResource(R.string.appearance_screensaver_timeout),
-                        subtitle = stringResource(R.string.appearance_screensaver_timeout_subtitle),
-                        value = stringResource(R.string.appearance_screensaver_timeout_option, uiState.screensaverTimeoutMinutes),
-                        onClick = { showScreensaverTimeoutDialog = true }
-                    )
-                    SettingsActionRow(
-                        title = stringResource(R.string.appearance_screensaver_dim),
-                        subtitle = stringResource(R.string.appearance_screensaver_dim_subtitle),
-                        value = stringResource(R.string.appearance_screensaver_dim_option, uiState.screensaverDimPercent),
-                        onClick = { showScreensaverDimDialog = true }
-                    )
-                }
-                if (showScreensaverTimeoutDialog) {
-                    SettingsSingleChoiceDialog(
-                        title = stringResource(R.string.appearance_screensaver_timeout),
-                        options = listOf(2, 5, 10).map { minutes ->
-                            SettingsPickerOption(
-                                minutes,
-                                stringResource(R.string.appearance_screensaver_timeout_option, minutes)
-                            )
-                        },
-                        selectedValue = uiState.screensaverTimeoutMinutes,
-                        onOptionSelected = { minutes ->
-                            viewModel.onEvent(ThemeSettingsEvent.SelectScreensaverTimeout(minutes))
-                            showScreensaverTimeoutDialog = false
-                        },
-                        onDismiss = { showScreensaverTimeoutDialog = false }
-                    )
-                }
-                if (showScreensaverDimDialog) {
-                    SettingsSingleChoiceDialog(
-                        title = stringResource(R.string.appearance_screensaver_dim),
-                        options = listOf(
-                            SettingsPickerOption(
-                                50,
-                                stringResource(R.string.appearance_screensaver_dim_option, 50),
-                                stringResource(R.string.appearance_screensaver_dim_gentle)
-                            ),
-                            SettingsPickerOption(
-                                70,
-                                stringResource(R.string.appearance_screensaver_dim_option, 70),
-                                stringResource(R.string.appearance_screensaver_dim_balanced)
-                            ),
-                            SettingsPickerOption(
-                                85,
-                                stringResource(R.string.appearance_screensaver_dim_option, 85),
-                                stringResource(R.string.appearance_screensaver_dim_strong)
-                            )
-                        ),
-                        selectedValue = uiState.screensaverDimPercent,
-                        onOptionSelected = { percent ->
-                            viewModel.onEvent(ThemeSettingsEvent.SelectScreensaverDim(percent))
-                            showScreensaverDimDialog = false
-                        },
-                        onDismiss = { showScreensaverDimDialog = false }
-                    )
-                }
-            }
-
-            if (LocalV2Appearance.current == null) {
+            if (!isV2) item(key = "ui_scale") {
                 SettingsGroupCard(
                     modifier = Modifier.fillMaxWidth(),
                     title = stringResource(R.string.ui_scale_title),
@@ -398,7 +442,9 @@ fun ThemeSettingsContent(
                 ) {
                     val uiScaleContext = LocalContext.current
                     val uiScaleScope = rememberCoroutineScope()
-                    val uiScalePercent by com.nuvio.tv.data.local.UiScalePreference.flow(uiScaleContext).collectAsState(initial = 100)
+                    val uiScalePercent by remember(uiScaleContext) {
+                        com.nuvio.tv.data.local.UiScalePreference.flow(uiScaleContext)
+                    }.collectAsState(initial = 100)
                     SliderSettingsItem(
                         title = stringResource(R.string.ui_scale_title),
                         value = uiScalePercent,
@@ -415,44 +461,46 @@ fun ThemeSettingsContent(
                     )
                 }
             }
-
-            SettingsGroupCard(
-                modifier = Modifier.fillMaxWidth(),
-                title = stringResource(R.string.appearance_launcher_artwork),
-                subtitle = stringResource(R.string.appearance_launcher_artwork_subtitle)
-            ) {
-                SettingsActionRow(
-                    title = stringResource(R.string.appearance_app_icon_and_banner),
-                    subtitle = stringResource(R.string.appearance_app_icon_and_banner_subtitle),
-                    value = appIconState.selected.localizedName(),
-                    enabled = appIconState.pending == null,
-                    onClick = {
-                        viewModel.onEvent(ThemeSettingsEvent.DismissAppIconFailure)
-                        showAppIconDialog = true
-                    }
-                )
+            item(key = "launcher_artwork") {
+                SettingsGroupCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    title = stringResource(R.string.appearance_launcher_artwork),
+                    subtitle = stringResource(R.string.appearance_launcher_artwork_subtitle)
+                ) {
+                    SettingsActionRow(
+                        title = stringResource(R.string.appearance_app_icon_and_banner),
+                        subtitle = stringResource(R.string.appearance_app_icon_and_banner_subtitle),
+                        value = appIconState.selected.localizedName(),
+                        enabled = appIconState.pending == null,
+                        onClick = {
+                            viewModel.onEvent(ThemeSettingsEvent.DismissAppIconFailure)
+                            showAppIconDialog = true
+                        }
+                    )
+                }
             }
-
-            SettingsGroupCard(
-                modifier = Modifier.fillMaxWidth(),
-                title = stringResource(R.string.appearance_font_and_language),
-                subtitle = stringResource(R.string.appearance_font_and_language_subtitle)
-            ) {
-                SettingsActionRow(
-                    title = stringResource(R.string.appearance_font),
-                    subtitle = stringResource(R.string.appearance_font_subtitle),
-                    value = uiState.selectedFont.displayName,
-                    onClick = { showFontDialog = true }
-                )
-                SettingsActionRow(
-                    title = stringResource(R.string.appearance_language),
-                    subtitle = stringResource(R.string.appearance_language_subtitle),
-                    value = currentLocaleName,
-                    onClick = { showLanguageDialog = true }
-                )
+            item(key = "font_language") {
+                SettingsGroupCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    title = stringResource(R.string.appearance_font_and_language),
+                    subtitle = stringResource(R.string.appearance_font_and_language_subtitle)
+                ) {
+                    SettingsActionRow(
+                        title = stringResource(R.string.appearance_font),
+                        subtitle = stringResource(R.string.appearance_font_subtitle),
+                        value = uiState.selectedFont.displayName,
+                        onClick = { showFontDialog = true }
+                    )
+                    SettingsActionRow(
+                        title = stringResource(R.string.appearance_language),
+                        subtitle = stringResource(R.string.appearance_language_subtitle),
+                        value = currentLocaleName,
+                        onClick = { showLanguageDialog = true }
+                    )
+                }
             }
         }
-        SettingsVerticalScrollIndicators(state = themeScrollState)
+        SettingsVerticalScrollIndicators(state = pageState)
     }
 
     if (showSupportDialog) {

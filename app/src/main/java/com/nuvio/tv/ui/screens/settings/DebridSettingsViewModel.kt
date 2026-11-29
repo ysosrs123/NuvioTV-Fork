@@ -473,6 +473,7 @@ internal fun premiumizeAccountAccepted(response: retrofit2.Response<PremiumizeAc
 }
 
 data class DebridSettingsUiState(
+    val loaded: Boolean = false,
     val enabled: Boolean = false,
     val cloudLibraryEnabled: Boolean = true,
     val torboxApiKey: String = "",
@@ -541,6 +542,7 @@ data class DebridSettingsUiState(
         providerApiKeys[providerId].orEmpty()
 
     fun fromSettings(settings: DebridSettings): DebridSettingsUiState = copy(
+        loaded = true,
         enabled = settings.enabled,
         cloudLibraryEnabled = settings.cloudLibraryEnabled,
         torboxApiKey = settings.torboxApiKey,

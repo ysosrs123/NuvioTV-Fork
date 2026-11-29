@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -167,7 +168,9 @@ fun DebridSettingsContent(
         ) {
             SettingsGroupCard(modifier = Modifier.fillMaxSize()) {
                 val state = rememberLazyListState()
-                SettingsJumpScroll(state, if (qualityRulesPage) SettingsCategory.PLAYBACK else SettingsCategory.INTEGRATION)
+                if (qualityRulesPage || uiState.loaded) {
+                    SettingsJumpScroll(state, if (qualityRulesPage) SettingsCategory.PLAYBACK else SettingsCategory.INTEGRATION)
+                }
                 var qualityRulesShown by remember { mutableStateOf(false) }
                 // Keyed on the row set too: with links resolved here, the debrid rows only appear once the saved
                 // settings have loaded, and the first row is then Max results.
@@ -183,6 +186,17 @@ fun DebridSettingsContent(
                         withFrameNanos { }
                     }
                 }
+                // The rows depend on the saved keys, so they wait for them and focus lands on the right first row.
+                // Until then a holder keeps the page's entry focus and hands it on.
+                var entryPending by remember { mutableStateOf(false) }
+                LaunchedEffect(uiState.loaded) {
+                    if (!uiState.loaded || !entryPending) return@LaunchedEffect
+                    entryPending = false
+                    repeat(QUALITY_RULES_FOCUS_FRAMES) {
+                        withFrameNanos { }
+                        if (runCatching { entryFocusRequester?.requestFocus() == true }.getOrDefault(false)) return@LaunchedEffect
+                    }
+                }
                 Box(modifier = Modifier.fillMaxSize()) {
                     LazyColumn(
                         state = state,
@@ -190,6 +204,12 @@ fun DebridSettingsContent(
                         contentPadding = PaddingValues(bottom = NuvioTheme.spacing.sm),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
+                        if (!qualityRulesPage && !uiState.loaded) {
+                            if (entryFocusRequester != null) item(key = "debrid_loading") {
+                                SettingsEntryHolder(entryFocusRequester) { entryPending = it }
+                            }
+                            return@LazyColumn
+                        }
                         if (!qualityRulesPage) {
                             item(key = "debrid_notice") {
                                 DebridInfoText(text = stringResource(R.string.debrid_experimental_notice))

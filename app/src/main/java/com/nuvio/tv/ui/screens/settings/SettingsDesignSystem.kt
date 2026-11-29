@@ -1298,7 +1298,6 @@ internal fun SettingsDialogActionButton(
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,
-        modifier = modifier,
         colors = ButtonDefaults.colors(
             containerColor = if (primary) NuvioTheme.colors.Secondary.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.06f),
             contentColor = NuvioTheme.colors.TextPrimary,

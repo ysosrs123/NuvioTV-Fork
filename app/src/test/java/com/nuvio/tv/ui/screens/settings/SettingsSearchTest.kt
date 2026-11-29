@@ -1,6 +1,7 @@
 package com.nuvio.tv.ui.screens.settings
 
 import android.view.KeyEvent
+import com.nuvio.tv.R
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -161,8 +162,47 @@ class SettingsSearchTest {
         "SettingsSectionComponents.kt", "SiloSignInDialog.kt", "TrackingProviderDialogs.kt"
     )
 
+    // Rows of the Classic and Grid Home; Arc only has the Modern Home, so the page never shows them
+    private val classicHomeRows = setOf(
+        "layout_classic_focus_gradient", "layout_show_hero", "layout_poster_labels", "layout_addon_name"
+    )
+
     // dv_output_title only exists on the AM9 FEL kernel; search can't hide an entry per device
-    private val rowsWithoutSearch = setOf("experience_mode_switch_to_advanced", "dv_output_title")
+    // the usenet_ rows below only exist inside one provider's or indexer's own dialog
+    private val rowsWithoutSearch = setOf(
+        "experience_mode_switch_to_advanced", "dv_output_title",
+        "usenet_source_edit", "usenet_priority", "usenet_provider_tune", "usenet_source_enabled", "usenet_move_up",
+        "usenet_move_down", "usenet_source_delete", "usenet_provider_tls", "usenet_fetch_limit"
+    ) + classicHomeRows
+
+    @Test
+    fun `Background sound is found on a box with the memory for it and not offered on a small one`() {
+        val entry = SETTINGS_SEARCH_ENTRIES.single { it.title == R.string.atmosphere_background_sound_title }
+        assertTrue(entry.fitsBox(roomForBackgroundSound = true))
+        assertFalse(entry.fitsBox(roomForBackgroundSound = false))
+        val big = SETTINGS_SEARCH_ENTRIES.filter { it.fitsBox(roomForBackgroundSound = true) }
+        val small = SETTINGS_SEARCH_ENTRIES.filter { it.fitsBox(roomForBackgroundSound = false) }
+        assertEquals(SETTINGS_SEARCH_ENTRIES, big)
+        assertEquals(listOf(entry), big - small.toSet())
+        assertTrue(small.any { it.title == R.string.atmosphere_moment_sounds_title })
+    }
+
+    @Test
+    fun `rows of the Classic and Grid Home are not offered`() {
+        val index = File(settingsFolder, "SettingsSearchIndex.kt").readText()
+        assertEquals(emptyList<String>(), classicHomeRows.filter { "R.string.$it," in index })
+    }
+
+    @Test
+    fun `sidebar rows of the Original interface are not offered in Nuvio V2`() {
+        val originalOnly = setOf(
+            R.string.layout_modern_sidebar, R.string.layout_modern_sidebar_blur, R.string.layout_collapse_sidebar
+        )
+        val entries = SETTINGS_SEARCH_ENTRIES.filter { it.title in originalOnly }
+        assertEquals(originalOnly.size, entries.size)
+        assertTrue(entries.none { it.shownIn(isV2 = true) })
+        assertTrue(entries.all { it.shownIn(isV2 = false) })
+    }
 
     @Test
     fun `every settings row with a fixed name can be found`() {
@@ -173,6 +213,17 @@ class SettingsSearchTest {
             .flatMap { file -> row.findAll(file.readText()).map { it.groupValues[1] to file.name }.toList() }
             .filter { (name, _) -> name !in rowsWithoutSearch && "R.string.$name," !in index }
         assertEquals("Add these rows to SettingsSearchIndex.kt", emptyList<Pair<String, String>>(), missing)
+    }
+
+    @Test
+    fun `Atmosphere sits below Colour theme and above Screensaver on Appearance`() {
+        val page = File(settingsFolder, "ThemeSettingsScreen.kt").readText()
+        val atmosphere = page.indexOf("AtmosphereSettingsControls(")
+        assertTrue(atmosphere > page.indexOf("V2PreferenceControls("))
+        assertTrue(atmosphere > page.indexOf("R.string.appearance_amoled"))
+        assertTrue(atmosphere > page.indexOf("title = stringResource(R.string.appearance_color_theme)"))
+        assertTrue(atmosphere < page.indexOf("R.string.appearance_screensaver_group_title"))
+        assertEquals(atmosphere, page.lastIndexOf("AtmosphereSettingsControls("))
     }
 
     @Test

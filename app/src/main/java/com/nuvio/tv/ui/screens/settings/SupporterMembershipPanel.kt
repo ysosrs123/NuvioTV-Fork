@@ -86,7 +86,7 @@ internal fun SupporterMembershipPanel(
         targetValue = if (showQr) 180f else 0f,
         animationSpec = tween(durationMillis = 480),
         label = "supporterMembershipFlip"
-    ).value
+    )
     val hasShownQr = remember { mutableStateOf(false) }
 
     LaunchedEffect(showQr) {
@@ -116,9 +116,9 @@ internal fun SupporterMembershipPanel(
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer {
-                    rotationY = rotation
+                    rotationY = rotation.value
                     cameraDistance = 18f * density
-                    alpha = if (rotation <= 90f) 1f else 0f
+                    alpha = if (rotation.value <= 90f) 1f else 0f
                 }
         )
 
@@ -131,9 +131,9 @@ internal fun SupporterMembershipPanel(
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer {
-                    rotationY = rotation - 180f
+                    rotationY = rotation.value - 180f
                     cameraDistance = 18f * density
-                    alpha = if (rotation > 90f) 1f else 0f
+                    alpha = if (rotation.value > 90f) 1f else 0f
                 }
         )
     }

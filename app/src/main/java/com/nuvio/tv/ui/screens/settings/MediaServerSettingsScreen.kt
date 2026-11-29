@@ -326,7 +326,7 @@ internal fun MediaServerSettingsContent(
     }
 
     signIn?.let { request ->
-        ServerSignInRoute(
+        ServerSignInDialog(
             request = request,
             viewModel = viewModel,
             onConnected = { connected ->

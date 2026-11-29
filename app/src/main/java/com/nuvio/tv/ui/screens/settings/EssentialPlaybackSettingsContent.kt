@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,6 +28,9 @@ import com.nuvio.tv.data.local.SubtitleLanguageOption
 import com.nuvio.tv.ui.components.P2pConsentDialog
 import kotlinx.coroutines.launch
 
+private fun nextStreamSelection(current: StreamAutoPlayMode): StreamAutoPlayMode =
+    if (current == StreamAutoPlayMode.MANUAL) StreamAutoPlayMode.FIRST_STREAM else StreamAutoPlayMode.MANUAL
+
 @Composable
 fun EssentialPlaybackSettingsContent(
     initialFocusRequester: FocusRequester? = null,
@@ -40,6 +44,13 @@ fun EssentialPlaybackSettingsContent(
     var showDecoderPriorityDialog by remember { mutableStateOf(false) }
     var showP2pConsentDialog by remember { mutableStateOf(false) }
     val settings = playerSettings
+    var streamSelectionPressed by remember { mutableStateOf(false) }
+    LaunchedEffect(settings != null) {
+        val current = settings?.streamAutoPlayMode ?: return@LaunchedEffect
+        if (!streamSelectionPressed) return@LaunchedEffect
+        streamSelectionPressed = false
+        viewModel.setStreamAutoPlayMode(nextStreamSelection(current))
+    }
 
     val listState = rememberLazyListState()
     SettingsJumpScroll(listState, SettingsCategory.PLAYBACK)
@@ -69,15 +80,16 @@ fun EssentialPlaybackSettingsContent(
                             null -> ""
                         },
                         onClick = {
-                            val current = settings?.streamAutoPlayMode ?: StreamAutoPlayMode.MANUAL
-                            val next = if (current == StreamAutoPlayMode.MANUAL) {
-                                StreamAutoPlayMode.FIRST_STREAM
-                            } else {
-                                StreamAutoPlayMode.MANUAL
+                            val current = settings?.streamAutoPlayMode
+                            if (current == null) {
+                                streamSelectionPressed = true
+                                return@SettingsActionRow
                             }
-                            coroutineScope.launch { viewModel.setStreamAutoPlayMode(next) }
+                            coroutineScope.launch { viewModel.setStreamAutoPlayMode(nextStreamSelection(current)) }
                         },
-                        enabled = settings != null,
+                        // Takes the page's entry focus even before the settings are read, so focus does not land
+                        // elsewhere first and jump here; a press before then is kept and runs once they are.
+                        enabled = true,
                         modifier = if (initialFocusRequester != null) {
                             Modifier.focusRequester(initialFocusRequester)
                         } else {

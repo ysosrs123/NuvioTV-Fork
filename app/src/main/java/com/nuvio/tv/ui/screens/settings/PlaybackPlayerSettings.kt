@@ -1,11 +1,16 @@
 package com.nuvio.tv.ui.screens.settings
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.nuvio.tv.R
 import com.nuvio.tv.data.local.AutoSkipSegmentType
 import com.nuvio.tv.data.local.InternalPlayerEngine
+import com.nuvio.tv.data.local.PlayerControlsHide
 import com.nuvio.tv.data.local.PlayerPreference
 import com.nuvio.tv.data.local.PlayerSettings
 
@@ -193,6 +198,33 @@ internal fun PlaybackPlayerInterfaceSection(
         onToggle = { onUpdate { setOsdClockEnabled(!settings.osdClockEnabled) } },
         enabled = internalPlayer
     )
+    var showControlsHidePicker by remember { mutableStateOf(false) }
+    SettingsActionRow(
+        title = stringResource(R.string.playback_controls_hide),
+        subtitle = stringResource(R.string.playback_controls_hide_sub),
+        value = controlsHideLabel(settings.controlsHideSeconds),
+        onClick = { showControlsHidePicker = true },
+        enabled = internalPlayer
+    )
+    if (showControlsHidePicker && internalPlayer) {
+        SettingsSingleChoiceDialog(
+            title = stringResource(R.string.playback_controls_hide),
+            options = PlayerControlsHide.choicesSeconds.map { SettingsPickerOption(it, controlsHideLabel(it)) },
+            selectedValue = PlayerControlsHide.sanitize(settings.controlsHideSeconds),
+            onOptionSelected = { seconds ->
+                onUpdate { setControlsHideSeconds(seconds) }
+                showControlsHidePicker = false
+            },
+            onDismiss = { showControlsHidePicker = false }
+        )
+    }
+    SettingsToggleRow(
+        title = stringResource(R.string.playback_skip_bar),
+        subtitle = stringResource(R.string.playback_skip_bar_sub),
+        checked = settings.skipBarEnabled,
+        onToggle = { onUpdate { setSkipBarEnabled(!settings.skipBarEnabled) } },
+        enabled = internalPlayer
+    )
     SettingsToggleRow(
         title = stringResource(R.string.playback_parental_guide),
         subtitle = stringResource(R.string.playback_parental_guide_sub),
@@ -201,6 +233,10 @@ internal fun PlaybackPlayerInterfaceSection(
         enabled = internalPlayer
     )
 }
+
+@Composable
+private fun controlsHideLabel(seconds: Int): String =
+    stringResource(R.string.playback_controls_hide_seconds, PlayerControlsHide.sanitize(seconds))
 
 @Composable
 private fun playerPreferenceLabel(preference: PlayerPreference): String = when (preference) {
