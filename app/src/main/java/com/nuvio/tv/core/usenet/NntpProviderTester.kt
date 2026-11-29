@@ -134,7 +134,7 @@ class NntpProviderTester internal constructor(private val resolve: (String) -> A
             val opened = open(provider, allowPrivateNetwork)
             opened.session?.use { runCatching { it.command("QUIT") } }
             opened.result
-        }
+        }.also { lastTest = ProviderTestRecord(provider.id, it, System.currentTimeMillis()) }
 
     /**
      * A signed-in connection ([OpenResult.session], closed by the caller) or why there is none.
@@ -220,6 +220,8 @@ class NntpProviderTester internal constructor(private val resolve: (String) -> A
     }
 
     internal companion object {
+        /** The last test in this app session, for problem reports. */
+        @Volatile var lastTest: ProviderTestRecord? = null
         const val TIMEOUT_MS = 10_000
         const val MIN_ATTEMPT_MS = 2_000
 

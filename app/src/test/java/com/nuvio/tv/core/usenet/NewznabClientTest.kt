@@ -7,6 +7,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeout
 import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -190,19 +191,30 @@ class NewznabClientTest {
             server.enqueue(MockResponse().setBody(emptyPage))
             server.enqueue(MockResponse().setBody(emptyPage))
             var settings = UsenetConfiguration()
-            val client = NewznabClient(MemoryStorage()) { settings.searchAgent }
+            val client = NewznabClient(MemoryStorage()) { film -> settings.searchAgentFor(film) }
             client.capabilities(server.indexer(), live = true)
             settings = settings.copy(downloadUserAgent = "Downloader/2.0")
             val caps = client.capabilities(server.indexer(), live = true)
             settings = settings.copy(searchUserAgent = "MyClient/1.0")
             client.verify(server.indexer())
             client.search(server.indexer(), UsenetSearchRequest(imdbId = "tt123"), caps)
-            assertEquals(NUVIO_USER_AGENT, server.takeRequest().getHeader("User-Agent"))
-            assertTrue(NUVIO_USER_AGENT.startsWith("Nuvio/"))
-            assertEquals(NUVIO_USER_AGENT, server.takeRequest().getHeader("User-Agent"))
+            assertEquals(USENET_USER_AGENT, server.takeRequest().getHeader("User-Agent"))
+            assertEquals("Sonarr/4.0", USENET_USER_AGENT)
+            assertEquals(USENET_USER_AGENT, server.takeRequest().getHeader("User-Agent"))
             assertEquals(5, server.requestCount)
             repeat(3) { assertEquals("MyClient/1.0", server.takeRequest().getHeader("User-Agent")) }
         }
+    }
+
+    @Test fun `film searches are sent as Radarr and TV searches as Sonarr`() {
+        val base = "https://indexer.example/api".toHttpUrl().newBuilder()
+        assertTrue(NewznabProtocol.isFilmSearch(base.setQueryParameter("t", "movie").build()))
+        assertTrue(NewznabProtocol.isFilmSearch(base.setQueryParameter("t", "search").setQueryParameter("cat", "2000").build()))
+        assertFalse(NewznabProtocol.isFilmSearch("https://indexer.example/api?t=tvsearch&cat=5000".toHttpUrl()))
+        assertFalse(NewznabProtocol.isFilmSearch("https://indexer.example/api?t=caps".toHttpUrl()))
+        assertEquals("Radarr/7.0", UsenetConfiguration().searchAgentFor(film = true))
+        assertEquals("Sonarr/4.0", UsenetConfiguration().downloadAgentFor(film = false))
+        assertEquals("Mine/1.0", UsenetConfiguration(searchUserAgent = "Mine/1.0").searchAgentFor(film = true))
     }
 
     @Test fun `a key check needs a newznab answer, not a login page served after public caps`() = runBlocking {
@@ -241,8 +253,8 @@ class NewznabClientTest {
     }
 
     @Test fun `only a user agent the user chose is kept, and only in plain text`() {
-        assertEquals(NUVIO_USER_AGENT, UsenetConfiguration(searchUserAgent = "  ").searchAgent)
-        assertEquals(NUVIO_USER_AGENT, UsenetConfiguration(downloadUserAgent = "  ").downloadAgent)
+        assertEquals(USENET_USER_AGENT, UsenetConfiguration(searchUserAgent = "  ").searchAgent)
+        assertEquals(USENET_USER_AGENT, UsenetConfiguration(downloadUserAgent = "  ").downloadAgent)
         assertEquals("MyClient/1.0", UsenetConfiguration(searchUserAgent = " MyClient/1.0 ").searchAgent)
         assertEquals("Downloader/2.0", UsenetConfiguration(downloadUserAgent = " Downloader/2.0 ").downloadAgent)
         assertTrue(isValidUserAgent("MyClient/1.0 (Linux; x86_64)"))

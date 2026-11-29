@@ -55,7 +55,7 @@ class UsenetUserAgentMigrationTest {
         val settings = UsenetSettings(context)
         settings.update(settings.settings.value.copy(searchUserAgent = ""))
         val restored = UsenetSettings(context).settings.value
-        assertEquals(NUVIO_USER_AGENT, restored.searchAgent)
+        assertEquals(USENET_USER_AGENT, restored.searchAgent)
         assertEquals("", restored.searchUserAgent)
         assertEquals("ExistingClient/1.0", restored.downloadAgent)
     }
@@ -63,10 +63,10 @@ class UsenetUserAgentMigrationTest {
     @Test fun `resetting download after upgrade preserves the search override`() {
         values["userAgent"] = "ExistingClient/1.0"
         val settings = UsenetSettings(context)
-        settings.update(settings.settings.value.copy(downloadUserAgent = " $NUVIO_USER_AGENT "))
+        settings.update(settings.settings.value.copy(downloadUserAgent = " $USENET_USER_AGENT "))
         val restored = UsenetSettings(context).settings.value
         assertEquals("ExistingClient/1.0", restored.searchAgent)
-        assertEquals(NUVIO_USER_AGENT, restored.downloadAgent)
+        assertEquals(USENET_USER_AGENT, restored.downloadAgent)
         assertEquals("", restored.downloadUserAgent)
     }
 
@@ -75,14 +75,14 @@ class UsenetUserAgentMigrationTest {
         values["searchUserAgent"] = ""
         values["downloadUserAgent"] = ""
         val restored = UsenetSettings.read(context)
-        assertEquals(NUVIO_USER_AGENT, restored.searchAgent)
-        assertEquals(NUVIO_USER_AGENT, restored.downloadAgent)
+        assertEquals(USENET_USER_AGENT, restored.searchAgent)
+        assertEquals(USENET_USER_AGENT, restored.downloadAgent)
     }
 
-    @Test fun `invalid legacy override falls back to Nuvio for both fields`() {
+    @Test fun `invalid legacy override falls back to the default for both fields`() {
         values["userAgent"] = "a\r\nb: c"
         val restored = UsenetSettings.read(context)
-        assertEquals(NUVIO_USER_AGENT, restored.searchAgent)
-        assertEquals(NUVIO_USER_AGENT, restored.downloadAgent)
+        assertEquals(USENET_USER_AGENT, restored.searchAgent)
+        assertEquals(USENET_USER_AGENT, restored.downloadAgent)
     }
 }

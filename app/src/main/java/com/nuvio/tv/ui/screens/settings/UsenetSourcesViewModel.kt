@@ -41,6 +41,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
@@ -54,7 +55,9 @@ data class UsenetSourcesUiState(
     val profileId: Int = 0,
     val configuration: UsenetSourceConfiguration = UsenetSourceConfiguration(),
     val loaded: Boolean = false,
-    val error: Boolean = false
+    val error: Boolean = false,
+    /** The saved sources could not be decrypted on this device: the lists are empty until they are entered again. */
+    val unreadable: Boolean = false
 )
 
 /** The QR code shown while a phone can edit sources; [lastSaved] names the source it saved last. */
@@ -149,12 +152,22 @@ class UsenetSourcesViewModel @Inject constructor(
         viewModelScope.launch {
             settings.snapshots.flowOn(Dispatchers.IO).collectLatest { (profileId, result) ->
                 state.value = result.fold(
-                    onSuccess = { UsenetSourcesUiState(profileId, it, loaded = true) },
+                    onSuccess = {
+                        UsenetSourcesUiState(profileId, it, loaded = true,
+                            error = settings.saveFailures.value != savesFailedBefore,
+                            unreadable = settings.isUnreadable(profileId))
+                    },
                     onFailure = { UsenetSourcesUiState(profileId, error = true) }
                 )
             }
         }
+        viewModelScope.launch {
+            settings.saveFailures.drop(1).collect { state.update { it.copy(error = true) } }
+        }
     }
+
+    /** The failed saves already answered by a later edit; a newer one keeps the error on screen. */
+    private var savesFailedBefore = settings.saveFailures.value
 
     fun update(configuration: UsenetSourceConfiguration, profileId: Int) {
         save(configuration, profileId)
@@ -166,6 +179,7 @@ class UsenetSourcesViewModel @Inject constructor(
         val normalized = configuration.normalized()
         return try {
             settings.update(normalized, profileId)
+            savesFailedBefore = settings.saveFailures.value
             state.value = UsenetSourcesUiState(profileId, normalized, loaded = true)
             true
         } catch (_: Exception) { state.value = state.value.copy(error = true); false }

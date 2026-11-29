@@ -23,7 +23,7 @@ interface UnplayableReleaseStorage {
 }
 
 class SharedPreferencesUnplayableReleaseStorage(context: Context) : UnplayableReleaseStorage, ProfileScopedCredentialStore {
-    private val preferences = context.getSharedPreferences("usenet_unplayable_releases", Context.MODE_PRIVATE)
+    private val preferences by lazy { context.getSharedPreferences("usenet_unplayable_releases", Context.MODE_PRIVATE) }
 
     override fun load(): String? = preferences.getString(KEY, null)
     override fun save(value: String) { preferences.edit().putString(KEY, value).apply() }

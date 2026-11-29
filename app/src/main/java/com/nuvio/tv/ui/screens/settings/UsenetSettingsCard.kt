@@ -4,6 +4,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.stringResource
+import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.R
 import com.nuvio.tv.core.usenet.UsenetConfiguration
@@ -36,13 +37,11 @@ internal fun UsenetSettingsCard(
             onToggle = { update(configuration.copy(allowPrivateNetwork = !configuration.allowPrivateNetwork)) })
         SettingsActionRow(title = stringResource(R.string.usenet_search_user_agent),
             subtitle = stringResource(R.string.usenet_search_user_agent_description),
-            value = if (configuration.searchUserAgent.isBlank()) stringResource(R.string.usenet_user_agent_default, configuration.searchAgent)
-                else configuration.searchAgent,
+            value = configuration.searchUserAgent.ifBlank { automatic },
             onClick = { picker = "searchUserAgent" })
         SettingsActionRow(title = stringResource(R.string.usenet_download_user_agent),
             subtitle = stringResource(R.string.usenet_download_user_agent_description),
-            value = if (configuration.downloadUserAgent.isBlank()) stringResource(R.string.usenet_user_agent_default, configuration.downloadAgent)
-                else configuration.downloadAgent,
+            value = configuration.downloadUserAgent.ifBlank { automatic },
             onClick = { picker = "downloadUserAgent" })
         SettingsToggleRow(title = stringResource(R.string.usenet_fallback),
             subtitle = stringResource(R.string.usenet_fallback_description),
@@ -119,26 +118,27 @@ internal fun UsenetSettingsCard(
         "searchUserAgent" -> UserAgentEditor(
             title = stringResource(R.string.usenet_search_user_agent),
             description = stringResource(R.string.usenet_search_user_agent_description),
-            agent = configuration.searchAgent,
+            agent = configuration.searchUserAgent,
             update = { update(configuration.copy(searchUserAgent = it)) }, onDismiss = { picker = null })
         "downloadUserAgent" -> UserAgentEditor(
             title = stringResource(R.string.usenet_download_user_agent),
             description = stringResource(R.string.usenet_download_user_agent_description),
-            agent = configuration.downloadAgent,
+            agent = configuration.downloadUserAgent,
             update = { update(configuration.copy(downloadUserAgent = it)) }, onDismiss = { picker = null })
     }
 }
 
 @Composable
 private fun UserAgentEditor(title: String, description: String, agent: String, update: (String) -> Unit, onDismiss: () -> Unit) {
-    // Opens with the User-Agent being sent, so Nuvio's default can be read and edited.
+    // Opens with the name the user set, empty while the automatic one is used.
     var value by remember(title) { mutableStateOf(agent) }
     var error by remember(title) { mutableStateOf(false) }
-    // Blank, or Nuvio's own unchanged, keeps the automatic one that follows app updates.
+    // Blank keeps the automatic name, which follows app updates.
     fun save(agent: String) { update(agent.trim()); onDismiss() }
     NuvioDialog(title = title, subtitle = description, onDismiss = onDismiss) {
         SourceField(stringResource(R.string.usenet_user_agent), value, { value = it; error = false })
-        if (error) Text(stringResource(R.string.usenet_user_agent_invalid), color = NuvioTheme.colors.TextSecondary)
+        if (error) Text(stringResource(R.string.usenet_user_agent_invalid), style = MaterialTheme.typography.bodySmall,
+            color = NuvioTheme.colors.Error)
         SettingsDialogActionRow {
             SettingsDialogActionButton(text = stringResource(R.string.usenet_user_agent_reset), onClick = { save("") })
             SettingsDialogActionButton(text = stringResource(R.string.action_cancel), onClick = onDismiss)

@@ -37,13 +37,39 @@ object UsenetStartupDiagnostics {
         state.value = preferences?.getString("lastReport", "").orEmpty()
     }
 
+    @Volatile private var traced = false
+
     @Synchronized fun bind(url: String, trace: Trace, engine: JSONObject?) {
         trace.engine = engine ?: JSONObject()
         traces[url] = trace
+        traced = true
         while (traces.size > 4) traces.remove(traces.keys.first())
     }
 
     @Synchronized fun mark(url: String?, name: String) { traces[url]?.mark(name) }
+
+    class PendingMarks(val marks: Map<String, Long>, val engineMarks: Map<String, Long>, val nowMs: Long)
+
+    fun marksOf(trace: Trace): Map<String, Long> = synchronized(trace) { longs(trace.marks) }
+
+    /** The marks of a start that has not shown its first frame, with now on the same clock. */
+    @Synchronized fun pendingMarks(url: String?): PendingMarks? {
+        val trace = traces[url] ?: return null
+        return synchronized(trace) {
+            if (trace.marks.has("first_frame")) return@synchronized null
+            PendingMarks(longs(trace.marks), trace.engine.optJSONObject("marksMs")?.let(::longs).orEmpty(),
+                SystemClock.elapsedRealtime() - trace.start)
+        }
+    }
+
+    private fun longs(json: JSONObject): Map<String, Long> = buildMap {
+        val keys = json.keys()
+        while (keys.hasNext()) {
+            val key = keys.next()
+            val value = json.optLong(key, Long.MIN_VALUE)
+            if (value != Long.MIN_VALUE) put(key, value)
+        }
+    }
 
     @Synchronized fun complete(url: String?, engine: JSONObject? = null): String? {
         val trace = traces[url] ?: return null
@@ -111,6 +137,8 @@ object UsenetStartupDiagnostics {
     }
 
     fun attach(player: ExoPlayer, context: android.content.Context) {
+        // Only an engine link is ever traced, and no engine has run before its first trace is bound.
+        if (!BuiltInUsenet.available || !traced) return
         attach(player) { url -> UsenetSidecar.peek()?.captureStartup(url) }
     }
 }

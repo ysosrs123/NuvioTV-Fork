@@ -49,6 +49,17 @@ class UsenetIndexerResultsTest {
         assertThrows(IllegalArgumentException::class.java) { hydra.copy(fetchResultsLimit = 1001).validate() }
     }
 
+    @Test fun `an unlimited indexer is asked for at most 1,000 results`() {
+        val hydra = UsenetIndexer(name = "Hydra", apiUrl = "https://hydra.test/api", fetchResultsLimit = 0)
+        val direct = UsenetIndexer(name = "Direct", apiUrl = "https://direct.test/api", fetchResultsLimit = 100)
+        val inherited = UsenetIndexer(name = "Inherited", apiUrl = "https://inherited.test/api")
+        val config = UsenetSourceConfiguration(indexers = listOf(hydra, direct, inherited))
+        assertEquals(listOf(1000, 100, 200), config.indexers.map(config::fetchAllowance))
+        assertEquals(listOf(1000, 100, 200), config.indexers.map(config.copy(maxResults = unlimited)::fetchAllowance))
+        // The list's own limit is a separate setting and stays as chosen.
+        assertEquals(Int.MAX_VALUE, config.copy(maxResults = unlimited).resultLimit)
+    }
+
     @Test fun `only auto or a count up to the indexer bound is valid`() {
         UsenetSourceConfiguration(indexerResultsLimit = 0).validate()
         UsenetSourceConfiguration.INDEXER_RESULT_CHOICES.forEach { UsenetSourceConfiguration(indexerResultsLimit = it).validate() }

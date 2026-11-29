@@ -27,13 +27,14 @@ class BuiltInUsenetServiceTest {
         val client = mockk<NewznabClient>()
         coEvery { client.capabilities(any()) } returns NewznabCapabilities()
         for (indexer in config.indexers) {
-            coEvery { client.search(indexer, any(), any(), config.indexerResults(indexer)) } returns listOf(
+            coEvery { client.search(indexer, any(), any(), config.fetchAllowance(indexer)) } returns listOf(
                 UsenetRelease("Show.S01E03.1080p", "https://${indexer.id}.test/nzb/1", indexerId = indexer.id))
         }
         val groups = BuiltInUsenetService(client, mockk(), mockk()).search(config, "series", "tt123:1:3", null, null)
             .toList().mapNotNull { it.group }
         assertEquals(1, groups.last().streams.size)
-        coVerify { client.search(hydra, any(), any(), 0) }
+        // Unlimited asks for the most an indexer may be asked for, not for every page it has.
+        coVerify { client.search(hydra, any(), any(), UsenetSourceConfiguration.MAX_INDEXER_RESULTS) }
         coVerify { client.search(direct, any(), any(), 100) }
     }
 

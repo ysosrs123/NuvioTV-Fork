@@ -1,13 +1,14 @@
 package com.nuvio.tv.ui.screens.settings
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -204,17 +205,18 @@ private fun StatsBarsCard(title: Int, bars: List<StatsBar>) = DiagnosticsSection
     StatsHeader(stringResource(title))
     val track = NuvioTheme.colors.TextTertiary.copy(alpha = 0.25f)
     val fill = NuvioTheme.colors.Primary
+    val shape = RoundedCornerShape(NuvioTheme.radii.full)
     bars.forEach { bar ->
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md),
+            verticalAlignment = Alignment.CenterVertically) {
+            // A third of the row for the name, whatever the UI scale; long names end in an ellipsis.
             Text(bar.name, style = MaterialTheme.typography.bodySmall, color = NuvioTheme.colors.TextSecondary,
-                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(170.dp))
-            Spacer(Modifier.width(10.dp))
-            Box(Modifier.weight(1f).height(10.dp).clip(RoundedCornerShape(5.dp)).background(track)) {
-                if (bar.fraction > 0f) Box(Modifier.fillMaxHeight().fillMaxWidth(bar.fraction).background(fill))
+                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Box(Modifier.weight(2f).height(NuvioTheme.spacing.sm).clip(shape).background(track)) {
+                if (bar.fraction > 0f) Box(Modifier.fillMaxHeight().fillMaxWidth(bar.fraction).clip(shape).background(fill))
             }
-            Spacer(Modifier.width(10.dp))
             Text("${bar.value}", style = MaterialTheme.typography.bodySmall, color = NuvioTheme.colors.TextPrimary,
-                textAlign = TextAlign.End, maxLines = 1, modifier = Modifier.width(56.dp))
+                textAlign = TextAlign.End, maxLines = 1, modifier = Modifier.widthIn(min = NuvioTheme.spacing.xxxl))
         }
     }
 }

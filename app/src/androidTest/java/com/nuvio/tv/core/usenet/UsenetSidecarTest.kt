@@ -480,7 +480,7 @@ class UsenetSidecarTest {
                 }
                 resolveAndRelease(fixture.stream(), "DownloadClient/2.0")
                 prefs.edit().putString("downloadUserAgent", "").commit()
-                resolveAndRelease(fixture.stream(), NUVIO_USER_AGENT)
+                resolveAndRelease(fixture.stream(), USENET_USER_AGENT)
                 for (header in listOf("User-Agent", "user-agent")) {
                     val stream = fixture.stream().copy(behaviorHints = StreamBehaviorHints(
                         notWebReady = null, bingeGroup = null, countryWhitelist = null,

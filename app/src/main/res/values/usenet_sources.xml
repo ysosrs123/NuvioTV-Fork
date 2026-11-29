@@ -3,7 +3,7 @@
     <string name="usenet_sources_title">Built-in Usenet sources</string>
     <string name="usenet_builtin_enabled">Search built-in indexers</string>
     <string name="usenet_builtin_description">Find NZBs and play them directly with your providers. Credentials stay on this device, in this profile.</string>
-    <string name="usenet_notice_body">Nuvio connects to your indexers and Usenet providers directly from this device, with your own accounts. Nothing goes through a Nuvio or shared server.\n\n• Your indexers and providers see this device\'s IP address, like any other app you use at home.\n• API keys and logins stay on this device, in this profile.\n• Every search uses API hits on each enabled indexer. For indexers with low limits, give them a lower priority and turn on Search lower priorities only as fallback.\n• Each indexer and provider still applies its own rules and limits.</string>
+    <string name="usenet_notice_body">This device connects to your indexers and Usenet providers directly, with your own accounts. Nothing goes through a shared server.\n\n• Your indexers and providers see this device\'s IP address, like any other app you use at home.\n• API keys and logins stay on this device, in this profile.\n• Every search uses API hits on each enabled indexer. For indexers with low limits, give them a lower priority and turn on Search lower priorities only as fallback.\n• Each indexer and provider still applies its own rules and limits.</string>
     <string name="usenet_notice_turn_on">Turn on</string>
     <string name="usenet_add_provider">Add NNTP provider</string>
     <string name="usenet_add_indexer">Add Newznab indexer</string>
@@ -31,9 +31,9 @@
     <string name="usenet_indexer_results_description">Results fetched per query unless an indexer overrides this setting. Each page costs an API request. Auto follows Maximum results when higher than 200, up to 1000.</string>
     <string name="usenet_result_limit_description">Total results shown across all indexers after filtering and sorting. Does not change an explicit fetch limit.</string>
     <string name="usenet_fetch_limit">Fetch limit</string>
-    <string name="usenet_fetch_limit_description">Results fetched per query from this indexer before filtering. Unlimited reads every available page and can take longer and use more API requests. Hydra counts as one indexer.</string>
+    <string name="usenet_fetch_limit_description">Results fetched per query from this indexer before filtering, 1,000 at most. More results take longer and use more API requests. Hydra counts as one indexer.</string>
     <string name="usenet_fetch_default">Use global setting</string>
-    <string name="usenet_fetch_unlimited">Unlimited</string>
+    <string name="usenet_fetch_unlimited">Up to 1,000</string>
     <string name="usenet_indexer_results_auto">Auto (%1$d)</string>
     <string name="usenet_no_limit">No limit</string>
     <string name="usenet_exclude_low_quality">Exclude CAM, telesync and screener releases</string>
@@ -131,9 +131,9 @@
     <string name="usenet_sources_save_error">Could not load or save Usenet sources. Check device storage and try again.</string>
     <string name="usenet_user_agent">User-Agent</string>
     <string name="usenet_search_user_agent">Search/API User-Agent</string>
-    <string name="usenet_search_user_agent_description">How Nuvio names itself for indexer searches, capability checks and connection tests. Change it only if an indexer asks for a different one.</string>
+    <string name="usenet_search_user_agent_description">The name sent with indexer searches, capability checks and connection tests. Change it only if an indexer asks for a different one.</string>
     <string name="usenet_download_user_agent">NZB download User-Agent</string>
-    <string name="usenet_download_user_agent_description">How Nuvio names itself when downloading NZBs (grabs). An addon’s own User-Agent takes precedence. Change it only if an indexer asks for a different one.</string>
+    <string name="usenet_download_user_agent_description">The name sent when downloading NZBs (grabs). An addon’s own User-Agent takes precedence. Change it only if an indexer asks for a different one.</string>
     <string name="usenet_user_agent_default">%1$s (default)</string>
     <string name="usenet_user_agent_invalid">Use plain text on one line, up to 256 characters.</string>
     <string name="usenet_user_agent_reset">Reset to default</string>
@@ -201,4 +201,5 @@
     <string name="usenet_stats_first_byte">First byte</string>
     <string name="usenet_stats_sessions">Sessions</string>
     <string name="usenet_stats_sessions_failed">%1$d (%2$d failed to open)</string>
+    <string name="usenet_sources_unreadable">Your saved Usenet providers and indexers could not be read on this device. Enter them again.</string>
 </resources>

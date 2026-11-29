@@ -506,7 +506,7 @@ class NntpProviderTuner internal constructor(
         }
 
         fun downloadTestArticles(): List<String> {
-            val request = Request.Builder().url(TEST_NZB_URL).header(USER_AGENT, NUVIO_USER_AGENT).build()
+            val request = Request.Builder().url(TEST_NZB_URL).header(USER_AGENT, USENET_USER_AGENT).build()
             http.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) throw IOException("Test NZB: HTTP ${response.code}")
                 val source = (response.body ?: throw IOException("Test NZB: empty")).source()

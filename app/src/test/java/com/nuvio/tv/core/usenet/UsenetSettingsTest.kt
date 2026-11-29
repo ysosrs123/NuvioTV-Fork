@@ -14,6 +14,34 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class UsenetSettingsTest {
+    @Test fun `built-in Usenet is offered from 1,200 MiB of total memory in a build with the engine`() {
+        val mib = 1024L * 1024
+        assertFalse(BuiltInUsenet.offered(inBuild = true, totalBytes = 913 * mib))
+        assertFalse(BuiltInUsenet.offered(inBuild = true, totalBytes = 1_199 * mib))
+        assertTrue(BuiltInUsenet.offered(inBuild = true, totalBytes = 1_200 * mib))
+        assertTrue(BuiltInUsenet.offered(inBuild = true, totalBytes = 1_400 * mib))
+        assertTrue(BuiltInUsenet.offered(inBuild = true, totalBytes = 1_900 * mib))
+        assertTrue(BuiltInUsenet.offered(inBuild = true, totalBytes = 0))
+        assertFalse(BuiltInUsenet.offered(inBuild = false, totalBytes = 4_000 * mib))
+    }
+
+    @Test fun `total memory is read from the MemTotal line`() {
+        val meminfo = sequenceOf("MemTotal:         934912 kB", "MemFree:           41200 kB", "MemAvailable:     310044 kB")
+        assertEquals(934912L * 1024, BuiltInUsenet.totalMemoryBytes(meminfo))
+        assertEquals(0L, BuiltInUsenet.totalMemoryBytes(sequenceOf("MemFree: 1 kB")))
+        assertEquals(0L, BuiltInUsenet.totalMemoryBytes(emptySequence()))
+    }
+
+    @Test fun `a box with 2 GB or less starts on the low memory profile`() {
+        val gb = 1024L * 1024 * 1024
+        assertEquals("low-memory", UsenetSettings.profileFor(totalBytes = 1 * gb, lowRam = false))
+        assertEquals("low-memory", UsenetSettings.profileFor(totalBytes = (1.9 * gb).toLong(), lowRam = false))
+        assertEquals("balanced", UsenetSettings.profileFor(totalBytes = (2.8 * gb).toLong(), lowRam = false))
+        assertEquals("balanced", UsenetSettings.profileFor(totalBytes = 4 * gb, lowRam = false))
+        assertEquals("low-memory", UsenetSettings.profileFor(totalBytes = 4 * gb, lowRam = true))
+        assertEquals("balanced", UsenetSettings.profileFor(totalBytes = 0, lowRam = false))
+    }
+
     @Test fun `fallback defaults off and toggle persists across settings instances`() {
         val values = mutableMapOf<String, Any>()
         val context = mockk<Context>()
@@ -99,12 +127,12 @@ class UsenetSettingsTest {
             assertFalse(UsenetSettings(context).settings.value.fallbackEnabled)
 
             // Only a User-Agent the user chose is stored: Nuvio's own stays automatic and follows app updates.
-            assertEquals(NUVIO_USER_AGENT, settings.settings.value.searchAgent)
-            assertEquals(NUVIO_USER_AGENT, settings.settings.value.downloadAgent)
+            assertEquals(USENET_USER_AGENT, settings.settings.value.searchAgent)
+            assertEquals(USENET_USER_AGENT, settings.settings.value.downloadAgent)
             settings.update(settings.settings.value.copy(searchUserAgent = "MyClient/1.0", downloadUserAgent = "Downloader/2.0"))
             assertEquals("MyClient/1.0", UsenetSettings(context).settings.value.searchAgent)
             assertEquals("Downloader/2.0", UsenetSettings(context).settings.value.downloadAgent)
-            settings.update(settings.settings.value.copy(searchUserAgent = " $NUVIO_USER_AGENT "))
+            settings.update(settings.settings.value.copy(searchUserAgent = " $USENET_USER_AGENT "))
             assertEquals("", UsenetSettings(context).settings.value.searchUserAgent)
             assertEquals("Downloader/2.0", UsenetSettings(context).settings.value.downloadAgent)
             assertThrows(IllegalArgumentException::class.java) {
@@ -114,7 +142,7 @@ class UsenetSettingsTest {
                 settings.update(settings.settings.value.copy(downloadUserAgent = "a\r\nb: c"))
             }
             values["downloadUserAgent"] = "Nüvio"
-            assertEquals(NUVIO_USER_AGENT, UsenetSettings.read(context).downloadAgent)
+            assertEquals(USENET_USER_AGENT, UsenetSettings.read(context).downloadAgent)
         } finally {
             unmockkObject(UsenetSidecar.Companion)
         }

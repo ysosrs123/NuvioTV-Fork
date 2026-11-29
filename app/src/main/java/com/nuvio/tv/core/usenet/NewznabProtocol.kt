@@ -146,6 +146,9 @@ object NewznabProtocol {
             .setQueryParameter("offset", offset.toString()).build()
     }
 
+    /** A film search (category 2000 or a movie search), which a home setup sends from Radarr rather than Sonarr. */
+    fun isFilmSearch(url: HttpUrl) = url.queryParameter("t") == "movie" || url.queryParameter("cat")?.startsWith("2") == true
+
     /** Whether [url] names the content by id rather than by title. */
     fun isIdSearch(url: HttpUrl) = ID_PARAMS.any { url.queryParameter(it) != null }
 

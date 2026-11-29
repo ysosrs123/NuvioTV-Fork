@@ -1,10 +1,12 @@
 package com.nuvio.tv.ui.screens.settings
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
@@ -16,20 +18,25 @@ import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.tv.material3.Text
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.tv.R
 import com.nuvio.tv.ui.screens.addon.QrCodeOverlay
@@ -46,6 +53,11 @@ internal enum class UsenetSettingsSection(
     DIAGNOSTICS(R.string.usenet_section_diagnostics, R.string.usenet_section_diagnostics_desc, Icons.Default.Insights)
 }
 
+private const val ENTRY_FOCUS_FRAMES = 10
+
+internal fun toggledUsenetSections(open: List<String>, section: UsenetSettingsSection): List<String> =
+    if (section.name in open) open - section.name else open + section.name
+
 @OptIn(androidx.tv.material3.ExperimentalTvMaterial3Api::class)
 @Composable
 internal fun UsenetSettingsContent(
@@ -60,20 +72,48 @@ internal fun UsenetSettingsContent(
     val phoneSetup by sourcesViewModel.phoneSetup.collectAsStateWithLifecycle()
     val providerTune by sourcesViewModel.providerTune.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
+    // Away from the screen nobody reads the QR code or watches a measurement: the phone page stops
+    // listening and a running measurement stops downloading.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        sourcesViewModel.stopPhoneSetup()
+        sourcesViewModel.stopTune()
+    }
     // Opens what still has to be set up; everything else starts closed.
-    var expandedNames by rememberSaveable(sources.profileId, sources.loaded) {
+    // A new state once the sources are read (and per profile), so the toggle is tied to the state in use:
+    // a toggle kept from before the read would change the old one and no section would open.
+    val expandedState = rememberSaveable(sources.profileId, sources.loaded) {
         mutableStateOf(buildList {
             if (sources.loaded && sources.configuration.providers.isEmpty()) add(UsenetSettingsSection.PROVIDERS.name)
             if (sources.loaded && sources.configuration.indexers.isEmpty()) add(UsenetSettingsSection.INDEXERS.name)
         })
     }
-    val expanded = UsenetSettingsSection.entries.filterTo(mutableSetOf()) { it.name in expandedNames }
-    // The entry focus is requested once; before the sources load it lands on the playback header.
-    val startedUnloaded = remember { !sources.loaded }
-    var playbackHasFocus by remember { mutableStateOf(false) }
-    val toggle = { section: UsenetSettingsSection ->
-        expandedNames = if (section.name in expandedNames) expandedNames - section.name else expandedNames + section.name
+    var expandedNames by expandedState
+    val expanded = remember(expandedNames) {
+        UsenetSettingsSection.entries.filterTo(mutableSetOf()) { it.name in expandedNames }
     }
+    val toggle = remember(expandedState) {
+        { section: UsenetSettingsSection -> expandedState.value = toggledUsenetSections(expandedState.value, section) }
+    }
+    // Rows appear only once the sources are read, so the first row is where focus lands. Until then a
+    // holder keeps the page's entry focus and hands it on.
+    val ready = sources.loaded || sources.error
+    var entryPending by remember { mutableStateOf(false) }
+    LaunchedEffect(ready) {
+        if (!ready || !entryPending) return@LaunchedEffect
+        entryPending = false
+        repeat(ENTRY_FOCUS_FRAMES) {
+            withFrameNanos { }
+            if (runCatching { initialFocusRequester.requestFocus() }.getOrDefault(false)) return@LaunchedEffect
+        }
+    }
+    // A search result may point at a row inside a closed section: open them all so it can take focus.
+    val jumpId = LocalSettingsJump.current?.target
+        ?.takeIf { it.entry.integration == IntegrationSettingsSection.Usenet }?.id
+    LaunchedEffect(jumpId, sources.loaded) {
+        if (jumpId != null) expandedNames = UsenetSettingsSection.entries.map { it.name }
+    }
+    // Walks the list only once the rows are there to walk through.
+    if (ready) SettingsJumpScroll(listState, SettingsCategory.INTEGRATION)
 
     Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
@@ -87,6 +127,12 @@ internal fun UsenetSettingsContent(
                     subtitle = stringResource(R.string.settings_usenet_subtitle)
                 )
             }
+            if (!ready) {
+                item(key = "usenet_loading") {
+                    SettingsEntryHolder(initialFocusRequester) { entryPending = it }
+                }
+                return@LazyColumn
+            }
             item(key = "usenet_sources") {
                 key(sources.profileId) {
                     if (sources.loaded) UsenetSourcesCard(sources.configuration,
@@ -99,14 +145,34 @@ internal fun UsenetSettingsContent(
                         indexerStatuses = indexerStatuses,
                         initialFocusRequester = initialFocusRequester,
                         expanded = expanded,
-                        onToggleSection = toggle,
-                        takeEntryFocus = { startedUnloaded && playbackHasFocus })
-                    if (sources.error) Text(stringResource(R.string.usenet_sources_save_error))
+                        onToggleSection = toggle)
+                    if (sources.unreadable) {
+                        SettingsNote(stringResource(R.string.usenet_sources_unreadable), tone = SettingsNoteTone.Warning)
+                    }
+                    if (sources.error) {
+                        SettingsNote(stringResource(R.string.usenet_sources_save_error), tone = SettingsNoteTone.Danger)
+                    }
                     providerTune?.let { tune ->
                         ProviderTuneDialog(tune, sources.configuration.providers.find { it.id == tune.providerId },
                             onStart = sourcesViewModel::startTune, onStop = sourcesViewModel::stopTune,
                             onApply = sourcesViewModel::applyTune, onDismiss = sourcesViewModel::closeTune)
                     }
+                }
+            }
+            // Its own lazy item, like each section of the playback settings: an open section is
+            // composed and measured apart from the sources above it.
+            if (sources.loaded) item(key = "usenet_search") {
+                key(sources.profileId) {
+                    UsenetSourcesCard(sources.configuration,
+                        update = { sourcesViewModel.update(it, sources.profileId) },
+                        testIndexer = sourcesViewModel::test,
+                        testProvider = sourcesViewModel::testProvider,
+                        setUpFromPhone = sourcesViewModel::startPhoneSetup,
+                        phoneSetupOpen = phoneSetup != null,
+                        initialFocusRequester = initialFocusRequester,
+                        expanded = expanded,
+                        onToggleSection = toggle,
+                        part = UsenetSourcesPart.SEARCH)
                 }
             }
             item(key = "usenet_settings") {
@@ -115,8 +181,7 @@ internal fun UsenetSettingsContent(
                     update = { viewModel.onEvent(AdvancedSettingsEvent.SetUsenet(it)) },
                     expanded = UsenetSettingsSection.PLAYBACK in expanded,
                     onToggle = { toggle(UsenetSettingsSection.PLAYBACK) },
-                    initialFocusRequester = if (sources.loaded) null else initialFocusRequester,
-                    modifier = Modifier.onFocusChanged { playbackHasFocus = it.hasFocus }
+                    initialFocusRequester = if (sources.loaded) null else initialFocusRequester
                 )
             }
             item(key = "usenet_diagnostics") {

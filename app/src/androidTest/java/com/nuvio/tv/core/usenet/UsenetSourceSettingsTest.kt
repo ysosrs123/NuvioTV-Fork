@@ -35,6 +35,7 @@ class UsenetSourceSettingsTest {
             settings.update(config, 2)
             assertEquals(config, settings.read(2))
             assertEquals(UsenetSourceConfiguration(), settings.read(3))
+            settings.awaitWrites()
             val raw = context.getSharedPreferences("usenet_sources", Context.MODE_PRIVATE).getString("profile_2", "")!!
             assertFalse(raw.contains("test-secret"))
             val bytes = android.util.Base64.decode(raw, android.util.Base64.NO_WRAP).toString(Charsets.ISO_8859_1)

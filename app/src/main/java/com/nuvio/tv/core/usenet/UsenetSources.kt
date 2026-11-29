@@ -157,6 +157,13 @@ data class UsenetSourceConfiguration(
     /** Zero means unlimited fetching, independently of how many results are listed. */
     fun indexerResults(indexer: UsenetIndexer): Int = indexer.fetchResultsLimit ?: indexerResults
 
+    /**
+     * How many results a search asks [indexer] for. Its unlimited choice stops at [MAX_INDEXER_RESULTS]:
+     * every page is a request against the indexer's daily allowance, and a long-running show has thousands.
+     */
+    fun fetchAllowance(indexer: UsenetIndexer): Int =
+        indexerResults(indexer).takeIf { it in 1..MAX_INDEXER_RESULTS } ?: MAX_INDEXER_RESULTS
+
     /** The enabled providers, as the engine is given them. */
     fun servers(): List<String> = providers.filter { it.enabled }.map { it.serverUrl() }
 

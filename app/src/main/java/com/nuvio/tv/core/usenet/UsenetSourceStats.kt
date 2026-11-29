@@ -28,7 +28,7 @@ interface UsenetStatsStorage {
 }
 
 class SharedPreferencesUsenetStatsStorage(context: Context) : UsenetStatsStorage, ProfileScopedCredentialStore {
-    private val preferences = context.getSharedPreferences("usenet_source_stats", Context.MODE_PRIVATE)
+    private val preferences by lazy { context.getSharedPreferences("usenet_source_stats", Context.MODE_PRIVATE) }
 
     override fun load(): String? = preferences.getString(KEY, null)
     override fun save(value: String) { preferences.edit().putString(KEY, value).apply() }

@@ -52,7 +52,7 @@
     <string name="usenet_ranking_unmatched">No named quality tier</string>
     <string name="usenet_ranking_score">Score</string>
     <string name="usenet_ranking_import_export">Import / export profile</string>
-    <string name="usenet_ranking_import_hint">Share native Nuvio profiles without provider passwords or indexer keys. Import loads a draft; review and Save to apply it.</string>
+    <string name="usenet_ranking_import_hint">Share sorting profiles without provider passwords or indexer keys. Import loads a draft; review and Save to apply it.</string>
     <string name="usenet_ranking_export">Export</string>
     <string name="usenet_ranking_import">Import</string>
     <string name="usenet_ranking_imported">Profile imported as a draft. Preview or Save to apply it.</string>

@@ -55,6 +55,13 @@ class UsenetSidecar private constructor(private val context: Context) {
         .readTimeout(120, TimeUnit.SECONDS).callTimeout(150, TimeUnit.SECONDS).build()
     private val liveStatsHttp = http.newBuilder().callTimeout(800, TimeUnit.MILLISECONDS).build()
     private var process: Process? = null
+    /** The running engine, so its end can tell a stop Arc asked for from one it did not. */
+    private class EngineRun(val child: Process, val profile: String, val startedAt: Long) {
+        @Volatile var stoppedByArc = false
+        val marks = EngineStderrMarks()
+    }
+    private var engineRun: EngineRun? = null
+    @Volatile private var playerFailure: Pair<String, String?>? = null
     private var processProfile: String? = null
     private var endpoint: String? = null
     @Volatile private var token: String? = null
@@ -89,7 +96,7 @@ class UsenetSidecar private constructor(private val context: Context) {
     private fun preparationKey(stream: Stream, season: Int?, episode: Int?, profileId: Int?): PreparationKey {
         val configuration = UsenetSettings.read(context)
         val (engineSeason, engineEpisode) = engineEpisode(stream, season, episode)
-        return PreparationKey(stream.nzbUrl, stream.servers?.toList(), nzbHeaders(stream, configuration), stream.fileIdx,
+        return PreparationKey(stream.nzbUrl, stream.servers?.toList(), nzbHeaders(stream, configuration, season, episode), stream.fileIdx,
             stream.fileMustInclude, engineSeason, engineEpisode, configuration, profileId)
     }
 
@@ -97,10 +104,12 @@ class UsenetSidecar private constructor(private val context: Context) {
      * The engine downloads the NZB with these. An addon's User-Agent takes precedence over the
      * download setting; searches have their own independent setting.
      */
-    private fun nzbHeaders(stream: Stream, configuration: UsenetConfiguration): Map<String, String> {
+    private fun nzbHeaders(stream: Stream, configuration: UsenetConfiguration, season: Int?, episode: Int?): Map<String, String> {
         val headers = stream.behaviorHints?.proxyHeaders?.request.orEmpty().toMap()
         return if (headers.keys.any { it.equals(USER_AGENT, ignoreCase = true) }) headers
-        else headers + (USER_AGENT to configuration.downloadAgent)
+        // An episode is playing, or the result names one (season packs, anime without seasons); otherwise a film.
+        else headers + (USER_AGENT to configuration.downloadAgentFor(
+            film = season == null && episode == null && stream.usenetSeason == null && stream.usenetEpisode == null))
     }
 
     /** Start immediately. Only one candidate may own a prepared session. */
@@ -183,6 +192,8 @@ class UsenetSidecar private constructor(private val context: Context) {
     fun prewarmForSources(): Job = cleanup.launch {
         mutex.withLock {
             if (!appForeground || sessionId != null) return@withLock
+            // On a small box an idle engine beside the list costs memory the player may need.
+            if (UsenetSettings.isSmallBox(context) && !UsenetSettings.read(context).prewarmOnLaunch) return@withLock
             try {
                 start()
                 if (!appForeground) { stopLocked(); return@withLock }
@@ -264,7 +275,7 @@ class UsenetSidecar private constructor(private val context: Context) {
                 val (engineSeason, engineEpisode) = engineEpisode(stream, season, episode)
                 engineSeason?.let { put("season", it) }
                 engineEpisode?.let { put("episode", it) }
-                put("headers", JSONObject(nzbHeaders(stream, configuration)))
+                put("headers", JSONObject(nzbHeaders(stream, configuration, season, episode)))
                 put("config", JSONObject().apply {
                     put("profile", configuration.profile)
                     put("readAhead", configuration.readAhead)
@@ -337,12 +348,23 @@ class UsenetSidecar private constructor(private val context: Context) {
                 }
             }
             if (e !is CancellationException) runCatching {
+                notePrepareFailure(trace, e, prefetch = selectionTrace == null)
+            }
+            if (e !is CancellationException) runCatching {
                 Log.i("UsenetPrepare", "open failed source=\"${stream.name}\" release=\"${stream.title?.lineSequence()?.firstOrNull()}\" " +
                     "kind=${(e as? UsenetPreparationException)?.failure ?: "-"} error=${e.javaClass.simpleName}: " +
                     com.nuvio.tv.core.player.redacted(e.message.orEmpty()))
             }
-            if (previousId != null && sessionId == previousId && process?.let(::isRunning) == true) {
+            val running = process?.let(::isRunning) == true
+            // The engine answered with its verdict on this release: it is healthy and the next release can use it.
+            val refused = (e as? UsenetPreparationException)?.let {
+                it.failure != null && it.scope != UsenetPreparationException.Scope.ENGINE
+            } == true
+            if (previousId != null && sessionId == previousId && running) {
                 openedId?.let(::retireSessionLocked)
+            } else if (refused && running && sessionId == null && appForeground) {
+                openedId?.let(::retireSessionLocked)
+                stopWhenIdleLocked()
             } else {
                 stopLocked()
             }
@@ -374,18 +396,65 @@ class UsenetSidecar private constructor(private val context: Context) {
     }
 
     fun captureStartup(url: String) {
-        cleanup.launch { mutex.withLock {
-            if (url != playbackUrl) return@withLock
-            val id = sessionId ?: return@withLock
+        cleanup.launch {
+            // Only the request is built under the session lock: a source change never waits for diagnostics.
+            val request = mutex.withLock {
+                val id = sessionId
+                if (url != playbackUrl || id == null) null
+                else runCatching {
+                    Request.Builder().url("$endpoint/sessions/$id/diagnostics")
+                        .header("Authorization", "Bearer $token").get().build()
+                }.getOrNull()
+            } ?: return@launch
             runCatching {
-                val request = Request.Builder().url("$endpoint/sessions/$id/diagnostics")
-                    .header("Authorization", "Bearer $token").get().build()
-                // Diagnostics are optional and this holds the session lock: never wait long for them.
                 http.newBuilder().callTimeout(5, TimeUnit.SECONDS).build().newCall(request).execute().use { response ->
                     if (response.isSuccessful) UsenetStartupDiagnostics.complete(url, JSONObject(response.body!!.string()))
                 }
             }
-        } }
+        }
+    }
+
+    /** The engine stream a player or a prepared release has open now, if any. */
+    fun openStreamUrl(): String? = playbackUrl
+
+    /** The X-Usenet-Failure kind the player got for [url], if it got one. */
+    fun playerFailureKind(url: String): String? = playerFailure?.takeIf { it.first == url }?.second
+
+    /**
+     * The player failed on an engine stream: one line with the live numbers, and where the start stopped when it had
+     * not shown a frame yet. Read once, now; nothing polls.
+     */
+    fun notePlaybackFailure(url: String, kind: String?, sourceError: Boolean) {
+        playerFailure = url to kind
+        val pending = if (sourceError) UsenetStartupDiagnostics.pendingMarks(url) else null
+        val searchMs = UsenetPrepareSteps.recentSearchMs()
+        cleanup.launch {
+            runCatching {
+                pending?.let {
+                    val result = UsenetPrepareSteps.firstBytes(it.marks, it.engineMarks, it.nowMs, searchMs)
+                    Log.i(REPORT_TAG, UsenetPrepareSteps.line(UsenetPrepareSteps.playerScope(kind), result))
+                }
+                liveStats(url)?.let { Log.i(REPORT_TAG, UsenetLiveLines.line("failure", it, kind)) }
+            }
+        }
+    }
+
+    private fun notePrepareFailure(trace: UsenetStartupDiagnostics.Trace, e: Exception, prefetch: Boolean) {
+        val failedAt = SystemClock.elapsedRealtime() - trace.start
+        val marks = UsenetStartupDiagnostics.marksOf(trace)
+        val refusal = e as? UsenetPreparationException
+        val result = UsenetPrepareSteps.open(marks, failedAt, UsenetPrepareSteps.recentSearchMs(),
+            refusal?.failure, refusal?.providers != null)
+        Log.i(REPORT_TAG, UsenetPrepareSteps.line(refusal?.scope ?: UsenetPreparationException.Scope.ENGINE, result, prefetch))
+    }
+
+    /** Runs on the stderr reader once the engine's stderr ended. */
+    private fun engineEnded(run: EngineRun) {
+        val code = try { run.child.waitFor() } catch (_: InterruptedException) { return }
+        if (run.stoppedByArc) return
+        val line = UsenetEngineRuns.exited(EngineExit(code, SystemClock.elapsedRealtime() - run.startedAt, run.profile,
+            com.nuvio.tv.data.repository.ArcHeartbeat.isPlaying(), playbackUrl != null, run.marks.text()))
+        runCatching { Log.i(REPORT_TAG, line) }
     }
 
     fun liveStats(url: String): UsenetLiveStats? {
@@ -426,11 +495,24 @@ class UsenetSidecar private constructor(private val context: Context) {
             }
         } catch (_: Exception) { stopLocked(); return }
         if (!appForeground) { stopLocked(); return }
+        stopWhenIdleLocked()
+    }
+
+    private fun stopWhenIdleLocked() {
         idleStop?.cancel()
         if (UsenetSettings.read(context).prewarmOnLaunch) { idleStop = null; return }
         // Keep the initialized Go runtime and trust roots across episode changes,
         // while dropping all provider sockets, credentials and article buffers.
         idleStop = cleanup.launch { delay(30_000); mutex.withLock { if (sessionId == null) stopLocked() } }
+    }
+
+    /** Another kind of source was chosen: an engine warmed for the list is not needed beside the player. */
+    fun stopIfIdle() {
+        cleanup.launch {
+            mutex.withLock {
+                if (sessionId == null && !UsenetSettings.read(context).prewarmOnLaunch) stopLocked()
+            }
+        }
     }
 
     fun onAppBackgrounded() {
@@ -485,11 +567,14 @@ class UsenetSidecar private constructor(private val context: Context) {
         trace?.mark("sidecar_spawned")
         process = child
         processProfile = cfg.profile
-        startupReader.execute { drainQuietly(child.errorStream) }
+        val run = EngineRun(child, cfg.profile, SystemClock.elapsedRealtime())
+        engineRun = run
+        UsenetEngineRuns.started()
+        startupReader.execute { drainQuietly(child.errorStream, run.marks); engineEnded(run) }
         val bootstrap = JSONObject().apply {
             put("token", secret)
             put("nzbCacheDir", File(context.cacheDir, "usenet-nzb").absolutePath)
-            put("memoryMiB", when (cfg.profile) { "low-memory" -> 96; "throughput" -> 224; else -> 144 })
+            put("memoryMiB", engineMemoryMiB(cfg.profile))
             // Go cannot consistently locate Android's APEX trust store across
             // OS versions. Export the system trust manager's public CA certs.
             val tmf = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm())
@@ -512,6 +597,8 @@ class UsenetSidecar private constructor(private val context: Context) {
             endpoint = "http://127.0.0.1:$port"; token = secret
             UsenetEngineUrls.remember(port)
             trace?.mark("sidecar_ready")
+            // Nothing after the first line is read; left unread, a full pipe would block the engine.
+            startupReader.execute { drainQuietly(child.inputStream) }
         } catch (e: Exception) { ready.cancel(true); stopLocked(); throw UsenetPreparationException(context.getString(R.string.usenet_engine_start_failed), UsenetPreparationException.Scope.ENGINE) }
     }
 
@@ -562,8 +649,11 @@ class UsenetSidecar private constructor(private val context: Context) {
         clearPreparedLocked()
         idleStop?.cancel(); idleStop = null
         val child = process
-        process = null; processProfile = null; endpoint = null; token = null; sessionId = null; playbackUrl = null
+        val run = engineRun
+        process = null; engineRun = null; processProfile = null; endpoint = null; token = null; sessionId = null; playbackUrl = null
         if (child != null) {
+            // An engine that already ended did so on its own; one still running ends because of this stop.
+            if (run?.child === child && isRunning(child)) run.stoppedByArc = true
             runCatching { child.outputStream.close() }
             // Process.isAlive / timed waitFor / destroyForcibly require API 26;
             // Nuvio also supports API 24 and 25 TVs. Android destroy sends SIGKILL.
@@ -589,14 +679,41 @@ class UsenetSidecar private constructor(private val context: Context) {
         fun isSessionUrl(url: String): Boolean = UsenetEngineUrls.isSession(url)
         fun isSubtitleUrl(url: String): Boolean = UsenetEngineUrls.isSubtitle(url)
 
+        private const val REPORT_TAG = "UsenetReport"
+        private const val MARK_LINE_MAX = 512
+        private const val NEWLINE = 10
+
         /**
          * Reads the engine's stderr until it ends, keeping none of it: no credentials in Android logs.
+         * With [marks], each line is only checked for known failure markers, which are counted.
          * Stopping the engine closes the stream under this read, which then throws; on an executor
          * thread an uncaught exception would kill the app.
          */
-        internal fun drainQuietly(input: InputStream) {
+        internal fun drainQuietly(input: InputStream, marks: EngineStderrMarks? = null) {
             try {
-                input.use { val bytes = ByteArray(4096); while (it.read(bytes) >= 0) Unit }
+                input.use {
+                    val bytes = ByteArray(4096)
+                    if (marks == null) {
+                        while (it.read(bytes) >= 0) Unit
+                        return
+                    }
+                    val line = StringBuilder(MARK_LINE_MAX)
+                    while (true) {
+                        val count = it.read(bytes)
+                        if (count < 0) break
+                        for (i in 0 until count) {
+                            val byte = bytes[i].toInt() and 0xff
+                            if (byte == NEWLINE) {
+                                marks.scan(line)
+                                line.setLength(0)
+                            } else if (line.length < MARK_LINE_MAX) {
+                                line.append(byte.toChar())
+                            }
+                        }
+                    }
+                    if (line.isNotEmpty()) marks.scan(line)
+                    line.setLength(0)
+                }
             } catch (_: IOException) {
             }
         }

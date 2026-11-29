@@ -17,7 +17,16 @@ val suffix = if (windows) ".exe" else ""
 val cmakeBin = File(sdk, "cmake/3.22.1/bin")
 val toolchain = File(ndk, "toolchains/llvm/prebuilt/$host/bin")
 val goBinary = providers.gradleProperty("usenetGo").orElse(providers.environmentVariable("GO_EXECUTABLE")).orElse("go")
+// Only the ABIs the app ships are fetched and packaged; -PusenetAbis names others.
+val shippedAbis = providers.gradleProperty("usenetAbis").orElse("arm64-v8a,armeabi-v7a").get()
+    .split(',').map { it.trim() }.filter { it.isNotEmpty() }
 val abis = mapOf("arm64-v8a" to Pair("arm64", "aarch64-linux-android"), "armeabi-v7a" to Pair("arm", "armv7a-linux-androideabi"), "x86_64" to Pair("amd64", "x86_64-linux-android"), "x86" to Pair("386", "i686-linux-android"))
+    .filterKeys { it in shippedAbis }
+// The verified engine files can live in one folder outside the tree, shared by every worktree, so an
+// offline build finds them: -PusenetPrebuiltDir or NUVIO_USENET_PREBUILT_DIR, with <abi>/libnuvio_usenet.so inside.
+val prebuiltRoot = providers.gradleProperty("usenetPrebuiltDir")
+    .orElse(providers.environmentVariable("NUVIO_USENET_PREBUILT_DIR")).orNull
+    ?.takeIf { it.isNotBlank() }?.let { File(it) } ?: File(nativeRoot, "prebuilt")
 val buildFromSource = providers.gradleProperty("buildUsenetFromSource")
     .map { it.equals("true", ignoreCase = true) || it == "1" }
     .orElse(false)
@@ -42,7 +51,10 @@ val buildTasks = abis.map { (abi, target) ->
     tasks.register("buildUsenet${abi.replace("-", "").replace("_", "")}") {
         val output = layout.buildDirectory.file("generated/usenet/jniLibs/$abi/libnuvio_usenet.so")
         val nativeBuild = layout.buildDirectory.dir("usenet/$abi")
-        val prebuilt = File(nativeRoot, "prebuilt/$abi/libnuvio_usenet.so")
+        // A shared folder keeps each pinned engine in its own sub-folder, so branches on different pins can share it.
+        val pin = (prebuiltMetadata["sourceSha256"] as? String)?.take(16)
+        val prebuilt = if (pin != null && prebuiltRoot != File(nativeRoot, "prebuilt")) File(prebuiltRoot, "$pin/$abi/libnuvio_usenet.so")
+            else File(prebuiltRoot, "$abi/libnuvio_usenet.so")
 
         if (buildFromSource) {
             inputs.files(fileTree(requireNotNull(engineSourceRoot) { "Source builds require -PusenetEngineSourceDir=/path/to/nuvio-usenet-engine" }) {

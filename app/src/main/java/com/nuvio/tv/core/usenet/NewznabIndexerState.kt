@@ -25,7 +25,7 @@ interface NewznabStateStorage {
 class SharedPreferencesNewznabStateStorage @Inject constructor(
     @ApplicationContext context: Context
 ) : NewznabStateStorage, ProfileScopedCredentialStore {
-    private val preferences = context.getSharedPreferences("usenet_indexer_state", Context.MODE_PRIVATE)
+    private val preferences by lazy { context.getSharedPreferences("usenet_indexer_state", Context.MODE_PRIVATE) }
 
     override fun load(): String? = preferences.getString(KEY, null)
     override fun save(value: String) { preferences.edit().putString(KEY, value).apply() }
