@@ -6,7 +6,13 @@ import android.util.Log
 import com.nuvio.tv.core.logging.redactedUrlForLog
 import androidx.core.content.FileProvider
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -40,22 +46,31 @@ class SubtitleFileCache @Inject constructor(
         if (subtitles.isEmpty()) return null
 
         // Clean old cached subtitles before downloading new ones
-        clearCache()
+        withContext(Dispatchers.IO) { clearCache() }
 
-        val cached = subtitles.mapNotNull { input ->
-            if (com.nuvio.tv.core.usenet.UsenetSidecar.isSubtitleUrl(input.url)) return@mapNotNull input
-            try {
-                val localUri = downloadToCache(input)
-                if (localUri != null) {
-                    input.copy(url = localUri.toString())
-                } else {
-                    Log.w(TAG, "Failed to download subtitle: ${input.name}")
-                    null
+        val slots = Semaphore(MAX_PARALLEL_DOWNLOADS)
+        val cached = coroutineScope {
+            subtitles.mapIndexed { index, input ->
+                async<SubtitleInput?> {
+                    if (com.nuvio.tv.core.usenet.UsenetSidecar.isSubtitleUrl(input.url)) return@async input
+                    slots.withPermit {
+                        try {
+                            val localUri = downloadToCache(input, index)
+                            if (localUri != null) {
+                                input.copy(url = localUri.toString())
+                            } else {
+                                Log.w(TAG, "Failed to download subtitle: ${input.name}")
+                                null
+                            }
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            Log.w(TAG, "Error caching subtitle: ${input.name}", e)
+                            null
+                        }
+                    }
                 }
-            } catch (e: Exception) {
-                Log.w(TAG, "Error caching subtitle: ${input.name}", e)
-                null
-            }
+            }.awaitAll().filterNotNull()
         }
 
         return cached.ifEmpty { null }
@@ -64,9 +79,8 @@ class SubtitleFileCache @Inject constructor(
     /**
      * Downloads a single subtitle file and returns a content:// URI.
      */
-    private suspend fun downloadToCache(input: SubtitleInput): Uri? = withContext(Dispatchers.IO) {
-        val extension = guessExtension(input.url)
-        val filename = sanitizeFilename("${input.lang}_${input.name}.$extension")
+    private suspend fun downloadToCache(input: SubtitleInput, index: Int): Uri? = withContext(Dispatchers.IO) {
+        val filename = subtitleCacheFileName(index, input.lang, input.name, guessExtension(input.url))
         val file = File(cacheDir, filename)
 
         val request = Request.Builder()
@@ -80,7 +94,12 @@ class SubtitleFileCache @Inject constructor(
                     return@withContext null
                 }
 
-                val bodyBytes = response.body?.bytes() ?: return@withContext null
+                val source = response.body?.source() ?: return@withContext null
+                if (source.request(MAX_SUBTITLE_BYTES + 1)) {
+                    Log.w(TAG, "Subtitle too large: ${input.url.redactedUrlForLog()}")
+                    return@withContext null
+                }
+                val bodyBytes = source.readByteArray()
                 val normalizedText = SubtitleCharsetDetector.decode(bodyBytes, languageHint = input.lang)
                 val sanitizedText = com.nuvio.tv.ui.screens.player.SubtitleMojibakeSanitizer.sanitize(normalizedText).toString()
                 file.writeText(sanitizedText, Charsets.UTF_8)
@@ -122,13 +141,16 @@ class SubtitleFileCache @Inject constructor(
         }
     }
 
-    private fun sanitizeFilename(name: String): String {
-        return name.replace(Regex("[^a-zA-Z0-9._\\-]"), "_")
-            .take(100) // Limit filename length
-    }
-
     companion object {
         private const val TAG = "SubtitleFileCache"
         private const val SUBTITLE_CACHE_DIR = "subtitles"
+        private const val MAX_PARALLEL_DOWNLOADS = 4
+        private const val MAX_SUBTITLE_BYTES = 8L * 1024 * 1024
     }
+}
+
+/** One file per subtitle: add-ons often return several with the same language and name. */
+internal fun subtitleCacheFileName(index: Int, lang: String, name: String, extension: String): String {
+    val base = "${index}_${lang}_$name".replace(Regex("[^a-zA-Z0-9._\\-]"), "_").take(100)
+    return "$base.$extension"
 }

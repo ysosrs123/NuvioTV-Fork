@@ -18,6 +18,19 @@ import io.mockk.mockk
 import org.junit.Test
 
 class SubtitlePresentationTest {
+    @Test fun `ass lines with their own size follow the ass size setting without adding up`() {
+        val original = Cue.Builder().setText("Sign").setTextSize(.05f, Cue.TEXT_SIZE_TYPE_FRACTIONAL).build()
+        val presentation = SubtitlePresentation()
+        val bigger = presentation.apply(original, SubtitleStyleSettings(assSize = 150), false, true)
+        assertEquals(.075f, bigger.textSize, .00001f)
+        assertEquals(Cue.TEXT_SIZE_TYPE_FRACTIONAL, bigger.textSizeType)
+        val again = presentation.apply(bigger, SubtitleStyleSettings(assSize = 50), false, true)
+        assertEquals(.025f, again.textSize, .00001f)
+        assertEquals(.05f, presentation.apply(original, SubtitleStyleSettings(assSize = 150), false, false).textSize, .00001f)
+        val plain = Cue.Builder().setText("Line").build()
+        assertEquals(Cue.DIMEN_UNSET, presentation.apply(plain, SubtitleStyleSettings(assSize = 150), false, true).textSize, 0f)
+    }
+
     @Test fun `image scaling ignores text size and never accumulates on restyling`() {
         val bitmap = mockk<Bitmap>(relaxed = true)
         val original = Cue.Builder().setBitmap(bitmap).setSize(.6f).setBitmapHeight(.1f)

@@ -55,6 +55,13 @@ class SubtitleFontFilesTest {
         }
     }
 
+    @Test fun `a font the box cannot load gives null instead of a crash`() {
+        assertNull(loadedOrNull<String> {
+            throw android.content.res.Resources.NotFoundException("Font resource ID #0x7f090018 could not be retrieved.")
+        })
+        assertEquals("loaded", loadedOrNull { "loaded" })
+    }
+
     @Test fun `MPV names match the family libass will find in each file`() {
         for (font in SubtitleFont.entries - SubtitleFont.NOTO_SANS_SEMIBOLD) for (bold in listOf(false, true)) {
             val name = font.mpvFontName(bold).lowercase()

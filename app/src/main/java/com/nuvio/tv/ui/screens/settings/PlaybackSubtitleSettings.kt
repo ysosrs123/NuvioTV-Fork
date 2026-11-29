@@ -157,6 +157,17 @@ internal fun PlaybackSubtitlesSection(
         enabled = enabled
     )
     SliderSettingsItem(
+        title = stringResource(R.string.subtitle_style_ass_size),
+        subtitle = stringResource(R.string.subtitle_style_ass_size_sub),
+        value = style.assSize,
+        valueText = "${style.assSize}%",
+        minValue = 50,
+        maxValue = 200,
+        step = 5,
+        onValueChange = { size -> onUpdate { setSubtitleAssSize(size) } },
+        enabled = enabled
+    )
+    SliderSettingsItem(
         title = stringResource(R.string.sub_vertical_offset),
         value = style.verticalOffset,
         valueText = "${style.verticalOffset}%",

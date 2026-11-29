@@ -131,6 +131,27 @@ class EmbeddedSubtitleTimelineLoaderTest {
     }
 
     @Test
+    fun aLargeIndexIsSkippedWhenTheHeapHasNoRoomForIt(): Unit = runBlocking {
+        val starts = (0 until 20).map { 10_000L + it * 5_000L }
+        val mkv = buildAssMkv(cueStartsMs = starts, padCuesToBytes = 3 * 1024 * 1024)
+        val freeHeap = EmbeddedSubtitleTimelineLoader.freeHeapBytes
+        MockWebServer().use { server ->
+            server.dispatcher = rangeDispatcher(data = mkv)
+            server.start()
+            try {
+                EmbeddedSubtitleTimelineLoader.freeHeapBytes = { 1024L * 1024L }
+                assertNull(EmbeddedSubtitleTimelineLoader.load(server.url("/no-room.mkv").toString(), emptyMap()))
+            } finally {
+                EmbeddedSubtitleTimelineLoader.freeHeapBytes = freeHeap
+            }
+
+            val loaded = EmbeddedSubtitleTimelineLoader.load(server.url("/room.mkv").toString(), emptyMap())
+            assertNotNull(loaded)
+            assertEquals(starts.size, loaded!!.tracks.first().cues.size)
+        }
+    }
+
+    @Test
     fun legacyMatroskaAssCodecIdsAreTreatedAsAss() {
         listOf("S_TEXT/ASS", "S_TEXT/SSA", "S_ASS", "S_SSA", "s_ass").forEach { codecId ->
             assertTrue(codecId, EmbeddedSubtitleTimelineLoader.isMatroskaAssCodec(codecId))

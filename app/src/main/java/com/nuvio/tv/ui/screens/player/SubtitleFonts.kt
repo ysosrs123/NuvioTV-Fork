@@ -6,6 +6,7 @@ import android.graphics.fonts.Font
 import android.graphics.fonts.FontFamily
 import android.graphics.fonts.FontStyle
 import android.os.Build
+import android.util.Log
 import androidx.annotation.FontRes
 import androidx.annotation.RequiresApi
 import androidx.core.content.res.ResourcesCompat
@@ -109,7 +110,7 @@ internal val NOTO_SUBTITLE_SCRIPT_FONTS: List<Pair<Int, Int>> = listOf(
     R.font.subtitle_noto_sans_tamil_semibold to R.font.subtitle_noto_sans_tamil_bold,
 )
 
-/** libass has no system font lookup here; this name only reaches the library's own fallback font. */
+/** The fallback font Arc puts in the MPV fonts folder, with Chinese, Japanese and Korean letters. */
 internal const val MPV_RENDERER_DEFAULT_SUBTITLE_FONT = "Droid Sans Fallback"
 
 /**
@@ -171,6 +172,13 @@ internal fun mpvSubtitleFontPick(
     else -> previous ?: bundled
 }
 
+/** getFont throws when a box cannot build the typeface, as Android 7 does with a variable font. */
+internal inline fun <T> loadedOrNull(load: () -> T?): T? = try {
+    load()
+} catch (_: RuntimeException) {
+    null
+}
+
 /** Cached Android resources; never resolved from the UI font or downloaded. */
 internal fun subtitleTypeface(context: Context?, font: SubtitleFont?, bold: Boolean): Typeface {
     if (font == null) return if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
@@ -179,7 +187,7 @@ internal fun subtitleTypeface(context: Context?, font: SubtitleFont?, bold: Bool
         runCatching { notoTypefaces.getOrPut(bold) { notoSubtitleTypeface(ctx, bold) } }.getOrNull()?.let { return it }
     }
     val face = font.face(bold)
-    val base = ResourcesCompat.getFont(ctx, face.resource)
+    val base = loadedOrNull { ResourcesCompat.getFont(ctx, face.resource) }
         ?: return if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
     if (face.weightFromFile) {
         val asRegular = !bold && face.weight != NOTO_REGULAR_DRAWN_WEIGHT && Build.VERSION.SDK_INT >= 28
@@ -224,7 +232,33 @@ internal fun prepareMpvSubtitleFonts(context: Context): File {
             check(temporary.renameTo(target)) { "Could not install bundled subtitle font" }
         }
     }
+    installMpvFallbackFont(context, directory)
     return directory
+}
+
+private const val MPV_FALLBACK_FONT_ASSET = "subfont.ttf"
+private const val MPV_FALLBACK_FONT_VERSION = "1"
+
+/**
+ * The font behind [MPV_RENDERER_DEFAULT_SUBTITLE_FONT], with Chinese, Japanese and Korean letters. The MPV library still
+ * ships it but no longer hands it to MPV, so it goes with the other fonts MPV is pointed at. Without room for it MPV
+ * still plays, with the subtitles in another font.
+ */
+private fun installMpvFallbackFont(context: Context, directory: File) {
+    val target = File(directory, "droid_sans_fallback.ttf")
+    val marker = File(directory, "${target.name}.version")
+    if (target.isFile && marker.isFile && marker.readText() == MPV_FALLBACK_FONT_VERSION) return
+    val temporary = File(directory, "${target.name}.tmp")
+    runCatching {
+        context.assets.open(MPV_FALLBACK_FONT_ASSET).use { input ->
+            temporary.outputStream().use { input.copyTo(it) }
+        }
+        check(temporary.renameTo(target)) { "rename failed" }
+        marker.writeText(MPV_FALLBACK_FONT_VERSION)
+    }.onFailure { error ->
+        temporary.delete()
+        Log.w("SubtitleFonts", "MPV fallback font not installed: ${error.message}")
+    }
 }
 
 private const val IMPORTED_MPV_FONT_PREFIX = "imported-"

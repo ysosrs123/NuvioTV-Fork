@@ -137,6 +137,11 @@ internal class SubtitlePresentation {
             }
             if (changed) builder = cue.buildUpon().setText(result)
         }
+        if (preserveAss && cue.bitmap == null && cue.textSize != Cue.DIMEN_UNSET) {
+            // An ASS line with its own size follows the ASS size setting, like the lines without one.
+            val scale = assScale(style.assSize)
+            if (scale != 1f) builder = (builder ?: cue.buildUpon()).setTextSize(cue.textSize * scale, cue.textSizeType)
+        }
         val bitmap = cue.bitmap
         if (bitmap != null) {
             val scale = style.bitmapSize.coerceIn(50, 200) / 100f
