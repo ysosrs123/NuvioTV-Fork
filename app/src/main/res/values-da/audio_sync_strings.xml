@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_sync_setting_title">Synkroniser undertekster med lyd</string>
+    <string name="audio_sync_setting_description">Tilpasser undertekster til dialogen, når Auto Sync ikke finder et pålideligt match.</string>
+    <string name="audio_sync_model_title">Engelsk talemodel (%1$d MB)</string>
+    <string name="audio_sync_model_description">Valgfri. Genkender engelsk tale og matcher den med eksterne engelske undertekster for hurtigere og mere præcis synkronisering. Bruger mere CPU og hukommelse.</string>
+    <string name="audio_sync_model_downloading">Downloader… %1$d%%</string>
+    <string name="audio_sync_model_ready">Downloadet. Hvis afspilningen hakker, så slet den for kun at synkronisere med taledetektion.</string>
+    <string name="audio_sync_model_failed">Download mislykkedes. Vælg for at prøve igen. Taledetektion virker stadig.</string>
+    <string name="audio_sync_model_download">Download</string>
+    <string name="audio_sync_model_delete">Slet</string>
+    <string name="audio_sync_sampling_title">Lydsampling</string>
+    <string name="audio_sync_sampling_description">Lytter til dialogen forud for afspilningen, så synkroniseringen findes hurtigere.</string>
+    <string name="audio_sync_sampling_off">Fra</string>
+    <string name="audio_sync_sampling_low">Lav</string>
+    <string name="audio_sync_sampling_high">Høj</string>
+    <string name="audio_sync_sampling_off_description">Lytter kun til det, der spiller, så synkroniseringen tager længere tid. Virker ikke med mpv-afspilleren.</string>
+    <string name="audio_sync_sampling_low_description">Lytter forud til nogle få dialogscener over én ekstra forbindelse, op til 75 MB pr. titel. Bruges også i stedet for Høj på netværk med datagrænse.</string>
+    <string name="audio_sync_sampling_high_description">Hurtigste synkronisering. Lytter forud til flere scener over flere forbindelser, normalt op til 150 MB pr. titel, og bruger mere CPU. Nogle servere begrænser antallet af forbindelser.</string>
+    <string name="licenses_attributions_audio_sync_title">Undertekstsynkronisering via lyd</string>
+    <string name="licenses_attributions_audio_sync_body">Taledetektion bruger Silero VAD v5-vægte (MIT, Silero Team). Valgfri talegenkendelse bruger sherpa-onnx (Apache-2.0, k2-fsa) og dens engelske Zipformer GigaSpeech-model (Apache-2.0). De fulde meddelelser følger med appen i licenses/audio_sync_NOTICE.md.</string>
+    <string name="audio_sync_model_needs_memory">Kræver en enhed med mindst 1,5 GB hukommelse. Synkronisering virker stadig med taledetektion.</string>
+</resources>

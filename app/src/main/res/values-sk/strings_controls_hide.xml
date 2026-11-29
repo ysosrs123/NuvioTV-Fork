@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_controls_hide">Skryť ovládanie po</string>
+    <string name="playback_controls_hide_sub">Ako dlho zostane ovládanie prehrávača na obrazovke po poslednom stlačení tlačidla.</string>
+    <string name="playback_skip_bar">Lišta pri pretáčaní</string>
+    <string name="playback_skip_bar_sub">Pri pretáčaní na chvíľu zobrazí ukazovateľ priebehu a miniatúry. Po vypnutí sa pretáča bez čohokoľvek na obrazovke. Pri podržaní tlačidla sa lišta aj tak zobrazí.</string>
+    <string name="playback_controls_hide_seconds">%1$d s</string>
+</resources>

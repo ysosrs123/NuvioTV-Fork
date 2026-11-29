@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="usenet_title">Usenet</string>
     <string name="stream_test_local_stream">הזרם האחרון הוגש מהמכשיר הזה ונסגר עם ההפעלה שלו, ולכן אין שרת לבדיקה.</string>
@@ -51,22 +52,22 @@
     <string name="usenet_diag_range_wait">ההמתנה הארוכה ביותר לבקשה</string>
     <string name="usenet_diag_head_ready">מאמר ההתחלה מוכן</string>
     <string name="usenet_diag_tail_ready">מאמר הסוף מוכן</string>
-    <string name="usenet_diag_overlap">חלק מהעבודה חופפת. הפרטים האלה אינם מסתכמים לסך הכול. — פירושו לא נמדד או לא רלוונטי.</string>
+    <string name="usenet_diag_overlap">חלק מהעבודה חופפת, לכן הפרטים לא מסתכמים לסך הכול. קו מפריד פירושו לא נמדד או לא רלוונטי.</string>
     <string name="usenet_diag_cache">אתחול Usenet · מטמון</string>
     <string name="usenet_diag_hits">פגיעות במטמון המאמרים</string>
     <string name="usenet_diag_nzb_cache">מטמון הדיסק של NZB</string>
     <string name="usenet_diag_nzb_write">כתיבה למטמון NZB</string>
     <string name="usenet_diag_nzb_size">גודל ה-NZB השמור</string>
-    <string name="usenet_diag_nzb_hit">פגיעה — נעשה שימוש חוזר מהדיסק</string>
-    <string name="usenet_diag_nzb_miss">החמצה — לא במטמון</string>
-    <string name="usenet_diag_nzb_expired">החמצה — פג תוקף</string>
-    <string name="usenet_diag_nzb_invalid">החמצה — קובץ שמור לא תקין</string>
+    <string name="usenet_diag_nzb_hit">פגיעה - שימוש חוזר מהדיסק</string>
+    <string name="usenet_diag_nzb_miss">החטאה - לא במטמון</string>
+    <string name="usenet_diag_nzb_expired">החטאה - פג תוקף</string>
+    <string name="usenet_diag_nzb_invalid">החטאה - קובץ מטמון לא תקין</string>
     <string name="usenet_diag_nzb_saved">נשמר</string>
-    <string name="usenet_diag_nzb_oversized">דולג — חורג מ-64 MiB</string>
-    <string name="usenet_diag_nzb_cancelled">לא נשמר — בוטל</string>
-    <string name="usenet_diag_nzb_not_saved">לא נשמר — NZB לא תקין</string>
+    <string name="usenet_diag_nzb_oversized">דולג - מעל 64 MiB</string>
+    <string name="usenet_diag_nzb_cancelled">לא נשמר - בוטל</string>
+    <string name="usenet_diag_nzb_not_saved">לא נשמר - NZB לא תקין</string>
     <string name="usenet_diag_nzb_disk_error">הגישה לדיסק נכשלה</string>
-    <string name="usenet_diag_nzb_busy">דולג — המטמון עסוק</string>
+    <string name="usenet_diag_nzb_busy">דולג - המטמון עסוק</string>
     <string name="usenet_diag_joins">הורדות משותפות</string>
     <string name="usenet_diag_downloads">הורדות מאמרים שהתחילו</string>
     <string name="usenet_diag_cancelled">הורדות שבוטלו</string>
@@ -104,7 +105,6 @@
     <string name="usenet_reason_blank_content">מהדורה ריקה</string>
     <string name="usenet_reason_timed_out">הפתיחה ארכה יותר מדי</string>
     <string name="usenet_reason_playback_failed">ההפעלה נכשלה</string>
-    <!-- Error screen, after the HTTP status line, for a stream the Usenet engine gave up on. -->
     <string name="player_error_usenet_missing_parts">\n\nבמהדורה הזו חסרים חלקים אצל ספק ה-Usenet שלך (הוסרו או שההעלאה לא הושלמה). יש לנסות מהדורה אחרת.</string>
     <string name="player_error_usenet_damaged_parts">\n\nחלקים מהמהדורה הזו פגומים אצל ספק ה-Usenet שלך, או ארוזים בצורה שאינה ניתנת להזרמה. יש לנסות מהדורה אחרת.</string>
     <string name="player_error_usenet_provider_login">\n\nספק ה-Usenet שלך סירב להתחברות. יש לבדוק את שם המשתמש והסיסמה של הספק בהגדרות Usenet.</string>

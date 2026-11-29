@@ -19,4 +19,5 @@
     <string name="audio_sync_sampling_high_description">Đồng bộ nhanh nhất. Nghe trước nhiều phân cảnh hơn qua nhiều kết nối, thường tối đa 150 MB mỗi nội dung và tiêu tốn nhiều CPU hơn. Một số máy chủ có giới hạn số lượng kết nối cho phép.</string>
     <string name="licenses_attributions_audio_sync_title">Đồng bộ phụ đề theo âm thanh</string>
     <string name="licenses_attributions_audio_sync_body">Tính năng nhận diện giọng nói sử dụng trọng số Silero VAD v5 (giấy phép MIT, Silero Team). Nhận diện giọng nói tùy chọn sử dụng sherpa-onnx (giấy phép Apache-2.0, k2-fsa) và mô hình tiếng Anh Zipformer GigaSpeech đi kèm (giấy phép Apache-2.0). Toàn bộ thông báo bản quyền đầy đủ được đính kèm trong ứng dụng tại mục licenses/audio_sync_NOTICE.md.</string>
+    <string name="audio_sync_model_needs_memory">Cần thiết bị có ít nhất 1,5 GB bộ nhớ. Đồng bộ vẫn hoạt động bằng nhận diện giọng nói.</string>
 </resources>

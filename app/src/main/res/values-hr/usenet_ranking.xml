@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="usenet_ranking_title">Profil sortiranja</string>
     <string name="usenet_ranking_original">Trenutno sortiranje</string>
@@ -52,7 +53,7 @@
     <string name="usenet_ranking_unmatched">Bez imenovane razine kvalitete</string>
     <string name="usenet_ranking_score">Bodovi</string>
     <string name="usenet_ranking_import_export">Uvoz / izvoz profila</string>
-    <string name="usenet_ranking_import_hint">Dijeli izvorne Nuvio profile bez lozinki pružatelja ili ključeva indeksera. Uvoz učitava skicu; pregledaj je i Spremi za primjenu.</string>
+    <string name="usenet_ranking_import_hint">Dijeli profile sortiranja bez lozinki pružatelja ili ključeva indeksera. Uvoz učitava nacrt; pregledaj ga i Spremi da ga primijeniš.</string>
     <string name="usenet_ranking_export">Izvezi</string>
     <string name="usenet_ranking_import">Uvezi</string>
     <string name="usenet_ranking_imported">Profil je uvezen kao skica. Pregledaj ili Spremi za primjenu.</string>

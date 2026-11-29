@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="usenet_title">Usenet</string>
     <string name="stream_test_local_stream">Son yayın bu cihazdan sunuldu ve oynatmasıyla birlikte kapandı, bu yüzden test edilecek bir sunucu yok.</string>
@@ -51,22 +52,22 @@
     <string name="usenet_diag_range_wait">En uzun istek beklemesi</string>
     <string name="usenet_diag_head_ready">Baş makale hazır</string>
     <string name="usenet_diag_tail_ready">Son makale hazır</string>
-    <string name="usenet_diag_overlap">Bazı işler çakışır. Bu ayrıntılar toplama eklenmez. — ölçülmedi veya geçerli değil demektir.</string>
+    <string name="usenet_diag_overlap">Bazı işler çakışır. Bu ayrıntıların toplamı genel süreyi vermez. Tire, ölçülmedi veya uygulanamaz demektir.</string>
     <string name="usenet_diag_cache">Usenet başlatma · Önbellek</string>
     <string name="usenet_diag_hits">Makale önbellek isabetleri</string>
     <string name="usenet_diag_nzb_cache">NZB disk önbelleği</string>
     <string name="usenet_diag_nzb_write">NZB önbellek yazma</string>
     <string name="usenet_diag_nzb_size">Önbelleğe alınan NZB boyutu</string>
-    <string name="usenet_diag_nzb_hit">İsabet — diskten yeniden kullanıldı</string>
-    <string name="usenet_diag_nzb_miss">Iskalama — önbelleğe alınmadı</string>
-    <string name="usenet_diag_nzb_expired">Iskalama — süresi doldu</string>
-    <string name="usenet_diag_nzb_invalid">Iskalama — geçersiz önbellek dosyası</string>
+    <string name="usenet_diag_nzb_hit">İsabet: diskten yeniden kullanıldı</string>
+    <string name="usenet_diag_nzb_miss">Iska: önbellekte yok</string>
+    <string name="usenet_diag_nzb_expired">Iska: süresi dolmuş</string>
+    <string name="usenet_diag_nzb_invalid">Iska: önbellekteki dosya geçersiz</string>
     <string name="usenet_diag_nzb_saved">Kaydedildi</string>
-    <string name="usenet_diag_nzb_oversized">Atlandı — 64 MiB aşıyor</string>
-    <string name="usenet_diag_nzb_cancelled">Kaydedilmedi — iptal edildi</string>
-    <string name="usenet_diag_nzb_not_saved">Kaydedilmedi — geçersiz NZB</string>
+    <string name="usenet_diag_nzb_oversized">Atlandı: 64 MiB\'ı aşıyor</string>
+    <string name="usenet_diag_nzb_cancelled">Kaydedilmedi: iptal edildi</string>
+    <string name="usenet_diag_nzb_not_saved">Kaydedilmedi: geçersiz NZB</string>
     <string name="usenet_diag_nzb_disk_error">Disk erişimi başarısız</string>
-    <string name="usenet_diag_nzb_busy">Atlandı — önbellek meşgul</string>
+    <string name="usenet_diag_nzb_busy">Atlandı: önbellek meşgul</string>
     <string name="usenet_diag_joins">Paylaşılan indirmeler</string>
     <string name="usenet_diag_downloads">Başlatılan makale indirmeleri</string>
     <string name="usenet_diag_cancelled">İptal edilen indirmeler</string>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assessment_item_addon_load">Complementos y catálogos</string>
+    <string name="assessment_value_addon_counts">Complementos %1$d, catálogos %2$d</string>
+    <string name="assessment_value_use_fewer">Usa menos</string>
+    <string name="assessment_grounds_addon_load_fine">Una cantidad cómoda para este dispositivo.</string>
+    <string name="assessment_grounds_addon_load_catalogues">Tus complementos cargan %1$s catálogos entre todos. Es más de lo que un dispositivo con %2$s de memoria puede manejar con soltura, así que Inicio carga despacio y Arc puede quedarse congelado. Quita los complementos que no uses; desactivar los catálogos que nunca abres también ayuda un poco (Configuración &gt; Complementos).</string>
+    <string name="assessment_grounds_addon_load_streams">Cada vez que pulsas Reproducir, Arc pide fuentes a %1$d complementos a la vez. En un dispositivo con %2$s de memoria es más de lo que puede manejar con soltura, así que la lista tarda en llenarse y Arc puede quedarse congelado. Desactiva los complementos que casi no uses (Configuración &gt; Complementos).</string>
+    <string name="assessment_grounds_addon_load_catalogues_app">Tus complementos cargan %1$s catálogos entre todos. Es más de lo que Nuvio Arc puede mantener en memoria con soltura, incluso en este dispositivo, así que Inicio carga despacio y Arc puede quedarse congelado. Quita los complementos que no uses; desactivar los catálogos que nunca abres también ayuda un poco (Configuración &gt; Complementos).</string>
+    <string name="heavy_setup_notice_body_catalogues_app">Has añadido mucho a Nuvio Arc: tus complementos cargan %1$s catálogos entre todos. Es más de lo que Nuvio Arc puede mantener en memoria con soltura, incluso en un dispositivo como este.</string>
+    <string name="heavy_setup_notice_title">Tu dispositivo está sobrecargado</string>
+    <string name="heavy_setup_notice_body_catalogues">Has añadido mucho a Nuvio Arc: tus complementos cargan %1$s catálogos entre todos. Este dispositivo solo tiene %2$s de memoria, y eso es más de lo que puede manejar con soltura.</string>
+    <string name="heavy_setup_notice_body_streams">Cada vez que pulsas Reproducir, Nuvio Arc pide fuentes a %1$d complementos a la vez. Este dispositivo solo tiene %2$s de memoria, y eso es más de lo que puede manejar con soltura.</string>
+    <string name="heavy_setup_notice_effect_catalogues">Por eso Inicio puede tardar en cargar y Arc puede congelarse a veces. Si quitas los complementos que no usas, todo irá más rápido.</string>
+    <string name="heavy_setup_notice_effect_streams">Por eso la lista de fuentes puede tardar en llenarse y Arc puede congelarse a veces. Si desactivas los complementos que casi no usas, todo irá más rápido.</string>
+    <string name="heavy_setup_notice_note">Este mensaje solo aparece una vez. Puedes volver a verlo en Evaluación del dispositivo.</string>
+    <string name="heavy_setup_notice_show">Muéstrame cómo</string>
+    <string name="heavy_setup_notice_ok">OK</string>
+</resources>

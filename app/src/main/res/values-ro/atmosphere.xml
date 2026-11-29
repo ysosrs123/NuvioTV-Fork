@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="atmosphere_title">Atmosferă</string>
+    <string name="atmosphere_subtitle">Efecte sezoniere și de atmosferă pe Acasă, Cine vizionează? și intro, pentru acest profil</string>
+    <string name="atmosphere_subtitle_home">Efecte sezoniere și de atmosferă pe Acasă, pentru acest profil</string>
+    <string name="atmosphere_off_hint">Alege o temă pentru a activa Atmosferă</string>
+    <string name="atmosphere_mode_off">Dezactivat</string>
+    <string name="atmosphere_mode_special_days">În zilele speciale</string>
+    <string name="atmosphere_mode_always">Întotdeauna</string>
+    <string name="atmosphere_group_special_days">Zile speciale</string>
+    <string name="atmosphere_group_any_time">Oricând</string>
+
+    <string name="atmosphere_theme_christmas">Crăciun</string>
+    <string name="atmosphere_theme_new_year">Anul Nou</string>
+    <string name="atmosphere_theme_spooky">Halloween</string>
+    <string name="atmosphere_theme_lunar_new_year">Anul Nou Lunar</string>
+    <string name="atmosphere_theme_valentines">Ziua Îndrăgostiților</string>
+    <string name="atmosphere_theme_easter">Paște și toamnă</string>
+    <string name="atmosphere_theme_storm">Furtună</string>
+    <string name="atmosphere_theme_cosy">Confortabil</string>
+    <string name="atmosphere_theme_cinema">Seară de film</string>
+    <string name="atmosphere_theme_sakura">Sakura</string>
+    <string name="atmosphere_theme_neon">Neon City</string>
+
+    <string name="atmosphere_when_christmas">De la 1 la 26 decembrie</string>
+    <string name="atmosphere_when_new_year">31 decembrie și 1 ianuarie</string>
+    <string name="atmosphere_when_spooky">De la 24 la 31 octombrie</string>
+    <string name="atmosphere_when_lunar_new_year">De la ajun până la Festivalul Lampioanelor</string>
+    <string name="atmosphere_when_valentines">13 și 14 februarie</string>
+    <string name="atmosphere_when_easter">Weekendul prelungit de Paște</string>
+
+    <string name="atmosphere_amount_title">Cantitatea de efecte</string>
+    <string name="atmosphere_amount_subtitle">Mai multe nu depășește niciodată ce poate gestiona fluid acest dispozitiv</string>
+    <string name="atmosphere_amount_less">Mai puține</string>
+    <string name="atmosphere_amount_normal">Normal</string>
+    <string name="atmosphere_amount_more">Mai multe</string>
+
+    <string name="atmosphere_greeting_title">Salut</string>
+    <string name="atmosphere_greeting_subtitle">O linie deasupra titlului pe Acasă în zilele speciale</string>
+    <string name="atmosphere_decorations_title">Decorațiuni pentru avatar</string>
+    <string name="atmosphere_decorations_subtitle">Pălării și alte detalii pe avatarul acestui profil în Cine vizionează? Efectele de pe acel ecran urmează ultimul profil folosit</string>
+    <string name="atmosphere_opening_sound_title">Sunet de deschidere</string>
+    <string name="atmosphere_opening_sound_subtitle">Intro redă sunetul propriu al temei. Necesită Sunet introductiv activat</string>
+    <string name="atmosphere_moment_sounds_title">Sunete de moment</string>
+    <string name="atmosphere_moment_sounds_subtitle">Tunet după fulger, artificii la miezul nopții. Necesită Sunet introductiv activat</string>
+    <string name="atmosphere_background_sound_title">Sunet de fundal</string>
+    <string name="atmosphere_background_sound_subtitle">Ploaie, foc sau vânt discrete pe Acasă. Se oprește la trailere și la redare</string>
+    <string name="atmosphere_less_flashing_title">Mai puține sclipiri</string>
+    <string name="atmosphere_less_flashing_subtitle">Fulgerele și artificiile devin o strălucire blândă</string>
+
+    <string name="atmosphere_greeting_christmas">Crăciun fericit, %1$s</string>
+    <string name="atmosphere_greeting_new_year_eve">Revelion, %1$s</string>
+    <string name="atmosphere_greeting_new_year">La mulți ani, %1$s</string>
+    <string name="atmosphere_greeting_spooky">Halloween fericit, %1$s</string>
+    <string name="atmosphere_greeting_lunar_new_year">An Nou Lunar fericit, %1$s</string>
+    <string name="atmosphere_greeting_valentines">Ziua Îndrăgostiților fericită, %1$s</string>
+    <string name="atmosphere_greeting_easter">Paște fericit, %1$s</string>
+
+    <string name="atmosphere_about_christmas">Zăpadă, o imagine mai rece și un salut</string>
+    <string name="atmosphere_about_new_year">Artificii și un salut</string>
+    <string name="atmosphere_about_spooky">Ceață plutitoare, lilieci, o imagine mai rece și mai întunecată și un salut</string>
+    <string name="atmosphere_about_lunar_new_year">Lampioane care se ridică, praf auriu, o imagine mai caldă și un salut</string>
+    <string name="atmosphere_about_valentines">Petale de trandafir căzând, o imagine mai caldă și un salut</string>
+    <string name="atmosphere_about_easter">Frunze de toamnă învolburate și un salut</string>
+    <string name="atmosphere_about_easter_north">Petale de flori de primăvară și un salut</string>
+    <string name="atmosphere_about_storm">Ploaie, fulgere și o imagine mai întunecată și mai rece</string>
+    <string name="atmosphere_about_cosy">Jar care se ridică și lumină caldă de foc</string>
+    <string name="atmosphere_about_cinema">O rază de proiector cu praf și grăunțe fine de peliculă</string>
+    <string name="atmosphere_about_sakura">Petale de cireș și o imagine roz delicată</string>
+    <string name="atmosphere_about_neon">Luminile orașului, ploaie ușoară și o imagine violet</string>
+    <string name="atmosphere_try_hint">Ține apăsat OK pentru a încerca pe Acasă timp de %1$d secunde</string>
+</resources>

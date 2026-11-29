@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_controls_hide">Nascondi i controlli dopo</string>
+    <string name="playback_controls_hide_sub">Per quanto tempo i controlli del player restano sullo schermo dopo l\'ultima pressione di un tasto.</string>
+    <string name="playback_skip_bar">Barra durante lo scorrimento</string>
+    <string name="playback_skip_bar_sub">Mostra per un attimo la barra di avanzamento e le miniature quando scorri il video. Disattiva per scorrere senza niente sullo schermo. Se tieni premuto il tasto, la barra compare comunque.</string>
+    <string name="playback_controls_hide_seconds">%1$d s</string>
+</resources>

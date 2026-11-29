@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_controls_hide">Скриване на контролите след</string>
+    <string name="playback_controls_hide_sub">Колко дълго контролите на плейъра остават на екрана след последното натискане на бутон.</string>
+    <string name="playback_skip_bar">Лента при превъртане</string>
+    <string name="playback_skip_bar_sub">Показва за момент лентата за прогрес и миниатюрите, когато превъртате. Изключете, за да превъртате без нищо на екрана. Когато задържите бутона, лентата пак се показва.</string>
+    <string name="playback_controls_hide_seconds">%1$d с</string>
+</resources>

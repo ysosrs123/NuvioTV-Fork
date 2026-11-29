@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="usenet_ranking_title">Προφίλ ταξινόμησης</string>
     <string name="usenet_ranking_original">Τρέχουσα ταξινόμηση</string>
@@ -52,7 +53,7 @@
     <string name="usenet_ranking_unmatched">Χωρίς ονομασμένο επίπεδο ποιότητας</string>
     <string name="usenet_ranking_score">Βαθμολογία</string>
     <string name="usenet_ranking_import_export">Εισαγωγή / εξαγωγή προφίλ</string>
-    <string name="usenet_ranking_import_hint">Μοιραστείτε ενσωματωμένα προφίλ Nuvio χωρίς κωδικούς πρόσβασης παρόχων ή κλειδιά indexer. Η εισαγωγή φορτώνει ένα πρόχειρο· ελέγξτε το και αποθηκεύστε για εφαρμογή.</string>
+    <string name="usenet_ranking_import_hint">Μοιραστείτε προφίλ ταξινόμησης χωρίς κωδικούς παρόχων ή κλειδιά indexer. Η εισαγωγή φορτώνει ένα πρόχειρο· ελέγξτε το και πατήστε Αποθήκευση για να εφαρμοστεί.</string>
     <string name="usenet_ranking_export">Εξαγωγή</string>
     <string name="usenet_ranking_import">Εισαγωγή</string>
     <string name="usenet_ranking_imported">Το προφίλ εισήχθη ως πρόχειρο. Κάντε προεπισκόπηση ή αποθήκευση για εφαρμογή.</string>

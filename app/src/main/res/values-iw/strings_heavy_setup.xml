@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assessment_item_addon_load">תוספים וקטלוגים</string>
+    <string name="assessment_value_addon_counts">תוספים %1$d, קטלוגים %2$d</string>
+    <string name="assessment_value_use_fewer">להשתמש בפחות</string>
+    <string name="assessment_grounds_addon_load_fine">כמות נוחה למכשיר הזה.</string>
+    <string name="assessment_grounds_addon_load_catalogues">התוספים שלכם טוענים יחד %1$s קטלוגים. זה יותר ממה שמכשיר עם %2$s זיכרון יכול להתמודד איתו בנוחות, ולכן מסך הבית נטען לאט ו-Arc עלול לקפוא. הסירו תוספים שאתם לא משתמשים בהם; גם כיבוי קטלוגים שאתם אף פעם לא פותחים עוזר קצת (הגדרות &gt; תוספים).</string>
+    <string name="assessment_grounds_addon_load_streams">בכל פעם שאתם לוחצים על הפעלה, Arc מבקש מקורות מ-%1$d תוספים בבת אחת. במכשיר עם %2$s זיכרון זה יותר ממה שהוא יכול להתמודד איתו בנוחות, ולכן הרשימה מתמלאת לאט ו-Arc עלול לקפוא. כבו תוספים שאתם משתמשים בהם לעתים רחוקות (הגדרות &gt; תוספים).</string>
+    <string name="assessment_grounds_addon_load_catalogues_app">התוספים שלכם טוענים יחד %1$s קטלוגים. זה יותר ממה ש-Nuvio Arc יכול להחזיק בזיכרון בנוחות, גם במכשיר הזה, ולכן מסך הבית נטען לאט ו-Arc עלול לקפוא. הסירו תוספים שאתם לא משתמשים בהם; גם כיבוי קטלוגים שאתם אף פעם לא פותחים עוזר קצת (הגדרות &gt; תוספים).</string>
+    <string name="heavy_setup_notice_body_catalogues_app">הוספתם הרבה ל-Nuvio Arc: התוספים שלכם טוענים יחד %1$s קטלוגים. זה יותר ממה ש-Nuvio Arc יכול להחזיק בזיכרון בנוחות, גם במכשיר כמו זה.</string>
+    <string name="heavy_setup_notice_title">המכשיר שלכם עובד קשה מדי</string>
+    <string name="heavy_setup_notice_body_catalogues">הוספתם הרבה ל-Nuvio Arc: התוספים שלכם טוענים יחד %1$s קטלוגים. במכשיר הזה יש רק %2$s זיכרון, וזה יותר ממה שהוא יכול להתמודד איתו בנוחות.</string>
+    <string name="heavy_setup_notice_body_streams">בכל פעם שאתם לוחצים על הפעלה, Nuvio Arc מבקש מקורות מ-%1$d תוספים בבת אחת. במכשיר הזה יש רק %2$s זיכרון, וזה יותר ממה שהוא יכול להתמודד איתו בנוחות.</string>
+    <string name="heavy_setup_notice_effect_catalogues">זו הסיבה שמסך הבית עשוי להיטען לאט, ו-Arc עלול לפעמים לקפוא. הסרת התוספים שאתם לא משתמשים בהם תאיץ הכול.</string>
+    <string name="heavy_setup_notice_effect_streams">זו הסיבה שרשימת המקורות עשויה להתמלא לאט, ו-Arc עלול לפעמים לקפוא. כיבוי התוספים שאתם משתמשים בהם לעתים רחוקות יאיץ הכול.</string>
+    <string name="heavy_setup_notice_note">ההודעה הזו מוצגת פעם אחת בלבד. אפשר למצוא אותה שוב בהערכת המכשיר.</string>
+    <string name="heavy_setup_notice_show">הראו לי איך</string>
+    <string name="heavy_setup_notice_ok">אישור</string>
+</resources>

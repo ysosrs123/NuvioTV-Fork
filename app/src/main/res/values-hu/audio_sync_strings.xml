@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_sync_setting_title">Feliratok szinkronizálása a hanghoz</string>
+    <string name="audio_sync_setting_description">A feliratokat a párbeszédhez igazítja, ha az Automatikus szinkron nem talál megbízható egyezést.</string>
+    <string name="audio_sync_model_title">Angol beszédmodell (%1$d MB)</string>
+    <string name="audio_sync_model_description">Nem kötelező. Felismeri az angol beszédet, és összeveti a külső angol feliratokkal a gyorsabb és pontosabb szinkronért. Több processzort és memóriát használ.</string>
+    <string name="audio_sync_model_downloading">Letöltés… %1$d%%</string>
+    <string name="audio_sync_model_ready">Letöltve. Ha akadozik a lejátszás, töröld, és a szinkron csak beszédészlelést használ.</string>
+    <string name="audio_sync_model_failed">A letöltés sikertelen. Válaszd ki az újrapróbáláshoz. A beszédészlelés továbbra is működik.</string>
+    <string name="audio_sync_model_download">Letöltés</string>
+    <string name="audio_sync_model_delete">Törlés</string>
+    <string name="audio_sync_sampling_title">Hangmintavétel</string>
+    <string name="audio_sync_sampling_description">A lejátszás előtt belehallgat a párbeszédbe, így hamarabb megvan a szinkron.</string>
+    <string name="audio_sync_sampling_off">Ki</string>
+    <string name="audio_sync_sampling_low">Alacsony</string>
+    <string name="audio_sync_sampling_high">Magas</string>
+    <string name="audio_sync_sampling_off_description">Csak azt hallgatja, ami éppen szól, így tovább tart a szinkronizálás. Az mpv lejátszóval nem működik.</string>
+    <string name="audio_sync_sampling_low_description">Egy plusz kapcsolaton előre belehallgat néhány párbeszédes jelenetbe, címenként legfeljebb 75 MB-ig. Forgalomkorlátos hálózaton a Magas helyett is ezt használja.</string>
+    <string name="audio_sync_sampling_high_description">A leggyorsabb szinkron. Több kapcsolaton több jelenetbe hallgat bele előre, általában címenként legfeljebb 150 MB-ig, és több processzort használ. Egyes szerverek korlátozzák a kapcsolatok számát.</string>
+    <string name="licenses_attributions_audio_sync_title">Feliratszinkron hang alapján</string>
+    <string name="licenses_attributions_audio_sync_body">A beszédészlelés a Silero VAD v5 súlyait használja (MIT, Silero Team). A választható beszédfelismerés a sherpa-onnx-ot (Apache-2.0, k2-fsa) és annak Zipformer GigaSpeech angol modelljét (Apache-2.0) használja. A teljes közlemények az alkalmazással együtt érkeznek a licenses/audio_sync_NOTICE.md fájlban.</string>
+    <string name="audio_sync_model_needs_memory">Legalább 1,5 GB memóriájú eszköz kell hozzá. A szinkron beszédészleléssel továbbra is működik.</string>
+</resources>

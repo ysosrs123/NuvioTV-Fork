@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="usenet_title">Usenet</string>
     <string name="stream_test_local_stream">Luồng phát gần nhất được truyền trực tiếp từ thiết bị này và đã đóng cùng lúc khi dừng phát nên không có máy chủ nào để kiểm tra.</string>
@@ -51,22 +52,22 @@
     <string name="usenet_diag_range_wait">Thời gian chờ yêu cầu dài nhất</string>
     <string name="usenet_diag_head_ready">Mảnh dữ liệu đầu đã sẵn sàng</string>
     <string name="usenet_diag_tail_ready">Mảnh dữ liệu cuối đã sẵn sàng</string>
-    <string name="usenet_diag_overlap">Một số công việc diễn ra đồng thời. Các chi tiết này không cộng lại bằng tổng số. — nghĩa là chưa đo hoặc không áp dụng.</string>
+    <string name="usenet_diag_overlap">Một số công việc diễn ra đồng thời. Các chi tiết này không cộng lại bằng tổng số. Dấu gạch ngang nghĩa là chưa đo hoặc không áp dụng.</string>
     <string name="usenet_diag_cache">Khởi động Usenet · Bộ nhớ đệm</string>
     <string name="usenet_diag_hits">Số lần trúng bộ nhớ đệm mảnh dữ liệu</string>
     <string name="usenet_diag_nzb_cache">Bộ nhớ đệm NZB trên đĩa</string>
     <string name="usenet_diag_nzb_write">Ghi bộ nhớ đệm NZB</string>
     <string name="usenet_diag_nzb_size">Dung lượng NZB đã lưu bộ nhớ đệm</string>
-    <string name="usenet_diag_nzb_hit">Trúng — đã dùng lại từ đĩa</string>
-    <string name="usenet_diag_nzb_miss">Trượt — chưa lưu bộ nhớ đệm</string>
-    <string name="usenet_diag_nzb_expired">Trượt — đã hết hạn</string>
-    <string name="usenet_diag_nzb_invalid">Trượt — tệp đã lưu bộ nhớ đệm không hợp lệ</string>
+    <string name="usenet_diag_nzb_hit">Trúng: đã dùng lại từ đĩa</string>
+    <string name="usenet_diag_nzb_miss">Trượt: chưa lưu bộ nhớ đệm</string>
+    <string name="usenet_diag_nzb_expired">Trượt: đã hết hạn</string>
+    <string name="usenet_diag_nzb_invalid">Trượt: tệp đã lưu bộ nhớ đệm không hợp lệ</string>
     <string name="usenet_diag_nzb_saved">Đã lưu</string>
-    <string name="usenet_diag_nzb_oversized">Đã bỏ qua — vượt quá 64 MiB</string>
-    <string name="usenet_diag_nzb_cancelled">Chưa lưu — đã hủy</string>
-    <string name="usenet_diag_nzb_not_saved">Chưa lưu — NZB không hợp lệ</string>
+    <string name="usenet_diag_nzb_oversized">Đã bỏ qua: vượt quá 64 MiB</string>
+    <string name="usenet_diag_nzb_cancelled">Chưa lưu: đã hủy</string>
+    <string name="usenet_diag_nzb_not_saved">Chưa lưu: NZB không hợp lệ</string>
     <string name="usenet_diag_nzb_disk_error">Truy cập đĩa thất bại</string>
-    <string name="usenet_diag_nzb_busy">Đã bỏ qua — bộ nhớ đệm đang bận</string>
+    <string name="usenet_diag_nzb_busy">Đã bỏ qua: bộ nhớ đệm đang bận</string>
     <string name="usenet_diag_joins">Lượt tải xuống dùng chung</string>
     <string name="usenet_diag_downloads">Đã bắt đầu tải xuống mảnh dữ liệu</string>
     <string name="usenet_diag_cancelled">Đã hủy tải xuống</string>
@@ -104,7 +105,6 @@
     <string name="usenet_reason_blank_content">Bản phát hành rỗng</string>
     <string name="usenet_reason_timed_out">Mất quá nhiều thời gian để mở</string>
     <string name="usenet_reason_playback_failed">Phát lại thất bại</string>
-    <!-- Error screen, after the HTTP status line, for a stream the Usenet engine gave up on. -->
     <string name="player_error_usenet_missing_parts">\n\nBản phát hành này bị thiếu phần dữ liệu trên nhà cung cấp Usenet của bạn (đã bị xóa hoặc tải lên chưa hoàn tất). Vui lòng thử bản phát hành khác.</string>
     <string name="player_error_usenet_damaged_parts">\n\nMột số phần của bản phát hành này bị hỏng trên nhà cung cấp Usenet của bạn, hoặc được đóng gói theo cách không thể phát trực tuyến. Vui lòng thử bản phát hành khác.</string>
     <string name="player_error_usenet_provider_login">\n\nNhà cung cấp Usenet của bạn đã từ chối đăng nhập. Vui lòng kiểm tra tên người dùng và mật khẩu của nhà cung cấp trong cài đặt Usenet.</string>

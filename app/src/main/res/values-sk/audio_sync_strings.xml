@@ -19,4 +19,5 @@
     <string name="audio_sync_sampling_high_description">Najrýchlejšia synchronizácia. Počúva vopred viac scén cez viaceré pripojenia, zvyčajne až do 150 MB na titul, a viac zaťažuje procesor. Niektoré servery obmedzujú počet povolených pripojení.</string>
     <string name="licenses_attributions_audio_sync_title">Synchronizácia titulkov podľa zvuku</string>
     <string name="licenses_attributions_audio_sync_body">Detekcia reči používa váhy Silero VAD v5 (MIT, Silero Team). Voliteľné rozpoznávanie reči používa sherpa-onnx (Apache-2.0, k2-fsa) a jeho anglický model Zipformer GigaSpeech (Apache-2.0). Úplné oznámenia sú súčasťou aplikácie v súbore licenses/audio_sync_NOTICE.md.</string>
+    <string name="audio_sync_model_needs_memory">Vyžaduje zariadenie s aspoň 1,5 GB pamäte. Synchronizácia naďalej funguje s detekciou reči.</string>
 </resources>

@@ -3,7 +3,7 @@
     <string name="usenet_sources_title">Sources Usenet intégrées</string>
     <string name="usenet_builtin_enabled">Rechercher dans les indexeurs intégrés</string>
     <string name="usenet_builtin_description">Trouvez des NZB et lisez-les directement avec vos fournisseurs. Les identifiants restent sur cet appareil, dans ce profil.</string>
-    <string name="usenet_notice_body">Nuvio se connecte à vos indexeurs et à vos fournisseurs Usenet directement depuis cet appareil, avec vos propres comptes. Rien ne passe par un serveur Nuvio ou partagé.\n\n• Vos indexeurs et vos fournisseurs voient l’adresse IP de cet appareil, comme n’importe quelle autre application que vous utilisez chez vous.\n• Les clés API et les identifiants de connexion restent sur cet appareil, dans ce profil.\n• Chaque recherche consomme des appels API sur chaque indexeur activé. Pour les indexeurs aux limites basses, donnez-leur une priorité plus faible et activez «&#160;Rechercher les priorités plus basses uniquement en repli&#160;».\n• Chaque indexeur et chaque fournisseur applique toujours ses propres règles et limites.</string>
+    <string name="usenet_notice_body">Cet appareil se connecte directement à vos indexeurs et fournisseurs Usenet, avec vos propres comptes. Rien ne passe par un serveur partagé.\n\n• Vos indexeurs et fournisseurs voient l\'adresse IP de cet appareil, comme pour toute autre app utilisée chez vous.\n• Les clés API et les identifiants restent sur cet appareil, dans ce profil.\n• Chaque recherche consomme des requêtes API sur chaque indexeur activé. Donnez une priorité plus basse aux indexeurs aux limites faibles et activez Chercher dans les priorités basses seulement en repli.\n• Chaque indexeur et fournisseur applique toujours ses propres règles et limites.</string>
     <string name="usenet_notice_turn_on">Activer</string>
     <string name="usenet_add_provider">Ajouter un fournisseur NNTP</string>
     <string name="usenet_add_indexer">Ajouter un indexeur Newznab</string>
@@ -31,9 +31,9 @@
     <string name="usenet_indexer_results_description">Résultats récupérés par requête, sauf si un indexeur remplace ce paramètre. Chaque page coûte une requête API. «&#160;Auto&#160;» suit «&#160;Nombre maximal de résultats&#160;» lorsqu’il dépasse 200, jusqu’à 1000.</string>
     <string name="usenet_result_limit_description">Nombre total de résultats affichés pour l’ensemble des indexeurs après filtrage et tri. Ne modifie pas une limite de récupération explicite.</string>
     <string name="usenet_fetch_limit">Limite de récupération</string>
-    <string name="usenet_fetch_limit_description">Résultats récupérés par requête auprès de cet indexeur avant filtrage. «&#160;Illimité&#160;» lit toutes les pages disponibles, ce qui peut prendre plus de temps et utiliser plus de requêtes API. Hydra compte comme un seul indexeur.</string>
+    <string name="usenet_fetch_limit_description">Résultats récupérés par requête sur cet indexeur avant filtrage, 1 000 au maximum. Plus de résultats prennent plus de temps et de requêtes API. Hydra compte comme un seul indexeur.</string>
     <string name="usenet_fetch_default">Utiliser le paramètre global</string>
-    <string name="usenet_fetch_unlimited">Illimité</string>
+    <string name="usenet_fetch_unlimited">Jusqu\'à 1 000</string>
     <string name="usenet_indexer_results_auto">Auto (%1$d)</string>
     <string name="usenet_no_limit">Aucune limite</string>
     <string name="usenet_exclude_low_quality">Exclure les releases CAM, telesync et screener</string>
@@ -66,7 +66,7 @@
     <string name="usenet_indexer_fallback_description">Désactivé&#160;: tous les indexeurs sont interrogés. Activé&#160;: les indexeurs de priorité plus basse ne sont interrogés que si les plus hauts ne trouvent rien, ce qui économise des appels API.</string>
     <string name="usenet_hide_duplicates">Masquer les releases répétées</string>
     <string name="usenet_show_release_names">Afficher les noms de release</string>
-    <string name="usenet_show_release_names_description">Affiche le nom de la release de chaque résultat au-dessus de ses détails. Lorsqu’il est masqué, le groupe de release est placé à la fin des détails.</string>
+    <string name="usenet_show_release_names_description">Affiche le nom de la release de chaque résultat au-dessus de ses détails. Si masqué, le groupe de release apparaît à la fin des détails.</string>
     <string name="usenet_hide_duplicates_description">Affiche une seule fois une release trouvée par plusieurs indexeurs, celle de l’indexeur de plus haute priorité.</string>
     <string name="usenet_provider_test">Tester le fournisseur</string>
     <string name="usenet_provider_test_running">Connexion au fournisseur…</string>
@@ -131,9 +131,9 @@
     <string name="usenet_sources_save_error">Impossible de charger ou d’enregistrer les sources Usenet. Vérifiez le stockage de l’appareil, puis réessayez.</string>
     <string name="usenet_user_agent">User-Agent</string>
     <string name="usenet_search_user_agent">User-Agent de recherche/API</string>
-    <string name="usenet_search_user_agent_description">Nom sous lequel Nuvio se présente lors des recherches auprès des indexeurs, des vérifications de capacités et des tests de connexion. Ne le modifiez que si un indexeur en demande un autre.</string>
+    <string name="usenet_search_user_agent_description">Le nom envoyé avec les recherches sur les indexeurs, les vérifications de fonctions et les tests de connexion. Ne le changez que si un indexeur en demande un autre.</string>
     <string name="usenet_download_user_agent">User-Agent de téléchargement NZB</string>
-    <string name="usenet_download_user_agent_description">Nom sous lequel Nuvio se présente lors du téléchargement des NZB (grabs). Le User-Agent propre à un addon est prioritaire. Ne le modifiez que si un indexeur en demande un autre.</string>
+    <string name="usenet_download_user_agent_description">Le nom envoyé lors du téléchargement des NZB (grabs). Le User-Agent propre à un addon est prioritaire. Ne le changez que si un indexeur en demande un autre.</string>
     <string name="usenet_user_agent_default">%1$s (par défaut)</string>
     <string name="usenet_user_agent_invalid">Utilisez du texte brut sur une seule ligne, 256 caractères maximum.</string>
     <string name="usenet_user_agent_reset">Rétablir la valeur par défaut</string>
@@ -201,4 +201,5 @@
     <string name="usenet_stats_first_byte">Premier octet</string>
     <string name="usenet_stats_sessions">Sessions</string>
     <string name="usenet_stats_sessions_failed">%1$d (%2$d en échec d’ouverture)</string>
+    <string name="usenet_sources_unreadable">Vos fournisseurs et indexeurs Usenet enregistrés n\'ont pas pu être lus sur cet appareil. Saisissez-les de nouveau.</string>
 </resources>

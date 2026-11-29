@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="atmosphere_title">Không khí</string>
+    <string name="atmosphere_subtitle">Hiệu ứng theo mùa và theo tâm trạng trên Trang chủ, Ai đang xem? và phần mở đầu, cho hồ sơ này</string>
+    <string name="atmosphere_subtitle_home">Hiệu ứng theo mùa và theo tâm trạng trên Trang chủ, cho hồ sơ này</string>
+    <string name="atmosphere_off_hint">Chọn một chủ đề để bật Không khí</string>
+    <string name="atmosphere_mode_off">Tắt</string>
+    <string name="atmosphere_mode_special_days">Vào ngày đặc biệt</string>
+    <string name="atmosphere_mode_always">Luôn luôn</string>
+    <string name="atmosphere_group_special_days">Ngày đặc biệt</string>
+    <string name="atmosphere_group_any_time">Bất kỳ lúc nào</string>
+
+    <string name="atmosphere_theme_christmas">Giáng sinh</string>
+    <string name="atmosphere_theme_new_year">Năm mới</string>
+    <string name="atmosphere_theme_spooky">Halloween</string>
+    <string name="atmosphere_theme_lunar_new_year">Tết Âm lịch</string>
+    <string name="atmosphere_theme_valentines">Valentine</string>
+    <string name="atmosphere_theme_easter">Phục sinh và mùa thu</string>
+    <string name="atmosphere_theme_storm">Bão</string>
+    <string name="atmosphere_theme_cosy">Ấm cúng</string>
+    <string name="atmosphere_theme_cinema">Đêm xem phim</string>
+    <string name="atmosphere_theme_sakura">Sakura</string>
+    <string name="atmosphere_theme_neon">Neon City</string>
+
+    <string name="atmosphere_when_christmas">Từ 1 đến 26 tháng 12</string>
+    <string name="atmosphere_when_new_year">31 tháng 12 và 1 tháng 1</string>
+    <string name="atmosphere_when_spooky">Từ 24 đến 31 tháng 10</string>
+    <string name="atmosphere_when_lunar_new_year">Từ đêm giao thừa đến Tết Nguyên tiêu</string>
+    <string name="atmosphere_when_valentines">13 và 14 tháng 2</string>
+    <string name="atmosphere_when_easter">Cuối tuần dài Lễ Phục sinh</string>
+
+    <string name="atmosphere_amount_title">Lượng hiệu ứng</string>
+    <string name="atmosphere_amount_subtitle">“Nhiều hơn” không bao giờ vượt quá mức thiết bị này xử lý mượt</string>
+    <string name="atmosphere_amount_less">Ít hơn</string>
+    <string name="atmosphere_amount_normal">Mặc định</string>
+    <string name="atmosphere_amount_more">Nhiều hơn</string>
+
+    <string name="atmosphere_greeting_title">Lời chào</string>
+    <string name="atmosphere_greeting_subtitle">Một dòng phía trên tiêu đề trên Trang chủ vào ngày đặc biệt</string>
+    <string name="atmosphere_decorations_title">Trang trí ảnh đại diện</string>
+    <string name="atmosphere_decorations_subtitle">Mũ và các chi tiết khác trên ảnh đại diện của hồ sơ này ở Ai đang xem? Hiệu ứng trên màn hình đó theo hồ sơ được dùng gần nhất</string>
+    <string name="atmosphere_opening_sound_title">Âm thanh khai mạc</string>
+    <string name="atmosphere_opening_sound_subtitle">Phần mở đầu phát âm thanh riêng của chủ đề. Cần bật Âm thanh mở đầu</string>
+    <string name="atmosphere_moment_sounds_title">Âm thanh khoảnh khắc</string>
+    <string name="atmosphere_moment_sounds_subtitle">Sấm sau tia chớp, pháo hoa lúc nửa đêm. Cần bật Âm thanh mở đầu</string>
+    <string name="atmosphere_background_sound_title">Âm thanh nền</string>
+    <string name="atmosphere_background_sound_subtitle">Mưa, lửa hoặc gió nhẹ trên Trang chủ. Dừng khi xem trailer và phát</string>
+    <string name="atmosphere_less_flashing_title">Bớt nhấp nháy</string>
+    <string name="atmosphere_less_flashing_subtitle">Tia chớp và pháo hoa trở thành ánh sáng dịu</string>
+
+    <string name="atmosphere_greeting_christmas">Giáng sinh vui vẻ, %1$s</string>
+    <string name="atmosphere_greeting_new_year_eve">Đêm giao thừa, %1$s</string>
+    <string name="atmosphere_greeting_new_year">Chúc mừng năm mới, %1$s</string>
+    <string name="atmosphere_greeting_spooky">Halloween vui vẻ, %1$s</string>
+    <string name="atmosphere_greeting_lunar_new_year">Chúc mừng năm mới Âm lịch, %1$s</string>
+    <string name="atmosphere_greeting_valentines">Chúc mừng Valentine, %1$s</string>
+    <string name="atmosphere_greeting_easter">Chúc mừng Lễ Phục sinh, %1$s</string>
+
+    <string name="atmosphere_about_christmas">Tuyết, hình ảnh lạnh hơn và lời chào</string>
+    <string name="atmosphere_about_new_year">Pháo hoa và lời chào</string>
+    <string name="atmosphere_about_spooky">Sương mù trôi, dơi, hình ảnh lạnh và tối hơn và lời chào</string>
+    <string name="atmosphere_about_lunar_new_year">Đèn lồng bay lên, bụi vàng, hình ảnh ấm hơn và lời chào</string>
+    <string name="atmosphere_about_valentines">Cánh hoa hồng rơi, hình ảnh ấm hơn và lời chào</string>
+    <string name="atmosphere_about_easter">Lá thu xoay tròn và lời chào</string>
+    <string name="atmosphere_about_easter_north">Cánh hoa xuân và lời chào</string>
+    <string name="atmosphere_about_storm">Mưa, sét và hình ảnh tối, lạnh hơn</string>
+    <string name="atmosphere_about_cosy">Tàn lửa bay lên và ánh lửa ấm áp</string>
+    <string name="atmosphere_about_cinema">Chùm sáng máy chiếu với bụi và hạt phim mịn</string>
+    <string name="atmosphere_about_sakura">Cánh hoa anh đào và hình ảnh hồng dịu</string>
+    <string name="atmosphere_about_neon">Ánh đèn thành phố, mưa nhẹ và hình ảnh màu tím</string>
+    <string name="atmosphere_try_hint">Giữ OK để thử trên Trang chủ trong %1$d giây</string>
+</resources>

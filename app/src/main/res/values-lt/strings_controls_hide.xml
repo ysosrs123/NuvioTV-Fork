@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_controls_hide">Slėpti valdiklius po</string>
+    <string name="playback_controls_hide_sub">Kiek laiko grotuvo valdikliai lieka ekrane po paskutinio mygtuko paspaudimo.</string>
+    <string name="playback_skip_bar">Juosta peršokant</string>
+    <string name="playback_skip_bar_sub">Peršokant trumpam parodo eigos juostą ir miniatiūras. Išjunkite, jei norite peršokti be nieko ekrane. Laikant mygtuką nuspaustą, juosta vis tiek rodoma.</string>
+    <string name="playback_controls_hide_seconds">%1$d s</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assessment_item_addon_load">Dodatki i katalogi</string>
+    <string name="assessment_value_addon_counts">Dodatki: %1$d, katalogi: %2$d</string>
+    <string name="assessment_value_use_fewer">Użyj mniej</string>
+    <string name="assessment_grounds_addon_load_fine">Wygodna ilość dla tego urządzenia.</string>
+    <string name="assessment_grounds_addon_load_catalogues">Twoje dodatki wczytują łącznie %1$s katalogów. To więcej, niż urządzenie z %2$s pamięci może swobodnie obsłużyć, więc strona główna wczytuje się powoli, a Arc może się zawieszać. Usuń dodatki, których nie używasz; wyłączenie katalogów, których nigdy nie otwierasz, też trochę pomaga (Ustawienia &gt; Dodatki).</string>
+    <string name="assessment_grounds_addon_load_streams">Za każdym razem, gdy naciskasz Odtwórz, Arc pyta %1$d dodatków naraz o źródła. Na urządzeniu z %2$s pamięci to więcej, niż może swobodnie obsłużyć, więc lista wypełnia się powoli, a Arc może się zawieszać. Wyłącz dodatki, których rzadko używasz (Ustawienia &gt; Dodatki).</string>
+    <string name="assessment_grounds_addon_load_catalogues_app">Twoje dodatki wczytują łącznie %1$s katalogów. To więcej, niż Nuvio Arc może swobodnie utrzymać w pamięci, nawet na tym urządzeniu, więc strona główna wczytuje się powoli, a Arc może się zawieszać. Usuń dodatki, których nie używasz; wyłączenie katalogów, których nigdy nie otwierasz, też trochę pomaga (Ustawienia &gt; Dodatki).</string>
+    <string name="heavy_setup_notice_body_catalogues_app">Masz w Nuvio Arc sporo dodatków: łącznie wczytują %1$s katalogów. To więcej, niż Nuvio Arc może swobodnie utrzymać w pamięci, nawet na takim urządzeniu jak to.</string>
+    <string name="heavy_setup_notice_title">Twoje urządzenie jest przeciążone</string>
+    <string name="heavy_setup_notice_body_catalogues">Masz w Nuvio Arc sporo dodatków: łącznie wczytują %1$s katalogów. To urządzenie ma tylko %2$s pamięci, a to więcej, niż jest w stanie swobodnie obsłużyć.</string>
+    <string name="heavy_setup_notice_body_streams">Za każdym razem, gdy naciskasz Odtwórz, Nuvio Arc pyta %1$d dodatków naraz o źródła. To urządzenie ma tylko %2$s pamięci, a to więcej, niż jest w stanie swobodnie obsłużyć.</string>
+    <string name="heavy_setup_notice_effect_catalogues">Dlatego strona główna może długo się wczytywać, a Arc czasem może się zawiesić. Usunięcie nieużywanych dodatków przyspieszy wszystko.</string>
+    <string name="heavy_setup_notice_effect_streams">Dlatego lista źródeł może się powoli wypełniać, a Arc czasem może się zawiesić. Wyłączenie rzadko używanych dodatków przyspieszy wszystko.</string>
+    <string name="heavy_setup_notice_note">Ta wiadomość pojawia się tylko raz. Znajdziesz ją ponownie w Ocenie urządzenia.</string>
+    <string name="heavy_setup_notice_show">Pokaż jak</string>
+    <string name="heavy_setup_notice_ok">OK</string>
+</resources>

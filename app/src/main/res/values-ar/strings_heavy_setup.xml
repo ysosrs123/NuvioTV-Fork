@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assessment_item_addon_load">الإضافات والقوائم</string>
+    <string name="assessment_value_addon_counts">الإضافات %1$d، القوائم %2$d</string>
+    <string name="assessment_value_use_fewer">استخدم عددًا أقل</string>
+    <string name="assessment_grounds_addon_load_fine">كمية مريحة لهذا الجهاز.</string>
+    <string name="assessment_grounds_addon_load_catalogues">تحمّل إضافاتك معًا %1$s قائمة. هذا أكثر مما يستطيع جهاز بذاكرة %2$s تحمّله بسهولة، لذلك تُحمَّل الرئيسية ببطء وقد يتجمد Arc. أزل الإضافات التي لا تستخدمها؛ وإيقاف القوائم التي لا تفتحها أبدًا يساعد قليلًا أيضًا (الإعدادات &gt; الإضافات).</string>
+    <string name="assessment_grounds_addon_load_streams">في كل مرة تضغط فيها تشغيل، يطلب Arc المصادر من %1$d إضافة في الوقت نفسه. على جهاز بذاكرة %2$s هذا أكثر مما يستطيع تحمّله بسهولة، لذلك تمتلئ قائمة المصادر ببطء وقد يتجمد Arc. أوقف الإضافات التي نادرًا ما تستخدمها (الإعدادات &gt; الإضافات).</string>
+    <string name="assessment_grounds_addon_load_catalogues_app">تحمّل إضافاتك معًا %1$s قائمة. هذا أكثر مما يستطيع Nuvio Arc الاحتفاظ به في الذاكرة بسهولة، حتى على هذا الجهاز، لذلك تُحمَّل الرئيسية ببطء وقد يتجمد Arc. أزل الإضافات التي لا تستخدمها؛ وإيقاف القوائم التي لا تفتحها أبدًا يساعد قليلًا أيضًا (الإعدادات &gt; الإضافات).</string>
+    <string name="heavy_setup_notice_body_catalogues_app">لقد أضفت الكثير إلى Nuvio Arc: تحمّل إضافاتك معًا %1$s قائمة. هذا أكثر مما يستطيع Nuvio Arc الاحتفاظ به في الذاكرة بسهولة، حتى على جهاز مثل هذا.</string>
+    <string name="heavy_setup_notice_title">جهازك يعمل فوق طاقته</string>
+    <string name="heavy_setup_notice_body_catalogues">لقد أضفت الكثير إلى Nuvio Arc: تحمّل إضافاتك معًا %1$s قائمة. هذا الجهاز فيه %2$s فقط من الذاكرة، وهذا أكثر مما يستطيع تحمّله بسهولة.</string>
+    <string name="heavy_setup_notice_body_streams">في كل مرة تضغط فيها تشغيل، يطلب Nuvio Arc المصادر من %1$d إضافة في الوقت نفسه. هذا الجهاز فيه %2$s فقط من الذاكرة، وهذا أكثر مما يستطيع تحمّله بسهولة.</string>
+    <string name="heavy_setup_notice_effect_catalogues">لهذا قد تتأخر الرئيسية في التحميل، وقد يتجمد Arc أحيانًا. إزالة الإضافات التي لا تستخدمها ستجعل كل شيء أسرع.</string>
+    <string name="heavy_setup_notice_effect_streams">لهذا قد تمتلئ قائمة المصادر ببطء، وقد يتجمد Arc أحيانًا. إيقاف الإضافات التي نادرًا ما تستخدمها سيجعل كل شيء أسرع.</string>
+    <string name="heavy_setup_notice_note">تظهر هذه الرسالة مرة واحدة فقط. يمكنك العثور عليها مجددًا في تقييم الجهاز.</string>
+    <string name="heavy_setup_notice_show">أرني كيف</string>
+    <string name="heavy_setup_notice_ok">حسنًا</string>
+</resources>

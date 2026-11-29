@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="atmosphere_title">Stemning</string>
+    <string name="atmosphere_subtitle">Sesong- og stemningseffekter på Hjem, Hvem er det som ser? og introen, for denne profilen</string>
+    <string name="atmosphere_subtitle_home">Sesong- og stemningseffekter på Hjem, for denne profilen</string>
+    <string name="atmosphere_off_hint">Velg et tema for å slå på Stemning</string>
+    <string name="atmosphere_mode_off">Av</string>
+    <string name="atmosphere_mode_special_days">På spesielle dager</string>
+    <string name="atmosphere_mode_always">Alltid</string>
+    <string name="atmosphere_group_special_days">Spesielle dager</string>
+    <string name="atmosphere_group_any_time">Når som helst</string>
+
+    <string name="atmosphere_theme_christmas">Jul</string>
+    <string name="atmosphere_theme_new_year">Nyttår</string>
+    <string name="atmosphere_theme_spooky">Halloween</string>
+    <string name="atmosphere_theme_lunar_new_year">Månenyttår</string>
+    <string name="atmosphere_theme_valentines">Valentinsdag</string>
+    <string name="atmosphere_theme_easter">Påske og høst</string>
+    <string name="atmosphere_theme_storm">Storm</string>
+    <string name="atmosphere_theme_cosy">Koselig</string>
+    <string name="atmosphere_theme_cinema">Kinokveld</string>
+    <string name="atmosphere_theme_sakura">Sakura</string>
+    <string name="atmosphere_theme_neon">Neon City</string>
+
+    <string name="atmosphere_when_christmas">1. til 26. desember</string>
+    <string name="atmosphere_when_new_year">31. desember og 1. januar</string>
+    <string name="atmosphere_when_spooky">24. til 31. oktober</string>
+    <string name="atmosphere_when_lunar_new_year">Fra kvelden før til lanternefestivalen</string>
+    <string name="atmosphere_when_valentines">13. og 14. februar</string>
+    <string name="atmosphere_when_easter">Påskehelgen</string>
+
+    <string name="atmosphere_amount_title">Mengde effekter</string>
+    <string name="atmosphere_amount_subtitle">Mer går aldri utover det denne enheten klarer jevnt</string>
+    <string name="atmosphere_amount_less">Mindre</string>
+    <string name="atmosphere_amount_normal">Normal</string>
+    <string name="atmosphere_amount_more">Mer</string>
+
+    <string name="atmosphere_greeting_title">Hilsen</string>
+    <string name="atmosphere_greeting_subtitle">En linje over tittelen på Hjem på spesielle dager</string>
+    <string name="atmosphere_decorations_title">Avatardekorasjoner</string>
+    <string name="atmosphere_decorations_subtitle">Luer og andre detaljer på avataren til denne profilen på Hvem er det som ser? Effektene på den skjermen følger profilen som ble brukt sist</string>
+    <string name="atmosphere_opening_sound_title">Åpningslyd</string>
+    <string name="atmosphere_opening_sound_subtitle">Introen spiller temaets egen lyd. Krever at Introlyd er på</string>
+    <string name="atmosphere_moment_sounds_title">Øyeblikkslyder</string>
+    <string name="atmosphere_moment_sounds_subtitle">Torden etter lynet, fyrverkeri ved midnatt. Krever at Introlyd er på</string>
+    <string name="atmosphere_background_sound_title">Bakgrunnslyd</string>
+    <string name="atmosphere_background_sound_subtitle">Stille regn, ild eller vind på Hjem. Stopper for trailere og avspilling</string>
+    <string name="atmosphere_less_flashing_title">Mindre blinking</string>
+    <string name="atmosphere_less_flashing_subtitle">Lyn og fyrverkeri blir til et mykt skjær</string>
+
+    <string name="atmosphere_greeting_christmas">God jul, %1$s</string>
+    <string name="atmosphere_greeting_new_year_eve">Nyttårsaften, %1$s</string>
+    <string name="atmosphere_greeting_new_year">Godt nyttår, %1$s</string>
+    <string name="atmosphere_greeting_spooky">God Halloween, %1$s</string>
+    <string name="atmosphere_greeting_lunar_new_year">Godt månenyttår, %1$s</string>
+    <string name="atmosphere_greeting_valentines">God Valentinsdag, %1$s</string>
+    <string name="atmosphere_greeting_easter">God påske, %1$s</string>
+
+    <string name="atmosphere_about_christmas">Snø, et kaldere bilde og en hilsen</string>
+    <string name="atmosphere_about_new_year">Fyrverkeri og en hilsen</string>
+    <string name="atmosphere_about_spooky">Drivende tåke, flaggermus, et kaldere og mørkere bilde og en hilsen</string>
+    <string name="atmosphere_about_lunar_new_year">Stigende lykter, gullstøv, et varmere bilde og en hilsen</string>
+    <string name="atmosphere_about_valentines">Fallende rosekronblader, et varmere bilde og en hilsen</string>
+    <string name="atmosphere_about_easter">Virvlende høstblader og en hilsen</string>
+    <string name="atmosphere_about_easter_north">Kronblader fra vårblomster og en hilsen</string>
+    <string name="atmosphere_about_storm">Regn, lyn og et mørkere, kaldere bilde</string>
+    <string name="atmosphere_about_cosy">Stigende glør og varmt ildlys</string>
+    <string name="atmosphere_about_cinema">En projektorstråle med støv og fin filmkorn</string>
+    <string name="atmosphere_about_sakura">Kirsebærblomster og et mykt rosa bilde</string>
+    <string name="atmosphere_about_neon">Bylys, lett regn og et fiolett bilde</string>
+    <string name="atmosphere_try_hint">Hold inne OK for å prøve det på Hjem i %1$d sekunder</string>
+</resources>

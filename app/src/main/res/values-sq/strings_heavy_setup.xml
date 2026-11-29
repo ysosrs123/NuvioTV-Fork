@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assessment_item_addon_load">Shtesat dhe katalogët</string>
+    <string name="assessment_value_addon_counts">Shtesa %1$d, katalogë %2$d</string>
+    <string name="assessment_value_use_fewer">Përdorni më pak</string>
+    <string name="assessment_grounds_addon_load_fine">Një sasi e rehatshme për këtë pajisje.</string>
+    <string name="assessment_grounds_addon_load_catalogues">Shtesat tuaja ngarkojnë së bashku %1$s katalogë. Kjo është më shumë sesa mund të përballojë lehtë një pajisje me %2$s memorie, ndaj Faqja kryesore ngarkohet ngadalë dhe Arc mund të ngrijë. Hiqni shtesat që nuk i përdorni; çaktivizimi i katalogëve që nuk i hapni kurrë ndihmon gjithashtu pak (Cilësimet &gt; Shtesa).</string>
+    <string name="assessment_grounds_addon_load_streams">Sa herë që nisni luajtjen, Arc u kërkon transmetime njëkohësisht %1$d shtesave. Në një pajisje me %2$s memorie kjo është më shumë sesa mund të përballojë lehtë, ndaj lista mbushet ngadalë dhe Arc mund të ngrijë. Çaktivizoni shtesat që i përdorni rrallë (Cilësimet &gt; Shtesa).</string>
+    <string name="assessment_grounds_addon_load_catalogues_app">Shtesat tuaja ngarkojnë së bashku %1$s katalogë. Kjo është më shumë sesa mund të mbajë lehtë Nuvio Arc në memorie, madje edhe në këtë pajisje, ndaj Faqja kryesore ngarkohet ngadalë dhe Arc mund të ngrijë. Hiqni shtesat që nuk i përdorni; çaktivizimi i katalogëve që nuk i hapni kurrë ndihmon gjithashtu pak (Cilësimet &gt; Shtesa).</string>
+    <string name="heavy_setup_notice_body_catalogues_app">Keni shtuar shumë gjëra në Nuvio Arc: shtesat tuaja ngarkojnë së bashku %1$s katalogë. Kjo është më shumë sesa mund të mbajë lehtë Nuvio Arc në memorie, madje edhe në një pajisje si kjo.</string>
+    <string name="heavy_setup_notice_title">Pajisja juaj po punon tepër</string>
+    <string name="heavy_setup_notice_body_catalogues">Keni shtuar shumë gjëra në Nuvio Arc: shtesat tuaja ngarkojnë së bashku %1$s katalogë. Kjo pajisje ka vetëm %2$s memorie dhe kjo është më shumë sesa mund të përballojë lehtë.</string>
+    <string name="heavy_setup_notice_body_streams">Sa herë që nisni luajtjen, Nuvio Arc u kërkon transmetime njëkohësisht %1$d shtesave. Kjo pajisje ka vetëm %2$s memorie dhe kjo është më shumë sesa mund të përballojë lehtë.</string>
+    <string name="heavy_setup_notice_effect_catalogues">Prandaj Faqja kryesore mund të ngarkohet ngadalë dhe Arc ndonjëherë mund të ngrijë. Heqja e shtesave që nuk i përdorni do ta bëjë gjithçka më të shpejtë.</string>
+    <string name="heavy_setup_notice_effect_streams">Prandaj lista e transmetimeve mund të mbushet ngadalë dhe Arc ndonjëherë mund të ngrijë. Çaktivizimi i shtesave që i përdorni rrallë do ta bëjë gjithçka më të shpejtë.</string>
+    <string name="heavy_setup_notice_note">Ky mesazh shfaqet vetëm një herë. Mund ta gjeni sërish te Vlerësimi i pajisjes.</string>
+    <string name="heavy_setup_notice_show">Më trego si</string>
+    <string name="heavy_setup_notice_ok">OK</string>
+</resources>

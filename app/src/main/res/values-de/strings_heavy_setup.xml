@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assessment_item_addon_load">Addons und Kataloge</string>
+    <string name="assessment_value_addon_counts">Addons %1$d, Kataloge %2$d</string>
+    <string name="assessment_value_use_fewer">Weniger nutzen</string>
+    <string name="assessment_grounds_addon_load_fine">Für dieses Gerät gut zu bewältigen.</string>
+    <string name="assessment_grounds_addon_load_catalogues">Ihre Addons laden zusammen %1$s Kataloge. Das ist mehr, als ein Gerät mit %2$s Speicher gut bewältigen kann, daher lädt die Startseite langsam und Arc kann einfrieren. Entfernen Sie Addons, die Sie nicht nutzen; auch das Ausschalten von Katalogen, die Sie nie öffnen, hilft ein wenig (Optionen &gt; Addons).</string>
+    <string name="assessment_grounds_addon_load_streams">Jedes Mal, wenn Sie Abspielen drücken, fragt Arc %1$d Addons gleichzeitig nach Streams. Für ein Gerät mit %2$s Speicher ist das mehr, als es gut bewältigen kann, daher füllt sich die Liste langsam und Arc kann einfrieren. Schalten Sie Addons aus, die Sie selten nutzen (Optionen &gt; Addons).</string>
+    <string name="assessment_grounds_addon_load_catalogues_app">Ihre Addons laden zusammen %1$s Kataloge. Das ist mehr, als Nuvio Arc gut im Speicher halten kann, selbst auf diesem Gerät, daher lädt die Startseite langsam und Arc kann einfrieren. Entfernen Sie Addons, die Sie nicht nutzen; auch das Ausschalten von Katalogen, die Sie nie öffnen, hilft ein wenig (Optionen &gt; Addons).</string>
+    <string name="heavy_setup_notice_body_catalogues_app">Sie haben Nuvio Arc viel hinzugefügt: Ihre Addons laden zusammen %1$s Kataloge. Das ist mehr, als Nuvio Arc gut im Speicher halten kann, selbst auf einem Gerät wie diesem.</string>
+    <string name="heavy_setup_notice_title">Ihr Gerät hat zu viel zu tun</string>
+    <string name="heavy_setup_notice_body_catalogues">Sie haben Nuvio Arc viel hinzugefügt: Ihre Addons laden zusammen %1$s Kataloge. Dieses Gerät hat nur %2$s Speicher, und das ist mehr, als es gut bewältigen kann.</string>
+    <string name="heavy_setup_notice_body_streams">Jedes Mal, wenn Sie Abspielen drücken, fragt Nuvio Arc %1$d Addons gleichzeitig nach Streams. Dieses Gerät hat nur %2$s Speicher, und das ist mehr, als es gut bewältigen kann.</string>
+    <string name="heavy_setup_notice_effect_catalogues">Deshalb kann das Laden der Startseite etwas dauern, und Arc kann manchmal einfrieren. Wenn Sie Addons entfernen, die Sie nicht nutzen, wird alles schneller.</string>
+    <string name="heavy_setup_notice_effect_streams">Deshalb kann sich die Liste der Streams langsam füllen, und Arc kann manchmal einfrieren. Wenn Sie selten genutzte Addons ausschalten, wird alles schneller.</string>
+    <string name="heavy_setup_notice_note">Diese Meldung erscheint nur einmal. Sie finden sie jederzeit in der Geräteanalyse wieder.</string>
+    <string name="heavy_setup_notice_show">So geht\'s</string>
+    <string name="heavy_setup_notice_ok">OK</string>
+</resources>

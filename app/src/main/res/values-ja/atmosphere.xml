@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="atmosphere_title">雰囲気</string>
+    <string name="atmosphere_subtitle">季節やムードのエフェクトを、このプロフィールのホーム、「誰が視聴しますか？」、イントロに表示します</string>
+    <string name="atmosphere_subtitle_home">季節やムードのエフェクトを、このプロフィールのホームに表示します</string>
+    <string name="atmosphere_off_hint">テーマを選ぶと雰囲気がオンになります</string>
+    <string name="atmosphere_mode_off">オフ</string>
+    <string name="atmosphere_mode_special_days">特別な日のみ</string>
+    <string name="atmosphere_mode_always">常に</string>
+    <string name="atmosphere_group_special_days">特別な日</string>
+    <string name="atmosphere_group_any_time">いつでも</string>
+
+    <string name="atmosphere_theme_christmas">クリスマス</string>
+    <string name="atmosphere_theme_new_year">新年</string>
+    <string name="atmosphere_theme_spooky">ハロウィン</string>
+    <string name="atmosphere_theme_lunar_new_year">旧正月</string>
+    <string name="atmosphere_theme_valentines">バレンタイン</string>
+    <string name="atmosphere_theme_easter">イースターと秋</string>
+    <string name="atmosphere_theme_storm">嵐</string>
+    <string name="atmosphere_theme_cosy">くつろぎ</string>
+    <string name="atmosphere_theme_cinema">シネマナイト</string>
+    <string name="atmosphere_theme_sakura">桜</string>
+    <string name="atmosphere_theme_neon">ネオンシティ</string>
+
+    <string name="atmosphere_when_christmas">12月1日から26日まで</string>
+    <string name="atmosphere_when_new_year">12月31日と1月1日</string>
+    <string name="atmosphere_when_spooky">10月24日から31日まで</string>
+    <string name="atmosphere_when_lunar_new_year">大晦日から元宵節まで</string>
+    <string name="atmosphere_when_valentines">2月13日と14日</string>
+    <string name="atmosphere_when_easter">イースターの連休</string>
+
+    <string name="atmosphere_amount_title">エフェクトの量</string>
+    <string name="atmosphere_amount_subtitle">「多め」でも、この端末が滑らかに処理できる範囲を超えません</string>
+    <string name="atmosphere_amount_less">少なめ</string>
+    <string name="atmosphere_amount_normal">通常</string>
+    <string name="atmosphere_amount_more">多め</string>
+
+    <string name="atmosphere_greeting_title">あいさつ</string>
+    <string name="atmosphere_greeting_subtitle">特別な日にホームのタイトルの上に表示する一行</string>
+    <string name="atmosphere_decorations_title">アバターの装飾</string>
+    <string name="atmosphere_decorations_subtitle">「誰が視聴しますか？」で、このプロフィールのアバターに帽子などを表示します。この画面のエフェクトは最後に使ったプロフィールに合わせます</string>
+    <string name="atmosphere_opening_sound_title">オープニングサウンド</string>
+    <string name="atmosphere_opening_sound_subtitle">イントロでテーマ専用のサウンドを再生します。イントロサウンドをオンにしてください</string>
+    <string name="atmosphere_moment_sounds_title">シーンの効果音</string>
+    <string name="atmosphere_moment_sounds_subtitle">稲妻の後の雷鳴、真夜中の花火。イントロサウンドをオンにしてください</string>
+    <string name="atmosphere_background_sound_title">環境音</string>
+    <string name="atmosphere_background_sound_subtitle">ホームで静かな雨、炎、風の音を流します。予告編や再生中は停止します</string>
+    <string name="atmosphere_less_flashing_title">点滅を抑える</string>
+    <string name="atmosphere_less_flashing_subtitle">稲妻や花火をやわらかな光にします</string>
+
+    <string name="atmosphere_greeting_christmas">メリークリスマス、%1$sさん</string>
+    <string name="atmosphere_greeting_new_year_eve">大晦日です、%1$sさん</string>
+    <string name="atmosphere_greeting_new_year">あけましておめでとうございます、%1$sさん</string>
+    <string name="atmosphere_greeting_spooky">ハッピーハロウィン、%1$sさん</string>
+    <string name="atmosphere_greeting_lunar_new_year">新春おめでとうございます、%1$sさん</string>
+    <string name="atmosphere_greeting_valentines">ハッピーバレンタイン、%1$sさん</string>
+    <string name="atmosphere_greeting_easter">ハッピーイースター、%1$sさん</string>
+
+    <string name="atmosphere_about_christmas">雪、冷たい色合いの映像、あいさつ</string>
+    <string name="atmosphere_about_new_year">花火とあいさつ</string>
+    <string name="atmosphere_about_spooky">漂う霧、コウモリ、冷たく暗い色合いの映像、あいさつ</string>
+    <string name="atmosphere_about_lunar_new_year">昇るランタン、金色の粉、暖かい色合いの映像、あいさつ</string>
+    <string name="atmosphere_about_valentines">舞い落ちるバラの花びら、暖かい色合いの映像、あいさつ</string>
+    <string name="atmosphere_about_easter">舞い散る紅葉とあいさつ</string>
+    <string name="atmosphere_about_easter_north">春の花びらとあいさつ</string>
+    <string name="atmosphere_about_storm">雨、稲妻、暗く冷たい色合いの映像</string>
+    <string name="atmosphere_about_cosy">昇る火の粉と暖かな炎の光</string>
+    <string name="atmosphere_about_cinema">ほこりと細かなフィルムグレインを伴うプロジェクターの光</string>
+    <string name="atmosphere_about_sakura">桜の花びらと柔らかなピンクの映像</string>
+    <string name="atmosphere_about_neon">街の灯り、小雨、紫がかった映像</string>
+    <string name="atmosphere_try_hint">OKを長押しすると、ホームで%1$d秒間試せます</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assessment_item_addon_load">アドオンとカタログ</string>
+    <string name="assessment_value_addon_counts">アドオン %1$d、カタログ %2$d</string>
+    <string name="assessment_value_use_fewer">減らす</string>
+    <string name="assessment_grounds_addon_load_fine">このデバイスにとって無理のない量です。</string>
+    <string name="assessment_grounds_addon_load_catalogues">お使いのアドオンは合計で%1$s個のカタログを読み込みます。これはメモリ%2$sのデバイスが無理なく扱える量を超えているため、ホームの読み込みが遅くなり、Arcがフリーズすることがあります。使っていないアドオンを削除してください。開かないカタログをオフにするのも少し効果があります（設定 &gt; アドオン）。</string>
+    <string name="assessment_grounds_addon_load_streams">再生を押すたびに、Arcは%1$d個のアドオンに同時にストリームを問い合わせます。メモリ%2$sのデバイスでは無理なく扱える量を超えているため、リストの表示が遅くなり、Arcがフリーズすることがあります。あまり使わないアドオンをオフにしてください（設定 &gt; アドオン）。</string>
+    <string name="assessment_grounds_addon_load_catalogues_app">お使いのアドオンは合計で%1$s個のカタログを読み込みます。これはこのデバイスでも、Nuvio Arcがメモリに無理なく保持できる量を超えているため、ホームの読み込みが遅くなり、Arcがフリーズすることがあります。使っていないアドオンを削除してください。開かないカタログをオフにするのも少し効果があります（設定 &gt; アドオン）。</string>
+    <string name="heavy_setup_notice_body_catalogues_app">Nuvio Arcにたくさん追加されています。アドオンは合計で%1$s個のカタログを読み込みます。これはこのようなデバイスでも、Nuvio Arcがメモリに無理なく保持できる量を超えています。</string>
+    <string name="heavy_setup_notice_title">デバイスに負荷がかかりすぎています</string>
+    <string name="heavy_setup_notice_body_catalogues">Nuvio Arcにたくさん追加されています。アドオンは合計で%1$s個のカタログを読み込みます。このデバイスのメモリは%2$sしかなく、無理なく扱える量を超えています。</string>
+    <string name="heavy_setup_notice_body_streams">再生を押すたびに、Nuvio Arcは%1$d個のアドオンに同時にストリームを問い合わせます。このデバイスのメモリは%2$sしかなく、無理なく扱える量を超えています。</string>
+    <string name="heavy_setup_notice_effect_catalogues">そのため、ホームの読み込みに時間がかかったり、Arcがときどきフリーズしたりします。使っていないアドオンを削除すると、すべてが速くなります。</string>
+    <string name="heavy_setup_notice_effect_streams">そのため、ストリームのリストの表示に時間がかかったり、Arcがときどきフリーズしたりします。あまり使わないアドオンをオフにすると、すべてが速くなります。</string>
+    <string name="heavy_setup_notice_note">このメッセージは一度だけ表示されます。デバイス診断でもう一度確認できます。</string>
+    <string name="heavy_setup_notice_show">方法を見る</string>
+    <string name="heavy_setup_notice_ok">OK</string>
+</resources>

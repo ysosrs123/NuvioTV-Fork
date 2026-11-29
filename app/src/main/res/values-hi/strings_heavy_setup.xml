@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assessment_item_addon_load">ऐडऑन और कैटलॉग</string>
+    <string name="assessment_value_addon_counts">ऐडऑन %1$d, कैटलॉग %2$d</string>
+    <string name="assessment_value_use_fewer">कम इस्तेमाल करें</string>
+    <string name="assessment_grounds_addon_load_fine">इस डिवाइस के लिए आरामदायक मात्रा।</string>
+    <string name="assessment_grounds_addon_load_catalogues">आपके ऐडऑन मिलकर %1$s कैटलॉग लोड करते हैं। यह %2$s मेमोरी वाले डिवाइस के आराम से संभालने से ज़्यादा है, इसलिए होम धीरे लोड होता है और Arc अटक सकता है। जिन ऐडऑन का आप उपयोग नहीं करते, उन्हें हटा दें; जिन कैटलॉग को आप कभी नहीं खोलते, उन्हें बंद करने से भी थोड़ी मदद मिलती है (सेटिंग्स &gt; ऐडऑन)।</string>
+    <string name="assessment_grounds_addon_load_streams">हर बार जब आप प्ले दबाते हैं, Arc एक साथ %1$d ऐडऑन से स्ट्रीम माँगता है। %2$s मेमोरी वाले डिवाइस के लिए यह आराम से संभालने से ज़्यादा है, इसलिए सूची धीरे भरती है और Arc अटक सकता है। जिन ऐडऑन का आप कम उपयोग करते हैं, उन्हें बंद कर दें (सेटिंग्स &gt; ऐडऑन)।</string>
+    <string name="assessment_grounds_addon_load_catalogues_app">आपके ऐडऑन मिलकर %1$s कैटलॉग लोड करते हैं। यह Nuvio Arc के मेमोरी में आराम से रख पाने से ज़्यादा है, इस डिवाइस पर भी, इसलिए होम धीरे लोड होता है और Arc अटक सकता है। जिन ऐडऑन का आप उपयोग नहीं करते, उन्हें हटा दें; जिन कैटलॉग को आप कभी नहीं खोलते, उन्हें बंद करने से भी थोड़ी मदद मिलती है (सेटिंग्स &gt; ऐडऑन)।</string>
+    <string name="heavy_setup_notice_body_catalogues_app">आपने Nuvio Arc में बहुत कुछ जोड़ा है: आपके ऐडऑन मिलकर %1$s कैटलॉग लोड करते हैं। यह Nuvio Arc के मेमोरी में आराम से रख पाने से ज़्यादा है, ऐसे डिवाइस पर भी।</string>
+    <string name="heavy_setup_notice_title">आपका डिवाइस बहुत ज़्यादा मेहनत कर रहा है</string>
+    <string name="heavy_setup_notice_body_catalogues">आपने Nuvio Arc में बहुत कुछ जोड़ा है: आपके ऐडऑन मिलकर %1$s कैटलॉग लोड करते हैं। इस डिवाइस में केवल %2$s मेमोरी है, और यह उसके आराम से संभालने से ज़्यादा है।</string>
+    <string name="heavy_setup_notice_body_streams">हर बार जब आप प्ले दबाते हैं, Nuvio Arc एक साथ %1$d ऐडऑन से स्ट्रीम माँगता है। इस डिवाइस में केवल %2$s मेमोरी है, और यह उसके आराम से संभालने से ज़्यादा है।</string>
+    <string name="heavy_setup_notice_effect_catalogues">इसी वजह से होम लोड होने में समय ले सकता है, और Arc कभी-कभी अटक सकता है। जिन ऐडऑन का आप उपयोग नहीं करते, उन्हें हटाने से सब कुछ तेज़ हो जाएगा।</string>
+    <string name="heavy_setup_notice_effect_streams">इसी वजह से स्ट्रीम की सूची धीरे भर सकती है, और Arc कभी-कभी अटक सकता है। जिन ऐडऑन का आप कम उपयोग करते हैं, उन्हें बंद करने से सब कुछ तेज़ हो जाएगा।</string>
+    <string name="heavy_setup_notice_note">यह संदेश केवल एक बार दिखता है। आप इसे डिवाइस आकलन में फिर से देख सकते हैं।</string>
+    <string name="heavy_setup_notice_show">मुझे दिखाएँ</string>
+    <string name="heavy_setup_notice_ok">ठीक है</string>
+</resources>

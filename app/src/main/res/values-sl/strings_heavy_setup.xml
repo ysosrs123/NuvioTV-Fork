@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assessment_item_addon_load">Dodatki in katalogi</string>
+    <string name="assessment_value_addon_counts">Dodatki %1$d, katalogi %2$d</string>
+    <string name="assessment_value_use_fewer">Uporabite manj</string>
+    <string name="assessment_grounds_addon_load_fine">Primerna količina za to napravo.</string>
+    <string name="assessment_grounds_addon_load_catalogues">Vaši dodatki skupaj naložijo katalogov: %1$s. To je več, kot udobno zmore naprava z %2$s pomnilnika, zato se Domov nalaga počasi in Arc lahko zamrzne. Odstranite dodatke, ki jih ne uporabljate; malo pomaga tudi izklop katalogov, ki jih nikoli ne odprete (Nastavitve &gt; Dodatki).</string>
+    <string name="assessment_grounds_addon_load_streams">Ob vsakem zagonu predvajanja Arc hkrati prosi za vire vse dodatke (%1$d). Na napravi z %2$s pomnilnika je to več, kot udobno zmore, zato se seznam polni počasi in Arc lahko zamrzne. Izklopite dodatke, ki jih redko uporabljate (Nastavitve &gt; Dodatki).</string>
+    <string name="assessment_grounds_addon_load_catalogues_app">Vaši dodatki skupaj naložijo katalogov: %1$s. To je več, kot lahko Nuvio Arc udobno hrani v pomnilniku, celo na tej napravi, zato se Domov nalaga počasi in Arc lahko zamrzne. Odstranite dodatke, ki jih ne uporabljate; malo pomaga tudi izklop katalogov, ki jih nikoli ne odprete (Nastavitve &gt; Dodatki).</string>
+    <string name="heavy_setup_notice_body_catalogues_app">V Nuvio Arc ste dodali veliko: vaši dodatki skupaj naložijo katalogov: %1$s. To je več, kot lahko Nuvio Arc udobno hrani v pomnilniku, celo na napravi, kot je ta.</string>
+    <string name="heavy_setup_notice_title">Vaša naprava je preobremenjena</string>
+    <string name="heavy_setup_notice_body_catalogues">V Nuvio Arc ste dodali veliko: vaši dodatki skupaj naložijo katalogov: %1$s. Ta naprava ima le %2$s pomnilnika in to je zanjo preveč.</string>
+    <string name="heavy_setup_notice_body_streams">Ob vsakem zagonu predvajanja Nuvio Arc hkrati prosi za vire vse dodatke (%1$d). Ta naprava ima le %2$s pomnilnika in to je zanjo preveč.</string>
+    <string name="heavy_setup_notice_effect_catalogues">Zato se Domov lahko dolgo nalaga in Arc včasih zamrzne. Če odstranite dodatke, ki jih ne uporabljate, bo vse hitrejše.</string>
+    <string name="heavy_setup_notice_effect_streams">Zato se seznam virov lahko počasi polni in Arc včasih zamrzne. Če izklopite dodatke, ki jih redko uporabljate, bo vse hitrejše.</string>
+    <string name="heavy_setup_notice_note">To sporočilo se prikaže samo enkrat. Znova ga najdete v razdelku Ocena naprave.</string>
+    <string name="heavy_setup_notice_show">Pokaži kako</string>
+    <string name="heavy_setup_notice_ok">OK</string>
+</resources>

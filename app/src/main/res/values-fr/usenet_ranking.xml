@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="usenet_ranking_title">Profil de tri</string>
     <string name="usenet_ranking_original">Tri actuel</string>
@@ -52,7 +53,7 @@
     <string name="usenet_ranking_unmatched">Aucun niveau de qualité nommé</string>
     <string name="usenet_ranking_score">Score</string>
     <string name="usenet_ranking_import_export">Importer / exporter le profil</string>
-    <string name="usenet_ranking_import_hint">Partagez des profils Nuvio natifs sans mots de passe de fournisseurs ni clés d’indexeurs. L’importation charge un brouillon&#160;; vérifiez-le, puis enregistrez-le pour l’appliquer.</string>
+    <string name="usenet_ranking_import_hint">Partagez des profils de tri sans mots de passe de fournisseurs ni clés d\'indexeurs. Importer charge un brouillon&#160;; vérifiez-le puis appuyez sur Enregistrer pour l\'appliquer.</string>
     <string name="usenet_ranking_export">Exporter</string>
     <string name="usenet_ranking_import">Importer</string>
     <string name="usenet_ranking_imported">Profil importé comme brouillon. Prévisualisez-le ou enregistrez-le pour l’appliquer.</string>

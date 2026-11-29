@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="atmosphere_title">الأجواء</string>
+    <string name="atmosphere_subtitle">تأثيرات موسمية وتأثيرات مزاجية في الرئيسية و«من المشاهد؟» والمقدمة، لهذا الملف الشخصي</string>
+    <string name="atmosphere_subtitle_home">تأثيرات موسمية وتأثيرات مزاجية في الرئيسية، لهذا الملف الشخصي</string>
+    <string name="atmosphere_off_hint">اختر سمة لتشغيل الأجواء</string>
+    <string name="atmosphere_mode_off">معطّل</string>
+    <string name="atmosphere_mode_special_days">في المناسبات الخاصة</string>
+    <string name="atmosphere_mode_always">دائمًا</string>
+    <string name="atmosphere_group_special_days">المناسبات الخاصة</string>
+    <string name="atmosphere_group_any_time">في أي وقت</string>
+
+    <string name="atmosphere_theme_christmas">عيد الميلاد</string>
+    <string name="atmosphere_theme_new_year">رأس السنة</string>
+    <string name="atmosphere_theme_spooky">هالوين</string>
+    <string name="atmosphere_theme_lunar_new_year">رأس السنة القمرية</string>
+    <string name="atmosphere_theme_valentines">عيد الحب</string>
+    <string name="atmosphere_theme_easter">عيد الفصح والخريف</string>
+    <string name="atmosphere_theme_storm">عاصفة</string>
+    <string name="atmosphere_theme_cosy">دافئ</string>
+    <string name="atmosphere_theme_cinema">ليلة سينما</string>
+    <string name="atmosphere_theme_sakura">ساكورا</string>
+    <string name="atmosphere_theme_neon">مدينة النيون</string>
+
+    <string name="atmosphere_when_christmas">من 1 إلى 26 ديسمبر</string>
+    <string name="atmosphere_when_new_year">31 ديسمبر و1 يناير</string>
+    <string name="atmosphere_when_spooky">من 24 إلى 31 أكتوبر</string>
+    <string name="atmosphere_when_lunar_new_year">من ليلة رأس السنة حتى عيد الفوانيس</string>
+    <string name="atmosphere_when_valentines">13 و14 فبراير</string>
+    <string name="atmosphere_when_easter">عطلة نهاية أسبوع الفصح</string>
+
+    <string name="atmosphere_amount_title">كمية التأثيرات</string>
+    <string name="atmosphere_amount_subtitle">الخيار «المزيد» لا يتجاوز أبدًا ما يتحمله هذا الجهاز بسلاسة</string>
+    <string name="atmosphere_amount_less">أقل</string>
+    <string name="atmosphere_amount_normal">عادي</string>
+    <string name="atmosphere_amount_more">المزيد</string>
+
+    <string name="atmosphere_greeting_title">التحية</string>
+    <string name="atmosphere_greeting_subtitle">سطر فوق العنوان في الرئيسية في المناسبات الخاصة</string>
+    <string name="atmosphere_decorations_title">زينة الصور الرمزية</string>
+    <string name="atmosphere_decorations_subtitle">قبعات ولمسات أخرى على صورة هذا الملف الشخصي في «من المشاهد؟». تتبع التأثيرات هناك آخر ملف شخصي مستخدم</string>
+    <string name="atmosphere_opening_sound_title">صوت الافتتاح</string>
+    <string name="atmosphere_opening_sound_subtitle">تشغّل المقدمة الصوت الخاص بالسمة. يتطلب تفعيل «صوت المقدمة»</string>
+    <string name="atmosphere_moment_sounds_title">أصوات اللحظات</string>
+    <string name="atmosphere_moment_sounds_subtitle">رعد بعد البرق وألعاب نارية عند منتصف الليل. يتطلب تفعيل «صوت المقدمة»</string>
+    <string name="atmosphere_background_sound_title">صوت الخلفية</string>
+    <string name="atmosphere_background_sound_subtitle">مطر أو نار أو رياح هادئة في الرئيسية. يتوقف مع المقاطع الدعائية والتشغيل</string>
+    <string name="atmosphere_less_flashing_title">وميض أقل</string>
+    <string name="atmosphere_less_flashing_subtitle">يتحول البرق والألعاب النارية إلى توهج ناعم</string>
+
+    <string name="atmosphere_greeting_christmas">عيد ميلاد مجيد، %1$s</string>
+    <string name="atmosphere_greeting_new_year_eve">ليلة رأس السنة، %1$s</string>
+    <string name="atmosphere_greeting_new_year">سنة سعيدة، %1$s</string>
+    <string name="atmosphere_greeting_spooky">هالوين سعيد، %1$s</string>
+    <string name="atmosphere_greeting_lunar_new_year">سنة قمرية جديدة سعيدة، %1$s</string>
+    <string name="atmosphere_greeting_valentines">عيد حب سعيد، %1$s</string>
+    <string name="atmosphere_greeting_easter">عيد فصح مجيد، %1$s</string>
+
+    <string name="atmosphere_about_christmas">ثلج وصورة أبرد وتحية</string>
+    <string name="atmosphere_about_new_year">ألعاب نارية وتحية</string>
+    <string name="atmosphere_about_spooky">ضباب متحرك وخفافيش وصورة أبرد وأغمق وتحية</string>
+    <string name="atmosphere_about_lunar_new_year">فوانيس صاعدة وغبار ذهبي وصورة أدفأ وتحية</string>
+    <string name="atmosphere_about_valentines">بتلات ورد متساقطة وصورة أدفأ وتحية</string>
+    <string name="atmosphere_about_easter">أوراق خريف متساقطة وتحية</string>
+    <string name="atmosphere_about_easter_north">بتلات زهور الربيع وتحية</string>
+    <string name="atmosphere_about_storm">مطر وبرق وصورة أغمق وأبرد</string>
+    <string name="atmosphere_about_cosy">جمر صاعد وضوء نار دافئ</string>
+    <string name="atmosphere_about_cinema">شعاع جهاز عرض مع غبار وحبيبات فيلم دقيقة</string>
+    <string name="atmosphere_about_sakura">بتلات زهر الكرز وصورة وردية ناعمة</string>
+    <string name="atmosphere_about_neon">أضواء المدينة ومطر خفيف وصورة بنفسجية</string>
+    <string name="atmosphere_try_hint">اضغط مطولاً على OK لتجربته في الرئيسية لمدة %1$d ثانية</string>
+</resources>

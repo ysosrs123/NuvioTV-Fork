@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assessment_item_addon_load">擴充套件和目錄</string>
+    <string name="assessment_value_addon_counts">擴充套件 %1$d 個，目錄 %2$d 個</string>
+    <string name="assessment_value_use_fewer">建議減少</string>
+    <string name="assessment_grounds_addon_load_fine">對這台裝置來說數量適中。</string>
+    <string name="assessment_grounds_addon_load_catalogues">您的擴充套件共載入 %1$s 個目錄，超出 %2$s 記憶體的裝置能輕鬆負荷的範圍，因此首頁載入緩慢，Arc 也可能卡住。請移除不用的擴充套件；關閉從不開啟的目錄也有一點幫助（設定 &gt; 擴充套件）。</string>
+    <string name="assessment_grounds_addon_load_streams">每次開始播放時，Arc 都會同時向 %1$d 個擴充套件要求串流。對 %2$s 記憶體的裝置來說，這超出它能輕鬆負荷的範圍，因此清單填入緩慢，Arc 也可能卡住。請關閉很少使用的擴充套件（設定 &gt; 擴充套件）。</string>
+    <string name="assessment_grounds_addon_load_catalogues_app">您的擴充套件共載入 %1$s 個目錄，即使在這台裝置上，也超出 Nuvio Arc 能在記憶體中輕鬆容納的範圍，因此首頁載入緩慢，Arc 也可能卡住。請移除不用的擴充套件；關閉從不開啟的目錄也有一點幫助（設定 &gt; 擴充套件）。</string>
+    <string name="heavy_setup_notice_body_catalogues_app">您在 Nuvio Arc 中新增了很多內容：您的擴充套件共載入 %1$s 個目錄。即使在這樣的裝置上，這也超出 Nuvio Arc 能在記憶體中輕鬆容納的範圍。</string>
+    <string name="heavy_setup_notice_title">您的裝置負擔過重</string>
+    <string name="heavy_setup_notice_body_catalogues">您在 Nuvio Arc 中新增了很多內容：您的擴充套件共載入 %1$s 個目錄。這台裝置只有 %2$s 記憶體，超出它能輕鬆負荷的範圍。</string>
+    <string name="heavy_setup_notice_body_streams">每次開始播放時，Nuvio Arc 都會同時向 %1$d 個擴充套件要求串流。這台裝置只有 %2$s 記憶體，超出它能輕鬆負荷的範圍。</string>
+    <string name="heavy_setup_notice_effect_catalogues">因此首頁可能載入較慢，Arc 有時也可能卡住。移除不用的擴充套件會讓一切更快。</string>
+    <string name="heavy_setup_notice_effect_streams">因此串流清單可能填入較慢，Arc 有時也可能卡住。關閉很少使用的擴充套件會讓一切更快。</string>
+    <string name="heavy_setup_notice_note">此訊息只會顯示一次。之後可在「裝置評估」中再次找到。</string>
+    <string name="heavy_setup_notice_show">查看方法</string>
+    <string name="heavy_setup_notice_ok">確定</string>
+</resources>

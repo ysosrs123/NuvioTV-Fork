@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assessment_item_addon_load">Адони й каталоги</string>
+    <string name="assessment_value_addon_counts">Адони: %1$d, каталоги: %2$d</string>
+    <string name="assessment_value_use_fewer">Використовуйте менше</string>
+    <string name="assessment_grounds_addon_load_fine">Комфортний обсяг для цього пристрою.</string>
+    <string name="assessment_grounds_addon_load_catalogues">Ваші адони разом завантажують каталогів: %1$s. Це більше, ніж пристрій із %2$s пам\'яті може спокійно витримати, тому Головна завантажується повільно, а Arc може зависати. Видаліть адони, якими не користуєтеся; трохи допоможе й вимкнення каталогів, які ви ніколи не відкриваєте (Налаштування &gt; Адони).</string>
+    <string name="assessment_grounds_addon_load_streams">Щоразу, коли ви запускаєте відтворення, Arc одночасно запитує потоки в усіх адонів (%1$d). На пристрої з %2$s пам\'яті це більше, ніж він може спокійно витримати, тому список заповнюється повільно, а Arc може зависати. Вимкніть адони, якими рідко користуєтеся (Налаштування &gt; Адони).</string>
+    <string name="assessment_grounds_addon_load_catalogues_app">Ваші адони разом завантажують каталогів: %1$s. Це більше, ніж Nuvio Arc може спокійно тримати в пам\'яті, навіть на цьому пристрої, тому Головна завантажується повільно, а Arc може зависати. Видаліть адони, якими не користуєтеся; трохи допоможе й вимкнення каталогів, які ви ніколи не відкриваєте (Налаштування &gt; Адони).</string>
+    <string name="heavy_setup_notice_body_catalogues_app">Ви додали в Nuvio Arc дуже багато: ваші адони разом завантажують каталогів: %1$s. Це більше, ніж Nuvio Arc може спокійно тримати в пам\'яті, навіть на такому пристрої, як цей.</string>
+    <string name="heavy_setup_notice_title">Вашому пристрою важко</string>
+    <string name="heavy_setup_notice_body_catalogues">Ви додали в Nuvio Arc дуже багато: ваші адони разом завантажують каталогів: %1$s. Цей пристрій має лише %2$s пам\'яті, і це більше, ніж він може спокійно витримати.</string>
+    <string name="heavy_setup_notice_body_streams">Щоразу, коли ви запускаєте відтворення, Nuvio Arc одночасно запитує потоки в усіх адонів (%1$d). Цей пристрій має лише %2$s пам\'яті, і це більше, ніж він може спокійно витримати.</string>
+    <string name="heavy_setup_notice_effect_catalogues">Тому Головна може довго завантажуватися, а Arc часом зависати. Видаліть адони, якими не користуєтеся, і все працюватиме швидше.</string>
+    <string name="heavy_setup_notice_effect_streams">Тому список потоків може довго заповнюватися, а Arc часом зависати. Вимкніть адони, якими рідко користуєтеся, і все працюватиме швидше.</string>
+    <string name="heavy_setup_notice_note">Це повідомлення з\'являється лише один раз. Його можна знову знайти в розділі «Оцінка пристрою».</string>
+    <string name="heavy_setup_notice_show">Показати як</string>
+    <string name="heavy_setup_notice_ok">OK</string>
+</resources>

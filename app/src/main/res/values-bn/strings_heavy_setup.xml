@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assessment_item_addon_load">অ্যাডন ও ক্যাটালগ</string>
+    <string name="assessment_value_addon_counts">অ্যাডন %1$d, ক্যাটালগ %2$d</string>
+    <string name="assessment_value_use_fewer">কম ব্যবহার করুন</string>
+    <string name="assessment_grounds_addon_load_fine">এই ডিভাইসের জন্য স্বচ্ছন্দ পরিমাণ।</string>
+    <string name="assessment_grounds_addon_load_catalogues">আপনার অ্যাডনগুলো মিলে %1$sটি ক্যাটালগ লোড করে। %2$s মেমরির একটি ডিভাইস স্বচ্ছন্দে যতটা সামলাতে পারে, এটি তার চেয়ে বেশি, তাই হোম ধীরে লোড হয় এবং Arc আটকে যেতে পারে। যে অ্যাডনগুলো ব্যবহার করেন না সেগুলো সরিয়ে দিন; যে ক্যাটালগ কখনো খোলেন না সেগুলো বন্ধ করলেও কিছুটা সাহায্য হয় (সেটিংস &gt; অ্যাডনসমূহ)।</string>
+    <string name="assessment_grounds_addon_load_streams">প্রতিবার প্লে চাপলে Arc একসাথে %1$dটি অ্যাডনের কাছে স্ট্রিম চায়। %2$s মেমরির ডিভাইস স্বচ্ছন্দে যতটা সামলাতে পারে, এটি তার চেয়ে বেশি, তাই তালিকা ভরতে দেরি হয় এবং Arc আটকে যেতে পারে। যে অ্যাডনগুলো কম ব্যবহার করেন সেগুলো বন্ধ করুন (সেটিংস &gt; অ্যাডনসমূহ)।</string>
+    <string name="assessment_grounds_addon_load_catalogues_app">আপনার অ্যাডনগুলো মিলে %1$sটি ক্যাটালগ লোড করে। এই ডিভাইসেও Nuvio Arc স্বচ্ছন্দে মেমরিতে যতটা রাখতে পারে, এটি তার চেয়ে বেশি, তাই হোম ধীরে লোড হয় এবং Arc আটকে যেতে পারে। যে অ্যাডনগুলো ব্যবহার করেন না সেগুলো সরিয়ে দিন; যে ক্যাটালগ কখনো খোলেন না সেগুলো বন্ধ করলেও কিছুটা সাহায্য হয় (সেটিংস &gt; অ্যাডনসমূহ)।</string>
+    <string name="heavy_setup_notice_body_catalogues_app">আপনি Nuvio Arc-এ অনেক কিছু যোগ করেছেন: আপনার অ্যাডনগুলো মিলে %1$sটি ক্যাটালগ লোড করে। এমন একটি ডিভাইসেও Nuvio Arc স্বচ্ছন্দে মেমরিতে যতটা রাখতে পারে, এটি তার চেয়ে বেশি।</string>
+    <string name="heavy_setup_notice_title">আপনার ডিভাইসের ওপর বেশি চাপ পড়ছে</string>
+    <string name="heavy_setup_notice_body_catalogues">আপনি Nuvio Arc-এ অনেক কিছু যোগ করেছেন: আপনার অ্যাডনগুলো মিলে %1$sটি ক্যাটালগ লোড করে। এই ডিভাইসে মাত্র %2$s মেমরি আছে, আর এটি স্বচ্ছন্দে যতটা সামলাতে পারে, এটা তার চেয়ে বেশি।</string>
+    <string name="heavy_setup_notice_body_streams">প্রতিবার প্লে চাপলে Nuvio Arc একসাথে %1$dটি অ্যাডনের কাছে স্ট্রিম চায়। এই ডিভাইসে মাত্র %2$s মেমরি আছে, আর এটি স্বচ্ছন্দে যতটা সামলাতে পারে, এটা তার চেয়ে বেশি।</string>
+    <string name="heavy_setup_notice_effect_catalogues">এ কারণেই হোম লোড হতে সময় নিতে পারে এবং Arc মাঝে মাঝে আটকে যেতে পারে। যে অ্যাডনগুলো ব্যবহার করেন না সেগুলো সরালে সবকিছু দ্রুত হবে।</string>
+    <string name="heavy_setup_notice_effect_streams">এ কারণেই স্ট্রিমের তালিকা ভরতে দেরি হতে পারে এবং Arc মাঝে মাঝে আটকে যেতে পারে। যে অ্যাডনগুলো কম ব্যবহার করেন সেগুলো বন্ধ করলে সবকিছু দ্রুত হবে।</string>
+    <string name="heavy_setup_notice_note">এই বার্তাটি শুধু একবার দেখানো হয়। ডিভাইস মূল্যায়নে এটি আবার পাবেন।</string>
+    <string name="heavy_setup_notice_show">কীভাবে করবেন</string>
+    <string name="heavy_setup_notice_ok">OK</string>
+</resources>

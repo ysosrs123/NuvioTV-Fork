@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="atmosphere_title">אווירה</string>
+    <string name="atmosphere_subtitle">אפקטים עונתיים ואפקטי מצב רוח בבית, ב«מי צופה?» ובפתיחה, עבור הפרופיל הזה</string>
+    <string name="atmosphere_subtitle_home">אפקטים עונתיים ואפקטי מצב רוח בבית, עבור הפרופיל הזה</string>
+    <string name="atmosphere_off_hint">בחר ערכת נושא כדי להפעיל את האווירה</string>
+    <string name="atmosphere_mode_off">כבוי</string>
+    <string name="atmosphere_mode_special_days">בימים מיוחדים</string>
+    <string name="atmosphere_mode_always">תמיד</string>
+    <string name="atmosphere_group_special_days">ימים מיוחדים</string>
+    <string name="atmosphere_group_any_time">בכל זמן</string>
+
+    <string name="atmosphere_theme_christmas">חג המולד</string>
+    <string name="atmosphere_theme_new_year">ראש השנה האזרחית</string>
+    <string name="atmosphere_theme_spooky">האלווין</string>
+    <string name="atmosphere_theme_lunar_new_year">ראש השנה הירחי</string>
+    <string name="atmosphere_theme_valentines">ולנטיין</string>
+    <string name="atmosphere_theme_easter">פסחא וסתיו</string>
+    <string name="atmosphere_theme_storm">סערה</string>
+    <string name="atmosphere_theme_cosy">חמים</string>
+    <string name="atmosphere_theme_cinema">ערב קולנוע</string>
+    <string name="atmosphere_theme_sakura">סאקורה</string>
+    <string name="atmosphere_theme_neon">עיר ניאון</string>
+
+    <string name="atmosphere_when_christmas">1 עד 26 בדצמבר</string>
+    <string name="atmosphere_when_new_year">31 בדצמבר ו-1 בינואר</string>
+    <string name="atmosphere_when_spooky">24 עד 31 באוקטובר</string>
+    <string name="atmosphere_when_lunar_new_year">מערב החג ועד פסטיבל הפנסים</string>
+    <string name="atmosphere_when_valentines">13 ו-14 בפברואר</string>
+    <string name="atmosphere_when_easter">סוף שבוע ארוך של חג הפסחא</string>
+
+    <string name="atmosphere_amount_title">כמות האפקטים</string>
+    <string name="atmosphere_amount_subtitle">«יותר» לעולם לא חורג ממה שהמכשיר הזה מנהל בצורה חלקה</string>
+    <string name="atmosphere_amount_less">פחות</string>
+    <string name="atmosphere_amount_normal">רגיל</string>
+    <string name="atmosphere_amount_more">יותר</string>
+
+    <string name="atmosphere_greeting_title">ברכה</string>
+    <string name="atmosphere_greeting_subtitle">שורה מעל הכותרת בבית בימים מיוחדים</string>
+    <string name="atmosphere_decorations_title">קישוטי אווטאר</string>
+    <string name="atmosphere_decorations_subtitle">כובעים ופרטים נוספים על הדמות של הפרופיל הזה ב«מי צופה?». האפקטים במסך הזה תלויים בפרופיל האחרון שהיה בשימוש</string>
+    <string name="atmosphere_opening_sound_title">צליל נושא</string>
+    <string name="atmosphere_opening_sound_subtitle">הפתיחה מנגנת את הצליל של ערכת הנושא עצמה. דורש הפעלה של צליל פתיחה</string>
+    <string name="atmosphere_moment_sounds_title">צלילי רגעים</string>
+    <string name="atmosphere_moment_sounds_subtitle">רעם אחרי הברק, זיקוקים בחצות. דורש הפעלה של צליל פתיחה</string>
+    <string name="atmosphere_background_sound_title">צליל רקע</string>
+    <string name="atmosphere_background_sound_subtitle">גשם, אש או רוח שקטים בבית. נעצר בטריילרים ובהפעלה</string>
+    <string name="atmosphere_less_flashing_title">פחות הבהובים</string>
+    <string name="atmosphere_less_flashing_subtitle">ברקים וזיקוקים הופכים לזוהר רך</string>
+
+    <string name="atmosphere_greeting_christmas">חג מולד שמח, %1$s</string>
+    <string name="atmosphere_greeting_new_year_eve">ערב ראש השנה, %1$s</string>
+    <string name="atmosphere_greeting_new_year">שנה טובה, %1$s</string>
+    <string name="atmosphere_greeting_spooky">האלווין שמח, %1$s</string>
+    <string name="atmosphere_greeting_lunar_new_year">שנה ירחית טובה, %1$s</string>
+    <string name="atmosphere_greeting_valentines">ולנטיין שמח, %1$s</string>
+    <string name="atmosphere_greeting_easter">פסחא שמח, %1$s</string>
+
+    <string name="atmosphere_about_christmas">שלג, תמונה קרה יותר וברכה</string>
+    <string name="atmosphere_about_new_year">זיקוקים וברכה</string>
+    <string name="atmosphere_about_spooky">ערפל נסחף, עטלפים, תמונה קרה וכהה יותר וברכה</string>
+    <string name="atmosphere_about_lunar_new_year">פנסים עולים, אבק זהב, תמונה חמה יותר וברכה</string>
+    <string name="atmosphere_about_valentines">עלי כותרת של ורדים נופלים, תמונה חמה יותר וברכה</string>
+    <string name="atmosphere_about_easter">עלי שלכת מסתובבים וברכה</string>
+    <string name="atmosphere_about_easter_north">עלי כותרת של פריחת אביב וברכה</string>
+    <string name="atmosphere_about_storm">גשם, ברקים ותמונה כהה וקרה יותר</string>
+    <string name="atmosphere_about_cosy">גחלים עולות ואור אש חם</string>
+    <string name="atmosphere_about_cinema">קרן מקרן עם אבק וגרגר קולנועי עדין</string>
+    <string name="atmosphere_about_sakura">עלי כותרת של דובדבן ותמונה ורודה רכה</string>
+    <string name="atmosphere_about_neon">אורות העיר, גשם קל ותמונה סגולה</string>
+    <string name="atmosphere_try_hint">החזק את OK כדי לנסות בבית למשך %1$d שניות</string>
+</resources>

@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="usenet_title">Usenet</string>
     <string name="stream_test_local_stream">Le dernier flux a été diffusé depuis cet appareil et s’est fermé avec sa lecture&#160;; il n’y a donc aucun serveur à tester.</string>
@@ -51,7 +52,7 @@
     <string name="usenet_diag_range_wait">Attente de requête la plus longue</string>
     <string name="usenet_diag_head_ready">Article de début prêt</string>
     <string name="usenet_diag_tail_ready">Article de fin prêt</string>
-    <string name="usenet_diag_overlap">Certaines tâches se chevauchent. Ces détails ne s’additionnent pas pour donner le total. Le symbole — signifie non mesuré ou non applicable.</string>
+    <string name="usenet_diag_overlap">Certaines tâches se chevauchent. Ces détails ne s\'additionnent pas au total. Le tiret signifie non mesuré ou sans objet.</string>
     <string name="usenet_diag_cache">Démarrage Usenet · Cache</string>
     <string name="usenet_diag_hits">Articles trouvés en cache</string>
     <string name="usenet_diag_nzb_cache">Cache disque NZB</string>
@@ -104,7 +105,6 @@
     <string name="usenet_reason_blank_content">Release vide</string>
     <string name="usenet_reason_timed_out">Ouverture trop longue</string>
     <string name="usenet_reason_playback_failed">Échec de la lecture</string>
-    <!-- Error screen, after the HTTP status line, for a stream the Usenet engine gave up on. -->
     <string name="player_error_usenet_missing_parts">\n\nIl manque des parties de cette release chez votre fournisseur Usenet (supprimées ou téléversement incomplet). Essayez une autre release.</string>
     <string name="player_error_usenet_damaged_parts">\n\nDes parties de cette release sont endommagées chez votre fournisseur Usenet, ou empaquetées d’une manière qui ne permet pas la lecture en streaming. Essayez une autre release.</string>
     <string name="player_error_usenet_provider_login">\n\nVotre fournisseur Usenet a refusé la connexion. Vérifiez le nom d’utilisateur et le mot de passe du fournisseur dans les paramètres Usenet.</string>

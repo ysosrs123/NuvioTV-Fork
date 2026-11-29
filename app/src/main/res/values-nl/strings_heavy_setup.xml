@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assessment_item_addon_load">Add-ons en catalogi</string>
+    <string name="assessment_value_addon_counts">Add-ons %1$d, catalogi %2$d</string>
+    <string name="assessment_value_use_fewer">Gebruik er minder</string>
+    <string name="assessment_grounds_addon_load_fine">Een prima hoeveelheid voor dit apparaat.</string>
+    <string name="assessment_grounds_addon_load_catalogues">Je add-ons laden samen %1$s catalogi. Dat is meer dan een apparaat met %2$s geheugen goed aankan, dus Home laadt traag en Arc kan vastlopen. Verwijder de add-ons die je niet gebruikt; catalogi uitzetten die je nooit opent helpt ook een beetje (Instellingen &gt; Add-ons).</string>
+    <string name="assessment_grounds_addon_load_streams">Elke keer dat je op Afspelen drukt, vraagt Arc %1$d add-ons tegelijk om streams. Op een apparaat met %2$s geheugen is dat meer dan het goed aankan, dus de lijst vult zich traag en Arc kan vastlopen. Zet de add-ons uit die je zelden gebruikt (Instellingen &gt; Add-ons).</string>
+    <string name="assessment_grounds_addon_load_catalogues_app">Je add-ons laden samen %1$s catalogi. Dat is meer dan Nuvio Arc goed in het geheugen kan houden, zelfs op dit apparaat, dus Home laadt traag en Arc kan vastlopen. Verwijder de add-ons die je niet gebruikt; catalogi uitzetten die je nooit opent helpt ook een beetje (Instellingen &gt; Add-ons).</string>
+    <string name="heavy_setup_notice_body_catalogues_app">Je hebt veel aan Nuvio Arc toegevoegd: je add-ons laden samen %1$s catalogi. Dat is meer dan Nuvio Arc goed in het geheugen kan houden, zelfs op een apparaat als dit.</string>
+    <string name="heavy_setup_notice_title">Je apparaat werkt te hard</string>
+    <string name="heavy_setup_notice_body_catalogues">Je hebt veel aan Nuvio Arc toegevoegd: je add-ons laden samen %1$s catalogi. Dit apparaat heeft maar %2$s geheugen, en dat is meer dan het goed aankan.</string>
+    <string name="heavy_setup_notice_body_streams">Elke keer dat je op Afspelen drukt, vraagt Nuvio Arc %1$d add-ons tegelijk om streams. Dit apparaat heeft maar %2$s geheugen, en dat is meer dan het goed aankan.</string>
+    <string name="heavy_setup_notice_effect_catalogues">Daarom kan Home even nodig hebben om te laden, en kan Arc soms vastlopen. Als je de add-ons verwijdert die je niet gebruikt, gaat alles sneller.</string>
+    <string name="heavy_setup_notice_effect_streams">Daarom kan de lijst met streams traag vullen, en kan Arc soms vastlopen. Als je de add-ons uitzet die je zelden gebruikt, gaat alles sneller.</string>
+    <string name="heavy_setup_notice_note">Dit bericht verschijnt maar één keer. Je vindt het terug in Apparaatanalyse.</string>
+    <string name="heavy_setup_notice_show">Laat zien hoe</string>
+    <string name="heavy_setup_notice_ok">OK</string>
+</resources>

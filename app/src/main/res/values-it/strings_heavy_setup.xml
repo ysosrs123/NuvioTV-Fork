@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assessment_item_addon_load">Addon e cataloghi</string>
+    <string name="assessment_value_addon_counts">Addon %1$d, cataloghi %2$d</string>
+    <string name="assessment_value_use_fewer">Usane meno</string>
+    <string name="assessment_grounds_addon_load_fine">Una quantità comoda per questo box.</string>
+    <string name="assessment_grounds_addon_load_catalogues">I tuoi addon caricano in tutto %1$s cataloghi. È più di quanto un box con %2$s di memoria possa gestire comodamente, quindi la Home si carica lentamente e Arc potrebbe bloccarsi. Rimuovi gli addon che non usi; disattivare i cataloghi che non apri mai aiuta anche un po\' (Impostazioni &gt; Addon).</string>
+    <string name="assessment_grounds_addon_load_streams">Ogni volta che premi Riproduci, Arc chiede gli stream a %1$d addon contemporaneamente. Su un box con %2$s di memoria è più di quanto possa gestire comodamente, quindi l\'elenco si riempie lentamente e Arc potrebbe bloccarsi. Disattiva gli addon che usi raramente (Impostazioni &gt; Addon).</string>
+    <string name="assessment_grounds_addon_load_catalogues_app">I tuoi addon caricano in tutto %1$s cataloghi. È più di quanto Nuvio Arc possa tenere comodamente in memoria, anche su questo box, quindi la Home si carica lentamente e Arc potrebbe bloccarsi. Rimuovi gli addon che non usi; disattivare i cataloghi che non apri mai aiuta anche un po\' (Impostazioni &gt; Addon).</string>
+    <string name="heavy_setup_notice_body_catalogues_app">Hai aggiunto molte cose a Nuvio Arc: i tuoi addon caricano in tutto %1$s cataloghi. È più di quanto Nuvio Arc possa tenere comodamente in memoria, anche su un box come questo.</string>
+    <string name="heavy_setup_notice_title">Il tuo box sta faticando troppo</string>
+    <string name="heavy_setup_notice_body_catalogues">Hai aggiunto molte cose a Nuvio Arc: i tuoi addon caricano in tutto %1$s cataloghi. Questo box ha solo %2$s di memoria, ed è più di quanto possa gestire comodamente.</string>
+    <string name="heavy_setup_notice_body_streams">Ogni volta che premi Riproduci, Nuvio Arc chiede gli stream a %1$d addon contemporaneamente. Questo box ha solo %2$s di memoria, ed è più di quanto possa gestire comodamente.</string>
+    <string name="heavy_setup_notice_effect_catalogues">Ecco perché la Home può metterci un po\' a caricarsi e Arc a volte potrebbe bloccarsi. Rimuovere gli addon che non usi renderà tutto più veloce.</string>
+    <string name="heavy_setup_notice_effect_streams">Ecco perché l\'elenco degli stream può riempirsi lentamente e Arc a volte potrebbe bloccarsi. Disattivare gli addon che usi raramente renderà tutto più veloce.</string>
+    <string name="heavy_setup_notice_note">Questo messaggio compare una sola volta. Puoi ritrovarlo in Valutazione del dispositivo.</string>
+    <string name="heavy_setup_notice_show">Mostrami come</string>
+    <string name="heavy_setup_notice_ok">OK</string>
+</resources>

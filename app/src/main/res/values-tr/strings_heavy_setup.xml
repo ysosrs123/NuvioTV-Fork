@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assessment_item_addon_load">Eklentiler ve kataloglar</string>
+    <string name="assessment_value_addon_counts">Eklenti %1$d, katalog %2$d</string>
+    <string name="assessment_value_use_fewer">Daha az kullanın</string>
+    <string name="assessment_grounds_addon_load_fine">Bu cihaz için rahat bir miktar.</string>
+    <string name="assessment_grounds_addon_load_catalogues">Eklentileriniz toplam %1$s katalog yüklüyor. Bu, %2$s belleğe sahip bir cihazın rahatça kaldırabileceğinden fazla; bu yüzden Ana Menü yavaş yükleniyor ve Arc donabiliyor. Kullanmadığınız eklentileri kaldırın; hiç açmadığınız katalogları kapatmak da biraz yardımcı olur (Ayarlar &gt; Eklentiler).</string>
+    <string name="assessment_grounds_addon_load_streams">Oynatmayı her başlattığınızda Arc aynı anda %1$d eklentiden kaynak istiyor. %2$s belleğe sahip bir cihazda bu, rahatça kaldırabileceğinden fazla; bu yüzden liste yavaş doluyor ve Arc donabiliyor. Nadiren kullandığınız eklentileri kapatın (Ayarlar &gt; Eklentiler).</string>
+    <string name="assessment_grounds_addon_load_catalogues_app">Eklentileriniz toplam %1$s katalog yüklüyor. Bu, bu cihazda bile Nuvio Arc\'ın belleğinde rahatça tutabileceğinden fazla; bu yüzden Ana Menü yavaş yükleniyor ve Arc donabiliyor. Kullanmadığınız eklentileri kaldırın; hiç açmadığınız katalogları kapatmak da biraz yardımcı olur (Ayarlar &gt; Eklentiler).</string>
+    <string name="heavy_setup_notice_body_catalogues_app">Nuvio Arc\'a çok şey eklediniz: eklentileriniz toplam %1$s katalog yüklüyor. Bu, bunun gibi bir cihazda bile Nuvio Arc\'ın belleğinde rahatça tutabileceğinden fazla.</string>
+    <string name="heavy_setup_notice_title">Cihazınız çok zorlanıyor</string>
+    <string name="heavy_setup_notice_body_catalogues">Nuvio Arc\'a çok şey eklediniz: eklentileriniz toplam %1$s katalog yüklüyor. Bu cihazda yalnızca %2$s bellek var ve bu, rahatça kaldırabileceğinden fazla.</string>
+    <string name="heavy_setup_notice_body_streams">Oynatmayı her başlattığınızda Nuvio Arc aynı anda %1$d eklentiden kaynak istiyor. Bu cihazda yalnızca %2$s bellek var ve bu, rahatça kaldırabileceğinden fazla.</string>
+    <string name="heavy_setup_notice_effect_catalogues">Bu yüzden Ana Menü\'nün yüklenmesi biraz sürebilir ve Arc zaman zaman donabilir. Kullanmadığınız eklentileri kaldırmak her şeyi hızlandırır.</string>
+    <string name="heavy_setup_notice_effect_streams">Bu yüzden kaynak listesinin dolması uzun sürebilir ve Arc zaman zaman donabilir. Nadiren kullandığınız eklentileri kapatmak her şeyi hızlandırır.</string>
+    <string name="heavy_setup_notice_note">Bu mesaj yalnızca bir kez gösterilir. Cihaz değerlendirmesi bölümünde yeniden bulabilirsiniz.</string>
+    <string name="heavy_setup_notice_show">Bana göster</string>
+    <string name="heavy_setup_notice_ok">Tamam</string>
+</resources>

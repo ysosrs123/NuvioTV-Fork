@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_rate">Bedøm</string>
+    <string name="rating_your_rating">Din bedømmelse</string>
+    <string name="rating_rate_episode">Bedøm episode</string>
+    <string name="rating_rated">Bedømt %1$s/10</string>
+    <string name="rating_value">%1$s ud af 10</string>
+    <string name="rating_syncs_to">Synkroniseres til %1$s</string>
+    <string name="rating_saved">Bedømmelse gemt</string>
+    <string name="rating_removed">Bedømmelse fjernet</string>
+    <string name="rating_failed">Kunne ikke opdatere din bedømmelse på %1$s</string>
+    <string name="rating_remove">Fjern</string>
+    <string name="tracking_ratings_title">Bedømmelser</string>
+    <string name="tracking_ratings_subtitle">Hvor dine bedømmelser gemmes og vises fra</string>
+    <string name="tracking_ratings_dialog_subtitle">Bedøm titler fra deres detaljeside. Dine bedømmelser gemmes hos og vises fra den tjeneste, du vælger.</string>
+    <string name="tracking_ratings_off_description">Skjul knappen Bedøm.</string>
+    <string name="tracking_ratings_simkl_description">Bedøm film og serier. Når du bedømmer en titel, der ikke er på dine Simkl-lister, tilføjes den.</string>
+    <string name="tracking_ratings_mdblist_description">Bedøm film, serier og episoder.</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_rate">Vurder</string>
+    <string name="rating_your_rating">Din vurdering</string>
+    <string name="rating_rate_episode">Vurder episode</string>
+    <string name="rating_rated">Vurdert %1$s/10</string>
+    <string name="rating_value">%1$s av 10</string>
+    <string name="rating_syncs_to">Synkroniseres til %1$s</string>
+    <string name="rating_saved">Vurdering lagret</string>
+    <string name="rating_removed">Vurdering fjernet</string>
+    <string name="rating_failed">Kunne ikke oppdatere vurderingen din på %1$s</string>
+    <string name="rating_remove">Fjern</string>
+    <string name="tracking_ratings_title">Vurderinger</string>
+    <string name="tracking_ratings_subtitle">Hvor vurderingene dine lagres og vises fra</string>
+    <string name="tracking_ratings_dialog_subtitle">Vurder titler fra detaljsiden deres. Vurderingene dine lagres hos og vises fra tjenesten du velger.</string>
+    <string name="tracking_ratings_off_description">Skjul vurderingsknappen.</string>
+    <string name="tracking_ratings_simkl_description">Vurder filmer og serier. Når du vurderer en tittel som ikke er i Simkl-listene dine, legges den til.</string>
+    <string name="tracking_ratings_mdblist_description">Vurder filmer, serier og episoder.</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_rate">Оцени</string>
+    <string name="rating_your_rating">Вашата оценка</string>
+    <string name="rating_rate_episode">Оцени епизода</string>
+    <string name="rating_rated">Оценено с %1$s/10</string>
+    <string name="rating_value">%1$s от 10</string>
+    <string name="rating_syncs_to">Синхронизира се с %1$s</string>
+    <string name="rating_saved">Оценката е запазена</string>
+    <string name="rating_removed">Оценката е премахната</string>
+    <string name="rating_failed">Оценката ви в %1$s не можа да се обнови</string>
+    <string name="rating_remove">Премахване</string>
+    <string name="tracking_ratings_title">Оценки</string>
+    <string name="tracking_ratings_subtitle">Къде се запазват и откъде се показват оценките ви</string>
+    <string name="tracking_ratings_dialog_subtitle">Оценявайте заглавия от страницата им с детайли. Оценките ви се запазват в избраната услуга и се показват от нея.</string>
+    <string name="tracking_ratings_off_description">Скрий бутона за оценка.</string>
+    <string name="tracking_ratings_simkl_description">Оценявайте филми и сериали. Оценено заглавие, което не е в списъците ви в Simkl, се добавя към тях.</string>
+    <string name="tracking_ratings_mdblist_description">Оценявайте филми, сериали и епизоди.</string>
+</resources>

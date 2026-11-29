@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="audio_sync_setting_title">Συγχρονισμός υποτίτλων με τον ήχο</string>
     <string name="audio_sync_setting_description">Ευθυγραμμίζει τους υποτίτλους με τον διάλογο όταν ο Αυτόματος συγχρονισμός δεν βρίσκει αξιόπιστη αντιστοίχιση.</string>
@@ -18,4 +19,5 @@
     <string name="audio_sync_sampling_high_description">Ταχύτερος συγχρονισμός. Ακούει μπροστά περισσότερες σκηνές μέσω πολλών συνδέσεων, συνήθως έως 150 MB ανά τίτλο, και χρησιμοποιεί περισσότερη CPU. Ορισμένοι διακομιστές περιορίζουν τον αριθμό συνδέσεων.</string>
     <string name="licenses_attributions_audio_sync_title">Συγχρονισμός υποτίτλων με τον ήχο</string>
     <string name="licenses_attributions_audio_sync_body">Η ανίχνευση ομιλίας χρησιμοποιεί τα βάρη Silero VAD v5 (MIT, Silero Team). Η προαιρετική αναγνώριση ομιλίας χρησιμοποιεί το sherpa-onnx (Apache-2.0, k2-fsa) και το αγγλικό μοντέλο Zipformer GigaSpeech (Apache-2.0). Οι πλήρεις σημειώσεις περιλαμβάνονται στην εφαρμογή στο licenses/audio_sync_NOTICE.md.</string>
+    <string name="audio_sync_model_needs_memory">Απαιτεί συσκευή με τουλάχιστον 1,5 GB μνήμης. Ο συγχρονισμός λειτουργεί ακόμα με ανίχνευση ομιλίας.</string>
 </resources>

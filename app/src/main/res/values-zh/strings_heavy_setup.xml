@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assessment_item_addon_load">扩展和目录</string>
+    <string name="assessment_value_addon_counts">扩展 %1$d 个，目录 %2$d 个</string>
+    <string name="assessment_value_use_fewer">建议减少</string>
+    <string name="assessment_grounds_addon_load_fine">对这台设备来说数量适中。</string>
+    <string name="assessment_grounds_addon_load_catalogues">您的扩展共加载 %1$s 个目录，超出了 %2$s 内存的设备能轻松应付的范围，因此首页加载缓慢，Arc 也可能卡住。请移除不用的扩展；关闭从不打开的目录也会有一点帮助（设置 &gt; 扩展）。</string>
+    <string name="assessment_grounds_addon_load_streams">每次开始播放时，Arc 都会同时向 %1$d 个扩展请求来源。对于 %2$s 内存的设备，这超出了它能轻松应付的范围，因此列表填充缓慢，Arc 也可能卡住。请关闭很少使用的扩展（设置 &gt; 扩展）。</string>
+    <string name="assessment_grounds_addon_load_catalogues_app">您的扩展共加载 %1$s 个目录，即使在这台设备上，也超出了 Nuvio Arc 能在内存中轻松容纳的范围，因此首页加载缓慢，Arc 也可能卡住。请移除不用的扩展；关闭从不打开的目录也会有一点帮助（设置 &gt; 扩展）。</string>
+    <string name="heavy_setup_notice_body_catalogues_app">您在 Nuvio Arc 中添加了很多内容：您的扩展共加载 %1$s 个目录。即使在这样的设备上，这也超出了 Nuvio Arc 能在内存中轻松容纳的范围。</string>
+    <string name="heavy_setup_notice_title">您的设备负担过重</string>
+    <string name="heavy_setup_notice_body_catalogues">您在 Nuvio Arc 中添加了很多内容：您的扩展共加载 %1$s 个目录。这台设备只有 %2$s 内存，超出了它能轻松应付的范围。</string>
+    <string name="heavy_setup_notice_body_streams">每次开始播放时，Nuvio Arc 都会同时向 %1$d 个扩展请求来源。这台设备只有 %2$s 内存，超出了它能轻松应付的范围。</string>
+    <string name="heavy_setup_notice_effect_catalogues">因此首页可能加载较慢，Arc 有时也可能卡住。移除不用的扩展会让一切更快。</string>
+    <string name="heavy_setup_notice_effect_streams">因此来源列表可能填充较慢，Arc 有时也可能卡住。关闭很少使用的扩展会让一切更快。</string>
+    <string name="heavy_setup_notice_note">此消息只显示一次。之后可在“设备评估”中再次找到。</string>
+    <string name="heavy_setup_notice_show">查看方法</string>
+    <string name="heavy_setup_notice_ok">确定</string>
+</resources>

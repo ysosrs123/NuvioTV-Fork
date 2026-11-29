@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="atmosphere_title">Suasana</string>
+    <string name="atmosphere_subtitle">Efek musiman dan suasana di Beranda, Siapa yang menonton? dan intro, untuk profil ini</string>
+    <string name="atmosphere_subtitle_home">Efek musiman dan suasana di Beranda, untuk profil ini</string>
+    <string name="atmosphere_off_hint">Pilih tema untuk menyalakan Suasana</string>
+    <string name="atmosphere_mode_off">Nonaktif</string>
+    <string name="atmosphere_mode_special_days">Pada hari istimewa</string>
+    <string name="atmosphere_mode_always">Selalu</string>
+    <string name="atmosphere_group_special_days">Hari istimewa</string>
+    <string name="atmosphere_group_any_time">Kapan saja</string>
+
+    <string name="atmosphere_theme_christmas">Natal</string>
+    <string name="atmosphere_theme_new_year">Tahun Baru</string>
+    <string name="atmosphere_theme_spooky">Halloween</string>
+    <string name="atmosphere_theme_lunar_new_year">Tahun Baru Imlek</string>
+    <string name="atmosphere_theme_valentines">Hari Valentine</string>
+    <string name="atmosphere_theme_easter">Paskah dan musim gugur</string>
+    <string name="atmosphere_theme_storm">Badai</string>
+    <string name="atmosphere_theme_cosy">Hangat</string>
+    <string name="atmosphere_theme_cinema">Malam bioskop</string>
+    <string name="atmosphere_theme_sakura">Sakura</string>
+    <string name="atmosphere_theme_neon">Neon City</string>
+
+    <string name="atmosphere_when_christmas">1 sampai 26 Desember</string>
+    <string name="atmosphere_when_new_year">31 Desember dan 1 Januari</string>
+    <string name="atmosphere_when_spooky">24 sampai 31 Oktober</string>
+    <string name="atmosphere_when_lunar_new_year">Dari malam sebelumnya sampai Festival Lampion</string>
+    <string name="atmosphere_when_valentines">13 dan 14 Februari</string>
+    <string name="atmosphere_when_easter">Akhir pekan panjang Paskah</string>
+
+    <string name="atmosphere_amount_title">Jumlah efek</string>
+    <string name="atmosphere_amount_subtitle">Lebih banyak tidak pernah melebihi yang sanggup ditangani perangkat ini dengan lancar</string>
+    <string name="atmosphere_amount_less">Lebih sedikit</string>
+    <string name="atmosphere_amount_normal">Normal</string>
+    <string name="atmosphere_amount_more">Lebih banyak</string>
+
+    <string name="atmosphere_greeting_title">Sapaan</string>
+    <string name="atmosphere_greeting_subtitle">Satu baris di atas judul di Beranda pada hari istimewa</string>
+    <string name="atmosphere_decorations_title">Dekorasi avatar</string>
+    <string name="atmosphere_decorations_subtitle">Topi dan sentuhan lain di avatar profil ini di Siapa yang menonton? Efek di layar itu mengikuti profil yang terakhir digunakan</string>
+    <string name="atmosphere_opening_sound_title">Suara pembuka tema</string>
+    <string name="atmosphere_opening_sound_subtitle">Intro memutar suara khas tema. Perlu Suara pembuka aktif</string>
+    <string name="atmosphere_moment_sounds_title">Suara momen</string>
+    <string name="atmosphere_moment_sounds_subtitle">Guntur setelah petir, kembang api saat tengah malam. Perlu Suara pembuka aktif</string>
+    <string name="atmosphere_background_sound_title">Suara latar</string>
+    <string name="atmosphere_background_sound_subtitle">Hujan, api, atau angin yang tenang di Beranda. Berhenti saat trailer dan pemutaran</string>
+    <string name="atmosphere_less_flashing_title">Kurangi kedipan</string>
+    <string name="atmosphere_less_flashing_subtitle">Petir dan kembang api menjadi cahaya lembut</string>
+
+    <string name="atmosphere_greeting_christmas">Selamat Natal, %1$s</string>
+    <string name="atmosphere_greeting_new_year_eve">Malam Tahun Baru, %1$s</string>
+    <string name="atmosphere_greeting_new_year">Selamat Tahun Baru, %1$s</string>
+    <string name="atmosphere_greeting_spooky">Selamat Halloween, %1$s</string>
+    <string name="atmosphere_greeting_lunar_new_year">Selamat Tahun Baru Imlek, %1$s</string>
+    <string name="atmosphere_greeting_valentines">Selamat Hari Valentine, %1$s</string>
+    <string name="atmosphere_greeting_easter">Selamat Paskah, %1$s</string>
+
+    <string name="atmosphere_about_christmas">Salju, tampilan lebih dingin, dan sapaan</string>
+    <string name="atmosphere_about_new_year">Kembang api dan sapaan</string>
+    <string name="atmosphere_about_spooky">Kabut melayang, kelelawar, tampilan lebih dingin dan gelap, dan sapaan</string>
+    <string name="atmosphere_about_lunar_new_year">Lentera naik, debu emas, tampilan lebih hangat, dan sapaan</string>
+    <string name="atmosphere_about_valentines">Kelopak mawar berjatuhan, tampilan lebih hangat, dan sapaan</string>
+    <string name="atmosphere_about_easter">Daun musim gugur berguguran dan sapaan</string>
+    <string name="atmosphere_about_easter_north">Kelopak bunga musim semi dan sapaan</string>
+    <string name="atmosphere_about_storm">Hujan, petir, dan tampilan lebih gelap dan dingin</string>
+    <string name="atmosphere_about_cosy">Bara api naik dan cahaya api hangat</string>
+    <string name="atmosphere_about_cinema">Sinar proyektor dengan debu dan butiran film halus</string>
+    <string name="atmosphere_about_sakura">Kelopak bunga sakura dan tampilan merah muda lembut</string>
+    <string name="atmosphere_about_neon">Lampu kota, hujan ringan, dan tampilan ungu</string>
+    <string name="atmosphere_try_hint">Tahan OK untuk mencobanya di Beranda selama %1$d detik</string>
+</resources>

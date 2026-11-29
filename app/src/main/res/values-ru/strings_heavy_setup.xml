@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assessment_item_addon_load">Аддоны и каталоги</string>
+    <string name="assessment_value_addon_counts">Аддоны: %1$d, каталоги: %2$d</string>
+    <string name="assessment_value_use_fewer">Используйте меньше</string>
+    <string name="assessment_grounds_addon_load_fine">Комфортный объём для этого устройства.</string>
+    <string name="assessment_grounds_addon_load_catalogues">Ваши аддоны вместе загружают каталогов: %1$s. Это больше, чем устройство с %2$s памяти может спокойно потянуть, поэтому Главная загружается медленно, а Arc может зависать. Удалите аддоны, которыми не пользуетесь; немного поможет и отключение каталогов, которые вы никогда не открываете (Настройки &gt; Аддоны).</string>
+    <string name="assessment_grounds_addon_load_streams">Каждый раз, когда вы запускаете воспроизведение, Arc одновременно запрашивает потоки у всех аддонов (%1$d). На устройстве с %2$s памяти это больше, чем оно может спокойно потянуть, поэтому список заполняется медленно, а Arc может зависать. Отключите аддоны, которыми пользуетесь редко (Настройки &gt; Аддоны).</string>
+    <string name="assessment_grounds_addon_load_catalogues_app">Ваши аддоны вместе загружают каталогов: %1$s. Это больше, чем Nuvio Arc может спокойно держать в памяти, даже на этом устройстве, поэтому Главная загружается медленно, а Arc может зависать. Удалите аддоны, которыми не пользуетесь; немного поможет и отключение каталогов, которые вы никогда не открываете (Настройки &gt; Аддоны).</string>
+    <string name="heavy_setup_notice_body_catalogues_app">Вы добавили в Nuvio Arc очень многое: ваши аддоны вместе загружают каталогов: %1$s. Это больше, чем Nuvio Arc может спокойно держать в памяти, даже на таком устройстве, как это.</string>
+    <string name="heavy_setup_notice_title">Вашему устройству тяжело</string>
+    <string name="heavy_setup_notice_body_catalogues">Вы добавили в Nuvio Arc очень многое: ваши аддоны вместе загружают каталогов: %1$s. У этого устройства всего %2$s памяти, и это больше, чем оно может спокойно потянуть.</string>
+    <string name="heavy_setup_notice_body_streams">Каждый раз, когда вы запускаете воспроизведение, Nuvio Arc одновременно запрашивает потоки у всех аддонов (%1$d). У этого устройства всего %2$s памяти, и это больше, чем оно может спокойно потянуть.</string>
+    <string name="heavy_setup_notice_effect_catalogues">Поэтому Главная может долго загружаться, а Arc иногда зависать. Удалите аддоны, которыми не пользуетесь, и всё станет быстрее.</string>
+    <string name="heavy_setup_notice_effect_streams">Поэтому список потоков может долго заполняться, а Arc иногда зависать. Отключите аддоны, которыми редко пользуетесь, и всё станет быстрее.</string>
+    <string name="heavy_setup_notice_note">Это сообщение показывается только один раз. Его можно снова найти в разделе «Оценка устройства».</string>
+    <string name="heavy_setup_notice_show">Показать как</string>
+    <string name="heavy_setup_notice_ok">OK</string>
+</resources>

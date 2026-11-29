@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_controls_hide">Ocultar controles tras</string>
+    <string name="playback_controls_hide_sub">Cuánto tiempo siguen en pantalla los controles del reproductor tras la última pulsación de un botón.</string>
+    <string name="playback_skip_bar">Mostrar la barra al avanzar o retroceder</string>
+    <string name="playback_skip_bar_sub">Muestra la barra de progreso y las miniaturas un momento cuando avanzas o retrocedes. Desactívalo para hacerlo sin nada en pantalla. Si mantienes pulsado el botón, la barra se sigue mostrando.</string>
+    <string name="playback_controls_hide_seconds">%1$d s</string>
+</resources>

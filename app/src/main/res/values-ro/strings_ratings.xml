@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_rate">Evaluează</string>
+    <string name="rating_your_rating">Evaluarea ta</string>
+    <string name="rating_rate_episode">Evaluează episodul</string>
+    <string name="rating_rated">Evaluat cu %1$s/10</string>
+    <string name="rating_value">%1$s din 10</string>
+    <string name="rating_syncs_to">Se sincronizează cu %1$s</string>
+    <string name="rating_saved">Evaluare salvată</string>
+    <string name="rating_removed">Evaluare eliminată</string>
+    <string name="rating_failed">Evaluarea ta nu a putut fi actualizată pe %1$s</string>
+    <string name="rating_remove">Elimină</string>
+    <string name="tracking_ratings_title">Evaluări</string>
+    <string name="tracking_ratings_subtitle">Unde se salvează evaluările tale și de unde se afișează</string>
+    <string name="tracking_ratings_dialog_subtitle">Evaluează titlurile de pe pagina lor de detalii. Evaluările tale se salvează în serviciul ales și se afișează de acolo.</string>
+    <string name="tracking_ratings_off_description">Ascunde butonul de evaluare.</string>
+    <string name="tracking_ratings_simkl_description">Evaluează filme și seriale. Evaluarea unui titlu care nu e în listele tale Simkl îl adaugă în ele.</string>
+    <string name="tracking_ratings_mdblist_description">Evaluează filme, seriale și episoade.</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assessment_item_addon_load">Addons og kataloger</string>
+    <string name="assessment_value_addon_counts">Addons %1$d, kataloger %2$d</string>
+    <string name="assessment_value_use_fewer">Brug færre</string>
+    <string name="assessment_grounds_addon_load_fine">En passende mængde for denne boks.</string>
+    <string name="assessment_grounds_addon_load_catalogues">Dine addons indlæser tilsammen %1$s kataloger. Det er mere, end en boks med %2$s hukommelse kan klare uden besvær, så Hjem indlæses langsomt, og Arc kan fryse. Fjern de addons, du ikke bruger; det hjælper også lidt at slå kataloger fra, som du aldrig åbner (Indstillinger &gt; Addons).</string>
+    <string name="assessment_grounds_addon_load_streams">Hver gang du trykker Afspil, beder Arc %1$d addons om streams på én gang. På en boks med %2$s hukommelse er det mere, end den kan klare uden besvær, så listen fyldes langsomt, og Arc kan fryse. Slå de addons fra, du sjældent bruger (Indstillinger &gt; Addons).</string>
+    <string name="assessment_grounds_addon_load_catalogues_app">Dine addons indlæser tilsammen %1$s kataloger. Det er mere, end Nuvio Arc kan holde i hukommelsen uden besvær, selv på denne boks, så Hjem indlæses langsomt, og Arc kan fryse. Fjern de addons, du ikke bruger; det hjælper også lidt at slå kataloger fra, som du aldrig åbner (Indstillinger &gt; Addons).</string>
+    <string name="heavy_setup_notice_body_catalogues_app">Du har tilføjet meget til Nuvio Arc: dine addons indlæser tilsammen %1$s kataloger. Det er mere, end Nuvio Arc kan holde i hukommelsen uden besvær, selv på en boks som denne.</string>
+    <string name="heavy_setup_notice_title">Din boks har for meget at lave</string>
+    <string name="heavy_setup_notice_body_catalogues">Du har tilføjet meget til Nuvio Arc: dine addons indlæser tilsammen %1$s kataloger. Denne boks har kun %2$s hukommelse, og det er mere, end den kan klare uden besvær.</string>
+    <string name="heavy_setup_notice_body_streams">Hver gang du trykker Afspil, beder Nuvio Arc %1$d addons om streams på én gang. Denne boks har kun %2$s hukommelse, og det er mere, end den kan klare uden besvær.</string>
+    <string name="heavy_setup_notice_effect_catalogues">Derfor kan Hjem være længe om at indlæse, og Arc kan nogle gange fryse. Hvis du fjerner de addons, du ikke bruger, bliver alt hurtigere.</string>
+    <string name="heavy_setup_notice_effect_streams">Derfor kan listen over streams være længe om at blive fyldt, og Arc kan nogle gange fryse. Hvis du slår de addons fra, du sjældent bruger, bliver alt hurtigere.</string>
+    <string name="heavy_setup_notice_note">Denne besked vises kun én gang. Du kan finde den igen under Enhedsvurdering.</string>
+    <string name="heavy_setup_notice_show">Vis mig hvordan</string>
+    <string name="heavy_setup_notice_ok">OK</string>
+</resources>

@@ -19,4 +19,5 @@
     <string name="audio_sync_sampling_high_description">Sincronização mais rápida. Analisa antecipadamente mais cenas através de várias ligações, normalmente até 150 MB por título, e consome mais CPU. Alguns servidores limitam o número de ligações permitidas.</string>
     <string name="licenses_attributions_audio_sync_title">Sincronização de legendas por áudio</string>
     <string name="licenses_attributions_audio_sync_body">A deteção de voz utiliza os pesos do Silero VAD v5 (MIT, Silero Team). O reconhecimento de voz opcional utiliza o sherpa-onnx (Apache-2.0, k2-fsa) e o respetivo modelo Zipformer GigaSpeech English (Apache-2.0). Os avisos completos acompanham a aplicação em licenses/audio_sync_NOTICE.md.</string>
+    <string name="audio_sync_model_needs_memory">Requer um dispositivo com pelo menos 1,5 GB de memória. A sincronização continua a funcionar com deteção de voz.</string>
 </resources>

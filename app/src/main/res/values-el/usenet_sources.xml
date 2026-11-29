@@ -1,8 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="usenet_sources_title">Ενσωματωμένες πηγές Usenet</string>
     <string name="usenet_builtin_enabled">Αναζήτηση στους ενσωματωμένους indexers</string>
     <string name="usenet_builtin_description">Εύρεση NZB και άμεση αναπαραγωγή τους με τους παρόχους σας. Τα διαπιστευτήρια παραμένουν σε αυτή τη συσκευή, σε αυτό το προφίλ.</string>
-    <string name="usenet_notice_body">Το Nuvio συνδέεται απευθείας με τους indexers και τους παρόχους Usenet σας από αυτή τη συσκευή, με τους δικούς σας λογαριασμούς. Τίποτα δεν περνά από διακομιστή Nuvio ή κοινόχρηστο διακομιστή.\n\n• Οι indexers και οι πάροχοι σας βλέπουν τη διεύθυνση IP αυτής της συσκευής, όπως και με κάθε άλλη εφαρμογή που χρησιμοποιείτε στο σπίτι.\n• Τα κλειδιά API και τα στοιχεία σύνδεσης παραμένουν σε αυτή τη συσκευή, σε αυτό το προφίλ.\n• Κάθε αναζήτηση καταναλώνει API hits σε κάθε ενεργό indexer. Για indexers με χαμηλά όρια, δώστε τους χαμηλότερη προτεραιότητα και ενεργοποιήστε την αναζήτηση χαμηλότερων προτεραιοτήτων μόνο ως εφεδρική.\n• Κάθε indexer και πάροχος εξακολουθεί να εφαρμόζει τους δικούς του κανόνες και όρια.</string>
+    <string name="usenet_notice_body">Αυτή η συσκευή συνδέεται απευθείας με τους indexers και τους παρόχους Usenet σας, με τους δικούς σας λογαριασμούς. Τίποτα δεν περνά από κοινόχρηστο διακομιστή.\n\n• Οι indexers και οι πάροχοί σας βλέπουν τη διεύθυνση IP αυτής της συσκευής, όπως κάθε άλλη εφαρμογή που χρησιμοποιείτε στο σπίτι.\n• Τα κλειδιά API και τα στοιχεία σύνδεσης μένουν σε αυτή τη συσκευή, σε αυτό το προφίλ.\n• Κάθε αναζήτηση καταναλώνει κλήσεις API σε κάθε ενεργό indexer. Στους indexers με χαμηλά όρια δώστε χαμηλότερη προτεραιότητα και ενεργοποιήστε την Αναζήτηση χαμηλότερων προτεραιοτήτων μόνο εφεδρικά.\n• Κάθε indexer και πάροχος εξακολουθεί να εφαρμόζει τους δικούς του κανόνες και όρια.</string>
     <string name="usenet_notice_turn_on">Ενεργοποίηση</string>
     <string name="usenet_add_provider">Προσθήκη πάροχου NNTP</string>
     <string name="usenet_add_indexer">Προσθήκη indexer Newznab</string>
@@ -30,9 +31,9 @@
     <string name="usenet_indexer_results_description">Αποτελέσματα που λαμβάνονται ανά ερώτημα, εκτός αν ένας indexer παρακάμπτει αυτή τη ρύθμιση. Κάθε σελίδα κοστίζει ένα αίτημα API. Το Αυτόματο ακολουθεί τα Μέγιστα αποτελέσματα όταν είναι πάνω από 200, έως 1000.</string>
     <string name="usenet_result_limit_description">Συνολικά αποτελέσματα που εμφανίζονται από όλους τους indexers μετά το φιλτράρισμα και την ταξινόμηση. Δεν αλλάζει ένα ρητό όριο λήψης.</string>
     <string name="usenet_fetch_limit">Όριο λήψης</string>
-    <string name="usenet_fetch_limit_description">Αποτελέσματα που λαμβάνονται ανά ερώτημα από αυτόν τον indexer πριν το φιλτράρισμα. Το Απεριόριστο διαβάζει κάθε διαθέσιμη σελίδα και μπορεί να διαρκέσει περισσότερο και να καταναλώσει περισσότερα αιτήματα API. Το Hydra μετράει ως ένας indexer.</string>
+    <string name="usenet_fetch_limit_description">Αποτελέσματα που ανακτώνται ανά ερώτημα από αυτόν τον indexer πριν από το φιλτράρισμα, έως 1000. Περισσότερα αποτελέσματα αργούν περισσότερο και καταναλώνουν περισσότερα αιτήματα API. Το Hydra μετρά ως ένας indexer.</string>
     <string name="usenet_fetch_default">Χρήση καθολικής ρύθμισης</string>
-    <string name="usenet_fetch_unlimited">Απεριόριστο</string>
+    <string name="usenet_fetch_unlimited">Έως 1000</string>
     <string name="usenet_indexer_results_auto">Αυτόματο (%1$d)</string>
     <string name="usenet_no_limit">Χωρίς όριο</string>
     <string name="usenet_exclude_low_quality">Εξαίρεση κυκλοφοριών CAM, telesync και screener</string>
@@ -65,7 +66,7 @@
     <string name="usenet_indexer_fallback_description">Ανενεργό: αναζητούνται όλοι οι indexers. Ενεργό: οι indexers χαμηλότερης προτεραιότητας αναζητούνται μόνο όταν οι υψηλότεροι δεν βρίσκουν τίποτα, εξοικονομώντας API hits.</string>
     <string name="usenet_hide_duplicates">Απόκρυψη επαναλαμβανόμενων κυκλοφοριών</string>
     <string name="usenet_show_release_names">Εμφάνιση ονομάτων κυκλοφοριών</string>
-    <string name="usenet_show_release_names_description">Εμφάνιση του ονόματος κυκλοφορίας κάθε αποτελέσματος πάνω από τις λεπτομέρειές του. Αν είναι κρυφό, οι λεπτομέρειες τελειώνουν με το release group.</string>
+    <string name="usenet_show_release_names_description">Εμφανίζει το όνομα κυκλοφορίας κάθε αποτελέσματος πάνω από τις λεπτομέρειές του. Όταν είναι κρυφό, το release group μπαίνει στο τέλος των λεπτομερειών.</string>
     <string name="usenet_hide_duplicates_description">Εμφάνιση μία φορά μιας κυκλοφορίας που βρήκαν πολλοί indexers, από τον indexer με την υψηλότερη προτεραιότητα.</string>
     <string name="usenet_provider_test">Δοκιμή πάροχου</string>
     <string name="usenet_provider_test_running">Σύνδεση με τον πάροχο…</string>
@@ -130,9 +131,9 @@
     <string name="usenet_sources_save_error">Δεν ήταν δυνατή η φόρτωση ή αποθήκευση των πηγών Usenet. Ελέγξτε τον χώρο αποθήκευσης της συσκευής και δοκιμάστε ξανά.</string>
     <string name="usenet_user_agent">User-Agent</string>
     <string name="usenet_search_user_agent">User-Agent αναζήτησης/API</string>
-    <string name="usenet_search_user_agent_description">Πώς συστήνεται το Nuvio στις αναζητήσεις indexers, τους ελέγχους δυνατοτήτων και τις δοκιμές σύνδεσης. Αλλάξτε το μόνο αν κάποιος indexer ζητά διαφορετικό.</string>
+    <string name="usenet_search_user_agent_description">Το όνομα που στέλνεται με τις αναζητήσεις στους indexers, τους ελέγχους δυνατοτήτων και τις δοκιμές σύνδεσης. Αλλάξτε το μόνο αν ένας indexer ζητά διαφορετικό.</string>
     <string name="usenet_download_user_agent">User-Agent λήψης NZB</string>
-    <string name="usenet_download_user_agent_description">Πώς συστήνεται το Nuvio κατά τη λήψη NZB (grabs). Το User-Agent του ίδιου του πρόσθετου έχει προτεραιότητα. Αλλάξτε το μόνο αν κάποιος indexer ζητά διαφορετικό.</string>
+    <string name="usenet_download_user_agent_description">Το όνομα που στέλνεται κατά τη λήψη NZB (grabs). Το δικό του User-Agent ενός πρόσθετου έχει προτεραιότητα. Αλλάξτε το μόνο αν ένας indexer ζητά διαφορετικό.</string>
     <string name="usenet_user_agent_default">%1$s (προεπιλογή)</string>
     <string name="usenet_user_agent_invalid">Χρησιμοποιήστε απλό κείμενο σε μία γραμμή, έως 256 χαρακτήρες.</string>
     <string name="usenet_user_agent_reset">Επαναφορά στην προεπιλογή</string>
@@ -141,12 +142,12 @@
     <string name="usenet_section_none">Δεν έχει προστεθεί κανένα</string>
     <string name="usenet_section_enabled_count">%1$s, %2$d ενεργά</string>
     <plurals name="usenet_providers_count">
-      <item quantity="one">%d πάροχος</item>
-      <item quantity="other">%d πάροχοι</item>
+        <item quantity="one">%d πάροχος</item>
+        <item quantity="other">%d πάροχοι</item>
     </plurals>
     <plurals name="usenet_indexers_count">
-      <item quantity="one">%d indexer</item>
-      <item quantity="other">%d indexers</item>
+        <item quantity="one">%d indexer</item>
+        <item quantity="other">%d indexers</item>
     </plurals>
     <string name="usenet_progressive_results">Εμφάνιση αποτελεσμάτων καθώς απαντά κάθε indexer</string>
     <string name="usenet_progressive_results_description">Ανενεργό: η λίστα εμφανίζεται μόλις απαντήσουν όλοι οι indexers ή μετά από 5 δευτερόλεπτα αν κάποιος αργεί και συμπληρώνεται από εκεί και πέρα. Ενεργό: μεγαλώνει και αναδιατάσσεται καθώς απαντά κάθε indexer.</string>
@@ -174,8 +175,8 @@
     <string name="usenet_stats_paused">%d σε παύση</string>
     <string name="usenet_stats_with_results">Αναζητήσεις με αποτελέσματα</string>
     <plurals name="usenet_stats_releases_average">
-      <item quantity="one">%1$d%% · %2$d κυκλοφορία κατά μέσο όρο</item>
-      <item quantity="other">%1$d%% · %2$d κυκλοφορίες κατά μέσο όρο</item>
+        <item quantity="one">%1$d%% · %2$d κυκλοφορία κατά μέσο όρο</item>
+        <item quantity="other">%1$d%% · %2$d κυκλοφορίες κατά μέσο όρο</item>
     </plurals>
     <string name="usenet_stats_requests">Αιτήματα API</string>
     <string name="usenet_stats_with_today">%1$d · %2$d σήμερα</string>
@@ -200,4 +201,5 @@
     <string name="usenet_stats_first_byte">Πρώτο byte</string>
     <string name="usenet_stats_sessions">Συνεδρίες</string>
     <string name="usenet_stats_sessions_failed">%1$d (%2$d δεν άνοιξαν)</string>
+    <string name="usenet_sources_unreadable">Δεν ήταν δυνατή η ανάγνωση των αποθηκευμένων παρόχων και indexers Usenet σε αυτή τη συσκευή. Εισαγάγετέ τους ξανά.</string>
 </resources>

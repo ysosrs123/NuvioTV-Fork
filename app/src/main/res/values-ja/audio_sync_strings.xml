@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_sync_setting_title">字幕を音声に同期</string>
+    <string name="audio_sync_setting_description">自動同期で確実な一致が見つからないとき、字幕をセリフに合わせます。</string>
+    <string name="audio_sync_model_title">英語音声モデル(%1$d MB)</string>
+    <string name="audio_sync_model_description">任意。英語の音声を認識して外部の英語字幕と照合し、より速く正確に同期します。CPUとメモリの使用量が増えます。</string>
+    <string name="audio_sync_model_downloading">ダウンロード中… %1$d%%</string>
+    <string name="audio_sync_model_ready">ダウンロード済み。再生が重い場合は削除すると、音声検出だけで同期します。</string>
+    <string name="audio_sync_model_failed">ダウンロードに失敗しました。選択すると再試行します。音声検出は引き続き使えます。</string>
+    <string name="audio_sync_model_download">ダウンロード</string>
+    <string name="audio_sync_model_delete">削除</string>
+    <string name="audio_sync_sampling_title">音声サンプリング</string>
+    <string name="audio_sync_sampling_description">再生より先にセリフを聞き取り、同期を早く見つけます。</string>
+    <string name="audio_sync_sampling_off">オフ</string>
+    <string name="audio_sync_sampling_low">低</string>
+    <string name="audio_sync_sampling_high">高</string>
+    <string name="audio_sync_sampling_off_description">再生中の部分だけを聞き取るため、同期に時間がかかります。mpvプレーヤーでは動作しません。</string>
+    <string name="audio_sync_sampling_low_description">追加の接続1本で、先のいくつかのセリフ場面を聞き取ります。1作品あたり最大75 MB。従量制ネットワークでは「高」の代わりにも使われます。</string>
+    <string name="audio_sync_sampling_high_description">最も速い同期。複数の接続で先の場面を多く聞き取ります。通常1作品あたり最大150 MBで、CPU使用量が増えます。接続数を制限するサーバーもあります。</string>
+    <string name="licenses_attributions_audio_sync_title">音声による字幕同期</string>
+    <string name="licenses_attributions_audio_sync_body">音声検出にはSilero VAD v5の重み(MIT、Silero Team)を使用しています。任意の音声認識にはsherpa-onnx(Apache-2.0、k2-fsa)とZipformer GigaSpeech英語モデル(Apache-2.0)を使用しています。完全な表記はアプリ内のlicenses/audio_sync_NOTICE.mdに含まれています。</string>
+    <string name="audio_sync_model_needs_memory">メモリ1.5 GB以上のデバイスが必要です。同期は音声検出で引き続き使えます。</string>
+</resources>

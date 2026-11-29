@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="atmosphere_title">Atmosféra</string>
+    <string name="atmosphere_subtitle">Sezónne a náladové efekty na obrazovke Domov, Kto sleduje? a v úvode, pre tento profil</string>
+    <string name="atmosphere_subtitle_home">Sezónne a náladové efekty na obrazovke Domov, pre tento profil</string>
+    <string name="atmosphere_off_hint">Vyberte motív a Atmosféra sa zapne</string>
+    <string name="atmosphere_mode_off">Vypnuté</string>
+    <string name="atmosphere_mode_special_days">V osobitné dni</string>
+    <string name="atmosphere_mode_always">Vždy</string>
+    <string name="atmosphere_group_special_days">Osobitné dni</string>
+    <string name="atmosphere_group_any_time">Kedykoľvek</string>
+
+    <string name="atmosphere_theme_christmas">Vianoce</string>
+    <string name="atmosphere_theme_new_year">Nový rok</string>
+    <string name="atmosphere_theme_spooky">Halloween</string>
+    <string name="atmosphere_theme_lunar_new_year">Lunárny Nový rok</string>
+    <string name="atmosphere_theme_valentines">Valentín</string>
+    <string name="atmosphere_theme_easter">Veľká noc a jeseň</string>
+    <string name="atmosphere_theme_storm">Búrka</string>
+    <string name="atmosphere_theme_cosy">Útulný</string>
+    <string name="atmosphere_theme_cinema">Filmový večer</string>
+    <string name="atmosphere_theme_sakura">Sakura</string>
+    <string name="atmosphere_theme_neon">Neon City</string>
+
+    <string name="atmosphere_when_christmas">Od 1. do 26. decembra</string>
+    <string name="atmosphere_when_new_year">31. decembra a 1. januára</string>
+    <string name="atmosphere_when_spooky">Od 24. do 31. októbra</string>
+    <string name="atmosphere_when_lunar_new_year">Od predvečera po Sviatok lampiónov</string>
+    <string name="atmosphere_when_valentines">13. a 14. februára</string>
+    <string name="atmosphere_when_easter">Veľkonočný víkend</string>
+
+    <string name="atmosphere_amount_title">Množstvo efektov</string>
+    <string name="atmosphere_amount_subtitle">Viac nikdy nepresiahne to, čo toto zariadenie zvláda plynulo</string>
+    <string name="atmosphere_amount_less">Menej</string>
+    <string name="atmosphere_amount_normal">Normálne</string>
+    <string name="atmosphere_amount_more">Viac</string>
+
+    <string name="atmosphere_greeting_title">Pozdrav</string>
+    <string name="atmosphere_greeting_subtitle">Riadok nad názvom na obrazovke Domov v osobitné dni</string>
+    <string name="atmosphere_decorations_title">Dekorácie avatarov</string>
+    <string name="atmosphere_decorations_subtitle">Čiapky a ďalšie detaily na avatare tohto profilu v Kto sleduje? Efekty na tejto obrazovke sa riadia naposledy použitým profilom</string>
+    <string name="atmosphere_opening_sound_title">Zvuk otvorenia</string>
+    <string name="atmosphere_opening_sound_subtitle">Úvod prehrá vlastný zvuk motívu. Vyžaduje zapnutý Úvodný zvuk</string>
+    <string name="atmosphere_moment_sounds_title">Zvuky okamihov</string>
+    <string name="atmosphere_moment_sounds_subtitle">Hrom po blesku, ohňostroj o polnoci. Vyžaduje zapnutý Úvodný zvuk</string>
+    <string name="atmosphere_background_sound_title">Zvuk na pozadí</string>
+    <string name="atmosphere_background_sound_subtitle">Tichý dážď, oheň alebo vietor na obrazovke Domov. Zastaví sa pri ukážkach a prehrávaní</string>
+    <string name="atmosphere_less_flashing_title">Menej blikania</string>
+    <string name="atmosphere_less_flashing_subtitle">Blesky a ohňostroj sa zmenia na jemnú žiaru</string>
+
+    <string name="atmosphere_greeting_christmas">Veselé Vianoce, %1$s</string>
+    <string name="atmosphere_greeting_new_year_eve">Silvester, %1$s</string>
+    <string name="atmosphere_greeting_new_year">Šťastný nový rok, %1$s</string>
+    <string name="atmosphere_greeting_spooky">Veselé Halloween, %1$s</string>
+    <string name="atmosphere_greeting_lunar_new_year">Šťastný lunárny Nový rok, %1$s</string>
+    <string name="atmosphere_greeting_valentines">Šťastný Valentín, %1$s</string>
+    <string name="atmosphere_greeting_easter">Veselú Veľkú noc, %1$s</string>
+
+    <string name="atmosphere_about_christmas">Sneh, chladnejší obraz a pozdrav</string>
+    <string name="atmosphere_about_new_year">Ohňostroj a pozdrav</string>
+    <string name="atmosphere_about_spooky">Plynúca hmla, netopiere, chladnejší a tmavší obraz a pozdrav</string>
+    <string name="atmosphere_about_lunar_new_year">Stúpajúce lampióny, zlatý prach, teplejší obraz a pozdrav</string>
+    <string name="atmosphere_about_valentines">Padajúce lupene ruží, teplejší obraz a pozdrav</string>
+    <string name="atmosphere_about_easter">Víriace jesenné lístie a pozdrav</string>
+    <string name="atmosphere_about_easter_north">Lupene jarných kvetov a pozdrav</string>
+    <string name="atmosphere_about_storm">Dážď, blesky a tmavší, chladnejší obraz</string>
+    <string name="atmosphere_about_cosy">Stúpajúce iskry a teplé svetlo ohňa</string>
+    <string name="atmosphere_about_cinema">Lúč projektora s prachom a jemným filmovým zrnom</string>
+    <string name="atmosphere_about_sakura">Lupene čerešní a jemne ružový obraz</string>
+    <string name="atmosphere_about_neon">Svetlá mesta, slabý dážď a fialový obraz</string>
+    <string name="atmosphere_try_hint">Podržte OK a vyskúšajte na obrazovke Domov po dobu %1$d s</string>
+</resources>

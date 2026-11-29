@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="atmosphere_title">Atmosfera</string>
+    <string name="atmosphere_subtitle">Sezonski efekti i efekti raspoloženja na Početnoj, u Ko gleda? i u uvodu, za ovaj profil</string>
+    <string name="atmosphere_subtitle_home">Sezonski efekti i efekti raspoloženja na Početnoj, za ovaj profil</string>
+    <string name="atmosphere_off_hint">Izaberite temu da uključite Atmosferu</string>
+    <string name="atmosphere_mode_off">Isključeno</string>
+    <string name="atmosphere_mode_special_days">Na posebne dane</string>
+    <string name="atmosphere_mode_always">Uvek</string>
+    <string name="atmosphere_group_special_days">Posebni dani</string>
+    <string name="atmosphere_group_any_time">Bilo kada</string>
+
+    <string name="atmosphere_theme_christmas">Božić</string>
+    <string name="atmosphere_theme_new_year">Nova godina</string>
+    <string name="atmosphere_theme_spooky">Halloween</string>
+    <string name="atmosphere_theme_lunar_new_year">Lunarna nova godina</string>
+    <string name="atmosphere_theme_valentines">Dan zaljubljenih</string>
+    <string name="atmosphere_theme_easter">Uskrs i jesen</string>
+    <string name="atmosphere_theme_storm">Oluja</string>
+    <string name="atmosphere_theme_cosy">Udobno</string>
+    <string name="atmosphere_theme_cinema">Filmska noć</string>
+    <string name="atmosphere_theme_sakura">Sakura</string>
+    <string name="atmosphere_theme_neon">Neon City</string>
+
+    <string name="atmosphere_when_christmas">Od 1. do 26. decembra</string>
+    <string name="atmosphere_when_new_year">31. decembra i 1. januara</string>
+    <string name="atmosphere_when_spooky">Od 24. do 31. oktobra</string>
+    <string name="atmosphere_when_lunar_new_year">Od uoči do Festivala lampiona</string>
+    <string name="atmosphere_when_valentines">13. i 14. februara</string>
+    <string name="atmosphere_when_easter">Uskršnji vikend</string>
+
+    <string name="atmosphere_amount_title">Količina efekata</string>
+    <string name="atmosphere_amount_subtitle">Više nikad ne prelazi ono što ovaj uređaj izvodi glatko</string>
+    <string name="atmosphere_amount_less">Manje</string>
+    <string name="atmosphere_amount_normal">Normalno</string>
+    <string name="atmosphere_amount_more">Više</string>
+
+    <string name="atmosphere_greeting_title">Pozdrav</string>
+    <string name="atmosphere_greeting_subtitle">Red iznad naslova na Početnoj na posebne dane</string>
+    <string name="atmosphere_decorations_title">Ukrasi avatara</string>
+    <string name="atmosphere_decorations_subtitle">Kape i drugi detalji na avataru ovog profila u Ko gleda? Efekti na tom ekranu prate poslednji korišćeni profil</string>
+    <string name="atmosphere_opening_sound_title">Zvuk otvaranja</string>
+    <string name="atmosphere_opening_sound_subtitle">Uvod reprodukuje sopstveni zvuk teme. Zahteva uključen Uvodni zvuk</string>
+    <string name="atmosphere_moment_sounds_title">Zvukovi trenutaka</string>
+    <string name="atmosphere_moment_sounds_subtitle">Grmljavina posle munje, vatromet u ponoć. Zahteva uključen Uvodni zvuk</string>
+    <string name="atmosphere_background_sound_title">Zvuk u pozadini</string>
+    <string name="atmosphere_background_sound_subtitle">Tiha kiša, vatra ili vetar na Početnoj. Zaustavlja se za najave i reprodukciju</string>
+    <string name="atmosphere_less_flashing_title">Manje bljeskanja</string>
+    <string name="atmosphere_less_flashing_subtitle">Munje i vatromet postaju blag sjaj</string>
+
+    <string name="atmosphere_greeting_christmas">Srećan Božić, %1$s</string>
+    <string name="atmosphere_greeting_new_year_eve">Silvestrovo, %1$s</string>
+    <string name="atmosphere_greeting_new_year">Srećna Nova godina, %1$s</string>
+    <string name="atmosphere_greeting_spooky">Srećan Halloween, %1$s</string>
+    <string name="atmosphere_greeting_lunar_new_year">Srećna lunarna Nova godina, %1$s</string>
+    <string name="atmosphere_greeting_valentines">Srećan Dan zaljubljenih, %1$s</string>
+    <string name="atmosphere_greeting_easter">Srećan Uskrs, %1$s</string>
+
+    <string name="atmosphere_about_christmas">Sneg, hladnija slika i pozdrav</string>
+    <string name="atmosphere_about_new_year">Vatromet i pozdrav</string>
+    <string name="atmosphere_about_spooky">Lebdeća magla, slepi miševi, hladnija i tamnija slika i pozdrav</string>
+    <string name="atmosphere_about_lunar_new_year">Fenjeri koji se dižu, zlatna prašina, toplija slika i pozdrav</string>
+    <string name="atmosphere_about_valentines">Latice ruža koje padaju, toplija slika i pozdrav</string>
+    <string name="atmosphere_about_easter">Jesenje lišće u vrtlogu i pozdrav</string>
+    <string name="atmosphere_about_easter_north">Latice prolećnog cveća i pozdrav</string>
+    <string name="atmosphere_about_storm">Kiša, munje i tamnija, hladnija slika</string>
+    <string name="atmosphere_about_cosy">Žar koji se diže i topla svetlost vatre</string>
+    <string name="atmosphere_about_cinema">Snop projektora sa prašinom i finim filmskim zrnom</string>
+    <string name="atmosphere_about_sakura">Latice trešnjinog cveta i nežno ružičasta slika</string>
+    <string name="atmosphere_about_neon">Svetla grada, lagana kiša i ljubičasta slika</string>
+    <string name="atmosphere_try_hint">Držite OK da isprobate na Početnoj %1$d s</string>
+</resources>

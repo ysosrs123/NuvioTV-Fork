@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_controls_hide">Ocultar controles após</string>
+    <string name="playback_controls_hide_sub">Por quanto tempo os controles do player ficam na tela depois do último botão pressionado.</string>
+    <string name="playback_skip_bar">Mostrar barra ao avançar ou voltar</string>
+    <string name="playback_skip_bar_sub">Mostra a barra de progresso e as miniaturas por um momento quando você avança ou volta. Desative para fazer isso sem nada na tela. Ao segurar o botão, a barra ainda aparece.</string>
+    <string name="playback_controls_hide_seconds">%1$d s</string>
+</resources>

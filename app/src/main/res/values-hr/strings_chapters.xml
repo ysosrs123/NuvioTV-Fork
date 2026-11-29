@@ -2,8 +2,6 @@
 <resources>
 
     <!-- Nuvio-test additions -->
-    <string name="player_chapters">Poglavlja</string>
-    <string name="player_chapter_number">Poglavlje %1$d</string>
     <string name="player_chapter_named">Poglavlje %1$d: %2$s</string>
     <string name="player_chapter_now_playing">Sada se reproducira</string>
     <string name="playback_chapters">Poglavlja u playeru</string>

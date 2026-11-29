@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="atmosphere_title">Ατμόσφαιρα</string>
+    <string name="atmosphere_subtitle">Εποχικά εφέ και εφέ διάθεσης στην Αρχική, στο Ποιος παρακολουθεί; και στην εισαγωγή, για αυτό το προφίλ</string>
+    <string name="atmosphere_subtitle_home">Εποχικά εφέ και εφέ διάθεσης στην Αρχική, για αυτό το προφίλ</string>
+    <string name="atmosphere_off_hint">Επιλέξτε ένα θέμα για να ενεργοποιήσετε την Ατμόσφαιρα</string>
+    <string name="atmosphere_mode_off">Απενεργοποιημένο</string>
+    <string name="atmosphere_mode_special_days">Σε ειδικές μέρες</string>
+    <string name="atmosphere_mode_always">Πάντα</string>
+    <string name="atmosphere_group_special_days">Ειδικές μέρες</string>
+    <string name="atmosphere_group_any_time">Οποιαδήποτε στιγμή</string>
+
+    <string name="atmosphere_theme_christmas">Χριστούγεννα</string>
+    <string name="atmosphere_theme_new_year">Πρωτοχρονιά</string>
+    <string name="atmosphere_theme_spooky">Χάλογουιν</string>
+    <string name="atmosphere_theme_lunar_new_year">Σεληνιακή Πρωτοχρονιά</string>
+    <string name="atmosphere_theme_valentines">Αγίου Βαλεντίνου</string>
+    <string name="atmosphere_theme_easter">Πάσχα και φθινόπωρο</string>
+    <string name="atmosphere_theme_storm">Καταιγίδα</string>
+    <string name="atmosphere_theme_cosy">Ζεστό</string>
+    <string name="atmosphere_theme_cinema">Βραδιά σινεμά</string>
+    <string name="atmosphere_theme_sakura">Σακούρα</string>
+    <string name="atmosphere_theme_neon">Πόλη του νέον</string>
+
+    <string name="atmosphere_when_christmas">1 έως 26 Δεκεμβρίου</string>
+    <string name="atmosphere_when_new_year">31 Δεκεμβρίου και 1 Ιανουαρίου</string>
+    <string name="atmosphere_when_spooky">24 έως 31 Οκτωβρίου</string>
+    <string name="atmosphere_when_lunar_new_year">Από την παραμονή έως τη Γιορτή των Φαναριών</string>
+    <string name="atmosphere_when_valentines">13 και 14 Φεβρουαρίου</string>
+    <string name="atmosphere_when_easter">Σαββατοκύριακο του Πάσχα</string>
+
+    <string name="atmosphere_amount_title">Ποσότητα εφέ</string>
+    <string name="atmosphere_amount_subtitle">Το «Περισσότερα» δεν ξεπερνά ποτέ ό,τι χειρίζεται ομαλά αυτή η συσκευή</string>
+    <string name="atmosphere_amount_less">Λιγότερα</string>
+    <string name="atmosphere_amount_normal">Κανονικό</string>
+    <string name="atmosphere_amount_more">Περισσότερα</string>
+
+    <string name="atmosphere_greeting_title">Χαιρετισμός</string>
+    <string name="atmosphere_greeting_subtitle">Μια γραμμή πάνω από τον τίτλο στην Αρχική τις ειδικές μέρες</string>
+    <string name="atmosphere_decorations_title">Διακοσμήσεις avatar</string>
+    <string name="atmosphere_decorations_subtitle">Καπέλα και άλλες πινελιές στο άβαταρ αυτού του προφίλ στο Ποιος παρακολουθεί; Τα εφέ εκεί ακολουθούν το προφίλ που χρησιμοποιήθηκε τελευταίο</string>
+    <string name="atmosphere_opening_sound_title">Ήχος ανοίγματος</string>
+    <string name="atmosphere_opening_sound_subtitle">Η εισαγωγή παίζει τον ήχο του ίδιου του θέματος. Απαιτεί ενεργό τον Ήχο εισαγωγής</string>
+    <string name="atmosphere_moment_sounds_title">Ήχοι στιγμών</string>
+    <string name="atmosphere_moment_sounds_subtitle">Βροντή μετά την αστραπή, πυροτεχνήματα τα μεσάνυχτα. Απαιτεί ενεργό τον Ήχο εισαγωγής</string>
+    <string name="atmosphere_background_sound_title">Ήχος φόντου</string>
+    <string name="atmosphere_background_sound_subtitle">Ήρεμη βροχή, φωτιά ή άνεμος στην Αρχική. Σταματά στα τρέιλερ και στην αναπαραγωγή</string>
+    <string name="atmosphere_less_flashing_title">Λιγότερες αναλαμπές</string>
+    <string name="atmosphere_less_flashing_subtitle">Οι αστραπές και τα πυροτεχνήματα γίνονται απαλή λάμψη</string>
+
+    <string name="atmosphere_greeting_christmas">Καλά Χριστούγεννα, %1$s</string>
+    <string name="atmosphere_greeting_new_year_eve">Παραμονή Πρωτοχρονιάς, %1$s</string>
+    <string name="atmosphere_greeting_new_year">Καλή χρονιά, %1$s</string>
+    <string name="atmosphere_greeting_spooky">Καλό Χάλογουιν, %1$s</string>
+    <string name="atmosphere_greeting_lunar_new_year">Καλή Σεληνιακή Πρωτοχρονιά, %1$s</string>
+    <string name="atmosphere_greeting_valentines">Καλό Βαλεντίνο, %1$s</string>
+    <string name="atmosphere_greeting_easter">Καλό Πάσχα, %1$s</string>
+
+    <string name="atmosphere_about_christmas">Χιόνι, πιο ψυχρή εικόνα και χαιρετισμός</string>
+    <string name="atmosphere_about_new_year">Πυροτεχνήματα και χαιρετισμός</string>
+    <string name="atmosphere_about_spooky">Παρασυρόμενη ομίχλη, νυχτερίδες, πιο ψυχρή και πιο σκοτεινή εικόνα και χαιρετισμός</string>
+    <string name="atmosphere_about_lunar_new_year">Αναδυόμενα φανάρια, χρυσόσκονη, πιο ζεστή εικόνα και χαιρετισμός</string>
+    <string name="atmosphere_about_valentines">Πέφτοντα πέταλα τριαντάφυλλου, πιο ζεστή εικόνα και χαιρετισμός</string>
+    <string name="atmosphere_about_easter">Στροβιλιζόμενα φθινοπωρινά φύλλα και χαιρετισμός</string>
+    <string name="atmosphere_about_easter_north">Πέταλα ανοιξιάτικων λουλουδιών και χαιρετισμός</string>
+    <string name="atmosphere_about_storm">Βροχή, αστραπές και πιο σκοτεινή, ψυχρότερη εικόνα</string>
+    <string name="atmosphere_about_cosy">Αναδυόμενοι σπινθήρες και ζεστό φως φωτιάς</string>
+    <string name="atmosphere_about_cinema">Δέσμη προβολέα με σκόνη και λεπτόκοκκο φιλμ</string>
+    <string name="atmosphere_about_sakura">Πέταλα κερασιάς και απαλή ροζ εικόνα</string>
+    <string name="atmosphere_about_neon">Φώτα πόλης, ελαφριά βροχή και βιολετί εικόνα</string>
+    <string name="atmosphere_try_hint">Κρατήστε πατημένο το OK για να το δοκιμάσετε στην Αρχική για %1$d δευτερόλεπτα</string>
+</resources>

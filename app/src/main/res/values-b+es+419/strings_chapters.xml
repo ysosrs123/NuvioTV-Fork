@@ -2,8 +2,6 @@
 <resources>
 
     <!-- Nuvio-test additions -->
-    <string name="player_chapters">Capítulos</string>
-    <string name="player_chapter_number">Capítulo %1$d</string>
     <string name="player_chapter_named">Capítulo %1$d: %2$s</string>
     <string name="player_chapter_now_playing">Reproduciendo ahora</string>
     <string name="playback_chapters">Capítulos en el reproductor</string>

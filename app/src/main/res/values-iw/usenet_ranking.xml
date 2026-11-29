@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="usenet_ranking_title">פרופיל מיון</string>
     <string name="usenet_ranking_original">המיון הנוכחי</string>
@@ -52,7 +53,7 @@
     <string name="usenet_ranking_unmatched">אין דרגת איכות בעלת שם</string>
     <string name="usenet_ranking_score">ניקוד</string>
     <string name="usenet_ranking_import_export">ייבוא / ייצוא פרופיל</string>
-    <string name="usenet_ranking_import_hint">שיתוף פרופילים מקוריים של Nuvio בלי סיסמאות ספקים או מפתחות אינדקסר. ייבוא טוען טיוטה; יש לעיין בה ולשמור כדי להחיל אותה.</string>
+    <string name="usenet_ranking_import_hint">שיתוף פרופילי מיון בלי סיסמאות ספקים או מפתחות אינדקסרים. ייבוא טוען טיוטה; יש לבדוק וללחוץ על שמירה כדי להחיל.</string>
     <string name="usenet_ranking_export">ייצוא</string>
     <string name="usenet_ranking_import">ייבוא</string>
     <string name="usenet_ranking_imported">הפרופיל יובא כטיוטה. יש להציג תצוגה מקדימה או לשמור כדי להחיל אותו.</string>

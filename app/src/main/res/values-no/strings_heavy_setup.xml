@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assessment_item_addon_load">Tillegg og katalogier</string>
+    <string name="assessment_value_addon_counts">Tillegg %1$d, katalogier %2$d</string>
+    <string name="assessment_value_use_fewer">Bruk færre</string>
+    <string name="assessment_grounds_addon_load_fine">En behagelig mengde for denne boksen.</string>
+    <string name="assessment_grounds_addon_load_catalogues">Tilleggene dine laster til sammen %1$s katalogier. Det er mer enn en boks med %2$s minne klarer komfortabelt, så Hjem laster sakte og Arc kan fryse. Fjern tilleggene du ikke bruker; å slå av katalogier du aldri åpner, hjelper også litt (Innstillinger &gt; Tillegg).</string>
+    <string name="assessment_grounds_addon_load_streams">Hver gang du trykker Spill av, ber Arc %1$d tillegg om strømmer samtidig. På en boks med %2$s minne er det mer enn den klarer komfortabelt, så listen fylles sakte og Arc kan fryse. Slå av tilleggene du sjelden bruker (Innstillinger &gt; Tillegg).</string>
+    <string name="assessment_grounds_addon_load_catalogues_app">Tilleggene dine laster til sammen %1$s katalogier. Det er mer enn Nuvio Arc klarer å holde i minnet komfortabelt, selv på denne boksen, så Hjem laster sakte og Arc kan fryse. Fjern tilleggene du ikke bruker; å slå av katalogier du aldri åpner, hjelper også litt (Innstillinger &gt; Tillegg).</string>
+    <string name="heavy_setup_notice_body_catalogues_app">Du har lagt til mye i Nuvio Arc: tilleggene dine laster til sammen %1$s katalogier. Det er mer enn Nuvio Arc klarer å holde i minnet komfortabelt, selv på en boks som denne.</string>
+    <string name="heavy_setup_notice_title">Boksen din jobber for hardt</string>
+    <string name="heavy_setup_notice_body_catalogues">Du har lagt til mye i Nuvio Arc: tilleggene dine laster til sammen %1$s katalogier. Denne boksen har bare %2$s minne, og det er mer enn den klarer komfortabelt.</string>
+    <string name="heavy_setup_notice_body_streams">Hver gang du trykker Spill av, ber Nuvio Arc %1$d tillegg om strømmer samtidig. Denne boksen har bare %2$s minne, og det er mer enn den klarer komfortabelt.</string>
+    <string name="heavy_setup_notice_effect_catalogues">Derfor kan Hjem bruke litt tid på å laste, og derfor kan Arc av og til fryse. Å fjerne tilleggene du ikke bruker, gjør alt raskere.</string>
+    <string name="heavy_setup_notice_effect_streams">Derfor kan listen over strømmer fylles sakte, og derfor kan Arc av og til fryse. Å slå av tilleggene du sjelden bruker, gjør alt raskere.</string>
+    <string name="heavy_setup_notice_note">Denne meldingen vises bare én gang. Du finner den igjen i Enhetsvurdering.</string>
+    <string name="heavy_setup_notice_show">Vis meg hvordan</string>
+    <string name="heavy_setup_notice_ok">OK</string>
+</resources>

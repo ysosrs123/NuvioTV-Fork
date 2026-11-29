@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assessment_item_addon_load">Addoni i katalozi</string>
+    <string name="assessment_value_addon_counts">Addoni %1$d, katalozi %2$d</string>
+    <string name="assessment_value_use_fewer">Koristi manje</string>
+    <string name="assessment_grounds_addon_load_fine">Količina koju ovaj uređaj lako podnosi.</string>
+    <string name="assessment_grounds_addon_load_catalogues">Tvoji addoni zajedno učitavaju %1$s kataloga. To je više nego što uređaj sa %2$s memorije može lako podnijeti, pa se Početna sporo učitava i Arc se može zamrznuti. Ukloni addone koje ne koristiš; malo pomaže i isključivanje kataloga koje nikad ne otvaraš (Postavke &gt; Addoni).</string>
+    <string name="assessment_grounds_addon_load_streams">Svaki put kad pritisneš Pusti, Arc traži streamove od %1$d addona odjednom. Na uređaju sa %2$s memorije to je više nego što može lako podnijeti, pa se lista sporo popunjava i Arc se može zamrznuti. Isključi addone koje rijetko koristiš (Postavke &gt; Addoni).</string>
+    <string name="assessment_grounds_addon_load_catalogues_app">Tvoji addoni zajedno učitavaju %1$s kataloga. To je više nego što Nuvio Arc može lako držati u memoriji, čak i na ovom uređaju, pa se Početna sporo učitava i Arc se može zamrznuti. Ukloni addone koje ne koristiš; malo pomaže i isključivanje kataloga koje nikad ne otvaraš (Postavke &gt; Addoni).</string>
+    <string name="heavy_setup_notice_body_catalogues_app">U Nuvio Arc je dodano mnogo toga: tvoji addoni zajedno učitavaju %1$s kataloga. To je više nego što Nuvio Arc može lako držati u memoriji, čak i na ovakvom uređaju.</string>
+    <string name="heavy_setup_notice_title">Tvoj uređaj je preopterećen</string>
+    <string name="heavy_setup_notice_body_catalogues">U Nuvio Arc je dodano mnogo toga: tvoji addoni zajedno učitavaju %1$s kataloga. Ovaj uređaj ima samo %2$s memorije, a to je više nego što može lako podnijeti.</string>
+    <string name="heavy_setup_notice_body_streams">Svaki put kad pritisneš Pusti, Nuvio Arc traži streamove od %1$d addona odjednom. Ovaj uređaj ima samo %2$s memorije, a to je više nego što može lako podnijeti.</string>
+    <string name="heavy_setup_notice_effect_catalogues">Zato se Početna može sporo učitavati i Arc se ponekad može zamrznuti. Ako ukloniš addone koje ne koristiš, sve će raditi brže.</string>
+    <string name="heavy_setup_notice_effect_streams">Zato se lista streamova može sporo popunjavati i Arc se ponekad može zamrznuti. Ako isključiš addone koje rijetko koristiš, sve će raditi brže.</string>
+    <string name="heavy_setup_notice_note">Ova poruka se prikazuje samo jednom. Možeš je ponovo pronaći u odjeljku Procjena uređaja.</string>
+    <string name="heavy_setup_notice_show">Pokaži mi kako</string>
+    <string name="heavy_setup_notice_ok">OK</string>
+</resources>

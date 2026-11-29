@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="usenet_title">Usenet</string>
     <string name="stream_test_local_stream">Zadnji stream poslužen je s ovog uređaja i zatvoren je zajedno s reprodukcijom, pa nema poslužitelja za testiranje.</string>
@@ -51,22 +52,22 @@
     <string name="usenet_diag_range_wait">Najdulje čekanje na zahtjev</string>
     <string name="usenet_diag_head_ready">Početni članak spreman</string>
     <string name="usenet_diag_tail_ready">Završni članak spreman</string>
-    <string name="usenet_diag_overlap">Dio posla se preklapa. Ovi detalji ne zbrajaju se u ukupno vrijeme. — znači da nije izmjereno ili nije primjenjivo.</string>
+    <string name="usenet_diag_overlap">Dio posla se preklapa. Ovi detalji ne zbrajaju se u ukupno vrijeme. Crtica znači da nije izmjereno ili se ne primjenjuje.</string>
     <string name="usenet_diag_cache">Usenet pokretanje · Predmemorija</string>
     <string name="usenet_diag_hits">Pogoci predmemorije članaka</string>
     <string name="usenet_diag_nzb_cache">NZB predmemorija na disku</string>
     <string name="usenet_diag_nzb_write">Zapis u NZB predmemoriju</string>
     <string name="usenet_diag_nzb_size">Veličina NZB-a u predmemoriji</string>
-    <string name="usenet_diag_nzb_hit">Pogodak — ponovno korišteno s diska</string>
-    <string name="usenet_diag_nzb_miss">Promašaj — nije u predmemoriji</string>
-    <string name="usenet_diag_nzb_expired">Promašaj — isteklo</string>
-    <string name="usenet_diag_nzb_invalid">Promašaj — neispravna datoteka u predmemoriji</string>
+    <string name="usenet_diag_nzb_hit">Pogodak: ponovno korišten s diska</string>
+    <string name="usenet_diag_nzb_miss">Promašaj: nije u predmemoriji</string>
+    <string name="usenet_diag_nzb_expired">Promašaj: isteklo</string>
+    <string name="usenet_diag_nzb_invalid">Promašaj: neispravna spremljena datoteka</string>
     <string name="usenet_diag_nzb_saved">Spremljeno</string>
-    <string name="usenet_diag_nzb_oversized">Preskočeno — premašuje 64 MiB</string>
-    <string name="usenet_diag_nzb_cancelled">Nije spremljeno — otkazano</string>
-    <string name="usenet_diag_nzb_not_saved">Nije spremljeno — neispravan NZB</string>
+    <string name="usenet_diag_nzb_oversized">Preskočeno: veće od 64 MiB</string>
+    <string name="usenet_diag_nzb_cancelled">Nije spremljeno: otkazano</string>
+    <string name="usenet_diag_nzb_not_saved">Nije spremljeno: neispravan NZB</string>
     <string name="usenet_diag_nzb_disk_error">Pristup disku nije uspio</string>
-    <string name="usenet_diag_nzb_busy">Preskočeno — predmemorija zauzeta</string>
+    <string name="usenet_diag_nzb_busy">Preskočeno: predmemorija zauzeta</string>
     <string name="usenet_diag_joins">Dijeljena preuzimanja</string>
     <string name="usenet_diag_downloads">Pokrenuta preuzimanja članaka</string>
     <string name="usenet_diag_cancelled">Otkazana preuzimanja</string>
@@ -104,7 +105,6 @@
     <string name="usenet_reason_blank_content">Prazno izdanje</string>
     <string name="usenet_reason_timed_out">Otvaranje je predugo trajalo</string>
     <string name="usenet_reason_playback_failed">Reprodukcija nije uspjela</string>
-    <!-- Error screen, after the HTTP status line, for a stream the Usenet engine gave up on. -->
     <string name="player_error_usenet_missing_parts">\n\nOvom izdanju nedostaju dijelovi kod tvog Usenet pružatelja (uklonjeno ili nepotpuno učitano). Pokušaj s drugim izdanjem.</string>
     <string name="player_error_usenet_damaged_parts">\n\nDijelovi ovog izdanja oštećeni su kod tvog Usenet pružatelja ili su zapakirani na način koji se ne može streamati. Pokušaj s drugim izdanjem.</string>
     <string name="player_error_usenet_provider_login">\n\nTvoj Usenet pružatelj odbio je prijavu. Provjeri korisničko ime i lozinku pružatelja u postavkama Useneta.</string>

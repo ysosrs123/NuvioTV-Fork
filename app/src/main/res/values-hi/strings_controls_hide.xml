@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_controls_hide">कंट्रोल इतनी देर बाद छिपाएँ</string>
+    <string name="playback_controls_hide_sub">आखिरी बटन दबाने के बाद प्लेयर कंट्रोल कितनी देर स्क्रीन पर रहें।</string>
+    <string name="playback_skip_bar">सीक करते समय बार दिखाएँ</string>
+    <string name="playback_skip_bar_sub">सीक करने पर कुछ पल के लिए प्रोग्रेस बार और थंबनेल दिखाता है। बिना कुछ दिखाए सीक करने के लिए बंद करें। बटन दबाए रखने पर बार फिर भी दिखता है।</string>
+    <string name="playback_controls_hide_seconds">%1$d से.</string>
+</resources>

@@ -2,8 +2,6 @@
 <resources>
 
     <!-- Nuvio-test additions -->
-    <string name="player_chapters">Chương</string>
-    <string name="player_chapter_number">Chương %1$d</string>
     <string name="player_chapter_named">Chương %1$d: %2$s</string>
     <string name="player_chapter_now_playing">Đang phát</string>
     <string name="playback_chapters">Chương trong trình phát</string>

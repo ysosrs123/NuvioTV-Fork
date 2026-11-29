@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assessment_item_addon_load">Addons y catálogos</string>
+    <string name="assessment_value_addon_counts">Addons %1$d, catálogos %2$d</string>
+    <string name="assessment_value_use_fewer">Usa menos</string>
+    <string name="assessment_grounds_addon_load_fine">Una cantidad cómoda para este dispositivo.</string>
+    <string name="assessment_grounds_addon_load_catalogues">Tus addons cargan %1$s catálogos entre todos. Es más de lo que un dispositivo con %2$s de memoria puede manejar con comodidad, así que Inicio carga lento y Arc puede congelarse. Elimina los addons que no uses; desactivar los catálogos que nunca abres también ayuda un poco (Configuración &gt; Addons).</string>
+    <string name="assessment_grounds_addon_load_streams">Cada vez que presionas Reproducir, Arc pide fuentes a %1$d addons al mismo tiempo. En un dispositivo con %2$s de memoria es más de lo que puede manejar con comodidad, así que la lista tarda en llenarse y Arc puede congelarse. Desactiva los addons que casi no uses (Configuración &gt; Addons).</string>
+    <string name="assessment_grounds_addon_load_catalogues_app">Tus addons cargan %1$s catálogos entre todos. Es más de lo que Nuvio Arc puede mantener en memoria con comodidad, incluso en este dispositivo, así que Inicio carga lento y Arc puede congelarse. Elimina los addons que no uses; desactivar los catálogos que nunca abres también ayuda un poco (Configuración &gt; Addons).</string>
+    <string name="heavy_setup_notice_body_catalogues_app">Agregaste mucho a Nuvio Arc: tus addons cargan %1$s catálogos entre todos. Es más de lo que Nuvio Arc puede mantener en memoria con comodidad, incluso en un dispositivo como este.</string>
+    <string name="heavy_setup_notice_title">Tu dispositivo está sobrecargado</string>
+    <string name="heavy_setup_notice_body_catalogues">Agregaste mucho a Nuvio Arc: tus addons cargan %1$s catálogos entre todos. Este dispositivo solo tiene %2$s de memoria, y eso es más de lo que puede manejar con comodidad.</string>
+    <string name="heavy_setup_notice_body_streams">Cada vez que presionas Reproducir, Nuvio Arc pide fuentes a %1$d addons al mismo tiempo. Este dispositivo solo tiene %2$s de memoria, y eso es más de lo que puede manejar con comodidad.</string>
+    <string name="heavy_setup_notice_effect_catalogues">Por eso Inicio puede tardar en cargar y Arc puede congelarse a veces. Si eliminas los addons que no usas, todo será más rápido.</string>
+    <string name="heavy_setup_notice_effect_streams">Por eso la lista de fuentes puede tardar en llenarse y Arc puede congelarse a veces. Si desactivas los addons que casi no usas, todo será más rápido.</string>
+    <string name="heavy_setup_notice_note">Este mensaje solo aparece una vez. Puedes volver a verlo en Evaluación del dispositivo.</string>
+    <string name="heavy_setup_notice_show">Muéstrame cómo</string>
+    <string name="heavy_setup_notice_ok">OK</string>
+</resources>

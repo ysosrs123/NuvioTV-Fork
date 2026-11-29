@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="atmosphere_title">Hangulat</string>
+    <string name="atmosphere_subtitle">Évszakos és hangulati effektek a Kezdőlapon, a Ki nézi? képernyőn és a bevezetőben, ehhez a profilhoz</string>
+    <string name="atmosphere_subtitle_home">Évszakos és hangulati effektek a Kezdőlapon, ehhez a profilhoz</string>
+    <string name="atmosphere_off_hint">Válassz egy témát a Hangulat bekapcsolásához</string>
+    <string name="atmosphere_mode_off">Ki</string>
+    <string name="atmosphere_mode_special_days">Különleges napokon</string>
+    <string name="atmosphere_mode_always">Mindig</string>
+    <string name="atmosphere_group_special_days">Különleges napok</string>
+    <string name="atmosphere_group_any_time">Bármikor</string>
+
+    <string name="atmosphere_theme_christmas">Karácsony</string>
+    <string name="atmosphere_theme_new_year">Újév</string>
+    <string name="atmosphere_theme_spooky">Halloween</string>
+    <string name="atmosphere_theme_lunar_new_year">Holdújév</string>
+    <string name="atmosphere_theme_valentines">Valentin-nap</string>
+    <string name="atmosphere_theme_easter">Húsvét és ősz</string>
+    <string name="atmosphere_theme_storm">Vihar</string>
+    <string name="atmosphere_theme_cosy">Meghitt</string>
+    <string name="atmosphere_theme_cinema">Mozis este</string>
+    <string name="atmosphere_theme_sakura">Sakura</string>
+    <string name="atmosphere_theme_neon">Neon City</string>
+
+    <string name="atmosphere_when_christmas">December 1. és 26. között</string>
+    <string name="atmosphere_when_new_year">December 31. és január 1.</string>
+    <string name="atmosphere_when_spooky">Október 24. és 31. között</string>
+    <string name="atmosphere_when_lunar_new_year">Az előestétől a Lampionfesztiválig</string>
+    <string name="atmosphere_when_valentines">Február 13. és 14.</string>
+    <string name="atmosphere_when_easter">Húsvéti hosszú hétvége</string>
+
+    <string name="atmosphere_amount_title">Effektek mennyisége</string>
+    <string name="atmosphere_amount_subtitle">A „Több” soha nem lép túl azon, amit ez az eszköz zökkenőmentesen kezel</string>
+    <string name="atmosphere_amount_less">Kevesebb</string>
+    <string name="atmosphere_amount_normal">Normál</string>
+    <string name="atmosphere_amount_more">Több</string>
+
+    <string name="atmosphere_greeting_title">Üdvözlés</string>
+    <string name="atmosphere_greeting_subtitle">Egy sor a cím felett a Kezdőlapon különleges napokon</string>
+    <string name="atmosphere_decorations_title">Avatar-díszek</string>
+    <string name="atmosphere_decorations_subtitle">Sapkák és más apróságok ennek a profilnak az avatarján a Ki nézi? képernyőn. Az ottani effektek a legutóbb használt profilt követik</string>
+    <string name="atmosphere_opening_sound_title">Nyitóhang</string>
+    <string name="atmosphere_opening_sound_subtitle">A bevezető a téma saját hangját játssza le. A Bevezető hang bekapcsolása szükséges</string>
+    <string name="atmosphere_moment_sounds_title">Pillanathangok</string>
+    <string name="atmosphere_moment_sounds_subtitle">Mennydörgés a villám után, tűzijáték éjfélkor. A Bevezető hang bekapcsolása szükséges</string>
+    <string name="atmosphere_background_sound_title">Háttérhang</string>
+    <string name="atmosphere_background_sound_subtitle">Halk eső, tűz vagy szél a Kezdőlapon. Leáll előzetesek és lejátszás közben</string>
+    <string name="atmosphere_less_flashing_title">Kevesebb villogás</string>
+    <string name="atmosphere_less_flashing_subtitle">A villámok és a tűzijáték lágy fénnyé szelídülnek</string>
+
+    <string name="atmosphere_greeting_christmas">Boldog karácsonyt, %1$s</string>
+    <string name="atmosphere_greeting_new_year_eve">Szilveszter, %1$s</string>
+    <string name="atmosphere_greeting_new_year">Boldog új évet, %1$s</string>
+    <string name="atmosphere_greeting_spooky">Boldog Halloweent, %1$s</string>
+    <string name="atmosphere_greeting_lunar_new_year">Boldog holdújévet, %1$s</string>
+    <string name="atmosphere_greeting_valentines">Boldog Valentin-napot, %1$s</string>
+    <string name="atmosphere_greeting_easter">Boldog húsvétot, %1$s</string>
+
+    <string name="atmosphere_about_christmas">Hó, hidegebb kép és üdvözlés</string>
+    <string name="atmosphere_about_new_year">Tűzijáték és üdvözlés</string>
+    <string name="atmosphere_about_spooky">Sodródó köd, denevérek, hidegebb és sötétebb kép és üdvözlés</string>
+    <string name="atmosphere_about_lunar_new_year">Felszálló lampionok, aranypor, melegebb kép és üdvözlés</string>
+    <string name="atmosphere_about_valentines">Hulló rózsaszirmok, melegebb kép és üdvözlés</string>
+    <string name="atmosphere_about_easter">Kavargó őszi levelek és üdvözlés</string>
+    <string name="atmosphere_about_easter_north">Tavaszi virágszirmok és üdvözlés</string>
+    <string name="atmosphere_about_storm">Eső, villámlás, sötétebb és hidegebb kép</string>
+    <string name="atmosphere_about_cosy">Felszálló parázs és meleg tűzfény</string>
+    <string name="atmosphere_about_cinema">Vetítősugár porral és finom filmszemcsével</string>
+    <string name="atmosphere_about_sakura">Cseresznyevirág-szirmok és lágy rózsaszín kép</string>
+    <string name="atmosphere_about_neon">Városi fények, enyhe eső és lila kép</string>
+    <string name="atmosphere_try_hint">Tartsd lenyomva az OK gombot, hogy %1$d másodpercig kipróbáld a Kezdőlapon</string>
+</resources>

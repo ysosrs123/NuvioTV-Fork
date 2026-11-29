@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="atmosphere_title">Sfeer</string>
+    <string name="atmosphere_subtitle">Seizoens- en sfeereffecten op Home, Wie kijkt er? en de intro, voor dit profiel</string>
+    <string name="atmosphere_subtitle_home">Seizoens- en sfeereffecten op Home, voor dit profiel</string>
+    <string name="atmosphere_off_hint">Kies een thema om Sfeer aan te zetten</string>
+    <string name="atmosphere_mode_off">Uit</string>
+    <string name="atmosphere_mode_special_days">Op speciale dagen</string>
+    <string name="atmosphere_mode_always">Altijd</string>
+    <string name="atmosphere_group_special_days">Speciale dagen</string>
+    <string name="atmosphere_group_any_time">Op elk moment</string>
+
+    <string name="atmosphere_theme_christmas">Kerst</string>
+    <string name="atmosphere_theme_new_year">Nieuwjaar</string>
+    <string name="atmosphere_theme_spooky">Halloween</string>
+    <string name="atmosphere_theme_lunar_new_year">Maannieuwjaar</string>
+    <string name="atmosphere_theme_valentines">Valentijn</string>
+    <string name="atmosphere_theme_easter">Pasen en herfst</string>
+    <string name="atmosphere_theme_storm">Storm</string>
+    <string name="atmosphere_theme_cosy">Gezellig</string>
+    <string name="atmosphere_theme_cinema">Filmavond</string>
+    <string name="atmosphere_theme_sakura">Sakura</string>
+    <string name="atmosphere_theme_neon">Neon City</string>
+
+    <string name="atmosphere_when_christmas">1 tot en met 26 december</string>
+    <string name="atmosphere_when_new_year">31 december en 1 januari</string>
+    <string name="atmosphere_when_spooky">24 tot en met 31 oktober</string>
+    <string name="atmosphere_when_lunar_new_year">Van de vooravond tot het Lantaarnfestival</string>
+    <string name="atmosphere_when_valentines">13 en 14 februari</string>
+    <string name="atmosphere_when_easter">Paasweekend</string>
+
+    <string name="atmosphere_amount_title">Hoeveelheid effecten</string>
+    <string name="atmosphere_amount_subtitle">Meer gaat nooit verder dan wat dit apparaat soepel aankan</string>
+    <string name="atmosphere_amount_less">Minder</string>
+    <string name="atmosphere_amount_normal">Normaal</string>
+    <string name="atmosphere_amount_more">Meer</string>
+
+    <string name="atmosphere_greeting_title">Begroeting</string>
+    <string name="atmosphere_greeting_subtitle">Een regel boven de titel op Home op speciale dagen</string>
+    <string name="atmosphere_decorations_title">Avatardecoraties</string>
+    <string name="atmosphere_decorations_subtitle">Mutsen en andere accenten op de avatar van dit profiel op Wie kijkt er? De effecten op dat scherm volgen het laatst gebruikte profiel</string>
+    <string name="atmosphere_opening_sound_title">Openingsgeluid</string>
+    <string name="atmosphere_opening_sound_subtitle">De intro speelt het eigen geluid van het thema af. Vereist Intro-geluid aan</string>
+    <string name="atmosphere_moment_sounds_title">Momentgeluiden</string>
+    <string name="atmosphere_moment_sounds_subtitle">Donder na de bliksem, vuurwerk om middernacht. Vereist Intro-geluid aan</string>
+    <string name="atmosphere_background_sound_title">Achtergrondgeluid</string>
+    <string name="atmosphere_background_sound_subtitle">Zachte regen, vuur of wind op Home. Stopt bij trailers en afspelen</string>
+    <string name="atmosphere_less_flashing_title">Minder geflits</string>
+    <string name="atmosphere_less_flashing_subtitle">Bliksem en vuurwerk worden een zachte gloed</string>
+
+    <string name="atmosphere_greeting_christmas">Vrolijk kerstfeest, %1$s</string>
+    <string name="atmosphere_greeting_new_year_eve">Oudejaarsavond, %1$s</string>
+    <string name="atmosphere_greeting_new_year">Gelukkig nieuwjaar, %1$s</string>
+    <string name="atmosphere_greeting_spooky">Fijne Halloween, %1$s</string>
+    <string name="atmosphere_greeting_lunar_new_year">Gelukkig maannieuwjaar, %1$s</string>
+    <string name="atmosphere_greeting_valentines">Fijne Valentijnsdag, %1$s</string>
+    <string name="atmosphere_greeting_easter">Fijn Pasen, %1$s</string>
+
+    <string name="atmosphere_about_christmas">Sneeuw, een kouder beeld en een begroeting</string>
+    <string name="atmosphere_about_new_year">Vuurwerk en een begroeting</string>
+    <string name="atmosphere_about_spooky">Zwevende mist, vleermuizen, een kouder en donkerder beeld en een begroeting</string>
+    <string name="atmosphere_about_lunar_new_year">Opstijgende lantaarns, goudstof, een warmer beeld en een begroeting</string>
+    <string name="atmosphere_about_valentines">Vallende rozenblaadjes, een warmer beeld en een begroeting</string>
+    <string name="atmosphere_about_easter">Dwarrelende herfstbladeren en een begroeting</string>
+    <string name="atmosphere_about_easter_north">Bloesemblaadjes van de lente en een begroeting</string>
+    <string name="atmosphere_about_storm">Regen, bliksem en een donkerder, kouder beeld</string>
+    <string name="atmosphere_about_cosy">Opstijgende vonken en warm haardvuur</string>
+    <string name="atmosphere_about_cinema">Een projectorstraal met stof en fijne filmkorrel</string>
+    <string name="atmosphere_about_sakura">Kersenbloesemblaadjes en een zacht roze beeld</string>
+    <string name="atmosphere_about_neon">Stadslichten, lichte regen en een paars beeld</string>
+    <string name="atmosphere_try_hint">Houd OK ingedrukt om het %1$d seconden op Home te proberen</string>
+</resources>

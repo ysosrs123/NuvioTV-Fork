@@ -2,8 +2,6 @@
 <resources>
 
     <!-- Nuvio-test additions -->
-    <string name="player_chapters">Sahneler</string>
-    <string name="player_chapter_number">Sahne %1$d</string>
     <string name="player_chapter_named">Sahne %1$d: %2$s</string>
     <string name="player_chapter_now_playing">Şimdi oynatılıyor</string>
     <string name="playback_chapters">Oynatıcıda Sahneler</string>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="atmosphere_title">Atmosfer</string>
+    <string name="atmosphere_subtitle">Ana Menü, Kim izliyor? ve girişte mevsimsel ve ruh hali efektleri, bu profil için</string>
+    <string name="atmosphere_subtitle_home">Ana Menü’de mevsimsel ve ruh hali efektleri, bu profil için</string>
+    <string name="atmosphere_off_hint">Atmosfer özelliğini açmak için bir tema seçin</string>
+    <string name="atmosphere_mode_off">Kapalı</string>
+    <string name="atmosphere_mode_special_days">Özel günlerde</string>
+    <string name="atmosphere_mode_always">Her zaman</string>
+    <string name="atmosphere_group_special_days">Özel günler</string>
+    <string name="atmosphere_group_any_time">Her an</string>
+
+    <string name="atmosphere_theme_christmas">Noel</string>
+    <string name="atmosphere_theme_new_year">Yeni Yıl</string>
+    <string name="atmosphere_theme_spooky">Cadılar Bayramı</string>
+    <string name="atmosphere_theme_lunar_new_year">Ay Yeni Yılı</string>
+    <string name="atmosphere_theme_valentines">Sevgililer Günü</string>
+    <string name="atmosphere_theme_easter">Paskalya ve sonbahar</string>
+    <string name="atmosphere_theme_storm">Fırtına</string>
+    <string name="atmosphere_theme_cosy">Sıcacık</string>
+    <string name="atmosphere_theme_cinema">Sinema gecesi</string>
+    <string name="atmosphere_theme_sakura">Sakura</string>
+    <string name="atmosphere_theme_neon">Neon City</string>
+
+    <string name="atmosphere_when_christmas">1 ile 26 Aralık arası</string>
+    <string name="atmosphere_when_new_year">31 Aralık ve 1 Ocak</string>
+    <string name="atmosphere_when_spooky">24 ile 31 Ekim arası</string>
+    <string name="atmosphere_when_lunar_new_year">Arife gününden Fener Festivali\'ne kadar</string>
+    <string name="atmosphere_when_valentines">13 ve 14 Şubat</string>
+    <string name="atmosphere_when_easter">Paskalya uzun hafta sonu</string>
+
+    <string name="atmosphere_amount_title">Efekt miktarı</string>
+    <string name="atmosphere_amount_subtitle">“Daha fazla” bu cihazın akıcı biçimde kaldırabileceğinin ötesine geçmez</string>
+    <string name="atmosphere_amount_less">Daha az</string>
+    <string name="atmosphere_amount_normal">Normal</string>
+    <string name="atmosphere_amount_more">Daha fazla</string>
+
+    <string name="atmosphere_greeting_title">Karşılama</string>
+    <string name="atmosphere_greeting_subtitle">Özel günlerde Ana Menü\'de başlığın üstünde bir satır</string>
+    <string name="atmosphere_decorations_title">Avatar süsleri</string>
+    <string name="atmosphere_decorations_subtitle">Kim izliyor? ekranında bu profilin avatarında şapkalar ve diğer dokunuşlar. O ekrandaki efektler en son kullanılan profili izler</string>
+    <string name="atmosphere_opening_sound_title">Açılış sesi</string>
+    <string name="atmosphere_opening_sound_subtitle">Giriş temanın kendi sesini çalar. Giriş sesi açık olmalıdır</string>
+    <string name="atmosphere_moment_sounds_title">Anlık sesler</string>
+    <string name="atmosphere_moment_sounds_subtitle">Şimşekten sonra gök gürültüsü, gece yarısı havai fişek. Giriş sesi açık olmalıdır</string>
+    <string name="atmosphere_background_sound_title">Arka plan sesi</string>
+    <string name="atmosphere_background_sound_subtitle">Ana Menü\'de hafif yağmur, ateş veya rüzgâr. Fragmanlarda ve oynatmada durur</string>
+    <string name="atmosphere_less_flashing_title">Daha az yanıp sönme</string>
+    <string name="atmosphere_less_flashing_subtitle">Şimşek ve havai fişekler yumuşak bir parıltıya dönüşür</string>
+
+    <string name="atmosphere_greeting_christmas">Mutlu Noeller, %1$s</string>
+    <string name="atmosphere_greeting_new_year_eve">Yılbaşı gecesi, %1$s</string>
+    <string name="atmosphere_greeting_new_year">Mutlu yıllar, %1$s</string>
+    <string name="atmosphere_greeting_spooky">Cadılar Bayramı kutlu olsun, %1$s</string>
+    <string name="atmosphere_greeting_lunar_new_year">Ay Yeni Yılın kutlu olsun, %1$s</string>
+    <string name="atmosphere_greeting_valentines">Sevgililer Günün kutlu olsun, %1$s</string>
+    <string name="atmosphere_greeting_easter">Mutlu Paskalyalar, %1$s</string>
+
+    <string name="atmosphere_about_christmas">Kar, daha soğuk bir görüntü ve bir karşılama</string>
+    <string name="atmosphere_about_new_year">Havai fişekler ve bir karşılama</string>
+    <string name="atmosphere_about_spooky">Savrulan sis, yarasalar, daha soğuk ve karanlık bir görüntü ve bir karşılama</string>
+    <string name="atmosphere_about_lunar_new_year">Yükselen fenerler, altın tozu, daha sıcak bir görüntü ve bir karşılama</string>
+    <string name="atmosphere_about_valentines">Dökülen gül yaprakları, daha sıcak bir görüntü ve bir karşılama</string>
+    <string name="atmosphere_about_easter">Savrulan sonbahar yaprakları ve bir karşılama</string>
+    <string name="atmosphere_about_easter_north">Bahar çiçeği yaprakları ve bir karşılama</string>
+    <string name="atmosphere_about_storm">Yağmur, şimşek ve daha karanlık, soğuk bir görüntü</string>
+    <string name="atmosphere_about_cosy">Yükselen közler ve sıcak ateş ışığı</string>
+    <string name="atmosphere_about_cinema">Toz ve ince film greni olan bir projektör ışığı</string>
+    <string name="atmosphere_about_sakura">Kiraz çiçeği yaprakları ve yumuşak pembe bir görüntü</string>
+    <string name="atmosphere_about_neon">Şehir ışıkları, hafif yağmur ve mor bir görüntü</string>
+    <string name="atmosphere_try_hint">Ana Menü’de %1$d saniye denemek için OK tuşunu basılı tutun</string>
+</resources>

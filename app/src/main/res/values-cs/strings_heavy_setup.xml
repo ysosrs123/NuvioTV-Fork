@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assessment_item_addon_load">Doplňky a katalogy</string>
+    <string name="assessment_value_addon_counts">Doplňky %1$d, katalogy %2$d</string>
+    <string name="assessment_value_use_fewer">Použijte méně</string>
+    <string name="assessment_grounds_addon_load_fine">Pro toto zařízení pohodlné množství.</string>
+    <string name="assessment_grounds_addon_load_catalogues">Vaše doplňky dohromady načítají %1$s katalogů. To je víc, než zařízení s pamětí %2$s pohodlně zvládne, takže se obrazovka Domů načítá pomalu a Arc může zamrznout. Odeberte doplňky, které nepoužíváte; trochu pomůže i vypnout katalogy, které nikdy neotevíráte (Nastavení &gt; Doplňky).</string>
+    <string name="assessment_grounds_addon_load_streams">Pokaždé, když stisknete Přehrát, požádá Arc o streamy %1$d doplňků najednou. Na zařízení s pamětí %2$s je to víc, než pohodlně zvládne, takže se seznam plní pomalu a Arc může zamrznout. Vypněte doplňky, které používáte jen zřídka (Nastavení &gt; Doplňky).</string>
+    <string name="assessment_grounds_addon_load_catalogues_app">Vaše doplňky dohromady načítají %1$s katalogů. To je víc, než Nuvio Arc dokáže pohodlně udržet v paměti, i na tomto zařízení, takže se obrazovka Domů načítá pomalu a Arc může zamrznout. Odeberte doplňky, které nepoužíváte; trochu pomůže i vypnout katalogy, které nikdy neotevíráte (Nastavení &gt; Doplňky).</string>
+    <string name="heavy_setup_notice_body_catalogues_app">Do Nuvio Arc jste přidali hodně: vaše doplňky dohromady načítají %1$s katalogů. To je víc, než Nuvio Arc dokáže pohodlně udržet v paměti, i na zařízení, jako je toto.</string>
+    <string name="heavy_setup_notice_title">Vaše zařízení má moc práce</string>
+    <string name="heavy_setup_notice_body_catalogues">Do Nuvio Arc jste přidali hodně: vaše doplňky dohromady načítají %1$s katalogů. Toto zařízení má jen %2$s paměti a to je víc, než pohodlně zvládne.</string>
+    <string name="heavy_setup_notice_body_streams">Pokaždé, když stisknete Přehrát, požádá Nuvio Arc o streamy %1$d doplňků najednou. Toto zařízení má jen %2$s paměti a to je víc, než pohodlně zvládne.</string>
+    <string name="heavy_setup_notice_effect_catalogues">Proto se obrazovka Domů může načítat déle a Arc může občas zamrznout. Když odeberete doplňky, které nepoužíváte, bude všechno rychlejší.</string>
+    <string name="heavy_setup_notice_effect_streams">Proto se seznam streamů může plnit pomalu a Arc může občas zamrznout. Když vypnete doplňky, které používáte jen zřídka, bude všechno rychlejší.</string>
+    <string name="heavy_setup_notice_note">Tato zpráva se zobrazí jen jednou. Najdete ji znovu v části Posouzení zařízení.</string>
+    <string name="heavy_setup_notice_show">Ukázat jak</string>
+    <string name="heavy_setup_notice_ok">OK</string>
+</resources>

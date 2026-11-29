@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="atmosphere_title">氛圍</string>
+    <string name="atmosphere_subtitle">為此個人檔案在首頁、「誰在觀看？」和開場中顯示季節與氛圍效果</string>
+    <string name="atmosphere_subtitle_home">為此個人檔案在首頁顯示季節與氛圍效果</string>
+    <string name="atmosphere_off_hint">選擇一個主題即可開啟氛圍</string>
+    <string name="atmosphere_mode_off">關閉</string>
+    <string name="atmosphere_mode_special_days">在特殊日子</string>
+    <string name="atmosphere_mode_always">一律</string>
+    <string name="atmosphere_group_special_days">特殊日子</string>
+    <string name="atmosphere_group_any_time">隨時</string>
+
+    <string name="atmosphere_theme_christmas">聖誕節</string>
+    <string name="atmosphere_theme_new_year">新年</string>
+    <string name="atmosphere_theme_spooky">萬聖節</string>
+    <string name="atmosphere_theme_lunar_new_year">農曆新年</string>
+    <string name="atmosphere_theme_valentines">情人節</string>
+    <string name="atmosphere_theme_easter">復活節與秋季</string>
+    <string name="atmosphere_theme_storm">風暴</string>
+    <string name="atmosphere_theme_cosy">溫馨</string>
+    <string name="atmosphere_theme_cinema">電影之夜</string>
+    <string name="atmosphere_theme_sakura">櫻花</string>
+    <string name="atmosphere_theme_neon">霓虹城</string>
+
+    <string name="atmosphere_when_christmas">12 月 1 日至 26 日</string>
+    <string name="atmosphere_when_new_year">12 月 31 日和 1 月 1 日</string>
+    <string name="atmosphere_when_spooky">10 月 24 日至 31 日</string>
+    <string name="atmosphere_when_lunar_new_year">從除夕到元宵節</string>
+    <string name="atmosphere_when_valentines">2 月 13 日和 14 日</string>
+    <string name="atmosphere_when_easter">復活節連假</string>
+
+    <string name="atmosphere_amount_title">效果數量</string>
+    <string name="atmosphere_amount_subtitle">「更多」不會超過此裝置能流暢處理的範圍</string>
+    <string name="atmosphere_amount_less">較少</string>
+    <string name="atmosphere_amount_normal">一般</string>
+    <string name="atmosphere_amount_more">更多</string>
+
+    <string name="atmosphere_greeting_title">問候語</string>
+    <string name="atmosphere_greeting_subtitle">特殊日子在首頁標題上方顯示一行</string>
+    <string name="atmosphere_decorations_title">頭像裝飾</string>
+    <string name="atmosphere_decorations_subtitle">在「誰在觀看？」中為此個人檔案的頭像顯示帽子等小裝飾。該頁面的效果跟隨最近使用的個人檔案</string>
+    <string name="atmosphere_opening_sound_title">主題音效</string>
+    <string name="atmosphere_opening_sound_subtitle">開場使用主題專屬的音效。需要開啟「開場音效」</string>
+    <string name="atmosphere_moment_sounds_title">時刻音效</string>
+    <string name="atmosphere_moment_sounds_subtitle">閃電後的雷聲，午夜的煙火。需要開啟「開場音效」</string>
+    <string name="atmosphere_background_sound_title">背景音</string>
+    <string name="atmosphere_background_sound_subtitle">首頁上輕柔的雨聲、火聲或風聲。播放預告片和影片時停止</string>
+    <string name="atmosphere_less_flashing_title">減少閃爍</string>
+    <string name="atmosphere_less_flashing_subtitle">閃電和煙火會變成柔和的光</string>
+
+    <string name="atmosphere_greeting_christmas">聖誕快樂，%1$s</string>
+    <string name="atmosphere_greeting_new_year_eve">跨年夜，%1$s</string>
+    <string name="atmosphere_greeting_new_year">新年快樂，%1$s</string>
+    <string name="atmosphere_greeting_spooky">萬聖節快樂，%1$s</string>
+    <string name="atmosphere_greeting_lunar_new_year">新春快樂，%1$s</string>
+    <string name="atmosphere_greeting_valentines">情人節快樂，%1$s</string>
+    <string name="atmosphere_greeting_easter">復活節快樂，%1$s</string>
+
+    <string name="atmosphere_about_christmas">飄雪、更冷的畫面和問候語</string>
+    <string name="atmosphere_about_new_year">煙火和問候語</string>
+    <string name="atmosphere_about_spooky">飄動的霧氣、蝙蝠、更冷更暗的畫面和問候語</string>
+    <string name="atmosphere_about_lunar_new_year">升起的燈籠、金粉、更暖的畫面和問候語</string>
+    <string name="atmosphere_about_valentines">飄落的玫瑰花瓣、更暖的畫面和問候語</string>
+    <string name="atmosphere_about_easter">飄落的秋葉和問候語</string>
+    <string name="atmosphere_about_easter_north">春天的花瓣和問候語</string>
+    <string name="atmosphere_about_storm">雨、閃電和更暗更冷的畫面</string>
+    <string name="atmosphere_about_cosy">升騰的火星和溫暖的火光</string>
+    <string name="atmosphere_about_cinema">帶有灰塵和細緻底片顆粒的投影機光束</string>
+    <string name="atmosphere_about_sakura">櫻花花瓣和柔和的粉色畫面</string>
+    <string name="atmosphere_about_neon">城市燈光、細雨和紫色畫面</string>
+    <string name="atmosphere_try_hint">按住 OK 鍵，在首頁試用 %1$d 秒</string>
+</resources>

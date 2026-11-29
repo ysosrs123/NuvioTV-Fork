@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_controls_hide">Kontrolleri şu süre sonra gizle</string>
+    <string name="playback_controls_hide_sub">Son tuşa bastıktan sonra oynatıcı kontrollerinin ekranda ne kadar kalacağı.</string>
+    <string name="playback_skip_bar">Sararken çubuğu göster</string>
+    <string name="playback_skip_bar_sub">Sardığında ilerleme çubuğunu ve küçük resimleri kısa bir süre gösterir. Ekranda hiçbir şey olmadan sarmak için kapat. Tuşu basılı tuttuğunda çubuk yine de görünür.</string>
+    <string name="playback_controls_hide_seconds">%1$d sn</string>
+</resources>

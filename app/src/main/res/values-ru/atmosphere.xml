@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="atmosphere_title">Атмосфера</string>
+    <string name="atmosphere_subtitle">Сезонные эффекты и эффекты настроения на экранах «Главная», «Кто смотрит?» и во вступлении, для этого профиля</string>
+    <string name="atmosphere_subtitle_home">Сезонные эффекты и эффекты настроения на экране «Главная», для этого профиля</string>
+    <string name="atmosphere_off_hint">Выберите тему, чтобы включить «Атмосферу»</string>
+    <string name="atmosphere_mode_off">Выкл</string>
+    <string name="atmosphere_mode_special_days">В особые дни</string>
+    <string name="atmosphere_mode_always">Всегда</string>
+    <string name="atmosphere_group_special_days">Особые дни</string>
+    <string name="atmosphere_group_any_time">В любое время</string>
+
+    <string name="atmosphere_theme_christmas">Рождество</string>
+    <string name="atmosphere_theme_new_year">Новый год</string>
+    <string name="atmosphere_theme_spooky">Хэллоуин</string>
+    <string name="atmosphere_theme_lunar_new_year">Лунный Новый год</string>
+    <string name="atmosphere_theme_valentines">День святого Валентина</string>
+    <string name="atmosphere_theme_easter">Пасха и осень</string>
+    <string name="atmosphere_theme_storm">Гроза</string>
+    <string name="atmosphere_theme_cosy">Уют</string>
+    <string name="atmosphere_theme_cinema">Вечер кино</string>
+    <string name="atmosphere_theme_sakura">Сакура</string>
+    <string name="atmosphere_theme_neon">Неоновый город</string>
+
+    <string name="atmosphere_when_christmas">С 1 по 26 декабря</string>
+    <string name="atmosphere_when_new_year">31 декабря и 1 января</string>
+    <string name="atmosphere_when_spooky">С 24 по 31 октября</string>
+    <string name="atmosphere_when_lunar_new_year">От кануна до Праздника фонарей</string>
+    <string name="atmosphere_when_valentines">13 и 14 февраля</string>
+    <string name="atmosphere_when_easter">Пасхальные выходные</string>
+
+    <string name="atmosphere_amount_title">Количество эффектов</string>
+    <string name="atmosphere_amount_subtitle">«Больше» никогда не превышает то, что устройство воспроизводит плавно</string>
+    <string name="atmosphere_amount_less">Меньше</string>
+    <string name="atmosphere_amount_normal">Обычное</string>
+    <string name="atmosphere_amount_more">Больше</string>
+
+    <string name="atmosphere_greeting_title">Приветствие</string>
+    <string name="atmosphere_greeting_subtitle">Строка над названием на экране «Главная» в особые дни</string>
+    <string name="atmosphere_decorations_title">Украшения аватаров</string>
+    <string name="atmosphere_decorations_subtitle">Шапки и другие детали на аватаре этого профиля на экране «Кто смотрит?». Эффекты на этом экране зависят от последнего использованного профиля</string>
+    <string name="atmosphere_opening_sound_title">Звук открытия</string>
+    <string name="atmosphere_opening_sound_subtitle">Вступление воспроизводит собственный звук темы. Нужен включённый «Вступительный звук»</string>
+    <string name="atmosphere_moment_sounds_title">Звуки моментов</string>
+    <string name="atmosphere_moment_sounds_subtitle">Гром после молнии, фейерверк в полночь. Нужен включённый «Вступительный звук»</string>
+    <string name="atmosphere_background_sound_title">Фоновый звук</string>
+    <string name="atmosphere_background_sound_subtitle">Тихий дождь, огонь или ветер на экране «Главная». Останавливается на время трейлеров и воспроизведения</string>
+    <string name="atmosphere_less_flashing_title">Меньше вспышек</string>
+    <string name="atmosphere_less_flashing_subtitle">Молнии и фейерверки превращаются в мягкое свечение</string>
+
+    <string name="atmosphere_greeting_christmas">С Рождеством, %1$s</string>
+    <string name="atmosphere_greeting_new_year_eve">Новогодняя ночь, %1$s</string>
+    <string name="atmosphere_greeting_new_year">С Новым годом, %1$s</string>
+    <string name="atmosphere_greeting_spooky">С Хэллоуином, %1$s</string>
+    <string name="atmosphere_greeting_lunar_new_year">С Лунным Новым годом, %1$s</string>
+    <string name="atmosphere_greeting_valentines">С Днём святого Валентина, %1$s</string>
+    <string name="atmosphere_greeting_easter">С Пасхой, %1$s</string>
+
+    <string name="atmosphere_about_christmas">Снег, более холодная картинка и приветствие</string>
+    <string name="atmosphere_about_new_year">Фейерверк и приветствие</string>
+    <string name="atmosphere_about_spooky">Плывущий туман, летучие мыши, более холодная и тёмная картинка и приветствие</string>
+    <string name="atmosphere_about_lunar_new_year">Взлетающие фонарики, золотая пыль, более тёплая картинка и приветствие</string>
+    <string name="atmosphere_about_valentines">Падающие лепестки роз, более тёплая картинка и приветствие</string>
+    <string name="atmosphere_about_easter">Кружащиеся осенние листья и приветствие</string>
+    <string name="atmosphere_about_easter_north">Лепестки весенних цветов и приветствие</string>
+    <string name="atmosphere_about_storm">Дождь, молнии и более тёмная, холодная картинка</string>
+    <string name="atmosphere_about_cosy">Взлетающие угольки и тёплый свет камина</string>
+    <string name="atmosphere_about_cinema">Луч проектора с пылью и мелким плёночным зерном</string>
+    <string name="atmosphere_about_sakura">Лепестки сакуры и мягкая розовая картинка</string>
+    <string name="atmosphere_about_neon">Огни города, лёгкий дождь и фиолетовая картинка</string>
+    <string name="atmosphere_try_hint">Удерживайте OK, чтобы попробовать на экране «Главная» %1$d с</string>
+</resources>

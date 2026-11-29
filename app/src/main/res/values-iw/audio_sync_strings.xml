@@ -19,4 +19,5 @@
     <string name="audio_sync_sampling_high_description">הסנכרון המהיר ביותר. מאזין מראש ליותר סצנות דרך כמה חיבורים, בדרך כלל עד 150 MB לכותרת, וצורך יותר מעבד. חלק מהשרתים מגבילים את מספר החיבורים המותרים.</string>
     <string name="licenses_attributions_audio_sync_title">סנכרון כתוביות לפי שמע</string>
     <string name="licenses_attributions_audio_sync_body">זיהוי הדיבור משתמש במשקלים של Silero VAD v5 (MIT, צוות Silero). זיהוי דיבור אופציונלי משתמש ב-sherpa-onnx (Apache-2.0, k2-fsa) ובמודל Zipformer GigaSpeech לאנגלית שלו (Apache-2.0). ההודעות המלאות נשלחות עם האפליקציה בקובץ licenses/audio_sync_NOTICE.md.</string>
+    <string name="audio_sync_model_needs_memory">נדרש מכשיר עם 1.5 GB זיכרון לפחות. הסנכרון עדיין פועל באמצעות זיהוי דיבור.</string>
 </resources>

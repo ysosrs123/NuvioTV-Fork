@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_rate">Betygsätt</string>
+    <string name="rating_your_rating">Ditt betyg</string>
+    <string name="rating_rate_episode">Betygsätt avsnitt</string>
+    <string name="rating_rated">Betyg %1$s/10</string>
+    <string name="rating_value">%1$s av 10</string>
+    <string name="rating_syncs_to">Synkas till %1$s</string>
+    <string name="rating_saved">Betyg sparat</string>
+    <string name="rating_removed">Betyg borttaget</string>
+    <string name="rating_failed">Det gick inte att uppdatera ditt betyg på %1$s</string>
+    <string name="rating_remove">Ta bort</string>
+    <string name="tracking_ratings_title">Betyg</string>
+    <string name="tracking_ratings_subtitle">Var dina betyg sparas och visas från</string>
+    <string name="tracking_ratings_dialog_subtitle">Betygsätt titlar från deras detaljsida. Dina betyg sparas hos och visas från tjänsten du väljer.</string>
+    <string name="tracking_ratings_off_description">Dölj betygsknappen.</string>
+    <string name="tracking_ratings_simkl_description">Betygsätt filmer och serier. En titel som inte finns i dina Simkl-listor läggs till när du betygsätter den.</string>
+    <string name="tracking_ratings_mdblist_description">Betygsätt filmer, serier och avsnitt.</string>
+</resources>

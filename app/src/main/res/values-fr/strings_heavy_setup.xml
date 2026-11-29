@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assessment_item_addon_load">Addons et catalogues</string>
+    <string name="assessment_value_addon_counts">Addons %1$d, catalogues %2$d</string>
+    <string name="assessment_value_use_fewer">En utiliser moins</string>
+    <string name="assessment_grounds_addon_load_fine">Une quantité confortable pour ce boîtier.</string>
+    <string name="assessment_grounds_addon_load_catalogues">Vos addons chargent %1$s catalogues au total. C\'est plus qu\'un boîtier avec %2$s de mémoire ne peut gérer confortablement : l\'accueil se charge lentement et Arc peut se figer. Supprimez les addons que vous n\'utilisez pas ; désactiver les catalogues que vous n\'ouvrez jamais aide aussi un peu (Paramètres &gt; Addons).</string>
+    <string name="assessment_grounds_addon_load_streams">Chaque fois que vous appuyez sur Regarder, Arc demande des flux à %1$d addons en même temps. Sur un boîtier avec %2$s de mémoire, c\'est plus qu\'il ne peut gérer confortablement : la liste se remplit lentement et Arc peut se figer. Désactivez les addons que vous utilisez rarement (Paramètres &gt; Addons).</string>
+    <string name="assessment_grounds_addon_load_catalogues_app">Vos addons chargent %1$s catalogues au total. C\'est plus que Nuvio Arc ne peut garder confortablement en mémoire, même sur ce boîtier : l\'accueil se charge lentement et Arc peut se figer. Supprimez les addons que vous n\'utilisez pas ; désactiver les catalogues que vous n\'ouvrez jamais aide aussi un peu (Paramètres &gt; Addons).</string>
+    <string name="heavy_setup_notice_body_catalogues_app">Vous avez beaucoup ajouté à Nuvio Arc : vos addons chargent %1$s catalogues au total. C\'est plus que Nuvio Arc ne peut garder confortablement en mémoire, même sur un boîtier comme celui-ci.</string>
+    <string name="heavy_setup_notice_title">Votre boîtier est surchargé</string>
+    <string name="heavy_setup_notice_body_catalogues">Vous avez beaucoup ajouté à Nuvio Arc : vos addons chargent %1$s catalogues au total. Ce boîtier n\'a que %2$s de mémoire, et c\'est plus qu\'il ne peut gérer confortablement.</string>
+    <string name="heavy_setup_notice_body_streams">Chaque fois que vous appuyez sur Regarder, Nuvio Arc demande des flux à %1$d addons en même temps. Ce boîtier n\'a que %2$s de mémoire, et c\'est plus qu\'il ne peut gérer confortablement.</string>
+    <string name="heavy_setup_notice_effect_catalogues">C\'est pourquoi l\'accueil peut mettre du temps à se charger, et Arc peut parfois se figer. Supprimer les addons que vous n\'utilisez pas rendra tout plus rapide.</string>
+    <string name="heavy_setup_notice_effect_streams">C\'est pourquoi la liste des flux peut être lente à se remplir, et Arc peut parfois se figer. Désactiver les addons que vous utilisez rarement rendra tout plus rapide.</string>
+    <string name="heavy_setup_notice_note">Ce message ne s\'affiche qu\'une fois. Vous le retrouverez dans Évaluation de l\'appareil.</string>
+    <string name="heavy_setup_notice_show">Comment faire</string>
+    <string name="heavy_setup_notice_ok">OK</string>
+</resources>

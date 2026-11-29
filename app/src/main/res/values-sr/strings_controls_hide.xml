@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_controls_hide">Сакриј контроле након</string>
+    <string name="playback_controls_hide_sub">Колико дуго контроле плејера остају на екрану после последњег притиска на дугме.</string>
+    <string name="playback_skip_bar">Прикажи траку при премотавању</string>
+    <string name="playback_skip_bar_sub">Кратко приказује траку напретка и сличице када премотавате. Искључите да бисте премотавали без ичега на екрану. Када држите дугме, трака се и даље приказује.</string>
+    <string name="playback_controls_hide_seconds">%1$d s</string>
+</resources>

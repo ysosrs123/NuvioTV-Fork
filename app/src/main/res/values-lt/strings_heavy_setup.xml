@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assessment_item_addon_load">Priedai ir katalogai</string>
+    <string name="assessment_value_addon_counts">Priedai: %1$d, katalogai: %2$d</string>
+    <string name="assessment_value_use_fewer">Naudokite mažiau</string>
+    <string name="assessment_grounds_addon_load_fine">Patogus kiekis šiam įrenginiui.</string>
+    <string name="assessment_grounds_addon_load_catalogues">Jūsų priedai kartu įkelia %1$s katalogų. Tai daugiau, nei įrenginys su %2$s atminties gali patogiai apdoroti, todėl pradinis ekranas įkeliamas lėtai, o Arc gali užstrigti. Pašalinkite nenaudojamus priedus; šiek tiek padeda ir niekada neatidaromų katalogų išjungimas (Nustatymai &gt; Priedai).</string>
+    <string name="assessment_grounds_addon_load_streams">Kaskart paspaudus Leisti, Arc vienu metu prašo srautų iš %1$d priedų. Įrenginiui su %2$s atminties tai daugiau, nei jis gali patogiai apdoroti, todėl sąrašas pildosi lėtai, o Arc gali užstrigti. Išjunkite retai naudojamus priedus (Nustatymai &gt; Priedai).</string>
+    <string name="assessment_grounds_addon_load_catalogues_app">Jūsų priedai kartu įkelia %1$s katalogų. Tai daugiau, nei Nuvio Arc gali patogiai laikyti atmintyje, net šiame įrenginyje, todėl pradinis ekranas įkeliamas lėtai, o Arc gali užstrigti. Pašalinkite nenaudojamus priedus; šiek tiek padeda ir niekada neatidaromų katalogų išjungimas (Nustatymai &gt; Priedai).</string>
+    <string name="heavy_setup_notice_body_catalogues_app">Į Nuvio Arc pridėjote daug: jūsų priedai kartu įkelia %1$s katalogų. Tai daugiau, nei Nuvio Arc gali patogiai laikyti atmintyje, net tokiame įrenginyje kaip šis.</string>
+    <string name="heavy_setup_notice_title">Jūsų įrenginys per daug apkrautas</string>
+    <string name="heavy_setup_notice_body_catalogues">Į Nuvio Arc pridėjote daug: jūsų priedai kartu įkelia %1$s katalogų. Šis įrenginys turi tik %2$s atminties, ir tai daugiau, nei jis gali patogiai apdoroti.</string>
+    <string name="heavy_setup_notice_body_streams">Kaskart paspaudus Leisti, Nuvio Arc vienu metu prašo srautų iš %1$d priedų. Šis įrenginys turi tik %2$s atminties, ir tai daugiau, nei jis gali patogiai apdoroti.</string>
+    <string name="heavy_setup_notice_effect_catalogues">Todėl pradinis ekranas gali ilgai įsikelti, o Arc kartais gali užstrigti. Pašalinus nenaudojamus priedus, viskas veiks greičiau.</string>
+    <string name="heavy_setup_notice_effect_streams">Todėl srautų sąrašas gali lėtai pildytis, o Arc kartais gali užstrigti. Išjungus retai naudojamus priedus, viskas veiks greičiau.</string>
+    <string name="heavy_setup_notice_note">Šis pranešimas rodomas tik kartą. Vėl jį rasite skiltyje Įrenginio įvertinimas.</string>
+    <string name="heavy_setup_notice_show">Parodykite, kaip</string>
+    <string name="heavy_setup_notice_ok">Gerai</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_controls_hide">控件自动隐藏时间</string>
+    <string name="playback_controls_hide_sub">最后一次按键后，播放器控件在屏幕上停留的时间。</string>
+    <string name="playback_skip_bar">跳转时显示进度条</string>
+    <string name="playback_skip_bar_sub">跳转时短暂显示进度条和缩略图。关闭后跳转时屏幕上不显示任何内容。按住按键时仍会显示进度条。</string>
+    <string name="playback_controls_hide_seconds">%1$d 秒</string>
+</resources>

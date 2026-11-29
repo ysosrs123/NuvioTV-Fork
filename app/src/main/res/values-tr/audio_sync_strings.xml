@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="audio_sync_setting_title">Altyazıları sese eşitle</string>
     <string name="audio_sync_setting_description">Otomatik Eşitleme güvenilir bir eşleşme bulamadığında altyazıları diyalogla hizalar.</string>
@@ -18,4 +19,5 @@
     <string name="audio_sync_sampling_high_description">En hızlı eşitleme. Birkaç bağlantı üzerinden daha fazla sahneyi önceden dinler, genellikle başlık başına en fazla 150 MB ve daha fazla CPU kullanır. Bazı sunucular izin verdikleri bağlantı sayısını sınırlar.</string>
     <string name="licenses_attributions_audio_sync_title">Ses altyazı eşitleme</string>
     <string name="licenses_attributions_audio_sync_body">Konuşma algılama, Silero VAD v5 ağırlıklarını kullanır (MIT, Silero Team). İsteğe bağlı konuşma tanıma, sherpa-onnx (Apache-2.0, k2-fsa) ve Zipformer GigaSpeech İngilizce modelini (Apache-2.0) kullanır. Tam bildirimler uygulamayla birlikte licenses/audio_sync_NOTICE.md dosyasında gelir.</string>
+    <string name="audio_sync_model_needs_memory">En az 1,5 GB belleğe sahip bir cihaz gerekir. Eşitleme konuşma algılama ile yine çalışır.</string>
 </resources>

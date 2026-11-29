@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="atmosphere_title">Ambiente</string>
+    <string name="atmosphere_subtitle">Efeitos sazonais e de ambiente em Início, Quem está a ver? e na introdução, para este perfil</string>
+    <string name="atmosphere_subtitle_home">Efeitos sazonais e de ambiente em Início, para este perfil</string>
+    <string name="atmosphere_off_hint">Escolha um tema para ativar Ambiente</string>
+    <string name="atmosphere_mode_off">Desativado</string>
+    <string name="atmosphere_mode_special_days">Em dias especiais</string>
+    <string name="atmosphere_mode_always">Sempre</string>
+    <string name="atmosphere_group_special_days">Dias especiais</string>
+    <string name="atmosphere_group_any_time">A qualquer momento</string>
+
+    <string name="atmosphere_theme_christmas">Natal</string>
+    <string name="atmosphere_theme_new_year">Ano Novo</string>
+    <string name="atmosphere_theme_spooky">Halloween</string>
+    <string name="atmosphere_theme_lunar_new_year">Ano Novo Lunar</string>
+    <string name="atmosphere_theme_valentines">Dia dos Namorados</string>
+    <string name="atmosphere_theme_easter">Páscoa e outono</string>
+    <string name="atmosphere_theme_storm">Tempestade</string>
+    <string name="atmosphere_theme_cosy">Acolhedor</string>
+    <string name="atmosphere_theme_cinema">Noite de cinema</string>
+    <string name="atmosphere_theme_sakura">Sakura</string>
+    <string name="atmosphere_theme_neon">Neon City</string>
+
+    <string name="atmosphere_when_christmas">De 1 a 26 de dezembro</string>
+    <string name="atmosphere_when_new_year">31 de dezembro e 1 de janeiro</string>
+    <string name="atmosphere_when_spooky">De 24 a 31 de outubro</string>
+    <string name="atmosphere_when_lunar_new_year">Da véspera ao Festival das Lanternas</string>
+    <string name="atmosphere_when_valentines">13 e 14 de fevereiro</string>
+    <string name="atmosphere_when_easter">Fim de semana de Páscoa</string>
+
+    <string name="atmosphere_amount_title">Quantidade de efeitos</string>
+    <string name="atmosphere_amount_subtitle">Mais nunca ultrapassa o que este dispositivo consegue processar com fluidez</string>
+    <string name="atmosphere_amount_less">Menos</string>
+    <string name="atmosphere_amount_normal">Normal</string>
+    <string name="atmosphere_amount_more">Mais</string>
+
+    <string name="atmosphere_greeting_title">Saudação</string>
+    <string name="atmosphere_greeting_subtitle">Uma linha acima do título em Início em dias especiais</string>
+    <string name="atmosphere_decorations_title">Decorações de avatar</string>
+    <string name="atmosphere_decorations_subtitle">Gorros e outros pormenores no avatar deste perfil em Quem está a ver? Os efeitos nesse ecrã seguem o último perfil utilizado</string>
+    <string name="atmosphere_opening_sound_title">Som de abertura</string>
+    <string name="atmosphere_opening_sound_subtitle">A introdução reproduz o som próprio do tema. Requer o Som de introdução ativado</string>
+    <string name="atmosphere_moment_sounds_title">Sons de momentos</string>
+    <string name="atmosphere_moment_sounds_subtitle">Trovão depois do relâmpago, fogo de artifício à meia-noite. Requer o Som de introdução ativado</string>
+    <string name="atmosphere_background_sound_title">Som de fundo</string>
+    <string name="atmosphere_background_sound_subtitle">Chuva, lume ou vento suaves em Início. Para durante os trailers e a reprodução</string>
+    <string name="atmosphere_less_flashing_title">Menos intermitência</string>
+    <string name="atmosphere_less_flashing_subtitle">Relâmpagos e fogo de artifício tornam-se um brilho suave</string>
+
+    <string name="atmosphere_greeting_christmas">Feliz Natal, %1$s</string>
+    <string name="atmosphere_greeting_new_year_eve">Passagem de ano, %1$s</string>
+    <string name="atmosphere_greeting_new_year">Feliz Ano Novo, %1$s</string>
+    <string name="atmosphere_greeting_spooky">Feliz Halloween, %1$s</string>
+    <string name="atmosphere_greeting_lunar_new_year">Feliz Ano Novo Lunar, %1$s</string>
+    <string name="atmosphere_greeting_valentines">Feliz Dia dos Namorados, %1$s</string>
+    <string name="atmosphere_greeting_easter">Boa Páscoa, %1$s</string>
+
+    <string name="atmosphere_about_christmas">Neve, uma imagem mais fria e uma saudação</string>
+    <string name="atmosphere_about_new_year">Fogo de artifício e uma saudação</string>
+    <string name="atmosphere_about_spooky">Nevoeiro à deriva, morcegos, uma imagem mais fria e escura e uma saudação</string>
+    <string name="atmosphere_about_lunar_new_year">Lanternas a subir, pó dourado, uma imagem mais quente e uma saudação</string>
+    <string name="atmosphere_about_valentines">Pétalas de rosa a cair, uma imagem mais quente e uma saudação</string>
+    <string name="atmosphere_about_easter">Folhas de outono a rodopiar e uma saudação</string>
+    <string name="atmosphere_about_easter_north">Pétalas de flores da primavera e uma saudação</string>
+    <string name="atmosphere_about_storm">Chuva, relâmpagos e uma imagem mais escura e fria</string>
+    <string name="atmosphere_about_cosy">Brasas a subir e luz quente de lareira</string>
+    <string name="atmosphere_about_cinema">Um feixe de projetor com pó e grão fino de película</string>
+    <string name="atmosphere_about_sakura">Pétalas de cerejeira e uma imagem rosa suave</string>
+    <string name="atmosphere_about_neon">Luzes da cidade, chuva fraca e uma imagem violeta</string>
+    <string name="atmosphere_try_hint">Prima sem soltar OK para experimentar em Início durante %1$d segundos</string>
+</resources>

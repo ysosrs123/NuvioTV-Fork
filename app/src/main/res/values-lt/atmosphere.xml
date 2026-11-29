@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="atmosphere_title">Atmosfera</string>
+    <string name="atmosphere_subtitle">Sezoniniai ir nuotaikos efektai ekrane Pagrindinis, Kas žiūri? ir įžangoje, šiam profiliui</string>
+    <string name="atmosphere_subtitle_home">Sezoniniai ir nuotaikos efektai ekrane Pagrindinis, šiam profiliui</string>
+    <string name="atmosphere_off_hint">Pasirinkite motyvą, kad įjungtumėte Atmosferą</string>
+    <string name="atmosphere_mode_off">Išjungta</string>
+    <string name="atmosphere_mode_special_days">Ypatingomis dienomis</string>
+    <string name="atmosphere_mode_always">Visada</string>
+    <string name="atmosphere_group_special_days">Ypatingos dienos</string>
+    <string name="atmosphere_group_any_time">Bet kada</string>
+
+    <string name="atmosphere_theme_christmas">Kalėdos</string>
+    <string name="atmosphere_theme_new_year">Naujieji metai</string>
+    <string name="atmosphere_theme_spooky">Helovinas</string>
+    <string name="atmosphere_theme_lunar_new_year">Mėnulio Naujieji metai</string>
+    <string name="atmosphere_theme_valentines">Valentino diena</string>
+    <string name="atmosphere_theme_easter">Velykos ir ruduo</string>
+    <string name="atmosphere_theme_storm">Audra</string>
+    <string name="atmosphere_theme_cosy">Jaukus</string>
+    <string name="atmosphere_theme_cinema">Kino vakaras</string>
+    <string name="atmosphere_theme_sakura">Sakura</string>
+    <string name="atmosphere_theme_neon">Neon City</string>
+
+    <string name="atmosphere_when_christmas">Nuo gruodžio 1 iki 26 d.</string>
+    <string name="atmosphere_when_new_year">Gruodžio 31 ir sausio 1 d.</string>
+    <string name="atmosphere_when_spooky">Nuo spalio 24 iki 31 d.</string>
+    <string name="atmosphere_when_lunar_new_year">Nuo išvakarių iki Žibintų festivalio</string>
+    <string name="atmosphere_when_valentines">Vasario 13 ir 14 d.</string>
+    <string name="atmosphere_when_easter">Velykų savaitgalis</string>
+
+    <string name="atmosphere_amount_title">Efektų kiekis</string>
+    <string name="atmosphere_amount_subtitle">„Daugiau“ niekada neviršija to, ką šis įrenginys tvarko sklandžiai</string>
+    <string name="atmosphere_amount_less">Mažiau</string>
+    <string name="atmosphere_amount_normal">Įprastas</string>
+    <string name="atmosphere_amount_more">Daugiau</string>
+
+    <string name="atmosphere_greeting_title">Sveikinimas</string>
+    <string name="atmosphere_greeting_subtitle">Eilutė virš pavadinimo ekrane Pagrindinis ypatingomis dienomis</string>
+    <string name="atmosphere_decorations_title">Avatarų papuošimai</string>
+    <string name="atmosphere_decorations_subtitle">Kepurės ir kitos smulkmenos šio profilio avatare ekrane Kas žiūri? To ekrano efektai atitinka paskutinį naudotą profilį</string>
+    <string name="atmosphere_opening_sound_title">Atidarymo garsas</string>
+    <string name="atmosphere_opening_sound_subtitle">Įžanga paleidžia paties motyvo garsą. Reikia įjungto Įžanginio garso</string>
+    <string name="atmosphere_moment_sounds_title">Akimirkų garsai</string>
+    <string name="atmosphere_moment_sounds_subtitle">Griaustinis po žaibo, fejerverkai vidurnaktį. Reikia įjungto Įžanginio garso</string>
+    <string name="atmosphere_background_sound_title">Fono garsas</string>
+    <string name="atmosphere_background_sound_subtitle">Tylus lietus, ugnis ar vėjas ekrane Pagrindinis. Sustoja per anonsus ir atkūrimą</string>
+    <string name="atmosphere_less_flashing_title">Mažiau mirksėjimo</string>
+    <string name="atmosphere_less_flashing_subtitle">Žaibai ir fejerverkai tampa švelniu švytėjimu</string>
+
+    <string name="atmosphere_greeting_christmas">Linksmų Kalėdų, %1$s</string>
+    <string name="atmosphere_greeting_new_year_eve">Naujųjų metų išvakarės, %1$s</string>
+    <string name="atmosphere_greeting_new_year">Laimingų Naujųjų, %1$s</string>
+    <string name="atmosphere_greeting_spooky">Linksmo Heloyino, %1$s</string>
+    <string name="atmosphere_greeting_lunar_new_year">Laimingų Mėnulio Naujųjų metų, %1$s</string>
+    <string name="atmosphere_greeting_valentines">Laimingos Valentino dienos, %1$s</string>
+    <string name="atmosphere_greeting_easter">Linksmų Velykų, %1$s</string>
+
+    <string name="atmosphere_about_christmas">Sniegas, šaltesnis vaizdas ir sveikinimas</string>
+    <string name="atmosphere_about_new_year">Fejerverkai ir sveikinimas</string>
+    <string name="atmosphere_about_spooky">Plaukianti migla, šikšnosparniai, šaltesnis ir tamsesnis vaizdas ir sveikinimas</string>
+    <string name="atmosphere_about_lunar_new_year">Kylantys žibintai, auksinės dulkės, šiltesnis vaizdas ir sveikinimas</string>
+    <string name="atmosphere_about_valentines">Krintantys rožių žiedlapiai, šiltesnis vaizdas ir sveikinimas</string>
+    <string name="atmosphere_about_easter">Besisukantys rudens lapai ir sveikinimas</string>
+    <string name="atmosphere_about_easter_north">Pavasario žiedų žiedlapiai ir sveikinimas</string>
+    <string name="atmosphere_about_storm">Lietus, žaibai ir tamsesnis, šaltesnis vaizdas</string>
+    <string name="atmosphere_about_cosy">Kylančios žarijos ir šilta ugnies šviesa</string>
+    <string name="atmosphere_about_cinema">Projektoriaus spindulys su dulkėmis ir smulkiais kino grūdeliais</string>
+    <string name="atmosphere_about_sakura">Vyšnių žiedlapiai ir švelniai rožinis vaizdas</string>
+    <string name="atmosphere_about_neon">Miesto šviesos, lengvas lietus ir violetinis vaizdas</string>
+    <string name="atmosphere_try_hint">Palaikykite nuspaudę OK, kad išbandytumėte ekrane Pagrindinis %1$d s</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_controls_hide">Skjul kontrolelementer efter</string>
+    <string name="playback_controls_hide_sub">Hvor længe afspillerens kontrolelementer bliver på skærmen efter dit sidste tryk.</string>
+    <string name="playback_skip_bar">Vis statuslinje ved spoling</string>
+    <string name="playback_skip_bar_sub">Viser statuslinjen og miniaturer et øjeblik, når du spoler. Slå fra for at spole uden noget på skærmen. Når du holder knappen nede, vises linjen stadig.</string>
+    <string name="playback_controls_hide_seconds">%1$d s</string>
+</resources>

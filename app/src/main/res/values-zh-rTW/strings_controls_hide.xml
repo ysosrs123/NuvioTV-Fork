@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_controls_hide">控制項自動隱藏時間</string>
+    <string name="playback_controls_hide_sub">最後一次按鍵後，播放器控制項在螢幕上停留的時間。</string>
+    <string name="playback_skip_bar">跳轉時顯示進度列</string>
+    <string name="playback_skip_bar_sub">跳轉時短暫顯示進度列和縮圖。關閉後跳轉時螢幕上不顯示任何內容。按住按鍵時仍會顯示進度列。</string>
+    <string name="playback_controls_hide_seconds">%1$d 秒</string>
+</resources>

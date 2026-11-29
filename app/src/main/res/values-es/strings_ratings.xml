@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_rate">Puntuar</string>
+    <string name="rating_your_rating">Tu puntuación</string>
+    <string name="rating_rate_episode">Puntuar episodio</string>
+    <string name="rating_rated">Puntuado con %1$s/10</string>
+    <string name="rating_value">%1$s de 10</string>
+    <string name="rating_syncs_to">Se sincroniza con %1$s</string>
+    <string name="rating_saved">Puntuación guardada</string>
+    <string name="rating_removed">Puntuación eliminada</string>
+    <string name="rating_failed">No se ha podido actualizar tu puntuación en %1$s</string>
+    <string name="rating_remove">Quitar</string>
+    <string name="tracking_ratings_title">Puntuaciones</string>
+    <string name="tracking_ratings_subtitle">Dónde se guardan y desde dónde se muestran tus puntuaciones</string>
+    <string name="tracking_ratings_dialog_subtitle">Puntúa los títulos desde su página de detalles. Tus puntuaciones se guardan en el servicio que elijas y se muestran desde él.</string>
+    <string name="tracking_ratings_off_description">Oculta el botón de puntuar.</string>
+    <string name="tracking_ratings_simkl_description">Puntúa películas y series. Puntuar un título que no está en tus listas de Simkl lo añade a ellas.</string>
+    <string name="tracking_ratings_mdblist_description">Puntúa películas, series y episodios.</string>
+</resources>

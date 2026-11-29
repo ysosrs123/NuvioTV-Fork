@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="atmosphere_title">Атмосфера</string>
+    <string name="atmosphere_subtitle">Сезонни ефекти и ефекти на настроение в Начало, Кой гледа? и във въведението, за този профил</string>
+    <string name="atmosphere_subtitle_home">Сезонни ефекти и ефекти на настроение в Начало, за този профил</string>
+    <string name="atmosphere_off_hint">Изберете тема, за да включите Атмосфера</string>
+    <string name="atmosphere_mode_off">Изключено</string>
+    <string name="atmosphere_mode_special_days">В специални дни</string>
+    <string name="atmosphere_mode_always">Винаги</string>
+    <string name="atmosphere_group_special_days">Специални дни</string>
+    <string name="atmosphere_group_any_time">По всяко време</string>
+
+    <string name="atmosphere_theme_christmas">Коледа</string>
+    <string name="atmosphere_theme_new_year">Нова година</string>
+    <string name="atmosphere_theme_spooky">Хелоуин</string>
+    <string name="atmosphere_theme_lunar_new_year">Лунна Нова година</string>
+    <string name="atmosphere_theme_valentines">Свети Валентин</string>
+    <string name="atmosphere_theme_easter">Великден и есен</string>
+    <string name="atmosphere_theme_storm">Буря</string>
+    <string name="atmosphere_theme_cosy">Уютно</string>
+    <string name="atmosphere_theme_cinema">Кино вечер</string>
+    <string name="atmosphere_theme_sakura">Сакура</string>
+    <string name="atmosphere_theme_neon">Неонов град</string>
+
+    <string name="atmosphere_when_christmas">От 1 до 26 декември</string>
+    <string name="atmosphere_when_new_year">31 декември и 1 януари</string>
+    <string name="atmosphere_when_spooky">От 24 до 31 октомври</string>
+    <string name="atmosphere_when_lunar_new_year">От навечерието до Фестивала на фенерите</string>
+    <string name="atmosphere_when_valentines">13 и 14 февруари</string>
+    <string name="atmosphere_when_easter">Великденски уикенд</string>
+
+    <string name="atmosphere_amount_title">Количество ефекти</string>
+    <string name="atmosphere_amount_subtitle">Повече никога не надхвърля това, с което устройството се справя плавно</string>
+    <string name="atmosphere_amount_less">По-малко</string>
+    <string name="atmosphere_amount_normal">Нормално</string>
+    <string name="atmosphere_amount_more">Повече</string>
+
+    <string name="atmosphere_greeting_title">Поздрав</string>
+    <string name="atmosphere_greeting_subtitle">Ред над заглавието в Начало в специални дни</string>
+    <string name="atmosphere_decorations_title">Украси за аватарите</string>
+    <string name="atmosphere_decorations_subtitle">Шапки и други детайли върху аватара на този профил в Кой гледа? Ефектите на този екран следват последно използвания профил</string>
+    <string name="atmosphere_opening_sound_title">Звук при отваряне</string>
+    <string name="atmosphere_opening_sound_subtitle">Въведението пуска собствения звук на темата. Изисква включен Начален звук</string>
+    <string name="atmosphere_moment_sounds_title">Звуци на моменти</string>
+    <string name="atmosphere_moment_sounds_subtitle">Гръм след мълния, фойерверки в полунощ. Изисква включен Начален звук</string>
+    <string name="atmosphere_background_sound_title">Звук на фона</string>
+    <string name="atmosphere_background_sound_subtitle">Тих дъжд, огън или вятър в Начало. Спира при трейлъри и възпроизвеждане</string>
+    <string name="atmosphere_less_flashing_title">По-малко проблясване</string>
+    <string name="atmosphere_less_flashing_subtitle">Мълниите и фойерверките стават мека светлина</string>
+
+    <string name="atmosphere_greeting_christmas">Весела Коледа, %1$s</string>
+    <string name="atmosphere_greeting_new_year_eve">Новогодишна нощ, %1$s</string>
+    <string name="atmosphere_greeting_new_year">Честита Нова година, %1$s</string>
+    <string name="atmosphere_greeting_spooky">Честит Хелоуин, %1$s</string>
+    <string name="atmosphere_greeting_lunar_new_year">Честита лунна Нова година, %1$s</string>
+    <string name="atmosphere_greeting_valentines">Честит Свети Валентин, %1$s</string>
+    <string name="atmosphere_greeting_easter">Честит Великден, %1$s</string>
+
+    <string name="atmosphere_about_christmas">Сняг, по-студена картина и поздрав</string>
+    <string name="atmosphere_about_new_year">Фойерверки и поздрав</string>
+    <string name="atmosphere_about_spooky">Носеща се мъгла, прилепи, по-студена и по-тъмна картина и поздрав</string>
+    <string name="atmosphere_about_lunar_new_year">Издигащи се фенери, златен прах, по-топла картина и поздрав</string>
+    <string name="atmosphere_about_valentines">Падащи листенца от рози, по-топла картина и поздрав</string>
+    <string name="atmosphere_about_easter">Вихрещи се есенни листа и поздрав</string>
+    <string name="atmosphere_about_easter_north">Листенца от пролетни цветя и поздрав</string>
+    <string name="atmosphere_about_storm">Дъжд, мълнии и по-тъмна, по-студена картина</string>
+    <string name="atmosphere_about_cosy">Издигащи се искри и топла светлина от огън</string>
+    <string name="atmosphere_about_cinema">Лъч на прожектор с прах и фино филмово зърно</string>
+    <string name="atmosphere_about_sakura">Листенца от черешов цвят и нежна розова картина</string>
+    <string name="atmosphere_about_neon">Градски светлини, лек дъжд и виолетова картина</string>
+    <string name="atmosphere_try_hint">Задръжте OK, за да изпробвате в Начало за %1$d сек.</string>
+</resources>

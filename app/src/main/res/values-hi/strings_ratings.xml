@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_rate">रेट करें</string>
+    <string name="rating_your_rating">आपकी रेटिंग</string>
+    <string name="rating_rate_episode">एपिसोड रेट करें</string>
+    <string name="rating_rated">रेटिंग %1$s/10</string>
+    <string name="rating_value">10 में से %1$s</string>
+    <string name="rating_syncs_to">%1$s पर सिंक होती है</string>
+    <string name="rating_saved">रेटिंग सेव हो गई</string>
+    <string name="rating_removed">रेटिंग हटा दी गई</string>
+    <string name="rating_failed">%1$s पर आपकी रेटिंग अपडेट नहीं हो सकी</string>
+    <string name="rating_remove">हटाएँ</string>
+    <string name="tracking_ratings_title">रेटिंग</string>
+    <string name="tracking_ratings_subtitle">आपकी रेटिंग कहाँ सेव होती हैं और कहाँ से दिखती हैं</string>
+    <string name="tracking_ratings_dialog_subtitle">टाइटल को उनके डिटेल पेज से रेट करें। आपकी रेटिंग आपकी चुनी सेवा में सेव होती हैं और वहीं से दिखती हैं।</string>
+    <string name="tracking_ratings_off_description">रेट बटन छिपाएँ।</string>
+    <string name="tracking_ratings_simkl_description">मूवी और शो रेट करें। जो टाइटल आपकी Simkl लिस्ट में नहीं है, उसे रेट करने पर वह लिस्ट में जुड़ जाता है।</string>
+    <string name="tracking_ratings_mdblist_description">मूवी, शो और एपिसोड रेट करें।</string>
+</resources>

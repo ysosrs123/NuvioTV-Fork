@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assessment_item_addon_load">Add-onuri și cataloage</string>
+    <string name="assessment_value_addon_counts">Add-onuri %1$d, cataloage %2$d</string>
+    <string name="assessment_value_use_fewer">Folosește mai puține</string>
+    <string name="assessment_grounds_addon_load_fine">O cantitate confortabilă pentru acest dispozitiv.</string>
+    <string name="assessment_grounds_addon_load_catalogues">Add-onurile tale încarcă împreună %1$s cataloage. Este mai mult decât poate duce comod un dispozitiv cu %2$s de memorie, așa că Acasă se încarcă lent și Arc se poate bloca. Elimină add-onurile pe care nu le folosești; dezactivarea cataloagelor pe care nu le deschizi niciodată ajută și ea puțin (Setări &gt; Add-onuri).</string>
+    <string name="assessment_grounds_addon_load_streams">De fiecare dată când pornești redarea, Arc cere surse de la %1$d add-onuri deodată. Pe un dispozitiv cu %2$s de memorie este mai mult decât poate duce comod, așa că lista se umple lent și Arc se poate bloca. Dezactivează add-onurile pe care le folosești rar (Setări &gt; Add-onuri).</string>
+    <string name="assessment_grounds_addon_load_catalogues_app">Add-onurile tale încarcă împreună %1$s cataloage. Este mai mult decât poate ține comod Nuvio Arc în memorie, chiar și pe acest dispozitiv, așa că Acasă se încarcă lent și Arc se poate bloca. Elimină add-onurile pe care nu le folosești; dezactivarea cataloagelor pe care nu le deschizi niciodată ajută și ea puțin (Setări &gt; Add-onuri).</string>
+    <string name="heavy_setup_notice_body_catalogues_app">Ai adăugat multe în Nuvio Arc: add-onurile tale încarcă împreună %1$s cataloage. Este mai mult decât poate ține comod Nuvio Arc în memorie, chiar și pe un dispozitiv ca acesta.</string>
+    <string name="heavy_setup_notice_title">Dispozitivul tău muncește prea mult</string>
+    <string name="heavy_setup_notice_body_catalogues">Ai adăugat multe în Nuvio Arc: add-onurile tale încarcă împreună %1$s cataloage. Acest dispozitiv are doar %2$s de memorie, iar asta e mai mult decât poate duce comod.</string>
+    <string name="heavy_setup_notice_body_streams">De fiecare dată când pornești redarea, Nuvio Arc cere surse de la %1$d add-onuri deodată. Acest dispozitiv are doar %2$s de memorie, iar asta e mai mult decât poate duce comod.</string>
+    <string name="heavy_setup_notice_effect_catalogues">De aceea Acasă se poate încărca greu și Arc se poate bloca uneori. Dacă elimini add-onurile pe care nu le folosești, totul va merge mai repede.</string>
+    <string name="heavy_setup_notice_effect_streams">De aceea lista de surse se poate umple greu și Arc se poate bloca uneori. Dacă dezactivezi add-onurile pe care le folosești rar, totul va merge mai repede.</string>
+    <string name="heavy_setup_notice_note">Acest mesaj apare o singură dată. Îl poți găsi din nou în Evaluarea dispozitivului.</string>
+    <string name="heavy_setup_notice_show">Arată-mi cum</string>
+    <string name="heavy_setup_notice_ok">OK</string>
+</resources>

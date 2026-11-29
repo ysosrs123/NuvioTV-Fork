@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assessment_item_addon_load">Addon dan katalog</string>
+    <string name="assessment_value_addon_counts">Addon %1$d, katalog %2$d</string>
+    <string name="assessment_value_use_fewer">Kurangi</string>
+    <string name="assessment_grounds_addon_load_fine">Jumlah yang nyaman untuk perangkat ini.</string>
+    <string name="assessment_grounds_addon_load_catalogues">Addon Anda bersama-sama memuat %1$s katalog. Itu lebih dari yang dapat ditangani dengan nyaman oleh perangkat dengan memori %2$s, sehingga Beranda dimuat lambat dan Arc bisa macet. Hapus addon yang tidak Anda gunakan; mematikan katalog yang tidak pernah Anda buka juga sedikit membantu (Pengaturan &gt; Addon).</string>
+    <string name="assessment_grounds_addon_load_streams">Setiap kali Anda menekan Putar, Arc meminta stream dari %1$d addon sekaligus. Pada perangkat dengan memori %2$s, itu lebih dari yang dapat ditanganinya dengan nyaman, sehingga daftar lambat terisi dan Arc bisa macet. Matikan addon yang jarang Anda gunakan (Pengaturan &gt; Addon).</string>
+    <string name="assessment_grounds_addon_load_catalogues_app">Addon Anda bersama-sama memuat %1$s katalog. Itu lebih dari yang dapat disimpan dengan nyaman oleh Nuvio Arc di memori, bahkan di perangkat ini, sehingga Beranda dimuat lambat dan Arc bisa macet. Hapus addon yang tidak Anda gunakan; mematikan katalog yang tidak pernah Anda buka juga sedikit membantu (Pengaturan &gt; Addon).</string>
+    <string name="heavy_setup_notice_body_catalogues_app">Anda telah menambahkan banyak hal ke Nuvio Arc: addon Anda bersama-sama memuat %1$s katalog. Itu lebih dari yang dapat disimpan dengan nyaman oleh Nuvio Arc di memori, bahkan di perangkat seperti ini.</string>
+    <string name="heavy_setup_notice_title">Perangkat Anda bekerja terlalu keras</string>
+    <string name="heavy_setup_notice_body_catalogues">Anda telah menambahkan banyak hal ke Nuvio Arc: addon Anda bersama-sama memuat %1$s katalog. Perangkat ini hanya memiliki memori %2$s, dan itu lebih dari yang dapat ditanganinya dengan nyaman.</string>
+    <string name="heavy_setup_notice_body_streams">Setiap kali Anda menekan Putar, Nuvio Arc meminta stream dari %1$d addon sekaligus. Perangkat ini hanya memiliki memori %2$s, dan itu lebih dari yang dapat ditanganinya dengan nyaman.</string>
+    <string name="heavy_setup_notice_effect_catalogues">Itulah sebabnya Beranda bisa lama dimuat, dan Arc kadang bisa macet. Menghapus addon yang tidak Anda gunakan akan membuat semuanya lebih cepat.</string>
+    <string name="heavy_setup_notice_effect_streams">Itulah sebabnya daftar stream bisa lambat terisi, dan Arc kadang bisa macet. Mematikan addon yang jarang Anda gunakan akan membuat semuanya lebih cepat.</string>
+    <string name="heavy_setup_notice_note">Pesan ini hanya muncul sekali. Anda dapat menemukannya lagi di Penilaian perangkat.</string>
+    <string name="heavy_setup_notice_show">Tunjukkan caranya</string>
+    <string name="heavy_setup_notice_ok">OK</string>
+</resources>

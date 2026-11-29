@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="atmosphere_title">माहौल</string>
+    <string name="atmosphere_subtitle">इस प्रोफ़ाइल के लिए होम, कौन देख रहा है? और इंट्रो में मौसमी और मूड वाले प्रभाव</string>
+    <string name="atmosphere_subtitle_home">इस प्रोफ़ाइल के लिए होम में मौसमी और मूड वाले प्रभाव</string>
+    <string name="atmosphere_off_hint">माहौल चालू करने के लिए कोई थीम चुनें</string>
+    <string name="atmosphere_mode_off">बंद</string>
+    <string name="atmosphere_mode_special_days">खास दिनों पर</string>
+    <string name="atmosphere_mode_always">हमेशा</string>
+    <string name="atmosphere_group_special_days">खास दिन</string>
+    <string name="atmosphere_group_any_time">किसी भी समय</string>
+
+    <string name="atmosphere_theme_christmas">क्रिसमस</string>
+    <string name="atmosphere_theme_new_year">नया साल</string>
+    <string name="atmosphere_theme_spooky">हैलोवीन</string>
+    <string name="atmosphere_theme_lunar_new_year">चंद्र नव वर्ष</string>
+    <string name="atmosphere_theme_valentines">वैलेंटाइन डे</string>
+    <string name="atmosphere_theme_easter">ईस्टर और पतझड़</string>
+    <string name="atmosphere_theme_storm">तूफ़ान</string>
+    <string name="atmosphere_theme_cosy">आरामदायक</string>
+    <string name="atmosphere_theme_cinema">सिनेमा नाइट</string>
+    <string name="atmosphere_theme_sakura">साकुरा</string>
+    <string name="atmosphere_theme_neon">नियॉन सिटी</string>
+
+    <string name="atmosphere_when_christmas">1 से 26 दिसंबर</string>
+    <string name="atmosphere_when_new_year">31 दिसंबर और 1 जनवरी</string>
+    <string name="atmosphere_when_spooky">24 से 31 अक्टूबर</string>
+    <string name="atmosphere_when_lunar_new_year">पूर्व संध्या से लालटेन उत्सव तक</string>
+    <string name="atmosphere_when_valentines">13 और 14 फ़रवरी</string>
+    <string name="atmosphere_when_easter">ईस्टर का लंबा सप्ताहांत</string>
+
+    <string name="atmosphere_amount_title">प्रभावों की मात्रा</string>
+    <string name="atmosphere_amount_subtitle">“अधिक” कभी उससे आगे नहीं जाता जो यह डिवाइस आराम से चला सके</string>
+    <string name="atmosphere_amount_less">कम</string>
+    <string name="atmosphere_amount_normal">सामान्य</string>
+    <string name="atmosphere_amount_more">अधिक</string>
+
+    <string name="atmosphere_greeting_title">अभिवादन</string>
+    <string name="atmosphere_greeting_subtitle">खास दिनों पर होम में शीर्षक के ऊपर एक पंक्ति</string>
+    <string name="atmosphere_decorations_title">अवतार सजावट</string>
+    <string name="atmosphere_decorations_subtitle">कौन देख रहा है? में इस प्रोफ़ाइल के अवतार पर टोपियाँ और अन्य सजावट। वहाँ के प्रभाव पिछली बार इस्तेमाल हुई प्रोफ़ाइल के अनुसार होते हैं</string>
+    <string name="atmosphere_opening_sound_title">शुरुआती साउंड</string>
+    <string name="atmosphere_opening_sound_subtitle">इंट्रो थीम की अपनी आवाज़ चलाता है। इंट्रो साउंड चालू होना ज़रूरी है</string>
+    <string name="atmosphere_moment_sounds_title">पल की आवाज़ें</string>
+    <string name="atmosphere_moment_sounds_subtitle">बिजली के बाद गरज, आधी रात को आतिशबाज़ी। इंट्रो साउंड चालू होना ज़रूरी है</string>
+    <string name="atmosphere_background_sound_title">बैकग्राउंड साउंड</string>
+    <string name="atmosphere_background_sound_subtitle">होम पर हल्की बारिश, आग या हवा। ट्रेलर और प्लेबैक में रुक जाती है</string>
+    <string name="atmosphere_less_flashing_title">कम चमक</string>
+    <string name="atmosphere_less_flashing_subtitle">बिजली और आतिशबाज़ी हल्की रोशनी में बदल जाती हैं</string>
+
+    <string name="atmosphere_greeting_christmas">क्रिसमस की शुभकामनाएँ, %1$s</string>
+    <string name="atmosphere_greeting_new_year_eve">नए साल की पूर्व संध्या, %1$s</string>
+    <string name="atmosphere_greeting_new_year">नया साल मुबारक, %1$s</string>
+    <string name="atmosphere_greeting_spooky">हैप्पी हैलोवीन, %1$s</string>
+    <string name="atmosphere_greeting_lunar_new_year">चंद्र नव वर्ष की शुभकामनाएँ, %1$s</string>
+    <string name="atmosphere_greeting_valentines">हैप्पी वैलेंटाइन डे, %1$s</string>
+    <string name="atmosphere_greeting_easter">ईस्टर की शुभकामनाएँ, %1$s</string>
+
+    <string name="atmosphere_about_christmas">बर्फ़, ठंडी तस्वीर और एक अभिवादन</string>
+    <string name="atmosphere_about_new_year">आतिशबाज़ी और एक अभिवादन</string>
+    <string name="atmosphere_about_spooky">तैरता कोहरा, चमगादड़, ठंडी और गहरी तस्वीर और एक अभिवादन</string>
+    <string name="atmosphere_about_lunar_new_year">ऊपर उठती लालटेनें, सुनहरी धूल, गर्म तस्वीर और एक अभिवादन</string>
+    <string name="atmosphere_about_valentines">गिरती गुलाब की पंखुड़ियाँ, गर्म तस्वीर और एक अभिवादन</string>
+    <string name="atmosphere_about_easter">घूमते पतझड़ के पत्ते और एक अभिवादन</string>
+    <string name="atmosphere_about_easter_north">बसंत के फूलों की पंखुड़ियाँ और एक अभिवादन</string>
+    <string name="atmosphere_about_storm">बारिश, बिजली और गहरी, ठंडी तस्वीर</string>
+    <string name="atmosphere_about_cosy">ऊपर उठते अंगारे और आग की गर्म रोशनी</string>
+    <string name="atmosphere_about_cinema">धूल और बारीक फ़िल्म ग्रेन वाली प्रोजेक्टर की किरण</string>
+    <string name="atmosphere_about_sakura">चेरी ब्लॉसम की पंखुड़ियाँ और हल्की गुलाबी तस्वीर</string>
+    <string name="atmosphere_about_neon">शहर की रोशनी, हल्की बारिश और बैंगनी तस्वीर</string>
+    <string name="atmosphere_try_hint">होम पर %1$d सेकंड के लिए आज़माने को OK दबाकर रखें</string>
+</resources>

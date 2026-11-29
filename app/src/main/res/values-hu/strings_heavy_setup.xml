@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assessment_item_addon_load">Bővítmények és katalógusok</string>
+    <string name="assessment_value_addon_counts">Bővítmények: %1$d, katalógusok: %2$d</string>
+    <string name="assessment_value_use_fewer">Használj kevesebbet</string>
+    <string name="assessment_grounds_addon_load_fine">Kényelmes mennyiség ehhez az eszközhöz.</string>
+    <string name="assessment_grounds_addon_load_catalogues">A bővítményeid együtt %1$s katalógust töltenek be. Ez több, mint amit egy %2$s memóriájú eszköz kényelmesen elbír, ezért a Kezdőlap lassan töltődik be, és az Arc lefagyhat. Távolítsd el a nem használt bővítményeket; a soha meg nem nyitott katalógusok kikapcsolása is segít egy kicsit (Beállítások &gt; Bővítmények).</string>
+    <string name="assessment_grounds_addon_load_streams">Minden alkalommal, amikor megnyomod a Lejátszást, az Arc egyszerre %1$d bővítménytől kér forrásokat. Egy %2$s memóriájú eszköz ezt nem bírja kényelmesen, ezért a lista lassan telik meg, és az Arc lefagyhat. Kapcsold ki a ritkán használt bővítményeket (Beállítások &gt; Bővítmények).</string>
+    <string name="assessment_grounds_addon_load_catalogues_app">A bővítményeid együtt %1$s katalógust töltenek be. Ez több, mint amit a Nuvio Arc kényelmesen a memóriában tud tartani, még ezen az eszközön is, ezért a Kezdőlap lassan töltődik be, és az Arc lefagyhat. Távolítsd el a nem használt bővítményeket; a soha meg nem nyitott katalógusok kikapcsolása is segít egy kicsit (Beállítások &gt; Bővítmények).</string>
+    <string name="heavy_setup_notice_body_catalogues_app">Sok mindent adtál hozzá a Nuvio Arc alkalmazáshoz: a bővítményeid együtt %1$s katalógust töltenek be. Ez több, mint amit a Nuvio Arc kényelmesen a memóriában tud tartani, még egy ilyen eszközön is.</string>
+    <string name="heavy_setup_notice_title">Az eszközöd túlterhelt</string>
+    <string name="heavy_setup_notice_body_catalogues">Sok mindent adtál hozzá a Nuvio Arc alkalmazáshoz: a bővítményeid együtt %1$s katalógust töltenek be. Ennek az eszköznek csak %2$s memóriája van, és ez több, mint amit kényelmesen elbír.</string>
+    <string name="heavy_setup_notice_body_streams">Minden alkalommal, amikor megnyomod a Lejátszást, a Nuvio Arc egyszerre %1$d bővítménytől kér forrásokat. Ennek az eszköznek csak %2$s memóriája van, és ez több, mint amit kényelmesen elbír.</string>
+    <string name="heavy_setup_notice_effect_catalogues">Ezért tarthat egy ideig a Kezdőlap betöltése, és ezért fagyhat le néha az Arc. Ha eltávolítod a nem használt bővítményeket, minden gyorsabb lesz.</string>
+    <string name="heavy_setup_notice_effect_streams">Ezért telhet meg lassan a források listája, és ezért fagyhat le néha az Arc. Ha kikapcsolod a ritkán használt bővítményeket, minden gyorsabb lesz.</string>
+    <string name="heavy_setup_notice_note">Ez az üzenet csak egyszer jelenik meg. Később az Eszközfelmérésben találod meg újra.</string>
+    <string name="heavy_setup_notice_show">Mutasd, hogyan</string>
+    <string name="heavy_setup_notice_ok">OK</string>
+</resources>

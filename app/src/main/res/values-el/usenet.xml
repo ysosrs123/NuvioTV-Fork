@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="usenet_title">Usenet</string>
     <string name="stream_test_local_stream">Η τελευταία ροή σερβιρίστηκε από αυτή τη συσκευή και έκλεισε με την αναπαραγωγή της, οπότε δεν υπάρχει διακομιστής για δοκιμή.</string>
@@ -51,22 +52,22 @@
     <string name="usenet_diag_range_wait">Μεγαλύτερη αναμονή αιτήματος</string>
     <string name="usenet_diag_head_ready">Άρθρο αρχής έτοιμο</string>
     <string name="usenet_diag_tail_ready">Άρθρο τέλους έτοιμο</string>
-    <string name="usenet_diag_overlap">Κάποιες εργασίες επικαλύπτονται. Οι λεπτομέρειες δεν αθροίζονται στο σύνολο. — σημαίνει ότι δεν μετρήθηκε ή δεν εφαρμόζεται.</string>
+    <string name="usenet_diag_overlap">Μέρος της εργασίας επικαλύπτεται. Αυτές οι λεπτομέρειες δεν αθροίζονται στο σύνολο. Η παύλα σημαίνει ότι δεν μετρήθηκε ή δεν ισχύει.</string>
     <string name="usenet_diag_cache">Εκκίνηση Usenet · Προσωρινή μνήμη</string>
     <string name="usenet_diag_hits">Επιτυχίες στην προσωρινή μνήμη άρθρων</string>
     <string name="usenet_diag_nzb_cache">Προσωρινή μνήμη NZB στον δίσκο</string>
     <string name="usenet_diag_nzb_write">Εγγραφή στην προσωρινή μνήμη NZB</string>
     <string name="usenet_diag_nzb_size">Μέγεθος NZB στην προσωρινή μνήμη</string>
-    <string name="usenet_diag_nzb_hit">Επιτυχία — επαναχρησιμοποιήθηκε από τον δίσκο</string>
-    <string name="usenet_diag_nzb_miss">Αστοχία — δεν ήταν στην προσωρινή μνήμη</string>
-    <string name="usenet_diag_nzb_expired">Αστοχία — έληξε</string>
-    <string name="usenet_diag_nzb_invalid">Αστοχία — μη έγκυρο αρχείο στην προσωρινή μνήμη</string>
+    <string name="usenet_diag_nzb_hit">Ευστοχία: επαναχρήση από τον δίσκο</string>
+    <string name="usenet_diag_nzb_miss">Αστοχία: δεν υπήρχε</string>
+    <string name="usenet_diag_nzb_expired">Αστοχία: έληξε</string>
+    <string name="usenet_diag_nzb_invalid">Αστοχία: μη έγκυρο αποθηκευμένο αρχείο</string>
     <string name="usenet_diag_nzb_saved">Αποθηκεύτηκε</string>
-    <string name="usenet_diag_nzb_oversized">Παραλείφθηκε — υπερβαίνει τα 64 MiB</string>
-    <string name="usenet_diag_nzb_cancelled">Δεν αποθηκεύτηκε — ακυρώθηκε</string>
-    <string name="usenet_diag_nzb_not_saved">Δεν αποθηκεύτηκε — μη έγκυρο NZB</string>
+    <string name="usenet_diag_nzb_oversized">Παραλείφθηκε: πάνω από 64 MiB</string>
+    <string name="usenet_diag_nzb_cancelled">Δεν αποθηκεύτηκε: ακυρώθηκε</string>
+    <string name="usenet_diag_nzb_not_saved">Δεν αποθηκεύτηκε: μη έγκυρο NZB</string>
     <string name="usenet_diag_nzb_disk_error">Αποτυχία πρόσβασης στον δίσκο</string>
-    <string name="usenet_diag_nzb_busy">Παραλείφθηκε — η προσωρινή μνήμη είναι απασχολημένη</string>
+    <string name="usenet_diag_nzb_busy">Παραλείφθηκε: η προσωρινή μνήμη είναι απασχολημένη</string>
     <string name="usenet_diag_joins">Κοινές λήψεις</string>
     <string name="usenet_diag_downloads">Λήψεις άρθρων που ξεκίνησαν</string>
     <string name="usenet_diag_cancelled">Λήψεις που ακυρώθηκαν</string>

@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="usenet_ranking_title">Sıralama profili</string>
     <string name="usenet_ranking_original">Geçerli sıralama</string>
@@ -52,7 +53,7 @@
     <string name="usenet_ranking_unmatched">İsimli kalite kademesi yok</string>
     <string name="usenet_ranking_score">Puan</string>
     <string name="usenet_ranking_import_export">Profil içe/dışa aktar</string>
-    <string name="usenet_ranking_import_hint">Yerel Nuvio profillerini sağlayıcı şifreleri veya indeksleyici anahtarları olmadan paylaşın. İçe aktarma bir taslak yükler; uygulamak için gözden geçirip Kaydet\'e basın.</string>
+    <string name="usenet_ranking_import_hint">Sıralama profillerini sağlayıcı şifreleri veya dizinleyici anahtarları olmadan paylaşın. İçe aktarma bir taslak yükler; uygulamak için gözden geçirip Kaydet\'e basın.</string>
     <string name="usenet_ranking_export">Dışa aktar</string>
     <string name="usenet_ranking_import">İçe aktar</string>
     <string name="usenet_ranking_imported">Profil taslak olarak içe aktarıldı. Uygulamak için Önizle veya Kaydet.</string>

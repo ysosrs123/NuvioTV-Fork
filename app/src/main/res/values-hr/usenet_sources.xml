@@ -3,7 +3,7 @@
     <string name="usenet_sources_title">Ugrađeni Usenet izvori</string>
     <string name="usenet_builtin_enabled">Pretražuj ugrađene indeksere</string>
     <string name="usenet_builtin_description">Pronađi NZB-ove i reproduciraj ih izravno putem svojih pružatelja. Vjerodajnice ostaju na ovom uređaju, u ovom profilu.</string>
-    <string name="usenet_notice_body">Nuvio se povezuje s tvojim indekserima i Usenet pružateljima izravno s ovog uređaja, pomoću tvojih vlastitih računa. Ništa ne prolazi kroz Nuvio ili dijeljeni poslužitelj.\n\n• Tvoji indekseri i pružatelji vide IP adresu ovog uređaja, kao i kod svake druge aplikacije koju koristiš kod kuće.\n• API ključevi i prijave ostaju na ovom uređaju, u ovom profilu.\n• Svako pretraživanje troši API pozive na svakom omogućenom indekseru. Indekserima s niskim ograničenjima daj niži prioritet i uključi Pretražuj niže prioritete samo kao rezervu.\n• Svaki indekser i pružatelj i dalje primjenjuje vlastita pravila i ograničenja.</string>
+    <string name="usenet_notice_body">Ovaj se uređaj izravno spaja na tvoje indeksere i Usenet pružatelje, s tvojim vlastitim računima. Ništa ne ide preko zajedničkog poslužitelja.\n\n• Tvoji indekseri i pružatelji vide IP adresu ovog uređaja, kao i kod svake druge aplikacije koju koristiš kod kuće.\n• API ključevi i prijave ostaju na ovom uređaju, u ovom profilu.\n• Svaka pretraga troši API pozive na svakom uključenom indekseru. Indekserima s niskim ograničenjima daj niži prioritet i uključi Niže prioritete pretražuj samo kao zamjenu.\n• Svaki indekser i pružatelj i dalje primjenjuje svoja pravila i ograničenja.</string>
     <string name="usenet_notice_turn_on">Uključi</string>
     <string name="usenet_add_provider">Dodaj NNTP pružatelja</string>
     <string name="usenet_add_indexer">Dodaj Newznab indekser</string>
@@ -31,9 +31,9 @@
     <string name="usenet_indexer_results_description">Rezultati dohvaćeni po upitu, osim ako indekser nadjačava ovu postavku. Svaka stranica troši jedan API zahtjev. Automatski prati Najveći broj rezultata kada je veći od 200, do 1000.</string>
     <string name="usenet_result_limit_description">Ukupan broj rezultata prikazanih iz svih indeksera nakon filtriranja i sortiranja. Ne mijenja izričito postavljeno ograničenje dohvaćanja.</string>
     <string name="usenet_fetch_limit">Ograničenje dohvaćanja</string>
-    <string name="usenet_fetch_limit_description">Rezultati dohvaćeni po upitu s ovog indeksera prije filtriranja. Neograničeno čita svaku dostupnu stranicu, što može trajati dulje i trošiti više API zahtjeva. Hydra se računa kao jedan indekser.</string>
+    <string name="usenet_fetch_limit_description">Rezultati dohvaćeni po upitu s ovog indeksera prije filtriranja, najviše 1.000. Više rezultata traje dulje i troši više API zahtjeva. Hydra se broji kao jedan indekser.</string>
     <string name="usenet_fetch_default">Koristi globalnu postavku</string>
-    <string name="usenet_fetch_unlimited">Neograničeno</string>
+    <string name="usenet_fetch_unlimited">Do 1.000</string>
     <string name="usenet_indexer_results_auto">Automatski (%1$d)</string>
     <string name="usenet_no_limit">Bez ograničenja</string>
     <string name="usenet_exclude_low_quality">Isključi CAM, telesync i screener izdanja</string>
@@ -66,7 +66,7 @@
     <string name="usenet_indexer_fallback_description">Isključeno: pretražuje se svaki indekser. Uključeno: indekseri nižeg prioriteta pretražuju se samo kada viši ništa ne pronađu, čime se štede API pozivi.</string>
     <string name="usenet_hide_duplicates">Sakrij ponovljena izdanja</string>
     <string name="usenet_show_release_names">Prikaži nazive izdanja</string>
-    <string name="usenet_show_release_names_description">Prikaži naziv izdanja svakog rezultata iznad njegovih detalja. Kada je skriveno, grupa izdanja završava detalje.</string>
+    <string name="usenet_show_release_names_description">Prikaži naziv izdanja svakog rezultata iznad njegovih detalja. Kad je skriven, grupa izdanja stoji na kraju detalja.</string>
     <string name="usenet_hide_duplicates_description">Prikaži izdanje koje je pronašlo više indeksera samo jednom, iz indeksera s najvišim prioritetom.</string>
     <string name="usenet_provider_test">Testiraj pružatelja</string>
     <string name="usenet_provider_test_running">Povezivanje s pružateljem…</string>
@@ -133,9 +133,9 @@
     <string name="usenet_sources_save_error">Nije moguće učitati ili spremiti Usenet izvore. Provjeri pohranu uređaja i pokušaj ponovno.</string>
     <string name="usenet_user_agent">User-Agent</string>
     <string name="usenet_search_user_agent">User-Agent za pretraživanje/API</string>
-    <string name="usenet_search_user_agent_description">Kako se Nuvio predstavlja pri pretraživanju indeksera, provjeri mogućnosti i testovima veze. Promijeni ga samo ako indekser traži drugačiji.</string>
+    <string name="usenet_search_user_agent_description">Naziv koji se šalje uz pretrage indeksera, provjere mogućnosti i testove veze. Promijeni ga samo ako indekser traži drugi.</string>
     <string name="usenet_download_user_agent">User-Agent za preuzimanje NZB-a</string>
-    <string name="usenet_download_user_agent_description">Kako se Nuvio predstavlja pri preuzimanju NZB-ova. Vlastiti User-Agent dodatka ima prednost. Promijeni ga samo ako indekser traži drugačiji.</string>
+    <string name="usenet_download_user_agent_description">Naziv koji se šalje pri preuzimanju NZB-ova. Vlastiti User-Agent dodatka ima prednost. Promijeni ga samo ako indekser traži drugi.</string>
     <string name="usenet_user_agent_default">%1$s (zadano)</string>
     <string name="usenet_user_agent_invalid">Koristi običan tekst u jednom retku, do 256 znakova.</string>
     <string name="usenet_user_agent_reset">Vrati na zadano</string>
@@ -206,4 +206,5 @@
     <string name="usenet_stats_first_byte">Prvi bajt</string>
     <string name="usenet_stats_sessions">Sesije</string>
     <string name="usenet_stats_sessions_failed">%1$d (%2$d se nije otvorilo)</string>
+    <string name="usenet_sources_unreadable">Spremljene Usenet pružatelje i indeksere nije moguće pročitati na ovom uređaju. Unesi ih ponovno.</string>
 </resources>

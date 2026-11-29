@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assessment_item_addon_load">Добавки и каталози</string>
+    <string name="assessment_value_addon_counts">Добавки %1$d, каталози %2$d</string>
+    <string name="assessment_value_use_fewer">Използвайте по-малко</string>
+    <string name="assessment_grounds_addon_load_fine">Удобно количество за това устройство.</string>
+    <string name="assessment_grounds_addon_load_catalogues">Вашите добавки зареждат общо %1$s каталога. Това е повече, отколкото устройство с %2$s памет може да понесе спокойно, затова Начало се зарежда бавно и Arc може да замръзне. Премахнете добавките, които не използвате; изключването на каталози, които никога не отваряте, също помага малко (Настройки &gt; Добавки).</string>
+    <string name="assessment_grounds_addon_load_streams">Всеки път, когато натиснете Пусни, Arc пита %1$d добавки за потоци едновременно. За устройство с %2$s памет това е повече, отколкото може да понесе спокойно, затова списъкът се попълва бавно и Arc може да замръзне. Изключете добавките, които рядко използвате (Настройки &gt; Добавки).</string>
+    <string name="assessment_grounds_addon_load_catalogues_app">Вашите добавки зареждат общо %1$s каталога. Това е повече, отколкото Nuvio Arc може спокойно да държи в паметта, дори на това устройство, затова Начало се зарежда бавно и Arc може да замръзне. Премахнете добавките, които не използвате; изключването на каталози, които никога не отваряте, също помага малко (Настройки &gt; Добавки).</string>
+    <string name="heavy_setup_notice_body_catalogues_app">Добавили сте много неща в Nuvio Arc: добавките ви зареждат общо %1$s каталога. Това е повече, отколкото Nuvio Arc може спокойно да държи в паметта, дори на устройство като това.</string>
+    <string name="heavy_setup_notice_title">Устройството ви е претоварено</string>
+    <string name="heavy_setup_notice_body_catalogues">Добавили сте много неща в Nuvio Arc: добавките ви зареждат общо %1$s каталога. Това устройство има само %2$s памет и това е повече, отколкото може да понесе спокойно.</string>
+    <string name="heavy_setup_notice_body_streams">Всеки път, когато натиснете Пусни, Nuvio Arc пита %1$d добавки за потоци едновременно. Това устройство има само %2$s памет и това е повече, отколкото може да понесе спокойно.</string>
+    <string name="heavy_setup_notice_effect_catalogues">Затова Начало може да се зарежда по-дълго и Arc понякога може да замръзне. Ако премахнете добавките, които не използвате, всичко ще стане по-бързо.</string>
+    <string name="heavy_setup_notice_effect_streams">Затова списъкът с потоци може да се попълва бавно и Arc понякога може да замръзне. Ако изключите добавките, които рядко използвате, всичко ще стане по-бързо.</string>
+    <string name="heavy_setup_notice_note">Това съобщение се показва само веднъж. Можете да го намерите отново в Оценка на устройството.</string>
+    <string name="heavy_setup_notice_show">Покажи ми как</string>
+    <string name="heavy_setup_notice_ok">OK</string>
+</resources>

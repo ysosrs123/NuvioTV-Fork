@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_controls_hide">Скрывать управление через</string>
+    <string name="playback_controls_hide_sub">Сколько времени элементы управления плеера остаются на экране после последнего нажатия кнопки.</string>
+    <string name="playback_skip_bar">Полоса при перемотке</string>
+    <string name="playback_skip_bar_sub">При перемотке ненадолго показывает полосу прогресса и миниатюры. Выключите, чтобы при перемотке на экране ничего не появлялось. При удержании кнопки полоса всё равно появляется.</string>
+    <string name="playback_controls_hide_seconds">%1$d с</string>
+</resources>

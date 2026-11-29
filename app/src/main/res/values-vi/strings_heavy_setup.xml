@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assessment_item_addon_load">Tiện ích và danh mục</string>
+    <string name="assessment_value_addon_counts">Tiện ích %1$d, danh mục %2$d</string>
+    <string name="assessment_value_use_fewer">Dùng ít hơn</string>
+    <string name="assessment_grounds_addon_load_fine">Mức vừa phải với thiết bị này.</string>
+    <string name="assessment_grounds_addon_load_catalogues">Các tiện ích của bạn tải tổng cộng %1$s danh mục. Con số này vượt quá mức một thiết bị có %2$s bộ nhớ có thể xử lý thoải mái, nên Trang chủ tải chậm và Arc có thể bị treo. Hãy gỡ các tiện ích bạn không dùng; tắt các danh mục bạn không bao giờ mở cũng giúp được một chút (Cài đặt &gt; Tiện ích).</string>
+    <string name="assessment_grounds_addon_load_streams">Mỗi lần bạn nhấn Phát, Arc hỏi luồng phát từ %1$d tiện ích cùng lúc. Với một thiết bị có %2$s bộ nhớ, như vậy là quá mức nó có thể xử lý thoải mái, nên danh sách hiện chậm và Arc có thể bị treo. Hãy tắt các tiện ích bạn ít dùng (Cài đặt &gt; Tiện ích).</string>
+    <string name="assessment_grounds_addon_load_catalogues_app">Các tiện ích của bạn tải tổng cộng %1$s danh mục. Con số này vượt quá mức Nuvio Arc có thể giữ thoải mái trong bộ nhớ, ngay cả trên thiết bị này, nên Trang chủ tải chậm và Arc có thể bị treo. Hãy gỡ các tiện ích bạn không dùng; tắt các danh mục bạn không bao giờ mở cũng giúp được một chút (Cài đặt &gt; Tiện ích).</string>
+    <string name="heavy_setup_notice_body_catalogues_app">Bạn đã thêm rất nhiều vào Nuvio Arc: các tiện ích của bạn tải tổng cộng %1$s danh mục. Con số này vượt quá mức Nuvio Arc có thể giữ thoải mái trong bộ nhớ, ngay cả trên một thiết bị như thế này.</string>
+    <string name="heavy_setup_notice_title">Thiết bị của bạn đang quá tải</string>
+    <string name="heavy_setup_notice_body_catalogues">Bạn đã thêm rất nhiều vào Nuvio Arc: các tiện ích của bạn tải tổng cộng %1$s danh mục. Thiết bị này chỉ có %2$s bộ nhớ, và con số đó vượt quá mức nó có thể xử lý thoải mái.</string>
+    <string name="heavy_setup_notice_body_streams">Mỗi lần bạn nhấn Phát, Nuvio Arc hỏi luồng phát từ %1$d tiện ích cùng lúc. Thiết bị này chỉ có %2$s bộ nhớ, và như vậy là vượt quá mức nó có thể xử lý thoải mái.</string>
+    <string name="heavy_setup_notice_effect_catalogues">Đó là lý do Trang chủ có thể tải lâu và Arc đôi khi bị treo. Gỡ các tiện ích bạn không dùng sẽ giúp mọi thứ nhanh hơn.</string>
+    <string name="heavy_setup_notice_effect_streams">Đó là lý do danh sách luồng phát có thể hiện chậm và Arc đôi khi bị treo. Tắt các tiện ích bạn ít dùng sẽ giúp mọi thứ nhanh hơn.</string>
+    <string name="heavy_setup_notice_note">Thông báo này chỉ hiện một lần. Bạn có thể xem lại trong Đánh giá thiết bị.</string>
+    <string name="heavy_setup_notice_show">Chỉ tôi cách làm</string>
+    <string name="heavy_setup_notice_ok">OK</string>
+</resources>

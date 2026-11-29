@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_rate">Hodnotit</string>
+    <string name="rating_your_rating">Vaše hodnocení</string>
+    <string name="rating_rate_episode">Hodnotit epizodu</string>
+    <string name="rating_rated">Hodnoceno %1$s/10</string>
+    <string name="rating_value">%1$s z 10</string>
+    <string name="rating_syncs_to">Synchronizuje se s %1$s</string>
+    <string name="rating_saved">Hodnocení uloženo</string>
+    <string name="rating_removed">Hodnocení odebráno</string>
+    <string name="rating_failed">Hodnocení v %1$s se nepodařilo aktualizovat</string>
+    <string name="rating_remove">Odebrat</string>
+    <string name="tracking_ratings_title">Hodnocení</string>
+    <string name="tracking_ratings_subtitle">Kam se vaše hodnocení ukládají a odkud se zobrazují</string>
+    <string name="tracking_ratings_dialog_subtitle">Hodnoťte tituly na jejich stránce podrobností. Hodnocení se ukládají do vybrané služby a zobrazují se z ní.</string>
+    <string name="tracking_ratings_off_description">Skrýt tlačítko hodnocení.</string>
+    <string name="tracking_ratings_simkl_description">Hodnoťte filmy a seriály. Ohodnocený titul, který není ve vašich seznamech Simkl, se do nich přidá.</string>
+    <string name="tracking_ratings_mdblist_description">Hodnoťte filmy, seriály a epizody.</string>
+</resources>

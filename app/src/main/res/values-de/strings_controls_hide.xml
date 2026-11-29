@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_controls_hide">Steuerelemente ausblenden nach</string>
+    <string name="playback_controls_hide_sub">Wie lange die Steuerelemente des Players nach dem letzten Tastendruck sichtbar bleiben.</string>
+    <string name="playback_skip_bar">Leiste beim Springen</string>
+    <string name="playback_skip_bar_sub">Zeigt beim Springen kurz die Fortschrittsleiste und Miniaturbilder. Ausschalten, um ohne Einblendung zu springen. Beim Gedrückthalten der Taste erscheint die Leiste trotzdem.</string>
+    <string name="playback_controls_hide_seconds">%1$d s</string>
+</resources>

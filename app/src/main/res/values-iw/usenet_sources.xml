@@ -3,7 +3,7 @@
     <string name="usenet_sources_title">מקורות Usenet מובנים</string>
     <string name="usenet_builtin_enabled">חיפוש באינדקסרים מובנים</string>
     <string name="usenet_builtin_description">איתור קובצי NZB והפעלתם ישירות עם הספקים שלך. פרטי ההזדהות נשארים במכשיר הזה, בפרופיל הזה.</string>
-    <string name="usenet_notice_body">Nuvio מתחברת לאינדקסרים ולספקי ה-Usenet שלך ישירות מהמכשיר הזה, עם החשבונות שלך. דבר אינו עובר דרך שרת של Nuvio או שרת משותף.\n\n• האינדקסרים והספקים שלך רואים את כתובת ה-IP של המכשיר הזה, כמו בכל אפליקציה אחרת שבשימוש בבית.\n• מפתחות API ופרטי התחברות נשארים במכשיר הזה, בפרופיל הזה.\n• כל חיפוש צורך בקשות API בכל אינדקסר מופעל. לאינדקסרים עם מגבלות נמוכות, מומלץ לתת עדיפות נמוכה ולהפעיל את “חיפוש בעדיפויות נמוכות רק כחלופה”.\n• כל אינדקסר וספק ממשיכים להחיל את הכללים והמגבלות שלהם.</string>
+    <string name="usenet_notice_body">המכשיר הזה מתחבר לאינדקסרים ולספקי ה-Usenet שלך ישירות, עם החשבונות שלך. שום דבר לא עובר דרך שרת משותף.\n\n• האינדקסרים והספקים שלך רואים את כתובת ה-IP של המכשיר הזה, כמו כל אפליקציה אחרת שבה משתמשים בבית.\n• מפתחות API ופרטי התחברות נשארים במכשיר הזה, בפרופיל הזה.\n• כל חיפוש צורך קריאות API בכל אינדקסר מופעל. לאינדקסרים עם מגבלות נמוכות כדאי לתת עדיפות נמוכה ולהפעיל את חיפוש בעדיפויות נמוכות רק כגיבוי.\n• כל אינדקסר וספק עדיין מחילים את הכללים והמגבלות שלהם.</string>
     <string name="usenet_notice_turn_on">הפעלה</string>
     <string name="usenet_add_provider">הוספת ספק NNTP</string>
     <string name="usenet_add_indexer">הוספת אינדקסר Newznab</string>
@@ -31,9 +31,9 @@
     <string name="usenet_indexer_results_description">מספר התוצאות שנשלפות בכל שאילתה, אלא אם אינדקסר עוקף הגדרה זו. כל עמוד עולה בקשת API. אוטומטי עוקב אחר “מספר תוצאות מרבי” כשהוא גבוה מ-200, עד 1000.</string>
     <string name="usenet_result_limit_description">סך התוצאות שמוצגות בכל האינדקסרים לאחר סינון ומיון. אינו משנה מגבלת שליפה מפורשת.</string>
     <string name="usenet_fetch_limit">מגבלת שליפה</string>
-    <string name="usenet_fetch_limit_description">מספר התוצאות שנשלפות בכל שאילתה מהאינדקסר הזה לפני סינון. “ללא הגבלה” קורא כל עמוד זמין, ועלול לקחת יותר זמן ולצרוך יותר בקשות API. Hydra נחשב לאינדקסר אחד.</string>
+    <string name="usenet_fetch_limit_description">מספר התוצאות שנשלפות בכל שאילתה מהאינדקסר הזה לפני סינון, עד 1,000. יותר תוצאות לוקחות יותר זמן וצורכות יותר בקשות API. Hydra נחשב לאינדקסר אחד.</string>
     <string name="usenet_fetch_default">שימוש בהגדרה הכללית</string>
-    <string name="usenet_fetch_unlimited">ללא הגבלה</string>
+    <string name="usenet_fetch_unlimited">עד 1,000</string>
     <string name="usenet_indexer_results_auto">אוטומטי (%1$d)</string>
     <string name="usenet_no_limit">ללא הגבלה</string>
     <string name="usenet_exclude_low_quality">החרגת מהדורות CAM, telesync ו-screener</string>
@@ -66,7 +66,7 @@
     <string name="usenet_indexer_fallback_description">כבוי: כל אינדקסר מחופש. מופעל: אינדקסרים בעדיפות נמוכה מחופשים רק כשהגבוהים לא מוצאים דבר, וכך נחסכות בקשות API.</string>
     <string name="usenet_hide_duplicates">הסתרת מהדורות חוזרות</string>
     <string name="usenet_show_release_names">הצגת שמות מהדורות</string>
-    <string name="usenet_show_release_names_description">הצגת שם הגרסה של כל תוצאה מעל הפרטים שלה. מוסתר, קבוצת הגרסה שלה מסיימת את הפרטים.</string>
+    <string name="usenet_show_release_names_description">הצגת שם הגרסה של כל תוצאה מעל הפרטים שלה. כשהוא מוסתר, קבוצת השחרור מופיעה בסוף הפרטים.</string>
     <string name="usenet_hide_duplicates_description">הצגת מהדורה שנמצאה בכמה אינדקסרים פעם אחת, מהאינדקסר בעל העדיפות הגבוהה ביותר.</string>
     <string name="usenet_provider_test">בדיקת ספק</string>
     <string name="usenet_provider_test_running">מתחבר לספק…</string>
@@ -133,9 +133,9 @@
     <string name="usenet_sources_save_error">לא ניתן היה לטעון או לשמור מקורות Usenet. יש לבדוק את אחסון המכשיר ולנסות שוב.</string>
     <string name="usenet_user_agent">User-Agent</string>
     <string name="usenet_search_user_agent">User-Agent לחיפוש וה-API</string>
-    <string name="usenet_search_user_agent_description">האופן שבו Nuvio מציגה את עצמה בחיפושי אינדקסר, בדיקות יכולות ובדיקות חיבור. יש לשנות רק אם אינדקסר מבקש ערך אחר.</string>
+    <string name="usenet_search_user_agent_description">השם שנשלח בחיפושים באינדקסרים, בבדיקות יכולות ובבדיקות חיבור. לשנות רק אם אינדקסר מבקש שם אחר.</string>
     <string name="usenet_download_user_agent">User-Agent להורדת NZB</string>
-    <string name="usenet_download_user_agent_description">האופן שבו Nuvio מציגה את עצמה בהורדת קובצי NZB (grabs). ה-User-Agent של תוסף גובר. יש לשנות רק אם אינדקסר מבקש ערך אחר.</string>
+    <string name="usenet_download_user_agent_description">השם שנשלח בהורדת קובצי NZB. ה-User-Agent של תוסף קודם לו. לשנות רק אם אינדקסר מבקש שם אחר.</string>
     <string name="usenet_user_agent_default">%1$s (ברירת מחדל)</string>
     <string name="usenet_user_agent_invalid">יש להשתמש בטקסט פשוט בשורה אחת, עד 256 תווים.</string>
     <string name="usenet_user_agent_reset">איפוס לברירת מחדל</string>
@@ -205,4 +205,5 @@
     <string name="usenet_stats_first_byte">בית ראשון</string>
     <string name="usenet_stats_sessions">סשנים</string>
     <string name="usenet_stats_sessions_failed">%1$d (%2$d נכשלו בפתיחה)</string>
+    <string name="usenet_sources_unreadable">לא ניתן לקרוא במכשיר הזה את ספקי ה-Usenet והאינדקסרים השמורים שלך. יש להזין אותם שוב.</string>
 </resources>

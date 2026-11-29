@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_rate">Оцени</string>
+    <string name="rating_your_rating">Ваша оцена</string>
+    <string name="rating_rate_episode">Оцени епизоду</string>
+    <string name="rating_rated">Оцењено %1$s/10</string>
+    <string name="rating_value">%1$s од 10</string>
+    <string name="rating_syncs_to">Синхронизује се на %1$s</string>
+    <string name="rating_saved">Оцена је сачувана</string>
+    <string name="rating_removed">Оцена је уклоњена</string>
+    <string name="rating_failed">Оцену на %1$s није могуће ажурирати</string>
+    <string name="rating_remove">Уклони</string>
+    <string name="tracking_ratings_title">Оцене</string>
+    <string name="tracking_ratings_subtitle">Где се ваше оцене чувају и одакле се приказују</string>
+    <string name="tracking_ratings_dialog_subtitle">Оцењујте наслове на њиховој страници са детаљима. Оцене се чувају на услузи коју изаберете и приказују се са ње.</string>
+    <string name="tracking_ratings_off_description">Сакриј дугме за оцењивање.</string>
+    <string name="tracking_ratings_simkl_description">Оцењујте филмове и серије. Оцењивање наслова који није на вашим Simkl листама додаје га на њих.</string>
+    <string name="tracking_ratings_mdblist_description">Оцењујте филмове, серије и епизоде.</string>
+</resources>

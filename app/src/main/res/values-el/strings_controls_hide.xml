@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_controls_hide">Απόκρυψη χειριστηρίων μετά από</string>
+    <string name="playback_controls_hide_sub">Πόση ώρα μένουν τα χειριστήρια της αναπαραγωγής στην οθόνη μετά το τελευταίο πάτημα κουμπιού.</string>
+    <string name="playback_skip_bar">Γραμμή κατά τη μετακίνηση</string>
+    <string name="playback_skip_bar_sub">Εμφανίζει για λίγο τη γραμμή προόδου και τις μικρογραφίες όταν μετακινείστε στο βίντεο. Απενεργοποιήστε το για μετακίνηση χωρίς τίποτα στην οθόνη. Όταν κρατάτε πατημένο το κουμπί, η γραμμή εμφανίζεται κανονικά.</string>
+    <string name="playback_controls_hide_seconds">%1$d δευτ.</string>
+</resources>

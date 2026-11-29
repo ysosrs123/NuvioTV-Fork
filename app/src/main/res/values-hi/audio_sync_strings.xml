@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_sync_setting_title">सबटाइटल को ऑडियो से सिंक करें</string>
+    <string name="audio_sync_setting_description">जब ऑटो सिंक को भरोसेमंद मिलान नहीं मिलता, तब सबटाइटल को संवाद के साथ मिलाता है।</string>
+    <string name="audio_sync_model_title">अंग्रेज़ी स्पीच मॉडल (%1$d MB)</string>
+    <string name="audio_sync_model_description">वैकल्पिक। अंग्रेज़ी बोली पहचानकर उसे बाहरी अंग्रेज़ी सबटाइटल से मिलाता है, जिससे सिंक तेज़ और सटीक होता है। ज़्यादा CPU और मेमोरी इस्तेमाल करता है।</string>
+    <string name="audio_sync_model_downloading">डाउनलोड हो रहा है… %1$d%%</string>
+    <string name="audio_sync_model_ready">डाउनलोड हो गया। अगर प्लेबैक अटके, तो इसे हटा दें ताकि सिंक सिर्फ़ स्पीच डिटेक्शन से हो।</string>
+    <string name="audio_sync_model_failed">डाउनलोड नहीं हो सका। फिर से कोशिश करने के लिए चुनें। स्पीच डिटेक्शन फिर भी काम करता है।</string>
+    <string name="audio_sync_model_download">डाउनलोड करें</string>
+    <string name="audio_sync_model_delete">हटाएँ</string>
+    <string name="audio_sync_sampling_title">ऑडियो सैंपलिंग</string>
+    <string name="audio_sync_sampling_description">प्लेबैक से पहले ही संवाद सुनता है, ताकि सिंक जल्दी मिल जाए।</string>
+    <string name="audio_sync_sampling_off">बंद</string>
+    <string name="audio_sync_sampling_low">कम</string>
+    <string name="audio_sync_sampling_high">ज़्यादा</string>
+    <string name="audio_sync_sampling_off_description">सिर्फ़ वही सुनता है जो चल रहा है, इसलिए सिंक में ज़्यादा समय लगता है। mpv प्लेयर के साथ काम नहीं करता।</string>
+    <string name="audio_sync_sampling_low_description">एक अतिरिक्त कनेक्शन से आगे के कुछ संवाद वाले सीन सुनता है, हर टाइटल पर 75 MB तक। मीटर्ड नेटवर्क पर ज़्यादा की जगह भी यही इस्तेमाल होता है।</string>
+    <string name="audio_sync_sampling_high_description">सबसे तेज़ सिंक। कई कनेक्शन से आगे के ज़्यादा सीन सुनता है, आम तौर पर हर टाइटल पर 150 MB तक, और ज़्यादा CPU इस्तेमाल करता है। कुछ सर्वर कनेक्शन की संख्या सीमित रखते हैं।</string>
+    <string name="licenses_attributions_audio_sync_title">ऑडियो से सबटाइटल सिंक</string>
+    <string name="licenses_attributions_audio_sync_body">स्पीच डिटेक्शन Silero VAD v5 वेट्स (MIT, Silero Team) का इस्तेमाल करता है। वैकल्पिक स्पीच रिकग्निशन sherpa-onnx (Apache-2.0, k2-fsa) और उसका Zipformer GigaSpeech अंग्रेज़ी मॉडल (Apache-2.0) इस्तेमाल करता है। पूरी सूचनाएँ ऐप के साथ licenses/audio_sync_NOTICE.md में आती हैं।</string>
+    <string name="audio_sync_model_needs_memory">कम से कम 1.5 GB मेमोरी वाला डिवाइस चाहिए। सिंक फिर भी स्पीच डिटेक्शन से काम करता है।</string>
+</resources>

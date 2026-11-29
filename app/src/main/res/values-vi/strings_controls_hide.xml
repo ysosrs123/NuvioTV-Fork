@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_controls_hide">Ẩn điều khiển sau</string>
+    <string name="playback_controls_hide_sub">Thời gian các nút điều khiển của trình phát còn trên màn hình sau lần bấm nút cuối cùng.</string>
+    <string name="playback_skip_bar">Hiện thanh khi tua</string>
+    <string name="playback_skip_bar_sub">Hiện thanh tiến trình và ảnh thu nhỏ trong giây lát khi bạn tua. Tắt để tua mà không hiện gì trên màn hình. Khi giữ nút, thanh vẫn hiện.</string>
+    <string name="playback_controls_hide_seconds">%1$d giây</string>
+</resources>

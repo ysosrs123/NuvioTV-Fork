@@ -19,4 +19,5 @@
     <string name="audio_sync_sampling_high_description">Najbrža sinkronizacija. Unaprijed sluša više scena preko nekoliko veza, obično do 150 MB po naslovu, i koristi više procesora. Neki poslužitelji ograničavaju broj dopuštenih veza.</string>
     <string name="licenses_attributions_audio_sync_title">Sinkronizacija titlova prema zvuku</string>
     <string name="licenses_attributions_audio_sync_body">Prepoznavanje govora koristi Silero VAD v5 težine (MIT, Silero Team). Neobavezno prepoznavanje govora koristi sherpa-onnx (Apache-2.0, k2-fsa) i njegov Zipformer GigaSpeech engleski model (Apache-2.0). Potpune obavijesti isporučuju se s aplikacijom u licenses/audio_sync_NOTICE.md.</string>
+    <string name="audio_sync_model_needs_memory">Potreban je uređaj s najmanje 1,5 GB memorije. Sinkronizacija i dalje radi prepoznavanjem govora.</string>
 </resources>

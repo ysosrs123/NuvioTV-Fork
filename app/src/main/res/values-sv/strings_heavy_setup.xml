@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assessment_item_addon_load">Tillägg och kataloger</string>
+    <string name="assessment_value_addon_counts">Tillägg %1$d, kataloger %2$d</string>
+    <string name="assessment_value_use_fewer">Använd färre</string>
+    <string name="assessment_grounds_addon_load_fine">En lagom mängd för den här enheten.</string>
+    <string name="assessment_grounds_addon_load_catalogues">Dina tillägg laddar tillsammans %1$s kataloger. Det är mer än en enhet med %2$s minne klarar bekvämt, så Hem laddas långsamt och Arc kan frysa. Ta bort tilläggen du inte använder; att stänga av kataloger du aldrig öppnar hjälper också lite (Inställningar &gt; Tillägg).</string>
+    <string name="assessment_grounds_addon_load_streams">Varje gång du startar uppspelning ber Arc %1$d tillägg om strömmar samtidigt. På en enhet med %2$s minne är det mer än den klarar bekvämt, så listan fylls långsamt och Arc kan frysa. Stäng av tilläggen du sällan använder (Inställningar &gt; Tillägg).</string>
+    <string name="assessment_grounds_addon_load_catalogues_app">Dina tillägg laddar tillsammans %1$s kataloger. Det är mer än Nuvio Arc bekvämt kan hålla i minnet, även på den här enheten, så Hem laddas långsamt och Arc kan frysa. Ta bort tilläggen du inte använder; att stänga av kataloger du aldrig öppnar hjälper också lite (Inställningar &gt; Tillägg).</string>
+    <string name="heavy_setup_notice_body_catalogues_app">Du har lagt till mycket i Nuvio Arc: dina tillägg laddar tillsammans %1$s kataloger. Det är mer än Nuvio Arc bekvämt kan hålla i minnet, även på en enhet som den här.</string>
+    <string name="heavy_setup_notice_title">Din enhet jobbar för hårt</string>
+    <string name="heavy_setup_notice_body_catalogues">Du har lagt till mycket i Nuvio Arc: dina tillägg laddar tillsammans %1$s kataloger. Den här enheten har bara %2$s minne, och det är mer än den klarar bekvämt.</string>
+    <string name="heavy_setup_notice_body_streams">Varje gång du startar uppspelning ber Nuvio Arc %1$d tillägg om strömmar samtidigt. Den här enheten har bara %2$s minne, och det är mer än den klarar bekvämt.</string>
+    <string name="heavy_setup_notice_effect_catalogues">Därför kan Hem ta en stund att ladda, och Arc kan ibland frysa. Tar du bort tilläggen du inte använder går allt snabbare.</string>
+    <string name="heavy_setup_notice_effect_streams">Därför kan listan med strömmar fyllas långsamt, och Arc kan ibland frysa. Stänger du av tilläggen du sällan använder går allt snabbare.</string>
+    <string name="heavy_setup_notice_note">Det här meddelandet visas bara en gång. Du hittar det igen under Enhetsbedömning.</string>
+    <string name="heavy_setup_notice_show">Visa mig hur</string>
+    <string name="heavy_setup_notice_ok">OK</string>
+</resources>
