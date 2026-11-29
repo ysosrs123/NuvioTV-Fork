@@ -2,6 +2,7 @@ package com.nuvio.tv.data.simkl
 
 import com.nuvio.tv.data.local.TraktSettingsDataStore
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 
 class SimklSyncEngine internal constructor(
@@ -28,9 +29,20 @@ class SimklSyncEngine internal constructor(
             !current.rewatchSessionsComplete &&
             settingsDataStore.simklRewatchMode.first() != SimklRewatchMode.OFF &&
             isSimklRewatchPlanEligible(authStorage.state.value.accountType)
+        // The mode can be switched off from another device or a restored backup, where nothing
+        // re-derives the runs; they must not stay on screen until the next show activity.
+        val keptRuns = if (
+            current.rewatchRuns.isNotEmpty() &&
+            settingsDataStore.simklRewatchMode.first() == SimklRewatchMode.OFF
+        ) {
+            emptyList()
+        } else {
+            current.rewatchRuns
+        }
         if (activities.all == current.watermark && !needsRewatchRead) {
             return current.copy(
                 activities = activities,
+                rewatchRuns = keptRuns,
                 lastCheckedAtEpochMs = nowEpochMs()
             )
         }
@@ -66,7 +78,7 @@ class SimklSyncEngine internal constructor(
             readRewatchRuns(current)
         } else {
             SimklRewatchRead(
-                runs = current.rewatchRuns,
+                runs = keptRuns,
                 sessions = current.rewatchSessions,
                 sessionsComplete = current.rewatchSessionsComplete
             )
@@ -151,10 +163,12 @@ class SimklSyncEngine internal constructor(
         val dateFrom = current
             ?.takeIf { snapshot -> snapshot.rewatchSessionsComplete }
             ?.watermark
-        return runCatching {
+        return try {
+            // A read without the watermark is the whole set: a session it no longer lists, such as
+            // one of a title taken off the account, must not live on from the stored ones.
             val sessions = mergeRewatchSessions(
                 read = remote.fetchRewatchSessions(dateFrom = dateFrom),
-                stored = current?.rewatchSessions.orEmpty()
+                stored = if (dateFrom == null) emptyList() else current?.rewatchSessions.orEmpty()
             )
             SimklRewatchRead(
                 runs = deriveSimklRewatchRuns(
@@ -164,7 +178,9 @@ class SimklSyncEngine internal constructor(
                 sessions = sessions,
                 sessionsComplete = true
             )
-        }.getOrElse {
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
             // The window the read failed on was never read, and the sync still advances the
             // watermark, so the flag has to force one cold read instead of letting the next delta
             // skip that window for good.

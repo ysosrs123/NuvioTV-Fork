@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_controls_hide">Hide controls after</string>
+    <string name="playback_controls_hide_sub">How long the player controls stay on screen after your last button press.</string>
+    <string name="playback_skip_bar">Show bar while seeking</string>
+    <string name="playback_skip_bar_sub">Shows the progress bar and thumbnails for a moment when you jump forward or back. Turn off to seek with nothing on screen. Holding the button still shows it.</string>
+    <string name="playback_controls_hide_seconds">%1$d s</string>
+</resources>

@@ -254,14 +254,24 @@ class WeTrakrScrobbleService(
 
     private class Pending(val key: String, val job: Job)
 
+    /** Where a playback that resumed past the trackers' shared 80 % mark began, per title. */
+    private var lateStart: Pair<String, Double>? = null
+
+    @Volatile
+    private var lastCompletedPlaybackId: Long = 0L
+
     suspend fun scrobble(authScope: WeTrakrAuthScope, action: TrackingScrobbleAction, event: TrackingScrobbleEvent) {
         if (!event.progressPercent.isFinite()) return
         val target = event.media.toWeTrakrTarget()?.takeIf { it.type != WeTrakrType.SHOW } ?: return
         val progress = event.progressPercent.coerceIn(0.0, 100.0)
         val key = target.sessionKey
+        if (event.sessionless && !finishesLateStart(action, event, key, progress)) return
+        val completes = action == TrackingScrobbleAction.STOP && progress >= WeTrakrProgressProjection.COMPLETION_PERCENT
+        val playbackId = event.playbackId
         val send: Boolean = lock.withLock {
             when (action) {
                 TrackingScrobbleAction.START -> {
+                    if (lateStart?.first == key) lateStart = null
                     if (live == key) return@withLock true
                     pending?.job?.cancel()
                     live = null
@@ -303,11 +313,41 @@ class WeTrakrScrobbleService(
                         pending = null
                     }
                     if (wasLive) live = null
-                    wasLive || progress >= WeTrakrProgressProjection.COMPLETION_PERCENT
+                    if (completes && lateStart?.first == key) lateStart = null
+                    val alreadyCounted = completes && playbackId != 0L && playbackId == lastCompletedPlaybackId
+                    !alreadyCounted && (wasLive || completes)
                 }
             }
         }
-        if (send) post(authScope, action, target, progress)
+        if (!send) return
+        post(authScope, action, target, progress)
+        if (completes && playbackId != 0L) lastCompletedPlaybackId = playbackId
+    }
+
+    /**
+     * A playback that resumed past 80 % has no session. Its finish is still a play here when it began
+     * before this service's own mark, where the earlier stop was only kept as a position.
+     */
+    private suspend fun finishesLateStart(
+        action: TrackingScrobbleAction,
+        event: TrackingScrobbleEvent,
+        key: String,
+        progress: Double
+    ): Boolean = lock.withLock {
+        val known = lateStart?.takeIf { it.first == key }?.second
+        when (action) {
+            TrackingScrobbleAction.START -> {
+                val began = event.startProgressPercent ?: progress
+                lateStart = key to minOf(began, known ?: began)
+                false
+            }
+            TrackingScrobbleAction.PAUSE -> false
+            TrackingScrobbleAction.STOP -> {
+                val began = known ?: event.startProgressPercent ?: 0.0
+                began < WeTrakrProgressProjection.COMPLETION_PERCENT &&
+                    progress >= WeTrakrProgressProjection.COMPLETION_PERCENT
+            }
+        }
     }
 
     private suspend fun post(authScope: WeTrakrAuthScope, action: TrackingScrobbleAction, target: WeTrakrTarget, progress: Double) {

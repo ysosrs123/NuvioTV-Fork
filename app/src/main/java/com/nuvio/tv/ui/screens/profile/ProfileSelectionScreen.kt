@@ -1,6 +1,10 @@
 package com.nuvio.tv.ui.screens.profile
 
 import com.nuvio.tv.core.profile.LocalProfileAvatars
+import com.nuvio.tv.core.atmosphere.AtmosphereClock
+import com.nuvio.tv.core.atmosphere.motion.AtmosMotions
+import com.nuvio.tv.domain.model.AtmosphereTheme
+import com.nuvio.tv.ui.v2.atmosphere.AvatarDecorations
 import com.nuvio.tv.ui.v2.components.v2GlassSource
 import androidx.tv.material3.MaterialTheme
 import com.nuvio.tv.ui.theme.NuvioPrimitives
@@ -67,10 +71,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -333,11 +340,25 @@ fun ProfileSelectionScreen(
             is ProfileBackgroundSelection.Custom -> ProfileBackgroundArtwork.Custom(backgroundSelection.url)
             null -> null
         }
+        val pickerRowScrolling = remember { mutableStateOf(false) }
+        val pickerEffectsOn = LocalV2Appearance.current != null &&
+            com.nuvio.tv.ui.v2.profile.pickerAtmosphere()?.moving == true
+        val pickerHatThemes = if (LocalV2Appearance.current != null && AtmosMotions.decorationsReady()) {
+            val ids = profiles.map { it.id }
+            produceState(emptyMap<Int, AtmosphereTheme>(), ids) {
+                value = AvatarDecorations.hatThemes(viewModel.atmosphereSettingsFor(ids), AtmosphereClock.now())
+            }.value
+        } else emptyMap()
         ProfileSelectionBackground(
             focusedAvatarColor = overlayProfileColor ?: focusedAvatarColor,
             profileBackground = profileBackground,
             posterProfileId = backgroundProfile?.id,
-            posterSnapshotVersion = profiles.hashCode()
+            posterSnapshotVersion = profiles.hashCode(),
+            atmosphereStopped = {
+                pinOverlayState != null || pinAskFor != null || showCreateProfile || profileToEdit != null ||
+                    longPressedProfile != null || profileToDelete != null || settingsCopyTarget != null
+            },
+            rowScrolling = { pickerRowScrolling.value }
         )
 
         val mainContentInteractive = !showCreateProfile && profileToEdit == null && longPressedProfile == null &&
@@ -418,7 +439,9 @@ fun ProfileSelectionScreen(
                         if (screenMode == ProfileSelectionMode.Management) onBackPress?.invoke()
                         else v2Management = !v2Management
                     },
-                    interactive = mainContentInteractive
+                    interactive = mainContentInteractive,
+                    rowScrolling = pickerRowScrolling.takeIf { pickerEffectsOn },
+                    hatThemes = pickerHatThemes
                 )
             } else {
                 ProfilePinOverlay(
@@ -981,12 +1004,32 @@ private fun ProfileSelectionBackground(
     focusedAvatarColor: Color,
     profileBackground: ProfileBackgroundArtwork?,
     posterProfileId: Int?,
-    posterSnapshotVersion: Int
+    posterSnapshotVersion: Int,
+    atmosphereStopped: () -> Boolean,
+    rowScrolling: () -> Boolean
 ) {
-    if (LocalV2Appearance.current != null && profileBackground == null) {
-        com.nuvio.tv.ui.v2.profile.V2ProfileBackdrop(focusedAvatarColor, posterProfileId, posterSnapshotVersion)
-        return
+    val v2 = LocalV2Appearance.current != null
+    val wallSwapping = if (v2 && com.nuvio.tv.ui.v2.profile.pickerAtmosphere()?.moving == true) {
+        remember { mutableStateOf(false) }
+    } else null
+    val memberBackground by rememberUpdatedState(profileBackground != null)
+    if (v2 && profileBackground == null) {
+        com.nuvio.tv.ui.v2.profile.V2ProfileBackdrop(focusedAvatarColor, posterProfileId, posterSnapshotVersion, wallSwapping)
+    } else {
+        ProfileSelectionArtworkBackground(focusedAvatarColor, profileBackground)
     }
+    if (v2) com.nuvio.tv.ui.v2.profile.V2ProfileAtmosphere(
+        stopped = { atmosphereStopped() || memberBackground },
+        rowScrolling = rowScrolling,
+        wallSwapping = { wallSwapping?.value == true }
+    )
+}
+
+@Composable
+private fun ProfileSelectionArtworkBackground(
+    focusedAvatarColor: Color,
+    profileBackground: ProfileBackgroundArtwork?
+) {
     val animatedAvatarColor by animateColorAsState(
         targetValue = focusedAvatarColor,
         animationSpec = tween(durationMillis = 520),
@@ -1071,7 +1114,9 @@ private fun ProfileSelectionMainContent(
     onProfileLongPress: (UserProfile) -> Unit,
     onAddProfileClick: () -> Unit,
     onManage: () -> Unit,
-    interactive: Boolean
+    interactive: Boolean,
+    rowScrolling: MutableState<Boolean>?,
+    hatThemes: Map<Int, AtmosphereTheme>
 ) {
     if (LocalV2Appearance.current != null) {
         V2ProfileLanding(
@@ -1079,7 +1124,8 @@ private fun ProfileSelectionMainContent(
             initialFocusId = initialFocusId,
             avatarUrls = avatarImageUrlsById, canAdd = canAddProfile, management = isManagementMode,
             onFocused = onProfileFocused, onSelect = onProfileSelected, onLongPress = onProfileLongPress,
-            onAdd = onAddProfileClick, onManage = onManage, interactive = interactive
+            onAdd = onAddProfileClick, onManage = onManage, interactive = interactive,
+            rowScrolling = rowScrolling, hatThemes = hatThemes
         )
         return
     }

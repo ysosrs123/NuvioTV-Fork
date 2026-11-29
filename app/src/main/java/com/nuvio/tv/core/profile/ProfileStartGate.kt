@@ -13,6 +13,13 @@ internal object ProfileStartGate {
     fun showPicker(selectedThisSession: Boolean, profileCount: Int, hasPin: Boolean?, pickerRequested: Boolean): Boolean =
         !selectedThisSession && (profileCount > 1 || hasPin == true || pickerRequested)
 
+    /**
+     * The start screen stays up until the remembered profile has had its chance to open by itself, so the profile
+     * list is not drawn for a frame before Home.
+     */
+    fun holdStartScreen(authLoading: Boolean, shownHasPin: Boolean?, autoSelectChecked: Boolean): Boolean =
+        authLoading || shownHasPin == null || !autoSelectChecked
+
     /** Whether the PIN is asked when Arc starts; null while the PIN state is not known yet. */
     fun asksAtStart(hasPin: Boolean?, ask: PinAsk?): Boolean? = (ask ?: PinAsk.EVERY_TIME).atStart(hasPin)
 

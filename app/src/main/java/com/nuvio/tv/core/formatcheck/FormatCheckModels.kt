@@ -51,7 +51,7 @@ enum class FormatVerdict { PLAYED, PLAYED_SLOW, PLAYED_MPV, CONFIRMED, NOT_AS_EX
 
 enum class DolbyVisionRoute { NATIVE_FEL, CONVERTED, STRIPPED }
 
-enum class FormatSettingNote { TUNNELING, MAIN_PLAYER_USED, AUDIO_OFF, NO_PASSTHROUGH, FORCE_AC3, DV_MODE, DV5_CONVERT, HDR10_PLUS_STRIPPED, CLOSED_APP_LAST_RUN }
+enum class FormatSettingNote { TUNNELING, MAIN_PLAYER_USED, AUDIO_OFF, NO_PASSTHROUGH, FORCE_AC3, DV_MODE, DV5_CONVERT, HDR10_PLUS_STRIPPED, CLOSED_APP_LAST_RUN, DV_CLIP_NOT_JUDGED }
 
 data class FormatCheckSettings(
     val tunneling: Boolean = false,
@@ -119,6 +119,18 @@ object FormatCheckVerdicts {
     )
 
     private const val SLOW_DROPPED_FRAMES = 12
+
+    /** A Dolby Vision clip the box's own decoder took and never answered is left out instead of failed. */
+    fun notJudged(clipId: String, decoder: String?) = ClipResult(
+        clipId = clipId,
+        verdict = FormatVerdict.NOT_TESTED,
+        decoder = decoder,
+        settingNotes = listOf(FormatSettingNote.DV_CLIP_NOT_JUDGED)
+    )
+
+    /** Notes that replace the verdict's own reason on the result row. */
+    fun replacesReason(note: FormatSettingNote) =
+        note == FormatSettingNote.CLOSED_APP_LAST_RUN || note == FormatSettingNote.DV_CLIP_NOT_JUDGED
 
     fun of(observation: ClipObservation, audioOnly: Boolean = false, dolbyVision: Boolean = false): FormatVerdict = when {
         !observation.firstFrame -> FormatVerdict.FAILED

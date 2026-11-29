@@ -153,4 +153,29 @@ class CollectionManagementViewModelReorderTest {
         coVerify(exactly = 0) { store.setCollections(any()) }
         coVerify(exactly = 0) { sync.triggerPush() }
     }
+
+    @Test
+    fun `cancelCollectionMove keeps a collection that changed while the row was carried`() = runTest {
+        val c1 = testCollection("c1")
+        val c2 = testCollection("c2")
+        val flow = MutableStateFlow(listOf(c1, c2))
+        val (vm, store, _) = createViewModel(flow)
+        runCurrent()
+
+        vm.enterCollectionMoveMode("c1")
+        vm.moveCollectionDuringDrag("c1", 1)
+        val renamed = c2.copy(title = "Renamed elsewhere")
+        flow.value = listOf(c1, renamed)
+        runCurrent()
+        vm.cancelCollectionMove()
+
+        assertEquals(listOf(c1, renamed), vm.uiState.value.collections)
+
+        vm.enterCollectionMoveMode("c1")
+        vm.moveCollectionDuringDrag("c1", 1)
+        vm.confirmCollectionMove()
+        runCurrent()
+
+        coVerify(exactly = 1) { store.setCollections(listOf(renamed, c1)) }
+    }
 }

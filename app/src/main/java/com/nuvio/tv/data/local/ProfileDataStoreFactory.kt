@@ -54,6 +54,16 @@ internal fun isProfileScopedDataStoreFile(fileName: String): Boolean {
 
 private const val SHADOW_PART_SUFFIX = ".part"
 
+/** A tracker history kept beside its settings store, named `<store>.<id>.history.json`. */
+internal const val TRACKER_HISTORY_FILE_SUFFIX = ".history.json"
+
+/** [profileId] null matches every profile's history files. */
+internal fun isTrackerHistoryFile(fileName: String, profileId: Int? = null): Boolean {
+    val base = fileName.removeSuffix(SHADOW_PART_SUFFIX)
+    if (!base.endsWith(TRACKER_HISTORY_FILE_SUFFIX)) return false
+    return profileId == null || base.substringBefore('.').endsWith("_p$profileId")
+}
+
 /** Store data whose lookup runs on [lookupDispatcher], so a collector on the main thread never waits on store creation. */
 internal fun ProfileDataStoreFactory.dataOffMain(
     profileId: Int,
@@ -169,7 +179,9 @@ class ProfileDataStoreFactory @Inject constructor(
                 try {
                     retireStores(stores)
                     File(context.filesDir, "datastore").listFiles()?.forEach { file ->
-                        if (file.name.removeSuffix(SHADOW_PART_SUFFIX).removeSuffix(".bak").endsWith("_p$profileId.preferences_pb")) file.delete()
+                        if (file.name.removeSuffix(SHADOW_PART_SUFFIX).removeSuffix(".bak").endsWith("_p$profileId.preferences_pb") ||
+                            isTrackerHistoryFile(file.name, profileId)
+                        ) file.delete()
                     }
                 } finally {
                     synchronized(lock) { retiringProfiles.remove(profileId); historyGenerations.value++ }
@@ -199,6 +211,7 @@ class ProfileDataStoreFactory @Inject constructor(
                         val baseName = file.name.removeSuffix(SHADOW_PART_SUFFIX).removeSuffix(".bak")
                         val isShadowCopy = baseName != file.name
                         if (isProfileScopedDataStoreFile(baseName) && (isShadowCopy || baseName !in retainedFiles)) file.delete()
+                        if (isTrackerHistoryFile(file.name)) file.delete()
                     }
                 }
                 deletedProfileIds.clear()
@@ -245,7 +258,7 @@ class ProfileDataStoreFactory @Inject constructor(
         } else {
             emptyList()
         }
-        val store = PreferenceDataStoreFactory.create(
+        val store = DiskFullSafeDataStore(PreferenceDataStoreFactory.create(
             corruptionHandler = androidx.datastore.core.handlers.ReplaceFileCorruptionHandler { ex ->
                 Log.e("ProfileDataStoreFactory", "DataStore corrupted ($fileName): ${ex.message} — attempting shadow copy recovery")
                 val recovered = recoverFromShadowCopy(fileName)
@@ -261,7 +274,7 @@ class ProfileDataStoreFactory @Inject constructor(
             scope = scope,
             migrations = migrations,
             produceFile = { context.preferencesDataStoreFile(fileName) }
-        )
+        ), fileName)
 
         // Wrap store to persist a shadow copy: on the first read only when the copy is missing or older than the
         // store, and after every edit that changed something.

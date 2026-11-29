@@ -87,7 +87,8 @@ internal fun RecorderSnapshot.toDto(
                 pictureHolds = it.pictureHolds.known(),
                 videoClockCorrections = it.clockCorrections.known(),
                 pictureOffsetMs = it.pictureOffsetMs.known(),
-                frameBuckets = it.frameBuckets?.let { flat -> frameBucketRows(flat, it.count) }.orEmpty()
+                frameBuckets = it.frameBuckets?.let { flat -> frameBucketRows(flat, it.count) }.orEmpty(),
+                frameBucketEdgesMs = if (it.frameBuckets != null) FRAME_BUCKET_EDGES_MS.toList() else emptyList()
             )
         },
         eventLines = if (recorded) newestWithinBudget(lines, RECORDING_EVENT_LINES_MAX_CHARS) else newestWithinBudget(lines),
@@ -252,17 +253,32 @@ internal fun swapTotalMb(meminfo: String?): Long? =
     meminfo?.lineSequence()?.firstOrNull { it.startsWith("SwapTotal:") }
         ?.substringAfter(':')?.trim()?.substringBefore(' ')?.toLongOrNull()?.div(1024L)
 
-/** Arc's own log lines worth sending: slow memory clean-ups and its own sound output. Nothing with a title or a link. */
+/**
+ * Arc's own log lines worth sending: slow memory clean-ups, its own sound output, Usenet failures and the torrent
+ * engine's lines (the last few once-a-second samples and the steps and errors around them). Nothing with a title or a link.
+ */
 internal object PlaybackReportLog {
     private const val READ_LINES = 4_000
     private const val KEEP_LINES = 200
+    internal const val TORRENT_STEP_LINES = 30
+    internal const val TORRENT_SAMPLE_LINES = 10
     private const val WAIT_MS = 1_500L
-    private val MARKERS = listOf(" GC freed ", "WaitForGcToComplete", "IecPassthrough", "IecAudioTrack")
+    private val MARKERS = listOf(
+        " GC freed ", "WaitForGcToComplete", "IecPassthrough", "IecAudioTrack",
+        "USENET_ENGINE_EXIT", "USENET_LIVE", "USENET_PREPARE"
+    )
+    private val TORRENT_SAMPLE = Regex("""\): (sample|startupSample) """)
 
-    fun keep(lines: List<String>): List<String> =
-        lines.filter { line -> MARKERS.any { it in line } }
-            .mapNotNull { ReportText.eventLine(it, RECORDER_LINE_MAX_CHARS) }
-            .takeLast(KEEP_LINES)
+    fun keep(lines: List<String>): List<String> {
+        val torrent = lines.indices.filter { TorrentLogScrub.isTorrentLine(lines[it]) }
+        val (samples, steps) = torrent.partition { TORRENT_SAMPLE.containsMatchIn(lines[it]) }
+        val other = lines.indices.filter { index ->
+            !TorrentLogScrub.isTorrentLine(lines[index]) && MARKERS.any { it in lines[index] }
+        }
+        return (other.takeLast(KEEP_LINES) + steps.takeLast(TORRENT_STEP_LINES) + samples.takeLast(TORRENT_SAMPLE_LINES))
+            .sorted()
+            .mapNotNull { reportLogLine(lines[it]) }
+    }
 
     fun read(): List<String> = runCatching { keep(ArcLogTail.read(READ_LINES, WAIT_MS)) }.getOrDefault(emptyList())
 }

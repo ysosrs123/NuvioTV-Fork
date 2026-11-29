@@ -40,8 +40,47 @@ class CalendarRefreshPolicyTest {
 
     @Test fun laterOrUnknownWeeklyWhileRunning() {
         assertEquals(Duration.ofDays(7), wait(record(Duration.ofDays(45))))
-        assertEquals(Duration.ofDays(7), wait(record(null)))
-        assertEquals(Duration.ofDays(7), wait(record(null, CalendarShowStatus.UNKNOWN)))
+        assertEquals(Duration.ofDays(7), wait(record(null, pastIn = null)))
+        assertEquals(Duration.ofDays(7), wait(record(null, CalendarShowStatus.UNKNOWN, pastIn = null)))
+        assertEquals(Duration.ofDays(7), wait(record(null, pastIn = Duration.ofDays(-16))))
+    }
+
+    @Test fun noDateForTheNextEpisodeDailyWhileOneMayBeNear() {
+        assertEquals(Duration.ofHours(24), wait(record(null)))
+        assertEquals(Duration.ofHours(24), wait(record(null, CalendarShowStatus.UNKNOWN, pastIn = Duration.ofDays(-14))))
+        assertEquals(Duration.ofHours(24), wait(record(null, CalendarShowStatus.IN_PRODUCTION, pastIn = null)))
+        assertEquals(Duration.ofDays(7), wait(record(Duration.ofDays(45), CalendarShowStatus.IN_PRODUCTION, pastIn = null)))
+        val film = CalendarTitleRecord(
+            key = "movie:imdb:tt2", type = CalendarTitleType.MOVIE, ids = CalendarIds(imdb = "tt2"),
+            status = CalendarShowStatus.IN_PRODUCTION
+        )
+        assertEquals(Duration.ofDays(7), wait(film))
+    }
+
+    @Test fun aShowNotYetBegunIsAskedDailyForItsFirst90DaysThenWeekly() {
+        val waiting = record(null, CalendarShowStatus.IN_PRODUCTION, pastIn = null)
+        assertEquals(Duration.ofHours(24), wait(waiting.copy(inProductionSinceMs = now.minus(Duration.ofDays(89)).toEpochMilli())))
+        assertEquals(Duration.ofDays(7), wait(waiting.copy(inProductionSinceMs = now.minus(Duration.ofDays(90)).toEpochMilli())))
+        assertEquals(Duration.ofDays(7), wait(waiting.copy(inProductionSinceMs = now.minus(Duration.ofDays(900)).toEpochMilli())))
+    }
+
+    @Test fun theNotYetBegunDateIsSetOnceAndClearedWhenTheShowBegins() {
+        val waiting = record(null, CalendarShowStatus.IN_PRODUCTION, pastIn = null)
+        val first = waiting.withInProductionSince(now)
+        assertEquals(now.toEpochMilli(), first.inProductionSinceMs)
+        assertEquals(now.toEpochMilli(), first.withInProductionSince(now.plus(Duration.ofDays(5))).inProductionSinceMs)
+        assertEquals(null, first.copy(status = CalendarShowStatus.RUNNING).withInProductionSince(now).inProductionSinceMs)
+    }
+
+    @Test fun aNotYetBegunDateFromAnUnsetClockIsNotTrusted() {
+        val waiting = record(null, CalendarShowStatus.IN_PRODUCTION, pastIn = null)
+        val fromUnsetClock = waiting.copy(inProductionSinceMs = Instant.parse("1970-01-02T00:00:00Z").toEpochMilli())
+        val ahead = waiting.copy(inProductionSinceMs = now.plus(Duration.ofDays(400)).toEpochMilli())
+        assertEquals(Duration.ofHours(24), wait(fromUnsetClock))
+        assertEquals(Duration.ofHours(24), wait(ahead))
+        assertEquals(now.toEpochMilli(), fromUnsetClock.withInProductionSince(now).inProductionSinceMs)
+        assertEquals(now.toEpochMilli(), ahead.withInProductionSince(now).inProductionSinceMs)
+        assertEquals(null, waiting.withInProductionSince(Instant.parse("1970-01-02T00:00:00Z")).inProductionSinceMs)
     }
 
     @Test fun endedOrCancelledMonthly() {

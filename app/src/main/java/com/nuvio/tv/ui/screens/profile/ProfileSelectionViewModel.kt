@@ -56,13 +56,27 @@ class ProfileSelectionViewModel @Inject constructor(
     private val profileLockStateDataStore: ProfileLockStateDataStore,
     private val localAvatars: LocalProfileAvatars,
     private val ratingLimits: com.nuvio.tv.core.ratinglimit.RatingLimitGate,
-    private val pinAskStore: com.nuvio.tv.core.profile.PinAskStore
+    private val pinAskStore: com.nuvio.tv.core.profile.PinAskStore,
+    private val atmosphereDataStore: com.nuvio.tv.data.local.AtmosphereDataStore
 ) : ViewModel() {
     val pinAsks: StateFlow<Map<Int, com.nuvio.tv.core.profile.PinAsk>> get() = pinAskStore.asks
 
     fun setPinAsk(profileId: Int, ask: com.nuvio.tv.core.profile.PinAsk) = pinAskStore.set(profileId, ask)
 
     fun forgetPinAsk(profileId: Int) = pinAskStore.forgetProfile(profileId)
+
+    suspend fun atmosphereSettingsFor(profileIds: List<Int>): Map<Int, com.nuvio.tv.domain.model.AtmosphereSettings> =
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            profileIds.associateWith { id ->
+                try {
+                    atmosphereDataStore.settingsFor(id)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    com.nuvio.tv.domain.model.AtmosphereSettings(mode = com.nuvio.tv.domain.model.AtmosphereMode.OFF)
+                }
+            }
+        }
 
     val activeProfileId: StateFlow<Int> = profileManager.activeProfileId
 

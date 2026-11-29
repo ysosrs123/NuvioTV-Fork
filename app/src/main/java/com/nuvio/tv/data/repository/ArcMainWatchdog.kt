@@ -25,13 +25,16 @@ object ArcMainWatchdog {
     private const val LOG_WAIT_MS = 1_000L
     private const val MATCH_BEFORE_MS = 60_000L
     private const val MATCH_AFTER_MS = 10_000L
+    private const val OTHERS_EVERY_MS = 4_000L
+    private const val THREAD_NAME = "arc-main-watchdog"
 
     internal data class Stall(
         val startedAtMs: Long,
         val stuckMs: Long,
         val frames: List<String>,
         val log: List<String> = emptyList(),
-        val screens: List<String> = emptyList()
+        val screens: List<String> = emptyList(),
+        val threads: List<String> = emptyList()
     )
 
     @Volatile private var files: List<File> = emptyList()
@@ -45,7 +48,7 @@ object ArcMainWatchdog {
         val target = rotated.first()
         val main = Handler(Looper.getMainLooper())
         val answer = Runnable { answeredAt = SystemClock.uptimeMillis() }
-        Thread({ watch(target, main, answer) }, "arc-main-watchdog").apply {
+        Thread({ watch(target, main, answer) }, THREAD_NAME).apply {
             isDaemon = true
             priority = Thread.MAX_PRIORITY
             start()
@@ -60,11 +63,12 @@ object ArcMainWatchdog {
 
     internal fun linesFor(targets: List<File>, exitMs: Long, exitPid: Int = 0): List<String>? {
         val texts = targets.map { runCatching { if (it.exists()) it.readText() else null }.getOrNull() }
-        val samePid = RunFiles.byPid(texts.map { it?.lineSequence()?.toList()?.let(RunFiles::pidOf) }, exitPid)
+        val pids = texts.map { it?.lineSequence()?.toList()?.let(RunFiles::pidOf) }
+        val samePid = RunFiles.byPid(pids, exitPid)
         val stalls = if (samePid >= 0) {
             parse(texts[samePid].orEmpty()).filter { it.startedAtMs - exitMs <= MATCH_AFTER_MS }
         } else {
-            parse(texts.filterNotNull().joinToString("\n"))
+            parse(texts.filterIndexed { i, text -> text != null && !RunFiles.otherProcess(pids[i], exitPid) }.joinToString("\n"))
                 .filter { exitMs - it.startedAtMs <= MATCH_BEFORE_MS && it.startedAtMs - exitMs <= MATCH_AFTER_MS }
         }
         if (stalls.isEmpty()) return null
@@ -72,6 +76,7 @@ object ArcMainWatchdog {
             buildList {
                 add("--- Arc watchdog: screen thread stuck ${stall.stuckMs} ms (${index + 1} of ${stalls.size}) ---")
                 addAll(stall.frames)
+                addAll(stall.threads)
                 if (stall.screens.isNotEmpty()) {
                     add(SCREENS_HEADER)
                     addAll(stall.screens)
@@ -91,6 +96,7 @@ object ArcMainWatchdog {
         stalls.forEach { stall ->
             append("stall=").append(stall.startedAtMs).append(' ').append(stall.stuckMs).append('\n')
             stall.frames.forEach { append("f ").append(it).append('\n') }
+            stall.threads.forEach { append("t ").append(it).append('\n') }
             stall.screens.forEach { append("b ").append(it).append('\n') }
             stall.log.forEach { append("l ").append(it).append('\n') }
         }
@@ -102,11 +108,13 @@ object ArcMainWatchdog {
         val frames = ArrayList<String>()
         val log = ArrayList<String>()
         val screens = ArrayList<String>()
+        val threads = ArrayList<String>()
         fun flush() {
-            head?.let { (at, ms) -> stalls += Stall(at, ms, frames.toList(), log.toList(), screens.toList()) }
+            head?.let { (at, ms) -> stalls += Stall(at, ms, frames.toList(), log.toList(), screens.toList(), threads.toList()) }
             frames.clear()
             log.clear()
             screens.clear()
+            threads.clear()
         }
         text.lineSequence().forEach { line ->
             when {
@@ -118,6 +126,7 @@ object ArcMainWatchdog {
                 line.startsWith("f ") -> frames += line.substring(2)
                 line.startsWith("l ") -> log += line.substring(2)
                 line.startsWith("b ") -> screens += line.substring(2)
+                line.startsWith("t ") -> threads += line.substring(2)
             }
         }
         flush()
@@ -138,6 +147,8 @@ object ArcMainWatchdog {
             main.postAtFrontOfQueue(answer)
             var startedWallMs = 0L
             var log: List<String> = emptyList()
+            var others: List<String> = emptyList()
+            var othersAtMs = 0L
             while (true) {
                 runCatching { Thread.sleep(CHECK_MS) }
                 if (answeredAt >= askedAt) break
@@ -147,10 +158,24 @@ object ArcMainWatchdog {
                 if (log.isEmpty() && stuckMs >= LOG_AFTER_MS) {
                     log = runCatching { ArcLogTail.read(LOG_LINES, LOG_WAIT_MS) }.getOrDefault(emptyList())
                 }
-                val frames = Looper.getMainLooper().thread.stackTrace.take(MAX_FRAMES).map { "at $it" }
+                val mainThread = Looper.getMainLooper().thread
+                val state = mainThread.state
+                val stack = mainThread.stackTrace.take(MAX_FRAMES)
+                val frames = stack.map { "at $it" }
+                if (othersAtMs == 0L || stuckMs - othersAtMs >= OTHERS_EVERY_MS) {
+                    others = runCatching { otherThreads(mainThread) }.getOrDefault(emptyList())
+                    othersAtMs = stuckMs
+                }
+                val threads = buildList {
+                    add(ArcStuckWaits.mainLine(state, stack))
+                    if (others.isNotEmpty()) {
+                        add(ArcStuckWaits.HEADER)
+                        addAll(others)
+                    }
+                }
                 runCatching {
                     synchronized(kept) {
-                        keep(kept, Stall(startedWallMs, stuckMs, frames, log, ArcBreadcrumbs.recent()))
+                        keep(kept, Stall(startedWallMs, stuckMs, frames, log, ArcBreadcrumbs.recent(), threads))
                         val temp = File(target.parentFile, "$FILE_NAME.tmp")
                         temp.writeText(format(kept, android.os.Process.myPid()))
                         temp.renameTo(target)
@@ -158,5 +183,12 @@ object ArcMainWatchdog {
                 }
             }
         }
+    }
+
+    private fun otherThreads(mainThread: Thread): List<String> {
+        val samples = Thread.getAllStackTraces().map { (thread, stack) ->
+            ArcStuckWaits.Sample(thread.name, thread.state, stack.take(ArcStuckWaits.MAX_FRAMES))
+        }
+        return ArcStuckWaits.lines(ArcStuckWaits.chosen(samples, skip = setOf(mainThread.name, THREAD_NAME)))
     }
 }

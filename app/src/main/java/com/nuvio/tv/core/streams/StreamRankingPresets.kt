@@ -1,5 +1,6 @@
 package com.nuvio.tv.core.streams
 
+import com.nuvio.tv.core.debrid.TrashReleaseGroups
 import kotlinx.serialization.Serializable
 
 @Serializable enum class StreamRankingPreset { ORIGINAL, BALANCED, BEST_QUALITY, SMALLER_FILES, HD_SDR, CUSTOM }
@@ -50,9 +51,24 @@ object StreamRankingPresets {
     )
     private val compressedGroups = "aXXo,MeGusta,mSD,mHD,nHD,nSD,YIFY,YTS"
     private val upscalePattern = "(?:^|[ ._-])(?:upscaled?|ai[ ._-]?enhanced|ai[ ._-]?upscale)(?:$|[ ._-])"
+    /** Arc's TRaSH exclusions (LQ, bad dual, generated Dynamic HDR) as group lists that fit a condition, plus the hyphenated names a group parse can't return. */
+    internal val trashExcludedConditions: List<StreamRankingCondition> = run {
+        val (plain, hyphenated) = TrashReleaseGroups.EXCLUDED_GROUPS.filter { it.length > 1 }.partition { '-' !in it }
+        val chunks = mutableListOf<MutableList<String>>()
+        for (name in plain) {
+            val last = chunks.lastOrNull()
+            if (last == null || last.sumOf { it.length + 1 } + name.length > 500) chunks += mutableListOf(name) else last += name
+        }
+        chunks.map { condition(StreamRankingField.GROUP, it.joinToString(",")) } + StreamRankingCondition(
+            StreamRankingField.TITLE, StreamRankingOperator.MATCHES,
+            "-(?:${hyphenated.joinToString("|") { it.replace(".", "\\.") }})(?:\$|[ ._\\[\\]])"
+        )
+    }
     private val baseRules = groupRules + listOf(
         StreamRankingRule("Avoid heavily compressed groups when alternatives exist", action = StreamRankingAction.EXCLUDE,
             minimumRemaining = 5, conditions = listOf(condition(StreamRankingField.GROUP, compressedGroups))),
+        StreamRankingRule("Avoid TRaSH excluded groups when alternatives exist", action = StreamRankingAction.EXCLUDE,
+            minimumRemaining = 5, matchAny = true, conditions = trashExcludedConditions),
         StreamRankingRule("Avoid labelled upscales when alternatives exist", action = StreamRankingAction.EXCLUDE,
             minimumRemaining = 5, conditions = listOf(StreamRankingCondition(StreamRankingField.TITLE, StreamRankingOperator.MATCHES, upscalePattern))),
         StreamRankingRule("Heavily compressed release group", score = -1000,

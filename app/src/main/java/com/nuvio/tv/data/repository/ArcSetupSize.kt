@@ -42,6 +42,7 @@ object ArcSetupSize {
         addons?.let { put("Add-ons", addonText(it)) }
         if (manifestCacheBytes >= 0) put("Add-on details saved", megabytes(manifestCacheBytes))
         lists?.let { put("Lists", listText(it)) }
+        runCatching { MemoryHolders.line(lists?.watched, lists?.progress) }.getOrNull()?.let { put("Memory holders", it) }
         savedData(dataDir)?.let { put("Saved data", it) }
         openFiles()?.let { put("Open files", it.toString()) }
     }

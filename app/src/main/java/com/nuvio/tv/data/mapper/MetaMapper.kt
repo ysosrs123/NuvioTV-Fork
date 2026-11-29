@@ -78,7 +78,10 @@ fun VideoDto.toDomain(episodeLabel: String = "Episode"): Video {
         title = name ?: title ?: "$episodeLabel ${episode ?: number ?: 0}",
         released = released,
         thumbnail = thumbnail,
-        streams = streams?.map { it.toDomain(addonName = "Embedded Streams", addonLogo = null) } ?: emptyList(),
+        streams = streams?.map {
+            it.toDomain(addonName = "Embedded Streams", addonLogo = null)
+                .withoutEngineOnlyFields(com.nuvio.tv.core.usenet.BuiltInUsenet.available)
+        } ?: emptyList(),
         season = season,
         episode = episode ?: number,
         overview = overview ?: description,

@@ -5,16 +5,96 @@ import androidx.compose.ui.MotionDurationScale
 import com.nuvio.tv.ui.brand.ArcIntroStage
 import com.nuvio.tv.ui.v2.profile.EntryIdentPolicy.FirstFrame
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class EntryIdentPolicyTest {
+    /** The intro thread's frame loop: asks the gate each frame and tells it the first frame it draws. */
+    private suspend fun firstFrameAt(gate: EntryStartGate, now: () -> Long): Long {
+        while (!gate.isOpen) delay(16L)
+        gate.firstFrame()
+        return now()
+    }
+
+    @Test fun pictureAndSoundStartOnTheSameFrameWhenTheOpeningArrivesLate() = runTest {
+        val gate = EntryStartGate()
+        var soundAt = -1L
+        val settled = flow { emit(false); delay(200L); emit(true) }
+        launch { openingOnceSettled(settled) { "christmas" }; gate.open { soundAt = testScheduler.currentTime } }
+        val pictureAt = firstFrameAt(gate) { testScheduler.currentTime }
+        assertTrue(pictureAt >= 200L)
+        assertEquals(pictureAt, soundAt)
+    }
+
+    @Test fun pictureAndSoundStartOnTheSameFrameWhenTheSettingsNeverArrive() = runTest {
+        val gate = EntryStartGate()
+        var soundAt = -1L
+        launch { openingOnceSettled(MutableStateFlow(false)) { "previous profile" }; gate.open { soundAt = testScheduler.currentTime } }
+        val pictureAt = firstFrameAt(gate) { testScheduler.currentTime }
+        assertTrue(pictureAt >= EntryIdentPolicy.OpeningWaitMs && pictureAt < EntryIdentPolicy.OpeningWaitMs + 16L)
+        assertEquals(pictureAt, soundAt)
+    }
+
+    @Test fun atmosphereOffNeverHoldsTheEntrance() = runTest {
+        val gate = EntryStartGate()
+        var soundAt = -1L
+        launch { assertNull(openingOnceSettled<String>(MutableStateFlow(true)) { null }); gate.open { soundAt = testScheduler.currentTime } }
+        runCurrent()
+        assertTrue(gate.isOpen)
+        assertEquals(0L, firstFrameAt(gate) { testScheduler.currentTime })
+        assertEquals(0L, soundAt)
+    }
+
+    @Test fun aSilentEntranceStartsWithoutASound() {
+        val gate = EntryStartGate()
+        assertFalse(gate.isOpen)
+        gate.open(null)
+        assertTrue(gate.isOpen)
+        gate.firstFrame()
+    }
+
+    @Test fun aSoundLetGoBeforeTheFirstFrameIsNotStarted() {
+        val gate = EntryStartGate()
+        var played = false
+        gate.open { played = true }
+        gate.silence()
+        gate.firstFrame()
+        assertFalse(played)
+    }
+
+    @Test fun aSettledProfileGivesItsOpeningAtOnce() = runTest {
+        assertEquals("christmas", openingOnceSettled(MutableStateFlow(true)) { "christmas" })
+        assertEquals(0L, testScheduler.currentTime)
+    }
+
+    @Test fun theOpeningIsReadOnlyAfterThePickedProfilesSettingsArrive() = runTest {
+        var theme = "previous profile"
+        val settled = flow { emit(false); delay(200L); theme = "picked profile"; emit(true) }
+        assertEquals("picked profile", openingOnceSettled(settled) { theme })
+        assertEquals(200L, testScheduler.currentTime)
+    }
+
+    @Test fun settingsThatDoNotArriveInTimeGiveTheUsualEntrance() = runTest {
+        var read = false
+        assertNull(openingOnceSettled(MutableStateFlow(false)) { read = true; "previous profile" })
+        assertFalse(read)
+        assertEquals(EntryIdentPolicy.OpeningWaitMs, testScheduler.currentTime)
+    }
+
+    @Test fun aProfileWithNoThemeKeepsTheUsualEntrance() = runTest {
+        assertNull(openingOnceSettled<String>(MutableStateFlow(true)) { null })
+    }
+
     @Test fun stillMarkExitOpacityRunsTheFullExitTime() {
         assertEquals(1f, EntryIdentPolicy.exitOpacity(0L), 0f)
         val halfWay = EntryIdentPolicy.exitOpacity(EntryIdentPolicy.ExitMs / 2)

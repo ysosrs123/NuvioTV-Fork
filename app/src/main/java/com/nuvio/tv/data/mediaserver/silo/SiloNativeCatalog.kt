@@ -344,6 +344,12 @@ internal fun episodeContentId(seriesId: String, season: Int, episode: Int): Stri
     return "episode-${seriesId.removePrefix("series-")}-$season-$episode"
 }
 
+/** The series id an episode id such as episode-tvdb-121361-2-4 sits under. */
+internal fun seriesContentId(episodeId: String): String? =
+    EPISODE_ID.matchEntire(episodeId.trim())?.let { "series-${it.groupValues[1]}-${it.groupValues[2]}" }
+
+private val EPISODE_ID = Regex("""episode-(tmdb|tvdb|imdb)-([A-Za-z0-9]+)-\d+-\d+""")
+
 private val CONTENT_ID = Regex("""(movie|series)-(tmdb|tvdb|imdb)-([A-Za-z0-9]+)""")
 private val IMDB_ID = Regex("""tt\d+""")
 private val LEADING_DIGITS = Regex("""^\d+""")

@@ -52,12 +52,20 @@ class FloppyTrackingScrobbler @Inject constructor(
     override val seekScrobblePolicy = TrackingSeekScrobblePolicy.STOP_AND_RESTART
     override val stopsWhenLeftPaused = true
 
+    /** One run of the player can report its finish twice, after a source switch or a replay of the ending. */
+    @Volatile
+    private var lastCompletedPlaybackId: Long = 0L
+
     override suspend fun scrobble(action: TrackingScrobbleAction, event: TrackingScrobbleEvent) {
         if (!store.state.value.isAuthenticated) return
+        val completes = action == TrackingScrobbleAction.STOP && event.progressPercent >= FLOPPY_COMPLETED_PERCENT
+        val playbackId = event.playbackId
+        if (completes && playbackId != 0L && playbackId == lastCompletedPlaybackId) return
         val body = floppyScrobbleBody(action, event) ?: return
         val scope = store.scope()
         api.scrobble(scope, body)
-        if (action == TrackingScrobbleAction.STOP && event.progressPercent >= FLOPPY_COMPLETED_PERCENT) {
+        if (completes) {
+            if (playbackId != 0L) lastCompletedPlaybackId = playbackId
             event.media.filmTmdbId()?.let { ledger.record(scope.profileId, it, System.currentTimeMillis()) }
         }
     }

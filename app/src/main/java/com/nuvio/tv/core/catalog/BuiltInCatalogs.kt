@@ -1,5 +1,8 @@
 package com.nuvio.tv.core.catalog
 
+import com.nuvio.tv.core.scout.ScoutCatalogProvider
+import com.nuvio.tv.core.scout.ScoutMixCatalogProvider
+import com.nuvio.tv.core.scout.ask.AskCatalogProvider
 import com.nuvio.tv.domain.model.Addon
 import com.nuvio.tv.domain.model.CatalogRow
 import com.nuvio.tv.domain.model.Collection
@@ -110,7 +113,15 @@ class BuiltInCatalogs @Inject constructor(
         fun homeKey(addonId: String, type: String, catalogId: String): String =
             catalogRowLegacyKey(addonId, type, catalogId)
 
-        fun isBuiltInKey(key: String): Boolean = key.startsWith(ADDON_ID_PREFIX) || key.startsWith(BASE_PREFIX)
+        /** Own rows whose keys were named before the prefix. */
+        private val ownKeys = setOf(
+            "collection_" + ScoutCatalogProvider.TILES_COLLECTION_ID,
+            "collection_" + ScoutMixCatalogProvider.COLLECTION_ID
+        )
+        private const val ASK_KEY_PREFIX = AskCatalogProvider.ADDON_ID + "_"
+
+        fun isBuiltInKey(key: String): Boolean =
+            key.startsWith(ADDON_ID_PREFIX) || key.startsWith(BASE_PREFIX) || key.startsWith(ASK_KEY_PREFIX) || key in ownKeys
 
         val None = BuiltInCatalogs(emptySet())
     }

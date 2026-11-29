@@ -1,11 +1,14 @@
 package com.nuvio.tv.data.wetrakr
 
+import android.content.Context
 import android.util.Log
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.nuvio.tv.core.tracking.TrackingRefreshGate
 import com.nuvio.tv.core.tracking.TrackingRefreshIntent
 import com.nuvio.tv.data.local.ProfileDataStoreFactory
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.File
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -58,8 +61,8 @@ internal fun Throwable.toWeTrakrSyncError(): WeTrakrSyncError = when {
 }
 
 interface WeTrakrSyncStorage {
-    suspend fun load(profileId: Int): String?
-    suspend fun save(profileId: Int, payload: String, checkScope: () -> Unit)
+    suspend fun load(profileId: Int): WeTrakrSnapshot?
+    suspend fun save(profileId: Int, snapshot: WeTrakrSnapshot, checkScope: () -> Unit)
     suspend fun remove(profileId: Int, checkScope: () -> Unit)
     suspend fun loadCheck(profileId: Int): String? = null
     suspend fun saveCheck(profileId: Int, payload: String, checkScope: () -> Unit) {}
@@ -67,23 +70,22 @@ interface WeTrakrSyncStorage {
 
 @Singleton
 class AndroidWeTrakrSyncStorage @Inject constructor(
-    private val factory: ProfileDataStoreFactory
+    private val factory: ProfileDataStoreFactory,
+    @ApplicationContext context: Context
 ) : WeTrakrSyncStorage {
-    override suspend fun load(profileId: Int): String? = factory.get(profileId, FEATURE).data.first()[SNAPSHOT]
+    private val snapshots = WeTrakrSnapshotStore(
+        files = WeTrakrSnapshotFiles(File(context.filesDir, "datastore")),
+        store = { factory.get(it, WeTrakrSnapshotStore.FEATURE) },
+        isProfileDeleted = factory::isProfileDeleted
+    )
 
-    override suspend fun save(profileId: Int, payload: String, checkScope: () -> Unit) {
-        factory.get(profileId, FEATURE).edit { preferences ->
-            checkScope()
-            if (factory.isProfileDeleted(profileId)) throw WeTrakrAccountChangedException("WeTrakr profile removed")
-            preferences[SNAPSHOT] = payload
-        }
-    }
+    override suspend fun load(profileId: Int): WeTrakrSnapshot? = snapshots.load(profileId)
+
+    override suspend fun save(profileId: Int, snapshot: WeTrakrSnapshot, checkScope: () -> Unit) =
+        snapshots.save(profileId, snapshot, checkScope)
 
     override suspend fun remove(profileId: Int, checkScope: () -> Unit) {
-        factory.get(profileId, FEATURE).edit { preferences ->
-            checkScope()
-            preferences.remove(SNAPSHOT)
-        }
+        snapshots.remove(profileId, checkScope)
         factory.get(profileId, CHECK_FEATURE).edit { preferences -> preferences.remove(CHECK) }
     }
 
@@ -99,9 +101,7 @@ class AndroidWeTrakrSyncStorage @Inject constructor(
     }
 
     private companion object {
-        const val FEATURE = "wetrakr_sync"
         const val CHECK_FEATURE = "wetrakr_check"
-        val SNAPSHOT = stringPreferencesKey("snapshot")
         val CHECK = stringPreferencesKey("check")
     }
 }
@@ -235,9 +235,7 @@ class WeTrakrSyncRepository(
         val accountId = authorization.user?.id ?: return null
         val current = mutableState.value
         if (current.scope == scope && current.snapshot?.accountId == accountId) return current.snapshot
-        val saved = storage.load(scope.profileId)
-            ?.let { runCatching { json.decodeFromString(WeTrakrSnapshot.serializer(), it) }.getOrNull() }
-            ?.takeIf { it.accountId == accountId }
+        val saved = storage.load(scope.profileId)?.takeIf { it.accountId == accountId }
         persisted = saved?.let { scope.profileId to it }
         val check = saved?.let { base ->
             storage.loadCheck(scope.profileId)
@@ -296,7 +294,7 @@ class WeTrakrSyncRepository(
     }
 
     private suspend fun save(scope: WeTrakrAuthScope, snapshot: WeTrakrSnapshot) {
-        storage.save(scope.profileId, json.encodeToString(WeTrakrSnapshot.serializer(), snapshot)) { checkScope(scope) }
+        storage.save(scope.profileId, snapshot) { checkScope(scope) }
         persisted = scope.profileId to snapshot
     }
 

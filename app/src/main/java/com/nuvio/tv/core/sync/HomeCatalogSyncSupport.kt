@@ -49,6 +49,10 @@ internal fun List<String>.withLocalServerKeys(local: List<String>): List<String>
             keys.apply { add(index.coerceAtMost(size), key) }
         }
 
+/** Rows kept on this device are never in a list from elsewhere, so their on/off stays as set here. */
+internal fun withLocalDeviceOnlyDisabled(incoming: Iterable<String>, local: Iterable<String>): List<String> =
+    (incoming.filterNot(::isDeviceOnlyCatalogKey) + local.filter(::isDeviceOnlyCatalogKey)).distinct()
+
 internal fun homeLegacyDisabledCatalogKey(
     addonBaseUrl: String,
     type: String,

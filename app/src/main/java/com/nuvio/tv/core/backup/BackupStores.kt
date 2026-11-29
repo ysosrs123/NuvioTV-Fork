@@ -20,6 +20,7 @@ import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.core.profile.ProtectedProfilePreferences
 import com.nuvio.tv.core.sync.ProfileSettingsSyncStateStore
 import com.nuvio.tv.core.torrent.backupTorrentStore
+import com.nuvio.tv.core.usenet.UsenetSourceSettings
 import com.nuvio.tv.data.local.DeviceLocalPlayerPreferences
 import com.nuvio.tv.data.local.ProfileDataStoreFactory
 import com.nuvio.tv.data.local.backupAppearanceStore
@@ -42,7 +43,8 @@ class BackupStores @Inject constructor(
     private val profileManager: ProfileManager,
     private val authManager: AuthManager,
     private val deviceLocalPlayerPreferences: DeviceLocalPlayerPreferences,
-    private val syncStateStore: ProfileSettingsSyncStateStore
+    private val syncStateStore: ProfileSettingsSyncStateStore,
+    private val usenetSources: dagger.Lazy<UsenetSourceSettings>
 ) {
     suspend fun collect(): Map<BackupPart, List<BackupEntry>> {
         val profileIds = profileManager.profiles.value.map { it.id }.ifEmpty { listOf(1) }
@@ -89,6 +91,8 @@ class BackupStores @Inject constructor(
                     add(spec.part, BackupEntry(spec.kind, spec.name, profileId, text = text))
                 }
                 BackupStoreKind.SECTION -> Unit
+                BackupStoreKind.USENET_SOURCES ->
+                    BackupUsenet.collect(usenetSources.get().asBackupStore(), profileIds).forEach { add(spec.part, it) }
             }
         }
         return result
@@ -200,6 +204,7 @@ class BackupStores @Inject constructor(
                 BackupRestoreChecks.writeWhole(file, text)
             }
             BackupStoreKind.SECTION -> return false
+            BackupStoreKind.USENET_SOURCES -> return BackupUsenet.restore(usenetSources.get().asBackupStore(), entry)
         }
         return true
     }

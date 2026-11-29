@@ -10,29 +10,50 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlin.concurrent.thread
 
 /** Serves the unpacked clips to the player on this device only, the way a stream reaches it. */
-internal class LocalClipServer(private val folder: File) {
+internal class LocalClipServer(
+    private val folder: File,
+    private val startThread: (name: String, block: () -> Unit) -> Unit = { name, block ->
+        thread(name = name, isDaemon = true, block = block)
+    }
+) {
     private val socket = ServerSocket(0, 8, InetAddress.getByName("127.0.0.1"))
     private val clients: MutableSet<Socket> = ConcurrentHashMap.newKeySet()
 
+    /** The box could not start another thread, so a clip may not have been served. */
+    @Volatile
+    var outOfThreads: Boolean = false
+        private set
+
     fun url(file: String) = "http://127.0.0.1:${socket.localPort}/$file"
 
-    fun start() {
-        thread(name = "format-check-clips", isDaemon = true) {
-            while (!socket.isClosed) {
-                val client = runCatching { socket.accept() }.getOrNull() ?: break
-                // A connection that never sends its request, or a reader that went away without closing, would
-                // otherwise hold its thread for the rest of the app's life.
-                runCatching { client.soTimeout = CLIENT_READ_TIMEOUT_MS }
-                clients += client
-                thread(name = "format-check-clip", isDaemon = true) {
-                    try {
-                        client.use { runCatching { serve(it) } }
-                    } finally {
-                        clients -= client
-                    }
+    /** False when the box has no room for the server's own thread. */
+    fun start(): Boolean = started("format-check-clips") {
+        while (!socket.isClosed) {
+            val client = runCatching { socket.accept() }.getOrNull() ?: break
+            // A connection that never sends its request, or a reader that went away without closing, would
+            // otherwise hold its thread for the rest of the app's life.
+            runCatching { client.soTimeout = CLIENT_READ_TIMEOUT_MS }
+            clients += client
+            val serving = started("format-check-clip") {
+                try {
+                    client.use { runCatching { serve(it) } }
+                } finally {
+                    clients -= client
                 }
             }
+            if (!serving) {
+                clients -= client
+                runCatching { client.close() }
+            }
         }
+    }
+
+    private fun started(name: String, block: () -> Unit): Boolean = try {
+        startThread(name, block)
+        true
+    } catch (e: OutOfMemoryError) {
+        outOfThreads = true
+        false
     }
 
     fun stop() {

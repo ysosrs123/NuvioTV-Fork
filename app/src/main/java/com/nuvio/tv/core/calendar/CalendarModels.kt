@@ -218,6 +218,8 @@ data class CalendarTitleRecord(
     val fetchedAtMs: Long = 0L,
     val nextRefreshAtMs: Long = 0L,
     val failures: Int = 0,
+    /** When the show was first seen as not yet begun; cleared once it has begun. */
+    @SerialName("ips") val inProductionSinceMs: Long? = null,
     val posterCheckedAtMs: Long = 0L,
     val backdrop: String? = null,
     val logo: String? = null,

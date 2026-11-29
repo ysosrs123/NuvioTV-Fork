@@ -441,6 +441,7 @@ private fun List<SimklLibraryEntry>.runningSessionsForWrite(
 ): List<SimklLibraryEntry> {
     val target = media.toSimklMedia()
     val running = filter { entry -> entry.isRewatch && entry.isRunningRewatchSession() }
+    if (running.isEmpty()) return emptyList()
     val direct = running.filter { entry -> entry.media?.matchesTarget(target) == true }
     // A write without a season names its item by its own ids (an anime written flat, by the anime
     // id of that season's item), so only that item's sessions are its own. Looking through the

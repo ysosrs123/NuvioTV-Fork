@@ -10,6 +10,9 @@ interface AddonRepository {
     suspend fun addAddon(url: String)
     suspend fun removeAddon(url: String)
     suspend fun setAddonOrder(urls: List<String>)
+
+    /** Reorders the installed add-ons without adding or removing any. */
+    suspend fun reorderAddons(urls: List<String>) = setAddonOrder(urls)
     suspend fun setAddonEnabled(url: String, enabled: Boolean)
 
     /**

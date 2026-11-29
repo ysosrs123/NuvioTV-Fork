@@ -61,6 +61,7 @@ internal object ReportText {
 
     private fun redactSecrets(value: String, longTokens: Boolean = true): String =
         value
+            .replace(JSON_SECRET) { "${it.groupValues[1]}\"[redacted]\"" }
             .replace(XTREAM_PATH) { "/${it.groupValues[1]}/[redacted]" }
             .replace(SHORT_STREAM_PATH, "[path]")
             .replace(WINDOWS_SHARE, "[path]")
@@ -106,6 +107,9 @@ internal object ReportText {
         """(?i)\b(authorization|proxy-authorization|cookie|set-cookie|x-api-key|x-emby-token|x-plex-token|x-mediabrowser-token)\b\s*:\s*[^\r\n]+"""
     )
     private val HEADER_EQUALS = Regex("""(?i)\b(authorization|proxy-authorization|cookie|set-cookie)\b\s*=\s*\S+""")
+    private val JSON_SECRET = Regex(
+        """(?i)("[\w-]*(?:token|key|secret|pass|pwd|user|login|auth|session|cookie|bearer|serial|device|mac|email|account|nonce|code_verifier|code_challenge|sn|pin|otp|signature)[\w-]*"\s*:\s*)(?:\{[^{}]*\}|\[[^\[\]]*\]|"(?:[^"\\]|\\.)*"|[^\s,}\]]+)"""
+    )
     private val KEY_VALUE = Regex("""(?i)\b(bearer|token|access_token|refresh_token|apikey|api_key|api-key|password|secret)\b\s*[:=]\s*[^\s,;&"']+""")
     private val OAUTH_VALUE = Regex("""(?i)\b(nonce|state|code_verifier|code_challenge)\b\s*[:=]\s*[A-Za-z0-9_-]{16,}""")
     private val BEARER = Regex("""(?i)\b(bearer)\s+(?![:=])[^\s,\]]+""")

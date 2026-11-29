@@ -32,4 +32,7 @@ internal object RunFiles {
 
     /** The file written by the process that ended, when Android named it; -1 when none was, or no process id is known. */
     fun byPid(pids: List<Int?>, exitPid: Int): Int = if (exitPid <= 0) -1 else pids.indexOfFirst { it == exitPid }
+
+    /** A file another process wrote, when both process ids are known. */
+    fun otherProcess(pid: Int?, exitPid: Int): Boolean = exitPid > 0 && pid != null && pid != exitPid
 }

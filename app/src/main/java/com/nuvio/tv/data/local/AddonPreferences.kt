@@ -144,6 +144,21 @@ class AddonPreferences @Inject constructor(
         return changed
     }
 
+    /** Changes only the order: an add-on missing from [urls] keeps its place, an unknown one is not added. */
+    suspend fun reorderAddons(urls: List<String>): Boolean {
+        val active = profileManager.activeProfile
+        if (active != null && !active.isPrimary && active.usesPrimaryAddons) return false
+        var changed = false
+        store().edit { preferences ->
+            val currentUrls = getCurrentList(preferences).map(::canonicalizeUrl)
+            val reordered = reorderKeepingMembership(currentUrls, urls.map(::canonicalizeUrl))
+            if (reordered == currentUrls) return@edit
+            preferences[orderedUrlsKey] = gson.toJson(reordered)
+            changed = true
+        }
+        return changed
+    }
+
     suspend fun setAddonEnabled(url: String, enabled: Boolean): Boolean {
         val active = profileManager.activeProfile
         if (active != null && !active.isPrimary && active.usesPrimaryAddons) return false
@@ -232,4 +247,21 @@ class AddonPreferences @Inject constructor(
         "https://v3-cinemeta.strem.io",
         "https://opensubtitles-v3.strem.io"
     )
+}
+
+/** [current] with the entries named in [wanted] put in that order; every other entry stays in its slot. */
+internal fun reorderKeepingMembership(current: List<String>, wanted: List<String>): List<String> {
+    val storedByKey = HashMap<String, String>()
+    current.forEach { storedByKey.putIfAbsent(it.lowercase(), it) }
+    val order = LinkedHashSet<String>()
+    wanted.forEach { url ->
+        val key = url.lowercase()
+        if (key in storedByKey) order.add(key)
+    }
+    val next = order.iterator()
+    val placed = HashSet<String>()
+    return current.map { url ->
+        val key = url.lowercase()
+        if (key in order && placed.add(key)) storedByKey.getValue(next.next()) else url
+    }
 }

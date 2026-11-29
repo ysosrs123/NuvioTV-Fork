@@ -458,7 +458,8 @@ data class TmdbDetailsResponse(
 @JsonClass(generateAdapter = true)
 data class TmdbSeasonSummary(
     @Json(name = "season_number") val seasonNumber: Int? = null,
-    @Json(name = "episode_count") val episodeCount: Int? = null
+    @Json(name = "episode_count") val episodeCount: Int? = null,
+    @Json(name = "poster_path") val posterPath: String? = null
 )
 
 @JsonClass(generateAdapter = true)

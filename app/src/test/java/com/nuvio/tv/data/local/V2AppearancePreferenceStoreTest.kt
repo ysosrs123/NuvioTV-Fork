@@ -84,6 +84,7 @@ class V2AppearancePreferenceStoreTest {
         assertEquals(VisualStyle.CINEMATIC_GLASS, defaults.visualStyle)
         assertEquals(AccentMode.FIXED_THEME, defaults.accentMode)
         assertTrue(defaults.introAnimationEnabled)
+        assertTrue(defaults.profilePickerPosters)
         val saved = mutablePreferencesOf(
             stringPreferencesKey("glass_tint_mode") to "ARTWORK",
             stringPreferencesKey("settings_presentation") to "MINIMAL",
@@ -95,5 +96,15 @@ class V2AppearancePreferenceStoreTest {
         assertEquals(SettingsPresentation.MINIMAL, old.settingsPresentation)
         assertEquals(PlayerChromeStyle.CONTROL_DECK, old.playerChromeStyle)
         assertFalse(old.introAnimationEnabled)
+    }
+
+    @Test fun `picker posters switch is saved and other edits keep it`() {
+        val stored = mutablePreferencesOf()
+        V2AppearancePreferenceStore.encode(stored, V2AppearancePreferences(profilePickerPosters = false))
+        assertEquals(false, stored[booleanPreferencesKey("profile_picker_posters")])
+        V2AppearancePreferenceStore.encode(stored, V2AppearancePreferenceStore.decode(stored).copy(settingsBackground = SettingsBackground.HERO))
+        val reloaded = V2AppearancePreferenceStore.decode(stored)
+        assertFalse(reloaded.profilePickerPosters)
+        assertEquals(SettingsBackground.HERO, reloaded.settingsBackground)
     }
 }

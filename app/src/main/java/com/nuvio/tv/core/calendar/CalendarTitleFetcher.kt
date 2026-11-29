@@ -50,9 +50,9 @@ data class CalendarFetchOutcome(
 
 /**
  * Shows: TVmaze first (exact times), then Trakt's next episode for shows TVmaze does not know, then TMDB's plain dates;
- * TMDB's season adds finale marks when a TMDB id is known. Dates without a time (most streaming shows) take TheTVDB's
- * regular air time, and when that does not fit, Trakt's next episode gives the time. Films: TMDB release dates. Any
- * failure keeps the old dates and counts towards the back-off.
+ * TMDB's season adds finale marks when a TMDB id is known, and TMDB's next episode fills in while TVmaze lists none.
+ * Dates without a time (most streaming shows) take TheTVDB's regular air time, and when that does not fit, Trakt's next
+ * episode gives the time. Films: TMDB release dates. Any failure keeps the old dates and counts towards the back-off.
  */
 class CalendarTitleFetcher(
     private val remote: CalendarRemoteSources,
@@ -70,7 +70,7 @@ class CalendarTitleFetcher(
                 record.type == CalendarTitleType.MOVIE -> refreshFilm(record, now)
                 coveredByTrakt && !record.needsPoster(now) -> withDailyTvMazeDates(record, tvMazeIds, learned, now)
                 else -> refreshShow(record, tvMazeIds, learned, now).withPosterChecked(now)
-            }.copy(failures = 0, fetchedAtMs = now.toEpochMilli())
+            }.copy(failures = 0, fetchedAtMs = now.toEpochMilli()).withInProductionSince(now)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
@@ -132,7 +132,16 @@ class CalendarTitleFetcher(
                 tvmazeStreaming = dates.streaming,
                 tvmazeAnime = dates.anime
             ).withSource(CalendarSource.TVMAZE, dates.entries, now)
-            return withFinales(withTraktTime(withTvdbTimes(updated, CalendarSource.TVMAZE, now), now), now)
+            val timed = withTraktTime(withTvdbTimes(updated, CalendarSource.TVMAZE, now), now)
+            val withoutTmdb = timed.withoutSources(CalendarSource.TMDB)
+            if (!withoutTmdb.hasNoComingEpisode(now)) return withFinales(timed.withTmdbFinalesOnly(), now)
+            return try {
+                withTmdbNextEpisode(withoutTmdb, now)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                timed
+            }
         }
         val trakt = try {
             remote.traktNextEpisode(record.ids)
@@ -151,6 +160,29 @@ class CalendarTitleFetcher(
             status = dates.status
         ).withSource(CalendarSource.TMDB, dates.entries, now)
         return withTvdbTimes(updated, CalendarSource.TMDB, now)
+    }
+
+    /** TMDB's next episode only stands in while TVmaze lists none; the finales it marked stay until replaced. */
+    private fun CalendarTitleRecord.withTmdbFinalesOnly(): CalendarTitleRecord {
+        val tmdb = sources[CalendarSource.TMDB] ?: return this
+        val finales = tmdb.filter { it.label != CalendarEpisodeLabel.NONE }
+        return when {
+            finales.size == tmdb.size -> this
+            finales.isEmpty() -> withoutSources(CalendarSource.TMDB)
+            else -> copy(sources = sources + (CalendarSource.TMDB to finales))
+        }
+    }
+
+    private fun CalendarTitleRecord.hasNoComingEpisode(now: Instant): Boolean =
+        !status.isOver && entries.none { it.kind == CalendarEntryKind.EPISODE && !it.isOut(now) }
+
+    /** TVmaze knows the show but lists no coming episode: TMDB's next episode is used until TVmaze has one. */
+    private suspend fun withTmdbNextEpisode(record: CalendarTitleRecord, now: Instant): CalendarTitleRecord {
+        val withTmdb = withTmdbId(record)
+        val tmdbId = withTmdb.ids.tmdb ?: return withTmdb
+        val coming = remote.tmdbShow(tmdbId).entries.filter { it.kind == CalendarEntryKind.EPISODE && !it.isOut(now) }
+        if (coming.isEmpty()) return withTmdb
+        return withTvdbTimes(withTmdb.withSource(CalendarSource.TMDB, coming, now), CalendarSource.TMDB, now)
     }
 
     /** TheTVDB's client keeps its own answers for six hours; a failed ask keeps the times found before. */

@@ -42,6 +42,28 @@ private const val MiB = 1024L * 1024L
 internal const val MinTorrentMemoryStorageBytes = 128L * MiB
 internal const val MaxTorrentMemoryStorageBytes = 512L * MiB
 
+/** Memory-only storage holds up to a quarter of a GB beside the film, outside Arc's memory referee: 2.5 GB boxes and up. */
+internal fun torrentMemoryOnlyAllowed(totalMemoryBytes: Long, lowRamDevice: Boolean): Boolean =
+    !lowRamDevice && totalMemoryBytes >= MemoryOnlyMinTotalBytes
+
+@Volatile
+private var memoryOnlyAllowedOnThisBox: Boolean? = null
+
+/** Read once per process: total memory does not change, and settings ask on every recomposition. */
+internal fun torrentMemoryOnlyAllowed(context: android.content.Context): Boolean = memoryOnlyAllowedOnThisBox ?: run {
+    val manager = context.getSystemService(android.app.ActivityManager::class.java)
+    val info = manager?.let { android.app.ActivityManager.MemoryInfo().also(it::getMemoryInfo) }
+    val allowed = manager != null && info != null && torrentMemoryOnlyAllowed(info.totalMem, manager.isLowRamDevice)
+    memoryOnlyAllowedOnThisBox = allowed
+    allowed
+}
+
+/** A smaller box keeps the disk path; NONE is the closest to memory-only that writes nothing lasting. */
+internal fun TorrentCacheSize.forBox(memoryOnlyAllowed: Boolean): TorrentCacheSize =
+    if (this == TorrentCacheSize.MEMORY_ONLY && !memoryOnlyAllowed) TorrentCacheSize.NONE else this
+
+private const val MemoryOnlyMinTotalBytes = 2_560L * MiB
+
 internal fun torrentMemoryStorageCapacityBytes(totalMemoryBytes: Long, lowRamDevice: Boolean): Long =
     if (lowRamDevice) {
         MinTorrentMemoryStorageBytes
@@ -75,6 +97,28 @@ internal fun migrateNestedPayloadDirectory(cacheDirectory: File) {
         }
     }
     nestedDirectory.deleteRecursively()
+}
+
+internal const val TorrentStartRoomBytes = 64L * 1024L * 1024L
+internal const val TorrentNoRoomMessage = "No space left on device"
+
+/** What the engine could give back from its cache: everything but the pieces it protects for live and warm torrents. */
+internal fun freeableCacheBytes(usedBytes: Long, protectedBytes: Long): Long =
+    (usedBytes.coerceAtLeast(0L) - protectedBytes.coerceAtLeast(0L)).coerceAtLeast(0L)
+
+/** Null until the engine has reported its cache at least once. */
+internal fun startRoomFreeableCacheBytes(statsReported: Boolean, usedBytes: Long, protectedBytes: Long): Long? =
+    if (statsReported) freeableCacheBytes(usedBytes, protectedBytes) else null
+
+/**
+ * False only when the storage cannot take the first part of the file even if the engine gave up
+ * everything it is free to evict. An unknown size, an unreadable free-space figure or a cache figure
+ * the engine has not reported yet never blocks a start.
+ */
+internal fun torrentStartHasRoom(fileBytes: Long, usableBytes: Long, freeableCacheBytes: Long?): Boolean {
+    if (fileBytes <= 0L || usableBytes < 0L || freeableCacheBytes == null) return true
+    val room = usableBytes + freeableCacheBytes.coerceAtLeast(0L)
+    return room >= minOf(fileBytes, TorrentStartRoomBytes)
 }
 
 internal fun unexpectedStreamStopError(

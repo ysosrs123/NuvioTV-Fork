@@ -19,7 +19,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -33,6 +36,8 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.offset
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -46,6 +51,11 @@ import com.nuvio.tv.domain.model.UserProfile
 import com.nuvio.tv.ui.components.MemberBrandWordmark
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.util.rememberLongPressKeyTracker
+import com.nuvio.tv.core.atmosphere.motion.AtmosMotions
+import com.nuvio.tv.domain.model.AtmosphereTheme
+import com.nuvio.tv.ui.v2.atmosphere.atmosphereMeasure
+import com.nuvio.tv.ui.v2.atmosphere.rememberAvatarDecoration
+import com.nuvio.tv.ui.v2.atmosphere.rememberAtmosphereProfilesMeasure
 import com.nuvio.tv.ui.v2.components.AvatarModel
 import com.nuvio.tv.ui.v2.components.NuvioActionPill
 import com.nuvio.tv.ui.v2.components.NuvioAvatar
@@ -65,7 +75,9 @@ fun V2ProfileLanding(
     onLongPress: (UserProfile) -> Unit,
     onAdd: () -> Unit,
     onManage: () -> Unit,
-    interactive: Boolean
+    interactive: Boolean,
+    rowScrolling: MutableState<Boolean>? = null,
+    hatThemes: Map<Int, AtmosphereTheme> = emptyMap()
 ) {
     val ids = profiles.map { it.id }
     val requesters = remember(ids) { ids.associateWith { FocusRequester() } }
@@ -80,6 +92,9 @@ fun V2ProfileLanding(
         restoringFocus = true
     }
     val listState = rememberLazyListState()
+    if (rowScrolling != null) LaunchedEffect(listState, rowScrolling) {
+        snapshotFlow { listState.isScrollInProgress }.collect { rowScrolling.value = it }
+    }
     val returnFocus = requesters[lastId] ?: requesters[activeProfileId] ?: requesters.values.firstOrNull()
     LaunchedEffect(ids, management, interactive) {
         restoringFocus = true
@@ -102,20 +117,32 @@ fun V2ProfileLanding(
     val available = (maxWidth - 96.dp - 32.dp - gap * (count - 1)).coerceAtLeast(0.dp)
     val groupTop = minOf(maxHeight * .26f, maxHeight * .52f - 160.dp).coerceAtLeast(80.dp)
     val portraitSize = minOf(144.dp, maxHeight * .205f, available / count - 22.dp).coerceAtLeast(56.dp)
+    val atmosphere = rememberAtmosphereProfilesMeasure()
     androidx.compose.foundation.layout.Box(Modifier.align(Alignment.TopCenter).padding(top = 24.dp)) {
         MemberBrandWordmark(height = 40.dp, contentDescription = stringResource(R.string.cd_nuvio_logo))
     }
     Column(Modifier.fillMaxWidth().align(Alignment.TopCenter).padding(horizontal = 48.dp).padding(top = groupTop),
         horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(title, color = NuvioTheme.colors.TextPrimary, fontSize = if (compactHeight) 30.sp else 34.sp, fontWeight = FontWeight.Normal)
+        Text(title, Modifier.atmosphereMeasure(atmosphere) { title(it) }, color = NuvioTheme.colors.TextPrimary,
+            fontSize = if (compactHeight) 30.sp else 34.sp, fontWeight = FontWeight.Normal)
         Spacer(Modifier.height(if (compactHeight) 18.dp else 36.dp))
-        LazyRow(Modifier.fillMaxWidth(), state = listState, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+        // Room above the avatars for Atmosphere hats, inside the row's clip, without moving or growing the row.
+        val headroom = if (hatThemes.isNotEmpty() && AtmosMotions.decorationsReady()) portraitSize * .6f else 0.dp
+        LazyRow(Modifier.fillMaxWidth().then(if (headroom == 0.dp) Modifier else Modifier.layout { measurable, constraints ->
+                val extra = headroom.roundToPx()
+                val placeable = measurable.measure(constraints.offset(vertical = extra))
+                layout(placeable.width, placeable.height - extra) { placeable.place(0, -extra) }
+            }), state = listState,
+            contentPadding = PaddingValues(start = 16.dp, top = 16.dp + headroom, end = 16.dp, bottom = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally)) {
             items(profiles, key = { it.id }) { profile ->
                 var focused by remember { mutableStateOf(false) }
                 val tracker = rememberLongPressKeyTracker()
                 var consumedLongPress by remember { mutableStateOf(false) }
-                Column(Modifier.width(portraitSize + 22.dp).focusRequester(requesters.getValue(profile.id))
+                val avatarDecoration = rememberAvatarDecoration(hatThemes[profile.id])
+                if (atmosphere != null) DisposableEffect(atmosphere, profile.id) { onDispose { atmosphere.avatarGone(profile.id) } }
+                Column(Modifier.width(portraitSize + 22.dp).atmosphereMeasure(atmosphere) { avatar(profile.id, it) }
+                    .focusRequester(requesters.getValue(profile.id))
                     .focusProperties { canFocus = interactive; down = if (canAdd) addFocus else manageFocus }
                     .onFocusChanged {
                         focused = it.isFocused && interactive
@@ -150,7 +177,8 @@ fun V2ProfileLanding(
                     .semantics(mergeDescendants = true) { }, horizontalAlignment = Alignment.CenterHorizontally) {
                     NuvioAvatar(AvatarModel(profile.id.toString(), profile.name, profile.avatarColorHex,
                         profile.avatarUrl?.takeIf(String::isNotBlank) ?: profile.avatarId?.let(avatarUrls::get)),
-                        size = portraitSize, portraitPlaceholder = true, focused = focused, selected = profile.id == activeProfileId, description = null)
+                        size = portraitSize, portraitPlaceholder = true, focused = focused, selected = profile.id == activeProfileId, description = null,
+                        decoration = avatarDecoration)
                     Spacer(Modifier.height(if (compactHeight) 12.dp else 18.dp))
                     Text(profile.name, color = if (focused) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.TextSecondary,
                         fontSize = 17.sp, fontWeight = if (focused) FontWeight.SemiBold else FontWeight.Medium,
@@ -162,7 +190,7 @@ fun V2ProfileLanding(
             }
         }
     }
-    Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 88.dp),
+    Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 88.dp).atmosphereMeasure(atmosphere) { buttons(it) },
         horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             if (canAdd) NuvioActionPill({ freezeReturnTarget(); onAdd() }, Modifier.focusRequester(addFocus)
                 .focusProperties { returnFocus?.let { up = it } }, enabled = interactive, neutralBackdrop = true) {
@@ -177,7 +205,7 @@ fun V2ProfileLanding(
             }
         }
     Text(hint, color = NuvioTheme.colors.TextTertiary, fontSize = 14.sp,
-        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp))
+        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp).atmosphereMeasure(atmosphere) { hint(it) })
 }
 
 }

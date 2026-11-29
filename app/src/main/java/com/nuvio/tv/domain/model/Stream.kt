@@ -50,6 +50,12 @@ data class Stream(
     val declaredType: String? = null
 ) {
     fun isUsenet(): Boolean = !nzbUrl.isNullOrBlank() && url.isNullOrBlank()
+
+    /** Without the on-device Usenet engine an add-on's NZB fields cannot be played, so the entry stays as it was before them. */
+    fun withoutEngineOnlyFields(engineAvailable: Boolean): Stream =
+        if (engineAvailable || (nzbUrl == null && servers == null && fileMustInclude == null)) this
+        else copy(nzbUrl = null, servers = null, fileMustInclude = null)
+
     /**
      * Returns the primary stream source URL
      */

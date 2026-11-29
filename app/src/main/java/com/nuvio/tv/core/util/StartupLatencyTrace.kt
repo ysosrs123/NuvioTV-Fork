@@ -48,6 +48,7 @@ object StartupLatencyTrace {
     fun cold(name: String, detail: String = "") {
         val t = SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime()
         Log.i(TAG, if (detail.isEmpty()) "[$name] cold=+$t ms" else "[$name] cold=+$t ms $detail")
+        ColdSteps.note(name, t)
     }
 
     fun coldOnce(name: String, detail: String = "") {

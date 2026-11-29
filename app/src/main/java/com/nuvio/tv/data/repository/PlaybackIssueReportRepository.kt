@@ -41,7 +41,8 @@ data class PlaybackIssueViewerChoices(
     val whenHappened: String? = null,
     val note: String? = null,
     val includeLog: Boolean = true,
-    val checkShown: String? = null
+    val checkShown: String? = null,
+    val checkCounted: String? = null
 )
 
 data class PlaybackIssueReceipt(val id: String, val followUrl: String?, val saved: Boolean = false)
@@ -81,7 +82,8 @@ internal fun PlaybackIssueReportRequestDto.applyViewerChoices(choices: PlaybackI
             problems = choices.problems.take(12),
             whenHappened = choices.whenHappened,
             note = ReportText.clean(choices.note, 1000),
-            checkShown = choices.checkShown?.take(40)
+            checkShown = choices.checkShown?.take(40),
+            checkCounted = choices.checkCounted?.take(40)
         )
     )
 }

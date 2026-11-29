@@ -15,7 +15,7 @@ internal object BackupRestoreChecks {
                 val spec = BackupCatalog.spec(entry.kind, entry.store) ?: return@forEach
                 when (entry.kind) {
                     BackupStoreKind.PROFILE_STORE -> requireProfile(entry)
-                    BackupStoreKind.PROTECTED, BackupStoreKind.FILE -> {
+                    BackupStoreKind.PROTECTED, BackupStoreKind.FILE, BackupStoreKind.USENET_SOURCES -> {
                         requireProfile(entry)
                         if (entry.text == null) throw BackupFormatException("no text in ${spec.name}")
                     }

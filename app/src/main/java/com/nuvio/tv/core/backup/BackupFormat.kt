@@ -32,7 +32,9 @@ enum class BackupStoreKind {
     /** Files in the app's own folder. */
     FILE,
     /** A [BackupSection]'s own text. */
-    SECTION
+    SECTION,
+    /** Built-in Usenet's sources of one profile, see [BackupUsenet]. */
+    USENET_SOURCES
 }
 
 /** A stored value with its type, so a restore writes back exactly what was read. */

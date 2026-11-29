@@ -139,7 +139,7 @@ class TrackingSourceController @Inject constructor(
 
     private suspend fun repopulateWatchedItemsFromNuvioSync(profileId: Int) {
         runCatching {
-            watchedItemsSyncService.syncSnapshotFromRemote(profileId).getOrElse { return }
+            watchedItemsSyncService.syncSnapshotFromRemoteUnlessCurrent(profileId).getOrElse { return }
         }
     }
 }

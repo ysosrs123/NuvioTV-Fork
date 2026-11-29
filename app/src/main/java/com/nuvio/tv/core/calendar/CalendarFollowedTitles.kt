@@ -70,8 +70,8 @@ data class CalendarFollowResult(
  * Hidden titles are always left out. Unless the bell is on, so are dropped titles, titles removed from Continue
  * Watching, started shows idle for [CalendarFollowRules.staleAfter] (or with no date and not saved anywhere) and films
  * that were only watched, not saved, or came out [CALENDAR_FILM_RELEASED_YEARS] or more years ago. A show in the Nuvio
- * library is never idle, and over the cap titles with the bell on go first, then the Nuvio library (shows before
- * films), then the most recently active.
+ * library is never idle, and over the cap titles with the bell on go first, then shows with an upcoming episode in
+ * Continue Watching, then the Nuvio library (shows before films), then the most recently active.
  */
 fun followCalendarTitles(
     candidates: List<CalendarTitleCandidate>,
@@ -132,8 +132,13 @@ fun followCalendarTitles(
         )
     }
 
+    val upcoming: Set<String> = if (rules.upcomingAliases.isEmpty()) emptySet() else {
+        titles.filter { title -> title.type == CalendarTitleType.SERIES && title.ids.aliases().any { it in rules.upcomingAliases } }
+            .mapTo(HashSet()) { it.key }
+    }
     val ordered = titles.sortedWith(
         compareByDescending<CalendarFollowedTitle> { it.bellOn }
+            .thenByDescending { it.key in upcoming }
             .thenByDescending { CalendarOrigin.LIBRARY in it.origins }
             .thenBy { CalendarOrigin.LIBRARY in it.origins && it.type == CalendarTitleType.MOVIE }
             .thenByDescending { it.lastActivity ?: Instant.EPOCH }

@@ -105,4 +105,13 @@ class ProfileStartGateTest {
         assertEquals(setOf(2, 3), PinAsk.withoutPin(asks, mapOf(1 to true, 2 to false, 4 to false)))
         assertTrue(PinAsk.withoutPin(asks, mapOf(1 to true, 2 to true, 3 to true)).isEmpty())
     }
+
+    @Test
+    fun `the start screen stays up until the remembered profile had its chance to open`() {
+        assertTrue(ProfileStartGate.holdStartScreen(authLoading = true, shownHasPin = false, autoSelectChecked = true))
+        assertTrue(ProfileStartGate.holdStartScreen(authLoading = false, shownHasPin = null, autoSelectChecked = true))
+        assertTrue(ProfileStartGate.holdStartScreen(authLoading = false, shownHasPin = false, autoSelectChecked = false))
+        assertFalse(ProfileStartGate.holdStartScreen(authLoading = false, shownHasPin = false, autoSelectChecked = true))
+        assertFalse(ProfileStartGate.holdStartScreen(authLoading = false, shownHasPin = true, autoSelectChecked = true))
+    }
 }

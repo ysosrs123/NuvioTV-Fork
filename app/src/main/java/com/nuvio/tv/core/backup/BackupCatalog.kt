@@ -45,6 +45,7 @@ object BackupCatalog {
         profile("track_preference"),
         profile("calendar_settings"),
         profile("ambient_mode_settings"),
+        profile("atmosphere"),
         profile("discover_selection"),
         profile("collections"),
         profile("scout"),
@@ -85,6 +86,7 @@ object BackupCatalog {
         BackupStoreSpec(BackupStoreKind.PREFS, "profile_local_avatars", BackupPart.PROFILES),
         BackupStoreSpec(BackupStoreKind.PREFS, "network_dns", BackupPart.SETTINGS),
         BackupStoreSpec(BackupStoreKind.PREFS, "nuvio_tv_autosync", BackupPart.SETTINGS),
+        BackupStoreSpec(BackupStoreKind.PREFS, "nuvio_audio_sync_settings", BackupPart.SETTINGS),
         BackupStoreSpec(BackupStoreKind.PREFS, "app_icon", BackupPart.SETTINGS),
         BackupStoreSpec(BackupStoreKind.PREFS, "app_locale", BackupPart.SETTINGS),
         BackupStoreSpec(BackupStoreKind.PREFS, "server_configuration", BackupPart.SECRETS),
@@ -93,6 +95,10 @@ object BackupCatalog {
         BackupStoreSpec(BackupStoreKind.PREFS, "real_debrid_tokens", BackupPart.SECRETS),
         BackupStoreSpec(BackupStoreKind.PREFS, "nuvio_simkl_auth", BackupPart.SECRETS),
         BackupStoreSpec(BackupStoreKind.PREFS, BackupSupporter.STORE, BackupPart.SECRETS),
+        BackupStoreSpec(
+            BackupStoreKind.PREFS, "usenet_performance", BackupPart.SETTINGS,
+            deviceKeys = setOf("profile", "readAhead")
+        ),
 
         BackupStoreSpec(BackupStoreKind.PROTECTED, "media_servers", BackupPart.SECRETS, keyAlias = "com.nuvio.tv.mediaservers.v1"),
         BackupStoreSpec(BackupStoreKind.PROTECTED, "floppy_auth", BackupPart.SECRETS, keyAlias = "com.nuvio.tv.floppy.credentials.v1"),
@@ -100,7 +106,9 @@ object BackupCatalog {
         BackupStoreSpec(BackupStoreKind.PROTECTED, "wetrakr_auth", BackupPart.SECRETS, keyAlias = "com.nuvio.tv.wetrakr.credentials.v1"),
         BackupStoreSpec(BackupStoreKind.PROTECTED, "scout_ask_keys", BackupPart.SECRETS, keyAlias = "scout_ask_keys_v1"),
 
-        BackupStoreSpec(BackupStoreKind.FILE, "scout_taste", BackupPart.SETTINGS, filePrefix = "scout/taste")
+        BackupStoreSpec(BackupStoreKind.FILE, "scout_taste", BackupPart.SETTINGS, filePrefix = "scout/taste"),
+
+        BackupStoreSpec(BackupStoreKind.USENET_SOURCES, BackupUsenet.STORE, BackupPart.SECRETS)
     )
 
     fun spec(kind: BackupStoreKind, name: String): BackupStoreSpec? =

@@ -146,6 +146,21 @@ class CalendarFollowedTitlesTest {
         assertEquals(listOf("series:imdb:tt50", "series:imdb:tt60", "series:imdb:tt1"), titles.map { it.key })
     }
 
+    @Test fun overTheCapAShowWithAnUpcomingEpisodeInContinueWatchingKeepsItsPlace() {
+        val candidates = (1..5).map { show(CalendarOrigin.TRAKT_WATCHED, CalendarIds(imdb = "tt$it"), daysAgo(it.toLong())) } +
+            show(CalendarOrigin.LIBRARY, CalendarIds(imdb = "tt50"), daysAgo(500)) +
+            show(CalendarOrigin.LIBRARY, CalendarIds(imdb = "tt60"), daysAgo(600)) +
+            show(CalendarOrigin.WATCHED, CalendarIds(imdb = "tt99"), daysAgo(200))
+        val rules = CalendarFollowRules(bellOn = setOf("series:imdb:tt99"), upcomingAliases = setOf("imdb:tt4"), cap = 3)
+        val result = followCalendarTitles(candidates, rules, now)
+        assertEquals(listOf("series:imdb:tt99", "series:imdb:tt4", "series:imdb:tt50"), result.titles.map { it.key })
+        assertFalse(result.leftOut.any { it.key == "series:imdb:tt4" })
+        assertEquals(
+            CalendarLeftOutReason.OVER_CAP,
+            result.leftOut.single { it.key == "series:imdb:tt60" }.reason
+        )
+    }
+
     @Test fun filmsReleasedYearsAgoDoNotTakeASlot() {
         val result = followCalendarTitles(
             listOf(

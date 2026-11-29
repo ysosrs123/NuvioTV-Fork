@@ -88,7 +88,43 @@ class TraktScrobbleServiceTest {
         assertTrue(skip)
     }
 
+    @Test
+    fun `a stop on one thread and a start on another are both sent`() {
+        repeat(200) {
+            val service = service()
+            val ready = java.util.concurrent.CyclicBarrier(2)
+            var stopSent = false
+            var startSent = false
+            val stop = Thread {
+                ready.await()
+                stopSent = service.claimSend(1, "stop", BRAVEHEART, 45.6f, 1_000_000L)
+            }
+            val start = Thread {
+                ready.await()
+                startSent = service.claimSend(1, "start", OTHER, 0f, 1_000_000L)
+            }
+            stop.start()
+            start.start()
+            stop.join(5_000L)
+            start.join(5_000L)
+            assertTrue(stopSent)
+            assertTrue(startSent)
+        }
+    }
+
+    @Test
+    fun `a stop claimed on another thread after a start sees the start in flight`() {
+        val service = service()
+        assertTrue(service.claimSend(1, "start", BRAVEHEART, 45.59f, 1_000_000L))
+        var stopSent = false
+        val stop = Thread { stopSent = service.claimSend(1, "stop", BRAVEHEART, 45.6f, 1_000_500L) }
+        stop.start()
+        stop.join(5_000L)
+        assertTrue(stopSent)
+    }
+
     private companion object {
         const val BRAVEHEART = "movie:tt0112573:0"
+        const val OTHER = "movie:tt0000001:0"
     }
 }

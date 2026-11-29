@@ -21,6 +21,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
@@ -448,7 +449,8 @@ object StreamPrefetchCache {
         forceRefresh: Boolean = false,
         priorityBingeGroup: String? = null,
         preferredPluginOnly: Boolean = false,
-        continuePluginOnly: Boolean = false
+        continuePluginOnly: Boolean = false,
+        contentId: String? = null
     ): Flow<NetworkResult<List<AddonStreams>>> {
         // A user refresh must bypass BOTH caches -- this
         // prefetch layer (hit/join below) AND the repository session cache
@@ -462,7 +464,8 @@ object StreamPrefetchCache {
                 forceRefresh = forceRefresh,
                 priorityBingeGroup = priorityBingeGroup,
                 preferredPluginOnly = preferredPluginOnly,
-                continuePluginOnly = continuePluginOnly
+                continuePluginOnly = continuePluginOnly,
+                contentId = contentId
             )
         }
         val requestedProfile = currentProfile()
@@ -482,11 +485,12 @@ object StreamPrefetchCache {
             Log.i(TAG, "PREFETCH hit key=$key groups=${hitData.size}")
             return flow {
                 if (currentProfile() != requestedProfile) {
-                    emitAll(repository.getStreamsFromAllAddons(type, videoId, season, episode, priorityBingeGroup = priorityBingeGroup))
+                    emitAll(repository.getStreamsFromAllAddons(type, videoId, season, episode, priorityBingeGroup = priorityBingeGroup, contentId = contentId))
                     return@flow
                 }
                 emit(NetworkResult.Loading)
                 emit(NetworkResult.Success(hitData))
+                emitPlayOnlySources(hitData, type, videoId, season, episode, contentId)
             }
         }
 
@@ -505,14 +509,45 @@ object StreamPrefetchCache {
                 }
                 if (currentProfile() == requestedProfile && joined != null && joined.isNotEmpty()) {
                     emit(NetworkResult.Success(joined))
+                    emitPlayOnlySources(joined, type, videoId, season, episode, contentId)
                 } else {
                     Log.i(TAG, "PREFETCH join empty; falling back to live scrape")
-                    emitAll(repository.getStreamsFromAllAddons(type, videoId, season, episode, priorityBingeGroup = priorityBingeGroup))
+                    emitAll(repository.getStreamsFromAllAddons(type, videoId, season, episode, priorityBingeGroup = priorityBingeGroup, contentId = contentId))
                 }
             }
         }
 
         Log.i(TAG, "PREFETCH miss key=$key")
-        return repository.getStreamsFromAllAddons(type, videoId, season, episode, priorityBingeGroup = priorityBingeGroup)
+        return repository.getStreamsFromAllAddons(type, videoId, season, episode, priorityBingeGroup = priorityBingeGroup, contentId = contentId)
+    }
+
+    /**
+     * Sources a speculative search leaves out because every search costs the viewer something, such
+     * as an indexer's daily requests: type, video id, season, episode and the title's own id give
+     * their groups. They are searched once the list is asked for, and join a reused list as they answer.
+     */
+    @Volatile
+    var playOnlySources: ((String, String, Int?, Int?, String?) -> Flow<AddonStreams>)? = null
+
+    private suspend fun FlowCollector<NetworkResult<List<AddonStreams>>>.emitPlayOnlySources(
+        reused: List<AddonStreams>,
+        type: String,
+        videoId: String,
+        season: Int?,
+        episode: Int?,
+        contentId: String?
+    ) {
+        val search = playOnlySources ?: return
+        var shown = reused
+        try {
+            search(type, videoId, season, episode, contentId).collect { group ->
+                shown = shown.filterNot { it.addonName == group.addonName } + group
+                emit(NetworkResult.Success(shown))
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "PREFETCH play-only sources failed: ${e.javaClass.simpleName}")
+        }
     }
 }

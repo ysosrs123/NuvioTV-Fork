@@ -91,7 +91,58 @@ class CalendarTitleFetcherTest {
     @Test fun aKnownTvMazeIdNeedsNoLookup() = runBlocking {
         val remote = FakeRemote()
         CalendarTitleFetcher(remote, "AU").refresh(show, mapOf("imdb:tt1" to CalendarTvMazeId(7, 1L)), false, now)
-        assertEquals(listOf("tvmaze:7"), remote.calls)
+        assertEquals(listOf("tvmaze:7", "find:tt1"), remote.calls)
+    }
+
+    @Test fun tmdbsNextEpisodeFillsInWhileTvMazeListsNone() = runBlocking {
+        val remote = FakeRemote().apply {
+            tvMazeShow = CalendarShowDates(
+                status = CalendarShowStatus.RUNNING,
+                entries = listOf(CalendarEntry(season = 1, episode = 8, airInstantMs = inDays(-40), source = CalendarSource.TVMAZE))
+            )
+            tmdbShow = CalendarShowDates(entries = listOf(
+                CalendarEntry(season = 1, episode = 8, airDate = "2026-08-26", source = CalendarSource.TMDB),
+                CalendarEntry(season = 2, episode = 1, airDate = "2026-10-07", source = CalendarSource.TMDB)
+            ))
+        }
+        val record = show.copy(tvmazeId = 9, ids = CalendarIds(imdb = "tt1", tmdb = 5))
+        val outcome = CalendarTitleFetcher(remote, "AU").refresh(record, emptyMap(), false, now)
+        assertEquals(listOf("tvmaze:9", "tmdbShow:5"), remote.calls)
+        assertEquals(listOf("S2E1"), outcome.record.entries.map { it.slot })
+        assertEquals("2026-10-07", outcome.record.entries.single().airDate)
+        assertEquals(now.plus(Duration.ofHours(6)).toEpochMilli(), outcome.record.nextRefreshAtMs)
+
+        val listed = FakeRemote().apply {
+            tvMazeShow = CalendarShowDates(
+                status = CalendarShowStatus.RUNNING,
+                entries = listOf(CalendarEntry(season = 2, episode = 1, airInstantMs = inDays(2), source = CalendarSource.TVMAZE))
+            )
+        }
+        val later = CalendarTitleFetcher(listed, "AU").refresh(outcome.record, emptyMap(), false, now.plus(Duration.ofHours(6))).record
+        assertEquals("tmdbShow:5" in listed.calls, false)
+        assertEquals(inDays(2), later.entries.single().airInstantMs)
+    }
+
+    @Test fun anEndedShowOrOneWithAComingEpisodeDoesNotAskTmdbForTheNextEpisode() = runBlocking {
+        val ended = FakeRemote().apply { tvMazeShow = CalendarShowDates(status = CalendarShowStatus.ENDED) }
+        CalendarTitleFetcher(ended, "AU").refresh(show.copy(tvmazeId = 9, ids = CalendarIds(imdb = "tt1", tmdb = 5)), emptyMap(), false, now)
+        assertEquals(listOf("tvmaze:9"), ended.calls)
+    }
+
+    @Test fun aFailedTmdbNextEpisodeKeepsTvMazesAnswerAndTheOldDatesWithoutBackOff() = runBlocking {
+        val aired = CalendarEntry(season = 1, episode = 8, airInstantMs = inDays(-3), source = CalendarSource.TVMAZE)
+        val remote = FakeRemote().apply {
+            failOn = "tmdbShow:5"
+            tvMazeShow = CalendarShowDates(status = CalendarShowStatus.RUNNING, entries = listOf(aired))
+        }
+        val old = CalendarEntry(season = 2, episode = 1, airDate = "2026-10-07", source = CalendarSource.TMDB)
+        val record = show.copy(tvmazeId = 9, ids = CalendarIds(imdb = "tt1", tmdb = 5), sources = mapOf(CalendarSource.TMDB to listOf(old)))
+        val outcome = CalendarTitleFetcher(remote, "AU").refresh(record, emptyMap(), false, now)
+        assertEquals(0, outcome.record.failures)
+        assertEquals(listOf("tvmaze:9", "tmdbShow:5"), remote.calls)
+        assertEquals(listOf("S1E8", "S2E1"), outcome.record.entries.map { it.slot })
+        assertEquals(listOf(old), outcome.record.sources[CalendarSource.TMDB])
+        assertEquals(now.toEpochMilli(), outcome.record.sourceFetchedAtMs[CalendarSource.TVMAZE])
     }
 
     @Test fun showsTvMazeDoesNotKnowAskTraktThenTmdbAndTheMissIsRememberedForAMonth() = runBlocking {
@@ -210,6 +261,29 @@ class CalendarTitleFetcherTest {
         assertEquals(2, outcome.record.failures)
         assertEquals(listOf(old), outcome.record.entries)
         assertEquals(now.plus(Duration.ofHours(6)).toEpochMilli(), outcome.record.nextRefreshAtMs)
+    }
+
+    @Test fun onceTvMazeListsTheNextEpisodeAFailedFinaleLookupDropsTmdbsOldNextEpisode() = runBlocking {
+        val remote = FakeRemote().apply {
+            tvMazeShow = CalendarShowDates(
+                status = CalendarShowStatus.RUNNING,
+                entries = listOf(CalendarEntry(season = 2, episode = 1, airInstantMs = inDays(4), source = CalendarSource.TVMAZE))
+            )
+            failOn = "tmdbSeason:5/2"
+        }
+        val staleNext = CalendarEntry(season = 2, episode = 2, airDate = "2026-10-12", source = CalendarSource.TMDB)
+        val finale = CalendarEntry(season = 2, episode = 1, airDate = "2026-10-09", label = CalendarEpisodeLabel.SEASON_FINALE, source = CalendarSource.TMDB)
+        val record = show.copy(
+            tvmazeId = 9,
+            ids = CalendarIds(imdb = "tt1", tmdb = 5),
+            sources = mapOf(CalendarSource.TMDB to listOf(staleNext, finale)),
+            sourceFetchedAtMs = mapOf(CalendarSource.TMDB to inDays(-1))
+        )
+        val outcome = CalendarTitleFetcher(remote, "AU").refresh(record, emptyMap(), false, now)
+        assertEquals(0, outcome.record.failures)
+        assertEquals(listOf(finale), outcome.record.sources[CalendarSource.TMDB])
+        assertEquals(listOf("S2E1"), outcome.record.entries.map { it.slot })
+        assertEquals(CalendarEpisodeLabel.SEASON_FINALE, outcome.record.entries.single().label)
     }
 
     @Test fun aFinaleLookupThatFailsDoesNotFailTheShow() = runBlocking {

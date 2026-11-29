@@ -20,8 +20,12 @@ import com.nuvio.tv.ui.v2.quality.LocalGlassTokens
 
 /** Decorates an existing focus target without adding another focus node or measuring again. */
 @Composable
-/** [hardwareShadow] false for see-through glass: a hardware shadow shows through it as a polygon. */
-fun Modifier.nuvioV2Focus(focused: Boolean, shape: Shape, accentOverride: Color? = null, hardwareShadow: Boolean = true, stationary: Boolean = false): Modifier {
+/**
+ * [hardwareShadow] false for see-through glass: a hardware shadow shows through it as a polygon.
+ * [over] draws on top of the focus edge, inside the focus layer, unclipped.
+ */
+fun Modifier.nuvioV2Focus(focused: Boolean, shape: Shape, accentOverride: Color? = null, hardwareShadow: Boolean = true, stationary: Boolean = false,
+    over: (androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit)? = null): Modifier {
     // Stationary focus snaps off: idle posters have no outgoing animation or decoration.
     // Do not create per-card animation jobs, draw caches and glint state for an invisible edge.
     // This also keeps idle cards out of the artwork/theme observation path.
@@ -70,7 +74,7 @@ fun Modifier.nuvioV2Focus(focused: Boolean, shape: Shape, accentOverride: Color?
     }
     return then(transformLayer).then(glassDecoration).drawWithCache {
         if ((clearGlass && cinematic) || !visible.value) {
-            return@drawWithCache onDrawWithContent { drawContent() }
+            return@drawWithCache onDrawWithContent { drawContent(); over?.invoke(this) }
         }
         val outline = shape.createOutline(size, layoutDirection, this)
         val stroke = Stroke((if (clearGlass && cinematic) 2.5.dp else if (clearGlass) 1.5.dp else 2.dp).toPx())
@@ -107,6 +111,7 @@ fun Modifier.nuvioV2Focus(focused: Boolean, shape: Shape, accentOverride: Color?
                 blooms.forEach { (width, alpha) -> drawOutline(outline, bloomBrush, alpha = p * alpha, style = width) }
                 drawOutline(outline, edgeBrush, alpha = p, style = stroke)
             }
+            over?.invoke(this)
         }
     }
 }

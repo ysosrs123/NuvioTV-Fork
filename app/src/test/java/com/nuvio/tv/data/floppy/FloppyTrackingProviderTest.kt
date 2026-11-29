@@ -382,6 +382,36 @@ class FloppyTrackingProviderTest {
     }
 
     @Test
+    fun `one run of the player that finishes twice is one play`() = runTest {
+        val h = manualToken()
+        val scrobbler = FloppyTrackingScrobbler(h.store, h.api, h.ledger)
+        scrobbler.scrobble(TrackingScrobbleAction.STOP, TrackingScrobbleEvent(movie, 85.0, playbackId = 7L))
+        scrobbler.scrobble(TrackingScrobbleAction.STOP, TrackingScrobbleEvent(movie, 100.0, playbackId = 7L))
+        assertEquals(1, h.engine.requests.size)
+        assertEquals(1, h.ledger.stamps(1, 603L).size)
+    }
+
+    @Test
+    fun `a later viewing and a stop before the finish are still sent`() = runTest {
+        val h = manualToken()
+        val scrobbler = FloppyTrackingScrobbler(h.store, h.api, h.ledger)
+        scrobbler.scrobble(TrackingScrobbleAction.STOP, TrackingScrobbleEvent(movie, 50.0, playbackId = 7L))
+        scrobbler.scrobble(TrackingScrobbleAction.STOP, TrackingScrobbleEvent(movie, 95.0, playbackId = 7L))
+        scrobbler.scrobble(TrackingScrobbleAction.STOP, TrackingScrobbleEvent(movie, 95.0, playbackId = 8L))
+        assertEquals(3, h.engine.requests.size)
+    }
+
+    @Test
+    fun `a finish that failed to send does not hide the next one`() = runTest {
+        val h = manualToken()
+        val scrobbler = FloppyTrackingScrobbler(h.store, h.api, h.ledger)
+        h.engine.onceFirst(FloppyHttpMethod.POST, scrobblePath, 400, """{"detail":"bad"}""")
+        apiError { scrobbler.scrobble(TrackingScrobbleAction.STOP, TrackingScrobbleEvent(movie, 85.0, playbackId = 7L)) }
+        scrobbler.scrobble(TrackingScrobbleAction.STOP, TrackingScrobbleEvent(movie, 100.0, playbackId = 7L))
+        assertEquals(2, h.engine.requests.size)
+    }
+
+    @Test
     fun `on an old server episodes and a film with no match are left alone and a failed delete keeps the record`() = runTest {
         val h = manualToken()
         val writer = FloppyTrackingHistoryWriter(h.store, h.api, h.ledger)

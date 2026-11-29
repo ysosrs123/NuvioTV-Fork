@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.addon
 
+import com.nuvio.tv.core.health.AddonHealthStore
 import android.content.Context
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
@@ -90,7 +91,10 @@ class AddonManagerViewModelReorderTest {
             traktPublicListSourceResolver = mockk<TraktPublicListSourceResolver>(relaxed = true),
             usenetSourceSettings = usenetSettings,
             trackingAddonConsentController = mockk<TrackingAddonConsentController>(relaxed = true),
-            context = mockk<Context>(relaxed = true)
+            context = mockk<Context>(relaxed = true),
+            healthStore = mockk<AddonHealthStore>(relaxed = true) {
+                every { levels } returns flowOf(emptyMap())
+            }
         )
         return vm to addonRepository
     }
@@ -129,7 +133,7 @@ class AddonManagerViewModelReorderTest {
         runCurrent()
 
         assertNull(vm.uiState.value.movingAddonKey)
-        coVerify(exactly = 0) { repo.setAddonOrder(any()) }
+        coVerify(exactly = 0) { repo.reorderAddons(any()) }
     }
 
     @Test
@@ -140,7 +144,7 @@ class AddonManagerViewModelReorderTest {
         val addonsFlow = MutableStateFlow(listOf(a, b, c))
         val writeGate = CompletableDeferred<Unit>()
         val repo = mockk<AddonRepository>(relaxed = true)
-        coEvery { repo.setAddonOrder(any()) } coAnswers { writeGate.await() }
+        coEvery { repo.reorderAddons(any()) } coAnswers { writeGate.await() }
         val (vm, _) = createViewModel(addonsFlow, repo)
         runCurrent()
 
@@ -168,7 +172,7 @@ class AddonManagerViewModelReorderTest {
         val writeGate = CompletableDeferred<Unit>()
         var writeCompleted = false
         val repo = mockk<AddonRepository>(relaxed = true)
-        coEvery { repo.setAddonOrder(any()) } coAnswers {
+        coEvery { repo.reorderAddons(any()) } coAnswers {
             writeGate.await()
             writeCompleted = true
         }
@@ -189,7 +193,7 @@ class AddonManagerViewModelReorderTest {
         writeGate.complete(Unit)
         runCurrent()
 
-        assertTrue("setAddonOrder should finish uncancellably after ViewModel clear", writeCompleted)
+        assertTrue("reorderAddons should finish uncancellably after ViewModel clear", writeCompleted)
     }
 
     @Test
@@ -207,7 +211,7 @@ class AddonManagerViewModelReorderTest {
 
         assertNull(vm.uiState.value.movingAddonKey)
         assertEquals(listOf("a", "b", "c"), vm.uiState.value.installedAddons.map { it.baseUrl })
-        coVerify(exactly = 0) { repo.setAddonOrder(any()) }
+        coVerify(exactly = 0) { repo.reorderAddons(any()) }
     }
 
     @Test
@@ -226,7 +230,7 @@ class AddonManagerViewModelReorderTest {
 
         assertEquals(listOf(BUILT_IN_USENET_KEY, "a"), vm.uiState.value.addonOrderKeys)
         verify(exactly = 1) { settings.update(configuration.copy(addonsAbove = emptyList()), 1) }
-        coVerify(exactly = 0) { repo.setAddonOrder(any()) }
+        coVerify(exactly = 0) { repo.reorderAddons(any()) }
     }
 
     @Test
@@ -243,7 +247,7 @@ class AddonManagerViewModelReorderTest {
         vm.cancelAddonMove()
         assertEquals(listOf("a", BUILT_IN_USENET_KEY, "b"), vm.uiState.value.addonOrderKeys)
         verify(exactly = 0) { settings.update(any(), any()) }
-        coVerify(exactly = 0) { repo.setAddonOrder(any()) }
+        coVerify(exactly = 0) { repo.reorderAddons(any()) }
 
         vm.enterAddonMoveMode("b")
         vm.moveAddonDuringDrag("b", -1)
@@ -253,6 +257,6 @@ class AddonManagerViewModelReorderTest {
 
         assertEquals(listOf("b", "a", BUILT_IN_USENET_KEY), vm.uiState.value.addonOrderKeys)
         verify(exactly = 1) { settings.update(configuration.copy(addonsAbove = listOf("b", "a")), 1) }
-        coVerify(exactly = 1) { repo.setAddonOrder(listOf("b", "a")) }
+        coVerify(exactly = 1) { repo.reorderAddons(listOf("b", "a")) }
     }
 }

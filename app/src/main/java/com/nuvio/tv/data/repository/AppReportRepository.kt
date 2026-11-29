@@ -59,7 +59,7 @@ internal fun appReportLogLines(
         addAll(slow)
     }
     val own = newestWithinBudget(
-        withoutLogNoise(log).takeLast(APP_REPORT_LOG_LINES).mapNotNull { ReportText.eventLine(it, RECORDER_LINE_MAX_CHARS) },
+        withoutLogNoise(log).takeLast(APP_REPORT_LOG_LINES).mapNotNull(::reportLogLine),
         APP_REPORT_LOG_MAX_CHARS
     )
     if (own.isNotEmpty()) {

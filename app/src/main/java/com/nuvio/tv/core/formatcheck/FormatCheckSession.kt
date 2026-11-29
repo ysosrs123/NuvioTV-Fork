@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import java.util.concurrent.atomic.AtomicBoolean
 
 enum class FormatCheckMode { QUICK, FULL }
 
@@ -41,6 +42,18 @@ object FormatCheckSession {
 
     private var pendingAnswer: CompletableDeferred<String?>? = null
 
+    private val runTaken = AtomicBoolean(false)
+
+    /**
+     * Every open copy of the app's screen hears a start. Only the one in front may take it, and only one run
+     * exists at a time: two runs would each open their own player for every clip.
+     */
+    internal fun takeRun(hostInFront: Boolean): Boolean = hostInFront && runTaken.compareAndSet(false, true)
+
+    internal fun endRun() {
+        runTaken.set(false)
+    }
+
     fun requestOpen() {
         _openRequests.tryEmit(Unit)
     }
@@ -51,7 +64,25 @@ object FormatCheckSession {
 
     internal fun setActive(value: Boolean) {
         active = value
+        if (!value) playerFacts = null
     }
+
+    @Volatile
+    private var playerFacts: (() -> NoPictureFacts?)? = null
+
+    /** The clip's player says how to read its state; the next clip's player replaces it. */
+    fun setPlayerFacts(reader: (() -> NoPictureFacts?)?) {
+        playerFacts = if (active) reader else null
+    }
+
+    internal fun noPictureFacts(): NoPictureFacts? {
+        val seen = _observation.value
+        if (!active || seen.firstFrame || seen.error != null) return null
+        return runCatching { playerFacts?.invoke() }.getOrNull()
+    }
+
+    internal fun noPictureLine(clipId: String): String? =
+        noPictureFacts()?.let { FormatCheckNoPicture.line(clipId, it) }
 
     internal fun setState(value: FormatCheckRunState) {
         _state.value = value
@@ -75,8 +106,17 @@ object FormatCheckSession {
         _liveResults.update { it + (clipId to verdict) }
     }
 
+    @Volatile
+    private var passDroppedFrames = 0
+
     internal fun beginClip() {
+        passDroppedFrames = 0
         _observation.value = ClipObservation()
+    }
+
+    /** A clip that went back to its start is judged by its worst single pass, not by the drops of every loop. */
+    fun onClipLooped() {
+        passDroppedFrames = 0
     }
 
     internal fun askQuestion(): CompletableDeferred<String?> =
@@ -95,7 +135,10 @@ object FormatCheckSession {
     }
 
     fun onDroppedFrames(count: Int) {
-        if (active) _observation.update { it.copy(droppedFrames = it.droppedFrames + count) }
+        if (!active) return
+        passDroppedFrames += count
+        val pass = passDroppedFrames
+        _observation.update { it.copy(droppedFrames = maxOf(it.droppedFrames, pass)) }
     }
 
     fun onDolbyVisionRoute(route: DolbyVisionRoute?) {
@@ -108,7 +151,9 @@ object FormatCheckSession {
 
     /** The first picture from here on is MPV's, so the earlier error and picture no longer count. */
     fun onMovedToMpv() {
-        if (active) _observation.update { it.copy(movedToMpv = true, error = null, firstFrame = false, droppedFrames = 0) }
+        if (!active) return
+        passDroppedFrames = 0
+        _observation.update { it.copy(movedToMpv = true, error = null, firstFrame = false, droppedFrames = 0) }
     }
 
     fun onError(message: String) {

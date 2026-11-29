@@ -17,13 +17,17 @@ internal fun frameBucketIndex(gapMs: Long): Int {
     return FRAME_BUCKET_EDGES_MS.size
 }
 
+/** A pause, a seek or a new player leaves a gap before the next frame that is not a stutter. */
+internal fun restartsFrameGap(kind: RecorderEvent): Boolean =
+    kind == RecorderEvent.PAUSE || kind == RecorderEvent.SEEK || kind == RecorderEvent.OPEN
+
 /**
  * Folds the gap between rendered frames into counts. One writer (the playback thread) and one reader that drains it
  * once a second, so a count is never lost and nothing allocates per frame.
  */
 internal class FrameBucketCounter {
     private val counts = AtomicIntegerArray(FRAME_BUCKET_COUNT)
-    private var lastFrameNs = 0L
+    @Volatile private var lastFrameNs = 0L
 
     fun onFrame(nowNs: Long) {
         val last = lastFrameNs

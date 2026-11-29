@@ -158,6 +158,27 @@ class SimklApiClientTest {
     }
 
     @Test
+    fun `a write someone waits on gives up after one retry`() {
+        val engine = RecordingEngine(*Array(3) { response(503) })
+        val harness = Harness(engine)
+
+        assertThrows(SimklApiException::class.java) {
+            runBlocking {
+                harness.client.execute(
+                    SimklApiRequest(
+                        method = SimklHttpMethod.POST,
+                        path = "/sync/ratings",
+                        retryPolicy = SimklRetryPolicy.INTERACTIVE
+                    )
+                )
+            }
+        }
+
+        assertEquals(2, engine.requests.size)
+        assertEquals(listOf(1_000L), harness.sleeps)
+    }
+
+    @Test
     fun `sync write lock retries once and scrobble never replays`() = runBlocking {
         val lockedEngine = RecordingEngine(
             response(400, """{"error":"rate_limit"}"""),

@@ -24,10 +24,16 @@ sealed class TorrentState {
         val totalProgress: Float,
         val downloadedBytes: Long = 0L,
         val verifiedBytes: Long = 0L,
-        val deliveredBytes: Long = 0L
+        val deliveredBytes: Long = 0L,
+        /** The engine is working on this torrent alone, so its download total is this torrent's. */
+        val soleActiveTorrent: Boolean = false
     ) : TorrentState() {
         val loadedBytes: Long
             get() = maxOf(downloadedBytes, deliveredBytes)
+
+        /** This stream's own data: the engine-wide download total only counts while no other torrent is active. */
+        val ownLoadedBytes: Long
+            get() = maxOf(verifiedBytes, deliveredBytes, if (soleActiveTorrent) downloadedBytes else 0L)
     }
 
     data class Error(val message: String) : TorrentState()

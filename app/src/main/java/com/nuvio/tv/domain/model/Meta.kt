@@ -74,11 +74,12 @@ fun Meta.isSeriesWithWatchableEpisodes(): Boolean =
     (apiType.equals("series", ignoreCase = true) || apiType.equals("tv", ignoreCase = true)) &&
         watchableEpisodes().isNotEmpty()
 
-fun List<Video>.watchableEpisodes(): List<Video> {
+fun List<Video>.watchableEpisodes(
+    isFutureRelease: (String?) -> Boolean = { isEpisodeReleaseAired(it) == false }
+): List<Video> {
     val candidates = filter {
         it.season != null && it.episode != null && (it.season ?: 0) > 0
     }
-    fun isFutureRelease(raw: String?): Boolean = isEpisodeReleaseAired(raw) == false
     val unavailableSeasons = candidates.groupBy { it.season }
         .filter { (_, eps) ->
             val first = eps.minByOrNull { it.episode ?: Int.MAX_VALUE }

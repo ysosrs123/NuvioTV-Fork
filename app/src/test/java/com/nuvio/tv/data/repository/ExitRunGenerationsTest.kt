@@ -39,7 +39,8 @@ class ExitRunGenerationsTest {
         assertEquals(listOf(ArcHeartbeat.HEADER, "Java heap: 50 of 384 MB"), lines)
         assertEquals("Java heap: 70 of 384 MB", ArcHeartbeat.linesFor(listOf(current, earlier, older), 150_000L, exitPid = 100)!![1])
         assertNull(ArcHeartbeat.linesFor(listOf(current, earlier, older), exitMs = 800_000L, exitPid = 999))
-        assertEquals("Java heap: 50 of 384 MB", ArcHeartbeat.linesFor(listOf(current, earlier, older), 230_000L, exitPid = 999)!![1])
+        assertEquals("Java heap: 50 of 384 MB", ArcHeartbeat.linesFor(listOf(current, earlier, older), 230_000L, exitPid = 0)!![1])
+        assertNull(ArcHeartbeat.linesFor(listOf(current, earlier, older), 230_000L, exitPid = 999))
     }
 
     @Test fun `a freeze that began long before Android ended the app keeps its stalls and last screens`() {

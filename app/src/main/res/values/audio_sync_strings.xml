@@ -9,6 +9,7 @@
     <string name="audio_sync_model_failed">Download failed. Select to retry. Speech detection still works.</string>
     <string name="audio_sync_model_download">Download</string>
     <string name="audio_sync_model_delete">Delete</string>
+    <string name="audio_sync_model_needs_memory">Needs a box with at least 1.5 GB of memory. Sync still works with speech detection.</string>
     <string name="audio_sync_sampling_title">Audio sampling</string>
     <string name="audio_sync_sampling_description">Listens to dialogue ahead of playback, so the sync is found sooner.</string>
     <string name="audio_sync_sampling_off">Off</string>

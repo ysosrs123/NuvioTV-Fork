@@ -340,4 +340,24 @@ class MdbListSyncRepositoryStorageTest {
         restarted.repository.ensureLoaded()
         assertEquals(2, restarted.repository.currentSnapshot()?.watched?.size)
     }
+
+    @Test
+    fun `a changed rating saves the whole history`() = runTest {
+        val harness = MdbListSyncTestHarness(backgroundScope)
+        harness.seed(harness.snapshot().copy(ratings = emptyList()))
+        harness.repository.ensureLoaded()
+        val saves = harness.storage.saveCalls
+        val rating = MdbListRatingRecord(
+            MdbListItemType.MOVIE, MdbListMedia(MdbListIds(tmdb = 7)), 8.0, "2026-09-06T00:00:00Z"
+        )
+        harness.repository.mutate(harness.http.store.scope()) { snapshot ->
+            snapshot.copy(ratings = listOf(rating)) to Unit
+        }
+        assertEquals(saves + 1, harness.storage.saveCalls)
+        val restarted = MdbListSyncTestHarness(backgroundScope)
+        restarted.storage.profiles.putAll(harness.storage.profiles)
+        restarted.storage.playbacks.putAll(harness.storage.playbacks)
+        restarted.repository.ensureLoaded()
+        assertEquals(listOf(rating), restarted.repository.currentSnapshot()?.ratings)
+    }
 }

@@ -381,6 +381,20 @@ class SimklTrackingScrobblerTest {
     }
 
     @Test
+    fun `with rewatches off or automatic nothing is read before a playback`() = runBlocking {
+        connect()
+        watchedEpisode()
+
+        scrobbler.preparePlayback(event(progressPercent = 0.0).media, 0.0)
+        settingsDataStore.setSimklRewatchMode(SimklRewatchMode.AUTOMATIC)
+        scrobbler.preparePlayback(event(progressPercent = 0.0).media, 0.0)
+
+        coVerify(exactly = 0) { syncRepository.ensureLoaded() }
+        verify(exactly = 0) { syncRepository.state }
+        coVerify(exactly = 0) { consentRepository.askAndAwait(any(), any()) }
+    }
+
+    @Test
     fun `an external start does not ask a question it cannot have answered`() = runBlocking {
         connect()
         watchedEpisode()

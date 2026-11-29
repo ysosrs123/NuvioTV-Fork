@@ -78,6 +78,9 @@ class WeTrakrTrackingScrobbler @Inject constructor(
 ) : TrackingScrobbler {
     override val providerId = TrackingProviderId.WETRAKR
 
+    /** WeTrakr counts a play from 90 %, so the finish of a title last stopped between 80 and 90 % is still news here. */
+    override val acceptsSessionlessScrobbles = true
+
     override suspend fun scrobble(action: TrackingScrobbleAction, event: TrackingScrobbleEvent) {
         if (!auth.state.value.isAuthenticated) return
         try {

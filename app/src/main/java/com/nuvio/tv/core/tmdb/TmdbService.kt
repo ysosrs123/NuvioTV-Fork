@@ -34,6 +34,7 @@ class TmdbService @Inject constructor(
     private val imdbToTmdbInFlight = ConcurrentHashMap<String, CompletableDeferred<Int?>>()
     private val tmdbToImdbInFlight = ConcurrentHashMap<String, CompletableDeferred<String?>>()
     private val tmdbToTvdbCache = ConcurrentHashMap<Int, Int>()
+    private val tvdbToTmdbCache = ConcurrentHashMap<String, Int>()
     
     // Mutex for thread-safe cache operations
     private val cacheMutex = Mutex()
@@ -237,6 +238,21 @@ class TmdbService @Inject constructor(
             throw e
         } catch (e: Exception) {
             Log.w(TAG, "TVDB id lookup failed for TMDB $tmdbId: ${e.message}")
+            null
+        }
+    }
+
+    /** TMDB id of a series a media server knows only by its TheTVDB id. */
+    suspend fun tvdbToTmdb(tvdbId: String): Int? = withContext(Dispatchers.IO) {
+        tvdbToTmdbCache[tvdbId]?.let { return@withContext it }
+        try {
+            val response = tmdbApi.findByExternalId(tvdbId, TMDB_API_KEY, externalSource = "tvdb_id")
+            response.body()?.takeIf { response.isSuccessful }?.tvResults?.firstOrNull()?.id?.takeIf { it > 0 }
+                ?.also { tvdbToTmdbCache[tvdbId] = it }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "TMDB id lookup failed for TVDB $tvdbId: ${e.message}")
             null
         }
     }

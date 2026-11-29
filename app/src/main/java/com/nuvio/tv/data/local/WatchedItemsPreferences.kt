@@ -376,6 +376,10 @@ class WatchedItemsPreferences @Inject constructor(
                     preservedLocalItems = true
                 }
             }
+            if (deduped.size == current.size && deduped.values.toHashSet() == localItems.toHashSet()) {
+                Log.d(TAG, "replaceWithRemoteItems: profile=$profileId unchanged=${deduped.size}")
+                return@edit
+            }
             preferences[watchedItemsKey] = deduped.values
                 .map { gson.toJson(it) }
                 .toSet()

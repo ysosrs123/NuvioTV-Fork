@@ -17,10 +17,11 @@ class InMemoryWeTrakrAuthPersistence : WeTrakrAuthPersistence {
 
 class InMemoryWeTrakrSyncStorage : WeTrakrSyncStorage {
     val values = mutableMapOf<Int, String>()
-    override suspend fun load(profileId: Int): String? = values[profileId]
-    override suspend fun save(profileId: Int, payload: String, checkScope: () -> Unit) {
+    override suspend fun load(profileId: Int): WeTrakrSnapshot? = values[profileId]
+        ?.let { runCatching { weTrakrSnapshotJson.decodeFromString(WeTrakrSnapshot.serializer(), it) }.getOrNull() }
+    override suspend fun save(profileId: Int, snapshot: WeTrakrSnapshot, checkScope: () -> Unit) {
         checkScope()
-        values[profileId] = payload
+        values[profileId] = weTrakrSnapshotJson.encodeToString(WeTrakrSnapshot.serializer(), snapshot)
     }
     override suspend fun remove(profileId: Int, checkScope: () -> Unit) {
         values.remove(profileId)

@@ -10,9 +10,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -48,7 +54,8 @@ object ProfilePosterWall {
 }
 
 @Composable
-fun ProfilePosterWallBackground(pageBackground: Boolean = false, profilePosters: List<String>? = null) {
+fun ProfilePosterWallBackground(pageBackground: Boolean = false, profilePosters: List<String>? = null, showTiles: Boolean = true,
+    pictureFilter: (() -> ColorFilter?)? = null) {
     val context = LocalContext.current
     val density = LocalDensity.current
     val decodeLimit = when (LocalVisualQuality.current.tier) {
@@ -57,12 +64,25 @@ fun ProfilePosterWallBackground(pageBackground: Boolean = false, profilePosters:
         VisualQualityTier.MAXIMUM -> 360
     }
     val posters = profilePosters ?: remember(context) { ProfilePosterWall.posters(context) }
+    val filterPaint = remember { Paint() }
     // The rotated, overscanned tiles must not escape the shaded canvas when the
     // page slides aside for navigation. Otherwise a bright strip leaks beside it.
     BoxWithConstraints(Modifier.fillMaxSize().clipToBounds().background(Color(0xFF040B14))) {
         val tileWidth = maxWidth / 7
         val decodeWidth = with(density) { (tileWidth.toPx() * 1.2f).toInt().coerceIn(120, decodeLimit) }
-        Row(Modifier.fillMaxSize().graphicsLayer { rotationZ = -7f; scaleX = 1.2f; scaleY = 1.2f; alpha = if (pageBackground) .60f else .72f },
+        if (showTiles) Row(Modifier.fillMaxSize().graphicsLayer {
+                rotationZ = -7f; scaleX = 1.2f; scaleY = 1.2f; alpha = if (pageBackground) .60f else .72f
+                // Cached while tinted: the tint pass then runs when a tile or the tint changes, not every frame.
+                if (pictureFilter != null) compositingStrategy = CompositingStrategy.Offscreen
+            }.then(if (pictureFilter == null) Modifier else Modifier.drawWithContent {
+                val filter = pictureFilter()
+                if (filter == null) drawContent() else drawIntoCanvas { canvas ->
+                    filterPaint.colorFilter = filter
+                    canvas.saveLayer(Rect(Offset.Zero, size), filterPaint)
+                    drawContent()
+                    canvas.restore()
+                }
+            }),
             horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             repeat(8) { column ->
                 Column(Modifier.width(tileWidth).offset(y = if (column % 2 == 0) (-75).dp else (-15).dp),

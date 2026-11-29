@@ -77,6 +77,10 @@ class ProfileManager @Inject constructor(
 
     suspend fun savedActiveProfileId(): Int = profileDataStore.activeProfileId.first()
 
+    /** Remember last profile and whether a profile was ever picked, as saved; the state flows start out false. */
+    suspend fun savedRememberLastProfile(): Boolean =
+        profileDataStore.rememberLastProfileEnabled.first() && profileDataStore.hasEverSelectedProfile.first()
+
     suspend fun setActiveProfile(id: Int) = snapshotStorage.lifecycleMutex.withLock {
         val exists = profileDataStore.profilesList.first().any { it.id == id }
         if (exists) {
@@ -190,7 +194,9 @@ class ProfileManager @Inject constructor(
         if (dataStoreDir.exists()) {
             dataStoreDir.listFiles()?.forEach { file ->
                 // Shadow copies too: a store that fails to parse is restored from its .bak.
-                if (file.name.endsWith(suffixWithExtension) || file.name.endsWith("$suffixWithExtension.bak")) {
+                if (file.name.endsWith(suffixWithExtension) || file.name.endsWith("$suffixWithExtension.bak") ||
+                    com.nuvio.tv.data.local.isTrackerHistoryFile(file.name, profileId)
+                ) {
                     file.delete()
                 }
             }

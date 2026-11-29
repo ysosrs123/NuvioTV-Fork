@@ -34,12 +34,11 @@ class CalendarHomeTest {
     private fun ep(airedAgo: Duration, episode: Int = 1) =
         CalendarEntry(season = 1, episode = episode, airInstantMs = now.minus(airedAgo).toEpochMilli())
 
-    @Test fun settledRefreshOncePerStartThenAfterSixHoursAway() {
+    @Test fun settledRefreshOncePerStartThenEverySixHours() {
         val sixHours = Duration.ofHours(6).toMillis()
-        assertTrue(calendarSettledRefreshDue(null, backgroundedSince = false, nowMs = 0))
-        assertFalse(calendarSettledRefreshDue(0, backgroundedSince = false, nowMs = sixHours * 2))
-        assertFalse(calendarSettledRefreshDue(0, backgroundedSince = true, nowMs = sixHours - 1))
-        assertTrue(calendarSettledRefreshDue(0, backgroundedSince = true, nowMs = sixHours))
+        assertTrue(calendarSettledRefreshDue(null, nowMs = 0))
+        assertFalse(calendarSettledRefreshDue(0, nowMs = sixHours - 1))
+        assertTrue(calendarSettledRefreshDue(0, nowMs = sixHours))
     }
 
     @Test fun nextReminderIsTheEarliestFutureDueOfABellTitle() {
@@ -246,6 +245,30 @@ class CalendarHomeTest {
         assertEquals(15, row.size)
         assertEquals(row.sortedBy { it.date }, row)
         assertTrue(row.all { it.date >= LocalDate.of(2026, 10, 10) })
+    }
+
+    @Test fun aWeekOfNewCardsLeavesRoomForTodayAndTomorrow() {
+        val out = (1..20).map { show("tt$it", at("2026-10-0${1 + it % 5}T20:00"), name = "out $it") }
+        val tomorrow = show("tt50", CalendarEntry(season = 1, episode = 1, airDate = "2026-10-07"), name = "Tomorrow")
+        val tonight = show("tt51", at("2026-10-06T20:30"), name = "Tonight")
+        val friday = show("tt52", at("2026-10-09T20:00"), name = "Friday")
+
+        val row = buildCalendarComingUp(out + listOf(friday, tomorrow, tonight), null, now, sydney)
+        assertEquals(15, row.size)
+        assertEquals(13, row.count { it.whenKind == CalendarComingUpWhen.NEW })
+        assertEquals(listOf("Tonight", "Tomorrow"), row.takeLast(2).map { it.title.name })
+        assertTrue(row.take(13).all { it.whenKind == CalendarComingUpWhen.NEW })
+
+        val onlyLater = buildCalendarComingUp(out + friday, null, now, sydney)
+        assertEquals(15, onlyLater.count { it.whenKind == CalendarComingUpWhen.NEW })
+
+        val soon = (60..69).map { show("tt$it", at("2026-10-07T${it - 50}:00"), name = "soon $it") }
+        val busy = buildCalendarComingUp(out + soon, null, now, sydney)
+        assertEquals(10, busy.count { it.whenKind == CalendarComingUpWhen.NEW })
+        assertEquals((60..64).map { "soon $it" }, busy.takeLast(5).map { it.title.name })
+
+        val few = buildCalendarComingUp(out.take(3) + soon, null, now, sydney)
+        assertEquals(13, few.size)
     }
 
     @Test fun contentIdsPreferTheAppsOwnId() {

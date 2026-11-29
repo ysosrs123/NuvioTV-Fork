@@ -614,6 +614,28 @@ class SimklSyncEngineTest {
     }
 
     @Test
+    fun `a whole read drops a stored session the account no longer lists`() = runBlocking {
+        settingsDataStore.setSimklRewatchMode(SimklRewatchMode.SEMI_AUTOMATIC)
+        val current = SimklSyncSnapshot(
+            isInitialized = true,
+            watermark = "v1",
+            activities = activities(all = "v1", library = "l1", playback = "p1"),
+            entries = listOf(entry(SimklMediaType.SHOWS, "1")),
+            rewatchSessions = listOf(rewatchEntry("9", season = 1, watched = listOf(3 to REWATCH_OLDER)))
+        )
+        val remote = ScriptedRemote(
+            Step.Activities(activities(all = "v1", library = "l1", playback = "p1")),
+            Step.RewatchSessions(listOf(rewatchEntry("1", season = 2, watched = listOf(6 to REWATCH_OLDER))))
+        )
+
+        val result = engine(remote) { 900L }.synchronize(current)
+
+        assertEquals(listOf<String?>(null), remote.rewatchDateFrom)
+        assertEquals(2, result.rewatchSessions.single().seasons.single().number)
+        assertEquals(2, result.rewatchRuns.single().seasonNumber)
+    }
+
+    @Test
     fun `a plan that cannot hold sessions drops the stored runs`() = runBlocking {
         settingsDataStore.setSimklRewatchMode(SimklRewatchMode.SEMI_AUTOMATIC)
         every { authStorage.state } returns MutableStateFlow(SimklAuthState(accountType = "free"))
@@ -664,6 +686,21 @@ class SimklSyncEngineTest {
         assertTrue(result.rewatchRuns.isEmpty())
         assertTrue(result.rewatchSessions.isEmpty())
         assertEquals(0, remote.rewatchSessionReads)
+        assertTrue(remote.isExhausted)
+    }
+
+    @Test
+    fun `a mode switched off elsewhere drops the runs on a check that finds nothing new`() = runBlocking {
+        settingsDataStore.setSimklRewatchMode(SimklRewatchMode.OFF)
+        val current = storedRewatchSnapshot().copy(rewatchSessionsComplete = true)
+        val remote = ScriptedRemote(
+            Step.Activities(activities(all = "v1", library = "l1", playback = "p1"))
+        )
+
+        val result = engine(remote) { 900L }.synchronize(current)
+
+        assertTrue(result.rewatchRuns.isEmpty())
+        assertEquals(current.rewatchSessions, result.rewatchSessions)
         assertTrue(remote.isExhausted)
     }
 

@@ -506,6 +506,21 @@ class SimklRewatchRunsTest {
         catalog = TrackingCatalogReference(contentId = "mal:16498", contentType = "anime"),
     )
 
+    @Test
+    fun `an account with no running session is answered without reading the library`() {
+        val library = object : AbstractList<SimklLibraryEntry>() {
+            override val size: Int get() = error("library read")
+            override fun get(index: Int): SimklLibraryEntry = error("library read")
+        }
+        val episode = TrackingMediaReference(
+            kind = TrackingMediaKind.SHOW,
+            ids = TrackingExternalIds(imdb = "tt5753856"),
+            episode = TrackingEpisode(season = 2, number = 7),
+        )
+
+        assertNull(emptyList<SimklLibraryEntry>().activeRewatchSessionId(episode, library))
+    }
+
     private fun snapshotWithRun(vararg marked: Marked): SimklSyncSnapshot =
         snapshotOf(listOf(rewatchRow(marked.toList(), isRewatch = true)))
 

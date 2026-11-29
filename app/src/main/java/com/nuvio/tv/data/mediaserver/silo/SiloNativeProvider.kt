@@ -12,6 +12,7 @@ import com.nuvio.tv.data.mediaserver.ServerGenre
 import com.nuvio.tv.data.mediaserver.ServerHomeRow
 import com.nuvio.tv.data.mediaserver.ServerItemDetails
 import com.nuvio.tv.data.mediaserver.ServerLibrary
+import com.nuvio.tv.data.mediaserver.catalogIds
 import com.nuvio.tv.data.mediaserver.ServerLibraryFilter
 import com.nuvio.tv.data.mediaserver.ServerLocation
 import com.nuvio.tv.data.mediaserver.ServerMediaKind
@@ -386,6 +387,15 @@ class SiloNativeProvider internal constructor(
 
     override suspend fun externalIds(session: ServerSession, itemId: String): TrackingExternalIds =
         item(session, itemId, mapOf("image_size" to "small")).externalIds()
+
+    override suspend fun titleExternalIds(session: ServerSession, itemId: String): TrackingExternalIds {
+        val titleId = seriesContentId(itemId) ?: itemId
+        return try {
+            externalIds(session, titleId)
+        } catch (error: ServerException) {
+            contentIdExternalIds(titleId).takeIf { it.catalogIds().isNotEmpty() } ?: throw error
+        }
+    }
 
     override suspend fun setPlayed(session: ServerSession, itemId: String, played: Boolean) {
         // A title being played is marked by Silo itself when the play ends past its watched point.

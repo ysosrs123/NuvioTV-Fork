@@ -41,7 +41,9 @@ internal enum class RecorderEvent(val label: String) {
     HDMI_PLUG("hdmi_plug"),
     AUDIO_OUTPUT("audio_output"),
     PICTURE_HOLD("picture_hold"),
-    CLOCK_CORRECTION("video_clock_correction")
+    CLOCK_CORRECTION("video_clock_correction"),
+    PLACEHOLDER("placeholder_check"),
+    AUDIO_ADVANCING("audio_advancing")
 }
 
 /** Columns run oldest to newest. Every Int column uses [RECORDER_UNKNOWN] for a value that was not measured. */
@@ -87,7 +89,7 @@ class RecorderSamples internal constructor(
     val pictureHolds: IntArray = IntArray(count) { RECORDER_UNKNOWN },
     val clockCorrections: IntArray = IntArray(count) { RECORDER_UNKNOWN },
     val pictureOffsetMs: IntArray = IntArray(count) { RECORDER_UNKNOWN },
-    /** [FRAME_BUCKET_COUNT] counts per sample, flat; null outside a recording. A row of [RECORDER_UNKNOWN] was not timed. */
+    /** [FRAME_BUCKET_COUNT] counts per sample, flat; null for a ring kept without them. A row of [RECORDER_UNKNOWN] was not timed. */
     val frameBuckets: IntArray? = null
 ) {
     /** The length recorded no longer ago than [maxAgeMs]: gaps between samples are not counted. */
@@ -105,6 +107,9 @@ class RecorderSamples internal constructor(
 /** Whole minutes for the viewer, never rounded up past what is kept; anything under a minute reads as one. */
 internal fun recorderKeptMinutes(coveredMs: Long): Int? =
     if (coveredMs <= 0L) null else (coveredMs / 60_000L).toInt().coerceIn(1, RECORDER_KEPT_MINUTES_MAX)
+
+/** The always-on last five minutes: frame-gap bands included, so a plain report has them without a recording. */
+internal fun liveSampleRing(): SampleRing = SampleRing(RECORDER_SAMPLE_CAPACITY, withFrameBuckets = true)
 
 internal class SampleRing(val capacity: Int = RECORDER_SAMPLE_CAPACITY, withFrameBuckets: Boolean = false) {
     private val skippedFrames = IntArray(capacity)

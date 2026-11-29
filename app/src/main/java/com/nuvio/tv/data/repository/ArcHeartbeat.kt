@@ -34,6 +34,13 @@ object ArcHeartbeat {
     private const val POOLS_SHOWN = 10
     private const val MATCH_BEFORE_MS = 150_000L
     private const val MATCH_AFTER_MS = 10_000L
+    private const val PRESSURE_WRITE_GAP_MS = 20_000L
+    private val MEMINFO_FIELDS = listOf("MemAvailable", "Cached", "SwapFree")
+    private val PRESSURE_LEVELS = setOf(
+        ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW,
+        ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL,
+        ComponentCallbacks2.TRIM_MEMORY_COMPLETE
+    )
     internal const val HEADER = "--- Arc last minute before the exit ---"
     private val RUNNING_NUMBER = Regex("[-_ #]?\\d+$")
 
@@ -43,10 +50,22 @@ object ArcHeartbeat {
     private var lastGcMs = -1L
 
     @Volatile private var playing: () -> Boolean = { false }
+    @Volatile private var writeSoon: (() -> Unit)? = null
+    @Volatile private var lastPressureWriteMs = 0L
+    @Volatile private var fullWritten = false
+    @Volatile private var earlyWrites = 0
+    @Volatile private var seenInFront = false
+    private val EARLY_WRITE_STEPS = setOf("activity_create", "first_frame", "prefs_ready", "home_composed", "home_content")
+
+    fun isPlaying(): Boolean = runCatching(playing).getOrDefault(false)
 
     fun start(context: Context, isPlaying: () -> Boolean) {
         if (files.isNotEmpty()) return
         playing = isPlaying
+        val last = File(context.noBackupFilesDir, FILE_NAME)
+        if (RunFront.replaceInPlace(runCatching { if (last.exists()) last.readLines() else null }.getOrNull())) {
+            runCatching { last.delete() }
+        }
         val rotated = RunFiles.rotate(context.noBackupFilesDir, FILE_NAME, PREVIOUS_NAME, OLDER_NAME)
         files = rotated
         val target = rotated.first()
@@ -54,8 +73,68 @@ object ArcHeartbeat {
         ArcSetupSize.attach(runCatching { File(app.applicationInfo.dataDir) }.getOrNull())
         MemoryPressure.register(app)
         MemoryPressure.addListener(ComponentCallbacks2.TRIM_MEMORY_RUNNING_MODERATE) { level -> noteTrim(level) }
-        Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "arc-heartbeat").apply { isDaemon = true } }
-            .scheduleWithFixedDelay({ runCatching { write(app, target) }; ArcCrashFile.reclaim() }, FIRST_AFTER_S, EVERY_S, TimeUnit.SECONDS)
+        val executor = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "arc-heartbeat").apply { isDaemon = true } }
+        executor.scheduleWithFixedDelay({ runCatching { write(app, target) }; ArcCrashFile.reclaim() }, FIRST_AFTER_S, EVERY_S, TimeUnit.SECONDS)
+        writeSoon = { runCatching { executor.execute { runCatching { write(app, target) } } } }
+        com.nuvio.tv.core.util.ColdSteps.onStep = { step ->
+            if (step == "activity_create" && fullWritten) writeSoon?.invoke()
+            if (step in EARLY_WRITE_STEPS && !fullWritten && earlyWrites < EARLY_WRITE_STEPS.size &&
+                processUpMs() < FIRST_AFTER_S * 1000
+            ) {
+                earlyWrites++
+                runCatching { executor.execute { runCatching { if (!fullWritten) writeEarly(target) } } }
+            }
+        }
+    }
+
+    private fun processUpMs(): Long = SystemClock.uptimeMillis() - android.os.Process.getStartUptimeMillis()
+
+    /** A process started for the screen counts from its first moment, before its activity exists. */
+    private fun seenInFrontNow(): Boolean {
+        if (seenInFront) return true
+        val visible = runCatching {
+            ActivityManager.RunningAppProcessInfo().also { ActivityManager.getMyMemoryState(it) }.importance <=
+                ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE
+        }.getOrDefault(false)
+        if (visible || MemoryPressure.inFront || com.nuvio.tv.core.util.ColdSteps.has("activity_create")) seenInFront = true
+        return seenInFront
+    }
+
+    /** Before the first full snapshot: only how far the start got, so a freeze in the first seconds still has it. */
+    private fun writeEarly(target: File) {
+        val lines = buildList {
+            add("time=${System.currentTimeMillis()}")
+            add("${RunFiles.PID_PREFIX}${android.os.Process.myPid()}")
+            add("Written: ${SimpleDateFormat("HH:mm:ss", Locale.US).format(Date())}")
+            add("Process up: ${processUpMs() / 1000} s")
+            com.nuvio.tv.core.util.ColdSteps.line(com.nuvio.tv.core.util.ColdSteps.snapshot())?.let(::add)
+            if (seenInFrontNow()) add(RunFront.line(true))
+        }
+        val temp = File(target.parentFile, "$FILE_NAME.tmp")
+        temp.writeText(lines.joinToString("\n"))
+        temp.renameTo(target)
+    }
+
+    /** Only near the 32-bit limit: the maps file runs to thousands of lines. */
+    private fun addressSpaceKindsLine(): String? {
+        if (android.os.Process.is64Bit()) return null
+        val usedMb = runCatching {
+            File("/proc/self/status").useLines { lines ->
+                lines.firstOrNull { it.startsWith("VmSize:") }?.filter(Char::isDigit)?.toLongOrNull()?.div(1024)
+            }
+        }.getOrNull() ?: return null
+        val limitMb = runCatching { com.nuvio.tv.core.player.BufferSizing.addressSpaceLimit32BitMb }.getOrNull() ?: return null
+        if (!AddressSpaceKinds.worthReading(usedMb, limitMb)) return null
+        return runCatching { File("/proc/self/maps").useLines { AddressSpaceKinds.line(it) } }.getOrNull()
+    }
+
+    /** A strong memory warning writes the snapshot at once, so a low-memory exit has the box as it was moments before. */
+    private fun writeAfterWarning(level: Int) {
+        if (level !in PRESSURE_LEVELS) return
+        val now = SystemClock.elapsedRealtime()
+        if (lastPressureWriteMs != 0L && now - lastPressureWriteMs < PRESSURE_WRITE_GAP_MS) return
+        lastPressureWriteMs = now
+        writeSoon?.invoke()
     }
 
     /**
@@ -73,9 +152,14 @@ object ArcHeartbeat {
     internal fun snapshotFor(targets: List<File>, exitMs: Long, exitPid: Int = 0): Snapshot? {
         val read = targets.map { target -> runCatching { if (target.exists()) target.readLines() else null }.getOrNull() }
         val times = read.map { lines -> lines?.firstOrNull()?.removePrefix("time=")?.toLongOrNull() }
-        val samePid = RunFiles.byPid(read.map { it?.let(RunFiles::pidOf) }, exitPid)
+        val pids = read.map { it?.let(RunFiles::pidOf) }
+        val samePid = RunFiles.byPid(pids, exitPid)
         val index = samePid.takeIf { it >= 0 && times[it]?.let { at -> at - exitMs <= MATCH_AFTER_MS && exitMs - at <= SAME_RUN_MAX_MS } == true }
-            ?: times.indexOfFirst { at -> at != null && (exitMs - at in 0..MATCH_BEFORE_MS || at - exitMs in 0..MATCH_AFTER_MS) }
+            ?: times.indices.indexOfFirst { i ->
+                val at = times[i]
+                at != null && !RunFiles.otherProcess(pids[i], exitPid) &&
+                    (exitMs - at in 0..MATCH_BEFORE_MS || at - exitMs in 0..MATCH_AFTER_MS)
+            }
         if (index < 0) return null
         val lines = read[index] ?: return null
         val at = times[index] ?: return null
@@ -91,6 +175,7 @@ object ArcHeartbeat {
             if (trims.size == TRIMS_KEPT) trims.removeFirst()
             trims.addLast(line)
         }
+        writeAfterWarning(level)
     }
 
     /** The buffer limit a warning cut moved, added to the latest warning. */
@@ -103,6 +188,17 @@ object ArcHeartbeat {
 
     internal fun trimEntry(time: String, level: Int, playing: Boolean, front: Boolean): String =
         "$time level=$level ${if (playing) "playing" else "idle"} ${if (front) "front" else "back"}"
+
+    /** The kernel's own count of the box's memory: what it could hand out, the file cache, and free swap. */
+    internal fun meminfoLine(meminfo: String?): String? {
+        val kb = HashMap<String, Long>()
+        meminfo?.lineSequence()?.forEach { line ->
+            val name = line.substringBefore(':', "")
+            if (name in MEMINFO_FIELDS) line.substringAfter(':').trim().substringBefore(' ').toLongOrNull()?.let { kb[name] = it }
+        }
+        if (kb.isEmpty()) return null
+        return "Box meminfo: " + MEMINFO_FIELDS.joinToString(", ") { "$it ${kb[it]?.shr(10) ?: "?"} MB" }
+    }
 
     internal fun withCut(entry: String, beforeMb: Long, afterMb: Long): String =
         if (entry.contains(" buffer ")) entry else "$entry buffer $beforeMb>$afterMb MB"
@@ -135,7 +231,8 @@ object ArcHeartbeat {
         lastGcMs = gcMs
         val am = context.getSystemService(ActivityManager::class.java)
         val mem = ActivityManager.MemoryInfo().also { am?.getMemoryInfo(it) }
-        val swap = MemoryGovernor.readMeminfo()
+        val meminfo = runCatching { File("/proc/meminfo").readText() }.getOrNull()
+        val swap = meminfo?.let(MemoryGovernor::parseMeminfo)
         val thermal = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             context.getSystemService(PowerManager::class.java)?.currentThermalStatus?.toString() ?: "unknown"
         } else "unknown"
@@ -149,25 +246,33 @@ object ArcHeartbeat {
             add("Java heap: ${(runtime.totalMemory() - runtime.freeMemory()) shr 20} of ${runtime.maxMemory() shr 20} MB")
             add("Native heap: ${Debug.getNativeHeapAllocatedSize() shr 20} MB")
             com.nuvio.tv.core.player.PlayerStrays.line()?.let(::add)
+            ArcLiveScreens.line()?.let(::add)
             add(gcLine)
             add("Box memory: ${mem.availMem shr 20} MB free, low-memory line ${mem.threshold shr 20} MB, low=${mem.lowMemory}" +
                 (swap?.let { ", swap free ${it.swapFreeMb} of ${it.swapTotalMb} MB" } ?: ""))
+            meminfoLine(meminfo)?.let(::add)
             add("Thermal status: $thermal")
             MemoryDetail.line()?.let(::add)
+            AddressMaps.line()?.let(::add)
+            addressSpaceKindsLine()?.let(::add)
             runCatching { NativeMemoryItems.line(context, names) }.getOrNull()?.let(::add)
-            OpenFilesGuard.line()?.let(::add)
+            addAll(OpenFilesGuard.lines())
             val isPlaying = runCatching(playing).getOrDefault(false)
             add("Playing: ${if (isPlaying) "yes" else "no"}")
             if (isPlaying) addAll(runCatching { PlaybackMemoryFacts.lines() }.getOrDefault(emptyList()))
             add("Threads: ${names.size} (${pools(names)})")
             addAll(ArcSetupSize.lines())
+            com.nuvio.tv.core.usenet.UsenetEngineRuns.line()?.let(::add)
             synchronized(trims) { if (trims.isNotEmpty()) add("Memory warnings: ${trims.joinToString("; ")}") }
             add("Recent: ${ArcBreadcrumbs.recent().joinToString("; ")}")
             ArcSlowFrames.lines().takeLast(SLOW_FRAME_MINUTES).takeIf { it.isNotEmpty() }
                 ?.let { add("Slow frames: ${it.joinToString("; ")}") }
+            com.nuvio.tv.core.util.ColdSteps.line(com.nuvio.tv.core.util.ColdSteps.snapshot())?.let(::add)
+            add(RunFront.line(seenInFrontNow()))
         }
         val temp = File(target.parentFile, "$FILE_NAME.tmp")
         temp.writeText(lines.joinToString("\n"))
         temp.renameTo(target)
+        fullWritten = true
     }
 }

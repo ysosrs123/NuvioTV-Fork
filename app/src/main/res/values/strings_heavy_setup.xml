@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assessment_item_addon_load">Add-ons and catalogues</string>
+    <string name="assessment_value_addon_counts">Add-ons %1$d, catalogues %2$d</string>
+    <string name="assessment_value_use_fewer">Use fewer</string>
+    <string name="assessment_grounds_addon_load_fine">A comfortable amount for this box.</string>
+    <string name="assessment_grounds_addon_load_catalogues">Your add-ons load %1$s catalogues between them. That is more than a box with %2$s of memory can comfortably handle, so Home loads slowly and Arc may freeze. Remove the add-ons you don\'t use; turning off catalogues you never open helps a little too (Settings &gt; Add-ons).</string>
+    <string name="assessment_grounds_addon_load_streams">Each time you press Play, Arc asks %1$d add-ons for streams at once. On a box with %2$s of memory that is more than it can comfortably handle, so the list is slow to fill and Arc may freeze. Turn off the add-ons you rarely use (Settings &gt; Add-ons).</string>
+    <string name="assessment_grounds_addon_load_catalogues_app">Your add-ons load %1$s catalogues between them. That is more than Nuvio Arc can comfortably hold in memory, even on this box, so Home loads slowly and Arc may freeze. Remove the add-ons you don\'t use; turning off catalogues you never open helps a little too (Settings &gt; Add-ons).</string>
+    <string name="heavy_setup_notice_body_catalogues_app">You have added a lot to Nuvio Arc: your add-ons load %1$s catalogues between them. That is more than Nuvio Arc can comfortably hold in memory, even on a box like this one.</string>
+    <string name="heavy_setup_notice_title">Your box is working too hard</string>
+    <string name="heavy_setup_notice_body_catalogues">You have added a lot to Nuvio Arc: your add-ons load %1$s catalogues between them. This box has only %2$s of memory, and that is more than it can comfortably handle.</string>
+    <string name="heavy_setup_notice_body_streams">Each time you press Play, Nuvio Arc asks %1$d add-ons for streams at once. This box has only %2$s of memory, and that is more than it can comfortably handle.</string>
+    <string name="heavy_setup_notice_effect_catalogues">That is why Home can take a while to load, and why Arc may sometimes freeze. Removing the add-ons you don\'t use will make everything quicker.</string>
+    <string name="heavy_setup_notice_effect_streams">That is why the list of streams can be slow to fill, and why Arc may sometimes freeze. Turning off the add-ons you rarely use will make everything quicker.</string>
+    <string name="heavy_setup_notice_note">This message only shows once. You can find it again in Device assessment.</string>
+    <string name="heavy_setup_notice_show">Show me how</string>
+    <string name="heavy_setup_notice_ok">OK</string>
+</resources>

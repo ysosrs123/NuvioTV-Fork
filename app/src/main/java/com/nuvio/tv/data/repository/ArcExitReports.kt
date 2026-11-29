@@ -211,7 +211,7 @@ class ArcExitReports @Inject constructor(@ApplicationContext private val context
             exit, BuildConfig.GIT_COMMIT, Build.FINGERPRINT, Build.VERSION.SECURITY_PATCH, recentExits(),
             ended = ArcBuildLog.at(exit.timestampMs),
             sender = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
-        )
+        ) + listOfNotNull(exitSizeLine(exit))
         val heartbeat = ArcHeartbeat.linesFor(exit.timestampMs, exit.pid).orEmpty()
         val own = when (exit.kind) {
             UnexpectedExitKind.Crash -> ArcCrashFile.linesFor(exit.timestampMs).orEmpty()
@@ -222,6 +222,13 @@ class ArcExitReports @Inject constructor(@ApplicationContext private val context
             androidTrace(exit).orEmpty()
         } else emptyList()
         return ExitRules.traceLines(own, facts, heartbeat, android).takeIf { it.isNotEmpty() }
+    }
+
+    /** Arc's own size as Android last measured it before a low-memory exit. Other apps' sizes are not open to Arc. */
+    private fun exitSizeLine(exit: UnexpectedExit): String? {
+        if (exit.kind != UnexpectedExitKind.LowMemory || Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
+        val info = exitInfos().firstOrNull { it.timestamp == exit.timestampMs } ?: return null
+        return ExitFacts.sizeLine(info.pss, info.rss)
     }
 
     private fun androidTrace(exit: UnexpectedExit): List<String>? {
@@ -512,6 +519,12 @@ internal object ExitFacts {
     private val SIGNALS = mapOf(
         4 to "SIGILL", 5 to "SIGTRAP", 6 to "SIGABRT", 7 to "SIGBUS", 8 to "SIGFPE", 9 to "SIGKILL", 11 to "SIGSEGV", 13 to "SIGPIPE"
     )
+
+    fun sizeLine(pssKb: Long, rssKb: Long): String? {
+        if (pssKb <= 0L && rssKb <= 0L) return null
+        fun mb(kb: Long) = if (kb > 0L) "${kb shr 10} MB" else "unknown"
+        return "Arc size at the exit: ${mb(pssKb)} PSS, ${mb(rssKb)} resident"
+    }
 
     fun lines(
         exit: UnexpectedExit,

@@ -401,7 +401,10 @@ internal class FakeServerProvider(
 
 internal class MemoryServerPersistence : ServerPersistence {
     val values = mutableMapOf<Int, String>()
-    override fun read(profileId: Int): String? = values[profileId]
+    /** Profiles whose saved value exists but cannot be opened, as after a keystore hiccup. */
+    val unreadable = mutableSetOf<Int>()
+    override fun read(profileId: Int): String? = values[profileId]?.takeUnless { profileId in unreadable }
+    override fun stored(profileId: Int): Boolean = profileId in values
     override fun write(profileId: Int, value: String?) {
         if (value == null) values.remove(profileId) else values[profileId] = value
     }

@@ -128,7 +128,7 @@ class CollectionManagementViewModel @Inject constructor(
                     pendingCollectionOrder = null
                 }
                 if (baseline != null && _uiState.value.movingCollectionKey == null) {
-                    _uiState.update { it.copy(collections = baseline) }
+                    _uiState.update { it.copy(collections = orderCollectionsByIds(it.collections, baseline.map { c -> c.id })) }
                 }
             }
         }
@@ -148,7 +148,9 @@ class CollectionManagementViewModel @Inject constructor(
         _uiState.update {
             it.copy(
                 movingCollectionKey = null,
-                collections = baseline ?: it.collections
+                // Old order, current contents: a collection edited elsewhere while the row was carried keeps its edit.
+                collections = baseline?.let { old -> orderCollectionsByIds(it.collections, old.map { c -> c.id }) }
+                    ?: it.collections
             )
         }
     }

@@ -49,7 +49,8 @@ fun NuvioAvatar(
     focused: Boolean = false,
     selected: Boolean = false,
     portraitPlaceholder: Boolean = false,
-    description: String? = avatar.name
+    description: String? = avatar.name,
+    decoration: (androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -68,7 +69,7 @@ fun NuvioAvatar(
     }
     var imageLoaded by remember(request) { mutableStateOf(false) }
     Box(
-        modifier.size(size).nuvioV2Focus(focused, CircleShape, if (portraitPlaceholder) NuvioTheme.colors.Secondary else null).clip(CircleShape)
+        modifier.size(size).nuvioV2Focus(focused, CircleShape, if (portraitPlaceholder) NuvioTheme.colors.Secondary else null, over = decoration).clip(CircleShape)
             .background(if (portraitPlaceholder) Color(0xFF0C1A29) else color, CircleShape)
             .border(if (selected) 2.dp else 1.dp,
                 if (selected) NuvioTheme.colors.Secondary else Color.White.copy(alpha = 0.18f), CircleShape)

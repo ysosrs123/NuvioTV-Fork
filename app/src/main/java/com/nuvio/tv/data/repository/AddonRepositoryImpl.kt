@@ -409,7 +409,7 @@ class AddonRepositoryImpl(
                 }
             }.flowOn(dispatcher)
         }
-        .onEach { ArcSetupSize.noteAddons(it) }
+        .onEach { ArcSetupSize.noteAddons(it); com.nuvio.tv.core.assessment.HeavySetup.note(it) }
         .stateIn(syncScope, SharingStarted.Eagerly, emptyList<Addon>())
 
     override fun getInstalledAddons(): Flow<List<Addon>> = installedAddonsFlow
@@ -455,6 +455,11 @@ class AddonRepositoryImpl(
 
     override suspend fun setAddonOrder(urls: List<String>) {
         if (!preferences.setAddonOrder(urls)) return
+        triggerRemoteSync()
+    }
+
+    override suspend fun reorderAddons(urls: List<String>) {
+        if (!preferences.reorderAddons(urls)) return
         triggerRemoteSync()
     }
 
@@ -533,7 +538,7 @@ class AddonRepositoryImpl(
     ): Addon {
         val canonical = canonicalizeUrl(url)
         val displayName = (userSetNames[canonical] ?: userSetNames[url])?.takeIf { it.isNotBlank() }
-            ?: canonical.substringBefore("?").substringAfterLast("/").ifBlank { canonical }
+            ?: addonPlaceholderName(canonical)
         return Addon(
             id = canonical,
             name = displayName,
@@ -639,4 +644,12 @@ class AddonRepositoryImpl(
             existing.stremioAddonsConfig != incoming.stremioAddonsConfig ||
             existing.manifestLanguage != incoming.manifestLanguage ||
             existing.configVersion != incoming.configVersion
+}
+
+/** The host only: the path and query of an add-on address often hold the user's own configuration. */
+internal fun addonPlaceholderName(url: String): String {
+    val authority = url.substringAfter("://").substringBefore('/').substringBefore('?').substringBefore('#')
+        .substringAfterLast('@')
+    val host = if (authority.startsWith("[")) authority.substringBefore(']') + "]" else authority.substringBefore(':')
+    return host.ifBlank { "Add-on" }
 }

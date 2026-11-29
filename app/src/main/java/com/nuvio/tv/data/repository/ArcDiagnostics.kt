@@ -39,7 +39,7 @@ object ArcSlowFrames {
 
     fun note(durationMs: Long, screen: String?, nowMs: Long = System.currentTimeMillis()) {
         val minute = nowMs / 60_000L
-        val name = screen?.takeIf { it.isNotBlank() } ?: "unknown"
+        val name = screen?.substringBefore('?')?.takeIf { it.isNotBlank() } ?: "unknown"
         synchronized(buckets) {
             val last = buckets.peekLast()
             val bucket = if (last != null && last.minute == minute && last.screen == name) last else {
@@ -62,7 +62,7 @@ object ArcSlowFrames {
     internal fun clear() = synchronized(buckets) { buckets.clear() }
 }
 
-/** Arc's own log lines, newest last. Android lets an app read only its own process's lines. */
+/** Arc's own log lines, newest last, torrent names and ids already swapped for labels. Android lets an app read only its own process's lines. */
 object ArcLogTail {
     fun read(maxLines: Int, timeoutMs: Long): List<String> {
         val lines = ArrayList<String>()
@@ -78,6 +78,7 @@ object ArcLogTail {
         }.apply { isDaemon = true; start() }
         reader.join(timeoutMs)
         process.destroy()
-        return synchronized(lines) { lines.filter { it.isNotBlank() && !it.startsWith("---------") }.takeLast(maxLines) }
+        val kept = synchronized(lines) { lines.filter { it.isNotBlank() && !it.startsWith("---------") }.takeLast(maxLines) }
+        return TorrentLogScrub.apply(kept)
     }
 }

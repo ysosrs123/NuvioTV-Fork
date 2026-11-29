@@ -122,6 +122,8 @@ class SimklRewatchPlanLoadTest {
                     every { storage.state } returns MutableStateFlow(
                         SimklAuthState(isAuthenticated = true, accountType = accountType)
                     )
+                    every { storage.currentScope() } returns SimklAuthScope(profileId = 1, generation = 0L)
+                    every { storage.isCurrent(any()) } returns true
                 },
                 profileManager = mockk<ProfileManager>().also { manager ->
                     every { manager.activeProfileId } returns MutableStateFlow(1)

@@ -44,6 +44,14 @@ class BackupCatalogTest {
     }
 
     @Test
+    fun `the audio sync switch and sampling come back with the settings`() {
+        val audioSync = spec(BackupStoreKind.PREFS, "nuvio_audio_sync_settings")
+        assertEquals(BackupPart.SETTINGS, BackupCatalog.partFor(audioSync, "audio_sync_fallback_enabled"))
+        assertEquals(BackupPart.SETTINGS, BackupCatalog.partFor(audioSync, "audio_sync_sampling_mode"))
+        assertNull(BackupCatalog.spec(BackupStoreKind.PREFS, "nuvio_audio_sync"))
+    }
+
+    @Test
     fun `stores the account sign-in lives in are not in the catalogue`() {
         val names = BackupCatalog.stores.map { it.name }.toSet()
         listOf("auth_session_notice_store", "profile_settings_sync_state", "member_access", "stream_link_cache")

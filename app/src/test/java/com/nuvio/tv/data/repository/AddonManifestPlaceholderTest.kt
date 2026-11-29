@@ -67,10 +67,18 @@ class AddonManifestPlaceholderTest {
         val addon = addons.single()
         assertEquals(addonUrl, addon.baseUrl)
         assertTrue(addon.enabled)
-        // placeholderAddon derives a name from the URL's last path segment, which is what the
+        // placeholderAddon names the add-on after its host, which is what the
         // addon manager renders until a real manifest arrives.
         assertEquals("addon.example", addon.displayName)
         assertEquals(null, addon.logo)
+    }
+
+    @Test
+    fun `placeholder name never shows the configuration in the address`() {
+        assertEquals("torrentio.strem.fun", addonPlaceholderName("https://torrentio.strem.fun/realdebrid=abc123"))
+        assertEquals("addon.example", addonPlaceholderName("https://user:secret@addon.example:8443/cfg?key=abc123"))
+        assertEquals("[::1]", addonPlaceholderName("http://[::1]:7000/secret"))
+        assertEquals("192.168.1.5", addonPlaceholderName("http://192.168.1.5:11470"))
     }
 
     @Test

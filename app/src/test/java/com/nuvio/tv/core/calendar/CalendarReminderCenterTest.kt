@@ -230,6 +230,22 @@ class CalendarReminderCenterTest {
         assertEquals(2, data.settledRequests)
     }
 
+    @Test fun refreshAgainWhenHomeIsBackInFrontAfterSixHoursWithoutLeavingTheApp() = runTest {
+        val (data, center) = setUp()
+        openHome(center)
+        wait(Duration.ofSeconds(21))
+        leaveHome(center)
+        wait(Duration.ofHours(5))
+        openHome(center)
+        wait(Duration.ofMinutes(1))
+        assertEquals(1, data.settledRequests)
+        leaveHome(center)
+        wait(Duration.ofHours(1))
+        openHome(center)
+        wait(Duration.ofSeconds(21))
+        assertEquals(2, data.settledRequests)
+    }
+
     @Test fun refreshNeverWhilePlaying() = runTest {
         val (data, center) = setUp()
         data.playbackActive.value = true

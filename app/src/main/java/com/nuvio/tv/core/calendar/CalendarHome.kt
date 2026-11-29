@@ -11,9 +11,9 @@ val CALENDAR_FOREGROUND_REFRESH: Duration = Duration.ofHours(6)
 private val REMINDER_CHECK_MIN: Duration = Duration.ofMinutes(1)
 private val REMINDER_CHECK_MAX: Duration = Duration.ofHours(6)
 
-/** Once per app start, and again after the app has been away and 6 hours have passed since the last one. */
-fun calendarSettledRefreshDue(lastRequestAtMs: Long?, backgroundedSince: Boolean, nowMs: Long): Boolean =
-    lastRequestAtMs == null || (backgroundedSince && nowMs - lastRequestAtMs >= CALENDAR_FOREGROUND_REFRESH.toMillis())
+/** Once per app start, and again when Home or the app is back in front 6 hours or more after the last one. */
+fun calendarSettledRefreshDue(lastRequestAtMs: Long?, nowMs: Long): Boolean =
+    lastRequestAtMs == null || nowMs - lastRequestAtMs >= CALENDAR_FOREGROUND_REFRESH.toMillis()
 
 /** The next moment a bell title's release becomes due, or null when nothing is waiting. */
 fun calendarNextReminderAt(
@@ -82,6 +82,8 @@ data class CalendarComingUpItem(
 )
 
 const val CALENDAR_COMING_UP_MAX = 15
+/** Places kept for releases due today or tomorrow when the "New" cards alone would fill the row. */
+const val CALENDAR_COMING_UP_SOON_HELD = 5
 private const val NEW_DAYS = 7L
 private const val WEEKDAY_DAYS = 6L
 private val TONIGHT_FROM: LocalTime = LocalTime.of(17, 0)
@@ -89,7 +91,8 @@ private val TONIGHT_FROM: LocalTime = LocalTime.of(17, 0)
 /**
  * The Home row: one card per title. Anything out in the last 7 days and not watched comes first, newest first; then
  * the soonest release of every other title. A release Continue Watching already shows is left out, and a cinema date
- * is only listed before it opens.
+ * is only listed before it opens. When the row is full, up to [CALENDAR_COMING_UP_SOON_HELD] releases due today or
+ * tomorrow keep a place ahead of the oldest "New" cards.
  */
 fun buildCalendarComingUp(
     titles: List<CalendarTitleRecord>,
@@ -123,7 +126,10 @@ fun buildCalendarComingUp(
         }
         newestOut?.let(fresh::add) ?: soonest?.let(upcoming::add)
     }
-    return (fresh.sortedWith(comingUpOrder.reversed()) + upcoming.sortedWith(comingUpOrder)).take(max)
+    val soonest = upcoming.sortedWith(comingUpOrder)
+    val held = soonest.asSequence().takeWhile { it.date <= today.plusDays(1) }.take(CALENDAR_COMING_UP_SOON_HELD).count()
+    val newest = fresh.sortedWith(comingUpOrder.reversed()).take((max - held).coerceAtLeast(0))
+    return (newest + soonest).take(max)
 }
 
 private fun comingUpWhen(date: LocalDate, time: LocalTime?, today: LocalDate): CalendarComingUpWhen = when {

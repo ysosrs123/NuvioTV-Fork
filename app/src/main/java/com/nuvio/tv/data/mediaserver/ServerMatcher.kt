@@ -90,7 +90,8 @@ class ServerMatcher internal constructor(
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<LookupKey, TitleLookup>): Boolean =
             size > LOOKUP_CACHE_SIZE
     }
-    private val convertedImdb = mutableMapOf<Long, String>()
+    /** TMDB film and show ids overlap, so the kind is part of the key. */
+    private val convertedImdb = mutableMapOf<String, String>()
     private val titleNames = object : LinkedHashMap<String, TitleName>(16, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, TitleName>): Boolean =
             size > TITLE_NAME_CACHE_SIZE
@@ -336,15 +337,29 @@ class ServerMatcher internal constructor(
         return ids.copy(tvdb = tvdb.toString())
     }
 
+    /** [ids] with the IMDb id add-ons are asked with, worked out through TMDB when a server has only TMDB or TVDB. */
+    suspend fun addonIds(kind: ServerMediaKind, ids: TrackingExternalIds): TrackingExternalIds {
+        if (ids.imdb != null) return ids
+        val withTmdb = if (ids.tmdb != null || kind != ServerMediaKind.SERIES) ids else {
+            val tvdb = ids.tvdb ?: return ids
+            val tmdb = withTimeoutOrNull(CONVERSION_TIMEOUT_MS) {
+                runCatching { tmdbService.tvdbToTmdb(tvdb) }.getOrNull()
+            } ?: return ids
+            ids.copy(tmdb = tmdb.toLong())
+        }
+        return withConvertedImdb(MatchRequest(kind, parentId = "", ids = withTmdb))
+    }
+
     private suspend fun withConvertedImdb(request: MatchRequest): TrackingExternalIds {
         val ids = request.ids
         val tmdb = ids.tmdb
         if (ids.imdb != null || tmdb == null) return ids
-        synchronized(lock) { convertedImdb[tmdb] }?.let { return ids.copy(imdb = it) }
+        val cacheKey = "${request.kind.contentType}:$tmdb"
+        synchronized(lock) { convertedImdb[cacheKey] }?.let { return ids.copy(imdb = it) }
         val imdb = withTimeoutOrNull(CONVERSION_TIMEOUT_MS) {
             runCatching { tmdbService.tmdbToImdb(tmdb.toInt(), request.kind.contentType) }.getOrNull()
         }?.takeIf { it.startsWith("tt") } ?: return ids
-        synchronized(lock) { convertedImdb[tmdb] = imdb }
+        synchronized(lock) { convertedImdb[cacheKey] = imdb }
         return ids.copy(imdb = imdb)
     }
 

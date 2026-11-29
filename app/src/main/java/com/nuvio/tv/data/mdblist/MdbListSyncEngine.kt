@@ -30,6 +30,7 @@ class MdbListSyncEngine(
             activities.droppedChanged(previousActivities)) {
             remote.dropped()
         } else previous.dropped
+        var ratingsUnread = false
         val ratings = when {
             !includeRatings -> null
             previous.ratings == null || full || expired || MdbListSyncBucket.RATINGS in previous.invalidatedBuckets ||
@@ -38,6 +39,7 @@ class MdbListSyncEngine(
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
+                ratingsUnread = previous.ratings != null
                 previous.ratings
             }
             else -> previous.ratings
@@ -47,7 +49,8 @@ class MdbListSyncEngine(
             playback = playback,
             dropped = dropped,
             ratings = ratings,
-            activities = activities,
+            // Ratings that could not be read stay marked as changed, so the next check asks for them again.
+            activities = if (ratingsUnread) activities.withRatingsUnread(previousActivities) else activities,
             watermark = activities.serverTime,
             checkedAtEpochMs = now(),
             isInitialized = true,
@@ -59,6 +62,14 @@ class MdbListSyncEngine(
     private companion object {
         const val JOURNAL_RETENTION_MS = 30L * 24 * 60 * 60 * 1_000
     }
+}
+
+private const val RATED_AT = "rated_at"
+
+private fun MdbListActivities.withRatingsUnread(previous: MdbListActivities?): MdbListActivities {
+    val seen = values[RATED_AT]
+    val kept = previous?.values?.get(RATED_AT)?.takeIf { it != seen } ?: ""
+    return copy(values = values + (RATED_AT to kept))
 }
 
 internal fun applyMdbListJournal(

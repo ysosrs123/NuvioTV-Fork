@@ -105,13 +105,21 @@ class SimklApiSyncRemote @Inject constructor(
 
     private inline fun <reified T> String.decode(): T = json.decodeFromString(this)
 
+    /** The two empty answers are short, so only a short body is looked at as a tree; a library is decoded once. */
     private fun String.decodeAllItems(): SimklAllItemsResponse {
-        val element = json.parseToJsonElement(this)
-        return when {
-            element is JsonNull -> SimklAllItemsResponse()
-            element is JsonArray && element.isEmpty() -> SimklAllItemsResponse()
-            else -> json.decodeFromJsonElement(element)
+        if (length <= EMPTY_ANSWER_MAX_CHARS) {
+            val element = json.parseToJsonElement(this)
+            return when {
+                element is JsonNull -> SimklAllItemsResponse()
+                element is JsonArray && element.isEmpty() -> SimklAllItemsResponse()
+                else -> json.decodeFromJsonElement(element)
+            }
         }
+        return decode<SimklAllItemsResponse>()
+    }
+
+    private companion object {
+        const val EMPTY_ANSWER_MAX_CHARS = 64
     }
 }
 

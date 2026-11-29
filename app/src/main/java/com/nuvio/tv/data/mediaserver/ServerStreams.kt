@@ -1,13 +1,17 @@
 package com.nuvio.tv.data.mediaserver
 
 import android.util.Log
+import com.nuvio.tv.core.tracking.TrackingExternalIds
 import com.nuvio.tv.data.mediaserver.mediabrowser.formatBitrate
 import com.nuvio.tv.domain.model.Stream
 import com.nuvio.tv.domain.model.StreamBehaviorHints
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.roundToInt
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withTimeoutOrNull
 
 class ServerStreamSource(
     val name: String,
@@ -32,7 +36,40 @@ class ServerStreams @Inject constructor(
             4 * it.revision + (if (it.fullSourceText) 1 else 0) + (if (it.showServerLogos) 2 else 0)
         }
 
+    private val addonTitleIds = ConcurrentHashMap<String, String>()
+
     fun isNativeRequest(videoId: String): Boolean = ServerItemRef.isServerId(videoId)
+
+    /**
+     * The id add-ons know a title opened from a server by (tt1234567:2:4 for an episode), or null when the
+     * server's ids lead to none. A show a server tags only by its TVDB id is looked up through TMDB.
+     */
+    suspend fun addonVideoId(type: String, videoId: String, season: Int?, episode: Int?): String? {
+        val ref = ServerItemRef.parse(videoId) ?: return null
+        val kind = ServerMediaKind.fromContentType(type) ?: return null
+        val position = when (kind) {
+            ServerMediaKind.MOVIE -> ""
+            ServerMediaKind.SERIES -> if (season != null && episode != null) ":$season:$episode" else return null
+            else -> return null
+        }
+        val titleId = addonTitleIds[videoId] ?: withTimeoutOrNull(ADDON_ID_WAIT_MS) {
+            try {
+                val ids = repository.call(ref.connectionId) { provider, session ->
+                    provider.titleExternalIds(session, ref.itemId)
+                }
+                addonTitleId(matcher.addonIds(kind, ids))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.i(TAG, "ADDON_ID none for a ${kind.contentType} on ${ref.connectionId}: ${e.forLog()}")
+                null
+            }
+        }?.also {
+            if (addonTitleIds.size >= ADDON_ID_CACHE_SIZE) addonTitleIds.clear()
+            addonTitleIds[videoId] = it
+        } ?: return null
+        return titleId + position
+    }
 
     fun canServe(type: String, videoId: String): Boolean {
         ServerItemRef.parse(videoId)?.let { ref -> return repository.connection(ref.connectionId)?.enabled == true }
@@ -145,8 +182,14 @@ class ServerStreams @Inject constructor(
 
     companion object {
         const val TAG = "ServerStreams"
+        private const val ADDON_ID_WAIT_MS = 4_000L
+        private const val ADDON_ID_CACHE_SIZE = 500
     }
 }
+
+/** The id add-ons are asked with for a title with [ids]: the IMDb id, else the TMDB id. */
+internal fun addonTitleId(ids: TrackingExternalIds): String? =
+    ids.imdb?.takeIf { it.startsWith("tt") } ?: ids.tmdb?.let { "tmdb:$it" }
 
 /** Why a server takes no part in a stream search, or null when it is asked. A null [kind] means the title has no ids to match on. */
 internal fun serverSourceSkipReason(connection: ServerConnection, kind: ServerMediaKind?, canLookUpIds: Boolean): String? = when {

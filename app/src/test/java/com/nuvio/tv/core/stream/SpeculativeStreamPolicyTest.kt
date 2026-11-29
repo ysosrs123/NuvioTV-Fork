@@ -10,6 +10,7 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import org.junit.After
 import org.junit.Assert.*
+import org.junit.Before
 import org.junit.Test
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -37,7 +38,8 @@ class SpeculativeStreamPolicyTest {
         }
         override fun getStreamsFromAllAddons(
             type: String, videoId: String, season: Int?, episode: Int?, forceRefresh: Boolean,
-            priorityBingeGroup: String?, preferredPluginOnly: Boolean, continuePluginOnly: Boolean
+            priorityBingeGroup: String?, preferredPluginOnly: Boolean, continuePluginOnly: Boolean,
+            contentId: String?
         ) = flow {
             explicit.incrementAndGet()
             emit(NetworkResult.Success(rows))
@@ -46,7 +48,23 @@ class SpeculativeStreamPolicyTest {
         override suspend fun getStreamsFromAddon(addon: Addon, type: String, videoId: String): NetworkResult<List<Stream>> = error("unexpected addon request")
     }
     private fun prefetch(repo: Repository) = StreamPrefetchCache.prefetch(repo, "movie", "title", null, null, "test")
-    @After fun stop() { policy(false); StreamPrefetchCache.cancelPending() }
+    @Before fun start() { StreamPrefetchCache.playOnlySources = null }
+    @After fun stop() { policy(false); StreamPrefetchCache.cancelPending(); StreamPrefetchCache.playOnlySources = null }
+
+    @Test fun `a reused list is joined by the sources a prefetch leaves out`() = runBlocking {
+        policy(true)
+        val prefetched = listOf(AddonStreams("Addon", null, emptyList()))
+        val late = AddonStreams("Built-in Usenet", null, emptyList())
+        val repo = Repository(prefetched)
+        StreamPrefetchCache.playOnlySources = { _, _, _, _, _ -> flowOf(late) }
+        prefetch(repo)
+        withTimeout(3000) { repo.started.await() }
+        StreamPrefetchCache.streamsFor(repo, "movie", "title", null, null).toList()
+        val reused = StreamPrefetchCache.streamsFor(repo, "movie", "title", null, null).toList()
+        assertEquals(prefetched + late, (reused.last() as NetworkResult.Success).data)
+        assertEquals(1, repo.searches.get())
+        assertEquals(0, repo.explicit.get())
+    }
 
     @Test fun `OFF performs zero speculative searches but explicit Play still loads`() = runBlocking {
         policy(false)

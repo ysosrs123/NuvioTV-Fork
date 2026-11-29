@@ -52,6 +52,16 @@ class PlayerLoadingSourcePreferencesTest {
             active.value = 0
             assertEquals(60, settings.playerSettings.first().subtitleStyle.bitmapSize)
             assertEquals(120, settings.playerSettings.first().subtitleStyle.size)
+            assertEquals(100, settings.playerSettings.first().subtitleStyle.assSize)
+            settings.setSubtitleAssSize(80)
+            assertEquals(80, settings.playerSettings.first().subtitleStyle.assSize)
+            assertEquals(120, settings.playerSettings.first().subtitleStyle.size)
+            settings.setSubtitleAssSize(999)
+            assertEquals(200, settings.playerSettings.first().subtitleStyle.assSize)
+            active.value = 1
+            assertEquals(100, settings.playerSettings.first().subtitleStyle.assSize)
+            active.value = 0
+            assertEquals(200, settings.playerSettings.first().subtitleStyle.assSize)
         } finally {
             val scope = PlayerSettingsDataStore::class.java.getDeclaredField("ioScope").apply { isAccessible = true }
             (scope.get(settings) as CoroutineScope).cancel()

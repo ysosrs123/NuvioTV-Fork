@@ -304,8 +304,11 @@ internal fun List<SimklLibraryEntry>.indexOfMatchingEntryLinear(
  * account does not hold it as a plan to watch, and an episode Simkl has never marked has no prior
  * watch at all.
  */
-internal fun SimklSyncSnapshot.priorWatchForScrobble(result: SimklScrobbleResult): SimklPriorWatch {
-    val entry = entries.matchingEntry(result) ?: return SimklPriorWatch.None
+internal fun SimklSyncSnapshot.priorWatchForScrobble(
+    result: SimklScrobbleResult,
+    entryIndex: SimklEntryIndex? = null
+): SimklPriorWatch {
+    val entry = entries.matchingEntry(result, entryIndex) ?: return SimklPriorWatch.None
     val isMovie = result.mediaType == SimklMediaType.MOVIES ||
         (result.mediaType == SimklMediaType.ANIME && (entry.animeType == "movie" || result.episode == null))
     if (isMovie) {
@@ -386,7 +389,10 @@ private fun SimklLibraryEntry.flatAnimeEpisodeWatchedAt(
  * player starts. The result is a read only view of the same matcher, so the pre-play gate and the
  * start gate cannot disagree about whether a title was already watched.
  */
-internal fun SimklSyncSnapshot.priorWatchForPlayback(media: TrackingMediaReference): SimklPriorWatch {
+internal fun SimklSyncSnapshot.priorWatchForPlayback(
+    media: TrackingMediaReference,
+    entryIndex: SimklEntryIndex? = null
+): SimklPriorWatch {
     val episode = media.episode?.let { item ->
         SimklPlaybackEpisode(season = item.season, number = item.number, title = item.title)
     }
@@ -398,7 +404,8 @@ internal fun SimklSyncSnapshot.priorWatchForPlayback(media: TrackingMediaReferen
             mediaType = media.kind.toSimklMediaType(),
             media = media.toSimklMedia(),
             episode = episode
-        )
+        ),
+        entryIndex
     )
 }
 
@@ -412,20 +419,21 @@ internal fun SimklSyncSnapshot.priorWatchForPlayback(media: TrackingMediaReferen
  */
 internal fun SimklSyncSnapshot.priorWatchForMark(
     catalogue: TrackingMediaReference,
-    resolved: TrackingMediaReference
+    resolved: TrackingMediaReference,
+    entryIndex: SimklEntryIndex? = null
 ): SimklPriorWatch {
-    val native = priorWatchForPlayback(resolved)
+    val native = priorWatchForPlayback(resolved, entryIndex)
     if (native.wasWatched) return native
     if (resolved !== catalogue) {
-        val catalogueWatch = priorWatchForPlayback(catalogue)
+        val catalogueWatch = priorWatchForPlayback(catalogue, entryIndex)
         if (catalogueWatch.wasWatched) return catalogueWatch
     }
     // The account sometimes answers a watched title with its count and summary markers but no
     // episode rows. The exact lookup cannot see the episode there, and a plain add of an already
     // watched item is dropped by the account, so the summary decides instead.
-    val nativeSummary = summaryPriorWatchForMark(resolved)
+    val nativeSummary = summaryPriorWatchForMark(resolved, entryIndex)
     if (nativeSummary.wasWatched || resolved === catalogue) return nativeSummary
-    return summaryPriorWatchForMark(catalogue)
+    return summaryPriorWatchForMark(catalogue, entryIndex)
 }
 
 /**
@@ -437,7 +445,8 @@ internal fun SimklSyncSnapshot.priorWatchForMark(
  * them is a first watch and must not join a run.
  */
 private fun SimklSyncSnapshot.summaryPriorWatchForMark(
-    media: TrackingMediaReference
+    media: TrackingMediaReference,
+    entryIndex: SimklEntryIndex? = null
 ): SimklPriorWatch {
     val entry = entries.matchingEntry(
         SimklScrobbleResult(
@@ -449,7 +458,8 @@ private fun SimklSyncSnapshot.summaryPriorWatchForMark(
             episode = media.episode?.let { item ->
                 SimklPlaybackEpisode(season = item.season, number = item.number, title = item.title)
             }
-        )
+        ),
+        entryIndex
     ) ?: return SimklPriorWatch.None
     if (entry.seasons.any { season -> season.episodes.any { episode -> episode.watchedAt != null } }) {
         return SimklPriorWatch.None

@@ -168,5 +168,31 @@ class MetaMapperTest {
         assertEquals(listOf(1, 2, null, null, null), result.videos.map { it.imdbEpisode })
     }
 
+    @Test
+    fun `an embedded NZB entry is a Usenet stream only in a build with the engine`() {
+        val result = parse(
+            """
+            {
+              "meta": {
+                "id": "show",
+                "type": "series",
+                "name": "Show",
+                "videos": [
+                  { "id": "a", "season": 1, "episode": 1, "streams": [
+                    { "name": "NZB", "nzbUrl": "https://indexer.example/get/1", "servers": ["nntps://news.example:563/4"], "fileMustInclude": "E01" }
+                  ] }
+                ]
+              }
+            }
+            """.trimIndent()
+        )
+
+        val stream = result.videos.single().streams.single()
+        val engine = com.nuvio.tv.core.usenet.BuiltInUsenet.available
+        assertEquals(engine, stream.isUsenet())
+        assertEquals(engine, stream.servers != null)
+        assertEquals(engine, stream.fileMustInclude != null)
+    }
+
     private fun parse(json: String) = requireNotNull(adapter.fromJson(json)?.meta).toDomain()
 }

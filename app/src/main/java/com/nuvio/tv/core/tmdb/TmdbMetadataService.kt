@@ -15,6 +15,7 @@ import com.nuvio.tv.data.remote.api.TmdbPersonCreditCast
 import com.nuvio.tv.data.remote.api.TmdbPersonCreditCrew
 import com.nuvio.tv.data.remote.api.TmdbPersonCreditsResponse
 import com.nuvio.tv.data.remote.api.TmdbRecommendationResult
+import com.nuvio.tv.data.remote.api.TmdbSeasonSummary
 import com.nuvio.tv.data.remote.api.TmdbVideoResult
 import com.nuvio.tv.domain.model.ContentType
 import com.nuvio.tv.domain.model.MetaCastMember
@@ -418,6 +419,7 @@ class TmdbMetadataService(
                         )
                     }
                 val poster = buildImageUrl(details?.posterPath, size = "w500")
+                val seasonPosters = tmdbSeasonPosters(details?.seasons)
                 val backdrop = buildImageUrl(details?.backdropPath, size = TmdbImageSizes.backdrop)
 
                 val collectionId = details?.belongsToCollection?.id
@@ -612,7 +614,8 @@ class TmdbMetadataService(
                     collectionName = collectionName,
                     originalTitle = originalTitle,
                     alternativeTitles = altTitles,
-                    trailers = trailers
+                    trailers = trailers,
+                    seasonPosters = seasonPosters
                 )
                 enrichmentCache[cacheKey] = enrichment
                 requestDeferred.complete(enrichment)
@@ -1888,8 +1891,17 @@ data class TmdbEnrichment(
     val collectionName: String?,
     val originalTitle: String? = null,
     val alternativeTitles: List<String> = emptyList(),
-    val trailers: List<MetaTrailer> = emptyList()
+    val trailers: List<MetaTrailer> = emptyList(),
+    val seasonPosters: Map<Int, String> = emptyMap()
 )
+
+/** Season posters as the series details list them, so the season tabs need no request per season. */
+internal fun tmdbSeasonPosters(seasons: List<TmdbSeasonSummary>?): Map<Int, String> =
+    seasons.orEmpty().mapNotNull { season ->
+        val number = season.seasonNumber ?: return@mapNotNull null
+        val path = season.posterPath?.trim()?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+        number to "https://image.tmdb.org/t/p/w500$path"
+    }.toMap()
 
 data class TmdbEpisodeEnrichment(
     val title: String?,

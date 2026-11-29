@@ -104,6 +104,58 @@ class WeTrakrWritesTest {
     }
 
     @Test
+    fun `a title left between 80 and 90 percent and finished later is a play`() = runTest {
+        val (service, harness) = scrobbler(TestScope(testScheduler))
+        val scope = harness.store.scope()
+        service.scrobble(scope, TrackingScrobbleAction.START, TrackingScrobbleEvent(movie, 85.0, sessionless = true, playbackId = 4L))
+        service.scrobble(scope, TrackingScrobbleAction.PAUSE, TrackingScrobbleEvent(movie, 92.0, sessionless = true, playbackId = 4L))
+        service.scrobble(scope, TrackingScrobbleAction.START, TrackingScrobbleEvent(movie, 92.0, sessionless = true, playbackId = 4L))
+        service.scrobble(
+            scope,
+            TrackingScrobbleAction.STOP,
+            TrackingScrobbleEvent(movie, 100.0, sessionless = true, startProgressPercent = 92.0, playbackId = 4L)
+        )
+        assertEquals(listOf("/scrobble/stop"), harness.engine.requests.map { it.path })
+    }
+
+    @Test
+    fun `the tail of a title that was already counted is not a second play`() = runTest {
+        val (service, harness) = scrobbler(TestScope(testScheduler))
+        val scope = harness.store.scope()
+        service.scrobble(scope, TrackingScrobbleAction.START, TrackingScrobbleEvent(movie, 95.0, sessionless = true, playbackId = 4L))
+        service.scrobble(
+            scope,
+            TrackingScrobbleAction.STOP,
+            TrackingScrobbleEvent(movie, 100.0, sessionless = true, startProgressPercent = 95.0, playbackId = 4L)
+        )
+        assertTrue(harness.engine.requests.none { it.path.startsWith("/scrobble") })
+    }
+
+    @Test
+    fun `leaving a late resume before the watched mark sends nothing`() = runTest {
+        val (service, harness) = scrobbler(TestScope(testScheduler))
+        val scope = harness.store.scope()
+        service.scrobble(scope, TrackingScrobbleAction.START, TrackingScrobbleEvent(movie, 82.0, sessionless = true, playbackId = 4L))
+        service.scrobble(
+            scope,
+            TrackingScrobbleAction.STOP,
+            TrackingScrobbleEvent(movie, 88.0, sessionless = true, startProgressPercent = 82.0, playbackId = 4L)
+        )
+        assertTrue(harness.engine.requests.none { it.path.startsWith("/scrobble") })
+    }
+
+    @Test
+    fun `one run of the player that finishes twice is one play`() = runTest {
+        val (service, harness) = scrobbler(TestScope(testScheduler))
+        val scope = harness.store.scope()
+        service.scrobble(scope, TrackingScrobbleAction.STOP, TrackingScrobbleEvent(movie, 92.0, playbackId = 7L))
+        service.scrobble(scope, TrackingScrobbleAction.STOP, TrackingScrobbleEvent(movie, 100.0, playbackId = 7L))
+        assertEquals(1, harness.engine.requests.count { it.path == "/scrobble/stop" })
+        service.scrobble(scope, TrackingScrobbleAction.STOP, TrackingScrobbleEvent(movie, 100.0, playbackId = 8L))
+        assertEquals(2, harness.engine.requests.count { it.path == "/scrobble/stop" })
+    }
+
+    @Test
     fun `marking watched writes once and updates the local copy`() = runTest {
         val harness = WeTrakrHarness()
         harness.signIn()

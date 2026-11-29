@@ -130,7 +130,8 @@ data class PlaybackIssueRecorderSamplesDto(
     @Json(name = "videoClockCorrections") val videoClockCorrections: List<Int?> = emptyList(),
     @Json(name = "pictureOffsetMs") val pictureOffsetMs: List<Int?> = emptyList(),
     /** One row per sample; an empty row is a sample whose frame times could not be measured. */
-    @Json(name = "frameBuckets") val frameBuckets: List<List<Int>> = emptyList()
+    @Json(name = "frameBuckets") val frameBuckets: List<List<Int>> = emptyList(),
+    @Json(name = "frameBucketEdgesMs") val frameBucketEdgesMs: List<Int> = emptyList()
 )
 
 @JsonClass(generateAdapter = true)
@@ -159,7 +160,8 @@ data class PlaybackIssueViewerDto(
     @Json(name = "problems") val problems: List<String>,
     @Json(name = "whenHappened") val whenHappened: String? = null,
     @Json(name = "note") val note: String? = null,
-    @Json(name = "checkShown") val checkShown: String? = null
+    @Json(name = "checkShown") val checkShown: String? = null,
+    @Json(name = "checkCounted") val checkCounted: String? = null
 )
 
 @JsonClass(generateAdapter = true)

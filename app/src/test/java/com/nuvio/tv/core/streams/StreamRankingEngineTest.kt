@@ -198,6 +198,22 @@ class StreamRankingEngineTest {
         assertFalse(engine.rank(alternatives + compressed).any { it.candidate == compressed })
     }
 
+    @Test fun `presets avoid TRaSH excluded groups only when enough alternatives remain`() {
+        val excluded = listOf("Film.2160p.WEB-DL.DV.HEVC-VisionXpert", "Film.1080p.BluRay.x264-RARBG",
+            "Film.1080p.WEB-DL.DUAL-ZigZag", "Film.2160p.WEB-DL.DV.HDR.HEVC-VISIONPLUSHDR-X.mkv").map(::candidate)
+        val alternatives = (1..5).map { candidate("Film.$it.1080p.WEB-DL-NTb") }
+        for (preset in listOf(StreamRankingPreset.BALANCED, StreamRankingPreset.BEST_QUALITY,
+            StreamRankingPreset.SMALLER_FILES, StreamRankingPreset.HD_SDR)) {
+            val engine = StreamRankingEngine(StreamRankingPresets.profile(preset))
+            val kept = engine.rank(alternatives + excluded).map { it.candidate }
+            assertTrue(excluded.none { it in kept })
+            assertEquals(5, kept.size)
+            assertEquals(excluded.size + 4, engine.rank(alternatives.take(4) + excluded).size)
+        }
+        assertTrue(StreamRankingPresets.trashExcludedConditions.all { it.value.length <= 512 })
+        assertTrue(StreamRankingPresets.trashExcludedConditions.size <= 8)
+    }
+
     @Test fun `explicit language metadata works without a filename language tag`() {
         val facts = StreamRankingFacts.parse("Film.1080p.WEB-DL-NTb").copy(knownLanguages = setOf("en"))
         assertEquals(setOf("en"), facts.languages)

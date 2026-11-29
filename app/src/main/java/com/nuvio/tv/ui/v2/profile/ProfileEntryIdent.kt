@@ -18,6 +18,8 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameMillis
@@ -46,6 +48,8 @@ import com.nuvio.tv.ui.components.BrandWordmark
 import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.atomic.AtomicReference
@@ -103,7 +107,35 @@ object EntryIdentPolicy {
     fun fadeInLeftMs(sinceStartMs: Long): Long =
         ((ArcStartHandoff.CrossfadeSeconds * 1000f).toLong() + FadeInSpareMs - sinceStartMs).coerceAtLeast(0L)
     private const val FadeInSpareMs = 50L
+
+    /** A profile's own opening is waited for this long after a pick, while the entrance is still being prepared. */
+    const val OpeningWaitMs = 500L
 }
+
+/**
+ * Holds the entrance's first frame until its sound is known, so the sound starts with that frame and its strike
+ * lands with the picture's. Opened on the main thread, asked and told on the intro's own thread.
+ */
+class EntryStartGate {
+    private val sound = AtomicReference<(() -> Unit)?>(null)
+    @Volatile var isOpen = false
+        private set
+
+    /** [play] starts the sound, or is null for a silent entrance. */
+    fun open(play: (() -> Unit)?) { sound.set(play); isOpen = true }
+    fun firstFrame() { sound.get()?.invoke() }
+    fun silence() { sound.set(null) }
+}
+
+/**
+ * The picked profile's themed opening once its settings have arrived, read after they did. Null, the usual
+ * entrance, when they have not arrived within [capMs].
+ */
+internal suspend fun <T : Any> openingOnceSettled(
+    settled: Flow<Boolean>,
+    capMs: Long = EntryIdentPolicy.OpeningWaitMs,
+    themed: suspend () -> T?
+): T? = if (withTimeoutOrNull(capMs) { settled.first { it } } == true) themed() else null
 
 /** Fades the still mark out on the frame clock; the animator duration scale can shorten the fade but never stretch it. */
 internal suspend fun fadeOutOnFrameClock(onOpacity: (Float) -> Unit) {
@@ -180,40 +212,46 @@ fun ProfileEntryIdent(
     state: ProfileEntryState,
     soundEnabled: Boolean = false,
     startPicture: StartPicture? = null,
+    /** False while the picked profile's own settings are still on their way; [themedSound] is read once true. */
+    openingSettled: Boolean = true,
+    themedSound: suspend () -> android.net.Uri? = { null },
     onReturnToProfiles: () -> Unit
 ) {
     val context = LocalContext.current
     val handoff = remember { startPicture?.showing == true }
     var opacity by remember { mutableFloatStateOf(1f) }
     var sound by remember { mutableStateOf<ArcIntroSound?>(null) }
-    // Read by the intro thread, which starts the sound with the first frame it draws.
-    val soundForFrame = remember { AtomicReference<ArcIntroSound?>(null) }
+    // The intro thread starts the sound with the first frame it draws, and draws none before the sound is known.
+    val startGate = remember { EntryStartGate() }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val settledNow by rememberUpdatedState(openingSettled)
+    val themedNow by rememberUpdatedState(themedSound)
+    var surface by remember { mutableStateOf<ArcIgnitionView?>(null) }
+    var started by remember { mutableStateOf(false) }
+    var leaving by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
+        val opening = openingOnceSettled(snapshotFlow { settledNow }) { themedNow() }
         val stillIntro = runCatching {
             Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
         }.getOrDefault(false)
-        if (!soundEnabled || stillIntro) return@LaunchedEffect
+        if (!soundEnabled || stillIntro) { startGate.open(null); return@LaunchedEffect }
         // Owned by this coroutine, so leaving at any moment, even the frame it is made in, always lets it go.
-        val created = ArcIntroSound(context, lifecycle)
+        val created = ArcIntroSound(context, lifecycle, opening)
         sound = created
-        soundForFrame.set(created)
+        startGate.open(created::play)
         try {
             awaitCancellation()
         } finally {
-            soundForFrame.set(null)
+            startGate.silence()
             created.fadeOutAndRelease(ArcIntroSound.FadeMs)
         }
     }
     val shownAt = remember { SystemClock.uptimeMillis().also { StartupLatencyTrace.cold("intro_ident") } }
     fun sinceShown() = SystemClock.uptimeMillis() - shownAt
-    var leaving by remember { mutableStateOf(false) }
     var minimumComplete by remember { mutableStateOf(false) }
-    var started by remember { mutableStateOf(false) }
     var startedAt by remember { mutableStateOf(0L) }
     var failed by remember { mutableStateOf(false) }
     var backdrop by remember { mutableStateOf(true) }
-    var surface by remember { mutableStateOf<ArcIgnitionView?>(null) }
     // The theme can still settle (for example membership themes) before the first frame; never after, also while the
     // first frame's message is still on its way to the main thread.
     var startedPalette by remember { mutableStateOf<ArcPalette?>(null) }
@@ -311,8 +349,9 @@ fun ProfileEntryIdent(
                             palette = palette,
                             onStarted = { startFrom(view) },
                             onFailed = { reason -> if (surface === view) fallBack(reason) },
-                            onFirstFrame = { if (surface === view) soundForFrame.get()?.play() },
-                            handoff = handoff
+                            onFirstFrame = { if (surface === view) startGate.firstFrame() },
+                            handoff = handoff,
+                            mayStart = { startGate.isOpen }
                         )
                         view.also { it.contentDescription = description; surface = it }
                     },

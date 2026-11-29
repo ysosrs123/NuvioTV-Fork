@@ -31,6 +31,22 @@ class ReportTextTest {
         assertTrue(text, text.contains("HTTP 403") && text.contains("1.1.0-nt.12") && text.contains("state=READY"))
     }
 
+    @Test fun `quoted json keys of the secret kinds lose their values`() {
+        val line = """NET_REFUSED code=429 page=[{"error":"busy","token":"ab12","user":"paul_s","device_id":"x9","api_key":12345,"x-mb-token":"q\"w"}]"""
+        val out = ReportText.redact(line)
+        assertFalse(out, "ab12" in out || "paul_s" in out || "x9" in out || "12345" in out || "q\\" in out)
+        assertTrue(out, "\"error\":\"busy\"" in out)
+        assertTrue(out, "\"token\":\"[redacted]\"" in out && "\"api_key\":\"[redacted]\"" in out)
+    }
+
+    @Test fun `a nested account object and pin, otp and signature keys lose their values`() {
+        val out = ReportText.redact("""page=[{"account":{"name":"paul_s","id":77},"pin":"1234","otp":998877,"signature":"c2lnbg","ok":true}]""")
+        assertFalse(out, "paul_s" in out || "1234" in out || "998877" in out || "c2lnbg" in out || "77" in out)
+        assertTrue(out, "\"account\":\"[redacted]\"" in out && "\"ok\":true" in out)
+        val arcLine = "LINK_LOOKUP forget host=node pin=on otp=off signature=v2"
+        assertTrue(ReportText.redact(arcLine).contains("pin=on otp=off signature=v2"))
+    }
+
     @Test fun `raw log lines keep the host and path shape but lose the secret parts`() {
         val line = ReportText.rawLine("LINK_SELECTED https://api.torbox.app/v1/api/torrents/requestdl?token=abcd1234efgh5678 Bearer xyz987654321", 2000)!!
         assertFalse(line, line.contains("abcd1234efgh5678") || line.contains("xyz987654321"))

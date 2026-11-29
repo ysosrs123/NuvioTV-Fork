@@ -10,6 +10,7 @@ import android.system.Os
 import android.system.OsConstants
 import androidx.annotation.RequiresApi
 import com.nuvio.tv.core.player.MemoryPressure
+import com.nuvio.tv.core.player.thumbnail.FilmFrameCadence
 import com.nuvio.tv.data.repository.ReportText
 import java.io.FileInputStream
 import java.util.concurrent.Executor
@@ -125,6 +126,7 @@ internal object PlaybackRecorder {
     private var watchedMs = 0L
     private var lastWatchedAtMs = 0L
 
+    private val audioAdvance = AudioAdvanceWatch()
     private val jumps = ClockJumpQueue()
     private val frameBuckets = FrameBucketCounter()
     private val frameLead = FrameLeadTracker()
@@ -183,9 +185,11 @@ internal object PlaybackRecorder {
         lastWriteStalls = RECORDER_UNKNOWN
         lastHolds = RECORDER_UNKNOWN
         lastCorrections = RECORDER_UNKNOWN
+        audioAdvance.reset()
         watchedMs = 0L
         lastWatchedAtMs = 0L
         frameLead.reset()
+        frameBuckets.restart()
         syncEnabled(isEnabled)
     }
 
@@ -196,8 +200,8 @@ internal object PlaybackRecorder {
         return recorderKeptMinutes(held.coveredMsWithin(now - beganAtMs))
     }
 
-    fun end() {
-        stopListening()
+    fun end(offMain: Boolean = false) {
+        stopListening(offMain)
         lastEngine = 0
         mpvPlaying = null
         mpvStalled = false
@@ -221,6 +225,9 @@ internal object PlaybackRecorder {
     }
 
     val isRecording: Boolean get() = recordingOn
+
+    /** Whether an event written now is kept, so costly details can be skipped when it is not. */
+    val keepsEvents: Boolean get() = enabled || recordingOn
 
     fun recordingElapsedMs(): Long {
         val run = synchronized(lock) { recording } ?: return 0L
@@ -285,9 +292,18 @@ internal object PlaybackRecorder {
 
     fun frameLeadUs(totalUs: Long, count: Int): Int = frameLead.update(totalUs, count)
 
-    /** Called for each rendered frame while a recording runs; folds the gap into a count. */
-    fun onFrame() {
-        frameBuckets.onFrame(System.nanoTime())
+    /** Called for each rendered frame; folds the gap into a count for the next sample. */
+    fun onFrame(releaseTimeNs: Long = 0L) {
+        val now = System.nanoTime()
+        FilmFrameCadence.counter.onFrame(now, releaseTimeNs)
+        if (!enabled && !recordingOn) return
+        frameBuckets.onFrame(now)
+    }
+
+    /** A new player starts drawing: its first frame has no gap to the last one of the player before. */
+    fun playerAttached() {
+        FilmFrameCadence.counter.drain()
+        frameBuckets.restart()
     }
 
     /** A subtitle change reached the screen; [picture] for picture subtitles such as PGS. */
@@ -323,6 +339,9 @@ internal object PlaybackRecorder {
         noteUnderruns(audioUnderruns, extras.audioQueueMs)
         if (!busy.compareAndSet(false, true)) return
         val now = SystemClock.elapsedRealtime()
+        if (enabled || recordingOn) {
+            audioAdvance.update(now, playing, extras.audioPositionMs)?.let { event(RecorderEvent.AUDIO_ADVANCING, it) }
+        }
         if (playing && lastWatchedAtMs != 0L && now - lastWatchedAtMs in 1L..LONGEST_WATCHED_GAP_MS) {
             watchedMs += now - lastWatchedAtMs
         }
@@ -413,11 +432,12 @@ internal object PlaybackRecorder {
     }
 
     fun event(kind: RecorderEvent, detail: String = "") {
+        if (restartsFrameGap(kind)) frameBuckets.restart()
         eventAt(kind, detail, System.currentTimeMillis(), lastPositionMs)
     }
 
     private fun eventAt(kind: RecorderEvent, detail: String, wallMs: Long, positionMs: Long) {
-        if (!enabled && !recordingOn) return
+        if (!keepsEvents) return
         val line = ReportText.withoutServerNames(detail)
         val now = SystemClock.elapsedRealtime()
         synchronized(lock) {
@@ -429,6 +449,7 @@ internal object PlaybackRecorder {
 
     /** Holding the seek button sends one seek per step; those become one line. */
     fun seek(fromMs: Long, toMs: Long) {
+        frameBuckets.restart()
         if (!enabled && !recordingOn) return
         val now = SystemClock.elapsedRealtime()
         val wall = System.currentTimeMillis()
@@ -512,7 +533,7 @@ internal object PlaybackRecorder {
     private fun startListening() {
         val context = appContext ?: return
         synchronized(lock) {
-            if (samples == null) samples = SampleRing()
+            if (samples == null) samples = liveSampleRing()
             if (events == null) events = EventRing()
         }
         listening = true
@@ -522,14 +543,14 @@ internal object PlaybackRecorder {
         PlaybackOutputWatch.start(context)
     }
 
-    private fun stopListening() {
+    private fun stopListening(offMain: Boolean = false) {
         if (!listening) return
         listening = false
         lastNetwork = null
         MemoryPressure.removeListener(trimListener)
         PlaybackOutputWatch.stop()
         val context = appContext
-        if (context != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) runCatching { unregisterThermal(context) }
+        if (context != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) runCatching { unregisterThermal(context, offMain) }
         thermalStatus = RECORDER_UNKNOWN
     }
 
@@ -542,10 +563,11 @@ internal object PlaybackRecorder {
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)
-    private fun unregisterThermal(context: Context) {
+    private fun unregisterThermal(context: Context, offMain: Boolean) {
         val listener = thermalListener as? PowerManager.OnThermalStatusChangedListener ?: return
         thermalListener = null
-        context.getSystemService(PowerManager::class.java)?.removeThermalStatusListener(listener)
+        val remove = { context.getSystemService(PowerManager::class.java)?.removeThermalStatusListener(listener); Unit }
+        if (offMain) com.nuvio.tv.core.player.ExitSideWork.post("thermal listener", remove) else remove()
     }
 
     private fun collectPending() {
@@ -571,6 +593,8 @@ internal object PlaybackRecorder {
         val gcMs = runtimeStat("art.gc.gc-time")
         val gcBlockingMs = runtimeStat("art.gc.blocking-gc-time")
         val extras = pendingExtras
+        frameBuckets.drainInto(bucketScratch)
+        val buckets = bucketScratch.takeIf { pendingFramesTimed }
         synchronized(lock) {
             samples?.add(
                 timeMs = now,
@@ -611,10 +635,10 @@ internal object PlaybackRecorder {
                 videoPath = extras.videoPath,
                 pictureHolds = extras.pictureHolds,
                 clockCorrections = extras.clockCorrections,
-                pictureOffsetMs = extras.pictureOffsetMs
+                pictureOffsetMs = extras.pictureOffsetMs,
+                frameBuckets = buckets
             )
             recording?.let { current ->
-                frameBuckets.drainInto(bucketScratch)
                 current.samples.add(
                     timeMs = now,
                     readyAheadMs = pendingReadyAheadMs,
@@ -655,7 +679,7 @@ internal object PlaybackRecorder {
                     pictureHolds = extras.pictureHolds,
                     clockCorrections = extras.clockCorrections,
                     pictureOffsetMs = extras.pictureOffsetMs,
-                    frameBuckets = bucketScratch.takeIf { pendingFramesTimed }
+                    frameBuckets = buckets
                 )
             }
         }

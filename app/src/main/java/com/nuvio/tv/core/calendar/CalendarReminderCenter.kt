@@ -110,7 +110,6 @@ class CalendarReminderCenter internal constructor(
     private var cornerJob: Job? = null
     private var cornerIds = 0L
     private var lastSettledAtMs: Long? = null
-    private var backgroundedSinceSettled = false
     private var announcedProfile: Int? = null
 
     /** Home reports whether its content is showing and its page is in front. */
@@ -146,7 +145,6 @@ class CalendarReminderCenter internal constructor(
         scope.launch {
             appVisible.value = visible
             if (!visible) {
-                backgroundedSinceSettled = true
                 _corner.value = null
             } else if (lastSettledAtMs != null) {
                 maybeScheduleSettledRefresh()
@@ -242,7 +240,7 @@ class CalendarReminderCenter internal constructor(
 
     private fun maybeScheduleSettledRefresh() {
         if (settledJob?.isActive == true) return
-        if (!calendarSettledRefreshDue(lastSettledAtMs, backgroundedSinceSettled, elapsedMs())) return
+        if (!calendarSettledRefreshDue(lastSettledAtMs, elapsedMs())) return
         settledJob = scope.launch {
             while (true) {
                 appVisible.first { it }
@@ -251,7 +249,6 @@ class CalendarReminderCenter internal constructor(
                 if (!data.playbackActive.value && appVisible.value) break
             }
             lastSettledAtMs = elapsedMs()
-            backgroundedSinceSettled = false
             data.requestSettledRefresh()
             startScheduler()
         }

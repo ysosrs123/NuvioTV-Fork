@@ -4,7 +4,10 @@ import android.content.Context
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import org.json.JSONArray
@@ -31,6 +34,7 @@ object FormatCheckStore {
 
     fun results(context: Context): Flow<SavedFormatCheck?> =
         context.formatCheckDataStore.data.map { prefs -> prefs[resultsKey]?.let(::decodeResults) }
+            .distinctUntilChanged().flowOn(Dispatchers.Default)
 
     fun rules(context: Context): Flow<Map<FormatFamily, StreamAction>> =
         context.formatCheckDataStore.data.map { prefs -> prefs[rulesKey]?.let(::decodeRules).orEmpty() }

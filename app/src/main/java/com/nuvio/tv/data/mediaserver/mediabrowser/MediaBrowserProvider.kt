@@ -391,6 +391,13 @@ internal abstract class MediaBrowserProvider(
     override suspend fun externalIds(session: ServerSession, itemId: String): TrackingExternalIds =
         item(session, itemId, "ProviderIds").externalIds()
 
+    override suspend fun titleExternalIds(session: ServerSession, itemId: String): TrackingExternalIds {
+        val item = item(session, itemId, "ProviderIds")
+        val seriesId = item.seriesId?.takeIf { item.type.equals("Episode", ignoreCase = true) && it.isNotBlank() }
+            ?: return item.externalIds()
+        return externalIds(session, seriesId)
+    }
+
     override suspend fun details(session: ServerSession, itemId: String): ServerItemDetails {
         val item = item(session, itemId, DETAIL_FIELDS)
         val episodes = if (item.mediaKind() == ServerMediaKind.SERIES) {

@@ -16,6 +16,16 @@ class ArcMainWatchdogTest {
         assertEquals(stalls, ArcMainWatchdog.parse(ArcMainWatchdog.format(stalls)))
     }
 
+    @Test fun theThreadLinesReadBackAndFollowTheFrames() {
+        val threads = listOf("screen thread state=BLOCKED waits for a lock in a.b.c(SourceFile:1)", ArcStuckWaits.HEADER, "\"w\" RUNNABLE", "  at com.nuvio.X.y(X.kt:3)")
+        val withThreads = stall(1_000L, 2_500L).copy(threads = threads)
+        assertEquals(listOf(withThreads), ArcMainWatchdog.parse(ArcMainWatchdog.format(listOf(withThreads))))
+        val dir = Files.createTempDirectory("stalls-threads").toFile()
+        val file = File(dir, "current.txt").apply { writeText(ArcMainWatchdog.format(listOf(withThreads))) }
+        val lines = ArcMainWatchdog.linesFor(listOf(file), exitMs = 2_000L)!!
+        assertEquals(threads, lines.subList(3, 7))
+    }
+
     @Test fun onlyTheWorstThreeAreKeptAndAStallReplacesItsEarlierCapture() {
         val kept = mutableListOf<ArcMainWatchdog.Stall>()
         ArcMainWatchdog.keep(kept, stall(1L, 2_000L))

@@ -11,6 +11,8 @@ interface ServerPersistence {
     fun read(profileId: Int): String?
     fun write(profileId: Int, value: String?)
     fun clear()
+    /** A list is saved for [profileId], even when [read] cannot open it right now. */
+    fun stored(profileId: Int): Boolean = false
 }
 
 @Serializable
@@ -35,4 +37,5 @@ class AndroidServerPersistence @Inject constructor(
     override fun read(profileId: Int): String? = preferences.read(profileId)
     override fun write(profileId: Int, value: String?) = preferences.write(profileId, value)
     override fun clear() = preferences.clear()
+    override fun stored(profileId: Int): Boolean = preferences.contains(profileId)
 }

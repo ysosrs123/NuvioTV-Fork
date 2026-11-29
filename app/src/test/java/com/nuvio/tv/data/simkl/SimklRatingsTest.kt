@@ -53,6 +53,14 @@ class SimklRatingsTest {
     }
 
     @Test
+    fun `only titles watched on Simkl count as rateable there`() {
+        assertEquals(false, movieEntry().watchedSomething())
+        assertTrue(movieEntry().copy(status = SimklListStatus.COMPLETED).watchedSomething())
+        assertTrue(movieEntry().copy(lastWatchedAt = "2026-11-06T10:00:00Z").watchedSomething())
+        assertTrue(showEntry(SimklMediaType.SHOWS).copy(watchedEpisodesCount = 2).watchedSomething())
+    }
+
+    @Test
     fun `not found items count as failures`() {
         assertEquals(0, simklNotFoundCount("""{"added":{"movies":1},"not_found":{"movies":[],"shows":[]}}"""))
         assertEquals(1, simklNotFoundCount("""{"added":{"movies":0},"not_found":{"movies":[{"rating":11}]}}"""))

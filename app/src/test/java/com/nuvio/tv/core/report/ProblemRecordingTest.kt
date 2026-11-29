@@ -2,6 +2,7 @@ package com.nuvio.tv.core.report
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -40,6 +41,28 @@ class ProblemRecordingTest {
         val out = IntArray(FRAME_BUCKET_COUNT)
         counter.drainInto(out)
         assertEquals(0, out.sum())
+    }
+
+    @Test fun `a pause, a seek or a new player does not count the wait as a frame gap`() {
+        assertTrue(restartsFrameGap(RecorderEvent.PAUSE))
+        assertTrue(restartsFrameGap(RecorderEvent.SEEK))
+        assertTrue(restartsFrameGap(RecorderEvent.OPEN))
+        assertFalse(restartsFrameGap(RecorderEvent.PLAY))
+        assertFalse(restartsFrameGap(RecorderEvent.DROPPED))
+        val counter = FrameBucketCounter()
+        var now = 1_000_000_000L
+        counter.onFrame(now)
+        repeat(2) { now += 16_000_000L; counter.onFrame(now) }
+        for (kind in listOf(RecorderEvent.PAUSE, RecorderEvent.SEEK, RecorderEvent.OPEN)) {
+            if (restartsFrameGap(kind)) counter.restart()
+            now += 3_000_000_000L
+            counter.onFrame(now)
+            now += 16_000_000L
+            counter.onFrame(now)
+        }
+        val out = IntArray(FRAME_BUCKET_COUNT)
+        counter.drainInto(out)
+        assertArrayEquals(intArrayOf(5, 0, 0, 0, 0, 0), out)
     }
 
     @Test fun `marks keep their order and times and stop at the limit without losing earlier ones`() {

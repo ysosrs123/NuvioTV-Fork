@@ -60,6 +60,10 @@ object DeviceAssessmentEngine {
     // reward deeper buffers.
     private const val STABILITY_STALL_COV = 0.25
 
+    /** The disk cache earns its storage writes only when the last stream stalled or the link wobbled. */
+    internal fun vodCacheNeeded(rebufferCount: Int, stabilityCoV: Double?): Boolean =
+        rebufferCount > 0 || (stabilityCoV != null && stabilityCoV > STABILITY_STALL_COV)
+
     // Max-buffer recommendation cap, seconds.
     private const val MAX_BUFFER_CAP_S = 120
 
@@ -416,6 +420,41 @@ object DeviceAssessmentEngine {
             changeNeeded = AssessmentBufferRules.allowLargeChange(totalRamBytes, settings.allowLargeTargetBuffer) != null
         )
 
+        HeavySetup.latest()?.let { counts ->
+            val heavy = HeavySetup.check(counts, totalRamBytes / (1024L * 1024L))
+            val countsText = s(R.string.assessment_value_addon_counts, counts.addons, counts.catalogues)
+            items += AssessmentItem(
+                key = "addon_load",
+                title = s(R.string.assessment_item_addon_load),
+                currentValue = countsText,
+                recommendedValue = if (heavy.heavy) s(R.string.assessment_value_use_fewer) else countsText,
+                grounds = if (!heavy.heavy) {
+                    s(R.string.assessment_grounds_addon_load_fine)
+                } else buildString {
+                    if (HeavySetup.Reason.CATALOGUES in heavy.reasons) {
+                        append(
+                            if (heavy.ceiling == HeavySetup.Ceiling.APP) {
+                                s(R.string.assessment_grounds_addon_load_catalogues_app, groupedNumber(counts.catalogues))
+                            } else {
+                                s(R.string.assessment_grounds_addon_load_catalogues, groupedNumber(counts.catalogues), ramLabel)
+                            }
+                        )
+                    }
+                    if (HeavySetup.Reason.STREAM_ADDONS in heavy.reasons) {
+                        if (isNotEmpty()) append('\n')
+                        append(s(R.string.assessment_grounds_addon_load_streams, counts.streamAddons, ramLabel))
+                    }
+                },
+                tier = AssessmentTier.CALCULATED,
+                changeNeeded = heavy.heavy,
+                memoryStatus = when {
+                    heavy.veryHeavy -> MemoryUsageStatus.DANGER
+                    heavy.heavy -> MemoryUsageStatus.WARNING
+                    else -> null
+                }
+            )
+        }
+
         // Max buffer: the seconds the automatic size can hold at this title's bitrate.
         val recTargetMb = autoBufferMb
         val capacityS = AssessmentBufferRules.capacitySeconds(autoBufferMb, bitrateMbps)
@@ -460,16 +499,32 @@ object DeviceAssessmentEngine {
             settings.vodCacheSizeMode == VodCacheSizeMode.AUTO -> s(R.string.assessment_value_auto)
             else -> s(R.string.assessment_unit_mb, settings.vodCacheSizeMb)
         }
-        if (autoBytes > 0L) {
+        val cacheHelps = vodCacheNeeded(diagnostics.rebufferCount, sweep?.stabilityCoV)
+        if (autoBytes > 0L && cacheHelps) {
             items += AssessmentItem(
                 key = "vod_cache",
                 title = s(R.string.assessment_item_vod_cache),
                 currentValue = vodCurrent,
                 recommendedValue = s(R.string.assessment_value_on_auto, formatBytes(autoBytes)),
-                grounds = s(R.string.assessment_grounds_vod_auto, formatBytes(autoBytes)),
+                grounds = s(R.string.assessment_grounds_vod_auto, formatBytes(autoBytes)) + "\n" +
+                    s(R.string.assessment_grounds_vod_writes),
                 tier = AssessmentTier.CALCULATED,
                 changeNeeded = !settings.vodCacheEnabled ||
                     settings.vodCacheSizeMode != VodCacheSizeMode.AUTO
+            )
+        } else if (autoBytes > 0L) {
+            items += AssessmentItem(
+                key = "vod_cache",
+                title = s(R.string.assessment_item_vod_cache),
+                currentValue = vodCurrent,
+                recommendedValue = vodCurrent,
+                grounds = if (diagnostics.result == "Played" && !diagnostics.streamUrl.isNullOrBlank()) {
+                    s(R.string.assessment_grounds_vod_not_needed) + "\n" + s(R.string.assessment_grounds_vod_writes)
+                } else {
+                    s(R.string.assessment_grounds_vod_writes)
+                },
+                tier = AssessmentTier.CALCULATED,
+                changeNeeded = false
             )
         } else {
             items += AssessmentItem(
@@ -769,13 +824,13 @@ object DeviceAssessmentEngine {
             parallelChunkSizeKb = rec?.let { it.chunkMb * 1024 }?.takeIf {
                 !autoSpeedup && sweep?.errorText == null && settings.parallelChunkSizeKb != it
             },
-            vodCacheEnabled = if (autoBytes > 0L) {
-                true.takeIf { !settings.vodCacheEnabled }
-            } else {
-                false.takeIf { settings.vodCacheEnabled }
+            vodCacheEnabled = when {
+                autoBytes <= 0L -> false.takeIf { settings.vodCacheEnabled }
+                cacheHelps -> true.takeIf { !settings.vodCacheEnabled }
+                else -> null
             },
             vodCacheSizeMode = VodCacheSizeMode.AUTO.takeIf {
-                autoBytes > 0L && settings.vodCacheSizeMode != VodCacheSizeMode.AUTO
+                autoBytes > 0L && cacheHelps && settings.vodCacheSizeMode != VodCacheSizeMode.AUTO
             },
             frameRateMatchingMode = afrPlan,
             // Preference row: never written (see the res_match item above).
@@ -893,6 +948,8 @@ object DeviceAssessmentEngine {
                 }
             }
     }
+
+    private fun groupedNumber(value: Int): String = java.text.NumberFormat.getIntegerInstance().format(value)
 
     private fun resolutionsLabel(display: DisplayCapabilities.Snapshot): String =
         display.supportedModes

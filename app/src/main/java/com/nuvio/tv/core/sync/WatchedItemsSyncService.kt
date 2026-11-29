@@ -253,6 +253,30 @@ class WatchedItemsSyncService @Inject constructor(
         }
     }
 
+    private class SnapshotMark(val userId: String?, val generation: WatchedItemsGeneration)
+
+    private val snapshotGenerations = ConcurrentHashMap<Int, SnapshotMark>()
+
+    /**
+     * A full snapshot only when the watched list was cleared or replaced, or the account changed, since the last one
+     * this app run applied;
+     * otherwise the next delta sync keeps it current.
+     */
+    suspend fun syncSnapshotFromRemoteUnlessCurrent(
+        profileId: Int = profileManager.activeProfileId.value
+    ): Result<WatchedItemsRemoteSyncResult> = withContext(Dispatchers.IO) {
+        val generation = watchedItemsPreferences.captureGeneration(profileId)
+        deltaSyncMutex.withLock {
+            val mark = snapshotGenerations[profileId]
+            if (mark != null && mark.userId != null && mark.userId == authManager.currentUserId && mark.generation.sameAs(generation)) {
+                Log.d(TAG, "syncSnapshotFromRemote: list unchanged since this run's snapshot for profile $profileId")
+                Result.success(WatchedItemsRemoteSyncResult(0, 0, usedSnapshot = false, preservedLocalItems = false))
+            } else {
+                syncSnapshotFromRemoteLocked(profileId, generation)
+            }
+        }
+    }
+
     private suspend fun syncSnapshotFromRemoteLocked(
         profileId: Int,
         generation: WatchedItemsGeneration
@@ -403,6 +427,7 @@ class WatchedItemsSyncService @Inject constructor(
         if (resetDeltaState) {
             watchedItemsPreferences.setDeltaState(0L, initialized = false, profileId = profileId, generation = generation)
         }
+        snapshotGenerations[profileId] = SnapshotMark(authManager.currentUserId, generation)
         val finalLocalCount = watchedItemsPreferences.getAllItems(profileId, generation).size
         Log.d(TAG, "pullSnapshotFromRemote: applied ${remoteWatchedItems.size} snapshot items for profile $profileId finalLocalCount=$finalLocalCount preservedLocal=$hadUnsyncedItems resetDeltaState=$resetDeltaState")
         return WatchedItemsRemoteSyncResult(

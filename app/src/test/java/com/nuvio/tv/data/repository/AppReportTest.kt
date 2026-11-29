@@ -104,6 +104,16 @@ class AppReportTest {
         ArcSlowFrames.clear()
     }
 
+    @Test fun `slow frames use the route name without its arguments`() {
+        ArcSlowFrames.clear()
+        ArcSlowFrames.note(60, "detail/{itemId}/{itemType}?addonBaseUrl={addonBaseUrl}", 0L)
+        ArcSlowFrames.note(70, "?x=1", 1_000L)
+        val lines = ArcSlowFrames.lines()
+        assertTrue(lines[0].endsWith(" detail/{itemId}/{itemType}: 1 slow frames, 0 over 100 ms, worst 60 ms"))
+        assertTrue(lines[1].endsWith(" unknown: 1 slow frames, 0 over 100 ms, worst 70 ms"))
+        ArcSlowFrames.clear()
+    }
+
     @Test fun `the slow frame list keeps only its newest minutes`() {
         ArcSlowFrames.clear()
         repeat(60) { ArcSlowFrames.note(60, "home", it * 60_000L) }
