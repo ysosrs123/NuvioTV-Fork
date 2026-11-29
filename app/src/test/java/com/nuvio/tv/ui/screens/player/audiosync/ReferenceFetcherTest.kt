@@ -112,6 +112,39 @@ class ReferenceFetcherTest {
     }
 
     @Test
+    fun aFailedDownloadTellsWhoeverAskedToKnow() {
+        val executor = ManualExecutor()
+        val fetcher = fetcher(executor, executor) { emptyList() }
+        val events = mutableListOf<String>()
+        fetcher.fetch("gone", onFailed = { events += "failed" }) { events += "ready" }
+        fetcher.fetch("gone", onReady = { events += "ready" })
+
+        executor.runAll()
+        assertEquals(listOf("failed"), events)
+
+        // Asking again for a file known to have failed is answered at once.
+        fetcher.fetch("gone", onFailed = { events += "failed again" }) { events += "ready" }
+        assertEquals(listOf("failed", "failed again"), events)
+    }
+
+    @Test
+    fun aFailureIsOnlyReportedOnceNoCopyIsStillDownloading() {
+        val busy = ManualExecutor()
+        val urgent = ManualExecutor()
+        var attempt = 0
+        val fetcher = fetcher(busy, urgent) { if (attempt++ == 0) emptyList() else listOf("cue") }
+        val events = mutableListOf<String>()
+        fetcher.fetch("english", onFailed = { events += "failed" }) { events += "pool" }
+        fetcher.fetch("english", urgent = true, onFailed = { events += "failed" }) { events += "recognition" }
+
+        busy.runAll()
+        assertTrue(events.isEmpty())
+        urgent.runAll()
+
+        assertEquals(listOf("pool", "recognition"), events)
+    }
+
+    @Test
     fun aShutDownExecutorDoesNotThrow() {
         val rejecting = Executor { throw RejectedExecutionException("shut down") }
         val fetcher = fetcher(rejecting, rejecting) { listOf("cue") }

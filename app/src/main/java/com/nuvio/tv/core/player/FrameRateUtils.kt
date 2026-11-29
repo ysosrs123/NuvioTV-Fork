@@ -905,6 +905,48 @@ object FrameRateUtils {
     internal fun restoreNeedsWrite(displayModeId: Int, requestedModeId: Int, targetModeId: Int): Boolean =
         displayModeId != targetModeId || (requestedModeId != 0 && requestedModeId != targetModeId)
 
+    /**
+     * Leaving the player: the mode goes back once the film's video decoder has been released (it is released off the
+     * player thread, see VideoCodecReleaseGate), so on the AM9 the decoder closes before the HDMI mode changes, as when
+     * it was released in place. The wait is off the screen thread and at most [RESTORE_AFTER_DECODER_WAIT_MS]. A
+     * mode another film asked for in the meantime is left alone.
+     */
+    fun restoreOriginalDisplayModeAfterVideoRelease(
+        activity: Activity,
+        gate: VideoCodecReleaseGate = VideoCodecReleaseGate.shared
+    ) {
+        if (gate.pendingCount() == 0) {
+            Log.i(TAG, "AFR_RESTORE: order=decoder_released_first waitMs=0")
+            restoreOriginalDisplayMode(activity)
+            return
+        }
+        val askedAt = lastSwitchRequestedAtElapsed
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        Thread({
+            val startedAt = android.os.SystemClock.elapsedRealtime()
+            val released = gate.awaitPending(RESTORE_AFTER_DECODER_WAIT_MS, who = "afr")
+            val waitedMs = android.os.SystemClock.elapsedRealtime() - startedAt
+            main.post {
+                if (!restoreStillWanted(askedAt, lastSwitchRequestedAtElapsed, activity.isFinishing || activity.isDestroyed)) {
+                    Log.i(TAG, "AFR_RESTORE: skipped, another film asked for a mode waitMs=$waitedMs")
+                    return@post
+                }
+                Log.i(
+                    TAG,
+                    "AFR_RESTORE: order=${if (released) "decoder_released_first" else "decoder_still_releasing"} " +
+                        "waitMs=$waitedMs"
+                )
+                restoreOriginalDisplayMode(activity)
+            }
+        }, "AfrRestoreWait").apply { isDaemon = true }.start()
+    }
+
+    /** A delayed restore runs only when no film asked for a mode since and the activity is still there. */
+    internal fun restoreStillWanted(askedAtSchedule: Long, askedNow: Long, activityGone: Boolean): Boolean =
+        !activityGone && askedNow == askedAtSchedule
+
+    private const val RESTORE_AFTER_DECODER_WAIT_MS = 500L
+
     fun restoreOriginalDisplayMode(activity: Activity): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return false
         DisplayRefreshMeter.clear()

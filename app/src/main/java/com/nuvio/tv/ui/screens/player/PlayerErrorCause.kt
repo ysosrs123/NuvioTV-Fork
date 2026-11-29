@@ -36,56 +36,116 @@ data class PlayerErrorCard(
     val facts: String?,
     val fromWatchdog: Boolean = false,
     val sendAllowed: Boolean = true,
+    val httpStatus: Int? = null,
+    /** What the Send rule had counted when it decided, for the report. */
+    val counted: String? = null,
 )
 
 /**
  * Failures Arc has proven come from the source get no report: a report can't fix them. Once the same failure has
- * followed the viewer across [SEND_AFTER_SOURCES] different sources in a row, sending is allowed again.
+ * followed the viewer across [SEND_AFTER_SOURCES] different sources in a row on one title, sending is allowed again.
+ * A source is an add-on, however many of its links fail; a link with no add-on behind it counts on its own.
+ * [SEND_AFTER_LINKS] different links on one title bring it back too, for a viewer whose links all come from one add-on.
  */
 internal class OutsideFailureStreak {
     private var cause: PlayerErrorCause? = null
+    private var title: String? = null
     private val sources = LinkedHashSet<String>()
+    private val links = LinkedHashSet<String>()
 
     @Synchronized
-    fun record(cause: PlayerErrorCause, sourceKey: String?): Boolean {
-        if (cause != this.cause) {
+    fun record(cause: PlayerErrorCause, sourceKey: String?, title: String? = null, link: String? = sourceKey): Boolean =
+        count(cause, sourceKey, title, link).sendBack
+
+    @Synchronized
+    fun count(cause: PlayerErrorCause, sourceKey: String?, title: String? = null, link: String? = sourceKey): Counted {
+        if (cause != this.cause || title != this.title) {
             this.cause = cause
+            this.title = title
             sources.clear()
+            links.clear()
         }
         sources.add(sourceKey.orEmpty())
-        return sources.size >= SEND_AFTER_SOURCES
+        links.add(link.orEmpty())
+        return Counted(links = links.size, sources = sources.size)
     }
 
     @Synchronized
     fun reset() {
         cause = null
+        title = null
         sources.clear()
+        links.clear()
+    }
+
+    /** How many different links and sources the same failure has hit in a row. [sendBack] is the one place that decides. */
+    data class Counted(val links: Int, val sources: Int) {
+        val sendBack: Boolean get() = sources >= SEND_AFTER_SOURCES || links >= SEND_AFTER_LINKS
+        val forReport: String get() = "links=$links sources=$sources"
     }
 
     companion object {
         const val SEND_AFTER_SOURCES = 3
+        const val SEND_AFTER_LINKS = 5
         val shared = OutsideFailureStreak()
 
-        fun blocksSend(cause: PlayerErrorCause): Boolean = when (cause) {
+        /**
+         * A server fault (5xx) names its cause but keeps Send: Arc should have moved on by itself. A 428 keeps it
+         * too: the server asks for something in the request, which Arc cannot rule out as its own. So does a 400,
+         * which only has a card for a link that ran out in a pause: Arc could have asked for a fresh link.
+         */
+        fun blocksSend(cause: PlayerErrorCause, httpStatus: Int? = null): Boolean = when (cause) {
             PlayerErrorCause.ProviderNotice,
-            PlayerErrorCause.ServerRefused,
             PlayerErrorCause.Limit,
             PlayerErrorCause.ServerUnreachable -> true
+            PlayerErrorCause.ServerRefused ->
+                httpStatus == null || (httpStatus !in 500..599 && httpStatus != 428 && httpStatus != 400)
             else -> false
+        }
+
+        fun sourceKey(addonName: String?, link: String?): String {
+            val addon = addonName?.trim()?.lowercase(Locale.ROOT).orEmpty()
+            return if (addon.isNotEmpty()) "addon:$addon" else "link:${link.orEmpty()}"
         }
     }
 }
 
-internal fun PlayerErrorCard.applySendRule(sourceKey: String?, streak: OutsideFailureStreak): PlayerErrorCard =
-    if (!OutsideFailureStreak.blocksSend(cause)) this else copy(sendAllowed = streak.record(cause, sourceKey))
+internal fun PlayerErrorCard.blocksSend(): Boolean = OutsideFailureStreak.blocksSend(cause, httpStatus)
+
+internal fun PlayerErrorCard.applySendRule(
+    sourceKey: String?,
+    streak: OutsideFailureStreak,
+    title: String? = null,
+    link: String? = sourceKey,
+): PlayerErrorCard {
+    if (!blocksSend()) return this
+    val counted = streak.count(cause, sourceKey, title, link)
+    return copy(sendAllowed = counted.sendBack, counted = counted.forReport)
+}
+
+/**
+ * Who a failed link counts against. Links Arc gets or makes itself (media server, live channel, its own Debrid
+ * links) have no add-on behind them, so each counts on its own.
+ */
+internal fun sendStreakKey(addonName: String?, link: String?, serverStream: Boolean, live: Boolean): String {
+    val noAddon = serverStream || live || com.nuvio.tv.core.debrid.DebridProviders.isInstantName(addonName)
+    return OutsideFailureStreak.sourceKey(addonName.takeUnless { noAddon }, link)
+}
 
 /**
  * The card a player error would have shown, held while Arc looks for another source. The error screen that search
  * ends on shows it only when it is still about the same link and the same error.
  */
-internal data class HeldFailoverCard(val sourceKey: String, val detail: String, val card: PlayerErrorCard) {
+internal data class HeldFailoverCard(
+    val sourceKey: String,
+    val detail: String,
+    val card: PlayerErrorCard,
+    val streakKey: String = sourceKey,
+    val title: String? = null,
+) {
     fun forEnd(sourceKey: String, detail: String, streak: OutsideFailureStreak): PlayerErrorCard? =
-        if (sourceKey != this.sourceKey || detail != this.detail) null else card.applySendRule(sourceKey, streak)
+        if (sourceKey != this.sourceKey || detail != this.detail) null
+        else card.applySendRule(streakKey, streak, title, link = sourceKey)
 
     /** The same card under the text the screen will show instead, as long as it is still about [from]. */
     fun shownAs(from: String, to: String): HeldFailoverCard? =
@@ -93,9 +153,16 @@ internal data class HeldFailoverCard(val sourceKey: String, val detail: String, 
 
     companion object {
         /** Each source that fails on the way counts towards bringing Send back, not only the last one. */
-        fun hold(sourceKey: String, detail: String, card: PlayerErrorCard, streak: OutsideFailureStreak): HeldFailoverCard {
-            if (OutsideFailureStreak.blocksSend(card.cause)) streak.record(card.cause, sourceKey)
-            return HeldFailoverCard(sourceKey, detail, card)
+        fun hold(
+            sourceKey: String,
+            detail: String,
+            card: PlayerErrorCard,
+            streak: OutsideFailureStreak,
+            streakKey: String = sourceKey,
+            title: String? = null,
+        ): HeldFailoverCard {
+            if (card.blocksSend()) streak.record(card.cause, streakKey, title, link = sourceKey)
+            return HeldFailoverCard(sourceKey, detail, card, streakKey, title)
         }
     }
 }
@@ -103,13 +170,42 @@ internal data class HeldFailoverCard(val sourceKey: String, val detail: String, 
 internal fun PlayerErrorCard?.matching(error: String?): PlayerErrorCard? = this?.takeIf { error != null && it.message == error }
 
 internal object PlayerErrorCauses {
-    /** Only answers that are the server's own decision; a 400 or 416 can come from Arc's own request. */
-    fun forHttpStatus(code: Int): PlayerErrorCause? = when (code) {
+    /**
+     * Only answers that are the server's own decision. A 400 or 416 can come from Arc's own request, so each needs
+     * its proof in [evidence]: a 416 to a request that asked for no range, a 400 from a link that ran out in a pause.
+     */
+    fun forHttpStatus(code: Int, evidence: RefusalEvidence = RefusalEvidence.NONE): PlayerErrorCause? = when (code) {
         429 -> PlayerErrorCause.Limit
         401, 403, 404, 410, 451 -> PlayerErrorCause.ServerRefused
         in 500..599 -> PlayerErrorCause.ServerRefused
+        428 -> PlayerErrorCause.ServerRefused.takeIf { !evidence.ownAddress }
+        416 -> PlayerErrorCause.ServerRefused.takeIf { evidence.rangeless416 }
+        400 -> PlayerErrorCause.ServerRefused.takeIf { evidence.quietLongPause }
         else -> null
     }
+
+    /** A link that played, sat paused for a long time and is refused at the next request has run out. */
+    fun ranOutInPause(code: Int, evidence: RefusalEvidence): Boolean =
+        evidence.quietLongPause && (code == 400 || code == 401 || code == 403 || code == 410)
+
+    /** The same refusals from a link that had been sending the film: Debrid and proxy links can end mid-film. */
+    fun ranOutWhilePlaying(code: Int, evidence: RefusalEvidence): Boolean =
+        evidence.answeredBefore && (code == 400 || code == 401 || code == 403 || code == 410)
+
+    /**
+     * A name the box's own resolver cannot find is the source's, whatever loaded before, only at the start and while
+     * the box is online: an offline box answers every lookup the same way. With Arc's DNS service on the lookup is
+     * Arc's. In every other case the card waits for [forLoadFailure].
+     */
+    fun nameLookupIsTheSources(
+        customDns: Boolean,
+        networkUp: Boolean,
+        firstPictureShown: Boolean,
+        ownAddress: Boolean,
+    ): Boolean = !customDns && networkUp && !firstPictureShown && !ownAddress
+
+    fun isNameNotFound(exceptionClasses: List<String>, lookupIsTheSources: Boolean): Boolean =
+        lookupIsTheSources && exceptionClasses.any { it == UNKNOWN_HOST }
 
     /**
      * Unreachable only when not a single byte came from the source, so the server cannot have been half working.
@@ -203,23 +299,44 @@ internal object PlayerErrorCauses {
     fun causeClasses(error: Throwable): List<String> =
         generateSequence(error) { it.cause.takeIf { cause -> cause !== it } }.take(8).map { it.javaClass.name }.toList()
 
+    private const val UNKNOWN_HOST = "java.net.UnknownHostException"
+
     private val UNREACHABLE = setOf(
         "java.net.ConnectException",
-        "java.net.UnknownHostException",
+        UNKNOWN_HOST,
         "java.net.NoRouteToHostException",
     )
 }
 
-internal fun httpErrorCard(context: Context, code: Int, source: String?, fromWatchdog: Boolean = false): PlayerErrorCard? {
-    val cause = PlayerErrorCauses.forHttpStatus(code) ?: return null
-    val (title, message) = when {
-        code == 429 -> R.string.player_error_card_limit_title to context.getString(R.string.player_error_card_limit)
-        code == 401 -> R.string.player_error_card_expired_title to context.getString(R.string.player_error_card_expired, code)
-        code == 404 || code == 410 -> R.string.player_error_card_gone_title to context.getString(R.string.player_error_card_gone, code)
-        code >= 500 -> R.string.player_error_card_fault_title to context.getString(R.string.player_error_card_fault, code)
-        else -> R.string.player_error_card_blocked_title to context.getString(R.string.player_error_card_blocked, code)
+internal fun httpErrorCard(
+    context: Context,
+    code: Int,
+    source: String?,
+    fromWatchdog: Boolean = false,
+    evidence: RefusalEvidence = RefusalEvidence.NONE,
+): PlayerErrorCard? {
+    val cause = PlayerErrorCauses.forHttpStatus(code, evidence) ?: return null
+    val (title, message) = when (httpCardText(code, evidence)) {
+        HttpCardText.Limit -> R.string.player_error_card_limit_title to context.getString(R.string.player_error_card_limit)
+        HttpCardText.Expired -> R.string.player_error_card_expired_title to context.getString(R.string.player_error_card_expired, code)
+        HttpCardText.Gone -> R.string.player_error_card_gone_title to context.getString(R.string.player_error_card_gone, code)
+        HttpCardText.Fault -> R.string.player_error_card_fault_title to context.getString(R.string.player_error_card_fault, code)
+        HttpCardText.Blocked -> R.string.player_error_card_blocked_title to context.getString(R.string.player_error_card_blocked, code)
     }
-    return PlayerErrorCard(cause, context.getString(title), message, PlayerErrorCauses.factsLine(source, "HTTP $code"), fromWatchdog)
+    return PlayerErrorCard(
+        cause, context.getString(title), message, PlayerErrorCauses.factsLine(source, "HTTP $code"), fromWatchdog,
+        httpStatus = code
+    )
+}
+
+internal enum class HttpCardText { Limit, Expired, Gone, Fault, Blocked }
+
+internal fun httpCardText(code: Int, evidence: RefusalEvidence = RefusalEvidence.NONE): HttpCardText = when {
+    code == 429 -> HttpCardText.Limit
+    code == 401 || PlayerErrorCauses.ranOutInPause(code, evidence) -> HttpCardText.Expired
+    code == 404 || code == 410 -> HttpCardText.Gone
+    code >= 500 || code == 416 -> HttpCardText.Fault
+    else -> HttpCardText.Blocked
 }
 
 internal fun silentServerCard(
@@ -307,8 +424,10 @@ internal fun PlaybackException.errorCard(
     lastLoadErrorClasses: List<String>,
     lastLoadErrorMs: Long?,
     bytesLoaded: Long,
+    evidence: RefusalEvidence = RefusalEvidence.NONE,
+    nameLookupIsTheSources: Boolean = false,
 ): PlayerErrorCard? {
-    findInvalidResponseCodeException()?.let { return httpErrorCard(context, it.responseCode, source) }
+    findInvalidResponseCodeException()?.let { return httpErrorCard(context, it.responseCode, source, evidence = evidence) }
     if (findCause<androidx.media3.exoplayer.source.UnrecognizedInputFormatException>() != null) {
         return PlayerErrorCard(
             PlayerErrorCause.NotVideo,
@@ -326,7 +445,11 @@ internal fun PlaybackException.errorCard(
     if (boxSaidNo && (videoRenderer || renderer?.rendererFormat == null)) {
         return boxCannotDecodeCard(context, renderer?.rendererFormat?.takeIf { videoRenderer }, source, fromWatchdog = false)
     }
-    val classes = PlayerErrorCauses.causeClasses(this) + lastLoadErrorClasses
+    val ownClasses = PlayerErrorCauses.causeClasses(this)
+    if (PlayerErrorCauses.isNameNotFound(ownClasses, nameLookupIsTheSources)) {
+        return unreachableServerCard(context, source, fromWatchdog = false)
+    }
+    val classes = ownClasses + lastLoadErrorClasses
     return when (PlayerErrorCauses.forLoadFailure(classes, bytesLoaded)) {
         PlayerErrorCause.ServerUnreachable -> unreachableServerCard(context, source, fromWatchdog = false)
         PlayerErrorCause.ServerSilent -> lastLoadErrorMs?.takeIf { it >= 1_000L }

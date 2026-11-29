@@ -829,6 +829,12 @@ object SeekThumbnails {
             const val P0_MAX_DEFERRALS = 3
             /** Small boxes, 4K coverage while playing: pause after each picture, doubled on dropped frames. */
             const val LATTICE_4K_PLAYING_PACE_MS = 4_000L
+            /** Strong boxes, 4K software decodes while playing. */
+            const val STRONG_4K_PLAYING_PACE_MS = 2_000L
+            /** Hardware decodes beside the film: a short pause, so fetches and decodes never come in a burst. */
+            const val HW_PLAYING_PACE_MS = 500L
+            /** No hardware decoder beside the film this long after the player was rebuilt. */
+            const val HW_REBUILD_HOLD_MS = 10_000L
             /** Small boxes: a read-ahead at or below this share of its budget leaves room for a 4K decode. */
             const val NATURAL_FUNDING_PERCENT = 40L
             /** Dropped frames this soon after a seek, a resume or a scrub step are not blamed on thumbnails. */
@@ -1062,6 +1068,11 @@ object SeekThumbnails {
         private var refusalQuietLogged = false
         private val decoderLanes = Array(ThumbDecodeLanes.MAX) { DecoderLane() }
         private val hwSwitch = HardwareThumbSwitch.on
+        /** Whether the last finished thumbnail came from the hardware decoder. Written by the worker. */
+        @Volatile private var lastProducedOnHardware = false
+        private val hwPlayOn = HardwarePlay.on
+        private var hwPlayWhy: String? = "not judged yet"
+        @Volatile private var hwBesideFilmHeldUntil = 0L
         /** Colour and size from the title's first software decode; hardware decodes wait for it. */
         @Volatile private var hwPlan: HardwarePlan? = null
         /** Why this title went back to software, null while the hardware path may run. */
@@ -1168,7 +1179,9 @@ object SeekThumbnails {
         fun start() {
             if (stoppedExternally) return        // stopped between creation and start
             MemoryGovernor.addTrimListener(trimListener)
-            if (fourK && !MemoryGovernor.isStrongBox) monitorJob = mainScope.launch { monitorPlayback() }
+            FilmFrameCadence.counter.drain()
+            FilmFrameCadence.counter.takeMedianLead()
+            if (fourK || hwPlayOn) monitorJob = mainScope.launch { monitorPlayback() }
             job = worker.launch {
                 try {
                     run()
@@ -1498,7 +1511,8 @@ object SeekThumbnails {
 
         /** Small boxes: while paused, for the settle target, and for coverage only while the read-ahead leaves room. */
         private fun fourKAllowed(ps: PlayerState, priority: Int = 2): Boolean {
-            if (!fourK || MemoryGovernor.isStrongBox || !ps.isPlaying) return true
+            if (!fourK || !ps.isPlaying) return true
+            if (MemoryGovernor.isStrongBox) return synchronized(pacer) { pacer.allows(settleTarget = priority == 0) }
             // Small box, 4K remux: nothing while playing (whole pictures stutter), unless they decode in strips.
             if (remux && !stripsWhilePlaying()) {
                 probeStrips()
@@ -2006,12 +2020,21 @@ object SeekThumbnails {
                 }
                 if (priority == 2 && lattice.getOrNull(latticePos) == slot) latticePos++
                 lastWorkAt = SystemClock.elapsedRealtime()
-                if (outcome == Outcome.DONE && fourK && !MemoryGovernor.isStrongBox && priority != 0 &&
-                    lastSampledPlaying) {
-                    val pace = synchronized(pacer) { pacer.paceMs }
-                    waitUnlessNewPriority(pace)
+                if (outcome == Outcome.DONE && (fourK || lastProducedOnHardware) && priority != 0 && lastSampledPlaying) {
+                    val pace = playingPaceMs()
+                    if (pace > 0L) waitUnlessNewPriority(pace)
                 }
             }
+        }
+
+        /** The pause after each thumbnail made while the film plays, for the path the last one took. */
+        private fun playingPaceMs(): Long {
+            val base = when {
+                lastProducedOnHardware -> HW_PLAYING_PACE_MS
+                !MemoryGovernor.isStrongBox -> LATTICE_4K_PLAYING_PACE_MS
+                else -> STRONG_4K_PLAYING_PACE_MS
+            }
+            return synchronized(pacer) { pacer.paceFor(base) }
         }
 
         private fun needs(st: ThumbStore, slot: Int): Boolean {
@@ -2311,7 +2334,7 @@ object SeekThumbnails {
             if (hwFirstDecodeAt == 0L) hwFirstDecodeAt = t1
             lane.hardwareSince = t1
             val bmp = try {
-                atBackgroundPriority { dec.make(au, idx.video, plan) }
+                pacedDecode { atBackgroundPriority { dec.make(au, idx.video, plan) } }
             } catch (e: HardwareThumbFailure) {
                 lane.hardwareSince = 0L
                 val miss = e.missed && lanes > 1
@@ -2440,14 +2463,33 @@ object SeekThumbnails {
             val appWhy = if (!fourKFromAppMemory) null else AppMemoryHardware.softwareBecause(hw4k, prepareStage in 1..4,
                 playerLetGo, SystemClock.elapsedRealtime() - letGoAt, { MemoryGovernor.readMeminfo()?.availableMb ?: -1L },
                 letGoAvailMb)
+            val besideFilm = phase == FetchPhase.PLAYBACK && choice != null && hardwareBesideFilm()
             val why = HardwareRoute.softwareBecause(Build.VERSION.SDK_INT, phase, v.codec, v.bitDepth,
-                v.dolbyVision?.profile, hwOff, blocked, choice != null, appWhy != null, appWhy)
+                v.dolbyVision?.profile, hwOff, blocked, choice != null, appWhy != null, appWhy, besideFilm)
             if (why == null) return choice
             if (why != hwWhyLogged && phase != FetchPhase.PLAYBACK && why != hwOff) {
                 hwWhyLogged = why
                 Log.i(DECODE_TAG, "software for this title: $why")
             }
             return null
+        }
+
+        /** Whether a hardware decoder may work beside the playing film now ([HardwarePlay]); logs each change. Worker only. */
+        private fun hardwareBesideFilm(): Boolean {
+            if (!hwPlayOn) return false
+            val why = when {
+                fourKFromAppMemory -> "4K decoder from app memory"
+                SystemClock.elapsedRealtime() < hwBesideFilmHeldUntil -> "the player was rebuilt"
+                !synchronized(pacer) { pacer.allows(settleTarget = false) } -> "the film's frames suffered"
+                else -> HardwarePlay.softwareBecause(true, MemoryGovernor.isStrongBox, poolFreeMb(), fourK,
+                    decoderLanes.any { it.hardwareOpen })
+            }
+            if (why != hwPlayWhy) {
+                hwPlayWhy = why
+                Log.i(DECODE_TAG, if (why == null) "hardware thumbnails beside the film: on, one decoder"
+                    else "hardware thumbnails beside the film: no ($why)")
+            }
+            return why == null
         }
 
         /** Decode lanes for the next keyframe: the hardware decoders' own count while they make the thumbnails. Worker only. */
@@ -2477,7 +2519,7 @@ object SeekThumbnails {
                     }
                 }
             }
-            return l.lanes
+            return if (phase() == FetchPhase.PLAYBACK) 1 else l.lanes
         }
 
         /** Free video memory, read at most twice a second. Worker only. */
@@ -2590,8 +2632,10 @@ object SeekThumbnails {
                 giveUp.decodeFailed()
                 return Outcome.FAILED
             }
+            lastProducedOnHardware = d.hardware
             if (!d.hardware) laneChange(laneCtl.onStrips(stripCount >= 2))
-            if (d.hardware) hardwareLaneChange(hwLanes?.onPicture(SystemClock.elapsedRealtime()))
+            if (d.hardware && phase() == FetchPhase.PLAYBACK) hwLanes?.countPicture()
+            else if (d.hardware) hardwareLaneChange(hwLanes?.onPicture(SystemClock.elapsedRealtime()))
             else if (!d.cold) laneChange(laneCtl.onDecode(d.decodeMs + d.renderMs, job.concurrent, laneHeld()))
             if (d.hardwareMiss) hardwareLaneChange(hwLanes?.onMiss())
             measureBars(bmp)
@@ -2650,7 +2694,10 @@ object SeekThumbnails {
 
         /** Phase ceilings, memory trims and the clock-cap hold of the decode lanes. Worker only. */
         private fun tendLanes() {
-            if (hwLanes != null && phase() == FetchPhase.PLAYBACK) closeHardwareLanes()
+            if (hwLanes != null && phase() == FetchPhase.PLAYBACK) {
+                if (!hardwareBesideFilm()) closeHardwareLanes()
+                else for (i in 1 until decoderLanes.size) decoderLanes[i].closeHardware()
+            }
             if (laneTrimRequested) {
                 laneTrimRequested = false
                 laneChange(laneCtl.onMemoryTrim())
@@ -2959,7 +3006,7 @@ object SeekThumbnails {
 
         private inline fun <T> pacedDecode(block: () -> T): T {
             // Only decodes while playing can cost playback frames.
-            if (!fourK || MemoryGovernor.isStrongBox || !sampledPlaying) return block()
+            if ((!fourK && !hwPlayOn) || !sampledPlaying) return block()
             synchronized(pacer) { pacer.decodeStarted(SystemClock.elapsedRealtime()) }
             try {
                 return block()
@@ -2983,6 +3030,11 @@ object SeekThumbnails {
                     val rebuilt = monitoredPlayer != null
                     monitoredPlayer = p
                     if (rebuilt) playerRebuiltDuringPrepare()
+                    // A rebuilt player opens its decoder again: it gets the video memory first.
+                    if (rebuilt && phase() == FetchPhase.PLAYBACK) {
+                        hwBesideFilmHeldUntil = now + HW_REBUILD_HOLD_MS
+                        closeHardwareLanes()
+                    }
                 }
                 if (p != null) {
                     val playing = p.isPlaying
@@ -3007,18 +3059,24 @@ object SeekThumbnails {
                         p.videoDecoderCounters?.let { it.ensureUpdated(); it.droppedBufferCount }
                     }.getOrNull() ?: -1
                     val stallAt = runCatching { reserveProvider()?.lastStallRealtimeMs }.getOrNull() ?: 0L
+                    val cadence = FilmFrameCadence.counter.drain()
+                    // Small boxes keep the pacing they had until this is proven on one.
+                    val uneven = playing && MemoryGovernor.isStrongBox && FilmFrameCadence.uneven(cadence[0], cadence[1])
+                    cadenceFrames += cadence[0]
+                    cadenceOff += cadence[1]
+                    if (uneven) cadenceUnevenSeconds++
                     val ticks = synchronized(pacer) {
                         listOf(
                             pacer.observeDrops(now, dropped, excluded = now < quietUntil)
+                                .let { PaceTick(it, pacer.lastNote, pacer.paceMs, pacer.levelPaceMs) },
+                            pacer.observeUneven(now, uneven, excluded = now < quietUntil)
                                 .let { PaceTick(it, pacer.lastNote, pacer.paceMs, pacer.levelPaceMs) },
                             pacer.observeStall(now, stallAt).let { PaceTick(it, pacer.lastNote, pacer.paceMs, pacer.levelPaceMs) },
                         )
                     }
                     for (t in ticks) when (t.event) {
-                        PlaybackDecodePacer.Event.SLOWER -> Log.d(TAG, "4K pace: ${t.levelPaceMs / 2000} s -> " +
-                            "${t.levelPaceMs / 1000} s (${t.note}), now ${t.paceMs / 1000} s")
-                        PlaybackDecodePacer.Event.FASTER -> Log.d(TAG, "4K pace: ${t.levelPaceMs * 2 / 1000} s -> " +
-                            "${t.levelPaceMs / 1000} s (${t.note}), now ${t.paceMs / 1000} s")
+                        PlaybackDecodePacer.Event.SLOWER, PlaybackDecodePacer.Event.FASTER ->
+                            Log.i(TAG, "4K pace ${t.event.name.lowercase()}: ${t.note}, pause now ${playingPaceMs()} ms")
                         PlaybackDecodePacer.Event.STOPPED_DROPS ->
                             Log.i(TAG, "4K playback decodes stopped: drops (${t.note}) - coverage pass only while paused / after exit")
                         PlaybackDecodePacer.Event.STOPPED_STALL ->
@@ -3040,18 +3098,23 @@ object SeekThumbnails {
                             }
                         }
                     }
-                    val pace = ticks.last().paceMs
                     if (now - lastLogAt >= PACE_LOG_INTERVAL_MS) {
                         lastLogAt = now
                         val (counted, ignored, stops) = synchronized(pacer) {
                             Triple(pacer.countedDrops, pacer.ignoredDrops, pacer.stoppedByDrops to pacer.stoppedByStall)
                         }
-                        Log.d(TAG, "4K pace status: pace ${pace / 1000} s, drops counted ${counted - countedAtLog} " +
+                        val level = synchronized(pacer) { pacer.level }
+                        Log.d(TAG, "4K pace status: level $level, drops counted ${counted - countedAtLog} " +
                             "ignored ${ignored - ignoredAtLog} in ${PACE_LOG_INTERVAL_MS / 1000} s (counter $dropped), " +
+                            "frames $cadenceFrames, tight or late $cadenceOff, uneven seconds $cadenceUnevenSeconds, " +
+                            "hardware=$lastProducedOnHardware, " +
                             "stopped drops=${stops.first} stall=${stops.second}, natural=$naturallyFunded " +
                             "reserve=${reserveHeld != null}, playing=$playing")
                         countedAtLog = counted
                         ignoredAtLog = ignored
+                        cadenceFrames = 0
+                        cadenceOff = 0
+                        cadenceUnevenSeconds = 0
                     }
                 } else {
                     lastPos = -1L
@@ -3061,6 +3124,10 @@ object SeekThumbnails {
         }
 
         private var monitoredPlayer: Player? = null
+        // Main thread only, for the pace status line.
+        private var cadenceFrames = 0
+        private var cadenceOff = 0
+        private var cadenceUnevenSeconds = 0
 
         /**
          * Main thread: the player was rebuilt (a sound output that came back, a recovery) while the screen had it let go.
@@ -4759,7 +4826,10 @@ object SeekThumbnails {
             copy?.stop("the thumbnail session ended")
             headStart?.release()
             dropBorrow()
-            if (fourK && !MemoryGovernor.isStrongBox) synchronized(pacer) {
+            val (leadMs, leadFrames) = FilmFrameCadence.counter.takeMedianLead()
+            if (leadFrames > 0) Log.i(TAG, "frame hand-over lead: median $leadMs ms over $leadFrames frames " +
+                "(tight below ${FrameCadenceCounter.TIGHT_NS / 1_000_000} ms)")
+            if (fourK) synchronized(pacer) {
                 Log.i(TAG, "4K pace at session end: pace ${pacer.paceMs / 1000} s, drops counted ${pacer.countedDrops} " +
                     "ignored ${pacer.ignoredDrops}, stopped drops=${pacer.stoppedByDrops} stall=${pacer.stoppedByStall} " +
                     "(stall stops ${pacer.stallStops})")

@@ -40,6 +40,7 @@ internal class DecodeOrderPtsVideoRenderer(
     /** Also ask Amlogic decoders to rebuild the times themselves (vendor keys, ignored elsewhere). */
     private val vendorUnstablePts: Boolean = false,
     private val dav1dLoaded: () -> Boolean = { false },
+    private val close: com.nuvio.tv.core.player.VideoCodecClose? = null,
 ) : MediaCodecVideoRenderer(builder) {
 
     private var inputFormat: Format? = null
@@ -179,6 +180,19 @@ internal class DecodeOrderPtsVideoRenderer(
             logProgress(repair, format)
         }
         return wasConsumed
+    }
+
+    // Leaving the screen: the codec is released at once instead of being flushed first and released after.
+    override fun onDisabled() {
+        if (close?.leaving == true) {
+            // Media3 never moves these devices' decoders to another surface, so neither does the release.
+            val name = codecInfo?.name
+            if (name != null && codecNeedsSetOutputSurfaceWorkaround(name)) {
+                (codec as? com.nuvio.tv.core.player.LeavingScreenCodecAdapter)?.releaseInPlace = true
+            }
+            releaseCodec()
+        }
+        super.onDisabled()
     }
 
     // Every codec flush: seeks, and the drop-to-keyframe path when playback falls far behind.

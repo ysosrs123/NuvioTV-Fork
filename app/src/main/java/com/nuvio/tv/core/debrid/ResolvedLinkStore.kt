@@ -2,9 +2,11 @@ package com.nuvio.tv.core.debrid
 
 import android.content.Context
 import com.google.gson.Gson
+import com.nuvio.tv.data.local.PlayerSettingsDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -16,11 +18,13 @@ import javax.inject.Singleton
 /**
  * Links made for playback, kept after the app closes so a resume starts without asking the service again.
  * An older link is checked with a one-byte read first (1.5 s at most); a link that does not answer in time is dropped.
+ * Only with Reuse last link on, and never older than its cache duration (6 hours at most).
  */
 @Singleton
 class ResolvedLinkStore @Inject constructor(
     @ApplicationContext private val context: Context,
-    @Named("directDebrid") client: OkHttpClient
+    @Named("directDebrid") client: OkHttpClient,
+    private val playerSettings: PlayerSettingsDataStore
 ) {
     private val prefs by lazy { context.getSharedPreferences("resolved_debrid_links", Context.MODE_PRIVATE) }
     private val gson = Gson()
@@ -33,13 +37,14 @@ class ResolvedLinkStore @Inject constructor(
     class Hit(val result: DirectDebridResolveResult.Success, val savedAtMs: Long)
 
     suspend fun get(key: String): Hit? = withContext(Dispatchers.IO) {
+        val maxAgeMs = reuseMaxAgeMs() ?: return@withContext null
         val slot = slot(key)
         val entry = runCatching { gson.fromJson(prefs.getString(slot, null), StoredLink::class.java) }.getOrNull()
             ?: return@withContext null
         val age = System.currentTimeMillis() - entry.savedAtMs
         val usable = when {
             entry.key != key || entry.url.isBlank() -> false
-            age !in 0..MAX_AGE_MS -> false
+            age !in 0..maxAgeMs -> false
             age <= FRESH_MS -> true
             else -> answers(entry.url)
         }
@@ -51,6 +56,7 @@ class ResolvedLinkStore @Inject constructor(
     }
 
     suspend fun put(key: String, result: DirectDebridResolveResult.Success) = withContext(Dispatchers.IO) {
+        if (reuseMaxAgeMs() == null) return@withContext
         val all = prefs.all
         val editor = prefs.edit()
         if (all.size >= MAX_ENTRIES) {
@@ -60,6 +66,11 @@ class ResolvedLinkStore @Inject constructor(
         }
         val stored = StoredLink(key, result.url, result.filename, result.videoSize, System.currentTimeMillis())
         editor.putString(slot(key), gson.toJson(stored)).apply()
+    }
+
+    private suspend fun reuseMaxAgeMs(): Long? {
+        val settings = runCatching { playerSettings.playerSettings.first() }.getOrNull() ?: return null
+        return maxAgeMs(settings.streamReuseLastLinkEnabled, settings.streamReuseLastLinkCacheHours)
     }
 
     fun forget(key: String) {
@@ -85,10 +96,15 @@ class ResolvedLinkStore @Inject constructor(
         val savedAtMs: Long = 0L
     )
 
-    private companion object {
-        const val FRESH_MS = 15L * 60L * 1000L
-        const val MAX_AGE_MS = 6L * 60L * 60L * 1000L
-        const val MAX_ENTRIES = 200
-        const val PROBE_TIMEOUT_MS = 1_500L
+    companion object {
+        private const val FRESH_MS = 15L * 60L * 1000L
+        private const val MAX_AGE_MS = 6L * 60L * 60L * 1000L
+
+        /** How old a kept link may be when it is reused; null when Reuse last link is off. */
+        internal fun maxAgeMs(reuseEnabled: Boolean, cacheHours: Int): Long? =
+            if (!reuseEnabled) null else minOf(MAX_AGE_MS, cacheHours.coerceAtLeast(1) * 60L * 60L * 1000L)
+
+        private const val MAX_ENTRIES = 200
+        private const val PROBE_TIMEOUT_MS = 1_500L
     }
 }

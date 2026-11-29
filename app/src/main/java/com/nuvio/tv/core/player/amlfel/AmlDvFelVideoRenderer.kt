@@ -601,6 +601,8 @@ internal class AmlDvFelVideoRenderer(
         val format = inputFormat ?: throw fallback("no input format")
         // Sideband first (HWC switches VD1 to the amvideo path and sets the axis), then the port.
         if (sidebandHandle == 0L) attachSideband()
+        // A MediaCodec film that just closed may still be releasing the same decoder.
+        com.nuvio.tv.core.player.VideoCodecReleaseGate.shared.awaitPending(who = "fel")
         val opened = AmlFelNative.open(format.width, format.height, AmlFelSupport.rate96k(format.frameRate))
         if (opened <= 0L) throw failure("open", opened)
         handle = opened

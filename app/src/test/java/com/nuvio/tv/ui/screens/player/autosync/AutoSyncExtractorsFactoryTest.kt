@@ -19,6 +19,7 @@ import io.mockk.slot
 import io.mockk.verify
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AutoSyncExtractorsFactoryTest {
@@ -69,5 +70,19 @@ class AutoSyncExtractorsFactoryTest {
         assertEquals(4, track.sampleData(input, 4, false, TrackOutput.SAMPLE_DATA_PART_MAIN))
 
         assertArrayEquals(bytes, forwarded.captured.data.copyOf(4))
+    }
+
+    @Test
+    fun aStoppedStreamSendsTextBytesStraightToThePlayer() {
+        val track = observedTrack(MimeTypes.APPLICATION_MEDIA3_CUES)
+        EmbeddedSubtitleRecording.stop("https://host/extractor-test.mkv")
+        val input = mockk<DataReader>()
+        every { player.sampleData(input, 4, false, TrackOutput.SAMPLE_DATA_PART_MAIN) } returns 4
+
+        assertEquals(4, track.sampleData(input, 4, false, TrackOutput.SAMPLE_DATA_PART_MAIN))
+        track.sampleMetadata(1_000_000L, C.BUFFER_FLAG_KEY_FRAME, 4, 0, null)
+
+        verify(exactly = 0) { input.read(any(), any(), any()) }
+        assertTrue(EmbeddedSubtitleCueStore.candidateTracks("https://host/extractor-test.mkv", null).isEmpty())
     }
 }

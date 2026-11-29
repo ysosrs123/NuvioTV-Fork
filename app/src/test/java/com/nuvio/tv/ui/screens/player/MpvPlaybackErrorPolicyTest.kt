@@ -194,7 +194,7 @@ class MpvPlaybackErrorPolicyTest {
         assertEquals(MpvStartupWatchdogPolicy.Action.Continue, probing.action)
         assertEquals(MpvStartupWatchdogPolicy.Action.StallTimeout, advance(slow.stallTicks, limits = slow).action)
         assertEquals(MpvStartupWatchdogPolicy.Action.AbsoluteTimeout,
-            advance(slow.absoluteTicks, cacheProgressing = true, limits = slow).action)
+            advance(MpvStartupWatchdogPolicy.cacheGrowthTicksLimit, cacheProgressing = true, limits = slow).action)
     }
 
     @Test

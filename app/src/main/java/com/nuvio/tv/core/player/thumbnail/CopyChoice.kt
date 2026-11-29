@@ -114,6 +114,7 @@ internal object CopyChoice {
 
     /** A Usenet link streamed by a local AIOStreams. */
     fun isUsenet(url: String): Boolean {
+        if (com.nuvio.tv.core.usenet.UsenetEngineUrls.isSession(url)) return true
         val path = url.substringAfter("://", url).substringAfter('/', "").substringBefore('?').substringBefore('#')
             .lowercase()
         return "/usenet/stream/" in "/$path"

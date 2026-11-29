@@ -45,4 +45,92 @@ class TorrentErrorRecoveryTest {
             TorrentErrorRecovery.decide(firstFrameRendered = true, recoveryUsed = false, canRecover = false)
         )
     }
+
+    @Test
+    fun `missing or short file before the first frame adds the torrent again once`() {
+        for (message in listOf("No such file or directory", "file too short")) {
+            assertEquals(
+                Action.Recover,
+                TorrentErrorRecovery.decide(
+                    firstFrameRendered = false,
+                    recoveryUsed = false,
+                    canRecover = true,
+                    fileError = TorrentErrorRecovery.isFileError(message)
+                )
+            )
+        }
+    }
+
+    @Test
+    fun `second error before the first frame shows the error card`() {
+        assertEquals(
+            Action.ShowError,
+            TorrentErrorRecovery.decide(
+                firstFrameRendered = false,
+                recoveryUsed = true,
+                canRecover = true,
+                fileError = true,
+                recoveredBeforeFirstFrame = true
+            )
+        )
+    }
+
+    @Test
+    fun `error while playing after a start retry moves on to the next source`() {
+        assertEquals(
+            Action.NextSource,
+            TorrentErrorRecovery.decide(
+                firstFrameRendered = true,
+                recoveryUsed = true,
+                canRecover = true,
+                fileError = true,
+                recoveredBeforeFirstFrame = true
+            )
+        )
+    }
+
+    @Test
+    fun `other errors before the first frame keep the error card`() {
+        for (message in listOf("Stream stopped", "No space left on device", "torrent not found", "", null)) {
+            assertEquals(
+                Action.ShowError,
+                TorrentErrorRecovery.decide(
+                    firstFrameRendered = false,
+                    recoveryUsed = false,
+                    canRecover = true,
+                    fileError = TorrentErrorRecovery.isFileError(message)
+                )
+            )
+        }
+    }
+
+    @Test
+    fun `file error without a torrent to add again keeps the error card`() {
+        assertEquals(
+            Action.ShowError,
+            TorrentErrorRecovery.decide(
+                firstFrameRendered = false,
+                recoveryUsed = false,
+                canRecover = false,
+                fileError = true
+            )
+        )
+    }
+
+    @Test
+    fun `file errors are found inside a longer engine message`() {
+        assertEquals(true, TorrentErrorRecovery.isFileError("file_read: No such file or directory"))
+        assertEquals(true, TorrentErrorRecovery.isFileError("File Too Short"))
+        assertEquals(true, TorrentErrorRecovery.isFileError("mismatching file size"))
+        assertEquals(true, TorrentErrorRecovery.isFileError("Input/output error"))
+        assertEquals(false, TorrentErrorRecovery.isFileError("Connection timed out"))
+    }
+
+    @Test
+    fun `no space is found in the room check and in the engine's own message`() {
+        assertEquals(true, TorrentErrorRecovery.isNoSpace(com.nuvio.tv.core.torrent.TorrentNoRoomMessage))
+        assertEquals(true, TorrentErrorRecovery.isNoSpace("file_write: No space left on device"))
+        assertEquals(false, TorrentErrorRecovery.isNoSpace("No such file or directory"))
+        assertEquals(false, TorrentErrorRecovery.isNoSpace(null))
+    }
 }

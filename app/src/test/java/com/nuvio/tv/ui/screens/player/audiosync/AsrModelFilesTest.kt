@@ -72,6 +72,59 @@ class AsrModelFilesTest {
     }
 
     @Test
+    fun aBrokenConnectionKeepsWhatArrivedAndTheNextTransferContinuesIt() {
+        val directory = temporary.newFolder()
+        val bytes = ByteArray(300_000) { (it % 241).toByte() }
+        val asset = asset(bytes)
+        val cut = 200_000
+        val breaking = object : InputStream() {
+            private val source = ByteArrayInputStream(bytes, 0, cut)
+            override fun read(): Int = throw IOException("Connection lost")
+            override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+                val read = source.read(buffer, offset, length)
+                if (read < 0) throw IOException("Connection lost")
+                return read
+            }
+        }
+        assertFailsWith<IOException> { AsrModelFiles.saveVerified(breaking, directory, asset) }
+        assertFalse(File(directory, asset.name).exists())
+        assertEquals(cut.toLong(), AsrModelFiles.partialBytes(directory, asset))
+
+        val rest = ByteArrayInputStream(bytes, cut, bytes.size - cut)
+        AsrModelFiles.saveVerified(rest, directory, asset, resumeFrom = cut.toLong())
+
+        assertContentEquals(bytes, File(directory, asset.name).readBytes())
+        assertEquals(0L, AsrModelFiles.partialBytes(directory, asset))
+    }
+
+    @Test
+    fun aContinuedTransferThatDoesNotMatchIsThrownAway() {
+        val directory = temporary.newFolder()
+        val bytes = ByteArray(1_000) { (it % 97).toByte() }
+        val asset = asset(bytes)
+        File(directory, asset.name + ".part").writeBytes(ByteArray(400))
+
+        val rest = ByteArrayInputStream(bytes, 400, bytes.size - 400)
+        assertFailsWith<IOException> {
+            AsrModelFiles.saveVerified(rest, directory, asset, resumeFrom = 400L)
+        }
+
+        assertFalse(File(directory, asset.name).exists())
+        assertEquals(0L, AsrModelFiles.partialBytes(directory, asset))
+    }
+
+    @Test
+    fun stoppingFromTheProgressCallbackLeavesNothingBehind() {
+        val directory = temporary.newFolder()
+        val bytes = ByteArray(700_000)
+        val asset = asset(bytes)
+        assertFailsWith<IOException> {
+            AsrModelFiles.saveVerified(ByteArrayInputStream(bytes), directory, asset) { throw IOException("cancelled") }
+        }
+        assertTrue(directory.listFiles()!!.isEmpty())
+    }
+
+    @Test
     fun legacyModelRemainsSelectableDuringAPartialOrtUpgrade() {
         val directory = temporary.newFolder()
         sparseFiles(directory, AsrModelFiles.legacy)

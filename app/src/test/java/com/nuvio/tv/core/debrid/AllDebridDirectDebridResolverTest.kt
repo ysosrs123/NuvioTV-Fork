@@ -91,6 +91,15 @@ class AllDebridDirectDebridResolverTest {
     }
 
     @Test
+    fun `a busy service is told as busy, not as an expired result`() = runTest {
+        val api = FakeAllDebridApi(ready = true, uploadDateSec = System.currentTimeMillis() / 1000L, unlockFails = true)
+
+        val result = resolver(api).resolve(stream(), season = 1, episode = 2)
+
+        assertEquals(DirectDebridResolveResult.Busy(503), result)
+    }
+
+    @Test
     fun `without the account list a magnet added now is still removed`() = runTest {
         val api = FakeAllDebridApi(ready = false, uploadDateSec = System.currentTimeMillis() / 1000L, listFails = true)
 

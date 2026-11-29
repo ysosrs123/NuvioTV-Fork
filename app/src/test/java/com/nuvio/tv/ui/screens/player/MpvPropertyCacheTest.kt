@@ -193,4 +193,15 @@ class MpvPropertyCacheTest {
         assertEquals(MpvCachedFormat.FLAG, MpvCachedProperty.all[MpvCachedProperty.PAUSE])
         assertEquals(MpvCachedFormat.STRING, MpvCachedProperty.all[MpvCachedProperty.PATH])
     }
+
+    @Test
+    fun repeatedRelativePressesBuildOnTheLastRequestedTarget() {
+        val cache = MpvPropertyCache { 0L }
+        cache.onSeekRequested(100.0)
+        repeat(3) {
+            val now = cache.double(MpvCachedProperty.TIME_POS) ?: 0.0
+            cache.onSeekRequested(now + 10.0)
+        }
+        assertEquals(130.0, cache.double(MpvCachedProperty.TIME_POS)!!, 0.0)
+    }
 }

@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.media3.common.C
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
+import androidx.media3.exoplayer.upstream.Loader
 import com.nuvio.tv.core.player.DecodeOrderTimestamps
 import com.nuvio.tv.data.local.InternalPlayerEngine
 
@@ -80,6 +81,86 @@ internal object UnsupportedFormatMpvFallbackPolicy {
         return profile in HIGH_BIT_DEPTH_PROFILES
     }
 
+    enum class LoaderCrashStep { NONE, RETRY_SAME_ENGINE, SWITCH_TO_MPV }
+
+    /**
+     * ExoPlayer's reader crashed on the file's own bytes: an unchecked exception thrown by a Media3 extractor inside
+     * a progressive load, not a network or memory failure and not Arc's own load path. One rebuild rules out a
+     * passing fault; the same bytes crashing it again send the file to MPV's reader.
+     */
+    fun loaderCrashStep(
+        exoPlayerActive: Boolean,
+        alreadyRetried: Boolean,
+        alreadySwitched: Boolean,
+        error: Throwable?,
+        streamMimeType: String?,
+        isLive: Boolean
+    ): LoaderCrashStep {
+        if (!exoPlayerActive || isLive) return LoaderCrashStep.NONE
+        val mime = streamMimeType?.lowercase()?.substringBefore(';')?.trim()
+        if (mime != null && mime in SEGMENTED_STREAM_MIMES) return LoaderCrashStep.NONE
+        val crash = loaderCrashCause(error) ?: return LoaderCrashStep.NONE
+        if (!thrownByProgressiveReader(crash)) return LoaderCrashStep.NONE
+        return when {
+            !alreadyRetried -> LoaderCrashStep.RETRY_SAME_ENGINE
+            !alreadySwitched -> LoaderCrashStep.SWITCH_TO_MPV
+            else -> LoaderCrashStep.NONE
+        }
+    }
+
+    fun loaderCrashCause(error: Throwable?): RuntimeException? {
+        var current = error
+        var crash: RuntimeException? = null
+        repeat(MAX_CAUSE_DEPTH) {
+            val throwable = current ?: return crash
+            if (throwable is OutOfMemoryError || throwable is InterruptedException ||
+                throwable is java.util.concurrent.CancellationException
+            ) {
+                return null
+            }
+            if (crash == null && throwable is Loader.UnexpectedLoaderException) {
+                crash = throwable.cause as? RuntimeException ?: return null
+            }
+            current = throwable.cause.takeIf { it !== throwable }
+        }
+        return crash
+    }
+
+    /**
+     * The first frame outside the runtime belongs to a Media3 extractor, and the load is a progressive one. A crash
+     * thrown first in Arc's own sources or wrappers, or in a segmented stream's chunk, is not a reader fault.
+     */
+    fun thrownByProgressiveReader(crash: Throwable): Boolean {
+        val frames = crash.stackTrace
+        val first = frames.firstOrNull { frame -> RUNTIME_PREFIXES.none { frame.className.startsWith(it) } }
+            ?: return false
+        if (READER_PREFIXES.none { first.className.startsWith(it) }) return false
+        if (frames.any { frame -> SEGMENTED_LOADER_PREFIXES.any { frame.className.startsWith(it) } }) return false
+        return frames.any { it.className.startsWith(PROGRESSIVE_PERIOD) }
+    }
+
+    /**
+     * One report line for any crash inside a load, with its class and the frames it was thrown at, written as
+     * class#method(line) with # for the dots so the report's host rule leaves them alone. Whole frames are left off
+     * the end to stay inside the recorder's cut.
+     */
+    fun loaderCrashLine(error: Throwable?, step: LoaderCrashStep, maxChars: Int = LOADER_CRASH_LINE_CHARS): String? {
+        val crash = loaderCrashCause(error) ?: return null
+        val origin = if (thrownByProgressiveReader(crash)) "media3" else "other"
+        var line = "reader_crash origin=$origin step=${step.name.lowercase()} " +
+            "cause=${crash.javaClass.name.replace('.', '#')} at="
+        var frames = 0
+        for (frame in crash.stackTrace.take(MAX_CRASH_FRAMES)) {
+            val text = "${frame.className.replace('.', '#')}#${frame.methodName}(${frame.lineNumber})"
+            val next = if (frames == 0) line + text else "$line < $text"
+            if (next.length > maxChars) break
+            line = next
+            frames++
+        }
+        if (frames == 0) line += "unknown"
+        return line.take(maxChars)
+    }
+
     /** A transport stream read with sound but no picture: VC-1 there has no reader in ExoPlayer. */
     fun shouldSwitchForMissingVideoTrack(
         exoPlayerActive: Boolean,
@@ -137,6 +218,19 @@ internal object UnsupportedFormatMpvFallbackPolicy {
     private const val BDAV_SNIFF_PACKETS = 5
     private const val TS_SYNC_BYTE = 0x47.toByte()
 
+    private const val MAX_CAUSE_DEPTH = 8
+    private const val MAX_CRASH_FRAMES = 6
+    const val LOADER_CRASH_LINE_CHARS = 240
+    private val RUNTIME_PREFIXES = listOf("java.", "javax.", "kotlin.", "android.", "dalvik.", "libcore.", "sun.", "jdk.")
+    private val READER_PREFIXES = listOf("androidx.media3.extractor.", "androidx.media3.container.")
+    private val SEGMENTED_LOADER_PREFIXES = listOf(
+        "androidx.media3.exoplayer.hls.", "androidx.media3.exoplayer.dash.",
+        "androidx.media3.exoplayer.smoothstreaming.", "androidx.media3.exoplayer.rtsp."
+    )
+    private const val PROGRESSIVE_PERIOD = "androidx.media3.exoplayer.source.ProgressiveMediaPeriod"
+    private val SEGMENTED_STREAM_MIMES = listOf(
+        MimeTypes.APPLICATION_M3U8, MimeTypes.APPLICATION_MPD, MimeTypes.APPLICATION_SS, MimeTypes.APPLICATION_RTSP
+    ).map { it.lowercase() }.toSet()
     private val TRANSPORT_STREAM_EXTENSIONS = listOf(".ts", ".m2ts", ".mts", ".m2t")
     private val MPV_ONLY_CONTAINER_EXTENSIONS = listOf(".wmv", ".asf", ".rm", ".rmvb", ".ogm")
     private val BLURAY_TRANSPORT_STREAM_EXTENSIONS = listOf(".m2ts", ".mts")
@@ -159,7 +253,7 @@ internal object UnsupportedFormatMpvFallbackPolicy {
 /** Switches the current stream to MPV. Returns false when the stream already took this route once. */
 internal fun PlayerRuntimeController.switchToMpvForUnsupportedFormat(reason: String): Boolean {
     val url = currentStreamUrl
-    if (url.isBlank() || !mpvFormatFallbackStreamUrls.add(url)) return false
+    if (url.isBlank() || clearKeysNeedExoPlayer || !mpvFormatFallbackStreamUrls.add(url)) return false
     if (UnsupportedFormatMpvFallbackPolicy.isHighBitDepthH264(currentVideoTrackMimeType, currentVideoTrackCodecs)) {
         mpvSoftwareDecodeStreamUrls.add(url)
     }
@@ -167,6 +261,7 @@ internal fun PlayerRuntimeController.switchToMpvForUnsupportedFormat(reason: Str
         PlayerRuntimeController.TAG,
         "FORMAT_FALLBACK: ExoPlayer cannot play this stream ($reason), mime=$currentVideoTrackMimeType; switching to MPV"
     )
+    RecoveryStepNote.record(RecoveryStepNote.TO_MPV, reason)
     com.nuvio.tv.core.formatcheck.FormatCheckSession.onMovedToMpv()
     switchToInternalPlayerEngine(InternalPlayerEngine.MVP_PLAYER, reason = "unsupported-format:$reason")
     return true

@@ -35,6 +35,9 @@ internal class BdavDtsHdReader(
     private var frameLength = 0
     private var frameTimeUs = C.TIME_UNSET
     private var nextFrameTimeUs = C.TIME_UNSET
+    // The output copies what it is given, so one reader and one header buffer serve every frame.
+    private val sample = ParsableByteArray()
+    private val coreHeader = ByteArray(CORE_HEADER_LENGTH)
 
     /** Bytes of the frame's last core or extension substream that are still to come in the next packet. */
     private var bytesOwed = 0
@@ -107,7 +110,8 @@ internal class BdavDtsHdReader(
 
     private fun coreLength(position: Int): Int {
         if (position + CORE_HEADER_LENGTH > packetLength) return C.LENGTH_UNSET
-        val length = DtsUtil.getDtsFrameSize(packet.copyOfRange(position, position + CORE_HEADER_LENGTH))
+        System.arraycopy(packet, position, coreHeader, 0, CORE_HEADER_LENGTH)
+        val length = DtsUtil.getDtsFrameSize(coreHeader)
         return if (length >= CORE_HEADER_LENGTH) length else C.LENGTH_UNSET
     }
 
@@ -131,7 +135,8 @@ internal class BdavDtsHdReader(
     /** Writes the frame as one sample. Data is only written whole, so a seek never leaves a partial sample. */
     private fun flushFrame() {
         if (frameLength > 0 && formatEmitted && frameTimeUs != C.TIME_UNSET) {
-            output.sampleData(ParsableByteArray(frame.copyOf(frameLength)), frameLength)
+            sample.reset(frame, frameLength)
+            output.sampleData(sample, frameLength)
             output.sampleMetadata(frameTimeUs, C.BUFFER_FLAG_KEY_FRAME, frameLength, 0, null)
         }
         nextFrameTimeUs = if (frameTimeUs != C.TIME_UNSET && frameDurationUs > 0) frameTimeUs + frameDurationUs else C.TIME_UNSET
@@ -146,7 +151,8 @@ internal class BdavDtsHdReader(
         val format = DtsUtil.parseDtsFormat(header, formatId, language, roleFlags, MimeTypes.VIDEO_MP2T, null)
         if (format.sampleRate <= 0) return
         frameDurationUs = DtsUtil.parseDtsAudioSampleCount(header) * C.MICROS_PER_SECOND / format.sampleRate
-        output.format(format)
+        // Both stream types are DTS-HD: the type the passthrough policy and the labels go by.
+        output.format(format.buildUpon().setSampleMimeType(MimeTypes.AUDIO_DTS_HD).build())
         formatEmitted = true
     }
 

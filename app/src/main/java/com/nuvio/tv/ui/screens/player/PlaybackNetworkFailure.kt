@@ -88,7 +88,7 @@ internal object PlaybackNetworkFailure {
         )
     }
 
-    private val REFUSED_LINK_CODES = setOf(401, 403, 404, 410)
+    private val REFUSED_LINK_CODES = setOf(400, 401, 403, 404, 410)
 
     private val NETWORK_ERROR_CODES = setOf(
         PlaybackException.ERROR_CODE_IO_UNSPECIFIED,

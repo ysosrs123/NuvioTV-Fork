@@ -119,6 +119,13 @@ class BlurayClipPlaylistTest {
         assertEquals(listOf(5_400_000L, 3_600_000L, 90_000L), disc.titles.map { it.durationsMs.sum() })
     }
 
+    @Test fun `a probe past its deadline names no feature from the playlists it has so far`() {
+        val url = server.url("/disc/BDMV/STREAM/00001.m2ts").toString()
+        assertNull(BlurayPlaylistResolver.probeDisc(url, emptyMap(), client, deadlineNanos = System.nanoTime() - 1))
+        val later = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(20)
+        assertEquals("00000.mpls", BlurayPlaylistResolver.probeDisc(url, emptyMap(), client, deadlineNanos = later)!!.currentTitle)
+    }
+
     @Test fun `a clip that is a whole title plays as that title`() {
         val disc = BlurayPlaylistResolver.probeDisc(server.url("/disc/BDMV/STREAM/00003.m2ts").toString(), emptyMap(), client)!!
         assertNull(disc.feature)

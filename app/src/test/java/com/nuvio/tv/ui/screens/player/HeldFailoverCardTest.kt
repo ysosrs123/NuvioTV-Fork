@@ -65,6 +65,20 @@ class HeldFailoverCardTest {
     }
 
     @Test
+    fun aSearchThroughOneAddonCountsOnce() {
+        val streak = OutsideFailureStreak()
+        val refused = card(PlayerErrorCause.ServerRefused)
+        var held = HeldFailoverCard.hold("one", detail, refused, streak, "addon:a", "tt1")
+        held = HeldFailoverCard.hold("two", detail, refused, streak, "addon:a", "tt1")
+        held = HeldFailoverCard.hold("three", detail, refused, streak, "addon:a", "tt1")
+        assertFalse(held.forEnd("three", detail, streak)!!.sendAllowed)
+
+        held = HeldFailoverCard.hold("four", detail, refused, streak, "addon:b", "tt1")
+        held = HeldFailoverCard.hold("five", detail, refused, streak, "addon:c", "tt1")
+        assertTrue(held.forEnd("five", detail, streak)!!.sendAllowed)
+    }
+
+    @Test
     fun aSilentServerOnTheWayDoesNotCount() {
         val streak = OutsideFailureStreak()
         HeldFailoverCard.hold("one", detail, card(PlayerErrorCause.ServerSilent), streak)

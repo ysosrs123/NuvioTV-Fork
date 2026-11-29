@@ -17,8 +17,85 @@ class PlayerErrorCausesTest {
         assertNull(PlayerErrorCauses.forHttpStatus(400))
         assertNull(PlayerErrorCauses.forHttpStatus(416))
         assertNull(PlayerErrorCauses.forHttpStatus(405))
+        assertNull(PlayerErrorCauses.forHttpStatus(426))
         assertNull(PlayerErrorCauses.forHttpStatus(200))
         assertNull(PlayerErrorCauses.forHttpStatus(302))
+    }
+
+    @Test
+    fun a416IsTheServersOnlyWhenArcAskedForNoRange() {
+        val noRange = RefusalEvidence(rangeless416 = true)
+        assertEquals(PlayerErrorCause.ServerRefused, PlayerErrorCauses.forHttpStatus(416, noRange))
+        assertEquals(HttpCardText.Fault, httpCardText(416, noRange))
+        assertTrue(OutsideFailureStreak.blocksSend(PlayerErrorCause.ServerRefused, 416))
+        assertNull(PlayerErrorCauses.forHttpStatus(416, RefusalEvidence.NONE))
+        assertNull(PlayerErrorCauses.forHttpStatus(416, RefusalEvidence(quietLongPause = true)))
+        assertNull(PlayerErrorCauses.forHttpStatus(400, noRange))
+    }
+
+    @Test
+    fun aRefusalAfterALongPauseIsAnExpiredLink() {
+        val paused = RefusalEvidence(quietLongPause = true)
+        assertEquals(PlayerErrorCause.ServerRefused, PlayerErrorCauses.forHttpStatus(400, paused))
+        listOf(400, 401, 403, 410).forEach { assertEquals("HTTP $it", HttpCardText.Expired, httpCardText(it, paused)) }
+        assertFalse(OutsideFailureStreak.blocksSend(PlayerErrorCause.ServerRefused, 400))
+        listOf(401, 403, 410).forEach {
+            assertTrue("HTTP $it", OutsideFailureStreak.blocksSend(PlayerErrorCause.ServerRefused, it))
+        }
+
+        assertNull(PlayerErrorCauses.forHttpStatus(400, RefusalEvidence.NONE))
+        assertEquals(HttpCardText.Blocked, httpCardText(403))
+        assertEquals(HttpCardText.Gone, httpCardText(410))
+        assertEquals(HttpCardText.Expired, httpCardText(401))
+        assertEquals(HttpCardText.Gone, httpCardText(404, paused))
+        assertEquals(HttpCardText.Fault, httpCardText(500, paused))
+        assertEquals(HttpCardText.Limit, httpCardText(429, paused))
+    }
+
+    @Test
+    fun a428IsRefusedButKeepsSendAnd426StaysOpen() {
+        assertEquals(PlayerErrorCause.ServerRefused, PlayerErrorCauses.forHttpStatus(428))
+        assertEquals(HttpCardText.Blocked, httpCardText(428))
+        assertFalse(OutsideFailureStreak.blocksSend(PlayerErrorCause.ServerRefused, 428))
+
+        val everything = RefusalEvidence(rangeless416 = true, quietLongPause = true)
+        assertNull(PlayerErrorCauses.forHttpStatus(426, everything))
+        assertNull(PlayerErrorCauses.forHttpStatus(405, everything))
+    }
+
+    @Test
+    fun aNameTheBoxCannotFindIsTheSourcesOnlyAtTheStartOnlineWithoutArcsDns() {
+        fun sources(dns: Boolean = false, up: Boolean = true, picture: Boolean = false, own: Boolean = false) =
+            PlayerErrorCauses.nameLookupIsTheSources(dns, up, picture, own)
+        assertTrue(sources())
+        assertFalse(sources(dns = true))
+        assertFalse(sources(up = false))
+        assertFalse(sources(picture = true))
+        assertFalse(sources(own = true))
+
+        val lookup = listOf("java.io.IOException", "java.net.UnknownHostException")
+        assertTrue(PlayerErrorCauses.isNameNotFound(lookup, lookupIsTheSources = true))
+        assertFalse(PlayerErrorCauses.isNameNotFound(lookup, lookupIsTheSources = false))
+        assertFalse(PlayerErrorCauses.isNameNotFound(listOf("java.net.ConnectException"), lookupIsTheSources = true))
+        assertFalse(PlayerErrorCauses.isNameNotFound(listOf("java.net.SocketTimeoutException"), lookupIsTheSources = true))
+        assertFalse(PlayerErrorCauses.isNameNotFound(emptyList(), lookupIsTheSources = true))
+        assertNull(PlayerErrorCauses.forLoadFailure(lookup, 25_000L))
+    }
+
+    @Test
+    fun theNewRulesLeaveOutArcsOwnAddressAndThePauseRuleLeavesOutServersAndLive() {
+        val seen = RefusalEvidence(rangeless416 = true, quietLongPause = true)
+        assertEquals(seen, seen.forStream(ownAddress = false, serverOrLive = false))
+
+        val serverOrLive = seen.forStream(ownAddress = false, serverOrLive = true)
+        assertNull(PlayerErrorCauses.forHttpStatus(400, serverOrLive))
+        assertEquals(HttpCardText.Blocked, httpCardText(403, serverOrLive))
+        assertEquals(PlayerErrorCause.ServerRefused, PlayerErrorCauses.forHttpStatus(416, serverOrLive))
+
+        val own = seen.forStream(ownAddress = true, serverOrLive = false)
+        listOf(400, 416, 428).forEach { assertNull("HTTP $it", PlayerErrorCauses.forHttpStatus(it, own)) }
+        assertEquals(HttpCardText.Blocked, httpCardText(403, own))
+        assertEquals(PlayerErrorCause.ServerRefused, PlayerErrorCauses.forHttpStatus(404, own))
     }
 
     @Test

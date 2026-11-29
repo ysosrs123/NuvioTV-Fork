@@ -21,11 +21,11 @@ import kotlinx.coroutines.flow.update
 internal fun PlayerRuntimeController.rejectPlaceholderStream(
     verdict: PlaceholderStreamPolicy.Verdict.Reject
 ) {
-    Log.w(
-        PlayerRuntimeController.TAG,
-        "PLACEHOLDER_REJECT reason=${verdict.reason} detail=${verdict.detail} " +
-            "host=${currentStreamUrl.safeHost()}"
-    )
+    val rejectLine = "PLACEHOLDER_REJECT reason=${verdict.reason} detail=${verdict.detail} " +
+        "host=${currentStreamUrl.safeHost()}"
+    Log.w(PlayerRuntimeController.TAG, rejectLine)
+    playbackAnalyticsDiagnostics.recordRawEventLine(rejectLine)
+    com.nuvio.tv.core.report.PlaybackRecorder.event(com.nuvio.tv.core.report.RecorderEvent.PLACEHOLDER, rejectLine)
     placeholderRejectedForCurrentStream = true
     cancelStartupWatchdog()
     SeekThumbnails.stopSession(handBackPlayer = false)

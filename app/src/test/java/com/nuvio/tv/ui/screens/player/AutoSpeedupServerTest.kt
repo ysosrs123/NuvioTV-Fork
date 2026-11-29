@@ -5,6 +5,7 @@ import com.nuvio.tv.core.player.thumbnail.PlaybackLine
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -66,6 +67,30 @@ class AutoSpeedupServerTest {
         } finally {
             nextEpisode?.close()
         }
+    }
+
+    @Test
+    fun `a 503 from a server that is down holds this film only, a 429 is kept for the next films`() {
+        val link = "https://stremthru.example.org/playback/abc"
+        val served = "https://syd3-4.download.real-debrid.com/d/ABC/film.mkv"
+        AutoSpeedup.begin(link, 1_900L * mb)
+        AutoSpeedup.onResolved(served)
+        AutoSpeedup.onRateLimited(served, inFlight = 2, code = 503)
+        assertNull(HostSpeeds.limitOf(HostSpeeds.keyOf(served)!!))
+        assertNull(HostSpeeds.limitOf(HostSpeeds.keyOf(link)!!))
+        AutoSpeedup.end()
+
+        AutoSpeedup.begin(link, 1_900L * mb)
+        AutoSpeedup.onResolved(served)
+        AutoSpeedup.onRateLimited(served, inFlight = 7, code = 429)
+        assertEquals(6, HostSpeeds.limitOf(HostSpeeds.keyOf(served)!!))
+        assertEquals(6, HostSpeeds.limitOf(HostSpeeds.keyOf(link)!!))
+    }
+
+    @Test
+    fun `only a 429 teaches a request limit`() {
+        assertTrue(AutoSpeedup.remembersLimit(429))
+        assertFalse(AutoSpeedup.remembersLimit(503))
     }
 
     @Test

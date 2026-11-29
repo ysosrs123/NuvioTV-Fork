@@ -144,6 +144,7 @@ internal class PlaybackConnectionEventListener(
         headersT = now()
         headersMs = if (callT0 > 0L) (headersT - callT0).coerceAtLeast(0L) else -1L
         code = response.code
+        PlaybackConnectionEvents.refusals.onAnswer(code, response.request.header("Range") != null, headersT)
         if (!response.isRedirect) {
             PlaybackConnectionEvents.setResolvedHost(response.request.url.host)
         }
@@ -262,6 +263,8 @@ internal object PlaybackConnectionEvents : EventListener.Factory {
     /** Whether the range request for [url] and [range] reused a connection; null when it was not seen. */
     fun takePiece(url: String, range: String): Boolean? = pieceReuse.remove("$url|$range")
 
+    val refusals = RefusalWatch()
+
     @Volatile private var sessionStartMs = SystemClock.elapsedRealtime()
 
     /** Call start against the last [clear], so lines of one playback can be put in start order. Warm-up calls show negative. */
@@ -270,6 +273,7 @@ internal object PlaybackConnectionEvents : EventListener.Factory {
     fun clear() {
         sessionStartMs = SystemClock.elapsedRealtime()
         recentLogs.clear()
+        refusals.reset()
         resolvedServingHost = null
         inflightTotal.set(0)
         inflightPerHost.clear()

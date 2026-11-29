@@ -61,14 +61,17 @@ class RealDebridDirectDebridResolver @Inject constructor(
         season: Int?,
         episode: Int?
     ): DirectDebridResolveResult? {
-        val info = call(stored) { api.getTorrentInfo(it, torrentId) }?.takeIf { it.isSuccessful }?.body()
-            ?: return null
+        val answer = call(stored) { api.getTorrentInfo(it, torrentId) } ?: return null
+        DirectDebridResolveResult.busyOrNull(answer.code())?.let { return it }
+        val info = answer.takeIf { it.isSuccessful }?.body() ?: return null
         if (!info.status.equals("downloaded", ignoreCase = true)) return null
         val file = fileSelector.selectFile(info.files.orEmpty(), resolve, season, episode)
             ?.takeIf { it.selected == 1 }
             ?: return null
         val link = info.linkFor(file) ?: return null
-        return unrestrict(stored, link, file) as? DirectDebridResolveResult.Success
+        return unrestrict(stored, link, file).takeIf {
+            it is DirectDebridResolveResult.Success || it is DirectDebridResolveResult.Busy
+        }
     }
 
     private suspend fun addAndResolve(
@@ -84,7 +87,10 @@ class RealDebridDirectDebridResolver @Inject constructor(
             ?: return Attempt.Done(add.toFailureForAdd())
         var keep = false
         try {
-            val infoBefore = awaitFiles(stored, torrentId) ?: return Attempt.Done(DirectDebridResolveResult.Stale)
+            val infoBefore = when (val files = awaitFiles(stored, torrentId)) {
+                is FileList.Ready -> files.info
+                is FileList.Failed -> return Attempt.Done(files.result)
+            }
             val files = infoBefore.files.orEmpty()
             val file = fileSelector.selectFile(files, resolve, season, episode)
                 ?: return Attempt.Done(DirectDebridResolveResult.Stale)
@@ -93,12 +99,15 @@ class RealDebridDirectDebridResolver @Inject constructor(
             val select = call(stored) { api.selectFiles(it, torrentId, pack.mapNotNull { f -> f.id }.joinToString(",")) }
             select?.body()?.close()
             select?.errorBody()?.close()
-            if (select == null || (!select.isSuccessful && select.code() != 202)) {
-                return Attempt.Done(DirectDebridResolveResult.Stale)
+            if (select == null) return Attempt.Done(DirectDebridResolveResult.Stale)
+            if (!select.isSuccessful && select.code() != 202) {
+                return Attempt.Done(DirectDebridResolveResult.busyOrStale(select.code()))
             }
 
-            val infoAfter = call(stored) { api.getTorrentInfo(it, torrentId) }?.takeIf { it.isSuccessful }?.body()
+            val infoAnswer = call(stored) { api.getTorrentInfo(it, torrentId) }
                 ?: return Attempt.Done(DirectDebridResolveResult.Stale)
+            val infoAfter = infoAnswer.takeIf { it.isSuccessful }?.body()
+                ?: return Attempt.Done(DirectDebridResolveResult.busyOrStale(infoAnswer.code()))
             if (!infoAfter.status.equals("downloaded", ignoreCase = true)) {
                 return if (pack.size > 1) RetrySingleFile else Attempt.Done(DirectDebridResolveResult.NotCached)
             }
@@ -117,14 +126,21 @@ class RealDebridDirectDebridResolver @Inject constructor(
         }
     }
 
-    private suspend fun awaitFiles(stored: String, torrentId: String): RealDebridTorrentInfoDto? {
+    private sealed interface FileList {
+        data class Ready(val info: RealDebridTorrentInfoDto) : FileList
+        data class Failed(val result: DirectDebridResolveResult) : FileList
+    }
+
+    private suspend fun awaitFiles(stored: String, torrentId: String): FileList {
         repeat(FILE_LIST_ATTEMPTS) { attempt ->
-            val info = call(stored) { api.getTorrentInfo(it, torrentId) }?.takeIf { it.isSuccessful }?.body()
-                ?: return null
-            if (!info.files.isNullOrEmpty() || !info.status.equals("magnet_conversion", ignoreCase = true)) return info
+            val answer = call(stored) { api.getTorrentInfo(it, torrentId) }
+                ?: return FileList.Failed(DirectDebridResolveResult.Stale)
+            val info = answer.takeIf { it.isSuccessful }?.body()
+                ?: return FileList.Failed(DirectDebridResolveResult.busyOrStale(answer.code()))
+            if (!info.files.isNullOrEmpty() || !info.status.equals("magnet_conversion", ignoreCase = true)) return FileList.Ready(info)
             if (attempt < FILE_LIST_ATTEMPTS - 1) delay(FILE_LIST_WAIT_MS)
         }
-        return null
+        return FileList.Failed(DirectDebridResolveResult.Stale)
     }
 
     private suspend fun unrestrict(

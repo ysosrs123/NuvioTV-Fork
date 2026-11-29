@@ -8,7 +8,7 @@ import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 
 /**
- * Thumbnails from the box's hardware video decoder, only while no film decodes (generating screen, after the film).
+ * Thumbnails from the box's hardware video decoder while no film decodes, and beside the film where [HardwarePlay] allows.
  * Follows the "Hardware decoder for thumbnails" setting, read again as each title starts ([refresh]);
  * `adb shell setprop debug.nuvio.thumb.hw 0` (or 1) overrides it.
  */
@@ -16,10 +16,11 @@ internal object HardwareThumbSwitch {
     @Volatile internal var setting = true
 
     val on: Boolean
-        get() = onFor(setting, runCatching {
-            Class.forName("android.os.SystemProperties").getMethod("get", String::class.java)
-                .invoke(null, "debug.nuvio.thumb.hw") as? String
-        }.getOrNull())
+        get() = onFor(setting, systemProperty("debug.nuvio.thumb.hw"))
+
+    fun systemProperty(name: String): String? = runCatching {
+        Class.forName("android.os.SystemProperties").getMethod("get", String::class.java).invoke(null, name) as? String
+    }.getOrNull()
 
     fun onFor(setting: Boolean, property: String?): Boolean = when (property?.trim()) {
         "0" -> false
@@ -31,6 +32,35 @@ internal object HardwareThumbSwitch {
         setting = withContext(Dispatchers.IO) {
             runCatching { SeekThumbnailPreferences.hardwareEnabled(context) }.getOrDefault(true)
         }
+    }
+}
+
+/**
+ * Hardware thumbnails while the film plays, one decoder at a time. The box's video engine serves several streams at
+ * once (the AM9 lists 9 for HEVC) and the film holds one. Strong boxes only, and only while the video memory pool can be
+ * read and keeps its margin. `adb shell setprop debug.nuvio.thumb.hwplay 1` (or 0) overrides [ON_BY_DEFAULT].
+ */
+internal object HardwarePlay {
+    const val ON_BY_DEFAULT = false
+
+    val on: Boolean get() = HardwareThumbSwitch.onFor(ON_BY_DEFAULT, HardwareThumbSwitch.systemProperty("debug.nuvio.thumb.hwplay"))
+
+    /**
+     * An open decoder beside the film goes once the pool falls below this, well before the film's own decoder could
+     * run short when it opens again.
+     */
+    fun keepMb(fourK: Boolean): Int = if (fourK) VideoPool.DROP_4K_TO_ONE_MB else VideoPool.ADD_MARGIN_HD_MB
+
+    /** Null when the hardware decoder may work beside the film now, else why not. [open]: a hardware decoder is open. */
+    fun softwareBecause(on: Boolean, strongBox: Boolean, poolFreeMb: Int?, fourK: Boolean, open: Boolean): String? = when {
+        !on -> "switched off"
+        !strongBox -> "small box"
+        poolFreeMb == null -> "video memory pool not readable"
+        open && poolFreeMb < keepMb(fourK) -> "video memory $poolFreeMb MB free"
+        !open && fourK && !VideoPool.mayAdd4K(poolFreeMb, VideoPool.COST_4K_MB) ->
+            "video memory $poolFreeMb MB free, a 4K decoder takes about ${VideoPool.COST_4K_MB} MB"
+        !open && !fourK && !VideoPool.mayAdd(poolFreeMb, false) -> "video memory $poolFreeMb MB free"
+        else -> null
     }
 }
 
@@ -70,9 +100,11 @@ internal object HardwareRoute {
         decoder: Boolean,
         fourKFromAppMemory: Boolean = false,
         appMemoryWhy: String? = null,
+        /** [HardwarePlay] allows a decoder beside the film now. */
+        besideFilm: Boolean = false,
     ): String? = when {
         sdk < MIN_SDK -> "Android $sdk"
-        phase == FetchPhase.PLAYBACK -> "film playing"
+        phase == FetchPhase.PLAYBACK && !besideFilm -> "film playing"
         codec !in CODECS -> "codec ${codec.name}"
         bitDepth > 10 -> "$bitDepth-bit"
         dolbyVisionProfile == 5 -> "Dolby Vision profile 5"
@@ -372,6 +404,11 @@ internal class HardwareLanes(
         var k = n
         while (k > 1 && free - k * VideoPool.COST_4K_MB < VideoPool.ADD_MARGIN_4K_MB) k--
         return k
+    }
+
+    /** A picture made beside the film, where the count stays at one and is not measured. */
+    fun countPicture() {
+        pictures++
     }
 
     /** A [Change] with the same count before and after: the count stays, for the reason given. */

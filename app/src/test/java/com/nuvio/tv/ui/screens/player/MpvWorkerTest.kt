@@ -202,4 +202,43 @@ class MpvWorkerTest {
         worker.awaitIdle()
         worker.awaitIdleSuspending()
     }
+
+    @Test
+    fun `a wait with a timeout ends even while the worker is stuck in a release`() = runBlocking {
+        val gate = CountDownLatch(1)
+        worker.release { gate.await(10, TimeUnit.SECONDS) }
+        val started = System.nanoTime()
+        assertFalse(worker.awaitIdleSuspending(timeoutMs = 200L))
+        val waitedMs = (System.nanoTime() - started) / 1_000_000
+        assertTrue("waited $waitedMs ms", waitedMs < 2_000)
+        gate.countDown()
+        assertTrue(worker.awaitIdleSuspending(timeoutMs = 5_000L))
+        assertFalse(worker.isBusy)
+    }
+
+    @Test
+    fun `a hung release is remembered only while the worker stays busy`() = runBlocking {
+        val gate = CountDownLatch(1)
+        worker.release { gate.await(10, TimeUnit.SECONDS) }
+        assertFalse(worker.stillHung)
+        worker.noteHungRelease()
+        assertTrue(worker.stillHung)
+        gate.countDown()
+        assertTrue(worker.awaitIdleSuspending(timeoutMs = 5_000L))
+        assertFalse(worker.stillHung)
+    }
+
+    @Test
+    fun `work queued after the hung release finished does not keep it marked`() = runBlocking {
+        val gate = CountDownLatch(1)
+        worker.release { gate.await(10, TimeUnit.SECONDS) }
+        worker.noteHungRelease()
+        gate.countDown()
+        assertTrue(worker.awaitIdleSuspending(timeoutMs = 5_000L))
+        val later = CountDownLatch(1)
+        worker.release { later.await(10, TimeUnit.SECONDS) }
+        assertTrue(worker.isBusy)
+        assertFalse(worker.stillHung)
+        later.countDown()
+    }
 }

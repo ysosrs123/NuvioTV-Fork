@@ -4,6 +4,6 @@ import `is`.xyz.mpv.MPVNode
 
 /** Only explicit libmpv errors trigger fallback; EOF, stop and playlist redirects do not. */
 internal fun mpvPlaybackFailure(event: MPVNode): String? {
-    if (event["reason"]?.asString() != "error") return null
-    return event["error"]?.asString()?.takeIf { it.isNotBlank() } ?: "libmpv playback failed"
+    if (event.get("reason")?.asString() != "error") return null
+    return event.get("error")?.asString()?.takeIf { it.isNotBlank() } ?: "libmpv playback failed"
 }

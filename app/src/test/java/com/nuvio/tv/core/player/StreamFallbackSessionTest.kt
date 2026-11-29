@@ -82,6 +82,168 @@ class StreamFallbackSessionTest {
         assertEquals("Playback failed", session.lastFailureReason)
     }
 
+    private fun direct(id: String) = stream(id).copy(nzbUrl = null, url = "https://cdn.example.test/$id.mkv")
+
+    private fun instantSession(
+        selected: Stream, streams: List<Stream>, rank: Map<Stream, Int> = emptyMap(), enabled: Boolean = true,
+        manual: Boolean = false, maxAttempts: Int = 5
+    ) = StreamFallbackSession(selected, streams, maxAttempts = maxAttempts, isEnabled = { enabled },
+        isInstant = { copy, _, _ -> !copy.isUsenet() }, manual = manual, resolutionRank = { rank[it] ?: 0 })
+
+    private fun release(id: String, file: String, usenet: Boolean) = stream(id).copy(
+        nzbUrl = if (usenet) "https://example.test/$id.nzb" else null,
+        url = if (usenet) null else "https://cdn.example.test/$id.mkv",
+        title = file,
+        behaviorHints = com.nuvio.tv.domain.model.StreamBehaviorHints(null, null, null, null, filename = "$file.mkv")
+    )
+
+    @Test fun `a manual pick takes only the same release after one release without articles`() = runTest {
+        val above = release("above", "Movie.2023.2160p.UHD.BluRay.REMUX.TrueHD.7.1-GRPTWO", usenet = false)
+        val pick = release("pick", "Movie.2023.2160p.UHD.BluRay.REMUX.TrueHD.7.1-FraMeSToR", usenet = true)
+        val next = release("next", "Movie.2023.2160p.UHD.BluRay.REMUX.TrueHD.7.1-CiNEPHiLES", usenet = true)
+        val same = release("same", "Movie.2023.2160p.UHD.BluRay.REMUX.TrueHD.7.1-FraMeSToR", usenet = false)
+        val session = StreamFallbackSession(pick, listOf(above, pick, next, same), isEnabled = { true },
+            isInstant = { copy, _, _ -> !copy.isUsenet() }, manual = true)
+        failWith(session, pick, "missing-article")
+        assertEquals(same, session.instantInstead())
+    }
+
+    @Test fun `a manual pick moves only down the list after two releases without articles`() = runTest {
+        val above = direct("above")
+        val pick = stream("pick")
+        val second = stream("second")
+        val third = stream("third")
+        val below = direct("below")
+        val session = instantSession(pick, listOf(above, pick, second, third, below), manual = true)
+        failWith(session, pick, "missing-article")
+        assertNull(session.instantInstead())
+        assertEquals(second, session.next())
+        failWith(session, second, "missing-article")
+        assertEquals(below, session.instantInstead())
+    }
+
+    @Test fun `with no usenet release left the same resolution comes before a lower one`() = runTest {
+        val pick = stream("pick")
+        val hd = direct("hd")
+        val uhd = direct("uhd")
+        val auto = instantSession(pick, listOf(pick, hd, uhd), rank = mapOf(hd to 2))
+        failWith(auto, pick, "missing-article")
+        assertEquals(uhd, auto.instantInstead())
+        val manual = instantSession(pick, listOf(pick, hd, uhd), rank = mapOf(hd to 2), manual = true)
+        failWith(manual, pick, "missing-article")
+        assertEquals(uhd, manual.instantInstead())
+    }
+
+    @Test fun `a cam copy never replaces a better release`() = runTest {
+        val first = stream("first")
+        val second = stream("second")
+        val cam = release("cam", "Movie.2023.CAM.x264-GRP", usenet = false)
+        val good = direct("good")
+        val session = instantSession(first, listOf(first, second, cam, good), rank = mapOf(cam to 1, good to 2))
+        failWith(session, first, "missing-article")
+        assertEquals(second, session.next())
+        failWith(session, second, "missing-article")
+        assertEquals(good, session.instantInstead())
+    }
+
+    @Test fun `with no usenet release left a lower resolution copy plays instead of the error`() = runTest {
+        val first = stream("first")
+        val hd = direct("hd")
+        val session = instantSession(first, listOf(first, hd), rank = mapOf(hd to 2))
+        failWith(session, first, "missing-article")
+        assertFalse(session.canAdvance)
+        assertEquals(hd, session.instantInstead())
+    }
+
+    @Test fun `an unknown resolution waits while usenet releases are left`() = runTest {
+        val first = stream("first")
+        val copy = direct("copy")
+        val session = instantSession(first, listOf(first, stream("second"), copy), rank = mapOf(first to Int.MAX_VALUE))
+        failWith(session, first, "missing-article")
+        assertNull(session.instantInstead())
+    }
+
+    @Test fun `the instant check gets the session's season and episode`() = runTest {
+        val first = stream("first")
+        val copy = direct("copy")
+        val seen = mutableListOf<Pair<Int?, Int?>>()
+        val session = StreamFallbackSession(first, listOf(first, copy), isEnabled = { true },
+            isInstant = { _, season, episode -> seen += season to episode; true }, season = 1, episode = 1)
+        session.season = 2
+        session.episode = 5
+        failWith(session, first, "missing-article")
+        assertEquals(copy, session.instantInstead())
+        assertEquals(listOf<Pair<Int?, Int?>>(2 to 5), seen)
+    }
+
+    private suspend fun failWith(session: StreamFallbackSession, stream: Stream, kind: String?) {
+        try {
+            session.prepareCandidate(stream) { throw UsenetPreparationException("open failed", failure = kind) }
+        } catch (_: UsenetPreparationException) { }
+    }
+
+    @Test fun `missing articles hand over to an instant copy at the same resolution`() = runTest {
+        val first = stream("first")
+        val copy = direct("copy")
+        val session = instantSession(first, listOf(first, stream("second"), copy))
+        assertNull(session.instantInstead())
+        failWith(session, first, "missing-article")
+        assertEquals(copy, session.instantInstead())
+        assertEquals(copy, session.handedOver)
+        assertFalse(session.canAdvance)
+        assertNull(session.next())
+        assertNull(session.instantInstead())
+    }
+
+    @Test fun `a lower resolution copy waits for a second release without articles`() = runTest {
+        val first = stream("first")
+        val second = stream("second")
+        val third = stream("third")
+        val hd = direct("hd")
+        val session = instantSession(first, listOf(first, second, third, hd), rank = mapOf(hd to 2))
+        failWith(session, first, "missing-article")
+        assertNull(session.instantInstead())
+        assertEquals(second, session.next())
+        failWith(session, second, "hole-limit")
+        assertEquals(hd, session.instantInstead())
+    }
+
+    @Test fun `other failures keep trying usenet`() = runTest {
+        val first = stream("first")
+        val second = stream("second")
+        val session = instantSession(first, listOf(first, second, direct("copy")))
+        failWith(session, first, "blank-content")
+        failWith(session, first, null)
+        assertNull(session.instantInstead())
+        assertEquals(second, session.next())
+    }
+
+    @Test fun `resolveNext returns the instant copy without opening it as usenet`() = runTest {
+        val first = stream("first")
+        val second = stream("second")
+        val copy = direct("copy")
+        val session = instantSession(first, listOf(first, second, copy), rank = mapOf(copy to 1))
+        val opened = mutableListOf<Stream>()
+        failWith(session, first, "missing-article")
+        val result = session.resolveNext { candidate, _ ->
+            opened += candidate
+            throw UsenetPreparationException("open failed", failure = "missing-article")
+        }
+        assertEquals(copy, result)
+        assertEquals(listOf(second), opened)
+    }
+
+    @Test fun `no hand over with fallback off or no instant copy`() = runTest {
+        val first = stream("first")
+        val off = instantSession(first, listOf(first, direct("copy")), enabled = false)
+        failWith(off, first, "missing-article")
+        assertNull(off.instantInstead())
+        val none = instantSession(first, listOf(first, stream("second")))
+        failWith(none, first, "missing-article")
+        assertNull(none.instantInstead())
+        assertTrue(none.canAdvance)
+    }
+
     private fun stream(id: String) = Stream(
         name = id, title = null, description = null, url = null, nzbUrl = "https://example.test/$id.nzb",
         ytId = null, infoHash = null, fileIdx = null, externalUrl = null,

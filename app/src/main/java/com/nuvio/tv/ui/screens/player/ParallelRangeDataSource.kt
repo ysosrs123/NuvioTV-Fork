@@ -78,8 +78,8 @@ internal class ParallelRangeDataSource(
     private val requestMeter: RequestMeter? = null,
     // Closes idle pooled connections the server may have dropped during a long pause.
     private val dropStaleConnections: (() -> Unit)? = null,
-    // A piece request answered "too many requests": the server and the requests running there with it.
-    private val onRateLimited: ((Uri?, Int) -> Unit)? = null,
+    // A piece request answered "too many requests": the server, the requests running there with it, the HTTP code.
+    private val onRateLimited: ((Uri?, Int, Int) -> Unit)? = null,
     // A server refused an extra download while another kept delivering: the server and the requests running there.
     private val onExtraRefused: ((Uri?, Int) -> Unit)? = null,
     // A download failed while no other to the server delivered: the server and what ran there.
@@ -256,6 +256,53 @@ internal class ParallelRangeDataSource(
             val dropped = playbackResources.trimForPressure(keepAhead = CRITICAL_MEMORY_DEPTH - 1)
             Log.w(TAG, "MEMORY: critical pressure, downloads limited to $CRITICAL_MEMORY_DEPTH, dropped $dropped pieces")
         }
+
+        /** Boxes under 1.5 GB: the playback buffer's size, which the pieces may not hold more than. Null: no cap. */
+        @Volatile internal var pieceCapBytes: (() -> Long)? = null
+
+        /**
+         * Downloads at once so that they and the piece kept behind the reader fit in [capBytes], never fewer than
+         * memory critical allows. No cap while the buffer's size is not known.
+         */
+        internal fun pieceCapDepth(capBytes: Long, chunkBytes: Long): Int {
+            if (capBytes <= 0L || chunkBytes <= 0L) return Int.MAX_VALUE
+            return (capBytes / chunkBytes - 1).coerceIn(CRITICAL_MEMORY_DEPTH.toLong(), Int.MAX_VALUE.toLong()).toInt()
+        }
+
+        /** A paused film on a small box with little room: the pieces past the reader's next one and the idle buffers go. */
+        internal fun freePausedPieces() {
+            val dropped = playbackResources.trimForPressure(keepAhead = CRITICAL_MEMORY_DEPTH - 1)
+            Log.i(TAG, "MEMORY: paused with little room, dropped $dropped pieces")
+        }
+
+        /** A strong memory warning on a small box: the pieces past the reader's next one and the idle buffers go. */
+        internal fun freePiecesPastNext() {
+            val dropped = playbackResources.trimPastNext()
+            Log.i(TAG, "MEMORY: strong warning, dropped $dropped pieces past the next one")
+        }
+
+        /**
+         * Whether piece [index] goes on a strong warning: it lies outside the piece being read and the next, and
+         * outside the last open's position and the next, which is where a seek not read from yet will read.
+         */
+        internal fun pastNext(index: Long, reader: Long, opened: Long): Boolean =
+            index !in reader..reader + 1 && (opened < 0L || index !in opened..opened + 1)
+
+        /** A memory warning: the pieces already read and the idle buffers go. */
+        internal fun freeIdlePieces() {
+            val dropped = playbackResources.trimForPressure(keepAhead = Int.MAX_VALUE)
+            Log.i(TAG, "MEMORY: warning, dropped $dropped pieces already read and the idle buffers")
+        }
+
+        /** While it answers true, a freed piece buffer goes back to the box instead of waiting for the next piece. */
+        @Volatile internal var keepNoIdleBuffers: (() -> Boolean)? = null
+
+        /** Frees a retained session nothing has read for [RETAINED_SESSION_TTL_MS]: no later open takes it over. */
+        internal fun releaseStaleRetainedSession(): Boolean = playbackResources.releaseStaleSession()
+
+        /** The same age at which an open no longer takes a retained session over, and only with no reader left. */
+        internal fun staleSession(nowMs: Long, lastUsedAtMs: Long, openReaders: Int): Boolean =
+            openReaders <= 0 && nowMs - lastUsedAtMs > RETAINED_SESSION_TTL_MS
 
         // Most downloads an isolated test session runs at once.
         internal const val MAX_DIAGNOSTIC_DOWNLOADS = 32
@@ -618,6 +665,8 @@ internal class ParallelRangeDataSource(
             // cursor restores it immediately after; the 2 s touch guard covers
             // that window.
             @Volatile var lastReadChunkIndex: Long = -1L
+            /** The piece the last open of the main reader starts at. */
+            @Volatile var openedChunkIndex: Long = -1L
 
             fun noteRead(chunkIndex: Long) {
                 touch(chunkIndex)
@@ -742,7 +791,7 @@ internal class ParallelRangeDataSource(
                 buffer.freeSegments()
                 return
             }
-            if (poolCap > 0 && !released && chunkSz !in retiredChunkSizes) {
+            if (poolCap > 0 && !released && chunkSz !in retiredChunkSizes && keepsIdleBuffers()) {
                 val pool = globalBufferPool.computeIfAbsent(chunkSz) { ConcurrentLinkedDeque() }
                 if (pool.size < poolCap) {
                     pool.offerLast(buffer)
@@ -943,6 +992,54 @@ internal class ParallelRangeDataSource(
             return dropped
         }
 
+        /**
+         * Drops the live session's finished pieces for which [pastNext] holds, keeping any piece read in the last
+         * [EVICTION_TOUCH_GUARD_MS], and frees every idle buffer. Downloads still running stay, so nothing is asked
+         * for twice. Returns the number of pieces dropped.
+         */
+        internal fun trimPastNext(): Int {
+            val dropped = synchronized(sessionLock) {
+                val session = currentChunkSession ?: return@synchronized 0
+                val reader = session.lastReadChunkIndex
+                if (reader < 0L) return@synchronized 0
+                val opened = session.openedChunkIndex
+                val now = SystemClock.uptimeMillis()
+                synchronized(session) {
+                    val victims = session.futures.entries.filter { (index, future) ->
+                        future.isDone && pastNext(index, reader, opened) &&
+                            !(index < reader && now - (session.lastTouch[index] ?: 0L) < EVICTION_TOUCH_GUARD_MS)
+                    }.map { it.key }
+                    victims.forEach { evictFuture(session, it, poolCap = 0) }
+                    victims.size
+                }
+            }
+            clearGlobalPool()
+            return dropped
+        }
+
+        private fun keepsIdleBuffers(): Boolean = isolated || keepNoIdleBuffers?.invoke() != true
+
+        internal fun releaseStaleSession(): Boolean {
+            val now = SystemClock.uptimeMillis()
+            val freed = synchronized(sessionLock) {
+                val readers = activeInstances.get()
+                var any = false
+                currentChunkSession?.takeIf { staleSession(now, it.lastUsedAtMs, readers) }?.let {
+                    teardownSessionLocked(it, poolCap = 0)
+                    currentChunkSession = null
+                    any = true
+                }
+                pendingChunkSession?.takeIf { staleSession(now, it.lastUsedAtMs, readers) }?.let {
+                    teardownSessionLocked(it, poolCap = 0)
+                    pendingChunkSession = null
+                    any = true
+                }
+                any
+            }
+            if (freed) clearGlobalPool()
+            return freed
+        }
+
         internal fun releaseRetainedSession() {
             synchronized(sessionLock) {
                 currentChunkSession?.let { teardownSessionLocked(it, poolCap = 0) }
@@ -1057,7 +1154,7 @@ internal class ParallelRangeDataSource(
 
         @Synchronized fun giveSegment(segment: PooledBuffer, cap: Int) {
             val pool = globalBufferPool.computeIfAbsent(SEGMENT_BYTES.toLong()) { ConcurrentLinkedDeque() }
-            if (!released && pool.size < cap) pool.offerLast(segment) else freeBuffer(segment)
+            if (!released && pool.size < cap && keepsIdleBuffers()) pool.offerLast(segment) else freeBuffer(segment)
         }
 
         /**
@@ -1444,6 +1541,7 @@ internal class ParallelRangeDataSource(
         val attachedSession = resources.obtainSession(dataSpec.uri, dataSpec.httpRequestHeaders, chunkSize, sessionChunkCap, maxPoolSize, effectivePrefetchDepth)
         session = attachedSession
         if (!isolateSession) {
+            attachedSession.openedChunkIndex = dataSpec.position / chunkSize
             if (takeUserSeek()) dropLeftBySeek(attachedSession, dataSpec.position / chunkSize)
             else if (resumeStartArmed()) dropLeftByResumeStart(attachedSession, dataSpec.position / chunkSize)
         }
@@ -2156,7 +2254,9 @@ internal class ParallelRangeDataSource(
 
     private fun liveDepthLimit(): Int {
         val speedup = speedupDepthLimit()
-        return if (memoryCritical && !isolateSession) minOf(speedup, CRITICAL_MEMORY_DEPTH) else speedup
+        if (isolateSession) return speedup
+        val capped = pieceCapBytes?.let { minOf(speedup, pieceCapDepth(it(), chunkSize)) } ?: speedup
+        return if (memoryCritical) minOf(capped, CRITICAL_MEMORY_DEPTH) else capped
     }
 
     private fun executeOrFail(future: CompletableFuture<DownloadedChunk>, task: () -> Unit) {
@@ -2554,10 +2654,10 @@ internal class ParallelRangeDataSource(
     }
 
     /** The refused request has ended already, so the requests running at the refusal are those left plus it. */
-    private fun noteRateLimited(activeSession: Resources.ChunkSession) {
+    private fun noteRateLimited(activeSession: Resources.ChunkSession, code: Int) {
         val callback = onRateLimited ?: return
         val running = requestMeter?.running() ?: return
-        runCatching { callback(activeSession.requestTarget(), running + 1) }
+        runCatching { callback(activeSession.requestTarget(), running + 1, code) }
     }
 
     /**
@@ -2584,7 +2684,7 @@ internal class ParallelRangeDataSource(
             val retryAfter = retryAfterMs(rl) ?: TORBOX_REFUSAL_RETRY_MS.takeIf { torbox }
             val refusal = gate.refused(chunkIndex, startedAtMs, retryAfter)
             if (refusal > 0) {
-                noteRateLimited(activeSession)
+                noteRateLimited(activeSession, rl.responseCode)
                 // Only the burst that opened the spell says too many ran at once; a lone try refused later does not.
                 if (refusal == 1 && !torbox) activeSession.beginRateLimitEpisode(effectivePrefetchDepth)
                 else activeSession.noteRateLimitHit()
@@ -3217,7 +3317,7 @@ internal class ParallelRangeDataSource(
         private val onPiece: ((PieceTiming) -> Unit)? = null,
         private val requestMeter: RequestMeter? = null,
         private val dropStaleConnections: (() -> Unit)? = null,
-        private val onRateLimited: ((Uri?, Int) -> Unit)? = null,
+        private val onRateLimited: ((Uri?, Int, Int) -> Unit)? = null,
         private val onExtraRefused: ((Uri?, Int) -> Unit)? = null,
         private val onAllFailed: ((Uri?, AllDownloadsFailed) -> Unit)? = null,
         private val heldLimit: (() -> Long)? = null

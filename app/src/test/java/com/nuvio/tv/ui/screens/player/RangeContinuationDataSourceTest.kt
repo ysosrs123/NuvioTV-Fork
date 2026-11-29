@@ -104,6 +104,20 @@ class RangeContinuationDataSourceTest {
     }
 
     @Test
+    fun `the capped piece is followed through the player's logging wrapper`() {
+        val source = RangeContinuationDataSource(
+            LoggingDataSourceFactory(OkHttpDataSource.Factory(OkHttpClient()), "HTTP")
+        )
+        try {
+            assertEquals(file.size.toLong(), source.open(spec()))
+            assertArrayEquals(file, readToEnd(source))
+        } finally {
+            source.close()
+        }
+        assertEquals(3, requests.get())
+    }
+
+    @Test
     fun `an open after a seek reads on past the capped piece`() {
         val from = 100_000L
         val source = newSource()

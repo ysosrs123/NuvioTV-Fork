@@ -51,4 +51,18 @@ class ErrorCardGapsTest {
         assertNull(mpvStartCardEvidence(null, httpFresh = false, logLine = line, source = "startup_absolute").second)
         assertEquals(line, mpvStartCardEvidence(null, httpFresh = false, logLine = line, source = "end_file").second)
     }
+
+    @Test
+    fun `an unresponsive decoder on a stuck player thread keeps the general text, not a server card`() {
+        assertFalse(watchdogChecksLoad("decoder_unresponsive", 0L, playbackThreadAnswers = false))
+        assertFalse(watchdogChecksLoad("decoder_unresponsive", 4_000L, playbackThreadAnswers = false))
+        assertTrue(watchdogChecksLoad("decoder_unresponsive", 4_000L, playbackThreadAnswers = true))
+    }
+
+    @Test
+    fun `the load reasons do not depend on the player thread`() {
+        listOf("tracks_not_read", "no_video_track", "no_data_buffered").forEach {
+            assertTrue(it, watchdogChecksLoad(it, 0L, playbackThreadAnswers = false))
+        }
+    }
 }

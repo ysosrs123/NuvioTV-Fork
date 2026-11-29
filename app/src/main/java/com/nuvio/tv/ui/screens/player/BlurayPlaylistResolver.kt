@@ -2,6 +2,7 @@ package com.nuvio.tv.ui.screens.player
 
 import android.net.Uri
 import android.util.Log
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.nio.charset.StandardCharsets
 import java.util.Locale
@@ -24,6 +25,7 @@ internal object BlurayPlaylistResolver {
     private const val HTTP_PLAYLIST_THREADS = 8
     private const val MIN_TITLE_MS = 60_000L
     private const val MAX_TITLES = 30
+    private val PLAYLIST_WAIT_NANOS = TimeUnit.SECONDS.toNanos(30)
     private val CLIP_PATH = Regex("(?i)/BDMV/(STREAM)/(\\d{5})\\.(m2ts)$")
 
     data class ResolvedBluraySource(
@@ -75,13 +77,28 @@ internal object BlurayPlaylistResolver {
         val explicitPlaylist: File?
     )
 
+    /**
+     * Blu-ray clips and disc folders are read by ExoPlayer. Off, ExoPlayer refuses them as before and
+     * the Blu-ray check after the refusal hands them to MPV.
+     */
+    const val READ_IN_EXOPLAYER = true
+
     /** Blu-ray (.m2ts) and AVCHD (.mts) clips are BDAV. HDV .m2t files use plain 188-byte packets. */
     fun isLikelyBdavM2tsUrl(url: String): Boolean {
+        if (!READ_IN_EXOPLAYER) return false
         val path = extractPath(url).lowercase(Locale.US)
         return path.endsWith(".m2ts") || path.endsWith(".mts")
     }
 
-    /** A Blu-ray folder on the device: the longest playlist's clips, in order. */
+    /** The same, also by the file name a link was given when its address does not carry one. */
+    fun isLikelyBdavM2tsName(url: String, filename: String?): Boolean =
+        isLikelyBdavM2tsUrl(url) || (filename != null && isLikelyBdavM2tsUrl(filename))
+
+    /** An address [resolve] may read: a path or a file link on the device. */
+    fun isLocalPath(url: String): Boolean =
+        url.isNotBlank() && ("://" !in url || url.startsWith("file://", ignoreCase = true))
+
+    /** A Blu-ray folder on the device: the longest playlist's clips, in order. Reads the disk: call it off the main thread. */
     fun resolve(url: String): ResolvedBluraySource? {
         val input = toLocalFile(url) ?: return null
         val location = locateBluray(input)
@@ -103,7 +120,7 @@ internal object BlurayPlaylistResolver {
                 Log.w(TAG, "resolve: failed to read ${file.absolutePath}: ${error.message}")
                 return@mapNotNull null
             }
-            parseMpls(file.name, data)?.let { file to it }
+            runCatching { parseMpls(file.name, data) }.getOrNull()?.let { file to it }
         }
         val selected = selectMainPlaylist(parsed.map { it.second }) ?: run {
             Log.w(TAG, "resolve: playlist parse failed for all .mpls files in ${location.bdmvDir.absolutePath}")
@@ -182,7 +199,13 @@ internal object BlurayPlaylistResolver {
      * The playlists beside a Blu-ray clip served over HTTP: its feature, as [probeClipPlaylist]
      * finds it, and the disc's titles. Null when the folder has no readable playlists. Blocking.
      */
-    fun probeDisc(url: String, headers: Map<String, String>, client: OkHttpClient): DiscProbe? {
+    fun probeDisc(
+        url: String,
+        headers: Map<String, String>,
+        client: OkHttpClient,
+        /** A [System.nanoTime] after which the probe gives up; a part of a disc's playlists would name the wrong feature. */
+        deadlineNanos: Long? = null
+    ): DiscProbe? {
         val httpUrl = url.toHttpUrlOrNull() ?: return null
         val match = CLIP_PATH.find(httpUrl.encodedPath) ?: return null
         val (stream, clipId, extension) = match.destructured
@@ -191,7 +214,7 @@ internal object BlurayPlaylistResolver {
         val listing = fetchBytes(client, playlistDirUrl, headers, HTTP_LISTING_BYTES) ?: return null
         val names = extractPlaylistNames(String(listing, Charsets.UTF_8)).take(MAX_HTTP_PLAYLISTS)
         if (names.isEmpty()) return null
-        val playlists = fetchPlaylists(client, playlistDirUrl, headers, names)
+        val playlists = fetchPlaylists(client, playlistDirUrl, headers, names, deadlineNanos)
         if (playlists.isEmpty()) return null
         fun remote(playlist: ParsedMpls): RemoteLayout.Playlist {
             val segments = playlist.clipIds.withIndex().mapNotNull { (index, id) ->
@@ -243,14 +266,31 @@ internal object BlurayPlaylistResolver {
         .maxWithOrNull(compareBy<ParsedMpls> { it.duration90kHz }.thenBy { it.clipIds.size }.thenBy { it.name })
 
     /** Playlists read a few at a time: a disc can carry hundreds. */
-    private fun fetchPlaylists(client: OkHttpClient, dir: HttpUrl, headers: Map<String, String>, names: List<String>): List<ParsedMpls> {
+    private fun fetchPlaylists(
+        client: OkHttpClient,
+        dir: HttpUrl,
+        headers: Map<String, String>,
+        names: List<String>,
+        deadlineNanos: Long? = null
+    ): List<ParsedMpls> {
         val pool = Executors.newFixedThreadPool(HTTP_PLAYLIST_THREADS)
         return try {
-            names.map { name ->
+            val pending = names.map { name ->
                 pool.submit<ParsedMpls?> {
                     dir.resolve(name)?.let { fetchBytes(client, it, headers, HTTP_MPLS_BYTES) }?.let { parseMpls(name, it) }
                 }
-            }.mapNotNull { future -> runCatching { future.get(30, TimeUnit.SECONDS) }.getOrNull() }
+            }
+            val parsed = ArrayList<ParsedMpls>(pending.size)
+            for (future in pending) {
+                val waitNanos = if (deadlineNanos == null) {
+                    PLAYLIST_WAIT_NANOS
+                } else {
+                    minOf(PLAYLIST_WAIT_NANOS, deadlineNanos - System.nanoTime())
+                }
+                if (waitNanos <= 0L) return emptyList()
+                runCatching { future.get(waitNanos, TimeUnit.NANOSECONDS) }.getOrNull()?.let { parsed += it }
+            }
+            parsed
         } finally {
             pool.shutdownNow()
         }
@@ -266,7 +306,7 @@ internal object BlurayPlaylistResolver {
         if (data.size < 32 || readAscii(data, 0, 4) != "MPLS") return null
 
         val playlistStart = readUInt32(data, 8).toInt()
-        if (playlistStart <= 0 || playlistStart + 10 > data.size) return null
+        if (playlistStart <= 0 || playlistStart > data.size - 10) return null
 
         val sectionStart = playlistStart + 4
         val playItemCount = readUInt16(data, sectionStart + 2)
@@ -317,15 +357,16 @@ internal object BlurayPlaylistResolver {
                     Log.w(TAG, "HTTP probe failed: code=${response.code} path=${url.encodedPath}")
                     return null
                 }
+                // These files are a few KB: the memory used follows the file, not the limit.
                 response.body?.byteStream()?.use { input ->
-                    val buffer = ByteArray(maxBytes)
-                    var total = 0
-                    while (total < maxBytes) {
-                        val read = input.read(buffer, total, maxBytes - total)
+                    val out = ByteArrayOutputStream()
+                    val buffer = ByteArray(minOf(maxBytes, 16 * 1024))
+                    while (out.size() < maxBytes) {
+                        val read = input.read(buffer, 0, minOf(buffer.size, maxBytes - out.size()))
                         if (read <= 0) break
-                        total += read
+                        out.write(buffer, 0, read)
                     }
-                    buffer.copyOf(total)
+                    out.toByteArray()
                 }
             }
         } catch (error: Exception) {

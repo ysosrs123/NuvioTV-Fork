@@ -582,17 +582,25 @@ internal object AutoSpeedup {
 
     /**
      * A piece request was answered "too many requests" with [inFlight] requests running on that server: it is held
-     * to the count that worked (the usual start at least), here and for its next films ([HostSpeeds.noteLimit]).
+     * to the count that worked (the usual start at least), here and, for a 429, for its next films
+     * ([HostSpeeds.noteLimit]). A 503 holds only this film: Real-Debrid answers 503 to every request, a lone one
+     * included, while a server is down, which says nothing about how many it takes at once.
      */
-    fun onRateLimited(url: String?, inFlight: Int) {
+    fun onRateLimited(url: String?, inFlight: Int, code: Int = 429) {
         val p = policy ?: return
         val limit = minOf(p.limitAfterRefusal(inFlight), p.requestLimit)
         val lower = limit < p.requestLimit
         p.onRateLimited(limit)
         if (!lower) return
-        listOfNotNull(HostSpeeds.keyOf(url), serverKey, hostKey).distinct().forEach { HostSpeeds.noteLimit(it, limit) }
-        Log.i(TAG, "AUTO_SPEEDUP: too many requests inFlight=$inFlight limit=$limit server=${HostSpeeds.keyOf(url)}")
+        val kept = remembersLimit(code)
+        if (kept) {
+            listOfNotNull(HostSpeeds.keyOf(url), serverKey, hostKey).distinct().forEach { HostSpeeds.noteLimit(it, limit) }
+        }
+        Log.i(TAG, "AUTO_SPEEDUP: too many requests code=$code inFlight=$inFlight limit=$limit " +
+            "server=${HostSpeeds.keyOf(url)}${if (kept) "" else " thisFilmOnly"}")
     }
+
+    internal fun remembersLimit(code: Int): Boolean = code == 429
 
     private val extraStrikes = ExtraDownloadStrikes()
 

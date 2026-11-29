@@ -22,6 +22,9 @@ object BufferSizing {
     /** Same edge as the 2 GB size above: boxes sold as 2 GB or less. */
     val SMALL_BOX_RAM_BYTES: Long = (2.3 * GB).toLong()
 
+    /** Small boxes from here up cut a paused buffer only on a warning their own numbers back. */
+    val PAUSED_CUT_PROOF_FROM_BYTES: Long = (1.8 * GB).toLong()
+
     const val SMALL_BOX_CONNECTIONS = 2
     const val NATIVE_MEMORY_CONNECTIONS = 4
 
@@ -40,12 +43,28 @@ object BufferSizing {
     const val FOUR_K_BITRATE_BPS = 50_000_000L
     /** About 5 s of a 4K remux at 80 Mbit/s. */
     const val MIN_SIZED_BUFFER_MB = 50
-    /** What a 32-bit process keeps spare under its address-space limit: 3300 MB of 4 GB, 2276 MB of 3 GB. */
-    const val ADDRESS_SPACE_SPARE_32BIT_MB = 796L
+    /**
+     * MB a 32-bit process keeps free under its address-space limit for everything but the buffer, per 4096 MB of limit.
+     * It comes from the old rule of thumb of a 3300 MB ceiling on 4096 MB and is scaled to the limit the box reports.
+     */
+    const val ADDRESS_SPACE_SPARE_MB_PER_4GB = 796L
     const val ADDRESS_SPACE_4GB_MB = 4_096L
+    /** The least spare on any limit: a 2 GB split scales to about 400 MB, too little to start threads reliably. */
+    const val ADDRESS_SPACE_MIN_SPARE_MB = 512L
+
+    /**
+     * The spare under a limit of [limitMb]: [ADDRESS_SPACE_SPARE_MB_PER_4GB] per 4096 MB, rounded to whole MB, and
+     * never under [ADDRESS_SPACE_MIN_SPARE_MB].
+     */
+    fun addressSpaceSpareMb(limitMb: Long): Long =
+        ((limitMb * ADDRESS_SPACE_SPARE_MB_PER_4GB + ADDRESS_SPACE_4GB_MB / 2) / ADDRESS_SPACE_4GB_MB)
+            .coerceAtLeast(ADDRESS_SPACE_MIN_SPARE_MB)
+
+    /** The buffer stops growing once the process uses this much of a [limitMb] limit. */
+    fun addressSpaceCeilingMb(limitMb: Long): Long = limitMb - addressSpaceSpareMb(limitMb)
 
     /** 32-bit process: the buffer stops growing once the process uses this much of its address space. */
-    val addressSpaceCeiling32BitMb: Long get() = addressSpaceLimit32BitMb - ADDRESS_SPACE_SPARE_32BIT_MB
+    val addressSpaceCeiling32BitMb: Long get() = addressSpaceCeilingMb(addressSpaceLimit32BitMb)
     val addressSpaceLimit32BitMb: Long by lazy { addressSpaceLimitMb() }
 
     /**
@@ -83,7 +102,11 @@ object BufferSizing {
         }.getOrNull()
     }
 
-    /** 4 GB on a 64-bit kernel, 3 GB (or 2) on a 32-bit one; read once from where the main stack ends. */
+    /**
+     * The top of user space the kernel gives this process: where the main stack ends, rounded up to 16 MB. The kernel
+     * starts the stack at most 8 MB under that top, and the top sits on a 16 MB boundary. On 32-bit ARM it is 16 MB
+     * under the kernel's PAGE_OFFSET. Read from /proc/self/maps; 4096 when there is no stack line.
+     */
     fun addressSpaceLimitMb(): Long = runCatching {
         java.io.File("/proc/self/maps").useLines { limitFromMaps(it) }
     }.getOrNull() ?: ADDRESS_SPACE_4GB_MB
@@ -91,11 +114,20 @@ object BufferSizing {
     internal fun limitFromMaps(lines: Sequence<String>): Long? {
         val stack = lines.firstOrNull { it.trimEnd().endsWith("[stack]") } ?: return null
         val end = stack.substringBefore(' ').substringAfter('-').toLongOrNull(16) ?: return null
-        val gbs = (end + GB - 1) / GB
-        return (gbs * 1024).coerceIn(1024L, ADDRESS_SPACE_4GB_MB)
+        val step = 16L * 1024 * 1024
+        val rounded = ((end + step - 1) / step) * step
+        return (rounded / (1024L * 1024L)).coerceIn(1024L, ADDRESS_SPACE_4GB_MB)
     }
 
     fun isSmallBox(totalMem: Long): Boolean = totalMem <= 0L || totalMem < SMALL_BOX_RAM_BYTES
+
+    /** Under 1.5 GB, the same edge as Home's small level: the speed-up pieces may hold no more than the buffer. */
+    const val PIECE_CAP_RAM_BYTES = 1_536L * MB
+
+    /** Boxes sold as 3 GB or less: a film starts small when swap is used up and memory is near the line. */
+    val SWAP_SIZING_RAM_BYTES: Long = (3.2 * GB).toLong()
+
+    fun capsSpeedupPieces(totalMem: Long): Boolean = totalMem in 1 until PIECE_CAP_RAM_BYTES
 
     /** Total memory decides; Android's low-RAM flag only counts when the total is not known. */
     fun isOneGbBox(totalMem: Long, lowRamDevice: Boolean): Boolean =
@@ -138,26 +170,58 @@ object BufferSizing {
         else -> NATIVE_MEMORY_CONNECTIONS
     }
 
-    data class FreeMemory(val availBytes: Long, val thresholdBytes: Long, val lowMemory: Boolean) {
+    /** [swapFreeMb] is read only for a film's start sizing on boxes up to [SWAP_SIZING_RAM_BYTES]; -1 otherwise. */
+    data class FreeMemory(
+        val availBytes: Long,
+        val thresholdBytes: Long,
+        val lowMemory: Boolean,
+        val swapFreeMb: Long = -1L,
+    ) {
         val availMb: Long get() = availBytes / MB
         val thresholdMb: Long get() = thresholdBytes / MB
     }
 
-    fun read(context: Context): FreeMemory? = runCatching {
-        val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager ?: return null
-        val info = ActivityManager.MemoryInfo()
-        am.getMemoryInfo(info)
-        if (info.availMem <= 0L) null else FreeMemory(info.availMem, info.threshold.coerceAtLeast(0L), info.lowMemory)
+    fun read(context: Context): FreeMemory? = memoryInfo(context)?.let(::freeMemoryOf)
+
+    /** [read] plus the free swap on boxes up to [SWAP_SIZING_RAM_BYTES], for sizing a film's buffer at its start. */
+    fun readForSizing(context: Context): FreeMemory? = runCatching {
+        val info = memoryInfo(context) ?: return null
+        val free = freeMemoryOf(info) ?: return null
+        if (!swapSizesStart(info.totalMem)) return free
+        val swap = com.nuvio.tv.core.player.thumbnail.MemoryGovernor.readMeminfo()
+            ?.takeIf { it.swapTotalMb > 0L }?.swapFreeMb ?: -1L
+        free.copy(swapFreeMb = swap)
     }.getOrNull()
 
+    private fun memoryInfo(context: Context): ActivityManager.MemoryInfo? = runCatching {
+        val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager ?: return null
+        ActivityManager.MemoryInfo().also(am::getMemoryInfo)
+    }.getOrNull()
+
+    private fun freeMemoryOf(info: ActivityManager.MemoryInfo): FreeMemory? =
+        if (info.availMem <= 0L) null else FreeMemory(info.availMem, info.threshold.coerceAtLeast(0L), info.lowMemory)
+
+    fun swapSizesStart(totalMem: Long): Boolean = totalMem in 1 until SWAP_SIZING_RAM_BYTES
+
+    /** Swap nearly gone at a film's start ([readForSizing]); the same swap line the memory keeper acts on. */
+    fun swapUsedUp(free: FreeMemory): Boolean = free.swapFreeMb in 0 until BufferMemoryKeeper.WARNING_SWAP_MB
+
     /**
-     * MB the buffer can take before the box drops below its low-memory line plus [SIZING_MARGIN_MB].
+     * Kept free above the low-memory line once the buffer is full. With swap used up it is the room under which the
+     * memory keeper cuts the buffer during the film, so the film starts at a size the box can hold; a box with plenty
+     * free still gets its full size.
+     */
+    fun sizingMarginMb(free: FreeMemory): Long =
+        if (swapUsedUp(free)) SYSTEM_MARGIN_MB + BufferMemoryKeeper.GROW_RESERVE_MB else SIZING_MARGIN_MB.toLong()
+
+    /**
+     * MB the buffer can take before the box drops below its low-memory line plus [sizingMarginMb].
      * [outsideBudgetMb] is memory the player holds outside this budget (the parallel chunk window);
      * [heldByPlayerMb] is buffer memory already held that the new player takes over or frees;
      * [fourKInAppMemory] keeps [VIDEO_OUTPUT_RESERVE_4K_MB] for the decoder instead of [VIDEO_OUTPUT_RESERVE_MB].
      */
     fun spareMb(free: FreeMemory, outsideBudgetMb: Int, heldByPlayerMb: Int, fourKInAppMemory: Boolean = false): Long =
-        free.availMb - free.thresholdMb - SIZING_MARGIN_MB - videoOutputReserveMb(fourKInAppMemory) -
+        free.availMb - free.thresholdMb - sizingMarginMb(free) - videoOutputReserveMb(fourKInAppMemory) -
             outsideBudgetMb + heldByPlayerMb
 
     /** The box's size, lowered to what is free now, never below [floorMb] (or the box's size if smaller). */
@@ -238,6 +302,7 @@ object BufferSizing {
         return if (free == null) "boxMb=$boxMb sizedMb=$sizedMb free=unknown$floor"
         else "boxMb=$boxMb sizedMb=$sizedMb availMb=${free.availMb} thresholdMb=${free.thresholdMb} " +
             "lowMemory=${free.lowMemory} windowMb=$outsideBudgetMb heldMb=$heldByPlayerMb " +
-            "reserveMb=${videoOutputReserveMb(fourKInAppMemory)}$floor"
+            "reserveMb=${videoOutputReserveMb(fourKInAppMemory)}$floor" +
+            (if (free.swapFreeMb >= 0L) " swapFreeMb=${free.swapFreeMb}" else "")
     }
 }

@@ -4,20 +4,42 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.After
+import org.junit.Before
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PlayerSessionTrackerTest {
 
+    private val defaultHandOff = PlayerSessionTracker.closeHandOff
+    private val queued = mutableListOf<Runnable>()
+
+    @Before
+    fun closeInPlace() {
+        PlayerSessionTracker.closeHandOff = { it.run() }
+    }
+
     @After
     fun restoreTimerScope() {
         PlayerSessionTracker.timerScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        PlayerSessionTracker.closeHandOff = defaultHandOff
+    }
+
+    private fun queueCloses() {
+        PlayerSessionTracker.closeHandOff = { queued += it }
+    }
+
+    private fun runQueued() {
+        val pending = queued.toList()
+        queued.clear()
+        pending.forEach { it.run() }
     }
 
     private val settled get() = PlayerSessionTracker.settled.value
@@ -164,5 +186,72 @@ class PlayerSessionTrackerTest {
         session.firstFrame()
         session.streamStarting()
         assertTrue(settled)
+    }
+
+    @Test
+    fun `a close is handed off, the session counts as closed at once`() = runTest {
+        PlayerSessionTracker.timerScope = backgroundScope
+        val session = PlayerSessionTracker.open()
+        queueCloses()
+
+        assertTrue(session.close())
+        assertTrue(session.isClosed)
+        assertTrue(PlayerSessionTracker.isOpenNow)
+        assertFalse(settled)
+
+        runQueued()
+        assertFalse(PlayerSessionTracker.isOpenNow)
+        assertTrue(settled)
+    }
+
+    @Test
+    fun `a second close hands nothing off`() = runTest {
+        PlayerSessionTracker.timerScope = backgroundScope
+        val session = PlayerSessionTracker.open()
+        queueCloses()
+        var reports = 0
+
+        assertTrue(session.close { _, _ -> reports++ })
+        assertFalse(session.close { _, _ -> reports++ })
+        assertEquals(1, queued.size)
+        runQueued()
+        assertEquals(1, reports)
+    }
+
+    @Test
+    fun `a late close of the old player does not settle one opened right after`() = runTest {
+        PlayerSessionTracker.timerScope = backgroundScope
+        val old = PlayerSessionTracker.open()
+        old.firstFrame()
+        queueCloses()
+        old.close()
+
+        val next = PlayerSessionTracker.open()
+        runQueued()
+        assertTrue(PlayerSessionTracker.isOpenNow)
+        assertFalse(settled)
+
+        next.close()
+        runQueued()
+        assertFalse(PlayerSessionTracker.isOpenNow)
+        assertTrue(settled)
+    }
+
+    @Test
+    fun `a waiter on settled does not run inside close`() = runTest {
+        PlayerSessionTracker.timerScope = backgroundScope
+        val session = PlayerSessionTracker.open()
+        queueCloses()
+        var resumed = false
+        val waiter = backgroundScope.launch(Dispatchers.Unconfined) {
+            PlayerSessionTracker.settled.first { it }
+            resumed = true
+        }
+
+        session.close()
+        assertFalse(resumed)
+        runQueued()
+        assertTrue(resumed)
+        waiter.cancel()
     }
 }

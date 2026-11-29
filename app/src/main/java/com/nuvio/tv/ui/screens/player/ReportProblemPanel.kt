@@ -72,8 +72,23 @@ internal enum class ReportProblem(val key: String, @StringRes val label: Int, @S
 
     companion object {
         fun offered(started: Boolean): List<ReportProblem> = if (started) entries - WontStart else listOf(WontStart, Buffering, Other)
+
+        /** "Something else" on its own says nothing; the viewer is offered [ReportOtherKind] before the last step. */
+        fun asksWhatKind(ticked: Collection<ReportProblem>): Boolean = ticked.size == 1 && Other in ticked
     }
 }
+
+internal enum class ReportOtherKind(val key: String, @StringRes val label: Int, @StringRes val hint: Int? = null) {
+    Subtitles("other_subtitles", R.string.report_other_subtitles),
+    WrongTitle("other_wrong_title", R.string.report_other_wrong_title),
+    SoundQuality("other_sound_quality", R.string.report_other_sound_quality),
+    Controls("other_controls", R.string.report_other_controls),
+    Slow("other_slow", R.string.report_other_slow),
+    NotListed("other_not_listed", R.string.report_other_not_listed, R.string.report_other_not_listed_hint)
+}
+
+internal fun reportProblemKeys(ticked: List<ReportProblem>, kinds: List<ReportOtherKind>): List<String> =
+    ticked.map { it.key } + kinds.takeIf { ReportProblem.asksWhatKind(ticked) }.orEmpty().sortedBy { it.ordinal }.map { it.key }
 
 internal enum class ReportWhen(val key: String, @StringRes val label: Int) {
     Now("just_now", R.string.report_when_now),
@@ -83,7 +98,7 @@ internal enum class ReportWhen(val key: String, @StringRes val label: Int) {
     fun next(): ReportWhen = entries[(ordinal + 1) % entries.size]
 }
 
-private enum class ReportStep { Check, What, Ready }
+private enum class ReportStep { Check, What, WhatKind, Ready }
 
 /** "HTTP 429" is the relay's daily limit, the one failure a viewer can do something about. */
 internal fun isReportLimitError(error: String?): Boolean = error?.contains("HTTP 429") == true
@@ -124,6 +139,9 @@ internal fun ReportProblemPanel(
     }
     var backFromReady by remember { mutableStateOf(false) }
     val ticked = remember { mutableStateListOf<ReportProblem>().apply { if (!started) add(ReportProblem.WontStart) } }
+    val kinds = remember { mutableStateListOf<ReportOtherKind>() }
+    var backFromKind by remember { mutableStateOf(false) }
+    val asksWhatKind = ReportProblem.asksWhatKind(ticked)
     var happened by remember { mutableStateOf(ReportWhen.Now) }
     var note by remember { mutableStateOf("") }
     var noteOpen by remember { mutableStateOf(false) }
@@ -132,11 +150,16 @@ internal fun ReportProblemPanel(
     NuvioDialog(
         onDismiss = dismiss@{
             if (sending) return@dismiss
-            if (step == ReportStep.Ready) {
-                backFromReady = true
-                step = ReportStep.What
-            } else {
-                onClose()
+            when {
+                step == ReportStep.Ready && asksWhatKind && !afterRecording -> {
+                    backFromKind = true
+                    step = ReportStep.WhatKind
+                }
+                step == ReportStep.Ready || step == ReportStep.WhatKind -> {
+                    backFromReady = true
+                    step = ReportStep.What
+                }
+                else -> onClose()
             }
         },
         title = "",
@@ -162,6 +185,15 @@ internal fun ReportProblemPanel(
                 onStepWhen = { happened = happened.next() },
                 focusNext = backFromReady,
                 onRecord = onRecord,
+                onNext = {
+                    backFromKind = false
+                    step = if (asksWhatKind) ReportStep.WhatKind else ReportStep.Ready
+                }
+            )
+            ReportStep.WhatKind -> WhatKindStep(
+                ticked = kinds,
+                onToggle = { if (it in kinds) kinds.remove(it) else kinds.add(it) },
+                focusNext = backFromKind,
                 onNext = { step = ReportStep.Ready }
             )
             ReportStep.Ready -> ReadyToSendStep(
@@ -177,7 +209,8 @@ internal fun ReportProblemPanel(
                 fileName = fileName,
                 source = source,
                 note = note,
-                noteHint = stringResource(R.string.report_item_note_hint),
+                noteHint = stringResource(if (asksWhatKind) R.string.report_item_note_hint_other else R.string.report_item_note_hint),
+                focusNote = asksWhatKind && note.isBlank(),
                 onOpenNote = { noteOpen = true },
                 sending = sending,
                 failed = status == PlaybackIssueReportStatus.Failed,
@@ -186,11 +219,12 @@ internal fun ReportProblemPanel(
                     if (!sending) {
                         onSend(
                             PlaybackIssueViewerChoices(
-                                problems = ticked.map { it.key },
+                                problems = reportProblemKeys(ticked, kinds),
                                 whenHappened = happened.key.takeIf { started },
                                 note = note.takeIf { it.isNotBlank() },
                                 includeLog = true,
-                                checkShown = check?.cause?.key?.takeIf { showCheck }
+                                checkShown = check?.cause?.key?.takeIf { showCheck },
+                                checkCounted = check?.counted?.takeIf { showCheck }
                             )
                         )
                     }
@@ -316,6 +350,49 @@ private fun ColumnScope.WhatHappenedStep(
                         onClick = onStepWhen
                     )
                 }
+            }
+        }
+    }
+    SettingsDialogActionRow {
+        SettingsDialogActionButton(
+            text = stringResource(R.string.report_next),
+            onClick = onNext,
+            primary = true,
+            modifier = Modifier.focusRequester(nextButton)
+        )
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun ColumnScope.WhatKindStep(
+    ticked: List<ReportOtherKind>,
+    onToggle: (ReportOtherKind) -> Unit,
+    focusNext: Boolean,
+    onNext: () -> Unit
+) {
+    val firstRow = remember { FocusRequester() }
+    val nextButton = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        withFrameNanos { }
+        runCatching { (if (focusNext) nextButton else firstRow).requestFocus() }
+    }
+    ReportHeading(stringResource(R.string.report_other_title), stringResource(R.string.report_other_hint))
+    CompositionLocalProvider(LocalBringIntoViewSpec provides NuvioScrollDefaults.smoothScrollSpec) {
+        LazyColumn(
+            modifier = Modifier.weight(1f, fill = false),
+            verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs),
+            contentPadding = PaddingValues(vertical = NuvioTheme.spacing.sm)
+        ) {
+            items(ReportOtherKind.entries, key = { it.key }) { kind ->
+                SettingsActionRow(
+                    title = stringResource(kind.label),
+                    subtitle = kind.hint?.let { stringResource(it) },
+                    trailingIcon = if (kind in ticked) Icons.Default.Check else null,
+                    jumpAnchor = false,
+                    onClick = { onToggle(kind) },
+                    modifier = if (kind == ReportOtherKind.entries.first()) Modifier.focusRequester(firstRow) else Modifier
+                )
             }
         }
     }

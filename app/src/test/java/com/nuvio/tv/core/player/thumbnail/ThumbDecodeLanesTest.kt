@@ -23,7 +23,7 @@ class ThumbDecodeLanesTest {
     @Test fun startsAtTwoOnStrongBoxesAndOneForSmallBox4K() {
         assertEquals(2, lanes(strong = true, fourK = true).lanes)
         assertEquals(2, lanes(strong = true, fourK = false).lanes)
-        assertEquals(2, lanes(strong = true, fourK = true, phase = FetchPhase.PLAYBACK).lanes)
+        assertEquals(1, lanes(strong = true, fourK = true, phase = FetchPhase.PLAYBACK).lanes)
         assertEquals(1, lanes(strong = false, fourK = true).lanes)
         assertEquals(1, lanes(strong = false, fourK = true, phase = FetchPhase.PLAYBACK).lanes)
         assertEquals(2, lanes(strong = false, fourK = false).lanes)
@@ -35,7 +35,7 @@ class ThumbDecodeLanesTest {
         val strong4K = lanes(strong = true, fourK = true, cpus = 8)
         assertEquals(4, strong4K.ceiling(FetchPhase.GENERATING))
         assertEquals(4, strong4K.ceiling(FetchPhase.PLAYER_CLOSED))
-        assertEquals(2, strong4K.ceiling(FetchPhase.PLAYBACK))
+        assertEquals(1, strong4K.ceiling(FetchPhase.PLAYBACK))
         val strongHd = lanes(strong = true, fourK = false, cpus = 8)
         assertEquals(6, strongHd.ceiling(FetchPhase.GENERATING))
         assertEquals(2, strongHd.ceiling(FetchPhase.PLAYBACK))
@@ -149,7 +149,7 @@ class ThumbDecodeLanesTest {
     }
 
     @Test fun playbackClampsToItsCeiling() {
-        val c = lanes(cpus = 8)
+        val c = lanes(fourK = false, cpus = 8)
         c.feed(300, concurrent = 2)
         c.feed(330, concurrent = 3)
         assertEquals(4, c.lanes)
@@ -162,6 +162,16 @@ class ThumbDecodeLanesTest {
         assertNull(c.onPhase(FetchPhase.PLAYER_CLOSED))
         assertEquals(2, c.lanes)
         assertEquals(3, c.onDecode(300, 2, false)!!.to)            // room again with the player closed
+    }
+
+    @Test fun strongBox4KDecodesOneAtATimeWhileTheFilmPlays() {
+        val c = lanes(strong = true, fourK = true, cpus = 8)
+        c.feed(300, concurrent = 2)
+        assertEquals(3, c.lanes)
+        val ch = c.onPhase(FetchPhase.PLAYBACK)
+        assertEquals(1, ch!!.to)
+        assertNull(c.feed(300, concurrent = 1, n = 20))
+        assertEquals(1, c.lanes)
     }
 
     @Test fun smallBox4KStaysAtOneEverywhere() {

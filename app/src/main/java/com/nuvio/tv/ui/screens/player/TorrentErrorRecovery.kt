@@ -6,14 +6,37 @@ import kotlinx.coroutines.flow.collectLatest
 
 /**
  * What to do when the torrent engine stops a torrent with an error. A torrent that was already
- * playing is removed and added again once; a second error moves on to the next source.
+ * playing is removed and added again once; a second error moves on to the next source. Before the
+ * first picture only a missing or short file on disk gets that one try, then the error card.
  */
 internal object TorrentErrorRecovery {
     enum class Action { Recover, NextSource, ShowError }
 
-    fun decide(firstFrameRendered: Boolean, recoveryUsed: Boolean, canRecover: Boolean): Action = when {
+    private val fileErrors = listOf(
+        "no such file or directory",
+        "file too short",
+        "mismatching file size",
+        "input/output error"
+    )
+
+    fun isFileError(message: String?): Boolean {
+        val text = message?.lowercase() ?: return false
+        return fileErrors.any { it in text }
+    }
+
+    fun isNoSpace(message: String?): Boolean =
+        message?.contains("no space left on device", ignoreCase = true) == true
+
+    fun decide(
+        firstFrameRendered: Boolean,
+        recoveryUsed: Boolean,
+        canRecover: Boolean,
+        fileError: Boolean = false,
+        recoveredBeforeFirstFrame: Boolean = false
+    ): Action = when {
+        recoveryUsed && recoveredBeforeFirstFrame && !firstFrameRendered -> Action.ShowError
         recoveryUsed -> Action.NextSource
-        !firstFrameRendered -> Action.ShowError
+        !firstFrameRendered -> if (fileError && canRecover) Action.Recover else Action.ShowError
         canRecover -> Action.Recover
         else -> Action.NextSource
     }

@@ -50,6 +50,7 @@ internal object SourceFailoverSelection {
 
     /** A Usenet entry, by its add-on's marking, its link or its name (an NZB indexer or "Usenet"). */
     fun isUsenet(stream: Stream): Boolean {
+        if (stream.isUsenet()) return true
         stream.clientResolve?.let { if (CopyChoice.usenetMarked(it.type, it.service)) return true }
         if (SlowStartServer.isUsenet(stream.getStreamUrl())) return true
         return SlowStartServer.USENET_NAME.containsMatchIn(stream.name?.lineSequence()?.firstOrNull().orEmpty())

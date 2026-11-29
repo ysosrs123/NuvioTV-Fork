@@ -24,6 +24,10 @@ class StartupWatchdogDecisionTest {
         openRequestAgeMs: Long? = null,
         loadErrorSeen: Boolean = false,
         readWaitGiven: Boolean = false,
+        bytesSinceLastCheck: Long = 0L,
+        decoderOpenedSinceLastCheck: Boolean = false,
+        torrentProgressRose: Boolean = false,
+        releaseTimedOutBefore: Boolean = false,
     ) = StartupWatchdogDecision.next(
         elapsedMs, 20_000L, ceilingMs, slowStart, bufferedAheadMs, lastBufferedAheadMs, ready, playing,
         positionMs, lastPositionMs, videoRestarted, tracksRead, hasVideoTrack, videoSelected, playbackThreadAnswers,
@@ -31,7 +35,43 @@ class StartupWatchdogDecisionTest {
         openRequestAgeMs = openRequestAgeMs,
         loadErrorSeen = loadErrorSeen,
         readWaitGiven = readWaitGiven,
+        bytesSinceLastCheck = bytesSinceLastCheck,
+        decoderOpenedSinceLastCheck = decoderOpenedSinceLastCheck,
+        torrentProgressRose = torrentProgressRose,
+        releaseTimedOutBefore = releaseTimedOutBefore,
     )
+
+    @Test
+    fun dataStillArrivingWithNothingBufferedYetGetsAnotherInterval() {
+        // Second check at 40 s: nothing buffered yet, but 13 MB read and both decoders opened since the first check.
+        assertEquals(Step.Extend, step(elapsedMs = 40_000L, bytesSinceLastCheck = 13_000_000L))
+        assertEquals(Step.Extend, step(elapsedMs = 40_000L, decoderOpenedSinceLastCheck = true))
+        // A torrent still loading pieces.
+        assertEquals(Step.Extend, step(elapsedMs = 40_000L, torrentProgressRose = true))
+        // A trickle under 1 MB is not progress, and the ceiling still holds.
+        assertEquals(Step.Fire("no_data_buffered"), step(elapsedMs = 40_000L, bytesSinceLastCheck = 200_000L))
+        assertEquals(Step.Fire("no_data_buffered"), step(elapsedMs = 60_000L, bytesSinceLastCheck = 13_000_000L))
+        // A playback thread stuck in a codec call is not helped by bytes still arriving.
+        assertEquals(Step.Fire("decoder_unresponsive"), step(elapsedMs = 20_000L, playbackThreadAnswers = false,
+            bytesSinceLastCheck = 2L * 1024 * 1024))
+        assertEquals(Step.Fire("decoder_unresponsive"), step(elapsedMs = 20_000L, playbackThreadAnswers = false,
+            decoderOpenedSinceLastCheck = true, torrentProgressRose = true))
+    }
+
+    @Test
+    fun aSilentPlaybackThreadAfterATimedOutReleaseIsAStuckDecoderAtTheFirstCheck() {
+        assertEquals(Step.Fire(StartupWatchdogDecision.DECODER_STUCK),
+            step(slowStart = true, playbackThreadAnswers = false, releaseTimedOutBefore = true))
+        assertEquals(Step.WaitForData, step(slowStart = true, playbackThreadAnswers = false))
+        assertEquals(Step.WaitForData, step(slowStart = true, playbackThreadAnswers = true, releaseTimedOutBefore = true))
+        assertEquals(Step.Fire("video_never_decoded"), step(elapsedMs = 40_000L, bufferedAheadMs = 120_000L,
+            lastBufferedAheadMs = 120_000L, videoDecoderOpened = true, releaseTimedOutBefore = true))
+    }
+
+    @Test
+    fun aStuckDecoderIsNotBlamedOnTheServer() {
+        assertEquals(false, watchdogChecksLoad(StartupWatchdogDecision.DECODER_STUCK, 0L))
+    }
 
     @Test
     fun anOpenDecoderFedWellAheadWithNoPictureIsAFormatTheBoxCannotShow() {

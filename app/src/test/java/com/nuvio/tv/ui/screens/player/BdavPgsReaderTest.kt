@@ -102,6 +102,25 @@ class BdavPgsReaderTest {
         assertEquals(5_000_000, output.samples.single().timeUs)
     }
 
+    @Test fun `a packet that lost its end does not shift the sets after it`() {
+        val output = CapturingOutput()
+        val reader = reader(output)
+        reader.pes(1_000_000, composition, palette, image, end)
+        reader.pes(2_000_000, composition, image.copyOfRange(0, 10))
+        reader.pes(3_000_000, composition, palette, image, end)
+        reader.pes(4_000_000, composition, palette, image, end)
+        assertEquals(listOf(1_000_000L, 3_000_000L, 4_000_000L), output.samples.map { it.timeUs })
+        assertArrayEquals(composition + palette + image + end, output.samples[1].data)
+    }
+
+    @Test fun `bytes that are no segment are dropped and the next packet reads again`() {
+        val output = CapturingOutput()
+        val reader = reader(output)
+        reader.pes(1_000_000, composition, byteArrayOf(0x00, 0x7F, 0x7F, 0x01))
+        reader.pes(2_000_000, composition, palette, image, end)
+        assertEquals(listOf(2_000_000L), output.samples.map { it.timeUs })
+    }
+
     @Test fun `an empty display set is a sample of its own, which clears the subtitle`() {
         val output = CapturingOutput()
         val reader = reader(output)

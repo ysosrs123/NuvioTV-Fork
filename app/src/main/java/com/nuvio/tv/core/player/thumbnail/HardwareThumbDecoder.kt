@@ -140,7 +140,7 @@ internal class HardwareThumbDecoder(val codecName: String, val smallInput: Boole
         if (smallInput && codec != null && inputSize > inputBytes) close()
         inputBytes = inputSize
         try {
-            val c = open(track, plan, data, inputSize)
+            val c = open(track, plan, data, inputSize, deadline)
             val surface = gl ?: throw HardwareThumbFailure("no surface")
             val ii = c.dequeueInputBuffer(left(deadline) * 1000)
             if (ii < 0) throw HardwareThumbFailure("no input buffer", missed = true)
@@ -187,7 +187,7 @@ internal class HardwareThumbDecoder(val codecName: String, val smallInput: Boole
 
     private fun left(deadline: Long): Long = (deadline - SystemClock.elapsedRealtime()).coerceAtLeast(0L)
 
-    private fun open(track: VideoTrack, plan: HardwarePlan, keyframe: ByteArray, inputSize: Int): MediaCodec {
+    private fun open(track: VideoTrack, plan: HardwarePlan, keyframe: ByteArray, inputSize: Int, deadline: Long): MediaCodec {
         codec?.takeIf { openTrack === track && openPlan === plan }?.let { return it }
         close()
         val mime = HardwareCodecs.mime(track.codec) ?: throw HardwareThumbFailure("codec ${track.codec.name}")
@@ -203,6 +203,8 @@ internal class HardwareThumbDecoder(val codecName: String, val smallInput: Boole
             throw HardwareThumbFailure("GPU: ${t.message}")
         }
         gl = shrink
+        // A film's decoder still being released after the player closed goes first (one DV decoder on Amlogic).
+        com.nuvio.tv.core.player.VideoCodecReleaseGate.shared.awaitPending(timeoutMs = left(deadline) / 2, who = "thumbnails")
         val c = try {
             MediaCodec.createByCodecName(codecName)
         } catch (t: Throwable) {

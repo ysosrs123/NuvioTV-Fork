@@ -23,4 +23,32 @@ class WatchProgressSavePlanTest {
     fun `stale in-progress save after marking is skipped`() {
         assertEquals(WatchProgressSavePlan.SKIP, watchProgressSavePlan(completed = false, alreadyMarkedCompleted = true))
     }
+
+    @Test
+    fun `an episode left past the watched mark is still marked after the player moved to the next one`() {
+        assertEquals(
+            WatchProgressSavePlan.MARK_COMPLETED,
+            lateWatchProgressSavePlan(completed = true, sameItem = false, alreadyMarkedCompleted = false)
+        )
+        assertEquals(
+            WatchProgressSavePlan.MARK_COMPLETED,
+            lateWatchProgressSavePlan(completed = true, sameItem = false, alreadyMarkedCompleted = true)
+        )
+    }
+
+    @Test
+    fun `a late save for the item still playing follows its own mark`() {
+        assertEquals(
+            WatchProgressSavePlan.MARK_COMPLETED,
+            lateWatchProgressSavePlan(completed = true, sameItem = true, alreadyMarkedCompleted = false)
+        )
+        assertEquals(
+            WatchProgressSavePlan.ALREADY_COMPLETED,
+            lateWatchProgressSavePlan(completed = true, sameItem = true, alreadyMarkedCompleted = true)
+        )
+        assertEquals(
+            WatchProgressSavePlan.SKIP,
+            lateWatchProgressSavePlan(completed = false, sameItem = true, alreadyMarkedCompleted = true)
+        )
+    }
 }

@@ -5,6 +5,7 @@ import androidx.media3.common.C
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.TransferListener
+import io.mockk.every
 import io.mockk.mockk
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -98,6 +99,39 @@ class BlurayBdavTest {
         assertEquals(2 * 192 + 4 + 100L, upstream.openedAt)
         assertArrayEquals(expected.copyOfRange(from, expected.size), readAll(bdavSource))
         bdavSource.close()
+    }
+
+    @Test fun `an address that is not a clip passes through the bdav data source untouched`() {
+        val subtitle = "1\n00:00:01,000 --> 00:00:02,000\nA line\n".repeat(20).toByteArray()
+        val subtitleUri: Uri = mockk(relaxed = true)
+        every { subtitleUri.toString() } returns "file:///subs/film.srt"
+        val bdavSource = BdavM2tsDataSource(ByteArrayUpstream(subtitle), setOf("file:///subs/film.srt"))
+
+        assertEquals(subtitle.size.toLong(), bdavSource.open(DataSpec.Builder().setUri(subtitleUri).build()))
+        assertArrayEquals(subtitle, readAll(bdavSource))
+        bdavSource.close()
+    }
+
+    @Test fun `a clip keeps losing its headers when the source also carries subtitles`() {
+        val source = bdav(3)
+        val bdavSource = BdavM2tsDataSource(ByteArrayUpstream(source), setOf("file:///subs/film.srt"))
+        bdavSource.open(spec(0))
+        assertEquals(3 * 188, readAll(bdavSource).size)
+        bdavSource.close()
+    }
+
+    @Test fun `a probe head of 188-byte packets is a plain transport stream`() {
+        assertTrue(PlayerMediaSourceFactory.isPlainTransportStreamHead(ts(5) + ByteArray(84)))
+        assertFalse(PlayerMediaSourceFactory.isPlainTransportStreamHead(bdav(5) + ByteArray(64)))
+        assertFalse(PlayerMediaSourceFactory.isPlainTransportStreamHead(ts(3)))
+        assertFalse(PlayerMediaSourceFactory.isPlainTransportStreamHead("<html><body>Not found</body></html>".toByteArray()))
+    }
+
+    @Test fun `an mpls with an offset past any file is refused`() {
+        val data = ByteArray(64)
+        "MPLS0200".toByteArray().copyInto(data, 0)
+        byteArrayOf(0x7F, 0xFF.toByte(), 0xFF.toByte(), 0xFC.toByte()).copyInto(data, 8)
+        assertNull(BlurayPlaylistResolver.parseMpls("00001.mpls", data))
     }
 
     private val uri: Uri = mockk(relaxed = true)

@@ -270,6 +270,56 @@ class ParallelRangeLinkLookupTest {
         } finally { f.source.close() }
     }
 
+    @Test fun `an address that answers 400 after serving the file is looked up again`() {
+        val expired = uri("node-1.cdn.example")
+        val fresh = uri("node-2.cdn.example")
+        val f = Fixture(allowContinuationReopen = false) { spec ->
+            when (spec.uri) {
+                link -> if (opened.size == 1) Answer.Serve(expired, total) else Answer.Serve(fresh, total)
+                else -> Answer.Fail(HttpDataSource.InvalidResponseCodeException(
+                    400, "Bad Request", null, emptyMap(), spec, byteArrayOf()
+                ))
+            }
+        }
+        try {
+            f.startAndSeek()
+            val bytes = f.readAll(1_000)
+            for (i in bytes.indices) assertEquals(byteAt(seekTo + i), bytes[i])
+            assertEquals(listOf(f.link, expired, f.link), f.opened.toList())
+            assertSame(fresh, f.target())
+        } finally { f.source.close() }
+    }
+
+    @Test fun `when the fresh answer is refused too the link is asked once more and the error goes on`() {
+        val expired = uri("node-1.cdn.example")
+        val f = Fixture(allowContinuationReopen = false) { spec ->
+            if (spec.uri == link && opened.size == 1) Answer.Serve(expired, total)
+            else Answer.Fail(HttpDataSource.InvalidResponseCodeException(
+                400, "Bad Request", null, emptyMap(), spec, byteArrayOf()
+            ))
+        }
+        try {
+            f.startAndSeek()
+            assertThrows(IOException::class.java) { f.readAll(1_000) }
+            assertEquals(listOf(f.link, expired, f.link), f.opened.toList())
+        } finally { f.source.close() }
+    }
+
+    @Test fun `a 400 from the link's own address is not asked again through a look-up`() {
+        val f = Fixture(allowContinuationReopen = false) { spec ->
+            if (opened.size == 1) Answer.Serve(link, total)
+            else Answer.Fail(HttpDataSource.InvalidResponseCodeException(
+                400, "Bad Request", null, emptyMap(), spec, byteArrayOf()
+            ))
+        }
+        try {
+            f.startAndSeek()
+            assertThrows(IOException::class.java) { f.source.read(ByteArray(16), 0, 16) }
+            assertTrue(f.opened.all { it == f.link })
+            assertSame(f.link, f.target())
+        } finally { f.source.close() }
+    }
+
     @Test fun `a fresh answer is size checked even when a parallel download adopted its own first`() {
         val deadNode = uri("node-1.cdn.example")
         val liveNode = uri("node-2.cdn.example")

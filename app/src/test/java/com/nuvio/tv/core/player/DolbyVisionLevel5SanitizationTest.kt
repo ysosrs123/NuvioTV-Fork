@@ -33,7 +33,7 @@ class DolbyVisionLevel5SanitizationTest {
 
         assertTrue(transformer.shouldTransform("dvhe.08.06", null))
         assertTrue(transformer.shouldTransform("dvh1.05.06", null))
-        assertTrue(transformer.shouldTransform("dvhe.07.06", null))
+        assertFalse(transformer.shouldTransform("dvhe.07.06", null))
         assertTrue(transformer.shouldTransform(null, byteArrayOf(1, 0, 0x10, 0x10)))
 
         assertFalse(transformer.shouldTransform("hvc1.2.4.L153.B0", null))
@@ -66,7 +66,8 @@ class DolbyVisionLevel5SanitizationTest {
 
         val extractors = factory.createExtractors()
         assertEquals(1, extractors.size)
-        assertSame(mockExtractor, extractors[0])
+        // Arc's chapter reader wraps every MP4; no Dolby Vision processing is added around it.
+        assertFalse(extractors[0].javaClass.name.contains("DolbyVision"))
     }
 
     @Test

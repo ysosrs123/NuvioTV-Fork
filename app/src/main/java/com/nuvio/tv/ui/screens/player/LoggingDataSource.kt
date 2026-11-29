@@ -34,6 +34,13 @@ class LoggingDataSource(
             val line = "[$site] file=$uriName pos=${dataSpec.position} reqLen=${dataSpec.length} -> len=$len ms=$elapsed"
             Log.i("DS_OPEN", line)
             recordEvent(line)
+            if (site == HTTP_SITE) {
+                rangeMismatchNote(dataSpec.position, upstream.responseHeaders)?.let { note ->
+                    Log.w("DS_OPEN", note)
+                    recordEvent(note)
+                    com.nuvio.tv.core.report.PlaybackRecorder.event(com.nuvio.tv.core.report.RecorderEvent.NETWORK, note)
+                }
+            }
             len
         } catch (e: Exception) {
             val elapsed = (SystemClock.elapsedRealtime() - t0).coerceAtLeast(0L)
@@ -45,9 +52,20 @@ class LoggingDataSource(
     }
     override fun close() = upstream.close()
 
+    // Delegation leaves Java default methods alone, and the default answers with no headers.
+    override fun getResponseHeaders(): Map<String, List<String>> = upstream.responseHeaders
+
     companion object {
         private val recentLogs = ConcurrentLinkedDeque<String>()
         private const val MAX_RECENT_LOGS = 50
+        const val HTTP_SITE = "HTTP"
+
+        /** A 206 whose Content-Range starts somewhere other than the byte that was asked for. */
+        internal fun rangeMismatchNote(askedPosition: Long, headers: Map<String, List<String>>): String? {
+            val range = RangeContinuationDataSource.contentRange(headers) ?: return null
+            if (range.start == askedPosition) return null
+            return "range_mismatch asked=$askedPosition got=${range.start} total=${range.total}"
+        }
 
         fun recordEvent(msg: String) {
             recentLogs.addLast(msg)

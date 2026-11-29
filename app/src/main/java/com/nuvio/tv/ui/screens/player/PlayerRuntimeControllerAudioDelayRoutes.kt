@@ -150,16 +150,21 @@ internal fun PlayerRuntimeController.rearmOutputChecksForNewPlayer() {
     noteOutputChangeForTunnelWatch()
 }
 
-internal fun PlayerRuntimeController.unregisterAudioDelayRouteCallback() {
+internal fun PlayerRuntimeController.unregisterAudioDelayRouteCallback(offMain: Boolean = false) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
     val callback = audioOutputRouteCallback ?: return
     val audioManager = context.getSystemService(android.content.Context.AUDIO_SERVICE) as? AudioManager ?: return
-    runCatching {
-        audioManager.unregisterAudioDeviceCallback(callback)
-    }.onFailure {
-        Log.w(PlayerRuntimeController.TAG, "Failed to unregister audio route callback", it)
-    }
     audioOutputRouteCallback = null
+    val unregister = {
+        runCatching {
+            audioManager.unregisterAudioDeviceCallback(callback)
+        }.onFailure {
+            Log.w(PlayerRuntimeController.TAG, "Failed to unregister audio route callback", it)
+        }
+        Unit
+    }
+    // Leaving the screen: an event in the few milliseconds before the unregister runs finds no player to act on.
+    if (offMain) com.nuvio.tv.core.player.ExitSideWork.post("audio route callback", unregister) else unregister()
 }
 
 private fun PlayerRuntimeController.onAudioOutputRouteMaybeChanged(

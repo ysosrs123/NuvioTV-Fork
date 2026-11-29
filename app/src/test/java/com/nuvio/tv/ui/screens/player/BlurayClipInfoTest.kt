@@ -141,6 +141,12 @@ class BlurayClipInfoTest {
         assertNull(BlurayClipInfo.parseEntryPoints(disc))
     }
 
+    @Test fun `a CPI offset past any file is refused`() {
+        val clip = epMapClip(clipPoints)
+        byteArrayOf(0x7F, 0xFF.toByte(), 0xFF.toByte(), 0xFC.toByte()).copyInto(clip, 16)
+        assertNull(BlurayClipInfo.parseEntryPoints(clip))
+    }
+
     @Test fun `a seek goes to the key frame at or before its time`() {
         val points = BlurayClipInfo.parseEntryPoints(epMapClip(clipPoints))!!
         val map = BlurayClipInfo.EntryPointSeekMap(points, 4_000_000L) { 40_000L }

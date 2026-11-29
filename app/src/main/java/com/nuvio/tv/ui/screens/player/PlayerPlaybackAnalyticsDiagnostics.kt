@@ -18,6 +18,7 @@ import androidx.media3.exoplayer.DecoderReuseEvaluation
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.source.LoadEventInfo
 import androidx.media3.exoplayer.source.MediaLoadData
+import androidx.media3.exoplayer.upstream.Loader
 import com.nuvio.tv.data.repository.PlaybackIssuePlaybackAnalyticsInput
 import com.nuvio.tv.data.repository.PlaybackIssuePlaybackEventInput
 import com.nuvio.tv.data.repository.PlaybackIssuePlaybackFormatInput
@@ -100,6 +101,9 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
     val lastLoadErrorClass: String? get() = lastLoadError?.exceptionClass
     /** The last load error and the errors inside it, outermost first: a failed name lookup arrives wrapped. */
     var lastLoadErrorClasses: List<String> = emptyList()
+        private set
+    /** No load has completed since the last load error. */
+    var lastLoadFailed: Boolean = false
         private set
     val lastLoadErrorDurationMs: Long? get() = lastLoadError?.durationMs
     val bytesLoadedSoFar: Long get() = totalBytesLoaded
@@ -259,6 +263,7 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
         lastLoad = null
         lastLoadError = null
         lastLoadErrorClasses = emptyList()
+        lastLoadFailed = false
         lastCompletedMediaLoad = null
         rawEventLines.clear()
         launchStartedAtElapsedMs = null
@@ -688,6 +693,7 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
         mediaLoadData: MediaLoadData
     ) {
         loadCompletedCount += 1
+        lastLoadFailed = false
         totalBytesLoaded += loadEventInfo.bytesLoaded.coerceAtLeast(0L)
         lastLoad = loadEventInfo.toPlaybackLoad(mediaLoadData)
         if (mediaLoadData.dataType == C.DATA_TYPE_MEDIA) {
@@ -722,6 +728,7 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
         wasCanceled: Boolean
     ) {
         loadErrorCount += 1
+        lastLoadFailed = true
         lastLoadErrorClasses = PlayerErrorCauses.causeClasses(error)
         val load = loadEventInfo.toPlaybackLoad(mediaLoadData)
         lastLoad = load
@@ -743,7 +750,8 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
                 "exception" to error.javaClass.name,
                 "message" to error.message,
                 "httpStatus" to error.findHttpStatus()?.toString(),
-                "wasCanceled" to wasCanceled.toString()
+                "wasCanceled" to wasCanceled.toString(),
+                "thrownAt" to unexpectedLoaderFrames(error)
             )
         )
     }
@@ -1040,7 +1048,7 @@ internal fun String.keptInEventLists(): Boolean = this != "is_loading"
 private const val EXO_EVENT_LOG_TAG = "NuvioExoEvent"
 
 private val STALL_FIELDS = listOf("count", "stallMs", "lastDurationMs", "totalMs", "positionMs", "bufferedPositionMs", "state")
-private val ERROR_FIELDS = listOf("errorCode", "errorCodeName", "exception", "cause", "httpStatus", "dataType", "wasCanceled")
+private val ERROR_FIELDS = listOf("errorCode", "errorCodeName", "exception", "cause", "httpStatus", "dataType", "wasCanceled", "thrownAt")
 private val DECODER_FIELDS = listOf("decoder", "initMs", "count")
 private val FORMAT_FIELDS = listOf("trackType", "mime", "size", "frameRate", "channels", "sampleRate", "language")
 
@@ -1226,6 +1234,17 @@ private fun Int.decoderReuseResultName(): String =
         DecoderReuseEvaluation.REUSE_RESULT_YES_WITHOUT_RECONFIGURATION -> "yes_without_reconfiguration"
         else -> "unknown_$this"
     }
+
+/**
+ * Where a crash inside a load was thrown, for the build's mapping file. Written as class#method(line) with # for
+ * the dots, so the report's host and key rules leave it alone.
+ */
+internal fun unexpectedLoaderFrames(error: Throwable, maxFrames: Int = 4): String? {
+    if (error !is Loader.UnexpectedLoaderException) return null
+    return error.cause?.stackTrace?.take(maxFrames)
+        ?.joinToString(" < ") { "${it.className.replace('.', '#')}#${it.methodName}(${it.lineNumber})" }
+        ?.takeIf { it.isNotEmpty() }
+}
 
 private fun details(vararg pairs: Pair<String, String?>): Map<String, String> =
     pairs.mapNotNull { (key, value) ->

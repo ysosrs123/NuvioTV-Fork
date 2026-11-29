@@ -22,20 +22,36 @@ import androidx.media3.extractor.ts.TsPayloadReader
 internal class BdavTsPayloadReaderFactory(
     private val delegate: TsPayloadReader.Factory
 ) : TsPayloadReader.Factory {
+    @Volatile private var hasLpcm = false
+    @Volatile private var hasLosslessCodec = false
+
+    /** The clip's lossless sound is LPCM only, which this reader drops: MPV plays such a clip with its sound. */
+    val lpcmIsOnlyLossless: Boolean get() = hasLpcm && !hasLosslessCodec
+
     override fun createInitialPayloadReaders() = delegate.createInitialPayloadReaders()
 
-    override fun createPayloadReader(streamType: Int, esInfo: TsPayloadReader.EsInfo): TsPayloadReader? =
+    override fun createPayloadReader(streamType: Int, esInfo: TsPayloadReader.EsInfo): TsPayloadReader? {
         when (streamType) {
+            STREAM_TYPE_HDMV_LPCM -> hasLpcm = true
+            STREAM_TYPE_HDMV_TRUEHD, STREAM_TYPE_HDMV_DTS_HD_HRA, STREAM_TYPE_HDMV_DTS_HD_MA -> hasLosslessCodec = true
+        }
+        return when (streamType) {
             STREAM_TYPE_HDMV_TRUEHD -> PesReader(BdavTrueHdReader(esInfo.language, esInfo.roleFlags))
             STREAM_TYPE_HDMV_PGS -> PesReader(BdavPgsReader(esInfo.language, esInfo.roleFlags))
             STREAM_TYPE_HDMV_DTS_HD_HRA, STREAM_TYPE_HDMV_DTS_HD_MA ->
                 PesReader(BdavDtsHdReader(esInfo.language, esInfo.roleFlags))
-            // No reader for LPCM: the clip plays without that track.
-            STREAM_TYPE_HDMV_LPCM -> null
+            STREAM_TYPE_HDMV_LPCM -> if (SKIP_LPCM_TRACKS) null else delegate.createPayloadReader(streamType, esInfo)
             else -> delegate.createPayloadReader(streamType, esInfo)
         }
+    }
 
     companion object {
+        /**
+         * There is no reader for Blu-ray LPCM: the clip plays without that track. Media3's own readers
+         * take the stream type for MPEG-2 video that never gets a format, so the clip would never start.
+         */
+        const val SKIP_LPCM_TRACKS = true
+
         const val STREAM_TYPE_HDMV_LPCM = 0x80
         const val STREAM_TYPE_HDMV_TRUEHD = 0x83
         const val STREAM_TYPE_HDMV_DTS_HD_HRA = 0x85
@@ -73,6 +89,9 @@ internal class BdavTrueHdReader(
     private var chunkLength = 0
     private var chunkUnits = 0
     private var chunkTimeUs = C.TIME_UNSET
+    // The output copies what it is given, so one reader and one header buffer serve every sample.
+    private val sample = ParsableByteArray()
+    private val syncPrefix = ByteArray(Ac3Util.TRUEHD_SYNCFRAME_PREFIX_LENGTH)
 
     override fun seek() {
         packetLength = 0
@@ -143,7 +162,8 @@ internal class BdavTrueHdReader(
             )
             formatEmitted = true
         }
-        val samples = Ac3Util.parseTrueHdSyncframeAudioSampleCount(packet.copyOfRange(position, position + Ac3Util.TRUEHD_SYNCFRAME_PREFIX_LENGTH))
+        System.arraycopy(packet, position, syncPrefix, 0, syncPrefix.size)
+        val samples = Ac3Util.parseTrueHdSyncframeAudioSampleCount(syncPrefix)
         if (samples > 0 && sampleRate > 0) unitDurationUs = samples * C.MICROS_PER_SECOND / sampleRate
         synced = true
     }
@@ -159,7 +179,8 @@ internal class BdavTrueHdReader(
     /** Writes the pending chunk as one sample. Data is only written whole, so a seek never leaves a partial sample. */
     private fun flushChunk() {
         if (chunkUnits > 0 && formatEmitted) {
-            output.sampleData(ParsableByteArray(chunk.copyOf(chunkLength)), chunkLength)
+            sample.reset(chunk, chunkLength)
+            output.sampleData(sample, chunkLength)
             output.sampleMetadata(chunkTimeUs, C.BUFFER_FLAG_KEY_FRAME, chunkLength, 0, null)
         }
         resetChunk()

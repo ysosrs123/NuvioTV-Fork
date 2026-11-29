@@ -27,7 +27,7 @@ class BufferMemoryKeeper(
     /** MB of address space the process uses on a 32-bit box ([BufferSizing.addressSpaceUsedMbOn32Bit]); null on 64-bit. */
     private val addressSpaceUsedMb: () -> Long? = { null },
     private val addressSpaceCeilingMb: () -> Long = { BufferSizing.addressSpaceCeiling32BitMb },
-    private val addressSpaceLimitMb: () -> Long = { addressSpaceCeilingMb() + BufferSizing.ADDRESS_SPACE_SPARE_32BIT_MB },
+    private val addressSpaceLimitMb: () -> Long = { BufferSizing.addressSpaceLimit32BitMb },
     private val addressMemo: AddressSpaceMemo = AddressSpaceMemo(),
     /** The least a pressure cut or the lending leaves; [BufferSizing.sizedFloorMb]. */
     floorBytes: Long = BufferSizing.MIN_SIZED_BUFFER_MB * MB,
@@ -43,6 +43,21 @@ class BufferMemoryKeeper(
     private val inFront: () -> Boolean = { MemoryPressure.inFront },
     /** Fire OS sends RUNNING_CRITICAL to every app with hundreds of MB free; there only the box's numbers count. */
     private val fireOs: Boolean = false,
+    /** Stock buffers: only Android's warnings act, and the box's own numbers are left to Android. */
+    val warningsOnly: Boolean = false,
+    /** Set on boxes under 1.5 GB: RUNNING_MODERATE lets go of the speed-up pieces and nothing else. Runs on the worker. */
+    private val onModerateWarning: (() -> Unit)? = null,
+    /** A box under [BufferSizing.SMALL_BOX_RAM_BYTES]: a paused film with little room lets go of its speed-up pieces. */
+    private val smallBox: Boolean = false,
+    /**
+     * A small box from [BufferSizing.PAUSED_CUT_PROOF_FROM_BYTES]: a warning while paused cuts the buffer only when
+     * the box's own numbers back it ([warningStands]). Below that the warning alone is enough.
+     */
+    private val pausedCutNeedsProof: Boolean = false,
+    /** Drops the speed-up pieces past the reader's next one on Android's last warning ([lastWarningDropsPieces]). */
+    private val onLastWarningPieces: () -> Unit = {},
+    /** Drops the speed-up pieces past the reader's next one. Runs on the worker. */
+    private val onPausedPieces: () -> Unit = {},
 ) {
     interface Worker {
         fun run(task: () -> Unit)
@@ -81,10 +96,24 @@ class BufferMemoryKeeper(
         private set
     @Volatile var floorBytes: Long = floorBytes.coerceAtLeast(0L)
         private set
+    /** The speed-up pieces were let go during this pause. */
+    @Volatile var pausedPiecesDropped: Boolean = false
+        private set
     /** Lowered a quarter by each background-level warning; -1 while none applies. */
     @Volatile var warningCapBytes: Long = -1L
         private set
     @Volatile private var lastWarningAtMs = Long.MIN_VALUE / 2
+    private var lastPieceDropAtMs = Long.MIN_VALUE / 2
+    /**
+     * Warning cuts in this film that the box's own numbers backed, and when the cap last lifted a step; [WarningRegrow]
+     * paces the way back by them. [onNewFilm] starts the count again.
+     */
+    @Volatile private var warningCuts = 0
+    @Volatile private var lastStepUpAtMs = Long.MIN_VALUE / 2
+    /** A warning cut that came before the budget had a size (stock buffers before the first track selection). */
+    @Volatile private var warningCutPending = false
+    /** The budget the cap was last worked out from; [Long.MIN_VALUE] until a cap was first applied. */
+    @Volatile private var appliedBudgetBytes = Long.MIN_VALUE
     /** Seconds of film at the stream's bitrate that warnings alone never cut below; [warningFloorBytes]. */
     @Volatile var warningFloorBytes: Long = MIN_WARNING_FLOOR_BYTES
         private set
@@ -97,8 +126,10 @@ class BufferMemoryKeeper(
     private val trimListener: (Int) -> Unit = ::onTrimMemory
 
     fun attach() {
-        MemoryPressure.addListener(ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW, trimListener)
-        worker.run { tendAddressSpace() }
+        val from = if (onModerateWarning != null) ComponentCallbacks2.TRIM_MEMORY_RUNNING_MODERATE
+            else ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW
+        MemoryPressure.addListener(from, trimListener)
+        if (!warningsOnly) worker.run { tendAddressSpace() }
     }
 
     fun detach() {
@@ -116,6 +147,14 @@ class BufferMemoryKeeper(
 
     fun onTrimMemory(level: Int) {
         if (detached) return
+        if (level < ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
+            val release = onModerateWarning ?: return
+            worker.run {
+                runCatching(release)
+                Log.i(TAG, "BUFFER_MEMORY: trim:$level speed-up pieces let go")
+            }
+            return
+        }
         val wanted = when {
             level == ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN -> LEVEL_NONE
             level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL -> LEVEL_CRITICAL
@@ -124,7 +163,7 @@ class BufferMemoryKeeper(
         }
         worker.run {
             if (wanted == LEVEL_NONE) {
-                trimIdle("trim:$level")
+                if (!warningsOnly) trimIdle("trim:$level")
                 return@run
             }
             if (oneGbLastWarning(level, oneGbBox)) {
@@ -132,14 +171,24 @@ class BufferMemoryKeeper(
                 runCatching(onLastWarning)
                 return@run
             }
+            if (lastWarningDropsPieces(level, smallBox && pausedCutNeedsProof, fireOs, playing,
+                    runCatching(inFront).getOrDefault(false))) {
+                dropPiecesOnLastWarning(level)
+            }
             val background = countsAsWarning(level)
             val warning = cutsOnWarning(level, fireOs)
-            val cuts = warning && playing && runCatching(inFront).getOrDefault(false)
+            val cuts = warning && (playing || pausedCut()) && runCatching(inFront).getOrDefault(false)
             if (background || cuts) runCatching(onMemoryWarning)
             if (cuts) stepDownForWarning(level)
             val free = freeMemory()
             val swap = swapFreeMb()
-            if (free == null || warningStands(free, swap)) {
+            if (free == null || warningStands(free, swap, budgetManaged)) {
+                val fireRoom = free != null && fireOs && smallBox && !oneGbBox && budgetManaged &&
+                    level < ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN && fireCriticalHasRoom(free)
+                if (wanted == LEVEL_CRITICAL && fireRoom) {
+                    raise(LEVEL_LOW, "trim:$level fire room")
+                    return@run
+                }
                 raise(wanted, "trim:$level")
                 return@run
             }
@@ -150,11 +199,27 @@ class BufferMemoryKeeper(
         }
     }
 
+    private fun dropPiecesOnLastWarning(level: Int) {
+        val now = clock()
+        if (warningInBurst(now, lastPieceDropAtMs)) return
+        lastPieceDropAtMs = now
+        runCatching(onLastWarningPieces)
+        Log.i(TAG, "BUFFER_MEMORY: last warning trim:$level speed-up pieces past the next one let go")
+    }
+
+    private fun pausedCut(): Boolean {
+        if (!smallBox) return false
+        if (!pausedCutNeedsProof) return true
+        val free = freeMemory() ?: return true
+        return warningStands(free, swapFreeMb(), budgetManaged)
+    }
+
     /**
      * A warning while a film plays in front counts whatever the free memory reads: the buffer gives a quarter back
      * (one cut per burst, never below the warning floor) and stays smaller for [WARNING_COOL_DOWN_MS].
      */
     private fun stepDownForWarning(level: Int) {
+        if (!budgetManaged) return
         val now = clock()
         val inBurst = warningInBurst(now, lastWarningAtMs)
         lastWarningAtMs = now
@@ -163,25 +228,58 @@ class BufferMemoryKeeper(
             grownBytes = 0L
             control.setGrowthBytes(0L)
         }
-        if (!budgetManaged) return
         if (inBurst) {
             trimIdle(null)
             return
         }
         val budget = control.uncappedBudgetBytes
-        val before = effectiveCapBytes().takeIf { it >= 0L } ?: budget
-        warningCapBytes = warningStepDown(warningCapBytes, budget, maxOf(floorBytes, warningFloorBytes))
-        applyTarget()
-        val after = effectiveCapBytes().takeIf { it >= 0L } ?: budget
-        runCatching { onWarningCut(before, after) }
+        if (budget <= 0L) {
+            warningCutPending = true
+            val freed = trimIdle(null)
+            Log.i(TAG, "BUFFER_MEMORY: warning trim:$level waits for the budget freedMb=${freed / MB}")
+            return
+        }
+        cutForWarning(budget)
         val freed = trimIdle(null)
         Log.i(TAG, "BUFFER_MEMORY: warning trim:$level capMb=${capOrBudgetMb()} budgetMb=${budget / MB} " +
             "floorMb=${warningFloorBytes / MB} freedMb=${freed / MB}")
     }
 
+    private fun cutForWarning(budget: Long) {
+        val before = effectiveCapBytes().takeIf { it >= 0L } ?: budget
+        if (freeMemory()?.let { warningStands(it, swapFreeMb()) } == true) warningCuts++
+        warningCapBytes = warningStepDown(warningCapBytes, budget, maxOf(floorBytes, warningFloorBytes))
+        applyTarget()
+        val after = effectiveCapBytes().takeIf { it >= 0L } ?: budget
+        runCatching { onWarningCut(before, after) }
+    }
+
+    /** The budget changed under the cap (its first size, a track change): the cap is worked out again from it. */
+    private fun followBudget() {
+        val budget = control.uncappedBudgetBytes
+        if (warningCutPending && budget > 0L && budgetManaged) {
+            warningCutPending = false
+            cutForWarning(budget)
+            Log.i(TAG, "BUFFER_MEMORY: warning cut now the budget is known capMb=${capOrBudgetMb()} budgetMb=${budget / MB}")
+            return
+        }
+        if (appliedBudgetBytes == Long.MIN_VALUE || budget == appliedBudgetBytes) return
+        applyTarget()
+        Log.i(TAG, "BUFFER_MEMORY: budget changed to ${budget / MB} MB capMb=${capOrBudgetMb()}")
+    }
+
+    /** A reused player starts another film: the way back after warnings counts from nothing again. */
+    fun onNewFilm() {
+        worker.run {
+            warningCuts = 0
+            lastStepUpAtMs = Long.MIN_VALUE / 2
+        }
+    }
+
     /** Playing or paused, as the player last said. */
     fun onPlayingChanged(isPlaying: Boolean) {
         playing = isPlaying
+        if (isPlaying) pausedPiecesDropped = false
     }
 
     /** The warning floor for the stream's bitrate; 50 MB while it is unknown (0). */
@@ -202,13 +300,14 @@ class BufferMemoryKeeper(
 
     /** After the cool-down the warning cap lifts a quarter of the budget per check while the box has room for it. */
     private fun tendWarningCap(now: Long, free: BufferSizing.FreeMemory?): Boolean {
-        if (warningCapBytes < 0L || !warningCoolDownOver(now, lastWarningAtMs)) return false
+        if (warningCapBytes < 0L || !WarningRegrow.mayStepUp(now, lastWarningAtMs, warningCuts, lastStepUpAtMs)) return false
         val budget = control.uncappedBudgetBytes
         val next = warningStepUp(warningCapBytes, budget)
         val addedMb = ((if (next < 0L) budget else next) - warningCapBytes).coerceAtLeast(0L) / MB
         val roomMb = free?.let { it.availMb - it.thresholdMb - BufferSizing.SYSTEM_MARGIN_MB } ?: return false
         if (roomMb < addedMb) return false
         warningCapBytes = next
+        lastStepUpAtMs = now
         applyTarget()
         Log.i(TAG, "BUFFER_MEMORY: warning cap eased capMb=${capOrBudgetMb()} availMb=${free.availMb}")
         return true
@@ -229,6 +328,11 @@ class BufferMemoryKeeper(
         if (detached || enabled == budgetManaged) return
         budgetManaged = enabled
         worker.run {
+            if (!budgetManaged) warningCutPending = false
+            if (!budgetManaged && pausedCapBytes >= 0L) {
+                pausedCapBytes = -1L
+                applyTarget()
+            }
             if (!budgetManaged && warningCapBytes >= 0L) {
                 warningCapBytes = -1L
                 applyTarget()
@@ -238,12 +342,13 @@ class BufferMemoryKeeper(
                 applyTarget()
                 Log.i(TAG, "BUFFER_MEMORY: pressure lifted level=0 capMb=${capOrBudgetMb()} managed=false")
             }
+            if (!warningsOnly) tendAddressSpace()
         }
     }
 
     /** A seek drops the buffer it leaves; what the new position does not refill is given back. */
     fun onSeek() {
-        if (detached) return
+        if (detached || warningsOnly) return
         lastSeekAtMs = clock()
         if (seekTrimQueued) return
         seekTrimQueued = true
@@ -319,6 +424,11 @@ class BufferMemoryKeeper(
 
     internal fun check(playing: Boolean = true) {
         if (detached) return
+        followBudget()
+        if (warningsOnly && pressureLevel == LEVEL_NONE && warningCapBytes < 0L) {
+            tendPausedPieces(playing, freeMemory)
+            return
+        }
         val free = freeMemory()
         val now = clock()
         if (now - lastCheckLogAtMs >= CHECK_LOG_EVERY_MS) {
@@ -327,16 +437,19 @@ class BufferMemoryKeeper(
                 "budgetMb=${control.uncappedBudgetBytes / MB} heldMb=${control.bufferAllocator.totalBytesAllocated / MB} " +
                 "level=$pressureLevel playing=$playing")
         }
-        tendPausedCap(playing, free)
-        tendAddressSpace()
-        if (free != null && free.lowMemory) {
+        tendPausedPieces(playing) { free }
+        if (!warningsOnly) {
+            tendPausedCap(playing, free)
+            tendAddressSpace()
+        }
+        if (!warningsOnly && free != null && free.lowMemory) {
             val level = if (pressureLevel == LEVEL_LOW && now - levelSetAtMs >= ESCALATE_AFTER_MS) LEVEL_CRITICAL
                 else maxOf(pressureLevel, LEVEL_LOW)
             raise(level, "lowMemory availMb=${free.availMb} thresholdMb=${free.thresholdMb}")
             return
         }
         val swap = swapFreeMb()
-        if (free != null && swapRunsOut(free, swap)) {
+        if (!warningsOnly && free != null && swapRunsOut(free, swap)) {
             // Swap used up is the last stop before Android closes the app on a small box, so it steps up like lowMemory does.
             // A Fire Stick plays for minutes with swap used up and 70 to 90 MB above its line, so only the last
             // stretch above the line steps up.
@@ -348,7 +461,8 @@ class BufferMemoryKeeper(
         }
         val warningEased = tendWarningCap(now, free)
         if (pressureLevel == LEVEL_NONE) {
-            if (playing && now - lastPressureAtMs >= RESTORE_QUIET_MS && warningCoolDownOver(now, lastWarningAtMs) &&
+            if (!warningsOnly && playing && now - lastPressureAtMs >= RESTORE_QUIET_MS &&
+                WarningRegrow.coolDownOver(now, lastWarningAtMs, warningCuts) &&
                 warningCapBytes < 0L && !warningEased
             ) tendGrowth(free)
             return
@@ -405,6 +519,7 @@ class BufferMemoryKeeper(
     /**
      * A 32-bit process has 3 or 4 GB of address space for everything; the buffer may only take what is left under
      * [BufferSizing.addressSpaceCeiling32BitMb], whatever the box's RAM, plus what it gave back and can fill again.
+     * A size set by hand is only trimmed when the process comes within [ADDRESS_SPACE_HARD_SPARE_MB] of the limit.
      */
     internal fun tendAddressSpace() {
         if (detached) return
@@ -412,6 +527,21 @@ class BufferMemoryKeeper(
         val ceilingMb = addressSpaceCeilingMb()
         val budget = control.uncappedBudgetBytes.coerceAtLeast(0L)
         val held = control.bufferAllocator.totalBytesAllocated.toLong()
+        if (!budgetManaged) {
+            val limitMb = addressSpaceLimitMb()
+            val cap = (held + (limitMb - ADDRESS_SPACE_HARD_SPARE_MB - usedMb) * MB)
+                .coerceIn(minOf(budget, floorBytes), budget)
+            val next = if (cap >= budget) -1L else cap
+            if (next == roomCapBytes) return
+            if (next >= 0L && roomCapBytes >= 0L && kotlin.math.abs(next - roomCapBytes) < ROOM_STEP_BYTES) return
+            roomCapBytes = next
+            applyTarget()
+            val freed = if (next >= 0L && held > next) trimIdle(null) else 0L
+            Log.i(TAG, "BUFFER_MEMORY: address space usedMb=$usedMb ceilingMb=$ceilingMb reusableMb=0 " +
+                "roomCapMb=${if (next < 0L) "none" else (next / MB).toString()} budgetMb=${budget / MB} freedMb=${freed / MB} " +
+                "managed=false limitMb=$limitMb")
+            return
+        }
         val reusable = addressMemo.reusableBytes(held, usedMb)
         val roomMb = ceilingMb - usedMb
         val hardRoomMb = addressSpaceLimitMb() - ADDRESS_SPACE_HARD_SPARE_MB - usedMb
@@ -441,7 +571,8 @@ class BufferMemoryKeeper(
             }
             return
         }
-        if (pausedCapBytes >= 0L || free == null) return
+        if (!budgetManaged) return
+        if (pausedCapBytes >= 0L || free == null || control.uncappedBudgetBytes <= 0L) return
         val roomMb = free.availMb - free.thresholdMb - BufferSizing.SYSTEM_MARGIN_MB
         if (roomMb >= PAUSED_ROOM_MB) return
         val budget = control.uncappedBudgetBytes
@@ -450,6 +581,25 @@ class BufferMemoryKeeper(
         applyTarget()
         trimIdle(null)
         Log.i(TAG, "BUFFER_MEMORY: paused with little room, loading stops capMb=${capOrBudgetMb()} " +
+            "availMb=${free.availMb} thresholdMb=${free.thresholdMb}")
+    }
+
+    /**
+     * Small boxes, paused with the same little room that stops loading: the speed-up pieces past the reader's next
+     * one go, once a pause. Playing again fetches them anew. Stock buffers too, as this only lets go of memory.
+     */
+    private fun tendPausedPieces(playing: Boolean, freeNow: () -> BufferSizing.FreeMemory?) {
+        if (!smallBox) return
+        if (playing) {
+            pausedPiecesDropped = false
+            return
+        }
+        if (pausedPiecesDropped) return
+        val free = freeNow() ?: return
+        if (free.availMb - free.thresholdMb - BufferSizing.SYSTEM_MARGIN_MB >= PAUSED_ROOM_MB) return
+        pausedPiecesDropped = true
+        runCatching { onPausedPieces() }
+        Log.i(TAG, "BUFFER_MEMORY: paused with little room, speed-up pieces let go " +
             "availMb=${free.availMb} thresholdMb=${free.thresholdMb}")
     }
 
@@ -477,6 +627,7 @@ class BufferMemoryKeeper(
 
     internal fun capBytes(level: Int): Long {
         val budget = control.uncappedBudgetBytes
+        if (budget <= 0L) return -1L
         val share = when (level) {
             LEVEL_LOW -> LOW_SHARE_PERCENT
             LEVEL_CRITICAL -> CRITICAL_SHARE_PERCENT
@@ -492,6 +643,9 @@ class BufferMemoryKeeper(
 
     /** The pressure cap, lowered further by the paused cap and what the extra downloads hold; -1 when none applies. */
     internal fun effectiveCapBytes(): Long {
+        val budget = control.uncappedBudgetBytes
+        // No size yet (stock buffers before the first track selection): nothing to cap.
+        if (budget <= 0L) return -1L
         val pressureCap = if (pressureLevel == LEVEL_NONE) -1L else capBytes(pressureLevel)
         val level = when {
             warningCapBytes < 0L -> pressureCap
@@ -508,25 +662,32 @@ class BufferMemoryKeeper(
             paused < 0L -> roomCapBytes
             else -> minOf(paused, roomCapBytes)
         }
-        val budget = control.uncappedBudgetBytes
-        if (lentBytes <= 0L || lendingHeld || budget <= 0L) return pressure
+        if (lentBytes <= 0L || lendingHeld) return pressure
         val floor = minOf(budget, maxOf(floorBytes, lendFloorBytes))
         val lent = (budget - lentBytes).coerceAtLeast(floor)
         return if (pressure < 0L) lent else minOf(pressure, lent)
     }
 
     private fun applyTarget() {
+        appliedBudgetBytes = control.uncappedBudgetBytes
         control.setPressureCapBytes(effectiveCapBytes())
-        control.bufferAllocator.setTargetBufferSize(control.allocatorTargetBytes())
+        // A closing player's pool is freed by its background trim, not under the lock its release waits on.
+        // Checked under the allocator's own lock, the one AllocatorStopTrim.holdForRelease takes.
+        val allocator = control.bufferAllocator
+        synchronized(allocator) {
+            if (control.stopTrim.deferred) return
+            allocator.setTargetBufferSize(control.allocatorTargetBytes())
+        }
     }
 
     /** Frees idle allocations beyond [KEEP_IDLE_BYTES], a step at a time so the loader never waits long. */
     internal fun trimIdle(reason: String?): Long {
-        if (detached) return 0L
+        if (detached || control.stopTrim.deferred) return 0L
         val allocator = control.bufferAllocator
         var freed = 0L
         for (step in 0 until MAX_TRIM_STEPS) {
             val dropped = synchronized(allocator) {
+                if (control.stopTrim.deferred) return@synchronized 0
                 val idle = allocator.availableBytes
                 if (idle <= KEEP_IDLE_BYTES) return@synchronized 0
                 val drop = minOf(idle - KEEP_IDLE_BYTES, TRIM_STEP_BYTES)
@@ -573,12 +734,24 @@ class BufferMemoryKeeper(
 
         /**
          * Android's memory warning counts once the box's own numbers agree: past its low-memory line, within the
-         * system margin of it, or nearly out of swap. Fire OS sends RUNNING_LOW and RUNNING_CRITICAL to every app
-         * with hundreds of MB free and closes idle apps itself; the extra downloads already judge them this way.
+         * system margin of it, or nearly out of swap with memory close to the line too. Many boxes keep swap full
+         * with hundreds of MB free, so swap alone does not count. A size the viewer set keeps only the margin.
+         * Fire OS sends RUNNING_LOW and RUNNING_CRITICAL to every app with hundreds of MB free and closes idle apps
+         * itself; the extra downloads already judge them this way.
          */
-        fun warningStands(free: BufferSizing.FreeMemory, swapFreeMb: Long): Boolean =
-            free.lowMemory || free.availMb - free.thresholdMb < BufferSizing.SYSTEM_MARGIN_MB ||
-                swapFreeMb in 0 until WARNING_SWAP_MB
+        fun warningStands(free: BufferSizing.FreeMemory, swapFreeMb: Long, budgetManaged: Boolean = true): Boolean {
+            val roomMb = free.availMb - free.thresholdMb
+            if (free.lowMemory || roomMb < BufferSizing.SYSTEM_MARGIN_MB) return true
+            val swapRoomMb = BufferSizing.SYSTEM_MARGIN_MB + if (budgetManaged) GROW_RESERVE_MB else 0L
+            return swapFreeMb in 0 until WARNING_SWAP_MB && roomMb < swapRoomMb
+        }
+
+        /**
+         * Fire OS sends RUNNING_CRITICAL while a 4K film plays with 70 to 90 MB above the line, and the box plays on
+         * with the film's downloads in full. Critical (two downloads) waits for the same last stretch the swap rule does.
+         */
+        fun fireCriticalHasRoom(free: BufferSizing.FreeMemory): Boolean =
+            !free.lowMemory && free.availMb - free.thresholdMb >= SWAP_ESCALATE_ROOM_MB
 
         /** onLowMemory (level 80) on a 1 GB box: Android is about to close the app, whatever the free memory reads. */
         fun oneGbLastWarning(level: Int, oneGbBox: Boolean): Boolean =
@@ -612,6 +785,13 @@ class BufferMemoryKeeper(
             countsAsWarning(level) ||
                 (!fireOs && level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL &&
                     level < ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN)
+
+        /**
+         * Boxes from 1.8 to 2.3 GB, a film playing in front: Android's last warning lets go of the speed-up pieces
+         * past the next one whatever the free memory reads, as Android closes the app next. Fire OS sends it loosely.
+         */
+        fun lastWarningDropsPieces(level: Int, twoGbBox: Boolean, fireOs: Boolean, playing: Boolean, inFront: Boolean) =
+            twoGbBox && !fireOs && playing && inFront && level >= ComponentCallbacks2.TRIM_MEMORY_COMPLETE
 
         /** Android often sends 40, 60 and 80 within seconds of each other; a warning within 5 s of the last one counts as the same cut. */
         fun warningInBurst(nowMs: Long, lastWarningAtMs: Long): Boolean = nowMs - lastWarningAtMs < WARNING_BURST_MS
@@ -669,7 +849,10 @@ class BufferMemoryKeeper(
         /** 256 allocations of 64 KB per step. */
         const val TRIM_STEP_BYTES = 16 * 1024 * 1024
         private const val MAX_TRIM_STEPS = 256
-        /** Thread stacks and decoders always keep this much under the real limit, whatever the buffer gave back. */
+        /**
+         * Thread stacks and decoders always keep this much under the real limit, whatever the buffer gave back. A
+         * hand-set size is trimmed only once the process comes this close to the limit.
+         */
         internal const val ADDRESS_SPACE_HARD_SPARE_MB = 300L
     }
 }

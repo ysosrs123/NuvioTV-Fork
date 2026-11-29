@@ -67,8 +67,9 @@ class HardwareThumbsTest {
     private fun why(
         sdk: Int = 30, phase: FetchPhase = FetchPhase.GENERATING, codec: VideoCodec = VideoCodec.HEVC, bitDepth: Int = 10,
         dv: Int? = null, off: String? = null, blocked: Boolean = false, decoder: Boolean = true,
-        fourKFromAppMemory: Boolean = false,
-    ) = HardwareRoute.softwareBecause(sdk, phase, codec, bitDepth, dv, off, blocked, decoder, fourKFromAppMemory)
+        fourKFromAppMemory: Boolean = false, besideFilm: Boolean = false,
+    ) = HardwareRoute.softwareBecause(sdk, phase, codec, bitDepth, dv, off, blocked, decoder, fourKFromAppMemory,
+        besideFilm = besideFilm)
 
     @Test fun fourKStaysSoftwareWhenTheDecoderWouldTakeAppMemoryOnASmallBox() {
         assertEquals(true, why(fourKFromAppMemory = true)?.startsWith("4K on a small box"))
@@ -92,6 +93,27 @@ class HardwareThumbsTest {
         assertNull(why(phase = FetchPhase.GENERATING))
         assertNull(why(phase = FetchPhase.PLAYER_CLOSED))
         assertEquals("film playing", why(phase = FetchPhase.PLAYBACK))
+        assertNull(why(phase = FetchPhase.PLAYBACK, besideFilm = true))
+        assertEquals("Dolby Vision profile 5", why(phase = FetchPhase.PLAYBACK, besideFilm = true, dv = 5))
+    }
+
+    @Test fun besideTheFilmOnlyOnStrongBoxesWithVideoMemoryToSpare() {
+        fun play(on: Boolean = true, strong: Boolean = true, free: Int? = 600, fourK: Boolean = true, open: Boolean = false) =
+            HardwarePlay.softwareBecause(on, strong, free, fourK, open)
+        assertNull(play())
+        assertEquals("switched off", play(on = false))
+        assertEquals("small box", play(strong = false))
+        assertEquals("video memory pool not readable", play(free = null))
+        // A 4K decoder needs its 165 MB and 200 MB left over before it opens.
+        assertNull(play(free = 365))
+        assertEquals(true, play(free = 364)?.startsWith("video memory 364 MB free"))
+        // Once open it stays until the pool runs low, well before the film's own decoder could run short.
+        assertNull(play(free = 150, open = true))
+        assertEquals("video memory 149 MB free", play(free = 149, open = true))
+        assertNull(play(free = 80, fourK = false, open = true))
+        assertEquals("video memory 79 MB free", play(free = 79, fourK = false, open = true))
+        assertNull(play(free = 80, fourK = false))
+        assertEquals("video memory 79 MB free", play(free = 79, fourK = false))
     }
 
     @Test fun formatsThatWorkedGoToHardwareUpTo10Bit() {

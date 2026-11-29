@@ -14,14 +14,16 @@ import com.nuvio.tv.core.report.SampleExtras
 import kotlin.math.roundToInt
 
 @OptIn(UnstableApi::class)
-private val recordedFrameListener =VideoFrameMetadataListener { _, _, _, _ -> PlaybackRecorder.onFrame() }
+private val recordedFrameListener = VideoFrameMetadataListener { _, releaseTimeNs, _, _ -> PlaybackRecorder.onFrame(releaseTimeNs) }
 
 @OptIn(UnstableApi::class)
 internal fun PlayerRuntimeController.recordExoSample(player: ExoPlayer, positionMs: Long) {
     PlaybackRecorder.notePosition(positionMs)
+    if (player.playWhenReady) PlayerStallWatch.exoActive(player, hasRenderedFirstFrame)
+    // Thumbnails read the frame cadence while the film plays, whether or not the recorder is on.
+    if (player.getAssHandlerCompat() == null) attachFrameListener(player)
     if (!PlaybackRecorder.isSampleDue(currentPlayerSettingsForReport.reportRecorderEnabled)) return
     PlaybackRecorder.checkRecordingLimits()
-    if (PlaybackRecorder.isRecording) attachFrameListener(player)
     if (!player.playWhenReady) {
         reportRecordingEnded(PlaybackRecorder.takeAutoStop())
         return
@@ -88,15 +90,9 @@ private fun felPictureOffsetMs(): Int {
 @OptIn(UnstableApi::class)
 private fun PlayerRuntimeController.attachFrameListener(player: ExoPlayer) {
     if (frameListenerPlayer === player) return
+    PlaybackRecorder.playerAttached()
     runCatching { player.setVideoFrameMetadataListener(recordedFrameListener) }
     frameListenerPlayer = player
-}
-
-@OptIn(UnstableApi::class)
-internal fun PlayerRuntimeController.detachFrameListener() {
-    val player = frameListenerPlayer as? ExoPlayer ?: return
-    frameListenerPlayer = null
-    runCatching { player.clearVideoFrameMetadataListener(recordedFrameListener) }
 }
 
 internal fun PlayerRuntimeController.recordMpvSample(
@@ -108,6 +104,9 @@ internal fun PlayerRuntimeController.recordMpvSample(
 ) {
     PlaybackRecorder.notePosition(positionMs)
     PlaybackRecorder.noteMpvState(playing, stalled)
+    if (playing || stalled) {
+        PlayerStallWatch.mpvActive(MpvWorker.shared, 31 * System.identityHashCode(this) + currentStreamUrl.hashCode(), hasRenderedFirstFrame)
+    }
     if (!PlaybackRecorder.isSampleDue(currentPlayerSettingsForReport.reportRecorderEnabled)) return
     PlaybackRecorder.checkRecordingLimits()
     if (!playing && !stalled) {

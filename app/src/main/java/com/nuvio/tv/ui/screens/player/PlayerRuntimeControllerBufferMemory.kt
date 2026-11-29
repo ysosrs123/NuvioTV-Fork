@@ -10,7 +10,7 @@ import com.nuvio.tv.core.player.DrawingMemory
 import com.nuvio.tv.core.player.MemoryPressure
 import com.nuvio.tv.core.player.PlaybackMemoryFacts
 
-/** One keeper per load control; null (stock buffers, or no player) detaches it. */
+/** One keeper per load control; null (no player) detaches it. Stock buffers get one that acts on warnings only. */
 @OptIn(UnstableApi::class)
 internal fun PlayerRuntimeController.attachBufferMemoryKeeper(
     control: BufferBudgetControl?,
@@ -20,17 +20,22 @@ internal fun PlayerRuntimeController.attachBufferMemoryKeeper(
     /** The least a memory cut leaves; [BufferSizing.sizedFloorMb]. */
     floorMb: Int = BufferSizing.MIN_SIZED_BUFFER_MB,
     oneGbBox: Boolean = false,
+    warningsOnly: Boolean = false,
 ) {
+    val appContext = context.applicationContext
+    val ramBytes = NuvioExoPlayerPerformanceHelper.getDevicePhysicalRamBytes(appContext)
+    val capsPieces = BufferSizing.capsSpeedupPieces(ramBytes)
+    ParallelRangeDataSource.pieceCapBytes = control?.takeIf { capsPieces }?.let { c -> { pieceCapBufferBytes(c, stock = warningsOnly) } }
     val current = bufferMemoryKeeper
-    if (current != null && current.control === control) {
+    if (current != null && current.control === control && current.warningsOnly == warningsOnly) {
         current.setBudgetManaged(budgetManaged)
         current.setFloorBytes(floorMb.toLong() * 1024L * 1024L)
+        current.onNewFilm()
         PlaybackMemoryFacts.onKeeper(current)
         return
     }
     current?.detach()
     bufferMemoryKeeper = control?.let { budgetControl ->
-        val appContext = context.applicationContext
         MemoryPressure.register(appContext)
         BufferMemoryKeeper(
             budgetControl,
@@ -51,10 +56,35 @@ internal fun PlayerRuntimeController.attachBufferMemoryKeeper(
                 )
             },
             onCritical = { ParallelRangeDataSource.onMemoryCritical(it) },
-            onMemoryWarning = { PictureMemoryRelease.releaseOnWarning(appContext) },
+            onMemoryWarning = {
+                PictureMemoryRelease.releaseOnWarning(appContext)
+                if (capsPieces) ParallelRangeDataSource.freeIdlePieces()
+            },
             onWarningCut = { before, after -> com.nuvio.tv.data.repository.ArcHeartbeat.noteWarningCut(before, after) },
+            onModerateWarning = if (capsPieces) { { ParallelRangeDataSource.freeIdlePieces() } } else null,
             fireOs = android.os.Build.MANUFACTURER.orEmpty().trim().equals("Amazon", ignoreCase = true),
+            warningsOnly = warningsOnly,
+            smallBox = ramBytes > 0L && BufferSizing.isSmallBox(ramBytes),
+            pausedCutNeedsProof = ramBytes >= BufferSizing.PAUSED_CUT_PROOF_FROM_BYTES,
+            onLastWarningPieces = { ParallelRangeDataSource.freePiecesPastNext() },
+            onPausedPieces = { ParallelRangeDataSource.freePausedPieces() },
         ).also { it.attach() }
     }
     PlaybackMemoryFacts.onKeeper(bufferMemoryKeeper)
+}
+
+/**
+ * What the speed-up pieces may hold on a box under 1.5 GB. Stock buffers stop at their time limit long before
+ * Media3's byte target (about 138 MB for a film), so there the buffer's real holding counts, the smaller of the two.
+ */
+@OptIn(UnstableApi::class)
+internal fun pieceCapBufferBytes(control: BufferBudgetControl, stock: Boolean): Long {
+    val target = control.uncappedBudgetBytes
+    if (!stock) return target
+    val held = control.bufferAllocator.totalBytesAllocated.toLong()
+    return when {
+        target <= 0L -> held
+        held <= 0L -> target
+        else -> minOf(target, held)
+    }
 }

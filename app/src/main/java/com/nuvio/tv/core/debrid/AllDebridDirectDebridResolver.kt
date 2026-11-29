@@ -36,7 +36,7 @@ class AllDebridDirectDebridResolver @Inject constructor(
             accounts.findReady(DebridProviders.ALL_DEBRID_ID, stored, hash)?.let { existing ->
                 existing.id.toLongOrNull()?.let { id ->
                     val result = fromMagnet(authorization, id, resolve, season, episode)
-                    if (result is DirectDebridResolveResult.Success) return result
+                    if (result is DirectDebridResolveResult.Success || result is DirectDebridResolveResult.Busy) return result
                 }
             }
             if (!mayAddToAccount) return DirectDebridResolveResult.NotCached
@@ -67,7 +67,7 @@ class AllDebridDirectDebridResolver @Inject constructor(
         upload.errorBody()?.close()
         if (!upload.isSuccessful || envelope == null) {
             return if (upload.code() == 401 || upload.code() == 403) DirectDebridResolveResult.Error
-            else DirectDebridResolveResult.Stale
+            else DirectDebridResolveResult.busyOrStale(upload.code())
         }
         if (!envelope.isSuccess) return envelope.error?.code.toFailure()
         val uploaded = envelope.data?.magnets?.firstOrNull() ?: return DirectDebridResolveResult.Stale
@@ -116,6 +116,7 @@ class AllDebridDirectDebridResolver @Inject constructor(
     ): DirectDebridResolveResult {
         val response = api.magnetFiles(authorization, listOf(id))
         response.errorBody()?.close()
+        DirectDebridResolveResult.busyOrNull(response.code())?.let { return it }
         val entry = response.body()?.takeIf { response.isSuccessful && it.isSuccess }
             ?.data?.magnets?.firstOrNull { it.id == id }
             ?: return DirectDebridResolveResult.Stale
@@ -129,6 +130,7 @@ class AllDebridDirectDebridResolver @Inject constructor(
     private suspend fun unlock(authorization: String, link: String, file: AllDebridFile): DirectDebridResolveResult {
         val response = api.unlockLink(authorization, link)
         response.errorBody()?.close()
+        DirectDebridResolveResult.busyOrNull(response.code())?.let { return it }
         val data = response.body()?.takeIf { response.isSuccessful && it.isSuccess }?.data
             ?: return DirectDebridResolveResult.Stale
         val url = data.link?.takeIf { it.isNotBlank() } ?: awaitDelayed(authorization, data)

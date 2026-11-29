@@ -14,6 +14,7 @@ import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.MediaFormatUtil
 import androidx.media3.decoder.ffmpeg.AudioSyncFfmpegDecoder
+import com.nuvio.tv.BuildConfig
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.concurrent.atomic.AtomicLong
@@ -191,6 +192,8 @@ internal class AudioSyncDecoder(
     }
 
     private fun runLoop() {
+        // Threads a decoder starts itself (FFmpeg's) take this thread's Java priority, not its nice value.
+        Thread.currentThread().priority = Thread.MIN_PRIORITY
         Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
         try {
             while (true) {
@@ -219,7 +222,9 @@ internal class AudioSyncDecoder(
                     }
                     is Item.Sample -> decode(item)
                     is Item.Pcm -> {
-                        lastPlaybackPcm = "${item.samples.size}frames@${item.sampleRate}Hz timeUs=${item.timeUs}"
+                        if (BuildConfig.DEBUG) {
+                            lastPlaybackPcm = "${item.samples.size}frames@${item.sampleRate}Hz timeUs=${item.timeUs}"
+                        }
                         playbackUs.addAndGet(item.samples.size * 1_000_000L / item.sampleRate.coerceAtLeast(1))
                         recordPcm(item.timeUs)
                         liveAnalyzer.accept(item.samples, item.samples.size, item.sampleRate, item.timeUs)
@@ -233,6 +238,13 @@ internal class AudioSyncDecoder(
             SyncLog.w("decoder loop stopped: ${error.message}")
         } finally {
             workerState = "stopped"
+            // Nothing takes input any more: callers must see that instead of filling the queue or waiting on it.
+            synchronized(lock) {
+                released = true
+                queue.clear()
+                queuedBytes = 0
+                lock.notifyAll()
+            }
             releaseCodec()
         }
     }
@@ -348,7 +360,9 @@ internal class AudioSyncDecoder(
         val frames = buffer.remaining() / ((if (outputFloat) 4 else 2) * channels)
         if (frames <= 0) return
         val mediaTimeUs = pcmClock.resolve(timeUs, frames, rate)
-        lastDecodedPcm = "${frames}frames@${rate}Hz ${channels}ch ${if (outputFloat) "float" else "s16"} rawUs=$timeUs timeUs=$mediaTimeUs"
+        if (BuildConfig.DEBUG) {
+            lastDecodedPcm = "${frames}frames@${rate}Hz ${channels}ch ${if (outputFloat) "float" else "s16"} rawUs=$timeUs timeUs=$mediaTimeUs"
+        }
         decodedUs.addAndGet(frames * 1_000_000L / rate)
         recordPcm(mediaTimeUs)
         if (mono.size < frames) mono = FloatArray(frames)

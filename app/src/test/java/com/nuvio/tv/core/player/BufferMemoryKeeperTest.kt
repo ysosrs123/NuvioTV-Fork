@@ -2,12 +2,16 @@ package com.nuvio.tv.core.player
 
 import android.content.ComponentCallbacks2
 import androidx.media3.common.C
+import androidx.media3.common.Format
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.Timeline
+import androidx.media3.common.TrackGroup
 import androidx.media3.exoplayer.LoadControl
 import androidx.media3.exoplayer.analytics.PlayerId
 import androidx.media3.exoplayer.source.MediaSource.MediaPeriodId
 import androidx.media3.exoplayer.source.TrackGroupArray
 import androidx.media3.exoplayer.trackselection.ExoTrackSelection
+import androidx.media3.exoplayer.trackselection.FixedTrackSelection
 import androidx.media3.exoplayer.upstream.Allocation
 import androidx.media3.exoplayer.upstream.DefaultAllocator
 import org.junit.Assert.assertEquals
@@ -84,11 +88,15 @@ class BufferMemoryKeeperTest {
         ceilingMb: Long = 0L,
         floorMb: Int = BufferSizing.MIN_SIZED_BUFFER_MB,
         oneGbBox: Boolean = false,
+        warningsOnly: Boolean = false,
+        onModerate: (() -> Unit)? = null,
+        smallBox: Boolean = false,
     ) = BufferMemoryKeeper(
-        control, { free }, { now }, worker, budgetManaged, ceilingMb * mb,
+        control, { freeReads++; free }, { now }, worker, budgetManaged, ceilingMb * mb,
         swapFreeMb = { swapFree },
         addressSpaceUsedMb = { addressSpaceMb },
         addressSpaceCeilingMb = { ceilingMb32 },
+        addressSpaceLimitMb = { limitMb32 },
         addressMemo = AddressSpaceMemo(),
         floorBytes = floorMb * mb,
         oneGbBox = oneGbBox,
@@ -98,7 +106,14 @@ class BufferMemoryKeeperTest {
         onWarningCut = { before, after -> warningCuts += before to after },
         inFront = { front },
         fireOs = fireOs,
+        warningsOnly = warningsOnly,
+        onModerateWarning = onModerate,
+        smallBox = smallBox,
+        onPausedPieces = { pausedPieceDrops++ },
     ).also { it.onPlayingChanged(playingNow) }
+
+    private var freeReads = 0
+    private var pausedPieceDrops = 0
 
     private var memoryWarnings = 0
     private val warningCuts = mutableListOf<Pair<Long, Long>>()
@@ -108,6 +123,7 @@ class BufferMemoryKeeperTest {
 
     private var addressSpaceMb: Long? = null
     private var ceilingMb32 = 3_300L
+    private var limitMb32 = 4_096L
 
     private fun take(megabytes: Long): List<Allocation> =
         List((megabytes * mb / segment).toInt()) { allocator.allocate() }
@@ -212,7 +228,7 @@ class BufferMemoryKeeperTest {
     }
 
     @Test
-    fun `the buffer never grows into the last 300 MB under the limit`() {
+    fun `the buffer never grows into the hard spare under the limit`() {
         ceilingMb32 = 3_300L
         addressSpaceMb = 3_000L
         val lc = customControl(budgetMb = 1_200)
@@ -222,14 +238,15 @@ class BufferMemoryKeeperTest {
         giveBack(held.drop(held.size / 10))
         addressSpaceMb = 2_700L
         k.tendAddressSpace()
-        val limitMb = 3_300L + BufferSizing.ADDRESS_SPACE_SPARE_32BIT_MB
+        val limitMb = limitMb32
         val growthMb = k.roomCapBytes / mb - 100L
         assertTrue(2_700L + growthMb <= limitMb - BufferMemoryKeeper.ADDRESS_SPACE_HARD_SPARE_MB)
     }
 
     @Test
     fun `a box with 3 GB of address space keeps its spare below 3 GB`() {
-        ceilingMb32 = BufferSizing.ADDRESS_SPACE_4GB_MB - 1_024L - BufferSizing.ADDRESS_SPACE_SPARE_32BIT_MB
+        ceilingMb32 = BufferSizing.addressSpaceCeilingMb(3_072L)
+        limitMb32 = 3_072L
         addressSpaceMb = 2_914L
         val k = keeper(customControl(budgetMb = 1_000))
         k.attach()
@@ -519,6 +536,19 @@ class BufferMemoryKeeperTest {
     }
 
     @Test
+    fun `a closing player's pool is left to its background trim`() {
+        val lc = customControl(budgetMb = 100)
+        val k = keeper(lc)
+        giveBack(take(80))
+        lc.stopTrim.holdForRelease()
+        lc.setBudgetBytesOverride(40 * mb)
+        k.onBudgetLowered()
+        assertEquals(80 * mb, allocator.availableBytes.toLong())
+        assertEquals(0L, k.trimIdle("test"))
+        assertEquals(80 * mb, allocator.availableBytes.toLong())
+    }
+
+    @Test
     fun `extra downloads take their memory off the buffer budget and give it back`() {
         val control = customControl(budgetMb = 200)
         val keeper = keeper(control)
@@ -794,6 +824,7 @@ class BufferMemoryKeeperTest {
         g.check()
         assertEquals(70 * mb, lc.uncappedBudgetBytes)
     }
+
     @Test
     fun `a warning the box's own numbers do not confirm only gives idle memory back`() {
         fireOs = true
@@ -822,7 +853,8 @@ class BufferMemoryKeeperTest {
         assertFalse(BufferMemoryKeeper.warningStands(BufferSizing.FreeMemory(273 * mb, 144 * mb, false), 68))
         assertTrue(BufferMemoryKeeper.warningStands(BufferSizing.FreeMemory(240 * mb, 144 * mb, false), 68))
         assertTrue(BufferMemoryKeeper.warningStands(BufferSizing.FreeMemory(400 * mb, 144 * mb, true), 68))
-        assertTrue(BufferMemoryKeeper.warningStands(BufferSizing.FreeMemory(400 * mb, 144 * mb, false), 20))
+        assertFalse(BufferMemoryKeeper.warningStands(BufferSizing.FreeMemory(400 * mb, 144 * mb, false), 20))
+        assertTrue(BufferMemoryKeeper.warningStands(BufferSizing.FreeMemory(300 * mb, 144 * mb, false), 20))
         assertFalse(BufferMemoryKeeper.warningStands(BufferSizing.FreeMemory(400 * mb, 144 * mb, false), -1))
 
         val inside = keeper(customControl(budgetMb = 100))
@@ -831,16 +863,31 @@ class BufferMemoryKeeperTest {
         assertEquals(BufferMemoryKeeper.LEVEL_LOW, inside.pressureLevel)
 
         val swap = keeper(customControl(budgetMb = 100))
-        free = BufferSizing.FreeMemory(400 * mb, 144 * mb, false)
+        free = BufferSizing.FreeMemory(300 * mb, 144 * mb, false)
         swapFree = 20
         swap.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL)
         assertEquals(BufferMemoryKeeper.LEVEL_CRITICAL, swap.pressureLevel)
+
+        val roomy = keeper(customControl(budgetMb = 100))
+        free = BufferSizing.FreeMemory(494 * mb, 144 * mb, false)
+        swapFree = 0
+        roomy.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL)
+        assertEquals(BufferMemoryKeeper.LEVEL_NONE, roomy.pressureLevel)
 
         val unknown = keeper(customControl(budgetMb = 100))
         free = null
         swapFree = -1
         unknown.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW)
         assertEquals(BufferMemoryKeeper.LEVEL_LOW, unknown.pressureLevel)
+    }
+
+    @Test
+    fun `a full swap counts only with memory near the line, closer still for a size the viewer set`() {
+        val near = BufferSizing.FreeMemory(274 * mb, 144 * mb, false)
+        assertTrue(BufferMemoryKeeper.warningStands(near, 10, budgetManaged = true))
+        assertFalse(BufferMemoryKeeper.warningStands(near, 10, budgetManaged = false))
+        assertTrue(BufferMemoryKeeper.warningStands(BufferSizing.FreeMemory(234 * mb, 144 * mb, false), 10, budgetManaged = false))
+        assertFalse(BufferMemoryKeeper.warningStands(near, 200, budgetManaged = true))
     }
 
     /** A 904 MB TV while playing: 229 MB free against a 64 MB line, 160 MB of swap left. */
@@ -1129,6 +1176,103 @@ class BufferMemoryKeeperTest {
     }
 
     @Test
+    fun `a hand-set size gets no address-space room cap while it is far from the limit`() {
+        addressSpaceMb = 3_400L
+        val lc = customControl(budgetMb = 400)
+        val k = keeper(lc, budgetManaged = false)
+        take(60)
+        k.tendAddressSpace()
+        assertEquals(-1L, k.roomCapBytes)
+        assertEquals(-1L, k.effectiveCapBytes())
+        assertEquals((400 * mb).toInt(), lc.allocatorTargetBytes())
+    }
+
+    @Test
+    fun `a hand-set size gets no paused cap`() {
+        val lc = customControl(budgetMb = 400)
+        val k = keeper(lc, budgetManaged = false)
+        playingNow = false
+        k.onPlayingChanged(false)
+        free = BufferSizing.FreeMemory(170 * mb, 130 * mb, false)
+        take(50)
+        k.check(playing = false)
+        assertEquals(-1L, k.pausedCapBytes)
+        assertEquals(-1L, k.effectiveCapBytes())
+        assertEquals(0, memoryWarnings)
+    }
+
+    @Test
+    fun `a hand-set size still lends memory to speed-up downloads`() {
+        val k = keeper(customControl(budgetMb = 400), budgetManaged = false)
+        take(60)
+        k.setLendFloorBytes(150 * mb)
+        k.setLentBytes(48 * mb)
+        assertEquals(352 * mb, k.effectiveCapBytes())
+    }
+
+    @Test
+    fun `a hand-set size is trimmed at the failsafe spare above the real limit`() {
+        addressSpaceMb = 4_046L
+        val lc = customControl(budgetMb = 200)
+        val k = keeper(lc, budgetManaged = false, floorMb = 50)
+        take(80)
+        k.tendAddressSpace()
+        assertEquals(50 * mb, k.roomCapBytes)
+        assertTrue(allocator.availableBytes <= BufferMemoryKeeper.KEEP_IDLE_BYTES)
+    }
+
+    @Test
+    fun `a hand-set size far under the failsafe spare is capped where the limit allows`() {
+        addressSpaceMb = 3_762L
+        val lc = customControl(budgetMb = 200)
+        val k = keeper(lc, budgetManaged = false, floorMb = 50)
+        take(80)
+        k.tendAddressSpace()
+        assertEquals(114 * mb, k.roomCapBytes)
+    }
+
+    @Test
+    fun `a hand-set size with room under the failsafe keeps no room cap`() {
+        addressSpaceMb = 3_000L
+        val lc = customControl(budgetMb = 200)
+        val k = keeper(lc, budgetManaged = false)
+        take(80)
+        k.tendAddressSpace()
+        assertEquals(-1L, k.roomCapBytes)
+    }
+
+    @Test
+    fun `a warning on a hand-set size does not reset the critical-cut restore timer`() {
+        addressSpaceMb = 3_000L
+        val lc = customControl(budgetMb = 100)
+        val k = keeper(lc, budgetManaged = false)
+        warn(k, ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL)
+        assertEquals(BufferMemoryKeeper.LEVEL_CRITICAL, k.pressureLevel)
+        free = BufferSizing.FreeMemory(474 * mb, 144 * mb, false)
+        now += 50_000L
+        k.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_BACKGROUND)
+        assertEquals(BufferMemoryKeeper.LEVEL_CRITICAL, k.pressureLevel)
+        free = BufferSizing.FreeMemory(200 * mb, 130 * mb, false)
+        now += BufferMemoryKeeper.RESTORE_QUIET_MS - 49_000L
+        k.check()
+        assertEquals(BufferMemoryKeeper.LEVEL_NONE, k.pressureLevel)
+        assertEquals((100 * mb).toInt(), lc.allocatorTargetBytes())
+    }
+
+    @Test
+    fun `turning Managed off lifts an address-space cap at once`() {
+        addressSpaceMb = 3_500L
+        val lc = customControl(budgetMb = 300)
+        val k = keeper(lc)
+        take(60)
+        k.tendAddressSpace()
+        assertEquals(50 * mb, k.roomCapBytes)
+        k.setBudgetManaged(false)
+        assertEquals(-1L, k.roomCapBytes)
+        assertEquals(-1L, k.effectiveCapBytes())
+    }
+
+    @Test
     fun `no growth and no lift for ten minutes after a warning, then a quarter back per check`() {
         free = BufferSizing.FreeMemory(1_200 * mb, 144 * mb, false)
         swapFree = -1
@@ -1317,5 +1461,325 @@ class BufferMemoryKeeperTest {
         k.setStreamBitrate(80_000_000L)
         assertEquals(200_000_000L, k.warningCapBytes)
         assertEquals(200_000_000L, k.effectiveCapBytes())
+    }
+
+    @Test
+    fun `stock buffers take a quarter off on a warning while playing in front`() {
+        free = BufferSizing.FreeMemory(474 * mb, 144 * mb, false)
+        val k = keeper(performanceControl(budgetMb = 84), warningsOnly = true)
+        k.attach()
+        k.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_COMPLETE)
+        assertEquals(63 * mb, k.warningCapBytes)
+        assertEquals(63 * mb, k.effectiveCapBytes())
+        assertEquals(1, memoryWarnings)
+        assertEquals(listOf(84 * mb to 63 * mb), warningCuts)
+        k.detach()
+    }
+
+    @Test
+    fun `stock buffers on a warning the box confirms limit the downloads and get it all back later`() {
+        val k = keeper(performanceControl(budgetMb = 84), warningsOnly = true)
+        warn(k, ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL)
+        assertEquals(BufferMemoryKeeper.LEVEL_CRITICAL, k.pressureLevel)
+        assertEquals(listOf(true), criticalTold)
+        assertEquals(1, memoryWarnings)
+        now += BufferMemoryKeeper.WARNING_COOL_DOWN_MS
+        repeat(4) {
+            k.check()
+            now += BufferMemoryKeeper.RESTORE_QUIET_MS
+        }
+        assertEquals(BufferMemoryKeeper.LEVEL_NONE, k.pressureLevel)
+        assertEquals(-1L, k.warningCapBytes)
+        assertEquals(-1L, k.effectiveCapBytes())
+        assertEquals(listOf(true, false), criticalTold)
+    }
+
+    @Test
+    fun `stock buffers change nothing without a warning`() {
+        free = BufferSizing.FreeMemory(150 * mb, 144 * mb, true)
+        swapFree = 10
+        addressSpaceMb = 3_500L
+        playingNow = false
+        val lc = performanceControl(budgetMb = 84)
+        giveBack(take(20))
+        val idle = allocator.availableBytes
+        val k = keeper(lc, warningsOnly = true)
+        k.attach()
+        repeat(10) {
+            k.onTick(playing = false)
+            now += BufferMemoryKeeper.RESTORE_QUIET_MS
+        }
+        k.onTick(playing = true)
+        k.onSeek()
+        k.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN)
+        assertTrue(delayed.isEmpty())
+        assertEquals(0, freeReads)
+        assertEquals(BufferMemoryKeeper.LEVEL_NONE, k.pressureLevel)
+        assertEquals(-1L, k.roomCapBytes)
+        assertEquals(-1L, k.pausedCapBytes)
+        assertEquals(-1L, k.warningCapBytes)
+        assertEquals(-1L, k.effectiveCapBytes())
+        assertEquals(84 * 1024 * 1024, lc.allocatorTargetBytes())
+        assertEquals(idle, allocator.availableBytes)
+        assertEquals(0, memoryWarnings)
+        assertTrue(criticalTold.isEmpty())
+        k.detach()
+    }
+
+    private fun stockControl() = ReservableLoadControl(
+        allocator = allocator,
+        minBufferMs = 50_000,
+        maxBufferMs = 50_000,
+        bufferForPlaybackMs = 2_500,
+        bufferForPlaybackAfterRebufferMs = 5_000,
+        targetBufferBytes = C.LENGTH_UNSET,
+        prioritizeTimeOverSizeThresholds = false,
+        backBufferDurationMs = 0,
+        retainBackBufferFromKeyframe = false,
+    ).also { it.onPrepared(playerId) }
+
+    private fun selectFilmTracks(lc: ReservableLoadControl) {
+        val video = FixedTrackSelection(TrackGroup(Format.Builder().setSampleMimeType(MimeTypes.VIDEO_H265).build()), 0)
+        val audio = FixedTrackSelection(TrackGroup(Format.Builder().setSampleMimeType(MimeTypes.AUDIO_E_AC3).build()), 0)
+        lc.onTracksSelected(params(0), TrackGroupArray.EMPTY, arrayOf<ExoTrackSelection?>(video, audio))
+    }
+
+    @Test
+    fun `a warning while the link opens never caps stock buffers at nothing and follows the budget once known`() {
+        fireOs = true
+        val lc = stockControl()
+        val k = keeper(lc, warningsOnly = true)
+        k.attach()
+        assertEquals(0L, lc.uncappedBudgetBytes)
+        warn(k, ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW)
+        assertEquals(BufferMemoryKeeper.LEVEL_LOW, k.pressureLevel)
+        assertEquals(-1L, k.effectiveCapBytes())
+        selectFilmTracks(lc)
+        val budget = lc.uncappedBudgetBytes
+        assertEquals(2_200L * segment, budget)
+        k.check()
+        val cap = budget * BufferMemoryKeeper.LOW_SHARE_PERCENT / 100
+        assertEquals(cap, k.effectiveCapBytes())
+        assertEquals(cap, lc.allocatorTargetBytes().toLong())
+        k.detach()
+    }
+
+    @Test
+    fun `a warning cut before stock buffers have a size takes a quarter off the real budget once known`() {
+        val lc = stockControl()
+        val k = keeper(lc, warningsOnly = true)
+        k.attach()
+        k.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_COMPLETE)
+        assertEquals(1, memoryWarnings)
+        assertEquals(-1L, k.warningCapBytes)
+        assertEquals(-1L, k.effectiveCapBytes())
+        assertTrue(warningCuts.isEmpty())
+        selectFilmTracks(lc)
+        k.check()
+        val budget = lc.uncappedBudgetBytes
+        val cap = budget - budget / 4
+        assertTrue(cap > 100 * mb)
+        assertEquals(cap, k.warningCapBytes)
+        assertEquals(cap, k.effectiveCapBytes())
+        assertEquals(cap, lc.allocatorTargetBytes().toLong())
+        assertEquals(listOf(budget to cap), warningCuts)
+        k.detach()
+    }
+
+    @Test
+    fun `on a box under 1_5 GB running moderate lets go of the speed-up pieces and nothing else`() {
+        var releases = 0
+        val lc = performanceControl(budgetMb = 28)
+        val k = keeper(lc, warningsOnly = true, onModerate = { releases++ })
+        k.attach()
+        try {
+            MemoryPressure.dispatch(ComponentCallbacks2.TRIM_MEMORY_RUNNING_MODERATE)
+            assertEquals(1, releases)
+            assertEquals(BufferMemoryKeeper.LEVEL_NONE, k.pressureLevel)
+            assertEquals(-1L, k.warningCapBytes)
+            assertEquals(-1L, k.effectiveCapBytes())
+            assertEquals(0, freeReads)
+            assertEquals(0, memoryWarnings)
+            assertEquals(28 * 1024 * 1024, lc.allocatorTargetBytes())
+        } finally {
+            k.detach()
+        }
+        MemoryPressure.dispatch(ComponentCallbacks2.TRIM_MEMORY_RUNNING_MODERATE)
+        assertEquals(1, releases)
+    }
+
+    @Test
+    fun `paused on a small box with little room lets go of the speed-up pieces once a pause`() {
+        // The onn 4K (476): 215 MB free against a 144 MB line, film paused.
+        free = BufferSizing.FreeMemory(215 * mb, 144 * mb, false)
+        val k = keeper(performanceControl(budgetMb = 84), smallBox = true)
+        take(31)
+        k.check(playing = false)
+        assertEquals(1, pausedPieceDrops)
+        assertTrue(k.pausedPiecesDropped)
+        assertEquals(50 * mb, k.pausedCapBytes)
+        k.check(playing = false)
+        assertEquals(1, pausedPieceDrops)
+        k.check(playing = true)
+        assertFalse(k.pausedPiecesDropped)
+        k.check(playing = false)
+        assertEquals(2, pausedPieceDrops)
+    }
+
+    @Test
+    fun `a second pause soon after playing again lets go of the pieces again`() {
+        free = BufferSizing.FreeMemory(215 * mb, 144 * mb, false)
+        val k = keeper(performanceControl(budgetMb = 84), smallBox = true)
+        k.onPlayingChanged(false)
+        k.check(playing = false)
+        assertEquals(1, pausedPieceDrops)
+        k.onPlayingChanged(true)
+        assertFalse(k.pausedPiecesDropped)
+        k.onPlayingChanged(false)
+        k.check(playing = false)
+        assertEquals(2, pausedPieceDrops)
+    }
+
+    @Test
+    fun `a playing film on a small box keeps its speed-up pieces`() {
+        free = BufferSizing.FreeMemory(215 * mb, 144 * mb, false)
+        val k = keeper(performanceControl(budgetMb = 84), smallBox = true)
+        repeat(5) { k.check(playing = true) }
+        assertEquals(0, pausedPieceDrops)
+    }
+
+    @Test
+    fun `a paused film on a small box with room to spare keeps its speed-up pieces`() {
+        free = BufferSizing.FreeMemory(900 * mb, 144 * mb, false)
+        val k = keeper(performanceControl(budgetMb = 84), smallBox = true)
+        k.check(playing = false)
+        assertEquals(0, pausedPieceDrops)
+    }
+
+    @Test
+    fun `a 4 GB box keeps its speed-up pieces while paused with little room`() {
+        free = BufferSizing.FreeMemory(452 * mb, 216 * mb, false)
+        val k = keeper(performanceControl(budgetMb = 400), ceilingMb = 400)
+        take(300)
+        k.check(playing = false)
+        assertEquals(300 * mb, k.pausedCapBytes)
+        assertEquals(0, pausedPieceDrops)
+        assertFalse(k.pausedPiecesDropped)
+    }
+
+    @Test
+    fun `stock buffers on a small box let go of the speed-up pieces while paused with little room, and nothing else`() {
+        free = BufferSizing.FreeMemory(215 * mb, 144 * mb, false)
+        swapFree = 72
+        playingNow = false
+        val lc = performanceControl(budgetMb = 84)
+        take(31)
+        val k = keeper(lc, warningsOnly = true, smallBox = true)
+        k.attach()
+        k.onTick(playing = true)
+        assertEquals(0, freeReads)
+        assertEquals(0, pausedPieceDrops)
+        repeat(3) {
+            k.onTick(playing = false)
+            now += BufferMemoryKeeper.RESTORE_QUIET_MS
+        }
+        assertEquals(1, pausedPieceDrops)
+        assertEquals(1, freeReads)
+        assertEquals(BufferMemoryKeeper.LEVEL_NONE, k.pressureLevel)
+        assertEquals(-1L, k.pausedCapBytes)
+        assertEquals(-1L, k.effectiveCapBytes())
+        assertEquals(84 * 1024 * 1024, lc.allocatorTargetBytes())
+        k.detach()
+    }
+
+    @Test
+    fun `stock buffers on a 4 GB box read nothing and drop nothing while paused`() {
+        free = BufferSizing.FreeMemory(215 * mb, 144 * mb, false)
+        playingNow = false
+        val k = keeper(performanceControl(budgetMb = 84), warningsOnly = true)
+        k.attach()
+        repeat(3) { k.onTick(playing = false) }
+        assertEquals(0, freeReads)
+        assertEquals(0, pausedPieceDrops)
+        k.detach()
+    }
+
+    @Test
+    fun `a Fire Stick's critical warning with room above the line keeps the downloads`() {
+        fireOs = true
+        // Build 1669, a 4K remux's start: 219 MB against a 144 MB line, swap at 42 MB.
+        free = BufferSizing.FreeMemory(219 * mb, 144 * mb, false)
+        swapFree = 42
+        val k = keeper(performanceControl(budgetMb = 50), smallBox = true)
+        k.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL)
+        assertEquals(BufferMemoryKeeper.LEVEL_LOW, k.pressureLevel)
+        assertFalse(criticalTold.contains(true))
+        now += 1_000L
+        k.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL)
+        assertEquals(BufferMemoryKeeper.LEVEL_LOW, k.pressureLevel)
+        assertFalse(criticalTold.contains(true))
+        k.detach()
+    }
+
+    @Test
+    fun `a Fire Stick's critical warning still counts near the line, past it, or off a small box`() {
+        fireOs = true
+        swapFree = 42
+        free = BufferSizing.FreeMemory(190 * mb, 144 * mb, false)
+        val near = keeper(performanceControl(budgetMb = 50), smallBox = true)
+        near.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL)
+        assertEquals(BufferMemoryKeeper.LEVEL_CRITICAL, near.pressureLevel)
+        near.detach()
+
+        free = BufferSizing.FreeMemory(219 * mb, 144 * mb, true)
+        val past = keeper(performanceControl(budgetMb = 50), smallBox = true)
+        past.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL)
+        assertEquals(BufferMemoryKeeper.LEVEL_CRITICAL, past.pressureLevel)
+        past.detach()
+
+        free = BufferSizing.FreeMemory(219 * mb, 144 * mb, false)
+        val oneGb = keeper(performanceControl(budgetMb = 50), smallBox = true, oneGbBox = true)
+        oneGb.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL)
+        assertEquals(BufferMemoryKeeper.LEVEL_CRITICAL, oneGb.pressureLevel)
+        oneGb.detach()
+
+        val big = keeper(performanceControl(budgetMb = 50))
+        big.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL)
+        assertEquals(BufferMemoryKeeper.LEVEL_CRITICAL, big.pressureLevel)
+        big.detach()
+
+        val complete = keeper(performanceControl(budgetMb = 50), smallBox = true)
+        complete.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_COMPLETE)
+        assertEquals(BufferMemoryKeeper.LEVEL_CRITICAL, complete.pressureLevel)
+        complete.detach()
+
+        // A size set by hand has no tick that steps a low level up again.
+        val byHand = keeper(performanceControl(budgetMb = 50), budgetManaged = false, smallBox = true)
+        byHand.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL)
+        assertEquals(BufferMemoryKeeper.LEVEL_CRITICAL, byHand.pressureLevel)
+        byHand.detach()
+
+        fireOs = false
+        val android = keeper(performanceControl(budgetMb = 50), smallBox = true)
+        android.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL)
+        assertEquals(BufferMemoryKeeper.LEVEL_CRITICAL, android.pressureLevel)
+        android.detach()
+    }
+
+    @Test
+    fun `a Fire Stick held at low steps up to critical once swap runs out near the line`() {
+        fireOs = true
+        swapFree = 42
+        free = BufferSizing.FreeMemory(219 * mb, 144 * mb, false)
+        val k = keeper(performanceControl(budgetMb = 50), smallBox = true)
+        k.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL)
+        assertEquals(BufferMemoryKeeper.LEVEL_LOW, k.pressureLevel)
+        free = BufferSizing.FreeMemory(190 * mb, 144 * mb, false)
+        swapFree = 5
+        now += BufferMemoryKeeper.ESCALATE_AFTER_MS
+        k.check()
+        assertEquals(BufferMemoryKeeper.LEVEL_CRITICAL, k.pressureLevel)
+        assertTrue(criticalTold.contains(true))
+        k.detach()
     }
 }

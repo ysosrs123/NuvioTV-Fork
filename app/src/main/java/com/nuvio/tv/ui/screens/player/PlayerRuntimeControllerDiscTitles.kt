@@ -3,6 +3,7 @@ package com.nuvio.tv.ui.screens.player
 import android.util.Log
 import android.widget.Toast
 import com.nuvio.tv.R
+import com.nuvio.tv.data.local.InternalPlayerEngine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -47,6 +48,10 @@ internal fun PlayerRuntimeController.isPlayingDiscExtra(): Boolean =
 /** The same, read from the player state. */
 internal val PlayerUiState.isPlayingDiscExtra: Boolean
     get() = currentDiscTitle != null && discTitles.any { it.name == currentDiscTitle && !it.isFeature }
+
+/** The disc titles are ExoPlayer's: MPV plays only the one clip. */
+internal val PlayerUiState.offersDiscTitles: Boolean
+    get() = discTitles.size > 1 && internalPlayerEngine != InternalPlayerEngine.MVP_PLAYER
 
 /** Each title's languages, from its first clip's CLPI, once the titles are first shown. */
 internal fun PlayerRuntimeController.loadDiscTitleLanguages() {
@@ -125,7 +130,9 @@ internal fun PlayerRuntimeController.selectDiscTitle(name: String) {
     val startMs = if (name == discFeatureTitle) discFeaturePositionMs else 0L
     Log.i(PlayerRuntimeController.TAG, "Playing disc title $name: ${playlist.segmentUrls.size} clips from ${startMs}ms")
     cancelFirstFrameWatchdog()
+    cancelTunnelAvSyncWatchdog()
     cancelStallWatchdog()
+    cancelStartupWatchdog()
     pendingResumeProgress = null
     scope.launch {
         // The title switches only once the player is released: the release must not save the

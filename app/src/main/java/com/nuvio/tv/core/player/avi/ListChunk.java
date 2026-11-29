@@ -23,6 +23,12 @@ import com.google.common.collect.ImmutableList;
 /** Represents an AVI LIST. */
 /* package */ final class ListChunk implements AviChunk {
 
+  // The bytes each parser reads; a shorter chunk is left out instead of read past its end.
+  private static final int AVIH_MIN_BYTES = 40;
+  private static final int STRH_MIN_BYTES = 48;
+  private static final int VIDEO_STRF_MIN_BYTES = 20;
+  private static final int AUDIO_STRF_MIN_BYTES = 14;
+
   public static ListChunk parseFrom(int listType, ParsableByteArray body) {
     ImmutableList.Builder<AviChunk> builder = new ImmutableList.Builder<>();
     int listBodyEndPosition = body.limit();
@@ -30,7 +36,11 @@ import com.google.common.collect.ImmutableList;
     while (body.bytesLeft() > 8) {
       int type = body.readLittleEndianInt();
       int size = body.readLittleEndianInt();
-      int innerBoxBodyEndPosition = body.getPosition() + size;
+      if (size < 0) {
+        break;
+      }
+      // A chunk that says it runs past its list is read as far as the list goes.
+      int innerBoxBodyEndPosition = body.getPosition() + Math.min(size, body.bytesLeft());
       body.setLimit(innerBoxBodyEndPosition);
       @Nullable AviChunk aviChunk;
       if (type == AviExtractor.FOURCC_LIST) {
@@ -45,8 +55,13 @@ import com.google.common.collect.ImmutableList;
         }
         builder.add(aviChunk);
       }
-      body.setPosition(innerBoxBodyEndPosition);
       body.setLimit(listBodyEndPosition);
+      body.setPosition(innerBoxBodyEndPosition);
+      // An odd sized body is followed by a zero padding byte, which some muxers leave out. A chunk
+      // id never starts with a zero byte.
+      if ((size & 1) == 1 && body.bytesLeft() > 0 && body.peekUnsignedByte() == 0) {
+        body.skipBytes(1);
+      }
     }
     return new ListChunk(listType, builder.build());
   }
@@ -80,10 +95,13 @@ import com.google.common.collect.ImmutableList;
       int chunkType, @C.TrackType int trackType, ParsableByteArray body) {
     switch (chunkType) {
       case AviExtractor.FOURCC_avih:
-        return AviMainHeaderChunk.parseFrom(body);
+        return body.bytesLeft() < AVIH_MIN_BYTES ? null : AviMainHeaderChunk.parseFrom(body);
       case AviExtractor.FOURCC_strh:
-        return AviStreamHeaderChunk.parseFrom(body);
+        return body.bytesLeft() < STRH_MIN_BYTES ? null : AviStreamHeaderChunk.parseFrom(body);
       case AviExtractor.FOURCC_strf:
+        if (body.bytesLeft() < (trackType == C.TRACK_TYPE_VIDEO ? VIDEO_STRF_MIN_BYTES : AUDIO_STRF_MIN_BYTES)) {
+          return null;
+        }
         return StreamFormatChunk.parseFrom(trackType, body);
       case AviExtractor.FOURCC_strn:
         return StreamNameChunk.parseFrom(body);

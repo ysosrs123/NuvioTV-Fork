@@ -58,7 +58,8 @@ internal class ThumbDecodeLanes(
     fun ceiling(p: FetchPhase = phase): Int {
         val spare = (processors - 1).coerceAtLeast(1)
         return when (p) {
-            FetchPhase.PLAYBACK -> minOf(spare, if (strongBox || !fourK) 2 else 1)
+            // A 4K software decode while the film plays costs its frame timing on every box: one at a time.
+            FetchPhase.PLAYBACK -> minOf(spare, if (fourK) 1 else 2)
             // With no film decoding, a small box has the memory for two strip decodes (2 x 25 MB) and the cores for
             // their two strip decoders each; a whole 4K decode (80 MB) stays at one.
             else -> minOf(spare, if (!strongBox && fourK) (if (strips) SMALL_4K_STRIP_LANES else 1) else if (fourK) MAX_4K else MAX)

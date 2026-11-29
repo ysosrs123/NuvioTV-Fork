@@ -1,6 +1,7 @@
 package com.nuvio.tv.ui.screens.player.audiosync.asr
 
 import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
 import java.io.InputStream
 import java.security.MessageDigest
@@ -63,19 +64,56 @@ internal object AsrModelFiles {
         return "cpu:${config.absolutePath}"
     }
 
-    /** A failed or truncated transfer cannot overwrite an existing final file. */
-    fun saveVerified(input: InputStream, directory: File, asset: Asset, onBytes: (Long) -> Unit = {}) {
+    private fun partialFile(directory: File, asset: Asset): File = File(directory, asset.name + ".part")
+
+    /** Bytes of [asset] an interrupted transfer left behind, to continue from; 0 when there are none. */
+    fun partialBytes(directory: File, asset: Asset): Long =
+        partialFile(directory, asset).length().takeIf { it in 1 until asset.size } ?: 0L
+
+    fun discardPartial(directory: File, asset: Asset) {
+        partialFile(directory, asset).delete()
+    }
+
+    /**
+     * A failed or truncated transfer cannot overwrite an existing final file. When the connection
+     * breaks, what arrived is kept, and a later call continues it: [input] then starts at
+     * [resumeFrom] ([partialBytes]). The whole file is hashed either way.
+     */
+    fun saveVerified(
+        input: InputStream,
+        directory: File,
+        asset: Asset,
+        resumeFrom: Long = 0L,
+        onBytes: (Long) -> Unit = {},
+    ) {
         check(directory.isDirectory || directory.mkdirs()) { "Could not create model directory" }
         val target = File(directory, asset.name)
-        val partial = File(directory, asset.name + ".part")
+        val partial = partialFile(directory, asset)
+        var interrupted = false
         try {
             val digest = MessageDigest.getInstance("SHA-256")
+            val buffer = ByteArray(64 * 1024)
             var written = 0L
-            var lastReport = 0L
-            partial.outputStream().use { output ->
-                val buffer = ByteArray(64 * 1024)
+            if (resumeFrom > 0L) {
+                if (partial.length() != resumeFrom) throw IOException("Partial model file changed")
+                partial.inputStream().use { existing ->
+                    while (true) {
+                        val read = existing.read(buffer)
+                        if (read < 0) break
+                        digest.update(buffer, 0, read)
+                        written += read
+                    }
+                }
+            }
+            var lastReport = written
+            FileOutputStream(partial, resumeFrom > 0L).use { output ->
                 while (true) {
-                    val read = input.read(buffer)
+                    val read = try {
+                        input.read(buffer)
+                    } catch (error: IOException) {
+                        interrupted = true
+                        throw error
+                    }
                     if (read < 0) break
                     written += read
                     if (written > asset.size) throw IOException("Model file exceeds expected size")
@@ -93,7 +131,7 @@ internal object AsrModelFiles {
             if (!partial.renameTo(target)) throw IOException("Could not save model file")
             onBytes(written)
         } finally {
-            partial.delete()
+            if (!interrupted || partial.length() == 0L) partial.delete()
         }
     }
 }

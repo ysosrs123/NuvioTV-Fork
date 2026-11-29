@@ -139,8 +139,11 @@ internal class AsrSyncEngine(
     fun heardWords(): List<HeardWord> = synchronized(lock) { heard.toList() }
 
     fun setRecognizer(recognizer: SpeechToText?) {
-        stt = recognizer
-        synchronized(lock) { lock.notifyAll() }
+        // Under the lock: the worker reads it there right after checking it is set.
+        synchronized(lock) {
+            stt = recognizer
+            lock.notifyAll()
+        }
     }
 
     /**

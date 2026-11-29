@@ -23,6 +23,7 @@ import com.nuvio.tv.ui.screens.player.buildAddonSubtitleTrackId
 import com.nuvio.tv.ui.screens.player.currentPlaybackDurationMs
 import com.nuvio.tv.ui.screens.player.currentPlaybackPositionMs
 import com.nuvio.tv.ui.screens.player.isPlaybackCurrentlyPlaying
+import com.nuvio.tv.ui.screens.player.MpvMediaToken
 import com.nuvio.tv.ui.screens.player.isUsingMpvEngine
 import com.nuvio.tv.ui.screens.player.keepMpvPlayingIfNeeded
 import com.nuvio.tv.ui.screens.player.updateMpvAvailableTracks
@@ -117,6 +118,7 @@ internal class AudioSyncFallback private constructor(
 
     init {
         controller.listensBeforeSession = false
+        controller.loadsRecognizerBeforeSession = !SpotConnections.isLowMemoryTv(appContext)
         controller.spotOnly = isMpv
         if (isMpv) controller.spotOnlyAudioLanguage = mpvAudioLanguage()
         controller.enabled = AudioSyncSettings.fallbackEnabled.value
@@ -295,7 +297,8 @@ internal class AudioSyncFallback private constructor(
         target.getAndSet(null)?.let { previous ->
             AutoSyncSyncedSubtitle.clear()
             if (isMpv) {
-                showOriginalOnMpv(previous)
+                val media = runtime.mpvView?.takeIf { it === engine }?.mediaToken()
+                if (media != null) scope.launch { showOriginalOnMpv(previous, media) }
             } else {
                 // Leave the subtitle on its original timing if it is still the one shown.
                 runtime.commitPreparedSidecarSubtitle(
@@ -311,6 +314,7 @@ internal class AudioSyncFallback private constructor(
         lockConfirmed = false
         controller.listensBeforeSession = false
         controller.stopSession()
+        controller.releaseIdleRecognizer()
     }
 
     private fun release() {
@@ -407,6 +411,7 @@ internal class AudioSyncFallback private constructor(
         val retimed = withContext(Dispatchers.Default) { retime(current.cues, model) }
         val path = withContext(Dispatchers.IO) { writeMpvCopy(current.url, retimed) }
         if (target.get() !== current || !isMpvShowing(current.url)) return
+        if (runtime.mpvAddonSubtitleSelectionJob?.isActive == true) return
         val view = runtime.mpvView ?: return stop()
         val subtitle = runtime._uiState.value.addonSubtitles.firstOrNull { it.url == current.url }
             ?: runtime._uiState.value.selectedAddonSubtitle?.takeIf { it.url == current.url }
@@ -432,19 +437,22 @@ internal class AudioSyncFallback private constructor(
      * mpv: drops the retimed copy of [previous]. When that copy is what mpv shows, the original
      * file is selected again first (mpv's `cached` sub-add reuses the track it already has).
      */
-    private fun showOriginalOnMpv(previous: Target) {
+    private suspend fun showOriginalOnMpv(previous: Target, expectedMedia: MpvMediaToken? = null) {
         val trackId = previous.mpvTrackId ?: return
         previous.mpvTrackId = null
         val view = runtime.mpvView?.takeIf { it === engine } ?: return
+        val media = expectedMedia ?: view.mediaToken()
+        if (!view.isMediaCurrent(media)) return
         if (view.selectedSubtitleTrackId() == trackId && isMpvShowing(previous.url)) {
             val subtitle = runtime._uiState.value.selectedAddonSubtitle
             view.addAndSelectExternalSubtitle(
                 url = previous.url,
                 title = subtitle?.let(runtime::buildAddonSubtitleTrackId),
                 language = subtitle?.lang?.let(PlayerSubtitleUtils::normalizeLanguageCode),
+                expectedMedia = media,
             )
         }
-        view.removeSubtitleTrack(trackId)
+        view.removeSubtitleTrack(trackId, media)
         runtime.updateMpvAvailableTracks()
     }
 

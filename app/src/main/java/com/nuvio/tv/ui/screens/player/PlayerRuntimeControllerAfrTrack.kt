@@ -66,6 +66,7 @@ internal fun PlayerRuntimeController.maybeRunTrackAfrForUndeclaredRate(format: F
 
     trackAfrAttemptedForCurrentStream = true
     afrTrackSwitchInFlight = true
+    StartSteps.begin("afr_rate_probe")
     _exoPlayer?.playWhenReady = false
     val startGeneration = afrTrackGeneration
     val url = currentStreamUrl
@@ -124,6 +125,7 @@ internal fun PlayerRuntimeController.maybeRunTrackAfrForUndeclaredRate(format: F
                 }
             }
         } finally {
+            StartSteps.end("afr_rate_probe")
             if (!switchStarted && afrTrackGeneration == startGeneration) {
                 withContext(NonCancellable + Dispatchers.Main) {
                     afrTrackSwitchInFlight = false
@@ -234,6 +236,7 @@ internal fun PlayerRuntimeController.maybeRunTrackFormatAfr(rawFps: Float, forma
 
     trackAfrAttemptedForCurrentStream = true
     afrTrackSwitchInFlight = needsSwitch
+    if (needsSwitch) StartSteps.begin("frame_rate_switch")
     // Engage the gate for real: playWhenReady is true from player build on
     // the normal path, so without this the player auto-starts at STATE_READY
     // and the stand-down at the start sites gates nothing. The guards above
@@ -364,6 +367,7 @@ internal fun PlayerRuntimeController.maybeRunTrackFormatAfr(rawFps: Float, forma
                 "Track AFR exceeded absolute deadline (${trackAfrDeadlineMs(userDelayMs)}ms); releasing start gate"
             )
         } finally {
+            StartSteps.end("frame_rate_switch")
             // Act only if this coroutine still belongs to the current
             // stream: an old stream's finally otherwise collapses the new
             // stream's start-hold (and could start held playback early).

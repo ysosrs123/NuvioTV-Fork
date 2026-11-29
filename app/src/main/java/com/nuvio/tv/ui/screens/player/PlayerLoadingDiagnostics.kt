@@ -109,6 +109,7 @@ internal fun PlayerRuntimeController.recordLoadingDiagnosticEvent(
 
 internal fun PlayerRuntimeController.finishLoadingDiagnostics(phase: String) {
     recordLoadingDiagnosticEvent(phase = phase, message = null, progress = 1f)
+    finishStartSteps(phase, failed = phase.endsWith("error"))
     startupLoadingReportJob?.cancel()
     startupLoadingReportJob = null
     _uiState.update {

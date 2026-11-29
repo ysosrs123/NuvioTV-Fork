@@ -1,9 +1,13 @@
 package com.nuvio.tv.ui.screens.player
 
+import android.os.SystemClock
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import com.nuvio.tv.core.network.ArcDns
+import com.nuvio.tv.core.network.NetworkValidation
+import com.nuvio.tv.data.repository.ReportText
 import kotlinx.coroutines.flow.update
 
 internal fun PlayerRuntimeController.errorCardFor(error: PlaybackException): PlayerErrorCard? {
@@ -19,11 +23,36 @@ private fun PlayerRuntimeController.plainErrorCardFor(error: PlaybackException):
             lastLoadErrorClasses = playbackAnalyticsDiagnostics.lastLoadErrorClasses,
             lastLoadErrorMs = playbackAnalyticsDiagnostics.lastLoadErrorDurationMs,
             bytesLoaded = playbackAnalyticsDiagnostics.bytesLoadedSoFar,
+            evidence = refusalEvidence(),
+            nameLookupIsTheSources = nameLookupIsTheSources(),
         )
     }.getOrNull()
 
+internal fun PlayerRuntimeController.refusalEvidence(): RefusalEvidence =
+    PlaybackConnectionEvents.refusals.evidence(SystemClock.elapsedRealtime()).forStream(
+        ownAddress = PlayerMediaSourceFactory.isLoopbackUrl(currentStreamUrl),
+        serverOrLive = isServerStream || LivePlaybackUiPolicy.isLiveContentType(contentType) ||
+            ReportText.isIptvLink(currentStreamUrl),
+    )
+
+private fun PlayerRuntimeController.nameLookupIsTheSources(): Boolean = PlayerErrorCauses.nameLookupIsTheSources(
+    customDns = ArcDns.choice.value.url != null,
+    networkUp = NetworkValidation.state.value.validated,
+    firstPictureShown = hasRenderedFirstFrame,
+    ownAddress = PlayerMediaSourceFactory.isLoopbackUrl(currentStreamUrl),
+)
+
 internal fun PlayerRuntimeController.withSendRule(card: PlayerErrorCard?): PlayerErrorCard? =
-    card?.applySendRule(currentStreamUrl, OutsideFailureStreak.shared)
+    card?.applySendRule(streakKey(), OutsideFailureStreak.shared, sendStreakTitle(), link = currentStreamUrl)
+
+private fun PlayerRuntimeController.streakKey(): String = sendStreakKey(
+    addonName = currentAddonName,
+    link = currentStreamUrl,
+    serverStream = isServerStream,
+    live = LivePlaybackUiPolicy.isLiveContentType(contentType) || ReportText.isIptvLink(currentStreamUrl),
+)
+
+private fun PlayerRuntimeController.sendStreakTitle(): String? = contentId ?: title
 
 /** Keeps the card for this player error, for the error screen a search for another source may end on. */
 internal fun PlayerRuntimeController.holdFailoverCard(error: PlaybackException, detailedError: String) {
@@ -31,7 +60,11 @@ internal fun PlayerRuntimeController.holdFailoverCard(error: PlaybackException, 
 }
 
 internal fun PlayerRuntimeController.holdFailoverCard(card: PlayerErrorCard?, detailedError: String) {
-    heldFailoverCard = card?.let { HeldFailoverCard.hold(currentStreamUrl, detailedError, it, OutsideFailureStreak.shared) }
+    heldFailoverCard = card?.let {
+        HeldFailoverCard.hold(
+            currentStreamUrl, detailedError, it, OutsideFailureStreak.shared, streakKey(), sendStreakTitle()
+        )
+    }
 }
 
 /** The held card, with the Send rule, when the search for another source ends on the same link and error. */
@@ -46,18 +79,25 @@ internal fun PlayerRuntimeController.watchdogErrorCard(
     reason: String,
     elapsedMs: Long,
     player: Player?,
-    bufferedAheadMs: Long = 0L
+    bufferedAheadMs: Long = 0L,
+    playbackThreadAnswers: Boolean = true
 ): PlayerErrorCard? {
     val source = reportSourceLine()
     return when {
         reason == "video_track_unsupported" || reason == "video_never_decoded" ->
             boxCannotDecodeCard(context, player?.firstVideoTrackFormat(), source, fromWatchdog = true)
         reason == "video_track_unreadable" -> pictureUnreadableCard(context, source)
-        watchdogChecksLoad(reason, bufferedAheadMs) -> {
+        watchdogChecksLoad(reason, bufferedAheadMs, playbackThreadAnswers) -> {
             val status = playbackAnalyticsDiagnostics.lastLoadErrorHttpStatus
-            if (status != null) return httpErrorCard(context, status, source, fromWatchdog = true)
+            if (status != null) {
+                return httpErrorCard(context, status, source, fromWatchdog = true, evidence = refusalEvidence())
+            }
             if (reason == "no_video_track") return null
             val classes = playbackAnalyticsDiagnostics.lastLoadErrorClasses
+            val failingNow = classes.takeIf { playbackAnalyticsDiagnostics.lastLoadFailed }.orEmpty()
+            if (PlayerErrorCauses.isNameNotFound(failingNow, nameLookupIsTheSources())) {
+                return unreachableServerCard(context, source, fromWatchdog = true)
+            }
             val seconds = (elapsedMs / 1_000L).toInt()
             val bytes = playbackAnalyticsDiagnostics.bytesLoadedSoFar
             val filmRate = PlayerErrorCauses.filmBitsPerSecond(
@@ -77,13 +117,15 @@ internal fun PlayerRuntimeController.watchdogErrorCard(
 
 /**
  * Whether a watchdog reason is looked at as a loading problem (no answer, silent, slow). A decoder that never
- * answered with little buffered usually means the source is slow, not the decoder.
+ * answered with little buffered usually means the source is slow, not the decoder, but only while the player's own
+ * thread still answers: a stuck thread stops loading too, and the server is not to blame for that.
  */
-internal fun watchdogChecksLoad(reason: String, bufferedAheadMs: Long): Boolean = when (reason) {
-    "tracks_not_read", "no_video_track", "no_data_buffered" -> true
-    "decoder_unresponsive" -> bufferedAheadMs < StartupWatchdogDecision.WELL_AHEAD_MS
-    else -> false
-}
+internal fun watchdogChecksLoad(reason: String, bufferedAheadMs: Long, playbackThreadAnswers: Boolean = true): Boolean =
+    when (reason) {
+        "tracks_not_read", "no_video_track", "no_data_buffered" -> true
+        "decoder_unresponsive" -> playbackThreadAnswers && bufferedAheadMs < StartupWatchdogDecision.WELL_AHEAD_MS
+        else -> false
+    }
 
 /** What an MPV start card may use: only a fresh HTTP status, and no log line when the start simply stalled. */
 internal fun mpvStartCardEvidence(httpCode: Int?, httpFresh: Boolean, logLine: String?, source: String): Pair<Int?, String?> =
@@ -97,7 +139,10 @@ internal fun PlayerRuntimeController.mpvStartErrorCard(httpCode: Int?, logLine: 
 
 internal fun PlayerRuntimeController.plainMpvStartErrorCard(httpCode: Int?, logLine: String?): PlayerErrorCard? {
     val source = reportSourceLine()
-    if (httpCode != null) return httpErrorCard(context, httpCode, source)
+    if (httpCode != null) {
+        val ownAddress = PlayerMediaSourceFactory.isLoopbackUrl(currentStreamUrl)
+        return httpErrorCard(context, httpCode, source, evidence = RefusalEvidence(ownAddress = ownAddress))
+    }
     return when (PlayerErrorCauses.forMpvLoadFailure(logLine)) {
         PlayerErrorCause.ServerUnreachable -> unreachableServerCard(context, source, fromWatchdog = false)
         else -> null

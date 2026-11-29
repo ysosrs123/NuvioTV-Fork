@@ -8,6 +8,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import com.nuvio.tv.core.player.dvmkv.DtsStreamType
 import com.nuvio.tv.core.player.dvmkv.TrueHdAtmos
+import kotlinx.coroutines.withContext
 
 data class PlayerMediaInfo(
     val videoCodec: String? = null,
@@ -29,9 +30,13 @@ data class PlayerMediaInfo(
         get() = videoWidth != null && audioCodec != null && audioChannels != null
 }
 
-internal fun PlayerRuntimeController.playerMediaInfo(): PlayerMediaInfo =
+internal suspend fun PlayerRuntimeController.playerMediaInfo(): PlayerMediaInfo =
     if (isUsingMpvEngine()) {
-        mpvView?.readPlayerMediaInfo() ?: PlayerMediaInfo()
+        // mpv's reads wait on its core, which a stuck file can hold for seconds.
+        mpvView?.let { view ->
+            val generation = view.coreGeneration
+            withContext(MpvWorker.shared.dispatcher) { view.readPlayerMediaInfo(generation) }
+        } ?: PlayerMediaInfo()
     } else {
         val player = _exoPlayer
         // The decoders' formats arrive with the first data; the selected tracks are known before that.

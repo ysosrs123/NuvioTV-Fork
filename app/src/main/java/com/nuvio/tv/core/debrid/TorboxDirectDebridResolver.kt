@@ -141,7 +141,9 @@ sealed class DirectDebridResolveResult {
     data class Busy(val httpStatus: Int) : DirectDebridResolveResult()
 
     companion object {
-        fun busyOrStale(httpStatus: Int): DirectDebridResolveResult =
-            if (httpStatus == 429 || httpStatus in 500..599) Busy(httpStatus) else Stale
+        fun busyOrStale(httpStatus: Int): DirectDebridResolveResult = busyOrNull(httpStatus) ?: Stale
+
+        fun busyOrNull(httpStatus: Int): Busy? =
+            if (httpStatus == 429 || httpStatus in 500..599) Busy(httpStatus) else null
     }
 }

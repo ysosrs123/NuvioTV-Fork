@@ -140,6 +140,22 @@ class RealDebridDirectDebridResolverTest {
     }
 
     @Test
+    fun `a busy service on a title already in the account is told as busy and adds nothing`() = runTest {
+        val api = FakeRealDebridApi(
+            addResponse = Response.success(201, RealDebridAddTorrentDto(id = "unused")),
+            infoResponses = mutableListOf(Response.error(429, "".toResponseBody())),
+            accountTorrents = listOf(
+                RealDebridTorrentListItemDto(id = "rd_pack", hash = "ABCDEF", status = "downloaded")
+            )
+        )
+
+        val result = resolver(api).resolve(stream(fileIdx = null, filename = null), season = 1, episode = 2)
+
+        assertEquals(DirectDebridResolveResult.Busy(429), result)
+        assertEquals(0, api.addCalls)
+    }
+
+    @Test
     fun `account-only lookup never adds a title`() = runTest {
         val api = FakeRealDebridApi(
             addResponse = Response.success(201, RealDebridAddTorrentDto(id = "rd_torrent")),

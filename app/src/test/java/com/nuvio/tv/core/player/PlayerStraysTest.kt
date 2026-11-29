@@ -26,4 +26,21 @@ class PlayerStraysTest {
             line
         )
     }
+
+    @Test
+    fun aReleaseThatUsedItsWholeTimeoutIsRememberedForAWhile() {
+        assertEquals(false, PlayerStrays.releaseTimedOut(400L, 1_000L))
+        assertEquals(true, PlayerStrays.releaseTimedOut(1_002L, 1_000L))
+        PlayerStrays.noteRelease(1_002L, 1_000L, nowMs = 10_000L)
+        assertEquals(true, PlayerStrays.releaseTimedOutRecently(10_000L + 60_000L))
+        assertEquals(false, PlayerStrays.releaseTimedOutRecently(10_000L + PlayerStrays.STUCK_DECODER_MEMORY_MS))
+    }
+
+    @Test
+    fun aLaterReleaseInTimeEndsTheMemoryOfAStuckOne() {
+        PlayerStrays.noteRelease(1_002L, 1_000L, nowMs = 10_000L)
+        assertEquals(true, PlayerStrays.releaseTimedOutRecently(20_000L))
+        PlayerStrays.noteRelease(300L, 1_000L, nowMs = 30_000L)
+        assertEquals(false, PlayerStrays.releaseTimedOutRecently(31_000L))
+    }
 }

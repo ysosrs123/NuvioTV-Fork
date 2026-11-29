@@ -8,7 +8,9 @@ import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.TransferListener
 
 internal class BdavM2tsDataSource(
-    private val upstream: DataSource
+    private val upstream: DataSource,
+    /** Addresses read through this source that are not clips, such as sidecar subtitles: passed on untouched. */
+    private val plainUris: Set<String> = emptySet()
 ) : DataSource {
 
     private companion object {
@@ -24,6 +26,7 @@ internal class BdavM2tsDataSource(
     private var scratchReadLimit = 0
     private var sourcePosition = 0L
     private var opened = false
+    private var plain = false
 
     override fun addTransferListener(transferListener: TransferListener) {
         upstream.addTransferListener(transferListener)
@@ -41,6 +44,18 @@ internal class BdavM2tsDataSource(
                     Log.w(TAG, "open pre-close failed: ${closeError.javaClass.simpleName}: ${closeError.message}")
                 }
             opened = false
+        }
+
+        plain = plainUris.isNotEmpty() && dataSpec.uri.toString() in plainUris
+        if (plain) {
+            val length = try {
+                upstream.open(dataSpec)
+            } catch (error: Exception) {
+                runCatching { upstream.close() }
+                throw error
+            }
+            opened = true
+            return length
         }
 
         val requestedTsStart = dataSpec.position.coerceAtLeast(0L)
@@ -90,6 +105,7 @@ internal class BdavM2tsDataSource(
 
     override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
         if (length == 0) return 0
+        if (plain) return upstream.read(buffer, offset, length)
 
         var bytesWritten = 0
         while (bytesWritten < length) {
@@ -181,7 +197,8 @@ internal class BdavM2tsDataSource(
 }
 
 internal class BdavM2tsDataSourceFactory(
-    private val upstreamFactory: DataSource.Factory
+    private val upstreamFactory: DataSource.Factory,
+    private val plainUris: Set<String> = emptySet()
 ) : DataSource.Factory {
-    override fun createDataSource(): DataSource = BdavM2tsDataSource(upstreamFactory.createDataSource())
+    override fun createDataSource(): DataSource = BdavM2tsDataSource(upstreamFactory.createDataSource(), plainUris)
 }

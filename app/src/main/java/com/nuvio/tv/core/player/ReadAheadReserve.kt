@@ -160,6 +160,8 @@ class ReservableLoadControl(
     backBufferDurationMs: Int,
     retainBackBufferFromKeyframe: Boolean,
     topUpPieceBytes: Long = BufferTopUp.DEFAULT_PIECE_BYTES,
+    /** Set for buffers kept in the Java heap: loading never takes the buffer past it, whatever is buffered ahead. */
+    private val heapCeiling: StockBufferCeiling? = null,
 ) : DefaultLoadControl(
     allocator,
     minBufferMs,
@@ -245,14 +247,18 @@ class ReservableLoadControl(
     override fun yieldLoading(on: Boolean) = reserveCore.yieldLoading(on)
     override val yieldHolding: Boolean get() = reserveCore.yieldHolding
 
+    private fun atHeapCeiling(parameters: LoadControl.Parameters): Boolean = heapCeiling?.reached(
+        bufferAllocator.totalBytesAllocated.toLong(), bufferAllocator.memoryFootprint.toLong(),
+        lowAhead = parameters.bufferedDurationUs < minAheadUs) == true
+
     override fun shouldContinueLoading(parameters: LoadControl.Parameters): Boolean =
-        if (reserveCore.holdsLoading(parameters) || overPressureCap(parameters)) false
+        if (reserveCore.holdsLoading(parameters) || overPressureCap(parameters) || atHeapCeiling(parameters)) false
         else super.shouldContinueLoading(parameters) || parameters.bufferedDurationUs < minAheadUs ||
             topUp.wantsLoading(parameters.bufferedDurationUs, bufferAllocator.totalBytesAllocated.toLong(),
                 allocatorTargetBytes().toLong())
 
     override fun shouldStartPlayback(parameters: LoadControl.Parameters): Boolean = startCushion.shouldStart(
-        base = super.shouldStartPlayback(parameters) || overPressureCap(parameters),
+        base = super.shouldStartPlayback(parameters) || overPressureCap(parameters) || atHeapCeiling(parameters),
         rebuffering = parameters.rebuffering,
         bufferedDurationUs = parameters.bufferedDurationUs,
         allocatedBytes = bufferAllocator.totalBytesAllocated.toLong(),
@@ -261,7 +267,7 @@ class ReservableLoadControl(
 
     companion object {
         /** Same as DefaultLoadControl.Builder().setBackBuffer(backBufferMs, true).build(). */
-        fun stock(backBufferMs: Int): ReservableLoadControl = ReservableLoadControl(
+        fun stock(backBufferMs: Int, heapCeiling: StockBufferCeiling? = null): ReservableLoadControl = ReservableLoadControl(
             allocator = DefaultAllocator(/* trimOnReset= */ false, C.DEFAULT_BUFFER_SEGMENT_SIZE),
             minBufferMs = DefaultLoadControl.DEFAULT_MIN_BUFFER_MS,
             maxBufferMs = DefaultLoadControl.DEFAULT_MAX_BUFFER_MS,
@@ -271,6 +277,7 @@ class ReservableLoadControl(
             prioritizeTimeOverSizeThresholds = DefaultLoadControl.DEFAULT_PRIORITIZE_TIME_OVER_SIZE_THRESHOLDS,
             backBufferDurationMs = backBufferMs,
             retainBackBufferFromKeyframe = true,
+            heapCeiling = heapCeiling,
         )
     }
 }

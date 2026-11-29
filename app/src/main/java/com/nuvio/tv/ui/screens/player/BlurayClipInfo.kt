@@ -68,7 +68,8 @@ internal object BlurayClipInfo {
         synchronized(cache) { cache[key]?.let { return it } }
         // A failed read, such as one a seek cancelled, is not kept: the next load asks again.
         val bytes = read(uri.buildUpon().path(infoPath).build(), dataSourceFactory) ?: return ClipInfo.EMPTY
-        val info = ClipInfo(parseLanguages(bytes), parseEntryPoints(bytes))
+        // A damaged file must not stop the clip: it plays without names and seeks as any transport stream.
+        val info = runCatching { ClipInfo(parseLanguages(bytes), parseEntryPoints(bytes)) }.getOrDefault(ClipInfo.EMPTY)
         Log.i(
             TAG,
             "clip info: ${info.languages.size} stream languages, " +
@@ -143,7 +144,7 @@ internal object BlurayClipInfo {
     fun parseEntryPoints(b: ByteArray): EntryPoints? {
         if (b.size < 40 || String(b, 0, 4, Charsets.US_ASCII) != "HDMV") return null
         val cpi = u32(b, 16)
-        if (cpi < 40 || cpi + 8 > b.size || u32(b, cpi) < 2 || (b[cpi + 5].u8() and 0x0F) != CPI_TYPE_EP_MAP) return null
+        if (cpi < 40 || cpi > b.size - 8 || u32(b, cpi) < 2 || (b[cpi + 5].u8() and 0x0F) != CPI_TYPE_EP_MAP) return null
         val map = cpi + 6
         val streams = b[map + 1].u8()
         if (streams == 0 || map + 2 + streams * 12 > b.size) return null
@@ -154,7 +155,7 @@ internal object BlurayClipInfo {
         val coarseCount = ((fields ushr 18) and 0xFFFF).toInt()
         val fineCount = (fields and 0x3FFFF).toInt()
         val stream = map + u32(b, entry + 8)
-        if (coarseCount == 0 || fineCount == 0 || stream < map || stream + 4 > b.size) return null
+        if (coarseCount == 0 || fineCount == 0 || stream < map || stream > b.size - 4) return null
         val fine = stream + u32(b, stream)
         if (stream + 4 + coarseCount * 8L > b.size || fine < stream || fine + fineCount * 4L > b.size) return null
         val times = LongArray(fineCount)

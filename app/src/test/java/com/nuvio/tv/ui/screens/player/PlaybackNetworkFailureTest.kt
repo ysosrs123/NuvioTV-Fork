@@ -140,8 +140,8 @@ class PlaybackNetworkFailureTest {
         fun status(code: Int) = chunkError(
             HttpDataSource.InvalidResponseCodeException(code, "fixture", null, emptyMap(), spec, byteArrayOf())
         )
-        listOf(401, 403, 404, 410).forEach { assertTrue("$it", PlaybackNetworkFailure.isRefusedLink(status(it))) }
-        listOf(416, 429, 500, 503).forEach { assertFalse("$it", PlaybackNetworkFailure.isRefusedLink(status(it))) }
+        listOf(400, 401, 403, 404, 410).forEach { assertTrue("$it", PlaybackNetworkFailure.isRefusedLink(status(it))) }
+        listOf(416, 426, 428, 429, 500, 503).forEach { assertFalse("$it", PlaybackNetworkFailure.isRefusedLink(status(it))) }
         assertFalse(PlaybackNetworkFailure.isRefusedLink(chunkError(SocketException("Connection reset"))))
     }
 

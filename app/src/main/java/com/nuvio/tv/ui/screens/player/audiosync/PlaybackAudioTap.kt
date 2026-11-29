@@ -85,12 +85,12 @@ internal class PlaybackAudioTap(
         val channels = format.channelCount
         val isFloat = format.pcmEncoding == C.ENCODING_PCM_FLOAT
         val bytesPerSample = if (isFloat) 4 else 2
-        val data = buffer.duplicate().order(ByteOrder.nativeOrder())
-        val frames = data.remaining() / (bytesPerSample * channels)
+        val frames = buffer.remaining() / (bytesPerSample * channels)
         if (frames <= 0) return
         val mediaTimeUs = pcmClock.resolve(reportedMediaTimeUs, frames, format.sampleRate)
         val durationUs = frames * 1_000_000L / format.sampleRate
         if (!listener.wantsPlaybackPcm(mediaTimeUs, durationUs)) return
+        val data = buffer.duplicate().order(ByteOrder.nativeOrder())
         if (mono.size < frames) mono = FloatArray(frames)
         PcmDownmix.toMono(
             buffer = data,

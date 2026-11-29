@@ -15,20 +15,24 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Placeable
+import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
@@ -82,7 +86,8 @@ private val STATS_GROUP_BY_LABEL: Map<String, StatsGroup> = buildMap {
         .forEach { put(it, StatsGroup.VIDEO) }
     listOf("Audio", "A bitrate", "Underruns", "Route", "A jitter", "A filler", "A clock")
         .forEach { put(it, StatsGroup.AUDIO) }
-    listOf("Buffer", "Back buffer", "Speed", "Connections", "Requests", "Ping", "Request", "Rate limit", "Hedge", "Load errors", "Loaded", "Rebuffers", "Pos. freeze", "Server latency", "Mux estimate")
+    listOf("Buffer", "Back buffer", "Speed", "Connections", "Requests", "Ping", "Request", "Rate limit", "Hedge", "Load errors", "Loaded", "Rebuffers", "Pos. freeze", "Server latency", "Mux estimate",
+        USENET_ARTICLES_LABEL, USENET_FIRST_BYTE_LABEL, USENET_ERRORS_LABEL)
         .forEach { put(it, StatsGroup.NETWORK) }
     listOf("App CPU", "Memory", CHIP_TEMP_LABEL, DEVICE_TEMP_LABEL, "CPU clock")
         .forEach { put(it, StatsGroup.SYSTEM) }
@@ -195,7 +200,7 @@ internal fun memoryRowText(heapUsedMb: Long, heapMaxMb: Long, nativeMb: Long): S
 /** Compact is a view of the same sample; full mode always retains every row. */
 internal fun visibleStatsSections(sections: List<StatsSection>, compact: Boolean): List<StatsSection> {
     if (!compact) return sections
-    val labels = setOf("Position", "Video", "HDR", "DV", "DV HDR", "Audio", "Route", "Speed", "Connections", "Buffer", "Dropped", "Underruns", "Display")
+    val labels = setOf("Position", "Video", "HDR", "DV", "DV HDR", "Audio", "Route", "Speed", "Connections", USENET_ARTICLES_LABEL, "Buffer", "Dropped", "Underruns", "Display")
     return sections.mapNotNull { section ->
         section.rows.filter { it.label in labels }.takeIf { it.isNotEmpty() }
             ?.let { section.copy(rows = it) }
@@ -216,91 +221,218 @@ fun PlaybackStatsOverlay(
         exit = fadeOut(),
         modifier = modifier
     ) {
-        Column(
-            modifier = Modifier
-                .then(if (isV2) Modifier.nuvioGlass(GlassRole.HUD) else Modifier.background(
-                    color = Color.Black.copy(alpha = 0.7f),
-                    shape = RoundedCornerShape(NuvioTheme.radii.sm)
-                ))
-                .width(StatsPanelWidth)
-                .padding(horizontal = NuvioTheme.spacing.md, vertical = NuvioTheme.spacing.sm),
-            verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xxs)
-        ) {
-            visibleStatsSections(sample?.sections.orEmpty(), compact).forEach { section ->
-                Text(
-                    text = section.group.header.uppercase(),
-                    color = if (isV2) NuvioTheme.colors.TextSecondary else Color.White.copy(alpha = 0.5f),
-                    fontSize = 9.sp,
-                    fontWeight = FontWeight.Medium,
-                    letterSpacing = 1.5.sp
-                )
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(1.dp)
-                        .background(Color.White.copy(alpha = 0.12f))
-                )
-                section.rows.forEach { row ->
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(6.dp)
-                                .background(
-                                    color = when (row.dot) {
-                                        StatsDot.GOOD -> DotGood
-                                        StatsDot.WARN -> DotWarn
-                                        StatsDot.BAD -> DotBad
-                                        StatsDot.NONE -> Color.Transparent
-                                    },
-                                    shape = CircleShape
-                                )
-                        )
-                        Text(
-                            text = row.label,
-                            color = Color.White.copy(alpha = 0.6f),
-                            fontSize = 10.sp,
-                            maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.width(88.dp)
-                        )
-                        if (row.marquee) {
-                            Text(
-                                text = row.value,
-                                color = Color.White,
-                                fontSize = 10.sp,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Clip,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .basicMarquee(
-                                        iterations = 3,
-                                        velocity = 20.dp,
-                                        initialDelayMillis = 2000
-                                    )
-                            )
-                        } else {
-                            Text(
-                                text = row.value,
-                                color = Color.White,
-                                fontSize = 10.sp,
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
+        StatsPanelLadder(
+            sections = visibleStatsSections(sample?.sections.orEmpty(), compact),
+            footer = if (sample?.isExoPlayer == false) stringResource(R.string.player_stats_unavailable_mpv) else null,
+            isV2 = isV2
+        )
+    }
+}
+
+private class StatsLadderMemory {
+    var available = -1
+    var level: StatsPanelLevel? = null
+    var columnOf: Map<String, Int> = emptyMap()
+}
+
+private const val FOOTER_KEY = "footer"
+
+/**
+ * Lays the panel out by its measured height against the room below its top edge: the full panel,
+ * then denser rows, then further columns towards the centre of the screen.
+ */
+@Composable
+private fun StatsPanelLadder(sections: List<StatsSection>, footer: String?, isV2: Boolean) {
+    val memory = remember { StatsLadderMemory() }
+    val dense = remember(sections) { denseStatsSections(sections) }
+    val spacing = NuvioTheme.spacing
+    val panelShape = RoundedCornerShape(NuvioTheme.radii.sm)
+    SubcomposeLayout { constraints ->
+        val gap = spacing.xxs.roundToPx()
+        val padV = spacing.sm.roundToPx()
+        val padH = spacing.md.roundToPx()
+        val columnGap = spacing.sm.roundToPx()
+        val panelWidth = StatsPanelWidth.roundToPx()
+        val item = Constraints(maxWidth = (panelWidth - 2 * padH).coerceAtLeast(0))
+        val available = if (constraints.hasBoundedHeight) {
+            constraints.maxHeight - spacing.sm.roundToPx()
+        } else {
+            Int.MAX_VALUE
+        }
+        val maxColumns = if (constraints.hasBoundedWidth) {
+            ((constraints.maxWidth + columnGap) / (panelWidth + columnGap)).coerceAtLeast(1)
+        } else {
+            1
+        }
+        if (available != memory.available) {
+            memory.available = available
+            memory.level = null
+            memory.columnOf = emptyMap()
+        }
+
+        val footerPlaceable = footer?.let { text ->
+            subcompose(FOOTER_KEY) { StatsFooterLine(text) }.first().measure(item)
+        }
+        fun measureSet(tag: String, set: List<StatsSection>): List<Pair<Placeable, List<Placeable>>> =
+            set.mapIndexed { si, section ->
+                subcompose("$tag-h$si") { StatsSectionHeader(section.group, isV2) }.first().measure(item) to
+                    section.rows.mapIndexed { ri, row ->
+                        subcompose("$tag-r$si-$ri") { StatsRowLine(row) }.first().measure(item)
                     }
-                }
             }
-            if (sample?.isExoPlayer == false) {
-                Text(
-                    text = stringResource(R.string.player_stats_unavailable_mpv),
-                    color = Color.White.copy(alpha = 0.7f),
-                    fontSize = 10.sp
+        fun blocksOf(set: List<StatsSection>, measured: List<Pair<Placeable, List<Placeable>>>): List<StatsBlockHeights> =
+            set.mapIndexed { i, section ->
+                StatsBlockHeights(section.group.name, measured[i].first.height, measured[i].second.map { it.height })
+            } + listOfNotNull(footerPlaceable?.let { StatsBlockHeights(FOOTER_KEY, null, listOf(it.height)) })
+
+        val full = measureSet("full", sections)
+        val fullBlocks = blocksOf(sections, full)
+        val denseMeasured by lazy { measureSet("dense", dense) }
+        val denseBlocks by lazy { blocksOf(dense, denseMeasured) }
+        val rowStep = (full.flatMap { it.second }.maxOfOrNull { it.height } ?: 0) + gap
+        val hysteresis = rowStep + spacing.sm.roundToPx()
+        val level = statsPanelLevel(
+            fullHeight = statsColumnHeight(fullBlocks, statsSingleColumn(fullBlocks), gap, padV),
+            denseHeight = { statsColumnHeight(denseBlocks, statsSingleColumn(denseBlocks), gap, padV) },
+            available = available,
+            previous = memory.level,
+            hysteresis = hysteresis
+        )
+        val tag = if (level == StatsPanelLevel.FULL) "full" else "dense"
+        val shown = if (level == StatsPanelLevel.FULL) sections else dense
+        val measured = if (level == StatsPanelLevel.FULL) full else denseMeasured
+        val blocks = if (level == StatsPanelLevel.FULL) fullBlocks else denseBlocks
+        val columns = if (level == StatsPanelLevel.COLUMNS) {
+            flowStatsColumns(blocks, available, gap, padV, maxColumns, memory.columnOf, hysteresis)
+        } else {
+            listOf(statsSingleColumn(blocks))
+        }
+        memory.level = level
+        memory.columnOf = statsColumnOf(blocks, columns)
+
+        val heights = columns.map { statsColumnHeight(blocks, it, gap, padV) }
+        val backgrounds = heights.mapIndexed { c, height ->
+            subcompose("panel-$c") {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .then(if (isV2) Modifier.nuvioGlass(GlassRole.HUD) else Modifier.background(
+                            color = Color.Black.copy(alpha = 0.7f),
+                            shape = panelShape
+                        ))
                 )
+            }.first().measure(Constraints.fixed(panelWidth, height))
+        }
+        val columnItems = columns.mapIndexed { c, chunks ->
+            chunks.flatMap { chunk ->
+                if (chunk.block >= shown.size) return@flatMap listOfNotNull(footerPlaceable)
+                val (header, rows) = measured[chunk.block]
+                val head = if (chunk.from == 0) {
+                    header
+                } else {
+                    subcompose("$tag-h${chunk.block}-c$c") { StatsSectionHeader(shown[chunk.block].group, isV2) }
+                        .first().measure(item)
+                }
+                listOf(head) + rows.subList(chunk.from, chunk.to)
+            }
+        }
+        val width = (columns.size * panelWidth + (columns.size - 1).coerceAtLeast(0) * columnGap)
+            .coerceIn(constraints.minWidth, constraints.maxWidth)
+        val height = (heights.maxOrNull() ?: 0).coerceIn(constraints.minHeight, constraints.maxHeight)
+        layout(width, height) {
+            columnItems.forEachIndexed { c, items ->
+                val x = width - (c + 1) * panelWidth - c * columnGap
+                backgrounds[c].placeRelative(x, 0)
+                var y = padV
+                items.forEachIndexed { i, placeable ->
+                    if (i > 0) y += gap
+                    placeable.placeRelative(x + padH, y)
+                    y += placeable.height
+                }
             }
         }
     }
+}
+
+@Composable
+private fun StatsSectionHeader(group: StatsGroup, isV2: Boolean) {
+    Column(verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xxs)) {
+        Text(
+            text = group.header.uppercase(),
+            color = if (isV2) NuvioTheme.colors.TextSecondary else Color.White.copy(alpha = 0.5f),
+            fontSize = 9.sp,
+            fontWeight = FontWeight.Medium,
+            letterSpacing = 1.5.sp
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(Color.White.copy(alpha = 0.12f))
+        )
+    }
+}
+
+@Composable
+private fun StatsRowLine(row: StatsRow) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(6.dp)
+                .background(
+                    color = when (row.dot) {
+                        StatsDot.GOOD -> DotGood
+                        StatsDot.WARN -> DotWarn
+                        StatsDot.BAD -> DotBad
+                        StatsDot.NONE -> Color.Transparent
+                    },
+                    shape = CircleShape
+                )
+        )
+        Text(
+            text = row.label,
+            color = Color.White.copy(alpha = 0.6f),
+            fontSize = 10.sp,
+            maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.width(88.dp)
+        )
+        if (row.marquee) {
+            Text(
+                text = row.value,
+                color = Color.White,
+                fontSize = 10.sp,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Clip,
+                modifier = Modifier
+                    .weight(1f)
+                    .basicMarquee(
+                        iterations = 3,
+                        velocity = 20.dp,
+                        initialDelayMillis = 2000
+                    )
+            )
+        } else {
+            Text(
+                text = row.value,
+                color = Color.White,
+                fontSize = 10.sp,
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+}
+
+@Composable
+private fun StatsFooterLine(text: String) {
+    Text(
+        text = text,
+        color = Color.White.copy(alpha = 0.7f),
+        fontSize = 10.sp
+    )
 }
 
 /**

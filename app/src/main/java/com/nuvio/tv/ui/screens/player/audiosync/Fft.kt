@@ -64,6 +64,9 @@ internal class Fft(val size: Int) {
         /** A shared instance for [size]; [transform] only reads the tables, so it is thread-safe. */
         fun of(size: Int): Fft = synchronized(cache) { cache.getOrPut(size) { Fft(size) } }
 
+        /** Drops the shared tables (several MB for a whole film); they are rebuilt on the next use. */
+        fun clear() = synchronized(cache) { cache.clear() }
+
         fun sizeFor(minimum: Int): Int {
             var n = 2
             while (n < minimum) n = n shl 1

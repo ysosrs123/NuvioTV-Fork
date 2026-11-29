@@ -4,6 +4,10 @@ import android.util.Log
 import androidx.media3.common.C
 import androidx.media3.exoplayer.ExoPlayer
 import com.nuvio.tv.core.player.PlaceholderStreamPolicy
+import com.nuvio.tv.core.report.PlaybackRecorder
+import com.nuvio.tv.core.report.RecorderEvent
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * File-local. PlayerRuntimeController.TAG lives in a companion object and is not
@@ -52,8 +56,7 @@ internal fun PlayerRuntimeController.probePlaceholderStream(player: ExoPlayer): 
             "WOULD_REJECT(${verdict.reason}: ${verdict.detail})"
     }
 
-    Log.i(
-        TAG,
+    notePlaceholderLine(
         "PLACEHOLDER_PROBE verdict=$outcome " +
             "contentLength=${contentLengthBytes ?: -1} " +
             "durationMs=${durationMs ?: -1} " +
@@ -75,9 +78,52 @@ internal fun PlayerRuntimeController.onFirstMediaLength(url: String, contentLeng
         listedBytes = currentVideoSize
     ) ?: return
     placeholderProbeDone = true
-    Log.i(
-        TAG,
+    if (shouldReaskBeforeNotice(
+            url = url,
+            alreadyReaskedUrl = noticeReaskedUrl,
+            filmOrEpisode = isFilmOrEpisode(contentType, currentSeason, currentEpisode)
+        )
+    ) {
+        noticeReaskedUrl = url
+        notePlaceholderLine(
+            "PLACEHOLDER_PROBE verdict=REASK_ON_FIRST_LENGTH(${verdict.detail}) contentLength=$contentLengthBytes " +
+                "askingAgainInMs=$NOTICE_REASK_DELAY_MS",
+            keepAcrossReopen = true
+        )
+        cancelStartupWatchdog()
+        runCatching { _exoPlayer?.stop() }
+        streamCacheKey?.let { key -> scope.launch { streamLinkCacheDataStore.remove(key) } }
+        noticeReaskJob?.cancel()
+        noticeReaskJob = scope.launch {
+            delay(NOTICE_REASK_DELAY_MS)
+            if (url != currentStreamUrl || hasRenderedFirstFrame || placeholderRejectedForCurrentStream) return@launch
+            scheduleDeferredPlayerReinitialize(fromPositionMs = 0L)
+        }
+        return
+    }
+    notePlaceholderLine(
         "PLACEHOLDER_PROBE verdict=REJECT_ON_FIRST_LENGTH(${verdict.detail}) contentLength=$contentLengthBytes"
     )
     rejectPlaceholderStream(verdict)
+}
+
+internal const val NOTICE_REASK_DELAY_MS = 3_000L
+
+/** Logged and kept for reports, which otherwise carry nothing from an open that the check stopped. */
+internal fun PlayerRuntimeController.notePlaceholderLine(line: String, keepAcrossReopen: Boolean = false) {
+    Log.i(TAG, line)
+    if (keepAcrossReopen) queuePlaybackRawEventLine(line) else playbackAnalyticsDiagnostics.recordRawEventLine(line)
+    PlaybackRecorder.event(RecorderEvent.PLACEHOLDER, line)
+}
+
+/**
+ * A debrid add-on can answer with its short "not ready" clip while it switches to a cached copy; asked again a few
+ * seconds later it hands out the real file. A film or episode from a web link gets one more ask before the card.
+ */
+internal fun shouldReaskBeforeNotice(url: String, alreadyReaskedUrl: String?, filmOrEpisode: Boolean): Boolean {
+    if (!filmOrEpisode || url == alreadyReaskedUrl) return false
+    val scheme = url.substringBefore("://", "").lowercase()
+    if (scheme != "http" && scheme != "https") return false
+    val host = url.substringAfter("://").substringBefore('/').substringBefore(':').lowercase()
+    return host != "127.0.0.1" && host != "localhost"
 }

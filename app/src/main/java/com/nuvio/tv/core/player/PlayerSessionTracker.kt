@@ -46,6 +46,12 @@ object PlayerSessionTracker {
 
     internal var timerScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
+    internal var closeHandOff: (Runnable) -> Unit = { PlayerTeardownThread.execute(it) }
+
+    internal var onMainThread: () -> Boolean = {
+        runCatching { android.os.Looper.myLooper() == android.os.Looper.getMainLooper() }.getOrDefault(false)
+    }
+
     private val lock = Any()
     private var current: Session? = null
     private var timer: Job? = null
@@ -99,12 +105,22 @@ object PlayerSessionTracker {
             if (!closed.get() && starting.compareAndSet(true, false)) firstFrameOf(this)
         }
 
-        /** Safe to call more than once; only the first call closes the session. */
-        fun close() {
-            if (closed.compareAndSet(false, true)) {
+        val isClosed: Boolean get() = closed.get()
+
+        /**
+         * Safe to call more than once; only the first call closes the session and returns true. The session counts
+         * as closed at once, while the open count and [settled] change on [closeHandOff]: collectors on the screen
+         * thread then run after Back instead of inside it. [done] gets the time that took.
+         */
+        fun close(done: ((spentMs: Long, ranOnMain: Boolean) -> Unit)? = null): Boolean {
+            if (!closed.compareAndSet(false, true)) return false
+            closeHandOff(Runnable {
+                val startedAt = System.nanoTime()
                 openSessions.update { (it - 1).coerceAtLeast(0) }
                 settle(this)
-            }
+                done?.invoke((System.nanoTime() - startedAt) / 1_000_000L, onMainThread())
+            })
+            return true
         }
     }
 }

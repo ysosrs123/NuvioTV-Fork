@@ -111,6 +111,12 @@ object DebridProviders {
 
     fun instantName(id: String?): String = "${displayName(id)} Instant"
 
+    /** The add-on name Arc gives the links it makes itself with a Debrid key. */
+    fun isInstantName(name: String?): Boolean {
+        val trimmed = name?.trim()?.takeIf { it.isNotEmpty() } ?: return false
+        return registered.any { instantName(it.id).equals(trimmed, ignoreCase = true) }
+    }
+
     fun addonId(id: String?): String =
         "debrid:${byId(id)?.id ?: id?.trim().orEmpty().ifBlank { "unknown" }}"
 

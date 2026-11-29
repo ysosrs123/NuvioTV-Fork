@@ -18,6 +18,11 @@ internal class PlaybackDecodePacer(private val basePaceMs: Long = 4_000L) {
         const val RECOVER_MS = 120_000L
         const val STALL_RETRY_QUIET_MS = 5L * 60 * 1000
         const val MAX_STALL_STOPS = 2
+        /** Uneven seconds near a decode within [UNEVEN_WINDOW_MS] that slow the pace by one level. */
+        const val UNEVEN_SECONDS = 3
+        const val UNEVEN_WINDOW_MS = 10_000L
+        /** A pace that starts at no pause slows to this, then doubles. */
+        const val FIRST_STEP_MS = 1_000L
         private const val MAX_DECODE_WINDOWS = 8
     }
 
@@ -26,6 +31,40 @@ internal class PlaybackDecodePacer(private val basePaceMs: Long = 4_000L) {
         private set
     /** Pause after each picture. */
     val paceMs: Long get() = basePaceMs shl level
+
+    /** Pause after each picture for a path whose own pace is [baseMs]; 0 stays 0 until frames suffer. */
+    fun paceFor(baseMs: Long): Long = when {
+        baseMs > 0L -> baseMs shl level
+        level == 0 -> 0L
+        else -> FIRST_STEP_MS shl (level - 1)
+    }
+
+    private val unevenSeconds = ArrayDeque<Long>()
+
+    /**
+     * Once a second: [uneven] when that second's frames reached the player tight or late (see [FilmFrameCadence]). [excluded] as for
+     * [observeDrops]. Treated like dropped frames, so the pace slows, recovers and finally stops the same way.
+     */
+    fun observeUneven(nowMs: Long, uneven: Boolean, excluded: Boolean): Event {
+        if (uneven && !excluded && nearDecode(nowMs)) {
+            unevenSeconds.addLast(nowMs)
+            lastCountedDropAt = nowMs
+        }
+        while (unevenSeconds.isNotEmpty() && nowMs - unevenSeconds.first() > UNEVEN_WINDOW_MS) unevenSeconds.removeFirst()
+        if (stoppedByDrops) return Event.NONE
+        val recent = unevenSeconds.count { it > levelChangedAt }
+        if (recent < UNEVEN_SECONDS) return recover(nowMs)
+        val why = "uneven frames in $recent of ${UNEVEN_WINDOW_MS / 1000} s"
+        if (level >= MAX_LEVEL) {
+            stoppedByDrops = true
+            lastNote = why
+            return Event.STOPPED_DROPS
+        }
+        level++
+        levelChangedAt = nowMs
+        lastNote = why
+        return Event.SLOWER
+    }
     val levelPaceMs: Long get() = basePaceMs shl level
     var stoppedByDrops = false
         private set

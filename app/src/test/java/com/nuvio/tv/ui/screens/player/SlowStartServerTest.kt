@@ -26,6 +26,13 @@ class SlowStartServerTest {
         SlowStartServer.clearNoted()
     }
 
+    @Test fun aNameInStyledLettersStillReadsAsUsenet() {
+        assertTrue(SlowStartServer.namesUsenet("‍⏳‍​1080P ‍‍⁽ⁿᶻᵇ⁾‍ · Web‍DL", null, "aiostreams"))
+        assertTrue(SlowStartServer.namesUsenet("Ｕｓｅｎｅｔ 1080p", null, null))
+        assertTrue(SlowStartServer.namesUsenet("1080p", "Ｅａｓｙｎｅｗｓ", null))
+        assertFalse(SlowStartServer.namesUsenet("‍1080P ⁽ᵗᵇ⁾ · WebDL", null, "aiostreams"))
+    }
+
     @Test fun anOrdinaryEntryIsNotRemembered() {
         SlowStartServer.clearNoted()
         val link = "https://cdn.example.org/dl/Film.mkv"

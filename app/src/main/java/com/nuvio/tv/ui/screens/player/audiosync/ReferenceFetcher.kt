@@ -19,13 +19,20 @@ internal class ReferenceFetcher<T : Any>(
 ) {
     private class Pending<T> {
         val waiters = ArrayList<(List<T>) -> Unit>()
+        val failureWaiters = ArrayList<() -> Unit>()
         var urgent = false
         var running = 0
     }
 
     private val pending = ConcurrentHashMap<String, Pending<T>>()
 
-    fun fetch(url: String, urgent: Boolean = false, onReady: ((List<T>) -> Unit)?) {
+    /** [onFailed] is called instead of [onReady] when the file could not be downloaded or parsed. */
+    fun fetch(
+        url: String,
+        urgent: Boolean = false,
+        onFailed: (() -> Unit)? = null,
+        onReady: ((List<T>) -> Unit)?,
+    ) {
         var cached: List<T>? = null
         var executor: Executor? = null
         pending.compute(url) { _, existing ->
@@ -36,6 +43,7 @@ internal class ReferenceFetcher<T : Any>(
             }
             (existing ?: Pending<T>()).also { entry ->
                 onReady?.let(entry.waiters::add)
+                onFailed?.let(entry.failureWaiters::add)
                 if (existing == null || (urgent && !entry.urgent)) {
                     executor = if (urgent) this.urgent else normal
                     entry.urgent = entry.urgent || urgent
@@ -45,7 +53,11 @@ internal class ReferenceFetcher<T : Any>(
         }
         val ready = cached
         if (ready != null) {
-            if (ready.isNotEmpty() && onReady != null) deliver(url, ready, onReady)
+            if (ready.isEmpty()) {
+                if (onFailed != null) deliverFailure(url, onFailed)
+            } else if (onReady != null) {
+                deliver(url, ready, onReady)
+            }
             return
         }
         val start = executor ?: return
@@ -70,16 +82,31 @@ internal class ReferenceFetcher<T : Any>(
 
     private fun finish(url: String, result: List<T>) {
         var waiters: List<(List<T>) -> Unit> = emptyList()
+        var failureWaiters: List<() -> Unit> = emptyList()
+        var known: List<T> = result
         pending.compute(url) { _, entry ->
             if (entry != null) entry.running--
             if (result.isEmpty() && entry != null && entry.running > 0) return@compute entry
             // A failure never replaces a file already parsed.
-            if (result.isNotEmpty()) parsed[url] = result else parsed.putIfAbsent(url, result)
+            if (result.isNotEmpty()) parsed[url] = result else known = parsed.putIfAbsent(url, result) ?: result
             waiters = entry?.waiters?.toList().orEmpty()
+            failureWaiters = entry?.failureWaiters?.toList().orEmpty()
             null
+        }
+        if (known.isEmpty()) {
+            failureWaiters.forEach { deliverFailure(url, it) }
+            return
         }
         if (result.isEmpty()) return
         waiters.forEach { deliver(url, result, it) }
+    }
+
+    private fun deliverFailure(url: String, onFailed: () -> Unit) {
+        try {
+            onFailed()
+        } catch (error: Exception) {
+            log("reference failure handler failed for $url: ${error.message}")
+        }
     }
 
     /** A failing handler must not take down the download worker, and with it the app. */

@@ -8,10 +8,12 @@ import androidx.media3.common.Player
 import androidx.media3.common.TrackSelectionOverride
 import com.nuvio.tv.domain.model.Subtitle
 import com.nuvio.tv.data.local.InternalPlayerEngine
+import com.nuvio.tv.data.local.PlayerControlsHide
 import com.nuvio.tv.data.local.SubtitleLanguageRanking
 import com.nuvio.tv.data.local.SubtitleStyleSettings
 import com.nuvio.tv.data.local.subtitleLanguagesAfterPlayerChoice
 import com.nuvio.tv.ui.screens.player.autosync.AutoSyncSyncedSubtitle
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -38,7 +40,9 @@ internal fun PlayerRuntimeController.showControlsTemporarily() {
     scheduleHideControls()
 }
 
-internal fun PlayerRuntimeController.showSeekOverlayTemporarily() {
+internal fun PlayerRuntimeController.showSeekOverlayTemporarily(held: Boolean = false) {
+    val state = _uiState.value
+    if (!PlayerControlsHide.skipBarShows(state.skipBarEnabled, held, state.showSeekOverlay)) return
     hideSeekOverlayJob?.cancel()
     _uiState.update { it.copy(showSeekOverlay = true) }
     hideSeekOverlayJob = scope.launch {
@@ -509,7 +513,7 @@ internal fun PlayerRuntimeController.isMpvAddonSubtitleTrackActive(
     if (!isUsingMpvEngine()) return false
 
     val targetTrackId = buildAddonSubtitleTrackId(subtitle)
-    return mpvView?.readTrackSnapshot()?.subtitleTracks?.any { track ->
+    return mpvView?.latestTrackSnapshot()?.subtitleTracks?.any { track ->
         if (!track.isExternal || !track.isSelected) return@any false
         val normalizedTrackName = track.name.trim()
         normalizedTrackName.equals(targetTrackId, ignoreCase = true) ||
@@ -570,6 +574,9 @@ internal fun PlayerRuntimeController.selectAddonSubtitle(subtitle: Subtitle) {
         val normalizedLang = PlayerSubtitleUtils.normalizeLanguageCode(subtitle.lang)
         val trackTitle = buildAddonSubtitleTrackId(subtitle)
         AutoSyncSyncedSubtitle.clear() // AutoSync hook
+        mpvAddonSubtitleSelectionJob?.cancel()
+        val view = mpvView ?: return
+        val mediaToken = view.mediaToken()
         mpvAddonSubtitleSelectionJob = scope.launch {
             val localPath = if (com.nuvio.tv.core.usenet.UsenetSidecar.isSubtitleUrl(subtitle.url)) subtitle.url else try {
                 val decodedBody = downloadSubtitleBody(subtitle.url, subtitle.lang, subtitle.headers)
@@ -579,17 +586,21 @@ internal fun PlayerRuntimeController.selectAddonSubtitle(subtitle: Subtitle) {
                 val file = java.io.File(cacheDir, "mpv_${subtitle.id.hashCode()}.$ext")
                 file.writeText(sanitized, Charsets.UTF_8)
                 file.absolutePath
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.w(PlayerRuntimeController.TAG, "Failed to cache normalized subtitle for MPV, falling back to URL", e)
                 subtitle.url
             }
 
-            val added = mpvView?.addAndSelectExternalSubtitle(
+            if (mpvView !== view) return@launch
+            val added = view.addAndSelectExternalSubtitle(
                 url = localPath,
                 title = trackTitle,
-                language = normalizedLang
-            ) == true
-            if (!added) return@launch
+                language = normalizedLang,
+                expectedMedia = mediaToken
+            )
+            if (!added || mpvView !== view || !view.isMediaCurrent(mediaToken)) return@launch
 
             pendingAddonSubtitleLanguage = null
             pendingAddonSubtitleTrackId = null

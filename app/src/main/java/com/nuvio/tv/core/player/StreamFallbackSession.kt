@@ -1,5 +1,6 @@
 package com.nuvio.tv.core.player
 
+import com.nuvio.tv.domain.model.DebridStreamPreferences
 import com.nuvio.tv.domain.model.Stream
 import com.nuvio.tv.core.usenet.UsenetPreparationException
 import kotlinx.coroutines.CancellationException
@@ -7,7 +8,10 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.coroutineContext
 
-/** A finite Usenet-only snapshot of the displayed order. Never wraps or retries a failed source. */
+/**
+ * A finite snapshot of the displayed order: the Usenet releases below the pick, and a copy that starts at once
+ * when releases lack articles. Never wraps or retries a failed source.
+ */
 internal class StreamFallbackSession(
     selected: Stream,
     orderedStreams: List<Stream>,
@@ -16,7 +20,16 @@ internal class StreamFallbackSession(
     private val isEnabled: () -> Boolean = { false },
     /** Releases that already failed for good with these providers; trying them again only costs time. */
     private val isUnplayable: (Stream) -> Boolean = { false },
-    private val messages: StreamFallbackMessages = StreamFallbackMessages()
+    private val messages: StreamFallbackMessages = StreamFallbackMessages(),
+    /** A copy that starts at once for this season and episode: a cached debrid link, a direct link or a media server version. */
+    private val isInstant: (Stream, Int?, Int?) -> Boolean = { _, _, _ -> false },
+    /** The viewer chose this release: a copy taking over stays the same release, or comes from below it. */
+    var manual: Boolean = false,
+    var season: Int? = null,
+    var episode: Int? = null,
+    var preferences: DebridStreamPreferences? = null,
+    /** Lower is better, as in the quality ranking. Tests set it; else the preferences' resolution order. */
+    private val resolutionRank: ((Stream) -> Int)? = null
 ) {
     private val selectedIsUsenet = selected.isUsenet()
     private var playbackUrl: String? = null
@@ -26,6 +39,13 @@ internal class StreamFallbackSession(
     private var preparationSpentMs = 0L
     private var engineFailed = false
     private val failedProviders = mutableSetOf<List<String>>()
+    private val others: List<Stream>
+    private val below: List<Stream>
+    private var missingFailures = 0
+    private var lastMissing: Stream? = null
+    /** The instant copy that took over from Usenet; the session tries no more Usenet releases after it. */
+    var handedOver: Stream? = null
+        private set
     var lastFailure: String? = null
         private set
     /** Why the last source failed, in a few words, for the next attempt's message. */
@@ -40,7 +60,7 @@ internal class StreamFallbackSession(
     var current: Stream = selected
         private set
     val canAdvance: Boolean
-        get() = enabled && !engineFailed && preparationSpentMs < 120_000L && attempts < maxAttempts.coerceIn(0, 50) &&
+        get() = enabled && handedOver == null && !engineFailed && preparationSpentMs < 120_000L && attempts < maxAttempts.coerceIn(0, 50) &&
             remaining.any { eligible(it) }
 
     private fun eligible(stream: Stream) = stream.canAutoFallback() &&
@@ -52,8 +72,50 @@ internal class StreamFallbackSession(
         val index = orderedStreams.indexOf(selected).takeIf { it >= 0 }
             ?: orderedStreams.indexOfFirst { it.fallbackKey() == key }
         remaining = ArrayDeque(orderedStreams.drop(if (index < 0) 0 else index + 1))
+        others = orderedStreams.filter { it.fallbackKey() != key }
+        below = orderedStreams.drop(if (index < 0) 0 else index + 1)
         attempted += key
     }
+
+    /**
+     * After a release lacked articles, a copy that starts at once instead of more Usenet releases.
+     * Auto play: the first at the failed release's resolution or better, any resolution after two such releases or
+     * when no Usenet release is left. A manual pick: only the same release at first, then a copy below the pick, at
+     * the failed release's resolution or better before any lower one.
+     * Never a CAM, TS, TC or SCR copy for a better release, nor one the preferences exclude.
+     */
+    fun instantInstead(): Stream? {
+        if (!enabled || handedOver != null) return null
+        val failed = lastMissing ?: return null
+        val usenetLeft = canAdvance
+        val widen = missingFailures >= 2 || !usenetLeft
+        val pool = others.filter {
+            !it.isUsenet() && it.fallbackKey() !in attempted && isInstant(it, season, episode) &&
+                StreamQualityRank.fallbackAcceptable(failed, it, preferences)
+        }
+        val floor = rankOf(failed).takeIf { it != Int.MAX_VALUE }
+        fun sameOrBetterFirst(copies: List<Stream>): Stream? =
+            floor?.let { limit -> copies.firstOrNull { rankOf(it) <= limit } } ?: copies.firstOrNull()?.takeIf { widen }
+        val pick = if (manual) {
+            pool.firstOrNull { StreamQualityRank.sameRelease(failed, it, preferences) }
+                ?: if (widen) {
+                    val belowKeys = below.mapTo(HashSet()) { it.fallbackKey() }
+                    sameOrBetterFirst(pool.filter { it.fallbackKey() in belowKeys })
+                } else null
+        } else {
+            sameOrBetterFirst(pool)
+        } ?: return null
+        attempted += pick.fallbackKey()
+        handedOver = pick
+        current = pick
+        logPreparation("instant copy after missingFailures=$missingFailures manual=$manual usenetLeft=$usenetLeft " +
+            "source=\"${pick.name?.lineSequence()?.firstOrNull()}\" addon=\"${pick.addonName}\" " +
+            "release=\"${pick.title?.lineSequence()?.firstOrNull()}\"")
+        return pick
+    }
+
+    private fun rankOf(stream: Stream): Int =
+        resolutionRank?.invoke(stream) ?: StreamQualityRank.resolutionRank(stream, preferences)
 
     fun next(): Stream? {
         if (!canAdvance) return null
@@ -120,6 +182,10 @@ internal class StreamFallbackSession(
             val failure = (error as? UsenetPreparationException)?.failure
             logPreparation("failed $label ms=${elapsed()} kind=${failure ?: "-"} error=${error.javaClass.simpleName}: " +
                 redacted(error.message.orEmpty()))
+            if (failure in MISSING_ARTICLES) {
+                missingFailures++
+                lastMissing = stream
+            }
             recordFailure(stream, error)
             throw error
         } finally {
@@ -142,11 +208,14 @@ internal class StreamFallbackSession(
                 throw cancelled
             } catch (error: Exception) {
                 recordFailure(candidate, error)
+                instantInstead()?.let { return it }
                 // Continue with the next distinct candidate within the attempt budget.
             }
         }
     }
 }
+
+private val MISSING_ARTICLES = setOf("missing-article", "hole-limit")
 
 /** What a session tells the user. The defaults are the English wording, for tests without resources. */
 internal data class StreamFallbackMessages(
