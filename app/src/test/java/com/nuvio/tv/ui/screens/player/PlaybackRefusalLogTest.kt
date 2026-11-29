@@ -167,7 +167,7 @@ class PlaybackRefusalLogTest {
 
     @Test
     fun `a box on the home network or a bare address writes no page`() {
-        assertFalse(PlaybackRefusalLog.pageAllowedFor("192.168.10.240"))
+        assertFalse(PlaybackRefusalLog.pageAllowedFor("192.168.1.20"))
         assertFalse(PlaybackRefusalLog.pageAllowedFor("diskstation.local"))
         assertFalse(PlaybackRefusalLog.pageAllowedFor("nas"))
         assertFalse(PlaybackRefusalLog.pageAllowedFor("203.0.113.7"))
