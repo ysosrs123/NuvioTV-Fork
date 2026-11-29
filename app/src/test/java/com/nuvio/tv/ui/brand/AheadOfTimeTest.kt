@@ -78,6 +78,44 @@ class AheadOfTimeTest {
         assertEquals(AheadOfTime.Take.Miss, m.ahead.take("glass@1.0"))
     }
 
+    @Test fun heldResultOutlastsALongWaitOnTheScreenThatAskedForIt() {
+        val m = Manual()
+        m.ahead.warm("glass@1.0", hold = true) { "scene" }
+        m.runAll()
+        assertTrue(m.scheduled.isEmpty())
+        assertEquals(AheadOfTime.Take.Hit("scene"), m.ahead.take("glass@1.0"))
+    }
+
+    @Test fun heldResultNobodyTakesIsLetGoOnceItsScreenIsGone() {
+        val m = Manual()
+        m.ahead.warm("glass@1.0", hold = true) { "scene" }
+        m.runAll()
+        m.ahead.release()
+        assertEquals(30_000L, m.scheduled.single().first)
+        m.scheduled.single().second.run()
+        assertEquals(AheadOfTime.Take.Miss, m.ahead.take("glass@1.0"))
+    }
+
+    @Test fun sameArtAskedForAgainAfterThePickIsNotMadeTwice() {
+        val m = Manual()
+        var made = 0
+        m.ahead.warm("glass@1.0", hold = true) { made++; "scene" }
+        m.runAll()
+        m.ahead.release()
+        assertFalse(m.ahead.warm("glass@1.0") { made++; "again" })
+        assertEquals(AheadOfTime.Take.Hit("scene"), m.ahead.take("glass@1.0"))
+        assertEquals(1, made)
+    }
+
+    @Test fun releaseWithNothingHeldDoesNothing() {
+        val m = Manual()
+        m.ahead.release()
+        m.ahead.warm("glass@1.0") { "scene" }
+        m.runAll()
+        m.ahead.release()
+        assertEquals(1, m.scheduled.size)
+    }
+
     @Test fun lettingGoAnOldResultKeepsTheNewerOne() {
         val m = Manual()
         m.ahead.warm("white@1.0") { "white" }

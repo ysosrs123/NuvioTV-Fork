@@ -3,6 +3,7 @@ package com.nuvio.tv.ui.brand
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.os.Process
 import android.os.SystemClock
 import android.util.Log
 import com.nuvio.tv.core.util.StartupLatencyTrace
@@ -17,7 +18,8 @@ enum class ArcIntroStage { Waiting, Preparing, Ready, Drawn, Failed }
 /**
  * One piece of work done ahead of its use, keyed so a result made for something else is never handed out. A newer key
  * takes the place of an older one: the older work is skipped, or told it is no longer wanted, and its result is let go.
- * A result is held only until it is taken, or for [unusedMs] when nobody takes it.
+ * A result is held only until it is taken, or for [unusedMs] when nobody takes it. Work warmed with `hold` is kept
+ * for as long as the screen that asked for it is up, and gets its [unusedMs] from [release] on.
  */
 internal class AheadOfTime<K : Any, V : Any>(
     private val execute: (Runnable) -> Unit,
@@ -30,11 +32,19 @@ internal class AheadOfTime<K : Any, V : Any>(
         data class Hit<V>(val value: V) : Take<V>
     }
 
-    private class Slot<K, V>(val key: K) {
+    private class Slot<K, V>(val key: K, var held: Boolean) {
         val done = CountDownLatch(1)
         var value: V? = null
         var replaced = false
     }
+
+    private fun letGoLater(s: Slot<K, V>) = schedule(unusedMs, Runnable {
+        synchronized(lock) {
+            if (s.held) return@Runnable
+            if (slot === s) slot = null
+            s.value = null
+        }
+    })
 
     private val lock = Any()
     private var slot: Slot<K, V>? = null
@@ -43,11 +53,11 @@ internal class AheadOfTime<K : Any, V : Any>(
      * Starts [make] for [key] unless that key is already done or on its way. False when nothing new was started.
      * [make] gets a check that turns true once its result is no longer wanted, so it can stop early.
      */
-    fun warm(key: K, make: (stale: () -> Boolean) -> V?): Boolean {
+    fun warm(key: K, hold: Boolean = false, make: (stale: () -> Boolean) -> V?): Boolean {
         val s = synchronized(lock) {
             if (slot?.key == key) return false
             slot?.let { old -> old.replaced = true; old.value = null }
-            Slot<K, V>(key).also { slot = it }
+            Slot<K, V>(key, hold).also { slot = it }
         }
         val stale = { synchronized(lock) { s.replaced } }
         execute(Runnable {
@@ -58,14 +68,15 @@ internal class AheadOfTime<K : Any, V : Any>(
             } finally {
                 s.done.countDown()
             }
-            schedule(unusedMs, Runnable {
-                synchronized(lock) {
-                    if (slot === s) slot = null
-                    s.value = null
-                }
-            })
+            if (!synchronized(lock) { s.held }) letGoLater(s)
         })
         return true
+    }
+
+    /** The screen that had its work held is gone: what nobody took is let go after [unusedMs]. */
+    fun release() {
+        val s = synchronized(lock) { slot?.takeIf { it.held }?.also { it.held = false } } ?: return
+        letGoLater(s)
     }
 
     /** Hands over the work for [key], waiting for it while it still runs. Blocking; call off the main thread. */
@@ -87,26 +98,47 @@ object ArcIntroPrep {
 
     private fun key(palette: ArcPalette, pixelScale: Float) = "${palette.key}@$pixelScale"
 
-    /** [width] x [height] is the size the ident will have, the activity's content; 0 falls back to the display. */
-    fun warm(context: Context, palette: ArcPalette, width: Int, height: Int) {
+    @Volatile private var workerTid = 0
+
+    /** The entrance is about to need its art: work started [early] stops yielding to the screen in front of it. */
+    fun hurry() {
+        val tid = workerTid
+        if (tid != 0) runCatching { Process.setThreadPriority(tid, Process.THREAD_PRIORITY_DEFAULT) }
+    }
+
+    /**
+     * [width] x [height] is the size the ident will have, the activity's content; 0 falls back to the display.
+     * [early] is for work begun while another screen is still in use: it runs at background priority until [hurry],
+     * and its result is kept until [leftEarlyScreen], however long that screen stays up.
+     */
+    fun warm(context: Context, palette: ArcPalette, width: Int, height: Int, early: Boolean = false) {
         val app = context.applicationContext
         val metrics = app.resources.displayMetrics
         val w = if (width > 0) width else metrics.widthPixels
         val h = if (height > 0) height else metrics.heightPixels
-        val pixelScale = ArcIgnitionView.bufferScaleFor(w, h, ArcIntroTier.forDevice(app).reducedBuffer)
-        ahead.warm(key(palette, pixelScale)) { stale ->
+        val light = ArcIntroTier.forDevice(app).reducedBuffer
+        val pixelScale = ArcIgnitionView.bufferScaleFor(w, h, light)
+        ahead.warm(key(palette, pixelScale), hold = early) { stale ->
             val begin = SystemClock.elapsedRealtime()
-            StartupLatencyTrace.cold("intro_ahead_start", palette.key)
-            runCatching { ArcIgnitionScene.prepare(app.resources, palette, pixelScale, keepGoing = { !stale() }) }
+            workerTid = Process.myTid()
+            runCatching { Process.setThreadPriority(if (early) Process.THREAD_PRIORITY_BACKGROUND else Process.THREAD_PRIORITY_DEFAULT) }
+            StartupLatencyTrace.cold("intro_ahead_start", if (early) "${palette.key} early" else palette.key)
+            runCatching { ArcIgnitionScene.prepare(app.resources, palette, pixelScale, light, keepGoing = { !stale() }) }
                 .onFailure { if (!stale()) Log.w(Tag, "prepare ahead failed", it) }
                 .getOrNull()
                 .also {
+                    workerTid = 0
                     val outcome = if (stale()) "dropped" else "ok=${it != null}"
                     StartupLatencyTrace.cold("intro_ahead_end", "${palette.key} ${SystemClock.elapsedRealtime() - begin} ms $outcome")
                 }
         }
     }
 
-    internal fun take(palette: ArcPalette, pixelScale: Float): AheadOfTime.Take<ArcIgnitionScene> =
-        ahead.take(key(palette, pixelScale))
+    /** The screen the [warm] `early` work was begun on is gone. */
+    fun leftEarlyScreen() = ahead.release()
+
+    internal fun take(palette: ArcPalette, pixelScale: Float): AheadOfTime.Take<ArcIgnitionScene> {
+        hurry()
+        return ahead.take(key(palette, pixelScale))
+    }
 }

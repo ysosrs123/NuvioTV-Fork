@@ -27,7 +27,7 @@ import kotlin.math.cos
  * drawn frame so the discharge lands with the picture; never takes audio focus, so it stops as soon as the app
  * leaves the screen, also during the fade. The player is built, driven and released on its own thread.
  */
-class ArcIntroSound(context: Context, private val lifecycle: Lifecycle) {
+class ArcIntroSound(context: Context, private val lifecycle: Lifecycle, private val themed: Uri? = null) {
     private val gate = SoundGate()
     private val main = Handler(Looper.getMainLooper())
     private val thread = HandlerThread("ArcIntroSound").apply { start() }
@@ -58,7 +58,8 @@ class ArcIntroSound(context: Context, private val lifecycle: Lifecycle) {
             )
             .build()
             .apply {
-                val uri = Uri.Builder()
+                // A themed opening is cut to the same length and strike as the usual sound.
+                val uri = themed ?: Uri.Builder()
                     .scheme(ContentResolver.SCHEME_ANDROID_RESOURCE)
                     .authority(app.packageName)
                     .path(R.raw.arc_intro_sound.toString())

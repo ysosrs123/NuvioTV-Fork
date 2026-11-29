@@ -16,6 +16,12 @@ object ArcStartHandoff {
     fun frameAlpha(elapsed: Float, handoff: Boolean, reducedMotion: Boolean): Float =
         if (handoff || reducedMotion) ArcIgnitionScene.smooth(elapsed / CrossfadeSeconds) else 1f
 
+    /**
+     * On a hand-off the window's lit mark is already on screen, so it settles into the waiting dark mark over the
+     * plate's own fade time rather than dropping with the crossfade: 0 at the start, 1 once it is dark.
+     */
+    fun settleIntoDark(clock: Float): Float = ArcIgnitionScene.smooth(clock / PlateFadeSeconds)
+
     /** Strength of the logo plate at intro time [clock]; on a hand-off it is already there. */
     fun plateFade(clock: Float, handoff: Boolean): Float =
         if (handoff) 1f else ArcIgnitionScene.smooth(clock / PlateFadeSeconds)

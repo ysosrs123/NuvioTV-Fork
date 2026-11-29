@@ -27,6 +27,13 @@ class ArcStartHandoffTest {
     }
 
     @Test
+    fun `the lit mark from the start window takes the plate's fade time to go dark`() {
+        assertEquals(0f, ArcStartHandoff.settleIntoDark(0f), 0f)
+        assertTrue(ArcStartHandoff.settleIntoDark(0.3f) < 0.3f)
+        assertEquals(1f, ArcStartHandoff.settleIntoDark(0.9f), 0f)
+    }
+
+    @Test
     fun `hand-off fades the whole frame in over 300 ms`() {
         assertEquals(0f, ArcStartHandoff.frameAlpha(0f, handoff = true, reducedMotion = false), 0f)
         assertTrue(ArcStartHandoff.frameAlpha(0.15f, handoff = true, reducedMotion = false) in 0.4f..0.6f)

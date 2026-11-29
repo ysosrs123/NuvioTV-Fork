@@ -31,7 +31,9 @@ class ArcIgnitionView(
     /** Called on the intro's own thread right after the first frame was posted, so the sound lands with it. */
     private val onFirstFrame: () -> Unit = {},
     /** Starts from the start window's mark: the logo is already there and the frame fades in over the window. */
-    private val handoff: Boolean = false
+    private val handoff: Boolean = false,
+    /** Asked on the intro's own thread before the first frame; while false the entrance waits, prepared. */
+    private val mayStart: () -> Boolean = { true }
 ) : SurfaceView(context), SurfaceHolder.Callback {
 
     private val main = Handler(Looper.getMainLooper())
@@ -133,7 +135,7 @@ class ArcIgnitionView(
                 val prepareStart = System.nanoTime()
                 val ahead = ArcIntroPrep.take(palette, pixelScale)
                 scene = (ahead as? AheadOfTime.Take.Hit)?.value
-                    ?: runCatching { ArcIgnitionScene.prepare(context.resources, palette, pixelScale) }
+                    ?: runCatching { ArcIgnitionScene.prepare(context.resources, palette, pixelScale, tier.reducedBuffer) }
                         .onFailure { Log.w(Tag, "prepare failed", it) }
                         .getOrNull()
                 val aheadName = when (ahead) {
@@ -146,8 +148,10 @@ class ArcIgnitionView(
                 if (quitting) return@post
                 if (scene == null) { fail("prepare failed"); return@post }
                 scene?.detail = tier.detail
+                val skip = skipMask()
+                scene?.skip = skip
                 stage = ArcIntroStage.Ready
-                Log.i(Tag, "prepared ${palette.key} in $prepareMs ms (ahead=$aheadName), reduced motion=$reducedMotion, handoff=$handoff, start detail=${tier.detail} smallBuffer=${tier.reducedBuffer}")
+                Log.i(Tag, "prepared ${palette.key} in $prepareMs ms (ahead=$aheadName), reduced motion=$reducedMotion, handoff=$handoff, start detail=${tier.detail} smallBuffer=${tier.reducedBuffer}${if (skip != 0) " skip=$skip" else ""}")
                 choreographer.postFrameCallback(this)
             }
         }
@@ -186,6 +190,7 @@ class ArcIgnitionView(
             val s = scene ?: return
             // Asked to leave before anything was shown: there is nothing to fade, so never put the stage up.
             if (exitDone != null && !drawn) { finishExit(); return }
+            if (startNanos == 0L && !mayStart()) { choreographer.postFrameCallback(this); return }
             if (startNanos == 0L) {
                 startNanos = frameTimeNanos
             } else {
@@ -289,6 +294,11 @@ class ArcIgnitionView(
 
     companion object {
         private const val Tag = "ArcIntro"
+        /** Parts switched off for a measuring run: adb shell setprop log.tag.ArcIntroNoStrands DEBUG (or NoSprites). */
+        private fun skipMask(): Int =
+            (if (Log.isLoggable("ArcIntroNoStrands", Log.DEBUG)) ArcIgnitionScene.SkipStrands else 0) or
+                (if (Log.isLoggable("ArcIntroNoSprites", Log.DEBUG)) ArcIgnitionScene.SkipSprites else 0)
+
         /** Reduced motion shows the settled mark without the breathing. */
         private const val ReducedMotionClock = 5.4f
 
