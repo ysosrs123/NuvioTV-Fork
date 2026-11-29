@@ -321,6 +321,26 @@ class IecPassthroughAudioSinkTest {
     }
 
     @Test
+    fun speakerRouteOfAPlaybackBox_probesButDecodesUntilAPass() {
+        // Fork issue 150: a Zidoo Z9S names its HDMI output a speaker, so the probe never ran.
+        val inner = RecordingSink()
+        val factory = ReadyFactory(FakeIecAudioTrack(192_000, 16), readyAt = { false })
+        val sink = IecPassthroughAudioSink(
+            sink = inner,
+            trackFactory = factory,
+            outputRouteKey = { "type:built_in_speaker|name:zidoo_z9s" },
+            probeOnSpeakerRoute = true
+        )
+        assertEquals(1, factory.probeStartCount)
+        assertFalse(sink.claimsHbr(trueHdFormat()))
+        sink.configure(trueHdFormat(), 0, null)
+        assertFalse(sink.isIecActive)
+        assertEquals(0, factory.openCount)
+        assertEquals("asked again at configure, the probe itself runs once", 2, factory.probeStartCount)
+        assertEquals(1, inner.configured)
+    }
+
+    @Test
     fun speakerRoute_keepsIecOnceTheProbeOpenedIt() {
         val factory = ReadyFactory(FakeIecAudioTrack(192_000, 16))
         val sink = IecPassthroughAudioSink(
@@ -523,6 +543,142 @@ class IecPassthroughAudioSinkTest {
         assertTrue(holds())
         now += com.nuvio.tv.ui.screens.player.CompressedOutputCheck.OWN_TRACK_CLOSE_MS
         assertFalse(holds())
+    }
+
+    @Test
+    fun reset_closesTheTrackOnTheReleaseThread_andTheOutputCountsAsHeldUntilThen() {
+        var now = 70_000L
+        LiveDirectAudioPlayback.clock = { now }
+        var released = 0
+        val track = object : FakeIecAudioTrack(192_000, 16) {
+            override fun release() {
+                released++
+            }
+        }
+        val queued = ArrayList<Runnable>()
+        val sink = IecPassthroughAudioSink(
+            sink = RecordingSink(),
+            trackFactory = ReadyFactory(track),
+            trackRelease = IecTrackRelease { queued.add(it) }
+        )
+        sink.configure(dtsHdFormat(), 0, null)
+        assertTrue(sink.isIecActive)
+
+        sink.reset()
+        assertEquals(0, released)
+        assertEquals(1, queued.size)
+        assertTrue(LiveDirectAudioPlayback.ownTrackOpen())
+        assertFalse(sink.isIecActive)
+
+        queued.single().run()
+        assertEquals(1, released)
+        assertFalse(LiveDirectAudioPlayback.ownTrackOpen())
+        now += com.nuvio.tv.ui.screens.player.CompressedOutputCheck.OWN_TRACK_CLOSE_MS + 1L
+        assertFalse(
+            com.nuvio.tv.ui.screens.player.CompressedOutputCheck.ownTrackMayHoldOutput(
+                LiveDirectAudioPlayback.ownTrackOpen(),
+                LiveDirectAudioPlayback.msSinceOwnTrackClosed()
+            )
+        )
+    }
+
+    @Test
+    fun theNextPlayersSink_waitsForTheLastPlayersTrackToClose() {
+        val gate = java.util.concurrent.CountDownLatch(1)
+        var released = false
+        val oldTrack = object : FakeIecAudioTrack(192_000, 16) {
+            override fun release() {
+                gate.await(5, java.util.concurrent.TimeUnit.SECONDS)
+                released = true
+            }
+        }
+        val oldSink = IecPassthroughAudioSink(
+            sink = RecordingSink(),
+            trackFactory = ReadyFactory(oldTrack),
+            trackRelease = IecTrackRelease.shared
+        )
+        oldSink.configure(dtsHdFormat(), 0, null)
+        oldSink.reset()
+
+        val newSink = IecPassthroughAudioSink(
+            sink = RecordingSink(),
+            trackFactory = ReadyFactory(FakeIecAudioTrack(192_000, 16)),
+            trackRelease = IecTrackRelease.shared
+        )
+        val configured = java.util.concurrent.CountDownLatch(1)
+        var releasedBeforeConfigure = false
+        Thread {
+            newSink.configure(dtsHdFormat(), 0, null)
+            releasedBeforeConfigure = released
+            configured.countDown()
+        }.start()
+        assertFalse(configured.await(150, java.util.concurrent.TimeUnit.MILLISECONDS))
+        gate.countDown()
+        assertTrue(configured.await(5, java.util.concurrent.TimeUnit.SECONDS))
+        assertTrue(releasedBeforeConfigure)
+        assertTrue(newSink.isIecActive)
+        newSink.reset()
+        assertTrue(IecTrackRelease.shared.awaitPending(5_000L))
+    }
+
+    @Test
+    fun reconfigure_stillClosesTheTrackBeforeTheNewFormatOpens() {
+        var released = 0
+        val track = object : FakeIecAudioTrack(192_000, 16) {
+            override fun release() {
+                released++
+            }
+        }
+        val queued = ArrayList<Runnable>()
+        val sink = IecPassthroughAudioSink(
+            sink = RecordingSink(),
+            trackFactory = ReadyFactory(track),
+            trackRelease = IecTrackRelease { queued.add(it) }
+        )
+        sink.configure(dtsHdFormat(), 0, null)
+        sink.configure(trueHdFormat(), 0, null)
+        assertEquals(1, released)
+        assertTrue(queued.isEmpty())
+    }
+
+    private class ProbeFactory(var ready: Boolean, var running: Boolean) : IecAudioTrackFactory {
+        override fun open(sampleRate: Int, channelCount: Int, bufferSizeBytes: Int, sessionId: Int): IecAudioTrack? =
+            if (ready) FakeIecAudioTrack(192_000, 16) else null
+        override fun canOpen(sampleRate: Int, channelCount: Int): Boolean = ready
+        override fun iec61937Ready(): Boolean = ready
+        override fun iec61937ReadyAt(sampleRate: Int): Boolean = ready && sampleRate == 192_000
+        override fun iecProbeRunning(): Boolean = running
+    }
+
+    @Test
+    fun iecOpenPending_whileTheProbeRunsForAStreamIecCarries() {
+        val factory = ProbeFactory(ready = false, running = true)
+        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory)
+        sink.configure(dtsHdFormat(), 0, null)
+        assertFalse(sink.isIecActive)
+        assertTrue(sink.iecOpenPending())
+
+        factory.running = false
+        assertFalse(sink.iecOpenPending())
+    }
+
+    @Test
+    fun iecOpenPending_isOff_onceIecCarriesTheSound() {
+        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = ProbeFactory(ready = true, running = false))
+        sink.configure(dtsHdFormat(), 0, null)
+        assertTrue(sink.isIecActive)
+        assertFalse(sink.iecOpenPending())
+    }
+
+    @Test
+    fun iecOpenPending_isOff_whenIecIsSwitchedOff() {
+        val sink = IecPassthroughAudioSink(
+            sink = RecordingSink(),
+            trackFactory = ProbeFactory(ready = false, running = true),
+            hbrIecEnabled = false
+        )
+        sink.configure(dtsHdFormat(), 0, null)
+        assertFalse(sink.iecOpenPending())
     }
 
     @Test
@@ -1255,7 +1411,7 @@ class IecPassthroughAudioSinkTest {
             }
         }
         var notified = false
-        val sink = IecPassthroughAudioSink(RecordingSink(), factory) { notified = true }
+        val sink = IecPassthroughAudioSink(RecordingSink(), factory, onIecBecameReady = { notified = true })
         sink.getFormatSupport(stereoBitstreamFormat(MimeTypes.AUDIO_DTS))
         sink.supportsFormat(stereoBitstreamFormat(MimeTypes.AUDIO_AC3))
         sink.configure(stereoBitstreamFormat(MimeTypes.AUDIO_DTS), 0, null)
@@ -1450,7 +1606,7 @@ class IecPassthroughAudioSinkTest {
             }
         }
         var notified = false
-        val sink = IecPassthroughAudioSink(RecordingSink(), factory) { notified = true }
+        val sink = IecPassthroughAudioSink(RecordingSink(), factory, onIecBecameReady = { notified = true })
         sink.supportsFormat(dtsHdFormat())
         captured!!.invoke()
         assertTrue(notified)

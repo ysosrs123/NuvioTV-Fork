@@ -151,6 +151,19 @@ class MpvPassthroughTest {
         assertNull(mpvDeinterlaceFor(""))
     }
 
+    @Test
+    fun `deinterlacing is sent only when it changes`() {
+        assertEquals("auto", mpvDeinterlaceChange("no", applied = null, unsupported = false))
+        assertEquals("no", mpvDeinterlaceChange("mediacodec", applied = "auto", unsupported = false))
+        assertNull(mpvDeinterlaceChange("mediacodec-copy", applied = "no", unsupported = false))
+        assertNull(mpvDeinterlaceChange(null, applied = "auto", unsupported = false))
+    }
+
+    @Test
+    fun `a refused deinterlace option is not sent again`() {
+        assertNull(mpvDeinterlaceChange("no", applied = null, unsupported = true))
+    }
+
     private fun now(
         allowed: String,
         isBluetooth: Boolean = false,

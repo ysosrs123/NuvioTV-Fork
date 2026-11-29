@@ -24,11 +24,14 @@ internal class IecPassthroughAudioSink(
     private val keepAliveEnabled: Boolean = true,
     private val keepAliveThreadEnabled: Boolean = true,
     private val audioOutputReady: () -> Boolean = { true },
+    private val probeOnSpeakerRoute: Boolean = false,
     private val dtsHdIecEnabled: Boolean = true,
     private val trueHdBufferTargetMs: Int = IEC_BUFFER_TARGET_MS,
     private val outputRouteKey: (() -> String?)? = null,
     private val dtsKeepAliveEnabled: Boolean = true,
-    private val onIecBecameReady: (() -> Unit)? = null
+    private val onIecBecameReady: (() -> Unit)? = null,
+    stallMemory: IecOutputStallWatch.Memory = IecOutputStallWatch.LocalMemory(),
+    private val trackRelease: IecTrackRelease = IecTrackRelease()
 ) : ForwardingAudioSink(sink) {
 
     private val matPacker = TrueHdMatPacker()
@@ -116,9 +119,12 @@ internal class IecPassthroughAudioSink(
     private var trackStarted: Boolean = false
     private var stallHeadFrames: Long = -1L
     private var heldSinceNanos: Long = NOT_HELD
+    private val headRate = IecHeadRateCheck()
+    private var headRateUnderruns = -1
     private var heldTooLong: Boolean = false
     private var capHeadFrames: Long = -1L
     private var capHeadMovedNanos: Long = HEAD_NOT_MOVED
+    private val outputStall = IecOutputStallWatch(stallMemory)
     @Volatile
     private var keepAliveThread: Thread? = null
     private var lastHealthNanos: Long = 0L
@@ -127,6 +133,7 @@ internal class IecPassthroughAudioSink(
     private val iecReadyDelivered = AtomicBoolean(false)
     @Volatile
     private var routeAllowsIec: Boolean = true
+    private var lastRouteKey: String? = null
     @Volatile
     private var routeCheckedAtNanos: Long = NEVER
 
@@ -139,7 +146,7 @@ internal class IecPassthroughAudioSink(
 
     init {
         attachReadyListener()
-        if (hbrIecAllowed(fresh = true)) trackFactory.startProbe()
+        if (probeAllowed(hbrIecAllowed(fresh = true))) trackFactory.startProbe()
     }
 
     val isIecActive: Boolean
@@ -233,6 +240,8 @@ internal class IecPassthroughAudioSink(
         ) {
             return
         }
+        // The last player's track may still be closing; the output takes one track at a time.
+        trackRelease.awaitPending()
         configuredFormat = inputFormat
         configuredBufferSize = specifiedBufferSize
         configuredOutputChannels = outputChannels
@@ -248,7 +257,7 @@ internal class IecPassthroughAudioSink(
         reopensForFormat = 0
         LiveDirectAudioPlayback.setPassthroughLive(false)
         val hbrAllowed = hbrIecAllowed(fresh = true)
-        if (hbrAllowed) trackFactory.startProbe()
+        if (probeAllowed(hbrAllowed)) trackFactory.startProbe()
         val tunnelReady = !tunnelingRequested
         val tryCustomHbr = hbrAllowed && !iecFailedThisSession && tunnelReady &&
             (isTrueHd(inputFormat) || (iecCarries(inputFormat) && trackFactory.iec61937Ready()))
@@ -299,6 +308,10 @@ internal class IecPassthroughAudioSink(
             return forwardBuffer(buffer, presentationTimeUs, encodedAccessUnitCount)
         }
         maybeReportHealth()
+        if (headRunsOffRate()) {
+            reopenOffRate()
+            if (mode == Mode.FORWARD) return forwardBuffer(buffer, presentationTimeUs, encodedAccessUnitCount)
+        }
         notePts(presentationTimeUs)
         if (!drainPending()) return false
         if (mode == Mode.FORWARD) {
@@ -393,6 +406,7 @@ internal class IecPassthroughAudioSink(
         writeStallStartedNanos = WRITE_STALL_NOT_STARTED
         deadOutputSinceNanos = NEVER
         timestampClock.reset()
+        headRate.reset()
         if (isIecActive) {
             if (isKeepAliveActive) {
                 synchronized(writeLock) {
@@ -457,7 +471,7 @@ internal class IecPassthroughAudioSink(
 
     override fun reset() {
         clearReplays()
-        releaseIec()
+        releaseIec(closeTrackInBackground = true)
         mode = Mode.FORWARD
         tunnelingRequested = false
         trackFactory.setReadyListener(null)
@@ -467,7 +481,7 @@ internal class IecPassthroughAudioSink(
 
     override fun release() {
         clearReplays()
-        releaseIec()
+        releaseIec(closeTrackInBackground = true)
         mode = Mode.FORWARD
         trackFactory.setReadyListener(null)
         super.release()
@@ -566,6 +580,16 @@ internal class IecPassthroughAudioSink(
         return bytes.toLong() / track.frameSizeBytes * C.MICROS_PER_SECOND / track.sampleRate
     }
 
+    /**
+     * The stream is one Arc's IEC output carries and the IEC track is about to open: the probe is still running, or it
+     * has passed and the sink has not switched over yet. A PCM track opened meanwhile is a stand-in.
+     */
+    fun iecOpenPending(): Boolean {
+        val format = configuredFormat ?: return false
+        return hbrIecEnabled && iecCarries(format) && !isIecActive && !iecFailedThisSession &&
+            (trackFactory.iec61937Ready() || trackFactory.iecProbeRunning())
+    }
+
     private fun refreshPassthroughLive() {
         val format = configuredFormat
         val hbrWaitingOnIec = format != null &&
@@ -589,6 +613,7 @@ internal class IecPassthroughAudioSink(
         val now = nanoTime()
         if (fresh || routeCheckedAtNanos == NEVER || now - routeCheckedAtNanos >= ROUTE_RECHECK_NANOS) {
             val routeKey = runCatching { readRoute() }.getOrNull()
+            lastRouteKey = routeKey
             val allowed = IecOutputRoutePolicy.allowsCustomIec(routeKey, trackFactory.iec61937Ready())
             if (!allowed && routeAllowsIec) {
                 android.util.Log.i("IecPassthrough", "HBR skipped on route=$routeKey")
@@ -598,6 +623,11 @@ internal class IecPassthroughAudioSink(
         }
         return routeAllowsIec
     }
+
+    // Manual mode on a playback box whose HDMI output reads as a speaker and lists nothing (SilentHdmiBox): the probe
+    // runs, the track is used only after a pass.
+    private fun probeAllowed(hbrAllowed: Boolean): Boolean = hbrAllowed ||
+        (hbrIecEnabled && IecOutputRoutePolicy.probesOnRoute(lastRouteKey, probeOnSpeakerRoute))
 
     private fun attachReadyListener() {
         trackFactory.setReadyListener { deliverIecReady() }
@@ -633,6 +663,7 @@ internal class IecPassthroughAudioSink(
     }
 
     private fun openIec(format: Format): Boolean {
+        outputStall.useRoute(runCatching { outputRouteKey?.invoke() }.getOrNull())
         val preferredRate = iecSampleRateFor(format)
         if (openIecAt(format, preferredRate)) return true
         if (isFortyFourOneTrueHd(format)) return false
@@ -1043,6 +1074,7 @@ internal class IecPassthroughAudioSink(
                         }
                         val head = track.playbackHeadFrames()
                         val queued = writtenFrames - head
+                        noteOutputStall(track, head, queued)
                         if (queued >= keepAliveCapFrames(track) && headMoving(head)) {
                             capHeld = true
                             return@synchronized 0
@@ -1168,8 +1200,10 @@ internal class IecPassthroughAudioSink(
             var written = 0
             do {
                 if (fillerOffset == 0) {
-                    val queued = writtenFrames - track.playbackHeadFrames()
-                    if (queued >= keepAliveLowWaterFrames(track)) return
+                    val head = track.playbackHeadFrames()
+                    val queued = writtenFrames - head
+                    noteOutputStall(track, head, queued)
+                    if (queued >= keepAliveTopUpFrames(track, queued)) return
                 }
                 // Filler while playing counts once per tick.
                 if (!writeFiller(track, whole = true, countWhilePlaying = written == 0)) return
@@ -1279,16 +1313,38 @@ internal class IecPassthroughAudioSink(
     private fun awaitHeadMove() {
         capHeadFrames = -1L
         capHeadMovedNanos = HEAD_NOT_MOVED
+        outputStall.reset()
+    }
+
+    private fun noteOutputStall(track: IecAudioTrack, head: Long, queued: Long) {
+        val floorMs = outputStall.note(head, queued, track.sampleRate, nanoTime(), learn = !playing)
+        if (floorMs <= 0L) return
+        val line = "iec_output_floor ms=$floorMs playing=$playing ${keepAliveState()}"
+        android.util.Log.i("IecPassthrough", line)
+        onDiagnosticEvent?.invoke(line)
+    }
+
+    // Held: the low-water mark, or what an output that stops with more than that queued needs to keep going.
+    private fun keepAliveTopUpFrames(track: IecAudioTrack, queued: Long): Long {
+        val lowWater = keepAliveLowWaterFrames(track)
+        if (playing) return lowWater
+        val max = IecKeepAliveLevels.heldMaxFrames(track.sampleRate, trackBufferFrames(track))
+        return outputStall.heldLevel(queued, lowWater, max, track.sampleRate, nanoTime())
     }
 
     private fun keepAliveState(): String {
         val track = iecTrack ?: return "track=none"
         val queuedMs = (writtenFrames - track.playbackHeadFrames()) * 1000L / track.sampleRate
-        return "queuedMs=$queuedMs filler=$fillerFramesWritten"
+        val floorMs = outputStall.floorMs
+        return "queuedMs=$queuedMs filler=$fillerFramesWritten" + if (floorMs > 0L) " floorMs=$floorMs" else ""
     }
 
     private fun keepAliveCapFrames(track: IecAudioTrack): Long =
-        IecKeepAliveLevels.capFrames(track.sampleRate, trackBufferFrames(track))
+        IecKeepAliveLevels.capFrames(
+            track.sampleRate,
+            trackBufferFrames(track),
+            outputStall.floorFrames(track.sampleRate)
+        )
 
     private fun keepAliveLowWaterFrames(track: IecAudioTrack): Long =
         IecKeepAliveLevels.lowWaterFrames(track.sampleRate, trackBufferFrames(track))
@@ -1328,6 +1384,7 @@ internal class IecPassthroughAudioSink(
             "stalls=$totalWriteStalls"
         val queued = ArrayList(uncommitted)
         val endOfStreamRequested = handledEndOfStream
+        outputStall.forget()
         resetIecState(keepTrack = false)
         reopenedAtNanos = now
         reopensForFormat++
@@ -1357,13 +1414,14 @@ internal class IecPassthroughAudioSink(
         return drainPending(stallIsFatal)
     }
 
-    private fun fallbackToWrappedSink(reason: String): Boolean {
+    private fun fallbackToWrappedSink(reason: String, markIecUnusable: Boolean = true): Boolean {
         val queued = ArrayList(uncommitted)
         val format = configuredFormat
         val endOfStreamRequested = handledEndOfStream
         android.util.Log.w(
             "IecPassthrough",
-            "IEC write failed; falling back to RAW reason=$reason head=${iecTrack?.playbackHeadFrames()} " +
+            (if (reason.startsWith("head_rate")) "IEC played off rate" else "IEC write failed") +
+                "; falling back to RAW reason=$reason head=${iecTrack?.playbackHeadFrames()} " +
                 "written=$writtenFrames ${keepAliveState()} stalls=$totalWriteStalls"
         )
         onDiagnosticEvent?.invoke(
@@ -1372,7 +1430,7 @@ internal class IecPassthroughAudioSink(
         // Plain DTS failing on the own track only sends that stream to Android's output; TrueHD and DTS-HD keep IEC.
         if (dtsCore) {
             coreIecFailed = true
-        } else {
+        } else if (markIecUnusable) {
             trackFactory.markIecUnusable()
             iecFailedThisSession = true
             onIecFailed?.invoke()
@@ -1481,7 +1539,11 @@ internal class IecPassthroughAudioSink(
         sourcesSinceFrame = 0
     }
 
-    private fun resetIecState(keepTrack: Boolean, keepCounters: Boolean = false) {
+    private fun resetIecState(
+        keepTrack: Boolean,
+        keepCounters: Boolean = false,
+        closeTrackInBackground: Boolean = false
+    ) {
         clearUncommitted()
         matPacker.reset()
         while (pendingFrames.isNotEmpty()) recycleFrame(pendingFrames.removeFirst())
@@ -1517,8 +1579,12 @@ internal class IecPassthroughAudioSink(
             stopKeepAliveThread()
             synchronized(writeLock) {
                 iecTrack?.let {
-                    it.release()
-                    LiveDirectAudioPlayback.noteOwnTrackClosed()
+                    if (closeTrackInBackground) {
+                        trackRelease.release(it) { LiveDirectAudioPlayback.noteOwnTrackClosed() }
+                    } else {
+                        it.release()
+                        LiveDirectAudioPlayback.noteOwnTrackClosed()
+                    }
                 }
                 iecTrack = null
                 trackStarted = false
@@ -1535,7 +1601,87 @@ internal class IecPassthroughAudioSink(
             totalWriteStalls = 0L
             lastHealthNanos = 0L
             lastHealthUnderruns = -1
+            headRate.reset()
+            headRateUnderruns = -1
         }
+    }
+
+    /**
+     * TrueHD and DTS-HD only; an underrun, a held output or a pause starts the measurement over. A track whose writes
+     * fail is left to the lost-output path.
+     */
+    private fun headRunsOffRate(): Boolean {
+        if (dtsCore) return false
+        val track = iecTrack ?: return false
+        val underruns = track.underrunCount()
+        val head = track.playbackHeadFrames()
+        val steady = playing && trackStarted && heldSinceNanos == NOT_HELD && underruns == headRateUnderruns &&
+            outputCheckedAtNanos == NEVER
+        headRateUnderruns = underruns
+        val queued = writtenFrames - head
+        val full = pendingFrames.isNotEmpty() || queued * 4 >= keepAliveCapFrames(track) * 3 ||
+            queued * 2 >= trackBufferFrames(track)
+        val measured = headRate.windowsMeasured
+        val off = headRate.note(nanoTime(), head, iecOutputSampleRate, steady, full)
+        if (headRate.windowsMeasured != measured) {
+            val line = "iec_head_rate rate=${String.format(java.util.Locale.US, "%.3f", headRate.lastRate)} " +
+                "full=${headRate.lastWindowFull} off=${headRate.offWindows} payload=${track.payload} " +
+                "queuedMs=${queued * 1000L / track.sampleRate} underruns=$underruns"
+            android.util.Log.i("IecPassthrough", line)
+            // The report's event list is short; a healthy window there would push out the real events.
+            if (headRate.lastWindowSlow) onDiagnosticEvent?.invoke(line)
+        }
+        return off
+    }
+
+    /**
+     * The box takes the IEC stream off its real rate. TrueHD in IEC bursts moves to Dolby MAT where the box has it
+     * (the track factory picks MAT once IEC is marked unusable); DTS-HD, or MAT running off rate too, goes to RAW.
+     */
+    private fun reopenOffRate() {
+        val track = iecTrack
+        val lostMs = if (track != null && track.sampleRate > 0) {
+            ((writtenFrames - track.playbackHeadFrames()) * 1000L / track.sampleRate).coerceAtLeast(0L)
+        } else {
+            0L
+        }
+        val reason = "head_rate=${String.format(java.util.Locale.US, "%.2f", headRate.lastRate)} lost_ms=$lostMs"
+        val format = configuredFormat
+        if (format == null || mode != Mode.TRUEHD) {
+            fallbackToWrappedSink(reason, markIecUnusable = false)
+            return
+        }
+        if (track?.payload != HbrPayload.IEC_BURST) {
+            fallbackToWrappedSink(reason)
+            return
+        }
+        trackFactory.markIecTooSlow()
+        val queued = ArrayList(uncommitted)
+        val endOfStreamRequested = handledEndOfStream
+        resetIecState(keepTrack = false)
+        if (!openIec(format)) {
+            uncommitted.addAll(queued)
+            handledEndOfStream = endOfStreamRequested
+            fallbackToWrappedSink("$reason reopen=no_mat")
+            return
+        }
+        android.util.Log.i(
+            "IecPassthrough",
+            "IEC head off rate; reopened reason=$reason payload=${iecTrack?.payload} rate=$iecOutputSampleRate " +
+                "replay=${queued.size}"
+        )
+        onDiagnosticEvent?.invoke(
+            "iec_reopened reason=$reason mime=${format.sampleMimeType} payload=${iecTrack?.payload} replay=${queued.size}"
+        )
+        for (au in queued) {
+            notePts(au.ptsUs)
+            queueForIec(au.buffer(), au.ptsUs, au.count)
+        }
+        if (endOfStreamRequested) {
+            leftover = ByteArray(0)
+            handledEndOfStream = true
+        }
+        refreshPassthroughLive()
     }
 
     private fun maybeReportHealth() {
@@ -1554,8 +1700,8 @@ internal class IecPassthroughAudioSink(
         onDiagnosticEvent?.invoke(line)
     }
 
-    private fun releaseIec() {
-        resetIecState(keepTrack = false)
+    private fun releaseIec(closeTrackInBackground: Boolean = false) {
+        resetIecState(keepTrack = false, closeTrackInBackground = closeTrackInBackground)
         mode = Mode.FORWARD
         dtsCore = false
     }

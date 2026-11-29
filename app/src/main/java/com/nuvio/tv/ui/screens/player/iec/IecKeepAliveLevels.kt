@@ -11,6 +11,18 @@ internal object IecKeepAliveLevels {
     fun capFrames(sampleRate: Int, bufferFrames: Long): Long =
         limited(IecPassthroughAudioSink.KEEP_ALIVE_CAP_MS, sampleRate, bufferFrames * 3L / 4L)
 
+    /** The cap on an output that needs [floorFrames] queued to keep going: room above the floor, inside the buffer. */
+    fun capFrames(sampleRate: Int, bufferFrames: Long, floorFrames: Long): Long {
+        val cap = capFrames(sampleRate, bufferFrames)
+        if (floorFrames <= 0L) return cap
+        val above = floorFrames + IecPassthroughAudioSink.KEEP_ALIVE_LOW_WATER_MS * sampleRate / 1000L
+        return maxOf(cap, if (bufferFrames > 0L) minOf(above, bufferFrames * 3L / 4L) else above)
+    }
+
+    /** The most a held queue is ever topped up to. */
+    fun heldMaxFrames(sampleRate: Int, bufferFrames: Long): Long =
+        limited(IecOutputStallWatch.MAX_FLOOR_MS, sampleRate, bufferFrames * 3L / 4L)
+
     /** Below this the keep-alive adds a padding-only frame. */
     fun lowWaterFrames(sampleRate: Int, bufferFrames: Long): Long =
         limited(IecPassthroughAudioSink.KEEP_ALIVE_LOW_WATER_MS, sampleRate, bufferFrames / 4L)

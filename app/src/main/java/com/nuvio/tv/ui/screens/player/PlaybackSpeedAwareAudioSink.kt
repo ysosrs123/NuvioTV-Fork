@@ -138,6 +138,8 @@ internal class PlaybackSpeedAwareAudioSink(
 
     fun isIecHbrActive(): Boolean = iecSink?.isIecActive == true
 
+    fun iecOpenPending(): Boolean = iecSink?.iecOpenPending() == true
+
     fun iecHbrPayload(): HbrPayload? = iecSink?.iecPayload()
 
     fun iecInvolved(): Boolean = iecSink?.iecInvolved == true

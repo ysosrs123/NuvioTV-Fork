@@ -61,6 +61,12 @@ internal fun mpvDeinterlaceFor(hwdecCurrent: String?): String? = when {
     else -> MPV_DEINTERLACE_OFF
 }
 
+/** The deinterlace value to send to mpv now, or null when nothing changes or mpv refused the option before. */
+internal fun mpvDeinterlaceChange(hwdecCurrent: String?, applied: String?, unsupported: Boolean): String? {
+    if (unsupported) return null
+    return mpvDeinterlaceFor(hwdecCurrent)?.takeIf { it != applied }
+}
+
 internal fun PlayerRuntimeController.mpvAllowedSpdifCodecsForRoute(context: Context, settings: PlayerSettings): String {
     val route = currentAudioOutputRoute
     if (route?.isBluetooth == true) return ""

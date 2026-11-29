@@ -786,6 +786,205 @@ class IecKeepAliveTest {
         assertEquals(1, track.finishes)
     }
 
+    @Test
+    fun aBoxThatStopsWith190MsQueued_runsThroughPausesOnceTheFloorIsKnown() {
+        val memory = IecOutputStallWatch.LocalMemory()
+        val track = NeedyTrack(needsMs = 190)
+        val events = mutableListOf<String>()
+        val sink = sink(track, events, stallMemory = memory)
+        sink.configure(trueHdFormat(), 0, null)
+        sink.play()
+        var au = playFor(sink, track, 0, 1_000)
+        assertEquals("untouched play teaches nothing", 0L, memory.floorMs)
+        val stoppedWhilePlaying = track.stoppedMs
+
+        sink.pause()
+        holdFor(sink, track, 2_000)
+        assertTrue("floor ${memory.floorMs}", memory.floorMs in 200L..260L)
+        assertTrue(events.any { it.startsWith("iec_output_floor ms=${memory.floorMs} playing=false") })
+        assertTrue("three short stops while learning", track.stoppedMs - stoppedWhilePlaying in 600L..1_500L)
+
+        val stopped = track.stoppedMs
+        holdFor(sink, track, 20_000)
+        assertEquals("the rest of the pause runs", stopped, track.stoppedMs)
+        sink.play()
+        au = playFor(sink, track, au, 2_000)
+        sink.pause()
+        holdFor(sink, track, 5_000)
+        assertEquals("resume and the next pause too", stopped, track.stoppedMs)
+        assertTrue(au > 0)
+    }
+
+    @Test
+    fun aBoxThatNeedsMoreThanTheCap_learnsOnlyWhilePaused() {
+        val memory = IecOutputStallWatch.LocalMemory()
+        val track = NeedyTrack(needsMs = 290)
+        val events = mutableListOf<String>()
+        val sink = sink(track, events, stallMemory = memory)
+        sink.configure(trueHdFormat(), 0, null)
+        sink.play()
+        var au = playFor(sink, track, 0, 5_000)
+        assertEquals("stops while playing teach nothing", 0L, memory.floorMs)
+        assertTrue(events.none { it.startsWith("iec_output_floor") })
+
+        sink.pause()
+        holdFor(sink, track, 3_000)
+        assertTrue("floor ${memory.floorMs}", memory.floorMs in 300L..440L)
+        assertTrue(events.any { it.startsWith("iec_output_floor ms=${memory.floorMs} playing=false") })
+
+        sink.play()
+        au = playFor(sink, track, au, 2_000)
+        val stopped = track.stoppedMs
+        au = playFor(sink, track, au, 10_000)
+        sink.pause()
+        holdFor(sink, track, 5_000)
+        sink.play()
+        playFor(sink, track, au, 2_000)
+        assertEquals("no stop after the floor", stopped, track.stoppedMs)
+    }
+
+    @Test
+    fun am9_headStopsWhilePlaying_neverSetAFloor() {
+        // An HDMI hand-shake or a CEC input switch: three 400 ms head stops within 4 s, mid-film.
+        val memory = IecOutputStallWatch.LocalMemory()
+        val track = NeedyTrack(needsMs = 0)
+        val events = mutableListOf<String>()
+        val sink = sink(track, events, stallMemory = memory)
+        sink.configure(trueHdFormat(), 0, null)
+        sink.play()
+        var au = playFor(sink, track, 0, 3_000)
+        repeat(4) {
+            track.frozen = true
+            au = playFor(sink, track, au, 400)
+            track.frozen = false
+            au = playFor(sink, track, au, 600)
+        }
+        au = playFor(sink, track, au, 2_000)
+        assertEquals(0L, memory.floorMs)
+        assertTrue(events.none { it.startsWith("iec_output_floor") })
+        sink.pause()
+        var highest = 0L
+        repeat(1_000) {
+            clock[0] += 10_000_000L
+            track.run(10)
+            sink.keepAliveTick()
+            if (it > 50) highest = maxOf(highest, track.queuedBytes)
+        }
+        assertTrue("held at the 80 ms mark, $highest", highest <= LOW_WATER_BYTES + FRAME)
+        sink.play()
+        playFor(sink, track, au, 3_000)
+        assertTrue(track.queuedBytes <= CAP_BYTES + 2 * FRAME)
+        assertEquals(0L, memory.floorMs)
+    }
+
+    @Test
+    fun aFloorStaysWithItsOutput() {
+        val memory = IecOutputStallWatch.LocalMemory().apply {
+            floorMs = 229L
+            routeKey = "type:hdmi|name:receiver"
+        }
+        val watch = IecOutputStallWatch(memory)
+        watch.useRoute("type:hdmi|name:receiver")
+        assertEquals(229L, watch.floorMs)
+        watch.useRoute("type:hdmi|name:soundbar")
+        assertEquals(0L, watch.floorMs)
+        memory.floorMs = 229L
+        watch.forget()
+        assertEquals(0L, watch.floorMs)
+    }
+
+    @Test
+    fun aBoxWhoseHeadKeepsMoving_keepsTodaysLevels() {
+        val memory = IecOutputStallWatch.LocalMemory()
+        val track = NeedyTrack(needsMs = 0)
+        val events = mutableListOf<String>()
+        val sink = sink(track, events, stallMemory = memory)
+        sink.configure(trueHdFormat(), 0, null)
+        sink.play()
+        val au = playFor(sink, track, 0, 3_000)
+        assertTrue("capped at 240 ms", track.queuedBytes <= CAP_BYTES + 2 * FRAME)
+        sink.pause()
+        var highest = 0L
+        repeat(2_000) {
+            clock[0] += 10_000_000L
+            track.run(10)
+            sink.keepAliveTick()
+            if (it > 50) highest = maxOf(highest, track.queuedBytes)
+        }
+        assertTrue("held at the 80 ms mark, $highest", highest <= LOW_WATER_BYTES + FRAME)
+        sink.play()
+        playFor(sink, track, au, 3_000)
+        assertTrue(track.queuedBytes <= CAP_BYTES + 2 * FRAME)
+        assertEquals(0L, memory.floorMs)
+        assertEquals(0L, track.stoppedMs)
+        assertTrue(events.none { it.startsWith("iec_output_floor") })
+        assertTrue(events.none { it.contains("floorMs=") })
+    }
+
+    private fun playFor(sink: IecPassthroughAudioSink, track: NeedyTrack, fromAu: Int, ms: Int): Int {
+        var au = fromAu
+        repeat(ms / 10) {
+            var offered = 0
+            while (offered < 400 && offer(sink, au)) {
+                au++
+                offered++
+            }
+            clock[0] += 10_000_000L
+            track.run(10)
+        }
+        return au
+    }
+
+    private fun holdFor(sink: IecPassthroughAudioSink, track: NeedyTrack, ms: Int) {
+        repeat(ms / 10) {
+            clock[0] += 10_000_000L
+            track.run(10)
+            sink.keepAliveTick()
+        }
+    }
+
+    /** An output that only takes data while at least [needsMs] of it is queued. */
+    private class NeedyTrack(needsMs: Int) : IecAudioTrack {
+        override val sampleRate: Int = 192_000
+        override val frameSizeBytes: Int = 16
+        override val payload: HbrPayload = HbrPayload.IEC_BURST
+        override val bufferSizeBytes: Int = 192_000 * 16
+        private val needsBytes = needsMs.toLong() * BYTES_PER_MS
+        private var written = 0L
+        private var head = 0L
+        var stoppedMs = 0L
+        var frozen = false
+        val queuedBytes: Long get() = written - head
+
+        override fun write(data: ByteArray, offset: Int, size: Int): Int {
+            val count = minOf(size.toLong(), bufferSizeBytes - queuedBytes).toInt()
+            written += count
+            return count
+        }
+
+        fun run(ms: Int) {
+            repeat(ms) {
+                if (!frozen && queuedBytes > 0L && queuedBytes >= needsBytes) {
+                    head += minOf(BYTES_PER_MS, queuedBytes)
+                } else {
+                    stoppedMs++
+                }
+            }
+        }
+
+        override fun play() = Unit
+        override fun pause() = Unit
+        override fun flush() = Unit
+        override fun release() = Unit
+        override fun playbackHeadFrames(): Long = head / frameSizeBytes
+        override fun setVolume(volume: Float) = Unit
+        override fun underrunCount(): Int = 0
+
+        private companion object {
+            const val BYTES_PER_MS = 192L * 16L
+        }
+    }
+
     private fun deepSink(
         asked: MutableList<Int>,
         dtsKeepAlive: Boolean = true,
@@ -815,7 +1014,8 @@ class IecKeepAliveTest {
         track: IecAudioTrack,
         events: MutableList<String> = mutableListOf(),
         keepAlive: Boolean = true,
-        dtsKeepAlive: Boolean = true
+        dtsKeepAlive: Boolean = true,
+        stallMemory: IecOutputStallWatch.Memory = IecOutputStallWatch.LocalMemory()
     ): IecPassthroughAudioSink = IecPassthroughAudioSink(
         sink = RecordingSink(),
         trackFactory = object : IecAudioTrackFactory {
@@ -826,7 +1026,8 @@ class IecKeepAliveTest {
         onDiagnosticEvent = { events.add(it) },
         keepAliveEnabled = keepAlive,
         keepAliveThreadEnabled = false,
-        dtsKeepAliveEnabled = dtsKeepAlive
+        dtsKeepAliveEnabled = dtsKeepAlive,
+        stallMemory = stallMemory
     )
 
     private fun feedDts(
@@ -1057,5 +1258,6 @@ class IecKeepAliveTest {
         val CORE_2_0 = DtsSilence.CoreHeader(sampleCount = 512, amode = 2, sampleRate = 48_000, lfe = false)
         const val DEEP_BYTES = IecStallMargin.SMALL_BOX_TRUEHD_BUFFER_MS * 192 * 16
         const val CAP_BYTES = IecPassthroughAudioSink.KEEP_ALIVE_CAP_MS * 192_000L / 1000L * 16L
+        const val LOW_WATER_BYTES = IecPassthroughAudioSink.KEEP_ALIVE_LOW_WATER_MS * 192_000L / 1000L * 16L
     }
 }

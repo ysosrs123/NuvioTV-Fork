@@ -70,7 +70,12 @@ internal fun interface IecAudioTrackFactory {
 
     fun markIecUnusable() = Unit
 
+    /** The box played the IEC stream too slowly on this output; kept until the route changes. */
+    fun markIecTooSlow() = Unit
+
     fun startProbe() = Unit
+
+    fun iecProbeRunning(): Boolean = false
 
     fun openHbr(
         sampleRate: Int,
@@ -87,6 +92,8 @@ internal class PlatformIecAudioTrackFactory : IecAudioTrackFactory {
         startIec61937Probe()
     }
 
+    override fun iecProbeRunning(): Boolean = iec61937ProbeRunning.get()
+
     override fun canOpen(sampleRate: Int, channelCount: Int): Boolean {
         return hbrCanOpen(
             iecUsable = iecUsableAt(sampleRate),
@@ -95,12 +102,17 @@ internal class PlatformIecAudioTrackFactory : IecAudioTrackFactory {
         )
     }
 
-    override fun iec61937Ready(): Boolean = iec61937Usable
+    override fun iec61937Ready(): Boolean = iec61937Usable && !iecTooSlowOnRoute
 
-    override fun iec61937ReadyAt(sampleRate: Int): Boolean = when (sampleRate) {
+    override fun iec61937ReadyAt(sampleRate: Int): Boolean = !iecTooSlowOnRoute && when (sampleRate) {
         176_400 -> iec176400Usable
         192_000 -> iec61937Usable
         else -> false
+    }
+
+    override fun markIecTooSlow() {
+        iecTooSlowOnRoute = true
+        markIecUnusable()
     }
 
     override fun setReadyListener(listener: (() -> Unit)?) {
@@ -210,6 +222,7 @@ internal class PlatformIecAudioTrackFactory : IecAudioTrackFactory {
         bufferSizeBytes: Int,
         sessionId: Int
     ): Pair<AudioTrack, Int>? {
+        IecTrackRelease.shared.awaitPending()
         val min = AudioTrack.getMinBufferSize(sampleRate, channelMask, encoding)
         if (min <= 0) return null
         val requested = maxOf(min, bufferSizeBytes)
@@ -296,6 +309,10 @@ internal class PlatformIecAudioTrackFactory : IecAudioTrackFactory {
         @Volatile
         private var iec61937KnownUnusable: Boolean = false
 
+        /** Set when the box played IEC too slowly; a new player's probe keeps it, only a route change or reset clears it. */
+        @Volatile
+        private var iecTooSlowOnRoute: Boolean = false
+
         @Volatile
         private var iec176400Usable: Boolean = false
 
@@ -319,6 +336,7 @@ internal class PlatformIecAudioTrackFactory : IecAudioTrackFactory {
             iec176400Probed = false
             iec61937ProbeExhausted = false
             iec61937KnownUnusable = false
+            iecTooSlowOnRoute = false
             iec61937ProbeRealFailures = 0
             iec61937ProbeResultListener = onResult
             startIec61937Probe(ignoreLivePassthrough = true)
@@ -333,7 +351,25 @@ internal class PlatformIecAudioTrackFactory : IecAudioTrackFactory {
         fun invalidateIec61937ProbeMemo(routeChanged: Boolean = false) {
             iec61937ProbeExhausted = false
             iec61937ProbeRealFailures = 0
-            if (routeChanged) iec61937KnownUnusable = false
+            if (routeChanged) {
+                iec61937KnownUnusable = false
+                iecTooSlowOnRoute = false
+            }
+        }
+
+        internal fun probeFoundIecUsableForTest() {
+            iec61937Usable = true
+            iec61937KnownUnusable = false
+        }
+
+        internal fun clearForTest() {
+            iec61937Usable = false
+            iec61937ProbeExhausted = false
+            iec61937KnownUnusable = false
+            iecTooSlowOnRoute = false
+            iec176400Usable = false
+            iec176400Probed = false
+            iec61937ProbeRealFailures = 0
         }
 
         fun startIec61937Probe(ignoreLivePassthrough: Boolean = false) {
@@ -438,10 +474,10 @@ internal class PlatformIecAudioTrackFactory : IecAudioTrackFactory {
         }
 
         private fun iecUsableAt(sampleRate: Int): Boolean =
-            if (sampleRate == 176_400) iec176400Usable else iec61937Usable
+            !iecTooSlowOnRoute && if (sampleRate == 176_400) iec176400Usable else iec61937Usable
 
         internal fun iecSettledAt(sampleRate: Int): Boolean {
-            if (iecUsableAt(sampleRate)) return true
+            if (iecTooSlowOnRoute || iecUsableAt(sampleRate)) return true
             if (iec61937ProbeExhausted || iec61937KnownUnusable) return true
             return sampleRate == 176_400 && iec61937Usable && iec176400Probed
         }
@@ -496,6 +532,7 @@ internal class PlatformIecAudioTrackFactory : IecAudioTrackFactory {
             encoding: Int,
             bufferSize: Int
         ): AudioTrack? {
+            IecTrackRelease.shared.awaitPending()
             return try {
                 val format = AudioFormat.Builder()
                     .setEncoding(encoding)

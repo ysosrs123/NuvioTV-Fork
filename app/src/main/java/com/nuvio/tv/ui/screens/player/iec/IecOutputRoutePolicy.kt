@@ -23,4 +23,12 @@ internal object IecOutputRoutePolicy {
             "built_in_speaker" -> iecProvenOnOutput
             else -> true
         }
+
+    /** Whether the probe may run: as [allowsCustomIec], and on a speaker route when SilentHdmiBox allows it. */
+    fun probesOnRoute(routeKey: String?, playbackBox: Boolean): Boolean =
+        when (routeType(routeKey)) {
+            in BLUETOOTH_TYPES -> false
+            "built_in_speaker" -> playbackBox
+            else -> true
+        }
 }

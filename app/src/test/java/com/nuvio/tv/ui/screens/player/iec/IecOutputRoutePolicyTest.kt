@@ -45,6 +45,17 @@ class IecOutputRoutePolicyTest {
     }
 
     @Test
+    fun probe_runsOnASpeakerRouteOnlyOnAPlaybackBox() {
+        val zidoo = "type:built_in_speaker|name:zidoo_z9s"
+        assertTrue(IecOutputRoutePolicy.probesOnRoute(zidoo, playbackBox = true))
+        assertFalse(IecOutputRoutePolicy.probesOnRoute(zidoo, playbackBox = false))
+        assertFalse(IecOutputRoutePolicy.probesOnRoute("type:bluetooth_a2dp|name:buds", playbackBox = true))
+        assertTrue(IecOutputRoutePolicy.probesOnRoute("type:hdmi|name:am9_pro", playbackBox = false))
+        assertTrue(IecOutputRoutePolicy.probesOnRoute(null, playbackBox = false))
+        assertFalse("using it still needs a pass", IecOutputRoutePolicy.allowsCustomIec(zidoo, iecProvenOnOutput = false))
+    }
+
+    @Test
     fun routeType_readsTheTypePart() {
         assertEquals("built_in_speaker", IecOutputRoutePolicy.routeType("type:built_in_speaker|name:aftkrt"))
         assertEquals("hdmi", IecOutputRoutePolicy.routeType("type:hdmi"))
