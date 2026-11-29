@@ -150,6 +150,11 @@ fun PluginScreenContent(
     var repoUrl by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
     val manageFromPhoneFocusRequester = remember { FocusRequester() }
+    val deleteDialogFocusRequester = remember { FocusRequester() }
+    val pluginGroupingFocusRequester = remember { FocusRequester() }
+    val repoDeleteFocusRequesters = remember { mutableMapOf<String, FocusRequester>() }
+    var repoPendingDeletion by remember { mutableStateOf<PluginRepository?>(null) }
+    var repoRefocusRequester by remember { mutableStateOf<FocusRequester?>(null) }
     var hasEnteredQrMode by remember { mutableStateOf(false) }
     val chooseButtonFocus = remember { mutableMapOf<String, FocusRequester>() }
     var chooserReturnRepoId by remember { mutableStateOf<String?>(null) }
@@ -166,6 +171,20 @@ fun PluginScreenContent(
                 manageFromPhoneFocusRequester.requestFocusAfterFrames()
             }
         }
+    }
+
+    LaunchedEffect(repoPendingDeletion) {
+        if (repoPendingDeletion != null) {
+            repeat(2) { withFrameNanos { } }
+            runCatching { deleteDialogFocusRequester.requestFocus() }
+        }
+    }
+
+    LaunchedEffect(repoRefocusRequester) {
+        val requester = repoRefocusRequester ?: return@LaunchedEffect
+        repeat(2) { withFrameNanos { } }
+        runCatching { requester.requestFocus() }
+        repoRefocusRequester = null
     }
 
     DisposableEffect(Unit) {
@@ -287,6 +306,7 @@ fun PluginScreenContent(
                 PluginStreamGroupingCard(
                     groupStreamsByRepository = uiState.groupStreamsByRepository,
                     isReadOnly = viewModel.isReadOnly,
+                    focusRequester = pluginGroupingFocusRequester,
                     onGroupStreamsByRepositoryChange = {
                         viewModel.onEvent(PluginUiEvent.SetGroupStreamsByRepository(it))
                     }
@@ -317,12 +337,13 @@ fun PluginScreenContent(
                     repository = repo,
                     repoScrapers = repoScrapers,
                     onRefresh = { viewModel.onEvent(PluginUiEvent.RefreshRepository(repo.id)) },
-                    onRemove = { viewModel.onEvent(PluginUiEvent.RemoveRepository(repo.id)) },
+                    onRemove = { repoPendingDeletion = repo },
                     onToggleAll = { enabled ->
                         viewModel.onEvent(PluginUiEvent.ToggleAllScrapersForRepo(repo.id, enabled))
                     },
                     onChooseProviders = { viewModel.onEvent(PluginUiEvent.OpenProviderChooser(repo.id)) },
                     chooseFocusRequester = chooseButtonFocus.getOrPut(repo.id) { FocusRequester() },
+                    removeFocusRequester = repoDeleteFocusRequesters.getOrPut(repo.id) { FocusRequester() },
                     isLoading = uiState.isLoading,
                     isReadOnly = viewModel.isReadOnly
                 )
@@ -396,6 +417,42 @@ fun PluginScreenContent(
             )
         }
     }
+
+    repoPendingDeletion?.let { repo ->
+        NuvioDialog(
+            onDismiss = {
+                repoRefocusRequester = repoDeleteFocusRequesters[repo.id]
+                repoPendingDeletion = null
+            },
+            title = stringResource(R.string.plugin_repo_delete_confirm_title),
+            subtitle = stringResource(R.string.plugin_repo_delete_confirm_message),
+            suppressFirstKeyUp = false
+        ) {
+            SettingsDialogActionRow {
+                SettingsDialogActionButton(
+                    text = stringResource(R.string.plugin_repo_delete_no),
+                    onClick = {
+                        repoRefocusRequester = repoDeleteFocusRequesters[repo.id]
+                        repoPendingDeletion = null
+                    },
+                    modifier = Modifier.focusRequester(deleteDialogFocusRequester)
+                )
+                SettingsDialogActionButton(
+                    text = stringResource(R.string.plugin_repo_delete_yes),
+                    onClick = {
+                        val index = uiState.repositories.indexOfFirst { it.id == repo.id }
+                        val neighborId = uiState.repositories.getOrNull(index + 1)?.id
+                            ?: uiState.repositories.getOrNull(index - 1)?.id
+                        repoRefocusRequester = neighborId?.let { repoDeleteFocusRequesters[it] }
+                            ?: pluginGroupingFocusRequester
+                        viewModel.onEvent(PluginUiEvent.RemoveRepository(repo.id))
+                        repoPendingDeletion = null
+                    },
+                    primary = true
+                )
+            }
+        }
+    }
     }
 }
 
@@ -403,6 +460,7 @@ fun PluginScreenContent(
 private fun PluginStreamGroupingCard(
     groupStreamsByRepository: Boolean,
     isReadOnly: Boolean,
+    focusRequester: FocusRequester,
     onGroupStreamsByRepositoryChange: (Boolean) -> Unit
 ) {
     Surface(
@@ -415,6 +473,7 @@ private fun PluginStreamGroupingCard(
             .fillMaxWidth()
             .pluginFocus()
             .settingsSubmenuSurface()
+            .focusRequester(focusRequester)
             .semantics {
                 role = Role.Switch
                 toggleableState = if (groupStreamsByRepository) ToggleableState.On else ToggleableState.Off
@@ -1085,6 +1144,7 @@ private fun RepositoryCard(
     onChooseProviders: () -> Unit = {},
     chooseFocusRequester: FocusRequester? = null,
     onToggleAll: (Boolean) -> Unit,
+    removeFocusRequester: FocusRequester,
     isLoading: Boolean,
     isReadOnly: Boolean = false
 ) {
@@ -1241,6 +1301,7 @@ private fun RepositoryCard(
                     enabled = !isLoading,
                     modifier = Modifier
                         .pluginFocus()
+                        .focusRequester(removeFocusRequester)
                         .onFocusChanged { isRemoveFocused = it.isFocused }
                         .semantics { role = Role.Button },
                     colors = ButtonDefaults.colors(

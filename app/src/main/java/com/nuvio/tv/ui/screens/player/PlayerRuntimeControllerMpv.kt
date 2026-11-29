@@ -64,13 +64,13 @@ private fun PlayerRuntimeController.startMpvOnAttachedView(view: NuvioMpvSurface
             secondary = _uiState.value.subtitleStyle.secondaryPreferredLanguage,
             tertiary = _uiState.value.subtitleStyle.tertiaryPreferredLanguage
         )
-        view.applySubtitleStyle(_uiState.value.effectiveSubtitleStyle)
+        view.applySubtitleStyle(_uiState.value.effectiveSubtitleStyle, _uiState.value.effectiveAssSubtitleStyle)
         view.setSubtitleDelayMs(mpvSubtitleDelayMs(_uiState.value.subtitleDelayMs))
         applyMpvPassthroughCodecs(view)
         view.applyBluetoothAudioRoute(currentAudioOutputRoute?.isBluetooth == true)
         view.setAudioDelayMs(_uiState.value.audioDelayMs)
         view.applyAspectMode(_uiState.value.aspectMode)
-        view.setPaused(false)
+        view.setPaused(streamFallbackResumePosition != null && userPausedManually)
         applyPendingMpvSeekIfNeeded(view)
         installMpvMediaSession()
         hasRenderedFirstFrame = false
@@ -109,6 +109,7 @@ private fun PlayerRuntimeController.startMpvOnAttachedView(view: NuvioMpvSurface
         ) {
             return@onFailure
         }
+        if (tryNextStream(detailedError)) return@onFailure
         cancelNextEpisodeAutoPlayOnFatalError()
         _uiState.update { state ->
             state.copy(
@@ -210,13 +211,13 @@ private fun PlayerRuntimeController.startMpvPlayback(
             secondary = _uiState.value.subtitleStyle.secondaryPreferredLanguage,
             tertiary = _uiState.value.subtitleStyle.tertiaryPreferredLanguage
         )
-        view.applySubtitleStyle(_uiState.value.effectiveSubtitleStyle)
+        view.applySubtitleStyle(_uiState.value.effectiveSubtitleStyle, _uiState.value.effectiveAssSubtitleStyle)
         view.setSubtitleDelayMs(mpvSubtitleDelayMs(_uiState.value.subtitleDelayMs))
         applyMpvPassthroughCodecs(view)
         view.applyBluetoothAudioRoute(currentAudioOutputRoute?.isBluetooth == true)
         view.setAudioDelayMs(_uiState.value.audioDelayMs)
         view.applyAspectMode(_uiState.value.aspectMode)
-        view.setPaused(false)
+        view.setPaused(streamFallbackResumePosition != null && userPausedManually)
         applyPendingMpvSeekIfNeeded(view)
         installMpvMediaSession()
 
@@ -265,6 +266,7 @@ private fun PlayerRuntimeController.startMpvPlayback(
         ) {
             return@onFailure
         }
+        if (tryNextStream(detailedError)) return@onFailure
         cancelNextEpisodeAutoPlayOnFatalError()
         _uiState.update {
             it.copy(
@@ -328,6 +330,14 @@ private fun String.safeMpvTraceHost(): String {
 }
 
 internal fun PlayerRuntimeController.pauseForLifecycle() {
+    cancelStreamFallback(showError = true)
+    if (streamFallbackSession != null && debridResolveJob?.isActive == true) {
+        debridResolveJob?.cancel()
+        debridResolveJob = null
+        _uiState.update {
+            it.copy(isLoadingSourceStreams = false, isLoadingEpisodeStreams = false, showLoadingOverlay = false)
+        }
+    }
     // Mark we're in background so onPlayerError can defer recovery to onResume.
     isInBackground = true
 

@@ -76,6 +76,7 @@ class ServerRepository(
 
     @Volatile
     private var loadedProfileId: Int? = null
+    @Volatile private var unreadableProfileId: Int? = null
 
     @Volatile
     private var generation = 0L
@@ -98,12 +99,18 @@ class ServerRepository(
 
     fun ensureLoaded() {
         val profileId = activeProfileId
-        if (loadedProfileId != profileId) load(profileId)
+        // A saved list that could not be opened is tried again until it opens; nothing is saved meanwhile.
+        if (loadedProfileId != profileId || unreadableProfileId == profileId) load(profileId)
     }
 
     fun selectProfile(profileId: Int) {
         activeProfileId = profileId
         ensureLoaded()
+    }
+
+    fun profileDeviceId(clientId: String): String {
+        val profileId = loadedProfileId ?: activeProfileId
+        return if (profileId == 1) clientId else "$clientId-p$profileId"
     }
 
     fun connection(connectionId: String): ServerConnection? {
@@ -569,7 +576,8 @@ class ServerRepository(
 
     fun syncSnapshot(profileId: Int): ServerSyncSnapshot? {
         ensureLoaded()
-        if (loadedProfileId != profileId || !syncEnabled) return null
+        // syncEnabled is not known while the saved list cannot be opened, and pushing would offer an incomplete list.
+        if (loadedProfileId != profileId || !syncEnabled || unreadableProfileId == profileId) return null
         val currentTokens = synchronized(lock) { tokens }
         return ServerSyncSnapshot(
             profileId = profileId,
@@ -651,8 +659,19 @@ class ServerRepository(
     }
 
     private fun load(profileId: Int) {
+        val (stored, unreadable) = readStored(profileId)
+        val wasUnreadable = unreadableProfileId == profileId && loadedProfileId == profileId
+        if (unreadable) {
+            if (!wasUnreadable) {
+                Log.w(TAG, "SERVER_STORE: saved servers could not be read; not saving over them until they read again")
+            }
+            unreadableProfileId = profileId
+            if (wasUnreadable) return
+        } else {
+            if (wasUnreadable) Log.i(TAG, "SERVER_STORE: saved servers read again")
+            unreadableProfileId = null
+        }
         generation++
-        val stored = readStored(profileId)
         synchronized(lock) { tokens = stored.tokens }
         pendingPush = stored.pendingPush
         syncedKeys = stored.syncedKeys?.toSet()
@@ -706,6 +725,10 @@ class ServerRepository(
 
     private fun persist(connections: List<ServerConnection>, currentTokens: Map<String, String>) {
         val profileId = loadedProfileId ?: return
+        if (unreadableProfileId == profileId) {
+            Log.w(TAG, "SERVER_STORE: save skipped, the saved servers cannot be read yet")
+            return
+        }
         val stored = StoredServers(
             connections,
             currentTokens,
@@ -728,10 +751,21 @@ class ServerRepository(
         }
     }
 
-    private fun readStored(profileId: Int): StoredServers =
-        runCatching {
-            persistence.read(profileId)?.let { json.decodeFromString(StoredServers.serializer(), it) }
-        }.getOrNull() ?: StoredServers()
+    /**
+     * The saved list and whether it exists but cannot be opened now, from one read. A list that cannot be opened (a
+     * keystore hiccup) is not taken as "no servers": saving the empty or synced-only list over it would wipe servers
+     * that may read again. A list that can never be read is already removed by the store, and one that opens but
+     * does not parse is replaced as before.
+     */
+    private fun readStored(profileId: Int): Pair<StoredServers, Boolean> {
+        val text = runCatching { persistence.read(profileId) }
+        val raw = text.getOrNull()
+        if (raw == null) {
+            val stored = text.isFailure || runCatching { persistence.stored(profileId) }.getOrDefault(true)
+            return StoredServers() to stored
+        }
+        return (runCatching { json.decodeFromString(StoredServers.serializer(), raw) }.getOrNull() ?: StoredServers()) to false
+    }
 
     private fun mergeLibraries(
         previous: List<ServerLibrary>,

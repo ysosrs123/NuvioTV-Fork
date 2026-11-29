@@ -69,12 +69,18 @@ object MediaServerModule {
             version = BuildConfig.VERSION_NAME,
             deviceId = identity::currentClientId
         )
+        lateinit var repository: ServerRepository
+        val profileClientIdentity = ServerClientIdentity(
+            device = clientIdentity.device,
+            version = clientIdentity.version,
+            deviceId = { repository.profileDeviceId(identity.currentClientId()) }
+        )
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-        val repository = ServerRepository(
+        repository = ServerRepository(
             persistence = persistence,
             providers = listOf(
-                JellyfinProvider(http, clientIdentity),
-                EmbyProvider(http, clientIdentity),
+                JellyfinProvider(http, profileClientIdentity),
+                EmbyProvider(http, profileClientIdentity),
                 SiloProvider(http, clientIdentity),
                 SiloNativeProvider(http, clientIdentity) { kind ->
                     context.getString(if (kind == ServerMediaKind.SERIES) R.string.type_series else R.string.type_movies)

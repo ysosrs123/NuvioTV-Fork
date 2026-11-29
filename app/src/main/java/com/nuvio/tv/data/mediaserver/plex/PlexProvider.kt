@@ -235,6 +235,13 @@ class PlexProvider internal constructor(
 
     override suspend fun externalIds(session: ServerSession, itemId: String): TrackingExternalIds = item(session, itemId).externalIds()
 
+    override suspend fun titleExternalIds(session: ServerSession, itemId: String): TrackingExternalIds {
+        val item = item(session, itemId)
+        val show = item.grandparentRatingKey?.takeIf { item.type.equals("episode", ignoreCase = true) && it.isNotBlank() }
+            ?: return item.externalIds()
+        return item(session, show).externalIds()
+    }
+
     override suspend fun setPlayed(session: ServerSession, itemId: String, played: Boolean) {
         val justPlayed = recentlyPlayed[itemId]?.let { now() - it < RECENT_PLAY_MS } == true
         if (played && (justPlayed || plays.values.any { it.started && it.ratingKey == itemId && !it.expired() })) return

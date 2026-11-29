@@ -24,7 +24,7 @@
     <string name="servers_empty">لا توجد خوادم متصلة بعد.</string>
     <string name="servers_add_description">سجّل الدخول بعنوان الخادم والمستخدم في %1$s.</string>
     <string name="servers_sign_in_title">تسجيل الدخول إلى %1$s</string>
-    <string name="servers_sign_in_subtitle">أدخل عنوان الخادم واسم المستخدم في %1$s الذي تريد تسجيل الدخول به. تُستخدم كلمة المرور لتسجيل الدخول فقط.</string>
+    <string name="servers_sign_in_subtitle">أدخل عنوان الخادم واسم المستخدم في %1$s لتسجيل الدخول. وتُستخدم كلمة المرور لتسجيل الدخول فقط.</string>
     <string name="servers_address">عنوان الخادم</string>
     <string name="servers_address_hint">http://192.168.1.10:8096</string>
     <string name="servers_username">اسم المستخدم</string>
@@ -60,7 +60,7 @@
     <string name="servers_import_continue_watching">استيراد متابعة المشاهدة</string>
     <string name="servers_import_continue_watching_description">العناوين التي بدأتها على %1$s تظهر في متابعة المشاهدة في الرئيسية. علامات المشاهدة تبقى متزامنة في الاتجاهين.</string>
     <string name="servers_import_watch_state">استيراد تقدّم المشاهدة</string>
-    <string name="servers_import_watch_state_description">أضِف العناوين التي تشاهدها في %1$s إلى «متابعة المشاهدة» مع علامات المشاهدة، وسيستأنف التشغيل من %1$s على أي حال.</string>
+    <string name="servers_import_watch_state_description">أضِف العناوين التي تشاهدها في %1$s إلى متابعة المشاهدة مع علامات المشاهدة، وسيستأنف التشغيل من %1$s على أي حال.</string>
     <string name="servers_resume_row">متابعة المشاهدة</string>
     <string name="servers_sign_in_again">تسجيل الدخول مجددًا</string>
     <string name="servers_second_address">العنوان الثاني</string>
@@ -127,10 +127,10 @@
     <string name="stream_info_server">الخادم</string>
     <string name="servers_watched_failed">تعذّر تحديث حالة المشاهدة على الخادم.</string>
     <string name="home_empty_no_sources_title">لا توجد مصادر محتوى</string>
-    <string name="library_server_title_unsupported">لا يمكن إضافة عناوين خادم الوسائط إلى هذه المكتبة. فعّل «استخدام البيانات الوصفية للإضافات» للخادم لحفظها هنا.</string>
+    <string name="library_server_title_unsupported">لا يمكن إضافة عناوين خادم الوسائط إلى هذه المكتبة. فعّل استخدام البيانات الوصفية للإضافات للخادم لحفظها هنا.</string>
     <string name="library_source_servers">الخوادم</string>
     <string name="library_servers_empty_title">لم تُحدَّد مكتبات</string>
-    <string name="library_servers_empty_message">اختر المكتبات التي تريد عرضها في الإعدادات، ضمن «المحتوى والاستكشاف»، ثم «خوادم الوسائط».</string>
+    <string name="library_servers_empty_message">اختر المكتبات التي تريد عرضها في الإعدادات، ضمن المحتوى والاستكشاف، ثم خوادم الوسائط.</string>
     <string name="library_server_load_failed">تعذّر تحميل %1$s</string>
     <string name="servers_add_silo_description">سجّل الدخول برمز، أو بكلمة مرور Silo، أو بعنوان Jellyfin الخاص بـ Silo.</string>
     <string name="silo_setup_title">إضافة Silo</string>
@@ -148,14 +148,14 @@
     <string name="silo_code_waiting">بانتظار الموافقة · الرمز صالح لمدة %1$s</string>
     <string name="silo_code_opened">فُتح على هاتفك. أكمل تسجيل الدخول هناك.</string>
     <string name="silo_code_denied">تم رفض تسجيل الدخول أو سحبه. احصل على رمز جديد للمحاولة مرة أخرى.</string>
-    <string name="silo_code_unavailable">هذا الخادم لا يدعم تسجيل الدخول برمز.</string>
+    <string name="silo_code_unavailable">هذا الخادم لا يوفّر تسجيل الدخول برمز.</string>
     <string name="silo_code_failed">تعذر الحصول على رمز من الخادم.</string>
     <string name="silo_code_qr">رمز QR لتسجيل الدخول إلى Silo</string>
     <string name="silo_network_known">خادمك يعرف هذا التلفاز عبر Tailscale.</string>
     <string name="silo_network_continue">المتابعة باسم %1$s</string>
     <string name="silo_network_or_code">أو سجّل الدخول برمز: %1$s على %2$s</string>
     <string name="silo_signing_in">جاري تسجيل الدخول…</string>
-    <string name="silo_profiles_title">من المشاهد؟</string>
+    <string name="silo_profiles_title">من يشاهد؟</string>
     <string name="silo_profiles_subtitle">لدى %1$s أكثر من ملف شخصي. يستخدم Nuvio Arc الملف الذي تختاره للتقدم وعلامات المشاهدة وصفوف الرئيسية. يمكنك تغييره لاحقاً من صفحة الخادم.</string>
     <string name="silo_profile_pin">PIN</string>
     <string name="silo_profile_child">طفل</string>
@@ -186,7 +186,7 @@
     <string name="plex_servers_none">لا يوجد Plex Media Server في حساب Plex هذا.</string>
     <string name="plex_servers_later">يمكنك إضافة خادم Plex آخر لاحقاً بالطريقة نفسها.</string>
     <string name="plex_server_owned">خادمك</string>
-    <string name="plex_server_shared">تمت مشاركته معك</string>
+    <string name="plex_server_shared">مشارَك معك</string>
     <string name="plex_reach_local">الشبكة المنزلية</string>
     <string name="plex_reach_remote">الإنترنت</string>
     <string name="plex_reach_relay">Relay فقط</string>

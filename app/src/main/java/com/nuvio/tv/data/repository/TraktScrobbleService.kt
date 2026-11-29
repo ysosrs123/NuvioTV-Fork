@@ -59,6 +59,10 @@ class TraktScrobbleService @Inject constructor(
         val timestampMs: Long
     )
 
+    // A stop sent while the player screen is left runs off the screen thread, the next film's start on it.
+    private val stampLock = Any()
+
+    @Volatile
     private var lastScrobbleStamp: ScrobbleStamp? = null
 
     /**
@@ -69,6 +73,7 @@ class TraktScrobbleService @Inject constructor(
      * it. Without this second stamp a stop evaluated inside that window has no
      * way to see the in-flight start.
      */
+    @Volatile
     private var lastIssuedStamp: ScrobbleStamp? = null
     private val minSendIntervalMs = 8_000L
     private val progressWindow = 1.5f
@@ -78,41 +83,28 @@ class TraktScrobbleService @Inject constructor(
 
     override val sinkName: String = "Trakt"
 
-    override suspend fun scrobbleStart(item: TraktScrobbleItem, progressPercent: Float) {
+    override suspend fun scrobbleStart(item: TraktScrobbleItem, progressPercent: Float): Boolean =
         sendScrobble(action = "start", item = item, progressPercent = progressPercent)
-    }
 
-    override suspend fun scrobbleStop(item: TraktScrobbleItem, progressPercent: Float) {
+    override suspend fun scrobbleStop(item: TraktScrobbleItem, progressPercent: Float): Boolean =
         sendScrobble(action = "stop", item = item, progressPercent = progressPercent)
-    }
 
-    suspend fun scrobblePause(item: TraktScrobbleItem, progressPercent: Float) {
+    suspend fun scrobblePause(item: TraktScrobbleItem, progressPercent: Float): Boolean =
         sendScrobble(action = "pause", item = item, progressPercent = progressPercent)
-    }
 
     private suspend fun sendScrobble(
         action: String,
         item: TraktScrobbleItem,
         progressPercent: Float
-    ) {
+    ): Boolean {
         val activeProfileId = profileManager.activeProfileId.value
-        if (!traktAuthService.getCurrentAuthState().isAuthenticated) return
-        if (!traktAuthService.hasRequiredCredentials()) return
+        if (!traktAuthService.getCurrentAuthState().isAuthenticated) return false
+        if (!traktAuthService.hasRequiredCredentials()) return false
 
         val clampedProgress = progressPercent.coerceIn(0f, 100f)
-        if (shouldSkip(activeProfileId, action, item.itemKey, clampedProgress)) return
+        if (!claimSend(activeProfileId, action, item.itemKey, clampedProgress, System.currentTimeMillis())) return true
 
         val requestBody = buildRequestBody(item, clampedProgress)
-
-        // Stamped before dispatch, not on success: shouldSkip has to be able to
-        // see a start that has been sent but not yet acknowledged.
-        lastIssuedStamp = ScrobbleStamp(
-            profileId = activeProfileId,
-            action = action,
-            itemKey = item.itemKey,
-            progress = clampedProgress,
-            timestampMs = System.currentTimeMillis()
-        )
 
         var lastException: Exception? = null
         val attempts = if (action == "stop") maxRetries + 1 else 1
@@ -142,21 +134,23 @@ class TraktScrobbleService @Inject constructor(
                     continue
                 }
                 Log.w(TAG, "Scrobble $action failed after $attempts attempts", lastException)
-                return
+                return false
             }
 
             if (response.isSuccessful || response.code() == 409) {
-                lastScrobbleStamp = ScrobbleStamp(
-                    profileId = activeProfileId,
-                    action = action,
-                    itemKey = item.itemKey,
-                    progress = clampedProgress,
-                    timestampMs = System.currentTimeMillis()
-                )
+                synchronized(stampLock) {
+                    lastScrobbleStamp = ScrobbleStamp(
+                        profileId = activeProfileId,
+                        action = action,
+                        itemKey = item.itemKey,
+                        progress = clampedProgress,
+                        timestampMs = System.currentTimeMillis()
+                    )
+                }
                 if (action == "stop") {
                     traktProgressService.refreshNow()
                 }
-                return
+                return true
             }
 
             // Server error (5xx) — retry for stop actions
@@ -173,8 +167,9 @@ class TraktScrobbleService @Inject constructor(
 
             // Non-retryable error (4xx other than 409)
             Log.w(TAG, "Scrobble $action failed with code ${response.code()}")
-            return
+            return false
         }
+        return false
     }
 
     internal fun buildRequestBody(
@@ -209,16 +204,25 @@ class TraktScrobbleService @Inject constructor(
         }
     }
 
-    private fun shouldSkip(profileId: Int, action: String, itemKey: String, progress: Float): Boolean =
-        shouldSkipDecision(
-            last = lastScrobbleStamp,
-            issued = lastIssuedStamp,
-            nowMs = System.currentTimeMillis(),
-            profileId = profileId,
-            action = action,
-            itemKey = itemKey,
-            progress = progress
-        )
+    /**
+     * The dedup check and the issued stamp as one step, so a stop on one thread and a start on another cannot both
+     * read the stamps before either writes. Stamped before dispatch, not on success: the check has to be able to see
+     * a start that has been sent but not yet acknowledged. False when the action is a duplicate and is not sent.
+     */
+    internal fun claimSend(profileId: Int, action: String, itemKey: String, progress: Float, nowMs: Long): Boolean =
+        synchronized(stampLock) {
+            val skip = shouldSkipDecision(
+                last = lastScrobbleStamp,
+                issued = lastIssuedStamp,
+                nowMs = nowMs,
+                profileId = profileId,
+                action = action,
+                itemKey = itemKey,
+                progress = progress
+            )
+            if (!skip) lastIssuedStamp = ScrobbleStamp(profileId, action, itemKey, progress, nowMs)
+            !skip
+        }
 
     /**
      * The dedup decision, split out from the mutable stamps so it can be tested

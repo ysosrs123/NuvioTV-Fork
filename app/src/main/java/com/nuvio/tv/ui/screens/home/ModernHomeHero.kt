@@ -519,6 +519,7 @@ private fun HeroTitleContent(
             .clearAndSetSemantics { contentDescription = heroDescription },
         verticalArrangement = Arrangement.spacedBy(titleSpacing)
     ) {
+        com.nuvio.tv.ui.v2.atmosphere.AtmosphereGreeting(Modifier.graphicsLayer { alpha = metaAlpha })
         // Text remains readable on logo failure/timeout; both choices occupy the same slot.
         Box(Modifier.height(100.dp).fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
             if (preparedLogo != null) {
@@ -926,6 +927,7 @@ private fun HeroBackdropImages(image: coil3.Image?, modifier: Modifier) {
     var current by remember { mutableStateOf(image) }
     var outgoing by remember { mutableStateOf<coil3.Image?>(null) }
     val alpha = remember { androidx.compose.animation.core.Animatable(1f) }
+    val grade = com.nuvio.tv.ui.v2.atmosphere.rememberAtmosphereGrade()
     LaunchedEffect(image) {
         if (image !== current) {
             outgoing = current
@@ -939,11 +941,11 @@ private fun HeroBackdropImages(image: coil3.Image?, modifier: Modifier) {
         outgoing?.let {
             Image(it.asPainter(context), null, Modifier.fillMaxSize().graphicsLayer {
                 this.alpha = if (current == null) 1f - alpha.value else 1f
-            }, contentScale = ContentScale.Crop, alignment = Alignment.TopEnd)
+            }, contentScale = ContentScale.Crop, alignment = Alignment.TopEnd, colorFilter = grade)
         }
         current?.let {
             Image(it.asPainter(context), null, Modifier.fillMaxSize().graphicsLayer { this.alpha = alpha.value },
-                contentScale = ContentScale.Crop, alignment = Alignment.TopEnd)
+                contentScale = ContentScale.Crop, alignment = Alignment.TopEnd, colorFilter = grade)
         }
     }
 }

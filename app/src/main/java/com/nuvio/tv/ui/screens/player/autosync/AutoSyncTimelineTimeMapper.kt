@@ -8,80 +8,124 @@ import kotlin.math.roundToLong
  * when one is close enough, otherwise the timeline's whole-film transform.
  */
 internal class AutoSyncTimelineTimeMapper(private val timeline: AutoSyncTimelineRetimeResult) {
-    private val startBoundaries = timeline.cues
-        .map { TimingBoundary(it.originalStartTimeMs, it.startTimeMs) }
-        .sortedBy { it.originalMs }
-    private val endBoundaries = timeline.cues
-        .map { TimingBoundary(it.originalEndTimeMs, it.endTimeMs) }
-        .sortedBy { it.originalMs }
+    private val startOriginal: LongArray
+    private val startRetimed: LongArray
+    private val endOriginal: LongArray
+    private val endRetimed: LongArray
+
+    init {
+        val cues = timeline.cues
+        val n = cues.size
+        startOriginal = LongArray(n)
+        startRetimed = LongArray(n)
+        endOriginal = LongArray(n)
+        endRetimed = LongArray(n)
+
+        var startsSorted = true
+        var endsSorted = true
+        var prevStart = Long.MIN_VALUE
+        var prevEnd = Long.MIN_VALUE
+        for (i in 0 until n) {
+            val cue = cues[i]
+            val os = cue.originalStartTimeMs
+            val oe = cue.originalEndTimeMs
+            startOriginal[i] = os
+            startRetimed[i] = cue.startTimeMs
+            endOriginal[i] = oe
+            endRetimed[i] = cue.endTimeMs
+            if (os < prevStart) startsSorted = false
+            if (oe < prevEnd) endsSorted = false
+            prevStart = os
+            prevEnd = oe
+        }
+        if (!startsSorted) sortPairs(startOriginal, startRetimed)
+        if (!endsSorted) sortPairs(endOriginal, endRetimed)
+    }
 
     var boundaryMapped = 0
         private set
     var affineFallback = 0
         private set
 
-    fun mapStartMs(originalMs: Long): Long = mapTime(originalMs, startBoundaries)
+    fun mapStartMs(originalMs: Long): Long = mapTime(originalMs, startOriginal, startRetimed)
 
-    fun mapEndMs(originalMs: Long): Long = mapTime(originalMs, endBoundaries)
+    fun mapEndMs(originalMs: Long): Long = mapTime(originalMs, endOriginal, endRetimed)
 
     /**
      * Start and end of one event. An event that is not a timeline cue moves as a whole by the shift
      * of the nearest cue start, so it keeps its length.
      */
     fun mapEventMs(originalStartMs: Long, originalEndMs: Long): Pair<Long, Long> {
-        val nearestStart = nearestBoundary(startBoundaries, originalStartMs)
-        if (nearestStart?.originalMs == originalStartMs &&
-            nearestBoundary(endBoundaries, originalEndMs)?.originalMs == originalEndMs
-        ) {
-            return mapStartMs(originalStartMs) to mapEndMs(originalEndMs)
+        val nearestStart = nearestBoundaryIndex(startOriginal, originalStartMs)
+        if (nearestStart >= 0 && startOriginal[nearestStart] == originalStartMs) {
+            val nearestEnd = nearestBoundaryIndex(endOriginal, originalEndMs)
+            if (nearestEnd >= 0 && endOriginal[nearestEnd] == originalEndMs) {
+                return mapStartMs(originalStartMs) to mapEndMs(originalEndMs)
+            }
         }
-        val startMs = if (nearestStart == null) {
+        val startMs = if (nearestStart < 0) {
             mapStartMs(originalStartMs)
         } else {
             boundaryMapped++
-            (originalStartMs + nearestStart.retimedMs - nearestStart.originalMs).coerceAtLeast(0L)
+            (originalStartMs + startRetimed[nearestStart] - startOriginal[nearestStart]).coerceAtLeast(0L)
         }
         return startMs to startMs + (originalEndMs - originalStartMs)
     }
 
-    private fun nearestBoundary(boundaries: List<TimingBoundary>, originalMs: Long): TimingBoundary? {
+    /** Index of the boundary nearest to [originalMs] within the tolerance, or -1. */
+    private fun nearestBoundaryIndex(originals: LongArray, originalMs: Long): Int {
         var low = 0
-        var high = boundaries.size
+        var high = originals.size
         while (low < high) {
             val mid = (low + high) ushr 1
-            if (boundaries[mid].originalMs < originalMs) low = mid + 1 else high = mid
+            if (originals[mid] < originalMs) low = mid + 1 else high = mid
         }
-        return listOfNotNull(boundaries.getOrNull(low - 1), boundaries.getOrNull(low))
-            .minByOrNull { abs(it.originalMs - originalMs) }
-            ?.takeIf { abs(it.originalMs - originalMs) <= BOUNDARY_TOLERANCE_MS }
+        var best = -1
+        var bestError = Long.MAX_VALUE
+        for (index in (low - 1).coerceAtLeast(0)..low.coerceAtMost(originals.size - 1)) {
+            val error = abs(originals[index] - originalMs)
+            if (error < bestError) {
+                best = index
+                bestError = error
+            }
+        }
+        return if (bestError <= BOUNDARY_TOLERANCE_MS) best else -1
     }
 
-    private fun mapTime(originalMs: Long, boundaries: List<TimingBoundary>): Long {
-        if (boundaries.isNotEmpty()) {
+    private fun mapTime(originalMs: Long, originals: LongArray, retimed: LongArray): Long {
+        val n = originals.size
+        if (n > 0) {
             var low = 0
-            var high = boundaries.size
+            var high = n
             while (low < high) {
                 val mid = (low + high) ushr 1
-                if (boundaries[mid].originalMs < originalMs) low = mid + 1 else high = mid
+                if (originals[mid] < originalMs) low = mid + 1 else high = mid
             }
 
             val first = (low - 2).coerceAtLeast(0)
-            val last = (low + 2).coerceAtMost(boundaries.lastIndex)
-            var best: TimingBoundary? = null
+            val last = (low + 2).coerceAtMost(n - 1)
+            var bestIdx = -1
             var bestError = Long.MAX_VALUE
-            if (first <= last) {
-                for (index in first..last) {
-                    val candidate = boundaries[index]
-                    val error = abs(candidate.originalMs - originalMs)
-                    if (error < bestError) {
-                        best = candidate
-                        bestError = error
-                    }
+            var index = first
+            while (index <= last) {
+                val error = abs(originals[index] - originalMs)
+                if (error < bestError) {
+                    bestIdx = index
+                    bestError = error
                 }
+                index++
             }
-            if (best != null && bestError <= BOUNDARY_TOLERANCE_MS) {
+            if (bestIdx >= 0 && bestError <= BOUNDARY_TOLERANCE_MS) {
                 boundaryMapped++
-                return best.retimedMs.coerceAtLeast(0L)
+                if (bestError <= EXACT_BOUNDARY_TOLERANCE_MS) {
+                    return retimed[bestIdx].coerceAtLeast(0L)
+                }
+                // Preserve exact relative timing for filtered events (ASS signs, karaoke syllables,
+                // SDH cues) that sit near a dialogue boundary instead of collapsing them onto it.
+                val deltaMs =
+                    ((originalMs - originals[bestIdx]).toDouble() * timeline.alignmentScale)
+                        .roundToLong()
+                return (retimed[bestIdx] + deltaMs).coerceAtLeast(0L)
             }
         }
 
@@ -92,12 +136,23 @@ internal class AutoSyncTimelineTimeMapper(private val timeline: AutoSyncTimeline
             ).roundToLong().coerceAtLeast(0L)
     }
 
-    private data class TimingBoundary(
-        val originalMs: Long,
-        val retimedMs: Long,
-    )
+    private fun sortPairs(keys: LongArray, values: LongArray) {
+        val n = keys.size
+        val order = Array(n) { it }
+        order.sortWith(compareBy<Int> { keys[it] }.thenBy { it })
+        val sortedKeys = LongArray(n)
+        val sortedValues = LongArray(n)
+        for (i in 0 until n) {
+            val idx = order[i]
+            sortedKeys[i] = keys[idx]
+            sortedValues[i] = values[idx]
+        }
+        sortedKeys.copyInto(keys)
+        sortedValues.copyInto(values)
+    }
 
     private companion object {
+        const val EXACT_BOUNDARY_TOLERANCE_MS = 20L
         const val BOUNDARY_TOLERANCE_MS = 500L
     }
 }

@@ -3,8 +3,11 @@ package com.nuvio.tv.ui.util
 import android.content.Context
 import com.nuvio.tv.R
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 
 private val EPISODE_PATTERN = Regex("^Episode (\\d+)$", RegexOption.IGNORE_CASE)
+private const val LANGUAGE_NAME_CACHE_LIMIT = 2_000
+private val languageNameCache = ConcurrentHashMap<String, String>()
 
 fun String.localizeEpisodeTitle(appContext: Context): String {
     val match = EPISODE_PATTERN.matchEntire(this.trim()) ?: return this
@@ -245,6 +248,13 @@ internal fun resolveLanguageNameAlias(tokenized: String): String? {
 }
 
 fun languageCodeToName(code: String): String {
+    val key = "${Locale.getDefault().toLanguageTag()}|$code"
+    languageNameCache[key]?.let { return it }
+    if (languageNameCache.size >= LANGUAGE_NAME_CACHE_LIMIT) languageNameCache.clear()
+    return resolveLanguageCodeToName(code).also { languageNameCache[key] = it }
+}
+
+private fun resolveLanguageCodeToName(code: String): String {
     val lowerCode = code.lowercase()
     if (lowerCode == "none") return "None"
     if (lowerCode == "und" || lowerCode == "unknown" || lowerCode == "unk") {

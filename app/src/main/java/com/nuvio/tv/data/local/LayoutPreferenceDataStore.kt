@@ -15,8 +15,8 @@ import com.nuvio.tv.core.sync.SyncHomeCatalogPayload
 import com.nuvio.tv.core.sync.buildHomeCatalogSyncPayload
 import com.nuvio.tv.core.sync.homeCatalogKey
 import com.nuvio.tv.core.sync.homeCollectionKey
-import com.nuvio.tv.core.catalog.BuiltInCatalogs
 import com.nuvio.tv.core.sync.isDeviceOnlyCatalogKey
+import com.nuvio.tv.core.sync.withLocalDeviceOnlyDisabled
 import com.nuvio.tv.core.sync.withLocalServerKeys
 import com.nuvio.tv.data.mediaserver.ServerCatalog
 import com.nuvio.tv.domain.model.Addon
@@ -96,6 +96,7 @@ class LayoutPreferenceDataStore @Inject constructor(
     private val landscapePosterScopeKey = stringPreferencesKey("landscape_poster_scope")
     private val heroSectionEnabledKey = booleanPreferencesKey("hero_section_enabled")
     private val posterLabelsEnabledKey = booleanPreferencesKey("poster_labels_enabled")
+    private val modernPosterLabelsEnabledKey = booleanPreferencesKey("modern_poster_labels_enabled")
     private val catalogAddonNameEnabledKey = booleanPreferencesKey("catalog_addon_name_enabled")
     private val catalogTypeSuffixEnabledKey = booleanPreferencesKey("catalog_type_suffix_enabled")
     private val classicFocusGradientEnabledKey = booleanPreferencesKey("classic_focus_gradient_enabled")
@@ -119,6 +120,7 @@ class LayoutPreferenceDataStore @Inject constructor(
     private val cardDepthCastEnabledKey = booleanPreferencesKey("card_depth_cast_enabled")
     private val cardDepthTrailersEnabledKey = booleanPreferencesKey("card_depth_trailers_enabled")
     private val blurUnwatchedEpisodesKey = booleanPreferencesKey("blur_unwatched_episodes")
+    private val detailSeasonPostersEnabledKey = booleanPreferencesKey("detail_season_posters_enabled")
     private val randomEpisodeEnabledKey = booleanPreferencesKey("random_episode_enabled")
     private val startupSplashEnabledKey = booleanPreferencesKey("startup_splash_enabled")
     private val alwaysShowLandscapeClearlogoKey = booleanPreferencesKey("always_show_landscape_clearlogo")
@@ -294,6 +296,10 @@ class LayoutPreferenceDataStore @Inject constructor(
         prefs[posterLabelsEnabledKey] ?: true
     }
 
+    val modernPosterLabelsEnabled: Flow<Boolean> = profileFlow { prefs ->
+        prefs[modernPosterLabelsEnabledKey] ?: false
+    }
+
     val catalogAddonNameEnabled: Flow<Boolean> = profileFlow { prefs ->
         prefs[catalogAddonNameEnabledKey] ?: true
     }
@@ -367,6 +373,10 @@ class LayoutPreferenceDataStore @Inject constructor(
 
     val blurUnwatchedEpisodes: Flow<Boolean> = profileFlow { prefs ->
         prefs[blurUnwatchedEpisodesKey] ?: false
+    }
+
+    val detailSeasonPostersEnabled: Flow<Boolean> = profileFlow { prefs ->
+        prefs[detailSeasonPostersEnabledKey] ?: false
     }
 
     val randomEpisodeEnabled: Flow<Boolean> = profileFlow { prefs ->
@@ -693,6 +703,12 @@ class LayoutPreferenceDataStore @Inject constructor(
         }
     }
 
+    suspend fun setModernPosterLabelsEnabled(enabled: Boolean) {
+        store().edit { prefs ->
+            prefs[modernPosterLabelsEnabledKey] = enabled
+        }
+    }
+
     suspend fun setCatalogAddonNameEnabled(enabled: Boolean) {
         store().edit { prefs ->
             prefs[catalogAddonNameEnabledKey] = enabled
@@ -825,6 +841,12 @@ class LayoutPreferenceDataStore @Inject constructor(
     suspend fun setBlurUnwatchedEpisodes(enabled: Boolean) {
         store().edit { prefs ->
             prefs[blurUnwatchedEpisodesKey] = enabled
+        }
+    }
+
+    suspend fun setDetailSeasonPostersEnabled(enabled: Boolean) {
+        store().edit { prefs ->
+            prefs[detailSeasonPostersEnabledKey] = enabled
         }
     }
 
@@ -1048,8 +1070,7 @@ class LayoutPreferenceDataStore @Inject constructor(
         store().edit { prefs ->
             val local = readHomeCatalogSettingsState(prefs)
             val orderKeys = remoteOrderKeys.withLocalServerKeys(local.orderKeys)
-            val disabledKeys = remoteDisabledKeys.filterNot(BuiltInCatalogs::isBuiltInKey) +
-                local.disabledKeys.filter(::isDeviceOnlyCatalogKey)
+            val disabledKeys = withLocalDeviceOnlyDisabled(remoteDisabledKeys, local.disabledKeys)
             val titles = remoteTitles + local.customTitles.filterKeys(::isDeviceOnlyCatalogKey)
             prefs[hideUnreleasedContentKey] = payload.hideUnreleasedContent
             prefs[watchedTitlesModeKey] = WatchedTitlesMode.fromStored(payload.watchedTitlesMode).name

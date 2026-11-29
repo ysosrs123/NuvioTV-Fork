@@ -2,6 +2,7 @@ package com.nuvio.tv.ui.screens.player
 
 import com.nuvio.tv.data.repository.PlaybackIssueViewerChoices
 import com.nuvio.tv.domain.model.SubtitleFont
+import com.nuvio.tv.data.local.PlayerControlsHide
 import com.nuvio.tv.data.local.SubtitleOutlineSize
 import androidx.media3.common.C
 import androidx.media3.common.TrackGroup
@@ -106,6 +107,8 @@ data class PlayerUiState(
     val loadingIssueElapsedMs: Long = 0L,
     val pauseOverlayEnabled: Boolean = false,
     val osdClockEnabled: Boolean = true,
+    val controlsHideMs: Long = PlayerControlsHide.delayMs(PlayerControlsHide.DEFAULT_SECONDS),
+    val skipBarEnabled: Boolean = true,
     val transparentLetterbox: Boolean = false,
     val playerStatsHudEnabled: Boolean = false,
     val playerStatsHudButtonAvailable: Boolean = false,
@@ -139,6 +142,10 @@ data class PlayerUiState(
     val subtitleAutoSyncLoading: Boolean = false,
     val subtitleAutoSyncLoadedTrackKey: String? = null,
     val showSpeedDialog: Boolean = false,
+    val showDiscTitlesDialog: Boolean = false,
+    /** A Blu-ray's titles, when the stream is one clip of a disc with more than one. */
+    val discTitles: List<DiscTitle> = emptyList(),
+    val currentDiscTitle: String? = null,
     val showMoreDialog: Boolean = false,
     val dimHdrOverlays: Boolean = false,
     val isHdrVideo: Boolean = false,
@@ -419,6 +426,8 @@ sealed class PlayerEvent {
     data class OnAdjustSubtitleDelay(val deltaMs: Int, val showOverlay: Boolean = true) : PlayerEvent()
     data class OnResetSubtitleDelay(val showOverlay: Boolean = true) : PlayerEvent()
     data object OnShowSpeedDialog : PlayerEvent()
+    data object OnShowDiscTitles : PlayerEvent()
+    data class OnSelectDiscTitle(val name: String) : PlayerEvent()
     data object OnShowMoreDialog : PlayerEvent()
     data object OnDismissMoreDialog : PlayerEvent()
     data object OnShowEpisodesPanel : PlayerEvent()
@@ -465,6 +474,7 @@ sealed class PlayerEvent {
 
     // Subtitle style events (for in-player style tab)
     data class OnSetSubtitleBitmapSize(val size: Int) : PlayerEvent()
+    data class OnSetSubtitleAssSize(val size: Int) : PlayerEvent()
     data class OnSetSubtitleSize(val size: Int) : PlayerEvent()
     data class OnSetSubtitleHdrBrightness(val brightness: Int) : PlayerEvent()
     data class OnSetSubtitleTextColor(val color: Int) : PlayerEvent()
@@ -539,4 +549,14 @@ data class StreamInfoData(
     val subtitleSource: String? = null,
     val playerEngine: String? = null,
     val serverPlayback: String? = null
+)
+
+/** A title of a Blu-ray disc: one of its playlists. */
+data class DiscTitle(
+    val name: String,
+    val durationMs: Long,
+    val clipCount: Int,
+    val isFeature: Boolean,
+    val audioLanguages: List<String> = emptyList(),
+    val subtitleLanguages: List<String> = emptyList()
 )

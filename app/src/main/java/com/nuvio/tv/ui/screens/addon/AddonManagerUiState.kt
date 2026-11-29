@@ -1,8 +1,11 @@
 package com.nuvio.tv.ui.screens.addon
 
 import android.graphics.Bitmap
+import com.nuvio.tv.core.usenet.BuiltInUsenetOrder
 import com.nuvio.tv.domain.model.Addon
 import com.nuvio.tv.core.health.AddonHealthLevel
+
+internal const val BUILT_IN_USENET_KEY = "built-in-usenet"
 
 data class AddonManagerUiState(
     val isLoading: Boolean = false,
@@ -10,6 +13,7 @@ data class AddonManagerUiState(
     val installUrl: String = "",
     val installedAddons: List<Addon> = emptyList(),
     val healthByUrl: Map<String, AddonHealthLevel> = emptyMap(),
+    val movingAddonKey: String? = null,
     val error: String? = null,
     val transientMessage: String? = null,
     val transientMessageIsError: Boolean = false,
@@ -18,8 +22,21 @@ data class AddonManagerUiState(
     val qrCodeBitmap: Bitmap? = null,
     val serverUrl: String? = null,
     // Pending change from phone
-    val pendingChange: PendingChangeInfo? = null
-)
+    val pendingChange: PendingChangeInfo? = null,
+    /** Null when built-in Usenet has no provider or indexer yet. */
+    val builtInUsenet: BuiltInUsenetRow? = null,
+    internal val draftUsenetIndex: Int? = null
+) {
+    internal val addonOrderKeys: List<String>
+        get() = installedAddons.mapTo(mutableListOf()) { it.baseUrl }.apply {
+            builtInUsenet?.let { row ->
+                val index = draftUsenetIndex ?: BuiltInUsenetOrder.index(this, row.addonsAbove)
+                add(index, BUILT_IN_USENET_KEY)
+            }
+        }
+}
+
+data class BuiltInUsenetRow(val enabled: Boolean, val addonsAbove: List<String>?, val firstUseAccepted: Boolean)
 
 data class PendingChangeInfo(
     val changeId: String,

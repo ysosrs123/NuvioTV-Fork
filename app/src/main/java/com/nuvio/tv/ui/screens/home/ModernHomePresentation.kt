@@ -380,17 +380,38 @@ internal fun buildModernHomePresentation(
 
 /**
  * Two rows with one key close the app the moment both are laid out (a folder whose sources resolve to the same
- * catalogue). A repeat gets a suffix here, after the build cache, so the list can always be shown.
+ * catalogue), and so do two cards with one key in a row. A repeat gets a suffix here, after the build cache, so
+ * the list can always be shown.
  */
 internal fun withUniqueRowKeys(rows: List<HeroCarouselRow>): List<HeroCarouselRow> {
     val seen = HashMap<String, Int>(rows.size)
-    var repeated = false
+    var changed = false
     val unique = rows.map { row ->
         val earlier = seen.getOrDefault(row.key, 0)
         seen[row.key] = earlier + 1
-        if (earlier == 0) row else row.copy(key = "${row.key}#$earlier").also { repeated = true }
+        val keyed = if (earlier == 0) row else row.copy(key = "${row.key}#$earlier")
+        val items = withUniqueItemKeys(keyed.items.list)
+        val result = if (items === keyed.items.list) keyed else keyed.copy(items = items.asStable())
+        if (result !== row) changed = true
+        result
     }
-    return if (repeated) unique else rows
+    return if (changed) unique else rows
+}
+
+internal fun withUniqueItemKeys(items: List<ModernCarouselItem>): List<ModernCarouselItem> {
+    val seen = HashSet<String>(items.size * 2)
+    if (items.all { seen.add(it.key) }) return items
+    val counts = HashMap<String, Int>(items.size)
+    val taken = items.mapTo(HashSet(items.size * 2)) { it.key }
+    return items.map { item ->
+        val earlier = counts.getOrDefault(item.key, 0)
+        counts[item.key] = earlier + 1
+        if (earlier == 0) return@map item
+        var n = earlier
+        var key = "${item.key}#$n"
+        while (!taken.add(key)) key = "${item.key}#${++n}"
+        item.copy(key = key)
+    }
 }
 
 private fun resolveVisibleHomeRows(input: ModernHomePresentationInput): List<HomeRow> {

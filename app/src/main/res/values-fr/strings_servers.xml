@@ -146,14 +146,14 @@
     <string name="silo_code_waiting">En attente d\'approbation · code valable encore %1$s</string>
     <string name="silo_code_opened">Ouvert sur votre téléphone. Terminez la connexion là-bas.</string>
     <string name="silo_code_denied">La connexion a été refusée ou annulée. Obtenez un nouveau code pour réessayer.</string>
-    <string name="silo_code_unavailable">Ce serveur ne propose pas la connexion avec un code.</string>
+    <string name="silo_code_unavailable">Ce serveur ne propose pas la connexion par code.</string>
     <string name="silo_code_failed">Impossible d\'obtenir un code du serveur.</string>
     <string name="silo_code_qr">Code QR pour se connecter à Silo</string>
     <string name="silo_network_known">Votre serveur reconnaît ce téléviseur via Tailscale.</string>
     <string name="silo_network_continue">Continuer en tant que %1$s</string>
     <string name="silo_network_or_code">Ou connectez-vous avec un code : %1$s sur %2$s</string>
     <string name="silo_signing_in">Connexion…</string>
-    <string name="silo_profiles_title">Qui regarde ?</string>
+    <string name="silo_profiles_title">Qui regarde&#160;?</string>
     <string name="silo_profiles_subtitle">%1$s a plusieurs profils. Nuvio Arc utilise celui que vous choisissez pour la progression, l\'état de visionnage et les rangées de l\'accueil. Vous pourrez le changer plus tard sur la page du serveur.</string>
     <string name="silo_profile_pin">PIN</string>
     <string name="silo_profile_child">Enfant</string>

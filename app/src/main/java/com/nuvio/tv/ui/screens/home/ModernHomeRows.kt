@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
+import com.nuvio.tv.ui.v2.atmosphere.atmosphereFocusDetail
 import com.nuvio.tv.ui.components.OwnFocusEdge
 import com.nuvio.tv.ui.components.focusZIndex
 import com.nuvio.tv.ui.v2.components.nuvioV2Focus
@@ -135,6 +136,7 @@ import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Glow
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import coil3.Image
 import coil3.compose.AsyncImage
 import coil3.imageLoader
 import coil3.memory.MemoryCache
@@ -157,6 +159,7 @@ import com.nuvio.tv.domain.model.isPlaceholder
 import com.nuvio.tv.ui.components.ContinueWatchingCard
 import com.nuvio.tv.ui.components.continueWatchingArtworkWidth
 import com.nuvio.tv.ui.components.continueWatchingImageCacheKey
+import com.nuvio.tv.ui.components.posterTitleStyle
 import com.nuvio.tv.ui.components.continueWatchingImageModel
 import com.nuvio.tv.ui.components.continueWatchingShouldBlur
 import com.nuvio.tv.ui.components.continueWatchingUsesEpisodeThumbnails
@@ -178,7 +181,7 @@ import com.nuvio.tv.ui.components.watchedPosterFade
 import com.nuvio.tv.ui.components.watchedPosterFilter
 import com.nuvio.tv.ui.components.placeholderCardShimmer
 import com.nuvio.tv.ui.components.nuvioCardDepth
-import com.nuvio.tv.ui.components.rememberArtworkBackedFocusGlow
+import com.nuvio.tv.ui.components.rememberDeferredArtworkFocusGlow
 import com.nuvio.tv.ui.components.rememberPlaceholderShimmerOffsetState
 import com.nuvio.tv.ui.components.wideFolderCoverNeedsCrop
 import com.nuvio.tv.LocalSidebarExpanded
@@ -564,6 +567,9 @@ private fun ModernContinueWatchingRowItem(
     var focusEventId by focusEventIdState
     val isCardFocusedState = remember { mutableStateOf(false) }
     var isCardFocused by isCardFocusedState
+    // The poster style carries its title under the artwork, where an edge or splashes would outline the text.
+    val atmosphereStage = com.nuvio.tv.ui.v2.atmosphere.LocalAtmosphereFocusStage.current
+        .takeIf { continueWatchingCardStyle != ContinueWatchingCardStyle.POSTER }
     val latestOnFocused by rememberUpdatedState(onFocused)
     val verticalRowsScrolling = LocalVerticalRowsScrolling.current
     val bringIntoView = remember { BringIntoViewRequester() }
@@ -598,6 +604,7 @@ private fun ModernContinueWatchingRowItem(
         modifier = modifier
             // The focused card draws last, so its gliding ring passes over its neighbours.
             .focusZIndex(isCardFocusedState, 1f)
+            .atmosphereFocusDetail(atmosphereStage, isCardFocusedState)
             .bringIntoViewRequester(bringIntoView)
             .focusRequester(requester)
             .onFocusChanged {
@@ -1435,6 +1442,11 @@ internal fun ModernRowSection(
                             if (Log.isLoggable(ROW_FOCUS_TAG, Log.DEBUG)) {
                                 Log.d(ROW_FOCUS_TAG, "claim row=${row.key} index=$index pending=$pending rowHasFocus=$hasFocus")
                             }
+                            if (pending == index) {
+                                com.nuvio.tv.data.repository.ArcBreadcrumbs.note(
+                                    "home saved card claims global=${row.globalRowIndex} key=${rowKeyTag(row.key)} card=$index rowHasFocus=$hasFocus"
+                                )
+                            }
                             shouldClaimFocus(
                                 isTarget = true,
                                 cardFocused = false,
@@ -1716,6 +1728,7 @@ private fun ModernCarouselCard(
     val effectiveBackdropUrl = frozenBackdropUrl.value?.takeIf { !it.isPlaceholder() }
     // Read only in placement, drawing, animations and small child scopes: a focus change does not recompose the card.
     val focusedState = remember { mutableStateOf(false) }
+    val atmosphereStage = com.nuvio.tv.ui.v2.atmosphere.LocalAtmosphereFocusStage.current
     val payload = item.payload as? ModernPayload.CollectionFolder
     val isCollectionFolder = item.payload is ModernPayload.CollectionFolder
     val effectiveIgnoreLandscapePoster = alwaysShowLandscapeClearlogo
@@ -1875,10 +1888,16 @@ private fun ModernCarouselCard(
     val isFastScrollingState = LocalFastScrollActive.current
     val focusChromeHidden = remember(isFastScrollingState) { { isFastScrollingState.value } }
     val ownFocusEdge = rowOwnFocusEdge(focusedState, cardShape)
+    val loadedCover = if (payload != null && !isV2 && payload.focusGlowEnabled) {
+        remember(imageModel) { mutableStateOf<Image?>(null) }
+    } else {
+        null
+    }
     val cardFocusGlow = when {
         isV2 -> Glow.None
-        payload != null -> rememberArtworkBackedFocusGlow(
-            imageUrl = imageUrl,
+        payload != null -> rememberDeferredArtworkFocusGlow(
+            cover = { loadedCover?.value },
+            isFocused = { focusedState.value },
             fallbackSeed = "${item.title}:${payload.collectionTitle}",
             enabled = payload.focusGlowEnabled
         )
@@ -1890,6 +1909,8 @@ private fun ModernCarouselCard(
     val cardDescription = remember(item.title, item.cornerLabel) {
         listOfNotNull(item.title.takeIf { it.isNotBlank() }, item.cornerLabel?.takeIf { it.isNotBlank() }).joinToString(", ")
     }
+    val titleSmall = MaterialTheme.typography.titleSmall
+    val labelTitleStyle = remember(titleSmall) { titleSmall.posterTitleStyle() }
 
     Column(
         modifier = modifier
@@ -1923,6 +1944,7 @@ private fun ModernCarouselCard(
                 // One description per card: the artwork, badges and overlays inside are not read one by one.
                 .semantics { contentDescription = cardDescription }
                 .rowFocusRing(focusedState, cardShape)
+                .atmosphereFocusDetail(atmosphereStage, focusedState)
                 .focusRequester(focusRequester)
                 .onFocusChanged {
                     focusedState.value = it.isFocused
@@ -2047,6 +2069,7 @@ private fun ModernCarouselCard(
                                     if (canFitPortraitArtwork) {
                                         portraitArtwork.onLoaded(it.result.image.width, it.result.image.height)
                                     }
+                                    loadedCover?.value = it.result.image
                                     if (payload != null) {
                                         cropFolderCover = wideFolderCoverNeedsCrop(
                                             payload.posterShape,
@@ -2200,7 +2223,7 @@ private fun ModernCarouselCard(
             }
         }
 
-        if (showLabels && !isBackdropExpanded && item.title.isNotBlank() && payload?.scoutMix == null) {
+        if (showLabels && item.title.isNotBlank() && payload?.scoutMix == null) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -2208,7 +2231,7 @@ private fun ModernCarouselCard(
             ) {
                 Text(
                     text = item.title,
-                    style = titleStyle.copy(
+                    style = labelTitleStyle.copy(
                         textDirection = item.title.contentTextDirection()
                     ),
                     color = NuvioTheme.colors.TextPrimary,
@@ -2219,7 +2242,7 @@ private fun ModernCarouselCard(
                     Spacer(modifier = Modifier.height(NuvioTheme.spacing.xxs))
                     Text(
                         text = subtitle,
-                        style = MaterialTheme.typography.labelMedium.copy(
+                        style = MaterialTheme.typography.labelSmall.copy(
                             textDirection = subtitle.contentTextDirection()
                         ),
                         color = NuvioTheme.colors.TextSecondary,

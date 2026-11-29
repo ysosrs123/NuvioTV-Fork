@@ -4,12 +4,21 @@ import android.text.SpannableStringBuilder
 import android.text.Spanned
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.text.Cue
+import java.util.concurrent.ConcurrentHashMap
 import com.nuvio.tv.ui.util.LANGUAGE_OVERRIDES
 import com.nuvio.tv.ui.util.LANGUAGE_WHITESPACE_RUN
 import com.nuvio.tv.ui.util.resolveLanguageNameAlias
 
 internal object PlayerSubtitleUtils {
+    private const val NORMALIZED_LANGUAGE_CACHE_LIMIT = 2_000
+    private val normalizedLanguageCache = ConcurrentHashMap<String, String>()
     fun normalizeLanguageCode(lang: String): String {
+        normalizedLanguageCache[lang]?.let { return it }
+        if (normalizedLanguageCache.size >= NORMALIZED_LANGUAGE_CACHE_LIMIT) normalizedLanguageCache.clear()
+        return computeNormalizedLanguageCode(lang).also { normalizedLanguageCache[lang] = it }
+    }
+
+    private fun computeNormalizedLanguageCode(lang: String): String {
         val code = lang.trim().lowercase()
         if (code.isBlank()) return ""
 

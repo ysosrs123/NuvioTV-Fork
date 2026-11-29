@@ -14,6 +14,12 @@ import com.nuvio.tv.domain.model.pluginBingeGroup
 import com.nuvio.tv.core.plugin.resolvePluginSeasonEpisode
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.core.tmdb.TmdbService
+import com.nuvio.tv.core.usenet.BuiltInUsenetService
+import com.nuvio.tv.core.usenet.UnplayableReleases
+import com.nuvio.tv.core.usenet.UsenetSearchTracker
+import com.nuvio.tv.core.usenet.UsenetSourceConfiguration
+import com.nuvio.tv.core.usenet.UsenetSourceSettings
+import com.nuvio.tv.core.usenet.UsenetPreferenceFilter
 import com.nuvio.tv.data.local.DebridSettingsDataStore
 import com.nuvio.tv.data.local.PlayerSettings
 import com.nuvio.tv.data.local.PlayerSettingsDataStore
@@ -49,6 +55,7 @@ import com.nuvio.tv.core.health.HealthOutcome
 import com.nuvio.tv.core.util.canonicalizeAddonUrl
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
@@ -58,15 +65,19 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.transformLatest
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import java.net.URLEncoder
 import java.security.MessageDigest
 import javax.inject.Inject
@@ -80,6 +91,8 @@ private const val PLUGIN_ICON_SIZE = "128"
 
 /** Queued once the add-on and server jobs are all done; compared by identity, never shown. */
 private val OTHER_SOURCES_DONE = AddonStreams(addonName = "", addonLogo = null, streams = emptyList())
+/** Queued once the built-in Usenet search is done, with or without results; never shown. */
+private val USENET_DONE = AddonStreams(addonName = "", addonLogo = null, streams = emptyList())
 
 class StreamRepositoryImpl @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -92,6 +105,8 @@ class StreamRepositoryImpl @Inject constructor(
     private val debridStreamPresentation: DebridStreamPresentation,
     private val localDebridAvailabilityService: LocalDebridAvailabilityService,
     private val healthStore: AddonHealthStore,
+    private val usenetSourceSettings: UsenetSourceSettings,
+    private val builtInUsenetService: dagger.Lazy<BuiltInUsenetService>,
     private val serverStreams: ServerStreams,
     private val playerSettingsDataStore: PlayerSettingsDataStore
 ) : StreamRepository {
@@ -171,6 +186,11 @@ class StreamRepositoryImpl @Inject constructor(
     override fun sourcesAnsweredExceptPlugins(type: String, videoId: String, season: Int?, episode: Int?): Boolean =
         pluginSearchKey(type, videoId, season, episode) in sourcesAnsweredExceptPlugins
 
+    private val usenetSearches = UsenetSearchTracker(android.os.SystemClock::elapsedRealtime)
+
+    override fun builtInUsenetAnswered(type: String, videoId: String, season: Int?, episode: Int?, sinceElapsedMs: Long): Boolean =
+        usenetSearches.answeredSince(pluginSearchKey(type, videoId, season, episode), sinceElapsedMs)
+
     private enum class StreamFailureKind {
         MISSING,
         REQUEST_FAILED
@@ -189,7 +209,8 @@ class StreamRepositoryImpl @Inject constructor(
         val enabledScrapers: List<ScraperInfo>,
         val groupPluginsByRepository: Boolean,
         val pluginRepositories: List<PluginRepository>,
-        val debridSettings: DebridSettings
+        val debridSettings: DebridSettings,
+        val usenetSources: UsenetSourceConfiguration
     )
 
     override fun getStreamsFromAllAddons(
@@ -200,7 +221,8 @@ class StreamRepositoryImpl @Inject constructor(
         forceRefresh: Boolean,
         priorityBingeGroup: String?,
         preferredPluginOnly: Boolean,
-        continuePluginOnly: Boolean
+        continuePluginOnly: Boolean,
+        contentId: String?
     ): Flow<NetworkResult<List<AddonStreams>>> = flow {
         val sourceConfiguration = captureSourceConfiguration()
         val isNativeServerRequest = serverStreams.isNativeRequest(videoId)
@@ -225,8 +247,9 @@ class StreamRepositoryImpl @Inject constructor(
                     videoId = videoId,
                     season = season,
                     episode = episode,
-                    addons = if (isNativeServerRequest) emptyList() else sourceConfiguration.addons,
+                    addons = sourceConfiguration.addons,
                     debridSettings = sourceConfiguration.debridSettings,
+                    usenetSources = if (isNativeServerRequest) UsenetSourceConfiguration() else sourceConfiguration.usenetSources,
                     hasCompatiblePlugins = !isNativeServerRequest &&
                         sourceConfiguration.pluginsEnabled &&
                         sourceConfiguration.enabledScrapers.any { scraper -> scraper.supportsType(type) },
@@ -237,11 +260,26 @@ class StreamRepositoryImpl @Inject constructor(
                     },
                     priorityBingeGroup = priorityBingeGroup,
                     preferredPluginOnly = preferredPluginOnly,
-                    continuePluginOnly = continuePluginOnly
+                    continuePluginOnly = continuePluginOnly,
+                    contentId = contentId,
+                    resolveAddonVideoId = serverAddonIdLookup(isNativeServerRequest, type, videoId, season, episode)
                 )
-            }
+            }.withUsenetOutcomes(sourceConfiguration.usenetSources)
         )
     }.withoutHiddenFormats()
+
+    // Cached results predate releases tried since: label and arrange them on every delivery.
+    private fun Flow<NetworkResult<List<AddonStreams>>>.withUsenetOutcomes(
+        usenetSources: UsenetSourceConfiguration
+    ): Flow<NetworkResult<List<AddonStreams>>> {
+        if (!usenetSources.ready) return this
+        return map { result ->
+            if (result !is NetworkResult.Success) result
+            else NetworkResult.Success(BuiltInUsenetService.arrangeOutcomes(result.data, unplayable::contains, unplayable::played,
+                usenetSources.availableFirst, unplayable::sibling))
+        // Each release is looked up by several digests: kept off the thread that draws the list.
+        }.flowOn(Dispatchers.Default)
+    }
 
     private suspend fun hiddenFormatRules(): Map<FormatFamily, StreamAction> = try {
         FormatCheckStore.rules(context).first()
@@ -272,24 +310,52 @@ class StreamRepositoryImpl @Inject constructor(
         val isNativeServerRequest = serverStreams.isNativeRequest(videoId)
         emitAll(fetchStreamsFromAllSources(
             type, videoId, season, episode,
-            if (isNativeServerRequest) emptyList() else config.addons,
+            config.addons,
             config.debridSettings,
+            UsenetSourceConfiguration(),
             !isNativeServerRequest && config.pluginsEnabled && config.enabledScrapers.any { it.supportsType(type) },
             serverStreams.sources(type, videoId, season, episode),
             priorityBingeGroup = null,
             preferredPluginOnly = false,
-            continuePluginOnly = false
+            continuePluginOnly = false,
+            resolveAddonVideoId = serverAddonIdLookup(isNativeServerRequest, type, videoId, season, episode)
         ))
     }.withoutHiddenFormats()
 
+    private val unplayable by lazy { UnplayableReleases.get(context) }
+
+    init {
+        // A prefetch never searches the indexers; a list reused from one gets their results when it is opened.
+        if (usenetSourceSettings.available) {
+            com.nuvio.tv.core.stream.StreamPrefetchCache.playOnlySources = ::builtInUsenetStreams
+        }
+    }
+
+    private fun builtInUsenetStreams(
+        type: String, videoId: String, season: Int?, episode: Int?, contentId: String?
+    ): Flow<AddonStreams> = flow {
+        val sources = captureSourceConfiguration().usenetSources
+        if (!sources.ready || serverStreams.isNativeRequest(videoId)) return@flow
+        val key = pluginSearchKey(type, videoId, season, episode)
+        usenetSearches.started(key)
+        try {
+            builtInUsenetService.get().search(sources, type, videoId, season, episode, contentId).collect { result ->
+                result.group?.let { emit(keptPerSource(it)) }
+            }
+        } finally {
+            usenetSearches.ended(key)
+        }
+    }.flowOn(Dispatchers.IO)
     override suspend fun getCachedStreamsFromAllAddons(
         type: String,
         videoId: String,
         season: Int?,
         episode: Int?
-    ): List<AddonStreams>? = streamSearchSessions.peek(
-        buildStreamSearchRequestKey(captureSourceConfiguration(), type, videoId, season, episode)
-    )?.let { FormatCheckStreamRules.withoutHidden(it, hiddenFormatRules()) }
+    ): List<AddonStreams>? = withContext(Dispatchers.Default) {
+        streamSearchSessions.peek(
+            buildStreamSearchRequestKey(captureSourceConfiguration(), type, videoId, season, episode)
+        )?.let { FormatCheckStreamRules.withoutHidden(it, hiddenFormatRules()) }
+    }
 
     private fun buildStreamSearchRequestKey(
         sourceConfiguration: StreamSourceConfigurationSnapshot,
@@ -315,6 +381,7 @@ class StreamRepositoryImpl @Inject constructor(
             debridPresentationConfiguration = sourceConfiguration.debridSettings
                 .withoutRawCredentials()
                 .toString(),
+            usenetConfiguration = Json.encodeToString(sourceConfiguration.usenetSources).sha256(),
             serverRevision = serverStreams.revision
         ),
         searchMode = when {
@@ -332,6 +399,16 @@ class StreamRepositoryImpl @Inject constructor(
         }
     )
 
+    /** For a title opened from a server, the lookup of the id add-ons know it by; they wait for it, the server does not. */
+    private fun serverAddonIdLookup(
+        isNativeServerRequest: Boolean,
+        type: String,
+        videoId: String,
+        season: Int?,
+        episode: Int?
+    ): (suspend () -> String?)? =
+        if (isNativeServerRequest) ({ serverStreams.addonVideoId(type, videoId, season, episode) }) else null
+
     private suspend fun captureSourceConfiguration(): StreamSourceConfigurationSnapshot {
         while (true) {
             val profileId = profileManager.activeProfileId.value
@@ -341,6 +418,13 @@ class StreamRepositoryImpl @Inject constructor(
             val groupPluginsByRepository = pluginsEnabled && pluginManager.groupStreamsByRepository.first()
             val pluginRepositories = if (groupPluginsByRepository) pluginManager.repositories.first() else emptyList()
             val debridSettings = debridSettingsDataStore.settings.first()
+            // Reading the sources decrypts them with the keystore: keep it off the collector's thread.
+            val usenetSources = if (usenetSourceSettings.available) {
+                withContext(Dispatchers.IO) { runCatching { usenetSourceSettings.read(profileId) } }
+                    .getOrDefault(UsenetSourceConfiguration())
+            } else {
+                UsenetSourceConfiguration()
+            }
 
             if (profileManager.activeProfileId.value != profileId) continue
 
@@ -351,7 +435,8 @@ class StreamRepositoryImpl @Inject constructor(
                 enabledScrapers = enabledScrapers,
                 groupPluginsByRepository = groupPluginsByRepository,
                 pluginRepositories = pluginRepositories,
-                debridSettings = debridSettings
+                debridSettings = debridSettings,
+                usenetSources = usenetSources
             )
         }
     }
@@ -364,11 +449,14 @@ class StreamRepositoryImpl @Inject constructor(
         episode: Int?,
         addons: List<Addon>,
         debridSettings: DebridSettings,
+        usenetSources: UsenetSourceConfiguration,
         hasCompatiblePlugins: Boolean,
         serverSources: List<ServerStreamSource>,
         priorityBingeGroup: String?,
         preferredPluginOnly: Boolean,
-        continuePluginOnly: Boolean
+        continuePluginOnly: Boolean,
+        contentId: String? = null,
+        resolveAddonVideoId: (suspend () -> String?)? = null
     ): Flow<NetworkResult<List<AddonStreams>>> = flow {
         emit(NetworkResult.Loading)
         // Timing: whole-scrape wall time. Grep anchor: SCRAPE_TOTAL.
@@ -382,15 +470,14 @@ class StreamRepositoryImpl @Inject constructor(
         try {
             // A series started from a plugin keeps the next episode on that plugin.
             // Addon and server results are what the prefetch was selecting instead.
-            val streamAddons = if (continuePluginOnly) {
-                emptyList()
-            } else {
-                addons.filter { addon ->
+            val streamAddons = when {
+                continuePluginOnly -> emptyList()
+                resolveAddonVideoId != null -> addons
+                else -> addons.filter { addon ->
                     addon.supportsStreamResource(type, videoId)
                 }
             }
-
-            val attemptedAddonNames = streamAddons.map { it.displayName } + serverSources.map { it.name }
+            val skippedAddonNames = java.util.Collections.synchronizedSet(mutableSetOf<String>())
             val attemptedFailures = java.util.Collections.synchronizedList(
                 mutableListOf<StreamAttemptFailure>()
             )
@@ -403,9 +490,10 @@ class StreamRepositoryImpl @Inject constructor(
                 val resultChannel = Channel<AddonStreams>(Channel.UNLIMITED)
                 
                 // Track number of pending jobs
-                val totalJobs = streamAddons.size + 1 + serverSources.size
+                val totalJobs = streamAddons.size + 2 + serverSources.size
                 val completedJobs = java.util.concurrent.atomic.AtomicInteger(0)
-                val otherJobs = streamAddons.size + serverSources.size
+                val searchesUsenet = usenetSources.ready
+                val otherJobs = streamAddons.size + serverSources.size + if (searchesUsenet) 1 else 0
                 val otherJobsDone = java.util.concurrent.atomic.AtomicInteger(0)
                 val marksOthersDone = hasCompatiblePlugins && !continuePluginOnly
                 // The marker goes in before the count, so the channel is still open and it queues behind the last result.
@@ -419,9 +507,55 @@ class StreamRepositoryImpl @Inject constructor(
                 }
                 if (otherJobs == 0 && marksOthersDone) resultChannel.trySend(OTHER_SOURCES_DONE)
 
+                launch {
+                    var counted = false
+                    try {
+                        if (!searchesUsenet) return@launch
+                        usenetSearches.started(searchKey)
+                        counted = true
+                        builtInUsenetService.get().search(usenetSources, type, videoId, season, episode, contentId).collect { result ->
+                            result.group?.let { resultChannel.send(it) }
+                            result.failure?.let {
+                                attemptedFailures += StreamAttemptFailure(BuiltInUsenetService.GROUP_NAME,
+                                    StreamFailureKind.REQUEST_FAILED, it)
+                            }
+                        }
+                    } catch (e: Exception) {
+                        // Like addon jobs: a failure here must not cancel the sibling searches.
+                        if (e is CancellationException) throw e
+                        Log.e(TAG, "Built-in Usenet search failed: ${e.javaClass.simpleName}")
+                        attemptedFailures += StreamAttemptFailure(BuiltInUsenetService.GROUP_NAME,
+                            StreamFailureKind.REQUEST_FAILED,
+                            context.getString(com.nuvio.tv.R.string.stream_error_detail_addon_request_failed))
+                    } finally {
+                        if (counted) usenetSearches.ended(searchKey)
+                        if (searchesUsenet) {
+                            resultChannel.trySend(USENET_DONE)
+                        }
+                        finishJob(otherSource = searchesUsenet)
+                    }
+                }
+
+                val serverAddonId = resolveAddonVideoId?.takeIf { streamAddons.isNotEmpty() }?.let { lookup -> async { lookup() } }
+
                 // Launch addon jobs
                 streamAddons.forEach { addon ->
                     launch {
+                        val addonVideoId = try {
+                            if (serverAddonId == null) {
+                                videoId
+                            } else {
+                                serverAddonId.await()?.takeIf { addon.supportsStreamResource(type, it) }
+                            }
+                        } catch (e: Throwable) {
+                            finishJob(otherSource = true)
+                            throw e
+                        }
+                        if (addonVideoId == null) {
+                            skippedAddonNames += addon.displayName
+                            finishJob(otherSource = true)
+                            return@launch
+                        }
                         // Timing: per-addon wall time, from job launch to
                         // completion, timeout, error or cancellation. Grep anchor:
                         // ADDON_MS. Logged in the finally so every exit path,
@@ -431,7 +565,7 @@ class StreamRepositoryImpl @Inject constructor(
                         var addonStreamCount = 0
                         try {
                           withTimeout(addonTimeoutMs) {
-                            val streamsResult = fetchStreamsFromAddon(addon, type, videoId, addonTimeoutMs)
+                            val streamsResult = fetchStreamsFromAddon(addon, type, addonVideoId, addonTimeoutMs)
                             when (streamsResult) {
                                 is NetworkResult.Success -> {
                                     if (streamsResult.data.isNotEmpty()) {
@@ -451,7 +585,7 @@ class StreamRepositoryImpl @Inject constructor(
                                         // Stream endpoint returned empty - try inline
                                         // streams from meta response as fallback.
                                         val inlineStreams = fetchInlineStreamsFromMeta(
-                                            addon, type, videoId
+                                            addon, type, addonVideoId
                                         )
                                         if (inlineStreams.isNotEmpty()) {
                                             addonOutcome = "ok_inline"
@@ -659,8 +793,9 @@ class StreamRepositoryImpl @Inject constructor(
                     }
                     val othersDone = batch.removeAll { it === OTHER_SOURCES_DONE }
                     if (othersDone) sourcesAnsweredExceptPlugins += searchKey
+                    val usenetDone = batch.removeAll { it === USENET_DONE }
                     if (batch.isEmpty()) {
-                        if (othersDone && accumulatedResults.isNotEmpty()) {
+                        if ((othersDone || usenetDone) && accumulatedResults.isNotEmpty()) {
                             emit(NetworkResult.Success(accumulatedResults.toList()))
                         }
                         continue
@@ -700,7 +835,9 @@ class StreamRepositoryImpl @Inject constructor(
                 val errorMessage = buildAggregateFailureMessage(
                     type = type,
                     id = videoId,
-                    attemptedAddonNames = attemptedAddonNames,
+                    attemptedAddonNames = streamAddons.map { it.displayName }.filterNot { it in skippedAddonNames } +
+                        serverSources.map { it.name } +
+                        if (usenetSources.ready) listOf(BuiltInUsenetService.GROUP_NAME) else emptyList(),
                     failures = attemptedFailures.toList()
                 )
                 if (errorMessage != null) {
@@ -725,12 +862,10 @@ class StreamRepositoryImpl @Inject constructor(
         groupPluginsByRepository: Boolean,
         pluginRepositories: List<PluginRepository>,
         debridPresentationConfiguration: String,
+        usenetConfiguration: String,
         serverRevision: Int
     ): String = buildString {
-        append("addons:")
-        addons.forEach { addon ->
-            append("|addon:").append(addon)
-        }
+        append("addons:").append(addonsKeyPart(addons))
         append("plugins:").append(pluginsEnabled)
         append("|grouped:").append(groupPluginsByRepository)
         enabledScrapers.forEach { scraper ->
@@ -742,6 +877,7 @@ class StreamRepositoryImpl @Inject constructor(
             }
         }
         append("|debrid:").append(debridPresentationConfiguration)
+        append("|usenet:").append(usenetConfiguration)
         append("|servers:").append(serverRevision)
     }.sha256()
 
@@ -750,6 +886,15 @@ class StreamRepositoryImpl @Inject constructor(
         premiumizeApiKey = premiumizeApiKey.sha256(),
         realDebridApiKey = realDebridApiKey.sha256()
     )
+
+    @Volatile private var addonsKeyMemo: Pair<List<Addon>, String>? = null
+
+    private fun addonsKeyPart(addons: List<Addon>): String {
+        addonsKeyMemo?.let { (list, key) ->
+            if (list.size == addons.size && list.indices.all { list[it] === addons[it] }) return key
+        }
+        return addons.joinToString("") { "|addon:" + streamSourceKeyPart(it) }.also { addonsKeyMemo = addons to it }
+    }
 
     private fun String.sha256(): String =
         MessageDigest.getInstance("SHA-256")
@@ -809,7 +954,11 @@ class StreamRepositoryImpl @Inject constructor(
         if (existingIndex >= 0) {
             val existing = accumulatedResults[existingIndex]
             val merged = existing.copy(
-                streams = mergeStreams(existing.streams + existing.thumbnailCopyStreams, result.streams)
+                streams = if (result.addonName == BuiltInUsenetService.GROUP_NAME && result.streams.all { it.isUsenet() }) {
+                    result.streams
+                } else {
+                    mergeStreams(existing.streams + existing.thumbnailCopyStreams, result.streams)
+                }
             )
             accumulatedResults[existingIndex] = keptPerSource(presentStreams(merged, debridSettings))
         } else {
@@ -824,11 +973,13 @@ class StreamRepositoryImpl @Inject constructor(
     }
 
     private fun presentStreams(result: AddonStreams, debridSettings: DebridSettings): AddonStreams {
+        val group = if (result.addonName != BuiltInUsenetService.GROUP_NAME) result
+            else result.copy(streams = UsenetPreferenceFilter.kept(result.streams, debridSettings.streamPreferences))
         return debridStreamPresentation.apply(
-            groups = listOf(result),
+            groups = listOf(group),
             settings = debridSettings,
             includeBadgeMatches = false
-        ).firstOrNull() ?: result
+        ).firstOrNull() ?: group
     }
 
     private fun mergeStreams(existing: List<Stream>, incoming: List<Stream>): List<Stream> {
@@ -991,7 +1142,8 @@ class StreamRepositoryImpl @Inject constructor(
                 countryWhitelist = null,
                 proxyHeaders = headers?.let { ProxyHeaders(request = it, response = null) },
                 audioDelayMs = audioDelayMs,
-                audioDelayLanguage = audioDelayLanguage
+                audioDelayLanguage = audioDelayLanguage,
+                clearKeys = clearKeys
             ),
             infoHash = infoHash,
             fileIdx = null,
@@ -999,7 +1151,8 @@ class StreamRepositoryImpl @Inject constructor(
             externalUrl = null,
             quality = quality,
             qualityValue = parseQualityValue(quality),
-            subtitles = subtitles
+            subtitles = subtitles,
+            declaredType = type
         )
     }
 
@@ -1074,7 +1227,7 @@ class StreamRepositoryImpl @Inject constructor(
         return when (val result = safeAddonApiCall(context, timeoutMs) { api.getStreams(streamUrl) }) {
             is NetworkResult.Success -> {
                 val streams = result.data.streams?.map { 
-                    it.toDomain(resolvedAddonName, addonLogo) 
+                    it.toDomain(resolvedAddonName, addonLogo).withoutEngineOnlyFields(usenetSourceSettings.available) 
                 } ?: emptyList()
                 Log.d(TAG, "Streams success addon=$resolvedAddonName count=${streams.size} url=${streamUrl.redactLinksForLog()}")
                 NetworkResult.Success(streams)
@@ -1140,7 +1293,7 @@ class StreamRepositoryImpl @Inject constructor(
                     val metaDto = result.data.meta ?: return emptyList()
                     val matchingVideo = metaDto.videos?.firstOrNull { it.id == videoId }
                     val streams = matchingVideo?.streams
-                        ?.mapNotNull { it.toDomain(addon.displayName, addon.logo) }
+                        ?.mapNotNull { it.toDomain(addon.displayName, addon.logo).withoutEngineOnlyFields(usenetSourceSettings.available) }
                         ?: emptyList()
                     Log.d(TAG, "Inline streams from meta: addon=${addon.displayName} videoId=$videoId found=${streams.size}")
                     streams
@@ -1238,3 +1391,16 @@ internal fun <T> capStreamsPerSource(streams: List<T>, limit: Int = MAX_STREAMS_
     if (streams.size > limit) streams.subList(0, limit).toList() else streams
 
 private const val CONTINUE_PLUGIN_SEARCH_MODE = "continuePluginOnly"
+
+/** Only what changes an add-on's stream answers; catalogues and their filter options are left out. */
+internal fun streamSourceKeyPart(addon: Addon): String = buildString {
+    append(addon.id).append('|').append(addon.baseUrl).append('|').append(addon.version)
+    append('|').append(addon.configVersion).append('|').append(addon.name).append('|').append(addon.displayName)
+    append('|').append(addon.logo)
+    append('|').append(addon.rawTypes.joinToString(","))
+    append('|').append(addon.idPrefixes.joinToString(","))
+    addon.resources.forEach { resource ->
+        append("|r:").append(resource.name).append(':').append(resource.types.joinToString(","))
+            .append(':').append(resource.idPrefixes?.joinToString(",").orEmpty())
+    }
+}

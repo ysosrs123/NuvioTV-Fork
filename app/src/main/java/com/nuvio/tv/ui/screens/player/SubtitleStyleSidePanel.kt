@@ -86,18 +86,29 @@ internal fun SubtitleStyleSidePanel(
     isEditingHdrStyle: Boolean = false
 ) {
     var showFontPicker by remember { mutableStateOf(false) }
-    val displayedSize = if (bitmapTrack) subtitleStyle.bitmapSize else subtitleStyle.size
-    fun sizeEvent(size: Int): PlayerEvent = if (bitmapTrack) PlayerEvent.OnSetSubtitleBitmapSize(size) else PlayerEvent.OnSetSubtitleSize(size)
+    // A styled track keeps its own font and colours; only its own size applies to it.
+    val assTrack = isStyleDisabledByLibass && !bitmapTrack
+    val displayedSize = when {
+        bitmapTrack -> subtitleStyle.bitmapSize
+        assTrack -> subtitleStyle.assSize
+        else -> subtitleStyle.size
+    }
+    fun sizeEvent(size: Int): PlayerEvent = when {
+        bitmapTrack -> PlayerEvent.OnSetSubtitleBitmapSize(size)
+        assTrack -> PlayerEvent.OnSetSubtitleAssSize(size)
+        else -> PlayerEvent.OnSetSubtitleSize(size)
+    }
     val firstItemFocusRequester = remember { FocusRequester() }
     val dispatchStyleEvent: (PlayerEvent) -> Unit = { event ->
         if (!isStyleDisabledByLibass) {
             onEvent(event)
         }
     }
-    val contentModifier = if (isStyleDisabledByLibass) Modifier.alpha(0.35f) else Modifier
+    val contentModifier = if (isStyleDisabledByLibass && !assTrack) Modifier.alpha(0.35f) else Modifier
+    val assDim = if (assTrack) Modifier.alpha(0.35f) else Modifier
 
     LaunchedEffect(Unit) {
-        if (!isStyleDisabledByLibass) {
+        if (!isStyleDisabledByLibass || assTrack) {
             kotlinx.coroutines.delay(100)
             try {
                 firstItemFocusRequester.requestFocus()
@@ -112,7 +123,7 @@ internal fun SubtitleStyleSidePanel(
             .height(if (isEditingHdrStyle && !bitmapTrack) 440.dp else 330.dp)
             .clip(RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp))
             .background(Color(0xFF101010))
-            .then(if (isStyleDisabledByLibass) Modifier.focusProperties { canFocus = false } else Modifier)
+            .then(if (isStyleDisabledByLibass && !assTrack) Modifier.focusProperties { canFocus = false } else Modifier)
             .padding(start = NuvioTheme.spacing.lg, end = NuvioTheme.spacing.lg, top = 22.dp, bottom = 10.dp)
     ) {
         Box(
@@ -132,7 +143,7 @@ internal fun SubtitleStyleSidePanel(
                 Spacer(modifier = Modifier.weight(1f))
                 Card(
                     onClick = { onEvent(PlayerEvent.OnResetSubtitleDefaults) },
-                    modifier = contentModifier,
+                    modifier = contentModifier.then(assDim),
                     colors = CardDefaults.colors(
                         containerColor = Color.White.copy(alpha = 0.1f),
                         focusedContainerColor = Color.White.copy(alpha = 0.2f)
@@ -153,6 +164,7 @@ internal fun SubtitleStyleSidePanel(
             stringResource(if (bitmapScaleAvailable) R.string.subtitle_bitmap_style_note else R.string.subtitle_bitmap_mpv_note),
             color = Color.White.copy(alpha = .7f)
         )
+        if (assTrack) Text(stringResource(R.string.subtitle_ass_style_note), color = Color.White.copy(alpha = .7f))
         Spacer(modifier = Modifier.height(6.dp))
 
         Row(
@@ -164,7 +176,13 @@ internal fun SubtitleStyleSidePanel(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)) {
                 SubtitleStyleSection(
-                    title = stringResource(if (bitmapTrack) R.string.subtitle_style_image_size else R.string.subtitle_style_font_size),
+                    title = stringResource(
+                        when {
+                            bitmapTrack -> R.string.subtitle_style_image_size
+                            assTrack -> R.string.subtitle_style_ass_size
+                            else -> R.string.subtitle_style_font_size
+                        }
+                    ),
                     modifier = Modifier
                         .width(StyleCardWidth)
                         .height(StyleCardHeight)
@@ -187,7 +205,7 @@ internal fun SubtitleStyleSidePanel(
                 if (!bitmapTrack) {
                     SubtitleStyleSection(
                         title = stringResource(R.string.subtitle_font_and_weight),
-                        modifier = Modifier
+                        modifier = assDim
                             .width(StyleCardWidth)
                             .height(StyleCardHeight + 32.dp)
                     ) {
@@ -211,7 +229,7 @@ internal fun SubtitleStyleSidePanel(
                             stringResource(R.string.subtitle_style_text_color)
                         },
                         centerContent = false,
-                        modifier = Modifier
+                        modifier = assDim
                             .width(StyleCardWidth)
                             .height(140.dp)
                     ) {
@@ -260,7 +278,7 @@ internal fun SubtitleStyleSidePanel(
                     SubtitleStyleSection(
                         title = stringResource(R.string.subtitle_style_outline),
                         centerContent = false,
-                        modifier = Modifier
+                        modifier = assDim
                             .width(StyleCardWidth)
                             .height(StyleCardHeight)
                     ) {
@@ -293,7 +311,7 @@ internal fun SubtitleStyleSidePanel(
                     SubtitleStyleSection(
                         title = stringResource(R.string.subtitle_shadow),
                         centerContent = false,
-                        modifier = Modifier
+                        modifier = assDim
                             .width(StyleCardWidth)
                             .height(196.dp)
                     ) {
@@ -341,7 +359,7 @@ internal fun SubtitleStyleSidePanel(
                 }
                 SubtitleStyleSection(
                     title = stringResource(R.string.subtitle_style_bottom_offset),
-                    modifier = Modifier
+                    modifier = assDim
                         .width(StyleCardWidth)
                         .height(StyleCardHeight)
                 ) {
@@ -362,7 +380,7 @@ internal fun SubtitleStyleSidePanel(
                 if (isEditingHdrStyle && !bitmapTrack) {
                     SubtitleStyleSection(
                         title = stringResource(R.string.subtitle_style_brightness_hdr),
-                        modifier = Modifier
+                        modifier = assDim
                             .width(StyleCardWidth)
                             .height(StyleCardHeight)
                     ) {

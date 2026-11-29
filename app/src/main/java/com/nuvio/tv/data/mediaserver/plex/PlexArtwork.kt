@@ -34,6 +34,9 @@ object PlexArtworkLink {
         return "$url#$MARK${URLEncoder.encode(connectionId, "UTF-8")}"
     }
 
+    /** True for a link that only works through the app's image loader, which adds the token. */
+    fun needsToken(url: String?): Boolean = url?.contains("#$MARK") == true
+
     fun connectionId(url: HttpUrl): String? {
         val value = url.encodedFragment?.split('&')?.firstOrNull { it.startsWith(MARK) }?.removePrefix(MARK) ?: return null
         return runCatching { URLDecoder.decode(value, "UTF-8") }.getOrNull()?.takeIf { it.isNotBlank() }
@@ -58,21 +61,30 @@ class PlexArtworkSigner internal constructor(private val access: (String) -> Ple
     fun access(connectionId: String): PlexArtworkAccess? = access.invoke(connectionId)
 }
 
-/** Signs marked Plex artwork links, and points them at the address the server is reached at now. */
+/** Points marked Plex artwork links at the address the server is reached at now. */
 class PlexArtworkInterceptor(private val signer: () -> PlexArtworkSigner?) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
         val connectionId = PlexArtworkLink.connectionId(request.url) ?: return chain.proceed(request)
         val access = signer()?.access(connectionId) ?: return chain.proceed(request)
         val url = moved(request.url, access.address)
-        val server = access.address.toHttpUrlOrNull() ?: return chain.proceed(request)
-        if (url.scheme != server.scheme || url.host != server.host || url.port != server.port) return chain.proceed(request)
-        return chain.proceed(
-            request.newBuilder()
-                .url(url)
-                .header(PlexAccountClient.TOKEN_HEADER, access.token)
-                .build()
-        )
+        return chain.proceed(if (url == request.url) request else request.newBuilder().url(url).build())
+    }
+
+    /**
+     * Adds the token as a network interceptor, so it goes out only on the request to the connection's own server.
+     * A redirect is a new request without the link's mark and is never signed.
+     */
+    class Token(private val signer: () -> PlexArtworkSigner?) : Interceptor {
+        override fun intercept(chain: Interceptor.Chain): Response {
+            val request = chain.request()
+            val connectionId = PlexArtworkLink.connectionId(request.url) ?: return chain.proceed(request)
+            val access = signer()?.access(connectionId) ?: return chain.proceed(request)
+            val server = access.address.toHttpUrlOrNull() ?: return chain.proceed(request)
+            val url = request.url
+            if (url.scheme != server.scheme || url.host != server.host || url.port != server.port) return chain.proceed(request)
+            return chain.proceed(request.newBuilder().header(PlexAccountClient.TOKEN_HEADER, access.token).build())
+        }
     }
 
     private fun moved(url: HttpUrl, address: String): HttpUrl {

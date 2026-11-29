@@ -2,6 +2,16 @@ package com.nuvio.tv.ui.screens.detail
 
 import android.content.Context
 import android.view.KeyEvent as AndroidKeyEvent
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.focusGroup
@@ -55,6 +65,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -71,6 +82,8 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import coil3.request.transformations
 import com.nuvio.tv.R
+import com.nuvio.tv.core.tracking.TrackingMediaReference
+import com.nuvio.tv.core.tracking.TrackingRatingState
 import com.nuvio.tv.domain.model.EpisodeOptionsOverlayStyle
 import com.nuvio.tv.domain.model.Video
 import com.nuvio.tv.ui.components.ImdbRatingSourceLabel
@@ -88,10 +101,12 @@ import java.util.Locale
 private data class EpisodeOverlayAction(
     val label: String,
     val enabled: Boolean = true,
+    val isRating: Boolean = false,
     val onClick: () -> Unit
 )
 
 internal enum class EpisodeOverlayActionKind {
+    TOGGLE_REWATCHED,
     TOGGLE_WATCHED,
     TOGGLE_SEASON_WATCHED,
     MARK_PREVIOUS_WATCHED,
@@ -107,10 +122,15 @@ internal fun episodeOverlayActionKinds(
     showPlayManually: Boolean,
     hasProgress: Boolean,
     isPlayEnabled: Boolean,
-    showWatchedActions: Boolean = true
+    showWatchedActions: Boolean = true,
+    isWatched: Boolean = false,
+    isRewatched: Boolean = false,
+    hasActiveRewatch: Boolean = false
 ): List<EpisodeOverlayActionKind> = buildList {
     if (showWatchedActions) {
-        add(EpisodeOverlayActionKind.TOGGLE_WATCHED)
+        if (isWatched && hasActiveRewatch) add(EpisodeOverlayActionKind.TOGGLE_REWATCHED)
+        // A recorded rewatch owns the episode until it is removed; the original watch is cleared after that.
+        if (!isRewatched) add(EpisodeOverlayActionKind.TOGGLE_WATCHED)
         add(EpisodeOverlayActionKind.TOGGLE_SEASON_WATCHED)
         if (hasPreviousEpisodes) add(EpisodeOverlayActionKind.MARK_PREVIOUS_WATCHED)
     }
@@ -126,7 +146,7 @@ internal fun isEpisodeOverlayActionEnabled(
     isPlayEnabled: Boolean,
     isCurrentlyPlaying: Boolean = false
 ): Boolean = when (kind) {
-    EpisodeOverlayActionKind.TOGGLE_WATCHED -> !isPending
+    EpisodeOverlayActionKind.TOGGLE_REWATCHED, EpisodeOverlayActionKind.TOGGLE_WATCHED -> !isPending
     EpisodeOverlayActionKind.PLAY -> isPlayEnabled && !isCurrentlyPlaying
     else -> true
 }
@@ -137,6 +157,8 @@ internal fun EpisodeOptionsOverlay(
     episode: Video,
     imdbRating: Double? = null,
     isWatched: Boolean,
+    isRewatched: Boolean = false,
+    hasActiveRewatch: Boolean = false,
     blurUnwatchedEpisodes: Boolean = false,
     style: EpisodeOptionsOverlayStyle = EpisodeOptionsOverlayStyle.ARTWORK,
     isPending: Boolean,
@@ -152,12 +174,15 @@ internal fun EpisodeOptionsOverlay(
     onPlayManually: () -> Unit = {},
     showPlayManually: Boolean = false,
     onToggleWatched: () -> Unit,
+    onMarkRewatched: () -> Unit = {},
+    onUnmarkRewatched: () -> Unit = {},
     onMarkSeasonWatched: () -> Unit = {},
     onMarkSeasonUnwatched: () -> Unit = {},
     onMarkPreviousEpisodesWatched: () -> Unit = {},
     showWatchedActions: Boolean = true,
     isCurrentlyPlaying: Boolean = false,
-    onNavigateEpisode: ((Int) -> Unit)? = null
+    onNavigateEpisode: ((Int) -> Unit)? = null,
+    ratingMedia: TrackingMediaReference? = null
 ) {
     val context = LocalContext.current
     val activityDensity = LocalDensity.current
@@ -174,6 +199,11 @@ internal fun EpisodeOptionsOverlay(
     val detailsFocusRequester = remember { FocusRequester() }
     val detailsScrollState = rememberScrollState()
     val coroutineScope = rememberCoroutineScope()
+    val ratingState = ratingMedia?.let { rememberRatingState(it).value } ?: TrackingRatingState()
+    var showRating by remember(episode.id) { mutableStateOf(false) }
+    var ratingVisited by remember(episode.id) { mutableStateOf(false) }
+    val ratingFocusRequester = remember { FocusRequester() }
+    val ratingPageVisible = showRating && ratingMedia != null && ratingState.isAvailable
     val title = episode.title.localizeEpisodeTitle(context)
     val description = episode.overview?.trim().orEmpty()
     val titleStyle = episodeOverlayTitleStyle(title.length)
@@ -238,18 +268,22 @@ internal fun EpisodeOptionsOverlay(
         }
         else -> stringResource(R.string.episodes_dialog_subtitle)
     }
-    val actions = episodeOverlayActionKinds(
+    val kindActions = episodeOverlayActionKinds(
         hasPreviousEpisodes = hasPreviousEpisodes,
         showOpenEpisodeComments = showOpenEpisodeComments,
         showPlayManually = showPlayManually,
         hasProgress = hasProgress,
         isPlayEnabled = isPlayEnabled,
-        showWatchedActions = showWatchedActions
+        showWatchedActions = showWatchedActions,
+        isWatched = isWatched,
+        isRewatched = isRewatched,
+        hasActiveRewatch = hasActiveRewatch
     ).map { kind ->
-        EpisodeOverlayAction(
-            label = episodeOverlayActionLabel(kind, isWatched, isSeasonFullyWatched, isPlayEnabled, isCurrentlyPlaying),
+        kind to EpisodeOverlayAction(
+            label = episodeOverlayActionLabel(kind, isWatched, isRewatched, isSeasonFullyWatched, isPlayEnabled, isCurrentlyPlaying),
             enabled = isEpisodeOverlayActionEnabled(kind, isPending, isPlayEnabled, isCurrentlyPlaying),
             onClick = when (kind) {
+                EpisodeOverlayActionKind.TOGGLE_REWATCHED -> if (isRewatched) onUnmarkRewatched else onMarkRewatched
                 EpisodeOverlayActionKind.TOGGLE_WATCHED -> onToggleWatched
                 EpisodeOverlayActionKind.TOGGLE_SEASON_WATCHED ->
                     if (isSeasonFullyWatched) onMarkSeasonUnwatched else onMarkSeasonWatched
@@ -261,11 +295,36 @@ internal fun EpisodeOptionsOverlay(
             }
         )
     }
+    val ratingAction = if (ratingState.isAvailable) {
+        EpisodeOverlayAction(
+            label = ratingState.rating?.let { stringResource(R.string.rating_rated, formatRating(it)) }
+                ?: stringResource(R.string.rating_rate_episode),
+            isRating = true,
+            onClick = {
+                ratingVisited = true
+                showRating = true
+            }
+        )
+    } else {
+        null
+    }
+    val actions = buildList {
+        kindActions.forEach { (kind, action) ->
+            if (kind == EpisodeOverlayActionKind.PLAY) ratingAction?.let(::add)
+            add(action)
+        }
+    }
     val initialActionIndex = actions.indexOfFirst { it.enabled }.coerceAtLeast(0)
     var acceptsSelectKey by remember { mutableStateOf(false) }
 
     val hasEnabledAction = actions.any { it.enabled }
     var descriptionFocused by remember { mutableStateOf(false) }
+
+    LaunchedEffect(ratingPageVisible) {
+        if (!ratingPageVisible && ratingVisited) {
+            ratingFocusRequester.requestFocusAfterFrames()
+        }
+    }
 
     LaunchedEffect(episode.id) {
         detailsScrollState.scrollTo(0)
@@ -277,7 +336,9 @@ internal fun EpisodeOptionsOverlay(
     }
 
     Dialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = {
+            if (ratingPageVisible) showRating = false else onDismiss()
+        },
         properties = DialogProperties(
             usePlatformDefaultWidth = false,
             decorFitsSystemWindows = false
@@ -368,10 +429,12 @@ internal fun EpisodeOptionsOverlay(
                                         .verticalScroll(detailsScrollState)
                                         .focusRequester(detailsFocusRequester)
                                         .focusProperties {
-                                            if (isRtl) {
-                                                left = primaryFocusRequester
-                                            } else {
-                                                right = primaryFocusRequester
+                                            if (!ratingPageVisible) {
+                                                if (isRtl) {
+                                                    left = primaryFocusRequester
+                                                } else {
+                                                    right = primaryFocusRequester
+                                                }
                                             }
                                         }
                                         .focusable()
@@ -381,7 +444,8 @@ internal fun EpisodeOptionsOverlay(
                                             val step = episodeStepForKey(event.nativeKeyEvent.keyCode, isRtl)
                                             when {
                                                 event.type != KeyEventType.KeyDown -> false
-                                                onNavigateEpisode != null && (step == -1 || (step == 1 && !hasEnabledAction)) -> {
+                                                onNavigateEpisode != null && !ratingPageVisible &&
+                                                    (step == -1 || (step == 1 && !hasEnabledAction)) -> {
                                                     onNavigateEpisode(step)
                                                     true
                                                 }
@@ -466,50 +530,79 @@ internal fun EpisodeOptionsOverlay(
                         }
                     }
 
-                    Column(
-                        modifier = Modifier
-                            .width(actionsWidth)
-                            .onPreviewKeyEvent { event ->
-                                if (event.type != KeyEventType.KeyDown || onNavigateEpisode == null) {
-                                    return@onPreviewKeyEvent false
-                                }
-                                val step = episodeStepForKey(event.nativeKeyEvent.keyCode, isRtl)
-                                if (step == 1 || (step == -1 && isNoneStyle)) {
-                                    onNavigateEpisode(step)
-                                    true
-                                } else {
-                                    false
-                                }
-                            }
-                            .focusGroup(),
-                        verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
-                    ) {
-                        actions.forEachIndexed { index, action ->
-                            EpisodeOverlayActionButton(
-                                action = action,
+                    AnimatedContent(
+                        targetState = ratingPageVisible,
+                        modifier = Modifier.width(actionsWidth),
+                        transitionSpec = {
+                            val forward = targetState
+                            val motion = spring<IntOffset>(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow)
+                            (slideInHorizontally(motion) { if (forward) it / 3 else -it / 3 } + fadeIn(tween(180))) togetherWith
+                                (slideOutHorizontally(motion) { if (forward) -it / 3 else it / 3 } + fadeOut(tween(120))) using
+                                SizeTransform(clip = false)
+                        },
+                        contentAlignment = Alignment.Center,
+                        label = "episode_overlay_page"
+                    ) { rating ->
+                        if (rating && ratingMedia != null) {
+                            RatingPanel(
+                                media = ratingMedia,
+                                state = ratingState,
+                                onFinished = onDismiss
+                            )
+                        } else {
+                            Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .then(
-                                        if (isNoneStyle) {
-                                            Modifier
+                                    .onPreviewKeyEvent { event ->
+                                        if (event.type != KeyEventType.KeyDown || onNavigateEpisode == null) {
+                                            return@onPreviewKeyEvent false
+                                        }
+                                        val step = episodeStepForKey(event.nativeKeyEvent.keyCode, isRtl)
+                                        if (step == 1 || (step == -1 && isNoneStyle)) {
+                                            onNavigateEpisode(step)
+                                            true
                                         } else {
-                                            Modifier.focusProperties {
-                                                if (isRtl) {
-                                                    right = detailsFocusRequester
+                                            false
+                                        }
+                                    }
+                                    .focusGroup(),
+                                verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
+                            ) {
+                                actions.forEachIndexed { index, action ->
+                                    EpisodeOverlayActionButton(
+                                        action = action,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .then(
+                                                if (isNoneStyle) {
+                                                    Modifier
                                                 } else {
-                                                    left = detailsFocusRequester
+                                                    Modifier.focusProperties {
+                                                        if (isRtl) {
+                                                            right = detailsFocusRequester
+                                                        } else {
+                                                            left = detailsFocusRequester
+                                                        }
+                                                    }
                                                 }
-                                            }
-                                        }
+                                            )
+                                            .then(
+                                                if (index == initialActionIndex) {
+                                                    Modifier.focusRequester(primaryFocusRequester)
+                                                } else {
+                                                    Modifier
+                                                }
+                                            )
+                                            .then(
+                                                if (action.isRating) {
+                                                    Modifier.focusRequester(ratingFocusRequester)
+                                                } else {
+                                                    Modifier
+                                                }
+                                            )
                                     )
-                                    .then(
-                                        if (index == initialActionIndex) {
-                                            Modifier.focusRequester(primaryFocusRequester)
-                                        } else {
-                                            Modifier
-                                        }
-                                    )
-                            )
+                                }
+                            }
                         }
                     }
                 }
@@ -560,10 +653,14 @@ private fun EpisodeOverlayActionButton(
 private fun episodeOverlayActionLabel(
     kind: EpisodeOverlayActionKind,
     isWatched: Boolean,
+    isRewatched: Boolean,
     isSeasonFullyWatched: Boolean,
     isPlayEnabled: Boolean,
     isCurrentlyPlaying: Boolean
 ): String = when (kind) {
+    EpisodeOverlayActionKind.TOGGLE_REWATCHED -> stringResource(
+        if (isRewatched) R.string.episodes_mark_not_rewatched else R.string.episodes_mark_rewatched
+    )
     EpisodeOverlayActionKind.TOGGLE_WATCHED -> stringResource(
         if (isWatched) R.string.episodes_mark_unwatched else R.string.episodes_mark_watched
     )

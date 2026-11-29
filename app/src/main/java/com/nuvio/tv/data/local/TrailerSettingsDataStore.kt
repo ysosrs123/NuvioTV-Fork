@@ -28,6 +28,7 @@ class TrailerSettingsDataStore @Inject constructor(
     private val sourceKey = stringPreferencesKey("trailer_source")
     private val playInBackgroundKey = booleanPreferencesKey("trailer_play_in_background")
     private val pauseOnScrollKey = booleanPreferencesKey("trailer_pause_on_scroll")
+    private val subtitlesEnabledKey = booleanPreferencesKey("trailer_subtitles_enabled")
 
     val settings: Flow<TrailerSettings> = profileManager.activeProfileId.flatMapLatest { pid ->
         factory.get(pid, FEATURE).data.map { prefs ->
@@ -36,7 +37,8 @@ class TrailerSettingsDataStore @Inject constructor(
                 delaySeconds = prefs[delaySecondsKey] ?: 7,
                 source = TrailerSource.fromKey(prefs[sourceKey]),
                 playInBackground = prefs[playInBackgroundKey] ?: false,
-                pauseOnScroll = prefs[pauseOnScrollKey] ?: true
+                pauseOnScroll = prefs[pauseOnScrollKey] ?: true,
+                subtitlesEnabled = prefs[subtitlesEnabledKey] ?: false
             )
         }
     }
@@ -60,6 +62,10 @@ class TrailerSettingsDataStore @Inject constructor(
     suspend fun setPauseOnScroll(enabled: Boolean) {
         store().edit { it[pauseOnScrollKey] = enabled }
     }
+
+    suspend fun setSubtitlesEnabled(enabled: Boolean) {
+        store().edit { it[subtitlesEnabledKey] = enabled }
+    }
 }
 
 data class TrailerSettings(
@@ -67,7 +73,8 @@ data class TrailerSettings(
     val delaySeconds: Int = 7,
     val source: TrailerSource = TrailerSource.YOUTUBE,
     val playInBackground: Boolean = false,
-    val pauseOnScroll: Boolean = true
+    val pauseOnScroll: Boolean = true,
+    val subtitlesEnabled: Boolean = false
 )
 
 /** Which source resolves hero/detail trailers. YOUTUBE is the default; IMDB is opt-in. */

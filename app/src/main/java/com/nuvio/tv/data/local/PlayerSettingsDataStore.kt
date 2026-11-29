@@ -166,6 +166,7 @@ data class SubtitleStyleSettings(
     val outlineColor: Int = Color.Black.toArgb(),
     val outlineWidth: Int = 2, // 1-5
     val bitmapSize: Int = 100, // Independent image-subtitle scale (50-200)
+    val assSize: Int = 100, // ASS/SSA scale (50-200); these tracks keep their own font and colours
     val font: SubtitleFont? = null, // null retains each renderer's existing default
     val edgeStyle: SubtitleEdgeStyle? = null, // null preserves the legacy outline toggle
     val outlineSize: SubtitleOutlineSize? = null, // null follows the legacy edge choice
@@ -364,6 +365,8 @@ data class PlayerSettings(
     val pauseOverlayEnabled: Boolean = false,
     val dimHdrOverlays: Boolean = false,
     val osdClockEnabled: Boolean = true,
+    val controlsHideSeconds: Int = PlayerControlsHide.DEFAULT_SECONDS,
+    val skipBarEnabled: Boolean = true,
     val skipIntroEnabled: Boolean = true,
     val chaptersEnabled: Boolean = true,
     val seekingMode: SeekingMode = SeekingMode.BALANCED,
@@ -898,6 +901,8 @@ class PlayerSettingsDataStore @Inject constructor(
     private val dimHdrOverlaysKey = booleanPreferencesKey("dim_hdr_overlays")
     private val pauseOverlayEnabledKey = booleanPreferencesKey("pause_overlay_enabled")
     private val osdClockEnabledKey = booleanPreferencesKey("osd_clock_enabled")
+    private val controlsHideSecondsKey = intPreferencesKey("player_controls_hide_seconds")
+    private val skipBarEnabledKey = booleanPreferencesKey("player_skip_bar_enabled")
     private val skipIntroEnabledKey = booleanPreferencesKey("skip_intro_enabled")
     private val chaptersEnabledKey = booleanPreferencesKey("player_chapters_enabled")
     private val seekingModeKey = stringPreferencesKey("player_seeking_mode")
@@ -994,6 +999,7 @@ class PlayerSettingsDataStore @Inject constructor(
     private val subtitleStripSdhKey = booleanPreferencesKey("subtitle_strip_sdh")
     private val subtitleSizeKey = intPreferencesKey("subtitle_size")
     private val subtitleBitmapSizeKey = intPreferencesKey("subtitle_bitmap_size")
+    private val subtitleAssSizeKey = intPreferencesKey("subtitle_ass_size")
     private val subtitleVerticalOffsetKey = intPreferencesKey("subtitle_vertical_offset")
     private val subtitleBoldKey = booleanPreferencesKey("subtitle_bold")
     private val subtitleTextColorKey = intPreferencesKey("subtitle_text_color")
@@ -1423,6 +1429,8 @@ class PlayerSettingsDataStore @Inject constructor(
                 pauseOverlayEnabled = prefs.typed(pauseOverlayEnabledKey) ?: false,
                 dimHdrOverlays = prefs.typed(dimHdrOverlaysKey) ?: false,
                 osdClockEnabled = prefs.typed(osdClockEnabledKey) ?: true,
+                controlsHideSeconds = PlayerControlsHide.sanitize(prefs.typed(controlsHideSecondsKey)),
+                skipBarEnabled = prefs.typed(skipBarEnabledKey) ?: true,
                 skipIntroEnabled = prefs.typed(skipIntroEnabledKey) ?: true,
                 chaptersEnabled = prefs.typed(chaptersEnabledKey) ?: true,
                 seekingMode = prefs.typed(seekingModeKey)?.let { v -> SeekingMode.entries.firstOrNull { it.name == v } }
@@ -1596,6 +1604,7 @@ class PlayerSettingsDataStore @Inject constructor(
                         stripSdh = prefs.typed(subtitleStripSdhKey) ?: false,
                         size = prefs.typed(subtitleSizeKey) ?: SubtitleStyleSettings().size,
                         bitmapSize = (prefs.typed(subtitleBitmapSizeKey) ?: 100).coerceIn(50, 200),
+                        assSize = (prefs.typed(subtitleAssSizeKey) ?: 100).coerceIn(50, 200),
                         verticalOffset = prefs.typed(subtitleVerticalOffsetKey) ?: 5,
                         bold = prefs.typed(subtitleBoldKey) ?: false,
                         textColor = prefs.typed(subtitleTextColorKey) ?: Color.White.toArgb(),
@@ -2000,6 +2009,18 @@ class PlayerSettingsDataStore @Inject constructor(
     suspend fun setOsdClockEnabled(enabled: Boolean) {
         store().edit { prefs ->
             prefs[osdClockEnabledKey] = enabled
+        }
+    }
+
+    suspend fun setControlsHideSeconds(seconds: Int) {
+        store().edit { prefs ->
+            prefs[controlsHideSecondsKey] = PlayerControlsHide.sanitize(seconds)
+        }
+    }
+
+    suspend fun setSkipBarEnabled(enabled: Boolean) {
+        store().edit { prefs ->
+            prefs[skipBarEnabledKey] = enabled
         }
     }
 
@@ -2612,6 +2633,7 @@ class PlayerSettingsDataStore @Inject constructor(
         }
     }
     suspend fun setSubtitleBitmapSize(size: Int) { store().edit { it[subtitleBitmapSizeKey] = size.coerceIn(50, 200) } }
+    suspend fun setSubtitleAssSize(size: Int) { store().edit { it[subtitleAssSizeKey] = size.coerceIn(50, 200) } }
     suspend fun setSubtitleSize(size: Int) { store().edit { it[subtitleSizeKey] = size.coerceIn(50, 200) } }
     suspend fun setSubtitleVerticalOffset(offset: Int) { store().edit { it[subtitleVerticalOffsetKey] = offset.coerceIn(-20, 50) } }
     suspend fun setSubtitleBold(bold: Boolean) { store().edit { it[subtitleBoldKey] = bold } }
@@ -2666,6 +2688,7 @@ class PlayerSettingsDataStore @Inject constructor(
             prefs[subtitleShadowOpacityKey] = DEFAULT_SUBTITLE_SHADOW_OPACITY
             prefs[subtitleSizeKey] = defaults.size
             prefs[subtitleBitmapSizeKey] = defaults.bitmapSize
+            prefs[subtitleAssSizeKey] = defaults.assSize
             prefs[subtitleTextColorKey] = defaults.textColor
             prefs[subtitleBoldKey] = defaults.bold
             prefs[subtitleOutlineColorKey] = defaults.outlineColor

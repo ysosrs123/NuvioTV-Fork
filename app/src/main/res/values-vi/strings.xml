@@ -192,9 +192,12 @@
     <string name="episodes_specials">Tập đặc biệt</string>
     <string name="episodes_episode">Tập</string>
     <string name="episodes_cd_watched">Đã xem</string>
+    <string name="episodes_cd_rewatched">Đã xem lại</string>
     <string name="episodes_dialog_subtitle">Thao tác với tập phim</string>
     <string name="episodes_mark_watched">Đánh dấu đã xem</string>
     <string name="episodes_mark_unwatched">Đánh dấu chưa xem</string>
+    <string name="episodes_mark_rewatched">Đánh dấu đã xem lại</string>
+    <string name="episodes_mark_not_rewatched">Đánh dấu chưa xem lại</string>
     <string name="episodes_mark_season_watched">Đánh dấu đã xem mùa này</string>
     <string name="episodes_mark_season_unwatched">Đánh dấu chưa xem mùa này</string>
     <string name="episodes_mark_previous_watched">Đánh dấu đã xem các tập trước</string>
@@ -208,6 +211,10 @@
     <string name="detail_removed_from_library">Đã xóa khỏi thư viện</string>
     <string name="detail_episode_marked_watched">Đã đánh dấu đã xem tập này</string>
     <string name="detail_episode_marked_unwatched">Đã đánh dấu chưa xem tập này</string>
+    <string name="detail_episode_marked_rewatched">Đã đánh dấu tập phim đã xem lại</string>
+    <string name="detail_episode_marked_not_rewatched">Đã đánh dấu tập phim chưa xem lại</string>
+    <string name="detail_rewatch_too_soon">Simkl không ghi nhận lần xem lại này: tập phim đã được xem cách đây chưa đến 48 giờ.</string>
+    <string name="detail_rewatch_not_recorded">Simkl không ghi nhận lần xem lại này.</string>
     <string name="detail_lists_updated">Đã cập nhật danh sách</string>
     <string name="detail_movie_marked_watched">Đã đánh dấu đã xem</string>
     <string name="detail_movie_marked_unwatched">Đã đánh dấu chưa xem</string>
@@ -417,6 +424,8 @@
     <string name="about_update_auto_install_subtitle">Tải xuống phiên bản mới trong nền và cài đặt khi thiết bị ở trạng thái chờ.</string>
     <string name="about_update_auto_install_notice_title">Thông báo sau khi tự động cập nhật</string>
     <string name="about_update_auto_install_notice_subtitle">Hiển thị bảng thông báo vào lần khởi chạy tiếp theo sau khi ứng dụng tự cập nhật</string>
+    <string name="about_update_optimize_install_title">Tối ưu hóa bản cập nhật khi cài đặt</string>
+    <string name="about_update_optimize_install_subtitle">Khởi chạy lần đầu nhanh hơn sau khi cập nhật, nhưng ứng dụng sẽ đóng trong khoảng một phút khi cài đặt. Tắt tùy chọn này để sử dụng màn hình cài đặt của Android.</string>
     <string name="about_update_channel_title">Kênh cập nhật</string>
     <string name="about_update_channel_subtitle">Chọn loại cập nhật ứng dụng bạn muốn nhận</string>
     <string name="about_check_updates">Kiểm tra cập nhật</string>
@@ -443,6 +452,8 @@
     <string name="licenses_attributions_haze_body">Dùng cho hiệu ứng làm mờ nền. Được tạo bởi Chris Banes. Được cấp phép theo Giấy phép Apache, Phiên bản 2.0.</string>
     <string name="licenses_attributions_nuvio_title">Nuvio Arc (bản fork của Nuvio TV)</string>
     <string name="licenses_attributions_nuvio_body">Phiên bản đã chỉnh sửa của Nuvio TV. Mã nguồn và các điều khoản cấp phép của bản dựng này có trong kho lưu trữ của bản fork. Nuvio TV có tại github.com/NuvioMedia/NuvioTV. Được cấp phép theo GNU General Public License v3.0.</string>
+    <string name="licenses_attributions_sources_title">Nguồn của bạn, trách nhiệm của bạn</string>
+    <string name="licenses_attributions_sources_body">Nuvio Arc là một trình phát đa phương tiện. Ứng dụng không đi kèm phim, chương trình, kênh hay luồng phát nào và không lưu trữ, cung cấp hay liên kết đến bất kỳ nội dung nào. Mọi thứ bạn phát đều đến từ một nguồn mà bạn đã chọn kết nối: máy chủ đa phương tiện của riêng bạn, một tài khoản bạn có ở dịch vụ khác, hoặc một tiện ích hay tiện ích mở rộng bạn đã cài đặt. Những nguồn này do người khác tạo và vận hành, và Nuvio Arc không kiểm soát, kiểm tra hay xác nhận chúng. Bạn có trách nhiệm đảm bảo rằng bạn có quyền phát nội dung bạn phát và việc sử dụng của bạn tuân thủ pháp luật nơi bạn sống.</string>
     <string name="licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
     <string name="licenses_attributions_tmdb_body">Nuvio Arc sử dụng API TMDB để lấy dữ liệu phim và TV, ảnh hiển thị, trailer, diễn viên, thông tin sản xuất, bộ sưu tập và đề xuất. Sản phẩm này sử dụng API TMDB nhưng không được TMDB xác thực hoặc chứng nhận.</string>
     <string name="licenses_attributions_trakt_title">Trakt</string>
@@ -494,6 +505,27 @@
     <string name="tracking_simkl_anime_id_mal">Ưu tiên MyAnimeList</string>
     <string name="tracking_simkl_anime_id_kitsu">Ưu tiên Kitsu</string>
     <string name="tracking_simkl_anime_id_tvdb">Ưu tiên TVDB</string>
+    <string name="settings_tracking_completion_title">Ngưỡng đã xem</string>
+    <string name="settings_tracking_completion_subtitle">Phần trăm phát lại cần thiết để đánh dấu đã xem một nội dung. Ưu tiên điểm đánh dấu danh đề kết thúc khi có sẵn.</string>
+    <string name="settings_tracking_completion_value">%1$s%%</string>
+    <string name="settings_tracking_rewatch_title">Theo dõi xem lại</string>
+    <string name="settings_tracking_rewatch_subtitle">Ghi nhận các lần xem lại nội dung đã xong hơn 2 ngày trước thành các phiên xem lại riêng biệt trên Simkl, và theo dõi các lần xem đang diễn ra trong Tiếp tục xem.</string>
+    <string name="settings_tracking_rewatch_dialog_title">Theo dõi xem lại</string>
+    <string name="settings_tracking_rewatch_dialog_subtitle">Phiên xem lại yêu cầu Simkl PRO hoặc VIP và chỉ được tạo cho các nội dung bạn đã xem xong.</string>
+    <string name="settings_tracking_rewatch_off">Tắt</string>
+    <string name="settings_tracking_rewatch_off_subtitle">Không ghi nhận các lần xem lại vào Simkl hoặc hiển thị các phiên xem lại đang diễn ra trong Tiếp tục xem.</string>
+    <string name="settings_tracking_rewatch_semi">Bán tự động</string>
+    <string name="settings_tracking_rewatch_semi_subtitle">Hỏi một lần trước khi bắt đầu một phiên xem lại mới. Khi phiên đã hoạt động, các tập còn lại trong lần xem đó sẽ được ghi nhận tự động.</string>
+    <string name="settings_tracking_rewatch_automatic">Tự động</string>
+    <string name="settings_tracking_rewatch_automatic_subtitle">Tự động bắt đầu một phiên xem lại và ghi nhận các lần xem lại mỗi khi bạn phát lại một nội dung đã xem xong.</string>
+    <string name="settings_tracking_rewatch_pro_title">Theo dõi xem lại yêu cầu Simkl PRO hoặc VIP.</string>
+    <string name="settings_tracking_rewatch_pro_description">Simkl chỉ ghi nhận các lần xem lại cho tài khoản Pro hoặc VIP. Các phiên đã có trên tài khoản Simkl vẫn được giữ lại nếu gói dịch vụ của bạn thay đổi.</string>
+    <string name="settings_tracking_rewatch_pro_upgrade">Nâng cấp</string>
+    <string name="settings_tracking_rewatch_pro_not_now">Không phải bây giờ</string>
+    <string name="rewatch_prompt_title">Bạn đã xem xong nội dung này.</string>
+    <string name="rewatch_prompt_subtitle">Bắt đầu một phiên xem lại trên Simkl?</string>
+    <string name="rewatch_prompt_confirm">Có</string>
+    <string name="rewatch_prompt_dismiss">Không</string>
     <string name="tracking_status_connected">Đã kết nối</string>
     <string name="tracking_status_disconnected">Chưa kết nối</string>
     <string name="tracking_status_waiting">Đang chờ phê duyệt</string>
@@ -656,7 +688,7 @@
     <string name="playback_subtitle">Cấu hình phát lại video và tùy chọn phụ đề</string>
     <string name="cd_decrease">Giảm</string>
     <string name="cd_increase">Tăng</string>
-    <string name="action_cancel">Huỷ</string>
+    <string name="action_cancel">Hủy</string>
     <string name="action_switch">Chuyển</string>
     <string name="action_apply">Áp dụng</string>
     <string name="sub_opacity">Độ mờ</string>
@@ -866,6 +898,8 @@
     <string name="dv7_mode_strip_dv_desc">Loại bỏ lớp RPU của Dolby Vision khỏi tất cả các luồng.</string>
     <string name="audio_dv5_to_dv81_title">Chuyển đổi DV5 sang DV8.1</string>
     <string name="audio_dv5_to_dv81_sub">Ghi lại metadata Profile 5 thành Profile 8.1. Chỉ dành cho thiết bị không có bộ giải mã DV5 gốc. Màu sắc có thể bị sai.</string>
+    <string name="audio_zero_dovi_l5_title">Bỏ qua siêu dữ liệu viền đen Dolby Vision (L5)</string>
+    <string name="audio_zero_dovi_l5_sub">Đặt độ lệch vùng hiển thị của Dolby Vision L5 về 0 khi phát lại. Khắc phục hiện tượng xuất hiện các dải tối hơn hoặc mờ đục dọc viền đen trên tệp có siêu dữ liệu L5 bị lỗi.</string>
     <string name="audio_strip_hdr10plus_title">Loại bỏ siêu dữ liệu HDR10+</string>
     <string name="audio_strip_hdr10plus_sub">Loại bỏ siêu dữ liệu động HDR10+ khỏi các luồng. Khi Chuyển đổi sang DV8.1 được bật, việc loại bỏ sẽ được thực hiện sau khi chuyển đổi.</string>
     <string name="audio_dv7_preserve_mapping_title">Giữ nguyên dữ liệu ánh xạ DV (DV7 sang DV8.1)</string>
@@ -955,6 +989,15 @@
     <string name="sub_advanced_section">Kết xuất phụ đề nâng cao</string>
     <string name="sub_libass">Sử dụng libass cho phụ đề ASS/SSA</string>
     <string name="sub_libass_sub">Thử nghiệm: kết xuất ASS/SSA nâng cao (kiểu chữ, định vị, hoạt ảnh)</string>
+    <string name="sub_libass_render_scale">Độ phân giải kết xuất phụ đề</string>
+    <string name="sub_libass_render_scale_sub">Độ phân giải thấp hơn giúp tăng hiệu năng khi xử lý hiệu ứng phụ đề phức tạp nhưng làm giảm độ sắc nét</string>
+    <string name="sub_libass_render_mode">Chế độ kết xuất ASS</string>
+    <string name="sub_libass_render_mode_sub">Cách phụ đề ASS/SSA được kết xuất lên video</string>
+    <string name="sub_libass_render_mode_tunneled_sub">Phát lại qua đường hầm sẽ bỏ qua quy trình hiệu ứng video. Lớp phủ sẽ được tự động sử dụng.</string>
+    <string name="sub_libass_render_mode_video_effect">Hiệu ứng video</string>
+    <string name="sub_libass_render_mode_video_effect_sub">Kết xuất phụ đề trực tiếp lên từng khung hình video. Định thời gian chính xác theo từng khung hình trên mọi phần cứng. Nội dung HDR được ánh xạ tông màu sang SDR</string>
+    <string name="sub_libass_render_mode_overlay">Lớp phủ</string>
+    <string name="sub_libass_render_mode_overlay_sub">Kết xuất phụ đề trên một lớp riêng biệt. Giữ nguyên đầu ra HDR. Thời gian hiển thị phụ đề có thể không chính xác hoàn toàn trên một số thiết bị.</string>
     <string name="sub_org_none">Không có (thứ tự mặc định)</string>
     <string name="sub_org_by_lang">Theo ngôn ngữ</string>
     <string name="sub_org_by_addon">Theo tiện ích</string>
@@ -1094,7 +1137,7 @@
     <string name="layout_cw_enabled">Hiển thị mục Tiếp tục xem</string>
     <string name="layout_cw_enabled_sub">Hiển thị hàng Tiếp tục xem trên màn hình chính.</string>
     <string name="layout_use_episode_thumbnails_cw">Dùng ảnh thu nhỏ của tập phim trong Tiếp tục xem.</string>
-    <string name="layout_use_episode_thumbnails_cw_sub">Dùng ảnh thu nhỏ của tập phim làm hình ảnh mặc định. Khi tắt, sẽ dùng phông nền.</string>
+    <string name="layout_use_episode_thumbnails_cw_sub">Dùng ảnh thu nhỏ tập phim làm hình ảnh mặc định. Khi tắt, sẽ dùng phông nền.</string>
     <string name="layout_blur_unwatched">Làm mờ tập phim chưa xem.</string>
     <string name="layout_blur_unwatched_sub">Làm mờ ảnh thu nhỏ các tập phim chưa xem để tránh tiết lộ nội dung.</string>
     <string name="layout_episode_options_overlay">Lớp phủ tùy chọn tập phim</string>
@@ -1191,7 +1234,7 @@
     <string name="layout_open">Mở</string>
     <string name="layout_closed">Đã đóng</string>
     <string name="layout_trailer_location">Vị trí phát trailer (Hiện đại)</string>
-    <string name="layout_trailer_location_sub">Chọn nơi phát bản xem trước trailer trong Trang chủ Hiện đại..</string>
+    <string name="layout_trailer_location_sub">Chọn nơi phát bản xem trước trailer trong Trang chủ Hiện đại.</string>
     <string name="layout_trailer_expanded_card">Thẻ mở rộng</string>
     <string name="layout_trailer_hero_media">Phương tiện Khu vực Nổi bật</string>
     <string name="layout_preset_compact">Thu gọn</string>
@@ -1307,7 +1350,7 @@
     <string name="mdblist_show_on_hero_title">Sử dụng điểm đánh giá trên Khu vực nổi bật</string>
     <string name="mdblist_show_on_hero_subtitle">Hiển thị điểm đánh giá MDBList trên vòng quay khu vực nổi bật (hiện đại và cổ điển/lưới)</string>
     <string name="mdblist_rating_order_title">Thứ tự điểm đánh giá</string>
-    <string name="mdblist_rating_order_subtitle">Chọn 3 điểm đánh giá được bật và có sẵn đầu tiên sẽ hiển thị trên khu vực nổi bật hiện đại. Dùng mũi tên để sắp xếp lại.</string>
+    <string name="mdblist_rating_order_subtitle">3 điểm đánh giá đầu tiên được bật và có sẵn sẽ hiển thị ở khu vực nổi bật hiện đại. Sử dụng nút sắp xếp lại để thay đổi thứ tự.</string>
     <string name="mdblist_dialog_title">Mã khóa API của MDBList</string>
     <string name="mdblist_dialog_subtitle">Nhập mã khóa API để lấy điểm đánh giá bên ngoài</string>
     <string name="mdblist_dialog_placeholder">Nhập mã khóa API của MDBList</string>
@@ -1453,6 +1496,7 @@
     <string name="settings_stream_size_badges_title">Nhãn dung lượng</string>
     <string name="settings_stream_size_badges_description">Hiển thị nhãn dung lượng tệp trong kết quả luồng và bảng chọn nguồn phát.</string>
     <string name="settings_stream_badges_in_player_title">Hiển thị trong trình phát</string>
+    <string name="settings_stream_badges_in_player_description">Hiển thị nhãn cho video và âm thanh đang phát dưới tiêu đề trình phát. Dùng nhãn riêng của Arc, hoặc bộ nhãn của bạn nếu khớp với văn bản thường, như 2160p hoặc Atmos.</string>
     <string name="settings_stream_player_badges_title">Nhãn trình phát</string>
     <string name="settings_stream_player_badges_description">Chọn bộ nhãn trình phát sử dụng.</string>
     <string name="settings_stream_player_badges_same">Giống nhãn luồng phát</string>
@@ -2446,7 +2490,7 @@
     <string name="account_sync_code_description">Đồng bộ giữa các thiết bị mà không cần tạo tài khoản.</string>
     <string name="account_linked_devices">Thiết bị đã liên kết (%1$d)</string>
     <string name="account_no_linked_devices">Không có thiết bị đã liên kết</string>
-    <string name="account_unlink">Huỷ liên kết</string>
+    <string name="account_unlink">Hủy liên kết</string>
 
     <!-- EpisodeRatingsSection -->
     <string name="ratings_loading">Đang tải điểm đánh giá các tập phim...</string>
@@ -2496,6 +2540,8 @@
     <string name="update_checking">Đang kiểm tra bản cập nhật…</string>
     <string name="update_waiting_for_stable">Bạn sẽ nhận bản phát hành ổn định tiếp theo khi có sẵn</string>
     <string name="update_download_complete">Tải xuống hoàn tất. Sẵn sàng cài đặt.</string>
+    <string name="update_ready_closes">Tải xuống hoàn tất. Ứng dụng sẽ đóng trong khi cài đặt bản cập nhật, quá trình này có thể mất một phút. Vui lòng mở lại ứng dụng sau đó.</string>
+    <string name="update_ready_closes_and_reopens">Tải xuống hoàn tất. Ứng dụng sẽ đóng trong khi cài đặt bản cập nhật và tự mở lại, quá trình này có thể mất một phút.</string>
     <string name="update_installed_automatically">Đã tự động cập nhật khi thiết bị ở trạng thái chờ.</string>
     <string name="update_up_to_date">Hệ thống đã được cập nhật. Những thay đổi mới nhất:</string>
     <string name="update_close">Đóng</string>
@@ -2587,6 +2633,8 @@
     <string name="cd_sources">Nguồn</string>
     <string name="cd_switch_player_engine">Chuyển lõi trình phát</string>
     <string name="cd_episodes">Tập phim</string>
+    <string name="player_chapter_number">Chương %1$d</string>
+    <string name="player_chapters">Chương</string>
     <string name="cd_playback_speed">Tốc độ phát lại</string>
     <string name="cd_aspect_ratio">Tỷ lệ khung hình</string>
     <string name="cd_open_external_player">Mở bằng trình phát ngoài</string>
@@ -2980,6 +3028,7 @@
     <string name="player_error_mpv_surface_failed">Không thể khởi tạo giao diện libmpv</string>
     <string name="player_error_mpv_playback_failed">Không thể khởi tạo quá trình phát libmpv</string>
     <string name="player_error_torrent">Lỗi torrent: %1$s</string>
+    <string name="player_error_torrent_no_space">Thiết bị này không đủ dung lượng trống để khởi động torrent này. Hãy giải phóng bớt dung lượng hoặc dùng “Xóa bộ nhớ đệm torrent”.</string>
     <string name="player_error_playback_fallback">Lỗi phát lại</string>
     <!-- Subtitle timing recovery -->
     <string name="subtitle_timing_file_no_lines">Không tìm thấy dòng phụ đề nào trong tệp này.</string>
@@ -3314,7 +3363,7 @@
     <string name="playback_buffer_allow_large_sub">Gỡ bỏ giới hạn bộ nhớ thiết bị trên thanh trượt dung lượng bộ đệm mục tiêu, cho phép các giá trị lên đến 2 GB. Có thể gây lỗi trên thiết bị có dưới 2 GB RAM.</string>
     <string name="playback_cache_header">Bộ nhớ đệm đĩa</string>
     <string name="playback_cache_vod">Bộ nhớ đệm VOD trên đĩa</string>
-    <string name="playback_cache_vod_sub">Lưu các bytes đã tải xuống vào đĩa cho luồng phát hiện tại. Tính năng này giúp mở rộng khả năng tua ngược tức thì vượt ra ngoài giới hạn của bộ nhớ đệm ngược trên RAM và giúp duy trì phát video khi mạng bị ngắt kết nối trong thời gian ngắn. Chỉ áp dụng cho các luồng lũy tiến (không áp dụng cho HLS/DASH).</string>
+    <string name="playback_cache_vod_sub">Lưu các byte đã tải xuống vào đĩa cho luồng phát hiện tại. Tính năng này giúp mở rộng khả năng tua ngược tức thì vượt ra ngoài giới hạn của bộ nhớ đệm ngược trên RAM và giúp duy trì phát video khi mạng bị ngắt kết nối trong thời gian ngắn. Chỉ áp dụng cho các luồng lũy tiến (không áp dụng cho HLS/DASH).</string>
     <string name="playback_cache_auto_size">Dung lượng tự động</string>
     <string name="playback_cache_auto_size_sub">Khi bật, dung lượng bộ nhớ đệm được tính dựa trên dung lượng đĩa trống. Tắt tùy chọn này để tự chọn dung lượng.</string>
     <string name="playback_cache_vod_size">Dung lượng bộ nhớ đệm VOD</string>
@@ -3804,6 +3853,8 @@
     <string name="assessment_grounds_max_buffer">Mục tiêu %1$d MB chứa được khoảng %2$d s của nội dung này (%3$s), nên đặt thời gian dài hơn cũng không có tác dụng</string>
     <string name="assessment_grounds_max_buffer_nobitrate">Chưa rõ bitrate của nội dung nên không tính được giới hạn dung lượng. Giữ giới hạn ở %1$d s</string>
     <string name="assessment_grounds_vod_off">Không đủ dung lượng trống cho bộ nhớ đệm hữu ích (cần \u2265 100 MB sau khi dự trữ 1 GB) - đằng nào cũng sẽ phát trực tiếp</string>
+    <string name="assessment_grounds_vod_writes">Khi bật bộ nhớ đệm, mọi thứ bạn phát trực tuyến cũng được ghi vào ổ lưu trữ của thiết bị, nên một bộ phim lớn sẽ ghi hàng chục GB. Tính năng này giúp ích khi tua lùi xa và khi mạng bị ngắt quãng ngắn.</string>
+    <string name="assessment_grounds_vod_not_needed">Luồng phát gần nhất của bạn không bị gián đoạn, nên không cần bộ nhớ đệm. Cứ để như hiện tại.</string>
     <string name="assessment_grounds_afr_on">Màn hình báo nhiều tần số quét ở độ phân giải hiện tại (%1$s)</string>
     <string name="assessment_grounds_afr_already">Đã bật - Khi bắt đầu hay Khi bắt đầu &amp; dừng là tùy sở thích: ít lần đồng bộ lại HDMI hơn hay giao diện trở về 60 Hz</string>
     <string name="assessment_grounds_afr_single">Màn hình chỉ có một tần số quét ở độ phân giải hiện tại - không có gì để chuyển</string>
@@ -3912,6 +3963,8 @@
     <string name="v2_settings_background_posters">Nền poster</string>
     <string name="v2_settings_background_midnight">Xanh nửa đêm</string>
     <string name="v2_settings_background_charcoal">Xám than</string>
+    <string name="profile_picker_posters_title">Poster ở màn hình “Ai đang xem?”</string>
+    <string name="profile_picker_posters_subtitle">Hiển thị poster của mỗi hồ sơ phía sau hồ sơ đó trên trang hồ sơ. Tắt để ẩn chúng, ví dụ không cho trẻ em thấy.</string>
     <string name="layout_trailer_feathered">Cửa sổ trailer viền mềm</string>
     <string name="subtitle_bitmap_style_note">Cỡ phụ đề dạng ảnh được lưu riêng với cỡ phụ đề dạng chữ. Phông chữ, viền và màu là một phần của ảnh.</string>
     <string name="subtitle_bitmap_mpv_note">MPV không hỗ trợ đổi cỡ phụ đề dạng ảnh. Dùng ExoPlayer để chỉnh cỡ phụ đề dạng ảnh độc lập với chữ.</string>
@@ -4183,6 +4236,58 @@
     <string name="playback_release_decoder_on_background">Giải phóng bộ giải mã trong nền</string>
     <string name="playback_release_decoder_on_background_sub">Giải phóng bộ giải mã video khi Nuvio Arc chuyển sang nền. Bật tùy chọn này nếu phát lại bị lỗi bộ giải mã sau khi quay lại ứng dụng. Trình phát sẽ tải lại khi quay lại, kể cả sau khi trình bảo vệ màn hình hoạt động.</string>
 
+    <string name="layout_season_posters">Poster từng mùa</string>
+    <string name="layout_season_posters_sub">Hiển thị poster riêng cho từng mùa khi có sẵn thay vì thẻ văn bản.</string>
+    <string name="layout_trailer_subtitles">Phụ đề trailer</string>
+    <string name="layout_trailer_subtitles_sub">Hiển thị phụ đề trên trailer bằng ngôn ngữ ưu tiên của bạn khi có sẵn.</string>
+    <string name="tmdb_season_posters_title">Poster từng mùa</string>
+    <string name="tmdb_season_posters_subtitle">Poster từng mùa từ TMDB cho các thẻ mùa trên trang chi tiết.</string>
+    <string name="settings_usenet_subtitle">Nhà cung cấp, trình chỉ mục, phát lại và chẩn đoán</string>
+    <string name="catalog_order_pinned">Đã ghim</string>
+    <string name="catalog_order_pinned_to_top">Đã ghim lên đầu</string>
+    <string name="catalog_order_pin_to_move_toast">Bỏ ghim lên đầu khỏi bộ sưu tập để di chuyển</string>
+    <string name="subtitle_style_customize_ass">Tùy chỉnh kiểu ASS/SSA</string>
+    <string name="cast_detail_filter_all">Tất cả</string>
+    <string name="plugin_repo_delete_confirm_title">Xóa kho lưu trữ?</string>
+    <string name="plugin_repo_delete_confirm_message">Bạn có chắc chắn muốn xóa không?</string>
+    <string name="plugin_repo_delete_no">Không</string>
+    <string name="plugin_repo_delete_yes">Có</string>
+    <string name="cd_reorder">Sắp xếp lại</string>
+    <string name="collections_pinned">Đã ghim</string>
+    <string name="collections_editor_unsaved_title">Lưu thay đổi?</string>
+    <string name="collections_editor_unsaved_subtitle">Bạn có thay đổi chưa được lưu trong bộ sưu tập này.</string>
+    <string name="collections_editor_unsaved_incomplete_title">Thay đổi chưa lưu</string>
+    <string name="collections_editor_unsaved_missing_title_and_folder">Nhập tiêu đề và thêm ít nhất một thư mục để lưu bộ sưu tập này.</string>
+    <string name="collections_editor_unsaved_missing_title">Nhập tiêu đề bộ sưu tập để lưu thay đổi của bạn.</string>
+    <string name="collections_editor_unsaved_missing_folder">Thêm ít nhất một thư mục để lưu bộ sưu tập này.</string>
+    <string name="collections_editor_folder_unsaved_title">Lưu thay đổi thư mục?</string>
+    <string name="collections_editor_folder_unsaved_subtitle">Bạn có thay đổi chưa được lưu trong thư mục này.</string>
+    <string name="collections_editor_folder_unsaved_incomplete_title">Thay đổi thư mục chưa lưu</string>
+    <string name="collections_editor_folder_unsaved_missing_source">Thêm ít nhất một nguồn để lưu thư mục này.</string>
+    <string name="player_finding_next_stream">Đang tìm luồng tiếp theo…</string>
+    <string name="player_trying_next_stream">Đang thử luồng tiếp theo (lần thử %1$d)…</string>
+    <string name="player_stream_fallback_exhausted">Không còn luồng hoạt động. Vui lòng chọn nguồn khác hoặc thử lại.</string>
+    <string name="usenet_builtin_addon_title">Usenet tích hợp sẵn</string>
+    <string name="usenet_builtin_addon_desc">Kết quả từ các nhà cung cấp NNTP và trình chỉ mục Newznab của riêng bạn. Di chuyển mục này để chọn vị trí hiển thị trong danh sách.</string>
+    <string name="usenet_fallback">Tự động dự phòng Usenet</string>
+    <string name="usenet_fallback_description">Nếu một luồng Usenet gặp lỗi, tự động thử các nguồn Usenet tiếp theo trong giới hạn số lần đã thiết lập. Các luồng Torrent và nguồn khác sẽ không bao giờ tự động chuyển.</string>
+    <string name="autosync_status_title">Trạng thái tự động đồng bộ</string>
+    <string name="autosync_status_synced">Đã đồng bộ</string>
+    <string name="autosync_status_not_needed">Không cần thiết</string>
+    <string name="autosync_status_in_progress">Đang tiến hành</string>
+    <string name="autosync_status_no_fit">Có thể không khớp</string>
+    <string name="autosync_status_no_reference">Không có phụ đề nhúng</string>
+    <string name="autosync_status_failed">Không thành công</string>
+    <string name="player_disc_titles">Nội dung đĩa</string>
+    <string name="player_disc_title_feature">Nội dung chính · %1$d phút</string>
+    <string name="player_disc_title_extra">Nội dung bổ sung · %1$d phút</string>
+    <string name="player_disc_title_subtitles">Phụ đề %1$s</string>
+    <string name="player_disc_title_failed">Không thể phát nội dung này</string>
+    <plurals name="player_disc_title_clips">
+        <item quantity="one">%d clip</item>
+        <item quantity="other">%d clip</item>
+    </plurals>
+    <string name="party_experimental">Thử nghiệm</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="other">Còn %d</item>
@@ -4194,15 +4299,6 @@
     <string name="audio_dtshd_tv_passthrough_sub">Chọn Truyền thẳng qua TV nếu loa thanh chỉ hiện DTS thường hoặc không phát gì với phim DTS-HD hay DTS:X.</string>
     <string name="audio_dtshd_tv_passthrough_standard">Tiêu chuẩn</string>
     <string name="audio_dtshd_tv_passthrough_tv">Truyền thẳng qua TV</string>
-    <string name="sub_libass_render_scale">Độ phân giải kết xuất phụ đề</string>
-    <string name="sub_libass_render_scale_sub">Độ phân giải thấp hơn giúp tăng hiệu năng khi xử lý hiệu ứng phụ đề phức tạp nhưng làm giảm độ sắc nét</string>
-    <string name="sub_libass_render_mode">Chế độ kết xuất ASS</string>
-    <string name="sub_libass_render_mode_sub">Cách phụ đề ASS/SSA được kết xuất lên video</string>
-    <string name="sub_libass_render_mode_tunneled_sub">Phát lại qua đường hầm sẽ bỏ qua quy trình hiệu ứng video. Lớp phủ sẽ được tự động sử dụng.</string>
-    <string name="sub_libass_render_mode_video_effect">Hiệu ứng video</string>
-    <string name="sub_libass_render_mode_video_effect_sub">Kết xuất phụ đề trực tiếp lên từng khung hình video. Định thời gian chính xác theo từng khung hình trên mọi phần cứng. Nội dung HDR được ánh xạ tông màu sang SDR</string>
-    <string name="sub_libass_render_mode_overlay">Lớp phủ</string>
-    <string name="sub_libass_render_mode_overlay_sub">Kết xuất phụ đề trên một lớp riêng biệt. Giữ nguyên đầu ra HDR. Thời gian hiển thị phụ đề có thể không chính xác hoàn toàn trên một số thiết bị.</string>
     <string name="layout_cw_episodes_left">Số tập còn lại ở Tiếp tục xem</string>
     <string name="layout_cw_episodes_left_sub">Hiển thị trên thẻ mỗi phim bộ số tập đã phát sóng còn lại, tính cả tập đang xem.</string>
     <string name="floppy_client_name">%1$s trên %2$s</string>
@@ -4230,7 +4326,6 @@
     <string name="floppy_error_denied">Đăng nhập đã bị từ chối trong Floppy.</string>
     <string name="floppy_error_revoked">Floppy không còn chấp nhận kết nối này. Hãy kết nối lại.</string>
     <string name="debrid_resolve_first_description">Được hỏi trước cho các torrent không nêu dịch vụ. Kết quả nêu Torbox, Premiumize, Real-Debrid hoặc AllDebrid luôn dùng dịch vụ đó.</string>
-    <string name="settings_stream_badges_in_player_description">Hiển thị nhãn cho video và âm thanh đang phát dưới tiêu đề trình phát. Dùng nhãn riêng của Arc, hoặc bộ nhãn của bạn nếu khớp với văn bản thường, như 2160p hoặc Atmos.</string>
     <string name="debrid_not_cached_trying_next">Chưa được lưu đệm, đang thử nguồn tiếp theo</string>
     <string name="assessment_value_on_auto">Bật · Tự động, tối đa ≈%1$s</string>
     <string name="assessment_value_connections_auto">Tự động (theo Tăng tốc tự động)</string>
@@ -4260,7 +4355,6 @@
     <string name="seek_thumbnails_hardware_subtitle">Ảnh thu nhỏ nhanh hơn nhờ bộ giải mã phần cứng của thiết bị. Nếu ảnh thu nhỏ trông không đúng hoặc thiết bị bị chậm, hãy tắt mục này và ảnh sẽ được tạo theo cách thông thường.</string>
     <string name="party_kind_arc">Phòng Arc</string>
     <string name="party_kind_nuvio">Với người dùng ứng dụng Nuvio</string>
-    <string name="party_experimental">Thử nghiệm</string>
     <string name="party_nuvio_headline">Xem cùng bạn bè trên các ứng dụng Nuvio.</string>
     <string name="party_nuvio_lead">Tối đa 3 người trên mọi ứng dụng Nuvio: Nuvio trên TV, điện thoại, máy tính, TV LG hoặc Samsung, hoặc Arc. Dùng tài khoản Nuvio bạn đã đăng nhập.</string>
     <string name="party_nuvio_server_note">Chạy qua máy chủ của Nuvio, giống phòng xem chung của chính các ứng dụng Nuvio: máy chủ thấy tên, tựa phim và vị trí bạn đang xem. Thử nghiệm: có thể ngừng hoạt động khi Nuvio thay đổi phòng của họ.</string>
@@ -4380,6 +4474,7 @@
     <string name="format_check_route_dv_decoder">Đã dùng bộ giải mã Dolby Vision.</string>
     <string name="format_check_route_no_dv">Đã phát mà không dùng bộ giải mã Dolby Vision.</string>
     <string name="format_check_note_closed_app">Lần trước ứng dụng đã đóng trong khi phát clip này nên clip đã được bỏ qua.</string>
+    <string name="format_check_dv_clip_not_judged">Không thể đánh giá trên thiết bị này. Hãy thử một phim Dolby Vision.</string>
     <string name="format_check_note_tunneling">Phát trực tiếp qua phần cứng đang bật.</string>
     <string name="format_check_note_main_player">Trình phát bạn chọn là MPV, nên lần kiểm tra này đã dùng trình phát chính.</string>
     <string name="format_check_note_audio_off">Định dạng này đang tắt trong cài đặt âm thanh của bạn.</string>
@@ -4448,6 +4543,15 @@
     <string name="report_problem_picture">Hình ảnh hiển thị sai</string>
     <string name="report_problem_picture_hint">Màu sắc, quá tối, màn hình đen</string>
     <string name="report_problem_other">Vấn đề khác</string>
+    <string name="report_other_title">Vấn đề thuộc loại nào?</string>
+    <string name="report_other_hint">Chọn mục phù hợp, hoặc tiếp tục mà không chọn.</string>
+    <string name="report_other_subtitles">Phụ đề bị thiếu, sai hoặc lệch thời gian</string>
+    <string name="report_other_wrong_title">Sai phim, tập hoặc ngôn ngữ</string>
+    <string name="report_other_sound_quality">Âm thanh rè hoặc nghe không đúng</string>
+    <string name="report_other_controls">Tua hoặc điều khiển không phản hồi</string>
+    <string name="report_other_slow">Arc chạy chậm hoặc bị đứng hình trong giây lát</string>
+    <string name="report_other_not_listed">Không có trong danh sách</string>
+    <string name="report_other_not_listed_hint">Bạn có thể nói thêm ở trang tiếp theo</string>
     <string name="report_when">Khi nào</string>
     <string name="report_when_now">Vừa xong</string>
     <string name="report_when_minute">Khoảng một phút trước</string>
@@ -4463,6 +4567,7 @@
     <string name="report_item_title">Tiêu đề và tên tệp</string>
     <string name="report_item_note">Thêm ghi chú</string>
     <string name="report_item_note_hint">Không bắt buộc</string>
+    <string name="report_item_note_hint_other">Vài từ về những gì bạn đã thấy hoặc nghe là hữu ích nhất</string>
     <string name="report_note_placeholder">Còn điều gì khác đáng lưu ý không?</string>
     <string name="report_never_sent">Không bao giờ gửi: liên kết luồng, khoá debrid hoặc tiện ích, tài khoản hoặc email của bạn. Dịch vụ báo cáo không lưu địa chỉ IP của bạn.</string>
     <string name="report_send">Gửi</string>
@@ -4600,8 +4705,10 @@
     <string name="qms_hint_mode_tip">Một số đầu phát và bộ thu có cài đặt cho tần số phim chính xác (23,976 Hz), thường gọi là tần số phân số. Arc không thể thay đổi cài đặt đó.</string>
     <string name="qms_hint_off_hint_qms">Khi đó Arc ngừng yêu cầu tần số của phim. TV của bạn vẫn có thể tự đổi tần số.</string>
     <string name="qms_hint_ok">OK</string>
-    <string name="about_update_optimize_install_title">Tối ưu hóa bản cập nhật khi cài đặt</string>
-    <string name="about_update_optimize_install_subtitle">Khởi chạy lần đầu nhanh hơn sau khi cập nhật, nhưng ứng dụng sẽ đóng trong khoảng một phút khi cài đặt. Tắt tùy chọn này để sử dụng màn hình cài đặt của Android.</string>
-    <string name="update_ready_closes">Tải xuống hoàn tất. Ứng dụng sẽ đóng trong khi cài đặt bản cập nhật, quá trình này có thể mất một phút. Vui lòng mở lại ứng dụng sau đó.</string>
-    <string name="update_ready_closes_and_reopens">Tải xuống hoàn tất. Ứng dụng sẽ đóng trong khi cài đặt bản cập nhật và tự mở lại, quá trình này có thể mất một phút.</string>
+    <string name="subtitle_style_ass_size">Cỡ phụ đề có định dạng</string>
+    <string name="subtitle_style_ass_size_sub">Phụ đề ASS/SSA, loại tự đặt phông chữ và màu sắc riêng</string>
+    <string name="subtitle_ass_style_note">Bản phụ đề này tự đặt phông chữ và màu sắc. Chỉ có thể thay đổi cỡ chữ.</string>
+    <string name="layout_modern_poster_labels_sub">Hiển thị tiêu đề và năm bên dưới poster trong các hàng ở Trang chủ.</string>
+    <string name="settings_p2p_cache_memory_only">Chỉ bộ nhớ</string>
+    <string name="settings_p2p_cache_memory_only_description">Dữ liệu torrent nằm trong RAM và không bao giờ được ghi vào bộ nhớ lưu trữ. Tua lại sẽ tải lại dữ liệu đó.</string>
 </resources>

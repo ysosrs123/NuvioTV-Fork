@@ -2,6 +2,7 @@ package com.nuvio.tv.ui.screens.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.core.image.PosterUpdateInterval
 import com.nuvio.tv.core.runtime.AppRestarter
 import com.nuvio.tv.data.local.DeviceLocalPlayerPreferences
@@ -27,10 +28,12 @@ data class AdvancedSettingsUiState(
     val addonHealthEnabled: Boolean = true,
     val rgb565Enabled: Boolean = true,
     val posterUpdateInterval: PosterUpdateInterval = PosterUpdateInterval.DEFAULT,
-    val quietForLaunchersEnabled: Boolean = true
+    val quietForLaunchersEnabled: Boolean = true,
+    val usenet: com.nuvio.tv.core.usenet.UsenetConfiguration = com.nuvio.tv.core.usenet.UsenetConfiguration()
 )
 
 sealed class AdvancedSettingsEvent {
+    data class SetUsenet(val configuration: com.nuvio.tv.core.usenet.UsenetConfiguration) : AdvancedSettingsEvent()
     data class SetFastHorizontalNavigationEnabled(val enabled: Boolean) : AdvancedSettingsEvent()
     data class SetSmoothBringIntoViewEnabled(val enabled: Boolean) : AdvancedSettingsEvent()
     data class SetComposeHighlighterEnabled(val enabled: Boolean) : AdvancedSettingsEvent()
@@ -49,12 +52,18 @@ class AdvancedSettingsViewModel @Inject constructor(
     private val deviceLocalPlayerPreferences: DeviceLocalPlayerPreferences,
     private val imagePerformancePreferences: ImagePerformancePreferences,
     private val launcherAccessibilityPreferences: LauncherAccessibilityPreferences,
-    private val appRestarter: AppRestarter
+    private val appRestarter: AppRestarter,
+    private val usenetSettings: dagger.Lazy<com.nuvio.tv.core.usenet.UsenetSettings>
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(AdvancedSettingsUiState())
     val uiState: StateFlow<AdvancedSettingsUiState> = _uiState.asStateFlow()
 
     init {
+        if (com.nuvio.tv.core.usenet.BuiltInUsenet.available) {
+            viewModelScope.launch {
+                usenetSettings.get().settings.collectLatest { configuration -> _uiState.update { it.copy(usenet = configuration) } }
+            }
+        }
         _uiState.update {
             it.copy(
                 rgb565Enabled = imagePerformancePreferences.rgb565Enabled,
@@ -96,6 +105,7 @@ class AdvancedSettingsViewModel @Inject constructor(
 
     fun onEvent(event: AdvancedSettingsEvent) {
         when (event) {
+            is AdvancedSettingsEvent.SetUsenet -> usenetSettings.get().update(event.configuration)
             is AdvancedSettingsEvent.SetFastHorizontalNavigationEnabled -> {
                 viewModelScope.launch {
                     layoutPreferenceDataStore.setFastHorizontalNavigationEnabled(event.enabled)

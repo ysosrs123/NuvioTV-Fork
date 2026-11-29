@@ -23,13 +23,22 @@ import androidx.media3.datasource.cache.SimpleCache
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.dash.DashMediaSource
 import androidx.media3.exoplayer.hls.HlsMediaSource
+import androidx.media3.exoplayer.source.ConcatenatingMediaSource2
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
+import androidx.media3.common.util.TimestampAdjuster
 import androidx.media3.extractor.DefaultExtractorsFactory
+import androidx.media3.extractor.Extractor
+import androidx.media3.extractor.ExtractorInput
+import androidx.media3.extractor.ExtractorOutput
 import androidx.media3.extractor.ExtractorsFactory
+import androidx.media3.extractor.PositionHolder
+import androidx.media3.extractor.text.DefaultSubtitleParserFactory
 import androidx.media3.extractor.text.SubtitleParser
+import androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory
+import androidx.media3.extractor.ts.TsExtractor
 import com.nuvio.tv.NuvioApplication
 import com.nuvio.tv.R
 import com.nuvio.tv.core.util.findCause
@@ -76,6 +85,11 @@ internal class PlayerMediaSourceFactory(
 ) {
     private var customExtractorsFactory: ExtractorsFactory? = null
     private var customSubtitleParserFactory: SubtitleParser.Factory? = null
+    // Blu-ray clips use their own extractors instead of customExtractorsFactory; this lets the
+    // player wrap them too, given the stream url.
+    @Volatile private var bdavExtractorsWrapper: ((ExtractorsFactory, String) -> ExtractorsFactory)? = null
+    private val plainTransportStreamUrls: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+    private val lpcmOnlyClipUrls: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
     private val loadErrorHandlingPolicy = PlayerLoadErrorHandlingPolicy()
     private val playbackStart = NewPlaybackGate()
 
@@ -267,6 +281,20 @@ internal class PlayerMediaSourceFactory(
         customSubtitleParserFactory = subtitleParserFactory
     }
 
+    fun configureBdavExtractorsWrapper(wrapper: ((ExtractorsFactory, String) -> ExtractorsFactory)?) {
+        bdavExtractorsWrapper = wrapper
+    }
+
+    private fun wrapBdavExtractors(factory: ExtractorsFactory, url: String): ExtractorsFactory =
+        bdavExtractorsWrapper?.invoke(factory, url) ?: factory
+
+    /** A Blu-ray stream whose lossless sound is LPCM only, found once its clip's track list is read. */
+    fun isLpcmOnlyClip(url: String): Boolean = url in lpcmOnlyClipUrls
+
+    /** True the first time a link named like a Blu-ray clip is found to hold plain 188-byte packets. */
+    fun markPlainTransportStream(url: String, filename: String?): Boolean =
+        BlurayPlaylistResolver.isLikelyBdavM2tsName(url, filename) && plainTransportStreamUrls.add(url)
+
     /**
      * The chunk-session shape for one stream -- resolved mime, whether the
      * chunk-session source engages at all, and the connection/chunk geometry.
@@ -301,8 +329,12 @@ internal class PlayerMediaSourceFactory(
         val isHls = resolvedMimeType == MimeTypes.APPLICATION_M3U8
         val isDash = resolvedMimeType == MimeTypes.APPLICATION_MPD
         val mediaServer = isMediaServerUrl(url)
-        val parallel = usesParallelConnections(useParallelConnections, mediaServer)
-        val mp4SessionMode = usesMp4Session(parallel, mediaServer, isHls || isDash, resolvedMimeType, url)
+        // The Usenet engine owns its own connections and read-ahead; a second layer here would make it
+        // fetch articles at other positions.
+        val nativeUsenet = com.nuvio.tv.core.usenet.UsenetSidecar.isSessionUrl(url)
+        val parallel = !nativeUsenet && usesParallelConnections(useParallelConnections, mediaServer)
+        val mp4SessionMode = !nativeUsenet &&
+            usesMp4Session(parallel, mediaServer, isHls || isDash, resolvedMimeType, url)
         val useChunkSessionSource = (parallel || mp4SessionMode) && !isHls && !isDash
         return ChunkSessionShape(
             resolvedMimeType = resolvedMimeType,
@@ -371,10 +403,39 @@ internal class PlayerMediaSourceFactory(
         mimeTypeOverride: String? = null,
         audioDelayUsProvider: (() -> Long)? = null,
         mediaMetadata: androidx.media3.common.MediaMetadata? = null,
-        cacheKey: String? = null
+        cacheKey: String? = null,
+        bluray: BlurayPlaylistResolver.RemoteLayout? = null,
+        clearKeys: String? = null
     ): MediaSource {
         notePlaybackStart(url)
         val sanitizedHeaders = sanitizeHeaders(headers)
+        // A Blu-ray folder plays its feature playlist, clip by clip.
+        val playlist = (bluray as? BlurayPlaylistResolver.RemoteLayout.Playlist)?.let { it.segmentUrls to it.durationsMs }
+            ?: BlurayPlaylistResolver.takeIf { BlurayPlaylistResolver.READ_IN_EXOPLAYER }?.resolve(url)
+                ?.let { local -> local.segments.map { Uri.fromFile(it).toString() } to local.durationsMs }
+        if (playlist != null) {
+            return wrapAudioDelay(
+                mediaSource = createBlurayPlaylistSource(
+                    segmentUrls = playlist.first,
+                    durationsMs = playlist.second,
+                    // A local engine can wait on its own sources before a clip's first byte: the
+                    // loopback read timeout, as for a single clip.
+                    dataSourceFactory = DefaultDataSource.Factory(
+                        context,
+                        PlayerPlaybackNetworking.createHttpDataSourceFactory(
+                            sanitizedHeaders,
+                            useLongReadTimeout = isLoopbackUrl(url)
+                        )
+                    ),
+                    subtitleConfigurations = subtitleConfigurations,
+                    subtitleRoutes = subtitleRoutes,
+                    url = url,
+                    headers = headers
+                ),
+                audioDelayUsProvider = audioDelayUsProvider
+            )
+        }
+
         val chunkSessionShape = resolveChunkSessionShape(
             url = url,
             filename = filename,
@@ -417,6 +478,10 @@ internal class PlayerMediaSourceFactory(
         }
 
         val mediaItem = mediaItemBuilder.build()
+        val drmSessionManager = clearKeys?.let { keys ->
+            Log.i(LOG_TAG, "DRM: ClearKey with ${keys.count { it == ',' } + 1} key(s)")
+            ClearKeyDrmSessionManager(keys)
+        }
 
         val parallelCount =
             if (usesParallelConnections(useParallelConnections, isMediaServerUrl(url))) parallelConnectionCount else 0
@@ -550,7 +615,24 @@ internal class PlayerMediaSourceFactory(
             )
         }
 
-        val extractorsFactory = customExtractorsFactory ?: DefaultExtractorsFactory()
+        // Blu-ray clips (BDAV) put a 4-byte header before every 188-byte TS packet, which
+        // TsExtractor cannot read. Strip it above the cache, which keeps the source's offsets.
+        val bdav = BlurayPlaylistResolver.READ_IN_EXOPLAYER && !isHls && !isDash && url !in plainTransportStreamUrls &&
+            (bluray == BlurayPlaylistResolver.RemoteLayout.BdavClip ||
+                BlurayPlaylistResolver.isLikelyBdavM2tsName(url, filename))
+        val extractorsFactory = if (bdav) {
+            // The clip's CLPI is a second file: read it on its own connection, not through the film's chunk session.
+            val clipInfoSource = DefaultDataSource.Factory(
+                context,
+                PlayerPlaybackNetworking.createHttpDataSourceFactory(
+                    sanitizedHeaders,
+                    useLongReadTimeout = isLoopbackUrl(url)
+                )
+            )
+            wrapBdavExtractors(createBdavExtractorsFactory(clipInfoSource, url), url)
+        } else {
+            customExtractorsFactory ?: DefaultExtractorsFactory()
+        }
         // MediaItem subtitle tracks load through this factory too; route addon subtitles through the
         // subtitle download path so they don't inherit the stream's headers and client.
         val transferSession = PlaybackByteCounter.beginSource(url, when {
@@ -559,10 +641,16 @@ internal class PlayerMediaSourceFactory(
             else -> PlaybackTransferCoverage.PROGRESSIVE
         })
         val countedMediaFactory = CountingDataSourceFactory(progressiveFactory, transferSession)
+        val mediaDataFactory: DataSource.Factory =
+            if (bdav) {
+                BdavM2tsDataSourceFactory(countedMediaFactory, subtitleUris(subtitleConfigurations))
+            } else {
+                countedMediaFactory
+            }
         val defaultSourceFactory = if (subtitleConfigurations.isNotEmpty()) {
-            SubtitleRoutingDataSourceFactory(countedMediaFactory, url, headers, subtitleRoutes)
+            SubtitleRoutingDataSourceFactory(mediaDataFactory, url, headers, subtitleRoutes)
         } else {
-            countedMediaFactory
+            mediaDataFactory
         }
         // Media-only listeners belong to this source. Adaptive instrumentation remains unavailable;
         // chunk prestart/retained-session coverage is explicitly partial until reconciled.
@@ -574,6 +662,7 @@ internal class PlayerMediaSourceFactory(
             customSubtitleParserFactory?.let { parserFactory ->
                 setSubtitleParserFactory(parserFactory)
             }
+            drmSessionManager?.let { manager -> setDrmSessionManagerProvider { manager } }
         }
         val forceDefaultFactory = customExtractorsFactory != null || customSubtitleParserFactory != null
 
@@ -589,9 +678,11 @@ internal class PlayerMediaSourceFactory(
             isHls && !forceDefaultFactory -> HlsMediaSource.Factory(httpDataSourceFactory)
                 .setAllowChunklessPreparation(true)
                 .setLoadErrorHandlingPolicy(loadErrorHandlingPolicy)
+                .apply { drmSessionManager?.let { manager -> setDrmSessionManagerProvider { manager } } }
                 .createMediaSource(mediaItem)
             isDash && !forceDefaultFactory -> DashMediaSource.Factory(httpDataSourceFactory)
                 .setLoadErrorHandlingPolicy(loadErrorHandlingPolicy)
+                .apply { drmSessionManager?.let { manager -> setDrmSessionManagerProvider { manager } } }
                 .createMediaSource(mediaItem)
             else -> defaultFactory.createMediaSource(mediaItem)
         }
@@ -604,6 +695,109 @@ internal class PlayerMediaSourceFactory(
             ParallelRangeDataSource.resetRateLimitMirrors()
             vodCacheBypassUrls.clear()
         }
+    }
+
+    // A lone extractor is used without a look at the data. With a second one the stripped stream is checked for
+    // transport stream packets first, so a file that is not a Blu-ray clip is refused instead of read as noise.
+    private fun createBdavExtractorsFactory(clipInfoSource: DataSource.Factory, streamUrl: String): ExtractorsFactory = object : ExtractorsFactory {
+        override fun createExtractors(): Array<Extractor> = arrayOf(createBdavTsExtractor(streamUrl), NoMatchExtractor())
+
+        // Called on the loading thread, once per clip, so the CLPI read stays off the main thread.
+        override fun createExtractors(uri: Uri, responseHeaders: Map<String, List<String>>): Array<Extractor> {
+            val info = BlurayClipInfo.info(uri, clipInfoSource)
+            val extractor = createBdavTsExtractor(streamUrl)
+            return arrayOf(
+                if (info.isEmpty) extractor else BlurayClipInfo.ClipInfoExtractor(extractor, info),
+                NoMatchExtractor()
+            )
+        }
+    }
+
+    private class NoMatchExtractor : Extractor {
+        override fun sniff(input: ExtractorInput): Boolean = false
+        override fun init(output: ExtractorOutput) = Unit
+        override fun read(input: ExtractorInput, seekPosition: PositionHolder): Int = Extractor.RESULT_END_OF_INPUT
+        override fun seek(position: Long, timeUs: Long) = Unit
+        override fun release() = Unit
+    }
+
+    private fun subtitleUris(configurations: List<MediaItem.SubtitleConfiguration>): Set<String> =
+        configurations.mapTo(HashSet()) { it.uri.toString() }
+
+    private fun createBdavTsExtractor(streamUrl: String): Extractor {
+        // Blu-ray carries DTS and TrueHD on HDMV stream types; splice info sections crash SpliceInfoDecoder.
+        val payloadReaders = BdavTsPayloadReaderFactory.withDefaults(
+            DefaultTsPayloadReaderFactory.FLAG_ENABLE_HDMV_DTS_AUDIO_STREAMS or
+                DefaultTsPayloadReaderFactory.FLAG_IGNORE_SPLICE_INFO_STREAM
+        )
+        // Subtitle samples, the disc's PGS among them, are parsed into cues here, as the text renderer expects.
+        val extractor = TsExtractor(
+            TsExtractor.MODE_SINGLE_PMT,
+            /* extractorFlags= */ 0,
+            DefaultSubtitleParserFactory(),
+            TimestampAdjuster(0),
+            payloadReaders,
+            BDAV_TIMESTAMP_SEARCH_BYTES
+        )
+        return BdavTrackListExtractor(extractor) {
+            if (payloadReaders.lpcmIsOnlyLossless) lpcmOnlyClipUrls.add(streamUrl)
+        }
+    }
+
+    /** Tells [onTracksEnded] when the clip's PMT has been read, so every stream type is known. */
+    private class BdavTrackListExtractor(
+        private val delegate: Extractor,
+        private val onTracksEnded: () -> Unit
+    ) : Extractor by delegate {
+        override fun init(output: ExtractorOutput) = delegate.init(object : ExtractorOutput by output {
+            override fun endTracks() {
+                onTracksEnded()
+                output.endTracks()
+            }
+        })
+
+        override fun getUnderlyingImplementation(): Extractor = delegate.underlyingImplementation
+    }
+
+    /** One timeline over the playlist's clips, so the seek bar covers the whole feature. */
+    private fun createBlurayPlaylistSource(
+        segmentUrls: List<String>,
+        durationsMs: List<Long>,
+        dataSourceFactory: DataSource.Factory,
+        subtitleConfigurations: List<MediaItem.SubtitleConfiguration>,
+        subtitleRoutes: Map<String, SubtitleRoute>,
+        url: String,
+        headers: Map<String, String>
+    ): MediaSource {
+        // Each clip's timestamps start again at zero, so only a one-clip playlist matches the
+        // stream's timeline.
+        val clipExtractors = createBdavExtractorsFactory(dataSourceFactory, url).let { factory ->
+            if (segmentUrls.size == 1) wrapBdavExtractors(factory, url) else factory
+        }
+        val withSubtitles = segmentUrls.size == 1 && subtitleConfigurations.isNotEmpty()
+        // Sidecar subtitles load through the clip's factory: they keep their own route and headers and their bytes.
+        val clipDataFactory: DataSource.Factory = if (withSubtitles) {
+            SubtitleRoutingDataSourceFactory(
+                BdavM2tsDataSourceFactory(dataSourceFactory, subtitleUris(subtitleConfigurations)),
+                url,
+                headers,
+                subtitleRoutes
+            )
+        } else {
+            BdavM2tsDataSourceFactory(dataSourceFactory)
+        }
+        val clipFactory = DefaultMediaSourceFactory(clipDataFactory, clipExtractors)
+            .setLoadErrorHandlingPolicy(loadErrorHandlingPolicy)
+        val builder = ConcatenatingMediaSource2.Builder()
+        segmentUrls.forEachIndexed { index, segmentUrl ->
+            val clip = MediaItem.Builder().setUri(segmentUrl).setMimeType(MimeTypes.VIDEO_MP2T)
+            // Sidecar subtitles have one timeline; with several clips they would restart at each one.
+            if (segmentUrls.size == 1) clip.setSubtitleConfigurations(subtitleConfigurations)
+            // A progressive clip needs a placeholder duration until it is prepared: the playlist's.
+            val placeholderMs = durationsMs.getOrNull(index)?.takeIf { it > 0 } ?: PLAYLIST_CLIP_PLACEHOLDER_MS
+            builder.add(clipFactory.createMediaSource(clip.build()), placeholderMs)
+        }
+        return builder.build()
     }
 
     fun shutdown() {
@@ -650,7 +844,7 @@ internal class PlayerMediaSourceFactory(
                 onPiece = AutoSpeedup::onPiece,
                 requestMeter = AutoSpeedup.requests,
                 dropStaleConnections = { client.connectionPool.evictAll() },
-                onRateLimited = { uri, inFlight -> AutoSpeedup.onRateLimited(uri?.toString(), inFlight) },
+                onRateLimited = { uri, inFlight, code -> AutoSpeedup.onRateLimited(uri?.toString(), inFlight, code) },
                 onExtraRefused = { uri, running -> AutoSpeedup.onExtraDownloadRefused(uri?.toString(), running) },
                 onAllFailed = { uri, f -> AutoSpeedup.onAllDownloadsFailed(uri?.toString(), f) },
                 heldLimit = heldLimit
@@ -773,6 +967,10 @@ internal class PlayerMediaSourceFactory(
         private const val VOD_CACHE_RETAIN_BEHIND_BYTES = 1024L * 1024L * 1024L
         private const val VOD_CACHE_TRIM_STEP_BYTES = 64L * 1024L * 1024L
         private const val LOG_TAG = "PlayerMediaSource"
+        // Blu-ray sends a PCR up to every 100 ms, on its own PID: over 1 MB apart at UHD rates.
+        // A seek probe that sees none gives up and reads on from 5% before the target.
+        private const val BDAV_TIMESTAMP_SEARCH_BYTES = 10_000 * TsExtractor.TS_PACKET_SIZE
+        private const val PLAYLIST_CLIP_PLACEHOLDER_MS = 60_000L
         internal const val DEFAULT_USER_AGENT =
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
                 "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
@@ -1224,10 +1422,18 @@ internal class PlayerMediaSourceFactory(
             }
         }
 
+        internal fun mimeTypeFromDeclaredType(type: String?): String? =
+            when (type?.trim()?.lowercase(Locale.US)) {
+                "hls", "m3u8" -> MimeTypes.APPLICATION_M3U8
+                "dash", "mpd" -> MimeTypes.APPLICATION_MPD
+                else -> null
+            }
+
         internal fun inferMimeType(
             url: String,
             filename: String?,
-            responseHeaders: Map<String, String>? = null
+            responseHeaders: Map<String, String>? = null,
+            declaredType: String? = null
         ): String? {
             val adaptiveMime = inferAdaptiveMimeTypeFromPath(filename)
                 ?: inferAdaptiveMimeTypeFromPath(url)
@@ -1235,7 +1441,8 @@ internal class PlayerMediaSourceFactory(
                 return adaptiveMime
             }
 
-            return inferMimeTypeFromResponseHeaders(responseHeaders)
+            return mimeTypeFromDeclaredType(declaredType)
+                ?: inferMimeTypeFromResponseHeaders(responseHeaders)
                 ?: inferMimeTypeFromPath(filename)
                 ?: inferMimeTypeFromPath(url)
         }
@@ -1303,7 +1510,61 @@ internal class PlayerMediaSourceFactory(
         }
 
         /** What a network probe learned: the container, and whether the body is a Blu-ray transport stream. */
-        data class NetworkProbe(val mimeType: String?, val isBlurayTransportStream: Boolean = false)
+        data class NetworkProbe(
+            val mimeType: String?,
+            val isBlurayTransportStream: Boolean = false,
+            /** The body starts with plain 188-byte packets, whatever the server calls it. */
+            val isPlainTransportStream: Boolean = false
+        )
+
+        /** Sync bytes at a 188-byte stride from the first byte, five packets running. */
+        internal fun isPlainTransportStreamHead(head: ByteArray): Boolean {
+            if (head.size < TsExtractor.TS_PACKET_SIZE * 4 + 1) return false
+            return (0 until 5).all { head[it * TsExtractor.TS_PACKET_SIZE] == TsExtractor.TS_SYNC_BYTE.toByte() }
+        }
+
+        /** The feature playlist of a Blu-ray clip served over HTTP, when it names more clips than this one. */
+        suspend fun probeBlurayDisc(
+            url: String,
+            headers: Map<String, String> = emptyMap(),
+            timeoutMs: Long
+        ): BlurayPlaylistResolver.DiscProbe? {
+            val client = PlayerPlaybackNetworking.playbackHttpClient.newBuilder()
+                .callTimeout(timeoutMs, TimeUnit.MILLISECONDS)
+                .build()
+            val deadlineNanos = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMs)
+            // The reads block, so they run as their own job: the caller stops waiting at the limit either way.
+            val probe = CoroutineScope(SupervisorJob() + Dispatchers.IO).async {
+                runCatching {
+                    BlurayPlaylistResolver.probeDisc(url, sanitizeHeaders(headers), client, deadlineNanos)
+                }.getOrNull()
+            }
+            return try {
+                withTimeoutOrNull(timeoutMs) { probe.await() }
+            } finally {
+                probe.cancel()
+            }
+        }
+
+        suspend fun probeBlurayTitleLanguages(
+            title: BlurayPlaylistResolver.RemoteLayout.Playlist,
+            headers: Map<String, String> = emptyMap()
+        ): Pair<List<String>, List<String>> = withContext(Dispatchers.IO) {
+            runCatching {
+                BlurayPlaylistResolver.titleLanguages(title, sanitizeHeaders(headers), PlayerPlaybackNetworking.playbackHttpClient)
+            }.getOrDefault(emptyList<String>() to emptyList())
+        }
+
+        /** Looks for a Blu-ray behind an HTTP stream that failed to parse. Never runs before playback. */
+        suspend fun probeBlurayLayout(
+            url: String,
+            headers: Map<String, String> = emptyMap()
+        ): BlurayPlaylistResolver.RemoteLayout? = withContext(Dispatchers.IO) {
+            val client = PlayerPlaybackNetworking.playbackHttpClient.newBuilder()
+                .callTimeout(BLURAY_PROBE_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                .build()
+            BlurayPlaylistResolver.probeHttp(url, sanitizeHeaders(headers), client)
+        }
 
         suspend fun probeNetworkMimeType(
             url: String,
@@ -1345,7 +1606,10 @@ internal class PlayerMediaSourceFactory(
                         }
                         val snippet = head.takeIf { it.isNotEmpty() }
                             ?.let { String(it, 0, minOf(it.size, MANIFEST_SNIFF_BYTES), Charsets.UTF_8) }
-                        NetworkProbe(mimeTypeFromProbeResponse(response, snippet))
+                        NetworkProbe(
+                            mimeTypeFromProbeResponse(response, snippet),
+                            isPlainTransportStream = isPlainTransportStreamHead(head)
+                        )
                     }
                 }.onFailure { failure ->
                     if (failure is java.io.InterruptedIOException) return@withContext NetworkProbe(null)

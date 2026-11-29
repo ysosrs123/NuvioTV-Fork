@@ -186,7 +186,7 @@
     <string name="plex_servers_none">Tài khoản Plex này không có Plex Media Server nào.</string>
     <string name="plex_servers_later">Bạn có thể thêm máy chủ Plex khác sau theo cách tương tự.</string>
     <string name="plex_server_owned">Máy chủ của bạn</string>
-    <string name="plex_server_shared">Được chia sẻ với bạn</string>
+    <string name="plex_server_shared">Đã chia sẻ với bạn</string>
     <string name="plex_reach_local">Mạng gia đình</string>
     <string name="plex_reach_remote">Internet</string>
     <string name="plex_reach_relay">Chỉ Relay</string>

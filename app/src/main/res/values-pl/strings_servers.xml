@@ -148,7 +148,7 @@
     <string name="silo_code_waiting">Oczekiwanie na zatwierdzenie · kod ważny przez %1$s</string>
     <string name="silo_code_opened">Otwarto na telefonie. Dokończ tam logowanie.</string>
     <string name="silo_code_denied">Logowanie zostało odrzucone lub wycofane. Pobierz nowy kod, aby spróbować ponownie.</string>
-    <string name="silo_code_unavailable">Ten serwer nie oferuje logowania kodem.</string>
+    <string name="silo_code_unavailable">Ten serwer nie obsługuje logowania kodem.</string>
     <string name="silo_code_failed">Nie udało się pobrać kodu z serwera.</string>
     <string name="silo_code_qr">Kod QR do logowania w Silo</string>
     <string name="silo_network_known">Twój serwer rozpoznaje ten telewizor przez Tailscale.</string>

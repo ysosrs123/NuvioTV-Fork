@@ -53,6 +53,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import javax.inject.Inject
 
 @HiltViewModel
@@ -64,17 +66,20 @@ class PlaybackSettingsViewModel @Inject constructor(
     private val pluginManager: PluginManager,
     private val torrentSettings: TorrentSettings,
     private val torrentService: TorrentService,
-    private val serverRepository: com.nuvio.tv.data.mediaserver.ServerRepository
+    private val serverRepository: com.nuvio.tv.data.mediaserver.ServerRepository,
+    private val usenetSourceSettings: com.nuvio.tv.core.usenet.UsenetSourceSettings
 ) : ViewModel() {
 
     fun serverAuthHeaders(streamUrl: String?): Map<String, String> = serverRepository.authHeadersFor(streamUrl)
 
     val playerSettings: Flow<PlayerSettings> = playerSettingsDataStore.playerSettings
+        .distinctUntilChanged().flowOn(kotlinx.coroutines.Dispatchers.Default)
     val controlLayoutSnapshot = playerSettingsDataStore.controlLayoutSnapshot
     suspend fun captureControlLayoutSnapshot() = controlLayoutSnapshot.first()
     suspend fun saveControlLayout(snapshot: com.nuvio.tv.data.local.PlayerControlLayoutSnapshot,
         layout: com.nuvio.tv.data.local.PlayerControlLayout?) = playerSettingsDataStore.saveControlLayout(snapshot, layout)
     val transparentLetterbox: Flow<Boolean> = deviceLocalPlayerPreferences.transparentLetterbox
+    val zeroDoviLevel5: Flow<Boolean> = deviceLocalPlayerPreferences.zeroDoviLevel5
     val releaseDecoderOnBackground: Flow<Boolean> = deviceLocalPlayerPreferences.releaseDecoderOnBackground
     val trailerSettings: Flow<TrailerSettings> = trailerSettingsDataStore.settings
     val torrentSettingsFlow: Flow<TorrentSettingsData> = torrentSettings.settings
@@ -97,6 +102,9 @@ class PlaybackSettingsViewModel @Inject constructor(
                 }
             }
             .map { it.displayName }
+            // Auto-play counts built-in Usenet among the addons, so it can be allowed like one.
+            .plus(listOfNotNull(com.nuvio.tv.core.usenet.BuiltInUsenetService.GROUP_NAME
+                .takeIf { com.nuvio.tv.core.usenet.BuiltInUsenet.available && runCatching { usenetSourceSettings.read().enabled }.getOrDefault(false) }))
             .distinct()
             .sorted()
     }
@@ -278,6 +286,14 @@ class PlaybackSettingsViewModel @Inject constructor(
         playerSettingsDataStore.setOsdClockEnabled(enabled)
     }
 
+    suspend fun setControlsHideSeconds(seconds: Int) {
+        playerSettingsDataStore.setControlsHideSeconds(seconds)
+    }
+
+    suspend fun setSkipBarEnabled(enabled: Boolean) {
+        playerSettingsDataStore.setSkipBarEnabled(enabled)
+    }
+
     suspend fun setTransparentLetterbox(enabled: Boolean) {
         deviceLocalPlayerPreferences.setTransparentLetterbox(enabled)
     }
@@ -380,6 +396,10 @@ class PlaybackSettingsViewModel @Inject constructor(
         playerSettingsDataStore.setInjectHdr10MetadataOnStrip(enabled)
     }
 
+    suspend fun setZeroDoviLevel5(enabled: Boolean) {
+        deviceLocalPlayerPreferences.setZeroDoviLevel5(enabled)
+    }
+
     suspend fun setUseLibass(enabled: Boolean) {
         playerSettingsDataStore.setUseLibass(enabled)
     }
@@ -430,6 +450,10 @@ class PlaybackSettingsViewModel @Inject constructor(
 
     suspend fun setSubtitleSize(size: Int) {
         playerSettingsDataStore.setSubtitleSize(size)
+    }
+
+    suspend fun setSubtitleAssSize(size: Int) {
+        playerSettingsDataStore.setSubtitleAssSize(size)
     }
 
     suspend fun setSubtitleVerticalOffset(offset: Int) {

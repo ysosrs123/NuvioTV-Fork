@@ -36,6 +36,7 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.domain.model.PLACEHOLDER_IMAGE_URL
@@ -157,6 +158,7 @@ internal fun HomeViewModel.observeInstalledAddonsPipeline() {
             (if (isLimited) own.withRatedCatalogsOnly() else own) + servers + builtIn
         }
             .distinctUntilChanged()
+            .heldWhileHomeAway(com.nuvio.tv.core.player.PlayerSessionTracker.isSessionOpen.map { !it })
             .collectLatest { addons ->
                 addonsCache = addons
                 loadAllCatalogsPipeline(addons)
@@ -168,7 +170,10 @@ internal suspend fun HomeViewModel.loadAllCatalogsPipeline(
     addons: List<Addon>,
     forceReload: Boolean = false
 ) {
+    val ticket = ++catalogSignatureTicket
     val signature = buildHomeCatalogLoadSignature(addons)
+    // A newer call started while this one worked out its signature, so it holds newer add-ons or hidden keys.
+    if (!forceReload && ticket != catalogSignatureTicket) return
     val hasActiveLoads = synchronized(activeCatalogLoadJobs) { activeCatalogLoadJobs.any { it.isActive } }
     if (!forceReload &&
         signature == activeCatalogLoadSignature &&
@@ -176,6 +181,12 @@ internal suspend fun HomeViewModel.loadAllCatalogsPipeline(
     ) {
         return
     }
+
+    // The layout preference flow is debounced, so on a cold start the saved hero
+    // sources are still unknown when the first catalogs publish, and the hero
+    // falls back to whichever catalog answered first. Read them before loading
+    // so the hero only ever renders its own sources.
+    currentHeroCatalogKeys = layoutPreferenceDataStore.heroCatalogSelections.first()
 
     activeCatalogLoadSignature = signature
     watchedTitles.refillPages.clear()
@@ -331,7 +342,8 @@ internal suspend fun HomeViewModel.loadAllCatalogsPipeline(
         // so the eagerly-loaded rows are the ones shown at the top of the home
         // screen -- stable when the user reorders home rows. catalogOrder was
         // rebuilt at rebuildCatalogOrder(addons) above; collection_* keys are not
-        // network catalogues and are skipped.
+        // network catalogues and are skipped. A hero catalog that is also a home
+        // row loads eagerly too, or the hero stays empty until its row is reached.
         val eagerHomeCatalogs: List<Pair<Addon, CatalogDescriptor>>
         val lazyHomeCatalogs: List<Pair<Addon, CatalogDescriptor>>
         if (isGridLayout) {
@@ -348,8 +360,13 @@ internal suspend fun HomeViewModel.loadAllCatalogsPipeline(
                 catalogKey(addonId = addon.id, type = catalog.apiType, catalogId = catalog.id) in displayOrderKeySet
             }
             val ordered = displayOrdered + remainder
-            eagerHomeCatalogs = ordered.take(eagerCatalogLoadCount)
-            lazyHomeCatalogs = ordered.drop(eagerCatalogLoadCount)
+            val (eagerEntries, lazyEntries) = ordered.withIndex().partition { (index, entry) ->
+                val (addon, catalog) = entry
+                index < eagerCatalogLoadCount ||
+                    catalogKey(addonId = addon.id, type = catalog.apiType, catalogId = catalog.id) in heroCatalogSet
+            }
+            eagerHomeCatalogs = eagerEntries.map { it.value }
+            lazyHomeCatalogs = lazyEntries.map { it.value }
         }
 
         // Build placeholder descriptors for lazy catalogs

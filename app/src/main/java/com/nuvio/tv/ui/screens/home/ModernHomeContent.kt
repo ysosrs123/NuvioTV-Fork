@@ -1136,8 +1136,15 @@ fun ModernHomeContent(
             val heroTrailerShowing = remember {
                 { !isRapidHorizontalNav.value && shouldPlayTrailerLambda() && heroTrailerRenderedLambda() }
             }
+            val atmospherePaused = remember {
+                {
+                    isFastScrolling.value || isRapidHorizontalNav.value ||
+                        homeRowsMoving(verticalRowListState.isScrollInProgress, verticalMoveInFlight)
+                }
+            }
             ModernHomeHero(
                 liveScene = liveHeroSceneState,
+                atmospherePaused = atmospherePaused,
                 heroMediaWidthPx = heroMediaWidthPx,
                 heroMediaHeightPx = heroMediaHeightPx,
                 artworkAccent = artworkAccent,
@@ -1378,6 +1385,7 @@ private fun Modifier.menuOpenRowEdge(rowStartPadding: androidx.compose.ui.unit.D
 @Composable
 private fun ModernHomeHero(
     liveScene: androidx.compose.runtime.State<ModernHeroSceneState>,
+    atmospherePaused: () -> Boolean,
     heroMediaWidthPx: Int,
     heroMediaHeightPx: Int,
     artworkAccent: com.nuvio.tv.ui.v2.appearance.ArtworkAccentState?,
@@ -1411,6 +1419,15 @@ private fun ModernHomeHero(
         onTrailerEnded = onTrailerEnded,
         onFirstFrameRendered = onFirstFrameRendered
     )
+    val atmosphere = com.nuvio.tv.ui.v2.atmosphere.LocalAtmosphere.current?.active
+    androidx.compose.runtime.key(atmosphere?.theme, atmosphere?.southern) {
+        com.nuvio.tv.ui.v2.atmosphere.AtmosphereEffectLayer(
+            home = true,
+            paused = atmospherePaused,
+            stopped = trailerShowing,
+            modifier = Modifier.fillMaxSize()
+        )
+    }
     HeroTitleBlock(
         previewProvider = { heroSceneState().preview },
         enrichmentActive = { false },

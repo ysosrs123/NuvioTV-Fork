@@ -1,16 +1,28 @@
 package com.nuvio.tv.core.player
 
 import android.content.Context
+import android.text.Layout
 import android.util.Log
 import androidx.media3.common.C
 import androidx.media3.common.Player
+import androidx.media3.common.text.Cue
+import androidx.media3.common.text.CueGroup
 import androidx.media3.exoplayer.DefaultLoadControl
+import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.Renderer
+import androidx.media3.exoplayer.text.TextOutput
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.exoplayer.upstream.DefaultAllocator
 import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
 import com.nuvio.tv.data.local.PlayerSettings
 import com.nuvio.tv.data.local.PlayerSettingsDataStore
+import com.nuvio.tv.data.local.SubtitleStyleSettings
+import com.nuvio.tv.data.local.TrailerSettingsDataStore
+import com.nuvio.tv.data.trailer.InAppYouTubeExtractor
+import com.nuvio.tv.data.trailer.TrailerSubtitleTrack
+import com.nuvio.tv.data.trailer.pickTrailerSubtitle
+import com.nuvio.tv.ui.screens.player.SdhFilteringTextOutput
 import com.nuvio.tv.ui.screens.settings.MemoryBudget
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.concurrent.atomic.AtomicBoolean
@@ -42,7 +54,9 @@ import kotlinx.coroutines.launch
 class TrailerPlayerPool @Inject constructor(
     @ApplicationContext private val context: Context,
     private val playerSettingsDataStore: PlayerSettingsDataStore,
-    private val trailerMediaCache: com.nuvio.tv.data.trailer.TrailerMediaCache
+    private val trailerMediaCache: com.nuvio.tv.data.trailer.TrailerMediaCache,
+    private val trailerSettingsDataStore: TrailerSettingsDataStore,
+    private val youTubeExtractor: InAppYouTubeExtractor
 ) {
     companion object {
         private const val TAG = "TrailerPlayerPool"
@@ -54,7 +68,7 @@ class TrailerPlayerPool @Inject constructor(
     }
 
     private var _player: ExoPlayer? = null
-    private var owner: Any? = null
+    @Volatile private var owner: Any? = null
     private val yielded = AtomicBoolean(false)
     private val released = AtomicBoolean(false)
     private val screensaverSuppressed = AtomicBoolean(false)
@@ -62,11 +76,17 @@ class TrailerPlayerPool @Inject constructor(
     private val _isTrailerPlaying = MutableStateFlow(false)
     val isTrailerPlaying: StateFlow<Boolean> = _isTrailerPlaying.asStateFlow()
 
+    private val _subtitleStyle = MutableStateFlow(SubtitleStyleSettings())
+    val subtitleStyle: StateFlow<SubtitleStyleSettings> = _subtitleStyle.asStateFlow()
+
     @Volatile
     private var cachedForceNative: Boolean = false
 
     @Volatile
     private var cachedPlayerSettings: PlayerSettings? = null
+
+    @Volatile
+    private var cachedSubtitlesEnabled: Boolean = false
 
     // Kept current so a player rebuilt after [yield] picks up buffer changes made since launch.
     init {
@@ -77,9 +97,31 @@ class TrailerPlayerPool @Inject constructor(
         }
         settingsScope.launch {
             runCatching {
-                playerSettingsDataStore.playerSettings.collect { cachedPlayerSettings = it }
+                playerSettingsDataStore.playerSettings.collect {
+                    cachedPlayerSettings = it
+                    _subtitleStyle.value = it.subtitleStyle
+                }
             }
         }
+        settingsScope.launch {
+            runCatching {
+                trailerSettingsDataStore.settings.collect { cachedSubtitlesEnabled = it.subtitlesEnabled }
+            }
+        }
+    }
+
+    /**
+     * The caption track to sideload for [streamUrl], or null when trailer subtitles are off,
+     * the trailer has no captions, or none match the preferred languages.
+     */
+    fun subtitleFor(streamUrl: String): TrailerSubtitleTrack? {
+        if (!cachedSubtitlesEnabled) return null
+        val style = cachedPlayerSettings?.subtitleStyle ?: return null
+        return pickTrailerSubtitle(
+            youTubeExtractor.captionTracks(streamUrl),
+            style.preferredLanguage,
+            style.secondaryPreferredLanguage
+        )
     }
 
     /**
@@ -95,7 +137,12 @@ class TrailerPlayerPool @Inject constructor(
             reclaim()
         }
         deferredStop.cancel()
-        return (_player ?: createPlayer().also { _player = it }).also { this.owner = owner }
+        return (_player ?: createPlayer().also { _player = it }).also {
+            it.setVideoChangeFrameRateStrategy(FrameRateHintPolicy.trailerStrategy(cachedPlayerSettings?.frameRateMatchingMode))
+            this.owner = owner
+            val pool = java.lang.ref.WeakReference(this)
+            com.nuvio.tv.core.atmosphere.sound.AtmosSoundGate.hold(this, stillHolding = { pool.get()?.owner != null })
+        }
     }
 
     fun isOwner(owner: Any): Boolean = this.owner === owner
@@ -137,6 +184,7 @@ class TrailerPlayerPool @Inject constructor(
      * Call this when the trailer is no longer visible (poster lost focus, screen change).
      */
     fun stop() {
+        com.nuvio.tv.core.atmosphere.sound.AtmosSoundGate.drop(this)
         _player?.let { player ->
             runCatching {
                 player.playWhenReady = false
@@ -162,6 +210,7 @@ class TrailerPlayerPool @Inject constructor(
      */
     fun yield() {
         owner = null
+        com.nuvio.tv.core.atmosphere.sound.AtmosSoundGate.drop(this)
         if (yielded.compareAndSet(false, true)) {
             Log.d(TAG, "Yielding trailer player for detail playback")
             _isTrailerPlaying.value = false
@@ -190,6 +239,7 @@ class TrailerPlayerPool @Inject constructor(
      */
     fun release() {
         owner = null
+        com.nuvio.tv.core.atmosphere.sound.AtmosSoundGate.drop(this)
         if (released.compareAndSet(false, true)) {
             _isTrailerPlaying.value = false
             _player?.let { player ->
@@ -239,7 +289,34 @@ class TrailerPlayerPool @Inject constructor(
                     .setMaxVideoSize(Integer.MAX_VALUE, Integer.MAX_VALUE)
             )
         }
-        return ExoPlayer.Builder(context)
+        val renderersFactory = object : DefaultRenderersFactory(context) {
+            private var waitingFactory: androidx.media3.exoplayer.mediacodec.MediaCodecAdapter.Factory? = null
+
+            // A trailer opened just after a film closed waits for the film's decoder to be released.
+            override fun getCodecAdapterFactory(): androidx.media3.exoplayer.mediacodec.MediaCodecAdapter.Factory =
+                waitingFactory ?: LeavingScreenCodecAdapterFactory(
+                    super.getCodecAdapterFactory(),
+                    VideoCodecClose(),
+                    who = "trailer"
+                ).also { waitingFactory = it }
+
+            override fun buildTextRenderers(
+                context: Context,
+                output: TextOutput,
+                outputLooper: android.os.Looper,
+                extensionRendererMode: Int,
+                out: ArrayList<Renderer>
+            ) {
+                super.buildTextRenderers(
+                    context,
+                    SdhFilteringTextOutput(CenteredTextOutput(output)) { cachedPlayerSettings?.subtitleStyle?.stripSdh == true },
+                    outputLooper,
+                    extensionRendererMode,
+                    out
+                )
+            }
+        }
+        return ExoPlayer.Builder(context, renderersFactory)
             .setMediaSourceFactory(androidx.media3.exoplayer.source.DefaultMediaSourceFactory(trailerMediaCache.playbackFactory()))
             .setLoadControl(loadControl)
             .setTrackSelector(trackSelector)
@@ -248,7 +325,7 @@ class TrailerPlayerPool @Inject constructor(
                     .setInitialBitrateEstimate(50_000_000L) // 50 Mbps – force highest HLS variant from start
                     .build()
             )
-            .setVideoChangeFrameRateStrategy(C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_ONLY_IF_SEAMLESS)
+            .setVideoChangeFrameRateStrategy(FrameRateHintPolicy.trailerStrategy(cachedPlayerSettings?.frameRateMatchingMode))
             .build()
             .apply {
                 repeatMode = Player.REPEAT_MODE_OFF
@@ -269,4 +346,31 @@ class TrailerPlayerPool @Inject constructor(
             ?: return tierCapMb
         return userTargetMb.coerceAtMost(tierCapMb)
     }
+}
+
+/**
+ * YouTube caption tracks carry their own placement (commonly `align:start
+ * position:0%`), which drops trailer subtitles into a corner. Clearing the cue
+ * geometry lets SubtitleView fall back to its standard centred bottom position.
+ */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+private class CenteredTextOutput(private val delegate: TextOutput) : TextOutput {
+    override fun onCues(cueGroup: CueGroup) {
+        delegate.onCues(CueGroup(cueGroup.cues.map(::center), cueGroup.presentationTimeUs))
+    }
+
+    @Suppress("DEPRECATION")
+    @Deprecated("Uses the deprecated Media3 callback for text outputs.")
+    override fun onCues(cues: List<Cue>) {
+        delegate.onCues(cues.map(::center))
+    }
+
+    private fun center(cue: Cue): Cue = cue.buildUpon()
+        .setPosition(Cue.DIMEN_UNSET)
+        .setPositionAnchor(Cue.TYPE_UNSET)
+        .setLine(Cue.DIMEN_UNSET, Cue.LINE_TYPE_FRACTION)
+        .setLineAnchor(Cue.TYPE_UNSET)
+        .setSize(Cue.DIMEN_UNSET)
+        .setTextAlignment(Layout.Alignment.ALIGN_CENTER)
+        .build()
 }

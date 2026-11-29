@@ -18,6 +18,8 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.nuvio.tv.core.auth.AuthManager
 import com.nuvio.tv.core.calendar.CalendarSettingsDataStore
 import com.nuvio.tv.core.profile.ProfileManager
+import com.nuvio.tv.data.local.AmbientModeDataStore
+import com.nuvio.tv.data.local.AtmosphereDataStore
 import com.nuvio.tv.data.local.ContinueWatchingEnrichmentCache
 import com.nuvio.tv.data.local.ExperienceModeDataStore
 import com.nuvio.tv.data.local.PluginDataStore
@@ -246,7 +248,16 @@ class ProfileSettingsSyncService @Inject constructor(
         "trakt_settings",
         "debrid_settings",
         "track_preference",
-        CalendarSettingsDataStore.FEATURE
+        CalendarSettingsDataStore.FEATURE,
+        AmbientModeDataStore.FEATURE,
+        AtmosphereDataStore.FEATURE
+    )
+
+    // A device that never opened these settings uploads them empty; that must not clear another device's choices.
+    private val featuresAddedLater = setOf(
+        CalendarSettingsDataStore.FEATURE,
+        AmbientModeDataStore.FEATURE,
+        AtmosphereDataStore.FEATURE
     )
 
     init {
@@ -603,6 +614,7 @@ class ProfileSettingsSyncService @Inject constructor(
         try {
             syncedFeatures.forEach { feature ->
                 val featureJson = featuresJson[feature]?.jsonObject ?: return@forEach
+                if (featureJson.isEmpty() && feature in featuresAddedLater) return@forEach
                 if (feature == PluginDataStore.FEATURE) {
                     importPluginSettings(profileId, featureJson)
                     return@forEach

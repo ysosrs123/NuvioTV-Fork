@@ -209,18 +209,14 @@ internal fun SubtitleSelectionOverlay(
             }
         }
     }
-    // Style controls are disabled while an ASS/SSA track is
-    // selected under libass or MPV (they render the embedded styling themselves).
+    // Style controls are disabled while an ASS/SSA track is selected: every engine draws its own styling.
     val isStyleDisabledByLibass = remember(
-        useLibass,
-        isUsingMpv,
         flatOptions,
         currentSelectedOptionId,
         sessionInternalTracks,
         selectedInternalIndex,
         selectedAddonSubtitle
     ) {
-        if (!useLibass && !isUsingMpv) return@remember false
         val selectedOption = flatOptions.firstOrNull { it.id == currentSelectedOptionId }
         val isAss = when (selectedOption?.kind) {
             SubtitleOptionKind.INTERNAL -> {
@@ -426,8 +422,18 @@ private fun SubtitleStyleRail(
     bitmapScaleAvailable: Boolean = true
 ) {
     var showFontPicker by remember { mutableStateOf(false) }
-    val displayedSize = if (bitmapTrack) subtitleStyle.bitmapSize else subtitleStyle.size
-    fun sizeEvent(value: Int): PlayerEvent = if (bitmapTrack) PlayerEvent.OnSetSubtitleBitmapSize(value) else PlayerEvent.OnSetSubtitleSize(value)
+    // A styled track keeps its own font and colours; only its own size applies to it.
+    val assTrack = isStyleDisabledByLibass && !bitmapTrack
+    val displayedSize = when {
+        bitmapTrack -> subtitleStyle.bitmapSize
+        assTrack -> subtitleStyle.assSize
+        else -> subtitleStyle.size
+    }
+    fun sizeEvent(value: Int): PlayerEvent = when {
+        bitmapTrack -> PlayerEvent.OnSetSubtitleBitmapSize(value)
+        assTrack -> PlayerEvent.OnSetSubtitleAssSize(value)
+        else -> PlayerEvent.OnSetSubtitleSize(value)
+    }
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val moveLeftKey = if (isRtl) android.view.KeyEvent.KEYCODE_DPAD_RIGHT else android.view.KeyEvent.KEYCODE_DPAD_LEFT
     // libass and MPV render ASS/SSA styling themselves, so the user style controls
@@ -497,19 +503,44 @@ private fun SubtitleStyleRail(
             }
             item {
                 OverlaySectionCard(
-                    title = stringResource(if (bitmapTrack) R.string.subtitle_style_image_size else R.string.subtitle_style_font_size),
-                    modifier = if (bitmapTrack && !bitmapScaleAvailable) Modifier.alpha(.35f) else styleCardModifier
+                    title = stringResource(
+                        when {
+                            bitmapTrack -> R.string.subtitle_style_image_size
+                            assTrack -> R.string.subtitle_style_ass_size
+                            else -> R.string.subtitle_style_font_size
+                        }
+                    ),
+                    modifier = when {
+                        bitmapTrack && !bitmapScaleAvailable -> Modifier.alpha(.35f)
+                        assTrack -> Modifier
+                        else -> styleCardModifier
+                    }
                 ) {
+                    val sendSize: (Int) -> Unit = { value ->
+                        when {
+                            assTrack -> onEvent(sizeEvent(value))
+                            !bitmapTrack || bitmapScaleAvailable -> dispatchStyleEvent(sizeEvent(value))
+                        }
+                    }
                     StepperRow(
                         value = "${displayedSize}%",
-                        onDecrease = { if (!bitmapTrack || bitmapScaleAvailable) dispatchStyleEvent(sizeEvent(displayedSize - 5)) },
-                        onIncrease = { if (!bitmapTrack || bitmapScaleAvailable) dispatchStyleEvent(sizeEvent(displayedSize + 5)) },
+                        onDecrease = { sendSize(displayedSize - 5) },
+                        onIncrease = { sendSize(displayedSize + 5) },
                         onMoveLeft = onMoveLeft,
                         decrementFocusRequester = focusRequesters[StyleFocusKey.FontSizeDecrease],
                         incrementFocusRequester = focusRequesters[StyleFocusKey.FontSizeIncrease],
                         decrementFocusKey = StyleFocusKey.FontSizeDecrease,
                         incrementFocusKey = StyleFocusKey.FontSizeIncrease,
                         onFocusChanged = onStyleFocused
+                    )
+                }
+            }
+            if (assTrack) {
+                item {
+                    Text(
+                        text = stringResource(R.string.subtitle_ass_style_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.White.copy(alpha = 0.7f)
                     )
                 }
             }
@@ -1363,7 +1394,7 @@ private fun buildSubtitleOptionRailItems(
         return SubtitleOptionRailItem(
             id = optionId,
             kind = SubtitleOptionKind.ADDON,
-            title = if (subtitle.isStreamProvided) {
+            title = subtitle.label ?: if (subtitle.isStreamProvided) {
                 streamProvidedSubtitleTitle(subtitle)
             } else {
                 Subtitle.languageCodeToName(PlayerSubtitleUtils.normalizeLanguageCode(subtitle.lang))
@@ -1389,10 +1420,10 @@ private fun buildSubtitleOptionRailItems(
             SubtitleOptionRailItem(
                 id = "internal:${track.index}",
                 kind = SubtitleOptionKind.INTERNAL,
-                title = track.name,
+                title = track.name.takeUnless { it.equals(track.language, ignoreCase = true) }.orEmpty(),
                 sourceLabel = builtInLabel,
                 meta = listOfNotNull(
-                    track.codec,
+                    subtitleFormatName(track.codec),
                     if (track.isForced) forcedLabel else null
                 ).joinToString(" • ").ifBlank { null },
                 isSelected = "internal:${track.index}" == selectedOptionId,
@@ -1454,6 +1485,18 @@ private fun selectedSubtitleOptionId(
         }
 
     return null
+}
+
+/** MPV reports decoder names; show the format name the ExoPlayer list uses. */
+internal fun subtitleFormatName(codec: String?): String? {
+    val name = codec?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    return when (name.lowercase(java.util.Locale.US)) {
+        "ass", "ssa" -> "ASS"
+        "hdmv_pgs_subtitle", "pgssub" -> "PGS"
+        "dvd_subtitle", "dvdsub" -> "VobSub"
+        "dvb_subtitle", "dvbsub" -> "DVB"
+        else -> name
+    }
 }
 
 private fun addonSubtitleOptionId(subtitle: Subtitle): String {

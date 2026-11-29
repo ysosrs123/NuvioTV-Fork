@@ -189,6 +189,9 @@ internal fun ModernHomeRowsList(
     var verticalFocusJob by remember { mutableStateOf<Job?>(null) }
     val stableItemFocusRequestersByRow = remember { mutableMapOf<String, StableRef<MutableMap<Int, FocusRequester>>>() }
     val verticalHeading = remember { VerticalHeading() }
+    val rowPinGates = remember { HashMap<String, RowPinGate>() }
+    val rowKeySet = remember(carouselRows) { carouselRows.list.mapTo(HashSet()) { it.key } }
+    androidx.compose.runtime.SideEffect { syncRowPinGates(rowPinGates, rowKeySet) }
     val rowsMovingState = remember(isVerticalRowsScrollingState) {
         derivedStateOf { homeRowsMoving(isVerticalRowsScrollingState.value, verticalMoveInFlight) }
     }
@@ -533,6 +536,8 @@ internal fun ModernHomeRowsList(
                             verticalHeading.column = column
                             verticalHeading.atMs = android.os.SystemClock.uptimeMillis()
                             val moveToken = verticalMoveInFlight.begin()
+                            // The viewer has taken over: a card saved from before must not pull focus back mid-move.
+                            if (pendingRowFocusKey.value != null) onPendingRowFocusCleared()
                             verticalFocusJob?.cancel()
                             verticalFocusJob = navigationScope.launch {
                                 try {
@@ -704,6 +709,7 @@ internal fun ModernHomeRowsList(
                         }
                     }
                 }
+                HomeRowPinScope(row.key, rowIndex, rowPinGates) {
                 androidx.compose.runtime.CompositionLocalProvider(
                     com.nuvio.tv.core.image.LocalHomePosterPriority provides
                         com.nuvio.tv.core.image.HomePosterPriority(imageViewport, rowIndex)
@@ -768,6 +774,7 @@ internal fun ModernHomeRowsList(
                         StableRef(mutableMapOf())
                     }
                 )
+                }
                 }
             }
         }

@@ -116,6 +116,7 @@ class PlayerViewModel @Inject constructor(
     private val serverPlayback: com.nuvio.tv.data.mediaserver.ServerPlayback,
     private val serverStreams: com.nuvio.tv.data.mediaserver.ServerStreams,
     private val thumbnailCopyDebrid: com.nuvio.tv.core.debrid.ThumbnailCopyDebrid,
+    private val usenetSourceSettings: com.nuvio.tv.core.usenet.UsenetSourceSettings,
     profileManager: com.nuvio.tv.core.profile.ProfileManager,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
@@ -125,6 +126,7 @@ class PlayerViewModel @Inject constructor(
     private val diagnosticPlaybackLease = com.nuvio.tv.core.network.DiagnosticPlaybackGuard.shared.enterPlayback()
 
     init {
+        com.nuvio.tv.core.atmosphere.sound.AtmosSoundGate.hold(this)
         // Release trailer player codec resources so the full-screen player can
         // claim hardware decoders without contention (prevents black screen).
         trailerPlayerPool.yield()
@@ -171,6 +173,7 @@ class PlayerViewModel @Inject constructor(
         tvRecommendationManager = tvRecommendationManager,
         serverPlayback = serverPlayback,
         serverStreams = serverStreams,
+        usenetSourceSettings = usenetSourceSettings,
         profileId = savedStateHandle.get<String>("profileId")?.toIntOrNull()
             ?: profileManager.activeProfileId.value,
         savedStateHandle = savedStateHandle,
@@ -310,6 +313,38 @@ class PlayerViewModel @Inject constructor(
     /** Fresh TCP diagnostic with a bounded caller wait and one owned resolver worker. */
     internal suspend fun samplePing(): PlaybackConnectSample? = PlaybackConnectProbe.shared.sample()
 
+    @Volatile
+    private var statsUsenetReading: UsenetStatsReading? = null
+
+    private fun usenetStatsUrl(): String? {
+        if (!com.nuvio.tv.core.usenet.BuiltInUsenet.available) return null
+        return runCatching { controller.getCurrentStreamUrl() }.getOrNull()
+            ?.takeIf { com.nuvio.tv.core.usenet.UsenetSidecar.isSessionUrl(it) }
+    }
+
+    /** Reads the engine's counters for the playing release; nothing is asked for any other stream. */
+    internal suspend fun refreshUsenetStats() {
+        val url = usenetStatsUrl()
+        if (url == null) {
+            statsUsenetReading = null
+            return
+        }
+        val before = statsUsenetReading?.takeIf { it.url == url }
+        val reading = withContext(Dispatchers.IO) {
+            val live = com.nuvio.tv.core.usenet.UsenetSidecar.peek()?.liveStats(url) ?: return@withContext null
+            val sources = com.nuvio.tv.core.usenet.UsenetSourceStats.get(context)
+            val names = live.servers.mapNotNull { server -> sources.providerName(server)?.let { server to it } }.toMap()
+            UsenetStatsReading(url, live, before?.live, names)
+        }
+        // A failed read keeps the last counters on screen.
+        statsUsenetReading = reading ?: before
+    }
+
+    private fun statsRowsForStream(rows: List<StatsRow>, waiting: Boolean): List<StatsRow> {
+        val url = usenetStatsUrl() ?: return rows
+        return usenetStatsRows(rows, statsUsenetReading?.takeIf { it.url == url }, waiting)
+    }
+
     /**
      * One ~1 Hz sample for the live playback stats overlay.
      * Called from a main-thread LaunchedEffect in PlayerScreen while the overlay
@@ -333,7 +368,7 @@ class PlayerViewModel @Inject constructor(
             return PlaybackStatsSample(
                 isExoPlayer = false,
                 engineLabel = "libmpv",
-                sections = buildStatsSections(listOf(positionRow))
+                sections = buildStatsSections(statsRowsForStream(listOf(positionRow), waiting = false))
             )
         }
         val t = PlaybackStatsThresholds
@@ -945,7 +980,12 @@ class PlayerViewModel @Inject constructor(
                 dot
             )
         }
-        return PlaybackStatsSample(isExoPlayer = true, engineLabel = "ExoPlayer", sections = buildStatsSections(rows))
+        val waiting = player?.let { it.playWhenReady && it.playbackState == Player.STATE_BUFFERING } == true
+        return PlaybackStatsSample(
+            isExoPlayer = true,
+            engineLabel = "ExoPlayer",
+            sections = buildStatsSections(statsRowsForStream(rows, waiting))
+        )
     }
 
     /**
@@ -998,9 +1038,15 @@ class PlayerViewModel @Inject constructor(
     /** True when [seekThumbnailIdentity] is the videoId, not a fallback shared by a show's episodes. */
     fun seekThumbnailIdentityExact(): Boolean = !controller.currentVideoId.isNullOrBlank()
 
+    internal fun getStreamTypeLabel(): String =
+        streamTypeLabel(controller.currentStreamType(), uiState.value.currentStreamAddonName)
+
     fun getCurrentFileSizeBytes(): Long? = controller.currentVideoSize
 
     fun currentStreamMimeType(): String? = controller.currentStreamMimeType
+
+    /** A ClearKey stream's samples are encrypted, so the thumbnail reader would decode scrambled frames. */
+    fun streamIsEncrypted(): Boolean = controller.currentClearKeys != null
 
     /** The source list as copies for a 4K or Usenet title's thumbnails. */
     internal fun thumbnailCopySources(): ThumbnailCopySources = ThumbnailCopySources(controller, thumbnailCopyDebrid)
@@ -1130,7 +1176,7 @@ class PlayerViewModel @Inject constructor(
         controller.onEvent(event)
     }
 
-    fun playerMediaInfo(): PlayerMediaInfo = controller.playerMediaInfo()
+    suspend fun playerMediaInfo(): PlayerMediaInfo = controller.playerMediaInfo()
 
     fun playingReleaseText(): String = controller.playingReleaseText()
 
@@ -1147,10 +1193,13 @@ class PlayerViewModel @Inject constructor(
     }
 
     override fun onCleared() {
+        com.nuvio.tv.core.atmosphere.sound.AtmosSoundGate.drop(this)
         screensaverController.setPlaybackActive(false)
         postPlayRecommendationController.stop()
         com.nuvio.tv.core.report.PlaybackRecorder.playerClosed()
         controller.onCleared()
+        com.nuvio.tv.ui.screens.player.autosync.EmbeddedSubtitleRecording.stop(controller.currentStreamUrl)
+        com.nuvio.tv.ui.screens.player.autosync.AutomaticSubtitleSync.trimAfterPlayback()
         diagnosticPlaybackLease.close()
         // Allow the trailer player to be re-created when returning to home screen.
         trailerPlayerPool.reclaim()

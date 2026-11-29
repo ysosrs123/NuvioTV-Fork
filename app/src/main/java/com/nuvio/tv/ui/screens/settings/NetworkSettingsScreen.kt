@@ -57,7 +57,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -172,6 +172,8 @@ fun AdvancedSettingsContent(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    // The diagnostics card names a Dolby Vision decoder; walk the codec list once, away from the main thread.
+    LaunchedEffect(Unit) { withContext(Dispatchers.Default) { warmDvDecoderLookup() } }
     var connectionType by remember { mutableStateOf(getConnectionType(context)) }
     val generalDiagnostic = remember { GeneralDiagnosticState() }
     val networkMonitor = remember(context) { com.nuvio.tv.core.network.DiagnosticNetworkMonitor(context) }
@@ -511,13 +513,22 @@ fun AdvancedSettingsContent(
                 )
                 val isStreamRunning = streamDiagnostic.run.running
                 val hasStream = !lastStreamUrl.isNullOrBlank()
+                // A link served from this device, such as a built-in Usenet
+                // session, closes with its playback: there is no server to test.
+                val localStream = com.nuvio.tv.core.usenet.BuiltInUsenet.available && hasStream &&
+                    android.net.Uri.parse(lastStreamUrl).host in
+                    setOf("127.0.0.1", "localhost", "::1", "[::1]")
                 SettingsActionRow(
                     title = stringResource(
                         if (isStreamRunning && streamDiagnostic.mode == StreamDiagnosticMode.QUICK) R.string.action_cancel
                         else R.string.stream_diagnostic_quick
                     ),
-                    subtitle = if (hasStream) null else stringResource(R.string.stream_test_no_stream),
-                    subtitleContent = if (hasStream) {
+                    subtitle = when {
+                        localStream -> stringResource(R.string.stream_test_local_stream)
+                        hasStream -> null
+                        else -> stringResource(R.string.stream_test_no_stream)
+                    },
+                    subtitleContent = if (hasStream && !localStream) {
                         { focused, contentAlpha ->
                             val lineStyle = MaterialTheme.typography.bodySmall
                             val lineColor = NuvioTheme.colors.TextSecondary.copy(alpha = contentAlpha)
@@ -557,7 +568,7 @@ fun AdvancedSettingsContent(
                             }
                         }
                     } else null,
-                    enabled = hasStream && (!isStreamRunning || streamDiagnostic.mode == StreamDiagnosticMode.QUICK),
+                    enabled = hasStream && !localStream && (!isStreamRunning || streamDiagnostic.mode == StreamDiagnosticMode.QUICK),
                     onClick = {
                         if (isStreamRunning) streamDiagnostic.cancel()
                         else runStreamDiagnostics(StreamDiagnosticMode.QUICK)
@@ -567,7 +578,7 @@ fun AdvancedSettingsContent(
                     title = stringResource(if (isStreamRunning && streamDiagnostic.mode == StreamDiagnosticMode.ADVANCED)
                         R.string.action_cancel else R.string.stream_diagnostic_advanced),
                     subtitle = stringResource(R.string.diagnostic_comparison_limits),
-                    enabled = hasStream && (!isStreamRunning || streamDiagnostic.mode == StreamDiagnosticMode.ADVANCED),
+                    enabled = hasStream && !localStream && (!isStreamRunning || streamDiagnostic.mode == StreamDiagnosticMode.ADVANCED),
                     onClick = {
                         if (isStreamRunning) streamDiagnostic.cancel()
                         else runStreamDiagnostics(StreamDiagnosticMode.ADVANCED)
@@ -934,16 +945,10 @@ private fun PosterUpdatesRow(
     }
 }
 
+// Only a running test spins, and the angle is read while drawing, so the cards are not rebuilt each frame.
 @Composable
-private fun NetworkMetricCard(
-    modifier: Modifier = Modifier,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    label: String,
-    value: String?,
-    loading: Boolean
-) {
-    val infiniteTransition = rememberInfiniteTransition(label = "spin")
-    val rotation by infiniteTransition.animateFloat(
+private fun Modifier.networkMetricSpin(): Modifier {
+    val rotation = rememberInfiniteTransition(label = "spin").animateFloat(
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(
@@ -952,7 +957,17 @@ private fun NetworkMetricCard(
         ),
         label = "rotation"
     )
+    return graphicsLayer { rotationZ = rotation.value }
+}
 
+@Composable
+private fun NetworkMetricCard(
+    modifier: Modifier = Modifier,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    value: String?,
+    loading: Boolean
+) {
     Column(
         modifier = modifier.padding(NuvioTheme.spacing.sm),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -963,7 +978,7 @@ private fun NetworkMetricCard(
             contentDescription = null,
             modifier = Modifier
                 .size(28.dp)
-                .then(if (loading) Modifier.rotate(rotation) else Modifier),
+                .then(if (loading) Modifier.networkMetricSpin() else Modifier),
             tint = if (loading) Color.White else Color.White
         )
         Text(

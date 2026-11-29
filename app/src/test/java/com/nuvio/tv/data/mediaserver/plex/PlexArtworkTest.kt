@@ -7,7 +7,10 @@ import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -16,8 +19,11 @@ class PlexArtworkTest {
     private val local = "https://192-168-10-24.abc.plex.direct:32400"
     private val remote = "https://1-2-3-4.abc.plex.direct:32400"
 
+    private fun signer(access: PlexArtworkAccess?) = PlexArtworkSigner { id -> access.takeIf { id == "c1" } }
+
     private fun client(access: PlexArtworkAccess?, seen: MutableList<Request>) = OkHttpClient.Builder()
-        .addInterceptor(PlexArtworkInterceptor { PlexArtworkSigner { id -> access.takeIf { id == "c1" } } })
+        .addInterceptor(PlexArtworkInterceptor { signer(access) })
+        .addInterceptor(PlexArtworkInterceptor.Token { signer(access) })
         .addInterceptor { chain ->
             seen += chain.request()
             Response.Builder()
@@ -53,6 +59,40 @@ class PlexArtworkTest {
             .close()
         assertNull(seen.single().header("X-Plex-Token"))
         assertEquals("evil.example.com", seen.single().url.host)
+    }
+
+    @Test
+    fun aRedirectToAnotherHostCarriesNoToken() {
+        val plex = MockWebServer()
+        val other = MockWebServer()
+        try {
+            plex.start()
+            other.start()
+            other.enqueue(MockResponse().setResponseCode(200).setBody("img"))
+            plex.enqueue(MockResponse().setResponseCode(302).setHeader("Location", other.url("/elsewhere.jpg").toString()))
+            val address = plex.url("/").toString().trimEnd('/')
+            val signer = signer(PlexArtworkAccess(address, "srvt"))
+            val client = OkHttpClient.Builder()
+                .addInterceptor(PlexArtworkInterceptor { signer })
+                .addNetworkInterceptor(PlexArtworkInterceptor.Token { signer })
+                .build()
+            val link = PlexArtworkLink.picture(address, "c1", "/library/metadata/1/thumb/2", 400, 600)!!
+
+            client.newCall(Request.Builder().url(link).build()).execute().close()
+
+            assertEquals("srvt", plex.takeRequest().getHeader("X-Plex-Token"))
+            assertNull(other.takeRequest().getHeader("X-Plex-Token"))
+        } finally {
+            plex.shutdown()
+            other.shutdown()
+        }
+    }
+
+    @Test
+    fun launcherSkipsLinksThatNeedTheToken() {
+        assertTrue(PlexArtworkLink.needsToken(PlexArtworkLink.picture(local, "c1", "/a", 1, 1)))
+        assertFalse(PlexArtworkLink.needsToken("https://image.tmdb.org/p/w500/x.jpg"))
+        assertFalse(PlexArtworkLink.needsToken(null))
     }
 
     @Test

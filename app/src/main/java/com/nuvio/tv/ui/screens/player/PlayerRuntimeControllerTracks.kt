@@ -174,6 +174,12 @@ internal fun PlayerRuntimeController.updateAvailableTracks(tracks: Tracks) {
     }
 
     currentStreamHasVideoTrack = hasVideoTrack
+    if (isExoPlayerActiveForFormatFallback &&
+        mediaSourceFactory.isLpcmOnlyClip(currentStreamUrl) &&
+        switchToMpvForUnsupportedFormat("bluray-lpcm")
+    ) {
+        return
+    }
     val effectiveVideoFormat = selectedVideoFormat ?: firstVideoFormat
     val chapters = chaptersFor(tracks)
     _uiState.update {
@@ -1187,17 +1193,32 @@ internal fun PlayerRuntimeController.applyPersistedTrackPreference(
         }
         is PlayerRuntimeController.RememberedSubtitleSelection.Addon -> {
             val state = _uiState.value
-            // Only restore addon subtitle on exact match (same addon + same track ID).
-            // Looser matches (same addon + same language, or any addon + same language)
-            // should NOT override the normal auto-selection logic which prefers embedded
-            // tracks over addon subtitles.
-            val addonMatch = state.addonSubtitles.firstOrNull { subtitle ->
-                subtitle.addonName == subtitleSelection.addonName && subtitle.id == subtitleSelection.id
-            }
+            // The viewer picked an add-on subtitle for this series. The exact one is used while
+            // the list loads; once it has loaded, the next episode's subtitle from the same
+            // add-on in the same language (else any add-on in it) is kept instead of falling
+            // back to the file's own track.
+            val addonListLoaded = !state.isLoadingAddonSubtitles && state.addonSubtitles.isNotEmpty()
+            val restored = RememberedAddonSubtitleMatch.find(
+                pool = state.addonSubtitles,
+                addonName = subtitleSelection.addonName,
+                id = subtitleSelection.id,
+                language = subtitleSelection.language,
+                allowLanguageMatch = addonListLoaded,
+                addonOf = { it.addonName },
+                idOf = { it.id },
+                languageMatches = { subtitle, language ->
+                    PlayerSubtitleUtils.matchesLanguageCode(subtitle.lang, language)
+                },
+                isStreamProvided = { it.isStreamProvided },
+                rememberedText = subtitleSelection.id + " " + subtitleSelection.url,
+                textOf = { it.id + " " + it.url + " " + it.label.orEmpty() }
+            )
+            val addonMatch = restored?.first
             if (addonMatch != null) {
                 logSwitchTrace(
                     stage = "restore-subtitle-addon",
-                    message = "result=match addonId=${addonMatch.id} addonLang=${addonMatch.lang} addon=${addonMatch.addonName}"
+                    message = "result=match kind=${restored.second} addonId=${addonMatch.id} " +
+                        "addonLang=${addonMatch.lang} addon=${addonMatch.addonName}"
                 )
                 Log.d(
                     PlayerRuntimeController.TAG,
@@ -1246,7 +1267,7 @@ internal fun PlayerRuntimeController.applyPersistedTrackPreference(
                 } else {
                     logSwitchTrace(
                         stage = "restore-subtitle-addon",
-                        message = "result=no-exact-match targetAddonId=${subtitleSelection.id} targetLang=${subtitleSelection.language} " +
+                        message = "result=no-match targetAddonId=${subtitleSelection.id} targetLang=${subtitleSelection.language} " +
                             "addonPool=${state.addonSubtitles.size}, falling back to auto-selection"
                     )
                     // Clear the persisted subtitle preference so tryAutoSelectPreferredSubtitleFromAvailableTracks

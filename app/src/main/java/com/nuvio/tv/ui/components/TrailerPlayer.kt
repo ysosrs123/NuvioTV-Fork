@@ -8,6 +8,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -20,14 +21,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.datasource.HttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.MergingMediaSource
@@ -36,14 +40,44 @@ import com.nuvio.tv.core.player.LetterboxSampler
 import com.nuvio.tv.core.player.LetterboxTracker
 import com.nuvio.tv.core.player.LocalTrailerPlayerPool
 import com.nuvio.tv.core.player.TrailerPlayerPool
+import com.nuvio.tv.data.local.SubtitleStyleSettings
 import com.nuvio.tv.data.trailer.TrailerPlaybackFailures
+import com.nuvio.tv.data.trailer.TrailerSubtitleTrack
+import com.nuvio.tv.ui.screens.player.EXO_SUBTITLE_BASE_SP
+import com.nuvio.tv.ui.screens.player.exoSubtitleEdges
+import com.nuvio.tv.ui.screens.player.resolvedSubtitleTypeface
 import com.nuvio.tv.data.trailer.YoutubeChunkedDataSourceFactory
 import androidx.media3.ui.AspectRatioFrameLayout
+import androidx.media3.ui.CaptionStyleCompat
 import androidx.media3.ui.PlayerView
+import androidx.media3.ui.SubtitleView
+import android.graphics.Typeface
+import android.net.Uri
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.TextureView
 import com.nuvio.tv.R
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlin.math.min
+
+private fun buildTrailerMediaItem(videoUrl: String, subtitle: TrailerSubtitleTrack?): MediaItem =
+    MediaItem.Builder()
+        .setUri(videoUrl)
+        .apply {
+            if (subtitle != null) {
+                setSubtitleConfigurations(
+                    listOf(
+                        MediaItem.SubtitleConfiguration.Builder(Uri.parse(subtitle.url))
+                            .setMimeType(MimeTypes.TEXT_VTT)
+                            .setLanguage(subtitle.languageCode)
+                            .setSelectionFlags(C.SELECTION_FLAG_DEFAULT)
+                            .build()
+                    )
+                )
+            }
+        }
+        .build()
 
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 /**
@@ -91,7 +125,9 @@ fun TrailerPlayer(
     val currentOnProgressChanged by rememberUpdatedState(onProgressChanged)
     val currentOnRemoteKey by rememberUpdatedState(onRemoteKey)
     val currentOnVideoAspectRatioChanged by rememberUpdatedState(onVideoAspectRatioChanged)
-    var hasRenderedFirstFrame by remember(trailerUrl) { mutableStateOf(false) }
+    val hasRenderedFirstFrameState = remember(trailerUrl) { mutableStateOf(false) }
+    var hasRenderedFirstFrame by hasRenderedFirstFrameState
+    val currentHasRenderedFirstFrameState by rememberUpdatedState(hasRenderedFirstFrameState)
     val popupBackdrop = com.nuvio.tv.ui.v2.components.LocalPopupGlassBackdrop.current
     val rendersLiveFrames = playbackActive && !isPaused && hasRenderedFirstFrame
     DisposableEffect(popupBackdrop, rendersLiveFrames) {
@@ -113,6 +149,13 @@ fun TrailerPlayer(
 
     // Resolve pool: explicit parameter > CompositionLocal
     val resolvedPool = trailerPlayerPool ?: LocalTrailerPlayerPool.current
+    var subtitleTrack by remember { mutableStateOf<TrailerSubtitleTrack?>(null) }
+    var subtitleFailedUrl by remember { mutableStateOf<String?>(null) }
+    val subtitleStyle by remember(resolvedPool) {
+        resolvedPool?.subtitleStyle ?: MutableStateFlow(SubtitleStyleSettings())
+    }.collectAsState()
+    val context = LocalContext.current
+    val subtitleTypeface = remember(subtitleStyle) { resolvedSubtitleTypeface(context, subtitleStyle) }
 
     LaunchedEffect(resolvedPool, trailerUrl, trailerAudioUrl, isPlaying, lifecycleState) {
         if (!isPlaying && lifecycleState.isAtLeast(Lifecycle.State.RESUMED) && !trailerUrl.isNullOrBlank()) {
@@ -161,13 +204,18 @@ fun TrailerPlayer(
         val player = acquiredPlayer ?: return@LaunchedEffect
         if (resolvedPool?.isOwner(playerOwner) != true) return@LaunchedEffect
         if (playbackActive && trailerUrl != null) {
+            val subtitle = if (subtitleFailedUrl == trailerUrl) null else resolvedPool?.subtitleFor(trailerUrl)
+            subtitleTrack = subtitle
+            player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+                .setPreferredTextLanguage(subtitle?.languageCode)
+                .build()
             if (!trailerAudioUrl.isNullOrBlank()) {
                 val mediaSourceFactory = DefaultMediaSourceFactory(YoutubeChunkedDataSourceFactory())
-                val videoSource = mediaSourceFactory.createMediaSource(MediaItem.fromUri(trailerUrl))
+                val videoSource = mediaSourceFactory.createMediaSource(buildTrailerMediaItem(trailerUrl, subtitle))
                 val audioSource = mediaSourceFactory.createMediaSource(MediaItem.fromUri(trailerAudioUrl))
                 player.setMediaSource(MergingMediaSource(videoSource, audioSource))
             } else {
-                player.setMediaItem(MediaItem.fromUri(trailerUrl))
+                player.setMediaItem(buildTrailerMediaItem(trailerUrl, subtitle))
             }
             loadedTrailerUrl = trailerUrl
             prepareStartedAtMs = android.os.SystemClock.elapsedRealtime()
@@ -234,10 +282,13 @@ fun TrailerPlayer(
             }
 
             override fun onPlaybackStateChanged(playbackState: Int) {
-                if (resolvedPool?.isOwner(playerOwner) == true &&
-                    playbackState == Player.STATE_ENDED &&
-                    currentIsPlaying &&
-                    player.playWhenReady
+                if (trailerStoppedForGood(
+                        owner = resolvedPool?.isOwner(playerOwner) == true,
+                        showing = currentIsPlaying,
+                        playbackState = playbackState,
+                        playWhenReady = player.playWhenReady,
+                        failed = player.playerError != null
+                    )
                 ) {
                     currentOnEnded()
                 }
@@ -246,6 +297,16 @@ fun TrailerPlayer(
             override fun onPlayerError(error: PlaybackException) {
                 if (resolvedPool?.isOwner(playerOwner) != true) return
                 val failedUrl = loadedTrailerUrl
+                val caption = subtitleTrack
+                if (caption != null && failedUrl != null && subtitleFailedUrl != failedUrl &&
+                    !failedOutsideCaption(error, caption.url)
+                ) {
+                    // A caption that fails to load must not cost the trailer: play it again without one.
+                    subtitleFailedUrl = failedUrl
+                    subtitleTrack = null
+                    playbackGeneration++
+                    return
+                }
                 loadedTrailerUrl = null
                 failedUrl?.let(TrailerPlaybackFailures::report)
                 if (currentIsPlaying) currentOnError()
@@ -254,7 +315,7 @@ fun TrailerPlayer(
             override fun onRenderedFirstFrame() {
                 if (resolvedPool?.isOwner(playerOwner) != true) return
                 onVideoSizeChanged(player.videoSize)
-                hasRenderedFirstFrame = true
+                currentHasRenderedFirstFrameState.value = true
                 // A seek renders a first frame again: only the one after prepare is the start time.
                 if (prepareStartedAtMs != 0L) {
                     android.util.Log.d("TrailerPlayback", "firstFrameAfterPrepareMs=${android.os.SystemClock.elapsedRealtime() - prepareStartedAtMs} resolution=${player.videoSize.width}x${player.videoSize.height}")
@@ -292,6 +353,11 @@ fun TrailerPlayer(
                             currentOnRemoteKey(keyCode, event.action, event.repeatCount)
                         }
                         keepScreenOn = true
+                        subtitleView?.apply {
+                            setApplyEmbeddedStyles(false)
+                            setApplyEmbeddedFontSizes(false)
+                            setBottomPaddingFraction(SubtitleView.DEFAULT_BOTTOM_PADDING_FRACTION)
+                        }
                         resizeMode = if (cropToFill) {
                             AspectRatioFrameLayout.RESIZE_MODE_ZOOM
                         } else {
@@ -310,6 +376,7 @@ fun TrailerPlayer(
                     if (view.player !== trailerPlayer) {
                         view.player = trailerPlayer
                     }
+                    view.subtitleView?.applyTrailerSubtitleStyle(subtitleStyle, subtitleTypeface)
                     view.resizeMode = if (cropToFill) {
                         AspectRatioFrameLayout.RESIZE_MODE_ZOOM
                     } else {
@@ -331,4 +398,58 @@ fun TrailerPlayer(
             )
         }
     }
+}
+
+/** True when the request that failed was not the caption's, so playing again without captions cannot help. */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+/**
+ * The trailer this screen still shows has stopped and will not go on: it played to the end, or the shared player
+ * was stopped from outside (the idle dimmer stops it without taking it away from this screen). A screen that
+ * gives the player up stops being its owner first, and a failed load goes through the error path instead.
+ */
+internal fun trailerStoppedForGood(
+    owner: Boolean,
+    showing: Boolean,
+    playbackState: Int,
+    playWhenReady: Boolean,
+    failed: Boolean
+): Boolean = owner && showing && when (playbackState) {
+    Player.STATE_ENDED -> playWhenReady
+    Player.STATE_IDLE -> !failed
+    else -> false
+}
+
+internal fun failedOutsideCaption(error: Throwable, captionUrl: String): Boolean {
+    var cause: Throwable? = error
+    repeat(8) {
+        val current = cause ?: return false
+        if (current is HttpDataSource.HttpDataSourceException) {
+            return current.dataSpec.uri.toString() != captionUrl
+        }
+        cause = current.cause
+    }
+    return false
+}
+
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+private fun SubtitleView.applyTrailerSubtitleStyle(style: SubtitleStyleSettings, typeface: Typeface) {
+    val metrics = resources.displayMetrics
+    val textSizePx = TypedValue.applyDimension(
+        TypedValue.COMPLEX_UNIT_SP,
+        EXO_SUBTITLE_BASE_SP * style.size / 100f,
+        metrics
+    )
+    // A fraction of the view height, so captions shrink with small hero and card windows.
+    setFractionalTextSize(textSizePx / min(metrics.widthPixels, metrics.heightPixels).coerceAtLeast(1))
+    val edges = exoSubtitleEdges(style)
+    setStyle(
+        CaptionStyleCompat(
+            style.textColor,
+            edges.background,
+            android.graphics.Color.TRANSPARENT,
+            edges.edgeType,
+            edges.edgeColor,
+            typeface
+        )
+    )
 }

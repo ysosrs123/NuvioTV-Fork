@@ -148,7 +148,7 @@
     <string name="silo_code_waiting">ממתין לאישור · הקוד תקף למשך %1$s</string>
     <string name="silo_code_opened">נפתח בטלפון. יש להשלים שם את ההתחברות.</string>
     <string name="silo_code_denied">ההתחברות נדחתה או בוטלה. יש לקבל קוד חדש כדי לנסות שוב.</string>
-    <string name="silo_code_unavailable">השרת הזה לא מציע התחברות עם קוד.</string>
+    <string name="silo_code_unavailable">השרת הזה אינו מציע התחברות באמצעות קוד.</string>
     <string name="silo_code_failed">לא ניתן היה לקבל קוד מהשרת.</string>
     <string name="silo_code_qr">קוד QR להתחברות ל-Silo</string>
     <string name="silo_network_known">השרת מזהה את הטלוויזיה הזו דרך Tailscale.</string>
@@ -190,7 +190,7 @@
     <string name="plex_reach_local">רשת ביתית</string>
     <string name="plex_reach_remote">אינטרנט</string>
     <string name="plex_reach_relay">Relay בלבד</string>
-    <string name="plex_reach_offline">לא מקוון</string>
+    <string name="plex_reach_offline">לא מחובר</string>
     <string name="plex_reach_local_detail">נמצא ברשת הביתית</string>
     <string name="plex_reach_remote_detail">מחובר דרך האינטרנט</string>
     <string name="plex_reach_relay_detail">זמין רק דרך Plex Relay (איטי, כ-2 Mbit/s)</string>
