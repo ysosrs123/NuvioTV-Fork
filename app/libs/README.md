@@ -129,7 +129,7 @@ The native library is media3's JNI wrapper (Apache 2.0), dav1d (BSD 2-Clause) an
 ## Fork modification: lib-extractor-release.aar
 
 `lib-extractor-release.aar` SHA-256:
-`6294942881a22669f9508085da0c6e1b94d8218d9f5e71fd64c466fba23a6d4a`.
+`e5a300276475d57d6d3d9d611066b08254e9ef4aadb3b53e05ceb772c1e4ad87`.
 
 Base: the extractor AAR built by halibiram from halibiram/media (with the MP4 subtitle seek fix 359711b60), SHA-256
 `d611a11f7bc6cef11f789c1cae4fe75ab9332a9e393405e98cfa8e147d698316`.
@@ -139,9 +139,9 @@ with 545659dc42 (media3 1.12.0, #3502): the peek buffer grows as bytes arrive in
 length, an ID3 header with an invalid minor version or size is not treated as a tag, the tag is only read
 into memory when its frames are wanted, and the three audio sniffers skip ID3 tags through `Id3Peeker`.
 A file that starts with `ID3` followed by garbage no longer allocates up to 256 MB while sniffing.
-Unlike upstream, `advancePeekPosition` grows by up to 1 MB before data arrives and then doubles with the
-bytes already read, so large peeks (the Matroska early audio scan, HEVC SEI checks) cost what they did in
-1.8.0 instead of copying the buffer once per 512 KB.
+Unlike upstream, `advancePeekPosition` grows only when the buffer is full, by up to 1 MB before data
+arrives and then by as much as has been read, so large peeks (the Matroska early audio scan, HEVC SEI
+checks) cost about what they did in 1.8.0 instead of copying the buffer once per 512 KB.
 
 All other AAR entries and classes are byte-identical to the base AAR.
 
