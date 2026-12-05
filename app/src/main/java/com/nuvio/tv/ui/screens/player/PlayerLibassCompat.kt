@@ -189,7 +189,7 @@ internal fun ExtractorsFactory.withAssMkvSupportCompat(
             subtitleParserFactory = subtitleParserFactory,
             assHandler = assHandler,
             dolbyVisionSampleTransformer = extractor.dolbyVisionSampleTransformer
-        )
+        ).also { it.setCuesOutOfReach(extractor.cuesOutOfReach) }
         is StockMatroskaExtractor -> NuvioAssMatroskaExtractor(subtitleParserFactory, assHandler)
         else -> extractor
     }

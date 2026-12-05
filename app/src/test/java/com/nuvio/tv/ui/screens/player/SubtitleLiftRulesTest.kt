@@ -142,10 +142,39 @@ class SubtitleLiftRulesTest {
 
     @Test
     fun `subtitle clears the title only when its left edge stays right of the title`() {
-        assertTrue(subtitleClearsTitle(600f, centerXPx = 960f, titleRightPx = 600f, marginPx = 16f))
-        assertFalse(subtitleClearsTitle(800f, centerXPx = 960f, titleRightPx = 600f, marginPx = 16f))
-        assertFalse(subtitleClearsTitle(null, centerXPx = 960f, titleRightPx = 600f, marginPx = 16f))
-        assertTrue(subtitleClearsTitle(1800f, centerXPx = 960f, titleRightPx = 0f, marginPx = 16f))
+        assertTrue(subtitleClearsTitle(600f, centerXPx = 960f, titleLeftPx = 96f, titleRightPx = 580f, marginPx = 16f))
+        assertFalse(subtitleClearsTitle(800f, centerXPx = 960f, titleLeftPx = 96f, titleRightPx = 600f, marginPx = 16f))
+        assertFalse(subtitleClearsTitle(null, centerXPx = 960f, titleLeftPx = 96f, titleRightPx = 600f, marginPx = 16f))
+    }
+
+    @Test
+    fun `an estimate just short of the title is still treated as overlapping`() {
+        assertFalse(subtitleClearsTitle(680f, centerXPx = 960f, titleLeftPx = 96f, titleRightPx = 600f, marginPx = 16f))
+    }
+
+    @Test
+    fun `a title that is not measured yet never counts as cleared`() {
+        assertFalse(subtitleClearsTitle(100f, centerXPx = 960f, titleLeftPx = 0f, titleRightPx = 0f, marginPx = 16f))
+        assertFalse(subtitleClearsTitle(100f, centerXPx = 960f, titleLeftPx = 300f, titleRightPx = 300f, marginPx = 16f))
+    }
+
+    @Test
+    fun `a title hidden behind Skip intro is not in the way`() {
+        assertTrue(subtitleClearsTitle(1800f, centerXPx = 960f, titleLeftPx = 0f, titleRightPx = 0f, marginPx = 16f, titleHidden = true))
+        assertTrue(subtitleClearsTitle(null, centerXPx = 960f, titleLeftPx = 0f, titleRightPx = 0f, marginPx = 16f, titleHidden = true))
+    }
+
+    @Test
+    fun `episode line reports the drawn text, not its full-width box`() {
+        assertEquals(96f to 396f, textEdgesInBox(96f to 1824f, 300f, rtl = false))
+        assertEquals(1524f to 1824f, textEdgesInBox(96f to 1824f, 300f, rtl = true))
+        assertEquals(96f to 1824f, textEdgesInBox(96f to 1824f, 5000f, rtl = false))
+    }
+
+    @Test
+    fun `right to left title on the right side is checked against the subtitle right edge`() {
+        assertTrue(subtitleClearsTitle(600f, centerXPx = 960f, titleLeftPx = 1340f, titleRightPx = 1824f, marginPx = 16f))
+        assertFalse(subtitleClearsTitle(800f, centerXPx = 960f, titleLeftPx = 1340f, titleRightPx = 1824f, marginPx = 16f))
     }
 
     @Test

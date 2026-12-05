@@ -82,15 +82,22 @@ internal fun subtitleBlockWidthPx(
     return (minOf(widestLine, metrics.wrapWidthPx) + metrics.innerPaddingPx * 2f) * metrics.scaleX
 }
 
+// The block width is estimated from text metrics; the drawn line can be wider (font fallback, outline, styled spans).
+internal const val SUBTITLE_WIDTH_ALLOWANCE = 1.15f
+
 internal fun subtitleClearsTitle(
     blockWidthPx: Float?,
     centerXPx: Float,
+    titleLeftPx: Float,
     titleRightPx: Float,
-    marginPx: Float
+    marginPx: Float,
+    titleHidden: Boolean = false
 ): Boolean {
+    if (titleHidden) return true
     if (blockWidthPx == null) return false
-    if (titleRightPx <= 0f) return true
-    return centerXPx - blockWidthPx / 2f - marginPx >= titleRightPx
+    if (titleRightPx <= 0f || titleRightPx <= titleLeftPx) return false
+    val halfWidth = blockWidthPx * SUBTITLE_WIDTH_ALLOWANCE / 2f + marginPx
+    return centerXPx - halfWidth >= titleRightPx || centerXPx + halfWidth <= titleLeftPx
 }
 
 internal fun effectiveSubtitleControlsClearancePx(

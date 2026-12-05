@@ -71,7 +71,7 @@ class SubtitlePreferredLanguagesTest {
 
         assertEquals(listOf("de", "en"), controller(style(preferred = "none")).filterToVisibleAddonSubtitles(all).map { it.lang })
         assertEquals(listOf("en"), controller(style(preferred = "none", secondary = null)).filterToVisibleAddonSubtitles(all).map { it.lang })
-        assertEquals(emptyList<Subtitle>(), controller(style(preferred = "none", secondary = null, tertiary = null)).filterToVisibleAddonSubtitles(all))
+        assertEquals(listOf("fr", "de", "en"), controller(style(preferred = "none", secondary = null, tertiary = null)).filterToVisibleAddonSubtitles(all).map { it.lang })
     }
 
     @Test fun `a pick of one of the three languages leaves the preferences alone`() {
