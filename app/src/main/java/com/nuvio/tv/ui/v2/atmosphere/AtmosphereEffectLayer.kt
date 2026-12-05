@@ -46,6 +46,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.nuvio.tv.core.atmosphere.AtmosphereBudget
+import com.nuvio.tv.core.atmosphere.AtmosphereReadout
 import com.nuvio.tv.core.atmosphere.motion.AtmosManifest
 import com.nuvio.tv.core.atmosphere.motion.AtmosMath
 import com.nuvio.tv.core.atmosphere.motion.AtmosMotion
@@ -268,7 +269,33 @@ internal fun atmosOffForSession(theme: AtmosphereTheme, countsForSession: Boolea
 internal fun atmosSwitchOff(theme: AtmosphereTheme, countsForSession: Boolean): Boolean =
     countsForSession && offForSession.add(theme)
 
-internal fun atmosForgetSession() = offForSession.clear()
+internal fun atmosForgetSession() {
+    offForSession.clear()
+    AtmosphereReadout.offForSession = false
+}
+
+/** True when Home gave the theme up after slow frames, for the settings page and reports. */
+internal fun atmosOffForSessionNow(theme: AtmosphereTheme): Boolean = theme in offForSession
+
+private val hotNow = mutableStateOf(false)
+
+/** True while the last layer to read the heat found the device too hot to move the effects. */
+internal fun atmosHot(): Boolean = hotNow.value
+
+/**
+ * Too hot to move the effects: the forecast is near the limit and the system itself says the heat is at least
+ * moderate. Some TV thermal services report a forecast near the limit all the time while the status stays at none.
+ */
+internal fun atmosTooHot(headroom: Float, thermalStatus: Int): Boolean =
+    headroom.isFinite() && headroom >= 0.95f && thermalStatus >= PowerManager.THERMAL_STATUS_MODERATE
+
+/**
+ * The time one drawn frame may take before it counts towards a step down. A 120 or 144 Hz panel is held to 60 Hz,
+ * which is what the effects are made for; a slower panel keeps its own rate.
+ */
+internal fun atmosFrameSeconds(refreshRate: Float, everyOther: Boolean): Float =
+    maxOf(1f / refreshRate, 1f / 60f) * if (everyOther) 2f else 1f
+
 private const val FULL_DETAIL_WIDTH = 1920
 
 /** Half-size drawing costs a 4K box as much as full size, so it is only there to be asked for. */
@@ -351,10 +378,20 @@ fun AtmosphereEffectLayer(
     val window = LocalView.current
     val refreshRate = LocalView.current.display?.refreshRate?.takeIf { it >= 20f } ?: 60f
     val everyOther = atmosEveryOtherFrame(drawSwitch, window.width, refreshRate)
-    val stepDown = remember(motion, refreshRate) { AtmosStepDown((if (everyOther) 2f else 1f) / refreshRate) }
+    val stepDown = remember(motion, refreshRate) {
+        if (countsForSession) AtmosphereReadout.layer(refreshRate, everyOther)
+        AtmosStepDown(atmosFrameSeconds(refreshRate, everyOther))
+    }
     val mirrored = home && LocalLayoutDirection.current == LayoutDirection.Rtl
     var gone by remember(motion) { mutableStateOf(false) }
     if (gone) return
+
+    DisposableEffect(motion) {
+        onDispose {
+            hotNow.value = false
+            if (countsForSession) AtmosphereReadout.layerGone()
+        }
+    }
 
     DisposableEffect(motion, sink, focusStage) {
         focusStage?.motion = motion
@@ -374,8 +411,15 @@ fun AtmosphereEffectLayer(
         clock.collectLatest { at ->
             resting = false
             while (true) {
-                val hot = ThermalHeadroom.read(power, 10).let { it.isFinite() && it >= 0.95f }
+                val headroom = ThermalHeadroom.read(power, 10)
+                val status = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) power?.currentThermalStatus ?: -1 else -1
+                val hot = atmosTooHot(headroom, status)
                 resting = hot || SystemClock.elapsedRealtime() - at >= IDLE_STOP_MS
+                hotNow.value = hot
+                if (countsForSession) {
+                    AtmosphereReadout.hot = hot
+                    AtmosphereReadout.heat(headroom, status)
+                }
                 delay(15_000L)
             }
         }
@@ -384,6 +428,7 @@ fun AtmosphereEffectLayer(
     val latestPaused by rememberUpdatedState(paused)
     val latestStopped by rememberUpdatedState(stopped)
     val density by rememberUpdatedState(active.density)
+    val pace by rememberUpdatedState(active.pace)
     val strong by rememberUpdatedState(active.strong)
     val frame = remember(motion) { mutableLongStateOf(0L) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -430,12 +475,14 @@ fun AtmosphereEffectLayer(
                             stepDown.settle()
                         } else if (stepsDown && elapsed > 0f && stepDown.frame(elapsed)) {
                             Log.i(TAG, "${theme.code}: effects at ${stepDown.scale}" + if (stepDown.off) ", off until restart" else "")
+                            if (countsForSession) AtmosphereReadout.stepScale = stepDown.scale
                             if (stepDown.off) {
-                                atmosSwitchOff(theme, countsForSession)
+                                if (atmosSwitchOff(theme, countsForSession)) AtmosphereReadout.offForSession = true
                                 gone = true
                             }
                         }
                         env.amount = density * stepDown.scale
+                        env.pace = pace
                         nextMoodIn -= dt
                         if (nextMoodIn <= 0f) {
                             nextMoodIn = 600f + Random.nextFloat() * 300f

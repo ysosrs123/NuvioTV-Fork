@@ -5,22 +5,24 @@ package com.nuvio.tv.ui.screens.settings
 import androidx.annotation.StringRes
 import android.os.SystemClock
 import android.util.Log
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,6 +34,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
@@ -39,20 +42,13 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Text
 import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.R
+import com.nuvio.tv.core.atmosphere.AtmosphereCalendar
 import com.nuvio.tv.core.atmosphere.AtmosphereClock
 import com.nuvio.tv.core.atmosphere.AtmosphereSamples
 import com.nuvio.tv.core.atmosphere.AtmosphereTryOut
@@ -72,8 +68,9 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import java.time.ZoneId
 import java.time.format.FormatStyle
-import kotlin.math.roundToInt
+import java.util.Locale
 
 @StringRes
 internal fun AtmosphereTheme.titleRes(): Int = when (this) {
@@ -118,69 +115,68 @@ internal fun atmosphereSampleStopped(running: Boolean, pageScrolling: Boolean): 
 internal fun atmosphereSectionSettings(own: AtmosphereSettings?, readAtStart: AtmosphereSettings?): AtmosphereSettings? =
     own ?: readAtStart
 
-/** Appearance puts the focus on its own first row unless a search result or a tried theme's row is about to take it. */
-internal fun appearanceTakesFirstFocus(searchLanding: Boolean, triedThemeWaiting: Boolean): Boolean =
-    !searchLanding && !triedThemeWaiting
+/** The page opens on its own when Settings comes back from trying a theme on Home. */
+internal fun atmospherePageWanted(triedThemeWaiting: Boolean): Boolean = triedThemeWaiting
 
+/** Appearance's one Atmosphere row: what is on, and OK opens Atmosphere's own page. */
 @Composable
-internal fun AtmosphereSettingsControls(
-    pageScrolling: () -> Boolean = { false },
+internal fun AtmosphereAppearanceRow(
+    onOpen: () -> Unit,
+    focusRequester: FocusRequester?,
+    viewModel: AtmosphereSettingsViewModel = hiltViewModel()
+) {
+    LocalV2Appearance.current ?: return
+    val own by viewModel.settings.collectAsStateWithLifecycle()
+    val settings = atmosphereSectionSettings(own, LocalAtmosphereSettings.current)
+    val value = atmosphereRowValue(
+        mode = settings?.mode,
+        off = stringResource(R.string.atmosphere_mode_off),
+        specialDays = stringResource(R.string.atmosphere_mode_special_days),
+        always = stringResource(R.string.atmosphere_value_always, stringResource((settings?.alwaysTheme ?: AtmosphereTheme.STORM).titleRes()))
+    )
+    SettingsGroupCard(title = stringResource(R.string.atmosphere_title)) {
+        SettingsActionRow(
+            title = stringResource(R.string.atmosphere_title),
+            subtitle = stringResource(
+                if (AtmosMotions.decorationsReady()) R.string.atmosphere_subtitle else R.string.atmosphere_subtitle_home
+            ),
+            value = value,
+            onClick = onOpen,
+            modifier = if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier
+        )
+    }
+}
+
+/**
+ * Atmosphere's own page: the large sample fixed at the top with the main choices beside it, then one row of theme
+ * tiles and the switches that follow from the choices. Only the part under the sample scrolls.
+ */
+@Composable
+internal fun AtmospherePage(
+    initialFocusRequester: FocusRequester?,
     viewModel: AtmosphereSettingsViewModel = hiltViewModel()
 ) {
     val appearance = LocalV2Appearance.current ?: return
     val own by viewModel.settings.collectAsStateWithLifecycle()
     val settings = atmosphereSectionSettings(own, LocalAtmosphereSettings.current)
-    var focusInside by remember { mutableStateOf(false) }
-    var visited by remember { mutableStateOf(false) }
-    SettingsGroupCard(
-        modifier = Modifier.onFocusChanged {
-            focusInside = it.hasFocus
-            if (it.hasFocus) visited = true
-        },
-        title = stringResource(R.string.atmosphere_title),
-        subtitle = if (settings?.mode == AtmosphereMode.OFF) stringResource(R.string.atmosphere_off_hint) else null
-    ) {
-        AtmosphereChoiceRow(
-            title = stringResource(R.string.atmosphere_title),
-            subtitle = stringResource(
-                if (AtmosMotions.decorationsReady()) R.string.atmosphere_subtitle else R.string.atmosphere_subtitle_home
-            ),
-            selected = settings?.mode,
-            options = listOf<Pair<AtmosphereMode?, String>>(
-                AtmosphereMode.OFF to stringResource(R.string.atmosphere_mode_off),
-                AtmosphereMode.SPECIAL_DAYS to stringResource(R.string.atmosphere_mode_special_days),
-                AtmosphereMode.ALWAYS to stringResource(R.string.atmosphere_mode_always)
-            ),
-            onSelect = { mode -> mode?.let(viewModel::setMode) }
-        )
-        if (settings != null) {
-            AtmosphereThemeChooser(settings, viewModel, effects = visited, running = { focusInside }, paused = pageScrolling)
-            if (settings.mode != AtmosphereMode.OFF) {
-                AtmosphereOptionRows(settings, viewModel, appearance.introSoundEnabled, appearance.introAnimationEnabled)
-            }
-        }
-        if (BuildConfig.IS_DEBUG_BUILD) AtmospherePretendDateRow(viewModel)
-    }
-}
-
-/** The themes on one side and one large sample Home on the other, which shows the theme under the focus. */
-@Composable
-private fun AtmosphereThemeChooser(
-    settings: AtmosphereSettings,
-    viewModel: AtmosphereSettingsViewModel,
-    effects: Boolean,
-    running: () -> Boolean,
-    paused: () -> Boolean
-) {
     val profileName by viewModel.profileName.collectAsStateWithLifecycle()
-    val rows = remember { AtmosphereTheme.entries.associateWith { FocusRequester() } }
-    var rowWithFocus by remember { mutableStateOf<AtmosphereTheme?>(null) }
-    var returningTo by remember { mutableStateOf<AtmosphereTheme?>(null) }
-    val intoView = remember { BringIntoViewRequester() }
+    val lowerState = rememberLazyListState()
+    SettingsJumpScroll(lowerState, SettingsCategory.APPEARANCE)
+
+    val tiles = remember { AtmosphereTheme.entries.associateWith { FocusRequester() } }
+    var tileWithFocus by remember { mutableStateOf<AtmosphereTheme?>(null) }
+    // Measured by the tile row, kept here: the row is a lazy item and comes and goes as the page scrolls.
+    var tileStillPx by remember { mutableIntStateOf(0) }
+    val zoneSouthern = remember { AtmosphereCalendar.southern(ZoneId.systemDefault(), Locale.getDefault().country) }
+    val southern = LocalAtmosphere.current?.active?.southern ?: zoneSouthern
+    val stills = rememberAtmosphereTileStills(first = settings?.alwaysTheme ?: AtmosphereTheme.STORM, southern = southern, widthPx = tileStillPx)
+    // S2: the sample moves only while the viewer is on this page, not on the menu or in a picker.
+    var focusInPage by remember { mutableStateOf(false) }
+    var picking by remember { mutableStateOf(false) }
+    val onPicking: (Boolean) -> Unit = remember { { picking = it } }
     LaunchedEffect(Unit) {
         val theme = viewModel.takeTriedTheme() ?: return@LaunchedEffect
-        val row = rows.getValue(theme)
-        returningTo = theme
+        val tile = tiles.getValue(theme)
         val pressesBefore = viewModel.keyPresses
         val started = SystemClock.uptimeMillis()
         val back = AtmosphereTryOut.FocusReturn()
@@ -188,43 +184,28 @@ private fun AtmosphereThemeChooser(
         var step = AtmosphereTryOut.FocusReturn.Step.ASK
         while (true) {
             withFrameNanos { }
-            step = back.frame(rowWithFocus == theme, viewModel.keyPresses != pressesBefore, SystemClock.uptimeMillis() - started)
+            step = back.frame(tileWithFocus == theme, viewModel.keyPresses != pressesBefore, SystemClock.uptimeMillis() - started)
             if (step == AtmosphereTryOut.FocusReturn.Step.ASK) {
-                if (asked == 0) launch { runCatching { intoView.bringIntoView() } }
                 asked++
-                runCatching { row.requestFocus() }
+                runCatching { tile.requestFocus() }
             } else if (step != AtmosphereTryOut.FocusReturn.Step.WATCH) {
                 break
             }
         }
-        returningTo = null
         viewModel.focusReturnDone()
-        Log.i("Atmosphere", "after the try: focus sent to the ${theme.code} row, $step, asked $asked times")
+        Log.i("Atmosphere", "after the try: focus sent to the ${theme.code} tile, $step, asked $asked times")
     }
-    val rowModifiers = remember(returningTo) {
-        AtmosphereTheme.entries.associateWith { theme ->
-            Modifier
-                .then(if (theme == returningTo) Modifier.bringIntoViewRequester(intoView) else Modifier)
-                .onFocusChanged {
-                    if (it.hasFocus) rowWithFocus = theme else if (rowWithFocus == theme) rowWithFocus = null
-                }
-                .focusRequester(rows.getValue(theme))
-                .holdOk { viewModel.tryOnHome(theme) }
-        }
-    }
-    val anyTime = remember { AtmosphereTheme.anyTime.filter(AtmosMotions::has) }
-    val specialDays = remember { AtmosphereTheme.specialDays.filter(AtmosMotions::has) }
-    val off = settings.mode == AtmosphereMode.OFF
-    val always = settings.mode == AtmosphereMode.ALWAYS
-    val allEleven = off || always
+
+    val mode = settings?.mode
     val today = LocalAtmosphere.current?.active?.theme
     val resting = when {
-        allEleven -> settings.alwaysTheme
+        settings == null -> AtmosphereTheme.STORM
+        mode != AtmosphereMode.SPECIAL_DAYS -> settings.alwaysTheme
         today != null && today.specialDay -> today
-        else -> specialDays.firstOrNull { it !in settings.skippedSpecialDays } ?: AtmosphereTheme.CHRISTMAS
+        else -> AtmosphereTheme.specialDays.firstOrNull { it !in settings.skippedSpecialDays } ?: AtmosphereTheme.CHRISTMAS
     }
-    // The focused theme is only read by the settle below, so moving through the list recomposes nothing here.
-    val focused = remember(allEleven) { mutableStateOf<AtmosphereTheme?>(null) }
+    // The focused tile is only read by the settle below, so moving along the row recomposes nothing here.
+    val focused = remember { mutableStateOf<AtmosphereTheme?>(null) }
     val restingNow = rememberUpdatedState(resting)
     val shown = remember { mutableStateOf(resting) }
     LaunchedEffect(focused) {
@@ -235,99 +216,179 @@ private fun AtmosphereThemeChooser(
             }
         }
     }
-    val onRowFocused = remember(focused) { { theme: AtmosphereTheme -> focused.value = theme } }
-    val onChoose = remember(viewModel) { { theme: AtmosphereTheme, whileOff: Boolean -> viewModel.chooseTheme(theme, whileOff) } }
-    val onSkip = remember(viewModel) { { theme: AtmosphereTheme, enabled: Boolean -> viewModel.setSpecialDayEnabled(theme, enabled) } }
 
-    var rowHeight by remember { mutableIntStateOf(0) }
-    var previewHeight by remember { mutableIntStateOf(0) }
-    var scrolledPast by remember { mutableFloatStateOf(0f) }
-    var onScreen by remember { mutableStateOf(false) }
-    val seenBefore = remember { AtmosphereListPlace() }
-    val inset = with(LocalDensity.current) { NuvioTheme.spacing.xs.roundToPx() }
-    val listModifier = remember {
-        Modifier
-            .fillMaxWidth()
-            .onSizeChanged { rowHeight = it.height }
-            .onGloballyPositioned { row ->
-                val seen = row.boundsInRoot()
-                val place = seenBefore.moved(seen.height > 0f, (seen.top - row.positionInRoot().y).coerceAtLeast(0f))
-                if (place and AtmosphereListPlace.ON_SCREEN_CHANGED != 0) onScreen = seenBefore.onScreen
-                if (place and AtmosphereListPlace.SCROLLED_PAST_CHANGED != 0) scrolledPast = seenBefore.scrolledPast
-            }
-    }
-    val previewRunning = remember(running) { { onScreen && running() } }
-
-    Row(modifier = listModifier, horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
-        Column(modifier = Modifier.weight(0.38f)) {
-            if (allEleven) {
-                AtmosphereGroupLabel(stringResource(R.string.atmosphere_group_any_time))
-                anyTime.forEach { theme ->
-                    AtmosphereThemeChoice(theme, always && theme == settings.alwaysTheme, off, rowModifiers.getValue(theme), onChoose, onRowFocused)
+    BoxWithConstraints(modifier = Modifier.fillMaxSize().onFocusChanged { focusInPage = it.hasFocus }) {
+        val topMost = maxHeight * ATMOSPHERE_TOP_SHARE
+        Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)) {
+            SettingsGroupCard(
+                title = stringResource(R.string.atmosphere_title),
+                subtitle = if (mode == AtmosphereMode.OFF) stringResource(R.string.atmosphere_off_hint) else null
+            ) {
+                Row(
+                    modifier = Modifier.heightIn(max = topMost),
+                    horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .weight(0.42f)
+                            .verticalScroll(rememberScrollState())
+                            .focusProperties { end = FocusRequester.Cancel }
+                    ) {
+                        AtmosphereChoiceRow(
+                            title = stringResource(R.string.atmosphere_title),
+                            subtitle = null,
+                            selected = mode,
+                            options = listOf<Pair<AtmosphereMode?, String>>(
+                                AtmosphereMode.OFF to stringResource(R.string.atmosphere_mode_off),
+                                AtmosphereMode.SPECIAL_DAYS to stringResource(R.string.atmosphere_mode_special_days),
+                                AtmosphereMode.ALWAYS to stringResource(R.string.atmosphere_mode_always)
+                            ),
+                            rowFocus = initialFocusRequester,
+                            onPicking = onPicking,
+                            onSelect = { picked -> picked?.let(viewModel::setMode) }
+                        )
+                        if (settings != null && mode != AtmosphereMode.OFF) {
+                            AtmosphereChoiceRow(
+                                title = stringResource(R.string.atmosphere_amount_title),
+                                subtitle = stringResource(R.string.atmosphere_amount_subtitle),
+                                selected = settings.amount,
+                                options = listOf(
+                                    AtmosphereAmount.LESS to stringResource(R.string.atmosphere_amount_less),
+                                    AtmosphereAmount.NORMAL to stringResource(R.string.atmosphere_amount_normal),
+                                    AtmosphereAmount.MORE to stringResource(R.string.atmosphere_amount_more)
+                                ),
+                                onPicking = onPicking,
+                                onSelect = viewModel::setAmount
+                            )
+                            AtmosphereLessFlashingRow(settings.lessFlashing, viewModel::setLessFlashing)
+                        }
+                    }
+                    if (settings != null) {
+                        AtmosphereFollowingPreview(
+                            shown = shown,
+                            settings = settings,
+                            profileName = profileName,
+                            running = { focusInPage && !picking },
+                            paused = { lowerState.isScrollInProgress },
+                            modifier = Modifier
+                                .weight(0.58f, fill = false)
+                                .aspectRatio(16f / 9f)
+                        )
+                    }
                 }
             }
-            AtmosphereGroupLabel(stringResource(R.string.atmosphere_group_special_days))
-            specialDays.forEach { theme ->
-                if (allEleven) {
-                    AtmosphereThemeChoice(theme, always && theme == settings.alwaysTheme, off, rowModifiers.getValue(theme), onChoose, onRowFocused)
-                } else {
-                    AtmosphereSpecialDayRow(theme, theme !in settings.skippedSpecialDays, rowModifiers.getValue(theme), onSkip, onRowFocused)
+            LazyColumn(
+                state = lowerState,
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)
+            ) {
+                if (settings != null) {
+                    item(key = "themes") {
+                        // On special days, OK on a tile switches to Always: the card's own hint line says so.
+                        SettingsGroupCard(
+                            title = stringResource(R.string.atmosphere_theme_label),
+                            subtitle = if (mode == AtmosphereMode.SPECIAL_DAYS) stringResource(R.string.atmosphere_tile_special_days_hint) else null
+                        ) {
+                            AtmosphereThemeTileRow(
+                                settings, tiles, stills,
+                                onStillSize = { tileStillPx = it },
+                                onTileFocused = { focused.value = it },
+                                onTileFocusChanged = { theme, has -> if (has) tileWithFocus = theme else if (tileWithFocus == theme) tileWithFocus = null },
+                                viewModel = viewModel
+                            )
+                        }
+                    }
+                    if (mode != AtmosphereMode.OFF) item(key = "switches") {
+                        SettingsGroupCard {
+                            AtmosphereOptionRows(settings, viewModel, appearance.introSoundEnabled, appearance.introAnimationEnabled)
+                        }
+                    }
+                    if (mode == AtmosphereMode.SPECIAL_DAYS) item(key = "special_days") {
+                        SettingsGroupCard(title = stringResource(R.string.atmosphere_group_special_days)) {
+                            AtmosphereTheme.specialDays.filter(AtmosMotions::has).forEach { theme ->
+                                val enabled = theme !in settings.skippedSpecialDays
+                                SettingsToggleRow(
+                                    title = stringResource(theme.titleRes()),
+                                    subtitle = theme.whenRes()?.let { stringResource(it) },
+                                    checked = enabled,
+                                    onToggle = { viewModel.setSpecialDayEnabled(theme, !enabled) }
+                                )
+                            }
+                        }
+                    }
+                }
+                if (BuildConfig.IS_DEBUG_BUILD) item(key = "pretend") {
+                    SettingsGroupCard { AtmospherePretendDateRow(viewModel, onPicking) }
                 }
             }
         }
-        AtmosphereFollowingPreview(
-            shown = shown,
-            settings = settings,
-            profileName = profileName,
-            effects = effects,
-            running = previewRunning,
-            paused = paused,
+    }
+}
+
+/** The fixed top part never takes more than this share of the page, so the tiles always have room below it. */
+private const val ATMOSPHERE_TOP_SHARE = 0.55f
+
+/** All eleven themes in one sideways row. OK picks one, holding OK tries it on Home. */
+@Composable
+private fun AtmosphereThemeTileRow(
+    settings: AtmosphereSettings,
+    tiles: Map<AtmosphereTheme, FocusRequester>,
+    stills: Map<AtmosphereTheme, State<AtmosphereTileStill?>>,
+    onStillSize: (Int) -> Unit,
+    onTileFocused: (AtmosphereTheme) -> Unit,
+    onTileFocusChanged: (AtmosphereTheme, Boolean) -> Unit,
+    viewModel: AtmosphereSettingsViewModel
+) {
+    val always = settings.mode == AtmosphereMode.ALWAYS
+    val scroll = rememberScrollState()
+    val gap = NuvioTheme.spacing.sm
+    val fallback = tiles.getValue(settings.alwaysTheme)
+    val modifiers = remember(tiles) {
+        AtmosphereTheme.entries.associateWith { theme ->
+            Modifier
+                .onFocusChanged { onTileFocusChanged(theme, it.hasFocus) }
+                .focusRequester(tiles.getValue(theme))
+                .holdOk { viewModel.tryOnHome(theme) }
+        }
+    }
+    val themeLabel = stringResource(R.string.atmosphere_theme_label)
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        val tileWidth = (maxWidth - gap * (VISIBLE_TILES - 1)) / (VISIBLE_TILES + PEEK_OF_NEXT_TILE)
+        val thumbPx = with(LocalDensity.current) { (tileWidth - NuvioTheme.spacing.sm * 2).roundToPx() }
+        LaunchedEffect(thumbPx) { onStillSize(thumbPx) }
+        Row(
             modifier = Modifier
-                .weight(0.62f)
-                .aspectRatio(16f / 9f)
-                .onSizeChanged { previewHeight = it.height }
-                .offset {
-                    val room = (rowHeight - previewHeight).coerceAtLeast(0)
-                    val wantedTop = if (scrolledPast > 0f) scrolledPast.roundToInt() + inset else 0
-                    IntOffset(0, wantedTop.coerceAtMost(room))
-                }
-        )
+                .fillMaxWidth()
+                .settingsJumpAnchor(themeLabel, settingsItemShape())
+                .horizontalScroll(scroll)
+                .settingsOptionRow(fallback)
+                .padding(vertical = NuvioTheme.spacing.xs),
+            horizontalArrangement = Arrangement.spacedBy(gap)
+        ) {
+            AtmosphereTileOrder.filter(AtmosMotions::has).forEach { theme ->
+                AtmosphereThemeTile(
+                    theme = theme,
+                    still = stills.getValue(theme),
+                    chosen = always && theme == settings.alwaysTheme,
+                    width = tileWidth,
+                    onClick = { viewModel.chooseTheme(theme, turnOnAlways = atmosphereTileTurnsOnAlways(settings.mode)) },
+                    onFocused = { onTileFocused(theme) },
+                    modifier = modifiers.getValue(theme)
+                )
+            }
+        }
     }
 }
 
-/** Where the theme list sits in the page, kept so a scroll frame that changes nothing writes no state. */
-internal class AtmosphereListPlace {
-    var onScreen = false
-        private set
-    var scrolledPast = 0f
-        private set
+private const val VISIBLE_TILES = 5
+private const val PEEK_OF_NEXT_TILE = 0.5f
 
-    fun moved(onScreenNow: Boolean, scrolledPastNow: Float): Int {
-        var changed = 0
-        if (onScreenNow != onScreen) {
-            onScreen = onScreenNow
-            changed = changed or ON_SCREEN_CHANGED
-        }
-        if (scrolledPastNow != scrolledPast) {
-            scrolledPast = scrolledPastNow
-            changed = changed or SCROLLED_PAST_CHANGED
-        }
-        return changed
-    }
-
-    companion object {
-        const val ON_SCREEN_CHANGED = 1
-        const val SCROLLED_PAST_CHANGED = 2
-    }
-}
-
-/** The one place that reads which theme is shown, so a new theme redraws the sample and not the list. */
+/** The one place that reads which theme is shown, so a new theme redraws the sample and not the page. */
 @Composable
 private fun AtmosphereFollowingPreview(
     shown: State<AtmosphereTheme>,
     settings: AtmosphereSettings,
     profileName: String,
-    effects: Boolean,
     running: () -> Boolean,
     paused: () -> Boolean,
     modifier: Modifier
@@ -336,28 +397,10 @@ private fun AtmosphereFollowingPreview(
         settings = settings,
         theme = shown.value,
         profileName = profileName,
-        effects = effects,
+        effects = true,
         running = running,
         paused = paused,
         modifier = modifier
-    )
-}
-
-@Composable
-private fun AtmosphereSpecialDayRow(
-    theme: AtmosphereTheme,
-    enabled: Boolean,
-    modifier: Modifier,
-    onSkip: (AtmosphereTheme, Boolean) -> Unit,
-    onFocused: (AtmosphereTheme) -> Unit
-) {
-    SettingsToggleRow(
-        title = stringResource(theme.titleRes()),
-        subtitle = theme.whenRes()?.let { stringResource(it) },
-        checked = enabled,
-        onToggle = remember(theme, enabled, onSkip) { { onSkip(theme, !enabled) } },
-        modifier = modifier,
-        onFocused = remember(theme, onFocused) { { onFocused(theme) } }
     )
 }
 
@@ -368,33 +411,6 @@ private fun AtmosphereOptionRows(
     introSound: Boolean,
     introAnimation: Boolean
 ) {
-    AtmosphereChoiceRow(
-        title = stringResource(R.string.atmosphere_amount_title),
-        subtitle = stringResource(R.string.atmosphere_amount_subtitle),
-        selected = settings.amount,
-        options = listOf(
-            AtmosphereAmount.LESS to stringResource(R.string.atmosphere_amount_less),
-            AtmosphereAmount.NORMAL to stringResource(R.string.atmosphere_amount_normal),
-            AtmosphereAmount.MORE to stringResource(R.string.atmosphere_amount_more)
-        ),
-        onSelect = viewModel::setAmount
-    )
-    if (settings.mode == AtmosphereMode.SPECIAL_DAYS || settings.alwaysTheme.specialDay) {
-        SettingsToggleRow(
-            title = stringResource(R.string.atmosphere_greeting_title),
-            subtitle = stringResource(R.string.atmosphere_greeting_subtitle),
-            checked = settings.greeting,
-            onToggle = { viewModel.setGreeting(!settings.greeting) }
-        )
-    }
-    if (AtmosMotions.decorationsReady()) {
-        SettingsToggleRow(
-            title = stringResource(R.string.atmosphere_decorations_title),
-            subtitle = stringResource(R.string.atmosphere_decorations_subtitle),
-            checked = settings.avatarDecorations,
-            onToggle = { viewModel.setAvatarDecorations(!settings.avatarDecorations) }
-        )
-    }
     if (AtmosMotions.soundReady()) {
         if (AtmosMotions.openingSoundReady()) {
             SettingsToggleRow(
@@ -423,12 +439,27 @@ private fun AtmosphereOptionRows(
             )
         }
     }
-    AtmosphereLessFlashingRow(settings.lessFlashing, viewModel::setLessFlashing)
+    if (settings.mode == AtmosphereMode.SPECIAL_DAYS || settings.alwaysTheme.specialDay) {
+        SettingsToggleRow(
+            title = stringResource(R.string.atmosphere_greeting_title),
+            subtitle = stringResource(R.string.atmosphere_greeting_subtitle),
+            checked = settings.greeting,
+            onToggle = { viewModel.setGreeting(!settings.greeting) }
+        )
+    }
+    if (AtmosMotions.decorationsReady()) {
+        SettingsToggleRow(
+            title = stringResource(R.string.atmosphere_decorations_title),
+            subtitle = stringResource(R.string.atmosphere_decorations_subtitle),
+            checked = settings.avatarDecorations,
+            onToggle = { viewModel.setAvatarDecorations(!settings.avatarDecorations) }
+        )
+    }
 }
 
 /** Test builds only: a date and time to look at any special day now. Held in memory, never saved. */
 @Composable
-private fun AtmospherePretendDateRow(viewModel: AtmosphereSettingsViewModel) {
+private fun AtmospherePretendDateRow(viewModel: AtmosphereSettingsViewModel, onPicking: (Boolean) -> Unit) {
     val shift by viewModel.pretendedMinutes.collectAsStateWithLifecycle()
     var chosen by remember { mutableStateOf<LocalDateTime?>(null) }
     val format = remember { DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT) }
@@ -444,6 +475,7 @@ private fun AtmospherePretendDateRow(viewModel: AtmosphereSettingsViewModel) {
         selected = chosen.takeIf { shift != 0L },
         options = options,
         value = if (shift == 0L) null else format.format(AtmosphereClock.now()),
+        onPicking = onPicking,
         onSelect = {
             chosen = it
             viewModel.pretendDate(it)
@@ -475,59 +507,37 @@ private fun AtmosphereLessFlashingRow(checked: Boolean, onChange: (Boolean) -> U
 }
 
 @Composable
-private fun AtmosphereThemeChoice(
-    theme: AtmosphereTheme,
-    chosen: Boolean,
-    whileOff: Boolean,
-    modifier: Modifier,
-    onChoose: (AtmosphereTheme, Boolean) -> Unit,
-    onFocused: (AtmosphereTheme) -> Unit
-) {
-    SettingsActionRow(
-        title = stringResource(theme.titleRes()),
-        subtitle = theme.whenRes()?.let { stringResource(it) },
-        onClick = remember(theme, whileOff, onChoose) { { onChoose(theme, whileOff) } },
-        modifier = modifier,
-        onFocused = remember(theme, onFocused) { { onFocused(theme) } },
-        trailingIcon = if (chosen) Icons.Filled.Check else null
-    )
-}
-
-@Composable
-private fun AtmosphereGroupLabel(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelLarge,
-        color = NuvioTheme.colors.TextSecondary,
-        modifier = Modifier.padding(start = 14.dp, top = NuvioTheme.spacing.xs)
-    )
-}
-
-@Composable
 private fun <T> AtmosphereChoiceRow(
     title: String,
-    subtitle: String,
+    subtitle: String?,
     selected: T,
     options: List<Pair<T, String>>,
     value: String? = null,
+    rowFocus: FocusRequester? = null,
+    onPicking: (Boolean) -> Unit = {},
     onSelect: (T) -> Unit
 ) {
     val scope = rememberCoroutineScope()
     var open by remember { mutableStateOf(false) }
-    val rowFocus = remember { FocusRequester() }
+    val ownFocus = remember { FocusRequester() }
+    val focus = rowFocus ?: ownFocus
     val dismiss: () -> Unit = {
         open = false
+        onPicking(false)
         scope.launch {
             repeat(2) { withFrameNanos { } }
-            runCatching { rowFocus.requestFocus() }
+            runCatching { focus.requestFocus() }
         }
     }
     SettingsActionRow(
         title = title,
         subtitle = subtitle,
-        modifier = Modifier.focusRequester(rowFocus),
+        modifier = Modifier.focusRequester(focus),
         value = value ?: options.firstOrNull { it.first == selected }?.second,
-        onClick = { open = true }
+        onClick = {
+            open = true
+            onPicking(true)
+        }
     )
     if (open) {
         SettingsSingleChoiceDialog(

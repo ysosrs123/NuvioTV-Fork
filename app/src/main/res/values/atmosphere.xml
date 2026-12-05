@@ -7,6 +7,9 @@
     <string name="atmosphere_mode_off">Off</string>
     <string name="atmosphere_mode_special_days">On special days</string>
     <string name="atmosphere_mode_always">Always</string>
+    <string name="atmosphere_theme_label">Theme</string>
+    <string name="atmosphere_value_always">Always, %1$s</string>
+    <string name="atmosphere_tile_special_days_hint">OK picks one theme for every day</string>
     <string name="atmosphere_group_special_days">Special days</string>
     <string name="atmosphere_group_any_time">Any time</string>
 
@@ -69,6 +72,10 @@
     <string name="atmosphere_about_sakura">Cherry blossom petals and a soft pink picture</string>
     <string name="atmosphere_about_neon">City lights, light rain and a violet picture</string>
     <string name="atmosphere_try_hint">Hold OK to try it on Home for %1$d seconds</string>
+    <string name="atmosphere_quiet_small_device">Moving effects are off: this device is not powerful enough for them</string>
+    <string name="atmosphere_quiet_animations_off">Moving effects are off because animations are turned off on this device</string>
+    <string name="atmosphere_quiet_hot">Moving effects are resting while this device is hot</string>
+    <string name="atmosphere_quiet_slow_frames">Paused on Home after slow frames on this device, back when Arc restarts</string>
 
     <string name="atmosphere_pretend_title" translatable="false">Pretend the date</string>
     <string name="atmosphere_pretend_subtitle" translatable="false">Test builds only. Shows any special day now. Nothing is saved, and it ends when the app closes</string>

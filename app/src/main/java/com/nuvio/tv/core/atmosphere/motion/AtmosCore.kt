@@ -33,6 +33,8 @@ class AtmosEnv {
     var master = 1f
     /** Share of the tier's pieces the viewer asked for. */
     var amount = 1f
+    /** How often the rare moments come, from the viewer's Amount of effects alone; the step-down never changes it. */
+    var pace = 1f
     var hasFocus = false
     var focusX = 0f
     var focusY = 0f

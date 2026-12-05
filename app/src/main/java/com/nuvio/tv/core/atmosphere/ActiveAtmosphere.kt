@@ -35,7 +35,9 @@ data class ActiveAtmosphere(
     val openingSound: Boolean,
     val momentSounds: Boolean,
     val backgroundSound: Boolean,
-    val lessFlashing: Boolean
+    val lessFlashing: Boolean,
+    /** How often strikes and other rare moments come, from Amount of effects alone. */
+    val pace: Float = 1f
 ) {
     val moving: Boolean get() = density > 0f
 }
@@ -67,7 +69,8 @@ object AtmosphereResolver {
             openingSound = opening && around.introSound && settings.openingSound,
             momentSounds = moving && around.introSound && settings.momentSounds,
             backgroundSound = moving && settings.backgroundSound && around.roomForBackgroundSound,
-            lessFlashing = settings.lessFlashing || around.calmDisplay
+            lessFlashing = settings.lessFlashing || around.calmDisplay,
+            pace = pace(settings.amount)
         )
     }
 
@@ -80,5 +83,11 @@ object AtmosphereResolver {
         AtmosphereAmount.LESS -> 0.45f
         AtmosphereAmount.NORMAL -> 0.75f
         AtmosphereAmount.MORE -> 1f
+    }
+
+    fun pace(amount: AtmosphereAmount): Float = when (amount) {
+        AtmosphereAmount.LESS -> 0.55f
+        AtmosphereAmount.NORMAL -> 1f
+        AtmosphereAmount.MORE -> 1.7f
     }
 }

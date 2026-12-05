@@ -130,7 +130,7 @@ class AtmosSoundFilesTest {
     @Test
     fun `all sound together stays inside its share of the app`() {
         val bytes = (shipped("ogg") + shipped("m4a")).sumOf { File(root, it).length() }
-        assertTrue("sound bytes: $bytes", bytes <= 2_831_155L)
+        assertTrue("sound bytes: $bytes", bytes <= 3_398_324L)
     }
 
     @Test

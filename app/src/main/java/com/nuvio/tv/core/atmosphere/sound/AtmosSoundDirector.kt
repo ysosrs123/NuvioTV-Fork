@@ -1,6 +1,7 @@
 package com.nuvio.tv.core.atmosphere.sound
 
 import com.nuvio.tv.domain.model.AtmosphereTheme
+import kotlin.math.roundToInt
 import kotlin.random.Random
 
 /** Where the director's choices go. Calls come from one thread and return at once. */
@@ -25,10 +26,6 @@ internal class NoRepeat {
         val fresh = pool.filter { it.file != last }.ifEmpty { pool }
         return fresh[random.nextInt(fresh.size)].also { last = it.file }
     }
-
-    fun played(clip: AtmosClip) {
-        last = clip.file
-    }
 }
 
 /**
@@ -43,19 +40,26 @@ class AtmosSoundDirector(
     has: (String) -> Boolean,
     private val out: AtmosSoundOutput,
     private val random: Random = Random.Default,
+    private val debug: (String) -> Unit = {},
     private val log: (String) -> Unit = {}
 ) {
     private val cues = if (moments) AtmosSoundCatalog.cueClips(theme).filter { has(it.file) } else emptyList()
-    private val farCue =
-        AtmosSoundCatalog.farThunder.takeIf { moments && theme == AtmosphereTheme.STORM && has(it.file) }
+    private val farCues =
+        if (moments && theme == AtmosphereTheme.STORM) AtmosSoundCatalog.farThunder.filter { has(it.file) } else emptyList()
+    private val farLongestMs = farCues.maxOfOrNull { ((it.delay.endInclusive + it.seconds) * 1000f).toLong() } ?: 0L
+    private val thinsLater = theme != AtmosphereTheme.STORM
     private val crackles =
         if (moments && theme == AtmosphereTheme.NEW_YEAR) AtmosSoundCatalog.crackles.filter { has(it.file) } else emptyList()
+    private val cueRule = if (moments) AtmosSoundCatalog.cueRule(theme) else null
+    private val timed = if (moments) AtmosSoundCatalog.timed(theme) else null
+    private val timedClips = timed?.clips.orEmpty().filter { has(it.file) }
     private val scene = if (background) AtmosSoundCatalog.background(theme, southern) else null
     private val present = has
 
     private val cuePick = NoRepeat()
     private val cracklePick = NoRepeat()
     private val extraPick = NoRepeat()
+    private val timedPick = NoRepeat()
 
     private var resumed = false
     private var restUntil = 0L
@@ -65,6 +69,8 @@ class AtmosSoundDirector(
     private var lastCount = 0
     private var lastFar = 0
     private var nextFarAt = 0L
+    private var nextCueAt = 0L
+    private var timedDueMs = -1L
     private var silentWhy = WHY_NOT_STARTED
     private var mood = ""
     private var mix: AtmosMix? = null
@@ -76,20 +82,20 @@ class AtmosSoundDirector(
     private val hasLayers = scene?.bedFiles?.any(has) == true
 
     /** False when this theme has nothing to play with these switches and files. */
-    val hasWork: Boolean = cues.isNotEmpty() || hasLayers
+    val hasWork: Boolean = cues.isNotEmpty() || timedClips.isNotEmpty() || hasLayers
 
     init {
         log(
-            "${theme.code}: sound ready, Moment sounds ${if (moments) "on" else "off"} (${cues.size} files), " +
+            "${theme.code}: sound ready, Moment sounds ${if (moments) "on" else "off"} (${cues.size + timedClips.size} files), " +
                 "Background sound ${if (background) "on" else "off"} (layers ${if (hasLayers) "in the build" else "none"})"
         )
     }
 
     /**
-     * [count] is the motion's running count of strikes or bursts, [farCount] its count of flashes far away
-     * (Storm only).
+     * [count] is the motion's running count of strikes, bursts or gust crests, [farCount] its count of flashes far
+     * away and [quietMs] how long at least before its next strike (Storm only).
      */
-    fun frame(nowMs: Long, mood: String, count: Int, farCount: Int = 0) {
+    fun frame(nowMs: Long, mood: String, count: Int, farCount: Int = 0, quietMs: Long = Long.MAX_VALUE) {
         if (!hasWork || !resumed || nowMs < restUntil) return
         if (!audible) {
             val missed = count - lastCount
@@ -104,6 +110,10 @@ class AtmosSoundDirector(
             nextExtraAt = nowMs + extraGap()
             this.mood = mood
             log("${theme.code}: sound awake, mood $mood")
+            timed?.takeIf { timedClips.isNotEmpty() }?.let {
+                timedDueMs = if (timedDueMs < 0L) heardMs + between(it.firstMs) else maxOf(timedDueMs, heardMs + TIMED_AFTER_WAKE_MS)
+                log("${theme.code}: next moment from out of sight in ${(timedDueMs - heardMs) / 1000} s of sound")
+            }
             out.wake()
         }
         if (mood != this.mood) {
@@ -125,10 +135,11 @@ class AtmosSoundDirector(
             lastCount = count
             cue(nowMs)
         }
+        if (timedClips.isNotEmpty() && heardMs >= timedDueMs) outOfSight(nowMs)
         if (farCount < lastFar) lastFar = farCount
         if (farCount > lastFar) {
             lastFar = farCount
-            far(nowMs)
+            far(nowMs, quietMs)
         }
     }
 
@@ -170,7 +181,17 @@ class AtmosSoundDirector(
 
     private fun cue(nowMs: Long) {
         if (cues.isEmpty()) return
-        if (heardMs > EVERY_CUE_MS && random.nextFloat() >= LATER_SHARE) {
+        val rule = cueRule
+        if (rule != null) {
+            if (nowMs < nextCueAt) {
+                debug("${theme.code}: not played, ${(nextCueAt - nowMs) / 1000} s left of the rest after the last one")
+                return
+            }
+            if (random.nextFloat() >= rule.share) {
+                debug("${theme.code}: not played, only one in ${(1f / rule.share).roundToInt()} is answered")
+                return
+            }
+        } else if (thinsLater && heardMs > EVERY_CUE_MS && random.nextFloat() >= LATER_SHARE) {
             log("${theme.code}: not played, one in three after the first two minutes")
             return
         }
@@ -179,6 +200,7 @@ class AtmosSoundDirector(
             log("${theme.code}: not played, two moments are already sounding")
             return
         }
+        if (rule != null) nextCueAt = nowMs + rule.restMs
         nextFarAt = nowMs + FAR_GAP_MS
         if (crackles.isNotEmpty() && random.nextFloat() < CRACKLE_SHARE) {
             cracklePick.pick(crackles, random)?.let { start(it, nowMs) }
@@ -187,26 +209,42 @@ class AtmosSoundDirector(
 
     /**
      * A flash far away rolls in as distant thunder, so a Storm without strikes overhead is not a silent one.
-     * Far flashes come often: only one in a while is answered, and never over another thunder.
+     * Far flashes come often: one in [FAR_GAP_MS] at most is answered, never over another thunder, and only when
+     * it ends before the next strike can come, so every strike finds room for its own. Strikes and far flashes
+     * share one memory of the last clip, so no thunder follows itself.
      */
-    private fun far(nowMs: Long) {
-        val clip = farCue ?: return
-        if (nowMs < nextFarAt || momentEnds.any { it > nowMs }) return
-        nextFarAt = nowMs + FAR_GAP_MS
-        if (heardMs > EVERY_CUE_MS && random.nextFloat() >= LATER_SHARE) {
-            log("${theme.code}: far thunder not played, one in three after the first two minutes")
+    private fun far(nowMs: Long, quietMs: Long) {
+        if (farCues.isEmpty() || nowMs < nextFarAt || momentEnds.any { it > nowMs }) return
+        if (quietMs < farLongestMs) {
+            log("${theme.code}: far thunder not played, a strike may come before it ends")
             return
         }
-        if (start(clip, nowMs)) cuePick.played(clip)
+        nextFarAt = nowMs + FAR_GAP_MS
+        val clip = cuePick.pick(farCues, random) ?: return
+        start(clip, nowMs, FOR_FAR)
     }
 
-    private fun start(clip: AtmosClip, nowMs: Long): Boolean {
+    /**
+     * Firecrackers a street away, sleigh bells far off: nothing in the picture, so they come after a stretch of sound
+     * heard on Home. That stretch stands still while the sound is away or the effects are held, and goes on after.
+     */
+    private fun outOfSight(nowMs: Long) {
+        val t = timed ?: return
+        timedDueMs = heardMs + between(t.gapMs)
+        val clip = timedPick.pick(timedClips, random) ?: return
+        if (!start(clip, nowMs)) log("${theme.code}: out of sight moment not played, two moments are already sounding")
+        log("${theme.code}: next moment from out of sight in ${(timedDueMs - heardMs) / 1000} s of sound")
+    }
+
+    private fun between(range: LongRange): Long = range.first + (random.nextFloat() * (range.last - range.first)).toLong()
+
+    private fun start(clip: AtmosClip, nowMs: Long, why: String = ""): Boolean {
         val slot = momentEnds.indexOfFirst { it <= nowMs }
         if (slot < 0) return false
         val delayMs = ((clip.delay.start + random.nextFloat() * (clip.delay.endInclusive - clip.delay.start)) * 1000f).toLong()
         momentEnds[slot] = nowMs + delayMs + (clip.seconds * 1000f).toLong()
-        log("${theme.code}: plays ${clip.file} in $delayMs ms")
-        out.play(clip.file, 0f, delayMs)
+        log("${theme.code}: plays ${clip.file} in $delayMs ms$why")
+        out.play(clip.file, clip.gainDb, delayMs)
         return true
     }
 
@@ -214,11 +252,14 @@ class AtmosSoundDirector(
 
     companion object {
         const val MAX_MOMENTS = 2
+        /** After the sound wakes, a moment from out of sight waits at least this much sound, so none greets Home. */
+        const val TIMED_AFTER_WAKE_MS = 10_000L
         const val FAR_GAP_MS = 45_000L
         const val WHY_AWAY = "the effects are away (trailer, screensaver, ambient mode, idle or a hot box)"
         const val WHY_NOT_IN_FRONT = "Home is not in front"
         const val WHY_RESTING = "resting after the sound output changed"
         private const val WHY_NOT_STARTED = "not started"
+        const val FOR_FAR = ", for a far flash"
         const val REST_MS = 10_000L
         const val EVERY_CUE_MS = 120_000L
         const val LATER_SHARE = 1f / 3f

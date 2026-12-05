@@ -17,6 +17,7 @@ import com.nuvio.tv.core.atmosphere.AtmosphereBudget
 import com.nuvio.tv.core.atmosphere.AtmosphereCalendar
 import com.nuvio.tv.core.atmosphere.AtmosphereClock
 import com.nuvio.tv.core.atmosphere.AtmospherePhase
+import com.nuvio.tv.core.atmosphere.AtmosphereReadout
 import com.nuvio.tv.core.atmosphere.AtmosphereResolver
 import com.nuvio.tv.core.atmosphere.AtmosphereSurroundings
 import com.nuvio.tv.core.atmosphere.motion.AtmosMotions
@@ -106,8 +107,8 @@ fun rememberAtmosphere(settings: AtmosphereSettings, profileName: String?, at: L
             southern = AtmosphereCalendar.southern(ZoneId.systemDefault(), Locale.getDefault().country),
             roomForBackgroundSound = context.roomForBackgroundSound()
         )
-        AtmosphereResolver.resolve(settings, hour, around)
-            ?.takeIf { AtmosMotions.has(it.theme) }
-            ?.let { AtmosphereScene(it, profileName.orEmpty()) }
+        val active = AtmosphereResolver.resolve(settings, hour, around)?.takeIf { AtmosMotions.has(it.theme) }
+        if (at == null) AtmosphereReadout.scene(around.budget, around.reducedMotion, active?.moving, around.v2Interface)
+        active?.let { AtmosphereScene(it, profileName.orEmpty()) }
     }
 }

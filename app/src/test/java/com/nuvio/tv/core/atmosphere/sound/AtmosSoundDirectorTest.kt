@@ -13,6 +13,7 @@ import com.nuvio.tv.core.atmosphere.motion.EasterMotion
 import com.nuvio.tv.core.atmosphere.motion.NeonMotion
 import com.nuvio.tv.core.atmosphere.motion.SpookyMotion
 import com.nuvio.tv.core.atmosphere.motion.StormMotion
+import com.nuvio.tv.core.atmosphere.motion.ValentinesMotion
 import com.nuvio.tv.domain.model.AtmosphereMode
 import com.nuvio.tv.domain.model.AtmosphereSettings
 import com.nuvio.tv.domain.model.AtmosphereTheme
@@ -225,27 +226,74 @@ class AtmosSoundDirectorTest {
     }
 
     @Test
-    fun `every strike is heard for two minutes, then about one in three`() {
+    fun `every strike is heard however long the storm runs, bursts thin out after two minutes`() {
         val out = Heard()
         val director = director(AtmosphereTheme.STORM, out, background = false)
         director.frame(0L, "downpour", 0)
         var strikes = 0
         var now = 0L
-        while (now < 115_000L) {
+        while (now < 3_600_000L) {
             now += 50L
-            if (now % 19_000L == 0L) strikes++
+            if (now % (StormMotion.STRIKE_GAP_MIN * 1000f).toLong() == 0L) strikes++
             director.frame(now, "downpour", strikes)
         }
-        assertEquals(6, strikes)
-        assertEquals(6, out.moments().size)
+        assertEquals(360, strikes)
+        assertEquals(360, out.moments().size)
+        out.moments().zipWithNext().forEach { (one, next) -> assertNotEquals(one.file, next.file) }
+
+        val show = Heard()
+        val fireworks = director(AtmosphereTheme.NEW_YEAR, show, background = false)
+        fireworks.frame(0L, "eveLively", 0)
+        var bursts = 0
+        now = 0L
+        while (now < 115_000L) {
+            now += 50L
+            if (now % 5_000L == 0L) bursts++
+            fireworks.frame(now, "eveLively", bursts)
+        }
+        val early = show.played.count { "boom_" in it.file }
+        assertEquals(bursts, early)
         var later = 0
         while (later < 600) {
             now += 50L
-            if (now % 19_000L == 0L) later++
-            director.frame(now, "downpour", strikes + later)
+            if (now % 5_000L == 0L) later++
+            fireworks.frame(now, "eveLively", bursts + later)
         }
-        val share = (out.moments().size - 6) / 600f
+        val share = (show.played.count { "boom_" in it.file } - early) / 600f
         assertTrue("share $share", share in 0.25f..0.42f)
+    }
+
+    @Test
+    fun `a real storm on More gets thunder for every strike, with distant thunder only where it fits`() {
+        val main = listOf(File("src/main"), File("app/src/main")).first { it.isDirectory }
+        val manifest = File(main, "assets/" + AtmosMotions.assetFolder(AtmosphereTheme.STORM) + "/manifest.json")
+        for (seed in 1..3) {
+            val storm = StormMotion(AtmosTier.PERFORMANCE, AtmosManifest.parse(manifest.readText()), seed, mood = "passing")
+            storm.env.pace = 1.7f
+            val out = Heard()
+            val lines = ArrayList<String>()
+            val director = AtmosSoundDirector(AtmosphereTheme.STORM, true, true, false, { true }, out, Random(seed)) { lines += it }
+            director.home(true)
+            var nowMs = 0L
+            var answered = 0
+            for (frame in 0 until 20 * 7200) {
+                if (frame % (20 * 300) == 0) storm.setMood(StormMotion.MOOD_NAMES[(frame / (20 * 300) + seed) % 3], 8f)
+                val strikes = storm.strikes
+                storm.step(0.05f)
+                nowMs += 50L
+                val played = out.played.size
+                director.frame(nowMs, storm.moodName, storm.strikes, storm.farFlashes, (storm.quietFor * 1000f).toLong())
+                if (storm.strikes > strikes) {
+                    assertEquals("seed $seed strike at $nowMs ms", played + 1, out.played.size)
+                    answered++
+                }
+            }
+            assertTrue("seed $seed strikes ${storm.strikes}", storm.strikes > 150)
+            assertEquals(storm.strikes, answered)
+            assertTrue("seed $seed", lines.none { "two moments are already sounding" in it })
+            assertTrue("seed $seed distant", out.played.size > storm.strikes)
+            out.played.zipWithNext().forEach { (one, next) -> assertNotEquals(one.file, next.file) }
+        }
     }
 
     @Test
@@ -417,9 +465,39 @@ class AtmosSoundDirectorTest {
                 if (out.played.size > before) times += now
             }
             assertEquals("$mood: $times", listOf(8_000L, 56_000L, 104_000L), times)
-            assertTrue(out.played.all { it.file == "storm/thunder_distant.ogg" && it.gainDb == 0f })
             assertTrue(out.played.all { it.delayMs in 2_500L..4_500L })
+            assertTrue(out.played.all { it.file in farFiles })
         }
+    }
+
+    private val farFiles = AtmosSoundCatalog.farThunder.map { it.file }.toSet()
+
+    @Test
+    fun `a long drizzle rolls on, never with the same thunder twice running, the mid one held back`() {
+        val out = Heard()
+        val director = director(AtmosphereTheme.STORM, out, background = false)
+        director.frame(0L, "drizzle", 0, 0)
+        var far = 0
+        var now = 0L
+        while (now < 3_600_000L) {
+            now += 100L
+            if (now % 8_000L == 0L) far++
+            director.frame(now, "drizzle", 0, far)
+        }
+        assertTrue("rolls ${out.played.size}", out.played.size in 70..80)
+        out.played.zipWithNext().forEach { (one, next) -> assertNotEquals(one.file, next.file) }
+        assertEquals(farFiles, out.played.map { it.file }.toSet())
+        assertTrue(out.played.filter { it.file == "storm/thunder_distant.ogg" }.all { it.gainDb == 0f })
+        assertTrue(out.played.filter { it.file == "storm/thunder_distant_2.ogg" }.all { it.gainDb == 0f })
+        assertTrue(out.played.filter { it.file == "storm/thunder_mid_2.ogg" }.all { it.gainDb == -6f })
+    }
+
+    @Test
+    fun `strikes have room for their thunder and a far thunder ends before strikes come back`() {
+        val farLongest = AtmosSoundCatalog.farThunder.maxOf { it.delay.endInclusive + it.seconds }
+        assertTrue("far thunder $farLongest s", farLongest < StormMotion.STRIKE_RESUME_MIN)
+        val strikeLongest = AtmosSoundCatalog.thunder.maxOf { it.delay.endInclusive + it.seconds }
+        assertTrue("strike thunder $strikeLongest s", strikeLongest + 0.5f <= AtmosSoundDirector.MAX_MOMENTS * StormMotion.STRIKE_GAP_MIN)
     }
 
     @Test
@@ -432,10 +510,13 @@ class AtmosSoundDirectorTest {
         for (step in 1..400) director.frame(1_000L + step * 100L, "downpour", 1, step / 20)
         assertEquals("far flashes within 45 s of a strike are left alone", 1, out.played.size)
         director.frame(50_000L, "downpour", 1, 30)
-        assertEquals("storm/thunder_distant.ogg", out.played.last().file)
+        assertEquals(2, out.played.size)
+        val rolled = out.played.last().file
+        assertTrue(rolled in farFiles)
+        assertNotEquals(out.played.first().file, rolled)
         director.frame(70_000L, "downpour", 2, 30)
         assertEquals(3, out.played.size)
-        assertNotEquals("storm/thunder_distant.ogg", out.played.last().file)
+        assertNotEquals(rolled, out.played.last().file)
     }
 
     @Test
@@ -451,7 +532,7 @@ class AtmosSoundDirectorTest {
         assertTrue(other.moments().isEmpty())
 
         val gone = Heard()
-        val noFile = director(AtmosphereTheme.STORM, gone, background = false, has = { "distant" !in it })
+        val noFile = director(AtmosphereTheme.STORM, gone, background = false, has = { it !in farFiles })
         for (step in 0..600) noFile.frame(step * 100L, "passing", 0, step / 10)
         assertTrue(gone.played.isEmpty())
     }
@@ -462,7 +543,7 @@ class AtmosSoundDirectorTest {
         val out = Heard()
         val director = AtmosSoundDirector(AtmosphereTheme.STORM, true, true, false, { true }, out, Random(5)) { lines += it }
         assertEquals(
-            "storm: sound ready, Moment sounds on (5 files), Background sound off (layers none)",
+            "storm: sound ready, Moment sounds on (8 files), Background sound off (layers none)",
             lines.single()
         )
         director.home(true)
@@ -495,12 +576,18 @@ class AtmosSoundDirectorTest {
         var now = 60_000L
         var strikes = 5
         director.frame(now, "downpour", strikes, 0)
-        while (lines.none { "one in three" in it } && now < 3_600_000L) {
+        val before = lines.size
+        while (now < 3_600_000L) {
             now += 100L
             if (now % 20_000L == 0L) strikes++
             director.frame(now, "downpour", strikes, 0)
         }
-        assertTrue(lines.any { it == "storm: not played, one in three after the first two minutes" })
+        assertEquals(strikes - 5, lines.size - before)
+        assertTrue(lines.drop(before).all { Regex("storm: plays storm/thunder_\\w+\\.ogg in \\d+ ms").matches(it) })
+        director.frame(now + 60_000L, "downpour", strikes, 1, quietMs = 12_000L)
+        assertEquals("storm: far thunder not played, a strike may come before it ends", lines.last())
+        director.frame(now + 61_000L, "downpour", strikes, 2, quietMs = 25_000L)
+        assertEquals(Regex("storm: plays storm/thunder_(distant|distant_2|mid_2)\\.ogg in \\d+ ms, for a far flash").matches(lines.last()), true)
 
         val quiet = ArrayList<String>()
         AtmosSoundDirector(AtmosphereTheme.COSY, true, false, true, { true }, Heard(), Random(1)) { quiet += it }
@@ -600,5 +687,171 @@ class AtmosSoundDirectorTest {
         assertTrue(heard.openingSound)
         assertTrue(heard.momentSounds)
         assertFalse(heard.backgroundSound)
+    }
+
+    @Test
+    fun `firecrackers and far sleigh bells come on their own timers, never the same one twice running`() {
+        for ((theme, mood) in listOf(AtmosphereTheme.LUNAR_NEW_YEAR to "festival", AtmosphereTheme.CHRISTMAS to ChristmasMotion.MOOD_NAMES.first())) {
+            val timed = AtmosSoundCatalog.timed(theme)!!
+            val out = Heard()
+            val director = director(theme, out)
+            assertTrue("$theme", director.hasWork)
+            val times = ArrayList<Long>()
+            var now = 0L
+            while (now < 4 * 3_600_000L) {
+                val before = out.played.size
+                director.frame(now, mood, 0)
+                if (out.played.size > before) times += now
+                now += 100L
+            }
+            assertTrue("$theme first at ${times.first()}", times.first() in timed.firstMs.first..timed.firstMs.last + 100L)
+            times.zipWithNext().forEach { (one, next) ->
+                assertTrue("$theme ${next - one}", next - one in timed.gapMs.first..timed.gapMs.last + 100L)
+            }
+            assertEquals(timed.clips.map { it.file }.toSet(), out.played.map { it.file }.toSet())
+            out.played.zipWithNext().forEach { (one, next) -> assertNotEquals(one.file, next.file) }
+            assertTrue(out.played.all { it.gainDb == 0f && it.delayMs == 0L })
+            assertFalse("$theme", director(theme, Heard(), moments = false).hasWork)
+        }
+    }
+
+    @Test
+    fun `moments from out of sight count only the sound heard, and none greets Home on its return`() {
+        val first = AtmosSoundCatalog.timed(AtmosphereTheme.LUNAR_NEW_YEAR)!!.firstMs
+        val out = Heard()
+        val director = director(AtmosphereTheme.LUNAR_NEW_YEAR, out)
+        var now = 0L
+        var heard = 0L
+        fun run(ms: Long) {
+            val end = heard + ms
+            while (heard < end && out.played.isEmpty()) {
+                director.frame(now, "festival", 0)
+                now += 100L
+                heard += 100L
+            }
+        }
+        run(15_000L)
+        assertTrue(out.played.isEmpty())
+        director.silence(deep = true)
+        now += 600_000L
+        director.home(false)
+        for (step in 0..6_000) director.frame(now + step * 100L, "festival", 0)
+        now += 700_000L
+        director.home(true)
+        director.frame(now, "festival", 0)
+        assertTrue("nothing on the first frame back", out.played.isEmpty())
+        now += 100L
+        val back = heard - 100L
+        run(first.last)
+        assertEquals(1, out.played.size)
+        val at = heard - 100L
+        assertTrue("came after $at ms of sound", at >= maxOf(first.first, back + AtmosSoundDirector.TIMED_AFTER_WAKE_MS) && at <= first.last + 200L)
+
+        val held = Heard()
+        val scrolled = director(AtmosphereTheme.LUNAR_NEW_YEAR, held)
+        scrolled.frame(0L, "festival", 0)
+        for (step in 1..150) scrolled.frame(step * 100L, "festival", 0)
+        scrolled.frame(15_000L + 180_000L, "festival", 0)
+        assertTrue("a long stretch with no frames is not heard", held.played.isEmpty())
+        var t = 195_000L
+        var frames = 0
+        while (held.played.isEmpty()) {
+            t += 100L
+            frames++
+            scrolled.frame(t, "festival", 0)
+        }
+        assertTrue("came $frames frames later", (151 + frames) * 100L >= first.first)
+    }
+
+    @Test
+    fun `far sleigh bells still ring on Home that is left every two minutes`() {
+        val timed = AtmosSoundCatalog.timed(AtmosphereTheme.CHRISTMAS)!!
+        val out = Heard()
+        val director = director(AtmosphereTheme.CHRISTMAS, out)
+        val mood = ChristmasMotion.MOOD_NAMES.first()
+        var now = 0L
+        var heard = 0L
+        val ringsAt = ArrayList<Long>()
+        repeat(60) {
+            for (step in 0 until 1_200) {
+                if (step > 0) heard += 100L
+                val before = out.played.size
+                director.frame(now, mood, 0)
+                if (out.played.size > before) ringsAt += heard
+                now += 100L
+            }
+            director.silence(deep = true)
+            now += 30_000L
+        }
+        assertTrue("first ring after ${ringsAt.firstOrNull()} ms of sound", ringsAt.first() <= timed.firstMs.last + AtmosSoundDirector.TIMED_AFTER_WAKE_MS + 200L)
+        ringsAt.zipWithNext().forEach { (one, next) ->
+            assertTrue("${next - one}", next - one in timed.gapMs.first..timed.gapMs.last + AtmosSoundDirector.TIMED_AFTER_WAKE_MS + 200L)
+        }
+        assertTrue("rings ${ringsAt.size} in ${heard / 1000} s of sound", ringsAt.size >= 20)
+    }
+
+    @Test
+    fun `only one petal gust in several gets a sound, and never two within the rest`() {
+        val rule = AtmosSoundCatalog.cueRule(AtmosphereTheme.VALENTINES)!!
+        val lines = ArrayList<String>()
+        val out = Heard()
+        val director = AtmosSoundDirector(AtmosphereTheme.VALENTINES, true, true, false, { true }, out, Random(3), debug = { lines += it }) { lines += it }
+        director.home(true)
+        director.frame(0L, "drift", 0)
+        var crests = 0
+        val times = ArrayList<Long>()
+        var now = 0L
+        while (now < 4 * 3_600_000L) {
+            now += 100L
+            if (now % 12_000L == 0L) crests++
+            val before = out.played.size
+            director.frame(now, "drift", crests)
+            if (out.played.size > before) times += now
+        }
+        assertTrue(out.played.all { it.file == AtmosSoundCatalog.petalGust.file })
+        times.zipWithNext().forEach { (one, next) -> assertTrue("${next - one}", next - one >= rule.restMs) }
+        assertTrue("${times.size} of $crests", times.size in 60..110)
+        assertTrue(lines.any { it.endsWith("only one in 4 is answered") })
+        assertTrue(lines.any { it.endsWith("of the rest after the last one") })
+        assertFalse(director(AtmosphereTheme.VALENTINES, Heard(), moments = false).hasWork)
+        assertTrue(AtmosSoundCatalog.timed(AtmosphereTheme.VALENTINES) == null)
+    }
+
+    @Test
+    fun `the petal gust count goes up once each time a crest crosses the middle`() {
+        val main = listOf(File("src/main"), File("app/src/main")).first { it.isDirectory }
+        val manifest = File(main, "assets/" + AtmosMotions.assetFolder(AtmosphereTheme.VALENTINES) + "/manifest.json")
+        val motion = ValentinesMotion(AtmosTier.PERFORMANCE, AtmosManifest.parse(manifest.readText()), 7, mood = "drift")
+        var last = motion.gusts
+        assertEquals(0, last)
+        var crossings = 0
+        repeat(60 * 600) {
+            motion.step(1f / 60f)
+            val now = motion.gusts
+            assertTrue("$now after $last", now - last in 0..1)
+            if (now > last) {
+                crossings++
+                val middle = motion.petals.gust(480f)
+                assertTrue(middle >= motion.petals.gust(330f) && middle >= motion.petals.gust(630f))
+            }
+            last = now
+        }
+        assertTrue("$crossings", crossings in 62..66)
+    }
+
+    @Test
+    fun `only a crest strong enough to move the petals gets a gust sound`() {
+        val main = listOf(File("src/main"), File("app/src/main")).first { it.isDirectory }
+        val manifest = File(main, "assets/" + AtmosMotions.assetFolder(AtmosphereTheme.VALENTINES) + "/manifest.json")
+        fun counts(mood: String): Pair<Int, Int> {
+            val motion = ValentinesMotion(AtmosTier.PERFORMANCE, AtmosManifest.parse(manifest.readText()), 7, mood = mood)
+            repeat(60 * 1200) { motion.step(1f / 60f) }
+            return motion.gusts to motion.strongGusts
+        }
+        val (slowCrests, slowHeard) = counts("slowFall")
+        assertTrue("$slowCrests", slowCrests > 20)
+        assertEquals("a slow fall's crest is too weak to see", 0, slowHeard)
+        val (driftCrests, driftHeard) = counts("drift")
+        assertTrue("$driftHeard of $driftCrests", driftHeard in driftCrests / 3..driftCrests)
     }
 }

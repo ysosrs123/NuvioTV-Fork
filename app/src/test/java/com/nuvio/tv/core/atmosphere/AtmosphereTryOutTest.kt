@@ -8,8 +8,6 @@ import com.nuvio.tv.domain.model.AtmosphereMode
 import com.nuvio.tv.domain.model.AtmosphereSettings
 import com.nuvio.tv.domain.model.AtmosphereTheme
 import com.nuvio.tv.ui.screens.settings.AtmosphereSettingsViewModel
-import com.nuvio.tv.ui.screens.settings.AtmosphereListPlace
-import com.nuvio.tv.ui.screens.settings.appearanceTakesFirstFocus
 import com.nuvio.tv.ui.screens.settings.atmosphereSampleStopped
 import com.nuvio.tv.ui.screens.settings.atmosphereSectionSettings
 import com.nuvio.tv.ui.screens.settings.optionsFocusGoesToMenu
@@ -169,22 +167,6 @@ class AtmosphereTryOutTest {
     }
 
     @Test
-    fun `the page keeps its own first focus away while the held row waits, however late its list loads`() {
-        assertTrue(appearanceTakesFirstFocus(searchLanding = false, triedThemeWaiting = false))
-        assertFalse(appearanceTakesFirstFocus(searchLanding = true, triedThemeWaiting = false))
-
-        tryOut.start(AtmosphereTheme.LUNAR_NEW_YEAR, today)
-        tryOut.onPage(home = true)
-        assertTrue(tryOut.takesKey(KeyEvent.KEYCODE_BACK, up = false, repeat = 0))
-        assertTrue(tryOut.takesKey(KeyEvent.KEYCODE_BACK, up = true, repeat = 0))
-        val seenWhenThePageOpened = tryOut.rowWaiting
-        assertEquals(AtmosphereTheme.LUNAR_NEW_YEAR, tryOut.takeRowToFocus())
-        assertFalse(appearanceTakesFirstFocus(searchLanding = false, triedThemeWaiting = seenWhenThePageOpened))
-
-        assertTrue(appearanceTakesFirstFocus(searchLanding = false, triedThemeWaiting = tryOut.rowWaiting))
-    }
-
-    @Test
     fun `the held row is asked until it has the focus and has kept it`() {
         val back = AtmosphereTryOut.FocusReturn(steadyFrames = 3, limitMillis = 1_000L)
         val ask = AtmosphereTryOut.FocusReturn.Step.ASK
@@ -299,36 +281,42 @@ class AtmosphereTryOutTest {
     }
 
     @Test
-    fun `a scroll frame that changes nothing about the list's place writes nothing`() {
-        val place = AtmosphereListPlace()
-        assertEquals(0, place.moved(onScreenNow = false, scrolledPastNow = 0f))
-        assertEquals(AtmosphereListPlace.ON_SCREEN_CHANGED, place.moved(onScreenNow = true, scrolledPastNow = 0f))
-        assertEquals(0, place.moved(onScreenNow = true, scrolledPastNow = 0f))
-        assertEquals(0, place.moved(onScreenNow = true, scrolledPastNow = 0f))
-        assertEquals(AtmosphereListPlace.SCROLLED_PAST_CHANGED, place.moved(onScreenNow = true, scrolledPastNow = 12f))
-        assertEquals(0, place.moved(onScreenNow = true, scrolledPastNow = 12f))
-        assertEquals(
-            AtmosphereListPlace.ON_SCREEN_CHANGED or AtmosphereListPlace.SCROLLED_PAST_CHANGED,
-            place.moved(onScreenNow = false, scrolledPastNow = 0f)
+    fun `the page is built so moving along the tiles recomposes none of it`() {
+        val main = java.io.File(
+            listOf(java.io.File("src/main"), java.io.File("app/src/main")).first { it.isDirectory },
+            "java/com/nuvio/tv/ui/screens/settings"
         )
-        assertFalse(place.onScreen)
-        assertEquals(0f, place.scrolledPast)
+        val page = java.io.File(main, "AtmosphereSettingsControls.kt").readText()
+        val row = page.substringAfter("private fun AtmosphereThemeTileRow(").substringBefore("private const val VISIBLE_TILES")
+        assertTrue("val modifiers = remember(tiles)" in row)
+        val body = page.substringAfter("internal fun AtmospherePage(").substringBefore("private fun AtmosphereThemeTileRow(")
+        assertTrue("snapshotFlow { focused.value ?: restingNow.value }" in body)
+        assertEquals(1, Regex("""focused\.value\b(?! =)""").findAll(body).count())
+        assertFalse("shown.value" in body.substringAfter("Column(modifier = Modifier.fillMaxSize()"))
+        assertTrue("rememberAtmosphereTileStills(" in body.substringBefore("Column(modifier = Modifier.fillMaxSize()"))
+        assertFalse("rememberAtmosphereTileStills(" in row)
+        assertTrue("focusProperties { end = FocusRequester.Cancel }" in body)
+        val tiles = java.io.File(main, "AtmosphereThemeTiles.kt").readText()
+        assertTrue("renderOneAtATime(" in tiles.substringAfter("internal fun rememberAtmosphereTileStills("))
     }
 
     @Test
-    fun `the theme list is built so a press recomposes none of it`() {
-        val source = java.io.File(
-            listOf(java.io.File("src/main"), java.io.File("app/src/main")).first { it.isDirectory },
-            "java/com/nuvio/tv/ui/screens/settings/AtmosphereSettingsControls.kt"
-        ).readText()
-        val chooser = source.substringAfter("private fun AtmosphereThemeChooser(").substringBefore("internal class AtmosphereListPlace")
-        assertTrue("val rowModifiers = remember(returningTo)" in chooser)
-        assertTrue("remember { AtmosphereTheme.anyTime.filter(AtmosMotions::has) }" in chooser)
-        assertTrue("remember { AtmosphereTheme.specialDays.filter(AtmosMotions::has) }" in chooser)
-        assertTrue("snapshotFlow { focused.value ?: restingNow.value }" in chooser)
-        assertEquals(1, Regex("""focused\.value""").findAll(chooser.substringBefore("val onRowFocused")).count())
-        assertFalse("shown.value" in chooser.substringAfter("val onRowFocused"))
-        assertFalse("viewModel" in source.substringAfter("private fun AtmosphereThemeChoice(").substringBefore("private fun AtmosphereGroupLabel"))
+    fun `the page comes back by itself after a try, and only then`() {
+        assertTrue(com.nuvio.tv.ui.screens.settings.atmospherePageWanted(triedThemeWaiting = true))
+        assertFalse(com.nuvio.tv.ui.screens.settings.atmospherePageWanted(triedThemeWaiting = false))
+        tryOut.start(AtmosphereTheme.SAKURA, today)
+        tryOut.onPage(home = true)
+        scope.advanceTimeBy(AtmosphereTryOut.SECONDS * 1000L + 1)
+        assertTrue(com.nuvio.tv.ui.screens.settings.atmospherePageWanted(tryOut.rowWaiting))
+        assertEquals(AtmosphereTheme.SAKURA, tryOut.takeRowToFocus())
+        assertFalse(com.nuvio.tv.ui.screens.settings.atmospherePageWanted(tryOut.rowWaiting))
+    }
+
+    @Test
+    fun `OK on a tile switches to Always unless it is already on Always`() {
+        assertTrue(com.nuvio.tv.ui.screens.settings.atmosphereTileTurnsOnAlways(AtmosphereMode.OFF))
+        assertTrue(com.nuvio.tv.ui.screens.settings.atmosphereTileTurnsOnAlways(AtmosphereMode.SPECIAL_DAYS))
+        assertFalse(com.nuvio.tv.ui.screens.settings.atmosphereTileTurnsOnAlways(AtmosphereMode.ALWAYS))
     }
 
     @Test
@@ -398,14 +386,14 @@ class AtmosphereTryOutTest {
             every { profiles.activeProfile } returns null
             val viewModel = AtmosphereSettingsViewModel(dataStore, tryOut, profiles)
 
-            viewModel.chooseTheme(AtmosphereTheme.SAKURA, whileOff = true)
+            viewModel.chooseTheme(AtmosphereTheme.SAKURA, turnOnAlways = true)
             scope.runCurrent()
             coVerifyOrder {
                 dataStore.setAlwaysTheme(AtmosphereTheme.SAKURA)
                 dataStore.setMode(AtmosphereMode.ALWAYS)
             }
 
-            viewModel.chooseTheme(AtmosphereTheme.NEON, whileOff = false)
+            viewModel.chooseTheme(AtmosphereTheme.NEON, turnOnAlways = false)
             scope.runCurrent()
             coVerify(exactly = 1) { dataStore.setAlwaysTheme(AtmosphereTheme.NEON) }
             coVerify(exactly = 1) { dataStore.setMode(any()) }

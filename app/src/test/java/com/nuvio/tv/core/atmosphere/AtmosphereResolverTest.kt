@@ -119,6 +119,17 @@ class AtmosphereResolverTest {
     }
 
     @Test
+    fun `the pace of rare moments follows the amount alone, not the box`() {
+        val less = resolve(special.copy(amount = AtmosphereAmount.LESS))!!.pace
+        val normal = resolve(special)!!.pace
+        val more = resolve(special.copy(amount = AtmosphereAmount.MORE))!!.pace
+        assertEquals(1f, normal, 0f)
+        assertTrue(less < normal && normal < more)
+        val big = resolve(special.copy(amount = AtmosphereAmount.MORE), surroundings = around.copy(budget = AtmosphereBudget.MAXIMUM))!!
+        assertEquals(more, big.pace, 0f)
+    }
+
+    @Test
     fun `a small box keeps the still parts only`() {
         val small = resolve(special, surroundings = around.copy(budget = AtmosphereBudget.STATIC))!!
         assertFalse(small.moving)

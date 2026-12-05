@@ -1,6 +1,7 @@
 package com.nuvio.tv.core.atmosphere.motion
 
 import kotlin.math.cos
+import kotlin.math.floor
 import kotlin.math.sin
 
 /**
@@ -50,6 +51,13 @@ class AtmosFlutter(
     /** Pieces that went out of the picture and started again from the top. */
     var respawns = 0
         private set
+
+    /** Gust crests that have crossed the middle of the screen. */
+    val gusts: Int get() = crestIndex() - firstCrest
+
+    private val firstCrest = crestIndex()
+
+    private fun crestIndex(): Int = floor((gustPos + gustLength * 0.5f - STAGE_W * 0.5f) / gustLength).toInt()
 
     init {
         for (j in 0 until count) spawn(j, true)
@@ -183,6 +191,13 @@ abstract class AtmosPetalMotion(
         TEXT_FLOOR, spawnLeft, 1f, p, env, rand
     )
 
+    val gusts: Int get() = petals.gusts
+
+    /** Crests strong enough to be seen moving the petals as they cross the middle; only these get a sound. */
+    var strongGusts = 0
+        private set
+    private var crestsSeen = 0
+
     private val lx = FloatArray(lightCount)
     private val ly = FloatArray(lightCount)
     private val ls = FloatArray(lightCount)
@@ -209,6 +224,11 @@ abstract class AtmosPetalMotion(
             if (lx[j] > STAGE_W + 60f) lx[j] = 300f
         }
         petals.step(dt)
+        val crests = petals.gusts
+        if (crests != crestsSeen) {
+            crestsSeen = crests
+            if (p[AtmosFlutter.GUST_PEAK] * petals.gust(STAGE_W * 0.5f) >= GUST_SEEN) strongGusts++
+        }
     }
 
     final override fun draw(sink: AtmosSink) {
@@ -234,6 +254,7 @@ abstract class AtmosPetalMotion(
         const val LIGHTS = 6
         const val LIGHT_ALPHA = 0.16f
         const val LIGHT_DRIFT = 5f
+        const val GUST_SEEN = 30f
         const val TEXT_FLOOR = 0.40f
     }
 }

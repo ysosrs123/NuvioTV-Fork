@@ -51,11 +51,11 @@ class AtmosphereSettingsViewModel @Inject constructor(
         dataStore.settings.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun setMode(mode: AtmosphereMode) { viewModelScope.launch { dataStore.setMode(mode) } }
-    /** Picking a theme while Atmosphere is off is the one press that also turns it on, as Always with that theme. */
-    fun chooseTheme(theme: AtmosphereTheme, whileOff: Boolean) {
+    /** Picking a theme keeps it on all the time; from Off or On special days the same press switches to Always. */
+    fun chooseTheme(theme: AtmosphereTheme, turnOnAlways: Boolean) {
         viewModelScope.launch {
             dataStore.setAlwaysTheme(theme)
-            if (whileOff) dataStore.setMode(AtmosphereMode.ALWAYS)
+            if (turnOnAlways) dataStore.setMode(AtmosphereMode.ALWAYS)
         }
     }
     fun setSpecialDayEnabled(theme: AtmosphereTheme, enabled: Boolean) {

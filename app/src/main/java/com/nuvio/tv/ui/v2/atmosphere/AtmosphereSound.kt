@@ -24,6 +24,7 @@ import com.nuvio.tv.core.atmosphere.ActiveAtmosphere
 import com.nuvio.tv.core.atmosphere.motion.AtmosMotion
 import com.nuvio.tv.core.atmosphere.motion.NewYearMotion
 import com.nuvio.tv.core.atmosphere.motion.StormMotion
+import com.nuvio.tv.core.atmosphere.motion.ValentinesMotion
 import com.nuvio.tv.core.atmosphere.sound.AtmosSoundCatalog
 import com.nuvio.tv.core.atmosphere.sound.AtmosSoundDirector
 import com.nuvio.tv.core.atmosphere.sound.AtmosSoundEngine
@@ -47,10 +48,12 @@ class AtmosphereSound internal constructor() {
         val count = when (motion) {
             is StormMotion -> motion.strikes
             is NewYearMotion -> motion.bursts
+            is ValentinesMotion -> motion.strongGusts
             else -> 0
         }
         val far = if (motion is StormMotion) motion.farFlashes else 0
-        director?.frame(SystemClock.elapsedRealtime(), motion.moodName, count, far)
+        val quietMs = if (motion is StormMotion) (motion.quietFor * 1000f).toLong() else Long.MAX_VALUE
+        director?.frame(SystemClock.elapsedRealtime(), motion.moodName, count, far, quietMs)
     }
 
     /** The effects are away: a trailer, the screensaver, ambient mode, a hot box or nobody at the remote. */
@@ -135,6 +138,7 @@ internal fun rememberAtmosphereSound(active: ActiveAtmosphere, home: Boolean, as
         val engine = AtmosSoundEngine(context)
         val director = AtmosSoundDirector(
             theme, southern, active.momentSounds, active.backgroundSound, present::contains, engine,
+            debug = { Log.d(SOUND_TAG, it) },
             log = { Log.i(SOUND_TAG, it) }
         )
         if (director.hasWork) sound.attach(director, engine) else engine.release()

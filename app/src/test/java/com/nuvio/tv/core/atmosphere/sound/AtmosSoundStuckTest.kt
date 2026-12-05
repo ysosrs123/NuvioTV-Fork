@@ -183,7 +183,7 @@ class AtmosSoundStuckTest {
         assertTrue(until(10_000L) { dead.closed })
         assertTrue("given up after ${clock() - started} ms", clock() - started >= 150L)
         assertEquals(0, AtmosSoundGate.openOutputs)
-        assertTrue(logs.toString(), logs.any { "took no data" in it })
+        assertTrue(logs.toString(), until(2_000L) { logs.any { "took no data" in it } })
         assertFalse(logs.any { "forced" in it })
 
         val givenUpAt = clock()

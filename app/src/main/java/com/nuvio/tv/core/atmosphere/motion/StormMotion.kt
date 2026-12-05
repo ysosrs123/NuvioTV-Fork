@@ -9,7 +9,8 @@ import kotlin.math.sqrt
 
 /**
  * Rain, water on the glass and lightning. Rain comes in waves, a streak's length follows its speed, drops on
- * the glass stick and run, and a strike is two strokes down one channel that light everything else.
+ * the glass stick and run, and a strike is two to four strokes down one channel that light everything else.
+ * Never more than two flashes start inside [FLASH_WINDOW], whatever falls when.
  */
 class StormMotion(
     tier: AtmosTier,
@@ -52,6 +53,8 @@ class StormMotion(
     private val sprBolt = sprites["bolt"]
 
     private var time = 0f
+    private var firstStep = true
+    private var strikePace = 1f
     private var gustPos = 0f
     private var flash = 0f
     private var splashSerial = -1
@@ -103,19 +106,68 @@ class StormMotion(
     private var glowY = 30f
     private var glowRot = 0f
     private var glowK = 0
-    private var nextStrike = 0f
+    private var strikeAt = Float.POSITIVE_INFINITY
     private var nextFar = 0f
+
+    private val strokeAt = FloatArray(MAX_STROKES)
+    private val strokeLevel = FloatArray(MAX_STROKES)
+    private val strokeHold = FloatArray(MAX_STROKES)
+    private var strokeCount = 0
+    private var onsetLast = -99f
+    private var onsetBefore = -99f
+
+    /** Every stroke that was let through, counted for the tests that watch them on screen. */
+    internal var strokesLit = 0
+        private set
+
+    /** How strongly the current flash lights the scene, 0 when dark. */
+    internal val light: Float get() = flash
 
     init {
         for (j in 0 until sheetCount) spawnSheet(j, true)
         for (j in 0 until streakCount) spawnStreak(j, true)
         for (j in 0 until splashCount) spawnSplash(j)
         for (j in 0 until dropCount) spawnDrop(j, true)
-        nextStrike = STRIKE_MIN * 0.4f + rand.next() * 20f
         nextFar = FAR_MIN + rand.next() * (FAR_MAX - FAR_MIN)
     }
 
     override fun setMood(name: String, seconds: Float) = moods.set(name, seconds)
+
+    /**
+     * Seconds before the next full strike at the earliest. A change of mood never brings it sooner, a change of
+     * amount brings it no sooner than [STRIKE_RESUME_MIN] from then, and a mood without strikes says infinity while
+     * strikes come back no sooner than [STRIKE_RESUME_MIN] after it ends. Whatever relies on it, such as a far
+     * thunder, has to be over within [STRIKE_RESUME_MIN].
+     */
+    val quietFor: Float get() = strikeAt - time
+
+    /**
+     * The next strike is set in seconds when the last one falls, so a change of mood moves the one after it and
+     * [quietFor] stays true. The mean gap is [STRIKE_MEAN] over the mood's rate and the viewer's pace, never
+     * under [STRIKE_GAP_MIN]. Strikes that come back after a mood without them wait [STRIKE_RESUME_MIN] to 36 s, not
+     * a gap worked out from a rate that is still easing up from nothing.
+     */
+    private fun scheduleStrike() {
+        val rate = p[STRIKE_RATE] * env.pace
+        if (rate <= 0f) {
+            strikeAt = Float.POSITIVE_INFINITY
+            return
+        }
+        val gap = (STRIKE_MEAN / rate) * (0.5f + rand.next())
+        strikeAt = time + when {
+            firstStep -> FIRST_STRIKE_MIN + rand.next() * FIRST_STRIKE_SPREAD
+            strikeAt == Float.POSITIVE_INFINITY -> STRIKE_RESUME_MIN + rand.next() * STRIKE_RESUME_SPREAD
+            else -> maxOf(STRIKE_GAP_MIN, gap)
+        }
+        strikePace = env.pace
+    }
+
+    /** A new Amount shows within seconds: the wait left is scaled, but never brought under what [quietFor] said. */
+    private fun retime() {
+        val scaled = time + (strikeAt - time) * strikePace / env.pace
+        strikeAt = if (scaled >= strikeAt) scaled else maxOf(scaled, minOf(strikeAt, time + STRIKE_RESUME_MIN))
+        strikePace = env.pace
+    }
 
     private fun bottom(): Float = if (env.home) AtmosMath.HERO_FADE_END else STAGE_H
 
@@ -220,9 +272,45 @@ class StormMotion(
         }
     }
 
+    /** A stroke [at] seconds into the flash, dropped when it would be the third start inside [FLASH_WINDOW]. */
+    private fun addStroke(at: Float, level: Float, hold: Float) {
+        val t = time + at
+        if (strokeCount >= MAX_STROKES || t - onsetBefore < FLASH_WINDOW || t < onsetLast) return
+        strokeAt[strokeCount] = at
+        strokeLevel[strokeCount] = level
+        strokeHold[strokeCount] = hold
+        strokeCount++
+        onsetBefore = onsetLast
+        onsetLast = t
+        strokesLit++
+    }
+
+    private fun strokes(kind: Int) {
+        strokeCount = 0
+        if (lessFlashing) {
+            addStroke(0f, 1f, 0f)
+            return
+        }
+        if (kind == FAR) {
+            addStroke(0f, 1f, STROKE_HOLD)
+            if (rand.next() < FAR_DOUBLE) addStroke(STROKE_GAP + rand.next() * STROKE_GAP_SPREAD, 0.4f + 0.25f * rand.next(), STROKE_HOLD)
+            return
+        }
+        val n = 2 + min(2, (rand.next() * 3f).toInt())
+        val second = STROKE_GAP + rand.next() * STROKE_GAP_SPREAD
+        addStroke(0f, 1f, FIRST_HOLD)
+        addStroke(second, 0.72f + 0.18f * rand.next(), STROKE_HOLD)
+        if (n < 3) return
+        val third = RESTRIKE_AT + rand.next() * RESTRIKE_SPREAD
+        addStroke(third, 0.55f + 0.2f * rand.next(), STROKE_HOLD)
+        if (n < 4) return
+        addStroke(maxOf(third + STROKE_GAP + rand.next() * STROKE_GAP_SPREAD, second + RESTRIKE_AT), 0.45f + 0.2f * rand.next(), STROKE_HOLD)
+    }
+
     private fun strike(kind: Int) {
         strikeKind = kind
         strikeAge = 0f
+        strokes(kind)
         segs = 0
         glowX = if (env.home) 440f + rand.next() * 440f else 120f + rand.next() * 720f
         glowY = 20f + rand.next() * 30f
@@ -239,20 +327,25 @@ class StormMotion(
         }
     }
 
-    /** Two strokes inside a third of a second, then dark; the soft kinds are one slow swell. */
+    /**
+     * Each stroke is full at once, holds for at least a frame at 30 a second, then falls to nothing before the
+     * next one, so the dark between them shows. Less flashing keeps one slow swell instead.
+     */
     private fun envelope(a: Float): Float {
-        if (strikeKind == FAR || lessFlashing) {
+        if (strokeCount == 0) return 0f
+        if (lessFlashing) {
             val u = a / SOFT_LENGTH
-            if (u >= 1f) return 0f
+            if (u >= 1f || u < 0f) return 0f
             val s = sin(u * PI)
             return s * s
         }
-        if (a > STRIKE_LENGTH) return 0f
-        var e = if (a < STROKE_HOLD) 1f else exp(-(a - STROKE_HOLD) / STROKE1_DECAY)
-        if (a >= STROKE2_AT) {
-            val b = a - STROKE2_AT
-            val e2 = STROKE2_LEVEL * (if (b < STROKE_HOLD) 1f else exp(-(b - STROKE_HOLD) / STROKE2_DECAY))
-            if (e2 > e) e = e2
+        var e = 0f
+        for (k in 0 until strokeCount) {
+            val b = a - strokeAt[k]
+            if (b < 0f) break
+            val f = b - strokeHold[k]
+            val v = strokeLevel[k] * (if (f < 0f) 1f else if (f < FALL_LENGTH) exp(-f / FALL_TAU) else 0f)
+            if (v > e) e = v
         }
         return e
     }
@@ -267,17 +360,24 @@ class StormMotion(
         val speedScale = p[SPEED_SCALE]
 
         strikeAge += dt
-        nextStrike -= dt * p[STRIKE_RATE]
-        nextFar -= dt * p[FAR_RATE]
-        if (nextStrike <= 0f) {
+        if (p[STRIKE_RATE] <= 0f) strikeAt = Float.POSITIVE_INFINITY
+        else if (strikeAt == Float.POSITIVE_INFINITY) scheduleStrike()
+        else if (env.pace != strikePace) retime()
+        firstStep = false
+        nextFar -= dt * p[FAR_RATE] * env.pace
+        if (time >= strikeAt) {
             strike(FULL)
-            nextStrike = STRIKE_MIN + rand.next() * (STRIKE_MAX - STRIKE_MIN)
-        } else if (nextFar <= 0f && strikeAge > 4f && (nextStrike > 4f || p[STRIKE_RATE] == 0f)) {
+            scheduleStrike()
+        } else if (nextFar <= 0f && strikeAge > FAR_SPACING && strikeAt - time > 4f) {
             strike(FAR)
             nextFar = FAR_MIN + rand.next() * (FAR_MAX - FAR_MIN)
         }
         val e = envelope(strikeAge)
-        flash = if (strikeKind == FULL && !lessFlashing) e else e * 0.22f
+        flash = when {
+            lessFlashing -> e * SOFT_ON_RAIN
+            strikeKind == FULL -> e
+            else -> e * FAR_ON_RAIN
+        }
 
         for (j in 0 until sheetCount) {
             val g = gust(hx[j])
@@ -408,12 +508,21 @@ class StormMotion(
     private fun drawSky(sink: AtmosSink, master: Float) {
         val e = envelope(strikeAge)
         if (e < 0.01f) return
-        val soft = strikeKind == FAR || lessFlashing
+        val far = strikeKind == FAR
         sink.additive(true)
-        val ga = (if (soft) SOFT_PEAK * (if (strikeKind == FAR) 0.7f else 1f) else GLOW_PEAK) * e * master
+        val peak = when {
+            lessFlashing -> SOFT_PEAK * (if (far) 0.7f else 1f)
+            far -> FAR_PEAK
+            else -> GLOW_PEAK
+        }
+        val ga = min(1f, peak * e * master)
+        if (!lessFlashing && env.home) {
+            val lift = min(1f, (if (far) LIFT_FAR else LIFT_PEAK) * e * master)
+            sink.quad(sprGlow[0], (glowX + LIFT_X) * 0.5f, LIFT_Y, LIFT_W, LIFT_H, 0f, 1f, lift)
+        }
         sink.quad(sprGlow[glowK], glowX, glowY, 640f, 400f, glowRot, 1f, ga)
         sink.quad(sprGlow[1 - glowK], glowX + 90f, glowY + 10f, 420f, 300f, glowRot + 2.2f, 1f, ga * 0.7f)
-        if (!soft) {
+        if (!lessFlashing && !far) {
             for (k in 0 until segs) {
                 val dx = sx1[k] - sx0[k]
                 val dy = sy1[k] - sy0[k]
@@ -479,17 +588,40 @@ class StormMotion(
         private const val TEXT_SIDE_FLOOR = 0.30f
         private const val FLASH_ON_RAIN = 1.5f
 
-        const val STRIKE_MIN = 30f
-        const val STRIKE_MAX = 90f
+        /** Mean seconds between full strikes at a mood rate of 1 and Normal amount. */
+        const val STRIKE_MEAN = 35f
+        /** No two full strikes closer than this, so every one can be answered by its own thunder. */
+        const val STRIKE_GAP_MIN = 10f
+        const val STRIKE_RESUME_MIN = 21f
+        private const val STRIKE_RESUME_SPREAD = 15f
+        private const val FIRST_STRIKE_MIN = 4f
+        private const val FIRST_STRIKE_SPREAD = 10f
         private const val FAR_MIN = 11f
         private const val FAR_MAX = 26f
-        private const val STROKE_HOLD = 0.045f
-        private const val STROKE1_DECAY = 0.085f
-        private const val STROKE2_DECAY = 0.15f
-        private const val STROKE2_AT = 0.17f
-        private const val STROKE2_LEVEL = 0.62f
-        private const val STRIKE_LENGTH = 0.75f
-        private const val GLOW_PEAK = 0.80f
+        /** No more than two flashes start inside this many seconds: under three in any second, with room for frame timing. */
+        const val FLASH_WINDOW = 1.1f
+        const val FIRST_HOLD = 0.06f
+        const val STROKE_HOLD = 0.045f
+        const val FALL_TAU = 0.025f
+        const val FALL_LENGTH = 0.075f
+        const val STROKE_GAP = 0.22f
+        private const val STROKE_GAP_SPREAD = 0.08f
+        const val RESTRIKE_AT = 1.15f
+        private const val RESTRIKE_SPREAD = 0.25f
+        private const val MAX_STROKES = 4
+        private const val FAR_DOUBLE = 0.6f
+        /** Far flickers follow the amount too, but never come closer than this to another flash. */
+        const val FAR_SPACING = 6f
+        private const val GLOW_PEAK = 0.95f
+        private const val FAR_PEAK = 0.34f
+        private const val FAR_ON_RAIN = 0.30f
+        private const val SOFT_ON_RAIN = 0.22f
+        private const val LIFT_PEAK = 0.42f
+        private const val LIFT_FAR = 0.12f
+        private const val LIFT_X = 760f
+        private const val LIFT_Y = 60f
+        private const val LIFT_W = 1500f
+        private const val LIFT_H = 400f
         private const val SOFT_PEAK = 0.26f
         private const val SOFT_LENGTH = 1.7f
         private const val MAX_SEG = 56
@@ -529,7 +661,7 @@ class StormMotion(
         private val MOODS = arrayOf(
             floatArrayOf(0.19f, 0.24f, 300f, 1.15f, 1.00f, 1.10f, 1.4f, 0.6f, 1.4f, 1.3f),
             floatArrayOf(0.06f, 0.05f, 140f, 0.72f, 0.45f, 0.75f, 0.0f, 0.4f, 0.5f, 0.4f),
-            floatArrayOf(0.14f, 0.14f, 220f, 0.95f, 0.75f, 0.90f, 0.0f, 2.2f, 1.0f, 0.8f)
+            floatArrayOf(0.14f, 0.14f, 220f, 0.95f, 0.75f, 0.90f, 0.6f, 2.2f, 1.0f, 0.8f)
         )
     }
 }
