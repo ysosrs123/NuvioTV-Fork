@@ -35,9 +35,8 @@ internal object RememberedAddonSubtitleMatch {
     }
 
     private val FORCED = Regex("(?i)(^|[^a-z])forced([^a-z]|$)")
-    private val SDH = Regex("(?i)(^|[^a-z])(sdh|cc)([^a-z]|$)|hearing")
 
     /** Forced and SDH markers read from an add-on subtitle's id, address or label. */
     internal fun variantFlags(text: String): Int =
-        (if (FORCED.containsMatchIn(text)) 1 else 0) or (if (SDH.containsMatchIn(text)) 2 else 0)
+        (if (FORCED.containsMatchIn(text)) 1 else 0) or (if (SubtitleSdh.isSdhLabel(text)) 2 else 0)
 }

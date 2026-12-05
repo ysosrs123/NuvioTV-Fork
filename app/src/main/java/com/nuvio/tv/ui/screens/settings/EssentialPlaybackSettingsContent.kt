@@ -155,6 +155,16 @@ fun EssentialPlaybackSettingsContent(
                         },
                         enabled = settings != null
                     )
+                    SettingsToggleRow(
+                        title = stringResource(R.string.sub_prefer_sdh),
+                        subtitle = stringResource(R.string.sub_prefer_sdh_desc),
+                        checked = settings?.subtitleStyle?.preferSdhSubtitles == true,
+                        onToggle = {
+                            val current = settings ?: return@SettingsToggleRow
+                            coroutineScope.launch { viewModel.setPreferSdhSubtitles(!current.subtitleStyle.preferSdhSubtitles) }
+                        },
+                        enabled = settings != null
+                    )
                     SettingsActionRow(
                         title = stringResource(R.string.essential_audio_language),
                         subtitle = stringResource(R.string.essential_audio_language_subtitle),

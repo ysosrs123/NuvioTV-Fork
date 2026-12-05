@@ -1547,7 +1547,7 @@ internal fun PlayerRuntimeController.initializePlayer(
                 shouldNormalizeCuePositionProvider = { true },
                 presentCue = { presentSubtitleCue(it) },
                 shouldStripSdhProvider = {
-                    currentPlayerSettingsForReport.subtitleStyle.stripSdh
+                    currentPlayerSettingsForReport.subtitleStyle.effectiveStripSdh
                 },
                 isBuiltInSubtitleProvider = {
                     _uiState.value.selectedAddonSubtitle == null
