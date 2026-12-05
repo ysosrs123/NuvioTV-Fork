@@ -55,6 +55,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.onStart
 import javax.inject.Inject
 
 @HiltViewModel
@@ -93,7 +94,14 @@ class PlaybackSettingsViewModel @Inject constructor(
     suspend fun clearTorrentCache(): TorrentCacheClearResult = torrentService.clearCache()
 
     val lastPlaybackDiagnostics: Flow<LastPlaybackDiagnostics> = playerSettingsDataStore.lastPlaybackDiagnostics
-    val installedAddonNames: Flow<List<String>> = addonRepository.getInstalledAddons().map { addons ->
+    val installedAddonNames: Flow<List<String>> = combine(
+        addonRepository.getInstalledAddons(),
+        serverRepository.uiState
+            .onStart { serverRepository.ensureLoaded() }
+            .map { state -> state.enabledConnections.map(serverRepository::sourceLabel) }
+            .distinctUntilChanged()
+            .flowOn(kotlinx.coroutines.Dispatchers.IO)
+    ) { addons, serverNames ->
         addons
             .enabledAddons()
             .filter { addon ->
@@ -102,9 +110,10 @@ class PlaybackSettingsViewModel @Inject constructor(
                 }
             }
             .map { it.displayName }
-            // Auto-play counts built-in Usenet among the addons, so it can be allowed like one.
+            // Auto-play counts built-in Usenet and media servers among the addons, so they can be allowed like one.
             .plus(listOfNotNull(com.nuvio.tv.core.usenet.BuiltInUsenetService.GROUP_NAME
                 .takeIf { com.nuvio.tv.core.usenet.BuiltInUsenet.available && runCatching { usenetSourceSettings.read().enabled }.getOrDefault(false) }))
+            .plus(serverNames)
             .distinct()
             .sorted()
     }

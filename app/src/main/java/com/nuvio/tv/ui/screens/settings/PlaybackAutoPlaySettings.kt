@@ -143,11 +143,11 @@ internal fun PlaybackStreamSelectionSection(
 
         if (effectiveAutoPlaySource != StreamAutoPlaySource.ENABLED_PLUGINS_ONLY) {
             SettingsActionRow(
-                title = stringResource(R.string.autoplay_allowed_addons),
+                title = stringResource(R.string.autoplay_allowed_sources),
                 subtitle = null,
                 value = selectionSummary(
                     selectedCount = settings.streamAutoPlaySelectedAddons.size,
-                    allLabel = stringResource(R.string.autoplay_all_addons)
+                    allLabel = stringResource(R.string.autoplay_all_sources)
                 ),
                 onClick = { onOpenDialog(PlaybackDialog.STREAM_AUTO_PLAY_ADDONS) }
             )
@@ -432,8 +432,8 @@ internal fun AutoPlaySettingsDialogs(
             onDismiss = onDismiss
         )
         PlaybackDialog.STREAM_AUTO_PLAY_ADDONS -> StreamAutoPlayProviderSelectionDialog(
-            title = stringResource(R.string.autoplay_allowed_addons),
-            allLabel = stringResource(R.string.autoplay_all_addons),
+            title = stringResource(R.string.autoplay_allowed_sources),
+            allLabel = stringResource(R.string.autoplay_all_sources),
             items = installedAddonNames,
             selectedItems = settings.streamAutoPlaySelectedAddons,
             onSelectionSaved = { selected -> onUpdate { setStreamAutoPlaySelectedAddons(selected) } },
@@ -608,6 +608,10 @@ private fun StreamAutoPlaySourceDialog(
     )
 }
 
+/** A choice saved while its source is switched off or offline stays saved; choosing all clears the list. */
+internal fun keepUnlistedSelections(chosen: Set<String>, saved: Set<String>, listed: List<String>): Set<String> =
+    if (chosen.isEmpty()) chosen else chosen + (saved - listed.toSet())
+
 @Composable
 private fun StreamAutoPlayProviderSelectionDialog(
     title: String,
@@ -631,7 +635,7 @@ private fun StreamAutoPlayProviderSelectionDialog(
 
     NuvioDialog(
         onDismiss = {
-            onSelectionSaved(selected)
+            onSelectionSaved(keepUnlistedSelections(selected, selectedItems, items))
             onDismiss()
         },
         title = title,

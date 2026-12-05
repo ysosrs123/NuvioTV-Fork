@@ -122,24 +122,18 @@ internal fun LayoutContinueWatchingSection(
         }
 
         val episodeThumbnailsApply = uiState.continueWatchingCardStyle != ContinueWatchingCardStyle.POSTER
-        SettingsToggleRow(
-            title = stringResource(
-                if (episodeThumbnailsApply) R.string.layout_use_episode_thumbnails_cw else R.string.layout_use_episode_thumbnails_calendar
-            ),
-            subtitle = stringResource(
-                if (episodeThumbnailsApply) R.string.layout_use_episode_thumbnails_cw_sub else R.string.layout_use_episode_thumbnails_calendar_sub
-            ),
-            checked = uiState.useEpisodeThumbnailsInCw,
-            onToggle = { onEvent(LayoutSettingsEvent.SetUseEpisodeThumbnailsInCw(!uiState.useEpisodeThumbnailsInCw)) }
-        )
-        if (uiState.useEpisodeThumbnailsInCw) {
+        if (episodeThumbnailsApply) {
             SettingsToggleRow(
-                title = stringResource(
-                    if (episodeThumbnailsApply) R.string.layout_blur_cw_next_up else R.string.layout_blur_calendar
-                ),
-                subtitle = stringResource(
-                    if (episodeThumbnailsApply) R.string.layout_blur_cw_next_up_sub else R.string.layout_blur_calendar_sub
-                ),
+                title = stringResource(R.string.layout_use_episode_thumbnails_cw),
+                subtitle = stringResource(R.string.layout_use_episode_thumbnails_cw_sub),
+                checked = uiState.useEpisodeThumbnailsInCw,
+                onToggle = { onEvent(LayoutSettingsEvent.SetUseEpisodeThumbnailsInCw(!uiState.useEpisodeThumbnailsInCw)) }
+            )
+        }
+        if (episodeThumbnailsApply && uiState.useEpisodeThumbnailsInCw) {
+            SettingsToggleRow(
+                title = stringResource(R.string.layout_blur_cw_next_up),
+                subtitle = stringResource(R.string.layout_blur_cw_next_up_sub),
                 checked = uiState.blurContinueWatchingNextUp,
                 onToggle = { onEvent(LayoutSettingsEvent.SetBlurContinueWatchingNextUp(!uiState.blurContinueWatchingNextUp)) }
             )

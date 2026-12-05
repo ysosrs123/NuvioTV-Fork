@@ -64,6 +64,7 @@ private fun Context.searchItems(entries: List<SettingsSearchEntry>): List<Settin
         val explanation = text(entry.explanation)
         val section = when {
             entry.qualityRules -> text(R.string.autoplay_quality_rules_title)
+            entry.atmosphere -> text(R.string.atmosphere_title)
             entry.playback != null -> text(entry.playback.title)
             entry.layout != null -> text(entry.layout.title)
             entry.integration == IntegrationSettingsSection.Debrid -> text(R.string.debrid_title)

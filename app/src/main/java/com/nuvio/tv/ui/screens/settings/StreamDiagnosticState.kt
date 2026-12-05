@@ -60,6 +60,9 @@ internal class StreamDiagnosticState {
         if (startNetwork == null) {
             error = context.getString(R.string.network_test_route_unavailable); status = "Error"; return
         }
+        if (StreamSweepEngine.isBuiltInUsenetFilm(url)) {
+            error = context.getString(R.string.stream_test_usenet_film); status = "Error"; return
+        }
         run.start(scope, onFinished = { if (status != "Done" && status != "Error") clear() }) execute@{ current ->
             try {
                 if (selectedMode == StreamDiagnosticMode.QUICK) {

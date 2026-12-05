@@ -19,6 +19,8 @@ internal data class SettingsSearchEntry(
     val layout: LayoutSection? = null,
     val integration: IntegrationSettingsSection? = null,
     val qualityRules: Boolean = false,
+    /** The row is on Atmosphere's own page, opened from Appearance's Atmosphere row. */
+    val atmosphere: Boolean = false,
     val modes: SettingsSearchModes = SettingsSearchModes.BOTH,
     val literalTitle: String? = null,
     val keywords: List<String> = emptyList(),

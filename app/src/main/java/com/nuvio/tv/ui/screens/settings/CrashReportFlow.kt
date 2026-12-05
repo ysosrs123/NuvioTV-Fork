@@ -27,6 +27,7 @@ import com.nuvio.tv.data.repository.AppReportChoices
 import com.nuvio.tv.data.repository.AppReportKind
 import com.nuvio.tv.data.repository.AppReportRepository
 import com.nuvio.tv.data.repository.ArcExitReports
+import com.nuvio.tv.data.repository.ExitRules
 import com.nuvio.tv.data.repository.UnexpectedExit
 import com.nuvio.tv.data.repository.UnexpectedExitKind
 import com.nuvio.tv.ui.components.NuvioDialog
@@ -60,6 +61,9 @@ class CrashReportViewModel @Inject constructor(
     private val _send = MutableStateFlow(ReportSendState())
     val send: StateFlow<ReportSendState> = _send.asStateFlow()
 
+    private val _boxRuntime = MutableStateFlow(false)
+    internal val boxRuntime: StateFlow<Boolean> = _boxRuntime.asStateFlow()
+
     private val _answer = MutableStateFlow<CrashCheckAnswer?>(null)
     internal val answer: StateFlow<CrashCheckAnswer?> = _answer.asStateFlow()
 
@@ -81,7 +85,11 @@ class CrashReportViewModel @Inject constructor(
         exits.markOffered(exit)
         nothingToOffer = true
         _send.value = ReportSendState()
+        _boxRuntime.value = false
         _exit.value = exit
+        if (exit.kind == UnexpectedExitKind.NativeCrash) {
+            viewModelScope.launch { _boxRuntime.value = exits.boxRuntimeCrash(exit) }
+        }
     }
 
     fun openFromSettings() {
@@ -105,7 +113,7 @@ class CrashReportViewModel @Inject constructor(
                     kind = AppReportKind.Crash,
                     note = note.takeIf { it.isNotBlank() },
                     includeLog = includeTrace,
-                    crash = exits.details(exit, includeTrace)
+                    crash = exits.details(exit, includeTrace, checkShown = ExitRules.BOX_RUNTIME_CHECK.takeIf { _boxRuntime.value })
                 )
             )
             result.onSuccess { exits.markReported(exit) }
@@ -126,6 +134,7 @@ class CrashReportViewModel @Inject constructor(
     fun close() {
         _exit.value = null
         _answer.value = null
+        _boxRuntime.value = false
         _send.value = ReportSendState()
     }
 }
@@ -185,10 +194,12 @@ internal fun CrashPromptHost(
 internal fun CrashReportDialogs(viewModel: CrashReportViewModel) {
     val exit by viewModel.exit.collectAsStateWithLifecycle()
     val send by viewModel.send.collectAsStateWithLifecycle()
+    val boxRuntime by viewModel.boxRuntime.collectAsStateWithLifecycle()
     exit?.let { current ->
         CrashReportFlow(
             exit = current,
             send = send,
+            boxRuntime = boxRuntime,
             onSend = viewModel::send,
             onDontAsk = viewModel::dontAskAgain,
             onClose = viewModel::close
@@ -196,12 +207,13 @@ internal fun CrashReportDialogs(viewModel: CrashReportViewModel) {
     }
 }
 
-private enum class CrashStep { Offer, Ready }
+private enum class CrashStep { Offer, Check, Ready }
 
 @Composable
 private fun CrashReportFlow(
     exit: UnexpectedExit,
     send: ReportSendState,
+    boxRuntime: Boolean,
     onSend: (String, Boolean) -> Unit,
     onDontAsk: () -> Unit,
     onClose: () -> Unit
@@ -219,7 +231,7 @@ private fun CrashReportFlow(
     NuvioDialog(
         onDismiss = dismiss@{
             if (sending) return@dismiss
-            if (step == CrashStep.Ready) step = CrashStep.Offer else onClose()
+            if (step != CrashStep.Offer) step = CrashStep.Offer else onClose()
         },
         title = "",
         width = 640.dp,
@@ -227,7 +239,13 @@ private fun CrashReportFlow(
         solidWithoutBlur = true
     ) {
         when (step) {
-            CrashStep.Offer -> CrashOfferStep(exit, onReport = { step = CrashStep.Ready }, onNotNow = onClose, onDontAsk = onDontAsk)
+            CrashStep.Offer -> CrashOfferStep(
+                exit,
+                onReport = { step = if (boxRuntime) CrashStep.Check else CrashStep.Ready },
+                onNotNow = onClose,
+                onDontAsk = onDontAsk
+            )
+            CrashStep.Check -> BoxRuntimeCheckStep(onSendAnyway = { step = CrashStep.Ready }, onCancel = onClose)
             CrashStep.Ready -> {
                 ReportEyebrow()
                 ReadyToSendStep(
@@ -260,6 +278,24 @@ private fun CrashReportFlow(
                 noteOpen = false
             },
             onDismiss = { noteOpen = false }
+        )
+    }
+}
+
+@Composable
+private fun BoxRuntimeCheckStep(onSendAnyway: () -> Unit, onCancel: () -> Unit) {
+    val sendButton = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        withFrameNanos { }
+        runCatching { sendButton.requestFocus() }
+    }
+    ReportHeading(stringResource(R.string.report_check_title), stringResource(R.string.report_check_box_runtime))
+    SettingsDialogActionRow {
+        SettingsDialogActionButton(text = stringResource(R.string.action_cancel), onClick = onCancel)
+        SettingsDialogActionButton(
+            text = stringResource(R.string.report_check_send_anyway),
+            onClick = onSendAnyway,
+            modifier = Modifier.focusRequester(sendButton)
         )
     }
 }

@@ -95,6 +95,7 @@ data class LayoutSettingsUiState(
     val detailPageTrailerPlayInBackground: Boolean = false,
     val detailPageTrailerPauseOnScroll: Boolean = true,
     val trailerSubtitlesEnabled: Boolean = false,
+    val trailerContinueFromHome: Boolean = false,
     val preferExternalMetaAddonDetail: Boolean = false,
     val hideUnreleasedContent: Boolean = false,
     val watchedTitlesMode: WatchedTitlesMode = WatchedTitlesMode.SHOW,
@@ -173,6 +174,7 @@ sealed class LayoutSettingsEvent {
     data class SetDetailPageTrailerPlayInBackground(val enabled: Boolean) : LayoutSettingsEvent()
     data class SetDetailPageTrailerPauseOnScroll(val enabled: Boolean) : LayoutSettingsEvent()
     data class SetTrailerSubtitlesEnabled(val enabled: Boolean) : LayoutSettingsEvent()
+    data class SetTrailerContinueFromHome(val enabled: Boolean) : LayoutSettingsEvent()
     data class SetPreferExternalMetaAddonDetail(val enabled: Boolean) : LayoutSettingsEvent()
     data class SetHideUnreleasedContent(val enabled: Boolean) : LayoutSettingsEvent()
     data class SetWatchedTitlesMode(val mode: WatchedTitlesMode) : LayoutSettingsEvent()
@@ -441,7 +443,8 @@ class LayoutSettingsViewModel @Inject constructor(
                         imdbTrailersEnabled = settings.source == TrailerSource.IMDB,
                         detailPageTrailerPlayInBackground = settings.playInBackground,
                         detailPageTrailerPauseOnScroll = settings.pauseOnScroll,
-                        trailerSubtitlesEnabled = settings.subtitlesEnabled
+                        trailerSubtitlesEnabled = settings.subtitlesEnabled,
+                        trailerContinueFromHome = settings.continueFromHome
                     )
                 }
             }
@@ -601,6 +604,7 @@ class LayoutSettingsViewModel @Inject constructor(
             is LayoutSettingsEvent.SetDetailPageTrailerPlayInBackground -> setDetailPageTrailerPlayInBackground(event.enabled)
             is LayoutSettingsEvent.SetDetailPageTrailerPauseOnScroll -> setDetailPageTrailerPauseOnScroll(event.enabled)
             is LayoutSettingsEvent.SetTrailerSubtitlesEnabled -> setTrailerSubtitlesEnabled(event.enabled)
+            is LayoutSettingsEvent.SetTrailerContinueFromHome -> setTrailerContinueFromHome(event.enabled)
             is LayoutSettingsEvent.SetPreferExternalMetaAddonDetail -> setPreferExternalMetaAddonDetail(event.enabled)
             is LayoutSettingsEvent.SetHideUnreleasedContent -> setHideUnreleasedContent(event.enabled)
             is LayoutSettingsEvent.SetWatchedTitlesMode -> setWatchedTitlesMode(event.mode)
@@ -933,6 +937,13 @@ class LayoutSettingsViewModel @Inject constructor(
         if (_uiState.value.trailerSubtitlesEnabled == enabled) return
         viewModelScope.launch {
             trailerSettingsDataStore.setSubtitlesEnabled(enabled)
+        }
+    }
+
+    private fun setTrailerContinueFromHome(enabled: Boolean) {
+        if (_uiState.value.trailerContinueFromHome == enabled) return
+        viewModelScope.launch {
+            trailerSettingsDataStore.setContinueFromHome(enabled)
         }
     }
 

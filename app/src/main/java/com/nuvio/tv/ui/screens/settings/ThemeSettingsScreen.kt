@@ -43,10 +43,12 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -108,18 +110,28 @@ fun ThemeSettingsScreen(
 }
 
 // The Nuvio V2 page's lazy items in the order they are listed below. Keep it in step with the list:
-// the return from trying an Atmosphere theme scrolls to the index taken from here.
+// Back from Atmosphere's own page scrolls to the index taken from here.
 internal val AppearanceV2ItemOrder = listOf(
     "header", "v2_experience", "v2_quality", "v2_scale", "color_theme", "atmosphere",
     "screensaver", "launcher_artwork", "font_language"
 )
 internal val APPEARANCE_ATMOSPHERE_ITEM = AppearanceV2ItemOrder.indexOf("atmosphere")
 
+// The chip that takes focus when the colour row is entered with nothing to restore. The row is lazy, so only
+// a chip that is laid out can take it; locked chips follow the themes and never do.
+internal fun themeRowEntryIndex(selectedIndex: Int, laidOut: Collection<Int>, themeCount: Int): Int? = when {
+    selectedIndex in 0 until themeCount && selectedIndex in laidOut -> selectedIndex
+    themeCount > 0 && 0 in laidOut -> 0
+    else -> laidOut.filter { it in 0 until themeCount }.minOrNull()
+}
+
 @Composable
 fun ThemeSettingsContent(
     viewModel: ThemeSettingsViewModel = hiltViewModel(),
     initialFocusRequester: FocusRequester? = null,
-    onNavigateToSignIn: (() -> Unit)? = null
+    onNavigateToSignIn: (() -> Unit)? = null,
+    onOpenAtmosphere: () -> Unit = {},
+    returnToAtmosphere: Boolean = false
 ) {
     val isV2 = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -189,14 +201,32 @@ fun ThemeSettingsContent(
     }
 
     val pageState = rememberLazyListState()
+    // After the language change recreates the screen the restored scroll would leave the first row unbuilt.
+    val appliedLocaleTag = remember {
+        context.getSharedPreferences("app_locale", android.content.Context.MODE_PRIVATE)
+            .getString("locale_tag", null).orEmpty()
+    }
+    var pageLocaleTag by rememberSaveable { mutableStateOf(appliedLocaleTag) }
+    if (pageLocaleTag != appliedLocaleTag) {
+        pageLocaleTag = appliedLocaleTag
+        pageState.requestScrollToItem(0)
+    }
     val themeRowState = rememberLazyListState()
     val displayedThemes = remember(uiState.availableThemes) {
         uiState.availableThemes.sortedBy { if (it == AppTheme.GLASS) 0 else 1 }
     }
+    val themeFocusRequesters = remember(displayedThemes) { displayedThemes.associateWith { FocusRequester() } }
+    val themeRowEntry by remember(displayedThemes) {
+        derivedStateOf {
+            themeRowEntryIndex(
+                displayedThemes.indexOf(uiState.selectedTheme),
+                themeRowState.layoutInfo.visibleItemsInfo.map { it.index },
+                displayedThemes.size
+            )?.let { themeFocusRequesters[displayedThemes[it]] } ?: FocusRequester.Default
+        }
+    }
     var initialTheme by remember { mutableStateOf<AppTheme?>(null) }
     val settingsJump = LocalSettingsJump.current
-    val atmosphereViewModel: AtmosphereSettingsViewModel = hiltViewModel()
-    val triedThemeWaiting = remember { atmosphereViewModel.triedThemeWaiting }
     LaunchedEffect(uiState.themesLoaded) {
         if (!uiState.themesLoaded || initialTheme != null) return@LaunchedEffect
         initialTheme = uiState.selectedTheme
@@ -205,15 +235,13 @@ fun ThemeSettingsContent(
         // The colour row may sit below the screen in the page list and not be laid out yet; a suspending scroll
         // would wait for that and only then take focus, pulling it back up mid-scroll. This places it without waiting.
         themeRowState.requestScrollToItem(selectedIndex)
-        if (appearanceTakesFirstFocus(settingsJump?.busy == true, triedThemeWaiting)) {
-            initialFocusRequester?.requestFocusAfterFrames()
-        }
+        if (settingsJump?.busy != true) initialFocusRequester?.requestFocusAfterFrames()
     }
     // Rows further down are built only as they come near the screen, so a search result walks the list to them.
     SettingsJumpScroll(pageState, SettingsCategory.APPEARANCE)
-    // Back from trying a theme on Home: bring the Atmosphere card in so its held row can take focus.
+    // Back from Atmosphere's page: bring its row in so it can take the focus.
     LaunchedEffect(Unit) {
-        if (isV2 && triedThemeWaiting) pageState.scrollToItem(APPEARANCE_ATMOSPHERE_ITEM)
+        if (isV2 && returnToAtmosphere) pageState.requestScrollToItem(APPEARANCE_ATMOSPHERE_ITEM)
     }
     Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
@@ -228,7 +256,7 @@ fun ThemeSettingsContent(
                 )
             }
             item(key = "v2_experience") {
-                V2PreferenceControls(V2PreferencePart.EXPERIENCE, if (isV2) initialFocusRequester else null)
+                V2PreferenceControls(V2PreferencePart.EXPERIENCE, if (isV2 && !returnToAtmosphere) initialFocusRequester else null)
             }
             if (isV2) {
                 item(key = "v2_quality") { V2PreferenceControls(V2PreferencePart.QUALITY) }
@@ -245,7 +273,7 @@ fun ThemeSettingsContent(
                             state = themeRowState,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .settingsOptionRow(firstThemeFocusRequester),
+                                .settingsOptionRow(themeRowEntry),
                             contentPadding = PaddingValues(horizontal = NuvioTheme.spacing.xs, vertical = NuvioTheme.spacing.xs),
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
@@ -274,6 +302,8 @@ fun ThemeSettingsContent(
                                     } else {
                                         Modifier
                                     }.then(
+                                        themeFocusRequesters[theme]?.let { Modifier.focusRequester(it) } ?: Modifier
+                                    ).then(
                                         if (themeIndex == 0) {
                                             Modifier.focusRequester(firstThemeFocusRequester)
                                         } else {
@@ -350,7 +380,7 @@ fun ThemeSettingsContent(
                 }
             }
             if (isV2) item(key = "atmosphere") {
-                AtmosphereSettingsControls(pageScrolling = { pageState.isScrollInProgress }, viewModel = atmosphereViewModel)
+                AtmosphereAppearanceRow(onOpen = onOpenAtmosphere, focusRequester = initialFocusRequester.takeIf { returnToAtmosphere })
             }
             item(key = "screensaver") {
                 SettingsGroupCard(

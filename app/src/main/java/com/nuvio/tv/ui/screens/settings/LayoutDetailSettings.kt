@@ -73,7 +73,15 @@ internal fun LayoutDetailPageSection(
                 onEvent(LayoutSettingsEvent.SetDetailPageTrailerAutoplayEnabled(!uiState.detailPageTrailerAutoplayEnabled))
             }
         )
-        if (uiState.detailPageTrailerAutoplayEnabled) {
+        SettingsToggleRow(
+            title = stringResource(R.string.layout_trailer_continue_from_home),
+            subtitle = stringResource(R.string.layout_trailer_continue_from_home_sub),
+            checked = uiState.trailerContinueFromHome,
+            onToggle = {
+                onEvent(LayoutSettingsEvent.SetTrailerContinueFromHome(!uiState.trailerContinueFromHome))
+            }
+        )
+        if (uiState.detailPageTrailerAutoplayEnabled || uiState.trailerContinueFromHome) {
             SettingsToggleRow(
                 title = stringResource(R.string.layout_trailer_play_in_background),
                 subtitle = stringResource(R.string.layout_trailer_play_in_background_sub),
@@ -92,17 +100,19 @@ internal fun LayoutDetailPageSection(
                     }
                 )
             }
-            SliderSettingsItem(
-                title = stringResource(R.string.audio_trailer_delay),
-                value = uiState.detailPageTrailerAutoplayDelaySeconds,
-                valueText = "${uiState.detailPageTrailerAutoplayDelaySeconds}s",
-                minValue = 3,
-                maxValue = 15,
-                step = 1,
-                onValueChange = { seconds ->
-                    onEvent(LayoutSettingsEvent.SetDetailPageTrailerAutoplayDelaySeconds(seconds))
-                }
-            )
+            if (uiState.detailPageTrailerAutoplayEnabled) {
+                SliderSettingsItem(
+                    title = stringResource(R.string.audio_trailer_delay),
+                    value = uiState.detailPageTrailerAutoplayDelaySeconds,
+                    valueText = "${uiState.detailPageTrailerAutoplayDelaySeconds}s",
+                    minValue = 3,
+                    maxValue = 15,
+                    step = 1,
+                    onValueChange = { seconds ->
+                        onEvent(LayoutSettingsEvent.SetDetailPageTrailerAutoplayDelaySeconds(seconds))
+                    }
+                )
+            }
         }
         SettingsToggleRow(
             title = stringResource(R.string.layout_trailer_subtitles),

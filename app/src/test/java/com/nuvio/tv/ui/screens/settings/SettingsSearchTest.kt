@@ -218,13 +218,42 @@ class SettingsSearchTest {
     @Test
     fun `Atmosphere sits below Colour theme and above Screensaver on Appearance`() {
         val page = File(settingsFolder, "ThemeSettingsScreen.kt").readText()
-        val atmosphere = page.indexOf("AtmosphereSettingsControls(")
+        val atmosphere = page.indexOf("AtmosphereAppearanceRow(")
         assertTrue(atmosphere > page.indexOf("V2PreferenceControls("))
         assertTrue(atmosphere > page.indexOf("R.string.appearance_amoled"))
         assertTrue(atmosphere > page.indexOf("title = stringResource(R.string.appearance_color_theme)"))
         assertTrue(atmosphere < page.indexOf("R.string.appearance_screensaver_group_title"))
-        assertEquals(atmosphere, page.lastIndexOf("AtmosphereSettingsControls("))
+        assertEquals(atmosphere, page.lastIndexOf("AtmosphereAppearanceRow("))
     }
+
+    @Test
+    fun `Atmosphere's rows are searched on its own page and its row on Appearance`() {
+        val atmosphere = SETTINGS_SEARCH_ENTRIES.filter { it.category == SettingsCategory.APPEARANCE && it.look == SettingsSearchLook.V2 }
+            .filter { entry -> atmosphereKeys.any { it == entry.title } }
+        assertEquals(atmosphereKeys.size, atmosphere.size)
+        assertFalse(atmosphere.single { it.title == R.string.atmosphere_title }.atmosphere)
+        assertTrue(atmosphere.filter { it.title != R.string.atmosphere_title }.all { it.atmosphere })
+        val pageSource = File(settingsFolder, "AtmosphereSettingsControls.kt").readText()
+        val appearanceSource = File(settingsFolder, "ThemeSettingsScreen.kt").readText()
+        listOf(
+            "atmosphere_amount_title", "atmosphere_greeting_title", "atmosphere_decorations_title", "atmosphere_less_flashing_title",
+            "atmosphere_opening_sound_title", "atmosphere_moment_sounds_title", "atmosphere_background_sound_title",
+            "atmosphere_theme_label"
+        ).forEach { key ->
+            assertTrue(key, "R.string.$key" in pageSource.substringAfter("internal fun AtmospherePage("))
+            assertFalse(key, "R.string.$key" in appearanceSource)
+        }
+        assertTrue("R.string.atmosphere_title" in pageSource.substringAfter("internal fun AtmosphereAppearanceRow(").substringBefore("internal fun AtmospherePage("))
+        val themes = SETTINGS_SEARCH_ENTRIES.single { it.title == R.string.atmosphere_theme_label }
+        assertTrue("christmas" in themes.keywords && "storm" in themes.keywords)
+        assertFalse("christmas" in SETTINGS_SEARCH_ENTRIES.single { it.title == R.string.atmosphere_title }.keywords)
+    }
+
+    private val atmosphereKeys = listOf(
+        R.string.atmosphere_title, R.string.atmosphere_amount_title, R.string.atmosphere_greeting_title,
+        R.string.atmosphere_decorations_title, R.string.atmosphere_less_flashing_title, R.string.atmosphere_opening_sound_title,
+        R.string.atmosphere_moment_sounds_title, R.string.atmosphere_background_sound_title, R.string.atmosphere_theme_label
+    )
 
     @Test
     fun `every entry still points at a row`() {
