@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_test_usenet_film">The last thing you played came through Arc\'s built-in Usenet, which this test can\'t measure. Play something from Debrid or a direct link first, then run it again.</string>
+</resources>

@@ -96,7 +96,7 @@ class UsenetSidecar private constructor(private val context: Context) {
     private fun preparationKey(stream: Stream, season: Int?, episode: Int?, profileId: Int?): PreparationKey {
         val configuration = UsenetSettings.read(context)
         val (engineSeason, engineEpisode) = engineEpisode(stream, season, episode)
-        return PreparationKey(stream.nzbUrl, stream.servers?.toList(), nzbHeaders(stream, configuration, season, episode), stream.fileIdx,
+        return PreparationKey(stream.nzbUrl, stream.servers?.toList(), nzbHeaders(stream, configuration), stream.fileIdx,
             stream.fileMustInclude, engineSeason, engineEpisode, configuration, profileId)
     }
 
@@ -104,12 +104,10 @@ class UsenetSidecar private constructor(private val context: Context) {
      * The engine downloads the NZB with these. An addon's User-Agent takes precedence over the
      * download setting; searches have their own independent setting.
      */
-    private fun nzbHeaders(stream: Stream, configuration: UsenetConfiguration, season: Int?, episode: Int?): Map<String, String> {
+    private fun nzbHeaders(stream: Stream, configuration: UsenetConfiguration): Map<String, String> {
         val headers = stream.behaviorHints?.proxyHeaders?.request.orEmpty().toMap()
         return if (headers.keys.any { it.equals(USER_AGENT, ignoreCase = true) }) headers
-        // An episode is playing, or the result names one (season packs, anime without seasons); otherwise a film.
-        else headers + (USER_AGENT to configuration.downloadAgentFor(
-            film = season == null && episode == null && stream.usenetSeason == null && stream.usenetEpisode == null))
+        else headers + (USER_AGENT to configuration.downloadAgent)
     }
 
     /** Start immediately. Only one candidate may own a prepared session. */
@@ -275,7 +273,7 @@ class UsenetSidecar private constructor(private val context: Context) {
                 val (engineSeason, engineEpisode) = engineEpisode(stream, season, episode)
                 engineSeason?.let { put("season", it) }
                 engineEpisode?.let { put("episode", it) }
-                put("headers", JSONObject(nzbHeaders(stream, configuration, season, episode)))
+                put("headers", JSONObject(nzbHeaders(stream, configuration)))
                 put("config", JSONObject().apply {
                     put("profile", configuration.profile)
                     put("readAhead", configuration.readAhead)

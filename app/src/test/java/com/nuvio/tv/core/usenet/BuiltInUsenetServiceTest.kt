@@ -653,7 +653,7 @@ class BuiltInUsenetServiceTest {
         coEvery { tmdbApi.getTvDetails(77548, any(), any()) } returns Response.success(koreanSuits())
         coEvery { tmdbApi.getTvExternalIds(77548, any()) } returns
             Response.success(com.nuvio.tv.data.remote.api.TmdbExternalIdsResponse(77548, "tt8084058", 336811))
-        coEvery { tmdbApi.searchTv(any(), "Suits") } returns Response.success(suitsSearch())
+        coEvery { tmdbApi.searchTvNames(any(), "Suits") } returns Response.success(suitsSearch())
         return tmdb to tmdbApi
     }
 
@@ -670,7 +670,7 @@ class BuiltInUsenetServiceTest {
             .mapNotNull { it.group }.last().streams.map { it.title }.toSet()
         assertEquals(setOf("Suits.2018.S01E02.1080p.NF.WEB-DL-TSRG"), titles())
         // Without the series of its name, only names with another year are another series'.
-        coEvery { tmdbApi.searchTv(any(), "Suits") } throws java.io.IOException("offline")
+        coEvery { tmdbApi.searchTvNames(any(), "Suits") } throws java.io.IOException("offline")
         assertEquals(setOf("Suits.2018.S01E02.1080p.NF.WEB-DL-TSRG", "Suits.S01E02.1080p.BluRay-GERUDO"), titles())
         // Without its year, every result is listed.
         coEvery { tmdbApi.getTvDetails(77548, any(), any()) } throws java.io.IOException("offline")
@@ -695,7 +695,7 @@ class BuiltInUsenetServiceTest {
             seasons = listOf(com.nuvio.tv.data.remote.api.TmdbSeasonSummary(2, 13, "2016-07-01"))))
         coEvery { tmdbApi.getTvExternalIds(62425, any()) } returns
             Response.success(com.nuvio.tv.data.remote.api.TmdbExternalIdsResponse(62425, "tt4159076", 292174))
-        coEvery { tmdbApi.searchTv(any(), "Dark Matter") } returns Response.success(com.nuvio.tv.data.remote.api.TmdbTvSearchResponse(listOf(
+        coEvery { tmdbApi.searchTvNames(any(), "Dark Matter") } returns Response.success(com.nuvio.tv.data.remote.api.TmdbTvSearchResponse(listOf(
             com.nuvio.tv.data.remote.api.TmdbTvSearchResult(196322, "Dark Matter", "Dark Matter", "2024-05-08", listOf("US"), 903),
             com.nuvio.tv.data.remote.api.TmdbTvSearchResult(62425, "Dark Matter", "Dark Matter", "2015-06-12", listOf("CA"), 912),
             com.nuvio.tv.data.remote.api.TmdbTvSearchResult(99, "Dark Matter", "Dark Matter", "2010-01-01", listOf("US"), 3))))

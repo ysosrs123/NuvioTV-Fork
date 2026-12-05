@@ -29,6 +29,15 @@ class UsenetEngineUrlsTest {
         assertFalse(UsenetEngineUrls.isSubtitle("http://127.0.0.1:38211/subtitle/$id/3/Movie.en.srt"))
     }
 
+    @Test fun `a session URL from an earlier run still looks like one`() {
+        UsenetEngineUrls.clear()
+        assertTrue(UsenetEngineUrls.looksLikeSession("http://127.0.0.1:38211/stream/$id/Movie.2025.mkv"))
+        assertFalse(UsenetEngineUrls.looksLikeSession("http://127.0.0.1:38211/stream/5f3c2a1b"))
+        assertFalse(UsenetEngineUrls.looksLikeSession("http://127.0.0.1:412340/stream/$id/Movie.mkv"))
+        assertFalse(UsenetEngineUrls.looksLikeSession("http://127.0.0.1:41234/subtitle/$id/3/Movie.en.srt"))
+        assertFalse(UsenetEngineUrls.looksLikeSession("https://cdn.example.test/stream/$id/Movie.mkv"))
+    }
+
     @Test fun `other hosts and paths are not Usenet`() {
         assertFalse(UsenetEngineUrls.isSession("https://cdn.example.test/stream/$id/Movie.mkv"))
         assertFalse(UsenetEngineUrls.isSession("http://127.0.0.1:412340/stream/$id/Movie.mkv"))

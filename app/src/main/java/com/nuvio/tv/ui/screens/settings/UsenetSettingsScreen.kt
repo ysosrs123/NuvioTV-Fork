@@ -188,14 +188,16 @@ internal fun UsenetSettingsContent(
                 // Only the header: the reports stay separate lazy items so the remote can reach each one.
                 val open = UsenetSettingsSection.DIAGNOSTICS in expanded
                 val section = UsenetSettingsSection.DIAGNOSTICS
-                SettingsActionRow(
-                    title = stringResource(section.title),
-                    subtitle = stringResource(section.description),
-                    value = stringResource(if (open) R.string.layout_open else R.string.layout_closed),
-                    onClick = { toggle(section) },
-                    leadingIcon = section.icon,
-                    trailingIcon = if (open) Icons.Default.ExpandMore else Icons.AutoMirrored.Filled.KeyboardArrowRight
-                )
+                SettingsGroupCard {
+                    SettingsActionRow(
+                        title = stringResource(section.title),
+                        subtitle = stringResource(section.description),
+                        value = stringResource(if (open) R.string.layout_open else R.string.layout_closed),
+                        onClick = { toggle(section) },
+                        leadingIcon = section.icon,
+                        trailingIcon = if (open) Icons.Default.ExpandMore else Icons.AutoMirrored.Filled.KeyboardArrowRight
+                    )
+                }
             }
             if (UsenetSettingsSection.DIAGNOSTICS in expanded) {
                 usenetDiagnosticsCardItems()

@@ -14,6 +14,10 @@ internal object UsenetEngineUrls {
 
     fun isSession(url: String): Boolean = matches(sessionUrl, url)
 
+    /** A session URL of the engine from this run or an earlier one, whose port may no longer be known. */
+    fun looksLikeSession(url: String): Boolean =
+        sessionUrl.find(url)?.groupValues?.get(1)?.toIntOrNull()?.let { it in 1..65535 } == true
+
     fun isSubtitle(url: String): Boolean = matches(subtitleUrl, url)
 
     fun sessionDiagnostics(url: String): String? {

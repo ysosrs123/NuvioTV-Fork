@@ -191,7 +191,7 @@ class NewznabClientTest {
             server.enqueue(MockResponse().setBody(emptyPage))
             server.enqueue(MockResponse().setBody(emptyPage))
             var settings = UsenetConfiguration()
-            val client = NewznabClient(MemoryStorage()) { film -> settings.searchAgentFor(film) }
+            val client = NewznabClient(MemoryStorage()) { settings.searchAgent }
             client.capabilities(server.indexer(), live = true)
             settings = settings.copy(downloadUserAgent = "Downloader/2.0")
             val caps = client.capabilities(server.indexer(), live = true)
@@ -199,22 +199,30 @@ class NewznabClientTest {
             client.verify(server.indexer())
             client.search(server.indexer(), UsenetSearchRequest(imdbId = "tt123"), caps)
             assertEquals(USENET_USER_AGENT, server.takeRequest().getHeader("User-Agent"))
-            assertEquals("Sonarr/4.0", USENET_USER_AGENT)
+            assertEquals("NZBHydra2 9.4.0", USENET_USER_AGENT)
             assertEquals(USENET_USER_AGENT, server.takeRequest().getHeader("User-Agent"))
             assertEquals(5, server.requestCount)
             repeat(3) { assertEquals("MyClient/1.0", server.takeRequest().getHeader("User-Agent")) }
         }
     }
 
-    @Test fun `film searches are sent as Radarr and TV searches as Sonarr`() {
-        val base = "https://indexer.example/api".toHttpUrl().newBuilder()
-        assertTrue(NewznabProtocol.isFilmSearch(base.setQueryParameter("t", "movie").build()))
-        assertTrue(NewznabProtocol.isFilmSearch(base.setQueryParameter("t", "search").setQueryParameter("cat", "2000").build()))
-        assertFalse(NewznabProtocol.isFilmSearch("https://indexer.example/api?t=tvsearch&cat=5000".toHttpUrl()))
-        assertFalse(NewznabProtocol.isFilmSearch("https://indexer.example/api?t=caps".toHttpUrl()))
-        assertEquals("Radarr/7.0", UsenetConfiguration().searchAgentFor(film = true))
-        assertEquals("Sonarr/4.0", UsenetConfiguration().downloadAgentFor(film = false))
-        assertEquals("Mine/1.0", UsenetConfiguration(searchUserAgent = "Mine/1.0").searchAgentFor(film = true))
+    @Test fun `film and TV searches and downloads all use one name`() = runBlocking {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setBody(emptyPage))
+            server.enqueue(MockResponse().setBody(emptyPage))
+            val client = NewznabClient(MemoryStorage())
+            client.search(server.indexer(), UsenetSearchRequest(imdbId = "tt1"), NewznabCapabilities())
+            client.search(server.indexer(), UsenetSearchRequest(imdbId = "tt2", series = true, season = 1, episode = 2), NewznabCapabilities())
+            repeat(2) {
+                val request = server.takeRequest()
+                assertEquals("NZBHydra2 9.4.0", request.getHeader("User-Agent"))
+                assertEquals("application/xml", request.getHeader("Accept"))
+                assertEquals("application/xml", request.getHeader("Content-Type"))
+                assertNull(request.getHeader("Cache-Control"))
+            }
+        }
+        assertEquals("NZBHydra2 9.4.0", UsenetConfiguration().downloadAgent)
+        assertEquals("Mine/1.0", UsenetConfiguration(searchUserAgent = "Mine/1.0").searchAgent)
     }
 
     @Test fun `a key check needs a newznab answer, not a login page served after public caps`() = runBlocking {

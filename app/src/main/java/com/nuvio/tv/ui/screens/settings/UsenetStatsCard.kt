@@ -73,13 +73,13 @@ internal fun LazyListScope.usenetStatsCardItems(
     onReset: () -> Unit
 ) {
     if (indexers.isEmpty() && providers.isEmpty()) return
-    item(key = "usenet_stats_period") {
-        StatsChoiceRow(R.string.usenet_stats_period, R.string.usenet_stats_period_desc, Icons.Default.DateRange,
-            StatsPeriod.entries, stats.period, { it.label }, onPeriod)
-    }
-    item(key = "usenet_stats_content") {
-        StatsChoiceRow(R.string.usenet_stats_content, R.string.usenet_stats_content_desc, Icons.Default.Movie,
-            StatsContent.entries, stats.content, { it.label }, onContent)
+    item(key = "usenet_stats_filters") {
+        SettingsGroupCard {
+            StatsChoiceRow(R.string.usenet_stats_period, R.string.usenet_stats_period_desc, Icons.Default.DateRange,
+                StatsPeriod.entries, stats.period, { it.label }, onPeriod)
+            StatsChoiceRow(R.string.usenet_stats_content, R.string.usenet_stats_content_desc, Icons.Default.Movie,
+                StatsContent.entries, stats.content, { it.label }, onContent)
+        }
     }
     fun bars(value: (IndexerCounts) -> Int) =
         statsBars(indexers.map { StatsBarSource(it.id, it.name, stats.indexers[it.id]?.counts?.let(value)?.toLong() ?: 0) })
@@ -118,8 +118,10 @@ private fun <T> StatsChoiceRow(title: Int, description: Int, icon: androidx.comp
 @Composable
 private fun StatsResetRow(onReset: () -> Unit) {
     var confirm by remember { mutableStateOf(false) }
-    SettingsActionRow(title = stringResource(R.string.usenet_stats_reset), subtitle = stringResource(R.string.usenet_stats_reset_desc),
-        onClick = { confirm = true }, leadingIcon = Icons.Default.DeleteSweep)
+    SettingsGroupCard {
+        SettingsActionRow(title = stringResource(R.string.usenet_stats_reset), subtitle = stringResource(R.string.usenet_stats_reset_desc),
+            onClick = { confirm = true }, leadingIcon = Icons.Default.DeleteSweep)
+    }
     if (confirm) NuvioDialog(title = stringResource(R.string.usenet_stats_reset),
         subtitle = stringResource(R.string.usenet_stats_reset_confirm), onDismiss = { confirm = false }) {
         SettingsDialogActionRow {
