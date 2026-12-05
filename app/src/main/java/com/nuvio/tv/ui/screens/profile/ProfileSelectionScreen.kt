@@ -6,6 +6,8 @@ import com.nuvio.tv.core.atmosphere.motion.AtmosMotions
 import com.nuvio.tv.domain.model.AtmosphereTheme
 import com.nuvio.tv.ui.v2.atmosphere.AvatarDecorations
 import com.nuvio.tv.ui.v2.components.v2GlassSource
+import com.nuvio.tv.ui.util.towardEnd
+import com.nuvio.tv.ui.util.isRtlLayout
 import androidx.tv.material3.MaterialTheme
 import com.nuvio.tv.ui.theme.NuvioPrimitives
 import com.nuvio.tv.ui.util.contentTextDirection
@@ -363,19 +365,20 @@ fun ProfileSelectionScreen(
 
         val mainContentInteractive = !showCreateProfile && profileToEdit == null && longPressedProfile == null &&
             profileToDelete == null && settingsCopyTarget == null
+        val slideRtl = isRtlLayout()
         AnimatedContent(
             targetState = pinOverlayState,
             transitionSpec = {
                 val entering = fadeIn(tween(240)) + slideInHorizontally(
                     animationSpec = tween(320, easing = ProfileCardFocusEasing),
                     initialOffsetX = { fullWidth ->
-                        if (targetState == null) -fullWidth / 10 else fullWidth / 12
+                        (if (targetState == null) -fullWidth / 10 else fullWidth / 12).towardEnd(slideRtl)
                     }
                 )
                 val exiting = fadeOut(tween(NuvioMotion.tokens.durations.fast)) + slideOutHorizontally(
                     animationSpec = tween(240),
                     targetOffsetX = { fullWidth ->
-                        if (targetState == null) fullWidth / 12 else -fullWidth / 12
+                        (if (targetState == null) fullWidth / 12 else -fullWidth / 12).towardEnd(slideRtl)
                     }
                 )
                 entering togetherWith exiting
@@ -2753,7 +2756,7 @@ private fun ProfileNameField(
     val isV2 = LocalV2Appearance.current != null
     var isFocused by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
-    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val isRtl = isRtlLayout()
     val moveToAvatarsKey = if (isRtl) AndroidKeyEvent.KEYCODE_DPAD_LEFT else AndroidKeyEvent.KEYCODE_DPAD_RIGHT
     val backgroundColor by animateColorAsState(
         targetValue = if (isFocused) NuvioTheme.colors.FocusBackground else Color.White.copy(alpha = 0.05f),

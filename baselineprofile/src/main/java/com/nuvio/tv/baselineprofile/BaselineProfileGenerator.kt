@@ -62,14 +62,16 @@ class BaselineProfileGenerator {
     private val calendarSeries = arguments.getString("nuvioCalendarSeries", "tt0096697")
 
     private fun collect(iterations: Int, startup: Boolean = false, block: MacrobenchmarkScope.() -> Unit) {
-        rule.collect(
-            packageName = targetPackage,
-            maxIterations = iterations,
-            stableIterations = minOf(3, iterations),
-            includeInStartupProfile = startup,
-            filterPredicate = keepRule,
-            profileBlock = block
-        )
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).withEnglishLocale(targetPackage) {
+            rule.collect(
+                packageName = targetPackage,
+                maxIterations = iterations,
+                stableIterations = minOf(3, iterations),
+                includeInStartupProfile = startup,
+                filterPredicate = keepRule,
+                profileBlock = block
+            )
+        }
     }
 
     // Startup layout is collected separately from browsing so the primary DEX holds only the path to a filled Home.
@@ -929,4 +931,29 @@ private fun UiDevice.isFocusedLabel(label: String, pattern: Pattern): Boolean {
 private fun UiDevice.profileKey(targetPackage: String, key: Int) {
     check(currentPackageName == targetPackage) { "Another app took focus during profile collection" }
     pressKeyCode(key)
+}
+
+/**
+ * Runs [block] with the device locale and the app locale of [packageName] pinned to en-US, as the journeys look for
+ * English labels. Devices that refuse `setprop persist.sys.locale` to the shell still get English through the
+ * per-app locale (Android 13 and later).
+ */
+private fun UiDevice.withEnglishLocale(packageName: String, block: () -> Unit) {
+    val originalLocale = runCatching { executeShellCommand("getprop persist.sys.locale").trim() }.getOrDefault("")
+    val originalAppLocales = runCatching {
+        executeShellCommand("cmd locale get-app-locales $packageName").substringAfter('[', "").substringBefore(']').trim()
+    }.getOrDefault("")
+    runCatching { executeShellCommand("setprop persist.sys.locale en-US") }
+    runCatching { executeShellCommand("settings put system system_locales en-US") }
+    runCatching { executeShellCommand("cmd locale set-app-locales $packageName --locales en-US") }
+    try {
+        block()
+    } finally {
+        if (originalLocale.isNotBlank()) {
+            runCatching { executeShellCommand("setprop persist.sys.locale $originalLocale") }
+            runCatching { executeShellCommand("settings put system system_locales $originalLocale") }
+        }
+        val restoreAppLocales = if (originalAppLocales.isBlank()) "" else " --locales $originalAppLocales"
+        runCatching { executeShellCommand("cmd locale set-app-locales $packageName$restoreAppLocales") }
+    }
 }

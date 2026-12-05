@@ -625,7 +625,7 @@ class StreamRepositoryPluginIsolationTest {
     private fun serverTitleStreams(lookup: suspend () -> String?): ServerStreams = mockk {
         every { isNativeRequest(SERVER_ID) } returns true
         every { revision } returns 0
-        every { sources(any(), any(), any(), any(), any()) } returns listOf(
+        every { sources(any(), any(), any(), any(), any(), any()) } returns listOf(
             ServerStreamSource("Box", preferred = true) {
                 listOf(
                     Stream(
@@ -648,7 +648,7 @@ class StreamRepositoryPluginIsolationTest {
         serverStreams: ServerStreams = mockk {
             every { isNativeRequest(any()) } returns false
             every { revision } returns 0
-            every { sources(any(), any(), any(), any(), any()) } returns serverSources
+            every { sources(any(), any(), any(), any(), any(), any()) } returns serverSources
             every { logSkippedSources(any(), any(), any(), any()) } returns Unit
         }
     ): Harness {
@@ -711,7 +711,7 @@ class StreamRepositoryPluginIsolationTest {
                 },
                 builtInUsenetService = dagger.Lazy {
                     mockk<BuiltInUsenetService> {
-                        every { search(any(), any(), any(), any(), any()) } returns usenetResults
+                        every { search(any(), any(), any(), any(), any(), any(), any()) } returns usenetResults
                     }
                 },
                 serverStreams = serverStreams,

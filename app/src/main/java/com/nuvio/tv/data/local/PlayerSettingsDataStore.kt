@@ -144,6 +144,11 @@ val AVAILABLE_TMDB_LANGUAGES = AVAILABLE_SUBTITLE_LANGUAGES + listOf(
     SubtitleLanguage("en-GB", "English (United Kingdom)"),
 )
 
+private fun isSubtitleLanguageChoice(language: String?): Boolean {
+    val normalized = language?.trim()?.lowercase()?.takeIf { it.isNotEmpty() } ?: return false
+    return normalized != "none" && normalized != SUBTITLE_LANGUAGE_FORCED
+}
+
 /**
  * Data class representing subtitle style settings
  */
@@ -188,6 +193,13 @@ data class SubtitleStyleSettings(
 
     val effectiveShadowEnabled: Boolean
         get() = shadowEnabled ?: effectiveEdgeStyle.hasShadow()
+
+    val hasPreferredSubtitleLanguage: Boolean
+        get() = isSubtitleLanguageChoice(preferredLanguage) || isSubtitleLanguageChoice(secondaryPreferredLanguage) ||
+            isSubtitleLanguageChoice(tertiaryPreferredLanguage)
+
+    val filtersToPreferredLanguages: Boolean
+        get() = showOnlyPreferredLanguages && hasPreferredSubtitleLanguage
 
     /**
      * The style to render with: on HDR/Dolby Vision video with the override enabled, the HDR text
@@ -934,6 +946,7 @@ class PlayerSettingsDataStore @Inject constructor(
     private val streamAutoPlayModeKey = stringPreferencesKey("stream_auto_play_mode")
     private val streamAutoPlaySourceKey = stringPreferencesKey("stream_auto_play_source")
     private val streamAutoPlaySelectedAddonsKey = stringSetPreferencesKey("stream_auto_play_selected_addons")
+    private val streamAutoPlayKnownServersKey = stringSetPreferencesKey("stream_auto_play_known_servers")
     private val streamAutoPlaySelectedPluginsKey = stringSetPreferencesKey("stream_auto_play_selected_plugins")
     private val streamAutoPlayRegexKey = stringPreferencesKey("stream_auto_play_regex")
     private val streamListSortKey = stringPreferencesKey("stream_list_sort")
@@ -1046,6 +1059,9 @@ class PlayerSettingsDataStore @Inject constructor(
     private val migrationVodCacheBackBufferZeroedDoneKey = booleanPreferencesKey("migration_vod_cache_back_buffer_zeroed_done")
     init {
         com.nuvio.tv.core.stream.StreamPrefetchCache.bindProfile { profileManager.activeProfileId.value }
+        ioScope.launch {
+            com.nuvio.tv.core.stream.StreamPrefetchCache.sizeFor(com.nuvio.tv.core.player.BufferSizing.isOneGbBox(context))
+        }
         ioScope.launch {
             profileManager.activeProfileId.flatMapLatest { pid ->
                 com.nuvio.tv.core.stream.StreamPrefetchCache.updatePolicy(pid, false)
@@ -2160,6 +2176,24 @@ class PlayerSettingsDataStore @Inject constructor(
         }
     }
 
+    internal suspend fun tickNewServersInAllowedSources(profileId: Int, serverLabels: Set<String>) {
+        val store = store(profileId)
+        val prefs = store.data.first()
+        val selected = prefs[streamAutoPlaySelectedAddonsKey] ?: emptySet()
+        val known = prefs[streamAutoPlayKnownServersKey]
+        val result = com.nuvio.tv.core.player.AllowedSourcesServers.next(selected, known, serverLabels)
+        if (result.selected == selected && result.known == known) return
+        store.edit { latest ->
+            val again = com.nuvio.tv.core.player.AllowedSourcesServers.next(
+                selected = latest[streamAutoPlaySelectedAddonsKey] ?: emptySet(),
+                known = latest[streamAutoPlayKnownServersKey],
+                current = serverLabels
+            )
+            latest[streamAutoPlaySelectedAddonsKey] = again.selected
+            again.known?.let { latest[streamAutoPlayKnownServersKey] = it }
+        }
+    }
+
     suspend fun setStreamAutoPlaySelectedPlugins(plugins: Set<String>) {
         store().edit { prefs ->
             prefs[streamAutoPlaySelectedPluginsKey] = plugins
@@ -2616,6 +2650,7 @@ class PlayerSettingsDataStore @Inject constructor(
         store().edit { prefs ->
             prefs[subtitlePreferredLanguageKey] = normalizeSelectableLanguageCode(language.ifBlank { SubtitleLanguageOption.DEVICE })
             prefs.remove(subtitlePreferredLanguageBeforeOffKey)
+            clearShowOnlyPreferredWithoutLanguage(prefs)
         }
     }
     suspend fun setSubtitleSecondaryLanguage(language: String?) {
@@ -2623,6 +2658,15 @@ class PlayerSettingsDataStore @Inject constructor(
             val normalizedLanguage = language?.takeIf { it.isNotBlank() }?.let(::normalizeSelectableLanguageCode)
             if (normalizedLanguage != null) prefs[subtitleSecondaryLanguageKey] = normalizedLanguage
             else prefs.remove(subtitleSecondaryLanguageKey)
+            clearShowOnlyPreferredWithoutLanguage(prefs)
+        }
+    }
+
+    private fun clearShowOnlyPreferredWithoutLanguage(prefs: MutablePreferences) {
+        if (!isSubtitleLanguageChoice(prefs[subtitlePreferredLanguageKey] ?: SubtitleLanguageOption.DEVICE) &&
+            !isSubtitleLanguageChoice(prefs[subtitleSecondaryLanguageKey])
+        ) {
+            prefs[subtitleShowOnlyPreferredLanguagesKey] = false
         }
     }
     suspend fun setSubtitleTertiaryLanguage(language: String?) {
@@ -2729,7 +2773,9 @@ class PlayerSettingsDataStore @Inject constructor(
 
     suspend fun setSubtitleShowOnlyPreferredLanguages(enabled: Boolean) {
         store().edit { prefs ->
-            prefs[subtitleShowOnlyPreferredLanguagesKey] = enabled
+            prefs[subtitleShowOnlyPreferredLanguagesKey] = enabled &&
+                (isSubtitleLanguageChoice(prefs[subtitlePreferredLanguageKey] ?: SubtitleLanguageOption.DEVICE) ||
+                    isSubtitleLanguageChoice(prefs[subtitleSecondaryLanguageKey]))
         }
     }
 

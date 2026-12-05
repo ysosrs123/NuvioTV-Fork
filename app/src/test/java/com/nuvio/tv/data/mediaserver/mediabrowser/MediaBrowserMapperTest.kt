@@ -1,6 +1,7 @@
 package com.nuvio.tv.data.mediaserver.mediabrowser
 
 import com.nuvio.tv.data.mediaserver.ServerItemRef
+import com.nuvio.tv.data.mediaserver.ServerMediaFacts
 import com.nuvio.tv.data.mediaserver.ServerMediaKind
 import com.nuvio.tv.domain.model.ContentType
 import kotlinx.serialization.json.Json
@@ -29,7 +30,9 @@ class MediaBrowserMapperTest {
           "BackdropImageTags": ["b1"],
           "MediaSources": [
             {"Id": "ms1", "Name": "4K Remux", "Path": "/media/movie.mkv", "Container": "mkv", "Size": 50000000000,
-             "MediaStreams": [{"Type": "Video", "Width": 3840, "Height": 1600, "DisplayTitle": "4K HEVC HDR"}]},
+             "Bitrate": 60000000,
+             "MediaStreams": [{"Type": "Video", "Codec": "hevc", "Width": 3840, "Height": 1600, "DisplayTitle": "4K HEVC HDR"},
+               {"Type": "Audio", "Codec": "truehd", "Language": "eng", "DisplayTitle": "English - Dolby TrueHD + Dolby Atmos - 7.1"}]},
             {"Id": "ms2", "Name": "1080p", "Path": "/media/movie-1080p.mp4", "Container": "mp4"}
           ]
         }
@@ -65,6 +68,27 @@ class MediaBrowserMapperTest {
         assertEquals(listOf("4K Remux", "1080p"), candidates.map { it.versionName })
         assertEquals("movie.mkv", candidates.first().filename)
         assertEquals(listOf("MKV", "MP4"), candidates.map { it.container })
+        val media = candidates.first().media
+        assertEquals(2160, media.resolution)
+        assertEquals("HEVC", media.videoCodec)
+        assertEquals(60_000L, media.bitrateKbps)
+        assertEquals(listOf("4K HEVC HDR", "English - Dolby TrueHD + Dolby Atmos - 7.1", "truehd", "eng"), media.labels)
+        assertEquals(ServerMediaFacts(), candidates.last().media)
+    }
+
+    @Test
+    fun leavesTrackTitlesOutOfTheFormatterLabels() {
+        // DisplayTitle starts with the track's own title, free text its owner sets.
+        val source = json.decodeFromString(MediaSource.serializer(), """
+            {"Id": "ms3", "Path": "/media/movie.mkv",
+             "MediaStreams": [{"Type": "Video", "Codec": "h264", "Width": 1920, "Height": 1080,
+                 "Title": "Extended commentary cut", "DisplayTitle": "Extended commentary cut - 1080p H264 SDR"},
+               {"Type": "Audio", "Codec": "ac3", "Language": "eng", "Title": "Commentary with Stan Lee",
+                 "ChannelLayout": "stereo", "DisplayTitle": "Commentary with Stan Lee - English - Dolby Digital - Stereo"}]}
+        """)
+        val labels = mapper.candidates(movie.copy(mediaSources = listOf(source))).single().media.labels
+
+        assertEquals(listOf("1080p H264 SDR", "English - Dolby Digital - Stereo", "ac3", "stereo", "eng"), labels)
     }
 
     private fun source(body: String) = json.decodeFromString(MediaSource.serializer(), body)
@@ -90,6 +114,7 @@ class MediaBrowserMapperTest {
         assertEquals("2160p", candidate.title)
         assertEquals("HEVC • DV P7.6 (HDR10)", candidate.video)
         assertEquals("TrueHD Atmos • 7.1", candidate.audio)
+        assertEquals("7.1", candidate.audioChannels)
         assertEquals("MKV", candidate.container)
         assertEquals(57_508_742_418L, candidate.sizeBytes)
         assertEquals(52_071_460L, candidate.bitrateBps)

@@ -3,12 +3,14 @@ package com.nuvio.tv.data.mediaserver.mediabrowser
 import com.nuvio.tv.core.tracking.TrackingExternalIds
 import com.nuvio.tv.core.tracking.parseTrackingExternalIds
 import com.nuvio.tv.data.mediaserver.ServerCandidate
+import com.nuvio.tv.data.mediaserver.ServerMediaFacts
 import com.nuvio.tv.data.mediaserver.ServerItemRef
 import com.nuvio.tv.data.mediaserver.ServerMediaKind
 import com.nuvio.tv.data.mediaserver.ServerPlaybackTarget
 import com.nuvio.tv.data.mediaserver.ServerTitle
 import com.nuvio.tv.data.mediaserver.ServerUserState
 import com.nuvio.tv.data.mediaserver.domainType
+import com.nuvio.tv.data.mediaserver.serverChannelLayout
 import com.nuvio.tv.domain.model.ContentType
 import com.nuvio.tv.domain.model.Meta
 import com.nuvio.tv.domain.model.MetaCastMember
@@ -143,18 +145,34 @@ internal class MediaBrowserMapper(
         val itemRef = ServerItemRef(connectionId, item.id)
         return item.mediaSources.filterNot { it.isPlaceholder }.map { source ->
             val video = source.mediaStreams.firstOrNull { it.type.equals("Video", ignoreCase = true) }
+            val audio = source.defaultAudio()
+            val audios = source.mediaStreams.filter { it.type.equals("Audio", ignoreCase = true) }
+            val bitrateBps = sourceBitrate(source, item.runTimeTicks)
             val filename = source.path?.substringAfterLast('/')?.substringAfterLast('\\')?.takeIf { it.isNotBlank() }
             ServerCandidate(
                 target = ServerPlaybackTarget(item = itemRef, mediaSourceId = source.id),
                 title = video?.let(::resolutionLabel) ?: source.name.orEmpty(),
                 filename = filename,
                 sizeBytes = source.size,
-                bitrateBps = sourceBitrate(source, item.runTimeTicks),
+                bitrateBps = bitrateBps,
                 video = video?.let(::videoLabel),
-                audio = source.defaultAudio()?.let(::audioLabel),
+                audio = audio?.let(::audioLabel),
                 container = containerLabel(source.container, filename),
                 versionName = source.name?.trim()?.takeIf { it.isNotEmpty() },
-                durationMs = (source.runTimeTicks ?: item.runTimeTicks)?.takeIf { it > 0 }?.let { it / TICKS_PER_MS }
+                durationMs = (source.runTimeTicks ?: item.runTimeTicks)?.takeIf { it > 0 }?.let { it / TICKS_PER_MS },
+                audioChannels = audio?.let(::channelLabel),
+                media = ServerMediaFacts(
+                    resolution = video?.let { ServerMediaFacts.lines(it.width, it.height) },
+                    videoCodec = ServerMediaFacts.codecLabel(video?.codec),
+                    // DisplayTitle starts with the track's title, its owner's free text, when it has one; what that
+                    // title already says is left out of the rest, so the format comes from the standard fields too.
+                    labels = listOfNotNull(ServerMediaFacts.withoutTitle(video?.displayTitle, video?.title)) +
+                        audios.flatMap {
+                            listOfNotNull(ServerMediaFacts.withoutTitle(it.displayTitle, it.title), it.codec, it.profile,
+                                it.channelLayout, it.language)
+                        },
+                    bitrateKbps = bitrateBps?.takeIf { it > 0 }?.div(1000)
+                )
             )
         }
     }
@@ -375,22 +393,7 @@ private fun dtsLabel(profile: String): String = when {
     else -> "DTS"
 }
 
-private fun channelLabel(stream: MediaStream): String? {
-    val layout = stream.channelLayout?.trim()?.lowercase().orEmpty()
-    CHANNEL_LAYOUT.find(layout)?.let { return it.value }
-    if (layout.startsWith("stereo")) return "2.0"
-    if (layout == "mono") return "1.0"
-    return when (val channels = stream.channels ?: 0) {
-        0 -> null
-        1 -> "1.0"
-        2 -> "2.0"
-        3 -> "2.1"
-        6 -> "5.1"
-        7 -> "6.1"
-        8 -> "7.1"
-        else -> if (channels > 0) "$channels.0" else null
-    }
-}
+private fun channelLabel(stream: MediaStream): String? = serverChannelLayout(stream.channelLayout, stream.channels)
 
 internal fun containerLabel(container: String?, filename: String?): String? {
     val names = container.orEmpty().split(',').map { it.trim().lowercase() }.filter { it.isNotEmpty() }
@@ -400,7 +403,6 @@ internal fun containerLabel(container: String?, filename: String?): String? {
 }
 
 private val DOVI_SUBTYPE = Regex("""DoviProfile(\d)(\d)""", RegexOption.IGNORE_CASE)
-private val CHANNEL_LAYOUT = Regex("""^\d+\.\d""")
 
 /** Reads a server date with a zone ("Z" or an offset such as "+00:00") or without one, which counts as UTC. */
 internal fun serverDateEpochMs(value: String): Long? =

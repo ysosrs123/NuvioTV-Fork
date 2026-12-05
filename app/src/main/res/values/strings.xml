@@ -147,6 +147,14 @@
     <string name="cw_new_episode">New episode</string>
     <string name="cw_new_episode_short">New</string>
     <string name="cw_new_season">New season</string>
+    <string name="cw_premiere">Premiere</string>
+    <string name="cw_premiere_date">Premieres %1$s</string>
+    <string name="cw_premiere_today">Premieres Today</string>
+    <string name="cw_premiere_tomorrow">Premieres Tomorrow</string>
+    <plurals name="cw_premiere_in_days">
+        <item quantity="one">Premieres in %d Day</item>
+        <item quantity="other">Premieres in %d Days</item>
+    </plurals>
     <string name="cw_no_artwork">No artwork</string>
     <string name="cw_resume">Resume</string>
     <string name="cw_percent_watched">%1$d%% watched</string>
@@ -862,7 +870,7 @@
     <string name="playback_loading_overlay_sub">Show loading screen until first video frame appears.</string>
     <string name="playback_pause_overlay">Pause overlay</string>
     <string name="playback_pause_overlay_sub">Show details overlay after 5 seconds while paused.</string>
-    <string name="playback_show_clock_sub">Show current time and end time while controls are visible.</string>
+    <string name="playback_show_clock_sub">Show current time and end time while controls are visible, and the clock on the pause screen.</string>
     <string name="playback_osd_clock">OSD clock</string>
     <string name="playback_skip_intro">Skip intro</string>
     <string name="playback_skip_intro_sub">Use introdb.app to detect intros and recaps.</string>
@@ -981,7 +989,7 @@
     <string name="audio_tunneled_sub">Hardware-level audio/video sync. May improve playback on some Android TV devices</string>
     <string name="audio_tunneled_sub_prefer_app">Not available while Decoder priority is set to Prefer app decoders</string>
     <string name="audio_use_system_passthrough">System Passthrough</string>
-    <string name="audio_use_system_passthrough_sub">Sends TrueHD and DTS-HD to your receiver through Android (System path) instead of Nuvio Arc (IEC path). Depending on your device and audio setup, this can limit DTS-HD and DTS:X to standard DTS or leave them with no sound. Use it only if lossless formats produce noise, drift, or no audio.</string>
+    <string name="audio_use_system_passthrough_sub">Sends TrueHD, DTS-HD and DTS to your receiver through Android (System path) instead of Nuvio Arc (IEC path). Depending on your device and audio setup, this can limit DTS-HD and DTS:X to standard DTS or leave them with no sound. Use it only if lossless formats produce noise, drift, or no audio.</string>
     <string name="audio_dtshd_tv_passthrough">DTS-HD and DTS:X passthrough</string>
     <string name="audio_dtshd_tv_passthrough_sub">Choose TV passthrough if your soundbar shows plain DTS or plays nothing on DTS-HD or DTS:X films.</string>
     <string name="audio_dtshd_tv_passthrough_standard">Standard</string>
@@ -1001,7 +1009,7 @@
     <string name="audio_surround_mode_manual">Manual</string>
     <string name="audio_surround_mode_manual_desc">Choose per format whether your audio system can decode it. Use this when the automatic report is wrong.</string>
     <string name="audio_surround_tv_arc_soundbar">Sound goes through the TV to a soundbar (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Auto converts formats the soundbar cannot take to Dolby Digital 5.1 and sends other decoded sound as stereo. Dolby Digital and Dolby Digital Plus pass through untouched.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Converts formats the soundbar cannot take to Dolby Digital 5.1 and sends other decoded sound as stereo. Dolby Digital and Dolby Digital Plus pass through untouched.</string>
     <!--
       Per-format passthrough labels.
 
@@ -1124,6 +1132,7 @@
     <string name="sub_use_forced_subtitles_desc">Prefer forced subtitles when audio matches subtitle language; if unavailable, select nothing</string>
     <string name="sub_show_only_preferred_languages">Show only preferred languages</string>
     <string name="sub_show_only_preferred_languages_desc">Hide all other subtitles languages from selection list</string>
+    <string name="sub_show_only_preferred_languages_needs_language">Choose a preferred or secondary subtitle language first</string>
     <string name="sub_strip_sdh">Strip SDH subtitles</string>
     <string name="sub_strip_sdh_desc">Hide sound descriptions and speaker labels from text subtitles</string>
     <string name="sub_organization">Subtitle Organization</string>
@@ -1343,6 +1352,8 @@
     <string name="layout_cw_enabled_sub">Show the Continue watching row on the home screen.</string>
     <string name="layout_use_episode_thumbnails_cw">Use episode thumbnails in continue watching</string>
     <string name="layout_use_episode_thumbnails_cw_sub">Use episode thumbnails as default image. When disabled, uses backdrop.</string>
+    <string name="layout_use_episode_thumbnails_calendar">Use Episode Thumbnails in Calendar</string>
+    <string name="layout_use_episode_thumbnails_calendar_sub">Poster cards do not show episode thumbnails, so this applies only to the episode calendar. When disabled, uses backdrop.</string>
     <string name="layout_season_posters">Season Posters</string>
     <string name="layout_season_posters_sub">Show seasons as posters instead of text tabs when available.</string>
     <string name="layout_blur_unwatched">Blur unwatched episodes</string>
@@ -1357,6 +1368,8 @@
     <string name="layout_episode_options_overlay_blur_desc">Use the full-screen layout with blurred episode artwork.</string>
     <string name="layout_blur_cw_next_up">Blur unwatched in continue watching</string>
     <string name="layout_blur_cw_next_up_sub">Blur unwatched episode thumbnails in Continue watching to avoid spoilers.</string>
+    <string name="layout_blur_calendar">Blur Unwatched in Calendar</string>
+    <string name="layout_blur_calendar_sub">Poster cards do not show episode thumbnails, so this applies only to the episode calendar.</string>
     <string name="layout_cw_episodes_left">Episodes left on Continue watching</string>
     <string name="layout_cw_episodes_left_sub">Show how many aired episodes are left on each show\'s card, counting the one you\'re on.</string>
     <string name="layout_next_up_furthest_episode">Up next from furthest episode</string>
@@ -1742,12 +1755,14 @@
     <string name="debrid_formatter_configure">Open web editor</string>
     <string name="debrid_formatter_reset_title">Reset formatting</string>
     <string name="debrid_formatter_reset_subtitle">Restore default source formatting.</string>
+    <string name="debrid_format_server_results">Use for media servers</string>
+    <string name="debrid_format_server_results_description">Show media server results with these templates instead of their usual details.</string>
     <string name="debrid_formatter_qr_instruction">Scan this QR code on your phone to configure Debrid source settings.</string>
     <string name="settings_stream_badges_section">Fusion style</string>
     <string name="settings_stream_size_badges_title">Size badges</string>
     <string name="settings_stream_size_badges_description">Show file size badges in stream results and player source panels.</string>
     <string name="settings_stream_badges_in_player_title">Show in player</string>
-    <string name="settings_stream_badges_in_player_description">Show badges for the video and audio that is playing under the player title. Uses Arc\'s own badges, or your badge pack if it matches plain text, like 2160p or Atmos.</string>
+    <string name="settings_stream_badges_in_player_description">Show badges in the player: under the title for what is playing, and on the sources you can switch to. Under the title Arc uses its own badges, or your badge pack if it matches plain text, like 2160p or Atmos.</string>
     <string name="settings_stream_player_badges_title">Player badges</string>
     <string name="settings_stream_player_badges_description">Choose the badge pack the player uses.</string>
     <string name="settings_stream_player_badges_same">Same as stream badges</string>
@@ -2405,6 +2420,7 @@
     <string name="player_more_open_external">Open in external player</string>
     <string name="player_error_no_stream_url">No stream URL provided</string>
     <string name="player_dts_hd_decoding_notice">Lossless DTS-HD output stopped working, so Nuvio Arc is decoding this title\'s sound itself.</string>
+    <string name="player_sound_return_notice">The sound stopped working, so Nuvio Arc is bringing it back and decoding it itself for this title.</string>
     <string name="player_error_placeholder_stream">This stream looks like a provider error card, not the video. Try a different source.</string>
 
 
@@ -2496,7 +2512,7 @@
     <string name="subtitle_panel_languages">Languages</string>
     <string name="subtitle_no_builtin">No built-in subtitles available</string>
     <string name="subtitle_loading_addon">Loading subtitles from addons\u2026</string>
-    <string name="subtitle_no_addon">No addon subtitles available</string>
+    <string name="subtitle_no_subtitles_found">No subtitles found</string>
     <string name="subtitle_text_color">Text Color</string>
     <string name="subtitle_outline_color">Outline Color</string>
     <string name="subtitle_reset_defaults">Reset defaults</string>
@@ -2611,6 +2627,22 @@
 
     <string name="library_syncing">Syncing Trakt library\u2026</string>
     <string name="library_title">Library</string>
+    <string name="calendar_today">Today</string>
+    <string name="calendar_tomorrow">Tomorrow</string>
+    <string name="calendar_yesterday">Yesterday</string>
+    <string name="calendar_updating">Updating…</string>
+    <string name="calendar_view_agenda">Agenda</string>
+    <string name="calendar_previous_month">Previous month</string>
+    <string name="calendar_next_month">Next month</string>
+    <string name="calendar_day_empty">Nothing airing</string>
+    <string name="calendar_aired">Aired</string>
+    <string name="calendar_upcoming">Upcoming</string>
+    <string name="calendar_premiere">Premiere</string>
+    <string name="calendar_next_airing">Next: %1$s</string>
+    <plurals name="calendar_episode_count">
+        <item quantity="one">%d episode</item>
+        <item quantity="other">%d episodes</item>
+    </plurals>
     <string name="library_filter_list">List</string>
     <string name="library_filter_type">Type</string>
     <string name="library_filter_sort">Sort</string>
@@ -3028,6 +3060,10 @@
     <string name="update_close">Close</string>
     <string name="update_open_settings">Open Settings</string>
     <string name="update_install">Install</string>
+    <string name="update_optimized_install_title">The app closes during this update</string>
+    <string name="update_optimized_install_message">With optimized installs on, the app closes while Android installs and optimizes the update, and it can\'t be opened until that finishes. This can take about a minute. This is normal: wait, then open the app again.</string>
+    <string name="update_optimized_install_message_reopens">With optimized installs on, the app closes while Android installs and optimizes the update, and it can\'t be opened until that finishes. This can take about a minute. This is normal: the app opens again by itself when it is done.</string>
+    <string name="update_use_system_installer">Use Android installer without optimization</string>
     <string name="update_ignore">Ignore</string>
 
     <!-- Update flow errors -->
@@ -3823,6 +3859,7 @@
     <string name="web_debrid_min_size_gb">Min Size GB</string>
     <string name="web_debrid_max_size_gb">Max Size GB</string>
     <string name="web_debrid_restore_default">Restore Default</string>
+    <string name="web_debrid_preset_detailed">Detailed Preset</string>
     <string name="web_debrid_save_settings">Save Settings</string>
     <string name="web_debrid_status_load_error">Could not load Debrid settings</string>
 

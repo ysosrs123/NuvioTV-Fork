@@ -22,6 +22,20 @@ class PlayerStallWatchdogPolicyTest {
     )
 
     @Test
+    fun `resets timer while backgrounded even past stall threshold`() {
+        val decision = PlayerStallWatchdogPolicy.evaluate(
+            PlayerStallWatchdogPolicy.Input(
+                bufferedPositionMs = 45_000L,
+                playheadMs = 5_000L,
+                durationMs = 120_000L,
+                stalledForMs = 30_000L,
+                isInBackground = true,
+            ),
+        )
+        assertEquals(PlayerStallWatchdogPolicy.Decision.ResetTimer, decision)
+    }
+
+    @Test
     fun `waits before the threshold`() {
         assertEquals(
             PlayerStallWatchdogPolicy.Decision.KeepWaiting,

@@ -127,6 +127,7 @@ internal fun PlayerRuntimeController.registerMpvEventRelay(view: NuvioMpvSurface
     unregisterMpvEventRelay()
     mpvEventRelayEpoch += 1
     mpvErrorRecoveryArmed = false
+    mpvFallbackUserAgentRetried = false
     mpvActivePlaylistEntryId = null
     mpvLastErrorLogLine = null
     mpvLastHttpErrorAtMs = 0L
@@ -225,6 +226,14 @@ internal fun PlayerRuntimeController.handleMpvPlaybackError(
 
     try {
         val httpCode = mpvHttpStatusCodeFromLog()
+        val startupFailed = !hasRenderedFirstFrame
+        val savedPosition = if (startupFailed) {
+            0L
+        } else {
+            mpvView?.currentPositionMs()?.coerceAtLeast(0L) ?: 0L
+        }
+        if (tryMpvFallbackUserAgentRetry(savedPosition = savedPosition)) return
+
         val logLine = if (httpCode == null) {
             listOfNotNull(
                 mpvLastErrorLogLine?.takeIf { it.isNotBlank() },
@@ -301,7 +310,6 @@ internal fun PlayerRuntimeController.handleMpvPlaybackError(
         val freshHttpCode = httpCode?.takeIf { isMpvHttpErrorFresh(mpvLastHttpErrorAtMs, SystemClock.elapsedRealtime()) }
         if (tryRefreshExpiredLinkAfterError(detailedError, ReusedLinkRefresh.isLinkError(freshHttpCode, deadSource = false))) return
 
-        val startupFailed = !hasRenderedFirstFrame
         if (startupFailed &&
             maybeAutoSwitchInternalPlayerOnStartupError(
                 detailedError = detailedError,
@@ -311,11 +319,6 @@ internal fun PlayerRuntimeController.handleMpvPlaybackError(
             return
         }
 
-        val savedPosition = if (startupFailed) {
-            0L
-        } else {
-            mpvView?.currentPositionMs()?.coerceAtLeast(0L) ?: 0L
-        }
         val retryCanHelp = httpCode == null || !isPermanentHttpStatus(httpCode)
         if (retryCanHelp && mpvRetryDecodesSound(source, hasRenderedFirstFrame, mpvView?.bitstreamSoundActive == true) && currentStreamUrl.isNotBlank() &&
             mpvDecodedSoundStreamUrls.add(currentStreamUrl)
@@ -347,6 +350,39 @@ internal fun PlayerRuntimeController.handleMpvPlaybackError(
     } finally {
         mpvErrorHandlingInProgress.set(false)
     }
+}
+
+internal fun PlayerRuntimeController.tryMpvFallbackUserAgentRetry(
+    savedPosition: Long = 0L
+): Boolean {
+    val view = mpvView ?: return false
+    if (currentStreamUrl.isBlank()) return false
+    val httpCode = mpvHttpStatusCodeFromLog()
+    if (!PlayerPlaybackNetworking.shouldRetryWithFallbackUserAgent(
+            httpStatus = httpCode,
+            headers = currentHeaders,
+            alreadyRetried = mpvFallbackUserAgentRetried
+        )
+    ) {
+        return false
+    }
+    val fallbackHeaders = PlayerPlaybackNetworking.withFallbackUserAgent(currentHeaders)
+    mpvFallbackUserAgentRetried = true
+    currentHeaders = fallbackHeaders
+    mpvErrorRecoveryArmed = false
+    mpvLastErrorLogLine = null
+    mpvLastFileError = null
+    resetMpvStartupWatchdog()
+    view.consumePlaybackFailure()
+    Log.w(
+        PlayerRuntimeController.TAG,
+        "MPV retrying stream with fallback User-Agent after HTTP $httpCode"
+    )
+    playbackAnalyticsDiagnostics.recordRawEventLine("MPV_UA_FALLBACK_RETRY: httpStatus=$httpCode")
+    val startPositionMs = savedPosition.takeIf { it > 0L }
+        ?: if (!hasRenderedFirstFrame) mpvLastRequestedStartPositionMs else 0L
+    view.setMedia(currentStreamUrl, fallbackHeaders, startPositionMs.coerceAtLeast(0L))
+    return true
 }
 
 private fun PlayerRuntimeController.attemptMpvAutoRetry(

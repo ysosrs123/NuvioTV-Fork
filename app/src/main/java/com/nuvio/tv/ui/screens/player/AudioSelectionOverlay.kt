@@ -334,7 +334,7 @@ private fun AudioTrackCard(
                 role = Role.RadioButton
                 this.selected = isSelected
             }
-            .focusProperties { right = rightFocusRequester }
+            .focusProperties { end = rightFocusRequester }
     )
 }
 
@@ -644,7 +644,7 @@ private fun AudioControlsContent(
                         }
                     }
                     .focusProperties {
-                        left = persistLeftFocusRequester
+                        start = persistLeftFocusRequester
                         up = persistUpFocusRequester
                     },
                 colors = CardDefaults.colors(
@@ -803,8 +803,8 @@ private fun StepCard(
             .focusRequester(focusRequester)
             .focusProperties {
                 canFocus = enabled
-                left = leftFocusRequester
-                right = rightFocusRequester
+                start = leftFocusRequester
+                end = rightFocusRequester
                 upFocusRequester?.let { up = it }
                 downFocusRequester?.let { down = it }
             },

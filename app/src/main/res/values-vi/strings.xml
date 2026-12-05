@@ -781,7 +781,7 @@
     <string name="playback_loading_overlay_sub">Hiển thị màn hình tải đến khi khung hình video đầu tiên xuất hiện.</string>
     <string name="playback_pause_overlay">Lớp phủ Tạm dừng</string>
     <string name="playback_pause_overlay_sub">Hiển thị lớp phủ thông tin sau 5 giây khi đang tạm dừng.</string>
-    <string name="playback_show_clock_sub">Hiển thị thời gian hiện tại và thời gian kết thúc khi các thanh điều khiển đang hiện.</string>
+    <string name="playback_show_clock_sub">Hiển thị thời gian hiện tại và thời gian kết thúc khi các thanh điều khiển đang hiện, và đồng hồ trên màn hình tạm dừng.</string>
     <string name="playback_osd_clock">Đồng hồ hiển thị trên màn hình</string>
     <string name="playback_skip_intro">Bỏ qua Giới thiệu</string>
     <string name="playback_skip_intro_sub">Dùng introdb.app để tự động nhận diện phần giới thiệu và tóm tắt.</string>
@@ -946,6 +946,7 @@
     <string name="sub_use_forced_subtitles_desc">Ưu tiên phụ đề bắt buộc khi âm thanh khớp với ngôn ngữ phụ đề; nếu không có sẵn, không chọn gì</string>
     <string name="sub_show_only_preferred_languages">Chỉ hiển thị ngôn ngữ ưu tiên</string>
     <string name="sub_show_only_preferred_languages_desc">Ẩn tất cả ngôn ngữ phụ đề khác khỏi danh sách chọn</string>
+    <string name="sub_show_only_preferred_languages_needs_language">Chọn ngôn ngữ phụ đề ưu tiên hoặc thứ hai trước</string>
     <string name="sub_strip_sdh">Loại bỏ chú thích phụ đề</string>
     <string name="sub_strip_sdh_desc">Ẩn các mô tả âm thanh và nhãn người nói khỏi văn bản phụ đề.</string>
     <string name="sub_organization">Sắp xếp phụ đề</string>
@@ -1114,6 +1115,7 @@
     <string name="layout_discover_location_in_sidebar_desc">Khám phá có mục riêng trong bảng bên.</string>
     <string name="layout_poster_labels">Hiển thị nhãn Poster</string>
     <string name="layout_poster_labels_sub">Hiển thị tiêu đề bên dưới poster trong hàng, lưới và xem tất cả.</string>
+    <string name="layout_modern_poster_labels_sub">Hiển thị tiêu đề và năm bên dưới poster trong các hàng ở Trang chủ.</string>
     <string name="layout_addon_name">Hiển thị tên tiện ích</string>
     <string name="layout_addon_name_sub">Hiển thị tên nguồn bên dưới tiêu đề danh mục.</string>
     <string name="layout_catalog_type">Hiển thị loại danh mục</string>
@@ -1496,7 +1498,7 @@
     <string name="settings_stream_size_badges_title">Nhãn dung lượng</string>
     <string name="settings_stream_size_badges_description">Hiển thị nhãn dung lượng tệp trong kết quả luồng và bảng chọn nguồn phát.</string>
     <string name="settings_stream_badges_in_player_title">Hiển thị trong trình phát</string>
-    <string name="settings_stream_badges_in_player_description">Hiển thị nhãn cho video và âm thanh đang phát dưới tiêu đề trình phát. Dùng nhãn riêng của Arc, hoặc bộ nhãn của bạn nếu khớp với văn bản thường, như 2160p hoặc Atmos.</string>
+    <string name="settings_stream_badges_in_player_description">Hiện huy hiệu trong trình phát: dưới tiêu đề cho nội dung đang phát, và trên các nguồn bạn có thể chuyển sang. Dưới tiêu đề Arc dùng huy hiệu riêng, hoặc gói huy hiệu của bạn nếu khớp với chữ thường như 2160p hay Atmos.</string>
     <string name="settings_stream_player_badges_title">Nhãn trình phát</string>
     <string name="settings_stream_player_badges_description">Chọn bộ nhãn trình phát sử dụng.</string>
     <string name="settings_stream_player_badges_same">Giống nhãn luồng phát</string>
@@ -1896,6 +1898,8 @@
     <string name="settings_p2p_profile_fast_description">Sử dụng nhiều kết nối người dùng ngang hàng hơn cho torrent khó tải hoặc có bitrate cao</string>
     <string name="settings_p2p_cache_size_title">Dung lượng bộ nhớ đệm torrent</string>
     <string name="settings_p2p_cache_size_description">Dữ liệu torrent đã tải xuống được lưu trên thiết bị này để xem lại nhanh hơn.</string>
+    <string name="settings_p2p_cache_memory_only">Chỉ bộ nhớ</string>
+    <string name="settings_p2p_cache_memory_only_description">Dữ liệu torrent nằm trong RAM và không bao giờ được ghi vào bộ nhớ lưu trữ. Tua lại sẽ tải lại dữ liệu đó.</string>
     <string name="settings_p2p_cache_none">Không có bộ nhớ đệm vĩnh viễn</string>
     <string name="settings_p2p_cache_2_gb">2 GB</string>
     <string name="settings_p2p_cache_5_gb">5 GB</string>
@@ -2051,7 +2055,7 @@
     <string name="subtitle_dialog_title">Phụ đề</string>
     <string name="subtitle_no_builtin">Không có phụ đề tích hợp</string>
     <string name="subtitle_loading_addon">Đang tải phụ đề từ tiện ích\u2026</string>
-    <string name="subtitle_no_addon">Không có phụ đề từ tiện ích</string>
+    <string name="subtitle_no_subtitles_found">Không tìm thấy phụ đề</string>
     <string name="subtitle_text_color">Màu chữ</string>
     <string name="subtitle_outline_color">Màu viền</string>
     <string name="subtitle_reset_defaults">Đặt lại mặc định</string>
@@ -2547,6 +2551,10 @@
     <string name="update_close">Đóng</string>
     <string name="update_open_settings">Mở cài đặt</string>
     <string name="update_install">Cài đặt</string>
+    <string name="update_optimized_install_title">Ứng dụng sẽ đóng trong quá trình cập nhật</string>
+    <string name="update_optimized_install_message">Khi bật cài đặt tối ưu hóa, ứng dụng sẽ đóng trong khi Android cài đặt và tối ưu hóa bản cập nhật, và không thể mở cho đến khi hoàn tất. Quá trình này có thể mất khoảng một phút. Đây là bình thường: vui lòng đợi, sau đó mở lại ứng dụng.</string>
+    <string name="update_optimized_install_message_reopens">Khi bật cài đặt tối ưu hóa, ứng dụng sẽ đóng trong khi Android cài đặt và tối ưu hóa bản cập nhật, và không thể mở cho đến khi hoàn tất. Quá trình này có thể mất khoảng một phút. Đây là bình thường: ứng dụng sẽ tự mở lại khi hoàn tất.</string>
+    <string name="update_use_system_installer">Sử dụng trình cài đặt Android không tối ưu hóa</string>
     <string name="update_ignore">Bỏ qua</string>
 
     <!-- Update flow errors -->
@@ -3580,7 +3588,7 @@
     <string name="playback_afr_closed">Đóng</string>
     <string name="audio_tunneled_sub_prefer_app">Không dùng được khi Thứ tự ưu tiên bộ giải mã đang đặt là Ưu tiên bộ giải mã ứng dụng</string>
     <string name="audio_use_system_passthrough">Truyền thẳng qua hệ thống</string>
-    <string name="audio_use_system_passthrough_sub">Gửi TrueHD và DTS-HD đến bộ thu qua Android (đường Hệ thống) thay vì Nuvio Arc (đường IEC). Tùy thiết bị và thiết lập âm thanh, tùy chọn này có thể giới hạn DTS-HD và DTS:X ở DTS tiêu chuẩn hoặc khiến chúng không có tiếng. Chỉ dùng khi định dạng lossless bị nhiễu, lệch tiếng hoặc mất tiếng.</string>
+    <string name="audio_use_system_passthrough_sub">Gửi TrueHD, DTS-HD và DTS đến bộ thu qua Android (đường Hệ thống) thay vì Nuvio Arc (đường IEC). Tùy thiết bị và thiết lập âm thanh, tùy chọn này có thể giới hạn DTS-HD và DTS:X ở DTS tiêu chuẩn hoặc khiến chúng không có tiếng. Chỉ dùng khi định dạng lossless bị nhiễu, lệch tiếng hoặc mất tiếng.</string>
     <string name="audio_surround_header">Âm thanh vòm</string>
     <string name="audio_surround_reset_iec_probe">Xóa kết quả dò IEC</string>
     <string name="audio_surround_reset_iec_probe_sub">Kiểm tra lại đầu ra IEC 61937. Dùng khi định dạng lossless bị chuyển về PCM sau khi đổi bộ thu hoặc cổng vào.</string>
@@ -3594,7 +3602,7 @@
     <string name="audio_surround_mode_manual">Thủ công</string>
     <string name="audio_surround_mode_manual_desc">Chọn từng định dạng mà hệ thống âm thanh của bạn giải mã được. Dùng khi thông tin tự động bị sai.</string>
     <string name="audio_surround_tv_arc_soundbar">Âm thanh đi qua TV tới loa thanh (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Tự động chuyển các định dạng loa thanh không nhận được sang Dolby Digital 5.1, còn âm thanh đã giải mã khác thì gửi dưới dạng stereo. Dolby Digital và Dolby Digital Plus được truyền thẳng, không thay đổi.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Chuyển các định dạng loa thanh không nhận được sang Dolby Digital 5.1, còn âm thanh đã giải mã khác thì gửi dưới dạng stereo. Dolby Digital và Dolby Digital Plus được truyền thẳng, không thay đổi.</string>
     <string name="audio_surround_allow_ac3">Bộ thu hỗ trợ Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">Khi tắt, AC-3 được giải mã sang PCM trong ứng dụng. Chỉ tắt nếu bộ thu hoặc TV không giải mã được AC-3.</string>
     <string name="audio_surround_allow_eac3">Bộ thu hỗ trợ Dolby Digital Plus (E-AC-3)</string>
@@ -4288,6 +4296,9 @@
         <item quantity="other">%d clip</item>
     </plurals>
     <string name="party_experimental">Thử nghiệm</string>
+    <string name="debrid_format_server_results">Dùng cho máy chủ đa phương tiện</string>
+    <string name="debrid_format_server_results_description">Hiển thị kết quả từ máy chủ đa phương tiện bằng các mẫu này thay cho thông tin thường dùng.</string>
+    <string name="web_debrid_preset_detailed">Cấu hình chi tiết</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="other">Còn %d</item>
@@ -4484,6 +4495,7 @@
     <string name="format_check_note_dv5">Cài đặt của bạn chuyển đổi Profile 5 sang 8.1.</string>
     <string name="format_check_note_hdr10_plus">Cài đặt của bạn loại bỏ dữ liệu HDR10+.</string>
     <string name="player_dts_hd_decoding_notice">Đầu ra DTS-HD lossless đã ngừng hoạt động, nên Nuvio Arc đang tự giải mã âm thanh của nội dung này.</string>
+    <string name="player_sound_return_notice">Âm thanh đã ngừng hoạt động, nên Nuvio Arc đang khôi phục và tự giải mã âm thanh cho nội dung này.</string>
     <string name="addon_health_debrid">Debrid</string>
     <string name="addon_health_metadata">Siêu dữ liệu</string>
     <string name="addon_health_ok">OK</string>
@@ -4708,7 +4720,4 @@
     <string name="subtitle_style_ass_size">Cỡ phụ đề có định dạng</string>
     <string name="subtitle_style_ass_size_sub">Phụ đề ASS/SSA, loại tự đặt phông chữ và màu sắc riêng</string>
     <string name="subtitle_ass_style_note">Bản phụ đề này tự đặt phông chữ và màu sắc. Chỉ có thể thay đổi cỡ chữ.</string>
-    <string name="layout_modern_poster_labels_sub">Hiển thị tiêu đề và năm bên dưới poster trong các hàng ở Trang chủ.</string>
-    <string name="settings_p2p_cache_memory_only">Chỉ bộ nhớ</string>
-    <string name="settings_p2p_cache_memory_only_description">Dữ liệu torrent nằm trong RAM và không bao giờ được ghi vào bộ nhớ lưu trữ. Tua lại sẽ tải lại dữ liệu đó.</string>
 </resources>

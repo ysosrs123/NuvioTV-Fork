@@ -85,6 +85,7 @@ import kotlinx.coroutines.withContext
 @dagger.hilt.InstallIn(dagger.hilt.components.SingletonComponent::class)
 private interface ClearCwCacheEntryPoint {
     fun cwEnrichmentCache(): com.nuvio.tv.data.local.ContinueWatchingEnrichmentCache
+    fun calendarRepository(): com.nuvio.tv.core.calendar.CalendarRepository
 }
 
 @dagger.hilt.EntryPoint
@@ -771,6 +772,7 @@ fun AdvancedSettingsContent(
                                         ClearCwCacheEntryPoint::class.java
                                     )
                                 entryPoint.cwEnrichmentCache().clearAll()
+                                entryPoint.calendarRepository().expireAll()
                                 cleared = true
                             }
                         }

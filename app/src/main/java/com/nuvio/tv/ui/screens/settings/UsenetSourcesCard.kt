@@ -171,53 +171,59 @@ internal fun UsenetSourcesCard(
             }
         }
     } else {
-        UsenetSettingsSection(UsenetSettingsSection.SEARCH, expanded, onToggleSection) {
-            SettingsActionRow(title = stringResource(R.string.usenet_ranking_title), subtitle = stringResource(rankingDescription),
-                value = rankingOptions.first { it.value == configuration.ranking.preset }.title, onClick = { picker = "ranking" })
-            if (configuration.ranking.preset !in listOf(StreamRankingPreset.ORIGINAL, StreamRankingPreset.CUSTOM)) {
-                SettingsActionRow(title = stringResource(R.string.usenet_ranking_language),
-                    subtitle = stringResource(R.string.usenet_ranking_language_hint),
-                    value = languageOptions.firstOrNull { it.value == configuration.ranking.preferredLanguage }?.title,
-                    onClick = { picker = "rankingLanguage" })
+        SettingsGroupCard {
+            UsenetSettingsSection(UsenetSettingsSection.SEARCH, expanded, onToggleSection) {
+                SettingsActionRow(title = stringResource(R.string.usenet_ranking_title), subtitle = stringResource(rankingDescription),
+                    value = rankingOptions.first { it.value == configuration.ranking.preset }.title, onClick = { picker = "ranking" })
+                if (configuration.ranking.preset !in listOf(StreamRankingPreset.ORIGINAL, StreamRankingPreset.CUSTOM)) {
+                    SettingsActionRow(title = stringResource(R.string.usenet_ranking_language),
+                        subtitle = stringResource(R.string.usenet_ranking_language_hint),
+                        value = languageOptions.firstOrNull { it.value == configuration.ranking.preferredLanguage }?.title,
+                        onClick = { picker = "rankingLanguage" })
+                }
+                if (setUpFromPhone != null) SettingsActionRow(title = stringResource(R.string.usenet_ranking_phone),
+                    subtitle = stringResource(R.string.usenet_ranking_phone_desc),
+                    onClick = { phoneEntry = rankingPhoneRow; setUpFromPhone(UsenetSourcesConfigServer.OPEN_RANKING) }, modifier = Modifier.focusRequester(rankingPhoneRow))
+                if (configuration.ranking.preset == StreamRankingPreset.ORIGINAL) {
+                    SettingsActionRow(title = stringResource(R.string.usenet_sort_results), subtitle = null,
+                        value = sortOptions.first { it.value == configuration.sort }.title, onClick = { picker = "sort" })
+                }
+                SettingsActionRow(title = stringResource(R.string.usenet_min_resolution), subtitle = null,
+                    value = if (configuration.minResolution == 0) unlimited else "${configuration.minResolution}p",
+                    onClick = { picker = "resolution" })
+                SettingsActionRow(title = stringResource(R.string.usenet_max_size), subtitle = null,
+                    value = if (configuration.maxSizeGb == 0) unlimited else "${configuration.maxSizeGb} GB", onClick = { picker = "size" })
+                SettingsActionRow(title = stringResource(R.string.usenet_max_age), subtitle = null,
+                    value = if (configuration.maxAgeDays == 0) unlimited else "${configuration.maxAgeDays}d", onClick = { picker = "age" })
+                SettingsActionRow(title = stringResource(R.string.usenet_result_limit),
+                    subtitle = stringResource(R.string.usenet_result_limit_description),
+                    value = if (configuration.maxResults == UsenetSourceConfiguration.UNLIMITED_RESULTS) unlimited
+                        else configuration.maxResults.toString(), onClick = { picker = "limit" })
+                SettingsActionRow(title = stringResource(R.string.usenet_indexer_results),
+                    subtitle = stringResource(R.string.usenet_indexer_results_description),
+                    value = if (configuration.indexerResultsLimit == UsenetSourceConfiguration.AUTO_INDEXER_RESULTS)
+                        stringResource(R.string.usenet_indexer_results_auto, configuration.indexerResults)
+                        else configuration.indexerResultsLimit.toString(), onClick = { picker = "indexerResults" })
+                SettingsToggleRow(title = stringResource(R.string.usenet_exclude_low_quality), subtitle = null,
+                    checked = configuration.excludeLowQuality,
+                    onToggle = { update(configuration.copy(excludeLowQuality = !configuration.excludeLowQuality)) })
+                SettingsToggleRow(title = stringResource(R.string.usenet_exclude_full_disc),
+                    subtitle = stringResource(R.string.usenet_exclude_full_disc_description), checked = configuration.excludeFullDisc,
+                    onToggle = { update(configuration.copy(excludeFullDisc = !configuration.excludeFullDisc)) })
+                SettingsToggleRow(title = stringResource(R.string.usenet_progressive_results),
+                    subtitle = stringResource(R.string.usenet_progressive_results_description), checked = configuration.progressiveResults,
+                    onToggle = { update(configuration.copy(progressiveResults = !configuration.progressiveResults)) })
+                SettingsToggleRow(title = stringResource(R.string.usenet_available_first),
+                    subtitle = stringResource(R.string.usenet_available_first_description), checked = configuration.availableFirst,
+                    onToggle = { update(configuration.copy(availableFirst = !configuration.availableFirst)) })
+                SettingsToggleRow(title = stringResource(R.string.usenet_stream_formatter),
+                    subtitle = stringResource(R.string.usenet_stream_formatter_description), checked = configuration.useStreamFormatter,
+                    onToggle = { update(configuration.copy(useStreamFormatter = !configuration.useStreamFormatter)) })
+                // The formatter's templates decide whether a result shows its release name.
+                if (!configuration.useStreamFormatter) SettingsToggleRow(title = stringResource(R.string.usenet_show_release_names),
+                    subtitle = stringResource(R.string.usenet_show_release_names_description), checked = configuration.showReleaseNames,
+                    onToggle = { update(configuration.copy(showReleaseNames = !configuration.showReleaseNames)) })
             }
-            if (setUpFromPhone != null) SettingsActionRow(title = stringResource(R.string.usenet_ranking_phone),
-                subtitle = stringResource(R.string.usenet_ranking_phone_desc),
-                onClick = { phoneEntry = rankingPhoneRow; setUpFromPhone(UsenetSourcesConfigServer.OPEN_RANKING) }, modifier = Modifier.focusRequester(rankingPhoneRow))
-            if (configuration.ranking.preset == StreamRankingPreset.ORIGINAL) {
-                SettingsActionRow(title = stringResource(R.string.usenet_sort_results), subtitle = null,
-                    value = sortOptions.first { it.value == configuration.sort }.title, onClick = { picker = "sort" })
-            }
-            SettingsActionRow(title = stringResource(R.string.usenet_min_resolution), subtitle = null,
-                value = if (configuration.minResolution == 0) unlimited else "${configuration.minResolution}p",
-                onClick = { picker = "resolution" })
-            SettingsActionRow(title = stringResource(R.string.usenet_max_size), subtitle = null,
-                value = if (configuration.maxSizeGb == 0) unlimited else "${configuration.maxSizeGb} GB", onClick = { picker = "size" })
-            SettingsActionRow(title = stringResource(R.string.usenet_max_age), subtitle = null,
-                value = if (configuration.maxAgeDays == 0) unlimited else "${configuration.maxAgeDays}d", onClick = { picker = "age" })
-            SettingsActionRow(title = stringResource(R.string.usenet_result_limit),
-                subtitle = stringResource(R.string.usenet_result_limit_description),
-                value = if (configuration.maxResults == UsenetSourceConfiguration.UNLIMITED_RESULTS) unlimited
-                    else configuration.maxResults.toString(), onClick = { picker = "limit" })
-            SettingsActionRow(title = stringResource(R.string.usenet_indexer_results),
-                subtitle = stringResource(R.string.usenet_indexer_results_description),
-                value = if (configuration.indexerResultsLimit == UsenetSourceConfiguration.AUTO_INDEXER_RESULTS)
-                    stringResource(R.string.usenet_indexer_results_auto, configuration.indexerResults)
-                    else configuration.indexerResultsLimit.toString(), onClick = { picker = "indexerResults" })
-            SettingsToggleRow(title = stringResource(R.string.usenet_exclude_low_quality), subtitle = null,
-                checked = configuration.excludeLowQuality,
-                onToggle = { update(configuration.copy(excludeLowQuality = !configuration.excludeLowQuality)) })
-            SettingsToggleRow(title = stringResource(R.string.usenet_exclude_full_disc),
-                subtitle = stringResource(R.string.usenet_exclude_full_disc_description), checked = configuration.excludeFullDisc,
-                onToggle = { update(configuration.copy(excludeFullDisc = !configuration.excludeFullDisc)) })
-            SettingsToggleRow(title = stringResource(R.string.usenet_progressive_results),
-                subtitle = stringResource(R.string.usenet_progressive_results_description), checked = configuration.progressiveResults,
-                onToggle = { update(configuration.copy(progressiveResults = !configuration.progressiveResults)) })
-            SettingsToggleRow(title = stringResource(R.string.usenet_available_first),
-                subtitle = stringResource(R.string.usenet_available_first_description), checked = configuration.availableFirst,
-                onToggle = { update(configuration.copy(availableFirst = !configuration.availableFirst)) })
-            SettingsToggleRow(title = stringResource(R.string.usenet_show_release_names),
-                subtitle = stringResource(R.string.usenet_show_release_names_description), checked = configuration.showReleaseNames,
-                onToggle = { update(configuration.copy(showReleaseNames = !configuration.showReleaseNames)) })
         }
     }
     when (picker) {

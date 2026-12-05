@@ -39,7 +39,9 @@ private const val FORCE_RESYNC_MIN_INTERVAL_MS = 30_000L
 private const val FULL_STARTUP_PULL_TTL_MS = 6 * 60 * 60 * 1000L
 private const val FOREGROUND_ACTIVITY_PULL_DELAY_MS = 2_500L
 private const val FOREGROUND_ACTIVITY_PULL_MIN_INTERVAL_MS = 2 * 60_000L
+private const val FOREGROUND_PANEL_PULL_MIN_INTERVAL_MS = 15 * 60_000L
 private const val PERIODIC_SURFACE_PULL_INTERVAL_MS = 15 * 60_000L
+private const val PLUGIN_STARTUP_REFRESH_DELAY_MS = 60_000L
 
 internal data class SurfacePullFreshness(
     val key: String? = null,
@@ -79,6 +81,7 @@ class StartupSyncService @Inject constructor(
     private var startupPullJob: Job? = null
     private var activityPullJob: Job? = null
     private var periodicSurfacePullJob: Job? = null
+    private val pluginStartupRefreshStarted = java.util.concurrent.atomic.AtomicBoolean(false)
     private val pluginSyncGenerationLock = Any()
     private var pluginSyncGeneration = 0
     private val pluginSyncScheduler = PluginSyncScheduler(
@@ -96,6 +99,8 @@ class StartupSyncService @Inject constructor(
     private var lastPulledIncludedProfileSettings: Boolean = false
     private var lastPulledAtMs: Long = 0L
     private var activityPullFreshness = SurfacePullFreshness()
+    private var foregroundPanelPullJob: Job? = null
+    private var foregroundPanelPullFreshness = SurfacePullFreshness()
     @Volatile
     private var forceSyncRequested: Boolean = false
     @Volatile
@@ -106,6 +111,12 @@ class StartupSyncService @Inject constructor(
     private var pendingResyncIncludesProfileSettings: Boolean = false
 
     init {
+        scope.launch {
+            profileManager.activeProfileReady.first { ready -> ready }
+            if (authManager.authState.first { it !is AuthState.Loading } !is AuthState.FullAccount) {
+                refreshPluginRepositoriesOnce()
+            }
+        }
         scope.launch {
             authManager.authState.collect { state ->
                 when (state) {
@@ -125,6 +136,8 @@ class StartupSyncService @Inject constructor(
                         startupPullJob = null
                         activityPullJob?.cancel()
                         activityPullJob = null
+                        foregroundPanelPullJob?.cancel()
+                        foregroundPanelPullJob = null
                         periodicSurfacePullJob?.cancel()
                         periodicSurfacePullJob = null
                         pluginSyncScheduler.cancel()
@@ -132,6 +145,7 @@ class StartupSyncService @Inject constructor(
                         lastPulledIncludedProfileSettings = false
                         lastPulledAtMs = 0L
                         activityPullFreshness = SurfacePullFreshness()
+                        foregroundPanelPullFreshness = SurfacePullFreshness()
                         forceSyncRequested = false
                         forceSyncIncludesProfileSettings = true
                         pendingResyncKey = null
@@ -180,6 +194,7 @@ class StartupSyncService @Inject constructor(
             delayMs = FOREGROUND_ACTIVITY_PULL_DELAY_MS,
             minIntervalMs = FOREGROUND_ACTIVITY_PULL_MIN_INTERVAL_MS
         )
+        scheduleForegroundPanelPull()
     }
 
     /** In-app navigation never resumes the activity, so it asks for the same throttled pull. */
@@ -189,6 +204,66 @@ class StartupSyncService @Inject constructor(
             delayMs = FOREGROUND_ACTIVITY_PULL_DELAY_MS,
             minIntervalMs = FOREGROUND_ACTIVITY_PULL_MIN_INTERVAL_MS
         )
+    }
+
+    /**
+     * Pulls the panel-owned data (addons, profile settings, home catalog settings) when the app
+     * comes back to the foreground, so changes made from the web panel are applied without a
+     * cold start. Throttled per profile so a simple return does not trigger a pull every time.
+     */
+    private fun scheduleForegroundPanelPull() {
+        val state = authManager.authState.value as? AuthState.FullAccount ?: return
+        val key = pullKey(state.userId)
+        val now = SystemClock.elapsedRealtime()
+        if (
+            startupPullJob?.isActive == true ||
+            foregroundPanelPullJob?.isActive == true ||
+            foregroundPanelPullFreshness.isRecent(key, now, FOREGROUND_PANEL_PULL_MIN_INTERVAL_MS)
+        ) {
+            return
+        }
+
+        foregroundPanelPullJob = scope.launch {
+            delay(FOREGROUND_ACTIVITY_PULL_DELAY_MS)
+            PlayerSessionTracker.settled.first { it }
+            val currentState = authManager.authState.value as? AuthState.FullAccount ?: return@launch
+            if (pullKey(currentState.userId) != key || startupPullJob?.isActive == true) return@launch
+            val profileId = profileManager.activeProfileId.value
+            Log.d(TAG, "Foreground panel sync started profile=$profileId")
+            val succeeded = ReportBusy.during(ReportBusy.SYNC) {
+                coroutineScope {
+                    val addons = async { pullRealtimeAddons(profileId) }
+                    val profileSettings = async {
+                        profileSettingsSyncService.pullCurrentProfileFromRemote()
+                            .onSuccess { applied ->
+                                Log.d(TAG, "Foreground profile settings pull completed profile=$profileId applied=$applied")
+                            }
+                            .onFailure { error ->
+                                Log.e(TAG, "Foreground profile settings pull failed profile=$profileId", error.forLog())
+                            }
+                            .isSuccess
+                    }
+                    val homeCatalogs = async {
+                        homeCatalogSettingsSyncService.pullFromRemote()
+                            .onSuccess { applied ->
+                                Log.d(TAG, "Foreground home catalog pull completed profile=$profileId applied=$applied")
+                            }
+                            .onFailure { error ->
+                                Log.e(TAG, "Foreground home catalog pull failed profile=$profileId", error.forLog())
+                            }
+                            .isSuccess
+                    }
+                    addons.await() && profileSettings.await() && homeCatalogs.await()
+                }
+            }
+            if (succeeded) {
+                foregroundPanelPullFreshness = SurfacePullFreshness(
+                    key = key,
+                    pulledAtMs = SystemClock.elapsedRealtime()
+                )
+            }
+            Log.d(TAG, "Foreground panel sync completed profile=$profileId succeeded=$succeeded")
+        }
     }
 
     private val _manualAddonRefreshes = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
@@ -429,6 +504,12 @@ class StartupSyncService @Inject constructor(
                         key = key,
                         pulledAtMs = lastPulledAtMs
                     )
+                    if (includeProfileSettings) {
+                        foregroundPanelPullFreshness = SurfacePullFreshness(
+                            key = key,
+                            pulledAtMs = lastPulledAtMs
+                        )
+                    }
                     syncCompleted = true
                     break
                 }
@@ -515,7 +596,6 @@ class StartupSyncService @Inject constructor(
             )
             return Result.success(Unit)
         } catch (e: Exception) {
-            addonRepository.isSyncingFromRemote = false
             watchProgressRepository.isSyncingFromRemote = false
             libraryRepository.isSyncingFromRemote = false
             Log.e(TAG, "Startup sync failed", e.forLog())
@@ -687,6 +767,15 @@ class StartupSyncService @Inject constructor(
         pluginSyncScheduler.enqueue(profileId)
     }
 
+    private fun refreshPluginRepositoriesOnce() {
+        if (!pluginStartupRefreshStarted.compareAndSet(false, true)) return
+        scope.launch {
+            delay(PLUGIN_STARTUP_REFRESH_DELAY_MS)
+            PlayerSessionTracker.settled.first { it }
+            pluginManager.get().refreshAllRepositories()
+        }
+    }
+
     private suspend fun pullPlugins(profileId: Int, generation: Int) {
         if (!authManager.isAuthenticated) return
         pluginManager.get().discardPendingSync()
@@ -708,6 +797,7 @@ class StartupSyncService @Inject constructor(
                 pluginManager.get().isSyncingFromRemote = false
                 if (coroutineContext.isActive) {
                     pluginManager.get().flushPendingSync()
+                    refreshPluginRepositoriesOnce()
                 } else {
                     pluginManager.get().discardPendingSync()
                 }
@@ -742,17 +832,21 @@ class StartupSyncService @Inject constructor(
         }
     }
 
-    private suspend fun pullRealtimeAddons(profileId: Int) {
+    private suspend fun pullRealtimeAddons(profileId: Int): Boolean {
         addonRepository.isSyncingFromRemote = true
-        try {
+        return try {
             val remoteAddonUrls = addonSyncService.fetchAndApplyRemoteAddonUrls().getOrElse { throw it }
             addonRepository.reconcileWithRemoteAddonUrls(
                 remoteUrls = remoteAddonUrls,
                 removeMissingLocal = true
             )
             Log.d(TAG, "Realtime addons pull reconciled ${remoteAddonUrls.size} addons for profile $profileId")
+            true
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.e(TAG, "Realtime addons pull failed profile=$profileId", e.forLog())
+            false
         } finally {
             addonRepository.isSyncingFromRemote = false
         }

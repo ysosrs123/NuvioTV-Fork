@@ -560,7 +560,7 @@
     <string name="playback_loading_overlay_sub">Zobraziť načítavaciu obrazovku až do prvého video rámca.</string>
     <string name="playback_pause_overlay">Pauzovacia obrazovka</string>
     <string name="playback_pause_overlay_sub">Zobraziť detaily po 5 sekundách pauzy.</string>
-    <string name="playback_show_clock_sub">Zobraziť aktuálny čas a čas ukončenia počas zobrazenia ovládacích prvkov.</string>
+    <string name="playback_show_clock_sub">Zobraziť aktuálny čas a čas ukončenia počas zobrazenia ovládacích prvkov a hodiny na obrazovke pozastavenia.</string>
     <string name="playback_osd_clock">Hodiny na obrazovke</string>
     <string name="playback_skip_intro">Preskočiť intro</string>
     <string name="playback_skip_intro_sub">Použiť introdb.app na detekciu úvodov a rekapitulácií.</string>
@@ -1455,7 +1455,6 @@
     <string name="subtitle_dialog_title">Titulky</string>
     <string name="subtitle_no_builtin">Nie sú dostupné žiadne vstavané titulky</string>
     <string name="subtitle_loading_addon">Načítavajú sa titulky z doplnkov…</string>
-    <string name="subtitle_no_addon">Nie sú dostupné žiadne titulky z doplnkov</string>
     <string name="subtitle_text_color">Farba textu</string>
     <string name="subtitle_outline_color">Farba obrysu</string>
     <string name="subtitle_reset_defaults">Obnoviť predvolené</string>
@@ -2570,6 +2569,8 @@
     <string name="layout_cw_click_details_desc">Otvoriť stránku s detailmi titulu</string>
     <string name="layout_cw_click_details_upcoming">Detaily len pri neodvysielaných</string>
     <string name="layout_cw_click_details_upcoming_desc">Otvoriť detaily pre epizódy, ktoré ešte neboli vysielané, a stream pre ostatné</string>
+    <string name="layout_hero_description_auto_scroll">Automatické posúvanie popisov</string>
+    <string name="layout_hero_description_auto_scroll_sub">Pomaly posúvať dlhé popisy na domovskej obrazovke namiesto ich orezávania.</string>
 <string name="upcoming_section_title">Neodvysielané</string>
 <string name="settings_card_depth_title">Efekt hĺbky karty</string>
 <string name="settings_card_depth_description">Pridáva osvetlený horný okraj a lesk kartám s obrázkami pre jemný pocit hĺbky.</string>
@@ -3256,6 +3257,8 @@
     <string name="web_subtitle_font_added">Pridané do vášho televízora</string>
     <string name="web_subtitle_font_error">Nepodarilo sa importovať toto písmo. Vyberte platný súbor .ttf alebo .otf menší ako 10 MB.</string>
     <string name="web_subtitle_font_connection_error">Chyba pripojenia</string>
+    <string name="about_update_optimize_install_title">Optimalizovať aktualizácie počas inštalácie</string>
+    <string name="about_update_optimize_install_subtitle">Rýchlejšie prvé spustenie po aktualizácii, ale aplikácia sa počas inštalácie na približne minútu zatvorí. Vypnite, ak chcete radšej použiť inštalačnú obrazovku systému Android</string>
     <string name="mdblist_name">MDBList</string>
     <string name="mdblist_tracking_description">Synchronizovať históriu sledovania a priebeh prehrávania naprieč zariadeniami</string>
     <string name="mdblist_connected_as">Pripojené ako %1$s</string>
@@ -3423,6 +3426,7 @@
     <string name="sub_hdr_brightness">Jas titulkov pre HDR</string>
     <string name="layout_custom_poster_screen_tv_recommendations">Odporúčania na TV</string>
     <string name="settings_stream_badges_in_player_title">Zobraziť v prehrávači</string>
+    <string name="settings_stream_badges_in_player_description">Zobrazí odznaky v prehrávači: pod názvom pre to, čo sa práve prehráva, a pri zdrojoch, na ktoré môžeš prepnúť. Pod názvom Arc používa vlastné odznaky alebo tvoj balík odznakov, ak zodpovedá obyčajnému textu, napr. 2160p alebo Atmos.</string>
     <string name="player_engine_switch_title">Prepnúť na %1$s?</string>
     <string name="player_engine_switch_message">Video sa znova načíta od miesta, kde ste skončili.</string>
     <string name="subtitle_style_text_color_hdr">Farba textu (HDR)</string>
@@ -3431,6 +3435,24 @@
     <string name="update_installed_automatically">Automaticky aktualizované, kým bolo zariadenie neaktívne</string>
     <string name="stream_resume_from_time">Pokračovať od %1$s</string>
     <string name="stream_resume_from_percent">Pokračovať od %1$d%%</string>
+    <string name="sub_libass_render_scale">Rozlíšenie vykresľovania titulkov</string>
+    <string name="sub_libass_render_scale_sub">Nižšie rozlíšenie zlepšuje výkon pri náročnom formátovaní na úkor ostrosti</string>
+    <string name="sub_libass_render_mode">Režim vykresľovania ASS</string>
+    <string name="sub_libass_render_mode_sub">Spôsob vykresľovania titulkov ASS/SSA do videa</string>
+    <string name="sub_libass_render_mode_tunneled_sub">Tunelové prehrávanie obchádza kanál video efektov. Automaticky sa použije vrstva nad videom.</string>
+    <string name="sub_libass_render_mode_video_effect">Video efekt</string>
+    <string name="sub_libass_render_mode_video_effect_sub">Vykresľuje titulky priamo do každej snímky videa. Časovanie je presné na úroveň snímok na všetkom hardvéri. Obsah HDR sa konvertuje na SDR.</string>
+    <string name="sub_libass_render_mode_overlay">Vrstva nad videom</string>
+    <string name="sub_libass_render_mode_overlay_sub">Vykresľuje titulky na samostatnú vrstvu povrchu. Zachováva výstup HDR. Časovanie titulkov nemusí byť na niektorých zariadeniach úplne presné.</string>
+    <string name="settings_stream_player_badges_title">Odznaky v prehrávači</string>
+    <string name="settings_stream_player_badges_description">Vyberte sadu odznakov, ktorú prehrávač používa.</string>
+    <string name="settings_stream_player_badges_same">Rovnaké ako odznaky streamu</string>
+    <string name="cd_enable_scraper">Povoliť %1$s</string>
+    <string name="cd_enable_addon">Povoliť %1$s</string>
+    <string name="cd_color_swatch">Farba %1$s</string>
+    <string name="cd_emoji_option">Emodži %1$s</string>
+    <string name="cd_trailer_controls">Ovládacie prvky Traileru</string>
+    <string name="cd_seek_bar">Časová os</string>
     <string name="cw_no_artwork">Bez obrázka</string>
     <string name="detail_eyebrow_episodes">Epizódy</string>
     <string name="detail_trailer_error_age_restricted">Tento trailer je na YouTube vekovo obmedzený a nedá sa tu prehrať.</string>
@@ -3513,7 +3535,7 @@
     <string name="playback_afr_closed">Zatvorené</string>
     <string name="audio_tunneled_sub_prefer_app">Nedostupné, keď je Priorita dekodéra nastavená na Preferovať dekodéry aplikácie</string>
     <string name="audio_use_system_passthrough">Systémový priechod zvuku</string>
-    <string name="audio_use_system_passthrough_sub">Posiela TrueHD a DTS-HD do prijímača cez Android (systémová cesta) namiesto cez Nuvio Arc (cesta IEC). V závislosti od zariadenia a nastavenia zvuku to môže obmedziť DTS-HD a DTS:X na štandardný DTS alebo ich nechať bez zvuku. Použite iba vtedy, keď bezstratové formáty šumia, rozchádzajú sa s obrazom alebo nehrajú.</string>
+    <string name="audio_use_system_passthrough_sub">Posiela TrueHD, DTS-HD a DTS do prijímača cez Android (systémová cesta) namiesto cez Nuvio Arc (cesta IEC). V závislosti od zariadenia a nastavenia zvuku to môže obmedziť DTS-HD a DTS:X na štandardný DTS alebo ich nechať bez zvuku. Použite iba vtedy, keď bezstratové formáty šumia, rozchádzajú sa s obrazom alebo nehrajú.</string>
     <string name="audio_surround_header">Priestorový zvuk</string>
     <string name="audio_surround_reset_iec_probe">Vymazať výsledok testu IEC</string>
     <string name="audio_surround_reset_iec_probe_sub">Znova otestuje výstup IEC 61937. Použite, ak po zmene prijímača alebo vstupu bezstratové formáty prechádzajú na PCM.</string>
@@ -3527,7 +3549,7 @@
     <string name="audio_surround_mode_manual">Manuálne</string>
     <string name="audio_surround_mode_manual_desc">Pri každom formáte zvoľte, či ho zvukový systém vie dekódovať. Použite, keď je automatické hlásenie nesprávne.</string>
     <string name="audio_surround_tv_arc_soundbar">Zvuk ide cez TV do soundbaru (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Automaticky posiela formáty, ktoré soundbar nezvláda, ako Dolby Digital 5.1 a ostatný dekódovaný zvuk ako stereo. Dolby Digital a Dolby Digital Plus posiela bez zmeny.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Posiela formáty, ktoré soundbar nezvláda, ako Dolby Digital 5.1 a ostatný dekódovaný zvuk ako stereo. Dolby Digital a Dolby Digital Plus posiela bez zmeny.</string>
     <string name="audio_surround_allow_ac3">Prijímač zvláda Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">Vypnuté dekóduje AC-3 na PCM v aplikácii. Vypnite len vtedy, keď prijímač alebo TV nevie AC-3 dekódovať.</string>
     <string name="audio_surround_allow_eac3">Prijímač zvláda Dolby Digital Plus (E-AC-3)</string>
@@ -3642,6 +3664,8 @@
     <string name="audio_dialogue_boost_mixed">Zvuk príde do aplikácie už zmiešaný do sterea. Ak to chcete použiť, zapnite downmix v nastaveniach zvuku.</string>
     <string name="audio_dialogue_boost_mpv_multichannel">S MPV to funguje, keď sa zvuk mieša do sterea, napríklad na reproduktoroch TV.</string>
     <string name="audio_night_mode_strong_desc">Na neskoré noci a malé izby. Tiché chvíle sa výrazne zosilnia a tie najhlasnejšie sa trochu stlmia.</string>
+    <string name="sub_hdr_dim_player_controls">Stlmiť ovládacie prvky prehrávača v HDR</string>
+    <string name="sub_hdr_dim_player_controls_sub">Použiť jas pre HDR na ovládacie prvky prehrávača a ponuky zobrazené nad videom v HDR a Dolby Vision</string>
     <string name="playback_auto_switch_internal_player_blocked_by_fallback">Ak to chcete použiť, vypnite záložný zdroj pre ďalšiu zhodu.</string>
     <string name="autoplay_fallback_next_source">V prípade zlyhania použiť ďalší zhodný zdroj</string>
     <string name="autoplay_fallback_next_source_sub">Ak automaticky vybratý zdroj zlyhá alebo sa nespustí včas, ticho vyskúšať ďalšie zhodné zdroje.</string>
@@ -3652,6 +3676,8 @@
     <string name="autoplay_fallback_startup_timeout_value">%1$ds</string>
     <string name="autoplay_fallback_next_source_blocked_by_engine_switch">Ak to chcete použiť, vypnite automatické prepínanie enginu pri chybe spustenia.</string>
     <string name="player_error_source_startup_timeout">Zdroj sa nespustil do %1$d sekúnd.</string>
+    <string name="playback_release_decoder_on_background">Uvoľniť dekodér na pozadí</string>
+    <string name="playback_release_decoder_on_background_sub">Uvoľní video dekodér, keď Nuvio Arc prejde na pozadie. Zapnite, ak po návrate do aplikácie prehrávanie skončí chybou dekodéra. Prehrávač sa pri návrate znova načíta, aj po šetriči obrazovky</string>
     <string name="playback_chapter_title_title">Zobrazovať názov kapitoly</string>
     <string name="playback_chapter_title_sub">Zobrazovať názov aktuálnej kapitoly nad časovou osou.</string>
     <string name="sub_appearance">Vzhľad titulkov</string>
@@ -4181,6 +4207,7 @@
     <string name="player_track_role_audio_description">Audiodeskripcia</string>
 
     <string name="addon_tracking_consent_title">Doplnok na sledovanie</string>
+    <string name="addon_tracking_consent_body">%1$s je doplnok na sledovanie. Nuvio mu bude odosielať vašu aktivitu: čo prehrávate, pozastavíte a zastavíte s pozíciou prehrávania, čo pridáte do knižnice alebo z nej odstránite, a čo označíte ako pozreté alebo nepozreté. Tieto údaje opúšťajú Nuvio a spracúva ich vývojár doplnku a služba, ku ktorej sa pripája.</string>
     <string name="addon_tracking_consent_checkbox">Súhlasím so zdieľaním aktivity sledovania a knižnice s týmto doplnkom</string>
     <string name="addon_tracking_consent_checked">Začiarknuté</string>
     <string name="addon_tracking_consent_unchecked">Nezačiarknuté</string>
@@ -4190,6 +4217,8 @@
     <string name="library_empty_local_hint">Zmeňte filtre alebo si začnite ukladať obľúbené položky, aby sa tu zobrazili</string>
     <string name="library_empty_trakt_hint">Zmeňte filtre alebo použite tlačidlo + v detailoch na pridanie položiek do zoznamu sledovaných alebo iných zoznamov</string>
     <string name="library_empty_simkl_hint">Zmeňte filtre alebo použite tlačidlo + v detailoch na pridanie položiek do stavu v službe Simkl</string>
+    <string name="update_ready_closes">Sťahovanie je dokončené. Aplikácia sa počas inštalácie aktualizácie zatvorí, čo môže trvať minútu. Potom ju opäť otvorte.</string>
+    <string name="update_ready_closes_and_reopens">Sťahovanie je dokončené. Aplikácia sa počas inštalácie aktualizácie zatvorí a sama sa opäť otvorská, čo môže trvať minútu.</string>
     <string name="episodes_cd_rewatched">Opakované pozretie</string>
     <string name="episodes_mark_rewatched">Označiť ako opakované pozretie</string>
     <string name="episodes_mark_not_rewatched">Zrušiť opakované pozretie</string>
@@ -4265,6 +4294,20 @@
     <string name="player_disc_title_extra">Bonus · %1$d min</string>
     <string name="player_disc_title_subtitles">Titulky %1$s</string>
     <string name="player_disc_title_failed">Tento titul sa nepodarilo prehrať</string>
+    <string name="audio_zero_dovi_l5_title">Ignorovať metadáta Dolby Vision o čiernych pruhoch (L5)</string>
+    <string name="audio_zero_dovi_l5_sub">Počas prehrávania vynuluje posuny aktívnej oblasti Dolby Vision L5. Opraví tmavšie alebo priesvitné pásy pozdĺž okrajov čiernych pruhov pri súboroch s poškodenými metadátami L5.</string>
+    <string name="layout_modern_poster_labels_sub">Zobraziť názov a rok pod postermi v radoch na obrazovke Domov.</string>
+    <string name="settings_p2p_cache_memory_only">Iba pamäť</string>
+    <string name="settings_p2p_cache_memory_only_description">Dáta torrentu zostávajú v RAM a nikdy sa nezapisujú do úložiska. Pri pretočení späť sa stiahnu znova.</string>
+    <string name="sub_show_only_preferred_languages_needs_language">Najprv vyberte preferovaný alebo sekundárny jazyk titulkov</string>
+    <string name="debrid_format_server_results">Použiť pre mediálne servery</string>
+    <string name="debrid_format_server_results_description">Zobraziť výsledky mediálnych serverov s týmito šablónami namiesto ich obvyklých podrobností.</string>
+    <string name="subtitle_no_subtitles_found">Nenašli sa žiadne titulky</string>
+    <string name="update_optimized_install_title">Aplikácia sa počas tejto aktualizácie zatvorí</string>
+    <string name="update_optimized_install_message">Keď je zapnutá optimalizovaná inštalácia, aplikácia sa zatvorí, kým Android aktualizáciu inštaluje a optimalizuje, a do dokončenia ju nemožno otvoriť. Môže to trvať asi minútu. To je normálne: počkajte a potom aplikáciu otvorte znova.</string>
+    <string name="update_optimized_install_message_reopens">Keď je zapnutá optimalizovaná inštalácia, aplikácia sa zatvorí, kým Android aktualizáciu inštaluje a optimalizuje, a do dokončenia ju nemožno otvoriť. Môže to trvať asi minútu. To je normálne: po dokončení sa aplikácia otvorí sama.</string>
+    <string name="update_use_system_installer">Použiť inštalátor Androidu bez optimalizácie</string>
+    <string name="web_debrid_preset_detailed">Podrobná predvoľba</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="one">Zostáva %d</item>
@@ -4279,15 +4322,6 @@
     <string name="audio_dtshd_tv_passthrough_sub">Zvoľte Priechod cez TV, ak soundbar ukazuje len DTS alebo pri filmoch s DTS-HD či DTS:X nehrá nič.</string>
     <string name="audio_dtshd_tv_passthrough_standard">Štandardný</string>
     <string name="audio_dtshd_tv_passthrough_tv">Priechod cez TV</string>
-    <string name="sub_libass_render_scale">Rozlíšenie vykresľovania titulkov</string>
-    <string name="sub_libass_render_scale_sub">Nižšie rozlíšenie zlepšuje výkon pri náročnom formátovaní na úkor ostrosti</string>
-    <string name="sub_libass_render_mode">Režim vykresľovania ASS</string>
-    <string name="sub_libass_render_mode_sub">Spôsob vykresľovania titulkov ASS/SSA do videa</string>
-    <string name="sub_libass_render_mode_tunneled_sub">Tunelové prehrávanie obchádza kanál video efektov. Automaticky sa použije vrstva nad videom.</string>
-    <string name="sub_libass_render_mode_video_effect">Video efekt</string>
-    <string name="sub_libass_render_mode_video_effect_sub">Vykresľuje titulky priamo do každej snímky videa. Časovanie je presné na úroveň snímok na všetkom hardvéri. Obsah HDR sa konvertuje na SDR.</string>
-    <string name="sub_libass_render_mode_overlay">Vrstva nad videom</string>
-    <string name="sub_libass_render_mode_overlay_sub">Vykresľuje titulky na samostatnú vrstvu povrchu. Zachováva výstup HDR. Časovanie titulkov nemusí byť na niektorých zariadeniach úplne presné.</string>
     <string name="layout_cw_episodes_left">Zostávajúce diely v Pokračovať v sledovaní</string>
     <string name="layout_cw_episodes_left_sub">Na karte každého seriálu ukáže, koľko odvysielaných dielov zostáva, vrátane aktuálneho.</string>
     <string name="floppy_client_name">%1$s na %2$s</string>
@@ -4315,17 +4349,7 @@
     <string name="floppy_error_denied">Prihlásenie bolo vo Floppy odmietnuté.</string>
     <string name="floppy_error_revoked">Floppy už toto pripojenie neprijíma. Pripojte sa znova.</string>
     <string name="debrid_resolve_first_description">Pýta sa ako prvý pri torrentoch, ktoré neuvádzajú službu. Výsledky, ktoré uvádzajú Torbox, Premiumize, Real-Debrid alebo AllDebrid, vždy použijú danú službu.</string>
-    <string name="settings_stream_badges_in_player_description">Zobrazí pod názvom v prehrávači odznaky prehrávaného videa a zvuku. Používa vlastné odznaky Arc alebo váš balík odznakov, ak zodpovedá obyčajnému textu, napríklad 2160p alebo Atmos.</string>
-    <string name="settings_stream_player_badges_title">Odznaky v prehrávači</string>
-    <string name="settings_stream_player_badges_description">Vyberte sadu odznakov, ktorú prehrávač používa.</string>
-    <string name="settings_stream_player_badges_same">Rovnaké ako odznaky streamu</string>
     <string name="debrid_not_cached_trying_next">Nie je vo vyrovnávacej pamäti, skúša sa ďalší zdroj</string>
-    <string name="cd_enable_scraper">Povoliť %1$s</string>
-    <string name="cd_enable_addon">Povoliť %1$s</string>
-    <string name="cd_color_swatch">Farba %1$s</string>
-    <string name="cd_emoji_option">Emodži %1$s</string>
-    <string name="cd_trailer_controls">Ovládacie prvky Traileru</string>
-    <string name="cd_seek_bar">Časová os</string>
     <string name="assessment_value_on_auto">Zapnuté · Automaticky, až ≈%1$s</string>
     <string name="assessment_value_connections_auto">Automaticky (podľa Automatického zrýchlenia)</string>
     <string name="assessment_grounds_connections_auto">Automatické zrýchlenie je zapnuté a samo pridáva pripojenia, keď ich film potrebuje; pevný počet by ho vypol. Namerané: jedno pripojenie %1$s, %3$d × %4$d MB dosiahlo %2$s.</string>
@@ -4483,12 +4507,9 @@
     <string name="format_check_note_dv_mode">Vaše nastavenie Dolby Vision nie je Auto.</string>
     <string name="format_check_note_dv5">Vaše nastavenia prevádzajú Profile 5 na 8.1.</string>
     <string name="format_check_note_hdr10_plus">Vaše nastavenia odstraňujú dáta HDR10+.</string>
-    <string name="playback_release_decoder_on_background">Uvoľniť dekodér na pozadí</string>
-    <string name="playback_release_decoder_on_background_sub">Uvoľní video dekodér, keď Nuvio Arc prejde na pozadie. Zapnite, ak po návrate do aplikácie prehrávanie skončí chybou dekodéra. Prehrávač sa pri návrate znova načíta, aj po šetriči obrazovky</string>
     <string name="autosync_toast_no_fit">Synchronizácia zlyhala: tieto titulky sa nezhodujú s touto verziou videa.</string>
-    <string name="layout_hero_description_auto_scroll">Automatické posúvanie popisov</string>
-    <string name="layout_hero_description_auto_scroll_sub">Pomaly posúvať dlhé popisy na domovskej obrazovke namiesto ich orezávania.</string>
     <string name="player_dts_hd_decoding_notice">Bezstratový výstup DTS-HD prestal fungovať, preto zvuk tohto titulu dekóduje priamo Nuvio Arc.</string>
+    <string name="player_sound_return_notice">Zvuk prestal fungovať, a preto ho Nuvio Arc obnovuje a pre tento titul ho dekóduje sám.</string>
     <string name="addon_health_debrid">Debrid</string>
     <string name="addon_health_metadata">Metadáta</string>
     <string name="addon_health_ok">OK</string>
@@ -4728,10 +4749,6 @@
     <string name="qms_hint_mode_tip">Niektoré boxy a receivery majú nastavenie pre presné filmové frekvencie (23,976 Hz), často nazývané zlomkové. Arc ho nemôže zmeniť.</string>
     <string name="qms_hint_off_hint_qms">Arc potom prestane žiadať o frekvenciu filmu. Televízor ju však môže ďalej meniť sám.</string>
     <string name="qms_hint_ok">OK</string>
-    <string name="about_update_optimize_install_title">Optimalizovať aktualizácie počas inštalácie</string>
-    <string name="about_update_optimize_install_subtitle">Rýchlejšie prvé spustenie po aktualizácii, ale aplikácia sa počas inštalácie na približne minútu zatvorí. Vypnite, ak chcete radšej použiť inštalačnú obrazovku systému Android</string>
-    <string name="update_ready_closes">Sťahovanie je dokončené. Aplikácia sa počas inštalácie aktualizácie zatvorí, čo môže trvať minútu. Potom ju opäť otvorte.</string>
-    <string name="update_ready_closes_and_reopens">Sťahovanie je dokončené. Aplikácia sa počas inštalácie aktualizácie zatvorí a sama sa opäť otvorská, čo môže trvať minútu.</string>
     <string name="subtitle_style_ass_size">Veľkosť štylizovaných titulkov</string>
     <string name="subtitle_style_ass_size_sub">Titulky ASS/SSA, ktoré si určujú vlastné písmo a farby</string>
     <string name="subtitle_ass_style_note">Táto stopa si určuje vlastné písmo a farby. Zmeniť sa dá len jej veľkosť.</string>
@@ -4741,9 +4758,4 @@
         <item quantity="many">%d klipu</item>
         <item quantity="other">%d klipov</item>
     </plurals>
-    <string name="audio_zero_dovi_l5_title">Ignorovať metadáta Dolby Vision o čiernych pruhoch (L5)</string>
-    <string name="audio_zero_dovi_l5_sub">Počas prehrávania vynuluje posuny aktívnej oblasti Dolby Vision L5. Opraví tmavšie alebo priesvitné pásy pozdĺž okrajov čiernych pruhov pri súboroch s poškodenými metadátami L5.</string>
-    <string name="layout_modern_poster_labels_sub">Zobraziť názov a rok pod postermi v radoch na obrazovke Domov.</string>
-    <string name="settings_p2p_cache_memory_only">Iba pamäť</string>
-    <string name="settings_p2p_cache_memory_only_description">Dáta torrentu zostávajú v RAM a nikdy sa nezapisujú do úložiska. Pri pretočení späť sa stiahnu znova.</string>
 </resources>

@@ -50,7 +50,6 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -109,6 +108,10 @@ class HomeViewModel @Inject constructor(
     companion object {
         internal const val TAG = "HomeViewModel"
         internal const val STARTUP_GRACE_PERIOD_MS = 1_500L
+        /** Focus must rest this long on a Continue watching card before its sources are searched. */
+        internal const val CW_FOCUS_PREFETCH_REST_MS = 1_200L
+        /** The next settled card waits at most this long for a running search with no completion cap. */
+        internal const val CW_FOCUS_PREFETCH_WAIT_MS = 8_000L
         /** Off-screen rows from the background sweep reach the screen at most this often. */
         private const val CATALOG_SWEEP_UPDATE_BATCH_MS = 1_000L
         /** Rows arriving in the first seconds of Home share one rebuild this far apart at most. */
@@ -238,62 +241,56 @@ class HomeViewModel @Inject constructor(
             }
     }
 
-    // Any Continue Watching card, on focus-dwell. The settle-time
-    // observer above covers only the FRONT item; without this every other
-    // card plays from cold (full scrape, rank and resolve after the press). Focus
-    // is not intent, so this is debounced harder than the settle path --
-    // 600 ms, matching the details page's episode-focus debounce -- and
-    // collectLatest cancels a pending delay when focus moves on, so
-    // scanning the row prefetches nothing until a card actually settles.
-    // It runs as a background warm: it may never cancel a ui-owned
-    // (details hero) scrape, and StreamPrefetchCache stays single-flight,
-    // so successive settled cards replace each other rather than fanning
-    // out. The shared opt-in policy controls listing; media and provider
-    // resolution always wait for playback. Unaired Next Up cards are skipped for the same
-    // reason the binge lookahead gates on hasAired: nothing to scrape yet.
-    private val CW_FOCUS_PREFETCH_DEBOUNCE_MS = 600L
-
-    private val cwFocusPrefetchRequests =
-        MutableSharedFlow<CwPrefetchTarget>(extraBufferCapacity = 16)
+    // Any Continue Watching card, on focus-dwell. The settle-time observer above covers only the
+    // FRONT item; without this every other card plays from cold. Focus is not intent, so a card is
+    // searched only after focus rests on it for 1.2 s. A started search runs to the end even when
+    // focus moves on, one at a time, and only the latest settled card waits behind it. It runs as a
+    // background warm: it never cancels a ui-owned (details hero) scrape. Unaired Next Up cards are
+    // skipped for the same reason the binge lookahead gates on hasAired: nothing to scrape yet.
+    private val cwFocusPrefetch = CwFocusPrefetchScheduler<CwPrefetchTarget>(
+        scope = viewModelScope,
+        restMs = CW_FOCUS_PREFETCH_REST_MS
+    ) { target ->
+        // Same completion cap as the settle and details paths.
+        val capRead = cwPrefetchLifecycle.readIfActive {
+            playerSettingsDataStore.playerSettings.first().eagerReadyCapMs()
+        } ?: return@CwFocusPrefetchScheduler
+        com.nuvio.tv.core.stream.StreamPrefetchCache.prefetch(
+            repository = streamRepository,
+            type = target.type,
+            videoId = target.videoId,
+            season = target.season,
+            episode = target.episode,
+            source = "cw_focus",
+            background = true,
+            capMs = capRead.value,
+            rank = { groups ->
+                prefetchSelectionSupplier.rankForPrefetch(
+                    groups = groups,
+                    contentId = target.contentId,
+                    season = target.season,
+                    episode = target.episode,
+                    type = target.type,
+                    videoId = target.videoId
+                )
+            }
+        )
+        com.nuvio.tv.core.stream.StreamPrefetchCache.awaitInFlight(
+            type = target.type,
+            videoId = target.videoId,
+            season = target.season,
+            episode = target.episode,
+            timeoutMs = capRead.value ?: CW_FOCUS_PREFETCH_WAIT_MS
+        )
+    }
 
     fun onContinueWatchingItemFocused(index: Int) {
         val item = uiState.value.continueWatchingItems.getOrNull(index) ?: return
         if (item is ContinueWatchingItem.NextUp && !item.info.hasAired) return
         val target = cwPrefetchTargetOf(item) ?: return
-        cwFocusPrefetchRequests.tryEmit(target)
+        cwFocusPrefetch.onFocused(target)
     }
 
-    private val cwFocusPrefetchObserver: Job = viewModelScope.launch {
-        cwFocusPrefetchRequests
-            .distinctUntilChanged()
-            .collectLatest { target ->
-                delay(CW_FOCUS_PREFETCH_DEBOUNCE_MS)
-                // Same completion cap as the settle and details paths.
-                val capRead = cwPrefetchLifecycle.readIfActive {
-                    playerSettingsDataStore.playerSettings.first().eagerReadyCapMs()
-                } ?: return@collectLatest
-                com.nuvio.tv.core.stream.StreamPrefetchCache.prefetch(
-                    repository = streamRepository,
-                    type = target.type,
-                    videoId = target.videoId,
-                    season = target.season,
-                    episode = target.episode,
-                    source = "cw_focus",
-                    background = true,
-                    capMs = capRead.value,
-                    rank = { groups ->
-                        prefetchSelectionSupplier.rankForPrefetch(
-                            groups = groups,
-                            contentId = target.contentId,
-                            season = target.season,
-                            episode = target.episode,
-                            type = target.type,
-                            videoId = target.videoId
-                        )
-                    }
-                )
-            }
-    }
     val effectiveAutoplayEnabled = playerSettingsDataStore.playerSettings
         .map(StreamAutoPlayPolicy::isEffectivelyEnabled)
         .distinctUntilChanged()
@@ -423,6 +420,7 @@ class HomeViewModel @Inject constructor(
             if (owner.active == active) owner else ContinueWatchingHomeOwner(active, owner.revision + 1)
         }
         cwPrefetchLifecycle.setActive(active)
+        if (!active) cwFocusPrefetch.clearPending()
         trailerPreviewActive = active
         if (!active) {
             trailerPreviewJob?.cancel()
@@ -864,6 +862,13 @@ class HomeViewModel @Inject constructor(
 
     private fun observeBlurUnwatchedEpisodes() {
         viewModelScope.launch {
+            layoutPreferenceDataStore.blurUnwatchedEpisodes
+                .distinctUntilChanged()
+                .collect { enabled ->
+                    _uiState.update { it.copy(blurComingUpEpisodes = enabled) }
+                }
+        }
+        viewModelScope.launch {
             layoutPreferenceDataStore.blurContinueWatchingNextUp
                 .distinctUntilChanged()
                 .collect { enabled ->
@@ -1162,7 +1167,8 @@ class HomeViewModel @Inject constructor(
             val items = mergeContinueWatchingItems(
                 inProgressItems = inProgressItems,
                 nextUpItems = nextUpItems,
-                mode = sortMode
+                mode = sortMode,
+                nextUpFromFurthestEpisode = layoutPreferenceDataStore.nextUpFromFurthestEpisode.first()
             )
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
             if (cwHomeOwner.value != owner || profileManager.activeProfileId.value != profileId ||

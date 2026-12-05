@@ -461,7 +461,32 @@ class PlexProviderTest {
         assertEquals(24_000_000L, candidate.bitrateBps)
         assertEquals("HEVC Dolby Vision", candidate.video)
         assertEquals("TRUEHD 7.1", candidate.audio)
+        assertEquals("7.1", candidate.audioChannels)
         assertEquals("MKV", candidate.container)
+        assertEquals(2160, candidate.media.resolution)
+        assertEquals("HEVC", candidate.media.videoCodec)
+        assertEquals(24_000L, candidate.media.bitrateKbps)
+        assertEquals(
+            listOf("English (TRUEHD 7.1)", "eng", "TRUEHD", "French (AC3 5.1)", "fra", "AC3", "TRUEHD", "7.1"),
+            candidate.media.labels
+        )
+    }
+
+    @Test
+    fun leavesTrackTitlesOutOfTheFormatterLabels() = runTest {
+        // A track's title is its owner's free text, which Plex also puts in front of extendedDisplayTitle.
+        val commentary = "{\"id\":36,\"streamType\":2,\"codec\":\"ac3\",\"languageCode\":\"eng\"," +
+            "\"title\":\"Commentary with Stan Lee\",\"displayTitle\":\"English (AC3 Stereo)\"," +
+            "\"extendedDisplayTitle\":\"Commentary with Stan Lee (English AC3 Stereo)\"},"
+        val withCommentary = movie.replace("\"Stream\":[", "\"Stream\":[$commentary")
+        val (provider, _) = plex { request ->
+            if (request.url.encodedPath == "/library/metadata/101") Reply(200, container(""""Metadata":[$withCommentary]""")) else null
+        }
+
+        val labels = provider.candidates(session(), "101").single().media.labels
+
+        assertTrue(labels.toString(), labels.none { "Stan" in it || "Commentary" in it })
+        assertTrue(labels.toString(), "English AC3 Stereo" in labels)
     }
 
     @Test

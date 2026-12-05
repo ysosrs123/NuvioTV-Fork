@@ -782,7 +782,7 @@
     <string name="playback_loading_overlay_sub">Mostrar pantalla de carga hasta que aparezca el primer cuadro de video.</string>
     <string name="playback_pause_overlay">Pantalla de Pausa</string>
     <string name="playback_pause_overlay_sub">Mostrar detalles superpuestos después de 5 segundos al estar en pausa.</string>
-    <string name="playback_show_clock_sub">Mostrar hora actual y hora de finalización mientras los controles sean visibles.</string>
+    <string name="playback_show_clock_sub">Mostrar hora actual y hora de finalización mientras los controles sean visibles, y el reloj en la pantalla de pausa.</string>
     <string name="playback_osd_clock">Reloj OSD (En pantalla)</string>
     <string name="playback_skip_intro">Omitir Intro</string>
     <string name="playback_skip_intro_sub">Usar introdb.app para detectar intros y resúmenes.</string>
@@ -907,6 +907,8 @@
     <string name="dv7_mode_strip_dv_desc">Elimina la capa RPU de Dolby Vision de todas las transmisiones.</string>
     <string name="audio_dv5_to_dv81_title">Convertir DV5 a DV8.1</string>
     <string name="audio_dv5_to_dv81_sub">Reescribe los metadatos de Perfil 5 como Perfil 8.1. Solo para dispositivos sin decodificador DV5 nativo. Los colores pueden verse mal.</string>
+    <string name="audio_zero_dovi_l5_title">Ignorar metadatos de barras negras de Dolby Vision (L5)</string>
+    <string name="audio_zero_dovi_l5_sub">Pone a cero los desplazamientos del área activa L5 de Dolby Vision durante la reproducción. Corrige franjas más oscuras o translúcidas en los bordes de las barras negras en archivos con metadatos L5 defectuosos.</string>
     <string name="audio_strip_hdr10plus_title">Eliminar metadatos HDR10+</string>
     <string name="audio_strip_hdr10plus_sub">Elimina los metadatos dinámicos HDR10+ de las transmisiones. Si la opción Convertir a DV8.1 también está habilitada, la eliminación se realiza después de la conversión.</string>
     <string name="audio_dv7_preserve_mapping_title">Conservar mapeo DV (DV7 a DV8.1)</string>
@@ -1121,6 +1123,7 @@
     <string name="layout_discover_location_in_sidebar_desc">Descubrir obtiene su propio elemento en el panel lateral.</string>
     <string name="layout_poster_labels">Mostrar Etiquetas de Pósteres</string>
     <string name="layout_poster_labels_sub">Mostrar los títulos debajo de los pósteres en filas, cuadrículas y en "ver todo".</string>
+    <string name="layout_modern_poster_labels_sub">Mostrar el título y el año debajo de los pósteres en las filas de Inicio.</string>
     <string name="layout_addon_name">Mostrar Nombre del Addon</string>
     <string name="layout_addon_name_sub">Mostrar el nombre de la fuente debajo de los títulos del catálogo.</string>
     <string name="layout_catalog_type">Mostrar Tipo de Catálogo</string>
@@ -1507,7 +1510,7 @@
     <string name="settings_stream_size_badges_title">Insignias de tamaño</string>
     <string name="settings_stream_size_badges_description">Mostrar insignias del tamaño del archivo en los resultados de transmisiones y en los paneles de fuentes del reproductor.</string>
     <string name="settings_stream_badges_in_player_title">Mostrar en el reproductor</string>
-    <string name="settings_stream_badges_in_player_description">Muestra insignias del video y el audio en reproducción debajo del título del reproductor. Usa las insignias propias de Arc, o tu paquete de insignias si coincide con texto simple, como 2160p o Atmos.</string>
+    <string name="settings_stream_badges_in_player_description">Muestra insignias en el reproductor: bajo el título para lo que se está reproduciendo y en las fuentes a las que puedes cambiar. Bajo el título, Arc usa sus propias insignias o tu paquete de insignias si coincide con texto simple, como 2160p o Atmos.</string>
     <string name="settings_stream_player_badges_title">Insignias del reproductor</string>
     <string name="settings_stream_player_badges_description">Elige el paquete de insignias que usa el reproductor.</string>
     <string name="settings_stream_player_badges_same">Igual que las insignias del stream</string>
@@ -1912,6 +1915,8 @@
     <string name="settings_p2p_profile_fast_description">Usa más conexiones con pares para torrents difíciles o de alta tasa de bits</string>
     <string name="settings_p2p_cache_size_title">Tamaño de la caché de torrents</string>
     <string name="settings_p2p_cache_size_description">Datos de torrents descargados que se conservan en este dispositivo para reproducirlos más rápido</string>
+    <string name="settings_p2p_cache_memory_only">Solo memoria</string>
+    <string name="settings_p2p_cache_memory_only_description">Los datos del torrent se quedan en la RAM y nunca se escriben en el almacenamiento. Al retroceder se vuelven a descargar.</string>
     <string name="settings_p2p_cache_none">Sin caché persistente</string>
     <string name="settings_p2p_cache_2_gb">2 GB</string>
     <string name="settings_p2p_cache_5_gb">5 GB</string>
@@ -2067,7 +2072,6 @@
     <string name="subtitle_dialog_title">Subtítulos</string>
     <string name="subtitle_no_builtin">No hay subtítulos integrados disponibles</string>
     <string name="subtitle_loading_addon">Cargando subtítulos de los addons\u2026</string>
-    <string name="subtitle_no_addon">No hay subtítulos de addons disponibles</string>
     <string name="subtitle_text_color">Color del Texto</string>
     <string name="subtitle_outline_color">Color del Contorno</string>
     <string name="subtitle_reset_defaults">Restablecer Valores</string>
@@ -3575,6 +3579,15 @@
     <string name="party_join_title">Unirse con un código</string>
     <string name="party_experimental">Experimental</string>
     <string name="party_now_watching">Viendo ahora: %1$s</string>
+    <string name="sub_show_only_preferred_languages_needs_language">Elige primero un idioma de subtítulos preferido o secundario</string>
+    <string name="debrid_format_server_results">Usar para servidores multimedia</string>
+    <string name="debrid_format_server_results_description">Muestra los resultados de los servidores multimedia con estas plantillas en lugar de sus detalles habituales.</string>
+    <string name="subtitle_no_subtitles_found">No se encontraron subtítulos</string>
+    <string name="update_optimized_install_title">La app se cierra durante esta actualización</string>
+    <string name="update_optimized_install_message">Con las instalaciones optimizadas activadas, la app se cierra mientras Android instala y optimiza la actualización, y no se puede abrir hasta que termine. Puede tardar aproximadamente un minuto. Es normal: espera y luego vuelve a abrir la app.</string>
+    <string name="update_optimized_install_message_reopens">Con las instalaciones optimizadas activadas, la app se cierra mientras Android instala y optimiza la actualización, y no se puede abrir hasta que termine. Puede tardar aproximadamente un minuto. Es normal: la app se abre sola cuando termina.</string>
+    <string name="update_use_system_installer">Usar el instalador de Android sin optimización</string>
+    <string name="web_debrid_preset_detailed">Ajuste detallado</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="one">Queda %d</item>
@@ -3660,7 +3673,7 @@
     <string name="playback_afr_closed">Cerrado</string>
     <string name="audio_tunneled_sub_prefer_app">No disponible mientras Prioridad de Decodificación esté en Preferir decodificadores de la app</string>
     <string name="audio_use_system_passthrough">Passthrough del sistema</string>
-    <string name="audio_use_system_passthrough_sub">Envía TrueHD y DTS-HD a tu receptor a través de Android (ruta del sistema) en lugar de Nuvio Arc (ruta IEC). Según tu dispositivo y tu configuración de audio, esto puede limitar DTS-HD y DTS:X a DTS estándar o dejarlos sin sonido. Úsalo solo si los formatos sin pérdida producen ruido, desfase o silencio.</string>
+    <string name="audio_use_system_passthrough_sub">Envía TrueHD, DTS-HD y DTS a tu receptor a través de Android (ruta del sistema) en lugar de Nuvio Arc (ruta IEC). Según tu dispositivo y tu configuración de audio, esto puede limitar DTS-HD y DTS:X a DTS estándar o dejarlos sin sonido. Úsalo solo si los formatos sin pérdida producen ruido, desfase o silencio.</string>
     <string name="audio_dtshd_tv_passthrough">Passthrough de DTS-HD y DTS:X</string>
     <string name="audio_dtshd_tv_passthrough_sub">Elige Passthrough de la TV si tu barra de sonido muestra DTS simple o no reproduce nada en películas DTS-HD o DTS:X.</string>
     <string name="audio_dtshd_tv_passthrough_standard">Estándar</string>
@@ -3678,7 +3691,7 @@
     <string name="audio_surround_mode_manual">Manual</string>
     <string name="audio_surround_mode_manual_desc">Elige por formato si tu sistema de audio puede decodificarlo. Úsalo cuando el informe automático sea incorrecto.</string>
     <string name="audio_surround_tv_arc_soundbar">El sonido pasa por la TV a una barra de sonido (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Automático envía en Dolby Digital 5.1 los formatos que la barra de sonido no admite, y el resto del audio decodificado en estéreo. Dolby Digital y Dolby Digital Plus se envían por passthrough sin cambios.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Envía en Dolby Digital 5.1 los formatos que la barra de sonido no admite, y el resto del audio decodificado en estéreo. Dolby Digital y Dolby Digital Plus se envían por passthrough sin cambios.</string>
     <string name="audio_surround_allow_ac3">Receptor compatible con Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">Desactivado decodifica AC-3 a PCM en la app. Desactívalo solo si tu receptor o TV no puede decodificar AC-3.</string>
     <string name="audio_surround_allow_eac3">Receptor compatible con Dolby Digital Plus (E-AC-3)</string>
@@ -4486,6 +4499,7 @@
     <string name="format_check_note_dv5">Tus ajustes convierten Profile 5 a 8.1.</string>
     <string name="format_check_note_hdr10_plus">Tus ajustes eliminan los datos HDR10+.</string>
     <string name="player_dts_hd_decoding_notice">La salida DTS-HD sin pérdida dejó de funcionar, así que Nuvio Arc está decodificando el audio de este título por su cuenta.</string>
+    <string name="player_sound_return_notice">El sonido dejó de funcionar, así que Nuvio Arc lo está recuperando y lo decodifica por su cuenta para este título.</string>
     <string name="addon_health_debrid">Debrid</string>
     <string name="addon_health_metadata">Metadatos</string>
     <string name="addon_health_ok">OK</string>
@@ -4718,9 +4732,4 @@
     <string name="subtitle_style_ass_size">Tamaño de subtítulos con estilo</string>
     <string name="subtitle_style_ass_size_sub">Subtítulos ASS/SSA, que fijan su propia fuente y colores</string>
     <string name="subtitle_ass_style_note">Esta pista fija su propia fuente y colores. Solo se puede cambiar su tamaño.</string>
-    <string name="audio_zero_dovi_l5_title">Ignorar metadatos de barras negras de Dolby Vision (L5)</string>
-    <string name="audio_zero_dovi_l5_sub">Pone a cero los desplazamientos del área activa L5 de Dolby Vision durante la reproducción. Corrige franjas más oscuras o translúcidas en los bordes de las barras negras en archivos con metadatos L5 defectuosos.</string>
-    <string name="layout_modern_poster_labels_sub">Mostrar el título y el año debajo de los pósteres en las filas de Inicio.</string>
-    <string name="settings_p2p_cache_memory_only">Solo memoria</string>
-    <string name="settings_p2p_cache_memory_only_description">Los datos del torrent se quedan en la RAM y nunca se escriben en el almacenamiento. Al retroceder se vuelven a descargar.</string>
 </resources>

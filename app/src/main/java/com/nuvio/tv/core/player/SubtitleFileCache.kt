@@ -42,7 +42,10 @@ class SubtitleFileCache @Inject constructor(
      * Subtitles that fail to download are silently skipped (not included in result).
      * Returns null if no subtitles could be downloaded.
      */
-    suspend fun cacheSubtitles(subtitles: List<SubtitleInput>): List<SubtitleInput>? {
+    suspend fun cacheSubtitles(
+        subtitles: List<SubtitleInput>,
+        episode: SubtitleEpisode? = null,
+    ): List<SubtitleInput>? {
         if (subtitles.isEmpty()) return null
 
         // Clean old cached subtitles before downloading new ones
@@ -55,7 +58,7 @@ class SubtitleFileCache @Inject constructor(
                     if (com.nuvio.tv.core.usenet.UsenetSidecar.isSubtitleUrl(input.url)) return@async input
                     slots.withPermit {
                         try {
-                            val localUri = downloadToCache(input, index)
+                            val localUri = downloadToCache(input, index, episode)
                             if (localUri != null) {
                                 input.copy(url = localUri.toString())
                             } else {
@@ -79,7 +82,11 @@ class SubtitleFileCache @Inject constructor(
     /**
      * Downloads a single subtitle file and returns a content:// URI.
      */
-    private suspend fun downloadToCache(input: SubtitleInput, index: Int): Uri? = withContext(Dispatchers.IO) {
+    private suspend fun downloadToCache(
+        input: SubtitleInput,
+        index: Int,
+        episode: SubtitleEpisode?,
+    ): Uri? = withContext(Dispatchers.IO) {
         val filename = subtitleCacheFileName(index, input.lang, input.name, guessExtension(input.url))
         val file = File(cacheDir, filename)
 
@@ -94,13 +101,13 @@ class SubtitleFileCache @Inject constructor(
                     return@withContext null
                 }
 
-                val source = response.body?.source() ?: return@withContext null
-                if (source.request(MAX_SUBTITLE_BYTES + 1)) {
-                    Log.w(TAG, "Subtitle too large: ${input.url.redactedUrlForLog()}")
-                    return@withContext null
-                }
-                val bodyBytes = source.readByteArray()
-                val normalizedText = SubtitleCharsetDetector.decode(bodyBytes, languageHint = input.lang)
+                val body = response.body ?: return@withContext null
+                val normalizedText = SubtitleDownloadBody.decode(
+                    body,
+                    input.lang,
+                    maxBytes = MAX_SUBTITLE_BYTES,
+                    episode = episode,
+                )
                 val sanitizedText = com.nuvio.tv.ui.screens.player.SubtitleMojibakeSanitizer.sanitize(normalizedText).toString()
                 file.writeText(sanitizedText, Charsets.UTF_8)
             }
@@ -145,7 +152,7 @@ class SubtitleFileCache @Inject constructor(
         private const val TAG = "SubtitleFileCache"
         private const val SUBTITLE_CACHE_DIR = "subtitles"
         private const val MAX_PARALLEL_DOWNLOADS = 4
-        private const val MAX_SUBTITLE_BYTES = 8L * 1024 * 1024
+        private const val MAX_SUBTITLE_BYTES = 8 * 1024 * 1024
     }
 }
 

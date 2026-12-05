@@ -9,6 +9,7 @@ import com.nuvio.tv.ui.v2.components.nuvioV2Focus
 import com.nuvio.tv.ui.v2.components.GlassRole
 import com.nuvio.tv.ui.v2.components.nuvioGlass
 
+import com.nuvio.tv.ui.util.isRtlLayout
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.screens.home.HeroBackdropState
 
@@ -84,6 +85,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.onPreInterceptKeyBeforeSoftKeyboard
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalContext
 import com.nuvio.tv.ui.util.recompositionHighlighter
@@ -202,6 +204,7 @@ fun SearchScreen(
     // lift it: closing the Fire TV keyboard moves focus into the recent searches with no key press,
     // which would otherwise re-enable this handler.
     var backToFieldLatched by remember { mutableStateOf(false) }
+    var openKeyboardAfterLatch by remember { mutableStateOf(false) }
     val onVoiceQueryResultState = rememberUpdatedState<(String) -> Unit> { recognized ->
         if (recognized.isNotBlank()) {
             backToFieldLatched = false
@@ -394,6 +397,7 @@ fun SearchScreen(
     val visibleCatalogRows = remember(uiState.catalogRows) {
         uiState.catalogRows.filter { it.items.isNotEmpty() }
     }
+    val rowTitleClashes = remember(visibleCatalogRows) { searchRowTitleClashes(visibleCatalogRows) }
     // Down from the field can come before a target is known; the first row with titles takes it then.
     val firstRealRowKey = remember(visibleCatalogRows) {
         visibleCatalogRows.firstOrNull { row ->
@@ -594,6 +598,11 @@ fun SearchScreen(
                 if (keyEvent.nativeKeyEvent.action == KeyEvent.ACTION_DOWN &&
                     keyEvent.nativeKeyEvent.keyCode in NAVIGATION_KEYS
                 ) {
+                    if (backToFieldLatched && isSearchFieldFocused &&
+                        keyEvent.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_DPAD_CENTER
+                    ) {
+                        openKeyboardAfterLatch = true
+                    }
                     backToFieldLatched = false
                 }
                 false
@@ -647,6 +656,15 @@ fun SearchScreen(
             }
         }
 
+        // The field stays read-only while latched, so no input session starts there. An OK on it
+        // lifts the latch; open the keyboard once the field takes input again.
+        LaunchedEffect(backToFieldLatched, openKeyboardAfterLatch) {
+            if (backToFieldLatched || !openKeyboardAfterLatch) return@LaunchedEffect
+            openKeyboardAfterLatch = false
+            repeat(2) { withFrameNanos { } }
+            if (isSearchFieldFocused) keyboardController?.show()
+        }
+
         // Skip the initial composition; there is nothing stale to reset yet.
         var lastScrollResetQuery by remember { mutableStateOf(uiState.query) }
         LaunchedEffect(uiState.query) {
@@ -682,6 +700,7 @@ fun SearchScreen(
                     canMoveToResults = canMoveToResults && !showAskLine,
                     voiceFocusRequester = if (isVoiceSearchAvailable) voiceFocusRequester else null,
                     searchFocusRequester = searchFocusRequester,
+                    readOnly = backToFieldLatched,
                     onSearchFieldFocusChanged = { focused ->
                         isSearchFieldFocused = focused
                         if (focused) lastInputWasVoice = false
@@ -891,8 +910,10 @@ fun SearchScreen(
                                     null
                                 },
                                 showPosterLabels = uiState.posterLabelsEnabled,
-                                showAddonName = uiState.catalogAddonNameEnabled,
-                                showCatalogTypeSuffix = uiState.catalogTypeSuffixEnabled,
+                                showAddonName = uiState.catalogAddonNameEnabled ||
+                                    catalogKey in rowTitleClashes.addonNameKeys,
+                                showCatalogTypeSuffix = uiState.catalogTypeSuffixEnabled ||
+                                    catalogKey in rowTitleClashes.typeSuffixKeys,
                                 enableRowFocusRestorer = true,
                                 rowFocusRequester = rowFocusRequester,
                                 entryFocusRequester = entryFocusRequester,
@@ -1041,7 +1062,7 @@ private fun RecentSearchesSection(
     emptyHistoryFocusRequester: FocusRequester,
     modifier: Modifier = Modifier
 ) {
-    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val isRtl = isRtlLayout()
     val searchFocusRequesters = remember { mutableMapOf<String, FocusRequester>() }
     val removeFocusRequesters = remember { mutableMapOf<String, FocusRequester>() }
     var pendingDownwardFocus by remember { mutableStateOf<Pair<String, String>?>(null) }
@@ -1246,6 +1267,7 @@ private fun SearchInputField(
     canMoveToResults: Boolean,
     voiceFocusRequester: FocusRequester?,
     searchFocusRequester: FocusRequester,
+    readOnly: Boolean = false,
     onSearchFieldFocusChanged: (Boolean) -> Unit,
     onVoiceFocusChanged: (Boolean) -> Unit,
     onQueryChanged: (String) -> Unit,
@@ -1264,10 +1286,10 @@ private fun SearchInputField(
 ) {
     val isV2 = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null
     var fieldFocused by remember { mutableStateOf(false) }
+    var swallowOkRelease by remember { mutableStateOf(false) }
     var isDiscoverButtonFocused by remember { mutableStateOf(false) }
     var isVoiceButtonFocused by remember { mutableStateOf(false) }
-    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-
+    val isRtl = isRtlLayout()
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -1406,6 +1428,7 @@ private fun SearchInputField(
         OutlinedTextField(
             value = query,
             onValueChange = onQueryChanged,
+            readOnly = readOnly,
             modifier = Modifier
                 .weight(1f)
                 .nuvioV2Focus(fieldFocused, RoundedCornerShape(NuvioTheme.radii.md), stationary = true)
@@ -1419,8 +1442,29 @@ private fun SearchInputField(
                     fieldFocused = focusState.isFocused
                     onSearchFieldFocusChanged(focusState.isFocused)
                 }
+                .onPreInterceptKeyBeforeSoftKeyboard { keyEvent ->
+                    val event = keyEvent.nativeKeyEvent
+                    if (event.keyCode != KeyEvent.KEYCODE_DPAD_CENTER) return@onPreInterceptKeyBeforeSoftKeyboard false
+                    if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                        swallowOkRelease = false
+                        return@onPreInterceptKeyBeforeSoftKeyboard false
+                    }
+                    val swallow = swallowOkRelease
+                    if (event.action == KeyEvent.ACTION_UP) swallowOkRelease = false
+                    swallow
+                }
                 .onPreviewKeyEvent { keyEvent ->
                     when (keyEvent.nativeKeyEvent.keyCode) {
+                        // This OK reached the app, so the keyboard was not taking keys and opens on
+                        // it. Its release must not reach the keyboard, which would type a letter.
+                        KeyEvent.KEYCODE_DPAD_CENTER -> {
+                            if (keyEvent.nativeKeyEvent.action == KeyEvent.ACTION_DOWN &&
+                                keyEvent.nativeKeyEvent.repeatCount == 0
+                            ) {
+                                swallowOkRelease = true
+                            }
+                        }
+
                         KeyEvent.KEYCODE_ENTER,
                         KeyEvent.KEYCODE_NUMPAD_ENTER -> {
                             if (keyEvent.nativeKeyEvent.action == KeyEvent.ACTION_DOWN) {

@@ -212,4 +212,6 @@
     <string name="usenet_stats_sessions">Relácie</string>
     <string name="usenet_stats_sessions_failed">%1$d (%2$d sa neotvorilo)</string>
     <string name="usenet_sources_unreadable">Uložených poskytovateľov a indexery Usenetu sa v tomto zariadení nepodarilo prečítať. Zadajte ich znova.</string>
+    <string name="usenet_stream_formatter">Použiť formátovanie Debrid</string>
+    <string name="usenet_stream_formatter_description">Zobraziť každý výsledok so šablónami z Pripojené služby → Formátovanie, ako pri zdrojoch Debrid, namiesto obvyklých podrobností.</string>
 </resources>

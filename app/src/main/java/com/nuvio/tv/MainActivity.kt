@@ -9,6 +9,7 @@ import com.nuvio.tv.ui.v2.appearance.rememberUiCanvasSnapshot
 import com.nuvio.tv.ui.v2.scale.isPlayerUiVisible
 import com.nuvio.tv.ui.v2.profile.startPicture
 import com.nuvio.tv.ui.v2.profile.startPictureOr
+import com.nuvio.tv.ui.util.isRtlLayout
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
@@ -446,6 +447,7 @@ open class MainActivity : ComponentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         com.nuvio.tv.data.repository.ArcLiveScreens.track(this)
+        if (handOverToOpenScreen(savedInstanceState)) return
         hideSystemBarsOnHandheld()
         window?.decorView?.let { com.nuvio.tv.core.util.StartupLatencyTrace.coldOnFirstDraw(it, "first_frame") }
         com.nuvio.tv.core.performance.DetailEntryTrace.attach(window)
@@ -1306,13 +1308,21 @@ open class MainActivity : ComponentActivity() {
                         when (val deepLink = DeepLinkParser.parse(url)) {
                             is AppDeepLink.Meta -> {
                                 pendingDeepLinkUrl.value = null
-                                navController.navigate(
-                                    Screen.Detail.createRoute(
-                                        itemId = deepLink.id,
-                                        itemType = deepLink.type
+                                val top = navController.currentBackStackEntry
+                                if (!detailLinkAlreadyShown(
+                                        route = top?.destination?.route,
+                                        itemId = top?.arguments?.getString("itemId"),
+                                        itemType = top?.arguments?.getString("itemType"),
+                                        linkId = deepLink.id,
+                                        linkType = deepLink.type
                                     )
                                 ) {
-                                    launchSingleTop = true
+                                    navController.navigate(
+                                        Screen.Detail.createRoute(
+                                            itemId = deepLink.id,
+                                            itemType = deepLink.type
+                                        )
+                                    )
                                 }
                             }
                             AppDeepLink.ScoutAsk -> {
@@ -1505,6 +1515,9 @@ open class MainActivity : ComponentActivity() {
                         onDismissBanner = updateViewModel::dismissBanner,
                         onDownload = updateViewModel::downloadUpdate,
                         onInstall = updateViewModel::installUpdateOrRequestPermission,
+                        onConfirmOptimizedInstall = updateViewModel::confirmOptimizedInstall,
+                        onUseSystemInstaller = updateViewModel::installWithSystemInstaller,
+                        onDismissOptimizedInstallNotice = updateViewModel::dismissOptimizedInstallNotice,
                         onDismissUnknownSources = updateViewModel::dismissUnknownSourcesDialog,
                         onOpenUnknownSources = updateViewModel::openUnknownSourcesSettings,
                         onFeedbackShown = updateViewModel::consumeFeedbackMessage
@@ -1636,7 +1649,8 @@ open class MainActivity : ComponentActivity() {
                                         else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                                             com.nuvio.tv.core.atmosphere.sound.AtmosphereOpening.soundUri(context, active)
                                         }
-                                    }
+                                    },
+                                    lessFlashing = atmosphereSettings.lessFlashing || opening?.lessFlashing == true
                                 ) {
                                     v2ProfilePickerRequested = true
                                     hasSelectedProfileThisSession = false
@@ -1752,6 +1766,45 @@ open class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    private fun handOverToOpenScreen(savedInstanceState: Bundle?): Boolean {
+        val open = com.nuvio.tv.data.repository.ArcLiveScreens.others(this)
+        if (open.isEmpty()) return false
+        val incoming = intent
+        val plan = planHandover(
+            restored = savedInstanceState != null,
+            alreadyHandedOver = incoming?.getBooleanExtra(EXTRA_HANDED_OVER, false) == true,
+            open = open.map { screen ->
+                OpenScreen(
+                    sameTask = screen.taskId == taskId,
+                    taskRoot = screen.isTaskRoot,
+                    enabled = isLauncherEntryEnabled(screen.javaClass)
+                )
+            }
+        )
+        return when (plan) {
+            Handover.Keep -> false
+            is Handover.CloseOthers -> {
+                plan.indexes.forEach { open[it].finish() }
+                false
+            }
+            is Handover.SendTo -> {
+                val forward = (incoming?.takeIf { isFreshLaunchIntent(hasSavedInstanceState = false, intentFlags = it.flags) }
+                    ?.let { Intent(it) } ?: Intent())
+                    .setComponent(android.content.ComponentName(this, open[plan.index].javaClass))
+                    .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    .putExtra(EXTRA_HANDED_OVER, true)
+                val sent = runCatching { startActivity(forward) }.isSuccess
+                if (sent) finish()
+                sent
+            }
+        }
+    }
+
+    private fun isLauncherEntryEnabled(screenClass: Class<*>): Boolean = runCatching {
+        packageManager.getActivityInfo(android.content.ComponentName(this, screenClass), 0)
+        true
+    }.getOrDefault(false)
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -1897,7 +1950,7 @@ open class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        PluginRuntimeHooks.onActivityDestroy()
+        PluginRuntimeHooks.onActivityDestroy(this)
     }
 }
 
@@ -1971,7 +2024,7 @@ private fun LegacySidebarScaffold(
     val openDrawerItemWidth = sidebarTokens.itemWidth
 
     val focusManager = LocalFocusManager.current
-    val isRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    val isRtl = isRtlLayout()
     val contentFocusRequester = remember { FocusRequester() }
     var pendingContentFocusTransfer by remember { mutableStateOf(false) }
     var pendingSidebarFocusRequest by remember { mutableStateOf(false) }
@@ -2369,7 +2422,7 @@ private fun ModernSidebarScaffold(
     val openSidebarWidth = sidebarTokens.expandedWidth
 
     val focusManager = LocalFocusManager.current
-    val isRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    val isRtl = isRtlLayout()
     val contentFocusRequester = remember { FocusRequester() }
     val drawerItemFocusRequesters = rememberDrawerItemFocusRequesters(drawerItems)
     val keyboardController = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current

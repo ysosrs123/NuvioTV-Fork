@@ -3,6 +3,8 @@ package com.nuvio.tv.data.mediaserver
 import android.util.Log
 import com.nuvio.tv.core.tracking.TrackingExternalIds
 import com.nuvio.tv.data.mediaserver.mediabrowser.formatBitrate
+import com.nuvio.tv.core.debrid.DebridStreamFormatter
+import com.nuvio.tv.domain.model.DebridSettings
 import com.nuvio.tv.domain.model.Stream
 import com.nuvio.tv.domain.model.StreamBehaviorHints
 import java.util.Locale
@@ -29,7 +31,9 @@ class ServerStreamSource(
 @Singleton
 class ServerStreams @Inject constructor(
     private val repository: ServerRepository,
-    private val matcher: ServerMatcher
+    private val matcher: ServerMatcher,
+    /** Names and describes results with the stream templates when [DebridSettings.formatServerResults] is on. */
+    private val formatter: DebridStreamFormatter? = null
 ) {
     val revision: Int
         get() = repository.uiState.value.let {
@@ -78,16 +82,19 @@ class ServerStreams @Inject constructor(
         return connections.any { matcher.supports(it, request.kind) }
     }
 
+    /** [debridSettings] holds the stream templates; without it, or with them off for servers, results keep their usual text. */
     fun sources(
         type: String,
         videoId: String,
         season: Int?,
         episode: Int?,
-        forceRefresh: Boolean = false
+        forceRefresh: Boolean = false,
+        debridSettings: DebridSettings? = null
     ): List<ServerStreamSource> {
+        val templates = debridSettings?.takeIf { it.formatServerResults }
         ServerItemRef.parse(videoId)?.let { ref ->
             val connection = repository.connection(ref.connectionId) ?: return emptyList()
-            return listOf(source(connection, preferred = true) { matchedItems = 1; candidates(ref) })
+            return listOf(source(connection, preferred = true) { matchedItems = 1; candidates(ref, templates) })
         }
         val connections = repository.enabledConnections().ifEmpty { return emptyList() }
         val request = matcher.request(type, videoId, season, episode) ?: return emptyList()
@@ -98,7 +105,7 @@ class ServerStreams @Inject constructor(
                     suspend fun load(): List<Stream> {
                         val refs = matcher.match(connection, request, forceRefresh)
                         matchedItems = refs.size
-                        return refs.flatMap { candidates(it) }
+                        return refs.flatMap { candidates(it, templates) }.oneRowPerServerFile()
                     }
                     try {
                         load()
@@ -146,7 +153,7 @@ class ServerStreams @Inject constructor(
         loader: suspend ServerStreamSource.() -> List<Stream>
     ): ServerStreamSource = ServerStreamSource(repository.sourceLabel(connection), preferred, loader)
 
-    suspend fun candidates(ref: ServerItemRef): List<Stream> {
+    suspend fun candidates(ref: ServerItemRef, templates: DebridSettings? = null): List<Stream> {
         val connection = repository.connection(ref.connectionId) ?: throw ServerException(ServerFailure.NOT_FOUND)
         val label = repository.sourceLabel(connection)
         val providerName = repository.provider(connection)?.displayName ?: connection.providerId
@@ -155,10 +162,15 @@ class ServerStreams @Inject constructor(
         val candidates = repository.call(ref.connectionId) { provider, session -> provider.candidates(session, ref.itemId) }
         return candidates.zip(serverStreamTexts(candidates, providerName, connection.shownName, state.fullSourceText))
             .map { (candidate, text) ->
+                // With templates, they name and describe the result; either keeps the usual text when its
+                // template renders nothing.
+                val formatted = if (templates == null) null else formatter?.let {
+                    it.render(templates, ServerResultValues.of(candidate, providerName, connection.shownName, label, it::languageEmoji))
+                }
                 Stream(
-                    name = text.name,
+                    name = formatted?.first?.ifBlank { null } ?: text.name,
                     title = null,
-                    description = text.description,
+                    description = formatted?.second?.ifBlank { null } ?: text.description,
                     url = null,
                     ytId = null,
                     infoHash = null,
@@ -175,7 +187,8 @@ class ServerStreams @Inject constructor(
                     addonName = label,
                     addonLogo = logo,
                     serverTarget = candidate.target,
-                    durationMs = candidate.durationMs
+                    durationMs = candidate.durationMs,
+                    serverAudioChannels = candidate.audioChannels
                 )
             }
     }
@@ -185,6 +198,18 @@ class ServerStreams @Inject constructor(
         private const val ADDON_ID_WAIT_MS = 4_000L
         private const val ADDON_ID_CACHE_SIZE = 500
     }
+}
+
+/** A file the server lists under two of the matched items (the same file id on one server) is shown once. */
+internal fun List<Stream>.oneRowPerServerFile(): List<Stream> {
+    if (size < 2) return this
+    val seen = HashSet<String>(size * 2)
+    val kept = filter { stream ->
+        val target = stream.serverTarget ?: return@filter true
+        val file = target.mediaSourceId?.takeIf { it.isNotBlank() } ?: return@filter true
+        seen.add("${target.item.connectionId}|$file")
+    }
+    return if (kept.size == size) this else kept
 }
 
 /** The id add-ons are asked with for a title with [ids]: the IMDb id, else the TMDB id. */

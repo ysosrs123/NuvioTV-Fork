@@ -2,6 +2,7 @@ package com.nuvio.tv.ui.screens.detail
 
 import com.nuvio.tv.ui.v2.components.nuvioControlSurface
 import com.nuvio.tv.ui.components.SourceBadgeRow
+import com.nuvio.tv.core.util.formatRuntimeMinutes
 import com.nuvio.tv.ui.theme.NuvioMotion
 
 import android.view.KeyEvent as AndroidKeyEvent
@@ -38,6 +39,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Alignment
@@ -268,6 +270,7 @@ fun HeroContentSection(
     onPlayFocusRestored: () -> Unit = {},
     onShowFullDescription: () -> Unit = {},
     onTruncationChanged: (Boolean) -> Unit = {},
+    onActionsFocusChanged: (Boolean) -> Unit = {},
     sourceSignal: com.nuvio.tv.core.stream.SourcePrefetchSignal? = null,
     sourceLineEnabled: Boolean = false,
     heroLogoUrl: String? = null
@@ -433,6 +436,8 @@ fun HeroContentSection(
             ) {
                 Column {
                     var rateOpen by remember { mutableStateOf(false) }
+                    val latestActionsFocusChanged by rememberUpdatedState(onActionsFocusChanged)
+                    DisposableEffect(Unit) { onDispose { latestActionsFocusChanged(false) } }
                     Row(
                         modifier = Modifier
                             .then(
@@ -443,6 +448,7 @@ fun HeroContentSection(
                                         .padding(horizontal = ACTION_ROW_FOCUS_ROOM)
                                 } else Modifier
                             )
+                            .onFocusChanged { onActionsFocusChanged(it.hasFocus) }
                             .onPreviewKeyEvent { event ->
                             if (event.key == Key.DirectionDown && onMoveDownFromActions != null && !rateOpen) {
                                 if (event.type == KeyEventType.KeyDown) onMoveDownFromActions()
@@ -1265,33 +1271,18 @@ private fun formatRuntime(runtime: String): String? {
     if (trimmed.contains('h') || trimmed.contains('m')) {
         val hours = Regex("(\\d+)\\s*h").find(trimmed)?.groupValues?.get(1)?.toIntOrNull() ?: 0
         val mins = Regex("(\\d+)\\s*m").find(trimmed)?.groupValues?.get(1)?.toIntOrNull() ?: 0
-        val total = hours * 60 + mins
-        if (total > 0) return if (total >= 60) {
-            val h = total / 60; val m = total % 60
-            if (m > 0) "${h}h ${m}m" else "${h}h"
-        } else "${total}m"
+        formatRuntimeMinutes(hours * 60 + mins)?.let { return it }
     }
     // "H:MM" or "HH:MM" format
     if (trimmed.contains(':')) {
         val parts = trimmed.split(':')
         val hours = parts.getOrNull(0)?.toIntOrNull() ?: 0
         val mins = parts.getOrNull(1)?.toIntOrNull() ?: 0
-        val total = hours * 60 + mins
-        if (total > 0) return if (total >= 60) {
-            val m = total % 60
-            if (m > 0) "${hours}h ${m}m" else "${hours}h"
-        } else "${total}m"
+        formatRuntimeMinutes(hours * 60 + mins)?.let { return it }
     }
     // Plain number (minutes)
     val minutes = trimmed.filter { it.isDigit() }.toIntOrNull() ?: return runtime
-    if (minutes <= 0) return null
-    return if (minutes >= 60) {
-        val hours = minutes / 60
-        val mins = minutes % 60
-        if (mins > 0) "${hours}h ${mins}m" else "${hours}h"
-    } else {
-        "${minutes}m"
-    }
+    return formatRuntimeMinutes(minutes)
 }
 
 @OptIn(ExperimentalTvMaterial3Api::class)

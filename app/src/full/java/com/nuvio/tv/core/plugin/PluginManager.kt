@@ -1,6 +1,7 @@
 package com.nuvio.tv.core.plugin
 
 import android.util.Log
+import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.core.plugin.cloudstream.toNuvioType
 import com.nuvio.tv.core.plugin.cloudstream.tvTypeFromString
 import com.nuvio.tv.core.plugin.cloudstream.ExternalExtensionLoader
@@ -79,7 +80,19 @@ internal fun scrapersDroppedFromRepo(
     repoId: String,
     listedIds: Set<String>
 ): List<ScraperInfo> = scrapers.filter { it.repositoryId == repoId && it.id !in listedIds }
+
+internal fun isRepositoryRefreshDueAtStartup(
+    repo: PluginRepository,
+    installedScrapers: Int,
+    nowMs: Long,
+    minAgeMs: Long
+): Boolean = nowMs - repo.lastUpdated !in 0 until minAgeMs || installedScrapers < repo.scraperCount
+
+/** After a finished download the count is what got installed, so a scraper that keeps failing waits for the age rule. */
+internal fun settledScraperCount(repo: PluginRepository, installedScrapers: Int): Int =
+    minOf(repo.scraperCount, installedScrapers)
 private const val MANIFEST_SUFFIX = "/manifest.json"
+private val pluginUserAgent = "Nuvio/${BuildConfig.VERSION_NAME.ifBlank { "dev" }} NuvioTV/1.0"
 
 @Singleton
 class PluginManager @Inject constructor(
@@ -160,7 +173,7 @@ class PluginManager @Inject constructor(
 
             val request = Request.Builder()
                 .url("https://cutt.ly/$code")
-                .header("User-Agent", "NuvioTV/1.0")
+                .header("User-Agent", pluginUserAgent)
                 .build()
 
             noRedirectClient.newCall(request).execute().use { response ->
@@ -183,7 +196,7 @@ class PluginManager @Inject constructor(
             // Fallback: follow redirects and see where we end up
             val request = Request.Builder()
                 .url("https://cutt.ly/$code")
-                .header("User-Agent", "NuvioTV/1.0")
+                .header("User-Agent", pluginUserAgent)
                 .build()
 
             httpClient.newCall(request).execute().use { response ->
@@ -391,6 +404,12 @@ class PluginManager @Inject constructor(
     suspend fun addRepository(
         manifestUrl: String,
         providers: NewRepoProviders = NewRepoProviders.NORMAL
+    ): Result<PluginRepository> =
+        reconcileMutex.withLock { addRepositoryLocked(manifestUrl, providers) }
+
+    private suspend fun addRepositoryLocked(
+        manifestUrl: String,
+        providers: NewRepoProviders
     ): Result<PluginRepository> = withContext(Dispatchers.IO) {
         try {
             // Resolve short codes (e.g. "abcd", "1234") via cutt.ly redirect
@@ -491,7 +510,7 @@ class PluginManager @Inject constructor(
             }
 
             // Fall back to full auto-detection
-            addRepository(sanitizedUrl, providers)
+            addRepositoryLocked(sanitizedUrl, providers)
         } catch (e: Exception) {
             Log.e(TAG, "Failed to add repository with hint: ${e.message}", e)
             Result.failure(e)
@@ -515,6 +534,7 @@ class PluginManager @Inject constructor(
 
         dataStore.addRepository(repo)
         downloadJsScrapers(repo.id, canonicalManifestUrl, manifest.scrapers, startOff = providers.startOff(manifest.scrapers.size))
+        settleJsScraperCount(repo.id)
 
         Log.d(TAG, "NuvioTV repository added: ${repo.name} with ${manifest.scrapers.size} scrapers")
         triggerRemoteSync()
@@ -566,7 +586,10 @@ class PluginManager @Inject constructor(
     /**
      * Remove a repository and its scrapers
      */
-    suspend fun removeRepository(repoId: String) {
+    suspend fun removeRepository(repoId: String) =
+        reconcileMutex.withLock { removeRepositoryLocked(repoId) }
+
+    private suspend fun removeRepositoryLocked(repoId: String) {
         val scraperList = dataStore.scrapers.first()
         val repo = dataStore.repositories.first().find { it.id == repoId }
 
@@ -630,7 +653,7 @@ class PluginManager @Inject constructor(
                 .filter { normalizeUrl(it.url) !in remoteUrlSet }
                 .forEach { repo ->
                     Log.d(TAG, "reconcile: removing local repo not in remote: ${repo.name} (${repo.url})")
-                    removeRepository(repo.id)
+                    removeRepositoryLocked(repo.id)
                 }
         }
 
@@ -675,13 +698,42 @@ class PluginManager @Inject constructor(
     /**
      * Refresh a repository - re-download manifest and scrapers
      */
-    suspend fun refreshRepository(repoId: String): Result<Unit> = withContext(Dispatchers.IO) {
+    suspend fun refreshRepository(repoId: String): Result<Unit> =
+        reconcileMutex.withLock { refreshRepositoryLocked(repoId) }
+
+    /**
+     * Refresh every installed repository once per process, like addon manifests are
+     * refreshed on startup. Runs sequentially because scraper writes replace the
+     * whole list and concurrent repository downloads would drop each other's rows.
+     */
+    suspend fun refreshAllRepositories() {
+        val now = System.currentTimeMillis()
+        val scrapers = dataStore.scrapers.first()
+        val repos = dataStore.repositories.first()
+            .filter { repo ->
+                // A download cut off before its count was settled leaves rows missing: retry those early.
+                isRepositoryRefreshDueAtStartup(
+                    repo = repo,
+                    installedScrapers = scrapers.count { scraper -> scraper.repositoryId == repo.id },
+                    nowMs = now,
+                    minAgeMs = STARTUP_REFRESH_MIN_AGE_MS
+                )
+            }
+        Log.d(TAG, "Startup plugin refresh: ${repos.size} repositories")
+        repos.forEach { repo ->
+            // Lock per repository so a long sweep does not block add/remove/toggle for minutes.
+            // Providers a repository added since the last refresh arrive off, as from a synced repository.
+            reconcileMutex.withLock { refreshRepositoryLocked(repo.id, newProvidersOff = true) }
+        }
+    }
+
+    private suspend fun refreshRepositoryLocked(repoId: String, newProvidersOff: Boolean = false): Result<Unit> = withContext(Dispatchers.IO) {
         try {
             val repo = dataStore.repositories.first().find { it.id == repoId }
                 ?: return@withContext Result.failure(Exception("Repository not found"))
 
             if (repo.type == RepositoryType.EXTERNAL_DEX) {
-                return@withContext refreshExternalRepository(repo)
+                return@withContext refreshExternalRepository(repo, newProvidersOff)
             }
 
             val manifest = fetchManifest(repo.url)
@@ -696,10 +748,11 @@ class PluginManager @Inject constructor(
             dataStore.updateRepository(updatedRepo)
 
             // Re-download scrapers
-            downloadJsScrapers(repo.id, repo.url, manifest.scrapers)
+            downloadJsScrapers(repo.id, repo.url, manifest.scrapers, startOff = newProvidersOff)
             if (manifest.scrapers.isNotEmpty()) {
                 removeScrapersDroppedFromRepo(repo.id, manifest.scrapers.map { "${repo.id}:${it.id}" }.toSet())
             }
+            settleJsScraperCount(repo.id)
 
             Result.success(Unit)
         } catch (e: Exception) {
@@ -708,18 +761,14 @@ class PluginManager @Inject constructor(
         }
     }
 
-    private suspend fun refreshExternalRepository(repo: PluginRepository): Result<Unit> {
+    private suspend fun refreshExternalRepository(repo: PluginRepository, newProvidersOff: Boolean = false): Result<Unit> {
         val parseResult = externalRepoParser.tryParse(repo.url)
             ?: return Result.failure(Exception("Failed to parse external repository"))
         if (parseResult.plugins.isEmpty()) {
             return Result.failure(Exception("The repository's extension list could not be read"))
         }
 
-        // Evict stale class loaders for old scrapers
-        val oldScrapers = dataStore.scrapers.first().filter { it.repositoryId == repo.id }
-        oldScrapers.forEach { externalExtensionLoader.evictCache(it.id) }
-
-        val installed = downloadDexExtensions(repo.id, parseResult.plugins)
+        val installed = downloadDexExtensions(repo.id, parseResult.plugins, startOff = newProvidersOff)
         if (installed == 0) {
             return Result.failure(Exception("None of the repository's extensions could be downloaded"))
         }
@@ -738,6 +787,15 @@ class PluginManager @Inject constructor(
         dataStore.updateRepository(updatedRepo)
 
         return Result.success(Unit)
+    }
+
+    private suspend fun settleJsScraperCount(repoId: String) {
+        val repo = dataStore.repositories.first().find { it.id == repoId } ?: return
+        val installed = dataStore.scrapers.first().count { it.repositoryId == repoId }
+        val settled = settledScraperCount(repo, installed)
+        if (settled != repo.scraperCount) {
+            dataStore.updateRepository(repo.copy(scraperCount = settled))
+        }
     }
 
     private suspend fun removeScrapersDroppedFromRepo(repoId: String, listedIds: Set<String>) {
@@ -759,13 +817,14 @@ class PluginManager @Inject constructor(
     /**
      * Toggle scraper enabled state
      */
-    suspend fun toggleScraper(scraperId: String, enabled: Boolean) {
-        val scraperList = dataStore.scrapers.first()
-        val updatedScrapers = scraperList.map { scraper ->
-            if (scraper.id == scraperId) scraper.copy(enabled = enabled) else scraper
+    suspend fun toggleScraper(scraperId: String, enabled: Boolean) =
+        reconcileMutex.withLock {
+            val scraperList = dataStore.scrapers.first()
+            val updatedScrapers = scraperList.map { scraper ->
+                if (scraper.id == scraperId) scraper.copy(enabled = enabled) else scraper
+            }
+            dataStore.saveScrapers(updatedScrapers)
         }
-        dataStore.saveScrapers(updatedScrapers)
-    }
 
     suspend fun setProvidersForRepo(repoId: String, enabledIds: Set<String>) {
         val updatedScrapers = dataStore.scrapers.first().map { scraper ->
@@ -777,13 +836,14 @@ class PluginManager @Inject constructor(
     /**
      * Toggle all scrapers belonging to a repository
      */
-    suspend fun toggleAllScrapersForRepo(repoId: String, enabled: Boolean) {
-        val scraperList = dataStore.scrapers.first()
-        val updatedScrapers = scraperList.map { scraper ->
-            if (scraper.repositoryId == repoId) scraper.copy(enabled = enabled) else scraper
+    suspend fun toggleAllScrapersForRepo(repoId: String, enabled: Boolean) =
+        reconcileMutex.withLock {
+            val scraperList = dataStore.scrapers.first()
+            val updatedScrapers = scraperList.map { scraper ->
+                if (scraper.repositoryId == repoId) scraper.copy(enabled = enabled) else scraper
+            }
+            dataStore.saveScrapers(updatedScrapers)
         }
-        dataStore.saveScrapers(updatedScrapers)
-    }
 
     /**
      * Toggle plugins globally enabled
@@ -1195,7 +1255,8 @@ class PluginManager @Inject constructor(
         try {
             val request = Request.Builder()
                 .url(url)
-                .header("User-Agent", "NuvioTV/1.0")
+                .header("User-Agent", pluginUserAgent)
+                .header("Cache-Control", "no-cache")
                 .build()
             
             httpClient.newCall(request).execute().use { response ->
@@ -1235,6 +1296,7 @@ class PluginManager @Inject constructor(
                 val headRequest = Request.Builder()
                     .url(codeUrl)
                     .head()
+                    .header("Cache-Control", "no-cache")
                     .build()
                 
                 val contentLength = httpClient.newCall(headRequest).execute().use { headResponse ->
@@ -1249,7 +1311,8 @@ class PluginManager @Inject constructor(
                 // Download code
                 val codeRequest = Request.Builder()
                     .url(codeUrl)
-                    .header("User-Agent", "NuvioTV/1.0")
+                    .header("User-Agent", pluginUserAgent)
+                    .header("Cache-Control", "no-cache")
                     .build()
                 
                 val code = httpClient.newCall(codeRequest).execute().use { codeResponse ->
@@ -1340,6 +1403,7 @@ class PluginManager @Inject constructor(
                             Log.e(TAG, "Failed to download extension: ${plugin.name}")
                             return@withPermit
                         }
+                        externalExtensionLoader.evictCache(scraperId)
 
                         val supportedTypes = plugin.tvTypes
                             ?.mapNotNull { tvTypeFromString(it) }
@@ -1389,5 +1453,6 @@ class PluginManager @Inject constructor(
 
     companion object {
         private const val MAX_PARALLEL_DOWNLOADS = 10
+        private const val STARTUP_REFRESH_MIN_AGE_MS = 6 * 60 * 60 * 1000L
     }
 }

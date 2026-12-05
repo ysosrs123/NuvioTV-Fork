@@ -82,6 +82,7 @@ internal fun CalendarMonthView(
     val focusedDay = monthState.focusedDay(today)
     val gridRequester = remember { FocusRequester() }
     val dayListRequester = remember { FocusRequester() }
+    val monthArrowRequester = remember { FocusRequester() }
     var gridFocused by remember { mutableStateOf(false) }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val grid = remember(month, formats.firstDayOfWeek) { calendarMonthGrid(month, formats.firstDayOfWeek) }
@@ -102,8 +103,7 @@ internal fun CalendarMonthView(
         }
     ) {
         Column(Modifier.weight(0.62f).fillMaxHeight().padding(bottom = NuvioTheme.spacing.xxl)) {
-            // Up from the grid turns the month, so the month row is how focus gets back up to Week / List / Month;
-            // Back from the grid jumps here.
+            // Up from the grid's top week lands on the month arrows, up again on Week / List / Month.
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md),
@@ -114,7 +114,12 @@ internal fun CalendarMonthView(
                     description = formats.month(month.minusMonths(1)),
                     performance = performance,
                     onClick = { viewModel.focusDay(focusedDay.minusMonths(1)) },
-                    modifier = Modifier.focusProperties { up = tabsRequester }
+                    modifier = Modifier
+                        .focusRequester(monthArrowRequester)
+                        .focusProperties {
+                            up = tabsRequester
+                            down = gridRequester
+                        }
                 )
                 Text(
                     text = formats.month(month),
@@ -129,7 +134,10 @@ internal fun CalendarMonthView(
                     description = formats.month(month.plusMonths(1)),
                     performance = performance,
                     onClick = { viewModel.focusDay(focusedDay.plusMonths(1)) },
-                    modifier = Modifier.focusProperties { up = tabsRequester }
+                    modifier = Modifier.focusProperties {
+                        up = tabsRequester
+                        down = gridRequester
+                    }
                 )
             }
             Spacer(Modifier.height(NuvioTheme.spacing.sm))
@@ -170,15 +178,23 @@ internal fun CalendarMonthView(
                                 true
                             }
                             key == null || native.action != AndroidKeyEvent.ACTION_DOWN -> false
-                            else -> when (val move = calendarMonthMove(focusedDay, month, formats.firstDayOfWeek, key)) {
+                            else -> when (val move = calendarMonthMove(focusedDay, month, formats.firstDayOfWeek, key, native.repeatCount > 0)) {
                                 is CalendarMonthMove.To -> {
                                     viewModel.focusDay(move.date)
                                     true
                                 }
-                                is CalendarMonthMove.Leave -> if (move.key == CalendarMonthKey.RIGHT) {
-                                    if (dayRows.isNotEmpty()) runCatching { dayListRequester.requestFocus() }
-                                    true
-                                } else false
+                                CalendarMonthMove.Stay -> true
+                                is CalendarMonthMove.Leave -> when (move.key) {
+                                    CalendarMonthKey.RIGHT -> {
+                                        if (dayRows.isNotEmpty()) runCatching { dayListRequester.requestFocus() }
+                                        true
+                                    }
+                                    CalendarMonthKey.UP -> {
+                                        runCatching { monthArrowRequester.requestFocus() }
+                                        true
+                                    }
+                                    else -> false
+                                }
                             }
                         }
                     }

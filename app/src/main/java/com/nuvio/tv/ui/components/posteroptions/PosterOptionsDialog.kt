@@ -148,7 +148,8 @@ fun PosterListPickerDialog(
             contentPadding = PaddingValues(vertical = NuvioTheme.spacing.sm),
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(max = 300.dp),
+                .heightIn(max = 300.dp)
+                .weight(1f, fill = false),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             items(tabs, key = { it.key }) { tab ->

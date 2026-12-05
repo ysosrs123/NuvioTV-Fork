@@ -13,6 +13,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
+import okhttp3.Request
 import okhttp3.Response
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -20,6 +21,7 @@ import java.net.URL
 import java.security.SecureRandom
 import java.security.cert.X509Certificate
 import java.util.Collections
+import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import javax.net.ssl.HostnameVerifier
@@ -41,6 +43,26 @@ internal object PlayerPlaybackNetworking {
     }
 
     private val playbackHostnameVerifier: HostnameVerifier = ServerTrust.uncheckedClientVerifier
+
+    internal const val FALLBACK_USER_AGENT = "NuvioPlayer/1.0"
+    internal val UA_REJECTION_CODES = setOf(428, 403)
+    private const val FALLBACK_UA_HOSTS_MAX = 64
+
+    /**
+     * Hosts that rejected a browser (Mozilla) User-Agent with 428/403 and accepted
+     * [FALLBACK_USER_AGENT]. Kept in memory only (never persisted) so later range/segment
+     * requests and MPV loads skip the failing browser-UA attempt. Bounded in size.
+     */
+    private val fallbackUaHosts: MutableSet<String> =
+        Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
+
+    private object FallbackUserAgentTag
+
+    /** True for a request the User-Agent fallback re-sent with [FALLBACK_USER_AGENT]. */
+    internal fun isFallbackUserAgentRequest(request: Request): Boolean =
+        request.tag(FallbackUserAgentTag::class.java) != null
+
+    internal val userAgentFallbackInterceptor: Interceptor = UserAgentFallbackInterceptor()
 
     private val sslContext: SSLContext by lazy {
         SSLContext.getInstance("TLS").apply {
@@ -116,6 +138,7 @@ internal object PlayerPlaybackNetworking {
             .followRedirects(true)
             .followSslRedirects(true)
             .retryOnConnectionFailure(true)
+            .addInterceptor(userAgentFallbackInterceptor)
             .addInterceptor(playbackSslFallbackInterceptor)
             .build()
             .also { ServerTrust.closeConnectionsOnWithdrawal(it.connectionPool) }
@@ -256,6 +279,126 @@ internal object PlayerPlaybackNetworking {
         )
     }
 
+    internal fun isBrowserUserAgent(userAgent: String?): Boolean =
+        userAgent?.trim()?.startsWith("Mozilla/", ignoreCase = true) == true
+
+    internal fun effectiveUserAgent(headers: Map<String, String>): String =
+        headers.entries
+            .firstOrNull { it.key.equals("User-Agent", ignoreCase = true) && it.value.isNotBlank() }
+            ?.value
+            ?.trim()
+            ?: PlayerMediaSourceFactory.DEFAULT_USER_AGENT
+
+    internal fun withFallbackUserAgent(headers: Map<String, String>): Map<String, String> {
+        val updated = LinkedHashMap<String, String>(headers.size + 1)
+        headers.forEach { (key, value) ->
+            if (!key.equals("User-Agent", ignoreCase = true)) {
+                updated[key] = value
+            }
+        }
+        updated["User-Agent"] = FALLBACK_USER_AGENT
+        return updated
+    }
+
+    internal fun shouldRetryWithFallbackUserAgent(
+        httpStatus: Int?,
+        headers: Map<String, String>,
+        alreadyRetried: Boolean
+    ): Boolean = !alreadyRetried &&
+        httpStatus in UA_REJECTION_CODES &&
+        isBrowserUserAgent(effectiveUserAgent(headers))
+
+    internal fun resolvePlaybackHeadersForUrl(
+        url: String,
+        headers: Map<String, String>
+    ): Map<String, String> {
+        if (!isFallbackUserAgentHost(url)) return headers
+        if (!isBrowserUserAgent(effectiveUserAgent(headers))) return headers
+        return withFallbackUserAgent(headers)
+    }
+
+    internal fun isFallbackUserAgentHost(url: String): Boolean {
+        val host = url.toHttpUrlOrNull()?.host?.lowercase(Locale.ROOT) ?: return false
+        return host in fallbackUaHosts
+    }
+
+    internal fun rememberFallbackUserAgentHost(url: String) {
+        val host = url.toHttpUrlOrNull()?.host?.lowercase(Locale.ROOT) ?: return
+        rememberFallbackUserAgentHostName(host)
+    }
+
+    private fun rememberFallbackUserAgentHostName(host: String) {
+        if (isLoopbackHost(host)) return
+        if (fallbackUaHosts.size >= FALLBACK_UA_HOSTS_MAX) fallbackUaHosts.clear()
+        fallbackUaHosts.add(host)
+    }
+
+    private fun isLoopbackHost(host: String): Boolean =
+        host == "localhost" || host == "127.0.0.1" || host == "::1" || host == "[::1]"
+
+    internal fun clearFallbackUserAgentHostsForTest() {
+        fallbackUaHosts.clear()
+    }
+
+    private fun withFallbackUserAgent(request: Request): Request =
+        request.newBuilder()
+            .header("User-Agent", FALLBACK_USER_AGENT)
+            .tag(FallbackUserAgentTag::class.java, FallbackUserAgentTag)
+            .build()
+
+    internal class UserAgentFallbackInterceptor : Interceptor {
+        override fun intercept(chain: Interceptor.Chain): Response {
+            val request = chain.request()
+            val initialUa = request.header("User-Agent")
+            val initialHost = request.url.host.lowercase(Locale.ROOT)
+            if (isBrowserUserAgent(initialUa) && initialHost in fallbackUaHosts) {
+                val cachedResponse = chain.proceed(withFallbackUserAgent(request))
+                if (cachedResponse.code !in UA_REJECTION_CODES) {
+                    return cachedResponse
+                }
+                fallbackUaHosts.remove(initialHost)
+                cachedResponse.close()
+                return chain.proceed(request)
+            }
+
+            val response = chain.proceed(request)
+            val sentUa = initialUa ?: response.networkResponse?.request?.header("User-Agent")
+            if (
+                response.code !in UA_REJECTION_CODES ||
+                !isBrowserUserAgent(sentUa) ||
+                !userAgentRetryApplies(request)
+            ) {
+                return response
+            }
+
+            response.close()
+            val retry = chain.proceed(withFallbackUserAgent(request))
+            if (retry.isSuccessful) {
+                // The host looked up above is the request host, so that is the one remembered.
+                rememberFallbackUserAgentHostName(initialHost)
+            }
+            return retry
+        }
+    }
+
+    /**
+     * A reopen past the start of the file comes from a host that already took the browser User-Agent, and a link
+     * with expiring credentials is refreshed by the expired-link path: a 403 there is the link, not the User-Agent.
+     */
+    internal fun userAgentRetryApplies(request: Request): Boolean {
+        if (rangeStartOf(request.header("Range")) > 0L) return false
+        return !request.url.toString().hasLikelyExpiringPlaybackCredentials()
+    }
+
+    private fun rangeStartOf(range: String?): Long =
+        range?.trim()
+            ?.takeIf { it.startsWith("bytes=", ignoreCase = true) }
+            ?.substring(6)
+            ?.substringBefore('-')
+            ?.trim()
+            ?.toLongOrNull()
+            ?: 0L
+
     /**
      * Hosts that rejected an HTTP/1.1 request with 403 but accepted the same request over HTTP/2.
      * Kept in memory only (never persisted) so later requests to that host skip the failing
@@ -275,7 +418,7 @@ internal object PlayerPlaybackNetworking {
     private class Http2On403Interceptor(private val http2Client: OkHttpClient) : Interceptor {
         override fun intercept(chain: Interceptor.Chain): Response {
             val request = chain.request()
-            if (!request.url.isHttps) return chain.proceed(request)
+            if (!http2RetryApplies(request)) return chain.proceed(request)
             val host = request.url.host
             if (host in http2Hosts) return http2Client.newCall(request).execute()
 
@@ -299,10 +442,16 @@ internal object PlayerPlaybackNetworking {
         }
     }
 
+    /** A User-Agent retry already costs one more request, so it is not doubled over HTTP/2. */
+    internal fun http2RetryApplies(request: Request): Boolean =
+        request.url.isHttps && !isFallbackUserAgentRequest(request)
+
     internal fun withHttp2On403Fallback(http1Client: OkHttpClient): OkHttpClient {
-        // Same client (same interceptors, pool and dispatcher) but allowed to negotiate HTTP/2.
-        // It does not contain the retry interceptor below, so it cannot loop.
+        // Same client (same pool, dispatcher, SSL fallback and network interceptors) but allowed
+        // to negotiate HTTP/2. It does not contain Http2On403Interceptor (so it cannot loop) or
+        // UserAgentFallbackInterceptor (so a UA rejection cannot falsely mark a host as HTTP/2).
         val http2Client = http1Client.newBuilder()
+            .apply { interceptors().removeAll { it is UserAgentFallbackInterceptor } }
             .protocols(listOf(Protocol.HTTP_2, Protocol.HTTP_1_1))
             .build()
         return http1Client.newBuilder()

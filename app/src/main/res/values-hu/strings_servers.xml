@@ -30,7 +30,7 @@
     <string name="servers_username">Felhasználónév</string>
     <string name="servers_password">Jelszó</string>
     <string name="servers_connect">Csatlakozás</string>
-    <string name="servers_connecting">Csatlakozás…</string>
+    <string name="servers_connecting">Csatlakozás...</string>
     <string name="servers_quick_connect">Bejelentkezés kóddal</string>
     <string name="servers_quick_connect_use_password">Inkább jelszóval</string>
     <string name="servers_quick_connect_new_code">Új kód kérése</string>

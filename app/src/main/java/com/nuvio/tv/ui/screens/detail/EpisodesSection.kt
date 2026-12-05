@@ -3,12 +3,15 @@ package com.nuvio.tv.ui.screens.detail
 import com.nuvio.tv.ui.v2.components.GlassRole
 import com.nuvio.tv.ui.v2.components.nuvioGlass
 import com.nuvio.tv.ui.v2.components.nuvioV2Focus
-
+import com.nuvio.tv.core.util.formatRuntimeMinutes
+import com.nuvio.tv.ui.util.RtlKeyUtils
+import com.nuvio.tv.ui.util.isRtlLayout
 import android.view.KeyEvent as AndroidKeyEvent
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.BorderStroke
 import com.nuvio.tv.ui.theme.NuvioPrimitives
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -41,6 +44,7 @@ import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,6 +53,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
@@ -103,6 +108,7 @@ import com.nuvio.tv.R
 import com.nuvio.tv.core.tracking.TrackingMediaReference
 import com.nuvio.tv.domain.model.Meta
 import com.nuvio.tv.domain.model.Video
+import com.nuvio.tv.domain.model.isFlaggedUnavailable
 import com.nuvio.tv.domain.model.EpisodeOptionsOverlayStyle
 import com.nuvio.tv.ui.components.FocusMarqueeText
 import com.nuvio.tv.ui.components.ImdbRatingSourceLabel
@@ -140,6 +146,13 @@ data class SeasonPosterTabsStyle(
     val posters: Map<Int, String?>
 )
 
+/** Display order of the season tabs: regular seasons ascending, specials (season 0) last. */
+internal fun seasonTabOrder(seasons: List<Int>): List<Int> {
+    val regularSeasons = seasons.filter { it > 0 }.sorted()
+    val specials = seasons.filter { it == 0 }
+    return regularSeasons + specials
+}
+
 internal fun resolveSeasonPosters(meta: Meta, seasons: List<Int>): Map<Int, String>? {
     val posters = seasons.mapNotNull { season ->
         val poster = meta.videos.firstNotNullOfOrNull { video ->
@@ -164,13 +177,9 @@ fun SeasonTabs(
     posterStyle: SeasonPosterTabsStyle? = null
 ) {
     // Move season 0 (specials) to the end
-    val sortedSeasons = remember(seasons) {
-        val regularSeasons = seasons.filter { it > 0 }.sorted()
-        val specials = seasons.filter { it == 0 }
-        regularSeasons + specials
-    }
+    val sortedSeasons = remember(seasons) { seasonTabOrder(seasons) }
 
-    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val isRtl = isRtlLayout()
     val initialSeasonIndex = remember(sortedSeasons, selectedSeason) {
         sortedSeasons.indexOf(selectedSeason).coerceAtLeast(0)
     }
@@ -573,7 +582,7 @@ fun EpisodesRow(
     onOpenEpisodeComments: (Video) -> Unit = {},
     showOpenEpisodeComments: Boolean = false,
     onMarkPreviousEpisodesWatched: (Video) -> Unit = {},
-    upFocusRequester: FocusRequester,
+    upFocusRequester: FocusRequester? = null,
     downFocusRequester: FocusRequester? = null,
     episodeFocusRequesters: MutableMap<String, FocusRequester> = mutableMapOf(),
     restoreEpisodeId: String? = null,
@@ -586,7 +595,12 @@ fun EpisodesRow(
     windowResetKey: String? = null,
     showFocusedSynopsis: Boolean = false,
     onSynopsisBlockHeightChanged: (Int) -> Unit = {},
-    ratingMedia: (Video) -> TrackingMediaReference? = { null }
+    ratingMedia: (Video) -> TrackingMediaReference? = { null },
+    /**
+     * Called when the user moves past the row's start (direction = -1) or end (direction = 1).
+     * Return true if a season switch was triggered.
+     */
+    onSeasonEdgeReached: (direction: Int) -> Boolean = { false }
 ) {
     val dedupedEpisodes = remember(episodes) { episodes.distinctBy { it.id } }
     var optionsEpisode by remember { mutableStateOf<Video?>(null) }
@@ -686,6 +700,7 @@ fun EpisodesRow(
         anchorPlaced = true
     }
 
+    val endKey = RtlKeyUtils.endDpadKey(isRtlLayout())
     Column {
         LazyRow(
             modifier = Modifier
@@ -694,6 +709,22 @@ fun EpisodesRow(
                     val native = event.nativeKeyEvent
                     val isHorizontalKey = native.keyCode == AndroidKeyEvent.KEYCODE_DPAD_LEFT ||
                         native.keyCode == AndroidKeyEvent.KEYCODE_DPAD_RIGHT
+                    if (
+                        isHorizontalKey &&
+                        native.action == AndroidKeyEvent.ACTION_DOWN &&
+                        native.repeatCount == 0
+                    ) {
+                        val towardEnd = native.keyCode == endKey
+                        val edgeEpisodeId = if (towardEnd) {
+                            dedupedEpisodes.lastOrNull()?.id
+                        } else {
+                            dedupedEpisodes.firstOrNull()?.id
+                        }
+                        if (edgeEpisodeId != null && focusedSynopsisEpisodeId.value == edgeEpisodeId) {
+                            val direction = if (towardEnd) 1 else -1
+                            if (onSeasonEdgeReached(direction)) return@onPreviewKeyEvent true
+                        }
+                    }
                     if (
                         isHorizontalKey &&
                         native.action == AndroidKeyEvent.ACTION_DOWN &&
@@ -870,7 +901,7 @@ private fun EpisodeCard(
     cardMetrics: EpisodeCardMetrics,
     onClick: () -> Unit,
     onLongPress: () -> Unit,
-    upFocusRequester: FocusRequester,
+    upFocusRequester: FocusRequester? = null,
     downFocusRequester: FocusRequester? = null,
     focusRequester: FocusRequester,
     isFocusEnabled: Boolean = true,
@@ -898,7 +929,7 @@ private fun EpisodeCard(
     // when the running session has covered this exact episode.
     val showRewatchBadge = showCompletedBadge && isMarkedRewatched
     val showNotStartedBadge = !showCompletedBadge && !showProgress
-    val isUnavailable = remember(episode.available) { episode.available == false }
+    val isUnavailable = remember(episode.id, episode.available, episode.released) { episode.isFlaggedUnavailable() }
     val cardBgColor = NuvioTheme.colors.BackgroundCard
     val isFocusedState = remember { mutableStateOf(false) }
     val cardCornerRadius = remember(cardMetrics.cornerRadius, density) {
@@ -1050,20 +1081,30 @@ private fun EpisodeCard(
         }
         .focusProperties {
             canFocus = isFocusEnabled
-            up = upFocusRequester
+            if (upFocusRequester != null) {
+                up = upFocusRequester
+            }
             if (downFocusRequester != null) {
                 down = downFocusRequester
             }
         }
 
     if (isV2) {
+        // The card colour only shows until an opaque still has faded in over it; after that it is fully covered.
+        val stillCovers = remember(thumbnailRequest) { mutableStateOf(false) }
+        val stillScope = rememberCoroutineScope()
         Column(Modifier.width(cardMetrics.cardWidth)) {
             Card(onClick = cardClick,
                 modifier = interactiveModifier.nuvioV2Focus(isFocused, shape),
                 shape = cardShape, colors = cardColors, border = cardBorder, scale = cardScale, glow = cardGlow) {
-                Box(Modifier.fillMaxWidth().height(cardMetrics.cardHeight).clip(shape).background(cardBgColor)) {
+                Box(Modifier.fillMaxWidth().height(cardMetrics.cardHeight).clip(shape)
+                    .drawBehind { if (!stillCovers.value) drawRect(cardBgColor) }) {
                     AsyncImage(thumbnailRequest, episode.title.localizeEpisodeTitle(context),
-                        Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                        Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
+                        onSuccess = {
+                            if (it.result.image.isOpaqueBitmap()) stillScope.launch { delay(EPISODE_STILL_FADE_MS); stillCovers.value = true }
+                        },
+                        onError = { stillCovers.value = false })
                     if (showCompletedBadge) Row(Modifier.align(Alignment.TopEnd).padding(8.dp),
                         horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (showRewatchBadge) RewatchMarker(size = 24.dp, iconSize = 18.dp)
@@ -1535,14 +1576,7 @@ private fun rememberEpisodeCardMetrics(posterCardCornerRadiusDp: Int = 12): Epis
 internal fun v2EpisodeCardHeight(cardWidth: Dp): Dp = cardWidth * 9f / 16f
 
 private fun formatEpisodeRuntime(runtimeMinutes: Int): String {
-    if (runtimeMinutes <= 0) return ""
-    val hours = runtimeMinutes / 60
-    val minutes = runtimeMinutes % 60
-    return when {
-        hours > 0 && minutes > 0 -> "${hours}h ${minutes}m"
-        hours > 0 -> "${hours}h"
-        else -> "${minutes}m"
-    }
+    return formatRuntimeMinutes(runtimeMinutes).orEmpty()
 }
 
 private fun formatEpisodeCardDate(isoDate: String): String {
@@ -1562,3 +1596,8 @@ private fun isSelectKey(keyCode: Int): Boolean {
 private fun episodePendingKey(video: Video): String {
     return "${video.id}:${video.season ?: -1}:${video.episode ?: -1}"
 }
+
+/** Longer than Coil's crossfade, so the card colour is gone only once the still is fully in. */
+private const val EPISODE_STILL_FADE_MS = 400L
+
+private fun coil3.Image.isOpaqueBitmap(): Boolean = (this as? coil3.BitmapImage)?.bitmap?.hasAlpha() == false

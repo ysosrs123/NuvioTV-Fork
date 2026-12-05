@@ -3,6 +3,7 @@ package com.nuvio.tv.core.usenet
 import android.content.Context
 import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.R
+import com.nuvio.tv.core.debrid.DebridStreamFormatter
 import com.nuvio.tv.core.network.NetworkResult
 import com.nuvio.tv.core.plugin.absoluteAnimeEpisodeNumber
 import com.nuvio.tv.core.streams.StreamRankingProfile
@@ -11,7 +12,9 @@ import com.nuvio.tv.core.util.parseRuntimeMinutes
 import com.nuvio.tv.data.local.StreamBadgeSettingsDataStore
 import com.nuvio.tv.data.repository.SimklIdResolver
 import com.nuvio.tv.data.remote.api.TmdbApi
+import com.nuvio.tv.data.remote.api.TmdbDetailsResponse
 import com.nuvio.tv.domain.model.AddonStreams
+import com.nuvio.tv.domain.model.DebridSettings
 import com.nuvio.tv.domain.model.Stream
 import com.nuvio.tv.domain.model.StreamBadge
 import com.nuvio.tv.domain.model.StreamBehaviorHints
@@ -20,6 +23,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.IOException
 import java.security.MessageDigest
 import java.text.DateFormat
+import java.time.LocalDate
+import java.time.ZoneOffset
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Date
@@ -29,7 +34,9 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ChannelResult
 import kotlinx.coroutines.coroutineScope
@@ -74,11 +81,11 @@ class NewznabClient internal constructor(
     storage: NewznabStateStorage,
     /** Counts every request; null in unit tests that do not look. */
     private val stats: UsenetSourceStats? = null,
-    /** The User-Agent of a request ([Boolean]: a film search); settings can change it at any time. */
-    private val agent: (Boolean) -> String = ::automaticUserAgent
+    /** The User-Agent of a request; settings can change it at any time. */
+    private val agent: () -> String = { USENET_USER_AGENT }
 ) {
     @Inject constructor(storage: NewznabStateStorage, settings: UsenetSettings, stats: UsenetSourceStats) :
-        this(storage, stats, { film -> settings.settings.value.searchAgentFor(film) })
+        this(storage, stats, { settings.settings.value.searchAgent })
 
     // API keys are in query strings: use a dedicated client without URL logging,
     // Sentry breadcrumbs or a disk response cache.
@@ -300,8 +307,8 @@ class NewznabClient internal constructor(
     private class IndexerResponse(val code: Int, val headers: Headers, val body: String)
 
     private suspend fun get(url: HttpUrl): IndexerResponse = suspendCancellableCoroutine { continuation ->
-        val call = client.newCall(Request.Builder().url(url).header(USER_AGENT, agent(NewznabProtocol.isFilmSearch(url)))
-            .header("Cache-Control", "no-store").build())
+        val call = client.newCall(Request.Builder().url(url).header(USER_AGENT, agent())
+            .header("Content-Type", "application/xml").header("Accept", "application/xml").build())
         continuation.invokeOnCancellation { call.cancel() }
         call.enqueue(object : Callback {
             override fun onFailure(call: Call, e: IOException) {
@@ -361,16 +368,23 @@ class BuiltInUsenetService @Inject constructor(
     /** Maps an anime catalog's ids when their meta does not; null in unit tests without it. */
     private val simkl: SimklIdResolver? = null,
     /** Whether results show the size badge; null in unit tests, which keep the size in the details. */
-    private val badgeSettings: StreamBadgeSettingsDataStore? = null
+    private val badgeSettings: StreamBadgeSettingsDataStore? = null,
+    /** Names and describes results with the debrid templates when [UsenetSourceConfiguration.useStreamFormatter] is on. */
+    private val formatter: DebridStreamFormatter? = null
 ) {
     /** A translated message; [english], the same wording, where there is no context. */
     private fun text(id: Int, english: String, vararg args: Any): String =
         context?.getString(id, *args) ?: english.format(Locale.ROOT, *args)
 
-    /** [contentId] is the title's own id, its meta's, when known. */
+    /**
+     * [contentId] is the title's own id, its meta's, when known. [debridSettings] holds the stream
+     * formatter's templates; without it results keep their usual text.
+     */
     fun search(config: UsenetSourceConfiguration, type: String, videoId: String,
-        season: Int?, episode: Int?, contentId: String? = null): Flow<BuiltInUsenetResult> = flow {
+        season: Int?, episode: Int?, contentId: String? = null,
+        debridSettings: DebridSettings? = null): Flow<BuiltInUsenetResult> = flow {
         if (!config.ready || type.lowercase() !in BUILT_IN_USENET_TYPES) return@flow
+        val templates = debridSettings?.takeIf { config.useStreamFormatter }
         val series = type.lowercase() != "movie"
         val kind = if (series) ContentKind.SHOW else ContentKind.MOVIE
         val (idSeason, idEpisode) = episodeNumbers(videoId)
@@ -402,37 +416,52 @@ class BuiltInUsenetService @Inject constructor(
         val searchStarted = System.currentTimeMillis()
         coroutineScope {
             // A failed child would cancel this scope; keep lookup failures per indexer.
-            val metadata = async(start = CoroutineStart.LAZY) {
-                try { metadata(request, lookupId, type) }
+            // A series' TMDB id and details, asked for once: its metadata and its seasons' episode counts
+            // read them. Null when its TMDB id could not be looked up.
+            val seriesLookup = if (!series) null else async {
+                val id = try { request.tmdbId ?: tmdb.ensureTmdbId(lookupId, type) }
+                    catch (e: CancellationException) { throw e }
+                    catch (_: Exception) { return@async null }
+                val details = try { id?.toIntOrNull()?.let { tmdbApi.getTvDetails(it, BuildConfig.TMDB_API_KEY).body() } }
+                    catch (e: CancellationException) { throw e }
+                    catch (_: Exception) { null }
+                SeriesLookup(id, details)
+            }
+            // Results are checked against the title's names and year, asked for alongside the indexers.
+            val metadata = async {
+                try { metadata(request, lookupId, type, seriesLookup) }
                 catch (e: CancellationException) { throw e }
                 catch (_: Exception) { null }
             }
-            // A movie's ID results are checked against its names and year, asked for alongside the indexers.
-            if (!series) metadata.start()
+            // A series' metadata, once it came within a few seconds: it tells the series' releases from
+            // another series' of its name. Like the episode counts, the list never waits for it, and is
+            // arranged again when it comes.
+            val seriesFacts = java.util.concurrent.atomic.AtomicReference<UsenetSearchRequest?>(null)
+            val factsLookup = if (!series) null else launch {
+                withTimeoutOrNull(ID_CHECK_WAIT_MS) { metadata.await() }?.let { seriesFacts.set(it) }
+            }
             val releases = mutableListOf<UsenetRelease>()
             val servers = config.providers.filter { it.enabled }.map { it.serverUrl() }
             // Each season's episode count lets season packs, of one season or several, be filtered and
-            // sorted by their size per episode. The show's seasons are asked of TMDB once the first pack
-            // shows up, alongside the indexers, and the list never waits for them: packs count with their
-            // whole size until they come, and the list is arranged again then. Without an answer within
-            // a few seconds nothing changes.
+            // sorted by their size per episode. The show's seasons are read once the first pack shows up,
+            // and the list never waits for them: packs count with their whole size until they come, and
+            // the list is arranged again then. Without an answer within a few seconds nothing changes.
             val seasonEpisodes = java.util.concurrent.atomic.AtomicReference<Map<Int, Int>?>(null)
-            val seasonLookup = if (!series) null else launch(start = CoroutineStart.LAZY) {
+            val seasonLookup = if (seriesLookup == null) null else launch(start = CoroutineStart.LAZY) {
                 val started = System.currentTimeMillis()
                 val counts = withTimeoutOrNull(SEASON_LOOKUP_TIMEOUT_MS) {
-                    try {
-                        (request.tmdbId ?: tmdb.ensureTmdbId(lookupId, type))?.toIntOrNull()?.let { id ->
-                            tmdbApi.getTvDetails(id, BuildConfig.TMDB_API_KEY).body()?.seasons?.mapNotNull {
-                                val number = it.seasonNumber ?: return@mapNotNull null
-                                it.episodeCount?.takeIf { count -> count > 0 }?.let { count -> number to count }
-                            }?.toMap()
-                        }?.takeIf { it.isNotEmpty() }
-                    } catch (e: CancellationException) { throw e }
-                    catch (_: Exception) { null }
+                    seriesLookup.await()?.details?.seasons?.mapNotNull {
+                        val number = it.seasonNumber ?: return@mapNotNull null
+                        it.episodeCount?.takeIf { count -> count > 0 }?.let { count -> number to count }
+                    }?.toMap()?.takeIf { it.isNotEmpty() }
                 }
                 seasonEpisodes.set(counts)
                 runCatching { android.util.Log.i("UsenetSearch", "season episodes=$counts ms=${System.currentTimeMillis() - started}") }
             }
+            // A series' releases its names leave to it, once its metadata is known.
+            fun ofSeries(found: List<UsenetRelease>): List<UsenetRelease> = seriesFacts.get()?.let {
+                NewznabProtocol.withoutNamesakeReleases(it, NewznabProtocol.seriesResultsOf(it, found))
+            } ?: found
             fun seasonCounts(): Map<Int, Int>? = seasonEpisodes.get()
             fun posted(release: UsenetRelease) = release.publishedAt.takeIf { it > 0 }
             // Each release's outcome is looked up once per list, by nzbUrl: the sort compares releases
@@ -447,8 +476,10 @@ class BuiltInUsenetService @Inject constructor(
                 val ranks = outcomes.mapValues { (_, it) ->
                     outcomeRank(it.failed || it.sibling?.blank == true, it.played, config.availableFirst)
                 }
+                // Across indexers: one indexer's release named with a newer series' year tells another's bare names apart.
+                val listed = ofSeries(releases)
                 return NewznabProtocol.arrange(
-                    if (config.hideDuplicates) NewznabProtocol.withoutDuplicates(releases, config, seasonEpisodes = seasonCounts(), series = series) else releases, config,
+                    if (config.hideDuplicates) NewznabProtocol.withoutDuplicates(listed, config, seasonEpisodes = seasonCounts(), series = series) else listed, config,
                     seasonEpisodes = seasonCounts(), series = series) { ranks[it.nzbUrl] ?: 1 }
             }
             val enabled = config.indexers.filter { it.enabled }
@@ -464,9 +495,22 @@ class BuiltInUsenetService @Inject constructor(
                             val canSearchId = NewznabProtocol.searchUrl(indexer, request, caps) != null
                             val search = if (canSearchId) request else metadata.await() ?: error("Metadata unavailable")
                             val fetchLimit = config.fetchAllowance(indexer)
-                            val found = client.search(indexer, search, caps, fetchLimit)
-                                .let { if (canSearchId && !series) confirmed(indexer, it) { metadata.await() } else it }
-                            Result.success(if (found.isEmpty()) askAgain(indexer, search, caps, fetchLimit) { metadata.await() } ?: found else found)
+                            // A series' results, found by ID or by title, are checked as found when its
+                            // metadata is already known, so that results of another series alone are
+                            // asked again by title; a movie's title results were checked by the search,
+                            // which had its year.
+                            val seriesCheck: suspend (List<UsenetRelease>) -> List<UsenetRelease> = {
+                                seriesChecked(indexer, it, seriesFacts.get() ?: metadata.takeIf { m -> m.isCompleted }?.await())
+                            }
+                            val found = client.search(indexer, search, caps, fetchLimit).let {
+                                when {
+                                    series -> seriesCheck(it)
+                                    canSearchId -> confirmed(indexer, it) { metadata.await() }
+                                    else -> it
+                                }
+                            }
+                            Result.success(if (found.isEmpty()) askAgain(indexer, search, caps, fetchLimit,
+                                seriesCheck.takeIf { series }) { metadata.await() } ?: found else found)
                         } catch (e: CancellationException) { throw e }
                         catch (e: Exception) { Result.failure(e) }
                         countSearch(indexer, kind, result)
@@ -487,7 +531,8 @@ class BuiltInUsenetService @Inject constructor(
                             val outcome = outcomes.getValue(it.nzbUrl)
                             it.toStream(config, series, outcome.failed, outcome.played, pack = series && it.packSeasons.isNotEmpty(),
                                 seasonEpisodes = seasonCounts(), sibling = outcome.sibling, searched = searched,
-                                runtimeMinutes = { runtime }, profile = profile, sizeBadge = sizeBadges, servers = servers)
+                                runtimeMinutes = { runtime }, profile = profile, sizeBadge = sizeBadges, servers = servers,
+                                templates = templates)
                         })))
                 }
                 // Like other sources, the list appears whole once every indexer answered, unless one is
@@ -496,12 +541,17 @@ class BuiltInUsenetService @Inject constructor(
                 val wait = if (config.progressiveResults) null else async { delay(COMPLETE_RESULTS_WAIT_MS) }
                 var waiting = wait != null
                 var lookupShown = false
+                var factsShown = false
+                // Whether the series' metadata, now known, takes releases off the list.
+                fun factsChangeList() = ofSeries(releases).size != releases.size
                 while (true) {
                     val event = select<Any> {
                         results.onReceiveCatching { it }
                         if (waiting) wait?.onAwait { WAIT_OVER }
                         // Arranged again once the episode count came, if the list is already shown.
                         if (!lookupShown && seasonLookup?.isActive == true) seasonLookup.onJoin { SEASON_COUNTED }
+                        // And once the series' metadata came, if it takes releases off the shown list.
+                        if (!factsShown && factsLookup?.isActive == true) factsLookup.onJoin { SERIES_KNOWN }
                     }
                     if (event === WAIT_OVER) {
                         log("wait over")
@@ -512,6 +562,11 @@ class BuiltInUsenetService @Inject constructor(
                     if (event === SEASON_COUNTED) {
                         lookupShown = true
                         if (!waiting && seasonEpisodes.get() != null) show()
+                        continue
+                    }
+                    if (event === SERIES_KNOWN) {
+                        factsShown = true
+                        if (!waiting && factsChangeList()) show()
                         continue
                     }
                     @Suppress("UNCHECKED_CAST")
@@ -540,10 +595,17 @@ class BuiltInUsenetService @Inject constructor(
                     seasonLookup.join()
                     if (seasonEpisodes.get() != null) show()
                 }
+                // Likewise the series' metadata, within its few seconds.
+                if (!factsShown && factsLookup?.isActive == true) {
+                    factsLookup.join()
+                    if (factsChangeList()) show()
+                }
                 // A lower priority is searched only when this one listed nothing; after the last, nothing is.
                 if (tier === tiers.last() || arranged(outcomes()).isNotEmpty()) break
             }
             metadata.cancel()
+            seriesLookup?.cancel()
+            factsLookup?.cancel()
             seasonLookup?.cancel()
         }
         UsenetPrepareSteps.noteSearch(System.currentTimeMillis() - searchStarted)
@@ -564,10 +626,11 @@ class BuiltInUsenetService @Inject constructor(
     /**
      * Asks again when a search found nothing: by title after an ID search (some indexers have thin
      * ID coverage), then by the original title, under which foreign releases are often posted.
-     * Each attempt is made only when the ones before it found nothing. Null when none found anything.
+     * Each attempt is made only when the ones before it found nothing, after [check]. Null when none found anything.
      */
     private suspend fun askAgain(indexer: UsenetIndexer, searched: UsenetSearchRequest, caps: NewznabCapabilities,
-        results: Int, metadata: suspend () -> UsenetSearchRequest?): List<UsenetRelease>? {
+        results: Int, check: (suspend (List<UsenetRelease>) -> List<UsenetRelease>)? = null,
+        metadata: suspend () -> UsenetSearchRequest?): List<UsenetRelease>? {
         val url = NewznabProtocol.searchUrl(indexer, searched, caps) ?: return null
         val byTitle = (metadata() ?: return null).copy(imdbId = null, tmdbId = null, tvdbId = null)
         val attempts = listOfNotNull(
@@ -578,7 +641,7 @@ class BuiltInUsenetService @Inject constructor(
         )
         for (attempt in attempts) {
             if (NewznabProtocol.searchUrl(indexer, attempt, caps) == null) continue
-            val found = try { client.search(indexer, attempt, caps, results) }
+            val found = try { client.search(indexer, attempt, caps, results).let { check?.invoke(it) ?: it } }
             catch (e: CancellationException) { throw e }
             catch (e: IndexerCooldownException) { throw e }
             // The first search succeeded; a failed later attempt only means nothing more was found.
@@ -603,23 +666,83 @@ class BuiltInUsenetService @Inject constructor(
         }
     }
 
-    private suspend fun metadata(request: UsenetSearchRequest, videoId: String, type: String): UsenetSearchRequest {
-        val id = request.tmdbId ?: tmdb.ensureTmdbId(videoId, type)
-        val imdb = request.imdbId ?: id?.toIntOrNull()?.let { tmdb.tmdbToImdb(it, type) }
-        val details = if (!request.series) null else try {
-            id?.toIntOrNull()?.let { tmdbApi.getTvDetails(it, BuildConfig.TMDB_API_KEY).body() }
+    /**
+     * A series' releases that their names leave to it rather than to another series of its name,
+     * when its metadata, [series], is known; otherwise all of them.
+     */
+    private fun seriesChecked(indexer: UsenetIndexer, releases: List<UsenetRelease>,
+        series: UsenetSearchRequest?): List<UsenetRelease> {
+        if (releases.isEmpty() || series == null) return releases
+        return NewznabProtocol.seriesResultsOf(series, releases).also { kept ->
+            if (kept.size < releases.size) runCatching {
+                android.util.Log.i("UsenetSearch", "${indexer.name}: ${releases.size - kept.size} results of another series")
+            }
+        }
+    }
+
+    /** The other series of a series' name, and the series' searched episode when they have one to tell it from. */
+    private class Namesakes(val others: List<UsenetNamesake>, val episode: UsenetEpisodeFacts?)
+
+    /**
+     * The other series TMDB gives [title], its own [id] left out; null when TMDB did not answer.
+     * Episode [season]x[episode] of the known ones is looked up with the series' own, briefly:
+     * their air days and names tell whose a release name without a year is.
+     */
+    private suspend fun namesakes(title: String, id: Int?, season: Int?, episode: Int?): Namesakes? = coroutineScope {
+        val found = try {
+            tmdbApi.searchTvNames(BuildConfig.TMDB_API_KEY, title).body()?.results?.filter {
+                it.id != id && (NewznabProtocol.sameName(it.name, title) || NewznabProtocol.sameName(it.originalName, title))
+            }
         } catch (e: CancellationException) { throw e }
-        catch (_: Exception) { null }
+        catch (_: Exception) { null } ?: return@coroutineScope null
+        val known = found.filter { (it.voteCount ?: 0) >= NewznabProtocol.MIN_NAMESAKE_VOTES }
+            .sortedByDescending { it.voteCount ?: 0 }.take(MAX_NAMESAKE_EPISODES).map { it.id }
+        val episodes = if (id == null || season == null || episode == null || known.isEmpty()) emptyMap()
+            else withTimeoutOrNull(NAMESAKE_EPISODE_WAIT_MS) {
+                (known + id).map { show -> async { show to episodeFacts(show, season, episode) } }.awaitAll().toMap()
+            }.orEmpty()
+        Namesakes(found.map {
+            UsenetNamesake(it.firstAirDate?.take(4)?.toIntOrNull(), it.originCountry.orEmpty().toSet(), it.voteCount ?: 0, episodes[it.id])
+        }, episodes[id])
+    }
+
+    /** Episode [season]x[episode] of series [id]; null when it has none or TMDB did not answer. */
+    private suspend fun episodeFacts(id: Int, season: Int, episode: Int): UsenetEpisodeFacts? = try {
+        tmdbApi.getTvSeasonDetails(id, season, BuildConfig.TMDB_API_KEY).body()?.episodes
+            ?.firstOrNull { it.episodeNumber == episode }?.let { found ->
+                val aired = found.airDate?.let { day ->
+                    runCatching { LocalDate.parse(day).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli() }.getOrNull()
+                }
+                UsenetEpisodeFacts(aired, found.name?.takeIf { it.isNotBlank() })
+            }
+    } catch (e: CancellationException) { throw e }
+    catch (_: Exception) { null }
+
+    /** A series' TMDB id, and its details when they came. */
+    private class SeriesLookup(val id: String?, val details: TmdbDetailsResponse?)
+
+    /** [seriesLookup], a series', gives its TMDB id and details; a movie's are looked up here. */
+    private suspend fun metadata(request: UsenetSearchRequest, videoId: String, type: String,
+        seriesLookup: Deferred<SeriesLookup?>?): UsenetSearchRequest = coroutineScope {
+        val lookup = seriesLookup?.await()
+        if (seriesLookup != null && lookup == null) error("TMDB id unavailable")
+        val id = if (lookup != null) lookup.id else request.tmdbId ?: tmdb.ensureTmdbId(videoId, type)
+        val imdb = request.imdbId ?: id?.toIntOrNull()?.let { tmdb.tmdbToImdb(it, type) }
+        val details = lookup?.details
         // A movie comes with its other names, which its ID results are checked against.
         val movie = if (request.series) null else try {
             id?.toIntOrNull()?.let { tmdbApi.getMovieNames(it, BuildConfig.TMDB_API_KEY).body() }
         } catch (e: CancellationException) { throw e }
         catch (_: Exception) { null }
+        val title = movie?.title ?: details?.title ?: details?.name
+        // A series' other series of its name, asked for alongside its TVDB id.
+        val namesakes = if (!request.series || title == null) null else async {
+            namesakes(title, id?.toIntOrNull(), request.season, request.episode)
+        }
         val tvdb = if (!request.series) null else try {
             id?.toIntOrNull()?.let { tmdbApi.getTvExternalIds(it, BuildConfig.TMDB_API_KEY).body()?.tvdbId?.toString() }
         } catch (e: CancellationException) { throw e }
         catch (_: Exception) { null }
-        val title = movie?.title ?: details?.title ?: details?.name
         val original = (movie?.originalTitle ?: details?.originalTitle ?: details?.originalName)
             ?.takeIf { it.isNotBlank() && !it.equals(title, ignoreCase = true) }
         // Unknown unless both lists came: the movie's own titles alone would turn away its foreign releases.
@@ -628,8 +751,13 @@ class BuiltInUsenetService @Inject constructor(
             val translated = names.translations?.translations ?: return@let null
             (alternative.mapNotNull { it.title } + translated.mapNotNull { it.data?.title }).filter { it.isNotBlank() }.distinct()
         }
-        return request.copy(imdbId = imdb, tmdbId = id, tvdbId = tvdb, title = title, originalTitle = original,
-            otherTitles = others, year = (movie?.releaseDate ?: details?.releaseDate ?: details?.firstAirDate)?.take(4)?.toIntOrNull())
+        fun yearOf(date: String?) = date?.take(4)?.toIntOrNull()
+        val namesakesFound = namesakes?.await()
+        request.copy(imdbId = imdb, tmdbId = id, tvdbId = tvdb, title = title, originalTitle = original,
+            otherTitles = others, year = yearOf(movie?.releaseDate ?: details?.releaseDate ?: details?.firstAirDate),
+            seasonYear = yearOf(details?.seasons?.firstOrNull { it.seasonNumber == request.season }?.airDate),
+            lastYear = yearOf(details?.lastAirDate), countries = details?.originCountry.orEmpty().toSet(),
+            namesakes = namesakesFound?.others, votes = details?.voteCount, episodeFacts = namesakesFound?.episode)
     }
 
     /**
@@ -640,7 +768,7 @@ class BuiltInUsenetService @Inject constructor(
     private fun UsenetRelease.toStream(config: UsenetSourceConfiguration, series: Boolean, failed: Boolean = false,
         played: Boolean = false, pack: Boolean = false, seasonEpisodes: Map<Int, Int>? = null, sibling: SiblingOutcome? = null,
         searched: Pair<Int, Int>? = null, runtimeMinutes: () -> Int? = { null }, profile: StreamRankingProfile? = null,
-        sizeBadge: Boolean = false, servers: List<String> = config.servers()): Stream {
+        sizeBadge: Boolean = false, servers: List<String> = config.servers(), templates: DebridSettings? = null): Stream {
         fun gb(bytes: Long) = "%.2f GB".format(Locale.ROOT, bytes / (1024.0 * 1024 * 1024))
         // A pack's size is its seasons', not the episode's that plays: with their episode counts, the
         // size badge shows an episode's share and the details keep the whole size.
@@ -681,8 +809,14 @@ class BuiltInUsenetService @Inject constructor(
         val details = listOfNotNull(labels.audio, UsenetReleaseLabels.languages(labels.languages), sizeLabel, bitrate, age,
             indexerName.takeIf { it.isNotBlank() }, labels.group.takeIf { !config.showReleaseNames })
             .joinToString(" • ")
-        return Stream(name = name, title = title,
-            description = listOfNotNull(title.takeIf { config.showReleaseNames }, details.ifEmpty { null }).joinToString("\n"),
+        // With the stream formatter on, its templates name and describe the result; either keeps the
+        // usual text when its template renders nothing.
+        val formatted = if (templates == null) null else formatter?.let {
+            it.render(templates, UsenetResultValues.of(this, episodeShare, failed, it::languageEmoji, bitrate = bitrate, tier = tier))
+        }
+        return Stream(name = formatted?.first?.ifBlank { null } ?: name, title = title,
+            description = formatted?.second?.ifBlank { null }
+                ?: listOfNotNull(title.takeIf { config.showReleaseNames }, details.ifEmpty { null }).joinToString("\n"),
             url = null, ytId = null, infoHash = null, fileIdx = null, externalUrl = null,
             // The size badge, as other sources show it, and the upload's binge group.
             behaviorHints = usenetHints(bingeGroup(title, series), (episodeShare ?: size).takeIf { it > 0 }),
@@ -778,14 +912,22 @@ class BuiltInUsenetService @Inject constructor(
         const val GROUP_NAME = "Built-in Usenet"
         private val WAIT_OVER = Any()
         private val SEASON_COUNTED = Any()
+        private val SERIES_KNOWN = Any()
         /** How long a search may use for a season's episode count; the list never waits for it. */
         private const val SEASON_LOOKUP_TIMEOUT_MS = 3_000L
         /** How long a search of an anime catalog's id waits for its meta when the details page no longer holds it. */
         private const val META_LOOKUP_TIMEOUT_MS = 5_000L
         /** How long a search of an anime catalog's id waits for Simkl's mapping when its meta gives none. */
         private const val SIMKL_LOOKUP_TIMEOUT_MS = 5_000L
-        /** How long a movie's ID results wait for its metadata before they are listed unchecked. */
+        /**
+         * How long a movie's ID results wait for its metadata before they are listed unchecked, and
+         * how long a series' list may change once its metadata comes.
+         */
         private const val ID_CHECK_WAIT_MS = 3_000L
+        /** How many of a series' namesakes, the best known first, have their episode looked up. */
+        private const val MAX_NAMESAKE_EPISODES = 3
+        /** How long a series' metadata waits for its namesakes' episodes, within [ID_CHECK_WAIT_MS]. */
+        private const val NAMESAKE_EPISODE_WAIT_MS = 1_500L
         /** How long a search waits for every indexer before it shows what came. */
         const val COMPLETE_RESULTS_WAIT_MS = 5_000L
         private const val BLURAY_COLOR = "#0B5ED7"

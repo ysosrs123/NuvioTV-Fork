@@ -43,8 +43,9 @@ object StreamAutoPlaySelector {
     private fun AddonStreams.isServerGroup(): Boolean = streams.any { it.serverTarget != null }
 
     private fun isPlayable(stream: Stream): Boolean {
-        // External URL streams (e.g. error pages, web links) are not playable.
-        if (stream.isExternal()) return false
+        // External URL streams (e.g. error pages, web links) are not playable,
+        // except nuvio:// links, which open a page inside Nuvio.
+        if (stream.isExternal()) return stream.externalUrl?.startsWith("nuvio://", ignoreCase = true) == true
         if (stream.serverTarget != null) return true
         when (stream.debridCacheStatus?.state) {
             StreamDebridCacheState.CHECKING,

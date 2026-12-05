@@ -3,6 +3,8 @@
 package com.nuvio.tv.ui.screens.stream
 
 import com.nuvio.tv.core.util.TtffTrace
+import com.nuvio.tv.ui.util.towardEnd
+import com.nuvio.tv.ui.util.isRtlLayout
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -919,7 +921,7 @@ private fun RightStreamSection(
     runtimeMinutes: Int? = null,
     pluginFooter: (@Composable () -> Unit)? = null
 ) {
-    val isRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    val isRtl = isRtlLayout()
     var enter by remember { mutableStateOf(false) }
     var firstStreamFocusRequestId by remember { mutableStateOf(0) }
     var listHasFocus by remember { mutableStateOf(false) }
@@ -1049,7 +1051,7 @@ private fun RightStreamSection(
             enter = fadeIn(animationSpec = tween(260)) +
                 slideInHorizontally(
                     animationSpec = tween(260),
-                    initialOffsetX = { fullWidth -> (fullWidth * 0.06f).toInt() }
+                    initialOffsetX = { fullWidth -> (fullWidth * 0.06f).toInt().towardEnd(isRtl) }
                 ),
             exit = fadeOut(animationSpec = tween(120))
         ) {
@@ -1286,7 +1288,7 @@ private fun StreamsList(
     runtimeMinutes: Int? = null,
     footer: (@Composable () -> Unit)? = null
 ) {
-    val isRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    val isRtl = isRtlLayout()
     val formatRulesContext = LocalContext.current
     val formatRules by remember { com.nuvio.tv.core.formatcheck.FormatCheckStore.rules(formatRulesContext) }
         .collectAsState(initial = emptyMap())
@@ -1499,6 +1501,11 @@ private fun StreamCard(
     val unknownStreamLabel = stringResource(R.string.stream_unknown)
     val streamName = remember(stream, unknownStreamLabel) { stream.getDisplayNameOrNull() ?: unknownStreamLabel }
     val streamDescription = remember(stream) { stream.getDisplayDescription() }
+    val decimalFileSize = remember(stream, showFileSizeBadges) {
+        showFileSizeBadges && stream.behaviorHints?.videoSize?.let {
+            com.nuvio.tv.core.debrid.StreamTextSizeParser.writesDecimalSize(stream, it)
+        } == true
+    }
     val hasBadges = stream.badges.isNotEmpty() || (showFileSizeBadges && stream.behaviorHints?.videoSize != null) || reserveBadgeSpace
     val cardShape = RoundedCornerShape(NuvioTheme.radii.md)
     val hasGradientFocusRing = NuvioTheme.palette.focusRingGradient.size > 1
@@ -1578,6 +1585,7 @@ private fun StreamCard(
                             badges = stream.badges,
                             fileSizeBytes = stream.behaviorHints?.videoSize,
                             showFileSizeBadge = showFileSizeBadges,
+                            decimalFileSize = decimalFileSize,
                             animate = shouldAnimateBadges,
                             focused = isFocused
                         )
@@ -1658,6 +1666,7 @@ private fun StreamCard(
                             badges = stream.badges,
                             fileSizeBytes = stream.behaviorHints?.videoSize,
                             showFileSizeBadge = showFileSizeBadges,
+                            decimalFileSize = decimalFileSize,
                             animate = shouldAnimateBadges,
                             focused = isFocused,
                             modifier = Modifier.padding(top = NuvioTheme.spacing.xxs)

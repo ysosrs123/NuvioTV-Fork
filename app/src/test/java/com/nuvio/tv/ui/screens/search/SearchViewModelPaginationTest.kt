@@ -10,6 +10,7 @@ import com.nuvio.tv.domain.model.CatalogDescriptor
 import com.nuvio.tv.domain.model.CatalogExtra
 import com.nuvio.tv.domain.model.CatalogRow
 import com.nuvio.tv.domain.model.ContentType
+import com.nuvio.tv.domain.model.DiscoverLocation
 import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.domain.model.PosterShape
 import com.nuvio.tv.domain.repository.AddonRepository
@@ -113,12 +114,28 @@ class SearchViewModelPaginationTest {
         )
     }
 
+    @Test
+    fun `Discover uses the cursor returned by the catalog to load its next page`() = runTest {
+        val repository = RecordingCatalogRepository(returnedPageSize = 50)
+        val viewModel = newViewModel(repository, discoverLocation = DiscoverLocation.IN_SEARCH)
+        runCurrent()
+        viewModel.ensureDiscoverLoaded()
+        advanceUntilIdle()
+
+        viewModel.onEvent(SearchEvent.LoadNextDiscoverResults)
+        advanceUntilIdle()
+
+        assertEquals(listOf(0, 50), repository.skips)
+    }
+
     /** Answers every query, recording what it was asked for and paging indefinitely. */
     private class RecordingCatalogRepository(
-        private val pageDelayMs: Long = 0L
+        private val pageDelayMs: Long = 0L,
+        private val returnedPageSize: Int = 100
     ) : CatalogRepository {
         val queries = mutableListOf<String>()
         override suspend fun clearCaches() = Unit
+        val skips = mutableListOf<Int>()
 
         override fun getCatalog(
             addonBaseUrl: String,
@@ -134,6 +151,7 @@ class SearchViewModelPaginationTest {
             posterScreen: com.nuvio.tv.core.poster.CustomPosterScreen
         ): Flow<NetworkResult<CatalogRow>> = flow {
             val query = extraArgs["search"].orEmpty()
+            skips.add(skip)
             emit(NetworkResult.Loading)
             if (skip > 0) {
                 queries.add(query)
@@ -165,7 +183,7 @@ class SearchViewModelPaginationTest {
                 )
             ),
             hasMore = true,
-            nextSkip = skip + 100,
+            nextSkip = skip + returnedPageSize,
             supportsSkip = true
         )
     }
@@ -179,7 +197,10 @@ class SearchViewModelPaginationTest {
         override suspend fun setAddonEnabled(url: String, enabled: Boolean) = error("unused")
     }
 
-    private fun newViewModel(repository: CatalogRepository): SearchViewModel {
+    private fun newViewModel(
+        repository: CatalogRepository,
+        discoverLocation: DiscoverLocation = DiscoverLocation.OFF
+    ): SearchViewModel {
         val addon = Addon(
             id = ADDON_ID,
             name = "Addon",
@@ -192,7 +213,7 @@ class SearchViewModelPaginationTest {
                     type = ContentType.MOVIE,
                     id = CATALOG_ID,
                     name = CATALOG_ID,
-                    extra = listOf(CatalogExtra(name = "search"))
+                    extra = listOf(CatalogExtra(name = "search"), CatalogExtra(name = "skip"))
                 )
             ),
             types = listOf(ContentType.MOVIE),
@@ -200,7 +221,7 @@ class SearchViewModelPaginationTest {
         )
 
         val layoutPreferences = mockk<LayoutPreferenceDataStore>()
-        every { layoutPreferences.discoverLocation } returns flowOf(com.nuvio.tv.domain.model.DiscoverLocation.OFF)
+        every { layoutPreferences.discoverLocation } returns flowOf(discoverLocation)
         every { layoutPreferences.posterCardWidthDp } returns flowOf(126)
         every { layoutPreferences.posterLabelsEnabled } returns flowOf(true)
         every { layoutPreferences.catalogAddonNameEnabled } returns flowOf(true)

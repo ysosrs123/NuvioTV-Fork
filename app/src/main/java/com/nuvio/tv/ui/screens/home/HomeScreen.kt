@@ -189,7 +189,17 @@ fun HomeScreen(
         }
     }
 
-    val onNavigateToDetailStable = remember(onNavigateToDetail) { onNavigateToDetail }
+    val trailerPool = com.nuvio.tv.core.player.LocalTrailerPlayerPool.current
+    val onNavigateToDetailStable: (String, String, String) -> Unit = remember(onNavigateToDetail, viewModel, trailerPool) {
+        { itemId, itemType, addonBaseUrl ->
+            trailerPool?.offerCarry(
+                itemId = itemId,
+                videoUrl = viewModel.trailerPreviewUrlsState[itemId],
+                audioUrl = viewModel.trailerPreviewAudioUrlsState[itemId]
+            )
+            onNavigateToDetail(itemId, itemType, addonBaseUrl)
+        }
+    }
     val latestContinueWatchingClickAction = androidx.compose.runtime.rememberUpdatedState(uiState.continueWatchingClickAction)
     val onContinueWatchingClickStable = remember(onContinueWatchingClick, onNavigateToDetail) {
         { item: ContinueWatchingItem ->

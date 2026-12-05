@@ -207,4 +207,6 @@
     <string name="usenet_stats_sessions">Sesiuni</string>
     <string name="usenet_stats_sessions_failed">%1$d (%2$d nu s-au deschis)</string>
     <string name="usenet_sources_unreadable">Furnizorii și indexatorii Usenet salvați nu au putut fi citiți pe acest dispozitiv. Introdu-i din nou.</string>
+    <string name="usenet_stream_formatter">Folosește formatarea Debrid</string>
+    <string name="usenet_stream_formatter_description">Afișează fiecare rezultat cu șabloanele din Servicii conectate → Formatare, ca la sursele Debrid, în loc de detaliile lui obișnuite.</string>
 </resources>

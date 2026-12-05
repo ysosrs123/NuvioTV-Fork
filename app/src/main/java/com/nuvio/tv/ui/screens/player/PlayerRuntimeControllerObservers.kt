@@ -312,7 +312,7 @@ internal fun PlayerRuntimeController.filterToVisibleAddonSubtitles(
     subtitles: List<Subtitle>
 ): List<Subtitle> {
     val style = _uiState.value.subtitleStyle
-    if (!style.showOnlyPreferredLanguages) return subtitles
+    if (!style.filtersToPreferredLanguages) return subtitles
 
     val preferredTargets = when (PlayerSubtitleUtils.normalizeLanguageCode(style.preferredLanguage)) {
         "none" -> listOfNotNull(
@@ -335,22 +335,13 @@ internal fun PlayerRuntimeController.filterToVisibleAddonSubtitles(
     }.map { PlayerSubtitleUtils.normalizeLanguageCode(it) }
         .distinct()
 
-    if (preferredTargets.isEmpty()) {
-        return if (
-            style.useForcedSubtitles &&
-            PlayerSubtitleUtils.normalizeLanguageCode(style.preferredLanguage) == "none" &&
-            selectedAudioTrackForSubtitleMatching(_uiState.value) == null
-        ) {
-            subtitles
-        } else {
-            emptyList()
-        }
-    }
+    if (preferredTargets.isEmpty()) return subtitles
 
     return subtitles.filter { subtitle ->
-        preferredTargets.any { target ->
-            PlayerSubtitleUtils.matchesLanguageCode(subtitle.lang, target)
-        }
+        PlayerSubtitleUtils.isUnknownLanguage(subtitle.lang) ||
+            preferredTargets.any { target ->
+                PlayerSubtitleUtils.matchesLanguageCode(subtitle.lang, target)
+            }
     }
 }
 
@@ -396,7 +387,7 @@ internal fun PlayerRuntimeController.observeSubtitleSettings() {
             val settings = snapshot.settings
             val currentState = _uiState.value
             val showOnlyPreferredLanguagesChanged =
-                currentState.subtitleStyle.showOnlyPreferredLanguages != settings.subtitleStyle.showOnlyPreferredLanguages
+                currentState.subtitleStyle.filtersToPreferredLanguages != settings.subtitleStyle.filtersToPreferredLanguages
             val wasRememberingAudioDelayPerDevice = rememberAudioDelayPerDeviceEnabled
             rememberAudioDelayPerDeviceEnabled = settings.rememberAudioDelayPerDevice
             // A ClearKey stream keeps the engine it started on: see ClearKeyMpvPolicy.startEngine.
@@ -578,7 +569,7 @@ internal fun PlayerRuntimeController.observeSubtitleSettings() {
             }
 
             if (showOnlyPreferredLanguagesChanged) {
-                if (settings.subtitleStyle.showOnlyPreferredLanguages) {
+                if (settings.subtitleStyle.filtersToPreferredLanguages) {
                     _uiState.update { state ->
                         val visibleSubtitles = filterToVisibleAddonSubtitles(state.addonSubtitles)
                         state.copy(
@@ -1343,9 +1334,15 @@ internal fun PlayerRuntimeController.maybeScheduleStallWatchdog() {
                         playheadMs = livePlayer.currentPosition,
                         durationMs = livePlayer.duration,
                         stalledForMs = stalledForMs,
+                        isInBackground = isInBackground,
                     )
                 )
             ) {
+                PlayerStallWatchdogPolicy.Decision.ResetTimer -> {
+                    // No self-seek while in the background: the surface may be gone. The timer restarts on return.
+                    lastBufferedPosition = bufferedNow
+                    lastAdvanceAtMs = nowMs
+                }
                 PlayerStallWatchdogPolicy.Decision.KeepWaiting -> {
                     if (!dataAheadWaitLogged &&
                         stalledForMs >= PlayerRuntimeController.STALL_WATCHDOG_THRESHOLD_MS

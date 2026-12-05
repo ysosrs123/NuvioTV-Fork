@@ -29,6 +29,8 @@ internal fun PlayerRuntimeController.releasePlayer(
         playbackRecoveryGate.cancel(resetIdentity = flushPlaybackState)
     }
     if (flushPlaybackState) cancelStreamFallback()
+    passthroughReturnCheckJob?.cancel()
+    passthroughReturnCheckJob = null
     logScrobbleDiagnostic("release_player", "flushPlaybackState=$flushPlaybackState")
 
     // Preserve current subtitle selection across any rebuild. When the user explicitly
@@ -96,7 +98,11 @@ internal fun PlayerRuntimeController.releasePlayer(
     timing.measure("afr") { cancelAfrPreflight() }
     hideStreamSourceIndicatorJob?.cancel()
     hideStreamSourceIndicatorJob = null
-    timing.measure("ui") { _uiState.update { it.copy(showStreamSourceIndicator = false) } }
+    timing.measure("ui") {
+        _uiState.update {
+            it.copy(showStreamSourceIndicator = false, isExoBufferingWithPlayIntent = false)
+        }
+    }
     hidePlayerEngineSwitchInfoJob?.cancel()
     hideSubtitleDelayOverlayJob?.cancel()
     subtitleAutoSyncLoadJob?.cancel()

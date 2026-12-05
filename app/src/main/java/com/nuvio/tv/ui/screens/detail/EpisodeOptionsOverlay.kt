@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.screens.detail
 
+import com.nuvio.tv.ui.util.towardEnd
+import com.nuvio.tv.ui.util.isRtlLayout
 import android.content.Context
 import android.view.KeyEvent as AndroidKeyEvent
 import androidx.compose.animation.AnimatedContent
@@ -56,7 +58,6 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
@@ -66,7 +67,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -194,7 +194,7 @@ internal fun EpisodeOptionsOverlay(
     val elevatedColor = NuvioTheme.colors.BackgroundElevated
     val textColor = NuvioTheme.colors.TextPrimary
     val mutedTextColor = textColor.copy(alpha = 0.72f)
-    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val isRtl = isRtlLayout()
     val primaryFocusRequester = remember { FocusRequester() }
     val detailsFocusRequester = remember { FocusRequester() }
     val detailsScrollState = rememberScrollState()
@@ -536,8 +536,8 @@ internal fun EpisodeOptionsOverlay(
                         transitionSpec = {
                             val forward = targetState
                             val motion = spring<IntOffset>(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow)
-                            (slideInHorizontally(motion) { if (forward) it / 3 else -it / 3 } + fadeIn(tween(180))) togetherWith
-                                (slideOutHorizontally(motion) { if (forward) -it / 3 else it / 3 } + fadeOut(tween(120))) using
+                            (slideInHorizontally(motion) { (if (forward) it / 3 else -it / 3).towardEnd(isRtl) } + fadeIn(tween(180))) togetherWith
+                                (slideOutHorizontally(motion) { (if (forward) -it / 3 else it / 3).towardEnd(isRtl) } + fadeOut(tween(120))) using
                                 SizeTransform(clip = false)
                         },
                         contentAlignment = Alignment.Center,

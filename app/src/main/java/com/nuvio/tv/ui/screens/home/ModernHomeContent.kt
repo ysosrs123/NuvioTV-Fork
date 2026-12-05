@@ -860,7 +860,7 @@ fun ModernHomeContent(
                     // come from the settled item; a row fallback can belong to another title.
                     val artSource = enrichedItem ?: heroCarouselItem?.metaPreview
                     val artwork = landscapeHeroArtwork(
-                        owner = heroCarouselItem?.key,
+                        owner = heroCarouselItem?.heroOwnerKey(),
                         poster = artSource?.poster ?: resolvedHero?.poster,
                         background = artSource?.background ?: resolvedHero?.backdrop,
                         landscape = artSource?.landscapePoster,
@@ -1086,10 +1086,12 @@ fun ModernHomeContent(
             val heroTrailerFirstFrameRenderedUpdated by rememberUpdatedState(heroTrailerFirstFrameRendered)
 
             val latestShouldPlayCollectionHeroVideoState = rememberUpdatedState(shouldPlayCollectionHeroVideoState)
+            val latestCollectionHeroVideoPlaybackKey = rememberUpdatedState(collectionHeroVideoPlaybackKey)
             val onTrailerEndedLambda = remember {
                 {
-                    if (latestShouldPlayCollectionHeroVideoState.value.value && collectionHeroVideoPlaybackKey != null) {
-                        endedCollectionHeroVideoPlaybackKey = collectionHeroVideoPlaybackKey
+                    val collectionKey = latestCollectionHeroVideoPlaybackKey.value
+                    if (latestShouldPlayCollectionHeroVideoState.value.value && collectionKey != null) {
+                        endedCollectionHeroVideoPlaybackKey = collectionKey
                     } else {
                         expandedCatalogFocusKey.value = null
                     }
@@ -1271,6 +1273,7 @@ fun ModernHomeContent(
                 continueWatchingCardWidth = continueWatchingCardWidth,
                 continueWatchingCardHeight = continueWatchingCardHeight,
                 blurUnwatchedEpisodes = uiState.blurUnwatchedEpisodes,
+                blurComingUpEpisodes = uiState.blurComingUpEpisodes,
                 useEpisodeThumbnails = uiState.useEpisodeThumbnailsInCw,
                 continueWatchingCardStyle = continueWatchingStyle,
                 continueWatchingCornerRadius = uiState.posterCardCornerRadiusDp.dp,

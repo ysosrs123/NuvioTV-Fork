@@ -766,6 +766,7 @@ class PlayerRuntimeController(
     internal val seekSettle = SeekSettle()
     internal var seekSettleJob: Job? = null
 
+    @Volatile
     internal var isInBackground: Boolean = false
 
     /** True after the system or the TV paused playback through the media session, until play is pressed again. */
@@ -923,6 +924,8 @@ class PlayerRuntimeController(
     internal var mpvActivePlaylistEntryId: Long? = null
     internal var mpvLastFileError: String? = null
     internal var mpvErrorRecoveryArmed: Boolean = false
+    internal var mpvFallbackUserAgentRetried: Boolean = false
+    internal var mpvLastRequestedStartPositionMs: Long = 0L
     internal var mpvStableProgressResetJob: Job? = null
     @Volatile internal var mpvLastErrorLogLine: String? = null
     internal var mpvLastHttpErrorAtMs: Long = 0L

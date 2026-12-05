@@ -421,7 +421,7 @@
     <string name="about_title">אודות</string>
     <string name="about_subtitle">מידע על האפליקציה, עדכונים וקישורים משפטיים</string>
     <string name="about_made_with_love">מבוסס על העבודה הנהדרת של Tapframe וחברים ❤️ · Nuvio Arc מאת ysosrs123</string>
-    <string name="about_version">גרסה ‎%1$s</string>
+    <string name="about_version">גרסה &#x200E;%1$s</string>
     <string name="about_update_banner_title">באנר עדכון אוטומטי</string>
     <string name="about_update_banner_subtitle">הצגת באנר כאשר גרסה חדשה זמינה</string>
     <string name="about_update_auto_install_title">התקנת עדכונים אוטומטית</string>
@@ -786,7 +786,7 @@
     <string name="playback_loading_overlay_sub">הצגת מסך טעינה עד להופעת הפריים הראשון.</string>
     <string name="playback_pause_overlay">שכבת השהיה</string>
     <string name="playback_pause_overlay_sub">הצגת פרטי הכותרת לאחר 5 שניות של השהיה (Pause).</string>
-    <string name="playback_show_clock_sub">הצגת שעה נוכחית ושעת סיום כשהפקדים גלויים.</string>
+    <string name="playback_show_clock_sub">הצגת שעה נוכחית ושעת סיום כשהפקדים גלויים, ושעון במסך ההשהיה.</string>
     <string name="playback_osd_clock">שעון</string>
     <string name="playback_skip_intro">דילוג על ההקדמה</string>
     <string name="playback_skip_intro_sub">שימוש ב-introdb.app לזיהוי הקדמות ותקצירים.</string>
@@ -912,7 +912,7 @@
     <string name="audio_dv5_to_dv81_title">המרת DV5 ל-DV8.1</string>
     <string name="audio_dv5_to_dv81_sub">משכתב מטא-דאטה של Profile 5 כ-Profile 8.1. רק למכשירים ללא מפענח DV5 מובנה. הצבעים עלולים להיות שגויים.</string>
     <string name="audio_strip_hdr10plus_title">הסרת מטא-דאטה של HDR10+</string>
-    <string name="audio_strip_hdr10plus_sub">הסרת מטא-דאטה דינמי של HDR10+ מהזרמים. כשגם \"המרה ל-DV8.1\" פעיל, ההסרה מתבצעת אחרי ההמרה.</string>
+    <string name="audio_strip_hdr10plus_sub">הסרת מטא-דאטה דינמי של HDR10+&#x200E; מהזרמים. כשגם \"המרה ל-DV8.1\" פעיל, ההסרה מתבצעת אחרי ההמרה.</string>
     <string name="audio_dv7_preserve_mapping_title">שמירה על מיפוי DV (מ-DV7 ל-DV8.1)</string>
     <string name="audio_dv7_preserve_mapping_sub">מבקש מ-libdovi לשמר את המיפוי, אבל הוא לא יכול בגרסה הזו, ולכן ההפעלה משתמשת בהמרת 8.1 הרגילה והמיפוי לא נשמר.</string>
     <string name="dv7_libdovi_mode_caption">מצב המרה (נבחר אוטומטית, מומלץ לא לשנות אלא אם הונחית לכך). \"ללא\" משתמש במצב האוטומטי. פעיל רק כאשר טיפול ב-DV7 מוגדר ל\"המרה ל-DV8.1\".</string>
@@ -1507,7 +1507,7 @@
     <string name="settings_stream_size_badges_title">תגי גודל</string>
     <string name="settings_stream_size_badges_description">הצגת תגי גודל קובץ בתוצאות מקור ובפאנלי מקור בנגן.</string>
     <string name="settings_stream_badges_in_player_title">הצגה בנגן</string>
-    <string name="settings_stream_badges_in_player_description">הצגת תגים לווידאו ולשמע המתנגנים מתחת לכותרת בנגן. משתמש בתגים של Arc, או בחבילת התגים שלך אם היא תואמת טקסט רגיל, כמו 2160p או Atmos.</string>
+    <string name="settings_stream_badges_in_player_description">הצגת תגים בנגן: מתחת לכותרת עבור מה שמתנגן, ובמקורות שאפשר לעבור אליהם. מתחת לכותרת Arc משתמש בתגים שלו, או בחבילת התגים שלך אם היא תואמת טקסט פשוט, כמו 2160p או Atmos.</string>
     <string name="settings_stream_player_badges_title">תגי נגן</string>
     <string name="settings_stream_player_badges_description">בחירת חבילת התגים שבה הנגן משתמש.</string>
     <string name="settings_stream_player_badges_same">זהה לתגי המקור</string>
@@ -1901,9 +1901,9 @@
     <string name="settings_p2p_cache_size_title">גודל מטמון טורנט</string>
     <string name="settings_p2p_cache_size_description">נתוני טורנט שהורדו נשמרים במכשיר זה להפעלה חוזרת מהירה יותר</string>
     <string name="settings_p2p_cache_none">ללא מטמון קבוע</string>
-    <string name="settings_p2p_cache_2_gb">‎2 GB</string>
-    <string name="settings_p2p_cache_5_gb">‎5 GB</string>
-    <string name="settings_p2p_cache_10_gb">‎10 GB</string>
+    <string name="settings_p2p_cache_2_gb">&#x200E;2 GB</string>
+    <string name="settings_p2p_cache_5_gb">&#x200E;5 GB</string>
+    <string name="settings_p2p_cache_10_gb">&#x200E;10 GB</string>
     <string name="settings_p2p_clear_cache_title">ניקוי מטמון טורנט</string>
     <string name="settings_p2p_clear_cache_usage">%1$s בשימוש כרגע</string>
     <string name="settings_p2p_clear_cache_usage_pending">השימוש נמדד לאחר הפעלת P2P; ניתן לבחור כדי לנקות נתוני טורנט שמורים במטמון</string>
@@ -2038,13 +2038,13 @@
     <string name="audio_dialog_tab_tracks">שמע</string>
     <string name="audio_dialog_tab_mix">מיקס</string>
     <string name="audio_delay_label">השהיית שמע</string>
-    <string name="audio_delay_range">טווח: ‎%1$.2f שנ׳ עד ‎%2$.2f שנ׳</string>
+    <string name="audio_delay_range">טווח: &#x200E;%1$.2f שנ׳ עד &#x200E;%2$.2f שנ׳</string>
     <string name="audio_mix_label">הגברה (PCM)</string>
     <string name="audio_mix_value_db">%1$d dB</string>
     <string name="audio_mix_persist_on">שמירה בין הפעלות: פועל</string>
     <string name="audio_mix_persist_off">שמירה בין הפעלות: כבוי</string>
-    <string name="audio_mix_range">טווח: ‎%1$d dB עד ‎%2$d dB</string>
-    <string name="audio_mix_range_saved">טווח: ‎%1$d dB עד ‎%2$d dB (שמור)</string>
+    <string name="audio_mix_range">טווח: &#x200E;%1$d dB עד &#x200E;%2$d dB</string>
+    <string name="audio_mix_range_saved">טווח: &#x200E;%1$d dB עד &#x200E;%2$d dB (שמור)</string>
     <string name="audio_mix_unavailable">לא זמין במעבר שמע - ההגברה חלה רק על שמע שפוענח ל-PCM</string>
     <string name="audio_center_mix_label">Downmix: רמת מיקס מרכזי</string>
     <string name="audio_center_mix_value_db">%1$d dB</string>
@@ -2056,7 +2056,6 @@
     <string name="subtitle_dialog_title">כתוביות</string>
     <string name="subtitle_no_builtin">אין כתוביות מובנות זמינות</string>
     <string name="subtitle_loading_addon">הכתוביות מהתוספים נטענות…</string>
-    <string name="subtitle_no_addon">אין כתוביות תוסף זמינות</string>
     <string name="subtitle_text_color">צבע טקסט</string>
     <string name="subtitle_outline_color">צבע קו מתאר</string>
     <string name="subtitle_reset_defaults">איפוס לברירות מחדל</string>
@@ -3352,14 +3351,14 @@
     <string name="playback_buffer_after_rebuffer_sub">כמה תוכן לאגור אחרי שההפעלה נעצרת בגלל טעינה. ערכים גבוהים יותר מפחיתים הפסקות חוזרות.</string>
     <string name="playback_buffer_back">זיכרון לחזרה אחורה</string>
     <string name="playback_buffer_back_sub">כמה מהתוכן שכבר נצפה נשמר בזיכרון, כדי לאפשר חזרה אחורה בלי לחכות לטעינה מחדש. ניתן להגדיר ל-0 כדי להשבית ולחסוך בזיכרון.</string>
-    <string name="playback_buffer_back_reserve">נשמרים כ-‎%1$d MB מעל למאגר היעד. הגדלת משך המאגר המקסימלי מקטינה זאת בלי לאבד זמן מאגר אחורי.</string>
+    <string name="playback_buffer_back_reserve">נשמרים כ-&#x200E;%1$d MB מעל למאגר היעד. הגדלת משך המאגר המקסימלי מקטינה זאת בלי לאבד זמן מאגר אחורי.</string>
     <string name="playback_buffer_managed">ניהול זיכרון אוטומטי</string>
     <string name="playback_buffer_managed_sub">האפליקציה בוחרת בעצמה כמה זיכרון להשתמש כדי לא לפגוע במכשיר. כדאי לכבות רק כדי לקבוע ידנית את כמות הזיכרון (לא מומלץ למשתמשים רגילים).</string>
     <string name="playback_buffer_target">כמות זיכרון לטעינה מראש</string>
     <string name="playback_buffer_target_sub">כמה זיכרון מותר לאפליקציה להשתמש כדי לטעון תוכן מראש.</string>
     <string name="playback_buffer_target_managed_hint">מנוהל על ידי תקציב הזיכרון של המכשיר. יש לכבות את תקציב הזיכרון המנוהל כדי להגדיר זאת.</string>
-    <string name="playback_buffer_target_warning">אזהרה: מעל למגבלת הבטיחות של המכשיר (‎%1$d MB). האפליקציה עלולה לקרוס במהלך ההפעלה.</string>
-    <string name="playback_buffer_target_danger_warning">סכנה: מעל למגבלת האזהרה (‎%1$d MB). סיכון גבוה לקריסה.</string>
+    <string name="playback_buffer_target_warning">אזהרה: מעל למגבלת הבטיחות של המכשיר (&#x200E;%1$d MB). האפליקציה עלולה לקרוס במהלך ההפעלה.</string>
+    <string name="playback_buffer_target_danger_warning">סכנה: מעל למגבלת האזהרה (&#x200E;%1$d MB). סיכון גבוה לקריסה.</string>
     <string name="playback_buffer_allow_large">אפשור זיכרון גדול יותר</string>
     <string name="playback_buffer_allow_large_sub">הסרת ההגבלה הרגילה. עלול לגרום לקריסת האפליקציה במכשירים עם מעט זיכרון.</string>
     <string name="playback_cache_header">מטמון דיסק</string>
@@ -3444,7 +3443,7 @@
     <string name="unit_speed_mb_s">%1$s MB/s</string>
 
     <!-- Misc fallbacks -->
-    <string name="playback_estimated_memory_usage">שימוש משוער בזיכרון: ‎%1$d / %2$d MB</string>
+    <string name="playback_estimated_memory_usage">שימוש משוער בזיכרון: &#x200E;%1$d / %2$d MB</string>
     <string name="profile_default_name">פרופיל %1$d</string>
     <string name="detail_tmdb_fallback_title">TMDB %1$d</string>
     <string name="collections_editor_tmdb_collection_fallback">אוסף TMDB %1$d</string>
@@ -3579,6 +3578,15 @@
     <string name="party_join_title">הצטרפות עם קוד</string>
     <string name="party_experimental">ניסיוני</string>
     <string name="party_now_watching">צופים עכשיו: %1$s</string>
+    <string name="sub_show_only_preferred_languages_needs_language">בחרו קודם שפת כתוביות מועדפת או משנית</string>
+    <string name="debrid_format_server_results">שימוש עבור שרתי מדיה</string>
+    <string name="debrid_format_server_results_description">הצגת תוצאות משרתי מדיה עם התבניות האלה במקום הפרטים הרגילים שלהן.</string>
+    <string name="subtitle_no_subtitles_found">לא נמצאו כתוביות</string>
+    <string name="update_optimized_install_title">האפליקציה נסגרת במהלך העדכון הזה</string>
+    <string name="update_optimized_install_message">כשהתקנה מותאמת מופעלת, האפליקציה נסגרת בזמן ש-Android מתקין ומבצע אופטימיזציה לעדכון, ולא ניתן לפתוח אותה עד שהתהליך מסתיים. זה יכול לקחת כדקה. זה תקין: המתינו ואז פתחו את האפליקציה מחדש.</string>
+    <string name="update_optimized_install_message_reopens">כשהתקנה מותאמת מופעלת, האפליקציה נסגרת בזמן ש-Android מתקין ומבצע אופטימיזציה לעדכון, ולא ניתן לפתוח אותה עד שהתהליך מסתיים. זה יכול לקחת כדקה. זה תקין: האפליקציה נפתחת מחדש מעצמה בסיום.</string>
+    <string name="update_use_system_installer">שימוש במתקין של Android ללא אופטימיזציה</string>
+    <string name="web_debrid_preset_detailed">הגדרה מוכנה מפורטת</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="one">נותר %d</item>
@@ -3664,7 +3672,7 @@
     <string name="playback_afr_closed">סגור</string>
     <string name="audio_tunneled_sub_prefer_app">לא זמין כאשר \"איך לנגן את הקול\" מוגדר ל-\"העדפת מפענחי אפליקציה\"</string>
     <string name="audio_use_system_passthrough">מעבר שמע דרך המערכת</string>
-    <string name="audio_use_system_passthrough_sub">שולח TrueHD ו-DTS-HD למקלט דרך Android (נתיב המערכת) במקום דרך Nuvio Arc (נתיב IEC). בהתאם למכשיר ולהגדרות השמע, זה עלול להגביל את DTS-HD ו-DTS:X ל-DTS רגיל או להשאיר אותם ללא שמע. השתמשו בזה רק אם פורמטים ללא אובדן גורמים לרעש, לסטייה או להיעדר שמע.</string>
+    <string name="audio_use_system_passthrough_sub">שולח TrueHD, DTS-HD ו-DTS למקלט דרך Android (נתיב המערכת) במקום דרך Nuvio Arc (נתיב IEC). בהתאם למכשיר ולהגדרות השמע, זה עלול להגביל את DTS-HD ו-DTS:X ל-DTS רגיל או להשאיר אותם ללא שמע. השתמשו בזה רק אם פורמטים ללא אובדן גורמים לרעש, לסטייה או להיעדר שמע.</string>
     <string name="audio_dtshd_tv_passthrough">העברת DTS-HD ו-DTS:X</string>
     <string name="audio_dtshd_tv_passthrough_sub">בחרו העברה דרך הטלוויזיה אם מקרן הקול מציג DTS רגיל או לא מנגן כלום בסרטי DTS-HD או DTS:X.</string>
     <string name="audio_dtshd_tv_passthrough_standard">רגיל</string>
@@ -3682,7 +3690,7 @@
     <string name="audio_surround_mode_manual">ידני</string>
     <string name="audio_surround_mode_manual_desc">בחירה לכל פורמט אם מערכת השמע יכולה לפענח אותו. מתאים כשהדיווח האוטומטי שגוי.</string>
     <string name="audio_surround_tv_arc_soundbar">השמע עובר דרך הטלוויזיה אל מקרן קול (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">במצב אוטומטי נשלחים כ-Dolby Digital 5.1 פורמטים שמקרן הקול אינו תומך בהם, ושמע מפוענח אחר כסטריאו. Dolby Digital ו-Dolby Digital Plus עוברים ללא שינוי.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">פורמטים שמקרן הקול אינו תומך בהם נשלחים כ-Dolby Digital 5.1, ושמע מפוענח אחר כסטריאו. Dolby Digital ו-Dolby Digital Plus עוברים ללא שינוי.</string>
     <string name="audio_surround_allow_ac3">מקלט תומך Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">כבוי מפענח AC-3 ל-PCM באפליקציה. לכבות רק אם המקלט או הטלוויזיה אינם מפענחים AC-3.</string>
     <string name="audio_surround_allow_eac3">מקלט תומך Dolby Digital Plus (E-AC-3)</string>
@@ -4488,6 +4496,7 @@
     <string name="format_check_note_hdr10_plus">ההגדרות שלך מסירות נתוני HDR10+.</string>
     <string name="autosync_toast_no_fit">הסנכרון נכשל: הכתוביות האלה אינן תואמות לגרסה הזו של הסרטון.</string>
     <string name="player_dts_hd_decoding_notice">פלט DTS-HD ללא אובדן הפסיק לעבוד, ולכן Nuvio Arc מפענח בעצמו את השמע של הכותר הזה.</string>
+    <string name="player_sound_return_notice">הצליל הפסיק לעבוד, ולכן Nuvio Arc מחזיר אותו ומפענח אותו בעצמו עבור הכותר הזה.</string>
     <string name="addon_health_debrid">Debrid</string>
     <string name="addon_health_metadata">מטא-דאטה</string>
     <string name="addon_health_ok">תקין</string>

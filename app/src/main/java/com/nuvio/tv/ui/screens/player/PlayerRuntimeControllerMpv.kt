@@ -2,6 +2,7 @@ package com.nuvio.tv.ui.screens.player
 
 import android.util.Log
 import androidx.media3.exoplayer.SeekParameters
+import com.nuvio.tv.core.player.BufferSizing
 import com.nuvio.tv.core.util.TtffTrace
 import com.nuvio.tv.data.local.InternalPlayerEngine
 import kotlinx.coroutines.CancellationException
@@ -23,6 +24,20 @@ internal fun PlayerRuntimeController.attachMpvView(view: NuvioMpvSurfaceView?) {
 
     if (view == null) return
     startMpvOnAttachedView(view)
+}
+
+/** The ExoPlayer buffer's small-box sizing, for MPV's demuxer cache. */
+private fun PlayerRuntimeController.mpvDemuxerCache(url: String): BufferSizing.MpvCache {
+    val totalMem = NuvioExoPlayerPerformanceHelper.getDevicePhysicalRamBytes(context)
+    if (!BufferSizing.mpvCacheFollowsBox(totalMem, bufferSizeAutomaticSetting)) return BufferSizing.MPV_CACHE_DEFAULT
+    val bitrate = fileBitrateBeforeBuild(url)
+    val fourKInAppMemory = BufferSizing.looksFourK(bitrate, currentFilename, streamName, currentStreamDescription) &&
+        com.nuvio.tv.core.player.thumbnail.VideoPoolReader.read() == null
+    val cache = BufferSizing.mpvCacheFor(
+        totalMem, bufferSizeAutomaticSetting, BufferSizing.readForSizing(context), bitrate, fourKInAppMemory
+    )
+    Log.i(PlayerRuntimeController.TAG, "MPV demuxer cache ${cache.describe()} fourK=$fourKInAppMemory")
+    return cache
 }
 
 private fun PlayerRuntimeController.startMpvOnAttachedView(view: NuvioMpvSurfaceView) {
@@ -49,7 +64,14 @@ private fun PlayerRuntimeController.startMpvOnAttachedView(view: NuvioMpvSurface
         applyMpvDirectDecodeMode(view)
         registerMpvEventRelay(view)
         view.applyClearKeys(currentClearKeys)
-        view.setMedia(currentStreamUrl, currentHeaders)
+        // Sized again on every attach: a film still loaded takes the size for what is free now.
+        val cache = mpvDemuxerCache(currentStreamUrl)
+        view.applyDemuxerCache(cache)
+        val effectiveHeaders = PlayerPlaybackNetworking.resolvePlaybackHeadersForUrl(currentStreamUrl, currentHeaders)
+        currentHeaders = effectiveHeaders
+        mpvLastRequestedStartPositionMs = 0L
+        view.setMedia(currentStreamUrl, effectiveHeaders)
+        com.nuvio.tv.core.player.PlaybackMemoryFacts.onMpvStarted(mpvHardwareDecodeModeSetting.name.lowercase(), cache)
         val playerInitLine =
             "PLAYER_INIT: engine=MPV host=${currentStreamUrl.safeMpvTraceHost()} " +
                 "playbackSpeed=${_uiState.value.playbackSpeed} surface=attached"
@@ -71,7 +93,7 @@ private fun PlayerRuntimeController.startMpvOnAttachedView(view: NuvioMpvSurface
         view.applyBluetoothAudioRoute(currentAudioOutputRoute?.isBluetooth == true)
         view.setAudioDelayMs(_uiState.value.audioDelayMs)
         view.applyAspectMode(_uiState.value.aspectMode)
-        view.setPaused(streamFallbackResumePosition != null && userPausedManually)
+        view.setPaused(isInBackground || userPausedManually)
         applyPendingMpvSeekIfNeeded(view)
         installMpvMediaSession()
         hasRenderedFirstFrame = false
@@ -192,8 +214,13 @@ private fun PlayerRuntimeController.startMpvPlayback(
             ?: (_uiState.value.pendingSeekPosition?.coerceAtLeast(0L) ?: 0L)
         playbackAnalyticsDiagnostics.setStartupStartPosition(initialResumePosition)
         view.applyClearKeys(currentClearKeys)
-        view.setMedia(url, headers, initialResumePosition)
-        com.nuvio.tv.core.player.PlaybackMemoryFacts.onMpvStarted(mpvHardwareDecodeModeSetting.name.lowercase())
+        val cache = mpvDemuxerCache(url)
+        view.applyDemuxerCache(cache)
+        val effectiveHeaders = PlayerPlaybackNetworking.resolvePlaybackHeadersForUrl(url, headers)
+        currentHeaders = effectiveHeaders
+        mpvLastRequestedStartPositionMs = initialResumePosition.coerceAtLeast(0L)
+        view.setMedia(url, effectiveHeaders, initialResumePosition)
+        com.nuvio.tv.core.player.PlaybackMemoryFacts.onMpvStarted(mpvHardwareDecodeModeSetting.name.lowercase(), cache)
         val playerInitLine =
             "PLAYER_INIT: engine=MPV host=${url.safeMpvTraceHost()} " +
                 "playbackSpeed=${_uiState.value.playbackSpeed} resumePositionMs=$initialResumePosition"
@@ -220,7 +247,7 @@ private fun PlayerRuntimeController.startMpvPlayback(
         view.applyBluetoothAudioRoute(currentAudioOutputRoute?.isBluetooth == true)
         view.setAudioDelayMs(_uiState.value.audioDelayMs)
         view.applyAspectMode(_uiState.value.aspectMode)
-        view.setPaused(streamFallbackResumePosition != null && userPausedManually)
+        view.setPaused(isInBackground || userPausedManually)
         applyPendingMpvSeekIfNeeded(view)
         installMpvMediaSession()
 
@@ -346,7 +373,12 @@ private fun PlayerRuntimeController.failMpvStartBehindHungRelease(allowEngineFai
     )
     playbackAnalyticsDiagnostics.recordRawEventLine("MPV_RELEASE_HUNG: waitedMs=$waitedMs workerBusy=$workerBusy")
     val explanation = context.getString(com.nuvio.tv.R.string.player_error_mpv_playback_failed)
-    if (maybeAutoSwitchInternalPlayerOnStartupError(detailedError = explanation, allowEngineFailover = allowEngineFailover)) return
+    if (maybeAutoSwitchInternalPlayerOnStartupError(
+            detailedError = explanation,
+            allowEngineFailover = allowEngineFailover,
+            mpvStuck = true
+        )
+    ) return
     cancelNextEpisodeAutoPlayOnFatalError()
     _uiState.update {
         it.copy(

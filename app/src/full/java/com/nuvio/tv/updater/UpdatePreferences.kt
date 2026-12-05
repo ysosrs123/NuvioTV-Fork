@@ -46,7 +46,7 @@ class UpdatePreferences @Inject constructor(
     private val autoInstalledTagKey = stringPreferencesKey("auto_installed_release_tag")
     private val autoInstalledCodeKey = longPreferencesKey("auto_installed_release_code")
     private val autoInstallNoticeEnabledKey = booleanPreferencesKey("auto_install_notice_enabled")
-    private val optimizeDuringInstallKey = booleanPreferencesKey("optimize_during_install")
+    private val optimizedInstallNoticeShownKey = booleanPreferencesKey("optimized_install_notice_shown")
 
     val ignoredTag: Flow<String?> = preferences.map { prefs ->
         prefs[ignoredTagKey]
@@ -62,8 +62,18 @@ class UpdatePreferences @Inject constructor(
 
     // Old stable/beta values are obsolete. Keep banner and skipped-tag preferences.
     companion object {
+        private val optimizeDuringInstallKey = booleanPreferencesKey("optimize_during_install")
+        private val optimizeDefaultCheckedKey = booleanPreferencesKey("optimize_default_checked")
+
         internal fun migrateForkStream(prefs: MutablePreferences) {
             prefs.remove(stringPreferencesKey("update_channel"))
+        }
+
+        /** Optimized installs are off for new installs; a box updated from a build where they were on keeps them. */
+        internal fun migrateOptimizeDefault(prefs: MutablePreferences, updatedInstall: Boolean) {
+            if (prefs[optimizeDefaultCheckedKey] == true) return
+            if (updatedInstall && prefs[optimizeDuringInstallKey] == null) prefs[optimizeDuringInstallKey] = true
+            prefs[optimizeDefaultCheckedKey] = true
         }
     }
 
@@ -91,19 +101,42 @@ class UpdatePreferences @Inject constructor(
         prefs[autoInstallNoticeEnabledKey] ?: true
     }
 
-    /** Whether updates the user installs carry dex metadata, or go through the system installer screen instead. */
+    /**
+     * Whether updates the user installs carry dex metadata, or go through the system installer screen instead. Off by
+     * default: an optimized install closes the app with nothing on screen for up to a minute, which reads as a crash.
+     */
     val optimizeDuringInstall: Flow<Boolean> = preferences.map { prefs ->
-        prefs[optimizeDuringInstallKey] ?: true
+        prefs[optimizeDuringInstallKey] ?: false
+    }
+
+    /** Whether the user confirmed the notice before an optimized install since the setting was last turned on. */
+    val optimizedInstallNoticeShown: Flow<Boolean> = preferences.map { prefs ->
+        prefs[optimizedInstallNoticeShownKey] ?: false
     }
 
     suspend fun setOptimizeDuringInstall(enabled: Boolean) {
         dataStore.edit { prefs ->
             prefs[optimizeDuringInstallKey] = enabled
+            // Turning it on again brings the notice back for the next optimized install.
+            if (enabled) prefs.remove(optimizedInstallNoticeShownKey)
+        }
+    }
+
+    suspend fun setOptimizedInstallNoticeShown() {
+        dataStore.edit { prefs ->
+            prefs[optimizedInstallNoticeShownKey] = true
         }
     }
 
     suspend fun initializeForkStream() {
-        dataStore.edit(::migrateForkStream)
+        val updatedInstall = runCatching {
+            val info = context.packageManager.getPackageInfo(context.packageName, 0)
+            info.lastUpdateTime > info.firstInstallTime
+        }.getOrDefault(false)
+        dataStore.edit { prefs ->
+            migrateForkStream(prefs)
+            migrateOptimizeDefault(prefs, updatedInstall)
+        }
     }
 
     suspend fun setIgnoredTag(tag: String?) {

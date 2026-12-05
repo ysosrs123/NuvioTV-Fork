@@ -430,6 +430,9 @@ internal fun PlayerRuntimeController.startProgressUpdates() {
                                 hasRenderedFirstFrame = true
                                 com.nuvio.tv.core.formatcheck.FormatCheckSession.onFirstFrame()
                                 playerSession.firstFrame()
+                                if (mpvFallbackUserAgentRetried) {
+                                    PlayerPlaybackNetworking.rememberFallbackUserAgentHost(currentStreamUrl)
+                                }
                                 markMpvChaptersStale()
                                 recordPlayedRelease()
                                 resetMpvStartupWatchdog()
@@ -502,6 +505,7 @@ internal fun PlayerRuntimeController.startProgressUpdates() {
                             playbackEnded = naturalEnded
                         )
                     }
+                    if (playingForWatchClock) tryShowParentalGuide()
                     // libmpv has no Media3 listener callbacks. Keep Android's active media
                     // session in sync with the state sampled by this existing progress tick.
                     refreshMpvMediaSession()
@@ -534,13 +538,15 @@ internal fun PlayerRuntimeController.startProgressUpdates() {
             _exoPlayer?.let { player ->
                 val pos = player.currentPosition.coerceAtLeast(0L)
                 val playerDuration = player.duration
+                // The IEC route (TrueHD, DTS-HD) never reaches the inner sink's position-advancing callback.
+                if (playbackSpeedAwareAudioSink?.iecClockSteadied() == true) audioPlayedStreamUrls.add(currentStreamUrl)
                 if (playerDuration > lastKnownDuration) {
                     lastKnownDuration = playerDuration
                 }
                 // Placeholder duration backstop. Content-length was judged at READY;
                 // here the decoded duration is trustworthy. Guarded on a blank error so
                 // it fires once -- the reject sets error, and every later tick short-circuits.
-                if (hasRenderedFirstFrame && _uiState.value.error.isNullOrBlank()) {
+                if (hasRenderedFirstFrame && _uiState.value.error.isNullOrBlank() && !placeholderRejectedForCurrentStream) {
                     val placeholderDurationVerdict = PlaceholderStreamPolicy.evaluate(
                         contentLengthBytes = null,
                         durationMs = getEffectiveDuration(pos),
@@ -866,6 +872,8 @@ internal fun PlayerRuntimeController.openReportPanel(afterRecording: Boolean = f
     } else ""
     val keptMinutes = com.nuvio.tv.core.report.PlaybackRecorder.keptMinutes()
     val recorded = com.nuvio.tv.core.report.PlaybackRecorder.finishedSummary()
+    val stallCheck = if (afterRecording || state.errorCard.matching(state.error) != null) null
+    else runCatching { stallCheckCard() }.getOrNull()
     _uiState.update {
         it.copy(
             showReportPanel = true,
@@ -876,7 +884,7 @@ internal fun PlayerRuntimeController.openReportPanel(afterRecording: Boolean = f
             reportPanelRecordingMarks = recorded?.marks ?: 0,
             reportPanelFileName = reportFileName(),
             reportPanelSource = reportSourceLine(),
-            reportPanelCheck = if (afterRecording) null else it.errorCard.matching(it.error),
+            reportPanelCheck = if (afterRecording) null else it.errorCard.matching(it.error) ?: stallCheck,
             reportPanelTitle = title.takeUnless { LivePlaybackUiPolicy.isLiveContentType(contentType) }
                 ?.takeIf { name -> name.isNotBlank() }
                 ?.plus(episode),
@@ -940,7 +948,7 @@ internal fun PlayerRuntimeController.submitPlaybackIssueReport(choices: Playback
                     "tvArcSoundbar=${currentPlayerSettingsForReport.surroundTvArcSoundbar} " +
                     "iecActive=${playbackSpeedAwareAudioSink?.isIecHbrActive()} " +
                     "forceOptical=${currentPlayerSettingsForReport.forceOpticalPassthrough} " +
-                    "tunnelingEffective=${state.tunnelingEnabled}"
+                    "tunnelingEffective=${actualTunnelling(state.tunnelingEnabled)} tunnelingAsked=${state.tunnelingEnabled}"
             )
         )
     }
@@ -1041,6 +1049,10 @@ internal fun PlayerRuntimeController.submitPlaybackIssueReport(choices: Playback
     }
 }
 
+/** What the player really does: Arc's own passthrough turns tunnelling off even when it was asked for. */
+private fun PlayerRuntimeController.actualTunnelling(asked: Boolean): Boolean =
+    runCatching { _exoPlayer?.isTunnelingEnabled }.getOrNull() ?: asked
+
 /** The same route facts the Diagnostics card shows, read again when the report is built. */
 private fun recorderRouteFacts(audioPath: String?, diagnosticsCapabilities: String?): Map<String, String> {
     val facts = LinkedHashMap<String, String>()
@@ -1070,7 +1082,7 @@ private fun PlayerRuntimeController.buildPlaybackIssuePlaybackSettingsInput(): P
         audioOutputChannels = settings.audioOutputChannels.settingValue,
         maintainOriginalAudioOnDownmix = settings.maintainOriginalAudioOnDownmix,
         tunnelingEnabled = settings.tunnelingEnabled,
-        tunnelingEffective = state.tunnelingEnabled,
+        tunnelingEffective = actualTunnelling(state.tunnelingEnabled),
         forceOpticalPassthrough = settings.forceOpticalPassthrough,
         skipSilence = settings.skipSilence,
         audioAmplificationDb = settings.audioAmplificationDb,
@@ -1907,6 +1919,7 @@ internal fun PlayerRuntimeController.flushPlaybackSnapshotForSwitchOrExit(
     timing: com.nuvio.tv.core.player.PlayerTeardownTiming? = null,
     offMain: Boolean = false
 ) {
+    if (exitState.skipFlush()) return
     logScrobbleDiagnostic("flush_switch_or_exit")
     dispatchScrobblesOffMain = offMain
     try {
@@ -2256,10 +2269,14 @@ fun PlayerRuntimeController.hideControls() {
     _uiState.update { it.copy(showControls = false, showSeekOverlay = false, showMoreDialog = false) }
 }
 
+internal fun Player.isBufferingWithPlayIntent(): Boolean =
+    playbackState == Player.STATE_BUFFERING && playWhenReady
+
 fun PlayerRuntimeController.onEvent(
     event: PlayerEvent,
     showPlaybackControls: Boolean = true,
 ) {
+    if (exitState.pending) return
     if (partyBridge?.onPlayerEvent(event) == true) return
     if (showPlaybackControls && event != PlayerEvent.OnParentalGuideHide && event != PlayerEvent.OnToggleDetails &&
         event != PlayerEvent.OnCloseDetails
@@ -2267,18 +2284,32 @@ fun PlayerRuntimeController.onEvent(
         onUserInteraction()
     }
     when (event) {
-        PlayerEvent.OnPlayPause -> {
+        PlayerEvent.OnPlayPause, is PlayerEvent.OnSetPlaybackPaused -> {
             if (finishSeekSettle(seek = true, reason = "ok")) return
             // A play/pause press during a held scrub is the user's own choice from here on.
             scrubHoldPaused = false
             dropPausedThumbnail()
-            var pausedNow = false
-            if (isUsingMpvEngine()) {
-                val playing = MpvStartupWatchdogPolicy.playPauseShouldPause(
-                    isPlaying = isPlaybackCurrentlyPlaying(),
+            val usingMpv = isUsingMpvEngine()
+            val player = _exoPlayer
+            val bufferingWithPlayIntent = !usingMpv && player?.isBufferingWithPlayIntent() == true
+            val playIntent = if (usingMpv) {
+                isPlaybackCurrentlyPlaying()
+            } else {
+                player?.isPlaying == true || bufferingWithPlayIntent
+            }
+            // OK keeps the very first load going; the remote's own Pause key always pauses.
+            val canPause = if (event is PlayerEvent.OnSetPlaybackPaused) {
+                playIntent
+            } else {
+                MpvStartupWatchdogPolicy.playPauseShouldPause(
+                    isPlaying = playIntent,
                     hasRenderedFirstFrame = hasRenderedFirstFrame
                 )
-                if (playing) {
+            }
+            if (event is PlayerEvent.OnSetPlaybackPaused && event.paused != canPause) return
+            var pausedNow = false
+            if (usingMpv) {
+                if (canPause) {
                     userPausedManually = true
                     pausedNow = true
                     setPlaybackPaused(true)
@@ -2297,23 +2328,25 @@ fun PlayerRuntimeController.onEvent(
                     scheduleHideControls()
                     emitScrobbleStart()
                 }
-            } else {
-                _exoPlayer?.let { player ->
-                    if (player.isPlaying) {
-                        userPausedManually = true
-                        pausedNow = true
-                        player.pause()
-                        schedulePauseOverlay()
-                        schedulePausedOutputCheck()
-                        // A parked auto-restore subtitle attaches here,
-                        // while paused, so the reload lands invisibly.
-                        maybeAttachDeferredAddonSubtitle()
-                    } else {
-                        userPausedManually = false
-                        cancelPauseOverlay()
-                        cancelPausedOutputCheck()
-                        player.play()
+            } else if (player != null) {
+                if (canPause) {
+                    userPausedManually = true
+                    pausedNow = true
+                    player.pause()
+                    if (bufferingWithPlayIntent && hasRenderedFirstFrame) {
+                        emitPauseScrobbleForCurrentProgress()
+                        saveWatchProgress()
                     }
+                    schedulePauseOverlay()
+                    schedulePausedOutputCheck()
+                    // A parked auto-restore subtitle attaches here,
+                    // while paused, so the reload lands invisibly.
+                    maybeAttachDeferredAddonSubtitle()
+                } else {
+                    userPausedManually = false
+                    cancelPauseOverlay()
+                    cancelPausedOutputCheck()
+                    player.play()
                 }
             }
             if (showPlaybackControls) {

@@ -222,4 +222,6 @@
     <string name="usenet_stats_sessions">الجلسات</string>
     <string name="usenet_stats_sessions_failed">%1$d (فشل فتح %2$d)</string>
     <string name="usenet_sources_unreadable">تعذّرت قراءة مزوّدي Usenet والمفهرسين المحفوظين على هذا الجهاز. أدخلهم مجددًا.</string>
+    <string name="usenet_stream_formatter">استخدام تنسيق Debrid</string>
+    <string name="usenet_stream_formatter_description">عرض كل نتيجة بالقوالب الموجودة في الحسابات المرتبطة ← التنسيق، مثل مصادر Debrid، بدلًا من تفاصيلها المعتادة.</string>
 </resources>

@@ -61,6 +61,7 @@ internal class PartyPlayerBridge(
         get() = controller.canChangePlaybackSpeed() && controller.partyAudioIsDecoded()
 
     override fun play() {
+        if (controller.exitState.pending) return
         partyPaused = false
         controller.scrubHoldPaused = false
         controller.userPausedManually = false
@@ -78,6 +79,7 @@ internal class PartyPlayerBridge(
     }
 
     override fun pause() {
+        if (controller.exitState.pending) return
         partyPaused = true
         controller.userPausedManually = true
         controller.dropPausedThumbnail()
@@ -93,11 +95,13 @@ internal class PartyPlayerBridge(
     }
 
     override fun seekTo(positionMs: Long) {
+        if (controller.exitState.pending) return
         controller.seekPlaybackTo(positionMs, SeekParameters.EXACT)
         controller.scheduleProgressSyncAfterSeek()
     }
 
     override fun setSpeed(speed: Float) {
+        if (controller.exitState.pending) return
         controller.setPlaybackSpeedInternal(speed)
     }
 
@@ -106,13 +110,13 @@ internal class PartyPlayerBridge(
 
     /** Called before the player handles an event. True means the party has dealt with it. */
     fun onPlayerEvent(event: PlayerEvent): Boolean {
-        if (event == PlayerEvent.OnPlayPause) {
+        if (event == PlayerEvent.OnPlayPause || event is PlayerEvent.OnSetPlaybackPaused) {
             controller.pausedFromOutside = false
             partyPaused = false
         }
         if (!runtime.state.value.isActive) return false
         when (event) {
-            PlayerEvent.OnPlayPause -> partyPaused = false
+            PlayerEvent.OnPlayPause, is PlayerEvent.OnSetPlaybackPaused -> partyPaused = false
             PlayerEvent.OnSeekForward,
             PlayerEvent.OnSeekBackward,
             is PlayerEvent.OnSeekBy,

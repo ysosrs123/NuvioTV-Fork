@@ -172,6 +172,7 @@ internal fun PlayerRuntimeController.maybeRunAutomaticSubtitleSync(
                     url = selectedUrl,
                     headers = selectedSubtitle.headers.orEmpty(),
                     languageHint = selectedSubtitle.lang,
+                    episode = playingSubtitleEpisode(),
                 )
             } catch (cancel: CancellationException) {
                 throw cancel
@@ -196,6 +197,7 @@ internal fun PlayerRuntimeController.maybeRunAutomaticSubtitleSync(
             var analysisOutcome: AutoSyncAnalysisOutcome? = null
             suspend fun search(withAlternatives: Boolean) = ReportBusy.during(ReportBusy.SUBTITLE_SYNC) { AutomaticSubtitleSync.findTimelineRetime(
                 sourceKey = sourceUrlAtStart,
+                episode = playingSubtitleEpisode(),
                 sourceHeaders = sourceHeadersAtStart,
                 selectedSubtitleUrl = selectedUrl,
                 selectedSubtitleHeaders = selectedSubtitle.headers.orEmpty(),
@@ -380,6 +382,7 @@ private fun PlayerRuntimeController.runMpvAutomaticSubtitleSync(
             var analysisOutcome: AutoSyncAnalysisOutcome? = null
             suspend fun search(withAlternatives: Boolean) = ReportBusy.during(ReportBusy.SUBTITLE_SYNC) { AutomaticSubtitleSync.findTimelineRetime(
                 sourceKey = sourceUrlAtStart,
+                episode = playingSubtitleEpisode(),
                 sourceHeaders = sourceHeadersAtStart,
                 selectedSubtitleUrl = selectedUrl,
                 selectedSubtitleHeaders = selectedSubtitle.headers.orEmpty(),
@@ -548,6 +551,7 @@ private fun PlayerRuntimeController.runLibassAutomaticSubtitleSync(
             var startupSearch = candidateScope == AutoSyncCandidateScope.STARTUP_SEARCH
             suspend fun search(ass: Boolean) = ReportBusy.during(ReportBusy.SUBTITLE_SYNC) { AutomaticSubtitleSync.findTimelineRetime(
                 sourceKey = sourceUrlAtStart,
+                episode = playingSubtitleEpisode(),
                 sourceHeaders = sourceHeadersAtStart,
                 selectedSubtitleUrl = selectedUrl,
                 selectedSubtitleHeaders = selectedSubtitle.headers.orEmpty(),

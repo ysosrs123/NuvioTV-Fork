@@ -202,4 +202,6 @@
     <string name="usenet_stats_sessions">Sessies</string>
     <string name="usenet_stats_sessions_failed">%1$d (%2$d niet geopend)</string>
     <string name="usenet_sources_unreadable">Je opgeslagen Usenet-providers en indexers konden op dit apparaat niet worden gelezen. Voer ze opnieuw in.</string>
+    <string name="usenet_stream_formatter">Debrid-opmaak gebruiken</string>
+    <string name="usenet_stream_formatter_description">Toon elk resultaat met de sjablonen uit Verbonden services → Opmaak, zoals bij Debrid-bronnen, in plaats van de gebruikelijke details.</string>
 </resources>
