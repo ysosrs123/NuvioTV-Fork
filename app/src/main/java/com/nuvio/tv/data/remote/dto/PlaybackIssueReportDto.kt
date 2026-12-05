@@ -346,6 +346,8 @@ data class PlaybackIssuePlaybackSettingsDto(
     @Json(name = "secondaryPreferredSubtitleLanguage") val secondaryPreferredSubtitleLanguage: String?,
     @Json(name = "tertiaryPreferredSubtitleLanguage") val tertiaryPreferredSubtitleLanguage: String? = null,
     @Json(name = "useForcedSubtitles") val useForcedSubtitles: Boolean,
+    @Json(name = "preferSdhSubtitles") val preferSdhSubtitles: Boolean = false,
+    @Json(name = "stripSdhEffective") val stripSdhEffective: Boolean = false,
     @Json(name = "showOnlyPreferredSubtitleLanguages") val showOnlyPreferredSubtitleLanguages: Boolean,
     @Json(name = "useLibass") val useLibass: Boolean,
     @Json(name = "activePlayerUsesLibass") val activePlayerUsesLibass: Boolean,

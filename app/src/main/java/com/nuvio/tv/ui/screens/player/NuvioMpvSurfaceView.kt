@@ -793,8 +793,8 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
         mpv.setPropertyString("sub-color", toMpvColor(style.textColor))
         mpv.setPropertyString("sub-back-color", toMpvColor(edges.backColor))
         mpv.setPropertyString("sub-outline-color", toMpvColor(style.outlineColor))
-        mpv.setPropertyBoolean("sub-filter-sdh", style.stripSdh)
-        mpv.setPropertyBoolean("sub-filter-sdh-harder", style.stripSdh)
+        mpv.setPropertyBoolean("sub-filter-sdh", style.effectiveStripSdh)
+        mpv.setPropertyBoolean("sub-filter-sdh-harder", style.effectiveStripSdh)
     }
 
     /** Waits on mpv's core, so it runs on the mpv worker. */
@@ -1155,6 +1155,7 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
             } else {
                 val forced = (mpv.getPropertyBoolean("track-list/$i/forced") == true) ||
                     listOfNotNull(title, language).any { it.contains("forced", ignoreCase = true) }
+                val hearingImpaired = mpv.getPropertyBoolean("track-list/$i/hearing-impaired") == true
                 MpvTrack(
                     id = id,
                     type = type,
@@ -1164,6 +1165,7 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
                     channelCount = null,
                     isSelected = false,
                     isForced = forced,
+                    isSdh = hearingImpaired || SubtitleSdh.isSdhLabel(title),
                     isExternal = external
                 )
             }
@@ -1448,7 +1450,8 @@ data class MpvTrack(
     val isExternal: Boolean,
     val title: String? = null,
     val sampleRate: Int? = null,
-    val role: TrackRole? = null
+    val role: TrackRole? = null,
+    val isSdh: Boolean = false
 )
 
 /**

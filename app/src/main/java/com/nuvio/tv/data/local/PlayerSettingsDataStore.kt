@@ -162,6 +162,7 @@ data class SubtitleStyleSettings(
     val preferAddonSubtitles: Boolean = false,
     val showOnlyPreferredLanguages: Boolean = false,
     val stripSdh: Boolean = false,
+    val preferSdhSubtitles: Boolean = false,
     val size: Int = 100, // Percentage (50-200)
     val verticalOffset: Int = 5, // Percentage from bottom (-20 to 50)
     val bold: Boolean = false,
@@ -185,6 +186,10 @@ data class SubtitleStyleSettings(
     val hdrBrightness: Int = HDR_BRIGHTNESS_DEFAULT, // 0-100, see hdrBrightnessFactor
     val hdrDimPlayerControls: Boolean = false
 ) {
+    /** What the players use: Prefer SDH sets Strip SDH aside without changing its saved value. */
+    val effectiveStripSdh: Boolean
+        get() = stripSdh && !preferSdhSubtitles
+
     val effectiveEdgeStyle: SubtitleEdgeStyle
         get() = edgeStyle ?: if (outlineEnabled) SubtitleEdgeStyle.OUTLINE else SubtitleEdgeStyle.NONE
 
@@ -1010,6 +1015,7 @@ class PlayerSettingsDataStore @Inject constructor(
     private val subtitleShowOnlyPreferredLanguagesKey = booleanPreferencesKey("subtitle_show_only_preferred_languages")
     private val subtitlePreferAddonKey = booleanPreferencesKey("subtitle_prefer_addon")
     private val subtitleStripSdhKey = booleanPreferencesKey("subtitle_strip_sdh")
+    private val subtitlePreferSdhKey = booleanPreferencesKey("subtitle_prefer_sdh")
     private val subtitleSizeKey = intPreferencesKey("subtitle_size")
     private val subtitleBitmapSizeKey = intPreferencesKey("subtitle_bitmap_size")
     private val subtitleAssSizeKey = intPreferencesKey("subtitle_ass_size")
@@ -1618,6 +1624,7 @@ class PlayerSettingsDataStore @Inject constructor(
                         preferAddonSubtitles = prefs.typed(subtitlePreferAddonKey) ?: false,
                         showOnlyPreferredLanguages = prefs.typed(subtitleShowOnlyPreferredLanguagesKey) ?: false,
                         stripSdh = prefs.typed(subtitleStripSdhKey) ?: false,
+                        preferSdhSubtitles = prefs.typed(subtitlePreferSdhKey) ?: false,
                         size = prefs.typed(subtitleSizeKey) ?: SubtitleStyleSettings().size,
                         bitmapSize = (prefs.typed(subtitleBitmapSizeKey) ?: 100).coerceIn(50, 200),
                         assSize = (prefs.typed(subtitleAssSizeKey) ?: 100).coerceIn(50, 200),
@@ -2776,6 +2783,12 @@ class PlayerSettingsDataStore @Inject constructor(
             prefs[subtitleShowOnlyPreferredLanguagesKey] = enabled &&
                 (isSubtitleLanguageChoice(prefs[subtitlePreferredLanguageKey] ?: SubtitleLanguageOption.DEVICE) ||
                     isSubtitleLanguageChoice(prefs[subtitleSecondaryLanguageKey]))
+        }
+    }
+
+    suspend fun setPreferSdhSubtitles(enabled: Boolean) {
+        store().edit { prefs ->
+            prefs[subtitlePreferSdhKey] = enabled
         }
     }
 

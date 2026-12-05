@@ -359,6 +359,7 @@ data class TrackInfo(
     val codecDetail: String? = null,
     val channelCount: Int? = null,
     val isForced: Boolean = false,
+    val isSdh: Boolean = false,
     val isSelected: Boolean = false,
     val sampleRate: Int? = null,
     /** The track's own name from the file, as written there. */

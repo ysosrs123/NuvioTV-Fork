@@ -723,6 +723,7 @@ private fun PlayerRuntimeController.applyMpvTrackSnapshot(snapshot: MpvTrackSnap
                 trackId = track.id.toString(),
                 codec = track.codec,
                 isForced = track.isForced,
+                isSdh = track.isSdh,
                 isSelected = track.isSelected
             )
         }

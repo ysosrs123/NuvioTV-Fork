@@ -99,6 +99,13 @@ internal fun PlaybackSubtitlesSection(
         enabled = enabled
     )
     SettingsToggleRow(
+        title = stringResource(R.string.sub_prefer_sdh),
+        subtitle = stringResource(R.string.sub_prefer_sdh_desc),
+        checked = style.preferSdhSubtitles,
+        onToggle = { onUpdate { setPreferSdhSubtitles(!style.preferSdhSubtitles) } },
+        enabled = enabled
+    )
+    SettingsToggleRow(
         title = stringResource(R.string.sub_show_only_preferred_languages),
         subtitle = stringResource(
             if (style.hasPreferredSubtitleLanguage) {
@@ -127,10 +134,10 @@ internal fun PlaybackSubtitlesSection(
     )
     SettingsToggleRow(
         title = stringResource(R.string.sub_strip_sdh),
-        subtitle = stringResource(R.string.sub_strip_sdh_desc),
+        subtitle = stringResource(if (style.preferSdhSubtitles) R.string.sub_strip_sdh_ignored_by_prefer_sdh else R.string.sub_strip_sdh_desc),
         checked = style.stripSdh,
         onToggle = { onUpdate { setSubtitleStripSdh(!style.stripSdh) } },
-        enabled = enabled
+        enabled = enabled && !style.preferSdhSubtitles
     )
 
     SettingsSectionLabel(text = stringResource(R.string.sub_style_label))

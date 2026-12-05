@@ -396,7 +396,7 @@ class TrailerPlayerPool @Inject constructor(
             ) {
                 super.buildTextRenderers(
                     context,
-                    SdhFilteringTextOutput(CenteredTextOutput(output)) { cachedPlayerSettings?.subtitleStyle?.stripSdh == true },
+                    SdhFilteringTextOutput(CenteredTextOutput(output)) { cachedPlayerSettings?.subtitleStyle?.effectiveStripSdh == true },
                     outputLooper,
                     extensionRendererMode,
                     out

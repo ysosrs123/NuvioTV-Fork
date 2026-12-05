@@ -453,6 +453,10 @@ class PlaybackSettingsViewModel @Inject constructor(
         playerSettingsDataStore.setSubtitleShowOnlyPreferredLanguages(enabled)
     }
 
+    suspend fun setPreferSdhSubtitles(enabled: Boolean) {
+        playerSettingsDataStore.setPreferSdhSubtitles(enabled)
+    }
+
     suspend fun setSubtitleStripSdh(enabled: Boolean) {
         playerSettingsDataStore.setSubtitleStripSdh(enabled)
     }
