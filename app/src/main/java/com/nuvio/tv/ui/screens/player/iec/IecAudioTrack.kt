@@ -73,6 +73,13 @@ internal fun interface IecAudioTrackFactory {
     /** The box played the IEC stream too slowly on this output; kept until the route changes. */
     fun markIecTooSlow() = Unit
 
+    fun matAvailableAt(sampleRate: Int, channelCount: Int): Boolean = false
+
+    /** IEC bursts on this output are written without the keep-alive; kept until the route changes. */
+    fun iecPlainWriterOnRoute(): Boolean = false
+
+    fun markIecPlainWriter() = Unit
+
     fun startProbe() = Unit
 
     fun iecProbeRunning(): Boolean = false
@@ -84,6 +91,15 @@ internal fun interface IecAudioTrackFactory {
         sessionId: Int,
         trueHd: Boolean
     ): IecAudioTrack? = open(sampleRate, channelCount, bufferSizeBytes, sessionId)
+
+    /** As [openHbr], but a refused size goes straight to the minimum instead of stepping down in halves. */
+    fun openHbrFullSize(
+        sampleRate: Int,
+        channelCount: Int,
+        bufferSizeBytes: Int,
+        sessionId: Int,
+        trueHd: Boolean
+    ): IecAudioTrack? = openHbr(sampleRate, channelCount, bufferSizeBytes, sessionId, trueHd)
 }
 
 internal class PlatformIecAudioTrackFactory : IecAudioTrackFactory {
@@ -115,6 +131,15 @@ internal class PlatformIecAudioTrackFactory : IecAudioTrackFactory {
         markIecUnusable()
     }
 
+    override fun matAvailableAt(sampleRate: Int, channelCount: Int): Boolean =
+        dolbyMatSupported(sampleRate, channelMaskFor(channelCount))
+
+    override fun iecPlainWriterOnRoute(): Boolean = iecPlainWriterOnRoute
+
+    override fun markIecPlainWriter() {
+        iecPlainWriterOnRoute = true
+    }
+
     override fun setReadyListener(listener: (() -> Unit)?) {
         iec61937ReadyListener = listener
     }
@@ -140,6 +165,23 @@ internal class PlatformIecAudioTrackFactory : IecAudioTrackFactory {
         bufferSizeBytes: Int,
         sessionId: Int,
         trueHd: Boolean
+    ): IecAudioTrack? = openHbrTrack(sampleRate, channelCount, bufferSizeBytes, sessionId, trueHd, stepDown = true)
+
+    override fun openHbrFullSize(
+        sampleRate: Int,
+        channelCount: Int,
+        bufferSizeBytes: Int,
+        sessionId: Int,
+        trueHd: Boolean
+    ): IecAudioTrack? = openHbrTrack(sampleRate, channelCount, bufferSizeBytes, sessionId, trueHd, stepDown = false)
+
+    private fun openHbrTrack(
+        sampleRate: Int,
+        channelCount: Int,
+        bufferSizeBytes: Int,
+        sessionId: Int,
+        trueHd: Boolean,
+        stepDown: Boolean
     ): IecAudioTrack? {
         val mask = channelMaskFor(channelCount)
         val iecSettled = iecSettledAt(sampleRate)
@@ -167,7 +209,9 @@ internal class PlatformIecAudioTrackFactory : IecAudioTrackFactory {
                         mask,
                         AudioFormat.ENCODING_IEC61937,
                         bufferSizeBytes,
-                        sessionId
+                        sessionId,
+                        channelCount * 2,
+                        stepDown
                     )
                     if (track != null) {
                         Log.i(
@@ -183,17 +227,22 @@ internal class PlatformIecAudioTrackFactory : IecAudioTrackFactory {
                             track.second
                         )
                     }
-                    if (sampleRate == 176_400) {
-                        iec176400Usable = false
-                        Log.w(TAG, "IEC61937 176.4 kHz open failed after probe")
-                    } else {
-                        iec61937Usable = false
-                        Log.w(TAG, "IEC61937 open failed after probe")
+                    when (iecOpenFailureImpact(sampleRate, channelCount)) {
+                        IecOpenFailureImpact.INVALIDATE_176K -> {
+                            iec176400Usable = false
+                            Log.w(TAG, "IEC61937 176.4 kHz open failed after probe")
+                        }
+                        IecOpenFailureImpact.INVALIDATE_192K -> {
+                            iec61937Usable = false
+                            Log.w(TAG, "IEC61937 open failed after probe")
+                        }
+                        IecOpenFailureImpact.NONE ->
+                            Log.w(TAG, "IEC61937 $sampleRate/$channelCount open failed, 8-channel IEC kept")
                     }
                 }
                 HbrOpenStep.DOLBY_MAT -> {
                     val mat = dolbyMatEncoding() ?: continue
-                    val track = createTrack(sampleRate, mask, mat, bufferSizeBytes, sessionId)
+                    val track = createTrack(sampleRate, mask, mat, bufferSizeBytes, sessionId, channelCount * 2, stepDown)
                     if (track != null) {
                         Log.i(
                             TAG,
@@ -220,26 +269,19 @@ internal class PlatformIecAudioTrackFactory : IecAudioTrackFactory {
         channelMask: Int,
         encoding: Int,
         bufferSizeBytes: Int,
-        sessionId: Int
+        sessionId: Int,
+        frameSizeBytes: Int,
+        stepDown: Boolean
     ): Pair<AudioTrack, Int>? {
         IecTrackRelease.shared.awaitPending()
-        val min = AudioTrack.getMinBufferSize(sampleRate, channelMask, encoding)
-        if (min <= 0) return null
-        val requested = maxOf(min, bufferSizeBytes)
-        if (requested > min) {
-            // A refusal here usually means the previous output on HDMI is still closing; it is gone
-            // a few tens of milliseconds later, while the minimum size holds only tens of milliseconds.
-            for (attempt in 1..FULL_SIZE_OPEN_ATTEMPTS) {
-                if (attempt > 1) SystemClock.sleep(FULL_SIZE_RETRY_MS)
-                val track = createTrackAtSize(sampleRate, channelMask, encoding, requested, sessionId)
-                if (track != null) {
-                    if (attempt > 1) Log.i(TAG, "full buffer open succeeded on attempt $attempt")
-                    return track to requested
-                }
-            }
-            Log.w(TAG, "full buffer open refused $FULL_SIZE_OPEN_ATTEMPTS times, trying the minimum size $min")
-        }
-        return createTrackAtSize(sampleRate, channelMask, encoding, min, sessionId)?.let { it to min }
+        return openIecTrackStepped(
+            minBufferBytes = AudioTrack.getMinBufferSize(sampleRate, channelMask, encoding),
+            requestedBufferBytes = bufferSizeBytes,
+            frameSizeBytes = frameSizeBytes,
+            stepDown = stepDown,
+            sleep = SystemClock::sleep,
+            log = { Log.i(TAG, it) }
+        ) { size -> createTrackAtSize(sampleRate, channelMask, encoding, size, sessionId) }
     }
 
     private fun bufferDescription(track: Pair<AudioTrack, Int>, sampleRate: Int, channelCount: Int): String {
@@ -295,10 +337,6 @@ internal class PlatformIecAudioTrackFactory : IecAudioTrackFactory {
 
         private const val PROBE_DEFER_RETRY_MS = 2_000L
 
-        private const val FULL_SIZE_OPEN_ATTEMPTS = 4
-
-        private const val FULL_SIZE_RETRY_MS = 50L
-
         @Volatile
         private var iec61937Usable: Boolean = false
 
@@ -312,6 +350,9 @@ internal class PlatformIecAudioTrackFactory : IecAudioTrackFactory {
         /** Set when the box played IEC too slowly; a new player's probe keeps it, only a route change or reset clears it. */
         @Volatile
         private var iecTooSlowOnRoute: Boolean = false
+
+        @Volatile
+        private var iecPlainWriterOnRoute: Boolean = false
 
         @Volatile
         private var iec176400Usable: Boolean = false
@@ -337,6 +378,7 @@ internal class PlatformIecAudioTrackFactory : IecAudioTrackFactory {
             iec61937ProbeExhausted = false
             iec61937KnownUnusable = false
             iecTooSlowOnRoute = false
+            iecPlainWriterOnRoute = false
             iec61937ProbeRealFailures = 0
             iec61937ProbeResultListener = onResult
             startIec61937Probe(ignoreLivePassthrough = true)
@@ -354,6 +396,7 @@ internal class PlatformIecAudioTrackFactory : IecAudioTrackFactory {
             if (routeChanged) {
                 iec61937KnownUnusable = false
                 iecTooSlowOnRoute = false
+                iecPlainWriterOnRoute = false
             }
         }
 
@@ -367,6 +410,7 @@ internal class PlatformIecAudioTrackFactory : IecAudioTrackFactory {
             iec61937ProbeExhausted = false
             iec61937KnownUnusable = false
             iecTooSlowOnRoute = false
+            iecPlainWriterOnRoute = false
             iec176400Usable = false
             iec176400Probed = false
             iec61937ProbeRealFailures = 0
@@ -676,6 +720,53 @@ private class PlatformIecAudioTrack(
 
 private const val MIN_LATENCY_SAMPLE_MS = 500L
 
+internal const val FULL_SIZE_OPEN_ATTEMPTS = 4
+
+internal const val FULL_SIZE_RETRY_MS = 50L
+
+/**
+ * Opens at the asked size, then in frame-aligned halves when [stepDown] (a box short of audio memory often takes half),
+ * then at the minimum. Only the full size is retried after a pause: a refusal there usually means the previous output
+ * on HDMI is still closing, which is gone a few tens of milliseconds later.
+ */
+internal fun <T> openIecTrackStepped(
+    minBufferBytes: Int,
+    requestedBufferBytes: Int,
+    frameSizeBytes: Int,
+    stepDown: Boolean,
+    fullSizeAttempts: Int = FULL_SIZE_OPEN_ATTEMPTS,
+    sleep: (Long) -> Unit,
+    log: (String) -> Unit = {},
+    tryCreate: (Int) -> T?
+): Pair<T, Int>? {
+    if (minBufferBytes <= 0) return null
+    val requested = maxOf(minBufferBytes, requestedBufferBytes)
+    if (requested > minBufferBytes) {
+        for (attempt in 1..fullSizeAttempts.coerceAtLeast(1)) {
+            if (attempt > 1) sleep(FULL_SIZE_RETRY_MS)
+            val track = tryCreate(requested)
+            if (track != null) {
+                if (attempt > 1) log("full buffer open succeeded on attempt $attempt")
+                return track to requested
+            }
+        }
+        if (stepDown) {
+            val align = frameSizeBytes.coerceAtLeast(1)
+            var size = requested / 2 / align * align
+            while (size > minBufferBytes) {
+                val track = tryCreate(size)
+                if (track != null) {
+                    log("full buffer open refused, stepped down asked=$requested got=$size")
+                    return track to size
+                }
+                size = size / 2 / align * align
+            }
+        }
+        log("full buffer open refused, trying the minimum size $minBufferBytes")
+    }
+    return tryCreate(minBufferBytes)?.let { it to minBufferBytes }
+}
+
 internal enum class IecProbeAttemptAction { OPEN, DEFER, STOP_USABLE }
 
 internal fun iecProbeAttemptAction(
@@ -686,6 +777,17 @@ internal fun iecProbeAttemptAction(
     if (usable) return IecProbeAttemptAction.STOP_USABLE
     if (passthroughLive && !ignoreLivePassthrough) return IecProbeAttemptAction.DEFER
     return IecProbeAttemptAction.OPEN
+}
+
+// The probe proves only the 8-channel 192 and 176.4 kHz outputs; a stereo open (plain DTS, the HRA carrier) failing
+// says nothing about them.
+internal enum class IecOpenFailureImpact { NONE, INVALIDATE_192K, INVALIDATE_176K }
+
+internal fun iecOpenFailureImpact(sampleRate: Int, channelCount: Int): IecOpenFailureImpact = when {
+    channelCount <= 2 -> IecOpenFailureImpact.NONE
+    sampleRate == 176_400 -> IecOpenFailureImpact.INVALIDATE_176K
+    sampleRate == 192_000 -> IecOpenFailureImpact.INVALIDATE_192K
+    else -> IecOpenFailureImpact.NONE
 }
 
 internal enum class HbrOpenStep { IEC61937, DOLBY_MAT }

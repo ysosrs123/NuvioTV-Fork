@@ -7,6 +7,7 @@ import androidx.media3.common.PlaybackParameters
 import androidx.media3.exoplayer.audio.AudioOffloadSupport
 import androidx.media3.exoplayer.audio.AudioSink
 import org.junit.After
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -196,6 +197,109 @@ class IecKeepAliveTest {
         repeat(6) { sink.keepAliveTick() }
         track.playOut()
         assertEquals(seenByThePlayer, sink.getCurrentPositionUs(false))
+    }
+
+    @Test
+    fun aPauseMidFrame_letsTheTickFinishTheFrame_thenFillerAndAnAlignedReplay() {
+        val track = GateTrack()
+        val events = mutableListOf<String>()
+        val sink = sink(track, events)
+        sink.configure(trueHdFormat(), 0, null)
+        sink.play()
+        track.allowBytes = 2 * FRAME + FRAME / 2
+        feed(sink, 0 until 120, ptsStartUs = 0L, expectAccepted = null)
+        assertEquals(2 * FRAME + FRAME / 2, track.written)
+        track.playHead = FRAME
+        sink.getCurrentPositionUs(false)
+
+        sink.pause()
+        assertTrue(events.any { it.startsWith("iec_keepalive_hold reason=pause partial=${FRAME / 2} ") })
+        assertTrue(events.none { it.startsWith("iec_keepalive_replay") })
+        sink.keepAliveTick()
+        assertEquals(2 * FRAME + FRAME / 2, track.written)
+
+        track.allowBytes = Int.MAX_VALUE
+        sink.keepAliveTick()
+        val atResume = track.bytes()
+        assertTrue(atResume.size > 3 * FRAME)
+        assertBurstsAligned(atResume)
+        assertTrue(events.any { it.startsWith("iec_keepalive_replay frames=2") })
+        assertTrue(fillerAt(atResume, 3 * FRAME))
+
+        sink.play()
+        val after = track.bytes()
+        assertBurstsAligned(after)
+        val resumed = atResume.size
+        assertArrayEquals(atResume.copyOfRange(FRAME, 3 * FRAME), after.copyOfRange(resumed, resumed + 2 * FRAME))
+    }
+
+    @Test
+    fun aPauseMidFrame_resumedBeforeATick_stillReplaysAfterTheFinishedFrame() {
+        val track = GateTrack()
+        val events = mutableListOf<String>()
+        val sink = sink(track, events)
+        sink.configure(trueHdFormat(), 0, null)
+        sink.play()
+        track.allowBytes = 2 * FRAME + FRAME / 2
+        feed(sink, 0 until 120, ptsStartUs = 0L, expectAccepted = null)
+        track.playHead = FRAME
+        sink.getCurrentPositionUs(false)
+        sink.pause()
+
+        track.allowBytes = Int.MAX_VALUE
+        sink.play()
+        val after = track.bytes()
+        assertBurstsAligned(after)
+        assertTrue(events.any { it.startsWith("iec_keepalive_replay frames=2") })
+        assertArrayEquals(after.copyOfRange(FRAME, 3 * FRAME), after.copyOfRange(3 * FRAME, 5 * FRAME))
+    }
+
+    @Test
+    fun aPauseMidFrame_resumedWhileTheTrackIsStillFull_replaysOnceTheFrameIsFinished() {
+        val track = GateTrack()
+        val events = mutableListOf<String>()
+        val sink = sink(track, events)
+        sink.configure(trueHdFormat(), 0, null)
+        sink.play()
+        track.allowBytes = 2 * FRAME + FRAME / 2
+        feed(sink, 0 until 120, ptsStartUs = 0L, expectAccepted = null)
+        track.playHead = FRAME
+        sink.getCurrentPositionUs(false)
+        sink.pause()
+
+        sink.play()
+        assertEquals(2 * FRAME + FRAME / 2, track.written)
+        assertTrue(events.none { it.startsWith("iec_keepalive_replay") })
+
+        track.allowBytes = Int.MAX_VALUE
+        feed(sink, 120 until 121, ptsStartUs = 120 * AU_US, expectAccepted = null)
+        val after = track.bytes()
+        assertTrue(events.any { it.startsWith("iec_keepalive_replay frames=2") })
+        assertTrue(after.size >= 5 * FRAME)
+        assertBurstsAligned(after)
+        assertArrayEquals(after.copyOfRange(FRAME, 3 * FRAME), after.copyOfRange(3 * FRAME, 5 * FRAME))
+    }
+
+    @Test
+    fun aDiscontinuityWithTheKeepAlive_startsTheNewTimelineAfterWhatWasWritten() {
+        val track = HeadTrack()
+        val sink = sink(track)
+        sink.configure(trueHdFormat(), 0, null)
+        sink.play()
+        feed(sink, 0 until 96, ptsStartUs = 0L)
+        val before = track.written
+        assertTrue(before >= 3 * FRAME)
+        track.playHead = FRAME
+
+        sink.handleDiscontinuity()
+        feed(sink, 0 until 48, ptsStartUs = 10_000_000L)
+        assertEquals(10_000_000L, sink.getCurrentPositionUs(false))
+
+        track.playHead = before
+        assertEquals(10_000_000L, sink.getCurrentPositionUs(false))
+        clock[0] += 20_000_000L
+        track.playHead = before + FRAME
+        assertEquals(10_020_000L, sink.getCurrentPositionUs(false))
     }
 
     @Test
@@ -769,6 +873,49 @@ class IecKeepAliveTest {
     }
 
     @Test
+    fun theDeepQueueAsksForItsFullSizeOnly_andTheStandardTrackMayStepDown() {
+        val calls = mutableListOf<String>()
+        val sink = IecPassthroughAudioSink(
+            sink = RecordingSink(),
+            trackFactory = object : IecAudioTrackFactory {
+                override fun open(sampleRate: Int, channelCount: Int, bufferSizeBytes: Int, sessionId: Int) =
+                    HeadTrack()
+
+                override fun openHbr(
+                    sampleRate: Int,
+                    channelCount: Int,
+                    bufferSizeBytes: Int,
+                    sessionId: Int,
+                    trueHd: Boolean
+                ): IecAudioTrack {
+                    calls.add("stepped $bufferSizeBytes")
+                    return HeadTrack()
+                }
+
+                override fun openHbrFullSize(
+                    sampleRate: Int,
+                    channelCount: Int,
+                    bufferSizeBytes: Int,
+                    sessionId: Int,
+                    trueHd: Boolean
+                ): IecAudioTrack {
+                    calls.add("full $bufferSizeBytes")
+                    return FillTrack(capacityBytes = 61_440)
+                }
+
+                override fun iec61937Ready(): Boolean = true
+            },
+            nanoTime = { clock[0] },
+            keepAliveThreadEnabled = false,
+            trueHdBufferTargetMs = IecStallMargin.SMALL_BOX_TRUEHD_BUFFER_MS
+        )
+        sink.configure(trueHdFormat(), 0, null)
+        sink.play()
+        assertEquals(listOf("full $DEEP_BYTES", "stepped 3072000"), calls)
+        assertTrue(sink.isKeepAliveActive)
+    }
+
+    @Test
     fun aPartFullTrackAtTheEnd_isFinishedAndEndsByTime() {
         val track = FillTrack(capacityBytes = DEEP_BYTES)
         val sink = deepSink(mutableListOf()) { track }
@@ -1163,6 +1310,50 @@ class IecKeepAliveTest {
         override fun setVolume(volume: Float) = Unit
         override fun underrunCount(): Int = 0
     }
+
+    /** Takes only [allowBytes] more, then refuses; keeps every byte in order. */
+    private class GateTrack : IecAudioTrack {
+        override val sampleRate: Int = 192_000
+        override val frameSizeBytes: Int = 16
+        override val payload: HbrPayload = HbrPayload.IEC_BURST
+        override val bufferSizeBytes: Int = 4 * 1024 * 1024
+        var allowBytes: Int = Int.MAX_VALUE
+        var playHead: Int = 0
+        private val stream = java.io.ByteArrayOutputStream()
+        val written: Int get() = stream.size()
+
+        fun bytes(): ByteArray = stream.toByteArray()
+
+        override fun write(data: ByteArray, offset: Int, size: Int): Int {
+            val take = minOf(size, allowBytes)
+            if (take <= 0) return 0
+            stream.write(data, offset, take)
+            if (allowBytes != Int.MAX_VALUE) allowBytes -= take
+            return take
+        }
+
+        override fun play() = Unit
+        override fun pause() = Unit
+        override fun flush() = Unit
+        override fun release() = Unit
+        override fun playbackHeadFrames(): Long = (playHead / frameSizeBytes).toLong()
+        override fun setVolume(volume: Float) = Unit
+        override fun underrunCount(): Int = 0
+    }
+
+    private fun assertBurstsAligned(bytes: ByteArray) {
+        assertEquals("ends on a burst boundary", 0, bytes.size % FRAME)
+        for (base in 0 until bytes.size step FRAME) {
+            assertEquals("burst at $base", 0x72.toByte(), bytes[base])
+            assertEquals("burst at $base", 0xF8.toByte(), bytes[base + 1])
+            assertEquals("burst at $base", 0x1F.toByte(), bytes[base + 2])
+            assertEquals("burst at $base", 0x4E.toByte(), bytes[base + 3])
+        }
+    }
+
+    private fun fillerAt(bytes: ByteArray, base: Int): Boolean =
+        bytes.copyOfRange(base, base + FRAME)
+            .contentEquals(Iec61937Packer.packTrueHdInPlace(TrueHdMatPacker.paddingOnlyFrame()))
 
     /** Like a platform AudioTrack: a fixed buffer, and once play() is called it only starts when that buffer is full. */
     private class FillTrack(

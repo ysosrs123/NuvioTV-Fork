@@ -101,7 +101,8 @@ internal class IecAudioTimestampClock(
             headUs
         }
         val writtenUs = framesToUs(safeWritten, sampleRate)
-        if (positionUs >= writtenUs) {
+        val atWritten = positionUs >= writtenUs
+        if (atWritten) {
             // Everything written has played: hold there and take a fresh timestamp once audio flows again.
             positionUs = writtenUs
             resetPoller()
@@ -109,7 +110,6 @@ internal class IecAudioTimestampClock(
             lastPositionUs = C.TIME_UNSET
             lastSource = SOURCE_AT_WRITTEN
         } else {
-            positionUs = smooth(systemTimeUs, positionUs, speed, playing)
             lastSource = if (fromTimestamp) SOURCE_TIMESTAMP else SOURCE_HEAD
         }
         val presentedUs = if (fromTimestamp) {
@@ -119,7 +119,8 @@ internal class IecAudioTimestampClock(
         } else {
             (positionUs - latencyUs.coerceAtLeast(0L)).coerceAtLeast(0L)
         }
-        val resultUs = startPtsUs + presentedUs
+        // Smoothed after the latency comes off, so a switch between the head and a timestamp does not jump by it.
+        val resultUs = startPtsUs + if (atWritten) presentedUs else smooth(systemTimeUs, presentedUs, speed, playing)
         if (guardJumps) steadyClock.observe(systemTimeUs, resultUs, playing)
         return resultUs
     }

@@ -3,6 +3,7 @@ package com.nuvio.tv.ui.screens.player.iec
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -155,5 +156,81 @@ class Iec61937PackerTest {
             i += 2
         }
         return out
+    }
+
+    @Test
+    fun dtsCoreFrameSize_readsTheCoreHeader() {
+        val core = DtsSilence.frameFor(DtsSilence.CoreHeader(512, 9, 48_000, true))!!
+        assertEquals(DtsSilence.FRAME_BYTES, Iec61937Packer.dtsCoreFrameSize(ByteBuffer.wrap(core)))
+        assertEquals(0, Iec61937Packer.dtsCoreFrameSize(ByteBuffer.wrap(ByteArray(32) { 0x5A })))
+        assertEquals(0, Iec61937Packer.dtsCoreFrameSize(ByteBuffer.wrap(core, 0, 6)))
+    }
+
+    @Test
+    fun packDtsHdChecked_aUnitThatFits_isPackedAsBefore() {
+        val period = Iec61937Packer.dtsHdIecPeriod(8, 512)
+        val au = ByteArray(Iec61937Packer.dtsHdMaxAccessUnitBytes(period)) { (it * 7).toByte() }
+        val out = ByteArray(period shl 2)
+        assertEquals(DtsHdPackResult.PACKED, Iec61937Packer.packDtsHdCheckedInto(ByteBuffer.wrap(au), period, out))
+        assertArrayEquals(Iec61937Packer.packDtsHd(au, period), out)
+        val length = ByteBuffer.wrap(out).order(ByteOrder.LITTLE_ENDIAN).getShort(6).toInt() and 0xFFFF
+        assertTrue(length <= out.size - Iec61937Packer.DATA_OFFSET)
+    }
+
+    @Test
+    fun packDtsHdChecked_anOversizedUnit_goesAsItsCoreAlone() {
+        val core = DtsSilence.frameFor(DtsSilence.CoreHeader(512, 9, 48_000, true))!!
+        val peak = ByteArray(35_000) { 0x33 }
+        core.copyInto(peak)
+        val period = Iec61937Packer.dtsHdIecPeriod(8, 512)
+        val out = ByteArray(period shl 2)
+        val buffer = ByteBuffer.wrap(peak)
+
+        assertEquals(DtsHdPackResult.PACKED_CORE_ONLY, Iec61937Packer.packDtsHdCheckedInto(buffer, period, out))
+        assertEquals(0, buffer.remaining())
+        assertArrayEquals(Iec61937Packer.packDtsHd(core, period), out)
+        val header = ByteBuffer.wrap(out).order(ByteOrder.LITTLE_ENDIAN)
+        assertEquals(Iec61937Packer.PREAMBLE1, header.getShort(0))
+        assertEquals(Iec61937Packer.PREAMBLE2, header.getShort(2))
+        val wrapped = Iec61937Packer.DTSHD_START_CODE_SIZE + core.size
+        assertEquals(((wrapped + 0x17) and 0xFFFFFFF0.toInt()) - 0x08, header.getShort(6).toInt() and 0xFFFF)
+        val restored = out.copyOf().also { pairwiseSwap(it, Iec61937Packer.DATA_OFFSET, Iec61937Packer.DATA_OFFSET + 16) }
+        val announced = ((restored[Iec61937Packer.DATA_OFFSET + 10].toInt() and 0xFF) shl 8) or
+            (restored[Iec61937Packer.DATA_OFFSET + 11].toInt() and 0xFF)
+        assertEquals(core.size, announced)
+    }
+
+    @Test
+    fun packDtsHdChecked_anOversizedUnitWithoutACore_isDroppedAndLeavesTheBurstAlone() {
+        val period = Iec61937Packer.dtsHdIecPeriod(8, 512)
+        val out = ByteArray(period shl 2) { 0x7E }
+        val buffer = ByteBuffer.wrap(ByteArray(35_000) { 0x44 })
+
+        assertEquals(DtsHdPackResult.DROPPED, Iec61937Packer.packDtsHdCheckedInto(buffer, period, out))
+        assertEquals(0, buffer.remaining())
+        assertTrue(out.all { it == 0x7E.toByte() })
+    }
+
+    @Test
+    fun packDtsHdChecked_aCoreTooBigForTheBurst_isDropped() {
+        val core = DtsSilence.frameFor(DtsSilence.CoreHeader(512, 9, 48_000, true))!!
+        val peak = ByteArray(9_000)
+        core.copyInto(peak)
+        val period = 128
+        val out = ByteArray(period shl 2)
+        assertEquals(DtsHdPackResult.DROPPED, Iec61937Packer.packDtsHdCheckedInto(ByteBuffer.wrap(peak), period, out))
+    }
+
+    @Test
+    fun pauseBurst_isOnePeriodLongWithAPauseHeader() {
+        val out = ByteArray(8192 * 4) { 0x55 }
+        Iec61937Packer.packPauseInto(out, 512)
+        val header = ByteBuffer.wrap(out).order(ByteOrder.LITTLE_ENDIAN)
+        assertEquals(Iec61937Packer.PREAMBLE1, header.getShort(0))
+        assertEquals(Iec61937Packer.PREAMBLE2, header.getShort(2))
+        assertEquals(Iec61937Packer.TYPE_PAUSE, header.getShort(4).toInt())
+        assertEquals(32, header.getShort(6).toInt())
+        assertEquals(512, header.getShort(Iec61937Packer.DATA_OFFSET).toInt() and 0xFFFF)
+        assertTrue(out.copyOfRange(Iec61937Packer.DATA_OFFSET + 2, out.size).all { it == 0.toByte() })
     }
 }

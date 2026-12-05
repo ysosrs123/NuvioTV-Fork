@@ -41,4 +41,25 @@ class IecTooSlowRouteTest {
         assertTrue(factory.iec61937Ready())
         assertTrue(factory.iec61937ReadyAt(192_000))
     }
+
+    @Test
+    fun `the plain writer mark survives a new probe and leaves IEC usable`() {
+        val factory = PlatformIecAudioTrackFactory()
+        factory.markIecPlainWriter()
+        PlatformIecAudioTrackFactory.invalidateIec61937ProbeMemo()
+        PlatformIecAudioTrackFactory.probeFoundIecUsableForTest()
+
+        assertTrue(factory.iecPlainWriterOnRoute())
+        assertTrue(PlatformIecAudioTrackFactory().iecPlainWriterOnRoute())
+        assertTrue(factory.iec61937Ready())
+    }
+
+    @Test
+    fun `an output change clears the plain writer mark`() {
+        val factory = PlatformIecAudioTrackFactory()
+        factory.markIecPlainWriter()
+        PlatformIecAudioTrackFactory.invalidateIec61937ProbeMemo(routeChanged = true)
+
+        assertFalse(factory.iecPlainWriterOnRoute())
+    }
 }

@@ -3,10 +3,13 @@ package com.nuvio.tv.ui.screens.player.iec
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
+internal enum class DtsHdPackResult { PACKED, PACKED_CORE_ONLY, DROPPED }
+
 internal object Iec61937Packer {
     const val PREAMBLE1: Short = 0xF872.toShort()
     const val PREAMBLE2: Short = 0x4E1F
     const val TYPE_AC3 = 0x01
+    const val TYPE_PAUSE = 0x03
     const val TYPE_DTS1 = 0x0B
     const val TYPE_DTS2 = 0x0C
     const val TYPE_DTS3 = 0x0D
@@ -78,6 +81,52 @@ internal object Iec61937Packer {
         swapEndian16(out, DATA_OFFSET, copy)
     }
 
+    /**
+     * Packs a DTS-HD unit only when it fits the burst. A unit too big for it goes as its DTS core alone, when it starts
+     * with a big-endian core that fits; otherwise it is dropped and [out] is left untouched.
+     */
+    fun packDtsHdCheckedInto(accessUnit: ByteBuffer, iecPeriod: Int, out: ByteArray): DtsHdPackResult {
+        val maxBytes = dtsHdMaxAccessUnitBytes(iecPeriod)
+        val size = accessUnit.remaining()
+        if (size <= maxBytes) {
+            packDtsHdInto(accessUnit, iecPeriod, out)
+            return DtsHdPackResult.PACKED
+        }
+        val coreSize = dtsCoreFrameSize(accessUnit)
+        if (coreSize > 0 && coreSize <= maxBytes && coreSize <= size) {
+            val core = accessUnit.duplicate()
+            core.limit(core.position() + coreSize)
+            packDtsHdInto(core, iecPeriod, out)
+            accessUnit.position(accessUnit.limit())
+            return DtsHdPackResult.PACKED_CORE_ONLY
+        }
+        accessUnit.position(accessUnit.limit())
+        return DtsHdPackResult.DROPPED
+    }
+
+    /** Fills [out] with an IEC 61937 pause burst for a gap of [gapSamples] at the stream's own rate; the receiver keeps the format. */
+    fun packPauseInto(out: ByteArray, gapSamples: Int) {
+        out.fill(0)
+        if (out.size < DATA_OFFSET + 4) return
+        val header = ByteBuffer.wrap(out).order(ByteOrder.LITTLE_ENDIAN)
+        header.putShort(0, PREAMBLE1)
+        header.putShort(2, PREAMBLE2)
+        header.putShort(4, TYPE_PAUSE.toShort())
+        header.putShort(6, PAUSE_LENGTH_BITS.toShort())
+        header.putShort(DATA_OFFSET, gapSamples.coerceIn(0, 0xFFFF).toShort())
+    }
+
+    /** Size of the big-endian DTS core frame the buffer starts with, 0 when it does not start with one. */
+    fun dtsCoreFrameSize(data: ByteBuffer): Int {
+        val position = data.position()
+        if (data.limit() - position < 8 || bigEndianWordAt(data, position) != DTS_CORE_SYNC) return 0
+        val b5 = data.get(position + 5).toInt() and 0xFF
+        val b6 = data.get(position + 6).toInt() and 0xFF
+        val b7 = data.get(position + 7).toInt() and 0xFF
+        val size = (((b5 and 0x03) shl 12) or (b6 shl 4) or (b7 ushr 4)) + 1
+        return if (size >= DTS_CORE_MIN_FRAME_BYTES) size else 0
+    }
+
     /** Burst size in bytes for a plain DTS frame of this many samples, 0 when IEC 61937 has no burst type for it. */
     fun dtsCoreBurstBytes(sampleCount: Int): Int = if (dtsCoreBurstType(sampleCount) != null) sampleCount shl 2 else 0
 
@@ -126,11 +175,17 @@ internal object Iec61937Packer {
         return if (channelCount > 2) 8 else 2
     }
 
+    /** The largest DTS-HD unit a burst of [iecPeriod] frames carries whole. */
+    fun dtsHdMaxAccessUnitBytes(iecPeriod: Int): Int =
+        ((iecPeriod shl 2) - DATA_OFFSET - DTSHD_START_CODE_SIZE).coerceAtLeast(0)
+
     /**
      * The HDMI carrier a DTS-HD unit needs, from the first component of its extension substream:
-     * lossless takes 8 channels, High Resolution and Express take 2. Null when the unit does not say.
+     * lossless takes 8 channels, High Resolution and Express take 2. A unit larger than
+     * [maxTwoChannelBytes] takes 8 whatever the scan finds. Null when the unit does not say.
      */
-    fun dtsHdCarrierChannels(accessUnit: ByteBuffer): Int? {
+    fun dtsHdCarrierChannels(accessUnit: ByteBuffer, maxTwoChannelBytes: Int = Int.MAX_VALUE): Int? {
+        if (accessUnit.remaining() > maxTwoChannelBytes) return 8
         val end = accessUnit.limit()
         var carrier: Int? = null
         var i = accessUnit.position()
@@ -199,6 +254,9 @@ internal object Iec61937Packer {
     }
 
     private const val LOW_BYTE_OF_EACH_SHORT = 0x00FF00FF00FF00FFL
+    private const val PAUSE_LENGTH_BITS = 32
+    private const val DTS_CORE_SYNC = 0x7FFE8001
+    private const val DTS_CORE_MIN_FRAME_BYTES = 96
     private const val DTS_EXSS_MIN_SIZE = 8
     private const val DTS_EXSS_FIRST_BYTE: Byte = 0x64
     private const val DTS_EXSS_SYNC = 0x64582025

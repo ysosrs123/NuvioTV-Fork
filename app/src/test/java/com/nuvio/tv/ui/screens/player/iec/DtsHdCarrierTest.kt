@@ -65,6 +65,91 @@ class DtsHdCarrierTest {
     }
 
     @Test
+    fun carrier_aUnitTooBigForTheTwoChannelBurst_takesEightWhateverTheScanSays() {
+        val maxTwoChannel = Iec61937Packer.dtsHdMaxAccessUnitBytes(Iec61937Packer.dtsHdIecPeriod(2, 512))
+        assertEquals(8172, maxTwoChannel)
+        assertEquals(8, carrierOf(unit(XCH).copyOf(maxTwoChannel + 1), maxTwoChannel))
+        assertEquals(8, carrierOf(ByteArray(maxTwoChannel + 1), maxTwoChannel))
+        assertEquals(2, carrierOf(unit(XBR).copyOf(maxTwoChannel), maxTwoChannel))
+    }
+
+    @Test
+    fun stereoLossless_anOversizedUnitWithAFalseHighResolutionWord_movesToEightChannels() {
+        val factory = Tracks()
+        val sink = sink(factory, dtsHd(channels = 2))
+        assertTrue(sink.handleBuffer(ByteBuffer.wrap(unit(XCH).copyOf(16_000)), 0L, 1))
+        assertEquals(listOf(2, 8), factory.opened)
+        assertEquals(0, factory.tracks[0].written)
+        assertEquals(8192 * 4, factory.tracks[1].written)
+    }
+
+    @Test
+    fun surroundLossless_anOversizedUnitWithAFalseHighResolutionWord_keepsEightChannels() {
+        val factory = Tracks()
+        val sink = sink(factory, dtsHd(channels = 6))
+        assertTrue(sink.handleBuffer(ByteBuffer.wrap(unit(XCH).copyOf(16_000)), 0L, 1))
+        assertTrue(sink.handleBuffer(ByteBuffer.wrap(unit(XBR)), 10_667L, 1))
+        assertEquals(listOf(8), factory.opened)
+    }
+
+    @Test
+    fun highResolutionThatFitsTheTwoChannelBurst_stillMovesToTwoChannels() {
+        val factory = Tracks()
+        val sink = sink(factory, dtsHd(channels = 6))
+        assertTrue(sink.handleBuffer(ByteBuffer.wrap(unit(XBR).copyOf(8_000)), 0L, 1))
+        assertEquals(listOf(8, 2), factory.opened)
+        assertEquals(2048 * 4, factory.tracks[1].written)
+    }
+
+    @Test
+    fun anOversizedLosslessUnit_goesAsItsCoreAlone() {
+        val factory = Tracks()
+        val sink = sink(factory, dtsHd(channels = 8))
+        val core = DtsSilence.frameFor(DtsSilence.CoreHeader(512, 9, 48_000, true))!!
+        val peak = ByteArray(35_000)
+        core.copyInto(peak)
+        assertTrue(sink.handleBuffer(ByteBuffer.wrap(peak), 0L, 1))
+        assertEquals(listOf(8), factory.opened)
+        assertEquals(8192 * 4, factory.tracks[0].written)
+        assertEquals(1L, sink.dtsCoreOnlyBurstCount)
+        assertEquals(0L, sink.dtsDroppedBurstCount)
+    }
+
+    @Test
+    fun anOversizedUnitWithoutACore_isDroppedForAPauseOfOnePeriodAndItsCopyGoesBackToThePool() {
+        val factory = Tracks()
+        val sink = sink(factory, dtsHd(channels = 8))
+        assertEquals(0, sink.pooledSourceCopies)
+        assertTrue(sink.handleBuffer(ByteBuffer.wrap(ByteArray(35_000) { 0x44 }), 0L, 1))
+        assertEquals(8192 * 4, factory.tracks[0].written)
+        assertEquals(1L, sink.dtsDroppedBurstCount)
+        assertEquals(1, sink.pooledSourceCopies)
+
+        assertTrue(sink.handleBuffer(ByteBuffer.wrap(unit(XLL)), 10_667L, 1))
+        assertEquals(2 * 8192 * 4, factory.tracks[0].written)
+        assertEquals(listOf(8), factory.opened)
+    }
+
+    @Test
+    fun anOversizedUnitWithoutACore_afterACore_isReplacedBySilenceOfOnePeriod() {
+        val factory = Tracks()
+        val sink = IecPassthroughAudioSink(sink = UnusedSink(), trackFactory = factory, keepAliveThreadEnabled = false)
+        sink.configure(dtsHd(channels = 8), 0, null)
+        sink.play()
+        val core = DtsSilence.frameFor(DtsSilence.CoreHeader(512, 9, 48_000, true))!!
+        assertTrue(sink.handleBuffer(ByteBuffer.wrap(core + unit(XLL)), 0L, 1))
+        assertEquals(8192 * 4, factory.tracks[0].written)
+
+        assertTrue(sink.handleBuffer(ByteBuffer.wrap(ByteArray(35_000) { 0x44 }), 10_667L, 1))
+        assertEquals(1L, sink.dtsDroppedBurstCount)
+        assertEquals(2 * 8192 * 4, factory.tracks[0].written)
+        assertEquals(
+            Iec61937Packer.packDtsHd(core, Iec61937Packer.dtsHdIecPeriod(8, 512)).toList(),
+            factory.tracks[0].lastWrite.toList()
+        )
+    }
+
+    @Test
     fun surroundHighResolution_movesToTwoChannelsBeforeAnythingIsWritten() {
         val factory = Tracks()
         val sink = sink(factory, dtsHd(channels = 6))
@@ -177,8 +262,8 @@ class DtsHdCarrierTest {
         assertEquals(listOf(8, 2, 8), factory.opened)
     }
 
-    private fun carrierOf(accessUnit: ByteArray): Int? =
-        Iec61937Packer.dtsHdCarrierChannels(ByteBuffer.wrap(accessUnit))
+    private fun carrierOf(accessUnit: ByteArray, maxTwoChannelBytes: Int = Int.MAX_VALUE): Int? =
+        Iec61937Packer.dtsHdCarrierChannels(ByteBuffer.wrap(accessUnit), maxTwoChannelBytes)
 
     private fun unit(
         component: ByteArray,
@@ -237,9 +322,12 @@ class DtsHdCarrierTest {
         override val bufferSizeBytes: Int = sampleRate * frameSizeBytes
         var written: Int = 0
             private set
+        var lastWrite: ByteArray = ByteArray(0)
+            private set
 
         override fun write(data: ByteArray, offset: Int, size: Int): Int {
             written += size
+            lastWrite = data.copyOfRange(offset, offset + size)
             return size
         }
 
