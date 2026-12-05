@@ -219,6 +219,35 @@ class ContinueWatchingNextUpReconciliationTest {
     }
 
     @Test
+    fun `older unfinished episode stays while its next up is not known yet`() {
+        val staleResume = inProgress("series", season = 1, episode = 3, lastWatched = 100L)
+
+        val result = mergeContinueWatchingItems(
+            inProgressItems = listOf(staleResume),
+            nextUpItems = emptyList()
+        )
+
+        assertEquals(listOf(staleResume), result)
+    }
+
+    @Test
+    fun `older unfinished episode stays when next up resolution fails`() {
+        val staleResume = inProgress("series", season = 1, episode = 3, lastWatched = 100L)
+        val newerSeed = mapOf("series" to listOf(CompletedEpisodeSeed(season = 1, episode = 5, completedAt = 200L)))
+
+        val result = reconcileConclusiveNextUpItems(
+            currentItems = listOf(staleResume),
+            resolvedItems = emptyList(),
+            conclusivelyProcessedContentIds = emptySet(),
+            dismissedNextUpKeys = emptySet(),
+            completedSeedsByContent = newerSeed,
+            nextUpFromFurthestEpisode = true
+        )
+
+        assertEquals(listOf(staleResume), result)
+    }
+
+    @Test
     fun `newer unfinished episode continues to suppress older next up`() {
         val activeResume = inProgress("series", lastWatched = 300L)
         val next = nextUp(

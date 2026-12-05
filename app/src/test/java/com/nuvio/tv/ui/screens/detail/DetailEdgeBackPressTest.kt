@@ -37,4 +37,17 @@ class DetailEdgeBackPressTest {
     @Test fun `an open overlay or trailer keeps the press`() {
         assertFalse(press(overlayOpen = true))
     }
+
+    @Test fun `the hero buttons leave the page when nothing takes focus`() {
+        assertTrue(detailEdgePressGoesBack(moved = false, focusInHeroActions = true))
+    }
+
+    @Test fun `the start of a row below the hero stays on the page`() {
+        assertFalse(detailEdgePressGoesBack(moved = false, focusInHeroActions = false))
+    }
+
+    @Test fun `a press that moves focus never leaves`() {
+        assertFalse(detailEdgePressGoesBack(moved = true, focusInHeroActions = true))
+        assertFalse(detailEdgePressGoesBack(moved = true, focusInHeroActions = false))
+    }
 }

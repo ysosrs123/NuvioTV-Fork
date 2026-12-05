@@ -76,6 +76,7 @@ import com.nuvio.tv.data.trailer.TrailerService
 import com.nuvio.tv.core.util.withAppLocale
 import com.nuvio.tv.core.util.isUnreleased
 import com.nuvio.tv.core.util.selectEpisodeReleaseValue
+import com.nuvio.tv.domain.model.isFlaggedUnavailable
 import java.time.LocalDate
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
@@ -150,6 +151,7 @@ class MetaDetailsViewModel @Inject constructor(
     private val watchedItemsPreferences: WatchedItemsPreferences,
     private val trailerService: TrailerService,
     private val trailerSettingsDataStore: TrailerSettingsDataStore,
+    private val trailerPlayerPool: com.nuvio.tv.core.player.TrailerPlayerPool,
     private val traktAuthDataStore: TraktAuthDataStore,
     private val traktCommentsService: TraktCommentsService,
     private val traktRelatedService: TraktRelatedService,
@@ -176,7 +178,8 @@ class MetaDetailsViewModel @Inject constructor(
     private val serverEpisodeStates: com.nuvio.tv.data.mediaserver.ServerEpisodeStates,
     private val addonRepository: com.nuvio.tv.domain.repository.AddonRepository,
     private val calendarComingUp: com.nuvio.tv.ui.screens.home.CalendarComingUpSource,
-    private val screensaverController: com.nuvio.tv.core.player.ScreensaverController
+    private val screensaverController: com.nuvio.tv.core.player.ScreensaverController,
+    private val localizedTitleLookup: com.nuvio.tv.core.tmdb.LocalizedTitleLookup
 ) : ViewModel() {
     private val traceSetup = com.nuvio.tv.core.performance.DetailEntryTrace.mark("viewmodel_setup")
     private val itemId: String = savedStateHandle["itemId"] ?: ""
@@ -482,6 +485,7 @@ class MetaDetailsViewModel @Inject constructor(
     private var trailerAutoplayEnabled = false
     private var trailerPlayInBackground = false
     private var trailerHasPlayed = false
+    private var trailerCarriedFromHome = false
     private var trailerPlaybackRetriedAtMs: Long? = null
     private var sharedTrailerRetriedYtId: String? = null
     private var suppressSeasonAutoSwitch = false
@@ -511,6 +515,7 @@ class MetaDetailsViewModel @Inject constructor(
                 .collect(screensaverController::setTrailerWatched)
         }
         if (com.nuvio.tv.domain.model.ScoutFeature.available) com.nuvio.tv.core.scout.ScoutOpenedLog.mark(context, itemId, itemType)
+        takeCarriedTrailer()
         posterOptions.bind(viewModelScope)
         observeMetaViewSettings()
         observeTrailerAutoplaySettings()
@@ -664,6 +669,7 @@ class MetaDetailsViewModel @Inject constructor(
         hideLogo: Boolean,
         isBackgroundPlaying: Boolean = false
     ) {
+        if (!isPlaying && !isBackgroundPlaying) trailerPlayerPool.dropCarry(itemId)
         _uiState.update { state ->
             if (state.isTrailerPlaying == isPlaying &&
                 state.isBackgroundTrailerPlaying == isBackgroundPlaying &&
@@ -1874,6 +1880,22 @@ class MetaDetailsViewModel @Inject constructor(
                     state
                 }
             }
+
+            if (source != MoreLikeThisSource.TMDB && recommendations.isNotEmpty()) {
+                translateMoreLikeThisTitles(meta.id, recommendations)
+            }
+        }
+    }
+
+    private suspend fun translateMoreLikeThisTitles(metaId: String, shown: List<com.nuvio.tv.domain.model.MetaPreview>) {
+        val language = com.nuvio.tv.core.tmdb.LocalizedTitleLookup.wantedLanguage(
+            tmdbSettingsDataStore.settings.first().language,
+            com.nuvio.tv.core.player.BufferSizing.isOneGbBox(context)
+        ) ?: return
+        val translated = localizedTitleLookup.translate(shown, language)
+        if (translated == shown) return
+        _uiState.update { state ->
+            if ((state.meta == null || state.meta.id == metaId) && state.moreLikeThis == shown) state.copy(moreLikeThis = translated) else state
         }
     }
 
@@ -2608,7 +2630,7 @@ class MetaDetailsViewModel @Inject constructor(
 
         val allEpisodes = meta.videos
             .filter { it.season != null && it.episode != null }
-            .filter { it.available != false }
+            .filter { !it.isFlaggedUnavailable() }
             .sortedWith(compareBy({ it.season }, { it.episode }))
 
         if (allEpisodes.isEmpty()) {
@@ -2949,7 +2971,7 @@ class MetaDetailsViewModel @Inject constructor(
 
     private fun findPreferredDefaultEpisode(meta: Meta): Video? {
         val defaultVideoId = meta.behaviorHints?.defaultVideoId ?: return null
-        return meta.videos.firstOrNull { it.id == defaultVideoId && it.available != false }
+        return meta.videos.firstOrNull { it.id == defaultVideoId && !it.isFlaggedUnavailable() }
     }
 
     // Same rule the player uses to resume, so Resume never restarts from 0
@@ -3807,8 +3829,43 @@ class MetaDetailsViewModel @Inject constructor(
         }
     }
 
+    /** The Home trailer of this title, still playing, goes on here instead of starting again. */
+    private fun takeCarriedTrailer() {
+        val carry = trailerPlayerPool.carryFor(itemId) ?: return
+        if (isServerItem || !AppFeaturePolicy.inAppTrailerPlaybackEnabled) {
+            trailerPlayerPool.dropCarry(itemId)
+            return
+        }
+        trailerCarriedFromHome = true
+        trailerHasPlayed = true
+        _uiState.update { state ->
+            state.copy(trailerUrl = carry.videoUrl, trailerAudioUrl = carry.audioUrl, isTrailerLoading = false)
+        }
+        setTrailerPlaybackState(
+            isPlaying = !carry.playInBackground,
+            showControls = false,
+            hideLogo = false,
+            isBackgroundPlaying = carry.playInBackground
+        )
+        viewModelScope.launch {
+            trailerPlayerPool.expiredCarries.first { it == itemId }
+            onCarriedTrailerExpired()
+        }
+    }
+
+    /** The carried trailer ran out before this page could show it: the page goes on as if nothing was carried. */
+    private fun onCarriedTrailerExpired() {
+        if (!trailerCarriedFromHome) return
+        trailerCarriedFromHome = false
+        trailerHasPlayed = false
+        setTrailerPlaybackState(isPlaying = false, showControls = false, hideLogo = false)
+        _uiState.update { state -> state.copy(trailerUrl = null, trailerAudioUrl = null) }
+        fetchTrailerUrl()
+    }
+
     private fun fetchTrailerUrl() {
         if (isServerItem) return
+        if (trailerCarriedFromHome) return
         val meta = _uiState.value.meta ?: return
         trailerLookupKey = trailerLookupKey(meta)
 
@@ -4197,6 +4254,7 @@ class MetaDetailsViewModel @Inject constructor(
 
     override fun onCleared() {
         super.onCleared()
+        trailerPlayerPool.dropCarry(itemId)
         screensaverController.setTrailerWatched(false)
         idleTimerJob?.cancel()
         trailerFetchJob?.cancel()

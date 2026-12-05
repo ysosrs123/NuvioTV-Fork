@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.detail
 
+import android.view.KeyEvent
 import com.nuvio.tv.domain.model.Video
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -14,6 +15,55 @@ class DetailSeasonSelectionTest {
         episode("s4e1", 4, 1)
     )
     private val seasons = listOf(1, 2, 3, 4)
+
+    @Test
+    fun `season edge switch waits while the old season is still shown`() {
+        assertFalse(isSeasonEdgeSwitchStale(4, 3, 3, listOf(episode("s3e13", 3, 13))))
+    }
+
+    @Test
+    fun `season edge switch resolves once the target season has episodes`() {
+        assertFalse(isSeasonEdgeSwitchStale(4, 3, 4, listOf(episode("s4e1", 4, 1))))
+    }
+
+    @Test
+    fun `season edge switch clears when the target season is empty`() {
+        assertTrue(isSeasonEdgeSwitchStale(4, 3, 4, emptyList()))
+    }
+
+    @Test
+    fun `season edge switch clears when another season is picked`() {
+        assertTrue(isSeasonEdgeSwitchStale(4, 3, 1, listOf(episode("s1e1", 1, 1))))
+    }
+
+    @Test
+    fun `horizontal keys are swallowed while a season edge switch runs`() {
+        val down = KeyEvent.ACTION_DOWN
+        assertTrue(shouldSwallowKeyDuringSeasonEdgeSwitch(KeyEvent.KEYCODE_DPAD_RIGHT, down, 1_000L, 1_100L))
+        assertTrue(shouldSwallowKeyDuringSeasonEdgeSwitch(KeyEvent.KEYCODE_DPAD_LEFT, down, 1_000L, 1_100L))
+        assertTrue(shouldSwallowKeyDuringSeasonEdgeSwitch(KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.ACTION_UP, 1_000L, 1_100L))
+    }
+
+    @Test
+    fun `keys pass when no season edge switch runs or the lock ran out`() {
+        val down = KeyEvent.ACTION_DOWN
+        assertFalse(shouldSwallowKeyDuringSeasonEdgeSwitch(KeyEvent.KEYCODE_DPAD_RIGHT, down, null, 1_100L))
+        assertFalse(
+            shouldSwallowKeyDuringSeasonEdgeSwitch(
+                KeyEvent.KEYCODE_DPAD_RIGHT, down, 1_000L, 1_000L + SEASON_EDGE_KEY_LOCK_MAX_MS
+            )
+        )
+    }
+
+    @Test
+    fun `vertical keys are swallowed only while the focus holder has focus`() {
+        val down = KeyEvent.ACTION_DOWN
+        assertFalse(shouldSwallowKeyDuringSeasonEdgeSwitch(KeyEvent.KEYCODE_DPAD_UP, down, 1_000L, 1_100L))
+        assertTrue(shouldSwallowKeyDuringSeasonEdgeSwitch(KeyEvent.KEYCODE_DPAD_UP, down, 1_000L, 1_100L, holderFocused = true))
+        assertTrue(shouldSwallowKeyDuringSeasonEdgeSwitch(KeyEvent.KEYCODE_DPAD_DOWN, down, 1_000L, 1_100L, holderFocused = true))
+        assertFalse(shouldSwallowKeyDuringSeasonEdgeSwitch(KeyEvent.KEYCODE_BACK, down, 1_000L, 1_100L, holderFocused = true))
+        assertFalse(shouldSwallowKeyDuringSeasonEdgeSwitch(KeyEvent.KEYCODE_DPAD_CENTER, down, 1_000L, 1_100L, holderFocused = true))
+    }
 
     @Test
     fun `restore keeps the requested episode when it is still on the visible season`() {

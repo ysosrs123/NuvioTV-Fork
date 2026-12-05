@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,7 +45,6 @@ import coil3.size.Precision
 import com.nuvio.tv.core.network.imageNetworkFetcherFactory
 import com.nuvio.tv.domain.model.StreamBadge
 import okio.Path.Companion.toOkioPath
-import kotlin.math.round
 
 /**
  * Shared badge ImageRequest cache. Badges with the same URL and target decode
@@ -104,6 +102,7 @@ fun StreamBadgeChips(
     badges: List<StreamBadge>,
     fileSizeBytes: Long? = null,
     showFileSizeBadge: Boolean = false,
+    decimalFileSize: Boolean = false,
     animate: Boolean = false,
     focused: Boolean = false,
     modifier: Modifier = Modifier
@@ -116,20 +115,25 @@ fun StreamBadgeChips(
     val sizeBytes = fileSizeBytes.takeIf { showFileSizeBadge }
     if (imageBadges.isEmpty() && labelBadges.isEmpty() && sizeBytes == null) return
 
-    val chipAlpha = if (animate) {
+    val fade = if (animate) {
         val alpha = remember { androidx.compose.animation.core.Animatable(0f) }
         androidx.compose.runtime.LaunchedEffect(Unit) {
             alpha.animateTo(1f, animationSpec = androidx.compose.animation.core.tween(200))
         }
-        alpha.value
+        alpha
     } else {
-        1f
+        null
     }
 
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .then(if (chipAlpha < 1f) Modifier.alpha(chipAlpha) else Modifier),
+            .then(
+                if (fade != null) Modifier.graphicsLayer {
+                    alpha = fade.value
+                    clip = fade.value < 1f
+                } else Modifier
+            ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)
     ) {
@@ -156,24 +160,18 @@ fun StreamBadgeChips(
             }
         }
         if (sizeBytes != null) {
-            StreamFileSizeBadge(bytes = sizeBytes)
+            StreamFileSizeBadge(bytes = sizeBytes, decimal = decimalFileSize)
         }
     }
 }
 
 @Composable
-internal fun StreamFileSizeBadge(bytes: Long, sourceLine: Boolean = false) {
+internal fun StreamFileSizeBadge(bytes: Long, sourceLine: Boolean = false, decimal: Boolean = false) {
     val gbTemplate = stringResource(R.string.unit_size_gb)
     val mbTemplate = stringResource(R.string.unit_size_mb)
-    val label = remember(bytes, gbTemplate, mbTemplate) {
-        val gib = bytes.toDouble() / (1024.0 * 1024.0 * 1024.0)
-        if (gib >= 1.0) {
-            val roundedGiB = round(gib * 10.0) / 10.0
-            gbTemplate.format(roundedGiB.toString())
-        } else {
-            val mib = bytes.toDouble() / (1024.0 * 1024.0)
-            mbTemplate.format(round(mib).toInt().toString())
-        }
+    val label = remember(bytes, decimal, gbTemplate, mbTemplate) {
+        val (number, inGb) = fileSizeBadgeNumber(bytes, decimal)
+        (if (inGb) gbTemplate else mbTemplate).format(number)
     }
     if (sourceLine) {
         SourceMetadataChip(stringResource(R.string.streams_size, label))

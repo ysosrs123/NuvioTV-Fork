@@ -10,6 +10,7 @@ import com.nuvio.tv.domain.model.NextToWatch
 import com.nuvio.tv.domain.model.ShuffleSurface
 import com.nuvio.tv.domain.model.Video
 import com.nuvio.tv.domain.model.WatchProgress
+import com.nuvio.tv.domain.model.isFlaggedUnavailable
 
 internal fun applyDetailShuffle(
     state: MetaDetailsUiState,
@@ -73,6 +74,6 @@ internal fun resolveHeroPlaybackVideo(
         }?.let { return it }
     }
     return meta.videos.firstOrNull {
-        it.id == meta.behaviorHints?.defaultVideoId && it.available != false
+        it.id == meta.behaviorHints?.defaultVideoId && !it.isFlaggedUnavailable()
     } ?: episodesForSeason.firstOrNull()
 }

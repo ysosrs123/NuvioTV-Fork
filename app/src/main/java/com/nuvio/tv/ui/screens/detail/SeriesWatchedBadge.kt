@@ -4,6 +4,7 @@ import com.nuvio.tv.core.util.parseEpisodeReleaseInstant
 import com.nuvio.tv.domain.model.Video
 import com.nuvio.tv.domain.model.WatchProgress
 import com.nuvio.tv.domain.model.watchableEpisodes
+import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
 
@@ -23,14 +24,14 @@ internal class WatchableEpisodesLookup(
             source = videos
             releases.clear()
         }
-        return videos.watchableEpisodes { raw ->
-            if (raw == null) return@watchableEpisodes false
+        return videos.watchableEpisodes(Clock.fixed(now, ZoneId.systemDefault())) { raw ->
+            if (raw == null) return@watchableEpisodes null
             val release = if (releases.containsKey(raw)) {
                 releases[raw]
             } else {
                 parseRelease(raw).also { releases[raw] = it }
             }
-            release?.isAfter(now) == true
+            release?.let { !it.isAfter(now) }
         }
     }
 }

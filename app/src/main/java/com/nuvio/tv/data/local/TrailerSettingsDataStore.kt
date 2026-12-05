@@ -29,6 +29,7 @@ class TrailerSettingsDataStore @Inject constructor(
     private val playInBackgroundKey = booleanPreferencesKey("trailer_play_in_background")
     private val pauseOnScrollKey = booleanPreferencesKey("trailer_pause_on_scroll")
     private val subtitlesEnabledKey = booleanPreferencesKey("trailer_subtitles_enabled")
+    private val continueFromHomeKey = booleanPreferencesKey("trailer_continue_from_home")
 
     val settings: Flow<TrailerSettings> = profileManager.activeProfileId.flatMapLatest { pid ->
         factory.get(pid, FEATURE).data.map { prefs ->
@@ -38,7 +39,8 @@ class TrailerSettingsDataStore @Inject constructor(
                 source = TrailerSource.fromKey(prefs[sourceKey]),
                 playInBackground = prefs[playInBackgroundKey] ?: false,
                 pauseOnScroll = prefs[pauseOnScrollKey] ?: true,
-                subtitlesEnabled = prefs[subtitlesEnabledKey] ?: false
+                subtitlesEnabled = prefs[subtitlesEnabledKey] ?: false,
+                continueFromHome = prefs[continueFromHomeKey] ?: false
             )
         }
     }
@@ -66,6 +68,10 @@ class TrailerSettingsDataStore @Inject constructor(
     suspend fun setSubtitlesEnabled(enabled: Boolean) {
         store().edit { it[subtitlesEnabledKey] = enabled }
     }
+
+    suspend fun setContinueFromHome(enabled: Boolean) {
+        store().edit { it[continueFromHomeKey] = enabled }
+    }
 }
 
 data class TrailerSettings(
@@ -74,7 +80,9 @@ data class TrailerSettings(
     val source: TrailerSource = TrailerSource.YOUTUBE,
     val playInBackground: Boolean = false,
     val pauseOnScroll: Boolean = true,
-    val subtitlesEnabled: Boolean = false
+    val subtitlesEnabled: Boolean = false,
+    /** A Home trailer playing when its title is opened goes on playing on the details page. */
+    val continueFromHome: Boolean = false
 )
 
 /** Which source resolves hero/detail trailers. YOUTUBE is the default; IMDB is opt-in. */

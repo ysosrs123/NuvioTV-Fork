@@ -111,9 +111,30 @@ class ScoutEngine @Inject constructor(
 
     private fun file(profileId: Int) = File(context.filesDir, "scout/pool_$profileId.json")
 
-    private fun showSaved(profileId: Int) {
+    /** Reads the active profile's saved picks without the rebuild check, so Home's first load can show them. */
+    suspend fun loadSaved() = withContext(Dispatchers.IO) { showSaved(null, currentOnly = true) }
+
+    /** Swaps in each picked profile's saved picks at once, ahead of the first rebuild check. */
+    suspend fun followSaved() {
+        profileManager.activeProfileId.collect { profileId ->
+            withContext(Dispatchers.IO) { showSaved(profileId, currentOnly = true) }
+        }
+    }
+
+    /** [requested] null reads the active profile under the lock, so a switch cannot slip in between. */
+    @Synchronized
+    private fun showSaved(requested: Int?, currentOnly: Boolean = false) {
+        val profileId = requested ?: activeProfile()
         if (loadedProfile == profileId) return
-        _pool.value = runCatching { adapter.fromJson(file(profileId).readText()) }.getOrNull()
+        val saved = runCatching { adapter.fromJson(file(profileId).readText()) }.getOrNull()
+        if (currentOnly && saved != null && saved.version < SCOUT_POOL_VERSION) {
+            if (loadedProfile != null) {
+                loadedProfile = null
+                _pool.value = null
+            }
+            return
+        }
+        _pool.value = saved
         loadedProfile = profileId
     }
 
@@ -165,8 +186,11 @@ class ScoutEngine @Inject constructor(
             if (!limitChanged && !scoutShouldRefresh(_pool.value, signature, now)) return@withContext
             try {
                 val built = build(seeds, profile, signature, now, signals = signals + watching.filter { it in seeds }, ageTitles = signals + watching, profileId = profileId)
-                if (built.picked.isEmpty() || profileManager.activeProfileId.value != profileId) return@withContext
-                _pool.value = built
+                if (built.picked.isEmpty()) return@withContext
+                val published = synchronized(this@ScoutEngine) {
+                    (profileManager.activeProfileId.value == profileId).also { if (it) _pool.value = built }
+                }
+                if (!published) return@withContext
                 file(profileId).apply { parentFile?.mkdirs() }.writeText(adapter.toJson(built))
             } catch (error: CancellationException) {
                 throw error

@@ -74,6 +74,8 @@ data class HomeUiState(
     val watchedTitlesMode: WatchedTitlesMode = WatchedTitlesMode.SHOW,
     val showFullReleaseDate: Boolean = true,
     val blurUnwatchedEpisodes: Boolean = false,
+    /** Coming up follows the details page's Blur unwatched episodes switch, not Continue watching's. */
+    val blurComingUpEpisodes: Boolean = false,
     val useEpisodeThumbnailsInCw: Boolean = true,
     val continueWatchingEnabled: Boolean = true,
     val continueWatchingCardStyle: ContinueWatchingCardStyle = ContinueWatchingCardStyle.CARD,
@@ -154,7 +156,6 @@ data class NextUpInfo(
     val releaseTimestamp: Long? = null,
     val isReleaseAlert: Boolean = false,
     val isNewSeasonRelease: Boolean = false,
-    val isPremiere: Boolean = false,
     val seedSeason: Int? = null,
     val seedEpisode: Int? = null,
     val contentLanguage: String? = null,

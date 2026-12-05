@@ -1111,35 +1111,64 @@ internal fun HomeViewModel.schedulePosterStatusReconcilePipeline(rows: List<Cata
     }
     posterStatusReconcileJob = viewModelScope.launch {
         delay(500)
-        reconcilePosterStatusObserversPipeline(rows)
+        val keys = withContext(Dispatchers.Default) { buildPosterStatusKeys(rows) }
+        applyPosterStatusKeys(keys)
+    }
+}
+
+internal class PosterStatusKeys(
+    val movieItemsByKey: Map<String, String>,
+    val seriesItemsByKey: Map<String, String>
+)
+
+internal fun buildPosterStatusKeys(rows: List<CatalogRow>): PosterStatusKeys {
+    // Movies and every other one-video type (an add-on's "youtube", say) are watched as a whole.
+    val movieItemsByKey = linkedMapOf<String, String>()
+    val seriesItemsByKey = linkedMapOf<String, String>()
+    for (row in rows) {
+        for (item in row.items) {
+            val type = item.apiType
+            if (!isSeriesLikeType(type)) {
+                movieItemsByKey.getOrPut(homeItemStatusKey(item.id, type)) { item.id }
+            } else if (type.equals("series", ignoreCase = true) || type.equals("tv", ignoreCase = true) || type.equals("anime", ignoreCase = true)) {
+                seriesItemsByKey.getOrPut(homeItemStatusKey(item.id, type)) { item.id }
+            }
+        }
+    }
+    return PosterStatusKeys(movieItemsByKey, seriesItemsByKey)
+}
+
+/** The merged map, or null when [status] changes nothing in [current]. */
+internal fun mergeWatchedStatus(
+    current: Map<String, Boolean>,
+    replacedKeys: Set<String>,
+    status: Map<String, Boolean>
+): Map<String, Boolean>? {
+    val merged = current.filterKeys { it !in replacedKeys } + status
+    return if (merged == current) null else merged
+}
+
+private suspend fun HomeViewModel.applyWatchedStatus(replacedKeys: Set<String>, status: Map<String, Boolean>) {
+    val base = _uiState.value.movieWatchedStatus
+    val prepared = withContext(Dispatchers.Default) { mergeWatchedStatus(base, replacedKeys, status) }
+    _uiState.update { state ->
+        val merged = if (state.movieWatchedStatus === base) {
+            prepared
+        } else {
+            mergeWatchedStatus(state.movieWatchedStatus, replacedKeys, status)
+        }
+        if (merged == null) state else state.copy(movieWatchedStatus = merged)
     }
 }
 
 internal fun HomeViewModel.reconcilePosterStatusObserversPipeline(rows: List<CatalogRow>) {
-    // Movies and every other one-video type (an add-on's "youtube", say) are watched as a whole.
-    val allMovieItemsByKey = linkedMapOf<String, String>()
-    rows.asSequence()
-        .flatMap { row -> row.items.asSequence() }
-        .filterNot { isSeriesLikeType(it.apiType) }
-        .forEach { item ->
-            val key = homeItemStatusKey(item.id, item.apiType)
-            if (key !in allMovieItemsByKey) {
-                allMovieItemsByKey[key] = item.id
-            }
-        }
+    applyPosterStatusKeys(buildPosterStatusKeys(rows))
+}
+
+internal fun HomeViewModel.applyPosterStatusKeys(keys: PosterStatusKeys) {
+    val allMovieItemsByKey = keys.movieItemsByKey
+    val allSeriesItemsByKey = keys.seriesItemsByKey
     val desiredMovieKeys = allMovieItemsByKey.keys
-
-    val allSeriesItemsByKey = linkedMapOf<String, String>()
-    rows.asSequence()
-        .flatMap { row -> row.items.asSequence() }
-        .filter { it.apiType.equals("series", ignoreCase = true) || it.apiType.equals("tv", ignoreCase = true) || it.apiType.equals("anime", ignoreCase = true) }
-        .forEach { item ->
-            val key = homeItemStatusKey(item.id, item.apiType)
-            if (key !in allSeriesItemsByKey) {
-                allSeriesItemsByKey[key] = item.id
-            }
-        }
-
 
     if (desiredMovieKeys != lastMovieWatchedItemKeys) {
         lastMovieWatchedItemKeys = desiredMovieKeys
@@ -1158,16 +1187,7 @@ internal fun HomeViewModel.reconcilePosterStatusObserversPipeline(rows: List<Cat
                                 }
                             }
                         }
-                        _uiState.update { state ->
-                            // Merge with existing status to preserve series entries.
-                            val merged = state.movieWatchedStatus
-                                .filterKeys { it !in desiredMovieKeys } + movieStatus
-                            if (state.movieWatchedStatus == merged) {
-                                state
-                            } else {
-                                state.copy(movieWatchedStatus = merged)
-                            }
-                        }
+                        applyWatchedStatus(desiredMovieKeys, movieStatus)
                     }
             }
         }
@@ -1208,12 +1228,7 @@ internal fun HomeViewModel.reconcilePosterStatusObserversPipeline(rows: List<Cat
                         }
                     }
                 }
-                _uiState.update { state ->
-                    val merged = state.movieWatchedStatus
-                        .filterKeys { it !in desiredSeriesKeys } + seriesStatus
-                    if (state.movieWatchedStatus == merged) state
-                    else state.copy(movieWatchedStatus = merged)
-                }
+                applyWatchedStatus(desiredSeriesKeys, seriesStatus)
             }
         }
     }

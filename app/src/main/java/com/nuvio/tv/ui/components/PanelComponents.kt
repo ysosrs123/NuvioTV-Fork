@@ -177,6 +177,8 @@ internal fun PlayerPanelRow(
     subtitleMaxLines: Int = 1,
     focusRequester: FocusRequester? = null,
     onFocused: (() -> Unit)? = null,
+    above: (@Composable (focused: Boolean) -> Unit)? = null,
+    below: (@Composable (focused: Boolean) -> Unit)? = null,
     trailing: (@Composable (focused: Boolean) -> Unit)? = null
 ) {
     var isFocused by remember { mutableStateOf(false) }
@@ -228,6 +230,7 @@ internal fun PlayerPanelRow(
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Column(modifier = Modifier.weight(1f)) {
+            above?.invoke(isFocused)
             Row(modifier = Modifier.align(title.contentTextDirection().toAbsoluteAlignment()), verticalAlignment = Alignment.Bottom) {
                 Text(
                     text = title,
@@ -259,6 +262,7 @@ internal fun PlayerPanelRow(
                     overflow = TextOverflow.Ellipsis
                 )
             }
+            below?.invoke(isFocused)
         }
         trailing?.invoke(isFocused)
         if (selected) {

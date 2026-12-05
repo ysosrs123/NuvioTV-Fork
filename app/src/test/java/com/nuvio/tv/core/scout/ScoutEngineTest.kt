@@ -31,6 +31,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -174,6 +175,56 @@ class ScoutEngineTest {
         second.refreshIfDue(now + 1000)
         assertEquals(60, second.pool.value!!.picked.size)
         coVerify(exactly = 3) { tmdb.getMovieRecommendations(any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `saved picks show before the first check and the check leaves them as they are`() = runBlocking {
+        stubRecs(*(1..60).map { rec(it) }.toTypedArray())
+        stubDiscover(emptyList())
+        engine(seeded()).refreshIfDue(now)
+        val second = engine(seeded())
+        second.loadSaved()
+        val early = second.pool.value
+        assertEquals(60, early!!.picked.size)
+        second.refreshIfDue(now + 1000)
+        assertSame(early, second.pool.value)
+        coVerify(exactly = 3) { tmdb.getMovieRecommendations(any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `a switch before the first check swaps in the new profile's saved picks`() = runBlocking {
+        savePool(1, "Adult")
+        savePool(2, "Kids")
+        val active = MutableStateFlow(1)
+        val e = engine(seeded(), activeProfile = active)
+        e.loadSaved()
+        assertEquals("Adult", e.pool.value?.picked?.first()?.name)
+        val job = launch(kotlinx.coroutines.Dispatchers.Default) { e.followSaved() }
+        active.value = 2
+        e.awaitFirst("Kids")
+        job.cancel()
+    }
+
+    @Test
+    fun `an old format pool is not shown early and a switch to it clears the last profile's picks`() = runBlocking {
+        savePool(1, "Adult")
+        savePool(2, "Kids")
+        val old = java.io.File(folder.root, "scout/pool_2.json")
+        old.writeText(old.readText().replace("\"version\":${com.nuvio.tv.domain.model.SCOUT_POOL_VERSION}", "\"version\":0"))
+        val active = MutableStateFlow(1)
+        val e = engine(seeded(), activeProfile = active)
+        val job = launch(kotlinx.coroutines.Dispatchers.Default) { e.followSaved() }
+        e.awaitFirst("Adult")
+        active.value = 2
+        e.awaitFirst(null)
+        job.cancel()
+    }
+
+    @Test
+    fun `no saved picks leaves the pool empty until the first check`() = runBlocking {
+        val e = engine(seeded())
+        e.loadSaved()
+        assertNull(e.pool.value)
     }
 
     @Test

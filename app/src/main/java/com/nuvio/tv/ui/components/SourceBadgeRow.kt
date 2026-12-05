@@ -90,7 +90,7 @@ fun SourceBadgeRow(
                         )
                     }
                 }
-                SourceBadges(signal.facts, signal.badges, badgeHeight, signal.fileSizeBytes)
+                SourceBadges(signal.facts, signal.badges, badgeHeight, signal.fileSizeBytes, signal.decimalFileSize)
             }
         }
     }
@@ -101,7 +101,8 @@ private fun SourceBadges(
     facts: DirectDebridStreamFilter.StreamFacts?,
     fusionBadges: List<com.nuvio.tv.domain.model.StreamBadge>,
     badgeHeight: androidx.compose.ui.unit.Dp,
-    fileSizeBytes: Long?
+    fileSizeBytes: Long?,
+    decimalFileSize: Boolean
 ) {
     val useFusion = fusionBadges.isNotEmpty()
     val resources = if (useFusion) emptyList() else facts?.let(::sourceBadgeResources).orEmpty()
@@ -128,7 +129,7 @@ private fun SourceBadges(
             if (hasChip) {
                 SourceMetadataChip(group)
             }
-            size?.let { StreamFileSizeBadge(it, sourceLine = true) }
+            size?.let { StreamFileSizeBadge(it, sourceLine = true, decimal = decimalFileSize) }
         }
     ) { measurables, constraints ->
         // Greedy channels-first tail-drop (signed row rule): the spinner/tick and the

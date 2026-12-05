@@ -13,12 +13,15 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.After
 import org.junit.Test
 
 class ScoutCatalogProviderTest {
@@ -49,6 +52,54 @@ class ScoutCatalogProviderTest {
             coEvery { withoutSeen(any()) } answers { firstArg<List<MetaPreview>>().filterNot { it.id in hide } }
         }
         return ScoutCatalogProvider(artwork, context, engine, store, resolver, folders, mockk(relaxed = true), mockk(relaxed = true))
+    }
+
+    private fun startingProvider(pool: MutableStateFlow<ScoutPool?>, saved: ScoutPool?): ScoutCatalogProvider {
+        val context = mockk<Context>(relaxed = true) {
+            every { getString(any()) } returns "text"
+            every { getString(any(), *anyVararg()) } returns "text"
+        }
+        val engine = mockk<ScoutEngine>(relaxed = true) {
+            every { this@mockk.pool } returns pool
+            coEvery { loadSaved() } answers { pool.value = saved }
+        }
+        val store = mockk<ScoutStore> { every { this@mockk.profile } returns flowOf(ScoutProfile()) }
+        val folders = mockk<ScoutFolderSupport> { every { changes } returns kotlinx.coroutines.flow.emptyFlow() }
+        val sync = mockk<com.nuvio.tv.core.scout.sync.ScoutRatingSync>(relaxed = true)
+        return ScoutCatalogProvider(artwork, context, engine, store, mockk(relaxed = true), folders, mockk(relaxed = true), dagger.Lazy { sync })
+            .also { started += it }
+    }
+
+    private val started = mutableListOf<ScoutCatalogProvider>()
+
+    @After
+    fun stopStarted() = started.forEach { it.stop() }
+
+    @Test
+    fun `the first list already holds the saved rows and an unchanged pool adds no second list`() = runBlocking {
+        val pool = MutableStateFlow<ScoutPool?>(null)
+        val p = startingProvider(pool, fullPool)
+        val seen = java.util.Collections.synchronizedList(mutableListOf<List<com.nuvio.tv.domain.model.Addon>>())
+        val job = launch(kotlinx.coroutines.Dispatchers.Default) { p.addonsFlow().collect { seen += it } }
+        kotlinx.coroutines.delay(200)
+        assertEquals(1, seen.size)
+        assertEquals(
+            listOf(ScoutCatalogProvider.CATALOG_PICKED, ScoutCatalogProvider.CATALOG_BECAUSE + 0, ScoutCatalogProvider.CATALOG_GEMS),
+            seen.first().flatMap { addon -> addon.catalogs.map { it.id } }
+        )
+        pool.value = fullPool.copy()
+        kotlinx.coroutines.delay(200)
+        assertEquals(1, seen.size)
+        pool.value = fullPool.copy(gems = emptyList())
+        kotlinx.coroutines.delay(200)
+        assertEquals(2, seen.size)
+        job.cancel()
+    }
+
+    @Test
+    fun `with nothing saved the first list is empty as before`() = runBlocking {
+        val p = startingProvider(MutableStateFlow(null), null)
+        assertTrue(p.addonsFlow().first().isEmpty())
     }
 
     private val artwork = mockk<ScoutArtwork> { coEvery { withPattern(any(), any()) } answers { firstArg() } }

@@ -138,6 +138,7 @@ class TrailerKeyOwnershipTest {
     @Test
     fun `no full-screen trailer means no key holder`() {
         assertFalse(trailerKeyHolderShown(isTrailerPlaying = false))
+        assertFalse(trailerKeyHolderShown(isTrailerPlaying = true, isLoading = true))
     }
 
     @Test
@@ -145,6 +146,56 @@ class TrailerKeyOwnershipTest {
         assertTrue(playFocusReturnsAfterTrailer(isTrailerPlaying = false, holderHadFocus = true))
         assertFalse(playFocusReturnsAfterTrailer(isTrailerPlaying = true, holderHadFocus = true))
         assertFalse(playFocusReturnsAfterTrailer(isTrailerPlaying = false, holderHadFocus = false))
+    }
+
+    @Test
+    fun `an arrow pressed during an auto preview brings the page back`() {
+        listOf(
+            KeyEvent.KEYCODE_DPAD_UP,
+            KeyEvent.KEYCODE_DPAD_DOWN,
+            KeyEvent.KEYCODE_DPAD_LEFT,
+            KeyEvent.KEYCODE_DPAD_RIGHT
+        ).forEach { assertTrue(autoPreviewDirectionWakesPage(true, it, KeyEvent.ACTION_DOWN)) }
+    }
+
+    @Test
+    fun `arrow releases, other keys and opened trailers do not wake the page`() {
+        assertFalse(autoPreviewDirectionWakesPage(true, KeyEvent.KEYCODE_DPAD_UP, KeyEvent.ACTION_UP))
+        assertFalse(autoPreviewDirectionWakesPage(true, KeyEvent.KEYCODE_BACK, KeyEvent.ACTION_DOWN))
+        assertFalse(autoPreviewDirectionWakesPage(true, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.ACTION_DOWN))
+        assertFalse(autoPreviewDirectionWakesPage(false, KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.ACTION_DOWN))
+    }
+
+    @Test
+    fun `holding the arrow that woke the page is swallowed until it is released`() {
+        val wake = KeyEvent.KEYCODE_DPAD_DOWN
+        assertEquals(PreviewWakeKeyStep.SWALLOW, previewWakeKeyStep(wake, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.ACTION_DOWN, 1))
+        assertEquals(PreviewWakeKeyStep.SWALLOW, previewWakeKeyStep(wake, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.ACTION_DOWN, 2))
+        assertEquals(PreviewWakeKeyStep.RELEASE, previewWakeKeyStep(wake, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.ACTION_UP, 0))
+    }
+
+    @Test
+    fun `a new press of the woken arrow after a missed release goes to the page`() {
+        assertEquals(
+            PreviewWakeKeyStep.CLEAR,
+            previewWakeKeyStep(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.ACTION_DOWN, 0)
+        )
+    }
+
+    @Test
+    fun `other keys and presses after the release go to the page`() {
+        assertEquals(
+            PreviewWakeKeyStep.PASS,
+            previewWakeKeyStep(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_BACK, KeyEvent.ACTION_DOWN, 0)
+        )
+        assertEquals(
+            PreviewWakeKeyStep.PASS,
+            previewWakeKeyStep(KeyEvent.KEYCODE_UNKNOWN, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.ACTION_DOWN, 0)
+        )
+        assertEquals(
+            PreviewWakeKeyStep.PASS,
+            previewWakeKeyStep(KeyEvent.KEYCODE_UNKNOWN, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.ACTION_UP, 0)
+        )
     }
 
     @Test

@@ -57,6 +57,7 @@ class HomeWatchedTitlesPipelineTest {
 
         vm.updateCatalogRowsPipeline()
         advanceUntilIdle()
+        vm.posterStatusReconcileJob?.join()
 
         val state = vm._uiState.value
         assertEquals((2..12).map { "m$it" }, state.catalogRows.single().items.map { it.id })

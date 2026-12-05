@@ -1,6 +1,7 @@
 package com.nuvio.tv.core.scout
 
 import com.nuvio.tv.LocaleCache
+import com.nuvio.tv.core.util.StartupLatencyTrace
 import com.nuvio.tv.core.util.withAppLocale
 import android.content.Context
 import com.nuvio.tv.R
@@ -35,6 +36,8 @@ import dagger.multibindings.IntoSet
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -49,12 +52,14 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
 private const val START_DELAY_MS = 8_000L
+private const val SAVED_READ_CAP_MS = 1_500L
 private const val ROTATE_MS = 6L * 60 * 60 * 1000
 private const val PICKED_ITEMS = 40
 private const val SHOWN_FIRST = 12
@@ -73,6 +78,8 @@ class ScoutCatalogProvider @Inject constructor(
 ) : BuiltInCatalogProvider {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val started = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    internal fun stop() = scope.cancel()
     internal val tileHeroes = MutableStateFlow<Map<String, String>>(emptyMap())
     @Volatile private var savedAnswers: List<String> = emptyList()
     @Volatile private var leaveOut = ScoutLeaveOut()
@@ -85,10 +92,18 @@ class ScoutCatalogProvider @Inject constructor(
             return appContext.withAppLocale().also { localized = tag to it }
         }
 
-    override val addons: Flow<List<Addon>> = if (!ScoutFeature.available) flowOf(emptyList()) else
+    override val addons: Flow<List<Addon>> = if (!ScoutFeature.available) flowOf(emptyList()) else addonsFlow()
+
+    internal fun addonsFlow(): Flow<List<Addon>> =
         combine(engine.pool, store.profile, LocaleCache.tags) { pool, profile, _ -> addonsFor(pool, profile) }
             .distinctUntilChanged()
-            .onStart { startOnce() }
+            .onStart {
+                startOnce()
+                StartupLatencyTrace.coldOnce("scout_saved_start")
+                val read = scope.async { engine.loadSaved() }
+                val done = withTimeoutOrNull(SAVED_READ_CAP_MS) { read.await() } != null
+                StartupLatencyTrace.coldOnce("scout_saved_end", if (done) "read" else "timed out")
+            }
 
     override val collections: Flow<List<Collection>> = if (!ScoutFeature.available) flowOf(emptyList()) else
         combine(engine.pool, store.profile, LocaleCache.tags, tileHeroes) { pool, profile, _, _ -> tilesFor(pool, profile) }.distinctUntilChanged()
@@ -124,6 +139,7 @@ class ScoutCatalogProvider @Inject constructor(
 
     private fun startOnce() {
         if (!started.compareAndSet(false, true)) return
+        scope.launch { engine.followSaved() }
         scope.launch {
             delay(START_DELAY_MS)
             engine.followProfiles()

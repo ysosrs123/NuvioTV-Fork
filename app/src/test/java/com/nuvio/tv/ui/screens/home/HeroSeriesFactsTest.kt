@@ -10,6 +10,7 @@ import com.nuvio.tv.domain.model.WatchProgress
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -50,6 +51,16 @@ class HeroSeriesFactsTest {
         item = item, useLandscapePosters = true, showImdbRatings = true,
         airsDateTemplate = "Airs %s", upcomingLabel = "Upcoming", context = context
     )
+
+    @Test fun heroOwnerFollowsTheEpisodeUnderTheSameCard() {
+        val e1 = nextUp()
+        val e6 = ContinueWatchingItem.NextUp(e1.info.copy(episode = 6, videoId = "tt11061714:2:6", episodeTitle = "Panic"))
+        val first = build(e1)
+        val later = build(e6)
+        assertEquals(first.key, later.key)
+        assertNotEquals(first.heroOwnerKey(), later.heroOwnerKey())
+        assertEquals(first.heroOwnerKey(), build(e1).heroOwnerKey())
+    }
 
     @Test fun continueWatchingHeroShowsTheEpisodeTitleOnlyOnce() {
         val preview = build(nextUp()).heroPreview

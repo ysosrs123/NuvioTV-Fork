@@ -881,6 +881,7 @@ internal fun ModernRowSection(
     continueWatchingCardWidth: Dp,
     continueWatchingCardHeight: Dp,
     blurUnwatchedEpisodes: Boolean,
+    blurComingUpEpisodes: Boolean = false,
     useEpisodeThumbnails: Boolean,
     continueWatchingCardStyle: ContinueWatchingCardStyle,
     continueWatchingCornerRadius: Dp,
@@ -908,6 +909,7 @@ internal fun ModernRowSection(
     @Suppress("NAME_SHADOWING") val loadMoreRequestedTotals = loadMoreRequestedTotals.value
     @Suppress("NAME_SHADOWING") val itemFocusRequesters = itemFocusRequesters.value
     val rowKey = row.key
+    val rowBlurUnwatched = if (rowKey == MODERN_COMING_UP_ROW_KEY) blurComingUpEpisodes else blurUnwatchedEpisodes
 
     // Per-row derived state: only invalidates when THIS row's focused index
     // changes, not when any other row's index changes in the shared map.
@@ -1123,7 +1125,7 @@ internal fun ModernRowSection(
             continueWatchingCardWidth,
             continueWatchingCardHeight,
             useEpisodeThumbnails,
-            blurUnwatchedEpisodes
+            rowBlurUnwatched
         ) {
             // Read here, not as effect keys: the row does not rebuild when it becomes active or scrolling starts and stops.
             snapshotFlow { isActiveRow() && !isVerticalRowsScrollingState.value }
@@ -1166,7 +1168,7 @@ internal fun ModernRowSection(
                             val usesThumbs = continueWatchingUsesEpisodeThumbnails(continueWatchingCardStyle, useEpisodeThumbnails)
                             val nonCardStyle = continueWatchingCardStyle != ContinueWatchingCardStyle.CARD
                             model = continueWatchingImageModel(payload.item, usesThumbs, nonCardStyle) ?: return
-                            blur = continueWatchingShouldBlur(payload.item, blurUnwatchedEpisodes, usesThumbs, nonCardStyle)
+                            blur = continueWatchingShouldBlur(payload.item, rowBlurUnwatched, usesThumbs, nonCardStyle)
                             widthPx = cwWidthPx
                             heightPx = cwHeightPx
                             if (widthPx <= 0 || heightPx <= 0) return
@@ -1484,7 +1486,7 @@ internal fun ModernRowSection(
                                 mayClaimFocus = mayClaimFocus,
                                 cardWidth = continueWatchingCardWidth,
                                 imageHeight = continueWatchingCardHeight,
-                                blurUnwatchedEpisodes = blurUnwatchedEpisodes,
+                                blurUnwatchedEpisodes = rowBlurUnwatched,
                                 useEpisodeThumbnails = useEpisodeThumbnails,
                                 continueWatchingCardStyle = continueWatchingCardStyle,
                                 continueWatchingCornerRadius = continueWatchingCornerRadius,
