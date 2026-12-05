@@ -30,6 +30,24 @@ class DolbyVisionStatsSessionTest {
   assertFalse(native.shouldConvert(7));assertTrue(native.shouldConvert(5));assertFalse(native.shouldConvert(8))
   assertTrue(native.copy(nativeProfile7=false).shouldConvert(7));assertFalse(native.copy(manualDv81=false).shouldConvert(5))
  }
+ @Test fun convertedRpusAreCountedUnderTheModeThatRan() {
+  val s=DolbyVisionStatsSession();assertNull(s.rpusConvertedByModeLabel())
+  s.recordConversionMode(2);repeat(1200){s.recordRpusConverted(2)};s.recordRpusConverted(1,14)
+  assertEquals(2,s.getLastSelectedConversionMode());assertEquals(1200L,s.getRpusConverted(2));assertEquals(14L,s.getRpusConverted(1))
+  assertEquals("1:14,2:1200",s.rpusConvertedByModeLabel())
+ }
+ @Test fun conversionCountsIgnoreUnknownModesAndEmptyCounts() {
+  val s=DolbyVisionStatsSession();s.recordRpusConverted(5);s.recordRpusConverted(-1);s.recordRpusConverted(2,0);s.recordRpusConverted(2,-3)
+  assertNull(s.rpusConvertedByModeLabel());assertEquals(0L,s.getRpusConverted(5))
+ }
+ @Test fun sampleDropsAddToTheSameCounterAsSingleDrops() {
+  val s=DolbyVisionStatsSession();s.recordRpuDrop();s.recordRpuDrops(3);s.recordRpuDrops(0);s.recordRpuDrops(-2)
+  assertEquals(4L,s.getRpuDropCount())
+ }
+ @Test fun resetClearsConversionCountsAndDrops() {
+  val s=DolbyVisionStatsSession();s.recordConversionMode(2);s.recordRpusConverted(2,5);s.recordRpuDrops(2);s.reset()
+  assertNull(s.getLastSelectedConversionMode());assertNull(s.rpusConvertedByModeLabel());assertEquals(0L,s.getRpuDropCount())
+ }
  @Test fun backwardSeekCannotBeStarvedByFullFutureCache() {
   val s=DolbyVisionStatsSession();repeat(5000){s.recordLiveDm(0,100000000L+it*500000L,dm(it))}
   val sought=dm(42);s.recordLiveDm(0,0,sought)

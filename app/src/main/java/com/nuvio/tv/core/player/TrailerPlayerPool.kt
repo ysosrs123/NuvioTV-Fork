@@ -65,6 +65,9 @@ class TrailerPlayerPool @Inject constructor(
         // rather than Media3's default (~144 MB for video + audio). Low-RAM sticks get the smallest.
         private const val LOW_RAM_TRAILER_BUFFER_MB = 48
         private const val TRAILER_BUFFER_MB = 100
+
+        /** How long a carried trailer keeps playing unseen while the details page opens. */
+        const val CARRY_WINDOW_MS = 5_000L
     }
 
     private var _player: ExoPlayer? = null
@@ -88,6 +91,31 @@ class TrailerPlayerPool @Inject constructor(
     @Volatile
     private var cachedSubtitlesEnabled: Boolean = false
 
+    @Volatile
+    private var cachedContinueFromHome: Boolean = false
+
+    @Volatile
+    private var cachedPlayInBackground: Boolean = false
+
+    private val mainHandler by lazy { android.os.Handler(android.os.Looper.getMainLooper()) }
+    private val _expiredCarries = kotlinx.coroutines.flow.MutableSharedFlow<String>(extraBufferCapacity = 4)
+
+    /** Items whose carried trailer was not claimed in time; their details page starts its own trailer instead. */
+    val expiredCarries: kotlinx.coroutines.flow.SharedFlow<String> = _expiredCarries
+
+    private val carrySlot = TrailerCarrySlot(
+        windowMs = CARRY_WINDOW_MS,
+        schedule = { delayMs, task ->
+            val run = Runnable { task() }
+            mainHandler.postDelayed(run, delayMs)
+            ({ mainHandler.removeCallbacks(run) })
+        },
+        onExpired = { itemId ->
+            if (owner == null) stop()
+            _expiredCarries.tryEmit(itemId)
+        }
+    )
+
     // Kept current so a player rebuilt after [yield] picks up buffer changes made since launch.
     init {
         settingsScope.launch {
@@ -105,7 +133,11 @@ class TrailerPlayerPool @Inject constructor(
         }
         settingsScope.launch {
             runCatching {
-                trailerSettingsDataStore.settings.collect { cachedSubtitlesEnabled = it.subtitlesEnabled }
+                trailerSettingsDataStore.settings.collect {
+                    cachedSubtitlesEnabled = it.subtitlesEnabled
+                    cachedContinueFromHome = it.continueFromHome
+                    cachedPlayInBackground = it.playInBackground
+                }
             }
         }
     }
@@ -140,8 +172,11 @@ class TrailerPlayerPool @Inject constructor(
         return (_player ?: createPlayer().also { _player = it }).also {
             it.setVideoChangeFrameRateStrategy(FrameRateHintPolicy.trailerStrategy(cachedPlayerSettings?.frameRateMatchingMode))
             this.owner = owner
+            carrySlot.onAcquired()
             val pool = java.lang.ref.WeakReference(this)
-            com.nuvio.tv.core.atmosphere.sound.AtmosSoundGate.hold(this, stillHolding = { pool.get()?.owner != null })
+            com.nuvio.tv.core.atmosphere.sound.AtmosSoundGate.hold(this, stillHolding = {
+                pool.get()?.let { it.owner != null || it.carrySlot.carry != null } == true
+            })
         }
     }
 
@@ -155,7 +190,55 @@ class TrailerPlayerPool @Inject constructor(
     fun stop(owner: Any) {
         if (!isOwner(owner)) return
         this.owner = null
+        if (carrySlot.keepsPlaying()) return
         stop()
+    }
+
+    /** The link the owner has prepared (null after it failed), so a carry can tell the player still holds it. */
+    @androidx.annotation.MainThread
+    fun noteLoaded(owner: Any, url: String?) {
+        if (isOwner(owner)) carrySlot.onLoaded(url)
+    }
+
+    /**
+     * Main thread. The Home trailer for [itemId] keeps playing, unseen, while its details page opens, when the viewer
+     * has the switch on and the player is playing that very link. False when nothing is carried.
+     */
+    @androidx.annotation.MainThread
+    fun offerCarry(itemId: String, videoUrl: String?, audioUrl: String?): Boolean {
+        val player = _player
+        if (!TrailerCarryRules.offers(
+                switchOn = cachedContinueFromHome,
+                videoUrl = videoUrl,
+                loadedUrl = carrySlot.loadedUrl,
+                hasPlayer = player != null,
+                playWhenReady = player?.playWhenReady == true,
+                ended = player?.playbackState == Player.STATE_ENDED,
+                hasMedia = player?.currentMediaItem != null,
+                failed = player?.playerError != null
+            )
+        ) return false
+        carrySlot.offer(TrailerCarry(itemId, videoUrl!!, audioUrl, cachedPlayInBackground, volume = player!!.volume))
+        Log.d(TAG, "Carrying the Home trailer into details")
+        return true
+    }
+
+    @androidx.annotation.MainThread
+    fun carryFor(itemId: String): TrailerCarry? = carrySlot.carry?.takeIf { it.itemId == itemId }
+
+    /** The carried trailer when [owner] takes it as it is playing, with no new load; null otherwise. */
+    @androidx.annotation.MainThread
+    fun claimCarry(owner: Any, videoUrl: String): TrailerCarry? =
+        if (isOwner(owner)) carrySlot.claim(videoUrl) else null
+
+    /** Home's volume for a carried trailer that is still waiting for its new screen. */
+    @androidx.annotation.MainThread
+    fun pendingCarryVolume(videoUrl: String): Float? = carrySlot.pendingFor(videoUrl)?.volume
+
+    /** The details page will not use the carried trailer after all. */
+    @androidx.annotation.MainThread
+    fun dropCarry(itemId: String) {
+        if (carrySlot.drop(itemId) && owner == null) stop()
     }
 
     private val deferredStop by lazy {
@@ -174,6 +257,7 @@ class TrailerPlayerPool @Inject constructor(
     fun stopWhenIdle(owner: Any) {
         if (!isOwner(owner)) return
         this.owner = null
+        if (carrySlot.keepsPlaying()) return
         _player?.let { player -> runCatching { player.playWhenReady = false } }
         _isTrailerPlaying.value = false
         deferredStop.schedule { if (this.owner == null) stop() }
@@ -185,6 +269,7 @@ class TrailerPlayerPool @Inject constructor(
      */
     fun stop() {
         com.nuvio.tv.core.atmosphere.sound.AtmosSoundGate.drop(this)
+        carrySlot.reset()
         _player?.let { player ->
             runCatching {
                 player.playWhenReady = false
@@ -210,6 +295,7 @@ class TrailerPlayerPool @Inject constructor(
      */
     fun yield() {
         owner = null
+        carrySlot.reset()
         com.nuvio.tv.core.atmosphere.sound.AtmosSoundGate.drop(this)
         if (yielded.compareAndSet(false, true)) {
             Log.d(TAG, "Yielding trailer player for detail playback")
@@ -239,6 +325,7 @@ class TrailerPlayerPool @Inject constructor(
      */
     fun release() {
         owner = null
+        carrySlot.reset()
         com.nuvio.tv.core.atmosphere.sound.AtmosSoundGate.drop(this)
         if (released.compareAndSet(false, true)) {
             _isTrailerPlaying.value = false

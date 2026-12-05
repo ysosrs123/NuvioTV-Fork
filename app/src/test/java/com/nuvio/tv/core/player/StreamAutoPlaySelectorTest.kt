@@ -306,6 +306,80 @@ class StreamAutoPlaySelectorTest {
         assertNull(pick("WEB-DL"))
     }
 
+    private fun serverStream(label: String, name: String, item: String) = stream(addonName = label, name = name).copy(
+        serverTarget = ServerPlaybackTarget(ServerItemRef("c-$label", item), "ms-$item")
+    )
+
+    @Test
+    fun `a media server left out of the allowed sources is not auto-played`() {
+        val plex = serverStream("Plex · Home", "2160p", "p1")
+        val addon = stream(addonName = "AddonA", url = "https://example.com/a.mkv", name = "1080p")
+        val inputs = baseInputs.copy(selectedAddons = setOf("AddonA"))
+
+        assertEquals(addon, AutoPlaySelection.select(listOf(plex, addon), inputs, null))
+        assertEquals(
+            addon,
+            AutoPlaySelection.select(listOf(plex, addon), inputs.copy(mode = StreamAutoPlayMode.QUALITY_RANK), null)
+        )
+        assertNull(AutoPlaySelection.select(listOf(plex), inputs, null))
+    }
+
+    @Test
+    fun `a media server ticked in the allowed sources is auto-played`() {
+        val plex = serverStream("Plex · Home", "2160p", "p1")
+        val addon = stream(addonName = "AddonA", url = "https://example.com/a.mkv", name = "1080p")
+
+        assertEquals(plex, AutoPlaySelection.select(listOf(plex, addon), baseInputs.copy(selectedAddons = setOf("Plex · Home", "AddonA")), null))
+        assertEquals(plex, AutoPlaySelection.select(listOf(plex, addon), baseInputs, null))
+    }
+
+    @Test
+    fun `every media server kind follows the allowed sources`() {
+        val addon = stream(addonName = "AddonA", url = "https://example.com/a.mkv", name = "1080p")
+        val inputs = baseInputs.copy(selectedAddons = setOf("AddonA", "Silo · Den"))
+        val jellyfin = serverStream("Jellyfin · Home", "2160p", "j1")
+        val emby = serverStream("Emby · Home", "2160p", "e1")
+        val silo = serverStream("Silo · Den", "2160p", "s1")
+
+        assertEquals(addon, AutoPlaySelection.select(listOf(jellyfin, emby, addon), inputs, null))
+        assertEquals(silo, AutoPlaySelection.select(listOf(jellyfin, emby, silo, addon), inputs, null))
+    }
+
+    @Test
+    fun `media servers stay in every source scope`() {
+        val plex = serverStream("Plex · Home", "2160p", "p1")
+        val plugin = stream(addonName = "Plugin", url = "https://example.com/p.mkv", name = "1080p")
+        // Plugins only hides the allowed sources row, so a narrowed list does not leave the server out there.
+        val pluginsOnly = baseInputs.copy(source = StreamAutoPlaySource.ENABLED_PLUGINS_ONLY, selectedAddons = setOf("AddonA"))
+
+        if (AppFeaturePolicy.pluginsEnabled) {
+            assertEquals(plex, AutoPlaySelection.select(listOf(plex, plugin), pluginsOnly, null))
+        }
+        assertEquals(
+            plex,
+            AutoPlaySelection.select(listOf(plex, plugin), baseInputs.copy(source = StreamAutoPlaySource.INSTALLED_ADDONS_ONLY), null)
+        )
+    }
+
+    @Test
+    fun `a server set to go first ranks its own copies even when the allowed sources leave it out`() {
+        val hd = serverStream("Plex · Home", "1080p", "p1")
+        val uhd = serverStream("Plex · Home", "2160p", "p2")
+        val addon = stream(addonName = "AddonA", url = "https://example.com/a.mkv", name = "2160p")
+        val inputs = baseInputs.copy(
+            mode = StreamAutoPlayMode.REGEX_MATCH,
+            regexPattern = "2160p",
+            selectedAddons = setOf("AddonA")
+        )
+        val first = setOf("Plex · Home")
+
+        assertEquals(uhd, serverFirstPick(listOf(hd, uhd, addon), first) { own ->
+            AutoPlaySelection.select(own, inputs.allowing(first), null)
+        })
+        assertEquals(setOf("AddonA", "Plex · Home"), inputs.allowing(first).selectedAddons)
+        assertEquals(emptySet<String>(), baseInputs.allowing(first).selectedAddons)
+    }
+
     @Test
     fun `blank preferredBingeGroup behaves as disabled`() {
         val first = stream(
@@ -852,16 +926,16 @@ class StreamAutoPlaySelectorTest {
     }
 
     @Test
-    fun `server streams stay eligible when auto-play is limited to chosen addons`() {
+    fun `server streams follow the chosen sources when auto-play is limited to installed addons`() {
         val addon = stream(addonName = "AddonA", url = "https://example.com/a.mkv")
         val server = serverStream("Jellyfin · Den", "1080p")
+        val limited = baseInputs.copy(source = StreamAutoPlaySource.INSTALLED_ADDONS_ONLY, selectedAddons = setOf("AddonA"))
 
-        val selected = AutoPlaySelection.select(
-            streams = listOf(server, addon),
-            inputs = baseInputs.copy(source = StreamAutoPlaySource.INSTALLED_ADDONS_ONLY, selectedAddons = setOf("AddonA")),
-            debridStreamPreferences = null
+        assertEquals(addon, AutoPlaySelection.select(listOf(server, addon), limited, null))
+        assertEquals(
+            server,
+            AutoPlaySelection.select(listOf(server, addon), limited.copy(selectedAddons = setOf("AddonA", "Jellyfin · Den")), null)
         )
-        assertEquals(server, selected)
     }
 
     @Test
@@ -1048,6 +1122,44 @@ class StreamAutoPlaySelectorTest {
         assertEquals(plugin, select(StreamAutoPlaySource.ALL_SOURCES, addons = setOf("AddonA")))
         assertEquals(usenet, select(StreamAutoPlaySource.ALL_SOURCES,
             addons = setOf(com.nuvio.tv.core.usenet.BuiltInUsenetService.GROUP_NAME), plugins = setOf("Other")))
+    }
+
+    @Test
+    fun `regex mode with brackets inside the exclusion group does not crash`() {
+        val uhd = stream(addonName = "AddonA", url = "https://example.com/a.mkv", name = "Film 2160p HDR10+ WEB-DL")
+        val hdr = stream(addonName = "AddonA", url = "https://example.com/b.mkv", name = "Film 1080p HDR10 WEB-DL")
+        val plain = stream(addonName = "AddonA", url = "https://example.com/c.mkv", name = "Film 1080p WEB-DL")
+        fun pick(pattern: String, vararg streams: Stream) = StreamAutoPlaySelector.selectAutoPlayStream(
+            streams = streams.toList(),
+            mode = StreamAutoPlayMode.REGEX_MATCH,
+            regexPattern = pattern,
+            source = StreamAutoPlaySource.ALL_SOURCES,
+            installedAddonNames = setOf("AddonA"),
+            selectedAddons = emptySet(),
+            selectedPlugins = emptySet(),
+            preferredBingeGroup = null,
+            preferBingeGroupInSelection = false
+        )
+
+        val viewer = "^(?!.*\\b(2160p|4K|UHD|720p|480p|DV|DoVi|Dolby[\\s._-]Vision|HDR(10\\+?)?)\\b).*1080p"
+        assertEquals(plain, pick(viewer, uhd, hdr, plain))
+        assertNull(pick(viewer, uhd, hdr))
+
+        assertEquals(plain, pick("^(?!.*(CAM|TS(\\d+)?)).*1080p", plain))
+        assertEquals(plain, pick("^(?!.*([(]CAM)).*1080p", plain))
+        assertEquals(hdr, pick("^(?!.*\\b(x264|(HD)?CAM)\\b).*1080p", hdr, plain))
+    }
+
+    @Test
+    fun `an exclusion regex that cannot be built is skipped`() {
+        val fragment = listOf("2160p", "4K", "UHD", "720p", "480p", "DV", "DoVi", "Dolby[\\s._-]Vision", "HDR(10\\+?")
+        assertNull(StreamAutoPlaySelector.exclusionRegex(fragment))
+        assertNull(StreamAutoPlaySelector.exclusionRegex(listOf("CAM", "[TS")))
+        assertNull(StreamAutoPlaySelector.exclusionRegex(emptyList()))
+
+        val built = StreamAutoPlaySelector.exclusionRegex(listOf("2160p", "Dolby[\\s._-]Vision"))
+        assertEquals(true, built?.containsMatchIn("Film Dolby.Vision 1080p"))
+        assertEquals(false, built?.containsMatchIn("Film 1080p"))
     }
 
     private fun stream(

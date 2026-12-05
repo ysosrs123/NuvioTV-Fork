@@ -13,6 +13,7 @@ import androidx.media3.common.Tracks
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.extractor.DefaultExtractorsFactory
+import com.nuvio.tv.core.player.AviTrackFormatExtractorsFactory
 import androidx.media3.extractor.ExtractorsFactory
 import androidx.media3.extractor.text.CuesWithTiming
 import com.nuvio.tv.domain.model.Subtitle
@@ -129,7 +130,7 @@ internal class AudioSyncFallback private constructor(
             forSourceKey = sourceUrl,
             url = sourceUrl,
             dataSourceFactory = PlayerPlaybackNetworking.createDataSourceFactory(appContext, runtime.currentHeaders),
-            extractorsFactory = DefaultExtractorsFactory(),
+            extractorsFactory = AviTrackFormatExtractorsFactory(DefaultExtractorsFactory()),
             localEngine = runtime._uiState.value.isTorrentStream || isLoopback(sourceUrl),
         )
         if (player != null) {

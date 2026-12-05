@@ -160,6 +160,44 @@ class BufferMemoryKeeperTest {
     }
 
     @Test
+    fun `at the 32-bit cap loading stops however little is buffered ahead`() {
+        addressSpaceMb = 3_260L
+        val lc = customControl(budgetMb = 300)
+        take(60)
+        val k = keeper(lc)
+        k.tendAddressSpace()
+        assertTrue(lc.shouldContinueLoading(params(bufferedMs = 1_000)))
+        take(40)
+        assertFalse(lc.shouldContinueLoading(params(bufferedMs = 1_000)))
+        addressSpaceMb = 2_000L
+        k.tendAddressSpace()
+        assertTrue(lc.shouldContinueLoading(params(bufferedMs = 1_000)))
+    }
+
+    @Test
+    fun `the native memory path stops at the 32-bit cap too and a detached keeper lifts it`() {
+        addressSpaceMb = 3_260L
+        val lc = performanceControl(budgetMb = 300)
+        take(60)
+        val k = keeper(lc)
+        k.tendAddressSpace()
+        take(40)
+        assertFalse(lc.shouldContinueLoading(params(bufferedMs = 1_000)))
+        k.detach()
+        assertTrue(lc.shouldContinueLoading(params(bufferedMs = 1_000)))
+    }
+
+    @Test
+    fun `a 64-bit box keeps loading past its budget while too little is buffered`() {
+        addressSpaceMb = null
+        val lc = customControl(budgetMb = 100)
+        val k = keeper(lc)
+        k.tendAddressSpace()
+        take(130)
+        assertTrue(lc.shouldContinueLoading(params(bufferedMs = 1_000)))
+    }
+
+    @Test
     fun `past the 32-bit ceiling the buffer drops to its floor and gets room back later`() {
         addressSpaceMb = 3_500L
         val lc = customControl(budgetMb = 300)

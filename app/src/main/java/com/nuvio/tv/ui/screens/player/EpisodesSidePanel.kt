@@ -493,6 +493,8 @@ private fun EpisodeStreamsView(
                         showFileSizeBadges = uiState.showFileSizeBadges,
                         showAddonLogo = uiState.showAddonLogo,
                         badgePlacement = uiState.streamBadgePlacement,
+                        reserveBadgeSpace = uiState.hasStreamBadgeRules && stream.badges.isEmpty(),
+                        showBadges = uiState.showPlayerBadges,
                         onClick = { onStreamSelected(stream) },
                         onFocusChanged = { focused ->
                             if (focused) {

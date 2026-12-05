@@ -142,8 +142,20 @@ class BitrateAwareLoadControl(
         return budget + budget / 4
     }
 
-    private fun overCeiling(parameters: LoadControl.Parameters): Boolean =
-        parameters.bufferedDurationUs >= minAheadUs && bufferAllocator.totalBytesAllocated >= ceilingBytes()
+    @Volatile
+    private var addressSpaceCapBytes: Long = -1L
+
+    override fun setAddressSpaceCapBytes(bytes: Long) {
+        addressSpaceCapBytes = if (bytes < 0L) -1L else bytes
+    }
+
+    // Past the address-space cap there is no room left for the buffer, so time first no longer applies.
+    private fun overCeiling(parameters: LoadControl.Parameters): Boolean {
+        val held = bufferAllocator.totalBytesAllocated.toLong()
+        val addressCap = addressSpaceCapBytes
+        if (addressCap >= 0L && held >= addressCap) return true
+        return parameters.bufferedDurationUs >= minAheadUs && held >= ceilingBytes()
+    }
 
     override fun shouldContinueLoading(parameters: LoadControl.Parameters): Boolean =
         if (reserveCore.holdsLoading(parameters) || overCeiling(parameters)) false

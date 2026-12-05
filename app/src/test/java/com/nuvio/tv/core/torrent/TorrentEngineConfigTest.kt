@@ -265,4 +265,44 @@ class TorrentEngineConfigTest {
         assertTrue(torrentStartHasRoom(fileBytes = -1L, usableBytes = 0L, freeableCacheBytes = 0L))
         assertTrue(torrentStartHasRoom(fileBytes = 500L * 1024L * 1024L, usableBytes = -1L, freeableCacheBytes = 0L))
     }
+    @Test
+    fun `cache limit keeps a reserve free only when storage is short`() {
+        val mb = 1024L * 1024L
+        val gb2 = TorrentCacheSize.GB_2.bytes
+        assertEquals(gb2, torrentDiskCacheBytes(gb2, usableBytes = 20_000L * mb, heldBytes = 0L))
+        assertEquals(gb2, torrentDiskCacheBytes(gb2, usableBytes = 3_072L * mb, heldBytes = 0L))
+        assertEquals(1_591L * mb, torrentDiskCacheBytes(gb2, usableBytes = 2_615L * mb, heldBytes = 0L))
+        assertEquals(gb2, torrentDiskCacheBytes(gb2, usableBytes = 2_615L * mb, heldBytes = 1_500L * mb))
+        assertEquals(451L * mb, torrentDiskCacheBytes(gb2, usableBytes = 1_475L * mb, heldBytes = 0L))
+        assertEquals(0L, torrentDiskCacheBytes(gb2, usableBytes = 600L * mb, heldBytes = 0L))
+        assertEquals(gb2, torrentDiskCacheBytes(gb2, usableBytes = -1L, heldBytes = 0L))
+        assertEquals(0L, torrentDiskCacheBytes(TorrentCacheSize.NONE.bytes, usableBytes = 100L * mb, heldBytes = 0L))
+        assertTrue(torrentCacheSettingFits(gb2, 3_072L * mb))
+        assertFalse(torrentCacheSettingFits(gb2, 3_071L * mb))
+    }
+
+    @Test
+    fun `engine config takes the capped cache size`() {
+        val config = buildTorrentEngineConfig(
+            stateDirectory = File("state"),
+            cacheDirectory = File("cache"),
+            uploadEnabled = true,
+            torrentProfile = TorrentProfile.BALANCED,
+            cacheSize = TorrentCacheSize.GB_2,
+            memoryStorageCapacityBytes = MinTorrentMemoryStorageBytes,
+            diskCacheCapacityBytes = 700L
+        )
+        assertEquals(700L, config.diskCacheCapacityBytes)
+        assertEquals(NuvioStorageMode.Disk, config.storageMode)
+    }
+    @Test
+    fun `the engine starts again for a missing folder or a file error only`() {
+        assertNull(engineRestartReason(cacheFolderThere = true, fileErrorSinceStart = false))
+        assertEquals("cache folder missing", engineRestartReason(cacheFolderThere = false, fileErrorSinceStart = false))
+        assertEquals("file error", engineRestartReason(cacheFolderThere = true, fileErrorSinceStart = true))
+        assertTrue(isTorrentFileErrorMessage("Torrent error: No such file or directory"))
+        assertTrue(isTorrentFileErrorMessage("file too short"))
+        assertFalse(isTorrentFileErrorMessage("No space left on device"))
+        assertFalse(isTorrentFileErrorMessage(null))
+    }
 }

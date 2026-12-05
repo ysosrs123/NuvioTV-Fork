@@ -14,8 +14,9 @@ import com.nuvio.tv.ui.screens.player.iec.IecOutputRoutePolicy
 /**
  * Some HDMI boxes (Zidoo Z9S on Android 7) name their only output a built-in speaker and list no bitstream
  * formats at all, so Dolby Digital always decodes. In Manual mode, on a box that tells HDMI-CEC it is a playback
- * device and not a TV, with nothing listed: the switches that are on count as taken by the output, and the IEC check
- * may run on that output (it opens the output without sending sound; a receiver can still re-lock). Automatic mode,
+ * device and not a TV (or, on Android 9 and older, gives no HDMI-CEC type at all), with nothing listed: the switches
+ * that are on count as taken by the output, and the IEC check may run on that output (it opens the output without
+ * sending sound; a receiver can still re-lock). Automatic mode,
  * an output that lists any format, TVs, tablets and Fire TV (whose speaker route means HDMI sound is off) stay as
  * they are. A refused format then ends in PCM through the audio init recovery.
  */
@@ -28,9 +29,19 @@ internal object SilentHdmiBox {
 
     private val NONE = Decision(emptySet(), false, null)
 
-    internal fun isPlaybackBox(leanback: Boolean, manufacturer: String?, hdmiDeviceType: String?): Boolean {
+    /**
+     * A box with no HDMI-CEC type at all (Android 9 and older firmware that drives HDMI through its own HAL) counts as
+     * a box: there Android cannot tell Arc what the receiver takes, and the viewer switched the formats on in Manual.
+     */
+    internal fun isPlaybackBox(
+        leanback: Boolean,
+        manufacturer: String?,
+        hdmiDeviceType: String?,
+        sdkInt: Int = Build.VERSION.SDK_INT
+    ): Boolean {
         if (!leanback || manufacturer.equals("Amazon", ignoreCase = true)) return false
-        val types = hdmiDeviceType?.split(',')?.map { it.trim() } ?: return false
+        val types = hdmiDeviceType?.split(',')?.map { it.trim() }
+            ?: return sdkInt < Build.VERSION_CODES.Q
         return HDMI_DEVICE_TYPE_PLAYBACK in types && HDMI_DEVICE_TYPE_TV !in types
     }
 
@@ -73,7 +84,7 @@ internal object SilentHdmiBox {
         sdkInt: Int = Build.VERSION.SDK_INT
     ): Decision {
         if (!manualMode || bluetooth || !speakerLabelled(routeKey) || reported.isNotEmpty() || !leanback) return NONE
-        val box = isPlaybackBox(leanback, manufacturer, hdmiDeviceType)
+        val box = isPlaybackBox(leanback, manufacturer, hdmiDeviceType, sdkInt)
         val route = IecOutputRoutePolicy.routeType(routeKey)
         if (!box) {
             return Decision(emptySet(), false, "audio_manual_formats held hdmiType=${hdmiDeviceType ?: "none"} route=$route")
@@ -81,7 +92,7 @@ internal object SilentHdmiBox {
         val added = manualEncodings(allowAc3, allowEac3, allowDts, allowDtsHd, reported, playbackBox = true, sdkInt = sdkInt)
         val probeIec = allowTrueHd || allowDtsHd
         val line = "audio_manual_formats added=${added.sorted().joinToString(",")} iecCheck=$probeIec " +
-            "hdmiType=$hdmiDeviceType route=$route"
+            "hdmiType=${hdmiDeviceType ?: "none"} route=$route"
         return Decision(added, probeIec, line)
     }
 

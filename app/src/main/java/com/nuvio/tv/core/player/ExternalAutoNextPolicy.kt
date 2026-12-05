@@ -1,5 +1,9 @@
 package com.nuvio.tv.core.player
 
+import com.nuvio.tv.core.util.isEpisodeFlaggedUnavailable
+import com.nuvio.tv.core.util.isEpisodeReleaseAired
+import java.time.Clock
+
 /**
  * Pure decision rules for the external-player auto-next state machine, split out from
  * [ExternalPlaybackTracker] so the flag/timing logic is unit-testable without Android dependencies.
@@ -67,9 +71,14 @@ internal object ExternalAutoNextPolicy {
         return isSeriesEpisode(episode, contentType)
     }
 
-    /** External players can only advance to an episode that is both published and available. */
-    fun isPlayableNextEpisode(available: Boolean?, hasAired: Boolean): Boolean =
-        available != false && hasAired
+    /** External players can only advance to an episode that is published and not flagged unavailable. */
+    fun isPlayableNextEpisode(
+        id: String?,
+        available: Boolean?,
+        released: String?,
+        clock: Clock = Clock.systemDefaultZone()
+    ): Boolean = isEpisodeReleaseAired(released, clock) != false &&
+        !isEpisodeFlaggedUnavailable(id, available, released, clock)
 
     fun shouldHoldLoaderOnSettle(
         overlayShowing: Boolean,

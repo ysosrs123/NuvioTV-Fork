@@ -2,6 +2,8 @@ package com.nuvio.tv.core.player.dvmkv
 
 import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
+import androidx.media3.common.util.ParsableBitArray
+import androidx.media3.extractor.Ac3Util
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
@@ -72,6 +74,36 @@ class Eac3SurroundTest {
         val refined = Eac3Surround.refineFormat(format, sample, 0, sample.size)
         assertEquals(MimeTypes.AUDIO_E_AC3_JOC, refined.sampleMimeType)
         assertEquals(8, refined.channelCount)
+    }
+
+    @Test
+    fun ignoresJocInADependentFrameThatDoesNotMatchTheBase() {
+        val format = Format.Builder().setSampleMimeType(MimeTypes.AUDIO_E_AC3)
+            .setChannelCount(8).setSampleRate(48000).build()
+        // The same 7.1 Atmos access unit, but the dependent frame claims 44.1 kHz.
+        val sample = accessUnit(
+            2560, "0b778a522430e1fc10ec92500003f05955e1861861ff",
+            2560, "0b7744ff7a87e091a0020808800d00000012220cc30c30ff"
+        )
+        val dependent = Ac3Util.parseAc3SyncframeInfo(ParsableBitArray(sample.copyOfRange(2560, 5120)))
+        assertEquals(MimeTypes.AUDIO_E_AC3_JOC, dependent.mimeType)
+        assertEquals(44100, dependent.sampleRate)
+        assertSame(format, Eac3Surround.refineFormat(format, sample, 0, sample.size))
+    }
+
+    @Test
+    fun matchingDependentFrameStillCountsAsAtmos() {
+        val sample = accessUnit(
+            2560, "0b778a522430e1fc10ec92500003f05955e1861861ff",
+            2560, "0b7744ff3a87e091a0020808800d00000012220cc30c30ff"
+        )
+        val base = Ac3Util.parseAc3SyncframeInfo(ParsableBitArray(sample.copyOfRange(0, 2560)))
+        val dependent = Ac3Util.parseAc3SyncframeInfo(ParsableBitArray(sample.copyOfRange(2560, 5120)))
+        assertEquals(Ac3Util.SyncFrameInfo.STREAM_TYPE_TYPE1, dependent.streamType)
+        assertEquals(base.sampleRate, dependent.sampleRate)
+        assertEquals(base.sampleCount, dependent.sampleCount)
+        val format = Format.Builder().setSampleMimeType(MimeTypes.AUDIO_E_AC3).setChannelCount(6).build()
+        assertEquals(MimeTypes.AUDIO_E_AC3_JOC, Eac3Surround.refineFormat(format, sample, 0, sample.size).sampleMimeType)
     }
 
     private fun accessUnit(baseSize: Int, baseHeader: String, extensionSize: Int, extensionHeader: String) =

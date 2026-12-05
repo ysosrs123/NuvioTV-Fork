@@ -1,9 +1,11 @@
 package com.nuvio.tv.ui.screens.player
 
 import androidx.compose.runtime.Immutable
+import com.nuvio.tv.core.util.isEpisodeFlaggedUnavailable
 import com.nuvio.tv.domain.model.ContentType
 import com.nuvio.tv.domain.model.MDBListRatings
 import com.nuvio.tv.domain.model.MetaPreview
+import java.time.Clock
 import kotlin.math.ceil
 
 @Immutable
@@ -128,13 +130,15 @@ internal fun shouldUsePostPlayRecommendation(
     nextEpisodeHasAired: Boolean?,
     nextEpisodeAvailable: Boolean? = null,
     nextEpisodeReleased: String? = "",
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    nextEpisodeVideoId: String? = null,
+    clock: Clock = Clock.systemDefaultZone()
 ): Boolean = enabled && when (resolvePostPlayContentType(contentType)) {
     ContentType.MOVIE -> true
     ContentType.SERIES -> {
         if (!isNextEpisodeMetadataResolved) false
         else if (nextEpisodeHasAired != true) true
-        else nextEpisodeReleased.isNullOrBlank() && nextEpisodeAvailable == false
+        else isEpisodeFlaggedUnavailable(nextEpisodeVideoId, nextEpisodeAvailable, nextEpisodeReleased, clock)
     }
     else -> false
 }

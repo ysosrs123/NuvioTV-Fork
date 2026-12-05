@@ -8,7 +8,7 @@ import java.util.concurrent.atomic.AtomicReference
 /** Probe work must not delay the main-thread HUD sample cadence; both children share its lifetime. */
 internal suspend fun pollPlaybackStats(
     probe: suspend () -> PlaybackConnectSample?,
-    sample: (PlaybackConnectSample?) -> Unit,
+    sample: suspend (PlaybackConnectSample?) -> Unit,
     engine: (suspend () -> Unit)? = null
 ): Unit = coroutineScope {
     val latest = AtomicReference<PlaybackConnectSample?>(null)

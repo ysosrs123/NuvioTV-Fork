@@ -9,6 +9,23 @@ class PlaybackStatsDvTest {
   assertEquals("Profile 7.6 FEL · RPU + BL + EL",PlaybackStatsDv.profileRowText("7","FEL","NATIVE_FEL","dvhe.07.06",false))
   assertEquals("Profile 8 · native",PlaybackStatsDv.profileRowText("8",null,"NATIVE_FEL","dvhe.08.06",false))
  }
+ @Test fun strippedProfile8SaysItWasStripped() {
+  assertEquals("Profile 8 → HDR10 base layer",PlaybackStatsDv.profileRowText("8",null,"HDR10_BASE_LAYER","dvhe.08.06",false))
+  assertEquals("Profile 8 → HDR10 (RPU stripped)",PlaybackStatsDv.profileRowText("8",null,"STRIP_DV","dvhe.08.06",false))
+  assertEquals("Profile 8 · native",PlaybackStatsDv.profileRowText("8",null,"DV81_LIBDOVI","dvhe.08.06",true))
+  assertEquals("Profile 8 · native",PlaybackStatsDv.profileRowText("8",null,"OFF","dvhe.08.06",false))
+  assertEquals("Profile 8 · native",PlaybackStatsDv.profileRowText("8",null,"","dvhe.08.06",false))
+  assertEquals("Profile 8 · native",PlaybackStatsDv.profileRowText("8",null,null,"dvhe.08.06",false))
+ }
+ @Test fun profile5StaysNativeOnEveryRoute() {
+  for (route in listOf("HDR10_BASE_LAYER","STRIP_DV","DV81_LIBDOVI","OFF","NATIVE_FEL",null)) {
+   assertEquals("Profile 5 · native",PlaybackStatsDv.profileRowText("5",null,route,"dvhe.05.06",false))
+  }
+ }
+ @Test fun strippedProfile7WordingIsUnchanged() {
+  assertEquals("Profile 7.6 → HDR10 base layer",PlaybackStatsDv.profileRowText("7",null,"HDR10_BASE_LAYER","dvhe.07.06",false))
+  assertEquals("Profile 7.6 FEL → HDR10 (RPU stripped)",PlaybackStatsDv.profileRowText("7","FEL","STRIP_DV","dvhe.07.06",false))
+ }
  @Test fun unknownEnhancementResolutionIsNotInvented() {
   val format=Format.Builder().setWidth(3840).setHeight(2160).setCodecs("dvhe.07.06").build()
   val row=PlaybackStatsDv.formatRowText(format,dm(),true)!!;assertTrue(row.contains("EL 10-bit"));assertFalse(row.contains("3840"));assertFalse(row.contains("1920"))

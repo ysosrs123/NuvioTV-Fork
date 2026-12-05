@@ -20,6 +20,7 @@ import com.nuvio.tv.core.player.dvmkv.MatroskaExtractor as DvMatroskaExtractor
 import java.io.EOFException
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicLong
+import java.util.function.BooleanSupplier
 
 /**
  * App-level Dolby Vision Profile 7 to 8.1 conversion that needs no forked Media3.
@@ -51,23 +52,26 @@ internal class DolbyVisionExtractorsFactory(
     private val stripHdr10PlusSei: Boolean = false,
     private val injectHdr10Sei: Boolean = false,
     autoSyncObservesText: Boolean = false,
-    private val zeroDoviLevel5: Boolean = false
+    private val zeroDoviLevel5: Boolean = false,
+    private val oneGbBox: Boolean = false
 ) : ExtractorsFactory {
 
     private val subtitleParsers =
         RenderTimeSubtitles.extractionParsers(DefaultSubtitleParserFactory(), autoSyncObservesText)
 
     override fun createExtractors(): Array<Extractor> =
-        delegate.createExtractors().map(::wrap).toTypedArray()
+        delegate.createExtractors().map { wrap(it, cuesOutOfReach = null) }.toTypedArray()
 
     override fun createExtractors(
         uri: Uri,
         responseHeaders: Map<String, List<String>>
-    ): Array<Extractor> =
-        delegate.createExtractors(uri, responseHeaders).map(::wrap).toTypedArray()
+    ): Array<Extractor> {
+        val cuesOutOfReach = cuesOutOfReachFor(uri.toString(), responseHeaders)
+        return delegate.createExtractors(uri, responseHeaders).map { wrap(it, cuesOutOfReach) }.toTypedArray()
+    }
 
-    private fun wrap(extractor: Extractor): Extractor {
-        val wrapped = wrapForDolbyVision(extractor)
+    private fun wrap(extractor: Extractor, cuesOutOfReach: BooleanSupplier?): Extractor {
+        val wrapped = wrapForDolbyVision(extractor, cuesOutOfReach)
         return if (extractor.javaClass.name == Mp4ChaptersExtractor.STOCK_MP4_EXTRACTOR) {
             Mp4ChaptersExtractor(wrapped)
         } else {
@@ -75,7 +79,7 @@ internal class DolbyVisionExtractorsFactory(
         }
     }
 
-    private fun wrapForDolbyVision(extractor: Extractor): Extractor {
+    private fun wrapForDolbyVision(extractor: Extractor, cuesOutOfReach: BooleanSupplier?): Extractor {
         // Matroska is swapped unconditionally: the vendored
         // extractor carries the DTS-HD MA / DTS:X first-sample sniff (mkvmerge
         // writes A_DTS for every DTS variant; stock media3 1.8 maps that to core
@@ -96,7 +100,10 @@ internal class DolbyVisionExtractorsFactory(
                     injectHdr10Sei = injectHdr10Sei,
                     zeroDoviLevel5 = zeroDoviLevel5,
                 )
-            )
+            ).also {
+                it.setCuesOutOfReach(cuesOutOfReach)
+                it.setMaxWholeCuesBytes(wholeCuesLimit(oneGbBox))
+            }
             // On the MKV strip path the base layer is HDR10 but its Format
             // carries no colorInfo; wrap so the video Format is tagged HDR10 and
             // the display switches to HDR mode. Convert path is untouched (it
@@ -119,8 +126,16 @@ internal class DolbyVisionExtractorsFactory(
         }
     }
 
-    private companion object {
-        const val STOCK_MATROSKA_EXTRACTOR = "androidx.media3.extractor.mkv.MatroskaExtractor"
+    companion object {
+        private const val STOCK_MATROSKA_EXTRACTOR = "androidx.media3.extractor.mkv.MatroskaExtractor"
+
+        /** Asked when the reader first needs the index; a yes is kept, so the error card knows the jump was left out. */
+        internal fun cuesOutOfReachFor(link: String, responseHeaders: Map<String, List<String>>): BooleanSupplier {
+            if (RangeIgnoringLinks.firstAnswerSaysNoRanges(link, responseHeaders)) RangeIgnoringLinks.note(link)
+            return BooleanSupplier {
+                RangeIgnoringLinks.contains(link).also { if (it) RangeIgnoringLinks.noteIndexSkipped(link) }
+            }
+        }
     }
 }
 
@@ -144,6 +159,7 @@ internal object DolbyVisionConversionStats {
     fun getRpuDropCount() = session.getRpuDropCount()
     fun getLastSourceProfile() = session.getLastSourceProfile()
     fun getLastSelectedConversionMode() = session.getLastSelectedConversionMode()
+    fun getRpusConvertedByModeLabel() = session.rpusConvertedByModeLabel()
     fun getLastElType() = session.getLastElType()
     fun getLastRpuMetadata() = session.getLastRpuMetadata()
     fun getFirstDm() = session.getFirstDm()
@@ -154,6 +170,8 @@ internal class DolbyVisionStatsSession {
     private val codecStringRewriteCount = AtomicLong(0)
     // RPUs dropped because conversion failed (never forwarded raw).
     private val rpuDropCount = AtomicLong(0)
+    // RPUs converted per libdovi mode (0..4), counted under the mode that produced the output.
+    private val rpusConvertedByMode = java.util.concurrent.atomic.AtomicLongArray(5)
     @Volatile private var lastSourceProfile: Int? = null
     @Volatile private var lastConversionMode: Int? = null
     // EL type of the current stream (DoviBridge.EL_TYPE_* / -1 / -2).
@@ -184,6 +202,7 @@ internal class DolbyVisionStatsSession {
     @Synchronized fun reset() {
         codecStringRewriteCount.set(0)
         rpuDropCount.set(0)
+        for (i in 0 until rpusConvertedByMode.length()) rpusConvertedByMode.set(i, 0)
         lastSourceProfile = null
         lastConversionMode = null
         lastElType = null
@@ -255,7 +274,27 @@ internal class DolbyVisionStatsSession {
         rpuDropCount.incrementAndGet()
     }
 
+    fun recordRpuDrops(count: Int) {
+        if (count > 0) rpuDropCount.addAndGet(count.toLong())
+    }
+
     @Synchronized fun getRpuDropCount(): Long = rpuDropCount.get()
+
+    fun recordRpusConverted(mode: Int, count: Int = 1) {
+        if (count > 0 && mode in 0 until rpusConvertedByMode.length()) {
+            rpusConvertedByMode.addAndGet(mode, count.toLong())
+        }
+    }
+
+    fun getRpusConverted(mode: Int): Long =
+        if (mode in 0 until rpusConvertedByMode.length()) rpusConvertedByMode.get(mode) else 0L
+
+    /** "mode:count" pairs in mode order, e.g. "1:14,2:1200"; null when nothing was converted. */
+    fun rpusConvertedByModeLabel(): String? =
+        (0 until rpusConvertedByMode.length())
+            .filter { rpusConvertedByMode.get(it) > 0L }
+            .joinToString(",") { "$it:${rpusConvertedByMode.get(it)}" }
+            .ifEmpty { null }
 
     /** Records the SOURCE DV profile (pre-conversion), e.g. 7. */
     @Synchronized fun recordSourceProfile(profile: Int?) {
@@ -496,11 +535,13 @@ private class NativeOptimizedVideoTrackOutput(
     private var pendingLen = 0
     private var inputScratch = ByteArray(0)
     private val scratch = ParsableByteArray()
+    private val rpuCounts = DoviBridge.SampleRpuCounts()
 
     private var converting = false
     private var rewriteSamples = false
     private var shouldZeroL5 = false
     private var shouldProcess = false
+    private var stripRpus = false
     private var profile: Int? = null
     private var codecs: String? = null
     private var nalLengthFieldLength = 4
@@ -542,7 +583,12 @@ private class NativeOptimizedVideoTrackOutput(
         // the MKV path records it in its transformer).
         if (profile != null) config.stats.recordSourceProfile(profile)
 
-        val strippedCodecs = if (stripDvRpu) stripDvCodecString(format.codecs) else null
+        // A Profile 5 base layer is IPT-PQ, not HDR10: without its RPUs it plays green and purple.
+        stripRpus = stripDvRpu && profile != 5
+        if (stripDvRpu && !stripRpus) {
+            android.util.Log.i("DVStrip", "DV5_STRIP_DECISION: mp4/ts Profile 5 track -> SKIP")
+        }
+        val strippedCodecs = if (stripRpus) stripDvCodecString(format.codecs) else null
         val codecsToUse = strippedCodecs ?: if (converting) rewriteDvCodecString(format.codecs) else format.codecs
 
         var outFormat = format
@@ -551,7 +597,7 @@ private class NativeOptimizedVideoTrackOutput(
             outFormat = format.buildUpon().setCodecs(codecsToUse).build()
             if (converting && strippedCodecs == null) config.stats.recordCodecStringRewrite()
         }
-        if (stripDvRpu && strippedCodecs != null) {
+        if (stripRpus && strippedCodecs != null) {
             outFormat = outFormat.buildUpon().setSampleMimeType(MimeTypes.VIDEO_H265).build()
             // The stripped base layer is HDR10, but the container/DV Format
             // rarely carries colorInfo, so on some sinks (e.g. Amlogic AM9 Pro)
@@ -580,7 +626,7 @@ private class NativeOptimizedVideoTrackOutput(
                 format.sampleMimeType.equals(MimeTypes.VIDEO_DOLBY_VISION, ignoreCase = true)
             )
         rewriteSamples = converting && !(profile == 5 && !config.convertDv5Rpu)
-        val shouldStripDovi = stripDvRpu && strippedCodecs != null && strippedCodecs != format.codecs
+        val shouldStripDovi = stripRpus && strippedCodecs != null && strippedCodecs != format.codecs
         // Unconverted Profile 7 (the AM9's native FEL path) keeps its RPUs untouched until zeroing is tried on it.
         shouldZeroL5 = zeroDoviLevel5 && isHevcDv && !shouldStripDovi && !(profile == 7 && !converting)
 
@@ -722,25 +768,32 @@ private class NativeOptimizedVideoTrackOutput(
         val formatVal = if (nalFormat == NalFormat.ANNEX_B || hasFourByteStartCode(pendingBuf, sampleEnd)) 0 else 1
 
         // Process in native C++ layer
-        val written = DoviBridge.processVideoSampleNonAllocating(
-            sample = pendingBuf,
-            sampleLen = sampleEnd,
-            nalFormat = formatVal,
-            nalLengthFieldLength = nalLengthFieldLength,
-            convertDovi = rewriteSamples,
-            doviMode = mode,
-            doviProfile = profile ?: -1,
-            stripDoviRpu = stripDvRpu,
-            stripHdr10Plus = stripHdr10PlusSei,
-            zeroDoviLevel5 = shouldZeroL5
-        )
+        val outputLen = synchronized(DoviBridge.rpuOutBufferLock) {
+            val written = DoviBridge.processVideoSampleNonAllocating(
+                sample = pendingBuf,
+                sampleLen = sampleEnd,
+                nalFormat = formatVal,
+                nalLengthFieldLength = nalLengthFieldLength,
+                convertDovi = rewriteSamples,
+                doviMode = mode,
+                doviProfile = profile ?: -1,
+                stripDoviRpu = stripRpus,
+                stripHdr10Plus = stripHdr10PlusSei,
+                zeroDoviLevel5 = shouldZeroL5,
+                rpuCounts = rpuCounts
+            )
+            val useRewritten = written > 0
+            val outputData = if (useRewritten) DoviBridge.rpuOutBuffer else pendingBuf
+            val len = if (useRewritten) written else sampleEnd
+            scratch.reset(outputData, len)
+            delegate.sampleData(scratch, len)
+            len
+        }
+        if (rewriteSamples) {
+            config.stats.recordRpusConverted(mode, rpuCounts.converted)
+            config.stats.recordRpuDrops(rpuCounts.attempted - rpuCounts.converted)
+        }
 
-        val useRewritten = written > 0
-        val outputData = if (useRewritten) DoviBridge.rpuOutBuffer else pendingBuf
-        val outputLen = if (useRewritten) written else sampleEnd
-
-        scratch.reset(outputData, outputLen)
-        delegate.sampleData(scratch, outputLen)
         delegate.sampleMetadata(timeUs, flags, outputLen, 0, cryptoData)
 
         if (carrySize > 0) {
@@ -790,3 +843,6 @@ private class NativeOptimizedVideoTrackOutput(
         }
     }
 }
+
+internal fun wholeCuesLimit(oneGbBox: Boolean): Int =
+    if (oneGbBox) DvMatroskaExtractor.MAX_WHOLE_CUES_BYTES_ONE_GB_BOX else DvMatroskaExtractor.MAX_WHOLE_CUES_BYTES

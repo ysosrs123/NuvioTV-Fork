@@ -1,5 +1,6 @@
 package com.nuvio.tv.core.player
 
+import android.util.Log
 import com.nuvio.tv.core.build.AppFeaturePolicy
 import com.nuvio.tv.core.usenet.BuiltInUsenetService
 import com.nuvio.tv.data.local.StreamAutoPlayMode
@@ -12,6 +13,8 @@ import com.nuvio.tv.domain.model.indexOfPluginBingeMatch
 import com.nuvio.tv.domain.model.scraperIdFromPluginBingeGroup
 
 object StreamAutoPlaySelector {
+    private const val TAG = "StreamAutoPlay"
+
     fun orderAddonStreams(
         streams: List<AddonStreams>,
         installedOrder: List<String>,
@@ -146,11 +149,13 @@ object StreamAutoPlaySelector {
         val sourceScopedStreams = when (effectiveSource) {
             StreamAutoPlaySource.ALL_SOURCES -> streams
             StreamAutoPlaySource.INSTALLED_ADDONS_ONLY -> streams.filter { it.serverTarget != null || isAddonStream(it) }
-            StreamAutoPlaySource.ENABLED_PLUGINS_ONLY -> streams.filter { !isAddonStream(it) }
+            StreamAutoPlaySource.ENABLED_PLUGINS_ONLY -> streams.filter { it.serverTarget != null || !isAddonStream(it) }
         }
+        // Media servers stay in every scope and follow the allowed sources list, which Plugins only does not show.
         val candidateStreams = sourceScopedStreams.filter { stream ->
             if (stream.serverTarget != null) {
-                true
+                effectiveSource == StreamAutoPlaySource.ENABLED_PLUGINS_ONLY ||
+                    selectedAddons.isEmpty() || stream.addonName in selectedAddons
             } else if (isAddonStream(stream)) {
                 selectedAddons.isEmpty() || stream.addonName in selectedAddons
             } else {
@@ -190,6 +195,13 @@ object StreamAutoPlaySelector {
         return selectByMode(candidateStreams, mode, regexPattern, debridStreamPreferences)
     }
 
+    internal fun exclusionRegex(words: List<String>): Regex? {
+        if (words.isEmpty()) return null
+        return runCatching { Regex("\\b(${words.joinToString("|")})\\b", RegexOption.IGNORE_CASE) }
+            .onFailure { Log.w(TAG, "Auto play exclusion words skipped: ${it.javaClass.simpleName}") }
+            .getOrNull()
+    }
+
     private fun selectByMode(
         candidateStreams: List<Stream>,
         mode: StreamAutoPlayMode,
@@ -217,9 +229,7 @@ object StreamAutoPlaySelector {
                     .filter { it.isNotBlank() }
                     .toList()
 
-                val excludeRegex = if (exclusionWords.isNotEmpty()) {
-                    Regex("\\b(${exclusionWords.joinToString("|")})\\b", RegexOption.IGNORE_CASE)
-                } else null
+                val excludeRegex = exclusionRegex(exclusionWords)
 
                 // 1. Build list of ALL regex‑matching streams
                 val matchingStreams = candidateStreams.filter { stream ->

@@ -60,6 +60,21 @@ class MatroskaWholeCuesTest {
     }
 
     @Test
+    fun `cues over the box's limit are read element by element with no extra seek`() {
+        val file = mkv(generatedCues(Random(11), cuePoints = 500))
+        val capped = extract(file, whole = true, maxWholeCuesBytes = 64)
+        val streamed = extract(file, whole = false)
+        assertEquals(streamed.summary, capped.summary)
+        assertEquals(streamed.seeks, capped.seeks)
+    }
+
+    @Test
+    fun `a 1 GB box reads at most 2 MiB of cues in one go`() {
+        assertEquals(2 * 1024 * 1024, com.nuvio.tv.core.player.wholeCuesLimit(oneGbBox = true))
+        assertEquals(4 * 1024 * 1024, com.nuvio.tv.core.player.wholeCuesLimit(oneGbBox = false))
+    }
+
+    @Test
     fun `cues the walk does not take are read element by element after a seek back`() {
         // A cluster timecode inside a cue point: the reader hands it to integerElement, which the
         // walk does not do, so the extractor must go back and let the reader handle it.
@@ -160,9 +175,11 @@ class MatroskaWholeCuesTest {
         whole: Boolean,
         failOnceAt: Int = -1,
         samplePoints: Int = 120,
+        maxWholeCuesBytes: Int = MatroskaExtractor.MAX_WHOLE_CUES_BYTES,
     ): Outcome {
         val extractor = MatroskaExtractor(SubtitleParser.Factory.UNSUPPORTED, 0, null)
         extractor.readCuesWhole = whole
+        extractor.setMaxWholeCuesBytes(maxWholeCuesBytes)
         val output = RecordingOutput()
         extractor.init(output)
         var failAt = failOnceAt

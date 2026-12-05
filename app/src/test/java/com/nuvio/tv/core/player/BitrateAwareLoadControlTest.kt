@@ -89,6 +89,36 @@ class BitrateAwareLoadControlTest {
     }
 
     @Test
+    fun `the address-space cap stops loading and starts playback however little is buffered`() {
+        val lc = loadControl()
+        lc.setAddressSpaceCapBytes(10 * mb)
+        fillMb(8)
+        assertTrue(lc.shouldContinueLoading(params(bufferedMs = 1_000)))
+        fillMb(2)
+        assertFalse(lc.shouldContinueLoading(params(bufferedMs = 1_000)))
+        assertTrue(lc.shouldStartPlayback(params(bufferedMs = 1_000)))
+    }
+
+    @Test
+    fun `without the address-space cap time comes first again`() {
+        val lc = loadControl()
+        lc.setAddressSpaceCapBytes(10 * mb)
+        fillMb(12)
+        assertFalse(lc.shouldContinueLoading(params(bufferedMs = 1_000)))
+        lc.setAddressSpaceCapBytes(-1L)
+        assertTrue(lc.shouldContinueLoading(params(bufferedMs = 1_000)))
+    }
+
+    @Test
+    fun `native memory stops at the address-space cap however little is buffered`() {
+        val lc = reservable()
+        fillMb(6)
+        assertTrue(lc.shouldContinueLoading(params(bufferedMs = 1_000)))
+        lc.setAddressSpaceCapBytes(6 * mb)
+        assertFalse(lc.shouldContinueLoading(params(bufferedMs = 1_000)))
+    }
+
+    @Test
     fun `a lowered budget lowers the ceiling`() {
         val lc = loadControl(budgetMb = 40)
         fillMb(26)

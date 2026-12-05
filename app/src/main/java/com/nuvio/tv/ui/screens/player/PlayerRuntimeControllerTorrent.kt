@@ -4,6 +4,8 @@ import android.os.SystemClock
 import android.util.Log
 import com.nuvio.tv.R
 import com.nuvio.tv.core.torrent.TorrentState
+import com.nuvio.tv.core.torrent.isTorrentNoVideoMessage
+import com.nuvio.tv.core.torrent.torrentNoVideoFileName
 import com.nuvio.tv.core.torrent.torrentInitialLoadingProgress
 import com.nuvio.tv.domain.model.Stream
 import kotlinx.coroutines.CancellationException
@@ -41,7 +43,11 @@ internal suspend fun PlayerRuntimeController.startTorrentStream(
     }
 
     val effectiveFilename = filename ?: currentFilename
-    return torrentService.startStream(infoHash, fileIdx, effectiveFilename, trackers, freshTorrent)
+    return torrentService.startStream(
+        infoHash, fileIdx, effectiveFilename, trackers, freshTorrent,
+        season = currentSeason.takeIf { currentEpisode != null },
+        episode = currentEpisode.takeIf { currentSeason != null }
+    )
 }
 
 /** What this stream's torrent has loaded so far; 0 when no torrent is streaming. */
@@ -105,9 +111,19 @@ private fun PlayerRuntimeController.onTorrentError(errorMessage: String) {
 private fun PlayerRuntimeController.torrentCardText(format: Int, errorMessage: String): String =
     if (TorrentErrorRecovery.isNoSpace(errorMessage)) {
         context.getString(R.string.player_error_torrent_no_space)
+    } else if (isTorrentNoVideoMessage(errorMessage)) {
+        context.getString(R.string.player_error_card_not_video)
     } else {
         context.getString(format, errorMessage)
     }
+
+private fun PlayerRuntimeController.torrentNotVideoCard(errorMessage: String?): PlayerErrorCard =
+    PlayerErrorCard(
+        PlayerErrorCause.NotVideo,
+        context.getString(R.string.player_error_card_not_video_title),
+        context.getString(R.string.player_error_card_not_video),
+        PlayerErrorCauses.factsLine(reportSourceLine(), torrentNoVideoFileName(errorMessage))
+    )
 
 private fun PlayerRuntimeController.recoverTorrentAfterError(infoHash: String, errorMessage: String) {
     torrentErrorRecoveryHash = infoHash
@@ -358,12 +374,14 @@ internal fun PlayerRuntimeController.launchTorrentSourceStream(
                 }
                 return@launch
             }
+            val card = if (isTorrentNoVideoMessage(e.message)) withSendRule(torrentNotVideoCard(e.message)) else null
             _uiState.update {
                 it.copy(
-                    error = torrentCardText(
+                    error = card?.message ?: torrentCardText(
                         R.string.player_error_failed_start_torrent,
                         e.message ?: context.getString(R.string.error_unknown)
                     ),
+                    errorCard = card,
                     showLoadingOverlay = false,
                     loadingProgress = null
                 )

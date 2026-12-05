@@ -47,6 +47,13 @@ import androidx.tv.material3.CardDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import com.nuvio.tv.core.streams.StreamBadgePlacement
 import com.nuvio.tv.domain.model.Stream
+import com.nuvio.tv.domain.model.StreamBadge
+import com.nuvio.tv.ui.components.StreamBadgeChips
+import com.nuvio.tv.core.usenet.BuiltInUsenet
+import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.shape.RoundedCornerShape
 import com.nuvio.tv.ui.components.SourceChipItem
 import com.nuvio.tv.ui.components.PlayerPanelRow
 import com.nuvio.tv.ui.components.SourceChipStatus
@@ -77,6 +84,8 @@ internal fun StreamItem(
     showFileSizeBadges: Boolean = true,
     showAddonLogo: Boolean = true,
     badgePlacement: StreamBadgePlacement = StreamBadgePlacement.BOTTOM,
+    reserveBadgeSpace: Boolean = false,
+    showBadges: Boolean = true,
     onClick: () -> Unit,
     onFocusChanged: ((Boolean) -> Unit)? = null,
     onUpKey: (() -> Unit)? = null
@@ -108,6 +117,22 @@ internal fun StreamItem(
             else "%.0f MB".format(bytes / 1_048_576.0)
         }
     } else null
+    val badgesShown = remember(stream.badges, showBadges) {
+        streamRowShowsBadges(showBadges, stream.badges, BuiltInUsenet.available)
+    }
+    val badgePosition = streamRowBadgePosition(badgesShown, showBadges && reserveBadgeSpace, badgePlacement)
+    val hadBadgesOnFirstComposition = remember { stream.badges.isNotEmpty() }
+    val animateBadges = badgesShown && !hadBadgesOnFirstComposition
+    val badgeRow: @Composable (Boolean, Modifier) -> Unit = remember(stream.badges, badgesShown, animateBadges) {
+        { focused, rowModifier ->
+            StreamRowBadgeStrip(
+                badges = if (badgesShown) stream.badges else null,
+                animate = animateBadges,
+                focused = focused,
+                modifier = rowModifier
+            )
+        }
+    }
 
     PlayerPanelRow(
         title = rowText.title,
@@ -129,9 +154,64 @@ internal fun StreamItem(
                     onUpKey(); true
                 } else false
             } else Modifier),
+        above = if (badgePosition == StreamBadgePlacement.TOP) {
+            { focused -> badgeRow(focused, Modifier.padding(bottom = NuvioTheme.spacing.xs)) }
+        } else null,
+        below = if (badgePosition == StreamBadgePlacement.BOTTOM) {
+            { focused -> badgeRow(focused, Modifier.padding(top = NuvioTheme.spacing.xs)) }
+        } else null,
         trailing = null
     )
 }
+
+/** The source rows in the player follow the "Show in player" badge switch, like the badges under the title. */
+internal fun streamRowShowsBadges(showInPlayer: Boolean, badges: List<StreamBadge>, usenetLabels: Boolean): Boolean =
+    showInPlayer && streamRowHasBadges(badges, usenetLabels)
+
+/** True when [StreamBadgeChips] would draw at least one of [badges]. */
+internal fun streamRowHasBadges(badges: List<StreamBadge>, usenetLabels: Boolean): Boolean =
+    badges.any { badge ->
+        badge.imageURL.isNotBlank() ||
+            (usenetLabels && badge.name.isNotBlank() && badge.tagStyle == StreamBadge.STYLE_LABEL)
+    }
+
+/** Where a source row in the player draws or holds its badge row, or null when it has none. */
+internal fun streamRowBadgePosition(
+    badgesShown: Boolean,
+    reserveSpace: Boolean,
+    placement: StreamBadgePlacement
+): StreamBadgePlacement? = placement.takeIf { badgesShown || reserveSpace }
+
+/**
+ * The badge row of a player source row, or the space it will take while badges are still being
+ * matched. On a focused row in the Original look the row turns white, so the strip gets the
+ * card colour behind it, as the badges have on the Sources page.
+ */
+@Composable
+private fun StreamRowBadgeStrip(
+    badges: List<StreamBadge>?,
+    animate: Boolean,
+    focused: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val backed = focused && badges != null && LocalV2Appearance.current == null
+    val shape = RoundedCornerShape(NuvioTheme.radii.sm)
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .then(if (backed) Modifier.background(NuvioTheme.colors.BackgroundElevated, shape) else Modifier)
+            .padding(horizontal = NuvioTheme.spacing.xxs, vertical = NuvioTheme.spacing.xxs),
+        contentAlignment = Alignment.CenterStart
+    ) {
+        if (badges == null) {
+            Spacer(modifier = Modifier.height(BADGE_STRIP_CHIP_HEIGHT))
+        } else {
+            StreamBadgeChips(badges = badges, animate = animate, focused = focused)
+        }
+    }
+}
+
+private val BADGE_STRIP_CHIP_HEIGHT = 20.dp
 
 private const val STREAM_ROW_TITLE_MAX_LINES = 3
 private const val STREAM_ROW_SUBTITLE_MAX_LINES = 8

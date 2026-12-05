@@ -16,7 +16,7 @@ object ArcHttpDispatchers {
     const val SMALL_SHARED_REQUESTS_PER_HOST = 8
     private const val SMALL_STACK_BYTES = 512L * 1024
 
-    private val is64Bit: Boolean by lazy { runCatching { android.os.Process.is64Bit() }.getOrDefault(true) }
+    private val is64Bit: Boolean by lazy { com.nuvio.tv.core.util.ProcessLimits.fullLimits }
 
     fun maxRequestsFor(is64Bit: Boolean, normal: Int, small: Int): Int =
         if (is64Bit) normal else minOf(normal, small)

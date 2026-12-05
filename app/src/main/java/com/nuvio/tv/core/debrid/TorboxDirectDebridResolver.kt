@@ -5,6 +5,7 @@ import com.nuvio.tv.core.logging.redactLinksForLog
 import com.nuvio.tv.data.local.DebridSettingsDataStore
 import com.nuvio.tv.data.remote.api.TorboxApi
 import com.nuvio.tv.data.remote.dto.TorboxCreateTorrentDataDto
+import com.nuvio.tv.data.remote.dto.TorboxTorrentFileDto
 import com.nuvio.tv.domain.model.Stream
 import com.nuvio.tv.domain.model.StreamClientResolve
 import kotlinx.coroutines.CancellationException
@@ -49,38 +50,53 @@ class TorboxDirectDebridResolver @Inject constructor(
             Log.d(TAG, "resolve: createTorrent done in ${System.currentTimeMillis() - createStartMs}ms code=${create.code()}")
             val torrentId = create.extractTorrentId() ?: return create.toFailureForCreate()
 
-            Log.d(TAG, "resolve: getTorrent id=$torrentId")
-            val getTorrentStartMs = System.currentTimeMillis()
-            val torrent = api.getTorrent(
-                authorization = authorization,
-                id = torrentId,
-                bypassCache = true
-            )
-            Log.d(TAG, "resolve: getTorrent done in ${System.currentTimeMillis() - getTorrentStartMs}ms code=${torrent.code()}")
-            if (!torrent.isSuccessful) return DirectDebridResolveResult.busyOrStale(torrent.code())
-            val files = torrent.body()?.data?.files.orEmpty()
+            val retry = NotReadyRetry()
+            var files: List<TorboxTorrentFileDto> = emptyList()
+            while (true) {
+                Log.d(TAG, "resolve: getTorrent id=$torrentId")
+                val getTorrentStartMs = System.currentTimeMillis()
+                val torrent = api.getTorrent(
+                    authorization = authorization,
+                    id = torrentId,
+                    bypassCache = true
+                )
+                Log.d(TAG, "resolve: getTorrent done in ${System.currentTimeMillis() - getTorrentStartMs}ms code=${torrent.code()}")
+                if (!torrent.isSuccessful) return DirectDebridResolveResult.busyOrStale(torrent.code())
+                val body = torrent.body()
+                files = body?.data?.files.orEmpty()
+                // Only a plain answer without files yet is worth asking again; a refusal or a limit is not.
+                if (files.isNotEmpty() || body?.success == false || body?.error != null || !retry.again()) break
+            }
             val file = fileSelector.selectFile(files, resolve, season, episode)
                 ?: return DirectDebridResolveResult.Stale
             val fileId = file.id ?: return DirectDebridResolveResult.Stale
 
-            Log.d(TAG, "resolve: requestDownloadLink torrentId=$torrentId fileId=$fileId")
-            val linkStartMs = System.currentTimeMillis()
-            val link = api.requestDownloadLink(
-                authorization = authorization,
-                token = apiKey,
-                torrentId = torrentId,
-                fileId = fileId,
-                zipLink = false,
-                redirect = false,
-                appendName = false
-            )
-            Log.d(TAG, "resolve: requestDownloadLink done in ${System.currentTimeMillis() - linkStartMs}ms code=${link.code()}")
-            if (!link.isSuccessful) return DirectDebridResolveResult.busyOrStale(link.code())
-            val url = link.body()?.data?.takeIf { it.isNotBlank() }
-                ?: return DirectDebridResolveResult.Stale
+            var url: String? = null
+            while (url == null) {
+                Log.d(TAG, "resolve: requestDownloadLink torrentId=$torrentId fileId=$fileId")
+                val linkStartMs = System.currentTimeMillis()
+                val link = api.requestDownloadLink(
+                    authorization = authorization,
+                    token = apiKey,
+                    torrentId = torrentId,
+                    fileId = fileId,
+                    zipLink = false,
+                    redirect = false,
+                    appendName = false
+                )
+                Log.d(TAG, "resolve: requestDownloadLink done in ${System.currentTimeMillis() - linkStartMs}ms code=${link.code()}")
+                if (!link.isSuccessful) return DirectDebridResolveResult.busyOrStale(link.code())
+                val body = link.body()
+                url = body?.data?.takeIf { it.isNotBlank() }
+                val notReadyYet = body?.success != false && body?.error == null
+                if (url == null && (!notReadyYet || !retry.again())) {
+                    return DirectDebridResolveResult.Stale
+                }
+            }
+            val playUrl = url ?: return DirectDebridResolveResult.Stale
 
             DirectDebridResolveResult.Success(
-                url = url,
+                url = playUrl,
                 filename = file.displayName().takeIf { it.isNotBlank() },
                 videoSize = file.size
             )

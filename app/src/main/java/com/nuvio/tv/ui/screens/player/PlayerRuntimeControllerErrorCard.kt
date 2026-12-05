@@ -6,6 +6,7 @@ import androidx.media3.common.Format
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import com.nuvio.tv.core.network.ArcDns
+import com.nuvio.tv.core.player.RangeIgnoringLinks
 import com.nuvio.tv.core.network.NetworkValidation
 import com.nuvio.tv.data.repository.ReportText
 import kotlinx.coroutines.flow.update
@@ -17,7 +18,7 @@ internal fun PlayerRuntimeController.errorCardFor(error: PlaybackException): Pla
 
 private fun PlayerRuntimeController.plainErrorCardFor(error: PlaybackException): PlayerErrorCard? =
     runCatching {
-        error.errorCard(
+        sharpened(error.errorCard(
             context = context,
             source = reportSourceLine(),
             lastLoadErrorClasses = playbackAnalyticsDiagnostics.lastLoadErrorClasses,
@@ -25,15 +26,44 @@ private fun PlayerRuntimeController.plainErrorCardFor(error: PlaybackException):
             bytesLoaded = playbackAnalyticsDiagnostics.bytesLoadedSoFar,
             evidence = refusalEvidence(),
             nameLookupIsTheSources = nameLookupIsTheSources(),
-        )
+            lastLoadConnectFailed = playbackAnalyticsDiagnostics.lastLoadConnectFailed,
+        ), fromWatchdog = false)
     }.getOrNull()
+
+/** The card with the sharper cause the stream itself proves: an "Uncached" debrid item, or an archive instead of a video. */
+internal fun PlayerRuntimeController.sharpened(card: PlayerErrorCard?, fromWatchdog: Boolean): PlayerErrorCard? {
+    val live = LivePlaybackUiPolicy.isLiveContentType(contentType) || ReportText.isIptvLink(currentStreamUrl)
+    if (live) return card
+    val fileName = currentFilename?.takeIf { it.isNotBlank() } ?: ReportText.fileNameFromLink(currentStreamUrl)
+    val uncached = !isServerStream &&
+        PlayerErrorCauses.isUncachedStream(_uiState.value.currentStreamName ?: streamName, currentStreamDescription)
+    return when (
+        PlayerErrorCauses.sharperCause(card?.cause, card?.httpStatus, uncached, PlayerErrorCauses.isNotVideoFileName(fileName))
+    ) {
+        PlayerErrorCause.NotVideoFile -> notVideoFileCard(
+            context, fileName.orEmpty().trim(), reportSourceLine(), card?.fromWatchdog ?: fromWatchdog
+        )
+        PlayerErrorCause.DebridUncached -> card?.let { uncachedItemCard(context, it) }
+        else -> card
+    }
+}
 
 internal fun PlayerRuntimeController.refusalEvidence(): RefusalEvidence =
     PlaybackConnectionEvents.refusals.evidence(SystemClock.elapsedRealtime()).forStream(
         ownAddress = PlayerMediaSourceFactory.isLoopbackUrl(currentStreamUrl),
-        serverOrLive = isServerStream || LivePlaybackUiPolicy.isLiveContentType(contentType) ||
-            ReportText.isIptvLink(currentStreamUrl),
+        serverOrLive = isServerOrLiveStream(),
+        growing = isGrowingStream(),
     )
+
+internal fun PlayerRuntimeController.isServerOrLiveStream(): Boolean =
+    isServerStream || isLiveStream()
+
+private fun PlayerRuntimeController.isLiveStream(): Boolean =
+    LivePlaybackUiPolicy.isLiveContentType(contentType) || ReportText.isIptvLink(currentStreamUrl)
+
+/** Live, or a media server stream the server makes as it plays; a direct-play file on a server has a fixed end. */
+internal fun PlayerRuntimeController.isGrowingStream(): Boolean =
+    isLiveStream() || (isServerStream && !isServerDirectPlay)
 
 private fun PlayerRuntimeController.nameLookupIsTheSources(): Boolean = PlayerErrorCauses.nameLookupIsTheSources(
     customDns = ArcDns.choice.value.url != null,
@@ -81,6 +111,15 @@ internal fun PlayerRuntimeController.watchdogErrorCard(
     player: Player?,
     bufferedAheadMs: Long = 0L,
     playbackThreadAnswers: Boolean = true
+): PlayerErrorCard? =
+    sharpened(plainWatchdogErrorCard(reason, elapsedMs, player, bufferedAheadMs, playbackThreadAnswers), fromWatchdog = true)
+
+private fun PlayerRuntimeController.plainWatchdogErrorCard(
+    reason: String,
+    elapsedMs: Long,
+    player: Player?,
+    bufferedAheadMs: Long,
+    playbackThreadAnswers: Boolean
 ): PlayerErrorCard? {
     val source = reportSourceLine()
     return when {
@@ -100,11 +139,18 @@ internal fun PlayerRuntimeController.watchdogErrorCard(
             }
             val seconds = (elapsedMs / 1_000L).toInt()
             val bytes = playbackAnalyticsDiagnostics.bytesLoadedSoFar
+            if (bytes == 0L && PlaybackConnectionEvents.connects.unreachableSince(PlaybackConnectionEvents.sessionStartMs)) {
+                return unreachableServerCard(context, source, fromWatchdog = true)
+            }
+            if (PlayerErrorCauses.sourceCannotJump(RangeIgnoringLinks.indexJumpTried(currentStreamUrl), bytes)) {
+                return noRangesCard(context, source, bytes)
+            }
             val filmRate = PlayerErrorCauses.filmBitsPerSecond(
                 PlaybackByteCounter.contentLengthFor(currentStreamUrl),
                 expectedRuntimeMinutes
             )
-            when (PlayerErrorCauses.forLoadFailure(classes, bytes)) {
+            val connectFailed = playbackAnalyticsDiagnostics.lastLoadFailed && playbackAnalyticsDiagnostics.lastLoadConnectFailed
+            when (PlayerErrorCauses.forLoadFailure(classes, bytes, connectFailed)) {
                 PlayerErrorCause.ServerUnreachable -> unreachableServerCard(context, source, fromWatchdog = true)
                 PlayerErrorCause.ServerSilent -> silentServerCard(context, seconds, source, fromWatchdog = true, bytesLoaded = bytes)
                 else -> filmRate?.takeIf { PlayerErrorCauses.isSlowSource(bytes, elapsedMs, it) }
@@ -137,7 +183,10 @@ internal fun PlayerRuntimeController.mpvStartErrorCard(httpCode: Int?, logLine: 
     return withSendRule(plainMpvStartErrorCard(httpCode, logLine))
 }
 
-internal fun PlayerRuntimeController.plainMpvStartErrorCard(httpCode: Int?, logLine: String?): PlayerErrorCard? {
+internal fun PlayerRuntimeController.plainMpvStartErrorCard(httpCode: Int?, logLine: String?): PlayerErrorCard? =
+    sharpened(plainMpvStartCard(httpCode, logLine), fromWatchdog = false)
+
+private fun PlayerRuntimeController.plainMpvStartCard(httpCode: Int?, logLine: String?): PlayerErrorCard? {
     val source = reportSourceLine()
     if (httpCode != null) {
         val ownAddress = PlayerMediaSourceFactory.isLoopbackUrl(currentStreamUrl)
@@ -152,10 +201,28 @@ internal fun PlayerRuntimeController.plainMpvStartErrorCard(httpCode: Int?, logL
 private fun Player.firstVideoTrackFormat(): Format? =
     currentTracks.groups.firstOrNull { it.type == C.TRACK_TYPE_VIDEO && it.length > 0 }?.getTrackFormat(0)
 
+/**
+ * The check for a report while the player waits with no card on screen: a server that stopped taking connections,
+ * since the start or since playing stopped to buffer.
+ */
+internal fun PlayerRuntimeController.stallCheckCard(nowMs: Long = SystemClock.elapsedRealtime()): PlayerErrorCard? {
+    val player = _exoPlayer ?: return null
+    val waiting = _uiState.value.error != null || player.playbackState == Player.STATE_BUFFERING
+    val sinceMs = if (hasRenderedFirstFrame) rebufferStartedAtMs else PlaybackConnectionEvents.sessionStartMs
+    val unreachable = sinceMs > 0L && PlaybackConnectionEvents.connects.unreachableSince(sinceMs)
+    if (!PlayerErrorCauses.stallIsUnreachable(waiting, sinceMs, nowMs, unreachable)) return null
+    return withSendRule(unreachableServerCard(context, reportSourceLine(), fromWatchdog = false))
+}
+
 internal fun PlayerRuntimeController.openSourcesFromErrorCard() {
+    val fromCheck = _uiState.value.run { showReportPanel && reportPanelCheck != null }
     if (_uiState.value.showReportPanel) closeReportPanel()
     val state = _uiState.value
-    val card = state.errorCard.matching(state.error) ?: return
+    val card = state.errorCard.matching(state.error)
+    if (card == null) {
+        if (fromCheck && state.error == null) showSourcesPanel()
+        return
+    }
     cancelStartupWatchdog()
     _uiState.update { it.copy(error = null, errorCard = null, errorCardBeforeSources = card) }
     showSourcesPanel()

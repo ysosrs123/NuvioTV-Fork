@@ -218,6 +218,12 @@ object DoviBridge {
     var rpuOutBuffer = ByteArray(4096)
 
     /**
+     * Shared by every stream: hold this from before a call that writes [rpuOutBuffer] until its bytes have
+     * been copied out, so another loader thread cannot overwrite or replace the buffer in between.
+     */
+    val rpuOutBufferLock = Any()
+
+    /**
      * Converts a DV7 RPU NAL to DV8.1 into [rpuOutBuffer] with no per-call JVM allocation.
      *
      * Returns the number of bytes written (> 0) on success, or 0 on failure. If the native
@@ -457,11 +463,18 @@ object DoviBridge {
         return written.coerceAtLeast(0)
     }
 
+    /** RPU conversions attempted and succeeded in one [processVideoSampleNonAllocating] call; owned by the caller. */
+    class SampleRpuCounts {
+        @JvmField var attempted = 0
+        @JvmField var converted = 0
+    }
+
     /**
      * Processes an HEVC video sample in native C++ layer.
      * Optionally converts or strips Dolby Vision RPUs, zeroes non-zero L5 offsets, and strips HDR10+ SEIs.
      * Returns the size of the rewritten sample, or 0 if no changes were made.
      * If the output buffer was too small, grows the buffer and retries once.
+     * With libdovi linked, an attempted RPU that did not convert was dropped from the output.
      */
     fun processVideoSampleNonAllocating(
         sample: ByteArray,
@@ -473,8 +486,11 @@ object DoviBridge {
         doviProfile: Int,
         stripDoviRpu: Boolean,
         stripHdr10Plus: Boolean,
-        zeroDoviLevel5: Boolean = false
+        zeroDoviLevel5: Boolean = false,
+        rpuCounts: SampleRpuCounts? = null
     ): Int {
+        rpuCounts?.attempted = 0
+        rpuCounts?.converted = 0
         if (!isAvailable() || sampleLen <= 0) return 0
 
         var packed = runCatching {
@@ -526,6 +542,8 @@ object DoviBridge {
             if (rpuSuccesses > 0L) {
                 conversionSuccessCount.addAndGet(rpuSuccesses)
             }
+            rpuCounts?.attempted = rpuCalls.toInt()
+            rpuCounts?.converted = rpuSuccesses.toInt()
         }
         return written
     }

@@ -922,7 +922,11 @@ class StreamScreenViewModel @Inject constructor(
                     val debridPreferences = latestDebridStreamPreferences
                     withContext(Dispatchers.Default) {
                         com.nuvio.tv.core.player.serverFirstPick(allStreams, serverFirstNames) { own ->
-                            AutoPlaySelection.select(streams = own, inputs = autoPlayInputs, debridStreamPreferences = debridPreferences)
+                            AutoPlaySelection.select(
+                                streams = own,
+                                inputs = autoPlayInputs.allowing(serverFirstNames),
+                                debridStreamPreferences = debridPreferences
+                            )
                         }
                     }.takeUnless { resolvedAutoPlayTarget || autoPlayHandledForSession }
                 } else null

@@ -2,10 +2,14 @@ package com.nuvio.tv.ui.screens.player
 
 import com.nuvio.tv.core.tmdb.TmdbEnrichment
 import com.nuvio.tv.data.local.PlayerSettings
+import com.nuvio.tv.data.mediaserver.ServerItemRef
 import com.nuvio.tv.domain.model.ContentType
 import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.domain.model.PosterShape
 import com.nuvio.tv.domain.model.TmdbSettings
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -252,6 +256,25 @@ class PostPlayRecommendationStateTest {
                 nextEpisodeHasAired = true
             )
         )
+    }
+
+    @Test
+    fun `missing media server episode falls back to recommendations`() {
+        val clock = Clock.fixed(Instant.parse("2026-11-30T10:00:00Z"), ZoneOffset.UTC)
+        fun use(id: String, available: Boolean?, released: String?) = shouldUsePostPlayRecommendation(
+            contentType = "series",
+            isNextEpisodeMetadataResolved = true,
+            nextEpisodeHasAired = true,
+            nextEpisodeAvailable = available,
+            nextEpisodeReleased = released,
+            nextEpisodeVideoId = id,
+            clock = clock
+        )
+        val server = ServerItemRef("jf1", "e5").encode()
+        assertTrue(use(server, false, "2026-11-27T05:00:00.0000000Z"))
+        assertFalse(use(server, true, "2026-11-27T05:00:00.0000000Z"))
+        assertFalse(use("tt1:2:5", false, "2026-11-27T05:00:00.000Z"))
+        assertTrue(use("tt1:2:5", false, null))
     }
 
     @Test

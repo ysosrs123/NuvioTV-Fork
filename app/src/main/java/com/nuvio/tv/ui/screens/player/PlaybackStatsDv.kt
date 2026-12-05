@@ -52,7 +52,11 @@ internal object PlaybackStatsDv {
                 if (elType == "FEL" || elType == "MEL") append(' ').append(elType)
             }
         }
-        if (profile != null && profile != 7) return "$name · native"
+        if (profile != null && profile != 7) {
+            // Profile 5 is never stripped: its base layer is not HDR10.
+            val stripped = profile != 5 && (modeEffective == "HDR10_BASE_LAYER" || modeEffective == "STRIP_DV")
+            if (!stripped) return "$name · native"
+        }
         return when (modeEffective) {
             "NATIVE_FEL" -> "$name · RPU + BL + EL"
             "DV81_LIBDOVI" -> if (converting) "$name → 8.1" else "$name → 8.1 (not converting)"

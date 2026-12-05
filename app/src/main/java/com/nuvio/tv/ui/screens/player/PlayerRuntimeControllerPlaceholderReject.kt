@@ -30,8 +30,10 @@ internal fun PlayerRuntimeController.rejectPlaceholderStream(
     cancelStartupWatchdog()
     SeekThumbnails.stopSession(handBackPlayer = false)
     runCatching { _exoPlayer?.stop() }
+    val notice = providerNoticeCard(context, reportSourceLine())
+    if (movedOnAfterProviderNotice(notice)) return
     cancelNextEpisodeAutoPlayOnFatalError()
-    val card = withSendRule(providerNoticeCard(context, reportSourceLine())) ?: return
+    val card = withSendRule(notice) ?: return
     _uiState.update {
         it.copy(
             error = card.message,

@@ -29,6 +29,7 @@ internal fun PlayerRuntimeController.recordExoSample(player: ExoPlayer, position
         return
     }
     val tunnelled = player.isTunnelingEnabled
+    PlaybackRecorder.noteFilmFps(player.videoFormat?.frameRate ?: 0f)
     // The native FEL renderer hands frames straight to the video layer: its counters stay at zero, which is not a
     // measurement. Its own picture clock readings stand in for them.
     val nativeFel = !tunnelled && nativeVideoSelection.isSelected
@@ -91,6 +92,7 @@ private fun felPictureOffsetMs(): Int {
 private fun PlayerRuntimeController.attachFrameListener(player: ExoPlayer) {
     if (frameListenerPlayer === player) return
     PlaybackRecorder.playerAttached()
+    PlaybackRecorder.routeSource = { currentAudioPathDescription }
     runCatching { player.setVideoFrameMetadataListener(recordedFrameListener) }
     frameListenerPlayer = player
 }

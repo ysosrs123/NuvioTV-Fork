@@ -56,7 +56,8 @@ object SurroundFormatResolver {
         softwareDecodersAvailable: Boolean,
         forceOpticalActive: Boolean,
         learnedDeniedGroups: Set<AudioPassthroughPolicy.Group>,
-        tvArcSoundbar: Boolean = false
+        tvArcSoundbar: Boolean = false,
+        downmixChosen: Boolean = false
     ): Resolution {
         if (routeIsBluetooth) return Resolution.INERT
 
@@ -64,7 +65,9 @@ object SurroundFormatResolver {
 
         // Plain ARC carries 2-ch PCM and compressed 5.1 only, whatever the HAL claims.
         val arcSoundbar = !manualMode && (tvArcSoundbar || routeIsHdmiArc)
-        val maxPcmChannels = if (arcSoundbar) 2 else rawMaxPcmChannels
+        // Manual keeps the viewer's own passthrough list; the ticked soundbar only limits what decoded sound may be.
+        val manualArcSoundbar = manualMode && tvArcSoundbar
+        val maxPcmChannels = if (arcSoundbar || manualArcSoundbar) 2 else rawMaxPcmChannels
 
         val policy = if (manualMode) {
             AudioPassthroughPolicy(
@@ -104,8 +107,9 @@ object SurroundFormatResolver {
         val anythingDenied = groupRepresentativeMimes.any { policy.deniesPassthrough(it) }
 
         val transcodePreferred = when {
-            !anythingDenied -> false
-            manualMode -> manualTranscodePreferred
+            !anythingDenied || manualChannelTargetChannels == 2 -> false
+            manualMode -> manualTranscodePreferred || (manualArcSoundbar && allowAc3 && !downmixChosen)
+            downmixChosen -> false
             maxPcmChannels != null && maxPcmChannels > 2 -> false
             maxPcmChannels == 2 -> direct?.ac3 ?: arcSoundbar
             maxPcmChannels == null && routeIsHdmiArc -> direct?.ac3 == true
@@ -126,15 +130,15 @@ object SurroundFormatResolver {
 
         // Decoded surround AAC would reach the soundbar as stereo; Dolby Digital 5.1 keeps the channels.
         val stereoOnlyOutput = if (manualMode) {
-            manualTranscodePreferred && maxPcmChannels == 2
+            (manualTranscodePreferred || (manualArcSoundbar && !downmixChosen)) && maxPcmChannels == 2
         } else {
-            arcSoundbar || (SURROUND_AAC_ON_ANY_STEREO_OUTPUT && maxPcmChannels == 2)
+            !downmixChosen && (arcSoundbar || (SURROUND_AAC_ON_ANY_STEREO_OUTPUT && maxPcmChannels == 2))
         }
         val surroundAacToAc3 = softwareDecodersAvailable &&
             manualChannelTargetChannels == null &&
             stereoOnlyOutput &&
             !policy.deniesPassthrough(MimeTypes.AUDIO_AC3) &&
-            (direct?.ac3 ?: arcSoundbar)
+            (direct?.ac3 ?: (arcSoundbar || manualArcSoundbar))
 
         return Resolution(policy, transcodePreferred, inferredChannelTarget, surroundAacToAc3)
     }

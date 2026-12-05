@@ -9,13 +9,33 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/**
+ * A libmpv that never came back from an earlier start blocks every new MPV start until that work finishes closing,
+ * so such a start goes to ExoPlayer even with "switch player on error" off. The saved engine choice is left alone.
+ * Only the stuck-release path passes [mpvStuck]; every other MPV error follows the setting.
+ */
+internal fun startupEngineFailoverPermitted(
+    allowEngineFailover: Boolean,
+    switchOnErrorSetting: Boolean,
+    mpvStuck: Boolean,
+    alreadyTriggered: Boolean
+): Boolean {
+    if (!allowEngineFailover || alreadyTriggered) return false
+    return switchOnErrorSetting || mpvStuck
+}
+
 internal fun PlayerRuntimeController.maybeAutoSwitchInternalPlayerOnStartupError(
     detailedError: String,
-    allowEngineFailover: Boolean
+    allowEngineFailover: Boolean,
+    mpvStuck: Boolean = false
 ): Boolean {
-    if (!allowEngineFailover) return false
-    if (!autoSwitchInternalPlayerOnErrorEnabled) return false
-    if (startupEngineFailoverTriggered) return false
+    if (!startupEngineFailoverPermitted(
+            allowEngineFailover = allowEngineFailover,
+            switchOnErrorSetting = autoSwitchInternalPlayerOnErrorEnabled,
+            mpvStuck = mpvStuck,
+            alreadyTriggered = startupEngineFailoverTriggered
+        )
+    ) return false
     if (!isStartupPhaseForEngineFailover()) return false
 
     // Automatic engine failover is one-directional. Only
@@ -30,7 +50,7 @@ internal fun PlayerRuntimeController.maybeAutoSwitchInternalPlayerOnStartupError
     beginSwitchTraceSession(reason = "startup-failover", targetEngine = targetEngine)
     logSwitchTrace(
         stage = "startup-failover-trigger",
-        message = "allowEngineFailover=$allowEngineFailover detailedError=${detailedError.take(220)}"
+        message = "allowEngineFailover=$allowEngineFailover mpvStuck=$mpvStuck detailedError=${detailedError.take(220)}"
     )
     rememberCurrentTrackPreferenceForEngineSwitch()
     Log.w(PlayerRuntimeController.TAG, "Startup playback error; auto-switching engine: ${detailedError.redactLinksForLog()}")

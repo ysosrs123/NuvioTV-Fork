@@ -42,9 +42,10 @@ class RealDebridDirectDebridResolver @Inject constructor(
             val magnet = resolve.magnetUri?.takeIf { it.isNotBlank() }
                 ?: buildMagnetUri(resolve)
                 ?: return DirectDebridResolveResult.Stale
-            val result = addAndResolve(stored, magnet, resolve, season, episode, wholePack = true)
+            val retry = NotReadyRetry()
+            val result = addAndResolve(stored, magnet, resolve, season, episode, wholePack = true, retry = retry)
             if (result is RetrySingleFile) {
-                addAndResolve(stored, magnet, resolve, season, episode, wholePack = false).asResult()
+                addAndResolve(stored, magnet, resolve, season, episode, wholePack = false, retry = retry).asResult()
             } else {
                 result.asResult()
             }
@@ -80,7 +81,8 @@ class RealDebridDirectDebridResolver @Inject constructor(
         resolve: StreamClientResolve,
         season: Int?,
         episode: Int?,
-        wholePack: Boolean
+        wholePack: Boolean,
+        retry: NotReadyRetry
     ): Attempt {
         val add = call(stored) { api.addMagnet(it, magnet) } ?: return Attempt.Done(DirectDebridResolveResult.Error)
         val torrentId = add.body()?.id?.takeIf { add.isSuccessful && it.isNotBlank() }
@@ -104,16 +106,26 @@ class RealDebridDirectDebridResolver @Inject constructor(
                 return Attempt.Done(DirectDebridResolveResult.busyOrStale(select.code()))
             }
 
-            val infoAnswer = call(stored) { api.getTorrentInfo(it, torrentId) }
-                ?: return Attempt.Done(DirectDebridResolveResult.Stale)
-            val infoAfter = infoAnswer.takeIf { it.isSuccessful }?.body()
-                ?: return Attempt.Done(DirectDebridResolveResult.busyOrStale(infoAnswer.code()))
-            if (!infoAfter.status.equals("downloaded", ignoreCase = true)) {
-                return if (pack.size > 1) RetrySingleFile else Attempt.Done(DirectDebridResolveResult.NotCached)
+            var chosen = file
+            var link: String? = null
+            while (link == null) {
+                val infoAnswer = call(stored) { api.getTorrentInfo(it, torrentId) }
+                    ?: return Attempt.Done(DirectDebridResolveResult.Stale)
+                val infoAfter = infoAnswer.takeIf { it.isSuccessful }?.body()
+                    ?: return Attempt.Done(DirectDebridResolveResult.busyOrStale(infoAnswer.code()))
+                if (!infoAfter.status.equals("downloaded", ignoreCase = true)) {
+                    if (realDebridSettling(infoAfter.status) && retry.again()) continue
+                    return if (pack.size > 1) RetrySingleFile else Attempt.Done(DirectDebridResolveResult.NotCached)
+                }
+                chosen = infoAfter.files.orEmpty().firstOrNull { it.id == fileId } ?: file
+                link = infoAfter.linkFor(chosen)
+                // Links that are there but do not match the wanted file will not change; only empty ones may.
+                if (link == null && (!infoAfter.links.isNullOrEmpty() || !retry.again())) {
+                    return Attempt.Done(DirectDebridResolveResult.Stale)
+                }
             }
-            val chosen = infoAfter.files.orEmpty().firstOrNull { it.id == fileId } ?: file
-            val link = infoAfter.linkFor(chosen) ?: return Attempt.Done(DirectDebridResolveResult.Stale)
-            val result = unrestrict(stored, link, chosen)
+            val playLink = link ?: return Attempt.Done(DirectDebridResolveResult.Stale)
+            val result = unrestrict(stored, playLink, chosen, retry)
             keep = result is DirectDebridResolveResult.Success
             if (keep) accounts.invalidate(DebridProviders.REAL_DEBRID_ID, stored)
             return Attempt.Done(result)
@@ -146,18 +158,25 @@ class RealDebridDirectDebridResolver @Inject constructor(
     private suspend fun unrestrict(
         stored: String,
         link: String,
-        file: RealDebridTorrentFileDto
+        file: RealDebridTorrentFileDto,
+        retry: NotReadyRetry = NotReadyRetry(left = 0)
     ): DirectDebridResolveResult {
-        val answer = call(stored) { api.unrestrictLink(it, link) } ?: return DirectDebridResolveResult.Stale
-        val unrestrict = answer.takeIf { it.isSuccessful }
-            ?: return DirectDebridResolveResult.busyOrStale(answer.code())
-        val body = unrestrict.body()
-        val url = body?.download?.takeIf { it.isNotBlank() } ?: return DirectDebridResolveResult.Stale
-        return DirectDebridResolveResult.Success(
-            url = url,
-            filename = body.filename?.takeIf { it.isNotBlank() } ?: file.displayName().takeIf { it.isNotBlank() },
-            videoSize = body.filesize ?: file.bytes
-        )
+        while (true) {
+            val answer = call(stored) { api.unrestrictLink(it, link) } ?: return DirectDebridResolveResult.Stale
+            val unrestrict = answer.takeIf { it.isSuccessful }
+                ?: return DirectDebridResolveResult.busyOrStale(answer.code())
+            val body = unrestrict.body()
+            val url = body?.download?.takeIf { it.isNotBlank() }
+            if (body == null || url == null) {
+                if (retry.again()) continue
+                return DirectDebridResolveResult.Stale
+            }
+            return DirectDebridResolveResult.Success(
+                url = url,
+                filename = body.filename?.takeIf { it.isNotBlank() } ?: file.displayName().takeIf { it.isNotBlank() },
+                videoSize = body.filesize ?: file.bytes
+            )
+        }
     }
 
     private suspend fun <T> call(stored: String, block: suspend (String) -> Response<T>): Response<T>? =
@@ -212,6 +231,10 @@ internal fun packFiles(files: List<RealDebridTorrentFileDto>, chosen: RealDebrid
     }
     return if (episodes.size > 1 && episodes.any { it.id == chosen.id }) episodes else listOf(chosen)
 }
+
+/** Statuses a cached torrent passes through for a moment right after its files are chosen. */
+internal fun realDebridSettling(status: String?): Boolean =
+    status.equals("waiting_files_selection", ignoreCase = true) || status.equals("magnet_conversion", ignoreCase = true)
 
 /** Real-Debrid lists one link per selected file, in file order. */
 internal fun RealDebridTorrentInfoDto.linkFor(file: RealDebridTorrentFileDto): String? {

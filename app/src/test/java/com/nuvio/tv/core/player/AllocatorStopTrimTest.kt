@@ -146,4 +146,45 @@ class AllocatorStopTrimTest {
         runCatching { trim.trimUntilEmpty(pause = {}) }
         assertEquals(0L, AllocatorStopTrim.stillFreeingBytes())
     }
+
+    @Test
+    fun `a trim from Back stops at the release's own hold and leaves the pool to the trim after it`() {
+        val allocator = allocatorWithIdlePieces(8)
+        lateinit var trim: AllocatorStopTrim
+        var released = false
+        trim = AllocatorStopTrim(allocator, settleMs = 0L, stepBytes = 2 * pieceBytes, betweenSteps = {
+            if (!released) {
+                released = true
+                trim.holdForRelease()
+            }
+        })
+        trim.holdForRelease()
+
+        trim.freeInSteps()
+        assertEquals(6 * pieceBytes, allocator.availableBytes)
+        // What the playback thread asks while the release waits for it: the hold keeps it from freeing the rest.
+        allocator.trim()
+        assertEquals(6 * pieceBytes, allocator.availableBytes)
+
+        trim.freeInSteps()
+        assertEquals(0, allocator.availableBytes)
+    }
+
+    @Test
+    fun `two trims on one allocator count as freeing until both have run`() {
+        val allocator = allocatorWithIdlePieces(4)
+        val queued = mutableListOf<Runnable>()
+        val trim = AllocatorStopTrim(allocator, background = { queued += it }, settleMs = 0L)
+
+        trim.trimInBackground()
+        trim.trimInBackground()
+        queued[1].run()
+        // Pieces the stopped player hands back after the first trim finished: the other one still counts them.
+        allocator.setTargetBufferSize(4 * pieceBytes)
+        List(4) { allocator.allocate() }.forEach(allocator::release)
+        assertEquals(4L * pieceBytes, AllocatorStopTrim.stillFreeingBytes())
+
+        queued[0].run()
+        assertEquals(0L, AllocatorStopTrim.stillFreeingBytes())
+    }
 }

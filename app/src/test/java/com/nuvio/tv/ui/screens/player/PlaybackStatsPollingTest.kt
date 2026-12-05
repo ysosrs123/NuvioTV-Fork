@@ -20,6 +20,17 @@ class PlaybackStatsPollingTest {
         advanceTimeBy(3000); runCurrent(); assertEquals(5, ticks.size)
     }
 
+    @Test fun `suspending sample waits one second after it finishes and stops on cancel`() = runTest {
+        val ticks = mutableListOf<Long>()
+        val job = launch { pollPlaybackStats(
+            probe = { awaitCancellation() },
+            sample = { delay(300); ticks += testScheduler.currentTime }) }
+        runCurrent(); advanceTimeBy(4000); runCurrent()
+        assertEquals(listOf(300L, 1600L, 2900L), ticks)
+        job.cancelAndJoin()
+        advanceTimeBy(3000); runCurrent(); assertEquals(3, ticks.size)
+    }
+
     @Test fun `completed probe is shared until a later unavailable result clears it`() = runTest {
         val endpoint = PlaybackEndpoint("https", "media.invalid", 443)
         val value = PlaybackConnectSample(1, endpoint, 50, 0)

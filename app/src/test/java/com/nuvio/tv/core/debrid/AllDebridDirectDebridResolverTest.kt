@@ -91,6 +91,37 @@ class AllDebridDirectDebridResolverTest {
     }
 
     @Test
+    fun `a ready magnet whose files are not listed yet is asked for again`() = runTest {
+        val api = FakeAllDebridApi(ready = true, emptyFilesFirst = 1)
+
+        val result = resolver(api).resolve(stream(), season = 1, episode = 2)
+
+        assertTrue(result is DirectDebridResolveResult.Success)
+        assertEquals(2, api.filesCalls)
+        assertEquals(0, api.deleteCalls)
+    }
+
+    @Test
+    fun `a magnet missing from its own answer is not asked for again`() = runTest {
+        val api = FakeAllDebridApi(ready = true, missingMagnetFirst = 1)
+
+        val result = resolver(api).resolve(stream(), season = 1, episode = 2)
+
+        assertTrue(result !is DirectDebridResolveResult.Success)
+        assertEquals(1, api.filesCalls)
+    }
+
+    @Test
+    fun `a blank unlocked link without a delayed id is asked for again`() = runTest {
+        val api = FakeAllDebridApi(ready = true, blankUnlockFirst = 1)
+
+        val result = resolver(api).resolve(stream(), season = 1, episode = 2)
+
+        assertTrue(result is DirectDebridResolveResult.Success)
+        assertEquals(2, api.unlockCalls)
+    }
+
+    @Test
     fun `a busy service is told as busy, not as an expired result`() = runTest {
         val api = FakeAllDebridApi(ready = true, uploadDateSec = System.currentTimeMillis() / 1000L, unlockFails = true)
 
@@ -254,12 +285,17 @@ class AllDebridDirectDebridResolverTest {
         private val listedIds: List<Long> = emptyList(),
         private val listFails: Boolean = false,
         private val unlockFails: Boolean = false,
-        private val listDelayMs: Long = 0L
+        private val listDelayMs: Long = 0L,
+        private val emptyFilesFirst: Int = 0,
+        private val blankUnlockFirst: Int = 0,
+        private val missingMagnetFirst: Int = 0
     ) : AllDebridApi {
         var listCalls = 0
         var uploadCalls = 0
         var deleteCalls = 0
         var lastUnlocked: String? = null
+        var filesCalls = 0
+        var unlockCalls = 0
 
         override suspend fun getPin(): Response<AllDebridEnvelopeDto<AllDebridPinDto>> =
             Response.success(AllDebridEnvelopeDto(status = "success", data = AllDebridPinDto()))
@@ -303,7 +339,14 @@ class AllDebridDirectDebridResolverTest {
             authorization: String,
             ids: List<Long>
         ): Response<AllDebridEnvelopeDto<AllDebridFilesDataDto>> =
-            Response.success(
+            if (++filesCalls <= missingMagnetFirst) Response.success(
+                AllDebridEnvelopeDto(status = "success", data = AllDebridFilesDataDto(magnets = emptyList()))
+            ) else if (filesCalls <= emptyFilesFirst) Response.success(
+                AllDebridEnvelopeDto(
+                    status = "success",
+                    data = AllDebridFilesDataDto(magnets = listOf(AllDebridMagnetFilesDto(id = 42L, files = emptyList())))
+                )
+            ) else Response.success(
                 AllDebridEnvelopeDto(
                     status = "success",
                     data = AllDebridFilesDataDto(
@@ -336,6 +379,9 @@ class AllDebridDirectDebridResolverTest {
         ): Response<AllDebridEnvelopeDto<AllDebridUnlockDto>> {
             lastUnlocked = link
             if (unlockFails) return Response.error(503, "".toResponseBody())
+            if (++unlockCalls <= blankUnlockFirst) {
+                return Response.success(AllDebridEnvelopeDto(status = "success", data = AllDebridUnlockDto(link = "", filesize = 10)))
+            }
             return Response.success(
                 AllDebridEnvelopeDto(status = "success", data = AllDebridUnlockDto(link = "https://cdn.example/e2.mkv", filesize = 10))
             )

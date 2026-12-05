@@ -27,8 +27,13 @@ final class Eac3Surround {
       int next = offset + frameSize;
       if (!atmos && limit - next >= 6 && isDependentFrame(data, next)) {
         int nextSize = Ac3Util.parseAc3SyncframeSize(Arrays.copyOfRange(data, next, next + 6));
-        atmos = nextSize >= 6 && nextSize <= limit - next
-            && MimeTypes.AUDIO_E_AC3_JOC.equals(parseFrame(data, next, next + nextSize).mimeType);
+        if (nextSize >= 6 && nextSize <= limit - next) {
+          Ac3Util.SyncFrameInfo dependent = parseFrame(data, next, next + nextSize);
+          atmos = dependent.streamType == Ac3Util.SyncFrameInfo.STREAM_TYPE_TYPE1
+              && dependent.sampleRate == frame.sampleRate
+              && dependent.sampleCount == frame.sampleCount
+              && MimeTypes.AUDIO_E_AC3_JOC.equals(dependent.mimeType);
+        }
       }
       if (!atmos) {
         return format;

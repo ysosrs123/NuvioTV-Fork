@@ -2,8 +2,6 @@ package com.nuvio.tv.ui.screens.player
 
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
-import com.nuvio.tv.core.party.PartyRepository
-import com.nuvio.tv.core.party.PartyUiState
 import com.nuvio.tv.data.local.InternalPlayerEngine
 import com.nuvio.tv.data.repository.AddonEventDispatcher
 import com.nuvio.tv.data.repository.AddonPlayerAction
@@ -20,6 +18,7 @@ class PlayerPlayPauseTest {
     @Test
     fun `play pause clears ExoPlayer play intent while rebuffering`() {
         val controller = controllerWithExoPlayer(playWhenReady = true)
+        every { controller.hasRenderedFirstFrame } returns true
 
         controller.onEvent(PlayerEvent.OnPlayPause, showPlaybackControls = false)
 
@@ -34,6 +33,26 @@ class PlayerPlayPauseTest {
         controller.onEvent(PlayerEvent.OnPlayPause, showPlaybackControls = false)
 
         assertTrue(requireNotNull(controller._exoPlayer).playWhenReady)
+    }
+
+    @Test
+    fun `play pause keeps the first load going`() {
+        val controller = controllerWithExoPlayer(playWhenReady = true)
+
+        controller.onEvent(PlayerEvent.OnPlayPause, showPlaybackControls = false)
+
+        assertTrue(requireNotNull(controller._exoPlayer).playWhenReady)
+        verify(exactly = 0) { controller.userPausedManually = true }
+    }
+
+    @Test
+    fun `dedicated pause stops the first load`() {
+        val controller = controllerWithExoPlayer(playWhenReady = true)
+
+        controller.onEvent(PlayerEvent.OnSetPlaybackPaused(paused = true), showPlaybackControls = false)
+
+        assertFalse(requireNotNull(controller._exoPlayer).playWhenReady)
+        verify { controller.userPausedManually = true }
     }
 
     @Test
@@ -103,14 +122,12 @@ class PlayerPlayPauseTest {
         every { player.pause() } answers { playIntent = false }
         every { player.play() } answers { playIntent = true }
 
-        val party = mockk<PartyRepository>()
-        every { party.state } returns MutableStateFlow(PartyUiState())
-        every { party.playback } returns MutableStateFlow(null)
         val controller = mockk<PlayerRuntimeController>(relaxed = true)
         every { controller.currentInternalPlayerEngine } returns InternalPlayerEngine.EXOPLAYER
         every { controller._exoPlayer } returns player
         every { controller._uiState } returns MutableStateFlow(PlayerUiState())
-        every { controller.party } returns party
+        every { controller._playbackTimeline } returns MutableStateFlow(PlaybackTimelineState(isLive = true))
+        every { controller.deferredAutoAddonSubtitle } returns null
 
         return controller
     }

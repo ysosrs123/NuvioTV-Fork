@@ -151,6 +151,7 @@ internal fun PlayerRuntimeController.maybeRunTrackFormatAfr(rawFps: Float, forma
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
     if (currentInternalPlayerEngine != InternalPlayerEngine.EXOPLAYER) return
     if (trackAfrAttemptedForCurrentStream) return
+    val interlaced = com.nuvio.tv.core.player.VideoInterlace.isInterlaced(format)
     if (afrModeAppliedPreStart) {
         // Validate and correct: if the applied mode came from a provisional
         // head seed, check ExoPlayer's real reported rate against it. Match ->
@@ -168,7 +169,10 @@ internal fun PlayerRuntimeController.maybeRunTrackFormatAfr(rawFps: Float, forma
         }
         val snappedSeed = FrameRateUtils.snapToStandardRate(seeded)
         val snappedTrack = FrameRateUtils.snapToStandardRate(rawFps)
-        if (snappedSeed == snappedTrack) {
+        // The saved rate cannot tell an interlaced 29.97 from a progressive one, and only the first
+        // needs the field rate with 25 and 30 Hz allowed.
+        val seedMissedFieldRate = FrameRateUtils.seedMissedFieldRate(interlaced, afrSeededInterlaced, snappedTrack)
+        if (snappedSeed == snappedTrack && !seedMissedFieldRate) {
             Log.i(PlayerRuntimeController.TAG, "AFR seed validated: seeded=$seeded track=$rawFps (promoting to cache)")
             FrameRateUtils.cacheFrameRate(
                 currentStreamUrl,
@@ -177,7 +181,8 @@ internal fun PlayerRuntimeController.maybeRunTrackFormatAfr(rawFps: Float, forma
                     raw = rawFps,
                     snapped = snappedTrack,
                     videoWidth = format.width.takeIf { it > 0 },
-                    videoHeight = format.height.takeIf { it > 0 }
+                    videoHeight = format.height.takeIf { it > 0 },
+                    interlaced = interlaced
                 ),
                 currentFilename
             )
@@ -185,10 +190,12 @@ internal fun PlayerRuntimeController.maybeRunTrackFormatAfr(rawFps: Float, forma
         }
         Log.w(
             PlayerRuntimeController.TAG,
-            "AFR seed MISMATCH: seeded=$seeded ($snappedSeed) track=$rawFps ($snappedTrack); correcting via track-format switch"
+            "AFR seed MISMATCH: seeded=$seeded ($snappedSeed) track=$rawFps ($snappedTrack) " +
+                "interlaced=$interlaced; correcting via track-format switch"
         )
         afrModeAppliedPreStart = false
         afrSeededRateRaw = 0f
+        afrSeededInterlaced = false
     }
     if (rawFps <= 0f) return
     // Mirror of the FrameRateUtils floor, applied before the cache write below so a
@@ -229,7 +236,8 @@ internal fun PlayerRuntimeController.maybeRunTrackFormatAfr(rawFps: Float, forma
             videoWidth = format.width.takeIf { w -> w > 0 },
             videoHeight = format.height.takeIf { h -> h > 0 },
             resolutionMatchingEnabled = it.resolutionMatchingEnabled,
-            allowSeamlessSwitch = it.afrAllowSeamlessSwitch
+            allowSeamlessSwitch = it.afrAllowSeamlessSwitch,
+            interlaced = interlaced
         )
     } ?: true
     val userDelayMs = (settingsNow?.afrSettleDelaySeconds ?: 0) * 1000L
@@ -271,7 +279,7 @@ internal fun PlayerRuntimeController.maybeRunTrackFormatAfr(rawFps: Float, forma
                 Log.d(
                     PlayerRuntimeController.TAG,
                     "Track AFR: raw=$rawFps snapped=$snapped target=$targetFrameRate " +
-                        "size=${format.width}x${format.height}"
+                        "size=${format.width}x${format.height} interlaced=$interlaced"
                 )
 
                 // The ExoPlayer preflight only reads the frame-rate cache, so
@@ -292,7 +300,8 @@ internal fun PlayerRuntimeController.maybeRunTrackFormatAfr(rawFps: Float, forma
                         raw = rawFps,
                         snapped = snapped,
                         videoWidth = format.width.takeIf { it > 0 },
-                        videoHeight = format.height.takeIf { it > 0 }
+                        videoHeight = format.height.takeIf { it > 0 },
+                        interlaced = interlaced
                     ),
                     currentFilename
                 )
@@ -325,7 +334,8 @@ internal fun PlayerRuntimeController.maybeRunTrackFormatAfr(rawFps: Float, forma
                     videoWidth = format.width.takeIf { it > 0 },
                     videoHeight = format.height.takeIf { it > 0 },
                     resolutionMatchingEnabled = playerSettings.resolutionMatchingEnabled,
-                    allowSeamlessSwitch = playerSettings.afrAllowSeamlessSwitch
+                    allowSeamlessSwitch = playerSettings.afrAllowSeamlessSwitch,
+                    interlaced = interlaced
                 )
 
                 if (result != null) {

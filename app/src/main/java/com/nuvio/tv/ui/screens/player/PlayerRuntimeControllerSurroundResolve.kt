@@ -31,6 +31,11 @@ internal data class SurroundResolveResult(
     val forceAc3: Boolean = false
 )
 
+internal fun downmixStopsAutoTranscode(
+    downmixEnabled: Boolean,
+    outputChannels: AudioOutputChannels
+): Boolean = downmixEnabled && outputChannels.channelCount <= 2
+
 internal fun resolveSurroundForRoute(
     context: Context,
     playerSettings: PlayerSettings,
@@ -67,7 +72,11 @@ internal fun resolveSurroundForRoute(
             softwareDecodersAvailable = inputs.softwareDecodersAvailable,
             forceOpticalActive = inputs.forceOpticalActive,
             learnedDeniedGroups = learnedDeniedGroups,
-            tvArcSoundbar = playerSettings.surroundTvArcSoundbar
+            tvArcSoundbar = playerSettings.surroundTvArcSoundbar,
+            downmixChosen = downmixStopsAutoTranscode(
+                inputs.effectiveDownmixEnabled,
+                inputs.effectiveAudioOutputChannels
+            )
         )
     }
     val surroundTargetChannels = surroundResolution.inferredChannelTarget

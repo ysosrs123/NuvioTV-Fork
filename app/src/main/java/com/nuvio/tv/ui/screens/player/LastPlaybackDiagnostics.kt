@@ -65,6 +65,8 @@ data class LastPlaybackDiagnostics(
     // the per-playback RPU drop counter, both surfaced in Diagnostics.
     val dvElType: String? = null,
     val dv7RpuDrops: Int = 0,
+    // RPUs converted per libdovi mode, "mode:count" pairs such as "1:14,2:1200"; null when none were.
+    val dvRpusByMode: String? = null,
     // One-line static HDR mastering metadata read from the RPU
     // (MaxCLL/MaxFALL + MDL peak in nits), or null when unavailable.
     val dvHdrMastering: String? = null,
@@ -130,6 +132,7 @@ data class LastPlaybackDiagnostics(
         put("dvSourceProfile", dvSourceProfile ?: JSONObject.NULL)
         put("dvElType", dvElType ?: JSONObject.NULL)
         put("dv7RpuDrops", dv7RpuDrops)
+        put("dvRpusByMode", dvRpusByMode ?: JSONObject.NULL)
         put("dvHdrMastering", dvHdrMastering ?: JSONObject.NULL)
         put("dvConvertEndedAtMs", dvConvertEndedAtMs)
         put("videoResolution", videoResolution ?: JSONObject.NULL)
@@ -183,6 +186,7 @@ data class LastPlaybackDiagnostics(
                 dvSourceProfile = o.optString("dvSourceProfile", "").let { if (it.isBlank() || it == "null") null else it },
                 dvElType = o.optString("dvElType", "").let { if (it.isBlank() || it == "null") null else it },
                 dv7RpuDrops = o.optInt("dv7RpuDrops", 0),
+                dvRpusByMode = o.optString("dvRpusByMode", "").let { if (it.isBlank() || it == "null") null else it },
                 dvHdrMastering = o.optString("dvHdrMastering", "").let { if (it.isBlank() || it == "null") null else it },
                 dvConvertEndedAtMs = o.optLong("dvConvertEndedAtMs", 0L),
                 videoResolution = o.optString("videoResolution", "").let { if (it.isBlank() || it == "null") null else it },

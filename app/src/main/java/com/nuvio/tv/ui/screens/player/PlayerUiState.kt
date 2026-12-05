@@ -203,6 +203,7 @@ data class PlayerUiState(
     val showFileSizeBadges: Boolean = true,
     val showAddonLogo: Boolean = true,
     val streamBadgePlacement: StreamBadgePlacement = StreamBadgePlacement.BOTTOM,
+    val hasStreamBadgeRules: Boolean = false,
     val playerBadgeFilters: List<CompiledStreamBadgeFilter> = emptyList(),
     val showPlayerBadges: Boolean = false,
     val error: String? = null,

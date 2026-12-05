@@ -1,6 +1,7 @@
 package com.nuvio.tv.ui.screens.player
 
 import com.nuvio.tv.data.local.NextEpisodeThresholdMode
+import com.nuvio.tv.data.mediaserver.ServerItemRef
 import com.nuvio.tv.data.repository.SkipInterval
 import com.nuvio.tv.domain.model.Video
 import java.time.Clock
@@ -58,6 +59,22 @@ class PlayerNextEpisodeRulesTest {
         val videos = listOf(ep(1, 1), ep(1, 2), ep(2, 1))
         val next = PlayerNextEpisodeRules.resolveNextEpisode(videos, currentSeason = 1, currentEpisode = 2)
         assertEquals("s2e1", next?.id)
+    }
+
+    @Test
+    fun `skips an episode the media server has no file for`() {
+        val missing = ep(1, 2, ServerItemRef("jf1", "e2").encode()).copy(available = false)
+        val videos = listOf(ep(1, 1, ServerItemRef("jf1", "e1").encode()), missing, ep(1, 3, ServerItemRef("jf1", "e3").encode()))
+        val next = PlayerNextEpisodeRules.resolveNextEpisode(videos, currentSeason = 1, currentEpisode = 1)
+        assertEquals(ServerItemRef("jf1", "e3").encode(), next?.id)
+        assertNull(PlayerNextEpisodeRules.resolveNextEpisode(videos.take(2), currentSeason = 1, currentEpisode = 1))
+    }
+
+    @Test
+    fun `keeps an addon episode flagged unavailable as the next episode`() {
+        val videos = listOf(ep(1, 1), ep(1, 2).copy(available = false), ep(1, 3))
+        val next = PlayerNextEpisodeRules.resolveNextEpisode(videos, currentSeason = 1, currentEpisode = 1)
+        assertEquals("s1e2", next?.id)
     }
 
     @Test

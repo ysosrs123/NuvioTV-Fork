@@ -163,6 +163,47 @@ object BufferSizing {
 
     private val UHD = Regex("""2160p|\buhd\b|\b4k\b""", RegexOption.IGNORE_CASE)
 
+    /** MPV's demuxer cache: [aheadBytes] read ahead of the play position, [backBytes] kept behind it. */
+    data class MpvCache(val aheadBytes: Long, val backBytes: Long) {
+        val totalMb: Long get() = (aheadBytes + backBytes) / MB
+        fun describe(): String = "${aheadBytes / MB}+${backBytes / MB} MB"
+    }
+
+    const val MPV_CACHE_AHEAD_MB = 64
+    const val MPV_CACHE_BACK_MB = 64
+    val MPV_CACHE_DEFAULT = MpvCache(MPV_CACHE_AHEAD_MB * MB, MPV_CACHE_BACK_MB * MB)
+
+    /**
+     * Only small boxes with a known size and the automatic buffer size their MPV cache; a size the viewer set by hand,
+     * an unknown box and every box from [SMALL_BOX_RAM_BYTES] up keep [MPV_CACHE_DEFAULT].
+     */
+    fun mpvCacheFollowsBox(totalMem: Long, automatic: Boolean): Boolean =
+        automatic && totalMem > 0L && isSmallBox(totalMem)
+
+    /**
+     * MPV's cache on this box: the box's automatic buffer (never more than [MPV_CACHE_DEFAULT]) lowered to what is
+     * free at the film's start, with the same floor and decoder reserve as the ExoPlayer buffer. Once lowered, the
+     * part ahead is filled first, up to [MPV_CACHE_AHEAD_MB], and only the rest is kept behind, as ExoPlayer's back
+     * buffer is cut first. It is sized when MPV starts a film or its view comes back; nothing trims it during the
+     * film the way the memory keeper trims ExoPlayer's buffer.
+     */
+    fun mpvCacheFor(
+        totalMem: Long,
+        automatic: Boolean,
+        free: FreeMemory?,
+        bitrateBps: Long = 0L,
+        fourKInAppMemory: Boolean = false
+    ): MpvCache {
+        if (!mpvCacheFollowsBox(totalMem, automatic)) return MPV_CACHE_DEFAULT
+        val defaultMb = MPV_CACHE_AHEAD_MB + MPV_CACHE_BACK_MB
+        val boxMb = autoBufferMbForRam(totalMem).coerceAtMost(defaultMb)
+        val floorMb = sizedFloorMb(isOneGbBox(totalMem, lowRamDevice = false), bitrateBps)
+        val sizedMb = sizedBudgetMb(boxMb, free, 0, 0, fourKInAppMemory, floorMb)
+        if (sizedMb >= defaultMb) return MPV_CACHE_DEFAULT
+        val aheadMb = sizedMb.coerceAtMost(MPV_CACHE_AHEAD_MB)
+        return MpvCache(aheadMb * MB, (sizedMb - aheadMb) * MB)
+    }
+
     /** Parallel connections when the user has not picked a number. */
     fun defaultConnectionCount(totalMem: Long, nativeMemory: Boolean, fallback: Int): Int = when {
         !nativeMemory -> fallback

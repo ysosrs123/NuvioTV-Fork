@@ -20,6 +20,9 @@ interface BufferBudgetControl {
     /** Negative removes the cap. */
     fun setPressureCapBytes(bytes: Long)
 
+    /** The 32-bit address-space cap; loading never passes it, however little is buffered ahead. Negative removes it. */
+    fun setAddressSpaceCapBytes(bytes: Long) {}
+
     /** Budget added above the size the player was built with, once the box has room again; 0 removes it. */
     fun setGrowthBytes(bytes: Long)
 

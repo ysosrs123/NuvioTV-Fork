@@ -226,10 +226,19 @@ class ReservableLoadControl(
     private val minAheadUs: Long = maxOf(BufferSizing.MIN_AHEAD_MS * 1000L,
         bufferForPlaybackMs * 1000L, bufferForPlaybackAfterRebufferMs * 1000L)
 
+    @Volatile private var addressSpaceCapBytes = -1L
+
+    override fun setAddressSpaceCapBytes(bytes: Long) {
+        addressSpaceCapBytes = if (bytes < 0L) -1L else bytes
+    }
+
     // media3 gates on its own target, so a lowered budget is checked here as well.
     private fun overPressureCap(parameters: LoadControl.Parameters): Boolean {
+        val held = bufferAllocator.totalBytesAllocated.toLong()
+        val addressCap = addressSpaceCapBytes
+        if (addressCap >= 0L && held >= addressCap) return true
         val cap = pressureCapBytes
-        return cap >= 0L && parameters.bufferedDurationUs >= minAheadUs && bufferAllocator.totalBytesAllocated >= cap
+        return cap >= 0L && parameters.bufferedDurationUs >= minAheadUs && held >= cap
     }
 
     private val reserveCore = ReadAheadReserve(allocator, ::budgetBytes,

@@ -134,6 +134,7 @@ class BufferMemoryKeeper(
 
     fun detach() {
         detached = true
+        control.setAddressSpaceCapBytes(-1L)
         MemoryPressure.removeListener(trimListener)
         worker.run { tellCritical() }
     }
@@ -671,6 +672,7 @@ class BufferMemoryKeeper(
     private fun applyTarget() {
         appliedBudgetBytes = control.uncappedBudgetBytes
         control.setPressureCapBytes(effectiveCapBytes())
+        control.setAddressSpaceCapBytes(roomCapBytes)
         // A closing player's pool is freed by its background trim, not under the lock its release waits on.
         // Checked under the allocator's own lock, the one AllocatorStopTrim.holdForRelease takes.
         val allocator = control.bufferAllocator

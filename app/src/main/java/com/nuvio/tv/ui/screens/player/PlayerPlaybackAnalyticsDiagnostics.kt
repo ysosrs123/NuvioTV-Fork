@@ -105,6 +105,9 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
     /** No load has completed since the last load error. */
     var lastLoadFailed: Boolean = false
         private set
+    /** The last load error was a connection that never opened. */
+    var lastLoadConnectFailed: Boolean = false
+        private set
     val lastLoadErrorDurationMs: Long? get() = lastLoadError?.durationMs
     val bytesLoadedSoFar: Long get() = totalBytesLoaded
     private var lastLoadStartedAtElapsedMs: Long? = null
@@ -264,6 +267,7 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
         lastLoadError = null
         lastLoadErrorClasses = emptyList()
         lastLoadFailed = false
+        lastLoadConnectFailed = false
         lastCompletedMediaLoad = null
         rawEventLines.clear()
         launchStartedAtElapsedMs = null
@@ -730,6 +734,7 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
         loadErrorCount += 1
         lastLoadFailed = true
         lastLoadErrorClasses = PlayerErrorCauses.causeClasses(error)
+        lastLoadConnectFailed = PlayerErrorCauses.isConnectFailure(error)
         val load = loadEventInfo.toPlaybackLoad(mediaLoadData)
         lastLoad = load
         lastLoadError = PlaybackIssuePlaybackLoadErrorInput(

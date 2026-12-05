@@ -11,9 +11,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -37,7 +39,12 @@ class DirectDebridResolver @Inject constructor(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val mutex = Mutex()
     private val resolvedCache = mutableMapOf<String, CachedDirectDebridResolve>()
-    private val inFlightResolves = mutableMapOf<String, Deferred<DirectDebridResolveResult>>()
+    private val inFlightResolves = mutableMapOf<String, Flight>()
+
+    /** One shared lookup and how many callers wait for it; guarded by [mutex]. */
+    private class Flight(val deferred: Deferred<DirectDebridResolveResult>) {
+        var waiters = 0
+    }
 
     /**
      * [mayAddToAccount] false keeps Real-Debrid, AllDebrid and TorBox to titles already in the account. Premiumize
@@ -91,43 +98,49 @@ class DirectDebridResolver @Inject constructor(
         val newResolve = scope.async(start = CoroutineStart.LAZY) {
             resolveUncached(stream, season, episode, mayAddToAccount)
         }
-        val activeResolve = mutex.withLock {
+        val activeFlight = mutex.withLock {
             getCachedResultLocked(cacheKey)?.let { cached ->
                 return@withLock null to cached
             }
-            val existing = inFlightResolves[flightKey]
-            if (existing != null) {
-                existing to null
-            } else {
-                inFlightResolves[flightKey] = newResolve
+            val flight = inFlightResolves[flightKey] ?: Flight(newResolve).also {
+                inFlightResolves[flightKey] = it
                 ownsResolve = true
-                newResolve to null
             }
+            flight.waiters++
+            flight to null
         }
-        activeResolve.second?.let {
+        activeFlight.second?.let {
             newResolve.cancel()
             return it
         }
-        val deferred = activeResolve.first ?: return DirectDebridResolveResult.Error
+        val flight = activeFlight.first ?: return DirectDebridResolveResult.Error
+        val deferred = flight.deferred
         if (!ownsResolve) newResolve.cancel()
         if (ownsResolve) deferred.start()
 
         return try {
             val result = deferred.await()
-            if (ownsResolve && result is DirectDebridResolveResult.Success) {
-                mutex.withLock {
-                    resolvedCache[cacheKey] = CachedDirectDebridResolve(
-                        result = result,
-                        cachedAtMs = System.currentTimeMillis()
-                    )
+            if (result is DirectDebridResolveResult.Success) {
+                val first = mutex.withLock {
+                    val fresh = resolvedCache[cacheKey]?.result !== result
+                    if (fresh) {
+                        resolvedCache[cacheKey] = CachedDirectDebridResolve(
+                            result = result,
+                            cachedAtMs = System.currentTimeMillis()
+                        )
+                    }
+                    fresh
                 }
-                linkStore.put(cacheKey, result)
+                if (first) linkStore.put(cacheKey, result)
             }
             result
         } finally {
-            if (ownsResolve) {
+            withContext(NonCancellable) {
                 mutex.withLock {
-                    if (inFlightResolves[flightKey] === deferred) {
+                    flight.waiters--
+                    // Nobody waits any more (Back): stop the lookup instead of letting its retries run on.
+                    if (flight.waiters <= 0 && !deferred.isCompleted) deferred.cancel()
+                    if ((flight.waiters <= 0 || deferred.isCompleted) && inFlightResolves[flightKey] === flight) {
                         inFlightResolves.remove(flightKey)
                     }
                 }

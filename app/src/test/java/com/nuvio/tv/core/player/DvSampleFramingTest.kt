@@ -23,7 +23,7 @@ class DvSampleFramingTest {
     @Before fun mockBridge() {
         mockkObject(DoviBridge)
         every { DoviBridge.isAvailable() } returns false
-        every { DoviBridge.processVideoSampleNonAllocating(any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns 0
+        every { DoviBridge.processVideoSampleNonAllocating(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns 0
     }
 
     @After fun unmockBridge() = unmockkObject(DoviBridge)
@@ -38,7 +38,7 @@ class DvSampleFramingTest {
         source.output.sampleData(ParsableByteArray(sample.copyOf()), sample.size, TrackOutput.SAMPLE_DATA_PART_MAIN)
         source.output.sampleMetadata(0, C.BUFFER_FLAG_KEY_FRAME, sample.size, 0, null)
         val framing = slot<Int>()
-        verify { DoviBridge.processVideoSampleNonAllocating(any(), sample.size, capture(framing), any(), any(), any(), any(), any(), any()) }
+        verify { DoviBridge.processVideoSampleNonAllocating(any(), sample.size, capture(framing), any(), any(), any(), any(), any(), any(), any(), any()) }
         return framing.captured
     }
 

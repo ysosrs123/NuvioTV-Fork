@@ -1958,7 +1958,12 @@ private class PlayerLoadErrorHandlingPolicy : DefaultLoadErrorHandlingPolicy(6) 
         val httpException = loadErrorInfo.exception.findCause<androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException>()
         if (httpException != null) {
             val code = httpException.responseCode
-            if (isPermanentHttpStatus(code)) {
+            if (isPermanentHttpStatus(code) || RefusalWatch.loaderStopsOn416(
+                    code,
+                    loadErrorInfo.loadEventInfo.uri.toString(),
+                    PlaybackConnectionEvents.refusals.evidence(android.os.SystemClock.elapsedRealtime())
+                )
+            ) {
                 return androidx.media3.common.C.TIME_UNSET
             }
         }

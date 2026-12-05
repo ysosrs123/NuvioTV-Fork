@@ -1,4 +1,4 @@
-﻿package com.nuvio.tv.ui.screens.player
+package com.nuvio.tv.ui.screens.player
 
 import android.os.SystemClock
 import android.util.Log
@@ -64,6 +64,8 @@ internal class PlaybackConnectionEventListener(
     private var range: String? = null
     private var host: String? = null
     private var proto: String? = null
+    // The host being connected to on this hop; after a redirect it is not the host the call started with.
+    private var hopHost: String? = null
     // How many playback calls were already in flight when this one started
     private var inflightAtStart = -1
     private var hostInflightAtStart = -1
@@ -84,6 +86,7 @@ internal class PlaybackConnectionEventListener(
 
     override fun dnsStart(call: Call, domainName: String) {
         dnsT0 = now()
+        hopHost = domainName
     }
 
     override fun dnsEnd(call: Call, domainName: String, inetAddressList: List<InetAddress>) {
@@ -114,6 +117,7 @@ internal class PlaybackConnectionEventListener(
         connEndT = now()
         connMs = if (connT0 > 0L) (connEndT - connT0).coerceAtLeast(0L) else -1L
         if (protocol != null) proto = protocol.toString()
+        PlaybackConnectionEvents.connects.onConnected(hopHost ?: inetSocketAddress.hostString)
     }
 
     override fun connectFailed(
@@ -128,11 +132,13 @@ internal class PlaybackConnectionEventListener(
         val msg = "NET_CONN id=$id connectFailed after ${connMs}ms host=$currentHost err=${ioe.message}"
         Log.w(TAG, msg)
         PlaybackConnectionEvents.recordEvent(msg)
+        PlaybackConnectionEvents.connects.onConnectFailed(hopHost ?: inetSocketAddress.hostString)
     }
 
     override fun connectionAcquired(call: Call, connection: Connection) {
         acqT = now()
         if (proto == null) proto = connection.protocol().toString()
+        PlaybackConnectionEvents.connects.onConnected(connection.route().address.url.host)
         if (PlaybackConnectionEvents.trackPieces) {
             val request = call.request()
             request.header("Range")?.let { PlaybackConnectionEvents.notePiece(request.url.toString(), it, hopOpens == 0) }
@@ -144,7 +150,25 @@ internal class PlaybackConnectionEventListener(
         headersT = now()
         headersMs = if (callT0 > 0L) (headersT - callT0).coerceAtLeast(0L) else -1L
         code = response.code
-        PlaybackConnectionEvents.refusals.onAnswer(code, response.request.header("Range") != null, headersT)
+        val rangeHeader = response.request.header("Range")
+        PlaybackConnectionEvents.refusals.onAnswer(
+            code,
+            rangeHeader != null,
+            headersT,
+            url = response.request.url.toString(),
+            rangeStart = RefusalWatch.rangeStartOf(rangeHeader),
+            answerLength = RefusalWatch.answerLengthOf(code, response.header("Content-Range"), response.header("Content-Length"))
+        )
+        com.nuvio.tv.core.player.RangeIgnoringLinks.onAnswer(
+            originalUrl = call.request().url.toString(),
+            finalUrl = response.request.url.toString(),
+            rangeHeader = response.request.header("Range"),
+            code = code,
+            contentLength = response.header("Content-Length")?.trim()?.toLongOrNull() ?: -1L,
+            acceptRanges = response.header("Accept-Ranges"),
+            contentEncoding = response.header("Content-Encoding")
+        )
+        PlaybackConnectionEvents.connects.onAnswer(code, headersT)
         if (!response.isRedirect) {
             PlaybackConnectionEvents.setResolvedHost(response.request.url.host)
         }
@@ -265,7 +289,10 @@ internal object PlaybackConnectionEvents : EventListener.Factory {
 
     val refusals = RefusalWatch()
 
-    @Volatile private var sessionStartMs = SystemClock.elapsedRealtime()
+    val connects = ConnectWatch()
+
+    @Volatile var sessionStartMs = SystemClock.elapsedRealtime()
+        private set
 
     /** Call start against the last [clear], so lines of one playback can be put in start order. Warm-up calls show negative. */
     fun sinceSessionStart(elapsedRealtimeMs: Long): Long = elapsedRealtimeMs - sessionStartMs
@@ -274,6 +301,7 @@ internal object PlaybackConnectionEvents : EventListener.Factory {
         sessionStartMs = SystemClock.elapsedRealtime()
         recentLogs.clear()
         refusals.reset()
+        connects.reset()
         resolvedServingHost = null
         inflightTotal.set(0)
         inflightPerHost.clear()
@@ -294,4 +322,40 @@ internal object PlaybackConnectionEvents : EventListener.Factory {
 
     override fun create(call: Call): EventListener =
         PlaybackConnectionEventListener(seq.incrementAndGet())
+}
+
+/**
+ * Whether a server has stopped taking connections: connect attempts that failed in a row per host, reset when that
+ * host connects, and when a server last answered with data.
+ */
+internal class ConnectWatch {
+    private val failedInARow = ConcurrentHashMap<String, Int>()
+    @Volatile var lastDataAnswerMs = 0L
+        private set
+
+    fun onConnectFailed(host: String?) {
+        if (host.isNullOrEmpty()) return
+        failedInARow.merge(host, 1, Int::plus)
+    }
+
+    fun onConnected(host: String?) {
+        if (!host.isNullOrEmpty()) failedInARow.remove(host)
+    }
+
+    fun onAnswer(code: Int, atMs: Long) {
+        if (code in 200..299) lastDataAnswerMs = atMs
+    }
+
+    /** A host failed to connect [MIN_FAILED_IN_A_ROW] times in a row and no server has sent data since [sinceMs]. */
+    fun unreachableSince(sinceMs: Long): Boolean =
+        lastDataAnswerMs < sinceMs && failedInARow.values.any { it >= MIN_FAILED_IN_A_ROW }
+
+    fun reset() {
+        failedInARow.clear()
+        lastDataAnswerMs = 0L
+    }
+
+    companion object {
+        const val MIN_FAILED_IN_A_ROW = 2
+    }
 }

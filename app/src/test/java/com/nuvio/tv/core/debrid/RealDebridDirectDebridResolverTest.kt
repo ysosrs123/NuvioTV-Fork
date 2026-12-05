@@ -77,6 +77,70 @@ class RealDebridDirectDebridResolverTest {
     }
 
     @Test
+    fun `a cached torrent still settling after the file pick is asked about again`() = runTest {
+        val picked = RealDebridTorrentInfoDto(
+            id = "rd_torrent",
+            status = "waiting_files_selection",
+            files = listOf(RealDebridTorrentFileDto(id = 7, path = "/right.mkv", bytes = 20))
+        )
+        val api = FakeRealDebridApi(
+            addResponse = Response.success(201, RealDebridAddTorrentDto(id = "rd_torrent")),
+            infoResponses = mutableListOf(
+                Response.success(picked),
+                Response.success(picked),
+                Response.success(
+                    RealDebridTorrentInfoDto(
+                        id = "rd_torrent",
+                        status = "downloaded",
+                        files = listOf(RealDebridTorrentFileDto(id = 7, path = "/right.mkv", bytes = 20, selected = 1)),
+                        links = listOf("https://real-debrid.example/link")
+                    )
+                )
+            ),
+            unrestrictResponse = Response.success(RealDebridUnrestrictLinkDto(download = "https://cdn.example/right.mkv"))
+        )
+
+        val result = resolver(api).resolve(stream(fileIdx = 7), season = null, episode = null)
+
+        assertTrue(result is DirectDebridResolveResult.Success)
+        assertEquals(3, api.infoCalls)
+        assertEquals(0, api.deleteCalls)
+    }
+
+    @Test
+    fun `links that do not match the wanted file end at once`() = runTest {
+        val api = FakeRealDebridApi(
+            addResponse = Response.success(201, RealDebridAddTorrentDto(id = "rd_torrent")),
+            infoResponses = mutableListOf(
+                Response.success(
+                    RealDebridTorrentInfoDto(
+                        id = "rd_torrent",
+                        status = "waiting_files_selection",
+                        files = listOf(RealDebridTorrentFileDto(id = 7, path = "/right.mkv", bytes = 20))
+                    )
+                ),
+                Response.success(
+                    RealDebridTorrentInfoDto(
+                        id = "rd_torrent",
+                        status = "downloaded",
+                        files = listOf(
+                            RealDebridTorrentFileDto(id = 3, path = "/a.mkv", bytes = 5, selected = 1),
+                            RealDebridTorrentFileDto(id = 7, path = "/right.mkv", bytes = 20, selected = 1)
+                        ),
+                        links = listOf("https://real-debrid.example/archive")
+                    )
+                )
+            )
+        )
+
+        val result = resolver(api).resolve(stream(fileIdx = 7), season = null, episode = null)
+
+        assertTrue(result is DirectDebridResolveResult.Stale)
+        assertEquals(2, api.infoCalls)
+        assertEquals(0, api.unrestrictCalls)
+    }
+
+    @Test
     fun `resolve deletes transient torrent when cached listing is stale`() = runTest {
         val api = FakeRealDebridApi(
             addResponse = Response.success(201, RealDebridAddTorrentDto(id = "rd_torrent")),

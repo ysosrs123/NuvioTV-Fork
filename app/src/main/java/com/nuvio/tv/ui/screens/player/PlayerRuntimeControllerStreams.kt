@@ -1231,6 +1231,7 @@ internal fun PlayerRuntimeController.switchToSourceStream(
                 afrTrackSwitchInFlight = false
                 afrModeAppliedPreStart = false
                 afrSeededRateRaw = 0f
+                afrSeededInterlaced = false
                 runAfrCachePreflightIfEnabled(
                     url = playbackUrl,
                     headers = playbackHeaders,
@@ -2476,25 +2477,29 @@ internal fun PlayerRuntimeController.playNextEpisode(userInitiated: Boolean = fa
                 // known -- and that case is inert: selectAutoPlayStream gates
                 // the binge branch on targetBingeGroup.isNotEmpty(), false
                 // either way. Asserted in StreamAutoPlaySelectorTest.
-                fun select(streams: List<Stream>): Stream? = AutoPlaySelection.select(
+                val inputs = AutoPlaySelection.Inputs(
+                    mode = effectiveMode,
+                    regexPattern = effectiveRegex,
+                    source = effectiveSource,
+                    installedAddonNames = installedAddonOrder.toSet(),
+                    selectedAddons = effectiveSelectedAddons,
+                    selectedPlugins = effectiveSelectedPlugins,
+                    preferredBingeGroup = if (playerSettings.streamAutoPlayPreferBingeGroupForNextEpisode) {
+                        currentStreamBingeGroup
+                    } else {
+                        null
+                    }
+                )
+                fun selectWith(streams: List<Stream>, using: AutoPlaySelection.Inputs): Stream? = AutoPlaySelection.select(
                     streams = streams,
-                    inputs = AutoPlaySelection.Inputs(
-                        mode = effectiveMode,
-                        regexPattern = effectiveRegex,
-                        source = effectiveSource,
-                        installedAddonNames = installedAddonOrder.toSet(),
-                        selectedAddons = effectiveSelectedAddons,
-                        selectedPlugins = effectiveSelectedPlugins,
-                        preferredBingeGroup = if (playerSettings.streamAutoPlayPreferBingeGroupForNextEpisode) {
-                            currentStreamBingeGroup
-                        } else {
-                            null
-                        }
-                    ),
+                    inputs = using,
                     debridStreamPreferences = debridStreamPreferences,
                     bingeGroupOnly = bingeGroupOnlyManualMode
                 )
-                com.nuvio.tv.core.player.serverFirstPick(allStreams, serverFirstNames, ::select)?.let { return it }
+                fun select(streams: List<Stream>): Stream? = selectWith(streams, inputs)
+                com.nuvio.tv.core.player.serverFirstPick(allStreams, serverFirstNames) { own ->
+                    selectWith(own, inputs.allowing(serverFirstNames))
+                }?.let { return it }
                 // A pick made for Manual mode tries the current add-on and service first.
                 return if (shouldAutoSelectInManualMode) {
                     pickSameSourceFirst(allStreams, currentSource, !sameSourceOnly, ::select)

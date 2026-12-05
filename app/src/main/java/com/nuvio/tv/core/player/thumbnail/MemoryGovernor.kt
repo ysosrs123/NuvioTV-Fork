@@ -156,7 +156,7 @@ internal object MemoryGovernor {
         is64Bit = Process.is64Bit()
         totalMemBytes = info.totalMem
         activityManager = am
-        strongHardware = strongHardware(is64Bit, totalMemBytes, Runtime.getRuntime().maxMemory())
+        strongHardware = strongHardware(fullLimits(), totalMemBytes, Runtime.getRuntime().maxMemory())
         strongBox = decideStrongBox(info).allowed
         MemoryPressure.register(app)
         // RUNNING_LOW and above while visible, or anything once in the background.
@@ -186,7 +186,7 @@ internal object MemoryGovernor {
         val rt = Runtime.getRuntime()
         return verdictAfterCollect({ rt.totalMemory() - rt.freeMemory() }, collect) { used ->
             strongBoxVerdict(
-                is64Bit = is64Bit,
+                is64Bit = fullLimits(),
                 totalMemBytes = totalMemBytes,
                 heapMaxBytes = rt.maxMemory(),
                 heapUsedBytes = used,
@@ -212,6 +212,8 @@ internal object MemoryGovernor {
         return if (again.allowed) again.copy(reason = again.reason + " (after GC)") else again
     }
 
+    private fun fullLimits(): Boolean = is64Bit && com.nuvio.tv.core.util.ProcessLimits.fullLimits
+
     internal fun strongHardware(is64Bit: Boolean, totalMemBytes: Long, heapMaxBytes: Long): Boolean =
         is64Bit && totalMemBytes >= STRONG_BOX_TOTAL_BYTES && heapMaxBytes >= STRONG_MIN_HEAP_BYTES
 
@@ -220,7 +222,7 @@ internal object MemoryGovernor {
         is64Bit: Boolean, totalMemBytes: Long, heapMaxBytes: Long, heapUsedBytes: Long, lowMemory: Boolean,
         availMb: Long, swapTotalMb: Long, swapFreeMb: Long,
     ): GovernorVerdict = when {
-        !is64Bit -> GovernorVerdict(false, "32-bit process")
+        !is64Bit -> GovernorVerdict(false, "32-bit process or 3 GB box moved from 32-bit")
         totalMemBytes < STRONG_BOX_TOTAL_BYTES -> GovernorVerdict(false, "RAM ${totalMemBytes / MB} MB")
         heapMaxBytes < STRONG_MIN_HEAP_BYTES ->
             GovernorVerdict(false, "Java heap limit ${heapMaxBytes / MB} MB < ${STRONG_MIN_HEAP_BYTES / MB}")

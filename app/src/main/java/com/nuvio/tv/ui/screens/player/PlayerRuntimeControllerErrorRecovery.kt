@@ -593,6 +593,89 @@ internal fun PlayerRuntimeController.tryStuckAudioSinkPcmFallback(trigger: Audio
     return true
 }
 
+/**
+ * Android's own route took over TrueHD or DTS-HD from a slow IEC output but its sound does not move. First the
+ * playback restarts at the same spot, which opens the route afresh; if it still stands, the film decodes to PCM.
+ */
+internal fun PlayerRuntimeController.onIecFallbackNotMoving(step: com.nuvio.tv.ui.screens.player.iec.IecFallbackStartWatch.Step) {
+    val player = _exoPlayer ?: return
+    if (isReleasingPlayer) return
+    val positionMs = player.currentPosition.coerceAtLeast(0L)
+    val line = "iec_fallback_not_moving step=${step.label} positionMs=$positionMs"
+    Log.w(PlayerRuntimeController.TAG, line)
+    com.nuvio.tv.core.report.PlaybackRecorder.event(com.nuvio.tv.core.report.RecorderEvent.AUDIO_OUTPUT, line)
+    when (step) {
+        com.nuvio.tv.ui.screens.player.iec.IecFallbackStartWatch.Step.RESTART -> {
+            // A rebuild or a seek already on its way restarts the route by itself.
+            if (playbackRecoveryJob?.isActive == true || _uiState.value.pendingSeekPosition != null) return
+            player.seekTo(fallbackRestartSeekMs(positionMs))
+        }
+        com.nuvio.tv.ui.screens.player.iec.IecFallbackStartWatch.Step.DECODE ->
+            decodeAfterIecFallbackStuck(
+                player = player,
+                stuckAtMs = positionMs,
+                generation = playbackRecoveryGate.generation,
+                streamUrl = currentStreamUrl,
+                waits = 0
+            )
+    }
+}
+
+private fun PlayerRuntimeController.decodeAfterIecFallbackStuck(
+    player: androidx.media3.exoplayer.ExoPlayer,
+    stuckAtMs: Long,
+    generation: Long,
+    streamUrl: String,
+    waits: Int
+) {
+    if (_exoPlayer !== player || isReleasingPlayer) return
+    val routeKey = runCatching { AudioOutputRouteDetector.detect(context)?.key }.getOrNull()
+    val positionMs = player.currentPosition.coerceAtLeast(0L)
+    val decision = AudioSinkStuckDetector.decide(
+        outputReady = AudioSinkStuckDetector.outputPresent(PassthroughOutputReturn.liveEncodings(context), routeKey),
+        recoveryRunning = playbackRecoveryJob?.isActive == true,
+        tunneling = false,
+        nowMs = SystemClock.elapsedRealtime(),
+        lastOutputChangeMs = lastOutputChangeForTunnelMs
+    )
+    val action = IecFallbackPcmStep.next(
+        sameStream = playbackRecoveryGate.generation == generation && currentStreamUrl == streamUrl,
+        pcmTried = hasTriedAudioPcmFallback,
+        tunneling = _uiState.value.tunnelingEnabled,
+        movedMs = positionMs - stuckAtMs,
+        playing = player.isPlaying,
+        decision = decision,
+        waits = waits
+    )
+    when (action) {
+        IecFallbackPcmStep.Action.STOP -> {
+            if (waits > 0 || decision != AudioSinkStuckDetector.Decision.FIRE) {
+                Log.i(PlayerRuntimeController.TAG, "iec_fallback_pcm stopped decision=$decision waits=$waits route=$routeKey")
+            }
+        }
+        IecFallbackPcmStep.Action.WAIT -> {
+            if (waits == 0) {
+                Log.i(PlayerRuntimeController.TAG, "iec_fallback_pcm held decision=$decision route=$routeKey")
+            }
+            scope.launch {
+                delay(IecFallbackPcmStep.RETRY_MS)
+                decodeAfterIecFallbackStuck(player, stuckAtMs, generation, streamUrl, waits + 1)
+            }
+        }
+        IecFallbackPcmStep.Action.DECODE -> {
+            val line = "audio_pcm_fallback reason=iec_fallback_not_moving waits=$waits positionMs=$positionMs"
+            Log.w(PlayerRuntimeController.TAG, line)
+            com.nuvio.tv.core.report.PlaybackRecorder.event(com.nuvio.tv.core.report.RecorderEvent.AUDIO_OUTPUT, line)
+            markAudioPcmFallbackTried()
+            showRecoveryOverlay()
+            retryCurrentStreamWithSafeAudioFallback(positionMs)
+        }
+    }
+}
+
+/** Media3 skips a seek to the position it is already at, so the restart goes one millisecond away. */
+internal fun fallbackRestartSeekMs(positionMs: Long): Long = if (positionMs > 0L) positionMs - 1L else 1L
+
 /** Bounded retry of a verified bitstream sink configuration; delays are policy, not a root-cause claim. */
 internal fun PlayerRuntimeController.tryBitstreamAudioTrackSameConfigRetry(error: PlaybackException): Boolean {
     if (error.errorCode != PlaybackException.ERROR_CODE_AUDIO_TRACK_INIT_FAILED) return false
@@ -855,6 +938,9 @@ internal fun PlayerRuntimeController.tryNextAudioFallbackStep(positionMs: Long):
             pendingAudioPcmFallbackRebuild = true
             audioDisabledForcedStreamUrls.add(currentStreamUrl)
             retryCurrentStreamWithAudioDisabled(positionMs)
+            if (SoundReturn.tries(currentStreamUrl in audioPlayedStreamUrls, currentStreamUrl in soundReturnTriedStreamUrls)) {
+                startSoundReturnChecks()
+            }
         }
     }
     return true
@@ -1149,8 +1235,12 @@ internal fun PlayerRuntimeController.isDeadSourcePlaybackError(error: PlaybackEx
  */
 internal fun PlayerRuntimeController.isDeadSourceHttpError(error: PlaybackException): Boolean {
     val http = error.findInvalidResponseCodeException()
-    return http != null && (http.responseCode == 404 || http.responseCode == 410 || longRefusalMs(http) != null)
+    return http != null && (http.responseCode == 404 || http.responseCode == 410 || longRefusalMs(http) != null ||
+        isIncompleteFileAnswer(http.responseCode, refusalEvidence()))
 }
+
+/** A 416 past the end of the provider's own copy: no retry or fresh link reaches the part it does not hold. */
+internal fun isIncompleteFileAnswer(code: Int?, evidence: RefusalEvidence): Boolean = code == 416 && evidence.pastEnd416
 
 /**
  * Handles a dead-source error: one narrowly-scoped same-URL retry if a mimeType
@@ -1236,7 +1326,10 @@ internal fun PlayerRuntimeController.attemptDeadSourceFailover(
  * and the switch happens once it is there, or the error screen shows if nothing
  * usable turned up.
  */
-internal fun PlayerRuntimeController.advanceToNextLiveSource(detailedError: String): Boolean {
+internal fun PlayerRuntimeController.advanceToNextLiveSource(
+    detailedError: String,
+    carryPosition: Boolean = true
+): Boolean {
     // A built-in Usenet release moves on within its own queue; every other source takes the failover below.
     if (tryNextStream(detailedError)) return true
     deadSourceStreamUrls.add(currentStreamUrl)
@@ -1251,7 +1344,7 @@ internal fun PlayerRuntimeController.advanceToNextLiveSource(detailedError: Stri
         return false
     }
     val requestKey = currentSourceRequestKey() ?: return false
-    val savedPosition = currentPlaybackPositionMs()?.takeIf { it > 0L } ?: 0L
+    val savedPosition = if (carryPosition) currentPlaybackPositionMs()?.takeIf { it > 0L } ?: 0L else 0L
 
     if (sourceStreamsCacheRequestKey == requestKey) {
         val next = nextFailoverSource()

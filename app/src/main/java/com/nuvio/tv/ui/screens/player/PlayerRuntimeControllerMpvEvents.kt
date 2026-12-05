@@ -357,6 +357,8 @@ internal fun PlayerRuntimeController.tryMpvFallbackUserAgentRetry(
 ): Boolean {
     val view = mpvView ?: return false
     if (currentStreamUrl.isBlank()) return false
+    if (!mpvUserAgentRetryApplies(hasRenderedFirstFrame)) return false
+    if (!isMpvHttpErrorFresh(mpvLastHttpErrorAtMs, SystemClock.elapsedRealtime())) return false
     val httpCode = mpvHttpStatusCodeFromLog()
     if (!PlayerPlaybackNetworking.shouldRetryWithFallbackUserAgent(
             httpStatus = httpCode,
@@ -373,7 +375,6 @@ internal fun PlayerRuntimeController.tryMpvFallbackUserAgentRetry(
     mpvLastErrorLogLine = null
     mpvLastFileError = null
     resetMpvStartupWatchdog()
-    view.consumePlaybackFailure()
     Log.w(
         PlayerRuntimeController.TAG,
         "MPV retrying stream with fallback User-Agent after HTTP $httpCode"
@@ -561,6 +562,12 @@ internal fun mpvHttpStatusCode(logLine: String?): Int? {
 }
 
 internal fun isMpvDeadLinkHttpStatus(httpCode: Int?): Boolean = httpCode == 404 || httpCode == 410
+
+/**
+ * Only before the first frame: a host that sent the film with the browser User-Agent is not blocking it, so a later
+ * refusal is the link running out, and reloading from here could start the film again at 0:00.
+ */
+internal fun mpvUserAgentRetryApplies(firstFrameShown: Boolean): Boolean = !firstFrameShown
 
 internal fun isMpvHttpErrorFresh(loggedAtMs: Long, nowMs: Long): Boolean =
     loggedAtMs > 0L && nowMs - loggedAtMs <= MPV_HTTP_ERROR_FRESH_MS

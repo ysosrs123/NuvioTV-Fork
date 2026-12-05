@@ -57,13 +57,16 @@ private fun PlayerRuntimeController.seedFrameRateFromPrewarmedHead(url: String, 
         return null
     }
     val snapped = FrameRateUtils.snapToStandardRate(hint.rawFps)
+    val interlaced = com.nuvio.tv.core.player.MatroskaAfrProbe.parseVideoInterlaceFromHead(head)
     afrSeededRateRaw = hint.rawFps
+    afrSeededInterlaced = interlaced
     Log.i(PlayerRuntimeController.TAG, "AFR seed: fps=${hint.rawFps} snapped=$snapped ${hint.width}x${hint.height} (provisional, from prewarm head)")
     return FrameRateUtils.FrameRateDetection(
         raw = hint.rawFps,
         snapped = snapped,
         videoWidth = hint.width,
-        videoHeight = hint.height
+        videoHeight = hint.height,
+        interlaced = interlaced
     )
 }
 
@@ -105,7 +108,10 @@ internal suspend fun PlayerRuntimeController.runAfrCachePreflightIfEnabled(
     // known, the same rule the writers use, so the two sides never disagree.
     val saved = FrameRateUtils.getCachedFrameRate(url, headers, currentFilename)
     // A saved rate is checked against the track like a seed: another file can share the filename.
-    if (saved != null) afrSeededRateRaw = saved.raw
+    if (saved != null) {
+        afrSeededRateRaw = saved.raw
+        afrSeededInterlaced = saved.interlaced
+    }
     val cached = saved
         ?: seedFrameRateFromPrewarmedHead(url, headers)
         ?: run {
@@ -142,7 +148,8 @@ internal suspend fun PlayerRuntimeController.runAfrCachePreflightIfEnabled(
         videoWidth = cached.videoWidth,
         videoHeight = cached.videoHeight,
         resolutionMatchingEnabled = resolutionMatchingEnabled,
-        allowSeamlessSwitch = afrAllowSeamlessSwitch
+        allowSeamlessSwitch = afrAllowSeamlessSwitch,
+        interlaced = cached.interlaced
     )
     if (isStale()) return
 
@@ -253,7 +260,8 @@ internal suspend fun PlayerRuntimeController.runAfrPreflightIfEnabled(
                 videoWidth = cached.videoWidth,
                 videoHeight = cached.videoHeight,
                 resolutionMatchingEnabled = resolutionMatchingEnabled,
-                allowSeamlessSwitch = afrAllowSeamlessSwitch
+                allowSeamlessSwitch = afrAllowSeamlessSwitch,
+                interlaced = cached.interlaced
             )
             if (isStale()) return
 
@@ -389,7 +397,8 @@ internal suspend fun PlayerRuntimeController.runAfrPreflightIfEnabled(
             videoWidth = detection.videoWidth,
             videoHeight = detection.videoHeight,
             resolutionMatchingEnabled = resolutionMatchingEnabled,
-            allowSeamlessSwitch = afrAllowSeamlessSwitch
+            allowSeamlessSwitch = afrAllowSeamlessSwitch,
+            interlaced = detection.interlaced
         )
         if (isStale()) return
 

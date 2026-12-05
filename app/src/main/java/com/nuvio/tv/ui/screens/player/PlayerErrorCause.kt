@@ -18,11 +18,14 @@ enum class PlayerErrorCause(val key: String) {
     ServerRefused("server_refused"),
     Limit("limit"),
     ServerUnreachable("server_unreachable"),
+    DebridUncached("debrid_uncached"),
+    NotVideoFile("not_video_file"),
     ProviderNotice("provider_notice"),
     NotVideo("not_video"),
     BoxCannotDecode("box_cannot_decode"),
     PictureUnreadable("picture_unreadable"),
     SourceSlow("source_slow"),
+    NoRanges("no_ranges"),
 }
 
 /**
@@ -97,7 +100,9 @@ internal class OutsideFailureStreak {
         fun blocksSend(cause: PlayerErrorCause, httpStatus: Int? = null): Boolean = when (cause) {
             PlayerErrorCause.ProviderNotice,
             PlayerErrorCause.Limit,
-            PlayerErrorCause.ServerUnreachable -> true
+            PlayerErrorCause.ServerUnreachable,
+            PlayerErrorCause.DebridUncached,
+            PlayerErrorCause.NotVideoFile -> true
             PlayerErrorCause.ServerRefused ->
                 httpStatus == null || (httpStatus !in 500..599 && httpStatus != 428 && httpStatus != 400)
             else -> false
@@ -172,14 +177,15 @@ internal fun PlayerErrorCard?.matching(error: String?): PlayerErrorCard? = this?
 internal object PlayerErrorCauses {
     /**
      * Only answers that are the server's own decision. A 400 or 416 can come from Arc's own request, so each needs
-     * its proof in [evidence]: a 416 to a request that asked for no range, a 400 from a link that ran out in a pause.
+     * its proof in [evidence]: a 416 to a request that asked for no range or for a start past the length the same
+     * server gave for the file, a 400 from a link that ran out in a pause.
      */
     fun forHttpStatus(code: Int, evidence: RefusalEvidence = RefusalEvidence.NONE): PlayerErrorCause? = when (code) {
         429 -> PlayerErrorCause.Limit
         401, 403, 404, 410, 451 -> PlayerErrorCause.ServerRefused
         in 500..599 -> PlayerErrorCause.ServerRefused
         428 -> PlayerErrorCause.ServerRefused.takeIf { !evidence.ownAddress }
-        416 -> PlayerErrorCause.ServerRefused.takeIf { evidence.rangeless416 }
+        416 -> PlayerErrorCause.ServerRefused.takeIf { evidence.rangeless416 || evidence.pastEnd416 }
         400 -> PlayerErrorCause.ServerRefused.takeIf { evidence.quietLongPause }
         else -> null
     }
@@ -210,16 +216,64 @@ internal object PlayerErrorCauses {
     /**
      * Unreachable only when not a single byte came from the source, so the server cannot have been half working.
      * Silent also after a little: a server that sends the start of an answer and then stops still sent no video.
+     * A time-out while connecting means the server never took the connection, so it is unreachable, not silent.
      */
-    fun forLoadFailure(exceptionClasses: List<String>, bytesLoaded: Long): PlayerErrorCause? {
+    fun forLoadFailure(exceptionClasses: List<String>, bytesLoaded: Long, connectFailed: Boolean = false): PlayerErrorCause? {
         val timedOut = exceptionClasses.any { it == "java.net.SocketTimeoutException" }
         if (bytesLoaded > 0L) return PlayerErrorCause.ServerSilent.takeIf { timedOut && bytesLoaded <= SILENT_MAX_BYTES }
         return when {
             exceptionClasses.any { it in UNREACHABLE } -> PlayerErrorCause.ServerUnreachable
+            connectFailed -> PlayerErrorCause.ServerUnreachable
             timedOut -> PlayerErrorCause.ServerSilent
             else -> null
         }
     }
+
+    /** The connection itself failed: refused, no route, or timed out before it opened or before its TLS handshake ended. */
+    fun isConnectFailure(error: Throwable): Boolean =
+        generateSequence(error) { it.cause.takeIf { cause -> cause !== it } }.take(8)
+            .any { isConnectFailure(it.javaClass.name, it.message) }
+
+    fun isConnectFailure(exceptionClass: String, message: String?): Boolean {
+        if (exceptionClass in UNREACHABLE && exceptionClass != UNKNOWN_HOST) return true
+        if (exceptionClass != "java.net.SocketTimeoutException") return false
+        val text = message?.lowercase(Locale.ROOT) ?: return false
+        return CONNECT_TIMEOUT_TEXT.any { it in text }
+    }
+
+    /** Add-ons mark a debrid item the service has not fetched yet as "Uncached" in the stream's name or description. */
+    fun isUncachedStream(name: String?, description: String?): Boolean =
+        listOfNotNull(name, description).any { UNCACHED.containsMatchIn(it) }
+
+    /** A file name that ends in an archive or a program, which no player can play. */
+    fun isNotVideoFileName(fileName: String?): Boolean {
+        val name = fileName?.trim()?.substringBefore('?')?.lowercase(Locale.ROOT) ?: return false
+        val dot = name.lastIndexOf('.')
+        return dot >= 0 && name.substring(dot + 1) in NOT_VIDEO_EXTENSIONS
+    }
+
+    /**
+     * A sharper cause than the card Arc found, when the stream itself proves it: a silent or failing server on an
+     * "Uncached" item, or a file that is an archive rather than a video.
+     */
+    fun sharperCause(cause: PlayerErrorCause?, httpStatus: Int?, uncached: Boolean, notVideoFile: Boolean): PlayerErrorCause? =
+        when {
+            notVideoFile && (cause == null || cause == PlayerErrorCause.NotVideo) -> PlayerErrorCause.NotVideoFile
+            uncached && (cause == PlayerErrorCause.ServerSilent ||
+                (cause == PlayerErrorCause.ServerRefused && httpStatus != null && httpStatus in 500..599)) ->
+                PlayerErrorCause.DebridUncached
+            else -> null
+        }
+
+    /** The player has waited at least [STALL_CHECK_MS] since [sinceMs] while a server refused every connection. */
+    fun stallIsUnreachable(waiting: Boolean, sinceMs: Long, nowMs: Long, unreachableSince: Boolean): Boolean =
+        waiting && sinceMs > 0L && nowMs - sinceMs >= STALL_CHECK_MS && unreachableSince
+    /**
+     * A start that received the film but stalled going for the index, on a server proven to send every file only from
+     * its beginning. A start that already left the index out is judged by the slow and silent checks instead.
+     */
+    fun sourceCannotJump(indexJumpTriedOnNoRangeLink: Boolean, bytesLoaded: Long): Boolean =
+        indexJumpTriedOnNoRangeLink && bytesLoaded > SILENT_MAX_BYTES
 
     /** More than a stalled start, but over the whole start-up wait less than the film itself needs to keep playing. */
     fun isSlowSource(bytesLoaded: Long, elapsedMs: Long, filmBitsPerSecond: Long?): Boolean {
@@ -256,6 +310,7 @@ internal object PlayerErrorCauses {
     }
 
     const val SILENT_MAX_BYTES = 256L * 1024L
+    const val STALL_CHECK_MS = 10_000L
     private const val SLOW_MIN_ELAPSED_MS = 5_000L
     private const val MIN_RUNTIME_MINUTES = 20
 
@@ -301,6 +356,10 @@ internal object PlayerErrorCauses {
 
     private const val UNKNOWN_HOST = "java.net.UnknownHostException"
 
+    private val CONNECT_TIMEOUT_TEXT = listOf("failed to connect", "connect timed out", "handshake timed out")
+    private val UNCACHED = Regex("\\buncached\\b",RegexOption.IGNORE_CASE)
+    private val NOT_VIDEO_EXTENSIONS = setOf("zip", "zipx", "rar", "7z", "exe", "lnk", "scr")
+
     private val UNREACHABLE = setOf(
         "java.net.ConnectException",
         UNKNOWN_HOST,
@@ -322,6 +381,8 @@ internal fun httpErrorCard(
         HttpCardText.Gone -> R.string.player_error_card_gone_title to context.getString(R.string.player_error_card_gone, code)
         HttpCardText.Fault -> R.string.player_error_card_fault_title to context.getString(R.string.player_error_card_fault, code)
         HttpCardText.Blocked -> R.string.player_error_card_blocked_title to context.getString(R.string.player_error_card_blocked, code)
+        HttpCardText.Incomplete -> R.string.player_error_card_incomplete_title to
+            context.getString(R.string.player_error_card_incomplete, incompleteFileHeld(evidence).orEmpty())
     }
     return PlayerErrorCard(
         cause, context.getString(title), message, PlayerErrorCauses.factsLine(source, "HTTP $code"), fromWatchdog,
@@ -329,9 +390,16 @@ internal fun httpErrorCard(
     )
 }
 
-internal enum class HttpCardText { Limit, Expired, Gone, Fault, Blocked }
+/** "7.1 GB": how much of the file the provider holds, at most its length and never past the start it refused. */
+internal fun incompleteFileHeld(evidence: RefusalEvidence): String? =
+    evidence.serverLength?.takeIf { evidence.pastEnd416 }
+        ?.let { length -> evidence.requestedStart?.let { minOf(it, length) } ?: length }
+        ?.let(PlayerErrorCauses::sizeText)
+
+internal enum class HttpCardText { Limit, Expired, Gone, Fault, Blocked, Incomplete }
 
 internal fun httpCardText(code: Int, evidence: RefusalEvidence = RefusalEvidence.NONE): HttpCardText = when {
+    code == 416 && evidence.pastEnd416 && evidence.serverLength != null -> HttpCardText.Incomplete
     code == 429 -> HttpCardText.Limit
     code == 401 || PlayerErrorCauses.ranOutInPause(code, evidence) -> HttpCardText.Expired
     code == 404 || code == 410 -> HttpCardText.Gone
@@ -378,12 +446,37 @@ internal fun slowSourceCard(
     )
 }
 
+internal fun noRangesCard(context: Context, source: String?, bytesLoaded: Long): PlayerErrorCard =
+    PlayerErrorCard(
+        PlayerErrorCause.NoRanges,
+        context.getString(R.string.player_error_card_no_ranges_title),
+        context.getString(R.string.player_error_card_no_ranges),
+        PlayerErrorCauses.factsLine(source, PlayerErrorCauses.sizeText(bytesLoaded)),
+        fromWatchdog = true
+    )
+
 internal fun unreachableServerCard(context: Context, source: String?, fromWatchdog: Boolean): PlayerErrorCard =
     PlayerErrorCard(
         PlayerErrorCause.ServerUnreachable,
         context.getString(R.string.player_error_card_unreachable_title),
         context.getString(R.string.player_error_card_unreachable),
         PlayerErrorCauses.factsLine(source, context.getString(R.string.player_error_facts_no_connection)),
+        fromWatchdog
+    )
+
+internal fun uncachedItemCard(context: Context, card: PlayerErrorCard): PlayerErrorCard =
+    card.copy(
+        cause = PlayerErrorCause.DebridUncached,
+        title = context.getString(R.string.player_error_card_uncached_title),
+        message = context.getString(R.string.player_error_card_uncached),
+    )
+
+internal fun notVideoFileCard(context: Context, fileName: String, source: String?, fromWatchdog: Boolean): PlayerErrorCard =
+    PlayerErrorCard(
+        PlayerErrorCause.NotVideoFile,
+        context.getString(R.string.player_error_card_not_video_title),
+        context.getString(R.string.player_error_card_not_video),
+        PlayerErrorCauses.factsLine(source, fileName),
         fromWatchdog
     )
 
@@ -426,6 +519,7 @@ internal fun PlaybackException.errorCard(
     bytesLoaded: Long,
     evidence: RefusalEvidence = RefusalEvidence.NONE,
     nameLookupIsTheSources: Boolean = false,
+    lastLoadConnectFailed: Boolean = false,
 ): PlayerErrorCard? {
     findInvalidResponseCodeException()?.let { return httpErrorCard(context, it.responseCode, source, evidence = evidence) }
     if (findCause<androidx.media3.exoplayer.source.UnrecognizedInputFormatException>() != null) {
@@ -450,7 +544,8 @@ internal fun PlaybackException.errorCard(
         return unreachableServerCard(context, source, fromWatchdog = false)
     }
     val classes = ownClasses + lastLoadErrorClasses
-    return when (PlayerErrorCauses.forLoadFailure(classes, bytesLoaded)) {
+    val connectFailed = lastLoadConnectFailed || PlayerErrorCauses.isConnectFailure(this)
+    return when (PlayerErrorCauses.forLoadFailure(classes, bytesLoaded, connectFailed)) {
         PlayerErrorCause.ServerUnreachable -> unreachableServerCard(context, source, fromWatchdog = false)
         PlayerErrorCause.ServerSilent -> lastLoadErrorMs?.takeIf { it >= 1_000L }
             ?.let { silentServerCard(context, (it / 1_000L).toInt(), source, fromWatchdog = false, bytesLoaded = bytesLoaded) }

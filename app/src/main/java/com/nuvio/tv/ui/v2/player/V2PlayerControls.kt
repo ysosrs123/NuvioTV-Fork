@@ -141,8 +141,9 @@ fun V2PlayerControls(
                 Spacer(Modifier.height(if (deck) 8.dp else 16.dp))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    V2TransportButton(if (uiState.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                        stringResource(if (uiState.isPlaying) R.string.player_pill_pause else R.string.player_pill_play),
+                    val canPause = uiState.isPlaying || uiState.isExoBufferingWithPlayIntent
+                    V2TransportButton(if (canPause) Icons.Default.Pause else Icons.Default.PlayArrow,
+                        stringResource(if (canPause) R.string.player_pill_pause else R.string.player_pill_play),
                         playFocus, progressFocus, deck, actions.playPause, actions)
                     V2TransportButton(Icons.Default.RestartAlt, stringResource(R.string.player_pill_restart),
                         focus.target(V2PlayerControl.RESTART), progressFocus, false, actions.seekToStart, actions)

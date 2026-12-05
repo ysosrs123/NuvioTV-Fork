@@ -77,7 +77,7 @@ class AllDebridDirectDebridResolver @Inject constructor(
 
         var result: DirectDebridResolveResult = DirectDebridResolveResult.NotCached
         try {
-            if (uploaded.ready == true) result = fromMagnet(authorization, id, resolve, season, episode)
+            if (uploaded.ready == true) result = fromMagnet(authorization, id, resolve, season, episode, NotReadyRetry())
         } finally {
             if (result !is DirectDebridResolveResult.Success) {
                 withContext(NonCancellable) {
@@ -112,34 +112,53 @@ class AllDebridDirectDebridResolver @Inject constructor(
         id: Long,
         resolve: StreamClientResolve,
         season: Int?,
-        episode: Int?
+        episode: Int?,
+        retry: NotReadyRetry = NotReadyRetry(left = 0)
     ): DirectDebridResolveResult {
-        val response = api.magnetFiles(authorization, listOf(id))
-        response.errorBody()?.close()
-        DirectDebridResolveResult.busyOrNull(response.code())?.let { return it }
-        val entry = response.body()?.takeIf { response.isSuccessful && it.isSuccess }
-            ?.data?.magnets?.firstOrNull { it.id == id }
-            ?: return DirectDebridResolveResult.Stale
-        if (entry.error != null) return DirectDebridResolveResult.Stale
-        val files = entry.files.orEmpty().flattenAllDebridFiles()
-        val file = fileSelector.selectFile(files, resolve, season, episode) ?: return DirectDebridResolveResult.Stale
-        val link = file.link ?: return DirectDebridResolveResult.Stale
-        return unlock(authorization, link, file)
+        while (true) {
+            val response = api.magnetFiles(authorization, listOf(id))
+            response.errorBody()?.close()
+            DirectDebridResolveResult.busyOrNull(response.code())?.let { return it }
+            val envelope = response.body()?.takeIf { response.isSuccessful && it.isSuccess }
+                ?: return DirectDebridResolveResult.Stale
+            val entry = envelope.data?.magnets?.firstOrNull { it.id == id }
+                ?: return DirectDebridResolveResult.Stale
+            if (entry.error != null) return DirectDebridResolveResult.Stale
+            val files = entry.files.orEmpty().flattenAllDebridFiles()
+            if (files.isEmpty()) {
+                if (retry.again()) continue
+                return DirectDebridResolveResult.Stale
+            }
+            val file = fileSelector.selectFile(files, resolve, season, episode) ?: return DirectDebridResolveResult.Stale
+            val link = file.link ?: return DirectDebridResolveResult.Stale
+            return unlock(authorization, link, file, retry)
+        }
     }
 
-    private suspend fun unlock(authorization: String, link: String, file: AllDebridFile): DirectDebridResolveResult {
-        val response = api.unlockLink(authorization, link)
-        response.errorBody()?.close()
-        DirectDebridResolveResult.busyOrNull(response.code())?.let { return it }
-        val data = response.body()?.takeIf { response.isSuccessful && it.isSuccess }?.data
-            ?: return DirectDebridResolveResult.Stale
-        val url = data.link?.takeIf { it.isNotBlank() } ?: awaitDelayed(authorization, data)
-            ?: return DirectDebridResolveResult.Stale
-        return DirectDebridResolveResult.Success(
-            url = url,
-            filename = data.filename?.takeIf { it.isNotBlank() } ?: file.name.takeIf { it.isNotBlank() },
-            videoSize = data.filesize ?: file.size
-        )
+    private suspend fun unlock(
+        authorization: String,
+        link: String,
+        file: AllDebridFile,
+        retry: NotReadyRetry
+    ): DirectDebridResolveResult {
+        while (true) {
+            val response = api.unlockLink(authorization, link)
+            response.errorBody()?.close()
+            DirectDebridResolveResult.busyOrNull(response.code())?.let { return it }
+            val data = response.body()?.takeIf { response.isSuccessful && it.isSuccess }?.data
+                ?: return DirectDebridResolveResult.Stale
+            val url = data.link?.takeIf { it.isNotBlank() }
+                ?: data.delayed?.let { awaitDelayed(authorization, data) ?: return DirectDebridResolveResult.Stale }
+            if (url == null) {
+                if (retry.again()) continue
+                return DirectDebridResolveResult.Stale
+            }
+            return DirectDebridResolveResult.Success(
+                url = url,
+                filename = data.filename?.takeIf { it.isNotBlank() } ?: file.name.takeIf { it.isNotBlank() },
+                videoSize = data.filesize ?: file.size
+            )
+        }
     }
 
     private suspend fun awaitDelayed(authorization: String, unlock: AllDebridUnlockDto): String? {

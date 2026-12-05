@@ -70,10 +70,12 @@ object DisplayRefreshMeter {
                     )
                     latest = reading
                     readings.tryEmit(reading)
-                    Log.i(TAG, "DISPLAY_REFRESH ${describe(reading)} ticks=${ticks.size}")
+                    val irregular = irregularPercent(ticks)
+                    Log.i(TAG, "DISPLAY_REFRESH ${describe(reading)} ticks=${ticks.size} irregular=$irregular%")
                     PlaybackRecorder.event(
                         RecorderEvent.DISPLAY_MODE,
-                        "measured hz=${format(hz)} androidHz=${format(androidHz)} seamless=${seamless ?: "n/a"} differs=${differs(reading)}"
+                        "measured hz=${format(hz)} androidHz=${format(androidHz)} seamless=${seamless ?: "n/a"} " +
+                            "differs=${differs(reading)} reliable=${reading.reliable} ticks=${ticks.size} irregular=$irregular%"
                     )
                 }
             })
@@ -99,6 +101,20 @@ object DisplayRefreshMeter {
         if (span <= 0) return null
         return (periods * 1_000_000_000.0 / span).toFloat()
     }
+
+    /**
+     * Share of tick intervals that are not close to a whole number of periods. Ticks that arrive between the screen's
+     * own beats bend the count; a high share says why a reading came out at a rate no screen runs at.
+     */
+    internal fun irregularPercent(tickNanos: List<Long>): Int {
+        val intervals = (1 until tickNanos.size).map { tickNanos[it] - tickNanos[it - 1] }.filter { it > 0 }
+        if (intervals.isEmpty()) return 0
+        val period = intervals.sorted()[intervals.size / 2].toDouble()
+        val off = intervals.count { val ratio = it / period; abs(ratio - ratio.roundToInt()) > IRREGULAR_FRACTION }
+        return off * 100 / intervals.size
+    }
+
+    private const val IRREGULAR_FRACTION = 0.2
 
     /** Only a count that sits on another rate screens really run at says the screen is at the wrong rate. */
     fun differs(reading: Reading): Boolean =

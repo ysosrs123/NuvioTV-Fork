@@ -111,7 +111,7 @@ internal class GainAudioProcessor : BaseAudioProcessor() {
         outputBuffer.order(ByteOrder.nativeOrder())
         dynamics.prepareBuffer()
 
-        if (frame.isNotEmpty()) when (inputAudioFormat.encoding) {
+        if (frame.isNotEmpty() && !dynamics.settledAtUnity()) when (inputAudioFormat.encoding) {
             C.ENCODING_PCM_16BIT -> processPcm16(inputBuffer, outputBuffer)
             C.ENCODING_PCM_FLOAT -> processPcmFloat(inputBuffer, outputBuffer)
         }

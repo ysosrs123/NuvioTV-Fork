@@ -28,6 +28,9 @@ class AllocatorStopTrim(
 ) {
     @Volatile var deferred = false
 
+    /** Counts [holdForRelease] calls: a trim started before the latest hold leaves the pool to the trim after it. */
+    @Volatile private var holds = 0
+
     fun onPlayerGone() {
         if (!deferred) allocator.setTargetBufferSize(0)
     }
@@ -41,19 +44,23 @@ class AllocatorStopTrim(
     fun holdForRelease() {
         synchronized(allocator) {
             deferred = true
-            // Media3's trim rounds the target up with (target + piece - 1) / piece: Int.MAX_VALUE would wrap
-            // negative and free the whole pool.
-            allocator.setTargetBufferSize(Int.MAX_VALUE - allocator.individualAllocationLength)
+            holds++
+            allocator.setTargetBufferSize(holdTarget())
         }
     }
 
+    // Media3's trim rounds the target up with (target + piece - 1) / piece: Int.MAX_VALUE would wrap negative and
+    // free the whole pool.
+    private fun holdTarget(): Int = Int.MAX_VALUE - allocator.individualAllocationLength
+
     /** Pieces a cancelled load gives back after the first pass are freed by the second. */
     fun trimInBackground() {
+        val since = holds
         freeing(allocator)
         try {
             background(Runnable {
                 try {
-                    freeInSteps()
+                    freeInSteps(since)
                     if (settleMs > 0L) {
                         try {
                             Thread.sleep(settleMs)
@@ -61,7 +68,7 @@ class AllocatorStopTrim(
                             return@Runnable
                         }
                     }
-                    freeInSteps()
+                    freeInSteps(since)
                 } finally {
                     freed(allocator)
                 }
@@ -104,11 +111,13 @@ class AllocatorStopTrim(
      * Frees the idle pool [stepBytes] at a time, letting go of the allocator lock between steps, and leaves the
      * target at 0. Lowering the target to 0 in one go frees the whole pool under the lock, most of a second for a big
      * buffer, and a loader handing pieces back waits that long. Returns the number of steps.
+     * A [holdForRelease] after [since] stops it and puts the hold back: the release that asked for it is running.
      */
-    internal fun freeInSteps(): Int {
+    internal fun freeInSteps(since: Int = holds): Int {
         var steps = 0
         while (true) {
             val freed = synchronized(allocator) {
+                if (holds != since) return@synchronized 0L
                 val idle = allocator.availableBytes
                 if (idle <= 0) return@synchronized 0L
                 val drop = minOf(idle, stepBytes)
@@ -121,23 +130,35 @@ class AllocatorStopTrim(
             steps++
             betweenSteps()
         }
-        synchronized(allocator) { allocator.setTargetBufferSize(0) }
+        synchronized(allocator) { allocator.setTargetBufferSize(if (holds != since) holdTarget() else 0) }
         return steps
     }
 
     companion object {
-        private val stillFreeing = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<DefaultAllocator, Boolean>())
+        // Counted: the trim started at Back and the one after the release can run on the same allocator at once.
+        private val stillFreeing = java.util.IdentityHashMap<DefaultAllocator, Int>()
 
-        private fun freeing(allocator: DefaultAllocator) = synchronized(stillFreeing) { stillFreeing.add(allocator) }
+        private fun freeing(allocator: DefaultAllocator) {
+            synchronized<Unit>(stillFreeing) { stillFreeing[allocator] = (stillFreeing[allocator] ?: 0) + 1 }
+        }
 
-        private fun freed(allocator: DefaultAllocator) = synchronized(stillFreeing) { stillFreeing.remove(allocator) }
+        private fun freed(allocator: DefaultAllocator) {
+            synchronized<Unit>(stillFreeing) {
+                val left = (stillFreeing[allocator] ?: 1) - 1
+                if (left <= 0) {
+                    stillFreeing.remove(allocator)
+                } else {
+                    stillFreeing[allocator] = left
+                }
+            }
+        }
 
         /**
          * Buffer memory a released player is still giving back on its trim thread. The next player counts it as free
          * when it sizes its buffer, as it would the memory of a player it takes over.
          */
         fun stillFreeingBytes(except: DefaultAllocator? = null): Long = synchronized(stillFreeing) {
-            stillFreeing.filter { it !== except }.sumOf { it.memoryFootprint.toLong() }
+            stillFreeing.keys.filter { it !== except }.sumOf { it.memoryFootprint.toLong() }
         }
 
         private const val SETTLE_MS = 2_000L

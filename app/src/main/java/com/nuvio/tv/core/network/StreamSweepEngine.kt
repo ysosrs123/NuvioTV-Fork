@@ -115,6 +115,10 @@ object StreamSweepEngine {
         val failedCells: List<FailedCell> = emptyList()
     )
 
+    /** A built-in Usenet film plays from Arc's own downloader on the box, so there is no link to measure. */
+    fun isBuiltInUsenetFilm(streamUrl: String?): Boolean =
+        !streamUrl.isNullOrBlank() && com.nuvio.tv.core.usenet.UsenetEngineUrls.looksLikeSession(streamUrl)
+
     suspend fun run(
         context: Context,
         streamUrl: String,
@@ -431,6 +435,13 @@ object StreamSweepEngine {
             onState(baselineLabel)
             onPassAdded(baselineLabel)
             onBaselineEndpoint(null)
+            if (isBuiltInUsenetFilm(streamUrl)) {
+                val usenetText = context.getString(R.string.stream_test_usenet_film)
+                onPassResult(baselineLabel, null,
+                    PassNote(context.getString(R.string.stream_test_baseline_unavailable_label), usenetText))
+                return SweepOutcome(VerdictKind.NONE, null, null, 0.0, targetMbps, emptyList(),
+                    usenetText, null, 0)
+            }
             val baselineResult = StreamSpeedTester.runBaselineTest(streamUrl, headers)
             val baseline = baselineResult.mbps ?: 0.0
             val failure = baselineResult.failure

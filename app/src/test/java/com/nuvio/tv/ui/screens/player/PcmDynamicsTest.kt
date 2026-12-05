@@ -259,4 +259,40 @@ class PcmDynamicsTest {
             }
         }
     }
+
+    @Test
+    fun `settles to exact unity only after everything is off and the ramps have finished`() {
+        val d = dynamics(gainDb = 6f, level = NightModeLevel.MEDIUM)
+        steadyPeak(d, 0.5f, seconds = 0.5f)
+        d.prepareBuffer()
+        assertFalse(d.settledAtUnity())
+
+        d.setGainDb(0f)
+        d.setNightMode(NightModeLevel.OFF)
+        d.prepareBuffer()
+        assertFalse("still easing down", d.settledAtUnity())
+
+        steadyPeak(d, 0.5f, seconds = 6f)
+        d.prepareBuffer()
+        assertTrue(d.settledAtUnity())
+        val frame = floatArrayOf(0.3f, -0.7f)
+        d.processFrame(frame)
+        assertEquals(0.3f, frame[0], 0f)
+        assertEquals(-0.7f, frame[1], 0f)
+    }
+
+    @Test
+    fun `a centre boost still in use keeps it from settling`() {
+        val d = PcmDynamics().apply {
+            setCenterGainDb(4f)
+            configure(48_000, 6)
+        }
+        steadyPeak(d, 0.2f, seconds = 1f, channels = 6)
+        d.prepareBuffer()
+        assertFalse(d.settledAtUnity())
+        d.setCenterGainDb(0f)
+        steadyPeak(d, 0.2f, seconds = 2f, channels = 6)
+        d.prepareBuffer()
+        assertTrue(d.settledAtUnity())
+    }
 }

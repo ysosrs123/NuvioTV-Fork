@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.screens.player
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -37,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -52,6 +55,9 @@ import androidx.tv.material3.Border
 import androidx.tv.material3.Card
 import androidx.tv.material3.CardDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
+import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.crossfade
 import com.nuvio.tv.R
 import com.nuvio.tv.core.player.thumbnail.SeekThumbnails
 import com.nuvio.tv.ui.components.FocusScrollingText
@@ -105,11 +111,16 @@ internal fun Modifier.chapterGaps(fractions: List<Float>): Modifier =
 internal fun ChaptersSidePanel(
     chapters: List<PlayerChapter>,
     currentPositionMs: Long,
+    backdropUrl: String?,
     onChapterSelected: (PlayerChapter) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val currentIndex = remember(chapters) { PlayerChapters.indexAt(chapters, currentPositionMs).coerceAtLeast(0) }
+    val context = LocalContext.current
+    val backdrop = remember(context, backdropUrl) {
+        backdropUrl?.takeIf { it.isNotBlank() }?.let { ImageRequest.Builder(context).data(it).crossfade(true).build() }
+    }
     val focusRequester = remember { FocusRequester() }
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = (currentIndex - 1).coerceAtLeast(0))
     LaunchedEffect(Unit) {
@@ -153,6 +164,7 @@ internal fun ChaptersSidePanel(
                     ChapterItem(
                         chapter = chapter,
                         isCurrent = index == currentIndex,
+                        backdrop = backdrop,
                         modifier = if (index == currentIndex) Modifier.focusRequester(focusRequester) else Modifier,
                         onClick = { onChapterSelected(chapter) }
                     )
@@ -168,6 +180,7 @@ internal fun ChaptersSidePanel(
 private fun ChapterItem(
     chapter: PlayerChapter,
     isCurrent: Boolean,
+    backdrop: ImageRequest?,
     modifier: Modifier,
     onClick: () -> Unit
 ) {
@@ -214,9 +227,23 @@ private fun ChapterItem(
                     .clip(RoundedCornerShape(NuvioTheme.radii.md))
                     .background(NuvioTheme.colors.SurfaceVariant)
             ) {
-                painter?.let {
-                    Image(it, contentDescription = null, contentScale = ContentScale.Crop,
+                // Without a thumbnail (thumbnails off, not made yet, or none for this stream) the title's artwork shows.
+                val thumb = painter
+                val thumbAlpha = remember(chapter.startMs) { Animatable(0f) }
+                var thumbShown by remember(chapter.startMs) { mutableStateOf(false) }
+                LaunchedEffect(thumb != null) {
+                    if (thumb != null) {
+                        thumbAlpha.animateTo(1f, tween(THUMB_FADE_MS))
+                        thumbShown = true
+                    }
+                }
+                if (!thumbShown && backdrop != null) {
+                    AsyncImage(model = backdrop, contentDescription = null, contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize())
+                }
+                if (thumb != null) {
+                    Image(thumb, contentDescription = null, contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize().graphicsLayer { alpha = thumbAlpha.value })
                 }
                 Box(
                     modifier = Modifier
@@ -267,6 +294,8 @@ private fun ChapterItem(
         }
     }
 }
+
+private const val THUMB_FADE_MS = 200
 
 /** Chapter starts as shares of the timeline; empty without chapters. */
 @Composable

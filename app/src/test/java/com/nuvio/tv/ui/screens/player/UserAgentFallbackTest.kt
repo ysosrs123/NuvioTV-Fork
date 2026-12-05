@@ -195,7 +195,7 @@ class UserAgentFallbackTest {
     }
 
     @Test
-    fun `remembers only the host that returned 403 across a cross-host redirect`() {
+    fun `remembers the request host across a cross-host redirect`() {
         val client = OkHttpClient.Builder()
             .addInterceptor(PlayerPlaybackNetworking.UserAgentFallbackInterceptor())
             .addInterceptor { chain ->
@@ -220,9 +220,77 @@ class UserAgentFallbackTest {
         client.newCall(request).execute().use { response ->
             assertEquals(206, response.code)
         }
-        assertFalse(PlayerPlaybackNetworking.isFallbackUserAgentHost("https://redirector.example.com/resolve/item"))
-        assertTrue(PlayerPlaybackNetworking.isFallbackUserAgentHost("https://cdn.example.com/file.mkv"))
+        assertTrue(PlayerPlaybackNetworking.isFallbackUserAgentHost("https://redirector.example.com/resolve/item"))
+        assertFalse(PlayerPlaybackNetworking.isFallbackUserAgentHost("https://cdn.example.com/file.mkv"))
     }
+
+    @Test
+    fun `a reopen past the start of the file is not retried with the fallback user agent`() {
+        val seenUserAgents = mutableListOf<String?>()
+        val client = rejectingBrowserClient(seenUserAgents)
+
+        val request = Request.Builder()
+            .url("https://video.example.org/stream.mp4")
+            .header("User-Agent", PlayerMediaSourceFactory.DEFAULT_USER_AGENT)
+            .header("Range", "bytes=1048576-")
+            .build()
+
+        client.newCall(request).execute().use { assertEquals(403, it.code) }
+        assertEquals(listOf<String?>(PlayerMediaSourceFactory.DEFAULT_USER_AGENT), seenUserAgents)
+    }
+
+    @Test
+    fun `a link with expiring credentials is left to the expired link refresh`() {
+        val seenUserAgents = mutableListOf<String?>()
+        val client = rejectingBrowserClient(seenUserAgents)
+
+        val request = Request.Builder()
+            .url("https://dl.debrid.example/file.mkv?token=abc&expires=123")
+            .header("User-Agent", PlayerMediaSourceFactory.DEFAULT_USER_AGENT)
+            .header("Range", "bytes=0-")
+            .build()
+
+        client.newCall(request).execute().use { assertEquals(403, it.code) }
+        assertEquals(listOf<String?>(PlayerMediaSourceFactory.DEFAULT_USER_AGENT), seenUserAgents)
+    }
+
+    @Test
+    fun `a user agent retry is not repeated over http 2`() {
+        val sent = mutableListOf<Request>()
+        val client = OkHttpClient.Builder()
+            .addInterceptor(PlayerPlaybackNetworking.UserAgentFallbackInterceptor())
+            .addInterceptor { chain ->
+                val req = chain.request()
+                sent += req
+                fakeResponse(req, 403, "Forbidden")
+            }
+            .build()
+
+        val request = Request.Builder()
+            .url("https://video.example.org/stream.mp4")
+            .header("User-Agent", PlayerMediaSourceFactory.DEFAULT_USER_AGENT)
+            .build()
+        client.newCall(request).execute().close()
+
+        assertEquals(2, sent.size)
+        assertTrue(PlayerPlaybackNetworking.http2RetryApplies(sent[0]))
+        assertFalse(PlayerPlaybackNetworking.http2RetryApplies(sent[1]))
+    }
+
+    private fun rejectingBrowserClient(seenUserAgents: MutableList<String?>): OkHttpClient =
+        OkHttpClient.Builder()
+            .addInterceptor(PlayerPlaybackNetworking.UserAgentFallbackInterceptor())
+            .addInterceptor { chain ->
+                val req = chain.request()
+                val ua = req.header("User-Agent")
+                seenUserAgents += ua
+                if (ua?.startsWith("Mozilla/") == true) {
+                    fakeResponse(req, 403, "Forbidden")
+                } else {
+                    fakeResponse(req, 200, "OK")
+                }
+            }
+            .build()
 
     @Test
     fun `proxyHeaders network interceptor does not overwrite fallback user agent on retry`() {

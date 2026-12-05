@@ -83,6 +83,26 @@ class MpvCommandQueueTest {
     }
 
     @Test
+    fun `only the newest subtitle style reaches mpv, after a track pick queued first`() {
+        val order = mutableListOf<String>()
+        queue.postForMedia("subtitle track") { order += "sid" }
+        queue.postSubtitleStyle { order += "style 1" }
+        queue.postSubtitleStyle { order += "style 2" }
+        assertTrue(order.isEmpty())
+        held.runAll()
+        assertEquals(listOf("sid", "style 2"), order)
+    }
+
+    @Test
+    fun `a subtitle style for a released core is dropped`() {
+        var ran = false
+        queue.postSubtitleStyle { ran = true }
+        core += 1
+        held.runAll()
+        assertFalse(ran)
+    }
+
+    @Test
     fun `commands keep their order in the one queue`() {
         val order = mutableListOf<String>()
         queue.post("speed") { order += "speed" }

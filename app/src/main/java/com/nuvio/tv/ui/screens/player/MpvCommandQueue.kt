@@ -17,6 +17,7 @@ internal class MpvCommandQueue(
 
     private val pauseRequests = AtomicInteger(0)
     private val seekRequests = AtomicInteger(0)
+    private val subtitleStyleRequests = AtomicInteger(0)
 
     fun mediaToken(): MpvMediaToken = MpvMediaToken(coreGeneration(), mediaGeneration())
 
@@ -53,6 +54,14 @@ internal class MpvCommandQueue(
         val request = pauseRequests.incrementAndGet()
         post("pause") {
             if (pauseRequests.get() == request) write(paused)
+        }
+    }
+
+    /** Only the newest subtitle style is sent, so restyles do not line up behind a slow core. */
+    fun postSubtitleStyle(block: () -> Unit) {
+        val request = subtitleStyleRequests.incrementAndGet()
+        post("subtitle style") {
+            if (subtitleStyleRequests.get() == request) block()
         }
     }
 

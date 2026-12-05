@@ -360,14 +360,30 @@ class PlayerRuntimeController(
     internal var teardownTiming: com.nuvio.tv.core.player.PlayerTeardownTiming? = null
     internal var currentVideoCodecClose: com.nuvio.tv.core.player.VideoCodecClose? = null
 
+    internal val exitState = com.nuvio.tv.core.player.PlayerExitState()
+
     fun stopAndRelease() {
-        val timing = com.nuvio.tv.core.player.PlayerTeardownTiming(
-            com.nuvio.tv.core.player.PlayerTeardownTiming.SITE_EXIT
+        com.nuvio.tv.core.player.PlayerExitSlot.shared.runNow(com.nuvio.tv.core.player.PlayerExitSlot.BY_EXIT)
+        if (exitState.released) return
+        stopAndRelease(
+            com.nuvio.tv.core.player.PlayerTeardownTiming(com.nuvio.tv.core.player.PlayerTeardownTiming.SITE_EXIT),
+            PlayerExitCapture.now(this)
         )
+    }
+
+    /** Back: playback stops and progress is saved now, the release waits for the screen returned to (MPV: at once). */
+    fun stopAndReleaseAfterReturn() {
+        if (!leaveNowReleaseAfterReturn()) stopAndRelease()
+    }
+
+    internal fun stopAndRelease(timing: com.nuvio.tv.core.player.PlayerTeardownTiming, capture: PlayerExitCapture) {
         com.nuvio.tv.core.image.PictureMemoryRelease.cancelDuringFilm()
         sourcePrefetchJob?.cancel()
         sourcePrefetchJob = null
-        PlayerPlaybackNetworking.cancelSelectedPlaybackPrewarm(currentStreamUrl, currentHeaders)
+        // Back cancels it itself: a held release would cancel the warm-up of the same source picked again.
+        if (!capture.prewarmCancelled) {
+            PlayerPlaybackNetworking.cancelSelectedPlaybackPrewarm(currentStreamUrl, currentHeaders)
+        }
         streamRepository.stopNextEpisodePluginSearches()
         // The diagnostics record persists at FIRST FRAME, and on a mid-episode
         // back-out no later persist runs at all (the natural-end path is skipped),
@@ -376,7 +392,7 @@ class PlayerRuntimeController(
         // Re-persist once at teardown from the tick-filled field, guarded to the
         // clean-playback case so an error record is never clobbered by a stale
         // 'Played' one.
-        val audioPathAtTeardown = currentAudioPathDescription
+        val audioPathAtTeardown = capture.audioPath
         // Cache counters only reach the card on a natural finish, so capture them when the user exits too.
         val diagnostics = lastPlaybackDiagnosticsForReport
         if (diagnostics.timestampMs > 0L) {
@@ -386,19 +402,30 @@ class PlayerRuntimeController(
             val converted = diagnostics.dv7DoviSuccess > 0 &&
                 diagnostics.dvSourceProfile in CONVERTIBLE_DV_PROFILES
             val openRebufferMs = if (rebufferStartedAtMs != 0L && !currentRebufferSeekInduced) {
-                android.os.SystemClock.elapsedRealtime() - rebufferStartedAtMs
+                capture.atElapsedMs - rebufferStartedAtMs
             } else {
                 0L
             }
+            // The first-frame record has only the first few RPUs; the counts for the whole film are known here.
+            val dvSource = diagnostics.dvSourceProfile in CONVERTIBLE_DV_PROFILES
+            val rpuDropsAtExit = com.nuvio.tv.core.player.DolbyVisionConversionStats.getRpuDropCount()
+            val rpusByModeAtExit = com.nuvio.tv.core.player.DolbyVisionConversionStats.getRpusConvertedByModeLabel()
+            if (dvSource && (rpusByModeAtExit != null || rpuDropsAtExit > 0L)) {
+                val line = "DV_CONVERSION_END: rpusByMode=${rpusByModeAtExit ?: "none"} rpuDrops=$rpuDropsAtExit"
+                android.util.Log.i(TAG, line)
+                playbackAnalyticsDiagnostics.recordRawEventLine(line)
+            }
             val updated = diagnostics.copy(
+                dv7RpuDrops = if (dvSource) rpuDropsAtExit.toInt() else diagnostics.dv7RpuDrops,
+                dvRpusByMode = if (dvSource) rpusByModeAtExit ?: diagnostics.dvRpusByMode else diagnostics.dvRpusByMode,
                 audioPath = if (fillAudioPath) {
-                    audioPathForCardAtClose(diagnostics.audioPath, audioPathAtTeardown, currentAudioPathFromIec)
+                    audioPathForCardAtClose(diagnostics.audioPath, audioPathAtTeardown, capture.audioFromIec)
                 } else {
                     diagnostics.audioPath
                 },
                 vodCacheStats = mediaSourceFactory.vodCacheStatsLabel(context),
                 dvConvertEndedAtMs = if (converted) {
-                    System.currentTimeMillis()
+                    capture.atWallMs
                 } else {
                     diagnostics.dvConvertEndedAtMs
                 }
@@ -855,6 +882,7 @@ class PlayerRuntimeController(
         PlayerSettings.DEFAULT_STILL_WATCHING_EPISODE_THRESHOLD
     internal var mpvHi10pGnextSoftwareFallbackEnabledSetting: Boolean = false
     internal var mpvHardwareDecodeModeSetting: MpvHardwareDecodeMode = MpvHardwareDecodeMode.AUTO_SAFE
+    internal var bufferSizeAutomaticSetting: Boolean = true
     internal var mpvDirectDecodeModeSetting: MpvDirectDecodeMode = MpvDirectDecodeMode.AUTOMATIC
     internal var mpvPreferredAudioLanguages: List<String> = emptyList()
     internal var currentStreamBingeGroup: String? = navigationArgs.bingeGroup
@@ -960,6 +988,7 @@ class PlayerRuntimeController(
     // prewarm head bytes, or 0f. The track-format path validates the real
     // reported rate against this and corrects on mismatch. Reset per stream.
     internal var afrSeededRateRaw: Float = 0f
+    internal var afrSeededInterlaced: Boolean = false
     // Hard cap on total automatic recoveries per stream URL, across
     // all fallback ladders, so a persistently failing pipeline (e.g. wedged
     // hardware decoder) surfaces an error in bounded time instead of silently
@@ -1064,6 +1093,9 @@ class PlayerRuntimeController(
     internal var iecFailureReturnJob: Job? = null
     internal var playerNoticeJob: Job? = null
     internal val audioDisabledForcedStreamUrls: MutableSet<String> = mutableSetOf()
+    internal val audioPlayedStreamUrls: MutableSet<String> = mutableSetOf()
+    internal val soundReturnTriedStreamUrls: MutableSet<String> = mutableSetOf()
+    internal var soundReturnJob: Job? = null
     // URLs proven dead this session (sniff failure on a non-media body, or HTTP
     // 404/410): auto-failover skips them and the source panel greys them out.
     internal val deadSourceStreamUrls: MutableSet<String> = mutableSetOf()
@@ -1262,6 +1294,7 @@ class PlayerRuntimeController(
                         showFileSizeBadges = settings.showFileSizeBadges,
                         showAddonLogo = settings.showAddonLogo,
                         streamBadgePlacement = settings.badgePlacement,
+                        hasStreamBadgeRules = settings.rules.hasImport,
                         showPlayerBadges = settings.showInPlayer,
                         playerBadgeFilters = filters
                     )

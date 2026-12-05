@@ -110,7 +110,7 @@ internal fun PlayerRuntimeController.releaseMediaSession() {
 internal fun PlayerRuntimeController.installExoMediaSession(player: ExoPlayer) {
     releaseMediaSession()
     if (player.canAdvertiseSession()) {
-        currentMediaSession = MediaSession.Builder(context, SafeMediaSessionPlayer(player, onSessionPlayPause)).build()
+        currentMediaSession = MediaSession.Builder(context, SafeMediaSessionPlayer(player, onSessionPlayPause) { exitState.pending }).build()
         updateMediaSessionMetadata()
     }
 }
@@ -130,11 +130,7 @@ internal fun PlayerRuntimeController.installMpvMediaSession() {
                 override fun setPlayWhenReady(playWhenReady: Boolean) {
                     if (!isUsingMpvEngine() || isInBackground) return
                     onSessionPlayPause(playWhenReady)
-                    if (isPlaybackCurrentlyPlaying() != playWhenReady) {
-                        // MediaSession commands should behave like ExoPlayer's session controls:
-                        // change playback without treating the button press as an in-player gesture.
-                        onEvent(PlayerEvent.OnPlayPause, showPlaybackControls = false)
-                    }
+                    onEvent(PlayerEvent.OnSetPlaybackPaused(paused = !playWhenReady), showPlaybackControls = false)
                 }
 
                 override fun seekTo(positionMs: Long) {

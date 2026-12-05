@@ -74,6 +74,48 @@ class StreamQualityRankTrashTest {
     }
 
     @Test
+    fun `episode titles after a spaced dash are not read as the group`() {
+        assertEquals(
+            "",
+            DirectDebridStreamFilter.releaseGroupFromText("Fargo - S01E01 - The Crocodile's Dilemma.mkv")
+        )
+        assertEquals(
+            "",
+            DirectDebridStreamFilter.releaseGroupFromText(
+                "Fargo (2014) - S01E01 - The Crocodile's Dilemma [WEBDL-2160p][AV1][EAC3 5.1].mkv"
+            )
+        )
+        assertEquals(
+            "",
+            DirectDebridStreamFilter.releaseGroupFromText("Fargo S01E01 2160p AV1 5.1 - The Tavern")
+        )
+        assertEquals(
+            "",
+            DirectDebridStreamFilter.releaseGroupFromText("Fargo.S01E01.2160p.WEB.AV1-The.mkv")
+        )
+        assertEquals(
+            "FLUX",
+            DirectDebridStreamFilter.releaseGroupFromText("Fargo.S01E01.The.Crocodiles.Dilemma.2160p.WEB-DL.DDP5.1.AV1-FLUX.mkv")
+        )
+        assertEquals(
+            "NTb",
+            DirectDebridStreamFilter.releaseGroupFromText("Fargo - S01E01 - The Crocodile's Dilemma 2160p AV1-NTb.mkv")
+        )
+        assertEquals(
+            "TheEqualizer",
+            DirectDebridStreamFilter.releaseGroupFromText("Fargo.S01E01.2160p.WEB.AV1-TheEqualizer.mkv")
+        )
+    }
+
+    @Test
+    fun `a season pack episode file falls through to the torrent name group`() {
+        val stream = stream(filename = "Fargo - S01E01 - The Crocodile's Dilemma.mkv", name = "Torrentio\n4k")
+            .copy(title = "Fargo.S01.2160p.WEB-DL.AV1-FLUX")
+
+        assertEquals("FLUX", DirectDebridStreamFilter.releaseGroupOf(stream))
+    }
+
+    @Test
     fun `a usenet release gives way to a debrid copy of the same release`() {
         val usenet = usenet("Movie.2023.2160p.UHD.BluRay.REMUX.DV.HDR.TrueHD.7.1-FraMeSToR", 66_000_000_000L)
         val debrid = stream("Movie.2023.2160p.UHD.BluRay.REMUX.DV.HDR.TrueHD.7.1-FraMeSToR.mkv")

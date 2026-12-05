@@ -35,27 +35,27 @@ internal class PcmDynamics {
     private var channelCount = 0
     private var centerIndex = -1
 
-    private var gainSmoothCoef = 0f
+    private var gainSmoothCoef = 0.0
     private var envAttackCoef = 0f
     private var envReleaseCoef = 0f
     private var compAttackCoef = 0f
     private var compReleaseCoef = 0f
-    private var limiterReleaseCoef = 0f
+    private var limiterReleaseCoef = 0.0
     private var limiterHoldFrames = 0
 
-    private var bufferGainTarget = 1f
-    private var bufferCenterTarget = 1f
+    private var bufferGainTarget = 1.0
+    private var bufferCenterTarget = 1.0
     private var bufferPreset: Preset? = null
     private var bufferCeiling = 1f
 
-    private var gainLinear = 1f
-    private var centerLinear = 1f
+    private var gainLinear = 1.0
+    private var centerLinear = 1.0
     private var envelope = 0f
     private var compGainDb = 0f
     private var compLinear = 1f
     private var compStep = 0f
     private var blockPosition = 0
-    private var limiterGain = 1f
+    private var limiterGain = 1.0
     private var limiterHold = 0
 
     fun setGainDb(db: Float) {
@@ -82,25 +82,25 @@ internal class PcmDynamics {
         centerIndex = centerChannelIndex(channels)
         val rate = sampleRate.toFloat()
         val blockRate = rate / BLOCK_FRAMES
-        gainSmoothCoef = coefficient(GAIN_SMOOTH_SECONDS, rate)
+        gainSmoothCoef = exactCoefficient(GAIN_SMOOTH_SECONDS, rate)
         envAttackCoef = coefficient(ENVELOPE_ATTACK_SECONDS, rate)
         envReleaseCoef = coefficient(ENVELOPE_RELEASE_SECONDS, rate)
         compAttackCoef = coefficient(COMPRESSOR_ATTACK_SECONDS, blockRate)
         compReleaseCoef = coefficient(COMPRESSOR_RELEASE_SECONDS, blockRate)
-        limiterReleaseCoef = coefficient(LIMITER_RELEASE_SECONDS, rate)
+        limiterReleaseCoef = exactCoefficient(LIMITER_RELEASE_SECONDS, rate)
         limiterHoldFrames = (LIMITER_HOLD_SECONDS * rate).toInt()
         reset()
     }
 
     fun reset() {
-        gainLinear = dbToLinear(targetGainDb)
-        centerLinear = if (centerIndex >= 0) dbToLinear(targetCenterDb) else 1f
+        gainLinear = dbToLinear(targetGainDb).toDouble()
+        centerLinear = if (centerIndex >= 0) dbToLinear(targetCenterDb).toDouble() else 1.0
         envelope = 0f
         compGainDb = 0f
         compLinear = 1f
         compStep = 0f
         blockPosition = 0
-        limiterGain = 1f
+        limiterGain = 1.0
         limiterHold = 0
     }
 
@@ -109,28 +109,56 @@ internal class PcmDynamics {
         val gainDb = targetGainDb
         val level = nightMode
         val centerDb = if (centerIndex >= 0) targetCenterDb else 0f
-        bufferGainTarget = dbToLinear(gainDb)
-        bufferCenterTarget = dbToLinear(centerDb)
+        bufferGainTarget = dbToLinear(gainDb).toDouble()
+        bufferCenterTarget = dbToLinear(centerDb).toDouble()
         bufferPreset = presetFor(level)
         bufferCeiling = if (gainDb != 0f || centerDb != 0f || level != NightModeLevel.OFF) LIMITER_CEILING else 1f
+    }
+
+    /**
+     * True once everything is off and gain, centre, compressor and limiter have eased back to unity. The state is
+     * snapped to exactly unity, so the buffer prepared by [prepareBuffer] can be passed on untouched.
+     */
+    fun settledAtUnity(): Boolean {
+        if (bufferGainTarget != 1.0 || bufferCenterTarget != 1.0 || bufferPreset != null || limiterHold > 0) {
+            return false
+        }
+        if (abs(gainLinear - 1.0) > UNITY_EPSILON ||
+            abs(centerLinear - 1.0) > UNITY_EPSILON ||
+            abs(limiterGain - 1.0) > UNITY_EPSILON ||
+            abs(compLinear - 1f) > UNITY_EPSILON ||
+            abs(dbToLinear(compGainDb) - 1f) > UNITY_EPSILON
+        ) {
+            return false
+        }
+        gainLinear = 1.0
+        centerLinear = 1.0
+        limiterGain = 1.0
+        compGainDb = 0f
+        compLinear = 1f
+        compStep = 0f
+        envelope = 0f
+        blockPosition = 0
+        return true
     }
 
     /** Processes one interleaved frame of [channelCount] samples in place. */
     fun processFrame(frame: FloatArray) {
         val channels = channelCount
         gainLinear = bufferGainTarget + gainSmoothCoef * (gainLinear - bufferGainTarget)
-        val gain = gainLinear
+        val gain = gainLinear.toFloat()
 
         val center = centerIndex
         if (center >= 0) {
             centerLinear = bufferCenterTarget + gainSmoothCoef * (centerLinear - bufferCenterTarget)
         }
+        val centerGain = centerLinear.toFloat()
 
         var peak = 0f
         for (c in 0 until channels) {
             var v = frame[c]
             if (!v.isFinite()) v = 0f
-            if (c == center) v *= centerLinear
+            if (c == center) v *= centerGain
             frame[c] = v
             peak = max(peak, abs(v * gain))
         }
@@ -160,15 +188,15 @@ internal class PcmDynamics {
         val ceiling = bufferCeiling
         val needed = if (outPeak > ceiling) ceiling / outPeak else 1f
         if (needed < limiterGain) {
-            limiterGain = needed
+            limiterGain = needed.toDouble()
             limiterHold = limiterHoldFrames
         } else if (limiterHold > 0) {
             limiterHold--
         } else {
-            limiterGain = 1f + limiterReleaseCoef * (limiterGain - 1f)
-            if (limiterGain * outPeak > ceiling) limiterGain = needed
+            limiterGain = 1.0 + limiterReleaseCoef * (limiterGain - 1.0)
+            if (limiterGain * outPeak > ceiling) limiterGain = needed.toDouble()
         }
-        val lg = limiterGain
+        val lg = limiterGain.toFloat()
         for (c in 0 until channels) {
             frame[c] = (frame[c] * lg).coerceIn(-1f, 1f)
         }
@@ -187,6 +215,7 @@ internal class PcmDynamics {
         private const val KNEE_DB = 6f
         private const val MAKEUP_FADE_START_DB = -66f
         private const val MAKEUP_FADE_RANGE_DB = 12f
+        private const val UNITY_EPSILON = 1e-4
 
         // threshold = -makeup * ratio / (ratio - 1), so the gain is back to unity at 0 dBFS
         private val LIGHT = Preset(thresholdDb = -12f, ratio = 2f, makeupDb = 6f)
@@ -224,6 +253,9 @@ internal class PcmDynamics {
         }
 
         private fun coefficient(seconds: Float, rate: Float): Float = exp(-1f / (seconds * rate))
+
+        // Double keeps the release from stalling a few float steps short of unity.
+        private fun exactCoefficient(seconds: Float, rate: Float): Double = exp(-1.0 / (seconds.toDouble() * rate))
 
         private fun dbToLinear(db: Float): Float = if (db == 0f) 1f else 10f.pow(db / 20f)
     }

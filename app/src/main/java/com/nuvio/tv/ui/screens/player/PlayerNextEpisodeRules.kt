@@ -3,6 +3,7 @@ package com.nuvio.tv.ui.screens.player
 import com.nuvio.tv.data.local.NextEpisodeThresholdMode
 import com.nuvio.tv.data.repository.SkipInterval
 import com.nuvio.tv.core.util.isEpisodeReleaseAired
+import com.nuvio.tv.core.util.isServerEpisodeMissing
 import com.nuvio.tv.core.util.parseEpisodeReleaseLocalDate
 import com.nuvio.tv.domain.model.Video
 import java.time.Clock
@@ -46,7 +47,7 @@ object PlayerNextEpisodeRules {
                 .filter { it.episode != null }
                 .sortedWith(compareBy<Video>({ it.season ?: 0 }, { it.episode ?: 0 }))
             val index = sorted.indexOfFirst { it.episode == currentEpisode }
-            return if (index < 0) null else sorted.getOrNull(index + 1)
+            return if (index < 0) null else sorted.firstPresentAfter(index)
         }
 
         val sortedEpisodes = videos
@@ -58,8 +59,12 @@ object PlayerNextEpisodeRules {
         }
         if (currentIndex < 0) return null
 
-        return sortedEpisodes.getOrNull(currentIndex + 1)
+        return sortedEpisodes.firstPresentAfter(currentIndex)
     }
+
+    /** Steps over episodes the user's media server has no file for. */
+    private fun List<Video>.firstPresentAfter(index: Int): Video? =
+        subList(index + 1, size).firstOrNull { !isServerEpisodeMissing(it.id, it.available) }
 
     fun shouldShowNextEpisodeCard(
         positionMs: Long,

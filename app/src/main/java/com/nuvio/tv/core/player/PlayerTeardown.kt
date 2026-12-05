@@ -96,6 +96,16 @@ class PlayerTeardownTiming(
 
     fun totalMs(): Long = lastAt - startedAt
 
+    /** Parts and total, for the line of a later release that this teardown started. */
+    fun brief(): String = parts.entries.joinToString(",") { "${it.key}:${it.value}" } + " nowMs=${totalMs()}"
+
+    private var leftNow: String? = null
+
+    /** Back was handled by [now] before this release: what it held the screen thread for, and how long it waited. */
+    fun releasedLater(now: PlayerTeardownTiming, heldMs: Long, by: String) {
+        leftNow = "now=${now.brief()} heldMs=$heldMs by=$by"
+    }
+
     fun worthKeeping(): Boolean = hadEngine || totalMs() >= SLOW_MS || (offMainMs ?: 0L) >= SLOW_MS
 
     /** [finished] false is the line left behind before the engine is asked, in case the wait never ends. */
@@ -109,7 +119,8 @@ class PlayerTeardownTiming(
             .takeIf { finished && it.isNotEmpty() }
             ?.joinToString(",", prefix = "calls=") { "${it.key}:${it.value}" }
             .orEmpty()
-        return listOf("PLAYER_TEARDOWN", "site=$site", spent, end, handedOff, slowCalls)
+        val later = leftNow?.takeIf { finished }.orEmpty()
+        return listOf("PLAYER_TEARDOWN", "site=$site", spent, end, handedOff, slowCalls, later)
             .filter { it.isNotEmpty() }
             .joinToString(" ")
     }

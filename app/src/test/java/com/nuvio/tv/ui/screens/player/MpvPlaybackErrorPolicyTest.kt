@@ -137,6 +137,12 @@ class MpvPlaybackErrorPolicyTest {
     }
 
     @Test
+    fun userAgentRetry_onlyBeforeTheFirstFrame() {
+        assertTrue(mpvUserAgentRetryApplies(firstFrameShown = false))
+        assertFalse(mpvUserAgentRetryApplies(firstFrameShown = true))
+    }
+
+    @Test
     fun deadLink_onlyAFreshStatusLineCounts() {
         assertTrue(isMpvHttpErrorFresh(loggedAtMs = 50_000L, nowMs = 50_200L))
         assertTrue(isMpvHttpErrorFresh(loggedAtMs = 50_000L, nowMs = 60_000L))

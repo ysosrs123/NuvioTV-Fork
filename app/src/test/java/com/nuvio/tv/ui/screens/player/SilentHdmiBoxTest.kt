@@ -14,7 +14,11 @@ class SilentHdmiBoxTest {
         assertTrue(SilentHdmiBox.isPlaybackBox(leanback = true, manufacturer = "Amlogic", hdmiDeviceType = "4, 5"))
         assertFalse("a TV panel", SilentHdmiBox.isPlaybackBox(true, "TCL", "0"))
         assertFalse("a TV that also plays", SilentHdmiBox.isPlaybackBox(true, "Sony", "0,4"))
-        assertFalse("no HDMI-CEC type, could be a TV", SilentHdmiBox.isPlaybackBox(true, "realtek", null))
+        assertTrue("no HDMI-CEC type on Android 7: the Zidoo", SilentHdmiBox.isPlaybackBox(true, "realtek", null, sdkInt = 25))
+        assertTrue("no HDMI-CEC type on Android 9", SilentHdmiBox.isPlaybackBox(true, "realtek", null, sdkInt = 28))
+        assertFalse("no HDMI-CEC type on Android 10, could be a TV", SilentHdmiBox.isPlaybackBox(true, "realtek", null, sdkInt = 29))
+        assertFalse("a TV on Android 7", SilentHdmiBox.isPlaybackBox(true, "TCL", "0", sdkInt = 25))
+        assertFalse("Fire TV on Android 7", SilentHdmiBox.isPlaybackBox(true, "Amazon", null, sdkInt = 25))
         assertFalse("a tablet", SilentHdmiBox.isPlaybackBox(false, "Xiaomi", "4"))
         assertFalse("Fire TV: speaker means HDMI sound is off", SilentHdmiBox.isPlaybackBox(true, "Amazon", "4"))
     }
@@ -92,7 +96,8 @@ class SilentHdmiBoxTest {
         hdmiDeviceType: String? = "4",
         manufacturer: String = "realtek",
         allowTrueHd: Boolean = true,
-        others: Boolean = true
+        others: Boolean = true,
+        sdkInt: Int = 25
     ) = SilentHdmiBox.decide(
         manualMode = manualMode,
         bluetooth = false,
@@ -106,7 +111,7 @@ class SilentHdmiBoxTest {
         allowTrueHd = allowTrueHd,
         allowDts = others,
         allowDtsHd = others,
-        sdkInt = 25
+        sdkInt = sdkInt
     )
 
     @Test
@@ -140,8 +145,17 @@ class SilentHdmiBoxTest {
     }
 
     @Test
-    fun noHdmiCecType_isHeldAndSaysSo() {
+    fun noHdmiCecType_onAndroid9OrOlder_getsTheFormats() {
         val d = decide(hdmiDeviceType = null)
+        assertTrue(d.added.contains(C.ENCODING_AC3))
+        assertTrue(d.added.contains(C.ENCODING_E_AC3))
+        assertTrue(d.probeIec)
+        assertEquals(true, d.line?.contains("hdmiType=none route=built_in_speaker"))
+    }
+
+    @Test
+    fun noHdmiCecType_onAndroid10OrNewer_isHeldAndSaysSo() {
+        val d = decide(hdmiDeviceType = null, sdkInt = 29)
         assertTrue(d.added.isEmpty())
         assertFalse(d.probeIec)
         assertEquals("audio_manual_formats held hdmiType=none route=built_in_speaker", d.line)

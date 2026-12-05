@@ -55,7 +55,7 @@ class SpeedTestDownloadsMatchPlaybackTest {
 
     // The reader schedules depth chunks from the one it holds, so depth - 1 downloads at once.
     private data class Case(val connections: Int, val window: MemoryBudget.DownloadWindow, val depth: Int) {
-        val expected get() = minOf(depth - 1, ParallelRangeDataSource.playbackWorkerCount(android.os.Process.is64Bit()))
+        val expected get() = minOf(depth - 1, ParallelRangeDataSource.playbackWorkerCount(com.nuvio.tv.core.util.ProcessLimits.fullLimits))
     }
 
     private val chunkMb = 8

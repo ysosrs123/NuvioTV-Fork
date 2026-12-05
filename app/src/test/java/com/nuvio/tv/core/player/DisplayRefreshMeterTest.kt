@@ -90,4 +90,12 @@ class DisplayRefreshMeterTest {
             DisplayRefreshMeter.describe(fireStick)
         )
     }
+
+    @Test
+    fun `ticks on the beat are regular and ticks between beats are counted as irregular`() {
+        assertEquals(0, DisplayRefreshMeter.irregularPercent(ticks(23.976, 4.0, skip = setOf(10, 40))))
+        val period = 1_000_000_000L / 24
+        val bunched = (0 until 100).map { i -> i * period + if (i % 4 == 1) period / 2 else 0L }
+        assertTrue(DisplayRefreshMeter.irregularPercent(bunched) >= 40)
+    }
 }

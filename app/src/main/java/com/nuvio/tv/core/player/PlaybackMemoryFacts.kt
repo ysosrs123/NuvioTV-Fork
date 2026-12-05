@@ -22,6 +22,7 @@ object PlaybackMemoryFacts {
         val audio: String? = null,
         val audioOut: String? = null,
         val mpvDecode: String? = null,
+        val mpvCache: BufferSizing.MpvCache? = null,
         val keeper: BufferMemoryKeeper? = null,
         val allocator: DefaultAllocator? = null,
     )
@@ -46,9 +47,12 @@ object PlaybackMemoryFacts {
         state.set(Player("ExoPlayer", nativeMemory, buffer, keeper = keeper, allocator = allocator))
     }
 
-    fun onMpvStarted(decodeMode: String?) {
-        state.set(Player("MPV", mpvDecode = decodeMode))
+    fun onMpvStarted(decodeMode: String?, cache: BufferSizing.MpvCache? = null) {
+        state.set(Player("MPV", mpvDecode = decodeMode, mpvCache = cache))
     }
+
+    /** The demuxer cache MPV was started with, or null while MPV is not the player. */
+    fun mpvCache(): BufferSizing.MpvCache? = state.get()?.takeIf { it.engine == "MPV" }?.mpvCache
 
     fun onKeeper(keeper: BufferMemoryKeeper?) = update { it.copy(keeper = keeper) }
 

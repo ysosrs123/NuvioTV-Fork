@@ -168,9 +168,13 @@ object NuvioExoPlayerPerformanceHelper {
         }
     }
 
+    /** False when the viewer set the buffer size by hand. */
+    fun bufferSizeIsAutomatic(settings: PlayerSettings): Boolean =
+        !(settings.bufferEngineEnabled && !settings.bufferBudgetManaged)
+
     /** The target buffer playback runs with for [settings], and whether it is the app's own size. */
     internal fun targetBufferFor(settings: PlayerSettings, safeLimitMb: Int, autoMb: Int): Pair<Boolean, Int> {
-        val automatic = !(settings.bufferEngineEnabled && !settings.bufferBudgetManaged)
+        val automatic = bufferSizeIsAutomatic(settings)
         if (automatic) return true to autoMb
         val storedSize = settings.bufferSettings.targetBufferSizeMb
         return false to if (!settings.allowLargeTargetBuffer && storedSize > safeLimitMb) safeLimitMb else storedSize

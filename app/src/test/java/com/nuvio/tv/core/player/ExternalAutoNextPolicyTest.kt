@@ -1,6 +1,10 @@
 package com.nuvio.tv.core.player
 
+import com.nuvio.tv.data.mediaserver.ServerItemRef
 import com.nuvio.tv.domain.model.Video
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -8,6 +12,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ExternalAutoNextPolicyTest {
+    private val clock = Clock.fixed(Instant.parse("2026-11-30T10:00:00Z"), ZoneOffset.UTC)
 
     private val window = 12_000L
 
@@ -152,11 +157,31 @@ class ExternalAutoNextPolicyTest {
     }
 
     @Test
-    fun `next episode must be available and aired`() {
-        assertTrue(ExternalAutoNextPolicy.isPlayableNextEpisode(available = true, hasAired = true))
-        assertTrue(ExternalAutoNextPolicy.isPlayableNextEpisode(available = null, hasAired = true))
-        assertFalse(ExternalAutoNextPolicy.isPlayableNextEpisode(available = false, hasAired = true))
-        assertFalse(ExternalAutoNextPolicy.isPlayableNextEpisode(available = true, hasAired = false))
+    fun `next episode must be aired and not flagged unavailable`() {
+        assertTrue(ExternalAutoNextPolicy.isPlayableNextEpisode("e2", true, "2020-01-01", clock))
+        assertTrue(ExternalAutoNextPolicy.isPlayableNextEpisode("e2", null, null, clock))
+        assertFalse(ExternalAutoNextPolicy.isPlayableNextEpisode("e2", false, null, clock))
+        assertFalse(ExternalAutoNextPolicy.isPlayableNextEpisode("e2", false, "TBA", clock))
+        assertFalse(ExternalAutoNextPolicy.isPlayableNextEpisode("e2", true, "2026-12-04T05:00:00Z", clock))
+    }
+
+    @Test
+    fun `addon flag is ignored once the episode has aired`() {
+        assertTrue(ExternalAutoNextPolicy.isPlayableNextEpisode("e2", false, "2026-11-27T05:00:00.000Z", clock))
+        assertFalse(ExternalAutoNextPolicy.isPlayableNextEpisode("e2", false, "2026-12-04T05:00:00Z", clock))
+    }
+
+    @Test
+    fun `date only episode flagged by the addon waits for the next utc day`() {
+        assertTrue(ExternalAutoNextPolicy.isPlayableNextEpisode("e2", false, "2026-11-29", clock))
+        assertFalse(ExternalAutoNextPolicy.isPlayableNextEpisode("e2", false, "2026-11-30", clock))
+    }
+
+    @Test
+    fun `missing media server episode stays unplayable after it aired`() {
+        val id = ServerItemRef("jf1", "abc").encode()
+        assertFalse(ExternalAutoNextPolicy.isPlayableNextEpisode(id, false, "2026-11-27T05:00:00.000Z", clock))
+        assertTrue(ExternalAutoNextPolicy.isPlayableNextEpisode(id, true, "2026-11-27T05:00:00.000Z", clock))
     }
 
     @Test
@@ -237,13 +262,25 @@ class ExternalAutoNextPolicyTest {
     @Test
     fun `unavailable successor is confirmed not playable`() {
         val snapshot = resolveExternalNextEpisodeSnapshot(
-            videos = listOf(video(1), video(2, available = false)),
+            videos = listOf(video(1), video(2, available = false, released = null)),
             currentSeason = 1,
             currentEpisode = 1
         )
 
         assertTrue(snapshot.metadataResolved)
         assertFalse(snapshot.hasNextEpisode == true)
+    }
+
+    @Test
+    fun `aired successor flagged unavailable by the addon is playable`() {
+        val snapshot = resolveExternalNextEpisodeSnapshot(
+            videos = listOf(video(1), video(2, available = false)),
+            currentSeason = 1,
+            currentEpisode = 1
+        )
+
+        assertTrue(snapshot.metadataResolved)
+        assertEquals(2, snapshot.nextEpisode)
     }
 
     @Test
@@ -302,10 +339,10 @@ class ExternalAutoNextPolicyTest {
         allowUnknownNextEpisode = allowUnknownNextEpisode
     )
 
-    private fun video(episode: Int, available: Boolean? = true) = Video(
+    private fun video(episode: Int, available: Boolean? = true, released: String? = "2020-01-01") = Video(
         id = "episode-$episode",
         title = "Episode $episode",
-        released = "2020-01-01",
+        released = released,
         thumbnail = null,
         season = 1,
         episode = episode,

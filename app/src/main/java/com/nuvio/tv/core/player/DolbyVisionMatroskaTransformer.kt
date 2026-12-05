@@ -378,6 +378,7 @@ internal class DolbyVisionMatroskaTransformer(
         val profile = resolveProfile(codecs, dolbyVisionConfigBytes)
         if (!config.shouldConvert(profile)) return null
         config.stats.recordSourceProfile(profile)
+        config.stats.recordConversionMode(config.conversionMode(profile))
         val normalized = normalizeDolbyVisionCodecString(codecs)
         return if (normalized != null && normalized != codecs) {
             config.stats.recordCodecStringRewrite()
@@ -453,28 +454,30 @@ internal class DolbyVisionMatroskaTransformer(
     // ── Conversion + NAL helpers ──
 
     private fun convertRpuNal(nal: ByteArray, primaryMode: Int): ByteArray? {
-        val outLen = DoviBridge.convertDv7RpuToDv81NonAllocating(
-            nal, 0, nal.size, primaryMode, zeroLevel5 = zeroDoviLevel5
-        )
-        if (outLen > 0) {
-            config.stats.recordConversionMode(primaryMode)
-            return DoviBridge.rpuOutBuffer.copyOfRange(0, outLen)
-        }
-        if (config.allowMode2Fallback && primaryMode == 2) {
-            val fallbackLen = DoviBridge.convertDv7RpuToDv81NonAllocating(
-                nal, 0, nal.size, 1, zeroLevel5 = zeroDoviLevel5
+        return synchronized(DoviBridge.rpuOutBufferLock) {
+            val outLen = DoviBridge.convertDv7RpuToDv81NonAllocating(
+                nal, 0, nal.size, primaryMode, zeroLevel5 = zeroDoviLevel5
             )
-            if (fallbackLen > 0) {
-                config.stats.recordConversionMode(1)
-                return DoviBridge.rpuOutBuffer.copyOfRange(0, fallbackLen)
+            if (outLen > 0) {
+                config.stats.recordRpusConverted(primaryMode)
+                return DoviBridge.rpuOutBuffer.copyOfRange(0, outLen)
             }
+            if (config.allowMode2Fallback && primaryMode == 2) {
+                val fallbackLen = DoviBridge.convertDv7RpuToDv81NonAllocating(
+                    nal, 0, nal.size, 1, zeroLevel5 = zeroDoviLevel5
+                )
+                if (fallbackLen > 0) {
+                    config.stats.recordRpusConverted(1)
+                    return DoviBridge.rpuOutBuffer.copyOfRange(0, fallbackLen)
+                }
+            }
+            null
         }
-        return null
     }
 
-    private fun zeroRpuLevel5Nal(nal: ByteArray): ByteArray? {
+    private fun zeroRpuLevel5Nal(nal: ByteArray): ByteArray? = synchronized(DoviBridge.rpuOutBufferLock) {
         val outLen = zeroLevel5Rpu(nal, 0, nal.size)
-        return if (outLen > 0) rpuOutputBuffer().copyOfRange(0, outLen) else null
+        if (outLen > 0) rpuOutputBuffer().copyOfRange(0, outLen) else null
     }
 
     /**
@@ -499,20 +502,22 @@ internal class DolbyVisionMatroskaTransformer(
             if (offset + nalSize > sampleLength) return false
             val nalType = if (nalSize >= 1) nalUnitTypeAt(sample, offset) else -1
             if (nalType == NAL_TYPE_UNSPEC62) {
-                val outLen = zeroLevel5Rpu(sample, offset, nalSize)
-                if (outLen > 0) {
-                    if (!changed) {
-                        out.reset()
-                        if (nalFieldStart > 0) {
-                            out.write(sample, 0, nalFieldStart)
+                synchronized(DoviBridge.rpuOutBufferLock) {
+                    val outLen = zeroLevel5Rpu(sample, offset, nalSize)
+                    if (outLen > 0) {
+                        if (!changed) {
+                            out.reset()
+                            if (nalFieldStart > 0) {
+                                out.write(sample, 0, nalFieldStart)
+                            }
+                            changed = true
                         }
-                        changed = true
+                        if (!writeLengthField(out, outLen, nalUnitLengthFieldLength)) return false
+                        out.write(rpuOutputBuffer(), 0, outLen)
+                    } else if (changed) {
+                        if (!writeLengthField(out, nalSize, nalUnitLengthFieldLength)) return false
+                        out.write(sample, offset, nalSize)
                     }
-                    if (!writeLengthField(out, outLen, nalUnitLengthFieldLength)) return false
-                    out.write(rpuOutputBuffer(), 0, outLen)
-                } else if (changed) {
-                    if (!writeLengthField(out, nalSize, nalUnitLengthFieldLength)) return false
-                    out.write(sample, offset, nalSize)
                 }
             } else if (changed) {
                 if (!writeLengthField(out, nalSize, nalUnitLengthFieldLength)) return false
@@ -559,18 +564,24 @@ internal class DolbyVisionMatroskaTransformer(
                         elTypeProbed = true
                         probeElType(sample, offset, nalSize)
                     }
-                    val outLen = if (rpuConversionAbandoned) {
-                        -1
-                    } else {
-                        DoviBridge.convertDv7RpuToDv81NonAllocating(
-                            sample, offset, nalSize, mode, zeroLevel5 = zeroDoviLevel5
-                        )
+                    val converted = synchronized(DoviBridge.rpuOutBufferLock) {
+                        val outLen = if (rpuConversionAbandoned) {
+                            -1
+                        } else {
+                            DoviBridge.convertDv7RpuToDv81NonAllocating(
+                                sample, offset, nalSize, mode, zeroLevel5 = zeroDoviLevel5
+                            )
+                        }
+                        if (outLen > 0) {
+                            if (!writeLengthField(out, outLen, nalUnitLengthFieldLength)) return false
+                            out.write(DoviBridge.rpuOutBuffer, 0, outLen)
+                        }
+                        outLen > 0
                     }
-                    if (outLen > 0) {
+                    if (converted) {
                         changed = true
                         consecutiveRpuFailures = 0
-                        if (!writeLengthField(out, outLen, nalUnitLengthFieldLength)) return false
-                        out.write(DoviBridge.rpuOutBuffer, 0, outLen)
+                        config.stats.recordRpusConverted(mode)
                     } else {
                         // Conversion failed: DROP the RPU rather than forwarding
                         // the original P7 RPU under dvhe.08 signalling.

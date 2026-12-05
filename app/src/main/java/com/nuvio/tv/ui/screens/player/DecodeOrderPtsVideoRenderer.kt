@@ -32,6 +32,8 @@ import java.nio.ByteBuffer
  * format, see [hardwareFirstVideoDecoders], and Android's software AV1 decoders out for the streams dav1d takes,
  * see [withoutAndroidSoftwareAv1].
  *
+ * New non-tunneled MediaTek Codec2 decoders wait for the real surface, see [HardwareVideoStartupGate].
+ *
  * Buffer state advances only when super consumes the buffer: a held (early) buffer is offered again on the
  * next render pass.
  */
@@ -41,7 +43,17 @@ internal class DecodeOrderPtsVideoRenderer(
     private val vendorUnstablePts: Boolean = false,
     private val dav1dLoaded: () -> Boolean = { false },
     private val close: com.nuvio.tv.core.player.VideoCodecClose? = null,
+    private val isInBackgroundProvider: () -> Boolean = { false },
 ) : MediaCodecVideoRenderer(builder) {
+
+    private val startupGate = HardwareVideoStartupGate(
+        onSurfaceWaitTimeout = { waitedMs ->
+            Log.w(
+                STARTUP_GATE_TAG,
+                "no video surface after ${waitedMs}ms in foreground; falling back to default Media3 surface behavior"
+            )
+        }
+    )
 
     private var inputFormat: Format? = null
     private var timestamps: DecodeOrderTimestamps? = null
@@ -182,6 +194,71 @@ internal class DecodeOrderPtsVideoRenderer(
         return wasConsumed
     }
 
+    override fun onEnabled(joining: Boolean, mayRenderStartOfStream: Boolean) {
+        super.onEnabled(joining, mayRenderStartOfStream)
+        // After super.onEnabled(), which releases a retained codec when tunneling changes.
+        startupGate.onEnabled(hasCodec = codec != null, tunneling = configuration.tunneling)
+    }
+
+    override fun onCodecInitialized(
+        name: String,
+        codecConfiguration: MediaCodecAdapter.Configuration,
+        initializedTimestampMs: Long,
+        initializationDurationMs: Long
+    ) {
+        super.onCodecInitialized(name, codecConfiguration, initializedTimestampMs, initializationDurationMs)
+        startupGate.onCodecInitialized()
+    }
+
+    override fun onReset() {
+        try {
+            super.onReset()
+        } finally {
+            startupGate.onReset()
+        }
+    }
+
+    // A c2.mtk.* codec first configured off the display stays off the TV's picture pipeline (no HDR mode,
+    // about 80 ms A/V offset) once moved to the SurfaceView.
+    override fun shouldUsePlaceholderSurface(codecInfo: MediaCodecInfo): Boolean {
+        if (!requiresRealSurfaceForInitialCodec(codecInfo.name)) {
+            return super.shouldUsePlaceholderSurface(codecInfo)
+        }
+        return startupGate.shouldAllowOffDisplaySurface(
+            hasCodec = codec != null,
+            superAllowed = super.shouldUsePlaceholderSurface(codecInfo),
+            tunneling = configuration.tunneling,
+            nowMs = clock.elapsedRealtime(),
+            isInBackground = isInBackgroundProvider()
+        )
+    }
+
+    override fun shouldUseDetachedSurface(codecInfo: MediaCodecInfo): Boolean {
+        if (!requiresRealSurfaceForInitialCodec(codecInfo.name)) {
+            return super.shouldUseDetachedSurface(codecInfo)
+        }
+        return startupGate.shouldAllowOffDisplaySurface(
+            hasCodec = codec != null,
+            superAllowed = super.shouldUseDetachedSurface(codecInfo),
+            tunneling = configuration.tunneling,
+            nowMs = clock.elapsedRealtime(),
+            isInBackground = isInBackgroundProvider()
+        )
+    }
+
+    override fun isReady(): Boolean {
+        if (!startupGate.isAwaitingRealSurface) {
+            return super.isReady()
+        }
+        return startupGate.isReady(
+            superReady = super.isReady(),
+            tunneling = configuration.tunneling,
+            hasCodec = codec != null,
+            nowMs = clock.elapsedRealtime(),
+            isInBackground = isInBackgroundProvider()
+        )
+    }
+
     // Leaving the screen: the codec is released at once instead of being flushed first and released after.
     override fun onDisabled() {
         if (close?.leaving == true) {
@@ -258,6 +335,7 @@ internal class DecodeOrderPtsVideoRenderer(
         const val TAG = "PTS_REPAIR"
         const val LEVEL_TAG = "H264_LEVEL"
         const val TAG_DECODER = "H264_DECODER"
+        const val STARTUP_GATE_TAG = "VIDEO_STARTUP_GATE"
         const val KEY_AMLOGIC_UNSTABLE_PTS = "vendor.unstable-pts.enable"
         const val KEY_AMLOGIC_AVI_DISCARD = "vendor.is-avi-discard.enable"
         const val LOG_EVERY = 500L

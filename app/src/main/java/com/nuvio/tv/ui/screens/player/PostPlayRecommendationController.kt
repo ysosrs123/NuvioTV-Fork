@@ -137,6 +137,7 @@ internal class PostPlayRecommendationController(
         val nextEpisodeHasAired: Boolean?,
         val nextEpisodeAvailable: Boolean?,
         val nextEpisodeReleased: String?,
+        val nextEpisodeVideoId: String?,
         val hasError: Boolean,
         val isPlayingDiscExtra: Boolean,
         val hasBlockingInteraction: Boolean,
@@ -261,6 +262,7 @@ internal class PostPlayRecommendationController(
                     nextEpisodeHasAired = playerState.nextEpisode?.hasAired,
                     nextEpisodeAvailable = playerState.nextEpisode?.available,
                     nextEpisodeReleased = playerState.nextEpisode?.released,
+                    nextEpisodeVideoId = playerState.nextEpisode?.videoId,
                     hasError = !playerState.error.isNullOrBlank(),
                     isPlayingDiscExtra = playerState.isPlayingDiscExtra,
                     hasBlockingInteraction = playerState.blocksPostPlayRecommendation(),
@@ -448,7 +450,8 @@ internal class PostPlayRecommendationController(
             nextEpisodeHasAired = snapshot.nextEpisodeHasAired,
             nextEpisodeAvailable = snapshot.nextEpisodeAvailable,
             nextEpisodeReleased = snapshot.nextEpisodeReleased,
-            enabled = snapshot.postPlayRecommendationsEnabled
+            enabled = snapshot.postPlayRecommendationsEnabled,
+            nextEpisodeVideoId = snapshot.nextEpisodeVideoId
         )
         // The end of a disc extra is not the item's.
         if (!shouldUseRecommendation || snapshot.hasError || snapshot.isPlayingDiscExtra) {

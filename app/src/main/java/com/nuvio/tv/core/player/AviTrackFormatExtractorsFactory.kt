@@ -37,11 +37,20 @@ import java.io.IOException
 @UnstableApi
 internal class AviTrackFormatExtractorsFactory(private val delegate: ExtractorsFactory) : ExtractorsFactory {
 
-    override fun createExtractors(): Array<Extractor> =
-        delegate.createExtractors().map(::wrap).toTypedArray()
+    override fun createExtractors(): Array<Extractor> = aviFirst(delegate.createExtractors())
 
     override fun createExtractors(uri: Uri, responseHeaders: Map<String, List<String>>): Array<Extractor> =
-        delegate.createExtractors(uri, responseHeaders).map(::wrap).toTypedArray()
+        aviFirst(delegate.createExtractors(uri, responseHeaders))
+
+    /**
+     * The AVI reader is asked first. Without a file name or type to go by (torrent and many proxy links) the stock
+     * order asks the MP3 reader before it, and that one takes an AVI whose MP3 sound starts near the top of the file:
+     * the sound plays and the picture is never read. Only a file that starts with RIFF....AVI passes the AVI check.
+     */
+    private fun aviFirst(extractors: Array<Extractor>): Array<Extractor> {
+        val (avi, others) = extractors.map(::wrap).partition { it is AviTrackFormatExtractor }
+        return (avi + others).toTypedArray()
+    }
 
     private fun wrap(extractor: Extractor): Extractor =
         if (extractor is AviExtractor) {

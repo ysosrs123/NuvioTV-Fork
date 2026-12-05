@@ -242,7 +242,7 @@ internal fun PlayerCustomControls(
                 }
                 .onFocusChanged { focus.buttonFocused = it.hasFocus }.focusGroup(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                PlayerControlDeck(layout, available, focus::target, state.isPlaying, enabled = !warming,
+                PlayerControlDeck(layout, available, focus::target, state.isPlaying || state.isExoBufferingWithPlayIntent, enabled = !warming,
                     moreExpanded = state.showMoreDialog,
                     popupSelected = focus.requested ?: focus.pendingReturn,
                     onMoreDismiss = {

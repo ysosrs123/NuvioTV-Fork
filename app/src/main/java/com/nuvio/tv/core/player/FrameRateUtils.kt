@@ -129,16 +129,9 @@ object FrameRateUtils {
             if (!file.exists()) return
             file.bufferedReader().useLines { lines ->
                 lines.forEach { line ->
-                    val parts = line.split('|')
-                    if (parts.size != 6) return@forEach
-                    val hash = parts[0]
-                    val storedAt = parts[1].toLongOrNull() ?: return@forEach
+                    val (hash, storedAt, detection) = parsePersistedLine(line) ?: return@forEach
                     if (now - storedAt > PERSIST_TTL_MS) return@forEach
-                    val raw = parts[2].toFloatOrNull() ?: return@forEach
-                    val snapped = parts[3].toFloatOrNull() ?: return@forEach
-                    val w = parts[4].toIntOrNull()
-                    val h = parts[5].toIntOrNull()
-                    loaded.add(hash to PersistedDetection(FrameRateDetection(raw, snapped, w, h), storedAt))
+                    loaded.add(hash to PersistedDetection(detection, storedAt))
                 }
             }
         } catch (e: Exception) {
@@ -152,6 +145,33 @@ object FrameRateUtils {
             }
         }
         Log.i(TAG, "AFR fps cache hydrated: ${loaded.size} persisted detection(s)")
+    }
+
+    /** One cache line; the interlaced mark is a 7th field written only when set, so older builds keep the rest. */
+    internal fun persistedLine(hash: String, storedAtMs: Long, detection: FrameRateDetection): String = buildString {
+        append(hash).append('|')
+        append(storedAtMs).append('|')
+        append(detection.raw).append('|')
+        append(detection.snapped).append('|')
+        append(detection.videoWidth?.toString() ?: "").append('|')
+        append(detection.videoHeight?.toString() ?: "")
+        if (detection.interlaced) append("|i")
+    }
+
+    internal fun parsePersistedLine(line: String): Triple<String, Long, FrameRateDetection>? {
+        val parts = line.split('|')
+        if (parts.size != 6 && parts.size != 7) return null
+        val storedAt = parts[1].toLongOrNull() ?: return null
+        val raw = parts[2].toFloatOrNull() ?: return null
+        val snapped = parts[3].toFloatOrNull() ?: return null
+        val detection = FrameRateDetection(
+            raw = raw,
+            snapped = snapped,
+            videoWidth = parts[4].toIntOrNull(),
+            videoHeight = parts[5].toIntOrNull(),
+            interlaced = parts.getOrNull(6) == "i"
+        )
+        return Triple(parts[0], storedAt, detection)
     }
 
     private fun schedulePersistFlush() {
@@ -172,12 +192,7 @@ object FrameRateUtils {
             val tmp = java.io.File(file.parentFile, file.name + ".tmp")
             tmp.bufferedWriter().use { w ->
                 snapshot.forEach { (hash, e) ->
-                    w.append(hash).append('|')
-                    w.append(e.storedAtMs.toString()).append('|')
-                    w.append(e.detection.raw.toString()).append('|')
-                    w.append(e.detection.snapped.toString()).append('|')
-                    w.append(e.detection.videoWidth?.toString() ?: "").append('|')
-                    w.append(e.detection.videoHeight?.toString() ?: "")
+                    w.append(persistedLine(hash, e.storedAtMs, e.detection))
                     w.newLine()
                 }
             }
@@ -292,9 +307,11 @@ object FrameRateUtils {
     fun cacheFrameRate(url: String, headers: Map<String, String>, detection: FrameRateDetection, filename: String? = null) {
         val key = buildCacheKey(url, headers, filename)
         synchronized(frameRateCache) {
-            frameRateCache[key] = detection
+            val saved = frameRateCache[key] ?: persistedCache[hashKey(key)]?.detection
+            val stored = keepInterlaced(saved, detection)
+            frameRateCache[key] = stored
             if (persistFile != null) {
-                persistedCache[hashKey(key)] = PersistedDetection(detection, System.currentTimeMillis())
+                persistedCache[hashKey(key)] = PersistedDetection(stored, System.currentTimeMillis())
             }
         }
         schedulePersistFlush()
@@ -308,11 +325,24 @@ object FrameRateUtils {
         }
     }
 
+    /** A probe that cannot see interlacing does not erase what the track format already found for the same rate. */
+    internal fun keepInterlaced(saved: FrameRateDetection?, detection: FrameRateDetection): FrameRateDetection =
+        if (!detection.interlaced && saved?.interlaced == true && saved.snapped == detection.snapped) {
+            detection.copy(interlaced = true)
+        } else {
+            detection
+        }
+
+    /** The saved or seeded rate took the frame rate where this interlaced track needs its field rate. */
+    internal fun seedMissedFieldRate(trackInterlaced: Boolean, seedInterlaced: Boolean, snappedTrack: Float): Boolean =
+        trackInterlaced && !seedInterlaced && allowLowRates && prefersDoubleRate(snappedTrack)
+
     data class FrameRateDetection(
         val raw: Float,
         val snapped: Float,
         val videoWidth: Int? = null,
-        val videoHeight: Int? = null
+        val videoHeight: Int? = null,
+        val interlaced: Boolean = false
     )
 
     internal data class DisplayModeSpec(
@@ -449,28 +479,31 @@ object FrameRateUtils {
         activeMode: DisplayModeSpec,
         modes: List<DisplayModeSpec>,
         frameRate: Float,
-        allowSeamlessSwitch: Boolean
+        allowSeamlessSwitch: Boolean,
+        interlaced: Boolean
     ): ModeChoice {
-        val choice = chooseBestCadence(activeMode, modes, frameRate)
+        val choice = chooseBestCadence(activeMode, modes, frameRate, interlaced)
         // A switch without a mode change (QMS) avoids the blank screen, but some boxes then show frames
         // unevenly, so a real mode change is the default and the seamless pick is opt-in.
         if (!allowSeamlessSwitch || activeMode.alternativeRefreshRates.isEmpty()) return choice
         if (!choice.quality.isExactOrDouble() || isSeamlessFrom(activeMode, choice.mode)) return choice
         val seamlessModes = modes.filter { isSeamlessFrom(activeMode, it) }
         if (seamlessModes.isEmpty()) return choice
-        val seamless = chooseBestCadence(activeMode, seamlessModes, frameRate)
+        val seamless = chooseBestCadence(activeMode, seamlessModes, frameRate, interlaced)
         return if (seamless.quality.isExactOrDouble()) seamless else choice
     }
 
     private fun chooseBestCadence(
         activeMode: DisplayModeSpec,
         modes: List<DisplayModeSpec>,
-        frameRate: Float
+        frameRate: Float,
+        interlaced: Boolean
     ): ModeChoice {
         // 25 and 29.97/30 fps play at 50 and 59.94/60 Hz when the display has them: the same clean cadence,
         // with menus, subtitles and the TV's motion handling at their usual rate. Interlaced sources show up
-        // here as 25/29.97 and need the field rate anyway.
-        if (!allowLowRates && prefersDoubleRate(frameRate)) {
+        // here as 25/29.97 and need the field rate whatever "Allow 25 and 30 Hz" says: the decoder
+        // deinterlaces them to one picture per field.
+        if (wantsDoubleRate(frameRate, interlaced, allowLowRates)) {
             pickBestForTarget(modes, frameRate * 2f)?.let {
                 return ModeChoice(it, ModeMatchQuality.DOUBLE)
             }
@@ -507,6 +540,9 @@ object FrameRateUtils {
 
     internal fun prefersDoubleRate(frameRate: Float): Boolean =
         frameRate in 24.5f..25.5f || frameRate in 29.5f..30.5f
+
+    internal fun wantsDoubleRate(frameRate: Float, interlaced: Boolean, allowLowRates: Boolean): Boolean =
+        prefersDoubleRate(frameRate) && (interlaced || !allowLowRates)
 
     private fun hasValidVideoSize(videoWidth: Int?, videoHeight: Int?): Boolean {
         return (videoWidth ?: 0) > 0 && (videoHeight ?: 0) > 0
@@ -566,7 +602,8 @@ object FrameRateUtils {
         videoWidth: Int?,
         videoHeight: Int?,
         resolutionMatchingEnabled: Boolean,
-        allowSeamlessSwitch: Boolean = false
+        allowSeamlessSwitch: Boolean = false,
+        interlaced: Boolean = false
     ): DisplayModeSpec? = planDisplayMode(
         modes = modes,
         activeMode = activeMode,
@@ -574,7 +611,8 @@ object FrameRateUtils {
         videoWidth = videoWidth,
         videoHeight = videoHeight,
         resolutionMatchingEnabled = resolutionMatchingEnabled,
-        allowSeamlessSwitch = allowSeamlessSwitch
+        allowSeamlessSwitch = allowSeamlessSwitch,
+        interlaced = interlaced
     ).choice?.mode
 
     private class DisplayModePlan(val choice: ModeChoice?, val candidateCount: Int)
@@ -586,7 +624,8 @@ object FrameRateUtils {
         videoWidth: Int?,
         videoHeight: Int?,
         resolutionMatchingEnabled: Boolean,
-        allowSeamlessSwitch: Boolean
+        allowSeamlessSwitch: Boolean,
+        interlaced: Boolean
     ): DisplayModePlan {
         if (resolutionMatchingEnabled && hasValidVideoSize(videoWidth, videoHeight)) {
             val sizeGroups = resolutionCandidateGroups(
@@ -604,7 +643,7 @@ object FrameRateUtils {
             }
             // Frame rate first: the smallest size that shows the rate exactly or doubled.
             val groupChoices = sizeGroups.map { group ->
-                chooseBestModeForFrameRate(activeMode, group, frameRate, allowSeamlessSwitch) to group.size
+                chooseBestModeForFrameRate(activeMode, group, frameRate, allowSeamlessSwitch, interlaced) to group.size
             }
             groupChoices.firstOrNull { (choice, _) -> choice.quality.isExactOrDouble() }
                 ?.let { (choice, count) -> return DisplayModePlan(choice, count) }
@@ -613,7 +652,7 @@ object FrameRateUtils {
             // serve the cadence that way, look at every size above the floor before settling.
             val nearest = groupChoices.first().first
             val eligible = floorEligibleModes(modes)
-            val wider = chooseBestModeForFrameRate(activeMode, eligible, frameRate, allowSeamlessSwitch)
+            val wider = chooseBestModeForFrameRate(activeMode, eligible, frameRate, allowSeamlessSwitch, interlaced)
             if (wider.quality.isExactOrDouble()) {
                 Log.d(
                     TAG,
@@ -659,7 +698,7 @@ object FrameRateUtils {
             return DisplayModePlan(null, sameSizeModes.size)
         }
         return DisplayModePlan(
-            chooseBestModeForFrameRate(activeMode, sameSizeModes, frameRate, allowSeamlessSwitch),
+            chooseBestModeForFrameRate(activeMode, sameSizeModes, frameRate, allowSeamlessSwitch, interlaced),
             sameSizeModes.size
         )
     }
@@ -674,7 +713,8 @@ object FrameRateUtils {
         videoWidth: Int?,
         videoHeight: Int?,
         resolutionMatchingEnabled: Boolean,
-        allowSeamlessSwitch: Boolean = false
+        allowSeamlessSwitch: Boolean = false,
+        interlaced: Boolean = false
     ): Boolean? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return false
         if (frameRate < MIN_AFR_SWITCH_FPS) return false
@@ -688,7 +728,8 @@ object FrameRateUtils {
                 videoWidth = videoWidth,
                 videoHeight = videoHeight,
                 resolutionMatchingEnabled = resolutionMatchingEnabled,
-                allowSeamlessSwitch = allowSeamlessSwitch
+                allowSeamlessSwitch = allowSeamlessSwitch,
+                interlaced = interlaced
             ).choice
             choice != null && choice.mode.modeId != activeSpec.modeId
         }.getOrNull()
@@ -703,7 +744,8 @@ object FrameRateUtils {
         videoWidth: Int? = null,
         videoHeight: Int? = null,
         resolutionMatchingEnabled: Boolean = false,
-        allowSeamlessSwitch: Boolean = false
+        allowSeamlessSwitch: Boolean = false,
+        interlaced: Boolean = false
     ): DisplayModeSwitchResult? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return null
         if (frameRate <= 0f) return null
@@ -736,7 +778,8 @@ object FrameRateUtils {
                 videoWidth = videoWidth,
                 videoHeight = videoHeight,
                 resolutionMatchingEnabled = resolutionMatchingEnabled,
-                allowSeamlessSwitch = allowSeamlessSwitch
+                allowSeamlessSwitch = allowSeamlessSwitch,
+                interlaced = interlaced
             )
             val candidateCount = plan.candidateCount
             plan.choice?.let { choice ->
@@ -744,7 +787,8 @@ object FrameRateUtils {
                     TAG,
                     "AFR: seamless rates=${activeSpec.alternativeRefreshRates} " +
                         "from=${activeSpec.width}x${activeSpec.height}@${activeSpec.refreshRate} " +
-                        "picked=${choice.mode.refreshRate} seamless=${isSeamlessFrom(activeSpec, choice.mode)}"
+                        "picked=${choice.mode.refreshRate} seamless=${isSeamlessFrom(activeSpec, choice.mode)} " +
+                        "interlaced=$interlaced"
                 )
                 if (choice.mode.modeId != activeSpec.modeId) seamless = isSeamlessFrom(activeSpec, choice.mode)
             }
@@ -1895,7 +1939,9 @@ object FrameRateUtils {
         file: java.io.File,
         allowTimestampSampling: Boolean = true
     ): FrameRateDetection? {
-        detectFrameRateWithNextLibFromLocalFile(context, file)?.let { return it }
+        detectFrameRateWithNextLibFromLocalFile(context, file)?.let {
+            return if (localFileInterlaced(file)) it.copy(interlaced = true) else it
+        }
 
         return detectFrameRateWithExtractor(
             context = context,
@@ -1934,6 +1980,39 @@ object FrameRateUtils {
             Log.d(TAG, "Local NextLib probe failed: ${e.message}")
         }
         return null
+    }
+
+    private const val INTERLACE_HEAD_BYTES = 4 * 1024 * 1024
+
+    private fun localFileInterlaced(file: java.io.File): Boolean = runCatching {
+        if (hasEbmlHeader(file)) {
+            val size = minOf(file.length(), INTERLACE_HEAD_BYTES.toLong()).toInt()
+            val head = ByteArray(size)
+            java.io.RandomAccessFile(file, "r").use { it.readFully(head) }
+            MatroskaAfrProbe.parseVideoInterlaceFromHead(head)
+        } else {
+            val extractor = MediaExtractor()
+            try {
+                extractor.setDataSource(file.absolutePath)
+                (0 until extractor.trackCount).map { extractor.getTrackFormat(it) }
+                    .firstOrNull { it.getString(android.media.MediaFormat.KEY_MIME)?.startsWith("video/") == true }
+                    ?.let { mediaFormatInterlaced(it) } == true
+            } finally {
+                extractor.release()
+            }
+        }
+    }.getOrDefault(false)
+
+    private fun mediaFormatInterlaced(format: android.media.MediaFormat): Boolean {
+        val mime = format.getString(android.media.MediaFormat.KEY_MIME)
+        val setup = listOf("csd-0", "csd-1").mapNotNull { key ->
+            runCatching { format.getByteBuffer(key) }.getOrNull()?.let { buffer ->
+                val copy = buffer.duplicate()
+                copy.rewind()
+                ByteArray(copy.remaining()).also { copy.get(it) }
+            }
+        }
+        return VideoInterlace.isInterlaced(mime, setup)
     }
 
     private fun detectFrameRateWithNextLib(
@@ -2051,6 +2130,7 @@ object FrameRateUtils {
                 ?.getOrNull()
                 ?.takeIf { it > 0 }
 
+            val interlaced = videoFormat?.let { runCatching { mediaFormatInterlaced(it) }.getOrDefault(false) } == true
             val declaredFrameRate = videoFormat
                 ?.takeIf { it.containsKey(android.media.MediaFormat.KEY_FRAME_RATE) }
                 ?.runCatching { getFloat(android.media.MediaFormat.KEY_FRAME_RATE) }
@@ -2060,7 +2140,8 @@ object FrameRateUtils {
                     raw = declaredFrameRate,
                     snapped = snapToStandardRate(declaredFrameRate),
                     videoWidth = detectedVideoWidth,
-                    videoHeight = detectedVideoHeight
+                    videoHeight = detectedVideoHeight,
+                    interlaced = interlaced
                 )
             }
 
@@ -2090,7 +2171,8 @@ object FrameRateUtils {
                 raw = measured,
                 snapped = snapProbeRateByFrameDuration(measured, averageFrameDurationUs),
                 videoWidth = detectedVideoWidth,
-                videoHeight = detectedVideoHeight
+                videoHeight = detectedVideoHeight,
+                interlaced = interlaced
             )
         } catch (e: Exception) {
             Log.w(TAG, "Frame rate probe failed: ${e.message}")

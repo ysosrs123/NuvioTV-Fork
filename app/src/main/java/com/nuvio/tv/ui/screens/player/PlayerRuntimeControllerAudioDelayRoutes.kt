@@ -8,8 +8,10 @@ import android.util.Log
 import com.nuvio.tv.data.local.AudioOutputChannels
 import com.nuvio.tv.ui.screens.player.iec.LiveDirectAudioPlayback
 import com.nuvio.tv.ui.screens.player.iec.PlatformIecAudioTrackFactory
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Debounce window so flapping add/remove events coalesce into one route decision. */
 private const val AUDIO_ROUTE_CHANGE_DEBOUNCE_MS = 700L
@@ -232,7 +234,7 @@ private fun PlayerRuntimeController.onAudioOutputRouteMaybeChanged(
                 if (reason == "added" && !isBluetooth) schedulePassthroughReturnCheck("device added")
             }
             BluetoothRoutePlaybackAction.UPDATE_SINK_IN_PLACE -> {
-                if (_exoPlayer == null) return@launch
+                if (_exoPlayer == null || isReleasingPlayer) return@launch
                 Log.i(
                     PlayerRuntimeController.TAG,
                     "Bluetooth media route changed $wasBluetooth → $isBluetooth after device $reason; " +
@@ -261,21 +263,40 @@ internal fun PlayerRuntimeController.schedulePassthroughReturnCheck(reason: Stri
     if (_exoPlayer == null || isUsingMpvEngine()) return
     passthroughReturnCheckJob?.cancel()
     passthroughReturnCheckJob = scope.launch {
-        if (rebuildForReturnedPassthroughIfNeeded(reason)) return@launch
+        if (checkReturnedPassthrough(reason)) return@launch
         delay(PassthroughOutputReturn.SECOND_CHECK_DELAY_MS)
-        rebuildForReturnedPassthroughIfNeeded("$reason, second check")
+        checkReturnedPassthrough("$reason, second check")
     }
 }
 
-private fun PlayerRuntimeController.rebuildForReturnedPassthroughIfNeeded(reason: String): Boolean {
+/** True when the output read in the background still belongs to the player and stream it was read for. */
+internal fun passthroughReadStillCurrent(
+    playerBefore: Any?,
+    playerNow: Any?,
+    streamBefore: String?,
+    streamNow: String?
+): Boolean = playerBefore != null && playerBefore === playerNow && streamBefore == streamNow
+
+private suspend fun PlayerRuntimeController.checkReturnedPassthrough(reason: String): Boolean {
+    if (isUsingMpvEngine()) return false
+    val player = _exoPlayer ?: return false
+    val stream = currentStreamUrl
+    val (bluetooth, live) = withContext(Dispatchers.IO) {
+        val bluetooth = AudioOutputRouteDetector.isBluetoothMediaOutput(context)
+        bluetooth to if (bluetooth) emptySet() else PassthroughOutputReturn.liveEncodings(context)
+    }
+    if (!passthroughReadStillCurrent(player, _exoPlayer, stream, currentStreamUrl)) return false
+    if (bluetooth) return false
+    return rebuildForReturnedPassthroughIfNeeded(reason, live)
+}
+
+private fun PlayerRuntimeController.rebuildForReturnedPassthroughIfNeeded(reason: String, live: Set<Int>): Boolean {
     if (isReleasingPlayer || isInBackground || playbackRecoveryJob?.isActive == true) return false
     if (isUsingMpvEngine()) return false
     val player = _exoPlayer ?: return false
     val sink = playbackSpeedAwareAudioSink ?: return false
     val format = player.audioFormat ?: return false
     val encoding = PassthroughOutputReturn.encodingOf(format) ?: return false
-    if (AudioOutputRouteDetector.isBluetoothMediaOutput(context)) return false
-    val live = PassthroughOutputReturn.liveEncodings(context)
     val rebuildsSoFar = passthroughReturnRebuilds[currentStreamUrl] ?: 0
     val rebuild = PassthroughOutputReturn.shouldRebuild(
         encoding = encoding,

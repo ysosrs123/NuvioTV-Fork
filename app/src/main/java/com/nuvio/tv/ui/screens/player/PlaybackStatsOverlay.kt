@@ -197,6 +197,55 @@ internal val StatsPanelWidth = 380.dp
 internal fun memoryRowText(heapUsedMb: Long, heapMaxMb: Long, nativeMb: Long): String =
     "Java $heapUsedMb/$heapMaxMb MB · native $nativeMb MB"
 
+/** The System section's file, allocator and thermal figures, read off the main thread. */
+internal data class SystemStatsReading(
+    val cpuPercent: Int?,
+    val heapUsedMb: Long,
+    val heapMaxMb: Long,
+    val nativeMb: Long,
+    val thermal: PlaybackThermalSampler.Reading?,
+    val clock: PlaybackCpuClockSampler.Reading?
+)
+
+internal fun systemStatsRows(reading: SystemStatsReading): List<StatsRow> {
+    val t = PlaybackStatsThresholds
+    val rows = mutableListOf<StatsRow>()
+    reading.cpuPercent?.let { pct ->
+        val dot = when {
+            pct < t.CPU_GOOD_PERCENT -> StatsDot.GOOD
+            pct <= t.CPU_BAD_PERCENT -> StatsDot.WARN
+            else -> StatsDot.BAD
+        }
+        rows += StatsRow("App CPU", "$pct %", dot)
+    }
+    rows += StatsRow(
+        "Memory",
+        memoryRowText(reading.heapUsedMb, reading.heapMaxMb, reading.nativeMb),
+        StatsDot.NONE
+    )
+    // Temperature: the chip's own reading when sysfs is app-readable, otherwise derived from the
+    // framework's headroom (see PlaybackThermalSampler). Hidden when neither source answers.
+    reading.thermal?.let(::thermalStatsRow)?.let { rows += it }
+    // CPU clock / throttle. No app-visible SoC temperature exists on some boxes (only a
+    // TYPE_CPU sensor, which getThermalHeadroom ignores; sysfs thermal is SELinux-blocked),
+    // so this reads cpufreq instead: the SoC throttles by capping clock frequency, and the
+    // cap (scaling_max_freq) dropping below the hardware max is the throttle signal. Red
+    // when capped. Hidden when cpufreq is unreadable.
+    reading.clock?.let { clock ->
+        val dot = if (clock.isThrottled) StatsDot.BAD else StatsDot.GOOD
+        rows += StatsRow(
+            "CPU clock",
+            String.format(
+                "%.2f GHz · cap %.2f GHz",
+                clock.currentKHz / 1_000_000f,
+                clock.capKHz / 1_000_000f
+            ),
+            dot
+        )
+    }
+    return rows
+}
+
 /** Compact is a view of the same sample; full mode always retains every row. */
 internal fun visibleStatsSections(sections: List<StatsSection>, compact: Boolean): List<StatsSection> {
     if (!compact) return sections

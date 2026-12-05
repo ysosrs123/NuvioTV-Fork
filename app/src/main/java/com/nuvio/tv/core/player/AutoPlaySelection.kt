@@ -36,7 +36,11 @@ object AutoPlaySelection {
         val selectedAddons: Set<String>,
         val selectedPlugins: Set<String>,
         val preferredBingeGroup: String?
-    )
+    ) {
+        /** A server set to go first is allowed even when the allowed sources list leaves it out. */
+        fun allowing(names: Set<String>): Inputs =
+            if (selectedAddons.isEmpty()) this else copy(selectedAddons = selectedAddons + names)
+    }
 
     /**
      * Selects the stream to auto-play, or null for the picker.

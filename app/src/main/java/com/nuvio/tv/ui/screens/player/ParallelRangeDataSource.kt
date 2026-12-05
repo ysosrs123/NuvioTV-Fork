@@ -409,7 +409,7 @@ internal class ParallelRangeDataSource(
                     isDaemon = true
                 }
             }
-            val is64Bit = android.os.Process.is64Bit()
+            val is64Bit = com.nuvio.tv.core.util.ProcessLimits.fullLimits
             val playbackWorkers = playbackWorkerCount(is64Bit)
             ThreadPoolExecutor(
                 if (isolated) workerCount else playbackWorkers, if (isolated) workerCount else playbackWorkers,
@@ -1222,7 +1222,7 @@ internal class ParallelRangeDataSource(
 
     private val resources = if (isolateSession) {
         Resources(true, prefetchDepth(prefetchDepthChunks, parallelConnections)
-            .coerceIn(1, minOf(MAX_DIAGNOSTIC_DOWNLOADS, playbackWorkerCount(android.os.Process.is64Bit()))))
+            .coerceIn(1, minOf(MAX_DIAGNOSTIC_DOWNLOADS, playbackWorkerCount(com.nuvio.tv.core.util.ProcessLimits.fullLimits))))
     } else {
         playbackResources
     }
