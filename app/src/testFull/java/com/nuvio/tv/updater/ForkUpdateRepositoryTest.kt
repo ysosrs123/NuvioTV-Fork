@@ -101,4 +101,24 @@ class ForkUpdateRepositoryTest {
         // A 32-bit-only device is unchanged.
         assertEquals(listOf("armeabi-v7a", "armeabi"), AbiSelector.installedFirst(listOf("armeabi-v7a", "armeabi"), false))
     }
+
+    @Test fun `a 32-bit install on a 64-bit box with 3 GB moves to the 64-bit APK`() {
+        val device = listOf("arm64-v8a", "armeabi-v7a", "armeabi")
+        val all = listOf(asset("armeabi-v7a"), asset())
+        assertEquals(asset(), AbiSelector.chooseBestApkAsset(all, AbiSelector.forUpdate(device, false, true, 2_946L)))
+        assertEquals(asset(), AbiSelector.chooseBestApkAsset(all, AbiSelector.forUpdate(device, true, true, 2_946L)))
+    }
+
+    @Test fun `smaller boxes and 32-bit-only boxes keep the installed APK type`() {
+        val device = listOf("arm64-v8a", "armeabi-v7a", "armeabi")
+        val all = listOf(asset("armeabi-v7a"), asset())
+        assertEquals(asset("armeabi-v7a"),
+            AbiSelector.chooseBestApkAsset(all, AbiSelector.forUpdate(device, false, true, 1_941L)))
+        assertEquals(asset("armeabi-v7a"), AbiSelector.chooseBestApkAsset(all, AbiSelector.forUpdate(device, false, true, 0L)))
+        assertEquals(asset(), AbiSelector.chooseBestApkAsset(all, AbiSelector.forUpdate(device, true, true, 1_941L)))
+        val only32 = listOf("armeabi-v7a", "armeabi")
+        assertEquals(only32, AbiSelector.forUpdate(only32, false, false, 4_096L))
+        assertEquals(asset("armeabi-v7a"),
+            AbiSelector.chooseBestApkAsset(all, AbiSelector.forUpdate(only32, false, false, 4_096L)))
+    }
 }

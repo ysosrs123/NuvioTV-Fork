@@ -23,6 +23,21 @@ class ForkUpdatePreferencesTest {
             assertEquals(snapshot, p)
         }
     }
+    @Test fun `optimized installs stay on for an updated box and start off on a fresh install`() {
+        val optimize = booleanPreferencesKey("optimize_during_install")
+        val updated = mutablePreferencesOf()
+        UpdatePreferences.migrateOptimizeDefault(updated, updatedInstall = true)
+        assertEquals(true, updated[optimize])
+        val fresh = mutablePreferencesOf()
+        UpdatePreferences.migrateOptimizeDefault(fresh, updatedInstall = false)
+        assertNull(fresh[optimize])
+        // A fresh install that later updates keeps official's default: the step runs once.
+        UpdatePreferences.migrateOptimizeDefault(fresh, updatedInstall = true)
+        assertNull(fresh[optimize])
+        val turnedOff = mutablePreferencesOf(optimize to false)
+        UpdatePreferences.migrateOptimizeDefault(turnedOff, updatedInstall = true)
+        assertEquals(false, turnedOff[optimize])
+    }
     @Test fun `skip applies to one rebuild while old tag skips and forced checks still work`() {
         assertFalse(UpdateBannerPolicy.shouldShow(true, false, true, "tag#1374", "tag", "tag#1374"))
         assertTrue(UpdateBannerPolicy.shouldShow(true, false, true, "tag#1374", "tag", "tag#1375"))
