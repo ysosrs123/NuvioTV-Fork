@@ -7,6 +7,9 @@
     <string name="atmosphere_mode_off">Uit</string>
     <string name="atmosphere_mode_special_days">Op speciale dagen</string>
     <string name="atmosphere_mode_always">Altijd</string>
+    <string name="atmosphere_theme_label">Thema</string>
+    <string name="atmosphere_value_always">Altijd, %1$s</string>
+    <string name="atmosphere_tile_special_days_hint">OK kiest één thema voor elke dag</string>
     <string name="atmosphere_group_special_days">Speciale dagen</string>
     <string name="atmosphere_group_any_time">Op elk moment</string>
 
@@ -69,4 +72,8 @@
     <string name="atmosphere_about_sakura">Kersenbloesemblaadjes en een zacht roze beeld</string>
     <string name="atmosphere_about_neon">Stadslichten, lichte regen en een paars beeld</string>
     <string name="atmosphere_try_hint">Houd OK ingedrukt om het %1$d seconden op Home te proberen</string>
+    <string name="atmosphere_quiet_small_device">Bewegende effecten staan uit: dit apparaat is er te zwak voor</string>
+    <string name="atmosphere_quiet_animations_off">Bewegende effecten staan uit omdat animaties op dit apparaat zijn uitgeschakeld</string>
+    <string name="atmosphere_quiet_hot">Bewegende effecten rusten zolang dit apparaat warm is</string>
+    <string name="atmosphere_quiet_slow_frames">Gepauzeerd op Home na trage beelden op dit apparaat, terug zodra Arc opnieuw start</string>
 </resources>

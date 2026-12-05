@@ -242,7 +242,7 @@
     <string name="playback_loading_overlay_sub">Rodyti įkėlimo ekraną, kol pasirodys pirmas vaizdo kadras.</string>
     <string name="playback_pause_overlay">Pristabdymo perdanga</string>
     <string name="playback_pause_overlay_sub">Rodyti informacijos perdangą po 5 sekundžių pauzės.</string>
-    <string name="playback_show_clock_sub">Rodyti esamą ir pabaigos laiką, kol valdikliai matomi.</string>
+    <string name="playback_show_clock_sub">Rodyti esamą ir pabaigos laiką, kol valdikliai matomi, ir laikrodį pristabdymo ekrane.</string>
     <string name="playback_osd_clock">OSD ekraninis laikrodis</string>
     <string name="playback_skip_intro">Praleisti Intro</string>
     <string name="playback_skip_intro_sub">Naudoti „introdb.app“ įžangų ir santraukų aptikimui.</string>
@@ -993,6 +993,15 @@
     <string name="watchlist_removed">Pašalinta iš žiūrėjimo sąrašo</string>
     <string name="playback_player_auto">Automatiškai (Geriausia turiniui)</string>
 
+    <string name="sub_show_only_preferred_languages_needs_language">Pirmiausia pasirinkite pageidaujamą arba antrinę subtitrų kalbą</string>
+    <string name="debrid_format_server_results">Naudoti medijos serveriams</string>
+    <string name="debrid_format_server_results_description">Rodyti medijos serverių rezultatus su šiais šablonais, o ne su įprastomis jų detalėmis.</string>
+    <string name="subtitle_no_subtitles_found">Subtitrų nerasta</string>
+    <string name="update_optimized_install_title">Programa užsidaro šio naujinimo metu</string>
+    <string name="update_optimized_install_message">Kai įjungtas optimizuotas diegimas, programa užsidaro, kol Android įdiegia ir optimizuoja naujinimą, ir jos negalima atidaryti, kol tai nesibaigia. Tai gali užtrukti apie minutę. Tai normalu: palaukite, tada vėl atidarykite programą.</string>
+    <string name="update_optimized_install_message_reopens">Kai įjungtas optimizuotas diegimas, programa užsidaro, kol Android įdiegia ir optimizuoja naujinimą, ir jos negalima atidaryti, kol tai nesibaigia. Tai gali užtrukti apie minutę. Tai normalu: programa pati atsidaro iš naujo, kai viskas baigiama.</string>
+    <string name="update_use_system_installer">Naudoti Android diegimo programą be optimizavimo</string>
+    <string name="web_debrid_preset_detailed">Išsami išankstinė parinktis</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="one">Liko %d</item>
@@ -1510,7 +1519,7 @@
     <string name="playback_afr_closed">Uždaryta</string>
     <string name="audio_tunneled_sub_prefer_app">Negalima naudoti, kai nustatyme „Dekoderio prioritetas“ pasirinkta „Teikti pirmenybę programos dekoderiams“</string>
     <string name="audio_use_system_passthrough">Sistemos passthrough</string>
-    <string name="audio_use_system_passthrough_sub">TrueHD ir DTS-HD į imtuvą siunčia per „Android“ (sistemos kelias), o ne per „Nuvio Arc“ (IEC kelias). Priklausomai nuo įrenginio ir garso sąrankos, tai gali apriboti DTS-HD ir DTS:X iki standartinio DTS arba palikti juos be garso. Naudokite tik tada, jei nenuostolingi formatai skleidžia triukšmą, išsiskiria su vaizdu arba nėra garso.</string>
+    <string name="audio_use_system_passthrough_sub">TrueHD, DTS-HD ir DTS į imtuvą siunčia per „Android“ (sistemos kelias), o ne per „Nuvio Arc“ (IEC kelias). Priklausomai nuo įrenginio ir garso sąrankos, tai gali apriboti DTS-HD ir DTS:X iki standartinio DTS arba palikti juos be garso. Naudokite tik tada, jei nenuostolingi formatai skleidžia triukšmą, išsiskiria su vaizdu arba nėra garso.</string>
     <string name="audio_dtshd_tv_passthrough">DTS-HD ir DTS:X passthrough</string>
     <string name="audio_dtshd_tv_passthrough_sub">Pasirinkite TV passthrough, jei garso juosta rodo paprastą DTS arba DTS-HD ar DTS:X filmuose nieko negroja.</string>
     <string name="audio_dtshd_tv_passthrough_standard">Standartinis</string>
@@ -1528,7 +1537,7 @@
     <string name="audio_surround_mode_manual">Rankinis</string>
     <string name="audio_surround_mode_manual_desc">Kiekvienam formatui pasirinkite, ar jūsų garso sistema gali jį dekoduoti. Naudokite, kai automatinė ataskaita klaidinga.</string>
     <string name="audio_surround_tv_arc_soundbar">Garsas eina per televizorių į garso juostą (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Automatinis siunčia formatus, kurių garso juosta nepriima, kaip Dolby Digital 5.1, o kitą dekoduotą garsą kaip stereo. Dolby Digital ir Dolby Digital Plus perduodami tiesiogiai, nepakeisti.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Formatus, kurių garso juosta nepriima, siunčia kaip Dolby Digital 5.1, o kitą dekoduotą garsą kaip stereo. Dolby Digital ir Dolby Digital Plus perduodami tiesiogiai, nepakeisti.</string>
     <string name="audio_surround_allow_ac3">Imtuvas palaiko Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">Išjungus AC-3 dekoduojamas į PCM programoje. Išjunkite tik jei imtuvas ar televizorius negali dekoduoti AC-3.</string>
     <string name="audio_surround_allow_eac3">Imtuvas palaiko Dolby Digital Plus (E-AC-3)</string>
@@ -1651,7 +1660,7 @@
     <string name="debrid_resolve_first_description">Pirmiausia klausiama dėl torrentų, kuriuose nenurodyta paslauga. Rezultatai, kuriuose nurodyta Torbox, Premiumize, Real-Debrid ar AllDebrid, visada naudoja tą paslaugą.</string>
     <string name="debrid_stream_release_groups_preferred">Pageidaujamos leidimo grupės</string>
     <string name="settings_stream_badges_in_player_title">Rodyti grotuve</string>
-    <string name="settings_stream_badges_in_player_description">Po grotuvo pavadinimu rodyti grojamo vaizdo ir garso ženklelius. Naudojami Arc ženkleliai arba jūsų ženklelių paketas, jei jis atitinka paprastą tekstą, pvz., 2160p ar Atmos.</string>
+    <string name="settings_stream_badges_in_player_description">Rodyti ženklelius grotuve: po pavadinimu tam, kas groja, ir prie šaltinių, į kuriuos gali perjungti. Po pavadinimu Arc naudoja savo ženklelius arba tavo ženklelių paketą, jei jis atitinka paprastą tekstą, pvz., 2160p ar Atmos.</string>
     <string name="settings_stream_player_badges_title">Grotuvo ženkleliai</string>
     <string name="settings_stream_player_badges_same">Kaip srautų ženkleliai</string>
     <string name="trakt_watch_progress_source_mdblist">MDBList</string>
@@ -3496,6 +3505,7 @@
     <string name="format_check_note_hdr10_plus">Jūsų nustatymai pašalina HDR10+ duomenis.</string>
     <string name="playback_release_decoder_on_background_sub">Atlaisvina vaizdo dekoderį, kai Nuvio Arc pereina į foną. Įjunkite, jei grįžus į programą atkūrimas nutrūksta su dekoderio klaida. Grįžus grotuvas įkeliamas iš naujo, taip pat ir po ekrano užsklandos</string>
     <string name="player_dts_hd_decoding_notice">Nenuostolinga DTS-HD išvestis nustojo veikti, todėl „Nuvio Arc“ pats dekoduoja šio turinio garsą.</string>
+    <string name="player_sound_return_notice">Garsas nustojo veikti, todėl Nuvio Arc jį grąžina ir šiam pavadinimui dekoduoja pats.</string>
     <string name="addon_health_debrid">Debrid</string>
     <string name="addon_health_metadata">Metaduomenys</string>
     <string name="addon_health_ok">Gerai</string>

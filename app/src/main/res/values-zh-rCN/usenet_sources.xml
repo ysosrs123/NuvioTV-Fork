@@ -197,4 +197,6 @@
     <string name="usenet_stats_sessions">会话</string>
     <string name="usenet_stats_sessions_failed">%1$d (%2$d 个打开失败)</string>
     <string name="usenet_sources_unreadable">无法在本设备上读取您保存的 Usenet 提供商和索引器。请重新输入。</string>
+    <string name="usenet_stream_formatter">使用 Debrid 格式</string>
+    <string name="usenet_stream_formatter_description">与 Debrid 来源一样，使用“已连接的服务”→“格式设置”中的模板显示每个结果，而不是其常规详情。</string>
 </resources>

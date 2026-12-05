@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_trailer_continue_from_home">হোমের ট্রেলার চালিয়ে যান</string>
+    <string name="layout_trailer_continue_from_home_sub">হোমে চলা ট্রেলার সেই টাইটেলের বিবরণ পেজ খুললে চলতে থাকে।</string>
+</resources>

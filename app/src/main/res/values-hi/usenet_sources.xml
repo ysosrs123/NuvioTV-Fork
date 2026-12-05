@@ -202,4 +202,6 @@
     <string name="usenet_stats_sessions">सेशन</string>
     <string name="usenet_stats_sessions_failed">%1$d (%2$d खुल नहीं सके)</string>
     <string name="usenet_sources_unreadable">आपके सेव किए Usenet प्रोवाइडर और इंडेक्सर इस डिवाइस पर पढ़े नहीं जा सके। उन्हें फिर से डालें।</string>
+    <string name="usenet_stream_formatter">Debrid फ़ॉर्मेटिंग इस्तेमाल करें</string>
+    <string name="usenet_stream_formatter_description">हर नतीजे को उसके सामान्य विवरण की जगह कनेक्टेड सेवाएं → फ़ॉर्मेटिंग के टेम्पलेट के साथ दिखाएं, जैसे Debrid स्रोतों में होता है।</string>
 </resources>

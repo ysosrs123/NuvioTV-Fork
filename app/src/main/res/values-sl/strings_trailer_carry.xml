@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_trailer_continue_from_home">Nadaljuj napovednike z Domov</string>
+    <string name="layout_trailer_continue_from_home_sub">Napovednik, ki se predvaja na Domov, se nadaljuje, ko odprete stran s podrobnostmi tega naslova.</string>
+</resources>

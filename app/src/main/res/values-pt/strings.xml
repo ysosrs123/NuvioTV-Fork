@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+    <string name="sub_show_only_preferred_languages_needs_language">Escolha primeiro um idioma de legendas preferido ou secundário</string>
+    <string name="debrid_format_server_results">Usar para servidores multimédia</string>
+    <string name="debrid_format_server_results_description">Mostrar os resultados dos servidores multimédia com estes modelos em vez dos detalhes habituais.</string>
+    <string name="subtitle_no_subtitles_found">Nenhuma legenda encontrada</string>
+    <string name="update_optimized_install_title">A aplicação fecha durante esta atualização</string>
+    <string name="update_optimized_install_message">Com as instalações otimizadas ativas, a aplicação fecha enquanto o Android instala e otimiza a atualização, e não é possível abri-la até isso terminar. Pode demorar cerca de um minuto. É normal: aguarde e volte a abrir a aplicação.</string>
+    <string name="update_optimized_install_message_reopens">Com as instalações otimizadas ativas, a aplicação fecha enquanto o Android instala e otimiza a atualização, e não é possível abri-la até isso terminar. Pode demorar cerca de um minuto. É normal: a aplicação reabre automaticamente quando terminar.</string>
+    <string name="update_use_system_installer">Usar o instalador do Android sem otimização</string>
+    <string name="web_debrid_preset_detailed">Predefinição detalhada</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="one">Falta %d</item>
@@ -107,7 +116,7 @@
     <string name="playback_afr_closed">Fechado</string>
     <string name="audio_tunneled_sub_prefer_app">Indisponível enquanto Prioridade do descodificador estiver em Preferir descodificadores da app</string>
     <string name="audio_use_system_passthrough">Passthrough do sistema</string>
-    <string name="audio_use_system_passthrough_sub">Envia TrueHD e DTS-HD para o recetor através do Android (via do sistema) em vez do Nuvio Arc (via IEC). Dependendo do dispositivo e da configuração de áudio, isto pode limitar DTS-HD e DTS:X a DTS padrão ou deixá-los sem som. Utiliza apenas se os formatos sem perdas produzirem ruído, desvio ou nenhum áudio.</string>
+    <string name="audio_use_system_passthrough_sub">Envia TrueHD, DTS-HD e DTS para o recetor através do Android (via do sistema) em vez do Nuvio Arc (via IEC). Dependendo do dispositivo e da configuração de áudio, isto pode limitar DTS-HD e DTS:X a DTS padrão ou deixá-los sem som. Utiliza apenas se os formatos sem perdas produzirem ruído, desvio ou nenhum áudio.</string>
     <string name="audio_dtshd_tv_passthrough">Passthrough de DTS-HD e DTS:X</string>
     <string name="audio_dtshd_tv_passthrough_sub">Escolha Passthrough pela TV se a sua soundbar mostrar DTS simples ou não reproduzir nada em filmes DTS-HD ou DTS:X.</string>
     <string name="audio_dtshd_tv_passthrough_standard">Padrão</string>
@@ -125,7 +134,7 @@
     <string name="audio_surround_mode_manual">Manual</string>
     <string name="audio_surround_mode_manual_desc">Escolhe, formato a formato, se o teu sistema de áudio o consegue descodificar. Utiliza quando a indicação automática está errada.</string>
     <string name="audio_surround_tv_arc_soundbar">O som passa pela TV até uma barra de som (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Auto envia em Dolby Digital 5.1 os formatos que a barra de som não aceita e o resto do som descodificado em estéreo. Dolby Digital e Dolby Digital Plus são enviados em passthrough, sem alterações.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Envia em Dolby Digital 5.1 os formatos que a barra de som não aceita e o resto do som descodificado em estéreo. Dolby Digital e Dolby Digital Plus são enviados em passthrough, sem alterações.</string>
     <string name="audio_surround_allow_ac3">Recetor compatível com Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">Desligado descodifica AC-3 para PCM na app. Desliga apenas se o teu recetor ou a TV não descodificar AC-3.</string>
     <string name="audio_surround_allow_eac3">Recetor compatível com Dolby Digital Plus (E-AC-3)</string>
@@ -257,7 +266,7 @@
     <string name="debrid_resolve_first_description">Consultado primeiro para torrents que não indicam um serviço. Os resultados que indicam Torbox, Premiumize, Real-Debrid ou AllDebrid usam sempre esse serviço.</string>
     <string name="debrid_stream_release_groups_preferred">Release groups preferidos</string>
     <string name="settings_stream_badges_in_player_title">Mostrar no leitor</string>
-    <string name="settings_stream_badges_in_player_description">Mostra emblemas do vídeo e do áudio em reprodução por baixo do título no leitor. Usa os emblemas da Arc, ou o teu pacote de emblemas se corresponder a texto simples, como 2160p ou Atmos.</string>
+    <string name="settings_stream_badges_in_player_description">Mostra emblemas no leitor: sob o título para o que está a reproduzir e nas fontes para as quais podes mudar. Sob o título o Arc usa os seus próprios emblemas, ou o teu pacote de emblemas se corresponder a texto simples, como 2160p ou Atmos.</string>
     <string name="settings_stream_player_badges_title">Emblemas do leitor</string>
     <string name="settings_stream_player_badges_description">Escolhe o pacote de emblemas que o leitor usa.</string>
     <string name="settings_stream_player_badges_same">Igual aos emblemas de stream</string>
@@ -992,6 +1001,7 @@
     <string name="layout_hero_description_auto_scroll">Deslocar descrições automaticamente</string>
     <string name="layout_hero_description_auto_scroll_sub">Desloca lentamente as descrições longas no ecrã inicial em vez de as cortar.</string>
     <string name="player_dts_hd_decoding_notice">A saída DTS-HD sem perdas deixou de funcionar, por isso o Nuvio Arc está a descodificar ele próprio o áudio deste título.</string>
+    <string name="player_sound_return_notice">O som deixou de funcionar, por isso o Nuvio Arc está a recuperá-lo e a descodificá-lo sozinho para este título.</string>
     <string name="addon_health_debrid">Debrid</string>
     <string name="addon_health_metadata">Metadados</string>
     <string name="addon_health_ok">OK</string>

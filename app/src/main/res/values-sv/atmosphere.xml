@@ -7,6 +7,9 @@
     <string name="atmosphere_mode_off">Av</string>
     <string name="atmosphere_mode_special_days">På särskilda dagar</string>
     <string name="atmosphere_mode_always">Alltid</string>
+    <string name="atmosphere_theme_label">Tema</string>
+    <string name="atmosphere_value_always">Alltid, %1$s</string>
+    <string name="atmosphere_tile_special_days_hint">OK väljer ett tema för alla dagar</string>
     <string name="atmosphere_group_special_days">Särskilda dagar</string>
     <string name="atmosphere_group_any_time">När som helst</string>
 
@@ -69,4 +72,8 @@
     <string name="atmosphere_about_sakura">Körsbärsblom och en mjuk rosa bild</string>
     <string name="atmosphere_about_neon">Stadsljus, lätt regn och en violett bild</string>
     <string name="atmosphere_try_hint">Håll in OK för att prova det på Hem i %1$d sekunder</string>
+    <string name="atmosphere_quiet_small_device">Rörliga effekter är avstängda: den här enheten räcker inte till för dem</string>
+    <string name="atmosphere_quiet_animations_off">Rörliga effekter är avstängda eftersom animationer är avstängda på den här enheten</string>
+    <string name="atmosphere_quiet_hot">Rörliga effekter vilar medan den här enheten är varm</string>
+    <string name="atmosphere_quiet_slow_frames">Pausad på Hem efter långsamma bildrutor på den här enheten, tillbaka när Arc startar om</string>
 </resources>

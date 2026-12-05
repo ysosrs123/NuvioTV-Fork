@@ -7,6 +7,9 @@
     <string name="atmosphere_mode_off">Išjungta</string>
     <string name="atmosphere_mode_special_days">Ypatingomis dienomis</string>
     <string name="atmosphere_mode_always">Visada</string>
+    <string name="atmosphere_theme_label">Motyvas</string>
+    <string name="atmosphere_value_always">Visada, %1$s</string>
+    <string name="atmosphere_tile_special_days_hint">OK parenka vieną motyvą kiekvienai dienai</string>
     <string name="atmosphere_group_special_days">Ypatingos dienos</string>
     <string name="atmosphere_group_any_time">Bet kada</string>
 
@@ -69,4 +72,8 @@
     <string name="atmosphere_about_sakura">Vyšnių žiedlapiai ir švelniai rožinis vaizdas</string>
     <string name="atmosphere_about_neon">Miesto šviesos, lengvas lietus ir violetinis vaizdas</string>
     <string name="atmosphere_try_hint">Palaikykite nuspaudę OK, kad išbandytumėte ekrane Pagrindinis %1$d s</string>
+    <string name="atmosphere_quiet_small_device">Judantys efektai išjungti: šis įrenginys jiems per silpnas</string>
+    <string name="atmosphere_quiet_animations_off">Judantys efektai išjungti, nes šiame įrenginyje išjungtos animacijos</string>
+    <string name="atmosphere_quiet_hot">Judantys efektai ilsisi, kol šis įrenginys karštas</string>
+    <string name="atmosphere_quiet_slow_frames">Pristabdyta ekrane Pagrindinis po lėtų kadrų šiame įrenginyje, grįš paleidus Arc iš naujo</string>
 </resources>

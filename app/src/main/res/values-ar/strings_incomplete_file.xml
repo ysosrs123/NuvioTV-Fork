@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_incomplete_title">نسخة المزوّد من هذا الملف غير مكتملة</string>
+    <string name="player_error_card_incomplete">لدى المزوّد %1$s فقط من هذا الملف، والتشغيل يحتاج إلى جزء غير موجود. المشكلة من المزوّد وليست من Arc. اختر مصدرًا آخر.</string>
+</resources>

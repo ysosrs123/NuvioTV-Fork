@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_incomplete_title">De kopie van dit bestand bij de aanbieder is onvolledig</string>
+    <string name="player_error_card_incomplete">De aanbieder heeft maar %1$s van dit bestand, en voor het afspelen is een deel nodig dat ontbreekt. Dit ligt aan de aanbieder, niet aan Arc. Kies een andere bron.</string>
+</resources>

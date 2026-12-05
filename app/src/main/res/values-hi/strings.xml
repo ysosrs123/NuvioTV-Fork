@@ -251,7 +251,7 @@
     <string name="playback_loading_overlay_sub">पहला वीडियो फ्रेम आने तक लोडिंग स्क्रीन दिखाएँ।</string>
     <string name="playback_pause_overlay">पॉज़ ओवरले</string>
     <string name="playback_pause_overlay_sub">पॉज़ होने पर 5 सेकंड बाद डिटेल्स ओवरले दिखाएँ।</string>
-    <string name="playback_show_clock_sub">कंट्रोल दिखने पर वर्तमान समय और समाप्ति समय दिखाएँ।</string>
+    <string name="playback_show_clock_sub">कंट्रोल दिखने पर वर्तमान समय और समाप्ति समय दिखाएँ, और पॉज़ स्क्रीन पर घड़ी।</string>
     <string name="playback_osd_clock">OSD घड़ी</string>
     <string name="playback_skip_intro">इंट्रो स्किप करें</string>
     <string name="playback_skip_intro_sub">इंट्रो और रिकैप पहचानने के लिए introdb.app का उपयोग करें।</string>
@@ -1000,6 +1000,15 @@
     <string name="playback_player_auto">ऑटो (सामग्री के लिए सर्वश्रेष्ठ)</string>
     <string name="playback_player_auto_desc">ExoPlayer मूवीज़ और टीवी शोज़ के लिए · MPV एनीमे के लिए</string>
 
+    <string name="sub_show_only_preferred_languages_needs_language">पहले पसंदीदा या दूसरी सबटाइटल भाषा चुनें</string>
+    <string name="debrid_format_server_results">मीडिया सर्वर के लिए उपयोग करें</string>
+    <string name="debrid_format_server_results_description">मीडिया सर्वर के नतीजे उनके सामान्य विवरण की जगह इन टेम्पलेट के साथ दिखाएं।</string>
+    <string name="subtitle_no_subtitles_found">कोई सबटाइटल नहीं मिला</string>
+    <string name="update_optimized_install_title">इस अपडेट के दौरान ऐप बंद हो जाता है</string>
+    <string name="update_optimized_install_message">ऑप्टिमाइज़्ड इंस्टॉल चालू होने पर, Android अपडेट को इंस्टॉल और ऑप्टिमाइज़ करते समय ऐप बंद हो जाता है और यह पूरा होने तक खोला नहीं जा सकता। इसमें लगभग एक मिनट लग सकता है। यह सामान्य है: प्रतीक्षा करें, फिर ऐप दोबारा खोलें।</string>
+    <string name="update_optimized_install_message_reopens">ऑप्टिमाइज़्ड इंस्टॉल चालू होने पर, Android अपडेट को इंस्टॉल और ऑप्टिमाइज़ करते समय ऐप बंद हो जाता है और यह पूरा होने तक खोला नहीं जा सकता। इसमें लगभग एक मिनट लग सकता है। यह सामान्य है: पूरा होने पर ऐप अपने आप दोबारा खुल जाता है।</string>
+    <string name="update_use_system_installer">ऑप्टिमाइज़ेशन के बिना Android इंस्टॉलर इस्तेमाल करें</string>
+    <string name="web_debrid_preset_detailed">विस्तृत प्रीसेट</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="one">%d बाकी</item>
@@ -1104,7 +1113,7 @@
     <string name="playback_afr_closed">बंद</string>
     <string name="audio_tunneled_sub_prefer_app">जब \"डिकोडर प्राथमिकता\" \"ऐप डिकोडर को प्राथमिकता दें\" पर सेट हो, तब उपलब्ध नहीं</string>
     <string name="audio_use_system_passthrough">सिस्टम पासथ्रू</string>
-    <string name="audio_use_system_passthrough_sub">TrueHD और DTS-HD को Nuvio Arc (IEC पाथ) की जगह Android (सिस्टम पाथ) से रिसीवर को भेजता है। आपके डिवाइस और ऑडियो सेटअप के अनुसार, इससे DTS-HD और DTS:X मानक DTS तक सीमित हो सकते हैं या उनकी आवाज़ बिल्कुल बंद हो सकती है। इसे केवल तभी इस्तेमाल करें जब लॉसलेस फ़ॉर्मेट में शोर, ड्रिफ़्ट या आवाज़ न आने की समस्या हो।</string>
+    <string name="audio_use_system_passthrough_sub">TrueHD, DTS-HD और DTS को Nuvio Arc (IEC पाथ) की जगह Android (सिस्टम पाथ) से रिसीवर को भेजता है। आपके डिवाइस और ऑडियो सेटअप के अनुसार, इससे DTS-HD और DTS:X मानक DTS तक सीमित हो सकते हैं या उनकी आवाज़ बिल्कुल बंद हो सकती है। इसे केवल तभी इस्तेमाल करें जब लॉसलेस फ़ॉर्मेट में शोर, ड्रिफ़्ट या आवाज़ न आने की समस्या हो।</string>
     <string name="audio_dtshd_tv_passthrough">DTS-HD और DTS:X पासथ्रू</string>
     <string name="audio_dtshd_tv_passthrough_sub">अगर आपका साउंडबार सादा DTS दिखाता है या DTS-HD या DTS:X फ़िल्मों पर कुछ नहीं चलाता, तो TV पासथ्रू चुनें।</string>
     <string name="audio_dtshd_tv_passthrough_standard">मानक</string>
@@ -1122,7 +1131,7 @@
     <string name="audio_surround_mode_manual">मैनुअल</string>
     <string name="audio_surround_mode_manual_desc">हर फ़ॉर्मेट के लिए चुनें कि आपका ऑडियो सिस्टम उसे डिकोड कर सकता है या नहीं। ऑटोमैटिक रिपोर्ट गलत हो तो इसे इस्तेमाल करें।</string>
     <string name="audio_surround_tv_arc_soundbar">ऑडियो टीवी से होकर साउंडबार तक जाता है (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">ऑटो उन फ़ॉर्मेट को Dolby Digital 5.1 में भेजता है जिन्हें साउंडबार नहीं ले सकता, और बाकी डिकोड किए गए ऑडियो को स्टीरियो में। Dolby Digital और Dolby Digital Plus बिना बदलाव के पासथ्रू होते हैं।</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">उन फ़ॉर्मेट को Dolby Digital 5.1 में भेजता है जिन्हें साउंडबार नहीं ले सकता, और बाकी डिकोड किए गए ऑडियो को स्टीरियो में। Dolby Digital और Dolby Digital Plus बिना बदलाव के पासथ्रू होते हैं।</string>
     <string name="audio_surround_allow_ac3">Dolby Digital (AC-3) सक्षम रिसीवर</string>
     <string name="audio_surround_allow_ac3_sub">बंद होने पर AC-3 ऐप में PCM में डिकोड होता है। तभी बंद करें जब आपका रिसीवर या टीवी AC-3 डिकोड न कर सके।</string>
     <string name="audio_surround_allow_eac3">Dolby Digital Plus (E-AC-3) सक्षम रिसीवर</string>
@@ -1258,7 +1267,7 @@
     <string name="debrid_resolve_first_description">जिन टॉरेंट में कोई सेवा नहीं बताई गई, उनके लिए सबसे पहले इससे पूछा जाता है। जिन नतीजों में Torbox, Premiumize, Real-Debrid या AllDebrid बताया गया है, वे हमेशा उसी सेवा का उपयोग करते हैं।</string>
     <string name="debrid_stream_release_groups_preferred">पसंदीदा रिलीज़ ग्रुप</string>
     <string name="settings_stream_badges_in_player_title">प्लेयर में दिखाएँ</string>
-    <string name="settings_stream_badges_in_player_description">चल रहे वीडियो और ऑडियो के बैज प्लेयर टाइटल के नीचे दिखाएँ। Arc के अपने बैज इस्तेमाल होते हैं, या आपका बैज पैक, अगर वह सादे टेक्स्ट से मेल खाता है, जैसे 2160p या Atmos।</string>
+    <string name="settings_stream_badges_in_player_description">प्लेयर में बैज दिखाएँ: जो चल रहा है उसके लिए शीर्षक के नीचे, और उन स्रोतों पर जिन पर आप बदल सकते हैं। शीर्षक के नीचे Arc अपने बैज इस्तेमाल करता है, या आपका बैज पैक अगर वह 2160p या Atmos जैसे सादे टेक्स्ट से मेल खाता है।</string>
     <string name="settings_stream_player_badges_title">प्लेयर बैज</string>
     <string name="settings_stream_player_badges_description">वह बैज पैक चुनें जिसे प्लेयर इस्तेमाल करे।</string>
     <string name="settings_stream_player_badges_same">स्ट्रीम बैज जैसा ही</string>
@@ -2000,6 +2009,7 @@
     <string name="web_subtitle_font_error">यह फ़ॉन्ट इंपोर्ट नहीं हो सका। 10 MB से छोटी सही .ttf या .otf फ़ाइल चुनें।</string>
     <string name="web_subtitle_font_connection_error">कनेक्शन में गड़बड़ी</string>
     <string name="player_dts_hd_decoding_notice">लॉसलेस DTS-HD आउटपुट ने काम करना बंद कर दिया, इसलिए Nuvio Arc इस टाइटल की आवाज़ खुद डिकोड कर रहा है।</string>
+    <string name="player_sound_return_notice">आवाज़ काम करना बंद कर गई थी, इसलिए Nuvio Arc उसे वापस ला रहा है और इस शीर्षक के लिए उसे खुद डिकोड कर रहा है।</string>
     <string name="addon_health_debrid">Debrid</string>
     <string name="addon_health_metadata">मेटाडेटा</string>
     <string name="addon_health_ok">ठीक</string>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_trailer_continue_from_home">Pokračovat v upoutávkách z Domů</string>
+    <string name="layout_trailer_continue_from_home_sub">Upoutávka přehrávaná na Domů hraje dál, když otevřete stránku s podrobnostmi daného titulu.</string>
+</resources>

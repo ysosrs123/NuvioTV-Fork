@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_incomplete_title">Kópia tohto súboru u poskytovateľa je neúplná</string>
+    <string name="player_error_card_incomplete">Poskytovateľ má z tohto súboru len %1$s a prehrávanie potrebuje časť, ktorá chýba. Príčina je u poskytovateľa, nie v Arcu. Vyberte iný zdroj.</string>
+</resources>

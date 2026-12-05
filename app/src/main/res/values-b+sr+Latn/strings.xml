@@ -708,7 +708,7 @@
     <string name="playback_loading_overlay_sub">Prikazuj ekran za učitavanje dok se ne pojavi prvi kadar videa.</string>
     <string name="playback_pause_overlay">Preklop pauze</string>
     <string name="playback_pause_overlay_sub">Prikaži preklop sa detaljima nakon 5 sekundi pauziranja.</string>
-    <string name="playback_show_clock_sub">Prikaži trenutno vreme i vreme završetka dok su kontrole vidljive.</string>
+    <string name="playback_show_clock_sub">Prikaži trenutno vreme i vreme završetka dok su kontrole vidljive, i sat na ekranu pauze.</string>
     <string name="playback_osd_clock">OSD Sat</string>
     <string name="playback_skip_intro">Preskoči uvod</string>
     <string name="playback_skip_intro_sub">Koristi introdb.app za detekciju uvodnih špica i rezimea.</string>
@@ -3181,6 +3181,15 @@
     <string name="stream_test_video_bitrate">Prosečni video bitrejt: %1$s</string>
     <string name="stream_test_error_connection">Povezivanje nije uspelo. Veza poslednje puštenog strima je možda istekla ili je nedostupna. Pustite video ponovo i pokušajte opet.</string>
 
+    <string name="sub_show_only_preferred_languages_needs_language">Prvo izaberite željeni ili sekundarni jezik titlova</string>
+    <string name="debrid_format_server_results">Koristi za medijske servere</string>
+    <string name="debrid_format_server_results_description">Prikaži rezultate medijskih servera pomoću ovih šablona umesto uobičajenih detalja.</string>
+    <string name="subtitle_no_subtitles_found">Titlovi nisu pronađeni</string>
+    <string name="update_optimized_install_title">Aplikacija se zatvara tokom ovog ažuriranja</string>
+    <string name="update_optimized_install_message">Kada je optimizovana instalacija uključena, aplikacija se zatvara dok Android instalira i optimizuje ažuriranje i ne može da se otvori dok se to ne završi. To može potrajati oko minut. To je normalno: sačekajte, pa ponovo otvorite aplikaciju.</string>
+    <string name="update_optimized_install_message_reopens">Kada je optimizovana instalacija uključena, aplikacija se zatvara dok Android instalira i optimizuje ažuriranje i ne može da se otvori dok se to ne završi. To može potrajati oko minut. To je normalno: aplikacija se sama ponovo otvara kada se završi.</string>
+    <string name="update_use_system_installer">Koristi Android instalater bez optimizacije</string>
+    <string name="web_debrid_preset_detailed">Detaljna prethodna postavka</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="one">Još %d</item>
@@ -3285,7 +3294,7 @@
     <string name="playback_afr_closed">Zatvoreno</string>
     <string name="audio_tunneled_sub_prefer_app">Nije dostupno dok je Prioritet dekodera podešen na Daj prednost dekoderima aplikacije</string>
     <string name="audio_use_system_passthrough">Sistemski passthrough</string>
-    <string name="audio_use_system_passthrough_sub">Šalje TrueHD i DTS-HD prijemniku preko Android-a (sistemska putanja) umesto preko Nuvio Arc (IEC putanja). U zavisnosti od uređaja i audio podešavanja, ovo može da ograniči DTS-HD i DTS:X na standardni DTS ili da ih ostavi bez zvuka. Koristite samo ako formati bez gubitaka daju šum, gube sinhronizaciju ili nemaju zvuk.</string>
+    <string name="audio_use_system_passthrough_sub">Šalje TrueHD, DTS-HD i DTS prijemniku preko Android-a (sistemska putanja) umesto preko Nuvio Arc (IEC putanja). U zavisnosti od uređaja i audio podešavanja, ovo može da ograniči DTS-HD i DTS:X na standardni DTS ili da ih ostavi bez zvuka. Koristite samo ako formati bez gubitaka daju šum, gube sinhronizaciju ili nemaju zvuk.</string>
     <string name="audio_dtshd_tv_passthrough">DTS-HD i DTS:X passthrough</string>
     <string name="audio_dtshd_tv_passthrough_sub">Izaberite TV passthrough ako zvučna traka prikazuje običan DTS ili ne pušta ništa na DTS-HD ili DTS:X filmovima.</string>
     <string name="audio_dtshd_tv_passthrough_standard">Standardno</string>
@@ -3303,7 +3312,7 @@
     <string name="audio_surround_mode_manual">Ručno</string>
     <string name="audio_surround_mode_manual_desc">Izaberite za svaki format da li ga vaš audio sistem dekodira. Koristite kada je automatski izveštaj pogrešan.</string>
     <string name="audio_surround_tv_arc_soundbar">Zvuk ide preko TV-a do zvučne trake (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Automatski šalje kao Dolby Digital 5.1 formate koje zvučna traka ne podržava, a ostali dekodirani zvuk kao stereo. Dolby Digital i Dolby Digital Plus prosleđuju se nepromenjeni.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Šalje kao Dolby Digital 5.1 formate koje zvučna traka ne podržava, a ostali dekodirani zvuk kao stereo. Dolby Digital i Dolby Digital Plus prosleđuju se nepromenjeni.</string>
     <string name="audio_surround_allow_ac3">Prijemnik podržava Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">Isključeno dekodira AC-3 u PCM u aplikaciji. Isključite samo ako prijemnik ili TV ne dekodira AC-3.</string>
     <string name="audio_surround_allow_eac3">Prijemnik podržava Dolby Digital Plus (E-AC-3)</string>
@@ -3431,7 +3440,7 @@
     <string name="debrid_resolve_first_description">Prvi se pita za torente koji ne navode servis. Rezultati koji navode Torbox, Premiumize, Real-Debrid ili AllDebrid uvek koriste taj servis.</string>
     <string name="debrid_stream_release_groups_preferred">Željene grupe izdanja</string>
     <string name="settings_stream_badges_in_player_title">Prikaži u plejeru</string>
-    <string name="settings_stream_badges_in_player_description">Prikazuje značke za video i zvuk koji se puštaju ispod naslova u plejeru. Koristi Arc značke ili vaš paket znački ako se poklapa sa običnim tekstom, kao 2160p ili Atmos.</string>
+    <string name="settings_stream_badges_in_player_description">Prikazuje oznake u plejeru: ispod naslova za ono što se reprodukuje i na izvorima na koje možeš da pređeš. Ispod naslova Arc koristi svoje oznake ili tvoj paket oznaka ako odgovara običnom tekstu, kao 2160p ili Atmos.</string>
     <string name="settings_stream_player_badges_title">Značke plejera</string>
     <string name="settings_stream_player_badges_description">Izaberite paket znački koji plejer koristi.</string>
     <string name="settings_stream_player_badges_same">Isto kao značke strimova</string>
@@ -4176,6 +4185,7 @@
     <string name="web_subtitle_font_error">Font nije moguće uvesti. Izaberite ispravnu .ttf ili .otf datoteku manju od 10 MB.</string>
     <string name="web_subtitle_font_connection_error">Greška u vezi</string>
     <string name="player_dts_hd_decoding_notice">Izlaz DTS-HD bez gubitaka je prestao da radi, pa Nuvio Arc sam dekodira zvuk ovog naslova.</string>
+    <string name="player_sound_return_notice">Zvuk je prestao da radi, pa ga Nuvio Arc vraća i sam ga dekodira za ovaj naslov.</string>
     <string name="addon_health_debrid">Debrid</string>
     <string name="addon_health_metadata">Metapodaci</string>
     <string name="addon_health_ok">OK</string>

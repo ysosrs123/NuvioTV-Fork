@@ -207,4 +207,6 @@
     <string name="usenet_stats_sessions">Sesije</string>
     <string name="usenet_stats_sessions_failed">%1$d (neuspelo otvaranje: %2$d)</string>
     <string name="usenet_sources_unreadable">Sačuvane Usenet provajdere i indeksere nije moguće pročitati na ovom uređaju. Unesite ih ponovo.</string>
+    <string name="usenet_stream_formatter">Koristi Debrid formatiranje</string>
+    <string name="usenet_stream_formatter_description">Prikaži svaki rezultat pomoću šablona iz Povezane usluge → Formatiranje, kao Debrid izvore, umesto uobičajenih detalja.</string>
 </resources>

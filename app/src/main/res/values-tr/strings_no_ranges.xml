@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_no_ranges_title">Bu kaynak film içinde atlayamıyor</string>
+    <string name="player_error_card_no_ranges">Bu kaynağın sunucusu filmi yalnızca baştan gönderiyor, bu yüzden Arc filmin dizinini okuyamadı. Sorun kaynakta, Arc\'ta değil. Baştan izlemek için yeniden oynat (ileri ve geri sarma çalışmayacak) ya da başka bir kaynak dene.</string>
+</resources>

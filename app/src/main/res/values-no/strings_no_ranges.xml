@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_no_ranges_title">Denne kilden kan ikke hoppe i filmen</string>
+    <string name="player_error_card_no_ranges">Serveren til denne kilden sender bare filmen fra begynnelsen, så Arc kunne ikke lese filmens indeks. Dette skyldes kilden, ikke Arc. Spill den av på nytt for å se fra begynnelsen (spoling virker ikke), eller prøv en annen kilde.</string>
+</resources>

@@ -554,7 +554,7 @@
     <string name="playback_loading_overlay_sub">Lade-Bildschirm anzeigen, bis das erste Videobild erscheint.</string>
     <string name="playback_pause_overlay">Pause-Overlay</string>
     <string name="playback_pause_overlay_sub">Details-Overlay nach 5 Sekunden während der Pause anzeigen.</string>
-    <string name="playback_show_clock_sub">Aktuelle Uhrzeit und Endzeit mit Steuerelementen anzeigen.</string>
+    <string name="playback_show_clock_sub">Aktuelle Uhrzeit und Endzeit mit Steuerelementen sowie die Uhr auf dem Pausenbildschirm anzeigen.</string>
     <string name="playback_osd_clock">HUD-Uhr</string>
     <string name="playback_skip_intro">Intro überspringen</string>
     <string name="playback_skip_intro_sub">introdb.app verwenden, um Intros und Zusammenfassungen zu erkennen.</string>
@@ -2285,6 +2285,15 @@
     <string name="trakt_comments_error_request_failed">Trakt comments request failed</string>
     <string name="trakt_library_error_fetch_list_items">Failed to fetch list items</string>
 
+    <string name="sub_show_only_preferred_languages_needs_language">Wähle zuerst eine bevorzugte oder zweite Untertitelsprache</string>
+    <string name="debrid_format_server_results">Für Medienserver verwenden</string>
+    <string name="debrid_format_server_results_description">Ergebnisse von Medienservern mit diesen Vorlagen statt mit ihren üblichen Details anzeigen.</string>
+    <string name="subtitle_no_subtitles_found">Keine Untertitel gefunden</string>
+    <string name="update_optimized_install_title">Die App wird während dieses Updates geschlossen</string>
+    <string name="update_optimized_install_message">Bei aktivierter optimierter Installation wird die App geschlossen, während Android das Update installiert und optimiert, und lässt sich erst wieder öffnen, wenn das abgeschlossen ist. Das kann etwa eine Minute dauern. Das ist normal: Warte kurz und öffne die App dann erneut.</string>
+    <string name="update_optimized_install_message_reopens">Bei aktivierter optimierter Installation wird die App geschlossen, während Android das Update installiert und optimiert, und lässt sich erst wieder öffnen, wenn das abgeschlossen ist. Das kann etwa eine Minute dauern. Das ist normal: Die App öffnet sich danach von selbst wieder.</string>
+    <string name="update_use_system_installer">Android-Installer ohne Optimierung verwenden</string>
+    <string name="web_debrid_preset_detailed">Detaillierte Vorlage</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="one">Noch %d</item>
@@ -2386,7 +2395,7 @@
     <string name="playback_afr_closed">Geschlossen</string>
     <string name="audio_tunneled_sub_prefer_app">Nicht verfügbar, solange „Decoder-Priorität“ auf „App-Decoder bevorzugen“ steht</string>
     <string name="audio_use_system_passthrough">System-Passthrough</string>
-    <string name="audio_use_system_passthrough_sub">Sendet TrueHD und DTS-HD über Android (Systempfad) statt über Nuvio Arc (IEC-Pfad) an den Receiver. Je nach Gerät und Audio-Setup kann dies DTS-HD und DTS:X auf Standard-DTS begrenzen oder ganz ohne Ton lassen. Nur verwenden, wenn verlustfreie Formate Rauschen, Versatz oder keinen Ton erzeugen.</string>
+    <string name="audio_use_system_passthrough_sub">Sendet TrueHD, DTS-HD und DTS über Android (Systempfad) statt über Nuvio Arc (IEC-Pfad) an den Receiver. Je nach Gerät und Audio-Setup kann dies DTS-HD und DTS:X auf Standard-DTS begrenzen oder ganz ohne Ton lassen. Nur verwenden, wenn verlustfreie Formate Rauschen, Versatz oder keinen Ton erzeugen.</string>
     <string name="audio_dtshd_tv_passthrough">DTS-HD- und DTS:X-Passthrough</string>
     <string name="audio_dtshd_tv_passthrough_sub">TV-Passthrough wählen, wenn die Soundbar nur DTS anzeigt oder bei DTS-HD- oder DTS:X-Filmen nichts abspielt.</string>
     <string name="audio_dtshd_tv_passthrough_standard">Standard</string>
@@ -2404,7 +2413,7 @@
     <string name="audio_surround_mode_manual">Manuell</string>
     <string name="audio_surround_mode_manual_desc">Pro Format festlegen, ob Ihr Audiosystem es decodieren kann. Verwenden, wenn die automatische Meldung falsch ist.</string>
     <string name="audio_surround_tv_arc_soundbar">Ton läuft über den Fernseher zu einer Soundbar (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Auto sendet Formate, die die Soundbar nicht verarbeiten kann, als Dolby Digital 5.1 und anderen decodierten Ton als Stereo. Dolby Digital und Dolby Digital Plus werden unverändert durchgeleitet.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Sendet Formate, die die Soundbar nicht verarbeiten kann, als Dolby Digital 5.1 und anderen decodierten Ton als Stereo. Dolby Digital und Dolby Digital Plus werden unverändert durchgeleitet.</string>
     <string name="audio_surround_allow_ac3">Receiver kann Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">Aus decodiert AC-3 in der App zu PCM. Nur ausschalten, wenn Receiver oder TV AC-3 nicht decodieren kann.</string>
     <string name="audio_surround_allow_eac3">Receiver kann Dolby Digital Plus (E-AC-3)</string>
@@ -2532,7 +2541,7 @@
     <string name="debrid_resolve_first_description">Wird zuerst gefragt bei Torrents ohne Dienstangabe. Ergebnisse, die Torbox, Premiumize, Real-Debrid oder AllDebrid nennen, nutzen immer diesen Dienst.</string>
     <string name="debrid_stream_release_groups_preferred">Bevorzugte Release-Gruppen</string>
     <string name="settings_stream_badges_in_player_title">Im Player anzeigen</string>
-    <string name="settings_stream_badges_in_player_description">Zeigt Badges für das laufende Video und Audio unter dem Titel im Player. Nutzt Arcs eigene Badges oder Ihr Badge-Paket, wenn es zu einfachem Text passt, etwa 2160p oder Atmos.</string>
+    <string name="settings_stream_badges_in_player_description">Zeigt Abzeichen im Player: unter dem Titel für das, was läuft, und bei den Quellen, zu denen du wechseln kannst. Unter dem Titel nutzt Arc eigene Abzeichen oder dein Abzeichenpaket, wenn es zu reinem Text wie 2160p oder Atmos passt.</string>
     <string name="settings_stream_player_badges_title">Player-Badges</string>
     <string name="settings_stream_player_badges_description">Wählen Sie das Badge-Paket für den Player.</string>
     <string name="settings_stream_player_badges_same">Wie Stream-Badges</string>
@@ -3274,6 +3283,7 @@
     <string name="web_subtitle_font_error">Diese Schriftart konnte nicht importiert werden. Wählen Sie eine gültige .ttf- oder .otf-Datei unter 10 MB.</string>
     <string name="web_subtitle_font_connection_error">Verbindungsfehler</string>
     <string name="player_dts_hd_decoding_notice">Die verlustfreie DTS-HD-Ausgabe funktioniert nicht mehr, daher dekodiert Nuvio Arc den Ton dieses Titels selbst.</string>
+    <string name="player_sound_return_notice">Der Ton ist ausgefallen, daher holt Nuvio Arc ihn zurück und dekodiert ihn für diesen Titel selbst.</string>
     <string name="addon_health_debrid">Debrid</string>
     <string name="addon_health_metadata">Metadaten</string>
     <string name="addon_health_ok">OK</string>

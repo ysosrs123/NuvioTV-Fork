@@ -7,6 +7,9 @@
     <string name="atmosphere_mode_off">Dezactivat</string>
     <string name="atmosphere_mode_special_days">În zilele speciale</string>
     <string name="atmosphere_mode_always">Întotdeauna</string>
+    <string name="atmosphere_theme_label">Temă</string>
+    <string name="atmosphere_value_always">Întotdeauna, %1$s</string>
+    <string name="atmosphere_tile_special_days_hint">OK alege o temă pentru fiecare zi</string>
     <string name="atmosphere_group_special_days">Zile speciale</string>
     <string name="atmosphere_group_any_time">Oricând</string>
 
@@ -69,4 +72,8 @@
     <string name="atmosphere_about_sakura">Petale de cireș și o imagine roz delicată</string>
     <string name="atmosphere_about_neon">Luminile orașului, ploaie ușoară și o imagine violet</string>
     <string name="atmosphere_try_hint">Ține apăsat OK pentru a încerca pe Acasă timp de %1$d secunde</string>
+    <string name="atmosphere_quiet_small_device">Efectele în mișcare sunt oprite: acest dispozitiv este prea slab pentru ele</string>
+    <string name="atmosphere_quiet_animations_off">Efectele în mișcare sunt oprite deoarece animațiile sunt dezactivate pe acest dispozitiv</string>
+    <string name="atmosphere_quiet_hot">Efectele în mișcare se odihnesc cât timp acest dispozitiv este fierbinte</string>
+    <string name="atmosphere_quiet_slow_frames">Întrerupt pe Acasă după cadre lente pe acest dispozitiv, revine la repornirea Arc</string>
 </resources>

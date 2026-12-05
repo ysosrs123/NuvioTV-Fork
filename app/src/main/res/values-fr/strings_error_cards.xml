@@ -35,4 +35,7 @@
     <string name="report_check_try_source_notice">ou vérifiez votre addon ou votre compte Debrid</string>
     <string name="report_check_send_anyway">Envoyer quand même</string>
     <string name="debrid_busy">Le service Debrid est occupé pour le moment (erreur %1$d). Cela vient du service, pas d\'Arc. Réessayez dans un instant, ou choisissez une autre source.</string>
+    <string name="player_error_card_uncached_title">Ce contenu n\'est pas encore prêt</string>
+    <string name="player_error_card_uncached">Cette source est marquée Uncached : le service Debrid n\'a pas encore le fichier prêt, il ne peut donc pas envoyer la vidéo. Cela vient du service, pas d\'Arc. Choisissez une source en cache, ou réessayez celle-ci plus tard.</string>
+    <string name="report_check_box_runtime">Arc se ferme régulièrement dans la gestion de la mémoire d\'Android lui-même sur cet appareil, à un endroit différent à chaque fois. Cela vient généralement de l\'appareil lui-même (sa mémoire ou son logiciel système). Débranchez-le une minute et cherchez une mise à jour du système. Si d\'autres applis se ferment aussi toutes seules, l\'appareil est peut-être défectueux.</string>
 </resources>

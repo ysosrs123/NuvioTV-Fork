@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_incomplete_title">Копия этого файла у провайдера неполная</string>
+    <string name="player_error_card_incomplete">У провайдера есть только %1$s этого файла, а для воспроизведения нужна недостающая часть. Причина в провайдере, а не в Arc. Выберите другой источник.</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_incomplete_title">提供方的此文件副本不完整</string>
+    <string name="player_error_card_incomplete">提供方只有此文件的 %1$s，而播放需要的部分并不存在。问题出在提供方，而不是 Arc。请选择其他来源。</string>
+</resources>

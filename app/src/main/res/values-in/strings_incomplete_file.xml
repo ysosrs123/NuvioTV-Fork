@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_incomplete_title">Salinan file ini di penyedia tidak lengkap</string>
+    <string name="player_error_card_incomplete">Penyedia hanya memiliki %1$s dari file ini, dan pemutaran memerlukan bagian yang tidak ada. Ini berasal dari penyedia, bukan dari Arc. Pilih sumber lain.</string>
+</resources>

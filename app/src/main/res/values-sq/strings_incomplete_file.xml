@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_incomplete_title">Kopja e këtij skedari te ofruesi është e paplotë</string>
+    <string name="player_error_card_incomplete">Ofruesi ka vetëm %1$s të këtij skedari, dhe luajtja ka nevojë për një pjesë që mungon. Kjo vjen nga ofruesi, jo nga Arc. Zgjidhni një burim tjetër.</string>
+</resources>

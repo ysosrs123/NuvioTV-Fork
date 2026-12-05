@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_trailer_continue_from_home">ホームの予告編を続けて再生</string>
+    <string name="layout_trailer_continue_from_home_sub">ホームで再生中の予告編が、その作品の詳細ページを開いても続けて再生されます。</string>
+</resources>

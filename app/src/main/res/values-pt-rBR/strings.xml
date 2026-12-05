@@ -749,7 +749,7 @@
     <string name="playback_loading_overlay_sub">Exibir até o vídeo iniciar</string>
     <string name="playback_pause_overlay">Informações ao pausar</string>
     <string name="playback_pause_overlay_sub">Detalhes após 5s de pausa</string>
-    <string name="playback_show_clock_sub">Mostrar hora atual e término</string>
+    <string name="playback_show_clock_sub">Mostrar hora atual e término, e o relógio na tela de pausa</string>
     <string name="playback_osd_clock">Relógio na tela</string>
     <string name="playback_skip_intro">Pular introduções</string>
     <string name="playback_skip_intro_sub">Usar introdb.app para detectar aberturas e resumos</string>
@@ -3481,7 +3481,7 @@
     <string name="playback_afr_closed">Fechado</string>
     <string name="audio_tunneled_sub_prefer_app">Indisponível enquanto Prioridade do decodificador estiver em Preferir decodificadores do app</string>
     <string name="audio_use_system_passthrough">Passthrough do sistema</string>
-    <string name="audio_use_system_passthrough_sub">Envia TrueHD e DTS-HD ao receptor pelo Android (caminho do sistema) em vez do Nuvio Arc (caminho IEC). Dependendo do dispositivo e da configuração de áudio, isso pode limitar DTS-HD e DTS:X a DTS padrão ou deixá-los sem som. Use apenas se os formatos sem perdas produzirem ruído, dessincronia ou nenhum áudio.</string>
+    <string name="audio_use_system_passthrough_sub">Envia TrueHD, DTS-HD e DTS ao receptor pelo Android (caminho do sistema) em vez do Nuvio Arc (caminho IEC). Dependendo do dispositivo e da configuração de áudio, isso pode limitar DTS-HD e DTS:X a DTS padrão ou deixá-los sem som. Use apenas se os formatos sem perdas produzirem ruído, dessincronia ou nenhum áudio.</string>
     <string name="audio_surround_header">Som surround</string>
     <string name="audio_surround_reset_iec_probe">Limpar decisão do teste IEC</string>
     <string name="audio_surround_reset_iec_probe_sub">Testa de novo a saída IEC 61937. Use se os formatos sem perdas caírem para PCM depois de trocar de receptor ou de entrada.</string>
@@ -3495,7 +3495,7 @@
     <string name="audio_surround_mode_manual">Manual</string>
     <string name="audio_surround_mode_manual_desc">Escolha, formato por formato, se seu sistema de áudio consegue decodificá-lo. Use quando a informação automática estiver errada.</string>
     <string name="audio_surround_tv_arc_soundbar">O som passa pela TV até uma soundbar (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Auto envia em Dolby Digital 5.1 os formatos que a soundbar não aceita e o restante do áudio decodificado em estéreo. Dolby Digital e Dolby Digital Plus são enviados em passthrough, sem alteração.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Envia em Dolby Digital 5.1 os formatos que a soundbar não aceita e o restante do áudio decodificado em estéreo. Dolby Digital e Dolby Digital Plus são enviados em passthrough, sem alteração.</string>
     <string name="audio_surround_allow_ac3">Receptor compatível com Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">Desativado decodifica AC-3 para PCM no app. Desative apenas se seu receptor ou a TV não decodificar AC-3.</string>
     <string name="audio_surround_allow_eac3">Receptor compatível com Dolby Digital Plus (E-AC-3)</string>
@@ -4145,6 +4145,15 @@
         <item quantity="one">%d clipe</item>
         <item quantity="other">%d clipes</item>
     </plurals>
+    <string name="sub_show_only_preferred_languages_needs_language">Escolha primeiro um idioma de legendas preferido ou secundário</string>
+    <string name="debrid_format_server_results">Usar para servidores de mídia</string>
+    <string name="debrid_format_server_results_description">Mostra os resultados dos servidores de mídia com estes modelos em vez dos detalhes habituais.</string>
+    <string name="subtitle_no_subtitles_found">Nenhuma legenda encontrada</string>
+    <string name="update_optimized_install_title">O app fecha durante esta atualização</string>
+    <string name="update_optimized_install_message">Com as instalações otimizadas ativadas, o app fecha enquanto o Android instala e otimiza a atualização, e não pode ser aberto até isso terminar. Pode levar cerca de um minuto. Isso é normal: aguarde e abra o app de novo.</string>
+    <string name="update_optimized_install_message_reopens">Com as instalações otimizadas ativadas, o app fecha enquanto o Android instala e otimiza a atualização, e não pode ser aberto até isso terminar. Pode levar cerca de um minuto. Isso é normal: o app abre de novo sozinho quando terminar.</string>
+    <string name="update_use_system_installer">Usar o instalador do Android sem otimização</string>
+    <string name="web_debrid_preset_detailed">Predefinição detalhada</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="one">Falta %d</item>
@@ -4194,7 +4203,7 @@
     <string name="floppy_error_revoked">O Floppy não aceita mais esta conexão. Conecte novamente.</string>
     <string name="debrid_resolve_first_description">Consultado primeiro para torrents que não indicam um serviço. Resultados que indicam Torbox, Premiumize, Real-Debrid ou AllDebrid sempre usam esse serviço.</string>
     <string name="settings_stream_badges_in_player_title">Exibir no player</string>
-    <string name="settings_stream_badges_in_player_description">Exibe selos do vídeo e do áudio em reprodução abaixo do título no player. Usa os selos do Arc, ou seu pacote de selos se ele corresponder a texto simples, como 2160p ou Atmos.</string>
+    <string name="settings_stream_badges_in_player_description">Mostra selos no player: abaixo do título para o que está tocando e nas fontes para as quais você pode trocar. Abaixo do título o Arc usa os próprios selos, ou seu pacote de selos se ele corresponder a texto simples, como 2160p ou Atmos.</string>
     <string name="settings_stream_player_badges_title">Selos do player</string>
     <string name="debrid_not_cached_trying_next">Não está em cache, tentando a próxima fonte</string>
     <string name="player_engine_switch_title">Mudar para %1$s?</string>
@@ -4371,6 +4380,7 @@
     <string name="layout_hero_description_auto_scroll">Rolar descrições automaticamente</string>
     <string name="layout_hero_description_auto_scroll_sub">Rola lentamente as descrições longas na tela inicial em vez de cortá-las.</string>
     <string name="player_dts_hd_decoding_notice">A saída DTS-HD sem perdas parou de funcionar, então o próprio Nuvio Arc está decodificando o áudio deste título.</string>
+    <string name="player_sound_return_notice">O som parou de funcionar, então o Nuvio Arc está trazendo ele de volta e decodificando por conta própria neste título.</string>
     <string name="addon_health_debrid">Debrid</string>
     <string name="addon_health_metadata">Metadados</string>
     <string name="addon_health_ok">OK</string>

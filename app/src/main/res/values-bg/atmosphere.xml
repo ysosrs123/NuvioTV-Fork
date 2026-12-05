@@ -7,6 +7,9 @@
     <string name="atmosphere_mode_off">Изключено</string>
     <string name="atmosphere_mode_special_days">В специални дни</string>
     <string name="atmosphere_mode_always">Винаги</string>
+    <string name="atmosphere_theme_label">Тема</string>
+    <string name="atmosphere_value_always">Винаги, %1$s</string>
+    <string name="atmosphere_tile_special_days_hint">OK избира една тема за всеки ден</string>
     <string name="atmosphere_group_special_days">Специални дни</string>
     <string name="atmosphere_group_any_time">По всяко време</string>
 
@@ -69,4 +72,8 @@
     <string name="atmosphere_about_sakura">Листенца от черешов цвят и нежна розова картина</string>
     <string name="atmosphere_about_neon">Градски светлини, лек дъжд и виолетова картина</string>
     <string name="atmosphere_try_hint">Задръжте OK, за да изпробвате в Начало за %1$d сек.</string>
+    <string name="atmosphere_quiet_small_device">Движещите се ефекти са изключени: това устройство е твърде слабо за тях</string>
+    <string name="atmosphere_quiet_animations_off">Движещите се ефекти са изключени, защото анимациите са изключени на това устройство</string>
+    <string name="atmosphere_quiet_hot">Движещите се ефекти почиват, докато това устройство е горещо</string>
+    <string name="atmosphere_quiet_slow_frames">На пауза в Начало след бавни кадри на това устройство, връща се при рестартиране на Arc</string>
 </resources>

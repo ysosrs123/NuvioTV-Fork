@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_trailer_continue_from_home">முகப்பு டிரெய்லர்களைத் தொடரவும்</string>
+    <string name="layout_trailer_continue_from_home_sub">முகப்பில் ஓடும் டிரெய்லர், அந்தத் தலைப்பின் விவரப் பக்கத்தைத் திறக்கும்போது தொடர்ந்து ஓடும்.</string>
+</resources>

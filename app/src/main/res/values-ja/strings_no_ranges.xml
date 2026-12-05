@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_no_ranges_title">このソースは作品の途中に移動できません</string>
+    <string name="player_error_card_no_ranges">このソースのサーバーは作品を最初からしか送らないため、Arcは作品のインデックスを読み込めませんでした。原因はArcではなく、ソース側にあります。もう一度再生すると最初から視聴できます（早送り・巻き戻しはできません）。または別のソースを試してください。</string>
+</resources>

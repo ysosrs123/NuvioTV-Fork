@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_test_usenet_film">Последње што сте пустили ишло је преко Arc уграђеног Usenet-а, а овај тест то не може да измери. Прво пустите нешто са Debrid-а или директног линка, па га покрените поново.</string>
+</resources>

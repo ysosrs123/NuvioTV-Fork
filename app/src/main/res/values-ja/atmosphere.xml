@@ -7,6 +7,9 @@
     <string name="atmosphere_mode_off">オフ</string>
     <string name="atmosphere_mode_special_days">特別な日のみ</string>
     <string name="atmosphere_mode_always">常に</string>
+    <string name="atmosphere_theme_label">テーマ</string>
+    <string name="atmosphere_value_always">常に、%1$s</string>
+    <string name="atmosphere_tile_special_days_hint">OKで毎日同じテーマを選びます</string>
     <string name="atmosphere_group_special_days">特別な日</string>
     <string name="atmosphere_group_any_time">いつでも</string>
 
@@ -69,4 +72,8 @@
     <string name="atmosphere_about_sakura">桜の花びらと柔らかなピンクの映像</string>
     <string name="atmosphere_about_neon">街の灯り、小雨、紫がかった映像</string>
     <string name="atmosphere_try_hint">OKを長押しすると、ホームで%1$d秒間試せます</string>
+    <string name="atmosphere_quiet_small_device">動くエフェクトはオフです。このデバイスでは性能が足りません</string>
+    <string name="atmosphere_quiet_animations_off">このデバイスでアニメーションがオフになっているため、動くエフェクトはオフです</string>
+    <string name="atmosphere_quiet_hot">このデバイスが熱いあいだ、動くエフェクトは休止しています</string>
+    <string name="atmosphere_quiet_slow_frames">このデバイスでフレームが遅れたためホームで一時停止中です。Arc を再起動すると戻ります</string>
 </resources>

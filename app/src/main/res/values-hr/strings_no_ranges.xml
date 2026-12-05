@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_no_ranges_title">Ovaj izvor ne može skočiti unutar filma</string>
+    <string name="player_error_card_no_ranges">Poslužitelj ovog izvora šalje film samo od početka, pa Arc nije mogao pročitati indeks filma. To dolazi od izvora, a ne od Arca. Pokrenite ga ponovno za gledanje od početka (premotavanje neće raditi) ili pokušajte drugi izvor.</string>
+</resources>

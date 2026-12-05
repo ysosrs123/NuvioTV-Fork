@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_trailer_continue_from_home">继续播放主页预告片</string>
+    <string name="layout_trailer_continue_from_home_sub">在主页播放的预告片，打开该影片的详情页后会继续播放。</string>
+</resources>

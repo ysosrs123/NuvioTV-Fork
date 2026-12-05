@@ -532,7 +532,7 @@
     <string name="playback_loading_overlay_sub">Mostrar ecrã de carregamento até surgir o primeiro fotograma de vídeo.</string>
     <string name="playback_pause_overlay">Sobreposição ao pausar</string>
     <string name="playback_pause_overlay_sub">Mostrar detalhes sobrepostos após 5 segundos em pausa.</string>
-    <string name="playback_show_clock_sub">Mostrar a hora atual e a hora de término enquanto os controlos estiverem visíveis.</string>
+    <string name="playback_show_clock_sub">Mostrar a hora atual e a hora de término enquanto os controlos estiverem visíveis, e o relógio no ecrã de pausa.</string>
     <string name="playback_osd_clock">Relógio no ecrã (OSD)</string>
     <string name="playback_skip_intro">Saltar introdução</string>
     <string name="playback_skip_intro_sub">Usar o introdb.app para detetar introduções e resumos.</string>
@@ -3217,6 +3217,11 @@
     <string name="autosync_status_no_fit">Pode não corresponder</string>
     <string name="autosync_status_no_reference">Sem legendas incorporadas</string>
     <string name="autosync_status_failed">Falhou</string>
+    <string name="sub_show_only_preferred_languages_needs_language">Escolhe primeiro um idioma de legendas preferido ou secundário</string>
+    <string name="debrid_format_server_results">Usar para servidores multimédia</string>
+    <string name="debrid_format_server_results_description">Mostra os resultados dos servidores multimédia com estes modelos em vez dos detalhes habituais.</string>
+    <string name="subtitle_no_subtitles_found">Nenhuma legenda encontrada</string>
+    <string name="web_debrid_preset_detailed">Predefinição detalhada</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="one">Falta %d</item>
@@ -3319,7 +3324,7 @@
     <string name="playback_afr_closed">Fechado</string>
     <string name="audio_tunneled_sub_prefer_app">Indisponível enquanto Prioridade do descodificador estiver em Preferir descodificadores da app</string>
     <string name="audio_use_system_passthrough">Passthrough do sistema</string>
-    <string name="audio_use_system_passthrough_sub">Envia TrueHD e DTS-HD para o recetor através do Android (via do sistema) em vez do Nuvio Arc (via IEC). Dependendo do dispositivo e da configuração de áudio, isto pode limitar DTS-HD e DTS:X a DTS padrão ou deixá-los sem som. Utiliza apenas se os formatos sem perdas produzirem ruído, desvio ou nenhum áudio.</string>
+    <string name="audio_use_system_passthrough_sub">Envia TrueHD, DTS-HD e DTS para o recetor através do Android (via do sistema) em vez do Nuvio Arc (via IEC). Dependendo do dispositivo e da configuração de áudio, isto pode limitar DTS-HD e DTS:X a DTS padrão ou deixá-los sem som. Utiliza apenas se os formatos sem perdas produzirem ruído, desvio ou nenhum áudio.</string>
     <string name="audio_dtshd_tv_passthrough">Passthrough de DTS-HD e DTS:X</string>
     <string name="audio_dtshd_tv_passthrough_sub">Escolha Passthrough pela TV se a sua soundbar mostrar DTS simples ou não reproduzir nada em filmes DTS-HD ou DTS:X.</string>
     <string name="audio_dtshd_tv_passthrough_standard">Padrão</string>
@@ -3337,7 +3342,7 @@
     <string name="audio_surround_mode_manual">Manual</string>
     <string name="audio_surround_mode_manual_desc">Escolhe, formato a formato, se o teu sistema de áudio o consegue descodificar. Utiliza quando a indicação automática está errada.</string>
     <string name="audio_surround_tv_arc_soundbar">O som passa pela TV até uma barra de som (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Auto envia em Dolby Digital 5.1 os formatos que a barra de som não aceita e o resto do som descodificado em estéreo. Dolby Digital e Dolby Digital Plus são enviados em passthrough, sem alterações.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Envia em Dolby Digital 5.1 os formatos que a barra de som não aceita e o resto do som descodificado em estéreo. Dolby Digital e Dolby Digital Plus são enviados em passthrough, sem alterações.</string>
     <string name="audio_surround_allow_ac3">Recetor compatível com Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">Desligado descodifica AC-3 para PCM na app. Desliga apenas se o teu recetor ou a TV não descodificar AC-3.</string>
     <string name="audio_surround_allow_eac3">Recetor compatível com Dolby Digital Plus (E-AC-3)</string>
@@ -3465,7 +3470,7 @@
     <string name="debrid_resolve_first_description">Consultado primeiro para torrents que não indicam um serviço. Os resultados que indicam Torbox, Premiumize, Real-Debrid ou AllDebrid usam sempre esse serviço.</string>
     <string name="debrid_stream_release_groups_preferred">Release groups preferidos</string>
     <string name="settings_stream_badges_in_player_title">Mostrar no leitor</string>
-    <string name="settings_stream_badges_in_player_description">Mostra emblemas do vídeo e do áudio em reprodução por baixo do título no leitor. Usa os emblemas da Arc, ou o teu pacote de emblemas se corresponder a texto simples, como 2160p ou Atmos.</string>
+    <string name="settings_stream_badges_in_player_description">Mostra emblemas no leitor: sob o título para o que está a reproduzir e nas fontes para as quais podes mudar. Sob o título o Arc usa os seus próprios emblemas, ou o teu pacote de emblemas se corresponder a texto simples, como 2160p ou Atmos.</string>
     <string name="settings_stream_player_badges_title">Distintivos do leitor</string>
     <string name="settings_stream_player_badges_description">Escolhe o pacote de distintivos que o leitor utiliza.</string>
     <string name="settings_stream_player_badges_same">Igual aos distintivos de fontes</string>
@@ -4208,6 +4213,7 @@
     <string name="web_subtitle_font_error">Não foi possível importar este tipo de letra. Escolhe um ficheiro .ttf ou .otf válido com menos de 10 MB.</string>
     <string name="web_subtitle_font_connection_error">Erro de ligação</string>
     <string name="player_dts_hd_decoding_notice">A saída DTS-HD sem perdas deixou de funcionar, por isso o Nuvio Arc está a descodificar ele próprio o áudio deste título.</string>
+    <string name="player_sound_return_notice">O som deixou de funcionar, por isso o Nuvio Arc está a recuperá-lo e a descodificá-lo sozinho para este título.</string>
     <string name="addon_health_debrid">Debrid</string>
     <string name="addon_health_metadata">Metadados</string>
     <string name="addon_health_ok">OK</string>

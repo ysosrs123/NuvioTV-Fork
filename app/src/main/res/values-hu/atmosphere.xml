@@ -7,6 +7,9 @@
     <string name="atmosphere_mode_off">Ki</string>
     <string name="atmosphere_mode_special_days">Különleges napokon</string>
     <string name="atmosphere_mode_always">Mindig</string>
+    <string name="atmosphere_theme_label">Téma</string>
+    <string name="atmosphere_value_always">Mindig, %1$s</string>
+    <string name="atmosphere_tile_special_days_hint">Az OK egy témát választ minden napra</string>
     <string name="atmosphere_group_special_days">Különleges napok</string>
     <string name="atmosphere_group_any_time">Bármikor</string>
 
@@ -69,4 +72,8 @@
     <string name="atmosphere_about_sakura">Cseresznyevirág-szirmok és lágy rózsaszín kép</string>
     <string name="atmosphere_about_neon">Városi fények, enyhe eső és lila kép</string>
     <string name="atmosphere_try_hint">Tartsd lenyomva az OK gombot, hogy %1$d másodpercig kipróbáld a Kezdőlapon</string>
+    <string name="atmosphere_quiet_small_device">A mozgó effektek ki vannak kapcsolva: ez az eszköz túl gyenge hozzájuk</string>
+    <string name="atmosphere_quiet_animations_off">A mozgó effektek ki vannak kapcsolva, mert ezen az eszközön ki vannak kapcsolva az animációk</string>
+    <string name="atmosphere_quiet_hot">A mozgó effektek pihennek, amíg ez az eszköz forró</string>
+    <string name="atmosphere_quiet_slow_frames">Szüneteltetve a Kezdőlapon lassú képkockák miatt ezen az eszközön, az Arc újraindítása után visszatér</string>
 </resources>

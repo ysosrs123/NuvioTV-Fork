@@ -35,4 +35,7 @@
     <string name="report_check_try_source_notice">या अपना ऐडऑन या Debrid खाता जांचें</string>
     <string name="report_check_send_anyway">फिर भी भेजें</string>
     <string name="debrid_busy">Debrid सेवा अभी व्यस्त है (त्रुटि %1$d)। यह समस्या सेवा की ओर से है, Arc की ओर से नहीं। थोड़ी देर में फिर से कोशिश करें, या कोई दूसरा सोर्स चुनें।</string>
+    <string name="player_error_card_uncached_title">यह आइटम अभी तैयार नहीं है</string>
+    <string name="player_error_card_uncached">इस सोर्स पर Uncached लिखा है: Debrid सेवा के पास फ़ाइल अभी तैयार नहीं है, इसलिए वह वीडियो नहीं भेज सकती। यह समस्या सेवा की ओर से है, Arc की ओर से नहीं। कोई कैश्ड सोर्स चुनें, या इसे बाद में फिर से आज़माएँ।</string>
+    <string name="report_check_box_runtime">इस बॉक्स पर Arc बार-बार Android के अपने मेमोरी प्रबंधन के अंदर बंद हो रहा है, हर बार अलग जगह पर। आम तौर पर इसका मतलब है कि समस्या बॉक्स में ही है (उसकी मेमोरी या सिस्टम सॉफ़्टवेयर)। इसे एक मिनट के लिए बिजली से हटाएँ और सिस्टम अपडेट देखें। अगर दूसरे ऐप भी अपने आप बंद होते हैं, तो बॉक्स ख़राब हो सकता है।</string>
 </resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_trailer_continue_from_home">המשך טריילרים מדף הבית</string>
+    <string name="layout_trailer_continue_from_home_sub">טריילר שמתנגן בדף הבית ממשיך כשפותחים את דף הפרטים של אותו כותר.</string>
+</resources>

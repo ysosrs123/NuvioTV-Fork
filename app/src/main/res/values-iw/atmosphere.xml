@@ -7,6 +7,9 @@
     <string name="atmosphere_mode_off">כבוי</string>
     <string name="atmosphere_mode_special_days">בימים מיוחדים</string>
     <string name="atmosphere_mode_always">תמיד</string>
+    <string name="atmosphere_theme_label">ערכת נושא</string>
+    <string name="atmosphere_value_always">תמיד, %1$s</string>
+    <string name="atmosphere_tile_special_days_hint">OK בוחר ערכת נושא אחת לכל יום</string>
     <string name="atmosphere_group_special_days">ימים מיוחדים</string>
     <string name="atmosphere_group_any_time">בכל זמן</string>
 
@@ -69,4 +72,8 @@
     <string name="atmosphere_about_sakura">עלי כותרת של דובדבן ותמונה ורודה רכה</string>
     <string name="atmosphere_about_neon">אורות העיר, גשם קל ותמונה סגולה</string>
     <string name="atmosphere_try_hint">החזק את OK כדי לנסות בבית למשך %1$d שניות</string>
+    <string name="atmosphere_quiet_small_device">האפקטים הנעים כבויים: המכשיר הזה חלש מדי בשבילם</string>
+    <string name="atmosphere_quiet_animations_off">האפקטים הנעים כבויים כי ההנפשות כבויות במכשיר הזה</string>
+    <string name="atmosphere_quiet_hot">האפקטים הנעים נחים כל עוד המכשיר הזה חם</string>
+    <string name="atmosphere_quiet_slow_frames">מושהה בבית אחרי פריימים איטיים במכשיר הזה, יחזור כש-Arc יופעל מחדש</string>
 </resources>

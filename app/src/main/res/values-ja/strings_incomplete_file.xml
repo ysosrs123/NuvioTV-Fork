@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_incomplete_title">提供元にあるこのファイルは不完全です</string>
+    <string name="player_error_card_incomplete">提供元にはこのファイルのうち%1$sしかなく、再生に必要な部分がありません。原因はArcではなく、提供元にあります。別のソースを選んでください。</string>
+</resources>

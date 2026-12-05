@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_trailer_continue_from_home">Продължи трейлърите от Начало</string>
+    <string name="layout_trailer_continue_from_home_sub">Трейлър, който се пуска в Начало, продължава, когато отворите страницата с подробности за това заглавие.</string>
+</resources>

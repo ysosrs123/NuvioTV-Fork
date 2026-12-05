@@ -35,4 +35,7 @@
     <string name="report_check_try_source_notice">ili proverite dodatak ili Debrid nalog</string>
     <string name="report_check_send_anyway">Ipak pošalji</string>
     <string name="debrid_busy">Debrid usluga je trenutno zauzeta (greška %1$d). Uzrok je na strani usluge, a ne aplikacije Arc. Pokušajte ponovo za trenutak ili izaberite drugi izvor.</string>
+    <string name="player_error_card_uncached_title">Ova stavka još nije spremna</string>
+    <string name="player_error_card_uncached">Ovaj izvor je označen kao Uncached: Debrid usluga još nema spreman fajl, pa ne može da pošalje video. Uzrok je na strani usluge, a ne aplikacije Arc. Izaberite keširani izvor ili pokušajte ovaj ponovo kasnije.</string>
+    <string name="report_check_box_runtime">Arc se stalno zatvara unutar Androidovog upravljanja memorijom na ovom uređaju, svaki put na drugom mestu. To obično ukazuje na sam uređaj (njegovu memoriju ili sistemski softver). Isključite ga iz struje na minut i proverite da li postoji ažuriranje sistema. Ako se i druge aplikacije same zatvaraju, uređaj je možda neispravan.</string>
 </resources>

@@ -35,4 +35,7 @@
     <string name="report_check_try_source_notice">eller tjek din addon eller Debrid-konto</string>
     <string name="report_check_send_anyway">Send alligevel</string>
     <string name="debrid_busy">Debrid-tjenesten har travlt lige nu (fejl %1$d). Det skyldes tjenesten, ikke Arc. Prøv igen om lidt, eller vælg en anden kilde.</string>
+    <string name="player_error_card_uncached_title">Dette element er ikke klar endnu</string>
+    <string name="player_error_card_uncached">Denne kilde er markeret Uncached: Debrid-tjenesten har ikke filen klar endnu, så den kan ikke sende videoen. Det skyldes tjenesten, ikke Arc. Vælg en cachet kilde, eller prøv denne igen senere.</string>
+    <string name="report_check_box_runtime">Arc lukker gentagne gange inde i Androids egen hukommelseshåndtering på denne boks, hver gang et nyt sted. Det peger som regel på selve boksen (dens hukommelse eller systemsoftware). Prøv at tage strømmen fra den i et minut, og søg efter en systemopdatering. Hvis andre apps også lukker af sig selv, kan boksen være defekt.</string>
 </resources>

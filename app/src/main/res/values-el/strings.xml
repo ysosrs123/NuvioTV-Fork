@@ -660,7 +660,7 @@
   <string name="playback_loading_overlay_sub">Εμφάνιση οθόνης φόρτωσης μέχρι να εμφανιστεί το πρώτο καρέ βίντεο.</string>
   <string name="playback_pause_overlay">Οθόνη παύσης</string>
   <string name="playback_pause_overlay_sub">Εμφάνιση οθόνης λεπτομερειών μετά από 5 δευτερόλεπτα παύσης.</string>
-  <string name="playback_show_clock_sub">Εμφάνιση τρέχουσας ώρας και ώρας λήξης ενώ είναι ορατά τα χειριστήρια.</string>
+  <string name="playback_show_clock_sub">Εμφάνιση τρέχουσας ώρας και ώρας λήξης ενώ είναι ορατά τα χειριστήρια, και το ρολόι στην οθόνη παύσης.</string>
   <string name="playback_osd_clock">Ρολόι OSD</string>
   <string name="playback_skip_intro">Παράλειψη εισαγωγής</string>
   <string name="playback_skip_intro_sub">Χρήση του introdb.app για ανίχνευση εισαγωγής και ανασκόπησης.</string>
@@ -3185,7 +3185,7 @@
   <string name="dv7_libdovi_mode_none_sub">Καμία παράκαμψη. Χρησιμοποιεί την αυτόματα επιλεγμένη λειτουργία μετατροπής.</string>
   <string name="diag_label_bridge_version">Έκδοση γέφυρας</string>
     <string name="settings_stream_badges_in_player_title">Εμφάνιση στο πρόγραμμα αναπαραγωγής</string>
-    <string name="settings_stream_badges_in_player_description">Εμφάνιση διακριτικών για το βίντεο και τον ήχο που παίζουν κάτω από τον τίτλο στον player. Χρησιμοποιεί τα διακριτικά του Arc ή το πακέτο διακριτικών σας, αν ταιριάζει με απλό κείμενο, όπως 2160p ή Atmos.</string>
+    <string name="settings_stream_badges_in_player_description">Εμφάνιση σημάτων στο πρόγραμμα αναπαραγωγής: κάτω από τον τίτλο για ό,τι παίζει και στις πηγές στις οποίες μπορείς να αλλάξεις. Κάτω από τον τίτλο το Arc χρησιμοποιεί τα δικά του σήματα ή το πακέτο σημάτων σου αν ταιριάζει με απλό κείμενο, όπως 2160p ή Atmos.</string>
     <string name="settings_stream_player_badges_title">Σήματα προγράμματος αναπαραγωγής</string>
     <string name="settings_stream_player_badges_description">Επιλέξτε το πακέτο σημάτων που χρησιμοποιεί το πρόγραμμα αναπαραγωγής.</string>
     <string name="settings_stream_player_badges_same">Ίδια με τα σήματα ροών</string>
@@ -3480,6 +3480,15 @@
     <string name="party_join_title">Συμμετοχή με κωδικό</string>
     <string name="party_experimental">Πειραματικό</string>
     <string name="party_now_watching">Τώρα παίζει: %1$s</string>
+    <string name="sub_show_only_preferred_languages_needs_language">Επιλέξτε πρώτα μια προτιμώμενη ή δευτερεύουσα γλώσσα υποτίτλων</string>
+    <string name="debrid_format_server_results">Χρήση για διακομιστές πολυμέσων</string>
+    <string name="debrid_format_server_results_description">Εμφάνιση των αποτελεσμάτων διακομιστών πολυμέσων με αυτά τα πρότυπα αντί για τις συνηθισμένες λεπτομέρειές τους.</string>
+    <string name="subtitle_no_subtitles_found">Δεν βρέθηκαν υπότιτλοι</string>
+    <string name="update_optimized_install_title">Η εφαρμογή κλείνει κατά τη διάρκεια αυτής της ενημέρωσης</string>
+    <string name="update_optimized_install_message">Όταν οι βελτιστοποιημένες εγκαταστάσεις είναι ενεργές, η εφαρμογή κλείνει ενώ το Android εγκαθιστά και βελτιστοποιεί την ενημέρωση και δεν μπορεί να ανοίξει μέχρι να ολοκληρωθεί. Μπορεί να διαρκέσει περίπου ένα λεπτό. Αυτό είναι φυσιολογικό: περιμένετε και ανοίξτε ξανά την εφαρμογή.</string>
+    <string name="update_optimized_install_message_reopens">Όταν οι βελτιστοποιημένες εγκαταστάσεις είναι ενεργές, η εφαρμογή κλείνει ενώ το Android εγκαθιστά και βελτιστοποιεί την ενημέρωση και δεν μπορεί να ανοίξει μέχρι να ολοκληρωθεί. Μπορεί να διαρκέσει περίπου ένα λεπτό. Αυτό είναι φυσιολογικό: η εφαρμογή ανοίγει ξανά μόνη της όταν τελειώσει.</string>
+    <string name="update_use_system_installer">Χρήση του προγράμματος εγκατάστασης του Android χωρίς βελτιστοποίηση</string>
+    <string name="web_debrid_preset_detailed">Αναλυτική προεπιλογή</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="one">Απομένει %d</item>
@@ -3566,7 +3575,7 @@
     <string name="playback_afr_closed">Κλειστό</string>
     <string name="audio_tunneled_sub_prefer_app">Μη διαθέσιμο όταν η «Προτεραιότητα αποκωδικοποιητή» έχει οριστεί σε «Προτίμηση αποκωδικοποιητών εφαρμογής»</string>
     <string name="audio_use_system_passthrough">Passthrough συστήματος</string>
-    <string name="audio_use_system_passthrough_sub">Στέλνει TrueHD και DTS-HD στον receiver μέσω Android (διαδρομή συστήματος) αντί για το Nuvio Arc (διαδρομή IEC). Ανάλογα με τη συσκευή και τις ρυθμίσεις ήχου, αυτό μπορεί να περιορίσει τα DTS-HD και DTS:X σε τυπικό DTS ή να τα αφήσει χωρίς ήχο. Χρησιμοποιήστε το μόνο αν τα lossless φορμά βγάζουν θόρυβο, χάνουν συγχρονισμό ή δεν έχουν ήχο.</string>
+    <string name="audio_use_system_passthrough_sub">Στέλνει TrueHD, DTS-HD και DTS στον receiver μέσω Android (διαδρομή συστήματος) αντί για το Nuvio Arc (διαδρομή IEC). Ανάλογα με τη συσκευή και τις ρυθμίσεις ήχου, αυτό μπορεί να περιορίσει τα DTS-HD και DTS:X σε τυπικό DTS ή να τα αφήσει χωρίς ήχο. Χρησιμοποιήστε το μόνο αν τα lossless φορμά βγάζουν θόρυβο, χάνουν συγχρονισμό ή δεν έχουν ήχο.</string>
     <string name="audio_dtshd_tv_passthrough">Passthrough DTS-HD και DTS:X</string>
     <string name="audio_dtshd_tv_passthrough_sub">Επιλέξτε Passthrough τηλεόρασης αν το soundbar δείχνει απλό DTS ή δεν παίζει τίποτα σε ταινίες DTS-HD ή DTS:X.</string>
     <string name="audio_dtshd_tv_passthrough_standard">Τυπικό</string>
@@ -3584,7 +3593,7 @@
     <string name="audio_surround_mode_manual">Χειροκίνητο</string>
     <string name="audio_surround_mode_manual_desc">Επιλέξτε ανά φορμά αν το ηχοσύστημά σας μπορεί να το αποκωδικοποιήσει. Χρησιμοποιήστε το όταν η αυτόματη αναφορά είναι λάθος.</string>
     <string name="audio_surround_tv_arc_soundbar">Ο ήχος περνά μέσω της τηλεόρασης σε soundbar (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Το Αυτόματο στέλνει ως Dolby Digital 5.1 τα φορμά που το soundbar δεν υποστηρίζει και τον υπόλοιπο αποκωδικοποιημένο ήχο ως στερεοφωνικό. Τα Dolby Digital και Dolby Digital Plus περνούν με passthrough αμετάβλητα.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Στέλνει ως Dolby Digital 5.1 τα φορμά που το soundbar δεν υποστηρίζει και τον υπόλοιπο αποκωδικοποιημένο ήχο ως στερεοφωνικό. Τα Dolby Digital και Dolby Digital Plus περνούν με passthrough αμετάβλητα.</string>
     <string name="audio_surround_allow_ac3">Receiver με Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">Στο Απενεργοποιημένο, το AC-3 αποκωδικοποιείται σε PCM στην εφαρμογή. Απενεργοποιήστε μόνο αν ο receiver ή η τηλεόρασή σας δεν αποκωδικοποιεί AC-3.</string>
     <string name="audio_surround_allow_eac3">Receiver με Dolby Digital Plus (E-AC-3)</string>
@@ -4389,6 +4398,7 @@
     <string name="format_check_note_dv5">Οι ρυθμίσεις σας μετατρέπουν το Profile 5 σε 8.1.</string>
     <string name="format_check_note_hdr10_plus">Οι ρυθμίσεις σας αφαιρούν τα δεδομένα HDR10+.</string>
     <string name="player_dts_hd_decoding_notice">Η έξοδος lossless DTS-HD σταμάτησε να λειτουργεί, οπότε το Nuvio Arc αποκωδικοποιεί μόνο του τον ήχο αυτού του τίτλου.</string>
+    <string name="player_sound_return_notice">Ο ήχος σταμάτησε να λειτουργεί, οπότε το Nuvio Arc τον επαναφέρει και τον αποκωδικοποιεί μόνο του για αυτόν τον τίτλο.</string>
     <string name="addon_health_debrid">Debrid</string>
     <string name="addon_health_metadata">Μεταδεδομένα</string>
     <string name="addon_health_ok">OK</string>

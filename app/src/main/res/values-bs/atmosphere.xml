@@ -7,6 +7,9 @@
     <string name="atmosphere_mode_off">Isključeno</string>
     <string name="atmosphere_mode_special_days">Na posebne dane</string>
     <string name="atmosphere_mode_always">Uvijek</string>
+    <string name="atmosphere_theme_label">Tema</string>
+    <string name="atmosphere_value_always">Uvijek, %1$s</string>
+    <string name="atmosphere_tile_special_days_hint">OK bira jednu temu za svaki dan</string>
     <string name="atmosphere_group_special_days">Posebni dani</string>
     <string name="atmosphere_group_any_time">Bilo kada</string>
 
@@ -69,4 +72,8 @@
     <string name="atmosphere_about_sakura">Latice trešnjinog cvijeta i nježno ružičasta slika</string>
     <string name="atmosphere_about_neon">Svjetla grada, lagana kiša i ljubičasta slika</string>
     <string name="atmosphere_try_hint">Držite OK da isprobate na Početnoj %1$d s</string>
+    <string name="atmosphere_quiet_small_device">Pokretni efekti su isključeni: ovaj uređaj je preslab za njih</string>
+    <string name="atmosphere_quiet_animations_off">Pokretni efekti su isključeni jer su animacije isključene na ovom uređaju</string>
+    <string name="atmosphere_quiet_hot">Pokretni efekti miruju dok je ovaj uređaj vruć</string>
+    <string name="atmosphere_quiet_slow_frames">Pauzirano na Početnoj nakon sporih kadrova na ovom uređaju, vraća se kad se Arc ponovo pokrene</string>
 </resources>

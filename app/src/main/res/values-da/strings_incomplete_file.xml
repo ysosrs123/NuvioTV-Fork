@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_incomplete_title">Udbyderens kopi af denne fil er ufuldstændig</string>
+    <string name="player_error_card_incomplete">Udbyderen har kun %1$s af denne fil, og afspilningen skal bruge en del, der mangler. Det skyldes udbyderen, ikke Arc. Vælg en anden kilde.</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_trailer_continue_from_home">Продолжать трейлеры с главной</string>
+    <string name="layout_trailer_continue_from_home_sub">Трейлер, который играет на главном экране, продолжится, когда вы откроете страницу с подробностями этого названия.</string>
+</resources>

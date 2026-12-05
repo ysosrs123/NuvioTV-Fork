@@ -35,4 +35,7 @@
     <string name="report_check_try_source_notice">またはアドオンやDebridアカウントを確認</string>
     <string name="report_check_send_anyway">このまま送信</string>
     <string name="debrid_busy">Debridサービスが現在混み合っています（エラー %1$d）。原因はArcではなく、サービス側にあります。少し待ってから再試行するか、別のソースを選んでください。</string>
+    <string name="player_error_card_uncached_title">この項目はまだ準備できていません</string>
+    <string name="player_error_card_uncached">このソースは Uncached と表示されています。Debridサービスにファイルがまだ用意されていないため、動画を送れません。原因はArcではなく、サービス側にあります。キャッシュ済みのソースを選ぶか、後でもう一度お試しください。</string>
+    <string name="report_check_box_runtime">このデバイスでは、Arc が Android 自身のメモリ管理の中で、毎回違う場所で終了しています。通常はデバイス自体（メモリやシステムソフトウェア）に原因があります。電源を1分ほど抜いてから、システムアップデートを確認してください。ほかのアプリも勝手に終了する場合は、デバイスが故障している可能性があります。</string>
 </resources>

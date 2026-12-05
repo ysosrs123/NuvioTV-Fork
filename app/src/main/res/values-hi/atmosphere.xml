@@ -7,6 +7,9 @@
     <string name="atmosphere_mode_off">बंद</string>
     <string name="atmosphere_mode_special_days">खास दिनों पर</string>
     <string name="atmosphere_mode_always">हमेशा</string>
+    <string name="atmosphere_theme_label">थीम</string>
+    <string name="atmosphere_value_always">हमेशा, %1$s</string>
+    <string name="atmosphere_tile_special_days_hint">OK हर दिन के लिए एक थीम चुनता है</string>
     <string name="atmosphere_group_special_days">खास दिन</string>
     <string name="atmosphere_group_any_time">किसी भी समय</string>
 
@@ -69,4 +72,8 @@
     <string name="atmosphere_about_sakura">चेरी ब्लॉसम की पंखुड़ियाँ और हल्की गुलाबी तस्वीर</string>
     <string name="atmosphere_about_neon">शहर की रोशनी, हल्की बारिश और बैंगनी तस्वीर</string>
     <string name="atmosphere_try_hint">होम पर %1$d सेकंड के लिए आज़माने को OK दबाकर रखें</string>
+    <string name="atmosphere_quiet_small_device">चलने वाले प्रभाव बंद हैं: यह डिवाइस इनके लिए बहुत कमज़ोर है</string>
+    <string name="atmosphere_quiet_animations_off">चलने वाले प्रभाव बंद हैं क्योंकि इस डिवाइस पर एनिमेशन बंद हैं</string>
+    <string name="atmosphere_quiet_hot">यह डिवाइस गर्म रहने तक चलने वाले प्रभाव रुके हुए हैं</string>
+    <string name="atmosphere_quiet_slow_frames">इस डिवाइस पर धीमे फ़्रेम के बाद होम पर रोका गया, Arc दोबारा शुरू होने पर लौटेगा</string>
 </resources>

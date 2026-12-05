@@ -536,7 +536,7 @@
     <string name="playback_loading_overlay_sub">முதல் வீடியோ frame தோன்றும் வரை ஏற்றும் திரையை காட்டு.</string>
     <string name="playback_pause_overlay">இடைநிறுத்த மேலடுக்கு</string>
     <string name="playback_pause_overlay_sub">இடைநிறுத்திய 5 வினாடிகளுக்குப் பிறகு விவர மேலடுக்கை காட்டு.</string>
-    <string name="playback_show_clock_sub">கட்டுப்பாடுகள் தெரியும் போது தற்போதைய நேரம் மற்றும் முடிவு நேரத்தை காட்டு.</string>
+    <string name="playback_show_clock_sub">கட்டுப்பாடுகள் தெரியும் போது தற்போதைய நேரம் மற்றும் முடிவு நேரத்தை காட்டு, இடைநிறுத்தத் திரையில் கடிகாரத்தையும் காட்டு.</string>
     <string name="playback_osd_clock">OSD கடிகாரம்</string>
     <string name="playback_skip_intro">அறிமுகத்தை தாவு</string>
     <string name="playback_skip_intro_sub">introdb.app மூலம் அறிமுகம் மற்றும் மீள்பார்வையை கண்டறி.</string>

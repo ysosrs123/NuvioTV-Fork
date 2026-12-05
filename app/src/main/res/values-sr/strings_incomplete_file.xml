@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_incomplete_title">Копија ове датотеке код добављача није потпуна</string>
+    <string name="player_error_card_incomplete">Добављач има само %1$s ове датотеке, а за репродукцију је потребан део који недостаје. Узрок је на страни добављача, а не апликације Arc. Изаберите други извор.</string>
+</resources>

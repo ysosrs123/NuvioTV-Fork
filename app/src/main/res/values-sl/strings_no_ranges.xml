@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_no_ranges_title">Ta vir ne more skočiti znotraj filma</string>
+    <string name="player_error_card_no_ranges">Strežnik tega vira pošilja film le od začetka, zato Arc ni mogel prebrati kazala filma. Težava je v viru, ne v Arcu. Predvajajte ga znova za ogled od začetka (previjanje ne bo delovalo) ali poskusite drug vir.</string>
+</resources>

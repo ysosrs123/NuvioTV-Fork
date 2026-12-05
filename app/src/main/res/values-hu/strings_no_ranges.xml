@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_no_ranges_title">Ez a forrás nem tud ugrani a filmen belül</string>
+    <string name="player_error_card_no_ranges">Ennek a forrásnak a szervere csak az elejétől küldi a filmet, ezért az Arc nem tudta beolvasni a film indexét. Ez a forrás hibája, nem az Arcé. Indítsa el újra, hogy az elejétől nézze (a tekerés nem fog működni), vagy próbáljon másik forrást.</string>
+</resources>

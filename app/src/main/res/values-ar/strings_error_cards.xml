@@ -35,4 +35,7 @@
     <string name="report_check_try_source_notice">أو تحقق من الإضافة أو من حساب Debrid</string>
     <string name="report_check_send_anyway">إرسال على أي حال</string>
     <string name="debrid_busy">خدمة Debrid مشغولة الآن (الخطأ %1$d). هذه المشكلة من الخدمة، وليست من Arc. حاول مجددًا بعد لحظة، أو اختر مصدرًا آخر.</string>
+    <string name="player_error_card_uncached_title">هذا العنصر غير جاهز بعد</string>
+    <string name="player_error_card_uncached">هذا المصدر معلَّم بـ Uncached: خدمة Debrid لم تجهّز الملف بعد، لذلك لا يمكنها إرسال الفيديو. هذه المشكلة من الخدمة، وليست من Arc. اختر مصدرًا مخزّنًا مسبقًا، أو جرّب هذا المصدر لاحقًا.</string>
+    <string name="report_check_box_runtime">يستمر Arc في الإغلاق داخل إدارة الذاكرة الخاصة بنظام Android على هذا الجهاز، وفي موضع مختلف كل مرة. يشير ذلك عادةً إلى الجهاز نفسه (ذاكرته أو برامج نظامه). جرّب فصله من مقبس الكهرباء لمدة دقيقة وابحث عن تحديث للنظام. إذا كانت تطبيقات أخرى تُغلق من تلقاء نفسها أيضًا، فقد يكون الجهاز معطّلًا.</string>
 </resources>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_test_usenet_film">你上次播放的內容來自 Arc 內建的 Usenet，此測試無法測量。請先播放來自 Debrid 或直接連結的內容，然後再執行一次。</string>
+</resources>

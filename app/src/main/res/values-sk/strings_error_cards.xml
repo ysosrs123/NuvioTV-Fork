@@ -35,4 +35,7 @@
     <string name="report_check_try_source_notice">alebo skontrolujte doplnok či účet Debrid</string>
     <string name="report_check_send_anyway">Aj tak odoslať</string>
     <string name="debrid_busy">Služba Debrid je teraz preťažená (chyba %1$d). Problém je na strane služby, nie Arc. Skúste to o chvíľu znova alebo vyberte iný zdroj.</string>
+    <string name="player_error_card_uncached_title">Táto položka ešte nie je pripravená</string>
+    <string name="player_error_card_uncached">Tento zdroj je označený ako Uncached: služba Debrid ešte nemá súbor pripravený, takže nemôže poslať video. Problém je na strane služby, nie Arc. Vyberte zdroj, ktorý je vo vyrovnávacej pamäti, alebo to s týmto skúste neskôr.</string>
+    <string name="report_check_box_runtime">Arc sa na tomto zariadení opakovane zatvára vo vnútri správy pamäte samotného Androidu, zakaždým na inom mieste. To zvyčajne ukazuje na samotné zariadenie (jeho pamäť alebo systémový softvér). Skúste ho na minútu odpojiť zo zásuvky a skontrolujte aktualizáciu systému. Ak sa samy zatvárajú aj iné aplikácie, zariadenie môže byť chybné.</string>
 </resources>

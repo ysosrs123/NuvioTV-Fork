@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_test_usenet_film">最後に再生したものは Arc 内蔵の Usenet 経由だったため、このテストでは測定できません。先に Debrid か直接リンクのものを再生してから、もう一度実行してください。</string>
+</resources>

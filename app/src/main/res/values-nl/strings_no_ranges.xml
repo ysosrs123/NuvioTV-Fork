@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_no_ranges_title">Deze bron kan niet springen binnen de film</string>
+    <string name="player_error_card_no_ranges">De server van deze bron stuurt de film alleen vanaf het begin, dus Arc kon de index van de film niet lezen. Dit ligt aan de bron, niet aan Arc. Speel hem opnieuw af om vanaf het begin te kijken (spoelen werkt niet), of probeer een andere bron.</string>
+</resources>

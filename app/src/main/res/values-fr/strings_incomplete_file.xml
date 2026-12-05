@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_incomplete_title">La copie de ce fichier chez le fournisseur est incomplète</string>
+    <string name="player_error_card_incomplete">Le fournisseur n’a que %1$s de ce fichier, et la lecture a besoin d’une partie qui manque. Cela vient du fournisseur, pas d’Arc. Choisissez une autre source.</string>
+</resources>

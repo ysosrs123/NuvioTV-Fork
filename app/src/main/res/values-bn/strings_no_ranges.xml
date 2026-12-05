@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_no_ranges_title">এই উৎস ফিল্মের ভেতরে লাফ দিতে পারে না</string>
+    <string name="player_error_card_no_ranges">এই উৎসের সার্ভার ফিল্মটি শুধু শুরু থেকে পাঠায়, তাই Arc ফিল্মের সূচি পড়তে পারেনি। এটি উৎসের সমস্যা, Arc-এর নয়। শুরু থেকে দেখতে আবার চালান (সামনে-পেছনে যাওয়া কাজ করবে না), অথবা অন্য উৎস চেষ্টা করুন।</string>
+</resources>

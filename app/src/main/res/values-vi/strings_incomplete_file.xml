@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_incomplete_title">Bản sao tệp này ở nhà cung cấp không đầy đủ</string>
+    <string name="player_error_card_incomplete">Nhà cung cấp chỉ có %1$s của tệp này, còn việc phát cần một phần không có ở đó. Lỗi này đến từ nhà cung cấp, không phải từ Arc. Hãy chọn nguồn khác.</string>
+</resources>

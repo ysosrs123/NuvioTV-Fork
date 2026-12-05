@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_no_ranges_title">Diese Quelle kann nicht im Film springen</string>
+    <string name="player_error_card_no_ranges">Der Server dieser Quelle sendet den Film nur von Anfang an, daher konnte Arc den Index des Films nicht lesen. Das liegt an der Quelle, nicht an Arc. Spielen Sie ihn erneut ab, um ihn von Anfang an zu sehen (Spulen funktioniert nicht), oder versuchen Sie eine andere Quelle.</string>
+</resources>

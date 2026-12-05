@@ -35,4 +35,7 @@
     <string name="report_check_try_source_notice">atau periksa addon atau akun Debrid Anda</string>
     <string name="report_check_send_anyway">Tetap kirim</string>
     <string name="debrid_busy">Layanan Debrid sedang sibuk (error %1$d). Ini berasal dari layanan, bukan dari Arc. Coba lagi sebentar lagi, atau pilih sumber lain.</string>
+    <string name="player_error_card_uncached_title">Item ini belum siap</string>
+    <string name="player_error_card_uncached">Sumber ini ditandai Uncached: layanan Debrid belum menyiapkan filenya, jadi belum bisa mengirim video. Ini berasal dari layanan, bukan dari Arc. Pilih sumber yang sudah di-cache, atau coba sumber ini lagi nanti.</string>
+    <string name="report_check_box_runtime">Arc terus tertutup di dalam pengelolaan memori milik Android sendiri di perangkat ini, setiap kali di tempat yang berbeda. Biasanya ini berasal dari perangkatnya sendiri (memori atau perangkat lunak sistemnya). Coba cabut dayanya selama satu menit dan periksa pembaruan sistem. Jika aplikasi lain juga tertutup sendiri, perangkat mungkin rusak.</string>
 </resources>

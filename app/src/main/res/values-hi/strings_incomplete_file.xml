@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_incomplete_title">प्रदाता के पास इस फ़ाइल की कॉपी अधूरी है</string>
+    <string name="player_error_card_incomplete">प्रदाता के पास इस फ़ाइल का केवल %1$s है, और चलाने के लिए ऐसा हिस्सा चाहिए जो वहाँ नहीं है। यह समस्या प्रदाता की है, Arc की नहीं। कोई दूसरा स्रोत चुनें।</string>
+</resources>

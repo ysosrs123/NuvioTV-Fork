@@ -202,4 +202,6 @@
     <string name="usenet_stats_sessions">Συνεδρίες</string>
     <string name="usenet_stats_sessions_failed">%1$d (%2$d δεν άνοιξαν)</string>
     <string name="usenet_sources_unreadable">Δεν ήταν δυνατή η ανάγνωση των αποθηκευμένων παρόχων και indexers Usenet σε αυτή τη συσκευή. Εισαγάγετέ τους ξανά.</string>
+    <string name="usenet_stream_formatter">Χρήση μορφοποίησης Debrid</string>
+    <string name="usenet_stream_formatter_description">Εμφάνιση κάθε αποτελέσματος με τα πρότυπα από Συνδεδεμένες υπηρεσίες → Μορφοποίηση, όπως στις πηγές Debrid, αντί για τις συνηθισμένες λεπτομέρειές του.</string>
 </resources>

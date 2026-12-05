@@ -7,6 +7,9 @@
     <string name="atmosphere_mode_off">Kapalı</string>
     <string name="atmosphere_mode_special_days">Özel günlerde</string>
     <string name="atmosphere_mode_always">Her zaman</string>
+    <string name="atmosphere_theme_label">Tema</string>
+    <string name="atmosphere_value_always">Her zaman, %1$s</string>
+    <string name="atmosphere_tile_special_days_hint">OK her gün için tek bir tema seçer</string>
     <string name="atmosphere_group_special_days">Özel günler</string>
     <string name="atmosphere_group_any_time">Her an</string>
 
@@ -69,4 +72,8 @@
     <string name="atmosphere_about_sakura">Kiraz çiçeği yaprakları ve yumuşak pembe bir görüntü</string>
     <string name="atmosphere_about_neon">Şehir ışıkları, hafif yağmur ve mor bir görüntü</string>
     <string name="atmosphere_try_hint">Ana Menü’de %1$d saniye denemek için OK tuşunu basılı tutun</string>
+    <string name="atmosphere_quiet_small_device">Hareketli efektler kapalı: bu cihaz onlar için fazla zayıf</string>
+    <string name="atmosphere_quiet_animations_off">Bu cihazda animasyonlar kapalı olduğu için hareketli efektler kapalı</string>
+    <string name="atmosphere_quiet_hot">Bu cihaz sıcakken hareketli efektler dinleniyor</string>
+    <string name="atmosphere_quiet_slow_frames">Bu cihazda yavaş kareler nedeniyle Ana Menü’de duraklatıldı, Arc yeniden başlayınca geri gelir</string>
 </resources>

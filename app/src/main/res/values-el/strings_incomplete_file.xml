@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_incomplete_title">Το αντίγραφο αυτού του αρχείου στον πάροχο είναι ελλιπές</string>
+    <string name="player_error_card_incomplete">Ο πάροχος έχει μόνο %1$s από αυτό το αρχείο, και η αναπαραγωγή χρειάζεται ένα μέρος που λείπει. Αυτό οφείλεται στον πάροχο, όχι στο Arc. Επιλέξτε άλλη πηγή.</string>
+</resources>

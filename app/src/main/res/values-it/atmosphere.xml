@@ -7,6 +7,9 @@
     <string name="atmosphere_mode_off">Disattivo</string>
     <string name="atmosphere_mode_special_days">Nei giorni speciali</string>
     <string name="atmosphere_mode_always">Sempre</string>
+    <string name="atmosphere_theme_label">Tema</string>
+    <string name="atmosphere_value_always">Sempre, %1$s</string>
+    <string name="atmosphere_tile_special_days_hint">OK sceglie un tema per tutti i giorni</string>
     <string name="atmosphere_group_special_days">Giorni speciali</string>
     <string name="atmosphere_group_any_time">In qualsiasi momento</string>
 
@@ -69,4 +72,8 @@
     <string name="atmosphere_about_sakura">Petali di ciliegio e un\'immagine rosa tenue</string>
     <string name="atmosphere_about_neon">Luci della città, pioggia leggera e un\'immagine viola</string>
     <string name="atmosphere_try_hint">Tieni premuto OK per provarlo su Home per %1$d secondi</string>
+    <string name="atmosphere_quiet_small_device">Gli effetti animati sono disattivati: questo dispositivo è troppo limitato per loro</string>
+    <string name="atmosphere_quiet_animations_off">Gli effetti animati sono disattivati perché le animazioni sono disattivate su questo dispositivo</string>
+    <string name="atmosphere_quiet_hot">Gli effetti animati sono a riposo mentre questo dispositivo è caldo</string>
+    <string name="atmosphere_quiet_slow_frames">In pausa su Home dopo fotogrammi lenti su questo dispositivo, torna al riavvio di Arc</string>
 </resources>

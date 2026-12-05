@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_test_usenet_film">Ostatnio odtwarzany materiał szedł przez wbudowany Usenet w Arc, którego ten test nie potrafi zmierzyć. Najpierw odtwórz coś z Debrida lub bezpośredniego linku, a potem uruchom test ponownie.</string>
+</resources>

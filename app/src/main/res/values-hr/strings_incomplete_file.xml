@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_incomplete_title">Kopija ove datoteke kod pružatelja nije potpuna</string>
+    <string name="player_error_card_incomplete">Pružatelj ima samo %1$s ove datoteke, a za reprodukciju je potreban dio koji nedostaje. To dolazi od pružatelja, a ne od Arca. Odaberite drugi izvor.</string>
+</resources>

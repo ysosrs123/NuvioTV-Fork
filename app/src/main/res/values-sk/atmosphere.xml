@@ -7,6 +7,9 @@
     <string name="atmosphere_mode_off">Vypnuté</string>
     <string name="atmosphere_mode_special_days">V osobitné dni</string>
     <string name="atmosphere_mode_always">Vždy</string>
+    <string name="atmosphere_theme_label">Motív</string>
+    <string name="atmosphere_value_always">Vždy, %1$s</string>
+    <string name="atmosphere_tile_special_days_hint">OK vyberie jeden motív na každý deň</string>
     <string name="atmosphere_group_special_days">Osobitné dni</string>
     <string name="atmosphere_group_any_time">Kedykoľvek</string>
 
@@ -69,4 +72,8 @@
     <string name="atmosphere_about_sakura">Lupene čerešní a jemne ružový obraz</string>
     <string name="atmosphere_about_neon">Svetlá mesta, slabý dážď a fialový obraz</string>
     <string name="atmosphere_try_hint">Podržte OK a vyskúšajte na obrazovke Domov po dobu %1$d s</string>
+    <string name="atmosphere_quiet_small_device">Pohyblivé efekty sú vypnuté: toto zariadenie na ne nestačí</string>
+    <string name="atmosphere_quiet_animations_off">Pohyblivé efekty sú vypnuté, pretože animácie sú na tomto zariadení vypnuté</string>
+    <string name="atmosphere_quiet_hot">Pohyblivé efekty odpočívajú, kým je toto zariadenie horúce</string>
+    <string name="atmosphere_quiet_slow_frames">Pozastavené na obrazovke Domov po pomalých snímkach na tomto zariadení, vráti sa po reštarte Arc</string>
 </resources>

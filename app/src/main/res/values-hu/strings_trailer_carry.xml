@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_trailer_continue_from_home">Kezdőlapi előzetesek folytatása</string>
+    <string name="layout_trailer_continue_from_home_sub">A kezdőlapon futó előzetes tovább megy, amikor megnyitod a cím részletes oldalát.</string>
+</resources>

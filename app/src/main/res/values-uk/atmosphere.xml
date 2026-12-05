@@ -7,6 +7,9 @@
     <string name="atmosphere_mode_off">Вимк</string>
     <string name="atmosphere_mode_special_days">В особливі дні</string>
     <string name="atmosphere_mode_always">Завжди</string>
+    <string name="atmosphere_theme_label">Тема</string>
+    <string name="atmosphere_value_always">Завжди, %1$s</string>
+    <string name="atmosphere_tile_special_days_hint">OK вибирає одну тему на кожен день</string>
     <string name="atmosphere_group_special_days">Особливі дні</string>
     <string name="atmosphere_group_any_time">У будь-який час</string>
 
@@ -69,4 +72,8 @@
     <string name="atmosphere_about_sakura">Пелюстки сакури та ніжна рожева картинка</string>
     <string name="atmosphere_about_neon">Вогні міста, легкий дощ і фіолетова картинка</string>
     <string name="atmosphere_try_hint">Утримуйте OK, щоб спробувати на екрані «Головна» %1$d с</string>
+    <string name="atmosphere_quiet_small_device">Рухомі ефекти вимкнено: цей пристрій для них заслабкий</string>
+    <string name="atmosphere_quiet_animations_off">Рухомі ефекти вимкнено, бо на цьому пристрої вимкнено анімацію</string>
+    <string name="atmosphere_quiet_hot">Рухомі ефекти відпочивають, поки цей пристрій гарячий</string>
+    <string name="atmosphere_quiet_slow_frames">Призупинено на «Головній» після повільних кадрів на цьому пристрої, повернеться після перезапуску Arc</string>
 </resources>

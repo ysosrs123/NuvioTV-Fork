@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_test_usenet_film">La dernière lecture passait par l’Usenet intégré d’Arc, que ce test ne peut pas mesurer. Lancez d’abord une lecture depuis Debrid ou un lien direct, puis relancez le test.</string>
+</resources>

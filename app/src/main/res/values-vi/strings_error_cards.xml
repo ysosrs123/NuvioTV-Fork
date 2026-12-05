@@ -35,4 +35,7 @@
     <string name="report_check_try_source_notice">hoặc kiểm tra tiện ích hay tài khoản Debrid của bạn</string>
     <string name="report_check_send_anyway">Vẫn gửi</string>
     <string name="debrid_busy">Dịch vụ Debrid đang bận (lỗi %1$d). Lỗi này đến từ dịch vụ, không phải từ Arc. Hãy thử lại sau giây lát, hoặc chọn nguồn khác.</string>
+    <string name="player_error_card_uncached_title">Mục này chưa sẵn sàng</string>
+    <string name="player_error_card_uncached">Nguồn này được đánh dấu Uncached: dịch vụ Debrid chưa chuẩn bị xong tệp nên chưa thể gửi video. Lỗi này đến từ dịch vụ, không phải từ Arc. Hãy chọn một nguồn đã được cache, hoặc thử lại nguồn này sau.</string>
+    <string name="report_check_box_runtime">Arc liên tục bị đóng bên trong phần quản lý bộ nhớ của chính Android trên thiết bị này, mỗi lần ở một chỗ khác. Điều này thường do chính thiết bị (bộ nhớ hoặc phần mềm hệ thống). Hãy rút điện thiết bị trong một phút và kiểm tra bản cập nhật hệ thống. Nếu các ứng dụng khác cũng tự đóng, thiết bị có thể bị lỗi.</string>
 </resources>

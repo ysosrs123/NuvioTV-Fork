@@ -7,6 +7,9 @@
     <string name="atmosphere_mode_off">Aus</string>
     <string name="atmosphere_mode_special_days">An besonderen Tagen</string>
     <string name="atmosphere_mode_always">Immer</string>
+    <string name="atmosphere_theme_label">Thema</string>
+    <string name="atmosphere_value_always">Immer, %1$s</string>
+    <string name="atmosphere_tile_special_days_hint">OK wählt ein Thema für jeden Tag</string>
     <string name="atmosphere_group_special_days">Besondere Tage</string>
     <string name="atmosphere_group_any_time">Jederzeit</string>
 
@@ -69,4 +72,8 @@
     <string name="atmosphere_about_sakura">Kirschblütenblätter und ein sanftes rosa Bild</string>
     <string name="atmosphere_about_neon">Stadtlichter, leichter Regen und ein violettes Bild</string>
     <string name="atmosphere_try_hint">OK gedrückt halten, um es %1$d Sekunden auf der Startseite zu testen</string>
+    <string name="atmosphere_quiet_small_device">Bewegte Effekte sind aus: Dieses Gerät ist dafür zu schwach</string>
+    <string name="atmosphere_quiet_animations_off">Bewegte Effekte sind aus, weil Animationen auf diesem Gerät ausgeschaltet sind</string>
+    <string name="atmosphere_quiet_hot">Bewegte Effekte pausieren, solange dieses Gerät heiß ist</string>
+    <string name="atmosphere_quiet_slow_frames">Auf der Startseite nach langsamen Bildern auf diesem Gerät pausiert, zurück nach einem Neustart von Arc</string>
 </resources>

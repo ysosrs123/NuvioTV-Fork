@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_incomplete_title">Copia acestui fișier de la furnizor este incompletă</string>
+    <string name="player_error_card_incomplete">Furnizorul are doar %1$s din acest fișier, iar redarea are nevoie de o parte care lipsește. Problema vine de la furnizor, nu de la Arc. Alegeți altă sursă.</string>
+</resources>

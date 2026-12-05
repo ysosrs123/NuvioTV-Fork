@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_no_ranges_title">यह स्रोत फ़िल्म के भीतर आगे-पीछे नहीं जा सकता</string>
+    <string name="player_error_card_no_ranges">इस स्रोत का सर्वर फ़िल्म केवल शुरुआत से भेजता है, इसलिए Arc फ़िल्म का इंडेक्स नहीं पढ़ सका। यह समस्या स्रोत की है, Arc की नहीं। शुरुआत से देखने के लिए इसे फिर से चलाएँ (आगे-पीछे करना काम नहीं करेगा), या कोई दूसरा स्रोत आज़माएँ।</string>
+</resources>

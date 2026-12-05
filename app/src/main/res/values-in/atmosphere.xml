@@ -7,6 +7,9 @@
     <string name="atmosphere_mode_off">Nonaktif</string>
     <string name="atmosphere_mode_special_days">Pada hari istimewa</string>
     <string name="atmosphere_mode_always">Selalu</string>
+    <string name="atmosphere_theme_label">Tema</string>
+    <string name="atmosphere_value_always">Selalu, %1$s</string>
+    <string name="atmosphere_tile_special_days_hint">OK memilih satu tema untuk setiap hari</string>
     <string name="atmosphere_group_special_days">Hari istimewa</string>
     <string name="atmosphere_group_any_time">Kapan saja</string>
 
@@ -69,4 +72,8 @@
     <string name="atmosphere_about_sakura">Kelopak bunga sakura dan tampilan merah muda lembut</string>
     <string name="atmosphere_about_neon">Lampu kota, hujan ringan, dan tampilan ungu</string>
     <string name="atmosphere_try_hint">Tahan OK untuk mencobanya di Beranda selama %1$d detik</string>
+    <string name="atmosphere_quiet_small_device">Efek bergerak nonaktif: perangkat ini terlalu lemah untuknya</string>
+    <string name="atmosphere_quiet_animations_off">Efek bergerak nonaktif karena animasi dimatikan di perangkat ini</string>
+    <string name="atmosphere_quiet_hot">Efek bergerak beristirahat selama perangkat ini panas</string>
+    <string name="atmosphere_quiet_slow_frames">Dijeda di Beranda setelah frame lambat di perangkat ini, kembali saat Arc dimulai ulang</string>
 </resources>

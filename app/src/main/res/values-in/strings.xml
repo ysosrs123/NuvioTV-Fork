@@ -555,7 +555,7 @@
     <string name="playback_loading_overlay_sub">Tampilkan layar pemuatan hingga frame video pertama muncul.</string>
     <string name="playback_pause_overlay">Overlay Jeda</string>
     <string name="playback_pause_overlay_sub">Tampilkan overlay detail setelah 5 detik saat dijeda.</string>
-    <string name="playback_show_clock_sub">Tampilkan waktu saat ini dan waktu akhir saat kontrol terlihat.</string>
+    <string name="playback_show_clock_sub">Tampilkan waktu saat ini dan waktu akhir saat kontrol terlihat, serta jam di layar jeda.</string>
     <string name="playback_osd_clock">Jam OSD</string>
     <string name="playback_skip_intro">Lewati Intro</string>
     <string name="playback_skip_intro_sub">Gunakan introdb.app untuk mendeteksi intro dan rekap.</string>
@@ -2445,6 +2445,15 @@
     <string name="trakt_comments_error_request_failed">Permintaan komentar Trakt gagal</string>
     <string name="trakt_library_error_fetch_list_items">Gagal mengambil item daftar</string>
 
+    <string name="sub_show_only_preferred_languages_needs_language">Pilih bahasa subtitle utama atau cadangan terlebih dahulu</string>
+    <string name="debrid_format_server_results">Gunakan untuk server media</string>
+    <string name="debrid_format_server_results_description">Tampilkan hasil server media dengan templat ini, bukan detail biasanya.</string>
+    <string name="subtitle_no_subtitles_found">Subtitle tidak ditemukan</string>
+    <string name="update_optimized_install_title">Aplikasi menutup selama pembaruan ini</string>
+    <string name="update_optimized_install_message">Saat instalasi yang dioptimalkan aktif, aplikasi menutup selagi Android menginstal dan mengoptimalkan pembaruan, dan tidak bisa dibuka sampai selesai. Ini bisa memakan waktu sekitar satu menit. Ini normal: tunggu, lalu buka aplikasi lagi.</string>
+    <string name="update_optimized_install_message_reopens">Saat instalasi yang dioptimalkan aktif, aplikasi menutup selagi Android menginstal dan mengoptimalkan pembaruan, dan tidak bisa dibuka sampai selesai. Ini bisa memakan waktu sekitar satu menit. Ini normal: aplikasi terbuka lagi dengan sendirinya setelah selesai.</string>
+    <string name="update_use_system_installer">Gunakan penginstal Android tanpa optimasi</string>
+    <string name="web_debrid_preset_detailed">Preset Detail</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="other">%d lagi</item>
@@ -2577,7 +2586,7 @@
     <string name="playback_afr_closed">Tertutup</string>
     <string name="audio_tunneled_sub_prefer_app">Tidak tersedia saat Prioritas Dekoder disetel ke Utamakan dekoder aplikasi</string>
     <string name="audio_use_system_passthrough">Passthrough Sistem</string>
-    <string name="audio_use_system_passthrough_sub">Mengirim TrueHD dan DTS-HD ke penerima AV Anda melalui Android (jalur Sistem), bukan Nuvio Arc (jalur IEC). Tergantung perangkat dan pengaturan audio Anda, ini dapat membatasi DTS-HD dan DTS:X ke DTS standar atau membuatnya tanpa suara. Gunakan hanya jika format lossless menghasilkan derau, pergeseran, atau tanpa suara.</string>
+    <string name="audio_use_system_passthrough_sub">Mengirim TrueHD, DTS-HD, dan DTS ke penerima AV Anda melalui Android (jalur Sistem), bukan Nuvio Arc (jalur IEC). Tergantung perangkat dan pengaturan audio Anda, ini dapat membatasi DTS-HD dan DTS:X ke DTS standar atau membuatnya tanpa suara. Gunakan hanya jika format lossless menghasilkan derau, pergeseran, atau tanpa suara.</string>
     <string name="audio_dtshd_tv_passthrough">Passthrough DTS-HD dan DTS:X</string>
     <string name="audio_dtshd_tv_passthrough_sub">Pilih Passthrough TV jika soundbar menampilkan DTS biasa atau tidak memutar apa pun pada film DTS-HD atau DTS:X.</string>
     <string name="audio_dtshd_tv_passthrough_standard">Standar</string>
@@ -2595,7 +2604,7 @@
     <string name="audio_surround_mode_manual">Manual</string>
     <string name="audio_surround_mode_manual_desc">Pilih per format apakah sistem audio Anda dapat mendekodenya. Gunakan ini saat laporan otomatis keliru.</string>
     <string name="audio_surround_tv_arc_soundbar">Suara melewati TV ke soundbar (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Otomatis mengubah format yang tidak bisa diterima soundbar menjadi Dolby Digital 5.1, dan mengirim suara hasil dekode lainnya sebagai stereo. Dolby Digital dan Dolby Digital Plus diteruskan apa adanya.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Mengubah format yang tidak bisa diterima soundbar menjadi Dolby Digital 5.1, dan mengirim suara hasil dekode lainnya sebagai stereo. Dolby Digital dan Dolby Digital Plus diteruskan apa adanya.</string>
     <string name="audio_surround_allow_ac3">Penerima mendukung Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">Saat nonaktif, AC-3 didekode ke PCM di aplikasi. Nonaktifkan hanya jika penerima AV atau TV Anda tidak dapat mendekode AC-3.</string>
     <string name="audio_surround_allow_eac3">Penerima mendukung Dolby Digital Plus (E-AC-3)</string>
@@ -2716,7 +2725,7 @@
     <string name="debrid_resolve_first_description">Ditanya lebih dulu untuk torrent yang tidak menyebut layanan. Hasil yang menyebut Torbox, Premiumize, Real-Debrid, atau AllDebrid selalu memakai layanan itu.</string>
     <string name="debrid_stream_release_groups_preferred">Grup rilis pilihan</string>
     <string name="settings_stream_badges_in_player_title">Tampilkan di pemutar</string>
-    <string name="settings_stream_badges_in_player_description">Tampilkan lencana untuk video dan audio yang diputar di bawah judul pemutar. Memakai lencana Arc sendiri, atau paket lencana Anda jika cocok dengan teks biasa, seperti 2160p atau Atmos.</string>
+    <string name="settings_stream_badges_in_player_description">Tampilkan lencana di pemutar: di bawah judul untuk yang sedang diputar, dan pada sumber yang bisa kamu pilih. Di bawah judul Arc memakai lencananya sendiri, atau paket lencanamu jika cocok dengan teks biasa seperti 2160p atau Atmos.</string>
     <string name="trakt_watch_progress_source_mdblist">MDBList</string>
     <string name="trakt_watch_progress_mdblist_selected">Sumber progres tonton diatur ke MDBList</string>
     <string name="profile_avatar_category_local">Set seru · perangkat ini</string>
@@ -4057,6 +4066,7 @@
     <string name="playback_release_decoder_on_background_sub">Melepaskan dekoder video saat Nuvio Arc masuk ke latar belakang. Aktifkan jika pemutaran gagal dengan kesalahan dekoder setelah kembali ke aplikasi. Pemutar dimuat ulang saat kembali, juga setelah screensaver</string>
     <string name="layout_hero_description_auto_scroll">Gulir deskripsi otomatis</string>
     <string name="player_dts_hd_decoding_notice">Output DTS-HD lossless berhenti berfungsi, jadi Nuvio Arc mendekode sendiri suara judul ini.</string>
+    <string name="player_sound_return_notice">Suara berhenti berfungsi, jadi Nuvio Arc mengembalikannya dan mendekodenya sendiri untuk judul ini.</string>
     <string name="addon_health_debrid">Debrid</string>
     <string name="addon_health_metadata">Metadata</string>
     <string name="addon_health_ok">OK</string>

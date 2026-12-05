@@ -592,7 +592,7 @@
     <string name="playback_loading_overlay_sub">Zobrazit obrazovku načítání, dokud se neobjeví první snímek videa.</string>
     <string name="playback_pause_overlay">Překryv pauzy</string>
     <string name="playback_pause_overlay_sub">Zobrazit překryv s podrobnostmi po 5 sekundách během pauzy.</string>
-    <string name="playback_show_clock_sub">Zobrazit aktuální čas a čas konce, když jsou ovládací prvky viditelné.</string>
+    <string name="playback_show_clock_sub">Zobrazit aktuální čas a čas konce, když jsou ovládací prvky viditelné, a hodiny na obrazovce pozastavení.</string>
     <string name="playback_osd_clock">OSD hodiny</string>
     <string name="playback_skip_intro">Přeskočit intro</string>
     <string name="playback_skip_intro_sub">Použít introdb.app k detekci intra a rekapitulací.</string>
@@ -2848,6 +2848,15 @@
     <string name="stream_test_video_bitrate">Průměrný datový tok videa: %1$s</string>
     <string name="stream_test_error_connection">Připojení selhalo. Platnost posledního přehraného odkazu na stream mohla vypršet, nebo je nedostupný. Přehrajte prosím video znovu a zkuste to opět.</string>
 
+    <string name="sub_show_only_preferred_languages_needs_language">Nejprve vyberte preferovaný nebo sekundární jazyk titulků</string>
+    <string name="debrid_format_server_results">Použít pro mediální servery</string>
+    <string name="debrid_format_server_results_description">Zobrazit výsledky mediálních serverů s těmito šablonami místo jejich obvyklých podrobností.</string>
+    <string name="subtitle_no_subtitles_found">Nebyly nalezeny žádné titulky</string>
+    <string name="update_optimized_install_title">Aplikace se během této aktualizace zavře</string>
+    <string name="update_optimized_install_message">Když jsou zapnuté optimalizované instalace, aplikace se zavře, zatímco Android aktualizaci instaluje a optimalizuje, a do dokončení ji nelze otevřít. Může to trvat asi minutu. To je normální: počkejte a potom aplikaci otevřete znovu.</string>
+    <string name="update_optimized_install_message_reopens">Když jsou zapnuté optimalizované instalace, aplikace se zavře, zatímco Android aktualizaci instaluje a optimalizuje, a do dokončení ji nelze otevřít. Může to trvat asi minutu. To je normální: po dokončení se aplikace otevře sama.</string>
+    <string name="update_use_system_installer">Použít instalátor Androidu bez optimalizace</string>
+    <string name="web_debrid_preset_detailed">Podrobná předvolba</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="one">Zbývá %d</item>
@@ -2953,7 +2962,7 @@
     <string name="playback_afr_closed">Zavřeno</string>
     <string name="audio_tunneled_sub_prefer_app">Nedostupné, když je Priorita dekodéru nastavena na Preferovat dekodéry aplikace</string>
     <string name="audio_use_system_passthrough">Systémový passthrough</string>
-    <string name="audio_use_system_passthrough_sub">Posílá TrueHD a DTS-HD do receiveru přes Android (systémová cesta) místo přes Nuvio Arc (cesta IEC). Podle zařízení a nastavení zvuku to může omezit DTS-HD a DTS:X na standardní DTS nebo je nechat bez zvuku. Použijte jen tehdy, když bezztrátové formáty šumí, rozcházejí se s obrazem nebo nehrají.</string>
+    <string name="audio_use_system_passthrough_sub">Posílá TrueHD, DTS-HD a DTS do receiveru přes Android (systémová cesta) místo přes Nuvio Arc (cesta IEC). Podle zařízení a nastavení zvuku to může omezit DTS-HD a DTS:X na standardní DTS nebo je nechat bez zvuku. Použijte jen tehdy, když bezztrátové formáty šumí, rozcházejí se s obrazem nebo nehrají.</string>
     <string name="audio_dtshd_tv_passthrough">Passthrough DTS-HD a DTS:X</string>
     <string name="audio_dtshd_tv_passthrough_sub">Zvolte Passthrough přes TV, pokud soundbar ukazuje jen DTS nebo u filmů s DTS-HD či DTS:X nehraje nic.</string>
     <string name="audio_dtshd_tv_passthrough_standard">Standardní</string>
@@ -2971,7 +2980,7 @@
     <string name="audio_surround_mode_manual">Ručně</string>
     <string name="audio_surround_mode_manual_desc">U každého formátu zvolte, zda ho zvukový systém umí dekódovat. Použijte, když je automatické hlášení chybné.</string>
     <string name="audio_surround_tv_arc_soundbar">Zvuk jde přes TV do soundbaru (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Automaticky posílá formáty, které soundbar nezvládá, jako Dolby Digital 5.1 a ostatní dekódovaný zvuk jako stereo. Dolby Digital a Dolby Digital Plus posílá beze změny.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Posílá formáty, které soundbar nezvládá, jako Dolby Digital 5.1 a ostatní dekódovaný zvuk jako stereo. Dolby Digital a Dolby Digital Plus posílá beze změny.</string>
     <string name="audio_surround_allow_ac3">Receiver umí Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">Vypnuto dekóduje AC-3 na PCM v aplikaci. Vypněte jen tehdy, když receiver nebo TV neumí AC-3 dekódovat.</string>
     <string name="audio_surround_allow_eac3">Receiver umí Dolby Digital Plus (E-AC-3)</string>
@@ -3099,7 +3108,7 @@
     <string name="debrid_resolve_first_description">Ptá se jako první u torrentů, které neuvádějí službu. Výsledky, které uvádějí Torbox, Premiumize, Real-Debrid nebo AllDebrid, vždy použijí danou službu.</string>
     <string name="debrid_stream_release_groups_preferred">Preferované release groups</string>
     <string name="settings_stream_badges_in_player_title">Zobrazit v přehrávači</string>
-    <string name="settings_stream_badges_in_player_description">Zobrazí odznaky přehrávaného videa a zvuku pod názvem v přehrávači. Používá vlastní odznaky Arc, nebo váš balíček odznaků, pokud odpovídá prostému textu, např. 2160p nebo Atmos.</string>
+    <string name="settings_stream_badges_in_player_description">Zobrazí odznaky v přehrávači: pod názvem pro to, co se právě přehrává, a u zdrojů, na které můžeš přepnout. Pod názvem Arc používá vlastní odznaky, nebo tvůj balíček odznaků, pokud odpovídá prostému textu, např. 2160p nebo Atmos.</string>
     <string name="settings_stream_player_badges_title">Odznaky přehrávače</string>
     <string name="settings_stream_player_badges_description">Vyberte balíček odznaků, který přehrávač používá.</string>
     <string name="settings_stream_player_badges_same">Stejné jako odznaky streamů</string>
@@ -3841,6 +3850,7 @@
     <string name="web_subtitle_font_error">Písmo nelze importovat. Vyberte platný soubor .ttf nebo .otf menší než 10 MB.</string>
     <string name="web_subtitle_font_connection_error">Chyba připojení</string>
     <string name="player_dts_hd_decoding_notice">Bezztrátový výstup DTS-HD přestal fungovat, proto zvuk tohoto titulu dekóduje přímo Nuvio Arc.</string>
+    <string name="player_sound_return_notice">Zvuk přestal fungovat, a tak ho Nuvio Arc obnovuje a pro tento titul ho dekóduje sám.</string>
     <string name="addon_health_debrid">Debrid</string>
     <string name="addon_health_metadata">Metadata</string>
     <string name="addon_health_ok">OK</string>

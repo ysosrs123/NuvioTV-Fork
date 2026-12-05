@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_no_ranges_title">Sumber ini tidak bisa melompat di dalam film</string>
+    <string name="player_error_card_no_ranges">Server sumber ini hanya mengirim film dari awal, jadi Arc tidak dapat membaca indeks film. Ini berasal dari sumber, bukan dari Arc. Putar lagi untuk menonton dari awal (maju dan mundur tidak akan berfungsi), atau coba sumber lain.</string>
+</resources>

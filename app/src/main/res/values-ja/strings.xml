@@ -553,7 +553,7 @@
     <string name="playback_loading_overlay_sub">最初のフレームが表示されるまでローディング画面を表示</string>
     <string name="playback_pause_overlay">一時停止オーバーレイ</string>
     <string name="playback_pause_overlay_sub">一時停止から5秒後に詳細オーバーレイを表示</string>
-    <string name="playback_show_clock_sub">コントロール表示中に現在時刻と終了予定時刻を表示</string>
+    <string name="playback_show_clock_sub">コントロール表示中に現在時刻と終了予定時刻を、一時停止画面に時計を表示</string>
     <string name="playback_osd_clock">OSD時計</string>
     <string name="playback_skip_intro">イントロスキップ</string>
     <string name="playback_skip_intro_sub">introdb.appを使用してイントロとリキャップを検出</string>
@@ -3359,6 +3359,15 @@
     <string name="autosync_toast_no_fit">同期失敗: これらの字幕はこのバージョンのビデオと一致しません。</string>
     <string name="autosync_label_synced">自動同期済み</string>
 
+    <string name="sub_show_only_preferred_languages_needs_language">先に優先字幕言語または第2言語を選択してください</string>
+    <string name="debrid_format_server_results">メディアサーバーにも使用</string>
+    <string name="debrid_format_server_results_description">メディアサーバーの結果を、通常の詳細ではなくこれらのテンプレートで表示します。</string>
+    <string name="subtitle_no_subtitles_found">字幕が見つかりません</string>
+    <string name="update_optimized_install_title">このアップデート中はアプリが終了します</string>
+    <string name="update_optimized_install_message">最適化インストールがオンの場合、AndroidがアップデートをインストールおよDび最適化する間アプリは終了し、完了するまで開けません。約1分かかることがあります。これは正常です。しばらく待ってから、アプリをもう一度開いてください。</string>
+    <string name="update_optimized_install_message_reopens">最適化インストールがオンの場合、Androidがアップデートをインストールおよび最適化する間アプリは終了し、完了するまで開けません。約1分かかることがあります。これは正常です。完了するとアプリは自動的に開きます。</string>
+    <string name="update_use_system_installer">最適化なしでAndroidインストーラーを使用</string>
+    <string name="web_debrid_preset_detailed">詳細プリセット</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="other">残り%d話</item>
@@ -3459,7 +3468,7 @@
     <string name="playback_afr_closed">閉じている</string>
     <string name="audio_tunneled_sub_prefer_app">「デコーダー優先度」が「アプリデコーダーを優先」に設定されている間は利用できません</string>
     <string name="audio_use_system_passthrough">システムパススルー</string>
-    <string name="audio_use_system_passthrough_sub">TrueHDとDTS-HDをNuvio Arc（IEC経路）ではなくAndroid（システム経路）経由でレシーバーに送ります。デバイスやオーディオ環境によっては、DTS-HDとDTS:Xが標準DTSに制限されたり、音が出なくなったりすることがあります。ロスレス形式でノイズ、ずれ、無音が起きる場合にのみ使用してください。</string>
+    <string name="audio_use_system_passthrough_sub">TrueHD、DTS-HD、DTSをNuvio Arc（IEC経路）ではなくAndroid（システム経路）経由でレシーバーに送ります。デバイスやオーディオ環境によっては、DTS-HDとDTS:Xが標準DTSに制限されたり、音が出なくなったりすることがあります。ロスレス形式でノイズ、ずれ、無音が起きる場合にのみ使用してください。</string>
     <string name="audio_dtshd_tv_passthrough">DTS-HD と DTS:X のパススルー</string>
     <string name="audio_dtshd_tv_passthrough_sub">サウンドバーに通常の DTS と表示される、または DTS-HD や DTS:X の映画で音が出ない場合は「テレビ経由のパススルー」を選択してください。</string>
     <string name="audio_dtshd_tv_passthrough_standard">標準</string>
@@ -3477,7 +3486,7 @@
     <string name="audio_surround_mode_manual">手動</string>
     <string name="audio_surround_mode_manual_desc">オーディオ機器がデコードできるかを形式ごとに選択します。自動の報告が正しくない場合に使用してください。</string>
     <string name="audio_surround_tv_arc_soundbar">テレビ経由でサウンドバーに接続（ARC）</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">自動では、サウンドバーが受け付けない形式をDolby Digital 5.1で、それ以外のデコード済み音声をステレオで送ります。Dolby DigitalとDolby Digital Plusはそのままパススルーします。</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">サウンドバーが受け付けない形式をDolby Digital 5.1で、それ以外のデコード済み音声をステレオで送ります。Dolby DigitalとDolby Digital Plusはそのままパススルーします。</string>
     <string name="audio_surround_allow_ac3">Dolby Digital（AC-3）対応レシーバー</string>
     <string name="audio_surround_allow_ac3_sub">オフにするとAC-3をアプリでPCMにデコードします。レシーバーやテレビがAC-3をデコードできない場合のみオフにしてください。</string>
     <string name="audio_surround_allow_eac3">Dolby Digital Plus（E-AC-3）対応レシーバー</string>
@@ -3605,7 +3614,7 @@
     <string name="debrid_resolve_first_description">サービスが指定されていないトレントで最初に問い合わせます。Torbox、Premiumize、Real-Debrid、AllDebrid が指定された結果は、常にそのサービスを使います。</string>
     <string name="debrid_stream_release_groups_preferred">優先リリースグループ</string>
     <string name="settings_stream_badges_in_player_title">プレーヤーで表示</string>
-    <string name="settings_stream_badges_in_player_description">再生中の映像と音声のバッジをプレーヤーのタイトルの下に表示します。Arc 独自のバッジ、または 2160p や Atmos のような通常テキストに一致する場合はバッジパックを使います。</string>
+    <string name="settings_stream_badges_in_player_description">プレーヤーにバッジを表示します。再生中のものはタイトルの下に、切り替え先のソースにも表示します。タイトルの下では Arc 独自のバッジ、または 2160p や Atmos のような文字に一致する場合はあなたのバッジパックを使います。</string>
     <string name="settings_stream_player_badges_title">プレーヤーバッジ</string>
     <string name="settings_stream_player_badges_description">プレーヤーが使用するバッジパックを選択します。</string>
     <string name="settings_stream_player_badges_same">ストリームバッジと同じ</string>
@@ -4337,6 +4346,7 @@
     <string name="layout_hero_description_auto_scroll">説明文を自動スクロール</string>
     <string name="layout_hero_description_auto_scroll_sub">ホーム画面の長い説明文を途中で切らずにゆっくりスクロールします。</string>
     <string name="player_dts_hd_decoding_notice">ロスレスDTS-HD出力が機能しなくなったため、このタイトルの音声はNuvio Arc自身がデコードしています。</string>
+    <string name="player_sound_return_notice">音声が出なくなったため、Nuvio Arc が音声を復帰させ、このタイトルでは自分でデコードします。</string>
     <string name="addon_health_debrid">Debrid</string>
     <string name="addon_health_metadata">メタデータ</string>
     <string name="addon_health_ok">正常</string>

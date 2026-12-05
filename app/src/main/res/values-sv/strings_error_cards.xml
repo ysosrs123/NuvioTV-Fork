@@ -35,4 +35,7 @@
     <string name="report_check_try_source_notice">eller kontrollera ditt tillägg eller Debrid-konto</string>
     <string name="report_check_send_anyway">Skicka ändå</string>
     <string name="debrid_busy">Debrid-tjänsten är upptagen just nu (fel %1$d). Det beror på tjänsten, inte på Arc. Försök igen om en stund, eller välj en annan källa.</string>
+    <string name="player_error_card_uncached_title">Det här objektet är inte klart än</string>
+    <string name="player_error_card_uncached">Den här källan är märkt Uncached: Debrid-tjänsten har inte filen klar än och kan därför inte skicka videon. Det beror på tjänsten, inte på Arc. Välj en cachad källa, eller försök med den här igen senare.</string>
+    <string name="report_check_box_runtime">Arc stängs gång på gång inne i Androids egen minneshantering på den här enheten, varje gång på ett nytt ställe. Det pekar oftast på själva enheten (dess minne eller systemprogramvara). Dra ur strömmen i en minut och sök efter en systemuppdatering. Om andra appar också stängs av sig själva kan enheten vara trasig.</string>
 </resources>

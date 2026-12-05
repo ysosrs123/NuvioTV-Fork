@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_no_ranges_title">המקור הזה לא יכול לקפוץ בתוך הסרט</string>
+    <string name="player_error_card_no_ranges">השרת של המקור הזה שולח את הסרט רק מההתחלה, ולכן Arc לא הצליח לקרוא את האינדקס של הסרט. זה מגיע מהמקור, לא מ-Arc. אפשר להפעיל אותו שוב כדי לצפות מההתחלה (דילוג לא יעבוד), או לנסות מקור אחר.</string>
+</resources>

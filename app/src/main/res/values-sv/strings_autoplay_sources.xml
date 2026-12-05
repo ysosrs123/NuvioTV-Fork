@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autoplay_allowed_sources">Tillåtna källor</string>
+    <string name="autoplay_all_sources">Alla källor</string>
+</resources>

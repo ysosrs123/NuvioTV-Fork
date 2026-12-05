@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_incomplete_title">Sağlayıcıdaki bu dosyanın kopyası eksik</string>
+    <string name="player_error_card_incomplete">Sağlayıcıda bu dosyanın yalnızca %1$s kadarı var ve oynatma için olmayan bir kısım gerekiyor. Sorun sağlayıcıda, Arc\'ta değil. Başka bir kaynak seç.</string>
+</resources>

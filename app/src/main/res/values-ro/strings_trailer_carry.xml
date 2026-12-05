@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_trailer_continue_from_home">Continuă trailerele de pe Acasă</string>
+    <string name="layout_trailer_continue_from_home_sub">Un trailer redat pe Acasă continuă când deschideți pagina de detalii a acelui titlu.</string>
+</resources>

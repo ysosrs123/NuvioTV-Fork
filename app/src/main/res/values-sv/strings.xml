@@ -258,7 +258,7 @@
     <string name="playback_loading_overlay_sub">Visa laddningsskärm tills första videobildrutan visas.</string>
     <string name="playback_pause_overlay">Pausöverlägg</string>
     <string name="playback_pause_overlay_sub">Visa detaljöverlägg efter 5 sekunder vid paus.</string>
-    <string name="playback_show_clock_sub">Visa aktuell tid och sluttid medan kontrollerna är synliga.</string>
+    <string name="playback_show_clock_sub">Visa aktuell tid och sluttid medan kontrollerna är synliga, och klockan på pausskärmen.</string>
     <string name="playback_osd_clock">OSD-klocka</string>
     <string name="playback_skip_intro">Hoppa över intro</string>
     <string name="playback_skip_intro_sub">Använd introdb.app för att upptäcka intron och sammanfattningar.</string>
@@ -1654,6 +1654,15 @@
     <string name="collections_tab_all">Alla</string>
     <string name="collections_tab_combined">Kombinerat</string>
 
+    <string name="sub_show_only_preferred_languages_needs_language">Välj först ett önskat eller sekundärt undertextspråk</string>
+    <string name="debrid_format_server_results">Använd för mediaservrar</string>
+    <string name="debrid_format_server_results_description">Visa resultat från mediaservrar med de här mallarna i stället för deras vanliga uppgifter.</string>
+    <string name="subtitle_no_subtitles_found">Inga undertexter hittades</string>
+    <string name="update_optimized_install_title">Appen stängs under den här uppdateringen</string>
+    <string name="update_optimized_install_message">När optimerade installationer är på stängs appen medan Android installerar och optimerar uppdateringen, och den kan inte öppnas förrän det är klart. Det kan ta ungefär en minut. Det är normalt: vänta och öppna sedan appen igen.</string>
+    <string name="update_optimized_install_message_reopens">När optimerade installationer är på stängs appen medan Android installerar och optimerar uppdateringen, och den kan inte öppnas förrän det är klart. Det kan ta ungefär en minut. Det är normalt: appen öppnas igen av sig själv när det är klart.</string>
+    <string name="update_use_system_installer">Använd Androids installationsprogram utan optimering</string>
+    <string name="web_debrid_preset_detailed">Detaljerad förinställning</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="one">%d kvar</item>
@@ -1758,7 +1767,7 @@
     <string name="playback_afr_closed">Stängd</string>
     <string name="audio_tunneled_sub_prefer_app">Inte tillgängligt när Avkodarprioritet är inställd på Föredra appens avkodare</string>
     <string name="audio_use_system_passthrough">Systemgenomströmning</string>
-    <string name="audio_use_system_passthrough_sub">Skickar TrueHD och DTS-HD till din receiver via Android (systemvägen) i stället för Nuvio Arc (IEC-vägen). Beroende på din enhet och ljudinstallation kan detta begränsa DTS-HD och DTS:X till standard-DTS eller lämna dem utan ljud. Använd detta bara om förlustfria format ger brus, glidning eller inget ljud.</string>
+    <string name="audio_use_system_passthrough_sub">Skickar TrueHD, DTS-HD och DTS till din receiver via Android (systemvägen) i stället för Nuvio Arc (IEC-vägen). Beroende på din enhet och ljudinstallation kan detta begränsa DTS-HD och DTS:X till standard-DTS eller lämna dem utan ljud. Använd detta bara om förlustfria format ger brus, glidning eller inget ljud.</string>
     <string name="audio_dtshd_tv_passthrough">Genomströmning av DTS-HD och DTS:X</string>
     <string name="audio_dtshd_tv_passthrough_sub">Välj TV-genomströmning om din soundbar visar vanlig DTS eller inte spelar något på filmer med DTS-HD eller DTS:X.</string>
     <string name="audio_dtshd_tv_passthrough_standard">Standard</string>
@@ -1776,7 +1785,7 @@
     <string name="audio_surround_mode_manual">Manuellt</string>
     <string name="audio_surround_mode_manual_desc">Välj per format om ditt ljudsystem kan avkoda det. Använd detta när den automatiska rapporten är fel.</string>
     <string name="audio_surround_tv_arc_soundbar">Ljudet går via TV:n till en soundbar (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Auto gör om format som soundbaren inte klarar till Dolby Digital 5.1 och skickar annat avkodat ljud i stereo. Dolby Digital och Dolby Digital Plus skickas vidare oförändrade.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Gör om format som soundbaren inte klarar till Dolby Digital 5.1 och skickar annat avkodat ljud i stereo. Dolby Digital och Dolby Digital Plus skickas vidare oförändrade.</string>
     <string name="audio_surround_allow_ac3">Receiver med stöd för Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">Av avkodar AC-3 till PCM i appen. Stäng bara av om din receiver eller TV inte kan avkoda AC-3.</string>
     <string name="audio_surround_allow_eac3">Receiver med stöd för Dolby Digital Plus (E-AC-3)</string>
@@ -1912,7 +1921,7 @@
     <string name="debrid_resolve_first_description">Tillfrågas först för torrenter som inte anger en tjänst. Resultat som anger Torbox, Premiumize, Real-Debrid eller AllDebrid använder alltid den tjänsten.</string>
     <string name="debrid_stream_release_groups_preferred">Föredragna releasegrupper</string>
     <string name="settings_stream_badges_in_player_title">Visa i spelaren</string>
-    <string name="settings_stream_badges_in_player_description">Visa märken för video och ljud som spelas under titeln i spelaren. Använder Arcs egna märken, eller ditt märkespaket om det matchar vanlig text, som 2160p eller Atmos.</string>
+    <string name="settings_stream_badges_in_player_description">Visa märken i spelaren: under titeln för det som spelas och vid källorna du kan byta till. Under titeln använder Arc egna märken, eller ditt märkespaket om det matchar vanlig text som 2160p eller Atmos.</string>
     <string name="settings_stream_player_badges_title">Spelarmärken</string>
     <string name="settings_stream_player_badges_description">Välj märkespaketet som spelaren använder.</string>
     <string name="settings_stream_player_badges_same">Samma som strömmärken</string>
@@ -2654,6 +2663,7 @@
     <string name="web_subtitle_font_error">Typsnittet kunde inte importeras. Välj en giltig .ttf- eller .otf-fil under 10 MB.</string>
     <string name="web_subtitle_font_connection_error">Anslutningsfel</string>
     <string name="player_dts_hd_decoding_notice">Förlustfri DTS-HD-utgång slutade fungera, så Nuvio Arc avkodar själv ljudet för den här titeln.</string>
+    <string name="player_sound_return_notice">Ljudet slutade fungera, så Nuvio Arc hämtar tillbaka det och avkodar det själv för den här titeln.</string>
     <string name="addon_health_debrid">Debrid</string>
     <string name="addon_health_metadata">Metadata</string>
     <string name="addon_health_ok">OK</string>

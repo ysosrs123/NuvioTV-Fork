@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_trailer_continue_from_home">Tiếp tục trailer từ Trang chủ</string>
+    <string name="layout_trailer_continue_from_home_sub">Trailer đang phát ở Trang chủ sẽ tiếp tục khi bạn mở trang chi tiết của tựa đó.</string>
+</resources>

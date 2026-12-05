@@ -35,4 +35,7 @@
     <string name="report_check_try_source_notice">oder prüfen Sie Ihr Add-on oder Debrid-Konto</string>
     <string name="report_check_send_anyway">Trotzdem senden</string>
     <string name="debrid_busy">Der Debrid-Dienst ist gerade ausgelastet (Fehler %1$d). Das liegt am Dienst, nicht an Arc. Versuchen Sie es gleich noch einmal oder wählen Sie eine andere Quelle.</string>
+    <string name="player_error_card_uncached_title">Dieser Titel ist noch nicht bereit</string>
+    <string name="player_error_card_uncached">Diese Quelle ist als Uncached markiert: Der Debrid-Dienst hat die Datei noch nicht bereit und kann das Video daher nicht senden. Das liegt am Dienst, nicht an Arc. Wählen Sie eine zwischengespeicherte Quelle oder versuchen Sie diese später erneut.</string>
+    <string name="report_check_box_runtime">Arc schließt sich auf diesem Gerät immer wieder innerhalb der Speicherverwaltung von Android selbst, jedes Mal an einer anderen Stelle. Das deutet meist auf das Gerät selbst hin (Speicher oder Systemsoftware). Trennen Sie es eine Minute lang vom Strom und suchen Sie nach einem Systemupdate. Wenn sich auch andere Apps von selbst schließen, ist das Gerät möglicherweise defekt.</string>
 </resources>

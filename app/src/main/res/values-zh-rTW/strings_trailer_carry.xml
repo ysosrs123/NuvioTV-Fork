@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_trailer_continue_from_home">繼續播放首頁預告片</string>
+    <string name="layout_trailer_continue_from_home_sub">在首頁播放的預告片，開啟該作品的詳細資料頁後會繼續播放。</string>
+</resources>

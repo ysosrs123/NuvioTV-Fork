@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_no_ranges_title">Cette source ne peut pas sauter dans le film</string>
+    <string name="player_error_card_no_ranges">Le serveur de cette source n’envoie le film que depuis le début, Arc n’a donc pas pu lire l’index du film. Cela vient de la source, pas d’Arc. Relancez-le pour le regarder depuis le début (l’avance et le retour rapides ne fonctionneront pas) ou essayez une autre source.</string>
+</resources>

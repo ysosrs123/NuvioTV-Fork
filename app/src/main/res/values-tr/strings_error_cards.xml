@@ -35,4 +35,7 @@
     <string name="report_check_try_source_notice">veya eklentini ya da Debrid hesabını kontrol et</string>
     <string name="report_check_send_anyway">Yine de gönder</string>
     <string name="debrid_busy">Debrid hizmeti şu anda meşgul (hata %1$d). Sorun hizmette, Arc\'ta değil. Biraz sonra tekrar dene veya başka bir kaynak seç.</string>
+    <string name="player_error_card_uncached_title">Bu içerik henüz hazır değil</string>
+    <string name="player_error_card_uncached">Bu kaynak Uncached olarak işaretli: Debrid hizmetinde dosya henüz hazır değil, bu yüzden videoyu gönderemiyor. Sorun hizmette, Arc\'ta değil. Önbellekte olan bir kaynak seç veya bunu daha sonra tekrar dene.</string>
+    <string name="report_check_box_runtime">Arc bu cihazda Android\'in kendi bellek yönetiminin içinde, her seferinde farklı bir yerde kapanıyor. Bu genellikle cihazın kendisine işaret eder (belleği veya sistem yazılımı). Bir dakika fişten çekip sistem güncellemesi olup olmadığına bak. Başka uygulamalar da kendiliğinden kapanıyorsa cihaz arızalı olabilir.</string>
 </resources>

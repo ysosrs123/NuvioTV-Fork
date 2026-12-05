@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+    <string name="sub_show_only_preferred_languages_needs_language">Прво изаберите жељени или секундарни језик титлова</string>
+    <string name="debrid_format_server_results">Користи за медијске сервере</string>
+    <string name="debrid_format_server_results_description">Прикажи резултате медијских сервера помоћу ових шаблона уместо уобичајених детаља.</string>
+    <string name="subtitle_no_subtitles_found">Титлови нису пронађени</string>
+    <string name="update_optimized_install_title">Апликација се затвара током овог ажурирања</string>
+    <string name="update_optimized_install_message">Када је оптимизована инсталација укључена, апликација се затвара док Андроид инсталира и оптимизује ажурирање и не може да се отвори док се то не заврши. То може потрајати око минут. То је нормално: сачекајте, па поново отворите апликацију.</string>
+    <string name="update_optimized_install_message_reopens">Када је оптимизована инсталација укључена, апликација се затвара док Андроид инсталира и оптимизује ажурирање и не може да се отвори док се то не заврши. То може потрајати око минут. То је нормално: апликација се сама поново отвара када се заврши.</string>
+    <string name="update_use_system_installer">Користи Андроид инсталатер без оптимизације</string>
+    <string name="web_debrid_preset_detailed">Детаљна претходна поставка</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="one">Још %d</item>
@@ -108,7 +117,7 @@
     <string name="playback_afr_closed">Затворено</string>
     <string name="audio_tunneled_sub_prefer_app">Није доступно док је Приоритет декодера подешен на Дај предност декодерима апликације</string>
     <string name="audio_use_system_passthrough">Системски passthrough</string>
-    <string name="audio_use_system_passthrough_sub">Шаље TrueHD и DTS-HD пријемнику преко Android-а (системска путања) уместо преко Nuvio Arc (IEC путања). У зависности од уређаја и аудио подешавања, ово може да ограничи DTS-HD и DTS:X на стандардни DTS или да их остави без звука. Користите само ако формати без губитака дају шум, губе синхронизацију или немају звук.</string>
+    <string name="audio_use_system_passthrough_sub">Шаље TrueHD, DTS-HD и DTS пријемнику преко Android-а (системска путања) уместо преко Nuvio Arc (IEC путања). У зависности од уређаја и аудио подешавања, ово може да ограничи DTS-HD и DTS:X на стандардни DTS или да их остави без звука. Користите само ако формати без губитака дају шум, губе синхронизацију или немају звук.</string>
     <string name="audio_dtshd_tv_passthrough">DTS-HD и DTS:X passthrough</string>
     <string name="audio_dtshd_tv_passthrough_sub">Изаберите TV passthrough ако звучна трака приказује обичан DTS или не пушта ништа на DTS-HD или DTS:X филмовима.</string>
     <string name="audio_dtshd_tv_passthrough_standard">Стандардно</string>
@@ -126,7 +135,7 @@
     <string name="audio_surround_mode_manual">Ручно</string>
     <string name="audio_surround_mode_manual_desc">Изаберите за сваки формат да ли га ваш аудио систем декодира. Користите када је аутоматски извештај погрешан.</string>
     <string name="audio_surround_tv_arc_soundbar">Звук иде преко ТВ-а до звучне траке (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Аутоматски шаље као Dolby Digital 5.1 формате које звучна трака не подржава, а остали декодирани звук као стерео. Dolby Digital и Dolby Digital Plus прослеђују се непромењени.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Шаље као Dolby Digital 5.1 формате које звучна трака не подржава, а остали декодирани звук као стерео. Dolby Digital и Dolby Digital Plus прослеђују се непромењени.</string>
     <string name="audio_surround_allow_ac3">Пријемник подржава Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">Искључено декодира AC-3 у PCM у апликацији. Искључите само ако пријемник или ТВ не декодира AC-3.</string>
     <string name="audio_surround_allow_eac3">Пријемник подржава Dolby Digital Plus (E-AC-3)</string>
@@ -258,7 +267,7 @@
     <string name="debrid_resolve_first_description">Први се пита за торенте који не наводе сервис. Резултати који наводе Torbox, Premiumize, Real-Debrid или AllDebrid увек користе тај сервис.</string>
     <string name="debrid_stream_release_groups_preferred">Жељене групе издања</string>
     <string name="settings_stream_badges_in_player_title">Прикажи у плејеру</string>
-    <string name="settings_stream_badges_in_player_description">Испод наслова у плејеру приказује значке видеа и звука који се пуштају. Користи Arc значке или ваш пакет значки ако одговара обичном тексту, као 2160p или Atmos.</string>
+    <string name="settings_stream_badges_in_player_description">Приказује ознаке у плејеру: испод наслова за оно што се репродукује и на изворима на које можеш да пређеш. Испод наслова Arc користи своје ознаке или твој пакет ознака ако одговара обичном тексту, као 2160p или Atmos.</string>
     <string name="settings_stream_player_badges_title">Значке плејера</string>
     <string name="settings_stream_player_badges_description">Изаберите пакет значки за плејер.</string>
     <string name="settings_stream_player_badges_same">Исто као значке извора</string>
@@ -993,6 +1002,7 @@
     <string name="layout_hero_description_auto_scroll">Аутоматско померање описа</string>
     <string name="layout_hero_description_auto_scroll_sub">Полако помера дуге описе на Почетној уместо да их одсече.</string>
     <string name="player_dts_hd_decoding_notice">Излаз DTS-HD без губитака је престао да ради, па Nuvio Arc сам декодира звук овог наслова.</string>
+    <string name="player_sound_return_notice">Звук је престао да ради, па га Nuvio Arc враћа и сам га декодира за овај наслов.</string>
     <string name="addon_health_debrid">Debrid</string>
     <string name="addon_health_metadata">Метаподаци</string>
     <string name="addon_health_ok">OK</string>

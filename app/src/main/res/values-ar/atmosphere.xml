@@ -7,6 +7,9 @@
     <string name="atmosphere_mode_off">معطّل</string>
     <string name="atmosphere_mode_special_days">في المناسبات الخاصة</string>
     <string name="atmosphere_mode_always">دائمًا</string>
+    <string name="atmosphere_theme_label">السمة</string>
+    <string name="atmosphere_value_always">دائمًا، %1$s</string>
+    <string name="atmosphere_tile_special_days_hint">زر OK يختار سمة واحدة لكل الأيام</string>
     <string name="atmosphere_group_special_days">المناسبات الخاصة</string>
     <string name="atmosphere_group_any_time">في أي وقت</string>
 
@@ -69,4 +72,8 @@
     <string name="atmosphere_about_sakura">بتلات زهر الكرز وصورة وردية ناعمة</string>
     <string name="atmosphere_about_neon">أضواء المدينة ومطر خفيف وصورة بنفسجية</string>
     <string name="atmosphere_try_hint">اضغط مطولاً على OK لتجربته في الرئيسية لمدة %1$d ثانية</string>
+    <string name="atmosphere_quiet_small_device">التأثيرات المتحركة متوقفة: هذا الجهاز أضعف من أن يشغّلها</string>
+    <string name="atmosphere_quiet_animations_off">التأثيرات المتحركة متوقفة لأن الرسوم المتحركة مُطفأة على هذا الجهاز</string>
+    <string name="atmosphere_quiet_hot">التأثيرات المتحركة في استراحة ما دام هذا الجهاز ساخنًا</string>
+    <string name="atmosphere_quiet_slow_frames">متوقفة مؤقتًا في الرئيسية بعد إطارات بطيئة على هذا الجهاز، وتعود عند إعادة تشغيل Arc</string>
 </resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_no_ranges_title">Tento zdroj neumí skočit na místo ve filmu</string>
+    <string name="player_error_card_no_ranges">Server tohoto zdroje posílá film jen od začátku, takže Arc nemohl načíst index filmu. Příčina je u zdroje, ne v Arcu. Pusťte ho znovu a sledujte od začátku (přetáčení nebude fungovat), nebo zkuste jiný zdroj.</string>
+</resources>

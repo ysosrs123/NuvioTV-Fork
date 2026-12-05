@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_incomplete_title">வழங்குநரிடம் உள்ள இந்தக் கோப்பின் நகல் முழுமையற்றது</string>
+    <string name="player_error_card_incomplete">வழங்குநரிடம் இந்தக் கோப்பின் %1$s மட்டுமே உள்ளது, இயக்கத் தேவையான பகுதி அதில் இல்லை. இது வழங்குநரின் பிரச்சினை, Arc-இன் பிரச்சினை அல்ல. வேறொரு மூலத்தைத் தேர்ந்தெடுக்கவும்.</string>
+</resources>

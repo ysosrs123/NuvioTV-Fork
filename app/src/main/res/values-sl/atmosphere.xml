@@ -7,6 +7,9 @@
     <string name="atmosphere_mode_off">Izklopljeno</string>
     <string name="atmosphere_mode_special_days">Ob posebnih dneh</string>
     <string name="atmosphere_mode_always">Vedno</string>
+    <string name="atmosphere_theme_label">Tema</string>
+    <string name="atmosphere_value_always">Vedno, %1$s</string>
+    <string name="atmosphere_tile_special_days_hint">OK izbere eno temo za vsak dan</string>
     <string name="atmosphere_group_special_days">Posebni dnevi</string>
     <string name="atmosphere_group_any_time">Kadar koli</string>
 
@@ -69,4 +72,8 @@
     <string name="atmosphere_about_sakura">Cvetni listi češnje in nežno roza slika</string>
     <string name="atmosphere_about_neon">Mestne luči, rahel dež in vijoličasta slika</string>
     <string name="atmosphere_try_hint">Pridržite OK, da preizkusite na zaslonu Domov za %1$d s</string>
+    <string name="atmosphere_quiet_small_device">Gibljivi učinki so izklopljeni: ta naprava je zanje prešibka</string>
+    <string name="atmosphere_quiet_animations_off">Gibljivi učinki so izklopljeni, ker so animacije na tej napravi izklopljene</string>
+    <string name="atmosphere_quiet_hot">Gibljivi učinki počivajo, dokler je ta naprava vroča</string>
+    <string name="atmosphere_quiet_slow_frames">Začasno ustavljeno na zaslonu Domov po počasnih sličicah na tej napravi, vrne se ob vnovičnem zagonu Arc</string>
 </resources>

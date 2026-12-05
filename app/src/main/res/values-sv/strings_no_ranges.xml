@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_no_ranges_title">Den här källan kan inte hoppa i filmen</string>
+    <string name="player_error_card_no_ranges">Den här källans server skickar bara filmen från början, så Arc kunde inte läsa filmens index. Det beror på källan, inte på Arc. Spela upp den igen för att se från början (spolning fungerar inte), eller prova en annan källa.</string>
+</resources>

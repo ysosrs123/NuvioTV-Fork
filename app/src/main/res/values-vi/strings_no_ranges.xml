@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_no_ranges_title">Nguồn này không thể nhảy đến vị trí trong phim</string>
+    <string name="player_error_card_no_ranges">Máy chủ của nguồn này chỉ gửi phim từ đầu, nên Arc không thể đọc chỉ mục của phim. Lỗi này đến từ nguồn, không phải từ Arc. Hãy phát lại để xem từ đầu (tua sẽ không hoạt động) hoặc thử nguồn khác.</string>
+</resources>

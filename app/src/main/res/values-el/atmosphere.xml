@@ -7,6 +7,9 @@
     <string name="atmosphere_mode_off">Απενεργοποιημένο</string>
     <string name="atmosphere_mode_special_days">Σε ειδικές μέρες</string>
     <string name="atmosphere_mode_always">Πάντα</string>
+    <string name="atmosphere_theme_label">Θέμα</string>
+    <string name="atmosphere_value_always">Πάντα, %1$s</string>
+    <string name="atmosphere_tile_special_days_hint">Το OK επιλέγει ένα θέμα για κάθε μέρα</string>
     <string name="atmosphere_group_special_days">Ειδικές μέρες</string>
     <string name="atmosphere_group_any_time">Οποιαδήποτε στιγμή</string>
 
@@ -69,4 +72,8 @@
     <string name="atmosphere_about_sakura">Πέταλα κερασιάς και απαλή ροζ εικόνα</string>
     <string name="atmosphere_about_neon">Φώτα πόλης, ελαφριά βροχή και βιολετί εικόνα</string>
     <string name="atmosphere_try_hint">Κρατήστε πατημένο το OK για να το δοκιμάσετε στην Αρχική για %1$d δευτερόλεπτα</string>
+    <string name="atmosphere_quiet_small_device">Τα κινούμενα εφέ είναι ανενεργά: αυτή η συσκευή είναι πολύ αδύναμη για αυτά</string>
+    <string name="atmosphere_quiet_animations_off">Τα κινούμενα εφέ είναι ανενεργά επειδή οι κινούμενες εικόνες είναι απενεργοποιημένες σε αυτή τη συσκευή</string>
+    <string name="atmosphere_quiet_hot">Τα κινούμενα εφέ ξεκουράζονται όσο αυτή η συσκευή είναι ζεστή</string>
+    <string name="atmosphere_quiet_slow_frames">Σε παύση στην Αρχική μετά από αργά καρέ σε αυτή τη συσκευή, επιστρέφει όταν επανεκκινηθεί το Arc</string>
 </resources>

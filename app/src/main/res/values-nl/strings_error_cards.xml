@@ -35,4 +35,7 @@
     <string name="report_check_try_source_notice">of controleer je add-on of Debrid-account</string>
     <string name="report_check_send_anyway">Toch verzenden</string>
     <string name="debrid_busy">De Debrid-dienst is nu even druk (fout %1$d). Dit ligt aan de dienst, niet aan Arc. Probeer het zo opnieuw, of kies een andere bron.</string>
+    <string name="player_error_card_uncached_title">Dit item is nog niet klaar</string>
+    <string name="player_error_card_uncached">Deze bron is gemarkeerd als Uncached: de Debrid-dienst heeft het bestand nog niet klaarstaan en kan de video dus niet sturen. Dit ligt aan de dienst, niet aan Arc. Kies een gecachte bron, of probeer deze later opnieuw.</string>
+    <string name="report_check_box_runtime">Arc sluit op dit apparaat steeds af binnen het geheugenbeheer van Android zelf, elke keer op een andere plek. Dat wijst meestal op het apparaat zelf (het geheugen of de systeemsoftware). Haal de stekker er een minuut uit en zoek naar een systeemupdate. Als andere apps ook vanzelf sluiten, is het apparaat misschien defect.</string>
 </resources>

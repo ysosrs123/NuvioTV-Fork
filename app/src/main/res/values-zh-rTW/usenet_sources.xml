@@ -197,4 +197,6 @@
     <string name="usenet_stats_sessions">工作階段</string>
     <string name="usenet_stats_sessions_failed">%1$d (%2$d 個開啟失敗)</string>
     <string name="usenet_sources_unreadable">無法在本裝置上讀取您儲存的 Usenet 供應商和索引器。請重新輸入。</string>
+    <string name="usenet_stream_formatter">使用 Debrid 格式</string>
+    <string name="usenet_stream_formatter_description">與 Debrid 來源一樣，使用「已連線的服務」→「格式設定」中的範本顯示每個結果，而不是其一般詳細資料。</string>
 </resources>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_test_usenet_film">Naposledy přehrávaný obsah šel přes vestavěný Usenet v Arc, který tento test nedokáže změřit. Nejprve přehrajte něco z Debridu nebo přímého odkazu a pak test spusťte znovu.</string>
+</resources>

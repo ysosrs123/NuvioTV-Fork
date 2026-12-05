@@ -785,7 +785,7 @@
     <string name="playback_loading_overlay_sub">Prikaži zaslon učitavanja dok se ne pojavi prva sličica videa.</string>
     <string name="playback_pause_overlay">Sloj pauze</string>
     <string name="playback_pause_overlay_sub">Prikaži sloj s detaljima nakon 5 sekundi pauze.</string>
-    <string name="playback_show_clock_sub">Prikaži trenutno vrijeme i vrijeme završetka dok su kontrole vidljive.</string>
+    <string name="playback_show_clock_sub">Prikaži trenutno vrijeme i vrijeme završetka dok su kontrole vidljive, i sat na zaslonu pauze.</string>
     <string name="playback_osd_clock">OSD sat</string>
     <string name="playback_skip_intro">Preskoči uvod</string>
     <string name="playback_skip_intro_sub">Koristi introdb.app za otkrivanje uvoda i sažetaka.</string>
@@ -1495,7 +1495,7 @@
     <string name="settings_stream_size_badges_title">Oznake veličine</string>
     <string name="settings_stream_size_badges_description">Prikaži oznake veličine datoteke u rezultatima streamova i pločama izvora u playeru.</string>
     <string name="settings_stream_badges_in_player_title">Prikaži u reproduktoru</string>
-    <string name="settings_stream_badges_in_player_description">Prikaži oznake za video i zvuk koji se reproduciraju ispod naslova u playeru. Koristi Arcove oznake ili tvoj paket oznaka ako odgovara običnom tekstu, poput 2160p ili Atmos.</string>
+    <string name="settings_stream_badges_in_player_description">Prikazuje oznake u playeru: ispod naslova za ono što se reproducira i na izvorima na koje možeš prijeći. Ispod naslova Arc koristi svoje oznake ili tvoj paket oznaka ako odgovara običnom tekstu, kao 2160p ili Atmos.</string>
     <string name="settings_stream_player_badges_title">Oznake reproduktora</string>
     <string name="settings_stream_player_badges_description">Odaberi paket oznaka koji reproduktor koristi.</string>
     <string name="settings_stream_player_badges_same">Isto kao oznake streamova</string>
@@ -3535,6 +3535,15 @@
         <item quantity="other">%d isječaka</item>
     </plurals>
 
+    <string name="sub_show_only_preferred_languages_needs_language">Prvo odaberite željeni ili sekundarni jezik titlova</string>
+    <string name="debrid_format_server_results">Koristi za medijske poslužitelje</string>
+    <string name="debrid_format_server_results_description">Prikaži rezultate medijskih poslužitelja pomoću ovih predložaka umjesto uobičajenih detalja.</string>
+    <string name="subtitle_no_subtitles_found">Titlovi nisu pronađeni</string>
+    <string name="update_optimized_install_title">Aplikacija se zatvara tijekom ovog ažuriranja</string>
+    <string name="update_optimized_install_message">Kada je optimizirana instalacija uključena, aplikacija se zatvara dok Android instalira i optimizira ažuriranje i ne može se otvoriti dok se to ne završi. To može potrajati oko minutu. To je normalno: pričekajte, pa ponovo otvorite aplikaciju.</string>
+    <string name="update_optimized_install_message_reopens">Kada je optimizirana instalacija uključena, aplikacija se zatvara dok Android instalira i optimizira ažuriranje i ne može se otvoriti dok se to ne završi. To može potrajati oko minutu. To je normalno: aplikacija se sama ponovo otvara kada se završi.</string>
+    <string name="update_use_system_installer">Koristi Androidov instalacijski program bez optimizacije</string>
+    <string name="web_debrid_preset_detailed">Detaljna unaprijed postavljena opcija</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="one">Još %d</item>
@@ -3620,7 +3629,7 @@
     <string name="playback_afr_closed">Zatvoreno</string>
     <string name="audio_tunneled_sub_prefer_app">Nedostupno dok je Prioritet dekodera postavljen na Preferiraj dekodere aplikacije</string>
     <string name="audio_use_system_passthrough">Sustavski passthrough</string>
-    <string name="audio_use_system_passthrough_sub">Šalje TrueHD i DTS-HD prijemniku kroz Android (sustavski put) umjesto kroz Nuvio Arc (IEC put). Ovisno o uređaju i postavkama zvuka, ovo može ograničiti DTS-HD i DTS:X na standardni DTS ili ih ostaviti bez zvuka. Koristi samo ako formati bez gubitaka daju šum, kašnjenje ili nema zvuka.</string>
+    <string name="audio_use_system_passthrough_sub">Šalje TrueHD, DTS-HD i DTS prijemniku kroz Android (sustavski put) umjesto kroz Nuvio Arc (IEC put). Ovisno o uređaju i postavkama zvuka, ovo može ograničiti DTS-HD i DTS:X na standardni DTS ili ih ostaviti bez zvuka. Koristi samo ako formati bez gubitaka daju šum, kašnjenje ili nema zvuka.</string>
     <string name="audio_dtshd_tv_passthrough">DTS-HD i DTS:X passthrough</string>
     <string name="audio_dtshd_tv_passthrough_sub">Odaberite TV passthrough ako zvučna traka prikazuje obični DTS ili ne reproducira ništa na DTS-HD ili DTS:X filmovima.</string>
     <string name="audio_dtshd_tv_passthrough_standard">Standardno</string>
@@ -3638,7 +3647,7 @@
     <string name="audio_surround_mode_manual">Ručno</string>
     <string name="audio_surround_mode_manual_desc">Za svaki format odaberi može li ga tvoj audio sustav dekodirati. Koristi kada je automatska prijava pogrešna.</string>
     <string name="audio_surround_tv_arc_soundbar">Zvuk ide preko TV-a na soundbar (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Automatski šalje kao Dolby Digital 5.1 formate koje soundbar ne podržava, a ostali dekodirani zvuk kao stereo. Dolby Digital i Dolby Digital Plus prosljeđuju se nepromijenjeni.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Šalje kao Dolby Digital 5.1 formate koje soundbar ne podržava, a ostali dekodirani zvuk kao stereo. Dolby Digital i Dolby Digital Plus prosljeđuju se nepromijenjeni.</string>
     <string name="audio_surround_allow_ac3">Prijemnik podržava Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">Isključeno dekodira AC-3 u PCM u aplikaciji. Isključi samo ako prijemnik ili TV ne može dekodirati AC-3.</string>
     <string name="audio_surround_allow_eac3">Prijemnik podržava Dolby Digital Plus (E-AC-3)</string>
@@ -4447,6 +4456,7 @@
     <string name="format_check_note_hdr10_plus">Tvoje postavke uklanjaju HDR10+ podatke.</string>
     <string name="autosync_toast_no_fit">Sinkronizacija nije uspjela: ovi titlovi ne odgovaraju ovoj verziji videa.</string>
     <string name="player_dts_hd_decoding_notice">Izlaz DTS-HD bez gubitaka prestao je raditi, pa Nuvio Arc sam dekodira zvuk ovog naslova.</string>
+    <string name="player_sound_return_notice">Zvuk je prestao raditi, pa ga Nuvio Arc vraća i sam ga dekodira za ovaj naslov.</string>
     <string name="addon_health_debrid">Debrid</string>
     <string name="addon_health_metadata">Metapodaci</string>
     <string name="addon_health_ok">OK</string>

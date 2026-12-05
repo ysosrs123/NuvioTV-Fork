@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_trailer_continue_from_home">Continuar trailers do Início</string>
+    <string name="layout_trailer_continue_from_home_sub">Um trailer a ser reproduzido no Início continua quando abre a página de detalhes desse título.</string>
+</resources>

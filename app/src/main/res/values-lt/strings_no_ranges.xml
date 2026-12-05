@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_no_ranges_title">Šis šaltinis negali peršokti filmo viduje</string>
+    <string name="player_error_card_no_ranges">Šio šaltinio serveris siunčia filmą tik nuo pradžios, todėl Arc negalėjo nuskaityti filmo rodyklės. Tai šaltinio, o ne Arc problema. Paleiskite jį dar kartą, kad žiūrėtumėte nuo pradžios (prasukti nepavyks), arba išbandykite kitą šaltinį.</string>
+</resources>

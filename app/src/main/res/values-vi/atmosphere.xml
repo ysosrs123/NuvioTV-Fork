@@ -7,6 +7,9 @@
     <string name="atmosphere_mode_off">Tắt</string>
     <string name="atmosphere_mode_special_days">Vào ngày đặc biệt</string>
     <string name="atmosphere_mode_always">Luôn luôn</string>
+    <string name="atmosphere_theme_label">Chủ đề</string>
+    <string name="atmosphere_value_always">Luôn luôn, %1$s</string>
+    <string name="atmosphere_tile_special_days_hint">OK chọn một chủ đề cho mọi ngày</string>
     <string name="atmosphere_group_special_days">Ngày đặc biệt</string>
     <string name="atmosphere_group_any_time">Bất kỳ lúc nào</string>
 
@@ -69,4 +72,8 @@
     <string name="atmosphere_about_sakura">Cánh hoa anh đào và hình ảnh hồng dịu</string>
     <string name="atmosphere_about_neon">Ánh đèn thành phố, mưa nhẹ và hình ảnh màu tím</string>
     <string name="atmosphere_try_hint">Giữ OK để thử trên Trang chủ trong %1$d giây</string>
+    <string name="atmosphere_quiet_small_device">Hiệu ứng chuyển động đang tắt: thiết bị này quá yếu cho chúng</string>
+    <string name="atmosphere_quiet_animations_off">Hiệu ứng chuyển động đang tắt vì hoạt ảnh đã bị tắt trên thiết bị này</string>
+    <string name="atmosphere_quiet_hot">Hiệu ứng chuyển động đang tạm nghỉ khi thiết bị này còn nóng</string>
+    <string name="atmosphere_quiet_slow_frames">Đã tạm dừng trên Trang chủ sau các khung hình chậm trên thiết bị này, sẽ trở lại khi Arc khởi động lại</string>
 </resources>

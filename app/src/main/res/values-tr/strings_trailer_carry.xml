@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_trailer_continue_from_home">Ana sayfa fragmanlarını sürdür</string>
+    <string name="layout_trailer_continue_from_home_sub">Ana sayfada oynayan bir fragman, o yapımın ayrıntılar sayfasını açtığınızda oynamaya devam eder.</string>
+</resources>

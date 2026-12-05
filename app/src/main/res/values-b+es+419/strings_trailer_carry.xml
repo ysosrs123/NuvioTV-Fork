@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_trailer_continue_from_home">Continuar tráileres de Inicio</string>
+    <string name="layout_trailer_continue_from_home_sub">Un tráiler que se reproduce en Inicio sigue al abrir la página de detalles de ese título.</string>
+</resources>

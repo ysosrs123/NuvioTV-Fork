@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_incomplete_title">Die Kopie dieser Datei beim Anbieter ist unvollständig</string>
+    <string name="player_error_card_incomplete">Der Anbieter hat nur %1$s dieser Datei, und für die Wiedergabe fehlt ein Teil. Das liegt am Anbieter, nicht an Arc. Wählen Sie eine andere Quelle.</string>
+</resources>

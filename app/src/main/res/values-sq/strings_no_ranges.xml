@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_no_ranges_title">Ky burim nuk mund të kërcejë brenda filmit</string>
+    <string name="player_error_card_no_ranges">Serveri i këtij burimi e dërgon filmin vetëm nga fillimi, prandaj Arc nuk arriti të lexojë indeksin e filmit. Kjo vjen nga burimi, jo nga Arc. Luajeni përsëri për ta parë nga fillimi (kalimi përpara e prapa nuk do të funksionojë) ose provoni një burim tjetër.</string>
+</resources>

@@ -7,6 +7,9 @@
     <string name="atmosphere_mode_off">Désactivé</string>
     <string name="atmosphere_mode_special_days">Les jours spéciaux</string>
     <string name="atmosphere_mode_always">Toujours</string>
+    <string name="atmosphere_theme_label">Thème</string>
+    <string name="atmosphere_value_always">Toujours, %1$s</string>
+    <string name="atmosphere_tile_special_days_hint">OK choisit un thème pour tous les jours</string>
     <string name="atmosphere_group_special_days">Jours spéciaux</string>
     <string name="atmosphere_group_any_time">À tout moment</string>
 
@@ -69,4 +72,8 @@
     <string name="atmosphere_about_sakura">Pétales de cerisier et une image rose douce</string>
     <string name="atmosphere_about_neon">Lumières de la ville, pluie fine et une image violette</string>
     <string name="atmosphere_try_hint">Maintenez OK pour l’essayer sur Accueil pendant %1$d secondes</string>
+    <string name="atmosphere_quiet_small_device">Les effets animés sont désactivés : cet appareil est trop limité pour eux</string>
+    <string name="atmosphere_quiet_animations_off">Les effets animés sont désactivés car les animations sont désactivées sur cet appareil</string>
+    <string name="atmosphere_quiet_hot">Les effets animés se reposent tant que cet appareil est chaud</string>
+    <string name="atmosphere_quiet_slow_frames">En pause sur Accueil après des images lentes sur cet appareil, de retour au redémarrage d’Arc</string>
 </resources>

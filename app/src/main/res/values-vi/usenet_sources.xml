@@ -202,4 +202,6 @@
     <string name="usenet_stats_sessions">Phiên</string>
     <string name="usenet_stats_sessions_failed">%1$d (%2$d không mở được)</string>
     <string name="usenet_sources_unreadable">Không thể đọc các nhà cung cấp và trình chỉ mục Usenet đã lưu trên thiết bị này. Hãy nhập lại.</string>
+    <string name="usenet_stream_formatter">Dùng định dạng Debrid</string>
+    <string name="usenet_stream_formatter_description">Hiển thị mỗi kết quả bằng các mẫu trong Dịch vụ liên kết → Định dạng, giống nguồn Debrid, thay cho thông tin thường dùng.</string>
 </resources>

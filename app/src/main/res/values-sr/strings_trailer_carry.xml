@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_trailer_continue_from_home">Настави најаве са Почетне</string>
+    <string name="layout_trailer_continue_from_home_sub">Најава која се репродукује на Почетној наставља се када отворите страницу са детаљима тог наслова.</string>
+</resources>

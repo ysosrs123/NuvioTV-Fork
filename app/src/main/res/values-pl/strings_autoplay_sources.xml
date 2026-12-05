@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autoplay_allowed_sources">Dozwolone źródła</string>
+    <string name="autoplay_all_sources">Wszystkie źródła</string>
+</resources>

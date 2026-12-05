@@ -35,4 +35,7 @@
     <string name="report_check_try_source_notice">או לבדוק את התוסף או את חשבון ה-Debrid</string>
     <string name="report_check_send_anyway">לשלוח בכל זאת</string>
     <string name="debrid_busy">שירות ה-Debrid עמוס כרגע (שגיאה %1$d). זה מגיע מהשירות, לא מ-Arc. כדאי לנסות שוב בעוד רגע, או לבחור מקור אחר.</string>
+    <string name="player_error_card_uncached_title">הפריט הזה עדיין לא מוכן</string>
+    <string name="player_error_card_uncached">המקור הזה מסומן Uncached: שירות ה-Debrid עדיין לא הכין את הקובץ, ולכן אינו יכול לשלוח את הווידאו. זה מגיע מהשירות, לא מ-Arc. כדאי לבחור מקור שכבר שמור במטמון, או לנסות את המקור הזה שוב מאוחר יותר.</string>
+    <string name="report_check_box_runtime">Arc ממשיך להיסגר בתוך ניהול הזיכרון של Android עצמו במכשיר הזה, בכל פעם במקום אחר. בדרך כלל זה מצביע על המכשיר עצמו (הזיכרון או תוכנת המערכת שלו). כדאי לנתק אותו מהחשמל לדקה ולבדוק אם יש עדכון מערכת. אם גם אפליקציות אחרות נסגרות מעצמן, ייתכן שהמכשיר תקול.</string>
 </resources>

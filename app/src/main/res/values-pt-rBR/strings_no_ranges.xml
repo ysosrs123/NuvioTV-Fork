@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_no_ranges_title">Esta fonte não consegue pular dentro do filme</string>
+    <string name="player_error_card_no_ranges">O servidor desta fonte só envia o filme desde o início, então o Arc não conseguiu ler o índice do filme. Isso vem da fonte, não do Arc. Reproduza novamente para assistir desde o início (avançar e voltar não vai funcionar) ou tente outra fonte.</string>
+</resources>

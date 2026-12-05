@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_no_ranges_title">此來源無法在影片中跳轉</string>
+    <string name="player_error_card_no_ranges">此來源的伺服器只能從頭傳送影片，因此 Arc 無法讀取影片的索引。問題出在來源端，而不是 Arc。重新播放即可從頭觀看（無法快轉或倒轉），或嘗試其他來源。</string>
+</resources>

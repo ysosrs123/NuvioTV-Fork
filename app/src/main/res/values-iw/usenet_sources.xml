@@ -206,4 +206,6 @@
     <string name="usenet_stats_sessions">סשנים</string>
     <string name="usenet_stats_sessions_failed">%1$d (%2$d נכשלו בפתיחה)</string>
     <string name="usenet_sources_unreadable">לא ניתן לקרוא במכשיר הזה את ספקי ה-Usenet והאינדקסרים השמורים שלך. יש להזין אותם שוב.</string>
+    <string name="usenet_stream_formatter">שימוש בעיצוב של Debrid</string>
+    <string name="usenet_stream_formatter_description">הצגת כל תוצאה עם התבניות מתוך שירותים מחוברים ← עיצוב, כמו במקורות Debrid, במקום הפרטים הרגילים שלה.</string>
 </resources>

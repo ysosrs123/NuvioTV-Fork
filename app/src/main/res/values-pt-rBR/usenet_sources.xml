@@ -202,4 +202,6 @@
     <string name="usenet_stats_sessions">Sessões</string>
     <string name="usenet_stats_sessions_failed">%1$d (%2$d não abriram)</string>
     <string name="usenet_sources_unreadable">Não foi possível ler os provedores e indexadores Usenet salvos neste dispositivo. Adicione-os de novo.</string>
+    <string name="usenet_stream_formatter">Usar a formatação do Debrid</string>
+    <string name="usenet_stream_formatter_description">Mostra cada resultado com os modelos de Serviços Debrid conectados → Formatação, como nas fontes Debrid, em vez dos detalhes habituais.</string>
 </resources>

@@ -35,4 +35,7 @@
     <string name="report_check_try_source_notice">ali preverite dodatek ali račun Debrid</string>
     <string name="report_check_send_anyway">Vseeno pošlji</string>
     <string name="debrid_busy">Storitev Debrid je trenutno preobremenjena (napaka %1$d). Vzrok je pri storitvi, ne v aplikaciji Arc. Poskusite znova čez trenutek ali izberite drug vir.</string>
+    <string name="player_error_card_uncached_title">Ta vnos še ni pripravljen</string>
+    <string name="player_error_card_uncached">Ta vir je označen kot Uncached: storitev Debrid datoteke še nima pripravljene, zato ne more poslati videa. Vzrok je pri storitvi, ne v aplikaciji Arc. Izberite predpomnjen vir ali poskusite tega znova pozneje.</string>
+    <string name="report_check_box_runtime">Arc se na tej napravi vedno znova zapre znotraj Androidovega lastnega upravljanja pomnilnika, vsakič na drugem mestu. To običajno kaže na samo napravo (njen pomnilnik ali sistemsko programsko opremo). Za minuto jo izključite iz elektrike in preverite, ali je na voljo posodobitev sistema. Če se same zapirajo tudi druge aplikacije, je naprava morda pokvarjena.</string>
 </resources>

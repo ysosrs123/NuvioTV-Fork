@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_incomplete_title">העותק של הקובץ הזה אצל הספק אינו שלם</string>
+    <string name="player_error_card_incomplete">אצל הספק יש רק %1$s מהקובץ הזה, וההפעלה צריכה חלק שחסר. זה מגיע מהספק, לא מ-Arc. כדאי לבחור מקור אחר.</string>
+</resources>

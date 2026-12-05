@@ -184,7 +184,7 @@
     <string name="playback_show_loading_status_sub">Wyświetlaj postęp krok po kroku podczas inicjalizacji odtwarzacza.</string>
     <string name="playback_pause_overlay">Ekran pauzy</string>
     <string name="playback_pause_overlay_sub">Pokaż ekran ze szczegółami po 5 sekundach pauzy.</string>
-    <string name="playback_show_clock_sub">Pokaż aktualny czas i czas zakończenia podczas wyświetlania kontrolek.</string>
+    <string name="playback_show_clock_sub">Pokaż aktualny czas i czas zakończenia podczas wyświetlania kontrolek oraz zegar na ekranie pauzy.</string>
     <string name="playback_osd_clock">Zegar OSD</string>
     <string name="playback_skip_intro">Pomiń intro</string>
     <string name="playback_skip_intro_sub">Używaj introdb.app do wykrywania intro i podsumowań.</string>
@@ -986,14 +986,10 @@
     <!-- LibraryScreen -->
     <string name="library_syncing">Synchronizowanie biblioteki Trakt\u2026</string>
     <string name="library_title">Biblioteka</string>
-    <string name="calendar_title">Kalendarz</string>
     <string name="calendar_today">Dziś</string>
     <string name="calendar_tomorrow">Jutro</string>
     <string name="calendar_yesterday">Wczoraj</string>
     <string name="calendar_updating">Aktualizowanie…</string>
-    <string name="calendar_empty_title">Brak nadchodzących odcinków</string>
-    <string name="calendar_empty_subtitle">Tutaj pojawiają się nowe odcinki seriali z biblioteki i tych, które oglądasz</string>
-    <string name="calendar_view_month">Miesiąc</string>
     <string name="calendar_view_agenda">Agenda</string>
     <string name="calendar_previous_month">Poprzedni miesiąc</string>
     <string name="calendar_next_month">Następny miesiąc</string>
@@ -1202,7 +1198,6 @@
     <string name="nav_discover">Odkrywaj</string>
     <string name="nav_search">Szukaj</string>
     <string name="nav_library">Biblioteka</string>
-    <string name="nav_calendar">Kalendarz</string>
     <string name="nav_addons">Dodatki</string>
     <string name="nav_settings">Ustawienia</string>
     <string name="settings_rounded_ui">Zaokrąglony interfejs</string>
@@ -3649,7 +3644,7 @@
     <string name="playback_afr_closed">Zamknięte</string>
     <string name="audio_tunneled_sub_prefer_app">Niedostępne, gdy Priorytet dekodera jest ustawiony na Preferuj dekodery aplikacji</string>
     <string name="audio_use_system_passthrough">Przepuszczanie systemowe</string>
-    <string name="audio_use_system_passthrough_sub">Wysyła TrueHD i DTS-HD do amplitunera przez Androida (ścieżka systemowa) zamiast przez Nuvio Arc (ścieżka IEC). W zależności od urządzenia i konfiguracji audio może to ograniczyć DTS-HD i DTS:X do standardowego DTS albo pozbawić je dźwięku. Użyj tylko wtedy, gdy formaty bezstratne szumią, tracą synchronizację lub nie dają dźwięku.</string>
+    <string name="audio_use_system_passthrough_sub">Wysyła TrueHD, DTS-HD i DTS do amplitunera przez Androida (ścieżka systemowa) zamiast przez Nuvio Arc (ścieżka IEC). W zależności od urządzenia i konfiguracji audio może to ograniczyć DTS-HD i DTS:X do standardowego DTS albo pozbawić je dźwięku. Użyj tylko wtedy, gdy formaty bezstratne szumią, tracą synchronizację lub nie dają dźwięku.</string>
     <string name="audio_surround_header">Dźwięk przestrzenny</string>
     <string name="audio_surround_reset_iec_probe">Wyczyść wynik testu IEC</string>
     <string name="audio_surround_reset_iec_probe_sub">Ponownie testuje wyjście IEC 61937. Użyj, jeśli po zmianie amplitunera lub wejścia formaty bezstratne przechodzą na PCM.</string>
@@ -3663,7 +3658,7 @@
     <string name="audio_surround_mode_manual">Ręcznie</string>
     <string name="audio_surround_mode_manual_desc">Wybierz dla każdego formatu, czy system audio potrafi go zdekodować. Użyj, gdy automatyczne zgłoszenie jest błędne.</string>
     <string name="audio_surround_tv_arc_soundbar">Dźwięk idzie przez telewizor do soundbara (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Auto wysyła formaty, których soundbar nie obsługuje, jako Dolby Digital 5.1, a pozostały dekodowany dźwięk jako stereo. Dolby Digital i Dolby Digital Plus są przepuszczane bez zmian.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Wysyła formaty, których soundbar nie obsługuje, jako Dolby Digital 5.1, a pozostały dekodowany dźwięk jako stereo. Dolby Digital i Dolby Digital Plus są przepuszczane bez zmian.</string>
     <string name="audio_surround_allow_ac3">Amplituner obsługuje Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">Wyłączone dekoduje AC-3 do PCM w aplikacji. Wyłącz tylko, jeśli amplituner lub telewizor nie dekoduje AC-3.</string>
     <string name="audio_surround_allow_eac3">Amplituner obsługuje Dolby Digital Plus (E-AC-3)</string>
@@ -4337,6 +4332,13 @@
     <string name="layout_trailer_subtitles">Napisy w zwiastunach</string>
     <string name="layout_trailer_subtitles_sub">Pokazuj napisy w zwiastunach w preferowanym języku napisów, jeśli są dostępne.</string>
     <string name="subtitle_style_customize_ass">Dostosuj styl ASS/SSA</string>
+    <string name="debrid_format_server_results">Używaj dla serwerów multimediów</string>
+    <string name="debrid_format_server_results_description">Pokazuj wyniki serwerów multimediów w tych szablonach zamiast zwykłych szczegółów.</string>
+    <string name="update_optimized_install_title">Aplikacja zamknie się podczas tej aktualizacji</string>
+    <string name="update_optimized_install_message">Gdy zoptymalizowana instalacja jest włączona, aplikacja zamyka się, gdy Android instaluje i optymalizuje aktualizację, i nie można jej otworzyć do końca tego procesu. Może to potrwać około minuty. To normalne: poczekaj, a potem otwórz aplikację ponownie.</string>
+    <string name="update_optimized_install_message_reopens">Gdy zoptymalizowana instalacja jest włączona, aplikacja zamyka się, gdy Android instaluje i optymalizuje aktualizację, i nie można jej otworzyć do końca tego procesu. Może to potrwać około minuty. To normalne: aplikacja otworzy się sama po zakończeniu.</string>
+    <string name="update_use_system_installer">Użyj instalatora Androida bez optymalizacji</string>
+    <string name="web_debrid_preset_detailed">Szczegółowy zestaw</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="one">Został %d</item>
@@ -4378,7 +4380,7 @@
     <string name="floppy_error_denied">Logowanie zostało odrzucone w Floppy.</string>
     <string name="floppy_error_revoked">Floppy nie akceptuje już tego połączenia. Połącz ponownie.</string>
     <string name="debrid_resolve_first_description">Pytany jako pierwszy o torrenty bez wskazanej usługi. Wyniki wskazujące Torbox, Premiumize, Real-Debrid lub AllDebrid zawsze używają tej usługi.</string>
-    <string name="settings_stream_badges_in_player_description">Pokazuj odznaki odtwarzanego wideo i dźwięku pod tytułem w odtwarzaczu. Używa własnych odznak Arc albo Twojego pakietu odznak, jeśli pasuje do zwykłego tekstu, np. 2160p lub Atmos.</string>
+    <string name="settings_stream_badges_in_player_description">Pokazuj odznaki w odtwarzaczu: pod tytułem dla tego, co jest odtwarzane, oraz przy źródłach, na które możesz przełączyć. Pod tytułem Arc używa własnych odznak albo Twojej paczki odznak, jeśli pasuje do zwykłego tekstu, np. 2160p lub Atmos.</string>
     <string name="debrid_not_cached_trying_next">Brak w pamięci podręcznej, próba następnego źródła</string>
     <string name="audio_night_mode_off">Wył.</string>
     <string name="audio_night_mode_light">Lekki</string>
@@ -4551,6 +4553,7 @@
     <string name="format_check_note_dv5">Twoje ustawienia konwertują Profile 5 na 8.1.</string>
     <string name="format_check_note_hdr10_plus">Twoje ustawienia usuwają dane HDR10+.</string>
     <string name="player_dts_hd_decoding_notice">Bezstratne wyjście DTS-HD przestało działać, więc Nuvio Arc sam dekoduje dźwięk tego tytułu.</string>
+    <string name="player_sound_return_notice">Dźwięk przestał działać, więc Nuvio Arc go przywraca i sam go dekoduje dla tego tytułu.</string>
     <string name="addon_health_debrid">Debrid</string>
     <string name="addon_health_metadata">Metadane</string>
     <string name="addon_health_ok">OK</string>

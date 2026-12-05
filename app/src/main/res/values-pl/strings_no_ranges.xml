@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_no_ranges_title">To źródło nie może przeskakiwać w filmie</string>
+    <string name="player_error_card_no_ranges">Serwer tego źródła wysyła film tylko od początku, więc Arc nie mógł odczytać indeksu filmu. Przyczyna leży po stronie źródła, nie Arc. Odtwórz go ponownie, aby oglądać od początku (przewijanie nie będzie działać), lub wybierz inne źródło.</string>
+</resources>

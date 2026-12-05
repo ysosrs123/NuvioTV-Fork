@@ -212,4 +212,6 @@
     <string name="usenet_stats_sessions">Сеанси</string>
     <string name="usenet_stats_sessions_failed">%1$d (не відкрилося: %2$d)</string>
     <string name="usenet_sources_unreadable">Збережених провайдерів та індексаторів Usenet не вдалося прочитати на цьому пристрої. Введіть їх знову.</string>
+    <string name="usenet_stream_formatter">Використовувати форматування Debrid</string>
+    <string name="usenet_stream_formatter_description">Показувати кожен результат із шаблонами з розділу Підключені сервіси → Форматування, як джерела Debrid, замість звичайних відомостей.</string>
 </resources>

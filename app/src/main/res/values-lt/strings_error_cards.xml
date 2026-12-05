@@ -35,4 +35,7 @@
     <string name="report_check_try_source_notice">arba patikrinkite priedą ar Debrid paskyrą</string>
     <string name="report_check_send_anyway">Vis tiek siųsti</string>
     <string name="debrid_busy">Debrid paslauga šiuo metu užimta (klaida %1$d). Tai paslaugos problema, ne Arc. Bandykite dar kartą po akimirkos arba pasirinkite kitą šaltinį.</string>
+    <string name="player_error_card_uncached_title">Šis įrašas dar neparuoštas</string>
+    <string name="player_error_card_uncached">Šis šaltinis pažymėtas Uncached: Debrid paslauga dar neparuošė failo, todėl negali siųsti vaizdo. Tai paslaugos problema, ne Arc. Pasirinkite talpykloje esantį šaltinį arba bandykite šį vėliau.</string>
+    <string name="report_check_box_runtime">Arc šiame įrenginyje vis užsidaro pačios Android atminties valdymo viduje, kaskart kitoje vietoje. Paprastai tai rodo patį įrenginį (jo atmintį ar sistemos programinę įrangą). Minutei atjunkite jį nuo maitinimo ir patikrinkite, ar yra sistemos naujinys. Jei ir kitos programos užsidaro pačios, įrenginys gali būti sugedęs.</string>
 </resources>

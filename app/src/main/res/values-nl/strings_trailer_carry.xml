@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_trailer_continue_from_home">Trailers van Start doorspelen</string>
+    <string name="layout_trailer_continue_from_home_sub">Een trailer die op Start speelt, speelt door als je de detailpagina van die titel opent.</string>
+</resources>

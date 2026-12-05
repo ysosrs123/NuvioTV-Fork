@@ -202,4 +202,6 @@
     <string name="usenet_stats_sessions">Sessioner</string>
     <string name="usenet_stats_sessions_failed">%1$d (%2$d kunne ikke åbnes)</string>
     <string name="usenet_sources_unreadable">Dine gemte Usenet-udbydere og indeksere kunne ikke læses på denne enhed. Angiv dem igen.</string>
+    <string name="usenet_stream_formatter">Brug Debrid-formatering</string>
+    <string name="usenet_stream_formatter_description">Vis hvert resultat med skabelonerne fra Tilknyttede tjenester → Formatering, som Debrid-kilder, i stedet for dets sædvanlige detaljer.</string>
 </resources>

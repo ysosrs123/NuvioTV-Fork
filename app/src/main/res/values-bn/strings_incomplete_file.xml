@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_incomplete_title">প্রদানকারীর কাছে থাকা এই ফাইলের কপি অসম্পূর্ণ</string>
+    <string name="player_error_card_incomplete">প্রদানকারীর কাছে এই ফাইলের শুধু %1$s আছে, আর চালানোর জন্য এমন একটি অংশ দরকার যা সেখানে নেই। এটি প্রদানকারীর সমস্যা, Arc-এর নয়। অন্য একটি উৎস বেছে নিন।</string>
+</resources>

@@ -197,4 +197,6 @@
     <string name="usenet_stats_sessions">Sesi</string>
     <string name="usenet_stats_sessions_failed">%1$d (%2$d gagal dibuka)</string>
     <string name="usenet_sources_unreadable">Penyedia dan indexer Usenet yang tersimpan tidak dapat dibaca di perangkat ini. Masukkan lagi.</string>
+    <string name="usenet_stream_formatter">Gunakan Format Debrid</string>
+    <string name="usenet_stream_formatter_description">Tampilkan setiap hasil dengan templat dari Layanan Debrid → Format, seperti sumber Debrid, bukan detail biasanya.</string>
 </resources>

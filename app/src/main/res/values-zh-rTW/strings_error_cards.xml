@@ -35,4 +35,7 @@
     <string name="report_check_try_source_notice">或檢查您的擴充套件或 Debrid 帳戶</string>
     <string name="report_check_send_anyway">仍要傳送</string>
     <string name="debrid_busy">Debrid 服務目前忙碌中（錯誤 %1$d）。問題出在服務端，而不是 Arc。請稍後再試，或選擇其他來源。</string>
+    <string name="player_error_card_uncached_title">此項目尚未就緒</string>
+    <string name="player_error_card_uncached">此來源標示為 Uncached：Debrid 服務尚未準備好該檔案，因此無法傳送影片。問題出在服務端，而不是 Arc。請選擇已快取的來源，或稍後再試此來源。</string>
+    <string name="report_check_box_runtime">在這台裝置上，Arc 反覆在 Android 自身的記憶體管理中關閉，每次位置都不同。這通常表示問題出在裝置本身（記憶體或系統軟體）。請拔掉電源一分鐘，並檢查系統更新。如果其他應用程式也會自行關閉，裝置可能有故障。</string>
 </resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_no_ranges_title">لا يمكن لهذا المصدر الانتقال داخل الفيلم</string>
+    <string name="player_error_card_no_ranges">يرسل خادم هذا المصدر الفيلم من البداية فقط، لذلك لم يتمكن Arc من قراءة فهرس الفيلم. المشكلة من المصدر وليست من Arc. شغّله مرة أخرى للمشاهدة من البداية (لن يعمل التقديم أو الترجيع)، أو جرّب مصدرًا آخر.</string>
+</resources>

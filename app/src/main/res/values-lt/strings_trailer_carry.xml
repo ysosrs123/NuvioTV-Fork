@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_trailer_continue_from_home">Tęsti pradžios ekrano anonsus</string>
+    <string name="layout_trailer_continue_from_home_sub">Pradžios ekrane rodomas anonsas tęsiasi, kai atidarote to pavadinimo išsamios informacijos puslapį.</string>
+</resources>

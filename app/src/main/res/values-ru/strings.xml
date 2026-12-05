@@ -429,7 +429,7 @@
     <string name="playback_loading_overlay_sub">Показывать экран загрузки до появления первого кадра видео.</string>
     <string name="playback_pause_overlay">Экран паузы</string>
     <string name="playback_pause_overlay_sub">Показывать детальную информацию через 5 секунд при паузе.</string>
-    <string name="playback_show_clock_sub">Показывать текущее время и время окончания, когда видны элементы управления.</string>
+    <string name="playback_show_clock_sub">Показывать текущее время и время окончания, когда видны элементы управления, и часы на экране паузы.</string>
     <string name="playback_osd_clock">Часы в плеере</string>
     <string name="playback_skip_intro">Пропуск заставки</string>
     <string name="playback_skip_intro_sub">Использовать introdb.app для обнаружения заставок и рекапов.</string>
@@ -3128,6 +3128,15 @@
     <string name="stream_test_video_bitrate">Средний битрейт видео: %1$s</string>
     <string name="stream_test_error_connection">Ошибка соединения. Возможно, ссылка на последний воспроизведённый поток устарела или недоступна. Воспроизведите видео заново и повторите попытку.</string>
 
+    <string name="sub_show_only_preferred_languages_needs_language">Сначала выберите предпочитаемый или дополнительный язык субтитров</string>
+    <string name="debrid_format_server_results">Использовать для медиасерверов</string>
+    <string name="debrid_format_server_results_description">Показывать результаты медиасерверов с этими шаблонами вместо их обычных сведений.</string>
+    <string name="subtitle_no_subtitles_found">Субтитры не найдены</string>
+    <string name="update_optimized_install_title">Во время этого обновления приложение закроется</string>
+    <string name="update_optimized_install_message">Когда включена оптимизированная установка, приложение закрывается, пока Android устанавливает и оптимизирует обновление, и его нельзя открыть до завершения. Это может занять около минуты. Это нормально: подождите, затем откройте приложение снова.</string>
+    <string name="update_optimized_install_message_reopens">Когда включена оптимизированная установка, приложение закрывается, пока Android устанавливает и оптимизирует обновление, и его нельзя открыть до завершения. Это может занять около минуты. Это нормально: по завершении приложение откроется само.</string>
+    <string name="update_use_system_installer">Использовать установщик Android без оптимизации</string>
+    <string name="web_debrid_preset_detailed">Подробный пресет</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="one">Ещё %d</item>
@@ -3233,7 +3242,7 @@
     <string name="playback_afr_closed">Закрыто</string>
     <string name="audio_tunneled_sub_prefer_app">Недоступно, если в настройке «Приоритет декодеров» выбрано «Предпочитать программные декодеры»</string>
     <string name="audio_use_system_passthrough">Системный проброс</string>
-    <string name="audio_use_system_passthrough_sub">Отправляет TrueHD и DTS-HD на ресивер через Android (системный путь) вместо Nuvio Arc (путь IEC). В зависимости от устройства и аудиосистемы это может ограничить DTS-HD и DTS:X стандартным DTS или оставить их без звука. Используйте, только если форматы без потерь дают шум, рассинхрон или тишину.</string>
+    <string name="audio_use_system_passthrough_sub">Отправляет TrueHD, DTS-HD и DTS на ресивер через Android (системный путь) вместо Nuvio Arc (путь IEC). В зависимости от устройства и аудиосистемы это может ограничить DTS-HD и DTS:X стандартным DTS или оставить их без звука. Используйте, только если форматы без потерь дают шум, рассинхрон или тишину.</string>
     <string name="audio_dtshd_tv_passthrough">Проброс DTS-HD и DTS:X</string>
     <string name="audio_dtshd_tv_passthrough_sub">Выберите «Проброс через ТВ», если саундбар показывает обычный DTS или ничего не воспроизводит в фильмах с DTS-HD или DTS:X.</string>
     <string name="audio_dtshd_tv_passthrough_standard">Стандартный</string>
@@ -3251,7 +3260,7 @@
     <string name="audio_surround_mode_manual">Вручную</string>
     <string name="audio_surround_mode_manual_desc">Укажите для каждого формата, может ли аудиосистема его декодировать. Используйте, если автоматические данные неверны.</string>
     <string name="audio_surround_tv_arc_soundbar">Звук идёт через ТВ на саундбар (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">В режиме «Авто» форматы, которые саундбар не принимает, отправляются в Dolby Digital 5.1, а остальной декодированный звук в стерео. Dolby Digital и Dolby Digital Plus пробрасываются без изменений.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Форматы, которые саундбар не принимает, отправляются в Dolby Digital 5.1, а остальной декодированный звук в стерео. Dolby Digital и Dolby Digital Plus пробрасываются без изменений.</string>
     <string name="audio_surround_allow_ac3">Ресивер с поддержкой Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">Выкл: AC-3 декодируется в PCM в приложении. Отключайте, только если ресивер или ТВ не декодирует AC-3.</string>
     <string name="audio_surround_allow_eac3">Ресивер с поддержкой Dolby Digital Plus (E-AC-3)</string>
@@ -3379,7 +3388,7 @@
     <string name="debrid_resolve_first_description">Опрашивается первым для торрентов без указанного сервиса. Результаты с указанием Torbox, Premiumize, Real-Debrid или AllDebrid всегда используют этот сервис.</string>
     <string name="debrid_stream_release_groups_preferred">Предпочитаемые группы релизов</string>
     <string name="settings_stream_badges_in_player_title">Показывать в плеере</string>
-    <string name="settings_stream_badges_in_player_description">Показывать под названием в плеере значки воспроизводимого видео и аудио. Используются значки Arc или ваш набор значков, если он совпадает с обычным текстом, например 2160p или Atmos.</string>
+    <string name="settings_stream_badges_in_player_description">Показывать значки в плеере: под названием для того, что сейчас играет, и у источников, на которые можно переключиться. Под названием Arc использует свои значки или ваш набор значков, если он совпадает с обычным текстом, например 2160p или Atmos.</string>
     <string name="settings_stream_player_badges_title">Значки плеера</string>
     <string name="settings_stream_player_badges_description">Выберите набор значков для плеера.</string>
     <string name="settings_stream_player_badges_same">Как у значков потоков</string>
@@ -4121,6 +4130,7 @@
     <string name="web_subtitle_font_error">Не удалось импортировать шрифт. Выберите корректный файл .ttf или .otf размером до 10 MB.</string>
     <string name="web_subtitle_font_connection_error">Ошибка соединения</string>
     <string name="player_dts_hd_decoding_notice">Вывод DTS-HD без потерь перестал работать, поэтому Nuvio Arc сам декодирует звук этого тайтла.</string>
+    <string name="player_sound_return_notice">Звук пропал, поэтому Nuvio Arc возвращает его и сам декодирует для этого видео.</string>
     <string name="addon_health_debrid">Debrid</string>
     <string name="addon_health_metadata">Метаданные</string>
     <string name="addon_health_ok">OK</string>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_trailer_continue_from_home">Fortsett trailere fra Hjem</string>
+    <string name="layout_trailer_continue_from_home_sub">En trailer som spilles på Hjem, fortsetter når du åpner detaljsiden for tittelen.</string>
+</resources>

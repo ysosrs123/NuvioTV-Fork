@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_no_ranges_title">Це джерело не може переходити всередині фільму</string>
+    <string name="player_error_card_no_ranges">Сервер цього джерела надсилає фільм лише з початку, тому Arc не зміг прочитати індекс фільму. Причина в джерелі, а не в Arc. Запустіть його знову, щоб дивитися з початку (перемотування не працюватиме), або спробуйте інше джерело.</string>
+</resources>

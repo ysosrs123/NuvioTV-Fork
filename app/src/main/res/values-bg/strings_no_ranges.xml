@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_no_ranges_title">Този източник не може да прескача във филма</string>
+    <string name="player_error_card_no_ranges">Сървърът на този източник изпраща филма само от началото, затова Arc не успя да прочете индекса на филма. Причината е в източника, а не в Arc. Пуснете го отново, за да гледате от началото (превъртането няма да работи), или опитайте друг източник.</string>
+</resources>

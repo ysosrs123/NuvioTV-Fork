@@ -7,6 +7,9 @@
     <string name="atmosphere_mode_off">关闭</string>
     <string name="atmosphere_mode_special_days">在特殊日子</string>
     <string name="atmosphere_mode_always">始终</string>
+    <string name="atmosphere_theme_label">主题</string>
+    <string name="atmosphere_value_always">始终，%1$s</string>
+    <string name="atmosphere_tile_special_days_hint">按 OK 键选择每天使用的主题</string>
     <string name="atmosphere_group_special_days">特殊日子</string>
     <string name="atmosphere_group_any_time">随时</string>
 
@@ -69,4 +72,8 @@
     <string name="atmosphere_about_sakura">樱花花瓣和柔和的粉色画面</string>
     <string name="atmosphere_about_neon">城市灯光、细雨和紫色画面</string>
     <string name="atmosphere_try_hint">按住 OK 键，在首页试用 %1$d 秒</string>
+    <string name="atmosphere_quiet_small_device">动态效果已关闭：此设备性能不足</string>
+    <string name="atmosphere_quiet_animations_off">此设备已关闭动画，因此动态效果已关闭</string>
+    <string name="atmosphere_quiet_hot">设备过热，动态效果暂停中</string>
+    <string name="atmosphere_quiet_slow_frames">此设备上画面帧过慢，首页已暂停效果，重启 Arc 后恢复</string>
 </resources>

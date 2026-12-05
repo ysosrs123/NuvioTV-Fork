@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_trailer_continue_from_home">Continuer les bandes-annonces de l’accueil</string>
+    <string name="layout_trailer_continue_from_home_sub">Une bande-annonce en cours sur l’accueil continue quand vous ouvrez la page de détails de ce titre.</string>
+</resources>

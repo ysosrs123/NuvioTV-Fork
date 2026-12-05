@@ -761,7 +761,7 @@
     <string name="playback_loading_overlay_sub">İlk video karesi görünene kadar yükleme ekranını göster.</string>
     <string name="playback_pause_overlay">Duraklatma Ekranı</string>
     <string name="playback_pause_overlay_sub">Duraklatıldığında 5 saniye sonra detaylar ekranını göster.</string>
-    <string name="playback_show_clock_sub">Kontroller görünürken mevcut saati ve bitiş saatini göster.</string>
+    <string name="playback_show_clock_sub">Kontroller görünürken mevcut saati ve bitiş saatini, duraklatma ekranında ise saati göster.</string>
     <string name="playback_osd_clock">Ekran Saati (OSD)</string>
     <string name="playback_skip_intro">İntroyu Atla</string>
     <string name="playback_skip_intro_sub">İntro ve özetleri algılamak için introdb.app kullan.</string>
@@ -1453,7 +1453,7 @@
     <string name="settings_stream_size_badges_title">Boyut etiketleri</string>
     <string name="settings_stream_size_badges_description">Yayın sonuçlarında ve oynatıcı kaynak panellerinde dosya boyutu etiketlerini gösterir.</string>
     <string name="settings_stream_badges_in_player_title">Oynatıcıda göster</string>
-    <string name="settings_stream_badges_in_player_description">Oynatılan video ve ses rozetlerini oynatıcıdaki başlığın altında gösterir. Arc rozetlerini veya düz metinle eşleşiyorsa (2160p ya da Atmos gibi) rozet paketinizi kullanır.</string>
+    <string name="settings_stream_badges_in_player_description">Oynatıcıda rozetleri göster: oynatılan içerik için başlığın altında ve geçiş yapabileceğin kaynaklarda. Başlığın altında Arc kendi rozetlerini, ya da 2160p veya Atmos gibi düz metinle eşleşiyorsa rozet paketini kullanır.</string>
     <string name="settings_stream_player_badges_title">Oynatıcı rozetleri</string>
     <string name="settings_stream_player_badges_description">Oynatıcının kullanacağı rozet paketini seçin.</string>
     <string name="settings_stream_player_badges_same">Yayın rozetleriyle aynı</string>
@@ -3588,6 +3588,15 @@
     <string name="party_join_title">Kodla katıl</string>
     <string name="party_experimental">Deneysel</string>
     <string name="party_now_watching">Şu an izlenen: %1$s</string>
+    <string name="sub_show_only_preferred_languages_needs_language">Önce tercih edilen veya ikincil bir altyazı dili seçin</string>
+    <string name="debrid_format_server_results">Medya sunucuları için kullan</string>
+    <string name="debrid_format_server_results_description">Medya sunucusu sonuçlarını olağan ayrıntıları yerine bu şablonlarla göster.</string>
+    <string name="subtitle_no_subtitles_found">Altyazı bulunamadı</string>
+    <string name="update_optimized_install_title">Uygulama bu güncelleme sırasında kapanır</string>
+    <string name="update_optimized_install_message">Optimize edilmiş kurulum açıkken, Android güncellemeyi kurup optimize ederken uygulama kapanır ve bu bitene kadar açılamaz. Bu yaklaşık bir dakika sürebilir. Bu normaldir: bekleyin, sonra uygulamayı tekrar açın.</string>
+    <string name="update_optimized_install_message_reopens">Optimize edilmiş kurulum açıkken, Android güncellemeyi kurup optimize ederken uygulama kapanır ve bu bitene kadar açılamaz. Bu yaklaşık bir dakika sürebilir. Bu normaldir: işlem bitince uygulama kendiliğinden yeniden açılır.</string>
+    <string name="update_use_system_installer">Android yükleyicisini optimizasyon olmadan kullan</string>
+    <string name="web_debrid_preset_detailed">Ayrıntılı Ön Ayar</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="one">%d kaldı</item>
@@ -3672,7 +3681,7 @@
     <string name="playback_afr_closed">Kapalı</string>
     <string name="audio_tunneled_sub_prefer_app">Decoder Önceliği, Uygulama kod çözücülerini tercih et olarak ayarlıyken kullanılamaz</string>
     <string name="audio_use_system_passthrough">Sistem Ses Geçidi</string>
-    <string name="audio_use_system_passthrough_sub">TrueHD ve DTS-HD\'yi alıcınıza Nuvio Arc (IEC yolu) yerine Android üzerinden (Sistem yolu) gönderir. Cihazınıza ve ses kurulumunuza bağlı olarak bu, DTS-HD ve DTS:X\'i standart DTS ile sınırlayabilir veya sessiz bırakabilir. Yalnızca kayıpsız formatlarda gürültü, kayma veya sessizlik oluyorsa kullanın.</string>
+    <string name="audio_use_system_passthrough_sub">TrueHD, DTS-HD ve DTS\'yi alıcınıza Nuvio Arc (IEC yolu) yerine Android üzerinden (Sistem yolu) gönderir. Cihazınıza ve ses kurulumunuza bağlı olarak bu, DTS-HD ve DTS:X\'i standart DTS ile sınırlayabilir veya sessiz bırakabilir. Yalnızca kayıpsız formatlarda gürültü, kayma veya sessizlik oluyorsa kullanın.</string>
     <string name="audio_dtshd_tv_passthrough">DTS-HD ve DTS:X Ses Geçidi</string>
     <string name="audio_dtshd_tv_passthrough_sub">Ses çubuğunuz düz DTS gösteriyorsa veya DTS-HD ya da DTS:X filmlerde hiç ses vermiyorsa TV Ses Geçidi seçeneğini seçin.</string>
     <string name="audio_dtshd_tv_passthrough_standard">Standart</string>
@@ -3690,7 +3699,7 @@
     <string name="audio_surround_mode_manual">Manuel</string>
     <string name="audio_surround_mode_manual_desc">Ses sisteminizin çözebildiği formatları tek tek seçin. Otomatik bildirim yanlış olduğunda bunu kullanın.</string>
     <string name="audio_surround_tv_arc_soundbar">Ses TV üzerinden soundbar\'a gider (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Otomatik, soundbar\'ın desteklemediği formatları Dolby Digital 5.1 olarak, çözülmüş diğer sesleri ise stereo olarak gönderir. Dolby Digital ve Dolby Digital Plus değiştirilmeden doğrudan aktarılır.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Soundbar\'ın desteklemediği formatları Dolby Digital 5.1 olarak, çözülmüş diğer sesleri ise stereo olarak gönderir. Dolby Digital ve Dolby Digital Plus değiştirilmeden doğrudan aktarılır.</string>
     <string name="audio_surround_allow_ac3">Dolby Digital (AC-3) destekli alıcı</string>
     <string name="audio_surround_allow_ac3_sub">Kapalıyken AC-3 uygulamada PCM\'e çözülür. Yalnızca alıcınız veya TV\'niz AC-3 çözemiyorsa kapatın.</string>
     <string name="audio_surround_allow_eac3">Dolby Digital Plus (E-AC-3) destekli alıcı</string>
@@ -4495,6 +4504,7 @@
     <string name="format_check_note_dv5">Ayarlarınız Profile 5\'i 8.1\'e dönüştürüyor.</string>
     <string name="format_check_note_hdr10_plus">Ayarlarınız HDR10+ verilerini kaldırıyor.</string>
     <string name="player_dts_hd_decoding_notice">Kayıpsız DTS-HD çıkışı çalışmayı durdurdu, bu nedenle bu içeriğin sesinin kodunu Nuvio Arc kendisi çözüyor.</string>
+    <string name="player_sound_return_notice">Ses çalışmayı bıraktı, bu yüzden Nuvio Arc sesi geri getiriyor ve bu içerik için kendisi çözüyor.</string>
     <string name="addon_health_debrid">Debrid</string>
     <string name="addon_health_metadata">Meta veriler</string>
     <string name="addon_health_ok">Tamam</string>

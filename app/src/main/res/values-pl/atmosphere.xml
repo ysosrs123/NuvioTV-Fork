@@ -7,6 +7,9 @@
     <string name="atmosphere_mode_off">Wyłączone</string>
     <string name="atmosphere_mode_special_days">W dni specjalne</string>
     <string name="atmosphere_mode_always">Zawsze</string>
+    <string name="atmosphere_theme_label">Motyw</string>
+    <string name="atmosphere_value_always">Zawsze, %1$s</string>
+    <string name="atmosphere_tile_special_days_hint">OK wybiera jeden motyw na każdy dzień</string>
     <string name="atmosphere_group_special_days">Dni specjalne</string>
     <string name="atmosphere_group_any_time">W każdej chwili</string>
 
@@ -69,4 +72,8 @@
     <string name="atmosphere_about_sakura">Płatki kwiatów wiśni i delikatnie różowy obraz</string>
     <string name="atmosphere_about_neon">Światła miasta, lekki deszcz i fioletowy obraz</string>
     <string name="atmosphere_try_hint">Przytrzymaj OK, aby wypróbować na ekranie Główna przez %1$d s</string>
+    <string name="atmosphere_quiet_small_device">Ruchome efekty są wyłączone: to urządzenie jest dla nich za słabe</string>
+    <string name="atmosphere_quiet_animations_off">Ruchome efekty są wyłączone, bo animacje są wyłączone na tym urządzeniu</string>
+    <string name="atmosphere_quiet_hot">Ruchome efekty odpoczywają, dopóki to urządzenie jest gorące</string>
+    <string name="atmosphere_quiet_slow_frames">Wstrzymane na ekranie Główna po wolnych klatkach na tym urządzeniu, wrócą po ponownym uruchomieniu Arc</string>
 </resources>

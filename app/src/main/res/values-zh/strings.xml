@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+    <string name="sub_show_only_preferred_languages_needs_language">请先选择首选或备用字幕语言</string>
+    <string name="debrid_format_server_results">用于媒体服务器</string>
+    <string name="debrid_format_server_results_description">使用这些模板显示媒体服务器的结果，而不是其常规详情。</string>
+    <string name="subtitle_no_subtitles_found">未找到字幕</string>
+    <string name="update_optimized_install_title">此次更新期间应用会关闭</string>
+    <string name="update_optimized_install_message">开启优化安装后，Android 安装并优化更新期间应用会关闭，在完成前无法打开。这可能需要约一分钟。这是正常现象：请稍候，然后重新打开应用。</string>
+    <string name="update_optimized_install_message_reopens">开启优化安装后，Android 安装并优化更新期间应用会关闭，在完成前无法打开。这可能需要约一分钟。这是正常现象：完成后应用会自动重新打开。</string>
+    <string name="update_use_system_installer">使用 Android 安装程序，不进行优化</string>
+    <string name="web_debrid_preset_detailed">详细预设</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="other">剩 %d 集</item>
@@ -103,7 +112,7 @@
     <string name="playback_afr_closed">收起</string>
     <string name="audio_tunneled_sub_prefer_app">「解码器优先级」设为「偏好应用解码器」时不可用</string>
     <string name="audio_use_system_passthrough">系统穿透</string>
-    <string name="audio_use_system_passthrough_sub">通过 Android (系统路径) 而非 Nuvio Arc (IEC 路径) 将 TrueHD 和 DTS-HD 发送至接收器。根据设备和音频设置，这可能会将 DTS-HD 和 DTS:X 限制为标准 DTS，或导致其无声。仅在无损格式出现噪音、漂移或无声时使用此选项。</string>
+    <string name="audio_use_system_passthrough_sub">通过 Android (系统路径) 而非 Nuvio Arc (IEC 路径) 将 TrueHD、DTS-HD 和 DTS 发送至接收器。根据设备和音频设置，这可能会将 DTS-HD 和 DTS:X 限制为标准 DTS，或导致其无声。仅在无损格式出现噪音、漂移或无声时使用此选项。</string>
     <string name="audio_dtshd_tv_passthrough">DTS-HD 和 DTS:X 穿透</string>
     <string name="audio_dtshd_tv_passthrough_sub">如果回音壁只显示普通 DTS，或播放 DTS-HD、DTS:X 影片时没有声音，请选择“电视穿透”。</string>
     <string name="audio_dtshd_tv_passthrough_standard">标准</string>
@@ -121,7 +130,7 @@
     <string name="audio_surround_mode_manual">手动</string>
     <string name="audio_surround_mode_manual_desc">逐个格式选择音频系统能否解码。自动报告有误时使用。</string>
     <string name="audio_surround_tv_arc_soundbar">声音经电视传到 Soundbar (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">自动模式下，Soundbar 不支持的格式以 Dolby Digital 5.1 发送，其他解码后的声音以立体声发送。Dolby Digital 和 Dolby Digital Plus 直接穿透，不做改动。</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Soundbar 不支持的格式以 Dolby Digital 5.1 发送，其他解码后的声音以立体声发送。Dolby Digital 和 Dolby Digital Plus 直接穿透，不做改动。</string>
     <string name="audio_surround_allow_ac3">接收器支持 Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">关闭后由应用将 AC-3 解码为 PCM。仅当接收器或电视无法解码 AC-3 时才关闭。</string>
     <string name="audio_surround_allow_eac3">接收器支持 Dolby Digital Plus (E-AC-3)</string>
@@ -253,7 +262,7 @@
     <string name="debrid_resolve_first_description">对于未注明服务的种子，首先询问此账户。注明 Torbox、Premiumize、Real-Debrid 或 AllDebrid 的结果始终使用对应服务。</string>
     <string name="debrid_stream_release_groups_preferred">偏好的发行组</string>
     <string name="settings_stream_badges_in_player_title">在播放器中显示</string>
-    <string name="settings_stream_badges_in_player_description">在播放器标题下方显示正在播放的视频和音频徽章。使用 Arc 自带徽章；如果您的徽章包与纯文本（如 2160p 或 Atmos）匹配，则使用该徽章包。</string>
+    <string name="settings_stream_badges_in_player_description">在播放器中显示徽章：正在播放的内容显示在标题下方，可切换的来源上也会显示。标题下方使用 Arc 自己的徽章，若你的徽章包能匹配 2160p 或 Atmos 这类纯文本，则使用你的徽章包。</string>
     <string name="settings_stream_player_badges_title">播放器徽章</string>
     <string name="settings_stream_player_badges_description">选择播放器使用的徽章包。</string>
     <string name="settings_stream_player_badges_same">与来源徽章相同</string>
@@ -988,6 +997,7 @@
     <string name="layout_hero_description_auto_scroll">自动滚动简介</string>
     <string name="layout_hero_description_auto_scroll_sub">在首页缓慢滚动较长的简介，而不是将其截断。</string>
     <string name="player_dts_hd_decoding_notice">无损 DTS-HD 输出已停止工作，因此 Nuvio Arc 正在自行解码此内容的音频。</string>
+    <string name="player_sound_return_notice">声音停止工作，Nuvio Arc 正在恢复声音，并为此作品自行解码。</string>
     <string name="addon_health_debrid">Debrid</string>
     <string name="addon_health_metadata">元数据</string>
     <string name="addon_health_ok">正常</string>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_no_ranges_title">Această sursă nu poate sări în interiorul filmului</string>
+    <string name="player_error_card_no_ranges">Serverul acestei surse trimite filmul doar de la început, așa că Arc nu a putut citi indexul filmului. Problema vine de la sursă, nu de la Arc. Redați-l din nou pentru a-l viziona de la început (derularea nu va funcționa) sau încercați altă sursă.</string>
+</resources>

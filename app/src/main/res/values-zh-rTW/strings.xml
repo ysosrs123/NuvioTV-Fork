@@ -710,7 +710,7 @@
     <string name="playback_loading_overlay_sub">在出現第一個影片畫面之前顯示載入畫面。</string>
     <string name="playback_pause_overlay">暫停覆蓋層</string>
     <string name="playback_pause_overlay_sub">暫停 5 秒後顯示詳細資訊覆蓋層。</string>
-    <string name="playback_show_clock_sub">在控制項顯示時顯示目前時間和結束時間。</string>
+    <string name="playback_show_clock_sub">在控制項顯示時顯示目前時間和結束時間，並在暫停畫面顯示時鐘。</string>
     <string name="playback_osd_clock">OSD 時鐘</string>
     <string name="playback_skip_intro">跳過片頭</string>
     <string name="playback_skip_intro_sub">使用 introdb.app 偵測片頭和前情提要。</string>
@@ -3249,6 +3249,15 @@
     <string name="stream_test_video_bitrate">平均影片位元率：%1$s</string>
     <string name="stream_test_error_connection">連線失敗。上次播放的串流連結可能已過期或無法存取。請重新播放影片並重試。</string>
 
+    <string name="sub_show_only_preferred_languages_needs_language">請先選擇偏好或次要字幕語言</string>
+    <string name="debrid_format_server_results">用於媒體伺服器</string>
+    <string name="debrid_format_server_results_description">使用這些範本顯示媒體伺服器的結果，而不是其一般詳細資料。</string>
+    <string name="subtitle_no_subtitles_found">找不到字幕</string>
+    <string name="update_optimized_install_title">此次更新期間應用程式會關閉</string>
+    <string name="update_optimized_install_message">開啟最佳化安裝後，Android 安裝並最佳化更新期間應用程式會關閉，完成前無法開啟。這可能需要約一分鐘。這是正常現象：請稍候，然後重新開啟應用程式。</string>
+    <string name="update_optimized_install_message_reopens">開啟最佳化安裝後，Android 安裝並最佳化更新期間應用程式會關閉，完成前無法開啟。這可能需要約一分鐘。這是正常現象：完成後應用程式會自動重新開啟。</string>
+    <string name="update_use_system_installer">使用 Android 安裝程式，不進行最佳化</string>
+    <string name="web_debrid_preset_detailed">詳細預設</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="other">剩 %d 集</item>
@@ -3348,7 +3357,7 @@
     <string name="playback_afr_closed">收合</string>
     <string name="audio_tunneled_sub_prefer_app">「解碼器優先順序」設為「偏好應用程式解碼器」時無法使用</string>
     <string name="audio_use_system_passthrough">系統穿透</string>
-    <string name="audio_use_system_passthrough_sub">透過 Android (系統路徑) 而非 Nuvio Arc (IEC 路徑) 將 TrueHD 和 DTS-HD 傳送至接收器。視裝置和音訊設定而定，這可能會將 DTS-HD 和 DTS:X 限制為標準 DTS，或導致其無聲。僅在無損格式出現雜音、漂移或無聲時使用此選項。</string>
+    <string name="audio_use_system_passthrough_sub">透過 Android (系統路徑) 而非 Nuvio Arc (IEC 路徑) 將 TrueHD、DTS-HD 和 DTS 傳送至接收器。視裝置和音訊設定而定，這可能會將 DTS-HD 和 DTS:X 限制為標準 DTS，或導致其無聲。僅在無損格式出現雜音、漂移或無聲時使用此選項。</string>
     <string name="audio_dtshd_tv_passthrough">DTS-HD 與 DTS:X 穿透</string>
     <string name="audio_dtshd_tv_passthrough_sub">如果聲霸只顯示一般 DTS，或播放 DTS-HD、DTS:X 影片時沒有聲音，請選擇「電視穿透」。</string>
     <string name="audio_dtshd_tv_passthrough_standard">標準</string>
@@ -3366,7 +3375,7 @@
     <string name="audio_surround_mode_manual">手動</string>
     <string name="audio_surround_mode_manual_desc">逐一選擇音響系統能否解碼各格式。自動回報有誤時使用。</string>
     <string name="audio_surround_tv_arc_soundbar">聲音經電視傳到 Soundbar (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">自動模式下，Soundbar 不支援的格式以 Dolby Digital 5.1 傳送，其他解碼後的聲音以立體聲傳送。Dolby Digital 和 Dolby Digital Plus 直接穿透，不做更動。</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Soundbar 不支援的格式以 Dolby Digital 5.1 傳送，其他解碼後的聲音以立體聲傳送。Dolby Digital 和 Dolby Digital Plus 直接穿透，不做更動。</string>
     <string name="audio_surround_allow_ac3">接收器支援 Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">關閉後由應用程式將 AC-3 解碼為 PCM。僅當接收器或電視無法解碼 AC-3 時才關閉。</string>
     <string name="audio_surround_allow_eac3">接收器支援 Dolby Digital Plus (E-AC-3)</string>
@@ -3494,7 +3503,7 @@
     <string name="debrid_resolve_first_description">對於未註明服務的種子，會先詢問此帳戶。註明 Torbox、Premiumize、Real-Debrid 或 AllDebrid 的結果一律使用該服務。</string>
     <string name="debrid_stream_release_groups_preferred">偏好的發行組</string>
     <string name="settings_stream_badges_in_player_title">在播放器中顯示</string>
-    <string name="settings_stream_badges_in_player_description">在播放器標題下方顯示正在播放的影片與音訊標章。使用 Arc 內建標章；如果您的標章包與純文字（如 2160p 或 Atmos）相符，則使用該標章包。</string>
+    <string name="settings_stream_badges_in_player_description">在播放器中顯示徽章：正在播放的內容顯示在標題下方，可切換的來源上也會顯示。標題下方使用 Arc 自己的徽章，若你的徽章包能符合 2160p 或 Atmos 這類純文字，則使用你的徽章包。</string>
     <string name="settings_stream_player_badges_title">播放器標章</string>
     <string name="settings_stream_player_badges_description">選擇播放器使用的標章包。</string>
     <string name="settings_stream_player_badges_same">與串流標章相同</string>
@@ -4232,6 +4241,7 @@
     <string name="layout_hero_description_auto_scroll">自動捲動簡介</string>
     <string name="layout_hero_description_auto_scroll_sub">在首頁緩慢捲動較長的簡介，而不是將其截斷。</string>
     <string name="player_dts_hd_decoding_notice">無損 DTS-HD 輸出已停止運作，因此 Nuvio Arc 正在自行解碼此內容的音訊。</string>
+    <string name="player_sound_return_notice">聲音停止運作，Nuvio Arc 正在恢復聲音，並為此作品自行解碼。</string>
     <string name="addon_health_debrid">Debrid</string>
     <string name="addon_health_metadata">中繼資料</string>
     <string name="addon_health_ok">正常</string>

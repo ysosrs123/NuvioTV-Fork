@@ -35,4 +35,7 @@
     <string name="report_check_try_source_notice">vagy ellenőrizd a bővítményt vagy a Debrid-fiókodat</string>
     <string name="report_check_send_anyway">Küldés így is</string>
     <string name="debrid_busy">A Debrid szolgáltatás most túlterhelt (hibakód: %1$d). Ez a szolgáltatástól ered, nem az Arctól. Próbáld újra egy pillanat múlva, vagy válassz másik forrást.</string>
+    <string name="player_error_card_uncached_title">Ez az elem még nem áll készen</string>
+    <string name="player_error_card_uncached">Ez a forrás Uncached jelölésű: a Debrid szolgáltatásnál még nincs kész a fájl, ezért nem tudja elküldeni a videót. Ez a szolgáltatástól ered, nem az Arctól. Válassz gyorsítótárazott forrást, vagy próbáld újra ezt később.</string>
+    <string name="report_check_box_runtime">Az Arc ezen az eszközön újra és újra bezárul az Android saját memóriakezelésén belül, minden alkalommal máshol. Ez általában magára az eszközre utal (a memóriájára vagy a rendszerszoftverére). Húzd ki a tápellátásból egy percre, és keress rendszerfrissítést. Ha más alkalmazások is maguktól bezárulnak, az eszköz hibás lehet.</string>
 </resources>
