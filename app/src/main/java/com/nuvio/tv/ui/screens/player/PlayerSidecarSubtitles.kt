@@ -260,7 +260,7 @@ internal fun PlayerRuntimeController.renderSidecarCuesAtCurrentPosition() {
             subtitleDelayUs.get()
         ).coerceAtLeast(0L)
     val active = collectActiveSidecarCues(cues, positionUs)
-    val stripSdh = currentPlayerSettingsForReport.subtitleStyle.stripSdh
+    val stripSdh = currentPlayerSettingsForReport.subtitleStyle.effectiveStripSdh
     // Sign before sanitising, filtering and merging to skip that work while cues are
     // unchanged. stripSdh is included because it changes what filtering removes.
     val signature = activeCueSignature(active, stripSdh) * 31 + _uiState.value.sidecarStyleSignature()

@@ -92,4 +92,31 @@ class SubtitleLanguagePreferencesTest {
         assertNull(store.data.value[tertiaryKey])
         assertEquals(true, store.data.value[forcedKey])
     }
+
+    private val preferSdhKey = booleanPreferencesKey("subtitle_prefer_sdh")
+
+    @Test fun `Prefer SDH is off by default and nothing is stored`() = settings(emptyPreferences()) { player, store ->
+        assertFalse(player.playerSettings.first().subtitleStyle.preferSdhSubtitles)
+        assertNull(store.data.value[preferSdhKey])
+    }
+
+    @Test fun `Prefer SDH has its own key and leaves Forced as it was`() =
+        settings(preferencesOf(preferredKey to "en", forcedKey to true)) { player, store ->
+            player.setPreferSdhSubtitles(true)
+            val on = player.playerSettings.first().subtitleStyle
+            assertTrue(on.preferSdhSubtitles)
+            assertTrue(on.useForcedSubtitles)
+            assertEquals(true, store.data.value[preferSdhKey])
+            assertEquals(true, store.data.value[forcedKey])
+            player.setPreferSdhSubtitles(false)
+            assertFalse(player.playerSettings.first().subtitleStyle.preferSdhSubtitles)
+        }
+
+    @Test fun `Strip SDH is ignored while Prefer SDH is on and keeps its saved value`() {
+        assertTrue(SubtitleStyleSettings(stripSdh = true, preferSdhSubtitles = false).effectiveStripSdh)
+        assertFalse(SubtitleStyleSettings(stripSdh = true, preferSdhSubtitles = true).effectiveStripSdh)
+        assertTrue(SubtitleStyleSettings(stripSdh = true, preferSdhSubtitles = true).stripSdh)
+        assertFalse(SubtitleStyleSettings(stripSdh = false, preferSdhSubtitles = false).effectiveStripSdh)
+        assertFalse(SubtitleStyleSettings(stripSdh = false, preferSdhSubtitles = true).effectiveStripSdh)
+    }
 }
