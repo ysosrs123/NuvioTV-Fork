@@ -43,7 +43,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 import com.nuvio.tv.core.auth.AuthManager
 import com.nuvio.tv.core.sync.AddonSyncService
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -96,11 +98,24 @@ class AddonRepositoryImpl(
         private const val MANIFEST_PERSIST_SETTLE_MS = 1_000L
         // An older cache above this is dropped unread: loading it as one string is what ran boxes out of memory.
         private const val LEGACY_CACHE_MAX_BYTES = 8L * 1024 * 1024
+        internal const val LOCAL_ADD_GRACE_MS = 2 * 60 * 1000L
     }
 
     private val syncScope = CoroutineScope(SupervisorJob() + dispatcher)
     private var syncJob: Job? = null
-    var isSyncingFromRemote = false
+    private val remoteSyncDepth = AtomicInteger(0)
+    private val recentLocalAdds = ConcurrentHashMap<String, Long>()
+
+    /** Counts overlapping pulls: each `true` needs its own `false`, so one pull ending does not clear another. */
+    var isSyncingFromRemote: Boolean
+        get() = remoteSyncDepth.get() > 0
+        set(value) {
+            if (value) {
+                remoteSyncDepth.incrementAndGet()
+            } else {
+                remoteSyncDepth.updateAndGet { (it - 1).coerceAtLeast(0) }
+            }
+        }
 
     // Canonicalisation lives in core.util - one implementation
     // shared with AddonPreferences and AddonSyncService.
@@ -440,6 +455,7 @@ class AddonRepositoryImpl(
     override suspend fun addAddon(url: String) {
         val cleanUrl = canonicalizeUrl(url)
         if (!preferences.addAddon(cleanUrl)) return
+        recentLocalAdds[normalizeUrl(cleanUrl)] = clock()
         triggerRemoteSync()
     }
 
@@ -504,19 +520,21 @@ class AddonRepositoryImpl(
             localByNormalized[normalizeUrl(remote)] ?: remote
         }
 
+        val now = clock()
+        recentLocalAdds.entries.removeAll { now - it.value >= LOCAL_ADD_GRACE_MS }
+        val localOnly = initialLocalUrls
+            .map { canonicalizeUrl(it) }
+            .filter { normalizeUrl(it) !in remoteSet }
         val finalList = if (shouldRemoveMissingLocal) {
-            remoteOrdered
+            // An addon installed here a moment ago may not have reached the server yet.
+            remoteOrdered + localOnly.filter { recentLocalAdds.containsKey(normalizeUrl(it)) }
         } else {
-            val extras = initialLocalUrls
-                .map { canonicalizeUrl(it) }
-                .filter { normalizeUrl(it) !in remoteSet }
-            remoteOrdered + extras
+            remoteOrdered + localOnly
         }
 
         if (shouldRemoveMissingLocal) {
-            val removedAny = initialLocalUrls
-                .filter { normalizeUrl(it) !in remoteSet }
-                .map { canonicalizeUrl(it) }
+            val removedAny = localOnly
+                .filter { !recentLocalAdds.containsKey(normalizeUrl(it)) }
                 .fold(false) { removed, url -> removeCachedManifest(url) || removed }
             if (removedAny) {
                 persistManifestCacheToDisk()

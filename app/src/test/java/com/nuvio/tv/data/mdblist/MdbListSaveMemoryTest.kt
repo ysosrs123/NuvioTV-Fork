@@ -5,7 +5,6 @@ import kotlin.coroutines.ContinuationInterceptor
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.test.runTest
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -19,7 +18,9 @@ class MdbListSaveMemoryTest {
         harness: MdbListSyncTestHarness,
         scope: CoroutineScope,
         playerOpen: () -> Boolean = { false },
-        encode: (MdbListSyncSnapshot) -> String = { json.encodeToString(it) }
+        encode: (MdbListSyncSnapshot, java.io.OutputStream) -> Unit = { snapshot, output ->
+            writeMdbListSnapshot(json, snapshot, output)
+        }
     ) = MdbListSyncRepository(
         harness.storage, harness.http.store, harness.http.api, harness.activeProfile, scope, { harness.http.now },
         scope.coroutineContext[ContinuationInterceptor] as CoroutineDispatcher,
@@ -49,8 +50,8 @@ class MdbListSaveMemoryTest {
         val harness = MdbListSyncTestHarness(backgroundScope)
         harness.seed()
         var full = true
-        val repository = repository(harness, backgroundScope, encode = {
-            if (full) throw OutOfMemoryError("test") else json.encodeToString(it)
+        val repository = repository(harness, backgroundScope, encode = { snapshot, output ->
+            if (full) throw OutOfMemoryError("test") else writeMdbListSnapshot(json, snapshot, output)
         })
         repository.ensureLoaded()
         repository.invalidate(repository.currentScope(), setOf(MdbListSyncBucket.WATCHED))

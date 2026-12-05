@@ -24,6 +24,19 @@ class RecorderMeasuresReportTest {
     }
 
     @Test
+    fun logLines_keepTheThumbnailPaceAndTheFrameLead() {
+        val kept = PlaybackReportLog.keep(
+            listOf(
+                "11-29 09:10:01.100 I/SeekThumbnails( 4321): frame hand-over lead: median 44 ms over 9120 frames (tight below 12 ms)",
+                "11-29 09:10:01.200 I/SeekThumbnails( 4321): 4K pace slower: uneven frames in 3 of 10 s, pause now 4000 ms",
+                "11-29 09:10:01.400 D/SeekThumbnails( 4321): slot=12 P2 kf@120000ms"
+            )
+        )
+        assertEquals(2, kept.size)
+        assertTrue(kept.none { "slot=12" in it })
+    }
+
+    @Test
     fun swapTotal_isReadInMegabytes_andAbsentWithoutTheLine() {
         assertEquals(1023L, swapTotalMb("MemTotal: 1989104 kB\nSwapTotal:       1048572 kB\nSwapFree: 0 kB\n"))
         assertEquals(0L, swapTotalMb("SwapTotal:             0 kB\n"))
@@ -53,5 +66,38 @@ class RecorderMeasuresReportTest {
         assertEquals(trimmed.ageMs.size, trimmed.audioWriteStalls.size)
         assertEquals(trimmed.ageMs.size, trimmed.busyFlags.size)
         assertEquals(trimmed.ageMs.size, trimmed.subtitleCues.size)
+    }
+
+    @Test
+    fun releaseBandsTightFramesAndSettling_areSentAndTrimmedWithTheRest() {
+        val ring = SampleRing(capacity = 4, withFrameBuckets = true)
+        for (i in 1..3) {
+            ring.add(
+                timeMs = i * 1_000L, readyAheadMs = 0, droppedFrames = 0, audioUnderruns = 0, ownCpuTenths = 0,
+                rssKb = 0, javaHeapKb = 0, nativeHeapKb = 0, memAvailableKb = 0, bufferCapKb = 0, thermalStatus = 0,
+                loaderActive = 0, tunnelled = 0, playing = 1,
+                releaseBuckets = if (i == 2) null else intArrayOf(0, 23, i, 0, i * 2),
+                settling = if (i == 1) 1 else 0
+            )
+        }
+        val sent = RecorderSnapshot(enabled = true, samples = ring.snapshot(4_000L), events = emptyList()).toDto().samples!!
+        assertEquals(listOf(listOf(0, 23, 1, 0), emptyList(), listOf(0, 23, 3, 0)), sent.releaseGapBuckets)
+        assertEquals(listOf(0.5f, 1.5f, 2.5f), sent.releaseGapEdgesFramePeriods)
+        assertEquals(listOf<Int?>(2, null, 6), sent.tightFrames)
+        assertEquals(listOf<Int?>(1, 0, 0), sent.settling)
+        val trimmed = sent.dropOldest(1)
+        assertEquals(2, trimmed.releaseGapBuckets.size)
+        assertEquals(listOf<Int?>(null, 6), trimmed.tightFrames)
+        assertEquals(listOf<Int?>(0, 0), trimmed.settling)
+    }
+
+    @Test
+    fun settingsFacts_includeTheFrameRateChoices() {
+        val facts = recorderSettingsFacts(com.nuvio.tv.data.local.PlayerSettings(), 0)
+        assertEquals("OFF", facts["frameRateMatching"])
+        assertEquals("false", facts["rateChangeWithoutBlank"])
+        assertEquals("false", facts["allow25And30Hz"])
+        assertEquals("auto", facts["delayAfterRateChangeS"])
+        assertEquals("false", facts["resolutionMatching"])
     }
 }

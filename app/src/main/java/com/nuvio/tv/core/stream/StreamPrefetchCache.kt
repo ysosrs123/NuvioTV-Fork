@@ -28,14 +28,15 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** Per-profile, opt-in source listing cache. Provider resolution and media access are playback-only.
- * One cancellable search runs at a time; four completed metadata entries live for at most five minutes.
+ * One cancellable search runs at a time; ten completed metadata entries (four on 1 GB boxes) live for at most five minutes.
  * Explicit Play reuses metadata where possible and falls back to its normal repository search.
  */
 object StreamPrefetchCache {
 
     private const val TAG = "StreamPrefetch"
     private const val TTL_MS = 5L * 60L * 1000L
-    private const val MAX_ENTRIES = 4
+    private const val MAX_ENTRIES = 10
+    private const val MAX_ENTRIES_1GB = 4
     private const val JOIN_TIMEOUT_MS = 20_000L
     private const val EMPTY_CAP_WAIT_MS = 20_000L
     private const val EMPTY_CAP_POLL_MS = 100L
@@ -87,9 +88,16 @@ object StreamPrefetchCache {
         inFlightKey = null
     }
 
+    @Volatile private var maxEntries = MAX_ENTRIES
+
+    /** Keeps four results instead of ten on 1 GB boxes; a large add-on list can hold close to a megabyte. */
+    fun sizeFor(oneGbBox: Boolean) {
+        maxEntries = if (oneGbBox) MAX_ENTRIES_1GB else MAX_ENTRIES
+    }
+
     private fun permittedLocked() = policyEnabled && policyProfile == currentProfile()
 
-    private val completed = LinkedHashMap<String, Entry>(4, 0.75f, true)
+    private val completed = LinkedHashMap<String, Entry>(16, 0.75f, true)
     private var inFlightKey: String? = null
     private var inFlightJob: Deferred<List<AddonStreams>>? = null
 
@@ -102,6 +110,17 @@ object StreamPrefetchCache {
 
     fun keyOf(type: String, videoId: String, season: Int?, episode: Int?): String {
         return (currentProfile()?.toString() ?: "unbound") + "|" + type + "|" + videoId + "|" + (season ?: -1) + "|" + (episode ?: -1)
+    }
+
+    /**
+     * Suspends until this key's in-flight search ends, however it ends, or until [timeoutMs] has passed.
+     * Returns at once when none runs. Reaching the time limit does not cancel the search, but
+     * the next background prefetch may still replace it.
+     */
+    suspend fun awaitInFlight(type: String, videoId: String, season: Int?, episode: Int?, timeoutMs: Long) {
+        val key = keyOf(type, videoId, season, episode)
+        val job = synchronized(lock) { inFlightJob?.takeIf { inFlightKey == key } } ?: return
+        withTimeoutOrNull(timeoutMs) { job.join() }
     }
 
     /** Caller must hold [lock]. */
@@ -123,7 +142,7 @@ object StreamPrefetchCache {
         capHit: Boolean
     ) {
         completed[key] = Entry(streams, SystemClock.elapsedRealtime(), selection, capHit)
-        while (completed.size > MAX_ENTRIES) {
+        while (completed.size > maxEntries) {
             val eldest = completed.keys.firstOrNull() ?: break
             completed.remove(eldest)
         }

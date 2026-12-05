@@ -2,7 +2,6 @@
 
 package com.nuvio.tv.ui.v2.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -162,7 +161,6 @@ fun Modifier.nuvioGlass(
     val smokeFillAlpha = if (smoke != null) smokedGlassFillAlpha(bodyAlpha, transparency) else 0f
     return clip(shape)
             .v2GlassBlur(role, tokens, source, refreshVideo = (popupBackdrop?.liveTrailers ?: 0) > 0)
-            .background(background, shape)
             .drawWithCache {
                 val outline = shape.createOutline(size, layoutDirection, this)
                 val stroke = Stroke(1.dp.toPx())
@@ -179,6 +177,15 @@ fun Modifier.nuvioGlass(
                     1f to Color.White.copy(alpha = .06f)
                 ) else Brush.linearGradient(listOf(
                     Color.White.copy(alpha = .12f), Color.Transparent, Color.White.copy(alpha = .025f)))
+                val reflectionOn = playback || (cinematic && tokens.edgeLayers > 1)
+                // Body, tint and reflection in one pass where the result is the same: one fill per card.
+                val oneFillBrush = when {
+                    tintMode == GlassTintMode.ACCENT ->
+                        glassOneFill(background, accentColors, glassAccentTintAlpha(focused), reflection.takeIf { reflectionOn })
+                    tintMode == GlassTintMode.NEUTRAL ->
+                        glassOneFill(background, accentColors.takeIf { focused && !neutralGlass }, .16f, reflection.takeIf { reflectionOn })
+                    else -> null
+                }
                 val rimInset = 1.5.dp.toPx()
                 val innerOutline = if (!trailingEdgeOnly && (playbackGlass || (clearGlass && tokens.edgeLayers > 1)) && size.minDimension > rimInset * 2) {
                     shape.createOutline(Size(size.width - rimInset * 2, size.height - rimInset * 2), layoutDirection, this)
@@ -187,22 +194,26 @@ fun Modifier.nuvioGlass(
                 val smokeEdge = SolidColor(Color.White.copy(alpha = .22f))
                 onDrawWithContent {
                     val smokeAmount = smoke?.value ?: 0f
-                    if (smokeAmount > 0f) drawOutline(outline, smokeFill, alpha = smokeFillAlpha * smokeAmount)
-                    val artworkColor = artwork?.color?.value ?: accent
-                    val resolvedAccent = if (adaptive) artworkColor else accent
-                    val tint = when (tintMode) {
-                        GlassTintMode.NEUTRAL -> Color.Transparent
-                        GlassTintMode.ACCENT -> resolvedAccent.copy(alpha = if (focused) .20f else .09f)
-                        GlassTintMode.ARTWORK -> artworkColor.copy(alpha = if (focused) .20f else .09f)
-                    }
-                    if (tintMode == GlassTintMode.ACCENT) {
-                        drawOutline(outline, accentBrush, alpha = if (focused) .20f else .09f)
+                    val oneFill = oneFillBrush.takeIf { smokeAmount <= 0f }
+                    if (oneFill != null) {
+                        drawOutline(outline, oneFill)
                     } else {
-                        drawOutline(outline, tint)
-                    }
-                    if (focused && !neutralGlass) drawOutline(outline, accentBrush, alpha = .16f)
-                    if (playback || (cinematic && tokens.edgeLayers > 1)) {
-                        drawOutline(outline, reflection)
+                        drawOutline(outline, background)
+                        if (smokeAmount > 0f) drawOutline(outline, smokeFill, alpha = smokeFillAlpha * smokeAmount)
+                        val artworkColor = artwork?.color?.value ?: accent
+                        val resolvedAccent = if (adaptive) artworkColor else accent
+                        val tint = when (tintMode) {
+                            GlassTintMode.NEUTRAL -> Color.Transparent
+                            GlassTintMode.ACCENT -> resolvedAccent.copy(alpha = if (focused) .20f else .09f)
+                            GlassTintMode.ARTWORK -> artworkColor.copy(alpha = if (focused) .20f else .09f)
+                        }
+                        if (tintMode == GlassTintMode.ACCENT) {
+                            drawOutline(outline, accentBrush, alpha = if (focused) .20f else .09f)
+                        } else if (tint.alpha > 0f) {
+                            drawOutline(outline, tint)
+                        }
+                        if (focused && !neutralGlass) drawOutline(outline, accentBrush, alpha = .16f)
+                        if (reflectionOn) drawOutline(outline, reflection)
                     }
                     drawContent()
                     if (trailingEdgeOnly) {
@@ -221,4 +232,31 @@ fun Modifier.nuvioGlass(
                     if (focused) drawOutline(outline, accentBrush, alpha = if (clearGlass) .18f else .8f, style = stroke)
                 }
             }
+}
+
+/** The body with the tint and the reflection composited over it inside one shader. Null where that cannot match the separate fills exactly. */
+internal fun glassOneFill(body: Brush, tintStops: List<Color>?, tintAlpha: Float, reflection: Brush?): Brush? {
+    if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.P) return null
+    val bodyBrush = body as? androidx.compose.ui.graphics.ShaderBrush ?: return null
+    val overlays = buildList {
+        if (tintStops != null) add(Brush.linearGradient(glassTintStops(tintStops, tintAlpha) ?: return null) as androidx.compose.ui.graphics.ShaderBrush)
+        if (reflection != null) add(reflection as? androidx.compose.ui.graphics.ShaderBrush ?: return null)
+    }
+    if (overlays.isEmpty()) return null
+    return object : androidx.compose.ui.graphics.ShaderBrush() {
+        override fun createShader(size: Size): androidx.compose.ui.graphics.Shader =
+            overlays.fold(bodyBrush.createShader(size)) { below, over ->
+                android.graphics.ComposeShader(below, over.createShader(size), android.graphics.PorterDuff.Mode.SRC_OVER)
+            }
+    }
+}
+
+/** The accent tint, plus the focus tint drawn over it with the same brush, as one alpha. */
+internal fun glassAccentTintAlpha(focused: Boolean): Float = if (focused) 1f - (1f - .20f) * (1f - .16f) else .09f
+
+/** Tint stops with the fill alpha baked in; null unless every stop is opaque, where one fill matches the two exactly. */
+internal fun glassTintStops(tintStops: List<Color>, tintAlpha: Float): List<Color>? {
+    val first = tintStops.firstOrNull() ?: return null
+    if (tintStops.any { it.alpha != 1f }) return null
+    return (if (tintStops.size == 1) listOf(first, first) else tintStops).map { it.copy(alpha = it.alpha * tintAlpha) }
 }

@@ -110,4 +110,22 @@ class TraktCommentsServiceTest {
         assertEquals(10, selected.size)
         assertEquals((1L..10L).toList(), selected.map { it.id })
     }
+
+    @Test
+    fun `an add-on id or slug is never sent to Trakt`() {
+        assertNull(traktDirectPathId(null, "tvmaze:95135", "series/new-wave-tvmaze:95135"))
+        assertNull(traktSearchLookup("tvmaze:95135", "series/new-wave-tvmaze:95135"))
+        assertNull(traktDirectPathId("", "kitsu:123", null))
+        assertNull(traktDirectPathId("95135", null))
+    }
+
+    @Test
+    fun `ids Trakt knows are used in order`() {
+        assertEquals("tt14321914", traktDirectPathId("tt14321914", "trakt:5"))
+        assertEquals("tt0903747", traktDirectPathId(null, "tvmaze:1", "tt0903747:1:2"))
+        assertEquals("5", traktDirectPathId(null, "trakt:5", "tt0903747"))
+        assertEquals("tmdb" to "1396", traktSearchLookup("tvdb:81189", "tmdb:1396"))
+        assertEquals("tvdb" to "81189", traktSearchLookup("tvmaze:169", "tvdb:81189"))
+        assertNull(traktDirectPathId(null, "tmdb:1396"))
+    }
 }

@@ -40,7 +40,7 @@ data class MdbListIds(
 
 @Serializable
 data class MdbListMedia(
-    val ids: MdbListIds,
+    @Serializable(with = MdbListSharedIdsSerializer::class) val ids: MdbListIds,
     val title: String? = null,
     val year: Int? = null,
     val poster: String? = null,
@@ -59,7 +59,7 @@ enum class MdbListItemType { MOVIE, SHOW, SEASON, EPISODE }
 @Serializable
 data class MdbListWatchedRecord(
     val type: MdbListItemType,
-    val media: MdbListMedia,
+    @Serializable(with = MdbListSharedMediaSerializer::class) val media: MdbListMedia,
     val watchedAt: String,
     val season: Int? = null,
     val episode: Int? = null,
@@ -75,7 +75,7 @@ data class MdbListWatchedRecord(
 data class MdbListPlayback(
     val id: Long?,
     val type: MdbListItemType,
-    val media: MdbListMedia,
+    @Serializable(with = MdbListSharedMediaSerializer::class) val media: MdbListMedia,
     val progress: Float,
     val updatedAt: String,
     val season: Int? = null,
@@ -89,7 +89,7 @@ data class MdbListPlayback(
 @Serializable
 data class MdbListRatingRecord(
     val type: MdbListItemType,
-    val media: MdbListMedia,
+    @Serializable(with = MdbListSharedMediaSerializer::class) val media: MdbListMedia,
     val rating: Double,
     val ratedAt: String,
     val season: Int? = null,
@@ -99,7 +99,10 @@ data class MdbListRatingRecord(
 )
 
 @Serializable
-data class MdbListDroppedRecord(val ids: MdbListIds, val season: Int? = null)
+data class MdbListDroppedRecord(
+    @Serializable(with = MdbListSharedIdsSerializer::class) val ids: MdbListIds,
+    val season: Int? = null
+)
 
 @Serializable
 data class MdbListActivities(val values: Map<String, String?>, val serverTime: String) {

@@ -27,5 +27,6 @@ data class AppReportCrashDto(
     @Json(name = "status") val status: Int,
     @Json(name = "description") val description: String? = null,
     @Json(name = "exitedAtMs") val exitedAtMs: Long,
-    @Json(name = "traceLines") val traceLines: List<String>? = null
+    @Json(name = "traceLines") val traceLines: List<String>? = null,
+    @Json(name = "checkShown") val checkShown: String? = null
 )

@@ -16,10 +16,7 @@ class UpdateRepository @Inject constructor(private val gitHubReleaseApi: GitHubR
         "https://github.com/${BuildConfig.GITHUB_OWNER}/$it/releases/download/"
     }
 
-    suspend fun getLatestUpdate(
-        supportedAbis: List<String> =
-            AbiSelector.installedFirst(android.os.Build.SUPPORTED_ABIS?.toList().orEmpty())
-    ): Result<AppUpdate> = try {
+    suspend fun getLatestUpdate(supportedAbis: List<String>): Result<AppUpdate> = try {
         // List releases includes prereleases; /latest does not. Inspect all pages.
         val releases = mutableListOf<com.nuvio.tv.data.remote.dto.GitHubReleaseDto>()
         var page = 1

@@ -104,11 +104,19 @@ class SiloNativePlaybackTest {
         assertEquals("2160p", uhd.title)
         assertEquals("HEVC • DV P7.6", uhd.video)
         assertEquals("eng TrueHD Atmos 7.1", uhd.audio)
+        assertEquals("7.1", uhd.audioChannels)
         assertEquals("MKV", uhd.container)
         assertEquals("Remastered", uhd.versionName)
         assertEquals(8_160_000L, uhd.durationMs)
         assertEquals(60_000_000L, uhd.bitrateBps)
         assertEquals("AVC", candidates.first().video)
+        assertEquals(2160, uhd.media.resolution)
+        assertEquals("HEVC", uhd.media.videoCodec)
+        assertEquals(60_000L, uhd.media.bitrateKbps)
+        assertEquals(
+            listOf("HEVC • DV P7.6", "eng TrueHD Atmos 7.1", "Dolby TrueHD + Dolby Atmos", "eng", "ita AC3 2.0", "ita"),
+            uhd.media.labels
+        )
     }
 
     @Test

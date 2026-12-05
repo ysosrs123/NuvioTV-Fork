@@ -2,6 +2,8 @@ package com.nuvio.tv.ui.brand
 
 import android.app.ActivityManager
 import android.content.Context
+import android.util.Log
+import com.nuvio.tv.core.image.HomeLoadLevel
 import kotlin.math.min
 
 /**
@@ -76,5 +78,35 @@ internal data class ArcIntroTier(val detail: Int, val reducedBuffer: Boolean) {
             runCatching { (context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).getMemoryInfo(memory) }
             return forMemory(memory.totalMem)
         }
+    }
+}
+
+/**
+ * Whether the entrance animates or the still mark stands in. Small boxes (the same line as Home's load level) never
+ * prepare the art, so it cannot compete with Home; elsewhere art that is not ready in time is given up on.
+ */
+internal object ArcIntroPlan {
+    const val SmallDevice = "small_device"
+    const val PrepareSlow = "prepare_slow"
+    /** The slowest preparation that still animated was 3.2 s on an AM9 and 3.4 s on a Fire TV Stick 4K Max. */
+    const val PrepareLimitMs = 4_000L
+
+    data class Look(val animated: Boolean, val reason: String?)
+    private val Animated = Look(true, null)
+
+    fun look(lowRamDevice: Boolean, loadLevel: HomeLoadLevel, preparingForMs: Long = 0L): Look = when {
+        lowRamDevice || loadLevel == HomeLoadLevel.Small -> Look(false, SmallDevice)
+        !preparedInTime(preparingForMs) -> Look(false, PrepareSlow)
+        else -> Animated
+    }
+
+    fun preparedInTime(preparingForMs: Long): Boolean = preparingForMs < PrepareLimitMs
+
+    /** A measuring run can treat any box as small: adb shell setprop log.tag.ArcIntroSmallBox DEBUG. */
+    fun stillOnDevice(context: Context): Boolean {
+        val lowRam = runCatching { (context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).isLowRamDevice }
+            .getOrDefault(false)
+        val forced = runCatching { Log.isLoggable("ArcIntroSmallBox", Log.DEBUG) }.getOrDefault(false)
+        return !look(lowRam || forced, HomeLoadLevel.current).animated
     }
 }

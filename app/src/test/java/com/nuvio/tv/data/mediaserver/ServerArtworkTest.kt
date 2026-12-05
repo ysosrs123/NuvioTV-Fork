@@ -64,6 +64,9 @@ internal class FakeMetaRepository(
     override fun getCachedMeta(type: String, id: String): Meta? = cachedMetas[id]
 
     override fun clearCache() = Unit
+
+    override suspend fun getEpisodeSchedule(type: String, id: String): com.nuvio.tv.domain.model.EpisodeScheduleResult =
+        com.nuvio.tv.domain.model.EpisodeScheduleResult.Missing
 }
 
 internal fun serverArtwork(

@@ -94,7 +94,8 @@ internal fun torrentStateLine(
     cacheLimitBytes: Long?,
     cacheEvictions: Long?,
     cacheOverBudget: Boolean?,
-    freeBytes: Long?
+    freeBytes: Long?,
+    cacheFolder: Boolean? = null
 ): String {
     fun mb(bytes: Long?) = bytes?.takeIf { it >= 0L }?.let { (it shr 20).toString() } ?: "?"
     val place = when {
@@ -107,5 +108,6 @@ internal fun torrentStateLine(
     return "torrent_state files=${fileCount ?: "?"} selected=${selectedFile ?: "?"} ($place) fileMb=${mb(fileBytes)} " +
         "verifiedMb=${mb(verifiedBytes)} deliveredMb=${mb(deliveredBytes)} readyMb=${mb(readyBytes)} " +
         "cacheMb=${mb(cacheUsedBytes)} protectedMb=${mb(cacheProtectedBytes)} limitMb=${mb(cacheLimitBytes)} " +
-        "evictions=${cacheEvictions ?: "?"} overBudget=${cacheOverBudget?.let { if (it) "yes" else "no" } ?: "?"} freeMb=${mb(freeBytes)}"
+        "evictions=${cacheEvictions ?: "?"} overBudget=${cacheOverBudget?.let { if (it) "yes" else "no" } ?: "?"} freeMb=${mb(freeBytes)}" +
+        (cacheFolder?.let { " cacheFolder=${if (it) "yes" else "no"}" } ?: "")
 }

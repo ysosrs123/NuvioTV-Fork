@@ -144,6 +144,31 @@ class AheadOfTimeTest {
         }
     }
 
+    @Test fun workStillRunningPastTheWaitIsLateAndToldToStop() {
+        val pool = Executors.newSingleThreadExecutor()
+        try {
+            val stopped = CountDownLatch(1)
+            val ahead = AheadOfTime<String, String>({ pool.execute(it) }, { _, _ -> }, 30_000L)
+            ahead.warm("glass@1.0") { stale ->
+                while (!stale()) Thread.sleep(5)
+                stopped.countDown()
+                "scene"
+            }
+            assertEquals(AheadOfTime.Take.Late, ahead.take("glass@1.0", waitMs = 50L))
+            assertTrue(stopped.await(5, TimeUnit.SECONDS))
+            assertEquals(AheadOfTime.Take.Miss, ahead.take("glass@1.0"))
+        } finally {
+            pool.shutdownNow()
+        }
+    }
+
+    @Test fun workDoneWithinTheWaitIsHandedOver() {
+        val m = Manual()
+        m.ahead.warm("glass@1.0") { "scene" }
+        m.runAll()
+        assertEquals(AheadOfTime.Take.Hit("scene"), m.ahead.take("glass@1.0", waitMs = 0L))
+    }
+
     @Test fun replacedWorkThatHasNotStartedIsSkipped() {
         val m = Manual()
         var whiteMade = 0

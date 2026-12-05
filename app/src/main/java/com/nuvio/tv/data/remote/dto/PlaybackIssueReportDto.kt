@@ -39,7 +39,9 @@ data class PlaybackIssueDisplayDto(
     @Json(name = "filmFps") val filmFps: Float? = null,
     @Json(name = "measuredHz") val measuredHz: Float? = null,
     @Json(name = "cadence") val cadence: String = "unknown",
-    @Json(name = "arcTarget") val arcTarget: PlaybackIssueAfrTargetDto? = null
+    @Json(name = "arcTarget") val arcTarget: PlaybackIssueAfrTargetDto? = null,
+    /** Rates the screen reaches from this mode without a mode change (a QMS or seamless switch). */
+    @Json(name = "seamlessRates") val seamlessRates: List<Float> = emptyList()
 )
 
 /** The mode Arc's frame rate matching asked for, and whether the screen reports that mode now. */
@@ -131,7 +133,14 @@ data class PlaybackIssueRecorderSamplesDto(
     @Json(name = "pictureOffsetMs") val pictureOffsetMs: List<Int?> = emptyList(),
     /** One row per sample; an empty row is a sample whose frame times could not be measured. */
     @Json(name = "frameBuckets") val frameBuckets: List<List<Int>> = emptyList(),
-    @Json(name = "frameBucketEdgesMs") val frameBucketEdgesMs: List<Int> = emptyList()
+    @Json(name = "frameBucketEdgesMs") val frameBucketEdgesMs: List<Int> = emptyList(),
+    /** Gaps between the times frames were due on screen, in film frame periods; one row per sample, empty when not timed. */
+    @Json(name = "releaseGapBuckets") val releaseGapBuckets: List<List<Int>> = emptyList(),
+    @Json(name = "releaseGapEdgesFramePeriods") val releaseGapEdgesFramePeriods: List<Float> = emptyList(),
+    /** Frames handed over less than 12 ms before they were due, or late. */
+    @Json(name = "tightFrames") val tightFrames: List<Int?> = emptyList(),
+    /** 1 within five seconds of a start, seek, resume or track change. */
+    @Json(name = "settling") val settling: List<Int?> = emptyList()
 )
 
 @JsonClass(generateAdapter = true)

@@ -40,6 +40,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.nuvio.tv.R
 import com.nuvio.tv.core.util.StartupLatencyTrace
 import com.nuvio.tv.ui.brand.ArcIgnitionView
+import com.nuvio.tv.ui.brand.ArcIntroPlan
 import com.nuvio.tv.ui.brand.ArcIntroSound
 import com.nuvio.tv.ui.brand.ArcIntroStage
 import com.nuvio.tv.ui.brand.ArcPalette
@@ -215,9 +216,12 @@ fun ProfileEntryIdent(
     /** False while the picked profile's own settings are still on their way; [themedSound] is read once true. */
     openingSettled: Boolean = true,
     themedSound: suspend () -> android.net.Uri? = { null },
+    /** The picked profile's Less flashing, read when the entrance starts. */
+    lessFlashing: Boolean = false,
     onReturnToProfiles: () -> Unit
 ) {
     val context = LocalContext.current
+    val smallDevice = remember { ArcIntroPlan.stillOnDevice(context) }
     val handoff = remember { startPicture?.showing == true }
     var opacity by remember { mutableFloatStateOf(1f) }
     var sound by remember { mutableStateOf<ArcIntroSound?>(null) }
@@ -226,6 +230,7 @@ fun ProfileEntryIdent(
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val settledNow by rememberUpdatedState(openingSettled)
     val themedNow by rememberUpdatedState(themedSound)
+    val calmNow by rememberUpdatedState(lessFlashing)
     var surface by remember { mutableStateOf<ArcIgnitionView?>(null) }
     var started by remember { mutableStateOf(false) }
     var leaving by remember { mutableStateOf(false) }
@@ -234,7 +239,7 @@ fun ProfileEntryIdent(
         val stillIntro = runCatching {
             Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
         }.getOrDefault(false)
-        if (!soundEnabled || stillIntro) { startGate.open(null); return@LaunchedEffect }
+        if (!soundEnabled || stillIntro || smallDevice) { startGate.open(null); return@LaunchedEffect }
         // Owned by this coroutine, so leaving at any moment, even the frame it is made in, always lets it go.
         val created = ArcIntroSound(context, lifecycle, opening)
         sound = created
@@ -250,7 +255,9 @@ fun ProfileEntryIdent(
     fun sinceShown() = SystemClock.uptimeMillis() - shownAt
     var minimumComplete by remember { mutableStateOf(false) }
     var startedAt by remember { mutableStateOf(0L) }
-    var failed by remember { mutableStateOf(false) }
+    var failed by remember {
+        mutableStateOf(smallDevice.also { if (it) StartupLatencyTrace.cold("intro_fallback", "${ArcIntroPlan.SmallDevice} ident=+0 ms") })
+    }
     var backdrop by remember { mutableStateOf(true) }
     // The theme can still settle (for example membership themes) before the first frame; never after, also while the
     // first frame's message is still on its way to the main thread.
@@ -351,7 +358,8 @@ fun ProfileEntryIdent(
                             onFailed = { reason -> if (surface === view) fallBack(reason) },
                             onFirstFrame = { if (surface === view) startGate.firstFrame() },
                             handoff = handoff,
-                            mayStart = { startGate.isOpen }
+                            mayStart = { startGate.isOpen },
+                            lessFlashing = { calmNow }
                         )
                         view.also { it.contentDescription = description; surface = it }
                     },

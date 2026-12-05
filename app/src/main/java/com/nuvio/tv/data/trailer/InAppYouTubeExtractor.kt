@@ -99,7 +99,8 @@ private data class ExtractionAttempt(
     val source: TrailerPlaybackSource?,
     val unplayable: YouTubeUnplayableReason? = null,
     // Every client asked to sign in, which a fresh visitor id from the watch page can fix.
-    val staleConfig: Boolean = false
+    val staleConfig: Boolean = false,
+    val usedSavedConfig: Boolean = false
 )
 
 private data class ManifestBestVariant(
@@ -186,10 +187,14 @@ private val CLIENTS = listOf(
 
 @Singleton
 class InAppYouTubeExtractor internal constructor(
-    videoLimits: () -> TrailerVideoLimits = { TrailerVideoLimits() }
+    videoLimits: () -> TrailerVideoLimits = { TrailerVideoLimits() },
+    private val configStore: YouTubeWatchConfigStore? = null
 ) {
     @Inject
-    constructor(@ApplicationContext context: Context) : this({ deviceTrailerVideoLimits(context) })
+    constructor(@ApplicationContext context: Context) : this(
+        { deviceTrailerVideoLimits(context) },
+        YouTubeWatchConfigStore(java.io.File(context.cacheDir, "youtube_watch_config.properties"))
+    )
 
     private val gson = Gson()
     private val youTubeTlsTest by lazy { com.nuvio.tv.core.runtime.PluginRuntimeHooks.youTubeTlsTest() }
@@ -213,7 +218,8 @@ class InAppYouTubeExtractor internal constructor(
         val apiKey: String,
         val visitorData: String?,
         val fetchedAt: Long = System.currentTimeMillis(),
-        val ttlMs: Long = CONFIG_TTL_MS
+        val ttlMs: Long = CONFIG_TTL_MS,
+        val fromDisk: Boolean = false
     )
 
     // Keyed by resolved stream URL because that is the only identifier the trailer
@@ -229,6 +235,7 @@ class InAppYouTubeExtractor internal constructor(
 
     private val cachedConfig = AtomicReference<CachedConfig?>(null)
     private val configMutex = Mutex()
+    @Volatile private var savedConfigChecked = false
     private val unplayableReasons = ConcurrentHashMap<String, YouTubeUnplayableReason>()
     private val rateLimitGate = YouTubeRateLimitGate()
 
@@ -238,6 +245,16 @@ class InAppYouTubeExtractor internal constructor(
 
         /** How long the fallback key is used before the watch page is tried again. */
         private const val FALLBACK_CONFIG_TTL_MS = 10 * 60 * 1000L // 10 minutes
+
+        /**
+         * A config loaded from disk gets one retry with a fresh watch page when it finds nothing,
+         * so a stale saved config costs at most what every start paid before it was saved.
+         */
+        internal fun shouldRetryWithFreshConfig(
+            hasSource: Boolean,
+            staleConfig: Boolean,
+            usedSavedConfig: Boolean
+        ): Boolean = !hasSource && (staleConfig || usedSavedConfig)
     }
 
     /**
@@ -268,6 +285,21 @@ class InAppYouTubeExtractor internal constructor(
                 val current = cachedConfig.get()
                 if (current != null && !isConfigStale(current)) {
                     return@withLock current
+                }
+            }
+
+            if (!forceRefresh && !savedConfigChecked) {
+                savedConfigChecked = true
+                configStore?.load(CONFIG_TTL_MS)?.let { saved ->
+                    val restored = CachedConfig(
+                        apiKey = saved.apiKey,
+                        visitorData = saved.visitorData,
+                        fetchedAt = saved.fetchedAt,
+                        fromDisk = true
+                    )
+                    cachedConfig.set(restored)
+                    Log.d(TAG, "Watch config loaded from disk (visitor=${!saved.visitorData.isNullOrBlank()})")
+                    return@withLock restored
                 }
             }
 
@@ -308,6 +340,9 @@ class InAppYouTubeExtractor internal constructor(
                 visitorData = parsed.visitorData
             )
             cachedConfig.set(newConfig)
+            configStore?.save(
+                YouTubeWatchConfigStore.Entry(newConfig.apiKey, newConfig.visitorData, newConfig.fetchedAt)
+            )
             Log.d(TAG, "Watch config cached (visitor=${!parsed.visitorData.isNullOrBlank()})")
             newConfig
         }
@@ -323,7 +358,17 @@ class InAppYouTubeExtractor internal constructor(
     /** Invalidate cached config so next extraction re-fetches watch page. */
     fun invalidateConfig() {
         cachedConfig.set(null)
+        configStore?.clear()
         Log.d(TAG, "Watch config invalidated")
+    }
+
+    /** Forgets a config loaded from disk; a fresh one fetched meanwhile by another trailer is kept. */
+    private fun dropSavedConfig() {
+        val current = cachedConfig.get()
+        if (current?.fromDisk == true && cachedConfig.compareAndSet(current, null)) {
+            configStore?.clear()
+            Log.d(TAG, "Saved watch config dropped")
+        }
     }
 
     suspend fun extractPlaybackSource(youtubeUrl: String): TrailerPlaybackSource? =
@@ -362,11 +407,19 @@ class InAppYouTubeExtractor internal constructor(
                 extractPlaybackSourceInternal(youtubeUrl, forceRefreshConfig = false, singleUrl = singleUrl, clients = CLIENTS.take(1))
             }
             // Only a stale visitor id is fixed by a fresh watch page. Other failures would fail the
-            // same way again, and every extra request counts toward YouTube's limit.
-            if (attempt?.source == null && attempt?.staleConfig == true) {
-                Log.d(TAG, "Every client asked to sign in, retrying with a fresh watch config")
+            // same way again, and every extra request counts toward YouTube's limit. A config kept
+            // from an earlier start is not trusted after a failure.
+            if (shouldRetryWithFreshConfig(
+                    hasSource = attempt?.source != null,
+                    staleConfig = attempt?.staleConfig == true,
+                    usedSavedConfig = attempt?.usedSavedConfig == true
+                )
+            ) {
+                Log.d(TAG, "Nothing playable with the current watch config, retrying with a fresh one")
+                val staleConfig = attempt?.staleConfig == true
+                if (!staleConfig) dropSavedConfig()
                 attempt = withTimeout(EXTRACTOR_TIMEOUT_MS) {
-                    extractPlaybackSourceInternal(youtubeUrl, forceRefreshConfig = true, singleUrl = singleUrl, clients = CLIENTS.take(1))
+                    extractPlaybackSourceInternal(youtubeUrl, forceRefreshConfig = staleConfig, singleUrl = singleUrl, clients = CLIENTS.take(1))
                 }
             }
             // A sign-in demand is about this device or address, so the other identities get the same answer.
@@ -426,6 +479,17 @@ class InAppYouTubeExtractor internal constructor(
 
         // Use cached config instead of fetching watch page every time
         val config = ensureWatchConfig(forceRefresh = forceRefreshConfig)
+        return extractWithConfig(videoId, config, forceRefreshConfig, singleUrl, clients)
+            .copy(usedSavedConfig = config.fromDisk)
+    }
+
+    private suspend fun extractWithConfig(
+        videoId: String,
+        config: CachedConfig,
+        forceRefreshConfig: Boolean,
+        singleUrl: Boolean,
+        clients: List<YouTubeClient>
+    ): ExtractionAttempt {
         Log.d(TAG, "Using config: apiKey=${config.apiKey.take(10)}... visitor=${!config.visitorData.isNullOrBlank()}")
 
         val progressive = mutableListOf<StreamCandidate>()
@@ -590,7 +654,7 @@ class InAppYouTubeExtractor internal constructor(
         }
 
         if (manifestUrls.isEmpty() && progressive.isEmpty() && adaptiveVideo.isEmpty() && adaptiveAudio.isEmpty()) {
-            if (botCheckCount > 0) {
+            if (botCheckCount > 0 && !config.fromDisk) {
                 throw RateLimitedException("$botCheckCount of ${clients.size} clients hit the bot check")
             }
             return ExtractionAttempt(

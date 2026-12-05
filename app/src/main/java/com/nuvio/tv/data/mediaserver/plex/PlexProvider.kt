@@ -4,6 +4,7 @@ import com.nuvio.tv.core.tracking.TrackingExternalIds
 import com.nuvio.tv.data.mediaserver.ServerAddresses
 import com.nuvio.tv.data.mediaserver.ServerBytes
 import com.nuvio.tv.data.mediaserver.ServerCandidate
+import com.nuvio.tv.data.mediaserver.serverChannelLayout
 import com.nuvio.tv.data.mediaserver.ServerCapability
 import com.nuvio.tv.data.mediaserver.ServerChapter
 import com.nuvio.tv.data.mediaserver.ServerEpisode
@@ -17,6 +18,7 @@ import com.nuvio.tv.data.mediaserver.ServerItemRef
 import com.nuvio.tv.data.mediaserver.ServerLibrary
 import com.nuvio.tv.data.mediaserver.ServerLibraryFilter
 import com.nuvio.tv.data.mediaserver.ServerLocation
+import com.nuvio.tv.data.mediaserver.ServerMediaFacts
 import com.nuvio.tv.data.mediaserver.ServerMediaKind
 import com.nuvio.tv.data.mediaserver.ServerPage
 import com.nuvio.tv.data.mediaserver.ServerPlayMethod
@@ -355,7 +357,20 @@ class PlexProvider internal constructor(
                 audio = media.audioCodec?.uppercase()?.let { codec -> media.audioChannels?.let { "$codec ${channelLabel(it)}" } ?: codec },
                 container = media.container?.uppercase()?.let { if (it == "MATROSKA") "MKV" else it },
                 versionName = media.editionTitle?.takeIf { it.isNotBlank() } ?: media.title?.takeIf { it.isNotBlank() },
-                durationMs = (part.duration ?: media.duration)?.takeIf { it > 0 }
+                durationMs = (part.duration ?: media.duration)?.takeIf { it > 0 },
+                audioChannels = serverChannelLayout(null, media.audioChannels),
+                media = ServerMediaFacts(
+                    resolution = ServerMediaFacts.lines(media.videoResolution) ?: ServerMediaFacts.lines(media.width, media.height),
+                    videoCodec = ServerMediaFacts.codecLabel(media.videoCodec),
+                    labels = part.streams.filter { it.streamType == STREAM_VIDEO || it.streamType == STREAM_AUDIO }
+                        .flatMap { stream ->
+                            // A track's title is its owner's free text; Plex also puts it in front of extendedDisplayTitle.
+                            listOfNotNull(ServerMediaFacts.withoutTitle(stream.displayTitle, stream.title),
+                                ServerMediaFacts.withoutTitle(stream.extendedDisplayTitle, stream.title), stream.languageCode,
+                                stream.codec?.takeIf { stream.streamType == STREAM_AUDIO }?.uppercase())
+                        } + listOfNotNull(media.audioCodec?.uppercase(), media.audioChannels?.let { channelLabel(it) }),
+                    bitrateKbps = media.bitrate?.takeIf { it > 0 }
+                )
             )
         }
     }

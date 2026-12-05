@@ -107,7 +107,9 @@ object DeviceAssessmentEngine {
         val headers = parseHeaders(diagnostics.headersJson)
         var estimatedBitrate: Long? = diagnostics.videoBitrate.takeIf { it > 0 }?.toLong()
         var bitrateScope = if (estimatedBitrate != null) AssessmentBitrateScope.VIDEO_TRACK else AssessmentBitrateScope.UNKNOWN
-        if (estimatedBitrate == null && !streamUrl.isNullOrBlank() && diagnostics.durationMs > 0) {
+        if (estimatedBitrate == null && !streamUrl.isNullOrBlank() && diagnostics.durationMs > 0 &&
+            !StreamSweepEngine.isBuiltInUsenetFilm(streamUrl)
+        ) {
             val size = StreamSpeedTester.getStreamContentLength(streamUrl, headers)
             if (size > 0) {
                 val durationSecs = diagnostics.durationMs / 1000.0

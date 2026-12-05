@@ -35,6 +35,12 @@ import org.junit.Test
 class MdbListSyncRepositoryStorageTest {
 
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+    private val historyFolder: java.io.File = java.nio.file.Files.createTempDirectory("mdblist-history").toFile()
+
+    @org.junit.After
+    fun removeHistoryFolder() {
+        historyFolder.deleteRecursively()
+    }
 
     @Test
     fun `scrobble pause updates only playback storage and skips full snapshot serialization`() = runTest {
@@ -196,7 +202,7 @@ class MdbListSyncRepositoryStorageTest {
             every { get(1, "mdblist_playback") } returns playbackStore
             every { isProfileDeleted(1) } returns false
         }
-        val storage = AndroidMdbListSyncStorage(factory)
+        val storage = AndroidMdbListSyncStorage(factory, historyFolder)
 
         syncStore.failEdits = true
         expectStorageFailure { storage.save(1, """{"accountId":1,"watched":[]}""") {} }
@@ -229,7 +235,7 @@ class MdbListSyncRepositoryStorageTest {
             every { get(1, "mdblist_playback") } returns playbackStore
             every { isProfileDeleted(1) } returns false
         }
-        val storage = AndroidMdbListSyncStorage(factory)
+        val storage = AndroidMdbListSyncStorage(factory, historyFolder)
 
         // 1. Before migration, loadPlayback falls back to legacy key in mdblist_sync
         assertEquals("""[{"id":7,"progress":33.0}]""", storage.loadPlayback(1))
@@ -243,7 +249,8 @@ class MdbListSyncRepositoryStorageTest {
         assertEquals(listOf("sync:edit", "playback:edit"), opLog)
         assertEquals("", playbackStore.value[playbackKey])
         assertNull(syncStore.value[playbackKey])
-        assertEquals("""{"accountId":1,"watched":[]}""", syncStore.value[snapshotKey])
+        assertNull(syncStore.value[snapshotKey])
+        assertEquals("""{"accountId":1,"watched":[]}""", storage.load(1))
 
         // 3. Subsequent loadPlayback sees "" tombstone in mdblist_playback and returns null WITHOUT reading mdblist_sync
         syncStore.resetReadCount()
@@ -257,6 +264,7 @@ class MdbListSyncRepositoryStorageTest {
         assertEquals(listOf("sync:edit", "playback:edit"), opLog)
         assertEquals("", playbackStore.value[playbackKey])
         assertNull(syncStore.value[snapshotKey])
+        assertNull(storage.load(1))
     }
 
     private class RecordingPreferencesDataStore(

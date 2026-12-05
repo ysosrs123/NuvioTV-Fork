@@ -120,6 +120,31 @@ internal object ExitRules {
         records.sortedByDescending { it.timestampMs }
             .firstNotNullOfOrNull(::unexpected)
             ?.takeIf { it.timestampMs > reportedMs && nowMs - it.timestampMs <= RECENT_MS }
+
+    const val BOX_RUNTIME_CHECK = "box_runtime_crash"
+    const val BOX_RUNTIME_MIN_CRASHES = 3
+    private val RUNTIME_THREADS = listOf("HeapTaskDaemon", "Profile Saver", "ReferenceQueueD", "FinalizerDaemon")
+    private val RUNTIME_ABORTS = listOf(Regex("Scudo ERROR: corrupted chunk header"), Regex("conversion on invalid type"))
+    private val FRAME = Regex("""^#\d+ pc [0-9a-f]+\s+(\S+)(?: \((.*)\))?""")
+
+    /**
+     * A native crash that keeps happening inside Android's own runtime on this box, never in Arc's code or its
+     * libraries: the crashing thread is one of the runtime's own, or the abort names a broken heap. With [nativeCrashes]
+     * native crashes in the last week, it points at the box. The report still goes; the viewer only sees why.
+     */
+    fun boxRuntimeCrash(androidLines: List<String>, nativeCrashes: Int, ownLibraries: Set<String>): Boolean {
+        if (nativeCrashes < BOX_RUNTIME_MIN_CRASHES || ownLibraries.isEmpty()) return false
+        val frames = androidLines.mapNotNull { FRAME.find(it) }
+        if (frames.isEmpty()) return false
+        val ownFrame = frames.any { frame ->
+            val file = frame.groupValues[1]
+            file in ownLibraries || file.startsWith("base.") || "com.nuvio" in frame.groupValues[2]
+        }
+        if (ownFrame) return false
+        val thread = androidLines.firstOrNull { it.startsWith("Thread: ") }?.removePrefix("Thread: ")?.trim().orEmpty()
+        val abort = androidLines.firstOrNull { it.startsWith("Abort: ") }.orEmpty()
+        return RUNTIME_THREADS.any { thread.startsWith(it) } || RUNTIME_ABORTS.any { it.containsMatchIn(abort) }
+    }
 }
 
 /** What Android kept about how Arc last ended. Nothing is read until the app asks, and nothing leaves the box without Send. */
@@ -174,7 +199,34 @@ class ArcExitReports @Inject constructor(@ApplicationContext private val context
 
     fun markReported(exit: UnexpectedExit) = raise(KEY_REPORTED_MS, exit.timestampMs)
 
-    suspend fun details(exit: UnexpectedExit, includeTrace: Boolean): AppReportCrashDto = withContext(Dispatchers.IO) {
+    /** Whether a native crash gets the "box itself" notice before sending: see [ExitRules.boxRuntimeCrash]. */
+    suspend fun boxRuntimeCrash(exit: UnexpectedExit): Boolean = withContext(Dispatchers.IO) {
+        if (exit.kind != UnexpectedExitKind.NativeCrash || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return@withContext false
+        runCatching {
+            val lines = androidTrace(exit) ?: return@runCatching false
+            ExitRules.boxRuntimeCrash(lines, recentExits()[UnexpectedExitKind.NativeCrash] ?: 0, ownLibraries())
+        }.getOrDefault(false)
+    }
+
+    /** The native libraries inside Arc's own APK files. */
+    private fun ownLibraries(): Set<String> {
+        val info = context.applicationInfo
+        val apks = listOfNotNull(info.sourceDir) + info.splitSourceDirs.orEmpty()
+        val names = HashSet<String>()
+        apks.forEach { path ->
+            runCatching {
+                java.util.zip.ZipFile(path).use { zip ->
+                    zip.entries().asSequence().map { it.name }
+                        .filter { it.startsWith("lib/") && it.endsWith(".so") }
+                        .forEach { names += it.substringAfterLast('/') }
+                }
+            }
+        }
+        runCatching { java.io.File(info.nativeLibraryDir).list()?.let { names += it } }
+        return names
+    }
+
+    suspend fun details(exit: UnexpectedExit, includeTrace: Boolean, checkShown: String? = null): AppReportCrashDto = withContext(Dispatchers.IO) {
         AppReportCrashDto(
             reason = exit.kind.key,
             reasonCode = exit.reasonCode,
@@ -182,7 +234,10 @@ class ArcExitReports @Inject constructor(@ApplicationContext private val context
             status = exit.status,
             description = ReportText.clean(exit.description, EXIT_DESCRIPTION_MAX),
             exitedAtMs = exit.timestampMs,
-            traceLines = if (includeTrace && exit.hasTrace) readTrace(exit) else null
+            traceLines = if (includeTrace && exit.hasTrace) {
+                readTrace(exit)?.let { lines -> listOfNotNull(checkShown?.let { "Check shown: $it, sent anyway" }) + lines }
+            } else null,
+            checkShown = checkShown
         )
     }
 

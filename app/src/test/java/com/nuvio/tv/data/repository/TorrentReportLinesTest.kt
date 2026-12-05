@@ -80,6 +80,7 @@ class TorrentReportLinesTest {
             torrentStateLine(null, 0, null, null, null, null, null, null, null, null, null, null)
         )
         assertTrue(torrentStateLine(1, 0, 1, 1, 1, 1, 1, 1, 1, 0, true, 1).contains("selected=0 (only)"))
+        assertTrue(torrentStateLine(1, 0, 1, 1, 1, 1, 1, 1, 1, 0, true, 1, cacheFolder = false).endsWith("freeMb=0 cacheFolder=no"))
         assertTrue(torrentStateLine(5, 4, 1, 1, 1, 1, 1, 1, 1, 0, true, 1).contains("selected=4 (last) "))
         val tb = 1L shl 40
         val longest = torrentStateLine(99_999, 49_999, tb, tb, tb, tb, tb, tb, tb, 99_999, true, tb)

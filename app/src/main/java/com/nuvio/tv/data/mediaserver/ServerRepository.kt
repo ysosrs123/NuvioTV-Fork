@@ -44,7 +44,9 @@ data class ServersUiState(
     val revision: Int = 0,
     val syncEnabled: Boolean = false,
     val fullSourceText: Boolean = false,
-    val showServerLogos: Boolean = true
+    val showServerLogos: Boolean = true,
+    /** The profile whose saved servers these are; null before any list is read. */
+    val profileId: Int? = null
 ) {
     val enabledConnections: List<ServerConnection>
         get() = connections.filter { it.enabled }
@@ -684,7 +686,8 @@ class ServerRepository(
             revision = mutableState.value.revision + 1,
             syncEnabled = stored.syncEnabled,
             fullSourceText = stored.fullSourceText,
-            showServerLogos = stored.showServerLogos
+            showServerLogos = stored.showServerLogos,
+            profileId = profileId.takeUnless { unreadable }
         )
         publishTrust()
     }

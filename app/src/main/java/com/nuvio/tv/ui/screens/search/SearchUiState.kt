@@ -5,6 +5,7 @@ import com.nuvio.tv.domain.model.Addon
 import com.nuvio.tv.domain.model.CatalogRow
 import com.nuvio.tv.domain.model.DiscoverLocation
 import com.nuvio.tv.domain.model.MetaPreview
+import com.nuvio.tv.domain.model.stableKey
 
 internal const val MIN_SEARCH_QUERY_LENGTH = 2
 
@@ -19,6 +20,31 @@ internal fun shouldShowDiscoverInSearch(
     discoverLocation == DiscoverLocation.IN_SEARCH &&
         query.trim().length < MIN_SEARCH_QUERY_LENGTH &&
         submittedQuery.isBlank()
+
+/**
+ * Rows whose catalog name another row also uses: an add-on often gives its movie and series search
+ * catalogs the same name. Those rows show their type even with the type suffix turned off, and rows that
+ * still match after that (same name and type from two add-ons) show the add-on name.
+ */
+internal data class SearchRowTitleClashes(
+    val typeSuffixKeys: Set<String> = emptySet(),
+    val addonNameKeys: Set<String> = emptySet()
+)
+
+internal fun searchRowTitleClashes(rows: List<CatalogRow>): SearchRowTitleClashes {
+    val typeSuffixKeys = mutableSetOf<String>()
+    val addonNameKeys = mutableSetOf<String>()
+    rows.filter { it.catalogName.isNotBlank() }
+        .groupBy { it.catalogName.trim().lowercase() }
+        .values
+        .filter { it.size > 1 }
+        .forEach { sameName ->
+            val byType = sameName.groupBy { it.apiType.lowercase() }
+            if (byType.size > 1) sameName.mapTo(typeSuffixKeys) { it.stableKey() }
+            byType.values.filter { it.size > 1 }.forEach { sameType -> sameType.mapTo(addonNameKeys) { it.stableKey() } }
+        }
+    return SearchRowTitleClashes(typeSuffixKeys, addonNameKeys)
+}
 
 @Immutable
 data class SearchUiState(

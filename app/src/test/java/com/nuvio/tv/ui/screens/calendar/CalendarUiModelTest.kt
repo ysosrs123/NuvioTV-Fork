@@ -194,16 +194,30 @@ class CalendarUiModelTest {
         assertEquals(LocalDate.of(2026, 9, 27), calendarMonthGrid(YearMonth.of(2026, 10), DayOfWeek.SUNDAY).first())
     }
 
-    @Test fun monthKeysMoveDaysLeaveAtTheSidesAndTurnTheMonthUpAndDown() {
+    @Test fun monthKeysMoveDaysLeaveAtTheSidesAndUpOutOfTheMonthAndTurnTheMonthOtherwise() {
         val october = YearMonth.of(2026, 10)
         val move = { date: LocalDate, key: CalendarMonthKey -> calendarMonthMove(date, october, DayOfWeek.MONDAY, key) }
         assertEquals(CalendarMonthMove.To(LocalDate.of(2026, 10, 7)), move(today, CalendarMonthKey.RIGHT))
         assertEquals(CalendarMonthMove.To(LocalDate.of(2026, 10, 13)), move(today, CalendarMonthKey.DOWN))
         assertEquals(CalendarMonthMove.Leave(CalendarMonthKey.LEFT), move(LocalDate.of(2026, 10, 5), CalendarMonthKey.LEFT))
         assertEquals(CalendarMonthMove.Leave(CalendarMonthKey.RIGHT), move(LocalDate.of(2026, 10, 11), CalendarMonthKey.RIGHT))
-        assertEquals(CalendarMonthMove.To(LocalDate.of(2026, 9, 24)), move(LocalDate.of(2026, 10, 1), CalendarMonthKey.UP))
+        assertEquals(CalendarMonthMove.Leave(CalendarMonthKey.UP), move(LocalDate.of(2026, 10, 1), CalendarMonthKey.UP))
+        assertEquals(CalendarMonthMove.Leave(CalendarMonthKey.UP), move(LocalDate.of(2026, 10, 4), CalendarMonthKey.UP))
+        assertEquals(CalendarMonthMove.To(LocalDate.of(2026, 10, 1)), move(LocalDate.of(2026, 10, 8), CalendarMonthKey.UP))
+        assertEquals(CalendarMonthMove.Leave(CalendarMonthKey.UP), move(LocalDate.of(2026, 10, 5), CalendarMonthKey.UP))
         assertEquals(CalendarMonthMove.To(LocalDate.of(2026, 9, 30)), move(LocalDate.of(2026, 10, 1), CalendarMonthKey.LEFT))
         assertEquals(CalendarMonthMove.To(LocalDate.of(2026, 11, 12)), move(LocalDate.of(2026, 11, 5), CalendarMonthKey.DOWN))
+    }
+
+    @Test fun monthUpLeavesFromEveryDayWhoseWeekAboveIsLastMonthButAHeldUpStaysAtTheEdge() {
+        val november = YearMonth.of(2026, 11)
+        val up = { date: LocalDate, repeat: Boolean -> calendarMonthMove(date, november, DayOfWeek.MONDAY, CalendarMonthKey.UP, repeat) }
+        (1..7).forEach { day ->
+            assertEquals(CalendarMonthMove.Leave(CalendarMonthKey.UP), up(LocalDate.of(2026, 11, day), false))
+        }
+        assertEquals(CalendarMonthMove.To(LocalDate.of(2026, 11, 1)), up(LocalDate.of(2026, 11, 8), false))
+        assertEquals(CalendarMonthMove.Stay, up(LocalDate.of(2026, 11, 3), true))
+        assertEquals(CalendarMonthMove.To(LocalDate.of(2026, 11, 2)), up(LocalDate.of(2026, 11, 9), true))
     }
 
     @Test fun calendarIsInTheMenuUnlessSwitchedOffAlsoBeforeTheSettingsAreRead() {

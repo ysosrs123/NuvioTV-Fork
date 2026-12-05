@@ -26,11 +26,15 @@ internal object NativeMemoryItems {
         val dispatcherWorkers: Int,
         val playbackThreads: Int,
         val rangeWorkers: Int,
-        val openFiles: Int?
+        val openFiles: Int?,
+        val mpvCache: com.nuvio.tv.core.player.BufferSizing.MpvCache? = null,
+        val torrentMemoryUsedBytes: Long? = null,
+        val torrentMemoryCapacityBytes: Long? = null
     )
 
     fun line(context: Context, threadNames: List<String>): String {
         val range = runCatching { com.nuvio.tv.ui.screens.player.ParallelRangeDataSource.heldForReport() }.getOrNull()
+        val torrent = runCatching { com.nuvio.tv.core.torrent.TorrentService.memoryCacheForReport() }.getOrNull()
         return format(
             Items(
                 rangeHeldBytes = range?.get(0),
@@ -44,7 +48,10 @@ internal object NativeMemoryItems {
                 dispatcherWorkers = count(threadNames, DISPATCHER),
                 playbackThreads = count(threadNames, PLAYBACK),
                 rangeWorkers = count(threadNames, RANGE_WORKER),
-                openFiles = runCatching { OpenFilesGuard.count() }.getOrNull()?.takeIf { it > 0 }
+                openFiles = runCatching { OpenFilesGuard.count() }.getOrNull()?.takeIf { it > 0 },
+                mpvCache = runCatching { com.nuvio.tv.core.player.PlaybackMemoryFacts.mpvCache() }.getOrNull(),
+                torrentMemoryUsedBytes = torrent?.first,
+                torrentMemoryCapacityBytes = torrent?.second
             )
         )
     }
@@ -55,6 +62,10 @@ internal object NativeMemoryItems {
         add("range pieces ${mb(items.rangeHeldBytes)} MB (${items.rangePieces ?: "?"})")
         add("range pool ${mb(items.rangeIdleBytes)} MB")
         add("player buffer ${if (items.bufferBytes == null) "none" else "${mb(items.bufferBytes)} MB"}")
+        items.mpvCache?.let { add("mpv cache ${it.describe()}") }
+        if (items.torrentMemoryCapacityBytes != null) {
+            add("torrent memory ${mb(items.torrentMemoryUsedBytes)} of ${mb(items.torrentMemoryCapacityBytes)} MB")
+        }
         add("pictures ${mb(items.pictureBytes)} MB")
         add("libass ${items.libassPlayers ?: "?"}")
         add("plugin runtime ${when (items.pluginRuntime) { true -> "on"; false -> "off"; null -> "?" }}")

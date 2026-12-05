@@ -51,7 +51,12 @@ class PrefetchSelectionSupplier @Inject constructor(
         } else {
             emptySet()
         }
-        val selection = rank(groups, contentId, bingeOverride, preferredServerNames)
+        val serverFirstNames = if (type != null && videoId != null) {
+            serverStreams.autoPlayFirstNames(type, videoId)
+        } else {
+            emptySet()
+        }
+        val selection = rank(groups, contentId, bingeOverride, preferredServerNames, serverFirstNames)
         // Local ranking excludes provider resolution and media I/O.
         val winnerLabel = if (selection == null) "none" else "yes"
         android.util.Log.i(
@@ -70,8 +75,9 @@ class PrefetchSelectionSupplier @Inject constructor(
                 com.nuvio.tv.core.debrid.DirectDebridStreamFilter.factsFor(selection.winner, it)
             }
             val badges = streamBadgePresentation.badgesFor(selection.winner)
+            val (sizeBytes, decimalSize) = sourceLineFileSize(selection.winner)
             val rankedSignal = SourcePrefetchSignal(uiKey, SourcePrefetchPhase.RANKED, facts, badges,
-                com.nuvio.tv.core.debrid.StreamTextSizeParser.effectiveSizeBytes(selection.winner)?.takeIf { it > 0 })
+                sizeBytes, decimalFileSize = decimalSize)
             signalStore.publish(generation, rankedSignal)
         }
         // Ranking is local. Provider create/resolve/unrestrict and media URL access
@@ -92,7 +98,8 @@ class PrefetchSelectionSupplier @Inject constructor(
         groups: List<AddonStreams>,
         contentId: String?,
         bingeOverride: String?,
-        preferredServerNames: Set<String>
+        preferredServerNames: Set<String>,
+        serverFirstNames: Set<String> = emptySet()
     ): PrefetchedSelection? {
         val settings = playerSettingsDataStore.playerSettings.first()
         if (settings.streamAutoPlayMode == StreamAutoPlayMode.MANUAL) return null
@@ -135,7 +142,10 @@ class PrefetchSelectionSupplier @Inject constructor(
         // Same server order as the stream screen, so a winner ranked here also holds there.
         val ordered = StreamAutoPlaySelector.orderAddonStreams(groups, installedAddonOrder, preferredServerNames)
         val allStreams = ordered.flatMap { it.streams }
-        val winner = AutoPlaySelection.select(
+        // A server set to go first wins here too, as on the stream screen, so no other link is readied for it.
+        val winner = com.nuvio.tv.core.player.serverFirstPick(allStreams, serverFirstNames) { own ->
+            AutoPlaySelection.select(streams = own, inputs = inputs.allowing(serverFirstNames), debridStreamPreferences = preferences)
+        } ?: AutoPlaySelection.select(
             streams = allStreams,
             inputs = inputs,
             debridStreamPreferences = preferences

@@ -454,9 +454,11 @@ internal object StreamBadgeMatcher {
             parsed?.channels?.joinToString(" "),
             parsed?.hdr?.joinToString(" "),
             parsed?.group,
-            stream.addonName
+            stream.addonName,
+            stream.serverAudioChannels
         )
             .map { it.replace(WHITESPACE_PATTERN, " ").trim() }
+            .withServerChannels(stream.serverAudioChannels)
             .filter { it.isNotBlank() }
             .distinct()
 
@@ -466,6 +468,20 @@ internal object StreamBadgeMatcher {
             candidates + candidates.joinToString(" ")
         }
     }
+
+    /** On a media server's row the channels the server reports replace any the file name or other text claims. */
+    private fun List<String>.withServerChannels(layout: String?): List<String> {
+        if (layout.isNullOrBlank()) return this
+        return map { serverChannelTokens(it, layout) }
+    }
+
+    internal fun serverChannelTokens(text: String, layout: String): String =
+        RELEASE_CHANNELS.replace(text) { layout }
+
+    // DV profile numbers ("DV P8.1", "Profile 8.1") are not channels.
+    private val RELEASE_CHANNELS = Regex(
+        """(?<!\d)(?<!\d[.])(?<![^a-zA-Z][pP])(?<!^[pP])(?<!(?i:profile)[ ._])[1-9][ ._][01](?:[ ._][0-9](?![0-9]))?(?![0-9])|(?<![0-9a-zA-Z])[1-9](?i:ch)\b|\b(?i:stereo|mono)\b"""
+    )
 }
 
 class CompiledStreamBadgeFilter(

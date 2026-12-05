@@ -41,6 +41,8 @@ import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 
@@ -53,7 +55,8 @@ object MediaServerModule {
         @ApplicationContext context: Context,
         persistence: AndroidServerPersistence,
         identity: SyncClientIdentity,
-        profileDataStore: ProfileDataStore
+        profileDataStore: ProfileDataStore,
+        playerSettingsDataStore: dagger.Lazy<com.nuvio.tv.data.local.PlayerSettingsDataStore>
     ): ServerRepository {
         val http = OkHttpClient.Builder()
             .dns(IPv4FirstDns(ArcDns.withSystemRetry))
@@ -91,6 +94,22 @@ object MediaServerModule {
             isOnCurrentNetwork = { host -> isOnCurrentNetwork(context, host) }
         )
         scope.launch { profileDataStore.activeProfileId.collect(repository::selectProfile) }
+        scope.launch {
+            repository.uiState
+                .mapNotNull { state ->
+                    state.profileId?.let { it to state.connections.mapTo(HashSet(), repository::sourceLabel) }
+                }
+                .distinctUntilChanged()
+                .collect { (profileId, labels) ->
+                    try {
+                        playerSettingsDataStore.get().tickNewServersInAllowedSources(profileId, labels)
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        android.util.Log.w("MediaServerModule", "Allowed sources server tick failed", e)
+                    }
+                }
+        }
         watchNetworkChanges(context, repository)
         return repository
     }

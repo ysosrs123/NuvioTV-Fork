@@ -1,6 +1,5 @@
 package com.nuvio.tv.data.repository
 
-import com.nuvio.tv.data.remote.api.ImdbTapframeApi
 import com.nuvio.tv.data.remote.api.SeriesGraphApi
 import com.nuvio.tv.data.remote.api.SeriesGraphEpisodeRatingDto
 import com.nuvio.tv.data.remote.api.SeriesGraphSeasonRatingsDto
@@ -9,8 +8,6 @@ import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import retrofit2.Response
 import java.net.UnknownHostException
@@ -24,67 +21,78 @@ class ImdbEpisodeRatingsRepositoryTest {
     )
 
     @Test
-    fun `a primary host that does not resolve is skipped on the next series`() = runBlocking {
-        val primary = mockk<ImdbTapframeApi>()
-        coEvery { primary.getSeasonRatings(any()) } throws UnknownHostException("imdb.tapframe.space")
-        val fallback = mockk<SeriesGraphApi>()
-        coEvery { fallback.getSeasonRatings(any()) } returns Response.success(backup)
-        val repository = ImdbEpisodeRatingsRepository(primary, fallback).apply { primaryConfigured = true }
+    fun `ratings come from SeriesGraph by tmdb id`() = runBlocking {
+        val seriesGraph = mockk<SeriesGraphApi>()
+        coEvery { seriesGraph.getSeasonRatings(11) } returns Response.success(backup)
+        val repository = ImdbEpisodeRatingsRepository(seriesGraph)
 
         assertEquals(mapOf((1 to 1) to 8.1), repository.getEpisodeRatings("tt0000001", 11, emptyList()))
-        assertEquals(mapOf((1 to 1) to 8.1), repository.getEpisodeRatings("tt0000002", 12, emptyList()))
-
-        coVerify(exactly = 1) { primary.getSeasonRatings(any()) }
-        coVerify(exactly = 2) { fallback.getSeasonRatings(any()) }
+        coVerify(exactly = 1) { seriesGraph.getSeasonRatings(11) }
     }
 
     @Test
-    fun `a primary that answers is still asked first`() = runBlocking {
-        val primary = mockk<ImdbTapframeApi>()
-        coEvery { primary.getSeasonRatings(any()) } returns Response.success(backup)
-        val fallback = mockk<SeriesGraphApi>()
-        val repository = ImdbEpisodeRatingsRepository(primary, fallback).apply { primaryConfigured = true }
+    fun `a second request for the same series uses the cache`() = runBlocking {
+        val seriesGraph = mockk<SeriesGraphApi>()
+        coEvery { seriesGraph.getSeasonRatings(any()) } returns Response.success(backup)
+        val repository = ImdbEpisodeRatingsRepository(seriesGraph)
 
         repository.getEpisodeRatings("tt0000001", 11, emptyList())
-        repository.getEpisodeRatings("tt0000002", 12, emptyList())
+        repository.getEpisodeRatings("tt0000001", 11, emptyList())
 
-        coVerify(exactly = 2) { primary.getSeasonRatings(any()) }
-        coVerify(exactly = 0) { fallback.getSeasonRatings(any()) }
+        coVerify(exactly = 1) { seriesGraph.getSeasonRatings(any()) }
     }
 
     @Test
-    fun `no primary address goes straight to the backup`() = runBlocking {
-        val primary = mockk<ImdbTapframeApi>()
-        val fallback = mockk<SeriesGraphApi>()
-        coEvery { fallback.getSeasonRatings(any()) } returns Response.success(backup)
-        val repository = ImdbEpisodeRatingsRepository(primary, fallback).apply { primaryConfigured = false }
+    fun `without a tmdb id nothing is requested`() = runBlocking {
+        val seriesGraph = mockk<SeriesGraphApi>()
+        val repository = ImdbEpisodeRatingsRepository(seriesGraph)
+
+        assertEquals(emptyMap<Pair<Int, Int>, Double>(), repository.getEpisodeRatings("tt0000001", null, emptyList()))
+        coVerify(exactly = 0) { seriesGraph.getSeasonRatings(any()) }
+    }
+
+    @Test
+    fun `a failing SeriesGraph request gives no ratings`() = runBlocking {
+        val seriesGraph = mockk<SeriesGraphApi>()
+        coEvery { seriesGraph.getSeasonRatings(any()) } throws UnknownHostException("seriesgraph")
+        val repository = ImdbEpisodeRatingsRepository(seriesGraph)
+
+        assertEquals(emptyMap<Pair<Int, Int>, Double>(), repository.getEpisodeRatings("tt0000001", 11, emptyList()))
+    }
+
+    @Test
+    fun `a call without the tmdb id does not block a later call that has it`() = runBlocking {
+        val seriesGraph = mockk<SeriesGraphApi>()
+        coEvery { seriesGraph.getSeasonRatings(11) } returns Response.success(backup)
+        val repository = ImdbEpisodeRatingsRepository(seriesGraph)
+
+        repository.getEpisodeRatings("tt0000001", null, emptyList())
 
         assertEquals(mapOf((1 to 1) to 8.1), repository.getEpisodeRatings("tt0000001", 11, emptyList()))
-        coVerify(exactly = 0) { primary.getSeasonRatings(any()) }
     }
 
     @Test
-    fun `an outage lasts a day when the network works and ten minutes when it may be offline`() {
-        var now = 1_000L
-        val outage = HostOutage(now = { now })
+    fun `an empty or failed result is not cached`() = runBlocking {
+        val seriesGraph = mockk<SeriesGraphApi>()
+        coEvery { seriesGraph.getSeasonRatings(11) } throws UnknownHostException("seriesgraph") andThen
+            Response.success(backup)
+        val repository = ImdbEpisodeRatingsRepository(seriesGraph)
 
-        outage.markDown(networkUp = false)
-        now += HostOutage.OFFLINE_MS - 1
-        assertTrue(outage.isDown())
-        now += 1
-        assertFalse(outage.isDown())
-
-        outage.markDown(networkUp = true)
-        now += HostOutage.GONE_MS - 1
-        assertTrue(outage.isDown())
-        now += 1
-        assertFalse(outage.isDown())
+        assertEquals(emptyMap<Pair<Int, Int>, Double>(), repository.getEpisodeRatings("tt0000001", 11, emptyList()))
+        assertEquals(mapOf((1 to 1) to 8.1), repository.getEpisodeRatings("tt0000001", 11, emptyList()))
+        coVerify(exactly = 2) { seriesGraph.getSeasonRatings(11) }
     }
 
     @Test
-    fun `only connection failures count as an unreachable host`() {
-        assertTrue(HostOutage.isUnreachable(UnknownHostException("x")))
-        assertTrue(HostOutage.isUnreachable(java.io.IOException("wrapped", java.net.ConnectException("refused"))))
-        assertFalse(HostOutage.isUnreachable(java.net.SocketTimeoutException("slow")))
+    fun `the cache follows the tmdb id, not the imdb id`() = runBlocking {
+        val seriesGraph = mockk<SeriesGraphApi>()
+        coEvery { seriesGraph.getSeasonRatings(any()) } returns Response.success(backup)
+        val repository = ImdbEpisodeRatingsRepository(seriesGraph)
+
+        repository.getEpisodeRatings("tt0000001", 11, emptyList())
+        repository.getEpisodeRatings("tt0000001", 12, emptyList())
+
+        coVerify(exactly = 1) { seriesGraph.getSeasonRatings(11) }
+        coVerify(exactly = 1) { seriesGraph.getSeasonRatings(12) }
     }
 }

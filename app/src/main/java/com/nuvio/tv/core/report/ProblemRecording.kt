@@ -1,5 +1,6 @@
 package com.nuvio.tv.core.report
 
+import com.nuvio.tv.core.player.thumbnail.FrameCadenceCounter
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicIntegerArray
 
@@ -45,6 +46,68 @@ internal class FrameBucketCounter {
 
     fun drainInto(out: IntArray) {
         for (i in 0 until FRAME_BUCKET_COUNT) out[i] = counts.getAndSet(i, 0)
+    }
+}
+
+/**
+ * Upper edges, in film frame periods, of the gap between two frames' release times: under half is two frames on one
+ * screen tick, about one is normal (3:2 on a 60 Hz screen included), about two is a frame held twice or one left out.
+ */
+internal val RELEASE_GAP_EDGES_PERIODS = listOf(0.5f, 1.5f, 2.5f)
+
+/** Four gap bands, then the frames handed over less than [FrameCadenceCounter.TIGHT_NS] before their release time or after it. */
+internal const val RELEASE_BUCKET_COUNT = 5
+internal const val RELEASE_TIGHT_INDEX = RELEASE_BUCKET_COUNT - 1
+
+internal fun releaseGapIndex(gapNs: Long, periodNs: Long): Int {
+    val halves = gapNs * 2L / periodNs
+    return when {
+        halves < 1L -> 0
+        halves < 3L -> 1
+        halves < 5L -> 2
+        else -> 3
+    }
+}
+
+/** Seconds after a start, seek, resume or track change that a reader may want to leave out. */
+internal const val SETTLE_MS = 5_000L
+
+internal fun startsSettling(kind: RecorderEvent, detail: String): Boolean = when (kind) {
+    RecorderEvent.PLAY, RecorderEvent.SEEK, RecorderEvent.OPEN -> true
+    RecorderEvent.TRACK -> !detail.startsWith("subtitle_selected")
+    else -> false
+}
+
+/**
+ * Folds the gaps between the times frames are due on screen into film-period bands, plus the frames that came tight.
+ * Unlike [FrameBucketCounter] this follows what the screen is asked to show, not when the player thread got round to
+ * it. One writer, one reader, nothing allocated per frame.
+ */
+internal class ReleaseTimingCounter {
+    private val counts = AtomicIntegerArray(RELEASE_BUCKET_COUNT)
+    @Volatile private var lastReleaseNs = 0L
+    @Volatile var framePeriodNs = 0L
+
+    fun onFrame(nowNs: Long, releaseTimeNs: Long) {
+        if (releaseTimeNs <= 0L) return
+        if (releaseTimeNs - nowNs < FrameCadenceCounter.TIGHT_NS) {
+            counts.incrementAndGet(RELEASE_TIGHT_INDEX)
+        }
+        val last = lastReleaseNs
+        lastReleaseNs = releaseTimeNs
+        val period = framePeriodNs
+        if (last == 0L || period <= 0L) return
+        val gap = releaseTimeNs - last
+        if (gap < 0L) return
+        counts.incrementAndGet(releaseGapIndex(gap, period))
+    }
+
+    fun restart() {
+        lastReleaseNs = 0L
+    }
+
+    fun drainInto(out: IntArray) {
+        for (i in 0 until RELEASE_BUCKET_COUNT) out[i] = counts.getAndSet(i, 0)
     }
 }
 

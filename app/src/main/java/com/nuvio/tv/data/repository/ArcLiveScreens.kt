@@ -19,6 +19,10 @@ object ArcLiveScreens {
         })
     }
 
+    fun others(activity: ComponentActivity): List<ComponentActivity> = synchronized(screens) {
+        screens.filter { it !== activity && !it.isFinishing && !it.isDestroyed }
+    }
+
     fun line(): String? = runCatching {
         describe(synchronized(screens) { screens.toList() }.map { it.javaClass.simpleName to it.lifecycle.currentState.name })
     }.getOrNull()

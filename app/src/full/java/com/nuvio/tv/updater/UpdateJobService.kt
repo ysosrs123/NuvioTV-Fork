@@ -94,7 +94,9 @@ class UpdateJobService : JobService() {
 
         val downloadStore = entryPoint.updateDownloadStore()
         downloadStore.clearIfInstalled()
-        val update = entryPoint.updateRepository().getLatestUpdate().getOrThrow()
+        val update = entryPoint.updateRepository()
+            .getLatestUpdate(AbiSelector.forThisDevice(applicationContext))
+            .getOrThrow()
         preferences.setLastCheckAtMs(System.currentTimeMillis())
         if (!VersionUtils.isRemoteNewer(
                 update.tag, BuildConfig.VERSION_NAME, update.versionCode, BuildConfig.VERSION_CODE.toLong()

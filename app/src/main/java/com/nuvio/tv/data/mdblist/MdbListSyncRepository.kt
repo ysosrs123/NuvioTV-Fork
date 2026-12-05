@@ -2,6 +2,9 @@ package com.nuvio.tv.data.mdblist
 
 import com.nuvio.tv.core.tracking.TrackingRefreshGate
 import com.nuvio.tv.core.tracking.TrackingRefreshIntent
+import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -17,9 +20,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.decodeFromStream
+import kotlinx.serialization.json.encodeToStream
 
 class MdbListSyncRepository(
     private val storage: MdbListSyncStorage,
@@ -30,7 +36,9 @@ class MdbListSyncRepository(
     private val now: () -> Long = System::currentTimeMillis,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val playerOpen: () -> Boolean = { false },
-    private val encode: (MdbListSyncSnapshot) -> String = { defaultJson.encodeToString(it) },
+    private val encode: (MdbListSyncSnapshot, OutputStream) -> Unit = { snapshot, output ->
+        writeMdbListSnapshot(defaultJson, snapshot, output)
+    },
     private val ratingsEnabled: () -> Boolean = { false },
     private val remote: (MdbListAuthScope) -> MdbListSyncRemote = { MdbListHttpSyncRemote(api, it) }
 ) {
@@ -152,8 +160,7 @@ class MdbListSyncRepository(
         val accountId = authorization.user?.id ?: return null
         val current = mutableState.value
         if (current.scope == scope && current.snapshot?.accountId == accountId) return current.snapshot
-        val payload = storage.load(scope.profileId)
-        val persistedSnapshot = payload?.let { runCatching { json.decodeFromString<MdbListSyncSnapshot>(it) }.getOrNull() }
+        val persistedSnapshot = storage.loadStream(scope.profileId) { readMdbListSnapshot(json, it) }
             ?.takeIf { it.accountId == accountId }
         var snapshot = persistedSnapshot ?: MdbListSyncSnapshot(accountId)
         storage.loadPlayback(scope.profileId)
@@ -229,12 +236,11 @@ class MdbListSyncRepository(
             )
             storage.savePlayback(scope.profileId, playbackPayload) { checkScope(scope) }
         } else {
-            val payload = try {
-                encode(storedSnapshot)
+            try {
+                storage.saveStream(scope.profileId, { checkScope(scope) }) { output -> encode(storedSnapshot, output) }
             } catch (_: OutOfMemoryError) {
                 throw MdbListSaveMemoryException()
             }
-            storage.save(scope.profileId, payload) { checkScope(scope) }
         }
         checkScope(scope)
         mutableProjection.value = MdbListProgressState(scope, projection)
@@ -310,5 +316,20 @@ private data class MdbListCheckState(
     val isInitialized: Boolean = false,
     val invalidatedBuckets: Set<MdbListSyncBucket> = emptySet()
 )
+
+/** The saved history read straight from [input]; null when it is damaged. A read that fails throws. */
+@OptIn(ExperimentalSerializationApi::class)
+internal fun readMdbListSnapshot(json: Json, input: InputStream): MdbListSyncSnapshot? = try {
+    MdbListSharedValues.sharing { json.decodeFromStream<MdbListSyncSnapshot>(input) }
+} catch (error: IOException) {
+    throw error
+} catch (_: Exception) {
+    null
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+internal fun writeMdbListSnapshot(json: Json, snapshot: MdbListSyncSnapshot, output: OutputStream) {
+    json.encodeToStream(snapshot, output)
+}
 
 internal class MdbListSaveMemoryException : Exception("Not enough memory to save MDBList data")

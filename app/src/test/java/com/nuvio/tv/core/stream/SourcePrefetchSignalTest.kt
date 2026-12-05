@@ -12,6 +12,20 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SourcePrefetchSignalTest {
+    private fun stream(description: String?, videoSize: Long?) = com.nuvio.tv.domain.model.Stream(
+        name = "[RD+] Comet 4K", title = null, description = description, url = "https://comet.example/play",
+        ytId = null, infoHash = null, fileIdx = null, externalUrl = null,
+        behaviorHints = com.nuvio.tv.domain.model.StreamBehaviorHints(null, null, null, null, videoSize = videoSize),
+        addonName = "Comet", addonLogo = null
+    )
+
+    @Test fun `the line counts the size the way the winner's own text does`() {
+        assertEquals(58_200_000_000L to true, sourceLineFileSize(stream("💾 58.2 GB", 58_200_000_000L)))
+        assertEquals(58_200_000_000L to false, sourceLineFileSize(stream("💾 54.2 GB", 58_200_000_000L)))
+        assertEquals(58_200_000_000L to false, sourceLineFileSize(stream(null, 58_200_000_000L)))
+        assertEquals(null to false, sourceLineFileSize(stream("4K DV REMUX", null)))
+    }
+
     @Test fun `size setting hides known size and invalid sizes never display`() {
         val signal = SourcePrefetchSignal("a", SourcePrefetchPhase.RANKED, null, fileSizeBytes = 1024)
         assertEquals(1024L, signal.withFileSizeVisibility(true).fileSizeBytes)

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_incomplete_title">The provider\'s copy of this file is incomplete</string>
+    <string name="player_error_card_incomplete">The provider holds only %1$s of this file, and playback needs a part that isn\'t there. This comes from the provider, not from Arc. Pick another source.</string>
+</resources>

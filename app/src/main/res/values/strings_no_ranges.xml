@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_error_card_no_ranges_title">This source can\'t jump within the film</string>
+    <string name="player_error_card_no_ranges">This source\'s server only sends the film from the beginning, so Arc couldn\'t read the film\'s index. This comes from the source, not from Arc. Play it again to watch from the beginning (skipping won\'t work), or try another source.</string>
+</resources>

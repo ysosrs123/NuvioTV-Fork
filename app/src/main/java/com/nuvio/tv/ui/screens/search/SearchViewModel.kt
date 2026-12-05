@@ -1190,7 +1190,7 @@ class SearchViewModel @Inject constructor(
             change(it).copy(
                 discoverResults = emptyList(),
                 pendingDiscoverResults = emptyList(),
-                discoverPage = 1,
+                discoverNextSkip = 0,
                 discoverHasMore = true
             )
         }

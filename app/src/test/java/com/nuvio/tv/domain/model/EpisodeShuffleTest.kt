@@ -78,7 +78,7 @@ class EpisodeShuffleTest {
     @Test
     fun `unavailable selection is replaced and an empty catalogue has no fallback`() {
         val next = select()!!
-        val updated = episodes.map { if (it.id == next.id) it.copy(available = false) else it }
+        val updated = episodes.map { if (it.id == next.id) it.copy(available = false, released = null) else it }
         assertNotEquals(next.id, select(videos = updated)?.id)
         assertNull(select(videos = emptyList()))
     }
@@ -137,7 +137,7 @@ class EpisodeShuffleTest {
     @Test
     fun `specials malformed future and duplicate episodes are excluded`() {
         val invalid = listOf(
-            episode(0), episode(2).copy(season = 0), episode(3).copy(available = false),
+            episode(0), episode(2).copy(season = 0), episode(3).copy(available = false, released = null),
             episode(4).copy(released = "2999-01-01"), episode(5).copy(id = " "),
             episode(6).copy(season = null), episode(7).copy(episode = null)
         )

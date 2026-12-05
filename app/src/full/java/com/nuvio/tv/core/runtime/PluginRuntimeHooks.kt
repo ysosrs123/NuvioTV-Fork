@@ -100,7 +100,7 @@ object PluginRuntimeHooks {
         AcraApplication.setActivity(activity)
     }
 
-    fun onActivityDestroy() {
-        AcraApplication.setActivity(null)
+    fun onActivityDestroy(activity: Activity) {
+        if (AcraApplication.getActivity() === activity) AcraApplication.setActivity(null)
     }
 }

@@ -130,6 +130,12 @@ internal object PlaybackRecorder {
     private val jumps = ClockJumpQueue()
     private val frameBuckets = FrameBucketCounter()
     private val frameLead = FrameLeadTracker()
+    private val releaseTiming = ReleaseTimingCounter()
+    private val releaseScratch = IntArray(RELEASE_BUCKET_COUNT)
+    @Volatile private var settleFromMs = 0L
+    private var pendingSettling = RECORDER_UNKNOWN
+    /** The sound route as the player describes it, for the first line of a recording. */
+    @Volatile var routeSource: (() -> String?)? = null
     private val bucketScratch = IntArray(FRAME_BUCKET_COUNT)
     private val statusFlow = MutableStateFlow(RecordingStatus())
     val status: StateFlow<RecordingStatus> = statusFlow
@@ -189,7 +195,7 @@ internal object PlaybackRecorder {
         watchedMs = 0L
         lastWatchedAtMs = 0L
         frameLead.reset()
-        frameBuckets.restart()
+        restartFrameGaps()
         syncEnabled(isEnabled)
     }
 
@@ -209,6 +215,7 @@ internal object PlaybackRecorder {
 
     /** The player screen is gone: nothing recorded here can be sent from anywhere else. */
     fun playerClosed() {
+        routeSource = null
         if (recordingOn) stopRecording(RecordingEnd.PLAYER_CLOSED)
         discardRecording()
     }
@@ -243,11 +250,12 @@ internal object PlaybackRecorder {
         discardRecording()
         val run = RecordingRun(SystemClock.elapsedRealtime(), System.currentTimeMillis())
         synchronized(lock) { recording = run }
-        frameBuckets.restart()
+        restartFrameGaps()
         autoStop = null
         recordingOn = true
         syncEnabled(true)
         statusFlow.value = RecordingStatus(active = true, marks = 0, startedAtElapsedMs = run.startedAtElapsedMs)
+        runCatching { routeSource?.invoke() }.getOrNull()?.let { event(RecorderEvent.SOUND_ROUTE, "at_start $it") }
         return true
     }
 
@@ -292,18 +300,34 @@ internal object PlaybackRecorder {
 
     fun frameLeadUs(totalUs: Long, count: Int): Int = frameLead.update(totalUs, count)
 
+    /** The playing film's frame rate, for the release-time bands; 0 or less when not known. */
+    fun noteFilmFps(fps: Float) {
+        releaseTiming.framePeriodNs = if (fps >= 5f) (1_000_000_000.0 / fps).toLong() else 0L
+    }
+
+    private fun restartFrameGaps() {
+        frameBuckets.restart()
+        releaseTiming.restart()
+    }
+
+    private fun settleFromNow() {
+        settleFromMs = SystemClock.elapsedRealtime()
+    }
+
     /** Called for each rendered frame; folds the gap into a count for the next sample. */
     fun onFrame(releaseTimeNs: Long = 0L) {
         val now = System.nanoTime()
         FilmFrameCadence.counter.onFrame(now, releaseTimeNs)
         if (!enabled && !recordingOn) return
         frameBuckets.onFrame(now)
+        releaseTiming.onFrame(now, releaseTimeNs)
     }
 
     /** A new player starts drawing: its first frame has no gap to the last one of the player before. */
     fun playerAttached() {
         FilmFrameCadence.counter.drain()
-        frameBuckets.restart()
+        restartFrameGaps()
+        settleFromNow()
     }
 
     /** A subtitle change reached the screen; [picture] for picture subtitles such as PGS. */
@@ -357,6 +381,7 @@ internal object PlaybackRecorder {
         pendingPlaying = if (playing) 1 else 0
         pendingExtras = extras
         pendingFramesTimed = framesTimed
+        pendingSettling = if (settleFromMs != 0L && now - settleFromMs in 0L until SETTLE_MS) 1 else 0
         pendingWatchedMs = watchedMs.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
         pendingCues = if (engine == ENGINE_EXO) cues.getAndSet(0) else RECORDER_UNKNOWN
         pendingPictureCues = if (engine == ENGINE_EXO) pictureCues.getAndSet(0) else RECORDER_UNKNOWN
@@ -432,7 +457,8 @@ internal object PlaybackRecorder {
     }
 
     fun event(kind: RecorderEvent, detail: String = "") {
-        if (restartsFrameGap(kind)) frameBuckets.restart()
+        if (restartsFrameGap(kind)) restartFrameGaps()
+        if (startsSettling(kind, detail)) settleFromNow()
         eventAt(kind, detail, System.currentTimeMillis(), lastPositionMs)
     }
 
@@ -449,7 +475,8 @@ internal object PlaybackRecorder {
 
     /** Holding the seek button sends one seek per step; those become one line. */
     fun seek(fromMs: Long, toMs: Long) {
-        frameBuckets.restart()
+        restartFrameGaps()
+        settleFromNow()
         if (!enabled && !recordingOn) return
         val now = SystemClock.elapsedRealtime()
         val wall = System.currentTimeMillis()
@@ -595,6 +622,8 @@ internal object PlaybackRecorder {
         val extras = pendingExtras
         frameBuckets.drainInto(bucketScratch)
         val buckets = bucketScratch.takeIf { pendingFramesTimed }
+        releaseTiming.drainInto(releaseScratch)
+        val releases = releaseScratch.takeIf { pendingFramesTimed }
         synchronized(lock) {
             samples?.add(
                 timeMs = now,
@@ -636,7 +665,9 @@ internal object PlaybackRecorder {
                 pictureHolds = extras.pictureHolds,
                 clockCorrections = extras.clockCorrections,
                 pictureOffsetMs = extras.pictureOffsetMs,
-                frameBuckets = buckets
+                frameBuckets = buckets,
+                releaseBuckets = releases,
+                settling = pendingSettling
             )
             recording?.let { current ->
                 current.samples.add(
@@ -679,7 +710,9 @@ internal object PlaybackRecorder {
                     pictureHolds = extras.pictureHolds,
                     clockCorrections = extras.clockCorrections,
                     pictureOffsetMs = extras.pictureOffsetMs,
-                    frameBuckets = buckets
+                    frameBuckets = buckets,
+                    releaseBuckets = releases,
+                    settling = pendingSettling
                 )
             }
         }

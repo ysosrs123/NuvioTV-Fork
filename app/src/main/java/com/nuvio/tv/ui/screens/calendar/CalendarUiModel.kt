@@ -256,23 +256,38 @@ enum class CalendarMonthKey { LEFT, RIGHT, UP, DOWN }
 
 sealed interface CalendarMonthMove {
     data class To(val date: LocalDate) : CalendarMonthMove
-    /** Focus leaves the grid: left to the menu, right into the day's list. */
+    /** Focus leaves the grid: left to the menu, right into the day's list, up to the month arrows. */
     data class Leave(val key: CalendarMonthKey) : CalendarMonthMove
+    /** A held key reached the edge: focus stays where it is. */
+    object Stay : CalendarMonthMove
 }
 
 /**
- * Moves the focused day. Left from the first column and right from the last leave the grid; up from the top week, down
- * from the last week and any move onto a day of another month turn the month.
+ * Moves the focused day. Left from the first column, right from the last and up onto a day of the previous month leave
+ * the grid; a held Up stops at the edge instead. Down from the last week and any other move onto a day of another
+ * month turn the month.
  */
-fun calendarMonthMove(focused: LocalDate, month: YearMonth, firstDay: DayOfWeek, key: CalendarMonthKey): CalendarMonthMove {
+fun calendarMonthMove(
+    focused: LocalDate,
+    month: YearMonth,
+    firstDay: DayOfWeek,
+    key: CalendarMonthKey,
+    repeat: Boolean = false
+): CalendarMonthMove {
     val grid = calendarMonthGrid(month, firstDay)
     val index = grid.indexOf(focused).takeIf { it >= 0 } ?: return CalendarMonthMove.To(month.atDay(1))
     val column = index % 7
-    val row = index / 7
     return when (key) {
         CalendarMonthKey.LEFT -> if (column == 0) CalendarMonthMove.Leave(key) else CalendarMonthMove.To(focused.minusDays(1))
         CalendarMonthKey.RIGHT -> if (column == 6) CalendarMonthMove.Leave(key) else CalendarMonthMove.To(focused.plusDays(1))
-        CalendarMonthKey.UP -> CalendarMonthMove.To(focused.minusWeeks(1))
+        CalendarMonthKey.UP -> {
+            val target = focused.minusWeeks(1)
+            when {
+                YearMonth.from(target) == month -> CalendarMonthMove.To(target)
+                repeat -> CalendarMonthMove.Stay
+                else -> CalendarMonthMove.Leave(key)
+            }
+        }
         CalendarMonthKey.DOWN -> CalendarMonthMove.To(focused.plusWeeks(1))
     }
 }

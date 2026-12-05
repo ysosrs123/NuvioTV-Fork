@@ -39,6 +39,7 @@ class AndroidTvChannelManager @Inject constructor(
     private val appIconManager: Lazy<AppIconManager>,
 ) {
     private val syncedProgramFingerprints = ConcurrentHashMap<String, ChannelProgramFingerprint>()
+    @Volatile private var leftoversRemovedFor: Long? = null
 
     private data class ChannelProgramFingerprint(
         val title: String?,
@@ -61,6 +62,37 @@ class AndroidTvChannelManager @Inject constructor(
      */
     suspend fun ensureChannel(): Long? = withContext(Dispatchers.IO) {
         if (!isSupported()) return@withContext null
+        val id = findOrCreateChannel() ?: return@withContext null
+        if (leftoversRemovedFor != id) {
+            removeLeftoverChannels(id)
+            leftoversRemovedFor = id
+        }
+        id
+    }
+
+    /**
+     * An earlier build, a lost preference or a rename can leave a second channel of this app behind. The launcher
+     * still offers it, with old titles that never change, so every channel of this app except [keep] is removed.
+     */
+    private fun removeLeftoverChannels(keep: Long) {
+        runCatching {
+            // The provider only returns this app's own channels.
+            val ids = context.contentResolver.query(
+                TvContractCompat.Channels.CONTENT_URI,
+                arrayOf(TvContractCompat.Channels._ID),
+                null, null, null
+            )?.use { c ->
+                val idIdx = c.getColumnIndex(TvContractCompat.Channels._ID)
+                buildList { while (idIdx >= 0 && c.moveToNext()) add(c.getLong(idIdx)) }
+            }.orEmpty()
+            leftoverChannels(ids, keep).forEach { leftover ->
+                context.contentResolver.delete(TvContractCompat.buildChannelUri(leftover), null, null)
+                Log.i(TAG, "Removed leftover channel $leftover (kept $keep)")
+            }
+        }.onFailure { Log.w(TAG, "Leftover channel clean-up failed", it) }
+    }
+
+    private suspend fun findOrCreateChannel(): Long? =
         runCatching {
             val stored = prefs.getChannelId()
             if (stored != null) {
@@ -135,7 +167,6 @@ class AndroidTvChannelManager @Inject constructor(
             Log.d(TAG, "Created channel id=$id")
             id
         }.onFailure { Log.w(TAG, "ensureChannel failed", it) }.getOrNull()
-    }
 
     /**
      * Syncs [items] to the Continue Watching channel: upserts present items and
@@ -152,6 +183,11 @@ class AndroidTvChannelManager @Inject constructor(
             val channelId = ensureChannel() ?: return@runCatching
             val existing = queryExistingPrograms(channelId)
             val desiredKeys = items.map { progressKey(it) }.toSet()
+            Log.d(
+                TAG,
+                "Channel order sent=${items.joinToString(",") { progressKey(it) }} " +
+                    "held=${heldOrder(existing.mapValues { it.value.stored[P.COLUMN_WEIGHT] }).joinToString(",")}"
+            )
 
             for ((key, rows) in existing) {
                 if (key !in desiredKeys) {
@@ -431,6 +467,13 @@ class AndroidTvChannelManager @Inject constructor(
             progress.contentId
 
     companion object {
+        /** Every channel of this app except [keep]. */
+        internal fun leftoverChannels(ids: List<Long>, keep: Long): List<Long> = ids.filter { it != keep }.distinct()
+
+        /** The keys the provider holds, highest weight first: the order a launcher that follows the weight shows. */
+        internal fun heldOrder(weights: Map<String, String?>): List<String> =
+            weights.entries.sortedByDescending { it.value?.toLongOrNull() ?: Long.MIN_VALUE }.map { it.key }
+
         private const val POSITION_COLUMN = TvContractCompat.PreviewPrograms.COLUMN_LAST_PLAYBACK_POSITION_MILLIS
 
         /** Everything the channel writes that the launcher shows; the engagement time alone never forces a write. */

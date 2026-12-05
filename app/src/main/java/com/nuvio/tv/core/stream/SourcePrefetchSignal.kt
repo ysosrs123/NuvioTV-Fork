@@ -19,8 +19,17 @@ data class SourcePrefetchSignal(
     val facts: DirectDebridStreamFilter.StreamFacts?,
     val badges: List<com.nuvio.tv.domain.model.StreamBadge> = emptyList(),
     val fileSizeBytes: Long? = null,
-    val badgesHidden: Boolean = false
+    val badgesHidden: Boolean = false,
+    /** The size badge counts in units of 1000, as the winner's own text writes its size. */
+    val decimalFileSize: Boolean = false
 )
+
+/** The winner's size for the line, and whether its own text counts it in units of 1000. */
+internal fun sourceLineFileSize(stream: com.nuvio.tv.domain.model.Stream): Pair<Long?, Boolean> {
+    val bytes = com.nuvio.tv.core.debrid.StreamTextSizeParser.effectiveSizeBytes(stream)?.takeIf { it > 0 }
+        ?: return null to false
+    return bytes to com.nuvio.tv.core.debrid.StreamTextSizeParser.writesDecimalSize(stream, bytes)
+}
 
 /** Tick on the line: READY, or RANKED when the badges are hidden and the tick stands in for them. */
 internal val SourcePrefetchSignal.showsReadyTick: Boolean

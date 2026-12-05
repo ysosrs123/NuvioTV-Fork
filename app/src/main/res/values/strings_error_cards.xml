@@ -35,4 +35,7 @@
     <string name="report_check_try_source_notice">or check your add-on or Debrid account</string>
     <string name="report_check_send_anyway">Send anyway</string>
     <string name="debrid_busy">The Debrid service is busy right now (error %1$d). This comes from the service, not from Arc. Try again in a moment, or pick another source.</string>
+    <string name="player_error_card_uncached_title">This item isn\'t ready yet</string>
+    <string name="player_error_card_uncached">This source is marked Uncached: the Debrid service doesn\'t have the file ready yet, so it can\'t send the video. This comes from the service, not from Arc. Pick a cached source, or try this one again later.</string>
+    <string name="report_check_box_runtime">Arc keeps closing inside Android\'s own memory handling on this box, in a different place each time. That usually points to the box itself (its memory or system software). Try switching it off at the wall for a minute and check for a system update. If other apps also close on their own, the box may be faulty.</string>
 </resources>

@@ -242,7 +242,7 @@ class ServerMatcherTest {
             streamDescriptionTemplate = "{stream.filename}")
 
         val off = streams.sources("movie", "tt0111161", null, null, debridSettings = templates).single().load().single()
-        assertEquals("Original", off.name)
+        assertEquals("Fake · Original", off.name)
 
         val on = streams.sources("movie", "tt0111161", null, null, debridSettings = templates.copy(formatServerResults = true))
             .single().load().single()
@@ -252,7 +252,7 @@ class ServerMatcherTest {
         val blank = streams.sources("movie", "tt0111161", null, null,
             debridSettings = DebridSettings(streamNameTemplate = "", streamDescriptionTemplate = "", formatServerResults = true))
             .single().load().single()
-        assertEquals("Original", blank.name)
+        assertEquals("Fake · Original", blank.name)
     }
 
     @Test

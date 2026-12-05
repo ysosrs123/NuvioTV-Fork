@@ -22,5 +22,6 @@ fun formatRuntimeMinutes(totalMinutes: Int, locale: Locale = Locale.getDefault()
         if (minutes > 0) add(Measure(minutes, MeasureUnit.MINUTE))
     }
     return MeasureFormat.getInstance(locale, MeasureFormat.FormatWidth.NARROW)
-        .formatMeasures(*parts.toTypedArray())
+        ?.formatMeasures(*parts.toTypedArray())
+        ?: listOfNotNull(hours.takeIf { it > 0 }?.let { "${it}h" }, minutes.takeIf { it > 0 }?.let { "${it}m" }).joinToString(" ")
 }

@@ -13,8 +13,10 @@ import com.nuvio.tv.data.mediaserver.ServerHomeRow
 import com.nuvio.tv.data.mediaserver.ServerItemDetails
 import com.nuvio.tv.data.mediaserver.ServerLibrary
 import com.nuvio.tv.data.mediaserver.catalogIds
+import com.nuvio.tv.data.mediaserver.serverChannelLayout
 import com.nuvio.tv.data.mediaserver.ServerLibraryFilter
 import com.nuvio.tv.data.mediaserver.ServerLocation
+import com.nuvio.tv.data.mediaserver.ServerMediaFacts
 import com.nuvio.tv.data.mediaserver.ServerMediaKind
 import com.nuvio.tv.data.mediaserver.ServerPage
 import com.nuvio.tv.data.mediaserver.ServerPlaybackRequest
@@ -676,6 +678,7 @@ class SiloNativeProvider internal constructor(
     override suspend fun candidates(session: ServerSession, itemId: String): List<ServerCandidate> {
         val ref = ServerItemRef(session.connection.id, itemId)
         return watchState(session, itemId).versions.filter { it.fileId.isNotBlank() }.map { version ->
+            val audio = version.audioTracks.firstOrNull { it.default } ?: version.audioTracks.firstOrNull()
             ServerCandidate(
                 target = ServerPlaybackTarget(ref, version.fileId),
                 title = version.resolution.ifBlank { version.container.uppercase() },
@@ -683,10 +686,21 @@ class SiloNativeProvider internal constructor(
                 sizeBytes = version.fileSize?.takeIf { it > 0 },
                 bitrateBps = version.bitrate?.takeIf { it > 0 }?.times(1_000L),
                 video = version.videoLabel(),
-                audio = (version.audioTracks.firstOrNull { it.default } ?: version.audioTracks.firstOrNull())?.label(),
+                audio = audio?.label(),
                 container = version.container.takeIf { it.isNotBlank() }?.uppercase()?.let { if (it == "MATROSKA") "MKV" else it },
                 versionName = version.editionRaw?.trim()?.takeIf { it.isNotEmpty() },
-                durationMs = version.durationSeconds?.takeIf { it > 0 }?.times(1_000L)
+                durationMs = version.durationSeconds?.takeIf { it > 0 }?.times(1_000L),
+                audioChannels = audio?.let { serverChannelLayout(it.layout, it.channels) },
+                media = ServerMediaFacts(
+                    resolution = ServerMediaFacts.lines(version.resolution),
+                    videoCodec = ServerMediaFacts.codecLabel(version.codecVideo),
+                    labels = listOfNotNull(version.videoLabel()) +
+                        version.audioTracks.flatMap { track ->
+                            // A track's title is its owner's free text: label() falls back to it when nothing else is known.
+                            listOfNotNull(track.label().takeUnless { it == track.title }, track.profile, track.language)
+                        },
+                    bitrateKbps = version.bitrate?.takeIf { it > 0 }
+                )
             )
         }
     }

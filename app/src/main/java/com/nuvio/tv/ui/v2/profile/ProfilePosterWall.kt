@@ -65,13 +65,16 @@ fun ProfilePosterWallBackground(pageBackground: Boolean = false, profilePosters:
     }
     val posters = profilePosters ?: remember(context) { ProfilePosterWall.posters(context) }
     val filterPaint = remember { Paint() }
+    // Cache-only tiles: a profile with nothing on this box would otherwise show a wall of empty grey cards.
+    val tileLoaded = remember(posters) { mutableStateOf(false) }
     // The rotated, overscanned tiles must not escape the shaded canvas when the
     // page slides aside for navigation. Otherwise a bright strip leaks beside it.
     BoxWithConstraints(Modifier.fillMaxSize().clipToBounds().background(Color(0xFF040B14))) {
         val tileWidth = maxWidth / 7
         val decodeWidth = with(density) { (tileWidth.toPx() * 1.2f).toInt().coerceIn(120, decodeLimit) }
-        if (showTiles) Row(Modifier.fillMaxSize().graphicsLayer {
-                rotationZ = -7f; scaleX = 1.2f; scaleY = 1.2f; alpha = if (pageBackground) .60f else .72f
+        if (showTiles && posters.isNotEmpty()) Row(Modifier.fillMaxSize().graphicsLayer {
+                rotationZ = -7f; scaleX = 1.2f; scaleY = 1.2f
+                alpha = if (!tileLoaded.value) 0f else if (pageBackground) .60f else .72f
                 // Cached while tinted: the tint pass then runs when a tile or the tint changes, not every frame.
                 if (pictureFilter != null) compositingStrategy = CompositingStrategy.Offscreen
             }.then(if (pictureFilter == null) Modifier else Modifier.drawWithContent {
@@ -96,6 +99,7 @@ fun ProfilePosterWallBackground(pageBackground: Boolean = false, profilePosters:
                                 .networkCachePolicy(CachePolicy.DISABLED).build()
                         } }
                         AsyncImage(request, contentDescription = null, contentScale = ContentScale.Crop,
+                            onSuccess = { tileLoaded.value = true },
                             modifier = Modifier.width(tileWidth).height(tileWidth * 1.5f)
                                 .clip(RoundedCornerShape(9.dp)).background(Color(0xFF142332)))
                     }

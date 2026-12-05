@@ -11,7 +11,7 @@ class TvChannelBootReceiver : BroadcastReceiver() {
             Intent.ACTION_BOOT_COMPLETED,
             TvContractCompat.ACTION_INITIALIZE_PROGRAMS -> {
                 if (AndroidTvChannelManager.isSupported(context)) {
-                    TvChannelRefreshJobService.scheduleImmediate(context)
+                    TvChannelRefreshJobService.scheduleImmediate(context, afterAppStart = true)
                 }
             }
         }

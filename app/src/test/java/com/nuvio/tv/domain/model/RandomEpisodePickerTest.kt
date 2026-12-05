@@ -103,7 +103,7 @@ class RandomEpisodePickerTest {
             listOf(
                 available,
                 secondSeason,
-                episode(2).copy(available = false),
+                episode(2).copy(available = false, released = null),
                 episode(3).copy(released = "2999-01-01T00:00:00Z"),
                 episode(4).copy(season = 0),
                 episode(5).copy(season = null),

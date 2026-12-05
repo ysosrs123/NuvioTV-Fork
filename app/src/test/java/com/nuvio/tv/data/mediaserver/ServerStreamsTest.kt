@@ -27,7 +27,8 @@ class ServerStreamsTest {
         video: String? = "HEVC • DV P7.6 (HDR10)",
         audio: String? = "TrueHD Atmos • 7.1",
         container: String? = "MKV",
-        versionName: String? = null
+        versionName: String? = null,
+        audioChannels: String? = null
     ) = ServerCandidate(
         target = ServerPlaybackTarget(ServerItemRef("c1", "m1"), mediaSourceId),
         title = title,
@@ -37,7 +38,8 @@ class ServerStreamsTest {
         video = video,
         audio = audio,
         container = container,
-        versionName = versionName
+        versionName = versionName,
+        audioChannels = audioChannels
     )
 
     @Test
@@ -119,6 +121,27 @@ class ServerStreamsTest {
     }
 
     @Test
+    fun readsTheServerChannelLayout() {
+        assertEquals("5.1", serverChannelLayout("5.1(side)", 6))
+        assertEquals("7.1", serverChannelLayout("7.1", 8))
+        assertEquals("2.0", serverChannelLayout("stereo", 2))
+        assertEquals("1.0", serverChannelLayout("mono", null))
+        assertEquals("5.1", serverChannelLayout(null, 6))
+        assertEquals("7.1", serverChannelLayout("", 8))
+        assertEquals("2.0", serverChannelLayout(null, 2))
+        assertNull(serverChannelLayout(null, null))
+        assertNull(serverChannelLayout("", 0))
+    }
+
+    @Test
+    fun streamsCarryTheServerChannels() = runBlocking {
+        val provider = FakeServerProvider(id = "silo").apply {
+            itemCandidates["m1"] = listOf(candidate(audio = "en DTS-HD MA 5.1", audioChannels = "5.1"))
+        }
+        assertEquals("5.1", streams(provider).candidates(ServerItemRef("cfake", "m1")).single().serverAudioChannels)
+    }
+
+    @Test
     fun buildsStreamsWithLogoSizeAndFileName() = runBlocking {
         val provider = FakeServerProvider(id = "jellyfin").apply {
             itemCandidates["m1"] = listOf(candidate())
@@ -166,6 +189,32 @@ class ServerStreamsTest {
         )
         assertEquals("MKV • 52 Mbps • 53.6 GB • HomeServer • Theatrical Cut", texts[0].description!!.lines().last())
         assertEquals("MKV • 52 Mbps • 53.6 GB • HomeServer • Redux", texts[1].description!!.lines().last())
+    }
+
+    @Test
+    fun channelBadgeFollowsTheServerNotTheFileName() = runBlocking {
+        val provider = FakeServerProvider(id = "silo").apply {
+            itemCandidates["m1"] = listOf(candidate(audio = "en DTS-HD MA 5.1", audioChannels = "5.1"))
+        }
+        val rules = StreamBadgeRules(
+            imports = listOf(
+                StreamBadgeImport(
+                    sourceUrl = "https://badges.example/fusion.json",
+                    filters = listOf(
+                        StreamBadgeFilter(name = "Remux", pattern = "(?i)\\bREMUX\\b", imageURL = "https://badges.example/remux.png"),
+                        StreamBadgeFilter(name = "7.1", pattern = "\\b7[ .]1\\b", imageURL = "https://badges.example/71.png"),
+                        StreamBadgeFilter(name = "5.1", pattern = "\\b5[ .]1\\b", imageURL = "https://badges.example/51.png")
+                    )
+                )
+            )
+        )
+        listOf(false, true).forEach { full ->
+            val stream = streams(provider, fullSourceText = full).candidates(ServerItemRef("cfake", "m1")).single()
+            val badged = StreamBadgePresentation(mockk(relaxed = true))
+                .apply(listOf(AddonStreams(addonName = stream.addonName, addonLogo = null, streams = listOf(stream))), rules)
+                .single().streams.single()
+            assertEquals(listOf("Remux", "5.1"), badged.badges.map { it.name })
+        }
     }
 
     @Test

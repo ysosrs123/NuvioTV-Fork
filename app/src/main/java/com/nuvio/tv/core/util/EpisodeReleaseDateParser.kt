@@ -1,5 +1,6 @@
 package com.nuvio.tv.core.util
 
+import com.nuvio.tv.data.mediaserver.ServerItemRef
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -8,6 +9,7 @@ import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
+import java.time.temporal.ChronoUnit
 
 private val ISO_DATE_PATTERN = Regex("(?<!\\d)\\d{4}-\\d{2}-\\d{2}(?!\\d)")
 private const val PLAIN_DATE_LENGTH = 10
@@ -43,6 +45,38 @@ internal fun isEpisodeReleaseAired(
     val releaseInstant = parseEpisodeReleaseInstant(raw, clock.zone) ?: return null
     return !releaseInstant.isAfter(clock.instant())
 }
+
+/**
+ * Whether an episode's `available: false` still holds. Add-ons often leave the flag on after an
+ * episode airs, so it is ignored once the release has passed; with no readable release it stands.
+ * A date-only release has no air time, so the flag only gives way from 00:00 UTC the day after.
+ * A media server's flag means the file is missing, so it always stands.
+ */
+internal fun isEpisodeFlaggedUnavailable(
+    id: String?,
+    available: Boolean?,
+    released: String?,
+    clock: Clock = Clock.systemDefaultZone()
+): Boolean {
+    if (available != false) return false
+    if (isServerEpisodeMissing(id, available)) return true
+    val givesWayAt = unavailableFlagGivesWayAt(released, clock.zone) ?: return true
+    return givesWayAt.isAfter(clock.instant())
+}
+
+/** When an add-on's `available: false` stops counting: the release time, or for a date-only release 00:00 UTC the day after. */
+internal fun unavailableFlagGivesWayAt(released: String?, zoneId: ZoneId? = null): Instant? {
+    val release = parseEpisodeReleaseInstant(released, zoneId) ?: return null
+    return if (hasReleaseTime(released!!.trim())) release else release.plus(1, ChronoUnit.DAYS)
+}
+
+/** The episode is on the user's own media server, which has no file for it. */
+internal fun isServerEpisodeMissing(id: String?, available: Boolean?): Boolean =
+    available == false && ServerItemRef.isServerId(id)
+
+private fun hasReleaseTime(value: String): Boolean =
+    value.length != PLAIN_DATE_LENGTH && ISO_DATE_START.containsMatchIn(value) &&
+        (parseExplicitReleaseInstant(value) != null || runCatching { LocalDateTime.parse(value) }.isSuccess)
 
 internal fun parseEpisodeReleaseInstant(
     raw: String?,

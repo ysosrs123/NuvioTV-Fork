@@ -24,6 +24,21 @@ private const val JOB_ID_PERIODIC = 10_010
 private const val JOB_ID_IMMEDIATE = 10_011
 private const val PERIODIC_INTERVAL_MS = 15 * 60_000L  // 15 minutes (JobScheduler OS minimum)
 
+internal const val IMMEDIATE_DEADLINE_MS = 5_000L
+
+// Android delivers onStartJob on the main thread, so keep the boot/install refresh out of a cold start.
+internal const val AFTER_START_MIN_LATENCY_MS = 30_000L
+internal const val AFTER_START_DEADLINE_MS = 60_000L
+
+internal data class ImmediateJobTiming(val minLatencyMs: Long, val deadlineMs: Long)
+
+internal fun immediateJobTiming(afterAppStart: Boolean): ImmediateJobTiming =
+    if (afterAppStart) {
+        ImmediateJobTiming(AFTER_START_MIN_LATENCY_MS, AFTER_START_DEADLINE_MS)
+    } else {
+        ImmediateJobTiming(0L, IMMEDIATE_DEADLINE_MS)
+    }
+
 /**
  * Background job that keeps the Continue Watching preview channel in sync when the app
  * is not in the foreground. Reads from the CW enrichment cache on disk, which is
@@ -96,15 +111,18 @@ class TvChannelRefreshJobService : JobService() {
             Log.d(TAG, "Scheduled periodic TV channel refresh every ${PERIODIC_INTERVAL_MS / 60_000}min")
         }
 
-        fun scheduleImmediate(context: Context) {
+        /** [afterAppStart] for refreshes asked for by a reboot or an update, which can arrive during a cold start. */
+        fun scheduleImmediate(context: Context, afterAppStart: Boolean = false) {
             val scheduler = context.getSystemService(Context.JOB_SCHEDULER_SERVICE) as JobScheduler
-            val job = JobInfo.Builder(
+            val timing = immediateJobTiming(afterAppStart)
+            val builder = JobInfo.Builder(
                 JOB_ID_IMMEDIATE,
                 ComponentName(context, TvChannelRefreshJobService::class.java)
             )
                 .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
-                .setOverrideDeadline(5_000)
-                .build()
+                .setOverrideDeadline(timing.deadlineMs)
+            if (timing.minLatencyMs > 0L) builder.setMinimumLatency(timing.minLatencyMs)
+            val job = builder.build()
             if (!scheduler.scheduleSafely(job)) return
             Log.d(TAG, "Scheduled immediate TV channel refresh")
         }

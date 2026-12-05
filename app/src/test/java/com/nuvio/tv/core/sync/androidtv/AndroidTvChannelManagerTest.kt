@@ -18,6 +18,7 @@ import io.mockk.unmockkAll
 import io.mockk.verify
 import kotlinx.coroutines.test.runTest
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -38,6 +39,7 @@ class AndroidTvChannelManagerTest {
     fun setUp() {
         mockkStatic(Log::class)
         every { Log.d(any(), any()) } returns 0
+        every { Log.i(any(), any()) } returns 0
         every { Log.w(any(), any<String>()) } answers {
             println("Log.w: ${firstArg<String>()} - ${secondArg<String>()}")
             0
@@ -242,6 +244,40 @@ class AndroidTvChannelManagerTest {
     @Test
     fun `the engagement time is not compared`() {
         assertFalse("last_engagement_time_utc_millis" in AndroidTvChannelManager.COMPARED_COLUMNS)
+    }
+
+    @Test
+    fun `a leftover channel of this app is removed once, the live one kept`() = runTest {
+        setupLeanback()
+        coEvery { prefs.getChannelId() } returns channelId
+        val ids = listOf(channelId, 555L)
+        val cursor = mockk<Cursor>(relaxed = true) {
+            var idx = -1
+            every { moveToFirst() } returns true
+            every { moveToNext() } answers { idx++; idx < ids.size }
+            every { getColumnIndex(TvContractCompat.Channels._ID) } returns 0
+            every { getLong(0) } answers { ids[idx.coerceIn(0, ids.lastIndex)] }
+        }
+        every { contentResolver.query(any(), match { it.size == 1 }, null, null, null) } returns cursor
+        every { contentResolver.delete(any(), null, null) } returns 1
+
+        manager.ensureChannel()
+        manager.ensureChannel()
+
+        verify(exactly = 1) { TvContract.buildChannelUri(555L) }
+        verify(exactly = 1) { contentResolver.delete(any(), null, null) }
+    }
+
+    @Test
+    fun `every channel but the live one counts as a leftover`() {
+        assertEquals(listOf(5L, 7L), AndroidTvChannelManager.leftoverChannels(listOf(5L, 9L, 7L, 5L), keep = 9L))
+        assertEquals(emptyList<Long>(), AndroidTvChannelManager.leftoverChannels(listOf(9L), keep = 9L))
+    }
+
+    @Test
+    fun `the held order follows the weight, highest first`() {
+        val weights = mapOf("a" to "2147483645", "b" to "2147483647", "c" to null, "d" to "2147483646")
+        assertEquals(listOf("b", "d", "a", "c"), AndroidTvChannelManager.heldOrder(weights))
     }
 
     // --- helpers ---

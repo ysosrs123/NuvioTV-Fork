@@ -128,12 +128,12 @@ class TraktRelatedService @Inject constructor(
             return ResolvedRelatedTarget(type = type, pathId = directPathId)
         }
 
-        val tmdbId = resolveTmdbCandidate(meta = meta, fallbackItemId = fallbackItemId) ?: return null
+        val (idType, lookupId) = traktSearchLookup(meta.id, fallbackItemId) ?: return null
         val searchResponse = traktAuthService.executeAuthorizedRequest { authHeader ->
             traktApi.searchById(
                 authorization = authHeader,
-                idType = "tmdb",
-                id = tmdbId.toString(),
+                idType = idType,
+                id = lookupId,
                 type = type.apiValue
             )
         } ?: throw IllegalStateException("Trakt TMDB search request failed")
@@ -166,28 +166,8 @@ class TraktRelatedService @Inject constructor(
         }
     }
 
-    private fun resolveDirectPathId(meta: Meta, fallbackItemId: String?): String? {
-        meta.imdbId?.takeIf { it.isNotBlank() }?.let { return it }
-
-        val metaIds = parseContentIds(meta.id)
-        metaIds.imdb?.takeIf { it.isNotBlank() }?.let { return it }
-        metaIds.trakt?.let { return it.toString() }
-
-        meta.slug?.takeIf { it.isNotBlank() }?.let { return it }
-
-        val fallbackIds = parseContentIds(fallbackItemId)
-        fallbackIds.imdb?.takeIf { it.isNotBlank() }?.let { return it }
-        fallbackIds.trakt?.let { return it.toString() }
-
-        return null
-    }
-
-    private fun resolveTmdbCandidate(meta: Meta, fallbackItemId: String?): Int? {
-        val metaIds = parseContentIds(meta.id)
-        if (metaIds.tmdb != null) return metaIds.tmdb
-
-        return parseContentIds(fallbackItemId).tmdb
-    }
+    private fun resolveDirectPathId(meta: Meta, fallbackItemId: String?): String? =
+        traktDirectPathId(meta.imdbId, meta.id, fallbackItemId)
 }
 
 private fun TraktMovieDto.toMetaPreview(

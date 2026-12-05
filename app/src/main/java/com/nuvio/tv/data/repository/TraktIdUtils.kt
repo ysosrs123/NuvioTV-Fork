@@ -38,6 +38,31 @@ internal fun parseContentIds(contentId: String?): ParsedContentIds {
     }
 }
 
+/** IMDb or Trakt id for a Trakt path; an add-on's own id or slug is not something Trakt knows. */
+internal fun traktDirectPathId(imdbId: String?, vararg contentIds: String?): String? {
+    imdbId?.trim()?.takeIf { it.startsWith("tt") }?.let { return it }
+    contentIds.forEach { contentId ->
+        val ids = parseContentIds(contentId)
+        ids.imdb?.takeIf { it.isNotBlank() }?.let { return it }
+        ids.trakt?.let { return it.toString() }
+    }
+    return null
+}
+
+/** TMDB or TheTVDB id to look up through Trakt's id search, as id type and id. */
+internal fun traktSearchLookup(vararg contentIds: String?): Pair<String, String>? {
+    contentIds.forEach { contentId ->
+        parseContentIds(contentId).tmdb?.let { return "tmdb" to it.toString() }
+    }
+    contentIds.forEach { contentId ->
+        val raw = contentId?.trim().orEmpty()
+        if (raw.startsWith("tvdb:", ignoreCase = true)) {
+            raw.substringAfter(':').substringBefore(':').toIntOrNull()?.let { return "tvdb" to it.toString() }
+        }
+    }
+    return null
+}
+
 internal fun normalizeContentId(ids: TraktIdsDto?, fallback: String? = null): String {
     val imdb = ids?.imdb?.takeIf { it.isNotBlank() }
     if (!imdb.isNullOrBlank()) return imdb

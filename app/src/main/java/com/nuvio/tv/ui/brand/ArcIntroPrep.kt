@@ -29,6 +29,7 @@ internal class AheadOfTime<K : Any, V : Any>(
     sealed interface Take<out V> {
         data object Miss : Take<Nothing>
         data object Failed : Take<Nothing>
+        data object Late : Take<Nothing>
         data class Hit<V>(val value: V) : Take<V>
     }
 
@@ -79,10 +80,16 @@ internal class AheadOfTime<K : Any, V : Any>(
         letGoLater(s)
     }
 
-    /** Hands over the work for [key], waiting for it while it still runs. Blocking; call off the main thread. */
-    fun take(key: K): Take<V> {
+    /**
+     * Hands over the work for [key], waiting up to [waitMs] while it still runs. Work still running after that is told
+     * it is no longer wanted and reported as [Take.Late]. Blocking; call off the main thread.
+     */
+    fun take(key: K, waitMs: Long = Long.MAX_VALUE): Take<V> {
         val s = synchronized(lock) { slot?.takeIf { it.key == key }?.also { slot = null } } ?: return Take.Miss
-        s.done.await()
+        if (!s.done.await(waitMs, TimeUnit.MILLISECONDS)) {
+            synchronized(lock) { s.replaced = true; s.value = null }
+            return Take.Late
+        }
         val v = synchronized(lock) { s.value.also { s.value = null } }
         return v?.let { Take.Hit(it) } ?: Take.Failed
     }
@@ -113,6 +120,7 @@ object ArcIntroPrep {
      */
     fun warm(context: Context, palette: ArcPalette, width: Int, height: Int, early: Boolean = false) {
         val app = context.applicationContext
+        if (ArcIntroPlan.stillOnDevice(app)) return
         val metrics = app.resources.displayMetrics
         val w = if (width > 0) width else metrics.widthPixels
         val h = if (height > 0) height else metrics.heightPixels
@@ -137,8 +145,8 @@ object ArcIntroPrep {
     /** The screen the [warm] `early` work was begun on is gone. */
     fun leftEarlyScreen() = ahead.release()
 
-    internal fun take(palette: ArcPalette, pixelScale: Float): AheadOfTime.Take<ArcIgnitionScene> {
+    internal fun take(palette: ArcPalette, pixelScale: Float, waitMs: Long): AheadOfTime.Take<ArcIgnitionScene> {
         hurry()
-        return ahead.take(key(palette, pixelScale))
+        return ahead.take(key(palette, pixelScale), waitMs)
     }
 }

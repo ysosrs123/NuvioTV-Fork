@@ -42,6 +42,39 @@ class PrefetchSelectionSupplierTest {
         } finally { server.close() }
     }
 
+    @Test fun `a server set to go first is readied even when the allowed sources leave it out`() = runBlocking {
+        val settings = mockk<PlayerSettingsDataStore>()
+        every { settings.playerSettings } returns flowOf(PlayerSettings(
+            streamAutoPlayMode = StreamAutoPlayMode.FIRST_STREAM,
+            streamAutoPlaySource = StreamAutoPlaySource.ALL_SOURCES,
+            streamAutoPlaySelectedAddons = setOf("Addon"),
+            streamAutoPlayReuseBingeGroup = false
+        ))
+        val addons = mockk<AddonRepository>()
+        every { addons.getInstalledAddons() } returns flowOf(emptyList())
+        val debrid = mockk<DebridSettingsDataStore>()
+        every { debrid.settings } returns flowOf(DebridSettings())
+        val badges = mockk<StreamBadgePresentation>()
+        coEvery { badges.badgesFor(any()) } returns emptyList()
+        val servers = mockk<com.nuvio.tv.data.mediaserver.ServerStreams>()
+        every { servers.preferredSourceNames("movie", "tt1") } returns emptySet()
+        every { servers.autoPlayFirstNames("movie", "tt1") } returns setOf("Plex · Home")
+        val supplier = PrefetchSelectionSupplier(settings, addons, mockk(), debrid, badges, servers)
+        val addonStream = Stream("2160p", "Addon", null, "https://example.com/a.mkv", null, null, null, null, null, "Addon", null)
+        val plex = Stream("1080p", null, null, null, null, null, null, null, null, "Plex · Home", null).copy(
+            serverTarget = com.nuvio.tv.data.mediaserver.ServerPlaybackTarget(
+                com.nuvio.tv.data.mediaserver.ServerItemRef("c1", "p1"),
+                mediaSourceId = "ms1"
+            )
+        )
+        val groups = listOf(AddonStreams("Addon", null, listOf(addonStream)), AddonStreams("Plex · Home", null, listOf(plex)))
+
+        assertEquals(plex, supplier.rankForPrefetch(groups, "title", null, null, type = "movie", videoId = "tt1")?.winner)
+
+        every { servers.autoPlayFirstNames("movie", "tt1") } returns emptySet()
+        assertEquals(addonStream, supplier.rankForPrefetch(groups, "title", null, null, type = "movie", videoId = "tt1")?.winner)
+    }
+
     @Test fun `ranking names the server stream when a server has the title`() = runBlocking {
         val settings = mockk<PlayerSettingsDataStore>()
         every { settings.playerSettings } returns flowOf(PlayerSettings(
@@ -88,6 +121,7 @@ class PrefetchSelectionSupplierTest {
         coEvery { badges.badgesFor(any()) } returns emptyList()
         val servers = mockk<com.nuvio.tv.data.mediaserver.ServerStreams>()
         every { servers.preferredSourceNames("movie", "tt1") } returns setOf("Silo · Den")
+        every { servers.autoPlayFirstNames("movie", "tt1") } returns emptySet()
         val supplier = PrefetchSelectionSupplier(settings, addons, mockk(), debrid, badges, servers)
         fun serverStream(label: String, item: String) = Stream("1080p", null, null, null, null, null, null, null, null, label, null).copy(
             serverTarget = com.nuvio.tv.data.mediaserver.ServerPlaybackTarget(

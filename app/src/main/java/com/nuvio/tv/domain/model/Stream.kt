@@ -47,7 +47,9 @@ data class Stream(
     val pluginSourceName: String? = null,
     /** True when [url] was produced by Nuvio's own debrid resolver, not returned by the add-on. */
     val debridResolved: Boolean = false,
-    val declaredType: String? = null
+    val declaredType: String? = null,
+    /** A media server's channel layout for the default audio track ("5.1"); badges follow it over the file name. */
+    val serverAudioChannels: String? = null
 ) {
     fun isUsenet(): Boolean = !nzbUrl.isNullOrBlank() && url.isNullOrBlank()
 
