@@ -1562,8 +1562,9 @@ internal fun selectedAudioLanguageTarget(track: TrackInfo): String? {
     }?.code
 }
 
-private fun addonSubtitleIsForced(subtitle: Subtitle): Boolean {
-    return listOf(subtitle.id, subtitle.url, subtitle.addonName).any {
+/** Same "forced" text hint the file's own tracks use, read from the add-on's id, address, name and label. */
+internal fun addonSubtitleIsForced(subtitle: Subtitle): Boolean {
+    return listOfNotNull(subtitle.id, subtitle.url, subtitle.addonName, subtitle.label).any {
         it.contains("forced", ignoreCase = true)
     }
 }
@@ -1742,7 +1743,7 @@ internal fun PlayerRuntimeController.tryAutoSelectPreferredSubtitleFromAvailable
         return
     }
     val state = _uiState.value
-    val orderedAddonSubtitles = SubtitleSdh.orderSdhFirst(state.addonSubtitles, state.subtitleStyle.preferSdhSubtitles) { it.label }
+    val orderedAddonSubtitles = SubtitleSdh.orderSdhFirst(state.addonSubtitles, state.subtitleStyle.preferSdhSubtitles, ::addonSubtitleIsForced)
     val preferredTargets = subtitleLanguageTargets()
     val primaryTarget = preferredTargets.firstOrNull()
 

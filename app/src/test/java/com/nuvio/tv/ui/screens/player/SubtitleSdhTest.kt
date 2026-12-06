@@ -40,7 +40,15 @@ class SubtitleSdhTest {
         val french = addon("3", "French")
         val frenchSdh = addon("4", "French CC")
         val list = listOf(plain, sdh, french, frenchSdh)
-        assertEquals(listOf(sdh, frenchSdh, plain, french), SubtitleSdh.orderSdhFirst(list, preferSdh = true) { it.label })
-        assertEquals(list, SubtitleSdh.orderSdhFirst(list, preferSdh = false) { it.label })
+        assertEquals(listOf(sdh, frenchSdh, plain, french), SubtitleSdh.orderSdhFirst(list, preferSdh = true) { false })
+        assertEquals(list, SubtitleSdh.orderSdhFirst(list, preferSdh = false) { false })
+    }
+
+    @Test fun `SDH first ordering never moves a forced add-on up`() {
+        val forcedSdh = addon("1", "English [CC] (Forced)")
+        val plain = addon("2", "English")
+        val sdh = addon("3", "English SDH")
+        val list = listOf(forcedSdh, plain, sdh)
+        assertEquals(listOf(sdh, forcedSdh, plain), SubtitleSdh.orderSdhFirst(list, preferSdh = true, isForced = ::addonSubtitleIsForced))
     }
 }

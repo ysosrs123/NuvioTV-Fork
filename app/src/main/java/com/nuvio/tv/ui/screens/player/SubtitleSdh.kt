@@ -38,7 +38,10 @@ internal object SubtitleSdh {
                 })
         }
 
-    /** SDH items first, otherwise in their original order; unchanged when [preferSdh] is off. */
-    fun <T> orderSdhFirst(items: List<T>, preferSdh: Boolean, label: (T) -> String?): List<T> =
-        if (preferSdh) items.sortedByDescending { isSdhLabel(label(it)) } else items
+    /**
+     * Non-forced SDH add-ons first, otherwise in their original order; unchanged when [preferSdh] is off.
+     * A forced add-on is never moved up, so Prefer SDH cannot make a forced track the first pick.
+     */
+    fun orderSdhFirst(addons: List<Subtitle>, preferSdh: Boolean, isForced: (Subtitle) -> Boolean): List<Subtitle> =
+        if (preferSdh) addons.sortedByDescending { isAddon(it) && !isForced(it) } else addons
 }
