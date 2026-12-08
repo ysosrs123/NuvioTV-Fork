@@ -110,6 +110,15 @@ internal fun AtmosphereSamplePreview(
             }
             SampleHomePage()
         }
+        val type = MaterialTheme.typography
+        val captionPx = with(screen) {
+            listOf(type.labelLarge, type.bodySmall, type.bodySmall).sumOf { style ->
+                (if (style.lineHeight.isSp) style.lineHeight else style.fontSize * 1.3f).toPx().toDouble()
+            } + (NuvioTheme.spacing.sm * 2).toPx()
+        }
+        // A small sample (large interface scale, long translations) has no room for the description: it would lie
+        // over the sample's own rows.
+        val roomy = captionPx <= constraints.maxHeight * CAPTION_SHARE
         Row(
             modifier = Modifier
                 .align(Alignment.BottomStart)
@@ -127,13 +136,15 @@ internal fun AtmosphereSamplePreview(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Text(
-                    text = stringResource(theme.aboutRes(southern)),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = NuvioTheme.colors.TextSecondary,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
+                if (roomy) {
+                    Text(
+                        text = stringResource(theme.aboutRes(southern)),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = NuvioTheme.colors.TextSecondary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
             val quiet = rememberAtmosphereQuiet(scene?.active)
             Text(
@@ -141,7 +152,10 @@ internal fun AtmosphereSamplePreview(
                 style = MaterialTheme.typography.bodySmall,
                 color = if (quiet != null) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.TextSecondary,
                 textAlign = TextAlign.End,
-                maxLines = if (quiet != null) 4 else 2,
+                maxLines = when {
+                    quiet != null -> if (roomy) 4 else 2
+                    else -> if (roomy) 2 else 1
+                },
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
             )
@@ -183,3 +197,5 @@ private fun SampleHomePage() {
         }
     }
 }
+
+private const val CAPTION_SHARE = 0.38f

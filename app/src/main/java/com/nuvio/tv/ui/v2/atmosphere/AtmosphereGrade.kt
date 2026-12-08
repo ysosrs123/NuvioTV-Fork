@@ -13,7 +13,6 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.platform.LocalContext
 import com.nuvio.tv.core.atmosphere.motion.AtmosMotions
-import com.nuvio.tv.domain.model.VisualStyle
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -65,7 +64,7 @@ fun rememberAtmosphereGrade(): ColorFilter? {
     val grade = shown ?: return null
     val step = (ease.value * 32f).toInt()
     if (step <= 0) return null
-    val dark = LocalV2Appearance.current?.visualStyle == VisualStyle.PURE_LIQUID_DARK
+    val dark = LocalV2Appearance.current?.visualStyle?.isSolidDark == true
     return remember(grade, dark, step) {
         ColorFilter.colorMatrix(ColorMatrix(gradeAt(if (dark) grade.pureLiquidDark else grade.cinematicGlass, step / 32f)))
     }

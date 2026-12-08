@@ -72,7 +72,6 @@ import com.nuvio.tv.core.atmosphere.motion.STAGE_W
 import com.nuvio.tv.domain.model.AtmosphereAmount
 import com.nuvio.tv.domain.model.AtmosphereMode
 import com.nuvio.tv.domain.model.AtmosphereTheme
-import com.nuvio.tv.domain.model.VisualStyle
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
 import com.nuvio.tv.ui.v2.atmosphere.AtmosCanvasSink
@@ -306,7 +305,7 @@ internal fun AtmosphereThemeTile(
 @Composable
 private fun AtmosphereTilePicture(still: AtmosphereTileStill?, modifier: Modifier) {
     val colors = NuvioTheme.colors
-    val dark = LocalV2Appearance.current?.visualStyle == VisualStyle.PURE_LIQUID_DARK
+    val dark = LocalV2Appearance.current?.visualStyle?.isSolidDark == true
     val grade = still?.grade
     val picture = remember(grade, dark, colors.Background, colors.TextPrimary) {
         atmosphereTintedColor(

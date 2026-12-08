@@ -411,8 +411,15 @@ fun AtmosphereEffectLayer(
         clock.collectLatest { at ->
             resting = false
             while (true) {
-                val headroom = ThermalHeadroom.read(power, 10)
-                val status = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) power?.currentThermalStatus ?: -1 else -1
+                // Both are binder calls into system_server, which can take seconds on a box short of memory.
+                val (headroom, status) = withContext(Dispatchers.IO) {
+                    val level = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        runCatching { power?.currentThermalStatus }.getOrNull() ?: -1
+                    } else {
+                        -1
+                    }
+                    ThermalHeadroom.read(power, 10) to level
+                }
                 val hot = atmosTooHot(headroom, status)
                 resting = hot || SystemClock.elapsedRealtime() - at >= IDLE_STOP_MS
                 hotNow.value = hot

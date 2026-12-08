@@ -41,6 +41,9 @@ val LocalAtmosphere = compositionLocalOf<AtmosphereScene?> { null }
 /** The active profile's stored settings once they are read, also while nothing is active; null until then. */
 val LocalAtmosphereSettings = compositionLocalOf<AtmosphereSettings?> { null }
 
+/** True while a theme is being tried on Home: Home holds its trailers back so the theme can be seen. */
+val LocalAtmosphereTrying = compositionLocalOf { false }
+
 internal fun atmosphereBudget(tier: VisualQualityTier, loadLevel: HomeLoadLevel): AtmosphereBudget = when {
     loadLevel == HomeLoadLevel.Small -> AtmosphereBudget.STATIC
     tier == VisualQualityTier.MAXIMUM -> AtmosphereBudget.MAXIMUM

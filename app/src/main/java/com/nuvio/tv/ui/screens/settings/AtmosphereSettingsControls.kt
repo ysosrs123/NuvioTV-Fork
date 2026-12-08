@@ -19,6 +19,13 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -221,6 +228,8 @@ internal fun AtmospherePage(
         val topMost = maxHeight * ATMOSPHERE_TOP_SHARE
         Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)) {
             SettingsGroupCard(
+                // The live sample draws inside this card.
+                clipContent = true,
                 title = stringResource(R.string.atmosphere_title),
                 subtitle = if (mode == AtmosphereMode.OFF) stringResource(R.string.atmosphere_off_hint) else null
             ) {
@@ -502,8 +511,25 @@ private fun AtmosphereLessFlashingRow(checked: Boolean, onChange: (Boolean) -> U
         title = stringResource(R.string.atmosphere_less_flashing_title),
         subtitle = stringResource(R.string.atmosphere_less_flashing_subtitle),
         checked = checked,
-        onToggle = { onChange(!checked) }
+        onToggle = { onChange(!checked) },
+        titleMaxLines = 2
     )
+}
+
+/**
+ * The page's left column is narrow beside the sample: with long translations or a large interface scale the title
+ * and the value no longer fit on one line, so the value goes under the title instead of cutting the title short.
+ */
+@Composable
+private fun valueMovesUnder(title: String, value: String?, width: Int): Boolean {
+    if (value.isNullOrBlank() || width <= 0) return false
+    val measurer = rememberTextMeasurer()
+    val titleStyle = MaterialTheme.typography.bodyLarge
+    val valueStyle = MaterialTheme.typography.labelLarge
+    val chrome = with(LocalDensity.current) { (16.dp * 2 + 10.dp * 2 + 18.dp).roundToPx() }
+    val titleWidth = remember(title, titleStyle) { measurer.measure(title, titleStyle, maxLines = 1).size.width }
+    val valueWidth = remember(value, valueStyle) { measurer.measure(value, valueStyle, maxLines = 1).size.width }
+    return titleWidth + valueWidth + chrome > width
 }
 
 @Composable
@@ -529,16 +555,43 @@ private fun <T> AtmosphereChoiceRow(
             runCatching { focus.requestFocus() }
         }
     }
-    SettingsActionRow(
-        title = title,
-        subtitle = subtitle,
-        modifier = Modifier.focusRequester(focus),
-        value = value ?: options.firstOrNull { it.first == selected }?.second,
-        onClick = {
-            open = true
-            onPicking(true)
-        }
-    )
+    val shown = value ?: options.firstOrNull { it.first == selected }?.second
+    BoxWithConstraints {
+        val under = valueMovesUnder(title, shown, constraints.maxWidth)
+        SettingsActionRow(
+            title = title,
+            subtitle = subtitle,
+            subtitleContent = if (under) {
+                { _, alpha ->
+                    Column {
+                        Text(
+                            text = shown.orEmpty(),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = NuvioTheme.colors.TextSecondary.copy(alpha = alpha),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        if (!subtitle.isNullOrBlank()) {
+                            Spacer(modifier = Modifier.height(NuvioTheme.spacing.xxs))
+                            Text(
+                                text = subtitle,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = NuvioTheme.colors.TextSecondary.copy(alpha = alpha),
+                                maxLines = 3,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+            } else null,
+            modifier = Modifier.focusRequester(focus),
+            value = if (under) null else shown,
+            onClick = {
+                open = true
+                onPicking(true)
+            }
+        )
+    }
     if (open) {
         SettingsSingleChoiceDialog(
             title = title,

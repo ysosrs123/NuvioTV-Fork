@@ -42,9 +42,11 @@ fun V2Atmosphere(
         else -> false
     }
     val showArtwork = background == SettingsBackground.HERO || (rich && cinematic)
+    val pureBlack = background == SettingsBackground.STYLE_DEFAULT &&
+        LocalV2Appearance.current?.visualStyle.let { it == VisualStyle.PURE_BLACK || it == VisualStyle.OBSIDIAN }
     val liquid = background == SettingsBackground.PURE_LIQUID_DARK ||
-        (background == SettingsBackground.STYLE_DEFAULT && !cinematic)
-    val base = when (background) {
+        (background == SettingsBackground.STYLE_DEFAULT && !cinematic && !pureBlack)
+    val base = if (pureBlack) Color.Black else when (background) {
         SettingsBackground.MIDNIGHT -> Color(0xFF071426)
         SettingsBackground.CHARCOAL -> Color(0xFF191C20)
         else -> Color(0xFF040B13)
@@ -83,7 +85,7 @@ fun V2Atmosphere(
                 center=Offset(size.width*.77f,size.height*.15f), radius=size.width*.8f)
             val shade = Brush.horizontalGradient(if (background == SettingsBackground.POSTERS)
                 listOf(Color(0x80000000), Color(0x18000000), Color(0x38000000))
-                else if (clearGlass) listOf(Color(0xED000000), Color(0x40000000), Color(0x70000000))
+                else if (clearGlass || pureBlack) listOf(Color(0xED000000), Color(0x40000000), Color(0x70000000))
                 else listOf(Color(0xED040B13),Color(0x40040B13),Color(0x70040B13)))
             val folds = (0..2).map { i -> Path().apply {
                 val x=size.width*(.50f+i*.14f)
@@ -95,7 +97,7 @@ fun V2Atmosphere(
             } }
             val silk = Brush.linearGradient(listOf(Color.Transparent,Color(0x123E6078),Color(0x07040B13)))
             onDrawBehind {
-                if (!clearGlass) drawRect(ambience)
+                if (!clearGlass && !pureBlack) drawRect(ambience)
                 if (liquid) folds.forEach { drawPath(it,silk) }
                 drawRect(shade)
             }
