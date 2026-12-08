@@ -40,6 +40,15 @@ internal fun settingsItemVerticalPadding(): Dp = if (isV2Settings()) 10.dp else 
 internal fun Modifier.settingsItemFocus(focused: Boolean): Modifier =
     if (isV2Settings()) nuvioV2Focus(focused, settingsItemShape(), stationary = true) else this
 
+/** True where an Original settings row draws the Obsidian cut ring instead of its focus border. */
+@Composable
+internal fun settingsCutRingOn(): Boolean = com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing() && !isFlatSettingsStyle()
+
+/** The Obsidian cut ring on an Original settings row that would otherwise draw settingsRowBorder, in the row's own [shape]. */
+@Composable
+internal fun Modifier.settingsCutRing(focused: () -> Boolean, shape: androidx.compose.ui.graphics.Shape): Modifier =
+    with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { originalCutRing(shape, focused, settingsCutRingOn()) }
+
 /** Standalone settings cards need their own material, unlike rows nested in a group panel. */
 @Composable
 internal fun Modifier.settingsSubmenuSurface(): Modifier = when {

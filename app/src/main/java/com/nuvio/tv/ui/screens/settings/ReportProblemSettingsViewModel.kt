@@ -2,6 +2,7 @@ package com.nuvio.tv.ui.screens.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nuvio.tv.core.build.IssueReports
 import com.nuvio.tv.data.local.PlayerSettingsDataStore
 import com.nuvio.tv.data.repository.AppReportChoices
 import com.nuvio.tv.data.repository.AppReportRepository
@@ -27,6 +28,9 @@ data class ReportSendState(
     val error: String? = null
 )
 
+internal fun playbackHintNeedsSwitch(switchOn: Boolean, reportsAvailable: Boolean = IssueReports.available): Boolean =
+    reportsAvailable && !switchOn
+
 internal fun PlaybackIssueReceipt.toSendState(): ReportSendState =
     if (saved) ReportSendState(PlaybackIssueReportStatus.Saved) else ReportSendState(PlaybackIssueReportStatus.Sent, id, followUrl)
 
@@ -38,6 +42,11 @@ class ReportProblemSettingsViewModel @Inject constructor(
 ) : ViewModel() {
     val recorderEnabled: StateFlow<Boolean> = playerSettingsDataStore.playerSettings
         .map { it.reportRecorderEnabled }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), true)
+
+    val reportButtonsOn: StateFlow<Boolean> = playerSettingsDataStore.playerSettings
+        .map { it.playbackIssueReportsEnabled }
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), true)
 
@@ -54,6 +63,10 @@ class ReportProblemSettingsViewModel @Inject constructor(
 
     fun setRecorderEnabled(enabled: Boolean) {
         viewModelScope.launch { playerSettingsDataStore.setReportRecorderEnabled(enabled) }
+    }
+
+    fun turnOnReportButtons() {
+        viewModelScope.launch { playerSettingsDataStore.setPlaybackIssueReportsEnabled(true) }
     }
 
     fun setCheckEnabled(enabled: Boolean) {

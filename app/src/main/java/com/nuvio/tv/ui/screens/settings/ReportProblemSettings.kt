@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.ui.screens.settings
 
+import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
@@ -25,6 +26,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -35,6 +37,7 @@ import com.nuvio.tv.R
 import com.nuvio.tv.data.repository.AppReportChoices
 import com.nuvio.tv.data.repository.AppReportKind
 import com.nuvio.tv.data.repository.ReportStatus
+import com.nuvio.tv.ui.components.ArcNotice
 import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.components.NuvioScrollDefaults
 import com.nuvio.tv.ui.screens.player.PlaybackIssueReportStatus
@@ -70,6 +73,8 @@ internal fun ReportProblemSettingsContent(
     crashViewModel: CrashReportViewModel = hiltViewModel()
 ) {
     val recorderEnabled by viewModel.recorderEnabled.collectAsStateWithLifecycle()
+    val reportButtonsOn by viewModel.reportButtonsOn.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     val sentReports by viewModel.sentReports.collectAsStateWithLifecycle()
     val checkEnabled by viewModel.checkEnabled.collectAsStateWithLifecycle()
     val send by viewModel.send.collectAsStateWithLifecycle()
@@ -169,11 +174,21 @@ internal fun ReportProblemSettingsContent(
     }
 
     when (dialog) {
-        ReportDialogKind.PlaybackHint -> ReportHintDialog(
-            title = stringResource(R.string.report_row_playback),
-            message = stringResource(R.string.report_playback_dialog_message),
-            onClose = close
-        )
+        ReportDialogKind.PlaybackHint -> {
+            val needsSwitch = playbackHintNeedsSwitch(reportButtonsOn)
+            ReportHintDialog(
+                title = stringResource(R.string.report_row_playback),
+                message = stringResource(
+                    if (needsSwitch) R.string.report_playback_switch_off_message else R.string.report_playback_dialog_message
+                ),
+                onClose = close,
+                actionText = if (needsSwitch) stringResource(R.string.report_playback_switch_on_action) else null,
+                onAction = {
+                    viewModel.turnOnReportButtons()
+                    ArcNotice.makeText(context, R.string.report_playback_switch_on_done, Toast.LENGTH_SHORT).show()
+                }
+            )
+        }
         ReportDialogKind.Bug -> ReportFormDialog(AppReportKind.Bug, send, viewModel::send, close)
         ReportDialogKind.Idea -> ReportFormDialog(AppReportKind.Idea, send, viewModel::send, close)
         ReportDialogKind.SentList -> MyReportsDialog(sentReports, checkEnabled, onOpenReport = { viewModel.markViewed(it.code) }, onClose = close)
@@ -194,19 +209,34 @@ internal fun ReportProblemSettingsContent(
 }
 
 @Composable
-private fun ReportHintDialog(title: String, message: String, onClose: () -> Unit) {
-    val closeButton = remember { FocusRequester() }
-    LaunchedEffect(Unit) {
+private fun ReportHintDialog(
+    title: String,
+    message: String,
+    onClose: () -> Unit,
+    actionText: String? = null,
+    onAction: () -> Unit = {}
+) {
+    val primaryButton = remember { FocusRequester() }
+    val hasAction = actionText != null
+    LaunchedEffect(hasAction) {
         withFrameNanos { }
-        runCatching { closeButton.requestFocus() }
+        runCatching { primaryButton.requestFocus() }
     }
     NuvioDialog(onDismiss = onClose, title = title, subtitle = message, solidWithoutBlur = true) {
         SettingsDialogActionRow {
+            if (actionText != null) {
+                SettingsDialogActionButton(
+                    text = actionText,
+                    onClick = onAction,
+                    primary = true,
+                    modifier = Modifier.focusRequester(primaryButton)
+                )
+            }
             SettingsDialogActionButton(
                 text = stringResource(R.string.action_close),
                 onClick = onClose,
-                primary = true,
-                modifier = Modifier.focusRequester(closeButton)
+                primary = !hasAction,
+                modifier = if (hasAction) Modifier else Modifier.focusRequester(primaryButton)
             )
         }
     }
@@ -260,6 +290,7 @@ private fun ReportFormDialog(
                 onPick = {
                     where = it
                     step = ReportFormStep.Ready
+                    if (it == ReportWhere.Elsewhere && note.isBlank()) noteOpen = true
                 }
             )
         } else {

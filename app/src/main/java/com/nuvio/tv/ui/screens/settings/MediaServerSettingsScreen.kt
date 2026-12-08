@@ -175,6 +175,17 @@ internal fun MediaServerSettingsContent(
                             )
                         }
                     }
+                    if (connection.providerId in MEDIA_BROWSER_HOME_ROW_IDS) {
+                        item(key = "server_media_browser_home_rows") {
+                            SettingsToggleRow(
+                                title = stringResource(R.string.server_home_rows, providerName),
+                                subtitle = stringResource(R.string.server_home_rows_description, providerName),
+                                checked = connection.showHomeRows,
+                                enabled = connection.enabled,
+                                onToggle = { viewModel.setShowHomeRows(connection.id, !connection.showHomeRows) }
+                            )
+                        }
+                    }
                     if (connection.providerId == SiloProvider.ID) {
                         item(key = "server_silo_switch") {
                             SettingsActionRow(
@@ -262,7 +273,7 @@ internal fun MediaServerSettingsContent(
                             leadingIcon = Icons.Default.Sync,
                             onClick = {
                                 viewModel.refreshLibraries(connection.id) { failure ->
-                                    Toast.makeText(context, context.getString(failure.messageRes()), Toast.LENGTH_SHORT).show()
+                                    com.nuvio.tv.ui.components.ArcNotice.makeText(context, context.getString(failure.messageRes()), Toast.LENGTH_SHORT).show()
                                 }
                             }
                         )
@@ -410,3 +421,5 @@ internal fun MediaServerSettingsContent(
 private data class SiloSignInRequest(val address: String, val replacing: String? = null)
 
 private const val CERTIFICATE_PREVIEW_CHARS = 23
+
+private val MEDIA_BROWSER_HOME_ROW_IDS = setOf("emby", "jellyfin")

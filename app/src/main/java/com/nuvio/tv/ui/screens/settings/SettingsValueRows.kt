@@ -173,6 +173,7 @@ private fun SliderSettingsItemLayout(
         modifier = modifier
             .fillMaxWidth()
             .settingsJumpAnchor(title, shape)
+            .settingsCutRing({ isFocused }, shape)
             .onFocusChanged { state ->
                 val nowFocused = state.isFocused
                 if (isFocused != nowFocused) {
@@ -366,6 +367,7 @@ internal fun ColorSettingsItem(
         onClick = { if (enabled) onClick() },
         modifier = Modifier
             .fillMaxWidth()
+            .settingsCutRing({ isFocused }, settingsRowShape())
             .onFocusChanged { state ->
                 val nowFocused = state.isFocused
                 if (isFocused != nowFocused) {

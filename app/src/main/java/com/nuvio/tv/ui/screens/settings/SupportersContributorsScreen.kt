@@ -270,7 +270,7 @@ private fun SupportersContentPanel(
         modifier = modifier
             .fillMaxSize()
             .clip(RoundedCornerShape(28.dp))
-            .background(Color.Black.copy(alpha = 0.85f))
+            .background(com.nuvio.tv.ui.v2.components.ObsidianGlass.plainColor(Color.Black.copy(alpha = 0.85f)))
             .border(NuvioTheme.spacing.hairline, NuvioTheme.colors.Border, RoundedCornerShape(28.dp))
             .padding(NuvioTheme.spacing.xl),
         verticalArrangement = Arrangement.spacedBy(18.dp)

@@ -299,6 +299,7 @@ private fun PlexUserTile(
         modifier = modifier
             .width(120.dp)
             .settingsItemFocus(focused)
+            .settingsCutRing({ focused }, shape)
             .onFocusChanged { focused = it.isFocused },
         colors = settingsRowColors(),
         border = settingsRowBorder(shape = shape),

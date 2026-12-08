@@ -86,12 +86,45 @@ internal fun V2PreferenceControls(part: V2PreferencePart, initialFocusRequester:
                 selected = appearance.visualStyle,
                 options = listOf(
                     VisualStyle.CINEMATIC_GLASS to stringResource(R.string.v2_style_cinematic),
-                    VisualStyle.PURE_LIQUID_DARK to stringResource(R.string.v2_style_dark)
+                    VisualStyle.PURE_LIQUID_DARK to stringResource(R.string.v2_style_dark),
+                    VisualStyle.PURE_BLACK to stringResource(R.string.v2_style_black),
+                    VisualStyle.OBSIDIAN to stringResource(R.string.v2_style_obsidian)
                 ),
                 onSelect = { value ->
                     V2AppearancePreferenceStore.update(context) { it.copy(visualStyle = value) }
                 }
             )
+            if (appearance.visualStyle == VisualStyle.OBSIDIAN) {
+                SettingsToggleRow(
+                    title = stringResource(R.string.v2_obsidian_texture_title),
+                    subtitle = stringResource(R.string.v2_obsidian_texture_subtitle),
+                    checked = appearance.obsidianTexture,
+                    onToggle = { scope.launch {
+                        V2AppearancePreferenceStore.update(context) { it.copy(obsidianTexture = !it.obsidianTexture) }
+                    } }
+                )
+                SettingsToggleRow(
+                    title = stringResource(R.string.v2_cut_edges_title),
+                    subtitle = stringResource(R.string.v2_cut_edges_subtitle),
+                    checked = appearance.obsidianEdge,
+                    onToggle = { scope.launch {
+                        V2AppearancePreferenceStore.update(context) { it.copy(obsidianEdge = !it.obsidianEdge) }
+                    } }
+                )
+            }
+            if (appearance.visualStyle == VisualStyle.CINEMATIC_GLASS || appearance.visualStyle == VisualStyle.PURE_LIQUID_DARK) {
+                val cutEdgesOn = com.nuvio.tv.ui.v2.components.ObsidianGlass.cutEdgesOn(
+                    appearance.cutEdges, com.nuvio.tv.ui.v2.quality.LocalVisualQuality.current.tier
+                )
+                SettingsToggleRow(
+                    title = stringResource(R.string.v2_cut_edges_title),
+                    subtitle = stringResource(R.string.v2_cut_edges_subtitle),
+                    checked = cutEdgesOn,
+                    onToggle = { scope.launch {
+                        V2AppearancePreferenceStore.update(context) { it.copy(cutEdges = !cutEdgesOn) }
+                    } }
+                )
+            }
             V2ChoiceRow(
                 title = stringResource(R.string.v2_navigation_title),
                 selected = appearance.navigationStyle,

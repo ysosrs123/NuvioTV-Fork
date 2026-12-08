@@ -96,6 +96,11 @@ import com.nuvio.tv.core.report.RecorderEvent
 import com.nuvio.tv.data.repository.ArcBreadcrumbs
 import com.nuvio.tv.ui.navigation.Screen
 import com.nuvio.tv.ui.screens.player.AudioOutputRouteDetector
+import com.nuvio.tv.ui.screens.player.isSoftwareDecoder as isSoftwareCodec
+import androidx.media3.common.MimeTypes
+import androidx.media3.exoplayer.mediacodec.MediaCodecUtil
+import com.nuvio.tv.core.formatcheck.Av1BoxFacts
+import com.nuvio.tv.core.formatcheck.FormatCheckSmallBoxAv1
 import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
@@ -299,6 +304,7 @@ private fun settingNoteLabel(note: FormatSettingNote): String = stringResource(
         FormatSettingNote.HDR10_PLUS_STRIPPED -> R.string.format_check_note_hdr10_plus
         FormatSettingNote.CLOSED_APP_LAST_RUN -> R.string.format_check_note_closed_app
         FormatSettingNote.DV_CLIP_NOT_JUDGED -> R.string.format_check_dv_clip_not_judged
+        FormatSettingNote.AV1_LOW_MEMORY -> R.string.format_check_av1_low_memory
     }
 )
 
@@ -468,6 +474,7 @@ private fun ResultTile(
         modifier = modifier
             .padding(vertical = NuvioTheme.spacing.xxs)
             .settingsItemFocus(focused)
+            .settingsCutRing({ focused }, settingsRowShape())
             .onFocusChanged { focused = it.isFocused },
         colors = settingsRowColors(),
         border = settingsRowBorder(1f, settingsRowShape()),
@@ -911,6 +918,7 @@ private fun QuestionOption(
             .fillMaxWidth()
             .padding(vertical = 2.dp)
             .settingsItemFocus(focused)
+            .settingsCutRing({ focused }, settingsRowShape())
             .onFocusChanged { focused = it.isFocused },
         colors = settingsRowColors(),
         border = settingsRowBorder(1f, settingsRowShape()),
@@ -1033,9 +1041,19 @@ private suspend fun currentCheckSettings(context: Context): FormatCheckSettings 
                 if (!it.dts) add(AudioRoute.DTS)
                 if (!it.dtsHd) add(AudioRoute.DTS_HD)
             }
-        }.orEmpty()
+        }.orEmpty(),
+        av1Box = av1BoxFacts(context)
     )
 }
+
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+private fun av1BoxFacts(context: Context): Av1BoxFacts? = runCatching {
+    val am = context.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+    val info = android.app.ActivityManager.MemoryInfo().also(am::getMemoryInfo)
+    val hardwareAv1 = MediaCodecUtil.getDecoderInfos(MimeTypes.VIDEO_AV1, false, false)
+        .any { !isSoftwareCodec(it) }
+    Av1BoxFacts(info.totalMem, am.isLowRamDevice, hardwareAv1)
+}.getOrNull()
 
 private suspend fun runFormatCheck(context: Context, nav: NavController, start: FormatCheckStart) {
     val mode = start.mode
@@ -1068,6 +1086,16 @@ private suspend fun runFormatCheck(context: Context, nav: NavController, start: 
             if (clip.id == closedAppLastRun) {
                 results += FormatCheckVerdicts.skippedAfterAppClosed(clip.id)
                 FormatCheckSession.noteResult(clip.id, FormatVerdict.FAILED)
+                continue
+            }
+            if (FormatCheckSmallBoxAv1.skips(clip, settings)) {
+                settings.av1Box?.let { box ->
+                    val line = FormatCheckSmallBoxAv1.line(clip.id, box)
+                    Log.w(TAG, line)
+                    PlaybackRecorder.event(RecorderEvent.TRACK, line)
+                }
+                results += FormatCheckSmallBoxAv1.result(clip.id)
+                FormatCheckSession.noteResult(clip.id, FormatVerdict.NOT_TESTED)
                 continue
             }
             runCatching { FormatCheckStore.setRunningClip(context, clip.id) }

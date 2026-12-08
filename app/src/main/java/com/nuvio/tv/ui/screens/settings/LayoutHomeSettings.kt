@@ -115,6 +115,7 @@ internal fun LayoutHomeLayoutSection(
             }
         }
     }
+    TitleTextSettingRows()
 }
 
 @Composable

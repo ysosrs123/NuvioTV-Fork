@@ -38,6 +38,7 @@ import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.data.mediaserver.ServerConnection
 import com.nuvio.tv.data.mediaserver.ServerFailure
 import com.nuvio.tv.data.mediaserver.serverLogoRes
+import com.nuvio.tv.data.mediaserver.sortedByTypeThenName
 import com.nuvio.tv.data.mediaserver.plex.PlexProvider
 import com.nuvio.tv.data.mediaserver.silo.SiloNativeProvider
 import com.nuvio.tv.data.mediaserver.silo.SiloProvider
@@ -55,7 +56,9 @@ internal fun MediaServersSettingsContent(
     var plexSignIn by remember { mutableStateOf(false) }
     var confirmRemoveFromAccount by remember { mutableStateOf(false) }
     val context = LocalContext.current
-    val connections = uiState.connections
+    val connections = remember(uiState.connections) {
+        uiState.connections.sortedByTypeThenName { viewModel.provider(it)?.displayName ?: it.providerId }
+    }
     val focusModifier = initialFocusRequester?.let { Modifier.focusRequester(it) } ?: Modifier
 
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -181,7 +184,7 @@ internal fun MediaServersSettingsContent(
                         confirmRemoveFromAccount = false
                         viewModel.removeFromAccount { removed ->
                             val message = if (removed) R.string.servers_account_removed else R.string.servers_account_remove_failed
-                            Toast.makeText(context, context.getString(message), Toast.LENGTH_SHORT).show()
+                            com.nuvio.tv.ui.components.ArcNotice.makeText(context, context.getString(message), Toast.LENGTH_SHORT).show()
                         }
                     },
                     primary = true

@@ -48,6 +48,7 @@ import kotlinx.coroutines.launch
 internal fun PlayerControlLayoutEditor(
     snapshot: PlayerControlLayoutSnapshot,
     currentProfile: Int?,
+    reportSwitchOn: Boolean,
     save: suspend (PlayerControlLayoutSnapshot, PlayerControlLayout?) -> Boolean,
     onDismiss: () -> Unit
 ) {
@@ -62,7 +63,7 @@ internal fun PlayerControlLayoutEditor(
     var moreExpanded by remember { mutableStateOf(false) }
     LaunchedEffect(editor.canPreviewMore) { if (!editor.canPreviewMore) moreExpanded = false }
     var popupBounds by remember { mutableStateOf<IntRect?>(null) }
-    val previewAvailable = PlayerControlAction.offered().let { if (previewEpisode) it else it - setOf(PlayerControlAction.EPISODES, PlayerControlAction.NEXT_EPISODE) }
+    val previewAvailable = playerControlPreviewAvailable(previewEpisode, reportSwitchOn)
     var deckPlan by remember { mutableStateOf(PlayerControlDeckPlan(emptyList(), 0, 0, 0, null)) }
     var saving by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
@@ -179,7 +180,9 @@ internal fun PlayerControlLayoutEditor(
                 }
                 val selected = editor.draft.preview.entries.single { it.action == editor.selected }
                 Text(stringResource(R.string.player_layout_selected_group, playerControlLabel(editor.selected),
-                    stringResource(if (!selected.visible) R.string.player_layout_hidden else if (selected.action !in previewAvailable) R.string.player_layout_preview_unavailable else if (selected.action in deckPlan.collapsedActions) R.string.player_layout_in_more else R.string.player_layout_shown)),  
+                    if (selected.visible && selected.action == PlayerControlAction.REPORT && !reportSwitchOn)
+                        stringResource(R.string.player_layout_report_switch_off, stringResource(R.string.advanced_playback_issue_reports))
+                    else stringResource(if (!selected.visible) R.string.player_layout_hidden else if (selected.action !in previewAvailable) R.string.player_layout_preview_unavailable else if (selected.action in deckPlan.collapsedActions) R.string.player_layout_in_more else R.string.player_layout_shown)),
                     maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
                 Text(stringResource(if (editor.moving) R.string.player_layout_move_help else if (!editor.canPreviewMore)
                     R.string.player_layout_more_hidden_help else if (editor.selected == PlayerControlAction.MORE)

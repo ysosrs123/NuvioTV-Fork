@@ -184,7 +184,7 @@ internal fun settingsRowColors(): CardColors = if (isFlatSettingsStyle()) {
 internal fun settingsRowBorder(
     contentAlpha: Float = 1f,
     shape: RoundedCornerShape = settingsRowShape()
-): CardBorder = if (isFlatSettingsStyle()) {
+): CardBorder = if (isFlatSettingsStyle() || settingsCutRingOn()) {
     CardDefaults.border(border = Border.None, focusedBorder = Border.None)
 } else {
     CardDefaults.border(
@@ -224,7 +224,8 @@ internal data class SettingsPickerOption<T>(
     val trailing: String? = null,
     val titleFontFamily: FontFamily? = null,
     val warning: String? = null,
-    val note: String? = null
+    val note: String? = null,
+    val leading: (@Composable () -> Unit)? = null
 )
 
 @Composable
@@ -394,6 +395,7 @@ internal fun SettingsRailButton(
             .fillMaxWidth()
             .heightIn(min = if (LocalV2Appearance.current != null) 54.dp else SettingsRailItemHeight)
             .settingsItemFocus(isFocused)
+            .settingsCutRing({ isFocused }, RoundedCornerShape(SettingsPillRadius))
             .onFocusChanged { state ->
                 val nowFocused = state.isFocused
                 if (isFocused != nowFocused) {
@@ -426,7 +428,7 @@ internal fun SettingsRailButton(
                     border = NuvioTheme.focusRing.border(NuvioTheme.spacing.hairline),
                     shape = RoundedCornerShape(SettingsPillRadius)
                 ) else Border.None,
-                focusedBorder = Border(
+                focusedBorder = if (settingsCutRingOn()) Border.None else Border(
                     border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
                     shape = RoundedCornerShape(SettingsPillRadius)
                 )
@@ -684,6 +686,7 @@ internal fun SettingsGroupCard(
     modifier: Modifier = Modifier,
     title: String? = null,
     subtitle: String? = null,
+    clipContent: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val v2 = LocalV2Appearance.current
@@ -692,7 +695,7 @@ internal fun SettingsGroupCard(
         val glass = v2.settingsPresentation == com.nuvio.tv.domain.model.SettingsPresentation.GLASS
         Column(
             modifier = modifier.fillMaxWidth().padding(top = NuvioTheme.spacing.xs)
-                .then(if (glass) Modifier.nuvioGlass(GlassRole.PANEL, shape = SettingsHorizonGroupShape) else Modifier)
+                .then(if (glass) Modifier.nuvioGlass(GlassRole.PANEL, shape = SettingsHorizonGroupShape, clipContent = clipContent, stoneCard = true) else Modifier)
                 .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
@@ -790,7 +793,8 @@ internal fun SettingsToggleRow(
     titleTrailingIcon: ImageVector? = null,
     titleTrailingIconTint: Color = NuvioTheme.colors.TextPrimary,
     expandSubtitleOnFocus: Boolean = false,
-    leadingIcon: ImageVector? = null
+    leadingIcon: ImageVector? = null,
+    titleMaxLines: Int = 1
 ) {
     val contentAlpha = if (enabled) 1f else 0.4f
     var isFocused by remember { mutableStateOf(false) }
@@ -810,6 +814,7 @@ internal fun SettingsToggleRow(
                 toggleableState = if (checked) ToggleableState.On else ToggleableState.Off
             }
             .settingsItemFocus(isFocused)
+            .settingsCutRing({ isFocused }, settingsRowShape())
             .onFocusChanged { state ->
                 val nowFocused = state.isFocused
                 if (isFocused != nowFocused) {
@@ -839,7 +844,7 @@ internal fun SettingsToggleRow(
                         text = title,
                         style = MaterialTheme.typography.bodyLarge,
                         color = NuvioTheme.colors.TextPrimary.copy(alpha = contentAlpha),
-                        maxLines = 1,
+                        maxLines = titleMaxLines,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
                     )
@@ -913,6 +918,7 @@ internal fun SettingsActionRow(
                 role = Role.Button
             }
             .settingsItemFocus(isFocused)
+            .settingsCutRing({ isFocused }, shape ?: settingsRowShape())
             .onFocusChanged { state ->
                 val nowFocused = state.isFocused
                 if (isFocused != nowFocused) {
@@ -1076,6 +1082,10 @@ internal fun <T> SettingsSingleChoiceDialog(
                                 .padding(NuvioTheme.spacing.lg),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
+                            option.leading?.let { leading ->
+                                leading()
+                                Spacer(modifier = Modifier.width(NuvioTheme.spacing.md))
+                            }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = option.title,

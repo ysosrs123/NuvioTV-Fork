@@ -73,6 +73,8 @@ private const val NuvioRepositoryUrl = "https://github.com/ysosrs123/NuvioTV-For
 private const val TmdbUrl = "https://www.themoviedb.org"
 private const val TraktUrl = "https://trakt.tv"
 private const val TvMazeUrl = "https://www.tvmaze.com"
+private const val JustWatchUrl = "https://www.justwatch.com"
+private const val JUSTWATCH_NAME = "JustWatch"
 private const val SimklUrl = "https://simkl.com"
 private const val PremiumizeUrl = "https://www.premiumize.me"
 private const val TorboxUrl = "https://torbox.app"
@@ -409,6 +411,11 @@ private fun dataAttributionItems() = listOfNotNull(
         body = stringResource(R.string.licenses_attributions_tmdb_body),
         url = TmdbUrl,
         logo = LicenseLogo.Drawable(R.drawable.rating_tmdb)
+    ),
+    LicenseAttributionItem(
+        title = JUSTWATCH_NAME,
+        body = stringResource(R.string.licenses_attributions_justwatch_body),
+        url = JustWatchUrl
     ),
     LicenseAttributionItem(
         title = stringResource(R.string.licenses_attributions_trakt_title),

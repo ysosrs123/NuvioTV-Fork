@@ -395,7 +395,7 @@ private fun MDBListApiKeyDialog(
 
     LaunchedEffect(Unit) {
         viewModel.validationError.collect {
-            Toast.makeText(context, invalidApiKeyMsg, Toast.LENGTH_SHORT).show()
+            com.nuvio.tv.ui.components.ArcNotice.makeText(context, invalidApiKeyMsg, Toast.LENGTH_SHORT).show()
         }
     }
 

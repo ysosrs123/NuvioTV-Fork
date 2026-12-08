@@ -83,10 +83,14 @@ internal fun PlaybackAudioSection(
     if (isExoEngine) {
         SettingsToggleRow(
             title = stringResource(R.string.audio_skip_silence),
-            subtitle = stringResource(R.string.audio_skip_silence_sub),
+            subtitle = if (settings.effectiveTunnelingEnabled) {
+                stringResource(R.string.player_aspect_tunneling_unavailable)
+            } else {
+                stringResource(R.string.audio_skip_silence_sub)
+            },
             checked = settings.skipSilence,
             onToggle = { onUpdate { setSkipSilence(!settings.skipSilence) } },
-            enabled = enabled
+            enabled = enabled && !settings.effectiveTunnelingEnabled
         )
     }
 
@@ -272,7 +276,7 @@ private fun SurroundSettingsRows(
         enabled = enabled && learnedFormats.isNotEmpty(),
         onClick = {
             onUpdate { forgetLearnedAudioRejections() }
-            Toast.makeText(context, clearedMessage, Toast.LENGTH_SHORT).show()
+            com.nuvio.tv.ui.components.ArcNotice.makeText(context, clearedMessage, Toast.LENGTH_SHORT).show()
         }
     )
 
@@ -292,7 +296,7 @@ private fun SurroundSettingsRows(
         onClick = {
             stallMemoCleared = true
             onUpdate { forgetTunnelStalls() }
-            Toast.makeText(context, stallsClearedMessage, Toast.LENGTH_SHORT).show()
+            com.nuvio.tv.ui.components.ArcNotice.makeText(context, stallsClearedMessage, Toast.LENGTH_SHORT).show()
         }
     )
 }

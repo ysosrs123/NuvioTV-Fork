@@ -176,6 +176,12 @@ class SettingsSearchTest {
     ) + classicHomeRows
 
     @Test
+    fun `no search result borrows its page's subtitle`() {
+        val pageSubtitles = setOf(R.string.backup_subtitle)
+        assertEquals(emptyList<SettingsSearchEntry>(), SETTINGS_SEARCH_ENTRIES.filter { it.explanation in pageSubtitles })
+    }
+
+    @Test
     fun `Background sound is found on a box with the memory for it and not offered on a small one`() {
         val entry = SETTINGS_SEARCH_ENTRIES.single { it.title == R.string.atmosphere_background_sound_title }
         assertTrue(entry.fitsBox(roomForBackgroundSound = true))

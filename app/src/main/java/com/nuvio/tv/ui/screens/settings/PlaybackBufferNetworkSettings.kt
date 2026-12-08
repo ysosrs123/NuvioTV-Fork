@@ -32,7 +32,6 @@ import com.nuvio.tv.core.player.thumbnail.SeekThumbnails
 import com.nuvio.tv.data.local.PlayerSettings
 import com.nuvio.tv.data.local.VodCacheSizeMode
 import com.nuvio.tv.ui.screens.player.NuvioExoPlayerPerformanceHelper
-import kotlin.math.min
 
 @androidx.annotation.OptIn(UnstableApi::class)
 @Composable
@@ -92,9 +91,10 @@ internal fun PlaybackBufferNetworkSection(
 
     if (settings.bufferEngineEnabled) {
         CustomBufferControls(settings = settings, onUpdate = onUpdate, updateMemory = updateMemory)
-        SettingsSectionLabel(text = stringResource(R.string.playback_cache_header))
-        DiskCacheControls(settings = settings, onUpdate = onUpdate)
     }
+
+    SettingsSectionLabel(text = stringResource(R.string.playback_cache_header))
+    DiskCacheControls(settings = settings, onUpdate = onUpdate)
 
     SettingsSectionLabel(text = stringResource(R.string.playback_network_label))
     SettingsToggleRow(
@@ -591,17 +591,7 @@ private fun formatStorageSize(bytes: Long): String {
     return stringResource(R.string.unit_size_mb, String.format("%.0f", mb))
 }
 
-private fun resolveManualVodCacheMaxMb(freeDiskBytes: Long): Int {
-    val freeDiskMb = freeDiskBytes.coerceAtLeast(0L) / (1024L * 1024L)
-    val dynamicMaxMb = when {
-        freeDiskMb > VOD_CACHE_FREE_SPACE_RESERVE_MB -> freeDiskMb - VOD_CACHE_FREE_SPACE_RESERVE_MB
-        else -> (freeDiskMb * 8L) / 10L
-    }
-    val boundedMb = min(
-        PlayerSettings.MAX_VOD_CACHE_SIZE_MB.toLong(),
-        dynamicMaxMb.coerceAtLeast(PlayerSettings.MIN_VOD_CACHE_SIZE_MB.toLong())
-    )
-    return boundedMb.toInt()
-}
+private fun resolveManualVodCacheMaxMb(freeDiskBytes: Long): Int =
+    com.nuvio.tv.core.player.VodCacheSizing.manualMaxMb(freeDiskBytes)
 
 private const val VOD_CACHE_FREE_SPACE_RESERVE_MB = 1024L

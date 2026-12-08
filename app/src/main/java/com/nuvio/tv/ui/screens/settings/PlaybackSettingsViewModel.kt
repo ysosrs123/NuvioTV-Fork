@@ -1,6 +1,7 @@
 package com.nuvio.tv.ui.screens.settings
 
 import com.nuvio.tv.domain.model.SubtitleFont
+import com.nuvio.tv.data.local.StatsPanelCorner
 import com.nuvio.tv.data.local.SubtitleOutlineSize
 import androidx.lifecycle.ViewModel
 import androidx.media3.common.util.UnstableApi
@@ -194,8 +195,9 @@ class PlaybackSettingsViewModel @Inject constructor(
         playerSettingsDataStore.setDtsHdTvPassthrough(enabled)
     }
 
-    fun resetIecPassthroughProbe() {
+    suspend fun resetIecPassthroughProbe() {
         _iecProbeFeedback.tryEmit(IecProbeFeedback.STARTED)
+        playerSettingsDataStore.clearIecPlainWriterRoutes()
         PlatformIecAudioTrackFactory.resetIec61937Probe { usable ->
             _iecProbeFeedback.tryEmit(
                 if (usable) IecProbeFeedback.AVAILABLE else IecProbeFeedback.UNAVAILABLE
@@ -236,6 +238,7 @@ class PlaybackSettingsViewModel @Inject constructor(
     suspend fun forgetLearnedAudioRejections() {
         playerSettingsDataStore.clearLearnedAudioRejections()
         AudioRejectionReverifier.ledger.invalidate()
+        PlatformIecAudioTrackFactory.forgetIecPlainWriter()
     }
 
     suspend fun forgetTunnelStalls() {
@@ -299,6 +302,10 @@ class PlaybackSettingsViewModel @Inject constructor(
         playerSettingsDataStore.setControlsHideSeconds(seconds)
     }
 
+    suspend fun setStatsPanelCorner(corner: StatsPanelCorner) {
+        playerSettingsDataStore.setStatsPanelCorner(corner)
+    }
+
     suspend fun setSkipBarEnabled(enabled: Boolean) {
         playerSettingsDataStore.setSkipBarEnabled(enabled)
     }
@@ -351,6 +358,10 @@ class PlaybackSettingsViewModel @Inject constructor(
 
     suspend fun setAfrAllowSeamlessSwitch(enabled: Boolean) {
         playerSettingsDataStore.setAfrAllowSeamlessSwitch(enabled)
+    }
+
+    suspend fun setAfrAllowOtherSizes(enabled: Boolean) {
+        playerSettingsDataStore.setAfrAllowOtherSizes(enabled)
     }
 
     suspend fun setAfrAllowLowRates(enabled: Boolean) {
@@ -451,6 +462,10 @@ class PlaybackSettingsViewModel @Inject constructor(
 
     suspend fun setSubtitleShowOnlyPreferredLanguages(enabled: Boolean) {
         playerSettingsDataStore.setSubtitleShowOnlyPreferredLanguages(enabled)
+    }
+
+    suspend fun setPreferSdhSubtitles(enabled: Boolean) {
+        playerSettingsDataStore.setPreferSdhSubtitles(enabled)
     }
 
     suspend fun setSubtitleStripSdh(enabled: Boolean) {

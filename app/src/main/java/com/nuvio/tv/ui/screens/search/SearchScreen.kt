@@ -193,6 +193,7 @@ fun SearchScreen(
     var isVoiceListening by remember { mutableStateOf(false) }
     var voiceRmsLevel by remember { mutableStateOf(0f) }
     var voicePartial by remember { mutableStateOf("") }
+    val voiceTry = remember { VoiceTry() }
     var discoverFocusedItemIndex by rememberSaveable { mutableStateOf(0) }
     var restoreDiscoverFocus by rememberSaveable { mutableStateOf(false) }
     var pendingDiscoverRestoreOnResume by rememberSaveable { mutableStateOf(false) }
@@ -218,7 +219,7 @@ fun SearchScreen(
                 pendingFocusMoveToResultsQuery = recognized
             }
         } else {
-            Toast.makeText(context, strVoiceNoSpeech, Toast.LENGTH_SHORT).show()
+            com.nuvio.tv.ui.components.ArcNotice.makeText(context, strVoiceNoSpeech, Toast.LENGTH_SHORT).show()
         }
     }
     val isVoiceSearchAvailable = remember(context) { SpeechRecognizer.isRecognitionAvailable(context) }
@@ -267,13 +268,14 @@ fun SearchScreen(
             isVoiceListening = true
             runCatching {
                 speechRecognizer?.cancel()
+                voiceTry.start(android.os.SystemClock.elapsedRealtime())
                 speechRecognizer?.startListening(buildRecognizeIntent())
             }.onFailure {
                 isVoiceListening = false
-                Toast.makeText(context, strVoiceUnavailable, Toast.LENGTH_SHORT).show()
+                com.nuvio.tv.ui.components.ArcNotice.makeText(context, strVoiceUnavailable, Toast.LENGTH_SHORT).show()
             }
         } else {
-            Toast.makeText(context, strVoiceMicPermission, Toast.LENGTH_SHORT).show()
+            com.nuvio.tv.ui.components.ArcNotice.makeText(context, strVoiceMicPermission, Toast.LENGTH_SHORT).show()
         }
     }
     LaunchedEffect(hasRecordAudioPermission) {
@@ -281,9 +283,10 @@ fun SearchScreen(
     }
     DisposableEffect(speechRecognizer) {
         val listener = object : RecognitionListener {
-            override fun onReadyForSpeech(params: Bundle?) = Unit
-            override fun onBeginningOfSpeech() = Unit
+            override fun onReadyForSpeech(params: Bundle?) = voiceTry.ready()
+            override fun onBeginningOfSpeech() = voiceTry.speech()
             override fun onRmsChanged(rmsdB: Float) {
+                voiceTry.rms(rmsdB)
                 // Normalize RMS dB to 0..1 range. Typical values: -2 (silence) to 10 (loud).
                 voiceRmsLevel = ((rmsdB + 2f) / 12f).coerceIn(0f, 1f)
             }
@@ -295,6 +298,7 @@ fun SearchScreen(
                 isVoiceListening = false
                 voiceRmsLevel = 0f
                 Log.w("SearchScreen", "Voice recognition error: $error")
+                Log.i("SearchScreen", voiceTry.line("error $error", android.os.SystemClock.elapsedRealtime()))
                 val heardSoFar = voiceSearchWordsOnError(error, voicePartial)
                 voicePartial = ""
                 if (heardSoFar != null) {
@@ -304,13 +308,13 @@ fun SearchScreen(
                 when (error) {
                     SpeechRecognizer.ERROR_NO_MATCH,
                     SpeechRecognizer.ERROR_SPEECH_TIMEOUT ->
-                        Toast.makeText(context, strVoiceNoSpeech, Toast.LENGTH_SHORT).show()
+                        com.nuvio.tv.ui.components.ArcNotice.makeText(context, strVoiceNoSpeech, Toast.LENGTH_SHORT).show()
                     SpeechRecognizer.ERROR_RECOGNIZER_BUSY,
                     SpeechRecognizer.ERROR_CLIENT -> Unit
                     SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ->
-                        Toast.makeText(context, strVoiceMicPermission, Toast.LENGTH_SHORT).show()
+                        com.nuvio.tv.ui.components.ArcNotice.makeText(context, strVoiceMicPermission, Toast.LENGTH_SHORT).show()
                     else ->
-                        Toast.makeText(context, strVoiceFailed, Toast.LENGTH_SHORT).show()
+                        com.nuvio.tv.ui.components.ArcNotice.makeText(context, strVoiceFailed, Toast.LENGTH_SHORT).show()
                 }
             }
 
@@ -322,6 +326,13 @@ fun SearchScreen(
                     voicePartial
                 )
                 voicePartial = ""
+                Log.i(
+                    "SearchScreen",
+                    voiceTry.line(
+                        "result ${recognized.split(' ').count { it.isNotBlank() }} words",
+                        android.os.SystemClock.elapsedRealtime()
+                    )
+                )
                 onVoiceQueryResultState.value(recognized)
             }
 
@@ -329,7 +340,10 @@ fun SearchScreen(
                 partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                     ?.firstOrNull()
                     ?.takeIf(String::isNotBlank)
-                    ?.let { voicePartial = it }
+                    ?.let {
+                        voicePartial = it
+                        voiceTry.partial()
+                    }
             }
         }
 
@@ -341,17 +355,18 @@ fun SearchScreen(
     }
     val launchVoiceSearch: () -> Unit = {
         if (!isVoiceSearchAvailable || speechRecognizer == null) {
-            Toast.makeText(context, strVoiceUnavailable, Toast.LENGTH_SHORT).show()
+            com.nuvio.tv.ui.components.ArcNotice.makeText(context, strVoiceUnavailable, Toast.LENGTH_SHORT).show()
         } else if (!recordAudioPermissionGranted) {
             requestAudioPermission.launch(Manifest.permission.RECORD_AUDIO)
         } else {
             isVoiceListening = true
             runCatching {
                 speechRecognizer.cancel()
+                voiceTry.start(android.os.SystemClock.elapsedRealtime())
                 speechRecognizer.startListening(buildRecognizeIntent())
             }.onFailure {
                 isVoiceListening = false
-                Toast.makeText(context, strVoiceUnavailable, Toast.LENGTH_SHORT).show()
+                com.nuvio.tv.ui.components.ArcNotice.makeText(context, strVoiceUnavailable, Toast.LENGTH_SHORT).show()
             }
         }
     }

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -25,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.tv.R
+import com.nuvio.tv.ui.screens.player.reportButtonSwitchedOn
 import com.nuvio.tv.core.torrent.TorrentCacheClearResult
 import com.nuvio.tv.core.torrent.TorrentSettingsData
 import com.nuvio.tv.core.torrent.TorrentState
@@ -44,17 +46,40 @@ import androidx.compose.runtime.withFrameNanos
 @Composable
 fun PlaybackSettingsScreen(
     viewModel: PlaybackSettingsViewModel = hiltViewModel(),
-    onBackPress: () -> Unit = {}
+    onBackPress: () -> Unit = {},
+    showResolutionMatching: Boolean = false
 ) {
     BackHandler { onBackPress() }
 
-    SettingsStandaloneScaffold(
-        title = stringResource(R.string.playback_title),
-        subtitle = stringResource(R.string.playback_subtitle)
-    ) {
-        PlaybackSettingsContent(viewModel = viewModel)
+    val jump = remember { SettingsJumpState() }
+    if (showResolutionMatching) {
+        val title = stringResource(R.string.playback_resolution_matching)
+        LaunchedEffect(Unit) {
+            jump.start(RESOLUTION_MATCHING_ENTRY, title)
+            delay(VIDEO_JUMP_TIMEOUT_MS)
+            jump.giveUp()
+        }
+        LaunchedEffect(jump.landedTitle) {
+            if (jump.landedTitle == null) return@LaunchedEffect
+            delay(VIDEO_JUMP_GLOW_MS)
+            jump.clearLanded()
+        }
+    }
+    CompositionLocalProvider(LocalSettingsJump provides jump.takeIf { showResolutionMatching }) {
+        SettingsStandaloneScaffold(
+            title = stringResource(R.string.playback_title),
+            subtitle = stringResource(R.string.playback_subtitle)
+        ) {
+            PlaybackSettingsContent(viewModel = viewModel)
+        }
     }
 }
+
+private val RESOLUTION_MATCHING_ENTRY = SettingsSearchEntry(
+    R.string.playback_resolution_matching, 0, SettingsCategory.PLAYBACK, playback = PlaybackSection.VIDEO
+)
+private const val VIDEO_JUMP_TIMEOUT_MS = 6_000L
+private const val VIDEO_JUMP_GLOW_MS = 1_600L
 
 private const val PLAYBACK_ENTRY_FOCUS_FRAMES = 10
 
@@ -127,7 +152,7 @@ fun PlaybackSettingsContent(
                 IecProbeFeedback.AVAILABLE -> iecProbeAvailable
                 IecProbeFeedback.UNAVAILABLE -> iecProbeUnavailable
             }
-            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+            com.nuvio.tv.ui.components.ArcNotice.makeText(context, message, Toast.LENGTH_LONG).show()
         }
     }
 
@@ -142,6 +167,7 @@ fun PlaybackSettingsContent(
         PlayerControlLayoutEditor(
             captured,
             layoutSnapshot?.profileId,
+            reportSwitchOn = reportButtonSwitchedOn(playerSettings.playbackIssueReportsEnabled),
             save = viewModel::saveControlLayout,
             onDismiss = { editorSnapshot = null }
         )
@@ -196,7 +222,7 @@ fun PlaybackSettingsContent(
                         } catch (cancelled: CancellationException) {
                             throw cancelled
                         } catch (_: Exception) {
-                            Toast.makeText(
+                            com.nuvio.tv.ui.components.ArcNotice.makeText(
                                 context,
                                 context.getString(R.string.player_layout_load_failed),
                                 Toast.LENGTH_SHORT

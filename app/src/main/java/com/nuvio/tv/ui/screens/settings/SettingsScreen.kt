@@ -945,6 +945,7 @@ fun SettingsScreen(
                     modifier = Modifier
                         .width(if (com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null) 244.dp else 220.dp)
                         .fillMaxHeight()
+                        .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.obsidianRail(NuvioTheme.spacing.lg) })
                 ) {
                     LazyColumn(
                         state = railListState,

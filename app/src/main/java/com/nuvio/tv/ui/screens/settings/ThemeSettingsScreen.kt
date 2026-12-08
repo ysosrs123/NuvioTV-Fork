@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.ui.screens.settings
 
+import androidx.compose.ui.draw.drawWithCache
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
 import com.nuvio.tv.ui.screens.ambient.AMBIENT_BEFORE_OLED_DIM
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -125,6 +126,11 @@ internal fun themeRowEntryIndex(selectedIndex: Int, laidOut: Collection<Int>, th
     else -> laidOut.filter { it in 0 until themeCount }.minOrNull()
 }
 
+// Entering the page from the menu lands on its first row in both interfaces; only the return from
+// Atmosphere's own page goes back to that card.
+internal fun experienceRowTakesEntryFocus(isV2: Boolean, returnToAtmosphere: Boolean): Boolean =
+    !(isV2 && returnToAtmosphere)
+
 @Composable
 fun ThemeSettingsContent(
     viewModel: ThemeSettingsViewModel = hiltViewModel(),
@@ -174,7 +180,7 @@ fun ThemeSettingsContent(
             // Let the dialog window detach before recreating the Activity to avoid focus/window ANRs.
             delay(150)
             context.findActivity()?.recreate()
-                ?: Toast.makeText(context, strRestartHint, Toast.LENGTH_LONG).show()
+                ?: com.nuvio.tv.ui.components.ArcNotice.makeText(context, strRestartHint, Toast.LENGTH_LONG).show()
             pendingLanguageRestart = false
         }
     }
@@ -256,7 +262,10 @@ fun ThemeSettingsContent(
                 )
             }
             item(key = "v2_experience") {
-                V2PreferenceControls(V2PreferencePart.EXPERIENCE, if (isV2 && !returnToAtmosphere) initialFocusRequester else null)
+                V2PreferenceControls(
+                    V2PreferencePart.EXPERIENCE,
+                    initialFocusRequester.takeIf { experienceRowTakesEntryFocus(isV2, returnToAtmosphere) }
+                )
             }
             if (isV2) {
                 item(key = "v2_quality") { V2PreferenceControls(V2PreferencePart.QUALITY) }
@@ -293,15 +302,7 @@ fun ThemeSettingsContent(
                                             viewModel.onEvent(ThemeSettingsEvent.SelectTheme(theme))
                                         }
                                     },
-                                    modifier = if (
-                                        !isV2 && uiState.themesLoaded &&
-                                        theme == initialTheme &&
-                                        initialFocusRequester != null
-                                    ) {
-                                        Modifier.focusRequester(initialFocusRequester)
-                                    } else {
-                                        Modifier
-                                    }.then(
+                                    modifier = (
                                         themeFocusRequesters[theme]?.let { Modifier.focusRequester(it) } ?: Modifier
                                     ).then(
                                         if (themeIndex == 0) {
@@ -365,6 +366,26 @@ fun ThemeSettingsContent(
                             com.nuvio.tv.data.local.V2AppearancePreferenceStore.flow(context)
                         }.collectAsState(initial = null)
                         pickerAppearance?.let { stored ->
+                            SettingsToggleRow(
+                                title = stringResource(R.string.v2_style_obsidian),
+                                subtitle = stringResource(R.string.original_obsidian_subtitle),
+                                checked = stored.originalObsidian,
+                                onToggle = { pickerScope.launch {
+                                    com.nuvio.tv.data.local.V2AppearancePreferenceStore.update(context) {
+                                        it.copy(originalObsidian = !it.originalObsidian)
+                                    }
+                                } }
+                            )
+                            if (stored.originalObsidian) SettingsToggleRow(
+                                title = stringResource(R.string.v2_obsidian_texture_title),
+                                subtitle = stringResource(R.string.v2_obsidian_texture_subtitle),
+                                checked = stored.obsidianTexture,
+                                onToggle = { pickerScope.launch {
+                                    com.nuvio.tv.data.local.V2AppearancePreferenceStore.update(context) {
+                                        it.copy(obsidianTexture = !it.obsidianTexture)
+                                    }
+                                } }
+                            )
                             SettingsToggleRow(
                                 title = stringResource(R.string.profile_picker_posters_title),
                                 subtitle = stringResource(R.string.profile_picker_posters_subtitle),
@@ -711,6 +732,7 @@ private fun ThemeSwatchChip(
                     .then(if (theme == AppTheme.GLASS && isV2Settings()) Modifier
                         .background(Brush.linearGradient(listOf(Color.White.copy(alpha = .12f), Color.Transparent, Color.Black.copy(alpha = .10f))))
                         .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = .65f), Color.White.copy(alpha = .10f), Color.White.copy(alpha = .35f))), CircleShape)
+                    else if (palette.cutFocusRing) Modifier.obsidianSwatch()
                     else Modifier.background(palette.accentBrush())),
                 contentAlignment = Alignment.Center
             ) {
@@ -732,7 +754,7 @@ private fun ThemeSwatchChip(
                     Icon(
                         imageVector = Icons.Default.Check,
                         contentDescription = stringResource(R.string.cd_selected),
-                        tint = if (theme == AppTheme.GLASS && isV2Settings()) Color.White else palette.onSecondary,
+                        tint = if ((theme == AppTheme.GLASS && isV2Settings()) || palette.cutFocusRing) Color.White else palette.onSecondary,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -866,4 +888,19 @@ internal fun AppTheme.localizedName(): String = when (this) {
     AppTheme.ROSE -> stringResource(R.string.theme_color_rose)
     AppTheme.WHITE -> stringResource(R.string.theme_color_white)
     AppTheme.GLASS -> stringResource(R.string.theme_color_glass)
+    AppTheme.OBSIDIAN -> stringResource(R.string.v2_style_obsidian)
+}
+
+/** The Obsidian accent shown as itself: black stone with the three-line cut edge it draws round focused items. */
+private fun Modifier.obsidianSwatch(): Modifier = drawWithCache {
+    val px = kotlin.math.round(2.dp.toPx() / com.nuvio.tv.ui.v2.components.ObsidianGlass.FocusLayers.size).coerceAtLeast(1f)
+    val body = Brush.linearGradient(listOf(Color(0xFF1A1B1E), com.nuvio.tv.ui.v2.appearance.ObsidianBody, Color(0xFF0B0B0D)))
+    val rings = com.nuvio.tv.ui.v2.components.ObsidianGlass.FocusLayers.mapIndexed { i, layer ->
+        (size.minDimension / 2f - px * i - px / 2f) to layer.color.copy(alpha = layer.alpha)
+    }
+    val stroke = androidx.compose.ui.graphics.drawscope.Stroke(px)
+    onDrawBehind {
+        drawCircle(body)
+        rings.forEach { (radius, color) -> drawCircle(color, radius = radius, style = stroke) }
+    }
 }

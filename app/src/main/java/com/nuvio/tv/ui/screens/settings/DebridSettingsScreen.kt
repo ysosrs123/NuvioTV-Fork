@@ -150,7 +150,7 @@ fun DebridSettingsContent(
 
     LaunchedEffect(uiState.serverError) {
         val error = uiState.serverError ?: return@LaunchedEffect
-        Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
+        com.nuvio.tv.ui.components.ArcNotice.makeText(context, error, Toast.LENGTH_SHORT).show()
     }
 
     Column(
@@ -423,6 +423,16 @@ fun DebridSettingsContent(
                                     )
                                 }
 
+                                item(key = "debrid_per_resolution_quality_limit") {
+                                    SettingsActionRow(
+                                        title = stringResource(R.string.debrid_stream_per_resolution_quality_limit_title),
+                                        subtitle = stringResource(R.string.debrid_stream_per_resolution_quality_limit_subtitle),
+                                        value = streamMaxResultsLabel(uiState.streamPreferences.maxPerResolutionQuality),
+                                        onClick = { activeStreamPicker = DebridStreamPicker.MAX_PER_RESOLUTION_QUALITY },
+                                        enabled = true
+                                    )
+                                }
+
                                 item(key = "debrid_size_range") {
                                     SettingsActionRow(
                                         title = stringResource(R.string.debrid_stream_size_range_title),
@@ -570,6 +580,14 @@ fun DebridSettingsContent(
             selectedValue = uiState.streamPreferences.maxPerQuality,
             onSelected = { value ->
                 viewModel.setStreamPreferences(uiState.streamPreferences.copy(maxPerQuality = value))
+                activeStreamPicker = null
+            },
+            onDismiss = { activeStreamPicker = null }
+        )
+        DebridStreamPicker.MAX_PER_RESOLUTION_QUALITY -> DebridMaxResultsDialog(
+            selectedValue = uiState.streamPreferences.maxPerResolutionQuality,
+            onSelected = { value ->
+                viewModel.setStreamPreferences(uiState.streamPreferences.copy(maxPerResolutionQuality = value))
                 activeStreamPicker = null
             },
             onDismiss = { activeStreamPicker = null }
@@ -1640,7 +1658,7 @@ private fun DebridApiKeyDialog(
 
     LaunchedEffect(Unit) {
         viewModel.validationError.collect { message ->
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            com.nuvio.tv.ui.components.ArcNotice.makeText(context, message, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -1758,6 +1776,7 @@ private enum class DebridStreamPicker {
     MAX_RESULTS,
     MAX_PER_RESOLUTION,
     MAX_PER_QUALITY,
+    MAX_PER_RESOLUTION_QUALITY,
     SORT_MODE,
     SIZE_RANGE,
     PREFERRED_RESOLUTIONS,

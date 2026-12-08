@@ -592,7 +592,7 @@ internal fun TrackingSettingsContent(
                 SettingsPickerOption<TrackingProviderId?>(
                     null,
                     ratingSourceLabel(null),
-                    description = stringResource(R.string.tracking_ratings_off_description)
+                    description = stringResource(R.string.tracking_ratings_off_stars_description)
                 )
             ) + trackingState.availableRatingSources.map { source ->
                 SettingsPickerOption<TrackingProviderId?>(
@@ -1160,7 +1160,7 @@ private fun ratingSourceLabel(source: TrackingProviderId?): String = when (sourc
 
 @Composable
 private fun ratingSourceDescription(source: TrackingProviderId): String? = when (source) {
-    TrackingProviderId.SIMKL -> stringResource(R.string.tracking_ratings_simkl_description)
+    TrackingProviderId.SIMKL -> stringResource(R.string.tracking_ratings_simkl_watched_description)
     TrackingProviderId.MDBLIST -> stringResource(R.string.tracking_ratings_mdblist_description)
     TrackingProviderId.TRAKT, TrackingProviderId.FLOPPY, TrackingProviderId.WETRAKR -> null
 }

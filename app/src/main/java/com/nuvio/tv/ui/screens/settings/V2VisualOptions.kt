@@ -31,6 +31,7 @@ internal fun <T> V2VisualOptions(title: String, selectedValue: T, options: List<
     val values = options.map { it.first }
     val requesters = remember(values) { values.associateWith { FocusRequester() } }
     val entry = requesters.getValue(selectedValue)
+    val stacked = options.size > 3
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(title, style = MaterialTheme.typography.titleSmall, color = NuvioTheme.colors.TextPrimary)
         Row(Modifier.fillMaxWidth().settingsOptionRow(entry), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -52,16 +53,25 @@ internal fun <T> V2VisualOptions(title: String, selectedValue: T, options: List<
                         border = Border(BorderStroke(if (chosen) 1.5.dp else 1.dp,
                             if (chosen) accent.copy(alpha = .8f) else Color.White.copy(alpha = .14f)), shape = shape),
                         focusedBorder = Border.None)) {
-                    Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        V2OptionPreview(value, accent, Modifier.width(112.dp).height(63.dp))
-                        Row(Modifier.weight(1f), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    val labelRow: @Composable (Modifier) -> Unit = { rowModifier ->
+                        Row(rowModifier, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(label, style = MaterialTheme.typography.labelLarge, color = Color.White,
+                                minLines = if (stacked) 2 else 1, maxLines = 2,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f))
                             Canvas(Modifier.padding(start = 10.dp).size(16.dp)) {
                                 drawCircle(if (chosen) accent else Color.White.copy(alpha = .55f), style = Stroke(1.5.dp.toPx()))
                                 if (chosen) drawCircle(Color.White, radius = size.minDimension * .2f)
                             }
                         }
+                    }
+                    // Four or more choices leave too little room beside the picture: the name goes underneath, so no word is split.
+                    if (stacked) Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        V2OptionPreview(value, accent, Modifier.fillMaxWidth().aspectRatio(16f / 9f))
+                        labelRow(Modifier.fillMaxWidth())
+                    } else Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        V2OptionPreview(value, accent, Modifier.width(112.dp).height(63.dp))
+                        labelRow(Modifier.weight(1f))
                     }
                 }
             }
@@ -88,7 +98,10 @@ private fun <T> V2OptionPreview(value: T, accent: Color, modifier: Modifier) {
         val settings=value is SettingsPresentation
         val player=value is PlayerChromeStyle
         val focus=value is FocusStyle
-        drawRoundRect(Brush.linearGradient(if (dark) listOf(Color(0xFF07111A),Color(0xFF203544),Color(0xFF03080D))
+        val obsidian=value == VisualStyle.OBSIDIAN
+        val black=value == VisualStyle.PURE_BLACK || obsidian
+        drawRoundRect(Brush.linearGradient(if (black) listOf(Color.Black,Color(0xFF1C1C1C),Color.Black)
+            else if (dark) listOf(Color(0xFF07111A),Color(0xFF203544),Color(0xFF03080D))
             else listOf(Color(0xDD08121D),Color(0x66594738),Color(0x44BA8652))), cornerRadius=CornerRadius(8.dp.toPx()))
         if (settings) {
             drawRoundRect(Color(0x9908121E), Offset(w*.03f,h*.06f), Size(w*.23f,h*.88f),CornerRadius(5.dp.toPx()))
@@ -102,12 +115,16 @@ private fun <T> V2OptionPreview(value: T, accent: Color, modifier: Modifier) {
             repeat(5) { i -> drawCircle(if(i==0) accent else Color.White.copy(alpha=.7f),4.dp.toPx(),Offset(w*(.12f+i*.16f),h*.83f)) }
         } else {
             if(sidebar) drawRoundRect(Color(0xAA162B3B),Offset(w*.02f,h*.06f),Size(w*.14f,h*.88f),CornerRadius(5.dp.toPx()))
-            else drawRoundRect(Color(0xBB08131D),Offset(w*.05f,h*.06f),Size(w*.9f,h*.14f),CornerRadius(3.dp.toPx()))
+            else drawRoundRect(if (black) Color(0xFF000000) else Color(0xBB08131D),Offset(w*.05f,h*.06f),Size(w*.9f,h*.14f),CornerRadius(3.dp.toPx()))
+            if (obsidian) listOf(Color(0xFF9CC4FF), Color.White, Color(0xFFFFC98A)).forEachIndexed { i, c ->
+                val d=i*1.dp.toPx()
+                drawRoundRect(c.copy(alpha=.6f),Offset(w*.05f+d,h*.06f+d),Size(w*.9f-2*d,h*.14f-2*d),CornerRadius(3.dp.toPx()),style=Stroke(1.dp.toPx()))
+            } else if (black) drawRoundRect(Color.White.copy(alpha=.16f),Offset(w*.05f,h*.06f),Size(w*.9f,h*.14f),CornerRadius(3.dp.toPx()),style=Stroke(1.dp.toPx()))
             drawLine(Color.White.copy(alpha=.8f),Offset(w*.21f,h*.31f),Offset(w*.48f,h*.31f),3.dp.toPx())
             drawLine(Color.White.copy(alpha=.4f),Offset(w*.21f,h*.43f),Offset(w*.56f,h*.43f),1.dp.toPx())
             repeat(6) { i ->
                 val x=w*(.21f+i*.125f)
-                drawRoundRect(if(i==0) Color(0xFFAA7748) else Color(0xFF26323C),Offset(x,h*.55f),Size(w*.1f,h*.39f),CornerRadius(3.dp.toPx()))
+                drawRoundRect(if(i==0) Color(0xFFAA7748) else if (black) Color(0xFF1C1C1C) else Color(0xFF26323C),Offset(x,h*.55f),Size(w*.1f,h*.39f),CornerRadius(3.dp.toPx()))
                 if(i==0 && focus && value==FocusStyle.CINEMATIC_FOCUS) {
                     listOf(10f, 7f, 4f).forEach { width ->
                         drawRoundRect(accent.copy(alpha=.16f), Offset(x,h*.55f), Size(w*.1f,h*.39f),
