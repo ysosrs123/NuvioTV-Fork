@@ -620,7 +620,7 @@ enum class StreamAutoPlayMode {
 }
 
 enum class StreamListSort {
-    SOURCE_ORDER, BEST_QUALITY_FIRST
+    SOURCE_ORDER, BEST_QUALITY_FIRST, RESOLUTION_THEN_SIZE
 }
 
 enum class StreamAutoPlaySource {
