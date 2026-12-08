@@ -20,6 +20,84 @@ class IecSteadyHeadClockTest {
     private fun steps(nowUs: Long, stepUs: Long) = nowUs / stepUs * stepUs
 
     @Test
+    fun `engaging at the start is told apart from engaging for jumps`() {
+        val clock = IecSteadyHeadClock()
+        clock.engageAtStart()
+        assertTrue(clock.engaged)
+        assertTrue(clock.engagedAtStart)
+        clock.reset()
+        assertTrue(clock.engaged)
+        clock.release()
+        assertFalse(clock.engaged)
+        assertFalse(clock.engagedAtStart)
+
+        val jumpy = IecSteadyHeadClock()
+        play(jumpy, 23) { steps(it, 700_000L) }
+        assertTrue(jumpy.engaged)
+        assertFalse(jumpy.engagedAtStart)
+        jumpy.engageAtStart()
+        assertFalse(jumpy.engagedAtStart)
+    }
+
+    @Test
+    fun `a head that stands still while the output starts does not leave the picture late`() {
+        val clock = IecSteadyHeadClock()
+        clock.engageAtStart()
+        var now = 0L
+        while (now < 1_000_000L) {
+            assertEquals(0L, clock.positionUs(now, 0L, playing = true))
+            now += 100_000L
+        }
+        while (now < 4_000_000L) {
+            val head = now - 1_000_000L
+            assertEquals(head, clock.positionUs(now, head, playing = true))
+            now += 100_000L
+        }
+        clock.reset()
+        val resumeHead = 3_000_000L
+        assertEquals(resumeHead, clock.positionUs(now, resumeHead, playing = true))
+        assertEquals(resumeHead, clock.positionUs(now + 300_000L, resumeHead, playing = true))
+        val moving = resumeHead + 100_000L
+        assertEquals(moving, clock.positionUs(now + 400_000L, moving, playing = true))
+    }
+
+    @Test
+    fun `off declines the start engage but keeps the jump watch`() {
+        val clock = IecSteadyHeadClock { "off" }
+        clock.engageAtStart()
+        assertFalse(clock.engaged)
+        play(clock, 23) { steps(it, 700_000L) }
+        assertTrue(clock.engaged)
+        assertFalse(clock.engagedAtStart)
+    }
+
+    @Test
+    fun `the setting 1 starts engaged and counts as a choice`() {
+        val clock = IecSteadyHeadClock { "1" }
+        assertTrue(clock.engaged)
+        assertTrue(clock.engagedAtStart)
+        assertTrue(clock.forcedForTrack)
+    }
+
+    @Test
+    fun `a dropout mid-play starts the average over instead of running on`() {
+        val clock = IecSteadyHeadClock { null }
+        clock.engageAtStart()
+        var now = 0L
+        while (now < 3_000_000L) {
+            clock.positionUs(now, now, playing = true)
+            now += 100_000L
+        }
+        val stuck = now
+        var last = 0L
+        while (now < stuck + 3_000_000L) {
+            last = clock.positionUs(now, stuck, playing = true)
+            now += 100_000L
+        }
+        assertEquals(stuck, last)
+    }
+
+    @Test
     fun `a healthy box never engages`() {
         val clock = IecSteadyHeadClock()
         play(clock, 600) { it + (it / 1_000_000L % 2) * 25_000L }

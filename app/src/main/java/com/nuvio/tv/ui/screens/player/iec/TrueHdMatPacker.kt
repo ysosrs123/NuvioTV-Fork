@@ -278,6 +278,43 @@ internal class TrueHdMatPacker {
             return frame
         }
 
+        /**
+         * Copies [src] into [dst] with every payload byte ahead of the first major sync access unit zeroed, so a
+         * receiver resuming mid-stream never decodes a split access unit tail or minor units without their state.
+         * The burst header and the MAT codes are kept. False when no major sync was found and all of it was zeroed.
+         */
+        fun blankUntilMajorSync(src: ByteArray, dst: ByteArray, iecSwapped: Boolean): Boolean {
+            require(src.size == MAT_BUFFER_SIZE && dst.size == MAT_BUFFER_SIZE)
+            System.arraycopy(src, 0, dst, 0, MAT_BUFFER_SIZE)
+            val firstStart = BURST_HEADER_SIZE + MAT_START_CODE.size
+            val firstLength = MAT_POS_MIDDLE - firstStart
+            val secondStart = MAT_POS_MIDDLE + MAT_MIDDLE_CODE.size
+            val payloadLength = firstLength + (MAT_BUFFER_LIMIT - secondStart)
+
+            fun physical(logical: Int): Int {
+                val base = if (logical < firstLength) firstStart + logical else secondStart + (logical - firstLength)
+                return if (iecSwapped) base xor 1 else base
+            }
+
+            fun u8(logical: Int): Int = src[physical(logical)].toInt() and 0xFF
+
+            var majorAt = -1
+            var pos = 0
+            while (pos <= payloadLength - 8) {
+                if (u8(pos + 4) == 0xF8 && u8(pos + 5) == 0x72 && u8(pos + 6) == 0x6F &&
+                    (u8(pos + 7) and 0xFE) == 0xBA &&
+                    ((((u8(pos) shl 8) or u8(pos + 1)) and 0x0FFF) * 2) >= 10
+                ) {
+                    majorAt = pos
+                    break
+                }
+                pos += 2
+            }
+            val zeroEnd = if (majorAt >= 0) majorAt else payloadLength
+            for (i in 0 until zeroEnd) dst[physical(i)] = 0
+            return majorAt >= 0
+        }
+
         fun trueHdAccessUnitSize(data: ByteArray, offset: Int): Int {
             if (offset + 2 > data.size) return 0
             val word = ((data[offset].toInt() and 0xFF) shl 8) or (data[offset + 1].toInt() and 0xFF)

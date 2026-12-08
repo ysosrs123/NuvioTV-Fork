@@ -7,6 +7,7 @@ import androidx.media3.exoplayer.audio.AudioOffloadSupport
 import androidx.media3.exoplayer.audio.AudioSink
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -405,6 +406,27 @@ class IecAudioTimestampClockTest {
     }
 
     @Test
+    fun losslessStream_takesTheSteadyClockFromTheFirstRead() {
+        val clock = ClockRig()
+        clock.pos(head = 96_000L, written = 288_000L, guardJumps = true, steadyFromStart = true)
+        assertEquals(IecAudioTimestampClock.SOURCE_STEADIED, clock.clock.lastSource)
+        assertTrue(clock.clock.isSteadied)
+        assertFalse(clock.clock.isSteadiedForJumps)
+        clock.reset()
+        assertTrue(clock.clock.isSteadied)
+        clock.clock.release()
+        assertFalse(clock.clock.isSteadied)
+    }
+
+    @Test
+    fun steadyFromStart_needsTheJumpGuard() {
+        val clock = ClockRig()
+        clock.pos(head = 96_000L, written = 288_000L, steadyFromStart = true)
+        assertEquals(IecAudioTimestampClock.SOURCE_HEAD, clock.clock.lastSource)
+        assertFalse(clock.clock.isSteadied)
+    }
+
+    @Test
     fun lastSource_saysWhereThePositionCameFrom() {
         val clock = ClockRig()
         assertEquals(IecAudioTimestampClock.SOURCE_NONE, clock.clock.lastSource)
@@ -679,7 +701,7 @@ class IecAudioTimestampClockTest {
         var speed = 1f
         var timestamp: IecAudioTimestampSample? = null
         var head = 0L
-        val clock = IecAudioTimestampClock { nowNs }
+        val clock = IecAudioTimestampClock(nowNanos = { nowNs })
 
         init {
             clock.reset()
@@ -701,7 +723,9 @@ class IecAudioTimestampClockTest {
             head: Long = this.head,
             written: Long = head + 192_000L,
             playHeld: Boolean = false,
-            playing: Boolean = true
+            playing: Boolean = true,
+            guardJumps: Boolean = false,
+            steadyFromStart: Boolean = false
         ): Long {
             this.head = head
             return clock.positionUs(
@@ -713,7 +737,9 @@ class IecAudioTimestampClockTest {
                 playHeld = playHeld,
                 timestamp = timestamp,
                 playbackSpeed = speed,
-                playing = playing
+                playing = playing,
+                guardJumps = guardJumps,
+                steadyFromStart = steadyFromStart
             )
         }
 

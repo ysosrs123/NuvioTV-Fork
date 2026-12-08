@@ -18,7 +18,8 @@ internal class IecClockReading(
 )
 
 internal class IecAudioTimestampClock(
-    private val nowNanos: () -> Long = System::nanoTime
+    private val nowNanos: () -> Long = System::nanoTime,
+    steadySetting: () -> String? = IecSteadyHeadClock::propertySetting
 ) {
     private var state = State.INITIALIZING
     private var initializeSystemTimeUs = 0L
@@ -33,10 +34,19 @@ internal class IecAudioTimestampClock(
     private var hasAcceptedTimestamp = false
     private var lastSystemTimeUs = C.TIME_UNSET
     private var lastPositionUs = C.TIME_UNSET
-    private val steadyClock = IecSteadyHeadClock()
+    private val steadyClock = IecSteadyHeadClock(steadySetting)
 
-    /** True once this box's position has proved too jumpy to follow; lasts for the track, seeks included. */
+    /** True while the picture follows the averaged head position; lasts for the track, seeks included. */
     val isSteadied: Boolean get() = steadyClock.engaged
+
+    /** `setprop debug.nuvio.iec.steady 1` was set when this track started. */
+    val steadyForced: Boolean get() = steadyClock.forcedForTrack
+
+    /** `setprop debug.nuvio.iec.steady off` was set when this track started: the plain clock only. */
+    val steadyOff: Boolean get() = steadyClock.offForTrack
+
+    /** Steadied because this box's position proved too jumpy, rather than from the start by choice. */
+    val isSteadiedForJumps: Boolean get() = steadyClock.engaged && !steadyClock.engagedAtStart
 
     /** Where the last position came from, or [SOURCE_NONE] before the first one. */
     @Volatile
@@ -73,7 +83,8 @@ internal class IecAudioTimestampClock(
         timestamp: IecAudioTimestampSample?,
         playbackSpeed: Float = 1f,
         playing: Boolean = true,
-        guardJumps: Boolean = false
+        guardJumps: Boolean = false,
+        steadyFromStart: Boolean = false
     ): Long {
         if (playHeld || writtenFrames <= 0L || startPtsUs == C.TIME_UNSET) {
             return AudioSink.CURRENT_POSITION_NOT_SET
@@ -86,6 +97,7 @@ internal class IecAudioTimestampClock(
         val safeHead = headFrames.coerceAtLeast(0L)
         val safeWritten = writtenFrames.coerceAtLeast(0L)
         val headUs = framesToUs(safeHead, sampleRate)
+        if (guardJumps && steadyFromStart) steadyClock.engageAtStart()
         if (guardJumps && steadyClock.engaged) {
             val rawSteadyUs = steadyClock.positionUs(systemTimeUs, headUs, playing)
             val steadyWrittenUs = framesToUs(safeWritten, sampleRate)

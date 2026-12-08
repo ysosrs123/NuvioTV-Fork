@@ -159,6 +159,36 @@ class IecDtsCoreTest {
     }
 
     @Test
+    fun aDtsHdFrameLabelledPlainDts_sendsItsCoreAndStaysOnIec() {
+        val factory = Tracks()
+        val inner = RecordingSink()
+        val sink = sink(factory, inner, dts(48_000))
+        val core = coreFrame(samples = 512, size = 2012, headerSize = 2012)
+        val frame = core + byteArrayOf(0x64, 0x58, 0x20, 0x25) + ByteArray(64)
+        assertTrue(sink.handleBuffer(ByteBuffer.wrap(frame), 0L, 1))
+        assertTrue(sink.isIecActive)
+        assertEquals(2048, factory.tracks.single().written)
+        assertEquals(1L, sink.dtsCoreOnlyBurstCount)
+        assertEquals(0, inner.buffers)
+
+        val littleEndian = swapped(core) + byteArrayOf(0x58, 0x64, 0x25, 0x20) + ByteArray(64)
+        assertTrue(sink.handleBuffer(ByteBuffer.wrap(littleEndian), 10_667L, 1))
+        assertTrue(sink.isIecActive)
+        assertEquals(4096, factory.tracks.single().written)
+    }
+
+    @Test
+    fun anOversizedFrameWithoutAnExtension_stillFallsBack() {
+        val factory = Tracks()
+        val inner = RecordingSink()
+        val sink = sink(factory, inner, dts(48_000))
+        val frame = coreFrame(samples = 512, size = 2012, headerSize = 2012) + ByteArray(68)
+        assertTrue(sink.handleBuffer(ByteBuffer.wrap(frame), 0L, 1))
+        assertFalse(sink.isIecActive)
+        assertEquals(1, inner.buffers)
+    }
+
+    @Test
     fun kodiLayout_stereoForDts_sevenOneForLossless() {
         assertEquals(2, IecPassthroughAudioSink.kodiPassthroughChannels(dts(48_000, channels = 6)))
         assertEquals(8, IecPassthroughAudioSink.kodiPassthroughChannels(dtsHd(6, DtsStreamType.MASTER_AUDIO)))
@@ -217,13 +247,19 @@ class IecDtsCoreTest {
         .setMetadata(type?.let { Metadata(it) })
         .build()
 
-    /** A big-endian core frame whose header says [samples] samples. */
-    private fun coreFrame(samples: Int, size: Int): ByteArray {
+    /** A big-endian core frame whose header says [samples] samples and, when given, a frame size of [headerSize]. */
+    private fun coreFrame(samples: Int, size: Int, headerSize: Int = 0): ByteArray {
         val frame = ByteArray(size)
         byteArrayOf(0x7F, 0xFE.toByte(), 0x80.toByte(), 0x01).copyInto(frame)
         val blocks = samples / 32 - 1
         frame[4] = (0x80 or (blocks shr 6)).toByte()
         frame[5] = ((blocks and 0x3F) shl 2).toByte()
+        if (headerSize > 0) {
+            val fsize = headerSize - 1
+            frame[5] = (frame[5].toInt() or ((fsize shr 12) and 0x03)).toByte()
+            frame[6] = (fsize shr 4).toByte()
+            frame[7] = ((fsize and 0x0F) shl 4).toByte()
+        }
         for (i in 16 until size) frame[i] = (i and 0x7F).toByte()
         return frame
     }

@@ -138,6 +138,7 @@ internal class PlatformIecAudioTrackFactory : IecAudioTrackFactory {
 
     override fun markIecPlainWriter() {
         iecPlainWriterOnRoute = true
+        plainWriterMarkedListener?.invoke()
     }
 
     override fun setReadyListener(listener: (() -> Unit)?) {
@@ -355,6 +356,11 @@ internal class PlatformIecAudioTrackFactory : IecAudioTrackFactory {
         private var iecPlainWriterOnRoute: Boolean = false
 
         @Volatile
+        private var plainWriterMarkedListener: (() -> Unit)? = null
+
+        private var plainWriterMarkedOwner: Any? = null
+
+        @Volatile
         private var iec176400Usable: Boolean = false
 
         @Volatile
@@ -400,6 +406,29 @@ internal class PlatformIecAudioTrackFactory : IecAudioTrackFactory {
             }
         }
 
+        /** Called when this output first needs the plain writer, so the caller can save it for the route. */
+        @Synchronized
+        fun setPlainWriterMarkedListener(owner: Any, listener: () -> Unit) {
+            plainWriterMarkedOwner = owner
+            plainWriterMarkedListener = listener
+        }
+
+        @Synchronized
+        fun clearPlainWriterMarkedListener(owner: Any) {
+            if (plainWriterMarkedOwner !== owner) return
+            plainWriterMarkedOwner = null
+            plainWriterMarkedListener = null
+        }
+
+        /** The output was saved as needing the plain writer in an earlier run. */
+        fun restoreIecPlainWriter() {
+            iecPlainWriterOnRoute = true
+        }
+
+        fun forgetIecPlainWriter() {
+            iecPlainWriterOnRoute = false
+        }
+
         internal fun probeFoundIecUsableForTest() {
             iec61937Usable = true
             iec61937KnownUnusable = false
@@ -411,6 +440,8 @@ internal class PlatformIecAudioTrackFactory : IecAudioTrackFactory {
             iec61937KnownUnusable = false
             iecTooSlowOnRoute = false
             iecPlainWriterOnRoute = false
+            plainWriterMarkedListener = null
+            plainWriterMarkedOwner = null
             iec176400Usable = false
             iec176400Probed = false
             iec61937ProbeRealFailures = 0

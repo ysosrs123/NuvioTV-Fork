@@ -263,10 +263,67 @@ class IecPlainWriterTest {
         assertTrue(events.any { it.startsWith("iec_fallback_to_raw reason=write_stall_ms=") })
     }
 
+    @Test
+    fun plainSeek_headPinnedAtTheOldValue_isLeftOutUntilTheNewStreamPassesIt() {
+        val track = OldHeadTrack(countsOn = false)
+        val sink = plainSink(track)
+        feedOld(sink, track, ms = 3_000)
+        assertTrue(track.reportedHead() > 400_000L)
+
+        seek(sink)
+        feedOld(sink, track, ms = 8_000)
+
+        assertTrue("the new stream passed the old head", track.reportedHead() > track.oldHead)
+        assertTrue(sink.isIecActive)
+        assertFalse(sink.isKeepAliveActive)
+        assertTrue(events.none { it.startsWith("iec_head_rate") })
+        assertTrue(events.none { it.startsWith("iec_reopened") || it.startsWith("iec_fallback_to_raw") })
+        assertEquals(0, raw.bytes)
+    }
+
+    @Test
+    fun plainSeek_headCountingOnFromTheOldValue_isRebasedSoASlowOutputIsStillSeen() {
+        val track = OldHeadTrack(countsOn = true)
+        val factory = Factory(track, plainOnRoute = true)
+        val sink = sink(factory)
+        sink.configure(trueHdFormat(), 0, null)
+        sink.play()
+        feedOld(sink, track, ms = 3_000)
+
+        seek(sink)
+        feedOld(sink, track, ms = 2_000)
+        assertTrue(sink.isIecActive)
+        assertTrue(events.none { it.startsWith("iec_head_rate") })
+
+        track.rate = 0.6
+        feedOld(sink, track, ms = 15_000)
+        assertTrue(events.any { it.startsWith("iec_head_rate rate=0.") })
+        assertTrue(factory.tooSlowMarked)
+    }
+
+    private fun seek(sink: IecPassthroughAudioSink) {
+        sink.pause()
+        sink.flush()
+        ptsBaseUs = 600_000_000L
+        au = 0
+        sink.play()
+    }
+
+    private fun feedOld(sink: IecPassthroughAudioSink, track: OldHeadTrack, ms: Int) {
+        repeat(ms) {
+            track.run()
+            for (i in 0 until 2) {
+                if (!sink.isIecActive || !sink.handleBuffer(unit(au), ptsBaseUs + au * AU_US, 1)) break
+                au++
+            }
+            clock[0] += 1_000_000L
+        }
+    }
+
     private var au = 0
     private var ptsBaseUs = 0L
 
-    private fun plainSink(track: PausableTrack): IecPassthroughAudioSink {
+    private fun plainSink(track: IecAudioTrack): IecPassthroughAudioSink {
         val sink = sink(Factory(track, plainOnRoute = true))
         sink.configure(trueHdFormat(), 0, null)
         sink.play()
@@ -440,6 +497,49 @@ class IecPlainWriterTest {
         private companion object {
             const val FRAMES_PER_MS = 192L
         }
+    }
+
+    /**
+     * A one-second track whose reported head does not restart on a flush: it stays at the old value until the new
+     * stream passes it, or with [countsOn] keeps counting from it.
+     */
+    private class OldHeadTrack(private val countsOn: Boolean) : IecAudioTrack {
+        override val sampleRate: Int = 192_000
+        override val frameSizeBytes: Int = 16
+        override val payload: HbrPayload = HbrPayload.IEC_BURST
+        override val bufferSizeBytes: Int = 192_000 * 16
+        private var written = 0L
+        private var played = 0.0
+        var oldHead = 0L
+        var rate = 1.0
+
+        fun run() {
+            played = minOf((written / frameSizeBytes).toDouble(), played + 192.0 * rate)
+        }
+
+        fun reportedHead(): Long = when {
+            countsOn -> oldHead + played.toLong()
+            else -> maxOf(oldHead, played.toLong())
+        }
+
+        override fun write(data: ByteArray, offset: Int, size: Int): Int {
+            val room = bufferSizeBytes - (written - played.toLong() * frameSizeBytes)
+            val count = minOf(size.toLong(), room).toInt().coerceAtLeast(0)
+            written += count
+            return count
+        }
+
+        override fun play() = Unit
+        override fun pause() = Unit
+        override fun flush() {
+            oldHead = reportedHead()
+            written = 0L
+            played = 0.0
+        }
+        override fun release() = Unit
+        override fun playbackHeadFrames(): Long = reportedHead()
+        override fun setVolume(volume: Float) = Unit
+        override fun underrunCount(): Int = 0
     }
 
     /** Takes [acceptMs] of sound and then refuses every write; the head is moved by the test. */

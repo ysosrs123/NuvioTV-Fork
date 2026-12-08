@@ -42,3 +42,56 @@ internal class IecPlaybackHeadTracker {
         const val WRAP_TO = 0x40000000L
     }
 }
+
+/**
+ * After a flush in place some outputs keep reporting the old play head: it stays pinned at the old value until the
+ * new stream passes it, or counts on from it. A head past what was written is not real, so it is either measured
+ * from where it stood after the flush or left out until it is.
+ */
+internal class IecFlushedHeadGuard {
+    private var armed = false
+    private var pinnedHead = NOT_SEEN
+    private var lastPinnedHead = NOT_SEEN
+    private var offset = 0L
+
+    @Synchronized
+    fun onFlush() {
+        armed = true
+        pinnedHead = NOT_SEEN
+        lastPinnedHead = NOT_SEEN
+        offset = 0L
+    }
+
+    @Synchronized
+    fun clear() {
+        armed = false
+        pinnedHead = NOT_SEEN
+        lastPinnedHead = NOT_SEEN
+        offset = 0L
+    }
+
+    /** The head on the new timeline, or null while the output still reports the old one. */
+    @Synchronized
+    fun headFrames(rawHead: Long, writtenFrames: Long): Long? {
+        if (!armed) return (rawHead - offset).coerceAtLeast(0L)
+        if (rawHead <= writtenFrames) {
+            if (rawHead == lastPinnedHead) return null
+            if (rawHead > 0L) armed = false
+            return rawHead
+        }
+        lastPinnedHead = rawHead
+        if (pinnedHead == NOT_SEEN || rawHead < pinnedHead) {
+            pinnedHead = rawHead
+            return null
+        }
+        if (rawHead - pinnedHead < COUNTING_ON_FRAMES) return null
+        offset = pinnedHead
+        armed = false
+        return (rawHead - offset).coerceAtLeast(0L)
+    }
+
+    private companion object {
+        const val NOT_SEEN = -1L
+        const val COUNTING_ON_FRAMES = 48_000L
+    }
+}

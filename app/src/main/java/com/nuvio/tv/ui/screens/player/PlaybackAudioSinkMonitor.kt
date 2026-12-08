@@ -275,6 +275,10 @@ internal class PlaybackAudioSinkMonitor(
 
     fun iecClockSteadied(): Boolean = iecSink?.iecClockSteadied() == true
 
+    fun iecClockSteadiedForJumps(): Boolean = iecSink?.iecClockSteadiedForJumps() == true
+
+    fun iecAudioPlayed(): Boolean = iecSink?.iecAudioPlayed() == true
+
     fun iecClockReading(): com.nuvio.tv.ui.screens.player.iec.IecClockReading? = iecSink?.iecClockReading()
 
     /** The output track's own underrun count, or null when no track can be read. */

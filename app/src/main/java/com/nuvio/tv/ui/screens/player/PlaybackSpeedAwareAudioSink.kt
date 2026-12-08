@@ -163,6 +163,10 @@ internal class PlaybackSpeedAwareAudioSink(
 
     fun iecClockSteadied(): Boolean = monitor.iecClockSteadied()
 
+    fun iecClockSteadiedForJumps(): Boolean = monitor.iecClockSteadiedForJumps()
+
+    fun iecAudioPlayed(): Boolean = monitor.iecAudioPlayed()
+
     fun iecClockReading(): com.nuvio.tv.ui.screens.player.iec.IecClockReading? = monitor.iecClockReading()
 
     fun sampleAudioRoute(): AudioRouteSnapshot? = monitor.sampleAudioRoute()

@@ -1,6 +1,7 @@
 package com.nuvio.tv.ui.screens.player.iec
 
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -52,6 +53,40 @@ class IecTooSlowRouteTest {
         assertTrue(factory.iecPlainWriterOnRoute())
         assertTrue(PlatformIecAudioTrackFactory().iecPlainWriterOnRoute())
         assertTrue(factory.iec61937Ready())
+    }
+
+    @Test
+    fun `a plain writer saved for the output in an earlier run is restored`() {
+        PlatformIecAudioTrackFactory.restoreIecPlainWriter()
+
+        assertTrue(PlatformIecAudioTrackFactory().iecPlainWriterOnRoute())
+        PlatformIecAudioTrackFactory.invalidateIec61937ProbeMemo(routeChanged = true)
+        assertFalse(PlatformIecAudioTrackFactory().iecPlainWriterOnRoute())
+    }
+
+    @Test
+    fun `forgetting the plain writer turns it off for this run`() {
+        PlatformIecAudioTrackFactory.restoreIecPlainWriter()
+        PlatformIecAudioTrackFactory.forgetIecPlainWriter()
+
+        assertFalse(PlatformIecAudioTrackFactory().iecPlainWriterOnRoute())
+    }
+
+    @Test
+    fun `the first plain writer trip is handed to the player to save`() {
+        val owner = Any()
+        var saved = 0
+        PlatformIecAudioTrackFactory.setPlainWriterMarkedListener(owner) { saved++ }
+        PlatformIecAudioTrackFactory().markIecPlainWriter()
+        assertEquals(1, saved)
+
+        PlatformIecAudioTrackFactory.clearPlainWriterMarkedListener(Any())
+        PlatformIecAudioTrackFactory().markIecPlainWriter()
+        assertEquals(2, saved)
+
+        PlatformIecAudioTrackFactory.clearPlainWriterMarkedListener(owner)
+        PlatformIecAudioTrackFactory().markIecPlainWriter()
+        assertEquals(2, saved)
     }
 
     @Test

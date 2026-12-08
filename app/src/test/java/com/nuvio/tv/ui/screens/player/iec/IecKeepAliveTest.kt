@@ -179,6 +179,59 @@ class IecKeepAliveTest {
     }
 
     @Test
+    fun resumeBlank_replayedFramesGoOutBlankedUpToAMajorSync_andTheQueueKeepsTheOriginals() {
+        val track = HeadTrack(fillerSignature = ByteArray(1))
+        val events = mutableListOf<String>()
+        val sink = sink(track, events, resumeBlank = true)
+        sink.configure(trueHdFormat(), 0, null)
+        sink.play()
+        feed(sink, 0 until 96, ptsStartUs = 0L)
+        val contentBefore = track.contents.size
+        val queuedAtPause = track.contents.subList(contentBefore - 2, contentBefore).map { it.copyOf() }
+        track.playHead = track.written - 2 * FRAME
+
+        sink.pause()
+        assertTrue(events.any { it.startsWith("iec_keepalive_replay frames=2") })
+        sink.play()
+        feed(sink, 96 until 120, ptsStartUs = 96 * AU_US)
+
+        val resumed = track.contents.drop(contentBefore)
+        assertTrue(resumed.size >= 2)
+        for (i in 0 until 2) {
+            val expected = ByteArray(TrueHdMatPacker.MAT_BUFFER_SIZE)
+            assertFalse("frame $i has no major sync", TrueHdMatPacker.blankUntilMajorSync(queuedAtPause[i], expected, true))
+            assertArrayEquals("frame $i", expected, resumed[i])
+            assertFalse("frame $i was changed", resumed[i].contentEquals(queuedAtPause[i]))
+        }
+        assertArrayEquals(
+            "a blanked frame keeps the burst header",
+            queuedAtPause[0].copyOfRange(0, 8),
+            resumed[0].copyOfRange(0, 8)
+        )
+    }
+
+    @Test
+    fun resumeBlank_withAMajorSyncEveryFrame_onlyTheBytesBeforeItAreBlanked() {
+        val track = HeadTrack(fillerSignature = ByteArray(1))
+        val events = mutableListOf<String>()
+        val sink = sink(track, events, resumeBlank = true)
+        sink.configure(trueHdFormat(), 0, null)
+        sink.play()
+        for (au in 0 until 96) assertTrue(offer(sink, au))
+        val contentBefore = track.contents.size
+        val queuedAtPause = track.contents[contentBefore - 1].copyOf()
+        val probe = ByteArray(TrueHdMatPacker.MAT_BUFFER_SIZE)
+        assertTrue(TrueHdMatPacker.blankUntilMajorSync(queuedAtPause, probe, true))
+        track.playHead = track.written - FRAME
+
+        sink.pause()
+        sink.play()
+        for (au in 96 until 120) offer(sink, au)
+
+        assertArrayEquals(probe, track.contents[contentBefore])
+    }
+
+    @Test
     fun aLatePause_replaysFromThePositionThePlayerLastSaw() {
         val track = HeadTrack()
         val events = mutableListOf<String>()
@@ -1162,7 +1215,8 @@ class IecKeepAliveTest {
         events: MutableList<String> = mutableListOf(),
         keepAlive: Boolean = true,
         dtsKeepAlive: Boolean = true,
-        stallMemory: IecOutputStallWatch.Memory = IecOutputStallWatch.LocalMemory()
+        stallMemory: IecOutputStallWatch.Memory = IecOutputStallWatch.LocalMemory(),
+        resumeBlank: Boolean = false
     ): IecPassthroughAudioSink = IecPassthroughAudioSink(
         sink = RecordingSink(),
         trackFactory = object : IecAudioTrackFactory {
@@ -1174,7 +1228,8 @@ class IecKeepAliveTest {
         keepAliveEnabled = keepAlive,
         keepAliveThreadEnabled = false,
         dtsKeepAliveEnabled = dtsKeepAlive,
-        stallMemory = stallMemory
+        stallMemory = stallMemory,
+        trueHdResumeBlankEnabled = resumeBlank
     )
 
     private fun feedDts(
