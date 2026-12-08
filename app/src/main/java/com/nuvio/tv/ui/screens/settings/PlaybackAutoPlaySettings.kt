@@ -569,6 +569,7 @@ private fun StreamReuseLastLinkCacheDurationDialog(
 private fun StreamListSort.label(): Int = when (this) {
     StreamListSort.SOURCE_ORDER -> R.string.stream_sort_sources_source_order
     StreamListSort.BEST_QUALITY_FIRST -> R.string.stream_sort_sources_best_first
+    StreamListSort.RESOLUTION_THEN_SIZE -> R.string.stream_sort_sources_resolution_then_size
 }
 
 @Composable

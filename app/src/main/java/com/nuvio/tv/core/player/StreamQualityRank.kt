@@ -169,14 +169,39 @@ object StreamQualityRank {
     fun order(
         streams: List<Stream>,
         preferences: DebridStreamPreferences? = null
+    ): StreamOrder = ordered(streams, preferences) { facts ->
+        val containers = streams.map(::containerScore)
+        bestFirst({ facts[it] }, { containers[it] })
+    }
+
+    /**
+     * The same shape as [order], but ranked by resolution first (highest first) and size second
+     * (largest first). Streams with no known size sort after sized streams at the same resolution;
+     * equal resolution and size keep the incoming order because [sortedWith] is stable.
+     */
+    fun orderByResolutionThenSize(
+        streams: List<Stream>,
+        preferences: DebridStreamPreferences? = null
+    ): StreamOrder = ordered(streams, preferences) { facts ->
+        compareBy<Int> { facts[it].resolutionRank }
+            .thenByDescending { facts[it].size ?: -1L }
+    }
+
+    /**
+     * Resolves the preferences, computes every fact once and reports the excluded indices; [comparator]
+     * builds the ordering over those facts.
+     */
+    private fun ordered(
+        streams: List<Stream>,
+        preferences: DebridStreamPreferences?,
+        comparator: (List<DirectDebridStreamFilter.StreamFacts>) -> Comparator<Int>
     ): StreamOrder {
         val effective = preferences ?: DEFAULT_PREFERENCES
         val facts = streams.map { DirectDebridStreamFilter.factsFor(it, effective) }
-        val containers = streams.map(::containerScore)
         val excluded = streams.indices.filterTo(HashSet()) {
             !DirectDebridStreamFilter.passesExclusionFilters(facts[it], effective)
         }
-        return StreamOrder(streams.indices.sortedWith(bestFirst({ facts[it] }, { containers[it] })), excluded)
+        return StreamOrder(streams.indices.sortedWith(comparator(facts)), excluded)
     }
 
     data class StreamOrder(val bestFirst: List<Int>, val excluded: Set<Int>)
