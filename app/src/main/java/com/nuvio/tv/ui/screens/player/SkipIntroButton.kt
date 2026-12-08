@@ -203,7 +203,7 @@ fun SkipIntroButton(
                     if (it.isFocused) onFocused?.invoke()
                 },
             colors = CardDefaults.colors(
-                containerColor = NuvioPrimitives.neutral875.copy(alpha = 0.85f),
+                containerColor = com.nuvio.tv.ui.v2.components.ObsidianGlass.plainColor(NuvioPrimitives.neutral875.copy(alpha = 0.85f)),
                 focusedContainerColor = Color.White
             ),
             shape = CardDefaults.shape(shape = RoundedCornerShape(NuvioTheme.radii.md))

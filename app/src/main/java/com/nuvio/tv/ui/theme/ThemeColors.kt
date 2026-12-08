@@ -23,7 +23,9 @@ data class ThemeColorPalette(
     val field: Color = NuvioPrimitives.neutral850,
     val menu: Color = NuvioPrimitives.neutral875,
     val modal: Color = NuvioPrimitives.neutral900,
-    val playerOverlay: Color = Color(0xCC000000)
+    val playerOverlay: Color = Color(0xCC000000),
+    /** The focus ring drawn as the Obsidian cut edge: a cool rim, a white core and a warm inner line. */
+    val cutFocusRing: Boolean = false
 )
 
 object ThemeColors {
@@ -108,6 +110,21 @@ object ThemeColors {
         background = Color(0xFF080A0C), surface = Color(0xFF14181C)
     )
 
+    /** Smoked silver, for Obsidian and any other style. */
+    val Obsidian = ThemeColorPalette(
+        secondary = Color(0xFFC9CDD3),
+        secondaryVariant = Color(0xFF8C929B),
+        onSecondary = NuvioPrimitives.neutral925,
+        onSecondaryVariant = NuvioPrimitives.neutral925,
+        focusRing = Color(0xFFEEF0F4),
+        focusBackground = Color(0x20EEF0F4),
+        background = Color(0xFF050506),
+        backgroundElevated = Color(0xFF0F1012),
+        backgroundCard = Color(0xFF17181B),
+        surface = Color(0xFF111214),
+        cutFocusRing = true
+    )
+
     fun getColorPalette(
         theme: AppTheme,
         customColors: CustomThemeColors = CustomThemeColors.Default
@@ -128,6 +145,7 @@ object ThemeColors {
             AppTheme.ROSE -> Rose
             AppTheme.WHITE -> White
             AppTheme.GLASS -> Glass
+            AppTheme.OBSIDIAN -> Obsidian
         }
     }
 }

@@ -25,6 +25,7 @@ import com.nuvio.tv.ui.v2.quality.LocalGlassTokens
  * [over] draws on top of the focus edge, inside the focus layer, unclipped.
  */
 fun Modifier.nuvioV2Focus(focused: Boolean, shape: Shape, accentOverride: Color? = null, hardwareShadow: Boolean = true, stationary: Boolean = false,
+    landing: (() -> Int)? = null,
     over: (androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit)? = null): Modifier {
     // Stationary focus snaps off: idle posters have no outgoing animation or decoration.
     // Do not create per-card animation jobs, draw caches and glint state for an invisible edge.
@@ -44,6 +45,9 @@ fun Modifier.nuvioV2Focus(focused: Boolean, shape: Shape, accentOverride: Color?
     val adaptive = NuvioTheme.currentTheme != com.nuvio.tv.domain.model.AppTheme.GLASS &&
         appearance.accentMode == com.nuvio.tv.domain.model.AccentMode.ADAPTIVE_ARTWORK
     val focusColors = com.nuvio.tv.ui.v2.appearance.v2AccentColors(focus = true, override = accentOverride)
+    val cutRing = accentOverride == null && NuvioTheme.palette.cutFocusRing
+    val richRing = com.nuvio.tv.ui.v2.quality.LocalVisualQuality.current.tier != com.nuvio.tv.ui.v2.quality.VisualQualityTier.PERFORMANCE
+    val glint = if (cutRing) ObsidianPrismRing.rememberGlint(slide = ObsidianPrismRing.sweeps(richRing)) else null
     val progress = animateFloatAsState(
         targetValue = if (focused) 1f else 0f,
         animationSpec = if (stationary) androidx.compose.animation.core.snap()
@@ -58,7 +62,8 @@ fun Modifier.nuvioV2Focus(focused: Boolean, shape: Shape, accentOverride: Color?
     ) else Modifier
     // Stationary posters never transform or cast a shadow. Avoid a RenderNode per
     // cached card and, especially, subscribing every idle shadow to hero accent changes.
-    val transformLayer = if (stationary) Modifier else Modifier.graphicsLayer {
+    // A sweeping glint on a stationary item redraws only that item, not the row or page it sits in.
+    val transformLayer = if (stationary) (if (glint?.slide == true) Modifier.graphicsLayer() else Modifier) else Modifier.graphicsLayer {
         // Read animated state in the layer, not in composition or measurement.
         val p = progress.value
         scaleX = if (stationary) 1f else 1f + (transform.scale - 1f) * p
@@ -103,10 +108,15 @@ fun Modifier.nuvioV2Focus(focused: Boolean, shape: Shape, accentOverride: Color?
         else com.nuvio.tv.ui.theme.createThemeBrush(focusColors.map {
             androidx.compose.ui.graphics.lerp(it, Color.White, .7f)
         })
+        // The Obsidian accent: the prism glint ring, made once per size (ObsidianPrismRing).
+        val prism = if (cutRing) with(ObsidianPrismRing) { prismRing(shape, 1f, richRing) } else null
         onDrawWithContent {
             drawContent()
             val p = progress.value
-            if (p > 0f && !(clearGlass && cinematic)) {
+            if (prism != null && glint != null) {
+                glint.observe(focused, landing?.invoke() ?: 0)
+                if (p > 0f) with(prism) { draw(glint, p) }
+            } else if (p > 0f && !(clearGlass && cinematic)) {
                 if (clearGlass) drawOutline(outline, Color.Black, alpha = p * .38f, style = contrastStroke)
                 blooms.forEach { (width, alpha) -> drawOutline(outline, bloomBrush, alpha = p * alpha, style = width) }
                 drawOutline(outline, edgeBrush, alpha = p, style = stroke)

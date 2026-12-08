@@ -13,6 +13,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import com.nuvio.tv.domain.model.VisualStyle
+import com.nuvio.tv.ui.components.softWhenCovered
 import com.nuvio.tv.ui.v2.appearance.LocalResolvedAppearance
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
 import com.nuvio.tv.ui.v2.quality.LocalGlassTokens
@@ -29,6 +30,11 @@ class PopupGlassBackdrop {
         private set
     fun attachTrailer() { liveTrailers++ }
     fun detachTrailer() { liveTrailers = (liveTrailers - 1).coerceAtLeast(0) }
+    /** Standard pop-ups open over the page; the page shows one soft still while any is up. */
+    var covers by mutableIntStateOf(0)
+        private set
+    fun cover() { covers++ }
+    fun uncover() { covers = (covers - 1).coerceAtLeast(0) }
     fun attach() { consumers++ }
     fun detach() { consumers = (consumers - 1).coerceAtLeast(0) }
 }
@@ -58,13 +64,16 @@ fun PopupGlassSource(content: @Composable () -> Unit) {
             }
         }
     }
+    // A moving trailer would freeze in the still, and the player keeps its own picture, so neither is softened.
+    val softPage = backdrop != null && backdrop.covers > 0 && backdrop.liveTrailers == 0 &&
+        LocalResolvedAppearance.current?.playbackActive != true
     Box(
-        modifier = if (enabled && backdrop != null) Modifier.hazeSource(backdrop.state).drawWithContent {
+        modifier = Modifier.softWhenCovered(softPage).then(if (enabled && backdrop != null) Modifier.hazeSource(backdrop.state).drawWithContent {
             // TextureView frames do not invalidate an ancestor's captured layer.
             // Refresh only during a visible popup and a moving compatible trailer.
             if (refreshVideo) frame.longValue
             drawContent()
-        } else Modifier,
+        } else Modifier),
         propagateMinConstraints = true
     ) { content() }
 }

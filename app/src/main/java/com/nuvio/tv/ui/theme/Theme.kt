@@ -138,6 +138,9 @@ fun NuvioTheme(
         rating = colorScheme.Rating
     )
 
+    // Nuvio Original's Obsidian switch: decode the stone now, so the first pop-up does not show it late.
+    val originalStone = presentation?.appearance?.let { it.originalObsidian && it.obsidianTexture } == true
+    if (appearance == null && originalStone) com.nuvio.tv.ui.v2.components.ObsidianGlass.stoneTile(androidx.compose.ui.platform.LocalContext.current)
     CompositionLocalProvider(
         com.nuvio.tv.ui.v2.components.LocalPopupGlassBackdrop provides remember { com.nuvio.tv.ui.v2.components.PopupGlassBackdrop() },
         com.nuvio.tv.ui.v2.components.LocalGlassBackdrop provides remember { dev.chrisbanes.haze.HazeState() },
@@ -146,7 +149,7 @@ fun NuvioTheme(
         LocalGlassTokens provides glassTokens,
         LocalDeviceUiPreferences provides (presentation?.device ?: DeviceUiPreferences()),
         LocalResolvedAppearance provides presentation,
-        LocalUiScaleDecision provides (presentation?.uiScale ?: UiScaleDecision(uiScalePercent, "Original Nuvio")),
+        LocalUiScaleDecision provides (presentation?.uiScale ?: UiScaleDecision(uiScalePercent, "Nuvio Original")),
         LocalNuvioColors provides colorScheme,
         LocalNuvioExtendedColors provides extendedColors,
         LocalNuvioTextStyles provides textStyles,
