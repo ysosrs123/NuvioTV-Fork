@@ -225,7 +225,7 @@ data class ScoutAnswers(
         if (isEmpty()) add(watch.titleRes)
     }
 
-    fun slice(today: LocalDate = LocalDate.now(), country: String = Locale.getDefault().country): ScoutSlice {
+    fun slice(today: LocalDate = LocalDate.now(), country: String = scoutRegion()): ScoutSlice {
         val base = mood?.sliceId?.let { ScoutSlices.byId(it) }
         val movie = if (watch == ScoutWatch.SERIES || time.only == ScoutSide.SERIES) null
         else side(ScoutSide.MOVIE, base?.movie ?: TmdbCollectionFilters(voteAverageGte = 6.8, voteCountGte = 300), today, country)

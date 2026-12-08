@@ -46,6 +46,9 @@ private fun PreparedHeroSceneJobs(
     val owner = ownerState.value
     val identity = owner?.let { "$it:${width}x$height" }
     SideEffect { HeroImageRequests.width = width; HeroImageRequests.height = height }
+    // With titles as text the logo is never drawn, so it is not fetched or waited for.
+    val textTitles = com.nuvio.tv.ui.components.titlesAsText()
+    val latestTextTitles by rememberUpdatedState(textTitles)
 
     LaunchedEffect(identity) {
         presentation = presentation.select(identity)
@@ -71,8 +74,9 @@ private fun PreparedHeroSceneJobs(
                     } ?: latest
                 } else initial
                     HeroSceneTrace.event("core-selected", owner, "enriching=${target.enrichmentActive}")
+                    val skipLogo = latestTextTitles
                     val logo = async {
-                        target.preview?.logo?.takeIf(String::isNotBlank)?.let { url ->
+                        target.preview?.logo?.takeIf { it.isNotBlank() && !skipLogo }?.let { url ->
                             withTimeoutOrNull(1200) {
                                 (context.imageLoader.execute(HeroImageRequests.logo(context, url).build()) as? SuccessResult)?.image
                             }
@@ -85,13 +89,13 @@ private fun PreparedHeroSceneJobs(
                         }
                     val decoded = first.image
                     val displayedUrl = first.url
-                    val logoImage = withTimeoutOrNull(250) { logo.await() }
+                    val logoImage = if (skipLogo) null else withTimeoutOrNull(250) { logo.await() }
                     logo.cancel()
                     coroutineContext.ensureActive()
                     val prepared = target.copy(
                         artwork = heroArtworkSelection(owner, displayedUrl), heroBackdrop = displayedUrl,
                         enrichmentActive = false, preparedImage = decoded, preparedLogo = logoImage,
-                        logoPending = logoImage == null && !target.preview?.logo.isNullOrBlank()
+                        logoPending = !skipLogo && logoImage == null && !target.preview?.logo.isNullOrBlank()
                     )
                     if (decoded != null) {
                         presentation = presentation.ready(ticket, prepared)
@@ -124,11 +128,11 @@ private fun PreparedHeroSceneJobs(
     val logoUrlState = remember { derivedStateOf { latestRequested.value.value.preview?.logo } }
     val logoUrl = logoUrlState.value
     val displayed = presentation.displayed
-    LaunchedEffect(identity, logoUrl, displayed?.preparedImage, displayed?.artwork?.ownerKey, displayed?.preparedLogo == null) {
+    LaunchedEffect(identity, logoUrl, displayed?.preparedImage, displayed?.artwork?.ownerKey, displayed?.preparedLogo == null, textTitles) {
         val ticket = presentation.ticket
         if (displayed == null || ticket.identity != identity || displayed.artwork.ownerKey != owner ||
             displayed.preparedLogo != null) return@LaunchedEffect
-        if (logoUrl.isNullOrBlank()) {
+        if (logoUrl.isNullOrBlank() || textTitles) {
             if (displayed.logoPending) presentation = presentation.revise(ticket) { it.copy(logoPending = false) }
             return@LaunchedEffect
         }

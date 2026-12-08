@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.QuestionAnswer
@@ -195,6 +196,13 @@ internal fun ScoutSettingsContent(
                     subtitle = stringResource(R.string.scout_menu_visible_sub),
                     checked = settings.menuVisible,
                     onToggle = { viewModel.updateSettings { it.copy(menuVisible = !it.menuVisible) } }
+                )
+                SettingsToggleRow(
+                    title = stringResource(R.string.scout_country_setting),
+                    leadingIcon = Icons.Default.Public,
+                    subtitle = stringResource(R.string.scout_country_setting_sub),
+                    checked = settings.countryShelf,
+                    onToggle = { viewModel.updateSettings { it.copy(countryShelf = !it.countryShelf) } }
                 )
             }
         }

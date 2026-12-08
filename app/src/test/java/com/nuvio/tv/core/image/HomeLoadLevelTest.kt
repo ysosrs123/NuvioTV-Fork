@@ -76,5 +76,7 @@ class HomeLoadLevelTest {
         assertTrue(homeRowEndsWithSeeAll(200, hasMore = true, limit = 150))
         assertTrue(homeRowEndsWithSeeAll(2_000, hasMore = false, limit = 150))
         assertTrue(homeRowEndsWithSeeAll(100, hasMore = true, limit = 60))
+        assertFalse(homeRowEndsWithSeeAll(2_000, hasMore = true, limit = null))
+        assertFalse(homeRowEndsWithSeeAll(150, hasMore = true, limit = null))
     }
 }

@@ -38,6 +38,26 @@ class DetailPageRevealTest {
         assertSpan(-100f, 300f, fitRevealSpan(start = -500f, end = 600f, mustEnd = 300f, viewport = 400f))
     }
 
+    @Test fun `with the synopsis block shown the block stays and the season posters give way`() {
+        val mustEnd = episodeRowMustEnd(cardTop = 20f, cardBottom = 520f, rowBottom = 724f, blockShown = true, viewport = 1080f)
+        assertEquals(724f, mustEnd, 0.001f)
+        assertSpan(-356f, 724f, fitRevealSpan(start = -464f, end = 724f, mustEnd = mustEnd, viewport = 1080f))
+    }
+
+    @Test fun `without the synopsis block the card bottom is all that must show`() {
+        assertEquals(520f, episodeRowMustEnd(cardTop = 20f, cardBottom = 520f, rowBottom = 724f, blockShown = false, viewport = 1080f), 0.001f)
+    }
+
+    @Test fun `a block too tall for the screen never pushes the card top off`() {
+        val mustEnd = episodeRowMustEnd(cardTop = 20f, cardBottom = 520f, rowBottom = 1400f, blockShown = true, viewport = 1080f)
+        assertEquals(1100f, mustEnd, 0.001f)
+        assertSpan(20f, 1100f, fitRevealSpan(start = -464f, end = 1400f, mustEnd = mustEnd, viewport = 1080f))
+    }
+
+    @Test fun `no viewport yet keeps the card bottom`() {
+        assertEquals(520f, episodeRowMustEnd(cardTop = 20f, cardBottom = 520f, rowBottom = 724f, blockShown = true, viewport = 0f), 0.001f)
+    }
+
     @Test fun `centring a tall item that fits is held so its top stays on screen`() {
         val offset = 300f
         val size = 1000f

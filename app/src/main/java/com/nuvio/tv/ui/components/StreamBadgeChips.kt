@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.components
 
+import coil3.request.transformations
+import com.nuvio.tv.ui.util.RoundedKeepSizeTransformation
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.compose.foundation.MarqueeSpacing
@@ -92,7 +94,8 @@ private fun getBadgeImageLoader(context: android.content.Context): ImageLoader {
 }
 
 /** Shared shape instance — all badge chips use the same corner radius. */
-private val BadgeChipShape = RoundedCornerShape(6.dp)
+private val BadgeChipRadius = 6.dp
+private val BadgeChipShape = RoundedCornerShape(BadgeChipRadius)
 
 /** Marquee scroll speed — matches FocusMarqueeText velocity for visual consistency. */
 private val MarqueeVelocity = 45.dp
@@ -180,7 +183,6 @@ internal fun StreamFileSizeBadge(bytes: Long, sourceLine: Boolean = false, decim
     Box(
         modifier = Modifier
             .height(20.dp)
-            .clip(BadgeChipShape)
             .background(Color(0xFF0A0C0C), BadgeChipShape)
             .border(NuvioTheme.spacing.hairline, Color(0xFF0A0C0C), BadgeChipShape)
             .padding(horizontal = 6.dp),
@@ -254,12 +256,16 @@ internal fun StreamImportedBadgeChip(badge: StreamBadge, crossfade: Boolean = fa
     // This avoids creating a new Builder + intermediate strings per badge per
     // recomposition and ensures Coil's internal equality checks hit the same
     // object reference — preventing redundant decode dispatches.
-    val cacheKey = "${badge.imageURL}_${decodeWidth}x${decodeHeight}"
+    // Round the picture once when it is decoded (the bitmap is drawn at half size, so twice the chip radius)
+    // instead of clipping every badge on every frame of a scrolling list.
+    val cornerPx = remember(density) { with(density) { BadgeChipRadius.toPx() } * 2 }
+    val cacheKey = "${badge.imageURL}_${decodeWidth}x${decodeHeight}_r"
     val imageRequest = remember(cacheKey) {
         badgeImageRequestCache.getOrPut(cacheKey) {
             ImageRequest.Builder(context)
                 .data(badge.imageURL)
                 .size(width = decodeWidth, height = decodeHeight)
+                .transformations(RoundedKeepSizeTransformation(cornerPx))
                 .memoryCacheKey(cacheKey)
                 .diskCacheKey(badge.imageURL)
                 .memoryCachePolicy(CachePolicy.ENABLED)
@@ -284,8 +290,7 @@ internal fun StreamImportedBadgeChip(badge: StreamBadge, crossfade: Boolean = fa
             contentDescription = badge.name,
             modifier = Modifier
                 .height(NuvioTheme.spacing.lg)
-                .widthIn(min = 34.dp, max = 92.dp)
-                .clip(BadgeChipShape),
+                .widthIn(min = 34.dp, max = 92.dp),
             contentScale = ContentScale.Fit
         )
     }

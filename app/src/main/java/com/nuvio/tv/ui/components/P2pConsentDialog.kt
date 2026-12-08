@@ -69,7 +69,7 @@ fun P2pConsentDialog(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(NuvioTheme.radii.xxl))
-                    .background(Color.Black.copy(alpha = 0.85f))
+                    .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.panelOr(RoundedCornerShape(NuvioTheme.radii.xxl)) { background(Color.Black.copy(alpha = 0.85f)) } })
             ) {
                 Column(
                     modifier = Modifier

@@ -1053,7 +1053,7 @@ class HomeViewModel @Inject constructor(
                 }
                 startupAuthNoticeJob?.cancel()
                 startupAuthNoticeJob = viewModelScope.launch {
-                    delay(3200)
+                    delay(notice.shownForMs)
                     clearStartupAuthNotice(notice)
                 }
                 authSessionNoticeDataStore.consumeNotice(notice)

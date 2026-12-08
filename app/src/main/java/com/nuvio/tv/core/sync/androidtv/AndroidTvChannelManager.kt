@@ -30,6 +30,11 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.abs
 
 private const val TAG = "TvChannelSync"
+
+internal enum class WeightFix { NONE, UPDATE, REINSERT }
+
+internal data class WeightAttempt(val weight: Int, val tries: Int)
+
 private const val CHANNEL_LOGO_PX = 256
 
 @Singleton
@@ -39,6 +44,7 @@ class AndroidTvChannelManager @Inject constructor(
     private val appIconManager: Lazy<AppIconManager>,
 ) {
     private val syncedProgramFingerprints = ConcurrentHashMap<String, ChannelProgramFingerprint>()
+    private val weightAttempts = ConcurrentHashMap<String, WeightAttempt>()
     @Volatile private var leftoversRemovedFor: Long? = null
 
     private data class ChannelProgramFingerprint(
@@ -198,6 +204,7 @@ class AndroidTvChannelManager @Inject constructor(
                         Log.d(TAG, "Removed program key=$key rowId=$rowId")
                     }
                     syncedProgramFingerprints.remove(key)
+                    weightAttempts.remove(key)
                 }
             }
 
@@ -230,8 +237,12 @@ class AndroidTvChannelManager @Inject constructor(
                     lastEngagementTime = progress.lastWatched
                 )
                 val oldFingerprint = syncedProgramFingerprints[key]
+                val weight = Int.MAX_VALUE - index
+                val storedWeight = existingRows?.stored?.get(P.COLUMN_WEIGHT)
+                val fix = weightFix(storedWeight, weight, attemptsFor(weightAttempts[key], weight))
+                if (fix == WeightFix.NONE && storedWeight?.toLongOrNull() == weight.toLong()) weightAttempts.remove(key)
 
-                if (!rowIds.isNullOrEmpty() && oldFingerprint != null &&
+                if (fix == WeightFix.NONE && !rowIds.isNullOrEmpty() && oldFingerprint != null &&
                     oldFingerprint.title == newFingerprint.title &&
                     oldFingerprint.imageUri == newFingerprint.imageUri &&
                     oldFingerprint.logoUri == newFingerprint.logoUri &&
@@ -254,6 +265,24 @@ class AndroidTvChannelManager @Inject constructor(
                     syncedProgramFingerprints[key] = newFingerprint
                     return@forEachIndexed
                 }
+                if (!rowIds.isNullOrEmpty() && fix == WeightFix.REINSERT) {
+                    // The update before did not change the weight this provider holds: a fresh row takes it.
+                    val inserted = runCatching {
+                        context.contentResolver.insert(TvContractCompat.PreviewPrograms.CONTENT_URI, values)
+                    }.onFailure { Log.w(TAG, "Re-insert failed for key=$key", it) }.getOrNull()
+                    if (inserted != null) {
+                        rowIds.forEach { rowId ->
+                            runCatching {
+                                context.contentResolver.delete(TvContractCompat.buildPreviewProgramUri(rowId), null, null)
+                            }
+                        }
+                        weightAttempts[key] = WeightAttempt(weight, 2)
+                        syncedProgramFingerprints[key] = newFingerprint
+                        Log.d(TAG, "Re-inserted program key=$key weight=$weight (held $storedWeight)")
+                    }
+                    return@forEachIndexed
+                }
+                if (fix == WeightFix.UPDATE) weightAttempts[key] = WeightAttempt(weight, 1)
                 if (!rowIds.isNullOrEmpty()) {
                     val primaryRowId = rowIds.first()
                     // UPDATE the existing program row in place, keeping its row ID stable.
@@ -294,6 +323,7 @@ class AndroidTvChannelManager @Inject constructor(
                 deletedCount++
             }
             syncedProgramFingerprints.clear()
+            weightAttempts.clear()
             Log.d(TAG, "Cleared $deletedCount programs for channel $channelId")
         }.onFailure { Log.w(TAG, "clearAll failed", it) }
     }
@@ -469,6 +499,24 @@ class AndroidTvChannelManager @Inject constructor(
     companion object {
         /** Every channel of this app except [keep]. */
         internal fun leftoverChannels(ids: List<Long>, keep: Long): List<Long> = ids.filter { it != keep }.distinct()
+
+        internal fun attemptsFor(attempt: WeightAttempt?, weight: Int): Int =
+            attempt?.takeIf { it.weight == weight }?.tries ?: 0
+
+        /**
+         * What to do when the provider holds a different weight than this sync writes: update the row first, insert
+         * a fresh row if the update did not stick, then leave it, so a provider that never keeps weights is not
+         * rewritten on every sync. A new weight starts again with an update.
+         */
+        internal fun weightFix(storedWeight: String?, weight: Int, tries: Int): WeightFix {
+            val stored = storedWeight?.toLongOrNull() ?: return WeightFix.NONE
+            if (stored == weight.toLong()) return WeightFix.NONE
+            return when (tries) {
+                0 -> WeightFix.UPDATE
+                1 -> WeightFix.REINSERT
+                else -> WeightFix.NONE
+            }
+        }
 
         /** The keys the provider holds, highest weight first: the order a launcher that follows the weight shows. */
         internal fun heldOrder(weights: Map<String, String?>): List<String> =

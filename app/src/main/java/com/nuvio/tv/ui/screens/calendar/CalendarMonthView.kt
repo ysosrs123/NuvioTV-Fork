@@ -40,6 +40,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.focus.FocusRequester
@@ -49,7 +51,13 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -87,6 +95,8 @@ internal fun CalendarMonthView(
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val grid = remember(month, formats.firstDayOfWeek) { calendarMonthGrid(month, formats.firstDayOfWeek) }
     val dayRows = uiState.days[focusedDay].orEmpty()
+    // A month turn changes every day number; measured once, they are drawn from this cache instead of laid out again.
+    val numbers = rememberTextMeasurer(cacheSize = 96)
 
     LaunchedEffect(Unit) { gridRequester.requestFocusAfterFrames() }
     LaunchedEffect(focusedDay, dayRows.firstOrNull()) {
@@ -211,6 +221,7 @@ internal fun CalendarMonthView(
                                 selected = date == focusedDay,
                                 mosaic = calendarMosaic(uiState.days[date]),
                                 performance = performance,
+                                numbers = numbers,
                                 modifier = Modifier.weight(1f).fillMaxHeight()
                             )
                         }
@@ -243,6 +254,7 @@ private fun CalendarMonthCell(
     selected: Boolean,
     mosaic: CalendarMosaic,
     performance: Boolean,
+    numbers: TextMeasurer,
     modifier: Modifier
 ) {
     val v2 = LocalV2Appearance.current != null
@@ -272,6 +284,12 @@ private fun CalendarMonthCell(
                 CalendarMosaicArt(mosaic, performance, Modifier.fillMaxSize().alpha(if (inMonth) 1f else 0.45f))
             }
             val number = date.dayOfMonth.toString()
+            val numberStyle = MaterialTheme.typography.labelMedium.copy(fontWeight = if (today) FontWeight.Bold else FontWeight.SemiBold)
+            val numberColor = when {
+                today -> NuvioTheme.colors.OnSecondary
+                inMonth -> NuvioTheme.colors.TextPrimary
+                else -> NuvioTheme.colors.TextDisabled
+            }
             Box(
                 Modifier
                     .padding(NuvioTheme.spacing.xxs)
@@ -283,20 +301,14 @@ private fun CalendarMonthCell(
                             mosaic.layout != CalendarMosaicLayout.NONE -> Color.Black.copy(alpha = 0.55f)
                             else -> Color.Transparent
                         }
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = number,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = if (today) FontWeight.Bold else FontWeight.SemiBold,
-                    color = when {
-                        today -> NuvioTheme.colors.OnSecondary
-                        inMonth -> NuvioTheme.colors.TextPrimary
-                        else -> NuvioTheme.colors.TextDisabled
+                    )
+                    .semantics { text = AnnotatedString(number) }
+                    .drawWithCache {
+                        val layout = numbers.measure(number, numberStyle, softWrap = false, maxLines = 1)
+                        val topLeft = Offset((size.width - layout.size.width) / 2f, (size.height - layout.size.height) / 2f)
+                        onDrawBehind { drawText(layout, color = numberColor, topLeft = topLeft) }
                     }
-                )
-            }
+            )
         }
     }
 }
@@ -433,7 +445,8 @@ private fun CalendarDayPanel(
             }
         }
     }
-    if (v2) NuvioGlassSurface(GlassRole.PANEL, modifier, shape = shape) { content() }
+    if (v2) NuvioGlassSurface(GlassRole.PANEL, modifier, shape = shape, stoneCard = true) { content() }
+    else if (com.nuvio.tv.ui.v2.components.ObsidianGlass.originalObsidian()) Box(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { modifier.obsidianPane(shape, still = true) }.clip(shape)) { content() }
     else Box(modifier.clip(shape).background(NuvioTheme.colors.BackgroundCard)) { content() }
 }
 

@@ -301,7 +301,8 @@ internal fun ScoutWideTile(
     onLongClick: (() -> Unit)? = null,
     onFocused: () -> Unit = {},
     badge: String? = null,
-    corner: (@Composable BoxScope.() -> Unit)? = null
+    corner: (@Composable BoxScope.() -> Unit)? = null,
+    rank: Int? = null
 ) {
     val v2 = LocalV2Appearance.current != null
     val shape = RoundedCornerShape(NuvioTheme.radii.md)
@@ -344,22 +345,37 @@ internal fun ScoutWideTile(
                 )
             }
             corner?.invoke(this)
-            Column(Modifier.align(Alignment.BottomStart).padding(NuvioTheme.spacing.md)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = NuvioTheme.colors.TextPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                if (!line.isNullOrBlank()) {
+            Row(
+                modifier = Modifier.align(Alignment.BottomStart).padding(NuvioTheme.spacing.md),
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)
+            ) {
+                rank?.let {
+                    val style = MaterialTheme.typography.displayMedium
                     Text(
-                        text = line,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = NuvioTheme.colors.TextPrimary.copy(alpha = .85f),
+                        text = String.format(java.util.Locale.getDefault(), "%d", it),
+                        style = style.copy(lineHeight = style.fontSize),
+                        color = NuvioTheme.colors.Secondary,
+                        maxLines = 1
+                    )
+                }
+                Column {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = NuvioTheme.colors.TextPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
+                    if (!line.isNullOrBlank()) {
+                        Text(
+                            text = line,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = NuvioTheme.colors.TextPrimary.copy(alpha = .85f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
             }
         }

@@ -51,7 +51,8 @@ internal fun ModernSeeAllCard(
     val isV2 = LocalV2Appearance.current != null
     val shape = remember(cornerRadius) { RoundedCornerShape(cornerRadius) }
     val ring = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs)
-    val focusedBorder = if (isV2) Border.None else remember(shape, ring) { Border(border = ring, shape = shape) }
+    val cutRing = !isV2 && com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()
+    val focusedBorder = if (isV2 || cutRing) Border.None else remember(shape, ring) { Border(border = ring, shape = shape) }
     var focused by remember { mutableStateOf(false) }
     NuvioCard(
         onClick = onClick,
@@ -61,6 +62,7 @@ internal fun ModernSeeAllCard(
         focusedBorder = focusedBorder,
         modifier = Modifier
             .zIndex(if (focused) 1f else 0f)
+            .then(if (cutRing) with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalCutRing(shape, { focused }, true) } else Modifier)
             .width(width)
             .height(height)
             .rowFocusRing(focused, shape)

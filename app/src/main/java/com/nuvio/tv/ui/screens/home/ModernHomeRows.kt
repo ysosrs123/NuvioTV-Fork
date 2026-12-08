@@ -350,6 +350,9 @@ internal class RowFocusGlide {
     private var focusedKey: Any? = null
     private var lastMoveAt = 0L
     private var moves = 0
+    /** Goes up each time the ring lands on another card, for the focus ring's arrival sweep; read while drawing. */
+    private val landingCount = androidx.compose.runtime.mutableIntStateOf(0)
+    val landings: Int get() = landingCount.intValue
 
     /** Call from the card's focus callback, before the row starts scrolling to it. */
     fun moveTo(index: Int, listState: LazyListState, scope: CoroutineScope) {
@@ -360,6 +363,7 @@ internal class RowFocusGlide {
         val info = listState.layoutInfo
         focusedKey = info.visibleItemsInfo.firstOrNull { it.index == index }?.key
         val card = cardOffset(index, info) ?: return
+        if (previous != index) landingCount.intValue++
         showing = true
         val move = ++moves
         // A held key moves focus faster than the glide: take exactly the time between steps, at an even
@@ -537,7 +541,7 @@ private fun RowFocusRing(glide: RowFocusGlide, startPaddingPx: Int) {
                 val placeable = measurable.measure(Constraints.fixed(size.width, size.height))
                 layout(size.width, size.height) { if (size != IntSize.Zero) placeable.place(0, 0) }
             }
-            .nuvioV2Focus(focused = true, shape = shape, stationary = true)
+            .nuvioV2Focus(focused = true, shape = shape, stationary = true, landing = { glide.landings })
     )
 }
 
@@ -1868,8 +1872,10 @@ private fun ModernCarouselCard(
     val backgroundCardColor = NuvioTheme.colors.BackgroundCard
     val titleMedium = MaterialTheme.typography.titleMedium
     val backgroundPainter = remember(backgroundCardColor) { ColorPainter(backgroundCardColor) }
-    // The V2 look has one ring per row, so its cards carry no border of their own.
-    val focusedBorder = if (isV2) {
+    // The V2 look has one ring per row, so its cards carry no border of their own; Original with the
+    // Obsidian accent draws the cut ring inside the card instead.
+    val cutRing = !isV2 && com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()
+    val focusedBorder = if (isV2 || cutRing) {
         Border.None
     } else {
         val focusRingBorder = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs)
@@ -2009,6 +2015,7 @@ private fun ModernCarouselCard(
                         surface = CardDepthSurface.POSTERS,
                         style = cardDepthStyle
                     )
+                    .then(if (cutRing) with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalCutRing(cardShape, { focusedState.value }, true) } else Modifier)
             ) {
                 val mediaLayerModifier = remember(hasLandscapeLogo) {
                     if (hasLandscapeLogo) {

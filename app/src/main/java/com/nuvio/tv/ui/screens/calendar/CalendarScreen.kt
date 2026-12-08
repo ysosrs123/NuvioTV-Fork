@@ -933,7 +933,9 @@ private fun CalendarSidePanel(
     val shape = RoundedCornerShape(if (v2) NuvioTheme.radii.xxl else NuvioTheme.radii.md)
     val container: @Composable (@Composable () -> Unit) -> Unit = { content ->
         if (v2) {
-            NuvioGlassSurface(GlassRole.PANEL, modifier, shape = shape) { content() }
+            NuvioGlassSurface(GlassRole.PANEL, modifier, shape = shape, stoneCard = true) { content() }
+        } else if (com.nuvio.tv.ui.v2.components.ObsidianGlass.originalObsidian()) {
+            Box(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { modifier.obsidianPane(shape, still = true) }.clip(shape)) { content() }
         } else {
             Box(modifier.clip(shape).background(NuvioTheme.colors.BackgroundCard)) { content() }
         }

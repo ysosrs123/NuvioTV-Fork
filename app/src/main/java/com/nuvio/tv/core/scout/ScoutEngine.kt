@@ -355,6 +355,18 @@ class ScoutEngine @Inject constructor(
         }
     }
 
+    /** Only what the profile has watched, so a chart that keeps those titles can mark them. */
+    suspend fun watchedMarks(): ScoutExclusions = withContext(Dispatchers.Default) {
+        val watched = watchProgress.get().tasteHistory.first()
+        ScoutExclusions(
+            names = watched.map { scoutExclusionName(it.title, it.releaseInfo) }.toSet(),
+            tmdbKeys = watched.mapNotNull { item ->
+                val tmdb = item.contentId.takeIf { it.startsWith("tmdb:") }?.removePrefix("tmdb:") ?: return@mapNotNull null
+                (if (item.contentType.trim().lowercase() != "movie") "tv:" else "movie:") + tmdb
+            }.toSet()
+        )
+    }
+
     suspend fun exclusions(profile: ScoutProfile): ScoutExclusions = withContext(Dispatchers.Default) {
         exclusionsOf(profile, watchProgress.get().tasteHistory.first(), watchProgress.get().allProgress.first())
     }
@@ -373,14 +385,18 @@ class ScoutEngine @Inject constructor(
             val tmdb = id.removePrefix("tmdb:")
             listOf("movie:$tmdb", "tv:$tmdb")
         }
-        val ids = (watched.map { it.contentId to it.contentType } + started.map { it.contentId to it.contentType } +
-            profile.ratings.values.filter { it.rating == com.nuvio.tv.domain.model.ScoutRating.NOT_FOR_ME }.map { it.title.id to it.title.type })
-            .mapNotNull { (id, type) ->
-                val tmdb = id.removePrefix("tmdb:").takeIf { id.startsWith("tmdb:") } ?: return@mapNotNull null
-                val tv = type.trim().lowercase() != "movie"
-                (if (tv) "tv:" else "movie:") + tmdb
-            }
-        return ScoutExclusions(names = names.toSet(), tmdbKeys = ids.toSet() + listedKeys, genres = profile.settings.leaveOutGenres, languages = scoutLeaveOutLanguageCodes(profile.settings.leaveOutLanguages), recaps = recapList.keys())
+        val known = try {
+            tmdbService.knownTmdbIdLookup()
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            null
+        }
+        val ids = scoutTmdbKeys(
+            watched.map { it.contentId to it.contentType } + started.map { it.contentId to it.contentType } +
+                profile.ratings.values.filter { it.rating == com.nuvio.tv.domain.model.ScoutRating.NOT_FOR_ME }.map { it.title.id to it.title.type }
+        ) { imdb, tv -> known?.invoke(imdb, if (tv) "tv" else "movie") }
+        return ScoutExclusions(names = names.toSet(), tmdbKeys = ids + listedKeys, genres = profile.settings.leaveOutGenres, languages = scoutLeaveOutLanguageCodes(profile.settings.leaveOutLanguages), recaps = recapList.keys())
     }
 
     private suspend fun recommendations(seed: ScoutSeed, language: String): Pair<Int, List<ScoutPick>>? {

@@ -36,6 +36,8 @@ internal open class JellyfinProvider(
     override fun playedEndpoint(userId: String, itemId: String) =
         Endpoint("/UserPlayedItems/${pathSegment(itemId)}", mapOf("userId" to userId))
 
+    override fun latestEndpoint(userId: String) = Endpoint("/Items/Latest", mapOf("userId" to userId))
+
     override fun titleLookupQuery(query: ServerTitleQuery): Map<String, String>? =
         query.name?.trim()?.takeIf { it.isNotEmpty() }?.let { mapOf("searchTerm" to it) }
 

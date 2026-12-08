@@ -49,7 +49,7 @@ class ServerWatched internal constructor(
         scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
         notifyFailure = {
             withContext(Dispatchers.Main) {
-                Toast.makeText(context, context.getString(R.string.servers_watched_failed), Toast.LENGTH_SHORT).show()
+                com.nuvio.tv.ui.components.ArcNotice.makeText(context, context.getString(R.string.servers_watched_failed), Toast.LENGTH_SHORT).show()
             }
         }
     )

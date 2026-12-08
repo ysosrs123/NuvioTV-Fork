@@ -214,7 +214,7 @@ class AskEngineTest {
         val routed = gemini(busy, busy, busy, busy)
         val outcome = AskEngine(routed, FakeLookup).ask(AskConfig(AskProvider.GEMINI, SECRET), "q", AskTaste(), "English")
         assertEquals(AskOutcome.Failed(AskFailure.BUSY), outcome)
-        assertEquals(listOf("gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.5-flash-lite"), routed.models)
+        assertEquals(listOf("gemini-3.6-flash", "gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-3.5-flash-lite"), routed.models)
     }
 
     @Test
@@ -222,10 +222,50 @@ class AskEngineTest {
         val limit = AskHttpResponse(429, "{}")
         val answered = gemini(limit, AskHttpResponse(200, geminiBody(ANSWER)))
         assertTrue(AskEngine(answered, FakeLookup).ask(AskConfig(AskProvider.GEMINI, SECRET), "q", AskTaste(), "English") is AskOutcome.Answer)
-        assertEquals(listOf("gemini-flash-lite-latest", "gemini-3.1-flash-lite"), answered.models)
-        val spent = gemini(limit, limit, limit)
+        assertEquals(listOf("gemini-3.6-flash", "gemini-flash-lite-latest"), answered.models)
+        val spent = gemini(limit, limit, limit, limit)
         assertEquals(AskOutcome.Failed(AskFailure.RATE_LIMITED), AskEngine(spent, FakeLookup).ask(AskConfig(AskProvider.GEMINI, SECRET), "q", AskTaste(), "English"))
-        assertEquals(3, spent.models.size)
+        assertEquals(4, spent.models.size)
+    }
+
+    @Test
+    fun `a Gemini question goes to the stronger model with low thinking, sorting and moods stay on the light one`() = runTest {
+        val transport = FakeTransport { AskHttpResponse(200, geminiBody(ANSWER)) }
+        val engine = AskEngine(transport, FakeLookup)
+        val config = AskConfig(AskProvider.GEMINI, SECRET)
+        engine.ask(config, "q", AskTaste(), "English")
+        engine.sortPicks(config, listOf(AskCandidate("k", "Primer", 2004, false)), AskTaste(), "English")
+        engine.checkMood(config, "tense", listOf(AskCandidate("k", "Primer", 2004, false)))
+        val urls = transport.requests.map { it.url.substringAfter("/models/").substringBefore(":") }
+        assertEquals(listOf("gemini-3.6-flash", "gemini-flash-lite-latest", "gemini-flash-lite-latest"), urls)
+        fun thinking(i: Int) = Json.parseToJsonElement(transport.requests[i].body!!).jsonObject["generationConfig"]!!.jsonObject["thinkingConfig"]
+        assertEquals("low", thinking(0)!!.jsonObject["thinkingLevel"]!!.jsonPrimitive.content)
+        assertNull(thinking(1))
+        assertNull(thinking(2))
+    }
+
+    @Test
+    fun `a stronger model out of its free allowance rests for an hour`() = runTest {
+        var clock = 0L
+        val limit = AskHttpResponse(429, "{}")
+        val good = AskHttpResponse(200, geminiBody(ANSWER))
+        val routed = gemini(limit, good, good, good)
+        val engine = AskEngine(routed, FakeLookup) { clock }
+        val config = AskConfig(AskProvider.GEMINI, SECRET)
+        engine.ask(config, "q", AskTaste(), "English")
+        clock = 30L * 60 * 1000
+        engine.ask(config, "q", AskTaste(), "English")
+        clock = 61L * 60 * 1000
+        engine.ask(config, "q", AskTaste(), "English")
+        assertEquals(listOf("gemini-3.6-flash", "gemini-flash-lite-latest", "gemini-flash-lite-latest", "gemini-3.6-flash"), routed.models)
+    }
+
+    @Test
+    fun `a retired stronger model falls back to the light one`() = runTest {
+        val gone = AskHttpResponse(404, """{"error":{"message":"models/gemini-3.6-flash is not found for API version v1beta, or is not supported for generateContent"}}""")
+        val routed = gemini(gone, AskHttpResponse(200, geminiBody(ANSWER)))
+        assertTrue(AskEngine(routed, FakeLookup).ask(AskConfig(AskProvider.GEMINI, SECRET), "q", AskTaste(), "English") is AskOutcome.Answer)
+        assertEquals(listOf("gemini-3.6-flash", "gemini-flash-lite-latest"), routed.models)
     }
 
     @Test

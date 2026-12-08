@@ -109,6 +109,20 @@ class ServerRepositoryTest {
     }
 
     @Test
+    fun theHomeRowsSwitchStaysOffThroughAccountSync() = runTest {
+        val (repository, connection) = fakeServerRepository(FakeServerProvider())
+        repository.store(connection.copy(offersHomeRows = true), token = "token")
+        repository.setShowHomeRows(connection.id, false)
+
+        repository.setSyncEnabled(true)
+        val snapshot = repository.syncSnapshot(repository.currentProfileId)!!
+        assertTrue(repository.applySync(snapshot, snapshot.servers, snapshot.servers.map { it.key }.toSet()))
+
+        assertEquals(false, repository.connection(connection.id)?.showHomeRows)
+        assertEquals(true, repository.connection(connection.id)?.offersHomeRows)
+    }
+
+    @Test
     fun siloServersStayOnTheDeviceThroughAccountSync() = runTest {
         val jellyfin = FakeServerProvider()
         val (repository, connection) = fakeServerRepository(jellyfin)

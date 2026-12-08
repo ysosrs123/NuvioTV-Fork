@@ -109,4 +109,71 @@ class CalendarRefreshPolicyTest {
         assertTrue(record(null).copy(nextRefreshAtMs = now.toEpochMilli()).isDue(now))
         assertFalse(record(null).copy(nextRefreshAtMs = now.toEpochMilli() + 1).isDue(now))
     }
+
+    private fun betweenSeasons(tvmazeId: Int? = 83, waitDays: Long = 6, fetchedDaysAgo: Long = 1) =
+        record(null, pastIn = Duration.ofDays(-40)).copy(
+            tvmazeId = tvmazeId,
+            fetchedAtMs = now.minus(Duration.ofDays(fetchedDaysAgo)).toEpochMilli(),
+            nextRefreshAtMs = now.plus(Duration.ofDays(waitDays)).toEpochMilli()
+        )
+
+    private fun hoursAgo(hours: Long) = now.minus(Duration.ofHours(hours)).toEpochMilli()
+
+    @Test fun theChangedShowsListIsReadAboutOnceADay() {
+        val shows = listOf(betweenSeasons())
+        assertEquals(CalendarTvMazeUpdatesPeriod.WEEK, calendarTvMazeUpdatesPeriod(shows, 0L, now))
+        assertEquals(null, calendarTvMazeUpdatesPeriod(shows, hoursAgo(19), now))
+        assertEquals(CalendarTvMazeUpdatesPeriod.DAY, calendarTvMazeUpdatesPeriod(shows, hoursAgo(20), now))
+        assertEquals(CalendarTvMazeUpdatesPeriod.DAY, calendarTvMazeUpdatesPeriod(shows, hoursAgo(23), now))
+        assertEquals(CalendarTvMazeUpdatesPeriod.WEEK, calendarTvMazeUpdatesPeriod(shows, hoursAgo(30), now))
+        assertEquals(CalendarTvMazeUpdatesPeriod.WEEK, calendarTvMazeUpdatesPeriod(shows, now.plus(Duration.ofDays(3)).toEpochMilli(), now))
+    }
+
+    @Test fun theDayListCoversAGapUpTo23HoursAndNoMore() {
+        val shows = listOf(betweenSeasons())
+        val at23 = now.minus(Duration.ofHours(23)).toEpochMilli()
+        assertEquals(CalendarTvMazeUpdatesPeriod.DAY, calendarTvMazeUpdatesPeriod(shows, at23, now))
+        assertEquals(CalendarTvMazeUpdatesPeriod.WEEK, calendarTvMazeUpdatesPeriod(shows, at23 - 1, now))
+        assertEquals(CalendarTvMazeUpdatesPeriod.WEEK, calendarTvMazeUpdatesPeriod(shows, hoursAgo(24), now))
+    }
+
+    @Test fun aFailedReadWaitsSixHoursBeforeTheNextTry() {
+        val shows = listOf(betweenSeasons())
+        assertEquals(null, calendarTvMazeUpdatesPeriod(shows, 0L, now, lastFailedAtMs = hoursAgo(5)))
+        assertEquals(null, calendarTvMazeUpdatesPeriod(shows, 0L, now, lastFailedAtMs = hoursAgo(6) + 1))
+        assertEquals(CalendarTvMazeUpdatesPeriod.WEEK, calendarTvMazeUpdatesPeriod(shows, 0L, now, lastFailedAtMs = hoursAgo(6)))
+        assertEquals(CalendarTvMazeUpdatesPeriod.DAY, calendarTvMazeUpdatesPeriod(shows, hoursAgo(22), now, lastFailedAtMs = hoursAgo(7)))
+        val clockWentBack = now.plus(Duration.ofHours(2)).toEpochMilli()
+        assertEquals(CalendarTvMazeUpdatesPeriod.WEEK, calendarTvMazeUpdatesPeriod(shows, 0L, now, lastFailedAtMs = clockWentBack))
+    }
+
+    @Test fun theListIsNotReadWhenNoShowWaitsLongerThanADay() {
+        assertEquals(null, calendarTvMazeUpdatesPeriod(emptyList(), 0L, now))
+        assertEquals(null, calendarTvMazeUpdatesPeriod(listOf(betweenSeasons(waitDays = 1)), 0L, now))
+        assertEquals(null, calendarTvMazeUpdatesPeriod(listOf(betweenSeasons(tvmazeId = null)), 0L, now))
+        assertEquals(null, calendarTvMazeUpdatesPeriod(listOf(betweenSeasons().copy(failures = 1)), 0L, now))
+        val film = betweenSeasons().copy(type = CalendarTitleType.MOVIE)
+        assertEquals(null, calendarTvMazeUpdatesPeriod(listOf(film), 0L, now))
+    }
+
+    @Test fun aShowChangedOnTvMazeSinceItsLastFetchIsAskedNow() {
+        val show = betweenSeasons()
+        val changed = listOf(show).dueFromTvMazeUpdates(mapOf(83 to hoursAgo(2)), now).single()
+        assertEquals(0L, changed.nextRefreshAtMs)
+        assertTrue(changed.isDue(now))
+    }
+
+    @Test fun aShowNotChangedSinceItsLastFetchKeepsItsTurn() {
+        val show = betweenSeasons(fetchedDaysAgo = 1)
+        assertEquals(show, listOf(show).dueFromTvMazeUpdates(mapOf(83 to hoursAgo(30)), now).single())
+        assertEquals(show, listOf(show).dueFromTvMazeUpdates(mapOf(1 to hoursAgo(2)), now).single())
+        assertEquals(show, listOf(show).dueFromTvMazeUpdates(emptyMap(), now).single())
+        val failing = show.copy(failures = 2)
+        assertEquals(failing, listOf(failing).dueFromTvMazeUpdates(mapOf(83 to hoursAgo(2)), now).single())
+    }
+
+    @Test fun anEndedShowChangedOnTvMazeIsAskedNowToo() {
+        val ended = betweenSeasons().copy(status = CalendarShowStatus.ENDED)
+        assertEquals(0L, listOf(ended).dueFromTvMazeUpdates(mapOf(83 to hoursAgo(2)), now).single().nextRefreshAtMs)
+    }
 }

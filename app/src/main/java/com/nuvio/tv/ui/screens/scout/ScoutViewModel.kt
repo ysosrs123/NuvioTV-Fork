@@ -25,6 +25,7 @@ import com.nuvio.tv.core.scout.ScoutTune
 import com.nuvio.tv.core.scout.ScoutWatch
 import com.nuvio.tv.core.scout.scoutOrderPicks
 import com.nuvio.tv.core.scout.scoutKeepFitting
+import com.nuvio.tv.core.scout.scoutRegion
 import com.nuvio.tv.core.scout.scoutRowLimit
 import com.nuvio.tv.core.scout.ask.AskFailure
 import com.nuvio.tv.core.scout.ask.AskItem
@@ -61,7 +62,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
-import java.util.Locale
 import javax.inject.Inject
 import kotlin.math.abs
 
@@ -170,7 +170,7 @@ class ScoutViewModel @Inject constructor(
                 picture?.let { profile.id to it }
             }.toMap()
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
-    val country: String = Locale.getDefault().country
+    val country: String = scoutRegion()
 
     /** Where focus was, so a trip to a title page comes back to the same spot. */
     var focusKey: String = SCOUT_FOCUS_FOR_YOU

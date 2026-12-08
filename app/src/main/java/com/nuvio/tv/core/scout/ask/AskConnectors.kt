@@ -120,6 +120,9 @@ internal object AskConnectors {
                 put("maxOutputTokens", ASK_MAX_OUTPUT_TOKENS)
                 put("responseMimeType", "application/json")
                 put("responseJsonSchema", askAnswerSchema)
+                config.provider.questionThinking?.takeIf { model == config.provider.questionModel }?.let {
+                    putJsonObject("thinkingConfig") { put("thinkingLevel", it) }
+                }
             }
         }
         return AskHttpRequest(

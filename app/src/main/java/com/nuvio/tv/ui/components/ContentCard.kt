@@ -144,6 +144,7 @@ fun ContentCard(
     val effectiveExpandEnabled = backdropExpansionEnabled
 
     var isFocused by remember { mutableStateOf(false) }
+    val cutRing = com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()
     var longPressTriggered by remember { mutableStateOf(false) }
     val longPressKeyTracker = rememberLongPressKeyTracker()
     var interactionNonce by remember { mutableIntStateOf(0) }
@@ -422,7 +423,7 @@ fun ContentCard(
                 focusedContainerColor = Color.Transparent
             ),
             border = CardDefaults.border(
-                focusedBorder = if (isV2) Border.None else Border(
+                focusedBorder = if (isV2 || cutRing) Border.None else Border(
                     border = NuvioTheme.focusRing.border(posterCardStyle.focusedBorderWidth),
                     shape = cardShape
                 )
@@ -434,6 +435,7 @@ fun ContentCard(
                     .fillMaxWidth()
                     .height(baseCardHeight)
                     .clip(cardShape)
+                    .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalCutRing(cardShape, { isFocused }, cutRing) })
                     .nuvioCardDepth(
                         shape = cardShape,
                         surface = CardDepthSurface.POSTERS,

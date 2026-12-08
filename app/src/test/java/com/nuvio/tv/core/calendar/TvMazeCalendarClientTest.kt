@@ -50,6 +50,28 @@ class TvMazeCalendarClientTest {
         assertEquals("/lookup/shows?thetvdb=71663", server.takeRequest().path)
     }
 
+    @Test fun updatesReadTheChangedShowsInMillis() = runBlocking {
+        server.enqueue(json("""{"1":1764972000,"83":1765000000,"x":5}"""))
+        val updates = client.updates(CalendarTvMazeUpdatesPeriod.DAY)
+        assertEquals("/updates/shows?since=day", server.takeRequest().path)
+        assertEquals(mapOf(1 to 1_764_972_000_000L, 83 to 1_765_000_000_000L), updates)
+    }
+
+    @Test fun updatesForAWeekAskForTheWeek() = runBlocking {
+        server.enqueue(json("{}"))
+        assertEquals(emptyMap<Int, Long>(), client.updates(CalendarTvMazeUpdatesPeriod.WEEK))
+        assertEquals("/updates/shows?since=week", server.takeRequest().path)
+    }
+
+    @Test fun updatesThatAreMissingOrEmptyAreAFailureNotAnEmptyList() {
+        server.enqueue(json("null", 404))
+        assertThrows(CalendarFetchException::class.java) { runBlocking { client.updates(CalendarTvMazeUpdatesPeriod.DAY) } }
+        server.enqueue(json("null"))
+        assertThrows(CalendarFetchException::class.java) { runBlocking { client.updates(CalendarTvMazeUpdatesPeriod.DAY) } }
+        server.enqueue(json("", 500))
+        assertThrows(CalendarFetchException::class.java) { runBlocking { client.updates(CalendarTvMazeUpdatesPeriod.WEEK) } }
+    }
+
     @Test fun lookupWithNoMatchIsNotFound() = runBlocking {
         server.enqueue(json("null", 404))
         assertEquals(TvMazeLookup.NotFound, client.lookup(CalendarIds(imdb = "tt9999999")))

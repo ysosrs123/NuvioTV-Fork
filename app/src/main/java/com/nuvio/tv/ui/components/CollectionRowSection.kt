@@ -254,6 +254,7 @@ private fun FolderCard(
     val tileWidth: Dp
     val tileHeight: Dp
     var isFocused by remember { mutableStateOf(false) }
+    val cutRing = com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()
     when (folder.tileShape) {
         PosterShape.POSTER -> { tileWidth = posterCardStyle.width; tileHeight = posterCardStyle.height }
         PosterShape.LANDSCAPE -> { tileWidth = posterCardStyle.width * (16f / 9f); tileHeight = posterCardStyle.width }
@@ -288,7 +289,7 @@ private fun FolderCard(
             focusedContainerColor = NuvioTheme.colors.BackgroundCard
         ),
         border = CardDefaults.border(
-            focusedBorder = Border(
+            focusedBorder = if (cutRing) Border.None else Border(
                 border = NuvioTheme.focusRing.border(posterCardStyle.focusedBorderWidth),
                 shape = shape
             )
@@ -300,6 +301,7 @@ private fun FolderCard(
             modifier = Modifier
                 .fillMaxSize()
                 .clip(shape)
+                .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalCutRing(shape, { isFocused }, cutRing) })
                 .nuvioCardDepth(
                     shape = shape,
                     surface = CardDepthSurface.POSTERS,

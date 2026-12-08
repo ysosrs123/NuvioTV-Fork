@@ -252,6 +252,9 @@ data class CalendarSnapshot(
     val resolvedIds: Map<String, CalendarResolvedIds> = emptyMap(),
     val traktCalendarFetchedAtMs: Long = 0L,
     val seenReminders: Map<String, Long> = emptyMap(),
+    @SerialName("eo") val endedShows: Map<String, Long> = emptyMap(),
+    /** When TVmaze's list of changed shows was last read. */
+    @SerialName("tmu") val tvMazeUpdatesFetchedAtMs: Long = 0L,
     val updatedAtMs: Long = 0L
 ) {
     companion object {

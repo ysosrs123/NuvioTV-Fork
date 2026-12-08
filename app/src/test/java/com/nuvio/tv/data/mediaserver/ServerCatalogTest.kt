@@ -3,6 +3,7 @@ package com.nuvio.tv.data.mediaserver
 import com.nuvio.tv.core.tracking.TrackingExternalIds
 import com.nuvio.tv.domain.model.Addon
 import com.nuvio.tv.domain.model.AddonResource
+import com.nuvio.tv.domain.model.CatalogRow
 import com.nuvio.tv.domain.model.ContentType
 import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.domain.model.PosterShape
@@ -88,6 +89,90 @@ class ServerCatalogTest {
 
         assertEquals(listOf("r1"), repository.connection(connection.id)?.homeRows?.map { it.id })
         assertEquals(1, provider.homeRowReads)
+    }
+
+    @Test
+    fun appNamedRowsFollowTheLibraryTicks() = runTest {
+        val shows = FakeServerProvider.SERIES_LIBRARY
+        val provider = FakeServerProvider(homeRows = true).apply {
+            homeRowsToReturn = listOf(
+                ServerHomeRow("r1", "My Picks", ServerMediaKind.MOVIE),
+                ServerHomeRow("nextup", "", ServerMediaKind.SERIES, ServerHomeRowLabel.NEXT_UP),
+                ServerHomeRow("latest:${shows.id}", shows.name, ServerMediaKind.SERIES, ServerHomeRowLabel.RECENTLY_ADDED, shows.id)
+            )
+        }
+        val (catalog, repository, connection) = catalog(provider)
+        catalog.page(connection, FakeServerProvider.MOVIE_LIBRARY.id, skip = 0)
+        withContext(Dispatchers.Default) {
+            withTimeout(5_000) { while (repository.connection(connection.id)?.homeRows.isNullOrEmpty()) delay(10) }
+        }
+
+        fun homeNames(addons: List<Addon>) = addons.single().catalogs.filter { it.id.startsWith("home:") }.map { it.name }
+        assertEquals(listOf("Box · My Picks", "Box · Next up", "Box · Shows · Recently added"), homeNames(catalog.addons.first()))
+
+        repository.setLibrarySelected(connection.id, shows.id, false)
+        assertEquals(listOf("Box · My Picks"), homeNames(catalog.addons.first()))
+    }
+
+    @Test
+    fun rowsBuiltFromStoredLibrariesShowAtOnce() = runTest {
+        val provider = FakeServerProvider(homeRows = true).apply {
+            storedHomeRows = listOf(ServerHomeRow("nextup", "", ServerMediaKind.SERIES, ServerHomeRowLabel.NEXT_UP))
+            offersToReturn = true
+        }
+        val (catalog, repository, connection) = catalog(provider)
+
+        val names = catalog.addons.first().single().catalogs.filter { it.id.startsWith("home:") }.map { it.name }
+        assertEquals(listOf("Box · Next up"), names)
+
+        catalog.page(connection, FakeServerProvider.MOVIE_LIBRARY.id, skip = 0)
+        withContext(Dispatchers.Default) {
+            withTimeout(5_000) { while (repository.connection(connection.id)?.offersHomeRows == null) delay(10) }
+        }
+        assertEquals(true, repository.connection(connection.id)?.offersHomeRows)
+    }
+
+    @Test
+    fun aCheckedServerIsNotAskedAgain() = runTest {
+        val provider = FakeServerProvider(homeRows = true).apply {
+            storedHomeRows = listOf(ServerHomeRow("nextup", "", ServerMediaKind.SERIES, ServerHomeRowLabel.NEXT_UP))
+        }
+        val (catalog, repository, connection) = catalog(provider)
+        repository.store(connection.copy(offersHomeRows = true), token = "token")
+
+        catalog.page(connection, FakeServerProvider.MOVIE_LIBRARY.id, skip = 0)
+        withContext(Dispatchers.Default) { delay(200) }
+
+        assertEquals(0, provider.homeRowReads)
+    }
+
+    @Test
+    fun nextUpLeavesOutWhatContinueWatchingShows() = runTest {
+        val provider = FakeServerProvider(homeRows = true).apply {
+            storedHomeRows = listOf(
+                ServerHomeRow("next", "Next Up", ServerMediaKind.SERIES, skipsContinueWatching = true),
+                ServerHomeRow("latest:20", "Shows", ServerMediaKind.SERIES, ServerHomeRowLabel.RECENTLY_ADDED, "20")
+            )
+        }
+        val (catalog, _, connection) = catalog(provider)
+        catalog.addons.first()
+        fun item(id: String, name: String) = MetaPreview(
+            id = id, type = ContentType.SERIES, name = name, poster = null, posterShape = PosterShape.POSTER,
+            background = null, logo = null, description = null, releaseInfo = null, imdbRating = null, genres = emptyList()
+        )
+        val items = listOf(item("s:a", "The Bear"), item("s:b", "Andor"), item("s:c", "Severance"))
+        val nextUp = CatalogRow(
+            addonId = ServerCatalog.addonId(connection.id), addonName = "Jellyfin", addonBaseUrl = ServerCatalog.baseUrl(connection.id),
+            catalogId = "home:next", catalogName = "Box · Next up", type = ContentType.SERIES, items = items
+        )
+
+        val kept = ServerCatalog.withoutContinueWatching(nextUp, setOf("s:b"), setOf("the bear"))
+
+        assertEquals(listOf("Severance"), kept.items.map { it.name })
+        val latest = nextUp.copy(catalogId = "home:latest:20")
+        assertTrue(ServerCatalog.withoutContinueWatching(latest, setOf("s:b"), setOf("the bear")) === latest)
+        val addonRow = nextUp.copy(addonId = "org.example.addon")
+        assertTrue(ServerCatalog.withoutContinueWatching(addonRow, setOf("s:b"), setOf("the bear")) === addonRow)
     }
 
     @Test

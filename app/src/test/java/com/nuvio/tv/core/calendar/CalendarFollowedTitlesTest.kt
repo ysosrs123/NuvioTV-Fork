@@ -161,6 +161,87 @@ class CalendarFollowedTitlesTest {
         )
     }
 
+    @Test fun overTheCapEndedShowsMakeRoomForRunningOnes() {
+        val candidates = listOf(
+            show(CalendarOrigin.LIBRARY, CalendarIds(imdb = "tt1"), daysAgo(1)),
+            show(CalendarOrigin.LIBRARY, CalendarIds(imdb = "tt2", tmdb = 2), daysAgo(2)),
+            show(CalendarOrigin.TRAKT_WATCHED, CalendarIds(imdb = "tt3"), daysAgo(30)),
+            show(CalendarOrigin.TRAKT_WATCHED, CalendarIds(imdb = "tt4"), daysAgo(40)),
+            show(CalendarOrigin.WATCHED, CalendarIds(imdb = "tt5"), daysAgo(3)),
+            show(CalendarOrigin.WATCHED, CalendarIds(imdb = "tt6"), daysAgo(4))
+        )
+        val rules = CalendarFollowRules(
+            bellOn = setOf("series:imdb:tt5"),
+            upcomingAliases = setOf("imdb:tt6"),
+            endedAliases = setOf("imdb:tt1", "tmdb:2", "imdb:tt5", "imdb:tt6"),
+            cap = 4
+        )
+        val result = followCalendarTitles(candidates, rules, now)
+        assertEquals(
+            listOf("series:imdb:tt5", "series:imdb:tt6", "series:imdb:tt3", "series:imdb:tt4"),
+            result.titles.map { it.key }
+        )
+        assertEquals(
+            listOf("series:imdb:tt1", "series:imdb:tt2").map { it to CalendarLeftOutReason.ENDED_OVER_CAP },
+            result.leftOut.map { it.key to it.reason }
+        )
+    }
+
+    @Test fun underTheCapEndedShowsStay() {
+        val candidates = (1..3).map { show(CalendarOrigin.LIBRARY, CalendarIds(imdb = "tt$it"), daysAgo(it.toLong())) }
+        val result = followCalendarTitles(candidates, CalendarFollowRules(endedAliases = setOf("imdb:tt1"), cap = 3), now)
+        assertEquals(listOf("series:imdb:tt2", "series:imdb:tt3", "series:imdb:tt1"), result.titles.map { it.key })
+        assertTrue(result.leftOut.isEmpty())
+    }
+
+    @Test fun endedFilmsAreNotTreatedAsEndedShows() {
+        val candidates = listOf(
+            film(CalendarOrigin.LIBRARY, CalendarIds(imdb = "tt1"), daysAgo(1), year = 2026),
+            show(CalendarOrigin.TRAKT_WATCHED, CalendarIds(imdb = "tt2"), daysAgo(2))
+        )
+        val result = followCalendarTitles(candidates, CalendarFollowRules(endedAliases = setOf("imdb:tt1"), cap = 1), now)
+        assertEquals(listOf("movie:imdb:tt1"), result.titles.map { it.key })
+        assertEquals(CalendarLeftOutReason.OVER_CAP, result.leftOut.single().reason)
+    }
+
+    @Test fun aShowMarkedEndedWithAnEpisodeStillToComeIsNotEnded() {
+        val ids = CalendarIds(imdb = "tt1")
+        fun record(airDate: String) = CalendarTitleRecord(
+            "series:imdb:tt1", CalendarTitleType.SERIES, ids, status = CalendarShowStatus.CANCELLED,
+            sources = mapOf(CalendarSource.TMDB to listOf(CalendarEntry(season = 3, episode = 8, airDate = airDate, source = CalendarSource.TMDB)))
+        )
+        val previous = mapOf("imdb:tt1" to daysAgo(3).toEpochMilli())
+        assertEquals(emptyMap<String, Long>(), rememberEndedShows(previous, listOf(record("2026-11-01")), now))
+        assertEquals(mapOf("imdb:tt1" to now.toEpochMilli()), rememberEndedShows(emptyMap(), listOf(record("2026-09-01")), now))
+    }
+
+    @Test fun endedShowsAreRememberedUntilSeenRunningOrTooOld() {
+        fun record(imdb: String, status: CalendarShowStatus, type: CalendarTitleType = CalendarTitleType.SERIES) =
+            CalendarTitleRecord("${type.name.lowercase()}:imdb:$imdb", type, CalendarIds(imdb = imdb, tmdb = imdb.drop(2).toLong()), status = status)
+        val nowMs = now.toEpochMilli()
+        val previous = mapOf(
+            "imdb:tt1" to daysAgo(10).toEpochMilli(),
+            "imdb:tt2" to daysAgo(200).toEpochMilli(),
+            "imdb:tt3" to daysAgo(5).toEpochMilli(),
+            "imdb:tt4" to daysAgo(5).toEpochMilli()
+        )
+        val records = listOf(
+            record("tt3", CalendarShowStatus.RUNNING),
+            record("tt4", CalendarShowStatus.UNKNOWN),
+            record("tt5", CalendarShowStatus.CANCELLED),
+            record("tt6", CalendarShowStatus.ENDED, CalendarTitleType.MOVIE)
+        )
+        assertEquals(
+            mapOf(
+                "imdb:tt1" to daysAgo(10).toEpochMilli(),
+                "imdb:tt4" to daysAgo(5).toEpochMilli(),
+                "imdb:tt5" to nowMs,
+                "tmdb:5" to nowMs
+            ),
+            rememberEndedShows(previous, records, now)
+        )
+    }
+
     @Test fun filmsReleasedYearsAgoDoNotTakeASlot() {
         val result = followCalendarTitles(
             listOf(

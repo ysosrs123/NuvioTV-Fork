@@ -276,7 +276,7 @@ private fun HeroCarouselSlide(
         }
     }
     var logoLoadFailed by remember(item.logo) { mutableStateOf(false) }
-    val showLogo = !item.logo.isNullOrBlank() && !logoLoadFailed
+    val showLogo = !item.logo.isNullOrBlank() && !logoLoadFailed && !com.nuvio.tv.ui.components.titlesAsText()
     val contentTypeText = remember(context, item.apiType) {
         localizedContentType(context, item.apiType).takeIf { it.isNotBlank() }
     }
@@ -348,7 +348,7 @@ private fun HeroCarouselSlide(
             } else {
                 Text(
                     text = item.name,
-                    style = MaterialTheme.typography.headlineLarge,
+                    style = com.nuvio.tv.ui.components.titleStyle(MaterialTheme.typography.headlineLarge),
                     color = NuvioTheme.colors.TextPrimary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis

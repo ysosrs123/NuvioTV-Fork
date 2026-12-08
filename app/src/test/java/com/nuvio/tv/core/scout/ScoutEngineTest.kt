@@ -148,6 +148,17 @@ class ScoutEngineTest {
     }
 
     @Test
+    fun `a watched title is matched by its IMDb id when its name differs`() = runBlocking {
+        stubRecs(rec(2, "Other"), rec(3, "Free"))
+        stubDiscover(emptyList())
+        val known = mapOf("tt7:movie" to 2, "tt8:tv" to 3)
+        coEvery { service.knownTmdbIdLookup() } returns { imdb: String, type: String -> known["$imdb:$type"] }
+        val e = engine(seeded() + watched("tt7", "Uno", 0, "1999") + watched("tt8", "Free", 0, "1980"))
+        e.refreshIfDue(now)
+        assertEquals(listOf("Free"), e.pool.value!!.picked.map { it.name })
+    }
+
+    @Test
     fun `plan to watch and watching are never offered`() = runBlocking {
         stubRecs(rec(1, "Listed by id"), rec(2, "Listed by name"), rec(3, "Free"))
         stubDiscover(emptyList())

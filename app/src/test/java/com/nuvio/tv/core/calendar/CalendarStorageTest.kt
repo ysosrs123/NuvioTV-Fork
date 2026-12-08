@@ -125,6 +125,23 @@ class CalendarStorageTest {
         assertEquals(0L, title.backdropCheckedAtMs)
     }
 
+    @Test fun aFileFromBeforeTheChangedShowsListLoadsWithNoReadTime() = runBlocking {
+        storage.file(1).parentFile!!.mkdirs()
+        storage.file(1).writeText(
+            """{"version":1,"titles":[{"key":"series:imdb:tt1","type":"SERIES","ids":{"imdb":"tt1"},"tvmazeId":7}],""" +
+                """"traktCalendarFetchedAtMs":4,"updatedAtMs":9}"""
+        )
+        val snapshot = storage.load(1)
+        assertEquals(0L, snapshot.tvMazeUpdatesFetchedAtMs)
+        assertEquals(7, snapshot.titles.single().tvmazeId)
+        assertEquals(4L, snapshot.traktCalendarFetchedAtMs)
+    }
+
+    @Test fun theChangedShowsListReadTimeIsSaved() = runBlocking {
+        assertTrue(storage.save(1, CalendarSnapshot(titles = listOf(record(1)), tvMazeUpdatesFetchedAtMs = 42L), storage.generation(), force = true))
+        assertEquals(42L, storage.load(1).tvMazeUpdatesFetchedAtMs)
+    }
+
     @Test fun backdropsAreSavedAndLeftOutWhenThereAreNone() = runBlocking {
         val withArt = record(1).copy(backdrop = "backdrop.jpg", logo = "logo.png", backdropCheckedAtMs = 3L)
         assertTrue(storage.save(1, CalendarSnapshot(titles = listOf(withArt, record(2))), storage.generation(), force = true))

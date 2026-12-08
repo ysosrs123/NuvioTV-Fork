@@ -657,6 +657,7 @@ fun ContinueWatchingCard(
     val bgCardColor = NuvioTheme.colors.BackgroundCard
     val backgroundPainter = remember(bgCardColor) { androidx.compose.ui.graphics.painter.ColorPainter(bgCardColor) }
 
+    val cutRing = com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()
     NuvioCard(
         onClick = {
             if (longPressTriggered) {
@@ -669,6 +670,7 @@ fun ContinueWatchingCard(
         light = isV2,
         modifier = modifier
             .then(if (isV2) Modifier.focusZIndex(isFocused, 0.5f) else Modifier)
+            .then(if (cutRing && !textBelowArtwork) with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalCutRing(cwCardShape, { isFocused.value }, true) } else Modifier)
             .width(cardWidth)
             // One description per card: the artwork, texts and badge inside are not read one by one.
             .semantics { contentDescription = cardDescription }
@@ -703,7 +705,7 @@ fun ContinueWatchingCard(
                 false
             },
         // With text under the artwork the card border would ring the text too, so the artwork draws its own.
-        focusedBorder = if (isV2 || textBelowArtwork) {
+        focusedBorder = if (isV2 || textBelowArtwork || cutRing) {
             Border.None
         } else {
             val ring = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs)
@@ -1182,7 +1184,8 @@ private fun CardMarqueeText(text: String, active: State<Boolean>, style: TextSty
 @Composable
 private fun ArtworkFocusBorder(focused: State<Boolean>, shape: Shape, modifier: Modifier) {
     if (!focused.value) return
-    Box(modifier.border(border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs), shape = shape))
+    if (com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()) Box(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { modifier.originalCutRing(shape, { true }, true) })
+    else Box(modifier.border(border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs), shape = shape))
 }
 
 // Title block drawn on top of the artwork by the landscape card.

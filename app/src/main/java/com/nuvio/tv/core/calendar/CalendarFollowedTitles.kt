@@ -34,6 +34,8 @@ data class CalendarFollowRules(
     val removedFromContinueWatching: Set<String> = emptySet(),
     /** Ids of shows with an upcoming episode in Continue Watching; never idle, as Coming up shows them too. */
     val upcomingAliases: Set<String> = emptySet(),
+    /** Ids of shows known to have ended or been cancelled; over the cap they make room for running shows first. */
+    val endedAliases: Set<String> = emptySet(),
     val staleAfter: Duration = Duration.ofDays(365),
     val cap: Int = CALENDAR_MAX_TITLES
 )
@@ -44,6 +46,9 @@ const val CALENDAR_MAX_TITLES = 300
 private const val CALENDAR_FILM_RELEASED_YEARS = 2
 private const val MIN_RELEASE_YEAR = 1880
 
+/** How long a show that ended is remembered after it was last seen as ended, so a revived show is checked again. */
+val CALENDAR_ENDED_REMEMBERED: Duration = Duration.ofDays(180)
+
 enum class CalendarLeftOutReason(val code: String) {
     HIDDEN("hidden"),
     DROPPED("dropped"),
@@ -51,7 +56,8 @@ enum class CalendarLeftOutReason(val code: String) {
     IDLE("idle"),
     FILM_NOT_SAVED("film-not-saved"),
     FILM_RELEASED("film-released"),
-    OVER_CAP("over-cap")
+    OVER_CAP("over-cap"),
+    ENDED_OVER_CAP("ended-over-cap")
 }
 
 data class CalendarLeftOut(
@@ -71,7 +77,8 @@ data class CalendarFollowResult(
  * Watching, started shows idle for [CalendarFollowRules.staleAfter] (or with no date and not saved anywhere) and films
  * that were only watched, not saved, or came out [CALENDAR_FILM_RELEASED_YEARS] or more years ago. A show in the Nuvio
  * library is never idle, and over the cap titles with the bell on go first, then shows with an upcoming episode in
- * Continue Watching, then the Nuvio library (shows before films), then the most recently active.
+ * Continue Watching, then the Nuvio library (shows before films), then the most recently active. Shows that ended or
+ * were cancelled go after all of those, so they are the first to make room.
  */
 fun followCalendarTitles(
     candidates: List<CalendarTitleCandidate>,
@@ -136,9 +143,16 @@ fun followCalendarTitles(
         titles.filter { title -> title.type == CalendarTitleType.SERIES && title.ids.aliases().any { it in rules.upcomingAliases } }
             .mapTo(HashSet()) { it.key }
     }
+    val ended: Set<String> = if (rules.endedAliases.isEmpty()) emptySet() else {
+        titles.filter { title ->
+            title.type == CalendarTitleType.SERIES && title.key !in upcoming &&
+                title.ids.aliases().any { it in rules.endedAliases }
+        }.mapTo(HashSet()) { it.key }
+    }
     val ordered = titles.sortedWith(
         compareByDescending<CalendarFollowedTitle> { it.bellOn }
             .thenByDescending { it.key in upcoming }
+            .thenBy { it.key in ended }
             .thenByDescending { CalendarOrigin.LIBRARY in it.origins }
             .thenBy { CalendarOrigin.LIBRARY in it.origins && it.type == CalendarTitleType.MOVIE }
             .thenByDescending { it.lastActivity ?: Instant.EPOCH }
@@ -148,9 +162,39 @@ fun followCalendarTitles(
     val bells = ordered.count { it.bellOn }
     val room = (rules.cap - bells).coerceAtLeast(0)
     val others = ordered.filterNot { it.bellOn }
-    others.drop(room).forEach { leftOut += CalendarLeftOut(it.key, it.name, CalendarLeftOutReason.OVER_CAP, it.lastActivity) }
+    others.drop(room).forEach {
+        val reason = if (it.key in ended) CalendarLeftOutReason.ENDED_OVER_CAP else CalendarLeftOutReason.OVER_CAP
+        leftOut += CalendarLeftOut(it.key, it.name, reason, it.lastActivity)
+    }
     return CalendarFollowResult(ordered.filter { it.bellOn } + others.take(room), leftOut)
 }
+
+/**
+ * Shows seen as ended or cancelled, by id, with when they were last seen so. A show the Calendar no longer holds keeps
+ * its entry for [keepFor], so one left out over the cap is not brought back just to learn again that it ended; a show
+ * seen running again, or one marked ended that still has an episode to come, is dropped at once.
+ */
+fun rememberEndedShows(
+    previous: Map<String, Long>,
+    records: List<CalendarTitleRecord>,
+    now: Instant,
+    keepFor: Duration = CALENDAR_ENDED_REMEMBERED
+): Map<String, Long> {
+    val nowMs = now.toEpochMilli()
+    val cutoff = nowMs - keepFor.toMillis()
+    val kept = previous.filterValues { it in cutoff..nowMs }.toMutableMap()
+    records.forEach { record ->
+        if (record.type != CalendarTitleType.SERIES) return@forEach
+        when {
+            record.status.isOver && !record.hasEpisodeToCome(now) -> record.ids.aliases().forEach { kept[it] = nowMs }
+            record.status != CalendarShowStatus.UNKNOWN -> record.ids.aliases().forEach { kept.remove(it) }
+        }
+    }
+    return kept
+}
+
+private fun CalendarTitleRecord.hasEpisodeToCome(now: Instant): Boolean =
+    entries.any { it.kind == CalendarEntryKind.EPISODE && !it.isOut(now) }
 
 /**
  * Titles the Calendar already holds from sources that could not be read this time, as candidates again, so a slow or

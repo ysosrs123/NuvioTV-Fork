@@ -386,6 +386,29 @@ fun CatalogRowSection(
             null
         }
 
+        // Read apart from composition: the row's layout is rewritten on every measure.
+        val latestRestorerFocusedIndex by rememberUpdatedState(restorerFocusedIndex)
+        val restorerTarget by remember(listState, catalogRow.items, enableRowFocusRestorer) {
+            derivedStateOf {
+                if (!enableRowFocusRestorer) return@derivedStateOf FocusRequester.Default
+                val visibleIndices = listState.layoutInfo.visibleItemsInfo
+                    .map { it.index }
+                    .filter { it in catalogRow.items.indices }
+                val preferredIndex = if (lastFocusedItemIndex.intValue >= 0) {
+                    lastFocusedItemIndex.intValue
+                } else {
+                    latestRestorerFocusedIndex
+                }
+                val idx = preferredIndex.takeIf { it in visibleIndices }
+                    ?: visibleIndices.firstOrNull()
+                idx?.let { visibleIndex ->
+                    catalogRow.items.getOrNull(visibleIndex)?.let { item ->
+                        itemFocusRequestersByKey[rowItemFocusKey(visibleIndex, item)]
+                    }
+                } ?: FocusRequester.Default
+            }
+        }
+
         CompositionLocalProvider(LocalBringIntoViewSpec provides horizontalBringIntoViewSpec) {
         LazyRow(
             state = listState,
@@ -394,28 +417,7 @@ fun CatalogRowSection(
                 .then(if (updatingLabel != null) Modifier.alpha(UPDATING_ROW_ALPHA) else Modifier)
                 .onFocusChanged { rowHasFocusRef.value = it.hasFocus }
                 .focusRequester(resolvedRowFocusRequester)
-                .focusRestorer {
-                    if (enableRowFocusRestorer) {
-                        val visibleIndices = listState.layoutInfo.visibleItemsInfo
-                            .map { it.index }
-                            .filter { it in catalogRow.items.indices }
-                        val preferredIndex = if (lastFocusedItemIndex.intValue >= 0) {
-                            lastFocusedItemIndex.intValue
-                        } else {
-                            restorerFocusedIndex
-                        }
-                        val idx = preferredIndex.takeIf { it in visibleIndices }
-                            ?: visibleIndices.firstOrNull()
-                        idx?.let { visibleIndex ->
-                            catalogRow.items.getOrNull(visibleIndex)?.let { item ->
-                                itemFocusRequestersByKey[rowItemFocusKey(visibleIndex, item)]
-                            }
-                        }
-                            ?: FocusRequester.Default
-                    } else {
-                        FocusRequester.Default
-                    }
-                }
+                .focusRestorer(restorerTarget)
                 .focusGroup(),
             contentPadding = PaddingValues(start = NuvioTheme.spacing.xxxl, end = 200.dp),
             horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.lg)

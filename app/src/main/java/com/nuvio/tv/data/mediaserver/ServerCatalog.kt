@@ -107,7 +107,10 @@ class ServerCatalog internal constructor(
     private val artwork: ServerArtwork,
     private val kindName: (ServerMediaKind) -> String = { if (it == ServerMediaKind.SERIES) "Series" else "Movies" },
     private val origins: ServerOrigins = ServerOrigins.inMemory(),
-    private val sortName: (ServerSort) -> String = { if (it == ServerSort.TITLE) "A to Z" else "Newest release" }
+    private val sortName: (ServerSort) -> String = { if (it == ServerSort.TITLE) "A to Z" else "Newest release" },
+    private val homeRowLabel: (ServerHomeRowLabel) -> String = {
+        if (it == ServerHomeRowLabel.NEXT_UP) "Next up" else "Recently added"
+    }
 ) {
     @Inject
     constructor(
@@ -126,6 +129,11 @@ class ServerCatalog internal constructor(
         },
         sortName = { sort ->
             context.getString(if (sort == ServerSort.TITLE) R.string.server_library_sort_title else R.string.server_library_sort_released)
+        },
+        homeRowLabel = { label ->
+            context.getString(
+                if (label == ServerHomeRowLabel.NEXT_UP) R.string.cw_next_up else R.string.server_library_sort_added
+            )
         }
     )
 
@@ -165,6 +173,7 @@ class ServerCatalog internal constructor(
 
     fun libraries(): List<ServerLibraryRef> {
         val connections = repository.enabledConnections()
+            .sortedByTypeThenName { repository.provider(it)?.displayName ?: it.providerId }
         val labels = rowLabels(connections)
         return connections.flatMap { connection ->
             connection.selectedLibraries.map { library ->
@@ -313,18 +322,28 @@ class ServerCatalog internal constructor(
     private fun addonFor(connection: ServerConnection, rowLabels: Map<String, String>): Addon? {
         val provider = repository.provider(connection) ?: return null
         val libraries = connection.selectedLibraries
-        val homeRows = connection.homeRows.takeIf { connection.showHomeRows }.orEmpty()
+        val homeRows = (provider.homeRowsFor(connection) ?: connection.homeRows).takeIf { connection.showHomeRows }.orEmpty()
+            .filter { row ->
+                when {
+                    row.libraryId != null -> libraries.any { it.id == row.libraryId }
+                    row.label == ServerHomeRowLabel.NEXT_UP -> libraries.any { it.holds(ServerMediaKind.SERIES) }
+                    else -> true
+                }
+            }
         val searchKinds = SEARCH_KINDS.filter { kind ->
             provider.supports(ServerCapability.SEARCH) && connection.librariesHolding(kind).isNotEmpty()
         }
         if (libraries.isEmpty() && homeRows.isEmpty() && searchKinds.isEmpty()) return null
         val rowLabel = rowLabels[connection.id] ?: connection.shownName
+        homeRows.filter { it.skipsContinueWatching }.forEach { row ->
+            continueWatchingSkippers += skipperKey(addonId(connection.id), HOME_ROW_PREFIX + row.id)
+        }
         val homeCatalogs = homeRows.map { row ->
             CatalogDescriptor(
                 type = row.kind.domainType(),
                 rawType = row.kind.contentType,
                 id = HOME_ROW_PREFIX + row.id,
-                name = "$rowLabel · ${row.title}",
+                name = listOfNotNull(rowLabel, row.title.ifBlank { null }, row.label?.let(homeRowLabel)).joinToString(" · "),
                 extra = emptyList(),
                 showInHome = true,
                 hasExplicitShowInHome = true
@@ -471,7 +490,9 @@ class ServerCatalog internal constructor(
     /** Once per app run the server's own rows are read again, also when none were read at sign-in. */
     private fun refreshHomeRowsOnce(connection: ServerConnection) {
         if (!connection.showHomeRows) return
-        if (repository.provider(connection)?.capabilities?.contains(ServerCapability.HOME_ROWS) != true) return
+        val provider = repository.provider(connection) ?: return
+        if (ServerCapability.HOME_ROWS !in provider.capabilities) return
+        if (provider.homeRowsFor(connection) != null && connection.offersHomeRows != null) return
         if (!refreshedHomeRows.add(connection.id)) return
         refreshScope.launch {
             try {
@@ -682,6 +703,20 @@ class ServerCatalog internal constructor(
             .flatMap { addon ->
                 addon.catalogs.filter { it.id.startsWith(SORTED_PREFIX) }.map { homeCatalogKey(addon.id, it.apiType, it.id) }
             }
+
+        private val continueWatchingSkippers: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+
+        private fun skipperKey(addonId: String, catalogId: String) = "$addonId|$catalogId"
+
+        /**
+         * A server's row of next episodes without the shows Continue watching already shows ([shownIds], [shownNames]
+         * in lower case), as Plex's On Deck row is left out for the same reason. Other rows come back unchanged.
+         */
+        fun withoutContinueWatching(row: CatalogRow, shownIds: Set<String>, shownNames: Set<String>): CatalogRow {
+            if (skipperKey(row.addonId, row.catalogId) !in continueWatchingSkippers) return row
+            val kept = row.items.filterNot { it.id in shownIds || it.name.trim().lowercase() in shownNames }
+            return if (kept.size == row.items.size) row else row.copy(items = kept)
+        }
 
         fun isServerAddon(baseUrl: String?): Boolean = baseUrl?.startsWith(BASE_URL_PREFIX) == true
 

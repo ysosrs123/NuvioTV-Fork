@@ -215,6 +215,7 @@ class CalendarRefresher internal constructor(
     private var data = CalendarSnapshot()
     private var owner: Owner? = null
     private var watched: CalendarWatchedIndex? = null
+    @Volatile private var tvMazeUpdatesFailedAtMs = 0L
 
     private val _state = MutableStateFlow(CalendarState())
     val state: StateFlow<CalendarState> = _state.asStateFlow()
@@ -359,12 +360,29 @@ class CalendarRefresher internal constructor(
                     CalendarTitleCandidate(it.ids, it.type, CalendarOrigin.TRAKT_CALENDAR, name = it.name)
                 }
             }
+            val tvMazePeriod = calendarTvMazeUpdatesPeriod(
+                snapshot.titles, snapshot.tvMazeUpdatesFetchedAtMs, now, tvMazeUpdatesFailedAtMs
+            )
+            val tvMazeUpdates = tvMazePeriod?.let { period ->
+                awaitNoPlayback()
+                try {
+                    remote.tvMazeUpdates(period)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    tvMazeUpdatesFailedAtMs = now.toEpochMilli()
+                    Log.w(TAG, "TVmaze changes skipped: ${error.message}")
+                    null
+                }
+            }
+            val endedShows = rememberEndedShows(snapshot.endedShows, snapshot.titles, now)
             val rules = CalendarFollowRules(
                 includePersonalLists = settings.includePersonalLists,
                 hiddenTitleKeys = settings.hiddenTitleKeys,
                 bellOn = settings.bellOn,
                 removedFromContinueWatching = sources.removedFromContinueWatching,
-                upcomingAliases = sources.addonEntries.flatMapTo(mutableSetOf()) { it.first.aliases() }
+                upcomingAliases = sources.addonEntries.flatMapTo(mutableSetOf()) { it.first.aliases() },
+                endedAliases = endedShows.keys
             )
             val unread = if (traktItems != null) sources.unreadOrigins - CalendarOrigin.TRAKT_CALENDAR else sources.unreadOrigins
             val carried = carriedCalendarCandidates(snapshot.titles, unread)
@@ -379,21 +397,24 @@ class CalendarRefresher internal constructor(
                     traktItems != null -> applyTraktCalendar(records, traktItems, now)
                     else -> records
                 }
+                if (tvMazeUpdates != null) records = records.dueFromTvMazeUpdates(tvMazeUpdates, now)
                 data = data.copy(
                     titles = records,
+                    endedShows = rememberEndedShows(endedShows, records, now),
                     resolvedIds = mergeCalendarResolvedIds(data.resolvedIds, sources.resolvedIds, looked, now),
                     traktCalendarFetchedAtMs = when {
                         traktItems != null -> now.toEpochMilli()
                         traktSignedIn -> data.traktCalendarFetchedAtMs
                         else -> 0L
-                    }
+                    },
+                    tvMazeUpdatesFetchedAtMs = if (tvMazeUpdates != null) now.toEpochMilli() else data.tvMazeUpdatesFetchedAtMs
                 )
                 publishLocked()
                 records.filter { it.isDue(now) }
                     .sortedWith(compareByDescending<CalendarTitleRecord> { CalendarOrigin.BELL in it.origins }.thenBy { it.nextRefreshAtMs })
             } ?: return true
             save(current, force = true)
-            Log.i(TAG, "refresh reason=$reason titles=${followed.size} due=${due.size} trakt=${traktItems?.size ?: "-"}")
+            Log.i(TAG, "refresh reason=$reason titles=${followed.size} due=${due.size} trakt=${traktItems?.size ?: "-"} tvmazeList=${tvMazeUpdates?.size ?: "-"}")
             calendarLeftOutSummary(result.leftOut).forEach { Log.i(TAG, it) }
             calendarUnresolvedSummary(sources.unresolved, sources.unresolvedNames)?.let { Log.i(TAG, it) }
             if (!complete) {

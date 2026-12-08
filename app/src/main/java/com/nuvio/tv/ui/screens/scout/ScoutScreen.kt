@@ -34,6 +34,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -61,6 +62,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -86,6 +88,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
@@ -125,6 +130,7 @@ import com.nuvio.tv.core.scout.ScoutTune
 import com.nuvio.tv.core.scout.ScoutWatch
 import com.nuvio.tv.core.scout.ScoutWhy
 import com.nuvio.tv.core.scout.scoutWhy
+import com.nuvio.tv.core.scout.scoutRegion
 import com.nuvio.tv.domain.model.ContentType
 import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.domain.model.PosterShape
@@ -173,6 +179,7 @@ private const val CHOOSING_WHO = "who"
 private const val AVATARS_SHOWN = 3
 private const val FOCUS_TRIES = 8
 private const val WORD_MIXES = "word_mixes"
+private const val WORD_COUNTRY = "word_country"
 private val COMPACT_PAGE = 680.dp
 private const val PICK_TILES = 3
 private const val TASTE_TILES = 4
@@ -181,7 +188,8 @@ private const val HERO_BLOCK_BIAS = -.3f
 private const val TASTE_BLOCK_BIAS = -.2f
 private val LOGO_TALL = 80.dp
 private val LOGO_SMALL = 56.dp
-private val MOOD_LINE_HEIGHT = 44.dp
+internal val ScoutLineHeight = 44.dp
+private val MOOD_LINE_HEIGHT = ScoutLineHeight
 
 /** Room for the focus edge. Goes inside a scroll modifier, which clips, and comes off the padding outside it. */
 internal val ScoutFocusRoom = 20.dp
@@ -195,7 +203,7 @@ internal fun scoutReadingStyle() = MaterialTheme.typography.bodySmall.let { it.c
 /** The page's boxes: glass in Nuvio V2, the card colour in Original. */
 @Composable
 internal fun Modifier.scoutPanel(shape: Shape): Modifier =
-    if (LocalV2Appearance.current != null) nuvioGlass(GlassRole.PANEL, shape = shape)
+    if (LocalV2Appearance.current != null) nuvioGlass(GlassRole.PANEL, shape = shape, stoneCard = true)
     else background(NuvioTheme.colors.BackgroundCard, shape)
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -235,6 +243,13 @@ fun ScoutScreen(
     val readyState = readyModel?.state?.collectAsStateWithLifecycle()?.value
     LaunchedEffect(readyModel, state.answers.family, state.kids) { readyModel?.setFamily(state.answers.family || state.kids) }
     BackHandler(enabled = mixesOpen && !startOnMixes) { mixesOpen = false }
+    var countryOpen by rememberSaveable { mutableStateOf(false) }
+    val countryModel = hiltViewModel<ScoutCountryViewModel>()
+    val countryState by countryModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(state.answers.family, state.kids) { countryModel.setFamily(state.answers.family || state.kids) }
+    LaunchedEffect(countryOpen) { if (countryOpen) countryModel.refresh() }
+    LaunchedEffect(countryState.available) { if (!countryState.available) countryOpen = false }
+    BackHandler(enabled = countryOpen) { countryOpen = false }
     // One modifier per key, kept: a new one on every pass would stop each word, tab and tile from skipping.
     val focusModifiers = remember { HashMap<String, Modifier>() }
     fun focus(key: String): Modifier = focusModifiers.getOrPut(key) {
@@ -255,8 +270,8 @@ fun ScoutScreen(
         }
     }
     BackHandler(enabled = !showThumbs && !startOnTaste && state.tab == ScoutTab.Taste && !state.surprise && state.moreLike == null && !state.asking) { viewModel.leaveTaste() }
-    LaunchedEffect(state.surprise, state.moreLike != null, state.asking, state.pinFor, showThumbs, state.tab == ScoutTab.Taste, mixesOpen) {
-        if (state.pinFor != null || showThumbs || state.asking || mixesOpen) return@LaunchedEffect
+    LaunchedEffect(state.surprise, state.moreLike != null, state.asking, state.pinFor, showThumbs, state.tab == ScoutTab.Taste, mixesOpen, countryOpen) {
+        if (state.pinFor != null || showThumbs || state.asking || mixesOpen || countryOpen) return@LaunchedEffect
         val first = if (state.surprise) SCOUT_FOCUS_THREE_MORE else SCOUT_FOCUS_FOR_YOU
         repeat(FOCUS_TRIES) {
             val target = requesters[viewModel.focusPending ?: viewModel.focusKey] ?: requesters[first]
@@ -290,17 +305,20 @@ fun ScoutScreen(
         return
     }
 
-    val onTaste = !mixesOpen && state.tab == ScoutTab.Taste && !state.surprise && state.moreLike == null
+    val onTaste = !mixesOpen && !countryOpen && state.tab == ScoutTab.Taste && !state.surprise && state.moreLike == null
     if (state.pinFor == null) BoxWithConstraints(Modifier.fillMaxSize().background(NuvioTheme.colors.Background)) {
         val compact = maxHeight < COMPACT_PAGE
         val tallest = maxHeight * .31f
         // Mixes covers the whole page, so the picks backdrop under it is not drawn while it is open.
-        if (!mixesOpen) ScoutBackdrop(
+        if (!mixesOpen && !countryOpen) ScoutBackdrop(
             picture = if (onTaste) taste?.summary?.backdrops?.firstOrNull() else state.hero?.pick?.backdrop,
             wide = onTaste
         )
         if (mixesOpen) Box(Modifier.matchParentSize().background(NuvioTheme.colors.Background)) {
             ScoutBackdrop(settledMixArt(readyState?.focusedTile?.art))
+        }
+        if (countryOpen) Box(Modifier.matchParentSize().background(NuvioTheme.colors.Background)) {
+            ScoutBackdrop(settledMixArt(countryState.focusedTitle?.pick?.let { it.backdrop ?: it.poster }))
         }
         BoxWithConstraints(
             modifier = Modifier
@@ -326,6 +344,7 @@ fun ScoutScreen(
                 focus = ::focus,
                 onWatch = {
                     mixesOpen = false
+                    countryOpen = false
                     viewModel.pressWatch(it)
                 },
                 onLength = { choosing = CHOOSING_LENGTH },
@@ -333,10 +352,20 @@ fun ScoutScreen(
                 onTaste = onTaste,
                 onOpenTaste = {
                     mixesOpen = false
+                    countryOpen = false
                     if (onTaste) viewModel.leaveTaste() else viewModel.focusTab(ScoutTab.Taste)
                 },
                 mixesOn = mixesOpen,
-                onMixes = { mixesOpen = true }
+                onMixes = {
+                    countryOpen = false
+                    mixesOpen = true
+                },
+                country = countryState.country.takeIf { countryState.available },
+                countryOn = countryOpen,
+                onCountry = {
+                    mixesOpen = false
+                    countryOpen = true
+                }
             )
             if (mixesOpen && readyState != null && readyModel != null) {
                 val entry = { key: String -> requesters.getOrPut(key) { FocusRequester() } }
@@ -359,6 +388,43 @@ fun ScoutScreen(
                     onOwn = { onMixOwn(if (state.kids) com.nuvio.tv.core.scout.ScoutMixRecipe(family = true).encode() else null) }
                 )
                 ScoutReadyFirstFocus(readyState, viewModel.focusKey, entry)
+            } else if (countryOpen && countryState.available) {
+                val entry = { key: String -> requesters.getOrPut(key) { FocusRequester() } }
+                val row = countryState.shownTab
+                val title = countryState.focusedTitle
+                Box(
+                    modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = FOCUS_ROOM),
+                    contentAlignment = BiasAlignment(-1f, HERO_BLOCK_BIAS)
+                ) {
+                    if (row != null && title != null) {
+                        val pick = title.pick
+                        val logo = countryState.logos[pick.key]
+                        ScoutHeroBlock(
+                            shown = ScoutShownPick(pick, countryState.details[pick.key], reason = scoutCountryWhy(row, title, countryState.country)),
+                            logo = logo,
+                            compact = compact,
+                            ratingsOn = scoutProfile.settings.ratingsEnabled,
+                            rating = scoutProfile.rating("tmdb:${pick.tmdbId}"),
+                            focus = ::focus,
+                            controller = posterOptions.controller,
+                            onPlay = { onPlayTitle("tmdb:${pick.tmdbId}", if (pick.tv) "series" else "movie", pick.backdrop, logo) },
+                            onDetails = { onOpenTitle("tmdb:${pick.tmdbId}", if (pick.tv) "series" else "movie") },
+                            onRate = { rating = pick },
+                            kind = scoutCountryRowName(row, countryState.country)
+                        )
+                    }
+                }
+                ScoutCountryRows(
+                    state = countryState,
+                    tileHeight = tileHeight,
+                    focus = ::focus,
+                    entry = entry,
+                    onTab = countryModel::focusTab,
+                    onFocusTitle = countryModel::focusTitle,
+                    onOpen = { onOpenTitle("tmdb:${it.pick.tmdbId}", if (it.pick.tv) "series" else "movie") },
+                    onLongPress = { posterOptions.controller.show(it.pick.toPreview(), null) }
+                )
+                ScoutCountryFirstFocus(countryState, viewModel.focusKey, entry)
             } else {
             Box(
                 modifier = Modifier
@@ -535,7 +601,7 @@ private fun scoutTabItems(state: ScoutScreenState): List<ScoutTabItem> {
                 add(
                     ScoutTabItem(
                         TAB_TUNE + ScoutTune.FROM_COUNTRY.code,
-                        stringResource(R.string.scout_tune_from_country, Locale.getDefault().displayCountry),
+                        stringResource(R.string.scout_tune_from_country, scoutCountryName(scoutRegion())),
                         ScoutTune.FROM_COUNTRY in answers.tunes
                     )
                 )
@@ -568,7 +634,10 @@ private fun ScoutTopWords(
     onTaste: Boolean,
     onOpenTaste: () -> Unit,
     mixesOn: Boolean,
-    onMixes: () -> Unit
+    onMixes: () -> Unit,
+    country: String?,
+    countryOn: Boolean,
+    onCountry: () -> Unit
 ) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         ScoutWatch.entries.forEach { watch ->
@@ -576,11 +645,14 @@ private fun ScoutTopWords(
                 label = stringResource(watch.labelRes),
                 onClick = { onWatch(watch) },
                 modifier = Modifier.padding(start = if (watch == ScoutWatch.entries.first()) FOCUS_ROOM - NuvioTheme.spacing.md else 0.dp).then(focus("watch_${watch.code}")),
-                on = !mixesOn && answers.watch == watch
+                on = !mixesOn && !countryOn && answers.watch == watch
             )
         }
         if (com.nuvio.tv.domain.model.ScoutMixes.available) {
             ScoutWord(stringResource(R.string.scout_premix_word), onMixes, focus(WORD_MIXES), on = mixesOn)
+        }
+        if (country != null) {
+            ScoutWord(scoutCountryName(country), onCountry, focus(WORD_COUNTRY), on = countryOn)
         }
         Spacer(Modifier.weight(1f))
         ScoutWord(stringResource(answers.time.labelRes), onLength, focus("word_length"), on = answers.time != ScoutTime.ANY)
@@ -679,14 +751,16 @@ private fun ScoutHeroBlock(
     controller: PosterOptionsController,
     onPlay: () -> Unit,
     onDetails: () -> Unit,
-    onRate: () -> Unit
+    onRate: () -> Unit,
+    kind: String? = null
 ) {
     val pick = shown.pick
     val v2 = LocalV2Appearance.current != null
     val scope = rememberCoroutineScope()
     var inLibrary by remember(pick.key) { mutableStateOf(false) }
     LaunchedEffect(pick.key) { inLibrary = controller.isInLibrary(pick.toPreview()) }
-    Column(verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
+    ScoutHeroFit(NuvioTheme.spacing.md) {
+        kind?.let { Box(Modifier.layoutId(HERO_KIND)) { ScoutHeroKind(it, Icons.Default.Public) } }
         ScoutHeroLogo(logo, pick.name, if (compact) LOGO_SMALL else LOGO_TALL)
         Row(horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm), modifier = Modifier.focusGroup()) {
             ScoutChip(stringResource(R.string.hero_play), primary = !v2, onClick = onPlay, modifier = focus("hero_play"), icon = {
@@ -721,10 +795,36 @@ private fun ScoutHeroBlock(
                 color = NuvioTheme.colors.TextPrimary,
                 maxLines = if (compact) 1 else 2,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth(.5f)
+                modifier = Modifier.layoutId(HERO_OVERVIEW).fillMaxWidth(.5f)
             )
         }
         Text(scoutMetaLine(shown), style = MaterialTheme.typography.bodySmall, color = NuvioTheme.colors.TextSecondary, maxLines = 1)
+    }
+}
+
+private const val HERO_KIND = "hero_kind"
+private const val HERO_OVERVIEW = "hero_overview"
+
+/** The hero's lines top to bottom. When they are taller than the room above the rows, the list label and then the overview step aside. */
+@Composable
+private fun ScoutHeroFit(spacing: Dp, content: @Composable () -> Unit) {
+    Layout(content) { measurables, constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0, maxHeight = Constraints.Infinity)
+        val gap = spacing.roundToPx()
+        var rows = measurables.map { it.layoutId to it.measure(loose) }
+        fun height() = rows.sumOf { it.second.height } + gap * (rows.size - 1).coerceAtLeast(0)
+        for (drop in listOf(HERO_KIND, HERO_OVERVIEW)) {
+            if (!constraints.hasBoundedHeight || height() <= constraints.maxHeight) break
+            rows = rows.filterNot { it.first == drop }
+        }
+        val width = (rows.maxOfOrNull { it.second.width } ?: 0).coerceIn(constraints.minWidth, constraints.maxWidth)
+        layout(width, height().coerceIn(constraints.minHeight, constraints.maxHeight)) {
+            var y = 0
+            rows.forEach { (_, row) ->
+                row.placeRelative(0, y)
+                y += row.height + gap
+            }
+        }
     }
 }
 
@@ -732,8 +832,10 @@ private fun ScoutHeroBlock(
 @Composable
 internal fun ScoutHeroLogo(logo: String?, name: String, height: Dp) {
     var failed by remember(logo) { mutableStateOf(false) }
-    Box(Modifier.fillMaxWidth(.5f).height(height), contentAlignment = Alignment.CenterStart) {
-        if (!logo.isNullOrBlank() && !failed) {
+    val asText = com.nuvio.tv.ui.components.titlesAsText()
+    val slot = if (asText) Modifier.heightIn(min = height) else Modifier.height(height)
+    Box(Modifier.fillMaxWidth(.5f).then(slot), contentAlignment = Alignment.CenterStart) {
+        if (!logo.isNullOrBlank() && !failed && !asText) {
             AsyncImage(
                 model = logo,
                 contentDescription = name,
@@ -743,7 +845,7 @@ internal fun ScoutHeroLogo(logo: String?, name: String, height: Dp) {
                 modifier = Modifier.fillMaxHeight()
             )
         } else {
-            Text(name, style = MaterialTheme.typography.headlineLarge, color = NuvioTheme.colors.TextPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(name, style = com.nuvio.tv.ui.components.titleStyle(MaterialTheme.typography.headlineLarge), color = NuvioTheme.colors.TextPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }

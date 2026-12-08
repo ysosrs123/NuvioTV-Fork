@@ -11,6 +11,15 @@ internal fun fitRevealSpan(start: Float, end: Float, mustEnd: Float, viewport: F
     return fittedStart..fittedEnd
 }
 
+/**
+ * How far down a vertical move onto an episode card must show. With the synopsis block under the row it is the
+ * end of the block, so the block stays readable and the season row above gives way, but the card top always stays.
+ */
+internal fun episodeRowMustEnd(cardTop: Float, cardBottom: Float, rowBottom: Float, blockShown: Boolean, viewport: Float): Float {
+    if (!blockShown || viewport <= 0f) return cardBottom
+    return maxOf(cardBottom, minOf(rowBottom, cardTop + viewport))
+}
+
 /** An item that fits the viewport is never scrolled partly out of it. */
 internal fun keepFittingItemInView(distance: Float, offset: Float, size: Float, containerSize: Float): Float {
     if (containerSize <= 0f || size <= 0f || size > containerSize) return distance

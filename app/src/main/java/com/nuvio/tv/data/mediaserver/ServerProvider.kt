@@ -149,6 +149,12 @@ interface ServerProvider {
     /** The rows of the server's own home page; null when it has none to offer. */
     suspend fun homeRows(session: ServerSession): List<ServerHomeRow>? = null
 
+    /** Home rows that follow from what is stored for [connection], so they need no read; null when the server's rows are read. */
+    fun homeRowsFor(connection: ServerConnection): List<ServerHomeRow>? = null
+
+    /** False when this server has no Home rows to offer at all (AIOStreams catalogs); null when it can't tell. */
+    suspend fun offersHomeRows(session: ServerSession): Boolean? = null
+
     suspend fun homeRowItems(session: ServerSession, rowId: String): List<ServerTitle> = unsupported()
 
     fun authHeaders(session: ServerSession): Map<String, String> = emptyMap()

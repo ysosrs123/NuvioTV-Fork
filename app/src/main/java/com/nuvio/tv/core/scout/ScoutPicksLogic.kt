@@ -540,3 +540,33 @@ fun scoutResting(shown: Map<String, ScoutShown>, opened: Set<String>, now: Long)
     shown.filter { (key, entry) ->
         key !in opened && entry.days >= SHOWN_DAYS && entry.last - entry.first >= SHOWN_SPAN_MS && now - entry.last < RESTS_MS
     }.keys
+
+/**
+ * TMDB keys ("movie:603", "tv:1399") for titles given by content id and type: TMDB ids as they are, IMDb ids through
+ * [tmdbFor]. Episode ids such as "tt0944947:1:2" count as their show.
+ */
+fun scoutTmdbKeys(titles: List<Pair<String, String>>, tmdbFor: (imdbId: String, tv: Boolean) -> Int?): Set<String> =
+    titles.flatMapTo(HashSet()) { (id, type) -> scoutIdKeys(listOf(id), type, tmdbFor).filterNot { it.startsWith("imdb:") } }
+
+/**
+ * Every id a title is known by: "imdb:tt0133093", and its TMDB key ("movie:603", "tv:1399") when it has a TMDB id or
+ * [tmdbFor] knows one for its IMDb id. Episode ids such as "tt0944947:1:2" count as their show.
+ */
+fun scoutIdKeys(ids: List<String?>, type: String, tmdbFor: (imdbId: String, tv: Boolean) -> Int?): Set<String> {
+    val tv = type.trim().lowercase() != "movie"
+    val prefix = if (tv) "tv:" else "movie:"
+    val keys = HashSet<String>()
+    ids.forEach { raw ->
+        val clean = raw?.trim()?.removePrefix("imdb:") ?: return@forEach
+        when {
+            clean.startsWith("tmdb:") ->
+                clean.removePrefix("tmdb:").substringBefore(':').takeIf { it.isNotBlank() }?.let { keys += prefix + it }
+            clean.startsWith("tt") -> {
+                val imdb = clean.substringBefore(':')
+                keys += "imdb:$imdb"
+                tmdbFor(imdb, tv)?.let { keys += prefix + it }
+            }
+        }
+    }
+    return keys
+}

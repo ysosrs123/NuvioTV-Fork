@@ -1,7 +1,10 @@
 package com.nuvio.tv.data.mediaserver.silo
 
+import com.nuvio.tv.data.mediaserver.ServerCapability
 import com.nuvio.tv.data.mediaserver.ServerException
 import com.nuvio.tv.data.mediaserver.ServerFailure
+import com.nuvio.tv.data.mediaserver.ServerHomeRow
+import com.nuvio.tv.data.mediaserver.ServerConnection
 import com.nuvio.tv.data.mediaserver.ServerSignIn
 import com.nuvio.tv.data.mediaserver.ServerSignInIssue
 import com.nuvio.tv.data.mediaserver.jellyfin.JellyfinProvider
@@ -17,6 +20,9 @@ internal class SiloProvider(
     override val displayName: String = "Silo"
     override val supportsQuickConnect: Boolean
         get() = false
+    override val capabilities: Set<ServerCapability> = super.capabilities - ServerCapability.HOME_ROWS
+
+    override fun homeRowsFor(connection: ServerConnection): List<ServerHomeRow>? = null
 
     private val website = SiloWebsite(client)
 

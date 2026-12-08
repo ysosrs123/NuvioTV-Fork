@@ -1,5 +1,6 @@
 package com.nuvio.tv.core.scout
 
+import com.nuvio.tv.core.tmdb.TmdbService
 import com.nuvio.tv.data.local.ScoutStore
 import com.nuvio.tv.domain.model.ContentType
 import com.nuvio.tv.domain.model.LibraryEntry
@@ -38,7 +39,8 @@ class ScoutFolderSupportTest {
         entries: List<LibraryEntry> = emptyList(),
         active: MutableStateFlow<Int> = MutableStateFlow(1),
         onRead: () -> Unit = {},
-        onHistory: () -> Unit = {}
+        onHistory: () -> Unit = {},
+        known: Map<String, Int> = emptyMap()
     ): ScoutFolderSupport {
         val store = mockk<ScoutStore> { coEvery { current() } returns profile }
         val progress = mockk<WatchProgressRepository> {
@@ -56,7 +58,8 @@ class ScoutFolderSupportTest {
             every { libraryItems } returns flowOf(entries)
         }
         val profiles = mockk<com.nuvio.tv.core.profile.ProfileManager> { every { activeProfileId } returns active }
-        return ScoutFolderSupport(store, profiles, dagger.Lazy { progress }, dagger.Lazy { library })
+        val tmdb = mockk<TmdbService> { coEvery { knownTmdbIdLookup() } returns { imdb: String, type: String -> known["$imdb:$type"] } }
+        return ScoutFolderSupport(store, profiles, dagger.Lazy { progress }, dagger.Lazy { library }, dagger.Lazy { tmdb })
     }
 
     private fun visible(s: ScoutFolderSupport, vararg items: MetaPreview) =
@@ -71,6 +74,29 @@ class ScoutFolderSupportTest {
         val drama = item("tmdb:3", "Drama").copy(originalLanguage = "ja", tmdbGenreIds = listOf(18))
         val comedy = item("tmdb:4", "Comedy").copy(originalLanguage = "en", tmdbGenreIds = listOf(35))
         assertEquals(listOf("tmdb:4", "tmdb:5"), visible(s, anime, cartoon, drama, comedy, item("tmdb:5", "Unknown")))
+    }
+
+    @Test
+    fun `a watched title leaves by its id when the names differ`() {
+        val s = support(
+            watched = listOf(
+                WatchedItem("tt1", "movie", "Uno", watchedAt = 1, releaseInfo = "1999"),
+                WatchedItem("tmdb:7", "movie", "Siete", watchedAt = 1, releaseInfo = "2001"),
+                WatchedItem("tt9:1:2", "series", "Show", watchedAt = 1)
+            ),
+            known = mapOf("tt1:movie" to 2, "tt9:tv" to 4)
+        )
+        assertEquals(
+            listOf("tmdb:4", "tt5"),
+            visible(
+                s,
+                item("tmdb:2", "One"),
+                item("tmdb:7", "Seven"),
+                item("tt3", "Other title").copy(imdbId = "tt1"),
+                item("tmdb:4", "Movie with a show's number"),
+                item("tt5", "Free")
+            )
+        )
     }
 
     @Test

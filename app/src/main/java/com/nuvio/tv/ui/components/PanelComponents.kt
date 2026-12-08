@@ -103,6 +103,7 @@ internal fun PanelActionRow(
     val contentAlpha = if (enabled) 1f else 0.45f
     val v2 = LocalV2Appearance.current != null
     var focused by remember { mutableStateOf(false) }
+    val cutRing = com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()
     val actionShape = RoundedCornerShape(if (v2) 10.dp else 999.dp)
     Card(
         onClick = { if (enabled) onClick() },
@@ -119,13 +120,14 @@ internal fun PanelActionRow(
         shape = CardDefaults.shape(actionShape),
         border = CardDefaults.border(
             border = Border(BorderStroke(1.dp, Color.Transparent), shape = RoundedCornerShape(999.dp)),
-            focusedBorder = if (v2) Border.None else Border(BorderStroke(2.dp, Color.White), shape = actionShape)
+            focusedBorder = if (v2 || cutRing) Border.None else Border(BorderStroke(2.dp, Color.White), shape = actionShape)
         ),
         scale = CardDefaults.scale(focusedScale = 1f, pressedScale = 1f)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalCutRing(actionShape, { focused }, cutRing) })
                 .padding(horizontal = 14.dp, vertical = if (v2) 12.dp else 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(9.dp)

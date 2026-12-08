@@ -26,7 +26,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.util.Locale
 import java.util.Random
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -394,17 +393,17 @@ class ScoutPicksFinder @Inject constructor(
     }
 
     private suspend fun certification(pick: ScoutPick): String? = runCatching {
-        val country = Locale.getDefault().country.uppercase(Locale.ROOT)
+        val country = scoutRegion()
         val key = BuildConfig.TMDB_API_KEY
         if (pick.tv) {
             val results = tmdbApi.getTvContentRatings(pick.tmdbId, key).body()?.results.orEmpty()
-            results.firstOrNull { it.iso31661 == country }?.rating?.takeIf { it.isNotBlank() }
-                ?: results.firstOrNull { it.iso31661 == "US" }?.rating?.takeIf { it.isNotBlank() }
+            scoutCertification(country) { code -> results.firstOrNull { it.iso31661 == code }?.rating?.takeIf { it.isNotBlank() } }
         } else {
             val results = tmdbApi.getMovieReleaseDates(pick.tmdbId, key).body()?.results.orEmpty()
-            fun of(code: String) = results.firstOrNull { it.iso31661 == code }?.releaseDates.orEmpty()
-                .firstNotNullOfOrNull { it.certification?.takeIf(String::isNotBlank) }
-            of(country) ?: of("US")
+            scoutCertification(country) { code ->
+                results.firstOrNull { it.iso31661 == code }?.releaseDates.orEmpty()
+                    .firstNotNullOfOrNull { it.certification?.takeIf(String::isNotBlank) }
+            }
         }
     }.getOrNull()
 

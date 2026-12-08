@@ -21,7 +21,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
 import java.time.LocalDate
-import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.random.Random
@@ -119,7 +118,7 @@ class ScoutReadyMixBuilder @Inject constructor(
     private val requests = Semaphore(AT_ONCE)
     @Volatile private var occasions: Map<String, List<ScoutOccasionEpisode>>? = null
 
-    private fun country(): String = Locale.getDefault().country
+    private fun country(): String = scoutRegion()
 
     /** The shows a recipe finds, in the order the blend asks for, loosened step by step when too few are left. */
     suspend fun preview(recipe: ScoutMixRecipe, years: IntRange? = null, pages: Int = PREVIEW_PAGES): ScoutMixPreview {

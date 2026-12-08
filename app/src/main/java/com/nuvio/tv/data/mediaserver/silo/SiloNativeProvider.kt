@@ -519,7 +519,12 @@ class SiloNativeProvider internal constructor(
             .mapNotNull { section ->
                 val kinds = section.items.mapNotNull { siloKind(it.type) ?: ServerMediaKind.SERIES.takeIf { _ -> it.isEpisodeOrSeason() } }
                 val kind = kinds.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key ?: return@mapNotNull null
-                ServerHomeRow(section.id, section.title.ifBlank { section.id }, kind)
+                ServerHomeRow(
+                    section.id,
+                    section.title.ifBlank { section.id },
+                    kind,
+                    skipsContinueWatching = section.sectionType == "next_up" || section.items.any { it.isEpisodeOrSeason() }
+                )
             }
 
     /**

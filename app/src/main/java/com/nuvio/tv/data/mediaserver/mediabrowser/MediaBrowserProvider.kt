@@ -7,6 +7,8 @@ import com.nuvio.tv.data.mediaserver.ServerEpisode
 import com.nuvio.tv.data.mediaserver.ServerException
 import com.nuvio.tv.data.mediaserver.ServerFailure
 import com.nuvio.tv.data.mediaserver.ServerGenre
+import com.nuvio.tv.data.mediaserver.ServerHomeRow
+import com.nuvio.tv.data.mediaserver.ServerHomeRowLabel
 import com.nuvio.tv.data.mediaserver.ServerIndexEntry
 import com.nuvio.tv.data.mediaserver.ServerItemDetails
 import com.nuvio.tv.data.mediaserver.ServerLibrary
@@ -22,9 +24,11 @@ import com.nuvio.tv.data.mediaserver.ServerPlaybackSession
 import com.nuvio.tv.data.mediaserver.ServerPlaybackTarget
 import com.nuvio.tv.data.mediaserver.ServerPlayerCapabilities
 import com.nuvio.tv.data.mediaserver.ServerProvider
+import com.nuvio.tv.data.mediaserver.SERVER_NEXT_UP_ROW
 import com.nuvio.tv.data.mediaserver.ServerQuickConnect
 import com.nuvio.tv.data.mediaserver.ServerResumeEntry
 import com.nuvio.tv.data.mediaserver.ServerChapter
+import com.nuvio.tv.data.mediaserver.ServerConnection
 import com.nuvio.tv.data.mediaserver.ServerSegment
 import com.nuvio.tv.data.mediaserver.ServerSegmentKind
 import com.nuvio.tv.data.mediaserver.ServerBytes
@@ -47,7 +51,10 @@ import java.util.concurrent.ConcurrentHashMap
 import okhttp3.OkHttpClient
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.DeserializationStrategy
+import kotlinx.serialization.builtins.ListSerializer
 
 internal data class Endpoint(
     val path: String,
@@ -60,7 +67,7 @@ internal abstract class MediaBrowserProvider(
     http: OkHttpClient,
     identity: ServerClientIdentity
 ) : ServerProvider {
-    override val capabilities: Set<ServerCapability> = ServerCapability.entries.toSet() - ServerCapability.HOME_ROWS
+    override val capabilities: Set<ServerCapability> = ServerCapability.entries.toSet()
 
     protected val client = MediaBrowserClient(authorizationHeader, http, identity)
     private val fallbackGenres = ConcurrentHashMap<String, String>()
@@ -75,6 +82,10 @@ internal abstract class MediaBrowserProvider(
     protected abstract fun resumeEndpoint(userId: String): Endpoint
 
     protected abstract fun playedEndpoint(userId: String, itemId: String): Endpoint
+
+    protected abstract fun latestEndpoint(userId: String): Endpoint
+
+    protected open fun nextUpEndpoint(userId: String) = Endpoint("/Shows/NextUp", mapOf("userId" to userId))
 
     internal open fun isSupported(info: PublicInfo): Boolean = isSupportedVersion(info.version)
 
@@ -346,14 +357,16 @@ internal abstract class MediaBrowserProvider(
     }
 
     /** AIOStreams answers a search the same in every catalog it lists, so it is searched once, without a library. */
-    private suspend fun isAioStreams(session: ServerSession): Boolean {
+    private suspend fun isAioStreams(session: ServerSession): Boolean = aioStreamsOrNull(session) ?: false
+
+    private suspend fun aioStreamsOrNull(session: ServerSession): Boolean? {
         aioStreamsServers[session.apiRoot]?.let { return it }
         val detected = try {
             publicInfo(session.address).second.aioStreams != null
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {
-            return false
+            return null
         }
         aioStreamsServers[session.apiRoot] = detected
         return detected
@@ -387,6 +400,91 @@ internal abstract class MediaBrowserProvider(
             }
             .distinctBy { it.title.preview.id }
     }
+
+    /** Built from the stored libraries, so the rows are there as soon as the connection loads, with no call to the server. */
+    override fun homeRowsFor(connection: ServerConnection): List<ServerHomeRow>? {
+        if (connection.offersHomeRows == false) return emptyList()
+        val shows = connection.libraries.filter { it.holds(ServerMediaKind.SERIES) }
+        if (shows.isEmpty()) return emptyList()
+        return listOf(ServerHomeRow(NEXT_UP_ROW, "", ServerMediaKind.SERIES, ServerHomeRowLabel.NEXT_UP, skipsContinueWatching = true)) +
+            shows.map { library ->
+                ServerHomeRow(
+                    id = LATEST_ROW_PREFIX + library.id,
+                    title = library.name,
+                    kind = ServerMediaKind.SERIES,
+                    label = ServerHomeRowLabel.RECENTLY_ADDED,
+                    libraryId = library.id
+                )
+            }
+    }
+
+    override suspend fun offersHomeRows(session: ServerSession): Boolean? = aioStreamsOrNull(session)?.not()
+
+    override suspend fun homeRowItems(session: ServerSession, rowId: String): List<ServerTitle> {
+        if (rowId != NEXT_UP_ROW && !rowId.startsWith(LATEST_ROW_PREFIX)) throw ServerException(ServerFailure.NOT_FOUND)
+        if (isAioStreams(session)) return emptyList()
+        val items = if (rowId == NEXT_UP_ROW) nextUp(session) else latestEpisodes(session, rowId.removePrefix(LATEST_ROW_PREFIX))
+        val mapper = mapper(session)
+        return items.mapNotNull(mapper::resumeTitle).distinctBy { it.preview.id }.take(HOME_ROW_ITEMS)
+    }
+
+    /** New episodes, gathered under their show when several came in together. */
+    private suspend fun latestEpisodes(session: ServerSession, libraryId: String): List<BaseItem> =
+        get(
+            session,
+            latestEndpoint(session.userId),
+            ListSerializer(BaseItem.serializer()),
+            homeRowQuery() + mapOf(
+                "parentId" to libraryId,
+                "includeItemTypes" to "Episode",
+                "groupItems" to "true"
+            )
+        )
+
+    /**
+     * The server orders Next up by what was watched last. With only some show libraries ticked, the whole server's
+     * list keeps that order and the ticked libraries' own lists say which shows may stay.
+     */
+    private suspend fun nextUp(session: ServerSession): List<BaseItem> {
+        val ticked = session.connection.selectedLibraries.filter { it.holds(ServerMediaKind.SERIES) }
+        if (ticked.isEmpty()) return emptyList()
+        if (ticked.size == session.connection.librariesHolding(ServerMediaKind.SERIES).size) return nextUpPage(session, null)
+        val (everywhere, inTicked) = coroutineScope {
+            val whole = async {
+                try {
+                    nextUpPage(session, null)
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (_: Exception) {
+                    emptyList()
+                }
+            }
+            val scoped = async { searchEach(ticked) { library -> nextUpPage(session, library.id) } }
+            whole.await() to scoped.await()
+        }
+        val allowed = inTicked.mapNotNull { it.seriesId ?: it.id }.toSet()
+        return everywhere.filter { (it.seriesId ?: it.id) in allowed } + inTicked
+    }
+
+    private suspend fun nextUpPage(session: ServerSession, parentId: String?): List<BaseItem> =
+        get(
+            session,
+            nextUpEndpoint(session.userId),
+            ItemsResult.serializer(),
+            homeRowQuery() + mapOf(
+                "parentId" to parentId,
+                "enableResumable" to "false",
+                "enableTotalRecordCount" to "false"
+            )
+        ).items
+
+    private fun homeRowQuery(): Map<String, String?> = mapOf(
+        "limit" to HOME_ROW_ITEMS.toString(),
+        "fields" to LIST_FIELDS,
+        "imageTypeLimit" to "1",
+        "enableImageTypes" to "Primary,Backdrop,Logo",
+        "enableUserData" to "false"
+    )
 
     override suspend fun externalIds(session: ServerSession, itemId: String): TrackingExternalIds =
         item(session, itemId, "ProviderIds").externalIds()
@@ -924,6 +1022,9 @@ internal abstract class MediaBrowserProvider(
         const val MAX_STREAMING_BITRATE = 1_000_000_000L
         const val QUICK_CONNECT_LIFETIME_MS = 10 * 60_000L
         const val TITLE_LOOKUP_LIMIT = 20
+        const val HOME_ROW_ITEMS = 40
+        const val NEXT_UP_ROW = SERVER_NEXT_UP_ROW
+        const val LATEST_ROW_PREFIX = "latest:"
         const val DIRECT_AUDIO_CODECS = "aac,mp3,mp2,ac3,eac3,flac,alac,opus,vorbis,truehd,mlp,dts,dca," +
             "pcm,pcm_s16le,pcm_s24le,pcm_s16be,pcm_s24be,pcm_bluray,pcm_dvd"
         const val LIST_FIELDS = "Overview,Genres,ProviderIds,PremiereDate"

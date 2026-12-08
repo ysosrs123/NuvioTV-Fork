@@ -167,7 +167,7 @@ fun AskScreen(
         when (state.stage) {
             AskStage.THINKING -> if (viewModel.leavesWithBack) onBack() else viewModel.cancelAsk()
             AskStage.RESULTS -> if (viewModel.leavesWithBack) onBack() else viewModel.backToAsk()
-            AskStage.CHOOSE_AI -> if (state.keys.activeConfig != null) viewModel.backToAsk() else onBack()
+            AskStage.CHOOSE_AI -> if (state.keys.activeConfig != null && !viewModel.keysOnly) viewModel.backToAsk() else onBack()
             AskStage.ASK -> onBack()
         }
     }
@@ -983,7 +983,7 @@ private fun ResultsContent(state: AskUiState, viewModel: AskViewModel, onOpenTit
         Spacer(Modifier.height(NuvioTheme.spacing.sm))
         Box(Modifier.height(72.dp), contentAlignment = Alignment.CenterStart) {
             val logo = focusedItem?.meta?.logo
-            if (logo != null) {
+            if (logo != null && !com.nuvio.tv.ui.components.titlesAsText()) {
                 AsyncImage(
                     model = logo,
                     contentDescription = focusedItem.meta.name,
@@ -994,7 +994,7 @@ private fun ResultsContent(state: AskUiState, viewModel: AskViewModel, onOpenTit
             } else {
                 Text(
                     focusedItem?.meta?.name.orEmpty(),
-                    style = MaterialTheme.typography.displaySmall,
+                    style = com.nuvio.tv.ui.components.titleStyle(MaterialTheme.typography.displaySmall),
                     fontWeight = FontWeight.Bold,
                     color = NuvioTheme.colors.TextPrimary,
                     maxLines = 1,

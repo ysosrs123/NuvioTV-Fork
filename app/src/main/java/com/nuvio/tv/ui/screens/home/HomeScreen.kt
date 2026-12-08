@@ -519,6 +519,7 @@ fun HomeScreen(
                     text = when (startupAuthNotice) {
                         StartupAuthNotice.NUVIO -> stringResource(R.string.auth_notice_nuvio_logged_out)
                         StartupAuthNotice.TRAKT -> stringResource(R.string.auth_notice_trakt_logged_out)
+                        StartupAuthNotice.TRAKT_RESTORED -> stringResource(R.string.backup_trakt_sign_in_again)
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = NuvioTheme.colors.TextPrimary

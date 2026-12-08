@@ -7,7 +7,6 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.TemporalAdjusters
-import java.util.Locale
 
 enum class ScoutReadyTab(@StringRes val labelRes: Int) {
     DECADES(R.string.scout_premix_tab_decades),
@@ -40,7 +39,7 @@ enum class ScoutOccasion(
         EASTER -> scoutEaster(year).let { it.minusDays(21)..it.plusDays(1) }
     }
 
-    fun inSeason(today: LocalDate, country: String = Locale.getDefault().country): Boolean =
+    fun inSeason(today: LocalDate, country: String = scoutRegion()): Boolean =
         (countries == null || country.uppercase() in countries) &&
             (today in season(today.year) || (this == CHRISTMAS && today in season(today.year - 1)))
 
@@ -160,7 +159,7 @@ object ScoutReadyMixes {
     }
 
     /** The occasion that leads today, if any: the one Home shows. */
-    fun inSeason(today: LocalDate, country: String = Locale.getDefault().country): ScoutReadyMix? =
+    fun inSeason(today: LocalDate, country: String = scoutRegion()): ScoutReadyMix? =
         all.firstOrNull { it.occasion?.inSeason(today, country) == true }
 }
 

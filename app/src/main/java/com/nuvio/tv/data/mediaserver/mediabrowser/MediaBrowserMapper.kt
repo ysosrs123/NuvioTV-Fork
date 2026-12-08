@@ -52,12 +52,12 @@ internal class MediaBrowserMapper(
 
     fun resumeTitle(item: BaseItem): ServerTitle? {
         val preview = resumePreview(item) ?: return null
-        val isEpisode = item.type.equals("Episode", ignoreCase = true)
-        return ServerTitle(preview, if (isEpisode) TrackingExternalIds() else item.externalIds())
+        val partOfShow = item.type.equals("Episode", ignoreCase = true) || item.type.equals("Season", ignoreCase = true)
+        return ServerTitle(preview, if (partOfShow) TrackingExternalIds() else item.externalIds())
     }
 
     private fun resumePreview(item: BaseItem): MetaPreview? {
-        if (!item.type.equals("Episode", ignoreCase = true)) return preview(item)
+        if (!item.type.equals("Episode", ignoreCase = true) && !item.type.equals("Season", ignoreCase = true)) return preview(item)
         val seriesId = item.seriesId ?: return null
         return MetaPreview(
             id = ref(seriesId),

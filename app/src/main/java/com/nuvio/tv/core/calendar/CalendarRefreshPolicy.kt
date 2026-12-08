@@ -15,6 +15,7 @@ private fun CalendarTitleRecord.inProductionSince(now: Instant): Long? =
  * When a title is asked again: next release within 7 days every 6 hours, within 30 days daily, later or unknown and
  * still running weekly, ended or cancelled monthly. A show with no date for its next episode is asked daily while it
  * has not begun (for its first 90 days of that) or an episode came out in the last 15 days. After a failed fetch: 1 hour, then 6 hours, then daily.
+ * A show waiting longer than a day is also asked as soon as TVmaze's daily list of changed shows names it.
  */
 fun nextRefreshAt(record: CalendarTitleRecord, now: Instant): Instant {
     if (record.failures > 0) return now.plus(FAILURE_BACKOFF[(record.failures - 1).coerceAtMost(FAILURE_BACKOFF.lastIndex)])
@@ -49,5 +50,47 @@ fun CalendarTitleRecord.withInProductionSince(now: Instant): CalendarTitleRecord
 }
 
 fun CalendarTitleRecord.isDue(now: Instant): Boolean = nextRefreshAtMs <= now.toEpochMilli()
+
+enum class CalendarTvMazeUpdatesPeriod(val query: String) { DAY("day"), WEEK("week") }
+
+private val TVMAZE_UPDATES_EVERY: Duration = Duration.ofHours(20)
+private val TVMAZE_UPDATES_DAY: Duration = Duration.ofHours(23)
+private val TVMAZE_UPDATES_RETRY: Duration = Duration.ofHours(6)
+
+/**
+ * TVmaze's list of changed shows is read about once a day, and only when a followed show has a TVmaze id and is not
+ * already asked daily or sooner. The day's list covers a gap up to 23 hours; anything longer reads the week's.
+ * After a failed read the next one waits at least 6 hours.
+ */
+fun calendarTvMazeUpdatesPeriod(
+    records: List<CalendarTitleRecord>,
+    lastFetchedAtMs: Long,
+    now: Instant,
+    lastFailedAtMs: Long = 0L
+): CalendarTvMazeUpdatesPeriod? {
+    val sinceMs = now.toEpochMilli() - lastFetchedAtMs
+    if (lastFetchedAtMs in 1..now.toEpochMilli() && sinceMs < TVMAZE_UPDATES_EVERY.toMillis()) return null
+    if (lastFailedAtMs in 1..now.toEpochMilli() && now.toEpochMilli() - lastFailedAtMs < TVMAZE_UPDATES_RETRY.toMillis()) return null
+    val nextDay = now.plus(Duration.ofHours(24)).toEpochMilli()
+    if (records.none { it.waitsOnTvMaze() && it.nextRefreshAtMs > nextDay }) return null
+    val usedBefore = lastFetchedAtMs in 1..now.toEpochMilli()
+    return if (usedBefore && sinceMs <= TVMAZE_UPDATES_DAY.toMillis()) CalendarTvMazeUpdatesPeriod.DAY else CalendarTvMazeUpdatesPeriod.WEEK
+}
+
+/** A show TVmaze has changed since it was last fetched is asked again now instead of waiting for its turn. */
+fun List<CalendarTitleRecord>.dueFromTvMazeUpdates(updates: Map<Int, Long>, now: Instant): List<CalendarTitleRecord> {
+    if (updates.isEmpty()) return this
+    return map { record ->
+        val changedAt = record.tvmazeId?.let(updates::get)
+        if (changedAt != null && record.waitsOnTvMaze() && !record.isDue(now) && changedAt > record.fetchedAtMs) {
+            record.copy(nextRefreshAtMs = 0L)
+        } else {
+            record
+        }
+    }
+}
+
+private fun CalendarTitleRecord.waitsOnTvMaze(): Boolean =
+    type == CalendarTitleType.SERIES && tvmazeId != null && failures == 0
 
 val CALENDAR_TRAKT_REFRESH: Duration = Duration.ofHours(6)

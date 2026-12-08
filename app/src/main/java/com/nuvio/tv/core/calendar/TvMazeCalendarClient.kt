@@ -62,6 +62,16 @@ class TvMazeCalendarClient internal constructor(
         return tvMazeShowDates(show, seasonEpisodes)
     }
 
+    /** Show id to the epoch millis of its last change on TVmaze, for every show changed in [period]. */
+    suspend fun updates(period: CalendarTvMazeUpdatesPeriod): Map<Int, Long> {
+        val response = call { api.getShowUpdates(period.query) }
+        if (!response.isSuccessful) throw CalendarFetchException("TVmaze updates ${response.code()}")
+        val body = response.body() ?: throw CalendarFetchException("TVmaze updates without a list")
+        return buildMap(body.size) {
+            body.forEach { (id, seconds) -> id.toIntOrNull()?.let { put(it, seconds * 1000L) } }
+        }
+    }
+
     private suspend fun <T> call(permits: Int = 1, block: suspend () -> Response<T>): Response<T> {
         repeat(MAX_ATTEMPTS) {
             limiter.acquire(permits)

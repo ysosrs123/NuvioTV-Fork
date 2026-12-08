@@ -46,6 +46,7 @@ import com.nuvio.tv.core.scout.ScoutReadyMixBuilder
 import com.nuvio.tv.core.scout.ScoutReadyMixes
 import com.nuvio.tv.core.scout.ScoutReadyTab
 import com.nuvio.tv.core.scout.ScoutTasteRepository
+import com.nuvio.tv.core.scout.scoutRegion
 import com.nuvio.tv.core.scout.suitsFamily
 import com.nuvio.tv.data.local.ScoutMixStore
 import com.nuvio.tv.ui.components.NuvioScrollDefaults
@@ -64,7 +65,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.TextStyle
-import java.util.Locale
 import javax.inject.Inject
 
 private const val NAMES_SHOWN = 4
@@ -156,7 +156,7 @@ class ScoutReadyMixesViewModel @Inject constructor(
     }
 
     private fun showTab(tab: ScoutReadyTab) {
-        val mixes = ScoutReadyMixes.tab(tab, family, LocalDate.now(), Locale.getDefault().country, taste)
+        val mixes = ScoutReadyMixes.tab(tab, family, LocalDate.now(), scoutRegion(), taste)
         _state.update { now ->
             ScoutReadyState(
                 tab = tab,

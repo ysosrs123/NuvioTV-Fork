@@ -1,0 +1,75 @@
+package com.nuvio.tv.ui.components
+
+import androidx.compose.ui.unit.IntSize
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class SoftStillTest {
+    @Test
+    fun `a copy of one flat colour counts as a failed copy`() {
+        assertTrue(SoftStill.isFlat(IntArray(240 * 135)))
+        assertTrue(SoftStill.isFlat(IntArray(240 * 135) { 0xFF000000.toInt() }))
+        assertTrue(SoftStill.isFlat(IntArray(0)))
+        val page = IntArray(240 * 135) { 0xFF000000.toInt() }.also { it[5000] = 0xFFFFFFFF.toInt() }
+        assertFalse(SoftStill.isFlat(page))
+    }
+
+    @Test
+    fun `the copy is small and keeps the picture's shape`() {
+        assertEquals(IntSize(240, 135), SoftStill.targetSize(1920, 1080))
+        assertEquals(IntSize(240, 135), SoftStill.targetSize(3840, 2160))
+        assertEquals(IntSize(240, 104), SoftStill.targetSize(1140, 495))
+        assertEquals(IntSize(200, 100), SoftStill.targetSize(200, 100))
+        assertEquals(1, SoftStill.targetSize(10000, 1).height)
+    }
+
+    @Test
+    fun `an even picture stays exactly the same`() {
+        val grey = 0xFF808080.toInt()
+        val src = IntArray(12 * 7) { grey }
+        assertArrayEquals(src, SoftStill.boxBlur(src, 12, 7, 3))
+    }
+
+    @Test
+    fun `a sharp line spreads into its neighbours`() {
+        val w = 15
+        val h = 5
+        val src = IntArray(w * h) { i -> if (i % w == 7) 0xFFFFFFFF.toInt() else 0xFF000000.toInt() }
+        val out = SoftStill.boxBlur(src, w, h, 2)
+        val row = 2 * w
+        val red = { x: Int -> (out[row + x] shr 16) and 0xFF }
+        assertTrue(red(7) in 1..254)
+        assertTrue(red(5) > 0 && red(9) > 0)
+        assertEquals(0, red(0))
+        assertEquals(0xFF, out[row + 7] ushr 24)
+    }
+
+    @Test
+    fun `blurring by alpha keeps a colour's own hue at a transparent edge`() {
+        val red = 0xFFFF0000.toInt()
+        val src = intArrayOf(red, red, red, 0, 0, 0)
+        val out = SoftStill.unpremultiply(SoftStill.boxBlur(SoftStill.premultiply(src), 6, 1, 1))
+        val edge = out[3]
+        assertTrue((edge ushr 24) in 1..254)
+        assertEquals(0xFF, (edge shr 16) and 0xFF)
+        assertEquals(0, (edge shr 8) and 0xFF)
+        assertEquals(0, edge and 0xFF)
+    }
+
+    @Test
+    fun `opaque pixels are unchanged by the alpha round trip`() {
+        val src = intArrayOf(0xFF123456.toInt(), 0xFFABCDEF.toInt())
+        assertArrayEquals(src, SoftStill.unpremultiply(SoftStill.premultiply(src)))
+    }
+
+    @Test
+    fun `no radius returns a copy`() {
+        val src = intArrayOf(1, 2, 3, 4)
+        val out = SoftStill.boxBlur(src, 2, 2, 0)
+        assertArrayEquals(src, out)
+        assertTrue(out !== src)
+    }
+}

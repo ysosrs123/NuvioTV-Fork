@@ -423,13 +423,15 @@ class ServerRepository(
         val draftSession = ServerSession(draft, signIn.token, signIn.address)
         val libraries = provider.libraries(draftSession)
         val homeRows = homeRowsOrNull(provider, draftSession)
+        val offersHomeRows = offersHomeRowsOrNull(provider, draftSession)
         if (startedGeneration != generation || profileId != loadedProfileId) {
             throw CancellationException("Server scope changed")
         }
         val connection = draft.copy(
             libraries = mergeLibraries(existing?.libraries.orEmpty(), libraries, byName = matching == null && previous != null),
             homeRows = homeRows ?: matching?.homeRows.orEmpty(),
-            showHomeRows = existing?.showHomeRows ?: true
+            showHomeRows = existing?.showHomeRows ?: true,
+            offersHomeRows = offersHomeRows ?: existing?.offersHomeRows
         )
         store(connection, signIn.token, replacedCredential = matching?.credentialRef)
         return connection
@@ -450,21 +452,34 @@ class ServerRepository(
     suspend fun refreshLibraries(connectionId: String) {
         val libraries = call(connectionId) { provider, session -> provider.libraries(session) }
         val homeRows = call(connectionId) { provider, session -> homeRowsOrNull(provider, session) }
+        val offersHomeRows = call(connectionId) { provider, session -> offersHomeRowsOrNull(provider, session) }
         updateConnection(connectionId) { connection ->
-            connection.copy(libraries = mergeLibraries(connection.libraries, libraries), homeRows = homeRows ?: connection.homeRows)
+            connection.copy(
+                libraries = mergeLibraries(connection.libraries, libraries),
+                homeRows = homeRows ?: connection.homeRows,
+                offersHomeRows = offersHomeRows ?: connection.offersHomeRows
+            )
         }
     }
 
     /** Reads the server's own home rows again; they change with its settings and the profile in use. */
     suspend fun refreshHomeRows(connectionId: String) {
-        val homeRows = call(connectionId) { provider, session -> homeRowsOrNull(provider, session) } ?: return
+        val (homeRows, offersHomeRows) = call(connectionId) { provider, session ->
+            homeRowsOrNull(provider, session) to offersHomeRowsOrNull(provider, session)
+        }
+        if (homeRows == null && offersHomeRows == null) return
         if (loadedProfileId == null) return
         var changed = false
         val state = mutableState.updateAndGet { state ->
             val connections = state.connections.map { connection ->
-                if (connection.id != connectionId || connection.homeRows == homeRows) return@map connection
+                if (connection.id != connectionId) return@map connection
+                val updated = connection.copy(
+                    homeRows = homeRows ?: connection.homeRows,
+                    offersHomeRows = offersHomeRows ?: connection.offersHomeRows
+                )
+                if (updated == connection) return@map connection
                 changed = true
-                connection.copy(homeRows = homeRows)
+                updated
             }
             if (changed) state.copy(connections = connections) else state
         }
@@ -478,6 +493,15 @@ class ServerRepository(
     } catch (error: ServerException) {
         if (error.failure == ServerFailure.AUTH_REQUIRED) throw error
         Log.w(TAG, "Home rows not read: ${error.forLog()}")
+        null
+    }
+
+    private suspend fun offersHomeRowsOrNull(provider: ServerProvider, session: ServerSession): Boolean? = try {
+        provider.offersHomeRows(session)
+    } catch (error: CancellationException) {
+        throw error
+    } catch (error: ServerException) {
+        if (error.failure == ServerFailure.AUTH_REQUIRED) throw error
         null
     }
 
@@ -612,7 +636,10 @@ class ServerRepository(
                     autoPlayFirst = local?.autoPlayFirst ?: false,
                     alternateAddress = local?.alternateAddress,
                     lastGoodAddress = local?.lastGoodAddress,
-                    tlsPins = local?.tlsPins.orEmpty()
+                    tlsPins = local?.tlsPins.orEmpty(),
+                    homeRows = local?.homeRows.orEmpty(),
+                    showHomeRows = local?.showHomeRows ?: true,
+                    offersHomeRows = local?.offersHomeRows
                 )
         }
         val offered = snapshot.servers.mapTo(mutableSetOf()) { it.key }

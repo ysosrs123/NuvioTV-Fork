@@ -391,4 +391,32 @@ class ScoutPicksLogicTest {
         assertFalse(title.fresh(now + 181 * day))
         assertFalse(title.copy(fetchedAt = 0).fresh(now + 365 * day))
     }
+
+    @Test
+    fun tmdbKeysComeFromTmdbAndImdbIds() {
+        val known = mapOf("tt1:movie" to 11, "tt2:tv" to 22)
+        val keys = scoutTmdbKeys(
+            listOf(
+                "tmdb:5" to "movie",
+                "tmdb:6" to "series",
+                "tt1" to "movie",
+                "tt2:1:3" to "series",
+                "imdb:tt1" to "movie",
+                "tt2" to "movie",
+                "tt9" to "movie",
+                "kitsu:44" to "series"
+            )
+        ) { imdb, tv -> known["$imdb:${if (tv) "tv" else "movie"}"] }
+        assertEquals(setOf("movie:5", "tv:6", "movie:11", "tv:22"), keys)
+    }
+
+    @Test
+    fun idKeysCoverImdbAndTmdbForBothSides() {
+        val known = mapOf("tt1:movie" to 11)
+        val lookup: (String, Boolean) -> Int? = { imdb, tv -> known["$imdb:${if (tv) "tv" else "movie"}"] }
+        assertEquals(setOf("imdb:tt1", "movie:11"), scoutIdKeys(listOf("tt1", null), "movie", lookup))
+        assertEquals(setOf("movie:5", "imdb:tt2"), scoutIdKeys(listOf("tmdb:5", "imdb:tt2"), "movie", lookup))
+        assertEquals(setOf("tv:5"), scoutIdKeys(listOf("tmdb:5:1:2"), "series", lookup))
+        assertEquals(emptySet<String>(), scoutIdKeys(listOf("kitsu:9", " "), "series", lookup))
+    }
 }

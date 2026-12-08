@@ -94,7 +94,7 @@ fun RefreshFilterChip(
         modifier = modifier.onFocusChanged {
             isFocused = it.isFocused
             onFocusChanged(it.isFocused)
-        },
+        }.then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalButtonRing(RoundedCornerShape(20.dp)) }),
         colors = FilterChipDefaults.colors(
             containerColor = NuvioTheme.colors.BackgroundCard,
             focusedContainerColor = NuvioTheme.colors.Secondary,
@@ -106,7 +106,7 @@ fun RefreshFilterChip(
                 border = BorderStroke(NuvioTheme.spacing.hairline, NuvioTheme.colors.Border),
                 shape = RoundedCornerShape(20.dp)
             ),
-            focusedBorder = Border(
+            focusedBorder = if (com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()) Border.None else Border(
                 border = BorderStroke(NuvioTheme.spacing.xxs, NuvioTheme.colors.FocusRing),
                 shape = RoundedCornerShape(20.dp)
             )

@@ -228,6 +228,16 @@ private fun resolveDetailReturnEpisodeFocusTarget(
     return orderedEpisodes[matchedIndex]
 }
 
+/**
+ * A Details page opened by Back from the player shows its episode row before the hero has presented. Once shown it
+ * stays: dropping it when the return request is consumed removes the focused episode card and leaves nothing focused.
+ */
+internal fun detailSecondaryContentShown(
+    secondaryContentReady: Boolean,
+    returnEpisodeFocusPending: Boolean,
+    shownForReturn: Boolean
+): Boolean = secondaryContentReady || returnEpisodeFocusPending || shownForReturn
+
 internal fun resolveVisibleEpisodeRestoreId(
     requestedId: String?,
     episodesForSeason: List<Video>,
@@ -961,7 +971,7 @@ fun MetaDetailsScreen(
                 }
                 val playEpisode: (Video) -> Unit = playEpisode@{ video ->
                     if (!playbackAvailability.canStream(meta.apiType, video.id, meta.id, video)) {
-                        Toast.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
+                        com.nuvio.tv.ui.components.ArcNotice.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
                         return@playEpisode
                     }
                     onPlaybackRequested()
@@ -984,7 +994,7 @@ fun MetaDetailsScreen(
                 }
                 val playEpisodeManually: (Video) -> Unit = playEpisodeManually@{ video ->
                     if (!playbackAvailability.canStream(meta.apiType, video.id, meta.id, video)) {
-                        Toast.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
+                        com.nuvio.tv.ui.components.ArcNotice.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
                         return@playEpisodeManually
                     }
                     onPlaybackRequested()
@@ -1007,7 +1017,7 @@ fun MetaDetailsScreen(
                 }
                 val playTitle: (String) -> Unit = playTitle@{ videoId ->
                     if (!playbackAvailability.canStream(meta.apiType, videoId, meta.id)) {
-                        Toast.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
+                        com.nuvio.tv.ui.components.ArcNotice.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
                         return@playTitle
                     }
                     onPlaybackRequested()
@@ -1030,7 +1040,7 @@ fun MetaDetailsScreen(
                 }
                 val playTitleManually: (String) -> Unit = playTitleManually@{ videoId ->
                     if (!playbackAvailability.canStream(meta.apiType, videoId, meta.id)) {
-                        Toast.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
+                        com.nuvio.tv.ui.components.ArcNotice.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
                         return@playTitleManually
                     }
                     onPlaybackRequested()
@@ -1082,7 +1092,7 @@ fun MetaDetailsScreen(
                     }
                     if (!playbackAvailability.canStream(meta.apiType, playOnLoadVideo?.id ?: meta.id, meta.id, playOnLoadVideo)) {
                         playOnLoadReturnObserved.value = true
-                        Toast.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
+                        com.nuvio.tv.ui.components.ArcNotice.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
                         return@LaunchedEffect
                     }
                     playOnLoadHandoffDispatched.value = true
@@ -1198,7 +1208,7 @@ fun MetaDetailsScreen(
                     onPlayManuallyClick = playTitleManually,
                     onEpisodeStartFromBeginningClick = onEpisodeStartFromBeginningClick@{ video ->
                         if (!playbackAvailability.canStream(meta.apiType, video.id, meta.id, video)) {
-                            Toast.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
+                            com.nuvio.tv.ui.components.ArcNotice.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
                             return@onEpisodeStartFromBeginningClick
                         }
                         onPlaybackRequested()
@@ -1221,7 +1231,7 @@ fun MetaDetailsScreen(
                     },
                     onPlayStartFromBeginningClick = onPlayStartFromBeginningClick@{ videoId ->
                         if (!playbackAvailability.canStream(meta.apiType, videoId, meta.id)) {
-                            Toast.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
+                            com.nuvio.tv.ui.components.ArcNotice.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
                             return@onPlayStartFromBeginningClick
                         }
                         onPlaybackRequested()
@@ -1622,8 +1632,11 @@ private fun MetaDetailsContent(
     onPosterLongPress: (MetaPreview) -> Unit = {}
 ) {
     val playbackAvailability = LocalPlaybackAvailability.current
-    // Restored secondary focus must remain immediately reachable.
-    val secondaryReady = secondaryContentReady || (detailReturnEpisodeFocusRequest?.season != null && detailReturnEpisodeFocusRequest.episode != null)
+    // Restored secondary focus must remain immediately reachable, also after the request is consumed.
+    val returnEpisodeFocusPending = detailReturnEpisodeFocusRequest?.season != null && detailReturnEpisodeFocusRequest.episode != null
+    var secondaryShownForReturn by remember(meta.id) { mutableStateOf(false) }
+    SideEffect { if (returnEpisodeFocusPending) secondaryShownForReturn = true }
+    val secondaryReady = detailSecondaryContentShown(secondaryContentReady, returnEpisodeFocusPending, secondaryShownForReturn)
     var pendingDown by remember { mutableStateOf(false) }
     var secondaryDemanded by rememberSaveable(meta.id) { mutableStateOf(false) }
     val detailFocusManager = LocalFocusManager.current
@@ -1836,11 +1849,18 @@ private fun MetaDetailsContent(
                     lastDetailDpadKey == KeyEvent.KEYCODE_DPAD_RIGHT
                 val rowBottom = episodeRowHeightPx.intValue.toFloat()
                 if (!stayVertical && seasonTabsHeightPx > 0 && rowBottom > 0f) {
+                    val viewport = listState.layoutInfo.viewportSize.height.toFloat()
                     val span = fitRevealSpan(
                         start = -(seasonTabsHeightPx + seasonEyebrowHeightPx.intValue).toFloat(),
                         end = rowBottom,
-                        mustEnd = localRect.bottom,
-                        viewport = listState.layoutInfo.viewportSize.height.toFloat()
+                        mustEnd = episodeRowMustEnd(
+                            cardTop = localRect.top,
+                            cardBottom = localRect.bottom,
+                            rowBottom = rowBottom,
+                            blockShown = episodeSynopsisBlockPx.intValue > 0,
+                            viewport = viewport
+                        ),
+                        viewport = viewport
                     )
                     return Rect(localRect.left, span.start, localRect.right, span.endInclusive)
                 }
@@ -4056,8 +4076,7 @@ private fun BackdropLayer(
     leftGradient: ImageBitmap,
     bottomGradient: ImageBitmap,
 ) {
-    val pureDark = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current?.visualStyle ==
-        com.nuvio.tv.domain.model.VisualStyle.PURE_LIQUID_DARK
+    val pureDark = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current?.visualStyle?.isSolidDark == true
     val isBackgroundTrailerPaused =
         isBackgroundTrailerPlaying && pauseBackgroundTrailerOnScroll && isScrolledPastHero
     val isBackgroundTrailerVisible = isBackgroundTrailerPlaying && !isBackgroundTrailerPaused

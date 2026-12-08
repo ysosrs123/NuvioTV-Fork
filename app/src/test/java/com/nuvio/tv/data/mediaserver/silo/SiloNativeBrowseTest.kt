@@ -410,7 +410,7 @@ class SiloNativeBrowseTest {
 
         assertEquals(
             listOf(
-                ServerHomeRow("next", "Next Up", ServerMediaKind.SERIES),
+                ServerHomeRow("next", "Next Up", ServerMediaKind.SERIES, skipsContinueWatching = true),
                 ServerHomeRow("hp-1", "harryposter's picks", ServerMediaKind.MOVIE)
             ),
             rows

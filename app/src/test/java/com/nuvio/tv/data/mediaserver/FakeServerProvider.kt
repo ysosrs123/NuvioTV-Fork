@@ -49,10 +49,18 @@ internal class FakeServerProvider(
     var homeRowsToReturn: List<ServerHomeRow> = emptyList()
     @Volatile var homeRowReads = 0
 
+    var storedHomeRows: List<ServerHomeRow>? = null
+
     override suspend fun homeRows(session: ServerSession): List<ServerHomeRow> {
         homeRowReads++
         return homeRowsToReturn
     }
+
+    override fun homeRowsFor(connection: ServerConnection): List<ServerHomeRow>? = storedHomeRows
+
+    var offersToReturn: Boolean? = null
+
+    override suspend fun offersHomeRows(session: ServerSession): Boolean? = offersToReturn
 
     val downAddresses = mutableSetOf<String>()
     var streamLimit: Int? = null

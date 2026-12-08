@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -64,6 +65,8 @@ fun NuvioDialog(
     backgroundContent: @Composable BoxScope.() -> Unit = {},
     /** V2 only: a near solid surface when the box draws no blur, so the page behind never shows through the text. */
     solidWithoutBlur: Boolean = true,
+    /** Another pop-up is open on top of this one: show this one soft until it closes. */
+    covered: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
     var isReady by remember { mutableStateOf(!suppressFirstKeyUp) }
@@ -76,12 +79,25 @@ fun NuvioDialog(
     val maxDialogHeight = (with(dialogDensity) { dialogWindowHeightPx.toDp() } - NuvioTheme.spacing.xxxl).coerceAtLeast(320.dp)
     val containerShape = RoundedCornerShape(containerCornerRadius)
     val solid = solidWithoutBlur && !com.nuvio.tv.ui.v2.quality.LocalGlassTokens.current.liveBlur
+    val originalObsidian = com.nuvio.tv.ui.v2.components.ObsidianGlass.originalObsidian()
     val backgroundModifier = if (v2) {
         Modifier.nuvioGlass(GlassRole.MODAL, shape = containerShape, neutralBackdrop = solid)
+    } else if (containerBrush == null && originalObsidian) {
+        with(com.nuvio.tv.ui.v2.components.ObsidianGlass) {
+            Modifier.obsidianPane(containerShape, smoked = !originalPaneMoves(
+                inPlayer(), com.nuvio.tv.ui.v2.appearance.LocalResolvedAppearance.current?.playbackActive == true
+            ))
+        }
     } else if (containerBrush == null) {
         Modifier.background(Color.Black.copy(alpha = 0.85f), containerShape)
     } else {
         Modifier.background(containerBrush, containerShape)
+    }
+
+    val pageCover = com.nuvio.tv.ui.v2.components.LocalPopupGlassBackdrop.current
+    DisposableEffect(pageCover) {
+        pageCover?.cover()
+        onDispose { pageCover?.uncover() }
     }
 
     Dialog(
@@ -126,6 +142,7 @@ fun NuvioDialog(
                 backgroundContent()
                 Column(
                     modifier = Modifier
+                        .softWhenCovered(covered)
                         .fillMaxWidth()
                         .padding(contentPadding),
                     verticalArrangement = Arrangement.spacedBy(contentSpacing)
@@ -145,7 +162,7 @@ fun NuvioDialog(
                     if (subtitle != null) {
                         Text(
                             text = subtitle,
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.bodyMedium.copy(textDirection = subtitle.contentTextDirection()),
                             color = NuvioTheme.colors.TextSecondary
                         )
                     }
@@ -153,6 +170,8 @@ fun NuvioDialog(
                     content()
                 }
             }
+            // A notice raised while this pop-up is open shows above it, not behind it.
+            ArcNoticeHost()
         }
     }
 }

@@ -121,7 +121,8 @@ private fun PinPadKey(key: Char, onClick: () -> Unit, modifier: Modifier) {
         modifier = modifier
             .size(width = if (v2) 62.dp else 68.dp, height = if (v2) 50.dp else 56.dp)
             .onFocusChanged { focused = it.isFocused }
-            .then(if (v2) Modifier.nuvioV2Focus(focused, shape).nuvioGlass(GlassRole.CONTROL, focused, shape) else Modifier),
+            .then(if (v2) Modifier.nuvioV2Focus(focused, shape).nuvioGlass(GlassRole.CONTROL, focused, shape)
+                else with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalCutRing(shape, { focused }, com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()) }),
         shape = ButtonDefaults.shape(shape),
         scale = ButtonDefaults.scale(focusedScale = 1f),
         colors = ButtonDefaults.colors(
@@ -131,7 +132,7 @@ private fun PinPadKey(key: Char, onClick: () -> Unit, modifier: Modifier) {
             focusedContentColor = if (v2) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.OnSecondary
         ),
         border = ButtonDefaults.border(
-            focusedBorder = if (v2) Border.None else Border(NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs), shape = shape)
+            focusedBorder = if (v2 || com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()) Border.None else Border(NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs), shape = shape)
         ),
         contentPadding = PaddingValues(0.dp)
     ) {
@@ -168,7 +169,8 @@ private fun PinPadWideKey(label: String, onClick: () -> Unit, enabled: Boolean, 
             .size(width = keyWidth * 3 + NuvioTheme.spacing.sm * 2, height = if (v2) 50.dp else 56.dp)
             .alpha(if (enabled) 1f else .45f)
             .onFocusChanged { focused = it.isFocused }
-            .then(if (v2) Modifier.nuvioV2Focus(focused, shape).nuvioGlass(GlassRole.CONTROL, focused, shape) else Modifier),
+            .then(if (v2) Modifier.nuvioV2Focus(focused, shape).nuvioGlass(GlassRole.CONTROL, focused, shape)
+                else with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalCutRing(shape, { focused }, com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()) }),
         shape = ButtonDefaults.shape(shape),
         scale = ButtonDefaults.scale(focusedScale = 1f),
         colors = ButtonDefaults.colors(
@@ -178,7 +180,7 @@ private fun PinPadWideKey(label: String, onClick: () -> Unit, enabled: Boolean, 
             focusedContentColor = if (v2) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.OnSecondary
         ),
         border = ButtonDefaults.border(
-            focusedBorder = if (v2) Border.None else Border(NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs), shape = shape)
+            focusedBorder = if (v2 || com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()) Border.None else Border(NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs), shape = shape)
         ),
         contentPadding = PaddingValues(0.dp)
     ) {

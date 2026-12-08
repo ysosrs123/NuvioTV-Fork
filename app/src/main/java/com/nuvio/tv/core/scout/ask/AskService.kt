@@ -42,6 +42,7 @@ private const val BACKOFF_MS = 1_000L
 private const val JITTER_MS = 500L
 private const val RETRY_BUDGET_MS = 40_000L
 private const val MODEL_RECHECK_MS = 7L * 24 * 60 * 60 * 1000
+private const val QUESTION_MODEL_REST_MS = 60L * 60 * 1000
 private const val MAX_RESPONSE_BYTES = 512L * 1024
 
 interface AskTransport {
@@ -146,6 +147,7 @@ internal class AskEngine(
     private val now: () -> Long = System::currentTimeMillis
 ) {
     private val newest = ConcurrentHashMap<AskProvider, Pair<String, Long>>()
+    private val questionModelRests = ConcurrentHashMap<AskProvider, Long>()
 
     private suspend fun modelFor(config: AskConfig): String {
         val family = config.provider.family ?: return config.baseModel
@@ -170,14 +172,20 @@ internal class AskEngine(
      * A busy service gets a few tries with growing waits, moving down its models because demand and
      * free limits are per model. No answer at all gets one more try: each can take the full time limit.
      */
-    private suspend fun reply(config: AskConfig, prompt: AskPrompt): AskReply {
-        val model = modelFor(config)
-        val chain = listOf(model) + config.provider.fallbacks
+    private suspend fun reply(config: AskConfig, prompt: AskPrompt, question: Boolean = false): AskReply {
+        val base = modelFor(config)
+        val lead = config.provider.questionModel
+            ?.takeIf { question && now() >= (questionModelRests[config.provider] ?: 0L) }
+        val model = lead ?: base
+        val chain = listOfNotNull(lead) + base + config.provider.fallbacks
         val started = now()
         var result = attempt(config, prompt, model)
         var tries = 1
         while (true) {
             val failure = (result as? AskReply.Failed)?.failure ?: return result
+            if (lead != null && tries == 1 && failure == AskFailure.RATE_LIMITED) {
+                questionModelRests[config.provider] = now() + QUESTION_MODEL_REST_MS
+            }
             if (failure == AskFailure.MODEL_GONE && model != config.baseModel && tries == 1) {
                 newest.remove(config.provider)
                 result = attempt(config, prompt, config.baseModel)
@@ -198,7 +206,7 @@ internal class AskEngine(
     }
 
     suspend fun ask(config: AskConfig, question: String, taste: AskTaste, answerLanguage: String, seen: AskSeen = AskSeen()): AskOutcome {
-        val text = when (val reply = reply(config, buildAskPrompt(question, taste, answerLanguage))) {
+        val text = when (val reply = reply(config, buildAskPrompt(question, taste, answerLanguage), question = true)) {
             is AskReply.Failed -> return AskOutcome.Failed(reply.failure)
             is AskReply.Text -> reply
         }

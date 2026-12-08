@@ -70,7 +70,7 @@ fun HeavySetupNoticeDialog(
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(NuvioTheme.radii.xl))
-                .background(NuvioTheme.colors.BackgroundCard)
+                .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.panelOr(RoundedCornerShape(NuvioTheme.radii.xl)) { background(NuvioTheme.colors.BackgroundCard) } })
         ) {
             Column(
                 modifier = Modifier

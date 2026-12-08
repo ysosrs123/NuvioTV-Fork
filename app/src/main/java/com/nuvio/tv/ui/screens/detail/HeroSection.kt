@@ -302,7 +302,7 @@ fun HeroContentSection(
     }
     var logoLoaded by remember(logoUrl) { mutableStateOf(false) }
     val shouldShowLogo =
-        logoUrl != null &&
+        logoUrl != null && !com.nuvio.tv.ui.components.titlesAsText() &&
             !(isTrailerPlaying && hideLogoDuringTrailer)
     val libraryAddPainter = rememberRawSvgPainter(rawIconRes = com.nuvio.tv.R.raw.library_add_plus)
     val trailerPainter = rememberRawSvgPainter(rawIconRes = com.nuvio.tv.R.raw.trailer_play_button)
@@ -401,15 +401,17 @@ fun HeroContentSection(
             } else {
                 // Text title hides entirely during trailer
                 AnimatedVisibility(
-                    visible = !isTrailerPlaying,
+                    visible = !isTrailerPlaying || com.nuvio.tv.ui.components.titlesAsText(),
                     enter = fadeIn(tween(NuvioMotion.tokens.durations.overlay)),
                     exit = fadeOut(tween(NuvioMotion.tokens.durations.overlay))
                 ) {
                     Text(
                         text = meta.name,
-                        style = MaterialTheme.typography.displayMedium,
+                        style = com.nuvio.tv.ui.components.titleStyle(MaterialTheme.typography.displayMedium),
                         color = NuvioTheme.colors.TextPrimary,
-                        modifier = Modifier.padding(bottom = NuvioTheme.spacing.sm)
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.fillMaxWidth(0.6f).padding(bottom = NuvioTheme.spacing.sm)
                     )
                 }
             }
@@ -697,6 +699,7 @@ internal fun PlayButton(
                 false
             }
             .focusProperties { up = FocusRequester.Cancel }
+            .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalButtonRing(RoundedCornerShape(NuvioTheme.spacing.xxl)) })
             .then(
                 if (text == null) {
                     Modifier.semantics { this.contentDescription = playFallbackLabel }
@@ -719,7 +722,7 @@ internal fun PlayButton(
             shape = RoundedCornerShape(if (isV2) 8.dp else NuvioTheme.spacing.xxl)
         ),
         border = if (isV2) ButtonDefaults.border() else ButtonDefaults.border(
-            focusedBorder = Border(
+            focusedBorder = if (com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()) Border.None else Border(
                 border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
                 shape = RoundedCornerShape(if (isV2) 8.dp else NuvioTheme.spacing.xxl)
             )
@@ -789,6 +792,7 @@ private fun ScoutRateButton(
             .nuvioControlSurface(CircleShape)
             .onFocusChanged { if (it.isFocused) onFocused() }
             .focusProperties { up = FocusRequester.Cancel }
+            .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalButtonRing(CircleShape) })
             .semantics { contentDescription = label },
         colors = IconButtonDefaults.colors(
             containerColor = if (rating != null) secondary else NuvioTheme.colors.BackgroundCard,
@@ -797,7 +801,7 @@ private fun ScoutRateButton(
             focusedContentColor = NuvioTheme.colors.OnSecondary
         ),
         border = IconButtonDefaults.border(
-            focusedBorder = Border(border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs), shape = CircleShape)
+            focusedBorder = if (com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()) Border.None else Border(border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs), shape = CircleShape)
         ),
         shape = IconButtonDefaults.shape(shape = CircleShape)
     ) {
@@ -832,7 +836,8 @@ private fun ActionIconButtonPainter(
             .onFocusChanged { state ->
                 if (state.isFocused) onFocused()
             }
-            .focusProperties { up = FocusRequester.Cancel },
+            .focusProperties { up = FocusRequester.Cancel }
+            .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalButtonRing(CircleShape) }),
         scale = if (isV2) IconButtonDefaults.scale(focusedScale = 1f) else IconButtonDefaults.scale(),
         colors = IconButtonDefaults.colors(
             containerColor = if (isV2) Color.Transparent else NuvioTheme.colors.BackgroundCard,
@@ -841,7 +846,7 @@ private fun ActionIconButtonPainter(
             focusedContentColor = if (isV2) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.OnSecondary
         ),
         border = if (isV2) IconButtonDefaults.border() else IconButtonDefaults.border(
-            focusedBorder = Border(
+            focusedBorder = if (com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()) Border.None else Border(
                 border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
                 shape = CircleShape
             )
@@ -940,6 +945,7 @@ private fun ActionIconButton(
                 false
             }
             .focusProperties { up = FocusRequester.Cancel }
+            .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalButtonRing(CircleShape) })
             .semantics {
                 if (toggleable) {
                     role = Role.Checkbox
@@ -954,7 +960,7 @@ private fun ActionIconButton(
             focusedContentColor = if (isV2) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.OnSecondary
         ),
         border = if (isV2) IconButtonDefaults.border() else IconButtonDefaults.border(
-            focusedBorder = Border(
+            focusedBorder = if (com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()) Border.None else Border(
                 border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
                 shape = CircleShape
             )

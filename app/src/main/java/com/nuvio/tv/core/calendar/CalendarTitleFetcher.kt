@@ -13,6 +13,8 @@ import kotlinx.coroutines.CancellationException
 interface CalendarRemoteSources {
     suspend fun tvMazeLookup(ids: CalendarIds): TvMazeLookup
     suspend fun tvMazeShow(id: Int, now: Instant): CalendarShowDates
+    /** Show id to the epoch millis of its last change, for every TVmaze show changed in [period]. */
+    suspend fun tvMazeUpdates(period: CalendarTvMazeUpdatesPeriod): Map<Int, Long> = emptyMap()
     /** Null when Trakt does not know the show or cannot be reached. */
     suspend fun traktNextEpisode(ids: CalendarIds): CalendarShowDates?
     /** Null when Trakt does not know the season; throws when Trakt cannot be reached. */
@@ -34,6 +36,7 @@ class DefaultCalendarRemoteSources @Inject constructor(
 ) : CalendarRemoteSources {
     override suspend fun tvMazeLookup(ids: CalendarIds) = tvMaze.lookup(ids)
     override suspend fun tvMazeShow(id: Int, now: Instant) = tvMaze.show(id, now)
+    override suspend fun tvMazeUpdates(period: CalendarTvMazeUpdatesPeriod) = tvMaze.updates(period)
     override suspend fun traktNextEpisode(ids: CalendarIds) = trakt.nextEpisode(ids)
     override suspend fun traktSeason(ids: CalendarIds, season: Int) = trakt.seasonEpisodes(ids, season)
     override suspend fun tmdbFind(imdb: String, type: CalendarTitleType) = tmdb.findTmdbId(imdb, type)

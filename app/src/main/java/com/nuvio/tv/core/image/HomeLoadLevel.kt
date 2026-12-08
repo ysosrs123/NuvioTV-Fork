@@ -31,6 +31,9 @@ enum class HomeLoadLevel(
 fun homeLoadLevel(totalRamBytes: Long, lowRamDevice: Boolean, cores: Int): HomeLoadLevel =
     if (lowRamDevice || totalRamBytes < SMALL_BOX_TOTAL_BYTES || cores < 4) HomeLoadLevel.Small else HomeLoadLevel.Full
 
-/** A Home row longer than [limit] shows its first [limit] titles and ends with See all instead of loading more. */
-fun homeRowEndsWithSeeAll(count: Int, hasMore: Boolean, limit: Int): Boolean =
-    count > limit || (count == limit && hasMore)
+/**
+ * A Home row longer than [limit] shows its first [limit] titles and ends with See all instead of loading more.
+ * A null [limit] never caps the row (folder rows keep loading where they are).
+ */
+fun homeRowEndsWithSeeAll(count: Int, hasMore: Boolean, limit: Int?): Boolean =
+    limit != null && (count > limit || (count == limit && hasMore))

@@ -118,6 +118,14 @@ class CalendarRefresherTest {
                 entries = listOf(CalendarEntry(season = 1, episode = 1, airInstantMs = this.now.plus(Duration.ofDays(2)).toEpochMilli()))
             )
         }
+        var tvMazeChanges: Map<Int, Long> = emptyMap()
+        val tvMazeUpdatePeriods: MutableList<CalendarTvMazeUpdatesPeriod> = Collections.synchronizedList(mutableListOf())
+        var tvMazeChangesFail = false
+        override suspend fun tvMazeUpdates(period: CalendarTvMazeUpdatesPeriod): Map<Int, Long> {
+            tvMazeUpdatePeriods += period
+            if (tvMazeChangesFail) throw CalendarFetchException("TVmaze 503")
+            return tvMazeChanges
+        }
         override suspend fun traktNextEpisode(ids: CalendarIds): CalendarShowDates? = null
         override suspend fun tmdbFind(imdb: String, type: CalendarTitleType): Long? = null
         override suspend fun tmdbShow(tmdbId: Long) = CalendarShowDates()
@@ -226,6 +234,71 @@ class CalendarRefresherTest {
         until("the backdrop") { titles()[1]?.backdrop == "fetched.jpg" }
         assertTrue(remote.calls.isEmpty())
         assertEquals(listOf("series:tt1"), inputs.artCalls.toList())
+    }
+
+    private fun waitingBetweenSeasons(n: Int) = CalendarTitleRecord(
+        key = "series:imdb:tt$n", type = CalendarTitleType.SERIES, ids = CalendarIds(imdb = "tt$n", tmdb = n.toLong()),
+        name = "Show $n", contentId = "tt$n", origins = setOf(CalendarOrigin.LIBRARY), tvmazeId = n,
+        status = CalendarShowStatus.RUNNING,
+        sources = mapOf(
+            CalendarSource.TVMAZE to listOf(
+                CalendarEntry(season = 1, episode = 8, airInstantMs = now.minus(Duration.ofDays(40)).toEpochMilli())
+            )
+        ),
+        fetchedAtMs = now.minus(Duration.ofDays(2)).toEpochMilli(),
+        nextRefreshAtMs = now.plus(Duration.ofDays(5)).toEpochMilli()
+    )
+
+    @Test fun aShowBetweenSeasonsThatTvMazeChangedIsAskedAtOnce() = runBlocking {
+        storage.save(1, CalendarSnapshot(titles = listOf(waitingBetweenSeasons(1), waitingBetweenSeasons(2))), storage.generation(), force = true)
+        inputs.followed[1] = shows(1, 2)
+        remote.tvMazeChanges = mapOf(1 to now.minus(Duration.ofHours(1)).toEpochMilli(), 99 to now.toEpochMilli())
+        refresher.requestRefresh(CalendarRefreshReason.HOME_SETTLED)
+        until("the changed show") { titles()[1]?.fetchedAtMs == now.toEpochMilli() && !refresher.state.value.refreshing }
+
+        assertEquals(listOf("show:1"), remote.calls.toList())
+        assertEquals(listOf(CalendarTvMazeUpdatesPeriod.WEEK), remote.tvMazeUpdatePeriods.toList())
+        assertEquals(now.plus(Duration.ofDays(5)).toEpochMilli(), titles()[2]?.nextRefreshAtMs)
+        until("the saved list time") { storage.load(1).tvMazeUpdatesFetchedAtMs == now.toEpochMilli() }
+    }
+
+    @Test fun theChangedShowsListIsNotReadAgainWithinTheDay() = runBlocking {
+        val readAt = now.minus(Duration.ofHours(3)).toEpochMilli()
+        storage.save(
+            1, CalendarSnapshot(titles = listOf(waitingBetweenSeasons(1)), tvMazeUpdatesFetchedAtMs = readAt),
+            storage.generation(), force = true
+        )
+        inputs.followed[1] = shows(1)
+        remote.tvMazeChanges = mapOf(1 to now.minus(Duration.ofHours(1)).toEpochMilli())
+        refresher.requestRefresh(CalendarRefreshReason.HOME_SETTLED)
+        until("the refresh to start") { inputs.reads.get() >= 1 }
+        delay(300)
+        until("the refresh to finish") { refresher.state.value.loaded && !refresher.state.value.refreshing && titles().isNotEmpty() }
+
+        assertTrue(remote.tvMazeUpdatePeriods.isEmpty())
+        assertTrue(remote.calls.isEmpty())
+        assertEquals(readAt, storage.load(1).tvMazeUpdatesFetchedAtMs)
+    }
+
+    @Test fun aFailedChangedShowsReadIsNotSavedAndNotRetriedOnTheNextRefresh() = runBlocking {
+        storage.save(1, CalendarSnapshot(titles = listOf(waitingBetweenSeasons(1))), storage.generation(), force = true)
+        inputs.followed[1] = shows(1)
+        remote.tvMazeChangesFail = true
+        refresher.requestRefresh(CalendarRefreshReason.HOME_SETTLED)
+        until("the failed read") { remote.tvMazeUpdatePeriods.size == 1 }
+        delay(300)
+        until("the first refresh to finish") { refresher.state.value.loaded && !refresher.state.value.refreshing }
+        val readsAfterFirst = inputs.reads.get()
+
+        refresher.requestRefresh(CalendarRefreshReason.CALENDAR_OPENED)
+        until("the second refresh to start") { inputs.reads.get() > readsAfterFirst }
+        delay(300)
+        until("the second refresh to finish") { !refresher.state.value.refreshing }
+
+        assertEquals(1, remote.tvMazeUpdatePeriods.size)
+        assertTrue(remote.calls.isEmpty())
+        assertEquals(now.plus(Duration.ofDays(5)).toEpochMilli(), titles()[1]?.nextRefreshAtMs)
+        assertEquals(0L, storage.load(1).tvMazeUpdatesFetchedAtMs)
     }
 
     @Test fun oneTitleThatFailsWithAnyErrorDoesNotStopTheOthersAndBacksOff() = runBlocking {

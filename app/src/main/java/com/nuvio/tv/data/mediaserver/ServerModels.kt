@@ -5,6 +5,8 @@ import com.nuvio.tv.domain.model.ContentType
 import com.nuvio.tv.domain.model.Meta
 import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.domain.model.Subtitle
+import java.text.Collator
+import java.util.Locale
 import kotlin.coroutines.AbstractCoroutineContextElement
 import kotlin.coroutines.CoroutineContext
 import kotlinx.serialization.Serializable
@@ -48,8 +50,19 @@ data class ServerLibrary(
 data class ServerHomeRow(
     val id: String,
     val title: String,
-    val kind: ServerMediaKind
+    val kind: ServerMediaKind,
+    /** Shown in the app's own words after [title]; null for a row the server names itself. */
+    val label: ServerHomeRowLabel? = null,
+    /** The library the row draws from; the row stays off Home while that library is unticked. */
+    val libraryId: String? = null,
+    /** A row of next episodes, which leaves out the shows Continue watching already shows. */
+    val skipsContinueWatching: Boolean = false
 )
+
+@Serializable
+enum class ServerHomeRowLabel { RECENTLY_ADDED, NEXT_UP }
+
+const val SERVER_NEXT_UP_ROW = "nextup"
 
 data class ServerAddresses(val address: String, val alternateAddress: String?)
 
@@ -76,6 +89,8 @@ data class ServerConnection(
     val displayName: String? = null,
     val homeRows: List<ServerHomeRow> = emptyList(),
     val showHomeRows: Boolean = true,
+    /** False for a server with no Home rows of its own; null until checked. */
+    val offersHomeRows: Boolean? = null,
     /** The account's import_watch_state for this server as other apps set it, sent back unchanged. */
     val syncedImportWatchState: Boolean? = null
 ) {
@@ -439,3 +454,16 @@ internal fun serverChannelLayout(layout: String?, channels: Int?): String? {
 }
 
 private val SERVER_CHANNEL_LAYOUT = Regex("""^\d+\.\d""")
+
+/** The order the server list is shown in: grouped by server type, then by name. */
+fun List<ServerConnection>.sortedByTypeThenName(
+    locale: Locale = Locale.getDefault(),
+    typeName: (ServerConnection) -> String
+): List<ServerConnection> {
+    val collator = Collator.getInstance(locale).apply { strength = Collator.SECONDARY }
+    return sortedWith(
+        compareBy<ServerConnection, String>(collator) { typeName(it).trim() }
+            .thenBy(collator) { it.shownName.trim() }
+            .thenBy { it.id }
+    )
+}

@@ -52,7 +52,8 @@ data class ScoutSettings(
     val tasteRow: String = "titles",
     val sendToTrackers: Boolean = false,
     val useTrackerRatings: Boolean = true,
-    val menuVisible: Boolean = true
+    val menuVisible: Boolean = true,
+    val countryShelf: Boolean = true
 )
 
 data class ScoutProfile(
