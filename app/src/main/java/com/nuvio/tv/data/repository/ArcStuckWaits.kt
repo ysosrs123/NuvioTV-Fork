@@ -35,6 +35,44 @@ internal object ArcStuckWaits {
         return "screen thread state=$state${waits.orEmpty()}"
     }
 
+    /** ART's running garbage collection totals; -1 where the box does not report one. */
+    data class Gc(val count: Long, val timeMs: Long, val blockingCount: Long, val blockingTimeMs: Long) {
+        companion object {
+            fun read(stat: (String) -> String?): Gc {
+                fun value(name: String) = runCatching { stat(name)?.toLongOrNull() }.getOrNull() ?: -1L
+                return Gc(
+                    value("art.gc.gc-count"),
+                    value("art.gc.gc-time"),
+                    value("art.gc.blocking-gc-count"),
+                    value("art.gc.blocking-gc-time")
+                )
+            }
+        }
+    }
+
+    /**
+     * Garbage collection since the screen thread was last seen answering, and the Java heap now. A screen thread that
+     * waits for a collection shows whatever small step it was on, so without this line such a freeze reads as that step.
+     */
+    fun gcLine(before: Gc?, now: Gc, heapUsedMb: Long, heapMaxMb: Long): String? {
+        val heap = if (heapUsedMb >= 0 && heapMaxMb > 0) "java heap $heapUsedMb of $heapMaxMb MB" else null
+        val gc = if (before != null && before.count >= 0 && now.count >= before.count && before.timeMs >= 0 && now.timeMs >= 0) {
+            val runs = now.count - before.count
+            val ms = (now.timeMs - before.timeMs).coerceAtLeast(0)
+            val blocking = if (before.blockingCount >= 0 && now.blockingCount >= before.blockingCount &&
+                before.blockingTimeMs >= 0 && now.blockingTimeMs >= 0
+            ) {
+                ", ${now.blockingCount - before.blockingCount} blocking ${(now.blockingTimeMs - before.blockingTimeMs).coerceAtLeast(0)} ms"
+            } else {
+                ""
+            }
+            "garbage collection while stuck: $runs runs, $ms ms$blocking"
+        } else {
+            null
+        }
+        return listOfNotNull(gc, heap).takeIf { it.isNotEmpty() }?.joinToString("; ")
+    }
+
     fun chosen(samples: List<Sample>, skip: Set<String>): List<Sample> =
         samples.asSequence()
             .filter { it.name !in skip }

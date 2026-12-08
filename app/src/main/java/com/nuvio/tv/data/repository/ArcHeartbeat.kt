@@ -26,6 +26,7 @@ object ArcHeartbeat {
     private const val FILE_NAME = "arc-heartbeat.txt"
     private const val PREVIOUS_NAME = "arc-heartbeat-previous.txt"
     private const val OLDER_NAME = "arc-heartbeat-older.txt"
+    private const val KEPT_NAME = "arc-heartbeat-kept.txt"
     private const val EVERY_S = 60L
     private const val FIRST_AFTER_S = 15L
     private const val SAME_RUN_MAX_MS = 12L * 60 * 60 * 1000
@@ -45,6 +46,10 @@ object ArcHeartbeat {
     private val RUNNING_NUMBER = Regex("[-_ #]?\\d+$")
 
     @Volatile private var files: List<File> = emptyList()
+    @Volatile private var kept: File? = null
+    private val nativeTrend = NativeHeapTrend()
+    @Volatile private var lastKeyAtMs = 0L
+    @Volatile private var executor: java.util.concurrent.ScheduledExecutorService? = null
     private val trims = ArrayDeque<String>(TRIMS_KEPT)
     private var lastGcCount = -1L
     private var lastGcMs = -1L
@@ -68,12 +73,14 @@ object ArcHeartbeat {
         }
         val rotated = RunFiles.rotate(context.noBackupFilesDir, FILE_NAME, PREVIOUS_NAME, OLDER_NAME)
         files = rotated
+        kept = File(context.noBackupFilesDir, KEPT_NAME)
         val target = rotated.first()
         val app = context.applicationContext
         ArcSetupSize.attach(runCatching { File(app.applicationInfo.dataDir) }.getOrNull())
         MemoryPressure.register(app)
         MemoryPressure.addListener(ComponentCallbacks2.TRIM_MEMORY_RUNNING_MODERATE) { level -> noteTrim(level) }
         val executor = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "arc-heartbeat").apply { isDaemon = true } }
+        this.executor = executor
         executor.scheduleWithFixedDelay({ runCatching { write(app, target) }; ArcCrashFile.reclaim() }, FIRST_AFTER_S, EVERY_S, TimeUnit.SECONDS)
         writeSoon = { runCatching { executor.execute { runCatching { write(app, target) } } } }
         com.nuvio.tv.core.util.ColdSteps.onStep = { step ->
@@ -141,13 +148,50 @@ object ArcHeartbeat {
      * The last snapshot of the run that ended at [exitMs]: the one written by process [exitPid] when Android named it,
      * else one written within the last couple of minutes before the exit.
      */
-    fun linesFor(exitMs: Long, exitPid: Int = 0): List<String>? = linesFor(files, exitMs, exitPid)
+    fun linesFor(exitMs: Long, exitPid: Int = 0): List<String>? = linesFor(readable(), exitMs, exitPid)
+
+    private fun readable(): List<File> = files + listOfNotNull(kept)
+
+    /** A key or button press, for "last key N s ago". */
+    fun noteKey() {
+        lastKeyAtMs = SystemClock.elapsedRealtime()
+    }
+
+    /** Arc's screen came to the front or went to the back: the native heap at that moment, read off the screen thread. */
+    fun noteFront(front: Boolean) {
+        runCatching { executor?.execute { runCatching { nativeTrend.moved(front, Debug.getNativeHeapAllocatedSize() shr 20) } } }
+    }
+
+    /**
+     * Copies the snapshot of an exit not reported yet aside, so later restarts do not rotate it out before the viewer
+     * sends the report.
+     */
+    fun keep(exitMs: Long, exitPid: Int) {
+        val target = kept ?: return
+        runCatching {
+            if (target.exists() && snapshotFor(listOf(target), exitMs, exitPid) != null) return
+            val source = files.drop(1).firstOrNull { snapshotFor(listOf(it), exitMs, exitPid) != null } ?: return
+            source.copyTo(target, overwrite = true)
+        }
+    }
+
+    /** Why an exit has no snapshot: later runs replaced it, or none was written before the exit. */
+    fun missingLine(exitMs: Long): String = missingLine(readable(), exitMs)
+
+    internal fun missingLine(targets: List<File>, exitMs: Long): String {
+        val times = targets.mapNotNull { target ->
+            runCatching { if (target.exists()) target.useLines { it.firstOrNull() } else null }.getOrNull()
+                ?.removePrefix("time=")?.toLongOrNull()
+        }
+        val why = if (times.isNotEmpty() && times.all { it > exitMs + MATCH_AFTER_MS }) "rotated out" else "not written"
+        return "Last-minute snapshot: none ($why)"
+    }
 
     internal fun linesFor(targets: List<File>, exitMs: Long, exitPid: Int = 0): List<String>? =
         snapshotFor(targets, exitMs, exitPid)?.let { listOf(HEADER) + it.lines }
 
     /** The snapshot [linesFor] reads, with the time it was written. */
-    fun snapshotFor(exitMs: Long, exitPid: Int = 0): Snapshot? = snapshotFor(files, exitMs, exitPid)
+    fun snapshotFor(exitMs: Long, exitPid: Int = 0): Snapshot? = snapshotFor(readable(), exitMs, exitPid)
 
     internal fun snapshotFor(targets: List<File>, exitMs: Long, exitPid: Int = 0): Snapshot? {
         val read = targets.map { target -> runCatching { if (target.exists()) target.readLines() else null }.getOrNull() }
@@ -185,6 +229,12 @@ object ArcHeartbeat {
             trims.addLast(withCut(last, beforeBytes shr 20, afterBytes shr 20))
         }
     }
+
+    /** Whether the TV was on, Arc's screen in front, and how long since the viewer last pressed a key. */
+    internal fun screenLine(interactive: Boolean?, inFront: Boolean, lastKeyAgoMs: Long?): String =
+        "Screen: ${when (interactive) { true -> "on"; false -> "off"; null -> "unknown" }}, " +
+            "Arc in front ${if (inFront) "yes" else "no"}, " +
+            (lastKeyAgoMs?.let { "last key ${it / 1000} s ago" } ?: "no key this run")
 
     internal fun trimEntry(time: String, level: Int, playing: Boolean, front: Boolean): String =
         "$time level=$level ${if (playing) "playing" else "idle"} ${if (front) "front" else "back"}"
@@ -244,7 +294,10 @@ object ArcHeartbeat {
             add("Process up: ${(SystemClock.uptimeMillis() - android.os.Process.getStartUptimeMillis()) / 1000} s")
             add("Threads in process: ${names.size} Java, ${ArcCrashFile.processThreadCount() ?: "unknown"} total")
             add("Java heap: ${(runtime.totalMemory() - runtime.freeMemory()) shr 20} of ${runtime.maxMemory() shr 20} MB")
-            add("Native heap: ${Debug.getNativeHeapAllocatedSize() shr 20} MB")
+            val nativeMb = Debug.getNativeHeapAllocatedSize() shr 20
+            nativeTrend.add(nativeMb)
+            add("Native heap: $nativeMb MB")
+            nativeTrend.line()?.let(::add)
             com.nuvio.tv.core.player.PlayerStrays.line()?.let(::add)
             ArcLiveScreens.line()?.let(::add)
             add(gcLine)
@@ -256,8 +309,8 @@ object ArcHeartbeat {
             AddressMaps.line()?.let(::add)
             addressSpaceKindsLine()?.let(::add)
             runCatching { NativeMemoryItems.line(context, names) }.getOrNull()?.let(::add)
-            addAll(OpenFilesGuard.lines())
             val isPlaying = runCatching(playing).getOrDefault(false)
+            addAll(OpenFilesGuard.lines(playing = isPlaying))
             add("Playing: ${if (isPlaying) "yes" else "no"}")
             if (isPlaying) addAll(runCatching { PlaybackMemoryFacts.lines() }.getOrDefault(emptyList()))
             add("Threads: ${names.size} (${pools(names)})")
@@ -269,10 +322,46 @@ object ArcHeartbeat {
                 ?.let { add("Slow frames: ${it.joinToString("; ")}") }
             com.nuvio.tv.core.util.ColdSteps.line(com.nuvio.tv.core.util.ColdSteps.snapshot())?.let(::add)
             add(RunFront.line(seenInFrontNow()))
+            add(screenLine(
+                interactive = runCatching { context.getSystemService(PowerManager::class.java)?.isInteractive }.getOrNull(),
+                inFront = MemoryPressure.inFront,
+                lastKeyAgoMs = lastKeyAtMs.takeIf { it > 0L }?.let { SystemClock.elapsedRealtime() - it }
+            ))
         }
         val temp = File(target.parentFile, "$FILE_NAME.tmp")
         temp.writeText(lines.joinToString("\n"))
         temp.renameTo(target)
         fullWritten = true
+    }
+}
+
+/** The native heap at each snapshot, oldest first, and at Arc's last moves to the front and to the back. */
+internal class NativeHeapTrend(private val kept: Int = KEPT) {
+    private val values = ArrayDeque<Long>(kept)
+    @Volatile private var atFront = -1L
+    @Volatile private var atBack = -1L
+
+    @Synchronized
+    fun add(mb: Long) {
+        if (values.size == kept) values.removeFirst()
+        values.addLast(mb)
+    }
+
+    fun moved(front: Boolean, mb: Long) {
+        if (front) atFront = mb else atBack = mb
+    }
+
+    @Synchronized
+    fun line(): String? {
+        if (values.size < 2 && atFront < 0 && atBack < 0) return null
+        return buildString {
+            append("Native heap trend: ").append(values.joinToString(", ")).append(" MB")
+            if (atFront >= 0) append("; at last to-front ").append(atFront).append(" MB")
+            if (atBack >= 0) append("; at last to-back ").append(atBack).append(" MB")
+        }
+    }
+
+    companion object {
+        const val KEPT = 10
     }
 }

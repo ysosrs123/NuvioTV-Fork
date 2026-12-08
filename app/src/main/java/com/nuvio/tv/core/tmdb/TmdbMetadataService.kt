@@ -1640,7 +1640,7 @@ class TmdbMetadataService(
         val seenMovieIds = mutableSetOf<Int>()
         return cast
             .filter { it.mediaType == "movie" && it.posterPath != null }
-            .sortedByDescending { it.voteAverage ?: 0.0 }
+            .sortedByDescending { weightedVoteScore(it.voteAverage, it.voteCount) }
             .mapNotNull { credit ->
                 if (!seenMovieIds.add(credit.id)) return@mapNotNull null
                 val title = resolveDisplayLabel(
@@ -1661,7 +1661,8 @@ class TmdbMetadataService(
                     description = credit.overview?.takeIf { it.isNotBlank() },
                     releaseInfo = year,
                     imdbRating = credit.voteAverage?.toFloat(),
-                    genres = emptyList()
+                    genres = emptyList(),
+                    voteCount = credit.voteCount
                 )
             }
     }
@@ -1674,7 +1675,7 @@ class TmdbMetadataService(
         val seenMovieIds = mutableSetOf<Int>()
         return crew
             .filter { it.mediaType == "movie" && it.posterPath != null }
-            .sortedByDescending { it.voteAverage ?: 0.0 }
+            .sortedByDescending { weightedVoteScore(it.voteAverage, it.voteCount) }
             .mapNotNull { credit ->
                 if (!seenMovieIds.add(credit.id)) return@mapNotNull null
                 val title = resolveDisplayLabel(
@@ -1695,7 +1696,8 @@ class TmdbMetadataService(
                     description = credit.overview?.takeIf { it.isNotBlank() },
                     releaseInfo = year,
                     imdbRating = credit.voteAverage?.toFloat(),
-                    genres = emptyList()
+                    genres = emptyList(),
+                    voteCount = credit.voteCount
                 )
             }
     }
@@ -1708,7 +1710,7 @@ class TmdbMetadataService(
         val seenTvIds = mutableSetOf<Int>()
         return cast
             .filter { it.mediaType == "tv" && it.posterPath != null && !it.isTalkShowGuestAppearance() }
-            .sortedByDescending { it.voteAverage ?: 0.0 }
+            .sortedByDescending { weightedVoteScore(it.voteAverage, it.voteCount) }
             .mapNotNull { credit ->
                 if (!seenTvIds.add(credit.id)) return@mapNotNull null
                 val title = resolveDisplayLabel(
@@ -1729,7 +1731,8 @@ class TmdbMetadataService(
                     description = credit.overview?.takeIf { it.isNotBlank() },
                     releaseInfo = year,
                     imdbRating = credit.voteAverage?.toFloat(),
-                    genres = emptyList()
+                    genres = emptyList(),
+                    voteCount = credit.voteCount
                 )
             }
     }
@@ -1742,7 +1745,7 @@ class TmdbMetadataService(
         val seenTvIds = mutableSetOf<Int>()
         return crew
             .filter { it.mediaType == "tv" && it.posterPath != null }
-            .sortedByDescending { it.voteAverage ?: 0.0 }
+            .sortedByDescending { weightedVoteScore(it.voteAverage, it.voteCount) }
             .mapNotNull { credit ->
                 if (!seenTvIds.add(credit.id)) return@mapNotNull null
                 val title = resolveDisplayLabel(
@@ -1763,7 +1766,8 @@ class TmdbMetadataService(
                     description = credit.overview?.takeIf { it.isNotBlank() },
                     releaseInfo = year,
                     imdbRating = credit.voteAverage?.toFloat(),
-                    genres = emptyList()
+                    genres = emptyList(),
+                    voteCount = credit.voteCount
                 )
             }
     }

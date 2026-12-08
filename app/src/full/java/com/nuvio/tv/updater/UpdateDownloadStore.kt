@@ -55,11 +55,16 @@ class UpdateDownloadStore @Inject constructor(
     ): Result<File> = downloadMutex.withLock {
         downloadedFileFor(update)?.let { return@withLock Result.success(it) }
         val destination = destinationFor(update)
-        apkDownloader.download(update.assetUrl, destination, onProgress)
-            .onSuccess { file ->
-                updatesDir.listFiles()?.filter { it != file }?.forEach { it.delete() }
-                updatePreferences.setDownloadedUpdate(update.tag, file.absolutePath, update.versionCode)
-            }
+        val expectedSize = update.assetSizeBytes
+        val file = apkDownloader.download(update.assetUrl, destination, expectedSize, onProgress)
+            .getOrElse { return@withLock Result.failure(it) }
+        if (expectedSize != null && file.length() != expectedSize) {
+            file.delete()
+            return@withLock Result.failure(IllegalStateException("Update download is ${file.length()} bytes, expected $expectedSize"))
+        }
+        updatesDir.listFiles()?.filter { it != file }?.forEach { it.delete() }
+        updatePreferences.setDownloadedUpdate(update.tag, file.absolutePath, update.versionCode)
+        Result.success(file)
     }
 
     /** Drops the downloaded APK once it is installed, outdated, or no longer wanted. */

@@ -233,6 +233,30 @@ interface TmdbApi {
         @Query("certification.lte") certificationLte: String? = null
     ): Response<TmdbDiscoverResponse>
 
+    @GET("discover/movie")
+    suspend fun discoverCountryMovies(
+        @Query("api_key") apiKey: String,
+        @Query("language") language: String? = null,
+        @Query("page") page: Int = 1,
+        @Query("sort_by") sortBy: String? = null,
+        @Query("primary_release_date.lte") releaseDateLte: String? = null,
+        @Query("primary_release_date.gte") releaseDateGte: String? = null,
+        @Query("vote_count.gte") voteCountGte: Int? = null,
+        @Query("vote_average.gte") voteAverageGte: Double? = null,
+        @Query("with_genres") withGenres: String? = null,
+        @Query("without_genres") withoutGenres: String? = null,
+        @Query("with_origin_country") withOriginCountry: String? = null,
+        @Query("with_original_language") withOriginalLanguage: String? = null,
+        @Query("watch_region") watchRegion: String? = null,
+        @Query("with_watch_monetization_types") withWatchMonetizationTypes: String? = null,
+        @Query("certification_country") certificationCountry: String? = null,
+        @Query("certification.lte") certificationLte: String? = null,
+        @Query("region") region: String? = null,
+        @Query("with_release_type") withReleaseType: String? = null,
+        @Query("release_date.gte") regionalReleaseGte: String? = null,
+        @Query("release_date.lte") regionalReleaseLte: String? = null
+    ): Response<TmdbDiscoverResponse>
+
     @GET("discover/tv")
     suspend fun discoverTv(
         @Query("api_key") apiKey: String,

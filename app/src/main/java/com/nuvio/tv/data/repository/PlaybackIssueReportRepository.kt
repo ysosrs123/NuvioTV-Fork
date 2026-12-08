@@ -6,6 +6,7 @@ import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.core.build.IssueReports
 import com.nuvio.tv.core.logging.ReportHosts
 import com.nuvio.tv.core.player.LastPlaybackDiagnostics
+import com.nuvio.tv.core.report.BuildIdentity
 import com.nuvio.tv.core.report.RecorderSnapshot
 import com.nuvio.tv.core.report.ReportFacts
 import com.nuvio.tv.data.remote.dto.PlaybackIssueAppDto
@@ -51,18 +52,27 @@ internal fun reportAppDto(): PlaybackIssueAppDto = PlaybackIssueAppDto(
     applicationId = BuildConfig.APPLICATION_ID,
     versionName = BuildConfig.VERSION_NAME,
     versionCode = BuildConfig.VERSION_CODE.toLong(),
-    debugBuild = BuildConfig.IS_DEBUG_BUILD
+    debugBuild = BuildConfig.IS_DEBUG_BUILD,
+    commit = BuildIdentity.read().commit.ifEmpty { null }
 )
 
-internal fun reportDeviceDto(): PlaybackIssueDeviceDto = PlaybackIssueDeviceDto(
-    manufacturer = Build.MANUFACTURER.orEmpty().take(80),
-    brand = Build.BRAND.orEmpty().take(80),
-    model = Build.MODEL.orEmpty().take(120),
-    product = Build.PRODUCT.orEmpty().take(120),
-    androidRelease = Build.VERSION.RELEASE.orEmpty().take(40),
-    sdkInt = Build.VERSION.SDK_INT,
-    supportedAbis = Build.SUPPORTED_ABIS.orEmpty().map { it.take(40) }
-)
+internal fun reportDeviceDto(): PlaybackIssueDeviceDto {
+    val identity = BuildIdentity.read()
+    return PlaybackIssueDeviceDto(
+        manufacturer = Build.MANUFACTURER.orEmpty().take(80),
+        brand = Build.BRAND.orEmpty().take(80),
+        model = Build.MODEL.orEmpty().take(120),
+        product = Build.PRODUCT.orEmpty().take(120),
+        androidRelease = Build.VERSION.RELEASE.orEmpty().take(40),
+        sdkInt = Build.VERSION.SDK_INT,
+        supportedAbis = Build.SUPPORTED_ABIS.orEmpty().map { it.take(40) },
+        fingerprint = identity.fingerprint.ifEmpty { null },
+        incremental = identity.incremental.ifEmpty { null },
+        securityPatch = identity.securityPatch.ifEmpty { null },
+        kernelRelease = identity.kernelRelease.ifEmpty { null },
+        kernelBuild = identity.kernelBuild.ifEmpty { null }
+    )
+}
 
 internal fun PlaybackIssueReportRequestDto.applyViewerChoices(choices: PlaybackIssueViewerChoices): PlaybackIssueReportRequestDto {
     val named = this
@@ -229,6 +239,8 @@ data class PlaybackIssuePlaybackSettingsInput(
     val secondaryPreferredSubtitleLanguage: String?,
     val tertiaryPreferredSubtitleLanguage: String? = null,
     val useForcedSubtitles: Boolean,
+    val preferSdhSubtitles: Boolean = false,
+    val stripSdhEffective: Boolean = false,
     val showOnlyPreferredSubtitleLanguages: Boolean,
     val useLibass: Boolean,
     val activePlayerUsesLibass: Boolean,
@@ -469,6 +481,8 @@ class PlaybackIssueReportRepository @Inject constructor(
             secondaryPreferredSubtitleLanguage = secondaryPreferredSubtitleLanguage.cleanText(40),
             tertiaryPreferredSubtitleLanguage = tertiaryPreferredSubtitleLanguage.cleanText(40),
             useForcedSubtitles = useForcedSubtitles,
+            preferSdhSubtitles = preferSdhSubtitles,
+            stripSdhEffective = stripSdhEffective,
             showOnlyPreferredSubtitleLanguages = showOnlyPreferredSubtitleLanguages,
             useLibass = useLibass,
             activePlayerUsesLibass = activePlayerUsesLibass,

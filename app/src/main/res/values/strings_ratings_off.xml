@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tracking_ratings_off_stars_description">Hide the star rating button. Scout\'s thumbs have their own switch under Scout.</string>
+</resources>

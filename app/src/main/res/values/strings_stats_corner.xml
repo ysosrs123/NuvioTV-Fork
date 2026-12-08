@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_stats_corner">Stats panel position</string>
+    <string name="playback_stats_corner_sub">Which corner of the screen the playback stats panel uses.</string>
+    <string name="playback_stats_corner_top_right">Top right</string>
+    <string name="playback_stats_corner_top_left">Top left</string>
+    <string name="playback_stats_corner_bottom_right">Bottom right</string>
+    <string name="playback_stats_corner_bottom_left">Bottom left</string>
+    <string name="playback_stats_corner_across_top">Across the top</string>
+</resources>

@@ -201,6 +201,8 @@
     <string name="plex_home_user_description">Progress, watched marks and Continue Watching follow this user.</string>
     <string name="plex_home_rows">Plex Home rows</string>
     <string name="plex_home_rows_description">Show Plex\'s own rows from this server (Recently Added and more) on Nuvio Arc\'s Home.</string>
+    <string name="server_home_rows">%1$s Home rows</string>
+    <string name="server_home_rows_description">Show %1$s\'s own rows from this server (Recently Added and more) on Nuvio Arc\'s Home.</string>
     <string name="plex_remote_pass_needed">Plex won\'t play this away from home. In apps like Nuvio Arc that needs Plex Pass on the server, or a Remote Watch Pass for you. At home it plays free.</string>
     <string name="server_library_sort_title">A to Z</string>
     <string name="server_library_sort_released">Newest release</string>

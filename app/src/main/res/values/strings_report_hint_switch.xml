@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_playback_switch_off_message">Report buttons are off on this profile. Turn them on, then play the film and press Report in the player controls.</string>
+    <string name="report_playback_switch_on_action">Turn on report buttons</string>
+    <string name="report_playback_switch_on_done">Report buttons are on</string>
+</resources>

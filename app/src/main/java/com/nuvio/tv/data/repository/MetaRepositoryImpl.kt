@@ -196,6 +196,21 @@ class MetaRepositoryImpl @Inject constructor(
         fun clear() {
             map.clear()
         }
+
+        /** Drops what a read would drop: entries past the cache's age limit, or stale by [isStale]. */
+        @Synchronized
+        fun dropStale(nowMs: Long, isStale: (V) -> Boolean = { false }): Int {
+            val iterator = map.values.iterator()
+            var dropped = 0
+            while (iterator.hasNext()) {
+                val entry = iterator.next()
+                if (nowMs - entry.storedAtMs > ttlMs || isStale(entry.value)) {
+                    iterator.remove()
+                    dropped++
+                }
+            }
+            return dropped
+        }
     }
 
     // In-flight deduplication: prevents concurrent coroutines from firing duplicate requests
@@ -1103,6 +1118,15 @@ class MetaRepositoryImpl @Inject constructor(
         val maxAgeSec = parsed.maxAgeSeconds
         val ttlMs = if (maxAgeSec >= 0) maxAgeSec * 1000L else DEFAULT_TTL_MS
         return maxOf(ttlMs, MIN_META_TTL_MS)
+    }
+
+    override fun dropStaleCaches(): Int {
+        val now = System.currentTimeMillis()
+        return metaCache.dropStale(now) { it.isExpired() } +
+            addonMetaCache.dropStale(now) { it.isExpired() } +
+            primaryAddonMetaCache.dropStale(now) { it.isExpired() } +
+            serverMetaCache.dropStale(now) { it.isExpired() } +
+            metaMissCache.dropStale(now)
     }
 
     override fun clearCache() {

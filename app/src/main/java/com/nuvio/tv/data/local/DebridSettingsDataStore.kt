@@ -433,6 +433,7 @@ class DebridSettingsDataStore @Inject constructor(
             maxResults = normalizeDebridStreamMaxResults(maxResults),
             maxPerResolution = maxPerResolution.coerceIn(0, 100),
             maxPerQuality = maxPerQuality.coerceIn(0, 100),
+            maxPerResolutionQuality = maxPerResolutionQuality.coerceIn(0, 100),
             sizeMinGb = sizeMinGb.coerceIn(0, 100),
             sizeMaxGb = sizeMaxGb.coerceIn(0, 100),
             preferredResolutions = preferredResolutionsValue?.ifEmpty { DebridStreamResolution.defaultOrder } ?: DebridStreamResolution.defaultOrder,

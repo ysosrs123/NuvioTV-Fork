@@ -150,6 +150,9 @@ sealed class Screen(val route: String) {
     }
     data object Search : Screen("search")
     data object ScoutAsk : Screen("scout_ask")
+    data object AiKeys : Screen("ai_keys?keysOnly={keysOnly}") {
+        const val ROUTE = "ai_keys?keysOnly=true"
+    }
     data object ScoutAskQuestion : Screen("scout_ask_question/{q}") {
         fun createRoute(question: String): String =
             "scout_ask_question/" + URLEncoder.encode(question, "UTF-8").replace("+", "%20")
@@ -163,6 +166,7 @@ sealed class Screen(val route: String) {
     data object WatchParty : Screen("watch_party")
     data object ThemeSettings : Screen("theme_settings")
     data object PlaybackSettings : Screen("playback_settings")
+    data object VideoSettings : Screen("video_settings")
     data object About : Screen("about")
     data object SupportersContributors : Screen("supporters_contributors")
     data object LicensesAttributions : Screen("licenses_attributions")

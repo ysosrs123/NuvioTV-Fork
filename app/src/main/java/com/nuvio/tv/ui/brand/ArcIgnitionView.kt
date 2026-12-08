@@ -35,7 +35,9 @@ class ArcIgnitionView(
     /** Asked on the intro's own thread before the first frame; while false the entrance waits, prepared. */
     private val mayStart: () -> Boolean = { true },
     /** Asked once on the intro's own thread, on the first frame: the profile's Less flashing. */
-    private val lessFlashing: () -> Boolean = { false }
+    private val lessFlashing: () -> Boolean = { false },
+    /** The Obsidian style's black stone mark, whatever the accent. */
+    val stone: Boolean = palette == ArcPalette.Obsidian
 ) : SurfaceView(context), SurfaceHolder.Callback {
 
     private val main = Handler(Looper.getMainLooper())
@@ -137,10 +139,11 @@ class ArcIgnitionView(
                 val prepareStart = System.nanoTime()
                 fun preparingMs() = (System.nanoTime() - prepareStart) / 1_000_000
                 fun inTime() = ArcIntroPlan.preparedInTime(preparingMs())
-                val ahead = ArcIntroPrep.take(palette, pixelScale, ArcIntroPlan.PrepareLimitMs)
+                val ahead = ArcIntroPrep.take(palette, pixelScale, ArcIntroPlan.PrepareLimitMs, stone)
                 scene = (ahead as? AheadOfTime.Take.Hit)?.value
                     ?: if (ahead == AheadOfTime.Take.Late) null else runCatching {
-                        ArcIgnitionScene.prepare(context.resources, palette, pixelScale, tier.reducedBuffer, keepGoing = { !quitting && inTime() })
+                        ArcIgnitionScene.prepare(context.resources, palette, pixelScale, tier.reducedBuffer, keepGoing = { !quitting && inTime() },
+                            stone = stone, markCache = ArcIntroPrep.markFolder(context))
                     }.onFailure { if (!quitting && inTime()) Log.w(Tag, "prepare failed", it) }.getOrNull()
                 val aheadName = when (ahead) {
                     is AheadOfTime.Take.Hit -> "hit"

@@ -31,7 +31,7 @@ class PosterSizingTest {
             UiScaleDecision(115, "Logical canvas", calibrationPercent = 115),
             UiScaleDecision(75, "Manual"),
             UiScaleDecision(115, "Manual"),
-            UiScaleDecision(85, "Original Nuvio"),
+            UiScaleDecision(85, "Nuvio Original"),
             UiScaleDecision(100, "Waiting for valid window geometry")
         )
         for (decision in untouched) {
@@ -77,7 +77,7 @@ class PosterSizingTest {
             UiScaleDecision(115, "Logical canvas", calibrationPercent = 115),
             UiScaleDecision(75, "Manual"),
             UiScaleDecision(115, "Manual"),
-            UiScaleDecision(85, "Original Nuvio"),
+            UiScaleDecision(85, "Nuvio Original"),
             UiScaleDecision(100, "Waiting for valid window geometry")
         )
         val style = PosterCardStyle(width = 260.dp, height = 146.dp, cornerRadius = 8.dp)

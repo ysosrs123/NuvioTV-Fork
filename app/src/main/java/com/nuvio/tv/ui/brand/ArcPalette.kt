@@ -83,6 +83,7 @@ class ArcPalette private constructor(val key: String, private val stops: IntArra
         val ArcticBlue = of("arctic_blue", 0x4DE3FF, 0x3185F5, 0x4D55E8)
         val Graphite = of("graphite", 0xF3F5F7, 0xAAB2BE, 0x687381)
         val Glass = of("glass", 0xF3F6F8, 0xD5DDE3, 0x8FABB9)
+        val Obsidian = of("obsidian", 0xEEF0F4, 0xC9CDD3, 0x6E747D)
 
         /** Very dark custom colours get a lifted highlight so the mark stays visible on black. */
         fun custom(colors: CustomThemeColors): ArcPalette {
@@ -111,6 +112,7 @@ class ArcPalette private constructor(val key: String, private val stops: IntArra
                 AppTheme.ROSE -> Rose
                 AppTheme.WHITE -> White
                 AppTheme.GLASS -> Glass
+                AppTheme.OBSIDIAN -> Obsidian
             }
     }
 }

@@ -60,6 +60,11 @@ class DeepLinkParserTest {
     }
 
     @Test
+    fun aiKeysLinkOpensTheKeyPage() {
+        assertEquals(AppDeepLink.AiKeys, DeepLinkParser.parse("nuvio://ai-keys"))
+    }
+
+    @Test
     fun doesNotTreatNonHostStremioLinkAsAddonInstall() {
         assertNull(DeepLinkParser.parse("stremio://detail/series/tt0944947"))
     }

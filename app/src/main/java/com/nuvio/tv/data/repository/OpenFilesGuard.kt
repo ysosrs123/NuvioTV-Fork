@@ -31,16 +31,16 @@ object OpenFilesGuard {
 
     /**
      * Lines for the crash snapshot from one pass over the open files: the kinds once the count is worth explaining,
-     * and the picture buffers by size once there are [PICTURES_FROM] of them. Empty below that.
+     * and the picture buffers by size once there are [PICTURES_FROM] of them, or any at all while a film plays.
      */
-    fun lines(): List<String> {
+    fun lines(playing: Boolean = false): List<String> {
         val names = runCatching { File("/proc/self/fd").list() }.getOrNull() ?: return emptyList()
-        if (names.size < PICTURES_FROM) return emptyList()
+        if (names.size < PICTURES_FROM && !playing) return emptyList()
         val targets = names.mapNotNull { fd -> runCatching { fd to Os.readlink("/proc/self/fd/$fd") }.getOrNull() }
         val out = ArrayList<String>(2)
         if (names.size >= DESCRIBE_FROM) out += "Open file kinds: ${names.size} (${kinds(targets.map { it.second })})"
         val pictures = targets.filter { kindOf(it.second) == "picture buffer" }.map { it.first }
-        if (pictures.size >= PICTURES_FROM) {
+        if (pictures.size >= PICTURES_FROM || (playing && pictures.isNotEmpty())) {
             out += pictureSizes(pictures.map { fd ->
                 runCatching { fdinfoSize(File("/proc/self/fdinfo/$fd").readText()) }.getOrNull()
             })

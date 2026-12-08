@@ -146,6 +146,7 @@ internal fun recorderSettingsFacts(settings: PlayerSettings, audioDelayMs: Int):
         "dvMode" to settings.dv7HandlingMode.name,
         "frameRateMatching" to settings.frameRateMatchingMode.name,
         "resolutionMatching" to settings.resolutionMatchingEnabled.toString(),
+        "otherResolutionIfNeeded" to settings.afrAllowOtherSizes.toString(),
         "rateChangeWithoutBlank" to settings.afrAllowSeamlessSwitch.toString(),
         "allow25And30Hz" to settings.afrAllowLowRates.toString(),
         "delayAfterRateChangeS" to if (settings.afrSettleDelaySeconds == 0) "auto" else settings.afrSettleDelaySeconds.toString(),
@@ -288,7 +289,8 @@ internal object PlaybackReportLog {
     private val MARKERS = listOf(
         " GC freed ", "WaitForGcToComplete", "IecPassthrough", "IecAudioTrack",
         "USENET_ENGINE_EXIT", "USENET_LIVE", "USENET_PREPARE",
-        "frame hand-over lead", "4K pace"
+        "frame hand-over lead", "4K pace", "AFR_RESTORE",
+        "4K session:", "deferred (x", "4K pause cap on", "4K-E reserve", "4K-F natural funding", "lattice done:"
     )
     private val TORRENT_SAMPLE = Regex("""\): (sample|startupSample) """)
 
@@ -355,6 +357,36 @@ internal fun afrTarget(request: AfrRequest?, currentModeId: Int?, currentHz: Flo
         result = request.result,
         displayOnTarget = onTarget
     )
+}
+
+internal data class DisplayModeFact(val modeId: Int, val width: Int, val height: Int, val refreshHz: Float)
+
+internal const val REPORT_DISPLAY_MODE_LIMIT = 40
+
+/** Every mode the box offers as "WxH 23.976Hz", largest size first, the active one ending in "*". Capped, active kept. */
+internal fun displayModeLabels(
+    modes: List<DisplayModeFact>,
+    activeModeId: Int?,
+    limit: Int = REPORT_DISPLAY_MODE_LIMIT
+): List<String> {
+    val active = modes.firstOrNull { it.modeId == activeModeId }
+    // No "@": the report cleaner takes "WxH@23.976" for an email address.
+    fun label(mode: DisplayModeFact) = "${mode.width}x${mode.height} ${rateLabel(mode.refreshHz)}Hz"
+    val activeLabel = active?.let(::label)
+    val labels = modes
+        .sortedWith(
+            compareByDescending<DisplayModeFact> { it.width.toLong() * it.height }
+                .thenByDescending { it.width }
+                .thenBy { it.refreshHz }
+        )
+        .map(::label)
+        .distinct()
+    val kept = if (labels.size <= limit || activeLabel == null || activeLabel in labels.take(limit)) {
+        labels.take(limit)
+    } else {
+        labels.take(limit - 1) + activeLabel
+    }
+    return kept.map { if (it == activeLabel) "$it*" else it }
 }
 
 internal fun hdrTypeName(type: Int): String = when (type) {
@@ -429,13 +461,15 @@ internal object PlaybackReportFacts {
         val manager = context.getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager
         val display = manager?.getDisplay(Display.DEFAULT_DISPLAY)
         val mode = display?.mode
+        val supported = display?.supportedModes.orEmpty()
         val rates = mode?.let { current ->
-            display?.supportedModes.orEmpty()
+            supported
                 .filter { it.physicalWidth == current.physicalWidth && it.physicalHeight == current.physicalHeight }
                 .map { (it.refreshRate * 1000f).roundToInt() / 1000f }
                 .distinct()
                 .sorted()
         }.orEmpty()
+        val modeFacts = supported.map { DisplayModeFact(it.modeId, it.physicalWidth, it.physicalHeight, it.refreshRate) }
         val systemMatch = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             manager?.matchContentFrameRateUserPreference
         } else {
@@ -449,6 +483,8 @@ internal object PlaybackReportFacts {
             width = mode?.physicalWidth,
             height = mode?.physicalHeight,
             refreshRatesAtThisSize = rates,
+            allModes = displayModeLabels(modeFacts, mode?.modeId),
+            modeCount = modeFacts.size,
             hdrTypes = display?.hdrCapabilities?.supportedHdrTypes?.map(::hdrTypeName).orEmpty(),
             systemMatchFrameRate = systemMatchLabel(systemMatch),
             arcFrameRateMatching = arcMatching,

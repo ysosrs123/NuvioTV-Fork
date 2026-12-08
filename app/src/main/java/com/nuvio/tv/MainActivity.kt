@@ -283,7 +283,8 @@ private data class MainUiPrefs(
     val cardDepthStyle: CardDepthStyle = CardDepthStyle(),
     val landscapePosterMode: Boolean = false,
     val alwaysBackdropWithLogo: Boolean = false,
-    val logoOverCardTrailer: Boolean = true
+    val logoOverCardTrailer: Boolean = true,
+    val titleText: com.nuvio.tv.ui.components.TitleTextPrefs = com.nuvio.tv.ui.components.TitleTextPrefs()
 )
 
 @AndroidEntryPoint
@@ -532,7 +533,7 @@ open class MainActivity : ComponentActivity() {
             LaunchedEffect(authSessionNoticeDataStore, context) {
                 authSessionNoticeDataStore.pendingNotice.collect { notice ->
                     if (notice == StartupAuthNotice.NUVIO) {
-                        Toast.makeText(
+                        com.nuvio.tv.ui.components.ArcNotice.makeText(
                             context,
                             context.getString(R.string.auth_notice_nuvio_logged_out),
                             Toast.LENGTH_LONG
@@ -693,14 +694,19 @@ open class MainActivity : ComponentActivity() {
                 ) { scope, backdropWithLogo, logoOverTrailer ->
                     Triple(scope.onAllScreens, backdropWithLogo, logoOverTrailer)
                 }
+                val landscapeAndTitlesFlow = combine(
+                    landscapePrefsFlow,
+                    layoutPreferenceDataStore.titleTextPrefs
+                ) { landscape, titleText -> landscape to titleText }
 
                 combine(
                     themeAndExperienceFlow,
                     layoutAndFeaturesFlow,
                     extraFeaturesFlow,
                     layoutPreferenceDataStore.cardDepthStyle,
-                    landscapePrefsFlow
-                ) { themePrefs, layoutPrefs, extraPrefs, cardDepthStyle, (landscapePosterMode, alwaysBackdropWithLogo, logoOverCardTrailer) ->
+                    landscapeAndTitlesFlow
+                ) { themePrefs, layoutPrefs, extraPrefs, cardDepthStyle, (landscape, titleText) ->
+                    val (landscapePosterMode, alwaysBackdropWithLogo, logoOverCardTrailer) = landscape
                     themePrefs.copy(
                         hasChosenLayout = layoutPrefs.hasChosenLayout,
                         sidebarCollapsed = layoutPrefs.sidebarCollapsed,
@@ -715,7 +721,8 @@ open class MainActivity : ComponentActivity() {
                         cardDepthStyle = cardDepthStyle,
                         landscapePosterMode = landscapePosterMode,
                         alwaysBackdropWithLogo = alwaysBackdropWithLogo,
-                        logoOverCardTrailer = logoOverCardTrailer
+                        logoOverCardTrailer = logoOverCardTrailer,
+                        titleText = titleText
                     )
                 }
             }
@@ -785,6 +792,7 @@ open class MainActivity : ComponentActivity() {
                 val atmosphereOnCards = atmosphere?.active?.let {
                     it.moving && com.nuvio.tv.core.atmosphere.motion.AtmosMotions.hasFocusDetail(it.theme)
                 } == true
+                val titleText = mainUiPrefs.titleText
                 val atmosphereFocusStage = remember(atmosphereOnCards) {
                     if (atmosphereOnCards) com.nuvio.tv.ui.v2.atmosphere.AtmosphereFocusStage() else null
                 }
@@ -806,6 +814,7 @@ open class MainActivity : ComponentActivity() {
                     com.nuvio.tv.ui.v2.atmosphere.LocalAtmosphere provides atmosphere,
                     com.nuvio.tv.ui.v2.atmosphere.LocalAtmosphereSettings provides atmosphereSettings.takeIf { atmosphereSettled },
                     com.nuvio.tv.ui.v2.atmosphere.LocalAtmosphereHost provides atmosphereHost,
+                    com.nuvio.tv.ui.v2.atmosphere.LocalAtmosphereTrying provides (atmosphereTrial != null),
                     com.nuvio.tv.ui.v2.atmosphere.LocalAtmosphereFocusStage provides atmosphereFocusStage,
                     com.nuvio.tv.ui.v2.profile.LocalProfileEntryState provides profileEntry,
                     LocalDensity provides clampedFontScaleDensity,
@@ -816,6 +825,7 @@ open class MainActivity : ComponentActivity() {
                     LocalLandscapePosterMode provides mainUiPrefs.landscapePosterMode,
                     LocalAlwaysBackdropWithLogo provides mainUiPrefs.alwaysBackdropWithLogo,
                     LocalLogoOverCardTrailer provides mainUiPrefs.logoOverCardTrailer,
+                    com.nuvio.tv.ui.components.LocalTitleText provides titleText,
                     LocalMemberAccess provides mainUiPrefs.memberAccess,
                     LocalAmbientIdleController provides ambientIdleController,
                     com.nuvio.tv.core.player.LocalTrailerPlayerPool provides trailerPlayerPool
@@ -888,7 +898,7 @@ open class MainActivity : ComponentActivity() {
                         com.nuvio.tv.ui.screens.backup.BackupPartialRestorePrompt(
                             onDone = {
                                 if (!backupPartialNotice.finish()) {
-                                    Toast.makeText(context, context.getString(R.string.backup_restored_reopen), Toast.LENGTH_LONG).show()
+                                    com.nuvio.tv.ui.components.ArcNotice.makeText(context, context.getString(R.string.backup_restored_reopen), Toast.LENGTH_LONG).show()
                                 }
                             }
                         )
@@ -965,14 +975,16 @@ open class MainActivity : ComponentActivity() {
                         SideEffect { startPicture.end() }
                         // The intro follows the pick, so its art is made ready while the profile page is up.
                         val pickerPalette = NuvioTheme.arcPalette
+                        val pickerStone = com.nuvio.tv.ui.brand.ObsidianMark.stoneFor(
+                            com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current?.visualStyle, pickerPalette)
                         val pickerView = LocalView.current
                         DisposableEffect(Unit) { onDispose { com.nuvio.tv.ui.brand.ArcIntroPrep.leftEarlyScreen() } }
-                        LaunchedEffect(pickerPalette, mainUiPrefs.experienceModeLoaded, device.interfaceExperience, appearance.introAnimationEnabled) {
+                        LaunchedEffect(pickerPalette, pickerStone, mainUiPrefs.experienceModeLoaded, device.interfaceExperience, appearance.introAnimationEnabled) {
                             if (mainUiPrefs.experienceModeLoaded && appearance.introAnimationEnabled && !profileEntry.hasRunThisSession &&
                                 device.interfaceExperience == com.nuvio.tv.domain.model.InterfaceExperience.NUVIO_V2) {
                                 // After the page's own first frames, and at background priority, so the page is not held up.
                                 repeat(3) { withFrameNanos { } }
-                                com.nuvio.tv.ui.brand.ArcIntroPrep.warm(context, pickerPalette, pickerView.width, pickerView.height, early = true)
+                                com.nuvio.tv.ui.brand.ArcIntroPrep.warm(context, pickerPalette, pickerView.width, pickerView.height, early = true, stone = pickerStone)
                             }
                         }
                         ProfileSelectionScreen(
@@ -992,11 +1004,13 @@ open class MainActivity : ComponentActivity() {
 
                     // Past sign-in and the profile page, the intro is what comes next: get its art ready while Home loads.
                     val introPalette = NuvioTheme.arcPalette
+                    val introStone = com.nuvio.tv.ui.brand.ObsidianMark.stoneFor(
+                        com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current?.visualStyle, introPalette)
                     val rootView = LocalView.current
-                    LaunchedEffect(introPalette, mainUiPrefs.experienceModeLoaded, device.interfaceExperience, appearance.introAnimationEnabled) {
+                    LaunchedEffect(introPalette, introStone, mainUiPrefs.experienceModeLoaded, device.interfaceExperience, appearance.introAnimationEnabled) {
                         if (mainUiPrefs.experienceModeLoaded && appearance.introAnimationEnabled && !profileEntry.hasRunThisSession &&
                             device.interfaceExperience == com.nuvio.tv.domain.model.InterfaceExperience.NUVIO_V2) {
-                            com.nuvio.tv.ui.brand.ArcIntroPrep.warm(context, introPalette, rootView.width, rootView.height)
+                            com.nuvio.tv.ui.brand.ArcIntroPrep.warm(context, introPalette, rootView.width, rootView.height, stone = introStone)
                             com.nuvio.tv.ui.brand.ArcIntroPrep.hurry()
                         }
                     }
@@ -1022,13 +1036,13 @@ open class MainActivity : ComponentActivity() {
                         val url = pendingDeepLink ?: return@LaunchedEffect
                         val deepLink = DeepLinkParser.parse(url)
                         if (deepLink is AppDeepLink.AddonInstall && (needsEssentialAddonSetup || !followsLaunchTargets)) {
-                            Toast.makeText(context, context.getString(R.string.addon_installing), Toast.LENGTH_SHORT).show()
+                            com.nuvio.tv.ui.components.ArcNotice.makeText(context, context.getString(R.string.addon_installing), Toast.LENGTH_SHORT).show()
                             val installResult = deepLinkHandler.installAddon(deepLink.manifestUrl)
                             if (pendingDeepLinkUrl.value == url) {
                                 pendingDeepLinkUrl.value = null
                             }
                             if (installResult !is DeepLinkInstallResult.ConsentRequired) {
-                                Toast.makeText(context, installResult.message, Toast.LENGTH_LONG).show()
+                                com.nuvio.tv.ui.components.ArcNotice.makeText(context, installResult.message, Toast.LENGTH_LONG).show()
                             }
                         }
                     }
@@ -1040,7 +1054,7 @@ open class MainActivity : ComponentActivity() {
                             onInstall = {
                                 lifecycleScope.launch {
                                     val installed = trackingAddonConsentController.install() ?: return@launch
-                                    Toast.makeText(
+                                    com.nuvio.tv.ui.components.ArcNotice.makeText(
                                         context,
                                         context.getString(
                                             R.string.addon_install_success,
@@ -1331,17 +1345,23 @@ open class MainActivity : ComponentActivity() {
                                     launchSingleTop = true
                                 }
                             }
+                            AppDeepLink.AiKeys -> {
+                                pendingDeepLinkUrl.value = null
+                                navController.navigate(Screen.AiKeys.ROUTE) {
+                                    launchSingleTop = true
+                                }
+                            }
                             is AppDeepLink.AddonInstall -> {
                                 navController.navigate(Screen.AddonManager.route) {
                                     launchSingleTop = true
                                 }
-                                Toast.makeText(context, context.getString(R.string.addon_installing), Toast.LENGTH_SHORT).show()
+                                com.nuvio.tv.ui.components.ArcNotice.makeText(context, context.getString(R.string.addon_installing), Toast.LENGTH_SHORT).show()
                                 val installResult = deepLinkHandler.installAddon(deepLink.manifestUrl)
                                 if (pendingDeepLinkUrl.value == url) {
                                     pendingDeepLinkUrl.value = null
                                 }
                                 if (installResult !is DeepLinkInstallResult.ConsentRequired) {
-                                    Toast.makeText(context, installResult.message, Toast.LENGTH_LONG).show()
+                                    com.nuvio.tv.ui.components.ArcNotice.makeText(context, installResult.message, Toast.LENGTH_LONG).show()
                                 }
                             }
                             null -> {
@@ -1500,7 +1520,7 @@ open class MainActivity : ComponentActivity() {
                             }
                         } else {
                             backPressedOnce = true
-                            Toast.makeText(this@MainActivity, getString(R.string.confirm_exit_toast), Toast.LENGTH_SHORT).show()
+                            com.nuvio.tv.ui.components.ArcNotice.makeText(this@MainActivity, getString(R.string.confirm_exit_toast), Toast.LENGTH_SHORT).show()
                         }
                     }
 
@@ -1613,6 +1633,10 @@ open class MainActivity : ComponentActivity() {
                             if (!profileEntry.pending) {
                                 com.nuvio.tv.ui.screens.party.PartyFriendOverlays(partyRuntime, onShown = screensaverController::notifyWake)
                             }
+                            com.nuvio.tv.ui.components.ArcNoticeHost()
+                            com.nuvio.tv.ui.v2.components.PopupBlurWarmUp(
+                                onHome = actualRoute == Screen.Home.route && !profileEntry.pending && !screensaverVisible
+                            )
                             com.nuvio.tv.ui.screens.calendar.CalendarReminderHost(
                                 center = calendarReminders,
                                 covered = profileEntry.pending || screensaverVisible,
@@ -1746,6 +1770,7 @@ open class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         com.nuvio.tv.core.player.MemoryPressure.inFront = true
+        com.nuvio.tv.data.repository.ArcHeartbeat.noteFront(true)
         com.nuvio.tv.core.image.PosterUpdates.cameBack(System.currentTimeMillis(), android.os.SystemClock.elapsedRealtime())
         ambientIdleController.dismiss()
         qualityGovernor.resume(System.nanoTime())
@@ -1828,6 +1853,7 @@ open class MainActivity : ComponentActivity() {
     override fun onPause() {
         super.onPause()
         com.nuvio.tv.core.player.MemoryPressure.inFront = false
+        com.nuvio.tv.data.repository.ArcHeartbeat.noteFront(false)
         qualityGovernor.pause(System.nanoTime())
         if (::jankStats.isInitialized) jankStats.isTrackingEnabled = false
     }
@@ -1844,6 +1870,7 @@ open class MainActivity : ComponentActivity() {
     override fun onUserInteraction() {
         super.onUserInteraction()
         screensaverController.notifyInteraction()
+        com.nuvio.tv.data.repository.ArcHeartbeat.noteKey()
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -2436,11 +2463,26 @@ private fun ModernSidebarScaffold(
     var pendingDrawerDestination by remember { mutableStateOf<String?>(null) }
     var cancellingDrawerDestination by remember { mutableStateOf(false) }
     val drawerCloseDuration = NuvioMotion.tokens.durations.sidebarPanelOut
+    val drawerLiveBlur = com.nuvio.tv.ui.v2.quality.LocalGlassTokens.current.liveBlur
+    var drawerPickKeysBlocked by remember { mutableStateOf(false) }
+    var drawerPickKeyBlockToken by remember { mutableIntStateOf(0) }
+    LaunchedEffect(drawerPickKeyBlockToken) {
+        if (drawerPickKeyBlockToken == 0) return@LaunchedEffect
+        delay(drawerCloseDuration.toLong())
+        drawerPickKeysBlocked = false
+    }
     LaunchedEffect(pendingDrawerDestination) {
         val target = pendingDrawerDestination ?: return@LaunchedEffect
-        // Let the existing screen settle before composing the next destination.
-        // In particular Settings must not load while Home and its blur are sliding.
-        delay(drawerCloseDuration.toLong() + 32L)
+        // With live blur, Settings must not load while Home and its blur are sliding.
+        val waitMs = com.nuvio.tv.ui.navigation.drawerNavigationDelayMs(isV2Sidebar, drawerLiveBlur, drawerCloseDuration)
+        if (waitMs > 0L) {
+            delay(waitMs)
+        } else {
+            // The page opens at once, but D-pad and OK stay blocked until the menu has closed.
+            drawerPickKeysBlocked = true
+            drawerPickKeyBlockToken++
+            repeat(com.nuvio.tv.ui.navigation.DRAWER_NAVIGATION_FRAMES) { withFrameNanos { } }
+        }
         onNavigate(target)
         navigateToDrawerRoute(navController, currentRoute, target)
         pendingDrawerDestination = null
@@ -2529,7 +2571,7 @@ private fun ModernSidebarScaffold(
     val v2Appearance = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current
     // V2 rows sit straight on the page with an adaptive shade; Pure Liquid Dark keeps its solid panel.
     val menuOnPicture = isV2Sidebar &&
-        v2Appearance?.visualStyle != com.nuvio.tv.domain.model.VisualStyle.PURE_LIQUID_DARK
+        v2Appearance?.visualStyle?.isSolidDark != true
     val useHomeSidebarBackdrop = isV2Sidebar && !menuOnPicture && currentRoute == Screen.Home.route
     val sidebarHazeState = if (isV2Sidebar && !useHomeSidebarBackdrop) sharedSidebarHazeState ?: fallbackSidebarHazeState else fallbackSidebarHazeState
     // Panel is always laid out at full expanded width; open/close is
@@ -2671,10 +2713,12 @@ private fun ModernSidebarScaffold(
             .onPreviewKeyEvent { keyEvent ->
                 if ((pendingDrawerDestination != null || cancellingDrawerDestination) && keyEvent.key == Key.Back) {
                     pendingDrawerDestination = null
+                    drawerPickKeysBlocked = false
                     cancellingDrawerDestination = keyEvent.type != KeyEventType.KeyUp
                     return@onPreviewKeyEvent true
                 }
-                if (pendingDrawerDestination != null && isBlockedContentKey(keyEvent.key)) {
+                if (drawerPickKeysBlocked && keyEvent.key == Key.Back) drawerPickKeysBlocked = false
+                if ((pendingDrawerDestination != null || drawerPickKeysBlocked) && isBlockedContentKey(keyEvent.key)) {
                     return@onPreviewKeyEvent true
                 }
                 // Consume all Back key events after long-press until released,

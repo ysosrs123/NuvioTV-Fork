@@ -79,7 +79,9 @@ data class BackupHeader(
     val profileNames: List<String>,
     val parts: Set<BackupPart>,
     /** Each [BackupSection] in the file, and whether its passwords are in the sealed part. */
-    val sections: Map<String, Boolean> = emptyMap()
+    val sections: Map<String, Boolean> = emptyMap(),
+    /** Which box made the file, see [BackupBox]; null in files from before it was kept. */
+    val boxId: String? = null
 )
 
 /** The file as written: everything apart from the passwords and keys, which are only kept sealed. */
@@ -198,6 +200,7 @@ object BackupFormat {
         if (header.sections.isNotEmpty()) {
             put("sections", buildJsonObject { header.sections.forEach { (id, secrets) -> put(id, secrets) } })
         }
+        header.boxId?.let { put("box", it) }
     }
 
     private fun decodeHeader(obj: JsonObject): BackupHeader {
@@ -217,7 +220,8 @@ object BackupFormat {
             }.orEmpty().toSet(),
             sections = (obj["sections"] as? JsonObject).orEmpty().mapValues { (_, value) ->
                 (value as? JsonPrimitive)?.booleanOrNull == true
-            }
+            },
+            boxId = obj.string("box")?.takeIf { it.isNotBlank() }
         )
     }
 

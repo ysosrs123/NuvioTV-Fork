@@ -1156,6 +1156,7 @@ private fun RepositoryCard(
     var isRemoveFocused by remember { mutableStateOf(false) }
     var isChooseFocused by remember { mutableStateOf(false) }
     val isCardFocused = isToggleFocused || isChooseFocused || isRefreshFocused || isRemoveFocused
+    val cutRing = !isV2Settings() && com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()
     val cardBorderColor by animateColorAsState(
         targetValue = if (isCardFocused && !isV2Settings()) NuvioTheme.colors.FocusRing else Color.Transparent,
         label = "repositoryCardBorder"
@@ -1177,10 +1178,11 @@ private fun RepositoryCard(
                 shape = settingsItemShape(18.dp)
             )
             .border(
-                width = if (isCardFocused) NuvioTheme.spacing.xxs else NuvioTheme.spacing.none,
+                width = if (isCardFocused && !cutRing) NuvioTheme.spacing.xxs else NuvioTheme.spacing.none,
                 color = cardBorderColor,
                 shape = settingsItemShape(18.dp)
             )
+            .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalCutRing(settingsItemShape(18.dp), { isCardFocused }, cutRing) })
     ) {
         Row(
             modifier = Modifier
@@ -1337,6 +1339,7 @@ private fun ScraperCard(
     var isTestFocused by remember { mutableStateOf(false) }
     var isToggleFocused by remember { mutableStateOf(false) }
     val isCardFocused = isTestFocused || isToggleFocused
+    val cutRing = !isV2Settings() && com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()
     val cardBorderColor by animateColorAsState(
         targetValue = if (isCardFocused && !isV2Settings()) NuvioTheme.colors.FocusRing else Color.Transparent,
         label = "scraperCardBorder"
@@ -1363,10 +1366,11 @@ private fun ScraperCard(
                 shape = settingsItemShape(18.dp)
             )
             .border(
-                width = if (isCardFocused) NuvioTheme.spacing.xxs else NuvioTheme.spacing.none,
+                width = if (isCardFocused && !cutRing) NuvioTheme.spacing.xxs else NuvioTheme.spacing.none,
                 color = cardBorderColor,
                 shape = settingsItemShape(18.dp)
             )
+            .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalCutRing(settingsItemShape(18.dp), { isCardFocused }, cutRing) })
     ) {
         Column(
             modifier = Modifier

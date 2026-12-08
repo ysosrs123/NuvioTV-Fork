@@ -67,6 +67,15 @@ class PresentationPreferencePreservationTest {
         assertTrue(captureMissingPresentationChoices("layout_settings", local, setOf(mode.name)).isEmpty())
     }
 
+    @Test fun `titles as text survives a snapshot from an install without it`() {
+        val asText = booleanPreferencesKey("titles_as_text")
+        val size = stringPreferencesKey("title_text_size")
+        val local = preferencesOf(asText to true, size to "extra_large")
+        assertEquals(mapOf<Preferences.Key<*>, Any>(Pair(asText, true), Pair(size, "extra_large")),
+            captureMissingPresentationChoices("layout_settings", local, setOf("hide_unreleased_content")))
+        assertTrue(captureMissingPresentationChoices("layout_settings", local, setOf(asText.name, size.name)).isEmpty())
+    }
+
     @Test fun `card style, size and depth survive a snapshot from an install without them`() {
         val style = stringPreferencesKey("continue_watching_card_style")
         val width = intPreferencesKey("poster_card_width_dp")

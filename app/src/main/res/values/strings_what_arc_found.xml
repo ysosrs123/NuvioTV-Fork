@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_check_open_video">Open Video settings</string>
+    <string name="report_found_torrent_title">This torrent has almost no seeds</string>
+    <string name="report_found_torrent_none">Nobody is sharing the whole file, so it arrives too slowly to play smoothly. This comes from the torrent, not from Arc. Try a source with more seeds, or a Debrid source.</string>
+    <string name="report_found_torrent_one">Only one person is sharing this file, so it arrives too slowly to play smoothly. This comes from the torrent, not from Arc. Try a source with more seeds, or a Debrid source.</string>
+    <string name="report_found_torrent_two">Only two people are sharing this file, so it arrives too slowly to play smoothly. This comes from the torrent, not from Arc. Try a source with more seeds, or a Debrid source.</string>
+    <string name="report_found_rate_title">Your screen has no rate that suits this film</string>
+    <string name="report_found_rate_res">This film runs at %1$s frames a second, but your screen only offers %2$s Hz at this resolution, so movement judders %3$s. Turn on Resolution matching in Arc, or choose %4$s in the box\'s own display settings.</string>
+    <string name="report_found_rate_box">This film runs at %1$s frames a second, but your screen only offers %2$s Hz at this resolution, so movement judders %3$s. Choose %4$s in the box\'s own display settings, if it offers it.</string>
+    <string name="report_found_judder_once">about once a second</string>
+    <string name="report_found_judder_twice">about twice a second</string>
+    <string name="report_found_judder_often">several times a second</string>
+    <string name="report_found_rate_hz">%1$s Hz</string>
+    <string name="report_found_rate_either">%1$s Hz or %2$s Hz</string>
+    <string name="report_found_rate_mode">%1$s at %2$s Hz</string>
+    <string name="report_found_rate_no_other">no other rate at this resolution</string>
+    <string name="report_found_memory_title">The box ran out of memory</string>
+    <string name="report_found_memory">Android closed Arc because the box was short of memory. Arc itself was using a normal amount. Restart the box to clear its memory, and close apps running in the background. A 1080p copy of a film needs less memory than a large 4K one.</string>
+    <string name="report_found_memory_facts">Arc %1$d MB · box %2$d GB · %3$d MB to spare</string>
+    <string name="report_found_firmware_title">The box\'s own software crashed</string>
+    <string name="report_found_firmware_test">Arc was closed by a fault inside the box\'s firmware (a part called %1$s), not in Arc. It happens on Ugoos test firmware. If FEL is on, try turning it off in the box\'s settings, or wait for a firmware update from Ugoos.</string>
+    <string name="report_found_firmware">Arc was closed by a fault inside the box\'s firmware (a part called %1$s), not in Arc. It happens on Ugoos firmware. If FEL is on, try turning it off in the box\'s settings, or wait for a firmware update from Ugoos.</string>
+    <string name="report_found_firmware_test_label">test firmware</string>
+</resources>

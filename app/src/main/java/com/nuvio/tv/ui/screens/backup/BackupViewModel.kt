@@ -172,13 +172,22 @@ class BackupViewModel @Inject constructor(
             val items = withContext(Dispatchers.IO) {
                 manager.files.list().map { BackupListItem(it, manager.read(it.id)) }
             }
+            android.util.Log.i(
+                com.nuvio.tv.core.backup.BackupLog.TAG,
+                com.nuvio.tv.core.backup.BackupLog.listed(
+                    items.map { it.file.kind }, items.count { it.document == null }, manager.files.needsStoragePermission()
+                )
+            )
             _state.update { it.copy(dialog = BackupDialog.Choose(items)) }
         }
     }
 
     fun pick(item: BackupListItem) {
         val document = item.document
-        if (document == null) showMessage(context.getString(R.string.backup_error_read))
+        if (document == null) {
+            android.util.Log.w(com.nuvio.tv.core.backup.BackupLog.TAG, "pick: the chosen backup could not be read")
+            showMessage(context.getString(R.string.backup_error_read))
+        }
         else _state.update { it.copy(dialog = BackupDialog.Restore(document)) }
     }
 
@@ -218,7 +227,8 @@ class BackupViewModel @Inject constructor(
                 _state.update { it.copy(busy = false, pin = null) }
                 if (!warningShown) showMessage(context.getString(R.string.backup_restored_reopen))
             }
-            result.onFailure {
+            result.onFailure { error ->
+                android.util.Log.w(com.nuvio.tv.core.backup.BackupLog.TAG, "restore failed ${error.javaClass.simpleName}: ${error.message}")
                 _state.update { it.copy(busy = false, pin = null) }
                 showMessage(context.getString(R.string.backup_error_restore))
             }

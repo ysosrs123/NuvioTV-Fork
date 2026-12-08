@@ -68,10 +68,17 @@ internal object ExitRules {
     /**
      * What an exit report carries when the viewer includes details: Arc's own capture first, then the facts, the last
      * snapshot and Android's trace. The facts always go, so a freeze Android kept no trace for still says which build,
-     * which box and what happened in the minute before.
+     * which box and what happened in the minute before. A native crash puts Android's record before the snapshot: the
+     * signal, the cause and the crashing frames are short, and the issue shows only the first lines.
      */
-    fun traceLines(own: List<String>, facts: List<String>, heartbeat: List<String>, android: List<String>): List<String> =
-        ExitTrace.capped((own + facts + heartbeat + android).asSequence())
+    fun traceLines(
+        own: List<String>,
+        facts: List<String>,
+        heartbeat: List<String>,
+        android: List<String>,
+        nativeCrash: Boolean = false
+    ): List<String> =
+        ExitTrace.capped((if (nativeCrash) own + facts + android + heartbeat else own + facts + heartbeat + android).asSequence())
 
     /** Only Arc's very last exit is offered, and each one once. */
     fun forPrompt(records: List<ExitRecord>, handledMs: Long): UnexpectedExit? =
@@ -134,17 +141,89 @@ internal object ExitRules {
      */
     fun boxRuntimeCrash(androidLines: List<String>, nativeCrashes: Int, ownLibraries: Set<String>): Boolean {
         if (nativeCrashes < BOX_RUNTIME_MIN_CRASHES || ownLibraries.isEmpty()) return false
-        val frames = androidLines.mapNotNull { FRAME.find(it) }
-        if (frames.isEmpty()) return false
-        val ownFrame = frames.any { frame ->
-            val file = frame.groupValues[1]
-            file in ownLibraries || file.startsWith("base.") || "com.nuvio" in frame.groupValues[2]
-        }
-        if (ownFrame) return false
-        val thread = androidLines.firstOrNull { it.startsWith("Thread: ") }?.removePrefix("Thread: ")?.trim().orEmpty()
+        if (!onlyOtherFrames(androidLines, ownLibraries)) return false
+        val thread = crashThread(androidLines)
         val abort = androidLines.firstOrNull { it.startsWith("Abort: ") }.orEmpty()
         return RUNTIME_THREADS.any { thread.startsWith(it) } || RUNTIME_ABORTS.any { it.containsMatchIn(abort) }
     }
+
+    private fun crashThread(androidLines: List<String>): String =
+        androidLines.firstOrNull { it.startsWith("Thread: ") }?.removePrefix("Thread: ")?.trim().orEmpty()
+
+    /** The crash has frames, and none of them is in Arc's code or its libraries. */
+    private fun onlyOtherFrames(androidLines: List<String>, ownLibraries: Set<String>): Boolean {
+        if (ownLibraries.isEmpty()) return false
+        val frames = androidLines.mapNotNull { FRAME.find(it) }
+        if (frames.isEmpty()) return false
+        return frames.none { frame ->
+            val file = frame.groupValues[1]
+            file in ownLibraries || file.startsWith("base.") || "com.nuvio" in frame.groupValues[2]
+        }
+    }
+
+    const val FIRMWARE_THREAD = "dvfp-vsync"
+
+    /**
+     * A native crash on the Dolby Vision thread of Ugoos firmware, with no Arc frame anywhere. Arc never creates that
+     * thread; the firmware runs it inside the app while its FEL setting is on.
+     */
+    fun firmwareCrash(
+        androidLines: List<String>,
+        ownLibraries: Set<String>,
+        fingerprint: String?,
+        display: String?,
+        brand: String?,
+        manufacturer: String?,
+        model: String?,
+    ): ExitFinding.FirmwareCrash? {
+        val thread = crashThread(androidLines)
+        if (!thread.startsWith(FIRMWARE_THREAD)) return null
+        val ugoosBuild = listOf(fingerprint, display).any { it?.contains("eng.ugoos", ignoreCase = true) == true }
+        val ugoosBox = brand.equals("UGOOS", ignoreCase = true) || manufacturer.equals("UGOOS", ignoreCase = true)
+        if (!ugoosBuild && !ugoosBox) return null
+        if (!onlyOtherFrames(androidLines, ownLibraries)) return null
+        val testFirmware = ugoosBuild || fingerprint?.let { ":userdebug/" in it || "test-keys" in it } == true
+        val name = model?.trim().orEmpty().let { if (it.startsWith("ugoos", ignoreCase = true)) it else "Ugoos $it".trim() }
+        return ExitFinding.FirmwareCrash(FIRMWARE_THREAD, testFirmware, name)
+    }
+
+    const val NORMAL_HEAP_MAX_PERCENT = 75
+    const val GROWTH_MAX_MB = 50L
+    const val SHORT_SPARE_MB = 200L
+    private val BOX_MEMORY = Regex("""Box memory: (\d+) MB free, low-memory line (\d+) MB, low=(true|false)""")
+    private val NATIVE_TREND = Regex("""Native heap trend: ([\d, ]+) MB""")
+
+    /**
+     * A low-memory exit where Arc's snapshot from just before shows the box short of memory while Arc itself was
+     * normal by the same measure as [boxShortWhileArcIdle] (its size with swap under a fifth of the box and under
+     * [IDLE_ARC_MAX_MB]), its Java heap well below its limit, and its
+     * native heap not growing over the last minutes. Anything missing or unreadable finds nothing.
+     */
+    fun lowMemoryArcNormal(exit: UnexpectedExit, snapshot: ArcHeartbeat.Snapshot?, boxTotalMb: Long): ExitFinding.LowMemory? {
+        if (exit.kind != UnexpectedExitKind.LowMemory || snapshot == null || boxTotalMb <= 0L) return null
+        if (exit.timestampMs - snapshot.writtenAtMs !in -SNAPSHOT_AFTER_EXIT_MS..SNAPSHOT_BEFORE_EXIT_MS) return null
+        val lines = snapshot.lines
+        val detail = lines.firstOrNull { it.startsWith("Memory detail:") }?.let { ARC_TOTAL.find(it) } ?: return null
+        val arcMb = detail.groupValues[1].toLong() + detail.groupValues[2].toLong()
+        if (arcMb >= minOf(boxTotalMb * IDLE_ARC_MAX_PERCENT / 100, IDLE_ARC_MAX_MB)) return null
+        val heap = lines.firstNotNullOfOrNull { JAVA_HEAP.matchEntire(it) } ?: return null
+        val heapUsedMb = heap.groupValues[1].toLong()
+        val heapMaxMb = heap.groupValues[2].toLong()
+        if (heapMaxMb <= 0L || heapUsedMb * 100 >= heapMaxMb * NORMAL_HEAP_MAX_PERCENT) return null
+        val trend = lines.firstNotNullOfOrNull { NATIVE_TREND.find(it) }?.groupValues?.get(1)
+            ?.split(',')?.mapNotNull { it.trim().toLongOrNull() }.orEmpty()
+        if (trend.size >= 2 && trend.last() - trend.min() > GROWTH_MAX_MB) return null
+        val box = lines.firstNotNullOfOrNull { BOX_MEMORY.find(it) } ?: return null
+        val spareMb = box.groupValues[1].toLong() - box.groupValues[2].toLong()
+        if (box.groupValues[3] != "true" && spareMb >= SHORT_SPARE_MB) return null
+        return ExitFinding.LowMemory(arcMb, boxTotalMb, spareMb.coerceAtLeast(0L))
+    }
+}
+
+/** What Arc's own facts show about an exit it can't fix, for the check before a crash report is sent. */
+sealed class ExitFinding(val key: String) {
+    data class LowMemory(val arcMb: Long, val boxTotalMb: Long, val spareMb: Long) : ExitFinding("box_low_memory")
+    data class FirmwareCrash(val thread: String, val testFirmware: Boolean, val boxName: String) : ExitFinding("firmware_crash")
 }
 
 /** What Android kept about how Arc last ended. Nothing is read until the app asks, and nothing leaves the box without Send. */
@@ -169,7 +248,9 @@ class ArcExitReports @Inject constructor(@ApplicationContext private val context
         if (!IssueReports.available || !prefs.getBoolean(KEY_PROMPT_ENABLED, true)) return@withContext null
         val handled = maxOf(prefs.getLong(KEY_OFFERED_MS, 0L), prefs.getLong(KEY_REPORTED_MS, 0L))
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return@withContext ExitRules.savedCrash(ArcCrashFile.savedAtMs(), handled)
-        val exit = ExitRules.forPrompt(exitInfos().map { it.toRecord() }, handled) ?: return@withContext null
+        val records = exitInfos().map { it.toRecord() }
+        ExitRules.forPrompt(records, prefs.getLong(KEY_REPORTED_MS, 0L))?.let { ArcHeartbeat.keep(it.timestampMs, it.pid) }
+        val exit = ExitRules.forPrompt(records, handled) ?: return@withContext null
         if (exit.kind == UnexpectedExitKind.LowMemory &&
             ExitRules.boxShortWhileArcIdle(exit, ArcHeartbeat.snapshotFor(exit.timestampMs, exit.pid), boxTotalMb())
         ) {
@@ -206,6 +287,24 @@ class ArcExitReports @Inject constructor(@ApplicationContext private val context
             val lines = androidTrace(exit) ?: return@runCatching false
             ExitRules.boxRuntimeCrash(lines, recentExits()[UnexpectedExitKind.NativeCrash] ?: 0, ownLibraries())
         }.getOrDefault(false)
+    }
+
+    /** What Arc found for this exit before the report goes: see [ExitRules.lowMemoryArcNormal] and [ExitRules.firmwareCrash]. */
+    suspend fun whatArcFound(exit: UnexpectedExit): ExitFinding? = withContext(Dispatchers.IO) {
+        runCatching {
+            when (exit.kind) {
+                UnexpectedExitKind.LowMemory ->
+                    ExitRules.lowMemoryArcNormal(exit, ArcHeartbeat.snapshotFor(exit.timestampMs, exit.pid), boxTotalMb())
+                UnexpectedExitKind.NativeCrash -> {
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return@runCatching null
+                    val lines = androidTrace(exit) ?: return@runCatching null
+                    ExitRules.firmwareCrash(
+                        lines, ownLibraries(), Build.FINGERPRINT, Build.DISPLAY, Build.BRAND, Build.MANUFACTURER, Build.MODEL
+                    )
+                }
+                else -> null
+            }
+        }.getOrNull()
     }
 
     /** The native libraries inside Arc's own APK files. */
@@ -266,8 +365,8 @@ class ArcExitReports @Inject constructor(@ApplicationContext private val context
             exit, BuildConfig.GIT_COMMIT, Build.FINGERPRINT, Build.VERSION.SECURITY_PATCH, recentExits(),
             ended = ArcBuildLog.at(exit.timestampMs),
             sender = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
-        ) + listOfNotNull(exitSizeLine(exit))
-        val heartbeat = ArcHeartbeat.linesFor(exit.timestampMs, exit.pid).orEmpty()
+        ) + listOfNotNull(exitSizeLine(exit), subreasonLine(exit))
+        val heartbeat = ArcHeartbeat.linesFor(exit.timestampMs, exit.pid) ?: listOf(ArcHeartbeat.missingLine(exit.timestampMs))
         val own = when (exit.kind) {
             UnexpectedExitKind.Crash -> ArcCrashFile.linesFor(exit.timestampMs).orEmpty()
             UnexpectedExitKind.NotResponding -> ArcMainWatchdog.linesFor(exit.timestampMs, exit.pid).orEmpty()
@@ -276,7 +375,8 @@ class ArcExitReports @Inject constructor(@ApplicationContext private val context
         val android = if (exit.kind == UnexpectedExitKind.NotResponding || exit.kind == UnexpectedExitKind.NativeCrash) {
             androidTrace(exit).orEmpty()
         } else emptyList()
-        return ExitRules.traceLines(own, facts, heartbeat, android).takeIf { it.isNotEmpty() }
+        return ExitRules.traceLines(own, facts, heartbeat, android, nativeCrash = exit.kind == UnexpectedExitKind.NativeCrash)
+            .takeIf { it.isNotEmpty() }
     }
 
     /** Arc's own size as Android last measured it before a low-memory exit. Other apps' sizes are not open to Arc. */
@@ -284,6 +384,13 @@ class ArcExitReports @Inject constructor(@ApplicationContext private val context
         if (exit.kind != UnexpectedExitKind.LowMemory || Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
         val info = exitInfos().firstOrNull { it.timestamp == exit.timestampMs } ?: return null
         return ExitFacts.sizeLine(info.pss, info.rss)
+    }
+
+    /** Android's finer reason for the exit; only its own text shows it before Android 14. */
+    private fun subreasonLine(exit: UnexpectedExit): String? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
+        val info = exitInfos().firstOrNull { it.timestamp == exit.timestampMs } ?: return null
+        return ExitFacts.subreasonLine(runCatching { info.toString() }.getOrNull())
     }
 
     private fun androidTrace(exit: UnexpectedExit): List<String>? {
@@ -395,12 +502,26 @@ internal object TombstoneRecord {
     private const val FIELD_TID = 6
     private const val FIELD_SIGNAL = 10
     private const val FIELD_ABORT = 14
+    private const val FIELD_CAUSES = 15
     private const val FIELD_THREADS = 16
+    private const val FIELD_LOG_BUFFERS = 18
     private const val FIELD_MAX_BYTES = 512 * 1024
     private const val FRAMES_MAX = 96
+    private const val CAUSES_MAX = 4
+    private const val LOG_LINES_KEPT = 40
+    private const val LOG_MESSAGE_MAX = 300
+    private const val BUILD_IDS_MAX = 6
+    private const val OWN_LIBRARY = "com.nuvio"
+    private val PRIORITIES = mapOf(2L to 'V', 3L to 'D', 4L to 'I', 5L to 'W', 6L to 'E', 7L to 'F')
 
+    /**
+     * The signal and fault address, Android's own reading of the cause, the abort message, the crashing thread and,
+     * last, the crashing process's final log lines: a native crash carries no other log.
+     */
     fun lines(input: InputStream): List<String> {
         val out = ArrayList<String>()
+        val causes = ArrayList<String>()
+        val logs = ArrayList<String>()
         val reader = Proto(input)
         var tid = 0L
         var thread: List<String>? = null
@@ -409,32 +530,94 @@ internal object TombstoneRecord {
                 val (field, wire) = reader.tag() ?: break
                 when {
                     field == FIELD_TID && wire == Proto.VARINT -> tid = reader.varint()
-                    field == FIELD_SIGNAL && wire == Proto.BYTES -> reader.message()?.let { signalLine(it) }?.let(out::add)
+                    field == FIELD_SIGNAL && wire == Proto.BYTES -> reader.message()?.let { signalLines(it) }?.let(out::addAll)
                     field == FIELD_ABORT && wire == Proto.BYTES -> reader.message()?.let { "Abort: ${String(it, Charsets.UTF_8)}" }?.let(out::add)
+                    field == FIELD_CAUSES && wire == Proto.BYTES && causes.size < CAUSES_MAX ->
+                        reader.message()?.let { causeLine(it) }?.let(causes::add)
                     field == FIELD_THREADS && wire == Proto.BYTES && thread == null -> reader.message()?.let { threadLines(it, tid) }?.let { thread = it }
+                    field == FIELD_LOG_BUFFERS && wire == Proto.BYTES -> reader.message()?.let { logLines(it) }?.let(logs::addAll)
                     else -> reader.skip(wire)
                 }
             }
         }
+        out.addAll(causes)
         thread?.let(out::addAll)
+        if (logs.isNotEmpty()) {
+            out += "--- Process log before the crash ---"
+            out.addAll(logs)
+        }
         return out
     }
 
-    private fun signalLine(bytes: ByteArray): String {
+    private fun signalLines(bytes: ByteArray): List<String> {
         var number = 0L
         var name = ""
         var code = 0L
         var codeName = ""
+        var hasFaultAddress = false
+        var faultAddress = 0L
         each(bytes) { reader, field, wire ->
             when {
                 field == 1 && wire == Proto.VARINT -> number = reader.varint()
                 field == 2 && wire == Proto.BYTES -> name = reader.text()
                 field == 3 && wire == Proto.VARINT -> code = reader.varint()
                 field == 4 && wire == Proto.BYTES -> codeName = reader.text()
+                field == 8 && wire == Proto.VARINT -> hasFaultAddress = reader.varint() != 0L
+                field == 9 && wire == Proto.VARINT -> faultAddress = reader.varint()
                 else -> reader.skip(wire)
             }
         }
-        return "Signal $number ($name), code $code ($codeName)"
+        return listOfNotNull(
+            "Signal $number ($name), code $code ($codeName)",
+            if (hasFaultAddress) String.format(Locale.ROOT, "Fault address: 0x%x", faultAddress) else null
+        )
+    }
+
+    /** Android's own words, such as "null pointer dereference" or a use after free found by the memory checker. */
+    private fun causeLine(bytes: ByteArray): String? {
+        var text = ""
+        each(bytes) { reader, field, wire ->
+            if (field == 1 && wire == Proto.BYTES) text = reader.text() else reader.skip(wire)
+        }
+        return text.takeIf { it.isNotBlank() }?.let { "Cause: $it" }
+    }
+
+    /** The last [LOG_LINES_KEPT] lines of one log buffer, "10:22:33.123 W/Tag: message". */
+    private fun logLines(bytes: ByteArray): List<String> {
+        var name = ""
+        val kept = ArrayDeque<String>(LOG_LINES_KEPT)
+        each(bytes) { reader, field, wire ->
+            when {
+                field == 1 && wire == Proto.BYTES -> name = reader.text()
+                field == 2 && wire == Proto.BYTES -> reader.message()?.let { logLine(it) }?.let {
+                    if (kept.size == LOG_LINES_KEPT) kept.removeFirst()
+                    kept.addLast(it)
+                }
+                else -> reader.skip(wire)
+            }
+        }
+        val prefix = if (name.isBlank() || name == "main") "" else "[$name] "
+        return kept.map { prefix + it }
+    }
+
+    private fun logLine(bytes: ByteArray): String? {
+        var time = ""
+        var priority = 0L
+        var tag = ""
+        var message = ""
+        each(bytes) { reader, field, wire ->
+            when {
+                field == 1 && wire == Proto.BYTES -> time = reader.text()
+                field == 4 && wire == Proto.VARINT -> priority = reader.varint()
+                field == 5 && wire == Proto.BYTES -> tag = reader.text()
+                field == 6 && wire == Proto.BYTES -> message = reader.text()
+                else -> reader.skip(wire)
+            }
+        }
+        if (message.isBlank() && tag.isBlank()) return null
+        val clock = time.substringAfterLast(' ')
+        val text = message.replace('\n', ' ').trim().take(LOG_MESSAGE_MAX)
+        return "$clock ${PRIORITIES[priority] ?: '?'}/$tag: $text"
     }
 
     private fun threadLines(entry: ByteArray, tid: Long): List<String>? {
@@ -451,37 +634,46 @@ internal object TombstoneRecord {
         val lines = ArrayList<String>()
         var name = ""
         val frames = ArrayList<String>()
+        val notes = ArrayList<String>()
+        val buildIds = LinkedHashMap<String, String>()
         body?.let { thread ->
             each(thread) { reader, field, wire ->
                 when {
                     field == 2 && wire == Proto.BYTES -> name = reader.text()
                     field == 4 && wire == Proto.BYTES && frames.size < FRAMES_MAX ->
-                        reader.message()?.let { frames += frameLine(frames.size, it) }
+                        reader.message()?.let { frames += frameLine(frames.size, it, buildIds) }
+                    field == 7 && wire == Proto.BYTES -> reader.text().takeIf { it.isNotBlank() }?.let { notes += "Note: $it" }
                     else -> reader.skip(wire)
                 }
             }
         }
         lines += "Thread: $name"
+        lines += notes
         lines += frames
+        buildIds.entries.take(BUILD_IDS_MAX).forEach { lines += "Build id: ${it.key} ${it.value}" }
         return lines
     }
 
-    private fun frameLine(index: Int, bytes: ByteArray): String {
+    private fun frameLine(index: Int, bytes: ByteArray, buildIds: MutableMap<String, String>): String {
         var relPc = 0L
         var function = ""
         var offset = 0L
         var file = ""
+        var buildId = ""
         each(bytes) { reader, field, wire ->
             when {
                 field == 1 && wire == Proto.VARINT -> relPc = reader.varint()
                 field == 4 && wire == Proto.BYTES -> function = reader.text()
                 field == 5 && wire == Proto.VARINT -> offset = reader.varint()
                 field == 6 && wire == Proto.BYTES -> file = reader.text()
+                field == 8 && wire == Proto.BYTES -> buildId = reader.text()
                 else -> reader.skip(wire)
             }
         }
+        val library = file.substringAfterLast('/')
+        if (buildId.isNotBlank() && OWN_LIBRARY in file) buildIds.putIfAbsent(library, buildId)
         val named = if (function.isBlank()) "" else " ($function+$offset)"
-        return String.format(Locale.ROOT, "#%02d pc %016x  %s%s", index, relPc, file.substringAfterLast('/'), named)
+        return String.format(Locale.ROOT, "#%02d pc %016x  %s%s", index, relPc, library, named)
     }
 
     private inline fun each(bytes: ByteArray, onField: (Proto, Int, Int) -> Unit) {
@@ -574,6 +766,14 @@ internal object ExitFacts {
     private val SIGNALS = mapOf(
         4 to "SIGILL", 5 to "SIGTRAP", 6 to "SIGABRT", 7 to "SIGBUS", 8 to "SIGFPE", 9 to "SIGKILL", 11 to "SIGSEGV", 13 to "SIGPIPE"
     )
+
+    private val SUBREASON = Regex("""\bsubreason=(\d+)(?: \(([A-Z0-9_ ]+)\))?""")
+
+    fun subreasonLine(exitInfoText: String?): String? {
+        val match = exitInfoText?.let { SUBREASON.find(it) } ?: return null
+        val name = match.groupValues[2].takeIf { it.isNotBlank() }?.let { " ($it)" }.orEmpty()
+        return "Android exit subreason: ${match.groupValues[1]}$name"
+    }
 
     fun sizeLine(pssKb: Long, rssKb: Long): String? {
         if (pssKb <= 0L && rssKb <= 0L) return null

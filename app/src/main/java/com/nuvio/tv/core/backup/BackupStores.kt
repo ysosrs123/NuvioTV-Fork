@@ -2,6 +2,7 @@ package com.nuvio.tv.core.backup
 
 import android.content.Context
 import android.os.Build
+import android.provider.Settings
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
@@ -108,10 +109,14 @@ class BackupStores @Inject constructor(
         device = currentDevice(),
         profileNames = profileManager.profiles.value.map { it.name },
         parts = parts,
-        sections = sections
+        sections = sections,
+        boxId = currentBoxId()
     )
 
     val isSignedIn: Boolean get() = authManager.isAuthenticated
+
+    fun currentBoxId(): String? =
+        BackupBox.idOf(runCatching { Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID) }.getOrNull())
 
     fun currentDevice() = BackupDevice(Build.MANUFACTURER.orEmpty(), Build.MODEL.orEmpty(), Build.VERSION.SDK_INT)
 

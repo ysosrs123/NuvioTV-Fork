@@ -27,6 +27,7 @@ object ArcMainWatchdog {
     private const val MATCH_AFTER_MS = 10_000L
     private const val OTHERS_EVERY_MS = 4_000L
     private const val THREAD_NAME = "arc-main-watchdog"
+    private const val MB = 1024L * 1024L
 
     internal data class Stall(
         val startedAtMs: Long,
@@ -144,6 +145,7 @@ object ArcMainWatchdog {
     private fun watch(target: File, main: Handler, answer: Runnable) {
         while (true) {
             val askedAt = SystemClock.uptimeMillis()
+            val gcBefore = runCatching { ArcStuckWaits.Gc.read(Debug::getRuntimeStat) }.getOrNull()
             main.postAtFrontOfQueue(answer)
             var startedWallMs = 0L
             var log: List<String> = emptyList()
@@ -166,8 +168,18 @@ object ArcMainWatchdog {
                     others = runCatching { otherThreads(mainThread) }.getOrDefault(emptyList())
                     othersAtMs = stuckMs
                 }
+                val gcLine = runCatching {
+                    val runtime = Runtime.getRuntime()
+                    ArcStuckWaits.gcLine(
+                        gcBefore,
+                        ArcStuckWaits.Gc.read(Debug::getRuntimeStat),
+                        (runtime.totalMemory() - runtime.freeMemory()) / MB,
+                        runtime.maxMemory() / MB
+                    )
+                }.getOrNull()
                 val threads = buildList {
                     add(ArcStuckWaits.mainLine(state, stack))
+                    gcLine?.let { add(it) }
                     if (others.isNotEmpty()) {
                         add(ArcStuckWaits.HEADER)
                         addAll(others)

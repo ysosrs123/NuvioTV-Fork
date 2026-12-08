@@ -508,7 +508,7 @@ private fun PartyCard(
         modifier = modifier
             .clip(shape)
             .then(
-                if (glass) Modifier.nuvioGlass(GlassRole.PANEL, shape = shape)
+                if (glass) Modifier.nuvioGlass(GlassRole.PANEL, shape = shape, stoneCard = true)
                 else Modifier.background(NuvioTheme.colors.BackgroundCard.copy(alpha = 0.72f))
             )
             .padding(padding),

@@ -6,11 +6,18 @@
     <string name="v2_intro_sound_title">Intro sound</string>
     <string name="v2_intro_sound_subtitle">Play the intro with its sound, in surround where your system supports it</string>
     <string name="v2_experience_subtitle">Choose the interface for this device</string>
-    <string name="v2_experience_v2" translatable="false">Nuvio V2</string>
-    <string name="v2_experience_original" translatable="false">Original Nuvio</string>
+    <string name="v2_experience_v2" translatable="false">Arc</string>
+    <string name="v2_experience_original" translatable="false">Nuvio Original</string>
     <string name="v2_visual_style_title">Visual style</string>
     <string name="v2_style_cinematic" translatable="false">Cinematic Glass</string>
     <string name="v2_style_dark" translatable="false">Pure Liquid Dark</string>
+    <string name="v2_style_black" translatable="false">Pure Black</string>
+    <string name="v2_style_obsidian" translatable="false">Obsidian</string>
+    <string name="v2_obsidian_texture_title">Stone texture</string>
+    <string name="v2_obsidian_texture_subtitle">Faint stone bands in the black glass</string>
+    <string name="v2_cut_edges_title">Cut edges</string>
+    <string name="v2_cut_edges_subtitle">A fine lit edge on menus and pop-ups</string>
+    <string name="original_obsidian_subtitle">Pop-ups in black glass with a fine cut edge</string>
     <string name="v2_scale_resolved">Applied scale: %1$d%%</string>
     <string name="v2_scale_automatic">Automatic</string>
     <string name="v2_scale_manual">Manual</string>

@@ -33,6 +33,10 @@ data class PlaybackIssueDisplayDto(
     @Json(name = "width") val width: Int?,
     @Json(name = "height") val height: Int?,
     @Json(name = "refreshRatesAtThisSize") val refreshRatesAtThisSize: List<Float> = emptyList(),
+    /** Every mode the box offers, "WxH 23.976Hz", the active one ending in "*"; at most 40. */
+    @Json(name = "allModes") val allModes: List<String> = emptyList(),
+    /** How many modes Android listed, not capped. */
+    @Json(name = "modeCount") val modeCount: Int? = null,
     @Json(name = "hdrTypes") val hdrTypes: List<String> = emptyList(),
     @Json(name = "systemMatchFrameRate") val systemMatchFrameRate: String = "unknown",
     @Json(name = "arcFrameRateMatching") val arcFrameRateMatching: String? = null,
@@ -178,7 +182,8 @@ data class PlaybackIssueAppDto(
     @Json(name = "applicationId") val applicationId: String,
     @Json(name = "versionName") val versionName: String,
     @Json(name = "versionCode") val versionCode: Long,
-    @Json(name = "debugBuild") val debugBuild: Boolean
+    @Json(name = "debugBuild") val debugBuild: Boolean,
+    @Json(name = "commit") val commit: String? = null
 )
 
 @JsonClass(generateAdapter = true)
@@ -189,7 +194,12 @@ data class PlaybackIssueDeviceDto(
     @Json(name = "product") val product: String,
     @Json(name = "androidRelease") val androidRelease: String,
     @Json(name = "sdkInt") val sdkInt: Int,
-    @Json(name = "supportedAbis") val supportedAbis: List<String>
+    @Json(name = "supportedAbis") val supportedAbis: List<String>,
+    @Json(name = "fingerprint") val fingerprint: String? = null,
+    @Json(name = "incremental") val incremental: String? = null,
+    @Json(name = "securityPatch") val securityPatch: String? = null,
+    @Json(name = "kernelRelease") val kernelRelease: String? = null,
+    @Json(name = "kernelBuild") val kernelBuild: List<String>? = null
 )
 
 @JsonClass(generateAdapter = true)
@@ -346,6 +356,8 @@ data class PlaybackIssuePlaybackSettingsDto(
     @Json(name = "secondaryPreferredSubtitleLanguage") val secondaryPreferredSubtitleLanguage: String?,
     @Json(name = "tertiaryPreferredSubtitleLanguage") val tertiaryPreferredSubtitleLanguage: String? = null,
     @Json(name = "useForcedSubtitles") val useForcedSubtitles: Boolean,
+    @Json(name = "preferSdhSubtitles") val preferSdhSubtitles: Boolean = false,
+    @Json(name = "stripSdhEffective") val stripSdhEffective: Boolean = false,
     @Json(name = "showOnlyPreferredSubtitleLanguages") val showOnlyPreferredSubtitleLanguages: Boolean,
     @Json(name = "useLibass") val useLibass: Boolean,
     @Json(name = "activePlayerUsesLibass") val activePlayerUsesLibass: Boolean,

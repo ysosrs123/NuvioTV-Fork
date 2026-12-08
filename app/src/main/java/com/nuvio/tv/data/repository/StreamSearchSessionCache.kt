@@ -103,6 +103,18 @@ internal class StreamSearchSessionCache(
             ?: ordered.firstNotNullOfOrNull { snapshotData(it.value) }
     }
 
+    /** Drops finished searches past their reuse limit, as the next search would; skipped while one is starting. */
+    fun dropExpired(): Int {
+        if (!mutex.tryLock()) return 0
+        try {
+            val before = sessions.size
+            removeExpiredLocked()
+            return before - sessions.size
+        } finally {
+            mutex.unlock()
+        }
+    }
+
     /** Cancels every search started in [searchMode]; nothing they found so far is kept for reuse. */
     suspend fun cancelSearchMode(searchMode: String) = mutex.withLock {
         val iterator = sessions.entries.iterator()

@@ -156,6 +156,23 @@ class StreamSearchSessionCacheTest {
         assertEquals(1, producers.get())
     }
 
+    @Test
+    fun `finished searches past their reuse limit are dropped on request, fresh ones stay`() = runTest {
+        var clock = 0L
+        val cache = StreamSearchSessionCache(scope = backgroundScope, nowMs = { clock }, completedTtlMs = 15 * 60_000L)
+        val key = mediaKey(searchMode = "", priorityBingeGroup = "")
+        cache.observe(key, forceRefresh = false) {
+            flow { emit(NetworkResult.Success(listOf(AddonStreams("Example", null, emptyList())))) }
+        }.collect { }
+        testScheduler.advanceUntilIdle()
+        clock = 15 * 60_000L - 1
+        assertEquals(0, cache.dropExpired())
+        assertEquals("Example", cache.peek(key)?.single()?.addonName)
+        clock = 15 * 60_000L
+        assertEquals(1, cache.dropExpired())
+        assertNull(cache.peek(key))
+    }
+
     private fun mediaKey(searchMode: String, priorityBingeGroup: String) = StreamSearchRequestKey(
         profileId = 1,
         type = "series",

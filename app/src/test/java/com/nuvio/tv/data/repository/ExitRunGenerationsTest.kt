@@ -90,4 +90,19 @@ class ExitRunGenerationsTest {
             line
         )
     }
+
+    @Test fun `the native memory line says whether the speech model is held`() {
+        val items = NativeMemoryItems.Items(
+            rangeHeldBytes = 0L, rangePieces = 0L, rangeIdleBytes = 0L, bufferBytes = null,
+            pictureBytes = 0L, libassPlayers = 0, pluginRuntime = false,
+            loaderThreads = 0, dispatcherWorkers = 2, playbackThreads = 1, rangeWorkers = 0, openFiles = 90,
+            speechModel = "kept"
+        )
+        assertEquals(
+            "Native memory items: range pieces 0 MB (0), range pool 0 MB, player buffer none, pictures 0 MB, libass 0, " +
+                "speech model kept, plugin runtime off, loader threads 0, dispatcher workers 2, playback threads 1, " +
+                "range workers 0, open files 90",
+            NativeMemoryItems.format(items)
+        )
+    }
 }

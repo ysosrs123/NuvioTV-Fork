@@ -22,6 +22,18 @@ fun v2Palette(accent: ThemeColorPalette, appearance: V2AppearancePreferences, th
         playerOverlay = Color(0xE6000000),
         focusBackground = accent.secondary.copy(alpha = 0.12f)
     )
+    if (appearance.visualStyle == VisualStyle.OBSIDIAN) return palette.copy(
+        background = Color.Black, backgroundElevated = ObsidianBody,
+        backgroundCard = Color(0xFF0E0E10), surface = ObsidianBody,
+        surfaceVariant = Color(0xFF1A1A1D), panel = ObsidianBody,
+        field = Color(0xFF141416), menu = ObsidianBody, modal = ObsidianBody
+    )
+    if (appearance.visualStyle == VisualStyle.PURE_BLACK) return palette.copy(
+        background = Color.Black, backgroundElevated = Color.Black,
+        backgroundCard = Color(0xFF0E0E0E), surface = Color.Black,
+        surfaceVariant = Color(0xFF1A1A1A), panel = Color.Black,
+        field = Color(0xFF141414), menu = Color.Black, modal = Color.Black
+    )
     // Clear Glass keeps its backing neutrals achromatic; no blue/grey focus fill.
     return if (theme == com.nuvio.tv.domain.model.AppTheme.GLASS && cinematic) palette.copy(
         background = Color(0xFF090909), backgroundElevated = Color(0xFF141414),
@@ -31,3 +43,6 @@ fun v2Palette(accent: ThemeColorPalette, appearance: V2AppearancePreferences, th
         focusBackground = Color.Black.copy(alpha = .04f)
     ) else palette
 }
+
+/** Obsidian's glass body: black with the faintest warmth, so the cut edge and the stone read against it. */
+val ObsidianBody = Color(0xFF050506)

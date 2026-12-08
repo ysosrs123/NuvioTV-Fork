@@ -94,6 +94,7 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.domain.model.PersonDetail
+import com.nuvio.tv.core.tmdb.newestFirstObscureLast
 import com.nuvio.tv.ui.components.GridContentCard
 import com.nuvio.tv.ui.components.PosterCardStyle
 import com.nuvio.tv.ui.components.rememberPosterCardStyle
@@ -198,13 +199,13 @@ private fun CastDetailContent(
     val allCredits = remember(person.movieCredits, person.tvCredits) {
         (person.movieCredits + person.tvCredits)
             .distinctBy { it.id }
-            .sortedByDescending { releaseYearSortKey(it.releaseInfo) }
+            .newestFirstObscureLast()
     }
     val movieCredits = remember(person.movieCredits) {
-        person.movieCredits.sortedByDescending { releaseYearSortKey(it.releaseInfo) }
+        person.movieCredits.newestFirstObscureLast()
     }
     val seriesCredits = remember(person.tvCredits) {
-        person.tvCredits.sortedByDescending { releaseYearSortKey(it.releaseInfo) }
+        person.tvCredits.newestFirstObscureLast()
     }
     val showFilmographyFilter = movieCredits.isNotEmpty() && seriesCredits.isNotEmpty()
     var filmographyFilter by rememberSaveable(person.tmdbId) { mutableStateOf(FilmographyFilter.ALL) }
@@ -341,13 +342,6 @@ private fun CastDetailContent(
     }
 }
 
-private fun releaseYearSortKey(releaseInfo: String?): Int {
-    return releaseInfo
-        ?.trim()
-        ?.take(4)
-        ?.toIntOrNull()
-        ?: 0
-}
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable

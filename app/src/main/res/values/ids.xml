@@ -8,4 +8,6 @@
     <item name="player_view_subtitle_style_tag" type="id" />
     <item name="player_view_subtitle_metrics_callback_tag" type="id" />
     <item name="player_view_sidecar_generation_tag" type="id" />
+    <item name="subtitle_view_bottom_fraction_tag" type="id" />
+    <item name="ai_second_subtitle_view" type="id" />
 </resources>

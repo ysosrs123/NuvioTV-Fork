@@ -134,6 +134,12 @@ object StreamPrefetchCache {
         return entry.streams
     }
 
+    /** Drops completed lists past their age limit, which a read would drop anyway; returns how many went. */
+    fun dropStale(): Int = synchronized(lock) {
+        val now = SystemClock.elapsedRealtime()
+        com.nuvio.tv.core.player.PausedCacheRelease.dropOlderThan(completed, now, TTL_MS) { it.atMs }
+    }
+
     /** Caller must hold [lock]. */
     private fun putLocked(
         key: String,

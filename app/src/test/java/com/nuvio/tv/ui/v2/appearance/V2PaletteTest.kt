@@ -39,4 +39,41 @@ class V2PaletteTest {
         assertNotEquals(cinema.modal, dark.modal)
         assertEquals(cinema.secondary, dark.secondary)
     }
+
+    @Test
+    fun `pure black keeps the accent and turns page, panels and pop-ups black`() {
+        val black = androidx.compose.ui.graphics.Color.Black
+        for (theme in AppTheme.entries) {
+            val accent = ThemeColors.getColorPalette(theme)
+            val result = v2Palette(accent, V2AppearancePreferences(visualStyle = VisualStyle.PURE_BLACK), theme)
+            assertEquals(black, result.background)
+            assertEquals(black, result.surface)
+            assertEquals(black, result.panel)
+            assertEquals(black, result.menu)
+            assertEquals(black, result.modal)
+            assertNotEquals(black, result.backgroundCard)
+            assertEquals(accent.secondary, result.secondary)
+            assertEquals(accent.focusRing, result.focusRing)
+        }
+    }
+
+    @Test
+    fun `obsidian keeps the accent, a black page and its own black glass`() {
+        for (theme in AppTheme.entries) {
+            val accent = ThemeColors.getColorPalette(theme)
+            val result = v2Palette(accent, V2AppearancePreferences(visualStyle = VisualStyle.OBSIDIAN), theme)
+            assertEquals(androidx.compose.ui.graphics.Color.Black, result.background)
+            assertEquals(ObsidianBody, result.modal)
+            assertEquals(ObsidianBody, result.menu)
+            assertEquals(accent.secondary, result.secondary)
+        }
+    }
+
+    @Test
+    fun `only cinematic glass is a glass style`() {
+        assertEquals(false, VisualStyle.CINEMATIC_GLASS.isSolidDark)
+        assertEquals(true, VisualStyle.PURE_LIQUID_DARK.isSolidDark)
+        assertEquals(true, VisualStyle.PURE_BLACK.isSolidDark)
+        assertEquals(true, VisualStyle.OBSIDIAN.isSolidDark)
+    }
 }

@@ -87,6 +87,11 @@ class CatalogRepositoryImpl @Inject constructor(
 
         private fun cacheFor(extraArgs: Map<String, String>): MutableMap<String, CacheEntry> =
             if (extraArgs.containsKey("search")) searchCache else catalogCache
+
+        /** Drops rows past the freshness limit, which a read would fetch again anyway; returns how many went. */
+        internal fun dropStaleRows(nowMs: Long = System.currentTimeMillis()): Int =
+            com.nuvio.tv.core.player.PausedCacheRelease.dropOlderThan(catalogCache, nowMs, CATALOG_CACHE_TTL_MS) { it.storedAtMs } +
+                com.nuvio.tv.core.player.PausedCacheRelease.dropOlderThan(searchCache, nowMs, CATALOG_CACHE_TTL_MS) { it.storedAtMs }
     }
 
     private val moshi: Moshi = Moshi.Builder().build()

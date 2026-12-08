@@ -42,6 +42,10 @@ object V2AppearancePreferenceStore {
     private val intro = booleanPreferencesKey("intro_animation_enabled")
     private val introSound = booleanPreferencesKey("intro_sound_enabled")
     private val pickerPosters = booleanPreferencesKey("profile_picker_posters")
+    private val obsidianTexture = booleanPreferencesKey("obsidian_texture")
+    private val obsidianEdge = booleanPreferencesKey("obsidian_edge")
+    private val cutEdges = booleanPreferencesKey("cut_edges")
+    private val originalObsidian = booleanPreferencesKey("original_obsidian")
 
     private val glassPreset = stringPreferencesKey("glass_preset")
     private val transparency = intPreferencesKey("glass_transparency_percent")
@@ -63,7 +67,11 @@ object V2AppearancePreferenceStore {
             glassPreset = preset,
             glassTransparencyPercent = (p[transparency] ?: preset.transparencyPercent).coerceIn(0, 100),
             glassBlurStrengthPercent = (p[blurStrength] ?: preset.blurStrengthPercent).coerceIn(0, 100),
-            profilePickerPosters = p[pickerPosters] ?: true
+            profilePickerPosters = p[pickerPosters] ?: true,
+            obsidianTexture = p[obsidianTexture] ?: true,
+            obsidianEdge = p[obsidianEdge] ?: true,
+            cutEdges = p[cutEdges],
+            originalObsidian = p[originalObsidian] ?: false
         )
     }
 
@@ -92,6 +100,10 @@ object V2AppearancePreferenceStore {
         p[transparency] = next.glassTransparencyPercent.coerceIn(0, 100)
         p[blurStrength] = next.glassBlurStrengthPercent.coerceIn(0, 100)
         p[pickerPosters] = next.profilePickerPosters
+        p[obsidianTexture] = next.obsidianTexture
+        p[obsidianEdge] = next.obsidianEdge
+        next.cutEdges?.let { p[cutEdges] = it } ?: p.remove(cutEdges)
+        p[originalObsidian] = next.originalObsidian
     }
 }
 

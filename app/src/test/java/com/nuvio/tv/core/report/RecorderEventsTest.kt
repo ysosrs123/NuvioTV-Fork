@@ -33,7 +33,7 @@ class RecorderEventsTest {
         assertEquals(labels.size, labels.toSet().size)
         listOf(
             "mark", "dropped_frames", "skipped_frames", "audio_clock_jump", "filler", "rebuffer", "tunnel",
-            "audio_path", "hdmi", "audio_delay", "surround_format"
+            "audio_path", "hdmi", "audio_delay", "surround_format", "hdmi_tx"
         ).forEach { assertTrue(it, it in labels) }
     }
 

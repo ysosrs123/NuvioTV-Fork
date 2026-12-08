@@ -1,7 +1,12 @@
 package com.nuvio.tv.domain.model
 
 enum class InterfaceExperience { ORIGINAL_NUVIO, NUVIO_V2 }
-enum class VisualStyle { CINEMATIC_GLASS, PURE_LIQUID_DARK }
+enum class VisualStyle {
+    CINEMATIC_GLASS, PURE_LIQUID_DARK, PURE_BLACK, OBSIDIAN;
+
+    /** The solid styles: no live blur or glass effects, only opaque surfaces. */
+    val isSolidDark: Boolean get() = this != CINEMATIC_GLASS
+}
 enum class NavigationStyle { FLOATING_SIDEBAR, TOP_NAVIGATION, MINIMAL }
 enum class FocusStyle { GLASS_LIFT, CINEMATIC_FOCUS }
 enum class AccentMode { FIXED_THEME, ADAPTIVE_ARTWORK }
@@ -33,7 +38,15 @@ data class V2AppearancePreferences(
     val glassPreset: GlassPreset = GlassPreset.BALANCED,
     val glassTransparencyPercent: Int = glassPreset.transparencyPercent,
     val glassBlurStrengthPercent: Int = glassPreset.blurStrengthPercent,
-    val profilePickerPosters: Boolean = true
+    val profilePickerPosters: Boolean = true,
+    /** Faint stone bands in Obsidian's black glass. */
+    val obsidianTexture: Boolean = true,
+    /** Obsidian's cut edge; off gives the plain 1 dp line, for boxes where the edge costs too much. */
+    val obsidianEdge: Boolean = true,
+    /** Obsidian's cut edge on Cinematic Glass and Pure Liquid Dark menus and pop-ups; null follows the quality level. */
+    val cutEdges: Boolean? = null,
+    /** Nuvio Original: pop-ups in Obsidian's black glass. */
+    val originalObsidian: Boolean = false
 ) {
     fun withGlassPreset(preset: GlassPreset) = copy(
         glassPreset = preset,

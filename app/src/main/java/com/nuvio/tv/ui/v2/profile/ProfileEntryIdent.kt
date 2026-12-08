@@ -345,7 +345,9 @@ fun ProfileEntryIdent(
         if (failed) {
             BrandWordmark(Modifier.height(72.dp), contentDescription = description)
         } else {
-            key(palette) {
+            val stone = com.nuvio.tv.ui.brand.ObsidianMark.stoneFor(
+                com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current?.visualStyle, palette)
+            key(palette, stone) {
                 AndroidView(
                     modifier = Modifier.fillMaxSize(),
                     factory = { context ->
@@ -359,7 +361,8 @@ fun ProfileEntryIdent(
                             onFirstFrame = { if (surface === view) startGate.firstFrame() },
                             handoff = handoff,
                             mayStart = { startGate.isOpen },
-                            lessFlashing = { calmNow }
+                            lessFlashing = { calmNow },
+                            stone = stone
                         )
                         view.also { it.contentDescription = description; surface = it }
                     },

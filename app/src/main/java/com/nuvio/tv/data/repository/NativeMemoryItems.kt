@@ -29,7 +29,8 @@ internal object NativeMemoryItems {
         val openFiles: Int?,
         val mpvCache: com.nuvio.tv.core.player.BufferSizing.MpvCache? = null,
         val torrentMemoryUsedBytes: Long? = null,
-        val torrentMemoryCapacityBytes: Long? = null
+        val torrentMemoryCapacityBytes: Long? = null,
+        val speechModel: String? = null
     )
 
     fun line(context: Context, threadNames: List<String>): String {
@@ -51,7 +52,10 @@ internal object NativeMemoryItems {
                 openFiles = runCatching { OpenFilesGuard.count() }.getOrNull()?.takeIf { it > 0 },
                 mpvCache = runCatching { com.nuvio.tv.core.player.PlaybackMemoryFacts.mpvCache() }.getOrNull(),
                 torrentMemoryUsedBytes = torrent?.first,
-                torrentMemoryCapacityBytes = torrent?.second
+                torrentMemoryCapacityBytes = torrent?.second,
+                speechModel = runCatching {
+                    com.nuvio.tv.ui.screens.player.audiosync.asr.SharedRecognizer.reportState()
+                }.getOrNull()
             )
         )
     }
@@ -68,6 +72,7 @@ internal object NativeMemoryItems {
         }
         add("pictures ${mb(items.pictureBytes)} MB")
         add("libass ${items.libassPlayers ?: "?"}")
+        items.speechModel?.let { add("speech model $it") }
         add("plugin runtime ${when (items.pluginRuntime) { true -> "on"; false -> "off"; null -> "?" }}")
         add("loader threads ${items.loaderThreads}")
         add("dispatcher workers ${items.dispatcherWorkers}")

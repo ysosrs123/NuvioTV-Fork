@@ -35,7 +35,7 @@ fun deviceUiDiagnosticReport(
     context: Context,
     view: View,
     scalePercent: Int,
-    scaleReason: String = "Original Nuvio"
+    scaleReason: String = "Nuvio Original"
 ): String {
     val canvas = readUiCanvasSnapshot(context, view)
     val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager

@@ -25,7 +25,7 @@
     <string name="scout_row_mixes_sub">Your saved mixes and the holiday mix in season</string>
     <string name="scout_ratings_enabled">Rate titles</string>
     <string name="scout_ratings_enabled_sub">Shows the Rate button, the thumbs in the long-press menu and the question after a film</string>
-    <string name="scout_ratings_off_note">Hides the Rate button, the thumbs in the menu and the question after a film. Your ratings still count.</string>
+    <string name="scout_ratings_off_note">Hides the thumbs Rate button, the thumbs in the menu and the question after a film. Your ratings still count.</string>
     <string name="scout_ask_enabled">Ask how it was after a film</string>
     <string name="scout_ask_enabled_sub">Not for me, like or love when you leave the player</string>
     <string name="scout_send_ratings">Send my ratings to trackers</string>

@@ -65,6 +65,49 @@ class ReportDisplayFactsTest {
         assertTrue(json, json.contains("\"cadence\":\"3:2 pulldown (23.976p on 60 Hz)\""))
     }
 
+    @Test fun `all modes are listed largest first with the active one marked`() {
+        val modes = listOf(
+            DisplayModeFact(1, 1920, 1080, 50f),
+            DisplayModeFact(2, 1280, 720, 60f),
+            DisplayModeFact(3, 3840, 2160, 23.976025f),
+            DisplayModeFact(4, 1920, 1080, 60f),
+            DisplayModeFact(5, 3840, 2160, 24f),
+            DisplayModeFact(6, 1920, 1080, 59.94006f)
+        )
+        assertEquals(
+            listOf(
+                "3840x2160 23.976Hz", "3840x2160 24Hz", "1920x1080 50Hz*", "1920x1080 59.94Hz", "1920x1080 60Hz", "1280x720 60Hz"
+            ),
+            displayModeLabels(modes, activeModeId = 1)
+        )
+    }
+
+    @Test fun `duplicate modes collapse and an unknown active id marks nothing`() {
+        val modes = listOf(DisplayModeFact(1, 1920, 1080, 50f), DisplayModeFact(2, 1920, 1080, 50f))
+        assertEquals(listOf("1920x1080 50Hz*"), displayModeLabels(modes, activeModeId = 2))
+        assertEquals(listOf("1920x1080 50Hz"), displayModeLabels(modes, activeModeId = null))
+        assertEquals(emptyList<String>(), displayModeLabels(emptyList(), activeModeId = 1))
+    }
+
+    @Test fun `the list is capped and still carries the active mode`() {
+        val modes = (1..60).map { DisplayModeFact(it, 3840 - it * 16, 2160, 60f) } + DisplayModeFact(99, 640, 480, 50f)
+        val labels = displayModeLabels(modes, activeModeId = 99)
+        assertEquals(REPORT_DISPLAY_MODE_LIMIT, labels.size)
+        assertEquals("640x480 50Hz*", labels.last())
+        assertEquals("3824x2160 60Hz", labels.first())
+        assertEquals(REPORT_DISPLAY_MODE_LIMIT, displayModeLabels(modes, activeModeId = 1).size)
+        assertEquals(3, displayModeLabels(modes, activeModeId = 1, limit = 3).size)
+    }
+
+    @Test fun `all modes reach the display json`() {
+        val dto = PlaybackIssueDisplayDto(
+            modeId = 1, refreshHz = 50f, width = 1920, height = 1080, refreshRatesAtThisSize = listOf(50f),
+            allModes = listOf("3840x2160 24Hz", "1920x1080 50Hz*"), modeCount = 2
+        )
+        val json = Moshi.Builder().build().adapter(PlaybackIssueDisplayDto::class.java).toJson(dto)
+        assertTrue(json, json.contains("\"refreshRatesAtThisSize\":[50.0],\"allModes\":[\"3840x2160 24Hz\",\"1920x1080 50Hz*\"],\"modeCount\":2"))
+    }
+
     private fun request(result: String = AfrRequest.REACHED) = AfrRequest(
         modeId = 5, refreshHz = 23.976f, width = 3840, height = 2160, videoFps = 23.976025f, fromModeId = 1, result = result
     )

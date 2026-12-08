@@ -41,7 +41,7 @@
     <string name="backup_phone_save_instruction">Scan with a phone on the same Wi-Fi, or open the address on a computer. Then press Download and keep the file somewhere safe.</string>
     <string name="backup_phone_restore_instruction">Scan with a phone on the same Wi-Fi, or open the address on a computer. Then choose your backup file. Arc carries on here when it arrives.</string>
     <string name="backup_choose_title">Choose a backup</string>
-    <string name="backup_choose_none">Arc cannot see any backups on this box. After a reinstall, send one from your phone instead.</string>
+    <string name="backup_choose_none">Arc can only see backups this installation saved on this box. A file copied from another box, or saved before a reinstall, may not show. Send it from your phone or computer instead.</string>
     <string name="backup_restore_title">What to restore</string>
     <string name="backup_restore_from">Backup from %1$s. Made on: %2$s</string>
     <string name="backup_restore_note">Restoring replaces these settings on this box, then Arc restarts. When you are signed in, your Nuvio account then sends its synced settings to your other devices.</string>
@@ -81,4 +81,5 @@
     <string name="backup_web_sent">Sent. Carry on on the TV.</string>
     <string name="backup_web_not_backup">That file is not an Arc backup.</string>
     <string name="backup_web_failed">The file could not be sent. Try again.</string>
+    <string name="backup_trakt_sign_in_again">Your Trakt sign-in stays on the box this backup came from. Sign in to Trakt here in Settings > Tracking.</string>
 </resources>

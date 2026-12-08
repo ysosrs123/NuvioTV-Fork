@@ -27,4 +27,8 @@ interface TvMazeApi {
 
     @GET("seasons/{id}/episodes")
     suspend fun getSeasonEpisodes(@Path("id") seasonId: Int): Response<List<TvMazeEpisodeDto>>
+
+    /** Every show changed in the period ("day" or "week"): show id to the time of its last change, in seconds. */
+    @GET("updates/shows")
+    suspend fun getShowUpdates(@Query("since") since: String): Response<Map<String, Long>>
 }

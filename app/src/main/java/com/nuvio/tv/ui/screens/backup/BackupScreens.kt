@@ -200,7 +200,7 @@ internal fun BackupFlow(state: BackupUiState, viewModel: BackupViewModel) {
         ) {
             val first = remember { FocusRequester() }
             Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
+                modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 if (dialog.items.isEmpty()) {
@@ -306,7 +306,7 @@ private fun RestoreDialog(document: BackupDocument, viewModel: BackupViewModel) 
         width = 620.dp
     ) {
         Column(
-            modifier = Modifier.verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
+            modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             val focusSectionFirst = available.none { it != BackupPart.DEVICE }

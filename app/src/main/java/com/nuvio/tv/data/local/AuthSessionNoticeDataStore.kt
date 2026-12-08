@@ -24,7 +24,11 @@ internal fun isKeptDataOfAnotherAccount(keptOwner: String?, userId: String): Boo
 
 enum class StartupAuthNotice {
     NUVIO,
-    TRAKT
+    TRAKT,
+    TRAKT_RESTORED;
+
+    /** How long Home shows the notice; the restore one asks the viewer to do something, so it stays longer. */
+    val shownForMs: Long get() = if (this == TRAKT_RESTORED) 8_000L else 3_200L
 }
 
 @Singleton
@@ -40,11 +44,13 @@ class AuthSessionNoticeDataStore @Inject constructor(
     private val hadTraktAuthKey = booleanPreferencesKey("had_trakt_auth")
     private val traktExplicitLogoutKey = booleanPreferencesKey("trakt_explicit_logout")
     private val pendingTraktNoticeKey = booleanPreferencesKey("pending_trakt_notice")
+    private val pendingTraktRestoredNoticeKey = booleanPreferencesKey("pending_trakt_restored_notice")
 
     val pendingNotice: Flow<StartupAuthNotice?> = context.authSessionNoticeDataStore.data.map { preferences ->
         when {
             preferences[pendingNuvioNoticeKey] == true -> StartupAuthNotice.NUVIO
             preferences[pendingTraktNoticeKey] == true -> StartupAuthNotice.TRAKT
+            preferences[pendingTraktRestoredNoticeKey] == true -> StartupAuthNotice.TRAKT_RESTORED
             else -> null
         }
     }
@@ -134,11 +140,19 @@ class AuthSessionNoticeDataStore @Inject constructor(
         }
     }
 
+    /** A backup from another box was restored without its Trakt sign-in. */
+    suspend fun markTraktLeftOutOnRestore() {
+        context.authSessionNoticeDataStore.edit { preferences ->
+            preferences[pendingTraktRestoredNoticeKey] = true
+        }
+    }
+
     suspend fun consumeNotice(notice: StartupAuthNotice) {
         context.authSessionNoticeDataStore.edit { preferences ->
             when (notice) {
                 StartupAuthNotice.NUVIO -> preferences[pendingNuvioNoticeKey] = false
                 StartupAuthNotice.TRAKT -> preferences[pendingTraktNoticeKey] = false
+                StartupAuthNotice.TRAKT_RESTORED -> preferences[pendingTraktRestoredNoticeKey] = false
             }
         }
     }

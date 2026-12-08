@@ -99,5 +99,6 @@ class RecorderMeasuresReportTest {
         assertEquals("false", facts["allow25And30Hz"])
         assertEquals("auto", facts["delayAfterRateChangeS"])
         assertEquals("false", facts["resolutionMatching"])
+        assertEquals("false", facts["otherResolutionIfNeeded"])
     }
 }

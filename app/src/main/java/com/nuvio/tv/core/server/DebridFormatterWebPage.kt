@@ -332,6 +332,10 @@ object DebridFormatterWebPage {
         <input id="maxPerQuality" type="number" min="0" max="100" inputmode="numeric">
       </div>
       <div class="field">
+        <label for="maxPerResolutionQuality">${s(R.string.web_debrid_per_resolution_quality, "Per Resolution and Quality").html()}</label>
+        <input id="maxPerResolutionQuality" type="number" min="0" max="100" inputmode="numeric">
+      </div>
+      <div class="field">
         <label for="sizeMinGb">${s(R.string.web_debrid_min_size_gb, "Min Size GB").html()}</label>
         <input id="sizeMinGb" type="number" min="0" max="100" inputmode="numeric">
       </div>
@@ -458,6 +462,7 @@ function collectPreferences(){
     maxResults:numberValue('maxResults'),
     maxPerResolution:numberValue('maxPerResolution'),
     maxPerQuality:numberValue('maxPerQuality'),
+    maxPerResolutionQuality:numberValue('maxPerResolutionQuality'),
     sizeMinGb:numberValue('sizeMinGb'),
     sizeMaxGb:numberValue('sizeMaxGb'),
     sortCriteria:sortCriteriaForPreset(document.getElementById('sortPreset').value),
@@ -469,7 +474,7 @@ function collectPreferences(){
 }
 function applyPreferences(prefs){
   const p=prefs||{};
-  ['maxResults','maxPerResolution','maxPerQuality','sizeMinGb','sizeMaxGb'].forEach(id=>{document.getElementById(id).value=p[id]||0;});
+  ['maxResults','maxPerResolution','maxPerQuality','maxPerResolutionQuality','sizeMinGb','sizeMaxGb'].forEach(id=>{document.getElementById(id).value=p[id]||0;});
   document.getElementById('sortPreset').value=presetForSortCriteria(p.sortCriteria);
   groups.forEach(([id])=>setChecks(id,p[id]));
   document.getElementById('requiredReleaseGroups').value=(p.requiredReleaseGroups||[]).join('\\n');

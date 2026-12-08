@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_titles_as_text">Titles as text</string>
+    <string name="layout_titles_as_text_sub">Show titles as plain text instead of their logo artwork on Home, details pages, Scout and in the player.</string>
+    <string name="layout_title_text_size">Title size</string>
+    <string name="layout_title_text_size_sub">How big titles shown as text are.</string>
+    <string name="layout_title_text_size_standard">Standard</string>
+    <string name="layout_title_text_size_large">Large</string>
+    <string name="layout_title_text_size_extra_large">Extra large</string>
+</resources>

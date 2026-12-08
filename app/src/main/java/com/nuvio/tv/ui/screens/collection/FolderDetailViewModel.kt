@@ -590,7 +590,8 @@ class FolderDetailViewModel @Inject constructor(
                         localeTag = com.nuvio.tv.LocaleCache.localeTag
                     ),
                     cache = modernCarouselRowBuildCache,
-                    context = appContext
+                    context = appContext,
+                    rowTitleLimit = null
                 )
                 _uiState.update { s ->
                     val homeState = HomeUiState(

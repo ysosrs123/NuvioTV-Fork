@@ -21,7 +21,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import com.nuvio.tv.core.atmosphere.ActiveAtmosphere
 import com.nuvio.tv.core.atmosphere.motion.AtmosMotions
-import com.nuvio.tv.domain.model.VisualStyle
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
 import com.nuvio.tv.ui.v2.appearance.v2StaticBackdrop
@@ -69,7 +68,7 @@ fun V2ProfileBackdrop(focusedColor: Color, profileId: Int?, snapshotVersion: Int
         settledColor = focusedColor
     }
     val color = animateColorAsState(settledColor, tween(V2Motion.BackdropCrossfadeMs), label = "profileAmbience")
-    val pureDark = LocalV2Appearance.current?.visualStyle == VisualStyle.PURE_LIQUID_DARK
+    val pureDark = LocalV2Appearance.current?.visualStyle?.isSolidDark == true
     val pictureFilter = if (pickerAtmosphere() != null) {
         val grade = rememberUpdatedState(rememberAtmosphereGrade())
         remember(grade) { { grade.value } }

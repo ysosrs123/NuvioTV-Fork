@@ -35,4 +35,7 @@ interface MetaRepository {
     fun getCachedMeta(type: String, id: String): Meta?
     
     fun clearCache()
+
+    /** Drops cached meta already past its freshness limit; returns how many entries went. */
+    fun dropStaleCaches(): Int = 0
 }

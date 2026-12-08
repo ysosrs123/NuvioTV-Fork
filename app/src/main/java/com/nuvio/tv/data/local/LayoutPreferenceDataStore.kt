@@ -106,6 +106,8 @@ class LayoutPreferenceDataStore @Inject constructor(
     private val focusedPosterBackdropTrailerEnabledKey = booleanPreferencesKey("focused_poster_backdrop_trailer_enabled")
     private val focusedPosterBackdropTrailerMutedKey = booleanPreferencesKey("focused_poster_backdrop_trailer_muted")
     private val focusedPosterBackdropTrailerLogoKey = booleanPreferencesKey("focused_poster_backdrop_trailer_logo")
+    private val titlesAsTextKey = booleanPreferencesKey("titles_as_text")
+    private val titleTextSizeKey = stringPreferencesKey("title_text_size")
     private val focusedPosterBackdropTrailerPlaybackTargetKey =
         stringPreferencesKey("focused_poster_backdrop_trailer_playback_target")
     private val posterCardWidthDpKey = intPreferencesKey("poster_card_width_dp")
@@ -340,6 +342,13 @@ class LayoutPreferenceDataStore @Inject constructor(
 
     val focusedPosterBackdropTrailerLogoEnabled: Flow<Boolean> = profileFlow { prefs ->
         prefs[focusedPosterBackdropTrailerLogoKey] ?: true
+    }
+
+    val titleTextPrefs: Flow<com.nuvio.tv.ui.components.TitleTextPrefs> = profileFlow { prefs ->
+        com.nuvio.tv.ui.components.TitleTextPrefs(
+            asText = prefs[titlesAsTextKey] ?: false,
+            size = com.nuvio.tv.ui.components.TitleTextSize.fromKey(prefs[titleTextSizeKey])
+        )
     }
 
     val focusedPosterBackdropTrailerPlaybackTarget: Flow<FocusedPosterTrailerPlaybackTarget> =
@@ -767,6 +776,14 @@ class LayoutPreferenceDataStore @Inject constructor(
         store().edit { prefs ->
             prefs[focusedPosterBackdropTrailerLogoKey] = enabled
         }
+    }
+
+    suspend fun setTitlesAsText(enabled: Boolean) {
+        store().edit { prefs -> prefs[titlesAsTextKey] = enabled }
+    }
+
+    suspend fun setTitleTextSize(size: com.nuvio.tv.ui.components.TitleTextSize) {
+        store().edit { prefs -> prefs[titleTextSizeKey] = size.key }
     }
 
     suspend fun setFocusedPosterBackdropTrailerPlaybackTarget(

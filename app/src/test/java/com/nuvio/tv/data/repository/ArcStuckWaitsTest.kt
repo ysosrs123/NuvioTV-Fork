@@ -73,4 +73,40 @@ class ArcStuckWaitsTest {
         )
         assertEquals("screen thread state=RUNNABLE", ArcStuckWaits.mainLine(Thread.State.RUNNABLE, parked))
     }
+
+    @Test fun theGcLineGivesTheCollectionsSinceTheScreenThreadLastAnsweredAndTheHeap() {
+        val before = ArcStuckWaits.Gc(count = 700, timeMs = 300_000, blockingCount = 10, blockingTimeMs = 20_000)
+        val now = ArcStuckWaits.Gc(count = 703, timeMs = 302_480, blockingCount = 11, blockingTimeMs = 21_200)
+        assertEquals(
+            "garbage collection while stuck: 3 runs, 2480 ms, 1 blocking 1200 ms; java heap 151 of 384 MB",
+            ArcStuckWaits.gcLine(before, now, heapUsedMb = 151, heapMaxMb = 384)
+        )
+    }
+
+    @Test fun theGcLineReadsTheStatsByNameAndSkipsWhatTheBoxDoesNotReport() {
+        val stats = mapOf("art.gc.gc-count" to "5", "art.gc.gc-time" to "900", "art.gc.blocking-gc-count" to "x")
+        val gc = ArcStuckWaits.Gc.read { stats[it] }
+        assertEquals(ArcStuckWaits.Gc(5, 900, -1, -1), gc)
+        assertEquals(
+            "garbage collection while stuck: 0 runs, 0 ms; java heap 20 of 512 MB",
+            ArcStuckWaits.gcLine(gc, gc, heapUsedMb = 20, heapMaxMb = 512)
+        )
+        val unknown = ArcStuckWaits.Gc(-1, -1, -1, -1)
+        assertEquals("java heap 20 of 512 MB", ArcStuckWaits.gcLine(unknown, unknown, 20, 512))
+        assertEquals("java heap 20 of 512 MB", ArcStuckWaits.gcLine(null, gc, 20, 512))
+        assertEquals(null, ArcStuckWaits.gcLine(null, gc, -1, 0))
+    }
+
+    @Test fun aBlockingTimeTheBoxCannotReportLeavesTheBlockingPartOut() {
+        val before = ArcStuckWaits.Gc(count = 10, timeMs = 1_000, blockingCount = 2, blockingTimeMs = 400)
+        val now = ArcStuckWaits.Gc(count = 12, timeMs = 1_600, blockingCount = 3, blockingTimeMs = -1)
+        assertEquals(
+            "garbage collection while stuck: 2 runs, 600 ms; java heap 90 of 384 MB",
+            ArcStuckWaits.gcLine(before, now, heapUsedMb = 90, heapMaxMb = 384)
+        )
+        assertEquals(
+            "garbage collection while stuck: 2 runs, 600 ms; java heap 90 of 384 MB",
+            ArcStuckWaits.gcLine(before.copy(blockingTimeMs = -1), now.copy(blockingTimeMs = 500), 90, 384)
+        )
+    }
 }

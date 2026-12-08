@@ -26,6 +26,33 @@ class V2AppearancePreferenceStoreTest {
         assertEquals(V2AppearancePreferences(), V2AppearancePreferenceStore.decode(emptyPreferences()))
     }
 
+    @Test fun `obsidian and its stone texture switch survive storage`() {
+        val stored = mutablePreferencesOf()
+        assertTrue(V2AppearancePreferenceStore.decode(stored).obsidianTexture)
+        V2AppearancePreferenceStore.encode(stored, V2AppearancePreferences(visualStyle = VisualStyle.OBSIDIAN, obsidianTexture = false))
+        val back = V2AppearancePreferenceStore.decode(stored)
+        assertEquals(VisualStyle.OBSIDIAN, back.visualStyle)
+        assertFalse(back.obsidianTexture)
+    }
+
+    @Test fun `cut edges follow the quality level until chosen, and Original Obsidian is off by default`() {
+        val stored = mutablePreferencesOf()
+        val fresh = V2AppearancePreferenceStore.decode(stored)
+        assertNull(fresh.cutEdges)
+        assertFalse(fresh.originalObsidian)
+        V2AppearancePreferenceStore.encode(stored, fresh.copy(cutEdges = false, originalObsidian = true))
+        val chosen = V2AppearancePreferenceStore.decode(stored)
+        assertEquals(false, chosen.cutEdges)
+        assertTrue(chosen.originalObsidian)
+        V2AppearancePreferenceStore.encode(stored, chosen.copy(cutEdges = null))
+        assertNull(V2AppearancePreferenceStore.decode(stored).cutEdges)
+    }
+
+    @Test fun `pure black is read back from storage`() {
+        val saved = mutablePreferencesOf(stringPreferencesKey("visual_style") to "PURE_BLACK")
+        assertEquals(VisualStyle.PURE_BLACK, V2AppearancePreferenceStore.decode(saved).visualStyle)
+    }
+
     @Test fun `each preset and independent fine tuning survive storage roundtrip and unrelated edits`() {
         GlassPreset.entries.forEach { preset ->
             val saved = mutablePreferencesOf()

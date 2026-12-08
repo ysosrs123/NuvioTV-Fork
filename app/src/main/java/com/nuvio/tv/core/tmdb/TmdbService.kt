@@ -337,6 +337,13 @@ class TmdbService @Inject constructor(
         tmdbToImdbCache["$tmdbId:$normalizedType"] = imdbId
     }
 
+    /** Looks up the TMDB id this box already knows for an IMDb id, with no network call. */
+    suspend fun knownTmdbIdLookup(): (imdbId: String, mediaType: String) -> Int? = withContext(Dispatchers.IO) {
+        loadStoredIds()
+        val lookup: (String, String) -> Int? = { imdbId, mediaType -> imdbToTmdbCache["$imdbId:${normalizeMediaType(mediaType)}"] }
+        lookup
+    }
+
     /** Returns the cached TMDB ID for an IMDB ID without making any network call. */
     fun cachedTmdbId(imdbId: String): Int? =
         imdbToTmdbCache["$imdbId:movie"] ?: imdbToTmdbCache["$imdbId:tv"]

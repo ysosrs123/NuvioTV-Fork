@@ -26,6 +26,7 @@ object DeepLinkParser {
 
         return when (host) {
             "scout-ask" -> AppDeepLink.ScoutAsk.takeIf { com.nuvio.tv.core.scout.ask.ScoutAskFeature.available }
+            "ai-keys" -> AppDeepLink.AiKeys
             "meta" -> parseMetaFromParameters(parsedUrl) ?: parseMetaFromPath(pathSegments)
             "detail", "details", "open", "watch" -> parseMetaFromPath(pathSegments)
             "movie", "movies", "series", "show", "shows", "tv" -> {
