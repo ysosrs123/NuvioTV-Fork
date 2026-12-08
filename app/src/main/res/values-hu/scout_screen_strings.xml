@@ -192,4 +192,15 @@
     <string name="scout_award_bafta">BAFTA</string>
     <string name="scout_award_emmy">Emmys</string>
     <string name="scout_award_actor">Actor Awards</string>
+    <string name="scout_country_top">Top 10 streamelésre: %1$s</string>
+    <string name="scout_country_cinemas">Moziban: %1$s</string>
+    <string name="scout_country_made">Készült: %1$s</string>
+    <string name="scout_country_why_top">%2$s: %1$d. hely ezen a héten az előfizetéses streamingen.</string>
+    <string name="scout_country_why_cinema">%1$s: moziban %2$s óta.</string>
+    <string name="scout_country_why_made_series">Sorozat ebből az országból (%1$s), most az egyik legnépszerűbb.</string>
+    <string name="scout_country_why_made_film">Film ebből az országból (%1$s), most az egyik legnépszerűbb.</string>
+    <string name="scout_country_since">%1$s óta</string>
+    <string name="scout_country_setting">Saját országom mutatása a Scoutban</string>
+    <string name="scout_country_setting_sub">Top 10 streamelésre, mi megy a moziban, és mi készül az Android TV-n beállított országban</string>
+    <string name="licenses_attributions_justwatch_body">Streaming elérhetőségi adatok: JustWatch.</string>
 </resources>

@@ -812,8 +812,6 @@
     <string name="audio_dv5_to_dv81_sub">將 Profile 5 中繼資料改寫為 Profile 8.1。僅適用於沒有原生 DV5 解碼器的裝置。顏色可能不正確。</string>
     <string name="audio_strip_hdr10plus_title">移除 HDR10+ 中繼資料</string>
     <string name="audio_strip_hdr10plus_sub">從串流中移除 HDR10+ 動態中繼資料。當同時啟用「轉換為 DV8.1」時，移除作業在轉換之後執行。</string>
-    <string name="audio_dv7_preserve_mapping_title">保留 DV 對應 (DV7 轉 DV8.1)</string>
-    <string name="audio_dv7_preserve_mapping_sub">要求 libdovi 保留對應，但此版本做不到，所以播放使用標準的 8.1 轉換，對應不會保留。</string>
     <string name="dv7_libdovi_mode_caption" translatable="false">Conversion mode (auto-selected, do not change unless instructed). Pick one to force it; None uses auto. Active only when DV7 Handling is Convert to DV8.1.</string>
     <string name="dv7_libdovi_mode_row_title" translatable="false">Conversion mode</string>
     <string name="dv7_libdovi_mode_none_title" translatable="false">None</string>
@@ -854,10 +852,13 @@
     <string name="sub_secondary_lang">次要偏好語言</string>
     <string name="sub_use_forced_subtitles">使用強制字幕</string>
     <string name="sub_use_forced_subtitles_desc">當音訊與字幕語言匹配時偏好強制字幕；若無法使用則不選取任何字幕</string>
+    <string name="sub_prefer_sdh">優先 SDH 字幕</string>
+    <string name="sub_prefer_sdh_desc">選擇完整字幕軌時，在同一語言中優先選擇 SDH（聲音描述和說話者名稱）而非一般字幕</string>
     <string name="sub_show_only_preferred_languages">僅顯示偏好語言</string>
     <string name="sub_show_only_preferred_languages_desc">從選擇清單中隱藏所有其他字幕語言</string>
     <string name="sub_strip_sdh">移除 SDH 字幕</string>
     <string name="sub_strip_sdh_desc">從文字字幕中隱藏聲音描述和說話者標籤</string>
+    <string name="sub_strip_sdh_ignored_by_prefer_sdh">開啟「優先 SDH 字幕」時此項無效</string>
     <string name="sub_organization">字幕排序</string>
     <string name="sub_size">大小</string>
     <string name="sub_vertical_offset">垂直偏移</string>
@@ -1302,7 +1303,9 @@
     <string name="debrid_stream_per_resolution_limit_title">依解析度限制</string>
     <string name="debrid_stream_per_resolution_limit_subtitle">排序後限制重複的 2160p、1080p、720p 結果。</string>
     <string name="debrid_stream_per_quality_limit_title">依品質限制</string>
+    <string name="debrid_stream_per_resolution_quality_limit_title">依解析度和品質限制</string>
     <string name="debrid_stream_per_quality_limit_subtitle">排序後限制重複的 BluRay、WEB-DL、REMUX 結果。</string>
+    <string name="debrid_stream_per_resolution_quality_limit_subtitle">排序後，依每組解析度和品質（例如 4K REMUX、1080p WEB-DL）限制重複結果。</string>
     <string name="debrid_stream_size_range_title">大小範圍</string>
     <string name="debrid_stream_size_range_subtitle">依檔案大小過濾串流。</string>
     <string name="debrid_stream_resolutions_preferred">偏好的解析度</string>
@@ -3087,6 +3090,7 @@
     <string name="web_debrid_stream_rules">串流規則</string>
     <string name="web_debrid_per_resolution">依解析度</string>
     <string name="web_debrid_per_quality">依品質</string>
+    <string name="web_debrid_per_resolution_quality">依解析度和品質</string>
     <string name="web_debrid_min_size_gb">最小大小 GB</string>
     <string name="web_debrid_max_size_gb">最大大小 GB</string>
     <string name="web_debrid_restore_default">還原預設值</string>
@@ -3148,7 +3152,7 @@
     <string name="playback_cache_vod_size">VOD 快取大小</string>
     <string name="playback_cache_vod_size_sub">漸進式 VOD 快取的最大磁碟使用量 (LRU 淘汰)。</string>
     <string name="playback_cache_info_range">範圍：%1$d-%2$d MB。</string>
-    <string name="playback_cache_info_auto">自動模式目標約為可用空間的 10%。</string>
+    <string name="playback_cache_info_auto">自動模式目標約為可用空間的 20%。</string>
     <string name="playback_cache_info_manual_headroom">手動模式保留約 %1$dMB 的餘裕。</string>
     <string name="playback_cache_info_free_disk">可用磁碟空間：%1$s。</string>
     <string name="playback_cache_info_restart">在模式/大小之間切換後，新的快取上限會在應用程式重新啟動後生效。</string>
@@ -4122,7 +4126,7 @@
     <string name="party_avatar_set_thumbs">大拇指</string>
     <string name="party_invite_leaves_current">加入後會離開您目前所在的派對。</string>
     <string name="layout_episode_synopsis_under_row">列下方顯示集數簡介</string>
-    <string name="layout_episode_synopsis_under_row_sub">在 Nuvio V2 外觀下，在集數列下方顯示焦點所在集數的簡介。</string>
+    <string name="layout_episode_synopsis_under_row_sub">在 Arc 外觀下，在集數列下方顯示焦點所在集數的簡介。</string>
     <string name="detail_episode_synopsis_none">本集尚無簡介。</string>
     <string name="player_track_role_commentary">評論音軌</string>
     <string name="player_track_role_audio_description">口述影像</string>
@@ -4227,6 +4231,7 @@
     <string name="format_check_route_no_dv">未使用 Dolby Vision 解碼器播放。</string>
     <string name="format_check_note_closed_app">上次播放這個片段時應用程式關閉了，因此已略過。</string>
     <string name="format_check_dv_clip_not_judged">無法在這台盒子上判斷。請改用 Dolby Vision 電影試試。</string>
+    <string name="format_check_av1_low_memory">這台盒子的記憶體太少，無法用軟體解碼，因此已略過。</string>
     <string name="format_check_note_tunneling">通道化播放已開啟。</string>
     <string name="format_check_note_main_player">你選的播放器是 MPV，所以本次檢測使用了主播放器。</string>
     <string name="format_check_note_audio_off">該格式在你的音訊設定中已關閉。</string>
@@ -4367,7 +4372,7 @@
     <string name="report_exit_item">Android 回報的內容</string>
     <string name="report_exit_item_hint">Arc 為什麼關閉，以及何時關閉</string>
     <string name="report_exit_trace">系統追蹤</string>
-    <string name="report_exit_trace_hint">Arc 停止的位置，已用同樣方式清理</string>
+    <string name="report_exit_trace_hint">Arc 停止的位置，以及停止前 Arc 的最後幾行記錄，其中可能包含正在播放的內容名稱。以同樣方式清理。</string>
     <string name="report_exit_none">沒有發現最近的意外關閉。</string>
     <string name="report_exit_cannot_tell">此裝置上的 Android 不會告訴 Arc 它為什麼關閉。</string>
     <string name="report_exit_prompt_title">意外關閉後詢問</string>
@@ -4441,8 +4446,10 @@
     <string name="display_mode_measured">實測</string>
     <string name="display_mode_measured_off">螢幕以 %1$s Hz 運作，而非 %2$s Hz</string>
     <string name="qms_hint_title">您的電視未維持影片的幀率</string>
-    <string name="qms_hint_fix">最佳解決方法：在電視上關閉 QMS</string>
-    <string name="qms_hint_fix_hint">在電視本身針對此 HDMI 輸入的設定中。Arc 無法變更。</string>
+    <string name="qms_hint_way_tv">最流暢：在電視上關閉 QMS</string>
+    <string name="qms_hint_way_tv_hint">在電視本身針對此 HDMI 輸入的設定中。影片開始時畫面會短暫變黑。Arc 無法變更。</string>
+    <string name="qms_hint_way_film">不會黑畫面：關閉幀率匹配，並使用電視的去頓挫功能</string>
+    <string name="qms_hint_way_film_hint">機上盒維持 60 Hz，由電視自行消除頓挫：LG 用 Real Cinema (僅在關閉 QMS 時)，Sony 用 CineMotion，Samsung、TCL 和 Hisense 將 Judder Reduction 設為低。如果您的機上盒有自己的幀率設定，也請關閉。</string>
     <string name="qms_hint_off">關閉幀率匹配</string>
     <string name="qms_hint_keep">維持現狀</string>
     <string name="sub_prefer_addon_subtitles">優先使用擴充套件字幕</string>
@@ -4456,12 +4463,13 @@
     <string name="playback_afr_settle_delay_seconds">%1$d 秒</string>
     <string name="playback_afr_allow_low_rates">允許 25 和 30 Hz</string>
     <string name="playback_afr_allow_low_rates_sub">若電視支援，以 25 和 30 Hz（而非 50 和 60 Hz）播放 25 和 30 fps 的影片。</string>
+    <string name="playback_afr_other_sizes">必要時使用其他解析度</string>
+    <string name="playback_afr_other_sizes_sub">若電視在此解析度下沒有相符的更新率，Arc 可切換到有相符更新率的解析度，例如 4K 24 Hz。絕不低於影片解析度。停止播放後會恢復慣用解析度。</string>
     <string name="qms_hint_body_v2">Arc 要求了 %1$s Hz，但您的螢幕正以 %2$s Hz 運作。%3$s</string>
     <string name="qms_hint_body_qms_v2">Arc 要求了 %1$s Hz。您的電視在沒有完整切換的情況下改變了更新率 (QMS)，現在以 %2$s Hz 運作。%3$s</string>
     <string name="qms_hint_effect_repeat">您可能會大約每 %1$d 秒看到一格畫面重複。</string>
     <string name="qms_hint_effect_judder">這會呈現為持續的頓挫。</string>
     <string name="qms_hint_mode_tip">有些機上盒和擴大機有精確電影幀率 (23.976 Hz) 的設定，通常稱為分數幀率。Arc 無法變更它。</string>
-    <string name="qms_hint_off_hint_qms">之後 Arc 不再要求與影片相符的更新率。您的電視仍可能自行變更更新率。</string>
     <string name="qms_hint_ok">確定</string>
     <string name="about_update_optimize_install_title">安裝時最佳化更新</string>
     <string name="about_update_optimize_install_subtitle">更新後首次啟動更快，但安裝期間應用程式會關閉約一分鐘。關閉此項可改用 Android 安裝程式畫面</string>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_playback_switch_off_message">Gumbi za prijavo so v tem profilu izklopljeni. Vklopite jih, predvajajte film in pritisnite Prijavi med kontrolniki predvajalnika.</string>
+    <string name="report_playback_switch_on_action">Vklopi gumbe za prijavo</string>
+    <string name="report_playback_switch_on_done">Gumbi za prijavo so vklopljeni</string>
+</resources>

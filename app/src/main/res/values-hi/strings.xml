@@ -304,6 +304,9 @@
     <string name="sub_secondary_lang">दूसरी पसंदीदा भाषा</string>
     <string name="sub_use_forced_subtitles">फोर्स्ड सबटाइटल इस्तेमाल करें</string>
     <string name="sub_use_forced_subtitles_desc">जब ऑडियो सबटाइटल भाषा से मेल खाए तो फोर्स्ड सबटाइटल को प्राथमिकता दें; उपलब्ध न होने पर कुछ भी न चुनें</string>
+    <string name="sub_prefer_sdh">SDH सबटाइटल को प्राथमिकता दें</string>
+    <string name="sub_prefer_sdh_desc">जब पूरा सबटाइटल ट्रैक चुना जाए, तो उसी भाषा में सामान्य की जगह SDH (ध्वनि संकेत और बोलने वालों के नाम) चुनें</string>
+    <string name="sub_strip_sdh_ignored_by_prefer_sdh">“SDH सबटाइटल को प्राथमिकता दें” चालू होने पर इसे अनदेखा किया जाता है</string>
     <string name="sub_show_only_preferred_languages">केवल पसंदीदा भाषाएं दिखाएं</string>
     <string name="sub_show_only_preferred_languages_desc">चयन सूची से अन्य सभी उपशीर्षक भाषाएं छिपाएं</string>
     <string name="sub_organization">सबटाइटल संगठन</string>
@@ -1883,7 +1886,7 @@
     <string name="party_avatar_set_thumbs">अंगूठे</string>
     <string name="party_invite_leaves_current">जुड़ने पर आप अपनी मौजूदा पार्टी छोड़ देंगे।</string>
     <string name="layout_episode_synopsis_under_row">रो के नीचे एपिसोड का सारांश</string>
-    <string name="layout_episode_synopsis_under_row_sub">Nuvio V2 लुक में फोकस्ड एपिसोड का सारांश एपिसोड रो के नीचे दिखाएँ।</string>
+    <string name="layout_episode_synopsis_under_row_sub">Arc लुक में फोकस्ड एपिसोड का सारांश एपिसोड रो के नीचे दिखाएँ।</string>
     <string name="detail_episode_synopsis_none">इस एपिसोड का सारांश अभी उपलब्ध नहीं है।</string>
     <string name="player_track_role_commentary">कमेंट्री</string>
     <string name="player_track_role_audio_description">ऑडियो विवरण</string>
@@ -1988,6 +1991,7 @@
     <string name="format_check_route_no_dv">Dolby Vision डिकोडर के बिना चला।</string>
     <string name="format_check_note_closed_app">पिछली बार इस क्लिप के दौरान ऐप बंद हो गया था, इसलिए इसे छोड़ दिया गया।</string>
     <string name="format_check_dv_clip_not_judged">इस बॉक्स पर इसे परखा नहीं जा सका। इसके बजाय कोई Dolby Vision फ़िल्म चलाकर देखें।</string>
+    <string name="format_check_av1_low_memory">इस बॉक्स में इसे सॉफ़्टवेयर से डिकोड करने लायक मेमोरी नहीं है, इसलिए इसे छोड़ दिया गया।</string>
     <string name="format_check_note_tunneling">टनल्ड प्लेबैक चालू है।</string>
     <string name="format_check_note_main_player">आपका चुना हुआ प्लेयर MPV है, इसलिए इस जाँच में मुख्य प्लेयर इस्तेमाल हुआ।</string>
     <string name="format_check_note_audio_off">यह फ़ॉर्मैट आपकी ऑडियो सेटिंग में बंद है।</string>
@@ -2174,7 +2178,7 @@
     <string name="report_exit_item">Android ने क्या बताया</string>
     <string name="report_exit_item_hint">Arc क्यों बंद हुआ, और कब</string>
     <string name="report_exit_trace">सिस्टम ट्रेस</string>
-    <string name="report_exit_trace_hint">Arc कहाँ रुका, इसी तरह साफ़ किया हुआ</string>
+    <string name="report_exit_trace_hint">Arc कहाँ रुका और उससे ठीक पहले की Arc की आख़िरी लॉग पंक्तियाँ, जिनमें यह दिख सकता है कि क्या चल रहा था। उसी तरह साफ़ की गई।</string>
     <string name="report_exit_none">हाल में अचानक बंद होने का कोई मामला नहीं मिला।</string>
     <string name="report_exit_cannot_tell">इस डिवाइस का Android Arc को नहीं बताता कि वह क्यों बंद हुआ।</string>
     <string name="report_exit_prompt_title">अचानक बंद होने के बाद पूछें</string>
@@ -2252,8 +2256,10 @@
     <string name="display_mode_measured">मापा गया</string>
     <string name="display_mode_measured_off">स्क्रीन %1$s Hz पर चल रही है, %2$s Hz पर नहीं</string>
     <string name="qms_hint_title">आपका TV फ़िल्म का फ्रेम रेट बनाए नहीं रख रहा</string>
-    <string name="qms_hint_fix">सबसे अच्छा उपाय: TV पर QMS बंद करें</string>
-    <string name="qms_hint_fix_hint">TV की अपनी सेटिंग्स में, इस HDMI इनपुट के लिए। Arc इसे नहीं बदल सकता।</string>
+    <string name="qms_hint_way_tv">सबसे स्मूथ: TV पर QMS बंद करें</string>
+    <string name="qms_hint_way_tv_hint">TV की अपनी सेटिंग्स में, इस HDMI इनपुट के लिए। फ़िल्म शुरू होने पर स्क्रीन एक पल के लिए काली हो जाती है। Arc इसे नहीं बदल सकता।</string>
+    <string name="qms_hint_way_film">बिना काली स्क्रीन के: फ्रेम रेट मैचिंग बंद, साथ में आपके TV की फ़िल्म सेटिंग</string>
+    <string name="qms_hint_way_film_hint">बॉक्स 60 Hz पर रहता है और TV खुद झटके हटाता है: LG पर Real Cinema (सिर्फ़ QMS बंद होने पर), Sony पर CineMotion, Samsung, TCL और Hisense पर कम लेवल पर Judder Reduction। अगर आपके बॉक्स में अपनी फ्रेम रेट सेटिंग है, तो उसे भी बंद करें।</string>
     <string name="qms_hint_off">फ्रेम रेट मैचिंग बंद करें</string>
     <string name="qms_hint_keep">जैसा है वैसा रखें</string>
     <string name="sub_prefer_addon_subtitles">पहले ऐडऑन सबटाइटल</string>
@@ -2267,12 +2273,13 @@
     <string name="playback_afr_settle_delay_seconds">%1$d से.</string>
     <string name="playback_afr_allow_low_rates">25 और 30 Hz की अनुमति दें</string>
     <string name="playback_afr_allow_low_rates_sub">टीवी समर्थन करे तो 25 और 30 fps वीडियो को 50 और 60 Hz की जगह 25 और 30 Hz पर चलाता है।</string>
+    <string name="playback_afr_other_sizes">ज़रूरत हो तो दूसरा रिज़ॉल्यूशन इस्तेमाल करें</string>
+    <string name="playback_afr_other_sizes_sub">अगर इस रिज़ॉल्यूशन पर आपके टीवी में मेल खाता रेट नहीं है, तो Arc ऐसे रिज़ॉल्यूशन पर जा सकता है जिसमें हो, जैसे 4K पर 24 Hz. वीडियो से कभी कम नहीं. रोकने पर आपका सामान्य रिज़ॉल्यूशन लौट आता है.</string>
     <string name="qms_hint_body_v2">Arc ने %1$s Hz माँगा, लेकिन आपकी स्क्रीन %2$s Hz पर चल रही है। %3$s</string>
     <string name="qms_hint_body_qms_v2">Arc ने %1$s Hz माँगा। आपके टीवी ने पूरा बदलाव किए बिना (QMS) दर बदली और अब %2$s Hz पर चल रहा है। %3$s</string>
     <string name="qms_hint_effect_repeat">लगभग हर %1$d सेकंड में एक फ़्रेम दोहराया हुआ दिख सकता है।</string>
     <string name="qms_hint_effect_judder">यह लगातार झटकों जैसा दिखता है।</string>
     <string name="qms_hint_mode_tip">कुछ बॉक्स और रिसीवर में फ़िल्म की सटीक दरों (23.976 Hz) के लिए एक सेटिंग होती है, जिसे अक्सर भिन्नात्मक दर कहते हैं। Arc इसे नहीं बदल सकता।</string>
-    <string name="qms_hint_off_hint_qms">तब Arc फ़िल्म की दर माँगना बंद कर देता है। आपका टीवी फिर भी खुद दर बदल सकता है।</string>
     <string name="qms_hint_ok">ठीक है</string>
     <string name="about_update_optimize_install_title">इंस्टॉल के दौरान अपडेट ऑप्टिमाइज़ करें</string>
     <string name="about_update_optimize_install_subtitle">अपडेट के बाद ऐप पहली बार तेज़ी से खुलता है, लेकिन इंस्टॉल के दौरान लगभग एक मिनट के लिए बंद रहता है। इसके बजाय Android की इंस्टॉलर स्क्रीन इस्तेमाल करने के लिए बंद करें</string>

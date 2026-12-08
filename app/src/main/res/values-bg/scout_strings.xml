@@ -24,7 +24,7 @@
     <string name="scout_row_mixes_sub">Запазените ти миксове и празничният микс в сезона</string>
     <string name="scout_ratings_enabled">Оценяване на заглавия</string>
     <string name="scout_ratings_enabled_sub">Показва бутона Оцени, палците в менюто при дълго натискане и въпроса след филм</string>
-    <string name="scout_ratings_off_note">Скрива бутона Оцени, палците в менюто и въпроса след филм. Оценките ви продължават да се броят.</string>
+    <string name="scout_ratings_off_note">Скрива бутона Оцени с палци, палците в менюто и въпроса след филм. Оценките ви продължават да се броят.</string>
     <string name="scout_ask_enabled">Питане как е било след филм</string>
     <string name="scout_ask_enabled_sub">Не е за мен, харесва ми или обожавам го при излизане от плейъра</string>
     <string name="scout_send_ratings">Изпращане на оценките ми към тракерите</string>

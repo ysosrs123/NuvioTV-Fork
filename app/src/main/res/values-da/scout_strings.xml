@@ -24,7 +24,7 @@
     <string name="scout_row_mixes_sub">Dine gemte mix og årets højtidsmix</string>
     <string name="scout_ratings_enabled">Bedøm titler</string>
     <string name="scout_ratings_enabled_sub">Viser knappen Bedøm, tommelfingrene i langtryksmenuen og spørgsmålet efter en film</string>
-    <string name="scout_ratings_off_note">Skjuler knappen Bedøm, tommelfingrene i menuen og spørgsmålet efter en film. Dine bedømmelser tæller stadig.</string>
+    <string name="scout_ratings_off_note">Skjuler tommelfingerknappen Bedøm, tommelfingrene i menuen og spørgsmålet efter en film. Dine bedømmelser tæller stadig.</string>
     <string name="scout_ask_enabled">Spørg hvordan det var efter en film</string>
     <string name="scout_ask_enabled_sub">Ikke noget for mig, kan lide eller elsker, når du forlader afspilleren</string>
     <string name="scout_send_ratings">Send mine bedømmelser til trackere</string>

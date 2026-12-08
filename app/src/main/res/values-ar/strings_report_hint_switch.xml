@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_playback_switch_off_message">أزرار الإبلاغ متوقفة في هذا الملف الشخصي. شغّلها، ثم شغّل الفيلم واضغط إبلاغ في أزرار التحكم بالمشغل.</string>
+    <string name="report_playback_switch_on_action">تشغيل أزرار الإبلاغ</string>
+    <string name="report_playback_switch_on_done">أزرار الإبلاغ مفعّلة</string>
+</resources>

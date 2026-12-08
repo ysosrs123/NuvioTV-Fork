@@ -650,6 +650,9 @@
     <string name="sub_secondary_lang">Zweitbevorzugte Sprache</string>
     <string name="sub_use_forced_subtitles">Erzwungene Untertitel verwenden</string>
     <string name="sub_use_forced_subtitles_desc">Erzwungene Untertitel bevorzugen, wenn Audio und Untertitelsprache übereinstimmen; falls nicht verfügbar, nichts auswählen</string>
+    <string name="sub_prefer_sdh">SDH-Untertitel bevorzugen</string>
+    <string name="sub_prefer_sdh_desc">Bei der Wahl einer vollständigen Untertitelspur SDH (Geräuschbeschreibungen und Sprechernamen) gegenüber normalen in derselben Sprache bevorzugen</string>
+    <string name="sub_strip_sdh_ignored_by_prefer_sdh">Wird ignoriert, solange „SDH-Untertitel bevorzugen“ eingeschaltet ist</string>
     <string name="sub_show_only_preferred_languages">Nur bevorzugte Sprachen anzeigen</string>
     <string name="sub_show_only_preferred_languages_desc">Alle anderen Untertitelsprachen aus der Auswahlliste ausblenden</string>
     <string name="sub_organization">Untertitelorganisation</string>
@@ -3157,7 +3160,7 @@
     <string name="party_avatar_set_thumbs">Daumen</string>
     <string name="party_invite_leaves_current">Mit dem Beitritt verlassen Sie Ihre aktuelle Party.</string>
     <string name="layout_episode_synopsis_under_row">Episodenbeschreibung unter der Zeile</string>
-    <string name="layout_episode_synopsis_under_row_sub">Beschreibung der fokussierten Episode unter der Episodenzeile im Stil Nuvio V2 anzeigen.</string>
+    <string name="layout_episode_synopsis_under_row_sub">Beschreibung der fokussierten Episode unter der Episodenzeile im Stil Arc anzeigen.</string>
     <string name="detail_episode_synopsis_none">Für diese Episode gibt es noch keine Beschreibung.</string>
     <string name="player_track_role_commentary">Kommentar</string>
     <string name="player_track_role_audio_description">Audiodeskription</string>
@@ -3262,6 +3265,7 @@
     <string name="format_check_route_no_dv">Ohne den Dolby-Vision-Decoder abgespielt.</string>
     <string name="format_check_note_closed_app">Die App wurde bei diesem Clip beim letzten Mal geschlossen, daher wurde er übersprungen.</string>
     <string name="format_check_dv_clip_not_judged">Konnte auf diesem Gerät nicht beurteilt werden. Versuchen Sie stattdessen einen Film in Dolby Vision.</string>
+    <string name="format_check_av1_low_memory">Dieses Gerät hat zu wenig Speicher, um ihn per Software zu decodieren, daher wurde er übersprungen.</string>
     <string name="format_check_note_tunneling">Getunnelte Wiedergabe ist eingeschaltet.</string>
     <string name="format_check_note_main_player">Ihr gewählter Player ist MPV, daher hat diese Prüfung den Hauptplayer verwendet.</string>
     <string name="format_check_note_audio_off">Dieses Format ist in Ihren Audioeinstellungen ausgeschaltet.</string>
@@ -3448,7 +3452,7 @@
     <string name="report_exit_item">Was Android gemeldet hat</string>
     <string name="report_exit_item_hint">Warum Arc beendet wurde und wann</string>
     <string name="report_exit_trace">Systemprotokoll</string>
-    <string name="report_exit_trace_hint">Wo Arc stehen blieb, ebenso bereinigt</string>
+    <string name="report_exit_trace_hint">Wo Arc stehen blieb und die letzten Protokollzeilen von Arc kurz davor, die nennen können, was gerade lief. Ebenso bereinigt.</string>
     <string name="report_exit_none">Es wurde kein aktuelles unerwartetes Beenden gefunden.</string>
     <string name="report_exit_cannot_tell">Android auf dieser Box teilt Arc nicht mit, warum es beendet wurde.</string>
     <string name="report_exit_prompt_title">Nach unerwartetem Beenden fragen</string>
@@ -3526,8 +3530,10 @@
     <string name="display_mode_measured">Gemessen</string>
     <string name="display_mode_measured_off">Bildschirm läuft mit %1$s Hz statt %2$s Hz</string>
     <string name="qms_hint_title">Ihr TV hält die Bildfrequenz des Films nicht ein</string>
-    <string name="qms_hint_fix">Beste Lösung: QMS am TV ausschalten</string>
-    <string name="qms_hint_fix_hint">In den eigenen Einstellungen des TVs für diesen HDMI-Eingang. Arc kann das nicht ändern.</string>
+    <string name="qms_hint_way_tv">Am flüssigsten: QMS am TV ausschalten</string>
+    <string name="qms_hint_way_tv_hint">In den eigenen Einstellungen des TVs für diesen HDMI-Eingang. Beim Filmstart wird das Bild kurz schwarz. Arc kann das nicht ändern.</string>
+    <string name="qms_hint_way_film">Kein schwarzes Bild: Bildfrequenz-Anpassung aus, dazu die Filmglättung Ihres TVs</string>
+    <string name="qms_hint_way_film_hint">Die Box bleibt bei 60 Hz und der TV entfernt das Ruckeln selbst: Real Cinema bei LG (nur mit QMS aus), CineMotion bei Sony, Judder Reduction niedrig bei Samsung, TCL und Hisense. Hat Ihre Box eine eigene Bildfrequenz-Einstellung, schalten Sie diese auch aus.</string>
     <string name="qms_hint_off">Bildfrequenz-Anpassung ausschalten</string>
     <string name="qms_hint_keep">So lassen</string>
     <string name="sub_prefer_addon_subtitles">Add-on-Untertitel zuerst</string>
@@ -3541,12 +3547,13 @@
     <string name="playback_afr_settle_delay_seconds">%1$d s</string>
     <string name="playback_afr_allow_low_rates">25 und 30 Hz erlauben</string>
     <string name="playback_afr_allow_low_rates_sub">Spielt Videos mit 25 und 30 fps mit 25 und 30 Hz statt 50 und 60 Hz ab, wenn der Fernseher das unterstützt.</string>
+    <string name="playback_afr_other_sizes">Bei Bedarf andere Auflösung verwenden</string>
+    <string name="playback_afr_other_sizes_sub">Wenn Ihr Fernseher bei dieser Auflösung keine passende Bildfrequenz hat, kann Arc zu einer Auflösung wechseln, die eine hat, zum Beispiel 4K mit 24 Hz. Nie niedriger als das Video. Ihre gewohnte Auflösung kehrt zurück, wenn Sie die Wiedergabe beenden.</string>
     <string name="qms_hint_body_v2">Arc hat %1$s Hz angefordert, aber Ihr Bildschirm läuft mit %2$s Hz. %3$s</string>
     <string name="qms_hint_body_qms_v2">Arc hat %1$s Hz angefordert. Ihr Fernseher hat die Bildfrequenz ohne vollständigen Wechsel geändert (QMS) und läuft mit %2$s Hz. %3$s</string>
     <string name="qms_hint_effect_repeat">Etwa alle %1$d Sekunden kann ein Bild doppelt zu sehen sein.</string>
     <string name="qms_hint_effect_judder">Das zeigt sich als gleichmäßiges Ruckeln.</string>
     <string name="qms_hint_mode_tip">Manche Boxen und Receiver haben eine Einstellung für exakte Filmraten (23,976 Hz), oft „gebrochene Raten“ genannt. Arc kann das nicht ändern.</string>
-    <string name="qms_hint_off_hint_qms">Arc fordert dann die Bildfrequenz des Films nicht mehr an. Ihr Fernseher kann sie trotzdem selbst ändern.</string>
     <string name="qms_hint_ok">OK</string>
     <string name="about_update_optimize_install_title">Updates bei der Installation optimieren</string>
     <string name="about_update_optimize_install_subtitle">Schnellerer erster Start nach einem Update, aber die App schließt sich während der Installation für etwa eine Minute. Ausschalten, um stattdessen den Installationsbildschirm von Android zu verwenden</string>

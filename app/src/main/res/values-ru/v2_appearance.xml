@@ -11,4 +11,9 @@
     <!-- Nuvio-test additions -->
     <string name="v2_intro_sound_title">Вступительный звук</string>
     <string name="v2_intro_sound_subtitle">Воспроизводить вступление со звуком, в объёмном звуке, если система его поддерживает</string>
+    <string name="v2_obsidian_texture_title">Текстура камня</string>
+    <string name="v2_obsidian_texture_subtitle">Едва заметные каменные полосы в чёрном стекле</string>
+    <string name="v2_cut_edges_title">Гранёные края</string>
+    <string name="v2_cut_edges_subtitle">Тонкий светящийся край у меню и всплывающих окон</string>
+    <string name="original_obsidian_subtitle">Всплывающие окна из чёрного стекла с тонким гранёным краем</string>
 </resources>

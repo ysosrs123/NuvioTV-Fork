@@ -777,8 +777,6 @@
 <string name="audio_dv5_to_dv81_sub">Riscrive i metadati Profile 5 come Profile 8.1. Solo per dispositivi senza decoder DV5 nativo. I colori possono risultare errati.</string>
 <string name="audio_strip_hdr10plus_title">Rimuovi metadati HDR10+</string>
 <string name="audio_strip_hdr10plus_sub">Rimuove i metadati dinamici HDR10+ dai flussi. Quando è attivo anche Converti in DV8.1, la rimozione avviene dopo la conversione.</string>
-<string name="audio_dv7_preserve_mapping_title">Mantieni il mapping DV (DV7 in DV8.1)</string>
-<string name="audio_dv7_preserve_mapping_sub">Chiede a libdovi di mantenere il mapping, ma in questa versione non può, quindi la riproduzione usa la conversione 8.1 standard e il mapping non viene mantenuto.</string>
 <string name="dv7_libdovi_mode_caption" translatable="false">Modalità di conversione (selezionata automaticamente; non modificarla salvo diversa indicazione). Scegline una per forzarla; "Nessuna" usa la modalità automatica. È attiva solo quando "Gestione DV7" è impostata su "Converti in DV8.1".</string>
 <string name="dv7_libdovi_mode_row_title" translatable="false">Modalità di conversione</string>
 <string name="dv7_libdovi_mode_none_title" translatable="false">None</string>
@@ -817,10 +815,13 @@
 <string name="sub_secondary_lang">Seconda lingua preferita</string>
 <string name="sub_use_forced_subtitles">Usa sottotitoli forzati</string>
 <string name="sub_use_forced_subtitles_desc">Preferisci i sottotitoli forzati quando l’audio corrisponde alla lingua dei sottotitoli; se non disponibili, non selezionare nulla</string>
+    <string name="sub_prefer_sdh">Preferisci sottotitoli SDH</string>
+    <string name="sub_prefer_sdh_desc">Quando viene scelta una traccia di sottotitoli completa, preferisci gli SDH (descrizioni sonore e nomi dei parlanti) a quelli standard nella stessa lingua</string>
 <string name="sub_show_only_preferred_languages">Mostra solo lingue preferite</string>
 <string name="sub_show_only_preferred_languages_desc">Nascondi tutte le altre lingue dei sottotitoli dall\'elenco di selezione</string>
 <string name="sub_strip_sdh">Rimuovi sottotitoli SDH</string>
 <string name="sub_strip_sdh_desc">Nascondi descrizioni sonore ed etichette dei parlanti dai sottotitoli testuali</string>
+    <string name="sub_strip_sdh_ignored_by_prefer_sdh">Ignorato finché Preferisci sottotitoli SDH è attivo</string>
 <string name="sub_organization">Organizzazione sottotitoli</string>
 <string name="sub_size">Dimensione</string>
 <string name="sub_vertical_offset">Offset verticale</string>
@@ -1234,7 +1235,9 @@
 <string name="debrid_stream_per_resolution_limit_title">Limite per risoluzione</string>
 <string name="debrid_stream_per_resolution_limit_subtitle">Limita i risultati ripetuti 2160p, 1080p e 720p dopo l\'ordinamento.</string>
 <string name="debrid_stream_per_quality_limit_title">Limite per qualità</string>
+<string name="debrid_stream_per_resolution_quality_limit_title">Limite per risoluzione e qualità</string>
 <string name="debrid_stream_per_quality_limit_subtitle">Limita i risultati ripetuti BluRay, WEB-DL e REMUX dopo l\'ordinamento.</string>
+<string name="debrid_stream_per_resolution_quality_limit_subtitle">Limita i risultati ripetuti per ogni coppia di risoluzione e qualità (ad esempio 4K REMUX o 1080p WEB-DL) dopo l\'ordinamento.</string>
 <string name="debrid_stream_size_range_title">Intervallo dimensione</string>
 <string name="debrid_stream_size_range_subtitle">Filtra i flussi in base alla dimensione del file.</string>
 <string name="debrid_stream_resolutions_preferred">Risoluzioni preferite</string>
@@ -3017,6 +3020,7 @@
 <string name="web_debrid_stream_rules">Regole dei flussi</string>
 <string name="web_debrid_per_resolution">Per risoluzione</string>
 <string name="web_debrid_per_quality">Per qualità</string>
+<string name="web_debrid_per_resolution_quality">Per risoluzione e qualità</string>
 <string name="web_debrid_min_size_gb">Dimensione minima GB</string>
 <string name="web_debrid_max_size_gb">Dimensione massima GB</string>
 <string name="web_debrid_restore_default">Ripristina predefinito</string>
@@ -3078,7 +3082,7 @@
 <string name="playback_cache_vod_size">Dimensione cache VOD</string>
 <string name="playback_cache_vod_size_sub">Utilizzo massimo su disco per la cache VOD progressiva (evict LRU).</string>
 <string name="playback_cache_info_range">Intervallo: %1$d-%2$d MB.</string>
-<string name="playback_cache_info_auto">La modalità automatica punta a circa il 10% dello spazio libero.</string>
+<string name="playback_cache_info_auto">La modalità automatica punta a circa il 20% dello spazio libero.</string>
 <string name="playback_cache_info_manual_headroom">La modalità manuale mantiene circa %1$dMB di margine.</string>
 <string name="playback_cache_info_free_disk">Spazio libero disponibile: %1$s.</string>
 <string name="playback_cache_info_restart">Il nuovo limite cache si applica dopo il riavvio dell\'app quando si cambia modalità o dimensione.</string>
@@ -4270,7 +4274,7 @@
     <string name="party_avatar_set_thumbs">Pollici</string>
     <string name="party_invite_leaves_current">Partecipando lasci il party in cui sei ora.</string>
     <string name="layout_episode_synopsis_under_row">Descrizione dell\'episodio sotto la riga</string>
-    <string name="layout_episode_synopsis_under_row_sub">Mostra la descrizione dell\'episodio a fuoco sotto la riga degli episodi nello stile Nuvio V2.</string>
+    <string name="layout_episode_synopsis_under_row_sub">Mostra la descrizione dell\'episodio a fuoco sotto la riga degli episodi nello stile Arc.</string>
     <string name="detail_episode_synopsis_none">Ancora nessuna descrizione per questo episodio.</string>
     <string name="player_track_role_commentary">Commento</string>
     <string name="player_track_role_audio_description">Audiodescrizione</string>
@@ -4470,6 +4474,7 @@
     <string name="format_check_route_no_dv">Riprodotto senza il decoder Dolby Vision.</string>
     <string name="format_check_note_closed_app">L\'app si è chiusa durante questa clip l\'ultima volta, quindi è stata saltata.</string>
     <string name="format_check_dv_clip_not_judged">Impossibile da valutare su questo dispositivo. Prova invece un film in Dolby Vision.</string>
+    <string name="format_check_av1_low_memory">Questo dispositivo ha troppo poca memoria per decodificarla via software, quindi è stata saltata.</string>
     <string name="format_check_note_tunneling">La riproduzione Tunneled è attiva.</string>
     <string name="format_check_note_main_player">Il player scelto è MPV, quindi questa verifica ha usato il player principale.</string>
     <string name="format_check_note_audio_off">Questo formato è disattivato nelle tue impostazioni audio.</string>
@@ -4610,7 +4615,7 @@
     <string name="report_exit_item">Cosa ha segnalato Android</string>
     <string name="report_exit_item_hint">Perché Arc si è chiuso e quando</string>
     <string name="report_exit_trace">Traccia di sistema</string>
-    <string name="report_exit_trace_hint">Dove si è fermato Arc, ripulita allo stesso modo</string>
+    <string name="report_exit_trace_hint">Dove si è fermato Arc e le ultime righe del registro di Arc appena prima, che possono indicare cosa era in riproduzione. Ripulite allo stesso modo.</string>
     <string name="report_exit_none">Nessuna chiusura improvvisa recente.</string>
     <string name="report_exit_cannot_tell">Android su questo box non dice ad Arc perché si è chiuso.</string>
     <string name="report_exit_prompt_title">Chiedi dopo una chiusura improvvisa</string>
@@ -4690,8 +4695,10 @@
     <string name="display_mode_measured">Misurata</string>
     <string name="display_mode_measured_off">Lo schermo funziona a %1$s Hz, non a %2$s Hz</string>
     <string name="qms_hint_title">La TV non mantiene la frequenza fotogrammi del film</string>
-    <string name="qms_hint_fix">Soluzione migliore: disattiva QMS sulla TV</string>
-    <string name="qms_hint_fix_hint">Nelle impostazioni della TV stessa per questo ingresso HDMI. Arc non può modificarlo.</string>
+    <string name="qms_hint_way_tv">Il più fluido: disattiva QMS sulla TV</string>
+    <string name="qms_hint_way_tv_hint">Nelle impostazioni della TV stessa per questo ingresso HDMI. Quando parte un film lo schermo diventa nero per un attimo. Arc non può modificarlo.</string>
+    <string name="qms_hint_way_film">Senza schermo nero: corrispondenza fotogrammi disattivata, più l\'impostazione per i film della tua TV</string>
+    <string name="qms_hint_way_film_hint">Il box resta a 60 Hz e la TV elimina da sola gli scatti: Real Cinema su LG (solo con QMS disattivato), CineMotion su Sony, Judder Reduction impostata bassa su Samsung, TCL e Hisense. Se il tuo box ha una sua impostazione della frequenza dei fotogrammi, disattiva anche quella.</string>
     <string name="qms_hint_off">Disattiva corrispondenza fotogrammi</string>
     <string name="qms_hint_keep">Lascia così</string>
     <string name="sub_prefer_addon_subtitles">Prima i sottotitoli degli addon</string>
@@ -4705,12 +4712,13 @@
     <string name="playback_afr_settle_delay_seconds">%1$d s</string>
     <string name="playback_afr_allow_low_rates">Consenti 25 e 30 Hz</string>
     <string name="playback_afr_allow_low_rates_sub">Riproduce i video a 25 e 30 fps a 25 e 30 Hz invece che a 50 e 60 Hz, se il televisore li supporta.</string>
+    <string name="playback_afr_other_sizes">Usa un’altra risoluzione se serve</string>
+    <string name="playback_afr_other_sizes_sub">Se il televisore non ha una frequenza adatta a questa risoluzione, Arc può passare a una che ce l’ha, per esempio 4K a 24 Hz. Mai sotto il video. La risoluzione abituale torna quando interrompi.</string>
     <string name="qms_hint_body_v2">Arc ha chiesto %1$s Hz, ma il tuo schermo funziona a %2$s Hz. %3$s</string>
     <string name="qms_hint_body_qms_v2">Arc ha chiesto %1$s Hz. Il televisore ha cambiato frequenza senza un cambio completo (QMS) e funziona a %2$s Hz. %3$s</string>
     <string name="qms_hint_effect_repeat">Potresti notare un fotogramma ripetuto circa ogni %1$d secondi.</string>
     <string name="qms_hint_effect_judder">Si vede come uno scatto costante.</string>
     <string name="qms_hint_mode_tip">Alcuni box e ricevitori hanno un\'impostazione per le frequenze esatte dei film (23,976 Hz), spesso chiamate frequenze frazionarie. Arc non può cambiarla.</string>
-    <string name="qms_hint_off_hint_qms">Arc smette allora di chiedere la frequenza del film. Il televisore può comunque cambiare frequenza da solo.</string>
     <string name="qms_hint_ok">OK</string>
     <string name="subtitle_style_ass_size">Dimensione sottotitoli stilizzati</string>
     <string name="subtitle_style_ass_size_sub">Sottotitoli ASS/SSA, che usano font e colori propri</string>

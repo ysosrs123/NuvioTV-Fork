@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tracking_ratings_off_stars_description">Ocultar o botão de classificar com estrelas. Os polegares do Scout têm um interruptor próprio em Scout.</string>
+</resources>

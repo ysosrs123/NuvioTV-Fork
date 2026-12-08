@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_titles_as_text">Τίτλοι ως κείμενο</string>
+    <string name="layout_titles_as_text_sub">Εμφάνιση των τίτλων ως απλό κείμενο αντί για το λογότυπό τους στην Αρχική, στις σελίδες λεπτομερειών, στο Scout και στο πρόγραμμα αναπαραγωγής.</string>
+    <string name="layout_title_text_size">Μέγεθος τίτλου</string>
+    <string name="layout_title_text_size_sub">Πόσο μεγάλοι είναι οι τίτλοι που εμφανίζονται ως κείμενο.</string>
+    <string name="layout_title_text_size_standard">Κανονικό</string>
+    <string name="layout_title_text_size_large">Μεγάλο</string>
+    <string name="layout_title_text_size_extra_large">Πολύ μεγάλο</string>
+</resources>

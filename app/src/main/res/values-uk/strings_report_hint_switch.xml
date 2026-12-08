@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_playback_switch_off_message">Кнопки «Повідомити» вимкнено в цьому профілі. Увімкніть їх, потім запустіть фільм і натисніть «Повідомити» в елементах керування плеєра.</string>
+    <string name="report_playback_switch_on_action">Увімкнути кнопки «Повідомити»</string>
+    <string name="report_playback_switch_on_done">Кнопки «Повідомити» увімкнено</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_playback_switch_off_message">לחצני הדיווח כבויים בפרופיל הזה. הפעילו אותם, ואז הפעילו את הסרט ולחצו על דיווח בלחצני הנגן.</string>
+    <string name="report_playback_switch_on_action">הפעלת לחצני דיווח</string>
+    <string name="report_playback_switch_on_done">לחצני הדיווח מופעלים</string>
+</resources>

@@ -905,8 +905,6 @@
     <string name="audio_zero_dovi_l5_sub">Aduce la zero decalajele zonei active Dolby Vision L5 în timpul redării. Elimină dungile mai întunecate sau translucide de la marginile benzilor negre în fișierele cu metadate L5 defecte.</string>
     <string name="audio_strip_hdr10plus_title">Elimină metadatele HDR10+</string>
     <string name="audio_strip_hdr10plus_sub">Elimină metadatele dinamice HDR10+ din stream-uri. Când este activată și conversia în DV8.1, eliminarea rulează după conversie.</string>
-    <string name="audio_dv7_preserve_mapping_title">Păstrează maparea DV (DV7 la DV8.1)</string>
-    <string name="audio_dv7_preserve_mapping_sub">Păstrează tone-mapping-ul original al creatorului, cu un mic plus de procesare pe cadru.</string>
     <string name="audio_mpv_hi10p_gnext_sw_title">Fallback software Hi10P G-NEXT (doar MPV)</string>
     <string name="audio_mpv_hi10p_gnext_sw_subtitle">Folosește decodarea software G-NEXT când stream-ul este identificat ca H.264 Hi10P. Oprit implicit; activează doar dacă redarea Hi10P îngheață sau eșuează.</string>
     <string name="audio_mpv_hwdec_title">Decodare hardware (doar MPV)</string>
@@ -934,10 +932,13 @@
     <string name="sub_secondary_lang">Limba preferată secundară</string>
     <string name="sub_use_forced_subtitles">Folosește subtitrări forțate</string>
     <string name="sub_use_forced_subtitles_desc">Preferă subtitrările forțate când limba audio corespunde cu limba subtitrării; dacă nu există, nu selecta nimic</string>
+    <string name="sub_prefer_sdh">Preferă subtitrările SDH</string>
+    <string name="sub_prefer_sdh_desc">Când se alege o pistă de subtitrare completă, preferă SDH (descrieri de sunete și numele vorbitorilor) în locul celei standard în aceeași limbă</string>
     <string name="sub_show_only_preferred_languages">Afișează doar limbile preferate</string>
     <string name="sub_show_only_preferred_languages_desc">Ascunde toate celelalte limbi de subtitrare din lista de selecție</string>
     <string name="sub_strip_sdh">Curăță subtitrările SDH</string>
     <string name="sub_strip_sdh_desc">Ascunde descrierile de sunete și numele vorbitorilor din subtitrările text</string>
+    <string name="sub_strip_sdh_ignored_by_prefer_sdh">Ignorat cât timp Preferă subtitrările SDH este activat</string>
     <string name="sub_organization">Organizare subtitrări</string>
     <string name="sub_size">Dimensiune</string>
     <string name="sub_vertical_offset">Offset vertical</string>
@@ -1444,7 +1445,9 @@
     <string name="debrid_stream_per_resolution_limit_title">Limită per rezoluție</string>
     <string name="debrid_stream_per_resolution_limit_subtitle">Limitează rezultatele repetate 2160p, 1080p, 720p după sortare.</string>
     <string name="debrid_stream_per_quality_limit_title">Limită per calitate</string>
+    <string name="debrid_stream_per_resolution_quality_limit_title">Limită per rezoluție și calitate</string>
     <string name="debrid_stream_per_quality_limit_subtitle">Limitează rezultatele repetate BluRay, WEB-DL, REMUX după sortare.</string>
+    <string name="debrid_stream_per_resolution_quality_limit_subtitle">Limitează rezultatele repetate pentru fiecare pereche de rezoluție și calitate (de exemplu 4K REMUX sau 1080p WEB-DL) după sortare.</string>
     <string name="debrid_stream_size_range_title">Interval de dimensiune</string>
     <string name="debrid_stream_size_range_subtitle">Filtrează stream-urile după dimensiunea fișierului.</string>
     <string name="debrid_stream_resolutions_preferred">Rezoluții preferate</string>
@@ -3226,6 +3229,7 @@
     <string name="web_debrid_stream_rules">Reguli stream-uri</string>
     <string name="web_debrid_per_resolution">Pe rezoluție</string>
     <string name="web_debrid_per_quality">Pe calitate</string>
+    <string name="web_debrid_per_resolution_quality">Pe rezoluție și calitate</string>
     <string name="web_debrid_min_size_gb">Dimensiune min. GB</string>
     <string name="web_debrid_max_size_gb">Dimensiune max. GB</string>
     <string name="web_debrid_restore_default">Revino la setările inițiale</string>
@@ -3281,7 +3285,7 @@
     <string name="playback_cache_vod_size">Dimensiune cache VOD</string>
     <string name="playback_cache_vod_size_sub">Spațiul maxim pe disc folosit pentru cache-ul VOD progresiv (eliminare LRU).</string>
     <string name="playback_cache_info_range">Interval: %1$d-%2$d MB.</string>
-    <string name="playback_cache_info_auto">Modul automat folosește aproximativ 10% din spațiul liber.</string>
+    <string name="playback_cache_info_auto">Modul automat folosește aproximativ 20% din spațiul liber.</string>
     <string name="playback_cache_info_manual_headroom">Modul manual păstrează o rezervă de aproximativ %1$dMB.</string>
     <string name="playback_cache_info_free_disk">Spațiu liber disponibil: %1$s.</string>
     <string name="playback_cache_info_restart">Noua limită de cache se aplică după repornirea aplicației când schimbi modul sau dimensiunea.</string>
@@ -4260,7 +4264,7 @@
     <string name="party_avatar_set_thumbs">Degete mari</string>
     <string name="party_invite_leaves_current">Dacă intri, părăsești petrecerea în care ești acum.</string>
     <string name="layout_episode_synopsis_under_row">Sinopsisul episodului sub rând</string>
-    <string name="layout_episode_synopsis_under_row_sub">Afișează sinopsisul episodului selectat sub rândul de episoade în aspectul Nuvio V2.</string>
+    <string name="layout_episode_synopsis_under_row_sub">Afișează sinopsisul episodului selectat sub rândul de episoade în aspectul Arc.</string>
     <string name="detail_episode_synopsis_none">Încă nu există sinopsis pentru acest episod.</string>
     <string name="player_track_role_commentary">Comentarii</string>
     <string name="player_track_role_audio_description">Audiodescriere</string>
@@ -4363,6 +4367,7 @@
     <string name="format_check_route_no_dv">Redat fără decodorul Dolby Vision.</string>
     <string name="format_check_note_closed_app">Data trecută aplicația s-a închis în timpul acestui clip, așa că a fost omis.</string>
     <string name="format_check_dv_clip_not_judged">Nu a putut fi evaluat pe acest dispozitiv. Încercați în schimb un film Dolby Vision.</string>
+    <string name="format_check_av1_low_memory">Acest dispozitiv are prea puțină memorie pentru a-l decoda software, așa că a fost omis.</string>
     <string name="format_check_note_tunneling">Redarea prin tunel este activată.</string>
     <string name="format_check_note_main_player">Playerul ales de dvs. este MPV, deci această verificare a folosit playerul principal.</string>
     <string name="format_check_note_audio_off">Acest format este dezactivat în setările audio.</string>
@@ -4503,7 +4508,7 @@
     <string name="report_exit_item">Ce a raportat Android</string>
     <string name="report_exit_item_hint">De ce s-a închis Arc și când</string>
     <string name="report_exit_trace">Urmă de sistem</string>
-    <string name="report_exit_trace_hint">Unde s-a oprit Arc, curățată la fel</string>
+    <string name="report_exit_trace_hint">Unde s-a oprit Arc și ultimele rânduri din jurnalul Arc chiar dinainte, care pot numi ce rula. Curățate la fel.</string>
     <string name="report_exit_none">Nu a fost găsită nicio închidere neașteptată recentă.</string>
     <string name="report_exit_cannot_tell">Android de pe acest dispozitiv nu îi spune lui Arc de ce s-a închis.</string>
     <string name="report_exit_prompt_title">Întreabă după o închidere neașteptată</string>
@@ -4585,8 +4590,10 @@
     <string name="display_mode_measured">Măsurat</string>
     <string name="display_mode_measured_off">Ecranul rulează la %1$s Hz, nu la %2$s Hz</string>
     <string name="qms_hint_title">Televizorul nu păstrează rata de cadre a filmului</string>
-    <string name="qms_hint_fix">Cea mai bună soluție: oprește QMS pe televizor</string>
-    <string name="qms_hint_fix_hint">În setările proprii ale televizorului pentru această intrare HDMI. Arc nu poate schimba asta.</string>
+    <string name="qms_hint_way_tv">Cel mai fluid: oprește QMS pe televizor</string>
+    <string name="qms_hint_way_tv_hint">În setările proprii ale televizorului pentru această intrare HDMI. Ecranul se întunecă o clipă la pornirea unui film. Arc nu poate schimba asta.</string>
+    <string name="qms_hint_way_film">Fără ecran negru: rata de cadre automată oprită, plus setarea pentru filme a televizorului</string>
+    <string name="qms_hint_way_film_hint">Boxul rămâne la 60 Hz, iar televizorul elimină singur sacadarea: Real Cinema pe LG (doar cu QMS oprit), CineMotion pe Sony, Judder Reduction setat la nivel scăzut pe Samsung, TCL și Hisense. Dacă boxul tău are propria setare pentru rata de cadre, oprește-o și pe aceea.</string>
     <string name="qms_hint_off">Oprește rata de cadre automată</string>
     <string name="qms_hint_keep">Păstrează așa</string>
     <string name="sub_prefer_addon_subtitles">Întâi subtitrări din suplimente</string>
@@ -4600,12 +4607,13 @@
     <string name="playback_afr_settle_delay_seconds">%1$d s</string>
     <string name="playback_afr_allow_low_rates">Permite 25 și 30 Hz</string>
     <string name="playback_afr_allow_low_rates_sub">Redă videoclipurile de 25 și 30 fps la 25 și 30 Hz în loc de 50 și 60 Hz, dacă televizorul le acceptă.</string>
+    <string name="playback_afr_other_sizes">Altă rezoluție la nevoie</string>
+    <string name="playback_afr_other_sizes_sub">Dacă televizorul nu are o frecvență potrivită la această rezoluție, Arc poate trece la una care are, de exemplu 4K la 24 Hz. Niciodată sub video. Rezoluția obișnuită revine când opriți.</string>
     <string name="qms_hint_body_v2">Arc a cerut %1$s Hz, dar ecranul rulează la %2$s Hz. %3$s</string>
     <string name="qms_hint_body_qms_v2">Arc a cerut %1$s Hz. Televizorul a schimbat frecvența fără o comutare completă (QMS) și rulează la %2$s Hz. %3$s</string>
     <string name="qms_hint_effect_repeat">Este posibil să observi un cadru repetat cam la fiecare %1$d s.</string>
     <string name="qms_hint_effect_judder">Se vede ca o sacadare constantă.</string>
     <string name="qms_hint_mode_tip">Unele boxe și receivere au o setare pentru frecvențe exacte de film (23,976 Hz), numite adesea frecvențe fracționare. Arc nu o poate schimba.</string>
-    <string name="qms_hint_off_hint_qms">Arc nu mai cere atunci frecvența filmului. Televizorul o poate schimba totuși singur.</string>
     <string name="qms_hint_ok">OK</string>
     <string name="player_error_torrent_no_space">Nu există destul spațiu liber pe acest dispozitiv pentru a porni acest torrent. Eliberează spațiu sau folosește „Clear torrent cache”.</string>
     <string name="subtitle_style_ass_size">Dimensiunea subtitrărilor stilizate</string>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tracking_ratings_off_stars_description">Oculta el botón de puntuar con estrellas. Los pulgares de Scout tienen su propio interruptor en Scout.</string>
+</resources>

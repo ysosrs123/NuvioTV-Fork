@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_titles_as_text">Titoli come testo</string>
+    <string name="layout_titles_as_text_sub">Mostra i titoli come testo semplice invece del loro logo nella Home, nelle schede, in Scout e nel player.</string>
+    <string name="layout_title_text_size">Dimensione dei titoli</string>
+    <string name="layout_title_text_size_sub">Quanto sono grandi i titoli mostrati come testo.</string>
+    <string name="layout_title_text_size_standard">Standard</string>
+    <string name="layout_title_text_size_large">Grande</string>
+    <string name="layout_title_text_size_extra_large">Molto grande</string>
+</resources>

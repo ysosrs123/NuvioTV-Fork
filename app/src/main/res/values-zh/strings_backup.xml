@@ -41,7 +41,7 @@
     <string name="backup_phone_save_instruction">用连接同一 Wi-Fi 的手机扫描，或在电脑上打开该地址。然后按“下载”，把文件存放在安全的地方。</string>
     <string name="backup_phone_restore_instruction">用连接同一 Wi-Fi 的手机扫描，或在电脑上打开该地址。然后选择您的备份文件。文件到达后，Arc 会在这里继续。</string>
     <string name="backup_choose_title">选择备份</string>
-    <string name="backup_choose_none">Arc 在此设备上找不到任何备份。重新安装后，请改从手机发送备份。</string>
+    <string name="backup_choose_none">Arc 只能看到此次安装在这台设备上保存的备份。从其他设备复制的文件，或重新安装前保存的文件，可能不会显示。请改从手机或电脑发送。</string>
     <string name="backup_restore_title">要恢复的内容</string>
     <string name="backup_restore_from">%1$s 的备份。制作设备：%2$s</string>
     <string name="backup_restore_note">恢复会替换此设备上的这些设置，然后 Arc 会重启。登录后，您的 Nuvio 账户随后会将其同步的设置发送到您的其他设备。</string>
@@ -81,4 +81,5 @@
     <string name="backup_web_sent">已发送。请在电视上继续。</string>
     <string name="backup_web_not_backup">该文件不是 Arc 备份。</string>
     <string name="backup_web_failed">无法发送文件。请重试。</string>
+    <string name="backup_trakt_sign_in_again">你的 Trakt 登录会留在创建此备份的设备上。请在此设备的设置 > 追踪中登录 Trakt。</string>
 </resources>

@@ -11,4 +11,9 @@
     <!-- Nuvio-test additions -->
     <string name="v2_intro_sound_title">Intro-geluid</string>
     <string name="v2_intro_sound_subtitle">Speel de intro af met geluid, in surround als je systeem dat ondersteunt</string>
+    <string name="v2_obsidian_texture_title">Steenstructuur</string>
+    <string name="v2_obsidian_texture_subtitle">Vage steenbanden in het zwarte glas</string>
+    <string name="v2_cut_edges_title">Geslepen randen</string>
+    <string name="v2_cut_edges_subtitle">Een fijne, verlichte rand op menu\'s en pop-ups</string>
+    <string name="original_obsidian_subtitle">Pop-ups van zwart glas met een fijne geslepen rand</string>
 </resources>

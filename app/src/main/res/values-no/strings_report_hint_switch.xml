@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_playback_switch_off_message">Rapportknapper er slått av på denne profilen. Slå dem på, spill av filmen og trykk Rapporter i spillerkontrollene.</string>
+    <string name="report_playback_switch_on_action">Slå på rapportknapper</string>
+    <string name="report_playback_switch_on_done">Rapportknapper er slått på</string>
+</resources>

@@ -198,4 +198,15 @@
     <string name="scout_award_bafta">BAFTA</string>
     <string name="scout_award_emmy">Emmys</string>
     <string name="scout_award_actor">Actor Awards</string>
+    <string name="scout_country_top">Top 10 transliacijoms: %1$s</string>
+    <string name="scout_country_cinemas">Kino teatruose: %1$s</string>
+    <string name="scout_country_made">Sukurta: %1$s</string>
+    <string name="scout_country_why_top">%2$s: šią savaitę %1$d vieta prenumeruojamose transliacijose.</string>
+    <string name="scout_country_why_cinema">%1$s: kino teatruose nuo %2$s.</string>
+    <string name="scout_country_why_made_series">Serialas iš šios šalies (%1$s), dabar tarp populiariausių.</string>
+    <string name="scout_country_why_made_film">Filmas iš šios šalies (%1$s), dabar tarp populiariausių.</string>
+    <string name="scout_country_since">Nuo %1$s</string>
+    <string name="scout_country_setting">Rodyti mano šalį Scout</string>
+    <string name="scout_country_setting_sub">Top 10 transliacijoms, kas rodoma kino teatruose ir kas kuriama šalyje, nustatytoje jūsų Android TV</string>
+    <string name="licenses_attributions_justwatch_body">Transliacijų prieinamumo duomenys iš JustWatch.</string>
 </resources>

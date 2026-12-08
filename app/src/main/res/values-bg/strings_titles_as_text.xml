@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_titles_as_text">Заглавия като текст</string>
+    <string name="layout_titles_as_text_sub">Показва заглавията като обикновен текст вместо логото им в Начало, страниците с подробности, Scout и плейъра.</string>
+    <string name="layout_title_text_size">Размер на заглавието</string>
+    <string name="layout_title_text_size_sub">Колко големи са заглавията, показани като текст.</string>
+    <string name="layout_title_text_size_standard">Стандартен</string>
+    <string name="layout_title_text_size_large">Голям</string>
+    <string name="layout_title_text_size_extra_large">Много голям</string>
+</resources>

@@ -24,7 +24,7 @@
     <string name="scout_row_mixes_sub">Dina sparade mixar och säsongens högtidsmix</string>
     <string name="scout_ratings_enabled">Betygsätt titlar</string>
     <string name="scout_ratings_enabled_sub">Visar knappen Betygsätt, tummarna i långtrycksmenyn och frågan efter en film</string>
-    <string name="scout_ratings_off_note">Döljer knappen Betygsätt, tummarna i menyn och frågan efter en film. Dina betyg räknas fortfarande.</string>
+    <string name="scout_ratings_off_note">Döljer tumknappen Betygsätt, tummarna i menyn och frågan efter en film. Dina betyg räknas fortfarande.</string>
     <string name="scout_ask_enabled">Fråga hur det var efter en film</string>
     <string name="scout_ask_enabled_sub">Inget för mig, gillar eller älskar när du lämnar spelaren</string>
     <string name="scout_send_ratings">Skicka mina betyg till trackers</string>

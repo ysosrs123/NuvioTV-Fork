@@ -13,4 +13,9 @@
     <string name="v2_intro_animation_subtitle">在背景載入首頁和海報時顯示開場動畫</string>
     <string name="v2_intro_sound_title">開場音效</string>
     <string name="v2_intro_sound_subtitle">播放開場動畫的音效，系統支援時使用環繞聲</string>
+    <string name="v2_obsidian_texture_title">石紋</string>
+    <string name="v2_obsidian_texture_subtitle">黑色玻璃中若隱若現的石紋</string>
+    <string name="v2_cut_edges_title">切割邊緣</string>
+    <string name="v2_cut_edges_subtitle">選單和彈出視窗上的一道細光邊</string>
+    <string name="original_obsidian_subtitle">帶細切割邊緣的黑色玻璃彈出視窗</string>
 </resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_stats_corner">Vị trí bảng thống kê</string>
+    <string name="playback_stats_corner_sub">Bảng thống kê phát lại hiện ở góc nào của màn hình.</string>
+    <string name="playback_stats_corner_top_right">Trên cùng bên phải</string>
+    <string name="playback_stats_corner_top_left">Trên cùng bên trái</string>
+    <string name="playback_stats_corner_bottom_right">Dưới cùng bên phải</string>
+    <string name="playback_stats_corner_bottom_left">Dưới cùng bên trái</string>
+    <string name="playback_stats_corner_across_top">Ngang phía trên</string>
+</resources>

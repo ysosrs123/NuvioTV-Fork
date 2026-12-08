@@ -11,4 +11,9 @@
     <!-- Nuvio-test additions -->
     <string name="v2_intro_sound_title">Įžanginis garsas</string>
     <string name="v2_intro_sound_subtitle">Leisti įžangą su garsu, erdviniu garsu, jei jūsų sistema tai palaiko</string>
+    <string name="v2_obsidian_texture_title">Akmens tekstūra</string>
+    <string name="v2_obsidian_texture_subtitle">Švelnios akmens juostos juodame stikle</string>
+    <string name="v2_cut_edges_title">Šlifuoti kraštai</string>
+    <string name="v2_cut_edges_subtitle">Plonas šviečiantis kraštas meniu ir iššokančiuose languose</string>
+    <string name="original_obsidian_subtitle">Juodo stiklo iššokantys langai su plonu šlifuotu kraštu</string>
 </resources>

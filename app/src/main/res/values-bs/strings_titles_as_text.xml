@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_titles_as_text">Naslovi kao tekst</string>
+    <string name="layout_titles_as_text_sub">Prikazuje naslove kao običan tekst umjesto logotipa na Početnoj, stranicama detalja, u Scoutu i plejeru.</string>
+    <string name="layout_title_text_size">Veličina naslova</string>
+    <string name="layout_title_text_size_sub">Koliko su veliki naslovi prikazani kao tekst.</string>
+    <string name="layout_title_text_size_standard">Standardno</string>
+    <string name="layout_title_text_size_large">Veliko</string>
+    <string name="layout_title_text_size_extra_large">Vrlo veliko</string>
+</resources>

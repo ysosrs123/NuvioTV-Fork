@@ -11,4 +11,9 @@
     <!-- Nuvio-test additions -->
     <string name="v2_intro_sound_title">Introlyd</string>
     <string name="v2_intro_sound_subtitle">Spill av introen med lyd, i surround der systemet ditt støtter det</string>
+    <string name="v2_obsidian_texture_title">Steinstruktur</string>
+    <string name="v2_obsidian_texture_subtitle">Svake steinstriper i det svarte glasset</string>
+    <string name="v2_cut_edges_title">Slipte kanter</string>
+    <string name="v2_cut_edges_subtitle">En fin, opplyst kant på menyer og hurtigvinduer</string>
+    <string name="original_obsidian_subtitle">Hurtigvinduer i svart glass med en fin slipt kant</string>
 </resources>

@@ -189,4 +189,15 @@
     <string name="scout_award_bafta">BAFTA</string>
     <string name="scout_award_emmy">Emmys</string>
     <string name="scout_award_actor">Actor Awards</string>
+    <string name="scout_country_top">%1$sで配信中のトップ10</string>
+    <string name="scout_country_cinemas">%1$sで劇場公開中</string>
+    <string name="scout_country_made">%1$s制作</string>
+    <string name="scout_country_why_top">%2$sの定額配信で今週%1$d位。</string>
+    <string name="scout_country_why_cinema">%1$sで%2$sから劇場公開中。</string>
+    <string name="scout_country_why_made_series">%1$s制作のシリーズ。いま特に人気の作品です。</string>
+    <string name="scout_country_why_made_film">%1$s制作の映画。いま特に人気の作品です。</string>
+    <string name="scout_country_since">%1$sから</string>
+    <string name="scout_country_setting">Scoutに自分の国を表示</string>
+    <string name="scout_country_setting_sub">配信中のトップ10、劇場公開中の作品、Android TVで設定した国で制作された作品</string>
+    <string name="licenses_attributions_justwatch_body">配信状況のデータ提供: JustWatch</string>
 </resources>

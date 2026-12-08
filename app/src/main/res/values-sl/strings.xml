@@ -614,6 +614,9 @@
     <string name="sub_secondary_lang">Sekundarni prednostni jezik</string>
 	<string name="sub_use_forced_subtitles">Uporabi vsiljene podnapise</string>
     <string name="sub_use_forced_subtitles_desc">Raje uporabi vsiljene podnapise, ko se zvok ujema z jezikom podnapisov; če niso na voljo, ne izberi ničesar</string>
+    <string name="sub_prefer_sdh">Raje uporabi podnapise SDH</string>
+    <string name="sub_prefer_sdh_desc">Pri izbiri polnih podnapisov raje izberi SDH (opisi zvokov in imena govorcev) kot običajne v istem jeziku</string>
+    <string name="sub_strip_sdh_ignored_by_prefer_sdh">Prezrto, dokler je vklopljeno Raje uporabi podnapise SDH</string>
     <string name="sub_show_only_preferred_languages">Prikaži samo prednostne jezike</string>
     <string name="sub_show_only_preferred_languages_desc">Skrij vse druge jezike podnapisov s seznama za izbiro</string>																				 
     <string name="sub_organization">Organizacija podnapisov</string>
@@ -3062,7 +3065,7 @@
     <string name="party_avatar_set_thumbs">Palci</string>
     <string name="party_invite_leaves_current">S pridružitvijo zapustite skupni ogled, v katerem ste zdaj.</string>
     <string name="layout_episode_synopsis_under_row">Opis epizode pod vrstico</string>
-    <string name="layout_episode_synopsis_under_row_sub">Prikaži opis fokusirane epizode pod vrstico epizod v videzu Nuvio V2.</string>
+    <string name="layout_episode_synopsis_under_row_sub">Prikaži opis fokusirane epizode pod vrstico epizod v videzu Arc.</string>
     <string name="detail_episode_synopsis_none">Ta epizoda še nima opisa.</string>
     <string name="player_track_role_commentary">Komentar</string>
     <string name="player_track_role_audio_description">Zvočni opis</string>
@@ -3167,6 +3170,7 @@
     <string name="format_check_route_no_dv">Predvajano brez dekodirnika Dolby Vision.</string>
     <string name="format_check_note_closed_app">Aplikacija se je zadnjič med tem posnetkom zaprla, zato je bil preskočen.</string>
     <string name="format_check_dv_clip_not_judged">Na tej napravi ni bilo mogoče oceniti. Namesto tega poskusite film v Dolby Vision.</string>
+    <string name="format_check_av1_low_memory">Ta naprava ima premalo pomnilnika za programsko dekodiranje, zato je bil preskočen.</string>
     <string name="format_check_note_tunneling">Tunelirano predvajanje je vklopljeno.</string>
     <string name="format_check_note_main_player">Vaš izbrani predvajalnik je MPV, zato je to preverjanje uporabilo glavni predvajalnik.</string>
     <string name="format_check_note_audio_off">Ta format je izklopljen v vaših zvočnih nastavitvah.</string>
@@ -3357,7 +3361,7 @@
     <string name="report_exit_item">Kaj je sporočil Android</string>
     <string name="report_exit_item_hint">Zakaj se je Arc zaprl in kdaj</string>
     <string name="report_exit_trace">Sistemski sled</string>
-    <string name="report_exit_trace_hint">Kje se je Arc ustavil, očiščen na enak način</string>
+    <string name="report_exit_trace_hint">Kje se je Arc ustavil in zadnje vrstice dnevnika Arc tik pred tem, ki lahko navajajo, kaj se je predvajalo. Očiščeno na enak način.</string>
     <string name="report_exit_none">Nedavnega nepričakovanega zaprtja ni bilo najti.</string>
     <string name="report_exit_cannot_tell">Android na tej napravi ne pove Arcu, zakaj se je zaprl.</string>
     <string name="report_exit_prompt_title">Vprašaj po nepričakovanem zaprtju</string>
@@ -3443,8 +3447,10 @@
     <string name="display_mode_measured">Izmerjeno</string>
     <string name="display_mode_measured_off">Zaslon deluje pri %1$s Hz, ne pri %2$s Hz</string>
     <string name="qms_hint_title">Vaš televizor ne ohranja hitrosti sličic filma</string>
-    <string name="qms_hint_fix">Najboljša rešitev: izklopite QMS na televizorju</string>
-    <string name="qms_hint_fix_hint">V nastavitvah samega televizorja za ta vhod HDMI. Arc tega ne more spremeniti.</string>
+    <string name="qms_hint_way_tv">Najbolj tekoče: izklopite QMS na televizorju</string>
+    <string name="qms_hint_way_tv_hint">V nastavitvah samega televizorja za ta vhod HDMI. Ob začetku filma zaslon za trenutek potemni. Arc tega ne more spremeniti.</string>
+    <string name="qms_hint_way_film">Brez temnega zaslona: samodejna hitrost sličic izklopljena, poleg tega nastavitev televizorja za filme</string>
+    <string name="qms_hint_way_film_hint">Naprava ostane pri 60 Hz, televizor pa sam odpravi zatikanje: Real Cinema pri LG (samo z izklopljenim QMS), CineMotion pri Sony, Judder Reduction nastavljen nizko pri Samsung, TCL in Hisense. Če ima vaša naprava svojo nastavitev hitrosti sličic, izklopite tudi to.</string>
     <string name="qms_hint_off">Izklopi samodejno hitrost sličic</string>
     <string name="qms_hint_keep">Pusti, kot je</string>
     <string name="sub_prefer_addon_subtitles">Najprej podnapisi iz dodatkov</string>
@@ -3458,12 +3464,13 @@
     <string name="playback_afr_settle_delay_seconds">%1$d s</string>
     <string name="playback_afr_allow_low_rates">Dovoli 25 in 30 Hz</string>
     <string name="playback_afr_allow_low_rates_sub">Predvaja video s 25 in 30 sličicami/s pri 25 in 30 Hz namesto pri 50 in 60 Hz, če jih televizor podpira.</string>
+    <string name="playback_afr_other_sizes">Po potrebi uporabi drugo ločljivost</string>
+    <string name="playback_afr_other_sizes_sub">Če televizor pri tej ločljivosti nima ustrezne frekvence, lahko Arc preklopi na ločljivost, ki jo ima, na primer 4K pri 24 Hz. Nikoli nižje od videa. Običajna ločljivost se vrne, ko ustavite.</string>
     <string name="qms_hint_body_v2">Arc je zahteval %1$s Hz, a zaslon deluje pri %2$s Hz. %3$s</string>
     <string name="qms_hint_body_qms_v2">Arc je zahteval %1$s Hz. Televizor je spremenil frekvenco brez popolnega preklopa (QMS) in deluje pri %2$s Hz. %3$s</string>
     <string name="qms_hint_effect_repeat">Približno vsakih %1$d s lahko opazite ponovljeno sličico.</string>
     <string name="qms_hint_effect_judder">To se vidi kot enakomerno zatikanje.</string>
     <string name="qms_hint_mode_tip">Nekatere naprave in sprejemniki imajo nastavitev za natančne filmske frekvence (23,976 Hz), pogosto imenovane ulomljene. Arc je ne more spremeniti.</string>
-    <string name="qms_hint_off_hint_qms">Arc potem ne zahteva več frekvence filma. Televizor jo lahko še vedno spremeni sam.</string>
     <string name="qms_hint_ok">V redu</string>
     <string name="about_update_optimize_install_title">Optimiziraj posodobitve med namestitvijo</string>
     <string name="about_update_optimize_install_subtitle">Hitrejši prvi zagon po posodobitvi, vendar se aplikacija med namestitvijo zapre za približno minuto. Izklopi za uporabo Androidovega zaslona za namestitev</string>

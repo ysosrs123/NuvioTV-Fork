@@ -204,6 +204,8 @@
     <string name="plex_home_user_description">İlerleme, izlendi işaretleri ve İzlemeye Devam Et bu kullanıcıyı izler.</string>
     <string name="plex_home_rows">Plex Ana Sayfa satırları</string>
     <string name="plex_home_rows_description">Plex\'in bu sunucudaki kendi satırlarını (Son Eklenenler ve daha fazlası) Nuvio Arc\'nun Ana Sayfa\'sında göster.</string>
+    <string name="server_home_rows">%1$s Ana Sayfa satırları</string>
+    <string name="server_home_rows_description">Bu %1$s sunucusunun kendi satırlarını (Son Eklenenler ve daha fazlası) Nuvio Arc\'nun Ana Sayfa\'sında göster.</string>
     <string name="plex_remote_pass_needed">Plex bunu ev dışında oynatmaz. Nuvio Arc gibi uygulamalarda bunun için sunucuda Plex Pass veya sizde Remote Watch Pass gerekir. Evde ücretsiz oynatılır.</string>
     <string name="server_library_sort_title">A\'dan Z\'ye</string>
     <string name="server_library_sort_released">En yeni çıkanlar</string>

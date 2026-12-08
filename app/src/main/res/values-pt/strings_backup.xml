@@ -41,7 +41,7 @@
     <string name="backup_phone_save_instruction">Lê o código com um telemóvel na mesma rede Wi-Fi ou abre o endereço num computador. Depois carrega em Transferir e guarda o ficheiro num local seguro.</string>
     <string name="backup_phone_restore_instruction">Lê o código com um telemóvel na mesma rede Wi-Fi ou abre o endereço num computador. Depois escolhe o ficheiro da cópia. O Arc continua aqui quando ele chegar.</string>
     <string name="backup_choose_title">Escolher uma cópia</string>
-    <string name="backup_choose_none">O Arc não encontra cópias nesta box. Depois de reinstalar, envia uma a partir do telemóvel.</string>
+    <string name="backup_choose_none">O Arc só vê as cópias que esta instalação guardou nesta box. Um ficheiro copiado de outra box, ou guardado antes de reinstalar, pode não aparecer. Envia-o a partir do telemóvel ou do computador.</string>
     <string name="backup_restore_title">O que restaurar</string>
     <string name="backup_restore_from">Cópia de %1$s. Feita em: %2$s</string>
     <string name="backup_restore_note">Restaurar substitui estas definições nesta box e depois o Arc reinicia. Com sessão iniciada, a tua conta Nuvio envia depois as definições sincronizadas para os teus outros dispositivos.</string>
@@ -81,4 +81,5 @@
     <string name="backup_web_sent">Enviado. Continua na TV.</string>
     <string name="backup_web_not_backup">Esse ficheiro não é uma cópia do Arc.</string>
     <string name="backup_web_failed">Não foi possível enviar o ficheiro. Tenta novamente.</string>
+    <string name="backup_trakt_sign_in_again">A tua sessão do Trakt fica no dispositivo de onde veio esta cópia de segurança. Inicia sessão no Trakt aqui em Definições > Tracking.</string>
 </resources>

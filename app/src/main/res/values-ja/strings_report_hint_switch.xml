@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_playback_switch_off_message">このプロフィールでは報告ボタンがオフです。オンにしてから作品を再生し、プレーヤーの操作で「報告」を押してください。</string>
+    <string name="report_playback_switch_on_action">報告ボタンをオンにする</string>
+    <string name="report_playback_switch_on_done">報告ボタンをオンにしました</string>
+</resources>

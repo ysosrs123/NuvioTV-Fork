@@ -11,4 +11,9 @@
     <!-- Nuvio-test additions -->
     <string name="v2_intro_sound_title">Dźwięk wstępu</string>
     <string name="v2_intro_sound_subtitle">Odtwarzaj wstęp z dźwiękiem, w dźwięku przestrzennym, jeśli twój system go obsługuje</string>
+    <string name="v2_obsidian_texture_title">Tekstura kamienia</string>
+    <string name="v2_obsidian_texture_subtitle">Delikatne kamienne pasma w czarnym szkle</string>
+    <string name="v2_cut_edges_title">Szlifowane krawędzie</string>
+    <string name="v2_cut_edges_subtitle">Cienka, podświetlona krawędź w menu i oknach</string>
+    <string name="original_obsidian_subtitle">Okna z czarnego szkła z cienką szlifowaną krawędzią</string>
 </resources>

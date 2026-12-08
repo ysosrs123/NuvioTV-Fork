@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_check_open_video">Hap cilësimet e Videos</string>
+    <string name="report_found_torrent_title">Ky torrent nuk ka pothuajse asnjë seed</string>
+    <string name="report_found_torrent_none">Askush nuk e ndan skedarin e plotë, ndaj ai vjen shumë ngadalë për t\'u luajtur pa ndërprerje. Kjo vjen nga torrenti, jo nga Arc. Provo një burim me më shumë seed ose një burim Debrid.</string>
+    <string name="report_found_torrent_one">Vetëm një person e ndan këtë skedar, ndaj ai vjen shumë ngadalë për t\'u luajtur pa ndërprerje. Kjo vjen nga torrenti, jo nga Arc. Provo një burim me më shumë seed ose një burim Debrid.</string>
+    <string name="report_found_torrent_two">Vetëm dy persona e ndajnë këtë skedar, ndaj ai vjen shumë ngadalë për t\'u luajtur pa ndërprerje. Kjo vjen nga torrenti, jo nga Arc. Provo një burim me më shumë seed ose një burim Debrid.</string>
+    <string name="report_found_rate_title">Ekrani yt nuk ka frekuencë që i përshtatet këtij filmi</string>
+    <string name="report_found_rate_res">Ky film luhet me %1$s kuadro në sekondë, por ekrani yt ofron vetëm %2$s Hz në këtë rezolucion, ndaj lëvizja ngec %3$s. Aktivizo “Përputhja e rezolucionit” në Arc, ose zgjidh %4$s te cilësimet e ekranit të vetë pajisjes.</string>
+    <string name="report_found_rate_box">Ky film luhet me %1$s kuadro në sekondë, por ekrani yt ofron vetëm %2$s Hz në këtë rezolucion, ndaj lëvizja ngec %3$s. Zgjidh %4$s te cilësimet e ekranit të vetë pajisjes, nëse ofrohet.</string>
+    <string name="report_found_judder_once">rreth një herë në sekondë</string>
+    <string name="report_found_judder_twice">rreth dy herë në sekondë</string>
+    <string name="report_found_judder_often">disa herë në sekondë</string>
+    <string name="report_found_rate_hz">%1$s Hz</string>
+    <string name="report_found_rate_either">%1$s Hz ose %2$s Hz</string>
+    <string name="report_found_rate_mode">%1$s në %2$s Hz</string>
+    <string name="report_found_rate_no_other">asnjë frekuencë tjetër në këtë rezolucion</string>
+    <string name="report_found_memory_title">Pajisjes i mbaroi memoria</string>
+    <string name="report_found_memory">Android e mbylli Arc sepse pajisjes i mungonte memoria. Vetë Arc përdorte një sasi normale. Rinise pajisjen për të liruar memorien dhe mbyll aplikacionet që punojnë në sfond. Një kopje 1080p e një filmi kërkon më pak memorie se një kopje e madhe 4K.</string>
+    <string name="report_found_memory_facts">Arc %1$d MB · pajisja %2$d GB · %3$d MB të lira</string>
+    <string name="report_found_firmware_title">Softueri i vetë pajisjes u rrëzua</string>
+    <string name="report_found_firmware_test">Arc u mbyll nga një defekt brenda firmuerit të pajisjes (një pjesë me emrin %1$s), jo në Arc. Kjo ndodh në firmuerin provë të Ugoos. Nëse FEL është aktiv, provo ta çaktivizosh te cilësimet e pajisjes, ose prit një përditësim firmueri nga Ugoos.</string>
+    <string name="report_found_firmware">Arc u mbyll nga një defekt brenda firmuerit të pajisjes (një pjesë me emrin %1$s), jo në Arc. Kjo ndodh në firmuerin e Ugoos. Nëse FEL është aktiv, provo ta çaktivizosh te cilësimet e pajisjes, ose prit një përditësim firmueri nga Ugoos.</string>
+    <string name="report_found_firmware_test_label">firmuer provë</string>
+</resources>

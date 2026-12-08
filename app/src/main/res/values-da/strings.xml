@@ -644,8 +644,6 @@
     <string name="audio_dv5_to_dv81_sub">Omskriver metadata for Profil 5 som Profil 8.1. Kun til enheder uden en native DV5-decoder. Farverne kan blive forkerte.</string>
     <string name="audio_strip_hdr10plus_title">Fjern HDR10+ Metadata</string>
     <string name="audio_strip_hdr10plus_sub">Fjerner HDR10+ dynamisk metadata fra streams. Når Konverter til DV8.1 også er aktiveret, køres fjernelsen efter konverteringen.</string>
-    <string name="audio_dv7_preserve_mapping_title">Bevar DV-mapping (DV7 til DV8.1)</string>
-    <string name="audio_dv7_preserve_mapping_sub">Beder libdovi om at bevare mappingen, men det kan den ikke i denne version, så afspilningen bruger standardkonverteringen til 8.1, og mappingen bevares ikke.</string>
     <string name="dv7_libdovi_mode_caption" translatable="false">Conversion mode (auto-selected, do not change unless instructed). Pick one to force it; None uses auto. Active only when DV7 Handling is Convert to DV8.1.</string>
     <string name="dv7_libdovi_mode_row_title" translatable="false">Conversion mode</string>
     <string name="dv7_libdovi_mode_none_title" translatable="false">None</string>
@@ -684,6 +682,9 @@
     <string name="sub_secondary_lang">Sekundært foretrukket sprog</string>
     <string name="sub_use_forced_subtitles">Brug tvungne undertekster</string>
     <string name="sub_use_forced_subtitles_desc">Foretræk tvungne undertekster når lydsporet matcher undertekstens sprog; vælg ingenting hvis utilgængeligt</string>
+    <string name="sub_prefer_sdh">Foretræk SDH-undertekster</string>
+    <string name="sub_prefer_sdh_desc">Når et komplet undertekstspor vælges, foretræk SDH (lydbeskrivelser og navne på talere) frem for almindelige på samme sprog</string>
+    <string name="sub_strip_sdh_ignored_by_prefer_sdh">Ignoreres, mens Foretræk SDH-undertekster er slået til</string>
     <string name="sub_show_only_preferred_languages">Vis kun foretrukne sprog</string>
     <string name="sub_show_only_preferred_languages_desc">Skjul alle andre undertekstsprog fra valglisten</string>
     <string name="sub_organization">Undertekstorganisering</string>
@@ -1013,7 +1014,9 @@
     <string name="debrid_stream_per_resolution_limit_title">Grænse pr. opløsning</string>
     <string name="debrid_stream_per_resolution_limit_subtitle">Begræns gentagne 2160p-, 1080p- og 720p-resultater efter sortering.</string>
     <string name="debrid_stream_per_quality_limit_title">Grænse pr. kvalitet</string>
+    <string name="debrid_stream_per_resolution_quality_limit_title">Grænse pr. opløsning og kvalitet</string>
     <string name="debrid_stream_per_quality_limit_subtitle">Begræns gentagne BluRay-, WEB-DL- og REMUX-resultater efter sortering.</string>
+    <string name="debrid_stream_per_resolution_quality_limit_subtitle">Begræns gentagne resultater for hvert par af opløsning og kvalitet (for eksempel 4K REMUX eller 1080p WEB-DL) efter sortering.</string>
     <string name="debrid_stream_size_range_title">Størrelsesinterval</string>
     <string name="debrid_stream_size_range_subtitle">Filtrer streams efter filstørrelse.</string>
     <string name="debrid_stream_resolutions_preferred">Foretrukne opløsninger</string>
@@ -2587,6 +2590,7 @@
     <string name="web_debrid_stream_rules">Streamregler</string>
     <string name="web_debrid_per_resolution">Per opløsning</string>
     <string name="web_debrid_per_quality">Per kvalitet</string>
+    <string name="web_debrid_per_resolution_quality">Per opløsning og kvalitet</string>
     <string name="web_debrid_min_size_gb">Min. størrelse GB</string>
     <string name="web_debrid_max_size_gb">Maks. størrelse GB</string>
     <string name="web_debrid_restore_default">Gendan standard</string>
@@ -2643,7 +2647,7 @@
     <string name="playback_cache_vod_size">VOD-cachestørrelse</string>
     <string name="playback_cache_vod_size_sub">Maksimal diskbrug for progressiv VOD-cache (LRU-udryddet).</string>
     <string name="playback_cache_info_range">Interval: %1$d-%2$d MB.</string>
-    <string name="playback_cache_info_auto">Automatisk tilstand sigter mod ca. 10% af ledig plads.</string>
+    <string name="playback_cache_info_auto">Automatisk tilstand sigter mod ca. 20% af ledig plads.</string>
     <string name="playback_cache_info_manual_headroom">Manuel tilstand holder ca. %1$dMB frirum.</string>
     <string name="playback_cache_info_free_disk">Ledig diskplads: %1$s.</string>
     <string name="playback_cache_info_restart">Ny cachegrænse træder i kraft efter genstart af appen, når der skiftes mellem tilstande/størrelser.</string>
@@ -3586,7 +3590,7 @@
     <string name="party_avatar_set_thumbs">Tommelfingre</string>
     <string name="party_invite_leaves_current">Hvis du deltager, forlader du den fest, du er i nu.</string>
     <string name="layout_episode_synopsis_under_row">Episodebeskrivelse under rækken</string>
-    <string name="layout_episode_synopsis_under_row_sub">Vis beskrivelsen af den fokuserede episode under episoderækken i Nuvio V2-stilen.</string>
+    <string name="layout_episode_synopsis_under_row_sub">Vis beskrivelsen af den fokuserede episode under episoderækken i Arc-stilen.</string>
     <string name="detail_episode_synopsis_none">Der er endnu ingen beskrivelse af denne episode.</string>
     <string name="player_track_role_commentary">Kommentar</string>
     <string name="player_track_role_audio_description">Synstolkning</string>
@@ -3691,6 +3695,7 @@
     <string name="format_check_route_no_dv">Afspillet uden Dolby Vision-dekoderen.</string>
     <string name="format_check_note_closed_app">Appen lukkede under dette klip sidste gang, så det blev sprunget over.</string>
     <string name="format_check_dv_clip_not_judged">Kunne ikke vurderes på denne boks. Prøv en film i Dolby Vision i stedet.</string>
+    <string name="format_check_av1_low_memory">Denne boks har for lidt hukommelse til at afkode det i software, så det blev sprunget over.</string>
     <string name="format_check_note_tunneling">Tunneleret afspilning er slået til.</string>
     <string name="format_check_note_main_player">Din valgte afspiller er MPV, så dette tjek brugte hovedafspilleren.</string>
     <string name="format_check_note_audio_off">Dette format er slået fra i dine lydindstillinger.</string>
@@ -3877,7 +3882,7 @@
     <string name="report_exit_item">Hvad Android rapporterede</string>
     <string name="report_exit_item_hint">Hvorfor Arc lukkede, og hvornår</string>
     <string name="report_exit_trace">Systemspor</string>
-    <string name="report_exit_trace_hint">Hvor Arc stoppede, renset på samme måde</string>
+    <string name="report_exit_trace_hint">Hvor Arc stoppede, og Arcs sidste loglinjer fra lige før, som kan nævne, hvad der blev afspillet. Renset på samme måde.</string>
     <string name="report_exit_none">Der blev ikke fundet nogen nylig uventet lukning.</string>
     <string name="report_exit_cannot_tell">Android på denne enhed fortæller ikke Arc, hvorfor den lukkede.</string>
     <string name="report_exit_prompt_title">Spørg efter en uventet lukning</string>
@@ -3955,8 +3960,10 @@
     <string name="display_mode_measured">Målt</string>
     <string name="display_mode_measured_off">Skærmen kører med %1$s Hz, ikke %2$s Hz</string>
     <string name="qms_hint_title">Dit TV holder ikke filmens billedhastighed</string>
-    <string name="qms_hint_fix">Bedste løsning: slå QMS fra på TV\'et</string>
-    <string name="qms_hint_fix_hint">I TV\'ets egne indstillinger for denne HDMI-indgang. Arc kan ikke ændre det.</string>
+    <string name="qms_hint_way_tv">Mest flydende: slå QMS fra på TV\'et</string>
+    <string name="qms_hint_way_tv_hint">I TV\'ets egne indstillinger for denne HDMI-indgang. Skærmen bliver kort sort, når en film starter. Arc kan ikke ændre det.</string>
+    <string name="qms_hint_way_film">Ingen sort skærm: billedhastighedstilpasning fra, plus dit TV\'s filmindstilling</string>
+    <string name="qms_hint_way_film_hint">Boksen bliver på 60 Hz, og TV\'et fjerner selv hakken: Real Cinema på LG (kun med QMS slået fra), CineMotion på Sony, Judder Reduction sat lavt på Samsung, TCL og Hisense. Hvis din boks har sin egen indstilling for billedhastighed, så slå den fra også.</string>
     <string name="qms_hint_off">Slå billedhastighedstilpasning fra</string>
     <string name="qms_hint_keep">Behold som nu</string>
     <string name="sub_prefer_addon_subtitles">Addon-undertekster først</string>
@@ -3970,12 +3977,13 @@
     <string name="playback_afr_settle_delay_seconds">%1$d s</string>
     <string name="playback_afr_allow_low_rates">Tillad 25 og 30 Hz</string>
     <string name="playback_afr_allow_low_rates_sub">Afspiller video i 25 og 30 fps ved 25 og 30 Hz i stedet for 50 og 60 Hz, hvis dit tv understøtter det.</string>
+    <string name="playback_afr_other_sizes">Brug en anden opløsning ved behov</string>
+    <string name="playback_afr_other_sizes_sub">Hvis dit tv ikke har en passende frekvens i denne opløsning, kan Arc skifte til en, der har, f.eks. 4K ved 24 Hz. Aldrig lavere end videoen. Din normale opløsning vender tilbage, når du stopper.</string>
     <string name="qms_hint_body_v2">Arc bad om %1$s Hz, men din skærm kører med %2$s Hz. %3$s</string>
     <string name="qms_hint_body_qms_v2">Arc bad om %1$s Hz. Dit TV skiftede opdateringshastighed uden et fuldt skift (QMS) og kører med %2$s Hz. %3$s</string>
     <string name="qms_hint_effect_repeat">Du kan se et gentaget billede cirka hvert %1$d. sekund.</string>
     <string name="qms_hint_effect_judder">Det ses som en jævn hakken.</string>
     <string name="qms_hint_mode_tip">Nogle bokse og receivere har en indstilling for præcise billedhastigheder for film (23,976 Hz), ofte kaldet brøkhastigheder. Arc kan ikke ændre den.</string>
-    <string name="qms_hint_off_hint_qms">Arc holder så op med at bede om filmens billedhastighed. Dit TV kan stadig selv skifte opdateringshastighed.</string>
     <string name="qms_hint_ok">OK</string>
     <string name="about_update_optimize_install_title">Optimer opdateringer under installation</string>
     <string name="about_update_optimize_install_subtitle">Hurtigere første start efter en opdatering, men appen lukker i omkring et minut under installationen. Slå fra for at bruge Androids installationsskærm i stedet</string>

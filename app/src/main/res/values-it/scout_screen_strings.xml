@@ -192,4 +192,15 @@
     <string name="scout_award_bafta">BAFTA</string>
     <string name="scout_award_emmy">Emmys</string>
     <string name="scout_award_actor">Actor Awards</string>
+    <string name="scout_country_top">Top 10 in streaming: %1$s</string>
+    <string name="scout_country_cinemas">Al cinema: %1$s</string>
+    <string name="scout_country_made">Produzione: %1$s</string>
+    <string name="scout_country_why_top">%2$s: numero %1$d questa settimana in streaming in abbonamento.</string>
+    <string name="scout_country_why_cinema">%1$s: al cinema dal %2$s.</string>
+    <string name="scout_country_why_made_series">Una serie di questo paese (%1$s), tra le più popolari ora.</string>
+    <string name="scout_country_why_made_film">Un film di questo paese (%1$s), tra i più popolari ora.</string>
+    <string name="scout_country_since">Dal %1$s</string>
+    <string name="scout_country_setting">Mostra il mio paese in Scout</string>
+    <string name="scout_country_setting_sub">Una Top 10 in streaming, i film al cinema e le produzioni del paese impostato sulla tua Android TV</string>
+    <string name="licenses_attributions_justwatch_body">Dati sulla disponibilità in streaming forniti da JustWatch.</string>
 </resources>

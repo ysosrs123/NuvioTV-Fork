@@ -204,6 +204,8 @@
     <string name="plex_home_user_description">Průběh, označení zhlédnutí a Pokračovat ve sledování se řídí tímto uživatelem.</string>
     <string name="plex_home_rows">Řádky domovské obrazovky Plex</string>
     <string name="plex_home_rows_description">Zobrazí vlastní řádky Plex z tohoto serveru (Nedávno přidané a další) na domovské obrazovce Nuvio Arc.</string>
+    <string name="server_home_rows">Řádky domovské obrazovky %1$s</string>
+    <string name="server_home_rows_description">Zobrazí vlastní řádky %1$s z tohoto serveru (Nedávno přidané a další) na domovské obrazovce Nuvio Arc.</string>
     <string name="plex_remote_pass_needed">Plex tohle mimo domov nepřehraje. V aplikacích jako Nuvio Arc je potřeba Plex Pass na serveru nebo Remote Watch Pass pro vás. Doma se přehrává zdarma.</string>
     <string name="server_library_sort_title">Od A do Z</string>
     <string name="server_library_sort_released">Nejnovější vydání</string>

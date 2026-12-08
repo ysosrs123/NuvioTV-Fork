@@ -202,6 +202,8 @@
     <string name="plex_home_user_description">El progreso, las marcas de visto y Continuar viendo siguen a este usuario.</string>
     <string name="plex_home_rows">Filas de Plex en Inicio</string>
     <string name="plex_home_rows_description">Muestra las filas propias de Plex de este servidor (Añadido recientemente y más) en el Inicio de Nuvio Arc.</string>
+    <string name="server_home_rows">Filas de %1$s en Inicio</string>
+    <string name="server_home_rows_description">Muestra las filas propias de %1$s de este servidor (Añadido recientemente y más) en el Inicio de Nuvio Arc.</string>
     <string name="plex_remote_pass_needed">Plex no reproduce esto fuera de casa. En apps como Nuvio Arc hace falta Plex Pass en el servidor o un Remote Watch Pass para ti. En casa se reproduce gratis.</string>
     <string name="server_library_sort_title">De la A a la Z</string>
     <string name="server_library_sort_released">Estrenos más recientes</string>

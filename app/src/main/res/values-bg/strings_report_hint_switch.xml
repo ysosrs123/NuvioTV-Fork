@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_playback_switch_off_message">Бутоните за докладване са изключени в този профил. Включете ги, пуснете филма и натиснете Докладване в контролите на плейъра.</string>
+    <string name="report_playback_switch_on_action">Включи бутоните за докладване</string>
+    <string name="report_playback_switch_on_done">Бутоните за докладване са включени</string>
+</resources>

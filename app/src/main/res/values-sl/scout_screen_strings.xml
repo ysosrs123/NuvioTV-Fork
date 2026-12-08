@@ -198,4 +198,15 @@
     <string name="scout_award_bafta">BAFTA</string>
     <string name="scout_award_emmy">Emmys</string>
     <string name="scout_award_actor">Actor Awards</string>
+    <string name="scout_country_top">Top 10 za pretakanje: %1$s</string>
+    <string name="scout_country_cinemas">V kinu: %1$s</string>
+    <string name="scout_country_made">Posneto: %1$s</string>
+    <string name="scout_country_why_top">%2$s: ta teden %1$d. mesto pri pretakanju z naročnino.</string>
+    <string name="scout_country_why_cinema">%1$s: v kinu od %2$s.</string>
+    <string name="scout_country_why_made_series">Serija iz te države (%1$s), zdaj med najbolj priljubljenimi.</string>
+    <string name="scout_country_why_made_film">Film iz te države (%1$s), zdaj med najbolj priljubljenimi.</string>
+    <string name="scout_country_since">Od %1$s</string>
+    <string name="scout_country_setting">Pokaži mojo državo v Scoutu</string>
+    <string name="scout_country_setting_sub">Top 10 za pretakanje, kaj je v kinu in kaj nastaja v državi, nastavljeni na vašem Android TV</string>
+    <string name="licenses_attributions_justwatch_body">Podatki o razpoložljivosti pretakanja: JustWatch.</string>
 </resources>

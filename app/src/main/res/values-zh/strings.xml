@@ -878,7 +878,7 @@
     <string name="party_avatar_set_thumbs">大拇指</string>
     <string name="party_invite_leaves_current">加入后会离开您当前所在的派对。</string>
     <string name="layout_episode_synopsis_under_row">行下方显示剧集简介</string>
-    <string name="layout_episode_synopsis_under_row_sub">在 Nuvio V2 外观下，在剧集行下方显示焦点所在剧集的简介。</string>
+    <string name="layout_episode_synopsis_under_row_sub">在 Arc 外观下，在剧集行下方显示焦点所在剧集的简介。</string>
     <string name="detail_episode_synopsis_none">本集暂无简介。</string>
     <string name="player_track_role_commentary">评论音轨</string>
     <string name="player_track_role_audio_description">音频描述</string>
@@ -983,6 +983,7 @@
     <string name="format_check_route_no_dv">未使用 Dolby Vision 解码器播放。</string>
     <string name="format_check_note_closed_app">上次播放这个片段时应用关闭了，因此已跳过。</string>
     <string name="format_check_dv_clip_not_judged">无法在这台盒子上判断。请改用 Dolby Vision 电影试试。</string>
+    <string name="format_check_av1_low_memory">这台盒子的内存太少，无法用软件解码，因此已跳过。</string>
     <string name="format_check_note_tunneling">通道化播放已开启。</string>
     <string name="format_check_note_main_player">你选的播放器是 MPV，所以本次检测使用了主播放器。</string>
     <string name="format_check_note_audio_off">该格式在你的音频设置中已关闭。</string>
@@ -1160,7 +1161,7 @@
     <string name="report_exit_item">Android 报告的内容</string>
     <string name="report_exit_item_hint">Arc 为什么关闭，以及何时关闭</string>
     <string name="report_exit_trace">系统跟踪</string>
-    <string name="report_exit_trace_hint">Arc 停止的位置，已同样清理</string>
+    <string name="report_exit_trace_hint">Arc 停止的位置，以及停止前 Arc 的最后几行日志，其中可能包含正在播放的内容名称。以同样方式清理。</string>
     <string name="report_exit_none">没有发现最近的意外关闭。</string>
     <string name="report_exit_cannot_tell">此设备上的 Android 不会告诉 Arc 它为什么关闭。</string>
     <string name="report_exit_prompt_title">意外关闭后询问</string>
@@ -1234,8 +1235,10 @@
     <string name="display_mode_measured">实测</string>
     <string name="display_mode_measured_off">屏幕以 %1$s Hz 运行，而非 %2$s Hz</string>
     <string name="qms_hint_title">您的电视未保持影片的帧率</string>
-    <string name="qms_hint_fix">最佳解决方法：在电视上关闭 QMS</string>
-    <string name="qms_hint_fix_hint">在电视自身针对此 HDMI 输入的设置中。Arc 无法更改。</string>
+    <string name="qms_hint_way_tv">最流畅：在电视上关闭 QMS</string>
+    <string name="qms_hint_way_tv_hint">在电视自身针对此 HDMI 输入的设置中。影片开始时屏幕会短暂变黑。Arc 无法更改。</string>
+    <string name="qms_hint_way_film">不会黑屏：关闭帧率匹配，并使用电视的去顿挫功能</string>
+    <string name="qms_hint_way_film_hint">盒子保持 60 Hz，由电视自行消除顿挫：LG 用 Real Cinema (仅在关闭 QMS 时)，Sony 用 CineMotion，Samsung、TCL 和 Hisense 将 Judder Reduction 设为低。如果您的盒子有自己的帧率设置，也请关闭。</string>
     <string name="qms_hint_off">关闭帧率匹配</string>
     <string name="qms_hint_keep">保持现状</string>
     <string name="sub_prefer_addon_subtitles">优先使用扩展字幕</string>
@@ -1249,12 +1252,13 @@
     <string name="playback_afr_settle_delay_seconds">%1$d 秒</string>
     <string name="playback_afr_allow_low_rates">允许 25 和 30 Hz</string>
     <string name="playback_afr_allow_low_rates_sub">如果电视支持，以 25 和 30 Hz（而不是 50 和 60 Hz）播放 25 和 30 fps 的视频。</string>
+    <string name="playback_afr_other_sizes">必要时使用其他分辨率</string>
+    <string name="playback_afr_other_sizes_sub">如果电视在此分辨率下没有匹配的刷新率，Arc 可切换到有匹配刷新率的分辨率，例如 4K 24 Hz。绝不低于视频分辨率。停止播放后恢复常用分辨率。</string>
     <string name="qms_hint_body_v2">Arc 请求了 %1$s Hz，但您的屏幕正在以 %2$s Hz 运行。%3$s</string>
     <string name="qms_hint_body_qms_v2">Arc 请求了 %1$s Hz。您的电视在没有完整切换的情况下改变了刷新率 (QMS)，现在以 %2$s Hz 运行。%3$s</string>
     <string name="qms_hint_effect_repeat">您可能会大约每 %1$d 秒看到一帧重复。</string>
     <string name="qms_hint_effect_judder">这会表现为持续的顿挫。</string>
     <string name="qms_hint_mode_tip">有些盒子和功放有针对精确电影帧率 (23.976 Hz) 的设置，通常称为分数帧率。Arc 无法更改它。</string>
-    <string name="qms_hint_off_hint_qms">之后 Arc 不再请求与影片匹配的刷新率。您的电视仍可能自行更改刷新率。</string>
     <string name="qms_hint_ok">确定</string>
     <string name="about_update_optimize_install_title">安装时优化更新</string>
     <string name="about_update_optimize_install_subtitle">更新后首次启动更快，但安装期间应用会关闭约一分钟。关闭此项可改用 Android 安装程序界面</string>

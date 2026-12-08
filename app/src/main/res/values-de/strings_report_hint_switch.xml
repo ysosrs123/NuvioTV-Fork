@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_playback_switch_off_message">Melde-Tasten sind in diesem Profil aus. Schalten Sie sie ein, spielen Sie dann den Film ab und drücken Sie in den Player-Tasten auf Melden.</string>
+    <string name="report_playback_switch_on_action">Melde-Tasten einschalten</string>
+    <string name="report_playback_switch_on_done">Melde-Tasten sind eingeschaltet</string>
+</resources>

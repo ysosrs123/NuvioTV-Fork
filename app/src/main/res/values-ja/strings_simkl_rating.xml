@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tracking_ratings_simkl_watched_description">Simklで視聴済みまたは評価済みの映画と番組を評価します。評価した作品はSimklのリストに追加されます。</string>
+</resources>

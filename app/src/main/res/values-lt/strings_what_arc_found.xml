@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_check_open_video">Atidaryti vaizdo nustatymus</string>
+    <string name="report_found_torrent_title">Šis torrentas beveik neturi siuntėjų</string>
+    <string name="report_found_torrent_none">Niekas nesidalija visu failu, todėl jis atkeliauja per lėtai, kad būtų rodomas sklandžiai. Tai lemia torrentas, o ne Arc. Pabandykite šaltinį su daugiau siuntėjų arba Debrid šaltinį.</string>
+    <string name="report_found_torrent_one">Šiuo failu dalijasi tik vienas žmogus, todėl jis atkeliauja per lėtai, kad būtų rodomas sklandžiai. Tai lemia torrentas, o ne Arc. Pabandykite šaltinį su daugiau siuntėjų arba Debrid šaltinį.</string>
+    <string name="report_found_torrent_two">Šiuo failu dalijasi tik du žmonės, todėl jis atkeliauja per lėtai, kad būtų rodomas sklandžiai. Tai lemia torrentas, o ne Arc. Pabandykite šaltinį su daugiau siuntėjų arba Debrid šaltinį.</string>
+    <string name="report_found_rate_title">Jūsų ekranas neturi šiam filmui tinkamo dažnio</string>
+    <string name="report_found_rate_res">Šio filmo kadrų dažnis yra %1$s per sekundę, bet jūsų ekranas esant šiai skiriamajai gebai siūlo tik %2$s Hz, todėl judesys trūkčioja %3$s. Įjunkite „Skiriamosios gebos derinimas“ programoje Arc arba pasirinkite %4$s paties įrenginio ekrano nustatymuose.</string>
+    <string name="report_found_rate_box">Šio filmo kadrų dažnis yra %1$s per sekundę, bet jūsų ekranas esant šiai skiriamajai gebai siūlo tik %2$s Hz, todėl judesys trūkčioja %3$s. Pasirinkite %4$s paties įrenginio ekrano nustatymuose, jei toks yra.</string>
+    <string name="report_found_judder_once">maždaug kartą per sekundę</string>
+    <string name="report_found_judder_twice">maždaug du kartus per sekundę</string>
+    <string name="report_found_judder_often">kelis kartus per sekundę</string>
+    <string name="report_found_rate_hz">%1$s Hz</string>
+    <string name="report_found_rate_either">%1$s Hz arba %2$s Hz</string>
+    <string name="report_found_rate_mode">%1$s, %2$s Hz</string>
+    <string name="report_found_rate_no_other">kito dažnio esant šiai skiriamajai gebai nėra</string>
+    <string name="report_found_memory_title">Įrenginiui pritrūko atminties</string>
+    <string name="report_found_memory">Android uždarė Arc, nes įrenginiui trūko atminties. Pats Arc naudojo įprastą kiekį. Paleiskite įrenginį iš naujo, kad atlaisvintumėte atmintį, ir uždarykite fone veikiančias programas. 1080p filmo kopijai reikia mažiau atminties nei didelei 4K kopijai.</string>
+    <string name="report_found_memory_facts">Arc %1$d MB · įrenginys %2$d GB · laisva %3$d MB</string>
+    <string name="report_found_firmware_title">Sugedo paties įrenginio programinė įranga</string>
+    <string name="report_found_firmware_test">Arc uždarė klaida įrenginio programinėje aparatinėje įrangoje (dalyje, vadinamoje %1$s), o ne Arc. Taip nutinka Ugoos bandomojoje programinėje aparatinėje įrangoje. Jei FEL įjungtas, pabandykite jį išjungti įrenginio nustatymuose arba palaukite Ugoos atnaujinimo.</string>
+    <string name="report_found_firmware">Arc uždarė klaida įrenginio programinėje aparatinėje įrangoje (dalyje, vadinamoje %1$s), o ne Arc. Taip nutinka Ugoos programinėje aparatinėje įrangoje. Jei FEL įjungtas, pabandykite jį išjungti įrenginio nustatymuose arba palaukite Ugoos atnaujinimo.</string>
+    <string name="report_found_firmware_test_label">bandomoji programinė aparatinė įranga</string>
+</resources>

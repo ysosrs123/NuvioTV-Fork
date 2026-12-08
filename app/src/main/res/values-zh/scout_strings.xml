@@ -24,7 +24,7 @@
     <string name="scout_row_mixes_sub">你保存的混合和当季节日混合</string>
     <string name="scout_ratings_enabled">为作品评分</string>
     <string name="scout_ratings_enabled_sub">显示评分按钮、长按菜单中的拇指和电影结束后的提问</string>
-    <string name="scout_ratings_off_note">隐藏评分按钮、菜单中的评价项和电影结束后的提问。你的评分仍然有效。</string>
+    <string name="scout_ratings_off_note">隐藏点赞评分按钮、菜单中的评价项和电影结束后的提问。你的评分仍然有效。</string>
     <string name="scout_ask_enabled">电影结束后询问感受</string>
     <string name="scout_ask_enabled_sub">离开播放器时选择不适合我、喜欢或超爱</string>
     <string name="scout_send_ratings">将我的评分发送到追踪服务</string>

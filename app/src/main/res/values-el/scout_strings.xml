@@ -24,7 +24,7 @@
     <string name="scout_row_mixes_sub">Τα αποθηκευμένα μείγματά σου και το γιορτινό μείγμα της εποχής</string>
     <string name="scout_ratings_enabled">Βαθμολόγηση τίτλων</string>
     <string name="scout_ratings_enabled_sub">Εμφανίζει το κουμπί Βαθμολογία, τους αντίχειρες στο μενού παρατεταμένου πατήματος και την ερώτηση μετά από ταινία</string>
-    <string name="scout_ratings_off_note">Κρύβει το κουμπί Βαθμολογία, τους αντίχειρες στο μενού και την ερώτηση μετά από ταινία. Οι βαθμολογίες σας μετρούν ακόμη.</string>
+    <string name="scout_ratings_off_note">Κρύβει το κουμπί Βαθμολογία με αντίχειρες, τους αντίχειρες στο μενού και την ερώτηση μετά από ταινία. Οι βαθμολογίες σας μετρούν ακόμη.</string>
     <string name="scout_ask_enabled">Ερώτηση μετά από ταινία</string>
     <string name="scout_ask_enabled_sub">Όχι για μένα, μου αρέσει ή το λατρεύω όταν βγαίνετε από την αναπαραγωγή</string>
     <string name="scout_send_ratings">Αποστολή βαθμολογιών στις υπηρεσίες παρακολούθησης</string>

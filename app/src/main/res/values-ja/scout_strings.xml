@@ -24,7 +24,7 @@
     <string name="scout_row_mixes_sub">保存したミックスと、季節の行事ミックス</string>
     <string name="scout_ratings_enabled">作品を評価</string>
     <string name="scout_ratings_enabled_sub">評価ボタン、長押しメニューの親指、映画後の質問を表示</string>
-    <string name="scout_ratings_off_note">評価ボタン、メニュー内の評価項目、映画の後の質問を非表示にします。これまでの評価は引き続き反映されます。</string>
+    <string name="scout_ratings_off_note">高評価/低評価の評価ボタン、メニュー内の評価項目、映画の後の質問を非表示にします。これまでの評価は引き続き反映されます。</string>
     <string name="scout_ask_enabled">映画の後に感想を聞く</string>
     <string name="scout_ask_enabled_sub">プレーヤーを閉じるときに 好みじゃない・好き・大好き</string>
     <string name="scout_send_ratings">評価をトラッカーに送信</string>

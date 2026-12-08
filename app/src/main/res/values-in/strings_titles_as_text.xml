@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_titles_as_text">Judul sebagai teks</string>
+    <string name="layout_titles_as_text_sub">Tampilkan judul sebagai teks biasa, bukan logonya, di Beranda, halaman detail, Scout, dan pemutar.</string>
+    <string name="layout_title_text_size">Ukuran judul</string>
+    <string name="layout_title_text_size_sub">Seberapa besar judul yang ditampilkan sebagai teks.</string>
+    <string name="layout_title_text_size_standard">Standar</string>
+    <string name="layout_title_text_size_large">Besar</string>
+    <string name="layout_title_text_size_extra_large">Sangat besar</string>
+</resources>

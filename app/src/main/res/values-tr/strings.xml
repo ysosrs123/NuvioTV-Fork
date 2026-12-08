@@ -878,8 +878,6 @@
     <string name="audio_zero_dovi_l5_sub">Oynatma sırasında Dolby Vision L5 aktif alan ofsetlerini sıfırlar. Letterbox meta verisi bozuk dosyalarda kenarda görünen koyu/yarı saydam şeridi giderir.</string>
     <string name="audio_strip_hdr10plus_title">HDR10+ Meta Verilerini Kaldır</string>
     <string name="audio_strip_hdr10plus_sub">HDR10+ dinamik meta verilerini yayınlardan kaldırır. DV8.1\'e Dönüştür seçeneği de etkinse, kaldırma işlemi dönüştürmeden sonra çalışır.</string>
-    <string name="audio_dv7_preserve_mapping_title">DV eşlemesini koru (DV7 -> DV8.1)</string>
-    <string name="audio_dv7_preserve_mapping_sub">libdovi\'den eşlemeyi korumasını ister, ancak bu sürümde yapamaz; bu yüzden oynatma standart 8.1 dönüşümünü kullanır ve eşleme korunmaz.</string>
     <string name="dv7_libdovi_mode_caption">Dönüştürme modu (otomatik seçilir, gerekmedikçe değiştirmeyin). Zorlamak için birini seçin; Yok seçeneği otomatiği kullanır. Yalnızca DV7 İşleme DV8.1\'e Dönüştür olarak ayarlandığında etkindir.</string>
     <string name="dv7_libdovi_mode_row_title">Dönüştürme modu</string>
     <string name="dv7_libdovi_mode_none_title">Yok</string>
@@ -921,10 +919,13 @@
     <string name="sub_secondary_lang">İkinci Tercih Edilen Dil</string>
     <string name="sub_use_forced_subtitles">Zorunlu altyazıları kullan</string>
     <string name="sub_use_forced_subtitles_desc">Ses altyazı diliyle eşleştiğinde zorunlu altyazıları tercih et; yoksa hiçbir şey seçme</string>
+    <string name="sub_prefer_sdh">SDH altyazılarını tercih et</string>
+    <string name="sub_prefer_sdh_desc">Tam bir altyazı parçası seçildiğinde aynı dildeki standart altyazı yerine SDH altyazıyı (ses betimlemeleri ve konuşmacı adları) seç</string>
     <string name="sub_show_only_preferred_languages">Yalnızca tercih edilen dilleri göster</string>
     <string name="sub_show_only_preferred_languages_desc">Diğer tüm altyazı dillerini seçim listesinden gizle</string>
     <string name="sub_strip_sdh">SDH altyazılarını sadeleştir</string>
     <string name="sub_strip_sdh_desc">Metin altyazılarındaki ses betimlemelerini ve konuşmacı etiketlerini gizler</string>
+    <string name="sub_strip_sdh_ignored_by_prefer_sdh">SDH altyazılarını tercih et açıkken yok sayılır</string>
     <string name="sub_organization">Altyazı Ayarları</string>
     <string name="sub_size">Boyut</string>
     <string name="sub_vertical_offset">Dikey Konum</string>
@@ -1416,7 +1417,9 @@
     <string name="debrid_stream_per_resolution_limit_title">Çözünürlük başına sınır</string>
     <string name="debrid_stream_per_resolution_limit_subtitle">Sıralamadan sonra tekrarlanan 2160p, 1080p, 720p sonuçlarını sınırlandırır.</string>
     <string name="debrid_stream_per_quality_limit_title">Kalite başına sınır</string>
+    <string name="debrid_stream_per_resolution_quality_limit_title">Çözünürlük ve kalite başına sınır</string>
     <string name="debrid_stream_per_quality_limit_subtitle">Sıralamadan sonra tekrarlanan BluRay, WEB-DL, REMUX sonuçlarını sınırlandırır.</string>
+    <string name="debrid_stream_per_resolution_quality_limit_subtitle">Sıralamadan sonra her çözünürlük ve kalite çifti için tekrarlanan sonuçları sınırlandırır (örneğin 4K REMUX veya 1080p WEB-DL).</string>
     <string name="debrid_stream_size_range_title">Boyut aralığı</string>
     <string name="debrid_stream_size_range_subtitle">Yayınları dosya boyutuna göre filtreler.</string>
     <string name="debrid_stream_resolutions_preferred">Tercih edilen çözünürlükler</string>
@@ -2570,6 +2573,7 @@
     <string name="web_debrid_stream_rules">Yayın kuralları</string>
     <string name="web_debrid_per_resolution">Çözünürlük Başına</string>
     <string name="web_debrid_per_quality">Kalite Başına</string>
+    <string name="web_debrid_per_resolution_quality">Çözünürlük ve Kalite Başına</string>
     <string name="web_debrid_min_size_gb">Min Boyut GB</string>
     <string name="web_debrid_max_size_gb">Maks Boyut GB</string>
     <string name="web_debrid_restore_default">Varsayılana Sıfırla</string>
@@ -2631,7 +2635,7 @@
     <string name="playback_cache_vod_size">VOD Önbellek Boyutu</string>
     <string name="playback_cache_vod_size_sub">Aşamalı VOD önbelleği için en fazla disk kullanımı.</string>
     <string name="playback_cache_info_range">Aralık: %1$d-%2$d MB.</string>
-    <string name="playback_cache_info_auto">Otomatik mod, boş alanın yaklaşık %10\'unu hedefler.</string>
+    <string name="playback_cache_info_auto">Otomatik mod, boş alanın yaklaşık %20\'sini hedefler.</string>
     <string name="playback_cache_info_manual_headroom">Manuel mod, yaklaşık %1$d MB boş alan payı bırakır.</string>
     <string name="playback_cache_info_free_disk">Kullanılabilir boş alan: %1$s.</string>
     <string name="playback_cache_info_restart">Modlar veya boyutlar arasında geçiş yapıldığında, yeni önbellek sınırı uygulama yeniden başlatıldıktan sonra geçerli olur.</string>
@@ -4392,7 +4396,7 @@
     <string name="party_avatar_set_thumbs">Başparmaklar</string>
     <string name="party_invite_leaves_current">Katılırsanız şu an bulunduğunuz partiden ayrılırsınız.</string>
     <string name="layout_episode_synopsis_under_row">Satırın Altında Bölüm Özeti</string>
-    <string name="layout_episode_synopsis_under_row_sub">Nuvio V2 görünümünde seçilen bölümün özetini bölüm satırının altında gösterir.</string>
+    <string name="layout_episode_synopsis_under_row_sub">Arc görünümünde seçilen bölümün özetini bölüm satırının altında gösterir.</string>
     <string name="detail_episode_synopsis_none">Bu bölüm için henüz özet yok.</string>
     <string name="player_track_role_commentary">Yorum</string>
     <string name="player_track_role_audio_description">Sesli betimleme</string>
@@ -4495,6 +4499,7 @@
     <string name="format_check_route_no_dv">Dolby Vision kod çözücüsü olmadan oynatıldı.</string>
     <string name="format_check_note_closed_app">Uygulama geçen sefer bu klip sırasında kapandı, bu yüzden atlandı.</string>
     <string name="format_check_dv_clip_not_judged">Bu cihazda değerlendirilemedi. Bunun yerine bir Dolby Vision filmi deneyin.</string>
+    <string name="format_check_av1_low_memory">Bu cihazın belleği bunu yazılımla çözmeye yetmiyor, bu yüzden atlandı.</string>
     <string name="format_check_note_tunneling">Tünelli Oynatma açık.</string>
     <string name="format_check_note_main_player">Seçtiğiniz oynatıcı MPV, bu yüzden bu kontrol ana oynatıcıyı kullandı.</string>
     <string name="format_check_note_audio_off">Bu biçim ses ayarlarınızda kapalı.</string>
@@ -4630,7 +4635,7 @@
     <string name="report_exit_item">Android\'in bildirdikleri</string>
     <string name="report_exit_item_hint">Arc neden ve ne zaman kapandı</string>
     <string name="report_exit_trace">Sistem izi</string>
-    <string name="report_exit_trace_hint">Arc\'ın durduğu yer, aynı şekilde temizlenmiş</string>
+    <string name="report_exit_trace_hint">Arc\'ın durduğu yer ve hemen öncesindeki son Arc günlük satırları; bunlar neyin oynatıldığını gösterebilir. Aynı şekilde temizlenir.</string>
     <string name="report_exit_none">Yakın zamanda beklenmedik bir kapanma bulunamadı.</string>
     <string name="report_exit_cannot_tell">Bu cihazdaki Android, Arc\'a neden kapandığını söylemiyor.</string>
     <string name="report_exit_prompt_title">Beklenmedik kapanmadan sonra sor</string>
@@ -4708,8 +4713,10 @@
     <string name="display_mode_measured">Ölçülen</string>
     <string name="display_mode_measured_off">Ekran %1$s Hz hızında çalışıyor, %2$s Hz değil</string>
     <string name="qms_hint_title">TV\'niz filmin kare hızını korumuyor</string>
-    <string name="qms_hint_fix">En iyi çözüm: TV\'de QMS\'yi kapatın</string>
-    <string name="qms_hint_fix_hint">TV\'nin bu HDMI girişine ait kendi ayarlarında. Arc bunu değiştiremez.</string>
+    <string name="qms_hint_way_tv">En akıcısı: TV\'de QMS\'yi kapatın</string>
+    <string name="qms_hint_way_tv_hint">TV\'nin bu HDMI girişine ait kendi ayarlarında. Film başlarken ekran bir an kararır. Arc bunu değiştiremez.</string>
+    <string name="qms_hint_way_film">Ekran kararmadan: kare hızı eşleştirme kapalı, artı TV\'nizin film ayarı</string>
+    <string name="qms_hint_way_film_hint">Cihaz 60 Hz\'de kalır ve takılmayı TV kendisi giderir: LG\'de Real Cinema (yalnızca QMS kapalıyken), Sony\'de CineMotion, Samsung, TCL ve Hisense\'te düşük ayarda Judder Reduction. Cihazınızın kendi kare hızı ayarı varsa onu da kapatın.</string>
     <string name="qms_hint_off">Kare hızı eşleştirmeyi kapat</string>
     <string name="qms_hint_keep">Olduğu gibi bırak</string>
     <string name="sub_prefer_addon_subtitles">Önce eklenti altyazıları</string>
@@ -4723,12 +4730,13 @@
     <string name="playback_afr_settle_delay_seconds">%1$d sn</string>
     <string name="playback_afr_allow_low_rates">25 ve 30 Hz\'e izin ver</string>
     <string name="playback_afr_allow_low_rates_sub">25 ve 30 fps videoları, TV destekliyorsa 50 ve 60 Hz yerine 25 ve 30 Hz\'de oynatır.</string>
+    <string name="playback_afr_other_sizes">Gerekirse başka çözünürlük kullan</string>
+    <string name="playback_afr_other_sizes_sub">TV bu çözünürlükte uygun bir yenileme hızı sunmuyorsa Arc, sunan bir çözünürlüğe geçebilir, örneğin 24 Hz 4K. Asla videonun altına inmez. Durdurduğunuzda normal çözünürlük geri gelir.</string>
     <string name="qms_hint_body_v2">Arc %1$s Hz istedi, ancak ekranınız %2$s Hz\'de çalışıyor. %3$s</string>
     <string name="qms_hint_body_qms_v2">Arc %1$s Hz istedi. Televizyonunuz tam geçiş yapmadan yenileme hızını değiştirdi (QMS) ve %2$s Hz\'de çalışıyor. %3$s</string>
     <string name="qms_hint_effect_repeat">Yaklaşık her %1$d saniyede bir kare tekrarlanabilir.</string>
     <string name="qms_hint_effect_judder">Bu, düzenli bir takılma olarak görünür.</string>
     <string name="qms_hint_mode_tip">Bazı kutular ve alıcılarda tam film kare hızları (23,976 Hz) için, genellikle kesirli kare hızı denen bir ayar vardır. Arc bunu değiştiremez.</string>
-    <string name="qms_hint_off_hint_qms">Arc bu durumda filmin kare hızını istemeyi bırakır. Televizyonunuz yine de yenileme hızını kendisi değiştirebilir.</string>
     <string name="qms_hint_ok">Tamam</string>
     <string name="subtitle_style_ass_size">Stilli altyazı boyutu</string>
     <string name="subtitle_style_ass_size_sub">Kendi yazı tipini ve renklerini belirleyen ASS/SSA altyazılar</string>

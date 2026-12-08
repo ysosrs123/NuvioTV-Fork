@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_playback_switch_off_message">此個人檔案已關閉報告按鈕。請先開啟，然後播放影片並在播放器控制項中按「報告」。</string>
+    <string name="report_playback_switch_on_action">開啟報告按鈕</string>
+    <string name="report_playback_switch_on_done">報告按鈕已開啟</string>
+</resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_check_open_video">Video-Einstellungen öffnen</string>
+    <string name="report_found_torrent_title">Dieser Torrent hat fast keine Seeds</string>
+    <string name="report_found_torrent_none">Niemand teilt die vollständige Datei, daher kommt sie zu langsam an, um flüssig zu laufen. Das liegt am Torrent, nicht an Arc. Versuchen Sie eine Quelle mit mehr Seeds oder eine Debrid-Quelle.</string>
+    <string name="report_found_torrent_one">Nur eine Person teilt diese Datei, daher kommt sie zu langsam an, um flüssig zu laufen. Das liegt am Torrent, nicht an Arc. Versuchen Sie eine Quelle mit mehr Seeds oder eine Debrid-Quelle.</string>
+    <string name="report_found_torrent_two">Nur zwei Personen teilen diese Datei, daher kommt sie zu langsam an, um flüssig zu laufen. Das liegt am Torrent, nicht an Arc. Versuchen Sie eine Quelle mit mehr Seeds oder eine Debrid-Quelle.</string>
+    <string name="report_found_rate_title">Ihr Bildschirm hat keine passende Frequenz für diesen Film</string>
+    <string name="report_found_rate_res">Dieser Film läuft mit %1$s Bildern pro Sekunde, Ihr Bildschirm bietet bei dieser Auflösung aber nur %2$s Hz, daher ruckeln Bewegungen %3$s. Schalten Sie in Arc „Auflösung anpassen“ ein oder wählen Sie in den Anzeigeeinstellungen der Box %4$s.</string>
+    <string name="report_found_rate_box">Dieser Film läuft mit %1$s Bildern pro Sekunde, Ihr Bildschirm bietet bei dieser Auflösung aber nur %2$s Hz, daher ruckeln Bewegungen %3$s. Wählen Sie in den Anzeigeeinstellungen der Box %4$s, falls verfügbar.</string>
+    <string name="report_found_judder_once">etwa einmal pro Sekunde</string>
+    <string name="report_found_judder_twice">etwa zweimal pro Sekunde</string>
+    <string name="report_found_judder_often">mehrmals pro Sekunde</string>
+    <string name="report_found_rate_hz">%1$s Hz</string>
+    <string name="report_found_rate_either">%1$s Hz oder %2$s Hz</string>
+    <string name="report_found_rate_mode">%1$s mit %2$s Hz</string>
+    <string name="report_found_rate_no_other">keine andere Frequenz bei dieser Auflösung</string>
+    <string name="report_found_memory_title">Der Box ist der Speicher ausgegangen</string>
+    <string name="report_found_memory">Android hat Arc geschlossen, weil die Box zu wenig Speicher hatte. Arc selbst hat normal viel Speicher genutzt. Starten Sie die Box neu, um den Speicher freizugeben, und schließen Sie Apps im Hintergrund. Eine 1080p-Version eines Films braucht weniger Speicher als eine große 4K-Version.</string>
+    <string name="report_found_memory_facts">Arc %1$d MB · Box %2$d GB · %3$d MB frei</string>
+    <string name="report_found_firmware_title">Die Software der Box ist abgestürzt</string>
+    <string name="report_found_firmware_test">Arc wurde durch einen Fehler in der Firmware der Box geschlossen (in einem Teil namens %1$s), nicht in Arc. Das passiert bei Ugoos-Testfirmware. Ist FEL eingeschaltet, schalten Sie es versuchsweise in den Einstellungen der Box aus, oder warten Sie auf ein Firmware-Update von Ugoos.</string>
+    <string name="report_found_firmware">Arc wurde durch einen Fehler in der Firmware der Box geschlossen (in einem Teil namens %1$s), nicht in Arc. Das passiert bei Ugoos-Firmware. Ist FEL eingeschaltet, schalten Sie es versuchsweise in den Einstellungen der Box aus, oder warten Sie auf ein Firmware-Update von Ugoos.</string>
+    <string name="report_found_firmware_test_label">Testfirmware</string>
+</resources>

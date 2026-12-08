@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_titles_as_text">Názvy ako text</string>
+    <string name="layout_titles_as_text_sub">Zobrazí názvy ako obyčajný text namiesto loga na Domov, stránkach s podrobnosťami, v Scoute a v prehrávači.</string>
+    <string name="layout_title_text_size">Veľkosť názvu</string>
+    <string name="layout_title_text_size_sub">Aké veľké sú názvy zobrazené ako text.</string>
+    <string name="layout_title_text_size_standard">Štandardná</string>
+    <string name="layout_title_text_size_large">Veľká</string>
+    <string name="layout_title_text_size_extra_large">Veľmi veľká</string>
+</resources>

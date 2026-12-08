@@ -11,4 +11,9 @@
     <!-- Nuvio-test additions -->
     <string name="v2_intro_sound_title">Úvodný zvuk</string>
     <string name="v2_intro_sound_subtitle">Prehrať úvod so zvukom, v priestorovom zvuku, ak ho váš systém podporuje</string>
+    <string name="v2_obsidian_texture_title">Kamenná textúra</string>
+    <string name="v2_obsidian_texture_subtitle">Jemné kamenné pruhy v čiernom skle</string>
+    <string name="v2_cut_edges_title">Brúsené hrany</string>
+    <string name="v2_cut_edges_subtitle">Jemná presvetlená hrana pri ponukách a vyskakovacích oknách</string>
+    <string name="original_obsidian_subtitle">Vyskakovacie okná z čierneho skla s jemnou brúsenou hranou</string>
 </resources>

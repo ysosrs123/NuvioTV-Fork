@@ -195,4 +195,15 @@
     <string name="scout_award_bafta">BAFTA</string>
     <string name="scout_award_emmy">Emmys</string>
     <string name="scout_award_actor">Actor Awards</string>
+    <string name="scout_country_top">Top 10 de urmărit online: %1$s</string>
+    <string name="scout_country_cinemas">La cinema: %1$s</string>
+    <string name="scout_country_made">Producție: %1$s</string>
+    <string name="scout_country_why_top">%2$s: locul %1$d săptămâna aceasta pe streaming cu abonament.</string>
+    <string name="scout_country_why_cinema">%1$s: la cinema din %2$s.</string>
+    <string name="scout_country_why_made_series">Un serial din această țară (%1$s), printre cele mai populare acum.</string>
+    <string name="scout_country_why_made_film">Un film din această țară (%1$s), printre cele mai populare acum.</string>
+    <string name="scout_country_since">Din %1$s</string>
+    <string name="scout_country_setting">Arată țara mea în Scout</string>
+    <string name="scout_country_setting_sub">Un Top 10 de urmărit online, ce rulează la cinema și ce se produce în țara setată pe Android TV</string>
+    <string name="licenses_attributions_justwatch_body">Date despre disponibilitatea pe streaming de la JustWatch.</string>
 </resources>

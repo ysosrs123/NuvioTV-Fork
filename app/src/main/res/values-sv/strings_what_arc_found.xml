@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_check_open_video">Öppna Video-inställningar</string>
+    <string name="report_found_torrent_title">Den här torrenten har nästan inga seeders</string>
+    <string name="report_found_torrent_none">Ingen delar hela filen, så den kommer in för långsamt för att spelas upp jämnt. Det beror på torrenten, inte på Arc. Prova en källa med fler seeders eller en Debrid-källa.</string>
+    <string name="report_found_torrent_one">Bara en person delar den här filen, så den kommer in för långsamt för att spelas upp jämnt. Det beror på torrenten, inte på Arc. Prova en källa med fler seeders eller en Debrid-källa.</string>
+    <string name="report_found_torrent_two">Bara två personer delar den här filen, så den kommer in för långsamt för att spelas upp jämnt. Det beror på torrenten, inte på Arc. Prova en källa med fler seeders eller en Debrid-källa.</string>
+    <string name="report_found_rate_title">Din skärm har ingen frekvens som passar den här filmen</string>
+    <string name="report_found_rate_res">Den här filmen går i %1$s bilder per sekund, men din skärm erbjuder bara %2$s Hz i den här upplösningen, så rörelser hackar %3$s. Slå på ”Upplösningsmatchning” i Arc, eller välj %4$s i boxens egna skärminställningar.</string>
+    <string name="report_found_rate_box">Den här filmen går i %1$s bilder per sekund, men din skärm erbjuder bara %2$s Hz i den här upplösningen, så rörelser hackar %3$s. Välj %4$s i boxens egna skärminställningar, om den finns.</string>
+    <string name="report_found_judder_once">ungefär en gång i sekunden</string>
+    <string name="report_found_judder_twice">ungefär två gånger i sekunden</string>
+    <string name="report_found_judder_often">flera gånger i sekunden</string>
+    <string name="report_found_rate_hz">%1$s Hz</string>
+    <string name="report_found_rate_either">%1$s Hz eller %2$s Hz</string>
+    <string name="report_found_rate_mode">%1$s i %2$s Hz</string>
+    <string name="report_found_rate_no_other">ingen annan frekvens i den här upplösningen</string>
+    <string name="report_found_memory_title">Boxen fick slut på minne</string>
+    <string name="report_found_memory">Android stängde Arc eftersom boxen hade för lite minne. Arc använde själv en normal mängd. Starta om boxen för att rensa minnet och stäng appar som körs i bakgrunden. En 1080p-kopia av en film behöver mindre minne än en stor 4K-kopia.</string>
+    <string name="report_found_memory_facts">Arc %1$d MB · box %2$d GB · %3$d MB kvar</string>
+    <string name="report_found_firmware_title">Boxens egen programvara kraschade</string>
+    <string name="report_found_firmware_test">Arc stängdes av ett fel i boxens firmware (en del som heter %1$s), inte i Arc. Det händer på Ugoos testfirmware. Om FEL är påslaget kan du prova att stänga av det i boxens inställningar, eller vänta på en firmwareuppdatering från Ugoos.</string>
+    <string name="report_found_firmware">Arc stängdes av ett fel i boxens firmware (en del som heter %1$s), inte i Arc. Det händer på Ugoos firmware. Om FEL är påslaget kan du prova att stänga av det i boxens inställningar, eller vänta på en firmwareuppdatering från Ugoos.</string>
+    <string name="report_found_firmware_test_label">testfirmware</string>
+</resources>

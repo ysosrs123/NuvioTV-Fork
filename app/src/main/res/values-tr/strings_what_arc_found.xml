@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_check_open_video">Video ayarlarını aç</string>
+    <string name="report_found_torrent_title">Bu torrentin neredeyse hiç seed\'i yok</string>
+    <string name="report_found_torrent_none">Dosyanın tamamını kimse paylaşmıyor, bu yüzden akıcı oynatmak için fazla yavaş geliyor. Bu, Arc\'tan değil torrentten kaynaklanıyor. Daha çok seed\'i olan bir kaynak ya da bir Debrid kaynağı dene.</string>
+    <string name="report_found_torrent_one">Bu dosyayı yalnızca bir kişi paylaşıyor, bu yüzden akıcı oynatmak için fazla yavaş geliyor. Bu, Arc\'tan değil torrentten kaynaklanıyor. Daha çok seed\'i olan bir kaynak ya da bir Debrid kaynağı dene.</string>
+    <string name="report_found_torrent_two">Bu dosyayı yalnızca iki kişi paylaşıyor, bu yüzden akıcı oynatmak için fazla yavaş geliyor. Bu, Arc\'tan değil torrentten kaynaklanıyor. Daha çok seed\'i olan bir kaynak ya da bir Debrid kaynağı dene.</string>
+    <string name="report_found_rate_title">Ekranında bu filme uygun bir yenileme hızı yok</string>
+    <string name="report_found_rate_res">Bu film saniyede %1$s karede oynuyor, ama ekranın bu çözünürlükte yalnızca %2$s Hz sunuyor, bu yüzden hareket %3$s takılıyor. Arc\'ta “Çözünürlük Eşleştirme” ayarını aç ya da cihazın kendi ekran ayarlarında %4$s seç.</string>
+    <string name="report_found_rate_box">Bu film saniyede %1$s karede oynuyor, ama ekranın bu çözünürlükte yalnızca %2$s Hz sunuyor, bu yüzden hareket %3$s takılıyor. Varsa cihazın kendi ekran ayarlarında %4$s seç.</string>
+    <string name="report_found_judder_once">saniyede yaklaşık bir kez</string>
+    <string name="report_found_judder_twice">saniyede yaklaşık iki kez</string>
+    <string name="report_found_judder_often">saniyede birkaç kez</string>
+    <string name="report_found_rate_hz">%1$s Hz</string>
+    <string name="report_found_rate_either">%1$s Hz veya %2$s Hz</string>
+    <string name="report_found_rate_mode">%1$s, %2$s Hz</string>
+    <string name="report_found_rate_no_other">bu çözünürlükte başka yenileme hızı yok</string>
+    <string name="report_found_memory_title">Cihazın belleği tükendi</string>
+    <string name="report_found_memory">Android, cihazın belleği yetersiz kaldığı için Arc\'ı kapattı. Arc\'ın kendisi normal miktarda bellek kullanıyordu. Belleği boşaltmak için cihazı yeniden başlat ve arka planda çalışan uygulamaları kapat. Bir filmin 1080p kopyası, büyük bir 4K kopyadan daha az bellek ister.</string>
+    <string name="report_found_memory_facts">Arc %1$d MB · cihaz %2$d GB · %3$d MB boş</string>
+    <string name="report_found_firmware_title">Cihazın kendi yazılımı çöktü</string>
+    <string name="report_found_firmware_test">Arc, Arc\'taki değil cihazın yazılımındaki (%1$s adlı bir bölüm) bir hata yüzünden kapandı. Bu, Ugoos test yazılımında oluyor. FEL açıksa cihaz ayarlarından kapatmayı dene ya da Ugoos\'tan bir yazılım güncellemesi bekle.</string>
+    <string name="report_found_firmware">Arc, Arc\'taki değil cihazın yazılımındaki (%1$s adlı bir bölüm) bir hata yüzünden kapandı. Bu, Ugoos yazılımında oluyor. FEL açıksa cihaz ayarlarından kapatmayı dene ya da Ugoos\'tan bir yazılım güncellemesi bekle.</string>
+    <string name="report_found_firmware_test_label">test yazılımı</string>
+</resources>

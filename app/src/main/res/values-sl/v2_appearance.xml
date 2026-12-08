@@ -11,4 +11,9 @@
     <!-- Nuvio-test additions -->
     <string name="v2_intro_sound_title">Uvodni zvok</string>
     <string name="v2_intro_sound_subtitle">Predvajaj uvod z zvokom, v prostorskem zvoku, če ga sistem podpira</string>
+    <string name="v2_obsidian_texture_title">Tekstura kamna</string>
+    <string name="v2_obsidian_texture_subtitle">Rahli kamniti pasovi v črnem steklu</string>
+    <string name="v2_cut_edges_title">Brušeni robovi</string>
+    <string name="v2_cut_edges_subtitle">Tanek osvetljen rob na menijih in pojavnih oknih</string>
+    <string name="original_obsidian_subtitle">Pojavna okna iz črnega stekla s tankim brušenim robom</string>
 </resources>

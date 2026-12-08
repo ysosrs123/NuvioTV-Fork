@@ -24,7 +24,7 @@
     <string name="scout_row_mixes_sub">Tvoji sačuvani miksovi i praznični miks u sezoni</string>
     <string name="scout_ratings_enabled">Ocjenjuj naslove</string>
     <string name="scout_ratings_enabled_sub">Prikazuje dugme Ocijeni, palčeve u meniju dugog pritiska i pitanje nakon filma</string>
-    <string name="scout_ratings_off_note">Skriva dugme Ocijeni, palčeve u meniju i pitanje nakon filma. Tvoje ocjene se i dalje računaju.</string>
+    <string name="scout_ratings_off_note">Skriva dugme Ocijeni s palčevima, palčeve u meniju i pitanje nakon filma. Tvoje ocjene se i dalje računaju.</string>
     <string name="scout_ask_enabled">Pitaj kako je bilo nakon filma</string>
     <string name="scout_ask_enabled_sub">Nije za mene, sviđa mi se ili obožavam pri izlasku iz playera</string>
     <string name="scout_send_ratings">Šalji moje ocjene servisima za praćenje</string>

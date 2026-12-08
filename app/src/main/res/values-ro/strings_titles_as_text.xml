@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_titles_as_text">Titluri ca text</string>
+    <string name="layout_titles_as_text_sub">Afișează titlurile ca text simplu în locul siglei pe Acasă, în paginile de detalii, în Scout și în player.</string>
+    <string name="layout_title_text_size">Mărimea titlului</string>
+    <string name="layout_title_text_size_sub">Cât de mari sunt titlurile afișate ca text.</string>
+    <string name="layout_title_text_size_standard">Standard</string>
+    <string name="layout_title_text_size_large">Mare</string>
+    <string name="layout_title_text_size_extra_large">Foarte mare</string>
+</resources>

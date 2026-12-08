@@ -41,7 +41,7 @@
     <string name="backup_phone_save_instruction">Scan met een telefoon op hetzelfde Wi-Fi-netwerk of open het adres op een computer. Druk dan op Downloaden en bewaar het bestand op een veilige plek.</string>
     <string name="backup_phone_restore_instruction">Scan met een telefoon op hetzelfde Wi-Fi-netwerk of open het adres op een computer. Kies dan je back-upbestand. Arc gaat hier verder zodra het binnen is.</string>
     <string name="backup_choose_title">Kies een back-up</string>
-    <string name="backup_choose_none">Arc ziet geen back-ups op deze box. Stuur er na een herinstallatie een vanaf je telefoon.</string>
+    <string name="backup_choose_none">Arc ziet alleen back-ups die deze installatie op deze box heeft opgeslagen. Een bestand dat van een andere box is gekopieerd, of vóór een herinstallatie is opgeslagen, verschijnt mogelijk niet. Stuur het in plaats daarvan vanaf je telefoon of computer.</string>
     <string name="backup_restore_title">Wat herstellen?</string>
     <string name="backup_restore_from">Back-up van %1$s. Gemaakt op: %2$s</string>
     <string name="backup_restore_note">Herstellen vervangt deze instellingen op deze box, daarna start Arc opnieuw. Als je bent aangemeld, stuurt je Nuvio-account daarna de gesynchroniseerde instellingen naar je andere apparaten.</string>
@@ -81,4 +81,5 @@
     <string name="backup_web_sent">Verstuurd. Ga verder op de tv.</string>
     <string name="backup_web_not_backup">Dat bestand is geen Arc-back-up.</string>
     <string name="backup_web_failed">Het bestand kon niet worden verstuurd. Probeer het opnieuw.</string>
+    <string name="backup_trakt_sign_in_again">Je Trakt-aanmelding blijft op het apparaat waar deze back-up vandaan komt. Meld je hier aan bij Trakt via Instellingen > Tracking.</string>
 </resources>

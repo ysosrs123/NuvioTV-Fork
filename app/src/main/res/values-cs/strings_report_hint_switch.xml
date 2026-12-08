@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_playback_switch_off_message">Tlačítka pro nahlášení jsou v tomto profilu vypnutá. Zapněte je, spusťte film a stiskněte Nahlásit v ovládání přehrávače.</string>
+    <string name="report_playback_switch_on_action">Zapnout tlačítka pro nahlášení</string>
+    <string name="report_playback_switch_on_done">Tlačítka pro nahlášení jsou zapnutá</string>
+</resources>

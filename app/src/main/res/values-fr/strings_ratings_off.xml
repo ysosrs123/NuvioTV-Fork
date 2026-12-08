@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tracking_ratings_off_stars_description">Masquer le bouton de notation par étoiles. Les pouces de Scout ont leur propre réglage dans Scout.</string>
+</resources>

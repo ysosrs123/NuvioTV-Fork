@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_check_open_video">Отваряне на настройките за Видео</string>
+    <string name="report_found_torrent_title">Този торент почти няма сийдъри</string>
+    <string name="report_found_torrent_none">Никой не споделя целия файл, затова той пристига твърде бавно за гладко възпроизвеждане. Причината е в торента, а не в Arc. Опитайте източник с повече сийдъри или източник Debrid.</string>
+    <string name="report_found_torrent_one">Само един човек споделя този файл, затова той пристига твърде бавно за гладко възпроизвеждане. Причината е в торента, а не в Arc. Опитайте източник с повече сийдъри или източник Debrid.</string>
+    <string name="report_found_torrent_two">Само двама души споделят този файл, затова той пристига твърде бавно за гладко възпроизвеждане. Причината е в торента, а не в Arc. Опитайте източник с повече сийдъри или източник Debrid.</string>
+    <string name="report_found_rate_title">Екранът ви няма честота, подходяща за този филм</string>
+    <string name="report_found_rate_res">Този филм е с %1$s кадъра в секунда, но екранът ви предлага само %2$s Hz при тази резолюция, затова движението накъсва %3$s. Включете „Съвпадение на резолюцията“ в Arc или изберете %4$s в настройките на екрана на самото устройство.</string>
+    <string name="report_found_rate_box">Този филм е с %1$s кадъра в секунда, но екранът ви предлага само %2$s Hz при тази резолюция, затова движението накъсва %3$s. Изберете %4$s в настройките на екрана на самото устройство, ако я има.</string>
+    <string name="report_found_judder_once">около веднъж в секунда</string>
+    <string name="report_found_judder_twice">около два пъти в секунда</string>
+    <string name="report_found_judder_often">няколко пъти в секунда</string>
+    <string name="report_found_rate_hz">%1$s Hz</string>
+    <string name="report_found_rate_either">%1$s Hz или %2$s Hz</string>
+    <string name="report_found_rate_mode">%1$s при %2$s Hz</string>
+    <string name="report_found_rate_no_other">няма друга честота при тази резолюция</string>
+    <string name="report_found_memory_title">Паметта на устройството свърши</string>
+    <string name="report_found_memory">Android затвори Arc, защото на устройството не му достигаше памет. Самият Arc използваше нормално количество. Рестартирайте устройството, за да освободите паметта, и затворете приложенията, работещи във фонов режим. Версия на филма в 1080p изисква по-малко памет от голяма версия в 4K.</string>
+    <string name="report_found_memory_facts">Arc %1$d MB · устройство %2$d GB · %3$d MB свободни</string>
+    <string name="report_found_firmware_title">Софтуерът на самото устройство се срина</string>
+    <string name="report_found_firmware_test">Arc беше затворен от грешка във фърмуера на устройството (в част, наречена %1$s), а не в Arc. Случва се с тестовия фърмуер на Ugoos. Ако FEL е включен, опитайте да го изключите в настройките на устройството или изчакайте актуализация на фърмуера от Ugoos.</string>
+    <string name="report_found_firmware">Arc беше затворен от грешка във фърмуера на устройството (в част, наречена %1$s), а не в Arc. Случва се с фърмуера на Ugoos. Ако FEL е включен, опитайте да го изключите в настройките на устройството или изчакайте актуализация на фърмуера от Ugoos.</string>
+    <string name="report_found_firmware_test_label">тестов фърмуер</string>
+</resources>

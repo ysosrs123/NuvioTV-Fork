@@ -24,7 +24,7 @@
     <string name="scout_row_mixes_sub">Твої збережені мікси та святковий мікс сезону</string>
     <string name="scout_ratings_enabled">Оцінювати тайтли</string>
     <string name="scout_ratings_enabled_sub">Показує кнопку Оцінити, пальці в меню довгого натискання та запитання після фільму</string>
-    <string name="scout_ratings_off_note">Приховує кнопку Оцінити, пальці в меню та запитання після фільму. Ваші оцінки й далі враховуються.</string>
+    <string name="scout_ratings_off_note">Приховує кнопку Оцінити з пальцями, пальці в меню та запитання після фільму. Ваші оцінки й далі враховуються.</string>
     <string name="scout_ask_enabled">Запитувати про фільм після перегляду</string>
     <string name="scout_ask_enabled_sub">Не для мене, подобається чи обожнюю під час виходу з плеєра</string>
     <string name="scout_send_ratings">Надсилати мої оцінки в трекери</string>

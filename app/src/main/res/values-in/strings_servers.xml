@@ -204,6 +204,8 @@
     <string name="plex_home_user_description">Progres, tanda sudah ditonton, dan Lanjutkan Menonton mengikuti pengguna ini.</string>
     <string name="plex_home_rows">Baris Beranda Plex</string>
     <string name="plex_home_rows_description">Tampilkan baris milik Plex dari server ini (Baru Ditambahkan dan lainnya) di Beranda Nuvio Arc.</string>
+    <string name="server_home_rows">Baris Beranda %1$s</string>
+    <string name="server_home_rows_description">Tampilkan baris milik %1$s dari server ini (Baru Ditambahkan dan lainnya) di Beranda Nuvio Arc.</string>
     <string name="plex_remote_pass_needed">Plex tidak memutar ini di luar rumah. Di aplikasi seperti Nuvio Arc, perlu Plex Pass di server atau Remote Watch Pass untuk Anda. Di rumah, pemutaran gratis.</string>
     <string name="server_library_sort_title">A sampai Z</string>
     <string name="server_library_sort_released">Rilisan terbaru</string>

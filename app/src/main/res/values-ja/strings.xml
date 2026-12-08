@@ -652,8 +652,6 @@
     <string name="audio_dv5_to_dv81_sub">Profile 5のメタデータをProfile 8.1に書き換えます。ネイティブDV5デコーダーがないデバイス専用。色が正しく出ないことがあります。</string>
     <string name="audio_strip_hdr10plus_title">HDR10+メタデータを削除</string>
     <string name="audio_strip_hdr10plus_sub">ストリームからHDR10+動的メタデータを削除。「DV8.1に変換」も有効な場合、変換後に削除が実行されます。</string>
-    <string name="audio_dv7_preserve_mapping_title">DVマッピングを保持(DV7→DV8.1)</string>
-    <string name="audio_dv7_preserve_mapping_sub">libdoviにマッピングの保持を求めますが、このビルドでは保持できないため、再生は標準の8.1変換になり、マッピングは保持されません。</string>
     <string name="dv7_libdovi_mode_caption" translatable="false">Conversion mode (auto-selected, do not change unless instructed). Pick one to force it; None uses auto. Active only when DV7 Handling is Convert to DV8.1.</string>
     <string name="dv7_libdovi_mode_row_title" translatable="false">Conversion mode</string>
     <string name="dv7_libdovi_mode_none_title" translatable="false">None</string>
@@ -692,6 +690,8 @@
     <string name="sub_secondary_lang">第2優先言語</string>
     <string name="sub_use_forced_subtitles">強制字幕を使用</string>
     <string name="sub_use_forced_subtitles_desc">音声が字幕言語と一致する場合は強制字幕を優先し、利用できない場合は何も選択しません</string>
+    <string name="sub_prefer_sdh">SDH字幕を優先</string>
+    <string name="sub_prefer_sdh_desc">完全な字幕トラックを選ぶとき、同じ言語の通常字幕よりSDH（効果音の説明と話者名）を優先します</string>
     <string name="sub_show_only_preferred_languages">優先言語のみ表示</string>
     <string name="sub_show_only_preferred_languages_desc">選択リストから他のすべての字幕言語を非表示にする</string>
     <string name="sub_organization">字幕の整理</string>
@@ -1012,7 +1012,9 @@
     <string name="debrid_stream_per_resolution_limit_title">解像度ごとの制限</string>
     <string name="debrid_stream_per_resolution_limit_subtitle">並べ替え後に2160p、1080p、720pの重複を制限します。</string>
     <string name="debrid_stream_per_quality_limit_title">品質ごとの制限</string>
+    <string name="debrid_stream_per_resolution_quality_limit_title">解像度と品質ごとの制限</string>
     <string name="debrid_stream_per_quality_limit_subtitle">並べ替え後にBluRay、WEB-DL、REMUXの重複を制限します。</string>
+    <string name="debrid_stream_per_resolution_quality_limit_subtitle">並べ替え後に、解像度と品質の組み合わせ（例：4K REMUX、1080p WEB-DL）ごとに重複を制限します。</string>
     <string name="debrid_stream_size_range_title">サイズ範囲</string>
     <string name="debrid_stream_size_range_subtitle">ファイルサイズでストリームをフィルターします。</string>
     <string name="debrid_stream_resolutions_preferred">優先解像度</string>
@@ -2584,6 +2586,7 @@
     <string name="web_debrid_stream_rules">ストリームルール</string>
     <string name="web_debrid_per_resolution">解像度ごと</string>
     <string name="web_debrid_per_quality">品質ごと</string>
+    <string name="web_debrid_per_resolution_quality">解像度と品質ごと</string>
     <string name="web_debrid_min_size_gb">最小サイズGB</string>
     <string name="web_debrid_max_size_gb">最大サイズGB</string>
     <string name="web_debrid_restore_default">デフォルトに復元</string>
@@ -2640,7 +2643,7 @@
     <string name="playback_cache_vod_size">VODキャッシュサイズ</string>
     <string name="playback_cache_vod_size_sub">プログレッシブVODキャッシュの最大ディスク使用量(LRU削除)。</string>
     <string name="playback_cache_info_range">範囲: %1$d-%2$d MB。</string>
-    <string name="playback_cache_info_auto">自動モードは空き容量の約10%を目標とします。</string>
+    <string name="playback_cache_info_auto">自動モードは空き容量の約20%を目標とします。</string>
     <string name="playback_cache_info_manual_headroom">手動モードは約%1$dMBの余裕を確保します。</string>
     <string name="playback_cache_info_free_disk">利用可能な空きディスク: %1$s。</string>
     <string name="playback_cache_info_restart">新しいキャッシュ上限はモード/サイズ変更後にアプリ再起動で適用されます。</string>
@@ -2901,6 +2904,7 @@
     <string name="audio_mpv_hi10p_gnext_sw_subtitle">ストリームの詳細でH.264 Hi10Pが識別された場合にG-NEXTソフトウェアデコードを使用します。デフォルトはオフ。Hi10Pの再生がフリーズまたは失敗する場合のみ有効にしてください。</string>
     <string name="sub_strip_sdh">SDH字幕を削除</string>
     <string name="sub_strip_sdh_desc">テキスト字幕から音声説明とスピーカーラベルを非表示にする</string>
+    <string name="sub_strip_sdh_ignored_by_prefer_sdh">「SDH字幕を優先」がオンの間は無視されます</string>
     <string name="autoplay_preload_next_episode">次のエピソードのソースを事前読み込み</string>
     <string name="autoplay_preload_next_episode_sub">次のエピソードボタンが表示される前にバックグラウンドでソースの検索を開始します。</string>
     <string name="autoplay_post_play_recommendations">再生後のレコメンド</string>
@@ -4230,7 +4234,7 @@
     <string name="party_avatar_set_thumbs">親指</string>
     <string name="party_invite_leaves_current">参加すると、今いるパーティーから退出します。</string>
     <string name="layout_episode_synopsis_under_row">エピソードのあらすじを行の下に表示</string>
-    <string name="layout_episode_synopsis_under_row_sub">Nuvio V2の外観で、フォーカス中のエピソードのあらすじをエピソード行の下に表示</string>
+    <string name="layout_episode_synopsis_under_row_sub">Arcの外観で、フォーカス中のエピソードのあらすじをエピソード行の下に表示</string>
     <string name="detail_episode_synopsis_none">このエピソードのあらすじはまだありません</string>
     <string name="player_track_role_commentary">コメンタリー</string>
     <string name="player_track_role_audio_description">音声解説</string>
@@ -4335,6 +4339,7 @@
     <string name="format_check_route_no_dv">Dolby Visionデコーダーなしで再生しました。</string>
     <string name="format_check_note_closed_app">前回このクリップの再生中にアプリが閉じたため、スキップしました。</string>
     <string name="format_check_dv_clip_not_judged">このボックスでは判定できませんでした。代わりに Dolby Vision の映画を試してください。</string>
+    <string name="format_check_av1_low_memory">このボックスはメモリが少なく、ソフトウェアでデコードできないため、スキップしました。</string>
     <string name="format_check_note_tunneling">トンネル再生がオンです。</string>
     <string name="format_check_note_main_player">選択中のプレーヤーはMPVのため、このチェックではメインプレーヤーを使いました。</string>
     <string name="format_check_note_audio_off">この形式は音声設定でオフになっています。</string>
@@ -4473,7 +4478,7 @@
     <string name="report_exit_item">Androidからの報告内容</string>
     <string name="report_exit_item_hint">Arcが終了した理由と時刻</string>
     <string name="report_exit_trace">システムトレース</string>
-    <string name="report_exit_trace_hint">Arcが停止した場所（同様に処理済み）</string>
+    <string name="report_exit_trace_hint">Arcが停止した場所と、その直前のArcの最後のログ行（再生中の内容が含まれる場合があります）。同様に処理済み。</string>
     <string name="report_exit_none">最近の予期しない終了は見つかりませんでした。</string>
     <string name="report_exit_cannot_tell">このデバイスのAndroidは、Arcが終了した理由をArcに知らせません。</string>
     <string name="report_exit_prompt_title">予期しない終了の後に確認する</string>
@@ -4547,8 +4552,10 @@
     <string name="display_mode_measured">実測</string>
     <string name="display_mode_measured_off">画面は %2$s Hz ではなく %1$s Hz で動作中</string>
     <string name="qms_hint_title">テレビが映画のフレームレートを維持していません</string>
-    <string name="qms_hint_fix">最善の対処: テレビの QMS をオフにする</string>
-    <string name="qms_hint_fix_hint">テレビ本体の設定で、この HDMI 入力に対して行います。Arc からは変更できません。</string>
+    <string name="qms_hint_way_tv">最もなめらか: テレビの QMS をオフにする</string>
+    <string name="qms_hint_way_tv_hint">テレビ本体の設定で、この HDMI 入力に対して行います。映画の開始時に画面が一瞬暗くなります。Arc からは変更できません。</string>
+    <string name="qms_hint_way_film">画面が暗くならない: フレームレートマッチングをオフにし、テレビの映画向け設定を使う</string>
+    <string name="qms_hint_way_film_hint">ボックスは 60 Hz のままで、テレビ自身がカクつきを取り除きます: LG は Real Cinema (QMS オフ時のみ)、Sony は CineMotion、Samsung・TCL・Hisense は Judder Reduction を低めに。ボックスに独自のフレームレート設定があれば、それもオフにしてください。</string>
     <string name="qms_hint_off">フレームレートマッチングをオフ</string>
     <string name="qms_hint_keep">このままにする</string>
     <string name="sub_prefer_addon_subtitles">アドオン字幕を優先</string>
@@ -4562,12 +4569,13 @@
     <string name="playback_afr_settle_delay_seconds">%1$d 秒</string>
     <string name="playback_afr_allow_low_rates">25Hzと30Hzを許可</string>
     <string name="playback_afr_allow_low_rates_sub">テレビが対応していれば、25fpsと30fpsの動画を50Hz・60Hzではなく25Hz・30Hzで再生します。</string>
+    <string name="playback_afr_other_sizes">必要に応じて別の解像度を使う</string>
+    <string name="playback_afr_other_sizes_sub">この解像度に合うリフレッシュレートがテレビにない場合、Arcは合うレートのある解像度（4K・24Hzなど）に切り替えます。動画より低くはしません。停止するといつもの解像度に戻ります。</string>
     <string name="qms_hint_body_v2">Arc は %1$s Hz を要求しましたが、画面は %2$s Hz で動作しています。%3$s</string>
     <string name="qms_hint_body_qms_v2">Arc は %1$s Hz を要求しました。テレビは完全な切り替えなしにレートを変更し (QMS)、%2$s Hz で動作しています。%3$s</string>
     <string name="qms_hint_effect_repeat">約 %1$d 秒ごとに同じコマが繰り返されることがあります。</string>
     <string name="qms_hint_effect_judder">一定のカクつきとして見えます。</string>
     <string name="qms_hint_mode_tip">一部のボックスや AV アンプには正確な映画レート (23.976 Hz) の設定があり、分数レートと呼ばれることがあります。Arc からは変更できません。</string>
-    <string name="qms_hint_off_hint_qms">Arc は映画のレートを要求しなくなります。それでもテレビが自分でレートを変えることがあります。</string>
     <string name="qms_hint_ok">OK</string>
     <string name="about_update_optimize_install_title">インストール時にアップデートを最適化</string>
     <string name="about_update_optimize_install_subtitle">アップデート後の初回起動が速くなりますが、インストール中は約1分間アプリが閉じます。オフにするとAndroidのインストーラー画面を使用します</string>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_check_open_video">打开视频设置</string>
+    <string name="report_found_torrent_title">这个种子几乎没有做种者</string>
+    <string name="report_found_torrent_none">没有人在分享完整文件，所以下载速度太慢，无法流畅播放。问题出在种子上，而不是 Arc。请试试做种更多的来源，或 Debrid 来源。</string>
+    <string name="report_found_torrent_one">只有 1 个人在分享这个文件，所以下载速度太慢，无法流畅播放。问题出在种子上，而不是 Arc。请试试做种更多的来源，或 Debrid 来源。</string>
+    <string name="report_found_torrent_two">只有 2 个人在分享这个文件，所以下载速度太慢，无法流畅播放。问题出在种子上，而不是 Arc。请试试做种更多的来源，或 Debrid 来源。</string>
+    <string name="report_found_rate_title">你的屏幕没有适合这部影片的刷新率</string>
+    <string name="report_found_rate_res">这部影片是每秒 %1$s 帧，但你的屏幕在此分辨率下只提供 %2$s Hz，所以画面会卡顿，%3$s。请在 Arc 中打开“分辨率匹配”，或在设备自身的显示设置中选择 %4$s。</string>
+    <string name="report_found_rate_box">这部影片是每秒 %1$s 帧，但你的屏幕在此分辨率下只提供 %2$s Hz，所以画面会卡顿，%3$s。如果设备自身的显示设置中有 %4$s，请选择它。</string>
+    <string name="report_found_judder_once">大约每秒一次</string>
+    <string name="report_found_judder_twice">大约每秒两次</string>
+    <string name="report_found_judder_often">每秒数次</string>
+    <string name="report_found_rate_hz">%1$s Hz</string>
+    <string name="report_found_rate_either">%1$s Hz 或 %2$s Hz</string>
+    <string name="report_found_rate_mode">%1$s，%2$s Hz</string>
+    <string name="report_found_rate_no_other">此分辨率下没有其他刷新率</string>
+    <string name="report_found_memory_title">设备内存不足</string>
+    <string name="report_found_memory">由于设备内存不足，Android 关闭了 Arc。Arc 本身的内存用量正常。请重启设备以释放内存，并关闭在后台运行的应用。影片的 1080p 版本比体积大的 4K 版本占用更少内存。</string>
+    <string name="report_found_memory_facts">Arc %1$d MB · 设备 %2$d GB · 剩余 %3$d MB</string>
+    <string name="report_found_firmware_title">设备自身的软件崩溃了</string>
+    <string name="report_found_firmware_test">Arc 是因设备固件内部的故障（名为 %1$s 的部分）而关闭的，问题不在 Arc。这种情况出现在 Ugoos 测试版固件上。如果开启了 FEL，可以试试在设备设置中关闭它，或等待 Ugoos 的固件更新。</string>
+    <string name="report_found_firmware">Arc 是因设备固件内部的故障（名为 %1$s 的部分）而关闭的，问题不在 Arc。这种情况出现在 Ugoos 固件上。如果开启了 FEL，可以试试在设备设置中关闭它，或等待 Ugoos 的固件更新。</string>
+    <string name="report_found_firmware_test_label">测试版固件</string>
+</resources>

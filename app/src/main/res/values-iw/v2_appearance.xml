@@ -11,4 +11,9 @@
     <!-- Nuvio-test additions -->
     <string name="v2_intro_sound_title">צליל פתיחה</string>
     <string name="v2_intro_sound_subtitle">הפעלת הפתיחה עם הצליל שלה, בסראונד אם המערכת שלך תומכת בכך</string>
+    <string name="v2_obsidian_texture_title">מרקם אבן</string>
+    <string name="v2_obsidian_texture_subtitle">פסי אבן עדינים בזכוכית השחורה</string>
+    <string name="v2_cut_edges_title">קצוות מלוטשים</string>
+    <string name="v2_cut_edges_subtitle">קצה דק ומואר בתפריטים ובחלונות קופצים</string>
+    <string name="original_obsidian_subtitle">חלונות קופצים מזכוכית שחורה עם קצה מלוטש דק</string>
 </resources>

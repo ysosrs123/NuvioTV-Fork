@@ -7,4 +7,9 @@
     <string name="v2_scale_automatic">தானியங்கி</string>
     <string name="v2_scale_manual">கைமுறை</string>
     <string name="v2_scale_fine_tune">அளவை நுணுக்கமாகச் சரிசெய்</string>
+    <string name="v2_obsidian_texture_title">கல் அமைப்பு</string>
+    <string name="v2_obsidian_texture_subtitle">கருப்புக் கண்ணாடியில் மெல்லிய கல் வரிகள்</string>
+    <string name="v2_cut_edges_title">செதுக்கிய விளிம்புகள்</string>
+    <string name="v2_cut_edges_subtitle">மெனுக்கள் மற்றும் பாப்-அப்களில் மெல்லிய ஒளிரும் விளிம்பு</string>
+    <string name="original_obsidian_subtitle">மெல்லிய செதுக்கிய விளிம்புடன் கருப்புக் கண்ணாடி பாப்-அப்கள்</string>
 </resources>

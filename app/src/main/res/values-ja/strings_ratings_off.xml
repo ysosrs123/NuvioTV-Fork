@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tracking_ratings_off_stars_description">星評価ボタンを非表示にします。Scoutの高評価/低評価には、Scout内に専用のスイッチがあります。</string>
+</resources>

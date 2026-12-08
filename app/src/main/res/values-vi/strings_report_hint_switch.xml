@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_playback_switch_off_message">Nút báo cáo đang tắt trên hồ sơ này. Hãy bật lên, rồi phát phim và nhấn Báo cáo trong các nút điều khiển của trình phát.</string>
+    <string name="report_playback_switch_on_action">Bật nút báo cáo</string>
+    <string name="report_playback_switch_on_done">Đã bật nút báo cáo</string>
+</resources>

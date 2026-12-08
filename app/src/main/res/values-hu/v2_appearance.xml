@@ -11,4 +11,9 @@
     <!-- Nuvio-test additions -->
     <string name="v2_intro_sound_title">Bevezető hang</string>
     <string name="v2_intro_sound_subtitle">A bevezető lejátszása hanggal, térhatású hangzással, ha a rendszered támogatja</string>
+    <string name="v2_obsidian_texture_title">Kőtextúra</string>
+    <string name="v2_obsidian_texture_subtitle">Halvány kősávok a fekete üvegben</string>
+    <string name="v2_cut_edges_title">Csiszolt élek</string>
+    <string name="v2_cut_edges_subtitle">Finom, megvilágított él a menükön és felugró ablakokon</string>
+    <string name="original_obsidian_subtitle">Fekete üveg felugró ablakok finom csiszolt éllel</string>
 </resources>

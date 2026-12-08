@@ -198,4 +198,15 @@
     <string name="scout_award_bafta">BAFTA</string>
     <string name="scout_award_emmy">Emmys</string>
     <string name="scout_award_actor">Actor Awards</string>
+    <string name="scout_country_top">Top 10 na streamovanie: %1$s</string>
+    <string name="scout_country_cinemas">V kinách: %1$s</string>
+    <string name="scout_country_made">Natočené: %1$s</string>
+    <string name="scout_country_why_top">%2$s: tento týždeň %1$d. miesto v streamovaní s predplatným.</string>
+    <string name="scout_country_why_cinema">%1$s: v kinách od %2$s.</string>
+    <string name="scout_country_why_made_series">Seriál z tejto krajiny (%1$s), teraz medzi najobľúbenejšími.</string>
+    <string name="scout_country_why_made_film">Film z tejto krajiny (%1$s), teraz medzi najobľúbenejšími.</string>
+    <string name="scout_country_since">Od %1$s</string>
+    <string name="scout_country_setting">Zobraziť moju krajinu v Scoute</string>
+    <string name="scout_country_setting_sub">Top 10 na streamovanie, čo beží v kinách a čo vzniká v krajine nastavenej na vašej Android TV</string>
+    <string name="licenses_attributions_justwatch_body">Údaje o dostupnosti v streamovaní od JustWatch.</string>
 </resources>

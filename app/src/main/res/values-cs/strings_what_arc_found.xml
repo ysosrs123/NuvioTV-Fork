@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_check_open_video">Otevřít nastavení Videa</string>
+    <string name="report_found_torrent_title">Tento torrent nemá skoro žádné seedy</string>
+    <string name="report_found_torrent_none">Nikdo nesdílí celý soubor, takže přichází příliš pomalu na plynulé přehrávání. Je to tím torrentem, ne aplikací Arc. Zkuste zdroj s více seedy nebo zdroj Debrid.</string>
+    <string name="report_found_torrent_one">Tento soubor sdílí jen jeden člověk, takže přichází příliš pomalu na plynulé přehrávání. Je to tím torrentem, ne aplikací Arc. Zkuste zdroj s více seedy nebo zdroj Debrid.</string>
+    <string name="report_found_torrent_two">Tento soubor sdílejí jen dva lidé, takže přichází příliš pomalu na plynulé přehrávání. Je to tím torrentem, ne aplikací Arc. Zkuste zdroj s více seedy nebo zdroj Debrid.</string>
+    <string name="report_found_rate_title">Vaše obrazovka nemá frekvenci vhodnou pro tento film</string>
+    <string name="report_found_rate_res">Tento film běží rychlostí %1$s snímků za sekundu, ale vaše obrazovka v tomto rozlišení nabízí jen %2$s Hz, takže pohyb trhá %3$s. Zapněte v Arc „Přizpůsobení rozlišení“, nebo zvolte %4$s v nastavení zobrazení samotného zařízení.</string>
+    <string name="report_found_rate_box">Tento film běží rychlostí %1$s snímků za sekundu, ale vaše obrazovka v tomto rozlišení nabízí jen %2$s Hz, takže pohyb trhá %3$s. Zvolte %4$s v nastavení zobrazení samotného zařízení, pokud je k dispozici.</string>
+    <string name="report_found_judder_once">zhruba jednou za sekundu</string>
+    <string name="report_found_judder_twice">zhruba dvakrát za sekundu</string>
+    <string name="report_found_judder_often">několikrát za sekundu</string>
+    <string name="report_found_rate_hz">%1$s Hz</string>
+    <string name="report_found_rate_either">%1$s Hz nebo %2$s Hz</string>
+    <string name="report_found_rate_mode">%1$s při %2$s Hz</string>
+    <string name="report_found_rate_no_other">žádná jiná frekvence v tomto rozlišení</string>
+    <string name="report_found_memory_title">Zařízení došla paměť</string>
+    <string name="report_found_memory">Android zavřel Arc, protože zařízení mělo málo paměti. Arc sám používal běžné množství. Restartujte zařízení, aby se paměť uvolnila, a zavřete aplikace běžící na pozadí. Verze filmu v 1080p potřebuje méně paměti než velká verze ve 4K.</string>
+    <string name="report_found_memory_facts">Arc %1$d MB · zařízení %2$d GB · volných %3$d MB</string>
+    <string name="report_found_firmware_title">Software samotného zařízení spadl</string>
+    <string name="report_found_firmware_test">Arc zavřela chyba ve firmwaru zařízení (v části s názvem %1$s), ne v Arc. Stává se to na testovacím firmwaru Ugoos. Pokud je FEL zapnutý, zkuste ho vypnout v nastavení zařízení, nebo počkejte na aktualizaci firmwaru od Ugoos.</string>
+    <string name="report_found_firmware">Arc zavřela chyba ve firmwaru zařízení (v části s názvem %1$s), ne v Arc. Stává se to na firmwaru Ugoos. Pokud je FEL zapnutý, zkuste ho vypnout v nastavení zařízení, nebo počkejte na aktualizaci firmwaru od Ugoos.</string>
+    <string name="report_found_firmware_test_label">testovací firmware</string>
+</resources>

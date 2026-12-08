@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tracking_ratings_off_stars_description">Скрыть кнопку оценки звёздами. У пальцев Scout свой переключатель в разделе Scout.</string>
+</resources>

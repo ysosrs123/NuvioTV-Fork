@@ -773,8 +773,6 @@
     <string name="audio_dv5_to_dv81_sub">يعيد كتابة بيانات Profile 5 كـ Profile 8.1. فقط للأجهزة بدون مفكك ترميز DV5 أصلي. قد تظهر الألوان خاطئة.</string>
     <string name="audio_zero_dovi_l5_title">تجاهل بيانات الأشرطة السوداء في Dolby Vision (L5)</string>
     <string name="audio_zero_dovi_l5_sub">يصفّر إزاحات المنطقة النشطة في Dolby Vision L5 أثناء التشغيل. يصلح الشرائط الداكنة أو شبه الشفافة على حواف الأشرطة السوداء في الملفات ذات بيانات L5 المعطوبة.</string>
-    <string name="audio_dv7_preserve_mapping_title">الحفاظ على تعيين DV (DV7 إلى DV8.1)</string>
-    <string name="audio_dv7_preserve_mapping_sub">يطلب من libdovi الحفاظ على التعيين، لكنه لا يستطيع ذلك في هذا الإصدار، فيستخدم التشغيل تحويل 8.1 القياسي ولا يُحفظ التعيين.</string>
     <string name="dv7_libdovi_mode_caption" translatable="false">Conversion mode (auto-selected, do not change unless instructed). Pick one to force it; None uses auto. Active only when DV7 Handling is Convert to DV8.1.</string>
     <string name="dv7_libdovi_mode_row_title" translatable="false">وضع التحويل</string>
     <string name="dv7_libdovi_mode_none_title" translatable="false">None</string>
@@ -816,6 +814,8 @@
     <string name="sub_secondary_lang">اللغة المفضلة الثانوية</string>
     <string name="sub_use_forced_subtitles">استخدام الترجمات الإجبارية</string>
     <string name="sub_use_forced_subtitles_desc">فضّل الترجمات الإجبارية عندما تطابق لغة الصوت لغة الترجمة؛ إذا لم تتوفر، لا تحدد شيئًا</string>
+    <string name="sub_prefer_sdh">تفضيل ترجمات SDH</string>
+    <string name="sub_prefer_sdh_desc">عند اختيار مسار ترجمة كامل، فضّل ترجمة SDH (أوصاف الأصوات وأسماء المتحدثين) على الترجمة العادية بنفس اللغة</string>
     <string name="sub_show_only_preferred_languages">إظهار اللغات المفضلة فقط</string>
     <string name="sub_show_only_preferred_languages_desc">إخفاء جميع لغات الترجمة الأخرى من قائمة الاختيار</string>
     <string name="sub_show_only_preferred_languages_needs_language">اختر أولًا لغة الترجمة المفضلة أو الثانوية</string>
@@ -1275,7 +1275,9 @@
     <string name="debrid_stream_per_resolution_limit_title">الحد الأقصى لكل دقة</string>
     <string name="debrid_stream_per_resolution_limit_subtitle">وضع حد أقصى لتكرار نتائج الدقات (4K، 1080p، 720p) بعد ترتيبها.</string>
     <string name="debrid_stream_per_quality_limit_title">الحد الأقصى لكل جودة</string>
+    <string name="debrid_stream_per_resolution_quality_limit_title">الحد الأقصى لكل دقة وجودة</string>
     <string name="debrid_stream_per_quality_limit_subtitle">وضع حد أقصى لتكرار نتائج (BluRay، WEB-DL، REMUX) بعد ترتيبها.</string>
+    <string name="debrid_stream_per_resolution_quality_limit_subtitle">وضع حد أقصى للنتائج المتكررة لكل زوج من الدقة والجودة (مثل 4K REMUX أو 1080p WEB-DL) بعد ترتيبها.</string>
     <string name="debrid_stream_size_range_title">نطاق الحجم</string>
     <string name="debrid_stream_size_range_subtitle">تصفية المصادر حسب حجم الملف.</string>
     <string name="debrid_stream_resolutions_preferred">دقات العرض المفضلة</string>
@@ -3246,7 +3248,7 @@
     <string name="playback_cache_auto_size">حجم تلقائي</string>
     <string name="playback_cache_auto_size_sub">عند التفعيل، يُحسب حجم الذاكرة المؤقتة من المساحة الحرة على القرص. أطفئه لاختيار الحجم يدويًا.</string>
     <string name="playback_cache_header">الذاكرة المؤقتة على القرص</string>
-    <string name="playback_cache_info_auto">يستهدف الوضع التلقائي حوالي 10% من المساحة الحرة.</string>
+    <string name="playback_cache_info_auto">يستهدف الوضع التلقائي حوالي 20% من المساحة الحرة.</string>
     <string name="playback_cache_info_free_disk">المساحة الحرة المتوفرة: %1$s.</string>
     <string name="playback_cache_info_manual_headroom">يحافظ الوضع اليدوي على حوالي %1$d م.ب مساحة احتياطية.</string>
     <string name="playback_cache_info_range">النطاق: %1$d-%2$d م.ب.</string>
@@ -3452,6 +3454,7 @@
     <string name="stream_test_video_bitrate">متوسط معدل بت الفيديو: %1$s</string>
     <string name="sub_strip_sdh">إزالة ترجمات SDH</string>
     <string name="sub_strip_sdh_desc">إخفاء أوصاف الأصوات وأسماء المتحدثين من الترجمات النصية</string>
+    <string name="sub_strip_sdh_ignored_by_prefer_sdh">يُتجاهل ما دام «تفضيل ترجمات SDH» مفعّلًا</string>
     <string name="subtitle_delay_reset">تصفير</string>
     <string name="support_nuvio_name">ادعم Nuvio</string>
     <string name="supporters_contributors_donation_progress_complete">تمت التغطية، ويُوجَّه أي دعم إضافي إلى التطوير.</string>
@@ -3539,6 +3542,7 @@
     <string name="web_debrid_min_size_gb">الحد الأدنى للحجم (ج.ب)</string>
     <string name="web_debrid_name_template">قالب الاسم</string>
     <string name="web_debrid_per_quality">حسب الجودة</string>
+    <string name="web_debrid_per_resolution_quality">حسب الدقة والجودة</string>
     <string name="web_debrid_per_resolution">حسب الدقة</string>
     <string name="web_debrid_restore_default">استعادة الإعدادات الافتراضية</string>
     <string name="web_debrid_preset_detailed">الإعداد المسبق المفصّل</string>
@@ -4429,7 +4433,7 @@
     <string name="party_avatar_set_thumbs">أصابع الإبهام</string>
     <string name="party_invite_leaves_current">الانضمام يخرجك من الحفلة التي أنت فيها الآن.</string>
     <string name="layout_episode_synopsis_under_row">ملخص الحلقة أسفل الصف</string>
-    <string name="layout_episode_synopsis_under_row_sub">إظهار ملخص الحلقة المحددة أسفل صف الحلقات في مظهر Nuvio V2.</string>
+    <string name="layout_episode_synopsis_under_row_sub">إظهار ملخص الحلقة المحددة أسفل صف الحلقات في مظهر Arc.</string>
     <string name="detail_episode_synopsis_none">لا يوجد ملخص لهذه الحلقة بعد.</string>
     <string name="player_track_role_commentary">التعليق الصوتي</string>
     <string name="player_track_role_audio_description">الوصف الصوتي</string>
@@ -4532,6 +4536,7 @@
     <string name="format_check_route_no_dv">شُغّل دون مفكّك Dolby Vision.</string>
     <string name="format_check_note_closed_app">أُغلق التطبيق أثناء هذا المقطع في المرة السابقة، لذا جرى تخطيه.</string>
     <string name="format_check_dv_clip_not_judged">تعذّر الحكم عليه على هذا الجهاز. جرّب فيلمًا بتقنية Dolby Vision بدلًا من ذلك.</string>
+    <string name="format_check_av1_low_memory">ذاكرة هذا الجهاز لا تكفي لفك ترميزه برمجيًا، لذا جرى تخطيه.</string>
     <string name="format_check_note_tunneling">التشغيل النفقي مفعّل.</string>
     <string name="format_check_note_main_player">المشغّل الذي اخترته هو MPV، لذلك استخدم هذا الفحص المشغّل الرئيسي.</string>
     <string name="format_check_note_audio_off">هذه الصيغة متوقفة في إعدادات الصوت لديك.</string>
@@ -4678,7 +4683,7 @@
     <string name="report_exit_item">ما أبلغ عنه Android</string>
     <string name="report_exit_item_hint">سبب إغلاق Arc ووقته</string>
     <string name="report_exit_trace">أثر النظام</string>
-    <string name="report_exit_trace_hint">المكان الذي توقف فيه Arc، منقّى بالطريقة نفسها</string>
+    <string name="report_exit_trace_hint">مكان توقف Arc وآخر أسطر سجل Arc قبل ذلك مباشرةً، وقد تذكر ما كان قيد التشغيل. منظَّفة بالطريقة نفسها.</string>
     <string name="report_exit_none">لم يُعثر على إغلاق غير متوقع حديث.</string>
     <string name="report_exit_cannot_tell">لا يخبر Android على هذا الجهاز تطبيق Arc بسبب إغلاقه.</string>
     <string name="report_exit_prompt_title">السؤال بعد إغلاق غير متوقع</string>
@@ -4772,8 +4777,10 @@
     <string name="display_mode_measured">القياس</string>
     <string name="display_mode_measured_off">الشاشة تعمل بتردد %1$s Hz وليس %2$s Hz</string>
     <string name="qms_hint_title">تلفازك لا يحافظ على معدل إطارات الفيلم</string>
-    <string name="qms_hint_fix">الحل الأفضل: أوقف QMS في التلفاز</string>
-    <string name="qms_hint_fix_hint">من إعدادات التلفاز نفسه لمدخل HDMI هذا. لا يستطيع Arc تغييره.</string>
+    <string name="qms_hint_way_tv">الأكثر سلاسة: أوقف QMS في التلفاز</string>
+    <string name="qms_hint_way_tv_hint">من إعدادات التلفاز نفسه لمدخل HDMI هذا. تُظلم الشاشة لحظة عند بدء الفيلم. لا يستطيع Arc تغييره.</string>
+    <string name="qms_hint_way_film">بلا شاشة مظلمة: إيقاف مطابقة معدل الإطارات مع إعداد الأفلام في تلفازك</string>
+    <string name="qms_hint_way_film_hint">يبقى الجهاز على 60 Hz ويزيل التلفاز التقطّع بنفسه: Real Cinema على LG (فقط مع إيقاف QMS)، وCineMotion على Sony، وJudder Reduction بمستوى منخفض على Samsung وTCL وHisense. إذا كان لجهازك إعداد خاص لمعدل الإطارات، فأوقفه أيضًا.</string>
     <string name="qms_hint_off">إيقاف مطابقة معدل الإطارات</string>
     <string name="qms_hint_keep">الإبقاء كما هو</string>
     <string name="sub_prefer_addon_subtitles">ترجمات الإضافات أولًا</string>
@@ -4787,12 +4794,13 @@
     <string name="playback_afr_settle_delay_seconds">%1$d ث</string>
     <string name="playback_afr_allow_low_rates">السماح بـ 25 و30 هرتز</string>
     <string name="playback_afr_allow_low_rates_sub">يشغّل الفيديو بمعدل 25 و30 إطارًا في الثانية على 25 و30 هرتز بدلًا من 50 و60 هرتز، إن كان التلفاز يدعمهما.</string>
+    <string name="playback_afr_other_sizes">استخدام دقة أخرى عند الحاجة</string>
+    <string name="playback_afr_other_sizes_sub">إذا لم يكن لدى التلفاز معدل مطابق بهذه الدقة، يمكن لـ Arc التبديل إلى دقة لها معدل مطابق، مثل 4K بتردد 24 هرتز. لا تقل أبدًا عن دقة الفيديو، وتعود دقتك المعتادة عند التوقف.</string>
     <string name="qms_hint_body_v2">طلب Arc ترددًا قدره %1$s Hz، لكن شاشتك تعمل بتردد %2$s Hz. %3$s</string>
     <string name="qms_hint_body_qms_v2">طلب Arc ترددًا قدره %1$s Hz. غيّر تلفازك المعدل دون تبديل كامل (QMS) ويعمل الآن بتردد %2$s Hz. %3$s</string>
     <string name="qms_hint_effect_repeat">قد تلاحظ إطارًا مكررًا كل %1$d ثانية تقريبًا.</string>
     <string name="qms_hint_effect_judder">يظهر ذلك كتقطّع منتظم.</string>
     <string name="qms_hint_mode_tip">تحتوي بعض الأجهزة وأجهزة الاستقبال على إعداد لمعدلات الأفلام الدقيقة (23.976 Hz)، يُسمى غالبًا المعدلات الكسرية. لا يستطيع Arc تغييره.</string>
-    <string name="qms_hint_off_hint_qms">عندها يتوقف Arc عن طلب معدل الفيلم. وقد يظل تلفازك يغيّر المعدل من تلقاء نفسه.</string>
     <string name="qms_hint_ok">حسنًا</string>
     <string name="subtitle_style_ass_size">حجم الترجمة المنسّقة</string>
     <string name="subtitle_style_ass_size_sub">ترجمات ASS/SSA التي تحدد خطها وألوانها بنفسها</string>

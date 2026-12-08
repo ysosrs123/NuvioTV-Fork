@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_playback_switch_off_message">Dugmad za prijavu su isključena na ovom profilu. Uključite ih, pustite film i pritisnite Prijavi u kontrolama plejera.</string>
+    <string name="report_playback_switch_on_action">Uključi dugmad za prijavu</string>
+    <string name="report_playback_switch_on_done">Dugmad za prijavu su uključena</string>
+</resources>

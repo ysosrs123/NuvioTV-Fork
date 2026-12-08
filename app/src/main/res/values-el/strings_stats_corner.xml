@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_stats_corner">Θέση πίνακα στατιστικών</string>
+    <string name="playback_stats_corner_sub">Σε ποια γωνία της οθόνης εμφανίζονται τα στατιστικά αναπαραγωγής.</string>
+    <string name="playback_stats_corner_top_right">Πάνω δεξιά</string>
+    <string name="playback_stats_corner_top_left">Πάνω αριστερά</string>
+    <string name="playback_stats_corner_bottom_right">Κάτω δεξιά</string>
+    <string name="playback_stats_corner_bottom_left">Κάτω αριστερά</string>
+    <string name="playback_stats_corner_across_top">Σε όλο το πάνω μέρος</string>
+</resources>

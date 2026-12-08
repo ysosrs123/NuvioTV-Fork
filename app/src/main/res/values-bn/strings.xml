@@ -805,8 +805,6 @@
     <string name="audio_dv5_to_dv81_sub">HDR10-কম্প্যাটিবল আউটপুটের জন্য Profile 5 স্ট্রিমকে Profile 8.1 হিসেবে সিগন্যাল দিন। যেসব ডিভাইসে নেটিভ DV5 ডিকোডার নেই সেগুলোতে সাহায্য করে।</string>
     <string name="audio_strip_hdr10plus_title">HDR10+ মেটাডেটা স্ট্রিপ করুন</string>
     <string name="audio_strip_hdr10plus_sub">স্ট্রিম থেকে HDR10+ ডায়নামিক মেটাডেটা মুছে ফেলুন। যখন DV8.1-এ কনভার্ট করাও চালু থাকে, কনভার্সনের পরে স্ট্রিপিং চলে।</string>
-    <string name="audio_dv7_preserve_mapping_title">DV ম্যাপিং বজায় রাখুন (DV7 থেকে DV8.1)</string>
-    <string name="audio_dv7_preserve_mapping_sub">প্রতি ফ্রেমে সামান্য বেশি প্রসেসিংয়ের বিনিময়ে ক্রিয়েটরের তৈরি মূল টোন-ম্যাপিং বজায় রাখে।</string>
     <string name="dv7_libdovi_mode_caption">কনভার্সন মোড (অটো-সিলেক্টেড, নির্দেশ না দেওয়া পর্যন্ত পরিবর্তন করবেন না)। ফোর্স করতে একটি বেছে নিন; None অটো ব্যবহার করে। শুধুমাত্র তখনই অ্যাক্টিভ থাকে যখন DV7 হ্যান্ডলিং-এ DV8.1-এ কনভার্ট করা হয়।</string>
     <string name="dv7_libdovi_mode_row_title">কনভার্সন মোড</string>
     <string name="dv7_libdovi_mode_none_title">কোনোটিই নয়</string>
@@ -2982,7 +2980,7 @@
     <string name="playback_cache_vod_size">VOD ক্যাশে সাইজ</string>
     <string name="playback_cache_vod_size_sub">প্রোগ্রেসিভ VOD ক্যাশের জন্য ম্যাক্সিমাম ডিস্ক ইউসেজ (LRU-ইভিক্টেড)।</string>
     <string name="playback_cache_info_range">রেঞ্জ: %1$d-%2$d MB।</string>
-    <string name="playback_cache_info_auto">অটো মোড ফ্রি স্পেসের প্রায় 10% টার্গেট করে।</string>
+    <string name="playback_cache_info_auto">অটো মোড ফ্রি স্পেসের প্রায় 20% টার্গেট করে।</string>
     <string name="playback_cache_info_manual_headroom">ম্যানুয়াল মোড প্রায় %1$dMB হেড্রুম রাখে।</string>
     <string name="playback_cache_info_free_disk">ফ্রি ডিস্ক অ্যাভেইলেবল: %1$s।</string>
     <string name="playback_cache_info_restart">মোড/সাইজ পরিবর্তন করার সময় অ্যাপ রিস্টার্ট করার পর নতুন ক্যাশে ক্যাপ অ্যাপ্লাই হয়।</string>

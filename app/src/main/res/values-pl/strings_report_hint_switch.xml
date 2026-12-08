@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_playback_switch_off_message">Przyciski zgłaszania są wyłączone w tym profilu. Włącz je, włącz film i naciśnij Zgłoś w sterowaniu odtwarzacza.</string>
+    <string name="report_playback_switch_on_action">Włącz przyciski zgłaszania</string>
+    <string name="report_playback_switch_on_done">Przyciski zgłaszania są włączone</string>
+</resources>

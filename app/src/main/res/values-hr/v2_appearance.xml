@@ -13,4 +13,9 @@
     <string name="v2_scale_automatic">Automatski</string>
     <string name="v2_scale_manual">Ručno</string>
     <string name="v2_scale_fine_tune">Fino podešavanje veličine</string>
+    <string name="v2_obsidian_texture_title">Tekstura kamena</string>
+    <string name="v2_obsidian_texture_subtitle">Blage kamene pruge u crnom staklu</string>
+    <string name="v2_cut_edges_title">Brušeni rubovi</string>
+    <string name="v2_cut_edges_subtitle">Tanak osvijetljen rub na izbornicima i skočnim prozorima</string>
+    <string name="original_obsidian_subtitle">Skočni prozori od crnog stakla s tankim brušenim rubom</string>
 </resources>

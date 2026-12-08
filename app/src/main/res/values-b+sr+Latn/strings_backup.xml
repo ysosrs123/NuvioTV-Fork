@@ -41,7 +41,7 @@
     <string name="backup_phone_save_instruction">Skenirajte telefonom na istoj Wi-Fi mreži ili otvorite adresu na računaru. Zatim pritisnite Preuzmi i čuvajte datoteku na sigurnom mestu.</string>
     <string name="backup_phone_restore_instruction">Skenirajte telefonom na istoj Wi-Fi mreži ili otvorite adresu na računaru. Zatim izaberite datoteku kopije. Arc nastavlja ovde kada datoteka stigne.</string>
     <string name="backup_choose_title">Izaberite kopiju</string>
-    <string name="backup_choose_none">Arc ne vidi nijednu kopiju na ovom uređaju. Posle ponovne instalacije pošaljite kopiju sa telefona.</string>
+    <string name="backup_choose_none">Arc vidi samo kopije koje je ova instalacija sačuvala na ovom uređaju. Datoteka kopirana sa drugog uređaja, ili sačuvana pre ponovne instalacije, možda se neće prikazati. Pošaljite je sa telefona ili računara.</string>
     <string name="backup_restore_title">Šta vratiti</string>
     <string name="backup_restore_from">Kopija od %1$s. Napravljena na: %2$s</string>
     <string name="backup_restore_note">Vraćanje zamenjuje ova podešavanja na ovom uređaju, a zatim se Arc ponovo pokreće. Kada ste prijavljeni, vaš Nuvio nalog zatim šalje sinhronizovana podešavanja na vaše druge uređaje.</string>
@@ -81,4 +81,5 @@
     <string name="backup_web_sent">Poslato. Nastavite na TV-u.</string>
     <string name="backup_web_not_backup">Ta datoteka nije Arc kopija.</string>
     <string name="backup_web_failed">Datoteka nije mogla da se pošalje. Pokušajte ponovo.</string>
+    <string name="backup_trakt_sign_in_again">Prijava na Trakt ostaje na uređaju na kom je napravljena ova rezervna kopija. Prijavite se na Trakt ovde u Podešavanja > Praćenje.</string>
 </resources>

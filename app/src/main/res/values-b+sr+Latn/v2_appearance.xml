@@ -13,4 +13,9 @@
     <string name="v2_intro_animation_subtitle">Prikaži uvod dok se početna stranica i posteri učitavaju u pozadini</string>
     <string name="v2_intro_sound_title">Uvodni zvuk</string>
     <string name="v2_intro_sound_subtitle">Pušta uvod sa zvukom, u surround zvuku ako ga vaš sistem podržava</string>
+    <string name="v2_obsidian_texture_title">Tekstura kamena</string>
+    <string name="v2_obsidian_texture_subtitle">Blage kamene šare u crnom staklu</string>
+    <string name="v2_cut_edges_title">Brušene ivice</string>
+    <string name="v2_cut_edges_subtitle">Tanka osvetljena ivica na menijima i iskačućim prozorima</string>
+    <string name="original_obsidian_subtitle">Iskačući prozori od crnog stakla sa tankom brušenom ivicom</string>
 </resources>

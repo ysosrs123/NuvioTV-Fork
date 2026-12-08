@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_stats_corner">Statistikos skydelio vieta</string>
+    <string name="playback_stats_corner_sub">Kuriame ekrano kampe rodomas atkūrimo statistikos skydelis.</string>
+    <string name="playback_stats_corner_top_right">Viršuje dešinėje</string>
+    <string name="playback_stats_corner_top_left">Viršuje kairėje</string>
+    <string name="playback_stats_corner_bottom_right">Apačioje dešinėje</string>
+    <string name="playback_stats_corner_bottom_left">Apačioje kairėje</string>
+    <string name="playback_stats_corner_across_top">Per visą viršų</string>
+</resources>

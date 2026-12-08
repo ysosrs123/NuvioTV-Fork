@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_stats_corner">統計面板位置</string>
+    <string name="playback_stats_corner_sub">播放統計面板顯示在畫面的哪個角落。</string>
+    <string name="playback_stats_corner_top_right">右上角</string>
+    <string name="playback_stats_corner_top_left">左上角</string>
+    <string name="playback_stats_corner_bottom_right">右下角</string>
+    <string name="playback_stats_corner_bottom_left">左下角</string>
+    <string name="playback_stats_corner_across_top">頂部橫排</string>
+</resources>

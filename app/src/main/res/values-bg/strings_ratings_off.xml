@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tracking_ratings_off_stars_description">Скрий бутона за оценка със звезди. Палците на Scout имат собствен превключвател в Scout.</string>
+</resources>

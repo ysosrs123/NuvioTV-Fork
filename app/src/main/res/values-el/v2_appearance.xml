@@ -11,4 +11,9 @@
     <!-- Nuvio-test additions -->
     <string name="v2_intro_sound_title">Ήχος εισαγωγής</string>
     <string name="v2_intro_sound_subtitle">Αναπαραγωγή της εισαγωγής με ήχο, σε surround όπου το σύστημά σας το υποστηρίζει</string>
+    <string name="v2_obsidian_texture_title">Υφή πέτρας</string>
+    <string name="v2_obsidian_texture_subtitle">Αχνές ραβδώσεις πέτρας στο μαύρο γυαλί</string>
+    <string name="v2_cut_edges_title">Λαξευμένες άκρες</string>
+    <string name="v2_cut_edges_subtitle">Μια λεπτή φωτεινή άκρη σε μενού και αναδυόμενα παράθυρα</string>
+    <string name="original_obsidian_subtitle">Αναδυόμενα παράθυρα από μαύρο γυαλί με λεπτή λαξευμένη άκρη</string>
 </resources>

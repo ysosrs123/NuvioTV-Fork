@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_check_open_video">Odpri nastavitve Videa</string>
+    <string name="report_found_torrent_title">Ta torrent nima skoraj nobenega sejalca</string>
+    <string name="report_found_torrent_none">Nihče ne deli celotne datoteke, zato prihaja prepočasi za tekoče predvajanje. To je zaradi torrenta, ne zaradi aplikacije Arc. Poskusite vir z več sejalci ali vir Debrid.</string>
+    <string name="report_found_torrent_one">To datoteko deli samo ena oseba, zato prihaja prepočasi za tekoče predvajanje. To je zaradi torrenta, ne zaradi aplikacije Arc. Poskusite vir z več sejalci ali vir Debrid.</string>
+    <string name="report_found_torrent_two">To datoteko delita samo dve osebi, zato prihaja prepočasi za tekoče predvajanje. To je zaradi torrenta, ne zaradi aplikacije Arc. Poskusite vir z več sejalci ali vir Debrid.</string>
+    <string name="report_found_rate_title">Vaš zaslon nima frekvence, ki bi ustrezala temu filmu</string>
+    <string name="report_found_rate_res">Ta film teče s %1$s sličicami na sekundo, vaš zaslon pa pri tej ločljivosti ponuja samo %2$s Hz, zato se gibanje zatika %3$s. V aplikaciji Arc vklopite »Ujemanje ločljivosti« ali v nastavitvah zaslona same naprave izberite %4$s.</string>
+    <string name="report_found_rate_box">Ta film teče s %1$s sličicami na sekundo, vaš zaslon pa pri tej ločljivosti ponuja samo %2$s Hz, zato se gibanje zatika %3$s. V nastavitvah zaslona same naprave izberite %4$s, če je na voljo.</string>
+    <string name="report_found_judder_once">približno enkrat na sekundo</string>
+    <string name="report_found_judder_twice">približno dvakrat na sekundo</string>
+    <string name="report_found_judder_often">večkrat na sekundo</string>
+    <string name="report_found_rate_hz">%1$s Hz</string>
+    <string name="report_found_rate_either">%1$s Hz ali %2$s Hz</string>
+    <string name="report_found_rate_mode">%1$s pri %2$s Hz</string>
+    <string name="report_found_rate_no_other">pri tej ločljivosti ni druge frekvence</string>
+    <string name="report_found_memory_title">Napravi je zmanjkalo pomnilnika</string>
+    <string name="report_found_memory">Android je zaprl Arc, ker je napravi primanjkovalo pomnilnika. Arc sam je porabljal običajno količino. Znova zaženite napravo, da sprostite pomnilnik, in zaprite aplikacije v ozadju. Različica filma v 1080p potrebuje manj pomnilnika kot velika različica v 4K.</string>
+    <string name="report_found_memory_facts">Arc %1$d MB · naprava %2$d GB · %3$d MB prostega</string>
+    <string name="report_found_firmware_title">Programska oprema naprave se je sesula</string>
+    <string name="report_found_firmware_test">Arc je zaprla napaka v vdelani programski opremi naprave (v delu z imenom %1$s), ne v aplikaciji Arc. To se zgodi na preizkusni vdelani programski opremi Ugoos. Če je FEL vklopljen, ga poskusite izklopiti v nastavitvah naprave ali počakajte na posodobitev od Ugoos.</string>
+    <string name="report_found_firmware">Arc je zaprla napaka v vdelani programski opremi naprave (v delu z imenom %1$s), ne v aplikaciji Arc. To se zgodi na vdelani programski opremi Ugoos. Če je FEL vklopljen, ga poskusite izklopiti v nastavitvah naprave ali počakajte na posodobitev od Ugoos.</string>
+    <string name="report_found_firmware_test_label">preizkusna vdelana programska oprema</string>
+</resources>

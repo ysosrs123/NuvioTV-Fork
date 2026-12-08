@@ -204,6 +204,8 @@
     <string name="plex_home_user_description">התקדמות הצפייה, סימוני הצפייה ושורת המשך צפייה עוקבים אחרי המשתמש הזה.</string>
     <string name="plex_home_rows">שורות Plex במסך הבית</string>
     <string name="plex_home_rows_description">הצגת השורות של Plex מהשרת הזה (נוספו לאחרונה ועוד) במסך הבית של Nuvio Arc.</string>
+    <string name="server_home_rows">שורות %1$s במסך הבית</string>
+    <string name="server_home_rows_description">הצגת השורות של %1$s מהשרת הזה (נוספו לאחרונה ועוד) במסך הבית של Nuvio Arc.</string>
     <string name="plex_remote_pass_needed">Plex לא מנגן את זה מחוץ לבית. באפליקציות כמו Nuvio Arc נדרש Plex Pass בשרת, או Remote Watch Pass עבורך. בבית זה מתנגן בחינם.</string>
     <string name="server_library_sort_title">מא\' עד ת\'</string>
     <string name="server_library_sort_released">יציאות אחרונות</string>

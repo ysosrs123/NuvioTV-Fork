@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_titles_as_text">शीर्षक टेक्स्ट के रूप में</string>
+    <string name="layout_titles_as_text_sub">होम, विवरण पेज, Scout और प्लेयर में शीर्षकों को उनके लोगो की जगह सादे टेक्स्ट में दिखाएँ।</string>
+    <string name="layout_title_text_size">शीर्षक का आकार</string>
+    <string name="layout_title_text_size_sub">टेक्स्ट के रूप में दिखाए गए शीर्षक कितने बड़े हों।</string>
+    <string name="layout_title_text_size_standard">सामान्य</string>
+    <string name="layout_title_text_size_large">बड़ा</string>
+    <string name="layout_title_text_size_extra_large">बहुत बड़ा</string>
+</resources>

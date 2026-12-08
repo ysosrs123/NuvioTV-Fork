@@ -11,4 +11,9 @@
     <!-- Nuvio-test additions -->
     <string name="v2_intro_sound_title">イントロサウンド</string>
     <string name="v2_intro_sound_subtitle">イントロをサウンド付きで再生します。対応システムではサラウンドで再生します</string>
+    <string name="v2_obsidian_texture_title">石の質感</string>
+    <string name="v2_obsidian_texture_subtitle">黒いガラスにかすかな石の縞模様</string>
+    <string name="v2_cut_edges_title">カットエッジ</string>
+    <string name="v2_cut_edges_subtitle">メニューとポップアップに細い光の縁</string>
+    <string name="original_obsidian_subtitle">細いカットエッジの黒いガラスのポップアップ</string>
 </resources>

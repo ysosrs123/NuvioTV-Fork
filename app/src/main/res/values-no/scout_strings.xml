@@ -24,7 +24,7 @@
     <string name="scout_row_mixes_sub">Dine lagrede mikser og høytidsmiksen i sesongen</string>
     <string name="scout_ratings_enabled">Vurder titler</string>
     <string name="scout_ratings_enabled_sub">Viser knappen Vurder, tomlene i langtrykkmenyen og spørsmålet etter en film</string>
-    <string name="scout_ratings_off_note">Skjuler knappen Vurder, tomlene i menyen og spørsmålet etter en film. Vurderingene dine teller fortsatt.</string>
+    <string name="scout_ratings_off_note">Skjuler tommelknappen Vurder, tomlene i menyen og spørsmålet etter en film. Vurderingene dine teller fortsatt.</string>
     <string name="scout_ask_enabled">Spør hvordan det var etter en film</string>
     <string name="scout_ask_enabled_sub">Ikke noe for meg, liker eller elsker når du forlater spilleren</string>
     <string name="scout_send_ratings">Send vurderingene mine til trackere</string>

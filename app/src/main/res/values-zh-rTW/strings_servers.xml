@@ -204,6 +204,8 @@
     <string name="plex_home_user_description">觀看進度、已觀看標記和繼續觀看會跟隨此使用者。</string>
     <string name="plex_home_rows">Plex 首頁列</string>
     <string name="plex_home_rows_description">在 Nuvio Arc 首頁顯示此伺服器上 Plex 自己的列（最近新增等）。</string>
+    <string name="server_home_rows">%1$s 首頁列</string>
+    <string name="server_home_rows_description">在 Nuvio Arc 首頁顯示此伺服器上 %1$s 自己的列（最近新增等）。</string>
     <string name="plex_remote_pass_needed">Plex 不允許在家以外播放此內容。在 Nuvio Arc 這類應用程式中，需要伺服器有 Plex Pass，或您有 Remote Watch Pass。在家播放免費。</string>
     <string name="server_library_sort_title">依名稱 A-Z</string>
     <string name="server_library_sort_released">最新上映</string>

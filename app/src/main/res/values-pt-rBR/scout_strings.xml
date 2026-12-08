@@ -24,7 +24,7 @@
     <string name="scout_row_mixes_sub">Seus mixes salvos e o mix da data comemorativa</string>
     <string name="scout_ratings_enabled">Avaliar títulos</string>
     <string name="scout_ratings_enabled_sub">Mostra o botão Avaliar, os polegares no menu de pressionar e segurar e a pergunta depois de um filme</string>
-    <string name="scout_ratings_off_note">Oculta o botão Avaliar, os polegares no menu e a pergunta depois de um filme. Suas avaliações continuam valendo.</string>
+    <string name="scout_ratings_off_note">Oculta o botão Avaliar com polegares, os polegares no menu e a pergunta depois de um filme. Suas avaliações continuam valendo.</string>
     <string name="scout_ask_enabled">Perguntar como foi depois de um filme</string>
     <string name="scout_ask_enabled_sub">Não é para mim, gostei ou amei ao sair do player</string>
     <string name="scout_send_ratings">Enviar minhas avaliações aos trackers</string>

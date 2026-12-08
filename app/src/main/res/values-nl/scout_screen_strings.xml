@@ -192,4 +192,15 @@
     <string name="scout_award_bafta">BAFTA</string>
     <string name="scout_award_emmy">Emmys</string>
     <string name="scout_award_actor">Actor Awards</string>
+    <string name="scout_country_top">Top 10 om te streamen: %1$s</string>
+    <string name="scout_country_cinemas">In de bioscoop: %1$s</string>
+    <string name="scout_country_made">Productie: %1$s</string>
+    <string name="scout_country_why_top">%2$s: deze week nummer %1$d bij streaming met abonnement.</string>
+    <string name="scout_country_why_cinema">%1$s: in de bioscoop sinds %2$s.</string>
+    <string name="scout_country_why_made_series">Een serie uit dit land (%1$s), nu een van de populairste.</string>
+    <string name="scout_country_why_made_film">Een film uit dit land (%1$s), nu een van de populairste.</string>
+    <string name="scout_country_since">Sinds %1$s</string>
+    <string name="scout_country_setting">Mijn land tonen in Scout</string>
+    <string name="scout_country_setting_sub">Een top 10 om te streamen, wat er in de bioscoop draait en wat er gemaakt wordt in het land van je Android TV</string>
+    <string name="licenses_attributions_justwatch_body">Gegevens over streamingbeschikbaarheid van JustWatch.</string>
 </resources>

@@ -41,7 +41,7 @@
     <string name="backup_phone_save_instruction">יש לסרוק עם טלפון באותה רשת Wi-Fi, או לפתוח את הכתובת במחשב. לאחר מכן יש ללחוץ על הורדה ולשמור את הקובץ במקום בטוח.</string>
     <string name="backup_phone_restore_instruction">יש לסרוק עם טלפון באותה רשת Wi-Fi, או לפתוח את הכתובת במחשב. לאחר מכן יש לבחור את קובץ הגיבוי. Arc ימשיך כאן כשהקובץ יגיע.</string>
     <string name="backup_choose_title">בחירת גיבוי</string>
-    <string name="backup_choose_none">Arc לא מוצא גיבויים במכשיר הזה. אחרי התקנה מחדש, אפשר לשלוח גיבוי מהטלפון.</string>
+    <string name="backup_choose_none">רק גיבויים שההתקנה הזו של Arc שמרה במכשיר הזה מוצגים כאן. קובץ שהועתק ממכשיר אחר, או שנשמר לפני התקנה מחדש, עשוי לא להופיע. אפשר לשלוח אותו מהטלפון או מהמחשב.</string>
     <string name="backup_restore_title">מה לשחזר</string>
     <string name="backup_restore_from">גיבוי מתאריך %1$s. נוצר במכשיר: %2$s</string>
     <string name="backup_restore_note">השחזור מחליף את ההגדרות האלה במכשיר הזה, ואז Arc מופעל מחדש. כשמחוברים, חשבון Nuvio שלך שולח אחר כך את ההגדרות המסונכרנות שלו למכשירים האחרים שלך.</string>
@@ -81,4 +81,5 @@
     <string name="backup_web_sent">נשלח. אפשר להמשיך בטלוויזיה.</string>
     <string name="backup_web_not_backup">הקובץ הזה אינו גיבוי של Arc.</string>
     <string name="backup_web_failed">לא ניתן היה לשלוח את הקובץ. כדאי לנסות שוב.</string>
+    <string name="backup_trakt_sign_in_again">ההתחברות ל-Trakt נשארת במכשיר שממנו הגיע הגיבוי הזה. יש להתחבר ל-Trakt כאן בהגדרות > מעקב.</string>
 </resources>

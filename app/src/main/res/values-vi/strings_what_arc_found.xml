@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_check_open_video">Mở cài đặt Video</string>
+    <string name="report_found_torrent_title">Torrent này gần như không có seed</string>
+    <string name="report_found_torrent_none">Không ai chia sẻ toàn bộ tệp, nên dữ liệu về quá chậm để phát mượt. Lỗi này đến từ torrent, không phải từ Arc. Hãy thử nguồn có nhiều seed hơn hoặc một nguồn Debrid.</string>
+    <string name="report_found_torrent_one">Chỉ có một người chia sẻ tệp này, nên dữ liệu về quá chậm để phát mượt. Lỗi này đến từ torrent, không phải từ Arc. Hãy thử nguồn có nhiều seed hơn hoặc một nguồn Debrid.</string>
+    <string name="report_found_torrent_two">Chỉ có hai người chia sẻ tệp này, nên dữ liệu về quá chậm để phát mượt. Lỗi này đến từ torrent, không phải từ Arc. Hãy thử nguồn có nhiều seed hơn hoặc một nguồn Debrid.</string>
+    <string name="report_found_rate_title">Màn hình của bạn không có tần số phù hợp với phim này</string>
+    <string name="report_found_rate_res">Phim này chạy ở %1$s khung hình mỗi giây, nhưng màn hình của bạn chỉ có %2$s Hz ở độ phân giải này, nên chuyển động bị giật %3$s. Hãy bật “Khớp độ phân giải” trong Arc, hoặc chọn %4$s trong cài đặt hiển thị của chính thiết bị.</string>
+    <string name="report_found_rate_box">Phim này chạy ở %1$s khung hình mỗi giây, nhưng màn hình của bạn chỉ có %2$s Hz ở độ phân giải này, nên chuyển động bị giật %3$s. Hãy chọn %4$s trong cài đặt hiển thị của chính thiết bị, nếu có.</string>
+    <string name="report_found_judder_once">khoảng một lần mỗi giây</string>
+    <string name="report_found_judder_twice">khoảng hai lần mỗi giây</string>
+    <string name="report_found_judder_often">vài lần mỗi giây</string>
+    <string name="report_found_rate_hz">%1$s Hz</string>
+    <string name="report_found_rate_either">%1$s Hz hoặc %2$s Hz</string>
+    <string name="report_found_rate_mode">%1$s ở %2$s Hz</string>
+    <string name="report_found_rate_no_other">không có tần số nào khác ở độ phân giải này</string>
+    <string name="report_found_memory_title">Thiết bị đã hết bộ nhớ</string>
+    <string name="report_found_memory">Android đã đóng Arc vì thiết bị thiếu bộ nhớ. Bản thân Arc chỉ dùng lượng bình thường. Hãy khởi động lại thiết bị để giải phóng bộ nhớ và đóng các ứng dụng chạy nền. Bản 1080p của phim cần ít bộ nhớ hơn bản 4K dung lượng lớn.</string>
+    <string name="report_found_memory_facts">Arc %1$d MB · thiết bị %2$d GB · còn trống %3$d MB</string>
+    <string name="report_found_firmware_title">Phần mềm của chính thiết bị bị lỗi</string>
+    <string name="report_found_firmware_test">Arc bị đóng do lỗi bên trong firmware của thiết bị (một phần tên là %1$s), không phải trong Arc. Lỗi này xảy ra trên firmware thử nghiệm của Ugoos. Nếu FEL đang bật, hãy thử tắt nó trong cài đặt của thiết bị, hoặc chờ bản cập nhật firmware từ Ugoos.</string>
+    <string name="report_found_firmware">Arc bị đóng do lỗi bên trong firmware của thiết bị (một phần tên là %1$s), không phải trong Arc. Lỗi này xảy ra trên firmware của Ugoos. Nếu FEL đang bật, hãy thử tắt nó trong cài đặt của thiết bị, hoặc chờ bản cập nhật firmware từ Ugoos.</string>
+    <string name="report_found_firmware_test_label">firmware thử nghiệm</string>
+</resources>

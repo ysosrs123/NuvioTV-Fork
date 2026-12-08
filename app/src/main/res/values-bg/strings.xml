@@ -873,8 +873,6 @@
     <string name="audio_dv5_to_dv81_sub">Презаписва метаданните на Profile 5 като Profile 8.1. Само за устройства без вграден DV5 декодер. Цветовете може да са грешни.</string>
     <string name="audio_strip_hdr10plus_title">Стриване на HDR10+ метаданни</string>
     <string name="audio_strip_hdr10plus_sub">Премахване на динамични HDR10+ метаданни от потоци. Когато „Конвертиране в DV8.1“ също е активирано, премахването на данни се изпълнява след конвертирането.</string>
-    <string name="audio_dv7_preserve_mapping_title">Запазване на DV съпоставянето (DV7 към DV8.1)</string>
-    <string name="audio_dv7_preserve_mapping_sub">Моли libdovi да запази mapping-а, но в тази версия не може, затова възпроизвеждането ползва стандартното преобразуване 8.1 и mapping-ът не се запазва.</string>
     <string name="dv7_libdovi_mode_caption" translatable="false">Режим на конвертиране (избран автоматично, не променяйте, освен ако не е указано). Изберете един, за да го наложите; „Никой не използва автоматичен режим“. Активен само когато DV7 Handling е „Конвертиране в DV8.1“.</string>
     <string name="dv7_libdovi_mode_row_title" translatable="false">Режим на преобразуване</string>
     <string name="dv7_libdovi_mode_none_title" translatable="false">Няма</string>
@@ -915,10 +913,13 @@
     <string name="sub_secondary_lang">Втори предпочитан език</string>
     <string name="sub_use_forced_subtitles">Използване на задължителни субтитри</string>
     <string name="sub_use_forced_subtitles_desc">Предпочитайте задължителни субтитри, когато звукът съответства на езика на субтитрите; ако не е налично, не избирайте нищо</string>
+    <string name="sub_prefer_sdh">Предпочитане на субтитри SDH</string>
+    <string name="sub_prefer_sdh_desc">При избор на пълни субтитри се предпочитат SDH (описания на звуци и имена на говорещите) пред стандартните на същия език</string>
     <string name="sub_show_only_preferred_languages">Показвай само предпочитани езици</string>
     <string name="sub_show_only_preferred_languages_desc">Скриване на всички други езици на субтитрите от списъка за избор</string>
     <string name="sub_strip_sdh">Стриптизиране на субтитри SDH</string>
     <string name="sub_strip_sdh_desc">Скриване на звуковите описания и етикетите на високоговорителите от текстовите субтитри</string>
+    <string name="sub_strip_sdh_ignored_by_prefer_sdh">Пренебрегва се, докато „Предпочитане на субтитри SDH“ е включено</string>
     <string name="sub_organization">Организация на субтитрите</string>
     <string name="sub_size">Размер</string>
     <string name="sub_vertical_offset">Вертикално отместване</string>
@@ -1389,7 +1390,9 @@
     <string name="debrid_stream_per_resolution_limit_title">Ограничение на резолюция</string>
     <string name="debrid_stream_per_resolution_limit_subtitle">Капацитетът повтаря резултатите от 2160p, 1080p, 720p след сортиране.</string>
     <string name="debrid_stream_per_quality_limit_title">Ограничение за качество</string>
+    <string name="debrid_stream_per_resolution_quality_limit_title">Ограничение за резолюция и качество</string>
     <string name="debrid_stream_per_quality_limit_subtitle">Ограничаване на повтарящите се BluRay, WEB-DL, REMUX резултати след сортиране.</string>
+    <string name="debrid_stream_per_resolution_quality_limit_subtitle">Ограничаване на повтарящите се резултати за всяка двойка резолюция и качество (например 4K REMUX или 1080p WEB-DL) след сортиране.</string>
     <string name="debrid_stream_size_range_title">Диапазон на размерите</string>
     <string name="debrid_stream_size_range_subtitle">Филтриране на потоци по размер на файла.</string>
     <string name="debrid_stream_resolutions_preferred">Предпочитани резолюции</string>
@@ -3224,6 +3227,7 @@
     <string name="web_debrid_stream_rules">Правила за стрийминг</string>
     <string name="web_debrid_per_resolution">На резолюция</string>
     <string name="web_debrid_per_quality">По качество</string>
+    <string name="web_debrid_per_resolution_quality">По резолюция и качество</string>
     <string name="web_debrid_min_size_gb">Минимален размер GB</string>
     <string name="web_debrid_max_size_gb">Максимален размер ГБ</string>
     <string name="web_debrid_restore_default">Възстановяване на настройките по подразбиране</string>
@@ -3285,7 +3289,7 @@
     <string name="playback_cache_vod_size">VOD размер на кеша</string>
     <string name="playback_cache_vod_size_sub">Максимално използване на диска за прогресивен VOD кеш (LRU-елиминиран).</string>
     <string name="playback_cache_info_range">Диапазон: %1$d-%2$d МБ.</string>
-    <string name="playback_cache_info_auto">Автоматичният режим използва около 10% от свободното пространство.</string>
+    <string name="playback_cache_info_auto">Автоматичният режим използва около 20% от свободното пространство.</string>
     <string name="playback_cache_info_manual_headroom">Ръчният режим запазва около %1$dMB свободен капацитет.</string>
     <string name="playback_cache_info_free_disk">Наличен свободен диск: %1$s.</string>
     <string name="playback_cache_info_restart">Новото ограничение на кеша се прилага след рестартиране на приложението при смяна на режими/размери.</string>
@@ -4236,7 +4240,7 @@
     <string name="party_avatar_set_thumbs">Палци</string>
     <string name="party_invite_leaves_current">При присъединяване напускаш партито, в което си сега.</string>
     <string name="layout_episode_synopsis_under_row">Описание на епизода под реда</string>
-    <string name="layout_episode_synopsis_under_row_sub">Показвай описанието на фокусирания епизод под реда с епизоди в изгледа Nuvio V2.</string>
+    <string name="layout_episode_synopsis_under_row_sub">Показвай описанието на фокусирания епизод под реда с епизоди в изгледа Arc.</string>
     <string name="detail_episode_synopsis_none">Все още няма описание за този епизод.</string>
     <string name="player_track_role_commentary">Коментар</string>
     <string name="player_track_role_audio_description">Аудиоописание</string>
@@ -4339,6 +4343,7 @@
     <string name="format_check_route_no_dv">Възпроизведено без декодера за Dolby Vision.</string>
     <string name="format_check_note_closed_app">Миналия път приложението се затвори по време на този клип, затова той беше пропуснат.</string>
     <string name="format_check_dv_clip_not_judged">Не можа да се прецени на тази приставка. Опитайте вместо това с филм в Dolby Vision.</string>
+    <string name="format_check_av1_low_memory">Тази приставка има твърде малко памет, за да го декодира софтуерно, затова той беше пропуснат.</string>
     <string name="format_check_note_tunneling">Tunneled възпроизвеждането е включено.</string>
     <string name="format_check_note_main_player">Избраният от вас плейър е MPV, затова тази проверка използва основния плейър.</string>
     <string name="format_check_note_audio_off">Този формат е изключен в аудио настройките ви.</string>
@@ -4481,7 +4486,7 @@
     <string name="report_exit_item">Какво съобщи Android</string>
     <string name="report_exit_item_hint">Защо и кога се е затворил Arc</string>
     <string name="report_exit_trace">Системна следа</string>
-    <string name="report_exit_trace_hint">Къде е спрял Arc, изчистена по същия начин</string>
+    <string name="report_exit_trace_hint">Къде е спрял Arc и последните редове от дневника на Arc точно преди това, в които може да се вижда какво се е възпроизвеждало. Изчистени по същия начин.</string>
     <string name="report_exit_none">Не е намерено скорошно неочаквано затваряне.</string>
     <string name="report_exit_cannot_tell">Android на това устройство не казва на Arc защо се е затворил.</string>
     <string name="report_exit_prompt_title">Питане след неочаквано затваряне</string>
@@ -4559,8 +4564,10 @@
     <string name="display_mode_measured">Измерено</string>
     <string name="display_mode_measured_off">Екранът работи на %1$s Hz, а не на %2$s Hz</string>
     <string name="qms_hint_title">Телевизорът ви не спазва честотата на кадрите на филма</string>
-    <string name="qms_hint_fix">Най-добро решение: изключете QMS на телевизора</string>
-    <string name="qms_hint_fix_hint">В настройките на самия телевизор за този HDMI вход. Arc не може да го промени.</string>
+    <string name="qms_hint_way_tv">Най-плавно: изключете QMS на телевизора</string>
+    <string name="qms_hint_way_tv_hint">В настройките на самия телевизор за този HDMI вход. Екранът потъмнява за миг, когато филмът започне. Arc не може да го промени.</string>
+    <string name="qms_hint_way_film">Без тъмен екран: изключено съвпадение на кадрите плюс настройката за филми на телевизора ви</string>
+    <string name="qms_hint_way_film_hint">Устройството остава на 60 Hz, а телевизорът сам премахва накъсването: Real Cinema при LG (само с изключен QMS), CineMotion при Sony, Judder Reduction на ниско при Samsung, TCL и Hisense. Ако устройството ви има собствена настройка за честотата на кадрите, изключете и нея.</string>
     <string name="qms_hint_off">Изключи съвпадението на кадрите</string>
     <string name="qms_hint_keep">Остави както е</string>
     <string name="sub_prefer_addon_subtitles">Първо субтитри от добавки</string>
@@ -4574,12 +4581,13 @@
     <string name="playback_afr_settle_delay_seconds">%1$d с</string>
     <string name="playback_afr_allow_low_rates">Разрешаване на 25 и 30 Hz</string>
     <string name="playback_afr_allow_low_rates_sub">Пуска видео с 25 и 30 fps на 25 и 30 Hz вместо на 50 и 60 Hz, ако телевизорът ги поддържа.</string>
+    <string name="playback_afr_other_sizes">Друга резолюция при нужда</string>
+    <string name="playback_afr_other_sizes_sub">Ако телевизорът няма подходяща честота при тази резолюция, Arc може да превключи на такава, която има, например 4K при 24 Hz. Никога под видеото. Обичайната резолюция се връща при спиране.</string>
     <string name="qms_hint_body_v2">Arc поиска %1$s Hz, но екранът работи на %2$s Hz. %3$s</string>
     <string name="qms_hint_body_qms_v2">Arc поиска %1$s Hz. Телевизорът смени честотата без пълно превключване (QMS) и работи на %2$s Hz. %3$s</string>
     <string name="qms_hint_effect_repeat">Може да забележите повторен кадър приблизително на всеки %1$d секунди.</string>
     <string name="qms_hint_effect_judder">Това се вижда като равномерно накъсване.</string>
     <string name="qms_hint_mode_tip">Някои устройства и ресийвъри имат настройка за точни филмови честоти (23,976 Hz), често наричани дробни. Arc не може да я промени.</string>
-    <string name="qms_hint_off_hint_qms">Тогава Arc спира да иска честотата на филма. Телевизорът все пак може сам да смени честотата.</string>
     <string name="qms_hint_ok">OK</string>
     <string name="about_update_optimize_install_title">Оптимизиране на актуализациите при инсталиране</string>
     <string name="about_update_optimize_install_subtitle">По-бързо първо стартиране след актуализация, но приложението се затваря за около минута по време на инсталирането. Изключете, за да използвате екрана за инсталиране на Android</string>

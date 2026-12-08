@@ -204,6 +204,8 @@
     <string name="plex_home_user_description">प्रगति, देखे गए के निशान और देखना जारी रखें इस यूज़र के हिसाब से चलते हैं।</string>
     <string name="plex_home_rows">Plex होम रो</string>
     <string name="plex_home_rows_description">इस सर्वर से Plex की अपनी रो (हाल ही में जोड़े गए वगैरह) Nuvio Arc के होम पर दिखाएँ।</string>
+    <string name="server_home_rows">%1$s होम रो</string>
+    <string name="server_home_rows_description">इस सर्वर से %1$s की अपनी रो (हाल ही में जोड़े गए वगैरह) Nuvio Arc के होम पर दिखाएँ।</string>
     <string name="plex_remote_pass_needed">Plex इसे घर से बाहर नहीं चलाता। Nuvio Arc जैसे ऐप्स में इसके लिए सर्वर पर Plex Pass, या आपके लिए Remote Watch Pass चाहिए। घर पर यह मुफ़्त चलता है।</string>
     <string name="server_library_sort_title">A से Z</string>
     <string name="server_library_sort_released">नवीनतम रिलीज़</string>

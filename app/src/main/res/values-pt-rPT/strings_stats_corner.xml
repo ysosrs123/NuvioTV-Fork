@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_stats_corner">Posição do painel de estatísticas</string>
+    <string name="playback_stats_corner_sub">Em que canto do ecrã aparece o painel de estatísticas de reprodução.</string>
+    <string name="playback_stats_corner_top_right">Superior direito</string>
+    <string name="playback_stats_corner_top_left">Superior esquerdo</string>
+    <string name="playback_stats_corner_bottom_right">Inferior direito</string>
+    <string name="playback_stats_corner_bottom_left">Inferior esquerdo</string>
+    <string name="playback_stats_corner_across_top">No topo, de lado a lado</string>
+</resources>

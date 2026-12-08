@@ -41,7 +41,7 @@
     <string name="backup_phone_save_instruction">同じWi-Fiにつながったスマートフォンでスキャンするか、パソコンでアドレスを開きます。次に「ダウンロード」を押して、ファイルを安全な場所に保管してください。</string>
     <string name="backup_phone_restore_instruction">同じWi-Fiにつながったスマートフォンでスキャンするか、パソコンでアドレスを開きます。次にバックアップファイルを選んでください。ファイルが届くと、この画面で続きます。</string>
     <string name="backup_choose_title">バックアップを選択</string>
-    <string name="backup_choose_none">このデバイスにバックアップが見つかりません。再インストール後は、スマートフォンから送ってください。</string>
+    <string name="backup_choose_none">Arc に表示されるのは、このデバイスでこのインストールが保存したバックアップだけです。別のデバイスからコピーしたファイルや、再インストール前に保存したファイルは表示されないことがあります。スマートフォンかパソコンから送ってください。</string>
     <string name="backup_restore_title">復元する項目</string>
     <string name="backup_restore_from">%1$sのバックアップ。作成したデバイス: %2$s</string>
     <string name="backup_restore_note">復元するとこのデバイスのこれらの設定が置き換えられ、Arcが再起動します。サインインしている場合は、その後Nuvioアカウントが同期済みの設定をほかのデバイスに送ります。</string>
@@ -81,4 +81,5 @@
     <string name="backup_web_sent">送信しました。テレビで続けてください。</string>
     <string name="backup_web_not_backup">このファイルはArcのバックアップではありません。</string>
     <string name="backup_web_failed">ファイルを送信できませんでした。もう一度お試しください。</string>
+    <string name="backup_trakt_sign_in_again">Traktのログインは、このバックアップを作成した端末に残ります。この端末では設定 > トラッキングからTraktにログインしてください。</string>
 </resources>

@@ -189,4 +189,15 @@
     <string name="scout_award_bafta">BAFTA</string>
     <string name="scout_award_emmy">Emmys</string>
     <string name="scout_award_actor">Actor Awards</string>
+    <string name="scout_country_top">%1$s串流 Top 10</string>
+    <string name="scout_country_cinemas">%1$s院線上映中</string>
+    <string name="scout_country_made">%1$s出品</string>
+    <string name="scout_country_why_top">本週%2$s訂閱制串流第%1$d名。</string>
+    <string name="scout_country_why_cinema">%2$s起在%1$s院線上映。</string>
+    <string name="scout_country_why_made_series">%1$s出品的影集，目前最受歡迎之一。</string>
+    <string name="scout_country_why_made_film">%1$s出品的電影，目前最受歡迎之一。</string>
+    <string name="scout_country_since">%1$s起</string>
+    <string name="scout_country_setting">在 Scout 中顯示我的國家</string>
+    <string name="scout_country_setting_sub">串流 Top 10、院線上映中，以及你的 Android TV 所設國家出品的作品</string>
+    <string name="licenses_attributions_justwatch_body">串流播放平台資料來自 JustWatch。</string>
 </resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_titles_as_text">Címek szövegként</string>
+    <string name="layout_titles_as_text_sub">A címek egyszerű szövegként jelennek meg a logójuk helyett a Kezdőlapon, a részletek oldalain, a Scoutban és a lejátszóban.</string>
+    <string name="layout_title_text_size">Címméret</string>
+    <string name="layout_title_text_size_sub">Mekkorák a szövegként mutatott címek.</string>
+    <string name="layout_title_text_size_standard">Normál</string>
+    <string name="layout_title_text_size_large">Nagy</string>
+    <string name="layout_title_text_size_extra_large">Nagyon nagy</string>
+</resources>

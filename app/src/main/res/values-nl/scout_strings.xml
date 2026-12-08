@@ -24,7 +24,7 @@
     <string name="scout_row_mixes_sub">Je opgeslagen mixen en de feestdagenmix van het seizoen</string>
     <string name="scout_ratings_enabled">Titels beoordelen</string>
     <string name="scout_ratings_enabled_sub">Toont de knop Beoordelen, de duimen in het menu bij lang indrukken en de vraag na een film</string>
-    <string name="scout_ratings_off_note">Verbergt de knop Beoordelen, de duimen in het menu en de vraag na een film. Je beoordelingen tellen nog mee.</string>
+    <string name="scout_ratings_off_note">Verbergt de duimknop Beoordelen, de duimen in het menu en de vraag na een film. Je beoordelingen tellen nog mee.</string>
     <string name="scout_ask_enabled">Na een film vragen hoe het was</string>
     <string name="scout_ask_enabled_sub">Niets voor mij, leuk of geweldig wanneer je de speler verlaat</string>
     <string name="scout_send_ratings">Mijn beoordelingen naar trackers sturen</string>

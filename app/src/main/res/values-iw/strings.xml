@@ -913,8 +913,6 @@
     <string name="audio_dv5_to_dv81_sub">משכתב מטא-דאטה של Profile 5 כ-Profile 8.1. רק למכשירים ללא מפענח DV5 מובנה. הצבעים עלולים להיות שגויים.</string>
     <string name="audio_strip_hdr10plus_title">הסרת מטא-דאטה של HDR10+</string>
     <string name="audio_strip_hdr10plus_sub">הסרת מטא-דאטה דינמי של HDR10+&#x200E; מהזרמים. כשגם \"המרה ל-DV8.1\" פעיל, ההסרה מתבצעת אחרי ההמרה.</string>
-    <string name="audio_dv7_preserve_mapping_title">שמירה על מיפוי DV (מ-DV7 ל-DV8.1)</string>
-    <string name="audio_dv7_preserve_mapping_sub">מבקש מ-libdovi לשמר את המיפוי, אבל הוא לא יכול בגרסה הזו, ולכן ההפעלה משתמשת בהמרת 8.1 הרגילה והמיפוי לא נשמר.</string>
     <string name="dv7_libdovi_mode_caption">מצב המרה (נבחר אוטומטית, מומלץ לא לשנות אלא אם הונחית לכך). \"ללא\" משתמש במצב האוטומטי. פעיל רק כאשר טיפול ב-DV7 מוגדר ל\"המרה ל-DV8.1\".</string>
     <string name="dv7_libdovi_mode_row_title">מצב המרה</string>
     <string name="dv7_libdovi_mode_none_title">ללא</string>
@@ -955,10 +953,13 @@
     <string name="sub_secondary_lang">שפה מועדפת משנית</string>
     <string name="sub_use_forced_subtitles">שימוש בכתוביות כפויות</string>
     <string name="sub_use_forced_subtitles_desc">העדפת כתוביות כפויות כאשר השמע תואם לשפת הכתוביות; אם אינן זמינות, לא ייבחרו כתוביות כלל</string>
+    <string name="sub_prefer_sdh">העדפת כתוביות SDH</string>
+    <string name="sub_prefer_sdh_desc">כשנבחרת רצועת כתוביות מלאה, העדפת SDH (תיאורי קול ושמות דוברים) על פני כתוביות רגילות באותה שפה</string>
     <string name="sub_show_only_preferred_languages">הצגת שפות מועדפות בלבד</string>
     <string name="sub_show_only_preferred_languages_desc">הסתרת כל שאר שפות הכתוביות מרשימת הבחירה</string>
     <string name="sub_strip_sdh">הסרת כתוביות SDH</string>
     <string name="sub_strip_sdh_desc">הסתרת תיאורי קול ותוויות דוברים מכתוביות טקסט</string>
+    <string name="sub_strip_sdh_ignored_by_prefer_sdh">לא חל כל עוד העדפת כתוביות SDH מופעלת</string>
     <string name="sub_organization">ארגון כתוביות</string>
     <string name="sub_size">גודל</string>
     <string name="sub_vertical_offset">מרווח אנכי</string>
@@ -1469,7 +1470,9 @@
     <string name="debrid_stream_per_resolution_limit_title">הגבלה לפי רזולוציה</string>
     <string name="debrid_stream_per_resolution_limit_subtitle">הגבלת תוצאות חוזרות של 2160p, 1080p, 720p אחרי המיון.</string>
     <string name="debrid_stream_per_quality_limit_title">הגבלה לפי איכות</string>
+    <string name="debrid_stream_per_resolution_quality_limit_title">הגבלה לפי רזולוציה ואיכות</string>
     <string name="debrid_stream_per_quality_limit_subtitle">הגבלת תוצאות חוזרות של BluRay, WEB-DL, REMUX אחרי המיון.</string>
+    <string name="debrid_stream_per_resolution_quality_limit_subtitle">הגבלת תוצאות חוזרות לכל צמד של רזולוציה ואיכות (לדוגמה 4K REMUX או 1080p WEB-DL) אחרי המיון.</string>
     <string name="debrid_stream_size_range_title">טווח גודל</string>
     <string name="debrid_stream_size_range_subtitle">סינון מקורות לפי גודל קובץ</string>
     <string name="debrid_stream_resolutions_preferred">רזולוציות מועדפות</string>
@@ -3308,6 +3311,7 @@
     <string name="web_debrid_stream_rules">כללי מקור</string>
     <string name="web_debrid_per_resolution">לפי רזולוציה</string>
     <string name="web_debrid_per_quality">לפי איכות</string>
+    <string name="web_debrid_per_resolution_quality">לפי רזולוציה ואיכות</string>
     <string name="web_debrid_min_size_gb">גודל מינימלי ב-GB</string>
     <string name="web_debrid_max_size_gb">גודל מקסימלי ב-GB</string>
     <string name="web_debrid_restore_default">שחזור ברירת מחדל</string>
@@ -3369,7 +3373,7 @@
     <string name="playback_cache_vod_size">גודל מטמון VOD</string>
     <string name="playback_cache_vod_size_sub">שימוש מקסימלי בדיסק עבור מטמון VOD פרוגרסיבי (מפונה לפי LRU).</string>
     <string name="playback_cache_info_range">טווח: %1$d-%2$d MB.</string>
-    <string name="playback_cache_info_auto">מצב אוטומטי מכוון לכ-10% משטח פנוי.</string>
+    <string name="playback_cache_info_auto">מצב אוטומטי מכוון לכ-20% משטח פנוי.</string>
     <string name="playback_cache_info_manual_headroom">מצב ידני שומר כ-%1$dMB שטח אחסון.</string>
     <string name="playback_cache_info_free_disk">שטח דיסק פנוי זמין: %1$s.</string>
     <string name="playback_cache_info_restart">מגבלת המטמון החדשה חלה לאחר הפעלה מחדש של האפליקציה בעת מעבר בין מצבים/גדלים.</string>
@@ -4383,7 +4387,7 @@
     <string name="party_avatar_set_thumbs">אגודלים</string>
     <string name="party_invite_leaves_current">הצטרפות מוציאה אתכם מהמסיבה הנוכחית.</string>
     <string name="layout_episode_synopsis_under_row">תקציר הפרק מתחת לשורה</string>
-    <string name="layout_episode_synopsis_under_row_sub">הצגת תקציר הפרק הממוקד מתחת לשורת הפרקים במראה Nuvio V2.</string>
+    <string name="layout_episode_synopsis_under_row_sub">הצגת תקציר הפרק הממוקד מתחת לשורת הפרקים במראה Arc.</string>
     <string name="detail_episode_synopsis_none">אין עדיין תקציר לפרק הזה.</string>
     <string name="player_track_role_commentary">פרשנות</string>
     <string name="player_track_role_audio_description">תיאור קולי</string>
@@ -4486,6 +4490,7 @@
     <string name="format_check_route_no_dv">הופעל ללא מפענח Dolby Vision.</string>
     <string name="format_check_note_closed_app">בפעם הקודמת האפליקציה נסגרה במהלך הקטע הזה, לכן הוא דולג.</string>
     <string name="format_check_dv_clip_not_judged">לא ניתן היה להעריך במכשיר הזה. נסו במקום זאת סרט ב-Dolby Vision.</string>
+    <string name="format_check_av1_low_memory">למכשיר הזה אין מספיק זיכרון כדי לפענח אותו בתוכנה, לכן הוא דולג.</string>
     <string name="format_check_note_tunneling">הפעלה במנהור (Tunneled) פועלת.</string>
     <string name="format_check_note_main_player">הנגן שבחרת הוא MPV, ולכן הבדיקה השתמשה בנגן הראשי.</string>
     <string name="format_check_note_audio_off">הפורמט הזה כבוי בהגדרות השמע שלך.</string>
@@ -4628,7 +4633,7 @@
     <string name="report_exit_item">מה Android דיווח</string>
     <string name="report_exit_item_hint">למה Arc נסגר, ומתי</string>
     <string name="report_exit_trace">עקבות מערכת</string>
-    <string name="report_exit_trace_hint">איפה Arc נעצר, מנוקות באותו אופן</string>
+    <string name="report_exit_trace_hint">איפה Arc נעצר ושורות היומן האחרונות של Arc ממש לפני כן, שעשויות לציין מה הופעל. מנוקות באותה דרך.</string>
     <string name="report_exit_none">לא נמצאה סגירה לא צפויה לאחרונה.</string>
     <string name="report_exit_cannot_tell">Android במכשיר הזה לא מוסר ל-Arc למה הוא נסגר.</string>
     <string name="report_exit_prompt_title">לשאול אחרי סגירה לא צפויה</string>
@@ -4714,8 +4719,10 @@
     <string name="display_mode_measured">נמדד</string>
     <string name="display_mode_measured_off">המסך פועל ב-%1$s Hz, לא ב-%2$s Hz</string>
     <string name="qms_hint_title">הטלוויזיה שלך לא שומרת על קצב הפריימים של הסרט</string>
-    <string name="qms_hint_fix">הפתרון הטוב ביותר: כיבוי QMS בטלוויזיה</string>
-    <string name="qms_hint_fix_hint">בהגדרות הטלוויזיה עצמה עבור כניסת HDMI זו. Arc לא יכול לשנות זאת.</string>
+    <string name="qms_hint_way_tv">הכי חלק: כיבוי QMS בטלוויזיה</string>
+    <string name="qms_hint_way_tv_hint">בהגדרות הטלוויזיה עצמה עבור כניסת HDMI זו. המסך מחשיך לרגע כשסרט מתחיל. Arc לא יכול לשנות זאת.</string>
+    <string name="qms_hint_way_film">בלי מסך שחור: התאמת קצב פריימים כבויה, ובנוסף הגדרת הסרטים של הטלוויזיה שלך</string>
+    <string name="qms_hint_way_film_hint">הממיר נשאר על 60 Hz והטלוויזיה מסירה את הקפיצות בעצמה: Real Cinema ב-LG (רק כש-QMS כבוי), CineMotion ב-Sony, Judder Reduction ברמה נמוכה ב-Samsung, TCL ו-Hisense. אם לממיר שלך יש הגדרת קצב פריימים משלו, יש לכבות גם אותה.</string>
     <string name="qms_hint_off">כיבוי התאמת קצב פריימים</string>
     <string name="qms_hint_keep">להשאיר כמו שזה</string>
     <string name="sub_prefer_addon_subtitles">כתוביות מתוספים קודם</string>
@@ -4729,12 +4736,13 @@
     <string name="playback_afr_settle_delay_seconds">%1$d שנ׳</string>
     <string name="playback_afr_allow_low_rates">אפשר 25 ו-30 הרץ</string>
     <string name="playback_afr_allow_low_rates_sub">מנגן וידאו של 25 ו-30 פריימים לשנייה ב-25 ו-30 הרץ במקום 50 ו-60 הרץ, אם הטלוויזיה תומכת בהם.</string>
+    <string name="playback_afr_other_sizes">שימוש ברזולוציה אחרת בעת הצורך</string>
+    <string name="playback_afr_other_sizes_sub">אם לטלוויזיה אין קצב מתאים ברזולוציה הזו, Arc יכול לעבור לרזולוציה שיש לה, למשל 4K ב-24 הרץ. אף פעם לא נמוך מהווידאו. הרזולוציה הרגילה חוזרת כשעוצרים.</string>
     <string name="qms_hint_body_v2">Arc ביקש %1$s Hz, אבל המסך פועל ב־%2$s Hz. %3$s</string>
     <string name="qms_hint_body_qms_v2">Arc ביקש %1$s Hz. הטלוויזיה שינתה קצב בלי החלפה מלאה (QMS) ופועלת ב־%2$s Hz. %3$s</string>
     <string name="qms_hint_effect_repeat">ייתכן שתבחינו בפריים חוזר בערך כל %1$d שניות.</string>
     <string name="qms_hint_effect_judder">זה נראה כמו קפיצה קבועה בתנועה.</string>
     <string name="qms_hint_mode_tip">בחלק מהממירים והרסיברים יש הגדרה לקצבי סרט מדויקים (23.976 Hz), שנקראים לעיתים קצבים שבריים. Arc לא יכול לשנות אותה.</string>
-    <string name="qms_hint_off_hint_qms">אז Arc מפסיק לבקש את קצב הסרט. הטלוויזיה עדיין יכולה לשנות קצב בעצמה.</string>
     <string name="qms_hint_ok">אישור</string>
     <string name="subtitle_style_ass_size">גודל כתוביות מעוצבות</string>
     <string name="subtitle_style_ass_size_sub">כתוביות ASS/SSA, שקובעות גופן וצבעים משלהן</string>

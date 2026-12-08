@@ -347,6 +347,9 @@
     <string name="sub_secondary_lang">Sekundært foretrukket språk</string>
     <string name="sub_use_forced_subtitles">Bruk tvungne undertekster</string>
     <string name="sub_use_forced_subtitles_desc">Foretrekk tvungne undertekster når lydspråket samsvarer med undertekstspråket; hvis de ikke er tilgjengelige, velg ingenting</string>
+    <string name="sub_prefer_sdh">Foretrekk SDH-undertekster</string>
+    <string name="sub_prefer_sdh_desc">Når et komplett undertekstspor velges, foretrekk SDH (lydbeskrivelser og navn på talere) fremfor vanlige på samme språk</string>
+    <string name="sub_strip_sdh_ignored_by_prefer_sdh">Ignoreres så lenge Foretrekk SDH-undertekster er slått på</string>
     <string name="sub_show_only_preferred_languages">Vis bare foretrukne språk</string>
     <string name="sub_show_only_preferred_languages_desc">Skjul alle andre undertekstspråk fra valglisten</string>
     <string name="sub_organization">Undertekstorganisering</string>
@@ -2008,7 +2011,7 @@
     <string name="party_avatar_set_thumbs">Tomler</string>
     <string name="party_invite_leaves_current">Hvis du blir med, forlater du festen du er i nå.</string>
     <string name="layout_episode_synopsis_under_row">Episodebeskrivelse under raden</string>
-    <string name="layout_episode_synopsis_under_row_sub">Vis beskrivelsen av den fokuserte episoden under episoderaden i Nuvio V2-stilen.</string>
+    <string name="layout_episode_synopsis_under_row_sub">Vis beskrivelsen av den fokuserte episoden under episoderaden i Arc-stilen.</string>
     <string name="detail_episode_synopsis_none">Ingen beskrivelse for denne episoden ennå.</string>
     <string name="player_track_role_commentary">Kommentar</string>
     <string name="player_track_role_audio_description">Synstolking</string>
@@ -2113,6 +2116,7 @@
     <string name="format_check_route_no_dv">Spilt av uten Dolby Vision-dekoderen.</string>
     <string name="format_check_note_closed_app">Appen lukket seg under dette klippet sist, så det ble hoppet over.</string>
     <string name="format_check_dv_clip_not_judged">Kunne ikke vurderes på denne boksen. Prøv en film i Dolby Vision i stedet.</string>
+    <string name="format_check_av1_low_memory">Denne boksen har for lite minne til å dekode det i programvare, så det ble hoppet over.</string>
     <string name="format_check_note_tunneling">Tunnelert avspilling er slått på.</string>
     <string name="format_check_note_main_player">Spilleren du har valgt er MPV, så denne sjekken brukte hovedspilleren.</string>
     <string name="format_check_note_audio_off">Dette formatet er slått av i lydinnstillingene dine.</string>
@@ -2299,7 +2303,7 @@
     <string name="report_exit_item">Hva Android rapporterte</string>
     <string name="report_exit_item_hint">Hvorfor Arc lukket seg, og når</string>
     <string name="report_exit_trace">Systemspor</string>
-    <string name="report_exit_trace_hint">Hvor Arc stoppet, renset på samme måte</string>
+    <string name="report_exit_trace_hint">Hvor Arc stoppet, og Arcs siste logglinjer fra like før, som kan nevne hva som ble spilt av. Renset på samme måte.</string>
     <string name="report_exit_none">Ingen nylig uventet lukking ble funnet.</string>
     <string name="report_exit_cannot_tell">Android på denne boksen forteller ikke Arc hvorfor den lukket seg.</string>
     <string name="report_exit_prompt_title">Spør etter en uventet lukking</string>
@@ -2377,8 +2381,10 @@
     <string name="display_mode_measured">Målt</string>
     <string name="display_mode_measured_off">Skjermen kjører på %1$s Hz, ikke %2$s Hz</string>
     <string name="qms_hint_title">TV-en holder ikke filmens bildefrekvens</string>
-    <string name="qms_hint_fix">Beste løsning: slå av QMS på TV-en</string>
-    <string name="qms_hint_fix_hint">I TV-ens egne innstillinger for denne HDMI-inngangen. Arc kan ikke endre det.</string>
+    <string name="qms_hint_way_tv">Jevnest: slå av QMS på TV-en</string>
+    <string name="qms_hint_way_tv_hint">I TV-ens egne innstillinger for denne HDMI-inngangen. Skjermen blir svart et øyeblikk når en film starter. Arc kan ikke endre det.</string>
+    <string name="qms_hint_way_film">Ingen svart skjerm: tilpasset bildefrekvens av, pluss TV-ens filminnstilling</string>
+    <string name="qms_hint_way_film_hint">Boksen blir på 60 Hz, og TV-en fjerner hakkingen selv: Real Cinema på LG (bare med QMS av), CineMotion på Sony, Judder Reduction satt lavt på Samsung, TCL og Hisense. Har boksen din en egen innstilling for bildefrekvens, slår du av den også.</string>
     <string name="qms_hint_off">Slå av tilpasset bildefrekvens</string>
     <string name="qms_hint_keep">Behold som nå</string>
     <string name="sub_prefer_addon_subtitles">Undertekster fra tillegg først</string>
@@ -2392,12 +2398,13 @@
     <string name="playback_afr_settle_delay_seconds">%1$d s</string>
     <string name="playback_afr_allow_low_rates">Tillat 25 og 30 Hz</string>
     <string name="playback_afr_allow_low_rates_sub">Spiller av video i 25 og 30 fps på 25 og 30 Hz i stedet for 50 og 60 Hz, hvis TV-en støtter det.</string>
+    <string name="playback_afr_other_sizes">Bruk en annen oppløsning ved behov</string>
+    <string name="playback_afr_other_sizes_sub">Hvis TV-en ikke har en passende frekvens i denne oppløsningen, kan Arc bytte til en som har det, for eksempel 4K ved 24 Hz. Aldri lavere enn videoen. Vanlig oppløsning kommer tilbake når du stopper.</string>
     <string name="qms_hint_body_v2">Arc ba om %1$s Hz, men skjermen din kjører på %2$s Hz. %3$s</string>
     <string name="qms_hint_body_qms_v2">Arc ba om %1$s Hz. TV-en byttet frekvens uten et fullt bytte (QMS) og kjører på %2$s Hz. %3$s</string>
     <string name="qms_hint_effect_repeat">Du kan se et gjentatt bilde omtrent hvert %1$d. sekund.</string>
     <string name="qms_hint_effect_judder">Det vises som jevn hakking.</string>
     <string name="qms_hint_mode_tip">Noen bokser og receivere har en innstilling for eksakte filmfrekvenser (23,976 Hz), ofte kalt brøkfrekvenser. Arc kan ikke endre den.</string>
-    <string name="qms_hint_off_hint_qms">Arc slutter da å be om filmens frekvens. TV-en kan likevel bytte frekvens selv.</string>
     <string name="qms_hint_ok">OK</string>
     <string name="about_update_optimize_install_title">Optimaliser oppdateringer under installering</string>
     <string name="about_update_optimize_install_subtitle">Raskere første oppstart etter en oppdatering, men appen lukkes i omtrent ett minutt under installeringen. Slå av for å bruke Androids installeringsskjerm i stedet</string>

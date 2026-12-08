@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_check_open_video">映像設定を開く</string>
+    <string name="report_found_torrent_title">このトレントにはシードがほとんどありません</string>
+    <string name="report_found_torrent_none">ファイル全体を共有している人がいないため、なめらかに再生できる速さで届きません。原因はArcではなくトレントにあります。シードの多いソースか、Debridのソースをお試しください。</string>
+    <string name="report_found_torrent_one">このファイルを共有しているのは1人だけのため、なめらかに再生できる速さで届きません。原因はArcではなくトレントにあります。シードの多いソースか、Debridのソースをお試しください。</string>
+    <string name="report_found_torrent_two">このファイルを共有しているのは2人だけのため、なめらかに再生できる速さで届きません。原因はArcではなくトレントにあります。シードの多いソースか、Debridのソースをお試しください。</string>
+    <string name="report_found_rate_title">この作品に合うリフレッシュレートが画面にありません</string>
+    <string name="report_found_rate_res">この作品は毎秒%1$sフレームですが、この解像度で画面が対応しているのは%2$s Hzだけのため、動きが%3$sカクつきます。Arcの「解像度マッチング」をオンにするか、本体の画面設定で%4$sを選んでください。</string>
+    <string name="report_found_rate_box">この作品は毎秒%1$sフレームですが、この解像度で画面が対応しているのは%2$s Hzだけのため、動きが%3$sカクつきます。本体の画面設定に%4$sがあれば選んでください。</string>
+    <string name="report_found_judder_once">1秒に1回ほど</string>
+    <string name="report_found_judder_twice">1秒に2回ほど</string>
+    <string name="report_found_judder_often">1秒に数回</string>
+    <string name="report_found_rate_hz">%1$s Hz</string>
+    <string name="report_found_rate_either">%1$s Hzまたは%2$s Hz</string>
+    <string name="report_found_rate_mode">%1$s（%2$s Hz）</string>
+    <string name="report_found_rate_no_other">この解像度では他のレートなし</string>
+    <string name="report_found_memory_title">本体のメモリが不足しました</string>
+    <string name="report_found_memory">本体のメモリが不足したため、AndroidがArcを終了しました。Arc自体の使用量は通常の範囲でした。本体を再起動してメモリを空け、バックグラウンドで動いているアプリを閉じてください。1080p版の作品は、容量の大きい4K版よりメモリの使用量が少なくて済みます。</string>
+    <string name="report_found_memory_facts">Arc %1$d MB · 本体 %2$d GB · 空き %3$d MB</string>
+    <string name="report_found_firmware_title">本体側のソフトウェアがクラッシュしました</string>
+    <string name="report_found_firmware_test">Arcではなく、本体ファームウェア内の不具合（%1$sという部分）によってArcが終了しました。Ugoosのテスト版ファームウェアで起こります。FELがオンの場合は、本体の設定でオフにしてみるか、Ugoosのファームウェア更新をお待ちください。</string>
+    <string name="report_found_firmware">Arcではなく、本体ファームウェア内の不具合（%1$sという部分）によってArcが終了しました。Ugoosのファームウェアで起こります。FELがオンの場合は、本体の設定でオフにしてみるか、Ugoosのファームウェア更新をお待ちください。</string>
+    <string name="report_found_firmware_test_label">テスト版ファームウェア</string>
+</resources>

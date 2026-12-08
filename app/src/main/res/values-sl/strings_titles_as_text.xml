@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_titles_as_text">Naslovi kot besedilo</string>
+    <string name="layout_titles_as_text_sub">Prikaži naslove kot navadno besedilo namesto logotipa na Domov, straneh s podrobnostmi, v Scoutu in predvajalniku.</string>
+    <string name="layout_title_text_size">Velikost naslova</string>
+    <string name="layout_title_text_size_sub">Kako veliki so naslovi, prikazani kot besedilo.</string>
+    <string name="layout_title_text_size_standard">Običajna</string>
+    <string name="layout_title_text_size_large">Velika</string>
+    <string name="layout_title_text_size_extra_large">Zelo velika</string>
+</resources>

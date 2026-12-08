@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_stats_corner">स्टैट्स पैनल की जगह</string>
+    <string name="playback_stats_corner_sub">स्क्रीन के किस कोने में प्लेबैक स्टैट्स पैनल दिखे।</string>
+    <string name="playback_stats_corner_top_right">ऊपर दाएँ</string>
+    <string name="playback_stats_corner_top_left">ऊपर बाएँ</string>
+    <string name="playback_stats_corner_bottom_right">नीचे दाएँ</string>
+    <string name="playback_stats_corner_bottom_left">नीचे बाएँ</string>
+    <string name="playback_stats_corner_across_top">ऊपर पूरी चौड़ाई में</string>
+</resources>

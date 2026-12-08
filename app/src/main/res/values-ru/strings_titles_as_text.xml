@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_titles_as_text">Названия текстом</string>
+    <string name="layout_titles_as_text_sub">Показывать названия обычным текстом вместо логотипа на главной, страницах описания, в Scout и в плеере.</string>
+    <string name="layout_title_text_size">Размер названия</string>
+    <string name="layout_title_text_size_sub">Насколько крупно показываются названия текстом.</string>
+    <string name="layout_title_text_size_standard">Обычный</string>
+    <string name="layout_title_text_size_large">Крупный</string>
+    <string name="layout_title_text_size_extra_large">Очень крупный</string>
+</resources>

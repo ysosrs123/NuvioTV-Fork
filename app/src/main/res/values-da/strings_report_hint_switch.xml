@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_playback_switch_off_message">Rapportknapper er slået fra på denne profil. Slå dem til, afspil filmen, og tryk på Rapportér i afspillerens knapper.</string>
+    <string name="report_playback_switch_on_action">Slå rapportknapper til</string>
+    <string name="report_playback_switch_on_done">Rapportknapper er slået til</string>
+</resources>

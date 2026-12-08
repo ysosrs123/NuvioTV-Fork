@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_stats_corner">Położenie panelu statystyk</string>
+    <string name="playback_stats_corner_sub">W którym rogu ekranu pojawia się panel statystyk odtwarzania.</string>
+    <string name="playback_stats_corner_top_right">Prawy górny róg</string>
+    <string name="playback_stats_corner_top_left">Lewy górny róg</string>
+    <string name="playback_stats_corner_bottom_right">Prawy dolny róg</string>
+    <string name="playback_stats_corner_bottom_left">Lewy dolny róg</string>
+    <string name="playback_stats_corner_across_top">Na całej szerokości u góry</string>
+</resources>

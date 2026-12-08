@@ -24,7 +24,7 @@
     <string name="scout_row_mixes_sub">Tvoje uložené mixy a sviatočný mix v sezóne</string>
     <string name="scout_ratings_enabled">Hodnotiť tituly</string>
     <string name="scout_ratings_enabled_sub">Zobrazí tlačidlo Hodnotiť, palce v ponuke dlhého stlačenia a otázku po filme</string>
-    <string name="scout_ratings_off_note">Skryje tlačidlo Hodnotiť, palce v ponuke a otázku po filme. Vaše hodnotenia sa ďalej počítajú.</string>
+    <string name="scout_ratings_off_note">Skryje tlačidlo Hodnotiť s palcami, palce v ponuke a otázku po filme. Vaše hodnotenia sa ďalej počítajú.</string>
     <string name="scout_ask_enabled">Po filme sa spýtať, aký bol</string>
     <string name="scout_ask_enabled_sub">Nič pre mňa, páči sa mi alebo milujem pri odchode z prehrávača</string>
     <string name="scout_send_ratings">Posielať moje hodnotenia do trackerov</string>

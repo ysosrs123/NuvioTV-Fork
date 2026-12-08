@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_layout_report_switch_off">Zobrazí sa, keď je zapnuté: %1$s</string>
+</resources>

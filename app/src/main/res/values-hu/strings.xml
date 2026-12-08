@@ -871,8 +871,6 @@
     <string name="audio_zero_dovi_l5_sub">Lejátszás közben nullázza a Dolby Vision L5 aktív képterületének eltolásait. Megszünteti a sötétebb vagy áttetsző csíkokat a fekete sávok szélén a hibás L5 metaadatú fájloknál.</string>
     <string name="audio_strip_hdr10plus_title">HDR10+ metaadatok eltávolítása</string>
     <string name="audio_strip_hdr10plus_sub">Eltávolítja a HDR10+ dinamikus metaadatokat a streamekből. Ha a Konvertálás DV8.1-re is be van kapcsolva, az eltávolítás a konvertálás után fut.</string>
-    <string name="audio_dv7_preserve_mapping_title">DV leképezés megőrzése (DV7-ről DV8.1-re)</string>
-    <string name="audio_dv7_preserve_mapping_sub">Kéri a libdovitól a leképezés megőrzését, de ebben a verzióban ezt nem tudja, ezért a lejátszás a szokásos 8.1-es konvertálást használja, és a leképezés nem marad meg.</string>
     <string name="dv7_libdovi_mode_caption" translatable="false">Conversion mode (auto-selected, do not change unless instructed). Pick one to force it; None uses auto. Active only when DV7 Handling is Convert to DV8.1.</string>
     <string name="dv7_libdovi_mode_row_title" translatable="false">Conversion mode</string>
     <string name="dv7_libdovi_mode_none_title" translatable="false">None</string>
@@ -912,10 +910,13 @@
     <string name="sub_secondary_lang">Másodlagos nyelv</string>
     <string name="sub_use_forced_subtitles">Kényszerített feliratok használata</string>
     <string name="sub_use_forced_subtitles_desc">Részesítse előnyben a kényszerített feliratokat, ha a hang megegyezik a felirat nyelvével; ha nem elérhető, ne válasszon semmit</string>
+    <string name="sub_prefer_sdh">SDH-feliratok előnyben részesítése</string>
+    <string name="sub_prefer_sdh_desc">Teljes feliratsáv választásakor az SDH-t (hanghatások leírása és a beszélők neve) részesíti előnyben az azonos nyelvű normál felirattal szemben</string>
     <string name="sub_show_only_preferred_languages">Csak az elsődleges nyelvek mutatása</string>
     <string name="sub_show_only_preferred_languages_desc">Elrejti a többi feliratnyelvet a kiválasztó listából</string>
     <string name="sub_strip_sdh">SDH-feliratok tisztítása</string>
     <string name="sub_strip_sdh_desc">A hanghatások leírásának és a beszélők nevének elrejtése a szöveges feliratokban</string>
+    <string name="sub_strip_sdh_ignored_by_prefer_sdh">Figyelmen kívül marad, amíg az SDH-feliratok előnyben részesítése be van kapcsolva</string>
     <string name="sub_organization">Feliratok rendezése</string>
     <string name="sub_size">Méret</string>
     <string name="sub_vertical_offset">Függőleges eltolás</string>
@@ -1401,7 +1402,9 @@
     <string name="debrid_stream_per_resolution_limit_title">Felbontásonkénti korlát</string>
     <string name="debrid_stream_per_resolution_limit_subtitle">Korlátozza az ismétlődő 2160p, 1080p, 720p találatok számát a rendezés után.</string>
     <string name="debrid_stream_per_quality_limit_title">Minőségenkénti korlát</string>
+    <string name="debrid_stream_per_resolution_quality_limit_title">Felbontás és minőség szerinti korlát</string>
     <string name="debrid_stream_per_quality_limit_subtitle">Korlátozza az ismétlődő BluRay, WEB-DL, REMUX találatok számát a rendezés után.</string>
+    <string name="debrid_stream_per_resolution_quality_limit_subtitle">Korlátozza az ismétlődő találatok számát minden felbontás és minőség párosnál (például 4K REMUX vagy 1080p WEB-DL) a rendezés után.</string>
     <string name="debrid_stream_size_range_title">Mérettartomány</string>
     <string name="debrid_stream_size_range_subtitle">Streamek szűrése fájlméret alapján.</string>
     <string name="debrid_stream_resolutions_preferred">Preferált felbontások</string>
@@ -3123,6 +3126,7 @@
     <string name="web_debrid_stream_rules">Stream szabályok</string>
     <string name="web_debrid_per_resolution">Felbontásonként</string>
     <string name="web_debrid_per_quality">Minőségenként</string>
+    <string name="web_debrid_per_resolution_quality">Felbontásonként és minőségenként</string>
     <string name="web_debrid_min_size_gb">Min. méret (GB)</string>
     <string name="web_debrid_max_size_gb">Max. méret (GB)</string>
     <string name="web_debrid_restore_default">Alapértelmezett visszaállítása</string>
@@ -3178,7 +3182,7 @@
     <string name="playback_cache_vod_size">VOD gyorsítótár mérete</string>
     <string name="playback_cache_vod_size_sub">Maximális lemezhasználat a progresszív VOD gyorsítótár számára (LRU-kilakoltatás).</string>
     <string name="playback_cache_info_range">Tartomány: %1$d-%2$d MB.</string>
-    <string name="playback_cache_info_auto">Az automatikus mód a szabad terület körülbelül 10%-át célozza meg.</string>
+    <string name="playback_cache_info_auto">Az automatikus mód a szabad terület körülbelül 20%-át célozza meg.</string>
     <string name="playback_cache_info_manual_headroom">A manuális mód körülbelül %1$d MB mozgásteret hagy.</string>
     <string name="playback_cache_info_free_disk">Szabad lemezterület: %1$s.</string>
     <string name="playback_cache_info_restart">Az új gyorsítótár korlát az alkalmazás újraindítása után lép érvénybe, ha módok/méretek között váltasz.</string>
@@ -4024,7 +4028,7 @@
     <string name="party_avatar_set_thumbs">Hüvelykujjak</string>
     <string name="party_invite_leaves_current">A csatlakozással kilépsz a mostani partiból.</string>
     <string name="layout_episode_synopsis_under_row">Epizódismertető a sor alatt</string>
-    <string name="layout_episode_synopsis_under_row_sub">A kijelölt epizód ismertetőjének megjelenítése az epizódsor alatt a Nuvio V2 nézetben.</string>
+    <string name="layout_episode_synopsis_under_row_sub">A kijelölt epizód ismertetőjének megjelenítése az epizódsor alatt a Arc nézetben.</string>
     <string name="detail_episode_synopsis_none">Ehhez az epizódhoz még nincs ismertető.</string>
     <string name="player_track_role_commentary">Kommentár</string>
     <string name="player_track_role_audio_description">Audioleírás</string>
@@ -4319,6 +4323,7 @@
     <string name="format_check_route_no_dv">Dolby Vision dekóder nélkül játszódott le.</string>
     <string name="format_check_note_closed_app">Legutóbb az app bezárult ennél a klipnél, ezért kihagytuk.</string>
     <string name="format_check_dv_clip_not_judged">Ezen a készüléken nem ítélhető meg. Próbálj inkább egy Dolby Vision filmet.</string>
+    <string name="format_check_av1_low_memory">Ezen a készüléken túl kevés a memória a szoftveres dekódoláshoz, ezért kihagytuk.</string>
     <string name="format_check_note_tunneling">Az alagutazott (tunneled) lejátszás be van kapcsolva.</string>
     <string name="format_check_note_main_player">A választott lejátszód az MPV, ezért ez az ellenőrzés a fő lejátszót használta.</string>
     <string name="format_check_note_audio_off">Ez a formátum ki van kapcsolva a hangbeállításaidban.</string>
@@ -4456,7 +4461,7 @@
     <string name="report_exit_item">Amit az Android jelentett</string>
     <string name="report_exit_item_hint">Miért zárult be az Arc, és mikor</string>
     <string name="report_exit_trace">Rendszernapló</string>
-    <string name="report_exit_trace_hint">Hol állt le az Arc, ugyanígy megtisztítva</string>
+    <string name="report_exit_trace_hint">Hol állt le az Arc, és az Arc utolsó naplósorai közvetlenül előtte, amelyek megnevezhetik, mi ment éppen. Ugyanúgy megtisztítva.</string>
     <string name="report_exit_none">Nem találtunk friss váratlan bezárást.</string>
     <string name="report_exit_cannot_tell">Az Android ezen az eszközön nem árulja el az Arcnak, miért zárult be.</string>
     <string name="report_exit_prompt_title">Rákérdezés váratlan bezárás után</string>
@@ -4534,8 +4539,10 @@
     <string name="display_mode_measured">Mért érték</string>
     <string name="display_mode_measured_off">A képernyő %1$s Hz-en fut, nem %2$s Hz-en</string>
     <string name="qms_hint_title">A TV-d nem tartja a film képfrissítését</string>
-    <string name="qms_hint_fix">Legjobb megoldás: kapcsold ki a QMS-t a TV-n</string>
-    <string name="qms_hint_fix_hint">A TV saját beállításaiban, ennél a HDMI-bemenetnél. Az Arc ezt nem tudja módosítani.</string>
+    <string name="qms_hint_way_tv">Legsimább: kapcsold ki a QMS-t a TV-n</string>
+    <string name="qms_hint_way_tv_hint">A TV saját beállításaiban, ennél a HDMI-bemenetnél. Film indításakor a kép egy pillanatra elsötétül. Az Arc ezt nem tudja módosítani.</string>
+    <string name="qms_hint_way_film">Sötét kép nélkül: képfrissítés-illesztés ki, plusz a TV filmes beállítása</string>
+    <string name="qms_hint_way_film_hint">A box 60 Hz-en marad, és a TV maga szünteti meg az akadozást: Real Cinema LG-n (csak kikapcsolt QMS-sel), CineMotion Sony-n, alacsonyra állított Judder Reduction Samsung-on, TCL-en és Hisense-en. Ha a boxodnak van saját képfrissítés-beállítása, azt is kapcsold ki.</string>
     <string name="qms_hint_off">Képfrissítés-illesztés kikapcsolása</string>
     <string name="qms_hint_keep">Maradjon így</string>
     <string name="sub_prefer_addon_subtitles">Bővítményfeliratok előre</string>
@@ -4549,12 +4556,13 @@
     <string name="playback_afr_settle_delay_seconds">%1$d mp</string>
     <string name="playback_afr_allow_low_rates">25 és 30 Hz engedélyezése</string>
     <string name="playback_afr_allow_low_rates_sub">A 25 és 30 fps-es videókat 25 és 30 Hz-en játssza le 50 és 60 Hz helyett, ha a tévé támogatja.</string>
+    <string name="playback_afr_other_sizes">Más felbontás használata szükség esetén</string>
+    <string name="playback_afr_other_sizes_sub">Ha a tévének ezen a felbontáson nincs megfelelő frekvenciája, az Arc átválthat egy olyanra, amelyiknek van, például 4K 24 Hz-re. Soha nem kisebb a videónál. A megszokott felbontás leállításkor visszaáll.</string>
     <string name="qms_hint_body_v2">Az Arc %1$s Hz-et kért, de a képernyőd %2$s Hz-en fut. %3$s</string>
     <string name="qms_hint_body_qms_v2">Az Arc %1$s Hz-et kért. A tévé teljes váltás nélkül (QMS) változtatott frekvenciát, és %2$s Hz-en fut. %3$s</string>
     <string name="qms_hint_effect_repeat">Nagyjából %1$d másodpercenként egy képkocka ismétlődhet.</string>
     <string name="qms_hint_effect_judder">Ez egyenletes akadozásként látszik.</string>
     <string name="qms_hint_mode_tip">Egyes boxokon és erősítőkön van beállítás a pontos filmfrekvenciákhoz (23,976 Hz), ezeket gyakran tört frekvenciának hívják. Az Arc ezt nem tudja módosítani.</string>
-    <string name="qms_hint_off_hint_qms">Az Arc ekkor nem kéri többé a film frekvenciáját. A tévé ettől még magától is válthat.</string>
     <string name="qms_hint_ok">OK</string>
     <string name="subtitle_style_ass_size">Formázott feliratok mérete</string>
     <string name="subtitle_style_ass_size_sub">ASS/SSA feliratok, amelyek saját betűtípust és színeket adnak meg</string>

@@ -192,4 +192,15 @@
     <string name="scout_award_bafta">BAFTA</string>
     <string name="scout_award_emmy">Emmys</string>
     <string name="scout_award_actor">Actor Awards</string>
+    <string name="scout_country_top">Top 10 για streaming: %1$s</string>
+    <string name="scout_country_cinemas">Στους κινηματογράφους: %1$s</string>
+    <string name="scout_country_made">Παραγωγή: %1$s</string>
+    <string name="scout_country_why_top">%2$s: νούμερο %1$d αυτή την εβδομάδα στο streaming με συνδρομή.</string>
+    <string name="scout_country_why_cinema">%1$s: στους κινηματογράφους από %2$s.</string>
+    <string name="scout_country_why_made_series">Σειρά από αυτή τη χώρα (%1$s), από τις πιο δημοφιλείς τώρα.</string>
+    <string name="scout_country_why_made_film">Ταινία από αυτή τη χώρα (%1$s), από τις πιο δημοφιλείς τώρα.</string>
+    <string name="scout_country_since">Από %1$s</string>
+    <string name="scout_country_setting">Εμφάνιση της χώρας μου στο Scout</string>
+    <string name="scout_country_setting_sub">Ένα Top 10 για streaming, τι παίζεται στους κινηματογράφους και τι γυρίζεται στη χώρα του Android TV σας</string>
+    <string name="licenses_attributions_justwatch_body">Δεδομένα διαθεσιμότητας streaming από το JustWatch.</string>
 </resources>

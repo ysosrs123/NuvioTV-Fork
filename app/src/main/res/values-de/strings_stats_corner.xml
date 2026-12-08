@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_stats_corner">Position des Statistikfensters</string>
+    <string name="playback_stats_corner_sub">In welcher Bildschirmecke die Wiedergabestatistik erscheint.</string>
+    <string name="playback_stats_corner_top_right">Oben rechts</string>
+    <string name="playback_stats_corner_top_left">Oben links</string>
+    <string name="playback_stats_corner_bottom_right">Unten rechts</string>
+    <string name="playback_stats_corner_bottom_left">Unten links</string>
+    <string name="playback_stats_corner_across_top">Oben über die ganze Breite</string>
+</resources>

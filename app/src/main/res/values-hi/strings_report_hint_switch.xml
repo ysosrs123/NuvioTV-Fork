@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_playback_switch_off_message">इस प्रोफ़ाइल पर रिपोर्ट बटन बंद हैं। उन्हें चालू करें, फिर फिल्म चलाएँ और प्लेयर कंट्रोल में रिपोर्ट दबाएँ।</string>
+    <string name="report_playback_switch_on_action">रिपोर्ट बटन चालू करें</string>
+    <string name="report_playback_switch_on_done">रिपोर्ट बटन चालू हैं</string>
+</resources>

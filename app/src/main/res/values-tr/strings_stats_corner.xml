@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_stats_corner">İstatistik paneli konumu</string>
+    <string name="playback_stats_corner_sub">Oynatma istatistikleri panelinin ekranın hangi köşesinde görüneceği.</string>
+    <string name="playback_stats_corner_top_right">Sağ üst</string>
+    <string name="playback_stats_corner_top_left">Sol üst</string>
+    <string name="playback_stats_corner_bottom_right">Sağ alt</string>
+    <string name="playback_stats_corner_bottom_left">Sol alt</string>
+    <string name="playback_stats_corner_across_top">Üstte tam genişlikte</string>
+</resources>

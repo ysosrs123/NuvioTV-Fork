@@ -198,4 +198,15 @@
     <string name="scout_award_bafta">BAFTA</string>
     <string name="scout_award_emmy">Emmys</string>
     <string name="scout_award_actor">Actor Awards</string>
+    <string name="scout_country_top">Топ-10 для стриминга: %1$s</string>
+    <string name="scout_country_cinemas">В кино: %1$s</string>
+    <string name="scout_country_made">Снято: %1$s</string>
+    <string name="scout_country_why_top">%2$s: %1$d-е место на этой неделе в стриминге по подписке.</string>
+    <string name="scout_country_why_cinema">%1$s: в кино с %2$s.</string>
+    <string name="scout_country_why_made_series">Сериал из этой страны (%1$s), сейчас среди самых популярных.</string>
+    <string name="scout_country_why_made_film">Фильм из этой страны (%1$s), сейчас среди самых популярных.</string>
+    <string name="scout_country_since">С %1$s</string>
+    <string name="scout_country_setting">Показывать мою страну в Scout</string>
+    <string name="scout_country_setting_sub">Топ-10 для стриминга, что идёт в кино и что снимают в стране, выбранной на вашем Android TV</string>
+    <string name="licenses_attributions_justwatch_body">Данные о доступности в стриминге: JustWatch.</string>
 </resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_titles_as_text">Titres en texte</string>
+    <string name="layout_titles_as_text_sub">Affiche les titres en texte simple au lieu de leur logo sur l’accueil, les fiches, Scout et dans le lecteur.</string>
+    <string name="layout_title_text_size">Taille des titres</string>
+    <string name="layout_title_text_size_sub">La taille des titres affichés en texte.</string>
+    <string name="layout_title_text_size_standard">Standard</string>
+    <string name="layout_title_text_size_large">Grande</string>
+    <string name="layout_title_text_size_extra_large">Très grande</string>
+</resources>

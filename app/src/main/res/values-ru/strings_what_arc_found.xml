@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_check_open_video">Открыть настройки видео</string>
+    <string name="report_found_torrent_title">У этого торрента почти нет сидов</string>
+    <string name="report_found_torrent_none">Полный файл никто не раздаёт, поэтому он приходит слишком медленно для плавного воспроизведения. Дело в торренте, а не в Arc. Попробуйте источник с большим числом сидов или источник Debrid.</string>
+    <string name="report_found_torrent_one">Этот файл раздаёт только один человек, поэтому он приходит слишком медленно для плавного воспроизведения. Дело в торренте, а не в Arc. Попробуйте источник с большим числом сидов или источник Debrid.</string>
+    <string name="report_found_torrent_two">Этот файл раздают только два человека, поэтому он приходит слишком медленно для плавного воспроизведения. Дело в торренте, а не в Arc. Попробуйте источник с большим числом сидов или источник Debrid.</string>
+    <string name="report_found_rate_title">У вашего экрана нет частоты, подходящей для этого фильма</string>
+    <string name="report_found_rate_res">Частота кадров этого фильма %1$s к/с, но ваш экран при этом разрешении предлагает только %2$s Гц, поэтому движение дёргается %3$s. Включите «Соответствие разрешения» в Arc или выберите %4$s в настройках экрана самой приставки.</string>
+    <string name="report_found_rate_box">Частота кадров этого фильма %1$s к/с, но ваш экран при этом разрешении предлагает только %2$s Гц, поэтому движение дёргается %3$s. Выберите %4$s в настройках экрана самой приставки, если она там есть.</string>
+    <string name="report_found_judder_once">примерно раз в секунду</string>
+    <string name="report_found_judder_twice">примерно два раза в секунду</string>
+    <string name="report_found_judder_often">несколько раз в секунду</string>
+    <string name="report_found_rate_hz">%1$s Гц</string>
+    <string name="report_found_rate_either">%1$s Гц или %2$s Гц</string>
+    <string name="report_found_rate_mode">%1$s при %2$s Гц</string>
+    <string name="report_found_rate_no_other">других частот при этом разрешении нет</string>
+    <string name="report_found_memory_title">На приставке закончилась память</string>
+    <string name="report_found_memory">Android закрыл Arc, потому что приставке не хватало памяти. Сам Arc использовал обычный объём. Перезагрузите приставку, чтобы освободить память, и закройте приложения, работающие в фоне. Версии фильма в 1080p нужно меньше памяти, чем большой версии в 4K.</string>
+    <string name="report_found_memory_facts">Arc %1$d МБ · приставка %2$d ГБ · свободно %3$d МБ</string>
+    <string name="report_found_firmware_title">Сбой в программе самой приставки</string>
+    <string name="report_found_firmware_test">Arc закрылся из-за ошибки в прошивке приставки (в части под названием %1$s), а не в Arc. Это происходит на тестовой прошивке Ugoos. Если FEL включён, попробуйте выключить его в настройках приставки или дождитесь обновления прошивки от Ugoos.</string>
+    <string name="report_found_firmware">Arc закрылся из-за ошибки в прошивке приставки (в части под названием %1$s), а не в Arc. Это происходит на прошивке Ugoos. Если FEL включён, попробуйте выключить его в настройках приставки или дождитесь обновления прошивки от Ugoos.</string>
+    <string name="report_found_firmware_test_label">тестовая прошивка</string>
+</resources>

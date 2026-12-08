@@ -41,7 +41,7 @@
     <string name="backup_phone_save_instruction">Skanna med en telefon på samma Wi-Fi eller öppna adressen på en dator. Tryck sedan på Ladda ner och spara filen på ett säkert ställe.</string>
     <string name="backup_phone_restore_instruction">Skanna med en telefon på samma Wi-Fi eller öppna adressen på en dator. Välj sedan din säkerhetskopia. Arc fortsätter här när den kommer fram.</string>
     <string name="backup_choose_title">Välj en säkerhetskopia</string>
-    <string name="backup_choose_none">Arc hittar inga säkerhetskopior på den här boxen. Efter en ominstallation kan du skicka en från telefonen i stället.</string>
+    <string name="backup_choose_none">Arc ser bara säkerhetskopior som den här installationen har sparat på den här boxen. En fil som kopierats från en annan box, eller sparats före en ominstallation, kanske inte visas. Skicka den från telefonen eller datorn i stället.</string>
     <string name="backup_restore_title">Vad ska återställas?</string>
     <string name="backup_restore_from">Säkerhetskopia från %1$s. Gjord på: %2$s</string>
     <string name="backup_restore_note">Återställningen ersätter de här inställningarna på boxen och sedan startar Arc om. När du är inloggad skickar ditt Nuvio-konto sedan sina synkroniserade inställningar till dina andra enheter.</string>
@@ -81,4 +81,5 @@
     <string name="backup_web_sent">Skickad. Fortsätt på tv:n.</string>
     <string name="backup_web_not_backup">Filen är ingen Arc-säkerhetskopia.</string>
     <string name="backup_web_failed">Filen kunde inte skickas. Försök igen.</string>
+    <string name="backup_trakt_sign_in_again">Din Trakt-inloggning stannar på enheten som säkerhetskopian kom från. Logga in på Trakt här under Inställningar > Tracking.</string>
 </resources>

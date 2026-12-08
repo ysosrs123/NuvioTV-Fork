@@ -13,4 +13,9 @@
     <string name="v2_intro_animation_subtitle">Muestra la introducción mientras Inicio y los pósteres cargan en segundo plano</string>
     <string name="v2_intro_sound_title">Sonido de introducción</string>
     <string name="v2_intro_sound_subtitle">Reproduce la introducción con su sonido, en sonido envolvente si tu sistema lo admite</string>
+    <string name="v2_obsidian_texture_title">Textura de piedra</string>
+    <string name="v2_obsidian_texture_subtitle">Vetas de piedra tenues en el vidrio negro</string>
+    <string name="v2_cut_edges_title">Bordes tallados</string>
+    <string name="v2_cut_edges_subtitle">Un borde fino e iluminado en menús y ventanas emergentes</string>
+    <string name="original_obsidian_subtitle">Ventanas emergentes de vidrio negro con un borde tallado fino</string>
 </resources>

@@ -910,8 +910,6 @@
     <string name="audio_zero_dovi_l5_sub">Zet de Dolby Vision L5-offsets van het actieve beeldgebied tijdens het afspelen op nul. Verhelpt donkere of doorschijnende banden langs de letterboxranden bij bestanden met foute L5-metadata.</string>
     <string name="audio_strip_hdr10plus_title">HDR10+-metadata verwijderen</string>
     <string name="audio_strip_hdr10plus_sub">Verwijder dynamische HDR10+-metadata uit streams. Als Converteren naar DV8.1 ook aanstaat, wordt het verwijderen na de conversie uitgevoerd.</string>
-    <string name="audio_dv7_preserve_mapping_title">DV-mapping behouden (DV7 naar DV8.1)</string>
-    <string name="audio_dv7_preserve_mapping_sub">Vraagt libdovi om de mapping te behouden, maar dat kan in deze versie niet. Het afspelen gebruikt daarom de standaardconversie naar 8.1 en de mapping blijft niet behouden.</string>
     <string name="audio_mpv_hi10p_gnext_sw_title">Hi10P G-NEXT SW-terugval (alleen MPV)</string>
     <string name="audio_mpv_hi10p_gnext_sw_subtitle">Gebruik G-NEXT-softwaredecodering wanneer de streamdetails H.264 Hi10P aangeven. Standaard uit; schakel dit alleen in als het afspelen van Hi10P vastloopt of mislukt.</string>
     <string name="audio_mpv_hwdec_title">Hardwaredecodering (alleen MPV)</string>
@@ -938,11 +936,14 @@
     <string name="sub_secondary_lang">Secundaire voorkeurstaal</string>
     <string name="sub_use_forced_subtitles">Geforceerde ondertitels gebruiken</string>
     <string name="sub_use_forced_subtitles_desc">Geef voorkeur aan geforceerde ondertitels wanneer audio overeenkomt met de ondertiteltaal; selecteer niets als ze niet beschikbaar zijn</string>
+    <string name="sub_prefer_sdh">Voorkeur voor SDH-ondertiteling</string>
+    <string name="sub_prefer_sdh_desc">Kies bij een volledig ondertitelspoor SDH (geluidsbeschrijvingen en sprekernamen) boven standaard in dezelfde taal</string>
     <string name="sub_show_only_preferred_languages">Alleen voorkeurstalen weergeven</string>
     <string name="sub_show_only_preferred_languages_desc">Alle andere ondertiteltalen verbergen in de selectielijst</string>
     <string name="sub_show_only_preferred_languages_needs_language">Kies eerst een voorkeurstaal of secundaire voorkeurstaal voor ondertitels</string>
     <string name="sub_strip_sdh">SDH-ondertiteling verwijderen</string>
     <string name="sub_strip_sdh_desc">Verberg geluidsbeschrijvingen en sprekerlabels in tekstondertiteling</string>
+    <string name="sub_strip_sdh_ignored_by_prefer_sdh">Genegeerd zolang Voorkeur voor SDH-ondertiteling aan staat</string>
     <string name="sub_organization">Indeling van ondertiteling</string>
     <string name="sub_size">Grootte</string>
     <string name="sub_vertical_offset">Verticale offset</string>
@@ -1451,7 +1452,9 @@
     <string name="debrid_stream_per_resolution_limit_title">Limiet per resolutie</string>
     <string name="debrid_stream_per_resolution_limit_subtitle">Beperk herhaalde 2160p-, 1080p- en 720p-resultaten na het sorteren.</string>
     <string name="debrid_stream_per_quality_limit_title">Limiet per kwaliteit</string>
+    <string name="debrid_stream_per_resolution_quality_limit_title">Limiet per resolutie en kwaliteit</string>
     <string name="debrid_stream_per_quality_limit_subtitle">Beperk herhaalde BluRay-, WEB-DL- en REMUX-resultaten na het sorteren.</string>
+    <string name="debrid_stream_per_resolution_quality_limit_subtitle">Beperk herhaalde resultaten per combinatie van resolutie en kwaliteit (bijvoorbeeld 4K REMUX of 1080p WEB-DL) na het sorteren.</string>
     <string name="debrid_stream_size_range_title">Groottebereik</string>
     <string name="debrid_stream_size_range_subtitle">Filter streams op bestandsgrootte.</string>
     <string name="debrid_stream_resolutions_preferred">Voorkeursresoluties</string>
@@ -3328,6 +3331,7 @@
     <string name="web_debrid_stream_rules">Streamregels</string>
     <string name="web_debrid_per_resolution">Per resolutie</string>
     <string name="web_debrid_per_quality">Per kwaliteit</string>
+    <string name="web_debrid_per_resolution_quality">Per resolutie en kwaliteit</string>
     <string name="web_debrid_min_size_gb">Min. grootte in GB</string>
     <string name="web_debrid_max_size_gb">Max. grootte in GB</string>
     <string name="web_debrid_restore_default">Standaard herstellen</string>
@@ -3389,7 +3393,7 @@
     <string name="playback_cache_vod_size">Grootte van VOD-cache</string>
     <string name="playback_cache_vod_size_sub">Maximaal schijfgebruik voor de progressieve VOD-cache (LRU-verwijdering).</string>
     <string name="playback_cache_info_range">Bereik: %1$d-%2$d MB.</string>
-    <string name="playback_cache_info_auto">De automatische modus streeft naar ongeveer 10% van de vrije ruimte.</string>
+    <string name="playback_cache_info_auto">De automatische modus streeft naar ongeveer 20% van de vrije ruimte.</string>
     <string name="playback_cache_info_manual_headroom">De handmatige modus houdt ongeveer %1$d MB speling vrij.</string>
     <string name="playback_cache_info_free_disk">Beschikbare vrije schijfruimte: %1$s.</string>
     <string name="playback_cache_info_restart">Bij het wisselen tussen modi/groottes geldt de nieuwe cachelimiet pas na het opnieuw starten van de app.</string>
@@ -4355,7 +4359,7 @@
     <string name="party_avatar_set_thumbs">Duimen</string>
     <string name="party_invite_leaves_current">Als je meedoet, verlaat je de party waarin je nu zit.</string>
     <string name="layout_episode_synopsis_under_row">Afleveringsbeschrijving onder de rij</string>
-    <string name="layout_episode_synopsis_under_row_sub">Toon de beschrijving van de aflevering met focus onder de afleveringenrij in de Nuvio V2-stijl.</string>
+    <string name="layout_episode_synopsis_under_row_sub">Toon de beschrijving van de aflevering met focus onder de afleveringenrij in de Arc-stijl.</string>
     <string name="detail_episode_synopsis_none">Nog geen beschrijving voor deze aflevering.</string>
     <string name="player_track_role_commentary">Commentaar</string>
     <string name="player_track_role_audio_description">Audiodescriptie</string>
@@ -4458,6 +4462,7 @@
     <string name="format_check_route_no_dv">Afgespeeld zonder de Dolby Vision-decoder.</string>
     <string name="format_check_note_closed_app">De app sloot de vorige keer tijdens deze clip, dus is die overgeslagen.</string>
     <string name="format_check_dv_clip_not_judged">Kon op deze box niet worden beoordeeld. Probeer in plaats daarvan een film in Dolby Vision.</string>
+    <string name="format_check_av1_low_memory">Deze box heeft te weinig geheugen om dit softwarematig te decoderen, dus is die overgeslagen.</string>
     <string name="format_check_note_tunneling">Getunneld afspelen staat aan.</string>
     <string name="format_check_note_main_player">Je gekozen speler is MPV, dus deze controle gebruikte de hoofdspeler.</string>
     <string name="format_check_note_audio_off">Dit formaat staat uit in je audio-instellingen.</string>
@@ -4595,7 +4600,7 @@
     <string name="report_exit_item">Wat Android meldde</string>
     <string name="report_exit_item_hint">Waarom Arc afsloot, en wanneer</string>
     <string name="report_exit_trace">Systeemtrace</string>
-    <string name="report_exit_trace_hint">Waar Arc stopte, op dezelfde manier opgeschoond</string>
+    <string name="report_exit_trace_hint">Waar Arc stopte en de laatste logregels van Arc vlak daarvoor, die kunnen noemen wat er speelde. Op dezelfde manier opgeschoond.</string>
     <string name="report_exit_none">Geen recente onverwachte afsluiting gevonden.</string>
     <string name="report_exit_cannot_tell">Android op dit apparaat vertelt Arc niet waarom het afsloot.</string>
     <string name="report_exit_prompt_title">Vragen na een onverwachte afsluiting</string>
@@ -4673,8 +4678,10 @@
     <string name="display_mode_measured">Gemeten</string>
     <string name="display_mode_measured_off">Scherm draait op %1$s Hz, niet op %2$s Hz</string>
     <string name="qms_hint_title">Je tv houdt de framerate van de film niet aan</string>
-    <string name="qms_hint_fix">Beste oplossing: zet QMS uit op de tv</string>
-    <string name="qms_hint_fix_hint">In de eigen instellingen van de tv voor deze HDMI-ingang. Arc kan dit niet wijzigen.</string>
+    <string name="qms_hint_way_tv">Het vloeiendst: zet QMS uit op de tv</string>
+    <string name="qms_hint_way_tv_hint">In de eigen instellingen van de tv voor deze HDMI-ingang. Het scherm wordt even zwart als een film start. Arc kan dit niet wijzigen.</string>
+    <string name="qms_hint_way_film">Geen zwart scherm: framerate-aanpassing uit, plus de filminstelling van je tv</string>
+    <string name="qms_hint_way_film_hint">De box blijft op 60 Hz en de tv haalt het haperen zelf weg: Real Cinema op LG (alleen met QMS uit), CineMotion op Sony, Judder Reduction laag op Samsung, TCL en Hisense. Heeft je box een eigen framerate-instelling, zet die dan ook uit.</string>
     <string name="qms_hint_off">Framerate-aanpassing uitzetten</string>
     <string name="qms_hint_keep">Zo laten</string>
     <string name="sub_prefer_addon_subtitles">Eerst ondertiteling van add-ons</string>
@@ -4688,12 +4695,13 @@
     <string name="playback_afr_settle_delay_seconds">%1$d s</string>
     <string name="playback_afr_allow_low_rates">25 en 30 Hz toestaan</string>
     <string name="playback_afr_allow_low_rates_sub">Speelt video van 25 en 30 fps af op 25 en 30 Hz in plaats van 50 en 60 Hz, als je tv dat ondersteunt.</string>
+    <string name="playback_afr_other_sizes">Zo nodig een andere resolutie gebruiken</string>
+    <string name="playback_afr_other_sizes_sub">Als je tv bij deze resolutie geen passende frequentie heeft, kan Arc overschakelen naar een resolutie die die wel heeft, zoals 4K op 24 Hz. Nooit lager dan de video. Je gewone resolutie komt terug als je stopt.</string>
     <string name="qms_hint_body_v2">Arc vroeg om %1$s Hz, maar je scherm draait op %2$s Hz. %3$s</string>
     <string name="qms_hint_body_qms_v2">Arc vroeg om %1$s Hz. Je tv veranderde de verversingssnelheid zonder volledige wissel (QMS) en draait op %2$s Hz. %3$s</string>
     <string name="qms_hint_effect_repeat">Je ziet mogelijk ongeveer elke %1$d seconden een herhaald beeld.</string>
     <string name="qms_hint_effect_judder">Dat zie je als een gelijkmatig haperen.</string>
     <string name="qms_hint_mode_tip">Sommige boxen en receivers hebben een instelling voor exacte filmframerates (23,976 Hz), vaak fractionele framerates genoemd. Arc kan dat niet wijzigen.</string>
-    <string name="qms_hint_off_hint_qms">Arc vraagt dan niet meer om de framerate van de film. Je tv kan de verversingssnelheid nog steeds zelf veranderen.</string>
     <string name="qms_hint_ok">OK</string>
     <string name="subtitle_style_ass_size">Grootte opgemaakte ondertitels</string>
     <string name="subtitle_style_ass_size_sub">ASS/SSA-ondertitels, die hun eigen lettertype en kleuren bepalen</string>

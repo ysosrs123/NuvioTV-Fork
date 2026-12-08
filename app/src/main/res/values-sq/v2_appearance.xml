@@ -7,4 +7,9 @@
     <string name="v2_scale_automatic">Automatike</string>
     <string name="v2_scale_manual">Manuale</string>
     <string name="v2_scale_fine_tune">Rregullim i imët i shkallës</string>
+    <string name="v2_obsidian_texture_title">Tekstura e gurit</string>
+    <string name="v2_obsidian_texture_subtitle">Vija të zbehta guri në xhamin e zi</string>
+    <string name="v2_cut_edges_title">Skaje të gdhendura</string>
+    <string name="v2_cut_edges_subtitle">Një skaj i hollë i ndriçuar në menu dhe dritare</string>
+    <string name="original_obsidian_subtitle">Dritare prej xhami të zi me një skaj të hollë të gdhendur</string>
 </resources>

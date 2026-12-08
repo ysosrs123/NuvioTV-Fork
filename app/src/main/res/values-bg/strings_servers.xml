@@ -204,6 +204,8 @@
     <string name="plex_home_user_description">Напредъкът, отметките за гледано и „Продължаване на гледането“ следват този потребител.</string>
     <string name="plex_home_rows">Редове от Начало на Plex</string>
     <string name="plex_home_rows_description">Показвай собствените редове на Plex от този сървър (Наскоро добавени и още) в Начало на Nuvio Arc.</string>
+    <string name="server_home_rows">Редове от Начало на %1$s</string>
+    <string name="server_home_rows_description">Показвай собствените редове на %1$s от този сървър (Наскоро добавени и още) в Начало на Nuvio Arc.</string>
     <string name="plex_remote_pass_needed">Plex не пуска това извън дома. В приложения като Nuvio Arc за това трябва Plex Pass на сървъра или Remote Watch Pass за теб. У дома се пуска безплатно.</string>
     <string name="server_library_sort_title">От А до Я</string>
     <string name="server_library_sort_released">Най-нови издания</string>

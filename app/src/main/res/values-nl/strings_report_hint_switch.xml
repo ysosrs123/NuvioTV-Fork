@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_playback_switch_off_message">Meldknoppen staan uit op dit profiel. Zet ze aan, start de film en druk op Melden in de spelerbediening.</string>
+    <string name="report_playback_switch_on_action">Meldknoppen aanzetten</string>
+    <string name="report_playback_switch_on_done">Meldknoppen staan aan</string>
+</resources>

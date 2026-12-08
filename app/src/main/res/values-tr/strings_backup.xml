@@ -41,7 +41,7 @@
     <string name="backup_phone_save_instruction">Aynı Wi-Fi ağındaki bir telefonla tarayın veya adresi bir bilgisayarda açın. Ardından İndir\'e basın ve dosyayı güvenli bir yerde saklayın.</string>
     <string name="backup_phone_restore_instruction">Aynı Wi-Fi ağındaki bir telefonla tarayın veya adresi bir bilgisayarda açın. Ardından yedek dosyanızı seçin. Dosya gelince Arc burada devam eder.</string>
     <string name="backup_choose_title">Bir yedek seçin</string>
-    <string name="backup_choose_none">Arc bu cihazda hiç yedek göremiyor. Yeniden yüklemeden sonra telefonunuzdan bir yedek gönderin.</string>
+    <string name="backup_choose_none">Arc yalnızca bu kurulumun bu cihaza kaydettiği yedekleri görür. Başka bir cihazdan kopyalanan ya da yeniden kurulumdan önce kaydedilen bir dosya görünmeyebilir. Bunun yerine telefonunuzdan veya bilgisayarınızdan gönderin.</string>
     <string name="backup_restore_title">Ne geri yüklensin?</string>
     <string name="backup_restore_from">%1$s tarihli yedek. Oluşturulduğu cihaz: %2$s</string>
     <string name="backup_restore_note">Geri yükleme bu cihazdaki bu ayarların yerini alır, ardından Arc yeniden başlar. Oturum açıksa Nuvio hesabınız ardından senkronize ayarlarını diğer cihazlarınıza gönderir.</string>
@@ -81,4 +81,5 @@
     <string name="backup_web_sent">Gönderildi. TV\'de devam edin.</string>
     <string name="backup_web_not_backup">Bu dosya bir Arc yedeği değil.</string>
     <string name="backup_web_failed">Dosya gönderilemedi. Tekrar deneyin.</string>
+    <string name="backup_trakt_sign_in_again">Trakt oturumunuz bu yedeğin alındığı cihazda kalır. Burada Ayarlar > Takip bölümünden Trakt\'a giriş yapın.</string>
 </resources>

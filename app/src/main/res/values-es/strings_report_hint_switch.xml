@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_playback_switch_off_message">Los botones de informe están desactivados en este perfil. Actívalos, reproduce la película y pulsa Informar en los controles del reproductor.</string>
+    <string name="report_playback_switch_on_action">Activar botones de informe</string>
+    <string name="report_playback_switch_on_done">Botones de informe activados</string>
+</resources>

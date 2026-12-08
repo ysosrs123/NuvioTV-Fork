@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_stats_corner">Statisztikai panel helye</string>
+    <string name="playback_stats_corner_sub">A képernyő melyik sarkában jelenjen meg a lejátszási statisztika.</string>
+    <string name="playback_stats_corner_top_right">Jobbra fent</string>
+    <string name="playback_stats_corner_top_left">Balra fent</string>
+    <string name="playback_stats_corner_bottom_right">Jobbra lent</string>
+    <string name="playback_stats_corner_bottom_left">Balra lent</string>
+    <string name="playback_stats_corner_across_top">Felül teljes szélességben</string>
+</resources>

@@ -855,8 +855,6 @@
     <string name="audio_dv5_to_dv81_sub">Reescreve os metadados do Profile 5 como Profile 8.1. Só para aparelhos sem decodificador DV5 nativo. As cores podem ficar erradas.</string>
     <string name="audio_strip_hdr10plus_title">Remover metadados HDR10+</string>
     <string name="audio_strip_hdr10plus_sub">Remove os metadados dinâmicos HDR10+ dos streams. Quando a "Conversão para DV8.1" também estiver ativada, a remoção ocorrerá após a conversão.</string>
-    <string name="audio_dv7_preserve_mapping_title">Manter cores originais (Mapeamento DV)</string>
-    <string name="audio_dv7_preserve_mapping_sub">Pede ao libdovi para manter o mapeamento, mas nesta versão ele não consegue, então a reprodução usa a conversão 8.1 padrão e o mapeamento não é mantido.</string>
     <string name="dv7_libdovi_mode_0_title">Modo 0 — Copiar (Sem conversão)</string>
     <string name="dv7_libdovi_mode_3_sub">Igual ao Modo 2. O libdovi trata os dois como a mesma conversão 8.1, então isto não muda nada. A opção de converter DV5 para DV8.1 usa o Modo 2.</string>
     <string name="dv7_libdovi_mode_4_sub">Converte os dados de imagem para o perfil estático 8.4.</string>
@@ -897,10 +895,13 @@
     <string name="sub_secondary_lang">Idioma secundário</string>
     <string name="sub_use_forced_subtitles">Usar legendas forçadas</string>
     <string name="sub_use_forced_subtitles_desc">Usar legendas forçadas quando o idioma do áudio for o mesmo.</string>
+    <string name="sub_prefer_sdh">Preferir legendas SDH</string>
+    <string name="sub_prefer_sdh_desc">Ao escolher uma faixa de legendas completa, preferir SDH (descrições de áudio e identificação dos personagens) à padrão no mesmo idioma</string>
     <string name="sub_show_only_preferred_languages">Mostrar só idiomas preferidos</string>
     <string name="sub_show_only_preferred_languages_desc">Ocultar outros idiomas de legenda</string>
     <string name="sub_strip_sdh">Remover legendas SDH</string>
     <string name="sub_strip_sdh_desc">Ocultar descrições de áudio e identificação dos personagens nas legendas</string>
+    <string name="sub_strip_sdh_ignored_by_prefer_sdh">Ignorado enquanto Preferir legendas SDH estiver ativado</string>
     <string name="sub_organization">Organização de legendas</string>
     <string name="sub_size">Tamanho</string>
     <string name="sub_vertical_offset">Ajuste vertical</string>
@@ -1389,7 +1390,9 @@
     <string name="debrid_stream_per_resolution_limit_title">Limite por resolução</string>
     <string name="debrid_stream_per_resolution_limit_subtitle">Limitar a quantidade de links repetidos na mesma resolução (ex: 2160p, 1080p, 720p) após organizar a lista.</string>
     <string name="debrid_stream_per_quality_limit_title">Limite por qualidade</string>
+    <string name="debrid_stream_per_resolution_quality_limit_title">Limite por resolução e qualidade</string>
     <string name="debrid_stream_per_quality_limit_subtitle">Limitar a quantidade de links repetidos com a mesma qualidade (ex: BluRay, WEB-DL, REMUX) após organizar a lista.</string>
+    <string name="debrid_stream_per_resolution_quality_limit_subtitle">Limitar resultados repetidos para cada combinação de resolução e qualidade (ex: 4K REMUX, 1080p WEB-DL) após organizar a lista.</string>
     <string name="debrid_stream_size_range_title">Tamanho do arquivo</string>
     <string name="debrid_stream_size_range_subtitle">Filtrar os links exibidos pelo tamanho do vídeo.</string>
     <string name="debrid_stream_resolutions_preferred">Resoluções preferidas</string>
@@ -3211,6 +3214,7 @@
     <string name="web_debrid_stream_rules">Regras de stream</string>
     <string name="web_debrid_per_resolution">Por resolução</string>
     <string name="web_debrid_per_quality">Por qualidade</string>
+    <string name="web_debrid_per_resolution_quality">Por resolução e qualidade</string>
     <string name="web_debrid_min_size_gb">Tamanho mín. (GB)</string>
     <string name="web_debrid_max_size_gb">Tamanho máx. (GB)</string>
     <string name="web_debrid_restore_default">Restaurar padrão</string>
@@ -3272,7 +3276,7 @@
     <string name="playback_cache_vod_size">Tamanho do cache de VOD</string>
     <string name="playback_cache_vod_size_sub">Uso máximo de disco para cache de VOD progressivo (removido via LRU).</string>
     <string name="playback_cache_info_range">Intervalo: %1$d-%2$d MB.</string>
-    <string name="playback_cache_info_auto">O modo automático usa cerca de 10% do espaço livre.</string>
+    <string name="playback_cache_info_auto">O modo automático usa cerca de 20% do espaço livre.</string>
     <string name="playback_cache_info_manual_headroom">O modo manual mantém cerca de %1$dMB de margem.</string>
     <string name="playback_cache_info_free_disk">Espaço livre disponível: %1$s.</string>
     <string name="playback_cache_info_restart">O novo limite de cache é aplicado após reiniciar o app ao trocar de modo ou tamanho.</string>
@@ -4131,7 +4135,7 @@
     <string name="party_avatar_set_thumbs">Polegares</string>
     <string name="party_invite_leaves_current">Ao entrar, você sai da sessão em que está agora.</string>
     <string name="layout_episode_synopsis_under_row">Sinopse do episódio abaixo da linha</string>
-    <string name="layout_episode_synopsis_under_row_sub">Exibe a sinopse do episódio em foco abaixo da linha de episódios no visual Nuvio V2.</string>
+    <string name="layout_episode_synopsis_under_row_sub">Exibe a sinopse do episódio em foco abaixo da linha de episódios no visual Arc.</string>
     <string name="detail_episode_synopsis_none">Ainda não há sinopse para este episódio.</string>
     <string name="player_track_role_commentary">Comentários</string>
     <string name="player_track_role_audio_description">Audiodescrição</string>
@@ -4366,6 +4370,7 @@
     <string name="format_check_route_no_dv">Reproduzido sem o decodificador Dolby Vision.</string>
     <string name="format_check_note_closed_app">O app fechou durante este vídeo da última vez, então ele foi ignorado.</string>
     <string name="format_check_dv_clip_not_judged">Não foi possível avaliar neste aparelho. Tente um filme em Dolby Vision.</string>
+    <string name="format_check_av1_low_memory">Este aparelho tem pouca memória para decodificá-lo por software, então ele foi ignorado.</string>
     <string name="format_check_note_tunneling">A reprodução tunneled está ativada.</string>
     <string name="format_check_note_main_player">O player escolhido é o MPV, então esta verificação usou o player principal.</string>
     <string name="format_check_note_audio_off">Este formato está desativado nas suas configurações de áudio.</string>
@@ -4510,7 +4515,7 @@
     <string name="report_exit_item">O que o Android informou</string>
     <string name="report_exit_item_hint">Por que o Arc fechou, e quando</string>
     <string name="report_exit_trace">Rastro do sistema</string>
-    <string name="report_exit_trace_hint">Onde o Arc parou, limpo da mesma forma</string>
+    <string name="report_exit_trace_hint">Onde o Arc parou e as últimas linhas de log do Arc logo antes, que podem mostrar o que estava sendo reproduzido. Limpas da mesma forma.</string>
     <string name="report_exit_none">Nenhum fechamento inesperado recente foi encontrado.</string>
     <string name="report_exit_cannot_tell">O Android neste dispositivo não diz ao Arc por que ele fechou.</string>
     <string name="report_exit_prompt_title">Perguntar após um fechamento inesperado</string>
@@ -4590,8 +4595,10 @@
     <string name="display_mode_measured">Medida</string>
     <string name="display_mode_measured_off">A tela está em %1$s Hz, não em %2$s Hz</string>
     <string name="qms_hint_title">Sua TV não mantém a taxa de quadros do filme</string>
-    <string name="qms_hint_fix">Melhor solução: desative o QMS na TV</string>
-    <string name="qms_hint_fix_hint">Nos ajustes da própria TV para esta entrada HDMI. O Arc não pode alterar isso.</string>
+    <string name="qms_hint_way_tv">Mais suave: desative o QMS na TV</string>
+    <string name="qms_hint_way_tv_hint">Nos ajustes da própria TV para esta entrada HDMI. A tela fica preta por um instante quando um filme começa. O Arc não pode alterar isso.</string>
+    <string name="qms_hint_way_film">Sem tela preta: sincronia de quadros desativada, mais o ajuste de filmes da sua TV</string>
+    <string name="qms_hint_way_film_hint">O aparelho fica em 60 Hz e a TV remove a trepidação sozinha: Real Cinema na LG (só com o QMS desativado), CineMotion na Sony, Judder Reduction no nível baixo na Samsung, TCL e Hisense. Se o seu aparelho tiver um ajuste próprio de taxa de quadros, desative-o também.</string>
     <string name="qms_hint_off">Desativar sincronia de quadros</string>
     <string name="qms_hint_keep">Manter como está</string>
     <string name="sub_prefer_addon_subtitles">Legendas de addons primeiro</string>
@@ -4605,12 +4612,13 @@
     <string name="playback_afr_settle_delay_seconds">%1$d s</string>
     <string name="playback_afr_allow_low_rates">Permitir 25 e 30 Hz</string>
     <string name="playback_afr_allow_low_rates_sub">Reproduz vídeo de 25 e 30 fps em 25 e 30 Hz em vez de 50 e 60 Hz, se a TV oferecer suporte.</string>
+    <string name="playback_afr_other_sizes">Usar outra resolução se necessário</string>
+    <string name="playback_afr_other_sizes_sub">Se a TV não tiver uma taxa adequada nesta resolução, o Arc pode mudar para uma que tenha, como 4K a 24 Hz. Nunca abaixo do vídeo. Sua resolução de sempre volta quando você para.</string>
     <string name="qms_hint_body_v2">O Arc pediu %1$s Hz, mas sua tela está funcionando a %2$s Hz. %3$s</string>
     <string name="qms_hint_body_qms_v2">O Arc pediu %1$s Hz. Sua TV mudou a frequência sem uma troca completa (QMS) e está funcionando a %2$s Hz. %3$s</string>
     <string name="qms_hint_effect_repeat">Você pode notar um quadro repetido a cada %1$d segundos, mais ou menos.</string>
     <string name="qms_hint_effect_judder">Isso aparece como uma trepidação constante.</string>
     <string name="qms_hint_mode_tip">Alguns aparelhos e receivers têm uma configuração para frequências de filme exatas (23,976 Hz), muitas vezes chamadas de frequências fracionárias. O Arc não pode mudá-la.</string>
-    <string name="qms_hint_off_hint_qms">O Arc então para de pedir a frequência do filme. Sua TV ainda pode mudar a frequência sozinha.</string>
     <string name="qms_hint_ok">OK</string>
     <string name="about_update_optimize_install_title">Otimizar atualizações durante a instalação</string>
     <string name="about_update_optimize_install_subtitle">Primeira abertura mais rápida após uma atualização, mas o app fecha por cerca de um minuto durante a instalação. Desative para usar a tela do instalador do Android</string>

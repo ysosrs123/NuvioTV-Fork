@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_stats_corner">Placering av statistikpanel</string>
+    <string name="playback_stats_corner_sub">I vilket hörn av skärmen uppspelningsstatistiken visas.</string>
+    <string name="playback_stats_corner_top_right">Uppe till höger</string>
+    <string name="playback_stats_corner_top_left">Uppe till vänster</string>
+    <string name="playback_stats_corner_bottom_right">Nere till höger</string>
+    <string name="playback_stats_corner_bottom_left">Nere till vänster</string>
+    <string name="playback_stats_corner_across_top">Över hela överkanten</string>
+</resources>

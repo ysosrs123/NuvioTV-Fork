@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_playback_switch_off_message">Šiame profilyje pranešimo mygtukai išjungti. Įjunkite juos, paleiskite filmą ir grotuvo valdikliuose paspauskite Pranešti.</string>
+    <string name="report_playback_switch_on_action">Įjungti pranešimo mygtukus</string>
+    <string name="report_playback_switch_on_done">Pranešimo mygtukai įjungti</string>
+</resources>

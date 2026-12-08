@@ -24,7 +24,7 @@
     <string name="scout_row_mixes_sub">Mixurile tale salvate și mixul de sărbătoare din sezon</string>
     <string name="scout_ratings_enabled">Evaluează titluri</string>
     <string name="scout_ratings_enabled_sub">Afișează butonul Evaluează, degetele din meniul de apăsare lungă și întrebarea de după film</string>
-    <string name="scout_ratings_off_note">Ascunde butonul Evaluează, degetele din meniu și întrebarea de după film. Evaluările tale contează în continuare.</string>
+    <string name="scout_ratings_off_note">Ascunde butonul Evaluează cu degetul mare, degetele din meniu și întrebarea de după film. Evaluările tale contează în continuare.</string>
     <string name="scout_ask_enabled">Întreabă cum a fost după un film</string>
     <string name="scout_ask_enabled_sub">Nu e pentru mine, îmi place sau ador când ieși din player</string>
     <string name="scout_send_ratings">Trimite evaluările mele către trackere</string>

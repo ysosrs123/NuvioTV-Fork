@@ -41,7 +41,7 @@
     <string name="backup_phone_save_instruction">Skann med en telefon på samme Wi-Fi, eller åpne adressen på en datamaskin. Trykk deretter på Last ned og ta vare på filen et trygt sted.</string>
     <string name="backup_phone_restore_instruction">Skann med en telefon på samme Wi-Fi, eller åpne adressen på en datamaskin. Velg deretter sikkerhetskopien din. Arc fortsetter her når den kommer.</string>
     <string name="backup_choose_title">Velg en sikkerhetskopi</string>
-    <string name="backup_choose_none">Arc finner ingen sikkerhetskopier på denne boksen. Etter en ny installasjon kan du sende en fra telefonen i stedet.</string>
+    <string name="backup_choose_none">Arc ser bare sikkerhetskopier som denne installasjonen har lagret på denne boksen. En fil kopiert fra en annen boks, eller lagret før en ny installasjon, vises kanskje ikke. Send den fra telefonen eller datamaskinen i stedet.</string>
     <string name="backup_restore_title">Hva skal gjenopprettes?</string>
     <string name="backup_restore_from">Sikkerhetskopi fra %1$s. Laget på: %2$s</string>
     <string name="backup_restore_note">Gjenoppretting erstatter disse innstillingene på denne boksen, og deretter starter Arc på nytt. Når du er logget inn, sender Nuvio-kontoen deretter de synkroniserte innstillingene til de andre enhetene dine.</string>
@@ -81,4 +81,5 @@
     <string name="backup_web_sent">Sendt. Fortsett på TV-en.</string>
     <string name="backup_web_not_backup">Filen er ikke en Arc-sikkerhetskopi.</string>
     <string name="backup_web_failed">Filen kunne ikke sendes. Prøv igjen.</string>
+    <string name="backup_trakt_sign_in_again">Trakt-påloggingen din blir værende på enheten sikkerhetskopien kom fra. Logg på Trakt her i Innstillinger > Tracking.</string>
 </resources>

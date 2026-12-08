@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_titles_as_text">Tytuły jako tekst</string>
+    <string name="layout_titles_as_text_sub">Pokazuj tytuły jako zwykły tekst zamiast logo na ekranie głównym, stronach szczegółów, w Scout i w odtwarzaczu.</string>
+    <string name="layout_title_text_size">Rozmiar tytułu</string>
+    <string name="layout_title_text_size_sub">Jak duże są tytuły pokazywane jako tekst.</string>
+    <string name="layout_title_text_size_standard">Standardowy</string>
+    <string name="layout_title_text_size_large">Duży</string>
+    <string name="layout_title_text_size_extra_large">Bardzo duży</string>
+</resources>

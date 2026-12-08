@@ -11,4 +11,9 @@
     <!-- Nuvio-test additions -->
     <string name="v2_intro_sound_title">Suono introduttivo</string>
     <string name="v2_intro_sound_subtitle">Riproduci l\'introduzione con il suo suono, in surround se il tuo impianto lo supporta</string>
+    <string name="v2_obsidian_texture_title">Texture pietra</string>
+    <string name="v2_obsidian_texture_subtitle">Leggere venature di pietra nel vetro nero</string>
+    <string name="v2_cut_edges_title">Bordi sfaccettati</string>
+    <string name="v2_cut_edges_subtitle">Un bordo sottile e luminoso su menu e finestre a comparsa</string>
+    <string name="original_obsidian_subtitle">Finestre a comparsa in vetro nero con un sottile bordo sfaccettato</string>
 </resources>

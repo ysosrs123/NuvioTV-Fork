@@ -198,4 +198,15 @@
     <string name="scout_award_bafta">BAFTA</string>
     <string name="scout_award_emmy">Emmys</string>
     <string name="scout_award_actor">Actor Awards</string>
+    <string name="scout_country_top">10 המובילים בסטרימינג: %1$s</string>
+    <string name="scout_country_cinemas">בבתי הקולנוע: %1$s</string>
+    <string name="scout_country_made">תוצרת: %1$s</string>
+    <string name="scout_country_why_top">%2$s: מקום %1$d השבוע בסטרימינג במנוי.</string>
+    <string name="scout_country_why_cinema">%1$s: בבתי הקולנוע מאז %2$s.</string>
+    <string name="scout_country_why_made_series">סדרה מהמדינה הזו (%1$s), מהפופולריות ביותר עכשיו.</string>
+    <string name="scout_country_why_made_film">סרט מהמדינה הזו (%1$s), מהפופולריים ביותר עכשיו.</string>
+    <string name="scout_country_since">מאז %1$s</string>
+    <string name="scout_country_setting">הצגת המדינה שלי ב-Scout</string>
+    <string name="scout_country_setting_sub">10 המובילים בסטרימינג, מה בבתי הקולנוע ומה נוצר במדינה שמוגדרת ב-Android TV שלך</string>
+    <string name="licenses_attributions_justwatch_body">נתוני זמינות סטרימינג מ-JustWatch.</string>
 </resources>

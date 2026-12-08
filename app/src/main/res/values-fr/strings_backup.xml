@@ -41,7 +41,7 @@
     <string name="backup_phone_save_instruction">Scannez avec un téléphone sur le même Wi-Fi, ou ouvrez l\'adresse sur un ordinateur. Appuyez ensuite sur Télécharger et gardez le fichier en lieu sûr.</string>
     <string name="backup_phone_restore_instruction">Scannez avec un téléphone sur le même Wi-Fi, ou ouvrez l\'adresse sur un ordinateur. Choisissez ensuite votre fichier de sauvegarde. Arc reprend ici dès sa réception.</string>
     <string name="backup_choose_title">Choisir une sauvegarde</string>
-    <string name="backup_choose_none">Arc ne trouve aucune sauvegarde sur ce boîtier. Après une réinstallation, envoyez-en une depuis votre téléphone.</string>
+    <string name="backup_choose_none">Arc ne voit que les sauvegardes enregistrées par cette installation sur ce boîtier. Un fichier copié depuis un autre boîtier, ou enregistré avant une réinstallation, peut ne pas apparaître. Envoyez-le plutôt depuis votre téléphone ou votre ordinateur.</string>
     <string name="backup_restore_title">Éléments à restaurer</string>
     <string name="backup_restore_from">Sauvegarde du %1$s. Créée sur&#160;: %2$s</string>
     <string name="backup_restore_note">La restauration remplace ces paramètres sur ce boîtier, puis Arc redémarre. Si vous êtes connecté, votre compte Nuvio envoie ensuite ses paramètres synchronisés à vos autres appareils.</string>
@@ -81,4 +81,5 @@
     <string name="backup_web_sent">Envoyé. Continuez sur la TV.</string>
     <string name="backup_web_not_backup">Ce fichier n\'est pas une sauvegarde Arc.</string>
     <string name="backup_web_failed">Impossible d\'envoyer le fichier. Réessayez.</string>
+    <string name="backup_trakt_sign_in_again">Votre connexion Trakt reste sur l\'appareil d\'origine de cette sauvegarde. Connectez-vous à Trakt ici dans Paramètres > Suivi.</string>
 </resources>

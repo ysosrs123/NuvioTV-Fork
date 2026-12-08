@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_stats_corner">統計パネルの位置</string>
+    <string name="playback_stats_corner_sub">再生統計パネルを表示する画面の隅。</string>
+    <string name="playback_stats_corner_top_right">右上</string>
+    <string name="playback_stats_corner_top_left">左上</string>
+    <string name="playback_stats_corner_bottom_right">右下</string>
+    <string name="playback_stats_corner_bottom_left">左下</string>
+    <string name="playback_stats_corner_across_top">上部に横長</string>
+</resources>

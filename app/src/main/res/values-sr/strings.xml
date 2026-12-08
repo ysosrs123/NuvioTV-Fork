@@ -883,7 +883,7 @@
     <string name="party_avatar_set_thumbs">Палчеви</string>
     <string name="party_invite_leaves_current">Придруживањем напуштате групу у којој сте сада.</string>
     <string name="layout_episode_synopsis_under_row">Опис епизоде испод реда</string>
-    <string name="layout_episode_synopsis_under_row_sub">Прикажи опис фокусиране епизоде испод реда епизода у изгледу Nuvio V2.</string>
+    <string name="layout_episode_synopsis_under_row_sub">Прикажи опис фокусиране епизоде испод реда епизода у изгледу Arc.</string>
     <string name="detail_episode_synopsis_none">Ова епизода још нема опис.</string>
     <string name="player_track_role_commentary">Коментар</string>
     <string name="player_track_role_audio_description">Аудио опис</string>
@@ -988,6 +988,7 @@
     <string name="format_check_route_no_dv">Репродуковано без Dolby Vision декодера.</string>
     <string name="format_check_note_closed_app">Апликација се прошли пут затворила током овог клипа, па је прескочен.</string>
     <string name="format_check_dv_clip_not_judged">Није могло да се процени на овом уређају. Пробајте филм у Dolby Vision формату.</string>
+    <string name="format_check_av1_low_memory">Овај уређај има премало меморије да га софтверски декодира, па је прескочен.</string>
     <string name="format_check_note_tunneling">Тунелирана репродукција је укључена.</string>
     <string name="format_check_note_main_player">Ваш изабрани плејер је MPV, па је ова провера користила главни плејер.</string>
     <string name="format_check_note_audio_off">Овај формат је искључен у вашим аудио подешавањима.</string>
@@ -1169,7 +1170,7 @@
     <string name="report_exit_item">Шта је пријавио Android</string>
     <string name="report_exit_item_hint">Зашто се Arc затворио и када</string>
     <string name="report_exit_trace">Системски траг</string>
-    <string name="report_exit_trace_hint">Где се Arc зауставио, очишћен на исти начин</string>
+    <string name="report_exit_trace_hint">Где се Arc зауставио и последњи редови Arc дневника непосредно пре тога, који могу навести шта се репродуковало. Очишћено на исти начин.</string>
     <string name="report_exit_none">Није пронађено недавно неочекивано затварање.</string>
     <string name="report_exit_cannot_tell">Android на овом уређају не каже Arc-у зашто се затворио.</string>
     <string name="report_exit_prompt_title">Питај након неочекиваног затварања</string>
@@ -1251,8 +1252,10 @@
     <string name="display_mode_measured">Измерено</string>
     <string name="display_mode_measured_off">Екран ради на %1$s Hz, а не на %2$s Hz</string>
     <string name="qms_hint_title">Ваш ТВ не држи брзину кадрова филма</string>
-    <string name="qms_hint_fix">Најбоље решење: искључите QMS на ТВ-у</string>
-    <string name="qms_hint_fix_hint">У подешавањима самог ТВ-а за овај HDMI улаз. Arc то не може да промени.</string>
+    <string name="qms_hint_way_tv">Најглађе: искључите QMS на ТВ-у</string>
+    <string name="qms_hint_way_tv_hint">У подешавањима самог ТВ-а за овај HDMI улаз. Екран се на тренутак затамни када филм почне. Arc то не може да промени.</string>
+    <string name="qms_hint_way_film">Без тамног екрана: искључена ауто брзина освежавања, уз подешавање за филмове на вашем ТВ-у</string>
+    <string name="qms_hint_way_film_hint">Уређај остаје на 60 Hz, а ТВ сам уклања трзање: Real Cinema на LG (само уз искључен QMS), CineMotion на Sony, Judder Reduction подешен ниско на Samsung, TCL и Hisense. Ако ваш уређај има своје подешавање брзине кадрова, искључите и њега.</string>
     <string name="qms_hint_off">Искључи ауто брзину освежавања</string>
     <string name="qms_hint_keep">Остави како јесте</string>
     <string name="sub_prefer_addon_subtitles">Прво титлови из додатака</string>
@@ -1266,12 +1269,13 @@
     <string name="playback_afr_settle_delay_seconds">%1$d s</string>
     <string name="playback_afr_allow_low_rates">Дозволи 25 и 30 Hz</string>
     <string name="playback_afr_allow_low_rates_sub">Пушта видео од 25 и 30 fps на 25 и 30 Hz уместо на 50 и 60 Hz, ако их ТВ подржава.</string>
+    <string name="playback_afr_other_sizes">Користи другу резолуцију по потреби</string>
+    <string name="playback_afr_other_sizes_sub">Ако ТВ нема одговарајућу фреквенцију у овој резолуцији, Arc може да пређе на ону која је има, на пример 4K на 24 Hz. Никад ниже од видеа. Уобичајена резолуција се враћа када зауставите.</string>
     <string name="qms_hint_body_v2">Arc је затражио %1$s Hz, али екран ради на %2$s Hz. %3$s</string>
     <string name="qms_hint_body_qms_v2">Arc је затражио %1$s Hz. Телевизор је променио фреквенцију без потпуне промене (QMS) и ради на %2$s Hz. %3$s</string>
     <string name="qms_hint_effect_repeat">Отприлике сваких %1$d s можете приметити поновљени кадар.</string>
     <string name="qms_hint_effect_judder">То се види као равномерно трзање.</string>
     <string name="qms_hint_mode_tip">Неки уређаји и пријемници имају подешавање за тачне филмске фреквенције (23,976 Hz), често зване разломљене. Arc то не може да промени.</string>
-    <string name="qms_hint_off_hint_qms">Arc тада престаје да тражи фреквенцију филма. Телевизор и даље може сам да је мења.</string>
     <string name="qms_hint_ok">У реду</string>
     <string name="about_update_optimize_install_title">Оптимизуј ажурирања током инсталације</string>
     <string name="about_update_optimize_install_subtitle">Брже прво покретање после ажурирања, али се апликација затвара на око минут током инсталације. Искључи да би се користио Android екран за инсталацију</string>

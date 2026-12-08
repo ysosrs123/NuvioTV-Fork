@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_playback_switch_off_message">Gumbi za prijavu isključeni su na ovom profilu. Uključi ih, pusti film i pritisni Prijavi u kontrolama playera.</string>
+    <string name="report_playback_switch_on_action">Uključi gumbe za prijavu</string>
+    <string name="report_playback_switch_on_done">Gumbi za prijavu su uključeni</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_playback_switch_off_message">Butoanele de raportare sunt oprite pe acest profil. Pornește-le, apoi pornește filmul și apasă Raportează în comenzile playerului.</string>
+    <string name="report_playback_switch_on_action">Pornește butoanele de raportare</string>
+    <string name="report_playback_switch_on_done">Butoanele de raportare sunt pornite</string>
+</resources>

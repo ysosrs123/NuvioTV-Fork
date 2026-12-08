@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_titles_as_text">Başlıklar metin olarak</string>
+    <string name="layout_titles_as_text_sub">Ana sayfada, ayrıntı sayfalarında, Scout\'ta ve oynatıcıda başlıkları logoları yerine düz metin olarak göster.</string>
+    <string name="layout_title_text_size">Başlık boyutu</string>
+    <string name="layout_title_text_size_sub">Metin olarak gösterilen başlıkların ne kadar büyük olduğu.</string>
+    <string name="layout_title_text_size_standard">Standart</string>
+    <string name="layout_title_text_size_large">Büyük</string>
+    <string name="layout_title_text_size_extra_large">Çok büyük</string>
+</resources>

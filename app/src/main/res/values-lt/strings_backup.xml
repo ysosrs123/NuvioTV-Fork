@@ -41,7 +41,7 @@
     <string name="backup_phone_save_instruction">Nuskaitykite telefonu tame pačiame Wi-Fi tinkle arba atidarykite adresą kompiuteryje. Tada paspauskite „Atsisiųsti“ ir laikykite failą saugioje vietoje.</string>
     <string name="backup_phone_restore_instruction">Nuskaitykite telefonu tame pačiame Wi-Fi tinkle arba atidarykite adresą kompiuteryje. Tada pasirinkite kopijos failą. Jam atkeliavus, „Arc“ tęs čia.</string>
     <string name="backup_choose_title">Pasirinkite kopiją</string>
-    <string name="backup_choose_none">„Arc“ šiame įrenginyje nemato jokių kopijų. Įdiegę iš naujo, atsiųskite kopiją iš telefono.</string>
+    <string name="backup_choose_none">„Arc“ mato tik kopijas, kurias šiame įrenginyje išsaugojo ši įdiegtis. Iš kito įrenginio nukopijuotas arba prieš įdiegiant iš naujo išsaugotas failas gali būti nerodomas. Atsiųskite jį iš telefono arba kompiuterio.</string>
     <string name="backup_restore_title">Ką atkurti</string>
     <string name="backup_restore_from">Kopijos data: %1$s. Sukurta įrenginyje: %2$s</string>
     <string name="backup_restore_note">Atkūrimas pakeis šiuos nustatymus šiame įrenginyje, tada „Arc“ pasileis iš naujo. Kai esate prisijungę, jūsų „Nuvio“ paskyra tada nusiųs sinchronizuotus nustatymus į kitus jūsų įrenginius.</string>
@@ -81,4 +81,5 @@
     <string name="backup_web_sent">Išsiųsta. Tęskite televizoriuje.</string>
     <string name="backup_web_not_backup">Šis failas nėra „Arc“ kopija.</string>
     <string name="backup_web_failed">Failo išsiųsti nepavyko. Bandykite dar kartą.</string>
+    <string name="backup_trakt_sign_in_again">„Trakt“ prisijungimas lieka įrenginyje, kuriame sukurta ši atsarginė kopija. Prisijunkite prie „Trakt“ čia: Nustatymai > Stebėjimas.</string>
 </resources>

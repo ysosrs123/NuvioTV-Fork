@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_titles_as_text">כותרות כטקסט</string>
+    <string name="layout_titles_as_text_sub">הצגת הכותרות כטקסט רגיל במקום הלוגו שלהן במסך הבית, בדפי הפרטים, ב-Scout ובנגן.</string>
+    <string name="layout_title_text_size">גודל הכותרת</string>
+    <string name="layout_title_text_size_sub">כמה גדולות הכותרות שמוצגות כטקסט.</string>
+    <string name="layout_title_text_size_standard">רגיל</string>
+    <string name="layout_title_text_size_large">גדול</string>
+    <string name="layout_title_text_size_extra_large">גדול מאוד</string>
+</resources>

@@ -294,11 +294,14 @@
     <string name="sub_secondary_lang">Drugi preferowany język</string>
     <string name="sub_use_forced_subtitles">Używaj wymuszonych napisów</string>
     <string name="sub_use_forced_subtitles_desc">Preferuj wymuszone napisy, gdy dźwięk pasuje do języka napisów; jeśli są niedostępne, nie wybieraj niczego</string>
+    <string name="sub_prefer_sdh">Preferuj napisy SDH</string>
+    <string name="sub_prefer_sdh_desc">Przy wyborze pełnych napisów wybieraj SDH (opisy dźwięków i imiona mówców) zamiast standardowych w tym samym języku</string>
     <string name="sub_show_only_preferred_languages">Pokaż tylko preferowane języki</string>
     <string name="sub_show_only_preferred_languages_desc">Ukryj wszystkie inne języki napisów na liście wyboru</string>
     <string name="sub_show_only_preferred_languages_needs_language">Najpierw wybierz preferowany lub drugi język napisów</string>
     <string name="sub_strip_sdh">Usuń napisy SDH</string>
     <string name="sub_strip_sdh_desc">Ukryj opisy dźwięków i etykiety mówców z napisów tekstowych</string>
+    <string name="sub_strip_sdh_ignored_by_prefer_sdh">Ignorowane, gdy włączone jest Preferuj napisy SDH</string>
     <string name="sub_organization">Organizacja napisów</string>
     <string name="sub_size">Rozmiar</string>
     <string name="sub_vertical_offset">Przesunięcie pionowe</string>
@@ -2687,8 +2690,6 @@
 
     <string name="audio_dv5_to_dv81_title">Konwertuj DV5 na DV8.1</string>
     <string name="audio_dv5_to_dv81_sub">Przepisuje metadane Profile 5 jako Profile 8.1. Tylko dla urządzeń bez natywnego dekodera DV5. Kolory mogą być błędne.</string>
-    <string name="audio_dv7_preserve_mapping_title">Zachowaj mapowanie DV (DV7 na DV8.1)</string>
-    <string name="audio_dv7_preserve_mapping_sub">Prosi libdovi o zachowanie mapowania, ale w tej wersji nie może, więc odtwarzanie używa standardowej konwersji 8.1 i mapowanie nie jest zachowane.</string>
     <string name="audio_dv_title">DV7 - Fallback HEVC</string>
     <string name="audio_dv_sub">Mapuj Dolby Vision Profile 7 na standardowy HEVC dla urządzeń bez sprzętowej obsługi DV</string>
     <string name="video_section">Wideo</string>
@@ -2709,7 +2710,9 @@
     <string name="debrid_stream_languages_preferred">Preferowane języki</string>
     <string name="debrid_stream_languages_required">Wymagane języki</string>
     <string name="debrid_stream_per_quality_limit_title">Limit na jakość</string>
+    <string name="debrid_stream_per_resolution_quality_limit_title">Limit na rozdzielczość i jakość</string>
     <string name="debrid_stream_per_quality_limit_subtitle">Ogranicz powtarzające się wyniki BluRay, WEB-DL, REMUX po sortowaniu.</string>
+    <string name="debrid_stream_per_resolution_quality_limit_subtitle">Ogranicz powtarzające się wyniki dla każdej pary rozdzielczość i jakość (na przykład 4K REMUX lub 1080p WEB-DL) po sortowaniu.</string>
     <string name="debrid_stream_per_resolution_limit_title">Limit na rozdzielczość</string>
     <string name="debrid_stream_per_resolution_limit_subtitle">Ogranicz powtarzające się wyniki 2160p, 1080p, 720p po sortowaniu.</string>
     <string name="debrid_stream_qualities_excluded">Wykluczone jakości</string>
@@ -2894,7 +2897,7 @@
     <string name="playback_cache_vod_size_sub">Maksymalne użycie dysku dla progresywnego cache VOD (usuwanie LRU).</string>
     <string name="playback_cache_auto_size">Automatyczny rozmiar</string>
     <string name="playback_cache_auto_size_sub">Gdy włączony, rozmiar cache jest obliczany z wolnego miejsca na dysku. Wyłącz, aby wybrać rozmiar ręcznie.</string>
-    <string name="playback_cache_info_auto">Tryb automatyczny celuje w ok. 10%% wolnego miejsca.</string>
+    <string name="playback_cache_info_auto">Tryb automatyczny celuje w ok. 20% wolnego miejsca.</string>
     <string name="playback_cache_info_free_disk">Wolne miejsce na dysku: %1$s.</string>
     <string name="playback_cache_info_manual_headroom">Tryb ręczny zachowuje ok. %1$dMB zapasu.</string>
     <string name="playback_cache_info_range">Zakres: %1$d–%2$d MB.</string>
@@ -2911,6 +2914,7 @@
     <string name="web_debrid_template_fields">Pola szablonu</string>
     <string name="web_debrid_stream_rules">Reguły strumieni</string>
     <string name="web_debrid_per_quality">Według jakości</string>
+    <string name="web_debrid_per_resolution_quality">Według rozdzielczości i jakości</string>
     <string name="web_debrid_per_resolution">Według rozdzielczości</string>
     <string name="web_debrid_min_size_gb">Min. rozmiar GB</string>
     <string name="web_debrid_max_size_gb">Maks. rozmiar GB</string>
@@ -4287,7 +4291,7 @@
     <string name="party_avatar_set_thumbs">Kciuki</string>
     <string name="party_invite_leaves_current">Dołączenie oznacza opuszczenie obecnego seansu.</string>
     <string name="layout_episode_synopsis_under_row">Opis odcinka pod wierszem</string>
-    <string name="layout_episode_synopsis_under_row_sub">Pokaż opis zaznaczonego odcinka pod wierszem odcinków w stylu Nuvio V2.</string>
+    <string name="layout_episode_synopsis_under_row_sub">Pokaż opis zaznaczonego odcinka pod wierszem odcinków w stylu Arc.</string>
     <string name="detail_episode_synopsis_none">Ten odcinek nie ma jeszcze opisu.</string>
     <string name="player_track_role_commentary">Komentarz</string>
     <string name="player_track_role_audio_description">Audiodeskrypcja</string>
@@ -4544,6 +4548,7 @@
     <string name="format_check_route_no_dv">Odtworzono bez dekodera Dolby Vision.</string>
     <string name="format_check_note_closed_app">Ostatnim razem aplikacja zamknęła się podczas tego klipu, więc go pominięto.</string>
     <string name="format_check_dv_clip_not_judged">Nie udało się tego ocenić na tym urządzeniu. Spróbuj zamiast tego filmu w Dolby Vision.</string>
+    <string name="format_check_av1_low_memory">To urządzenie ma za mało pamięci, by zdekodować go programowo, więc go pominięto.</string>
     <string name="format_check_note_tunneling">Tunelowane odtwarzanie jest włączone.</string>
     <string name="format_check_note_main_player">Wybrany przez ciebie odtwarzacz to MPV, więc ten test użył głównego odtwarzacza.</string>
     <string name="format_check_note_audio_off">Ten format jest wyłączony w ustawieniach dźwięku.</string>
@@ -4685,7 +4690,7 @@
     <string name="report_exit_item">Co zgłosił Android</string>
     <string name="report_exit_item_hint">Dlaczego Arc się zamknął i kiedy</string>
     <string name="report_exit_trace">Ślad systemowy</string>
-    <string name="report_exit_trace_hint">Gdzie Arc się zatrzymał, oczyszczony w ten sam sposób</string>
+    <string name="report_exit_trace_hint">Gdzie Arc się zatrzymał i ostatnie wiersze dziennika Arc tuż przedtem, które mogą wskazywać, co było odtwarzane. Oczyszczone w ten sam sposób.</string>
     <string name="report_exit_none">Nie znaleziono niedawnego nieoczekiwanego zamknięcia.</string>
     <string name="report_exit_cannot_tell">Android na tym urządzeniu nie mówi Arc, dlaczego się zamknął.</string>
     <string name="report_exit_prompt_title">Pytaj po nieoczekiwanym zamknięciu</string>
@@ -4771,8 +4776,10 @@
     <string name="display_mode_measured">Zmierzone</string>
     <string name="display_mode_measured_off">Ekran działa w %1$s Hz, a nie w %2$s Hz</string>
     <string name="qms_hint_title">Telewizor nie utrzymuje częstotliwości klatek filmu</string>
-    <string name="qms_hint_fix">Najlepsze rozwiązanie: wyłącz QMS w telewizorze</string>
-    <string name="qms_hint_fix_hint">W ustawieniach samego telewizora dla tego wejścia HDMI. Arc nie może tego zmienić.</string>
+    <string name="qms_hint_way_tv">Najpłynniej: wyłącz QMS w telewizorze</string>
+    <string name="qms_hint_way_tv_hint">W ustawieniach samego telewizora dla tego wejścia HDMI. Na początku filmu ekran na chwilę robi się czarny. Arc nie może tego zmienić.</string>
+    <string name="qms_hint_way_film">Bez czarnego ekranu: dopasowanie odświeżania wyłączone plus ustawienie telewizora dla filmów</string>
+    <string name="qms_hint_way_film_hint">Przystawka zostaje przy 60 Hz, a telewizor sam usuwa szarpanie: Real Cinema w LG (tylko z wyłączonym QMS), CineMotion w Sony, Judder Reduction ustawione nisko w telewizorach Samsung, TCL i Hisense. Jeśli przystawka ma własne ustawienie częstotliwości klatek, wyłącz je też.</string>
     <string name="qms_hint_off">Wyłącz dopasowanie odświeżania</string>
     <string name="qms_hint_keep">Zostaw bez zmian</string>
     <string name="sub_prefer_addon_subtitles">Najpierw napisy z dodatków</string>
@@ -4786,12 +4793,13 @@
     <string name="playback_afr_settle_delay_seconds">%1$d s</string>
     <string name="playback_afr_allow_low_rates">Zezwalaj na 25 i 30 Hz</string>
     <string name="playback_afr_allow_low_rates_sub">Odtwarza wideo 25 i 30 kl./s przy 25 i 30 Hz zamiast 50 i 60 Hz, jeśli telewizor je obsługuje.</string>
+    <string name="playback_afr_other_sizes">W razie potrzeby inna rozdzielczość</string>
+    <string name="playback_afr_other_sizes_sub">Jeśli telewizor nie ma pasującej częstotliwości w tej rozdzielczości, Arc może przełączyć się na taką, która ją ma, np. 4K przy 24 Hz. Nigdy poniżej wideo. Zwykła rozdzielczość wraca po zatrzymaniu.</string>
     <string name="qms_hint_body_v2">Arc poprosił o %1$s Hz, ale ekran działa z częstotliwością %2$s Hz. %3$s</string>
     <string name="qms_hint_body_qms_v2">Arc poprosił o %1$s Hz. Telewizor zmienił częstotliwość bez pełnego przełączenia (QMS) i działa z %2$s Hz. %3$s</string>
     <string name="qms_hint_effect_repeat">Możesz zauważyć powtórzoną klatkę mniej więcej co %1$d s.</string>
     <string name="qms_hint_effect_judder">Widać to jako równomierne szarpanie.</string>
     <string name="qms_hint_mode_tip">Niektóre przystawki i amplitunery mają ustawienie dokładnych częstotliwości filmowych (23,976 Hz), często nazywanych ułamkowymi. Arc nie może go zmienić.</string>
-    <string name="qms_hint_off_hint_qms">Arc przestaje wtedy prosić o częstotliwość filmu. Telewizor nadal może sam zmieniać częstotliwość.</string>
     <string name="qms_hint_ok">OK</string>
     <string name="about_update_optimize_install_title">Optymalizuj aktualizacje podczas instalacji</string>
     <string name="about_update_optimize_install_subtitle">Szybsze pierwsze uruchomienie po aktualizacji, ale aplikacja zamyka się na około minutę podczas instalacji. Wyłącz, aby zamiast tego użyć ekranu instalatora Androida</string>

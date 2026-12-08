@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_stats_corner">מיקום חלונית הנתונים</string>
+    <string name="playback_stats_corner_sub">באיזו פינה של המסך מוצגת חלונית נתוני ההפעלה.</string>
+    <string name="playback_stats_corner_top_right">למעלה מימין</string>
+    <string name="playback_stats_corner_top_left">למעלה משמאל</string>
+    <string name="playback_stats_corner_bottom_right">למטה מימין</string>
+    <string name="playback_stats_corner_bottom_left">למטה משמאל</string>
+    <string name="playback_stats_corner_across_top">לרוחב החלק העליון</string>
+</resources>

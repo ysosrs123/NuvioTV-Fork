@@ -204,6 +204,8 @@
     <string name="plex_home_user_description">Напредак, ознаке одгледаног и Наставак гледања прате овог корисника.</string>
     <string name="plex_home_rows">Редови Plex Почетне</string>
     <string name="plex_home_rows_description">Прикажи редове Plex Почетне са овог сервера (Недавно додато и друго) на Почетној апликације Nuvio Arc.</string>
+    <string name="server_home_rows">Редови %1$s Почетне</string>
+    <string name="server_home_rows_description">Прикажи редове %1$s Почетне са овог сервера (Недавно додато и друго) на Почетној апликације Nuvio Arc.</string>
     <string name="plex_remote_pass_needed">Plex ово не пушта ван куће. У апликацијама као што је Nuvio Arc за то је потребан Plex Pass на серверу или Remote Watch Pass за вас. Код куће се пушта бесплатно.</string>
     <string name="server_library_sort_title">Од А до Ш</string>
     <string name="server_library_sort_released">Најновија издања</string>

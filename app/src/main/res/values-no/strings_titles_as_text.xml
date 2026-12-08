@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_titles_as_text">Titler som tekst</string>
+    <string name="layout_titles_as_text_sub">Vis titler som vanlig tekst i stedet for logoen deres på Hjem, detaljsider, Scout og i avspilleren.</string>
+    <string name="layout_title_text_size">Tittelstørrelse</string>
+    <string name="layout_title_text_size_sub">Hvor store titler vist som tekst er.</string>
+    <string name="layout_title_text_size_standard">Standard</string>
+    <string name="layout_title_text_size_large">Stor</string>
+    <string name="layout_title_text_size_extra_large">Ekstra stor</string>
+</resources>

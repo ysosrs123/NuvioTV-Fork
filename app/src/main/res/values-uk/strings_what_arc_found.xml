@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_check_open_video">Відкрити налаштування відео</string>
+    <string name="report_found_torrent_title">У цього торента майже немає сідів</string>
+    <string name="report_found_torrent_none">Повний файл ніхто не роздає, тому він надходить надто повільно для плавного відтворення. Справа в торенті, а не в Arc. Спробуйте джерело з більшою кількістю сідів або джерело Debrid.</string>
+    <string name="report_found_torrent_one">Цей файл роздає лише одна людина, тому він надходить надто повільно для плавного відтворення. Справа в торенті, а не в Arc. Спробуйте джерело з більшою кількістю сідів або джерело Debrid.</string>
+    <string name="report_found_torrent_two">Цей файл роздають лише двоє людей, тому він надходить надто повільно для плавного відтворення. Справа в торенті, а не в Arc. Спробуйте джерело з більшою кількістю сідів або джерело Debrid.</string>
+    <string name="report_found_rate_title">Ваш екран не має частоти, що підходить для цього фільму</string>
+    <string name="report_found_rate_res">Частота кадрів цього фільму %1$s к/с, але ваш екран за цієї роздільної здатності пропонує лише %2$s Гц, тому рух смикається %3$s. Увімкніть «Відповідність роздільної здатності» в Arc або виберіть %4$s у налаштуваннях екрана самої приставки.</string>
+    <string name="report_found_rate_box">Частота кадрів цього фільму %1$s к/с, але ваш екран за цієї роздільної здатності пропонує лише %2$s Гц, тому рух смикається %3$s. Виберіть %4$s у налаштуваннях екрана самої приставки, якщо вона там є.</string>
+    <string name="report_found_judder_once">приблизно раз на секунду</string>
+    <string name="report_found_judder_twice">приблизно двічі на секунду</string>
+    <string name="report_found_judder_often">кілька разів на секунду</string>
+    <string name="report_found_rate_hz">%1$s Гц</string>
+    <string name="report_found_rate_either">%1$s Гц або %2$s Гц</string>
+    <string name="report_found_rate_mode">%1$s при %2$s Гц</string>
+    <string name="report_found_rate_no_other">інших частот за цієї роздільної здатності немає</string>
+    <string name="report_found_memory_title">На приставці закінчилася пам\'ять</string>
+    <string name="report_found_memory">Android закрив Arc, бо приставці бракувало пам\'яті. Сам Arc використовував звичайний обсяг. Перезавантажте приставку, щоб звільнити пам\'ять, і закрийте застосунки, що працюють у фоні. Версії фільму в 1080p потрібно менше пам\'яті, ніж великій версії в 4K.</string>
+    <string name="report_found_memory_facts">Arc %1$d МБ · приставка %2$d ГБ · вільно %3$d МБ</string>
+    <string name="report_found_firmware_title">Збій у програмі самої приставки</string>
+    <string name="report_found_firmware_test">Arc закрився через помилку в прошивці приставки (у частині під назвою %1$s), а не в Arc. Це стається на тестовій прошивці Ugoos. Якщо FEL увімкнено, спробуйте вимкнути його в налаштуваннях приставки або дочекайтеся оновлення прошивки від Ugoos.</string>
+    <string name="report_found_firmware">Arc закрився через помилку в прошивці приставки (у частині під назвою %1$s), а не в Arc. Це стається на прошивці Ugoos. Якщо FEL увімкнено, спробуйте вимкнути його в налаштуваннях приставки або дочекайтеся оновлення прошивки від Ugoos.</string>
+    <string name="report_found_firmware_test_label">тестова прошивка</string>
+</resources>

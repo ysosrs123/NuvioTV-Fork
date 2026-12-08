@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_stats_corner">Posición del panel de estadísticas</string>
+    <string name="playback_stats_corner_sub">En qué esquina de la pantalla aparece el panel de estadísticas de reproducción.</string>
+    <string name="playback_stats_corner_top_right">Arriba a la derecha</string>
+    <string name="playback_stats_corner_top_left">Arriba a la izquierda</string>
+    <string name="playback_stats_corner_bottom_right">Abajo a la derecha</string>
+    <string name="playback_stats_corner_bottom_left">Abajo a la izquierda</string>
+    <string name="playback_stats_corner_across_top">A lo ancho arriba</string>
+</resources>

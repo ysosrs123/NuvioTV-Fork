@@ -11,4 +11,9 @@
     <string name="v2_scale_automatic">Аутоматски</string>
     <string name="v2_scale_manual">Ручно</string>
     <string name="v2_scale_fine_tune">Фино подешавање величине</string>
+    <string name="v2_obsidian_texture_title">Текстура камена</string>
+    <string name="v2_obsidian_texture_subtitle">Благе камене шаре у црном стаклу</string>
+    <string name="v2_cut_edges_title">Брушене ивице</string>
+    <string name="v2_cut_edges_subtitle">Танка осветљена ивица на менијима и искачућим прозорима</string>
+    <string name="original_obsidian_subtitle">Искачући прозори од црног стакла са танком брушеном ивицом</string>
 </resources>

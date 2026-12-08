@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_titles_as_text">Titels als tekst</string>
+    <string name="layout_titles_as_text_sub">Toon titels als gewone tekst in plaats van hun logo op Home, detailpagina\'s, Scout en in de speler.</string>
+    <string name="layout_title_text_size">Titelgrootte</string>
+    <string name="layout_title_text_size_sub">Hoe groot titels als tekst worden getoond.</string>
+    <string name="layout_title_text_size_standard">Standaard</string>
+    <string name="layout_title_text_size_large">Groot</string>
+    <string name="layout_title_text_size_extra_large">Extra groot</string>
+</resources>

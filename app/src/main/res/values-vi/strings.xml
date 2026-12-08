@@ -902,8 +902,6 @@
     <string name="audio_zero_dovi_l5_sub">Đặt độ lệch vùng hiển thị của Dolby Vision L5 về 0 khi phát lại. Khắc phục hiện tượng xuất hiện các dải tối hơn hoặc mờ đục dọc viền đen trên tệp có siêu dữ liệu L5 bị lỗi.</string>
     <string name="audio_strip_hdr10plus_title">Loại bỏ siêu dữ liệu HDR10+</string>
     <string name="audio_strip_hdr10plus_sub">Loại bỏ siêu dữ liệu động HDR10+ khỏi các luồng. Khi Chuyển đổi sang DV8.1 được bật, việc loại bỏ sẽ được thực hiện sau khi chuyển đổi.</string>
-    <string name="audio_dv7_preserve_mapping_title">Giữ nguyên dữ liệu ánh xạ DV (DV7 sang DV8.1)</string>
-    <string name="audio_dv7_preserve_mapping_sub">Yêu cầu libdovi giữ lại ánh xạ, nhưng bản dựng này không làm được, nên phát lại dùng chuyển đổi 8.1 tiêu chuẩn và ánh xạ không được giữ.</string>
     <string name="dv7_libdovi_mode_caption" translatable="false">Conversion mode (auto-selected, do not change unless instructed). Pick one to force it; None uses auto. Active only when DV7 Handling is Convert to DV8.1.</string>
     <string name="dv7_libdovi_mode_row_title" translatable="false">Conversion mode</string>
     <string name="dv7_libdovi_mode_none_title" translatable="false">None</string>
@@ -944,11 +942,14 @@
     <string name="sub_secondary_lang">Ngôn ngữ ưu tiên thứ hai</string>
     <string name="sub_use_forced_subtitles">Sử dụng phụ đề bắt buộc</string>
     <string name="sub_use_forced_subtitles_desc">Ưu tiên phụ đề bắt buộc khi âm thanh khớp với ngôn ngữ phụ đề; nếu không có sẵn, không chọn gì</string>
+    <string name="sub_prefer_sdh">Ưu tiên phụ đề SDH</string>
+    <string name="sub_prefer_sdh_desc">Khi chọn một bản phụ đề đầy đủ, ưu tiên SDH (mô tả âm thanh và tên người nói) hơn bản thường cùng ngôn ngữ</string>
     <string name="sub_show_only_preferred_languages">Chỉ hiển thị ngôn ngữ ưu tiên</string>
     <string name="sub_show_only_preferred_languages_desc">Ẩn tất cả ngôn ngữ phụ đề khác khỏi danh sách chọn</string>
     <string name="sub_show_only_preferred_languages_needs_language">Chọn ngôn ngữ phụ đề ưu tiên hoặc thứ hai trước</string>
     <string name="sub_strip_sdh">Loại bỏ chú thích phụ đề</string>
     <string name="sub_strip_sdh_desc">Ẩn các mô tả âm thanh và nhãn người nói khỏi văn bản phụ đề.</string>
+    <string name="sub_strip_sdh_ignored_by_prefer_sdh">Bị bỏ qua khi Ưu tiên phụ đề SDH đang bật</string>
     <string name="sub_organization">Sắp xếp phụ đề</string>
     <string name="sub_size">Cỡ chữ</string>
     <string name="sub_vertical_offset">Độ lệch dọc</string>
@@ -1460,7 +1461,9 @@
     <string name="debrid_stream_per_resolution_limit_title">Giới hạn theo độ phân giải</string>
     <string name="debrid_stream_per_resolution_limit_subtitle">Giới hạn số kết quả 2160p, 1080p và 720p trùng nhau sau khi sắp xếp.</string>
     <string name="debrid_stream_per_quality_limit_title">Giới hạn theo chất lượng</string>
+    <string name="debrid_stream_per_resolution_quality_limit_title">Giới hạn theo độ phân giải và chất lượng</string>
     <string name="debrid_stream_per_quality_limit_subtitle">Giới hạn số kết quả trùng nhau theo nguồn BluRay, WEB-DL và REMUX sau khi sắp xếp</string>
+    <string name="debrid_stream_per_resolution_quality_limit_subtitle">Giới hạn số kết quả trùng nhau cho mỗi cặp độ phân giải và chất lượng (ví dụ 4K REMUX hoặc 1080p WEB-DL) sau khi sắp xếp</string>
     <string name="debrid_stream_size_range_title">Khoảng dung lượng</string>
     <string name="debrid_stream_size_range_subtitle">Lọc các luồng theo dung lượng tệp.</string>
     <string name="debrid_stream_resolutions_preferred">Độ phân giải ưu tiên</string>
@@ -3316,6 +3319,7 @@
     <string name="web_debrid_stream_rules">Quy tắc luồng</string>
     <string name="web_debrid_per_resolution">Theo độ phân giải</string>
     <string name="web_debrid_per_quality">Theo chất lượng</string>
+    <string name="web_debrid_per_resolution_quality">Theo độ phân giải và chất lượng</string>
     <string name="web_debrid_min_size_gb">Dung lượng tối thiểu (GB)</string>
     <string name="web_debrid_max_size_gb">Dung lượng tối đa (GB)</string>
     <string name="web_debrid_restore_default">Khôi phục mặc định</string>
@@ -3377,7 +3381,7 @@
     <string name="playback_cache_vod_size">Dung lượng bộ nhớ đệm VOD</string>
     <string name="playback_cache_vod_size_sub">Dung lượng đĩa tối đa dành cho bộ nhớ đệm VOD lũy tiến (các mục ít được sử dụng gần đây sẽ bị xóa trước).</string>
     <string name="playback_cache_info_range">Phạm vi: %1$d-%2$d MB.</string>
-    <string name="playback_cache_info_auto">Chế độ tự động sử dụng khoảng 10% dung lượng trống.</string>
+    <string name="playback_cache_info_auto">Chế độ tự động sử dụng khoảng 20% dung lượng trống.</string>
     <string name="playback_cache_info_manual_headroom">Chế độ thủ công giữ lại khoảng %1$d MB dung lượng dự phòng.</string>
     <string name="playback_cache_info_free_disk">Dung lượng đĩa trống: %1$s.</string>
     <string name="playback_cache_info_restart">Giới hạn bộ nhớ đệm mới sẽ có hiệu lực sau khi khởi động lại ứng dụng khi chuyển đổi giữa các chế độ hoặc dung lượng</string>
@@ -4234,7 +4238,7 @@
     <string name="party_avatar_set_thumbs">Ngón cái</string>
     <string name="party_invite_leaves_current">Tham gia sẽ rời khỏi phòng bạn đang ở.</string>
     <string name="layout_episode_synopsis_under_row">Tóm tắt tập phim dưới hàng</string>
-    <string name="layout_episode_synopsis_under_row_sub">Hiển thị tóm tắt của tập phim đang chọn dưới hàng tập phim trong giao diện Nuvio V2.</string>
+    <string name="layout_episode_synopsis_under_row_sub">Hiển thị tóm tắt của tập phim đang chọn dưới hàng tập phim trong giao diện Arc.</string>
     <string name="detail_episode_synopsis_none">Tập phim này chưa có tóm tắt.</string>
     <string name="player_track_role_commentary">Bình luận</string>
     <string name="player_track_role_audio_description">Mô tả âm thanh</string>
@@ -4486,6 +4490,7 @@
     <string name="format_check_route_no_dv">Đã phát mà không dùng bộ giải mã Dolby Vision.</string>
     <string name="format_check_note_closed_app">Lần trước ứng dụng đã đóng trong khi phát clip này nên clip đã được bỏ qua.</string>
     <string name="format_check_dv_clip_not_judged">Không thể đánh giá trên thiết bị này. Hãy thử một phim Dolby Vision.</string>
+    <string name="format_check_av1_low_memory">Thiết bị này không đủ bộ nhớ để giải mã bằng phần mềm nên clip đã được bỏ qua.</string>
     <string name="format_check_note_tunneling">Phát trực tiếp qua phần cứng đang bật.</string>
     <string name="format_check_note_main_player">Trình phát bạn chọn là MPV, nên lần kiểm tra này đã dùng trình phát chính.</string>
     <string name="format_check_note_audio_off">Định dạng này đang tắt trong cài đặt âm thanh của bạn.</string>
@@ -4621,7 +4626,7 @@
     <string name="report_exit_item">Điều Android đã báo</string>
     <string name="report_exit_item_hint">Vì sao và khi nào Arc đóng</string>
     <string name="report_exit_trace">Dấu vết hệ thống</string>
-    <string name="report_exit_trace_hint">Nơi Arc dừng lại, được làm sạch tương tự</string>
+    <string name="report_exit_trace_hint">Nơi Arc dừng lại và các dòng nhật ký cuối cùng của Arc ngay trước đó, có thể ghi tên nội dung đang phát. Được làm sạch theo cùng cách.</string>
     <string name="report_exit_none">Không tìm thấy lần đóng bất ngờ nào gần đây.</string>
     <string name="report_exit_cannot_tell">Android trên thiết bị này không cho Arc biết vì sao nó đã đóng.</string>
     <string name="report_exit_prompt_title">Hỏi sau khi đóng bất ngờ</string>
@@ -4695,8 +4700,10 @@
     <string name="display_mode_measured">Đo được</string>
     <string name="display_mode_measured_off">Màn hình chạy ở %1$s Hz, không phải %2$s Hz</string>
     <string name="qms_hint_title">TV của bạn không giữ tốc độ khung hình của phim</string>
-    <string name="qms_hint_fix">Cách tốt nhất: tắt QMS trên TV</string>
-    <string name="qms_hint_fix_hint">Trong cài đặt riêng của TV cho cổng HDMI này. Arc không thể thay đổi.</string>
+    <string name="qms_hint_way_tv">Mượt nhất: tắt QMS trên TV</string>
+    <string name="qms_hint_way_tv_hint">Trong cài đặt riêng của TV cho cổng HDMI này. Màn hình tối đi một lát khi phim bắt đầu. Arc không thể thay đổi.</string>
+    <string name="qms_hint_way_film">Không tối màn hình: tắt khớp tốc độ khung hình, kèm cài đặt cho phim của TV</string>
+    <string name="qms_hint_way_film_hint">Đầu phát giữ ở 60 Hz và TV tự khử giật: Real Cinema trên LG (chỉ khi tắt QMS), CineMotion trên Sony, Judder Reduction mức thấp trên Samsung, TCL và Hisense. Nếu đầu phát của bạn có cài đặt tốc độ khung hình riêng, hãy tắt cả cài đặt đó.</string>
     <string name="qms_hint_off">Tắt khớp tốc độ khung hình</string>
     <string name="qms_hint_keep">Giữ nguyên</string>
     <string name="sub_prefer_addon_subtitles">Ưu tiên phụ đề từ tiện ích</string>
@@ -4710,12 +4717,13 @@
     <string name="playback_afr_settle_delay_seconds">%1$d giây</string>
     <string name="playback_afr_allow_low_rates">Cho phép 25 và 30 Hz</string>
     <string name="playback_afr_allow_low_rates_sub">Phát video 25 và 30 fps ở 25 và 30 Hz thay vì 50 và 60 Hz, nếu TV hỗ trợ.</string>
+    <string name="playback_afr_other_sizes">Dùng độ phân giải khác khi cần</string>
+    <string name="playback_afr_other_sizes_sub">Nếu TV không có tần số phù hợp ở độ phân giải này, Arc có thể chuyển sang độ phân giải có tần số đó, ví dụ 4K ở 24 Hz. Không bao giờ thấp hơn video. Độ phân giải thường dùng sẽ trở lại khi bạn dừng.</string>
     <string name="qms_hint_body_v2">Arc đã yêu cầu %1$s Hz, nhưng màn hình của bạn đang chạy ở %2$s Hz. %3$s</string>
     <string name="qms_hint_body_qms_v2">Arc đã yêu cầu %1$s Hz. TV của bạn đổi tần số mà không chuyển hoàn toàn (QMS) và đang chạy ở %2$s Hz. %3$s</string>
     <string name="qms_hint_effect_repeat">Bạn có thể thấy một khung hình lặp lại khoảng mỗi %1$d giây.</string>
     <string name="qms_hint_effect_judder">Điều đó hiện ra như hiện tượng giật đều đặn.</string>
     <string name="qms_hint_mode_tip">Một số đầu phát và bộ thu có cài đặt cho tần số phim chính xác (23,976 Hz), thường gọi là tần số phân số. Arc không thể thay đổi cài đặt đó.</string>
-    <string name="qms_hint_off_hint_qms">Khi đó Arc ngừng yêu cầu tần số của phim. TV của bạn vẫn có thể tự đổi tần số.</string>
     <string name="qms_hint_ok">OK</string>
     <string name="subtitle_style_ass_size">Cỡ phụ đề có định dạng</string>
     <string name="subtitle_style_ass_size_sub">Phụ đề ASS/SSA, loại tự đặt phông chữ và màu sắc riêng</string>

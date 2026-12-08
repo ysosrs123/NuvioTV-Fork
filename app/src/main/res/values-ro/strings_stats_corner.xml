@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_stats_corner">Poziția panoului de statistici</string>
+    <string name="playback_stats_corner_sub">În ce colț al ecranului apare panoul cu statistici de redare.</string>
+    <string name="playback_stats_corner_top_right">Sus dreapta</string>
+    <string name="playback_stats_corner_top_left">Sus stânga</string>
+    <string name="playback_stats_corner_bottom_right">Jos dreapta</string>
+    <string name="playback_stats_corner_bottom_left">Jos stânga</string>
+    <string name="playback_stats_corner_across_top">Sus, pe toată lățimea</string>
+</resources>

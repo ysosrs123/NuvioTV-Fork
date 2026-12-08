@@ -24,7 +24,7 @@
     <string name="scout_row_mixes_sub">Tvoji shranjeni miksi in praznični miks v sezoni</string>
     <string name="scout_ratings_enabled">Ocenjevanje naslovov</string>
     <string name="scout_ratings_enabled_sub">Prikaže gumb Oceni, palce v meniju dolgega pritiska in vprašanje po filmu</string>
-    <string name="scout_ratings_off_note">Skrije gumb Oceni, palce v meniju in vprašanje po filmu. Vaše ocene še vedno štejejo.</string>
+    <string name="scout_ratings_off_note">Skrije gumb Oceni s palci, palce v meniju in vprašanje po filmu. Vaše ocene še vedno štejejo.</string>
     <string name="scout_ask_enabled">Vprašanje, kako je bilo, po filmu</string>
     <string name="scout_ask_enabled_sub">Ni zame, všeč mi je ali obožujem ob izhodu iz predvajalnika</string>
     <string name="scout_send_ratings">Pošlji moje ocene storitvam za sledenje</string>

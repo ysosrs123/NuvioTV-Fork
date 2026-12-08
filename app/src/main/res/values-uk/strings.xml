@@ -641,8 +641,6 @@
     <string name="dv7_mode_strip_dv_desc">Видаляє шар Dolby Vision RPU з усіх потоків.</string>
     <string name="audio_dv5_to_dv81_title">Конвертувати DV5 в DV8.1</string>
     <string name="audio_dv5_to_dv81_sub">Переписує метадані Profile 5 як Profile 8.1. Лише для пристроїв без нативного декодера DV5. Кольори можуть бути неправильними.</string>
-    <string name="audio_dv7_preserve_mapping_title">Зберігати маппінг DV (DV7 в DV8.1)</string>
-    <string name="audio_dv7_preserve_mapping_sub">Просить libdovi зберегти маппінг, але в цій збірці вона не може, тому відтворення використовує стандартне перетворення 8.1 і маппінг не зберігається.</string>
     <string name="dv7_libdovi_mode_caption" translatable="false">Conversion mode (auto-selected, do not change unless instructed). Pick one to force it; None uses auto. Active only when DV7 Handling is Convert to DV8.1.</string>
     <string name="dv7_libdovi_mode_row_title" translatable="false">Conversion mode</string>
     <string name="dv7_libdovi_mode_none_title" translatable="false">None</string>
@@ -681,6 +679,9 @@
     <string name="sub_secondary_lang">Друга бажана мова</string>
     <string name="sub_use_forced_subtitles">Використовувати примусові субтитри</string>
     <string name="sub_use_forced_subtitles_desc">Надавати перевагу примусовим субтитрам, коли мова аудіо збігається з мовою субтитрів; якщо вони недоступні, нічого не обирати</string>
+    <string name="sub_prefer_sdh">Надавати перевагу субтитрам SDH</string>
+    <string name="sub_prefer_sdh_desc">Під час вибору повних субтитрів надавати перевагу SDH (описи звуків та імена мовців) перед звичайними тією ж мовою</string>
+    <string name="sub_strip_sdh_ignored_by_prefer_sdh">Не діє, поки ввімкнено «Надавати перевагу субтитрам SDH»</string>
     <string name="sub_show_only_preferred_languages">Показувати тільки бажані мови</string>
     <string name="sub_show_only_preferred_languages_desc">Приховати всі інші мови субтитрів зі списку вибору</string>
     <string name="sub_organization">Сортування субтитрів</string>
@@ -1010,7 +1011,9 @@
     <string name="debrid_stream_per_resolution_limit_title">Ліміт на роздільну здатність</string>
     <string name="debrid_stream_per_resolution_limit_subtitle">Обмежити повторювані результати 2160p, 1080p, 720p після сортування.</string>
     <string name="debrid_stream_per_quality_limit_title">Ліміт на якість</string>
+    <string name="debrid_stream_per_resolution_quality_limit_title">Ліміт на роздільність і якість</string>
     <string name="debrid_stream_per_quality_limit_subtitle">Обмежити повторювані результати BluRay, WEB-DL, REMUX після сортування.</string>
+    <string name="debrid_stream_per_resolution_quality_limit_subtitle">Обмежити повторювані результати для кожної пари роздільності та якості (наприклад, 4K REMUX або 1080p WEB-DL) після сортування.</string>
     <string name="debrid_stream_size_range_title">Діапазон розмірів</string>
     <string name="debrid_stream_size_range_subtitle">Фільтрувати потоки за розміром файлу.</string>
     <string name="debrid_stream_resolutions_preferred">Бажані роздільні здатності</string>
@@ -2582,6 +2585,7 @@
     <string name="web_debrid_stream_rules">Правила потоків</string>
     <string name="web_debrid_per_resolution">За роздільною здатністю</string>
     <string name="web_debrid_per_quality">За якістю</string>
+    <string name="web_debrid_per_resolution_quality">За роздільністю та якістю</string>
     <string name="web_debrid_min_size_gb">Мін. розмір ГБ</string>
     <string name="web_debrid_max_size_gb">Макс. розмір ГБ</string>
     <string name="web_debrid_restore_default">Відновити за замовчуванням</string>
@@ -2635,7 +2639,7 @@
     <string name="playback_cache_vod_size">Розмір кешу VOD</string>
     <string name="playback_cache_vod_size_sub">Максимальне використання диску для прогресивного кешу VOD (з витісненням LRU).</string>
     <string name="playback_cache_info_range">Діапазон: %1$d–%2$d МБ.</string>
-    <string name="playback_cache_info_auto">Автоматичний режим займає приблизно 10% вільного місця.</string>
+    <string name="playback_cache_info_auto">Автоматичний режим займає приблизно 20% вільного місця.</string>
     <string name="playback_cache_info_manual_headroom">Ручний режим залишає ~%1$dМБ резерву.</string>
     <string name="playback_cache_info_free_disk">Доступно вільного місця: %1$s.</string>
     <string name="playback_cache_info_restart">Новий ліміт кешу застосовується після перезапуску застосунку при зміні режиму/розміру.</string>
@@ -3622,7 +3626,7 @@
     <string name="party_avatar_set_thumbs">Пальчики</string>
     <string name="party_invite_leaves_current">Приєднавшись, ви покинете поточну кімнату.</string>
     <string name="layout_episode_synopsis_under_row">Опис епізоду під рядком</string>
-    <string name="layout_episode_synopsis_under_row_sub">Показувати опис епізоду у фокусі під рядком епізодів у вигляді Nuvio V2.</string>
+    <string name="layout_episode_synopsis_under_row_sub">Показувати опис епізоду у фокусі під рядком епізодів у вигляді Arc.</string>
     <string name="detail_episode_synopsis_none">Для цього епізоду ще немає опису.</string>
     <string name="player_track_role_commentary">Коментар</string>
     <string name="player_track_role_audio_description">Аудіоопис</string>
@@ -3727,6 +3731,7 @@
     <string name="format_check_route_no_dv">Відтворено без декодера Dolby Vision.</string>
     <string name="format_check_note_closed_app">Минулого разу застосунок закрився під час цього ролика, тому його пропущено.</string>
     <string name="format_check_dv_clip_not_judged">На цій приставці оцінити не вдалося. Спробуйте натомість фільм у Dolby Vision.</string>
+    <string name="format_check_av1_low_memory">На цій приставці замало пам\'яті для програмного декодування, тому ролик пропущено.</string>
     <string name="format_check_note_tunneling">Тунельне відтворення увімкнено.</string>
     <string name="format_check_note_main_player">Ви вибрали плеєр MPV, тому ця перевірка використала основний плеєр.</string>
     <string name="format_check_note_audio_off">Цей формат вимкнено у ваших налаштуваннях звуку.</string>
@@ -3916,7 +3921,7 @@
     <string name="report_exit_item">Що повідомив Android</string>
     <string name="report_exit_item_hint">Чому й коли закрився Arc</string>
     <string name="report_exit_trace">Системне трасування</string>
-    <string name="report_exit_trace_hint">Де зупинився Arc, очищене так само</string>
+    <string name="report_exit_trace_hint">Де зупинився Arc і останні рядки журналу Arc безпосередньо перед цим, у яких може бути назва того, що відтворювалося. Очищено так само.</string>
     <string name="report_exit_none">Нещодавніх несподіваних закриттів не знайдено.</string>
     <string name="report_exit_cannot_tell">Android на цій приставці не повідомляє Arc, чому він закрився.</string>
     <string name="report_exit_prompt_title">Питати після несподіваного закриття</string>
@@ -4002,8 +4007,10 @@
     <string name="display_mode_measured">Виміряно</string>
     <string name="display_mode_measured_off">Екран працює на %1$s Hz, а не на %2$s Hz</string>
     <string name="qms_hint_title">Телевізор не тримає частоту кадрів фільму</string>
-    <string name="qms_hint_fix">Найкраще рішення: вимкніть QMS на телевізорі</string>
-    <string name="qms_hint_fix_hint">У налаштуваннях самого телевізора для цього входу HDMI. Arc не може це змінити.</string>
+    <string name="qms_hint_way_tv">Найплавніше: вимкніть QMS на телевізорі</string>
+    <string name="qms_hint_way_tv_hint">У налаштуваннях самого телевізора для цього входу HDMI. Коли починається фільм, екран на мить темніє. Arc не може це змінити.</string>
+    <string name="qms_hint_way_film">Без чорного екрана: авточастота кадрів вимкнена, плюс налаштування телевізора для фільмів</string>
+    <string name="qms_hint_way_film_hint">Приставка лишається на 60 Hz, а телевізор сам прибирає посмикування: Real Cinema на LG (лише з вимкненим QMS), CineMotion на Sony, Judder Reduction (низький рівень) на Samsung, TCL і Hisense. Якщо ваша приставка має власне налаштування частоти кадрів, вимкніть і його.</string>
     <string name="qms_hint_off">Вимкнути авточастоту кадрів</string>
     <string name="qms_hint_keep">Залишити як є</string>
     <string name="sub_prefer_addon_subtitles">Спершу субтитри з адонів</string>
@@ -4017,12 +4024,13 @@
     <string name="playback_afr_settle_delay_seconds">%1$d с</string>
     <string name="playback_afr_allow_low_rates">Дозволити 25 і 30 Гц</string>
     <string name="playback_afr_allow_low_rates_sub">Відтворює відео 25 і 30 кадр/с на 25 і 30 Гц замість 50 і 60 Гц, якщо телевізор їх підтримує.</string>
+    <string name="playback_afr_other_sizes">Інша роздільна здатність за потреби</string>
+    <string name="playback_afr_other_sizes_sub">Якщо телевізор не має відповідної частоти за цієї роздільної здатності, Arc може перемкнутися на ту, де вона є, наприклад 4K при 24 Гц. Ніколи не нижче за відео. Звична роздільна здатність повернеться після зупинки.</string>
     <string name="qms_hint_body_v2">Arc запросив %1$s Гц, але екран працює на %2$s Гц. %3$s</string>
     <string name="qms_hint_body_qms_v2">Arc запросив %1$s Гц. Телевізор змінив частоту без повного перемикання (QMS) і працює на %2$s Гц. %3$s</string>
     <string name="qms_hint_effect_repeat">Приблизно раз на %1$d с може бути помітний повторений кадр.</string>
     <string name="qms_hint_effect_judder">Це виглядає як рівномірне посмикування.</string>
     <string name="qms_hint_mode_tip">У деяких приставках і ресиверах є налаштування точної частоти фільмів (23,976 Гц), її часто називають дробовою. Arc не може її змінити.</string>
-    <string name="qms_hint_off_hint_qms">Тоді Arc перестане запитувати частоту фільму. Телевізор усе одно може змінювати частоту сам.</string>
     <string name="qms_hint_ok">OK</string>
     <string name="about_update_optimize_install_title">Оптимізувати оновлення під час встановлення</string>
     <string name="about_update_optimize_install_subtitle">Швидший перший запуск після оновлення, але під час встановлення застосунок закривається приблизно на хвилину. Вимкніть, щоб використовувати екран інсталятора Android</string>

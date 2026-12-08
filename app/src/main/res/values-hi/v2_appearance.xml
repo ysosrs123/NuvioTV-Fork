@@ -11,4 +11,9 @@
     <!-- Nuvio-test additions -->
     <string name="v2_intro_sound_title">इंट्रो साउंड</string>
     <string name="v2_intro_sound_subtitle">इंट्रो को साउंड के साथ चलाएँ, जहाँ आपका सिस्टम सपोर्ट करे वहाँ सराउंड में</string>
+    <string name="v2_obsidian_texture_title">पत्थर की बनावट</string>
+    <string name="v2_obsidian_texture_subtitle">काले काँच में पत्थर की हल्की धारियाँ</string>
+    <string name="v2_cut_edges_title">तराशे हुए किनारे</string>
+    <string name="v2_cut_edges_subtitle">मेन्यू और पॉप-अप पर एक पतला चमकता किनारा</string>
+    <string name="original_obsidian_subtitle">पतले तराशे किनारे वाले काले काँच के पॉप-अप</string>
 </resources>

@@ -192,4 +192,15 @@
     <string name="scout_award_bafta">BAFTA</string>
     <string name="scout_award_emmy">Emmys</string>
     <string name="scout_award_actor">Actor Awards</string>
+    <string name="scout_country_top">Topp 10 å strømme: %1$s</string>
+    <string name="scout_country_cinemas">På kino: %1$s</string>
+    <string name="scout_country_made">Produksjon: %1$s</string>
+    <string name="scout_country_why_top">%2$s: nummer %1$d denne uken på strømming med abonnement.</string>
+    <string name="scout_country_why_cinema">%1$s: på kino siden %2$s.</string>
+    <string name="scout_country_why_made_series">En serie fra dette landet (%1$s), blant de mest populære akkurat nå.</string>
+    <string name="scout_country_why_made_film">En film fra dette landet (%1$s), blant de mest populære akkurat nå.</string>
+    <string name="scout_country_since">Siden %1$s</string>
+    <string name="scout_country_setting">Vis landet mitt i Scout</string>
+    <string name="scout_country_setting_sub">En topp 10 å strømme, hva som går på kino og hva som lages i landet Android TV-en din er satt til</string>
+    <string name="licenses_attributions_justwatch_body">Data om strømmetilgjengelighet fra JustWatch.</string>
 </resources>

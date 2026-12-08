@@ -189,4 +189,15 @@
     <string name="scout_award_bafta">BAFTA</string>
     <string name="scout_award_emmy">Emmys</string>
     <string name="scout_award_actor">Actor Awards</string>
+    <string name="scout_country_top">%1$s流媒体 Top 10</string>
+    <string name="scout_country_cinemas">%1$s院线热映</string>
+    <string name="scout_country_made">%1$s出品</string>
+    <string name="scout_country_why_top">本周%2$s订阅流媒体第%1$d名。</string>
+    <string name="scout_country_why_cinema">%2$s起在%1$s院线上映。</string>
+    <string name="scout_country_why_made_series">%1$s出品的剧集，当前最受欢迎之一。</string>
+    <string name="scout_country_why_made_film">%1$s出品的电影，当前最受欢迎之一。</string>
+    <string name="scout_country_since">%1$s起</string>
+    <string name="scout_country_setting">在 Scout 中显示我的国家</string>
+    <string name="scout_country_setting_sub">流媒体 Top 10、院线热映，以及你的 Android TV 所设国家出品的作品</string>
+    <string name="licenses_attributions_justwatch_body">流媒体播放渠道数据来自 JustWatch。</string>
 </resources>

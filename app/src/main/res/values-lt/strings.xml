@@ -295,6 +295,8 @@
     <string name="sub_secondary_lang">Antrinė pageidaujama kalba</string>
     <string name="sub_use_forced_subtitles">Naudoti priverstinius subtitrus</string>
     <string name="sub_use_forced_subtitles_desc">Teikti pirmenybę priverstiniams subtitrams, kai garsas atitinka subtitrų kalbą; jei jų nėra, nieko nepasirinkti</string>
+    <string name="sub_prefer_sdh">Teikti pirmenybę SDH subtitrams</string>
+    <string name="sub_prefer_sdh_desc">Renkantis pilnus subtitrus, teikti pirmenybę SDH (garsų aprašymai ir kalbėtojų vardai), o ne įprastiems ta pačia kalba</string>
     <string name="sub_show_only_preferred_languages">Rodyti tik pageidaujamas kalbas</string>
     <string name="sub_show_only_preferred_languages_desc">Slėpti visas kitas subtitrų kalbas iš pasirinkimo sąrašo</string>
     <string name="sub_organization">Subtitrų organizavimas</string>
@@ -1874,8 +1876,6 @@
     <string name="audio_dv5_to_dv81_sub">Perrašo Profile 5 metaduomenis kaip Profile 8.1. Tik įrenginiams be integruoto DV5 dekoderio. Spalvos gali būti netikslios.</string>
     <string name="audio_strip_hdr10plus_title">Pašalinti HDR10+ metaduomenis</string>
     <string name="audio_strip_hdr10plus_sub">Pašalinti HDR10+ dinaminius metaduomenis iš srautų. Jei įjungtas ir konvertavimas į DV8.1, metaduomenys pašalinami po konvertavimo.</string>
-    <string name="audio_dv7_preserve_mapping_title">Išsaugoti DV atvaizdavimą (DV7 į DV8.1)</string>
-    <string name="audio_dv7_preserve_mapping_sub">Prašo libdovi išsaugoti atvaizdavimą, bet šioje versijoje tai neįmanoma, todėl naudojamas standartinis 8.1 konvertavimas ir atvaizdavimas neišsaugomas.</string>
     <string name="audio_mpv_hi10p_gnext_sw_title">Hi10P G-NEXT programinis atsarginis dekodavimas (tik MPV)</string>
     <string name="audio_mpv_hi10p_gnext_sw_subtitle">Naudoti G-NEXT programinį dekodavimą, kai srauto informacija nurodo H.264 Hi10P. Pagal numatytuosius nustatymus išjungta; įjunkite tik jei Hi10P atkūrimas užstringa arba nepavyksta.</string>
     <string name="audio_mpv_hwdec_title">Aparatinis dekodavimas (tik MPV)</string>
@@ -1892,6 +1892,7 @@
     <string name="audio_mpv_hwdec_disabled_desc">Išjungia aparatinį dekodavimą ir naudoja tik programinį.</string>
     <string name="sub_strip_sdh">Pašalinti SDH subtitrų žymas</string>
     <string name="sub_strip_sdh_desc">Slėpti garsų aprašymus ir kalbėtojų žymas tekstiniuose subtitruose</string>
+    <string name="sub_strip_sdh_ignored_by_prefer_sdh">Nepaisoma, kol įjungta „Teikti pirmenybę SDH subtitrams“</string>
     <string name="sub_hdr_style_sub">HDR ir „Dolby Vision“ vaizdo subtitrams naudoti kitą teksto spalvą ir mažesnį ryškumą</string>
     <string name="sub_hdr_dim_player_controls">Pritemdyti grotuvo valdiklius žiūrint HDR</string>
     <string name="sub_hdr_dim_player_controls_sub">Taikyti HDR ryškumą grotuvo valdikliams ir meniu, rodomiems virš HDR ir „Dolby Vision“ vaizdo</string>
@@ -2194,7 +2195,9 @@
     <string name="debrid_stream_per_resolution_limit_title">Riba pagal raišką</string>
     <string name="debrid_stream_per_resolution_limit_subtitle">Apriboti pasikartojančius 2160p, 1080p ir 720p rezultatus po rūšiavimo.</string>
     <string name="debrid_stream_per_quality_limit_title">Riba pagal kokybę</string>
+    <string name="debrid_stream_per_resolution_quality_limit_title">Riba pagal skiriamąją gebą ir kokybę</string>
     <string name="debrid_stream_per_quality_limit_subtitle">Apriboti pasikartojančius BluRay, WEB-DL ir REMUX rezultatus po rūšiavimo.</string>
+    <string name="debrid_stream_per_resolution_quality_limit_subtitle">Apriboti pasikartojančius rezultatus kiekvienai skiriamosios gebos ir kokybės porai (pavyzdžiui, 4K REMUX arba 1080p WEB-DL) po rūšiavimo.</string>
     <string name="debrid_stream_size_range_title">Dydžio intervalas</string>
     <string name="debrid_stream_size_range_subtitle">Filtruoti srautus pagal failo dydį.</string>
     <string name="debrid_stream_resolutions_preferred">Pageidaujamos raiškos</string>
@@ -3390,7 +3393,7 @@
     <string name="party_avatar_set_thumbs">Nykščiai</string>
     <string name="party_invite_leaves_current">Prisijungę paliksite grupę, kurioje esate dabar.</string>
     <string name="layout_episode_synopsis_under_row">Serijos aprašymas po eilute</string>
-    <string name="layout_episode_synopsis_under_row_sub">Rodyti fokusuojamos serijos aprašymą po serijų eilute Nuvio V2 išvaizdoje.</string>
+    <string name="layout_episode_synopsis_under_row_sub">Rodyti fokusuojamos serijos aprašymą po serijų eilute Arc išvaizdoje.</string>
     <string name="detail_episode_synopsis_none">Ši serija dar neturi aprašymo.</string>
     <string name="player_track_role_commentary">Komentarai</string>
     <string name="player_track_role_audio_description">Garso aprašymas</string>
@@ -3495,6 +3498,7 @@
     <string name="format_check_route_no_dv">Paleista be Dolby Vision dekoderio.</string>
     <string name="format_check_note_closed_app">Praėjusį kartą per šį klipą programėlė užsidarė, todėl jis praleistas.</string>
     <string name="format_check_dv_clip_not_judged">Šiame įrenginyje įvertinti nepavyko. Vietoj to išbandykite Dolby Vision filmą.</string>
+    <string name="format_check_av1_low_memory">Šiame įrenginyje per mažai atminties programiniam dekodavimui, todėl jis praleistas.</string>
     <string name="format_check_note_tunneling">Tunelinis atkūrimas įjungtas.</string>
     <string name="format_check_note_main_player">Jūsų pasirinktas grotuvas yra MPV, todėl ši patikra naudojo pagrindinį grotuvą.</string>
     <string name="format_check_note_audio_off">Šis formatas išjungtas jūsų garso nustatymuose.</string>
@@ -3647,7 +3651,7 @@
     <string name="report_exit_item">Ką pranešė Android</string>
     <string name="report_exit_item_hint">Kodėl Arc užsidarė ir kada</string>
     <string name="report_exit_trace">Sistemos pėdsakas</string>
-    <string name="report_exit_trace_hint">Kur Arc sustojo, išvalyta taip pat</string>
+    <string name="report_exit_trace_hint">Kur Arc sustojo ir paskutinės Arc žurnalo eilutės prieš pat tai, kuriose gali būti nurodyta, kas buvo leidžiama. Išvalyta taip pat.</string>
     <string name="report_exit_none">Neseniai netikėto užsidarymo nerasta.</string>
     <string name="report_exit_cannot_tell">Android šiame įrenginyje nepasako Arc, kodėl jis užsidarė.</string>
     <string name="report_exit_prompt_title">Paklausti po netikėto užsidarymo</string>
@@ -3733,8 +3737,10 @@
     <string name="display_mode_measured">Išmatuota</string>
     <string name="display_mode_measured_off">Ekranas veikia %1$s Hz, o ne %2$s Hz dažniu</string>
     <string name="qms_hint_title">Jūsų televizorius neišlaiko filmo kadrų dažnio</string>
-    <string name="qms_hint_fix">Geriausias sprendimas: išjunkite QMS televizoriuje</string>
-    <string name="qms_hint_fix_hint">Paties televizoriaus nustatymuose, šiai HDMI įvesčiai. Arc to pakeisti negali.</string>
+    <string name="qms_hint_way_tv">Sklandžiausia: išjunkite QMS televizoriuje</string>
+    <string name="qms_hint_way_tv_hint">Paties televizoriaus nustatymuose, šiai HDMI įvesčiai. Filmui prasidedant ekranas akimirkai užtemsta. Arc to pakeisti negali.</string>
+    <string name="qms_hint_way_film">Be tamsaus ekrano: kadrų dažnio derinimas išjungtas, plius televizoriaus filmų nustatymas</string>
+    <string name="qms_hint_way_film_hint">Priedėlis lieka ties 60 Hz, o televizorius pats pašalina trūkčiojimą: Real Cinema (LG, tik su išjungtu QMS), CineMotion (Sony), Judder Reduction žemu lygiu (Samsung, TCL ir Hisense). Jei jūsų priedėlis turi savo kadrų dažnio nustatymą, išjunkite ir jį.</string>
     <string name="qms_hint_off">Išjungti kadrų dažnio derinimą</string>
     <string name="qms_hint_keep">Palikti kaip yra</string>
     <string name="sub_prefer_addon_subtitles">Pirmiausia priedų subtitrai</string>
@@ -3748,12 +3754,13 @@
     <string name="playback_afr_settle_delay_seconds">%1$d s</string>
     <string name="playback_afr_allow_low_rates">Leisti 25 ir 30 Hz</string>
     <string name="playback_afr_allow_low_rates_sub">25 ir 30 kadrų/s vaizdo įrašus rodo 25 ir 30 Hz dažniu vietoj 50 ir 60 Hz, jei televizorius juos palaiko.</string>
+    <string name="playback_afr_other_sizes">Prireikus naudoti kitą skiriamąją gebą</string>
+    <string name="playback_afr_other_sizes_sub">Jei televizorius šia skiriamąja geba neturi tinkamo dažnio, Arc gali perjungti į tokią, kuri jį turi, pvz., 4K 24 Hz. Niekada žemiau už vaizdo įrašą. Įprasta skiriamoji geba grįžta sustabdžius.</string>
     <string name="qms_hint_body_v2">Arc paprašė %1$s Hz, bet ekranas veikia %2$s Hz dažniu. %3$s</string>
     <string name="qms_hint_body_qms_v2">Arc paprašė %1$s Hz. Televizorius pakeitė dažnį be visiško perjungimo (QMS) ir veikia %2$s Hz dažniu. %3$s</string>
     <string name="qms_hint_effect_repeat">Maždaug kas %1$d s galite pastebėti pasikartojantį kadrą.</string>
     <string name="qms_hint_effect_judder">Tai matyti kaip tolygus trūkčiojimas.</string>
     <string name="qms_hint_mode_tip">Kai kurie priedėliai ir stiprintuvai turi tikslių filmų dažnių (23,976 Hz) nustatymą, dažnai vadinamą trupmeniniais dažniais. Arc jo pakeisti negali.</string>
-    <string name="qms_hint_off_hint_qms">Tada Arc nebeprašo filmo dažnio. Televizorius vis tiek gali pats keisti dažnį.</string>
     <string name="qms_hint_ok">Gerai</string>
     <string name="about_update_optimize_install_title">Optimizuoti atnaujinimus diegiant</string>
     <string name="about_update_optimize_install_subtitle">Greitesnis pirmas paleidimas po atnaujinimo, bet diegiant programa užsidaro maždaug minutei. Išjunkite, kad būtų naudojamas Android diegimo ekranas</string>
@@ -4338,6 +4345,7 @@
     <string name="web_debrid_stream_rules">Srautų taisyklės</string>
     <string name="web_debrid_per_resolution">Pagal raišką</string>
     <string name="web_debrid_per_quality">Pagal kokybę</string>
+    <string name="web_debrid_per_resolution_quality">Pagal skiriamąją gebą ir kokybę</string>
     <string name="web_debrid_min_size_gb">Mažiausias dydis GB</string>
     <string name="web_debrid_max_size_gb">Didžiausias dydis GB</string>
     <string name="web_debrid_restore_default">Atkurti numatytuosius</string>
@@ -4394,7 +4402,7 @@
     <string name="playback_cache_vod_size">VOD podėlio dydis</string>
     <string name="playback_cache_vod_size_sub">Didžiausia progresyvių VOD srautų podėlio užimama vieta diske (seniausiai naudoti duomenys pašalinami pirmiausia, LRU).</string>
     <string name="playback_cache_info_range">Ribos: %1$d-%2$d MB.</string>
-    <string name="playback_cache_info_auto">Automatiniu režimu siekiama naudoti apie 10% laisvos vietos.</string>
+    <string name="playback_cache_info_auto">Automatiniu režimu siekiama naudoti apie 20% laisvos vietos.</string>
     <string name="playback_cache_info_manual_headroom">Rankiniu režimu paliekama apie %1$dMB laisvos vietos.</string>
     <string name="playback_cache_info_free_disk">Laisva vieta diske: %1$s.</string>
     <string name="playback_cache_info_restart">Pakeitus režimą ar dydį nauja podėlio riba taikoma iš naujo paleidus programą.</string>

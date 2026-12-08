@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_playback_switch_off_message">Τα κουμπιά αναφοράς είναι απενεργοποιημένα σε αυτό το προφίλ. Ενεργοποιήστε τα, παίξτε την ταινία και πατήστε Αναφορά στα χειριστήρια του αναπαραγωγέα.</string>
+    <string name="report_playback_switch_on_action">Ενεργοποίηση κουμπιών αναφοράς</string>
+    <string name="report_playback_switch_on_done">Τα κουμπιά αναφοράς ενεργοποιήθηκαν</string>
+</resources>

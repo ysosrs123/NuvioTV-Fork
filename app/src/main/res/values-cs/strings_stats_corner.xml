@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_stats_corner">Umístění panelu statistik</string>
+    <string name="playback_stats_corner_sub">Ve kterém rohu obrazovky se zobrazí panel statistik přehrávání.</string>
+    <string name="playback_stats_corner_top_right">Vpravo nahoře</string>
+    <string name="playback_stats_corner_top_left">Vlevo nahoře</string>
+    <string name="playback_stats_corner_bottom_right">Vpravo dole</string>
+    <string name="playback_stats_corner_bottom_left">Vlevo dole</string>
+    <string name="playback_stats_corner_across_top">Přes celou šířku nahoře</string>
+</resources>

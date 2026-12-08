@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_check_open_video">ভিডিও সেটিংস খুলুন</string>
+    <string name="report_found_torrent_title">এই টরেন্টে প্রায় কোনো সিড নেই</string>
+    <string name="report_found_torrent_none">পুরো ফাইলটি কেউ শেয়ার করছে না, তাই এটি এত ধীরে আসছে যে মসৃণভাবে চলে না। এটি টরেন্টের কারণে, Arc-এর কারণে নয়। বেশি সিডওয়ালা কোনো সোর্স বা Debrid সোর্স চেষ্টা করুন।</string>
+    <string name="report_found_torrent_one">এই ফাইলটি মাত্র একজন শেয়ার করছেন, তাই এটি এত ধীরে আসছে যে মসৃণভাবে চলে না। এটি টরেন্টের কারণে, Arc-এর কারণে নয়। বেশি সিডওয়ালা কোনো সোর্স বা Debrid সোর্স চেষ্টা করুন।</string>
+    <string name="report_found_torrent_two">এই ফাইলটি মাত্র দুজন শেয়ার করছেন, তাই এটি এত ধীরে আসছে যে মসৃণভাবে চলে না। এটি টরেন্টের কারণে, Arc-এর কারণে নয়। বেশি সিডওয়ালা কোনো সোর্স বা Debrid সোর্স চেষ্টা করুন।</string>
+    <string name="report_found_rate_title">আপনার স্ক্রিনে এই ফিল্মের উপযুক্ত রেট নেই</string>
+    <string name="report_found_rate_res">এই ফিল্মটি প্রতি সেকেন্ডে %1$s ফ্রেমে চলে, কিন্তু এই রেজোলিউশনে আপনার স্ক্রিন শুধু %2$s Hz দেয়, তাই চলাচল %3$s আটকে যায়। Arc-এ “রেজোলিউশন ম্যাচিং” চালু করুন, অথবা ডিভাইসের নিজের ডিসপ্লে সেটিংসে %4$s বেছে নিন।</string>
+    <string name="report_found_rate_box">এই ফিল্মটি প্রতি সেকেন্ডে %1$s ফ্রেমে চলে, কিন্তু এই রেজোলিউশনে আপনার স্ক্রিন শুধু %2$s Hz দেয়, তাই চলাচল %3$s আটকে যায়। ডিভাইসের নিজের ডিসপ্লে সেটিংসে %4$s থাকলে সেটি বেছে নিন।</string>
+    <string name="report_found_judder_once">প্রায় প্রতি সেকেন্ডে একবার</string>
+    <string name="report_found_judder_twice">প্রায় প্রতি সেকেন্ডে দুবার</string>
+    <string name="report_found_judder_often">প্রতি সেকেন্ডে কয়েকবার</string>
+    <string name="report_found_rate_hz">%1$s Hz</string>
+    <string name="report_found_rate_either">%1$s Hz বা %2$s Hz</string>
+    <string name="report_found_rate_mode">%1$s, %2$s Hz</string>
+    <string name="report_found_rate_no_other">এই রেজোলিউশনে অন্য কোনো রেট নেই</string>
+    <string name="report_found_memory_title">ডিভাইসের মেমরি ফুরিয়ে গেছে</string>
+    <string name="report_found_memory">ডিভাইসে মেমরি কম থাকায় Android, Arc বন্ধ করে দিয়েছে। Arc নিজে স্বাভাবিক পরিমাণ মেমরি ব্যবহার করছিল। মেমরি খালি করতে ডিভাইসটি রিস্টার্ট করুন, এবং ব্যাকগ্রাউন্ডে চলা অ্যাপগুলো বন্ধ করুন। কোনো ফিল্মের 1080p কপিতে বড় 4K কপির চেয়ে কম মেমরি লাগে।</string>
+    <string name="report_found_memory_facts">Arc %1$d MB · ডিভাইস %2$d GB · %3$d MB বাকি</string>
+    <string name="report_found_firmware_title">ডিভাইসের নিজের সফটওয়্যার ক্র্যাশ করেছে</string>
+    <string name="report_found_firmware_test">Arc বন্ধ হয়েছে ডিভাইসের ফার্মওয়্যারের ভেতরের একটি ত্রুটির কারণে (%1$s নামের একটি অংশ), Arc-এ নয়। Ugoos-এর টেস্ট ফার্মওয়্যারে এটি ঘটে। FEL চালু থাকলে ডিভাইসের সেটিংসে সেটি বন্ধ করে দেখুন, অথবা Ugoos-এর ফার্মওয়্যার আপডেটের অপেক্ষা করুন।</string>
+    <string name="report_found_firmware">Arc বন্ধ হয়েছে ডিভাইসের ফার্মওয়্যারের ভেতরের একটি ত্রুটির কারণে (%1$s নামের একটি অংশ), Arc-এ নয়। Ugoos-এর ফার্মওয়্যারে এটি ঘটে। FEL চালু থাকলে ডিভাইসের সেটিংসে সেটি বন্ধ করে দেখুন, অথবা Ugoos-এর ফার্মওয়্যার আপডেটের অপেক্ষা করুন।</string>
+    <string name="report_found_firmware_test_label">টেস্ট ফার্মওয়্যার</string>
+</resources>

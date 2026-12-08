@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_titles_as_text">Наслови као текст</string>
+    <string name="layout_titles_as_text_sub">Приказује наслове као обичан текст уместо логотипа на Почетној, страницама детаља, у Scout-у и плејеру.</string>
+    <string name="layout_title_text_size">Величина наслова</string>
+    <string name="layout_title_text_size_sub">Колико су велики наслови приказани као текст.</string>
+    <string name="layout_title_text_size_standard">Стандардно</string>
+    <string name="layout_title_text_size_large">Велико</string>
+    <string name="layout_title_text_size_extra_large">Врло велико</string>
+</resources>

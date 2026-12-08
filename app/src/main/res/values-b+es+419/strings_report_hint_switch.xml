@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_playback_switch_off_message">Los botones de reporte están desactivados en este perfil. Actívalos, reproduce la película y presiona Reportar en los controles del reproductor.</string>
+    <string name="report_playback_switch_on_action">Activar botones de reporte</string>
+    <string name="report_playback_switch_on_done">Botones de reporte activados</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_playback_switch_off_message">Кнопки «Сообщить» выключены в этом профиле. Включите их, затем запустите фильм и нажмите «Сообщить» в элементах управления плеера.</string>
+    <string name="report_playback_switch_on_action">Включить кнопки «Сообщить»</string>
+    <string name="report_playback_switch_on_done">Кнопки «Сообщить» включены</string>
+</resources>

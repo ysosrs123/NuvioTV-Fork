@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_check_open_video">Videó beállítások megnyitása</string>
+    <string name="report_found_torrent_title">Ennek a torrentnek szinte nincs seedere</string>
+    <string name="report_found_torrent_none">Senki sem osztja meg a teljes fájlt, ezért túl lassan érkezik a folyamatos lejátszáshoz. Ez a torrent miatt van, nem az Arc miatt. Próbálj olyan forrást, amelynek több seedere van, vagy egy Debrid forrást.</string>
+    <string name="report_found_torrent_one">Csak egy ember osztja meg ezt a fájlt, ezért túl lassan érkezik a folyamatos lejátszáshoz. Ez a torrent miatt van, nem az Arc miatt. Próbálj olyan forrást, amelynek több seedere van, vagy egy Debrid forrást.</string>
+    <string name="report_found_torrent_two">Csak két ember osztja meg ezt a fájlt, ezért túl lassan érkezik a folyamatos lejátszáshoz. Ez a torrent miatt van, nem az Arc miatt. Próbálj olyan forrást, amelynek több seedere van, vagy egy Debrid forrást.</string>
+    <string name="report_found_rate_title">A képernyődnek nincs ehhez a filmhez illő frekvenciája</string>
+    <string name="report_found_rate_res">Ez a film másodpercenként %1$s képkockával fut, de a képernyőd ezen a felbontáson csak %2$s Hz-et kínál, ezért a mozgás akad %3$s. Kapcsold be az Arcban a „Felbontás egyeztetése” beállítást, vagy válaszd a(z) %4$s értéket az eszköz saját kijelzőbeállításaiban.</string>
+    <string name="report_found_rate_box">Ez a film másodpercenként %1$s képkockával fut, de a képernyőd ezen a felbontáson csak %2$s Hz-et kínál, ezért a mozgás akad %3$s. Válaszd a(z) %4$s értéket az eszköz saját kijelzőbeállításaiban, ha elérhető.</string>
+    <string name="report_found_judder_once">nagyjából másodpercenként egyszer</string>
+    <string name="report_found_judder_twice">nagyjából másodpercenként kétszer</string>
+    <string name="report_found_judder_often">másodpercenként többször</string>
+    <string name="report_found_rate_hz">%1$s Hz</string>
+    <string name="report_found_rate_either">%1$s Hz vagy %2$s Hz</string>
+    <string name="report_found_rate_mode">%1$s, %2$s Hz</string>
+    <string name="report_found_rate_no_other">ezen a felbontáson nincs más frekvencia</string>
+    <string name="report_found_memory_title">Az eszköz kifogyott a memóriából</string>
+    <string name="report_found_memory">Az Android bezárta az Arcot, mert az eszköznek kevés volt a memóriája. Maga az Arc normál mennyiséget használt. Indítsd újra az eszközt a memória felszabadításához, és zárd be a háttérben futó alkalmazásokat. Egy film 1080p-s változata kevesebb memóriát igényel, mint egy nagy 4K-s.</string>
+    <string name="report_found_memory_facts">Arc %1$d MB · eszköz %2$d GB · %3$d MB szabad</string>
+    <string name="report_found_firmware_title">Az eszköz saját szoftvere összeomlott</string>
+    <string name="report_found_firmware_test">Az Arcot az eszköz firmware-ének hibája zárta be (egy %1$s nevű részben), nem az Arc. Ez az Ugoos teszt firmware-én fordul elő. Ha a FEL be van kapcsolva, próbáld kikapcsolni az eszköz beállításaiban, vagy várj egy Ugoos firmware-frissítésre.</string>
+    <string name="report_found_firmware">Az Arcot az eszköz firmware-ének hibája zárta be (egy %1$s nevű részben), nem az Arc. Ez az Ugoos firmware-én fordul elő. Ha a FEL be van kapcsolva, próbáld kikapcsolni az eszköz beállításaiban, vagy várj egy Ugoos firmware-frissítésre.</string>
+    <string name="report_found_firmware_test_label">teszt firmware</string>
+</resources>

@@ -24,7 +24,7 @@
     <string name="scout_row_mixes_sub">Tes mix enregistrés et le mix de fête de la saison</string>
     <string name="scout_ratings_enabled">Noter les titres</string>
     <string name="scout_ratings_enabled_sub">Affiche le bouton Noter, les pouces dans le menu d\'appui long et la question après un film</string>
-    <string name="scout_ratings_off_note">Masque le bouton Noter, les pouces du menu et la question après un film. Vos notes comptent toujours.</string>
+    <string name="scout_ratings_off_note">Masque le bouton Noter avec les pouces, les pouces du menu et la question après un film. Vos notes comptent toujours.</string>
     <string name="scout_ask_enabled">Demander mon avis après un film</string>
     <string name="scout_ask_enabled_sub">Pas pour moi, j\'aime ou j\'adore en quittant le lecteur</string>
     <string name="scout_send_ratings">Envoyer mes notes aux trackers</string>

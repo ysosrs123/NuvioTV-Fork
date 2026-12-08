@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_titles_as_text">Titlar som text</string>
+    <string name="layout_titles_as_text_sub">Visa titlar som vanlig text i stället för deras logotyp på Hem, detaljsidor, Scout och i spelaren.</string>
+    <string name="layout_title_text_size">Titelstorlek</string>
+    <string name="layout_title_text_size_sub">Hur stora titlar som visas som text är.</string>
+    <string name="layout_title_text_size_standard">Standard</string>
+    <string name="layout_title_text_size_large">Stor</string>
+    <string name="layout_title_text_size_extra_large">Extra stor</string>
+</resources>

@@ -41,7 +41,7 @@
     <string name="backup_phone_save_instruction">Mit einem Smartphone im selben WLAN scannen oder die Adresse auf einem Computer öffnen. Dann auf Herunterladen tippen und die Datei sicher aufbewahren.</string>
     <string name="backup_phone_restore_instruction">Mit einem Smartphone im selben WLAN scannen oder die Adresse auf einem Computer öffnen. Dann die Sicherungsdatei wählen. Arc macht hier weiter, sobald sie ankommt.</string>
     <string name="backup_choose_title">Sicherung wählen</string>
-    <string name="backup_choose_none">Arc findet auf diesem Gerät keine Sicherungen. Senden Sie nach einer Neuinstallation stattdessen eine vom Smartphone.</string>
+    <string name="backup_choose_none">Arc sieht nur Sicherungen, die diese Installation auf diesem Gerät gespeichert hat. Eine von einem anderen Gerät kopierte oder vor einer Neuinstallation gespeicherte Datei erscheint möglicherweise nicht. Senden Sie sie stattdessen vom Smartphone oder Computer.</string>
     <string name="backup_restore_title">Was wiederherstellen?</string>
     <string name="backup_restore_from">Sicherung vom %1$s. Erstellt auf: %2$s</string>
     <string name="backup_restore_note">Die Wiederherstellung ersetzt diese Einstellungen auf diesem Gerät, dann startet Arc neu. Wenn Sie angemeldet sind, sendet Ihr Nuvio-Konto danach seine synchronisierten Einstellungen an Ihre anderen Geräte.</string>
@@ -81,4 +81,5 @@
     <string name="backup_web_sent">Gesendet. Machen Sie am Fernseher weiter.</string>
     <string name="backup_web_not_backup">Diese Datei ist keine Arc-Sicherung.</string>
     <string name="backup_web_failed">Die Datei konnte nicht gesendet werden. Versuchen Sie es erneut.</string>
+    <string name="backup_trakt_sign_in_again">Ihre Trakt-Anmeldung bleibt auf dem Gerät, von dem diese Sicherung stammt. Melden Sie sich hier unter Optionen > Tracking bei Trakt an.</string>
 </resources>

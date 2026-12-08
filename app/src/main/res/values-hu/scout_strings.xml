@@ -24,7 +24,7 @@
     <string name="scout_row_mixes_sub">A mentett mixeid és az aktuális ünnepi mix</string>
     <string name="scout_ratings_enabled">Címek értékelése</string>
     <string name="scout_ratings_enabled_sub">Megjeleníti az Értékelés gombot, a hüvelykujjakat a hosszú nyomás menüben és a film utáni kérdést</string>
-    <string name="scout_ratings_off_note">Elrejti az Értékelés gombot, a menü hüvelykujjait és a film utáni kérdést. Az értékeléseid továbbra is számítanak.</string>
+    <string name="scout_ratings_off_note">Elrejti a hüvelykujjas Értékelés gombot, a menü hüvelykujjait és a film utáni kérdést. Az értékeléseid továbbra is számítanak.</string>
     <string name="scout_ask_enabled">Rákérdezés film után</string>
     <string name="scout_ask_enabled_sub">Nem nekem való, tetszik vagy imádom, amikor kilépsz a lejátszóból</string>
     <string name="scout_send_ratings">Értékeléseim küldése a trackereknek</string>

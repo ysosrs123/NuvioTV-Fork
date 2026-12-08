@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_stats_corner">Positie van statistiekenpaneel</string>
+    <string name="playback_stats_corner_sub">In welke hoek van het scherm de afspeelstatistieken staan.</string>
+    <string name="playback_stats_corner_top_right">Rechtsboven</string>
+    <string name="playback_stats_corner_top_left">Linksboven</string>
+    <string name="playback_stats_corner_bottom_right">Rechtsonder</string>
+    <string name="playback_stats_corner_bottom_left">Linksonder</string>
+    <string name="playback_stats_corner_across_top">Over de hele bovenkant</string>
+</resources>

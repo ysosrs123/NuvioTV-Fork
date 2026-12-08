@@ -204,4 +204,15 @@
     <string name="scout_award_bafta">BAFTA</string>
     <string name="scout_award_emmy">Emmys</string>
     <string name="scout_award_actor">Actor Awards</string>
+    <string name="scout_country_top">أفضل 10 للبث: %1$s</string>
+    <string name="scout_country_cinemas">في دور السينما: %1$s</string>
+    <string name="scout_country_made">من إنتاج: %1$s</string>
+    <string name="scout_country_why_top">%2$s: المركز %1$d هذا الأسبوع في البث بالاشتراك.</string>
+    <string name="scout_country_why_cinema">%1$s: في دور السينما منذ %2$s.</string>
+    <string name="scout_country_why_made_series">مسلسل من هذا البلد (%1$s)، من الأكثر شعبية الآن.</string>
+    <string name="scout_country_why_made_film">فيلم من هذا البلد (%1$s)، من الأكثر شعبية الآن.</string>
+    <string name="scout_country_since">منذ %1$s</string>
+    <string name="scout_country_setting">إظهار بلدي في Scout</string>
+    <string name="scout_country_setting_sub">أفضل 10 للبث، وما يُعرض في دور السينما، وما يُنتج في البلد المضبوط على جهاز Android TV</string>
+    <string name="licenses_attributions_justwatch_body">بيانات توفر البث من JustWatch.</string>
 </resources>

@@ -13,4 +13,9 @@
     <string name="v2_intro_animation_subtitle">Mostra a introdução enquanto a página inicial e os cartazes carregam em segundo plano</string>
     <string name="v2_intro_sound_title">Som de introdução</string>
     <string name="v2_intro_sound_subtitle">Reproduz a introdução com som, em surround quando o seu sistema o suporta</string>
+    <string name="v2_obsidian_texture_title">Textura de pedra</string>
+    <string name="v2_obsidian_texture_subtitle">Veios de pedra suaves no vidro preto</string>
+    <string name="v2_cut_edges_title">Arestas lapidadas</string>
+    <string name="v2_cut_edges_subtitle">Uma aresta fina e iluminada nos menus e janelas</string>
+    <string name="original_obsidian_subtitle">Janelas de vidro preto com uma aresta lapidada fina</string>
 </resources>

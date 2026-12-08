@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_stats_corner">Posisi panel statistik</string>
+    <string name="playback_stats_corner_sub">Di sudut layar mana panel statistik pemutaran muncul.</string>
+    <string name="playback_stats_corner_top_right">Kanan atas</string>
+    <string name="playback_stats_corner_top_left">Kiri atas</string>
+    <string name="playback_stats_corner_bottom_right">Kanan bawah</string>
+    <string name="playback_stats_corner_bottom_left">Kiri bawah</string>
+    <string name="playback_stats_corner_across_top">Melintang di atas</string>
+</resources>

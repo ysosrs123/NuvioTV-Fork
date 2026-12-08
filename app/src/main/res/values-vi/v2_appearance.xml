@@ -11,4 +11,9 @@
     <!-- Nuvio-test additions -->
     <string name="v2_intro_sound_title">Âm thanh mở đầu</string>
     <string name="v2_intro_sound_subtitle">Phát phần mở đầu kèm âm thanh, âm thanh vòm nếu hệ thống của bạn hỗ trợ</string>
+    <string name="v2_obsidian_texture_title">Vân đá</string>
+    <string name="v2_obsidian_texture_subtitle">Những vệt đá mờ trong kính đen</string>
+    <string name="v2_cut_edges_title">Viền cắt</string>
+    <string name="v2_cut_edges_subtitle">Một viền sáng mảnh trên menu và cửa sổ bật lên</string>
+    <string name="original_obsidian_subtitle">Cửa sổ bật lên bằng kính đen với viền cắt mảnh</string>
 </resources>

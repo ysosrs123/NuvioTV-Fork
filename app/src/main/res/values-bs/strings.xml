@@ -419,6 +419,9 @@
     <string name="sub_secondary_lang">Sekundarni Preferirani Jezik</string>
     <string name="sub_use_forced_subtitles">Koristi prisilne titlove</string>
     <string name="sub_use_forced_subtitles_desc">Daj prednost prisilnim titlovima kada jezik zvuka odgovara jeziku titlova; ako nisu dostupni, ne odabiri ništa</string>
+    <string name="sub_prefer_sdh">Daj prednost SDH titlovima</string>
+    <string name="sub_prefer_sdh_desc">Kada se biraju potpuni titlovi, odaberi SDH (opisi zvukova i imena govornika) umjesto standardnih na istom jeziku</string>
+    <string name="sub_strip_sdh_ignored_by_prefer_sdh">Zanemaruje se dok je uključeno Daj prednost SDH titlovima</string>
     <string name="sub_show_only_preferred_languages">Prikaži samo preferirane jezike</string>
     <string name="sub_show_only_preferred_languages_desc">Sakrij sve ostale jezike titlova sa liste za odabir</string>
     <string name="sub_organization">Organizacija Titlova</string>
@@ -2379,7 +2382,7 @@
     <string name="party_avatar_set_thumbs">Palčevi</string>
     <string name="party_invite_leaves_current">Pridruživanjem napuštaš gledanje u kojem si sada.</string>
     <string name="layout_episode_synopsis_under_row">Opis epizode ispod reda</string>
-    <string name="layout_episode_synopsis_under_row_sub">Prikaži opis fokusirane epizode ispod reda epizoda u izgledu Nuvio V2.</string>
+    <string name="layout_episode_synopsis_under_row_sub">Prikaži opis fokusirane epizode ispod reda epizoda u izgledu Arc.</string>
     <string name="detail_episode_synopsis_none">Ova epizoda još nema opis.</string>
     <string name="player_track_role_commentary">Komentar</string>
     <string name="player_track_role_audio_description">Audio opis</string>
@@ -2484,6 +2487,7 @@
     <string name="format_check_route_no_dv">Reproducirano bez Dolby Vision dekodera.</string>
     <string name="format_check_note_closed_app">Aplikacija se prošli put zatvorila tokom ovog klipa, pa je preskočen.</string>
     <string name="format_check_dv_clip_not_judged">Nije se moglo ocijeniti na ovom uređaju. Probajte film u Dolby Vision formatu.</string>
+    <string name="format_check_av1_low_memory">Ovaj uređaj ima premalo memorije da ga softverski dekodira, pa je preskočen.</string>
     <string name="format_check_note_tunneling">Tunneled Playback je uključen.</string>
     <string name="format_check_note_main_player">Vaš odabrani player je MPV, pa je ova provjera koristila glavni player.</string>
     <string name="format_check_note_audio_off">Ovaj format je isključen u vašim audio postavkama.</string>
@@ -2672,7 +2676,7 @@
     <string name="report_exit_item">Šta je Android prijavio</string>
     <string name="report_exit_item_hint">Zašto se Arc zatvorio i kada</string>
     <string name="report_exit_trace">Sistemski trag</string>
-    <string name="report_exit_trace_hint">Gdje je Arc stao, očišćeno na isti način</string>
+    <string name="report_exit_trace_hint">Gdje se Arc zaustavio i posljednji redovi Arc dnevnika neposredno prije toga, koji mogu navesti šta se reproduciralo. Očišćeno na isti način.</string>
     <string name="report_exit_none">Nije pronađeno nedavno neočekivano zatvaranje.</string>
     <string name="report_exit_cannot_tell">Android na ovom uređaju ne govori aplikaciji Arc zašto se zatvorila.</string>
     <string name="report_exit_prompt_title">Pitaj nakon neočekivanog zatvaranja</string>
@@ -2754,8 +2758,10 @@
     <string name="display_mode_measured">Izmjereno</string>
     <string name="display_mode_measured_off">Ekran radi na %1$s Hz, a ne na %2$s Hz</string>
     <string name="qms_hint_title">Tvoj TV ne drži frame rate filma</string>
-    <string name="qms_hint_fix">Najbolje rješenje: isključi QMS na TV-u</string>
-    <string name="qms_hint_fix_hint">U postavkama samog TV-a za ovaj HDMI ulaz. Arc to ne može promijeniti.</string>
+    <string name="qms_hint_way_tv">Najglađe: isključi QMS na TV-u</string>
+    <string name="qms_hint_way_tv_hint">U postavkama samog TV-a za ovaj HDMI ulaz. Ekran se na trenutak zatamni kad film počne. Arc to ne može promijeniti.</string>
+    <string name="qms_hint_way_film">Bez tamnog ekrana: usklađivanje frame ratea isključeno, uz postavku za filmove na tvom TV-u</string>
+    <string name="qms_hint_way_film_hint">Uređaj ostaje na 60 Hz, a TV sam uklanja trzanje: Real Cinema na LG (samo uz isključen QMS), CineMotion na Sony, Judder Reduction postavljen nisko na Samsung, TCL i Hisense. Ako tvoj uređaj ima vlastitu postavku frame ratea, isključi i nju.</string>
     <string name="qms_hint_off">Isključi usklađivanje frame ratea</string>
     <string name="qms_hint_keep">Ostavi kako jeste</string>
     <string name="sub_prefer_addon_subtitles">Prvo titlovi iz addona</string>
@@ -2769,12 +2775,13 @@
     <string name="playback_afr_settle_delay_seconds">%1$d s</string>
     <string name="playback_afr_allow_low_rates">Dozvoli 25 i 30 Hz</string>
     <string name="playback_afr_allow_low_rates_sub">Reprodukuje video od 25 i 30 fps na 25 i 30 Hz umjesto na 50 i 60 Hz, ako ih TV podržava.</string>
+    <string name="playback_afr_other_sizes">Koristi drugu rezoluciju po potrebi</string>
+    <string name="playback_afr_other_sizes_sub">Ako TV nema odgovarajuću frekvenciju u ovoj rezoluciji, Arc može preći na onu koja je ima, npr. 4K na 24 Hz. Nikad niže od videa. Uobičajena rezolucija se vraća kada zaustavite.</string>
     <string name="qms_hint_body_v2">Arc je zatražio %1$s Hz, ali ekran radi na %2$s Hz. %3$s</string>
     <string name="qms_hint_body_qms_v2">Arc je zatražio %1$s Hz. Televizor je promijenio frekvenciju bez potpune promjene (QMS) i radi na %2$s Hz. %3$s</string>
     <string name="qms_hint_effect_repeat">Otprilike svakih %1$d s možeš primijetiti ponovljeni kadar.</string>
     <string name="qms_hint_effect_judder">To se vidi kao ravnomjerno trzanje.</string>
     <string name="qms_hint_mode_tip">Neki uređaji i prijemnici imaju postavku za tačne filmske frekvencije (23,976 Hz), često zvane razlomljene. Arc je ne može promijeniti.</string>
-    <string name="qms_hint_off_hint_qms">Arc tada prestaje tražiti frekvenciju filma. Televizor je i dalje može sam mijenjati.</string>
     <string name="qms_hint_ok">U redu</string>
     <string name="about_update_optimize_install_title">Optimiziraj ažuriranja tokom instalacije</string>
     <string name="about_update_optimize_install_subtitle">Brže prvo pokretanje nakon ažuriranja, ali se aplikacija zatvara na oko minutu tokom instalacije. Isključi za korištenje Android ekrana za instalaciju</string>

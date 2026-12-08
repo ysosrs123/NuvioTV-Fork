@@ -11,4 +11,9 @@
     <!-- Nuvio-test additions -->
     <string name="v2_intro_sound_title">Son d’introduction</string>
     <string name="v2_intro_sound_subtitle">Lire l’introduction avec son, en surround si votre système le prend en charge</string>
+    <string name="v2_obsidian_texture_title">Texture de pierre</string>
+    <string name="v2_obsidian_texture_subtitle">Légères veines de pierre dans le verre noir</string>
+    <string name="v2_cut_edges_title">Bords taillés</string>
+    <string name="v2_cut_edges_subtitle">Un fin liseré lumineux sur les menus et les fenêtres</string>
+    <string name="original_obsidian_subtitle">Fenêtres en verre noir avec un fin bord taillé</string>
 </resources>

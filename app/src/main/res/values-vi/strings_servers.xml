@@ -204,6 +204,8 @@
     <string name="plex_home_user_description">Tiến độ xem, đánh dấu đã xem và Tiếp tục xem theo người dùng này.</string>
     <string name="plex_home_rows">Hàng Trang chủ Plex</string>
     <string name="plex_home_rows_description">Hiện các hàng riêng của Plex từ máy chủ này (Mới thêm gần đây và nhiều hàng khác) trên Trang chủ Nuvio Arc.</string>
+    <string name="server_home_rows">Hàng Trang chủ %1$s</string>
+    <string name="server_home_rows_description">Hiện các hàng riêng của %1$s từ máy chủ này (Mới thêm gần đây và nhiều hàng khác) trên Trang chủ Nuvio Arc.</string>
     <string name="plex_remote_pass_needed">Plex không phát nội dung này khi bạn ở xa nhà. Với ứng dụng như Nuvio Arc, cần Plex Pass trên máy chủ hoặc Remote Watch Pass cho bạn. Ở nhà thì phát miễn phí.</string>
     <string name="server_library_sort_title">Từ A đến Z</string>
     <string name="server_library_sort_released">Phát hành mới nhất</string>

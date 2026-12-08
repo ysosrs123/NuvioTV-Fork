@@ -189,4 +189,15 @@
     <string name="scout_award_bafta">BAFTA</string>
     <string name="scout_award_emmy">Emmys</string>
     <string name="scout_award_actor">Actor Awards</string>
+    <string name="scout_country_top">Top 10 untuk streaming di %1$s</string>
+    <string name="scout_country_cinemas">Di bioskop di %1$s</string>
+    <string name="scout_country_made">Buatan %1$s</string>
+    <string name="scout_country_why_top">Nomor %1$d minggu ini di streaming berlangganan di %2$s.</string>
+    <string name="scout_country_why_cinema">Di bioskop di %1$s sejak %2$s.</string>
+    <string name="scout_country_why_made_series">Serial buatan %1$s, salah satu yang terpopuler saat ini.</string>
+    <string name="scout_country_why_made_film">Film buatan %1$s, salah satu yang terpopuler saat ini.</string>
+    <string name="scout_country_since">Sejak %1$s</string>
+    <string name="scout_country_setting">Tampilkan negara saya di Scout</string>
+    <string name="scout_country_setting_sub">Top 10 untuk streaming, yang tayang di bioskop, dan yang dibuat di negara yang disetel di Android TV Anda</string>
+    <string name="licenses_attributions_justwatch_body">Data ketersediaan streaming dari JustWatch.</string>
 </resources>

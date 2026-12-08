@@ -189,4 +189,15 @@
     <string name="scout_award_bafta">BAFTA</string>
     <string name="scout_award_emmy">Emmys</string>
     <string name="scout_award_actor">Actor Awards</string>
+    <string name="scout_country_top">Top 10 để xem trực tuyến tại %1$s</string>
+    <string name="scout_country_cinemas">Đang chiếu rạp tại %1$s</string>
+    <string name="scout_country_made">Sản xuất tại %1$s</string>
+    <string name="scout_country_why_top">Hạng %1$d tuần này trên dịch vụ xem trực tuyến trả phí tại %2$s.</string>
+    <string name="scout_country_why_cinema">Đang chiếu rạp tại %1$s từ %2$s.</string>
+    <string name="scout_country_why_made_series">Một bộ phim bộ sản xuất tại %1$s, thuộc nhóm được yêu thích nhất hiện nay.</string>
+    <string name="scout_country_why_made_film">Một bộ phim sản xuất tại %1$s, thuộc nhóm được yêu thích nhất hiện nay.</string>
+    <string name="scout_country_since">Từ %1$s</string>
+    <string name="scout_country_setting">Hiện quốc gia của tôi trong Scout</string>
+    <string name="scout_country_setting_sub">Top 10 để xem trực tuyến, phim đang chiếu rạp và tác phẩm sản xuất tại quốc gia đặt trên Android TV của bạn</string>
+    <string name="licenses_attributions_justwatch_body">Dữ liệu về nơi xem trực tuyến từ JustWatch.</string>
 </resources>

@@ -195,4 +195,15 @@
     <string name="scout_award_bafta">BAFTA</string>
     <string name="scout_award_emmy">Emmys</string>
     <string name="scout_award_actor">Actor Awards</string>
+    <string name="scout_country_top">Top 10 za streaming: %1$s</string>
+    <string name="scout_country_cinemas">U kinima: %1$s</string>
+    <string name="scout_country_made">Snimljeno: %1$s</string>
+    <string name="scout_country_why_top">%2$s: ovaj tjedan %1$d. mjesto na streamingu uz pretplatu.</string>
+    <string name="scout_country_why_cinema">%1$s: u kinima od %2$s.</string>
+    <string name="scout_country_why_made_series">Serija iz ove zemlje (%1$s), sada među najpopularnijima.</string>
+    <string name="scout_country_why_made_film">Film iz ove zemlje (%1$s), sada među najpopularnijima.</string>
+    <string name="scout_country_since">Od %1$s</string>
+    <string name="scout_country_setting">Prikaži moju zemlju u Scoutu</string>
+    <string name="scout_country_setting_sub">Top 10 za streaming, što je u kinima i što nastaje u zemlji postavljenoj na vašem Android TV-u</string>
+    <string name="licenses_attributions_justwatch_body">Podaci o dostupnosti streaminga: JustWatch.</string>
 </resources>

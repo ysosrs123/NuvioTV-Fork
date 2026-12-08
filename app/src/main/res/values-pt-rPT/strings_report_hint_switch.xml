@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_playback_switch_off_message">Os botões Reportar estão desligados neste perfil. Liga-os, reproduz o filme e carrega em Reportar nos controlos do leitor.</string>
+    <string name="report_playback_switch_on_action">Ligar botões Reportar</string>
+    <string name="report_playback_switch_on_done">Botões Reportar ligados</string>
+</resources>

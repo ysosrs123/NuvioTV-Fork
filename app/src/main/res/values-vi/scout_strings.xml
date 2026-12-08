@@ -24,7 +24,7 @@
     <string name="scout_row_mixes_sub">Các bản trộn bạn đã lưu và bản trộn ngày lễ theo mùa</string>
     <string name="scout_ratings_enabled">Đánh giá phim</string>
     <string name="scout_ratings_enabled_sub">Hiện nút Đánh giá, ngón tay cái trong menu nhấn giữ và câu hỏi sau khi xem phim</string>
-    <string name="scout_ratings_off_note">Ẩn nút Đánh giá, ngón tay cái trong menu và câu hỏi sau khi xem phim. Đánh giá của bạn vẫn được tính.</string>
+    <string name="scout_ratings_off_note">Ẩn nút Đánh giá bằng ngón tay cái, ngón tay cái trong menu và câu hỏi sau khi xem phim. Đánh giá của bạn vẫn được tính.</string>
     <string name="scout_ask_enabled">Hỏi cảm nhận sau khi xem phim</string>
     <string name="scout_ask_enabled_sub">Không hợp, thích hoặc rất thích khi bạn rời trình phát</string>
     <string name="scout_send_ratings">Gửi đánh giá của tôi tới dịch vụ theo dõi</string>

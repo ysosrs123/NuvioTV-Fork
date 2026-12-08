@@ -11,4 +11,9 @@
     <!-- Nuvio-test additions -->
     <string name="v2_intro_sound_title">Giriş sesi</string>
     <string name="v2_intro_sound_subtitle">Girişi sesiyle oynat, sisteminiz destekliyorsa surround olarak</string>
+    <string name="v2_obsidian_texture_title">Taş dokusu</string>
+    <string name="v2_obsidian_texture_subtitle">Siyah camda belli belirsiz taş damarları</string>
+    <string name="v2_cut_edges_title">Kesme kenarlar</string>
+    <string name="v2_cut_edges_subtitle">Menülerde ve açılır pencerelerde ince, ışıklı bir kenar</string>
+    <string name="original_obsidian_subtitle">İnce kesme kenarlı siyah cam açılır pencereler</string>
 </resources>

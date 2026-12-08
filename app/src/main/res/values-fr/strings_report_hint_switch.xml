@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_playback_switch_off_message">Les boutons Signaler sont désactivés sur ce profil. Activez-les, lancez le film et appuyez sur Signaler dans les commandes du lecteur.</string>
+    <string name="report_playback_switch_on_action">Activer les boutons Signaler</string>
+    <string name="report_playback_switch_on_done">Boutons Signaler activés</string>
+</resources>

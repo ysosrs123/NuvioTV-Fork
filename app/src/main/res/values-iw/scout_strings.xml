@@ -24,7 +24,7 @@
     <string name="scout_row_mixes_sub">המיקסים השמורים שלך ומיקס החג בעונתו</string>
     <string name="scout_ratings_enabled">דירוג כותרים</string>
     <string name="scout_ratings_enabled_sub">מציג את כפתור הדירוג, האגודלים בתפריט הלחיצה הארוכה והשאלה אחרי סרט</string>
-    <string name="scout_ratings_off_note">מסתיר את כפתור הדירוג, את האגודלים בתפריט ואת השאלה אחרי סרט. הדירוגים עדיין נספרים.</string>
+    <string name="scout_ratings_off_note">מסתיר את כפתור הדירוג באגודלים, את האגודלים בתפריט ואת השאלה אחרי סרט. הדירוגים עדיין נספרים.</string>
     <string name="scout_ask_enabled">לשאול איך היה אחרי סרט</string>
     <string name="scout_ask_enabled_sub">לא בשבילי, אהבתי או אהבתי מאוד ביציאה מהנגן</string>
     <string name="scout_send_ratings">שליחת הדירוגים שלי לשירותי מעקב</string>

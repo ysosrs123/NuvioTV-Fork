@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_playback_switch_off_message">Rapportknappar är avstängda i den här profilen. Slå på dem, spela filmen och tryck på Rapportera i spelarens kontroller.</string>
+    <string name="report_playback_switch_on_action">Slå på rapportknappar</string>
+    <string name="report_playback_switch_on_done">Rapportknappar är på</string>
+</resources>

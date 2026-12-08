@@ -41,7 +41,7 @@
     <string name="backup_phone_save_instruction">Quét bằng điện thoại dùng cùng Wi-Fi, hoặc mở địa chỉ trên máy tính. Sau đó nhấn Tải xuống và cất tệp ở nơi an toàn.</string>
     <string name="backup_phone_restore_instruction">Quét bằng điện thoại dùng cùng Wi-Fi, hoặc mở địa chỉ trên máy tính. Sau đó chọn tệp sao lưu. Arc sẽ tiếp tục tại đây khi tệp đến.</string>
     <string name="backup_choose_title">Chọn bản sao lưu</string>
-    <string name="backup_choose_none">Arc không thấy bản sao lưu nào trên thiết bị này. Sau khi cài lại, hãy gửi một bản từ điện thoại.</string>
+    <string name="backup_choose_none">Arc chỉ thấy các bản sao lưu do bản cài đặt này lưu trên thiết bị này. Tệp sao chép từ thiết bị khác, hoặc được lưu trước khi cài lại, có thể không hiện. Hãy gửi tệp từ điện thoại hoặc máy tính.</string>
     <string name="backup_restore_title">Khôi phục những gì</string>
     <string name="backup_restore_from">Bản sao lưu lúc %1$s. Tạo trên: %2$s</string>
     <string name="backup_restore_note">Khôi phục sẽ thay thế các cài đặt này trên thiết bị này, rồi Arc khởi động lại. Khi bạn đã đăng nhập, tài khoản Nuvio sau đó sẽ gửi các cài đặt đã đồng bộ sang các thiết bị khác của bạn.</string>
@@ -81,4 +81,5 @@
     <string name="backup_web_sent">Đã gửi. Tiếp tục trên TV.</string>
     <string name="backup_web_not_backup">Tệp đó không phải bản sao lưu Arc.</string>
     <string name="backup_web_failed">Không thể gửi tệp. Hãy thử lại.</string>
+    <string name="backup_trakt_sign_in_again">Đăng nhập Trakt của bạn vẫn ở thiết bị đã tạo bản sao lưu này. Hãy đăng nhập Trakt tại đây trong Cài đặt > Theo dõi.</string>
 </resources>

@@ -41,7 +41,7 @@
     <string name="backup_phone_save_instruction">Olvasd be egy ugyanazon a Wi-Fi-n lévő telefonnal, vagy nyisd meg a címet egy számítógépen. Ezután nyomd meg a Letöltés gombot, és tárold a fájlt biztonságos helyen.</string>
     <string name="backup_phone_restore_instruction">Olvasd be egy ugyanazon a Wi-Fi-n lévő telefonnal, vagy nyisd meg a címet egy számítógépen. Ezután válaszd ki a mentésfájlt. Amint megérkezik, az Arc itt folytatja.</string>
     <string name="backup_choose_title">Mentés kiválasztása</string>
-    <string name="backup_choose_none">Az Arc nem talál mentést ezen az eszközön. Újratelepítés után inkább küldj egyet a telefonodról.</string>
+    <string name="backup_choose_none">Az Arc csak azokat a mentéseket látja, amelyeket ez a telepítés mentett ezen az eszközön. Egy másik eszközről átmásolt vagy újratelepítés előtt mentett fájl lehet, hogy nem jelenik meg. Inkább küldd el a telefonodról vagy a számítógépedről.</string>
     <string name="backup_restore_title">Mit állítsunk vissza?</string>
     <string name="backup_restore_from">Mentés: %1$s. Készült ezen: %2$s</string>
     <string name="backup_restore_note">A visszaállítás lecseréli ezeket a beállításokat ezen az eszközön, majd az Arc újraindul. Ha be vagy jelentkezve, a Nuvio-fiókod ezután elküldi a szinkronizált beállításait a többi eszközödre.</string>
@@ -81,4 +81,5 @@
     <string name="backup_web_sent">Elküldve. Folytasd a tévén.</string>
     <string name="backup_web_not_backup">Ez a fájl nem Arc-mentés.</string>
     <string name="backup_web_failed">A fájlt nem sikerült elküldeni. Próbáld újra.</string>
+    <string name="backup_trakt_sign_in_again">A Trakt-bejelentkezésed azon az eszközön marad, amelyről ez a biztonsági mentés készült. Itt a Beállítások > Követés alatt jelentkezz be a Traktba.</string>
 </resources>

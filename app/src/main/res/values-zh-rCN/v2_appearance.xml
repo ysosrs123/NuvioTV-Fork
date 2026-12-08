@@ -13,4 +13,9 @@
     <string name="v2_intro_animation_subtitle">在后台加载首页和海报时显示开场动画</string>
     <string name="v2_intro_sound_title">开场音效</string>
     <string name="v2_intro_sound_subtitle">播放开场动画的音效，系统支持时使用环绕声</string>
+    <string name="v2_obsidian_texture_title">石纹</string>
+    <string name="v2_obsidian_texture_subtitle">黑色玻璃中若隐若现的石纹</string>
+    <string name="v2_cut_edges_title">切割边缘</string>
+    <string name="v2_cut_edges_subtitle">菜单和弹窗上的一道细光边</string>
+    <string name="original_obsidian_subtitle">带细切割边缘的黑色玻璃弹窗</string>
 </resources>

@@ -24,7 +24,7 @@
     <string name="scout_row_mixes_sub">Твоји сачувани миксови и празнични микс у сезони</string>
     <string name="scout_ratings_enabled">Оцењивање наслова</string>
     <string name="scout_ratings_enabled_sub">Приказује дугме Оцени, палчеве у менију дугог притиска и питање после филма</string>
-    <string name="scout_ratings_off_note">Скрива дугме Оцени, палчеве у менију и питање после филма. Ваше оцене се и даље рачунају.</string>
+    <string name="scout_ratings_off_note">Скрива дугме Оцени с палчевима, палчеве у менију и питање после филма. Ваше оцене се и даље рачунају.</string>
     <string name="scout_ask_enabled">Питање како је било после филма</string>
     <string name="scout_ask_enabled_sub">Није за мене, свиђа ми се или обожавам при изласку из плејера</string>
     <string name="scout_send_ratings">Шаљи моје оцене услугама праћења</string>

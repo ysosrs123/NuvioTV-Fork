@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_check_open_video">Video-instellingen openen</string>
+    <string name="report_found_torrent_title">Deze torrent heeft bijna geen seeds</string>
+    <string name="report_found_torrent_none">Niemand deelt het hele bestand, dus het komt te langzaam binnen om soepel af te spelen. Dit komt door de torrent, niet door Arc. Probeer een bron met meer seeds of een Debrid-bron.</string>
+    <string name="report_found_torrent_one">Maar één persoon deelt dit bestand, dus het komt te langzaam binnen om soepel af te spelen. Dit komt door de torrent, niet door Arc. Probeer een bron met meer seeds of een Debrid-bron.</string>
+    <string name="report_found_torrent_two">Maar twee mensen delen dit bestand, dus het komt te langzaam binnen om soepel af te spelen. Dit komt door de torrent, niet door Arc. Probeer een bron met meer seeds of een Debrid-bron.</string>
+    <string name="report_found_rate_title">Je scherm heeft geen frequentie die bij deze film past</string>
+    <string name="report_found_rate_res">Deze film loopt op %1$s beelden per seconde, maar je scherm biedt bij deze resolutie alleen %2$s Hz, dus beweging hapert %3$s. Zet ‘Resolutie aanpassen’ aan in Arc, of kies %4$s in de beeldinstellingen van het apparaat zelf.</string>
+    <string name="report_found_rate_box">Deze film loopt op %1$s beelden per seconde, maar je scherm biedt bij deze resolutie alleen %2$s Hz, dus beweging hapert %3$s. Kies %4$s in de beeldinstellingen van het apparaat zelf, als die er is.</string>
+    <string name="report_found_judder_once">ongeveer één keer per seconde</string>
+    <string name="report_found_judder_twice">ongeveer twee keer per seconde</string>
+    <string name="report_found_judder_often">meerdere keren per seconde</string>
+    <string name="report_found_rate_hz">%1$s Hz</string>
+    <string name="report_found_rate_either">%1$s Hz of %2$s Hz</string>
+    <string name="report_found_rate_mode">%1$s op %2$s Hz</string>
+    <string name="report_found_rate_no_other">geen andere frequentie bij deze resolutie</string>
+    <string name="report_found_memory_title">Het apparaat had te weinig geheugen</string>
+    <string name="report_found_memory">Android heeft Arc gesloten omdat het apparaat te weinig geheugen had. Arc zelf gebruikte een normale hoeveelheid. Start het apparaat opnieuw om het geheugen vrij te maken en sluit apps die op de achtergrond draaien. Een 1080p-versie van een film heeft minder geheugen nodig dan een grote 4K-versie.</string>
+    <string name="report_found_memory_facts">Arc %1$d MB · apparaat %2$d GB · %3$d MB over</string>
+    <string name="report_found_firmware_title">De eigen software van het apparaat is gecrasht</string>
+    <string name="report_found_firmware_test">Arc is gesloten door een fout in de firmware van het apparaat (een onderdeel met de naam %1$s), niet in Arc. Dit gebeurt op testfirmware van Ugoos. Staat FEL aan, probeer het dan uit te zetten in de instellingen van het apparaat, of wacht op een firmware-update van Ugoos.</string>
+    <string name="report_found_firmware">Arc is gesloten door een fout in de firmware van het apparaat (een onderdeel met de naam %1$s), niet in Arc. Dit gebeurt op firmware van Ugoos. Staat FEL aan, probeer het dan uit te zetten in de instellingen van het apparaat, of wacht op een firmware-update van Ugoos.</string>
+    <string name="report_found_firmware_test_label">testfirmware</string>
+</resources>

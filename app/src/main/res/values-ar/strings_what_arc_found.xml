@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_check_open_video">فتح إعدادات الفيديو</string>
+    <string name="report_found_torrent_title">هذا التورنت لا يكاد يملك بذورًا</string>
+    <string name="report_found_torrent_none">لا أحد يشارك الملف كاملًا، لذا يصل ببطء شديد لا يكفي لتشغيل سلس. هذا من التورنت وليس من Arc. جرّب مصدرًا فيه بذور أكثر، أو مصدر Debrid.</string>
+    <string name="report_found_torrent_one">شخص واحد فقط يشارك هذا الملف، لذا يصل ببطء شديد لا يكفي لتشغيل سلس. هذا من التورنت وليس من Arc. جرّب مصدرًا فيه بذور أكثر، أو مصدر Debrid.</string>
+    <string name="report_found_torrent_two">شخصان فقط يشاركان هذا الملف، لذا يصل ببطء شديد لا يكفي لتشغيل سلس. هذا من التورنت وليس من Arc. جرّب مصدرًا فيه بذور أكثر، أو مصدر Debrid.</string>
+    <string name="report_found_rate_title">لا تملك شاشتك معدلًا يناسب هذا الفيلم</string>
+    <string name="report_found_rate_res">يعمل هذا الفيلم بمعدل %1$s إطارًا في الثانية، لكن شاشتك لا تقدم سوى %2$s هرتز بهذه الدقة، لذا تهتز الحركة %3$s. شغّل «مطابقة دقة العرض» في Arc، أو اختر %4$s من إعدادات العرض في الجهاز نفسه.</string>
+    <string name="report_found_rate_box">يعمل هذا الفيلم بمعدل %1$s إطارًا في الثانية، لكن شاشتك لا تقدم سوى %2$s هرتز بهذه الدقة، لذا تهتز الحركة %3$s. اختر %4$s من إعدادات العرض في الجهاز نفسه إن كان متاحًا.</string>
+    <string name="report_found_judder_once">نحو مرة في الثانية</string>
+    <string name="report_found_judder_twice">نحو مرتين في الثانية</string>
+    <string name="report_found_judder_often">عدة مرات في الثانية</string>
+    <string name="report_found_rate_hz">%1$s هرتز</string>
+    <string name="report_found_rate_either">%1$s هرتز أو %2$s هرتز</string>
+    <string name="report_found_rate_mode">%1$s بتردد %2$s هرتز</string>
+    <string name="report_found_rate_no_other">لا يوجد معدل آخر بهذه الدقة</string>
+    <string name="report_found_memory_title">نفدت ذاكرة الجهاز</string>
+    <string name="report_found_memory">أغلق Android تطبيق Arc لأن ذاكرة الجهاز لم تكن كافية. كان Arc نفسه يستخدم قدرًا عاديًا منها. أعد تشغيل الجهاز لتفريغ ذاكرته، وأغلق التطبيقات العاملة في الخلفية. تحتاج نسخة 1080p من الفيلم ذاكرة أقل من نسخة 4K كبيرة.</string>
+    <string name="report_found_memory_facts">Arc %1$d MB · الجهاز %2$d GB · %3$d MB متاحة</string>
+    <string name="report_found_firmware_title">تعطّل برنامج الجهاز نفسه</string>
+    <string name="report_found_firmware_test">أُغلق Arc بسبب خلل داخل البرنامج الثابت للجهاز (جزء اسمه %1$s)، وليس في Arc. يحدث هذا في البرنامج الثابت التجريبي من Ugoos. إذا كان FEL مفعّلًا، فجرّب إيقافه من إعدادات الجهاز، أو انتظر تحديثًا للبرنامج الثابت من Ugoos.</string>
+    <string name="report_found_firmware">أُغلق Arc بسبب خلل داخل البرنامج الثابت للجهاز (جزء اسمه %1$s)، وليس في Arc. يحدث هذا في البرنامج الثابت من Ugoos. إذا كان FEL مفعّلًا، فجرّب إيقافه من إعدادات الجهاز، أو انتظر تحديثًا للبرنامج الثابت من Ugoos.</string>
+    <string name="report_found_firmware_test_label">برنامج ثابت تجريبي</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_titles_as_text">العناوين كنص</string>
+    <string name="layout_titles_as_text_sub">عرض العناوين كنص عادي بدلاً من شعاراتها في الصفحة الرئيسية وصفحات التفاصيل وScout والمشغّل.</string>
+    <string name="layout_title_text_size">حجم العنوان</string>
+    <string name="layout_title_text_size_sub">حجم العناوين المعروضة كنص.</string>
+    <string name="layout_title_text_size_standard">عادي</string>
+    <string name="layout_title_text_size_large">كبير</string>
+    <string name="layout_title_text_size_extra_large">كبير جدًا</string>
+</resources>

@@ -710,8 +710,6 @@
     <string name="audio_dv5_to_dv81_sub">Sinjalizo transmetimet Profile 5 si Profile 8.1 për dalje të përputhshme me HDR10. Ndihmon në pajisje që nuk kanë dekoder native DV5.</string>
     <string name="audio_strip_hdr10plus_title">Hiq metadata HDR10+</string>
     <string name="audio_strip_hdr10plus_sub">Hiq metadata dinamike HDR10+ nga transmetimet. Kur Konverto në DV8.1 është gjithashtu aktiv, heqja kryhet pas konvertimit.</string>
-    <string name="audio_dv7_preserve_mapping_title">Ruaj hartëzimin DV (DV7 në DV8.1)</string>
-    <string name="audio_dv7_preserve_mapping_sub">Ruan tone-mapping-un origjinal të synuar nga krijuesi, me koston e pak më shumë përpunimi për kuadër.</string>
     <string name="dv7_libdovi_mode_caption" translatable="false">Conversion mode (auto-selected, do not change unless instructed). Pick one to force it; None uses auto. Active only when DV7 Handling is Convert to DV8.1.</string>
     <string name="dv7_libdovi_mode_row_title" translatable="false">Conversion mode</string>
     <string name="dv7_libdovi_mode_none_title" translatable="false">None</string>
@@ -2796,7 +2794,7 @@
     <string name="playback_cache_vod_size">Madhësia e cache-it VOD</string>
     <string name="playback_cache_vod_size_sub">Përdorimi maksimal i diskut për cache-in progresiv VOD (hiqet me LRU).</string>
     <string name="playback_cache_info_range">Diapazoni: %1$d-%2$d MB.</string>
-    <string name="playback_cache_info_auto">Modaliteti automatik synon rreth 10% të hapësirës së lirë.</string>
+    <string name="playback_cache_info_auto">Modaliteti automatik synon rreth 20% të hapësirës së lirë.</string>
     <string name="playback_cache_info_manual_headroom">Modaliteti manual mban rreth %1$dMB hapësirë rezervë.</string>
     <string name="playback_cache_info_free_disk">Hapësira e lirë në disk: %1$s.</string>
     <string name="playback_cache_info_restart">Kufiri i ri i cache-it zbatohet pas rinisjes së aplikacionit kur ndryshohet modaliteti/madhësia.</string>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_check_open_video">Deschide setările Video</string>
+    <string name="report_found_torrent_title">Acest torrent nu are aproape niciun seed</string>
+    <string name="report_found_torrent_none">Nimeni nu partajează fișierul complet, așa că sosește prea încet pentru o redare fluidă. Asta vine de la torrent, nu de la Arc. Încearcă o sursă cu mai multe seeduri sau o sursă Debrid.</string>
+    <string name="report_found_torrent_one">Doar o persoană partajează acest fișier, așa că sosește prea încet pentru o redare fluidă. Asta vine de la torrent, nu de la Arc. Încearcă o sursă cu mai multe seeduri sau o sursă Debrid.</string>
+    <string name="report_found_torrent_two">Doar două persoane partajează acest fișier, așa că sosește prea încet pentru o redare fluidă. Asta vine de la torrent, nu de la Arc. Încearcă o sursă cu mai multe seeduri sau o sursă Debrid.</string>
+    <string name="report_found_rate_title">Ecranul tău nu are o frecvență potrivită pentru acest film</string>
+    <string name="report_found_rate_res">Acest film rulează la %1$s cadre pe secundă, dar ecranul tău oferă doar %2$s Hz la această rezoluție, așa că mișcarea sacadează %3$s. Activează „Potrivire rezoluție” în Arc sau alege %4$s în setările de afișare ale dispozitivului.</string>
+    <string name="report_found_rate_box">Acest film rulează la %1$s cadre pe secundă, dar ecranul tău oferă doar %2$s Hz la această rezoluție, așa că mișcarea sacadează %3$s. Alege %4$s în setările de afișare ale dispozitivului, dacă există.</string>
+    <string name="report_found_judder_once">cam o dată pe secundă</string>
+    <string name="report_found_judder_twice">cam de două ori pe secundă</string>
+    <string name="report_found_judder_often">de mai multe ori pe secundă</string>
+    <string name="report_found_rate_hz">%1$s Hz</string>
+    <string name="report_found_rate_either">%1$s Hz sau %2$s Hz</string>
+    <string name="report_found_rate_mode">%1$s la %2$s Hz</string>
+    <string name="report_found_rate_no_other">nicio altă frecvență la această rezoluție</string>
+    <string name="report_found_memory_title">Dispozitivul a rămas fără memorie</string>
+    <string name="report_found_memory">Android a închis Arc pentru că dispozitivul avea prea puțină memorie. Arc folosea o cantitate normală. Repornește dispozitivul ca să-i eliberezi memoria și închide aplicațiile care rulează în fundal. O copie 1080p a unui film are nevoie de mai puțină memorie decât una 4K mare.</string>
+    <string name="report_found_memory_facts">Arc %1$d MB · dispozitiv %2$d GB · %3$d MB liberi</string>
+    <string name="report_found_firmware_title">Software-ul dispozitivului s-a blocat</string>
+    <string name="report_found_firmware_test">Arc a fost închis de o eroare din firmware-ul dispozitivului (o parte numită %1$s), nu din Arc. Se întâmplă pe firmware-ul de test Ugoos. Dacă FEL este activat, încearcă să-l dezactivezi din setările dispozitivului sau așteaptă o actualizare de firmware de la Ugoos.</string>
+    <string name="report_found_firmware">Arc a fost închis de o eroare din firmware-ul dispozitivului (o parte numită %1$s), nu din Arc. Se întâmplă pe firmware-ul Ugoos. Dacă FEL este activat, încearcă să-l dezactivezi din setările dispozitivului sau așteaptă o actualizare de firmware de la Ugoos.</string>
+    <string name="report_found_firmware_test_label">firmware de test</string>
+</resources>

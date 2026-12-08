@@ -806,8 +806,6 @@
     <string name="audio_dv5_to_dv81_sub">Prepisuje metapodatke profila 5 kao profil 8.1. Samo za uređaje bez nativnog DV5 dekodera. Boje mogu biti pogrešne.</string>
     <string name="audio_strip_hdr10plus_title">Ukloni HDR10+ metapodatke</string>
     <string name="audio_strip_hdr10plus_sub">Ukloni HDR10+ dinamičke metapodatke iz strimova. Kada je takođe omogućeno "Pretvori u DV8.1", uklanjanje se vrši nakon konverzije.</string>
-    <string name="audio_dv7_preserve_mapping_title">Sačuvaj DV preslikavanje (DV7 u DV8.1)</string>
-    <string name="audio_dv7_preserve_mapping_sub">Traži od libdovi da zadrži mapiranje, ali u ovoj verziji to ne može, pa reprodukcija koristi standardnu 8.1 konverziju i mapiranje se ne zadržava.</string>
     <string name="dv7_libdovi_mode_caption" translatable="false">Conversion mode (auto-selected, do not change unless instructed). Pick one to force it; None uses auto. Active only when DV7 Handling is Convert to DV8.1.</string>
     <string name="dv7_libdovi_mode_row_title" translatable="false">Conversion mode</string>
     <string name="dv7_libdovi_mode_none_title" translatable="false">None</string>
@@ -848,10 +846,13 @@
     <string name="sub_secondary_lang">Sekundarni željeni jezik</string>
     <string name="sub_use_forced_subtitles">Koristi forsirane titlove</string>
     <string name="sub_use_forced_subtitles_desc">Daj prednost forsiranim titlovima kada se jezik zvuka podudara sa jezikom titlova; ako su nedostupni, ne biraj ništa</string>
+    <string name="sub_prefer_sdh">Daj prednost SDH titlovima</string>
+    <string name="sub_prefer_sdh_desc">Kada se biraju potpuni titlovi, izaberi SDH (opisi zvuka i imena govornika) umesto standardnih na istom jeziku</string>
     <string name="sub_show_only_preferred_languages">Prikaži samo željene jezike</string>
     <string name="sub_show_only_preferred_languages_desc">Sakrij sve ostale jezike titlova sa liste izbora</string>
     <string name="sub_strip_sdh">Ukloni SDH titlove</string>
     <string name="sub_strip_sdh_desc">Sakrij opise zvuka i oznake govornika u tekstualnim titlovima</string>
+    <string name="sub_strip_sdh_ignored_by_prefer_sdh">Zanemaruje se dok je uključeno Daj prednost SDH titlovima</string>
     <string name="sub_organization">Organizacija titlova</string>
     <string name="sub_size">Veličina</string>
     <string name="sub_vertical_offset">Vertikalni pomak</string>
@@ -1240,7 +1241,9 @@
     <string name="debrid_stream_per_resolution_limit_title">Ograničenje po rezoluciji</string>
     <string name="debrid_stream_per_resolution_limit_subtitle">Ograničite ponovljene 2160p, 1080p, 720p rezultate nakon sortiranja.</string>
     <string name="debrid_stream_per_quality_limit_title">Ograničenje po kvalitetu</string>
+    <string name="debrid_stream_per_resolution_quality_limit_title">Ograničenje po rezoluciji i kvalitetu</string>
     <string name="debrid_stream_per_quality_limit_subtitle">Ograničite ponovljene BluRay, WEB-DL, REMUX rezultate nakon sortiranja.</string>
+    <string name="debrid_stream_per_resolution_quality_limit_subtitle">Ograničite ponovljene rezultate za svaki par rezolucije i kvaliteta (na primer 4K REMUX ili 1080p WEB-DL) nakon sortiranja.</string>
     <string name="debrid_stream_size_range_title">Opseg veličine</string>
     <string name="debrid_stream_size_range_subtitle">Filtrirajte strimove po veličini datoteke.</string>
     <string name="debrid_stream_resolutions_preferred">Željene rezolucije</string>
@@ -3027,6 +3030,7 @@
     <string name="web_debrid_stream_rules">Pravila za strimove</string>
     <string name="web_debrid_per_resolution">Po rezoluciji</string>
     <string name="web_debrid_per_quality">Po kvalitetu</string>
+    <string name="web_debrid_per_resolution_quality">Po rezoluciji i kvalitetu</string>
     <string name="web_debrid_min_size_gb">Min. veličina (GB)</string>
     <string name="web_debrid_max_size_gb">Maks. veličina (GB)</string>
     <string name="web_debrid_restore_default">Vrati podrazumevano</string>
@@ -3088,7 +3092,7 @@
     <string name="playback_cache_vod_size">VOD veličina keša</string>
     <string name="playback_cache_vod_size_sub">Maksimalno zauzeće diska za progresivni VOD keš (sa LRU brisanjem najstarijih podataka).</string>
     <string name="playback_cache_info_range">Opseg: %1$d-%2$d MB.</string>
-    <string name="playback_cache_info_auto">Automatski režim cilja oko 10% slobodnog prostora.</string>
+    <string name="playback_cache_info_auto">Automatski režim cilja oko 20% slobodnog prostora.</string>
     <string name="playback_cache_info_manual_headroom">Ručni režim zadržava oko %1$dMB rezerve.</string>
     <string name="playback_cache_info_free_disk">Dostupno slobodnog prostora: %1$s.</string>
     <string name="playback_cache_info_restart">Novo ograničenje keša se primenjuje nakon ponovnog pokretanja aplikacije pri promeni režima ili veličine.</string>
@@ -4059,7 +4063,7 @@
     <string name="party_avatar_set_thumbs">Palčevi</string>
     <string name="party_invite_leaves_current">Pridruživanjem napuštate grupu u kojoj ste sada.</string>
     <string name="layout_episode_synopsis_under_row">Opis epizode ispod reda</string>
-    <string name="layout_episode_synopsis_under_row_sub">Prikaži opis fokusirane epizode ispod reda epizoda u izgledu Nuvio V2.</string>
+    <string name="layout_episode_synopsis_under_row_sub">Prikaži opis fokusirane epizode ispod reda epizoda u izgledu Arc.</string>
     <string name="detail_episode_synopsis_none">Ova epizoda još nema opis.</string>
     <string name="player_track_role_commentary">Komentar</string>
     <string name="player_track_role_audio_description">Audio opis</string>
@@ -4164,6 +4168,7 @@
     <string name="format_check_route_no_dv">Reprodukovano bez Dolby Vision dekodera.</string>
     <string name="format_check_note_closed_app">Aplikacija se prošli put zatvorila tokom ovog klipa, pa je preskočen.</string>
     <string name="format_check_dv_clip_not_judged">Nije moglo da se proceni na ovom uređaju. Probajte film u Dolby Vision formatu.</string>
+    <string name="format_check_av1_low_memory">Ovaj uređaj ima premalo memorije da ga softverski dekodira, pa je preskočen.</string>
     <string name="format_check_note_tunneling">Tunelirana reprodukcija je uključena.</string>
     <string name="format_check_note_main_player">Vaš izabrani plejer je MPV, pa je ova provera koristila glavni plejer.</string>
     <string name="format_check_note_audio_off">Ovaj format je isključen u vašim audio podešavanjima.</string>
@@ -4315,7 +4320,7 @@
     <string name="report_exit_item">Šta je Android prijavio</string>
     <string name="report_exit_item_hint">Zašto se Arc zatvorio i kada</string>
     <string name="report_exit_trace">Sistemski trag</string>
-    <string name="report_exit_trace_hint">Gde je Arc stao, očišćeno na isti način</string>
+    <string name="report_exit_trace_hint">Gde se Arc zaustavio i poslednji redovi Arc dnevnika neposredno pre toga, koji mogu navesti šta se reprodukovalo. Očišćeno na isti način.</string>
     <string name="report_exit_none">Nije pronađeno nedavno neočekivano zatvaranje.</string>
     <string name="report_exit_cannot_tell">Android na ovom uređaju ne govori aplikaciji Arc zašto se zatvorila.</string>
     <string name="report_exit_prompt_title">Pitaj nakon neočekivanog zatvaranja</string>
@@ -4397,8 +4402,10 @@
     <string name="display_mode_measured">Izmereno</string>
     <string name="display_mode_measured_off">Ekran radi na %1$s Hz, a ne na %2$s Hz</string>
     <string name="qms_hint_title">Vaš TV ne drži broj slika u sekundi filma</string>
-    <string name="qms_hint_fix">Najbolje rešenje: isključite QMS na TV-u</string>
-    <string name="qms_hint_fix_hint">U podešavanjima samog TV-a za ovaj HDMI ulaz. Arc to ne može da promeni.</string>
+    <string name="qms_hint_way_tv">Najglađe: isključite QMS na TV-u</string>
+    <string name="qms_hint_way_tv_hint">U podešavanjima samog TV-a za ovaj HDMI ulaz. Ekran se na trenutak zatamni kada film počne. Arc to ne može da promeni.</string>
+    <string name="qms_hint_way_film">Bez tamnog ekrana: isključena auto brzina osvežavanja, uz podešavanje za filmove na vašem TV-u</string>
+    <string name="qms_hint_way_film_hint">Uređaj ostaje na 60 Hz, a TV sam uklanja trzanje: Real Cinema na LG (samo uz isključen QMS), CineMotion na Sony, Judder Reduction podešen nisko na Samsung, TCL i Hisense. Ako vaš uređaj ima svoje podešavanje broja slika u sekundi, isključite i njega.</string>
     <string name="qms_hint_off">Isključi auto brzinu osvežavanja</string>
     <string name="qms_hint_keep">Ostavi kako jeste</string>
     <string name="sub_prefer_addon_subtitles">Prvo titlovi iz dodataka</string>
@@ -4412,12 +4419,13 @@
     <string name="playback_afr_settle_delay_seconds">%1$d s</string>
     <string name="playback_afr_allow_low_rates">Dozvoli 25 i 30 Hz</string>
     <string name="playback_afr_allow_low_rates_sub">Pušta video od 25 i 30 fps na 25 i 30 Hz umesto na 50 i 60 Hz, ako ih TV podržava.</string>
+    <string name="playback_afr_other_sizes">Koristi drugu rezoluciju po potrebi</string>
+    <string name="playback_afr_other_sizes_sub">Ako TV nema odgovarajuću frekvenciju u ovoj rezoluciji, Arc može da pređe na onu koja je ima, na primer 4K na 24 Hz. Nikad niže od videa. Uobičajena rezolucija se vraća kada zaustavite.</string>
     <string name="qms_hint_body_v2">Arc je zatražio %1$s Hz, ali ekran radi na %2$s Hz. %3$s</string>
     <string name="qms_hint_body_qms_v2">Arc je zatražio %1$s Hz. Televizor je promenio frekvenciju bez potpune promene (QMS) i radi na %2$s Hz. %3$s</string>
     <string name="qms_hint_effect_repeat">Otprilike svakih %1$d s možete primetiti ponovljeni kadar.</string>
     <string name="qms_hint_effect_judder">To se vidi kao ravnomerno trzanje.</string>
     <string name="qms_hint_mode_tip">Neki uređaji i prijemnici imaju podešavanje za tačne filmske frekvencije (23,976 Hz), često zvane razlomljene. Arc to ne može da promeni.</string>
-    <string name="qms_hint_off_hint_qms">Arc tada prestaje da traži frekvenciju filma. Televizor i dalje može sam da je menja.</string>
     <string name="qms_hint_ok">U redu</string>
     <string name="about_update_optimize_install_title">Optimizuj ažuriranja tokom instalacije</string>
     <string name="about_update_optimize_install_subtitle">Brže prvo pokretanje posle ažuriranja, ali se aplikacija zatvara na oko minut tokom instalacije. Isključi da bi se koristio Android ekran za instalaciju</string>

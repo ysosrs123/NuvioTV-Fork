@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_stats_corner">Розташування панелі статистики</string>
+    <string name="playback_stats_corner_sub">У якому куті екрана показується статистика відтворення.</string>
+    <string name="playback_stats_corner_top_right">Праворуч угорі</string>
+    <string name="playback_stats_corner_top_left">Ліворуч угорі</string>
+    <string name="playback_stats_corner_bottom_right">Праворуч унизу</string>
+    <string name="playback_stats_corner_bottom_left">Ліворуч унизу</string>
+    <string name="playback_stats_corner_across_top">Угорі на всю ширину</string>
+</resources>

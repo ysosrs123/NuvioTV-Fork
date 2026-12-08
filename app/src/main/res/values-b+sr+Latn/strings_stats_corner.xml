@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_stats_corner">Položaj panela statistike</string>
+    <string name="playback_stats_corner_sub">U kom uglu ekrana se prikazuje panel statistike reprodukcije.</string>
+    <string name="playback_stats_corner_top_right">Gore desno</string>
+    <string name="playback_stats_corner_top_left">Gore levo</string>
+    <string name="playback_stats_corner_bottom_right">Dole desno</string>
+    <string name="playback_stats_corner_bottom_left">Dole levo</string>
+    <string name="playback_stats_corner_across_top">Preko vrha ekrana</string>
+</resources>

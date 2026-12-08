@@ -204,6 +204,8 @@
     <string name="plex_home_user_description">Napredek, oznake ogledanega in Nadaljuj z gledanjem sledijo temu uporabniku.</string>
     <string name="plex_home_rows">Vrstice začetnega zaslona Plex</string>
     <string name="plex_home_rows_description">Prikaže lastne vrstice Plex s tega strežnika (Nedavno dodano in več) na začetnem zaslonu Nuvio Arc.</string>
+    <string name="server_home_rows">Vrstice začetnega zaslona %1$s</string>
+    <string name="server_home_rows_description">Prikaže lastne vrstice %1$s s tega strežnika (Nedavno dodano in več) na začetnem zaslonu Nuvio Arc.</string>
     <string name="plex_remote_pass_needed">Plex tega ne predvaja zunaj doma. V aplikacijah, kot je Nuvio Arc, je za to potreben Plex Pass na strežniku ali Remote Watch Pass za vas. Doma predvaja brezplačno.</string>
     <string name="server_library_sort_title">Od A do Ž</string>
     <string name="server_library_sort_released">Najnovejše izdaje</string>

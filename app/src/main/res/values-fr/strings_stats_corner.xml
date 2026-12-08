@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_stats_corner">Position du panneau de statistiques</string>
+    <string name="playback_stats_corner_sub">Coin de l\'écran où s\'affichent les statistiques de lecture.</string>
+    <string name="playback_stats_corner_top_right">En haut à droite</string>
+    <string name="playback_stats_corner_top_left">En haut à gauche</string>
+    <string name="playback_stats_corner_bottom_right">En bas à droite</string>
+    <string name="playback_stats_corner_bottom_left">En bas à gauche</string>
+    <string name="playback_stats_corner_across_top">Sur toute la largeur en haut</string>
+</resources>

@@ -41,7 +41,7 @@
     <string name="backup_phone_save_instruction">Відскануйте телефоном у тій самій мережі Wi-Fi або відкрийте адресу на комп\'ютері. Потім натисніть «Завантажити» і збережіть файл у надійному місці.</string>
     <string name="backup_phone_restore_instruction">Відскануйте телефоном у тій самій мережі Wi-Fi або відкрийте адресу на комп\'ютері. Потім виберіть файл копії. Arc продовжить тут, щойно файл надійде.</string>
     <string name="backup_choose_title">Виберіть копію</string>
-    <string name="backup_choose_none">Arc не бачить резервних копій на цій приставці. Після перевстановлення надішліть копію з телефона.</string>
+    <string name="backup_choose_none">Arc бачить лише копії, збережені цим встановленням на цій приставці. Файл, скопійований з іншого пристрою або збережений до перевстановлення, може не з’явитися. Надішліть його з телефона або комп’ютера.</string>
     <string name="backup_restore_title">Що відновити</string>
     <string name="backup_restore_from">Копія від %1$s. Створено на: %2$s</string>
     <string name="backup_restore_note">Відновлення замінить ці налаштування на цій приставці, потім Arc перезапуститься. Якщо ви увійшли в акаунт, ваш акаунт Nuvio потім надішле синхронізовані налаштування на інші ваші пристрої.</string>
@@ -81,4 +81,5 @@
     <string name="backup_web_sent">Надіслано. Продовжте на ТБ.</string>
     <string name="backup_web_not_backup">Цей файл не є копією Arc.</string>
     <string name="backup_web_failed">Не вдалося надіслати файл. Спробуйте ще раз.</string>
+    <string name="backup_trakt_sign_in_again">Вхід у Trakt залишається на пристрої, з якого зроблено цю резервну копію. Увійдіть у Trakt тут: «Налаштування > Tracking».</string>
 </resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_stats_corner">موضع لوحة الإحصائيات</string>
+    <string name="playback_stats_corner_sub">زاوية الشاشة التي تظهر فيها لوحة إحصائيات التشغيل.</string>
+    <string name="playback_stats_corner_top_right">أعلى اليمين</string>
+    <string name="playback_stats_corner_top_left">أعلى اليسار</string>
+    <string name="playback_stats_corner_bottom_right">أسفل اليمين</string>
+    <string name="playback_stats_corner_bottom_left">أسفل اليسار</string>
+    <string name="playback_stats_corner_across_top">على امتداد الأعلى</string>
+</resources>

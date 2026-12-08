@@ -11,4 +11,9 @@
     <!-- Nuvio-test additions -->
     <string name="v2_intro_sound_title">Вступний звук</string>
     <string name="v2_intro_sound_subtitle">Відтворювати вступ зі звуком, в об’ємному звуці, якщо система його підтримує</string>
+    <string name="v2_obsidian_texture_title">Текстура каменю</string>
+    <string name="v2_obsidian_texture_subtitle">Ледь помітні кам’яні смуги в чорному склі</string>
+    <string name="v2_cut_edges_title">Гранчасті краї</string>
+    <string name="v2_cut_edges_subtitle">Тонкий світлий край у меню та спливних вікнах</string>
+    <string name="original_obsidian_subtitle">Спливні вікна з чорного скла з тонким гранчастим краєм</string>
 </resources>

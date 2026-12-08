@@ -24,7 +24,7 @@
     <string name="scout_row_mixes_sub">Tus mixes guardados y el mix de la fiesta de temporada</string>
     <string name="scout_ratings_enabled">Valorar títulos</string>
     <string name="scout_ratings_enabled_sub">Muestra el botón Valorar, los pulgares en el menú de pulsación larga y la pregunta tras una película</string>
-    <string name="scout_ratings_off_note">Oculta el botón Valorar, los pulgares del menú y la pregunta al final de una película. Tus valoraciones siguen contando.</string>
+    <string name="scout_ratings_off_note">Oculta el botón Valorar con pulgares, los pulgares del menú y la pregunta al final de una película. Tus valoraciones siguen contando.</string>
     <string name="scout_ask_enabled">Preguntar qué tal tras una película</string>
     <string name="scout_ask_enabled_sub">No es para mí, me gusta o me encanta al salir del reproductor</string>
     <string name="scout_send_ratings">Enviar mis valoraciones a los trackers</string>

@@ -11,4 +11,9 @@
     <!-- Nuvio-test additions -->
     <string name="v2_intro_sound_title">Uvodni zvuk</string>
     <string name="v2_intro_sound_subtitle">Pušta uvod sa zvukom, u surround zvuku ako ga vaš sistem podržava</string>
+    <string name="v2_obsidian_texture_title">Tekstura kamena</string>
+    <string name="v2_obsidian_texture_subtitle">Blage kamene šare u crnom staklu</string>
+    <string name="v2_cut_edges_title">Brušeni rubovi</string>
+    <string name="v2_cut_edges_subtitle">Tanak osvijetljen rub na menijima i skočnim prozorima</string>
+    <string name="original_obsidian_subtitle">Skočni prozori od crnog stakla s tankim brušenim rubom</string>
 </resources>

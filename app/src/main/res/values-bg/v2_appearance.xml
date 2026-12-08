@@ -11,4 +11,9 @@
     <!-- Nuvio-test additions -->
     <string name="v2_intro_sound_title">Начален звук</string>
     <string name="v2_intro_sound_subtitle">Пуска въведението със звук, в съраунд, ако системата ви го поддържа</string>
+    <string name="v2_obsidian_texture_title">Каменна текстура</string>
+    <string name="v2_obsidian_texture_subtitle">Едва забележими каменни ивици в черното стъкло</string>
+    <string name="v2_cut_edges_title">Шлифовани ръбове</string>
+    <string name="v2_cut_edges_subtitle">Фин осветен ръб на менюта и изскачащи прозорци</string>
+    <string name="original_obsidian_subtitle">Изскачащи прозорци от черно стъкло с фин шлифован ръб</string>
 </resources>

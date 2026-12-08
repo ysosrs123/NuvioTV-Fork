@@ -41,7 +41,7 @@
     <string name="backup_phone_save_instruction">Naskenujte telefonem ve stejné síti Wi-Fi nebo otevřete adresu na počítači. Pak stiskněte Stáhnout a uložte soubor na bezpečné místo.</string>
     <string name="backup_phone_restore_instruction">Naskenujte telefonem ve stejné síti Wi-Fi nebo otevřete adresu na počítači. Pak vyberte soubor zálohy. Arc bude pokračovat zde, jakmile dorazí.</string>
     <string name="backup_choose_title">Vyberte zálohu</string>
-    <string name="backup_choose_none">Arc v tomto zařízení nevidí žádné zálohy. Po přeinstalaci pošlete zálohu z telefonu.</string>
+    <string name="backup_choose_none">Arc vidí jen zálohy, které v tomto zařízení uložila tato instalace. Soubor zkopírovaný z jiného zařízení nebo uložený před přeinstalací se nemusí zobrazit. Pošlete ho z telefonu nebo počítače.</string>
     <string name="backup_restore_title">Co obnovit</string>
     <string name="backup_restore_from">Záloha z %1$s. Vytvořeno na: %2$s</string>
     <string name="backup_restore_note">Obnovení nahradí tato nastavení v tomto zařízení a pak se Arc restartuje. Když jste přihlášeni, váš účet Nuvio pak pošle svá synchronizovaná nastavení do vašich dalších zařízení.</string>
@@ -81,4 +81,5 @@
     <string name="backup_web_sent">Odesláno. Pokračujte na televizoru.</string>
     <string name="backup_web_not_backup">Tento soubor není záloha Arc.</string>
     <string name="backup_web_failed">Soubor se nepodařilo odeslat. Zkuste to znovu.</string>
+    <string name="backup_trakt_sign_in_again">Přihlášení k Trakt zůstává v zařízení, ve kterém byla tato záloha vytvořena. Přihlaste se k Trakt zde v Nastavení > Tracking.</string>
 </resources>

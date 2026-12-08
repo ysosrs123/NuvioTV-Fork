@@ -11,4 +11,9 @@
     <!-- Nuvio-test additions -->
     <string name="v2_intro_sound_title">صوت المقدمة</string>
     <string name="v2_intro_sound_subtitle">تشغيل المقدمة مع صوتها، بصوت محيطي إذا كان نظامك يدعمه</string>
+    <string name="v2_obsidian_texture_title">ملمس الحجر</string>
+    <string name="v2_obsidian_texture_subtitle">خطوط حجرية خافتة في الزجاج الأسود</string>
+    <string name="v2_cut_edges_title">حواف مصقولة</string>
+    <string name="v2_cut_edges_subtitle">حافة رفيعة مضيئة على القوائم والنوافذ المنبثقة</string>
+    <string name="original_obsidian_subtitle">نوافذ منبثقة من زجاج أسود بحافة مصقولة رفيعة</string>
 </resources>

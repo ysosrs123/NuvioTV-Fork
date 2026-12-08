@@ -204,6 +204,8 @@
     <string name="plex_home_user_description">進行状況、視聴済みマーク、「視聴を続ける」はこのユーザーに従います。</string>
     <string name="plex_home_rows">Plexのホーム行</string>
     <string name="plex_home_rows_description">このサーバーのPlex独自の行（最近追加されたものなど）をNuvio Arcのホームに表示します。</string>
+    <string name="server_home_rows">%1$sのホーム行</string>
+    <string name="server_home_rows_description">このサーバーの%1$s独自の行（最近追加されたものなど）をNuvio Arcのホームに表示します。</string>
     <string name="plex_remote_pass_needed">Plexでは自宅の外でこれを再生できません。Nuvio Arcのようなアプリでは、サーバー側のPlex Passか、あなたのRemote Watch Passが必要です。自宅では無料で再生できます。</string>
     <string name="server_library_sort_title">名前順</string>
     <string name="server_library_sort_released">公開日が新しい順</string>

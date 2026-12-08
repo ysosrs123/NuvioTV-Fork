@@ -11,4 +11,9 @@
     <!-- Nuvio-test additions -->
     <string name="v2_intro_sound_title">Sunet introductiv</string>
     <string name="v2_intro_sound_subtitle">Redă introducerea cu sunet, în surround dacă sistemul tău îl acceptă</string>
+    <string name="v2_obsidian_texture_title">Textură de piatră</string>
+    <string name="v2_obsidian_texture_subtitle">Benzi fine de piatră în sticla neagră</string>
+    <string name="v2_cut_edges_title">Margini șlefuite</string>
+    <string name="v2_cut_edges_subtitle">O margine fină, luminată, pe meniuri și ferestre</string>
+    <string name="original_obsidian_subtitle">Ferestre din sticlă neagră cu o margine fină șlefuită</string>
 </resources>

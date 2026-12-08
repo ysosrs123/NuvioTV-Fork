@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_playback_switch_off_message">此个人资料已关闭报告按钮。请先开启，然后播放影片并在播放器控制中按“报告”。</string>
+    <string name="report_playback_switch_on_action">开启报告按钮</string>
+    <string name="report_playback_switch_on_done">报告按钮已开启</string>
+</resources>

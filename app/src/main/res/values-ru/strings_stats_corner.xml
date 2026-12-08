@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_stats_corner">Положение панели статистики</string>
+    <string name="playback_stats_corner_sub">В каком углу экрана показывается статистика воспроизведения.</string>
+    <string name="playback_stats_corner_top_right">Справа вверху</string>
+    <string name="playback_stats_corner_top_left">Слева вверху</string>
+    <string name="playback_stats_corner_bottom_right">Справа внизу</string>
+    <string name="playback_stats_corner_bottom_left">Слева внизу</string>
+    <string name="playback_stats_corner_across_top">Вверху во всю ширину</string>
+</resources>

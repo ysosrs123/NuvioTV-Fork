@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_titles_as_text">Pavadinimai tekstu</string>
+    <string name="layout_titles_as_text_sub">Rodyti pavadinimus paprastu tekstu vietoj logotipo pradžios ekrane, informacijos puslapiuose, „Scout“ ir grotuve.</string>
+    <string name="layout_title_text_size">Pavadinimo dydis</string>
+    <string name="layout_title_text_size_sub">Kokio dydžio yra tekstu rodomi pavadinimai.</string>
+    <string name="layout_title_text_size_standard">Įprastas</string>
+    <string name="layout_title_text_size_large">Didelis</string>
+    <string name="layout_title_text_size_extra_large">Labai didelis</string>
+</resources>

@@ -660,6 +660,8 @@
     <string name="sub_secondary_lang">Sekundárny jazyk titulkov</string>
     <string name="sub_use_forced_subtitles">Použiť vynútené titulky</string>
     <string name="sub_use_forced_subtitles_desc">Uprednostniť vynútené titulky, keď sa jazyk audia zhoduje s jazykom titulkov; ak nie sú dostupné, nevyberať nič.</string>
+    <string name="sub_prefer_sdh">Uprednostniť SDH titulky</string>
+    <string name="sub_prefer_sdh_desc">Pri výbere úplných titulkov uprednostniť SDH (opisy zvukov a mená rečníkov) pred bežnými v rovnakom jazyku</string>
     <string name="sub_show_only_preferred_languages">Zobraziť iba preferované jazyky</string>
     <string name="sub_show_only_preferred_languages_desc">Skryť všetky ostatné jazyky titulkov zo zoznamu výberu.</string>
     <string name="sub_organization">Usporiadanie titulkov</string>
@@ -987,7 +989,9 @@
     <string name="debrid_stream_per_resolution_limit_title">Limit na rozlíšenie</string>
     <string name="debrid_stream_per_resolution_limit_subtitle">Obmedziť opakujúce sa výsledky 2160p, 1080p a 720p po zoradení.</string>
     <string name="debrid_stream_per_quality_limit_title">Limit na kvalitu</string>
+    <string name="debrid_stream_per_resolution_quality_limit_title">Limit na rozlíšenie a kvalitu</string>
     <string name="debrid_stream_per_quality_limit_subtitle">Obmedziť opakujúce sa výsledky BluRay, WEB-DL a REMUX po zoradení.</string>
+    <string name="debrid_stream_per_resolution_quality_limit_subtitle">Obmedziť opakujúce sa výsledky pre každú dvojicu rozlíšenia a kvality (napríklad 4K REMUX alebo 1080p WEB-DL) po zoradení.</string>
     <string name="debrid_stream_size_range_title">Rozsah veľkosti</string>
     <string name="debrid_stream_size_range_subtitle">Filtrovať streamy podľa veľkosti súboru.</string>
     <string name="debrid_stream_resolutions_preferred">Preferované rozlíšenia</string>
@@ -2541,8 +2545,6 @@
 <string name="audio_dv5_to_dv81_sub">Prepíše metadáta Profile 5 ako Profile 8.1. Len pre zariadenia bez natívneho dekodéra DV5. Farby môžu byť nesprávne.</string>
 <string name="audio_strip_hdr10plus_title">Odstrániť metadáta HDR10+</string>
 <string name="audio_strip_hdr10plus_sub">Odstráni dynamické metadáta HDR10+ zo streamov. Ak je zároveň zapnutá konverzia na DV8.1, odstránenie prebehne až po konverzii.</string>
-<string name="audio_dv7_preserve_mapping_title">Zachovať mapovanie DV (DV7 na DV8.1)</string>
-<string name="audio_dv7_preserve_mapping_sub">Žiada libdovi o zachovanie mapovania, ale v tomto zostavení to nevie, takže prehrávanie použije štandardnú konverziu 8.1 a mapovanie sa nezachová.</string>
 <string name="dv7_libdovi_mode_caption">Režim konverzie (vybraný automaticky). Vyberte pre vynútenie; Žiadny použije automatiku. Aktívne len pri spracovaní DV7 nastavenom na Konvertovať na DV8.1.</string>
 <string name="dv7_libdovi_mode_row_title">Režim konverzie</string>
 <string name="dv7_libdovi_mode_none_title">Žiadny</string>
@@ -2742,6 +2744,7 @@
 <string name="web_debrid_stream_rules">Pravidlá streamovania</string>
 <string name="web_debrid_per_resolution">Podľa rozlíšenia</string>
 <string name="web_debrid_per_quality">Podľa kvality</string>
+<string name="web_debrid_per_resolution_quality">Podľa rozlíšenia a kvality</string>
 <string name="web_debrid_min_size_gb">Min. veľkosť (GB)</string>
 <string name="web_debrid_max_size_gb">Max. veľkosť (GB)</string>
 <string name="web_debrid_restore_default">Obnoviť predvolené</string>
@@ -2797,7 +2800,7 @@
 <string name="playback_cache_vod_size">Veľkosť vyrovnávacej pamäte VOD</string>
 <string name="playback_cache_vod_size_sub">Maximálne využitie disku pre progresívnu vyrovnávaciu pamäť VOD (LRU-evicted).</string>
 <string name="playback_cache_info_range">Rozsah: %1$d – %2$d MB.</string>
-<string name="playback_cache_info_auto">Automatický režim sa zameriava na približne 10 %% voľného miesta.</string>
+<string name="playback_cache_info_auto">Automatický režim sa zameriava na približne 20 % voľného miesta.</string>
 <string name="playback_cache_info_manual_headroom">Manuálny režim udržiava približne %1$d MB voľného miesta.</string>
 <string name="playback_cache_info_free_disk">Dostupné voľné miesto na disku: %1$s.</string>
 <string name="playback_cache_info_restart">Nová veľkosť vyrovnávacej pamäte sa uplatní po reštartovaní aplikácie pri zmene režimov alebo veľkostí.</string>
@@ -2991,6 +2994,7 @@
     <string name="audio_enable_downmix_subtitle">Zmieša zvuk dekódovaný aplikáciou na zvolený počet kanálov. Formáty, ktoré váš prijímač prijíma, ďalej prechádzajú bez zmeny. Nie je dostupné s nastavením Iba dekodéry zariadenia.</string>
     <string name="sub_strip_sdh">Odstrániť SDH titulky</string>
     <string name="sub_strip_sdh_desc">Skryť opisy zvukov a označenia rečníkov z textových titulkov</string>
+    <string name="sub_strip_sdh_ignored_by_prefer_sdh">Ignoruje sa, kým je zapnuté Uprednostniť SDH titulky</string>
     <string name="autoplay_next_episode_fallback">Záložná možnosť pri zlyhaní binge skupiny</string>
     <string name="autoplay_next_episode_fallback_sub">Automaticky vybrať prvý dostupný stream, ak sa nenájde binge skupina; keď je možnosť vypnutá, zobrazí sa namiesto toho výber streamu.</string>
     <string name="layout_overall_ratings">Celkové hodnotenia</string>
@@ -4201,7 +4205,7 @@
     <string name="party_avatar_set_thumbs">Palce</string>
     <string name="party_invite_leaves_current">Pripojením opustíte párty, v ktorej teraz ste.</string>
     <string name="layout_episode_synopsis_under_row">Popis epizódy pod riadkom</string>
-    <string name="layout_episode_synopsis_under_row_sub">Zobraziť popis zameranej epizódy pod riadkom epizód vo vzhľade Nuvio V2.</string>
+    <string name="layout_episode_synopsis_under_row_sub">Zobraziť popis zameranej epizódy pod riadkom epizód vo vzhľade Arc.</string>
     <string name="detail_episode_synopsis_none">Táto epizóda zatiaľ nemá popis.</string>
     <string name="player_track_role_commentary">Komentár</string>
     <string name="player_track_role_audio_description">Audiodeskripcia</string>
@@ -4499,6 +4503,7 @@
     <string name="format_check_route_no_dv">Prehraté bez dekodéra Dolby Vision.</string>
     <string name="format_check_note_closed_app">Aplikácia sa pri tomto klipe minule zavrela, preto bol preskočený.</string>
     <string name="format_check_dv_clip_not_judged">Na tomto zariadení sa to nedalo posúdiť. Skúste namiesto toho film v Dolby Vision.</string>
+    <string name="format_check_av1_low_memory">Toto zariadenie má príliš málo pamäte na softvérové dekódovanie, preto bol preskočený.</string>
     <string name="format_check_note_tunneling">Tunelované prehrávanie je zapnuté.</string>
     <string name="format_check_note_main_player">Vami zvolený prehrávač je MPV, preto táto kontrola použila hlavný prehrávač.</string>
     <string name="format_check_note_audio_off">Tento formát je vypnutý vo vašich nastaveniach zvuku.</string>
@@ -4641,7 +4646,7 @@
     <string name="report_exit_item">Čo nahlásil Android</string>
     <string name="report_exit_item_hint">Prečo sa Arc zatvoril a kedy</string>
     <string name="report_exit_trace">Systémová stopa</string>
-    <string name="report_exit_trace_hint">Kde sa Arc zastavil, vyčistená rovnako</string>
+    <string name="report_exit_trace_hint">Kde sa Arc zastavil a posledné riadky denníka Arc tesne predtým, ktoré môžu uvádzať, čo sa prehrávalo. Vyčistené rovnakým spôsobom.</string>
     <string name="report_exit_none">Nenašlo sa žiadne nedávne neočakávané zatvorenie.</string>
     <string name="report_exit_cannot_tell">Android v tomto zariadení Arcu nepovie, prečo sa zatvoril.</string>
     <string name="report_exit_prompt_title">Opýtať sa po neočakávanom zatvorení</string>
@@ -4727,8 +4732,10 @@
     <string name="display_mode_measured">Namerané</string>
     <string name="display_mode_measured_off">Obrazovka beží na %1$s Hz, nie na %2$s Hz</string>
     <string name="qms_hint_title">Váš televízor nedrží snímkovú frekvenciu filmu</string>
-    <string name="qms_hint_fix">Najlepšie riešenie: vypnite QMS na televízore</string>
-    <string name="qms_hint_fix_hint">Vo vlastných nastaveniach televízora pre tento vstup HDMI. Arc to nemôže zmeniť.</string>
+    <string name="qms_hint_way_tv">Najplynulejšie: vypnite QMS na televízore</string>
+    <string name="qms_hint_way_tv_hint">Vo vlastných nastaveniach televízora pre tento vstup HDMI. Pri spustení filmu obrazovka na chvíľu stmavne. Arc to nemôže zmeniť.</string>
+    <string name="qms_hint_way_film">Bez tmavej obrazovky: prispôsobenie frekvencie vypnuté, k tomu nastavenie televízora pre filmy</string>
+    <string name="qms_hint_way_film_hint">Box zostane na 60 Hz a televízor odstráni trhanie sám: Real Cinema pri LG (len s vypnutým QMS), CineMotion pri Sony, Judder Reduction nastavené nízko pri Samsung, TCL a Hisense. Ak má váš box vlastné nastavenie snímkovej frekvencie, vypnite ho tiež.</string>
     <string name="qms_hint_off">Vypnúť prispôsobenie frekvencie</string>
     <string name="qms_hint_keep">Ponechať tak</string>
     <string name="sub_prefer_addon_subtitles">Najprv titulky z doplnkov</string>
@@ -4742,12 +4749,13 @@
     <string name="playback_afr_settle_delay_seconds">%1$d s</string>
     <string name="playback_afr_allow_low_rates">Povoliť 25 a 30 Hz</string>
     <string name="playback_afr_allow_low_rates_sub">Prehráva video s 25 a 30 fps pri 25 a 30 Hz namiesto 50 a 60 Hz, ak ich televízor podporuje.</string>
+    <string name="playback_afr_other_sizes">V prípade potreby iné rozlíšenie</string>
+    <string name="playback_afr_other_sizes_sub">Ak televízor v tomto rozlíšení nemá vhodnú frekvenciu, Arc môže prepnúť na rozlíšenie, ktoré ju má, napríklad 4K pri 24 Hz. Nikdy nižšie ako video. Obvyklé rozlíšenie sa vráti po zastavení.</string>
     <string name="qms_hint_body_v2">Arc požiadal o %1$s Hz, ale obrazovka beží na %2$s Hz. %3$s</string>
     <string name="qms_hint_body_qms_v2">Arc požiadal o %1$s Hz. Televízor zmenil frekvenciu bez úplného prepnutia (QMS) a beží na %2$s Hz. %3$s</string>
     <string name="qms_hint_effect_repeat">Približne každých %1$d s si môžete všimnúť opakovaný snímok.</string>
     <string name="qms_hint_effect_judder">Prejavuje sa to ako pravidelné trhanie.</string>
     <string name="qms_hint_mode_tip">Niektoré boxy a receivery majú nastavenie pre presné filmové frekvencie (23,976 Hz), často nazývané zlomkové. Arc ho nemôže zmeniť.</string>
-    <string name="qms_hint_off_hint_qms">Arc potom prestane žiadať o frekvenciu filmu. Televízor ju však môže ďalej meniť sám.</string>
     <string name="qms_hint_ok">OK</string>
     <string name="subtitle_style_ass_size">Veľkosť štylizovaných titulkov</string>
     <string name="subtitle_style_ass_size_sub">Titulky ASS/SSA, ktoré si určujú vlastné písmo a farby</string>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_playback_switch_off_message">I pulsanti Segnala sono disattivati su questo profilo. Attivali, avvia il film e premi Segnala nei comandi del lettore.</string>
+    <string name="report_playback_switch_on_action">Attiva i pulsanti Segnala</string>
+    <string name="report_playback_switch_on_done">Pulsanti Segnala attivati</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_playback_switch_off_message">Bu profilde bildirme düğmeleri kapalı. Açın, ardından filmi oynatın ve oynatıcı kontrollerinde Bildir\'e basın.</string>
+    <string name="report_playback_switch_on_action">Bildirme düğmelerini aç</string>
+    <string name="report_playback_switch_on_done">Bildirme düğmeleri açık</string>
+</resources>

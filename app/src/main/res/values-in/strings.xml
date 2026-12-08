@@ -655,6 +655,8 @@
     <string name="sub_secondary_lang">Bahasa Kedua yang Diutamakan</string>
     <string name="sub_use_forced_subtitles">Gunakan Subtitle Paksa</string>
     <string name="sub_use_forced_subtitles_desc">Utamakan subtitle paksa saat audio cocok dengan bahasa subtitle; jika tidak tersedia, pilih kosong</string>
+    <string name="sub_prefer_sdh">Utamakan subtitle SDH</string>
+    <string name="sub_prefer_sdh_desc">Saat trek subtitle lengkap dipilih, pilih SDH (deskripsi suara dan nama pembicara) dibanding yang standar dalam bahasa yang sama</string>
     <string name="sub_show_only_preferred_languages">Tampilkan Hanya Bahasa yang Diutamakan</string>
     <string name="sub_show_only_preferred_languages_desc">Sembunyikan semua bahasa subtitle lainnya dari daftar pilihan</string>
     <string name="sub_organization">Organisasi Subtitle</string>
@@ -963,7 +965,9 @@
     <string name="debrid_stream_per_resolution_limit_title">Limit per resolusi</string>
     <string name="debrid_stream_per_resolution_limit_subtitle">Batasi hasil 2160p, 1080p, 720p yang berulang setelah diurutkan.</string>
     <string name="debrid_stream_per_quality_limit_title">Limit per kualitas</string>
+    <string name="debrid_stream_per_resolution_quality_limit_title">Limit per resolusi dan kualitas</string>
     <string name="debrid_stream_per_quality_limit_subtitle">Batas hasil BluRay, WEB-DL, REMUX yang berulang setelah diurutkan.</string>
+    <string name="debrid_stream_per_resolution_quality_limit_subtitle">Batas hasil berulang untuk setiap pasangan resolusi dan kualitas (misalnya 4K REMUX atau 1080p WEB-DL) setelah diurutkan.</string>
     <string name="debrid_stream_size_range_title">Rentang ukuran file</string>
     <string name="debrid_stream_size_range_subtitle">Filter berdasarkan ukuran file</string>
     <string name="debrid_stream_resolutions_preferred">Preferensi Resolusi</string>
@@ -2970,8 +2974,6 @@
     <string name="audio_dv5_to_dv81_sub">Menulis ulang metadata Profile 5 sebagai Profile 8.1. Hanya untuk perangkat tanpa decoder DV5 native. Warna bisa tidak tepat.</string>
     <string name="audio_strip_hdr10plus_title">Lepas Metadata HDR10+</string>
     <string name="audio_strip_hdr10plus_sub">Hapus metadata dinamis HDR10+ dari stream. Jika Konversi ke DV8.1 juga diaktifkan, pelepasan dilakukan setelah konversi.</string>
-    <string name="audio_dv7_preserve_mapping_title">Pertahankan pemetaan DV (DV7 ke DV8.1)</string>
-    <string name="audio_dv7_preserve_mapping_sub">Meminta libdovi mempertahankan mapping, tetapi build ini tidak bisa melakukannya, jadi pemutaran memakai konversi 8.1 standar dan mapping tidak dipertahankan.</string>
     <string name="dv7_libdovi_mode_caption">Mode konversi (dipilih otomatis, jangan ubah kecuali diinstruksikan). Pilih salah satu untuk memaksakannya; Tidak ada berarti otomatis. Hanya aktif saat Penanganan DV7 bernilai Konversi ke DV8.1.</string>
     <string name="dv7_libdovi_mode_row_title">Mode konversi</string>
     <string name="dv7_libdovi_mode_none_title">Tidak ada</string>
@@ -2990,6 +2992,7 @@
     <string name="audio_mpv_hi10p_gnext_sw_subtitle">Gunakan dekode perangkat lunak G-NEXT saat detail stream mengidentifikasi H.264 Hi10P. Nonaktif secara default; aktifkan hanya jika pemutaran Hi10P membeku atau gagal.</string>
     <string name="sub_strip_sdh">Lepas subtitle SDH</string>
     <string name="sub_strip_sdh_desc">Sembunyikan deskripsi suara dan label pembicara dari subtitle teks</string>
+    <string name="sub_strip_sdh_ignored_by_prefer_sdh">Diabaikan selama Utamakan subtitle SDH aktif</string>
     <string name="sub_hdr_style">Gaya HDR / Dolby Vision terpisah</string>
     <string name="sub_hdr_style_sub">Gunakan warna teks berbeda dan kecerahan lebih redup untuk subtitle pada video HDR dan Dolby Vision</string>
     <string name="sub_hdr_dim_player_controls">Redupkan kontrol pemutar pada HDR</string>
@@ -3950,7 +3953,7 @@
     <string name="party_avatar_set_thumbs">Jempol</string>
     <string name="party_invite_leaves_current">Bergabung akan mengeluarkan Anda dari sesi saat ini.</string>
     <string name="layout_episode_synopsis_under_row">Sinopsis Episode di Bawah Baris</string>
-    <string name="layout_episode_synopsis_under_row_sub">Tampilkan sinopsis episode yang terfokus di bawah baris episode dalam tampilan Nuvio V2.</string>
+    <string name="layout_episode_synopsis_under_row_sub">Tampilkan sinopsis episode yang terfokus di bawah baris episode dalam tampilan Arc.</string>
     <string name="detail_episode_synopsis_none">Belum ada sinopsis untuk episode ini.</string>
     <string name="player_track_role_commentary">Komentar</string>
     <string name="player_track_role_audio_description">Deskripsi audio</string>
@@ -4055,6 +4058,7 @@
     <string name="format_check_route_no_dv">Diputar tanpa decoder Dolby Vision.</string>
     <string name="format_check_note_closed_app">Aplikasi tertutup saat klip ini terakhir kali diputar, jadi klip ini dilewati.</string>
     <string name="format_check_dv_clip_not_judged">Tidak dapat dinilai di perangkat ini. Coba film Dolby Vision sebagai gantinya.</string>
+    <string name="format_check_av1_low_memory">Perangkat ini tidak punya cukup memori untuk mendekodenya secara software, jadi klip ini dilewati.</string>
     <string name="format_check_note_tunneling">Tunneled Playback aktif.</string>
     <string name="format_check_note_main_player">Pemutar pilihan Anda adalah MPV, jadi pengecekan ini memakai pemutar utama.</string>
     <string name="format_check_note_audio_off">Format ini dimatikan di pengaturan audio Anda.</string>
@@ -4208,7 +4212,7 @@
     <string name="report_exit_item">Yang dilaporkan Android</string>
     <string name="report_exit_item_hint">Mengapa Arc tertutup, dan kapan</string>
     <string name="report_exit_trace">Jejak sistem</string>
-    <string name="report_exit_trace_hint">Di mana Arc berhenti, dibersihkan dengan cara yang sama</string>
+    <string name="report_exit_trace_hint">Tempat Arc berhenti dan baris log terakhir Arc sesaat sebelumnya, yang bisa menyebut apa yang sedang diputar. Dibersihkan dengan cara yang sama.</string>
     <string name="report_exit_none">Tidak ada penutupan tiba-tiba baru-baru ini.</string>
     <string name="report_exit_cannot_tell">Android di perangkat ini tidak memberi tahu Arc mengapa ia tertutup.</string>
     <string name="report_exit_prompt_title">Tanya setelah penutupan tiba-tiba</string>
@@ -4282,8 +4286,10 @@
     <string name="display_mode_measured">Terukur</string>
     <string name="display_mode_measured_off">Layar berjalan pada %1$s Hz, bukan %2$s Hz</string>
     <string name="qms_hint_title">TV Anda tidak mengikuti frame rate film</string>
-    <string name="qms_hint_fix">Solusi terbaik: matikan QMS di TV</string>
-    <string name="qms_hint_fix_hint">Di pengaturan TV itu sendiri untuk input HDMI ini. Arc tidak dapat mengubahnya.</string>
+    <string name="qms_hint_way_tv">Paling mulus: matikan QMS di TV</string>
+    <string name="qms_hint_way_tv_hint">Di pengaturan TV itu sendiri untuk input HDMI ini. Layar gelap sesaat saat film dimulai. Arc tidak dapat mengubahnya.</string>
+    <string name="qms_hint_way_film">Tanpa layar gelap: pencocokan frame rate mati, plus pengaturan film di TV Anda</string>
+    <string name="qms_hint_way_film_hint">Box tetap di 60 Hz dan TV menghilangkan patah-patah sendiri: Real Cinema di LG (hanya dengan QMS mati), CineMotion di Sony, Judder Reduction rendah di Samsung, TCL, dan Hisense. Jika box Anda punya pengaturan frame rate sendiri, matikan juga.</string>
     <string name="qms_hint_off">Matikan pencocokan frame rate</string>
     <string name="qms_hint_keep">Biarkan apa adanya</string>
     <string name="sub_prefer_addon_subtitles">Subtitle addon dulu</string>
@@ -4297,12 +4303,13 @@
     <string name="playback_afr_settle_delay_seconds">%1$d dtk</string>
     <string name="playback_afr_allow_low_rates">Izinkan 25 dan 30 Hz</string>
     <string name="playback_afr_allow_low_rates_sub">Memutar video 25 dan 30 fps pada 25 dan 30 Hz, bukan 50 dan 60 Hz, jika TV mendukungnya.</string>
+    <string name="playback_afr_other_sizes">Gunakan resolusi lain jika perlu</string>
+    <string name="playback_afr_other_sizes_sub">Jika TV tidak punya frekuensi yang cocok di resolusi ini, Arc dapat beralih ke resolusi yang punya, misalnya 4K pada 24 Hz. Tidak pernah lebih rendah dari video. Resolusi biasa kembali saat Anda berhenti.</string>
     <string name="qms_hint_body_v2">Arc meminta %1$s Hz, tetapi layar Anda berjalan pada %2$s Hz. %3$s</string>
     <string name="qms_hint_body_qms_v2">Arc meminta %1$s Hz. TV Anda mengganti refresh rate tanpa peralihan penuh (QMS) dan berjalan pada %2$s Hz. %3$s</string>
     <string name="qms_hint_effect_repeat">Anda mungkin melihat satu bingkai berulang kira-kira setiap %1$d detik.</string>
     <string name="qms_hint_effect_judder">Ini terlihat sebagai patah-patah yang teratur.</string>
     <string name="qms_hint_mode_tip">Beberapa box dan receiver punya setelan untuk frame rate film yang tepat (23,976 Hz), sering disebut frame rate pecahan. Arc tidak bisa mengubahnya.</string>
-    <string name="qms_hint_off_hint_qms">Arc lalu berhenti meminta frame rate film. TV Anda tetap bisa mengganti refresh rate sendiri.</string>
     <string name="qms_hint_ok">OK</string>
     <string name="about_update_optimize_install_title">Optimalkan pembaruan saat pemasangan</string>
     <string name="about_update_optimize_install_subtitle">Peluncuran pertama lebih cepat setelah pembaruan, tetapi aplikasi tertutup sekitar satu menit selama pemasangan. Matikan untuk memakai layar pemasang Android</string>
@@ -4431,6 +4438,7 @@
     <string name="web_debrid_stream_rules">Aturan stream</string>
     <string name="web_debrid_per_resolution">Per Resolusi</string>
     <string name="web_debrid_per_quality">Per Kualitas</string>
+    <string name="web_debrid_per_resolution_quality">Per Resolusi dan Kualitas</string>
     <string name="web_debrid_min_size_gb">Ukuran Min GB</string>
     <string name="web_debrid_max_size_gb">Ukuran Maks GB</string>
     <string name="web_debrid_restore_default">Pulihkan Default</string>
@@ -4486,7 +4494,7 @@
     <string name="playback_cache_vod_size">Ukuran Cache VOD</string>
     <string name="playback_cache_vod_size_sub">Penggunaan disk maksimum untuk cache VOD progresif (dihapus berdasarkan LRU).</string>
     <string name="playback_cache_info_range">Rentang: %1$d-%2$d MB.</string>
-    <string name="playback_cache_info_auto">Mode otomatis menargetkan sekitar 10% dari ruang kosong.</string>
+    <string name="playback_cache_info_auto">Mode otomatis menargetkan sekitar 20% dari ruang kosong.</string>
     <string name="playback_cache_info_manual_headroom">Mode manual menyisakan sekitar %1$dMB ruang kosong.</string>
     <string name="playback_cache_info_free_disk">Ruang disk tersedia: %1$s.</string>
     <string name="playback_cache_info_restart">Batas cache baru berlaku setelah aplikasi dimulai ulang saat berganti mode/ukuran.</string>

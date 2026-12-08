@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_trakt_sign_in_again">আপনার Trakt সাইন-ইন সেই ডিভাইসেই থাকে যেখানে এই ব্যাকআপ তৈরি হয়েছিল। এখানে সেটিংস > ট্র্যাকিং থেকে Trakt-এ সাইন ইন করুন।</string>
+</resources>

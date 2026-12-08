@@ -11,4 +11,9 @@
     <!-- Nuvio-test additions -->
     <string name="v2_intro_sound_title">Suara pembuka</string>
     <string name="v2_intro_sound_subtitle">Putar pembuka dengan suaranya, dalam surround jika sistem Anda mendukung</string>
+    <string name="v2_obsidian_texture_title">Tekstur batu</string>
+    <string name="v2_obsidian_texture_subtitle">Guratan batu samar di kaca hitam</string>
+    <string name="v2_cut_edges_title">Tepi potong</string>
+    <string name="v2_cut_edges_subtitle">Tepi tipis bercahaya pada menu dan pop-up</string>
+    <string name="original_obsidian_subtitle">Pop-up kaca hitam dengan tepi potong tipis</string>
 </resources>

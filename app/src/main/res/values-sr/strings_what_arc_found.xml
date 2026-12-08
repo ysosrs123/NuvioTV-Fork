@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_check_open_video">Отвори подешавања Видеа</string>
+    <string name="report_found_torrent_title">Овај торент скоро да нема седера</string>
+    <string name="report_found_torrent_none">Нико не дели целу датотеку, па стиже преспоро за глатку репродукцију. То долази од торента, не од апликације Arc. Пробајте извор са више седера или Debrid извор.</string>
+    <string name="report_found_torrent_one">Ову датотеку дели само једна особа, па стиже преспоро за глатку репродукцију. То долази од торента, не од апликације Arc. Пробајте извор са више седера или Debrid извор.</string>
+    <string name="report_found_torrent_two">Ову датотеку деле само две особе, па стиже преспоро за глатку репродукцију. То долази од торента, не од апликације Arc. Пробајте извор са више седера или Debrid извор.</string>
+    <string name="report_found_rate_title">Ваш екран нема фреквенцију која одговара овом филму</string>
+    <string name="report_found_rate_res">Овај филм иде са %1$s сличица у секунди, али ваш екран у овој резолуцији нуди само %2$s Hz, па покрет трза %3$s. Укључите „Усклађивање резолуције” у апликацији Arc или изаберите %4$s у подешавањима екрана самог уређаја.</string>
+    <string name="report_found_rate_box">Овај филм иде са %1$s сличица у секунди, али ваш екран у овој резолуцији нуди само %2$s Hz, па покрет трза %3$s. Изаберите %4$s у подешавањима екрана самог уређаја, ако постоји.</string>
+    <string name="report_found_judder_once">отприлике једном у секунди</string>
+    <string name="report_found_judder_twice">отприлике двапут у секунди</string>
+    <string name="report_found_judder_often">неколико пута у секунди</string>
+    <string name="report_found_rate_hz">%1$s Hz</string>
+    <string name="report_found_rate_either">%1$s Hz или %2$s Hz</string>
+    <string name="report_found_rate_mode">%1$s на %2$s Hz</string>
+    <string name="report_found_rate_no_other">нема друге фреквенције у овој резолуцији</string>
+    <string name="report_found_memory_title">Уређају је понестало меморије</string>
+    <string name="report_found_memory">Android је затворио Arc јер је уређају недостајало меморије. Сам Arc је користио уобичајену количину. Поново покрените уређај да ослободите меморију и затворите апликације које раде у позадини. Верзија филма у 1080p тражи мање меморије од велике верзије у 4K.</string>
+    <string name="report_found_memory_facts">Arc %1$d MB · уређај %2$d GB · %3$d MB слободно</string>
+    <string name="report_found_firmware_title">Софтвер самог уређаја се срушио</string>
+    <string name="report_found_firmware_test">Arc је затворила грешка у фирмверу уређаја (у делу који се зове %1$s), не у апликацији Arc. Дешава се на Ugoos тестном фирмверу. Ако је FEL укључен, пробајте да га искључите у подешавањима уређаја или сачекајте ажурирање фирмвера од Ugoos-а.</string>
+    <string name="report_found_firmware">Arc је затворила грешка у фирмверу уређаја (у делу који се зове %1$s), не у апликацији Arc. Дешава се на Ugoos фирмверу. Ако је FEL укључен, пробајте да га искључите у подешавањима уређаја или сачекајте ажурирање фирмвера од Ugoos-а.</string>
+    <string name="report_found_firmware_test_label">тестни фирмвер</string>
+</resources>

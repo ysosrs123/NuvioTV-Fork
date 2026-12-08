@@ -41,7 +41,7 @@
     <string name="backup_phone_save_instruction">امسح الرمز بهاتف متصل بشبكة Wi-Fi نفسها، أو افتح العنوان على حاسوب. ثم اضغط تنزيل واحفظ الملف في مكان آمن.</string>
     <string name="backup_phone_restore_instruction">امسح الرمز بهاتف متصل بشبكة Wi-Fi نفسها، أو افتح العنوان على حاسوب. ثم اختر ملف النسخة الاحتياطية. يتابع Arc هنا عند وصوله.</string>
     <string name="backup_choose_title">اختر نسخة احتياطية</string>
-    <string name="backup_choose_none">لا يجد Arc أي نسخ احتياطية على هذا الجهاز. بعد إعادة التثبيت، أرسل نسخة من هاتفك بدلاً من ذلك.</string>
+    <string name="backup_choose_none">لا يرى Arc إلا النسخ الاحتياطية التي حفظها هذا التثبيت على هذا الجهاز. قد لا يظهر ملف منسوخ من جهاز آخر أو محفوظ قبل إعادة التثبيت. أرسله من هاتفك أو حاسوبك بدلاً من ذلك.</string>
     <string name="backup_restore_title">ما الذي تريد استعادته</string>
     <string name="backup_restore_from">نسخة احتياطية بتاريخ %1$s. أُنشئت على: %2$s</string>
     <string name="backup_restore_note">تستبدل الاستعادة هذه الإعدادات على هذا الجهاز، ثم يُعاد تشغيل Arc. عند تسجيل الدخول، يرسل حسابك في Nuvio بعد ذلك إعداداته المتزامنة إلى أجهزتك الأخرى.</string>
@@ -81,4 +81,5 @@
     <string name="backup_web_sent">تم الإرسال. تابع على التلفاز.</string>
     <string name="backup_web_not_backup">هذا الملف ليس نسخة احتياطية من Arc.</string>
     <string name="backup_web_failed">تعذر إرسال الملف. حاول مرة أخرى.</string>
+    <string name="backup_trakt_sign_in_again">يبقى تسجيل دخولك إلى Trakt على الجهاز الذي أُنشئت عليه هذه النسخة الاحتياطية. سجّل الدخول إلى Trakt هنا من الإعدادات > التتبع.</string>
 </resources>

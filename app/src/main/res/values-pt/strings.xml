@@ -882,7 +882,7 @@
     <string name="party_avatar_set_thumbs">Polegares</string>
     <string name="party_invite_leaves_current">Ao entrares, sais da sessão em que estás agora.</string>
     <string name="layout_episode_synopsis_under_row">Sinopse do episódio por baixo da linha</string>
-    <string name="layout_episode_synopsis_under_row_sub">Mostra a sinopse do episódio focado por baixo da linha de episódios no estilo Nuvio V2.</string>
+    <string name="layout_episode_synopsis_under_row_sub">Mostra a sinopse do episódio focado por baixo da linha de episódios no estilo Arc.</string>
     <string name="detail_episode_synopsis_none">Ainda não há sinopse para este episódio.</string>
     <string name="player_track_role_commentary">Comentários</string>
     <string name="player_track_role_audio_description">Audiodescrição</string>
@@ -987,6 +987,7 @@
     <string name="format_check_route_no_dv">Reproduzido sem o descodificador Dolby Vision.</string>
     <string name="format_check_note_closed_app">A app fechou durante este clipe da última vez, por isso foi ignorado.</string>
     <string name="format_check_dv_clip_not_judged">Não foi possível avaliar neste dispositivo. Experimente antes um filme em Dolby Vision.</string>
+    <string name="format_check_av1_low_memory">Este dispositivo tem pouca memória para o descodificar por software, por isso foi ignorado.</string>
     <string name="format_check_note_tunneling">A reprodução em túnel (Tunneled) está ativada.</string>
     <string name="format_check_note_main_player">O leitor escolhido é o MPV, por isso esta verificação usou o leitor principal.</string>
     <string name="format_check_note_audio_off">Este formato está desativado nas suas definições de áudio.</string>
@@ -1168,7 +1169,7 @@
     <string name="report_exit_item">O que o Android indicou</string>
     <string name="report_exit_item_hint">Porque o Arc fechou, e quando</string>
     <string name="report_exit_trace">Rasto do sistema</string>
-    <string name="report_exit_trace_hint">Onde o Arc parou, limpo da mesma forma</string>
+    <string name="report_exit_trace_hint">Onde o Arc parou e as últimas linhas de registo do Arc logo antes, que podem indicar o que estava a ser reproduzido. Limpas da mesma forma.</string>
     <string name="report_exit_none">Não foi encontrado nenhum fecho inesperado recente.</string>
     <string name="report_exit_cannot_tell">O Android neste dispositivo não diz ao Arc porque fechou.</string>
     <string name="report_exit_prompt_title">Perguntar após um fecho inesperado</string>
@@ -1248,8 +1249,10 @@
     <string name="display_mode_measured">Medida</string>
     <string name="display_mode_measured_off">O ecrã está a %1$s Hz, não a %2$s Hz</string>
     <string name="qms_hint_title">A tua TV não mantém a taxa de fotogramas do filme</string>
-    <string name="qms_hint_fix">Melhor solução: desliga o QMS na TV</string>
-    <string name="qms_hint_fix_hint">Nas definições da própria TV para esta entrada HDMI. O Arc não pode alterar isto.</string>
+    <string name="qms_hint_way_tv">Mais fluido: desliga o QMS na TV</string>
+    <string name="qms_hint_way_tv_hint">Nas definições da própria TV para esta entrada HDMI. O ecrã fica escuro por um momento quando um filme começa. O Arc não pode alterar isto.</string>
+    <string name="qms_hint_way_film">Sem ecrã escuro: taxa de atualização auto desligada, mais a definição de filmes da tua TV</string>
+    <string name="qms_hint_way_film_hint">A box fica nos 60 Hz e a TV remove a trepidação sozinha: Real Cinema na LG (só com o QMS desligado), CineMotion na Sony, Judder Reduction baixo na Samsung, TCL e Hisense. Se a tua box tiver uma definição própria de taxa de fotogramas, desliga-a também.</string>
     <string name="qms_hint_off">Desativar taxa de atualização auto</string>
     <string name="qms_hint_keep">Manter como está</string>
     <string name="sub_prefer_addon_subtitles">Legendas de addons primeiro</string>
@@ -1263,12 +1266,13 @@
     <string name="playback_afr_settle_delay_seconds">%1$d s</string>
     <string name="playback_afr_allow_low_rates">Permitir 25 e 30 Hz</string>
     <string name="playback_afr_allow_low_rates_sub">Reproduz vídeo a 25 e 30 fps a 25 e 30 Hz em vez de 50 e 60 Hz, se o televisor os suportar.</string>
+    <string name="playback_afr_other_sizes">Usar outra resolução se necessário</string>
+    <string name="playback_afr_other_sizes_sub">Se o televisor não tiver uma frequência adequada nesta resolução, a Arc pode mudar para uma que a tenha, como 4K a 24 Hz. Nunca abaixo do vídeo. A resolução habitual volta quando parar.</string>
     <string name="qms_hint_body_v2">O Arc pediu %1$s Hz, mas o teu ecrã está a funcionar a %2$s Hz. %3$s</string>
     <string name="qms_hint_body_qms_v2">O Arc pediu %1$s Hz. A tua TV mudou a frequência sem uma troca completa (QMS) e está a funcionar a %2$s Hz. %3$s</string>
     <string name="qms_hint_effect_repeat">Podes notar um fotograma repetido aproximadamente a cada %1$d segundos.</string>
     <string name="qms_hint_effect_judder">Isso aparece como uma trepidação constante.</string>
     <string name="qms_hint_mode_tip">Algumas boxes e recetores têm uma definição para frequências de filme exatas (23,976 Hz), muitas vezes chamadas frequências fracionárias. O Arc não a pode mudar.</string>
-    <string name="qms_hint_off_hint_qms">O Arc deixa então de pedir a frequência do filme. A tua TV ainda pode mudar a frequência sozinha.</string>
     <string name="qms_hint_ok">OK</string>
     <string name="about_update_optimize_install_title">Otimizar atualizações durante a instalação</string>
     <string name="about_update_optimize_install_subtitle">Primeiro arranque mais rápido após uma atualização, mas a app fecha durante cerca de um minuto enquanto instala. Desative para usar o ecrã do instalador do Android</string>

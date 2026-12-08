@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_playback_switch_off_message">Дугмад за пријаву су искључена на овом профилу. Укључите их, покрените филм и притисните Пријави у контролама плејера.</string>
+    <string name="report_playback_switch_on_action">Укључи дугмад за пријаву</string>
+    <string name="report_playback_switch_on_done">Дугмад за пријаву су укључена</string>
+</resources>

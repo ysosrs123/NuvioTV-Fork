@@ -192,4 +192,15 @@
     <string name="scout_award_bafta">BAFTA</string>
     <string name="scout_award_emmy">Emmys</string>
     <string name="scout_award_actor">Actor Awards</string>
+    <string name="scout_country_top">Yayında İlk 10: %1$s</string>
+    <string name="scout_country_cinemas">Sinemalarda: %1$s</string>
+    <string name="scout_country_made">Yapım ülkesi: %1$s</string>
+    <string name="scout_country_why_top">%2$s: bu hafta abonelikli yayında %1$d. sırada.</string>
+    <string name="scout_country_why_cinema">%1$s: %2$s tarihinden beri sinemalarda.</string>
+    <string name="scout_country_why_made_series">Bu ülkeden bir dizi (%1$s), şu an en popülerlerden.</string>
+    <string name="scout_country_why_made_film">Bu ülkeden bir film (%1$s), şu an en popülerlerden.</string>
+    <string name="scout_country_since">%1$s tarihinden beri</string>
+    <string name="scout_country_setting">Scout\'ta ülkemi göster</string>
+    <string name="scout_country_setting_sub">Yayında İlk 10, sinemalarda olanlar ve Android TV\'nde ayarlı ülkede yapılanlar</string>
+    <string name="licenses_attributions_justwatch_body">Yayın erişilebilirlik verileri JustWatch\'tan.</string>
 </resources>

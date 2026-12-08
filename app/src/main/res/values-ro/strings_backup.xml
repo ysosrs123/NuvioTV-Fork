@@ -41,7 +41,7 @@
     <string name="backup_phone_save_instruction">Scanează cu un telefon din același Wi-Fi sau deschide adresa pe un computer. Apoi apasă Descarcă și păstrează fișierul într-un loc sigur.</string>
     <string name="backup_phone_restore_instruction">Scanează cu un telefon din același Wi-Fi sau deschide adresa pe un computer. Apoi alege fișierul de backup. Arc continuă aici când acesta ajunge.</string>
     <string name="backup_choose_title">Alege un backup</string>
-    <string name="backup_choose_none">Arc nu găsește niciun backup pe acest dispozitiv. După o reinstalare, trimite unul de pe telefon.</string>
+    <string name="backup_choose_none">Arc vede doar backupurile salvate de această instalare pe acest dispozitiv. Un fișier copiat de pe alt dispozitiv sau salvat înainte de o reinstalare s-ar putea să nu apară. Trimite-l de pe telefon sau calculator.</string>
     <string name="backup_restore_title">Ce să restaurezi</string>
     <string name="backup_restore_from">Backup din %1$s. Făcut pe: %2$s</string>
     <string name="backup_restore_note">Restaurarea înlocuiește aceste setări pe acest dispozitiv, apoi Arc repornește. Când ești conectat, contul tău Nuvio trimite apoi setările sincronizate pe celelalte dispozitive.</string>
@@ -81,4 +81,5 @@
     <string name="backup_web_sent">Trimis. Continuă pe TV.</string>
     <string name="backup_web_not_backup">Fișierul nu este un backup Arc.</string>
     <string name="backup_web_failed">Fișierul nu a putut fi trimis. Încearcă din nou.</string>
+    <string name="backup_trakt_sign_in_again">Conectarea la Trakt rămâne pe dispozitivul de pe care provine această copie de rezervă. Conectează-te la Trakt aici, în Setări > Urmărire.</string>
 </resources>

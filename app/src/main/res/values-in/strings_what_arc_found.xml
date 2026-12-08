@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_check_open_video">Buka setelan Video</string>
+    <string name="report_found_torrent_title">Torrent ini hampir tidak punya seed</string>
+    <string name="report_found_torrent_none">Tidak ada yang membagikan file lengkapnya, jadi file datang terlalu lambat untuk diputar dengan lancar. Ini berasal dari torrent, bukan dari Arc. Coba sumber dengan lebih banyak seed, atau sumber Debrid.</string>
+    <string name="report_found_torrent_one">Hanya satu orang yang membagikan file ini, jadi file datang terlalu lambat untuk diputar dengan lancar. Ini berasal dari torrent, bukan dari Arc. Coba sumber dengan lebih banyak seed, atau sumber Debrid.</string>
+    <string name="report_found_torrent_two">Hanya dua orang yang membagikan file ini, jadi file datang terlalu lambat untuk diputar dengan lancar. Ini berasal dari torrent, bukan dari Arc. Coba sumber dengan lebih banyak seed, atau sumber Debrid.</string>
+    <string name="report_found_rate_title">Layar Anda tidak punya frekuensi yang cocok untuk film ini</string>
+    <string name="report_found_rate_res">Film ini berjalan pada %1$s frame per detik, tetapi layar Anda hanya menawarkan %2$s Hz pada resolusi ini, jadi gerakan tersendat %3$s. Aktifkan “Pencocokan resolusi” di Arc, atau pilih %4$s di setelan layar perangkat itu sendiri.</string>
+    <string name="report_found_rate_box">Film ini berjalan pada %1$s frame per detik, tetapi layar Anda hanya menawarkan %2$s Hz pada resolusi ini, jadi gerakan tersendat %3$s. Pilih %4$s di setelan layar perangkat itu sendiri, jika tersedia.</string>
+    <string name="report_found_judder_once">sekitar sekali per detik</string>
+    <string name="report_found_judder_twice">sekitar dua kali per detik</string>
+    <string name="report_found_judder_often">beberapa kali per detik</string>
+    <string name="report_found_rate_hz">%1$s Hz</string>
+    <string name="report_found_rate_either">%1$s Hz atau %2$s Hz</string>
+    <string name="report_found_rate_mode">%1$s pada %2$s Hz</string>
+    <string name="report_found_rate_no_other">tidak ada frekuensi lain pada resolusi ini</string>
+    <string name="report_found_memory_title">Memori perangkat habis</string>
+    <string name="report_found_memory">Android menutup Arc karena memori perangkat tidak cukup. Arc sendiri memakai jumlah yang wajar. Mulai ulang perangkat untuk mengosongkan memorinya, dan tutup aplikasi yang berjalan di latar belakang. Salinan film 1080p butuh memori lebih sedikit daripada salinan 4K yang besar.</string>
+    <string name="report_found_memory_facts">Arc %1$d MB · perangkat %2$d GB · sisa %3$d MB</string>
+    <string name="report_found_firmware_title">Perangkat lunak perangkat itu sendiri mogok</string>
+    <string name="report_found_firmware_test">Arc ditutup oleh kesalahan di dalam firmware perangkat (bagian bernama %1$s), bukan di Arc. Ini terjadi pada firmware uji Ugoos. Jika FEL aktif, coba matikan di setelan perangkat, atau tunggu pembaruan firmware dari Ugoos.</string>
+    <string name="report_found_firmware">Arc ditutup oleh kesalahan di dalam firmware perangkat (bagian bernama %1$s), bukan di Arc. Ini terjadi pada firmware Ugoos. Jika FEL aktif, coba matikan di setelan perangkat, atau tunggu pembaruan firmware dari Ugoos.</string>
+    <string name="report_found_firmware_test_label">firmware uji</string>
+</resources>

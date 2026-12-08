@@ -24,7 +24,7 @@
     <string name="scout_row_mixes_sub">Campuran yang kamu simpan dan campuran hari raya musim ini</string>
     <string name="scout_ratings_enabled">Nilai judul</string>
     <string name="scout_ratings_enabled_sub">Menampilkan tombol Beri nilai, jempol di menu tekan lama, dan pertanyaan setelah film</string>
-    <string name="scout_ratings_off_note">Menyembunyikan tombol Beri nilai, jempol di menu, dan pertanyaan setelah film. Penilaian Anda tetap dihitung.</string>
+    <string name="scout_ratings_off_note">Menyembunyikan tombol jempol Beri nilai, jempol di menu, dan pertanyaan setelah film. Penilaian Anda tetap dihitung.</string>
     <string name="scout_ask_enabled">Tanya kesan setelah film</string>
     <string name="scout_ask_enabled_sub">Bukan untuk saya, suka, atau sangat suka saat keluar dari pemutar</string>
     <string name="scout_send_ratings">Kirim nilai saya ke pelacak</string>

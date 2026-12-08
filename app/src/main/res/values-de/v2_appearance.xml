@@ -11,4 +11,9 @@
     <!-- Nuvio-test additions -->
     <string name="v2_intro_sound_title">Intro-Sound</string>
     <string name="v2_intro_sound_subtitle">Intro mit Sound abspielen, in Surround, wenn deine Anlage es unterstützt</string>
+    <string name="v2_obsidian_texture_title">Steinstruktur</string>
+    <string name="v2_obsidian_texture_subtitle">Feine Steinbänder im schwarzen Glas</string>
+    <string name="v2_cut_edges_title">Geschliffene Kanten</string>
+    <string name="v2_cut_edges_subtitle">Eine feine, beleuchtete Kante an Menüs und Pop-ups</string>
+    <string name="original_obsidian_subtitle">Pop-ups aus schwarzem Glas mit feiner geschliffener Kante</string>
 </resources>

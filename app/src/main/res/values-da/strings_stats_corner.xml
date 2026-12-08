@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_stats_corner">Placering af statistikpanel</string>
+    <string name="playback_stats_corner_sub">Hvilket hjørne af skærmen afspilningsstatistikken vises i.</string>
+    <string name="playback_stats_corner_top_right">Øverst til højre</string>
+    <string name="playback_stats_corner_top_left">Øverst til venstre</string>
+    <string name="playback_stats_corner_bottom_right">Nederst til højre</string>
+    <string name="playback_stats_corner_bottom_left">Nederst til venstre</string>
+    <string name="playback_stats_corner_across_top">Hen over toppen</string>
+</resources>

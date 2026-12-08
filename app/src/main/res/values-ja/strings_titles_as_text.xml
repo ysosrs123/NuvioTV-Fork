@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_titles_as_text">タイトルを文字で表示</string>
+    <string name="layout_titles_as_text_sub">ホーム、詳細ページ、Scout、プレーヤーで、タイトルをロゴではなく文字で表示します。</string>
+    <string name="layout_title_text_size">タイトルの大きさ</string>
+    <string name="layout_title_text_size_sub">文字で表示するタイトルの大きさです。</string>
+    <string name="layout_title_text_size_standard">標準</string>
+    <string name="layout_title_text_size_large">大</string>
+    <string name="layout_title_text_size_extra_large">特大</string>
+</resources>

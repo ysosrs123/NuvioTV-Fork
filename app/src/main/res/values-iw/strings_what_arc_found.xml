@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_check_open_video">לפתוח את הגדרות הווידאו</string>
+    <string name="report_found_torrent_title">לטורנט הזה כמעט אין מקורות</string>
+    <string name="report_found_torrent_none">אף אחד לא משתף את הקובץ המלא, ולכן הוא מגיע לאט מדי לניגון חלק. זה נובע מהטורנט, לא מ-Arc. כדאי לנסות טורנט אחר עם יותר מקורות, או מקור Debrid.</string>
+    <string name="report_found_torrent_one">רק אדם אחד משתף את הקובץ הזה, ולכן הוא מגיע לאט מדי לניגון חלק. זה נובע מהטורנט, לא מ-Arc. כדאי לנסות טורנט אחר עם יותר מקורות, או מקור Debrid.</string>
+    <string name="report_found_torrent_two">רק שני אנשים משתפים את הקובץ הזה, ולכן הוא מגיע לאט מדי לניגון חלק. זה נובע מהטורנט, לא מ-Arc. כדאי לנסות טורנט אחר עם יותר מקורות, או מקור Debrid.</string>
+    <string name="report_found_rate_title">למסך שלך אין קצב רענון שמתאים לסרט הזה</string>
+    <string name="report_found_rate_res">הסרט הזה רץ ב-%1$s פריימים לשנייה, אבל המסך שלך מציע רק %2$s Hz ברזולוציה הזו, ולכן התנועה מקרטעת %3$s. אפשר להפעיל את “התאמת רזולוציה” ב-Arc, או לבחור %4$s בהגדרות התצוגה של המכשיר עצמו.</string>
+    <string name="report_found_rate_box">הסרט הזה רץ ב-%1$s פריימים לשנייה, אבל המסך שלך מציע רק %2$s Hz ברזולוציה הזו, ולכן התנועה מקרטעת %3$s. אפשר לבחור %4$s בהגדרות התצוגה של המכשיר עצמו, אם יש כזה.</string>
+    <string name="report_found_judder_once">בערך פעם בשנייה</string>
+    <string name="report_found_judder_twice">בערך פעמיים בשנייה</string>
+    <string name="report_found_judder_often">כמה פעמים בשנייה</string>
+    <string name="report_found_rate_hz">%1$s Hz</string>
+    <string name="report_found_rate_either">%1$s Hz או %2$s Hz</string>
+    <string name="report_found_rate_mode">%1$s ב-%2$s Hz</string>
+    <string name="report_found_rate_no_other">אין קצב אחר ברזולוציה הזו</string>
+    <string name="report_found_memory_title">למכשיר נגמר הזיכרון</string>
+    <string name="report_found_memory">Android סגר את Arc כי למכשיר לא היה מספיק זיכרון. Arc עצמו השתמש בכמות רגילה. אפשר להפעיל מחדש את המכשיר כדי לפנות את הזיכרון, ולסגור אפליקציות שרצות ברקע. עותק 1080p של סרט צריך פחות זיכרון מעותק 4K גדול.</string>
+    <string name="report_found_memory_facts">Arc %1$d MB · מכשיר %2$d GB · %3$d MB פנויים</string>
+    <string name="report_found_firmware_title">התוכנה של המכשיר עצמו קרסה</string>
+    <string name="report_found_firmware_test">Arc נסגר בגלל תקלה בקושחה של המכשיר (ברכיב בשם %1$s), לא ב-Arc. זה קורה בקושחת הניסיון של Ugoos. אם FEL מופעל, אפשר לנסות לכבות אותו בהגדרות המכשיר, או לחכות לעדכון קושחה מ-Ugoos.</string>
+    <string name="report_found_firmware">Arc נסגר בגלל תקלה בקושחה של המכשיר (ברכיב בשם %1$s), לא ב-Arc. זה קורה בקושחה של Ugoos. אם FEL מופעל, אפשר לנסות לכבות אותו בהגדרות המכשיר, או לחכות לעדכון קושחה מ-Ugoos.</string>
+    <string name="report_found_firmware_test_label">קושחת ניסיון</string>
+</resources>

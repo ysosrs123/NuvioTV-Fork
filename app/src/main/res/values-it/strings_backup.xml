@@ -41,7 +41,7 @@
     <string name="backup_phone_save_instruction">Scansiona con un telefono sulla stessa rete Wi-Fi o apri l\'indirizzo su un computer. Poi premi Scarica e conserva il file in un posto sicuro.</string>
     <string name="backup_phone_restore_instruction">Scansiona con un telefono sulla stessa rete Wi-Fi o apri l\'indirizzo su un computer. Poi scegli il file di backup. Arc prosegue qui appena arriva.</string>
     <string name="backup_choose_title">Scegli un backup</string>
-    <string name="backup_choose_none">Arc non trova backup su questo box. Dopo una reinstallazione, inviane uno dal telefono.</string>
+    <string name="backup_choose_none">Arc vede solo i backup salvati da questa installazione su questo box. Un file copiato da un altro box, o salvato prima di una reinstallazione, potrebbe non comparire. Invialo invece dal telefono o dal computer.</string>
     <string name="backup_restore_title">Cosa ripristinare</string>
     <string name="backup_restore_from">Backup del %1$s. Creato su: %2$s</string>
     <string name="backup_restore_note">Il ripristino sostituisce queste impostazioni su questo box, poi Arc si riavvia. Se hai effettuato l\'accesso, il tuo account Nuvio invia poi le impostazioni sincronizzate agli altri dispositivi.</string>
@@ -81,4 +81,5 @@
     <string name="backup_web_sent">Inviato. Continua sulla TV.</string>
     <string name="backup_web_not_backup">Questo file non è un backup di Arc.</string>
     <string name="backup_web_failed">Impossibile inviare il file. Riprova.</string>
+    <string name="backup_trakt_sign_in_again">L\'accesso a Trakt resta sul dispositivo da cui proviene questo backup. Accedi a Trakt qui in Impostazioni > Tracciamento.</string>
 </resources>

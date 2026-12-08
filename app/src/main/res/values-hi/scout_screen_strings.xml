@@ -192,4 +192,15 @@
     <string name="scout_award_bafta">BAFTA</string>
     <string name="scout_award_emmy">Emmys</string>
     <string name="scout_award_actor">Actor Awards</string>
+    <string name="scout_country_top">%1$s में स्ट्रीम करने के लिए टॉप 10</string>
+    <string name="scout_country_cinemas">%1$s के सिनेमाघरों में</string>
+    <string name="scout_country_made">%1$s में बनी</string>
+    <string name="scout_country_why_top">%2$s में इस हफ़्ते सब्सक्रिप्शन स्ट्रीमिंग पर नंबर %1$d.</string>
+    <string name="scout_country_why_cinema">%1$s के सिनेमाघरों में %2$s से.</string>
+    <string name="scout_country_why_made_series">%1$s में बनी एक सीरीज़, अभी सबसे लोकप्रिय में से एक.</string>
+    <string name="scout_country_why_made_film">%1$s में बनी एक फ़िल्म, अभी सबसे लोकप्रिय में से एक.</string>
+    <string name="scout_country_since">%1$s से</string>
+    <string name="scout_country_setting">Scout में मेरा देश दिखाएं</string>
+    <string name="scout_country_setting_sub">स्ट्रीम करने के लिए टॉप 10, सिनेमाघरों में क्या है और आपके Android TV पर सेट देश में क्या बनता है</string>
+    <string name="licenses_attributions_justwatch_body">स्ट्रीमिंग उपलब्धता डेटा JustWatch से.</string>
 </resources>

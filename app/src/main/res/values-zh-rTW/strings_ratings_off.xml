@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tracking_ratings_off_stars_description">隱藏星級評分按鈕。Scout 的按讚評價在 Scout 中有獨立的開關。</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_titles_as_text">Tiêu đề dạng chữ</string>
+    <string name="layout_titles_as_text_sub">Hiện tiêu đề bằng chữ thường thay cho logo ở Trang chủ, trang chi tiết, Scout và trình phát.</string>
+    <string name="layout_title_text_size">Cỡ tiêu đề</string>
+    <string name="layout_title_text_size_sub">Kích thước của tiêu đề hiển thị bằng chữ.</string>
+    <string name="layout_title_text_size_standard">Tiêu chuẩn</string>
+    <string name="layout_title_text_size_large">Lớn</string>
+    <string name="layout_title_text_size_extra_large">Rất lớn</string>
+</resources>

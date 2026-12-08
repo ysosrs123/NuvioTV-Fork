@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_titles_as_text">以文字显示标题</string>
+    <string name="layout_titles_as_text_sub">在主页、详情页、Scout 和播放器中，用纯文字显示标题，而不是标志图片。</string>
+    <string name="layout_title_text_size">标题大小</string>
+    <string name="layout_title_text_size_sub">以文字显示的标题有多大。</string>
+    <string name="layout_title_text_size_standard">标准</string>
+    <string name="layout_title_text_size_large">大</string>
+    <string name="layout_title_text_size_extra_large">特大</string>
+</resources>

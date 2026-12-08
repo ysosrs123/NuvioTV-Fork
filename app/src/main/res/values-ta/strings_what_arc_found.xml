@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_check_open_video">வீடியோ அமைப்புகளைத் திற</string>
+    <string name="report_found_torrent_title">இந்த டோரன்டில் கிட்டத்தட்ட விதைகள் இல்லை</string>
+    <string name="report_found_torrent_none">முழுக் கோப்பையும் யாரும் பகிரவில்லை, அதனால் சீராக இயங்க முடியாத அளவுக்கு மெதுவாக வருகிறது. இது டோரன்டால் ஏற்படுகிறது, Arc-ஆல் அல்ல. அதிக விதைகள் உள்ள மூலத்தையோ Debrid மூலத்தையோ முயலவும்.</string>
+    <string name="report_found_torrent_one">இந்தக் கோப்பை ஒருவர் மட்டுமே பகிர்கிறார், அதனால் சீராக இயங்க முடியாத அளவுக்கு மெதுவாக வருகிறது. இது டோரன்டால் ஏற்படுகிறது, Arc-ஆல் அல்ல. அதிக விதைகள் உள்ள மூலத்தையோ Debrid மூலத்தையோ முயலவும்.</string>
+    <string name="report_found_torrent_two">இந்தக் கோப்பை இருவர் மட்டுமே பகிர்கிறார்கள், அதனால் சீராக இயங்க முடியாத அளவுக்கு மெதுவாக வருகிறது. இது டோரன்டால் ஏற்படுகிறது, Arc-ஆல் அல்ல. அதிக விதைகள் உள்ள மூலத்தையோ Debrid மூலத்தையோ முயலவும்.</string>
+    <string name="report_found_rate_title">உங்கள் திரையில் இந்தப் படத்துக்குப் பொருந்தும் வீதம் இல்லை</string>
+    <string name="report_found_rate_res">இந்தப் படம் வினாடிக்கு %1$s பிரேம்கள்; இந்த தீர்மானத்தில் திரை %2$s Hz மட்டுமே தருவதால் அசைவு %3$s தடுமாறுகிறது. Arc-இல் “தீர்மான பொருத்தம்” இயக்கவும், அல்லது சாதனக் காட்சி அமைப்புகளில் %4$s தேர்ந்தெடுக்கவும்.</string>
+    <string name="report_found_rate_box">இந்தப் படம் வினாடிக்கு %1$s பிரேம்கள்; இந்த தீர்மானத்தில் திரை %2$s Hz மட்டுமே தருவதால் அசைவு %3$s தடுமாறுகிறது. சாதனக் காட்சி அமைப்புகளில் %4$s இருந்தால், அதைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="report_found_judder_once">வினாடிக்குச் சுமார் ஒருமுறை</string>
+    <string name="report_found_judder_twice">வினாடிக்குச் சுமார் இருமுறை</string>
+    <string name="report_found_judder_often">வினாடிக்குப் பலமுறை</string>
+    <string name="report_found_rate_hz">%1$s Hz</string>
+    <string name="report_found_rate_either">%1$s Hz அல்லது %2$s Hz</string>
+    <string name="report_found_rate_mode">%1$s, %2$s Hz</string>
+    <string name="report_found_rate_no_other">இந்த தீர்மானத்தில் வேறு வீதம் இல்லை</string>
+    <string name="report_found_memory_title">சாதனத்தின் நினைவகம் தீர்ந்துவிட்டது</string>
+    <string name="report_found_memory">சாதனத்தில் நினைவகம் குறைவாக இருந்ததால் Android, Arc-ஐ மூடியது. Arc வழக்கமான அளவு நினைவகத்தையே பயன்படுத்தியது. நினைவகத்தை விடுவிக்கச் சாதனத்தை மறுதொடக்கம் செய்து, பின்னணியில் இயங்கும் ஆப்ஸை மூடவும். ஒரு படத்தின் 1080p நகலுக்கு பெரிய 4K நகலைவிடக் குறைவான நினைவகம் போதும்.</string>
+    <string name="report_found_memory_facts">Arc %1$d MB · சாதனம் %2$d GB · %3$d MB மீதம்</string>
+    <string name="report_found_firmware_title">சாதனத்தின் சொந்த மென்பொருள் செயலிழந்தது</string>
+    <string name="report_found_firmware_test">சாதனத்தின் ஃபர்ம்வேருக்குள் உள்ள ஒரு கோளாறால் (%1$s என்ற பகுதி) Arc மூடப்பட்டது, Arc-இல் அல்ல. Ugoos சோதனை ஃபர்ம்வேரில் இது நடக்கிறது. FEL இயக்கத்தில் இருந்தால், சாதன அமைப்புகளில் அதை அணைத்துப் பார்க்கவும், அல்லது Ugoos-இன் ஃபர்ம்வேர் புதுப்பிப்புக்குக் காத்திருக்கவும்.</string>
+    <string name="report_found_firmware">சாதனத்தின் ஃபர்ம்வேருக்குள் உள்ள ஒரு கோளாறால் (%1$s என்ற பகுதி) Arc மூடப்பட்டது, Arc-இல் அல்ல. Ugoos ஃபர்ம்வேரில் இது நடக்கிறது. FEL இயக்கத்தில் இருந்தால், சாதன அமைப்புகளில் அதை அணைத்துப் பார்க்கவும், அல்லது Ugoos-இன் ஃபர்ம்வேர் புதுப்பிப்புக்குக் காத்திருக்கவும்.</string>
+    <string name="report_found_firmware_test_label">சோதனை ஃபர்ம்வேர்</string>
+</resources>

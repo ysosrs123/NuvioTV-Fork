@@ -204,6 +204,8 @@
     <string name="plex_home_user_description">Fremdrift, sett-merker og Fortsett å se følger denne brukeren.</string>
     <string name="plex_home_rows">Plex-rader på Hjem</string>
     <string name="plex_home_rows_description">Vis Plex sine egne rader fra denne serveren (Nylig lagt til med mer) på Nuvio Arcs Hjem.</string>
+    <string name="server_home_rows">%1$s-rader på Hjem</string>
+    <string name="server_home_rows_description">Vis %1$s sine egne rader fra denne serveren (Nylig lagt til med mer) på Nuvio Arcs Hjem.</string>
     <string name="plex_remote_pass_needed">Plex spiller ikke av dette borte fra hjemmet. I apper som Nuvio Arc krever det Plex Pass på serveren eller et Remote Watch Pass for deg. Hjemme spilles det av gratis.</string>
     <string name="server_library_sort_title">A til Å</string>
     <string name="server_library_sort_released">Nyeste utgivelser</string>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_check_open_video">Άνοιγμα ρυθμίσεων Βίντεο</string>
+    <string name="report_found_torrent_title">Αυτό το torrent δεν έχει σχεδόν καθόλου διανομείς</string>
+    <string name="report_found_torrent_none">Κανείς δεν μοιράζεται ολόκληρο το αρχείο, οπότε φτάνει πολύ αργά για ομαλή αναπαραγωγή. Αυτό οφείλεται στο torrent, όχι στο Arc. Δοκιμάστε μια πηγή με περισσότερους διανομείς ή μια πηγή Debrid.</string>
+    <string name="report_found_torrent_one">Μόνο ένα άτομο μοιράζεται αυτό το αρχείο, οπότε φτάνει πολύ αργά για ομαλή αναπαραγωγή. Αυτό οφείλεται στο torrent, όχι στο Arc. Δοκιμάστε μια πηγή με περισσότερους διανομείς ή μια πηγή Debrid.</string>
+    <string name="report_found_torrent_two">Μόνο δύο άτομα μοιράζονται αυτό το αρχείο, οπότε φτάνει πολύ αργά για ομαλή αναπαραγωγή. Αυτό οφείλεται στο torrent, όχι στο Arc. Δοκιμάστε μια πηγή με περισσότερους διανομείς ή μια πηγή Debrid.</string>
+    <string name="report_found_rate_title">Η οθόνη σας δεν έχει συχνότητα που να ταιριάζει σε αυτή την ταινία</string>
+    <string name="report_found_rate_res">Η ταινία έχει %1$s καρέ ανά δευτερόλεπτο, αλλά η οθόνη σας δίνει μόνο %2$s Hz σε αυτή την ανάλυση, οπότε η κίνηση κολλάει %3$s. Ενεργοποιήστε το «Ταίριασμα ανάλυσης» στο Arc ή επιλέξτε %4$s στις ρυθμίσεις οθόνης της συσκευής.</string>
+    <string name="report_found_rate_box">Η ταινία έχει %1$s καρέ ανά δευτερόλεπτο, αλλά η οθόνη σας δίνει μόνο %2$s Hz σε αυτή την ανάλυση, οπότε η κίνηση κολλάει %3$s. Επιλέξτε %4$s στις ρυθμίσεις οθόνης της συσκευής, αν υπάρχει.</string>
+    <string name="report_found_judder_once">περίπου μία φορά το δευτερόλεπτο</string>
+    <string name="report_found_judder_twice">περίπου δύο φορές το δευτερόλεπτο</string>
+    <string name="report_found_judder_often">αρκετές φορές το δευτερόλεπτο</string>
+    <string name="report_found_rate_hz">%1$s Hz</string>
+    <string name="report_found_rate_either">%1$s Hz ή %2$s Hz</string>
+    <string name="report_found_rate_mode">%1$s στα %2$s Hz</string>
+    <string name="report_found_rate_no_other">καμία άλλη συχνότητα σε αυτή την ανάλυση</string>
+    <string name="report_found_memory_title">Η συσκευή έμεινε χωρίς μνήμη</string>
+    <string name="report_found_memory">Το Android έκλεισε το Arc επειδή η συσκευή είχε λίγη μνήμη. Το ίδιο το Arc χρησιμοποιούσε κανονική ποσότητα. Επανεκκινήστε τη συσκευή για να ελευθερωθεί η μνήμη της και κλείστε τις εφαρμογές που τρέχουν στο παρασκήνιο. Ένα αντίγραφο 1080p μιας ταινίας χρειάζεται λιγότερη μνήμη από ένα μεγάλο 4K.</string>
+    <string name="report_found_memory_facts">Arc %1$d MB · συσκευή %2$d GB · %3$d MB διαθέσιμα</string>
+    <string name="report_found_firmware_title">Το λογισμικό της ίδιας της συσκευής κατέρρευσε</string>
+    <string name="report_found_firmware_test">Το Arc έκλεισε από σφάλμα μέσα στο υλικολογισμικό της συσκευής (σε ένα τμήμα με όνομα %1$s), όχι στο Arc. Συμβαίνει στο δοκιμαστικό υλικολογισμικό της Ugoos. Αν το FEL είναι ενεργό, δοκιμάστε να το απενεργοποιήσετε στις ρυθμίσεις της συσκευής ή περιμένετε ενημέρωση από την Ugoos.</string>
+    <string name="report_found_firmware">Το Arc έκλεισε από σφάλμα μέσα στο υλικολογισμικό της συσκευής (σε ένα τμήμα με όνομα %1$s), όχι στο Arc. Συμβαίνει στο υλικολογισμικό της Ugoos. Αν το FEL είναι ενεργό, δοκιμάστε να το απενεργοποιήσετε στις ρυθμίσεις της συσκευής ή περιμένετε ενημέρωση από την Ugoos.</string>
+    <string name="report_found_firmware_test_label">δοκιμαστικό υλικολογισμικό</string>
+</resources>

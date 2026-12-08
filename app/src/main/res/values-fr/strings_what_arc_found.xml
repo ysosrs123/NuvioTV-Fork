@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_check_open_video">Ouvrir les réglages Vidéo</string>
+    <string name="report_found_torrent_title">Ce torrent n\'a presque aucun seeder</string>
+    <string name="report_found_torrent_none">Personne ne partage le fichier complet, il arrive donc trop lentement pour une lecture fluide. Cela vient du torrent, pas d\'Arc. Essayez une source avec plus de seeders, ou une source Debrid.</string>
+    <string name="report_found_torrent_one">Une seule personne partage ce fichier, il arrive donc trop lentement pour une lecture fluide. Cela vient du torrent, pas d\'Arc. Essayez une source avec plus de seeders, ou une source Debrid.</string>
+    <string name="report_found_torrent_two">Seules deux personnes partagent ce fichier, il arrive donc trop lentement pour une lecture fluide. Cela vient du torrent, pas d\'Arc. Essayez une source avec plus de seeders, ou une source Debrid.</string>
+    <string name="report_found_rate_title">Votre écran n\'a aucune fréquence adaptée à ce film</string>
+    <string name="report_found_rate_res">Ce film tourne à %1$s images par seconde, mais votre écran ne propose que %2$s Hz dans cette résolution, donc les mouvements saccadent %3$s. Activez « Adaptation de la résolution » dans Arc, ou choisissez %4$s dans les réglages d\'affichage de l\'appareil.</string>
+    <string name="report_found_rate_box">Ce film tourne à %1$s images par seconde, mais votre écran ne propose que %2$s Hz dans cette résolution, donc les mouvements saccadent %3$s. Choisissez %4$s dans les réglages d\'affichage de l\'appareil, s\'il le propose.</string>
+    <string name="report_found_judder_once">environ une fois par seconde</string>
+    <string name="report_found_judder_twice">environ deux fois par seconde</string>
+    <string name="report_found_judder_often">plusieurs fois par seconde</string>
+    <string name="report_found_rate_hz">%1$s Hz</string>
+    <string name="report_found_rate_either">%1$s Hz ou %2$s Hz</string>
+    <string name="report_found_rate_mode">%1$s à %2$s Hz</string>
+    <string name="report_found_rate_no_other">aucune autre fréquence dans cette résolution</string>
+    <string name="report_found_memory_title">L\'appareil a manqué de mémoire</string>
+    <string name="report_found_memory">Android a fermé Arc car l\'appareil manquait de mémoire. Arc lui-même en utilisait une quantité normale. Redémarrez l\'appareil pour libérer sa mémoire et fermez les applis en arrière-plan. Une version 1080p d\'un film demande moins de mémoire qu\'une grosse version 4K.</string>
+    <string name="report_found_memory_facts">Arc %1$d Mo · appareil %2$d Go · %3$d Mo disponibles</string>
+    <string name="report_found_firmware_title">Le logiciel de l\'appareil a planté</string>
+    <string name="report_found_firmware_test">Arc a été fermé par une erreur dans le firmware de l\'appareil (un élément appelé %1$s), pas dans Arc. Cela arrive avec le firmware de test d\'Ugoos. Si FEL est activé, essayez de le désactiver dans les réglages de l\'appareil, ou attendez une mise à jour du firmware d\'Ugoos.</string>
+    <string name="report_found_firmware">Arc a été fermé par une erreur dans le firmware de l\'appareil (un élément appelé %1$s), pas dans Arc. Cela arrive avec le firmware d\'Ugoos. Si FEL est activé, essayez de le désactiver dans les réglages de l\'appareil, ou attendez une mise à jour du firmware d\'Ugoos.</string>
+    <string name="report_found_firmware_test_label">firmware de test</string>
+</resources>

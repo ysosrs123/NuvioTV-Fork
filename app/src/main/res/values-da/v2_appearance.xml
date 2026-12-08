@@ -11,4 +11,9 @@
     <!-- Nuvio-test additions -->
     <string name="v2_intro_sound_title">Introlyd</string>
     <string name="v2_intro_sound_subtitle">Afspil introen med lyd, i surround hvor dit system understøtter det</string>
+    <string name="v2_obsidian_texture_title">Stenstruktur</string>
+    <string name="v2_obsidian_texture_subtitle">Svage stenstriber i det sorte glas</string>
+    <string name="v2_cut_edges_title">Slebne kanter</string>
+    <string name="v2_cut_edges_subtitle">En fin oplyst kant på menuer og pop op-vinduer</string>
+    <string name="original_obsidian_subtitle">Pop op-vinduer i sort glas med en fin slebet kant</string>
 </resources>
