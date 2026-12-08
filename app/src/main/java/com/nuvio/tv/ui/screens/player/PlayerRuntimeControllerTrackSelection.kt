@@ -526,6 +526,23 @@ internal fun PlayerRuntimeController.addonSubtitleKey(subtitle: Subtitle): Strin
     return "${subtitle.id}|${subtitle.url}"
 }
 
+/**
+ * The viewer's own newer subtitle choice on MPV stops an add-on subtitle still loading, so the older pick cannot land
+ * over it. Automatic choices leave it alone.
+ */
+internal fun PlayerRuntimeController.cancelMpvAddonSubtitlePick() {
+    mpvAddonSubtitleSelectionJob?.cancel()
+    mpvAddonSubtitleSelectionJob = null
+    mpvAddonSubtitleSelectionKey = null
+}
+
+private fun noteMpvAddonSubtitlePickEnd(language: String?, startedAtMs: Long, outcome: String) {
+    com.nuvio.tv.core.report.PlaybackRecorder.event(
+        com.nuvio.tv.core.report.RecorderEvent.TRACK,
+        "subtitle_selected addon=$outcome engine=mpv lang=$language ms=${android.os.SystemClock.elapsedRealtime() - startedAtMs}"
+    )
+}
+
 /** Routes for [SubtitleRoutingDataSourceFactory], keyed by configuration URI. When subtitles share a URI, the first route is used. */
 internal fun PlayerRuntimeController.subtitleRoutes(subtitles: List<Subtitle>): Map<String, SubtitleRoute> =
     buildMap {
@@ -569,15 +586,32 @@ internal fun PlayerRuntimeController.selectAddonSubtitle(subtitle: Subtitle) {
         ) {
             return
         }
+        val pickKey = MpvAddonSubtitlePick.key(addonSubtitleKey(subtitle), mpvView?.mediaToken())
+        if (MpvAddonSubtitlePick.keepsLoading(
+                loadingKey = mpvAddonSubtitleSelectionKey,
+                loadActive = mpvAddonSubtitleSelectionJob?.isActive == true,
+                pickedKey = pickKey
+            )
+        ) {
+            Log.d(PlayerRuntimeController.TAG, "ADDON subtitle lang=${subtitle.lang} still loading (mpv), keeping that load")
+            return
+        }
         Log.d(PlayerRuntimeController.TAG, "Selecting ADDON subtitle lang=${subtitle.lang} id=${subtitle.id} (mpv)")
         val wasPlaying = isPlaybackCurrentlyPlaying()
         val normalizedLang = PlayerSubtitleUtils.normalizeLanguageCode(subtitle.lang)
         val trackTitle = buildAddonSubtitleTrackId(subtitle)
         AutoSyncSyncedSubtitle.clear() // AutoSync hook
-        mpvAddonSubtitleSelectionJob?.cancel()
+        cancelMpvAddonSubtitlePick()
         val view = mpvView ?: return
         val mediaToken = view.mediaToken()
+        val pickStartedAtMs = android.os.SystemClock.elapsedRealtime()
+        com.nuvio.tv.core.report.PlaybackRecorder.event(
+            com.nuvio.tv.core.report.RecorderEvent.TRACK,
+            "subtitle_selected addon=pick engine=mpv lang=$normalizedLang"
+        )
+        mpvAddonSubtitleSelectionKey = pickKey
         mpvAddonSubtitleSelectionJob = scope.launch {
+            var via = "file"
             val localPath = if (com.nuvio.tv.core.usenet.UsenetSidecar.isSubtitleUrl(subtitle.url)) subtitle.url else try {
                 val decodedBody = downloadSubtitleBody(subtitle.url, subtitle.lang, subtitle.headers)
                 val sanitized = SubtitleMojibakeSanitizer.sanitize(decodedBody).toString()
@@ -591,9 +625,11 @@ internal fun PlayerRuntimeController.selectAddonSubtitle(subtitle: Subtitle) {
             } catch (e: com.nuvio.tv.core.player.SubtitleArchiveException) {
                 // mpv cannot open the archive either, so falling back to the URL would only fail again.
                 Log.w(PlayerRuntimeController.TAG, "Subtitle archive unusable for MPV: ${e.message}")
+                noteMpvAddonSubtitlePickEnd(normalizedLang, pickStartedAtMs, "not_added via=archive")
                 return@launch
             } catch (e: Exception) {
                 Log.w(PlayerRuntimeController.TAG, "Failed to cache normalized subtitle for MPV, falling back to URL", e)
+                via = "url"
                 subtitle.url
             }
 
@@ -604,6 +640,7 @@ internal fun PlayerRuntimeController.selectAddonSubtitle(subtitle: Subtitle) {
                 language = normalizedLang,
                 expectedMedia = mediaToken
             )
+            noteMpvAddonSubtitlePickEnd(normalizedLang, pickStartedAtMs, if (added) "added via=$via" else "not_added via=$via")
             if (!added || mpvView !== view || !view.isMediaCurrent(mediaToken)) return@launch
 
             pendingAddonSubtitleLanguage = null

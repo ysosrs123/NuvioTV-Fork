@@ -96,7 +96,7 @@ internal fun PlayerRuntimeController.returnToFeatureAfterExtraFailure(error: Str
     if (!isPlayingDiscExtra()) return false
     val feature = discFeatureTitle?.takeIf { it in discTitlePlaylists } ?: return false
     Log.w(PlayerRuntimeController.TAG, "Disc title ${_uiState.value.currentDiscTitle} failed, returning to $feature: $error")
-    Toast.makeText(context, context.getString(R.string.player_disc_title_failed), Toast.LENGTH_SHORT).show()
+    com.nuvio.tv.ui.components.ArcNotice.makeText(context, context.getString(R.string.player_disc_title_failed), Toast.LENGTH_SHORT).show()
     selectDiscTitle(feature)
     return true
 }

@@ -80,7 +80,8 @@ fun V2PlayerControls(
     onSkipAnchorChanged: (Dp) -> Unit,
     actions: V2PlayerActions,
     reportCodeVisible: Boolean,
-    playerBadges: List<PlayerBadge> = emptyList()
+    playerBadges: List<PlayerBadge> = emptyList(),
+    onTitleBlockChanged: (ControlsTitleBlock?) -> Unit = {}
 ) {
     val deck = LocalV2Appearance.current?.playerChromeStyle != PlayerChromeStyle.INVISIBLE
     val cinematicGlass = LocalV2Appearance.current?.visualStyle == VisualStyle.CINEMATIC_GLASS
@@ -115,13 +116,14 @@ fun V2PlayerControls(
         Column(Modifier.align(Alignment.BottomCenter)
             .padding(start = 32.dp, end = 32.dp, bottom = 24.dp)
             .fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (uiState.activeSkipInterval == null) Column(Modifier.hideUnderSeekThumbnails(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (uiState.activeSkipInterval == null) Column(Modifier.hideUnderSeekThumbnails().reportControlsTitleBlock(onTitleBlockChanged),
+                verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val title = uiState.contentName ?: uiState.title
                 var logoFailed by remember(uiState.logo) { mutableStateOf(false) }
-                if (!uiState.logo.isNullOrBlank() && !logoFailed) {
+                if (!uiState.logo.isNullOrBlank() && !logoFailed && !com.nuvio.tv.ui.components.titlesAsText()) {
                     AsyncImage(uiState.logo, title, Modifier.padding(start = 12.dp).sizeIn(maxWidth = 240.dp, maxHeight = 54.dp),
                         contentScale = ContentScale.Fit, alignment = Alignment.CenterStart, onError = { logoFailed = true })
-                } else Text(title, color = Color.White, style = MaterialTheme.typography.titleMedium,
+                } else Text(title, color = Color.White, style = com.nuvio.tv.ui.components.titleStyle(MaterialTheme.typography.titleMedium),
                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 12.dp))
                 PlayerSecondaryMetadata(uiState, Modifier.padding(start = 12.dp), rememberCurrentChapter(viewModel, uiState.chapters))
                 if (playerBadges.isNotEmpty()) PlayerBadges(playerBadges, Modifier.padding(start = 12.dp))

@@ -289,10 +289,7 @@ internal fun PlayerRuntimeController.applyNightMode(level: NightModeLevel) {
  */
 private fun PlayerRuntimeController.onSoundProcessingChanged(wasActive: Boolean) {
     if (wasActive || !gainAudioProcessor.isProcessingEnabled() || isUsingMpvEngine() || isAudioOutputBypassing) return
-    playbackSpeedAwareAudioSink?.notifyAudioProcessingRequirementChanged()
-    _exoPlayer?.let { player ->
-        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().build()
-    }
+    _exoPlayer?.let { reselectForAudioChange(it) }
 }
 
 internal fun PlayerRuntimeController.applyCenterMixLevel(db: Int) {
@@ -435,6 +432,7 @@ internal fun PlayerRuntimeController.startProgressUpdates() {
                                 }
                                 markMpvChaptersStale()
                                 recordPlayedRelease()
+                                noteHdmiOutputSoon()
                                 resetMpvStartupWatchdog()
                                 scheduleMpvStableProgressReset()
                                 val clickToFirstFrameMs = launchStartedAtElapsedMs
@@ -539,7 +537,9 @@ internal fun PlayerRuntimeController.startProgressUpdates() {
                 val pos = player.currentPosition.coerceAtLeast(0L)
                 val playerDuration = player.duration
                 // The IEC route (TrueHD, DTS-HD) never reaches the inner sink's position-advancing callback.
-                if (playbackSpeedAwareAudioSink?.iecClockSteadied() == true) audioPlayedStreamUrls.add(currentStreamUrl)
+                if (playbackSpeedAwareAudioSink?.iecAudioPlayed() == true && audioSinkStreamUrl == currentStreamUrl) {
+                    audioPlayedStreamUrls.add(currentStreamUrl)
+                }
                 if (playerDuration > lastKnownDuration) {
                     lastKnownDuration = playerDuration
                 }
@@ -615,6 +615,7 @@ internal fun PlayerRuntimeController.startProgressUpdates() {
                     )
                 }
                 checkExoPlaybackOverrun(player, pos, playerDuration)
+                tendPausedMemory(player)
 
                 if (player.isPlaying) {
                     val now = System.currentTimeMillis()
@@ -873,7 +874,7 @@ internal fun PlayerRuntimeController.openReportPanel(afterRecording: Boolean = f
     val keptMinutes = com.nuvio.tv.core.report.PlaybackRecorder.keptMinutes()
     val recorded = com.nuvio.tv.core.report.PlaybackRecorder.finishedSummary()
     val stallCheck = if (afterRecording || state.errorCard.matching(state.error) != null) null
-    else runCatching { stallCheckCard() }.getOrNull()
+    else runCatching { stallCheckCard() ?: foundCheckCard() }.getOrNull()
     _uiState.update {
         it.copy(
             showReportPanel = true,
@@ -949,7 +950,7 @@ internal fun PlayerRuntimeController.submitPlaybackIssueReport(choices: Playback
                     "iecActive=${playbackSpeedAwareAudioSink?.isIecHbrActive()} " +
                     "forceOptical=${currentPlayerSettingsForReport.forceOpticalPassthrough} " +
                     "tunnelingEffective=${actualTunnelling(state.tunnelingEnabled)} tunnelingAsked=${state.tunnelingEnabled}"
-            )
+            ) + listOfNotNull(runCatching { com.nuvio.tv.core.player.thumbnail.SeekThumbnails.stateLine() }.getOrNull())
         )
     }
     val liveChannel = LivePlaybackUiPolicy.isLiveContentType(contentType)
@@ -1095,6 +1096,8 @@ private fun PlayerRuntimeController.buildPlaybackIssuePlaybackSettingsInput(): P
         secondaryPreferredSubtitleLanguage = settings.subtitleStyle.secondaryPreferredLanguage,
         tertiaryPreferredSubtitleLanguage = settings.subtitleStyle.tertiaryPreferredLanguage,
         useForcedSubtitles = settings.subtitleStyle.useForcedSubtitles,
+        preferSdhSubtitles = settings.subtitleStyle.preferSdhSubtitles,
+        stripSdhEffective = settings.subtitleStyle.effectiveStripSdh,
         showOnlyPreferredSubtitleLanguages = settings.subtitleStyle.showOnlyPreferredLanguages,
         useLibass = settings.useLibass,
         activePlayerUsesLibass = requestedUseLibassByUser && !isUsingMpvEngine(),
@@ -1209,7 +1212,8 @@ internal fun PlayerRuntimeController.getEffectiveDuration(position: Long): Long 
     val isEnded = if (isUsingMpvEngine()) {
         position >= (effectiveDuration - 500L)
     } else {
-        _exoPlayer?.playbackState == Player.STATE_ENDED || exoEndOverrunHandled || exoSourceEndReached
+        val engineEnded = exitPlaybackSnapshot?.ended ?: (_exoPlayer?.playbackState == Player.STATE_ENDED)
+        engineEnded || exoEndOverrunHandled || exoSourceEndReached
     }
     if (!isEnded && effectiveDuration < position) return 0L
 
@@ -1580,6 +1584,10 @@ internal fun PlayerRuntimeController.emitScrobbleStart() {
         // Wait for the episode mapping to finish (with its own timeout) so that
         // the scrobble start is sent with the correct season/episode number.
         traktMappingJob?.join()
+        if (exitState.left) {
+            logScrobbleDiagnostic("start_cancelled", "reason=exit requestGeneration=$requestGeneration")
+            return@launch
+        }
         currentScrobbleItem = buildScrobbleItem()
         val item = currentScrobbleItem
         if (item == null) {
@@ -1647,6 +1655,10 @@ internal fun PlayerRuntimeController.emitScrobbleStartAboveCompletionBar(progres
         // The episode mapping decides the season and episode number a start is sent with, the same
         // as on the way below the bar.
         traktMappingJob?.join()
+        if (exitState.left) {
+            logScrobbleDiagnostic("start_cancelled", "reason=above_completion_exit")
+            return@launch
+        }
         currentScrobbleItem = buildScrobbleItem()
         val item = currentScrobbleItem
         if (item == null) {
@@ -1920,6 +1932,14 @@ internal fun PlayerRuntimeController.flushPlaybackSnapshotForSwitchOrExit(
     offMain: Boolean = false
 ) {
     if (exitState.skipFlush()) return
+    flushPlaybackSnapshotNow(timing, offMain)
+}
+
+/** The stop for the trackers and the progress save, without the once-per-exit guard. */
+internal fun PlayerRuntimeController.flushPlaybackSnapshotNow(
+    timing: com.nuvio.tv.core.player.PlayerTeardownTiming?,
+    offMain: Boolean
+) {
     logScrobbleDiagnostic("flush_switch_or_exit")
     dispatchScrobblesOffMain = offMain
     try {
@@ -2284,6 +2304,7 @@ fun PlayerRuntimeController.onEvent(
         onUserInteraction()
     }
     when (event) {
+        is PlayerEvent.AiSubtitles -> onAiSubtitleEvent(event)
         PlayerEvent.OnPlayPause, is PlayerEvent.OnSetPlaybackPaused -> {
             if (finishSeekSettle(seek = true, reason = "ok")) return
             // A play/pause press during a held scrub is the user's own choice from here on.
@@ -2541,6 +2562,7 @@ fun PlayerRuntimeController.onEvent(
                 message = "index=${event.index}"
             )
             com.nuvio.tv.core.report.PlaybackRecorder.event(com.nuvio.tv.core.report.RecorderEvent.TRACK, "subtitle_selected index=${event.index}")
+            if (event.openPanel) onAiSubtitleManualChange(null)
             autoSubtitleSelected = true
             pendingAddonSubtitleLanguage = null
             pendingAddonSubtitleTrackId = null
@@ -2551,6 +2573,7 @@ fun PlayerRuntimeController.onEvent(
                 selectServerSubtitle(event.index)
             } else {
                 rememberInternalSubtitleSelection(event.index)
+                if (isUsingMpvEngine()) cancelMpvAddonSubtitlePick()
                 selectSubtitleTrack(event.index)
             }
             _uiState.update {
@@ -2566,6 +2589,7 @@ fun PlayerRuntimeController.onEvent(
         }
         PlayerEvent.OnDisableSubtitles, PlayerEvent.OnDisableSubtitlesQuietly -> {
             val openPanel = event == PlayerEvent.OnDisableSubtitles
+            if (openPanel) onAiSubtitleManualChange(null)
             logSwitchTrace(
                 stage = "event-disable-subtitles",
                 message = "selectedSubtitleIndex=${_uiState.value.selectedSubtitleTrackIndex}"
@@ -2577,6 +2601,7 @@ fun PlayerRuntimeController.onEvent(
             resetSubtitleAutoSyncState()
             cancelAutomaticSubtitleSync() // AutoSync hook
             rememberSubtitleDisabled()
+            if (isUsingMpvEngine()) cancelMpvAddonSubtitlePick()
             disableSubtitles()
             if (hasBurnedInServerSubtitle) clearServerSubtitle()
             _uiState.update {
@@ -2596,6 +2621,7 @@ fun PlayerRuntimeController.onEvent(
                 stage = "event-select-subtitle-addon",
                 message = "addonId=${event.subtitle.id} addonLang=${event.subtitle.lang} addonName=${event.subtitle.addonName}"
             )
+            if (event.openPanel) onAiSubtitleManualChange(event.subtitle)
             autoSubtitleSelected = true
             rememberAddonSubtitleSelection(event.subtitle)
             selectAddonSubtitle(event.subtitle)
@@ -2861,7 +2887,7 @@ fun PlayerRuntimeController.onEvent(
             resetErrorRetryState()
             deadSourceFailoverCount = 0
             liveWindowRecovery.reset()
-            torrentErrorRecoveryHash = null
+            clearTorrentErrorRecovery()
             serverDeadAnswerRetried.clear()
             lastPlaybackIssueError = null
             clearPendingEngineSwitchTrackPreference()

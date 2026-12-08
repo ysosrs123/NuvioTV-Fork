@@ -26,6 +26,8 @@ enum class PlayerErrorCause(val key: String) {
     PictureUnreadable("picture_unreadable"),
     SourceSlow("source_slow"),
     NoRanges("no_ranges"),
+    TorrentFewSeeds("torrent_few_seeds"),
+    ScreenRate("no_suitable_rate"),
 }
 
 /**
@@ -42,6 +44,7 @@ data class PlayerErrorCard(
     val httpStatus: Int? = null,
     /** What the Send rule had counted when it decided, for the report. */
     val counted: String? = null,
+    val videoSettingsHelp: Boolean = false,
 )
 
 /**

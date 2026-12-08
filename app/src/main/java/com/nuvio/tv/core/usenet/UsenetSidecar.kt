@@ -61,6 +61,12 @@ class UsenetSidecar private constructor(private val context: Context) {
         val marks = EngineStderrMarks()
     }
     private var engineRun: EngineRun? = null
+    /** The running engine's memory limit, its process id once found (0 before) and its last memory reading. */
+    private class EngineMemoryWatch(val limitMb: Int) {
+        @Volatile var pid = 0
+        @Volatile var residentKb: Long? = null
+    }
+    @Volatile private var memoryWatch: EngineMemoryWatch? = null
     @Volatile private var playerFailure: Pair<String, String?>? = null
     private var processProfile: String? = null
     private var endpoint: String? = null
@@ -239,10 +245,11 @@ class UsenetSidecar private constructor(private val context: Context) {
                 clearPreparedLocked()
                 selectionTrace.mark("prepared_session_reused")
                 UsenetStartupDiagnostics.bind(requireNotNull(cached.url), selectionTrace, null)
+                readEngineMemory()
                 return@withLock cached
             }
             if (preparedStream != null) releaseSessionLocked()
-            openLocked(stream, season, episode, profileId, selectionTrace)
+            openLocked(stream, season, episode, profileId, selectionTrace).also { readEngineMemory() }
         }
     }
 
@@ -455,6 +462,44 @@ class UsenetSidecar private constructor(private val context: Context) {
         runCatching { Log.i(REPORT_TAG, line) }
     }
 
+    /**
+     * What the player keeps outside its buffer for the engine ([UsenetEngineMemory.outsideBudgetMb]); null where the
+     * engine is not counted. Reads no file on the caller's thread: it takes the last reading and starts a new one for
+     * the next call, so the figure is the one from when the stream was resolved.
+     */
+    private fun engineMemory(): UsenetEngineMemory.Kept? {
+        val watch = memoryWatch ?: return null
+        cleanup.launch { readEngineMemory() }
+        return UsenetEngineMemory.Kept(watch.limitMb, watch.residentKb)
+    }
+
+    /** Only boxes whose buffer is sized from free memory count the engine; the rest never read /proc. */
+    private fun countsEngineMemory(): Boolean = runCatching {
+        val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+        val memory = android.app.ActivityManager.MemoryInfo().also(manager::getMemoryInfo)
+        com.nuvio.tv.core.player.BufferSizing.isSmallBox(memory.totalMem)
+    }.getOrDefault(true)
+
+    /** Off the main thread only: /proc reads. */
+    private fun readEngineMemory() {
+        val watch = memoryWatch ?: return
+        if (watch.pid <= 0) watch.pid = findEnginePid() ?: -1
+        val pid = watch.pid
+        watch.residentKb = if (pid <= 0) null else runCatching {
+            File("/proc/$pid/status").readText()
+                .takeIf { UsenetEngineMemory.isEngineChild(it, android.os.Process.myPid()) }
+                ?.let(UsenetEngineMemory::parseVmRssKb)
+        }.getOrNull()
+    }
+
+    /** The engine among this app's own processes; null unless exactly one is found. */
+    private fun findEnginePid(): Int? = runCatching {
+        val me = android.os.Process.myPid()
+        File("/proc").list().orEmpty().mapNotNull { it.toIntOrNull() }.filter { pid ->
+            runCatching { UsenetEngineMemory.isEngineChild(File("/proc/$pid/status").readText(), me) }.getOrDefault(false)
+        }.singleOrNull()
+    }.getOrNull()
+
     fun liveStats(url: String): UsenetLiveStats? {
         if (url != playbackUrl) return null
         val diagnostics = UsenetEngineUrls.sessionDiagnostics(url) ?: return null
@@ -567,6 +612,7 @@ class UsenetSidecar private constructor(private val context: Context) {
         processProfile = cfg.profile
         val run = EngineRun(child, cfg.profile, SystemClock.elapsedRealtime())
         engineRun = run
+        memoryWatch = if (countsEngineMemory()) EngineMemoryWatch(engineMemoryMiB(cfg.profile)) else null
         UsenetEngineRuns.started()
         startupReader.execute { drainQuietly(child.errorStream, run.marks); engineEnded(run) }
         val bootstrap = JSONObject().apply {
@@ -649,6 +695,7 @@ class UsenetSidecar private constructor(private val context: Context) {
         val child = process
         val run = engineRun
         process = null; engineRun = null; processProfile = null; endpoint = null; token = null; sessionId = null; playbackUrl = null
+        memoryWatch = null
         if (child != null) {
             // An engine that already ended did so on its own; one still running ends because of this stop.
             if (run?.child === child && isRunning(child)) run.stoppedByArc = true
@@ -675,6 +722,9 @@ class UsenetSidecar private constructor(private val context: Context) {
         fun onAppForegrounded() { appForeground = true }
         fun stopIdleOnBackground() { appForeground = false; instance?.onAppBackgrounded() }
         fun isSessionUrl(url: String): Boolean = UsenetEngineUrls.isSession(url)
+        /** Null for every stream but the engine's own; see [UsenetEngineMemory.outsideBudgetMb]. */
+        internal fun engineMemoryFor(url: String): UsenetEngineMemory.Kept? =
+            if (!isSessionUrl(url)) null else instance?.engineMemory()
         fun isSubtitleUrl(url: String): Boolean = UsenetEngineUrls.isSubtitle(url)
 
         private const val REPORT_TAG = "UsenetReport"

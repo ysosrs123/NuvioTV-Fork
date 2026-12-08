@@ -36,6 +36,52 @@ class UsenetPreferenceFilterTest {
         assertEquals(streams, UsenetPreferenceFilter.kept(streams, defaults))
     }
 
+    @Test fun `caps each resolution in the ranking order`() {
+        val uhd = (1..4).map { usenet("Film.2024.2160p.WEB-DL.HEVC-FLUX$it") }
+        val hd = (1..4).map { usenet("Film.2024.1080p.WEB-DL.x264-FLUX$it") }
+        val prefs = defaults.copy(maxPerResolution = 3)
+        assertEquals(uhd.take(3) + hd.take(3), UsenetPreferenceFilter.kept(uhd + hd, prefs))
+    }
+
+    @Test fun `caps each quality`() {
+        val remux = (1..3).map { usenet("Film.2024.2160p.BluRay.REMUX.HEVC-FraMeSToR$it") }
+        val web = (1..3).map { usenet("Film.2024.2160p.WEB-DL.HEVC-FLUX$it") }
+        val prefs = defaults.copy(maxPerQuality = 2)
+        assertEquals(remux.take(2) + web.take(2), UsenetPreferenceFilter.kept(remux + web, prefs))
+    }
+
+    @Test fun `caps each resolution and quality pair`() {
+        val uhdRemux = (1..3).map { usenet("Film.2024.2160p.BluRay.REMUX.HEVC-FraMeSToR$it") }
+        val uhdWeb = (1..3).map { usenet("Film.2024.2160p.WEB-DL.HEVC-FLUX$it") }
+        val hdRemux = (1..3).map { usenet("Film.2024.1080p.BluRay.REMUX.AVC-FraMeSToR$it") }
+        val hdWeb = (1..3).map { usenet("Film.2024.1080p.WEB-DL.x264-FLUX$it") }
+        val prefs = defaults.copy(maxPerResolutionQuality = 2)
+        assertEquals(
+            uhdRemux.take(2) + uhdWeb.take(2) + hdRemux.take(2) + hdWeb.take(2),
+            UsenetPreferenceFilter.kept(uhdRemux + uhdWeb + hdRemux + hdWeb, prefs)
+        )
+    }
+
+    @Test fun `pair cap off keeps every pair member`() {
+        val streams = (1..4).map { usenet("Film.2024.2160p.WEB-DL.HEVC-FLUX$it") }
+        assertEquals(streams, UsenetPreferenceFilter.kept(streams, defaults.copy(maxPerResolutionQuality = 0)))
+    }
+
+    @Test fun `pair cap works with the resolution and quality caps`() {
+        val uhdWeb = (1..4).map { usenet("Film.2024.2160p.WEB-DL.HEVC-FLUX$it") }
+        val uhdRemux = (1..4).map { usenet("Film.2024.2160p.BluRay.REMUX.HEVC-FraMeSToR$it") }
+        val prefs = defaults.copy(maxPerResolution = 3, maxPerQuality = 3, maxPerResolutionQuality = 2)
+        assertEquals(
+            listOf(uhdWeb[0], uhdWeb[1], uhdRemux[0]),
+            UsenetPreferenceFilter.kept(uhdWeb + uhdRemux, prefs)
+        )
+    }
+
+    @Test fun `keeps its own max results`() {
+        val streams = (1..12).map { usenet("Film.2024.1080p.WEB-DL.x264-FLUX$it") }
+        assertEquals(streams, UsenetPreferenceFilter.kept(streams, defaults.copy(maxResults = 8)))
+    }
+
     @Test fun `leaves other streams in the group alone`() {
         val other = direct("Film.2024.1080p.WEB-DL.AV1-FLUX")
         val keep = usenet("Film.2024.1080p.WEB-DL.x264-FLUX")

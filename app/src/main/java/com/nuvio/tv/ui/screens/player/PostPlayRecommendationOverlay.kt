@@ -532,7 +532,8 @@ private fun PostPlayRecommendationSummary(
             label = "postPlayRecommendationTitle"
         ) { displayedRecommendation ->
             var logoLoadFailed by remember(displayedRecommendation.logo) { mutableStateOf(false) }
-            val showLogo = !displayedRecommendation.logo.isNullOrBlank() && !logoLoadFailed
+            val showLogo = !displayedRecommendation.logo.isNullOrBlank() && !logoLoadFailed &&
+                !com.nuvio.tv.ui.components.titlesAsText()
             if (showLogo) {
                 AsyncImage(
                     model = ImageRequest.Builder(context)
@@ -557,11 +558,9 @@ private fun PostPlayRecommendationSummary(
                 ) { trailerPlaying ->
                     Text(
                         text = displayedRecommendation.title,
-                        style = if (trailerPlaying) {
-                            MaterialTheme.typography.headlineMedium
-                        } else {
-                            MaterialTheme.typography.displayMedium
-                        },
+                        style = com.nuvio.tv.ui.components.titleStyle(
+                            if (trailerPlaying) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.displayMedium
+                        ),
                         color = NuvioTheme.colors.TextPrimary,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis

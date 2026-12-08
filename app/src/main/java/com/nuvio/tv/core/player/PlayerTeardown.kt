@@ -96,6 +96,12 @@ class PlayerTeardownTiming(
 
     fun totalMs(): Long = lastAt - startedAt
 
+    /** The calls of [DETAIL_MIN_MS] or more, as `calls=a:1,b:2`, or empty. */
+    fun slowCalls(): String = details.entries.filter { it.value >= DETAIL_MIN_MS }
+        .takeIf { it.isNotEmpty() }
+        ?.joinToString(",", prefix = "calls=") { "${it.key}:${it.value}" }
+        .orEmpty()
+
     /** Parts and total, for the line of a later release that this teardown started. */
     fun brief(): String = parts.entries.joinToString(",") { "${it.key}:${it.value}" } + " nowMs=${totalMs()}"
 
@@ -115,10 +121,7 @@ class PlayerTeardownTiming(
         val handedOff = offMainMs?.takeIf { finished }?.let {
             "mainMs=${totalMs()} cancelOffMainMs=$it cancelOnMain=${if (offMainRanOnMain) 1 else 0}"
         }.orEmpty()
-        val slowCalls = details.entries.filter { it.value >= DETAIL_MIN_MS }
-            .takeIf { finished && it.isNotEmpty() }
-            ?.joinToString(",", prefix = "calls=") { "${it.key}:${it.value}" }
-            .orEmpty()
+        val slowCalls = if (finished) slowCalls() else ""
         val later = leftNow?.takeIf { finished }.orEmpty()
         return listOf("PLAYER_TEARDOWN", "site=$site", spent, end, handedOff, slowCalls, later)
             .filter { it.isNotEmpty() }

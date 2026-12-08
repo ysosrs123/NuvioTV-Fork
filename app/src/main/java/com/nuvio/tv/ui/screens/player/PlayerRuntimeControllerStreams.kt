@@ -1959,6 +1959,11 @@ internal fun PlayerRuntimeController.switchToEpisodeStream(
     currentEpisodeAutoPlayed = isAutoPlay
     val playbackUrl = currentStreamUrl
     val playbackHeaders = currentHeaders
+    autoSelectedSourceUrl = autoSelectedUrlAfterEpisodeSwitch(isAutoPlay, playbackUrl)
+    sourceFallbackJob?.cancel()
+    sourceFallbackJob = null
+    sourceFallbackAttempts = 0
+    sourceFallbackTriedKeys.clear()
     val targetVideoId = targetVideo?.id ?: _uiState.value.episodeStreamsForVideoId ?: currentVideoId
     persistedTrackPreference = null
     losslessAudioDefaultAppliedForStream = false

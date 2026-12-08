@@ -272,7 +272,7 @@ class UsenetSourcesViewModel @Inject constructor(
         super.onCleared()
     }
 
-    private fun toast(message: Int) = Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+    private fun toast(message: Int) = com.nuvio.tv.ui.components.ArcNotice.makeText(context, message, Toast.LENGTH_LONG).show()
 
     /** Runs on the server's threads; changes go through the main thread like edits made with the remote. */
     private inner class PhoneSetup(private val profileId: Int) : UsenetPhoneSetup {

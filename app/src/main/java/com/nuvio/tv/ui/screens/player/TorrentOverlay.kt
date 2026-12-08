@@ -40,10 +40,7 @@ fun TorrentOverlay(
     ) {
         Column(
             modifier = Modifier
-                .background(
-                    color = Color.Black.copy(alpha = 0.7f),
-                    shape = RoundedCornerShape(NuvioTheme.radii.sm)
-                )
+                .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.plainOr(RoundedCornerShape(NuvioTheme.radii.sm), Color.Black.copy(alpha = 0.7f)) })
                 .padding(horizontal = NuvioTheme.spacing.md, vertical = NuvioTheme.spacing.sm),
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xxs)
         ) {

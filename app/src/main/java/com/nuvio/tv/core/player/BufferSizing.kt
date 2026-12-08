@@ -185,24 +185,32 @@ object BufferSizing {
      * free at the film's start, with the same floor and decoder reserve as the ExoPlayer buffer. Once lowered, the
      * part ahead is filled first, up to [MPV_CACHE_AHEAD_MB], and only the rest is kept behind, as ExoPlayer's back
      * buffer is cut first. It is sized when MPV starts a film or its view comes back; nothing trims it during the
-     * film the way the memory keeper trims ExoPlayer's buffer.
+     * film the way the memory keeper trims ExoPlayer's buffer. [outsideBudgetMb] is memory still to come outside the
+     * cache, as for [spareMb].
      */
     fun mpvCacheFor(
         totalMem: Long,
         automatic: Boolean,
         free: FreeMemory?,
         bitrateBps: Long = 0L,
-        fourKInAppMemory: Boolean = false
+        fourKInAppMemory: Boolean = false,
+        outsideBudgetMb: Int = 0
     ): MpvCache {
         if (!mpvCacheFollowsBox(totalMem, automatic)) return MPV_CACHE_DEFAULT
         val defaultMb = MPV_CACHE_AHEAD_MB + MPV_CACHE_BACK_MB
         val boxMb = autoBufferMbForRam(totalMem).coerceAtMost(defaultMb)
         val floorMb = sizedFloorMb(isOneGbBox(totalMem, lowRamDevice = false), bitrateBps)
-        val sizedMb = sizedBudgetMb(boxMb, free, 0, 0, fourKInAppMemory, floorMb)
+        val sizedMb = sizedBudgetMb(boxMb, free, outsideBudgetMb, 0, fourKInAppMemory, floorMb)
         if (sizedMb >= defaultMb) return MPV_CACHE_DEFAULT
         val aheadMb = sizedMb.coerceAtMost(MPV_CACHE_AHEAD_MB)
         return MpvCache(aheadMb * MB, (sizedMb - aheadMb) * MB)
     }
+
+    /**
+     * What the Usenet engine may still take outside the buffer, from [engineMb]. Counted only on boxes up to
+     * [SMALL_BOX_RAM_BYTES]: bigger boxes keep their size and the memory keeper covers them.
+     */
+    fun engineGrowthMb(totalMem: Long, engineMb: () -> Int): Int = if (isSmallBox(totalMem)) engineMb() else 0
 
     /** Parallel connections when the user has not picked a number. */
     fun defaultConnectionCount(totalMem: Long, nativeMemory: Boolean, fallback: Int): Int = when {
@@ -257,7 +265,7 @@ object BufferSizing {
 
     /**
      * MB the buffer can take before the box drops below its low-memory line plus [sizingMarginMb].
-     * [outsideBudgetMb] is memory the player holds outside this budget (the parallel chunk window);
+     * [outsideBudgetMb] is memory taken outside this budget (the parallel chunk window, the Usenet engine's growth);
      * [heldByPlayerMb] is buffer memory already held that the new player takes over or frees;
      * [fourKInAppMemory] keeps [VIDEO_OUTPUT_RESERVE_4K_MB] for the decoder instead of [VIDEO_OUTPUT_RESERVE_MB].
      */

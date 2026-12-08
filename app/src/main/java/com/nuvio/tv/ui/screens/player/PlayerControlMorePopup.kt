@@ -65,8 +65,12 @@ internal fun PlayerControlMorePopup(layout: PlayerControlLayout, available: Set<
             val maxWidth = minOf(320.dp, with(density) { bounds.width.coerceAtLeast(1).toDp() })
             val maxHeight = minOf(320.dp, with(density) { bounds.height.coerceAtLeast(1).toDp() } * .7f)
             Column(Modifier.width(maxWidth).heightIn(max = maxHeight).then(if (v2) Modifier.nuvioGlass(GlassRole.PANEL, shape = RoundedCornerShape(12.dp))
-                    else Modifier.background(NuvioTheme.colors.BackgroundCard.copy(alpha = .96f), RoundedCornerShape(12.dp))
-                        .border(1.dp, NuvioTheme.colors.TextPrimary.copy(alpha = .2f), RoundedCornerShape(12.dp))).padding(8.dp)
+                    else with(com.nuvio.tv.ui.v2.components.ObsidianGlass) {
+                        Modifier.panelOr(RoundedCornerShape(12.dp)) {
+                            background(NuvioTheme.colors.BackgroundCard.copy(alpha = .96f), RoundedCornerShape(12.dp))
+                                .border(1.dp, NuvioTheme.colors.TextPrimary.copy(alpha = .2f), RoundedCornerShape(12.dp))
+                        }
+                    }).padding(8.dp)
                 .verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(stringResource(R.string.player_more_actions_title), Modifier.padding(8.dp), color = Color.White, style = MaterialTheme.typography.titleSmall)
                 if (items.isEmpty()) Text(stringResource(R.string.player_layout_more_empty), Modifier.padding(8.dp), color = Color.White)

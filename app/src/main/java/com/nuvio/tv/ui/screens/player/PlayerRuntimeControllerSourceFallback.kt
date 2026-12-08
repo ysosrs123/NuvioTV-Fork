@@ -166,6 +166,10 @@ internal fun nextSourceFallbackCandidate(
 }
 
 /** Identifies a source across fresh, prepared and resolved copies of the same stream. */
+/** A next episode auto play started counts as Arc's pick, like the first one; a hand-picked episode does not. */
+internal fun autoSelectedUrlAfterEpisodeSwitch(isAutoPlay: Boolean, playbackUrl: String): String? =
+    playbackUrl.takeIf { isAutoPlay && it.isNotBlank() && !it.startsWith("torrent://") }
+
 internal fun Stream.sourceFallbackKey(): String =
     getEffectiveInfoHash()?.lowercase()?.let { hash -> "torrent:$addonName:$hash:${getEffectiveFileIdx() ?: -1}" }
         ?: getStreamUrl()?.let { url -> "url:$url" }

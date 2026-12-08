@@ -116,10 +116,22 @@ internal fun torrentDiskCacheBytes(settingBytes: Long, usableBytes: Long, heldBy
     return minOf(settingBytes, room.coerceAtLeast(0L))
 }
 
-/** Messages of a cache file the engine could not find or read; Fire OS can empty the folder under it. */
+/**
+ * Messages of a cache file the engine could not find or read (Fire OS can empty the folder under it), or of a
+ * torrent the engine refused as busy. Both clear with a fresh engine.
+ */
 internal fun isTorrentFileErrorMessage(message: String?): Boolean {
     val text = message?.lowercase() ?: return false
-    return torrentFileErrors.any { it in text }
+    return torrentFileErrors.any { it in text } || isTorrentBusyMessage(message)
+}
+
+/**
+ * The engine's "Try again" (EAGAIN, worded by the box's C library). Seen when the next episode of a season pack
+ * starts right after the previous one: the torrent stays refused until it is added to a fresh engine.
+ */
+internal fun isTorrentBusyMessage(message: String?): Boolean {
+    val text = message?.trim()?.lowercase() ?: return false
+    return text == "try again" || text.startsWith("try again (") || "resource temporarily unavailable" in text
 }
 
 private val torrentFileErrors = listOf(

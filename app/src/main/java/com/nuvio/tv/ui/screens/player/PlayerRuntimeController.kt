@@ -362,6 +362,10 @@ class PlayerRuntimeController(
 
     internal val exitState = com.nuvio.tv.core.player.PlayerExitState()
 
+    /** Position and duration at Back, read by the exit's progress save on its own thread instead of the player. */
+    @Volatile
+    internal var exitPlaybackSnapshot: ExitPlaybackSnapshot? = null
+
     fun stopAndRelease() {
         com.nuvio.tv.core.player.PlayerExitSlot.shared.runNow(com.nuvio.tv.core.player.PlayerExitSlot.BY_EXIT)
         if (exitState.released) return
@@ -533,6 +537,7 @@ class PlayerRuntimeController(
     ) {
         if (_uiState.value.isLive != isLive) {
             _uiState.update { it.copy(isLive = isLive) }
+            if (isLive) _exoPlayer?.takeIf { it.skipSilenceEnabled }?.skipSilenceEnabled = false
         }
         _playbackTimeline.update {
             it.withPositions(currentPosition, playbackPosition).copy(
@@ -596,12 +601,16 @@ class PlayerRuntimeController(
         get() = _exoPlayer
     @Volatile var videoAspectRatio: Float = 0f
     @Volatile var exoPlayerView: androidx.media3.ui.PlayerView? = null
+    /** Raised to have the screen build a fresh picture view for the running player. */
+    val pictureHostEpoch = mutableStateOf(0)
     /** The film waits unopened for the thumbnails screen ([openDeferredFilm]); [deferredOpenAtMs] is where it starts. */
     @Volatile internal var openDeferredForThumbnails = false
     @Volatile internal var deferredOpenAtMs = 0L
     val videoBottomFractionState = mutableStateOf<Float?>(null)
     internal var _loadControl: DefaultLoadControl? = null
     internal var playbackSpeedAwareAudioSink: PlaybackSpeedAwareAudioSink? = null
+    /** The stream the current audio sink was built for, so its played state is never put on a newer stream. */
+    internal var audioSinkStreamUrl: String? = null
     internal var partyBridge: PartyPlayerBridge? = null
 
     internal var progressJob: Job? = null
@@ -634,8 +643,11 @@ class PlayerRuntimeController(
     internal var hideSubtitleDelayOverlayJob: Job? = null
     internal var subtitleAutoSyncLoadJob: Job? = null
     internal var automaticSubtitleSyncJob: Job? = null // AutoSync hook
+    internal var hdmiOutputNoteJob: Job? = null
     /** mpv: the add-on subtitle download and sub-add in flight, which AutoSync lets land first. */
     internal var mpvAddonSubtitleSelectionJob: Job? = null // AutoSync hook
+    /** Which add-on subtitle [mpvAddonSubtitleSelectionJob] is loading. */
+    internal var mpvAddonSubtitleSelectionKey: String? = null
     /** ExoPlayer sidecar path: external addon cues without setMediaSource (preserves buffer). */
     internal var sidecarSubtitleJob: Job? = null
     internal var sidecarGenerationCounter: Long = 0L // AutoSync hook
@@ -649,6 +661,7 @@ class PlayerRuntimeController(
             )
         }
     internal val subtitlePresentation = SubtitlePresentation()
+    internal val aiSubs = AiSubtitlePlayerState()
     internal var lastSidecarCueSignature: Long? = null
     internal var exoSubtitleViewRef: WeakReference<androidx.media3.ui.SubtitleView>? = null
     /** Cancels previous TEXT-track bounce jobs when subtitle delay is adjusted repeatedly. */
@@ -750,6 +763,7 @@ class PlayerRuntimeController(
     /** Managed custom-buffer budget (MB) sized at build, before the chunk overhead comes off. */
     internal var currentManagedBudgetMb: Int = com.nuvio.tv.ui.screens.settings.MemoryBudget.autoBudgetMb
     internal var bufferMemoryKeeper: com.nuvio.tv.core.player.BufferMemoryKeeper? = null
+    internal val pausedMemoryPlan = PausedMemoryPlan()
     // Used only while no keeper is attached; it lends memory to the Automatic speed-up and is never attached itself.
     internal var autoSpeedupLender: com.nuvio.tv.core.player.BufferMemoryKeeper? = null
     /** Back buffer (ms) the user configured, captured at build to restore once DV7 status is known. */
@@ -894,6 +908,10 @@ class PlayerRuntimeController(
     internal var hasInitializedCenterMixForSession: Boolean = false
     internal var rememberAudioDelayPerDeviceEnabled: Boolean = false
     internal var currentAudioOutputRoute: AudioOutputRoute? = null
+    /** PCM or bitstream as last read from the current player's output, and the class whose saved delay is applied. */
+    internal var audioDelayFormatReading: AudioDelayClassReading? = null
+    internal var audioDelayAppliedClass: AudioDelayFormatClass? = null
+    internal var audioDelayClassJob: Job? = null
     /** USB audio has no hardware A/V sync output, so tunneled playback is skipped while it plays. */
     internal var tunnelingBlockedByUsbAudio: Boolean = false
     internal var audioOutputRouteCallback: AudioDeviceCallback? = null
@@ -902,6 +920,7 @@ class PlayerRuntimeController(
     internal var tunnelDeadClockSignature: String? = null
     internal var audioRouteChangeJob: Job? = null
     internal var passthroughReturnCheckJob: Job? = null
+    internal var audioReselectPendingFor: ExoPlayer? = null
     internal val passthroughReturnRebuilds: MutableMap<String, Int> = mutableMapOf()
     internal var busyOutputCheckJob: Job? = null
     internal var busyOutputCheckStreamUrl: String? = null
@@ -1101,6 +1120,7 @@ class PlayerRuntimeController(
     internal val deadSourceStreamUrls: MutableSet<String> = mutableSetOf()
     internal var deadSourceFailoverCount: Int = 0
     internal var heldFailoverCard: HeldFailoverCard? = null
+    internal val torrentSwarm = SwarmWindow()
     /** A saved link that failed has had its source asked for a fresh link once. */
     internal var freshLinkForReusedLinkTried: Boolean = false
     /** The link whose small first answer was asked again once before the notice card. */
@@ -1174,7 +1194,7 @@ class PlayerRuntimeController(
     internal var torrentStreamJob: Job? = null
     internal var torrentStateObserverJob: Job? = null
     internal var torrentMetadataWatchJob: Job? = null
-    internal var torrentErrorRecoveryHash: String? = null
+    internal var torrentErrorRecoveryTarget: TorrentRetryTarget? = null
     internal var torrentRecoveredBeforeFirstFrame = false
     internal val torrentRecoveryStartGuard = TorrentRecoveryStartGuard()
     internal var lastTorrentRetryTarget: TorrentRetryTarget? = null
@@ -1304,6 +1324,7 @@ class PlayerRuntimeController(
     }
 
     fun onCleared() {
+        saveAiTranslationOnExit()
         StartSteps.cancel(launchStartedAtElapsedMs)
         com.nuvio.tv.core.image.PictureMemoryRelease.cancelDuringFilm()
         scrubGlideJob?.cancel()

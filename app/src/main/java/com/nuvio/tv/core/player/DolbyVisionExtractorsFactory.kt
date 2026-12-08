@@ -536,6 +536,8 @@ private class NativeOptimizedVideoTrackOutput(
     private var inputScratch = ByteArray(0)
     private val scratch = ParsableByteArray()
     private val rpuCounts = DoviBridge.SampleRpuCounts()
+    // Own output buffer: the loader thread that feeds this track never waits on another stream.
+    private val sampleOut by lazy(LazyThreadSafetyMode.NONE) { DoviBridge.SampleOutBuffer() }
 
     private var converting = false
     private var rewriteSamples = false
@@ -768,27 +770,25 @@ private class NativeOptimizedVideoTrackOutput(
         val formatVal = if (nalFormat == NalFormat.ANNEX_B || hasFourByteStartCode(pendingBuf, sampleEnd)) 0 else 1
 
         // Process in native C++ layer
-        val outputLen = synchronized(DoviBridge.rpuOutBufferLock) {
-            val written = DoviBridge.processVideoSampleNonAllocating(
-                sample = pendingBuf,
-                sampleLen = sampleEnd,
-                nalFormat = formatVal,
-                nalLengthFieldLength = nalLengthFieldLength,
-                convertDovi = rewriteSamples,
-                doviMode = mode,
-                doviProfile = profile ?: -1,
-                stripDoviRpu = stripRpus,
-                stripHdr10Plus = stripHdr10PlusSei,
-                zeroDoviLevel5 = shouldZeroL5,
-                rpuCounts = rpuCounts
-            )
-            val useRewritten = written > 0
-            val outputData = if (useRewritten) DoviBridge.rpuOutBuffer else pendingBuf
-            val len = if (useRewritten) written else sampleEnd
-            scratch.reset(outputData, len)
-            delegate.sampleData(scratch, len)
-            len
-        }
+        val written = DoviBridge.processVideoSampleNonAllocating(
+            sample = pendingBuf,
+            sampleLen = sampleEnd,
+            nalFormat = formatVal,
+            nalLengthFieldLength = nalLengthFieldLength,
+            convertDovi = rewriteSamples,
+            doviMode = mode,
+            doviProfile = profile ?: -1,
+            stripDoviRpu = stripRpus,
+            stripHdr10Plus = stripHdr10PlusSei,
+            zeroDoviLevel5 = shouldZeroL5,
+            rpuCounts = rpuCounts,
+            output = sampleOut
+        )
+        val useRewritten = written > 0
+        val outputData = if (useRewritten) sampleOut.bytes else pendingBuf
+        val outputLen = if (useRewritten) written else sampleEnd
+        scratch.reset(outputData, outputLen)
+        delegate.sampleData(scratch, outputLen)
         if (rewriteSamples) {
             config.stats.recordRpusConverted(mode, rpuCounts.converted)
             config.stats.recordRpuDrops(rpuCounts.attempted - rpuCounts.converted)

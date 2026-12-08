@@ -13,7 +13,12 @@ class PlayerExitSlot(
     private val now: () -> Long,
     private val log: (String) -> Unit
 ) {
-    private class Held(val label: String, val heldAt: Long, val release: (by: String, heldMs: Long) -> Unit)
+    private class Held(
+        val label: String,
+        val heldAt: Long,
+        var early: (() -> Unit)?,
+        val release: (by: String, heldMs: Long) -> Unit
+    )
 
     private var held: Held? = null
     private var running = false
@@ -21,12 +26,38 @@ class PlayerExitSlot(
 
     val isHeld: Boolean get() = synchronized(this) { held != null || running }
 
-    /** An older held release runs first, so two exits never overlap. [fallbackMs] bounds the wait. */
-    fun hold(label: String, fallbackMs: Long, release: (by: String, heldMs: Long) -> Unit) {
+    /**
+     * An older held release runs first, so two exits never overlap. [fallbackMs] bounds the wait. [early] is a part
+     * of the release that may run on its own message after [earlyMs], so the screen thread is not held for both
+     * parts at once; whatever runs the release first runs [early] first if it has not run yet.
+     */
+    fun hold(
+        label: String,
+        fallbackMs: Long,
+        early: (() -> Unit)? = null,
+        earlyMs: Long = EARLY_MS,
+        release: (by: String, heldMs: Long) -> Unit
+    ) {
         runNow(BY_NEXT_EXIT)
-        val entry = Held(label, now(), release)
+        val entry = Held(label, now(), early, release)
         synchronized(this) { held = entry }
+        if (early != null) schedule(earlyMs, Runnable { runEarly(entry) })
         schedule(fallbackMs, Runnable { runIf(entry, BY_TIMER) })
+    }
+
+    private fun takeEarly(entry: Held): (() -> Unit)? = synchronized(this) {
+        entry.early.also { entry.early = null }
+    }
+
+    private fun runEarly(entry: Held) {
+        val early = synchronized(this) { if (held !== entry) null else takeEarly(entry) } ?: return
+        val startedAt = now()
+        try {
+            early()
+        } catch (error: Throwable) {
+            log("PLAYER_EXIT_EARLY: label=${entry.label} failed ${error.javaClass.simpleName}: ${error.message}")
+        }
+        log("PLAYER_EXIT_EARLY: label=${entry.label} afterMs=${startedAt - entry.heldAt} earlyMs=${now() - startedAt}")
     }
 
     /** Runs the held release on this thread at once. False when nothing was held or it is already running. */
@@ -62,6 +93,13 @@ class PlayerExitSlot(
         val startedAt = now()
         val heldMs = startedAt - entry.heldAt
         try {
+            takeEarly(entry)?.let { early ->
+                try {
+                    early()
+                } catch (error: Throwable) {
+                    log("PLAYER_EXIT_EARLY: label=${entry.label} failed ${error.javaClass.simpleName}: ${error.message}")
+                }
+            }
             entry.release(by, heldMs)
         } catch (error: Throwable) {
             log("PLAYER_EXIT_RELEASE: label=${entry.label} failed ${error.javaClass.simpleName}: ${error.message}")
@@ -93,6 +131,9 @@ class PlayerExitSlot(
 
         /** Longest the release waits for the screen returned to; the fade between screens is 180 ms (V2) or 350 ms. */
         const val FALLBACK_MS = 1_500L
+
+        /** The early part waits for the first frames of the screen returned to, and runs before the V2 fade ends. */
+        const val EARLY_MS = 120L
 
         val shared: PlayerExitSlot by lazy {
             val main = android.os.Handler(android.os.Looper.getMainLooper())
@@ -134,8 +175,60 @@ class PlayerExitState {
 
     fun skipFlush(): Boolean = flushed
 
+    /** Back has been pressed: a tracker start still waiting must not go out after the exit's stop. */
+    val left: Boolean get() = pending || released
+
     fun finished() {
         pending = false
         released = true
+    }
+}
+
+/**
+ * The exit's progress save and tracker stop, run on a thread of their own so Back does not wait for them. The held
+ * release waits for it with [await] before anything of the player is torn down.
+ */
+class PlayerExitFlush(private val execute: (Runnable) -> Unit = { executor.execute(it) }) {
+    private val done = java.util.concurrent.CountDownLatch(1)
+
+    @Volatile
+    var spentMs = -1L
+        private set
+
+    @Volatile
+    var failure: Throwable? = null
+        private set
+
+    fun start(work: () -> Unit) {
+        val run = Runnable {
+            val startedAt = System.nanoTime()
+            try {
+                work()
+            } catch (error: Throwable) {
+                failure = error
+            } finally {
+                spentMs = (System.nanoTime() - startedAt) / 1_000_000L
+                done.countDown()
+            }
+        }
+        try {
+            execute(run)
+        } catch (_: java.util.concurrent.RejectedExecutionException) {
+            run.run()
+        }
+    }
+
+    val isDone: Boolean get() = done.count == 0L
+
+    fun await(timeoutMs: Long): Boolean = done.await(timeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS)
+
+    companion object {
+        const val WAIT_MS = 2_000L
+
+        private val executor by lazy {
+            java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+                Thread(r, "player-exit-flush").apply { isDaemon = true }
+            }
+        }
     }
 }

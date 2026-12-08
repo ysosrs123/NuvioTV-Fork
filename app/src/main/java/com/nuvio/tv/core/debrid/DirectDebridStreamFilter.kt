@@ -200,12 +200,13 @@ object DirectDebridStreamFilter {
         return settings.streamPreferences
     }
 
-    private fun applyLimits(
+    internal fun applyLimits(
         streams: List<Pair<Stream, StreamFacts>>,
         preferences: DebridStreamPreferences
     ): List<Pair<Stream, StreamFacts>> {
         val resolutionCounts = mutableMapOf<DebridStreamResolution, Int>()
         val qualityCounts = mutableMapOf<DebridStreamQuality, Int>()
+        val pairCounts = mutableMapOf<Pair<DebridStreamResolution, DebridStreamQuality>, Int>()
         val result = mutableListOf<Pair<Stream, StreamFacts>>()
         for (stream in streams) {
             if (preferences.maxResults > 0 && result.size >= preferences.maxResults) break
@@ -217,8 +218,14 @@ object DirectDebridStreamFilter {
                 val count = qualityCounts[stream.second.quality] ?: 0
                 if (count >= preferences.maxPerQuality) continue
             }
+            val pair = stream.second.resolution to stream.second.quality
+            if (preferences.maxPerResolutionQuality > 0) {
+                val count = pairCounts[pair] ?: 0
+                if (count >= preferences.maxPerResolutionQuality) continue
+            }
             resolutionCounts[stream.second.resolution] = (resolutionCounts[stream.second.resolution] ?: 0) + 1
             qualityCounts[stream.second.quality] = (qualityCounts[stream.second.quality] ?: 0) + 1
+            pairCounts[pair] = (pairCounts[pair] ?: 0) + 1
             result += stream
         }
         return result

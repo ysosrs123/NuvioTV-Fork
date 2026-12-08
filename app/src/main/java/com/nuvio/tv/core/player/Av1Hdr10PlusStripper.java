@@ -52,7 +52,7 @@ final class Av1Hdr10PlusStripper {
             } else {
                 payloadSize = length - pos;
             }
-            if (payloadSize < 0 || pos + payloadSize > length) return -1;
+            if (payloadSize < 0 || payloadSize > length - pos) return -1;
             int payloadStart = pos;
             pos += payloadSize;
             if (type == OBU_METADATA
@@ -98,7 +98,7 @@ final class Av1Hdr10PlusStripper {
             } else {
                 payloadSize = length - pos;
             }
-            if (payloadSize < 0 || pos + payloadSize > length) return false;
+            if (payloadSize < 0 || payloadSize > length - pos) return false;
             if (type == OBU_METADATA
                     && payloadSize >= 1 + T35_MIN_PAYLOAD
                     && (data[pos] & 0xFF) == METADATA_TYPE_ITUT_T35

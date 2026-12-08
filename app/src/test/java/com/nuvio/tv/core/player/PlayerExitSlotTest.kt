@@ -170,4 +170,125 @@ class PlayerExitSlotTest {
         assertTrue(state.skipFlush())
         assertFalse(state.begin())
     }
+
+    @Test
+    fun `the early part runs on its own message before the release`() {
+        val order = ArrayList<String>()
+        slot.hold("film", 1_500L, early = { order += "session" }) { by, _ -> order += "release by $by" }
+
+        assertEquals(listOf(PlayerExitSlot.EARLY_MS, 1_500L), posted.map { it.delayMs })
+        posted[0].work.run()
+        assertEquals(listOf("session"), order)
+        assertTrue(slot.isHeld)
+
+        slot.runNow(PlayerExitSlot.BY_CLEARED)
+
+        assertEquals(listOf("session", "release by cleared"), order)
+        assertTrue(lines.first(), lines.first().startsWith("PLAYER_EXIT_EARLY: label=film"))
+    }
+
+    @Test
+    fun `a release that comes first runs the early part first and only once`() {
+        val order = ArrayList<String>()
+        slot.hold("film", 1_500L, early = { order += "session" }) { _, _ -> order += "release" }
+
+        slot.runNow(PlayerExitSlot.BY_NEXT_PLAYER)
+        posted.forEach { it.work.run() }
+
+        assertEquals(listOf("session", "release"), order)
+    }
+
+    @Test
+    fun `an early part of an older exit does not run under a newer one`() {
+        val order = ArrayList<String>()
+        slot.hold("first", 1_500L, early = { order += "first session" }) { _, _ -> order += "first release" }
+        slot.hold("second", 1_500L, early = { order += "second session" }) { _, _ -> order += "second release" }
+
+        posted[0].work.run()
+
+        assertEquals(listOf("first session", "first release"), order)
+    }
+
+    @Test
+    fun `a failing early part still lets the release run`() {
+        var released = false
+        slot.hold("film", 1_500L, early = { error("session") }) { _, _ -> released = true }
+
+        posted[0].work.run()
+        slot.runNow(PlayerExitSlot.BY_SCREEN)
+
+        assertTrue(released)
+        assertTrue(lines.any { it.contains("failed IllegalStateException") })
+    }
+
+    @Test
+    fun `the release waits for the exit flush and sees what it did`() {
+        val queued = ArrayList<Runnable>()
+        val flush = PlayerExitFlush(execute = { queued += it })
+        var saved = 0
+        flush.start { saved++ }
+
+        assertFalse(flush.isDone)
+        assertFalse(flush.await(1L))
+        queued.single().run()
+
+        assertTrue(flush.await(1L))
+        assertEquals(1, saved)
+        assertTrue(flush.spentMs >= 0L)
+    }
+
+    @Test
+    fun `a failing exit flush is kept for the log and still counts as done`() {
+        val flush = PlayerExitFlush(execute = { it.run() })
+
+        flush.start { throw IllegalStateException("store") }
+
+        assertTrue(flush.await(0L))
+        assertEquals("store", flush.failure?.message)
+    }
+
+    @Test
+    fun `an exit flush the thread refuses runs in place`() {
+        val flush = PlayerExitFlush(execute = { throw java.util.concurrent.RejectedExecutionException() })
+        var saved = false
+
+        flush.start { saved = true }
+
+        assertTrue(saved)
+        assertTrue(flush.isDone)
+    }
+
+    @Test
+    fun `the exit flush runs on another thread by default`() {
+        val flush = PlayerExitFlush()
+        var ranOn: Thread? = null
+
+        flush.start { ranOn = Thread.currentThread() }
+
+        assertTrue(flush.await(5_000L))
+        assertEquals("player-exit-flush", ranOn?.name)
+    }
+
+    @Test
+    fun `slow calls are listed for the back press line`() {
+        var at = 0L
+        val now = PlayerTeardownTiming(PlayerTeardownTiming.SITE_EXIT) { at }
+        now.measure("pauselistener") { at += 40L }
+        now.measure("prewarm") { at += 2L }
+        now.mark("pause")
+
+        assertEquals("calls=pauselistener:40", now.slowCalls())
+        assertEquals("", PlayerTeardownTiming(PlayerTeardownTiming.SITE_EXIT) { 0L }.slowCalls())
+    }
+
+    @Test
+    fun `a waiting tracker start sees Back from the moment it is pressed`() {
+        val state = PlayerExitState()
+
+        assertFalse(state.left)
+        state.begin()
+        assertTrue(state.left)
+        state.finished()
+        assertTrue(state.left)
+    }
 }

@@ -12,6 +12,9 @@ internal class GiveUpNotes {
         private set
     @Volatile var lastMemoryRefusal: String? = null
         private set
+    /** Uptime of the second refusal, 0 until there is one. */
+    @Volatile var secondMemoryRefusalAtMs = 0L
+        private set
     @Volatile var fetchFailures = 0
         private set
     @Volatile var lastFetchError: String? = null
@@ -33,8 +36,9 @@ internal class GiveUpNotes {
     val anything: Boolean
         get() = memoryRefusals + fetchFailures + noConnection + rateLimits + decodeFailures > 0 || endedBy != null
 
-    fun memoryRefused(reason: String) {
+    fun memoryRefused(reason: String, atMs: Long = android.os.SystemClock.elapsedRealtime()) {
         memoryRefusals++
+        if (memoryRefusals == 2) secondMemoryRefusalAtMs = atMs
         lastMemoryRefusal = reason
     }
 

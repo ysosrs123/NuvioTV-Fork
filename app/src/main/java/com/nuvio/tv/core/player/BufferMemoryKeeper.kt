@@ -43,12 +43,15 @@ class BufferMemoryKeeper(
     private val inFront: () -> Boolean = { MemoryPressure.inFront },
     /** Fire OS sends RUNNING_CRITICAL to every app with hundreds of MB free; there only the box's numbers count. */
     private val fireOs: Boolean = false,
-    /** Stock buffers: only Android's warnings act, and the box's own numbers are left to Android. */
+    /**
+     * Stock buffers: only Android's warnings act on the buffer. On small boxes the box's own numbers are still read to
+     * tell the other holders ([onBoxPressure], [boxShort]).
+     */
     val warningsOnly: Boolean = false,
     /** Set on boxes under 1.5 GB: RUNNING_MODERATE lets go of the speed-up pieces and nothing else. Runs on the worker. */
     private val onModerateWarning: (() -> Unit)? = null,
     /** A box under [BufferSizing.SMALL_BOX_RAM_BYTES]: a paused film with little room lets go of its speed-up pieces. */
-    private val smallBox: Boolean = false,
+    val smallBox: Boolean = false,
     /**
      * A small box from [BufferSizing.PAUSED_CUT_PROOF_FROM_BYTES]: a warning while paused cuts the buffer only when
      * the box's own numbers back it ([warningStands]). Below that the warning alone is enough.
@@ -58,6 +61,12 @@ class BufferMemoryKeeper(
     private val onLastWarningPieces: () -> Unit = {},
     /** Drops the speed-up pieces past the reader's next one. Runs on the worker. */
     private val onPausedPieces: () -> Unit = {},
+    /**
+     * Small boxes: the box's own numbers say it is short of memory. Android 14 and later send no RUNNING warnings to
+     * the app in front, so this stands in for them. Gets whether the film plays; returns whether anything was told.
+     * Runs on the worker.
+     */
+    private val onBoxPressure: (Boolean) -> Boolean = { false },
 ) {
     interface Worker {
         fun run(task: () -> Unit)
@@ -104,6 +113,11 @@ class BufferMemoryKeeper(
         private set
     @Volatile private var lastWarningAtMs = Long.MIN_VALUE / 2
     private var lastPieceDropAtMs = Long.MIN_VALUE / 2
+    private var lastBoxPressureAtMs = Long.MIN_VALUE / 2
+    private var boxShortTold = false
+    /** Small boxes: the box's own numbers said it is short of memory at the last check. */
+    @Volatile var boxShort: Boolean = false
+        private set
     /**
      * Warning cuts in this film that the box's own numbers backed, and when the cap last lifted a step; [WarningRegrow]
      * paces the way back by them. [onNewFilm] starts the count again.
@@ -134,6 +148,7 @@ class BufferMemoryKeeper(
 
     fun detach() {
         detached = true
+        boxShort = false
         control.setAddressSpaceCapBytes(-1L)
         MemoryPressure.removeListener(trimListener)
         worker.run { tellCritical() }
@@ -281,6 +296,34 @@ class BufferMemoryKeeper(
     fun onPlayingChanged(isPlaying: Boolean) {
         playing = isPlaying
         if (isPlaying) pausedPiecesDropped = false
+        if (isPlaying && pausedCapBytes == 0L) liftEmptyPausedCap()
+    }
+
+    /** Play pressed again after [emptyPausedBuffer]: loading starts at once, not at the next check. */
+    fun liftEmptyPausedCap() {
+        if (detached) return
+        worker.run {
+            if (pausedCapBytes != 0L) return@run
+            pausedCapBytes = -1L
+            applyTarget()
+            Log.i(TAG, "BUFFER_MEMORY: paused live buffer, loading again capMb=${capOrBudgetMb()}")
+        }
+    }
+
+    /**
+     * Small boxes, a paused live stream whose buffer fell out of the live window: the buffer is let go by [then] (a jump
+     * to the live point) and refills only to the few seconds play needs to start, until play. Runs [then] on the worker.
+     */
+    fun emptyPausedBuffer(then: () -> Unit) {
+        if (detached || warningsOnly || !smallBox) return
+        worker.run {
+            if (detached || playing || !budgetManaged || control.uncappedBudgetBytes <= 0L) return@run
+            val heldMb = control.bufferAllocator.totalBytesAllocated / MB
+            pausedCapBytes = 0L
+            applyTarget()
+            Log.i(TAG, "BUFFER_MEMORY: paused live stream past its window, buffer held to a start cushion heldMb=$heldMb")
+            runCatching(then)
+        }
     }
 
     /** The warning floor for the stream's bitrate; 50 MB while it is unknown (0). */
@@ -427,7 +470,13 @@ class BufferMemoryKeeper(
         if (detached) return
         followBudget()
         if (warningsOnly && pressureLevel == LEVEL_NONE && warningCapBytes < 0L) {
-            tendPausedPieces(playing, freeMemory)
+            if (!smallBox) {
+                tendPausedPieces(playing, freeMemory)
+                return
+            }
+            val free = freeMemory()
+            tendPausedPieces(playing) { free }
+            tendBoxShortStock(free, swapFreeMb(), clock(), playing)
             return
         }
         val free = freeMemory()
@@ -447,6 +496,7 @@ class BufferMemoryKeeper(
             val level = if (pressureLevel == LEVEL_LOW && now - levelSetAtMs >= ESCALATE_AFTER_MS) LEVEL_CRITICAL
                 else maxOf(pressureLevel, LEVEL_LOW)
             raise(level, "lowMemory availMb=${free.availMb} thresholdMb=${free.thresholdMb}")
+            tellBoxPressure(now, playing, free, swapFreeMb())
             return
         }
         val swap = swapFreeMb()
@@ -458,7 +508,14 @@ class BufferMemoryKeeper(
             val level = if (nearLine && pressureLevel == LEVEL_LOW && now - levelSetAtMs >= ESCALATE_AFTER_MS) LEVEL_CRITICAL
                 else maxOf(pressureLevel, LEVEL_LOW)
             raise(level, "swap availMb=${free.availMb} thresholdMb=${free.thresholdMb} swapFreeMb=$swap")
+            tellBoxPressure(now, playing, free, swap)
             return
+        }
+        if (warningsOnly) {
+            tendBoxShortStock(free, swap, now, playing)
+        } else {
+            boxShortTold = false
+            boxShort = false
         }
         val warningEased = tendWarningCap(now, free)
         if (pressureLevel == LEVEL_NONE) {
@@ -602,6 +659,31 @@ class BufferMemoryKeeper(
         runCatching { onPausedPieces() }
         Log.i(TAG, "BUFFER_MEMORY: paused with little room, speed-up pieces let go " +
             "availMb=${free.availMb} thresholdMb=${free.thresholdMb}")
+    }
+
+    /** Once when the box runs short, then again only every few minutes while it stays short, so scrubbing keeps its thumbnails. */
+    private fun tellBoxPressure(now: Long, playing: Boolean, free: BufferSizing.FreeMemory, swapFreeMb: Long) {
+        if (!smallBox) return
+        boxShort = true
+        if (boxShortTold && now - lastBoxPressureAtMs < BOX_PRESSURE_REPEAT_MS) return
+        boxShortTold = true
+        lastBoxPressureAtMs = now
+        val trimmed = runCatching { onBoxPressure(playing) }.getOrDefault(false)
+        Log.i(TAG, "BUFFER_MEMORY: box short of memory availMb=${free.availMb} thresholdMb=${free.thresholdMb} " +
+            "swapFreeMb=$swapFreeMb level=$pressureLevel playing=$playing stock=$warningsOnly thumbnailsTrimmed=$trimmed")
+    }
+
+    /**
+     * Stock buffers on a small box: the box's own numbers are read for the other holders and the paused film only.
+     * The buffer itself is left to Android's warnings, as before.
+     */
+    private fun tendBoxShortStock(free: BufferSizing.FreeMemory?, swapFreeMb: Long, now: Long, playing: Boolean) {
+        if (smallBox && free != null && (free.lowMemory || swapRunsOut(free, swapFreeMb))) {
+            tellBoxPressure(now, playing, free, swapFreeMb)
+            return
+        }
+        boxShortTold = false
+        boxShort = false
     }
 
     private fun raise(level: Int, reason: String) {
@@ -834,6 +916,7 @@ class BufferMemoryKeeper(
         const val CHECK_LOG_EVERY_MS = 60_000L
         /** Still short of memory this long after the first cut: cut further. */
         const val ESCALATE_AFTER_MS = 30_000L
+        const val BOX_PRESSURE_REPEAT_MS = 300_000L
         /** With swap gone, the cut steps up only this close to the low-memory line. */
         const val SWAP_ESCALATE_ROOM_MB = 60L
         /** One growth step per check (about every 10 s while playing). */

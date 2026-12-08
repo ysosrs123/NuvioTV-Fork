@@ -261,4 +261,65 @@ class StatsPanelLadderTest {
         val single = statsSingleColumn(b)
         assertEquals(stackHeight(dvCase) + gap + row, statsColumnHeight(b, single, gap, padding))
     }
+
+    @Test
+    fun `columns grow from the panel's own edge towards the middle`() {
+        val width = 2 * 380 + 8
+        assertEquals(388, statsColumnX(0, width, 380, 8, fromEnd = true))
+        assertEquals(0, statsColumnX(1, width, 380, 8, fromEnd = true))
+        assertEquals(0, statsColumnX(0, width, 380, 8, fromEnd = false))
+        assertEquals(388, statsColumnX(1, width, 380, 8, fromEnd = false))
+    }
+
+    @Test
+    fun `a panel taller than its room counts as overflowing`() {
+        assertFalse(statsPanelOverflows(listOf(300, 376), 376))
+        assertTrue(statsPanelOverflows(listOf(379, 200), 376))
+        assertFalse(statsPanelOverflows(emptyList(), 376))
+    }
+
+    @Test
+    fun `the strip uses three columns on most screens and four on wide ones`() {
+        assertEquals(3, statsStripColumns(944 * 3, 260 * 3, 8 * 3))
+        assertEquals(3, statsStripColumns(819 * 3, 260 * 3, 8 * 3))
+        assertEquals(4, statsStripColumns(1097 * 3, 260 * 3, 8 * 3))
+        assertEquals(4, statsStripColumns(4000 * 3, 260 * 3, 8 * 3))
+        assertEquals(1, statsStripColumns(100, 260, 8))
+    }
+
+    @Test
+    fun `the strip splits the rows into its columns as low as they go`() {
+        val b = blocks(dvCase)
+        val split = requireNotNull(balancedStatsColumns(b, gap, padding, 3, availableFor(540)))
+        assertTrue(split.size <= 3)
+        val tallest = split.maxOf { statsColumnHeight(b, it, gap, padding) }
+        assertTrue(tallest < stackHeight(dvCase))
+        assertNull(balancedStatsColumns(b, gap, padding, 1, header))
+    }
+
+    @Test
+    fun `a bottom panel clears whatever sits lowest beside it`() {
+        assertEquals(0f, statsBottomClearance(0f, 0f, 0f), 0f)
+        assertEquals(444f, statsBottomClearance(444f, 0f, 0f), 0f)
+        assertEquals(520f, statsBottomClearance(444f, 520f, 0f), 0f)
+        assertEquals(610f, statsBottomClearance(0f, 300f, 610f), 0f)
+    }
+
+    @Test
+    fun `a bottom panel stays above two lines of subtitles`() {
+        val h = 1080f
+        val noText = statsSubtitleClearance(h, 5, 0f, 0f, 0f)
+        assertEquals(h * 5 / 400f + (0.06f + 5 / 250f) * (h - h * 5 / 400f), noText, 0.5f)
+        assertEquals(noText + 2 * 40f * 1.25f + 2 * 6f + 16f, statsSubtitleClearance(h, 5, 40f, 6f, 16f), 0.5f)
+        assertTrue(statsSubtitleClearance(h, 30, 40f, 6f, 16f) > statsSubtitleClearance(h, 5, 40f, 6f, 16f))
+        assertEquals(0f, statsSubtitleClearance(0f, 5, 40f, 6f, 16f), 0f)
+    }
+
+    @Test
+    fun `scrolling values make one pass and keep their slot when rows move`() {
+        assertEquals(1, STATS_MARQUEE_PASSES)
+        val keys = statsRowKeys(listOf(r("File", "a"), r("Audio", "b"), r("Audio", "c")))
+        assertEquals(listOf("File", "Audio", "Audio#2"), keys)
+        assertEquals("File", statsRowKeys(listOf(r("Video", "x"), r("File", "a")))[1])
+    }
 }

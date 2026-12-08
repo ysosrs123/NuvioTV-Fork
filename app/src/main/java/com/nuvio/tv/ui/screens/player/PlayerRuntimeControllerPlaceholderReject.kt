@@ -62,6 +62,6 @@ internal fun PlayerRuntimeController.offerSourcesAfterPlaceholderEnded() {
             "host=${currentStreamUrl.safeHost()}"
     )
     cancelNextEpisodeAutoPlayOnFatalError()
-    Toast.makeText(context, context.getString(R.string.player_error_placeholder_stream), Toast.LENGTH_LONG).show()
+    com.nuvio.tv.ui.components.ArcNotice.makeText(context, context.getString(R.string.player_error_placeholder_stream), Toast.LENGTH_LONG).show()
     showSourcesPanel()
 }

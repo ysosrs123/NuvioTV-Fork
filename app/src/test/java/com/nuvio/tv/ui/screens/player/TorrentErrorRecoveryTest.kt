@@ -127,6 +127,50 @@ class TorrentErrorRecoveryTest {
     }
 
     @Test
+    fun `the engine's try again before the first frame adds the torrent again once`() {
+        for (message in listOf("Try again", "try again (os error 11)", "Resource temporarily unavailable")) {
+            assertEquals(
+                Action.Recover,
+                TorrentErrorRecovery.decide(
+                    firstFrameRendered = false,
+                    recoveryUsed = false,
+                    canRecover = true,
+                    fileError = TorrentErrorRecovery.isFileError(message)
+                )
+            )
+        }
+        assertEquals(
+            Action.ShowError,
+            TorrentErrorRecovery.decide(
+                firstFrameRendered = false,
+                recoveryUsed = true,
+                canRecover = true,
+                fileError = TorrentErrorRecovery.isFileError("Try again"),
+                recoveredBeforeFirstFrame = true
+            )
+        )
+    }
+
+    @Test
+    fun `a sentence that only mentions trying again is not the engine's try again`() {
+        assertEquals(false, TorrentErrorRecovery.isFileError("Host not found (non-authoritative), try again later"))
+        assertEquals(false, TorrentErrorRecovery.isFileError("Please try again"))
+    }
+
+    @Test
+    fun `another file of the same torrent gets its own recovery`() {
+        val episode1 = TorrentRetryTarget("abc", 17)
+        assertEquals(episode1, TorrentErrorRecovery.keyForStart(episode1, TorrentRetryTarget("abc", 17)))
+        assertEquals(null, TorrentErrorRecovery.keyForStart(episode1, TorrentRetryTarget("abc", 18)))
+        assertEquals(null, TorrentErrorRecovery.keyForStart(episode1, TorrentRetryTarget("def", 17)))
+        assertEquals(null, TorrentErrorRecovery.keyForStart(null, TorrentRetryTarget("abc", 17)))
+        assertEquals(
+            TorrentRetryTarget("abc", null),
+            TorrentErrorRecovery.keyForStart(TorrentRetryTarget("abc", null), TorrentRetryTarget("abc", null))
+        )
+    }
+
+    @Test
     fun `no space is found in the room check and in the engine's own message`() {
         assertEquals(true, TorrentErrorRecovery.isNoSpace(com.nuvio.tv.core.torrent.TorrentNoRoomMessage))
         assertEquals(true, TorrentErrorRecovery.isNoSpace("file_write: No space left on device"))

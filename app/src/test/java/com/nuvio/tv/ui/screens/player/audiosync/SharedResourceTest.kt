@@ -113,6 +113,48 @@ class SharedResourceTest {
         }
     }
 
+    @Test
+    fun inUseFollowsAcquisitionsWhileLoadedStaysUntilTheIdleClose() {
+        val scheduler = ManualScheduler()
+        val cache = SharedResource<Any>(scheduler, 180_000) {}
+        try {
+            assertFalse(cache.inUse)
+            cache.acquire { Any() }
+            assertTrue(cache.inUse)
+            cache.release()
+            assertFalse(cache.inUse)
+            assertTrue(cache.isLoaded)
+            scheduler.tasks.single().run()
+            assertFalse(cache.inUse)
+            assertFalse(cache.isLoaded)
+        } finally {
+            scheduler.shutdownNow()
+        }
+    }
+
+    @Test
+    fun closeNowWaitsForEveryPlayerAndNeverClosesTwice() {
+        val scheduler = ManualScheduler()
+        val closed = ArrayList<Any>()
+        val cache = SharedResource<Any>(scheduler, 180_000, closed::add)
+        try {
+            assertFalse(cache.closeNowIfUnused())
+            val model = cache.acquire { Any() }
+            assertFalse(cache.closeNowIfUnused())
+            assertTrue(cache.isLoaded)
+            cache.release()
+            assertTrue(cache.closeNowIfUnused())
+            assertFalse(cache.isLoaded)
+            assertEquals(listOf(model), closed)
+            // The idle close scheduled by the release finds nothing left to close.
+            scheduler.tasks.single().run()
+            assertEquals(listOf(model), closed)
+            assertFalse(cache.closeNowIfUnused())
+        } finally {
+            scheduler.shutdownNow()
+        }
+    }
+
     /** Lets tests deliberately run even a cancelled callback, without waiting for real time. */
     private class ManualScheduler : ScheduledThreadPoolExecutor(1) {
         val tasks = ArrayList<Runnable>()

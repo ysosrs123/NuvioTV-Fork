@@ -22,7 +22,7 @@ class DvStripCodecGateTest {
     @Before fun mockBridge() {
         mockkObject(DoviBridge)
         every { DoviBridge.isAvailable() } returns false
-        every { DoviBridge.processVideoSampleNonAllocating(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns 0
+        every { DoviBridge.processVideoSampleNonAllocating(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns 0
     }
 
     @After fun unmockBridge() = unmockkObject(DoviBridge)
@@ -52,7 +52,7 @@ class DvStripCodecGateTest {
         verify(exactly = 1) { downstream.sampleData(refEq(data), sample.size, TrackOutput.SAMPLE_DATA_PART_MAIN) }
         verify(exactly = 1) { downstream.sampleMetadata(0, C.BUFFER_FLAG_KEY_FRAME, sample.size, 0, null) }
         verify(exactly = 0) {
-            DoviBridge.processVideoSampleNonAllocating(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+            DoviBridge.processVideoSampleNonAllocating(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
         }
     }
 
@@ -63,7 +63,7 @@ class DvStripCodecGateTest {
         wrapped.sampleData(ParsableByteArray(sample), sample.size, TrackOutput.SAMPLE_DATA_PART_MAIN)
         wrapped.sampleMetadata(0, C.BUFFER_FLAG_KEY_FRAME, sample.size, 0, null)
         verify(exactly = 1) {
-            DoviBridge.processVideoSampleNonAllocating(any(), sample.size, any(), any(), any(), any(), any(), true, true, any(), any())
+            DoviBridge.processVideoSampleNonAllocating(any(), sample.size, any(), any(), any(), any(), any(), true, true, any(), any(), any())
         }
     }
 

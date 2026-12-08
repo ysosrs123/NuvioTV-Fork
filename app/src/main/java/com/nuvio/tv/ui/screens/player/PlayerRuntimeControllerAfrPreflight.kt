@@ -73,6 +73,13 @@ private fun PlayerRuntimeController.seedFrameRateFromPrewarmedHead(url: String, 
 internal val PlayerRuntimeController.afrAllowSeamlessSwitch: Boolean
     get() = lastAppliedPlayerSettings?.afrAllowSeamlessSwitch == true
 
+internal fun PlayerRuntimeController.afrOtherSizes(
+    dynamicRange: FrameRateUtils.FilmDynamicRange
+): FrameRateUtils.OtherSizes = FrameRateUtils.OtherSizes(
+    enabled = lastAppliedPlayerSettings?.afrAllowOtherSizes == true,
+    dynamicRange = dynamicRange
+)
+
 internal suspend fun PlayerRuntimeController.runAfrCachePreflightIfEnabled(
     url: String,
     headers: Map<String, String>,
@@ -131,7 +138,11 @@ internal suspend fun PlayerRuntimeController.runAfrCachePreflightIfEnabled(
     val targetFrameRate = FrameRateUtils.refineFrameRateForDisplay(
         activity = activity,
         detectedFps = cached.snapped,
-        prefer23976Near24 = prefer23976ProbeBias
+        prefer23976Near24 = prefer23976ProbeBias,
+        videoWidth = cached.videoWidth,
+        videoHeight = cached.videoHeight,
+        resolutionMatchingEnabled = resolutionMatchingEnabled,
+        otherSizes = afrOtherSizes(cached.dynamicRange)
     )
     val initialDisplayModeId = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
         withContext(Dispatchers.Main) {
@@ -149,7 +160,8 @@ internal suspend fun PlayerRuntimeController.runAfrCachePreflightIfEnabled(
         videoHeight = cached.videoHeight,
         resolutionMatchingEnabled = resolutionMatchingEnabled,
         allowSeamlessSwitch = afrAllowSeamlessSwitch,
-        interlaced = cached.interlaced
+        interlaced = cached.interlaced,
+        otherSizes = afrOtherSizes(cached.dynamicRange)
     )
     if (isStale()) return
 
@@ -243,7 +255,11 @@ internal suspend fun PlayerRuntimeController.runAfrPreflightIfEnabled(
             val targetFrameRate = FrameRateUtils.refineFrameRateForDisplay(
                 activity = activity,
                 detectedFps = cached.snapped,
-                prefer23976Near24 = prefer23976ProbeBias
+                prefer23976Near24 = prefer23976ProbeBias,
+                videoWidth = cached.videoWidth,
+                videoHeight = cached.videoHeight,
+                resolutionMatchingEnabled = resolutionMatchingEnabled,
+                otherSizes = afrOtherSizes(cached.dynamicRange)
             )
             val initialDisplayModeId = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 withContext(Dispatchers.Main) {
@@ -261,7 +277,8 @@ internal suspend fun PlayerRuntimeController.runAfrPreflightIfEnabled(
                 videoHeight = cached.videoHeight,
                 resolutionMatchingEnabled = resolutionMatchingEnabled,
                 allowSeamlessSwitch = afrAllowSeamlessSwitch,
-                interlaced = cached.interlaced
+                interlaced = cached.interlaced,
+                otherSizes = afrOtherSizes(cached.dynamicRange)
             )
             if (isStale()) return
 
@@ -380,7 +397,11 @@ internal suspend fun PlayerRuntimeController.runAfrPreflightIfEnabled(
         val targetFrameRate = FrameRateUtils.refineFrameRateForDisplay(
             activity = activity,
             detectedFps = detection.snapped,
-            prefer23976Near24 = prefer23976ProbeBias
+            prefer23976Near24 = prefer23976ProbeBias,
+            videoWidth = detection.videoWidth,
+            videoHeight = detection.videoHeight,
+            resolutionMatchingEnabled = resolutionMatchingEnabled,
+            otherSizes = afrOtherSizes(detection.dynamicRange)
         )
         val initialDisplayModeId = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             withContext(Dispatchers.Main) {
@@ -398,7 +419,8 @@ internal suspend fun PlayerRuntimeController.runAfrPreflightIfEnabled(
             videoHeight = detection.videoHeight,
             resolutionMatchingEnabled = resolutionMatchingEnabled,
             allowSeamlessSwitch = afrAllowSeamlessSwitch,
-            interlaced = detection.interlaced
+            interlaced = detection.interlaced,
+            otherSizes = afrOtherSizes(detection.dynamicRange)
         )
         if (isStale()) return
 

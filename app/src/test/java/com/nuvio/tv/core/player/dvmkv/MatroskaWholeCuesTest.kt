@@ -71,7 +71,7 @@ class MatroskaWholeCuesTest {
     @Test
     fun `a 1 GB box reads at most 2 MiB of cues in one go`() {
         assertEquals(2 * 1024 * 1024, com.nuvio.tv.core.player.wholeCuesLimit(oneGbBox = true))
-        assertEquals(4 * 1024 * 1024, com.nuvio.tv.core.player.wholeCuesLimit(oneGbBox = false))
+        assertEquals(8 * 1024 * 1024, com.nuvio.tv.core.player.wholeCuesLimit(oneGbBox = false))
     }
 
     @Test

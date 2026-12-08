@@ -57,6 +57,10 @@ internal object StartupWatchdogDecision {
         torrentBytesSinceLastCheck: Long = 0L,
         /** An earlier player's release timed out, so a silent playback thread is a stuck decoder, not a slow server. */
         releaseTimedOutBefore: Boolean = false,
+        /** Buffered this far ahead, the player has what it asked for; see [torrentFeedCutoffMs]. */
+        torrentCutoffMs: Long = WELL_AHEAD_MS,
+        /** The player is still asking for data (its loader runs). */
+        playerLoading: Boolean = true,
     ): Step {
         if (releaseTimedOutBefore && !playbackThreadAnswers && !ready) return Step.Fire(DECODER_STUCK)
         val anotherIntervalFits = anotherIntervalFits(elapsedMs, intervalMs, ceilingMs)
@@ -64,9 +68,12 @@ internal object StartupWatchdogDecision {
         if (ready && playing && hasVideoTrack && videoSelected && !videoRestarted &&
             positionMs - lastPositionMs >= PLAYING_WITHOUT_PICTURE_MS
         ) return Step.RestartVideo
+        // A torrent keeps loading pieces after the player has all it asked for, so its progress only counts while
+        // the player is still short of data and still asking for it (a small box's buffer can stop under the cut-off).
+        val torrentFeedsPlayer = playerLoading && bufferedAheadMs < torrentCutoffMs &&
+            (torrentProgressRose || torrentBytesSinceLastCheck >= MIN_PROGRESS_BYTES)
         val dataFlowing = bufferedAheadMs > lastBufferedAheadMs || (playbackThreadAnswers &&
-            (bytesSinceLastCheck >= MIN_PROGRESS_BYTES || decoderOpenedSinceLastCheck || torrentProgressRose ||
-                torrentBytesSinceLastCheck >= MIN_PROGRESS_BYTES))
+            (bytesSinceLastCheck >= MIN_PROGRESS_BYTES || decoderOpenedSinceLastCheck || torrentFeedsPlayer))
         if (dataFlowing && anotherIntervalFits) return Step.Extend
         if (bufferedAheadMs == 0L && !ready && playbackThreadAnswers && !loadErrorSeen && !readWaitGiven &&
             openRequestAgeMs != null && openRequestAgeMs < READ_WAIT_MS && anotherIntervalFits
@@ -87,6 +94,12 @@ internal object StartupWatchdogDecision {
             }
         )
     }
+
+    /** Above the start buffer the viewer set, a start that is still not playing is not waiting for data. */
+    fun torrentFeedCutoffMs(startBufferMs: Int?): Long =
+        maxOf(WELL_AHEAD_MS, (startBufferMs ?: 0).coerceAtLeast(0) + START_BUFFER_MARGIN_MS)
+
+    private const val START_BUFFER_MARGIN_MS = 2_000L
 
     /** Counted in whole checks: a check that lands a few milliseconds late still gets the wait that fits. */
     internal fun anotherIntervalFits(elapsedMs: Long, intervalMs: Long, ceilingMs: Long): Boolean {

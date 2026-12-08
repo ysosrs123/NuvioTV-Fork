@@ -165,6 +165,7 @@ internal fun PlayerRuntimeController.updateAvailableTracks(tracks: Tracks) {
                             trackId = format.id,
                             codec = subtitleCodecName(format),
                             isForced = hasForcedFlag || nameHintForced || isSongsAndSigns,
+                            isSdh = SubtitleSdh.isBuiltIn(format.roleFlags, format.label),
                             isSelected = isSelected
                         )
                     )
@@ -1328,6 +1329,7 @@ internal fun PlayerRuntimeController.findBestInternalSubtitleTrackIndex(
     subtitleTracks: List<TrackInfo>,
     targets: List<String>,
     forcedOnly: Boolean = false,
+    preferSdh: Boolean = false,
     normalOnly: Boolean = false,
     selectedAudioTrack: TrackInfo? = null
 ): Int {
@@ -1385,12 +1387,18 @@ internal fun PlayerRuntimeController.findBestInternalSubtitleTrackIndex(
             } else {
                 candidateIndexes
             }
-        if (preferredCandidateIndexes.size == 1) {
+        val rankedCandidateIndexes = if (preferSdh) {
+            SubtitleSdh.sdhCandidates(preferredCandidateIndexes, normalizedTarget) { subtitleTracks[it] }
+                .ifEmpty { preferredCandidateIndexes }
+        } else {
+            preferredCandidateIndexes
+        }
+        if (rankedCandidateIndexes.size == 1) {
             // For regional targets, verify the single candidate is actually the right variant.
             // A track with language="por" matches both "pt" and "pt-br" by language code,
             // but may be the wrong accent based on its name tags.
             if (normalizedTarget == "pt" || normalizedTarget == "es") {
-                val track = subtitleTracks[preferredCandidateIndexes.first()]
+                val track = subtitleTracks[rankedCandidateIndexes.first()]
                 val variant = PlayerSubtitleUtils.detectTrackLanguageVariant(
                     language = track.language,
                     name = track.name,
@@ -1402,13 +1410,13 @@ internal fun PlayerRuntimeController.findBestInternalSubtitleTrackIndex(
                     continue
                 }
             }
-            return preferredCandidateIndexes.first()
+            return rankedCandidateIndexes.first()
         }
 
         if (normalizedTarget == "pt" || normalizedTarget == "pt-br") {
             val tieBroken = breakPortugueseSubtitleTie(
                 subtitleTracks = subtitleTracks,
-                candidateIndexes = preferredCandidateIndexes,
+                candidateIndexes = rankedCandidateIndexes,
                 normalizedTarget = normalizedTarget
             )
             if (tieBroken >= 0) return tieBroken
@@ -1416,12 +1424,12 @@ internal fun PlayerRuntimeController.findBestInternalSubtitleTrackIndex(
         if (normalizedTarget == "es" || normalizedTarget == "es-419") {
             val tieBroken = breakSpanishSubtitleTie(
                 subtitleTracks = subtitleTracks,
-                candidateIndexes = preferredCandidateIndexes,
+                candidateIndexes = rankedCandidateIndexes,
                 normalizedTarget = normalizedTarget
             )
             if (tieBroken >= 0) return tieBroken
         }
-        return preferredCandidateIndexes.first()
+        return rankedCandidateIndexes.first()
     }
     return -1
 }
@@ -1554,11 +1562,14 @@ internal fun selectedAudioLanguageTarget(track: TrackInfo): String? {
     }?.code
 }
 
-private fun addonSubtitleIsForced(subtitle: Subtitle): Boolean {
-    return listOf(subtitle.id, subtitle.url, subtitle.addonName).any {
-        it.contains("forced", ignoreCase = true)
+/** Same "forced" text hint the file's own tracks use, read from the add-on's id, address, name and label. */
+internal fun addonSubtitleIsForced(subtitle: Subtitle): Boolean {
+    return listOfNotNull(subtitle.id, subtitle.url, subtitle.addonName, subtitle.label).any {
+        FORCED_WORD.containsMatchIn(it)
     }
 }
+
+private val FORCED_WORD = Regex("(?i)(?<!\\p{L})forced(?!\\p{L})")
 
 private fun addonSubtitleMatchesLanguage(subtitle: Subtitle, target: String): Boolean {
     if (PlayerSubtitleUtils.matchesLanguageCode(subtitle.lang, target)) return true
@@ -1734,6 +1745,7 @@ internal fun PlayerRuntimeController.tryAutoSelectPreferredSubtitleFromAvailable
         return
     }
     val state = _uiState.value
+    val orderedAddonSubtitles = SubtitleSdh.orderSdhFirst(state.addonSubtitles, state.subtitleStyle.preferSdhSubtitles, ::addonSubtitleIsForced)
     val preferredTargets = subtitleLanguageTargets()
     val primaryTarget = preferredTargets.firstOrNull()
 
@@ -1795,6 +1807,7 @@ internal fun PlayerRuntimeController.tryAutoSelectPreferredSubtitleFromAvailable
         subtitleTracks = state.subtitleTracks,
         targets = targets,
         forcedOnly = forcedOnly,
+        preferSdh = state.subtitleStyle.preferSdhSubtitles && !forcedOnly,
         normalOnly = !forcedOnly,
         selectedAudioTrack = selectedAudioTrack
     )
@@ -1824,7 +1837,7 @@ internal fun PlayerRuntimeController.tryAutoSelectPreferredSubtitleFromAvailable
         // If an addon matches a language ranked above the internal match, prefer the addon.
         if (matchedTargetPosition > 0 && addonSubtitlesLoaded) {
             val primaryAddonMatch = targets.take(matchedTargetPosition).firstNotNullOfOrNull { higherTarget ->
-                state.addonSubtitles.firstOrNull { subtitle ->
+                orderedAddonSubtitles.firstOrNull { subtitle ->
                     PlayerSubtitleUtils.matchesLanguageCode(subtitle.lang, higherTarget)
                 }
             }
@@ -1841,7 +1854,7 @@ internal fun PlayerRuntimeController.tryAutoSelectPreferredSubtitleFromAvailable
         }
         if (state.subtitleStyle.preferAddonSubtitles && addonSubtitlesLoaded) {
             val addonFirst = AddonSubtitlesFirst.pick(
-                state.addonSubtitles.filterNot(::addonSubtitleIsForced), targets, matchedTargetPosition
+                orderedAddonSubtitles.filterNot(::addonSubtitleIsForced), targets, matchedTargetPosition
             ) { it.lang }
             if (addonFirst != null) {
                 autoSubtitleSelected = true
@@ -1940,7 +1953,7 @@ internal fun PlayerRuntimeController.tryAutoSelectPreferredSubtitleFromAvailable
     val addonMatch = run {
         // Try each target in priority order so primary language is preferred over secondary.
         for (target in targets) {
-            val match = state.addonSubtitles.firstOrNull { subtitle ->
+            val match = orderedAddonSubtitles.firstOrNull { subtitle ->
                 (!useForcedSubtitles || !addonSubtitleIsForced(subtitle)) &&
                     PlayerSubtitleUtils.matchesLanguageCode(subtitle.lang, target)
             }

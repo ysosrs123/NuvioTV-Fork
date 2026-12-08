@@ -112,8 +112,8 @@ fun PostPlayOverlay(
             onClick = onCardClick,
             shape = CardDefaults.shape(shape = RoundedCornerShape(14.dp)),
             colors = CardDefaults.colors(
-                containerColor = Color(0xE3191919),
-                focusedContainerColor = Color(0xE3191919),
+                containerColor = com.nuvio.tv.ui.v2.components.ObsidianGlass.plainColor(Color(0xE3191919)),
+                focusedContainerColor = com.nuvio.tv.ui.v2.components.ObsidianGlass.plainColor(Color(0xE3191919)),
             ),
             border = CardDefaults.border(
                 border = Border(

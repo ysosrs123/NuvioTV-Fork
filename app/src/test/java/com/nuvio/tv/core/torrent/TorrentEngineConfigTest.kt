@@ -305,4 +305,14 @@ class TorrentEngineConfigTest {
         assertFalse(isTorrentFileErrorMessage("No space left on device"))
         assertFalse(isTorrentFileErrorMessage(null))
     }
+
+    @Test
+    fun `the engine's try again starts the engine again before the next start`() {
+        assertTrue(isTorrentBusyMessage("Try again"))
+        assertTrue(isTorrentBusyMessage(" try again (os error 11) "))
+        assertTrue(isTorrentBusyMessage("Resource temporarily unavailable"))
+        assertTrue(isTorrentFileErrorMessage("Try again"))
+        assertFalse(isTorrentBusyMessage("Host not found (non-authoritative), try again later"))
+        assertFalse(isTorrentBusyMessage(null))
+    }
 }

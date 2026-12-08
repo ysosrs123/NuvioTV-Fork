@@ -96,7 +96,7 @@ object ExternalPlayerLauncher {
             context.startActivity(intent)
             true
         } catch (e: Exception) {
-            Toast.makeText(
+            com.nuvio.tv.ui.components.ArcNotice.makeText(
                 context,
                 context.getString(R.string.player_no_external_player),
                 Toast.LENGTH_LONG

@@ -279,7 +279,7 @@ internal fun StreamSourcesSidePanel(
             .width(if (LocalV2Appearance.current != null) 520.dp else 440.dp)
             .clip(RoundedCornerShape(topStart = NuvioTheme.spacing.lg, bottomStart = NuvioTheme.spacing.lg))
             .then(if (LocalV2Appearance.current != null) Modifier.v2PlayerPanel()
-                else Modifier.background(Color.Black.copy(alpha = 0.85f)))
+                else with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.panelOr(RoundedCornerShape(topStart = NuvioTheme.spacing.lg, bottomStart = NuvioTheme.spacing.lg), popup = false) { background(Color.Black.copy(alpha = 0.85f)) } })
     ) {
         Column(modifier = Modifier.padding(NuvioTheme.spacing.lg)) {
             PanelEyebrow(text = stringResource(R.string.sources_title))

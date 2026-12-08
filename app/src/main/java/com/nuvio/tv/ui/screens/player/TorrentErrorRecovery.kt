@@ -1,13 +1,15 @@
 package com.nuvio.tv.ui.screens.player
 
 import com.nuvio.tv.core.torrent.TorrentState
+import com.nuvio.tv.core.torrent.isTorrentBusyMessage
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 
 /**
  * What to do when the torrent engine stops a torrent with an error. A torrent that was already
  * playing is removed and added again once; a second error moves on to the next source. Before the
- * first picture only a missing or short file on disk gets that one try, then the error card.
+ * first picture only a missing or short file on disk, or the engine's "Try again", gets that one try, then the
+ * error card.
  */
 internal object TorrentErrorRecovery {
     enum class Action { Recover, NextSource, ShowError }
@@ -21,8 +23,12 @@ internal object TorrentErrorRecovery {
 
     fun isFileError(message: String?): Boolean {
         val text = message?.lowercase() ?: return false
-        return fileErrors.any { it in text }
+        return fileErrors.any { it in text } || isTorrentBusyMessage(message)
     }
+
+    /** The recovery already used, kept only when this start is the same torrent and the same file. */
+    fun keyForStart(used: TorrentRetryTarget?, start: TorrentRetryTarget): TorrentRetryTarget? =
+        used?.takeIf { it == start }
 
     fun isNoSpace(message: String?): Boolean =
         message?.contains("no space left on device", ignoreCase = true) == true

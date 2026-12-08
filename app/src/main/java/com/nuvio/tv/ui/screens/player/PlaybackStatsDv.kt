@@ -153,6 +153,9 @@ internal object PlaybackStatsDv {
         }
     }
 
+    /** The recorder's HDMI_TX line from a fresh read. Blocking: call it off the main and playback threads. */
+    fun hdmiTxEventDetail(): String? = HdmiOutput.eventDetail()
+
     /** HDMI output from amhdmitx sysfs (read at most every [CACHE_MS]; the HUD samples on the main thread). */
     private object HdmiOutput {
         private const val DIR = "/sys/class/amhdmitx/amhdmitx0"
@@ -176,39 +179,30 @@ internal object PlaybackStatsDv {
             return cached
         }
 
-        private fun read(): String? {
-            val config = readText("$DIR/config") ?: return null
-            val vic = Regex("VIC:\\s*(\\d+)").find(config)?.groupValues?.get(1)?.toIntOrNull()
-            if (vic == 0) return null // no output (TV off / no sink)
-            val space = Regex("Colourspace:\\s*(\\S+)").find(config)?.groupValues?.get(1)
-            val depth = Regex("Colour depth:\\s*(\\d+)-bit").find(config)?.groupValues?.get(1)
-            val signal = readText("$DIR/hdmi_hdr_status")?.let { hdrLabel(it.trim()) }
-            val colour = when (space?.uppercase(Locale.ROOT)) {
-                null -> null
-                "RGB" -> "RGB"
-                "YUV444" -> "YCbCr 4:4:4"
-                "YUV422" -> "YCbCr 4:2:2"
-                "YUV420" -> "YCbCr 4:2:0"
-                else -> space
-            }
-            return listOfNotNull(signal, colour, depth?.let { "$it-bit" }).joinToString(" ").takeIf { it.isNotEmpty() }
+        private val present by lazy { File(DIR).isDirectory }
+
+        /** A fresh read for the recorder, blocking; null when this box has no amhdmitx node. */
+        fun eventDetail(): String? {
+            if (!present) return null
+            val reading = runCatching { HdmiTx.resolve(::readNode) }.getOrNull() ?: HdmiTxReading(null, null, off = false)
+            return HdmiTx.eventDetail(reading)
         }
 
-        private fun hdrLabel(s: String): String = when {
-            s.contains("DolbyVision", ignoreCase = true) && s.contains("Low", ignoreCase = true) -> "DV LL"
-            s.contains("DolbyVision", ignoreCase = true) -> "DV std"
-            s.contains("HLG", ignoreCase = true) -> "HLG"
-            s.contains("Plus", ignoreCase = true) -> "HDR10+"
-            s.contains("ST2084", ignoreCase = true) || s.contains("HDR10", ignoreCase = true) -> "HDR10"
-            s.equals("SDR", ignoreCase = true) -> "SDR"
-            else -> s
-        }
+        private fun read(): String? = if (present) HdmiTx.panelText(HdmiTx.resolve(::readNode).status) else null
 
-        private fun readText(path: String): String? = runCatching {
+        private fun readNode(name: String): String? =
+            readText("$DIR/$name", if (name == HdmiTx.BASIC_CONFIG) 16 * 1024 else 4096)
+
+        private fun readText(path: String, limit: Int): String? = runCatching {
             File(path).inputStream().use { input ->
-                val bytes = ByteArray(4096)
-                val n = input.read(bytes)
-                if (n <= 0) null else String(bytes, 0, n)
+                val bytes = ByteArray(limit)
+                var total = 0
+                while (total < limit) {
+                    val n = input.read(bytes, total, limit - total)
+                    if (n <= 0) break
+                    total += n
+                }
+                if (total <= 0) null else String(bytes, 0, total)
             }
         }.getOrNull()
     }

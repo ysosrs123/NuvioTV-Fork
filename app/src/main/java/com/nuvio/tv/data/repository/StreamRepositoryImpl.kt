@@ -179,6 +179,8 @@ class StreamRepositoryImpl @Inject constructor(
 
     private val searchControlScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
+    override fun dropStaleSearches(): Int = streamSearchSessions.dropExpired()
+
     override fun stopNextEpisodePluginSearches() {
         searchControlScope.launch { streamSearchSessions.cancelSearchMode(CONTINUE_PLUGIN_SEARCH_MODE) }
     }

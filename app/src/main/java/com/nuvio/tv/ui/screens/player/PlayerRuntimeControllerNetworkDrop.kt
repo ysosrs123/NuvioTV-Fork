@@ -22,7 +22,7 @@ internal fun PlayerRuntimeController.handleNetworkDropError(error: PlaybackExcep
         validatedNow = network.validated,
         alreadyRecoveredForDrop = network.dropId == networkDropRecoveredId,
         torrent = isTorrentStream || _uiState.value.isTorrentStream,
-        live = _uiState.value.isLive || livePlaybackLatched,
+        live = LivePlaybackUiPolicy.liveNow(_uiState.value.isLive, livePlaybackLatched),
         loopback = PlayerMediaSourceFactory.isLoopbackUrl(currentStreamUrl)
     )
     networkDropWatchJob?.cancel()

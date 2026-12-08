@@ -15,6 +15,9 @@ interface StreamRepository {
     /** Suspends local plugin work while playback owns the device, then resumes the same search. */
     fun setLocalPluginSearchPaused(paused: Boolean)
 
+    /** Drops finished source searches already past their reuse limit; returns how many went. */
+    fun dropStaleSearches(): Int = 0
+
     /** Ends next-episode plugin searches, which run through a playback pause, once their episode has started or playback ends. */
     fun stopNextEpisodePluginSearches() {}
 

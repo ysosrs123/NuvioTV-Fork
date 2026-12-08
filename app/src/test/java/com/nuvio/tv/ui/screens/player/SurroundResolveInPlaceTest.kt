@@ -4,6 +4,7 @@ import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackParameters
+import androidx.media3.common.Player
 import androidx.media3.exoplayer.audio.AudioOffloadSupport
 import androidx.media3.exoplayer.audio.AudioSink
 import com.nuvio.tv.core.player.AudioPassthroughPolicy
@@ -17,6 +18,28 @@ import org.junit.Test
 import java.nio.ByteBuffer
 
 class SurroundResolveInPlaceTest {
+
+    @Test
+    fun reselect_waitsWhilePlayerIsStoppedOrHasNoTracks() {
+        assertFalse(audioReselectHasPlayingPeriod(Player.STATE_IDLE, tracksEmpty = false))
+        assertFalse(audioReselectHasPlayingPeriod(Player.STATE_IDLE, tracksEmpty = true))
+        assertFalse(audioReselectHasPlayingPeriod(Player.STATE_BUFFERING, tracksEmpty = true))
+        assertTrue(audioReselectHasPlayingPeriod(Player.STATE_BUFFERING, tracksEmpty = false))
+        assertTrue(audioReselectHasPlayingPeriod(Player.STATE_READY, tracksEmpty = false))
+        assertTrue(audioReselectHasPlayingPeriod(Player.STATE_ENDED, tracksEmpty = false))
+    }
+
+    @Test
+    fun heldBackReselect_isSentOnceTracksArrive_onlyToTheSamePlayer() {
+        val player = Any()
+        val rebuilt = Any()
+        assertTrue(audioReselectResendDue(player, player, Player.STATE_BUFFERING, tracksEmpty = false))
+        assertTrue(audioReselectResendDue(player, player, Player.STATE_READY, tracksEmpty = false))
+        assertFalse(audioReselectResendDue(player, player, Player.STATE_BUFFERING, tracksEmpty = true))
+        assertFalse(audioReselectResendDue(player, player, Player.STATE_IDLE, tracksEmpty = false))
+        assertFalse(audioReselectResendDue(player, rebuilt, Player.STATE_READY, tracksEmpty = false))
+        assertFalse(audioReselectResendDue(null, player, Player.STATE_READY, tracksEmpty = false))
+    }
 
     @Test
     fun snapshot_deniesEveryEncoding_onlyWhenAllFiveAreFalse() {

@@ -197,6 +197,23 @@ class FrameRateModeSelectionTest {
     fun `an exact rate at a smaller size still beats a multiple`() {
         val modes = listOf(mode(1, 3840, 2160, 60f), mode(2, 3840, 2160, 120f), mode(3, 1920, 1080, 24f))
         assertEquals(3, pick(modes, 24f, 3840, 2160, activeId = 1))
+        val only720 = listOf(mode(1, 1920, 1080, 60f), mode(2, 1920, 1080, 50f), mode(3, 1280, 720, film))
+        assertEquals(3, pick(only720, film, 1920, 1080, activeId = 2))
+    }
+
+    @Test
+    fun `a larger size with the exact rate is still taken`() {
+        val modes = listOf(mode(1, 1920, 1080, 60f), mode(2, 1920, 1080, 50f), mode(3, 3840, 2160, film))
+        assertEquals(3, pick(modes, film, 1920, 1080, activeId = 2))
+    }
+
+    @Test
+    fun `23_976 or 24 follows the size the film will play at`() {
+        val modes = listOf(mode(1, 3840, 2160, 60f), mode(2, 1920, 1080, film), mode(3, 1920, 1080, 24f))
+        val active = modes[0]
+        assertEquals(film, FrameRateUtils.refineFrameRateForModes(modes, active, 24f, true, 1920, 1080, true), 0.0001f)
+        assertEquals(24f, FrameRateUtils.refineFrameRateForModes(modes, active, 24f, true, null, null, false), 0.0001f)
+        assertEquals(film, FrameRateUtils.refineFrameRateForModes(modes, active, 24f, true, 3840, 2160, true), 0.0001f)
     }
 
     @Test

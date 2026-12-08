@@ -293,6 +293,14 @@ internal object MemoryGovernor {
         return ((maxOf(own, server) + MB - 1) / MB).toInt()
     }
 
+    /** The RUNNING_LOW trim, for a box short of memory on Android 14 and later, which send it to no app in front. */
+    fun trimForBoxPressure(): Boolean {
+        if (trimListeners.isEmpty()) return false
+        Log.i(TAG, "box short of memory: trimming thumbnail memory")
+        trimListeners.forEach { runCatching { it(ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) } }
+        return true
+    }
+
     fun addTrimListener(l: (Int) -> Unit) = trimListeners.add(l)
     fun removeTrimListener(l: (Int) -> Unit) = trimListeners.remove(l)
 
@@ -302,16 +310,20 @@ internal object MemoryGovernor {
     /**
      * [decoderWarm]: the working set is already inside MemAvailable, so only a cold decoder is charged the tier's RSS.
      * [funded]: playback's read-ahead is held back for this decode, so the lower funded floors apply. [addressSpace]: a
-     * second decoder next to the session's also checks the 32-bit address space.
+     * second decoder next to the session's also checks the 32-bit address space. [loadingHeld]: playback is paused and
+     * its loading stopped, so the buffer cannot grow into the room between its ceiling and the hard limit.
      */
     fun allow(
         tier: DecodeTier, decoderWarm: Boolean = false, funded: Boolean = false,
         addressSpace: Boolean = tier != DecodeTier.SW_UP_TO_1080P && tier != DecodeTier.HW,
+        loadingHeld: Boolean = false,
     ): GovernorVerdict {
         // When 4K may decode is the scheduler's rule, this only checks that it is affordable.
         if (addressSpace && !is64Bit && !decoderWarm) {
             val vm = readVmSizeMb()
-            val ceiling = com.nuvio.tv.core.player.BufferSizing.addressSpaceCeiling32BitMb
+            val ceiling = addressSpaceCeilingFor(loadingHeld,
+                com.nuvio.tv.core.player.BufferSizing.addressSpaceCeiling32BitMb,
+                com.nuvio.tv.core.player.BufferSizing.addressSpaceLimit32BitMb)
             if (vm != null && vm + tier.addressSpaceMb > ceiling) {
                 return GovernorVerdict(false, "32-bit address space ${vm} MB + ${tier.addressSpaceMb} > $ceiling")
             }
@@ -319,6 +331,22 @@ internal object MemoryGovernor {
         val mem = readMeminfo() ?: return GovernorVerdict(true, "meminfo unavailable")
         return decodeVerdict(mem, if (decoderWarm) 0L else tier.rssMb.toLong(), funded, lowRam, strongHardware)
     }
+
+    /**
+     * The buffer stops growing at [softCeilingMb], so a decode next to a playing film has to fit under it. With loading
+     * held the decode may use the room above it, short of the spare the buffer keeper defends at the [limitMb].
+     */
+    internal fun addressSpaceCeilingFor(loadingHeld: Boolean, softCeilingMb: Long, limitMb: Long): Long =
+        if (loadingHeld) maxOf(softCeilingMb, limitMb - com.nuvio.tv.core.player.BufferMemoryKeeper.ADDRESS_SPACE_HARD_SPARE_MB)
+        else softCeilingMb
+
+    /**
+     * A paused film whose loading the pause cap holds funds a decode even with a full read-ahead: nothing it buffers
+     * can grow under the decode. Not on low-RAM boxes, where the full buffer leaves too little beside the funded floor.
+     */
+    fun pausedHoldFunds(): Boolean = pausedHoldFunds(lowRam, is64Bit)
+
+    internal fun pausedHoldFunds(lowRam: Boolean, is64Bit: Boolean): Boolean = !lowRam && !is64Bit
 
     /**
      * Whether a decode counts as funded: only the first lane, and only while playback's read-ahead is held back for it

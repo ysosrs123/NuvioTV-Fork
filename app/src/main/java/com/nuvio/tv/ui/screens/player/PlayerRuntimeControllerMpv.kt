@@ -33,10 +33,17 @@ private fun PlayerRuntimeController.mpvDemuxerCache(url: String): BufferSizing.M
     val bitrate = fileBitrateBeforeBuild(url)
     val fourKInAppMemory = BufferSizing.looksFourK(bitrate, currentFilename, streamName, currentStreamDescription) &&
         com.nuvio.tv.core.player.thumbnail.VideoPoolReader.read() == null
+    var usenetKept: com.nuvio.tv.core.usenet.UsenetEngineMemory.Kept? = null
+    val usenetMb = BufferSizing.engineGrowthMb(totalMem) {
+        com.nuvio.tv.core.usenet.UsenetSidecar.engineMemoryFor(url).also { usenetKept = it }?.mb ?: 0
+    }
     val cache = BufferSizing.mpvCacheFor(
-        totalMem, bufferSizeAutomaticSetting, BufferSizing.readForSizing(context), bitrate, fourKInAppMemory
+        totalMem, bufferSizeAutomaticSetting, BufferSizing.readForSizing(context), bitrate, fourKInAppMemory, usenetMb
     )
-    Log.i(PlayerRuntimeController.TAG, "MPV demuxer cache ${cache.describe()} fourK=$fourKInAppMemory")
+    Log.i(
+        PlayerRuntimeController.TAG,
+        "MPV demuxer cache ${cache.describe()} fourK=$fourKInAppMemory" + usenetKept?.let { " ${it.describe()}" }.orEmpty()
+    )
     return cache
 }
 
@@ -723,6 +730,7 @@ private fun PlayerRuntimeController.applyMpvTrackSnapshot(snapshot: MpvTrackSnap
                 trackId = track.id.toString(),
                 codec = track.codec,
                 isForced = track.isForced,
+                isSdh = track.isSdh,
                 isSelected = track.isSelected
             )
         }
@@ -872,6 +880,7 @@ internal fun PlayerRuntimeController.isUsingMpvEngine(): Boolean {
 }
 
 internal fun PlayerRuntimeController.currentPlaybackPositionMs(): Long? {
+    exitPlaybackSnapshot?.let { return it.positionMs }
     return if (isUsingMpvEngine()) {
         mpvView?.currentPositionMs()
     } else {
@@ -880,6 +889,7 @@ internal fun PlayerRuntimeController.currentPlaybackPositionMs(): Long? {
 }
 
 internal fun PlayerRuntimeController.currentPlaybackDurationMs(): Long {
+    exitPlaybackSnapshot?.let { return it.durationMs }
     return if (isUsingMpvEngine()) {
         mpvView?.durationMs() ?: 0L
     } else {

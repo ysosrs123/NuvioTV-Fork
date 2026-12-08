@@ -3,6 +3,7 @@ package com.nuvio.tv.ui.screens.player
 import com.nuvio.tv.data.repository.PlaybackIssueViewerChoices
 import com.nuvio.tv.domain.model.SubtitleFont
 import com.nuvio.tv.data.local.PlayerControlsHide
+import com.nuvio.tv.data.local.StatsPanelCorner
 import com.nuvio.tv.data.local.SubtitleOutlineSize
 import androidx.media3.common.C
 import androidx.media3.common.TrackGroup
@@ -109,6 +110,7 @@ data class PlayerUiState(
     val pauseOverlayEnabled: Boolean = false,
     val osdClockEnabled: Boolean = true,
     val controlsHideMs: Long = PlayerControlsHide.delayMs(PlayerControlsHide.DEFAULT_SECONDS),
+    val statsPanelCorner: StatsPanelCorner = StatsPanelCorner.DEFAULT,
     val skipBarEnabled: Boolean = true,
     val transparentLetterbox: Boolean = false,
     val playerStatsHudEnabled: Boolean = false,
@@ -291,7 +293,8 @@ data class PlayerUiState(
     val hideTorrentStats: Boolean = true,
     val controlLayout: com.nuvio.tv.data.local.PlayerControlLayout? = null,
     val isLive: Boolean = false,
-    val playerNotice: String? = null
+    val playerNotice: String? = null,
+    val aiSubtitles: AiSubtitleUi = AiSubtitleUi()
 ) {
     /** Subtitle style to render with, after applying the HDR override for the current video. */
     val effectiveSubtitleStyle: SubtitleStyleSettings
@@ -359,6 +362,7 @@ data class TrackInfo(
     val codecDetail: String? = null,
     val channelCount: Int? = null,
     val isForced: Boolean = false,
+    val isSdh: Boolean = false,
     val isSelected: Boolean = false,
     val sampleRate: Int? = null,
     /** The track's own name from the file, as written there. */
@@ -501,6 +505,16 @@ sealed class PlayerEvent {
     data object OnTogglePlayerStatsHud : PlayerEvent()
     data object OnToggleTorrentStats : PlayerEvent()
     data object OnTogglePlaybackStats : PlayerEvent()
+
+    sealed class AiSubtitles : PlayerEvent() {
+        data class Translate(val target: AiTranslateTarget, val languageCode: String) : AiSubtitles()
+        data class Consent(val agreed: Boolean) : AiSubtitles()
+        data object Stop : AiSubtitles()
+        data class Second(val choice: SecondSubtitleChoice) : AiSubtitles()
+        data class SecondStyle(
+            val change: (com.nuvio.tv.core.aitranslate.SecondSubtitleStyle) -> com.nuvio.tv.core.aitranslate.SecondSubtitleStyle
+        ) : AiSubtitles()
+    }
 }
 
 data class ParentalWarning(

@@ -12,6 +12,21 @@ class ProviderNoticeMoveOnTest {
     }
 
     @Test
+    fun `an auto played next episode counts as chosen by Arc`() {
+        val next = "https://c.example/s01e02.mkv"
+        assertTrue(ProviderNoticeMoveOn.chosenByArc(0, next, autoSelectedUrlAfterEpisodeSwitch(true, next)))
+    }
+
+    @Test
+    fun `a next episode the viewer picked keeps the card`() {
+        val next = "https://c.example/s01e02.mkv"
+        assertNull(autoSelectedUrlAfterEpisodeSwitch(false, next))
+        assertFalse(ProviderNoticeMoveOn.chosenByArc(0, next, autoSelectedUrlAfterEpisodeSwitch(false, next)))
+        assertNull(autoSelectedUrlAfterEpisodeSwitch(true, ""))
+        assertNull(autoSelectedUrlAfterEpisodeSwitch(true, "torrent://abc"))
+    }
+
+    @Test
     fun `a notice on a source the viewer picked keeps the card`() {
         assertFalse(ProviderNoticeMoveOn.applies(chosenByArc = false, mediaServerPlayback = false))
     }

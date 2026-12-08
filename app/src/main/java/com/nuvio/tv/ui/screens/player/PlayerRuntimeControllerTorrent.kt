@@ -23,7 +23,8 @@ internal suspend fun PlayerRuntimeController.startTorrentStream(
     freshTorrent: Boolean = false
 ): String {
     isTorrentStream = true
-    if (torrentErrorRecoveryHash != infoHash) torrentErrorRecoveryHash = null
+    val startKey = TorrentRetryTarget(infoHash, fileIdx)
+    if (TorrentErrorRecovery.keyForStart(torrentErrorRecoveryTarget, startKey) == null) clearTorrentErrorRecovery()
     currentInfoHash = infoHash
     currentFileIdx = fileIdx
     lastTorrentRetryTarget = TorrentRetryTarget(infoHash, fileIdx)
@@ -53,6 +54,12 @@ internal suspend fun PlayerRuntimeController.startTorrentStream(
 /** What this stream's torrent has loaded so far; 0 when no torrent is streaming. */
 internal fun PlayerRuntimeController.torrentLoadedBytes(): Long =
     if (isTorrentStream) (torrentService.state.value as? TorrentState.Streaming)?.ownLoadedBytes ?: 0L else 0L
+
+/** Forgets the one recovery a torrent file got, so the next start (another file of a pack too) gets its own. */
+internal fun PlayerRuntimeController.clearTorrentErrorRecovery() {
+    torrentErrorRecoveryTarget = null
+    torrentRecoveredBeforeFirstFrame = false
+}
 
 internal fun PlayerRuntimeController.stopTorrentStream() {
     torrentMetadataWatchJob?.cancel()
@@ -89,7 +96,7 @@ private fun PlayerRuntimeController.onTorrentError(errorMessage: String) {
     val infoHash = currentInfoHash
     val action = TorrentErrorRecovery.decide(
         firstFrameRendered = hasRenderedFirstFrame,
-        recoveryUsed = infoHash != null && torrentErrorRecoveryHash == infoHash,
+        recoveryUsed = infoHash != null && torrentErrorRecoveryTarget == TorrentRetryTarget(infoHash, currentFileIdx),
         canRecover = infoHash != null,
         fileError = TorrentErrorRecovery.isFileError(errorMessage),
         recoveredBeforeFirstFrame = torrentRecoveredBeforeFirstFrame
@@ -126,7 +133,7 @@ private fun PlayerRuntimeController.torrentNotVideoCard(errorMessage: String?): 
     )
 
 private fun PlayerRuntimeController.recoverTorrentAfterError(infoHash: String, errorMessage: String) {
-    torrentErrorRecoveryHash = infoHash
+    torrentErrorRecoveryTarget = TorrentRetryTarget(infoHash, currentFileIdx)
     torrentRecoveredBeforeFirstFrame = !hasRenderedFirstFrame
     val positionMs = currentPlaybackPositionMs()?.takeIf { it > 0L } ?: 0L
     val stream = Stream(
@@ -169,7 +176,7 @@ private fun PlayerRuntimeController.moveOnAfterTorrentError(
         torrentStreamJob?.cancel()
         torrentStreamJob = null
     }
-    torrentErrorRecoveryHash = null
+    clearTorrentErrorRecovery()
     val positionMs = currentPlaybackPositionMs()?.takeIf { it > 0L } ?: 0L
     Log.w(TAG, "TORRENT_RECOVER failed positionMs=$positionMs error=$errorMessage; moving on")
     val message = torrentCardText(R.string.player_error_torrent, errorMessage)
@@ -259,6 +266,10 @@ private fun PlayerRuntimeController.onTorrentStreaming(torrentState: TorrentStat
     val speed = formatSpeed(context, torrentState.downloadSpeed)
     val peerInfo = context.getString(R.string.player_torrent_peer_info, torrentState.seeds, torrentState.peers)
     val statsHidden = _uiState.value.hideTorrentStats
+    torrentSwarm.add(
+        torrentState.localUrl,
+        SwarmSample(SystemClock.elapsedRealtime(), torrentState.seeds, torrentState.peers, torrentState.downloadSpeed)
+    )
 
     if (!hasRenderedFirstFrame) {
         val bufferedAheadMs = _exoPlayer

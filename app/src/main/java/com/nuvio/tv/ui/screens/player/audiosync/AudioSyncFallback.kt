@@ -578,6 +578,21 @@ internal class AudioSyncFallback private constructor(
             synchronized(allSubtitles) { allSubtitles.remove(runtime) }
         }
 
+        /**
+         * Paused under memory pressure: closes the speech model now, or the one kept from an earlier player (blocking:
+         * call off the main thread). True when a model was closed.
+         */
+        fun releaseSpeechModelForMemory(runtime: PlayerRuntimeController): Boolean {
+            val fallback = synchronized(fallbacks) { fallbacks[runtime] }
+            return fallback?.controller?.releaseRecognizerForMemory()
+                ?: com.nuvio.tv.ui.screens.player.audiosync.asr.SharedRecognizer.closeNowIfUnused()
+        }
+
+        /** Playing again: a subtitle still being synced loads the speech model again. */
+        fun resumeSpeechModel(runtime: PlayerRuntimeController) {
+            synchronized(fallbacks) { fallbacks[runtime] }?.controller?.resumeRecognizer()
+        }
+
         /** Stops listening and any session, keeping the fallback for this player's next run. */
         fun stop(runtime: PlayerRuntimeController) {
             synchronized(fallbacks) { fallbacks[runtime] }?.stop()

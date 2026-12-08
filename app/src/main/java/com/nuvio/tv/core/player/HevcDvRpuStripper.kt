@@ -38,7 +38,7 @@ internal object HevcDvRpuStripper {
                 nalSize = (nalSize shl 8) or (sample[pos + i].toInt() and 0xFF)
             }
             val nalStart = pos + nalLengthFieldLength
-            if (nalSize <= 0 || nalStart + nalSize > sampleLen) return false
+            if (nalSize <= 0 || nalSize > sampleLen - nalStart) return false
             val nalHeader = sample[nalStart].toInt()
             val nalType = (nalHeader ushr 1) and 0x3F
             val layerId =
@@ -101,7 +101,7 @@ internal object HevcDvRpuStripper {
         while (offset + nalUnitLengthFieldLength <= sampleLength) {
             val nalSize = readLengthField(sample, offset, nalUnitLengthFieldLength)
             offset += nalUnitLengthFieldLength
-            if (nalSize <= 0 || offset + nalSize > sampleLength) break
+            if (nalSize <= 0 || nalSize > sampleLength - offset) break
             val nalType = (sample[offset].toInt() ushr 1) and 0x3F
             if (nalType == NAL_TYPE_PREFIX_SEI && nalSize >= 3) {
                 // payload_type is a single byte here since 137/144 < 0xFF
@@ -134,7 +134,7 @@ internal object HevcDvRpuStripper {
         while (pos + nalLengthFieldLength <= sampleLen) {
             val nalSize = readLengthField(sample, pos, nalLengthFieldLength)
             val nalStart = pos + nalLengthFieldLength
-            if (nalSize <= 0 || nalStart + nalSize > sampleLen) return null
+            if (nalSize <= 0 || nalSize > sampleLen - nalStart) return null
             val nalType = (sample[nalStart].toInt() ushr 1) and 0x3F
             if (nalType == NAL_TYPE_DV_RPU) return nalStart to nalSize
             pos = nalStart + nalSize
@@ -160,7 +160,7 @@ internal object HevcDvRpuStripper {
         while (pos + nalLengthFieldLength <= sampleLen && types.size < 64) {
             val nalSize = readLengthField(sample, pos, nalLengthFieldLength)
             val nalStart = pos + nalLengthFieldLength
-            if (nalSize <= 0 || nalStart + nalSize > sampleLen) break
+            if (nalSize <= 0 || nalSize > sampleLen - nalStart) break
             types += (sample[nalStart].toInt() ushr 1) and 0x3F
             pos = nalStart + nalSize
         }

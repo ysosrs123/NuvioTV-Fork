@@ -15,6 +15,10 @@ import com.nuvio.tv.ui.v2.components.nuvioGlass
 /** Static player material; no video backdrop capture or new Android window. */
 @Composable
 internal fun Modifier.v2PlayerPanel(): Modifier =
-    if (LocalV2Appearance.current == null) background(Color.Black.copy(alpha = .85f), RoundedCornerShape(20.dp))
-    else nuvioGlass(GlassRole.PANEL, shape = RoundedCornerShape(20.dp))
+    if (LocalV2Appearance.current == null) {
+        if (com.nuvio.tv.ui.v2.components.ObsidianGlass.originalObsidian()) with(com.nuvio.tv.ui.v2.components.ObsidianGlass) {
+            obsidianPane(RoundedCornerShape(20.dp), smoked = true)
+        } else background(Color.Black.copy(alpha = .85f), RoundedCornerShape(20.dp))
+    }
+    else nuvioGlass(GlassRole.PANEL, shape = RoundedCornerShape(20.dp), playerPanel = true)
         .focusProperties { onExit = { cancelFocusChange() } }.focusGroup()

@@ -167,7 +167,7 @@ internal suspend fun PlayerRuntimeController.prepareServerStream(
         if (!quiet) {
             val message = error.serverPlaybackMessageRes()
             val length = if (message == R.string.plex_remote_pass_needed) Toast.LENGTH_LONG else Toast.LENGTH_SHORT
-            Toast.makeText(context, context.getString(message), length).show()
+            com.nuvio.tv.ui.components.ArcNotice.makeText(context, context.getString(message), length).show()
         }
         return null
     }
@@ -272,7 +272,7 @@ private fun PlayerRuntimeController.restartServerStream(
     scope.launch {
         val session = restart(url)
         if (session == null) {
-            Toast.makeText(context, context.getString(failureMessage), Toast.LENGTH_SHORT).show()
+            com.nuvio.tv.ui.components.ArcNotice.makeText(context, context.getString(failureMessage), Toast.LENGTH_SHORT).show()
             return@launch
         }
         if (currentStreamUrl != url) {

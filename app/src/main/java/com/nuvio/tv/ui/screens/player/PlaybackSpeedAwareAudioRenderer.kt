@@ -148,6 +148,12 @@ internal class PlaybackSpeedAwareAudioRenderer(
             )
     }
 
+    override fun onDisabled() {
+        // A kept decoder would stop shouldUseBypass() being asked again on the next enable.
+        releaseCodec()
+        super.onDisabled()
+    }
+
     override fun shouldUseBypass(format: Format): Boolean {
         if (playbackSpeedAwareAudioSink.shouldForcePcmForFormat(format)) {
             return false

@@ -4,6 +4,8 @@ package com.nuvio.tv.ui.screens.player
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -45,17 +47,12 @@ internal fun QmsHintDialog(reading: DisplayRefreshMeter.Reading, onTurnOff: () -
         solidWithoutBlur = true
     ) {
         if (qms) {
-            Column(verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xxs)) {
-                Text(
-                    text = stringResource(R.string.qms_hint_fix),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = NuvioTheme.colors.TextPrimary
-                )
-                Text(
-                    text = stringResource(R.string.qms_hint_fix_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = NuvioTheme.extendedColors.textSecondary
-                )
+            Column(
+                modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.lg)
+            ) {
+                QmsHintWay(stringResource(R.string.qms_hint_way_tv), stringResource(R.string.qms_hint_way_tv_hint))
+                QmsHintWay(stringResource(R.string.qms_hint_way_film), stringResource(R.string.qms_hint_way_film_hint))
             }
         }
         if (!qms) {
@@ -74,11 +71,6 @@ internal fun QmsHintDialog(reading: DisplayRefreshMeter.Reading, onTurnOff: () -
                 )
             }
         } else {
-            Text(
-                text = stringResource(R.string.qms_hint_off_hint_qms),
-                style = MaterialTheme.typography.bodySmall,
-                color = NuvioTheme.extendedColors.textSecondary
-            )
             SettingsDialogActionRow {
                 SettingsDialogActionButton(text = stringResource(R.string.qms_hint_off), onClick = onTurnOff)
                 SettingsDialogActionButton(
@@ -89,5 +81,13 @@ internal fun QmsHintDialog(reading: DisplayRefreshMeter.Reading, onTurnOff: () -
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun QmsHintWay(title: String, hint: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xxs)) {
+        Text(text = title, style = MaterialTheme.typography.bodyLarge, color = NuvioTheme.colors.TextPrimary)
+        Text(text = hint, style = MaterialTheme.typography.bodySmall, color = NuvioTheme.extendedColors.textSecondary)
     }
 }

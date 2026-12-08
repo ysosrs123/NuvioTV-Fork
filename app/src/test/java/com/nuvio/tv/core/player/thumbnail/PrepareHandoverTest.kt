@@ -153,4 +153,34 @@ class PrepareHandoverTest {
         assertFalse(PrepareHandover.copyCounts(copyEnded = false, confirmed = true, failed = true))
         assertFalse(PrepareHandover.copyCounts(copyEnded = true, confirmed = true, failed = false))
     }
+
+    private fun memoryReason(
+        lowRam: Boolean = true,
+        refusals: Int = 2,
+        sinceSecondRefusalMs: Long = 5_000L,
+        sinceProgressMs: Long = 5_000L,
+        rateLimited: Boolean = false,
+    ): Reason? {
+        val now = 100_000L
+        return PrepareHandover.reason(
+            now, now - 60_000L, now - sinceProgressMs, 30, 80, 104, false, rateLimited,
+            lowRam = lowRam, memoryRefusals = refusals, secondRefusalAtMs = now - sinceSecondRefusalMs,
+        )
+    }
+
+    @Test fun aLowRamBoxHandsOverFiveSecondsAfterTheSecondRefusal() {
+        assertEquals(Reason.MEMORY, memoryReason())
+        assertNull(memoryReason(sinceSecondRefusalMs = 4_999L))
+        assertNull(memoryReason(sinceProgressMs = 4_999L))
+    }
+
+    @Test fun oneRefusalOrABiggerBoxKeepsTheTwentySecondWait() {
+        assertNull(memoryReason(refusals = 1))
+        assertNull(memoryReason(lowRam = false))
+        assertEquals(Reason.STALLED, memoryReason(lowRam = false, sinceProgressMs = 20_000L))
+    }
+
+    @Test fun aRateLimitedSourceStillWinsOverMemory() {
+        assertEquals(Reason.RATE_LIMITED, memoryReason(rateLimited = true))
+    }
 }

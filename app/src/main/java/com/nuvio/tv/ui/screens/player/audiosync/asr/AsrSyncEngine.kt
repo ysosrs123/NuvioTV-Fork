@@ -128,6 +128,9 @@ internal class AsrSyncEngine(
     private var released = false
     private var worker: Thread? = null
 
+    /** A recognition is running outside [lock] with the recogniser it took. Guarded by [lock]. */
+    private var transcribing = false
+
     /** False while recognition cannot help (no recogniser, no usable reference, foreign audio). */
     @Volatile
     private var listening = true
@@ -144,6 +147,21 @@ internal class AsrSyncEngine(
             stt = recognizer
             lock.notifyAll()
         }
+    }
+
+    /**
+     * Takes the recogniser away and waits up to [timeoutMs] for a recognition already running with it, so the model
+     * can be closed at once. False when one still runs: the model must then be closed later.
+     */
+    fun detachRecognizer(timeoutMs: Long): Boolean = synchronized(lock) {
+        stt = null
+        val deadline = System.nanoTime() + timeoutMs * 1_000_000L
+        while (transcribing) {
+            val leftMs = (deadline - System.nanoTime()) / 1_000_000L
+            if (leftMs <= 0L) return@synchronized false
+            lock.wait(leftMs)
+        }
+        true
     }
 
     /**
@@ -319,17 +337,24 @@ internal class AsrSyncEngine(
                 while (!released && (queue.isEmpty() || stt == null || target == null ||
                         (references.isEmpty() && !expectingReferences()))) lock.wait()
                 if (released) return
+                transcribing = true
                 nextSegment().also { queuedSamples -= it.samples.size } to stt!!
             }
             // Once synced, keep listening just ahead of the playhead: a scene the release adds or
             // cuts shows up as a new offset there before it is on screen.
-            if (locked && !segment.spread && !nearPlayhead(segment)) continue
+            val skipped = locked && !segment.spread && !nearPlayhead(segment)
             val words = try {
-                recognizer.transcribe(segment.samples)
+                if (skipped) emptyList() else recognizer.transcribe(segment.samples)
             } catch (error: Throwable) {
                 log("recognition failed: ${error.message}")
                 emptyList()
+            } finally {
+                synchronized(lock) {
+                    transcribing = false
+                    lock.notifyAll()
+                }
             }
+            if (skipped) continue
             val startSec = segment.startFrame * SpeechTimeline.FRAME_DURATION_MS / 1_000.0
             synchronized(lock) {
                 // Heard on a track or stream that has since been forgotten.

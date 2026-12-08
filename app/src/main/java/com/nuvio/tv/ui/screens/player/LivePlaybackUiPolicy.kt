@@ -13,6 +13,12 @@ object LivePlaybackUiPolicy {
         return contentType.equals("channel", ignoreCase = true)
     }
 
+    /** Live as far as the running player knows: shown live now, or latched live earlier in this stream. */
+    fun liveNow(shownLive: Boolean, latchedLive: Boolean): Boolean = shownLive || latchedLive
+
+    /** Skipping silence plays faster than real time, which a live stream can't keep up with. */
+    fun skipSilenceAllowed(settingOn: Boolean, isLive: Boolean): Boolean = settingOn && !isLive
+
     fun nextLiveLatch(playerReportsLive: Boolean, previouslyLatched: Boolean): Boolean {
         return previouslyLatched || playerReportsLive
     }

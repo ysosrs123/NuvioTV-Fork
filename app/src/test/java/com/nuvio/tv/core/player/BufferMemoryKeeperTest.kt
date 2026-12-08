@@ -110,9 +110,12 @@ class BufferMemoryKeeperTest {
         onModerateWarning = onModerate,
         smallBox = smallBox,
         onPausedPieces = { pausedPieceDrops++ },
+        onBoxPressure = { boxPressures++; boxPressurePlaying += it; true },
     ).also { it.onPlayingChanged(playingNow) }
 
     private var freeReads = 0
+    private var boxPressures = 0
+    private val boxPressurePlaying = mutableListOf<Boolean>()
     private var pausedPieceDrops = 0
 
     private var memoryWarnings = 0
@@ -1715,19 +1718,214 @@ class BufferMemoryKeeperTest {
         val k = keeper(lc, warningsOnly = true, smallBox = true)
         k.attach()
         k.onTick(playing = true)
-        assertEquals(0, freeReads)
+        assertEquals(1, freeReads)
         assertEquals(0, pausedPieceDrops)
         repeat(3) {
             k.onTick(playing = false)
             now += BufferMemoryKeeper.RESTORE_QUIET_MS
         }
         assertEquals(1, pausedPieceDrops)
-        assertEquals(1, freeReads)
+        assertEquals(4, freeReads)
+        assertEquals(0, boxPressures)
         assertEquals(BufferMemoryKeeper.LEVEL_NONE, k.pressureLevel)
         assertEquals(-1L, k.pausedCapBytes)
         assertEquals(-1L, k.effectiveCapBytes())
         assertEquals(84 * 1024 * 1024, lc.allocatorTargetBytes())
         k.detach()
+    }
+
+    @Test
+    fun `a small box out of swap near its line tells the other holders once, then every few minutes`() {
+        // Report 892: 2 GB box, Android 14, film paused, swap 0 of 599 MB, 233 MB against a 144 MB line.
+        free = BufferSizing.FreeMemory(233 * mb, 144 * mb, false)
+        swapFree = 0
+        val k = keeper(performanceControl(budgetMb = 84), smallBox = true)
+        k.check(playing = false)
+        assertEquals(1, boxPressures)
+        assertEquals(BufferMemoryKeeper.LEVEL_LOW, k.pressureLevel)
+        now += BufferMemoryKeeper.BOX_PRESSURE_REPEAT_MS - 1
+        k.check(playing = false)
+        assertEquals(1, boxPressures)
+        now += 1
+        k.check(playing = true)
+        assertEquals(2, boxPressures)
+    }
+
+    @Test
+    fun `the holders hear whether the film is paused, and the box stays short until it recovers`() {
+        free = BufferSizing.FreeMemory(233 * mb, 144 * mb, false)
+        swapFree = 0
+        val k = keeper(performanceControl(budgetMb = 84), smallBox = true)
+        k.check(playing = true)
+        now += 10_000
+        k.check(playing = false)
+        assertEquals(listOf(true), boxPressurePlaying)
+        assertTrue(k.boxShort)
+        free = BufferSizing.FreeMemory(900 * mb, 144 * mb, false)
+        now += 10_000
+        k.check(playing = false)
+        assertFalse(k.boxShort)
+    }
+
+    @Test
+    fun `a bigger box is never short in the keeper's eyes`() {
+        free = BufferSizing.FreeMemory(140 * mb, 144 * mb, true)
+        val k = keeper(performanceControl(budgetMb = 400), ceilingMb = 400)
+        k.check(playing = false)
+        assertFalse(k.boxShort)
+    }
+
+    @Test
+    fun `a paused live stream past its window holds its buffer empty until play`() {
+        // 34 MB held while a live stream sits paused, 89 MB above the line with swap gone.
+        free = BufferSizing.FreeMemory(233 * mb, 144 * mb, false)
+        swapFree = 0
+        playingNow = false
+        val lc = performanceControl(budgetMb = 84)
+        val k = keeper(lc, smallBox = true)
+        val held = take(34)
+        k.check(playing = false)
+        var jumped = 0
+        k.emptyPausedBuffer { jumped++ }
+        assertEquals(1, jumped)
+        assertEquals(0L, k.pausedCapBytes)
+        assertEquals(0L, k.effectiveCapBytes())
+        assertEquals(0, lc.allocatorTargetBytes())
+        giveBack(held)
+        k.trimIdle("seek")
+        assertTrue(allocator.totalBytesAllocated == 0 && allocator.memoryFootprint <= BufferMemoryKeeper.KEEP_IDLE_BYTES)
+        k.onPlayingChanged(true)
+        assertEquals(-1L, k.pausedCapBytes)
+        assertEquals(k.capBytes(BufferMemoryKeeper.LEVEL_LOW), lc.allocatorTargetBytes().toLong())
+        k.detach()
+    }
+
+    @Test
+    fun `the live buffer stays on a bigger box, while playing, and with a hand-set size`() {
+        playingNow = false
+        var jumped = 0
+        keeper(performanceControl(budgetMb = 84)).emptyPausedBuffer { jumped++ }
+        playingNow = true
+        keeper(performanceControl(budgetMb = 84), smallBox = true).emptyPausedBuffer { jumped++ }
+        playingNow = false
+        keeper(performanceControl(budgetMb = 84), budgetManaged = false, smallBox = true).emptyPausedBuffer { jumped++ }
+        keeper(performanceControl(budgetMb = 84), warningsOnly = true, smallBox = true).emptyPausedBuffer { jumped++ }
+        assertEquals(0, jumped)
+    }
+
+    @Test
+    fun `a small box that recovers and runs short again tells the holders straight away`() {
+        free = BufferSizing.FreeMemory(140 * mb, 144 * mb, true)
+        val k = keeper(performanceControl(budgetMb = 84), smallBox = true)
+        k.check(playing = true)
+        free = BufferSizing.FreeMemory(900 * mb, 144 * mb, false)
+        now += 10_000
+        k.check(playing = true)
+        free = BufferSizing.FreeMemory(140 * mb, 144 * mb, true)
+        now += 10_000
+        k.check(playing = true)
+        assertEquals(2, boxPressures)
+    }
+
+    @Test
+    fun `stock buffers on a small box past its line tell the holders and cut nothing`() {
+        free = BufferSizing.FreeMemory(140 * mb, 144 * mb, true)
+        swapFree = 0
+        val lc = performanceControl(budgetMb = 84)
+        val k = keeper(lc, warningsOnly = true, smallBox = true)
+        k.check(playing = true)
+        assertEquals(listOf(true), boxPressurePlaying)
+        assertTrue(k.boxShort)
+        assertEquals(BufferMemoryKeeper.LEVEL_NONE, k.pressureLevel)
+        assertEquals(84 * 1024 * 1024, lc.allocatorTargetBytes())
+    }
+
+    @Test
+    fun `stock buffers on a small box out of swap near the line, paused, tell the holders once and keep the buffer`() {
+        // Paused with swap at 40, then 0, then 4 MB, 200 to 240 MB free against a 144 MB line.
+        playingNow = false
+        val lc = performanceControl(budgetMb = 84)
+        val k = keeper(lc, warningsOnly = true, smallBox = true)
+        for ((availMb, swapMb) in listOf(200L to 40L, 240L to 0L, 220L to 4L)) {
+            free = BufferSizing.FreeMemory(availMb * mb, 144 * mb, false)
+            swapFree = swapMb
+            k.onTick(playing = false)
+            assertTrue(k.boxShort)
+            now += 60_000L
+        }
+        assertEquals(1, boxPressures)
+        assertEquals(listOf(false), boxPressurePlaying)
+        assertEquals(BufferMemoryKeeper.LEVEL_NONE, k.pressureLevel)
+        assertEquals(-1L, k.pausedCapBytes)
+        assertEquals(-1L, k.warningCapBytes)
+        assertEquals(84 * 1024 * 1024, lc.allocatorTargetBytes())
+        var jumped = 0
+        k.emptyPausedBuffer { jumped++ }
+        assertEquals(0, jumped)
+        now += BufferMemoryKeeper.BOX_PRESSURE_REPEAT_MS
+        k.onTick(playing = false)
+        assertEquals(2, boxPressures)
+        free = BufferSizing.FreeMemory(600 * mb, 144 * mb, false)
+        swapFree = 300
+        k.onTick(playing = false)
+        assertFalse(k.boxShort)
+    }
+
+    @Test
+    fun `stock buffers on a small box with an Android warning still watch the box's numbers`() {
+        val lc = performanceControl(budgetMb = 84)
+        val k = keeper(lc, warningsOnly = true, smallBox = true)
+        warn(k, ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL)
+        free = BufferSizing.FreeMemory(220 * mb, 144 * mb, false)
+        swapFree = 4
+        now += 10_000L
+        k.check(playing = false)
+        assertTrue(k.boxShort)
+        assertEquals(1, boxPressures)
+    }
+
+    @Test
+    fun `stock buffers on a bigger box with the same numbers read and tell nothing`() {
+        free = BufferSizing.FreeMemory(220 * mb, 144 * mb, false)
+        swapFree = 4
+        playingNow = false
+        val k = keeper(performanceControl(budgetMb = 84), warningsOnly = true)
+        repeat(3) { k.onTick(playing = false) }
+        assertEquals(0, boxPressures)
+        assertFalse(k.boxShort)
+        assertEquals(0, freeReads)
+    }
+
+    @Test
+    fun `a small box past its low-memory line tells the other holders`() {
+        free = BufferSizing.FreeMemory(140 * mb, 144 * mb, true)
+        val k = keeper(performanceControl(budgetMb = 84), smallBox = true)
+        k.check(playing = true)
+        assertEquals(1, boxPressures)
+    }
+
+    @Test
+    fun `a small box with room, or swap left, tells nobody`() {
+        val k = keeper(performanceControl(budgetMb = 84), smallBox = true)
+        free = BufferSizing.FreeMemory(900 * mb, 144 * mb, false)
+        swapFree = 0
+        k.check(playing = false)
+        free = BufferSizing.FreeMemory(233 * mb, 144 * mb, false)
+        swapFree = 300
+        k.check(playing = false)
+        assertEquals(0, boxPressures)
+    }
+
+    @Test
+    fun `a bigger box out of swap near its line tells nobody`() {
+        free = BufferSizing.FreeMemory(233 * mb, 144 * mb, false)
+        swapFree = 0
+        val k = keeper(performanceControl(budgetMb = 400), ceilingMb = 400)
+        k.check(playing = false)
+        free = BufferSizing.FreeMemory(140 * mb, 144 * mb, true)
+        now += BufferMemoryKeeper.BOX_PRESSURE_REPEAT_MS
+        k.check(playing = false)
+        assertEquals(0, boxPressures)
     }
 
     @Test

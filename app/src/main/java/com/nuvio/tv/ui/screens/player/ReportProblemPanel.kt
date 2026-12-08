@@ -121,13 +121,17 @@ internal fun ReportProblemPanel(
     fileName: String? = null,
     source: String? = null,
     check: PlayerErrorCard? = null,
-    onTryOtherSource: (() -> Unit)? = null
+    onTryOtherSource: (() -> Unit)? = null,
+    onOpenVideoSettings: (() -> Unit)? = null
 ) {
     if (status == PlaybackIssueReportStatus.Saved || (status == PlaybackIssueReportStatus.Sent && !reportId.isNullOrBlank())) {
         ReportSentDialog(reportId.takeUnless { status == PlaybackIssueReportStatus.Saved }, followUrl, started, onClose)
         return
     }
-    val showCheck = check != null && !afterRecording && onTryOtherSource != null
+    val wantedRow = check?.let { checkRowFor(it) }
+    val onCheckRow = if (wantedRow == WhatArcFoundRow.VideoSettings) onOpenVideoSettings else onTryOtherSource
+    val checkRow = wantedRow.takeIf { onCheckRow != null }
+    val showCheck = check != null && !afterRecording && (wantedRow == null || onCheckRow != null)
     var step by remember {
         mutableStateOf(
             when {
@@ -148,6 +152,7 @@ internal fun ReportProblemPanel(
     val sending = status == PlaybackIssueReportStatus.Sending
 
     NuvioDialog(
+        covered = noteOpen,
         onDismiss = dismiss@{
             if (sending) return@dismiss
             when {
@@ -169,12 +174,23 @@ internal fun ReportProblemPanel(
     ) {
         ReportEyebrow()
         when (step) {
-            ReportStep.Check -> WhatArcFoundStep(
-                card = check!!,
-                onTryOtherSource = { onTryOtherSource?.invoke() },
-                onSendAnyway = { step = ReportStep.What },
-                onCancel = onClose
-            )
+            ReportStep.Check -> {
+                val card = check!!
+                WhatArcFoundStep(
+                    title = card.title,
+                    detail = listOfNotNull(card.message, card.facts).joinToString("\n"),
+                    hint = when {
+                        card.sendAllowed -> stringResource(R.string.report_check_hint)
+                        card.cause == PlayerErrorCause.ProviderNotice -> stringResource(R.string.report_check_blocked_hint_notice)
+                        else -> stringResource(R.string.report_check_blocked_hint)
+                    },
+                    row = checkRow,
+                    sendAllowed = card.sendAllowed,
+                    onRow = { onCheckRow?.invoke() },
+                    onSendAnyway = { step = ReportStep.What },
+                    onCancel = onClose
+                )
+            }
             ReportStep.What -> WhatHappenedStep(
                 hint = keptMinutes?.let { pluralStringResource(R.plurals.report_panel_what_hint_kept, it, it) }
                     ?: stringResource(R.string.report_panel_what_hint),
@@ -246,46 +262,60 @@ internal fun ReportProblemPanel(
     }
 }
 
+internal enum class WhatArcFoundRow { TrySource, TrySourceNotice, VideoSettings }
+
+/** A screen rate card offers Video settings only when a setting there can help; otherwise it has no row. */
+internal fun checkRowFor(card: PlayerErrorCard): WhatArcFoundRow? = when (card.cause) {
+    PlayerErrorCause.ScreenRate -> WhatArcFoundRow.VideoSettings.takeIf { card.videoSettingsHelp }
+    PlayerErrorCause.ProviderNotice -> WhatArcFoundRow.TrySourceNotice
+    else -> WhatArcFoundRow.TrySource
+}
+
+/** Focus starts on the row when there is one, else on Send anyway. */
 @Composable
-private fun ColumnScope.WhatArcFoundStep(
-    card: PlayerErrorCard,
-    onTryOtherSource: () -> Unit,
+internal fun ColumnScope.WhatArcFoundStep(
+    title: String,
+    detail: String,
+    hint: String,
+    row: WhatArcFoundRow?,
+    sendAllowed: Boolean,
+    onRow: () -> Unit,
     onSendAnyway: () -> Unit,
     onCancel: () -> Unit
 ) {
-    val tryRow = remember { FocusRequester() }
+    val rowFocus = remember { FocusRequester() }
+    val sendFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) {
         withFrameNanos { }
-        runCatching { tryRow.requestFocus() }
-    }
-    val hint = when {
-        card.sendAllowed -> stringResource(R.string.report_check_hint)
-        card.cause == PlayerErrorCause.ProviderNotice -> stringResource(R.string.report_check_blocked_hint_notice)
-        else -> stringResource(R.string.report_check_blocked_hint)
+        runCatching { (if (row != null) rowFocus else sendFocus).requestFocus() }
     }
     ReportHeading(stringResource(R.string.report_check_title), hint)
     Column(
         modifier = Modifier.padding(vertical = NuvioTheme.spacing.sm),
         verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)
     ) {
-        ReportFact(
-            title = card.title,
-            detail = listOfNotNull(card.message, card.facts).joinToString("\n"),
-            detailLines = REPORT_CHECK_DETAIL_LINES
-        )
-        SettingsActionRow(
-            title = stringResource(R.string.report_check_try_source),
-            subtitle = if (card.cause == PlayerErrorCause.ProviderNotice) stringResource(R.string.report_check_try_source_notice) else null,
-            trailingIcon = null,
-            jumpAnchor = false,
-            onClick = onTryOtherSource,
-            modifier = Modifier.focusRequester(tryRow)
-        )
+        ReportFact(title = title, detail = detail, detailLines = REPORT_CHECK_DETAIL_LINES)
+        if (row != null) {
+            SettingsActionRow(
+                title = stringResource(
+                    if (row == WhatArcFoundRow.VideoSettings) R.string.report_check_open_video else R.string.report_check_try_source
+                ),
+                subtitle = if (row == WhatArcFoundRow.TrySourceNotice) stringResource(R.string.report_check_try_source_notice) else null,
+                trailingIcon = null,
+                jumpAnchor = false,
+                onClick = onRow,
+                modifier = Modifier.focusRequester(rowFocus)
+            )
+        }
     }
     SettingsDialogActionRow {
-        if (card.sendAllowed) {
+        if (sendAllowed) {
             SettingsDialogActionButton(text = stringResource(R.string.action_cancel), onClick = onCancel)
-            SettingsDialogActionButton(text = stringResource(R.string.report_check_send_anyway), onClick = onSendAnyway)
+            SettingsDialogActionButton(
+                text = stringResource(R.string.report_check_send_anyway),
+                onClick = onSendAnyway,
+                modifier = Modifier.focusRequester(sendFocus)
+            )
         } else {
             SettingsDialogActionButton(text = stringResource(R.string.action_close), onClick = onCancel)
         }

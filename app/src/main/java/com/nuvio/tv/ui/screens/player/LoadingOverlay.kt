@@ -71,7 +71,7 @@ fun LoadingOverlay(
     modifier: Modifier = Modifier
 ) {
     var logoLoadFailed by remember(logoUrl) { mutableStateOf(false) }
-    val showLogo = !logoUrl.isNullOrBlank() && !logoLoadFailed
+    val showLogo = !logoUrl.isNullOrBlank() && !logoLoadFailed && !com.nuvio.tv.ui.components.titlesAsText()
 
     AnimatedVisibility(
         visible = visible,
@@ -211,7 +211,7 @@ fun LoadingOverlay(
                     } else if (!title.isNullOrBlank()) {
                         Text(
                             text = title,
-                            style = MaterialTheme.typography.headlineMedium,
+                            style = com.nuvio.tv.ui.components.titleStyle(MaterialTheme.typography.headlineMedium),
                             color = Color.White,
                             textAlign = TextAlign.Center,
                             maxLines = 2,

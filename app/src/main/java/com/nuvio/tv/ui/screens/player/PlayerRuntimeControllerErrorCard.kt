@@ -1,6 +1,9 @@
 package com.nuvio.tv.ui.screens.player
 
+import android.content.Context
+import android.hardware.display.DisplayManager
 import android.os.SystemClock
+import android.view.Display
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.PlaybackException
@@ -212,6 +215,48 @@ internal fun PlayerRuntimeController.stallCheckCard(nowMs: Long = SystemClock.el
     val unreachable = sinceMs > 0L && PlaybackConnectionEvents.connects.unreachableSince(sinceMs)
     if (!PlayerErrorCauses.stallIsUnreachable(waiting, sinceMs, nowMs, unreachable)) return null
     return withSendRule(unreachableServerCard(context, reportSourceLine(), fromWatchdog = false))
+}
+
+/** A report with no card on screen, when Arc's own numbers point outside Arc: a torrent with almost no seeds, or a screen with no rate for the film. */
+internal fun PlayerRuntimeController.foundCheckCard(nowMs: Long = SystemClock.elapsedRealtime()): PlayerErrorCard? =
+    thinSwarmCheckCard(nowMs) ?: screenRateCheckCard()
+
+private fun PlayerRuntimeController.thinSwarmCheckCard(nowMs: Long): PlayerErrorCard? {
+    if (!isTorrentStream) return null
+    val player = _exoPlayer
+    val ahead = player?.let { (it.bufferedPosition - it.currentPosition).coerceAtLeast(0L) } ?: 0L
+    val duration = player?.duration?.takeIf { it != C.TIME_UNSET && it > 0L }
+    val size = currentVideoSize ?: PlaybackByteCounter.contentLengthFor(currentStreamUrl)
+    val swarm = TorrentSwarmCheck.thin(
+        samples = torrentSwarm.recent(),
+        nowMs = nowMs,
+        filmBitsPerSecond = TorrentSwarmCheck.filmBitsPerSecond(size, duration, expectedRuntimeMinutes),
+        totalProgress = _uiState.value.torrentTotalProgress,
+        bufferedAheadMs = ahead
+    ) ?: return null
+    return thinSwarmCard(context, swarm)
+}
+
+private fun PlayerRuntimeController.screenRateCheckCard(): PlayerErrorCard? {
+    if (!hasRenderedFirstFrame || _uiState.value.error != null) return null
+    val fps = _exoPlayer?.videoFormat?.frameRate?.takeIf { it > 0f } ?: return null
+    val display = (context.getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager)
+        ?.getDisplay(Display.DEFAULT_DISPLAY) ?: return null
+    val mode = display.mode ?: return null
+    val modes = display.supportedModes.orEmpty().toList()
+    val (here, other) = modes
+        .partition { it.physicalWidth == mode.physicalWidth && it.physicalHeight == mode.physicalHeight }
+    val finding = ScreenRateCheck.find(
+        filmFps = fps,
+        width = mode.physicalWidth,
+        height = mode.physicalHeight,
+        screenHz = mode.refreshRate,
+        ratesHere = here.map { it.refreshRate },
+        ratesOtherSizes = other.map { it.refreshRate },
+        resolutionMatching = currentPlayerSettingsForReport.resolutionMatchingEnabled,
+        resolutionSwitching = com.nuvio.tv.core.player.DisplayCapabilities.deriveSupport(modes, mode.modeId).second
+    ) ?: return null
+    return screenRateCard(context, finding)
 }
 
 internal fun PlayerRuntimeController.openSourcesFromErrorCard() {

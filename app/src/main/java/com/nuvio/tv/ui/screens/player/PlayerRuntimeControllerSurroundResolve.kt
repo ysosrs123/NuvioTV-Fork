@@ -3,6 +3,7 @@ package com.nuvio.tv.ui.screens.player
 import android.content.Context
 import android.util.Log
 import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
 import com.nuvio.tv.core.player.DeniedTranscodePlanner
 import com.nuvio.tv.core.player.SurroundFormatResolver
 import com.nuvio.tv.data.local.AudioOutputChannels
@@ -261,18 +262,47 @@ private fun PlayerRuntimeController.commitSurroundResolution(
     }
     if (!changed) return
     val wasPlaying = hasActivePlayIntent() && !userPausedManually
-    playbackSpeedAwareAudioSink?.notifyAudioProcessingRequirementChanged()
-    _exoPlayer?.let { player ->
-        // Before the first tracks, or while the film is stopped for the thumbnails screen, the new policy simply
-        // applies to the next selection; a reselect then has no playing period and fails inside the player.
-        if (player.currentTracks.isEmpty || player.playbackState == Player.STATE_IDLE) return
-        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().build()
-        if (!wasPlaying || userPausedManually) {
-            player.playWhenReady = false
-            player.pause()
-        }
+    val player = _exoPlayer ?: return
+    if (!reselectForAudioChange(player)) return
+    if (!wasPlaying || userPausedManually) {
+        player.playWhenReady = false
+        player.pause()
     }
 }
+
+/**
+ * Sends the sink's capabilities signal and reselects. A player that is stopped or has no tracks yet gets it once its
+ * tracks are in ([resendPendingAudioReselect]): a selection made just before the change must not keep the old formats.
+ */
+internal fun PlayerRuntimeController.reselectForAudioChange(player: ExoPlayer): Boolean {
+    if (!audioReselectHasPlayingPeriod(player.playbackState, player.currentTracks.isEmpty)) {
+        audioReselectPendingFor = player
+        return false
+    }
+    audioReselectPendingFor = null
+    playbackSpeedAwareAudioSink?.notifyAudioProcessingRequirementChanged()
+    player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().build()
+    return true
+}
+
+internal fun PlayerRuntimeController.resendPendingAudioReselect(player: ExoPlayer) {
+    if (isReleasingPlayer) return
+    if (!audioReselectResendDue(audioReselectPendingFor, player, player.playbackState, player.currentTracks.isEmpty)) {
+        return
+    }
+    reselectForAudioChange(player)
+}
+
+/**
+ * A reselect has no playing period on a stopped player or before the first tracks and fails inside the player. The
+ * sink's capabilities signal reselects too, so it waits for the same moment.
+ */
+internal fun audioReselectHasPlayingPeriod(playbackState: Int, tracksEmpty: Boolean): Boolean =
+    playbackState != Player.STATE_IDLE && !tracksEmpty
+
+/** Only for the player the signal was held back from; a player built since reads the formats fresh. */
+internal fun audioReselectResendDue(pendingFor: Any?, player: Any, playbackState: Int, tracksEmpty: Boolean): Boolean =
+    pendingFor != null && pendingFor === player && audioReselectHasPlayingPeriod(playbackState, tracksEmpty)
 
 internal fun surroundResolveNeedsReselect(
     previous: SurroundResolveResult?,

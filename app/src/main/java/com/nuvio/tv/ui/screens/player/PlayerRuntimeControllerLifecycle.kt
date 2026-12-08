@@ -78,6 +78,8 @@ internal fun PlayerRuntimeController.releasePlayer(
     timing.measure("route") { unregisterAudioDelayRouteCallback(offMain = trimBufferInBackground) }
     audioRouteChangeJob?.cancel()
     audioRouteChangeJob = null
+    hdmiOutputNoteJob?.cancel()
+    hdmiOutputNoteJob = null
     timing.measure("recorder") { com.nuvio.tv.core.report.PlaybackRecorder.end(offMain = trimBufferInBackground) }
 
     timing.measure("mediasession") { releaseMediaSession() }
@@ -181,6 +183,7 @@ internal fun PlayerRuntimeController.releasePlayer(
     if (leavingApp) deferredTrim?.trimUntilEmpty() else deferredTrim?.trimInBackground()
     timing.mark("release")
     _exoPlayer = null
+    audioReselectPendingFor = null
     currentVideoCodecClose = null
     nativeVideoSelection.clear()
     attachBufferMemoryKeeper(null)
@@ -194,6 +197,7 @@ internal fun PlayerRuntimeController.releasePlayer(
     isAudioOutputBypassing = false
     updateAudioControlAvailability()
     playbackSpeedAwareAudioSink = null
+    audioSinkStreamUrl = null
     currentExoPlayerListener = null
     currentExoAnalyticsListener = null
     resetPlaybackTimeline()

@@ -35,6 +35,27 @@ private const val UNDECLARED_RATE_PROBE_TIMEOUT_MS = 6_000L
 private const val UNDECLARED_RATE_TIMING_HEAD_START_MS = 2_500L
 
 /**
+ * What the film carries, for "Use another resolution if needed". Dolby Vision counts from the sample type or any
+ * Dolby Vision entry in the codecs string (an HEVC track with a dvvC box, a manifest listing both). An HEVC, AV1 or
+ * VP9 track without colour data stays unknown.
+ */
+internal fun filmDynamicRange(format: Format): FrameRateUtils.FilmDynamicRange =
+    filmDynamicRange(format.sampleMimeType, format.codecs, PlaybackVideoColorTransfer.of(format))
+
+private val DOLBY_VISION_CODECS = Regex("""(?:^|,)\s*(?:dvhe|dvh1|dvav|dva1|dav1)\.""")
+
+internal fun filmDynamicRange(sampleMimeType: String?, codecs: String?, colorTransfer: Int): FrameRateUtils.FilmDynamicRange = when {
+    sampleMimeType == MimeTypes.VIDEO_DOLBY_VISION ||
+        DOLBY_VISION_CODECS.containsMatchIn(codecs.orEmpty().lowercase()) -> FrameRateUtils.FilmDynamicRange.DOLBY_VISION
+    colorTransfer == C.COLOR_TRANSFER_ST2084 -> FrameRateUtils.FilmDynamicRange.HDR10
+    colorTransfer == C.COLOR_TRANSFER_HLG -> FrameRateUtils.FilmDynamicRange.HLG
+    colorTransfer != Format.NO_VALUE -> FrameRateUtils.FilmDynamicRange.SDR
+    sampleMimeType == MimeTypes.VIDEO_H265 || sampleMimeType == MimeTypes.VIDEO_AV1 ||
+        sampleMimeType == MimeTypes.VIDEO_VP9 -> FrameRateUtils.FilmDynamicRange.UNKNOWN
+    else -> FrameRateUtils.FilmDynamicRange.SDR
+}
+
+/**
  * MKV stores the rate only as an optional DefaultDuration, and the H.264 header can't stand in for it. Media3's TS
  * reader never fills in a rate, so broadcast recordings always arrive without one.
  */
@@ -152,6 +173,7 @@ internal fun PlayerRuntimeController.maybeRunTrackFormatAfr(rawFps: Float, forma
     if (currentInternalPlayerEngine != InternalPlayerEngine.EXOPLAYER) return
     if (trackAfrAttemptedForCurrentStream) return
     val interlaced = com.nuvio.tv.core.player.VideoInterlace.isInterlaced(format)
+    val dynamicRange = filmDynamicRange(format)
     if (afrModeAppliedPreStart) {
         // Validate and correct: if the applied mode came from a provisional
         // head seed, check ExoPlayer's real reported rate against it. Match ->
@@ -182,20 +204,29 @@ internal fun PlayerRuntimeController.maybeRunTrackFormatAfr(rawFps: Float, forma
                     snapped = snappedTrack,
                     videoWidth = format.width.takeIf { it > 0 },
                     videoHeight = format.height.takeIf { it > 0 },
-                    interlaced = interlaced
+                    interlaced = interlaced,
+                    dynamicRange = dynamicRange
                 ),
                 currentFilename
             )
-            return
+            if (!(FrameRateUtils.otherSizeWaitsForDynamicRange &&
+                    lastAppliedPlayerSettings?.afrAllowOtherSizes == true &&
+                    dynamicRange != FrameRateUtils.FilmDynamicRange.UNKNOWN)
+            ) {
+                return
+            }
+            Log.i(PlayerRuntimeController.TAG, "AFR other size: film is $dynamicRange; planning again from the track")
+            afrModeAppliedPreStart = false
+        } else {
+            Log.w(
+                PlayerRuntimeController.TAG,
+                "AFR seed MISMATCH: seeded=$seeded ($snappedSeed) track=$rawFps ($snappedTrack) " +
+                    "interlaced=$interlaced; correcting via track-format switch"
+            )
+            afrModeAppliedPreStart = false
+            afrSeededRateRaw = 0f
+            afrSeededInterlaced = false
         }
-        Log.w(
-            PlayerRuntimeController.TAG,
-            "AFR seed MISMATCH: seeded=$seeded ($snappedSeed) track=$rawFps ($snappedTrack) " +
-                "interlaced=$interlaced; correcting via track-format switch"
-        )
-        afrModeAppliedPreStart = false
-        afrSeededRateRaw = 0f
-        afrSeededInterlaced = false
     }
     if (rawFps <= 0f) return
     // Mirror of the FrameRateUtils floor, applied before the cache write below so a
@@ -231,13 +262,18 @@ internal fun PlayerRuntimeController.maybeRunTrackFormatAfr(rawFps: Float, forma
         FrameRateUtils.wouldSwitchDisplayMode(
             activity = activity,
             frameRate = FrameRateUtils.refineFrameRateForDisplay(
-                activity, FrameRateUtils.snapToStandardRate(rawFps), FrameRateUtils.prefers23976(rawFps)
+                activity, FrameRateUtils.snapToStandardRate(rawFps), FrameRateUtils.prefers23976(rawFps),
+                videoWidth = format.width.takeIf { w -> w > 0 },
+                videoHeight = format.height.takeIf { h -> h > 0 },
+                resolutionMatchingEnabled = it.resolutionMatchingEnabled,
+                otherSizes = FrameRateUtils.OtherSizes(it.afrAllowOtherSizes, dynamicRange)
             ),
             videoWidth = format.width.takeIf { w -> w > 0 },
             videoHeight = format.height.takeIf { h -> h > 0 },
             resolutionMatchingEnabled = it.resolutionMatchingEnabled,
             allowSeamlessSwitch = it.afrAllowSeamlessSwitch,
-            interlaced = interlaced
+            interlaced = interlaced,
+            otherSizes = FrameRateUtils.OtherSizes(it.afrAllowOtherSizes, dynamicRange)
         )
     } ?: true
     val userDelayMs = (settingsNow?.afrSettleDelaySeconds ?: 0) * 1000L
@@ -270,7 +306,11 @@ internal fun PlayerRuntimeController.maybeRunTrackFormatAfr(rawFps: Float, forma
                 val targetFrameRate = FrameRateUtils.refineFrameRateForDisplay(
                     activity = activity,
                     detectedFps = snapped,
-                    prefer23976Near24 = prefer23976TrackBias
+                    prefer23976Near24 = prefer23976TrackBias,
+                    videoWidth = format.width.takeIf { it > 0 },
+                    videoHeight = format.height.takeIf { it > 0 },
+                    resolutionMatchingEnabled = playerSettings.resolutionMatchingEnabled,
+                    otherSizes = FrameRateUtils.OtherSizes(playerSettings.afrAllowOtherSizes, dynamicRange)
                 )
                 val initialDisplayModeId = withContext(Dispatchers.Main) {
                     activity.window?.decorView?.display?.mode?.modeId
@@ -301,7 +341,8 @@ internal fun PlayerRuntimeController.maybeRunTrackFormatAfr(rawFps: Float, forma
                         snapped = snapped,
                         videoWidth = format.width.takeIf { it > 0 },
                         videoHeight = format.height.takeIf { it > 0 },
-                        interlaced = interlaced
+                        interlaced = interlaced,
+                        dynamicRange = dynamicRange
                     ),
                     currentFilename
                 )
@@ -335,7 +376,8 @@ internal fun PlayerRuntimeController.maybeRunTrackFormatAfr(rawFps: Float, forma
                     videoHeight = format.height.takeIf { it > 0 },
                     resolutionMatchingEnabled = playerSettings.resolutionMatchingEnabled,
                     allowSeamlessSwitch = playerSettings.afrAllowSeamlessSwitch,
-                    interlaced = interlaced
+                    interlaced = interlaced,
+                    otherSizes = FrameRateUtils.OtherSizes(playerSettings.afrAllowOtherSizes, dynamicRange)
                 )
 
                 if (result != null) {

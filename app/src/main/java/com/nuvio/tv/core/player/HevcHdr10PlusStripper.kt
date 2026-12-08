@@ -49,7 +49,7 @@ internal object HevcHdr10PlusStripper {
                 nalSize = (nalSize shl 8) or (sample[pos + i].toInt() and 0xFF)
             }
             val nalStart = pos + nalLengthFieldLength
-            if (nalSize <= 0 || nalStart + nalSize > sampleLen) {
+            if (nalSize <= 0 || nalSize > sampleLen - nalStart) {
                 // Fallback: If length field parsing fails due to missing/corrupted CSD,
                 // perform an emergency Annex-B byte scan pass over this sample frame.
                 return stripHdr10PlusAnnexB(sample, sampleLen, out)
@@ -68,6 +68,7 @@ internal object HevcHdr10PlusStripper {
                 }
                 // An empty result means the entire NAL was HDR10+; drop it.
                 if (filtered.isNotEmpty()) {
+                    if (filtered.size > maxNalSize(nalLengthFieldLength)) return false
                     for (i in nalLengthFieldLength - 1 downTo 0) {
                         out.write((filtered.size ushr (i * 8)) and 0xFF)
                     }
@@ -237,6 +238,13 @@ internal object HevcHdr10PlusStripper {
         }
 
         return finalNal.toByteArray()
+    }
+
+    private fun maxNalSize(nalLengthFieldLength: Int): Int = when (nalLengthFieldLength) {
+        1 -> 0xFF
+        2 -> 0xFFFF
+        3 -> 0xFFFFFF
+        else -> Int.MAX_VALUE
     }
 
     private fun containsSignature(data: ByteArray, from: Int, end: Int): Boolean {

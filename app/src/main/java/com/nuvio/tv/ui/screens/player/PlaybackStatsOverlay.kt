@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.data.local.StatsPanelCorner
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
 import com.nuvio.tv.ui.v2.components.GlassRole
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -35,7 +37,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalDensity
 import androidx.tv.material3.Text
+import androidx.tv.material3.LocalTextStyle
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.TextStyle
 import com.nuvio.tv.R
 import java.io.File
 
@@ -193,6 +200,12 @@ private val DotBad = Color(0xFFF44336)
 /** Fixed HUD width; toggling stats never changes the player control layout. */
 internal val StatsPanelWidth = 380.dp
 
+/** Narrowest column the strip across the top uses, so each value still has room to read. */
+internal val StatsStripMinColumn = 260.dp
+
+/** In the strip a long value takes a second line instead of being cut at the column edge. */
+private const val STRIP_VALUE_LINES = 2
+
 /** Short enough to stay on one line with four-digit figures on any box. */
 internal fun memoryRowText(heapUsedMb: Long, heapMaxMb: Long, nativeMb: Long): String =
     "Java $heapUsedMb/$heapMaxMb MB · native $nativeMb MB"
@@ -261,7 +274,9 @@ fun PlaybackStatsOverlay(
     visible: Boolean,
     sample: PlaybackStatsSample?,
     modifier: Modifier = Modifier,
-    compact: Boolean = false
+    compact: Boolean = false,
+    corner: StatsPanelCorner = StatsPanelCorner.DEFAULT,
+    hideWhenOverflowing: Boolean = false
 ) {
     val isV2 = LocalV2Appearance.current != null
     AnimatedVisibility(
@@ -273,7 +288,9 @@ fun PlaybackStatsOverlay(
         StatsPanelLadder(
             sections = visibleStatsSections(sample?.sections.orEmpty(), compact),
             footer = if (sample?.isExoPlayer == false) stringResource(R.string.player_stats_unavailable_mpv) else null,
-            isV2 = isV2
+            isV2 = isV2,
+            corner = corner,
+            hideWhenOverflowing = hideWhenOverflowing
         )
     }
 }
@@ -291,7 +308,13 @@ private const val FOOTER_KEY = "footer"
  * then denser rows, then further columns towards the centre of the screen.
  */
 @Composable
-private fun StatsPanelLadder(sections: List<StatsSection>, footer: String?, isV2: Boolean) {
+private fun StatsPanelLadder(
+    sections: List<StatsSection>,
+    footer: String?,
+    isV2: Boolean,
+    corner: StatsPanelCorner,
+    hideWhenOverflowing: Boolean
+) {
     val memory = remember { StatsLadderMemory() }
     val dense = remember(sections) { denseStatsSections(sections) }
     val spacing = NuvioTheme.spacing
@@ -301,7 +324,17 @@ private fun StatsPanelLadder(sections: List<StatsSection>, footer: String?, isV2
         val padV = spacing.sm.roundToPx()
         val padH = spacing.md.roundToPx()
         val columnGap = spacing.sm.roundToPx()
-        val panelWidth = StatsPanelWidth.roundToPx()
+        val strip = corner.isStrip && constraints.hasBoundedWidth
+        val stripColumns = if (strip) {
+            statsStripColumns(constraints.maxWidth, StatsStripMinColumn.roundToPx(), columnGap)
+        } else {
+            1
+        }
+        val panelWidth = if (strip) {
+            (constraints.maxWidth - (stripColumns - 1) * columnGap) / stripColumns
+        } else {
+            StatsPanelWidth.roundToPx()
+        }
         val item = Constraints(maxWidth = (panelWidth - 2 * padH).coerceAtLeast(0))
         val available = if (constraints.hasBoundedHeight) {
             constraints.maxHeight - spacing.sm.roundToPx()
@@ -325,8 +358,8 @@ private fun StatsPanelLadder(sections: List<StatsSection>, footer: String?, isV2
         fun measureSet(tag: String, set: List<StatsSection>): List<Pair<Placeable, List<Placeable>>> =
             set.mapIndexed { si, section ->
                 subcompose("$tag-h$si") { StatsSectionHeader(section.group, isV2) }.first().measure(item) to
-                    section.rows.mapIndexed { ri, row ->
-                        subcompose("$tag-r$si-$ri") { StatsRowLine(row) }.first().measure(item)
+                    statsRowKeys(section.rows).mapIndexed { ri, key ->
+                        subcompose("$tag-r$si-$key") { StatsRowLine(section.rows[ri], wrap = strip) }.first().measure(item)
                     }
             }
         fun blocksOf(set: List<StatsSection>, measured: List<Pair<Placeable, List<Placeable>>>): List<StatsBlockHeights> =
@@ -340,37 +373,54 @@ private fun StatsPanelLadder(sections: List<StatsSection>, footer: String?, isV2
         val denseBlocks by lazy { blocksOf(dense, denseMeasured) }
         val rowStep = (full.flatMap { it.second }.maxOfOrNull { it.height } ?: 0) + gap
         val hysteresis = rowStep + spacing.sm.roundToPx()
-        val level = statsPanelLevel(
-            fullHeight = statsColumnHeight(fullBlocks, statsSingleColumn(fullBlocks), gap, padV),
-            denseHeight = { statsColumnHeight(denseBlocks, statsSingleColumn(denseBlocks), gap, padV) },
-            available = available,
-            previous = memory.level,
-            hysteresis = hysteresis
-        )
+        val stripFull = if (strip) balancedStatsColumns(fullBlocks, gap, padV, stripColumns, available) else null
+        val level = when {
+            strip -> if (stripFull != null) StatsPanelLevel.FULL else StatsPanelLevel.DENSE
+            else -> statsPanelLevel(
+                fullHeight = statsColumnHeight(fullBlocks, statsSingleColumn(fullBlocks), gap, padV),
+                denseHeight = { statsColumnHeight(denseBlocks, statsSingleColumn(denseBlocks), gap, padV) },
+                available = available,
+                previous = memory.level,
+                hysteresis = hysteresis
+            )
+        }
         val tag = if (level == StatsPanelLevel.FULL) "full" else "dense"
         val shown = if (level == StatsPanelLevel.FULL) sections else dense
         val measured = if (level == StatsPanelLevel.FULL) full else denseMeasured
         val blocks = if (level == StatsPanelLevel.FULL) fullBlocks else denseBlocks
-        val columns = if (level == StatsPanelLevel.COLUMNS) {
-            flowStatsColumns(blocks, available, gap, padV, maxColumns, memory.columnOf, hysteresis)
-        } else {
-            listOf(statsSingleColumn(blocks))
+        val columns = when {
+            strip -> stripFull
+                ?: balancedStatsColumns(denseBlocks, gap, padV, stripColumns, available)
+                ?: flowStatsColumns(denseBlocks, available, gap, padV, stripColumns)
+            level == StatsPanelLevel.COLUMNS ->
+                flowStatsColumns(blocks, available, gap, padV, maxColumns, memory.columnOf, hysteresis)
+            else -> listOf(statsSingleColumn(blocks))
         }
         memory.level = level
         memory.columnOf = statsColumnOf(blocks, columns)
 
         val heights = columns.map { statsColumnHeight(blocks, it, gap, padV) }
-        val backgrounds = heights.mapIndexed { c, height ->
+        val stripWidth = if (strip) {
+            constraints.maxWidth
+        } else {
+            columns.size * panelWidth + (columns.size - 1).coerceAtLeast(0) * columnGap
+        }
+        val backgroundSizes = if (strip) {
+            listOf(stripWidth to (heights.maxOrNull() ?: 0))
+        } else {
+            heights.map { panelWidth to it }
+        }
+        val backgrounds = backgroundSizes.mapIndexed { c, (backgroundWidth, height) ->
             subcompose("panel-$c") {
                 Box(
                     Modifier
                         .fillMaxSize()
                         .then(if (isV2) Modifier.nuvioGlass(GlassRole.HUD) else Modifier.background(
-                            color = Color.Black.copy(alpha = 0.7f),
+                            color = com.nuvio.tv.ui.v2.components.ObsidianGlass.plainColor(Color.Black.copy(alpha = 0.7f)),
                             shape = panelShape
                         ))
                 )
-            }.first().measure(Constraints.fixed(panelWidth, height))
+            }.first().measure(Constraints.fixed(backgroundWidth, height))
         }
         val columnItems = columns.mapIndexed { c, chunks ->
             chunks.flatMap { chunk ->
@@ -385,14 +435,17 @@ private fun StatsPanelLadder(sections: List<StatsSection>, footer: String?, isV2
                 listOf(head) + rows.subList(chunk.from, chunk.to)
             }
         }
-        val width = (columns.size * panelWidth + (columns.size - 1).coerceAtLeast(0) * columnGap)
-            .coerceIn(constraints.minWidth, constraints.maxWidth)
+        val width = stripWidth.coerceIn(constraints.minWidth, constraints.maxWidth)
         val height = (heights.maxOrNull() ?: 0).coerceIn(constraints.minHeight, constraints.maxHeight)
+        val hidden = hideWhenOverflowing && statsPanelOverflows(heights, available)
         layout(width, height) {
+            if (hidden) return@layout
+            if (strip) backgrounds.first().placeRelative(0, 0)
             columnItems.forEachIndexed { c, items ->
-                val x = width - (c + 1) * panelWidth - c * columnGap
-                backgrounds[c].placeRelative(x, 0)
-                var y = padV
+                val x = statsColumnX(c, width, panelWidth, columnGap, fromEnd = !corner.isStart && !strip)
+                val top = if (corner.isTop) 0 else (height - heights[c]).coerceAtLeast(0)
+                if (!strip) backgrounds[c].placeRelative(x, top)
+                var y = top + padV
                 items.forEachIndexed { i, placeable ->
                     if (i > 0) y += gap
                     placeable.placeRelative(x + padH, y)
@@ -423,24 +476,30 @@ private fun StatsSectionHeader(group: StatsGroup, isV2: Boolean) {
 }
 
 @Composable
-private fun StatsRowLine(row: StatsRow) {
+private fun StatsRowLine(row: StatsRow, wrap: Boolean = false) {
+    val firstLine = rememberStatsFirstLineHeight()
     Row(
         horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.Top
     ) {
         Box(
-            modifier = Modifier
-                .size(6.dp)
-                .background(
-                    color = when (row.dot) {
-                        StatsDot.GOOD -> DotGood
-                        StatsDot.WARN -> DotWarn
-                        StatsDot.BAD -> DotBad
-                        StatsDot.NONE -> Color.Transparent
-                    },
-                    shape = CircleShape
-                )
-        )
+            modifier = Modifier.height(firstLine),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(6.dp)
+                    .background(
+                        color = when (row.dot) {
+                            StatsDot.GOOD -> DotGood
+                            StatsDot.WARN -> DotWarn
+                            StatsDot.BAD -> DotBad
+                            StatsDot.NONE -> Color.Transparent
+                        },
+                        shape = CircleShape
+                    )
+            )
+        }
         Text(
             text = row.label,
             color = Color.White.copy(alpha = 0.6f),
@@ -448,7 +507,7 @@ private fun StatsRowLine(row: StatsRow) {
             maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.width(88.dp)
         )
-        if (row.marquee) {
+        if (row.marquee && !wrap) {
             Text(
                 text = row.value,
                 color = Color.White,
@@ -459,19 +518,32 @@ private fun StatsRowLine(row: StatsRow) {
                 modifier = Modifier
                     .weight(1f)
                     .basicMarquee(
-                        iterations = 3,
+                        iterations = STATS_MARQUEE_PASSES,
                         velocity = 20.dp,
                         initialDelayMillis = 2000
                     )
             )
         } else {
             Text(
-                text = row.value,
+                text = statsWrapFriendly(row.value),
                 color = Color.White,
                 fontSize = 10.sp,
+                maxLines = if (wrap) STRIP_VALUE_LINES else Int.MAX_VALUE,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
             )
         }
+    }
+}
+
+/** Height of one line of the 10 sp row text as it is drawn here, so the dot sits on the first line at any font size. */
+@Composable
+private fun rememberStatsFirstLineHeight(): Dp {
+    val measurer = rememberTextMeasurer(cacheSize = 1)
+    val style = LocalTextStyle.current.merge(TextStyle(fontSize = 10.sp))
+    val density = LocalDensity.current
+    return remember(style, density) {
+        with(density) { measurer.measure("Ag", style, maxLines = 1).size.height.toDp() }
     }
 }
 
@@ -536,4 +608,16 @@ internal class ProcessCpuSampler {
 internal fun backBufferKeptText(backBufferMs: Int): String {
     val ms = backBufferMs.coerceAtLeast(0)
     return if (ms % 1000 == 0) "${ms / 1000} s kept" else String.format(java.util.Locale.ROOT, "%.1f s kept", ms / 1000.0)
+}
+
+/** One pass shows the whole value; every pass draws on every frame, so a long file name never keeps the panel busy. */
+internal const val STATS_MARQUEE_PASSES = 1
+
+/** Slot keys by row label, so a row that moves or a value that changes keeps its slot (and its finished scroll). */
+internal fun statsRowKeys(rows: List<StatsRow>): List<String> {
+    val seen = HashMap<String, Int>()
+    return rows.map { row ->
+        val n = seen.merge(row.label, 1, Int::plus) ?: 1
+        if (n == 1) row.label else "${row.label}#$n"
+    }
 }

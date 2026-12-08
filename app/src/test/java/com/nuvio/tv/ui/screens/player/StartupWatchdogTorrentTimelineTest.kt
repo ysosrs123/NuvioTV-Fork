@@ -111,6 +111,74 @@ class StartupWatchdogTorrentTimelineTest {
     }
 
     @Test
+    fun aFullPlayerBufferWithNoPictureIsNotKeptWaitingByTheTorrent() {
+        // 1.4 GB episode resumed at 24 min, 90 seeds at 4 MB/s: the player had 52 s buffered and stopped reading,
+        // the decoder was open, no picture; the torrent kept loading other pieces.
+        fun fullBuffer(torrentBytes: Long, torrentProgressRose: Boolean, playerBytes: Long = 0L) =
+            StartupWatchdogDecision.next(
+                elapsedMs = 40_000L,
+                intervalMs = 20_000L,
+                ceilingMs = 60_000L,
+                slowStart = false,
+                bufferedAheadMs = 51_940L,
+                lastBufferedAheadMs = 51_940L,
+                ready = false,
+                playing = false,
+                positionMs = 1_454_364L,
+                lastPositionMs = 1_454_364L,
+                videoRestarted = false,
+                tracksRead = true,
+                hasVideoTrack = true,
+                videoSelected = true,
+                videoDecoderOpened = true,
+                bytesSinceLastCheck = playerBytes,
+                torrentProgressRose = torrentProgressRose,
+                torrentBytesSinceLastCheck = torrentBytes,
+            )
+        assertEquals(Step.Fire("video_never_decoded"), fullBuffer(torrentBytes = 80 * mib, torrentProgressRose = true))
+        // The player still pulling data is progress, as before.
+        assertEquals(Step.Extend, fullBuffer(torrentBytes = 80 * mib, torrentProgressRose = true, playerBytes = 8 * mib))
+    }
+
+    @Test
+    fun aPlayerStillShortOfDataKeepsWaitingForTheTorrent() {
+        val short = StartupWatchdogDecision.next(
+            elapsedMs = 40_000L, intervalMs = 20_000L, ceilingMs = 60_000L, slowStart = false,
+            bufferedAheadMs = 4_000L, lastBufferedAheadMs = 4_000L, ready = false, playing = false,
+            positionMs = 0L, lastPositionMs = 0L, videoRestarted = false, tracksRead = true,
+            hasVideoTrack = true, videoSelected = true, videoDecoderOpened = true,
+            torrentBytesSinceLastCheck = 6 * mib,
+        )
+        assertEquals(Step.Extend, short)
+    }
+
+    private fun buffered(aheadMs: Long, cutoffMs: Long, loading: Boolean = true) = StartupWatchdogDecision.next(
+        elapsedMs = 40_000L, intervalMs = 20_000L, ceilingMs = 60_000L, slowStart = false,
+        bufferedAheadMs = aheadMs, lastBufferedAheadMs = aheadMs, ready = false, playing = false,
+        positionMs = 0L, lastPositionMs = 0L, videoRestarted = false, tracksRead = true,
+        hasVideoTrack = true, videoSelected = true, videoDecoderOpened = true,
+        torrentBytesSinceLastCheck = 6 * mib, torrentProgressRose = true,
+        torrentCutoffMs = cutoffMs, playerLoading = loading,
+    )
+
+    @Test
+    fun aLongStartBufferStillWaitsForTheTorrentUpToThatBufferAndTwoSeconds() {
+        assertEquals(10_000L, StartupWatchdogDecision.torrentFeedCutoffMs(null))
+        assertEquals(10_000L, StartupWatchdogDecision.torrentFeedCutoffMs(3_000))
+        assertEquals(32_000L, StartupWatchdogDecision.torrentFeedCutoffMs(30_000))
+        val cutoff = StartupWatchdogDecision.torrentFeedCutoffMs(30_000)
+        assertEquals(Step.Extend, buffered(aheadMs = 20_000L, cutoffMs = cutoff))
+        assertEquals(Step.Fire("video_never_decoded"), buffered(aheadMs = 33_000L, cutoffMs = cutoff))
+    }
+
+    @Test
+    fun aSmallBoxBufferThatStoppedUnderTheCutOffIsNotKeptWaitingByTheTorrent() {
+        // 1 GB box: the byte cap stops the player at 7 s, the loader is idle, the torrent keeps loading.
+        assertEquals(Step.Fire("decoder_unresponsive"), buffered(aheadMs = 7_000L, cutoffMs = 10_000L, loading = false))
+        assertEquals(Step.Extend, buffered(aheadMs = 7_000L, cutoffMs = 10_000L, loading = true))
+    }
+
+    @Test
     fun theCeilingAndTheStuckThreadRuleStillHold() {
         assertEquals(Step.Fire("tracks_not_read"), check(elapsedMs = 60_000L, torrentBytes = 50 * mib,
             playerBytes = 50 * mib, torrentProgressRose = true))

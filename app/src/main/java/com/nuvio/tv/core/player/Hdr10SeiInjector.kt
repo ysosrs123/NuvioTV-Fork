@@ -179,7 +179,7 @@ internal object Hdr10SeiInjector {
         while (pos + nlf <= sampleLen) {
             val nalSize = readLengthField(sample, pos, nlf)
             val nalStart = pos + nlf
-            if (nalSize <= 0 || nalStart + nalSize > sampleLen) break
+            if (nalSize <= 0 || nalSize > sampleLen - nalStart) break
             val nalType = (sample[nalStart].toInt() ushr 1) and 0x3F
             if (nalType <= VCL_NAL_MAX_TYPE) return pos
             pos = nalStart + nalSize
@@ -235,7 +235,7 @@ internal object Hdr10SeiInjector {
         while (pos + nalLengthFieldLength <= sampleLen && !found) {
             val nalSize = readLengthField(sample, pos, nalLengthFieldLength)
             val nalStart = pos + nalLengthFieldLength
-            if (nalSize <= 0 || nalStart + nalSize > sampleLen) break
+            if (nalSize <= 0 || nalSize > sampleLen - nalStart) break
             found = isHdr10StaticSeiNal(sample, nalStart, nalSize)
             pos = nalStart + nalSize
         }

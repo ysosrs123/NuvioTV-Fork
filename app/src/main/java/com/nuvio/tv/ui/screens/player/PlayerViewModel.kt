@@ -760,7 +760,7 @@ class PlayerViewModel @Inject constructor(
         rows += StatsRow("Speed", speedText, StatsDot.NONE)
         rows += StatsRow("Connections", PlaybackLanes.connectionsText(hud.lanes), StatsDot.NONE)
         PlaybackLanes.requestsText(hud.lanes?.takeIf { it.auto }?.let { AutoSpeedup.hud() })?.let {
-            rows += StatsRow("Requests", it, StatsDot.NONE, marquee = true)
+            rows += StatsRow("Requests", it, StatsDot.NONE)
         }
         lastPingMs?.takeIf { it.matches(hud.transfer) }?.let { ping ->
             rows += StatsRow("Server latency", "${ping.elapsedMs} ms", StatsDot.NONE)
@@ -964,9 +964,12 @@ class PlayerViewModel @Inject constructor(
             rows += StatsRow("A filler", "while playing $filler", StatsDot.WARN)
         }
 
-        // The audio clock proved too jumpy on this box, so the picture follows the averaged head position.
-        if (controller.playbackSpeedAwareAudioSink?.iecClockSteadied() == true) {
+        // The picture follows the averaged head position: by choice for lossless sound, or because this box's clock jumps.
+        val audioSink = controller.playbackSpeedAwareAudioSink
+        if (audioSink?.iecClockSteadiedForJumps() == true) {
             rows += StatsRow("A clock", "steadied", StatsDot.WARN)
+        } else if (audioSink?.iecClockSteadied() == true) {
+            rows += StatsRow("A clock", "steady", StatsDot.GOOD)
         }
 
         rows += withContext(Dispatchers.IO) { systemStatsRows(readSystemStats()) }

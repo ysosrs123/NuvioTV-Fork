@@ -171,21 +171,6 @@ static inline uint8_t map_conversion_mode(jint mode) {
         case 3:
         case 4:
             return static_cast<uint8_t>(mode);
-        case 5: {
-            // Kotlin mode 5 = "preserve DV mapping". The bundled libdovi
-            // 3.3.2 C API has no reachable To81MappingPreserved variant:
-            // From<u8> maps 4 -> To84 (static 8.4) and >= 5 -> Lossless,
-            // despite the header doc claiming "4 = 8.1 preserving mapping".
-            // Mapping 5 to 4 would give static 8.4 output, so fall back to
-            // standard 8.1 (mode 2, mapping NOT preserved) until libdovi
-            // exposes preserve-mapping through the C API.
-            static bool warned = false;
-            if (!warned) {
-                warned = true;
-                LOGW("DV7_NATIVE: preserve-mapping unsupported by bundled libdovi C API; using standard 8.1 (mode 2)");
-            }
-            return 2U;
-        }
         default:
             return 2U;
     }

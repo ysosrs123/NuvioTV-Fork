@@ -469,12 +469,18 @@ object DoviBridge {
         @JvmField var converted = 0
     }
 
+    /** Output buffer owned by one caller for [processVideoSampleNonAllocating]; grows when a sample needs more. */
+    class SampleOutBuffer {
+        @JvmField var bytes = ByteArray(4096)
+    }
+
     /**
      * Processes an HEVC video sample in native C++ layer.
      * Optionally converts or strips Dolby Vision RPUs, zeroes non-zero L5 offsets, and strips HDR10+ SEIs.
      * Returns the size of the rewritten sample, or 0 if no changes were made.
      * If the output buffer was too small, grows the buffer and retries once.
      * With libdovi linked, an attempted RPU that did not convert was dropped from the output.
+     * With [output] the rewritten sample lands in [SampleOutBuffer.bytes], otherwise in the shared [rpuOutBuffer].
      */
     fun processVideoSampleNonAllocating(
         sample: ByteArray,
@@ -487,19 +493,21 @@ object DoviBridge {
         stripDoviRpu: Boolean,
         stripHdr10Plus: Boolean,
         zeroDoviLevel5: Boolean = false,
-        rpuCounts: SampleRpuCounts? = null
+        rpuCounts: SampleRpuCounts? = null,
+        output: SampleOutBuffer? = null
     ): Int {
         rpuCounts?.attempted = 0
         rpuCounts?.converted = 0
         if (!isAvailable() || sampleLen <= 0) return 0
 
+        var out = output?.bytes ?: rpuOutBuffer
         var packed = runCatching {
             nativeProcessVideoSample(
                 sample = sample,
                 sampleLen = sampleLen,
                 nalFormat = nalFormat,
                 nalLengthFieldLength = nalLengthFieldLength,
-                outBuffer = rpuOutBuffer,
+                outBuffer = out,
                 convertDovi = convertDovi,
                 doviMode = doviMode,
                 doviProfile = doviProfile,
@@ -513,14 +521,15 @@ object DoviBridge {
         var written = packed.toInt()
         if (written < 0) {
             val required = -written
-            rpuOutBuffer = ByteArray(maxOf(required, rpuOutBuffer.size * 2))
+            out = ByteArray(maxOf(required, out.size * 2))
+            if (output != null) output.bytes = out else rpuOutBuffer = out
             packed = runCatching {
                 nativeProcessVideoSample(
                     sample = sample,
                     sampleLen = sampleLen,
                     nalFormat = nalFormat,
                     nalLengthFieldLength = nalLengthFieldLength,
-                    outBuffer = rpuOutBuffer,
+                    outBuffer = out,
                     convertDovi = convertDovi,
                     doviMode = doviMode,
                     doviProfile = doviProfile,

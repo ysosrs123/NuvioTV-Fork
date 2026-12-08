@@ -20,16 +20,17 @@ object VodCacheSizing {
     const val AUTO_FLOOR_BYTES = 2L * 1024L * 1024L * 1024L
 
     /**
-     * Free-space-derived ceiling: keep a 1 GB reserve when free space allows,
-     * else cap at 80% of what is free; floor 1 MB; never above [hardMaxBytes].
+     * Free-space-derived ceiling: what is free beyond the 1 GB reserve, never above [hardMaxBytes].
+     * 0 at or below the reserve, so a nearly full box streams direct.
      */
-    fun runtimeUpperBoundBytes(freeSpaceBytes: Long, hardMaxBytes: Long): Long {
-        val headroomAdjusted = if (freeSpaceBytes > FREE_SPACE_RESERVE_BYTES) {
-            freeSpaceBytes - FREE_SPACE_RESERVE_BYTES
-        } else {
-            (freeSpaceBytes * 8L) / 10L
-        }
-        return headroomAdjusted.coerceAtLeast(1L * 1024L * 1024L).coerceAtMost(hardMaxBytes)
+    fun runtimeUpperBoundBytes(freeSpaceBytes: Long, hardMaxBytes: Long): Long =
+        (freeSpaceBytes - FREE_SPACE_RESERVE_BYTES).coerceAtLeast(0L).coerceAtMost(hardMaxBytes)
+
+    /** The manual size slider's top, by the same ceiling; never below the slider's minimum. */
+    fun manualMaxMb(freeSpaceBytes: Long): Int {
+        val maxBytes = PlayerSettings.MAX_VOD_CACHE_SIZE_MB.toLong() * 1024L * 1024L
+        val ceilingMb = runtimeUpperBoundBytes(freeSpaceBytes.coerceAtLeast(0L), maxBytes) / (1024L * 1024L)
+        return ceilingMb.coerceAtLeast(PlayerSettings.MIN_VOD_CACHE_SIZE_MB.toLong()).toInt()
     }
 
     /**

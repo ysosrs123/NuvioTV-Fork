@@ -356,4 +356,29 @@ class PlayerMediaSourceFactoryTest {
         assertFalse(PlayerMediaSourceFactory.usesAutoSpeedup(true, false, false, true, false))
         assertFalse(PlayerMediaSourceFactory.usesAutoSpeedup(true, false, false, false, true))
     }
+
+    @Test
+    fun `non-ASCII header values are percent-encoded so OkHttp accepts them`() {
+        val headers = PlayerMediaSourceFactory.sanitizeHeaders(
+            mapOf(
+                "Referer" to "https://example.com/الحلقة/",
+                "User-Agent" to "Arc/1.0",
+                "Bad Name" to "x",
+                "Range" to "bytes=0-"
+            )
+        )
+        assertEquals("https://example.com/%D8%A7%D9%84%D8%AD%D9%84%D9%82%D8%A9/", headers["Referer"])
+        assertEquals("Arc/1.0", headers["User-Agent"])
+        assertFalse(headers.containsKey("Bad Name"))
+        assertFalse(headers.containsKey("Range"))
+        val built = okhttp3.Headers.Builder().apply { headers.forEach { (k, v) -> set(k, v) } }.build()
+        assertEquals(2, built.size)
+    }
+
+    @Test
+    fun `header value encoding keeps plain ASCII and handles emoji and line breaks`() {
+        assertEquals("plain value\twith tab", PlayerMediaSourceFactory.encodeHeaderValue("plain value\twith tab"))
+        assertEquals("a%F0%9F%8E%AC", PlayerMediaSourceFactory.encodeHeaderValue("a🎬"))
+        assertEquals("a%0D%0Ab", PlayerMediaSourceFactory.encodeHeaderValue("a\r\nb"))
+    }
 }

@@ -107,6 +107,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableFloatStateOf
@@ -192,6 +193,7 @@ import com.nuvio.tv.core.player.PlayerWindowBackdrop
 import com.nuvio.tv.ui.util.keepLtr
 import com.nuvio.tv.ui.util.localizeEpisodeTitle
 import com.nuvio.tv.data.local.PlayerControlAction
+import com.nuvio.tv.data.local.StatsPanelCorner
 import com.nuvio.tv.data.local.nextForKey
 import com.nuvio.tv.data.local.RemoteButtonBinding
 import com.nuvio.tv.data.local.RemoteButtonJob
@@ -260,8 +262,10 @@ fun PlayerScreen(
     onPlaybackErrorBack: () -> Unit = { onBackPress(null, null, null, false, false) },
     onPlaybackEnded: ((nextVideoId: String?, nextSeason: Int?, nextEpisode: Int?, exitReason: PlayerExitReason?) -> Unit)? = null,
     onPlayRecommendation: (PostPlayRecommendation, manualSelection: Boolean) -> Unit = { _, _ -> },
-    onOpenRecommendationDetails: (PostPlayRecommendation) -> Unit = {}
+    onOpenRecommendationDetails: (PostPlayRecommendation) -> Unit = {},
+    onOpenVideoSettings: (() -> Unit)? = null
 ) {
+    com.nuvio.tv.ui.v2.components.ObsidianGlass.MarkPlayer()
     val savedUiState by viewModel.uiState.collectAsState()
     val isV2 = LocalV2Appearance.current != null
     val uiState = remember(savedUiState, isV2) {
@@ -316,6 +320,8 @@ fun PlayerScreen(
     // Measured "clear of the scrubber" bottom offset for the Skip button while controls
     // are visible, reported by PlayerControlsOverlay. Default is the safe flat-case value.
     var controlsSkipAnchor by remember { mutableStateOf(148.dp) }
+    var controlsTitleBlock by remember { mutableStateOf<ControlsTitleBlock?>(null) }
+    var controlsButtonBlock by remember { mutableStateOf<ControlsTitleBlock?>(null) }
     var reportCodeVisible by remember { mutableStateOf(false) }
     val reportMarkFocusRequester = remember { FocusRequester() }
     var statsOverlayHeightPx by remember { mutableIntStateOf(0) }
@@ -371,6 +377,14 @@ fun PlayerScreen(
         exitDispatched = true
         viewModel.stopAndReleaseAfterReturn()
         onPlaybackErrorBack()
+    }
+    val exitToVideoSettings: (() -> Unit)? = onOpenVideoSettings?.let { open ->
+        exitToVideoSettings@{
+            if (exitDispatched) return@exitToVideoSettings
+            exitDispatched = true
+            viewModel.stopAndReleaseAfterReturn()
+            open()
+        }
     }
     val dismissStreamInfoOverlay = {
         viewModel.onEvent(PlayerEvent.OnDismissStreamInfo)
@@ -747,7 +761,9 @@ fun PlayerScreen(
     DisposableEffect(activity) {
         onDispose {
             if (activity != null) {
-                if (currentFrameRateMatchingMode == com.nuvio.tv.data.local.FrameRateMatchingMode.START_STOP) {
+                if (currentFrameRateMatchingMode == com.nuvio.tv.data.local.FrameRateMatchingMode.START_STOP ||
+                    com.nuvio.tv.core.player.FrameRateUtils.switchedToOtherSize
+                ) {
                     com.nuvio.tv.core.player.PlayerExitSlot.shared.afterRelease {
                         com.nuvio.tv.core.player.FrameRateUtils.restoreOriginalDisplayModeAfterVideoRelease(activity)
                     }
@@ -851,6 +867,7 @@ fun PlayerScreen(
             containerFocusRequester.requestFocus()
         }
     }
+    LaunchedEffect(Unit) { viewModel.controller.startAiSubtitles() }
     val prepareVisible by remember {
         derivedStateOf { SeekThumbnails.prepareUi.value !is SeekThumbnails.PrepareUi.Hidden }
     }
@@ -1882,25 +1899,29 @@ fun PlayerScreen(
                         modifier = Modifier.fillMaxSize()
                     )
                 } else {
+                    val pictureHostEpoch = viewModel.controller.pictureHostEpoch.value
                     viewModel.exoPlayer?.let { player ->
-                        ExoPlayerSurface(
-                            player = player,
-                            controller = viewModel.controller,
-                            isPlaying = uiState.isPlaying,
-                            isBuffering = uiState.isBuffering,
-                            aspectMode = uiState.aspectMode,
-                            tunnelingEnabled = uiState.tunnelingEnabled,
-                            tunneledSurfaceFill = uiState.tunneledSurfaceFill,
-                            useLibass = uiState.useLibass,
-                            libassRenderMode = uiState.libassRenderMode,
-                            letterboxMaskEnabled = !(transparentLetterbox && playerSurfaceIsFullscreen),
-                            subtitleStyle = uiState.effectiveSubtitleStyle,
-                            dimAssOnHdr = uiState.isEditingHdrSubtitleStyle,
-                            subtitleLiftPx = subtitleLiftPx,
-                            onBindSubtitleView = viewModel::bindExoSubtitleView,
-                            onSubtitleTextMetricsChanged = { subtitleTextMetrics = it },
-                            modifier = Modifier.fillMaxSize()
-                        )
+                        // Each player gets its own picture view, so a rebuilt player never plays into a view left off screen.
+                        key(player, pictureHostEpoch) {
+                            ExoPlayerSurface(
+                                player = player,
+                                controller = viewModel.controller,
+                                isPlaying = uiState.isPlaying,
+                                isBuffering = uiState.isBuffering,
+                                aspectMode = uiState.aspectMode,
+                                tunnelingEnabled = uiState.tunnelingEnabled,
+                                tunneledSurfaceFill = uiState.tunneledSurfaceFill,
+                                useLibass = uiState.useLibass,
+                                libassRenderMode = uiState.libassRenderMode,
+                                letterboxMaskEnabled = !(transparentLetterbox && playerSurfaceIsFullscreen),
+                                subtitleStyle = uiState.effectiveSubtitleStyle,
+                                dimAssOnHdr = uiState.isEditingHdrSubtitleStyle,
+                                subtitleLiftPx = subtitleLiftPx,
+                                onBindSubtitleView = viewModel::bindExoSubtitleView,
+                                onSubtitleTextMetricsChanged = { subtitleTextMetrics = it },
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
                     }
                 }
 
@@ -2103,11 +2124,18 @@ fun PlayerScreen(
             }
 
             if (uiState.playerStatsHudEnabled && uiState.playerStatsHudButtonAvailable && uiState.error == null) {
+                val hudBelowStrip = uiState.statsPanelCorner.isStrip && uiState.showPlaybackStatsOverlay
                 PlayerDebugStatsOverlay(
                     viewModel = viewModel,
                     modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(start = NuvioTheme.spacing.xl, top = NuvioTheme.spacing.xl)
+                        .then(
+                            if (uiState.statsPanelCorner.isStart) {
+                                Modifier.align(Alignment.TopEnd).padding(end = NuvioTheme.spacing.xl, top = NuvioTheme.spacing.xl)
+                            } else {
+                                Modifier.align(Alignment.TopStart).padding(start = NuvioTheme.spacing.xl, top = NuvioTheme.spacing.xl)
+                            }
+                        )
+                        .offset { IntOffset(0, if (hudBelowStrip) statsOverlayHeightPx else 0) }
                         .zIndex(2.75f)
                 )
             }
@@ -2143,13 +2171,79 @@ fun PlayerScreen(
                     uiState.showSourcesPanel || uiState.showEpisodesPanel || uiState.showChaptersPanel || uiState.showSpeedDialog ||
                     uiState.showStreamInfoOverlay || uiState.showSubtitleDelayOverlay || uiState.showSubtitleTimingDialog
                 )
+            val statsCorner = uiState.statsPanelCorner
+            val subtitlesShown = uiState.selectedSubtitleTrackIndex >= 0 || uiState.selectedAddonSubtitle != null
+            val statsBottomClearPx = if (statsCorner.isTop) {
+                0f
+            } else {
+                statsBottomClearance(
+                    controlsPx = if (uiState.showControls) {
+                        maxOf(
+                            with(LocalDensity.current) { controlsSkipAnchor.toPx() },
+                            statsTitleClearance(
+                                panelOnLeft = statsCorner.isOnLeft(LocalLayoutDirection.current == LayoutDirection.Rtl),
+                                // The title hides while a skip interval is up; its last place must not keep the panel lifted.
+                                title = controlsTitleBlock.takeIf { uiState.activeSkipInterval == null },
+                                gapPx = with(LocalDensity.current) { NuvioTheme.spacing.sm.toPx() }
+                            ),
+                            statsTitleClearance(
+                                panelOnLeft = statsCorner.isOnLeft(LocalLayoutDirection.current == LayoutDirection.Rtl),
+                                title = controlsButtonBlock,
+                                gapPx = with(LocalDensity.current) { NuvioTheme.spacing.sm.toPx() }
+                            )
+                        )
+                    } else {
+                        0f
+                    },
+                    besidePx = when {
+                        statsCorner.isStart && skipButtonActuallyVisible -> skipClearancePx
+                        !statsCorner.isStart && postPlayOverlayMode != null -> postPlayClearancePx
+                        else -> 0f
+                    },
+                    seekPx = maxOf(
+                        if (seekOverlayVisible) seekClearancePx else 0f,
+                        if (subtitlesShown) {
+                            statsSubtitleClearance(
+                                screenHeightPx = LocalView.current.rootView.height.toFloat(),
+                                verticalOffset = uiState.subtitleStyle.verticalOffset,
+                                textSizePx = subtitleTextMetrics?.textSizePx ?: 0f,
+                                innerPaddingPx = subtitleTextMetrics?.innerPaddingPx ?: 0f,
+                                gapPx = with(LocalDensity.current) { NuvioTheme.spacing.sm.toPx() }
+                            )
+                        } else {
+                            0f
+                        }
+                    )
+                )
+            }
+            val statsAboveControls = statsBottomClearPx > 0f
             PlaybackStatsOverlayHost(
                 viewModel = viewModel,
                 sampling = uiState.showPlaybackStatsOverlay,
                 visible = uiState.showPlaybackStatsOverlay && uiState.error == null && !v2UtilityVisible,
+                corner = statsCorner,
+                hideWhenOverflowing = statsAboveControls,
                 modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(top = NuvioTheme.spacing.sm, end = NuvioTheme.spacing.lg)
+                    .align(
+                        when (statsCorner) {
+                            StatsPanelCorner.TOP_END -> Alignment.TopEnd
+                            StatsPanelCorner.TOP_START -> Alignment.TopStart
+                            StatsPanelCorner.BOTTOM_END -> Alignment.BottomEnd
+                            StatsPanelCorner.BOTTOM_START -> Alignment.BottomStart
+                            StatsPanelCorner.ACROSS_TOP -> Alignment.TopCenter
+                        }
+                    )
+                    .then(if (statsCorner.isStrip) Modifier.fillMaxWidth() else Modifier)
+                    .padding(
+                        top = NuvioTheme.spacing.sm,
+                        bottom = when {
+                            statsCorner.isTop -> 0.dp
+                            statsAboveControls -> with(LocalDensity.current) { statsBottomClearPx.toDp() }
+                            else -> NuvioTheme.spacing.sm
+                        },
+                        start = if (statsCorner.isStart || statsCorner.isStrip) NuvioTheme.spacing.lg else 0.dp,
+                        end = if (statsCorner.isStart) 0.dp else NuvioTheme.spacing.lg
+                    )
                     .onSizeChanged { statsOverlayHeightPx = it.height }
                     .zIndex(2.7f)
             )
@@ -2208,6 +2302,7 @@ fun PlayerScreen(
                     recordingMarks = uiState.reportPanelRecordingMarks,
                     check = uiState.reportPanelCheck,
                     onTryOtherSource = { viewModel.onEvent(PlayerEvent.OnErrorOtherSources) },
+                    onOpenVideoSettings = exitToVideoSettings,
                     onRecord = if (uiState.reportPanelStarted && !uiState.isLive && !recordingStatus.active) {
                         ({ viewModel.onEvent(PlayerEvent.OnStartReportRecording) })
                     } else {
@@ -2230,9 +2325,13 @@ fun PlayerScreen(
                         .align(Alignment.TopEnd)
                         .padding(
                             top = with(LocalDensity.current) {
-                                val belowStats = NuvioTheme.spacing.lg + (if (statsOverlayShown) statsOverlayHeightPx else 0).toDp()
+                                val statsAbove = statsOverlayShown &&
+                                    (uiState.statsPanelCorner == StatsPanelCorner.TOP_END || uiState.statsPanelCorner.isStrip)
+                                val belowStats = NuvioTheme.spacing.lg + (if (statsAbove) statsOverlayHeightPx else 0).toDp()
                                 val belowClock = if (clockOverlayHeightPx > 0) {
-                                    NuvioTheme.spacing.xl + clockOverlayHeightPx.toDp() + NuvioTheme.spacing.sm
+                                    val clockBelowStrip = statsOverlayShown && uiState.statsPanelCorner.isStrip
+                                    NuvioTheme.spacing.xl + clockOverlayHeightPx.toDp() + NuvioTheme.spacing.sm +
+                                        (if (clockBelowStrip) statsOverlayHeightPx else 0).toDp()
                                 } else {
                                     0.dp
                                 }
@@ -2388,6 +2487,7 @@ fun PlayerScreen(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(end = 28.dp, top = NuvioTheme.spacing.xl)
+                    .offset { IntOffset(0, if (statsCorner.isStrip && statsOverlayShown) statsOverlayHeightPx else 0) }
                     .onSizeChanged { clockOverlayHeightPx = it.height }
                     .zIndex(2.15f)
             ) {
@@ -2424,6 +2524,8 @@ fun PlayerScreen(
                         else -> null
                     },
                     onSkipAnchorChanged = { controlsSkipAnchor = it },
+                    onTitleBlockChanged = { controlsTitleBlock = it },
+                    onButtonBlockChanged = { controlsButtonBlock = it },
                     subtitleReportingActive = playerControlsVisible,
                     onSubtitleClearanceChanged = {
                         if (latestPlayerControlsVisible) subtitleControlsClearancePx = it
@@ -2815,6 +2917,7 @@ fun PlayerScreen(
                 isLoadingAddons = uiState.isLoadingAddonSubtitles,
                 useLibass = uiState.useLibass,
                 isUsingMpv = uiState.internalPlayerEngine == InternalPlayerEngine.MVP_PLAYER,
+                aiSubtitles = uiState.aiSubtitles,
                 onInternalTrackSelected = { viewModel.onEvent(PlayerEvent.OnSelectSubtitleTrack(it)) },
                 onAddonSubtitleSelected = { viewModel.onEvent(PlayerEvent.OnSelectAddonSubtitle(it)) },
                 onDisableSubtitles = { viewModel.onEvent(PlayerEvent.OnDisableSubtitles) },
@@ -3391,13 +3494,13 @@ internal fun PlayerView.applySubtitleStyleIfNeeded(
             val extraPadding = (height * (subtitleStyle.verticalOffset / 400f)).toInt().coerceAtLeast(0)
             setPadding(paddingLeft, paddingTop, paddingRight, extraPadding)
             val availableHeight = height - extraPadding
-            setBottomPaddingFraction(
-                if (liftPx > 0f && availableHeight > 0) {
-                    maxOf(bottomPaddingFraction, (liftPx - extraPadding) / availableHeight).coerceIn(0f, 0.5f)
-                } else {
-                    bottomPaddingFraction
-                }
-            )
+            val fraction = if (liftPx > 0f && availableHeight > 0) {
+                maxOf(bottomPaddingFraction, (liftPx - extraPadding) / availableHeight).coerceIn(0f, 0.5f)
+            } else {
+                bottomPaddingFraction
+            }
+            setTag(R.id.subtitle_view_bottom_fraction_tag, fraction)
+            setBottomPaddingFraction(fraction)
         }
         if (height > 0) {
             applyPosition()
@@ -3583,7 +3686,9 @@ private fun PlayerControlsOverlay(
     skipButtonVisible: Boolean = false,
     subtitleReportingActive: Boolean = true,
     onSubtitleClearanceChanged: (Float) -> Unit = {},
-    onSubtitleTitleBoundsChanged: (Float, Float, Float, Boolean) -> Unit = { _, _, _, _ -> }
+    onSubtitleTitleBoundsChanged: (Float, Float, Float, Boolean) -> Unit = { _, _, _, _ -> },
+    onTitleBlockChanged: (ControlsTitleBlock?) -> Unit = {},
+    onButtonBlockChanged: (ControlsTitleBlock?) -> Unit = {}
 ) {
     val customIsV2 = LocalV2Appearance.current != null
     val clearanceDensity = LocalDensity.current
@@ -3640,7 +3745,8 @@ private fun PlayerControlsOverlay(
                 aspect = onToggleAspectRatio, engine = requestEngineSwitch, report = onReportPlaybackIssue,
                 more = onToggleMoreActions, external = onOpenInExternalPlayer, info = onShowStreamInfo,
                 stats = onTogglePlaybackStats, interaction = onResetHideTimer, hide = onHideControls,
-                party = { viewModel.onEvent(PlayerEvent.OnShowPartyPanel) }), reportCodeVisible)
+                party = { viewModel.onEvent(PlayerEvent.OnShowPartyPanel) }), reportCodeVisible,
+            onTitleBlockChanged = onTitleBlockChanged)
         return
     }
     if (LocalV2Appearance.current != null) {
@@ -3655,7 +3761,7 @@ private fun PlayerControlsOverlay(
                 more = onToggleMoreActions, external = onOpenInExternalPlayer, info = onShowStreamInfo,
                 stats = onTogglePlaybackStats, interaction = onResetHideTimer, hide = onHideControls,
                 discTitles = onShowDiscTitles
-            ), reportCodeVisible, playerBadges
+            ), reportCodeVisible, playerBadges, onTitleBlockChanged
         )
         return
     }
@@ -3784,7 +3890,7 @@ private fun PlayerControlsOverlay(
                 enter = fadeIn(animationSpec = tween(NuvioMotion.tokens.durations.fast)),
                 exit = fadeOut(animationSpec = tween(NuvioMotion.tokens.durations.fast))
             ) {
-                Column(modifier = Modifier.fillMaxWidth().hideUnderSeekThumbnails()) {
+                Column(modifier = Modifier.fillMaxWidth().hideUnderSeekThumbnails().reportControlsTitleBlock(onTitleBlockChanged)) {
                     val displayName = if (uiState.currentSeason != null && uiState.currentEpisode != null) {
                         uiState.contentName ?: uiState.title
                     } else {
@@ -3793,7 +3899,7 @@ private fun PlayerControlsOverlay(
 
                     val titleLogo = uiState.logo
                     var titleLogoFailed by remember(titleLogo) { mutableStateOf(false) }
-                    if (!titleLogo.isNullOrBlank() && !titleLogoFailed) {
+                    if (!titleLogo.isNullOrBlank() && !titleLogoFailed && !com.nuvio.tv.ui.components.titlesAsText()) {
                         AsyncImage(
                             model = ImageRequest.Builder(LocalContext.current)
                                 .data(titleLogo)
@@ -3811,7 +3917,7 @@ private fun PlayerControlsOverlay(
                         Text(
                             text = displayName,
                             modifier = Modifier.reportHorizontalEdges("name", titleEdges),
-                            style = MaterialTheme.typography.headlineMedium,
+                            style = com.nuvio.tv.ui.components.titleStyle(MaterialTheme.typography.headlineMedium),
                             color = Color.White,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -3841,6 +3947,7 @@ private fun PlayerControlsOverlay(
 
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     Row(
+                        modifier = Modifier.reportControlsSideBlock(onButtonBlockChanged),
                         horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -4797,11 +4904,7 @@ private fun TrackInfo.remoteLabel(): String = buildString {
 @Composable
 private fun RemoteButtonBannerPill(text: String) {
     Box(
-        modifier = Modifier
-            .background(
-                color = Color.Black.copy(alpha = 0.85f),
-                shape = RoundedCornerShape(NuvioTheme.spacing.xl)
-            )
+        modifier = with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.plainOr(RoundedCornerShape(NuvioTheme.spacing.xl), Color.Black.copy(alpha = 0.85f)) }
             .padding(horizontal = 20.dp, vertical = NuvioTheme.spacing.md)
     ) {
         Text(
@@ -4821,11 +4924,7 @@ private fun AspectRatioIndicator(text: String) {
 
     // Floating pill indicator for aspect ratio changes
     Row(
-        modifier = Modifier
-            .background(
-                color = Color.Black.copy(alpha = 0.85f),
-                shape = RoundedCornerShape(NuvioTheme.spacing.xl)
-            )
+        modifier = with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.plainOr(RoundedCornerShape(NuvioTheme.spacing.xl), Color.Black.copy(alpha = 0.85f)) }
             .padding(horizontal = 20.dp, vertical = NuvioTheme.spacing.md),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
@@ -4865,11 +4964,7 @@ private fun AspectRatioIndicator(text: String) {
 @Composable
 private fun StreamSourceIndicator(text: String) {
     Row(
-        modifier = Modifier
-            .background(
-                color = Color.Black.copy(alpha = 0.82f),
-                shape = RoundedCornerShape(20.dp)
-            )
+        modifier = with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.plainOr(RoundedCornerShape(20.dp), Color.Black.copy(alpha = 0.82f)) }
             .padding(horizontal = 14.dp, vertical = NuvioTheme.spacing.sm),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -4891,7 +4986,7 @@ private fun PlayerEngineSwitchIndicator(
     Column(
         modifier = Modifier
             .clip(RoundedCornerShape(20.dp))
-            .background(Color.Black.copy(alpha = 0.86f))
+            .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.plainOr(RoundedCornerShape(20.dp), Color.Black.copy(alpha = 0.86f)) })
             .padding(horizontal = 22.dp, vertical = NuvioTheme.spacing.lg),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -5130,7 +5225,7 @@ private fun LoadingIssueReportAction(
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(NuvioTheme.radii.lg))
-            .background(Color.Black.copy(alpha = 0.72f))
+            .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.plainOr(RoundedCornerShape(NuvioTheme.radii.lg), Color.Black.copy(alpha = 0.72f)) })
             .padding(horizontal = NuvioTheme.spacing.lg, vertical = NuvioTheme.spacing.md),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)
@@ -5449,7 +5544,7 @@ private fun SpeedSelectionDialog(
                 .playerControlsBrightness(brightness)
                 .width(300.dp)
                 .clip(RoundedCornerShape(NuvioTheme.radii.xxl))
-                .background(Color.Black.copy(alpha = 0.85f))
+                .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.panelOr(RoundedCornerShape(NuvioTheme.radii.xxl)) { background(Color.Black.copy(alpha = 0.85f)) } })
         ) {
             Column(
                 modifier = Modifier.padding(NuvioTheme.spacing.xl)
@@ -5559,7 +5654,7 @@ private fun MoreActionsDialog(
             modifier = Modifier
                 .width(360.dp)
                 .clip(RoundedCornerShape(NuvioTheme.radii.xxl))
-                .background(Color.Black.copy(alpha = 0.85f))
+                .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.panelOr(RoundedCornerShape(NuvioTheme.radii.xxl)) { background(Color.Black.copy(alpha = 0.85f)) } })
         ) {
             Column(
                 modifier = Modifier.padding(NuvioTheme.spacing.xl),
@@ -5643,6 +5738,8 @@ private fun PlaybackStatsOverlayHost(
     viewModel: PlayerViewModel,
     sampling: Boolean,
     visible: Boolean,
+    corner: StatsPanelCorner,
+    hideWhenOverflowing: Boolean,
     modifier: Modifier
 ) {
     var playbackStatsSample by remember { mutableStateOf<PlaybackStatsSample?>(null) }
@@ -5685,6 +5782,8 @@ private fun PlaybackStatsOverlayHost(
         visible = visible,
         sample = playbackStatsSample,
         compact = false,
+        corner = corner,
+        hideWhenOverflowing = hideWhenOverflowing,
         modifier = modifier
     )
 }

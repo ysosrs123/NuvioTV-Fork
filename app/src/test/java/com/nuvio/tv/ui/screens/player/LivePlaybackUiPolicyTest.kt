@@ -8,6 +8,20 @@ import org.junit.Test
 class LivePlaybackUiPolicyTest {
 
     @Test
+    fun `live now when shown live or latched earlier`() {
+        assertTrue(LivePlaybackUiPolicy.liveNow(shownLive = true, latchedLive = false))
+        assertTrue(LivePlaybackUiPolicy.liveNow(shownLive = false, latchedLive = true))
+        assertFalse(LivePlaybackUiPolicy.liveNow(shownLive = false, latchedLive = false))
+    }
+
+    @Test
+    fun `skip silence stays off for live streams`() {
+        assertTrue(LivePlaybackUiPolicy.skipSilenceAllowed(settingOn = true, isLive = false))
+        assertFalse(LivePlaybackUiPolicy.skipSilenceAllowed(settingOn = true, isLive = true))
+        assertFalse(LivePlaybackUiPolicy.skipSilenceAllowed(settingOn = false, isLive = false))
+    }
+
+    @Test
     fun `vod hls is not live without player flag or channel type`() {
         assertFalse(
             LivePlaybackUiPolicy.isLivePlayback(

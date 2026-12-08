@@ -311,6 +311,7 @@ internal fun PlayerRuntimeController.withStreamSidecarSubtitles(addonSubtitles: 
 internal fun PlayerRuntimeController.filterToVisibleAddonSubtitles(
     subtitles: List<Subtitle>
 ): List<Subtitle> {
+    rememberAiEnglishSources(subtitles)
     val style = _uiState.value.subtitleStyle
     if (!style.filtersToPreferredLanguages) return subtitles
 
@@ -444,6 +445,7 @@ internal fun PlayerRuntimeController.observeSubtitleSettings() {
                     pauseOverlayEnabled = settings.pauseOverlayEnabled,
                     osdClockEnabled = settings.osdClockEnabled,
                     controlsHideMs = PlayerControlsHide.delayMs(settings.controlsHideSeconds),
+                    statsPanelCorner = settings.statsPanelCorner,
                     skipBarEnabled = settings.skipBarEnabled,
                     nightModeLastOn = settings.nightModeLastOn,
                     internalPlayerEngine = resolvedInternalPlayerEngine,
@@ -516,14 +518,8 @@ internal fun PlayerRuntimeController.observeSubtitleSettings() {
             stillWatchingEnabledSetting = settings.stillWatchingEnabled
             stillWatchingEpisodeThresholdSetting = settings.stillWatchingEpisodeThreshold
 
-            // VOD cache config is gated by the "Custom Playback Buffers" master.
-            // When the master is off the cache is disabled at player build time, so
-            // don't push live size updates to it here either (keeps the factory from
-            // carrying cache config the master has turned off).
-            if (settings.bufferEngineEnabled) {
-                mediaSourceFactory.vodCacheSizeMode = settings.vodCacheSizeMode
-                mediaSourceFactory.vodCacheSizeMb = settings.vodCacheSizeMb
-            }
+            mediaSourceFactory.vodCacheSizeMode = settings.vodCacheSizeMode
+            mediaSourceFactory.vodCacheSizeMb = settings.vodCacheSizeMb
 
             val previousMpvHardwareDecodeMode = mpvHardwareDecodeModeSetting
             mpvHardwareDecodeModeSetting = settings.mpvHardwareDecodeMode
@@ -1108,6 +1104,10 @@ internal fun PlayerRuntimeController.scheduleStartupWatchdog() {
                 decoderOpenedSinceLastCheck = decoderOpenedSinceLastCheck,
                 torrentProgressRose = torrentProgressRose,
                 torrentBytesSinceLastCheck = torrentBytesSinceLastCheck,
+                torrentCutoffMs = StartupWatchdogDecision.torrentFeedCutoffMs(
+                    (_loadControl as? com.nuvio.tv.core.player.StartCushionControl)?.startCushion?.userStartMs
+                ),
+                playerLoading = livePlayer.isLoading,
             )
             lastPositionMs = positionMs
             when (step) {
@@ -1157,13 +1157,21 @@ internal fun PlayerRuntimeController.scheduleStartupWatchdog() {
                 }
                 StartupWatchdogDecision.Step.RestartVideo -> {
                     videoRestarted = true
+                    val host = PictureHost.read(exoPlayerView, livePlayer)
+                    val hostLine = PictureHost.line(host, System.identityHashCode(livePlayer))
+                    val rebuildHost = !isInBackground && PictureHost.needsRebuild(host)
                     Log.w(
                         PlayerRuntimeController.TAG,
                         "STARTUP_WATCHDOG: playing without a picture ${elapsedMs}ms after starting_stream " +
-                            "(pos=$positionMs bufferedAheadMs=$bufferedAheadMs); seeking in place to restart the video"
+                            "(pos=$positionMs bufferedAheadMs=$bufferedAheadMs $hostLine); " +
+                            if (rebuildHost) "building a fresh picture view" else "seeking in place to restart the video"
+                    )
+                    com.nuvio.tv.core.report.PlaybackRecorder.event(
+                        com.nuvio.tv.core.report.RecorderEvent.STALL,
+                        "$hostLine action=${if (rebuildHost) "rebuild_view" else "seek"}"
                     )
                     com.nuvio.tv.core.util.TtffTrace.mark("startup_watchdog_video_restart")
-                    livePlayer.seekTo(positionMs)
+                    if (rebuildHost) pictureHostEpoch.value++ else livePlayer.seekTo(positionMs)
                     continue
                 }
                 is StartupWatchdogDecision.Step.Fire -> Unit
@@ -1176,6 +1184,11 @@ internal fun PlayerRuntimeController.scheduleStartupWatchdog() {
                 else -> livePlayer.playbackState.toString()
             }
             val fireReason = (step as StartupWatchdogDecision.Step.Fire).reason
+            com.nuvio.tv.core.report.PlaybackRecorder.event(
+                com.nuvio.tv.core.report.RecorderEvent.STALL,
+                PictureHost.line(PictureHost.read(exoPlayerView, livePlayer), System.identityHashCode(livePlayer)) +
+                    " action=fire"
+            )
             if (fireReason == "video_never_decoded" && isExoPlayerActiveForFormatFallback && !isInBackground) {
                 Log.w(
                     PlayerRuntimeController.TAG,

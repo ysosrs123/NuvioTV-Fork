@@ -19,6 +19,8 @@ internal class SharedResource<T : Any>(
 
     val isLoaded: Boolean get() = instance != null
 
+    val inUse: Boolean get() = synchronized(stateLock) { users > 0 }
+
     /** Serializes construction without holding the short-lived reference-count lock. */
     fun acquire(create: () -> T): T = synchronized(loadLock) acquisition@ {
         synchronized(stateLock) state@ {
@@ -52,6 +54,21 @@ internal class SharedResource<T : Any>(
         val idleGeneration = ++generation
         pendingClose?.cancel(false)
         pendingClose = scheduler.schedule({ closeIfUnused(idleGeneration) }, keepAliveMs, TimeUnit.MILLISECONDS)
+    }
+
+    /** Closes the resource now when nobody holds it; false when someone does or nothing is loaded. */
+    fun closeNowIfUnused(): Boolean = synchronized(loadLock) {
+        val resource = synchronized(stateLock) state@ {
+            if (users != 0) return@state null
+            instance.also {
+                instance = null
+                generation++
+                pendingClose?.cancel(false)
+                pendingClose = null
+            }
+        } ?: return@synchronized false
+        dispose(resource)
+        true
     }
 
     private fun closeIfUnused(idleGeneration: Long) = synchronized(loadLock) {
