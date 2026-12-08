@@ -90,12 +90,20 @@ internal fun PlaybackSubtitlesSection(
     )
     autoSyncSettingsItems(enabled = enabled) // AutoSync hook
     audioSyncSettingsItems(enabled = enabled)
+    aiSubtitleSettingsItems(enabled = enabled)
 
     SettingsToggleRow(
         title = stringResource(R.string.sub_use_forced_subtitles),
         subtitle = stringResource(R.string.sub_use_forced_subtitles_desc),
         checked = style.useForcedSubtitles,
         onToggle = { onUpdate { setUseForcedSubtitles(!style.useForcedSubtitles) } },
+        enabled = enabled
+    )
+    SettingsToggleRow(
+        title = stringResource(R.string.sub_prefer_sdh),
+        subtitle = stringResource(R.string.sub_prefer_sdh_desc),
+        checked = style.preferSdhSubtitles,
+        onToggle = { onUpdate { setPreferSdhSubtitles(!style.preferSdhSubtitles) } },
         enabled = enabled
     )
     SettingsToggleRow(
@@ -127,10 +135,10 @@ internal fun PlaybackSubtitlesSection(
     )
     SettingsToggleRow(
         title = stringResource(R.string.sub_strip_sdh),
-        subtitle = stringResource(R.string.sub_strip_sdh_desc),
+        subtitle = stringResource(if (style.preferSdhSubtitles) R.string.sub_strip_sdh_ignored_by_prefer_sdh else R.string.sub_strip_sdh_desc),
         checked = style.stripSdh,
         onToggle = { onUpdate { setSubtitleStripSdh(!style.stripSdh) } },
-        enabled = enabled
+        enabled = enabled && !style.preferSdhSubtitles
     )
 
     SettingsSectionLabel(text = stringResource(R.string.sub_style_label))

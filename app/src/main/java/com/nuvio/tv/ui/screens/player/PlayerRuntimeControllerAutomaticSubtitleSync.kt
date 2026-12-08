@@ -48,7 +48,7 @@ private fun PlayerRuntimeController.showAutoSyncToast(
     duration: Int = Toast.LENGTH_SHORT,
 ) {
     autoSyncToastHandler.post {
-        Toast.makeText(context, message, duration).show()
+        com.nuvio.tv.ui.components.ArcNotice.makeText(context, message, duration).show()
     }
 }
 /**

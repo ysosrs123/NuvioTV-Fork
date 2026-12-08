@@ -110,11 +110,13 @@ internal fun SubtitleTimingDialog(
             .fillMaxWidth(if (stage == SyncStage.PICK_LINE) 0.94f else 0.6f)
             .clip(RoundedCornerShape(NuvioTheme.spacing.xl))
             .background(
-                if (stage == SyncStage.PICK_LINE) {
-                    Color(0x2E090909)
-                } else {
-                    Color(0x47090909)
-                }
+                com.nuvio.tv.ui.v2.components.ObsidianGlass.plainColor(
+                    if (stage == SyncStage.PICK_LINE) {
+                        Color(0x2E090909)
+                    } else {
+                        Color(0x47090909)
+                    }
+                )
             )
             .padding(
                 horizontal = if (stage == SyncStage.PICK_LINE) 26.dp else 34.dp,

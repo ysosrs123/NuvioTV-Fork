@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_subs_badge">AI</string>
+    <string name="ai_subs_translate_into">Translate into %1$s</string>
+    <string name="ai_subs_from_service">From English · %1$s</string>
+    <string name="ai_subs_from_service_rougher">From English · %1$s · rougher</string>
+    <string name="ai_subs_add_key">From English · add an AI key in Settings</string>
+    <string name="ai_subs_translated">Translated by AI</string>
+    <string name="ai_subs_translated_progress">Translated by AI · %1$d%%</string>
+    <string name="ai_subs_translated_stopped">Translated by AI · stopped</string>
+
+    <string name="ai_subs_consent_title">Translate subtitles with AI?</string>
+    <string name="ai_subs_consent_body">The text of the English subtitle, the title and its cast names go to %1$s using your key. No sound is sent, and nothing about you. %1$s handles it under its own terms. AI translations can be wrong.</string>
+    <string name="ai_subs_consent_body_gemini">The text of the English subtitle, the title and its cast names go to Google Gemini using your key. No sound is sent, and nothing about you. Google handles it under its own terms; on a free key it may use it to improve its products. AI translations can be wrong.</string>
+    <string name="ai_subs_consent_rougher">Groq\'s models translate less accurately than the others. A Gemini key is free and gives better results.</string>
+    <string name="ai_subs_turn_on">Turn on</string>
+    <string name="ai_subs_not_now">Not now</string>
+
+    <string name="ai_subs_second">Second subtitle</string>
+    <string name="ai_subs_second_above">Shown above the first</string>
+    <string name="ai_subs_second_top">Shown at the top</string>
+    <string name="ai_subs_second_off">Off</string>
+    <string name="ai_subs_second_original">%1$s (original)</string>
+    <string name="ai_subs_second_ai_value">%1$s · AI</string>
+
+    <string name="ai_subs_main_subtitle">Main subtitle</string>
+    <string name="ai_subs_style_size">Size</string>
+    <string name="ai_subs_style_text_color">Text color</string>
+    <string name="ai_subs_style_position">Position</string>
+    <string name="ai_subs_style_font">Font</string>
+    <string name="ai_subs_style_background">Background</string>
+    <string name="ai_subs_style_outline">Outline</string>
+    <string name="ai_subs_style_shadow">Shadow</string>
+    <string name="ai_subs_style_above_main">Above main</string>
+    <string name="ai_subs_style_top">Top of screen</string>
+    <string name="ai_subs_style_same">Same as main</string>
+    <string name="ai_subs_style_on">On</string>
+    <string name="ai_subs_style_off">Off</string>
+    <string name="ai_subs_color_soft_yellow">Soft yellow</string>
+    <string name="ai_subs_color_white">White</string>
+    <string name="ai_subs_color_yellow">Yellow</string>
+    <string name="ai_subs_color_cyan">Cyan</string>
+    <string name="ai_subs_color_green">Green</string>
+    <string name="ai_subs_color_grey">Light grey</string>
+    <string name="ai_subs_bg_none">None</string>
+    <string name="ai_subs_bg_black">Black</string>
+    <string name="ai_subs_bg_half">Half black</string>
+
+    <string name="ai_subs_no_english">No English subtitle to translate from</string>
+    <string name="ai_subs_needs_key">Add an AI key first: Settings, Playback, AI keys</string>
+    <string name="ai_subs_second_failed">Could not load that subtitle</string>
+    <string name="ai_subs_stop_bad_key">AI translation stopped: the service refused the key</string>
+    <string name="ai_subs_stop_allowance">AI translation stopped: the key\'s free allowance or credit is used up</string>
+    <string name="ai_subs_stop_daily_limit">AI translation paused: this profile reached its daily limit of %1$s. Change it in Settings, Playback, AI daily limit.</string>
+    <string name="ai_subs_auto_notice">Translating into %1$s with AI (%2$s)</string>
+    <string name="ai_subs_stop_models">AI translation stopped: the service refused its models</string>
+    <string name="ai_subs_stop_rejected">AI translation stopped: the service refused the request</string>
+    <string name="ai_subs_stop_failing">AI translation stopped: the service kept giving answers Arc could not use</string>
+    <string name="ai_subs_stop_busy">AI translation stopped: the service stayed busy or out of reach</string>
+
+    <string name="ai_subs_keys_title">AI keys</string>
+    <string name="ai_subs_keys_sub">Your own key for AI subtitle translation and Scout: Gemini, OpenAI, Claude or Groq. Added with your phone and kept encrypted on this TV.</string>
+    <string name="ai_subs_quality_title">Higher-quality translations</string>
+    <string name="ai_subs_quality_sub">OpenAI uses GPT-6.1 Terra and Claude stays on Sonnet. Slower and costs more. Gemini and Groq are not affected.</string>
+    <string name="ai_subs_limit_title">AI daily limit</string>
+    <string name="ai_subs_limit_sub">The most AI translation may cost on this profile each day, worked out from the lines sent. About %1$s used today. Translation pauses at the limit.</string>
+    <string name="ai_subs_limit_search">The most AI translation may cost on this profile each day. Translation pauses at the limit.</string>
+    <string name="ai_subs_limit_value">%1$s a day</string>
+    <string name="ai_subs_limit_none">No limit</string>
+</resources>

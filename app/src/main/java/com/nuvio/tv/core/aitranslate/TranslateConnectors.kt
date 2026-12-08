@@ -1,0 +1,256 @@
+package com.nuvio.tv.core.aitranslate
+
+import com.nuvio.tv.core.scout.ask.AskConfig
+import com.nuvio.tv.core.scout.ask.AskFormat
+import com.nuvio.tv.core.scout.ask.AskHttpRequest
+import com.nuvio.tv.core.scout.ask.AskHttpResponse
+import com.nuvio.tv.core.scout.ask.AskProvider
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.addJsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
+import kotlinx.serialization.json.putJsonObject
+
+/** The translation model for each service, best value first. The rest are tried when one is refused or busy. */
+object TranslateModels {
+    fun chain(config: AskConfig, higherQuality: Boolean = false): List<String> = when (config.provider) {
+        AskProvider.GEMINI -> listOf("gemini-3.1-flash-lite", "gemini-3.5-flash-lite")
+        AskProvider.CHATGPT -> if (higherQuality) listOf("gpt-6.1-terra", "gpt-6-luna") else listOf("gpt-6-luna")
+        AskProvider.CLAUDE -> if (higherQuality) listOf("claude-sonnet-5-5") else listOf("claude-sonnet-5-5", "claude-haiku-5-5")
+        AskProvider.GROQ -> listOf("openai/gpt-oss-120b")
+        AskProvider.OTHER -> listOfNotNull(config.model.trim().takeIf { it.isNotEmpty() })
+    }
+
+    /**
+     * Rough cost of one subtitle line in millionths of a US dollar, from each model's cost for a two-hour film
+     * (about 1,200 lines, context and instructions included). Unknown models count high. A free Gemini key
+     * costs nothing but is counted at the paid price, so the limit errs on the safe side.
+     */
+    fun microUsdPerLine(model: String): Int {
+        val name = model.substringAfterLast('/').lowercase()
+        return when {
+            name.startsWith("gpt-6-luna") -> 9
+            name.startsWith("gpt-6.1-terra") -> 68
+            name.startsWith("claude-sonnet") -> 217
+            name.startsWith("claude-haiku") -> 24
+            name.startsWith("gemini-3.1-flash-lite") -> 24
+            name.startsWith("gemini") -> 40
+            name.startsWith("gpt-oss") -> 16
+            else -> 250
+        }
+    }
+
+    /** Price per token in millionths of a US dollar (input, output), the same as US$ per million tokens. */
+    fun microUsdPerToken(model: String): Pair<Double, Double> {
+        val name = model.substringAfterLast('/').lowercase()
+        return when {
+            name.startsWith("gpt-6-luna") -> 0.10 to 0.50
+            name.startsWith("gpt-6.1-terra") -> 1.0 to 5.0
+            name.startsWith("claude-sonnet") -> 2.0 to 10.0
+            name.startsWith("claude-haiku") -> 0.10 to 0.50
+            name.startsWith("gemini-3.1-flash-lite") -> 0.25 to 1.50
+            name.startsWith("gemini") -> 0.30 to 2.50
+            name.startsWith("gpt-oss-120b") -> 0.33 to 0.71
+            else -> 2.0 to 10.0
+        }
+    }
+
+    /** What a reply cost from the token counts it reports. */
+    fun costMicroUsd(model: String, usage: TranslateUsage): Long {
+        val (input, output) = microUsdPerToken(model)
+        return Math.round(usage.inputTokens * input + usage.outputTokens * output)
+    }
+
+    /** Groq's models translate clearly worse than the others. */
+    fun isRougher(provider: AskProvider): Boolean = provider == AskProvider.GROQ
+}
+
+sealed interface TranslateReply {
+    data class Lines(val lines: List<String>) : TranslateReply
+    /** Per-minute limits: wait and go on. */
+    data class Busy(val retryAfterMs: Long?) : TranslateReply
+    /** The day's allowance or the credit is used up: stop until tomorrow or until the viewer adds credit. */
+    data object OutOfAllowance : TranslateReply
+    data object BadKey : TranslateReply
+    data object ModelRefused : TranslateReply
+    data object Declined : TranslateReply
+    /** The reply did not hold exactly the lines asked for. */
+    data object BadAnswer : TranslateReply
+    /** A refusal the code does not know, such as a custom service that rejects the request's shape. */
+    data object Rejected : TranslateReply
+    data object Network : TranslateReply
+}
+
+data class TranslateUsage(val inputTokens: Long, val outputTokens: Long)
+
+/** [billed] is false when the service turned the request away before doing any work. */
+data class TranslateResult(val reply: TranslateReply, val usage: TranslateUsage?, val billed: Boolean)
+
+internal object TranslateConnectors {
+    private val json = Json { ignoreUnknownKeys = true; isLenient = true }
+    private const val CLAUDE_API_VERSION = "2023-06-01"
+    private const val MAX_OUTPUT_TOKENS = 16_000
+
+    fun request(config: AskConfig, model: String, prompt: TranslatePrompt): AskHttpRequest {
+        val base = config.effectiveBase
+        return when (config.provider.format) {
+            AskFormat.OPENAI -> AskHttpRequest(
+                "$base/chat/completions",
+                mapOf("Authorization" to "Bearer ${config.key}", "Content-Type" to "application/json"),
+                buildJsonObject {
+                    put("model", model)
+                    putJsonArray("messages") {
+                        addJsonObject { put("role", "system"); put("content", prompt.system) }
+                        addJsonObject { put("role", "user"); put("content", prompt.user) }
+                    }
+                    putJsonObject("response_format") { put("type", "json_object") }
+                    if (usesReasoningEffort(model)) put("reasoning_effort", "low") else put("temperature", 0.2)
+                }.toString()
+            )
+            // Claude 5.5 models refuse temperature and a prefilled answer.
+            AskFormat.CLAUDE -> AskHttpRequest(
+                "$base/messages",
+                mapOf("x-api-key" to config.key, "anthropic-version" to CLAUDE_API_VERSION, "Content-Type" to "application/json"),
+                buildJsonObject {
+                    put("model", model)
+                    put("max_tokens", MAX_OUTPUT_TOKENS)
+                    put("system", prompt.system)
+                    putJsonArray("messages") { addJsonObject { put("role", "user"); put("content", prompt.user) } }
+                }.toString()
+            )
+            AskFormat.GEMINI -> AskHttpRequest(
+                "$base/models/$model:generateContent",
+                mapOf("x-goog-api-key" to config.key, "Content-Type" to "application/json"),
+                buildJsonObject {
+                    putJsonObject("systemInstruction") { putJsonArray("parts") { addJsonObject { put("text", prompt.system) } } }
+                    putJsonArray("contents") {
+                        addJsonObject {
+                            put("role", "user")
+                            putJsonArray("parts") { addJsonObject { put("text", prompt.user) } }
+                        }
+                    }
+                    putJsonObject("generationConfig") {
+                        put("responseMimeType", "application/json")
+                        put("temperature", 0.2)
+                    }
+                }.toString()
+            )
+        }
+    }
+
+    private fun usesReasoningEffort(model: String): Boolean {
+        val name = model.substringAfterLast('/')
+        return name.startsWith("gpt-5") || name.startsWith("gpt-6") || name.startsWith("gpt-oss") || name.matches(Regex("o\\d.*"))
+    }
+
+    fun parse(config: AskConfig, response: AskHttpResponse, expected: Int): TranslateReply = parseResult(config, response, expected).reply
+
+    fun parseResult(config: AskConfig, response: AskHttpResponse, expected: Int): TranslateResult {
+        failure(response)?.let { return TranslateResult(it, usage = null, billed = false) }
+        val root = runCatching { json.parseToJsonElement(response.body).jsonObject }.getOrNull()
+            ?: return TranslateResult(TranslateReply.BadAnswer, usage = null, billed = true)
+        return TranslateResult(parseReply(config, root, expected), usage(config, root), billed = true)
+    }
+
+    /** OpenAI, Claude and Gemini all report the tokens a reply used; thinking tokens are billed as output. */
+    private fun usage(config: AskConfig, root: JsonObject): TranslateUsage? {
+        fun JsonObject.long(name: String): Long? = (this[name] as? JsonPrimitive)?.contentOrNull?.toLongOrNull()
+        return when (config.provider.format) {
+            AskFormat.OPENAI -> (root["usage"] as? JsonObject)?.let { u ->
+                val input = u.long("prompt_tokens") ?: return null
+                TranslateUsage(input, u.long("completion_tokens") ?: 0L)
+            }
+            AskFormat.CLAUDE -> (root["usage"] as? JsonObject)?.let { u ->
+                val input = u.long("input_tokens") ?: return null
+                TranslateUsage(input + (u.long("cache_creation_input_tokens") ?: 0L) + (u.long("cache_read_input_tokens") ?: 0L), u.long("output_tokens") ?: 0L)
+            }
+            AskFormat.GEMINI -> (root["usageMetadata"] as? JsonObject)?.let { u ->
+                val input = u.long("promptTokenCount") ?: return null
+                TranslateUsage(input, (u.long("candidatesTokenCount") ?: 0L) + (u.long("thoughtsTokenCount") ?: 0L))
+            }
+        }
+    }
+
+    private fun parseReply(config: AskConfig, root: JsonObject, expected: Int): TranslateReply {
+        val text = when (config.provider.format) {
+            AskFormat.OPENAI -> {
+                val choice = (root["choices"] as? JsonArray)?.firstOrNull() as? JsonObject ?: return TranslateReply.BadAnswer
+                val message = choice["message"] as? JsonObject
+                if (choice.string("finish_reason") == "content_filter" || message?.string("refusal") != null) return TranslateReply.Declined
+                message?.string("content")
+            }
+            AskFormat.CLAUDE -> {
+                if (root.string("stop_reason") == "refusal") return TranslateReply.Declined
+                (root["content"] as? JsonArray).orEmpty().filterIsInstance<JsonObject>()
+                    .filter { it.string("type") == "text" }.joinToString("") { it.string("text").orEmpty() }
+            }
+            AskFormat.GEMINI -> {
+                if ((root["promptFeedback"] as? JsonObject)?.string("blockReason") != null) return TranslateReply.Declined
+                val candidate = (root["candidates"] as? JsonArray)?.firstOrNull() as? JsonObject ?: return TranslateReply.BadAnswer
+                val finish = candidate.string("finishReason")
+                if (finish == "SAFETY" || finish == "PROHIBITED_CONTENT" || finish == "BLOCKLIST") return TranslateReply.Declined
+                ((candidate["content"] as? JsonObject)?.get("parts") as? JsonArray).orEmpty().filterIsInstance<JsonObject>()
+                    .filterNot { it.string("thought") == "true" }.joinToString("") { it.string("text").orEmpty() }
+            }
+        }
+        val lines = parseLines(text.orEmpty()) ?: return TranslateReply.BadAnswer
+        return if (lines.size == expected) TranslateReply.Lines(lines) else TranslateReply.BadAnswer
+    }
+
+    /** Models wrap the JSON in fences or thinking text; Claude numbers the lines it returns. */
+    fun parseLines(text: String): List<String>? {
+        val cleaned = text.replace(Regex("(?s)<think>.*?</think>"), "")
+        val start = cleaned.indexOf('{')
+        val end = cleaned.lastIndexOf('}')
+        if (start < 0 || end <= start) return null
+        val root = runCatching { json.parseToJsonElement(cleaned.substring(start, end + 1)).jsonObject }.getOrNull() ?: return null
+        val array = root["lines"] as? JsonArray ?: return null
+        return array.map { item ->
+            val value = (item as? JsonPrimitive)?.contentOrNull ?: item.toString()
+            value.replace(LINE_NUMBER, "").trim()
+        }
+    }
+
+    private val LINE_NUMBER = Regex("^\\s*\\d+[.)]\\s+")
+
+    /**
+     * Gemini words its per-minute 429 with "quota" just like a daily cap, so only a per-day or credit
+     * message stops the run; every other 429 is waited out.
+     */
+    fun failure(response: AskHttpResponse): TranslateReply? {
+        if (response.code in 200..299) return null
+        val body = response.body.lowercase()
+        return when {
+            response.code == 402 || "insufficient_quota" in body || "credit balance" in body || "billing" in body -> TranslateReply.OutOfAllowance
+            response.code == 429 && ("perday" in body || "per day" in body || "per_day" in body || "requests per day" in body) -> TranslateReply.OutOfAllowance
+            response.code == 429 -> TranslateReply.Busy(retryDelayMs(body))
+            response.code == 401 -> TranslateReply.BadKey
+            response.code == 400 && ("api key not valid" in body || "api_key_invalid" in body) -> TranslateReply.BadKey
+            response.code == 404 -> TranslateReply.ModelRefused
+            (response.code == 400 || response.code == 403) && modelRefused(body) -> TranslateReply.ModelRefused
+            response.code == 403 -> TranslateReply.BadKey
+            response.code == 408 || response.code >= 500 -> TranslateReply.Busy(null)
+            else -> TranslateReply.Rejected
+        }
+    }
+
+    private val MODEL_REFUSALS = listOf(
+        "not found", "does not exist", "decommissioned", "deprecated", "no longer", "not supported",
+        "does not have access", "do not have access", "not available", "model_not_found", "not allowed to use"
+    )
+
+    private fun modelRefused(body: String): Boolean = "model" in body && "api key" !in body && MODEL_REFUSALS.any { it in body }
+
+    private val RETRY_DELAY = Regex(""""retrydelay"\s*:\s*"([0-9]+(?:\.[0-9]+)?)s"""")
+
+    private fun retryDelayMs(body: String): Long? =
+        RETRY_DELAY.find(body)?.groupValues?.get(1)?.toDoubleOrNull()?.let { (it * 1_000).toLong() }
+
+    private fun JsonObject.string(name: String): String? = (this[name] as? JsonPrimitive)?.contentOrNull
+}

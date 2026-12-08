@@ -4,6 +4,7 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.media3.common.C
 import com.nuvio.tv.core.player.SubtitleEpisode
+import com.nuvio.tv.ui.screens.player.SubtitleSdh
 import com.nuvio.tv.ui.screens.player.BdavAutoSyncSources
 import com.nuvio.tv.ui.screens.player.PlayerRuntimeController
 import com.nuvio.tv.ui.screens.player.SubtitleSyncCue
@@ -2001,14 +2002,7 @@ internal object AutomaticSubtitleSync {
     }
 
     internal fun isSdhReferenceTrack(track: ReferenceTrack): Boolean {
-        if ((track.roleFlags and C.ROLE_FLAG_DESCRIBES_MUSIC_AND_SOUND) != 0) return true
-        val label = track.label.orEmpty().lowercase()
-        return label.contains("sdh") ||
-            label.contains("shd") ||
-            label.contains("hoh") ||
-            label.contains("hearing impaired") ||
-            label.contains("hearing-impaired") ||
-            label.contains("closed caption")
+        return SubtitleSdh.isBuiltIn(track.roleFlags, track.label)
     }
 
     private fun isDialogueLikeReferenceCue(cue: SubtitleSyncCue): Boolean {

@@ -69,6 +69,7 @@ import androidx.tv.material3.Text
 import com.nuvio.tv.data.local.SubtitleStyleSettings
 import androidx.compose.ui.res.stringResource
 import com.nuvio.tv.R
+import com.nuvio.tv.ui.components.softWhenCovered
 
 private val StyleCardWidth = 220.dp
 private val StyleCardHeight = 102.dp
@@ -121,8 +122,9 @@ internal fun SubtitleStyleSidePanel(
         modifier = modifier
             .width(760.dp)
             .height(if (isEditingHdrStyle && !bitmapTrack) 440.dp else 330.dp)
+            .softWhenCovered(showFontPicker)
             .clip(RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp))
-            .background(Color(0xFF101010))
+            .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.panelOr(RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp), popup = false) { background(Color(0xFF101010)) } })
             .then(if (isStyleDisabledByLibass && !assTrack) Modifier.focusProperties { canFocus = false } else Modifier)
             .padding(start = NuvioTheme.spacing.lg, end = NuvioTheme.spacing.lg, top = 22.dp, bottom = 10.dp)
     ) {

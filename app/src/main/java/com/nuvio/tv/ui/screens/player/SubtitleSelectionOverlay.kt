@@ -114,6 +114,7 @@ internal fun SubtitleSelectionOverlay(
     isLoadingAddons: Boolean,
     useLibass: Boolean = false,
     isUsingMpv: Boolean = false,
+    aiSubtitles: AiSubtitleUi = AiSubtitleUi(),
     onInternalTrackSelected: (Int) -> Unit,
     onAddonSubtitleSelected: (Subtitle) -> Unit,
     onDisableSubtitles: () -> Unit,
@@ -183,6 +184,21 @@ internal fun SubtitleSelectionOverlay(
     val flatOptions = remember(optionsByLanguage) { optionsByLanguage.values.flatten() }
 
     var editorOpen by remember(visible) { mutableStateOf(false) }
+    var secondPickerOpen by remember(visible) { mutableStateOf(false) }
+    var secondStyleTab by remember(visible) { mutableStateOf(false) }
+    val mainTranslating = aiSubtitles.translating && aiSubtitles.target == AiTranslateTarget.MAIN
+    val translateOffer = remember(visible, sessionAddonSubtitles, isUsingMpv, selectedAddonSubtitle, aiSubtitles.englishSources) {
+        if (isUsingMpv) null else aiTranslateOffer(
+            subtitleStyle.preferredLanguage, offerCandidates(sessionAddonSubtitles, aiSubtitles.englishSources),
+            sessionInternalTracks, selectedAddonSubtitle, sessionInstalledOrder
+        )
+    }
+    val secondAvailable = !isUsingMpv && selectedAddonSubtitle != null &&
+        !selectedAddonSubtitle.url.substringBefore('?').lowercase().let { it.endsWith(".ass") || it.endsWith(".ssa") }
+    val secondOptions = secondSubtitleOptions(
+        aiSubtitles, sessionAddonSubtitles, selectedAddonSubtitle, subtitleStyle.preferredLanguage, sessionInstalledOrder
+    )
+    BackHandler(enabled = visible && secondPickerOpen) { secondPickerOpen = false }
     var currentSelectedOptionId by remember(visible) { mutableStateOf(sessionSelectedOptionId) }
     // null = the language list is showing; otherwise the subtitles of that language.
     var shownLanguageKey by remember(visible) {
@@ -253,7 +269,7 @@ internal fun SubtitleSelectionOverlay(
     val styleListState = remember(visible) { LazyListState() }
     val styleRequesters = rememberStyleFocusRequesters()
 
-    LaunchedEffect(shownLanguage?.key) {
+    LaunchedEffect(shownLanguage?.key, secondPickerOpen) {
         if (!visible || editorOpen) return@LaunchedEffect
         kotlinx.coroutines.delay(80)
         runCatching { listFocusRequester.requestFocus() }
@@ -304,7 +320,21 @@ internal fun SubtitleSelectionOverlay(
                     Text(stringResource(if (isUsingMpv) R.string.subtitle_bitmap_mpv_note else R.string.subtitle_bitmap_style_note), style = MaterialTheme.typography.bodySmall,
                         color = Color.White.copy(alpha = .7f), modifier = Modifier.padding(bottom = 8.dp))
                 }
-                SubtitleStyleRail(
+                val dual = aiSubtitles.second != SecondSubtitleChoice.Off
+                if (dual) SecondStyleTabRows(secondTab = secondStyleTab, onTab = { secondStyleTab = it })
+                if (dual && secondStyleTab) {
+                    LazyColumn(
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        contentPadding = PaddingValues(bottom = NuvioTheme.spacing.sm),
+                        modifier = Modifier.heightIn(max = 420.dp)
+                    ) {
+                        item(key = "second_style") {
+                            androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                SecondSubtitleStyleRows(aiSubtitles.secondStyle) { change -> onEvent(PlayerEvent.AiSubtitles.SecondStyle(change)) }
+                            }
+                        }
+                    }
+                } else SubtitleStyleRail(
                     subtitleStyle = subtitleStyle,
                     isEditingHdrStyle = isEditingHdrStyle,
                     subtitleDelayMs = subtitleDelayMs,
@@ -328,8 +358,44 @@ internal fun SubtitleSelectionOverlay(
                         .heightIn(max = 500.dp)
                         .fillMaxWidth()
                 ) {
-                    if (shownLanguage == null) {
+                    if (secondPickerOpen) {
+                        item(key = "second_back") {
+                            PlayerPanelRow(
+                                title = "‹ ${stringResource(R.string.subtitle_dialog_title)}",
+                                titleEnd = stringResource(R.string.ai_subs_second),
+                                selected = false,
+                                onClick = { secondPickerOpen = false }
+                            )
+                        }
+                        items(items = secondOptions, key = { "second:${it.choice}" }) { option ->
+                            PlayerPanelRow(
+                                title = option.title,
+                                titleEnd = option.end,
+                                subtitle = option.subtitle,
+                                selected = option.choice == aiSubtitles.second,
+                                onClick = {
+                                    onEvent(PlayerEvent.AiSubtitles.Second(option.choice))
+                                    secondPickerOpen = false
+                                },
+                                focusRequester = if (option.choice == aiSubtitles.second) listFocusRequester else null
+                            )
+                        }
+                    } else if (shownLanguage == null) {
                         val focusLanguage = languageItems.firstOrNull { it.key == languageFocusKey }?.key
+                        if (secondAvailable) {
+                            item(key = "second_subtitle") {
+                                PlayerPanelRow(
+                                    title = stringResource(R.string.ai_subs_second),
+                                    titleEnd = secondSubtitleValue(aiSubtitles),
+                                    subtitle = if (aiSubtitles.second == SecondSubtitleChoice.Off) null else stringResource(
+                                        if (aiSubtitles.secondStyle.position == com.nuvio.tv.core.aitranslate.SecondSubtitlePosition.TOP) R.string.ai_subs_second_top
+                                        else R.string.ai_subs_second_above
+                                    ),
+                                    selected = false,
+                                    onClick = { secondPickerOpen = true }
+                                )
+                            }
+                        }
                         item(key = "subtitle_off") {
                             PlayerPanelRow(
                                 title = noneLabel,
@@ -342,12 +408,23 @@ internal fun SubtitleSelectionOverlay(
                                 modifier = Modifier.panelRadioSemantics(currentSelectedOptionId == null)
                             )
                         }
+                        if (translateOffer != null || mainTranslating) {
+                            item(key = "ai_translate") {
+                                AiTranslateRow(
+                                    offer = translateOffer,
+                                    ui = aiSubtitles,
+                                    onTranslate = { code -> onEvent(PlayerEvent.AiSubtitles.Translate(AiTranslateTarget.MAIN, code)) },
+                                    onStop = { onEvent(PlayerEvent.AiSubtitles.Stop) },
+                                    focusRequester = null
+                                )
+                            }
+                        }
                         items(items = languageItems, key = { "language:${it.key}" }) { language ->
                             val options = optionsByLanguage[language.key].orEmpty()
                             PlayerPanelRow(
                                 title = language.label,
                                 titleEnd = options.size.toString(),
-                                selected = options.any { it.id == currentSelectedOptionId },
+                                selected = !mainTranslating && options.any { it.id == currentSelectedOptionId },
                                 onClick = {
                                     // A language with one subtitle needs no second step.
                                     if (options.size == 1) {
@@ -407,6 +484,14 @@ internal fun SubtitleSelectionOverlay(
                 }
             }
         }
+    }
+    val consentProvider = aiSubtitles.consentProvider
+    if (visible && consentProvider != null) {
+        AiConsentDialog(
+            provider = consentProvider,
+            onAgree = { onEvent(PlayerEvent.AiSubtitles.Consent(true)) },
+            onDecline = { onEvent(PlayerEvent.AiSubtitles.Consent(false)) }
+        )
     }
 }
 
