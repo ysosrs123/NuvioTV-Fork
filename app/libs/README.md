@@ -1,7 +1,12 @@
 ## Current FFmpeg AAR
 
 `lib-decoder-ffmpeg-release.aar` SHA-256:
-`472ad29e08fc0c5e12c0c89e96d1130ff0529eefba31e85d31b14dccaec7baa4`.
+`93fabad8e7bc104bed3f3a5023f20be7187f7706c728a1db0cd80162cf28bed0`.
+
+The ARMv7 library comes from workflow run 47602027080 (6 Dec 2026), the same recipe with `--disable-armv5te`, so
+TrueHD and MLP use FFmpeg's C filter and rematrix on 32-bit devices. Every other entry, including the ARM64, x86 and
+x86_64 libraries and classes.jar, is byte-identical to the previous AAR
+(`472ad29e08fc0c5e12c0c89e96d1130ff0529eefba31e85d31b14dccaec7baa4`).
 
 Built 24 Oct 2026 by `.github/workflows/build-ffmpeg-decoder.yml` from the current `ffmpeg-decoder-downmix`
 module and FFmpeg n7.0.2 (https://github.com/FFmpeg/FFmpeg/tree/n7.0.2), NDK 27.0.12077973, for ARMv7, ARM64,
@@ -148,3 +153,67 @@ All other AAR entries and classes are byte-identical to the base AAR.
 Rebuild recipe: as for `lib-exoplayer-release.aar` above, with the extractor's own `classes.jar` first on
 the class path; no typedef removal is needed. The unchanged sources compile to the base classes apart from
 the constant pool order of the three extractors.
+
+## AARs taken over unchanged
+
+The eight AARs below are not rebuilt or modified in this fork. Each one is byte-identical to the file in the
+official NuvioTV `dev` branch (same git blob), so they came in with the official app. Where a version or source is
+stated it is read from the file name, a commit subject, the AAR manifest or a string inside the binary. Where
+nothing proves it, it says "origin not recorded". Licence texts are not stored in this folder.
+
+### Media3 modules
+
+`lib-common-release.aar` SHA-256:
+`a01729509ff920e273ee696fc2cdf99ec073b9b5dc039c4d8dec72aa61bcb447`.
+Package `androidx.media3.common`. `MediaLibraryInfo` inside it reports version 1.8.0. Added to the official
+repository by the commit "build(exoplayer): migrate custom exoplayer engine to pre-compiled AARs and update proguard
+rules" (0968ce1dd). Who built it and from which source is not recorded.
+
+`lib-datasource-release.aar` SHA-256:
+`44c07852a524e43bc978f8e816c9b2680a0e3a999bec09d8049509a3db898d0e`.
+Package `androidx.media3.datasource`. Added by 0968ce1dd. Last replaced in the official repository by ba710a269
+("fix(player): report HTTP status errors from localhost zero-copy source"), so it carries custom changes. The version
+is not stated in the file. Origin of the custom build not recorded.
+
+`lib-datasource-okhttp-release.aar` SHA-256:
+`ba71ce4326b6bab3b06991ef1bbf50dd2205e5f65ae72fed1802858a99b10617`.
+Package `androidx.media3.datasource.okhttp`. Added by 0968ce1dd. Version and build source not recorded.
+
+`lib-exoplayer-hls-release.aar` SHA-256:
+`826cbaddd86d9ff5165db4bbf7e0951490533351152bfff34e98e61b9b5f5119`.
+Package `androidx.media3.exoplayer.hls`. Added by 0968ce1dd, replaced by 19355788d ("build(libs): update
+lib-exoplayer and lib-exoplayer-hls to resolve HLS playback freezes"). Version and build source not recorded.
+
+For the last three, the file does not state a Media3 version. The only version this README gives for the
+Media3 classes is 1.8.0, used as the compile target for the rebuilt classes above.
+
+### Native libraries
+
+`nextlib-mediainfo-local.aar` SHA-256:
+`509e645e0f4232bdd3c6e1b2e4b82c3686140a0355f13656890f3641d8b7fb53`.
+Package `io.github.anilbeesetti.nextlib.mediainfo`, with `libmediainfo.so` for four ABIs. Added to the official
+repository by f66e3b2b4 ("wip(player): use local nextlib-mediainfo aar and tune mpv subtitle baseline"). The
+arm64 library contains an FFmpeg libavformat version string 60.3.100. Upstream version and the build recipe are not
+recorded.
+
+`quickjs-kt-android-1.0.5-nuvio.aar` SHA-256:
+`7bbafcaf3c94feac4a329c9861f5ffc1bf470841a28a34c3c305f801cb7948ab`.
+Package `com.dokar.quickjs`, version 1.0.5 in the file name, with `libquickjs.so` for four ABIs. Added to the
+official repository by ea4558ab0 ("fix: update quickjs dependency by using forked aar") and rebuilt by 346ff398d
+("feat: upgrade quickjs-kt AAR - migrate to quickjs-ng, add interrupt support, fix JNI memory leaks"), d13bb8dbd and
+2047a0858. The arm64 library contains the string "QuickJS-ng". The fork it was built from is not recorded.
+
+`lib-nuvio-engine-android-0.1.7.aar` SHA-256:
+`6c14145adde5755f16d179b33bacf75e3b1b1fae81afa1b611ca96beaba1cc47`.
+Package `com.nuvio.engine`, version 0.1.7 in the file name, with `libnuvio_engine.so` for four ABIs. Added to the
+official repository by 3c14893c1 ("build(torrent): update nuvio engine to 0.1.7"); the engine first came in with
+76c05edd3 ("feat(torrent): replace torrserver with nuvio engine"). The arm64 library contains libtorrent version
+2.0.12.0. Source repository not recorded.
+
+`nuvio-libass-release.aar` SHA-256:
+`f3e04654d45805b66bc3289f5a692d5d9bca669678f4b3157b7f302f8d39aa55`.
+Package `com.nuvio.tv.libass`, with `libasskt.so` for four ABIs. First added by 64d00c6c9 ("Use nuvio-libass AAR
+from NuvioMedia/nuvio-libass v0.0.1"), so the source is the NuvioMedia/nuvio-libass repository. The commit
+subjects give v0.0.15 as the current tag (e448661e1). The arm64 library contains the string "libass-0.17.5" and
+bundles HarfBuzz and FriBidi, while the commit subjects name libass 0.18.4 and "Laskco's libass fork"; the two do
+not agree and the exact libass version is not recorded.

@@ -85,7 +85,7 @@ jobs:
             cp libavcodec/libavcodec.a libavutil/libavutil.a libswresample/libswresample.a "$BUILD_ROOT/$ABI/"
           }
 
-          build_abi armeabi-v7a arm     armv7a-linux-androideabi "--cpu=armv7-a --enable-neon"
+          build_abi armeabi-v7a arm     armv7a-linux-androideabi "--cpu=armv7-a --enable-neon --disable-armv5te"
           build_abi arm64-v8a   aarch64 aarch64-linux-android    ""
           build_abi x86         x86     i686-linux-android       "--disable-asm"
           build_abi x86_64      x86_64  x86_64-linux-android     "--disable-asm"
