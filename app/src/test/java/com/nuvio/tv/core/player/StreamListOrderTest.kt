@@ -5,6 +5,7 @@ import com.nuvio.tv.domain.model.Stream
 import com.nuvio.tv.domain.model.StreamBehaviorHints
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -108,6 +109,47 @@ class StreamListOrderTest {
     @Test fun omittingTheSortKeepsBestQualityFirst() {
         val list = listOf(web4kBig, remux4k)
         assertEquals(listOf(remux4k, web4kBig), order(list).apply(list))
+    }
+
+    @Test fun firstShownMatchesTheTopOfTheRankedListForBestQualityFirst() {
+        val list = listOf(web4kSmall, web720, remux4k, web4kBig)
+        assertEquals(
+            order(list).apply(list).first(),
+            StreamListOrder.firstShown(list, null, StreamListSort.BEST_QUALITY_FIRST)
+        )
+    }
+
+    @Test fun firstShownMatchesTheTopOfTheRankedListForResolutionThenSize() {
+        val list = listOf(web4kSmall, web720, remux4k, web4kBig)
+        assertEquals(
+            bySize(list).first(),
+            StreamListOrder.firstShown(list, null, StreamListSort.RESOLUTION_THEN_SIZE)
+        )
+    }
+
+    @Test fun firstShownKeepsTheInputHeadForSourceOrder() {
+        val list = listOf(web720, remux4k, web4kBig)
+        assertEquals(web720, StreamListOrder.firstShown(list, null, StreamListSort.SOURCE_ORDER))
+        val excludedFirst = listOf(tortoiseYify, aioWeb4k)
+        assertEquals(
+            tortoiseYify,
+            StreamListOrder.firstShown(excludedFirst, null, StreamListSort.SOURCE_ORDER)
+        )
+    }
+
+    @Test fun firstShownFallsBackToTheBestRankedWhenEveryLinkIsExcluded() {
+        val yifyWeb = stream("Tortoise", "Movie.2023.2160p.WEB-DL.DDP5.1-YIFY.mkv")
+        val yifyRemux = stream("Tortoise", "Movie.2023.2160p.UHD.BluRay.REMUX.TrueHD.7.1-YIFY.mkv")
+        val list = listOf(yifyWeb, yifyRemux)
+        val expected = order(list).apply(list).first()
+        assertEquals(expected, StreamListOrder.firstShown(list, null, StreamListSort.BEST_QUALITY_FIRST))
+        assertEquals(yifyRemux, expected)
+    }
+
+    @Test fun firstShownIsNullForAnEmptyList() {
+        assertNull(StreamListOrder.firstShown(emptyList(), null, StreamListSort.SOURCE_ORDER))
+        assertNull(StreamListOrder.firstShown(emptyList(), null, StreamListSort.BEST_QUALITY_FIRST))
+        assertNull(StreamListOrder.firstShown(emptyList(), null, StreamListSort.RESOLUTION_THEN_SIZE))
     }
 
     private fun sized(addon: String, filename: String, bytes: Long?): Stream =

@@ -798,7 +798,8 @@ class StreamScreenViewModel @Inject constructor(
                 installedAddonNames = installedAddonOrder.toSet(),
                 selectedAddons = playerSettings.streamAutoPlaySelectedAddons,
                 selectedPlugins = playerSettings.streamAutoPlaySelectedPlugins,
-                preferredBingeGroup = persistedBingeGroup
+                preferredBingeGroup = persistedBingeGroup,
+                listSort = playerSettings.streamListSort
             )
             val usenetHoldUntilMs = if (!directAutoPlayFlowEnabledForSession) 0L else UsenetBestQualityWait.holdUntilMs(
                 mode = playerSettings.streamAutoPlayMode,

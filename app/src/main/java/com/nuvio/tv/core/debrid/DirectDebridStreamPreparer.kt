@@ -74,7 +74,8 @@ class DirectDebridStreamPreparer @Inject constructor(
                 installedAddonNames = installedAddonNames,
                 selectedAddons = playerSettings.streamAutoPlaySelectedAddons,
                 selectedPlugins = playerSettings.streamAutoPlaySelectedPlugins,
-                preferredBingeGroup = null
+                preferredBingeGroup = null,
+                listSort = playerSettings.streamListSort
             ),
             debridStreamPreferences = debridStreamPreferences
         )

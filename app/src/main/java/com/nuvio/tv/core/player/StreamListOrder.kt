@@ -30,15 +30,40 @@ class StreamListOrder private constructor(
             sort: StreamListSort = StreamListSort.BEST_QUALITY_FIRST,
             keyOf: (Stream) -> String
         ): StreamListOrder {
-            val order = if (sort == StreamListSort.RESOLUTION_THEN_SIZE) {
-                StreamQualityRank.orderByResolutionThenSize(streams, preferences)
-            } else {
-                StreamQualityRank.order(streams, preferences)
-            }
+            val order = ranking(streams, preferences, sort)
             val position = HashMap<String, Int>(streams.size * 2)
             order.bestFirst.forEachIndexed { rank, index -> position.putIfAbsent(keyOf(streams[index]), rank) }
             val excluded = order.excluded.mapTo(HashSet()) { keyOf(streams[it]) }
             return StreamListOrder(sort, position, excluded, keyOf)
+        }
+
+        /**
+         * The stream the list shows first under [sort]: the best-first stream the Quality rules keep, or the
+         * best ranked one when they exclude every stream, as [apply] does. Source order shows the incoming
+         * order, so nothing is ranked.
+         */
+        fun firstShown(
+            streams: List<Stream>,
+            preferences: DebridStreamPreferences?,
+            sort: StreamListSort
+        ): Stream? {
+            if (sort == StreamListSort.SOURCE_ORDER) return streams.firstOrNull()
+            if (streams.isEmpty()) return null
+            val order = ranking(streams, preferences, sort)
+            for (index in order.bestFirst) {
+                if (index !in order.excluded) return streams[index]
+            }
+            return streams[order.bestFirst.first()]
+        }
+
+        private fun ranking(
+            streams: List<Stream>,
+            preferences: DebridStreamPreferences?,
+            sort: StreamListSort
+        ): StreamQualityRank.StreamOrder = if (sort == StreamListSort.RESOLUTION_THEN_SIZE) {
+            StreamQualityRank.orderByResolutionThenSize(streams, preferences)
+        } else {
+            StreamQualityRank.order(streams, preferences)
         }
     }
 }
