@@ -1215,6 +1215,7 @@
     <string name="stream_sort_sources_sub">Order of the stream list. Best quality first uses your Quality rules.</string>
     <string name="stream_sort_sources_source_order">Source order</string>
     <string name="stream_sort_sources_best_first">Best quality first</string>
+    <string name="stream_sort_sources_resolution_then_size">Resolution, then size</string>
     <string name="autoplay_post_play_recommendations">Post-play recommendations</string>
     <string name="autoplay_post_play_recommendations_sub">Show recommendations near the end of movies and series.</string>
     <string name="autoplay_post_play_movie_threshold">Movie recommendation timing</string>

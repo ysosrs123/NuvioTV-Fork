@@ -42,6 +42,54 @@ class PrefetchSelectionSupplierTest {
         } finally { server.close() }
     }
 
+    @Test fun `first stream prefetch follows the stream list sort`() = runBlocking {
+        val settings = mockk<PlayerSettingsDataStore>()
+        every { settings.playerSettings } returns flowOf(PlayerSettings(
+            streamAutoPlayMode = StreamAutoPlayMode.FIRST_STREAM,
+            streamAutoPlaySource = StreamAutoPlaySource.ALL_SOURCES,
+            streamAutoPlayReuseBingeGroup = false
+        ))
+        val addons = mockk<AddonRepository>()
+        every { addons.getInstalledAddons() } returns flowOf(emptyList())
+        val debrid = mockk<DebridSettingsDataStore>()
+        every { debrid.settings } returns flowOf(DebridSettings())
+        val badges = mockk<StreamBadgePresentation>()
+        coEvery { badges.badgesFor(any()) } returns emptyList()
+        val supplier = PrefetchSelectionSupplier(settings, addons, mockk(), debrid, badges, mockk(relaxed = true))
+        val low = Stream("Movie 720p", "Movie 720p", null,
+            "https://example.com/a720.mkv", null, null, null, null, null, "Test", null)
+        val high = Stream("Movie 2160p", "Movie 2160p", null,
+            "https://example.com/a2160.mkv", null, null, null, null, null, "Test", null)
+        val streams = listOf(AddonStreams("Test", null, listOf(low, high)))
+
+        assertEquals(
+            low,
+            supplier.rankForPrefetch(streams, "title", null, null, uiKey = "sort-source-order")?.winner
+        )
+
+        every { settings.playerSettings } returns flowOf(PlayerSettings(
+            streamAutoPlayMode = StreamAutoPlayMode.FIRST_STREAM,
+            streamAutoPlaySource = StreamAutoPlaySource.ALL_SOURCES,
+            streamAutoPlayReuseBingeGroup = false,
+            streamListSort = StreamListSort.BEST_QUALITY_FIRST
+        ))
+        assertEquals(
+            high,
+            supplier.rankForPrefetch(streams, "title", null, null, uiKey = "sort-best-quality")?.winner
+        )
+
+        every { settings.playerSettings } returns flowOf(PlayerSettings(
+            streamAutoPlayMode = StreamAutoPlayMode.FIRST_STREAM,
+            streamAutoPlaySource = StreamAutoPlaySource.ALL_SOURCES,
+            streamAutoPlayReuseBingeGroup = false,
+            streamListSort = StreamListSort.RESOLUTION_THEN_SIZE
+        ))
+        assertEquals(
+            high,
+            supplier.rankForPrefetch(streams, "title", null, null, uiKey = "sort-resolution-size")?.winner
+        )
+    }
+
     @Test fun `a server set to go first is readied even when the allowed sources leave it out`() = runBlocking {
         val settings = mockk<PlayerSettingsDataStore>()
         every { settings.playerSettings } returns flowOf(PlayerSettings(

@@ -250,7 +250,7 @@ class StreamScreenViewModel @Inject constructor(
     private var streamFilterExpandJob: Job? = null
     private var streamFilterFullList: List<Stream> = emptyList()
     @Volatile
-    private var listSortBestFirst = false
+    private var listSort = StreamListSort.SOURCE_ORDER
     @Volatile
     private var listOrder: StreamListOrder? = null
     private val listOrderLock = Any()
@@ -585,7 +585,15 @@ class StreamScreenViewModel @Inject constructor(
             // badge-merge and chip-merge work on Main afterwards. Logging only.
             val loadSplitT0 = SystemClock.elapsedRealtime()
             val playerSettings = playerSettingsDataStore.playerSettings.first().forMixPick(pickForMe)
-            listSortBestFirst = playerSettings.streamListSort == StreamListSort.BEST_QUALITY_FIRST
+            val newListSort = playerSettings.streamListSort
+            synchronized(listOrderLock) {
+                if (newListSort != listSort) {
+                    listSort = newListSort
+                    listOrderJob?.cancel()
+                    listOrderJob = null
+                    listOrder = null
+                }
+            }
             android.util.Log.i(TAG, "LOAD_SPLIT playerSettings=${SystemClock.elapsedRealtime() - loadSplitT0}ms")
             if (latestDebridStreamPreferences == null) {
                 latestDebridStreamPreferences = debridSettingsDataStore.settings.first().streamPreferences
@@ -790,7 +798,8 @@ class StreamScreenViewModel @Inject constructor(
                 installedAddonNames = installedAddonOrder.toSet(),
                 selectedAddons = playerSettings.streamAutoPlaySelectedAddons,
                 selectedPlugins = playerSettings.streamAutoPlaySelectedPlugins,
-                preferredBingeGroup = persistedBingeGroup
+                preferredBingeGroup = persistedBingeGroup,
+                listSort = playerSettings.streamListSort
             )
             val usenetHoldUntilMs = if (!directAutoPlayFlowEnabledForSession) 0L else UsenetBestQualityWait.holdUntilMs(
                 mode = playerSettings.streamAutoPlayMode,
@@ -1483,9 +1492,13 @@ class StreamScreenViewModel @Inject constructor(
         )
     }
 
+    private fun currentListOrder(): StreamListOrder? = listOrder?.takeIf { it.sort == listSort }
+
     private fun shownOrder(): List<Stream> {
         val all = _uiState.value.allStreams
-        val order = listOrder?.takeIf { listSortBestFirst && it.covers(all) } ?: return all
+        val order = currentListOrder()?.takeIf {
+            listSort != StreamListSort.SOURCE_ORDER && it.covers(all)
+        } ?: return all
         return order.apply(all)
     }
 
@@ -1776,8 +1789,8 @@ class StreamScreenViewModel @Inject constructor(
      */
     private fun viewOf(all: List<Stream>, addonName: String?): List<Stream> {
         val chosen = if (addonName == null) all else all.filter { it.addonName == addonName }
-        if (!listSortBestFirst || all.isEmpty()) return groupStreamsByProvider(chosen)
-        val order = listOrder
+        if (listSort == StreamListSort.SOURCE_ORDER || all.isEmpty()) return groupStreamsByProvider(chosen)
+        val order = currentListOrder()
         if (order == null || !order.covers(all)) scheduleListOrder(all)
         return order?.apply(chosen) ?: chosen
     }
@@ -1785,12 +1798,14 @@ class StreamScreenViewModel @Inject constructor(
     private fun scheduleListOrder(all: List<Stream>) {
         synchronized(listOrderLock) {
             listOrderJob?.cancel()
+            val sort = listSort
             listOrderJob = viewModelScope.launch(Dispatchers.Default) {
-                val order = StreamListOrder.of(all, latestDebridStreamPreferences) { it.badgeMergeKey() }
+                val order = StreamListOrder.of(all, latestDebridStreamPreferences, sort) { it.badgeMergeKey() }
                 ensureActive()
+                if (sort != listSort) return@launch
                 listOrder = order
                 updateUiStateIfChanged { state ->
-                    if (!order.covers(state.allStreams)) return@updateUiStateIfChanged state
+                    if (sort != listSort || !order.covers(state.allStreams)) return@updateUiStateIfChanged state
                     val fullFiltered = order.apply(
                         state.selectedAddonFilter?.let { name -> state.allStreams.filter { it.addonName == name } }
                             ?: state.allStreams

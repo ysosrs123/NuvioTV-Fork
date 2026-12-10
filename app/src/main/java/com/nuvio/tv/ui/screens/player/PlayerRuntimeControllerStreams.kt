@@ -1683,7 +1683,8 @@ private suspend fun PlayerRuntimeController.selectEpisodeAutoPlayStream(
         source = settings.streamAutoPlaySource,
         installedAddonNames = installedAddonNames,
         selectedAddons = settings.streamAutoPlaySelectedAddons,
-        selectedPlugins = settings.streamAutoPlaySelectedPlugins
+        selectedPlugins = settings.streamAutoPlaySelectedPlugins,
+        listSort = settings.streamListSort
     )
 }
 
@@ -2493,7 +2494,8 @@ internal fun PlayerRuntimeController.playNextEpisode(userInitiated: Boolean = fa
                         currentStreamBingeGroup
                     } else {
                         null
-                    }
+                    },
+                    listSort = playerSettings.streamListSort
                 )
                 fun selectWith(streams: List<Stream>, using: AutoPlaySelection.Inputs): Stream? = AutoPlaySelection.select(
                     streams = streams,
@@ -2548,7 +2550,8 @@ internal fun PlayerRuntimeController.playNextEpisode(userInitiated: Boolean = fa
                             installedAddonNames = installedAddonOrder.toSet(),
                             selectedAddons = effectiveSelectedAddons,
                             selectedPlugins = effectiveSelectedPlugins,
-                            preferredBingeGroup = currentStreamBingeGroup
+                            preferredBingeGroup = currentStreamBingeGroup,
+                            listSort = playerSettings.streamListSort
                         ),
                         debridStreamPreferences = debridStreamPreferences,
                         bingeGroupOnly = true

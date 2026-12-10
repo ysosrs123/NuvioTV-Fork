@@ -5,6 +5,7 @@ import com.nuvio.tv.core.build.AppFeaturePolicy
 import com.nuvio.tv.core.usenet.BuiltInUsenetService
 import com.nuvio.tv.data.local.StreamAutoPlayMode
 import com.nuvio.tv.data.local.StreamAutoPlaySource
+import com.nuvio.tv.data.local.StreamListSort
 import com.nuvio.tv.domain.model.AddonStreams
 import com.nuvio.tv.domain.model.DebridStreamPreferences
 import com.nuvio.tv.domain.model.Stream
@@ -133,7 +134,8 @@ object StreamAutoPlaySelector {
         preferredBingeGroup: String? = null,
         preferBingeGroupInSelection: Boolean = false,
         bingeGroupOnly: Boolean = false,
-        debridStreamPreferences: DebridStreamPreferences? = null
+        debridStreamPreferences: DebridStreamPreferences? = null,
+        listSort: StreamListSort = StreamListSort.SOURCE_ORDER
     ): Stream? {
         if (streams.isEmpty()) return null
 
@@ -192,7 +194,7 @@ object StreamAutoPlaySelector {
 
         if (mode == StreamAutoPlayMode.MANUAL) return null
 
-        return selectByMode(candidateStreams, mode, regexPattern, debridStreamPreferences)
+        return selectByMode(candidateStreams, mode, regexPattern, debridStreamPreferences, listSort)
     }
 
     internal fun exclusionRegex(words: List<String>): Regex? {
@@ -206,11 +208,17 @@ object StreamAutoPlaySelector {
         candidateStreams: List<Stream>,
         mode: StreamAutoPlayMode,
         regexPattern: String,
-        debridStreamPreferences: DebridStreamPreferences?
+        debridStreamPreferences: DebridStreamPreferences?,
+        listSort: StreamListSort
     ): Stream? {
         return when (mode) {
             StreamAutoPlayMode.MANUAL -> null
-            StreamAutoPlayMode.FIRST_STREAM -> candidateStreams.firstOrNull { isPlayable(it) }
+            StreamAutoPlayMode.FIRST_STREAM ->
+                StreamListOrder.firstShown(
+                    candidateStreams.filter { isPlayable(it) },
+                    debridStreamPreferences,
+                    listSort
+                )
             StreamAutoPlayMode.QUALITY_RANK ->
                 StreamQualityRank.rank(candidateStreams.filter { isPlayable(it) }, debridStreamPreferences).firstOrNull()
             StreamAutoPlayMode.REGEX_MATCH -> {

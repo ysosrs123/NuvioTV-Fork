@@ -3,6 +3,7 @@ package com.nuvio.tv.core.player
 import com.nuvio.tv.core.build.AppFeaturePolicy
 import com.nuvio.tv.data.local.StreamAutoPlayMode
 import com.nuvio.tv.data.local.StreamAutoPlaySource
+import com.nuvio.tv.data.local.StreamListSort
 import com.nuvio.tv.data.mediaserver.ServerItemRef
 import com.nuvio.tv.data.mediaserver.ServerPlaybackTarget
 import com.nuvio.tv.domain.model.AddonStreams
@@ -25,7 +26,8 @@ class StreamAutoPlaySelectorTest {
         installedAddonNames = setOf("AddonA", "AddonB"),
         selectedAddons = emptySet(),
         selectedPlugins = emptySet(),
-        preferredBingeGroup = null
+        preferredBingeGroup = null,
+        listSort = StreamListSort.SOURCE_ORDER
     )
 
     @Test
@@ -44,7 +46,8 @@ class StreamAutoPlaySelectorTest {
             selectedPlugins = baseInputs.selectedPlugins,
             preferredBingeGroup = baseInputs.preferredBingeGroup,
             preferBingeGroupInSelection = baseInputs.preferredBingeGroup != null,
-            debridStreamPreferences = null
+            debridStreamPreferences = null,
+            listSort = baseInputs.listSort
         )
         val viaExtraction = AutoPlaySelection.select(
             streams = streams,
@@ -1198,6 +1201,159 @@ class StreamAutoPlaySelectorTest {
             )
         }
     )
+
+    private val listRemux4k = stream(
+        addonName = "Tortoise",
+        url = "https://example.com/remux.mkv",
+        name = "2160p REMUX",
+        filename = "Movie.2023.2160p.UHD.BluRay.REMUX.TrueHD.7.1-FraMeSToR.mkv"
+    ).let { it.copy(behaviorHints = it.behaviorHints?.copy(videoSize = 20_000_000_000L)) }
+
+    private val listWeb4kBig = stream(
+        addonName = "AIOStreams",
+        url = "https://example.com/web4k-big.mkv",
+        name = "2160p WEB-DL",
+        filename = "Movie.2023.2160p.WEB-DL.DDP5.1-FLUX.mkv"
+    ).let { it.copy(behaviorHints = it.behaviorHints?.copy(videoSize = 40_000_000_000L)) }
+
+    private val listWeb720 = stream(
+        addonName = "AddonB",
+        url = "https://example.com/web720.mkv",
+        name = "720p",
+        filename = "Movie.2023.720p.WEB-DL.DDP5.1-FLUX.mkv"
+    )
+
+    private val listAddonA4k = stream(
+        addonName = "AddonA",
+        url = "https://example.com/addon-a-4k.mkv",
+        name = "2160p WEB-DL",
+        filename = "Movie.2023.2160p.WEB-DL.DDP5.1-NTb.mkv"
+    )
+
+    @Test
+    fun `first stream keeps the raw order when the list sort is source order`() {
+        val inputs = baseInputs.copy(listSort = StreamListSort.SOURCE_ORDER)
+        assertEquals(
+            listWeb720,
+            AutoPlaySelection.select(listOf(listWeb720, listWeb4kBig, listRemux4k), inputs, null)
+        )
+    }
+
+    @Test
+    fun `first stream follows best quality first when the list sort says so`() {
+        val inputs = baseInputs.copy(listSort = StreamListSort.BEST_QUALITY_FIRST)
+        assertEquals(
+            listRemux4k,
+            AutoPlaySelection.select(listOf(listWeb720, listWeb4kBig, listRemux4k), inputs, null)
+        )
+    }
+
+    @Test
+    fun `first stream follows resolution then size when the list sort says so`() {
+        val inputs = baseInputs.copy(listSort = StreamListSort.RESOLUTION_THEN_SIZE)
+        assertEquals(
+            listWeb4kBig,
+            AutoPlaySelection.select(listOf(listWeb720, listRemux4k, listWeb4kBig), inputs, null)
+        )
+    }
+
+    @Test
+    fun `a top ranked stream that is not playable is skipped for the next ranked one`() {
+        val notCached = listRemux4k.copy(
+            debridCacheStatus = StreamDebridCacheStatus(
+                providerId = "torbox",
+                providerName = "Torbox",
+                state = StreamDebridCacheState.NOT_CACHED
+            )
+        )
+        val streams = listOf(listWeb720, notCached, listWeb4kBig)
+        assertEquals(
+            listWeb4kBig,
+            AutoPlaySelection.select(streams, baseInputs.copy(listSort = StreamListSort.BEST_QUALITY_FIRST), null)
+        )
+        assertEquals(
+            listWeb4kBig,
+            AutoPlaySelection.select(streams, baseInputs.copy(listSort = StreamListSort.RESOLUTION_THEN_SIZE), null)
+        )
+    }
+
+    @Test
+    fun `an excluded top ranked stream is skipped for the best kept one`() {
+        val yify = stream(
+            addonName = "Tortoise",
+            url = "https://example.com/yify-4k.mkv",
+            name = "2160p YIFY",
+            filename = "Movie.2023.2160p.BluRay.x265-YIFY.mkv"
+        )
+        assertEquals(
+            listWeb4kBig,
+            AutoPlaySelection.select(
+                listOf(yify, listWeb720, listWeb4kBig),
+                baseInputs.copy(listSort = StreamListSort.BEST_QUALITY_FIRST),
+                null
+            )
+        )
+    }
+
+    @Test
+    fun `when every candidate is excluded the best ranked one is still picked`() {
+        val yifyRemux = stream(
+            addonName = "Tortoise",
+            url = "https://example.com/yify-remux.mkv",
+            name = "2160p REMUX YIFY",
+            filename = "Movie.2023.2160p.UHD.BluRay.REMUX.TrueHD.7.1-YIFY.mkv"
+        )
+        val yifyWeb = stream(
+            addonName = "AIOStreams",
+            url = "https://example.com/yify-web.mkv",
+            name = "2160p WEB-DL YIFY",
+            filename = "Movie.2023.2160p.WEB-DL.DDP5.1-YIFY.mkv"
+        )
+        assertEquals(
+            yifyRemux,
+            AutoPlaySelection.select(
+                listOf(yifyWeb, yifyRemux),
+                baseInputs.copy(listSort = StreamListSort.BEST_QUALITY_FIRST),
+                null
+            )
+        )
+    }
+
+    @Test
+    fun `selected add-on scope still filters before the list sort`() {
+        val web1080 = stream(
+            addonName = "AddonB",
+            url = "https://example.com/web1080.mkv",
+            name = "1080p",
+            filename = "Movie.2023.1080p.WEB-DL.DDP5.1-FLUX.mkv"
+        )
+        val inputs = baseInputs.copy(selectedAddons = setOf("AddonB"))
+        val streams = listOf(listAddonA4k, listWeb720, web1080)
+        assertEquals(
+            web1080,
+            AutoPlaySelection.select(streams, inputs.copy(listSort = StreamListSort.BEST_QUALITY_FIRST), null)
+        )
+        assertEquals(
+            web1080,
+            AutoPlaySelection.select(streams, inputs.copy(listSort = StreamListSort.RESOLUTION_THEN_SIZE), null)
+        )
+    }
+
+    @Test
+    fun `quality rank does not depend on the list sort`() {
+        val streams = listOf(listWeb720, listWeb4kBig, listRemux4k)
+        val inputs = baseInputs.copy(mode = StreamAutoPlayMode.QUALITY_RANK)
+        val sourceOrder = AutoPlaySelection.select(
+            streams,
+            inputs.copy(listSort = StreamListSort.SOURCE_ORDER),
+            null
+        )
+        assertEquals(listRemux4k, sourceOrder)
+        assertEquals(
+            sourceOrder,
+            AutoPlaySelection.select(streams, inputs.copy(listSort = StreamListSort.RESOLUTION_THEN_SIZE), null)
+        )
+    }
 
     private fun addonStreams(
         addonName: String,
