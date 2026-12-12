@@ -38,9 +38,9 @@ class StreamListOrder private constructor(
         }
 
         /**
-         * The stream the list shows first under [sort]: the best-first stream the Quality rules keep, or the
-         * best ranked one when they exclude every stream, as [apply] does. Source order shows the incoming
-         * order, so nothing is ranked.
+         * The stream auto-play picks first under [sort]: the best-first stream the Quality rules keep, or the
+         * best ranked one when they exclude every stream, as [apply] does, except that a Usenet top gives way
+         * to an instant copy of the same release. Source order shows the incoming order, so nothing is ranked.
          */
         fun firstShown(
             streams: List<Stream>,
@@ -50,10 +50,11 @@ class StreamListOrder private constructor(
             if (sort == StreamListSort.SOURCE_ORDER) return streams.firstOrNull()
             if (streams.isEmpty()) return null
             val order = ranking(streams, preferences, sort)
-            for (index in order.bestFirst) {
-                if (index !in order.excluded) return streams[index]
+            val pool = order.bestFirst.filter { it !in order.excluded }.ifEmpty { order.bestFirst }
+            val picked = StreamQualityRank.preferInstantCopy(pool, streams) { top, copy ->
+                StreamQualityRank.sameRelease(streams[top], streams[copy], preferences)
             }
-            return streams[order.bestFirst.first()]
+            return picked.firstOrNull()?.let(streams::get)
         }
 
         private fun ranking(

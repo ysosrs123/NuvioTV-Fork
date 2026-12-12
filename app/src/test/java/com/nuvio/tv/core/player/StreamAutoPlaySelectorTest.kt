@@ -1355,6 +1355,74 @@ class StreamAutoPlaySelectorTest {
         )
     }
 
+    private val listUsenetRemux = stream(
+        addonName = "Built-in Usenet",
+        url = null,
+        name = "4K Remux",
+        filename = "Movie.2023.2160p.UHD.BluRay.REMUX.DV.HDR.TrueHD.7.1-FraMeSToR.mkv"
+    ).copy(
+        title = "Movie.2023.2160p.UHD.BluRay.REMUX.DV.HDR.TrueHD.7.1-FraMeSToR\n66 GB",
+        nzbUrl = "https://indexer.example/nzb/1"
+    ).let { it.copy(behaviorHints = it.behaviorHints?.copy(videoSize = 66_000_000_000L)) }
+
+    private val listRemuxCopy = stream(
+        addonName = "Tortoise",
+        url = "https://example.com/remux-copy.mkv",
+        name = "2160p REMUX",
+        filename = "Movie.2023.2160p.UHD.BluRay.REMUX.DV.HDR.TrueHD.7.1-FraMeSToR.mkv"
+    ).let { it.copy(behaviorHints = it.behaviorHints?.copy(videoSize = 20_000_000_000L)) }
+
+    @Test
+    fun `first stream swaps a usenet top for the same-release instant copy`() {
+        val streams = listOf(listUsenetRemux, listRemuxCopy, listWeb720)
+        val bestQuality = baseInputs.copy(listSort = StreamListSort.BEST_QUALITY_FIRST)
+        val resolutionThenSize = baseInputs.copy(listSort = StreamListSort.RESOLUTION_THEN_SIZE)
+        assertEquals(listRemuxCopy, AutoPlaySelection.select(streams, bestQuality, null))
+        assertEquals(listRemuxCopy, AutoPlaySelection.select(streams, resolutionThenSize, null))
+        assertEquals(
+            AutoPlaySelection.select(streams, baseInputs.copy(mode = StreamAutoPlayMode.QUALITY_RANK), null),
+            AutoPlaySelection.select(streams, bestQuality, null)
+        )
+    }
+
+    @Test
+    fun `first stream keeps usenet for source order`() {
+        assertEquals(
+            listUsenetRemux,
+            AutoPlaySelection.select(
+                listOf(listUsenetRemux, listRemuxCopy, listWeb720),
+                baseInputs.copy(listSort = StreamListSort.SOURCE_ORDER),
+                null
+            )
+        )
+    }
+
+    @Test
+    fun `first stream keeps a usenet top over another group's copy`() {
+        val otherGroupCopy = listRemuxCopy.copy(
+            behaviorHints = listRemuxCopy.behaviorHints?.copy(
+                filename = "Movie.2023.2160p.UHD.BluRay.REMUX.DV.HDR.TrueHD.7.1-OTHER.mkv"
+            )
+        )
+        val streams = listOf(listUsenetRemux, otherGroupCopy, listWeb720)
+        assertEquals(
+            listUsenetRemux,
+            AutoPlaySelection.select(
+                streams,
+                baseInputs.copy(listSort = StreamListSort.BEST_QUALITY_FIRST),
+                null
+            )
+        )
+        assertEquals(
+            listUsenetRemux,
+            AutoPlaySelection.select(
+                streams,
+                baseInputs.copy(listSort = StreamListSort.RESOLUTION_THEN_SIZE),
+                null
+            )
+        )
+    }
+
     private fun addonStreams(
         addonName: String,
         vararg streams: Stream

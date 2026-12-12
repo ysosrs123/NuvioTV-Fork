@@ -3,6 +3,8 @@ package com.nuvio.tv.core.player
 import com.nuvio.tv.data.local.StreamListSort
 import com.nuvio.tv.domain.model.Stream
 import com.nuvio.tv.domain.model.StreamBehaviorHints
+import com.nuvio.tv.domain.model.StreamDebridCacheState
+import com.nuvio.tv.domain.model.StreamDebridCacheStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -151,6 +153,148 @@ class StreamListOrderTest {
         assertNull(StreamListOrder.firstShown(emptyList(), null, StreamListSort.BEST_QUALITY_FIRST))
         assertNull(StreamListOrder.firstShown(emptyList(), null, StreamListSort.RESOLUTION_THEN_SIZE))
     }
+
+    private val usenetRemux = usenet(
+        "Movie.2023.2160p.UHD.BluRay.REMUX.DV.HDR.TrueHD.7.1-FraMeSToR",
+        GB * 66
+    )
+    private val remuxCopy = sized(
+        "Tortoise",
+        "Movie.2023.2160p.UHD.BluRay.REMUX.DV.HDR.TrueHD.7.1-FraMeSToR.mkv",
+        GB * 20
+    )
+    private val remuxCopyDtsBig = sized(
+        "Tortoise",
+        "Movie.2023.2160p.UHD.BluRay.REMUX.DV.HDR.DTS-HD.MA.7.1-FraMeSToR.mkv",
+        GB * 60
+    )
+    private val usenetYifyRemux = usenet(
+        "Movie.2023.2160p.UHD.BluRay.REMUX.TrueHD.7.1-YIFY",
+        GB * 66
+    )
+    private val yifyRemuxCopy = sized(
+        "Tortoise",
+        "Movie.2023.2160p.UHD.BluRay.REMUX.TrueHD.7.1-YIFY.mkv",
+        GB * 20
+    )
+
+    @Test fun firstShownSwapsAUsenetTopForASameReleaseInstantCopy() {
+        val list = listOf(usenetRemux, remuxCopy, web1080Huge)
+        assertEquals(
+            remuxCopy,
+            StreamListOrder.firstShown(list, null, StreamListSort.BEST_QUALITY_FIRST)
+        )
+        assertEquals(
+            remuxCopy,
+            StreamListOrder.firstShown(list, null, StreamListSort.RESOLUTION_THEN_SIZE)
+        )
+        assertEquals(usenetRemux, order(list).apply(list).first())
+        assertEquals(usenetRemux, bySize(list).first())
+    }
+
+    @Test fun theSwapTakesTheFirstInstantCopyInTheSortsOwnOrder() {
+        val list = listOf(usenetRemux, remuxCopy, remuxCopyDtsBig)
+        val bestVisible = order(list).apply(list)
+        val sizeVisible = bySize(list)
+        assertFalse(bestVisible == sizeVisible)
+        assertEquals(
+            bestVisible.first { it != usenetRemux },
+            StreamListOrder.firstShown(list, null, StreamListSort.BEST_QUALITY_FIRST)
+        )
+        assertEquals(
+            sizeVisible.first { it != usenetRemux },
+            StreamListOrder.firstShown(list, null, StreamListSort.RESOLUTION_THEN_SIZE)
+        )
+    }
+
+    @Test fun whenEveryRowIsExcludedTheSwapAppliesToAllOfThemAsRankDoes() {
+        val list = listOf(usenetYifyRemux, yifyRemuxCopy)
+        assertEquals(
+            yifyRemuxCopy,
+            StreamListOrder.firstShown(list, null, StreamListSort.BEST_QUALITY_FIRST)
+        )
+        assertEquals(
+            yifyRemuxCopy,
+            StreamListOrder.firstShown(list, null, StreamListSort.RESOLUTION_THEN_SIZE)
+        )
+        assertEquals(
+            StreamQualityRank.rank(list).first(),
+            StreamListOrder.firstShown(list, null, StreamListSort.BEST_QUALITY_FIRST)
+        )
+    }
+
+    @Test fun firstShownKeepsUsenetForSourceOrder() {
+        val list = listOf(usenetRemux, remuxCopy)
+        assertEquals(usenetRemux, StreamListOrder.firstShown(list, null, StreamListSort.SOURCE_ORDER))
+    }
+
+    @Test fun firstShownKeepsAUsenetTopWithNoInstantCopyOfTheSameRelease() {
+        val otherGroupCopy = sized(
+            "Tortoise",
+            "Movie.2023.2160p.UHD.BluRay.REMUX.DV.HDR.TrueHD.7.1-OTHER.mkv",
+            GB * 20
+        )
+        val torrentCopy = remuxCopy.copy(url = null, infoHash = "0123456789abcdef")
+        val notCachedCopy = remuxCopy.copy(
+            debridCacheStatus = StreamDebridCacheStatus(
+                providerId = "torbox",
+                providerName = "Torbox",
+                state = StreamDebridCacheState.NOT_CACHED
+            )
+        )
+        val rdDownloadCopy = remuxCopy.copy(name = "[RD download] 2160p REMUX")
+        listOf(otherGroupCopy, torrentCopy, notCachedCopy, rdDownloadCopy).forEach { copy ->
+            val list = listOf(usenetRemux, copy)
+            assertEquals(
+                usenetRemux,
+                StreamListOrder.firstShown(list, null, StreamListSort.BEST_QUALITY_FIRST)
+            )
+            assertEquals(
+                usenetRemux,
+                StreamListOrder.firstShown(list, null, StreamListSort.RESOLUTION_THEN_SIZE)
+            )
+        }
+    }
+
+    @Test fun anExcludedUsenetRowIsNeverTheTop() {
+        val list = listOf(usenetYifyRemux, web4kBig)
+        assertEquals(
+            web4kBig,
+            StreamListOrder.firstShown(list, null, StreamListSort.BEST_QUALITY_FIRST)
+        )
+        assertEquals(
+            web4kBig,
+            StreamListOrder.firstShown(list, null, StreamListSort.RESOLUTION_THEN_SIZE)
+        )
+    }
+
+    @Test fun theVisibleListKeepsUsenetOnTop() {
+        val list = listOf(usenetRemux, remuxCopy, web1080Huge)
+        assertEquals(usenetRemux, order(list).apply(list).first())
+        assertEquals(usenetRemux, bySize(list).first())
+    }
+
+    private fun usenet(title: String, size: Long): Stream = Stream(
+        name = "4K Remux",
+        title = "$title\n${size / 1_000_000_000L} GB",
+        description = null,
+        url = null,
+        ytId = null,
+        infoHash = null,
+        fileIdx = null,
+        externalUrl = null,
+        behaviorHints = StreamBehaviorHints(
+            notWebReady = null,
+            bingeGroup = null,
+            countryWhitelist = null,
+            proxyHeaders = null,
+            filename = "$title.mkv",
+            videoSize = size
+        ),
+        addonName = "Built-in Usenet",
+        addonLogo = null,
+        nzbUrl = "https://indexer.example/nzb/1"
+    )
 
     private fun sized(addon: String, filename: String, bytes: Long?): Stream =
         stream(addon, filename).let { it.copy(behaviorHints = it.behaviorHints?.copy(videoSize = bytes)) }
