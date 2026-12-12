@@ -4,6 +4,7 @@ import com.nuvio.tv.data.repository.AddonRepositoryImpl
 import com.nuvio.tv.data.repository.CatalogRepositoryImpl
 import com.nuvio.tv.data.repository.LibraryRepositoryImpl
 import com.nuvio.tv.data.repository.MetaRepositoryImpl
+import com.nuvio.tv.castellano.CastellanoStreamRepositoryDecorator // [CASTELLANO-HOOK]
 import com.nuvio.tv.data.repository.StreamRepositoryImpl
 import com.nuvio.tv.data.repository.SubtitleRepositoryImpl
 import com.nuvio.tv.data.repository.SyncRepositoryImpl
@@ -44,7 +45,7 @@ abstract class RepositoryModule {
 
     @Binds
     @Singleton
-    abstract fun bindStreamRepository(impl: StreamRepositoryImpl): StreamRepository
+    abstract fun bindStreamRepository(impl: CastellanoStreamRepositoryDecorator): StreamRepository // [CASTELLANO-HOOK]
 
     @Binds
     @Singleton

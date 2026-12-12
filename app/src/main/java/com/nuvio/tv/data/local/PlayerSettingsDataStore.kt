@@ -35,6 +35,7 @@ import kotlin.math.roundToInt
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.nuvio.tv.ui.util.languageCodeToName
+import com.nuvio.tv.castellano.CastellanoMode // [CASTELLANO-HOOK]
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import com.nuvio.tv.ui.screens.player.NuvioExoPlayerPerformanceHelper
@@ -334,6 +335,7 @@ internal fun playbackReportsSwitch(stored: Boolean?, reportsAvailable: Boolean):
  */
 data class PlayerSettings(
     val playerPreference: PlayerPreference = PlayerPreference.INTERNAL,
+    val castellanoMode: CastellanoMode = CastellanoMode.PREFERIR_CASTELLANO, // [CASTELLANO-HOOK]
     val controlLayout: PlayerControlLayout? = null,
     val internalPlayerEngine: InternalPlayerEngine = InternalPlayerEngine.EXOPLAYER,
     val autoSwitchInternalPlayerOnError: Boolean = false,
@@ -906,6 +908,7 @@ class PlayerSettingsDataStore @Inject constructor(
 
     // Keys
     private val playerPreferenceKey = stringPreferencesKey("player_preference")
+    private val castellanoModeKey = stringPreferencesKey("castellano_mode") // [CASTELLANO-HOOK]
     private val controlLayoutKey = stringPreferencesKey("player_control_layout")
     private val internalPlayerEngineKey = stringPreferencesKey("internal_player_engine")
     private val autoSwitchInternalPlayerOnErrorKey = booleanPreferencesKey("auto_switch_internal_player_on_error")
@@ -1416,6 +1419,9 @@ class PlayerSettingsDataStore @Inject constructor(
                 playerPreference = prefs.typed(playerPreferenceKey)?.let {
                     runCatching { PlayerPreference.valueOf(it) }.getOrDefault(PlayerPreference.INTERNAL)
                 } ?: PlayerPreference.INTERNAL,
+                castellanoMode = prefs.typed(castellanoModeKey)?.let { // [CASTELLANO-HOOK]
+                    runCatching { CastellanoMode.valueOf(it) }.getOrDefault(CastellanoMode.PREFERIR_CASTELLANO) // [CASTELLANO-HOOK]
+                } ?: CastellanoMode.PREFERIR_CASTELLANO, // [CASTELLANO-HOOK]
                 internalPlayerEngine = prefs.typed(internalPlayerEngineKey)?.let {
                     runCatching { InternalPlayerEngine.valueOf(it) }.getOrDefault(InternalPlayerEngine.EXOPLAYER)
                 } ?: InternalPlayerEngine.EXOPLAYER,
@@ -1753,6 +1759,12 @@ class PlayerSettingsDataStore @Inject constructor(
             prefs[playerPreferenceKey] = preference.name
         }
     }
+
+    suspend fun setCastellanoMode(mode: CastellanoMode) { // [CASTELLANO-HOOK]
+        store().edit { prefs -> // [CASTELLANO-HOOK]
+            prefs[castellanoModeKey] = mode.name // [CASTELLANO-HOOK]
+        } // [CASTELLANO-HOOK]
+    } // [CASTELLANO-HOOK]
 
     suspend fun setInternalPlayerEngine(engine: InternalPlayerEngine) {
         store().edit { prefs ->

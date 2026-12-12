@@ -141,6 +141,10 @@ class PlaybackSettingsViewModel @Inject constructor(
         playerSettingsDataStore.setAutoSwitchInternalPlayerOnError(enabled)
     }
 
+    suspend fun setCastellanoMode(mode: com.nuvio.tv.castellano.CastellanoMode) { // [CASTELLANO-HOOK]
+        playerSettingsDataStore.setCastellanoMode(mode) // [CASTELLANO-HOOK]
+    } // [CASTELLANO-HOOK]
+
     suspend fun setExternalPlayerForwardSubtitles(enabled: Boolean) {
         playerSettingsDataStore.setExternalPlayerForwardSubtitles(enabled)
     }

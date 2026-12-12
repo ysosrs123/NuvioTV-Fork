@@ -35,6 +35,12 @@ internal fun PlaybackPlayerSection(
     val usesExternalPlayer = settings.playerPreference == PlayerPreference.EXTERNAL
 
     SettingsActionRow(
+        title = "Modo Castellano", // [CASTELLANO-HOOK]
+        subtitle = "Filtra y prioriza fuentes en Castellano (España)", // [CASTELLANO-HOOK]
+        value = settings.castellanoMode.label, // [CASTELLANO-HOOK]
+        onClick = { onUpdate { setCastellanoMode(settings.castellanoMode.next()) } } // [CASTELLANO-HOOK]
+    ) // [CASTELLANO-HOOK]
+    SettingsActionRow(
         title = stringResource(R.string.playback_default_player),
         subtitle = null,
         value = playerPreferenceLabel(settings.playerPreference),
