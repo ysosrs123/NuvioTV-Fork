@@ -114,8 +114,7 @@ internal fun SiloSetupDialog(
         onDismiss = dismiss,
         title = title,
         subtitle = stringResource(R.string.silo_setup_subtitle),
-        width = 640.dp,
-        backgroundContent = { SiloDialogBackground() }
+        width = 640.dp
     ) {
         SiloField(label = stringResource(R.string.servers_address)) {
             InputField(
@@ -169,11 +168,11 @@ private fun SiloMethodRow(title: String, description: String, selected: Boolean,
         onClick = onClick,
         leadingIcon = if (selected) Icons.Default.RadioButtonChecked else Icons.Default.RadioButtonUnchecked,
         trailingIcon = null,
-        subtitleContent = { _, alpha ->
+        subtitleContent = { focused, alpha ->
             Text(
                 text = description,
                 style = MaterialTheme.typography.bodySmall,
-                color = NuvioTheme.colors.TextSecondary.copy(alpha = alpha)
+                color = settingsRowText(NuvioTheme.colors.TextSecondary.copy(alpha = alpha), focused, secondary = true)
             )
         }
     )
@@ -206,8 +205,7 @@ private fun SiloSignInDialog(
         onDismiss = { if (!busy) onDismiss() },
         title = title,
         subtitle = subtitle,
-        width = 680.dp,
-        backgroundContent = { SiloDialogBackground() }
+        width = 680.dp
     ) {
         state.certificate?.let { certificate ->
             SiloLine(stringResource(R.string.servers_certificate_intro, certificate.host))
@@ -429,7 +427,7 @@ private fun SiloProfileTile(
         onClick = { if (enabled) onClick() },
         modifier = modifier
             .width(120.dp)
-            .settingsItemFocus(focused)
+            .settingsRowFocus(focused, shape)
             .settingsCutRing({ focused }, shape)
             .onFocusChanged { focused = it.isFocused },
         colors = settingsRowColors(),
@@ -448,7 +446,11 @@ private fun SiloProfileTile(
                 modifier = Modifier
                     .size(64.dp)
                     .background(
-                        if (selected) NuvioTheme.colors.Secondary.copy(alpha = 0.55f) else NuvioTheme.colors.TextPrimary.copy(alpha = 0.12f),
+                        when {
+                            focused && settingsPillOn() -> com.nuvio.tv.ui.v2.appearance.PureBlackLook.PillText.copy(alpha = if (selected) 0.24f else 0.1f)
+                            selected -> NuvioTheme.colors.Secondary.copy(alpha = 0.55f)
+                            else -> NuvioTheme.colors.TextPrimary.copy(alpha = 0.12f)
+                        },
                         CircleShape
                     ),
                 contentAlignment = Alignment.Center
@@ -456,13 +458,13 @@ private fun SiloProfileTile(
                 Text(
                     text = profile.name.trim().take(1).uppercase(),
                     style = MaterialTheme.typography.headlineSmall,
-                    color = NuvioTheme.colors.TextPrimary
+                    color = settingsRowText(NuvioTheme.colors.TextPrimary, focused)
                 )
             }
             Text(
                 text = profile.name,
                 style = MaterialTheme.typography.bodyMedium,
-                color = NuvioTheme.colors.TextPrimary,
+                color = settingsRowText(NuvioTheme.colors.TextPrimary, focused),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -473,7 +475,7 @@ private fun SiloProfileTile(
             Text(
                 text = tags.joinToString(" · "),
                 style = MaterialTheme.typography.labelSmall,
-                color = NuvioTheme.colors.TextSecondary
+                color = settingsRowText(NuvioTheme.colors.TextSecondary, focused, secondary = true)
             )
         }
     }
@@ -613,11 +615,6 @@ private fun SiloField(label: String, field: @Composable () -> Unit) {
     }
 }
 
-@Composable
-internal fun BoxScope.SiloDialogBackground() {
-    Box(Modifier.matchParentSize().background(NuvioTheme.colors.BackgroundElevated.copy(alpha = 0.94f)))
-}
-
 /** The link as people type it: no scheme, no trailing slash. */
 private fun String.shortLink(): String = substringAfter("://").trimEnd('/')
 
@@ -637,8 +634,7 @@ internal fun SiloProfileDialog(viewModel: MediaServersViewModel, current: String
         onDismiss = { if (!state.busy) viewModel.closeSiloProfiles() },
         title = if (pinFor != null) stringResource(R.string.silo_pin_title, pinFor.name) else stringResource(R.string.silo_profiles_title),
         subtitle = if (pinFor == null) stringResource(R.string.servers_silo_profile_description) else null,
-        width = 680.dp,
-        backgroundContent = { SiloDialogBackground() }
+        width = 680.dp
     ) {
         when {
             state.loading -> SiloLine(stringResource(R.string.servers_quick_connect_starting), centred = true)

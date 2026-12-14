@@ -531,7 +531,7 @@ fun AdvancedSettingsContent(
                     subtitleContent = if (hasStream && !localStream) {
                         { focused, contentAlpha ->
                             val lineStyle = MaterialTheme.typography.bodySmall
-                            val lineColor = NuvioTheme.colors.TextSecondary.copy(alpha = contentAlpha)
+                            val lineColor = settingsRowText(NuvioTheme.colors.TextSecondary.copy(alpha = contentAlpha), focused, secondary = true)
                             Text(
                                 text = stringResource(R.string.stream_test_server_label, lastStreamUrl.let { android.net.Uri.parse(it).host } ?: stringResource(R.string.stream_quality_unknown)),
                                 style = lineStyle,
@@ -577,7 +577,9 @@ fun AdvancedSettingsContent(
                 SettingsActionRow(
                     title = stringResource(if (isStreamRunning && streamDiagnostic.mode == StreamDiagnosticMode.ADVANCED)
                         R.string.action_cancel else R.string.stream_diagnostic_advanced),
-                    subtitle = stringResource(R.string.diagnostic_comparison_limits),
+                    subtitle = stringResource(R.string.diagnostic_comparison_limits) +
+                        if (dvPlayerSettings.autoSpeedupEnabled) "\n" + stringResource(R.string.diagnostic_comparison_auto_speedup) else "",
+                    subtitleMaxLines = 6,
                     enabled = hasStream && !localStream && (!isStreamRunning || streamDiagnostic.mode == StreamDiagnosticMode.ADVANCED),
                     onClick = {
                         if (isStreamRunning) streamDiagnostic.cancel()

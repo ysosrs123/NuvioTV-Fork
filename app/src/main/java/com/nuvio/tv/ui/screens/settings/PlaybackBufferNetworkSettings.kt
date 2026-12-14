@@ -1,6 +1,6 @@
 package com.nuvio.tv.ui.screens.settings
 
-import com.nuvio.tv.ui.theme.NuvioPrimitives
+import com.nuvio.tv.ui.v2.components.arcSurfaceColor
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.compose.foundation.background
@@ -533,14 +533,14 @@ internal fun PlaybackMemoryUsageCard(settings: PlayerSettings) {
         BufferSettingsNumbers.totalStatus(totalUsageMb, totalRamBytes)
     )
     val usageColor = when (usageStatus) {
-        MemoryUsageStatus.DANGER -> Color(0xFFF44336)
-        MemoryUsageStatus.WARNING -> Color(0xFFFF9800)
-        MemoryUsageStatus.SAFE -> NuvioPrimitives.success
+        MemoryUsageStatus.DANGER -> NuvioTheme.colors.Error
+        MemoryUsageStatus.WARNING -> NuvioTheme.colors.Warning
+        MemoryUsageStatus.SAFE -> NuvioTheme.colors.Success
     }
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(color = NuvioTheme.colors.BackgroundCard, shape = RoundedCornerShape(10.dp))
+            .background(arcSurfaceColor(NuvioTheme.colors.BackgroundCard), RoundedCornerShape(10.dp))
             .border(NuvioTheme.spacing.hairline, usageColor.copy(alpha = 0.35f), RoundedCornerShape(10.dp))
             .padding(horizontal = 14.dp, vertical = 10.dp)
     ) {

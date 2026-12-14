@@ -262,6 +262,22 @@ class PlaybackSettingsViewModel @Inject constructor(
         playerSettingsDataStore.setNightMode(level)
     }
 
+    suspend fun setNightScheduleEnabled(enabled: Boolean) {
+        playerSettingsDataStore.setNightScheduleEnabled(enabled)
+    }
+
+    suspend fun setNightScheduleLevel(level: com.nuvio.tv.data.local.NightModeLevel) {
+        playerSettingsDataStore.setNightScheduleLevel(level)
+    }
+
+    suspend fun setNightScheduleFrom(minute: Int) {
+        playerSettingsDataStore.setNightScheduleFrom(minute)
+    }
+
+    suspend fun setNightScheduleUntil(minute: Int) {
+        playerSettingsDataStore.setNightScheduleUntil(minute)
+    }
+
     suspend fun setRememberAudioDelayPerDevice(enabled: Boolean) {
         playerSettingsDataStore.setRememberAudioDelayPerDevice(enabled)
     }

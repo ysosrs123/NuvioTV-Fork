@@ -114,6 +114,7 @@ internal fun SettingsSearchContent(
     onQueryChange: (String) -> Unit,
     visibleCategories: List<SettingsCategory>,
     isEssentialMode: Boolean,
+    simklConnected: Boolean,
     listState: LazyListState,
     returnKey: Int?,
     initialFocusRequester: FocusRequester?,
@@ -123,9 +124,11 @@ internal fun SettingsSearchContent(
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val isV2 = LocalV2Appearance.current != null
-    val inReach = remember(visibleCategories, isV2, context) {
+    val inReach = remember(visibleCategories, isV2, simklConnected, context) {
         val room = context.roomForBackgroundSound()
-        SETTINGS_SEARCH_ENTRIES.filter { it.category in visibleCategories && it.shownIn(isV2) && it.fitsBox(room) }
+        SETTINGS_SEARCH_ENTRIES.filter {
+            it.category in visibleCategories && it.shownIn(isV2) && it.fitsBox(room) && it.connectedFor(simklConnected)
+        }
     }
     val items = remember(context, inReach) { context.searchItems(inReach) }
     val found = remember(items, query) {
@@ -223,13 +226,13 @@ internal fun SettingsSearchContent(
                         title = item.title,
                         annotatedTitle = underlined(item.title, query),
                         subtitle = null,
-                        subtitleContent = { _, contentAlpha ->
+                        subtitleContent = { focused, contentAlpha ->
                             Column(verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xxs)) {
                                 if (item.explanation.isNotBlank()) {
                                     Text(
                                         text = underlined(item.explanation, query),
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = NuvioTheme.colors.TextSecondary.copy(alpha = contentAlpha),
+                                        color = settingsRowText(NuvioTheme.colors.TextSecondary.copy(alpha = contentAlpha), focused, secondary = true),
                                         maxLines = 3,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -237,7 +240,7 @@ internal fun SettingsSearchContent(
                                 Text(
                                     text = item.path,
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = NuvioTheme.colors.TextTertiary.copy(alpha = contentAlpha),
+                                    color = settingsRowText(NuvioTheme.colors.TextTertiary.copy(alpha = contentAlpha), focused, secondary = true),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )

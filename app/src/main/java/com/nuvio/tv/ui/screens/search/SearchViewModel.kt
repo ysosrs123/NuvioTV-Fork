@@ -6,6 +6,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.R
 import com.nuvio.tv.core.network.NetworkResult
+import com.nuvio.tv.core.ratinglimit.ratedItemsOnly
+import com.nuvio.tv.core.ratinglimit.withRatedCatalogsOnly
 import com.nuvio.tv.data.local.DiscoverSelectionDataStore
 import com.nuvio.tv.data.local.LayoutPreferenceDataStore
 import com.nuvio.tv.data.local.SearchHistoryDataStore
@@ -122,6 +124,7 @@ class SearchViewModel @Inject constructor(
     private val suggestionNames = mutableMapOf<Int, List<String>>()
     private var suggestionCatalogCount = 0
     private var revealBatchAfterNextDiscoverFetch = false
+    private val discoverSeenKeys = HashSet<String>()
     private var hideUnreleasedContent = false
 
     private companion object {
@@ -864,7 +867,7 @@ class SearchViewModel @Inject constructor(
                         val ratingLimits = com.nuvio.tv.core.ratinglimit.ratingLimitGateOrNull(context)
                         val limit = ratingLimits?.let { gate -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { gate.activeLimit() } }
                         val row = if (limit == null || ratingLimits == null) result.data else result.data.copy(
-                            items = ratingLimits.keepFitting(limit, result.data.items) { it.id to it.apiType }
+                            items = ratingLimits.keepFitting(limit, ratedItemsOnly(result.data.apiType, result.data.items)) { it.id to it.apiType }
                         )
                         if (!isCurrentSearch(generation, query)) return@collect
                         catalogsMap[key] = row
@@ -945,8 +948,13 @@ class SearchViewModel @Inject constructor(
                 when (result) {
                     is NetworkResult.Success -> {
                         if (!isCurrentSearch(generation, query)) return@collect
+                        val ratingLimits = com.nuvio.tv.core.ratinglimit.ratingLimitGateOrNull(context)
+                        val limit = ratingLimits?.let { gate -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { gate.activeLimit() } }
+                        val incoming = if (limit == null || ratingLimits == null) result.data.items else
+                            ratingLimits.keepFitting(limit, ratedItemsOnly(result.data.apiType, result.data.items)) { it.id to it.apiType }
+                        if (!isCurrentSearch(generation, query)) return@collect
                         val latestRow = catalogsMap[key] ?: return@collect
-                        catalogsMap[key] = latestRow.mergeCatalogPage(result.data)
+                        catalogsMap[key] = latestRow.mergeCatalogPage(result.data, incoming)
                         scheduleCatalogRowsUpdate()
                     }
                     is NetworkResult.Error -> {
@@ -1047,8 +1055,15 @@ class SearchViewModel @Inject constructor(
         return if (ready) catalogOrder[firstReal] else null
     }
 
-    private suspend fun searchAddons(): List<Addon> =
-        addonRepository.getInstalledAddons().first().enabledAddons() + serverCatalog.searchAddons.first()
+    private suspend fun isRatingLimited(): Boolean {
+        val gate = com.nuvio.tv.core.ratinglimit.ratingLimitGateOrNull(context) ?: return false
+        return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { gate.activeLimit() } != null
+    }
+
+    private suspend fun searchAddons(): List<Addon> {
+        val own = addonRepository.getInstalledAddons().first().enabledAddons()
+        return (if (isRatingLimited()) own.withRatedCatalogsOnly() else own) + serverCatalog.searchAddons.first()
+    }
 
     private suspend fun loadDiscoverCatalogs() {
         if (_uiState.value.discoverLocation == DiscoverLocation.OFF) return
@@ -1273,7 +1288,7 @@ class SearchViewModel @Inject constructor(
                 if (_uiState.value.discoverLocation == DiscoverLocation.OFF) return@collect
                 when (result) {
                     is NetworkResult.Success -> {
-                        val incoming = result.data.items
+                        val incoming = if (isRatingLimited()) ratedItemsOnly(selectedCatalog.type, result.data.items) else result.data.items
                         val existing = if (reset) {
                             emptyList()
                         } else {
@@ -1282,9 +1297,6 @@ class SearchViewModel @Inject constructor(
                         val existingKeys = existing.asSequence()
                             .map { "${it.apiType}:${it.id}" }
                             .toSet()
-                        val hasNewUniqueIncoming = incoming.any { item ->
-                            "${item.apiType}:${item.id}" !in existingKeys
-                        }
                         val merged = if (reset) incoming else (existing + incoming)
                         val rawDeduped = merged.distinctBy { "${it.apiType}:${it.id}" }
                         val deduped = if (hideUnreleasedContent) {
@@ -1304,7 +1316,10 @@ class SearchViewModel @Inject constructor(
                         }
                         val visible = deduped.take(visibleLimit)
                         val pending = deduped.drop(visibleLimit)
-                        val shouldStopPagination = !reset && !hasNewUniqueIncoming
+                        if (reset) discoverSeenKeys.clear()
+                        discoverSeenKeys += existingKeys
+                        val shouldStopPagination = !reset && !discoverPageHasNewItems(result.data.items, discoverSeenKeys)
+                        result.data.items.forEach { discoverSeenKeys += "${it.apiType}:${it.id}" }
                         _uiState.update {
                             it.copy(
                                 discoverLoading = false,
@@ -1373,6 +1388,10 @@ class SearchViewModel @Inject constructor(
         return catalogRowStableKey(addonId, addonBaseUrl, type, catalogId)
     }
 }
+
+/** Judged on the page as the add-on sent it, so a page the rating limit empties does not end paging. */
+internal fun discoverPageHasNewItems(page: List<MetaPreview>, shownKeys: Set<String>): Boolean =
+    page.any { item -> "${item.apiType}:${item.id}" !in shownKeys }
 
 internal fun resolveDiscoverCatalog(
     catalogs: List<DiscoverCatalog>,

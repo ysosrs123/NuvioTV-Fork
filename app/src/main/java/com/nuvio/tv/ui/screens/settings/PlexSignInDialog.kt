@@ -102,8 +102,7 @@ internal fun PlexSignInDialog(
         onDismiss = { if (!busy) dismiss() },
         title = title,
         subtitle = subtitle,
-        width = 700.dp,
-        backgroundContent = { SiloDialogBackground() }
+        width = 700.dp
     ) {
         when (state.step) {
             PlexSignInStep.CODE -> PlexCodePanel(state, onNewCode = flow::newCode, onCancel = dismiss)
@@ -298,7 +297,7 @@ private fun PlexUserTile(
         onClick = { if (enabled) onClick() },
         modifier = modifier
             .width(120.dp)
-            .settingsItemFocus(focused)
+            .settingsRowFocus(focused, shape)
             .settingsCutRing({ focused }, shape)
             .onFocusChanged { focused = it.isFocused },
         colors = settingsRowColors(),
@@ -317,7 +316,11 @@ private fun PlexUserTile(
                 modifier = Modifier
                     .size(64.dp)
                     .background(
-                        if (selected) NuvioTheme.colors.Secondary.copy(alpha = 0.55f) else NuvioTheme.colors.TextPrimary.copy(alpha = 0.12f),
+                        when {
+                            focused && settingsPillOn() -> com.nuvio.tv.ui.v2.appearance.PureBlackLook.PillText.copy(alpha = if (selected) 0.24f else 0.1f)
+                            selected -> NuvioTheme.colors.Secondary.copy(alpha = 0.55f)
+                            else -> NuvioTheme.colors.TextPrimary.copy(alpha = 0.12f)
+                        },
                         CircleShape
                     ),
                 contentAlignment = Alignment.Center
@@ -325,13 +328,13 @@ private fun PlexUserTile(
                 Text(
                     text = user.name.trim().take(1).uppercase(),
                     style = MaterialTheme.typography.headlineSmall,
-                    color = NuvioTheme.colors.TextPrimary
+                    color = settingsRowText(NuvioTheme.colors.TextPrimary, focused)
                 )
             }
             Text(
                 text = user.name,
                 style = MaterialTheme.typography.bodyMedium,
-                color = NuvioTheme.colors.TextPrimary,
+                color = settingsRowText(NuvioTheme.colors.TextPrimary, focused),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -343,7 +346,7 @@ private fun PlexUserTile(
             Text(
                 text = tags.joinToString(" · "),
                 style = MaterialTheme.typography.labelSmall,
-                color = NuvioTheme.colors.TextSecondary
+                color = settingsRowText(NuvioTheme.colors.TextSecondary, focused, secondary = true)
             )
         }
     }
@@ -370,8 +373,7 @@ internal fun PlexUserDialog(viewModel: MediaServersViewModel, current: String?) 
         onDismiss = { if (!state.busy) viewModel.closePlexUsers() },
         title = if (pinFor != null) stringResource(R.string.silo_pin_title, pinFor.name) else stringResource(R.string.plex_home_user),
         subtitle = if (pinFor == null) stringResource(R.string.plex_home_user_description) else null,
-        width = 700.dp,
-        backgroundContent = { SiloDialogBackground() }
+        width = 700.dp
     ) {
         when {
             state.loading -> SiloLine(stringResource(R.string.servers_quick_connect_starting), centred = true)

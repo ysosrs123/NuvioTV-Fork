@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.ui.screens.settings
 
+import com.nuvio.tv.ui.v2.components.arcSurfaceColor
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -369,7 +370,7 @@ private fun AfrCapabilityWarningCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(SettingsSecondaryCardRadius))
-            .background(NuvioTheme.colors.BackgroundCard)
+            .background(arcSurfaceColor(NuvioTheme.colors.BackgroundCard), RoundedCornerShape(SettingsSecondaryCardRadius))
             .border(
                 width = NuvioTheme.spacing.hairline,
                 color = warningTone.copy(alpha = 0.55f),

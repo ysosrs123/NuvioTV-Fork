@@ -97,13 +97,15 @@ class MdbListTrackerViewModel @Inject constructor(
                 currentSync?.isLoading == true -> context.getString(R.string.mdblist_status_syncing)
                 connected && currentSync?.snapshot?.checkedAtEpochMs != null -> context.getString(
                     R.string.mdblist_last_synced,
-                    DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).withZone(ZoneId.systemDefault())
-                        .format(Instant.ofEpochMilli(currentSync.snapshot.checkedAtEpochMs))
+                    shortDateTime(currentSync.snapshot.checkedAtEpochMs)
                 )
                 current && authorization.session != null -> context.getString(R.string.mdblist_status_enter_code)
                 else -> null
             },
             errorMessage = transient.error ?: authorization.error?.takeIf { current }?.message()
+                ?: authorization.lastSignOut
+                    ?.takeIf { current && !connected && authorization.session == null && authorization.disconnectedAtEpochMs == null }
+                    ?.let { context.getString(R.string.mdblist_signed_out_by_server, shortDateTime(it.atEpochMs)) }
                 ?: currentSync?.error?.message()
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, MdbListTrackerUiState(credentialsConfigured = auth.hasRequiredCredentials()))
@@ -220,6 +222,10 @@ class MdbListTrackerViewModel @Inject constructor(
 
     fun onSyncNow() = sync.refreshAsync(TrackingRefreshIntent.USER_INITIATED)
     fun onAccountOpened() = sync.refreshAsync(TrackingRefreshIntent.AUTOMATIC)
+
+    private fun shortDateTime(epochMs: Long): String =
+        DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).withZone(ZoneId.systemDefault())
+            .format(Instant.ofEpochMilli(epochMs))
 
     private fun Exception.messageForUser(): String =
         if (this is MdbListAuthException) error.message() else toMdbListSyncError().message()

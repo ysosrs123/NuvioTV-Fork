@@ -1,5 +1,8 @@
 package com.nuvio.tv.ui.screens.settings
 
+import com.nuvio.tv.ui.v2.components.arcInset
+import com.nuvio.tv.ui.v2.components.arcLook
+import com.nuvio.tv.ui.v2.components.ArcLook
 import android.view.KeyEvent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -120,10 +123,13 @@ internal fun HexColorEditor(
                 text = "#" + digits.padEnd(6, '–'),
                 style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Monospace),
                 color = NuvioTheme.colors.TextPrimary,
-                modifier = Modifier.background(
-                    if (replaceOnInput) Color.White.copy(alpha = 0.14f) else Color.Transparent,
-                    RoundedCornerShape(4.dp)
-                )
+                // The mark that the next key replaces the whole value.
+                modifier = if (replaceOnInput) {
+                    val white = Color.White
+                    Modifier.arcInset(RoundedCornerShape(4.dp), white.copy(alpha = 0.14f))
+                } else {
+                    Modifier
+                }
             )
         }
 
@@ -169,23 +175,41 @@ internal fun HexColorEditor(
             modifier = Modifier.settingsOptionRow(cancelFocusRequester),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Button(
-                onClick = onDismiss,
-                modifier = Modifier.weight(1f).height(36.dp).focusRequester(cancelFocusRequester)
-            ) {
-                Text(stringResource(R.string.action_cancel))
-            }
-            Button(
-                onClick = { color?.let(onConfirm) },
-                enabled = color != null,
-                modifier = Modifier.weight(1f).height(36.dp),
-                colors = ButtonDefaults.colors(
-                    containerColor = Color.White,
-                    contentColor = Color.Black,
-                    focusedContainerColor = Color.White,
-                    focusedContentColor = Color.Black
+            if (arcLook() == ArcLook.STANDARD) {
+                Button(
+                    onClick = onDismiss,
+                    modifier = Modifier.weight(1f).height(36.dp).focusRequester(cancelFocusRequester)
+                ) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+                val white = Color.White
+                val ink = Color.Black
+                Button(
+                    onClick = { color?.let(onConfirm) },
+                    enabled = color != null,
+                    modifier = Modifier.weight(1f).height(36.dp),
+                    colors = ButtonDefaults.colors(
+                        containerColor = white,
+                        contentColor = ink,
+                        focusedContainerColor = white,
+                        focusedContentColor = ink
+                    )
+                ) { Text(stringResource(R.string.custom_theme_use_color)) }
+            } else {
+                // The shared buttons keep their own height, which fits their padding in every look.
+                SettingsDialogActionButton(
+                    text = stringResource(R.string.action_cancel),
+                    onClick = onDismiss,
+                    modifier = Modifier.weight(1f).focusRequester(cancelFocusRequester)
                 )
-            ) { Text(stringResource(R.string.custom_theme_use_color)) }
+                SettingsDialogActionButton(
+                    text = stringResource(R.string.custom_theme_use_color),
+                    onClick = { color?.let(onConfirm) },
+                    primary = true,
+                    enabled = color != null,
+                    modifier = Modifier.weight(1f)
+                )
+            }
         }
     }
 }

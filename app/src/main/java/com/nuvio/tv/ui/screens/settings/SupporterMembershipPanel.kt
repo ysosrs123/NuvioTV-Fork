@@ -57,6 +57,10 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import com.nuvio.tv.ui.v2.components.arcSurface
+import com.nuvio.tv.ui.v2.components.arcLook
+import com.nuvio.tv.ui.v2.components.SurfaceKind
+import com.nuvio.tv.ui.v2.components.ArcLook
 
 internal const val PatreonMembershipUrl = "https://www.patreon.com/settings/memberships"
 
@@ -102,8 +106,11 @@ internal fun SupporterMembershipPanel(
         modifier = modifier
             .fillMaxSize()
             .clip(RoundedCornerShape(28.dp))
-            .background(MembershipCardColor)
-            .border(NuvioTheme.spacing.hairline, Color.White.copy(alpha = 0.1f), RoundedCornerShape(28.dp))
+            .then(
+                if (arcLook() == ArcLook.STANDARD) Modifier.background(MembershipCardColor)
+                    .border(NuvioTheme.spacing.hairline, com.nuvio.tv.ui.v2.components.arcControlLine(Color.White.copy(alpha = 0.1f)), RoundedCornerShape(28.dp))
+                else Modifier.arcSurface(SurfaceKind.PANEL, RoundedCornerShape(28.dp), MembershipCardColor)
+            )
             .padding(horizontal = 28.dp, vertical = NuvioTheme.spacing.xxl)
     ) {
         MembershipPanelFront(
@@ -480,24 +487,34 @@ private fun MembershipPanelBack(
             )
         }
         Spacer(modifier = Modifier.height(18.dp))
-        Button(
-            onClick = onHideQr,
-            modifier = Modifier
-                .focusRequester(backFocusRequester)
-                .focusProperties { canFocus = isVisible }
-                .fillMaxWidth(),
-            colors = ButtonDefaults.colors(
-                containerColor = NuvioTheme.colors.BackgroundCard,
-                focusedContainerColor = NuvioTheme.colors.FocusBackground,
-                contentColor = NuvioTheme.colors.TextPrimary,
-                focusedContentColor = NuvioTheme.colors.Primary
-            ),
-            shape = ButtonDefaults.shape(RoundedCornerShape(50))
-        ) {
-            Text(
+        val backModifier = Modifier
+            .focusRequester(backFocusRequester)
+            .focusProperties { canFocus = isVisible }
+            .fillMaxWidth()
+        if (arcLook() == ArcLook.STANDARD) {
+            val standardRest = NuvioTheme.colors.BackgroundCard
+            Button(
+                onClick = onHideQr,
+                modifier = backModifier,
+                colors = ButtonDefaults.colors(
+                    containerColor = standardRest,
+                    focusedContainerColor = NuvioTheme.colors.FocusBackground,
+                    contentColor = NuvioTheme.colors.TextPrimary,
+                    focusedContentColor = NuvioTheme.colors.Primary
+                ),
+                shape = ButtonDefaults.shape(RoundedCornerShape(50))
+            ) {
+                Text(
+                    text = stringResource(R.string.supporters_contributors_back_button),
+                    modifier = Modifier.padding(vertical = NuvioTheme.spacing.xs),
+                    fontWeight = FontWeight.Medium
+                )
+            }
+        } else {
+            SettingsDialogActionButton(
                 text = stringResource(R.string.supporters_contributors_back_button),
-                modifier = Modifier.padding(vertical = NuvioTheme.spacing.xs),
-                fontWeight = FontWeight.Medium
+                onClick = onHideQr,
+                modifier = backModifier
             )
         }
     }

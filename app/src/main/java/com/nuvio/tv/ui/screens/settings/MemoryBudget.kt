@@ -54,7 +54,6 @@ object MemoryBudget {
 
     const val MIN_CONNECTIONS = 2
     const val MAX_CONNECTIONS = PlayerSettings.MAX_PARALLEL_CONNECTION_COUNT
-    const val MAX_CONNECTIONS_NATIVE_MEMORY = PlayerSettings.MAX_PARALLEL_CONNECTION_COUNT_NATIVE_MEMORY
     const val MIN_CHUNK_MB = 8
     const val MAX_CHUNK_MB = PlayerSettings.MAX_PARALLEL_CHUNK_SIZE_KB / 1024
     // Low-RAM devices (1-2 GB class): the session's protected set (playhead
@@ -237,21 +236,6 @@ object MemoryBudget {
         val sessionHeadroom = if (isLowRamTier) 2 else 4
         return (depth + sessionHeadroom) * chunkSizeMb
     }
-
-    /** Total usage for the DISPLAYED estimate: buffer plus the exact parallel overhead. */
-    fun displayTotalUsageMb(
-        bufferMb: Int,
-        connectionCount: Int,
-        chunkSizeMb: Int,
-        parallelEnabled: Boolean,
-        safeNativeLimitMb: Int,
-        deepPathActive: Boolean,
-    ): Int =
-        bufferMb + if (parallelEnabled) {
-            displayParallelOverheadMb(connectionCount, chunkSizeMb, safeNativeLimitMb, bufferMb, deepPathActive)
-        } else {
-            0
-        }
 
     /** Hard chunk-size ceiling for this device; binds everywhere, including performance mode. */
     fun tierMaxChunkMb(nativeMemory: Boolean, connections: Int): Int =

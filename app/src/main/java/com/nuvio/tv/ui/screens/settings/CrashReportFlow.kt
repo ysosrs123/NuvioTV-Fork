@@ -149,6 +149,9 @@ class CrashReportViewModel @Inject constructor(
     }
 }
 
+/** A box that ran short while Arc was normal is proven outside Arc: no report, as on Home where the prompt stays quiet. */
+internal fun crashFindingAllowsSend(finding: ExitFinding): Boolean = finding !is ExitFinding.LowMemory
+
 /** The check shown before sending, by its report key; the box runtime notice comes first when both apply. */
 internal fun crashCheckKey(boxRuntime: Boolean, found: ExitFinding?): String? =
     if (boxRuntime) ExitRules.BOX_RUNTIME_CHECK else found?.key
@@ -273,12 +276,13 @@ private fun CrashReportFlow(
             CrashStep.Check -> BoxRuntimeCheckStep(onSendAnyway = { step = CrashStep.Ready }, onCancel = onClose)
             CrashStep.Found -> found?.let { finding ->
                 ReportEyebrow()
+                val sendOk = crashFindingAllowsSend(finding)
                 WhatArcFoundStep(
                     title = stringResource(finding.titleRes()),
                     detail = finding.detail(),
-                    hint = stringResource(R.string.report_check_hint),
+                    hint = stringResource(if (sendOk) R.string.report_check_hint else R.string.report_check_blocked_hint_here),
                     row = null,
-                    sendAllowed = true,
+                    sendAllowed = sendOk,
                     onRow = {},
                     onSendAnyway = { step = CrashStep.Ready },
                     onCancel = onClose

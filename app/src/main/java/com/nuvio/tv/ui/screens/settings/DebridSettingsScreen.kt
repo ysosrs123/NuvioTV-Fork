@@ -1078,8 +1078,8 @@ private fun DebridTextListDialog(
             onClick = { inputFocusRequester.requestFocus() },
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.colors(
-                containerColor = Color.Black.copy(alpha = 0.85f),
-                focusedContainerColor = Color.Black.copy(alpha = 0.85f)
+                containerColor = settingsItemColor(NuvioTheme.colors.BackgroundCard),
+                focusedContainerColor = settingsItemColor(NuvioTheme.colors.BackgroundCard)
             ),
             shape = CardDefaults.shape(RoundedCornerShape(10.dp)),
             scale = CardDefaults.scale(focusedScale = 1f)
@@ -1642,8 +1642,6 @@ private fun DebridApiKeyDialog(
     onDismiss: () -> Unit
 ) {
     var value by remember(currentValue) { mutableStateOf(currentValue) }
-    var isInputFocused by remember { mutableStateOf(false) }
-    val inputFocusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
     val validating by viewModel.validating.collectAsStateWithLifecycle()
@@ -1669,72 +1667,14 @@ private fun DebridApiKeyDialog(
         width = 700.dp,
         suppressFirstKeyUp = false
     ) {
-        Card(
-            onClick = { inputFocusRequester.requestFocus() },
-            modifier = Modifier
-                .fillMaxWidth()
-                .onFocusChanged { isInputFocused = it.isFocused || it.hasFocus },
-            colors = CardDefaults.colors(
-                containerColor = Color.Black.copy(alpha = 0.85f),
-                focusedContainerColor = Color.Black.copy(alpha = 0.85f)
-            ),
-            border = CardDefaults.border(
-                border = Border(
-                    border = BorderStroke(NuvioTheme.spacing.hairline, NuvioTheme.colors.Border),
-                    shape = RoundedCornerShape(10.dp)
-                ),
-                focusedBorder = Border(
-                    border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                    shape = RoundedCornerShape(10.dp)
-                )
-            ),
-            shape = CardDefaults.shape(RoundedCornerShape(10.dp)),
-            scale = CardDefaults.scale(focusedScale = 1f)
-        ) {
-            Box(modifier = Modifier.padding(horizontal = 14.dp, vertical = NuvioTheme.spacing.md)) {
-                BasicTextField(
-                    value = value,
-                    onValueChange = { value = it },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .focusRequester(inputFocusRequester)
-                        .onKeyEvent { event ->
-                            val native = event.nativeKeyEvent
-                            when {
-                                native.keyCode == KeyEvent.KEYCODE_DPAD_CENTER &&
-                                    native.action == KeyEvent.ACTION_DOWN -> true
-                                (native.keyCode == KeyEvent.KEYCODE_ENTER ||
-                                    native.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER) &&
-                                    native.action == KeyEvent.ACTION_DOWN -> {
-                                    submit()
-                                    true
-                                }
-                                else -> false
-                            }
-                        },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(
-                        onDone = { submit() }
-                    ),
-                    textStyle = MaterialTheme.typography.bodyMedium.copy(color = NuvioTheme.colors.TextPrimary,
-                                            textDirection = TextDirection.Content),
-                    cursorBrush = SolidColor(
-                        if (isInputFocused) Color.White else Color.Transparent
-                    ),
-                    decorationBox = { innerTextField ->
-                        if (value.isBlank()) {
-                            Text(
-                                text = placeholder,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = NuvioTheme.colors.TextTertiary
-                            )
-                        }
-                        innerTextField()
-                    }
-                )
-            }
-        }
+        com.nuvio.tv.ui.screens.account.InputField(
+            value = value,
+            onValueChange = { value = it },
+            placeholder = placeholder,
+            imeAction = ImeAction.Done,
+            onImeAction = { submit() },
+            modifier = Modifier.fillMaxWidth()
+        )
 
         SettingsDialogActionRow {
             SettingsDialogActionButton(

@@ -27,6 +27,7 @@ import com.nuvio.tv.domain.model.ContinueWatchingSortMode
 import com.nuvio.tv.domain.model.DiscoverLocation
 import com.nuvio.tv.domain.model.WatchedTitlesMode
 import com.nuvio.tv.domain.model.DetailImdbRatingsVisibility
+import com.nuvio.tv.data.local.DetailButtonLabels
 import com.nuvio.tv.domain.model.EpisodeOptionsOverlayStyle
 import com.nuvio.tv.domain.model.FocusedPosterTrailerPlaybackTarget
 import com.nuvio.tv.domain.model.HomeLayout
@@ -83,6 +84,7 @@ data class LayoutSettingsUiState(
     val randomEpisodeEnabled: Boolean = false,
     val episodeOptionsOverlayStyle: EpisodeOptionsOverlayStyle = EpisodeOptionsOverlayStyle.BLUR,
     val episodeSynopsisUnderRow: Boolean = true,
+    val detailButtonLabels: DetailButtonLabels = DetailButtonLabels.ALWAYS,
     val homeImdbRatingsVisibility: HomeImdbRatingsVisibility = HomeImdbRatingsVisibility.SHOW_ALL,
     val detailImdbRatingsVisibility: DetailImdbRatingsVisibility = DetailImdbRatingsVisibility.SHOW_ALL,
     val blurContinueWatchingNextUp: Boolean = false,
@@ -104,9 +106,7 @@ data class LayoutSettingsUiState(
     val showFullReleaseDate: Boolean = true,
     val nextUpFromFurthestEpisode: Boolean = true,
     val showUnairedNextUp: Boolean = true,
-    val showPremieresInCw: Boolean = true,
     val showLibraryBadge: Boolean = true,
-    val hideCalendar: Boolean = false,
     val continueWatchingEnabled: Boolean = true,
     val continueWatchingSortMode: ContinueWatchingSortMode = ContinueWatchingSortMode.DEFAULT,
     val continueWatchingClickAction: ContinueWatchingClickAction = ContinueWatchingClickAction.STREAM,
@@ -165,6 +165,7 @@ sealed class LayoutSettingsEvent {
     data class SetRandomEpisodeEnabled(val enabled: Boolean) : LayoutSettingsEvent()
     data class SetEpisodeOptionsOverlayStyle(val style: EpisodeOptionsOverlayStyle) : LayoutSettingsEvent()
     data class SetEpisodeSynopsisUnderRow(val enabled: Boolean) : LayoutSettingsEvent()
+    data class SetDetailButtonLabels(val labels: DetailButtonLabels) : LayoutSettingsEvent()
     data class SetHomeImdbRatingsVisibility(val visibility: HomeImdbRatingsVisibility) : LayoutSettingsEvent()
     data class SetDetailImdbRatingsVisibility(val visibility: DetailImdbRatingsVisibility) : LayoutSettingsEvent()
     data class SetBlurContinueWatchingNextUp(val enabled: Boolean) : LayoutSettingsEvent()
@@ -186,9 +187,7 @@ sealed class LayoutSettingsEvent {
     data class SetShowFullReleaseDate(val enabled: Boolean) : LayoutSettingsEvent()
     data class SetNextUpFromFurthestEpisode(val enabled: Boolean) : LayoutSettingsEvent()
     data class SetShowUnairedNextUp(val enabled: Boolean) : LayoutSettingsEvent()
-    data class SetShowPremieresInCw(val enabled: Boolean) : LayoutSettingsEvent()
     data class SetShowLibraryBadge(val enabled: Boolean) : LayoutSettingsEvent()
-    data class SetHideCalendar(val hidden: Boolean) : LayoutSettingsEvent()
     data class SetContinueWatchingEnabled(val enabled: Boolean) : LayoutSettingsEvent()
     data class SetContinueWatchingSortMode(val mode: ContinueWatchingSortMode) : LayoutSettingsEvent()
     data class SetContinueWatchingClickAction(val action: ContinueWatchingClickAction) : LayoutSettingsEvent()
@@ -411,6 +410,11 @@ class LayoutSettingsViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
+            layoutPreferenceDataStore.detailButtonLabels.distinctUntilChanged().collectLatest { labels ->
+                updateUiStateIfChanged { it.copy(detailButtonLabels = labels) }
+            }
+        }
+        viewModelScope.launch {
             layoutPreferenceDataStore.homeImdbRatingsVisibility.distinctUntilChanged().collectLatest { visibility ->
                 updateUiStateIfChanged { it.copy(homeImdbRatingsVisibility = visibility) }
             }
@@ -496,18 +500,8 @@ class LayoutSettingsViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
-            layoutPreferenceDataStore.showPremieresInCw.distinctUntilChanged().collectLatest { enabled ->
-                updateUiStateIfChanged { it.copy(showPremieresInCw = enabled) }
-            }
-        }
-        viewModelScope.launch {
             layoutPreferenceDataStore.showLibraryBadge.distinctUntilChanged().collectLatest { enabled ->
                 updateUiStateIfChanged { it.copy(showLibraryBadge = enabled) }
-            }
-        }
-        viewModelScope.launch {
-            layoutPreferenceDataStore.hideCalendar.distinctUntilChanged().collectLatest { hidden ->
-                updateUiStateIfChanged { it.copy(hideCalendar = hidden) }
             }
         }
         viewModelScope.launch {
@@ -613,6 +607,7 @@ class LayoutSettingsViewModel @Inject constructor(
             is LayoutSettingsEvent.SetRandomEpisodeEnabled -> setRandomEpisodeEnabled(event.enabled)
             is LayoutSettingsEvent.SetEpisodeOptionsOverlayStyle -> setEpisodeOptionsOverlayStyle(event.style)
             is LayoutSettingsEvent.SetEpisodeSynopsisUnderRow -> setEpisodeSynopsisUnderRow(event.enabled)
+            is LayoutSettingsEvent.SetDetailButtonLabels -> setDetailButtonLabels(event.labels)
             is LayoutSettingsEvent.SetHomeImdbRatingsVisibility -> setHomeImdbRatingsVisibility(event.visibility)
             is LayoutSettingsEvent.SetDetailImdbRatingsVisibility -> setDetailImdbRatingsVisibility(event.visibility)
             is LayoutSettingsEvent.SetBlurContinueWatchingNextUp -> setBlurContinueWatchingNextUp(event.enabled)
@@ -634,9 +629,7 @@ class LayoutSettingsViewModel @Inject constructor(
             is LayoutSettingsEvent.SetShowFullReleaseDate -> setShowFullReleaseDate(event.enabled)
             is LayoutSettingsEvent.SetNextUpFromFurthestEpisode -> setNextUpFromFurthestEpisode(event.enabled)
             is LayoutSettingsEvent.SetShowUnairedNextUp -> setShowUnairedNextUp(event.enabled)
-            is LayoutSettingsEvent.SetShowPremieresInCw -> setShowPremieresInCw(event.enabled)
             is LayoutSettingsEvent.SetShowLibraryBadge -> setShowLibraryBadge(event.enabled)
-            is LayoutSettingsEvent.SetHideCalendar -> setHideCalendar(event.hidden)
             is LayoutSettingsEvent.SetContinueWatchingEnabled -> setContinueWatchingEnabled(event.enabled)
             is LayoutSettingsEvent.SetContinueWatchingSortMode -> setContinueWatchingSortMode(event.mode)
             is LayoutSettingsEvent.SetContinueWatchingClickAction -> setContinueWatchingClickAction(event.action)
@@ -999,6 +992,13 @@ class LayoutSettingsViewModel @Inject constructor(
         }
     }
 
+    private fun setDetailButtonLabels(labels: DetailButtonLabels) {
+        if (_uiState.value.detailButtonLabels == labels) return
+        viewModelScope.launch {
+            layoutPreferenceDataStore.setDetailButtonLabels(labels)
+        }
+    }
+
     private fun setRandomEpisodeEnabled(enabled: Boolean) {
         if (_uiState.value.randomEpisodeEnabled == enabled) return
         viewModelScope.launch {
@@ -1100,24 +1100,10 @@ class LayoutSettingsViewModel @Inject constructor(
         }
     }
 
-    private fun setShowPremieresInCw(enabled: Boolean) {
-        if (_uiState.value.showPremieresInCw == enabled) return
-        viewModelScope.launch {
-            layoutPreferenceDataStore.setShowPremieresInCw(enabled)
-        }
-    }
-
     private fun setShowLibraryBadge(enabled: Boolean) {
         if (_uiState.value.showLibraryBadge == enabled) return
         viewModelScope.launch {
             layoutPreferenceDataStore.setShowLibraryBadge(enabled)
-        }
-    }
-
-    private fun setHideCalendar(hidden: Boolean) {
-        if (_uiState.value.hideCalendar == hidden) return
-        viewModelScope.launch {
-            layoutPreferenceDataStore.setHideCalendar(hidden)
         }
     }
 

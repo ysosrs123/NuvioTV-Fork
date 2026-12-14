@@ -221,7 +221,7 @@ private fun SliderSettingsItemLayout(
                     Text(
                         text = title,
                         style = MaterialTheme.typography.bodyLarge,
-                        color = NuvioTheme.colors.TextPrimary.copy(alpha = contentAlpha),
+                        color = settingsRowText(NuvioTheme.colors.TextPrimary.copy(alpha = contentAlpha), isFocused),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -230,7 +230,7 @@ private fun SliderSettingsItemLayout(
                         Text(
                             text = subtitle,
                             style = MaterialTheme.typography.bodySmall,
-                            color = NuvioTheme.colors.TextSecondary.copy(alpha = contentAlpha),
+                            color = settingsRowText(NuvioTheme.colors.TextSecondary.copy(alpha = contentAlpha), isFocused, secondary = true),
                             maxLines = 3,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -242,7 +242,7 @@ private fun SliderSettingsItemLayout(
                 Text(
                     text = valueText.keepLtr(),
                     style = MaterialTheme.typography.bodyLarge,
-                    color = NuvioTheme.colors.Primary.copy(alpha = contentAlpha)
+                    color = settingsRowText(NuvioTheme.colors.Primary.copy(alpha = contentAlpha), isFocused)
                 )
             }
 
@@ -273,14 +273,17 @@ private fun SliderSettingsItemLayout(
                         .weight(1f)
                         .height(NuvioTheme.spacing.sm)
                         .clip(RoundedCornerShape(NuvioTheme.radii.xs))
-                        .background(NuvioTheme.colors.BackgroundElevated)
+                        .background(
+                            if (isFocused && settingsPillOn()) com.nuvio.tv.ui.v2.appearance.PureBlackLook.PillText.copy(alpha = .22f)
+                            else com.nuvio.tv.ui.v2.components.arcControlLine(NuvioTheme.colors.BackgroundElevated)
+                        )
                 ) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth(progressFraction.coerceIn(0f, 1f))
                             .height(NuvioTheme.spacing.sm)
                             .clip(RoundedCornerShape(NuvioTheme.radii.xs))
-                            .background(NuvioTheme.colors.Primary.copy(alpha = contentAlpha))
+                            .background(settingsRowText(NuvioTheme.colors.Primary.copy(alpha = contentAlpha), isFocused))
                     )
                 }
 
@@ -318,10 +321,14 @@ private fun SliderStepButton(
                 isFocused = nowFocused
                 if (nowFocused) onFocused()
             }
-        },
+        }.settingsSilverEdge(isFocused, CircleShape),
         colors = CardDefaults.colors(
             containerColor = NuvioTheme.colors.Background,
-            focusedContainerColor = if (flat) settingsFocusFillColor() else NuvioTheme.colors.Background
+            focusedContainerColor = when {
+                settingsPillOn() -> com.nuvio.tv.ui.v2.appearance.pureBlackPill()
+                flat -> settingsFocusFill()
+                else -> settingsFocusFill(NuvioTheme.colors.Background)
+            }
         ),
         border = if (flat) {
             CardDefaults.border(border = Border.None, focusedBorder = Border.None)
@@ -343,8 +350,10 @@ private fun SliderStepButton(
             Icon(
                 imageVector = icon,
                 contentDescription = contentDescription,
-                tint = (if (isFocused) NuvioTheme.colors.OnPrimary else NuvioTheme.colors.TextPrimary)
-                    .copy(alpha = contentAlpha),
+                tint = settingsRowText(
+                    if (isFocused) NuvioTheme.colors.OnPrimary else NuvioTheme.colors.TextPrimary,
+                    isFocused
+                ).copy(alpha = contentAlpha),
                 modifier = Modifier.size(20.dp)
             )
         }
@@ -367,6 +376,7 @@ internal fun ColorSettingsItem(
         onClick = { if (enabled) onClick() },
         modifier = Modifier
             .fillMaxWidth()
+            .settingsSilverEdge(isFocused, settingsRowShape())
             .settingsCutRing({ isFocused }, settingsRowShape())
             .onFocusChanged { state ->
                 val nowFocused = state.isFocused
@@ -390,7 +400,7 @@ internal fun ColorSettingsItem(
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyLarge,
-                color = NuvioTheme.colors.TextPrimary.copy(alpha = contentAlpha),
+                color = settingsRowText(NuvioTheme.colors.TextPrimary.copy(alpha = contentAlpha), isFocused),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)

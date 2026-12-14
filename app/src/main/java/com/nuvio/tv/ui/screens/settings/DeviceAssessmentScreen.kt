@@ -1,5 +1,8 @@
 package com.nuvio.tv.ui.screens.settings
 
+import androidx.tv.material3.CardBorder
+import com.nuvio.tv.ui.v2.components.arcLook
+import com.nuvio.tv.ui.v2.components.ArcLook
 import android.app.Activity
 import com.nuvio.tv.core.network.DiagnosticRunCoordinator
 import com.nuvio.tv.core.network.displayMessage
@@ -61,8 +64,8 @@ import kotlinx.coroutines.launch
 /**
  * Device Settings Assessment UI.
  *
- * State lives at the SCREEN level (rememberDeviceAssessmentState in
- * AdvancedSettingsContent) and the results render as MULTIPLE LazyColumn
+ * State lives at the SCREEN level (the settings screen remembers a
+ * DeviceAssessmentState) and the results render as MULTIPLE LazyColumn
  * items via deviceAssessmentItems. Both are deliberate: lazy items are
  * disposed when scrolled out of composition, so state held inside a single
  * tall item would die on scroll-away, and one tall item would also
@@ -142,10 +145,6 @@ private fun LastPlaybackDiagnostics.withHeaders(extra: Map<String, String>): Las
     extra.forEach { (name, value) -> merged.put(name, value) }
     return copy(headersJson = merged.toString())
 }
-
-@Composable
-internal fun rememberDeviceAssessmentState(): DeviceAssessmentState =
-    remember { DeviceAssessmentState() }
 
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 internal fun runDeviceAssessment(
@@ -658,32 +657,21 @@ private fun AssessmentItemRow(item: AssessmentItem) {
         stringResource(R.string.assessment_value_leave_as_is)
     )
     val valueColor = when (item.memoryStatus) {
-        com.nuvio.tv.ui.screens.settings.MemoryUsageStatus.DANGER -> NuvioTheme.colors.Error
+        com.nuvio.tv.ui.screens.settings.MemoryUsageStatus.DANGER ->
+            settingsStatusText(NuvioTheme.colors.Error, isFocused, minContrast = 6f)
         com.nuvio.tv.ui.screens.settings.MemoryUsageStatus.WARNING ->
-            NuvioTheme.colors.Error.copy(alpha = 0.75f)
-        else -> NuvioTheme.colors.TextPrimary
+            settingsStatusText(NuvioTheme.colors.Error.copy(alpha = 0.75f), isFocused)
+        else -> settingsRowText(NuvioTheme.colors.TextPrimary, isFocused)
     }
     Card(
         onClick = {},
         modifier = Modifier
             .fillMaxWidth()
+            .settingsSilverEdge(isFocused, assessmentCardShape())
+            .settingsCutRing({ isFocused }, assessmentCardShape())
             .onFocusChanged { isFocused = it.isFocused },
-        colors = CardDefaults.colors(
-            containerColor = if (zen) androidx.compose.ui.graphics.Color.Transparent
-            else NuvioTheme.colors.Background,
-            focusedContainerColor = if (zen) settingsFocusFillColor()
-            else NuvioTheme.colors.Background
-        ),
-        border = if (zen) {
-            CardDefaults.border(border = Border.None, focusedBorder = Border.None)
-        } else {
-            CardDefaults.border(
-                focusedBorder = Border(
-                    border = BorderStroke(NuvioTheme.spacing.xxs, Color.White),
-                    shape = assessmentCardShape()
-                )
-            )
-        },
+        colors = assessmentCardColors(zen),
+        border = assessmentCardBorder(zen),
         shape = CardDefaults.shape(assessmentCardShape()),
         scale = CardDefaults.scale(focusedScale = 1f, pressedScale = 1f)
     ) {
@@ -700,7 +688,7 @@ private fun AssessmentItemRow(item: AssessmentItem) {
                 Text(
                     text = item.title,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = NuvioTheme.colors.TextPrimary,
+                    color = settingsRowText(NuvioTheme.colors.TextPrimary, isFocused),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
@@ -711,7 +699,7 @@ private fun AssessmentItemRow(item: AssessmentItem) {
                         suggestedValueText(
                             stringResource(R.string.assessment_suggested, item.recommendedValue),
                             item.recommendedValue,
-                            NuvioTheme.colors.TextSecondary
+                            settingsRowText(NuvioTheme.colors.TextSecondary, isFocused, secondary = true)
                         )
                     } else {
                         AnnotatedString(item.recommendedValue)
@@ -724,7 +712,7 @@ private fun AssessmentItemRow(item: AssessmentItem) {
             Text(
                 text = item.grounds,
                 style = MaterialTheme.typography.bodySmall,
-                color = NuvioTheme.colors.TextSecondary,
+                color = settingsRowText(NuvioTheme.colors.TextSecondary, isFocused, secondary = true),
                 maxLines = 6,
                 overflow = TextOverflow.Ellipsis
             )
@@ -733,7 +721,7 @@ private fun AssessmentItemRow(item: AssessmentItem) {
                 Text(
                     text = stringResource(R.string.assessment_currently, item.currentValue.orEmpty()),
                     style = MaterialTheme.typography.labelSmall,
-                    color = NuvioTheme.colors.TextTertiary
+                    color = settingsRowText(NuvioTheme.colors.TextTertiary, isFocused, secondary = true)
                 )
             } else if (footer == AssessmentRowFooter.ALREADY_SET) {
                 // Endorsement marker: the row asserts a concrete value and the
@@ -743,7 +731,7 @@ private fun AssessmentItemRow(item: AssessmentItem) {
                 Text(
                     text = stringResource(R.string.assessment_already_set),
                     style = MaterialTheme.typography.labelSmall,
-                    color = NuvioTheme.colors.Success
+                    color = settingsRowText(NuvioTheme.colors.Success, isFocused)
                 )
             }
         }
@@ -772,42 +760,62 @@ internal fun suggestedValueText(formatted: String, value: String, labelColor: Co
     }
 }
 
+/** The Standard Look's white focus edge; the other looks take the focus ring, or Obsidian's cut ring. */
+private val StandardFocusEdge = Color.White
+
+@Composable
+private fun assessmentCardBorder(zen: Boolean): CardBorder =
+    if (zen || settingsCutRingOn()) {
+        CardDefaults.border(border = Border.None, focusedBorder = Border.None)
+    } else {
+        val edge = if (arcLook() == ArcLook.STANDARD) BorderStroke(NuvioTheme.spacing.xxs, StandardFocusEdge)
+            else NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs)
+        CardDefaults.border(focusedBorder = Border(border = edge, shape = assessmentCardShape()))
+    }
+
 @Composable
 private fun AssessmentFocusCard(content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
     val zen = isFlatSettingsStyle()
+    var isFocused by remember { mutableStateOf(false) }
     Card(
         onClick = {},
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.colors(
-            containerColor = if (zen) androidx.compose.ui.graphics.Color.Transparent
-            else NuvioTheme.colors.Background,
-            focusedContainerColor = if (zen) settingsFocusFillColor()
-            else NuvioTheme.colors.Background
-        ),
-        border = if (zen) {
-            CardDefaults.border(border = Border.None, focusedBorder = Border.None)
-        } else {
-            CardDefaults.border(
-                focusedBorder = Border(
-                    border = BorderStroke(NuvioTheme.spacing.xxs, Color.White),
-                    shape = assessmentCardShape()
-                )
-            )
-        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .settingsSilverEdge(isFocused, assessmentCardShape())
+            .settingsCutRing({ isFocused }, assessmentCardShape())
+            .onFocusChanged { isFocused = it.isFocused },
+        colors = assessmentCardColors(zen),
+        border = assessmentCardBorder(zen),
         shape = CardDefaults.shape(assessmentCardShape()),
         scale = CardDefaults.scale(focusedScale = 1f, pressedScale = 1f)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = NuvioTheme.spacing.sm),
-            content = content
-        )
+                .padding(horizontal = 18.dp, vertical = NuvioTheme.spacing.sm)
+        ) {
+            androidx.compose.runtime.CompositionLocalProvider(LocalAssessmentCardFocused provides isFocused) {
+                content()
+            }
+        }
     }
 }
 
+private val LocalAssessmentCardFocused = androidx.compose.runtime.compositionLocalOf { false }
+
+@Composable
+private fun assessmentCardColors(zen: Boolean) = if (settingsPillOn()) CardDefaults.colors(
+    containerColor = Color.Transparent,
+    focusedContainerColor = com.nuvio.tv.ui.v2.appearance.pureBlackPill(),
+    focusedContentColor = com.nuvio.tv.ui.v2.appearance.PureBlackLook.PillText
+) else CardDefaults.colors(
+    containerColor = if (zen) Color.Transparent else NuvioTheme.colors.Background,
+    focusedContainerColor = if (zen) settingsFocusFill() else settingsFocusFill(NuvioTheme.colors.Background)
+)
+
 @Composable
 private fun AssessmentFactRow(label: String, value: String, valueMaxLines: Int = 1) {
+    val focused = LocalAssessmentCardFocused.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
@@ -815,13 +823,13 @@ private fun AssessmentFactRow(label: String, value: String, valueMaxLines: Int =
         Text(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
-            color = NuvioTheme.colors.TextSecondary
+            color = settingsRowText(NuvioTheme.colors.TextSecondary, focused, secondary = true)
         )
         Spacer(modifier = Modifier.width(NuvioTheme.spacing.md))
         Text(
             text = value,
             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-            color = NuvioTheme.colors.TextPrimary,
+            color = settingsRowText(NuvioTheme.colors.TextPrimary, focused),
             maxLines = valueMaxLines,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.End,

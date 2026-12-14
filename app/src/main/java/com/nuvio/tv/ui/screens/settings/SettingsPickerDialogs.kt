@@ -2,6 +2,9 @@
 
 package com.nuvio.tv.ui.screens.settings
 
+import com.nuvio.tv.ui.v2.components.arcLook
+import com.nuvio.tv.ui.v2.components.arcInset
+import com.nuvio.tv.ui.v2.components.ArcLook
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.compose.foundation.BorderStroke
@@ -196,38 +199,21 @@ internal fun ColorSelectionDialog(
                     color = NuvioTheme.colors.TextSecondary,
                     modifier = Modifier.width(70.dp)
                 )
-                Card(
+                PickerButton(
+                    text = "−",
                     onClick = { alphaPercent = (alphaPercent - 10).coerceAtLeast(0) },
-                    // The glyph is not a name, so the Card itself is the named button node.
+                    // The glyph is not a name, so the button itself is the named node.
                     modifier = Modifier.clearAndSetSemantics {
                         contentDescription = decreaseLabel
                         role = Role.Button
-                    },
-                    colors = CardDefaults.colors(
-                        containerColor = NuvioTheme.colors.BackgroundElevated,
-                        focusedContainerColor = NuvioTheme.colors.Primary
-                    ),
-                    border = CardDefaults.border(
-                        focusedBorder = Border(
-                            border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                            shape = RoundedCornerShape(NuvioTheme.radii.sm)
-                        )
-                    ),
-                    shape = CardDefaults.shape(shape = RoundedCornerShape(NuvioTheme.radii.sm))
-                ) {
-                    Text(
-                        text = "−",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = NuvioTheme.colors.TextPrimary,
-                        modifier = Modifier.padding(horizontal = NuvioTheme.spacing.lg, vertical = NuvioTheme.spacing.sm)
-                    )
-                }
+                    }
+                )
                 Box(
                     modifier = Modifier
                         .weight(1f)
                         .height(NuvioTheme.spacing.sm)
                         .clip(RoundedCornerShape(NuvioTheme.radii.xs))
-                        .background(NuvioTheme.colors.BackgroundElevated)
+                        .arcInset(RoundedCornerShape(NuvioTheme.radii.xs), NuvioTheme.colors.BackgroundElevated)
                 ) {
                     Box(
                         modifier = Modifier
@@ -242,32 +228,14 @@ internal fun ColorSelectionDialog(
                     style = MaterialTheme.typography.bodyMedium,
                     color = NuvioTheme.colors.TextPrimary
                 )
-                Card(
+                PickerButton(
+                    text = "+",
                     onClick = { alphaPercent = (alphaPercent + 10).coerceAtMost(100) },
-                    // The glyph is not a name, so the Card itself is the named button node.
                     modifier = Modifier.clearAndSetSemantics {
                         contentDescription = increaseLabel
                         role = Role.Button
-                    },
-                    colors = CardDefaults.colors(
-                        containerColor = NuvioTheme.colors.BackgroundElevated,
-                        focusedContainerColor = NuvioTheme.colors.Primary
-                    ),
-                    border = CardDefaults.border(
-                        focusedBorder = Border(
-                            border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                            shape = RoundedCornerShape(NuvioTheme.radii.sm)
-                        )
-                    ),
-                    shape = CardDefaults.shape(shape = RoundedCornerShape(NuvioTheme.radii.sm))
-                ) {
-                    Text(
-                        text = "+",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = NuvioTheme.colors.TextPrimary,
-                        modifier = Modifier.padding(horizontal = NuvioTheme.spacing.lg, vertical = NuvioTheme.spacing.sm)
-                    )
-                }
+                    }
+                )
             }
 
             Spacer(modifier = Modifier.height(NuvioTheme.spacing.lg))
@@ -276,56 +244,18 @@ internal fun ColorSelectionDialog(
                 horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Card(
+                PickerButton(
+                    text = stringResource(R.string.action_cancel),
                     onClick = onDismiss,
-                    colors = CardDefaults.colors(
-                        containerColor = NuvioTheme.colors.BackgroundElevated,
-                        focusedContainerColor = NuvioTheme.colors.Primary
-                    ),
-                    border = CardDefaults.border(
-                        focusedBorder = Border(
-                            border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                            shape = RoundedCornerShape(NuvioTheme.radii.sm)
-                        )
-                    ),
-                    shape = CardDefaults.shape(shape = RoundedCornerShape(NuvioTheme.radii.sm)),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text(
-                        text = stringResource(R.string.action_cancel),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = NuvioTheme.colors.TextPrimary,
-                        modifier = Modifier
-                            .padding(NuvioTheme.spacing.md)
-                            .fillMaxWidth(),
-                        textAlign = TextAlign.Center
-                    )
-                }
-                Card(
+                    modifier = Modifier.weight(1f),
+                    wide = true
+                )
+                PickerButton(
+                    text = stringResource(R.string.action_apply),
                     onClick = { onColorSelected(currentChipColor.copy(alpha = alphaPercent / 100f)) },
-                    colors = CardDefaults.colors(
-                        containerColor = NuvioTheme.colors.BackgroundElevated,
-                        focusedContainerColor = NuvioTheme.colors.Primary
-                    ),
-                    border = CardDefaults.border(
-                        focusedBorder = Border(
-                            border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                            shape = RoundedCornerShape(NuvioTheme.radii.sm)
-                        )
-                    ),
-                    shape = CardDefaults.shape(shape = RoundedCornerShape(NuvioTheme.radii.sm)),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text(
-                        text = stringResource(R.string.action_apply),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = NuvioTheme.colors.TextPrimary,
-                        modifier = Modifier
-                            .padding(NuvioTheme.spacing.md)
-                            .fillMaxWidth(),
-                        textAlign = TextAlign.Center
-                    )
-                }
+                    modifier = Modifier.weight(1f),
+                    wide = true
+                )
             }
         }
     }
@@ -412,5 +342,44 @@ private fun ColorOption(
                 )
             }
         }
+    }
+}
+
+/** A small pop-up button: the Standard Look keeps its card, the other looks take the shared pop-up button. */
+@Composable
+private fun PickerButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    wide: Boolean = false
+) {
+    if (arcLook() != ArcLook.STANDARD) {
+        SettingsDialogActionButton(text = text, onClick = onClick, modifier = modifier)
+        return
+    }
+    val rest = NuvioTheme.colors.BackgroundElevated
+    Card(
+        onClick = onClick,
+        modifier = modifier,
+        colors = CardDefaults.colors(containerColor = rest, focusedContainerColor = NuvioTheme.colors.Primary),
+        border = CardDefaults.border(
+            focusedBorder = Border(
+                border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
+                shape = RoundedCornerShape(NuvioTheme.radii.sm)
+            )
+        ),
+        shape = CardDefaults.shape(shape = RoundedCornerShape(NuvioTheme.radii.sm))
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyLarge,
+            color = NuvioTheme.colors.TextPrimary,
+            modifier = if (wide) {
+                Modifier.padding(NuvioTheme.spacing.md).fillMaxWidth()
+            } else {
+                Modifier.padding(horizontal = NuvioTheme.spacing.lg, vertical = NuvioTheme.spacing.sm)
+            },
+            textAlign = if (wide) TextAlign.Center else TextAlign.Unspecified
+        )
     }
 }

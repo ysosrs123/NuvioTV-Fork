@@ -2,6 +2,12 @@
 
 package com.nuvio.tv.ui.screens.settings
 
+import com.nuvio.tv.ui.v2.components.arcControlFocusContent
+import com.nuvio.tv.ui.v2.components.arcControlFocusFill
+import com.nuvio.tv.ui.v2.components.arcControlSurface
+import com.nuvio.tv.ui.v2.components.arcSurfaceColor
+import com.nuvio.tv.ui.v2.components.arcLook
+import com.nuvio.tv.ui.v2.components.ArcLook
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import android.view.KeyEvent
@@ -54,8 +60,6 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.TextStyle
 import com.nuvio.tv.R
 import androidx.tv.material3.Border
-import androidx.tv.material3.Button
-import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.Card
 import androidx.tv.material3.CardDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
@@ -569,6 +573,7 @@ private fun StreamReuseLastLinkCacheDurationDialog(
 private fun StreamListSort.label(): Int = when (this) {
     StreamListSort.SOURCE_ORDER -> R.string.stream_sort_sources_source_order
     StreamListSort.BEST_QUALITY_FIRST -> R.string.stream_sort_sources_best_first
+    StreamListSort.RESOLUTION_THEN_SIZE -> R.string.stream_sort_sources_resolution_then_size
 }
 
 @Composable
@@ -852,25 +857,43 @@ private fun StreamRegexDialog(
                                     } else {
                                         Modifier
                                     }
-                                ),
-                            colors = CardDefaults.colors(
-                                containerColor = NuvioTheme.colors.BackgroundElevated,
-                                focusedContainerColor = NuvioTheme.colors.FocusBackground
-                            ),
-                            border = CardDefaults.border(
-                                focusedBorder = Border(
-                                    border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)
                                 )
-                            ),
+                                .then(
+                                    if (arcLook() == ArcLook.STANDARD) Modifier else Modifier.arcControlSurface(
+                                        focused = isFocused,
+                                        shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
+                                        fallback = if (isFocused) arcControlFocusFill(NuvioTheme.colors.FocusBackground)
+                                            else arcSurfaceColor(NuvioTheme.colors.BackgroundElevated)
+                                    )
+                                ),
+                            colors = if (arcLook() == ArcLook.STANDARD) {
+                                CardDefaults.colors(
+                                    containerColor = arcSurfaceColor(NuvioTheme.colors.BackgroundElevated),
+                                    focusedContainerColor = NuvioTheme.colors.FocusBackground
+                                )
+                            } else {
+                                CardDefaults.colors(containerColor = Color.Transparent, focusedContainerColor = Color.Transparent)
+                            },
+                            border = if (arcLook() == ArcLook.STANDARD) {
+                                CardDefaults.border(
+                                    focusedBorder = Border(
+                                        border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
+                                        shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)
+                                    )
+                                )
+                            } else {
+                                CardDefaults.border(border = Border.None, focusedBorder = Border.None)
+                            },
                             shape = CardDefaults.shape(androidx.compose.foundation.shape.RoundedCornerShape(20.dp)),
-                            scale = CardDefaults.scale(focusedScale = 1.02f)
+                            scale = CardDefaults.scale(focusedScale = if (arcLook() == ArcLook.STANDARD) 1.02f else 1f)
                         ) {
                             Text(
                                 text = label,
                                 modifier = Modifier.padding(horizontal = 14.dp, vertical = NuvioTheme.spacing.sm),
                                 style = MaterialTheme.typography.labelLarge,
-                                color = if (isFocused) NuvioTheme.colors.Primary else NuvioTheme.colors.TextPrimary
+                                color = if (!isFocused) NuvioTheme.colors.TextPrimary
+                                    else if (arcLook() == ArcLook.STANDARD) NuvioTheme.colors.Primary
+                                    else arcControlFocusContent(NuvioTheme.colors.TextPrimary)
                             )
                         }
                     }
@@ -882,8 +905,8 @@ private fun StreamRegexDialog(
                         .fillMaxWidth()
                         .onFocusChanged { isInputFocused = it.isFocused || it.hasFocus },
                     colors = CardDefaults.colors(
-                        containerColor = NuvioTheme.colors.BackgroundElevated,
-                        focusedContainerColor = NuvioTheme.colors.BackgroundElevated
+                        containerColor = arcSurfaceColor(NuvioTheme.colors.BackgroundElevated),
+                        focusedContainerColor = arcSurfaceColor(NuvioTheme.colors.BackgroundElevated)
                     ),
                     border = CardDefaults.border(
                         border = Border(
@@ -949,57 +972,41 @@ private fun StreamRegexDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End
                 ) {
-                    Button(
+                    SettingsLookButton(
+                        text = stringResource(R.string.action_cancel),
                         onClick = onDismiss,
-                        colors = ButtonDefaults.colors(
-                            containerColor = NuvioTheme.colors.BackgroundElevated,
-                            contentColor = NuvioTheme.colors.TextPrimary,
-                            focusedContainerColor = NuvioTheme.colors.FocusBackground,
-                            focusedContentColor = NuvioTheme.colors.Primary
-                        ),
-                        shape = ButtonDefaults.shape(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
-                    ) {
-                        Text(stringResource(R.string.action_cancel))
-                    }
+                        rest = NuvioTheme.colors.BackgroundElevated,
+                        focused = NuvioTheme.colors.FocusBackground,
+                        focusedContent = NuvioTheme.colors.Primary,
+                        corner = 10.dp
+                    )
                     Spacer(modifier = Modifier.width(NuvioTheme.spacing.sm))
-                    Button(
+                    SettingsLookButton(
+                        text = stringResource(R.string.action_none),
                         onClick = {
                             regex = ""
                             regexError = null
                         },
-                        colors = ButtonDefaults.colors(
-                            containerColor = NuvioTheme.colors.BackgroundElevated,
-                            contentColor = NuvioTheme.colors.TextPrimary,
-                            focusedContainerColor = NuvioTheme.colors.FocusBackground,
-                            focusedContentColor = NuvioTheme.colors.Primary
-                        ),
-                        shape = ButtonDefaults.shape(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
-                    ) {
-                        Text(stringResource(R.string.action_none))
-                    }
+                        rest = NuvioTheme.colors.BackgroundElevated,
+                        focused = NuvioTheme.colors.FocusBackground,
+                        focusedContent = NuvioTheme.colors.Primary,
+                        corner = 10.dp
+                    )
                     Spacer(modifier = Modifier.width(NuvioTheme.spacing.sm))
-                    Button(
+                    SettingsLookButton(
+                        text = stringResource(R.string.action_save),
                         onClick = {
                             val value = regex.trim()
-                            if (value.isNotEmpty()) {
-                                val valid = runCatching { Regex(value, RegexOption.IGNORE_CASE) }.isSuccess
-                                if (!valid) {
-                                    regexError = strInvalidRegex
-                                    return@Button
-                                }
-                            }
-                            onSave(value)
+                            val valid = value.isEmpty() ||
+                                runCatching { Regex(value, RegexOption.IGNORE_CASE) }.isSuccess
+                            if (valid) onSave(value) else regexError = strInvalidRegex
                         },
-                        colors = ButtonDefaults.colors(
-                            containerColor = NuvioTheme.colors.BackgroundCard,
-                            contentColor = NuvioTheme.colors.TextPrimary,
-                            focusedContainerColor = NuvioTheme.colors.FocusBackground,
-                            focusedContentColor = NuvioTheme.colors.Primary
-                        ),
-                        shape = ButtonDefaults.shape(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
-                    ) {
-                        Text(stringResource(R.string.action_save))
-                    }
+                        rest = NuvioTheme.colors.BackgroundCard,
+                        primary = true,
+                        focused = NuvioTheme.colors.FocusBackground,
+                        focusedContent = NuvioTheme.colors.Primary,
+                        corner = 10.dp
+                    )
                 }
             }
         }

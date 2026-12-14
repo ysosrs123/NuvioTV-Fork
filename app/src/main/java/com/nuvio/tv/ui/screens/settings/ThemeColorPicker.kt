@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.screens.settings
 
+import androidx.compose.ui.focus.onFocusChanged
+import com.nuvio.tv.ui.v2.components.arcControlFocusContent
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -152,10 +154,13 @@ private fun ColorChannelSlider(
     step: Int = 1
 ) {
     val shape = RoundedCornerShape(10.dp)
+    var focused by remember { mutableStateOf(false) }
     Card(
         onClick = {},
         modifier = Modifier
             .fillMaxWidth()
+            .onFocusChanged { focused = it.isFocused }
+            .themeEditorControl(focused, shape)
             .onPreviewKeyEvent { event ->
                 val native = event.nativeKeyEvent
                 val direction = when (native.keyCode) {
@@ -177,14 +182,9 @@ private fun ColorChannelSlider(
                     true
                 }
             },
-        colors = CardDefaults.colors(
-            containerColor = NuvioTheme.colors.Background,
-            focusedContainerColor = NuvioTheme.colors.Background
-        ),
+        colors = themeEditorColors(),
         shape = CardDefaults.shape(shape),
-        border = CardDefaults.border(
-            focusedBorder = Border(BorderStroke(2.dp, Color.White), shape = shape)
-        ),
+        border = themeEditorBorder(shape),
         scale = CardDefaults.scale(focusedScale = 1f, pressedScale = 1f)
     ) {
         Column(
@@ -192,8 +192,12 @@ private fun ColorChannelSlider(
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(title, style = MaterialTheme.typography.labelMedium, color = NuvioTheme.colors.TextPrimary)
-                Text(valueLabel, style = MaterialTheme.typography.labelSmall, color = NuvioTheme.colors.TextSecondary)
+                val titleColor = NuvioTheme.colors.TextPrimary
+                val valueColor = NuvioTheme.colors.TextSecondary
+                Text(title, style = MaterialTheme.typography.labelMedium,
+                    color = if (focused) arcControlFocusContent(titleColor) else titleColor)
+                Text(valueLabel, style = MaterialTheme.typography.labelSmall,
+                    color = if (focused) arcControlFocusContent(valueColor) else valueColor)
             }
             Box(
                 Modifier

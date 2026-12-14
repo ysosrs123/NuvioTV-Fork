@@ -2,6 +2,11 @@
 
 package com.nuvio.tv.ui.screens.settings
 
+import androidx.compose.foundation.BorderStroke
+import com.nuvio.tv.ui.v2.components.arcSurfaceColor
+import com.nuvio.tv.ui.v2.components.arcLook
+import com.nuvio.tv.ui.v2.components.arcControlLine
+import com.nuvio.tv.ui.v2.components.ArcLook
 import android.content.ComponentName
 import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
@@ -201,29 +206,41 @@ internal fun AppIconChangeConfirmationDialog(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
         ) {
-            Button(
+            ConfirmationButton(
+                text = stringResource(R.string.action_cancel),
                 onClick = onDismiss,
-                modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.colors(
-                    containerColor = NuvioTheme.colors.BackgroundCard,
-                    contentColor = NuvioTheme.colors.TextPrimary
-                )
-            ) {
-                Text(stringResource(R.string.action_cancel))
-            }
-            Button(
+                modifier = Modifier.weight(1f)
+            )
+            ConfirmationButton(
+                text = stringResource(android.R.string.ok),
                 onClick = onConfirm,
+                primary = true,
                 modifier = Modifier
                     .weight(1f)
-                    .focusRequester(confirmFocusRequester),
-                colors = ButtonDefaults.colors(
-                    containerColor = NuvioTheme.colors.BackgroundCard,
-                    contentColor = NuvioTheme.colors.TextPrimary
-                )
-            ) {
-                Text(stringResource(android.R.string.ok))
-            }
+                    .focusRequester(confirmFocusRequester)
+            )
         }
+    }
+}
+
+@Composable
+private fun ConfirmationButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    primary: Boolean = false
+) {
+    if (arcLook() != ArcLook.STANDARD) {
+        SettingsDialogActionButton(text = text, onClick = onClick, primary = primary, modifier = modifier)
+        return
+    }
+    val rest = NuvioTheme.colors.BackgroundCard
+    Button(
+        onClick = onClick,
+        modifier = modifier,
+        colors = ButtonDefaults.colors(containerColor = rest, contentColor = NuvioTheme.colors.TextPrimary)
+    ) {
+        Text(text)
     }
 }
 
@@ -244,14 +261,20 @@ private fun AppIconOptionCard(
                 role = Role.RadioButton
                 this.selected = selected
             },
+        // A picture tile: the ring marks focus, the body is the look's own.
         colors = CardDefaults.colors(
-            containerColor = NuvioTheme.colors.BackgroundCard,
-            focusedContainerColor = NuvioTheme.colors.FocusBackground
+            containerColor = arcSurfaceColor(NuvioTheme.colors.BackgroundCard),
+            focusedContainerColor = arcSurfaceColor(NuvioTheme.colors.FocusBackground)
         ),
         border = CardDefaults.border(
             border = if (selected) {
                 Border(
                     border = NuvioTheme.focusRing.border(NuvioTheme.spacing.hairline),
+                    shape = shape
+                )
+            } else if (arcLook() == ArcLook.PURE_BLACK) {
+                Border(
+                    border = BorderStroke(NuvioTheme.spacing.hairline, arcControlLine(Color.Transparent)),
                     shape = shape
                 )
             } else {

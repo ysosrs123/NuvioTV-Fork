@@ -640,6 +640,8 @@ fun SettingsScreen(
         delay(SETTINGS_JUMP_GLOW_MS)
         settingsJump.clearLanded()
     }
+    val searchViewModel: SettingsSearchViewModel = hiltViewModel()
+    val simklConnected by searchViewModel.simklConnected.collectAsStateWithLifecycle()
     val searchPane: @Composable (FocusRequester?) -> Unit = { focusRequester ->
         SettingsSearchContent(
             query = searchQuery,
@@ -649,6 +651,7 @@ fun SettingsScreen(
             },
             visibleCategories = visibleCategories,
             isEssentialMode = isEssentialMode,
+            simklConnected = simklConnected,
             listState = searchListState,
             returnKey = searchReturnKey,
             initialFocusRequester = focusRequester,
@@ -690,7 +693,7 @@ fun SettingsScreen(
     ) {
         com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current?.let { appearance ->
             com.nuvio.tv.ui.v2.appearance.V2Atmosphere(
-                rich = appearance.settingsPresentation == com.nuvio.tv.domain.model.SettingsPresentation.GLASS,
+                rich = v2SettingsCards(appearance.visualStyle),
                 background = appearance.settingsBackground)
         }
         SettingsWorkspaceSurface(

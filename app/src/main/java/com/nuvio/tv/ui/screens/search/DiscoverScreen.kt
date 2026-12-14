@@ -80,7 +80,7 @@ fun DiscoverScreen(
             .fillMaxSize()
             .background(NuvioTheme.colors.Background)
     ) {
-        if (LocalV2Appearance.current != null) V2Atmosphere(background = LocalV2Appearance.current!!.settingsBackground)
+        if (LocalV2Appearance.current != null) V2Atmosphere(background = LocalV2Appearance.current!!.settingsBackground, titlePage = true)
         if (uiState.discoverLocation == DiscoverLocation.OFF) {
             EmptyScreenState(
                 modifier = Modifier.sidebarPageContent(),

@@ -2,7 +2,7 @@
 
 package com.nuvio.tv.ui.screens.settings
 
-import com.nuvio.tv.ui.theme.NuvioPrimitives
+import com.nuvio.tv.ui.v2.components.arcSurfaceColor
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.util.keepLtr
 
@@ -40,7 +40,6 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.R
 import com.nuvio.tv.core.player.DolbyVisionCodecFallback
-import com.nuvio.tv.core.player.DolbyVisionMetadataFormatter
 import com.nuvio.tv.core.player.LastPlaybackDiagnostics
 import com.nuvio.tv.ui.screens.player.PlaybackStatsDv
 import java.text.SimpleDateFormat
@@ -82,8 +81,6 @@ internal fun LazyListScope.diagnosticsCardItems(
     // evidence: a detected profile, a successful conversion, a codec rewrite, or DV output.
     // Not dv7DoviCalls: the startup self-test makes it >= 1 on every playback.
     val dvContentPlayed = diagnostics.dvSourceProfile != null ||
-        diagnostics.dvEnhancementLayer != null ||
-        diagnostics.dvCmVersion != null ||
         diagnostics.dv7DoviSuccess > 0 ||
         diagnostics.dv7DoviSignalRewrites > 0 ||
         (diagnostics.videoHdrType?.contains("Dolby Vision", ignoreCase = true) == true)
@@ -229,11 +226,7 @@ internal fun LazyListScope.diagnosticsCardItems(
                 applied?.let { DiagnosticRow(stringResource(R.string.diag_label_dv_applied), it) }
             }
             if (dvEngaged) {
-                DolbyVisionMetadataFormatter.formatDiagnosticsSourceProfile(
-                    sourceProfile = diagnostics.dvSourceProfile,
-                    enhancementLayer = diagnostics.dvEnhancementLayer,
-                    cmVersion = diagnostics.dvCmVersion
-                )?.let { DiagnosticRow(stringResource(R.string.diag_label_source_profile), it) }
+                diagnostics.dvSourceProfile?.let { DiagnosticRow(stringResource(R.string.diag_label_source_profile), it) }
                 if (diagnostics.dv7DoviCalls > 0) {
                     DiagnosticRow(
                         stringResource(R.string.diag_label_conversions),
@@ -314,8 +307,8 @@ internal fun LazyListScope.diagnosticsCardItems(
                 stringResource(R.string.diag_label_result),
                 diagnostics.result,
                 valueColor = when {
-                    diagnostics.result.startsWith("Error", ignoreCase = true) -> Color(0xFFF44336)
-                    diagnostics.result == "Played" -> NuvioPrimitives.success
+                    diagnostics.result.startsWith("Error", ignoreCase = true) -> NuvioTheme.colors.Error
+                    diagnostics.result == "Played" -> NuvioTheme.colors.Success
                     else -> NuvioTheme.colors.TextPrimary
                 }
             )
@@ -329,10 +322,11 @@ internal fun DiagnosticsSectionCard(
 ) {
     Card(
         onClick = { /* read-only */ },
-        modifier = Modifier.fillMaxWidth().settingsSubmenuSurface(),
+        modifier = Modifier.fillMaxWidth().settingsSubmenuSurface(10.dp),
         colors = CardDefaults.colors(
-            containerColor = settingsItemColor(Color.Black.copy(alpha = 0.85f)),
-            focusedContainerColor = Color.White.copy(alpha = 0.14f)
+            containerColor = settingsSubmenuCardColor(settingsItemColor(Color.Black.copy(alpha = 0.85f))),
+            // A large read-only card: its ring marks focus, so the wash stays faint in the dark looks.
+            focusedContainerColor = arcSurfaceColor(Color.White.copy(alpha = 0.14f))
         ),
         border = CardDefaults.border(
             focusedBorder = Border(
