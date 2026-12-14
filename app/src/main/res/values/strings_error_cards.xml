@@ -3,8 +3,8 @@
     <string name="player_error_startup_video_track_unreadable">Arc read this file and found no picture in it that it can play. Files made for video editing, such as Apple ProRes, are like this. Pick another copy of the title.</string>
     <string name="player_error_card_silent_title">The source didn\'t answer</string>
     <string name="player_error_card_silent">This source\'s server sent no video for %1$d seconds. This comes from the source, not from Arc. Try another source, or try this one again later.</string>
-    <string name="player_error_card_slow_title">This source is very slow</string>
-    <string name="player_error_card_slow">Arc received %1$s in %2$d seconds, about %3$s. This film needs about %4$s to play without stopping. This comes from the source, not from Arc. Try another source.</string>
+    <string name="player_error_card_slow_title">The film is arriving too slowly</string>
+    <string name="player_error_card_slow">Arc received %1$s in %2$d seconds, about %3$s. This film needs about %4$s to play without stopping. Arc can\'t make it arrive faster. Try another source, or a smaller copy such as 1080p.</string>
     <string name="player_error_card_fault_title">The source\'s server has a fault</string>
     <string name="player_error_card_fault">This source\'s server answered with an error (%1$d). This comes from the source, not from Arc. Try another source, or try this one again later.</string>
     <string name="player_error_card_blocked_title">The source blocked this link</string>
@@ -22,8 +22,12 @@
     <string name="player_error_card_not_video_title">This link isn\'t a video</string>
     <string name="player_error_card_not_video">The server sent something that isn\'t a video, often a web page or an archive. This comes from the source, not from Arc. Try another source.</string>
     <string name="player_error_card_box_title">This box can\'t play this file</string>
-    <string name="player_error_card_box">This file is %1$s, more than this box\'s video chip can play. This comes from the box, not from Arc. Pick another copy of the title, such as 4K or 1080p.</string>
-    <string name="player_error_card_box_no_detail">This file\'s video format is more than this box\'s video chip can play. This comes from the box, not from Arc. Pick another copy of the title, such as 4K or 1080p.</string>
+    <string name="player_error_card_box">This file is %1$s, more than this box\'s video chip can play. This comes from the box, not from Arc. Pick another copy of the title.</string>
+    <string name="player_error_card_box_no_detail">This file\'s video format is more than this box\'s video chip can play. This comes from the box, not from Arc. Pick another copy of the title.</string>
+    <string name="player_error_card_box_large">This file is %1$s, more than this box\'s video chip can play. This comes from the box, not from Arc. Pick a 1080p copy of the title.</string>
+    <string name="player_error_card_box_rext">This file uses HEVC Range Extensions, an unusual format most TV boxes\' video chips can\'t play. This comes from the box, not from Arc. Pick a standard copy of the title (HEVC Main 10 or H.264).</string>
+    <string name="player_error_card_box_rext_slow">This file uses HEVC Range Extensions, an unusual format most TV boxes\' video chips can\'t play. This box is also too slow to play it in software. This comes from the box, not from Arc. Pick a standard copy of the title (HEVC Main 10 or H.264).</string>
+    <string name="player_error_card_box_hi10p">This file uses 10-bit H.264, an unusual format most TV boxes\' video chips can\'t play. This comes from the box, not from Arc. Pick a standard copy of the title (HEVC Main 10 or 8-bit H.264).</string>
     <string name="player_error_card_unreadable_title">Arc can\'t read this file\'s picture</string>
     <string name="player_error_facts_no_answer">no answer</string>
     <string name="player_error_facts_no_connection">no connection</string>

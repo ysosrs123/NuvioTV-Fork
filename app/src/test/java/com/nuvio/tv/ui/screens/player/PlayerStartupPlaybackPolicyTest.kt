@@ -80,6 +80,47 @@ class PlayerStartupPlaybackPolicyTest {
     }
 
     @Test
+    fun pausedTunneledRebuildCountsItsFirstReadyAsTheFirstFrameWithoutPlaying() {
+        val transition = PlayerStartupPlaybackPolicy.onStateReady(
+            baseState(
+                shouldEnforceAutoplayOnFirstReady = false,
+                startPaused = true,
+                userPausedManually = true,
+                isTunneledPlayback = true,
+            )
+        )
+
+        assertTrue(transition.nextState.hasRenderedFirstFrame)
+        val action = transition.action as PlayerStartupPlaybackPolicy.ReadyAction.TunneledFirstReady
+        assertFalse(action.setPlayWhenReady)
+        assertFalse(action.callPlay)
+    }
+
+    @Test
+    fun pausedTunneledReadyAfterTheFirstFrameDoesNothing() {
+        val transition = PlayerStartupPlaybackPolicy.onStateReady(
+            baseState(
+                shouldEnforceAutoplayOnFirstReady = false,
+                hasRenderedFirstFrame = true,
+                userPausedManually = true,
+                isTunneledPlayback = true,
+            )
+        )
+
+        assertEquals(PlayerStartupPlaybackPolicy.ReadyAction.None, transition.action)
+    }
+
+    @Test
+    fun pausedRebuildWithoutTunnelingStillWaitsForTheRenderedFrame() {
+        val transition = PlayerStartupPlaybackPolicy.onStateReady(
+            baseState(shouldEnforceAutoplayOnFirstReady = false, startPaused = true)
+        )
+
+        assertFalse(transition.nextState.hasRenderedFirstFrame)
+        assertEquals(PlayerStartupPlaybackPolicy.ReadyAction.None, transition.action)
+    }
+
+    @Test
     fun userPausedAfterFirstReadyGateDoesNothing() {
         val transition = PlayerStartupPlaybackPolicy.onStateReady(
             baseState(

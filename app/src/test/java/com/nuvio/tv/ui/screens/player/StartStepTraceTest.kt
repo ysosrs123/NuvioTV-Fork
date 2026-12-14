@@ -66,4 +66,16 @@ class StartStepTraceTest {
         val opened = StartStepTrace(5_000L, null, 5_000L)
         assertSame(opened, StartStepTrace.next(opened, clickMs = 1_000L, usedClickMs = 1_000L, nowMs = 9_000L))
     }
+
+    @Test fun lastStepIsTheOpenOneElseTheLastBegunAndNeverAStall() {
+        val trace = StartStepTrace(t0Ms = 0L, clickMs = null, openedAtMs = 0L)
+        assertEquals(null, trace.lastStep())
+        trace.begin("format_probe", 100L)
+        trace.begin("subtitles", 200L)
+        trace.end("subtitles", 300L)
+        trace.stall(400L, 1_400L)
+        assertEquals("format_probe", trace.lastStep())
+        trace.end("format_probe", 1_500L)
+        assertEquals("subtitles", trace.lastStep())
+    }
 }

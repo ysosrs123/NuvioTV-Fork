@@ -48,7 +48,7 @@ class ThumbPauseHoldTest {
     }
 
     @Test
-    fun `refusals in a quick burst do not hide, a decode that starts or a new scrub starts the count again`() {
+    fun `refusals in a quick burst do not hide, a decode that starts starts the count again`() {
         val r = MemoryRefusals()
         repeat(5) { r.refused(nowMs = 1_000L + it * 100L) }
         assertFalse(r.held(nothingStored = true, nowMs = 1_500L))
@@ -58,6 +58,28 @@ class ThumbPauseHoldTest {
         assertFalse(r.held(nothingStored = true, nowMs = 1_000L + MEMORY_HELD_SPAN_MS))
         repeat(3) { r.refused(nowMs = 50_000L + it) }
         assertFalse(r.held(nothingStored = true, nowMs = 50_000L + MEMORY_HELD_SPAN_MS - 1))
+    }
+
+    @Test
+    fun `the refusal that makes the run held says so once, so the paused chip is read again`() {
+        val r = MemoryRefusals()
+        assertFalse(r.refused(nowMs = 0L))
+        assertFalse(r.refused(nowMs = 5_000L))
+        assertTrue(r.refused(nowMs = MEMORY_HELD_SPAN_MS))
+        assertFalse(r.refused(nowMs = MEMORY_HELD_SPAN_MS + 5_000L))
+        assertNull(r.progress(done = 0, total = 135, nowMs = MEMORY_HELD_SPAN_MS + 5_000L))
+    }
+
+    @Test
+    fun `a short seek keeps the hold while memory still refuses, a quiet minute lets the next scrub try again`() {
+        val r = MemoryRefusals()
+        repeat(4) { r.refused(nowMs = it * 5_000L) }
+        val last = 15_000L
+        r.newScrub(nowMs = last + 2_000L)
+        assertTrue(r.held(nothingStored = true, nowMs = last + 2_000L))
+        r.newScrub(nowMs = last + MEMORY_HELD_FORGET_MS)
+        assertFalse(r.held(nothingStored = true, nowMs = last + MEMORY_HELD_FORGET_MS))
+        assertEquals(0, r.progress(done = 0, total = 135, nowMs = last + MEMORY_HELD_FORGET_MS))
     }
 
     @Test
@@ -77,10 +99,12 @@ class ThumbPauseHoldTest {
                 "12-04 21:17:02.100 D/SeekThumbnails( 4321): slot=40 P2 deferred (x6): 32-bit address space 3250 MB + 85 > 3300",
                 "12-04 21:17:03.100 D/SeekThumbnails( 4321): 4K pause cap on: 60 MB (wanted 60) of 150 MB read-ahead",
                 "12-04 21:17:04.100 D/SeekThumbnails( 4321): 4K-E reserve off: no picture in 60 s with the room reserved",
-                "12-04 21:17:05.100 D/SeekThumbnails( 4321): slot=41 P2 kf@2460000ms"
+                "12-04 21:17:05.100 D/SeekThumbnails( 4321): slot=41 P2 kf@2460000ms",
+                "12-04 21:17:06.100 I/BufferMemory( 4321): BUFFER_MEMORY: budget grew to 444 MB (built 203, box 512) availMb=470 thresholdMb=120 swapFreeMb=0",
+                "12-04 21:17:07.100 I/BufferMemory( 4321): BUFFER_MEMORY: address space usedMb=3290 ceilingMb=3300 reusableMb=0 roomCapMb=314 budgetMb=444 freedMb=0"
             )
         )
-        assertEquals(4, kept.size)
+        assertEquals(6, kept.size)
         assertTrue(kept.none { "kf@" in it })
     }
 }

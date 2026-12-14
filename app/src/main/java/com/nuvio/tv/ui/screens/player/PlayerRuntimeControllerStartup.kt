@@ -5,8 +5,6 @@ import android.app.Activity
 import android.os.SystemClock
 import android.util.Log
 import com.nuvio.tv.core.logging.redactLinksForLog
-import com.nuvio.tv.R
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.lang.ref.WeakReference
 
@@ -76,15 +74,7 @@ internal fun PlayerRuntimeController.startInitialPlaybackIfNeeded() {
                 throw e
             } catch (e: Exception) {
                 Log.e("PlayerStartup", "Failed to start torrent", e)
-                _uiState.update {
-                    it.copy(
-                        error = context.getString(
-                            R.string.player_error_failed_start_torrent,
-                            e.message ?: context.getString(R.string.error_unknown)
-                        ),
-                        showLoadingOverlay = false
-                    )
-                }
+                showTorrentStartFailure(e.message)
             }
         }
         return

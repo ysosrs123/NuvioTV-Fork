@@ -74,6 +74,8 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
     @Volatile
     private var appliedSpdifCodecs: String? = null
     private var bluetoothRoute = false
+    @Volatile
+    private var audioOutputReloadPending = false
     private var playbackSpeedNow = 1f
     @Volatile
     private var appliedDeinterlace: String? = null
@@ -111,6 +113,7 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
     private fun cacheProperty(name: String, value: Any?) {
         if (name !in MpvCachedProperty.all) return
         propertyCache.put(name, value)
+        if (name == MpvCachedProperty.AUDIO_OUT_FORMAT) audioOutputReloadPending = false
         if (value != null && name in MpvCachedProperty.videoAspect) {
             removeCallbacks(aspectReapplyRunnable)
             post(aspectReapplyRunnable)
@@ -124,6 +127,7 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
         // off the main thread; this only covers a short gap and fails into the normal start-failure path.
         check(MpvWorker.shared.awaitIdle(START_RELEASE_WAIT_MS)) { "Previous libmpv is still closing" }
         propertyCache.clear()
+        audioOutputReloadPending = false
         coreGeneration += 1
         Utils.copyAssets(context)
         initialize(
@@ -421,6 +425,16 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
 
     val bitstreamSoundActive: Boolean get() = !appliedSpdifCodecs.isNullOrEmpty()
 
+    fun nightModeSwitchesSoundOutput(nightMode: NightModeLevel): Boolean = initialized && mpvNightChangeSwitchesOutput(
+        allowed = allowedSpdifCodecs,
+        isBluetooth = bluetoothRoute,
+        gainDb = soundGainDb,
+        from = soundNightMode,
+        to = nightMode,
+        dialogueBoostDb = dialogueBoostDb,
+        playbackSpeed = playbackSpeedNow
+    )
+
     /** Codecs this output may take as a bitstream; cleared again while sound adjustments need decoded sound. */
     fun setAllowedSpdifCodecs(codecs: String) {
         allowedSpdifCodecs = codecs
@@ -518,6 +532,12 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
         return propertyCache.long(MpvCachedProperty.AUDIO_OUT_CHANNEL_COUNT)?.toInt() ?: 0
     }
 
+    /** The sample format mpv's output is open with; null while it is closed or being reopened after a route change. */
+    fun audioOutputFormatName(): String? {
+        if (!initialized || audioOutputReloadPending) return null
+        return propertyCache.string(MpvCachedProperty.AUDIO_OUT_FORMAT)
+    }
+
     fun applyAudioLanguagePreferences(languages: List<String>) {
         if (!initialized) return
         val normalized = languages
@@ -562,7 +582,10 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
     }
 
     /** A new file starts on the usual decoder; [onFileLoaded] decides again once mpv has opened it. */
-    fun onStartFile() = cancelDirectRequest(restoreHwdec = true)
+    fun onStartFile() {
+        audioOutputReloadPending = false
+        cancelDirectRequest(restoreHwdec = true)
+    }
 
     private fun cancelDirectRequest(restoreHwdec: Boolean) {
         directRequestedFrom = null
@@ -667,6 +690,7 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
         }
         applySpdifCodecs()
         if (reloadOutput) {
+            audioOutputReloadPending = true
             commands.post("audio output reload") { reloadAudioOutput() }
             if (wasPaused) setPaused(true)
         }

@@ -156,6 +156,43 @@ class BitrateAwareLoadControlTest {
         assertFalse(lc.shouldContinueLoading(params(bufferedMs = 30_000)))
     }
 
+    @Test
+    fun `the min-ahead ceiling is twice the budget, at least 32 MB over it, plus the back buffer`() {
+        assertEquals(100 * mb, BufferSizing.minAheadCeilingBytes(50 * mb, 0L))
+        assertEquals(52 * mb, BufferSizing.minAheadCeilingBytes(20 * mb, 0L))
+        assertEquals(120 * mb, BufferSizing.minAheadCeilingBytes(50 * mb, 20 * mb))
+    }
+
+    @Test
+    fun `native memory stops at the min-ahead ceiling when a track keeps the buffered time short`() {
+        val lc = reservable(targetMb = 50)
+        fillMb(99)
+        assertTrue(lc.shouldContinueLoading(params(bufferedMs = 1_000)))
+        fillMb(1)
+        assertFalse(lc.shouldContinueLoading(params(bufferedMs = 1_000)))
+        assertTrue(lc.shouldStartPlayback(params(bufferedMs = 1_000)))
+    }
+
+    @Test
+    fun `the min-ahead ceiling leaves room for the back buffer`() {
+        val lc = reservable(targetMb = 50)
+        lc.backBufferBytes = 20 * mb
+        fillMb(100)
+        assertTrue(lc.shouldContinueLoading(params(bufferedMs = 1_000)))
+        fillMb(20)
+        assertFalse(lc.shouldContinueLoading(params(bufferedMs = 1_000)))
+    }
+
+    @Test
+    fun `time first stops at the min-ahead ceiling and playback may start`() {
+        val lc = loadControl(budgetMb = 20)
+        fillMb(51)
+        assertTrue(lc.shouldContinueLoading(params(bufferedMs = 2_000)))
+        fillMb(1)
+        assertFalse(lc.shouldContinueLoading(params(bufferedMs = 2_000)))
+        assertTrue(lc.shouldStartPlayback(params(bufferedMs = 2_000)))
+    }
+
     private fun reservable(targetMb: Long = 20) = ReservableLoadControl(
         allocator = allocator,
         minBufferMs = 15_000,

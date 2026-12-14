@@ -1,6 +1,5 @@
 package com.nuvio.tv.ui.screens.player
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,9 +31,9 @@ import com.nuvio.tv.ui.screens.party.rememberPartyRuntime
 import com.nuvio.tv.ui.components.NuvioNoticePill
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
-import com.nuvio.tv.ui.v2.components.GlassRole
-import com.nuvio.tv.ui.v2.components.nuvioGlass
 import kotlinx.coroutines.delay
+import com.nuvio.tv.ui.v2.components.arcSurface
+import com.nuvio.tv.ui.v2.components.SurfaceKind
 
 /** The watch party panel inside the player: start a party from what is playing, or see and manage the room. */
 @Composable
@@ -64,14 +63,10 @@ internal fun PartyPanelOverlay(
             modifier = Modifier
                 .align(Alignment.CenterStart)
                 .width(520.dp)
-                .then(
-                    if (LocalV2Appearance.current != null) {
-                        Modifier.nuvioGlass(GlassRole.PANEL, shape = RoundedCornerShape(NuvioTheme.radii.xxl))
-                    } else {
-                        Modifier
-                            .clip(RoundedCornerShape(NuvioTheme.radii.xl))
-                            .background(NuvioTheme.colors.BackgroundElevated)
-                    }
+                .arcSurface(
+                    SurfaceKind.PLAYER_PANEL,
+                    RoundedCornerShape(if (LocalV2Appearance.current != null) NuvioTheme.radii.xxl else NuvioTheme.radii.xl),
+                    NuvioTheme.colors.BackgroundElevated
                 )
                 .padding(NuvioTheme.spacing.xl),
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md),

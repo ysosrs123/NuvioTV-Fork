@@ -8,6 +8,52 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WhatArcFoundTest {
+    private fun swarm(seconds: Int, seeds: Int, peers: Int, bytesPerSecond: Long, endMs: Long = 1_000_000L) =
+        (0..seconds step 2).map { SwarmSample(endMs - seconds * 1_000L + it * 1_000L, seeds, peers, bytesPerSecond) }
+
+    @Test
+    fun noPeersOrNoBytesForTwentySecondsIsADeadTorrent() {
+        val now = 1_000_000L
+        val noPeers = TorrentSwarmCheck.dead(swarm(22, 0, 0, 0L), now, 0.0f, 0L)!!
+        assertEquals(0, noPeers.peers)
+        assertTrue(noPeers.coveredMs >= TorrentSwarmCheck.DEAD_COVERED_MS)
+        val choked = TorrentSwarmCheck.dead(swarm(22, 3, 12, 0L), now, 0.0f, 0L)!!
+        assertTrue(choked.nothingSent)
+        assertEquals(12, choked.peers)
+    }
+
+    @Test
+    fun aShortLookAnyDataOrAFullBufferIsNotDead() {
+        val now = 1_000_000L
+        assertNull(TorrentSwarmCheck.dead(swarm(10, 0, 0, 0L), now, 0.0f, 0L))
+        assertNull(TorrentSwarmCheck.dead(swarm(22, 1, 3, 2_000L), now, 0.0f, 0L))
+        assertNull(TorrentSwarmCheck.dead(swarm(22, 0, 0, 0L), now, 1f, 0L))
+        assertNull(TorrentSwarmCheck.dead(swarm(22, 0, 0, 0L), now, 0.1f, 60_000L))
+        val revived = swarm(22, 0, 0, 0L) + SwarmSample(now - 1_000L, 2, 5, 400_000L)
+        assertNull(TorrentSwarmCheck.dead(revived, now, 0.0f, 0L))
+    }
+
+    /** Report 1055: 12 seeds, 0.2 MB/s, the film needs 1.06 MB/s. */
+    @Test
+    fun aHealthyLookingSwarmThatIsSimplySlow() {
+        val now = 1_000_000L
+        val filmRate = 2_730_000_000L * 8L / 2_570L
+        val found = TorrentSwarmCheck.slow(swarm(32, 12, 40, 200_000L), now, filmRate, 0.05f, 3_000L)!!
+        assertEquals(12, found.seeds)
+        assertEquals(1_600_000L, found.bitsPerSecond)
+        assertNull(TorrentSwarmCheck.thin(swarm(50, 12, 40, 200_000L), now, filmRate, 0.05f, 3_000L))
+    }
+
+    @Test
+    fun aSwarmAboveHalfTheRateOrALookTooShortIsNotSlow() {
+        val now = 1_000_000L
+        val filmRate = 8_000_000L
+        assertNull(TorrentSwarmCheck.slow(swarm(32, 12, 40, 600_000L), now, filmRate, 0.05f, 0L))
+        assertNull(TorrentSwarmCheck.slow(swarm(20, 12, 40, 100_000L), now, filmRate, 0.05f, 0L))
+        assertNull(TorrentSwarmCheck.slow(swarm(32, 12, 40, 100_000L), now, null, 0.05f, 0L))
+        assertNull(TorrentSwarmCheck.slow(swarm(32, 12, 40, 100_000L), now, filmRate, 0.05f, 45_000L))
+    }
+
     private val now = 1_000_000L
 
     /** A start that gave up: 0 seeds, 1 to 3 peers, about 140 KB a second for the whole minute. */

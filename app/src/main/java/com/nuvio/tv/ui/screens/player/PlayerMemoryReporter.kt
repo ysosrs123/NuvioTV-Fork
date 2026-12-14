@@ -8,10 +8,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.concurrent.Executors
 
 // The native memory tiers are derived from total device RAM and have never been checked against
 // what the process actually resides at, which is what the kernel kills on.
@@ -20,8 +22,17 @@ object PlayerMemoryReporter {
 
     private const val TAG = "PlayerMemory"
     private const val SAMPLE_INTERVAL_MS = 60_000L
+    private const val FINAL_DELAY_MS = 3_000L
+    internal const val THREAD_NAME = "player-memory"
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    // The memory map read costs about a second of CPU on small boxes, so it runs at background priority and the
+    // closing player and the screen behind it go first.
+    internal val dispatcher = Executors.newSingleThreadExecutor { r ->
+        Thread({ android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND); r.run() }, THREAD_NAME)
+            .apply { isDaemon = true }
+    }.asCoroutineDispatcher()
+
+    private val scope = CoroutineScope(SupervisorJob() + dispatcher)
 
     @Volatile
     private var samplerJob: Job? = null
@@ -83,13 +94,16 @@ object PlayerMemoryReporter {
             "allocFootprintMb=${allocator.memoryFootprint / (1024 * 1024)}"
     }
 
-    // The allocator is read here, before the player lets go of it; the memory map read takes about 400 ms on a
-    // large process, so it runs off the caller's thread.
+    // The allocator is read here, before the player lets go of it; the memory map read waits until the screen
+    // behind the player has settled.
     fun stopSampling(context: Context) {
         samplerJob?.cancel()
         samplerJob = null
         val appContext = context.applicationContext
         val allocStats = allocatorStats()
-        scope.launch { Log.i(TAG, "MEM_FINAL: ${snapshot(appContext, allocStats)}") }
+        scope.launch {
+            delay(FINAL_DELAY_MS)
+            Log.i(TAG, "MEM_FINAL: ${snapshot(appContext, allocStats)}")
+        }
     }
 }

@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.R
+import com.nuvio.tv.ui.components.MarqueeIterations
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.util.localizeEpisodeTitle
 
@@ -70,7 +71,7 @@ internal fun PlayerSecondaryMetadata(
             .then(if (onTextEdgesInWindow != null) {
                 Modifier.onGloballyPositioned { tracker.coordinates = it; tracker.report() }
             } else Modifier)
-            .basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1200, velocity = 45.dp))
+            .basicMarquee(iterations = MarqueeIterations, initialDelayMillis = 1200, velocity = 45.dp))
 }
 
 private class TextEdgeTracker {

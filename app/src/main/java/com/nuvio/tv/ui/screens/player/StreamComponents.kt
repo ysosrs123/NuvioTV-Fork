@@ -199,7 +199,7 @@ private fun StreamRowBadgeStrip(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .then(if (backed) Modifier.background(NuvioTheme.colors.BackgroundElevated, shape) else Modifier)
+            .then(if (backed) Modifier.background(com.nuvio.tv.ui.v2.components.arcControlFocusFill(NuvioTheme.colors.BackgroundElevated), shape) else Modifier)
             .padding(horizontal = NuvioTheme.spacing.xxs, vertical = NuvioTheme.spacing.xxs),
         contentAlignment = Alignment.CenterStart
     ) {

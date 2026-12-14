@@ -93,6 +93,24 @@ object FormatCheckSmallBoxAv1 {
             "lowRam=${box.lowRamDevice} hwAv1=${box.hardwareAv1}"
 }
 
+/**
+ * A 1 GB box (or one Android marks low on memory) runs out of memory on 4K clips and on the switch to MPV that a clip
+ * the main player can't play gets: one such jump ended Arc on a 930 MB TV mid-run. There the 4K clips are left out
+ * and a clip the main player can't play is not handed to MPV; both show as skipped, not failed.
+ */
+object FormatCheckOneGbBox {
+    /** A box Android itself marks low on memory counts too, whatever its size, as for the AV1 rule above. */
+    fun applies(box: Av1BoxFacts?): Boolean = box != null &&
+        (box.lowRamDevice || com.nuvio.tv.core.player.BufferSizing.isOneGbBox(box.totalMem, box.lowRamDevice))
+
+    fun is4K(clip: FormatClip): Boolean = Regex("""\b4K|2160p""").containsMatchIn(clip.label)
+
+    fun skips(clip: FormatClip, settings: FormatCheckSettings): Boolean = is4K(clip) && applies(settings.av1Box)
+
+    fun line(clipId: String, box: Av1BoxFacts, reason: String) =
+        "fc_skipped clip=$clipId reason=$reason ramMb=${box.totalMem / (1024L * 1024L)} lowRam=${box.lowRamDevice}"
+}
+
 /** Which of the box's current settings affect a clip's result. */
 object FormatCheckSettingNotes {
     private val PROFILE_7 = "fc02"
@@ -121,6 +139,8 @@ data class ClipObservation(
     val decoder: String? = null,
     val droppedFrames: Int = 0,
     val movedToMpv: Boolean = false,
+    /** The main player could not play it and a 1 GB box's run does not hand it to MPV. */
+    val mpvSkippedLowMemory: Boolean = false,
     val passthrough: Boolean? = null,
     val dolbyVisionRoute: DolbyVisionRoute? = null
 )

@@ -6,12 +6,19 @@ import com.nuvio.tv.ui.components.PanelEyebrow
 import com.nuvio.tv.ui.components.PanelActionRow
 import com.nuvio.tv.ui.components.PlayerPanelRow
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import com.nuvio.tv.ui.v2.player.v2PlayerPanel
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
+import com.nuvio.tv.ui.v2.components.ArcLook
+import com.nuvio.tv.ui.v2.components.arcControlFocusContent
+import com.nuvio.tv.ui.v2.components.arcControlLine
+import com.nuvio.tv.ui.v2.components.arcControlRestFill
+import com.nuvio.tv.ui.v2.components.arcControlSurface
+import com.nuvio.tv.ui.v2.components.arcLook
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.compose.foundation.BorderStroke
@@ -86,6 +93,7 @@ internal fun AudioSelectionOverlay(
     audioAmplificationDb: Int,
     isAmplificationAvailable: Boolean,
     nightMode: NightModeLevel,
+    nightScheduleUntilMinute: Int?,
     centerMixLevelDb: Int,
     isCenterMixAvailable: Boolean,
     dialogueBoostState: DialogueBoostState,
@@ -219,6 +227,7 @@ internal fun AudioSelectionOverlay(
                     audioAmplificationDb = audioAmplificationDb,
                     isAmplificationAvailable = isAmplificationAvailable,
                     nightMode = nightMode,
+                    nightScheduleUntilMinute = nightScheduleUntilMinute,
                     centerMixLevelDb = centerMixLevelDb,
                     isCenterMixAvailable = isCenterMixAvailable,
                     dialogueBoostState = dialogueBoostState,
@@ -348,6 +357,7 @@ private fun AudioControlsContent(
     audioAmplificationDb: Int,
     isAmplificationAvailable: Boolean,
     nightMode: NightModeLevel,
+    nightScheduleUntilMinute: Int?,
     centerMixLevelDb: Int,
     isCenterMixAvailable: Boolean,
     dialogueBoostState: DialogueBoostState,
@@ -369,6 +379,12 @@ private fun AudioControlsContent(
     val nightMinusFocusRequester = remember { FocusRequester() }
     val nightPlusFocusRequester = remember { FocusRequester() }
     val nightLevels = NightModeLevel.entries
+    val formatScheduleTime = rememberNightScheduleTimeFormatter()
+    val nightScheduleText = if (isAmplificationAvailable && nightScheduleUntilMinute != null) {
+        stringResource(R.string.audio_night_schedule_player_line, formatScheduleTime(nightScheduleUntilMinute))
+    } else {
+        null
+    }
     val nightIndex = nightLevels.indexOf(nightMode)
     val canDecreaseNight = isAmplificationAvailable && nightIndex > 0
     val canIncreaseNight = isAmplificationAvailable && nightIndex < nightLevels.lastIndex
@@ -578,6 +594,7 @@ private fun AudioControlsContent(
                 } else {
                     stringResource(R.string.audio_night_mode_unavailable)
                 },
+                extraText = nightScheduleText,
                 canDecrease = canDecreaseNight,
                 canIncrease = canIncreaseNight,
                 minusFocusRequester = nightMinusFocusRequester,
@@ -634,10 +651,14 @@ private fun AudioControlsContent(
                 }
             )
 
+            var persistFocused by remember { mutableStateOf(false) }
+            val persistShape = RoundedCornerShape(NuvioTheme.radii.md)
             Card(
                 onClick = { onPersistAmplificationChange(!persistAmplification) },
                 modifier = Modifier
                     .fillMaxWidth()
+                    .onFocusChanged { persistFocused = it.isFocused }
+                    .audioControl(persistFocused, persistShape, on = persistAmplification, restEdge = false)
                     .focusRequester(persistFocusRequester)
                     .semantics {
                         role = Role.Switch
@@ -651,33 +672,32 @@ private fun AudioControlsContent(
                         start = persistLeftFocusRequester
                         up = persistUpFocusRequester
                     },
-                colors = CardDefaults.colors(
-                    containerColor = if (persistAmplification) Color.White.copy(alpha = 0.16f) else Color.Transparent,
-                    focusedContainerColor = if (persistAmplification) Color.White.copy(alpha = 0.16f) else Color.Transparent
-                ),
-                shape = CardDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md)),
-                border = CardDefaults.border(
-                    border = Border(
-                        border = BorderStroke(NuvioTheme.spacing.xxs, Color.Transparent),
-                        shape = RoundedCornerShape(NuvioTheme.radii.md)
-                    ),
-                    focusedBorder = Border(
-                        border = BorderStroke(NuvioTheme.spacing.xxs, Color.White),
-                        shape = RoundedCornerShape(NuvioTheme.radii.md)
-                    )
-                ),
+                colors = CardDefaults.colors(containerColor = Color.Transparent, focusedContainerColor = Color.Transparent),
+                shape = CardDefaults.shape(persistShape),
+                border = CardDefaults.border(border = Border.None, focusedBorder = Border.None),
                 scale = CardDefaults.scale(focusedScale = 1f, pressedScale = 1f)
             ) {
-                Text(
-                    text = if (persistAmplification) {
-                        stringResource(R.string.audio_mix_persist_on)
-                    } else {
-                        stringResource(R.string.audio_mix_persist_off)
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (persistAmplification) Color.White else Color.White,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
-                )
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = if (persistAmplification) {
+                            stringResource(R.string.audio_mix_persist_on)
+                        } else {
+                            stringResource(R.string.audio_mix_persist_off)
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (persistFocused) arcControlFocusContent(Color.White) else Color.White,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Spacer(modifier = Modifier.width(NuvioTheme.spacing.sm))
+                    com.nuvio.tv.ui.screens.settings.SettingsTogglePill(
+                        checked = persistAmplification,
+                        enabled = true,
+                        onPill = com.nuvio.tv.ui.v2.components.arcShowsPill(persistFocused)
+                    )
+                }
             }
         }
     }
@@ -699,7 +719,8 @@ private fun AdjustmentSection(
     onDecrease: () -> Unit,
     onIncrease: () -> Unit,
     onDecreaseHold: ((Int) -> Unit)? = null,
-    onIncreaseHold: ((Int) -> Unit)? = null
+    onIncreaseHold: ((Int) -> Unit)? = null,
+    extraText: String? = null
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -716,6 +737,14 @@ private fun AdjustmentSection(
                 text = valueText,
                 style = MaterialTheme.typography.titleMedium,
                 color = Color.White
+            )
+        }
+
+        if (extraText != null) {
+            Text(
+                text = extraText,
+                style = MaterialTheme.typography.bodySmall,
+                color = Color.White.copy(alpha = 0.66f)
             )
         }
 
@@ -769,6 +798,8 @@ private fun StepCard(
     onHoldTick: ((Int) -> Unit)? = null
 ) {
     val interactionSource = remember { MutableInteractionSource() }
+    var focused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(NuvioTheme.radii.md)
 
     if (onHoldTick != null) {
         val isPressed by interactionSource.collectIsPressedAsState()
@@ -804,6 +835,15 @@ private fun StepCard(
         interactionSource = interactionSource,
         modifier = Modifier
             .width(NuvioTheme.spacing.huge)
+            .onFocusChanged { focused = it.isFocused }
+            .then(
+                if (enabled) {
+                    Modifier.audioControl(focused, shape, on = false, restEdge = true)
+                } else {
+                    Modifier.background(arcControlRestFill(Color.White.copy(alpha = 0.06f)), shape)
+                        .then(if (arcLook() == ArcLook.PURE_BLACK) Modifier.border(1.dp, arcControlLine(Color.Transparent), shape) else Modifier)
+                }
+            )
             .focusRequester(focusRequester)
             .focusProperties {
                 canFocus = enabled
@@ -812,21 +852,9 @@ private fun StepCard(
                 upFocusRequester?.let { up = it }
                 downFocusRequester?.let { down = it }
             },
-        colors = CardDefaults.colors(
-            containerColor = if (enabled) Color.Transparent else Color.White.copy(alpha = 0.06f),
-            focusedContainerColor = if (enabled) Color.Transparent else Color.White.copy(alpha = 0.06f)
-        ),
-        shape = CardDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md)),
-        border = CardDefaults.border(
-            border = Border(
-                border = BorderStroke(NuvioTheme.spacing.xxs, if (enabled) Color.White.copy(alpha = 0.18f) else Color.Transparent),
-                shape = RoundedCornerShape(NuvioTheme.radii.md)
-            ),
-            focusedBorder = Border(
-                border = BorderStroke(NuvioTheme.spacing.xxs, if (enabled) Color.White else Color.Transparent),
-                shape = RoundedCornerShape(NuvioTheme.radii.md)
-            )
-        ),
+        colors = CardDefaults.colors(containerColor = Color.Transparent, focusedContainerColor = Color.Transparent),
+        shape = CardDefaults.shape(shape),
+        border = CardDefaults.border(border = Border.None, focusedBorder = Border.None),
         scale = CardDefaults.scale(focusedScale = 1f, pressedScale = 1f)
     ) {
         Row(
@@ -838,7 +866,11 @@ private fun StepCard(
             Icon(
                 imageVector = icon,
                 contentDescription = contentDescription,
-                tint = if (enabled) Color.White else Color.White.copy(alpha = 0.35f)
+                tint = when {
+                    !enabled -> Color.White.copy(alpha = 0.35f)
+                    focused -> arcControlFocusContent(Color.White)
+                    else -> Color.White
+                }
             )
         }
     }
@@ -867,4 +899,27 @@ private fun formatAudioDelay(delayMs: Int): String {
     } else {
         String.format(Locale.US, "%+.3fs", delayMs / 1000f)
     }
+}
+
+/** Nuvio Original's Standard Look keeps the panel's own white edge and ring; every other look draws its control. */
+@Composable
+private fun keepsOwnLook(): Boolean = LocalV2Appearance.current == null && arcLook() == ArcLook.STANDARD
+
+/**
+ * The body of the Audio panel's step buttons and keep-volume switch. In Standard: the white edge ([restEdge]) and
+ * ring, and the switch's light fill while [on]. Elsewhere the look's control; the switch's toggle shows on and off in both.
+ */
+@Composable
+private fun Modifier.audioControl(focused: Boolean, shape: androidx.compose.ui.graphics.Shape, on: Boolean, restEdge: Boolean): Modifier {
+    if (!keepsOwnLook()) {
+        val edge = if (restEdge) BorderStroke(NuvioTheme.spacing.xxs, arcControlLine(Color.White.copy(alpha = 0.18f))) else null
+        return arcControlSurface(focused, shape, Color.Transparent, restBorder = edge)
+    }
+    val filled = if (on) background(Color.White.copy(alpha = 0.16f), shape) else this
+    val edge = when {
+        focused -> Color.White
+        restEdge -> Color.White.copy(alpha = 0.18f)
+        else -> null
+    }
+    return if (edge != null) filled.border(NuvioTheme.spacing.xxs, edge, shape) else filled
 }

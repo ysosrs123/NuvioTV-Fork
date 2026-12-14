@@ -70,6 +70,80 @@ class PlayerPlaybackAnalyticsDiagnosticsTest {
     }
 
     @Test
+    fun `a freeze is offered every twelve seconds while it lasts, and starts again after the position has moved`() {
+        val diagnostics = PlayerPlaybackAnalyticsDiagnostics()
+        val player = player()
+        fun tick(): Boolean {
+            val began = diagnostics.recordProgressSnapshot(player, hasRenderedFirstFrame = true)
+            nowMs += 1_000L
+            return began
+        }
+        assertEquals(0, (1..12).count { tick() })
+        assertEquals(1, (1..12).count { tick() })
+        assertEquals(1, (1..12).count { tick() })
+        positionMs += 2_000L
+        assertEquals(0, (1..12).count { tick() })
+        assertEquals(1, (1..12).count { tick() })
+    }
+
+    @Test
+    fun `a jump back to the start while playing is not a freeze`() {
+        val diagnostics = PlayerPlaybackAnalyticsDiagnostics()
+        val player = player()
+        positionMs = 94_501L
+        diagnostics.recordProgressSnapshot(player, hasRenderedFirstFrame = true)
+        positionMs = 0L
+        val offered = (1..40).count {
+            nowMs += 1_000L
+            positionMs += 1_000L
+            diagnostics.recordProgressSnapshot(player, hasRenderedFirstFrame = true)
+        }
+        assertEquals(0, offered)
+        assertEquals(0, diagnostics.hudSample().positionStallCount)
+    }
+
+    @Test
+    fun `a quick rewind inside the buffer is not a freeze`() {
+        val diagnostics = PlayerPlaybackAnalyticsDiagnostics()
+        val player = player()
+        diagnostics.recordProgressSnapshot(player, hasRenderedFirstFrame = true)
+        positionMs -= 30_000L
+        val offered = (1..25).count {
+            nowMs += 1_000L
+            positionMs += 1_000L
+            diagnostics.recordProgressSnapshot(player, hasRenderedFirstFrame = true)
+        }
+        assertEquals(0, offered)
+        assertEquals(0, diagnostics.hudSample().positionStallCount)
+    }
+
+    @Test
+    fun `a freeze after a jump back is still counted and offered`() {
+        val diagnostics = PlayerPlaybackAnalyticsDiagnostics()
+        val player = player()
+        diagnostics.recordProgressSnapshot(player, hasRenderedFirstFrame = true)
+        positionMs -= 30_000L
+        val offered = (1..14).count {
+            nowMs += 1_000L
+            diagnostics.recordProgressSnapshot(player, hasRenderedFirstFrame = true)
+        }
+        assertEquals(1, offered)
+        assertEquals(1, diagnostics.hudSample().positionStallCount)
+    }
+
+    @Test
+    fun `buffering or paused never reports a freeze`() {
+        val diagnostics = PlayerPlaybackAnalyticsDiagnostics()
+        val player = player()
+        playing = false
+        val began = (1..20).count {
+            nowMs += 1_000L
+            diagnostics.recordProgressSnapshot(player, hasRenderedFirstFrame = true)
+        }
+        assertEquals(0, began)
+    }
+
+    @Test
     fun `vod buffer below duration reports integer percent`() {
         assertEquals(0, safeBufferedPercentage(bufferedPositionMs = 0L, durationMs = 10_000L))
         assertEquals(25, safeBufferedPercentage(bufferedPositionMs = 2_500L, durationMs = 10_000L))

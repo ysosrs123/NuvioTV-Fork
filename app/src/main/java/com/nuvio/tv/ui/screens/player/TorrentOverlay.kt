@@ -21,6 +21,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
 import com.nuvio.tv.R
+import com.nuvio.tv.ui.v2.components.arcSurface
+import com.nuvio.tv.ui.v2.components.SurfaceKind
 
 @Composable
 fun TorrentOverlay(
@@ -40,7 +42,7 @@ fun TorrentOverlay(
     ) {
         Column(
             modifier = Modifier
-                .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.plainOr(RoundedCornerShape(NuvioTheme.radii.sm), Color.Black.copy(alpha = 0.7f)) })
+                .then(Modifier.arcSurface(SurfaceKind.PLAIN, RoundedCornerShape(NuvioTheme.radii.sm), Color.Black.copy(alpha = 0.7f)))
                 .padding(horizontal = NuvioTheme.spacing.md, vertical = NuvioTheme.spacing.sm),
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xxs)
         ) {
@@ -50,7 +52,7 @@ fun TorrentOverlay(
             ) {
                 Text(
                     text = "P2P",
-                    color = Color(0xFF4CAF50),
+                    color = NuvioTheme.colors.Success,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold
                 )

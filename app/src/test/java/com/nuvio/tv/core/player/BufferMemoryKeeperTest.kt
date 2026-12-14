@@ -91,6 +91,7 @@ class BufferMemoryKeeperTest {
         warningsOnly: Boolean = false,
         onModerate: (() -> Unit)? = null,
         smallBox: Boolean = false,
+        noForegroundWarnings: Boolean = false,
     ) = BufferMemoryKeeper(
         control, { freeReads++; free }, { now }, worker, budgetManaged, ceilingMb * mb,
         swapFreeMb = { swapFree },
@@ -111,6 +112,7 @@ class BufferMemoryKeeperTest {
         smallBox = smallBox,
         onPausedPieces = { pausedPieceDrops++ },
         onBoxPressure = { boxPressures++; boxPressurePlaying += it; true },
+        noForegroundWarnings = noForegroundWarnings,
     ).also { it.onPlayingChanged(playingNow) }
 
     private var freeReads = 0
@@ -446,6 +448,7 @@ class BufferMemoryKeeperTest {
         assertTrue(lc.shouldStartPlayback(params(bufferedMs = 5_000)))
         // Without pressure the full target alone does not stop it either.
         val calm = performanceControl(budgetMb = 62, minBufferMs = 200_000, maxBufferMs = 280_000, backBufferMs = 12_000)
+            .also { it.backBufferBytes = 120 * mb }
         assertTrue(calm.shouldContinueLoading(params(bufferedMs = 2_000)))
         assertFalse(calm.shouldContinueLoading(params(bufferedMs = 5_000)))
         // The back buffer the app builds for this target would be under 10 s, so it goes to the buffer ahead.
@@ -697,6 +700,64 @@ class BufferMemoryKeeperTest {
         assertEquals((100 * mb).toInt(), lc.allocatorTargetBytes())
         take(90)
         assertTrue(lc.shouldContinueLoading(params(bufferedMs = 6_000)))
+    }
+
+    @Test
+    fun `on Android 14 a hand-set size is cut after 30 s of low memory with swap used up`() {
+        val lc = customControl(budgetMb = 200)
+        val k = keeper(lc, budgetManaged = false, noForegroundWarnings = true)
+        free = BufferSizing.FreeMemory(140 * mb, 130 * mb, true)
+        swapFree = 0L
+        k.onTick()
+        assertEquals(BufferMemoryKeeper.LEVEL_NONE, k.pressureLevel)
+        now += BufferMemoryKeeper.ESCALATE_AFTER_MS - 1
+        k.onTick()
+        assertEquals(BufferMemoryKeeper.LEVEL_NONE, k.pressureLevel)
+        now += 1
+        k.onTick()
+        assertEquals(BufferMemoryKeeper.LEVEL_CRITICAL, k.pressureLevel)
+        assertEquals(70 * mb, k.effectiveCapBytes())
+        take(90)
+        assertFalse(lc.shouldContinueLoading(params(bufferedMs = 6_000)))
+    }
+
+    @Test
+    fun `on Android 14 a hand-set size stays whole while swap is left, and the 30 s start again`() {
+        val lc = customControl(budgetMb = 200)
+        val k = keeper(lc, budgetManaged = false, noForegroundWarnings = true)
+        free = BufferSizing.FreeMemory(140 * mb, 130 * mb, true)
+        swapFree = 400L
+        repeat(5) {
+            now += BufferMemoryKeeper.ESCALATE_AFTER_MS
+            k.onTick()
+        }
+        assertEquals(BufferMemoryKeeper.LEVEL_NONE, k.pressureLevel)
+        swapFree = 0L
+        k.onTick()
+        now += 20_000L
+        k.onTick()
+        free = BufferSizing.FreeMemory(400 * mb, 130 * mb, false)
+        k.onTick()
+        free = BufferSizing.FreeMemory(140 * mb, 130 * mb, true)
+        k.onTick()
+        now += 20_000L
+        k.onTick()
+        assertEquals(BufferMemoryKeeper.LEVEL_NONE, k.pressureLevel)
+        assertEquals(-1L, k.effectiveCapBytes())
+    }
+
+    @Test
+    fun `before Android 14 low memory with swap used up leaves a hand-set size alone`() {
+        val lc = customControl(budgetMb = 200)
+        val k = keeper(lc, budgetManaged = false)
+        free = BufferSizing.FreeMemory(140 * mb, 130 * mb, true)
+        swapFree = 0L
+        repeat(5) {
+            now += BufferMemoryKeeper.ESCALATE_AFTER_MS
+            k.onTick()
+        }
+        assertEquals(BufferMemoryKeeper.LEVEL_NONE, k.pressureLevel)
+        assertEquals(-1L, k.effectiveCapBytes())
     }
 
     @Test

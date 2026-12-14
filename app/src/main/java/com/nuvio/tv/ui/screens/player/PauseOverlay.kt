@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.ui.v2.components.arcControl
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -277,18 +279,29 @@ private fun CastChip(
     member: MetaCastMember,
     onClick: () -> Unit
 ) {
+    var focused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(NuvioTheme.radii.md)
+    // Nuvio Original's Standard Look keeps its own light chip, which grows with the card; the other looks draw their control.
+    val own = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current == null && com.nuvio.tv.ui.v2.components.arcLook() == com.nuvio.tv.ui.v2.components.ArcLook.STANDARD
     Card(
         onClick = onClick,
-        colors = CardDefaults.colors(
-            containerColor = Color.White.copy(alpha = 0.1f),
-            focusedContainerColor = Color.White.copy(alpha = 0.18f)
-        ),
-        shape = CardDefaults.shape(shape = RoundedCornerShape(NuvioTheme.radii.md))
+        modifier = Modifier
+            .onFocusChanged { focused = it.isFocused }
+            .then(if (own) Modifier else Modifier.arcControl(focused, shape, Color.Transparent)),
+        colors = if (own) {
+            val rest = Color.White.copy(alpha = 0.1f)
+            val lit = Color.White.copy(alpha = 0.18f)
+            CardDefaults.colors(containerColor = rest, focusedContainerColor = lit)
+        } else {
+            CardDefaults.colors(containerColor = Color.Transparent, focusedContainerColor = Color.Transparent)
+        },
+        scale = if (own) CardDefaults.scale() else CardDefaults.scale(focusedScale = 1f),
+        shape = CardDefaults.shape(shape = shape)
     ) {
         Text(
             text = member.name,
             style = MaterialTheme.typography.bodyMedium,
-            color = Color.White,
+            color = if (focused) com.nuvio.tv.ui.v2.components.arcControlFocusContent(Color.White) else Color.White,
             modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis

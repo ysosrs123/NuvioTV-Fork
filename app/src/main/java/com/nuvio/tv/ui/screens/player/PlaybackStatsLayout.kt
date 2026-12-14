@@ -236,11 +236,15 @@ internal fun statsSubtitleClearance(
 private const val SUBTITLE_LINES_KEPT_CLEAR = 2
 private const val SUBTITLE_LINE_HEIGHT = 1.25f
 
-/** Columns for the strip across the top: as many as fit at [minColumn] wide, three or four in practice. */
-internal fun statsStripColumns(width: Int, minColumn: Int, columnGap: Int): Int =
-    ((width + columnGap) / (minColumn + columnGap)).coerceIn(1, MAX_STRIP_COLUMNS)
+/** Width of each of the strip's [columns] across [width]; the strip keeps all of them at any scale or font size. */
+internal fun statsStripColumnWidth(width: Int, columns: Int, columnGap: Int): Int =
+    ((width - (columns - 1) * columnGap) / columns).coerceAtLeast(0)
 
-private const val MAX_STRIP_COLUMNS = 4
+/** The strip's label column: its widest label, but never more than a share of the row, so the values keep their room. */
+internal fun statsStripLabelWidth(widestLabel: Int, rowWidth: Int): Int =
+    minOf(widestLabel, (rowWidth * STRIP_LABEL_SHARE).toInt())
+
+private const val STRIP_LABEL_SHARE = 0.36f
 
 /** The lowest split of [blocks] into [columns] that fits under [limit], or null when none does. */
 internal fun balancedStatsColumns(

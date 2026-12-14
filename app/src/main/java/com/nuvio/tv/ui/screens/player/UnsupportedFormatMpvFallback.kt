@@ -6,6 +6,7 @@ import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.exoplayer.upstream.Loader
 import com.nuvio.tv.core.player.DecodeOrderTimestamps
+import com.nuvio.tv.core.player.SoftwareDecodeSpeed
 import com.nuvio.tv.data.local.InternalPlayerEngine
 
 /**
@@ -51,7 +52,7 @@ internal object UnsupportedFormatMpvFallbackPolicy {
             PlaybackException.ERROR_CODE_DECODING_FAILED,
             PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED,
             PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES ->
-                isLegacyVideoMime(videoMimeType) || isHighBitDepthH264(videoMimeType, videoCodecs) ||
+                isLegacyVideoMime(videoMimeType) || needsSoftwareDecode(videoMimeType, videoCodecs) ||
                     (!hasRenderedFirstFrame && videoMimeType?.lowercase() == MimeTypes.VIDEO_AV1)
             else -> false
         }
@@ -80,6 +81,72 @@ internal object UnsupportedFormatMpvFallbackPolicy {
         val profile = codecs?.lowercase()?.let { AVC_PROFILE.find(it) }?.groupValues?.get(1)?.toIntOrNull(16) ?: return false
         return profile in HIGH_BIT_DEPTH_PROFILES
     }
+
+    /**
+     * HEVC Range Extensions (profile 4: 4:2:2 and 4:4:4). Few TV chips decode it, so a box that says no before playing
+     * goes to MPV's software decoder at once, as Hi10P does, when the box is quick enough for that.
+     */
+    fun shouldSwitchForRangeExtensionsHevc(
+        exoPlayerActive: Boolean,
+        alreadySwitched: Boolean,
+        videoMimeType: String?,
+        videoCodecs: String?,
+        videoFormatSupport: Int,
+        boxKeepsUp: Boolean
+    ): Boolean {
+        if (!exoPlayerActive || alreadySwitched || !boxKeepsUp) return false
+        return isRangeExtensionsHevc(videoMimeType, videoCodecs) && videoFormatSupport != C.FORMAT_HANDLED
+    }
+
+    /**
+     * Range Extensions on a box too slow for software decoding: MPV would play it in slow motion, so it stays off
+     * every route to MPV and the box card says why.
+     */
+    fun tooHeavyForSoftware(videoMimeType: String?, videoCodecs: String?, boxKeepsUp: Boolean): Boolean =
+        !boxKeepsUp && isRangeExtensionsHevc(videoMimeType, videoCodecs)
+
+    /**
+     * Some chips take a Range Extensions file, then never show a frame. With the decoder open, plenty buffered and still
+     * no picture at the first check, the start does not wait out its ceiling: MPV's software decoder takes over, or on a
+     * box too slow for that the box card shows.
+     */
+    fun shouldSwitchForSilentRangeExtensionsDecoder(
+        exoPlayerActive: Boolean,
+        alreadySwitched: Boolean,
+        inBackground: Boolean,
+        videoMimeType: String?,
+        videoCodecs: String?,
+        decoderOpened: Boolean,
+        ready: Boolean,
+        bufferedAheadMs: Long
+    ): Boolean {
+        if (!exoPlayerActive || alreadySwitched || inBackground) return false
+        return isRangeExtensionsHevc(videoMimeType, videoCodecs) && decoderOpened && !ready &&
+            bufferedAheadMs >= StartupWatchdogDecision.WELL_AHEAD_MS
+    }
+
+    private val HEVC_PROFILE = Regex("(?:hvc1|hev1)\\.[abc]?([0-9]+)")
+
+    fun isRangeExtensionsHevc(mimeType: String?, codecs: String?): Boolean {
+        if (mimeType?.lowercase() != MimeTypes.VIDEO_H265) return false
+        return codecs?.lowercase()?.let { HEVC_PROFILE.find(it) }?.groupValues?.get(1) == "4"
+    }
+
+    /** Formats TV chips have no decoder for, so MPV plays them with its software decoder from the start. */
+    fun needsSoftwareDecode(mimeType: String?, codecs: String?): Boolean =
+        isHighBitDepthH264(mimeType, codecs) || isRangeExtensionsHevc(mimeType, codecs)
+
+    /**
+     * The error screen's "Switch to MPV player" for a decoder failure. Not when this link already went to MPV's
+     * software decoder and came back: the button would only run that same attempt again.
+     */
+    fun offerMpvSwitchOnError(
+        clearKeysNeedExoPlayer: Boolean,
+        mpvActive: Boolean,
+        decoderError: Boolean,
+        softwareDecodeTried: Boolean,
+        tooHeavyForSoftware: Boolean = false
+    ): Boolean = !clearKeysNeedExoPlayer && !mpvActive && decoderError && !softwareDecodeTried && !tooHeavyForSoftware
 
     enum class LoaderCrashStep { NONE, RETRY_SAME_ENGINE, SWITCH_TO_MPV }
 
@@ -253,8 +320,22 @@ internal object UnsupportedFormatMpvFallbackPolicy {
 /** Switches the current stream to MPV. Returns false when the stream already took this route once. */
 internal fun PlayerRuntimeController.switchToMpvForUnsupportedFormat(reason: String): Boolean {
     val url = currentStreamUrl
-    if (url.isBlank() || clearKeysNeedExoPlayer || !mpvFormatFallbackStreamUrls.add(url)) return false
-    if (UnsupportedFormatMpvFallbackPolicy.isHighBitDepthH264(currentVideoTrackMimeType, currentVideoTrackCodecs)) {
+    val formatCheck = com.nuvio.tv.core.formatcheck.FormatCheckSession
+    if (formatCheck.active && formatCheck.mpvFallbackBlocked) {
+        Log.w(PlayerRuntimeController.TAG, "FORMAT_FALLBACK: format check on a 1 GB box, not switching to MPV ($reason)")
+        formatCheck.onMpvFallbackBlocked()
+        return false
+    }
+    if (url.isBlank() || clearKeysNeedExoPlayer) return false
+    if (UnsupportedFormatMpvFallbackPolicy.tooHeavyForSoftware(
+            currentVideoTrackMimeType, currentVideoTrackCodecs, SoftwareDecodeSpeed.boxKeepsUp
+        )
+    ) {
+        Log.w(PlayerRuntimeController.TAG, "FORMAT_FALLBACK: no MPV for Range Extensions ($reason), box too slow for software decoding")
+        return false
+    }
+    if (!mpvFormatFallbackStreamUrls.add(url)) return false
+    if (UnsupportedFormatMpvFallbackPolicy.needsSoftwareDecode(currentVideoTrackMimeType, currentVideoTrackCodecs)) {
         mpvSoftwareDecodeStreamUrls.add(url)
     }
     Log.w(

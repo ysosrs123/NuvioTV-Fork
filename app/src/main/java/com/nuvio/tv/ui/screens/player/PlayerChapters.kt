@@ -40,10 +40,6 @@ internal object PlayerChapters {
         "tib" to "bod", "wel" to "cym"
     )
 
-    @OptIn(UnstableApi::class)
-    fun fromTracks(tracks: Tracks, locale: Locale = Locale.getDefault()): List<PlayerChapter> =
-        fileChapters(tracks, locale)?.second.orEmpty()
-
     /** The file's chapters with the container they came from ("mkv" or "mp4"), or null when it has none. */
     @OptIn(UnstableApi::class)
     fun fileChapters(tracks: Tracks, locale: Locale = Locale.getDefault()): Pair<String, List<PlayerChapter>>? {

@@ -112,11 +112,15 @@ internal class MpvEventRelay(
     override fun eventProperty(property: String, value: Long) = Unit
     override fun eventProperty(property: String, value: Boolean) = Unit
     override fun eventProperty(property: String, value: String) {
-        if (property != MPV_HWDEC_CURRENT_PROPERTY) return
+        if (property != MPV_HWDEC_CURRENT_PROPERTY && property != MpvCachedProperty.AUDIO_OUT_FORMAT) return
         if (!active.get() || epoch != controller.mpvEventRelayEpoch) return
         controller.scope.launch {
             if (!active.get() || epoch != controller.mpvEventRelayEpoch) return@launch
-            controller.mpvView?.onHwdecCurrentChanged(value)
+            if (property == MPV_HWDEC_CURRENT_PROPERTY) {
+                controller.mpvView?.onHwdecCurrentChanged(value)
+            } else {
+                controller.refreshAudioDelayFormatClass("mpv output $value")
+            }
         }
     }
     override fun eventProperty(property: String, value: Double) = Unit
@@ -164,6 +168,7 @@ internal fun PlayerRuntimeController.onMpvEvent(eventId: Int, data: MPVNode) {
 
 private fun PlayerRuntimeController.onMpvStartFile(data: MPVNode) {
     mpvView?.onStartFile()
+    forgetAudioDelayFormatReading()
     mpvActivePlaylistEntryId = data.asMap()?.get("playlist_entry_id")?.asInt()
     mpvIdleActiveTicks = 0
 }
@@ -228,7 +233,7 @@ internal fun PlayerRuntimeController.handleMpvPlaybackError(
         val httpCode = mpvHttpStatusCodeFromLog()
         val startupFailed = !hasRenderedFirstFrame
         val savedPosition = if (startupFailed) {
-            0L
+            mpvFailedStartPositionMs()
         } else {
             mpvView?.currentPositionMs()?.coerceAtLeast(0L) ?: 0L
         }

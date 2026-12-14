@@ -179,6 +179,28 @@ class StartupWatchdogTorrentTimelineTest {
     }
 
     @Test
+    fun aTorrentStillFeedingThePlayerAtTheSixtySecondCheckGetsOneMoreInterval() {
+        // 8.8 GB 4K remux resumed at 13 min, 22 seeds: the index at the far end arrived at 64.5 s.
+        val ceiling = StartupWatchdogDecision.ceilingMs(slowStart = false, torrent = true)
+        assertEquals(80_000L, ceiling)
+        assertEquals(60_000L, StartupWatchdogDecision.ceilingMs(slowStart = false, torrent = false))
+        assertEquals(Step.Extend, StartupWatchdogDecision.next(
+            elapsedMs = 60_000L, intervalMs = 20_000L, ceilingMs = ceiling, slowStart = false,
+            bufferedAheadMs = 0L, lastBufferedAheadMs = 0L, ready = false, playing = false,
+            positionMs = 0L, lastPositionMs = 0L, videoRestarted = false, tracksRead = false,
+            hasVideoTrack = false, videoSelected = false, torrentProgressRose = true,
+            torrentBytesSinceLastCheck = 2 * mib,
+        ))
+        assertEquals(Step.Fire("tracks_not_read"), StartupWatchdogDecision.next(
+            elapsedMs = 80_000L, intervalMs = 20_000L, ceilingMs = ceiling, slowStart = false,
+            bufferedAheadMs = 0L, lastBufferedAheadMs = 0L, ready = false, playing = false,
+            positionMs = 0L, lastPositionMs = 0L, videoRestarted = false, tracksRead = false,
+            hasVideoTrack = false, videoSelected = false, torrentProgressRose = true,
+            torrentBytesSinceLastCheck = 2 * mib,
+        ))
+    }
+
+    @Test
     fun theCeilingAndTheStuckThreadRuleStillHold() {
         assertEquals(Step.Fire("tracks_not_read"), check(elapsedMs = 60_000L, torrentBytes = 50 * mib,
             playerBytes = 50 * mib, torrentProgressRose = true))

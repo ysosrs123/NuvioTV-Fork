@@ -2,6 +2,7 @@ package com.nuvio.tv.core.player
 
 import com.nuvio.tv.data.local.StreamAutoPlayMode
 import com.nuvio.tv.data.local.StreamAutoPlaySource
+import com.nuvio.tv.data.local.StreamListSort
 import com.nuvio.tv.domain.model.DebridStreamPreferences
 import com.nuvio.tv.domain.model.Stream
 import com.nuvio.tv.domain.model.StreamBadge
@@ -20,7 +21,8 @@ class PrefetchedSelectionGateTest {
 
     private fun inputs(
         mode: StreamAutoPlayMode = StreamAutoPlayMode.QUALITY_RANK,
-        bingeGroup: String? = null
+        bingeGroup: String? = null,
+        listSort: StreamListSort = StreamListSort.SOURCE_ORDER
     ) = AutoPlaySelection.Inputs(
         mode = mode,
         regexPattern = "",
@@ -28,15 +30,17 @@ class PrefetchedSelectionGateTest {
         installedAddonNames = setOf("Tortoise"),
         selectedAddons = emptySet(),
         selectedPlugins = emptySet(),
-        preferredBingeGroup = bingeGroup
+        preferredBingeGroup = bingeGroup,
+        listSort = listSort
     )
 
     private fun snapshot(
         mode: StreamAutoPlayMode = StreamAutoPlayMode.QUALITY_RANK,
         order: List<String> = listOf("Tortoise"),
-        prefs: DebridStreamPreferences? = DebridStreamPreferences()
+        prefs: DebridStreamPreferences? = DebridStreamPreferences(),
+        listSort: StreamListSort = StreamListSort.SOURCE_ORDER
     ) = SelectionSnapshot(
-        inputs = inputs(mode),
+        inputs = inputs(mode, listSort = listSort),
         installedAddonOrder = order,
         preferences = prefs
     )
@@ -145,6 +149,21 @@ class PrefetchedSelectionGateTest {
         val outcome = PrefetchedSelectionGate.resolve(
             prefetched = PrefetchedSelection(snapshot(), winner, listOf(winner)),
             snapshot = snapshot(mode = StreamAutoPlayMode.FIRST_STREAM),
+            streams = listOf(winner),
+            identityOf = identity
+        )
+        assertEquals(
+            PrefetchedSelectionGate.REASON_INPUTS_CHANGED,
+            (outcome as SelectionOutcome.Live).reason
+        )
+    }
+
+    @Test
+    fun `a changed list sort falls back to a live rank`() {
+        val winner = stream("4K TB Instant")
+        val outcome = PrefetchedSelectionGate.resolve(
+            prefetched = PrefetchedSelection(snapshot(), winner, listOf(winner)),
+            snapshot = snapshot(listSort = StreamListSort.RESOLUTION_THEN_SIZE),
             streams = listOf(winner),
             identityOf = identity
         )

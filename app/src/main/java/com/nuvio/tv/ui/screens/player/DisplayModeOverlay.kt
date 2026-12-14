@@ -34,6 +34,8 @@ import androidx.compose.ui.res.stringResource
 import com.nuvio.tv.R
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import com.nuvio.tv.ui.v2.components.arcSurface
+import com.nuvio.tv.ui.v2.components.SurfaceKind
 
 private val ROW_HEIGHT = 18.dp
 private val ROW_GAP = NuvioTheme.spacing.xxs
@@ -94,8 +96,7 @@ fun DisplayModeOverlay(
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.End,
                 modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(Color.Black.copy(alpha = 0.45f))
+                    .arcSurface(SurfaceKind.PLAIN, RoundedCornerShape(6.dp), Color.Black.copy(alpha = 0.45f))
                     .padding(horizontal = 10.dp, vertical = 6.dp)
             )
         }

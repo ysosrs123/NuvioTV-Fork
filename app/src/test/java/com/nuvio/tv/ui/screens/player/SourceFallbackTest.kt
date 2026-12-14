@@ -3,6 +3,7 @@ package com.nuvio.tv.ui.screens.player
 import com.nuvio.tv.data.local.PlayerPreference
 import com.nuvio.tv.data.local.PlayerSettings
 import com.nuvio.tv.data.local.StreamAutoPlayMode
+import com.nuvio.tv.data.local.StreamListSort
 import com.nuvio.tv.domain.model.Stream
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -88,6 +89,19 @@ class SourceFallbackTest {
         val regexSettings = settings.copy(streamAutoPlayMode = StreamAutoPlayMode.REGEX_MATCH, streamAutoPlayRegex = "Source 3")
 
         assertEquals(candidates[2], next(candidates, settings = regexSettings))
+    }
+
+    @Test
+    fun firstStreamFallbackFollowsTheListSort() {
+        val low = stream(name = "Movie 720p", url = "https://example.com/low.mkv")
+        val high = stream(name = "Movie 2160p", url = "https://example.com/high.mkv")
+        val streams = listOf(low, high)
+        val ranked = settings.copy(streamListSort = StreamListSort.BEST_QUALITY_FIRST)
+
+        assertEquals(low, next(streams))
+        assertEquals(high, next(streams, settings = ranked))
+        assertEquals(high, next(streams, settings = settings.copy(streamListSort = StreamListSort.RESOLUTION_THEN_SIZE)))
+        assertEquals(low, next(streams, settings = ranked, triedKeys = setOf(high.sourceFallbackKey())))
     }
 
     private fun next(

@@ -40,6 +40,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -91,6 +92,7 @@ fun PostPlayOverlay(
     val isAutoPlayPlayable = (mode as? PostPlayMode.AutoPlay)?.nextEpisode?.hasAired == true
 
     var placedFocused by remember(isAutoPlay, controlsVisible) { mutableStateOf(false) }
+    var cardFocused by remember { mutableStateOf(false) }
 
     val slideRtl = isRtlLayout()
     val transition = updateTransition(targetState = mode, label = "PostPlayMode")
@@ -112,16 +114,16 @@ fun PostPlayOverlay(
             onClick = onCardClick,
             shape = CardDefaults.shape(shape = RoundedCornerShape(14.dp)),
             colors = CardDefaults.colors(
-                containerColor = com.nuvio.tv.ui.v2.components.ObsidianGlass.plainColor(Color(0xE3191919)),
-                focusedContainerColor = com.nuvio.tv.ui.v2.components.ObsidianGlass.plainColor(Color(0xE3191919)),
+                containerColor = com.nuvio.tv.ui.v2.components.arcSurfaceColor(Color(0xE3191919)),
+                focusedContainerColor = com.nuvio.tv.ui.v2.components.arcSurfaceColor(Color(0xE3191919)),
             ),
             border = CardDefaults.border(
                 border = Border(
-                    border = BorderStroke(NuvioTheme.spacing.hairline, Color.White.copy(alpha = 0.16f)),
+                    border = BorderStroke(NuvioTheme.spacing.hairline, com.nuvio.tv.ui.v2.components.arcControlLine(Color.White.copy(alpha = 0.16f))),
                     shape = RoundedCornerShape(14.dp),
                 ),
                 focusedBorder = Border(
-                    border = BorderStroke(NuvioTheme.spacing.xxs, Color.White),
+                    border = BorderStroke(NuvioTheme.spacing.xxs, com.nuvio.tv.ui.v2.components.arcRingUnlessCut(Color.White)),
                     shape = RoundedCornerShape(14.dp),
                 ),
             ),
@@ -129,6 +131,8 @@ fun PostPlayOverlay(
             modifier = Modifier
                 .width(420.dp)
                 .focusRequester(nextEpisodeFocusRequester)
+                .onFocusChanged { cardFocused = it.isFocused }
+                .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalCutRing(RoundedCornerShape(14.dp), { cardFocused }, originalCutRing()) })
                 .onPlaced {
                     if (isAutoPlay && !controlsVisible && !placedFocused) {
                         placedFocused = true
@@ -230,7 +234,7 @@ private fun AutoPlayBody(
                 .padding(start = NuvioTheme.spacing.sm)
                 .clip(CircleShape)
                 .border(
-                    BorderStroke(NuvioTheme.spacing.hairline, Color.White.copy(alpha = 0.2f)),
+                    BorderStroke(NuvioTheme.spacing.hairline, com.nuvio.tv.ui.v2.components.arcControlLine(Color.White.copy(alpha = 0.2f))),
                     CircleShape,
                 )
                 .padding(horizontal = 10.dp, vertical = 6.dp),
@@ -357,25 +361,29 @@ private fun PostPlayPillButton(
     focusRequester: FocusRequester,
     modifier: Modifier = Modifier,
 ) {
+    var focused by remember { mutableStateOf(false) }
     Card(
         onClick = onClick,
         shape = CardDefaults.shape(shape = CircleShape),
         colors = CardDefaults.colors(
             containerColor = Color.Transparent,
-            focusedContainerColor = Color.White.copy(alpha = 0.15f),
+            focusedContainerColor = com.nuvio.tv.ui.v2.components.arcControlFocusFill(Color.White.copy(alpha = 0.15f)),
         ),
         border = CardDefaults.border(
             border = Border(
-                border = BorderStroke(NuvioTheme.spacing.hairline, Color.White.copy(alpha = 0.2f)),
+                border = BorderStroke(NuvioTheme.spacing.hairline, com.nuvio.tv.ui.v2.components.arcControlLine(Color.White.copy(alpha = 0.2f))),
                 shape = CircleShape,
             ),
             focusedBorder = Border(
-                border = BorderStroke(NuvioTheme.spacing.xxs, Color.White),
+                border = BorderStroke(NuvioTheme.spacing.xxs, com.nuvio.tv.ui.v2.components.arcOwnRing(Color.White)),
                 shape = CircleShape,
             ),
         ),
         scale = CardDefaults.scale(focusedScale = 1f),
-        modifier = modifier.focusRequester(focusRequester),
+        modifier = modifier
+            .focusRequester(focusRequester)
+            .onFocusChanged { focused = it.isFocused }
+            .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalCutRing(CircleShape, { focused }, originalCutRing()) }),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -384,12 +392,12 @@ private fun PostPlayPillButton(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = iconTint,
+                tint = if (focused) com.nuvio.tv.ui.v2.components.arcControlFocusContent(iconTint) else iconTint,
                 modifier = Modifier.size(14.dp),
             )
             Text(
                 text = label,
-                color = textColor,
+                color = if (focused) com.nuvio.tv.ui.v2.components.arcControlFocusContent(textColor) else textColor,
                 fontSize = 12.sp,
                 modifier = Modifier.padding(start = 3.dp),
             )

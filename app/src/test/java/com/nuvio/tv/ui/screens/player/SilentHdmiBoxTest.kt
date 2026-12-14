@@ -10,8 +10,8 @@ class SilentHdmiBoxTest {
 
     @Test
     fun playbackBox_isAnHdmiCecPlayerThatIsNotATv() {
-        assertTrue(SilentHdmiBox.isPlaybackBox(leanback = true, manufacturer = "realtek", hdmiDeviceType = "4"))
-        assertTrue(SilentHdmiBox.isPlaybackBox(leanback = true, manufacturer = "Amlogic", hdmiDeviceType = "4, 5"))
+        assertTrue(SilentHdmiBox.isPlaybackBox(tvBox = true, manufacturer = "realtek", hdmiDeviceType = "4"))
+        assertTrue(SilentHdmiBox.isPlaybackBox(tvBox = true, manufacturer = "Amlogic", hdmiDeviceType = "4, 5"))
         assertFalse("a TV panel", SilentHdmiBox.isPlaybackBox(true, "TCL", "0"))
         assertFalse("a TV that also plays", SilentHdmiBox.isPlaybackBox(true, "Sony", "0,4"))
         assertTrue("no HDMI-CEC type on Android 7: the Zidoo", SilentHdmiBox.isPlaybackBox(true, "realtek", null, sdkInt = 25))
@@ -97,13 +97,15 @@ class SilentHdmiBoxTest {
         manufacturer: String = "realtek",
         allowTrueHd: Boolean = true,
         others: Boolean = true,
-        sdkInt: Int = 25
+        sdkInt: Int = 25,
+        tvBox: Boolean = true,
+        bluetooth: Boolean = false
     ) = SilentHdmiBox.decide(
         manualMode = manualMode,
-        bluetooth = false,
+        bluetooth = bluetooth,
         routeKey = routeKey,
         reported = reported,
-        leanback = true,
+        tvBox = tvBox,
         manufacturer = manufacturer,
         hdmiDeviceType = hdmiDeviceType,
         allowAc3 = others,
@@ -158,7 +160,10 @@ class SilentHdmiBoxTest {
         val d = decide(hdmiDeviceType = null, sdkInt = 29)
         assertTrue(d.added.isEmpty())
         assertFalse(d.probeIec)
-        assertEquals("audio_manual_formats held hdmiType=none route=built_in_speaker", d.line)
+        assertEquals(
+            "audio_manual_formats skipped reason=held_tv_type sdk=29 hdmiType=none route=built_in_speaker listed=[]",
+            d.line
+        )
     }
 
     @Test
@@ -169,7 +174,78 @@ class SilentHdmiBoxTest {
         assertFalse(decide(others = false, allowTrueHd = false).probeIec)
     }
 
+    @Test
+    fun tvBox_leanbackOrTvModeOrTvFeature_onAnyAndroid() {
+        assertTrue(SilentHdmiBox.isTvBox(true, false, false, touchscreen = false, sdkInt = 33))
+        assertTrue(SilentHdmiBox.isTvBox(false, true, false, touchscreen = false, sdkInt = 33))
+        assertTrue(SilentHdmiBox.isTvBox(false, false, true, touchscreen = false, sdkInt = 33))
+        assertTrue("TV ui mode even with a touch panel", SilentHdmiBox.isTvBox(false, true, false, touchscreen = true, sdkInt = 25))
+    }
+
+    @Test
+    fun tvBox_noTouchscreen_onlyOnAndroid9OrOlder() {
+        assertTrue("Zidoo Z9S, Android 7", SilentHdmiBox.isTvBox(false, false, false, touchscreen = false, sdkInt = 25))
+        assertTrue(SilentHdmiBox.isTvBox(false, false, false, touchscreen = false, sdkInt = 28))
+        assertFalse(SilentHdmiBox.isTvBox(false, false, false, touchscreen = false, sdkInt = 29))
+        assertFalse(SilentHdmiBox.isTvBox(false, false, false, touchscreen = false, sdkInt = 30))
+    }
+
+    @Test
+    fun phonesAndTablets_areNeverATvBox() {
+        assertFalse(SilentHdmiBox.isTvBox(false, false, false, touchscreen = true, sdkInt = 25))
+        assertFalse(SilentHdmiBox.isTvBox(false, false, false, touchscreen = true, sdkInt = 28))
+        assertFalse(SilentHdmiBox.isTvBox(false, false, false, touchscreen = true, sdkInt = 34))
+    }
+
+    @Test
+    fun zidooWithoutLeanback_getsTheFormats() {
+        val tvBox = SilentHdmiBox.isTvBox(leanback = false, uiModeTelevision = false, televisionFeature = false, touchscreen = false, sdkInt = 25)
+        val d = decide(hdmiDeviceType = null, tvBox = tvBox)
+        assertEquals(setOf(C.ENCODING_AC3, C.ENCODING_E_AC3, C.ENCODING_DTS, C.ENCODING_DTS_HD), d.added)
+        assertTrue(d.probeIec)
+        assertEquals("audio_manual_formats added=5,6,7,8 iecCheck=true hdmiType=none route=built_in_speaker", d.line)
+    }
+
+    @Test
+    fun notATvBox_isSkippedAndSaysWhy() {
+        val d = decide(hdmiDeviceType = null, tvBox = false)
+        assertTrue(d.added.isEmpty())
+        assertFalse(d.probeIec)
+        assertEquals(
+            "audio_manual_formats skipped reason=not_tv sdk=25 hdmiType=none route=built_in_speaker listed=[]",
+            d.line
+        )
+    }
+
+    @Test
+    fun skippedReasons() {
+        assertEquals(true, decide(bluetooth = true).line?.contains("reason=bluetooth"))
+        val hdmi = decide(routeKey = "type:hdmi|name:am9_pro").line.orEmpty()
+        assertTrue(hdmi, hdmi.contains("reason=route ") && hdmi.contains(" route=hdmi "))
+        assertEquals(true, decide(reported = setOf(C.ENCODING_AC3)).line?.contains("reason=listed"))
+        assertEquals(true, decide(reported = setOf(C.ENCODING_AC3)).line?.endsWith("listed=[5]"))
+        assertEquals(true, decide(hdmiDeviceType = "0,4").line?.contains("reason=held_tv_type"))
+        assertEquals(true, decide(manufacturer = "Amazon").line?.contains("reason=held_tv_type"))
+    }
+
+    @Test
+    fun sinkPath_manualFormatsArePinnedOffLeanback() {
+        val added = setOf(C.ENCODING_AC3, C.ENCODING_E_AC3)
+        assertEquals(SilentHdmiBox.SinkPath.PINNED, SilentHdmiBox.sinkPath(false, false, leanback = false, manualAdded = added))
+        assertEquals(SilentHdmiBox.SinkPath.PINNED, SilentHdmiBox.sinkPath(false, false, leanback = true, manualAdded = emptySet()))
+        assertEquals("phones and tablets keep the live receiver", SilentHdmiBox.SinkPath.LIVE, SilentHdmiBox.sinkPath(false, false, false, emptySet()))
+        assertEquals(SilentHdmiBox.SinkPath.BLUETOOTH_PCM, SilentHdmiBox.sinkPath(true, true, true, added))
+        assertEquals(SilentHdmiBox.SinkPath.FORCE_AC3, SilentHdmiBox.sinkPath(false, true, false, added))
+    }
+
     private companion object {
         const val ZIDOO = "type:built_in_speaker|name:zidoo_z9s"
+    }
+
+    @Test
+    fun speakerRouteIecCheck_onlyOnATvBox() {
+        assertTrue(SilentHdmiBox.probeOnSpeakerRoute(iecCheck = true, tvBox = true))
+        assertFalse(SilentHdmiBox.probeOnSpeakerRoute(iecCheck = true, tvBox = false))
+        assertFalse(SilentHdmiBox.probeOnSpeakerRoute(iecCheck = false, tvBox = true))
     }
 }

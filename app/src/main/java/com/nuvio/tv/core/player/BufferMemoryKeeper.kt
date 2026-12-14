@@ -67,6 +67,11 @@ class BufferMemoryKeeper(
      * Runs on the worker.
      */
     private val onBoxPressure: (Boolean) -> Boolean = { false },
+    /**
+     * Android 14 and later: no RUNNING_CRITICAL reaches the app in front, so [ESCALATE_AFTER_MS] of lowMemory with swap
+     * used up stands in for it, for a hand-set size too.
+     */
+    private val noForegroundWarnings: Boolean = false,
 ) {
     interface Worker {
         fun run(task: () -> Unit)
@@ -115,6 +120,7 @@ class BufferMemoryKeeper(
     private var lastPieceDropAtMs = Long.MIN_VALUE / 2
     private var lastBoxPressureAtMs = Long.MIN_VALUE / 2
     private var boxShortTold = false
+    private var handSetShortSinceMs = NOT_SHORT
     /** Small boxes: the box's own numbers said it is short of memory at the last check. */
     @Volatile var boxShort: Boolean = false
         private set
@@ -493,12 +499,16 @@ class BufferMemoryKeeper(
             tendAddressSpace()
         }
         if (!warningsOnly && free != null && free.lowMemory) {
-            val level = if (pressureLevel == LEVEL_LOW && now - levelSetAtMs >= ESCALATE_AFTER_MS) LEVEL_CRITICAL
+            val swapNow = swapFreeMb()
+            val standsIn = handSetShortLongEnough(now, swapNow)
+            val level = if (standsIn || (pressureLevel == LEVEL_LOW && now - levelSetAtMs >= ESCALATE_AFTER_MS)) LEVEL_CRITICAL
                 else maxOf(pressureLevel, LEVEL_LOW)
-            raise(level, "lowMemory availMb=${free.availMb} thresholdMb=${free.thresholdMb}")
-            tellBoxPressure(now, playing, free, swapFreeMb())
+            raise(level, "lowMemory availMb=${free.availMb} thresholdMb=${free.thresholdMb}" +
+                if (standsIn) " swapFreeMb=$swapNow no warning" else "")
+            tellBoxPressure(now, playing, free, swapNow)
             return
         }
+        handSetShortSinceMs = NOT_SHORT
         val swap = swapFreeMb()
         if (!warningsOnly && free != null && swapRunsOut(free, swap)) {
             // Swap used up is the last stop before Android closes the app on a small box, so it steps up like lowMemory does.
@@ -659,6 +669,16 @@ class BufferMemoryKeeper(
         runCatching { onPausedPieces() }
         Log.i(TAG, "BUFFER_MEMORY: paused with little room, speed-up pieces let go " +
             "availMb=${free.availMb} thresholdMb=${free.thresholdMb}")
+    }
+
+    /** A hand-set size on Android 14 and later: lowMemory with swap used up for [ESCALATE_AFTER_MS] counts as critical. */
+    private fun handSetShortLongEnough(now: Long, swapFreeMb: Long): Boolean {
+        if (budgetManaged || !noForegroundWarnings || swapFreeMb !in 0 until WARNING_SWAP_MB) {
+            handSetShortSinceMs = NOT_SHORT
+            return false
+        }
+        if (handSetShortSinceMs == NOT_SHORT) handSetShortSinceMs = now
+        return now - handSetShortSinceMs >= ESCALATE_AFTER_MS
     }
 
     /** Once when the box runs short, then again only every few minutes while it stays short, so scrubbing keeps its thumbnails. */
@@ -916,6 +936,7 @@ class BufferMemoryKeeper(
         const val CHECK_LOG_EVERY_MS = 60_000L
         /** Still short of memory this long after the first cut: cut further. */
         const val ESCALATE_AFTER_MS = 30_000L
+        private const val NOT_SHORT = Long.MIN_VALUE
         const val BOX_PRESSURE_REPEAT_MS = 300_000L
         /** With swap gone, the cut steps up only this close to the low-memory line. */
         const val SWAP_ESCALATE_ROOM_MB = 60L

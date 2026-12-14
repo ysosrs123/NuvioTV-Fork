@@ -2,6 +2,7 @@ package com.nuvio.tv.core.player
 
 import com.nuvio.tv.data.local.StreamAutoPlayMode
 import com.nuvio.tv.data.local.StreamAutoPlaySource
+import com.nuvio.tv.data.local.StreamListSort
 import com.nuvio.tv.domain.model.DebridStreamPreferences
 import com.nuvio.tv.domain.model.Stream
 
@@ -35,7 +36,8 @@ object AutoPlaySelection {
         val installedAddonNames: Set<String>,
         val selectedAddons: Set<String>,
         val selectedPlugins: Set<String>,
-        val preferredBingeGroup: String?
+        val preferredBingeGroup: String?,
+        val listSort: StreamListSort
     ) {
         /** A server set to go first is allowed even when the allowed sources list leaves it out. */
         fun allowing(names: Set<String>): Inputs =
@@ -64,6 +66,7 @@ object AutoPlaySelection {
         preferredBingeGroup = inputs.preferredBingeGroup,
         preferBingeGroupInSelection = inputs.preferredBingeGroup != null,
         bingeGroupOnly = bingeGroupOnly,
-        debridStreamPreferences = debridStreamPreferences
+        debridStreamPreferences = debridStreamPreferences,
+        listSort = inputs.listSort
     )
 }

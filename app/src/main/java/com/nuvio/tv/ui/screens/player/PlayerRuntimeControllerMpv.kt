@@ -76,7 +76,13 @@ private fun PlayerRuntimeController.startMpvOnAttachedView(view: NuvioMpvSurface
         view.applyDemuxerCache(cache)
         val effectiveHeaders = PlayerPlaybackNetworking.resolvePlaybackHeadersForUrl(currentStreamUrl, currentHeaders)
         currentHeaders = effectiveHeaders
-        mpvLastRequestedStartPositionMs = 0L
+        mpvLastRequestedStartPositionMs = PlayerStartPosition.queuedForAttachedStart(
+            pendingSeekMs = _uiState.value.pendingSeekPosition,
+            savedResumeMs = pendingResumeProgress?.let { saved ->
+                if (saved.duration > 0L) saved.resolveResumePosition(saved.duration) else saved.position
+            }
+        )
+        mpvLastRequestedStartUrl = currentStreamUrl
         view.setMedia(currentStreamUrl, effectiveHeaders)
         com.nuvio.tv.core.player.PlaybackMemoryFacts.onMpvStarted(mpvHardwareDecodeModeSetting.name.lowercase(), cache)
         val playerInitLine =
@@ -226,6 +232,7 @@ private fun PlayerRuntimeController.startMpvPlayback(
         val effectiveHeaders = PlayerPlaybackNetworking.resolvePlaybackHeadersForUrl(url, headers)
         currentHeaders = effectiveHeaders
         mpvLastRequestedStartPositionMs = initialResumePosition.coerceAtLeast(0L)
+        mpvLastRequestedStartUrl = url
         view.setMedia(url, effectiveHeaders, initialResumePosition)
         com.nuvio.tv.core.player.PlaybackMemoryFacts.onMpvStarted(mpvHardwareDecodeModeSetting.name.lowercase(), cache)
         val playerInitLine =
@@ -316,6 +323,14 @@ private fun PlayerRuntimeController.startMpvPlayback(
         }
     }
 }
+
+/** The position a failed MPV start asked for, when that start was for the stream now open. */
+internal fun PlayerRuntimeController.mpvFailedStartPositionMs(): Long =
+    PlayerStartPosition.afterFailedStart(
+        currentMs = 0L,
+        requestedStartMs = if (mpvLastRequestedStartUrl == currentStreamUrl) mpvLastRequestedStartPositionMs else 0L,
+        firstFrameShown = hasRenderedFirstFrame
+    )
 
 internal fun PlayerRuntimeController.releaseMpvPlayer() {
     unregisterMpvEventRelay()

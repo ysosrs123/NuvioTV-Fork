@@ -28,6 +28,13 @@ enum class PlayerErrorCause(val key: String) {
     NoRanges("no_ranges"),
     TorrentFewSeeds("torrent_few_seeds"),
     ScreenRate("no_suitable_rate"),
+    SlowDelivery("slow_delivery"),
+    SlowEverywhere("slow_everywhere"),
+    TorrentDead("torrent_dead"),
+    TorrentSlow("torrent_slow"),
+    EmptyPlaylist("empty_playlist"),
+    StorageFull("storage_full"),
+    BoxTooSlow("box_software_slow"),
 }
 
 /**
@@ -45,6 +52,8 @@ data class PlayerErrorCard(
     /** What the Send rule had counted when it decided, for the report. */
     val counted: String? = null,
     val videoSettingsHelp: Boolean = false,
+    /** A slow source or a file the box can't decode, with the measurement that proves it, see [OutsideFailureStreak.blocksSend]. */
+    val proven: Boolean = false,
 )
 
 /**
@@ -99,15 +108,35 @@ internal class OutsideFailureStreak {
          * A server fault (5xx) names its cause but keeps Send: Arc should have moved on by itself. A 428 keeps it
          * too: the server asks for something in the request, which Arc cannot rule out as its own. So does a 400,
          * which only has a card for a link that ran out in a pause: Arc could have asked for a fresh link.
+         * A slow source keeps Send unless it sent less than half of what the film needs ([proven]).
          */
-        fun blocksSend(cause: PlayerErrorCause, httpStatus: Int? = null): Boolean = when (cause) {
+        fun blocksSend(cause: PlayerErrorCause, httpStatus: Int? = null, proven: Boolean = false): Boolean = when (cause) {
             PlayerErrorCause.ProviderNotice,
             PlayerErrorCause.Limit,
             PlayerErrorCause.ServerUnreachable,
             PlayerErrorCause.DebridUncached,
-            PlayerErrorCause.NotVideoFile -> true
+            PlayerErrorCause.NotVideoFile,
+            PlayerErrorCause.NoRanges,
+            PlayerErrorCause.EmptyPlaylist,
+            PlayerErrorCause.TorrentFewSeeds,
+            PlayerErrorCause.TorrentDead,
+            PlayerErrorCause.TorrentSlow,
+            PlayerErrorCause.SlowDelivery,
+            PlayerErrorCause.SlowEverywhere -> true
+            PlayerErrorCause.SourceSlow -> proven
             PlayerErrorCause.ServerRefused ->
                 httpStatus == null || (httpStatus !in 500..599 && httpStatus != 428 && httpStatus != 400)
+            else -> viewerSide(cause, proven)
+        }
+
+        /**
+         * Causes on the viewer's side: the same box or storage fails with every source, so trying more sources never
+         * brings Send back. Every source being slow may still be Arc's own networking, so it keeps the streak.
+         */
+        fun viewerSide(cause: PlayerErrorCause, proven: Boolean = false): Boolean = when (cause) {
+            PlayerErrorCause.BoxTooSlow -> true
+            PlayerErrorCause.StorageFull,
+            PlayerErrorCause.BoxCannotDecode -> proven
             else -> false
         }
 
@@ -118,7 +147,9 @@ internal class OutsideFailureStreak {
     }
 }
 
-internal fun PlayerErrorCard.blocksSend(): Boolean = OutsideFailureStreak.blocksSend(cause, httpStatus)
+internal fun PlayerErrorCard.blocksSend(): Boolean = OutsideFailureStreak.blocksSend(cause, httpStatus, proven)
+
+internal fun PlayerErrorCard.viewerSide(): Boolean = OutsideFailureStreak.viewerSide(cause, proven)
 
 internal fun PlayerErrorCard.applySendRule(
     sourceKey: String?,
@@ -127,9 +158,12 @@ internal fun PlayerErrorCard.applySendRule(
     link: String? = sourceKey,
 ): PlayerErrorCard {
     if (!blocksSend()) return this
+    if (viewerSide()) return copy(sendAllowed = false, counted = VIEWER_SIDE_COUNTED)
     val counted = streak.count(cause, sourceKey, title, link)
     return copy(sendAllowed = counted.sendBack, counted = counted.forReport)
 }
+
+internal const val VIEWER_SIDE_COUNTED = "viewer side"
 
 /**
  * Who a failed link counts against. Links Arc gets or makes itself (media server, live channel, its own Debrid
@@ -169,7 +203,7 @@ internal data class HeldFailoverCard(
             streakKey: String = sourceKey,
             title: String? = null,
         ): HeldFailoverCard {
-            if (card.blocksSend()) streak.record(card.cause, streakKey, title, link = sourceKey)
+            if (card.blocksSend() && !card.viewerSide()) streak.record(card.cause, streakKey, title, link = sourceKey)
             return HeldFailoverCard(sourceKey, detail, card, streakKey, title)
         }
     }
@@ -184,7 +218,7 @@ internal object PlayerErrorCauses {
      * server gave for the file, a 400 from a link that ran out in a pause.
      */
     fun forHttpStatus(code: Int, evidence: RefusalEvidence = RefusalEvidence.NONE): PlayerErrorCause? = when (code) {
-        429 -> PlayerErrorCause.Limit
+        429, 509 -> PlayerErrorCause.Limit
         401, 403, 404, 410, 451 -> PlayerErrorCause.ServerRefused
         in 500..599 -> PlayerErrorCause.ServerRefused
         428 -> PlayerErrorCause.ServerRefused.takeIf { !evidence.ownAddress }
@@ -278,6 +312,34 @@ internal object PlayerErrorCauses {
     fun sourceCannotJump(indexJumpTriedOnNoRangeLink: Boolean, bytesLoaded: Long): Boolean =
         indexJumpTriedOnNoRangeLink && bytesLoaded > SILENT_MAX_BYTES
 
+    /** Half of what the film needs or less: no source with a short burst of bad luck delivers that little. */
+    fun provenSlow(bitsPerSecond: Long, filmBitsPerSecond: Long?): Boolean =
+        filmBitsPerSecond != null && filmBitsPerSecond > 0L && bitsPerSecond >= 0L && bitsPerSecond * 2L < filmBitsPerSecond
+
+    /**
+     * Seconds a 429 or 503 asks Arc to wait, from its Retry-After header: whole seconds or an HTTP date. Null when
+     * the header is missing, unreadable or in the past.
+     */
+    fun retryAfterSeconds(value: String?, nowMs: Long = System.currentTimeMillis()): Long? {
+        val text = value?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        text.toLongOrNull()?.let { return it.takeIf { s -> s > 0L } }
+        val atMs = runCatching {
+            java.text.SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss zzz", Locale.US).parse(text)?.time
+        }.getOrNull() ?: return null
+        return ((atMs - nowMs) / 1_000L).takeIf { it > 0L }
+    }
+
+    /** "40 s", "31 min", "2 h": numbers and units only. */
+    fun waitText(seconds: Long): String = when {
+        seconds < 90L -> "$seconds s"
+        seconds < 90L * 60L -> "${(seconds + 30L) / 60L} min"
+        else -> "${(seconds + 1_800L) / 3_600L} h"
+    }
+
+    /** A playlist the server answered with no bytes at all: nothing Arc asked for could make it empty. */
+    fun isEmptyPlaylist(manifestMalformed: Boolean, lastFailedLoadWasManifest: Boolean, manifestBytes: Long?): Boolean =
+        manifestMalformed && lastFailedLoadWasManifest && manifestBytes == 0L
+
     /** More than a stalled start, but over the whole start-up wait less than the film itself needs to keep playing. */
     fun isSlowSource(bytesLoaded: Long, elapsedMs: Long, filmBitsPerSecond: Long?): Boolean {
         if (filmBitsPerSecond == null || filmBitsPerSecond <= 0L) return false
@@ -323,10 +385,10 @@ internal object PlayerErrorCauses {
     )
 
     /** "3840 × 2160 · HEVC · 59.94 fps": only numbers and codec names, so it needs no translation. */
-    fun formatSummary(width: Int, height: Int, sampleMimeType: String?, frameRate: Float): String? {
+    fun formatSummary(width: Int, height: Int, sampleMimeType: String?, frameRate: Float, profile: String? = null, codecLabel: String? = null): String? {
         val parts = buildList {
             if (width > 0 && height > 0) add("$width × $height")
-            codecName(sampleMimeType)?.let(::add)
+            (codecLabel ?: codecName(sampleMimeType)?.let { if (profile != null) "$it $profile" else it })?.let { add(it) }
             if (frameRate > 0f) {
                 val rounded = Math.round(frameRate * 100f) / 100f
                 val text = if (rounded % 1f == 0f) rounded.toInt().toString() else String.format(Locale.ROOT, "%.2f", rounded).trimEnd('0')
@@ -376,10 +438,14 @@ internal fun httpErrorCard(
     source: String?,
     fromWatchdog: Boolean = false,
     evidence: RefusalEvidence = RefusalEvidence.NONE,
+    retryAfterSeconds: Long? = null,
 ): PlayerErrorCard? {
     val cause = PlayerErrorCauses.forHttpStatus(code, evidence) ?: return null
+    val wait = retryAfterSeconds?.takeIf { code == 429 }?.let(PlayerErrorCauses::waitText)
     val (title, message) = when (httpCardText(code, evidence)) {
-        HttpCardText.Limit -> R.string.player_error_card_limit_title to context.getString(R.string.player_error_card_limit)
+        HttpCardText.Limit -> R.string.player_error_card_limit_title to
+            (wait?.let { context.getString(R.string.player_error_card_limit_wait, it) } ?: context.getString(R.string.player_error_card_limit))
+        HttpCardText.Bandwidth -> R.string.player_error_card_limit_title to context.getString(R.string.player_error_card_bandwidth, code)
         HttpCardText.Expired -> R.string.player_error_card_expired_title to context.getString(R.string.player_error_card_expired, code)
         HttpCardText.Gone -> R.string.player_error_card_gone_title to context.getString(R.string.player_error_card_gone, code)
         HttpCardText.Fault -> R.string.player_error_card_fault_title to context.getString(R.string.player_error_card_fault, code)
@@ -388,7 +454,8 @@ internal fun httpErrorCard(
             context.getString(R.string.player_error_card_incomplete, incompleteFileHeld(evidence).orEmpty())
     }
     return PlayerErrorCard(
-        cause, context.getString(title), message, PlayerErrorCauses.factsLine(source, "HTTP $code"), fromWatchdog,
+        cause, context.getString(title), message,
+        PlayerErrorCauses.factsLine(source, "HTTP $code", wait?.let { "Retry-After $it" }), fromWatchdog,
         httpStatus = code
     )
 }
@@ -399,11 +466,12 @@ internal fun incompleteFileHeld(evidence: RefusalEvidence): String? =
         ?.let { length -> evidence.requestedStart?.let { minOf(it, length) } ?: length }
         ?.let(PlayerErrorCauses::sizeText)
 
-internal enum class HttpCardText { Limit, Expired, Gone, Fault, Blocked, Incomplete }
+internal enum class HttpCardText { Limit, Bandwidth, Expired, Gone, Fault, Blocked, Incomplete }
 
 internal fun httpCardText(code: Int, evidence: RefusalEvidence = RefusalEvidence.NONE): HttpCardText = when {
     code == 416 && evidence.pastEnd416 && evidence.serverLength != null -> HttpCardText.Incomplete
     code == 429 -> HttpCardText.Limit
+    code == 509 -> HttpCardText.Bandwidth
     code == 401 || PlayerErrorCauses.ranOutInPause(code, evidence) -> HttpCardText.Expired
     code == 404 || code == 410 -> HttpCardText.Gone
     code >= 500 || code == 416 -> HttpCardText.Fault
@@ -436,16 +504,104 @@ internal fun slowSourceCard(
     elapsedMs: Long,
     filmBitsPerSecond: Long,
     source: String?,
+    ownEngine: Boolean = false,
 ): PlayerErrorCard {
     val seconds = (elapsedMs / 1_000L).toInt()
-    val got = PlayerErrorCauses.rateText(PlayerErrorCauses.bitsPerSecond(bytesLoaded, elapsedMs))
+    val rate = PlayerErrorCauses.bitsPerSecond(bytesLoaded, elapsedMs)
+    val got = PlayerErrorCauses.rateText(rate)
     val needs = PlayerErrorCauses.rateText(filmBitsPerSecond)
+    val proven = !ownEngine && PlayerErrorCauses.provenSlow(rate, filmBitsPerSecond)
     return PlayerErrorCard(
         PlayerErrorCause.SourceSlow,
-        context.getString(R.string.player_error_card_slow_title),
-        context.getString(R.string.player_error_card_slow, PlayerErrorCauses.sizeText(bytesLoaded), seconds, got, needs),
+        context.getString(if (proven) R.string.player_check_slow_title else R.string.player_error_card_slow_title),
+        if (proven) context.getString(R.string.player_check_slow, got, needs)
+        else context.getString(R.string.player_error_card_slow, PlayerErrorCauses.sizeText(bytesLoaded), seconds, got, needs),
         PlayerErrorCauses.factsLine(source, got, context.getString(R.string.player_error_facts_seconds, seconds)),
-        fromWatchdog = true
+        fromWatchdog = true,
+        proven = proven
+    )
+}
+
+/** Measured while the film stopped to buffer, when the player keeps asking for more. */
+internal fun slowDeliveryCard(context: Context, bitsPerSecond: Long, filmBitsPerSecond: Long, source: String?, seconds: Int): PlayerErrorCard {
+    val got = PlayerErrorCauses.rateText(bitsPerSecond)
+    return PlayerErrorCard(
+        PlayerErrorCause.SlowDelivery,
+        context.getString(R.string.player_check_slow_title),
+        context.getString(R.string.player_check_slow, got, PlayerErrorCauses.rateText(filmBitsPerSecond)),
+        PlayerErrorCauses.factsLine(source, got, context.getString(R.string.player_error_facts_seconds, seconds)),
+        proven = true
+    )
+}
+
+internal fun slowEverywhereCard(context: Context, everywhere: SlowEverywhere, filmBitsPerSecond: Long, fromWatchdog: Boolean): PlayerErrorCard {
+    val fastest = PlayerErrorCauses.rateText(everywhere.fastestBitsPerSecond)
+    return PlayerErrorCard(
+        PlayerErrorCause.SlowEverywhere,
+        context.getString(R.string.player_check_slow_everywhere_title),
+        context.getString(
+            R.string.player_check_slow_everywhere, everywhere.sources, fastest, PlayerErrorCauses.rateText(filmBitsPerSecond)
+        ),
+        PlayerErrorCauses.factsLine(everywhere.hosts.joinToString(", "), fastest),
+        fromWatchdog = fromWatchdog,
+        proven = true
+    )
+}
+
+internal fun torrentDeadCard(context: Context, dead: DeadSwarm, fromWatchdog: Boolean = false): PlayerErrorCard =
+    PlayerErrorCard(
+        PlayerErrorCause.TorrentDead,
+        context.getString(R.string.player_check_torrent_dead_title),
+        context.getString(R.string.player_check_torrent_dead, (dead.coveredMs / 1_000L).toInt()),
+        PlayerErrorCauses.factsLine(
+            "Torrent",
+            context.getString(R.string.player_torrent_peer_info, dead.seeds, dead.peers),
+            "0 B/s".takeIf { dead.nothingSent }
+        ),
+        fromWatchdog = fromWatchdog
+    )
+
+internal fun torrentSlowCard(context: Context, swarm: ThinSwarm, filmBitsPerSecond: Long, fromWatchdog: Boolean = false): PlayerErrorCard {
+    val got = PlayerErrorCauses.rateText(swarm.bitsPerSecond)
+    return PlayerErrorCard(
+        PlayerErrorCause.TorrentSlow,
+        context.getString(R.string.player_check_slow_title),
+        context.getString(R.string.player_check_slow, got, PlayerErrorCauses.rateText(filmBitsPerSecond)),
+        PlayerErrorCauses.factsLine("Torrent", context.getString(R.string.player_torrent_peer_info, swarm.seeds, swarm.peers), got),
+        fromWatchdog = fromWatchdog,
+        proven = true
+    )
+}
+
+internal fun emptyPlaylistCard(context: Context, source: String?, fromWatchdog: Boolean = false): PlayerErrorCard =
+    PlayerErrorCard(
+        PlayerErrorCause.EmptyPlaylist,
+        context.getString(R.string.player_error_card_empty_playlist_title),
+        context.getString(R.string.player_error_card_empty_playlist),
+        PlayerErrorCauses.factsLine(source, "HTTP 200", "0 KB"),
+        fromWatchdog
+    )
+
+internal fun storageFullCard(context: Context, boxFull: Boolean): PlayerErrorCard =
+    PlayerErrorCard(
+        PlayerErrorCause.StorageFull,
+        context.getString(R.string.player_error_card_storage_title),
+        context.getString(R.string.player_error_torrent_no_space),
+        PlayerErrorCauses.factsLine("Torrent", "No space left on device"),
+        proven = boxFull
+    )
+
+/** The box has no hardware decoder for the film's video, and its software decoding fell behind or never showed a picture. */
+internal fun boxSoftwareCard(context: Context, format: Format?, droppedPercent: Int?, source: String?, fromWatchdog: Boolean): PlayerErrorCard {
+    val codec = PlayerErrorCauses.codecName(format?.sampleMimeType) ?: format?.sampleMimeType.orEmpty()
+    val summary = format?.let { PlayerErrorCauses.formatSummary(it.width, it.height, it.sampleMimeType, it.frameRate) }
+    return PlayerErrorCard(
+        PlayerErrorCause.BoxTooSlow,
+        context.getString(R.string.player_error_card_box_title),
+        context.getString(R.string.player_error_card_box_software, codec),
+        PlayerErrorCauses.factsLine(source, summary, droppedPercent?.let { "$it% dropped" }),
+        fromWatchdog,
+        proven = true
     )
 }
 
@@ -483,16 +639,84 @@ internal fun notVideoFileCard(context: Context, fileName: String, source: String
         fromWatchdog
     )
 
-internal fun boxCannotDecodeCard(context: Context, format: Format?, source: String?, fromWatchdog: Boolean): PlayerErrorCard {
-    val summary = format?.let { PlayerErrorCauses.formatSummary(it.width, it.height, it.sampleMimeType, it.frameRate) }
+internal fun boxCannotDecodeCard(
+    context: Context,
+    format: Format?,
+    source: String?,
+    fromWatchdog: Boolean,
+    proven: Boolean = false,
+): PlayerErrorCard {
+    val unusual = UnusualVideoProfile.of(format?.codecs)
+    val summary = format?.let {
+        PlayerErrorCauses.formatSummary(it.width, it.height, it.sampleMimeType, it.frameRate, if (unusual == null) VideoProfiles.rareProfile(it.codecs) else null, unusual?.label)
+    }
+    val softwareTooSlow = unusual == UnusualVideoProfile.HevcRangeExtensions &&
+        !com.nuvio.tv.core.player.SoftwareDecodeSpeed.boxKeepsUp
+    val text = BoxCardText.choose(unusual, summary != null, format?.width ?: 0, format?.height ?: 0, softwareTooSlow)
+    val message = when (text) {
+        BoxCardText.RangeExtensionsTooSlow -> context.getString(R.string.player_error_card_box_rext_slow)
+        BoxCardText.RangeExtensions -> context.getString(R.string.player_error_card_box_rext)
+        BoxCardText.TenBitH264 -> context.getString(R.string.player_error_card_box_hi10p)
+        BoxCardText.NoDetail -> context.getString(R.string.player_error_card_box_no_detail)
+        BoxCardText.AskFor1080p -> context.getString(R.string.player_error_card_box_large, summary)
+        BoxCardText.AnotherCopy -> context.getString(R.string.player_error_card_box, summary)
+    }
     return PlayerErrorCard(
         PlayerErrorCause.BoxCannotDecode,
         context.getString(R.string.player_error_card_box_title),
-        if (summary != null) context.getString(R.string.player_error_card_box, summary)
-        else context.getString(R.string.player_error_card_box_no_detail),
+        message,
         PlayerErrorCauses.factsLine(source, summary),
-        fromWatchdog
+        fromWatchdog,
+        proven = proven
     )
+}
+
+/** Video profiles few TV boxes decode, read from the codecs string (RFC 6381), so the card can name them. */
+internal enum class UnusualVideoProfile(val label: String) {
+    HevcRangeExtensions("HEVC Range Extensions"),
+    H264TenBit("H.264 10-bit");
+
+    companion object {
+        fun of(codecs: String?): UnusualVideoProfile? {
+            for (entry in codecs.orEmpty().split(',')) {
+                val parts = entry.trim().lowercase(java.util.Locale.ROOT).split('.')
+                if (parts.size < 2) continue
+                when (parts[0]) {
+                    // hvc1.<profile space A-C, optional><profile idc>...: profile 4 is Range Extensions.
+                    "hvc1", "hev1" -> if (parts[1].trimStart('a', 'b', 'c') == "4") return HevcRangeExtensions
+                    // avc1.PPCCLL in hex: profile 110 (0x6E) is High 10.
+                    "avc1", "avc3" -> if (parts[1].length >= 2 && parts[1].substring(0, 2) == "6e") return H264TenBit
+                }
+            }
+            return null
+        }
+
+        /** Either edge past 1080p's, so a portrait 1080 x 1920 file is not taken for one bigger than 1080p. */
+        fun isAbove1080p(width: Int, height: Int): Boolean =
+            maxOf(width, height) > 1920 || minOf(width, height) > 1088
+    }
+}
+
+/** Which text the box card shows: a named profile first, then the size advice. */
+internal enum class BoxCardText {
+    RangeExtensionsTooSlow, RangeExtensions, TenBitH264, NoDetail, AskFor1080p, AnotherCopy;
+
+    companion object {
+        fun choose(
+            unusual: UnusualVideoProfile?,
+            hasSummary: Boolean,
+            width: Int,
+            height: Int,
+            softwareTooSlow: Boolean = false
+        ): BoxCardText = when {
+            unusual == UnusualVideoProfile.HevcRangeExtensions && softwareTooSlow -> RangeExtensionsTooSlow
+            unusual == UnusualVideoProfile.HevcRangeExtensions -> RangeExtensions
+            unusual == UnusualVideoProfile.H264TenBit -> TenBitH264
+            !hasSummary -> NoDetail
+            UnusualVideoProfile.isAbove1080p(width, height) -> AskFor1080p
+            else -> AnotherCopy
+        }
+    }
 }
 
 internal fun pictureUnreadableCard(context: Context, source: String?): PlayerErrorCard =
@@ -523,8 +747,17 @@ internal fun PlaybackException.errorCard(
     evidence: RefusalEvidence = RefusalEvidence.NONE,
     nameLookupIsTheSources: Boolean = false,
     lastLoadConnectFailed: Boolean = false,
+    failedManifestBytes: Long? = null,
+    decodeProof: (Format?) -> Boolean = { true },
 ): PlayerErrorCard? {
-    findInvalidResponseCodeException()?.let { return httpErrorCard(context, it.responseCode, source, evidence = evidence) }
+    findInvalidResponseCodeException()?.let {
+        val retryAfter = PlayerErrorCauses.retryAfterSeconds(it.headerFields.retryAfterHeader())
+        return httpErrorCard(context, it.responseCode, source, evidence = evidence, retryAfterSeconds = retryAfter)
+    }
+    val malformed = errorCode == PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED
+    if (PlayerErrorCauses.isEmptyPlaylist(malformed, failedManifestBytes != null, failedManifestBytes)) {
+        return emptyPlaylistCard(context, source)
+    }
     if (findCause<androidx.media3.exoplayer.source.UnrecognizedInputFormatException>() != null) {
         return PlayerErrorCard(
             PlayerErrorCause.NotVideo,
@@ -538,9 +771,14 @@ internal fun PlaybackException.errorCard(
         MimeTypes.isVideo(renderer.rendererFormat?.sampleMimeType)
     val boxSaidNo = errorCode == PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES ||
         errorCode == PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED ||
-        (videoRenderer && renderer?.rendererFormatSupport != C.FORMAT_HANDLED)
+        (videoRenderer && renderer?.rendererFormatSupport != C.FORMAT_HANDLED) ||
+        failedOnUnusualProfile(errorCode, videoRenderer, renderer?.rendererFormat?.codecs)
     if (boxSaidNo && (videoRenderer || renderer?.rendererFormat == null)) {
-        return boxCannotDecodeCard(context, renderer?.rendererFormat?.takeIf { videoRenderer }, source, fromWatchdog = false)
+        val listSaysNo = errorCode == PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES ||
+            errorCode == PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED ||
+            (videoRenderer && renderer?.rendererFormatSupport?.let { it in DECODER_LIST_SAYS_NO } == true)
+        val format = renderer?.rendererFormat?.takeIf { videoRenderer }
+        return boxCannotDecodeCard(context, format, source, fromWatchdog = false, proven = listSaysNo && decodeProof(format))
     }
     val ownClasses = PlayerErrorCauses.causeClasses(this)
     if (PlayerErrorCauses.isNameNotFound(ownClasses, nameLookupIsTheSources)) {
@@ -555,3 +793,17 @@ internal fun PlaybackException.errorCard(
         else -> null
     }
 }
+
+/** A decoder the box offered for a profile few TV chips handle, which then failed on it: still the box, not the source. */
+internal fun failedOnUnusualProfile(errorCode: Int, videoRenderer: Boolean, codecs: String?): Boolean =
+    videoRenderer && errorCode == PlaybackException.ERROR_CODE_DECODING_FAILED && UnusualVideoProfile.of(codecs) != null
+
+/** What the box's own decoder list answered for the film's video: no decoder, or none for its size, profile or rate. */
+internal val DECODER_LIST_SAYS_NO = setOf(
+    C.FORMAT_EXCEEDS_CAPABILITIES,
+    C.FORMAT_UNSUPPORTED_SUBTYPE,
+    C.FORMAT_UNSUPPORTED_TYPE,
+)
+
+internal fun Map<String, List<String>>?.retryAfterHeader(): String? =
+    this?.entries?.firstOrNull { it.key.equals("Retry-After", ignoreCase = true) }?.value?.firstOrNull()

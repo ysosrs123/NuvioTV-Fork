@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.player
 
+import android.util.Log
 import com.nuvio.tv.core.player.thumbnail.NextEpisodeThumbs
 import com.nuvio.tv.core.util.isEpisodeFlaggedUnavailable
 import com.nuvio.tv.core.player.thumbnail.SeekThumbMode
@@ -23,21 +24,35 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/** The player asks once more when a series comes back without its episode list, which Next episode needs. */
+internal object MetaFetchRetry {
+    val waitsMs = listOf(0L, 2_000L, 8_000L)
+
+    /** An answer for a title the player has moved on from is dropped. */
+    fun stillCurrent(id: String, type: String, contentId: String?, contentType: String?): Boolean =
+        id == contentId && type == contentType
+
+    fun again(result: NetworkResult<Meta>, type: String): Boolean = when (result) {
+        is NetworkResult.Error ->
+            result.code != NetworkResult.SOURCE_SUFFICIENT_CODE && result.code != NetworkResult.META_NOT_FOUND_CODE
+        is NetworkResult.Success -> type.lowercase() in listOf("series", "tv") && result.data.videos.isEmpty()
+        NetworkResult.Loading -> false
+    }
+}
+
 internal fun PlayerRuntimeController.fetchMetaDetails(id: String?, type: String?) {
     if (id.isNullOrBlank() || type.isNullOrBlank()) return
 
     metaFetchJob = scope.launch {
-        when (
+        for ((attempt, wait) in MetaFetchRetry.waitsMs.withIndex()) {
+            if (wait > 0L) delay(wait)
+            if (!MetaFetchRetry.stillCurrent(id, type, contentId, contentType)) return@launch
             val result = metaRepository.getMetaFromAllAddons(type = type, id = id)
                 .first { it !is NetworkResult.Loading }
-        ) {
-            is NetworkResult.Success -> {
-                if (id == contentId && type == contentType) applyMetaDetails(result.data)
-            }
-            is NetworkResult.Error -> {
-            }
-            NetworkResult.Loading -> {
-            }
+            if (!MetaFetchRetry.stillCurrent(id, type, contentId, contentType)) return@launch
+            if (result is NetworkResult.Success) applyMetaDetails(result.data)
+            if (!MetaFetchRetry.again(result, type)) return@launch
+            Log.w(PlayerRuntimeController.TAG, "Show details missing after try ${attempt + 1}; asking again")
         }
     }
 

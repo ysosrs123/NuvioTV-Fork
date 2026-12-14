@@ -182,6 +182,7 @@ internal fun ReportProblemPanel(
                     hint = when {
                         card.sendAllowed -> stringResource(R.string.report_check_hint)
                         card.cause == PlayerErrorCause.ProviderNotice -> stringResource(R.string.report_check_blocked_hint_notice)
+                        card.blockedHintIsNeutral() -> stringResource(R.string.report_check_blocked_hint_here)
                         else -> stringResource(R.string.report_check_blocked_hint)
                     },
                     row = checkRow,
@@ -263,6 +264,11 @@ internal fun ReportProblemPanel(
 }
 
 internal enum class WhatArcFoundRow { TrySource, TrySourceNotice, VideoSettings }
+
+/** Causes on the viewer's side, and slowness that may be the connection, never say the source isn't working. */
+internal fun PlayerErrorCard.blockedHintIsNeutral(): Boolean =
+    viewerSide() || cause == PlayerErrorCause.SlowDelivery || cause == PlayerErrorCause.TorrentSlow ||
+        cause == PlayerErrorCause.SlowEverywhere || cause == PlayerErrorCause.StorageFull
 
 /** A screen rate card offers Video settings only when a setting there can help; otherwise it has no row. */
 internal fun checkRowFor(card: PlayerErrorCard): WhatArcFoundRow? = when (card.cause) {

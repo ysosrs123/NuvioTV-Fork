@@ -373,8 +373,8 @@ private fun ThumbRow(
                         .width(RowFrameWidth)
                         .height(RowFrameHeight)
                         .clip(shape)
-                        .background(Color.White.copy(alpha = 0.06f))
-                        .border(1.dp, Color.White.copy(alpha = 0.10f), shape)
+                        .background(com.nuvio.tv.ui.v2.components.arcControlRestFill(Color.White.copy(alpha = 0.06f)))
+                        .border(1.dp, com.nuvio.tv.ui.v2.components.arcControlLine(Color.White.copy(alpha = 0.10f)), shape)
                 ) {
                     if (bitmap != null) {
                         Image(bitmap.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop,

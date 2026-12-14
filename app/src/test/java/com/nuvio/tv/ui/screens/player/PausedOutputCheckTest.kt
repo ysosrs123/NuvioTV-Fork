@@ -1,7 +1,11 @@
 package com.nuvio.tv.ui.screens.player
 
+import java.util.concurrent.Executors
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -57,5 +61,20 @@ class PausedOutputCheckTest {
         val result = PausedOutputCheck.evaluate(sample(0L, 240, trackId = 1), sample(900_000L, 240, trackId = 2))
         assertFalse(result.stillPlaying)
         assertNull(result.audioAdvancedMs)
+    }
+
+    @Test
+    fun `the audio timestamp is read away from the calling thread`() {
+        val pool = Executors.newSingleThreadExecutor { Thread(it, "audio-read") }
+        try {
+            val caller = Thread.currentThread()
+            val reader = runBlocking {
+                PausedOutputCheck.readOffScreenThread(pool.asCoroutineDispatcher()) { Thread.currentThread() }
+            }
+            assertNotEquals(caller, reader)
+            assertEquals("audio-read", reader.name)
+        } finally {
+            pool.shutdownNow()
+        }
     }
 }

@@ -33,6 +33,17 @@ internal fun resolveAudioDelayFormatClass(
     else -> AudioDelayFormatClass.PCM
 }
 
+/** mpv names a passed-through output after its codec, "spdif-eac3" for example; PCM outputs are "s16", "float" and so on. */
+internal fun mpvOutputFormatClass(formatName: String?): AudioDelayFormatClass? = when {
+    formatName.isNullOrBlank() -> null
+    formatName.trim().startsWith("spdif", ignoreCase = true) -> AudioDelayFormatClass.BITSTREAM
+    else -> AudioDelayFormatClass.PCM
+}
+
+/** Null while mpv's output is not open, or is being reopened. */
+internal fun resolveMpvAudioDelayFormatClass(isBluetooth: Boolean, outputFormatName: String?): AudioDelayFormatClass? =
+    if (isBluetooth) AudioDelayFormatClass.PCM else mpvOutputFormatClass(outputFormatName)
+
 /** Bluetooth only ever carries PCM; any other route needs a reading taken on that same route. */
 internal fun knownAudioDelayFormatClass(
     routeKey: String,

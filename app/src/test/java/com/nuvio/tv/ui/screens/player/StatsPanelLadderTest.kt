@@ -279,12 +279,21 @@ class StatsPanelLadderTest {
     }
 
     @Test
-    fun `the strip uses three columns on most screens and four on wide ones`() {
-        assertEquals(3, statsStripColumns(944 * 3, 260 * 3, 8 * 3))
-        assertEquals(3, statsStripColumns(819 * 3, 260 * 3, 8 * 3))
-        assertEquals(4, statsStripColumns(1097 * 3, 260 * 3, 8 * 3))
-        assertEquals(4, statsStripColumns(4000 * 3, 260 * 3, 8 * 3))
-        assertEquals(1, statsStripColumns(100, 260, 8))
+    fun `the strip keeps four columns at every interface scale and shares the width evenly`() {
+        assertEquals(4, STRIP_COLUMN_GROUPS.size)
+        assertEquals(306, statsStripColumnWidth(1248, 4, 8))
+        assertEquals(230, statsStripColumnWidth(944, 4, 8))
+        assertEquals(190, statsStripColumnWidth(784, 4, 8))
+        assertEquals(918, statsStripColumnWidth(1248 * 3, 4, 8 * 3))
+        assertEquals(0, statsStripColumnWidth(10, 4, 8))
+    }
+
+    @Test
+    fun `the strip label column shrinks with a narrow column and never takes the value's room`() {
+        assertEquals(70, statsStripLabelWidth(70, 274))
+        assertEquals(71, statsStripLabelWidth(90, 198))
+        assertEquals(56, statsStripLabelWidth(90, 158))
+        assertEquals(0, statsStripLabelWidth(70, 0))
     }
 
     @Test

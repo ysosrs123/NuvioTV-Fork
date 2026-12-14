@@ -55,6 +55,10 @@ internal fun PlayerRuntimeController.maybeAutoSwitchInternalPlayerOnStartupError
     rememberCurrentTrackPreferenceForEngineSwitch()
     Log.w(PlayerRuntimeController.TAG, "Startup playback error; auto-switching engine: ${detailedError.redactLinksForLog()}")
     startupEngineFailoverTriggered = true
+    if (_uiState.value.pendingSeekPosition == null && pendingResumeProgress == null) {
+        val resumeAt = mpvFailedStartPositionMs()
+        if (resumeAt > 0L) _uiState.update { it.copy(pendingSeekPosition = resumeAt) }
+    }
 
     val targetEngineLabel = targetEngineLabel(targetEngine)
     val switchMessage = context.getString(R.string.player_engine_switching_message, targetEngineLabel)

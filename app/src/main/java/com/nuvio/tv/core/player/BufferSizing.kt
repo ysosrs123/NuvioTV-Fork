@@ -83,6 +83,16 @@ object BufferSizing {
     private const val MIN_BACK_BUFFER_BYTES_PER_SECOND = 1L * MB
     /** Buffer ahead that the back buffer always leaves room for. */
     const val MIN_AHEAD_MS = 5_000L
+    private const val MIN_AHEAD_SPARE_BYTES = 32L * MB
+
+    /**
+     * Loading for buffered time past the budget stops here: twice the budget (at least 32 MB over it) plus the back
+     * buffer. A track that gives no samples near the play position keeps the buffered time short however much is held.
+     */
+    fun minAheadCeilingBytes(budgetBytes: Long, backBufferBytes: Long): Long {
+        val budget = budgetBytes.coerceAtLeast(0L)
+        return maxOf(2 * budget, budget + MIN_AHEAD_SPARE_BYTES) + backBufferBytes.coerceAtLeast(0L)
+    }
 
     fun autoBufferMbForRam(totalMem: Long): Int = when {
         totalMem <= 0L -> BUFFER_2GB_BOX_MB

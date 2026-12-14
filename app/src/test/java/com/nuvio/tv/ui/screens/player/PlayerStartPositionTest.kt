@@ -20,6 +20,32 @@ class PlayerStartPositionTest {
     }
 
     @Test
+    fun `a start that never showed a frame keeps the position it asked for`() {
+        assertEquals(33_303L, PlayerStartPosition.afterFailedStart(0L, 33_303L, firstFrameShown = false))
+        assertEquals(0L, PlayerStartPosition.afterFailedStart(0L, 0L, firstFrameShown = false))
+        assertEquals(0L, PlayerStartPosition.afterFailedStart(0L, -5L, firstFrameShown = false))
+    }
+
+    @Test
+    fun `a start on an attached view records the position it will seek to`() {
+        assertEquals(33_303L, PlayerStartPosition.queuedForAttachedStart(33_303L, 12_000L))
+        assertEquals(12_000L, PlayerStartPosition.queuedForAttachedStart(null, 12_000L))
+        assertEquals(0L, PlayerStartPosition.queuedForAttachedStart(null, null))
+        assertEquals(0L, PlayerStartPosition.queuedForAttachedStart(-1L, 12_000L))
+        assertEquals(
+            12_000L,
+            PlayerStartPosition.afterFailedStart(0L, PlayerStartPosition.queuedForAttachedStart(null, 12_000L), false)
+        )
+    }
+
+    @Test
+    fun `a known position wins and a film already showing does not go back to its start`() {
+        assertEquals(40_000L, PlayerStartPosition.afterFailedStart(40_000L, 33_303L, firstFrameShown = false))
+        assertEquals(40_000L, PlayerStartPosition.afterFailedStart(40_000L, 33_303L, firstFrameShown = true))
+        assertEquals(0L, PlayerStartPosition.afterFailedStart(0L, 33_303L, firstFrameShown = true))
+    }
+
+    @Test
     fun `a share-only resume is applied once the length is known and the file can seek`() {
         assertTrue(PlayerStartPosition.percentResumeDue(0L, 42f, 7_200_000L, seekable = true, firstFrameShown = false))
         assertFalse(PlayerStartPosition.percentResumeDue(0L, 42f, Long.MIN_VALUE + 1, seekable = true, firstFrameShown = false))

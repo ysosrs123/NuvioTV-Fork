@@ -11,7 +11,10 @@ import com.nuvio.tv.data.local.DeniedCodecHandling
 import com.nuvio.tv.data.local.PlayerSettings
 import com.nuvio.tv.data.local.SurroundChannelTarget
 import com.nuvio.tv.data.local.SurroundFormatMode
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 internal data class SurroundResolveInputs(
     val routeKey: String?,
@@ -112,13 +115,16 @@ internal suspend fun PlayerRuntimeController.applySurroundResolutionInPlace(reas
     val settings = currentPlayerSettingsForReport
     val player = _exoPlayer
     var surround = readSurroundInPlace(inputs, settings)
+    if (isReleasingPlayer || _exoPlayer !== player) return
     if (settings.surroundFormatMode != SurroundFormatMode.MANUAL &&
         surroundResolveNeedsReselect(lastAppliedSurroundResolve, surround)
     ) {
         val applied = lastAppliedSurroundResolve
+        val pluggedNow = applied != null && !audioServiceRead { AudioChainProbe.hdmiPlugSnapshot(context) }.unplugged
+        if (isReleasingPlayer || _exoPlayer !== player) return
         var delayMs = SurroundRecheckGuard.firstConfirmDelayMs(
             appliedWhileUnplugged = lastAppliedSurroundHdmi?.unplugged == true,
-            pluggedNow = applied != null && !AudioChainProbe.hdmiPlugSnapshot(context).unplugged,
+            pluggedNow = pluggedNow,
             onlyAddsFormats = applied != null && SurroundRecheckGuard.onlyAddsFormats(applied, surround)
         )
         Log.d(
@@ -131,7 +137,7 @@ internal suspend fun PlayerRuntimeController.applySurroundResolutionInPlace(reas
             read = {
                 readings++
                 AudioChainProbe.invalidate()
-                AudioOutputRouteDetector.detect(context)?.let { currentAudioOutputRoute = it }
+                audioServiceRead { AudioOutputRouteDetector.detect(context) }?.let { currentAudioOutputRoute = it }
                 readSurroundInPlace(inputs, settings)
             },
             wait = {
@@ -160,18 +166,19 @@ internal suspend fun PlayerRuntimeController.applySurroundResolutionInPlace(reas
             AudioChainProbe.invalidate()
             return
         }
+        if (isReleasingPlayer || _exoPlayer !== player) return
     }
     commitSurroundResolution(reason, surround, inputs, settings)
 }
 
-private fun PlayerRuntimeController.keepFormatsForPlayingBitstream(
+private suspend fun PlayerRuntimeController.keepFormatsForPlayingBitstream(
     reason: String,
     next: SurroundResolveResult
 ): Boolean {
     val sink = playbackSpeedAwareAudioSink ?: return false
     val bitstreamPlaying = sink.isIecHbrActive() || sink.isDirectPlaybackActive()
     if (!bitstreamPlaying) return false
-    val hdmi = AudioChainProbe.hdmiPlugSnapshot(context)
+    val hdmi = audioServiceRead { AudioChainProbe.hdmiPlugSnapshot(context) }
     val plugListLost = SurroundRecheckGuard.plugListLostFormats(
         atApply = lastAppliedSurroundHdmi?.encodings,
         now = hdmi.encodings
@@ -206,16 +213,21 @@ private fun PlayerRuntimeController.keepFormatsForPlayingBitstream(
     return true
 }
 
-private fun PlayerRuntimeController.readSurroundInPlace(
+private suspend fun PlayerRuntimeController.readSurroundInPlace(
     inputs: SurroundResolveInputs,
     settings: PlayerSettings
-): SurroundResolveResult = resolveSurroundForRoute(
-    context,
-    settings,
-    inputs.copy(routeKey = currentAudioOutputRoute?.key ?: inputs.routeKey)
-)
+): SurroundResolveResult {
+    val routed = inputs.copy(routeKey = currentAudioOutputRoute?.key ?: inputs.routeKey)
+    return audioServiceRead { resolveSurroundForRoute(context, settings, routed) }
+}
 
-private fun PlayerRuntimeController.commitSurroundResolution(
+/** The audio service can take seconds to answer while the box switches its HDMI output. */
+internal suspend fun <T> audioServiceRead(
+    dispatcher: CoroutineDispatcher = Dispatchers.IO,
+    read: () -> T
+): T = withContext(dispatcher) { read() }
+
+private suspend fun PlayerRuntimeController.commitSurroundResolution(
     reason: String,
     surround: SurroundResolveResult,
     inputs: SurroundResolveInputs,
@@ -235,7 +247,7 @@ private fun PlayerRuntimeController.commitSurroundResolution(
     )
     val changed = surroundResolveNeedsReselect(lastAppliedSurroundResolve, surround) || policyChanged
     lastAppliedSurroundResolve = surround
-    if (changed) lastAppliedSurroundHdmi = AudioChainProbe.hdmiPlugSnapshot(context)
+    if (changed) lastAppliedSurroundHdmi = audioServiceRead { AudioChainProbe.hdmiPlugSnapshot(context) }
     Log.i(
         PlayerRuntimeController.TAG,
         "SURROUND_RESOLVE_INPLACE: reason=$reason changed=$changed route=$routeKey " +

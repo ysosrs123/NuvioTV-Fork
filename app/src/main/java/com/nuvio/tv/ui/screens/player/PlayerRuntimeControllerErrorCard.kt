@@ -11,6 +11,7 @@ import androidx.media3.common.Player
 import com.nuvio.tv.core.network.ArcDns
 import com.nuvio.tv.core.player.RangeIgnoringLinks
 import com.nuvio.tv.core.network.NetworkValidation
+import com.nuvio.tv.core.report.ProvenOutsideTally
 import com.nuvio.tv.data.repository.ReportText
 import kotlinx.coroutines.flow.update
 
@@ -30,6 +31,8 @@ private fun PlayerRuntimeController.plainErrorCardFor(error: PlaybackException):
             evidence = refusalEvidence(),
             nameLookupIsTheSources = nameLookupIsTheSources(),
             lastLoadConnectFailed = playbackAnalyticsDiagnostics.lastLoadConnectFailed,
+            failedManifestBytes = playbackAnalyticsDiagnostics.lastFailedManifestBytes,
+            decodeProof = { DecodeProof.forFormat(it, arcConvertsVideo()) },
         ), fromWatchdog = false)
     }.getOrNull()
 
@@ -77,6 +80,7 @@ private fun PlayerRuntimeController.nameLookupIsTheSources(): Boolean = PlayerEr
 
 internal fun PlayerRuntimeController.withSendRule(card: PlayerErrorCard?): PlayerErrorCard? =
     card?.applySendRule(streakKey(), OutsideFailureStreak.shared, sendStreakTitle(), link = currentStreamUrl)
+        ?.also { if (!it.sendAllowed) ProvenOutsideTally.count(context, it.cause.key, once = "${it.cause.key}|$currentStreamUrl") }
 
 private fun PlayerRuntimeController.streakKey(): String = sendStreakKey(
     addonName = currentAddonName,
@@ -126,14 +130,25 @@ private fun PlayerRuntimeController.plainWatchdogErrorCard(
 ): PlayerErrorCard? {
     val source = reportSourceLine()
     return when {
-        reason == "video_track_unsupported" || reason == "video_never_decoded" ->
-            boxCannotDecodeCard(context, player?.firstVideoTrackFormat(), source, fromWatchdog = true)
+        reason == "video_track_unsupported" -> {
+            val format = player?.firstVideoTrackFormat()
+            boxCannotDecodeCard(
+                context, format, source, fromWatchdog = true,
+                proven = player?.firstVideoTrackSupport()?.let { it in DECODER_LIST_SAYS_NO } == true &&
+                    DecodeProof.forFormat(format, arcConvertsVideo())
+            )
+        }
+        reason == "video_never_decoded" -> neverDecodedCard(player, source)
         reason == "video_track_unreadable" -> pictureUnreadableCard(context, source)
         watchdogChecksLoad(reason, bufferedAheadMs, playbackThreadAnswers) -> {
             val status = playbackAnalyticsDiagnostics.lastLoadErrorHttpStatus
             if (status != null) {
-                return httpErrorCard(context, status, source, fromWatchdog = true, evidence = refusalEvidence())
+                return httpErrorCard(
+                    context, status, source, fromWatchdog = true, evidence = refusalEvidence(),
+                    retryAfterSeconds = playbackAnalyticsDiagnostics.lastLoadErrorRetryAfterS
+                )
             }
+            if (isTorrentStream) torrentCheckCard(SystemClock.elapsedRealtime(), fromWatchdog = true)?.let { return it }
             if (reason == "no_video_track") return null
             val classes = playbackAnalyticsDiagnostics.lastLoadErrorClasses
             val failingNow = classes.takeIf { playbackAnalyticsDiagnostics.lastLoadFailed }.orEmpty()
@@ -156,8 +171,12 @@ private fun PlayerRuntimeController.plainWatchdogErrorCard(
             when (PlayerErrorCauses.forLoadFailure(classes, bytes, connectFailed)) {
                 PlayerErrorCause.ServerUnreachable -> unreachableServerCard(context, source, fromWatchdog = true)
                 PlayerErrorCause.ServerSilent -> silentServerCard(context, seconds, source, fromWatchdog = true, bytesLoaded = bytes)
-                else -> filmRate?.takeIf { PlayerErrorCauses.isSlowSource(bytes, elapsedMs, it) }
-                    ?.let { slowSourceCard(context, bytes, elapsedMs, it, source) }
+                else -> filmRate?.takeIf { PlayerErrorCauses.isSlowSource(bytes, elapsedMs, it) }?.let { rate ->
+                    val card = slowSourceCard(context, bytes, elapsedMs, rate, source, PlayerMediaSourceFactory.isLoopbackUrl(currentStreamUrl))
+                    if (!card.proven) return@let card
+                    val arc = rebufferDelivery.sinceStart(SystemClock.elapsedRealtime(), bytes, ArcTraffic.rxBytes())?.arcBytes
+                    slowEverywhereOr(card, PlayerErrorCauses.bitsPerSecond(bytes, elapsedMs), rate, SlowSourcesSeen.lineWasPlayers(bytes, arc))
+                }
             }
         }
         else -> null
@@ -204,6 +223,96 @@ private fun PlayerRuntimeController.plainMpvStartCard(httpCode: Int?, logLine: S
 private fun Player.firstVideoTrackFormat(): Format? =
     currentTracks.groups.firstOrNull { it.type == C.TRACK_TYPE_VIDEO && it.length > 0 }?.getTrackFormat(0)
 
+private fun Player.firstVideoTrackSupport(): Int? =
+    currentTracks.groups.firstOrNull { it.type == C.TRACK_TYPE_VIDEO && it.length > 0 }?.getTrackSupport(0)
+
+/**
+ * A proven slow source joins the others seen in the last minutes; when that makes [SlowSourcesSeen.SERVERS] different
+ * servers, the card says every source is this slow instead.
+ */
+private fun PlayerRuntimeController.slowEverywhereOr(
+    card: PlayerErrorCard,
+    bitsPerSecond: Long,
+    filmBitsPerSecond: Long,
+    lineWasPlayers: Boolean,
+): PlayerErrorCard {
+    val now = SystemClock.elapsedRealtime()
+    SlowSourcesSeen.shared.record(currentStreamUrl.safeHost().takeIf { it != "unknown" }, bitsPerSecond, now, lineWasPlayers)
+    val everywhere = SlowSourcesSeen.shared.everywhere(now) ?: return card
+    return slowEverywhereCard(context, everywhere, filmBitsPerSecond, card.fromWatchdog)
+}
+
+/** A decoder that took the film and never showed a picture: proven only for software decoding or a rare profile. */
+private fun PlayerRuntimeController.neverDecodedCard(player: Player?, source: String?): PlayerErrorCard {
+    val format = player?.firstVideoTrackFormat()
+    val mime = format?.sampleMimeType
+    val rare = VideoProfiles.rare(format?.codecs)
+    val software = SoftwareDecodeCheck.isSoftware(playbackAnalyticsDiagnostics.activeVideoDecoder)
+    return when (
+        SoftwareDecodeCheck.neverDecoded(
+            software = software,
+            hardwareDecoderExists = !software || BoxDecoders.hasHardware(mime),
+            rare = rare,
+            profileListed = rare?.let { BoxDecoders.listsProfile(mime, it.androidProfile) } ?: true
+        )
+    ) {
+        SoftwareDecodeCheck.NeverDecoded.Software -> boxSoftwareCard(context, format, null, source, fromWatchdog = true)
+        SoftwareDecodeCheck.NeverDecoded.Profile -> boxCannotDecodeCard(
+            context, format, source, fromWatchdog = true, proven = DecodeProof.forFormat(format, arcConvertsVideo())
+        )
+        null -> boxCannotDecodeCard(context, format, source, fromWatchdog = true)
+    }
+}
+
+/** A torrent that sends nothing, has almost no seeds, or sends half of what the film needs or less. */
+private fun PlayerRuntimeController.torrentCheckCard(nowMs: Long, fromWatchdog: Boolean): PlayerErrorCard? {
+    val player = _exoPlayer
+    val ahead = player?.let { (it.bufferedPosition - it.currentPosition).coerceAtLeast(0L) } ?: 0L
+    val samples = torrentSwarm.recent()
+    val progress = _uiState.value.torrentTotalProgress
+    TorrentSwarmCheck.dead(samples, nowMs, progress, ahead)?.let { return torrentDeadCard(context, it, fromWatchdog) }
+    val duration = player?.duration?.takeIf { it != C.TIME_UNSET && it > 0L }
+    val size = currentVideoSize ?: PlaybackByteCounter.contentLengthFor(currentStreamUrl)
+    val filmRate = TorrentSwarmCheck.filmBitsPerSecond(size, duration, expectedRuntimeMinutes) ?: return null
+    TorrentSwarmCheck.thin(samples, nowMs, filmRate, progress, ahead)?.let { return thinSwarmCard(context, it) }
+    return TorrentSwarmCheck.slow(samples, nowMs, filmRate, progress, ahead)
+        ?.let { torrentSlowCard(context, it, filmRate, fromWatchdog) }
+}
+
+/** Playback that keeps stopping to buffer while the film arrives at half of what it needs or less. */
+private fun PlayerRuntimeController.slowDeliveryCheckCard(nowMs: Long): PlayerErrorCard? {
+    if (!hasRenderedFirstFrame || isTorrentStream || _uiState.value.error != null) return null
+    if (PlayerMediaSourceFactory.isLoopbackUrl(currentStreamUrl)) return null
+    val player = _exoPlayer ?: return null
+    val buffering = player.playbackState == Player.STATE_BUFFERING && player.isLoading
+    val delivery = rebufferDelivery.measured(nowMs, PlaybackByteCounter.mediaBytesFor(currentStreamUrl), ArcTraffic.rxBytes())
+    val duration = player.duration.takeIf { it != C.TIME_UNSET && it > 0L }
+    val size = currentVideoSize ?: PlaybackByteCounter.contentLengthFor(currentStreamUrl)
+    val filmRate = TorrentSwarmCheck.filmBitsPerSecond(size, duration, expectedRuntimeMinutes) ?: return null
+    if (!SlowDeliveryCheck.slow(delivery, filmRate, rebufferCount, buffering)) return null
+    val measured = delivery ?: return null
+    val card = slowDeliveryCard(context, measured.bitsPerSecond, filmRate, reportSourceLine(), (measured.ms / 1_000L).toInt())
+    return slowEverywhereOr(card, measured.bitsPerSecond, filmRate, SlowSourcesSeen.lineWasPlayers(measured.bytes, measured.arcBytes))
+}
+
+/** Arc turns Dolby Vision into another form itself on these paths, so a decoder's "no" is about Arc's output. */
+internal fun PlayerRuntimeController.arcConvertsVideo(): Boolean =
+    forceDv7ToHevc || isMapDv7ToHevcActiveForCurrentPlayback || isManualDv81Mode2ActiveForCurrentPlayback ||
+        isExperimentalDv7ToDv81ActiveForCurrentPlayback
+
+/** Software decoding, on a box with no chip for this video, that drops a fifth of the frames or more. */
+private fun PlayerRuntimeController.softwareDecodeCheckCard(): PlayerErrorCard? {
+    if (!hasRenderedFirstFrame || _uiState.value.error != null) return null
+    val player = _exoPlayer ?: return null
+    if (!SoftwareDecodeCheck.isSoftware(playbackAnalyticsDiagnostics.activeVideoDecoder)) return null
+    val format = player.videoFormat ?: return null
+    val counters = player.videoDecoderCounters ?: return null
+    counters.ensureUpdated()
+    val percent = SoftwareDecodeCheck.droppedPercent(counters.renderedOutputBufferCount, counters.droppedBufferCount)
+    if (!SoftwareDecodeCheck.tooSlow(true, BoxDecoders.hasHardware(format.sampleMimeType), percent)) return null
+    return boxSoftwareCard(context, format, percent, reportSourceLine(), fromWatchdog = false)
+}
+
 /**
  * The check for a report while the player waits with no card on screen: a server that stopped taking connections,
  * since the start or since playing stopped to buffer.
@@ -217,24 +326,23 @@ internal fun PlayerRuntimeController.stallCheckCard(nowMs: Long = SystemClock.el
     return withSendRule(unreachableServerCard(context, reportSourceLine(), fromWatchdog = false))
 }
 
-/** A report with no card on screen, when Arc's own numbers point outside Arc: a torrent with almost no seeds, or a screen with no rate for the film. */
-internal fun PlayerRuntimeController.foundCheckCard(nowMs: Long = SystemClock.elapsedRealtime()): PlayerErrorCard? =
-    thinSwarmCheckCard(nowMs) ?: screenRateCheckCard()
-
-private fun PlayerRuntimeController.thinSwarmCheckCard(nowMs: Long): PlayerErrorCard? {
-    if (!isTorrentStream) return null
+/**
+ * A report with no card on screen, when Arc's own numbers point outside Arc: a torrent that sends nothing or too
+ * little, a film that arrives too slowly, software decoding that can't keep up, or a screen with no rate for the film.
+ */
+internal fun PlayerRuntimeController.foundCheckCard(nowMs: Long = SystemClock.elapsedRealtime()): PlayerErrorCard? {
+    val card = (if (isTorrentStream) torrentCheckCard(nowMs, fromWatchdog = false) else null)
+        ?: slowDeliveryCheckCard(nowMs)
+        ?: softwareDecodeCheckCard()
+        ?: screenRateCheckCard()
+        ?: return null
     val player = _exoPlayer
-    val ahead = player?.let { (it.bufferedPosition - it.currentPosition).coerceAtLeast(0L) } ?: 0L
-    val duration = player?.duration?.takeIf { it != C.TIME_UNSET && it > 0L }
-    val size = currentVideoSize ?: PlaybackByteCounter.contentLengthFor(currentStreamUrl)
-    val swarm = TorrentSwarmCheck.thin(
-        samples = torrentSwarm.recent(),
-        nowMs = nowMs,
-        filmBitsPerSecond = TorrentSwarmCheck.filmBitsPerSecond(size, duration, expectedRuntimeMinutes),
-        totalProgress = _uiState.value.torrentTotalProgress,
-        bufferedAheadMs = ahead
-    ) ?: return null
-    return thinSwarmCard(context, swarm)
+    val stopped = ReportOpenCheck.playbackStopped(
+        firstFrameShown = hasRenderedFirstFrame,
+        errorShown = _uiState.value.error != null,
+        bufferingNow = player?.playbackState == Player.STATE_BUFFERING
+    )
+    return if (stopped) withSendRule(card) else card
 }
 
 private fun PlayerRuntimeController.screenRateCheckCard(): PlayerErrorCard? {

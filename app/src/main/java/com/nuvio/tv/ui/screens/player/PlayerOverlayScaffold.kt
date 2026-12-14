@@ -2,7 +2,6 @@ package com.nuvio.tv.ui.screens.player
 
 import android.view.KeyEvent
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
-import com.nuvio.tv.domain.model.VisualStyle
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -43,7 +42,7 @@ internal fun PlayerOverlayScaffold(
     content: @Composable BoxScope.() -> Unit
 ) {
     val isV2 = LocalV2Appearance.current != null
-    val cinematicGlass = LocalV2Appearance.current?.visualStyle == VisualStyle.CINEMATIC_GLASS
+    val scrim = com.nuvio.tv.ui.v2.components.arcScrim(.45f)
     AnimatedVisibility(
         visible = visible,
         enter = if (isV2 && !captureKeys) fadeIn(tween(180)) + slideInHorizontally(tween(220)) { it / 8 }
@@ -132,7 +131,7 @@ internal fun PlayerOverlayScaffold(
                         )
                         onDrawBehind {
                             if (isV2) {
-                                drawRect(color = Color.Black.copy(alpha = if (cinematicGlass) .08f else .45f))
+                                drawRect(color = scrim)
                             } else {
                                 drawRect(brush = horizontalGradient)
                                 if (overlayTint.alpha > 0f) {

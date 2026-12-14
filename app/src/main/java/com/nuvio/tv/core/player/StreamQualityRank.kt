@@ -45,7 +45,7 @@ object StreamQualityRank {
         val containers = IntArray(streams.size)
         pool.forEach { containers[it] = containerScore(streams[it]) }
         val sorted = pool.sortedWith(bestFirst({ facts[it] }, { containers[it] }))
-        val order = preferInstantCopy(sorted, streams, facts)
+        val order = preferInstantCopy(sorted, streams) { top, copy -> sameRelease(facts[top], facts[copy]) }
         val ranked = order.map(streams::get)
         val rankSortMs = SystemClock.elapsedRealtime() - rankT0 - rankFactsMs - rankFilterMs
         android.util.Log.i(
@@ -59,17 +59,18 @@ object StreamQualityRank {
     }
 
     /**
-     * A built-in Usenet release on top gives way to a debrid or add-on copy of the same release:
-     * that copy starts at once, while Usenet still has to fetch the NZB and may find articles gone.
+     * Serves [rank] and [StreamListOrder.firstShown]: a built-in Usenet release on top gives way to a debrid or
+     * add-on copy of the same release, because that copy starts at once while Usenet still has to fetch the NZB
+     * and may find articles gone.
      */
-    private fun preferInstantCopy(
+    internal fun preferInstantCopy(
         order: List<Int>,
         streams: List<Stream>,
-        facts: List<DirectDebridStreamFilter.StreamFacts>
+        sameRelease: (top: Int, copy: Int) -> Boolean
     ): List<Int> {
         val top = order.firstOrNull() ?: return order
         if (!streams[top].isUsenet()) return order
-        val copy = order.firstOrNull { startsAtOnce(streams[it]) && sameRelease(facts[top], facts[it]) } ?: return order
+        val copy = order.firstOrNull { startsAtOnce(streams[it]) && sameRelease(top, it) } ?: return order
         return listOf(copy) + order.filter { it != copy }
     }
 
@@ -169,14 +170,39 @@ object StreamQualityRank {
     fun order(
         streams: List<Stream>,
         preferences: DebridStreamPreferences? = null
+    ): StreamOrder = ordered(streams, preferences) { facts ->
+        val containers = streams.map(::containerScore)
+        bestFirst({ facts[it] }, { containers[it] })
+    }
+
+    /**
+     * The same shape as [order], but ranked by resolution first (highest first) and size second
+     * (largest first). Streams with no known size sort after sized streams at the same resolution;
+     * equal resolution and size keep the incoming order because [sortedWith] is stable.
+     */
+    fun orderByResolutionThenSize(
+        streams: List<Stream>,
+        preferences: DebridStreamPreferences? = null
+    ): StreamOrder = ordered(streams, preferences) { facts ->
+        compareBy<Int> { facts[it].resolutionRank }
+            .thenByDescending { facts[it].size ?: -1L }
+    }
+
+    /**
+     * Resolves the preferences, computes every fact once and reports the excluded indices; [comparator]
+     * builds the ordering over those facts.
+     */
+    private fun ordered(
+        streams: List<Stream>,
+        preferences: DebridStreamPreferences?,
+        comparator: (List<DirectDebridStreamFilter.StreamFacts>) -> Comparator<Int>
     ): StreamOrder {
         val effective = preferences ?: DEFAULT_PREFERENCES
         val facts = streams.map { DirectDebridStreamFilter.factsFor(it, effective) }
-        val containers = streams.map(::containerScore)
         val excluded = streams.indices.filterTo(HashSet()) {
             !DirectDebridStreamFilter.passesExclusionFilters(facts[it], effective)
         }
-        return StreamOrder(streams.indices.sortedWith(bestFirst({ facts[it] }, { containers[it] })), excluded)
+        return StreamOrder(streams.indices.sortedWith(comparator(facts)), excluded)
     }
 
     data class StreamOrder(val bestFirst: List<Int>, val excluded: Set<Int>)

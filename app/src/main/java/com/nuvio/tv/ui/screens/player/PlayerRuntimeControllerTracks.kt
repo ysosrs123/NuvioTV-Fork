@@ -277,6 +277,18 @@ internal fun PlayerRuntimeController.updateAvailableTracks(tracks: Tracks) {
         ) {
             return
         }
+        if (UnsupportedFormatMpvFallbackPolicy.isRangeExtensionsHevc(currentVideoTrackMimeType, currentVideoTrackCodecs) &&
+            UnsupportedFormatMpvFallbackPolicy.shouldSwitchForRangeExtensionsHevc(
+                exoPlayerActive = isExoPlayerActiveForFormatFallback,
+                alreadySwitched = currentStreamUrl in mpvFormatFallbackStreamUrls,
+                videoMimeType = currentVideoTrackMimeType,
+                videoCodecs = currentVideoTrackCodecs,
+                videoFormatSupport = currentVideoTrackBestSupport,
+                boxKeepsUp = com.nuvio.tv.core.player.SoftwareDecodeSpeed.boxKeepsUp
+            ) && switchToMpvForUnsupportedFormat("hevc-range-extensions")
+        ) {
+            return
+        }
     } else {
         currentVideoTrackMimeType = null
         currentVideoTrackCodecs = null

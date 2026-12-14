@@ -67,6 +67,8 @@ import com.nuvio.tv.ui.v2.components.GlassRole
 import com.nuvio.tv.ui.v2.components.nuvioGlass
 import com.nuvio.tv.ui.v2.components.nuvioV2Focus
 import kotlin.math.abs
+import com.nuvio.tv.ui.v2.components.arcSurface
+import com.nuvio.tv.ui.v2.components.SurfaceKind
 
 /** Root bounds of the seek bar on screen, reported by the bar; thumbnails sit just above it. */
 internal object SeekBarAnchor {
@@ -157,7 +159,7 @@ private fun AboveSeekBar(
 @Composable
 private fun Modifier.thumbnailSurface(shape: Shape): Modifier =
     if (LocalV2Appearance.current != null) clip(shape).nuvioGlass(GlassRole.HUD, shape = shape)
-    else clip(shape).then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.plainOr(shape, Color.Black.copy(alpha = 0.85f)) })
+    else clip(shape).then(Modifier.arcSurface(SurfaceKind.PLAIN, shape, Color.Black.copy(alpha = 0.85f)))
 
 @Composable
 private fun Modifier.landingFrame(shape: Shape): Modifier =
@@ -398,7 +400,7 @@ fun SeekThumbnailProgressHint(
             modifier = Modifier
                 .then(
                     if (LocalV2Appearance.current != null) Modifier.clip(shape).nuvioGlass(GlassRole.HUD, shape = shape)
-                    else Modifier.clip(shape).then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.plainOr(shape, Color.Black.copy(alpha = 0.7f)) })
+                    else Modifier.clip(shape).then(Modifier.arcSurface(SurfaceKind.PLAIN, shape, Color.Black.copy(alpha = 0.7f)))
                 )
                 .padding(horizontal = 10.dp, vertical = 4.dp)
         ) {

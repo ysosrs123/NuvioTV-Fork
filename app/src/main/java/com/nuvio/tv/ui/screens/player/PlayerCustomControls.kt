@@ -155,7 +155,7 @@ internal fun PlayerCustomControls(
 ) {
     val v2 = LocalV2Appearance.current != null
     val appearance = LocalV2Appearance.current
-    val chromePolicy = playerControlChromePolicy(v2, appearance?.playerChromeStyle == PlayerChromeStyle.CONTROL_DECK, appearance?.visualStyle == VisualStyle.CINEMATIC_GLASS)
+    val chromePolicy = playerControlChromePolicy(v2, appearance?.playerChromeStyle == PlayerChromeStyle.CONTROL_DECK, appearance?.visualStyle?.blursPage == true)
     val density = LocalDensity.current
     val root = LocalView.current
     val deckAvailable = playerControlDeckAvailable(layout, available, state.showMoreDialog)
@@ -171,7 +171,8 @@ internal fun PlayerCustomControls(
         with(density) { ((1f - it) * root.height).toDp() }
     }
     val gap = if (band != null && band >= 64.dp && rowHeight > 0 &&
-        state.resizeMode == androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT) {
+        state.resizeMode == androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT &&
+        letterboxBandVisible(state.tunnelingEnabled, state.tunneledSurfaceFill, state.aspectMode)) {
         (band - with(density) { rowHeight.toDp() } - bottomPadding).coerceAtLeast(8.dp)
     } else 8.dp
     val panelVisible = state.showStreamInfoOverlay || state.showEpisodesPanel || state.showChaptersPanel ||
@@ -205,7 +206,8 @@ internal fun PlayerCustomControls(
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
     Box(Modifier.fillMaxSize()) {
         Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(260.dp)
-            .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = chromePolicy.backgroundAlpha)))))
+            .background(Brush.verticalGradient(listOf(Color.Transparent,
+                com.nuvio.tv.ui.v2.components.arcPageColor(Color.Black).copy(alpha = chromePolicy.backgroundAlpha)))))
         PlayerControlChrome(v2, Modifier.align(Alignment.BottomCenter).verticalScroll(rememberScrollState()),
             gap = gap,
             title = {

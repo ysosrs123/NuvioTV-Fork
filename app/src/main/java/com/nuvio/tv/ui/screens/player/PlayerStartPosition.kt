@@ -14,6 +14,20 @@ internal object PlayerStartPosition {
     fun pastTheEnd(startMs: Long, durationMs: Long): Boolean =
         startMs > 0L && durationMs > 0L && startMs >= durationMs - END_MARGIN_MS
 
+    /**
+     * Where a retry or the other player starts after a start that failed. Before the first frame the player has no
+     * position of its own yet, so the one the start asked for is kept instead of going back to the beginning.
+     */
+    fun afterFailedStart(currentMs: Long, requestedStartMs: Long, firstFrameShown: Boolean): Long = when {
+        currentMs > 0L -> currentMs
+        !firstFrameShown -> requestedStartMs.coerceAtLeast(0L)
+        else -> 0L
+    }
+
+    /** An MPV start on a view that is already attached loads from the beginning and then seeks to what is queued. */
+    fun queuedForAttachedStart(pendingSeekMs: Long?, savedResumeMs: Long?): Long =
+        (pendingSeekMs ?: savedResumeMs)?.coerceAtLeast(0L) ?: 0L
+
     private const val END_MARGIN_MS = 5_000L
 
     /**

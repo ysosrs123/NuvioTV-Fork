@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 internal fun PlayerRuntimeController.observeDisplayRefresh() {
     scope.launch {
         DisplayRefreshMeter.readings.collect { reading ->
+            scheduleSwitchVsyncCheck(reading)
             if (!DisplayRefreshMeter.differs(reading)) {
                 refreshMismatch = null
                 return@collect

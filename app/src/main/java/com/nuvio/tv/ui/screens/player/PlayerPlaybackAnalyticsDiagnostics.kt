@@ -32,6 +32,8 @@ private const val PENDING_PLAYBACK_RAW_EVENT_LIMIT = 40
 private const val PLAYBACK_HEALTH_SNAPSHOT_LIMIT = 80
 private const val PLAYBACK_HEALTH_SNAPSHOT_INTERVAL_MS = 5_000L
 private const val POSITION_STALL_THRESHOLD_MS = 5_000L
+// Past every wait the audio output allows itself before it recovers on its own.
+internal const val POSITION_STALL_RESEEK_MS = 12_000L
 private const val POSITION_PROGRESS_EPSILON_MS = 250L
 
 internal class PlayerPlaybackAnalyticsDiagnostics {
@@ -59,6 +61,7 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
     private var lastPositionForStallMs: Long = -1L
     private var positionLastAdvancedAtMs: Long = sessionStartedAtElapsedMs
     private var positionStallActive: Boolean = false
+    private var positionStallReseekOfferedAtMs: Long = Long.MIN_VALUE
     private var positionStallDetecting: Boolean = false
     private var positionStallCount: Int = 0
     private var longestPositionStallMs: Long = 0L
@@ -109,6 +112,12 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
     var lastLoadConnectFailed: Boolean = false
         private set
     val lastLoadErrorDurationMs: Long? get() = lastLoadError?.durationMs
+    val activeVideoDecoder: String? get() = activeVideoDecoderName
+    /** Bytes of the last failed load when it was a playlist, else null. */
+    val lastFailedManifestBytes: Long? get() = lastLoadError?.takeIf { it.dataType == "manifest" }?.bytesLoaded
+    /** What the last refused load's Retry-After header asked for, in seconds. */
+    var lastLoadErrorRetryAfterS: Long? = null
+        private set
     val bytesLoadedSoFar: Long get() = totalBytesLoaded
     private var lastLoadStartedAtElapsedMs: Long? = null
     /** How long the newest request has been open, or null when no request is open. */
@@ -230,6 +239,7 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
         lastPositionForStallMs = -1L
         positionLastAdvancedAtMs = sessionStartedAtElapsedMs
         positionStallActive = false
+        positionStallReseekOfferedAtMs = Long.MIN_VALUE
         positionStallDetecting = false
         positionStallCount = 0
         longestPositionStallMs = 0L
@@ -268,6 +278,7 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
         lastLoadErrorClasses = emptyList()
         lastLoadFailed = false
         lastLoadConnectFailed = false
+        lastLoadErrorRetryAfterS = null
         lastCompletedMediaLoad = null
         rawEventLines.clear()
         launchStartedAtElapsedMs = null
@@ -293,7 +304,7 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
         hasRenderedFirstFrame: Boolean,
         rebufferCount: Int = 0,
         rebufferTotalMs: Long = 0L
-    ) {
+    ): Boolean {
         val now = SystemClock.elapsedRealtime()
         val position = player.currentPosition.coerceAtLeast(0L)
         playbackState = player.playbackState
@@ -327,10 +338,11 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
             lastPositionForStallMs = position
             positionLastAdvancedAtMs = now
             positionStallActive = false
-            return
+            positionStallReseekOfferedAtMs = Long.MIN_VALUE
+            return false
         }
 
-        if (lastPositionForStallMs < 0L || position > lastPositionForStallMs + POSITION_PROGRESS_EPSILON_MS) {
+        if (lastPositionForStallMs < 0L || kotlin.math.abs(position - lastPositionForStallMs) > POSITION_PROGRESS_EPSILON_MS) {
             if (positionStallActive) {
                 Log.i("NuvioPosFreeze", "FREEZE_END stallMs=${(now - positionLastAdvancedAtMs).coerceAtLeast(0L)} positionMs=$position")
                 record(
@@ -345,7 +357,8 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
             lastPositionForStallMs = position
             positionLastAdvancedAtMs = now
             positionStallActive = false
-            return
+            positionStallReseekOfferedAtMs = Long.MIN_VALUE
+            return false
         }
 
         val stalledForMs = (now - positionLastAdvancedAtMs).coerceAtLeast(0L)
@@ -367,6 +380,25 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
                 )
             }
         }
+        val sinceOffer = if (positionStallReseekOfferedAtMs == Long.MIN_VALUE) stalledForMs else now - positionStallReseekOfferedAtMs
+        if (positionStallActive && sinceOffer >= POSITION_STALL_RESEEK_MS) {
+            positionStallReseekOfferedAtMs = now
+            return true
+        }
+        return false
+    }
+
+    fun recordStallReseek(positionMs: Long, attempt: Int, route: String) {
+        Log.i("NuvioPosFreeze", "FREEZE_RECOVER reseek positionMs=$positionMs attempt=$attempt $route")
+        record(
+            name = "position_stall_reseek",
+            eventTime = null,
+            details = details(
+                "positionMs" to positionMs.toString(),
+                "attempt" to attempt.toString(),
+                "route" to route
+            )
+        )
     }
 
     fun onPlaybackStateChanged(eventTime: AnalyticsListener.EventTime, state: Int) {
@@ -735,6 +767,8 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
         lastLoadFailed = true
         lastLoadErrorClasses = PlayerErrorCauses.causeClasses(error)
         lastLoadConnectFailed = PlayerErrorCauses.isConnectFailure(error)
+        lastLoadErrorRetryAfterS = error.findInvalidResponse()?.headerFields.retryAfterHeader()
+            ?.let { PlayerErrorCauses.retryAfterSeconds(it) }
         val load = loadEventInfo.toPlaybackLoad(mediaLoadData)
         lastLoad = load
         lastLoadError = PlaybackIssuePlaybackLoadErrorInput(
@@ -1166,6 +1200,15 @@ private fun loadDetails(load: PlaybackIssuePlaybackLoadInput?): Map<String, Stri
         "bytesLoaded" to load?.bytesLoaded?.toString(),
         "durationMs" to load?.durationMs?.toString()
     )
+
+private fun Throwable.findInvalidResponse(): HttpDataSource.InvalidResponseCodeException? {
+    var current: Throwable? = this
+    while (current != null) {
+        if (current is HttpDataSource.InvalidResponseCodeException) return current
+        current = current.cause
+    }
+    return null
+}
 
 private fun Throwable.findHttpStatus(): Int? {
     var current: Throwable? = this

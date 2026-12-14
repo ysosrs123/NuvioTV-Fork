@@ -71,6 +71,7 @@ internal fun PlayerRuntimeController.attachBufferMemoryKeeper(
             onPausedPieces = { ParallelRangeDataSource.freePausedPieces() },
             // A paused film learns of the pressure from the keeper's boxShort on the next progress tick.
             onBoxPressure = { _ -> com.nuvio.tv.core.player.thumbnail.MemoryGovernor.trimForBoxPressure() },
+            noForegroundWarnings = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE,
         ).also { it.attach() }
     }
     PlaybackMemoryFacts.onKeeper(bufferMemoryKeeper)

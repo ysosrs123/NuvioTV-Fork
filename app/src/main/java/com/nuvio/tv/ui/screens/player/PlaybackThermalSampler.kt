@@ -136,7 +136,7 @@ internal fun thermalStatsRow(reading: PlaybackThermalSampler.Reading): StatsRow?
             celsius < t.SOC_TEMP_BAD_C -> StatsDot.WARN
             else -> StatsDot.BAD
         }
-        return StatsRow(CHIP_TEMP_LABEL, String.format("%.1f °C", celsius), dot)
+        return StatsRow(CHIP_TEMP_LABEL, String.format(java.util.Locale.ROOT, "%.1f °C", celsius), dot)
     }
     val headroom = reading.headroom ?: return null
     val dot = when {

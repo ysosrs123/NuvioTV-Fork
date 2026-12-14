@@ -117,4 +117,42 @@ class ReusedLinkRefreshTest {
         assertFalse(ReusedLinkRefresh.failedAddressBack(listOf(renewed), "https://bridge.example/gone"))
         assertFalse(ReusedLinkRefresh.failedAddressBack(emptyList(), "https://bridge.example/gone"))
     }
+
+    private fun savedFrom(addon: String?, group: String? = null) = saved(
+        name = "TorBox 1080p", filename = "Show.S01E05.Unknown.mkv", group = group, size = null
+    ).copy(addonName = addon)
+
+    @Test fun anEntryGoneFromTheListFallsBackToTheSameAddonNotTheFirstStream() {
+        val first = stream("https://cdn.example/other", name = "TorBox 2160p", addon = "Torrentio")
+        val sameAddon = stream("https://cdn.example/same", name = "TorBox 720p", addon = "AIOStreams")
+        val picked = ReusedLinkRefresh.sameAddon(listOf(first, sameAddon), savedFrom("AIOStreams"), emptySet(), 1, 5)
+        assertEquals("https://cdn.example/same", picked?.url)
+    }
+
+    @Test fun theSameAddonPrefersTheSavedBingeGroup() {
+        val plain = stream("https://cdn.example/plain", name = "TorBox 2160p", group = "aio|torbox|2160p")
+        val grouped = stream("https://cdn.example/grouped", name = "TorBox 1080p", group = "aio|torbox|1080p")
+        val picked = ReusedLinkRefresh.sameAddon(
+            listOf(plain, grouped), savedFrom("AIOStreams", group = "aio|torbox|1080p"), emptySet(), 1, 5
+        )
+        assertEquals("https://cdn.example/grouped", picked?.url)
+    }
+
+    @Test fun anotherServiceFromTheSameAddonIsNotTheSameSource() {
+        val otherService = stream("https://cdn.example/rd", name = "RD 1080p", addon = "AIOStreams")
+        assertNull(ReusedLinkRefresh.sameAddon(listOf(otherService), savedFrom("AIOStreams"), emptySet(), 1, 5))
+    }
+
+    @Test fun aSavedLinkWithoutItsAddonLeavesTheUsualRecovery() {
+        val any = stream("https://cdn.example/any", name = "TorBox 1080p")
+        assertNull(ReusedLinkRefresh.sameAddon(listOf(any), savedFrom(null), emptySet(), 1, 5))
+    }
+
+    @Test fun theFailedAndDeadLinksAreNotPickedFromTheSameAddon() {
+        val failed = stream("https://cdn.example/old", name = "TorBox 1080p")
+        val dead = stream("https://cdn.example/dead", name = "TorBox 1080p")
+        assertNull(
+            ReusedLinkRefresh.sameAddon(listOf(failed, dead), savedFrom("AIOStreams"), setOf("https://cdn.example/dead"), 1, 5)
+        )
+    }
 }

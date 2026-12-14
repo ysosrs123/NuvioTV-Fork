@@ -54,6 +54,8 @@ class SurroundAacToAc3Test {
         val r = resolve(tvArcSoundbar = true)
         assertTrue(r.surroundAacToAc3)
         assertTrue(MimeTypes.AUDIO_AAC in planned(r))
+        assertTrue(MimeTypes.AUDIO_FLAC in planned(r))
+        assertTrue(MimeTypes.AUDIO_OPUS in planned(r))
         assertTrue(MimeTypes.AUDIO_TRUEHD in planned(r))
     }
 

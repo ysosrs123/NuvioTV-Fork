@@ -84,7 +84,7 @@ fun V2PlayerControls(
     onTitleBlockChanged: (ControlsTitleBlock?) -> Unit = {}
 ) {
     val deck = LocalV2Appearance.current?.playerChromeStyle != PlayerChromeStyle.INVISIBLE
-    val cinematicGlass = LocalV2Appearance.current?.visualStyle == VisualStyle.CINEMATIC_GLASS
+    val cinematicGlass = LocalV2Appearance.current?.visualStyle?.blursPage == true
     val density = LocalDensity.current
     val view = LocalView.current
     val utilities = buildList {
@@ -176,7 +176,7 @@ internal fun V2StyledTransportButton(icon: ImageVector, label: String, requester
     progress: FocusRequester?, labelled: Boolean, onClick: () -> Unit, onInteraction: () -> Unit, onDown: (() -> Unit)?, modifier: Modifier = Modifier) {
     var focused by remember { mutableStateOf(false) }
     val shape = if (labelled) RoundedCornerShape(9.dp) else CircleShape
-    val solidPrimary = labelled && LocalV2Appearance.current?.visualStyle != VisualStyle.CINEMATIC_GLASS
+    val solidPrimary = labelled && LocalV2Appearance.current?.visualStyle?.blursPage != true
     Button(onClick, modifier = modifier.height(42.dp)
         .then(if (!labelled) Modifier.width(42.dp) else Modifier)
         .then(if (requester != null) Modifier.focusRequester(requester) else Modifier)

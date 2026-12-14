@@ -5,11 +5,14 @@ import com.nuvio.tv.R
 import com.nuvio.tv.core.debrid.DirectDebridPlayableResult
 import com.nuvio.tv.core.player.StreamAutoPlaySelector
 import com.nuvio.tv.data.local.PlayerSettings
+import com.nuvio.tv.domain.model.DebridStreamPreferences
 import com.nuvio.tv.domain.model.Stream
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private const val SOURCE_FALLBACK_POLL_COUNT = 30
 private const val SOURCE_FALLBACK_POLL_INTERVAL_MS = 500L
@@ -83,18 +86,23 @@ internal fun PlayerRuntimeController.tryFallbackToNextSourceAfterError(errorMess
         loadSourceStreams(forceRefresh = false)
         val settings = playerSettingsDataStore.playerSettings.first()
         val installedAddonNames = streamAddonsFor(videoId).map { it.displayName }.toSet()
+        val debridPreferences = runCatching { debridSettingsDataStore.settings.first().streamPreferences }.getOrNull()
 
         var polls = 0
         while (sourceFallbackAttempts < streamAutoPlayFallbackMaxSources) {
             val sources = _uiState.value
-            val next = nextSourceFallbackCandidate(
-                streams = sources.sourceAllStreams,
-                settings = settings,
-                installedAddonNames = installedAddonNames,
-                triedKeys = sourceFallbackTriedKeys,
-                failedAddonName = failedAddonName,
-                failedInfoHash = failedInfoHash
-            )
+            val tried = sourceFallbackTriedKeys.toSet()
+            val next = withContext(Dispatchers.Default) {
+                nextSourceFallbackCandidate(
+                    streams = sources.sourceAllStreams,
+                    settings = settings,
+                    installedAddonNames = installedAddonNames,
+                    triedKeys = tried,
+                    failedAddonName = failedAddonName,
+                    failedInfoHash = failedInfoHash,
+                    debridStreamPreferences = debridPreferences
+                )
+            }
             if (next == null) {
                 val searchDone = !sources.isLoadingSourceStreams &&
                     (sources.sourceAllStreams.isNotEmpty() || sources.sourceStreamsError != null)
@@ -147,7 +155,8 @@ internal fun nextSourceFallbackCandidate(
     installedAddonNames: Set<String>,
     triedKeys: Set<String>,
     failedAddonName: String?,
-    failedInfoHash: String?
+    failedInfoHash: String?,
+    debridStreamPreferences: DebridStreamPreferences? = null
 ): Stream? {
     val untried = streams.filterNot { stream ->
         stream.sourceFallbackKey() in triedKeys ||
@@ -161,7 +170,9 @@ internal fun nextSourceFallbackCandidate(
         source = settings.streamAutoPlaySource,
         installedAddonNames = installedAddonNames,
         selectedAddons = settings.streamAutoPlaySelectedAddons,
-        selectedPlugins = settings.streamAutoPlaySelectedPlugins
+        selectedPlugins = settings.streamAutoPlaySelectedPlugins,
+        debridStreamPreferences = debridStreamPreferences,
+        listSort = settings.streamListSort
     )
 }
 

@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.R
 import com.nuvio.tv.ui.screens.player.TorrentErrorRecovery.Action
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -59,6 +60,20 @@ class TorrentErrorRecoveryTest {
                 )
             )
         }
+    }
+
+    @Test
+    fun `a first start refused with Try again is tried once more`() {
+        assertEquals(true, TorrentErrorRecovery.retriesFailedStart("Try again", false, false))
+        assertEquals(true, TorrentErrorRecovery.retriesFailedStart("No such file or directory", false, false))
+    }
+
+    @Test
+    fun `a refused start is not tried again after a retry or the first frame`() {
+        assertEquals(false, TorrentErrorRecovery.retriesFailedStart("Try again", false, true))
+        assertEquals(false, TorrentErrorRecovery.retriesFailedStart("Try again", true, false))
+        assertEquals(false, TorrentErrorRecovery.retriesFailedStart("No space left on device", false, false))
+        assertEquals(false, TorrentErrorRecovery.retriesFailedStart(null, false, false))
     }
 
     @Test
@@ -176,5 +191,20 @@ class TorrentErrorRecoveryTest {
         assertEquals(true, TorrentErrorRecovery.isNoSpace("file_write: No space left on device"))
         assertEquals(false, TorrentErrorRecovery.isNoSpace("No such file or directory"))
         assertEquals(false, TorrentErrorRecovery.isNoSpace(null))
+    }
+
+    @Test
+    fun `a first start that runs out of room gets the no space text`() {
+        assertEquals(
+            R.string.player_error_torrent_no_space,
+            torrentStartFailureTextRes("file_write: No space left on device")
+        )
+        assertEquals(
+            R.string.player_error_torrent_no_space,
+            torrentStartFailureTextRes(com.nuvio.tv.core.torrent.TorrentNoRoomMessage)
+        )
+        assertEquals(R.string.player_error_failed_start_torrent, torrentStartFailureTextRes("timed out"))
+        assertEquals(R.string.player_error_failed_start_torrent, torrentStartFailureTextRes(null))
+        assertEquals(R.string.player_error_torrent, torrentCardTextRes(R.string.player_error_torrent, "timed out"))
     }
 }

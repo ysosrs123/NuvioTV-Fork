@@ -175,4 +175,34 @@ class ThumbSwapHoldTest {
             holds.summary(),
         )
     }
+
+    @Test
+    fun tinySwapBoxDecodesHdOnMemAvailableAloneAndStillHolds4kWhenShort() {
+        val sony = { availMb: Long -> mem(availMb = availMb, swapTotalMb = 99, swapFreeMb = 0) }
+        val hd = MemoryGovernor.decodeVerdict(sony(459), DecodeTier.SW_UP_TO_1080P.rssMb.toLong(), funded = false, lowRam = false)
+        assertTrue(hd.reason, hd.allowed)
+        val fourK = MemoryGovernor.decodeVerdict(sony(232), DecodeTier.SW_4K.rssMb.toLong(), funded = true, lowRam = false)
+        assertFalse(fourK.allowed)
+        assertTrue(fourK.reason, fourK.swapLow)
+        assertNull(MemoryGovernor.swapVerdict(sony(335), funded = false, lowRam = false, chargeMb = 85))
+        assertNotNull(MemoryGovernor.swapVerdict(sony(334), funded = false, lowRam = false, chargeMb = 85))
+        assertNull(MemoryGovernor.pressureReason(false, 459, 99, 0, 300))
+        assertTrue(MemoryGovernor.pressureReason(false, 290, 99, 0, 300)!!.startsWith("MemAvailable"))
+    }
+
+    @Test
+    fun boxesWith128MbOfSwapOrMoreKeepTheSwapFloors() {
+        assertNotNull(MemoryGovernor.swapVerdict(mem(availMb = 459, swapTotalMb = 128, swapFreeMb = 0), funded = false,
+            lowRam = false, chargeMb = 35))
+        assertTrue(MemoryGovernor.pressureReason(false, 459, 128, 0, 300)!!.startsWith("SwapFree"))
+        assertFalse(MemoryGovernor.tinySwap(0))
+        assertTrue(MemoryGovernor.tinySwap(127))
+    }
+
+    @Test
+    fun memoryNoteSaysOnceThatATinySwapIsNotCounted() {
+        assertTrue(MemoryGovernor.memoryNote(459, 99, 0, lowRam = false).endsWith(
+            "SwapFree 0 MB, swap 99 MB in total: not counted, decodes need 250 MB left"))
+        assertFalse(MemoryGovernor.memoryNote(459, 512, 0, lowRam = false).contains("not counted"))
+    }
 }

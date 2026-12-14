@@ -67,6 +67,30 @@ internal object ReusedLinkRefresh {
         return playable.firstOrNull { it.behaviorHints?.bingeGroup == group && it.behaviorHints?.videoSize == size }
     }
 
+    /**
+     * When the entry itself is gone from the reloaded list, another entry from the same add-on and service, in the same
+     * binge group first, so a resume stays with the source the viewer was watching instead of the list's first one.
+     */
+    fun sameAddon(
+        streams: List<Stream>,
+        saved: CachedStreamLink,
+        deadKeys: Set<String>,
+        season: Int?,
+        episode: Int?
+    ): Stream? {
+        val source = NextEpisodeSource.of(saved.addonName, saved.streamName, saved.streamDescription)
+        if (source.addonName == null) return null
+        val playable = streams.filter { stream ->
+            source.matches(stream) &&
+                SourceFailoverSelection.isAutoFailoverPlayable(stream, season, episode) &&
+                SourceFailoverSelection.failoverKey(stream)?.let { it !in deadKeys && it != saved.url } == true
+        }
+        saved.bingeGroup?.let { group ->
+            playable.firstOrNull { it.behaviorHints?.bingeGroup == group }?.let { return it }
+        }
+        return playable.firstOrNull()
+    }
+
     /** The reloaded list hands out the refused address again, so waiting for a fresh one is pointless. */
     fun failedAddressBack(streams: List<Stream>, failedUrl: String): Boolean =
         streams.any { SourceFailoverSelection.failoverKey(it) == failedUrl }
@@ -163,6 +187,12 @@ private fun PlayerRuntimeController.refreshLink(saved: CachedStreamLink, savedKe
             delay(FRESH_LINK_LIST_POLL_MS)
         }
         errorRetryJob = null
+        if (fresh == null && sourceStreamsCacheRequestKey == requestKey) {
+            fresh = ReusedLinkRefresh.sameAddon(
+                _uiState.value.sourceAllStreams, saved, deadSourceStreamUrls, request?.season, request?.episode
+            )
+            fresh?.let { Log.i(PlayerRuntimeController.TAG, "Saved entry gone; another entry from the same add-on") }
+        }
         if (fresh != null) {
             Log.i(PlayerRuntimeController.TAG, "Fresh link from the same source: host=${fresh.getStreamUrl()?.safeHost()}")
             switchToSourceStream(fresh, automatic = true)

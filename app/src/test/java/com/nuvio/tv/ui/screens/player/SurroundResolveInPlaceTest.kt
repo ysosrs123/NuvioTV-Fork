@@ -14,10 +14,28 @@ import com.nuvio.tv.data.local.AudioOutputChannels
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import java.nio.ByteBuffer
+import java.util.concurrent.Executors
 
 class SurroundResolveInPlaceTest {
+
+    @Test
+    fun audioServiceRead_runsTheReadOffTheCallingThread() {
+        val executor = Executors.newSingleThreadExecutor { Thread(it, "audio-read") }
+        try {
+            val caller = Thread.currentThread().name
+            val readOn = runBlocking {
+                audioServiceRead(executor.asCoroutineDispatcher()) { Thread.currentThread().name }
+            }
+            assertTrue(readOn.startsWith("audio-read"))
+            assertFalse(readOn.startsWith(caller))
+        } finally {
+            executor.shutdown()
+        }
+    }
 
     @Test
     fun reselect_waitsWhilePlayerIsStoppedOrHasNoTracks() {

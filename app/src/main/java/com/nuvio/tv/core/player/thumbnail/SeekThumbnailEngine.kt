@@ -25,6 +25,7 @@ import com.nuvio.tv.data.mediaserver.ServerThumbnailSource
 import com.nuvio.tv.ui.screens.player.ParallelRangeDataSource
 import com.nuvio.tv.ui.screens.player.SlowStartServer
 import dagger.hilt.android.EntryPointAccessors
+import com.nuvio.tv.data.repository.ArcHeartbeat
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -119,7 +120,6 @@ object SeekThumbnails {
         ConnectionLedger.app.noteNothingPlays(false)
     }
 
-    val isOpenDeferred: Boolean get() = openDeferred
     private const val SPOOL_DIR = "spool"
     private const val MB = 1024L * 1024L
 
@@ -174,6 +174,17 @@ object SeekThumbnails {
             }
             field = value
         }
+
+    /** Arc itself is on screen (the activity is started); another app in front stops even the pass after the player. */
+    @Volatile var appInFront = true
+        set(value) {
+            if (field && !value) appLeftAt = SystemClock.elapsedRealtime()
+            field = value
+        }
+
+    /** When another app last came in front of Arc (elapsedRealtime), 0 = never. */
+    @Volatile var appLeftAt = 0L
+        private set
 
     /** When the player screen last went to the background (elapsedRealtime), 0 = never. */
     @Volatile var hostPausedAt = 0L
@@ -537,8 +548,6 @@ object SeekThumbnails {
         return true
     }
 
-    fun thumbFor(positionMs: Long): Bitmap? = shownFor(positionMs)?.bitmap
-
     /** MemAvailable the coverage pass needs while it is generating, else 0. Any thread. */
     fun memoryFloorBytes(): Long = session?.memoryFloorBytes() ?: 0L
 
@@ -651,8 +660,6 @@ object SeekThumbnails {
         }
         s.startWatchingNow()
     }
-
-    fun exactThumb(positionMs: Long): Bitmap? = shownFor(positionMs)?.takeIf { it.exact }?.bitmap
 
     /**
      * A picture for the pane. [ptsMs] is its keyframe's time; [exact] is false for a nearby stand-in. [borrowed]: from
@@ -1478,13 +1485,17 @@ object SeekThumbnails {
             return lattice.isNotEmpty() && lattice.none { needs(st, it) }
         }
 
-        private fun inBackground(): Boolean = ForegroundGate.waits(hostResumed, afterPlayback)
+        private fun inBackground(): Boolean = ForegroundGate.waits(hostResumed, afterPlayback, appInFront)
 
         /** Worker only. Away from the player screen nothing is fetched or decoded, and the decoders' memory is given back. */
         private suspend fun awaitForeground() {
+            if (ForegroundGate.busy(afterPlayback, ArcHeartbeat.msSinceKey())) {
+                Log.i(TAG, "4K-C: someone is moving around Arc: thumbnails wait")
+                while (ForegroundGate.busy(afterPlayback, ArcHeartbeat.msSinceKey())) delay(500L)
+            }
             if (!inBackground()) return
             val now0 = SystemClock.elapsedRealtime()
-            val since = hostPausedAt.takeIf { it in 1..now0 } ?: now0
+            val since = (if (afterPlayback) appLeftAt else hostPausedAt).takeIf { it in 1..now0 } ?: now0
             Log.i(TAG, "app not in front: thumbnails wait")
             while (inBackground()) {
                 settleDecodes()
@@ -1798,7 +1809,7 @@ object SeekThumbnails {
 
         fun notePriority(positionMs: Long) {
             pendingPriorityMs = positionMs
-            if (SystemClock.elapsedRealtime() - lastScrubAt > NEW_SCRUB_GAP_MS) memoryRefusals.reset()
+            if (SystemClock.elapsedRealtime() - lastScrubAt > NEW_SCRUB_GAP_MS) memoryRefusals.newScrub(SystemClock.elapsedRealtime())
             lastScrubAt = SystemClock.elapsedRealtime()
             if (slotKeyframe.isEmpty()) return
             prioritySlot = slotOf(positionMs)
@@ -2277,7 +2288,8 @@ object SeekThumbnails {
                 return Outcome.POSTPONED
             }
             laneChange(laneCtl.onMemoryRefused())
-            memoryRefusals.refused(SystemClock.elapsedRealtime())
+            // The paused hint only reads the count on a tick, so the hold must bring one or a 0 % chip stays up.
+            if (memoryRefusals.refused(SystemClock.elapsedRealtime())) bumpTick()
             val close = MemoryGovernor.closesDecodersFor(verdict)
             if (verdict.swapLow) {
                 val paused = !sampledPlaying
@@ -4905,17 +4917,30 @@ private const val NEW_SCRUB_GAP_MS = 5_000L
 internal fun heldForMemory(nothingStored: Boolean, refusedRun: Int, refusingForMs: Long): Boolean =
     nothingStored && refusedRun >= MEMORY_HELD_REFUSALS && refusingForMs >= MEMORY_HELD_SPAN_MS
 
+/** A new scrub starts the count again only when memory has not refused a decode for this long. */
+internal const val MEMORY_HELD_FORGET_MS = 60_000L
+
 internal class MemoryRefusals {
     @Volatile private var run = 0
     @Volatile private var firstAt = 0L
+    @Volatile private var lastAt = 0L
 
-    fun refused(nowMs: Long) {
+    /** True when this refusal is the one that makes the run read as held. */
+    fun refused(nowMs: Long): Boolean {
+        val before = run >= MEMORY_HELD_REFUSALS && lastAt - firstAt >= MEMORY_HELD_SPAN_MS
         if (run == 0) firstAt = nowMs
         run++
+        lastAt = nowMs
+        return !before && run >= MEMORY_HELD_REFUSALS && nowMs - firstAt >= MEMORY_HELD_SPAN_MS
     }
 
     fun reset() {
         run = 0
+    }
+
+    /** Memory still refusing keeps the hold, so each short seek does not bring the empty frame back. */
+    fun newScrub(nowMs: Long) {
+        if (nowMs - lastAt >= MEMORY_HELD_FORGET_MS) run = 0
     }
 
     fun held(nothingStored: Boolean, nowMs: Long): Boolean = heldForMemory(nothingStored, run, nowMs - firstAt)

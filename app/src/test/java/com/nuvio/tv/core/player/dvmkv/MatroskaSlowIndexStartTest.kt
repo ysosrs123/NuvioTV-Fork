@@ -48,7 +48,7 @@ class MatroskaSlowIndexStartTest {
         val extractor = MatroskaExtractor(SubtitleParser.Factory.UNSUPPORTED, 0, null)
         extractor.init(RecordingOutput())
         val holder = PositionHolder()
-        val input = Input(file, 0)
+        val input = Input(file, true, 0)
         var result = Extractor.RESULT_CONTINUE
         var rounds = 0
         while (result != Extractor.RESULT_SEEK && rounds++ < 1_000) result = extractor.read(input, holder)
@@ -252,6 +252,51 @@ class MatroskaSlowIndexStartTest {
         assertNull(run.error)
     }
 
+    @Test
+    fun `an index cut inside its last cue point keeps the cue points before the cut`() {
+        val file = mkv(clusterCount = 120)
+        val run = extract(file.copyOf(file.size - 3))
+        assertTrue(run.summary, run.readIndex)
+        assertTrue(run.summary, run.tracksEnded)
+        assertNull(run.error)
+    }
+
+    @Test
+    fun `after an index cut inside its last cue point a seek lands on the cue point`() {
+        val file = mkv(clusterCount = 120)
+        val run = extract(file.copyOf(file.size - 3), seekToUs = DURATION_US / 2)
+        assertTrue(run.summary, run.readIndex)
+        // From the cue point at the half: the last 60 clusters of two blocks each.
+        assertEquals(run.summary, 120, run.samplesAfterSeek)
+        assertNull(run.error)
+    }
+
+    @Test
+    fun `cut-off cues are peeked only when what is there could reach nearly to the end`() {
+        val tenMinutes = 600_000_000L
+        assertTrue(MatroskaExtractor.cutCuesMayReachTheEnd(tenMinutes, 1_000, 900))
+        assertTrue(MatroskaExtractor.cutCuesMayReachTheEnd(tenMinutes, 1_000, 800))
+        assertFalse(MatroskaExtractor.cutCuesMayReachTheEnd(tenMinutes, 1_000, 700))
+        assertFalse(MatroskaExtractor.cutCuesMayReachTheEnd(tenMinutes, 1_000, 8))
+        assertFalse(MatroskaExtractor.cutCuesMayReachTheEnd(C.TIME_UNSET, 1_000, 999))
+    }
+
+    @Test
+    fun `cut-off cues larger than the in-memory cap are read element by element as before`() {
+        val file = mkv(clusterCount = 120)
+        val run = extract(file.copyOf(file.size - 3), maxWholeCuesBytes = 64)
+        assertTrue(run.summary, run.readIndex)
+        assertNull(run.error)
+    }
+
+    @Test
+    fun `with the input length unknown a cut-off index is met element by element as before`() {
+        val run = extract(cutInsideCues(mkv()), lengthKnown = false)
+        assertTrue(run.summary, run.seekMap is MatroskaExtractor.EstimatedSeekMap || run.seekMap?.isSeekable == false)
+        assertTrue(run.summary, run.tracksEnded)
+        assertNull(run.error)
+    }
+
     // --- Extraction ------------------------------------------------------------------------------
 
     private class Run(
@@ -278,17 +323,20 @@ class MatroskaSlowIndexStartTest {
         jumpFails: Boolean = false,
         seekToUs: Long = C.TIME_UNSET,
         cutShort: Boolean = false,
+        maxWholeCuesBytes: Int = MatroskaExtractor.MAX_WHOLE_CUES_BYTES,
+        lengthKnown: Boolean = true,
     ): Run {
         IndexJumpWatch.takeExpected(UNSET)
         IndexJumpWatch.takeGaveUp(UNSET)
         val extractor = MatroskaExtractor(SubtitleParser.Factory.UNSUPPORTED, 0, null)
         var now = 1_000_000L
         extractor.clockMs = LongSupplier { now }
+        extractor.setMaxWholeCuesBytes(maxWholeCuesBytes)
         val output = RecordingOutput()
         extractor.init(output)
         // The last match: the SeekHead names the Cues ID too.
         val cuesAt = lastIndexOf(file, byteArrayOf(0x1C, 0x53, 0xBB.toByte(), 0x6B)).toLong()
-        var input = Input(file, 0)
+        var input = Input(file, lengthKnown, 0)
         val holder = PositionHolder()
         var seeks = 0
         var failed = false
@@ -310,9 +358,9 @@ class MatroskaSlowIndexStartTest {
                         now += slowJumpMs
                         // The data source on this thread took the mark and gave the jump up early.
                         if (IndexJumpWatch.takeExpected(holder.position) && cutShort) IndexJumpWatch.gaveUp(holder.position)
-                        input = if (jumpFails) Input(file, input.getPosition().toInt()) else Input(file, holder.position.toInt())
+                        input = if (jumpFails) Input(file, lengthKnown, input.getPosition().toInt()) else Input(file, lengthKnown, holder.position.toInt())
                     } else {
-                        input = Input(file, holder.position.toInt())
+                        input = Input(file, lengthKnown, holder.position.toInt())
                     }
                     continue
                 }
@@ -321,7 +369,7 @@ class MatroskaSlowIndexStartTest {
                     val point = output.seekMap!!.getSeekPoints(seekToUs).first
                     extractor.seek(point.position, seekToUs)
                     samplesAtSeek = output.samples
-                    input = Input(file, point.position.toInt())
+                    input = Input(file, lengthKnown, point.position.toInt())
                     continue
                 }
                 if (result == Extractor.RESULT_END_OF_INPUT) break
@@ -340,7 +388,7 @@ class MatroskaSlowIndexStartTest {
         )
     }
 
-    private class Input(private val data: ByteArray, start: Int) : ExtractorInput {
+    private class Input(private val data: ByteArray, private val lengthKnown: Boolean, start: Int) : ExtractorInput {
         private var cursor = start.toLong()
         private var peekPosition = cursor
 
@@ -429,7 +477,7 @@ class MatroskaSlowIndexStartTest {
 
         override fun getPosition(): Long = cursor
 
-        override fun getLength(): Long = data.size.toLong()
+        override fun getLength(): Long = if (lengthKnown) data.size.toLong() else C.LENGTH_UNSET.toLong()
 
         override fun <E : Throwable> setRetryPosition(position: Long, e: E) {
             throw e

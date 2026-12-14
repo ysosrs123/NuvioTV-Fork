@@ -11,6 +11,8 @@ import com.nuvio.engine.NuvioStream
 import com.nuvio.engine.NuvioStreamStats
 import com.nuvio.tv.core.report.PlaybackRecorder
 import com.nuvio.tv.core.report.RecorderEvent
+import com.nuvio.tv.data.repository.TorrentStateLineGate
+import com.nuvio.tv.data.repository.torrentStateGateKey
 import com.nuvio.tv.data.repository.torrentStateLine
 import com.nuvio.tv.R
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -101,6 +103,7 @@ class TorrentService @Inject constructor(
     private var engine: NuvioEngine? = null
     @Volatile
     private var lastRouteStats: NuvioStreamStats? = null
+    private val errorStateGate = TorrentStateLineGate()
     private var engineConfigurationKey: EngineConfigurationKey? = null
     private var engineCacheSize: TorrentCacheSize? = null
     private var engineDiskCacheBytes: Long? = null
@@ -295,7 +298,12 @@ class TorrentService @Inject constructor(
             )
             if (isTorrentFileErrorMessage(error.message) && activeEngine === engine) fileErrorSinceEngineStart = true
             val terminalState = TorrentState.Error(error.message ?: unknownErrorMessage())
-            noteErrorState(activeEngine, addedTorrentId, preparedStream?.fileIndex ?: fileIdx)
+            noteErrorState(
+                activeEngine,
+                addedTorrentId,
+                preparedStream?.fileIndex ?: fileIdx,
+                gateKey = torrentStateGateKey(addedTorrentId, infoHash)
+            )
             withContext(NonCancellable) {
                 cleanupFailedStart(generation, activeEngine, preparedStream, attached, terminalState)
             }
@@ -667,7 +675,13 @@ class TorrentService @Inject constructor(
     }
 
     /** Writes the engine's counts and sizes at a torrent failure into the log and the playback recorder. */
-    private fun noteErrorState(activeEngine: NuvioEngine?, torrentId: String?, selectedFile: Int?) {
+    private fun noteErrorState(
+        activeEngine: NuvioEngine?,
+        torrentId: String?,
+        selectedFile: Int?,
+        gateKey: String? = torrentId
+    ) {
+        if (!errorStateGate.take(gateKey, SystemClock.elapsedRealtime())) return
         val route = lastRouteStats
         val cacheLimit = engineDiskCacheBytes ?: engineCacheSize?.bytes
         scope.launch {

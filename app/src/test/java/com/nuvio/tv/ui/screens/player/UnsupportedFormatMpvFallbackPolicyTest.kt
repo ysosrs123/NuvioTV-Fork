@@ -210,6 +210,107 @@ class UnsupportedFormatMpvFallbackPolicyTest {
     }
 
     @Test
+    fun `HEVC Range Extensions is recognised from the codec string only`() {
+        fun rext(codecs: String?, mime: String? = MimeTypes.VIDEO_H265) =
+            UnsupportedFormatMpvFallbackPolicy.isRangeExtensionsHevc(mime, codecs)
+        assertTrue(rext("hvc1.4.10.L120.9D.08"))
+        assertTrue(rext("HEV1.4.10.L120.90"))
+        assertTrue(rext("hvc1.A4.10.L120.90"))
+        assertFalse(rext("hvc1.2.4.L153.B0"))
+        assertFalse(rext("hvc1.1.6.L120.90"))
+        assertFalse(rext("hvc1.40.10.L120.90"))
+        assertFalse(rext(null))
+        assertFalse(rext("hvc1.4.10.L120.9D.08", MimeTypes.VIDEO_H264))
+    }
+
+    @Test
+    fun `both unusual formats are marked for MPV's software decoder`() {
+        assertTrue(UnsupportedFormatMpvFallbackPolicy.needsSoftwareDecode(MimeTypes.VIDEO_H264, "avc1.6E0032"))
+        assertTrue(UnsupportedFormatMpvFallbackPolicy.needsSoftwareDecode(MimeTypes.VIDEO_H265, "hvc1.4.10.L120.9D.08"))
+        assertFalse(UnsupportedFormatMpvFallbackPolicy.needsSoftwareDecode(MimeTypes.VIDEO_H265, "hvc1.2.4.L153.B0"))
+        assertFalse(UnsupportedFormatMpvFallbackPolicy.needsSoftwareDecode(MimeTypes.VIDEO_H264, "avc1.640033"))
+    }
+
+    @Test
+    fun `a Range Extensions track the box says no to goes to MPV before playing, once`() {
+        fun rext(
+            support: Int,
+            exo: Boolean = true,
+            switched: Boolean = false,
+            codecs: String = "hvc1.4.10.L120.9D.08",
+            fastBox: Boolean = true
+        ) = UnsupportedFormatMpvFallbackPolicy.shouldSwitchForRangeExtensionsHevc(
+            exo, switched, MimeTypes.VIDEO_H265, codecs, support, fastBox
+        )
+        assertTrue(rext(C.FORMAT_EXCEEDS_CAPABILITIES))
+        assertTrue(rext(C.FORMAT_UNSUPPORTED_SUBTYPE))
+        assertFalse(rext(C.FORMAT_HANDLED))
+        assertFalse(rext(C.FORMAT_EXCEEDS_CAPABILITIES, exo = false))
+        assertFalse(rext(C.FORMAT_EXCEEDS_CAPABILITIES, switched = true))
+        assertFalse(rext(C.FORMAT_EXCEEDS_CAPABILITIES, codecs = "hvc1.2.4.L153.B0"))
+        assertFalse(rext(C.FORMAT_EXCEEDS_CAPABILITIES, fastBox = false))
+    }
+
+    @Test
+    fun `Range Extensions is too heavy for software only on a slow box, and only Range Extensions`() {
+        val rext = "hvc1.4.10.L120.9D.08"
+        assertTrue(UnsupportedFormatMpvFallbackPolicy.tooHeavyForSoftware(MimeTypes.VIDEO_H265, rext, boxKeepsUp = false))
+        assertFalse(UnsupportedFormatMpvFallbackPolicy.tooHeavyForSoftware(MimeTypes.VIDEO_H265, rext, boxKeepsUp = true))
+        assertFalse(UnsupportedFormatMpvFallbackPolicy.tooHeavyForSoftware(MimeTypes.VIDEO_H264, "avc1.6E0028", boxKeepsUp = false))
+        assertFalse(UnsupportedFormatMpvFallbackPolicy.tooHeavyForSoftware(MimeTypes.VIDEO_H265, "hvc1.2.4.L153.B0", boxKeepsUp = false))
+    }
+
+    @Test
+    fun `a decoder that took a Range Extensions file and shows nothing gives way to MPV at the first check`() {
+        fun silent(
+            codecs: String = "hvc1.4.10.L120.9D.08",
+            opened: Boolean = true,
+            ready: Boolean = false,
+            bufferedMs: Long = 50_000L,
+            switched: Boolean = false,
+            background: Boolean = false,
+            exo: Boolean = true,
+        ) = UnsupportedFormatMpvFallbackPolicy.shouldSwitchForSilentRangeExtensionsDecoder(
+            exo, switched, background, MimeTypes.VIDEO_H265, codecs, opened, ready, bufferedMs
+        )
+        assertTrue(silent())
+        assertTrue(silent(bufferedMs = StartupWatchdogDecision.WELL_AHEAD_MS))
+        assertFalse(silent(bufferedMs = StartupWatchdogDecision.WELL_AHEAD_MS - 1))
+        assertFalse(silent(opened = false))
+        assertFalse(silent(ready = true))
+        assertFalse(silent(switched = true))
+        assertFalse(silent(background = true))
+        assertFalse(silent(exo = false))
+        assertFalse(silent(codecs = "hvc1.2.4.L153.B0"))
+    }
+
+    @Test
+    fun `a decoder failure on Range Extensions goes to MPV`() {
+        fun fail(codecs: String?) = UnsupportedFormatMpvFallbackPolicy.shouldSwitchForFatalError(
+            true, false, false, PlaybackException.ERROR_CODE_DECODING_FAILED, MimeTypes.VIDEO_H265, "a.mkv", null, codecs
+        )
+        assertTrue(fail("hvc1.4.10.L120.9D.08"))
+        assertFalse(fail("hvc1.2.4.L153.B0"))
+    }
+
+    @Test
+    fun `the error screen offers MPV only when it has not already tried its software decoder on the link`() {
+        fun offer(
+            clearKeys: Boolean = false,
+            mpv: Boolean = false,
+            decoder: Boolean = true,
+            tried: Boolean = false,
+            tooHeavy: Boolean = false
+        ) = UnsupportedFormatMpvFallbackPolicy.offerMpvSwitchOnError(clearKeys, mpv, decoder, tried, tooHeavy)
+        assertTrue(offer())
+        assertFalse(offer(tooHeavy = true))
+        assertFalse(offer(tried = true))
+        assertFalse(offer(clearKeys = true))
+        assertFalse(offer(mpv = true))
+        assertFalse(offer(decoder = false))
+    }
+
+    @Test
     fun av1DecoderThatNeverStarts_goesToMpv_butNotAfterThePictureShowed() {
         fun fail(firstFrame: Boolean, code: Int = PlaybackException.ERROR_CODE_DECODER_INIT_FAILED) =
             UnsupportedFormatMpvFallbackPolicy.shouldSwitchForFatalError(

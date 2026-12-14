@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_check_slow_title">The film is arriving too slowly</string>
+    <string name="player_check_slow">It is arriving at about %1$s, and this film needs about %2$s to play without stopping. Arc can\'t make it arrive faster. Try another source, or a smaller copy such as 1080p.</string>
+    <string name="player_check_slow_everywhere_title">Every source is arriving too slowly</string>
+    <string name="player_check_slow_everywhere">The last %1$d sources, each from a different server, all arrived at %2$s or less, and this film needs about %3$s. When every server is this slow, the limit is usually the internet connection or Wi-Fi, not Arc. Pick a smaller copy, such as 1080p or WEB.</string>
+    <string name="player_check_torrent_dead_title">Nobody is sending this torrent</string>
+    <string name="player_check_torrent_dead">For %1$d seconds no one sent any of this torrent. This comes from the torrent, not from Arc. Try a source with more seeds, or a Debrid source.</string>
+    <string name="player_error_card_bandwidth">This source\'s server says it has used up its bandwidth for now (error %1$d). This comes from the source, not from Arc. Try another source, or try this one again later.</string>
+    <string name="player_error_card_limit_wait">This service is asking Arc to wait %1$s before trying again. This comes from the service, not from Arc. Pick a source from another server, or try this one later.</string>
+    <string name="player_error_card_empty_playlist_title">The source sent an empty playlist</string>
+    <string name="player_error_card_empty_playlist">This source\'s server answered with an empty playlist, so there is nothing to play. This comes from the source, not from Arc. Try another source, or try this one again later.</string>
+    <string name="player_error_card_box_software">This box has no video chip for %1$s, so the picture has to be decoded in software, and this box is too slow for that. This comes from the box, not from Arc. Pick another copy in a different format, such as H.264.</string>
+    <string name="player_error_card_storage_title">This box\'s storage is full</string>
+    <string name="report_check_blocked_hint_here">Arc can\'t fix this, so there\'s no need to report it.</string>
+</resources>

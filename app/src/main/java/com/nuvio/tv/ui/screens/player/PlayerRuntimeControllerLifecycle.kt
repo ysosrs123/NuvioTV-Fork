@@ -78,6 +78,7 @@ internal fun PlayerRuntimeController.releasePlayer(
     timing.measure("route") { unregisterAudioDelayRouteCallback(offMain = trimBufferInBackground) }
     audioRouteChangeJob?.cancel()
     audioRouteChangeJob = null
+    audioRouteChangeFromRoute = null
     hdmiOutputNoteJob?.cancel()
     hdmiOutputNoteJob = null
     timing.measure("recorder") { com.nuvio.tv.core.report.PlaybackRecorder.end(offMain = trimBufferInBackground) }

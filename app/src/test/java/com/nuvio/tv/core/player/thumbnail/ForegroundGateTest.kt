@@ -15,6 +15,12 @@ class ForegroundGateTest {
 
     @Test fun thePassThatFinishesAfterThePlayerClosedCarriesOn() {
         assertFalse(ForegroundGate.waits(hostResumed = false, playerClosed = true))
+        assertFalse(ForegroundGate.waits(hostResumed = false, playerClosed = true, appInFront = true))
+    }
+
+    @Test fun anotherAppInFrontStopsThePassAfterThePlayerToo() {
+        assertTrue(ForegroundGate.waits(hostResumed = false, playerClosed = true, appInFront = false))
+        assertTrue(ForegroundGate.waits(hostResumed = false, playerClosed = false, appInFront = false))
     }
 
     @Test fun timeAwayIsNotAStallOnTheGeneratingScreen() {
@@ -51,5 +57,16 @@ class ForegroundGateTest {
     @Test fun anUnsetClockStaysUnset() {
         assertEquals(0L, ForegroundGate.shifted(0L, 1_000L, 30_000L))
         assertEquals(5_000L, ForegroundGate.shifted(5_000L, 30_000L, 30_000L))
+    }
+
+    @Test fun theAfterClosePassWaitsWhileKeysArePressed() {
+        assertTrue(ForegroundGate.busy(playerClosed = true, msSinceKey = 0L))
+        assertTrue(ForegroundGate.busy(playerClosed = true, msSinceKey = ForegroundGate.QUIET_MS - 1))
+        assertFalse(ForegroundGate.busy(playerClosed = true, msSinceKey = ForegroundGate.QUIET_MS))
+        assertFalse(ForegroundGate.busy(playerClosed = true, msSinceKey = Long.MAX_VALUE))
+    }
+
+    @Test fun keysNeverHoldThePassWhileThePlayerIsOpen() {
+        assertFalse(ForegroundGate.busy(playerClosed = false, msSinceKey = 0L))
     }
 }

@@ -312,9 +312,6 @@ internal class AutoSpeedupPolicy(
     private var refillRequestMs = -1L
     private var refillCheckAtMs = -1L
 
-    /** Downloads beyond what the film ran on are only lent for a refill: the count it goes back to, 0 while none. */
-    val boostedFrom: Int get() = boostBase
-
     /** The last refill finished (or given up) at this sample, for the log; null otherwise. */
     var lastRefill: String? = null
         private set

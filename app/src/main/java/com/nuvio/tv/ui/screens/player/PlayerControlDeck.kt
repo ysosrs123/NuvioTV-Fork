@@ -146,7 +146,7 @@ internal fun PlayerControlChrome(v2: Boolean, modifier: Modifier = Modifier, rig
         Column(if (v2) Modifier.padding(horizontal = 12.dp) else Modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) { title() }
         val appearance = LocalV2Appearance.current
         val panel = playerControlChromePolicy(v2, appearance?.playerChromeStyle == PlayerChromeStyle.CONTROL_DECK,
-            appearance?.visualStyle == com.nuvio.tv.domain.model.VisualStyle.CINEMATIC_GLASS).showDeckPanel
+            appearance?.visualStyle?.blursPage == true).showDeckPanel
         Column(Modifier.fillMaxWidth()
             .then(if (panel) Modifier.nuvioGlass(GlassRole.CONTROL, shape = RoundedCornerShape(12.dp)) else Modifier)
             .then(if (v2) Modifier.padding(horizontal = 12.dp, vertical = if (panel) 14.dp else 8.dp) else Modifier),

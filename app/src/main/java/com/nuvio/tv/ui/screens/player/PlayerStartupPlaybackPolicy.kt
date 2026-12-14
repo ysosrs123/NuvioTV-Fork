@@ -66,6 +66,14 @@ internal object PlayerStartupPlaybackPolicy {
         }
 
         if (state.userPausedManually || state.startPaused) {
+            // A paused tunnelled player draws nothing until it plays, so its first READY stands in for the
+            // first frame, as on a first start; otherwise the start-up check reads the pause as a stuck decoder.
+            if (state.isTunneledPlayback && !state.hasRenderedFirstFrame) {
+                return ReadyTransition(
+                    state.copy(hasRenderedFirstFrame = true),
+                    ReadyAction.TunneledFirstReady(setPlayWhenReady = false, callPlay = false)
+                )
+            }
             return ReadyTransition(state, ReadyAction.None)
         }
 

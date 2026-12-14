@@ -30,6 +30,10 @@ internal object TorrentErrorRecovery {
     fun keyForStart(used: TorrentRetryTarget?, start: TorrentRetryTarget): TorrentRetryTarget? =
         used?.takeIf { it == start }
 
+    /** A first start the engine refused with a file error or "Try again", when no retry was used for this file yet. */
+    fun retriesFailedStart(message: String?, firstFrameRendered: Boolean, recoveryUsed: Boolean): Boolean =
+        !firstFrameRendered && !recoveryUsed && isFileError(message)
+
     fun isNoSpace(message: String?): Boolean =
         message?.contains("no space left on device", ignoreCase = true) == true
 

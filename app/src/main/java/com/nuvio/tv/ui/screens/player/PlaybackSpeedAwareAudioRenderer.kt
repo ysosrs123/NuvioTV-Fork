@@ -115,7 +115,7 @@ internal class PlaybackSpeedAwareAudioRenderer(
         // bundled FFmpeg decoder handles, and only while softwareDecodersAvailable is
         // true, which already requires the FFmpeg renderer to be in the renderer list.
         if (playbackSpeedAwareAudioSink.isPolicyDeniedPassthrough(format) ||
-            playbackSpeedAwareAudioSink.isSurroundAacTranscodedToAc3(format)
+            playbackSpeedAwareAudioSink.isSurroundTranscodedToAc3(format)
         ) {
             return emptyList()
         }
@@ -146,6 +146,11 @@ internal class PlaybackSpeedAwareAudioRenderer(
                 Build.MODEL,
                 codecInfo?.name
             )
+    }
+
+    override fun onPositionReset(positionUs: Long, joining: Boolean) {
+        super.onPositionReset(positionUs, joining)
+        playbackSpeedAwareAudioSink.onPositionReset(positionUs)
     }
 
     override fun onDisabled() {

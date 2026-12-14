@@ -260,9 +260,13 @@ class ReservableLoadControl(
         bufferAllocator.totalBytesAllocated.toLong(), bufferAllocator.memoryFootprint.toLong(),
         lowAhead = parameters.bufferedDurationUs < minAheadUs) == true
 
+    private fun underMinAheadCeiling(): Boolean = bufferAllocator.totalBytesAllocated.toLong() <
+        BufferSizing.minAheadCeilingBytes(uncappedBudgetBytes, backBufferBytes)
+
     override fun shouldContinueLoading(parameters: LoadControl.Parameters): Boolean =
         if (reserveCore.holdsLoading(parameters) || overPressureCap(parameters) || atHeapCeiling(parameters)) false
-        else super.shouldContinueLoading(parameters) || parameters.bufferedDurationUs < minAheadUs ||
+        else super.shouldContinueLoading(parameters) ||
+            (parameters.bufferedDurationUs < minAheadUs && underMinAheadCeiling()) ||
             topUp.wantsLoading(parameters.bufferedDurationUs, bufferAllocator.totalBytesAllocated.toLong(),
                 allocatorTargetBytes().toLong())
 

@@ -29,6 +29,11 @@ internal class StartStepTrace(
         if (index >= 0) entries[index] = entries[index].copy(endMs = nowMs - t0Ms)
     }
 
+    fun lastStep(): String? {
+        val named = entries.filter { it.name != STALL }
+        return (named.lastOrNull { it.endMs == OPEN } ?: named.lastOrNull())?.name
+    }
+
     fun stall(fromMs: Long, toMs: Long) = add(Entry(STALL, fromMs - t0Ms, toMs - t0Ms))
 
     private fun add(entry: Entry) {
@@ -131,6 +136,9 @@ internal object StartSteps {
         val now = SystemClock.elapsedRealtime()
         synchronized(lock) { trace?.end(name, now) }
     }
+
+    /** The step still open, else the last one begun. */
+    fun lastStep(): String? = synchronized(lock) { trace?.lastStep() }
 
     inline fun <T> step(name: String, block: () -> T): T {
         begin(name)

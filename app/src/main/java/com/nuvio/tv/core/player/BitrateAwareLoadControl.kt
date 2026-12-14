@@ -149,11 +149,12 @@ class BitrateAwareLoadControl(
         addressSpaceCapBytes = if (bytes < 0L) -1L else bytes
     }
 
-    // Past the address-space cap there is no room left for the buffer, so time first no longer applies.
+    // Past the address-space cap or the min-ahead ceiling time first no longer applies.
     private fun overCeiling(parameters: LoadControl.Parameters): Boolean {
         val held = bufferAllocator.totalBytesAllocated.toLong()
         val addressCap = addressSpaceCapBytes
         if (addressCap >= 0L && held >= addressCap) return true
+        if (held >= BufferSizing.minAheadCeilingBytes(uncappedBudgetBytes, backBufferBytes)) return true
         return parameters.bufferedDurationUs >= minAheadUs && held >= ceilingBytes()
     }
 

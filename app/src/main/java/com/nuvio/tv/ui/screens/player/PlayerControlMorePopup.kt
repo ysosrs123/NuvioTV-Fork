@@ -24,11 +24,13 @@ import androidx.tv.material3.*
 import com.nuvio.tv.R
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
-import com.nuvio.tv.ui.v2.components.GlassRole
-import com.nuvio.tv.ui.v2.components.nuvioGlass
 import com.nuvio.tv.ui.v2.components.nuvioControlSurface
 import com.nuvio.tv.data.local.*
 import kotlinx.coroutines.launch
+import com.nuvio.tv.ui.v2.components.arcSurface
+import com.nuvio.tv.ui.v2.components.arcLook
+import com.nuvio.tv.ui.v2.components.SurfaceKind
+import com.nuvio.tv.ui.v2.components.ArcLook
 
 internal data class PlayerControlPopupPreview(val bounds: IntRect?, val scale: Float)
 internal val LocalPlayerControlPopupPreview = staticCompositionLocalOf<PlayerControlPopupPreview?> { null }
@@ -64,13 +66,9 @@ internal fun PlayerControlMorePopup(layout: PlayerControlLayout, available: Set<
         CompositionLocalProvider(LocalDensity provides density) {
             val maxWidth = minOf(320.dp, with(density) { bounds.width.coerceAtLeast(1).toDp() })
             val maxHeight = minOf(320.dp, with(density) { bounds.height.coerceAtLeast(1).toDp() } * .7f)
-            Column(Modifier.width(maxWidth).heightIn(max = maxHeight).then(if (v2) Modifier.nuvioGlass(GlassRole.PANEL, shape = RoundedCornerShape(12.dp))
-                    else with(com.nuvio.tv.ui.v2.components.ObsidianGlass) {
-                        Modifier.panelOr(RoundedCornerShape(12.dp)) {
-                            background(NuvioTheme.colors.BackgroundCard.copy(alpha = .96f), RoundedCornerShape(12.dp))
-                                .border(1.dp, NuvioTheme.colors.TextPrimary.copy(alpha = .2f), RoundedCornerShape(12.dp))
-                        }
-                    }).padding(8.dp)
+            Column(Modifier.width(maxWidth).heightIn(max = maxHeight).then(if (arcLook() == ArcLook.STANDARD) Modifier.background(NuvioTheme.colors.BackgroundCard.copy(alpha = .96f), RoundedCornerShape(12.dp))
+                        .border(1.dp, NuvioTheme.colors.TextPrimary.copy(alpha = .2f), RoundedCornerShape(12.dp))
+                    else Modifier.arcSurface(SurfaceKind.PLAYER_PANEL, RoundedCornerShape(12.dp), NuvioTheme.colors.BackgroundCard)).padding(8.dp)
                 .verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(stringResource(R.string.player_more_actions_title), Modifier.padding(8.dp), color = Color.White, style = MaterialTheme.typography.titleSmall)
                 if (items.isEmpty()) Text(stringResource(R.string.player_layout_more_empty), Modifier.padding(8.dp), color = Color.White)

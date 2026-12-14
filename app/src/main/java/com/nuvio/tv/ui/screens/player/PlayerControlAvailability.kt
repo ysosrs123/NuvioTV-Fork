@@ -1,6 +1,7 @@
 package com.nuvio.tv.ui.screens.player
 
 import com.nuvio.tv.core.build.IssueReports
+import com.nuvio.tv.data.local.InternalPlayerEngine
 import com.nuvio.tv.data.local.PlayerControlAction
 
 /** One rule for the player and the controls editor: the Report button needs reports in the build and the switch on. */
@@ -28,7 +29,9 @@ internal fun playerControlAvailability(
     } != false) add(PlayerControlAction.NEXT_EPISODE)
     if (state.audioTracks.isNotEmpty()) add(PlayerControlAction.AUDIO)
     if (state.subtitleTracks.isNotEmpty() || state.addonSubtitles.isNotEmpty()) add(PlayerControlAction.SUBTITLES)
-    if (!state.tunnelingEnabled && !appliedTunneling) add(PlayerControlAction.ASPECT)
+    // While ExoPlayer tunnels, the aspect button switches the video window between Fit and Fill.
+    val exoTunnelFitFill = state.tunnelingEnabled && state.internalPlayerEngine != InternalPlayerEngine.MVP_PLAYER
+    if ((!state.tunnelingEnabled && !appliedTunneling) || exoTunnelFitFill) add(PlayerControlAction.ASPECT)
     if (reportButtonSwitchedOn(state.playbackIssueReportsEnabled, reportsAvailable) &&
         !state.playbackIssueReportStatus.isReportBusyOrDone) add(PlayerControlAction.REPORT)
 }

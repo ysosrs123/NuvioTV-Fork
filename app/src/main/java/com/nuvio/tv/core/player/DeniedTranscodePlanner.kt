@@ -23,6 +23,8 @@ object DeniedTranscodePlanner {
         if (!policy.softwareDecodersAvailable) return emptySet()
         if (policy.deniesPassthrough(MimeTypes.AUDIO_AC3)) return emptySet()
         val denied = if (transcodeDeniedToAc3) candidateMimeTypes.filter { policy.deniesPassthrough(it) } else emptyList()
-        return if (surroundAacToAc3) (denied + MimeTypes.AUDIO_AAC).toSet() else denied.toSet()
+        return if (surroundAacToAc3) (denied + surroundToAc3MimeTypes).toSet() else denied.toSet()
     }
+
+    val surroundToAc3MimeTypes = listOf(MimeTypes.AUDIO_AAC, MimeTypes.AUDIO_FLAC, MimeTypes.AUDIO_OPUS)
 }

@@ -34,6 +34,10 @@ class ScreensaverController @Inject constructor(
     private val _playbackActive = MutableStateFlow(false)
     val playbackActive: StateFlow<Boolean> = _playbackActive.asStateFlow()
 
+    /** Counts the times the player stopped playing, so a page can tell whether something was watched while it was away. */
+    private val _playbackStops = MutableStateFlow(0)
+    val playbackStops: StateFlow<Int> = _playbackStops.asStateFlow()
+
     private val _lastInteractionAt = MutableStateFlow(SystemClock.elapsedRealtime())
     val lastInteractionAt: StateFlow<Long> = _lastInteractionAt.asStateFlow()
 
@@ -65,6 +69,7 @@ class ScreensaverController @Inject constructor(
         val was = _playbackActive.value
         if (was == active) return
         _playbackActive.value = active
+        if (!active) _playbackStops.value += 1
         com.nuvio.tv.data.repository.ArcBreadcrumbs.note(if (active) "playing" else "not playing")
         if (active) {
             // Resume can arrive via MediaSession without a key ever reaching the Activity.

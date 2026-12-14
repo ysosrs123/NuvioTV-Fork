@@ -509,7 +509,7 @@ class PlayerViewModel @Inject constructor(
         player?.videoFormat?.let { format ->
             val size = if (format.width > 0 && format.height > 0) "${format.width}×${format.height}" else null
             val fps = format.frameRate.takeIf { it > 0f }
-                ?.let { String.format("%.3f", it).trimEnd('0').trimEnd('.') + " fps" }
+                ?.let { String.format(java.util.Locale.ROOT, "%.3f", it).trimEnd('0').trimEnd('.') + " fps" }
             val codec = format.sampleMimeType?.substringAfter('/')
             listOfNotNull(size, fps, codec).joinToString(" · ")
                 .takeIf { it.isNotBlank() }?.let { rows += StatsRow("Video", it) }
@@ -554,13 +554,13 @@ class PlayerViewModel @Inject constructor(
             }
             when {
                 declared != null ->
-                    rows += StatsRow("V bitrate", String.format("%.1f Mbit/s", declared / 1_000_000.0))
+                    rows += StatsRow("V bitrate", String.format(java.util.Locale.ROOT, "%.1f Mbit/s", declared / 1_000_000.0))
 
                 exactMuxBps != null -> {
                     effectiveMuxBps = exactMuxBps
                     rows += StatsRow(
                         "Mux bitrate",
-                        String.format("%.1f Mbit/s average", exactMuxBps / 1_000_000.0)
+                        String.format(java.util.Locale.ROOT, "%.1f Mbit/s average", exactMuxBps / 1_000_000.0)
                     )
                 }
 
@@ -570,8 +570,8 @@ class PlayerViewModel @Inject constructor(
                     effectiveMuxBps = measuredMuxBps
                     rows += StatsRow(
                         "Mux estimate",
-                        String.format("about %.1f Mbit/s, measured", measuredMuxBps / 1_000_000.0) +
-                            (windowMuxBps?.let { String.format(" · now %.1f", it / 1_000_000.0) } ?: "")
+                        String.format(java.util.Locale.ROOT, "about %.1f Mbit/s, measured", measuredMuxBps / 1_000_000.0) +
+                            (windowMuxBps?.let { String.format(java.util.Locale.ROOT, " · now %.1f", it / 1_000_000.0) } ?: "")
                     )
                 }
 
@@ -664,7 +664,7 @@ class PlayerViewModel @Inject constructor(
                         nowMs,
                         controller.lastSeekWallMs
                     )?.let { avgUs ->
-                        rows += StatsRow("Frame lead", String.format("%+.1f ms", avgUs / 1_000.0),
+                        rows += StatsRow("Frame lead", String.format(java.util.Locale.ROOT, "%+.1f ms", avgUs / 1_000.0),
                             if (avgUs >= 0L) StatsDot.GOOD else StatsDot.BAD)
                     }
                 }
@@ -744,7 +744,7 @@ class PlayerViewModel @Inject constructor(
                 aheadS >= t.BUFFER_WARN_SECONDS -> StatsDot.WARN
                 else -> StatsDot.BAD
             }
-            rows += StatsRow("Buffer", String.format("%.1f s ahead", aheadS), dot)
+            rows += StatsRow("Buffer", String.format(java.util.Locale.ROOT, "%.1f s ahead", aheadS), dot)
             rows += StatsRow("Back buffer", backBufferKeptText(controller.effectiveBackBufferDurationMs), StatsDot.NONE)
         }
 
@@ -754,7 +754,7 @@ class PlayerViewModel @Inject constructor(
             !coverage.available -> "Unavailable · route not instrumented"
             transferRate.currentBps == null -> "Measuring"
             transferRate.currentBps < 1_000.0 -> "Idle"
-            else -> String.format("%.1f Mbit/s", transferRate.currentBps / 1_000_000.0)
+            else -> String.format(java.util.Locale.ROOT, "%.1f Mbit/s", transferRate.currentBps / 1_000_000.0)
         }
         // A zero is an idle counted interval, not proof of starvation or a full buffer.
         rows += StatsRow("Speed", speedText, StatsDot.NONE)
@@ -795,6 +795,7 @@ class PlayerViewModel @Inject constructor(
                     if (measured != null && needed != null && needed > 0L &&
                         measured.toDouble() / needed < t.SPEED_RATIO_WARN) {
                         String.format(
+                            java.util.Locale.ROOT,
                             " \u00b7 serving %.1f/%.1f Mbit/s",
                             measured / 1_000_000.0, needed / 1_000_000.0
                         )
@@ -841,7 +842,7 @@ class PlayerViewModel @Inject constructor(
         if (rebuffers > 0) {
             rows += StatsRow(
                 "Rebuffers",
-                String.format("%d (%.1f s total)", rebuffers, controller.rebufferTotalMs / 1000.0),
+                String.format(java.util.Locale.ROOT, "%d (%.1f s total)", rebuffers, controller.rebufferTotalMs / 1000.0),
                 recencyDot(rebuffers, statsRebuffersIncreasedAtMs)
             )
         }
@@ -850,7 +851,7 @@ class PlayerViewModel @Inject constructor(
         if (hud.positionStallCount > 0) run {
             val longest = hud.longestPositionStallMs
             val value = if (hud.positionStallCount > 0 && longest > 0L) {
-                String.format("%d (longest %.1f s)", hud.positionStallCount, longest / 1000.0)
+                String.format(java.util.Locale.ROOT, "%d (longest %.1f s)", hud.positionStallCount, longest / 1000.0)
             } else {
                 hud.positionStallCount.toString()
             }
@@ -864,20 +865,20 @@ class PlayerViewModel @Inject constructor(
             // Output channel count: for a PCM decode (incl. FFmpeg downmix) the sink's
             // configured input IS the decoder's PCM output, so its channelCount is the
             // real post-downmix count. Passthrough leaves this null - no arrow shown.
-            val outChannels = controller.playbackSpeedAwareAudioSink?.activeInputFormat
+            val pcmOut = controller.playbackSpeedAwareAudioSink?.activeInputFormat
                 ?.takeIf { it.sampleMimeType == MimeTypes.AUDIO_RAW }
-                ?.channelCount?.takeIf { it > 0 }
+            val outChannels = pcmOut?.channelCount?.takeIf { it > 0 }
             val channels = srcChannels?.let { s ->
                 if (outChannels != null && outChannels != s) "${s}ch→${outChannels}ch" else "${s}ch"
             }
-            val rate = format.sampleRate.takeIf { it > 0 }?.let { "${it / 1000} kHz" }
+            val rate = audioRateLabel(format.sampleRate, pcmOut?.sampleRate)
             val routing = controller.getAudioRoutingSnapshot(isTunnelled = sampleVideoPresentation().isTunnelled)
             val mode = routing?.outputFormat
             val losslessMime = format.sampleMimeType?.let {
                 it.contains("true-hd") || it.contains("truehd") || it.contains("dts")
             } == true
             val dot = when (routing?.mode) {
-                AudioRoutingMode.PASSTHROUGH_IEC,
+                AudioRoutingMode.PASSTHROUGH_IEC -> if (routing?.isFallback == true) StatsDot.WARN else StatsDot.GOOD
                 AudioRoutingMode.PASSTHROUGH_DIRECT,
                 AudioRoutingMode.TRANSCODE_AC3 -> StatsDot.GOOD
                 AudioRoutingMode.PCM -> if (losslessMime) StatsDot.WARN else StatsDot.NONE
@@ -1009,14 +1010,14 @@ class PlayerViewModel @Inject constructor(
     }
 
     private fun formatPlaybackStatsBitrate(bps: Long): String = if (bps >= 1_000_000L) {
-        String.format("%.2f Mbit/s", bps / 1_000_000.0)
+        String.format(java.util.Locale.ROOT, "%.2f Mbit/s", bps / 1_000_000.0)
     } else {
-        String.format("%.0f kbit/s", bps / 1_000.0)
+        String.format(java.util.Locale.ROOT, "%.0f kbit/s", bps / 1_000.0)
     }
 
     private fun formatPlaybackStatsBytes(bytes: Long): String = when {
-        bytes >= 1_073_741_824L -> String.format("%.2f GB", bytes / 1_073_741_824.0)
-        bytes >= 1_048_576L -> String.format("%.1f MB", bytes / 1_048_576.0)
+        bytes >= 1_073_741_824L -> String.format(java.util.Locale.ROOT, "%.2f GB", bytes / 1_073_741_824.0)
+        bytes >= 1_048_576L -> String.format(java.util.Locale.ROOT, "%.1f MB", bytes / 1_048_576.0)
         else -> "${bytes / 1024L} KB"
     }
 

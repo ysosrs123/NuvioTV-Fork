@@ -63,6 +63,8 @@ internal object StartupWatchdogDecision {
         playerLoading: Boolean = true,
     ): Step {
         if (releaseTimedOutBefore && !playbackThreadAnswers && !ready) return Step.Fire(DECODER_STUCK)
+        // No decoder on the box took the picture, so more data only feeds the sound.
+        if (tracksRead && hasVideoTrack && !videoSelected) return Step.Fire("video_track_unsupported")
         val anotherIntervalFits = anotherIntervalFits(elapsedMs, intervalMs, ceilingMs)
         if (slowStart && bufferedAheadMs == 0L && !ready && anotherIntervalFits) return Step.WaitForData
         if (ready && playing && hasVideoTrack && videoSelected && !videoRestarted &&
@@ -100,6 +102,15 @@ internal object StartupWatchdogDecision {
         maxOf(WELL_AHEAD_MS, (startBufferMs ?: 0).coerceAtLeast(0) + START_BUFFER_MARGIN_MS)
 
     private const val START_BUFFER_MARGIN_MS = 2_000L
+
+    /**
+     * Latest start-up check. A torrent only gets past the normal limit while it keeps feeding the player (see
+     * `torrentFeedsPlayer` in [next]), so a large file whose index sits at the far end still starts on a slow swarm.
+     */
+    fun ceilingMs(slowStart: Boolean, torrent: Boolean): Long = when {
+        slowStart || torrent -> SlowStartServer.STARTUP_CEILING_MS
+        else -> PlayerRuntimeController.STARTUP_WATCHDOG_CEILING_MS
+    }
 
     /** Counted in whole checks: a check that lands a few milliseconds late still gets the wait that fits. */
     internal fun anotherIntervalFits(elapsedMs: Long, intervalMs: Long, ceilingMs: Long): Boolean {

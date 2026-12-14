@@ -28,6 +28,14 @@ internal fun aspectModeAppliedToExoSurface(
     return if (tunnelingEnabled) AspectMode.ORIGINAL else aspectMode
 }
 
+// Zoom, crop, stretch and a filled tunnelled surface cover the black bars the letterbox band is measured from.
+internal fun letterboxBandVisible(
+    tunnelingEnabled: Boolean,
+    tunneledSurfaceFill: Boolean,
+    aspectMode: AspectMode
+): Boolean = !(tunnelingEnabled && tunneledSurfaceFill) &&
+    aspectModeAppliedToExoSurface(tunnelingEnabled, aspectMode) == AspectMode.ORIGINAL
+
 internal fun nextAspectMode(current: AspectMode): AspectMode {
     val modes = AspectMode.entries
     val nextIndex = (modes.indexOf(current) + 1) % modes.size

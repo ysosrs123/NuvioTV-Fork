@@ -134,6 +134,35 @@ class AudioDelayFormatClassTest {
     }
 
     @Test
+    fun `mpv output format is unknown until the output is open`() {
+        assertNull(mpvOutputFormatClass(null))
+        assertNull(mpvOutputFormatClass(""))
+        assertNull(mpvOutputFormatClass("  "))
+    }
+
+    @Test
+    fun `mpv pcm sample formats are pcm`() {
+        assertEquals(AudioDelayFormatClass.PCM, mpvOutputFormatClass("s16"))
+        assertEquals(AudioDelayFormatClass.PCM, mpvOutputFormatClass("floatp"))
+        assertEquals(AudioDelayFormatClass.PCM, mpvOutputFormatClass("s32"))
+    }
+
+    @Test
+    fun `mpv spdif formats are bitstream`() {
+        assertEquals(AudioDelayFormatClass.BITSTREAM, mpvOutputFormatClass("spdif-ac3"))
+        assertEquals(AudioDelayFormatClass.BITSTREAM, mpvOutputFormatClass("SPDIF-TRUEHD"))
+        assertEquals(AudioDelayFormatClass.BITSTREAM, mpvOutputFormatClass("spdif-dtshd"))
+    }
+
+    @Test
+    fun `mpv on bluetooth is pcm whatever the output reports`() {
+        assertEquals(AudioDelayFormatClass.PCM, resolveMpvAudioDelayFormatClass(true, null))
+        assertEquals(AudioDelayFormatClass.PCM, resolveMpvAudioDelayFormatClass(true, "spdif-eac3"))
+        assertEquals(AudioDelayFormatClass.BITSTREAM, resolveMpvAudioDelayFormatClass(false, "spdif-eac3"))
+        assertNull(resolveMpvAudioDelayFormatClass(false, null))
+    }
+
+    @Test
     fun `log names the class`() {
         assertEquals("pcm", audioDelayClassLogName(AudioDelayFormatClass.PCM))
         assertEquals("bitstream", audioDelayClassLogName(AudioDelayFormatClass.BITSTREAM))

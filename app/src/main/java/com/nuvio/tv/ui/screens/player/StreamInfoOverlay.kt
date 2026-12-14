@@ -8,7 +8,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -195,21 +194,13 @@ private fun StreamInfoContent(data: StreamInfoData) {
     }
 
     // VIDEO section
-    val hasVideoInfo = data.videoCodec != null || data.videoDolbyVisionInfo != null ||
-        data.videoWidth != null || data.videoFrameRate != null ||
-        data.videoBitrate != null || data.fileBitrate != null
+    val hasVideoInfo = data.videoCodec != null || data.videoWidth != null ||
+        data.videoFrameRate != null || data.videoBitrate != null || data.fileBitrate != null
     if (hasVideoInfo) {
         SectionLabel(stringResource(R.string.stream_info_section_video))
         Spacer(modifier = Modifier.height(NuvioTheme.spacing.xs))
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(36.dp),
-            verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)
-        ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(36.dp)) {
             InfoItem(label = stringResource(R.string.stream_info_codec), value = data.videoCodec)
-            InfoItem(
-                label = stringResource(R.string.stream_info_dolby_vision),
-                value = data.videoDolbyVisionInfo
-            )
             InfoItem(
                 label = stringResource(R.string.stream_info_resolution),
                 value = if (data.videoWidth != null && data.videoHeight != null) {
@@ -364,10 +355,10 @@ private fun StreamInfoHudButton(
             },
         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
         colors = ButtonDefaults.colors(
-            containerColor = if (enabled) NuvioTheme.colors.Secondary.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.08f),
+            containerColor = if (enabled) NuvioTheme.colors.Secondary.copy(alpha = 0.22f) else com.nuvio.tv.ui.v2.components.arcControlRestFill(Color.White.copy(alpha = 0.08f)),
             contentColor = if (enabled) Color.White else Color.White.copy(alpha = 0.7f),
-            focusedContainerColor = if (enabled) NuvioTheme.colors.Secondary else Color.White,
-            focusedContentColor = if (enabled) NuvioTheme.colors.OnSecondary else Color.Black
+            focusedContainerColor = com.nuvio.tv.ui.v2.components.arcControlFocusFill(if (enabled) NuvioTheme.colors.Secondary else Color.White),
+            focusedContentColor = com.nuvio.tv.ui.v2.components.arcControlFocusContent(if (enabled) NuvioTheme.colors.OnSecondary else Color.Black)
         ),
         shape = ButtonDefaults.shape(shape = RoundedCornerShape(NuvioTheme.radii.sm)),
         scale = ButtonDefaults.scale(focusedScale = 1.05f),
@@ -375,11 +366,11 @@ private fun StreamInfoHudButton(
             border = Border(
                 border = BorderStroke(
                     1.dp,
-                    if (enabled) NuvioTheme.colors.Secondary.copy(alpha = 0.45f) else Color.White.copy(alpha = 0.12f)
+                    if (enabled) NuvioTheme.colors.Secondary.copy(alpha = 0.45f) else com.nuvio.tv.ui.v2.components.arcControlLine(Color.White.copy(alpha = 0.12f))
                 ),
                 shape = RoundedCornerShape(NuvioTheme.radii.sm)
             ),
-            focusedBorder = Border(
+            focusedBorder = if (com.nuvio.tv.ui.v2.components.arcShowsPill(true)) Border.None else Border(
                 border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
                 shape = RoundedCornerShape(NuvioTheme.radii.sm)
             )
@@ -398,9 +389,9 @@ private fun StreamInfoHudButton(
                 .clip(CircleShape)
                 .background(
                     if (enabled) {
-                        if (isFocused) NuvioTheme.colors.OnSecondary else NuvioTheme.colors.FocusRing
+                        if (isFocused) com.nuvio.tv.ui.v2.components.arcControlFocusContent(NuvioTheme.colors.OnSecondary) else NuvioTheme.colors.FocusRing
                     } else {
-                        if (isFocused) Color.Black.copy(alpha = 0.35f) else Color.White.copy(alpha = 0.4f)
+                        if (isFocused) com.nuvio.tv.ui.v2.components.arcControlFocusContent(Color.Black.copy(alpha = 0.35f)) else Color.White.copy(alpha = 0.4f)
                     }
                 )
         )

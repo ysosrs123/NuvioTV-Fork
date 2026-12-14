@@ -97,13 +97,15 @@ class StockBufferCeilingTest {
     }
 
     @Test
-    fun `without a ceiling a film with under 5 s ahead loads past the target with no end`() {
+    fun `without a heap ceiling a film with under 5 s ahead loads past the target up to the min-ahead ceiling`() {
         val lc = stock(targetMb = 20, ceiling = null)
         fillTo(20)
         assertFalse(lc.shouldContinueLoading(params(bufferedMs = 30_000)))
         assertTrue(lc.shouldContinueLoading(params(bufferedMs = 2_000)))
         fillTo(40)
         assertTrue(lc.shouldContinueLoading(params(bufferedMs = 2_000)))
+        fillTo(52)
+        assertFalse(lc.shouldContinueLoading(params(bufferedMs = 2_000)))
     }
 
     @Test

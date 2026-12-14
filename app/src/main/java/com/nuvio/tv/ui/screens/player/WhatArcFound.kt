@@ -44,6 +44,8 @@ internal data class ThinSwarm(val seeds: Int, val peers: Int, val bitsPerSecond:
 internal object TorrentSwarmCheck {
     const val WINDOW_MS = 60_000L
     const val MIN_COVERED_MS = 45_000L
+    const val SLOW_COVERED_MS = 30_000L
+    const val DEAD_COVERED_MS = 20_000L
     const val MAX_SEEDS = 2
     const val AHEAD_ENOUGH_MS = 30_000L
     private const val DONE_PROGRESS = 0.99f
@@ -57,12 +59,55 @@ internal object TorrentSwarmCheck {
     ): ThinSwarm? {
         if (filmBitsPerSecond == null || filmBitsPerSecond <= 0L) return null
         if (totalProgress >= DONE_PROGRESS || bufferedAheadMs >= AHEAD_ENOUGH_MS) return null
+        val inForce = inForce(samples, nowMs, MIN_COVERED_MS) ?: return null
+        val seeds = inForce.maxOf { it.seeds }
+        if (seeds > MAX_SEEDS) return null
+        val bits = averageBits(inForce, nowMs) ?: return null
+        if (bits * 2 >= filmBitsPerSecond) return null
+        return ThinSwarm(seeds, inForce.maxOf { it.peers }, bits)
+    }
+
+    /**
+     * Any number of seeds, but for [SLOW_COVERED_MS] the torrent sent half of what the film needs or less: a swarm
+     * that looks healthy and is simply slow.
+     */
+    fun slow(
+        samples: List<SwarmSample>,
+        nowMs: Long,
+        filmBitsPerSecond: Long?,
+        totalProgress: Float,
+        bufferedAheadMs: Long,
+    ): ThinSwarm? {
+        if (totalProgress >= DONE_PROGRESS || bufferedAheadMs >= AHEAD_ENOUGH_MS) return null
+        val inForce = inForce(samples, nowMs, SLOW_COVERED_MS) ?: return null
+        val bits = averageBits(inForce, nowMs) ?: return null
+        if (!PlayerErrorCauses.provenSlow(bits, filmBitsPerSecond)) return null
+        return ThinSwarm(inForce.maxOf { it.seeds }, inForce.maxOf { it.peers }, bits)
+    }
+
+    /**
+     * For [DEAD_COVERED_MS] or more, no peer connected at all, or not one byte arrived: no film rate is needed to
+     * know that will not play.
+     */
+    fun dead(samples: List<SwarmSample>, nowMs: Long, totalProgress: Float, bufferedAheadMs: Long): DeadSwarm? {
+        if (totalProgress >= DONE_PROGRESS || bufferedAheadMs >= AHEAD_ENOUGH_MS) return null
+        val inForce = inForce(samples, nowMs, DEAD_COVERED_MS) ?: return null
+        val noPeers = inForce.all { it.seeds <= 0 && it.peers <= 0 }
+        val nothingSent = inForce.all { it.bytesPerSecond <= 0L }
+        if (!noPeers && !nothingSent) return null
+        val covered = nowMs - maxOf(inForce.first().atMs, nowMs - WINDOW_MS)
+        return DeadSwarm(inForce.maxOf { it.seeds }, inForce.maxOf { it.peers }, covered, nothingSent)
+    }
+
+    private fun inForce(samples: List<SwarmSample>, nowMs: Long, minCoveredMs: Long): List<SwarmSample>? {
         val start = nowMs - WINDOW_MS
         val inForce = listOfNotNull(samples.lastOrNull { it.atMs <= start }) +
             samples.filter { it.atMs in (start + 1)..nowMs }
-        if (inForce.isEmpty() || inForce.first().atMs > nowMs - MIN_COVERED_MS) return null
-        val seeds = inForce.maxOf { it.seeds }
-        if (seeds > MAX_SEEDS) return null
+        return inForce.takeIf { it.isNotEmpty() && it.first().atMs <= nowMs - minCoveredMs }
+    }
+
+    private fun averageBits(inForce: List<SwarmSample>, nowMs: Long): Long? {
+        val start = nowMs - WINDOW_MS
         var bytes = 0.0
         var spanMs = 0L
         inForce.forEachIndexed { i, sample ->
@@ -73,9 +118,7 @@ internal object TorrentSwarmCheck {
             spanMs += ms
         }
         if (spanMs <= 0L) return null
-        val bits = (bytes * 8_000.0 / spanMs).toLong()
-        if (bits * 2 >= filmBitsPerSecond) return null
-        return ThinSwarm(seeds, inForce.maxOf { it.peers }, bits)
+        return (bytes * 8_000.0 / spanMs).toLong()
     }
 
     /** The film's average rate from its size and length; the title's running time when the player has no length yet. */

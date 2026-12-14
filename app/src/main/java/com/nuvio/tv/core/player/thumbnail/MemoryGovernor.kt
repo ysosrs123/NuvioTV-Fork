@@ -110,6 +110,13 @@ internal object MemoryGovernor {
      */
     private const val STRONG_MIN_AVAIL_MB = 600L
     private const val STRONG_MIN_SWAP_FREE_MB = 2 * SWAP_FLOOR_MB
+    /**
+     * A box with less swap than this in total (a 32-bit Sony TV has 99 MB, always full) is judged by MemAvailable
+     * alone: its swap floors would refuse every decode while 460 MB is still available.
+     */
+    internal const val TINY_SWAP_TOTAL_MB = 128L
+    /** MemAvailable left after the decode on such a box: about 335 MB before a 4K decode, 285 MB before an HD one. */
+    internal const val TINY_SWAP_ROOM_AFTER_MB = 250L
 
     @Volatile private var lowRam = true
     @Volatile private var is64Bit = false
@@ -255,10 +262,13 @@ internal object MemoryGovernor {
         when {
             lowMemory -> "system low on memory"
             availMb in 0 until floorMb -> "MemAvailable $availMb MB < $floorMb"
-            swapTotalMb > 0 && swapFreeMb < SWAP_FLOOR_MB && !roomBesideSwap(availMb, floorMb, strongHardware, swapFreeMb) ->
+            swapTotalMb > 0 && swapFreeMb < SWAP_FLOOR_MB && !tinySwap(swapTotalMb) &&
+                !roomBesideSwap(availMb, floorMb, strongHardware, swapFreeMb) ->
                 "SwapFree $swapFreeMb MB < $SWAP_FLOOR_MB"
             else -> null
         }
+
+    internal fun tinySwap(swapTotalMb: Long): Boolean = swapTotalMb in 1 until TINY_SWAP_TOTAL_MB
 
     /** A box with MemAvailable well above [floorMb] (after the decode's charge) is not held back by swap. */
     internal fun roomBesideSwap(availAfterMb: Long, floorMb: Long, strongHardware: Boolean, swapFreeMb: Long = Long.MAX_VALUE): Boolean =
@@ -396,6 +406,7 @@ internal object MemoryGovernor {
     ): GovernorVerdict? {
         val swapFloor = if (funded) FUNDED_SWAP_FLOOR_MB else SWAP_FLOOR_MB
         if (mem.swapTotalMb > 0 && mem.swapFreeMb < swapFloor &&
+            !(tinySwap(mem.swapTotalMb) && mem.availableMb - chargeMb >= TINY_SWAP_ROOM_AFTER_MB) &&
             !roomBesideSwap(mem.availableMb - chargeMb, decodeFloorMb(funded, lowRam), strongHardware, mem.swapFreeMb)
         ) {
             return GovernorVerdict(false, "SwapFree ${mem.swapFreeMb} MB < $swapFloor", mem.swapFreeMb)
@@ -454,7 +465,8 @@ internal object MemoryGovernor {
         val floor = if (lowRam) FLOOR_LOW_RAM_MB else FLOOR_DEFAULT_MB
         val funded = if (lowRam) FUNDED_FLOOR_LOW_RAM_MB else FUNDED_FLOOR_DEFAULT_MB
         return "MemAvailable ${if (availMb >= 0) "$availMb MB" else "unknown"} (floor $floor, funded $funded), " +
-            "SwapFree ${if (swapTotalMb > 0) "$swapFreeMb MB" else "no swap"}${if (lowRam) ", low-RAM box" else ""}"
+            "SwapFree ${if (swapTotalMb > 0) "$swapFreeMb MB" else "no swap"}${if (lowRam) ", low-RAM box" else ""}" +
+            if (tinySwap(swapTotalMb)) ", swap $swapTotalMb MB in total: not counted, decodes need $TINY_SWAP_ROOM_AFTER_MB MB left" else ""
     }
 
     /** MB of MemAvailable a [tier] decode lacks to clear the floor plus [marginMb], or null without /proc/meminfo. */

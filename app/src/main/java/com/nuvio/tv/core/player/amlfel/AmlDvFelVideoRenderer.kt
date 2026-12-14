@@ -35,7 +35,7 @@ internal class AmlFelFallbackException(message: String) : Exception(message)
  *   (decoder name [DECODER_NAME_SIDEBAND]). If that fails the SurfaceView is a transparent hole instead
  *   (decoder name [DECODER_NAME]).
  * - Timing: the hardware presents against the tsync system clock, which [render] slaves to the playback
- *   position every [PCR_SYNC_INTERVAL_MS], re-set on a drift of [PCR_RESYNC_THRESHOLD_90K] or more.
+ *   position every [PCR_SYNC_INTERVAL_MS], re-set when [FelClockDrift] finds it has drifted.
  *   Pause/resume = tsync VIDEO_PAUSE; seek = reopen the port.
  * - Fallback: non-P7 RPU, unsupported framing, no in-band RPU, DRM, device errors or a stalled decoder
  *   raise [AmlFelFallbackException]; the player then re-prepares the stream on the normal path.
@@ -60,13 +60,6 @@ internal class AmlDvFelVideoRenderer(
         /** Media time 0 maps to this PTS so preroll can never go negative (90 kHz u32 wraps after 13 h). */
         private const val PTS_BASE_US = 10_000_000L
         private const val PCR_SYNC_INTERVAL_MS = 500L
-        /**
-         * pcrscr is only re-set when it has drifted this far from the audio clock (25 ms, below one 24p
-         * frame of 41.7 ms). Hard-setting it every 500 ms made every jitter of a passthrough AudioTrack's
-         * position a jump of the video clock (repeated / skipped frames); the pcrscr free-runs on the
-         * system clock between corrections, which drifts from the audio clock by only ppm.
-         */
-        private const val PCR_RESYNC_THRESHOLD_90K = 2_250
         private const val PCRSCR_SYSFS = "/sys/class/tsync/pts_pcrscr"
         private const val DISPLAY_MODE_SYSFS = "/sys/class/display/mode"
         private const val DISPLAY_MODE_POLL_MS = 100L
@@ -144,6 +137,7 @@ internal class AmlDvFelVideoRenderer(
     private var vptsMovedRealtimeMs = 0L
     private var vptsAtOpen = -1L
     private var lastPcrSyncRealtimeMs = 0L
+    private val clockDrift = FelClockDrift()
     private var sidebandRefreshAtMs = 0L
     private var lastDisplayMode: String? = null
     private var lastDisplayModePollMs = 0L
@@ -772,22 +766,30 @@ internal class AmlDvFelVideoRenderer(
 
     /**
      * Slaves the hardware presentation clock (pcrscr) to ExoPlayer's (audio) playback position: set
-     * unconditionally after a start/resume (lastPcrSyncRealtimeMs == 0), afterwards only when it has
-     * drifted by [PCR_RESYNC_THRESHOLD_90K] or more (or when it cannot be read).
+     * unconditionally after a start/resume (lastPcrSyncRealtimeMs == 0), afterwards only when
+     * [clockDrift] says it has drifted (or when it cannot be read).
      */
     private fun slaveClock(positionUs: Long, now: Long) {
         if (!started || !sessionFirstFrame) return
         if (now - lastPcrSyncRealtimeMs < PCR_SYNC_INTERVAL_MS) return
         val forced = lastPcrSyncRealtimeMs == 0L
         lastPcrSyncRealtimeMs = now
-        val target = toPts90k(positionUs)
-        if (!forced) {
+        var target = toPts90k(positionUs)
+        if (forced) {
+            clockDrift.reset()
+        } else {
             // AMSTREAM_GET_PCRSCR is a stub in the amstream driver (always 0); tsync exposes the clock in sysfs.
             val current = readPcrscr()
             if (current > 0) {
                 val drift = current.toInt() - target // u32 wrap-safe signed difference
-                if (drift > -PCR_RESYNC_THRESHOLD_90K && drift < PCR_RESYNC_THRESHOLD_90K) return
+                when (val action = clockDrift.judge(drift)) {
+                    FelClockDrift.Action.None -> return
+                    FelClockDrift.Action.Resync -> Unit
+                    is FelClockDrift.Action.Shift -> target = current.toInt() + action.by90k
+                }
                 AmlFelPresentationStats.noteClockCorrection()
+            } else {
+                clockDrift.reset()
             }
         }
         val r = AmlFelNative.setPcrscr(handle, target)

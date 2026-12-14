@@ -62,9 +62,16 @@ object FormatCheckSession {
         if (!active) _startRequests.tryEmit(FormatCheckStart(mode, only?.takeIf { it.isNotEmpty() }))
     }
 
+    /** Set for a run on a 1 GB box, see [FormatCheckOneGbBox]. */
+    @Volatile var mpvFallbackBlocked: Boolean = false
+        internal set
+
     internal fun setActive(value: Boolean) {
         active = value
-        if (!value) playerFacts = null
+        if (!value) {
+            playerFacts = null
+            mpvFallbackBlocked = false
+        }
     }
 
     @Volatile
@@ -154,6 +161,10 @@ object FormatCheckSession {
         if (!active) return
         passDroppedFrames = 0
         _observation.update { it.copy(movedToMpv = true, error = null, firstFrame = false, droppedFrames = 0) }
+    }
+
+    fun onMpvFallbackBlocked() {
+        if (active) _observation.update { it.copy(mpvSkippedLowMemory = true) }
     }
 
     fun onError(message: String) {

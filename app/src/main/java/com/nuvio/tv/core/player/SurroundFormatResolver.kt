@@ -128,7 +128,7 @@ object SurroundFormatResolver {
             else -> null
         }
 
-        // Decoded surround AAC would reach the soundbar as stereo; Dolby Digital 5.1 keeps the channels.
+        // Decoded surround AAC, FLAC or Opus would reach the soundbar as stereo; Dolby Digital 5.1 keeps the channels.
         val stereoOnlyOutput = if (manualMode) {
             (manualTranscodePreferred || (manualArcSoundbar && !downmixChosen)) && maxPcmChannels == 2
         } else {

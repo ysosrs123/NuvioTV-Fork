@@ -3,8 +3,11 @@ package com.nuvio.tv.ui.screens.player
 import android.util.Log
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Some TV audio outputs keep playing after the first pause of a stream, and a tunnelled picture
@@ -38,6 +41,10 @@ internal object PausedOutputCheck {
         val pictureRuns = framesAdvanced != null && framesAdvanced >= MIN_FRAMES
         return Result(audioAdvancedMs, framesAdvanced, audioRuns || pictureRuns)
     }
+
+    /** The platform track's timestamp waits on the audio server, which can hang for seconds when that server restarts. */
+    suspend fun <T> readOffScreenThread(dispatcher: CoroutineDispatcher = Dispatchers.IO, read: () -> T): T =
+        withContext(dispatcher) { read() }
 }
 
 internal fun PlayerRuntimeController.schedulePausedOutputCheck() {
@@ -47,6 +54,7 @@ internal fun PlayerRuntimeController.schedulePausedOutputCheck() {
     pausedOutputCheckJob = scope.launch {
         delay(PausedOutputCheck.FIRST_READ_DELAY_MS)
         val first = samplePausedOutput(player)
+        if (_exoPlayer !== player || isReleasingPlayer) return@launch
         var result = PausedOutputCheck.evaluate(first, first)
         var stillPaused = true
         var steps = 0
@@ -55,7 +63,9 @@ internal fun PlayerRuntimeController.schedulePausedOutputCheck() {
             if (_exoPlayer !== player || isReleasingPlayer) return@launch
             steps++
             stillPaused = pausedOutputCheckApplies(player)
-            result = PausedOutputCheck.evaluate(first, samplePausedOutput(player))
+            val next = samplePausedOutput(player)
+            if (_exoPlayer !== player || isReleasingPlayer) return@launch
+            result = PausedOutputCheck.evaluate(first, next)
         }
         val positionMs = player.currentPosition
         Log.i(
@@ -82,11 +92,13 @@ internal fun PlayerRuntimeController.cancelPausedOutputCheck() {
     pausedOutputCheckJob = null
 }
 
-private fun PlayerRuntimeController.samplePausedOutput(player: ExoPlayer): PausedOutputCheck.Sample {
+private suspend fun PlayerRuntimeController.samplePausedOutput(player: ExoPlayer): PausedOutputCheck.Sample {
+    val sink = playbackSpeedAwareAudioSink
+    val audio = sink?.let { PausedOutputCheck.readOffScreenThread { it.platformOutputTimestamp() } }
     val counters = player.videoDecoderCounters
     counters?.ensureUpdated()
     return PausedOutputCheck.Sample(
-        audio = playbackSpeedAwareAudioSink?.platformOutputTimestamp(),
+        audio = audio,
         renderedFrames = counters?.renderedOutputBufferCount
     )
 }

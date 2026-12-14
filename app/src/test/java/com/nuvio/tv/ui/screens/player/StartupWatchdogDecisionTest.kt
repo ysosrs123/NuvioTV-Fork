@@ -59,6 +59,18 @@ class StartupWatchdogDecisionTest {
     }
 
     @Test
+    fun aPictureNoDecoderTookIsReportedAtTheFirstCheckEvenWhileTheSoundLoads() {
+        // 1 GB MTK box, 1080p AV1 back on ExoPlayer after MPV: Opus plays, 3.7 MB read since the last check.
+        assertEquals(Step.Fire("video_track_unsupported"), step(bufferedAheadMs = 30_000L, lastBufferedAheadMs = 12_000L,
+            ready = true, playing = true, positionMs = 14_000L, lastPositionMs = 1_500L, videoSelected = false,
+            bytesSinceLastCheck = 3_720_000L))
+        assertEquals(Step.Fire("video_track_unsupported"), step(slowStart = true, videoSelected = false))
+        // Until the tracks are read, or with the picture selected, data still arriving gets its wait.
+        assertEquals(Step.Extend, step(tracksRead = false, videoSelected = false, bytesSinceLastCheck = 3_720_000L))
+        assertEquals(Step.Extend, step(bufferedAheadMs = 30_000L, lastBufferedAheadMs = 12_000L))
+    }
+
+    @Test
     fun aSilentPlaybackThreadAfterATimedOutReleaseIsAStuckDecoderAtTheFirstCheck() {
         assertEquals(Step.Fire(StartupWatchdogDecision.DECODER_STUCK),
             step(slowStart = true, playbackThreadAnswers = false, releaseTimedOutBefore = true))
