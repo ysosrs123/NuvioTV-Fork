@@ -37,6 +37,7 @@ import coil3.request.crossfade
 import com.nuvio.tv.R
 import com.nuvio.tv.ui.components.MonochromePosterPlaceholder
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.v2.components.arcSurfaceColor
 
 /**
  * A landscape picture: the first of [url], [alternate] and [fallback] that loads; one that fails hands over to the
@@ -56,7 +57,7 @@ internal fun CalendarArtImage(
     }
     var index by remember(candidates) { mutableStateOf(0) }
     val chosen = candidates.getOrNull(index)
-    Box(modifier.background(NuvioTheme.colors.BackgroundCard)) {
+    Box(modifier.background(arcSurfaceColor(NuvioTheme.colors.BackgroundCard))) {
         if (chosen == null) {
             MonochromePosterPlaceholder()
             return@Box

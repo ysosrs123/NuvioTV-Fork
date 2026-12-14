@@ -171,6 +171,22 @@ class CalendarViewModelTest {
         assertNull(vm.weekStart.value)
     }
 
+    @Test fun theSavedViewIsUsedWhenTheSettingsLoadAfterTheScreenOpens() = runBlocking {
+        val vm = viewModel()
+        assertEquals(CalendarViewMode.WEEK, vm.viewMode.value)
+        data.settings.value = CalendarSettings(profileId = 1, viewMode = "MONTH")
+        assertEquals(CalendarViewMode.MONTH, vm.viewMode.value)
+        data.settings.value = CalendarSettings(profileId = 1, viewMode = "LIST")
+        assertEquals(CalendarViewMode.MONTH, vm.viewMode.value)
+    }
+
+    @Test fun aViewPickedBeforeTheSettingsLoadIsKept() = runBlocking {
+        val vm = viewModel()
+        vm.setViewMode(CalendarViewMode.LIST)
+        data.settings.value = CalendarSettings(profileId = 1, viewMode = "MONTH")
+        assertEquals(CalendarViewMode.LIST, vm.viewMode.value)
+    }
+
     @Test fun okOnAMonthDayOpensTheWeekThereAndAnEmptyDayDoesNothing() = runBlocking {
         val vm = viewModel()
         data.settings.value = CalendarSettings(profileId = 1)

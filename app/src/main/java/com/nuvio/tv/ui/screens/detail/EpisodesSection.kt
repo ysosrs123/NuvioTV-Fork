@@ -1,6 +1,7 @@
 package com.nuvio.tv.ui.screens.detail
 
 import com.nuvio.tv.ui.v2.components.GlassRole
+import com.nuvio.tv.ui.v2.components.arcSurfaceColor
 import com.nuvio.tv.ui.v2.components.nuvioGlass
 import com.nuvio.tv.ui.v2.components.nuvioV2Focus
 import com.nuvio.tv.core.util.formatRuntimeMinutes
@@ -336,7 +337,7 @@ private fun SeasonTab(
 ) {
     val v2Appearance = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current
     val compact = v2Appearance != null
-    val v2Cinematic = v2Appearance?.visualStyle == com.nuvio.tv.domain.model.VisualStyle.CINEMATIC_GLASS
+    val v2Cinematic = v2Appearance?.visualStyle?.blursPage == true
     val accent = NuvioTheme.colors.Secondary
     val tabShape = remember(isPosterMode, compact) {
         RoundedCornerShape(
@@ -537,7 +538,7 @@ private fun SeasonPosterImage(posterUrl: String?, shape: Shape) {
         modifier = Modifier
             .size(width = width, height = height)
             .clip(shape)
-            .background(NuvioTheme.colors.BackgroundCard)
+            .background(arcSurfaceColor(NuvioTheme.colors.BackgroundCard))
             .nuvioCardDepth(
                 shape = shape,
                 surface = CardDepthSurface.POSTERS,
@@ -642,10 +643,8 @@ fun EpisodesRow(
     )
     var lastHorizontalKeyRepeatTime by remember { mutableStateOf(0L) }
     val episodeIds = remember(dedupedEpisodes) { dedupedEpisodes.mapTo(mutableSetOf()) { it.id } }
-    LaunchedEffect(episodeIds, episodeFocusRequesters, isInteractive) {
-        if (isInteractive) {
-            episodeFocusRequesters.keys.retainAll(episodeIds)
-        }
+    LaunchedEffect(episodeIds, episodeFocusRequesters) {
+        episodeFocusRequesters.keys.retainAll(episodeIds)
     }
 
     LaunchedEffect(restoreFocusToken, restoreEpisodeId, dedupedEpisodes) {
@@ -950,18 +949,6 @@ private fun EpisodeCard(
     }
     val thumbnailHeightPx = remember(cardMetrics.cardHeight, density) {
         with(density) { cardMetrics.cardHeight.roundToPx() }
-    }
-    val overlayBrush = remember {
-        Brush.verticalGradient(
-            colorStops = arrayOf(
-                0.0f to Color.Transparent,
-                0.15f to Color.Black.copy(alpha = 0.08f),
-                0.35f to Color.Black.copy(alpha = 0.28f),
-                0.60f to Color.Black.copy(alpha = 0.72f),
-                0.85f to Color.Black.copy(alpha = 0.90f),
-                1.0f to Color.Black.copy(alpha = 0.96f)
-            )
-        )
     }
     val typography = MaterialTheme.typography
     val episodeBadgeStyle = remember(typography, cardMetrics) {

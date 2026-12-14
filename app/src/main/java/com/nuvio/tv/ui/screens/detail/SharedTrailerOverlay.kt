@@ -48,6 +48,7 @@ import androidx.tv.material3.Text
 import com.nuvio.tv.R
 import com.nuvio.tv.ui.components.LoadingIndicator
 import com.nuvio.tv.ui.components.TrailerPlayer
+import com.nuvio.tv.ui.v2.components.arcControlLine
 import kotlinx.coroutines.delay
 import android.view.KeyEvent
 import com.nuvio.tv.ui.screens.ambient.AmbientDialogEffect
@@ -310,7 +311,7 @@ fun TrailerSeekOverlay(
                     .fillMaxWidth()
                     .height(6.dp)
                     .clip(RoundedCornerShape(3.dp))
-                    .background(Color.White.copy(alpha = 0.3f))
+                    .background(arcControlLine(Color.White.copy(alpha = 0.3f)))
             ) {
                 Box(
                     modifier = Modifier

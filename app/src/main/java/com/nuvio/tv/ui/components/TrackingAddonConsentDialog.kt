@@ -1,5 +1,10 @@
 package com.nuvio.tv.ui.components
 
+import com.nuvio.tv.ui.v2.components.arcDrawsControl
+import com.nuvio.tv.ui.v2.components.arcControlOwn
+import com.nuvio.tv.ui.v2.components.arcControlOrOwn
+import com.nuvio.tv.ui.v2.components.arcControlFocusContent
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,6 +53,8 @@ import androidx.tv.material3.Text
 import com.nuvio.tv.R
 import com.nuvio.tv.ui.screens.ambient.AmbientDialogEffect
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.v2.components.arcSurface
+import com.nuvio.tv.ui.v2.components.SurfaceKind
 
 @Composable
 fun TrackingAddonConsentDialog(
@@ -70,7 +77,7 @@ fun TrackingAddonConsentDialog(
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(NuvioTheme.radii.xl))
-                .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.panelOr(RoundedCornerShape(NuvioTheme.radii.xl)) { background(NuvioTheme.colors.BackgroundCard) } })
+                .then(Modifier.arcSurface(SurfaceKind.POPUP, RoundedCornerShape(NuvioTheme.radii.xl), NuvioTheme.colors.BackgroundCard))
         ) {
             Column(
                 modifier = Modifier
@@ -106,7 +113,7 @@ fun TrackingAddonConsentDialog(
                     val checkboxState = stringResource(
                         if (accepted) R.string.addon_tracking_consent_checked else R.string.addon_tracking_consent_unchecked
                     )
-                    Card(
+                    ConsentCard(
                         onClick = { accepted = !accepted },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -115,19 +122,8 @@ fun TrackingAddonConsentDialog(
                                 role = Role.Checkbox
                                 stateDescription = checkboxState
                             },
-                        colors = CardDefaults.colors(
-                            containerColor = NuvioTheme.colors.BackgroundElevated,
-                            focusedContainerColor = NuvioTheme.colors.BackgroundElevated
-                        ),
-                        border = CardDefaults.border(
-                            focusedBorder = Border(
-                                border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                                shape = RoundedCornerShape(NuvioTheme.radii.md)
-                            )
-                        ),
-                        shape = CardDefaults.shape(shape = RoundedCornerShape(NuvioTheme.radii.md)),
-                        scale = CardDefaults.scale(focusedScale = 1.02f)
-                    ) {
+                        focusedScale = 1.02f
+                    ) { focusedText ->
                         Row(
                             modifier = Modifier.padding(horizontal = NuvioTheme.spacing.lg, vertical = 14.dp),
                             horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md),
@@ -137,12 +133,12 @@ fun TrackingAddonConsentDialog(
                                 imageVector = if (accepted) Icons.Filled.CheckBox else Icons.Filled.CheckBoxOutlineBlank,
                                 contentDescription = null,
                                 modifier = Modifier.size(24.dp),
-                                tint = if (accepted) NuvioTheme.colors.Secondary else NuvioTheme.colors.TextSecondary
+                                tint = focusedText ?: if (accepted) NuvioTheme.colors.Secondary else NuvioTheme.colors.TextSecondary
                             )
                             Text(
                                 text = stringResource(R.string.addon_tracking_consent_checkbox),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = NuvioTheme.colors.TextPrimary,
+                                color = focusedText ?: NuvioTheme.colors.TextPrimary,
                                 modifier = Modifier.weight(1f)
                             )
                         }
@@ -155,26 +151,11 @@ fun TrackingAddonConsentDialog(
                     horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.lg),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Card(
-                        onClick = onDismiss,
-                        modifier = Modifier.weight(1f),
-                        colors = CardDefaults.colors(
-                            containerColor = NuvioTheme.colors.BackgroundElevated,
-                            focusedContainerColor = NuvioTheme.colors.BackgroundElevated
-                        ),
-                        border = CardDefaults.border(
-                            focusedBorder = Border(
-                                border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                                shape = RoundedCornerShape(NuvioTheme.radii.md)
-                            )
-                        ),
-                        shape = CardDefaults.shape(shape = RoundedCornerShape(NuvioTheme.radii.md)),
-                        scale = CardDefaults.scale(focusedScale = 1.05f)
-                    ) {
+                    ConsentCard(onClick = onDismiss, modifier = Modifier.weight(1f)) { focusedText ->
                         Text(
                             text = stringResource(R.string.addon_tracking_consent_cancel),
                             style = MaterialTheme.typography.titleMedium,
-                            color = NuvioTheme.colors.TextPrimary,
+                            color = focusedText ?: NuvioTheme.colors.TextPrimary,
                             modifier = Modifier
                                 .padding(horizontal = NuvioTheme.spacing.lg, vertical = 14.dp)
                                 .fillMaxWidth(),
@@ -183,29 +164,19 @@ fun TrackingAddonConsentDialog(
                     }
 
                     var installFocused by remember { mutableStateOf(false) }
-                    Card(
+                    ConsentCard(
                         onClick = { if (accepted) onInstall() },
                         modifier = Modifier
                             .weight(1f)
                             .onFocusChanged { installFocused = it.isFocused },
-                        colors = CardDefaults.colors(
-                            containerColor = NuvioTheme.colors.BackgroundElevated,
-                            focusedContainerColor = if (accepted) NuvioTheme.colors.Secondary else NuvioTheme.colors.BackgroundElevated
-                        ),
-                        border = CardDefaults.border(
-                            focusedBorder = Border(
-                                border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                                shape = RoundedCornerShape(NuvioTheme.radii.md)
-                            )
-                        ),
-                        shape = CardDefaults.shape(shape = RoundedCornerShape(NuvioTheme.radii.md)),
-                        scale = CardDefaults.scale(focusedScale = 1.05f)
-                    ) {
+                        focusedFill = if (accepted) NuvioTheme.colors.Secondary else NuvioTheme.colors.BackgroundElevated
+                    ) { focusedText ->
                         Text(
                             text = stringResource(R.string.addon_tracking_consent_install),
                             style = MaterialTheme.typography.titleMedium,
                             color = when {
-                                !accepted -> NuvioTheme.colors.TextTertiary
+                                !accepted -> focusedText?.copy(alpha = 0.4f) ?: NuvioTheme.colors.TextTertiary
+                                focusedText != null -> focusedText
                                 installFocused -> NuvioTheme.colors.OnSecondary
                                 else -> NuvioTheme.colors.TextPrimary
                             },
@@ -218,5 +189,43 @@ fun TrackingAddonConsentDialog(
                 }
             }
         }
+    }
+}
+
+/**
+ * One choice in the consent pop-up. [content] is given the text colour the look's focused body needs, or null where the
+ * card keeps its own colours.
+ */
+@Composable
+private fun ConsentCard(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    focusedFill: Color = NuvioTheme.colors.BackgroundElevated,
+    focusedScale: Float = 1.05f,
+    content: @Composable (focusedText: Color?) -> Unit
+) {
+    var focused by remember { mutableStateOf(false) }
+    val drawn = arcDrawsControl()
+    val shape = RoundedCornerShape(NuvioTheme.radii.md)
+    val onBody = arcControlFocusContent(NuvioTheme.colors.TextPrimary)
+    Card(
+        onClick = onClick,
+        modifier = modifier
+            .onFocusChanged { focused = it.isFocused }
+            .arcControlOrOwn(focused, shape, NuvioTheme.colors.BackgroundElevated) { this },
+        colors = CardDefaults.colors(
+            containerColor = arcControlOwn(NuvioTheme.colors.BackgroundElevated),
+            focusedContainerColor = arcControlOwn(focusedFill)
+        ),
+        border = CardDefaults.border(
+            focusedBorder = if (drawn) Border.None else Border(
+                border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
+                shape = shape
+            )
+        ),
+        shape = CardDefaults.shape(shape = shape),
+        scale = CardDefaults.scale(focusedScale = if (drawn) 1f else focusedScale)
+    ) {
+        content(onBody.takeIf { drawn && focused })
     }
 }

@@ -33,6 +33,7 @@ import com.nuvio.tv.domain.model.HomeLayout
 import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.domain.model.TmdbCollectionSource
 import com.nuvio.tv.domain.model.TraktCollectionSource
+import com.nuvio.tv.core.ratinglimit.forActiveRatingLimit
 import com.nuvio.tv.domain.model.enabledAddons
 import com.nuvio.tv.domain.model.findCollectionCatalog
 import com.nuvio.tv.domain.model.mergeCatalogPage
@@ -203,7 +204,17 @@ class FolderDetailViewModel @Inject constructor(
     private val _tabFocusStates = MutableStateFlow<Map<Int, FolderDetailGridFocusState>>(emptyMap())
     val tabFocusStates: StateFlow<Map<Int, FolderDetailGridFocusState>> = _tabFocusStates.asStateFlow()
 
+    private val artworkCache = runCatching {
+        coil3.SingletonImageLoader.get(appContext).memoryCache as? com.nuvio.tv.core.image.ArtworkMemoryCache
+    }.getOrNull()
+
+    override fun onCleared() {
+        artworkCache?.folderClosed()
+        super.onCleared()
+    }
+
     init {
+        artworkCache?.folderOpened()
         posterOptions.bind(viewModelScope)
         loadFolder()
         observeWatchedStatusCombined()
@@ -278,7 +289,8 @@ class FolderDetailViewModel @Inject constructor(
                 return@launch
             }
 
-            val addons = addonRepository.getInstalledAddons().first().enabledAddons() + serverCatalog.addons.first()
+            val addons = addonRepository.getInstalledAddons().first().enabledAddons().forActiveRatingLimit(appContext) +
+                serverCatalog.addons.first()
             val homeLayout = layoutPreferenceDataStore.selectedLayout.first()
             val homeImdbRatingsVisibility = layoutPreferenceDataStore.homeImdbRatingsVisibility.first()
             val posterLabelsEnabled = layoutPreferenceDataStore.posterLabelsEnabled.first()
@@ -782,7 +794,8 @@ class FolderDetailViewModel @Inject constructor(
 
     private fun loadAddonCatalogForTab(tabIndex: Int, source: AddonCatalogCollectionSource) {
         viewModelScope.launch {
-            val addons = addonRepository.getInstalledAddons().first().enabledAddons() + serverCatalog.addons.first()
+            val addons = addonRepository.getInstalledAddons().first().enabledAddons().forActiveRatingLimit(appContext) +
+                serverCatalog.addons.first()
             val addon = addons.find { it.id == source.addonId }
 
             if (addon == null) {
@@ -1505,7 +1518,8 @@ class FolderDetailViewModel @Inject constructor(
                     title = title,
                     year = extractYear(releaseInfo),
                     imdbId = folderItem?.imdbId,
-                    ytIds = trailerPreviewYtIds(folderItem?.trailerYtIds.orEmpty() + listOfNotNull(fallbackYtId))
+                    ytIds = trailerPreviewYtIds(folderItem?.trailerYtIds.orEmpty() + listOfNotNull(fallbackYtId)),
+                    directUrls = folderItem?.trailerUrls.orEmpty()
                 )
             } finally {
                 if (trailerPreviewRequestVersion == requestVersion) trailerPreviewLoadingIds.remove(itemId)

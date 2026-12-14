@@ -248,6 +248,7 @@ class CalendarReminderCenter internal constructor(
                 delay(CALENDAR_SETTLE_DELAY.toMillis())
                 if (!data.playbackActive.value && appVisible.value) break
             }
+            if (!calendarNeededBeforeOpen(data.settings.first { it != null })) return@launch
             lastSettledAtMs = elapsedMs()
             data.requestSettledRefresh()
             startScheduler()
@@ -329,3 +330,7 @@ class CalendarReminderCenter internal constructor(
         const val CARD_RECHECK_MS = 15 * 60_000L
     }
 }
+
+/** Only the Coming up row and reminder bells need the Calendar before it is opened; opening it refreshes it anyway. */
+internal fun calendarNeededBeforeOpen(settings: CalendarSettings?): Boolean =
+    settings != null && (settings.comingUpRow || settings.bellOn.isNotEmpty())

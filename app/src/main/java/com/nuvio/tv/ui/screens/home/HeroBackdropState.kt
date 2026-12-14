@@ -12,7 +12,12 @@ object HeroBackdropState {
     var pageArtwork by mutableStateOf(PageHeroArtwork(null, null, 0))
         private set
 
+    /** Counts pages choosing their picture, the same one again included. */
+    var pageSelections by mutableStateOf(0)
+        private set
+
     fun selectPageArtwork(ownerKey: String?, url: String?): PageHeroArtwork {
+        androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { pageSelections++ }
         val cleanUrl = url?.takeIf(String::isNotBlank)
         if (pageArtwork.ownerKey != ownerKey || pageArtwork.url != cleanUrl) {
             pageArtwork = PageHeroArtwork(ownerKey, cleanUrl, pageArtwork.generation + 1)

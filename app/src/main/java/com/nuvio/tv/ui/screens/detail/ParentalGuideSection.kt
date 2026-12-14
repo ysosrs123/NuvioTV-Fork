@@ -29,11 +29,17 @@ import com.nuvio.tv.data.repository.ParentalGuideCategory
 import com.nuvio.tv.data.repository.ParentalGuideEntry
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
+import com.nuvio.tv.ui.v2.components.SurfaceKind
+import com.nuvio.tv.ui.v2.components.arcControlLine
+import com.nuvio.tv.ui.v2.components.arcControlRestFill
+import com.nuvio.tv.ui.v2.components.arcSurface
 
+@Composable
 internal fun parentalSeverityColor(severity: String): Color = when (severity) {
-    "severe" -> Color(0xFFEF5350)
-    "moderate" -> Color(0xFFFF9F43)
-    else -> Color(0xFFF5D34A)
+    "severe" -> NuvioTheme.colors.Error
+    "moderate" -> NuvioTheme.colors.Warning
+    "none" -> NuvioTheme.colors.TextSecondary
+    else -> NuvioTheme.colors.Success
 }
 
 private val slotEntries = ParentalGuideCategory.entries.map { ParentalGuideEntry(it, "moderate") }
@@ -81,10 +87,10 @@ fun ParentalGuideSection(entries: List<ParentalGuideEntry>) {
                         .then(
                             if (v2) {
                                 Modifier
-                                    .background(Color.White.copy(alpha = 0.09f), chipShape)
-                                    .border(1.dp, Color.White.copy(alpha = 0.16f), chipShape)
+                                    .background(arcControlRestFill(Color.White.copy(alpha = 0.09f)), chipShape)
+                                    .border(1.dp, arcControlLine(Color.White.copy(alpha = 0.16f)), chipShape)
                             } else {
-                                Modifier.background(NuvioTheme.colors.BackgroundCard, chipShape)
+                                Modifier.arcSurface(SurfaceKind.PLAIN, chipShape, NuvioTheme.colors.BackgroundCard)
                             }
                         )
                         .padding(horizontal = 14.dp),

@@ -21,7 +21,8 @@ import com.nuvio.tv.data.mdblist.MdbListIds
 import com.nuvio.tv.data.mdblist.MdbListItemType
 import com.nuvio.tv.data.mdblist.MdbListSyncRepository
 import com.nuvio.tv.data.repository.TraktLibraryService
-import com.nuvio.tv.data.repository.TraktProgressService
+import com.nuvio.tv.data.trakt.TraktSyncRepository
+import com.nuvio.tv.data.trakt.contentId
 import com.nuvio.tv.data.simkl.SimklListStatus
 import com.nuvio.tv.data.simkl.SimklSyncRepository
 import com.nuvio.tv.data.simkl.idValue
@@ -309,7 +310,7 @@ class CalendarFollowedSourceReader @Inject constructor(
     private val watchProgressPreferences: WatchProgressPreferences,
     private val watchedItemsPreferences: WatchedItemsPreferences,
     private val traktLibraryService: TraktLibraryService,
-    private val traktProgressService: TraktProgressService,
+    private val traktSyncRepository: TraktSyncRepository,
     private val simklSyncRepository: SimklSyncRepository,
     private val mdbListSyncRepository: MdbListSyncRepository,
     private val weTrakrSyncRepository: WeTrakrSyncRepository,
@@ -380,20 +381,22 @@ class CalendarFollowedSourceReader @Inject constructor(
         val traktProgress = TrackingProviderId.TRAKT in plan.progressFrom
         var traktWatchedLoaded = !traktProgress
         if (traktProgress) unread.part("trakt", *TRAKT_PROGRESS_ORIGINS) {
-            val seeds = traktProgressService.currentWatchedShowSeeds()
-            traktWatchedLoaded = seeds != null
-            if (seeds == null) unread.notLoaded("trakt", *TRAKT_PROGRESS_ORIGINS)
-            traktProgressService.currentDroppedShowIds().forEach { contentId ->
+            val snapshot = traktSyncRepository.state.value.snapshot.takeIf { it.isInitialized }
+            traktWatchedLoaded = snapshot != null
+            if (snapshot == null) unread.notLoaded("trakt", *TRAKT_PROGRESS_ORIGINS)
+            snapshot?.droppedShows.orEmpty().forEach { show ->
+                val contentId = show.ids.contentId().takeIf(String::isNotBlank) ?: return@forEach
                 candidates += CalendarTitleCandidate(CalendarIds.fromContentId(contentId), CalendarTitleType.SERIES, CalendarOrigin.DROPPED)
             }
-            seeds.orEmpty().forEach { seed ->
+            snapshot?.watchedShows.orEmpty().forEach { show ->
+                val contentId = show.media.ids.contentId().takeIf(String::isNotBlank) ?: return@forEach
                 candidates += CalendarTitleCandidate(
-                    CalendarIds.fromContentId(seed.contentId).merged(CalendarIds(trakt = seed.traktShowId?.toLong())),
+                    CalendarIds.fromContentId(contentId).merged(CalendarIds(trakt = show.media.ids.trakt?.toLong())),
                     CalendarTitleType.SERIES, CalendarOrigin.TRAKT_WATCHED,
-                    seed.lastWatched.toInstantOrNull(), seed.name, seed.contentId, seed.poster
+                    show.lastWatchedAtMs?.toInstantOrNull(), show.media.title, contentId
                 )
             }
-            watched.addAll(traktProgressService.getWatchedShowEpisodes())
+            if (snapshot != null) watched.addAll(traktSyncRepository.projection.value.watchedShowEpisodes)
         }
         if (TrackingProviderId.TRAKT in plan.libraryFrom) unread.part("trakt lists", *TRAKT_LIBRARY_ORIGINS) {
             val listed = traktLibraryService.currentItemsOrNull()

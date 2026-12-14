@@ -14,7 +14,9 @@ import com.nuvio.tv.domain.model.Collection
 import com.nuvio.tv.domain.model.HomeLayout
 import com.nuvio.tv.domain.model.catalogRowStableKey
 import com.nuvio.tv.domain.model.enabledAddons
+import com.nuvio.tv.core.ratinglimit.ratedItemsOnly
 import com.nuvio.tv.core.ratinglimit.withRatedCatalogsOnly
+import com.nuvio.tv.core.ratinglimit.withRatedItemsOnly
 import com.nuvio.tv.domain.model.legacyKey
 import com.nuvio.tv.domain.model.mergeCatalogPage
 import com.nuvio.tv.domain.model.nextCatalogSkip
@@ -155,16 +157,19 @@ internal fun HomeViewModel.observeInstalledAddonsPipeline() {
             )
             if (hidden.isNotEmpty()) disabledHomeCatalogKeys = disabledHomeCatalogKeys + hidden
             val own = installed.enabledAddons()
-            (if (isLimited) own.withRatedCatalogsOnly() else own) + servers + builtIn
+            ((if (isLimited) own.withRatedCatalogsOnly() else own) + servers + builtIn) to isLimited
         }
             .distinctUntilChanged()
             .heldWhileHomeAway(com.nuvio.tv.core.player.PlayerSessionTracker.isSessionOpen.map { !it })
-            .collectLatest { addons ->
+            .collectLatest { (addons, _) ->
                 addonsCache = addons
                 loadAllCatalogsPipeline(addons)
             }
     }
 }
+
+internal fun HomeViewModel.isRatingLimited(): Boolean =
+    com.nuvio.tv.core.ratinglimit.ratingLimitGateOrNull(appContext)?.activeLimit() != null
 
 internal suspend fun HomeViewModel.loadAllCatalogsPipeline(
     addons: List<Addon>,
@@ -517,8 +522,9 @@ internal fun HomeViewModel.loadCatalogPipeline(
                             type = catalog.apiType,
                             catalogId = catalog.id
                         )
-                        if (!isRefresh || !mergeRefreshedCatalogRow(key, result.data, requestedByUser, forceReplace)) {
-                            replaceCatalogRow(key, result.data)
+                        val row = if (isRatingLimited()) result.data.withRatedItemsOnly() else result.data
+                        if (!isRefresh || !mergeRefreshedCatalogRow(key, row, requestedByUser, forceReplace)) {
+                            replaceCatalogRow(key, row)
                             watchedTitles.refillPages.remove(key)
                         }
                         failedCatalogKeys.remove(key)
@@ -622,8 +628,9 @@ internal fun HomeViewModel.loadMoreCatalogItemsPipeline(catalogId: String, addon
         ).flowOn(serverArtworkContext()).collect { result ->
             when (result) {
                 is NetworkResult.Success -> {
+                    val incoming = if (isRatingLimited()) ratedItemsOnly(result.data.apiType, result.data.items) else result.data.items
                     updateCatalogRow(key) { latestRow ->
-                        val mergedRow = latestRow.mergeCatalogPage(result.data)
+                        val mergedRow = latestRow.mergeCatalogPage(result.data, incoming)
                         mergedRow
                     }
                     _loadingCatalogs.update { it - key }

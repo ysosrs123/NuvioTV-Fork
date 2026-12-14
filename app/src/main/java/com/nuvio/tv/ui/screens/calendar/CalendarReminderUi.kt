@@ -71,6 +71,10 @@ import com.nuvio.tv.ui.v2.components.nuvioV2Focus
 import com.nuvio.tv.ui.v2.quality.LocalGlassTokens
 import com.nuvio.tv.ui.v2.quality.LocalVisualQuality
 import com.nuvio.tv.ui.v2.quality.VisualQualityTier
+import com.nuvio.tv.ui.v2.components.arcControlDrawn
+import com.nuvio.tv.ui.v2.components.arcControlOwn
+import com.nuvio.tv.ui.v2.components.arcDrawsControl
+import com.nuvio.tv.ui.v2.components.arcOriginalFocusContent
 import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.Job
@@ -185,7 +189,7 @@ private fun CalendarCornerCard(message: CalendarCornerMessage) {
             .widthIn(max = 420.dp)
             .then(
                 if (v2) Modifier.nuvioGlass(GlassRole.HUD, shape = shape, neutralBackdrop = solid)
-                else Modifier.clip(shape).background(NuvioTheme.colors.BackgroundElevated)
+                else Modifier.clip(shape).background(com.nuvio.tv.ui.v2.components.arcSurfaceColor(NuvioTheme.colors.BackgroundElevated))
             )
             .padding(NuvioTheme.spacing.md),
         horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md),
@@ -343,6 +347,7 @@ private fun CalendarReminderRow(
 ) {
     val v2 = LocalV2Appearance.current != null
     val shape = RoundedCornerShape(if (v2) NuvioTheme.radii.md else NuvioTheme.radii.sm)
+    val drawn = arcDrawsControl()
     var focused by remember { mutableStateOf(false) }
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -356,15 +361,16 @@ private fun CalendarReminderRow(
                 .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
                 .onFocusChanged { focused = it.isFocused }
                 .nuvioV2Focus(focused, shape, stationary = true)
-                .then(if (v2 && focused) Modifier.nuvioGlass(GlassRole.CONTROL, focused = true, shape = shape) else Modifier),
+                .then(if (v2 && focused) Modifier.nuvioGlass(GlassRole.CONTROL, focused = true, shape = shape) else Modifier)
+                .then(if (!v2 && drawn && focused) Modifier.arcControlDrawn(true, shape, NuvioTheme.colors.FocusBackground) else Modifier),
             shape = CardDefaults.shape(shape),
             colors = CardDefaults.colors(
                 containerColor = Color.Transparent,
-                focusedContainerColor = if (v2) Color.Transparent else NuvioTheme.colors.FocusBackground
+                focusedContainerColor = arcControlOwn(NuvioTheme.colors.FocusBackground)
             ),
             border = CardDefaults.border(
                 border = Border.None,
-                focusedBorder = if (v2) Border.None else Border(NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs), shape = shape)
+                focusedBorder = if (drawn) Border.None else Border(NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs), shape = shape)
             ),
             scale = CardDefaults.scale(focusedScale = 1f)
         ) {
@@ -379,14 +385,14 @@ private fun CalendarReminderRow(
                         text = reminder.title.name ?: stringResource(R.string.calendar_unknown_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
-                        color = NuvioTheme.colors.TextPrimary,
+                        color = arcOriginalFocusContent(focused, NuvioTheme.colors.TextPrimary),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         text = stringResource(R.string.calendar_line_join, calendarReminderLine(reminder), aired),
                         style = MaterialTheme.typography.bodySmall,
-                        color = NuvioTheme.colors.TextSecondary,
+                        color = arcOriginalFocusContent(focused, NuvioTheme.colors.TextSecondary),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )

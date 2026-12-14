@@ -12,6 +12,8 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
@@ -30,6 +32,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import com.nuvio.tv.R
+import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.theme.accentBrush
 import kotlinx.coroutines.flow.collectLatest
@@ -42,6 +45,18 @@ private const val WATCHED_SATURATION = 0.4f
 private const val WATCHED_OPACITY = 0.8f
 
 /** 1 while a watched poster is dimmed, 0 while it is shown normally (focused, or dimming off). */
+/**
+ * Whether [item] is watched. The caller is recomposed only when this poster's answer changes, not each time the
+ * watched list is refreshed, so a sync does not rebuild every poster on screen.
+ */
+@Composable
+fun rememberPosterWatched(item: MetaPreview?, isWatched: (MetaPreview) -> Boolean): Boolean {
+    if (item == null) return false
+    val latest = rememberUpdatedState(isWatched)
+    val watched by remember(item) { derivedStateOf { latest.value(item) } }
+    return watched
+}
+
 @Composable
 fun watchedPosterDim(isWatched: Boolean, focused: Boolean): State<Float> {
     // Posters that are never dimmed get no animation of their own: rows create them by the dozen while scrolling.

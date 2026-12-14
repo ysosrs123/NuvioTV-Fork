@@ -72,6 +72,9 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.exp
 import com.nuvio.tv.ui.screens.ambient.AmbientDialogEffect
+import com.nuvio.tv.ui.v2.components.arcControlFocusContent
+import com.nuvio.tv.ui.v2.components.arcControlFocusFill
+import com.nuvio.tv.ui.v2.components.arcPage
 
 @Composable
 fun SynopsisDescription(
@@ -134,12 +137,8 @@ fun SynopsisDescription(
                             if (it.isFocused) onFocused()
                         }
                         .background(
-                            color = if (isFocused) {
-                                Color.White.copy(alpha = 0.10f)
-                            } else {
-                                Color.Transparent
-                            },
-                            shape = RoundedCornerShape(8.dp)
+                            color = if (isFocused) arcControlFocusFill(Color.White.copy(alpha = 0.10f)) else Color.Transparent,
+                            shape = RoundedCornerShape(NuvioTheme.radii.sm)
                         )
                         .then(
                             if (upFocusRequester != null || downFocusRequester != null) {
@@ -166,7 +165,7 @@ fun SynopsisDescription(
             Text(
                 text = description,
                 style = textStyle,
-                color = NuvioTheme.colors.TextPrimary,
+                color = if (isFocused) arcControlFocusContent(NuvioTheme.colors.TextPrimary) else NuvioTheme.colors.TextPrimary,
                 maxLines = maxLines,
                 overflow = TextOverflow.Ellipsis
             )
@@ -175,7 +174,7 @@ fun SynopsisDescription(
                     text = stringResource(R.string.hero_synopsis_read_more),
                     style = MaterialTheme.typography.labelMedium,
                     color = if (isFocused) {
-                        NuvioTheme.colors.TextPrimary
+                        arcControlFocusContent(NuvioTheme.colors.TextPrimary)
                     } else {
                         NuvioTheme.extendedColors.textSecondary
                     },
@@ -245,7 +244,7 @@ fun SynopsisOverlay(
                 .then(if (LocalV2Appearance.current != null) {
                     Modifier.nuvioGlass(GlassRole.MODAL)
                 } else {
-                    Modifier.background(Brush.linearGradient(listOf(Color(0xFF070707), Color(0xFF101010), Color(0xFF151515))))
+                    Modifier.arcPage(Brush.linearGradient(listOf(Color(0xFF070707), Color(0xFF101010), Color(0xFF151515))))
                 })
                 .padding(horizontal = NuvioTheme.spacing.xxxl, vertical = NuvioTheme.spacing.xl)
         ) {

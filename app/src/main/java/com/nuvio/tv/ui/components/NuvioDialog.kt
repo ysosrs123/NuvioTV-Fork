@@ -45,6 +45,8 @@ import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.ui.screens.ambient.AmbientDialogEffect
+import com.nuvio.tv.ui.v2.components.arcSurface
+import com.nuvio.tv.ui.v2.components.SurfaceKind
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
@@ -78,21 +80,6 @@ fun NuvioDialog(
     } else resources.displayMetrics.heightPixels
     val maxDialogHeight = (with(dialogDensity) { dialogWindowHeightPx.toDp() } - NuvioTheme.spacing.xxxl).coerceAtLeast(320.dp)
     val containerShape = RoundedCornerShape(containerCornerRadius)
-    val solid = solidWithoutBlur && !com.nuvio.tv.ui.v2.quality.LocalGlassTokens.current.liveBlur
-    val originalObsidian = com.nuvio.tv.ui.v2.components.ObsidianGlass.originalObsidian()
-    val backgroundModifier = if (v2) {
-        Modifier.nuvioGlass(GlassRole.MODAL, shape = containerShape, neutralBackdrop = solid)
-    } else if (containerBrush == null && originalObsidian) {
-        with(com.nuvio.tv.ui.v2.components.ObsidianGlass) {
-            Modifier.obsidianPane(containerShape, smoked = !originalPaneMoves(
-                inPlayer(), com.nuvio.tv.ui.v2.appearance.LocalResolvedAppearance.current?.playbackActive == true
-            ))
-        }
-    } else if (containerBrush == null) {
-        Modifier.background(Color.Black.copy(alpha = 0.85f), containerShape)
-    } else {
-        Modifier.background(containerBrush, containerShape)
-    }
 
     val pageCover = com.nuvio.tv.ui.v2.components.LocalPopupGlassBackdrop.current
     DisposableEffect(pageCover) {
@@ -113,6 +100,15 @@ fun NuvioDialog(
                 (com.nuvio.tv.ui.v2.components.LocalPopupGlassBackdrop.current?.state
                     ?: com.nuvio.tv.ui.v2.components.LocalGlassBackdrop.current)
         ) {
+            // Built in the dialog's own window, so the glass knows it sits above the page and may take the lens.
+            val solid = solidWithoutBlur && !com.nuvio.tv.ui.v2.quality.LocalGlassTokens.current.liveBlur
+            val backgroundModifier = if (v2) {
+                Modifier.nuvioGlass(GlassRole.MODAL, shape = containerShape, neutralBackdrop = solid)
+            } else if (containerBrush == null) {
+                Modifier.arcSurface(SurfaceKind.POPUP, containerShape, Color.Black.copy(alpha = 0.85f))
+            } else {
+                Modifier.background(containerBrush, containerShape)
+            }
             Box(
                 modifier = Modifier
                     .width(width)

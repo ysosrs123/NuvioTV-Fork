@@ -112,16 +112,22 @@ internal fun RatingActionButton(
             .semantics {
                 role = Role.Button
                 contentDescription = description
-            },
+            }
+            .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalButtonRing(shape) }),
         shape = ClickableSurfaceDefaults.shape(shape = shape),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = NuvioTheme.colors.BackgroundCard,
-            focusedContainerColor = NuvioTheme.colors.Secondary,
+            containerColor = com.nuvio.tv.ui.v2.components.arcSurfaceColor(NuvioTheme.colors.BackgroundCard),
+            focusedContainerColor = com.nuvio.tv.ui.v2.components.arcControlFocusFill(NuvioTheme.colors.Secondary),
             contentColor = NuvioTheme.colors.TextPrimary,
-            focusedContentColor = NuvioTheme.colors.OnSecondary
+            focusedContentColor = com.nuvio.tv.ui.v2.components.arcControlFocusContent(NuvioTheme.colors.OnSecondary)
         ),
         border = ClickableSurfaceDefaults.border(
-            focusedBorder = Border(
+            border = if (com.nuvio.tv.ui.v2.components.arcLook() == com.nuvio.tv.ui.v2.components.ArcLook.PURE_BLACK) {
+                Border(androidx.compose.foundation.BorderStroke(1.dp, com.nuvio.tv.ui.v2.components.arcControlLine(androidx.compose.ui.graphics.Color.Transparent)), shape = shape)
+            } else Border.None,
+            focusedBorder = if (com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing() ||
+                com.nuvio.tv.ui.v2.components.arcShowsPill(true)) Border.None
+            else Border(
                 border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
                 shape = shape
             )

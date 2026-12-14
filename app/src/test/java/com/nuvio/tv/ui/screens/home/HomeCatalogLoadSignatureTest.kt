@@ -60,4 +60,12 @@ class HomeCatalogLoadSignatureTest {
         assertNotEquals(signature, homeCatalogLoadSignature(base, setOf("x", "y")))
         assertNotEquals(signature, homeCatalogLoadSignature(base, emptySet()))
     }
+
+    @Test
+    fun `setting or lifting a rating limit changes it`() {
+        val base = listOf(addon("one", listOf(catalog("a"))))
+        val open = homeCatalogLoadSignature(base, emptySet())
+        assertEquals(open, homeCatalogLoadSignature(base, emptySet(), ratingLimited = false))
+        assertNotEquals(open, homeCatalogLoadSignature(base, emptySet(), ratingLimited = true))
+    }
 }

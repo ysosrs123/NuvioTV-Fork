@@ -46,6 +46,8 @@ import com.nuvio.tv.ui.util.contentLayoutDirection
 import com.nuvio.tv.ui.util.contentTextDirection
 import kotlinx.coroutines.launch
 import com.nuvio.tv.ui.screens.ambient.AmbientDialogEffect
+import com.nuvio.tv.ui.v2.components.arcSurface
+import com.nuvio.tv.ui.v2.components.SurfaceKind
 
 @Composable
 fun P2pConsentDialog(
@@ -69,7 +71,7 @@ fun P2pConsentDialog(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(NuvioTheme.radii.xxl))
-                    .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.panelOr(RoundedCornerShape(NuvioTheme.radii.xxl)) { background(Color.Black.copy(alpha = 0.85f)) } })
+                    .then(Modifier.arcSurface(SurfaceKind.POPUP, RoundedCornerShape(NuvioTheme.radii.xxl), Color.Black.copy(alpha = 0.85f)))
             ) {
                 Column(
                     modifier = Modifier

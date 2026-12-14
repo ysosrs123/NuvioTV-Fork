@@ -16,6 +16,12 @@ class UniqueRowKeysTest {
     }
 
     @Test
+    fun `a suffix never lands on a row that already has that key`() {
+        val rows = listOf(row("a", 0), row("a", 1), row("a#1", 2))
+        assertEquals(listOf("a", "a#2", "a#1"), withUniqueRowKeys(rows).map { it.key })
+    }
+
+    @Test
     fun `cards that share a key in a row are told apart`() {
         val rows = listOf(rowOf("r", 0, "x", "y", "x", "x#1"))
         assertEquals(listOf("x", "y", "x#2", "x#1"), withUniqueRowKeys(rows).single().items.list.map { it.key })

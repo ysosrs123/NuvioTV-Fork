@@ -1,5 +1,9 @@
 package com.nuvio.tv.ui.components
 
+import com.nuvio.tv.ui.v2.components.arcDrawsControl
+import com.nuvio.tv.ui.v2.components.arcControlOwn
+import com.nuvio.tv.ui.v2.components.arcControlOrOwn
+import com.nuvio.tv.ui.v2.components.arcControlFocusContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,6 +43,8 @@ import com.nuvio.tv.R
 import com.nuvio.tv.core.assessment.HeavySetup
 import com.nuvio.tv.ui.screens.ambient.AmbientDialogEffect
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.v2.components.arcSurface
+import com.nuvio.tv.ui.v2.components.SurfaceKind
 
 @Composable
 fun HeavySetupNoticeDialog(
@@ -70,7 +76,7 @@ fun HeavySetupNoticeDialog(
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(NuvioTheme.radii.xl))
-                .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.panelOr(RoundedCornerShape(NuvioTheme.radii.xl)) { background(NuvioTheme.colors.BackgroundCard) } })
+                .then(Modifier.arcSurface(SurfaceKind.POPUP, RoundedCornerShape(NuvioTheme.radii.xl), NuvioTheme.colors.BackgroundCard))
         ) {
             Column(
                 modifier = Modifier
@@ -141,26 +147,34 @@ fun HeavySetupNoticeDialog(
 @Composable
 private fun NoticeButton(label: String, primary: Boolean, onClick: () -> Unit, modifier: Modifier) {
     var focused by remember { mutableStateOf(false) }
+    val drawn = arcDrawsControl()
+    val shape = RoundedCornerShape(NuvioTheme.radii.md)
+    val focusedText = if (drawn) arcControlFocusContent(NuvioTheme.colors.TextPrimary)
+        else if (primary) NuvioTheme.colors.OnSecondary else NuvioTheme.colors.TextPrimary
     Card(
         onClick = onClick,
-        modifier = modifier.onFocusChanged { focused = it.isFocused },
+        modifier = modifier
+            .onFocusChanged { focused = it.isFocused }
+            .arcControlOrOwn(focused, shape, NuvioTheme.colors.BackgroundElevated) { this },
         colors = CardDefaults.colors(
-            containerColor = NuvioTheme.colors.BackgroundElevated,
-            focusedContainerColor = if (primary) NuvioTheme.colors.Secondary else NuvioTheme.colors.BackgroundElevated
-        ),
-        border = CardDefaults.border(
-            focusedBorder = Border(
-                border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                shape = RoundedCornerShape(NuvioTheme.radii.md)
+            containerColor = arcControlOwn(NuvioTheme.colors.BackgroundElevated),
+            focusedContainerColor = arcControlOwn(
+                if (primary) NuvioTheme.colors.Secondary else NuvioTheme.colors.BackgroundElevated
             )
         ),
-        shape = CardDefaults.shape(shape = RoundedCornerShape(NuvioTheme.radii.md)),
-        scale = CardDefaults.scale(focusedScale = 1.05f)
+        border = CardDefaults.border(
+            focusedBorder = if (drawn) Border.None else Border(
+                border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
+                shape = shape
+            )
+        ),
+        shape = CardDefaults.shape(shape = shape),
+        scale = CardDefaults.scale(focusedScale = if (drawn) 1f else 1.05f)
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.titleMedium,
-            color = if (primary && focused) NuvioTheme.colors.OnSecondary else NuvioTheme.colors.TextPrimary,
+            color = if (focused) focusedText else NuvioTheme.colors.TextPrimary,
             modifier = Modifier
                 .padding(horizontal = NuvioTheme.spacing.lg, vertical = 14.dp)
                 .fillMaxWidth(),

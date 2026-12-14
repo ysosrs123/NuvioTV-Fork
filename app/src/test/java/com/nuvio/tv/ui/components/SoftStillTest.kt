@@ -19,11 +19,54 @@ class SoftStillTest {
 
     @Test
     fun `the copy is small and keeps the picture's shape`() {
-        assertEquals(IntSize(240, 135), SoftStill.targetSize(1920, 1080))
-        assertEquals(IntSize(240, 135), SoftStill.targetSize(3840, 2160))
-        assertEquals(IntSize(240, 104), SoftStill.targetSize(1140, 495))
+        assertEquals(IntSize(480, 270), SoftStill.targetSize(1920, 1080))
+        assertEquals(IntSize(480, 270), SoftStill.targetSize(3840, 2160))
+        assertEquals(IntSize(480, 208), SoftStill.targetSize(1140, 495))
         assertEquals(IntSize(200, 100), SoftStill.targetSize(200, 100))
         assertEquals(1, SoftStill.targetSize(10000, 1).height)
+    }
+
+    @Test
+    fun `the lens face is 720 px across and the soft still 480, whatever the interface size`() {
+        assertEquals(720, SoftStill.FACE_WIDTH)
+        assertEquals(IntSize(720, 405), SoftStill.targetSize(3840, 2160, SoftStill.FACE_WIDTH))
+        assertEquals(IntSize(720, 405), SoftStill.targetSize(1920, 1080, SoftStill.FACE_WIDTH))
+        assertEquals(IntSize(480, 270), SoftStill.softSize(720, 405))
+        assertEquals(IntSize(300, 200), SoftStill.softSize(300, 200))
+    }
+
+    @Test
+    fun `the face waits for the pop-up to settle`() {
+        assertTrue(SoftStill.FACE_SETTLE_FRAMES in 2..3)
+        assertEquals(44f, SoftStill.liveBlurRadius(1920f), .01f)
+        assertEquals(88f, SoftStill.liveBlurRadius(3840f), .01f)
+    }
+
+    @Test
+    fun `the face is asked for only while a lens wants it`() {
+        val sink = PageStillSink()
+        assertEquals(0, sink.faceWanted)
+        sink.wantFace()
+        sink.wantFace()
+        sink.unwantFace()
+        assertEquals(1, sink.faceWanted)
+        sink.unwantFace()
+        sink.unwantFace()
+        assertEquals(0, sink.faceWanted)
+    }
+
+    @Test
+    fun `shrinking averages every pixel once`() {
+        val white = 0xFFFFFFFF.toInt()
+        val black = 0xFF000000.toInt()
+        val src = intArrayOf(white, black, white, black, white, black, white, black)
+        val out = SoftStill.downscale(src, 4, 2, 2, 1)
+        assertEquals(2, out.size)
+        assertEquals(0xFF, out[0] ushr 24)
+        assertEquals(0x7F, (out[0] shr 16) and 0xFF)
+        assertEquals(out[0], out[1])
+        val grey = 0xFF808080.toInt()
+        assertArrayEquals(IntArray(4) { grey }, SoftStill.downscale(IntArray(36) { grey }, 6, 6, 2, 2))
     }
 
     @Test

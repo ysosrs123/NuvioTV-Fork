@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.collection
 
+import com.nuvio.tv.ui.v2.components.ArcOwnCard
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -1036,27 +1037,25 @@ fun TmdbChoiceButton(
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 fun TmdbPickerCard(title: String, subtitle: String, onClick: () -> Unit) {
-    Card(
+    ArcOwnCard(
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
             .blockHorizontalFocus(),
-        colors = CardDefaults.colors(
-            containerColor = NuvioTheme.colors.BackgroundCard,
-            focusedContainerColor = NuvioTheme.colors.FocusBackground
-        ),
+        rest = NuvioTheme.colors.BackgroundCard,
+        focusedRest = NuvioTheme.colors.FocusBackground,
         border = CardDefaults.border(
             focusedBorder = Border(
                 border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
                 shape = RoundedCornerShape(NuvioTheme.radii.md)
             )
         ),
-        shape = CardDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md)),
-        scale = CardDefaults.scale(focusedScale = 1f)
-    ) {
+        shape = RoundedCornerShape(NuvioTheme.radii.md),
+        scale = 1f
+    ) { focusedInk ->
         Column(modifier = Modifier.padding(NuvioTheme.spacing.lg), verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)) {
-            Text(title, style = MaterialTheme.typography.titleSmall, color = NuvioTheme.colors.TextPrimary)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = NuvioTheme.colors.TextTertiary)
+            Text(title, style = MaterialTheme.typography.titleSmall, color = focusedInk ?: NuvioTheme.colors.TextPrimary)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = focusedInk ?: NuvioTheme.colors.TextTertiary)
         }
     }
 }

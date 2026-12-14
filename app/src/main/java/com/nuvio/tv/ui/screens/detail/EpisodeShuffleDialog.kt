@@ -15,7 +15,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Button
-import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.Text
 import com.nuvio.tv.R
 import com.nuvio.tv.domain.model.EpisodeShuffleSettings
@@ -25,6 +24,7 @@ import com.nuvio.tv.domain.model.Video
 import com.nuvio.tv.domain.model.WatchProgress
 import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.v2.components.ArcOwnButton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -112,18 +112,16 @@ internal fun EpisodeShuffleDialog(
             }
             else -> {
                 for (include in listOf(false, true)) {
-                    Button(
+                    ArcOwnButton(
                         onClick = {
                             includeWatched = include
                             selectedEpisode = readyPicker.pick(include)
                         },
+                        rest = NuvioTheme.colors.BackgroundCard,
+                        ink = NuvioTheme.colors.TextPrimary,
                         enabled = include || unwatchedCount > 0,
                         modifier = Modifier.fillMaxWidth()
-                            .then(if (include == focusAll) Modifier.focusRequester(focusRequester) else Modifier),
-                        colors = ButtonDefaults.colors(
-                            containerColor = NuvioTheme.colors.BackgroundCard,
-                            contentColor = NuvioTheme.colors.TextPrimary
-                        )
+                            .then(if (include == focusAll) Modifier.focusRequester(focusRequester) else Modifier)
                     ) {
                         Text(stringResource(if (include) R.string.random_episode_include_watched else R.string.random_episode_unwatched))
                     }

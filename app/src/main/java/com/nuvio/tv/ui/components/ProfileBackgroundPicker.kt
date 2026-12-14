@@ -52,6 +52,7 @@ import coil3.request.crossfade
 import com.nuvio.tv.R
 import com.nuvio.tv.data.remote.supabase.ProfileBackgroundCatalogItem
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.v2.components.nuvioV2Focus
 
 @Composable
 fun ProfileBackgroundPicker(
@@ -138,11 +139,13 @@ private fun ProfileBackgroundItem(
         label = "profileBackgroundBorder"
     )
     val labelColor by animateColorAsState(
-        targetValue = if (isSelected || isFocused) Color.White else NuvioTheme.colors.TextSecondary,
+        targetValue = if (isSelected || isFocused) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.TextSecondary,
         animationSpec = tween(120),
         label = "profileBackgroundLabel"
     )
     val shape = RoundedCornerShape(12.dp)
+    val v2 = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null
+    val cutRing = com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()
 
     Column(
         modifier = Modifier
@@ -168,16 +171,19 @@ private fun ProfileBackgroundItem(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(86.dp)
+                .then(if (v2) Modifier.nuvioV2Focus(isFocused, shape, stationary = true) else Modifier)
                 .clip(shape)
-                .background(NuvioTheme.colors.BackgroundCard)
+                .background(com.nuvio.tv.ui.v2.components.arcSurfaceColor(NuvioTheme.colors.BackgroundCard))
                 .border(
-                    border = if (isSelected || isFocused) {
-                        NuvioTheme.focusRing.border(borderWidth)
-                    } else {
-                        BorderStroke(borderWidth, NuvioTheme.colors.Border)
+                    border = when {
+                        (v2 || cutRing) && isSelected -> BorderStroke(borderWidth, NuvioTheme.colors.Secondary)
+                        v2 || cutRing -> BorderStroke(1.dp, NuvioTheme.colors.Border)
+                        isSelected || isFocused -> NuvioTheme.focusRing.border(borderWidth)
+                        else -> BorderStroke(borderWidth, NuvioTheme.colors.Border)
                     },
                     shape = shape
                 )
+                .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalCutRing(shape, { isFocused }, cutRing) })
         ) {
             content()
         }

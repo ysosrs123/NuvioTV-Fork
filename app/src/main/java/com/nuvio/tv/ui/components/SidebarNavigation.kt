@@ -77,7 +77,7 @@ fun SidebarNavigation(
             .width(sidebarWidth)
             .fillMaxHeight()
             .graphicsLayer { alpha = sidebarAlpha }
-            .background(Color(0xF0181820))
+            .background(com.nuvio.tv.ui.v2.components.arcSurfaceColor(Color(0xF0181820)))
             .padding(vertical = NuvioTheme.spacing.xl, horizontal = NuvioTheme.spacing.lg)
             .onFocusChanged { state ->
                 onFocusChange(state.hasFocus)

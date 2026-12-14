@@ -15,7 +15,11 @@ import com.nuvio.tv.data.local.WatchProgressSource
 import com.nuvio.tv.data.local.WatchedItemsPreferences
 import com.nuvio.tv.data.mdblist.MdbListSyncRepository
 import com.nuvio.tv.data.repository.TraktLibraryService
-import com.nuvio.tv.data.repository.TraktProgressService
+import com.nuvio.tv.data.trakt.TraktSnapshotProjection
+import com.nuvio.tv.data.trakt.TraktSyncRepository
+import com.nuvio.tv.data.trakt.TraktSyncSnapshot
+import com.nuvio.tv.data.trakt.TraktSyncState
+import kotlinx.coroutines.flow.MutableStateFlow
 import com.nuvio.tv.data.simkl.SimklListStatus
 import com.nuvio.tv.data.simkl.SimklSyncRepository
 import com.nuvio.tv.domain.model.LibraryEntry
@@ -103,7 +107,7 @@ class CalendarSourcePlanTest {
         librarySource: LibrarySourceMode,
         progressSource: WatchProgressSource,
         traktLibrary: TraktLibraryService = mockk(),
-        traktProgress: TraktProgressService = mockk()
+        traktProgress: TraktSyncRepository = mockk()
     ): CalendarFollowedSourceReader {
         val tracking = mockk<TrackingProviderRegistry> {
             every { isAuthenticated(any()) } returns false
@@ -132,7 +136,7 @@ class CalendarSourcePlanTest {
 
     @Test fun withTheNuvioLibraryASignedInTraktIsNotRead() = runBlocking {
         val traktLibrary = mockk<TraktLibraryService>()
-        val traktProgress = mockk<TraktProgressService>()
+        val traktProgress = mockk<TraktSyncRepository>()
         val snapshot = reader(LibrarySourceMode.LOCAL, WatchProgressSource.NUVIO_SYNC, traktLibrary, traktProgress).read(1)
 
         assertEquals(emptyMap<String, String>(), snapshot.notReady)
@@ -140,7 +144,7 @@ class CalendarSourcePlanTest {
         assertFalse(snapshot.traktFollowed)
         assertTrue(snapshot.traktWatchedLoaded)
         verify(exactly = 0) { traktLibrary.currentItemsOrNull() }
-        verify(exactly = 0) { traktProgress.currentWatchedShowSeeds() }
+        verify(exactly = 0) { traktProgress.state }
     }
 
     @Test fun withTraktAsLibrarySourceTheNuvioLibraryIsStillRead() = runBlocking {
@@ -159,10 +163,9 @@ class CalendarSourcePlanTest {
 
     @Test fun withTheSwitchOnEverySignedInServiceIsReadAsBefore() = runBlocking {
         val traktLibrary = mockk<TraktLibraryService> { every { currentItemsOrNull() } returns emptyList() }
-        val traktProgress = mockk<TraktProgressService> {
-            every { currentWatchedShowSeeds() } returns emptyList()
-            every { currentDroppedShowIds() } returns emptySet()
-            every { getWatchedShowEpisodes() } returns emptyMap()
+        val traktProgress = mockk<TraktSyncRepository> {
+            every { state } returns MutableStateFlow(TraktSyncState(snapshot = TraktSyncSnapshot(isInitialized = true), hasLoaded = true))
+            every { projection } returns MutableStateFlow(TraktSnapshotProjection.Empty)
         }
         val snapshot = reader(LibrarySourceMode.TRAKT, WatchProgressSource.NUVIO_SYNC, traktLibrary, traktProgress)
             .read(1, followOtherServices = true)
@@ -170,6 +173,6 @@ class CalendarSourcePlanTest {
         assertEquals(emptyMap<String, String>(), snapshot.notReady)
         assertEquals(listOf(CalendarOrigin.LIBRARY), snapshot.candidates.map { it.origin })
         assertTrue(snapshot.traktFollowed)
-        verify(exactly = 1) { traktProgress.currentWatchedShowSeeds() }
+        verify(exactly = 1) { traktProgress.state }
     }
 }

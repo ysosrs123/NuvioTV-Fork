@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.launcher
 
+import com.nuvio.tv.ui.v2.components.arcSurfaceColor
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -172,8 +173,8 @@ private fun BannerCard(choice: AppIconChoice, onClick: () -> Unit, modifier: Mod
         onClick = onClick,
         modifier = modifier,
         colors = CardDefaults.colors(
-            containerColor = NuvioTheme.colors.BackgroundCard,
-            focusedContainerColor = NuvioTheme.colors.FocusBackground
+            containerColor = arcSurfaceColor(NuvioTheme.colors.BackgroundCard),
+            focusedContainerColor = arcSurfaceColor(NuvioTheme.colors.FocusBackground)
         ),
         border = CardDefaults.border(
             focusedBorder = Border(border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs), shape = shape)

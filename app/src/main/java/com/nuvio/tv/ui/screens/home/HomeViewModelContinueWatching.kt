@@ -323,6 +323,17 @@ private fun Flow<ContinueWatchingSettingsSnapshot>.holdWhilePlayerOpen(): Flow<C
 
 internal data class ContinueWatchingHomeOwner(val active: Boolean = true, val revision: Long = 0)
 
+private data class ContinueWatchingCycleInputs(
+    val snapshot: ContinueWatchingSettingsSnapshot,
+    val profileId: Int,
+    val refreshTrigger: Int,
+    val cacheCleared: Any?
+)
+
+/** Coming back to Home with the same progress, settings and profile as the last finished build: nothing to rebuild. */
+internal fun continueWatchingBuildUnchanged(inputs: Any, lastCompleted: Any?, rowShown: Boolean): Boolean =
+    rowShown && lastCompleted != null && inputs == lastCompleted
+
 @OptIn(kotlinx.coroutines.FlowPreview::class)
 internal fun HomeViewModel.loadContinueWatchingPipeline() {
     cwPipelineJob?.cancel()
@@ -380,6 +391,13 @@ internal fun HomeViewModel.loadContinueWatchingPipeline() {
                             rewatchRuns = rewatchRuns
                         )
                     }.debounce(CW_PROGRESS_DEBOUNCE_MS).holdWhilePlayerOpen().collectLatest { snapshot ->
+                        val cycleInputs = ContinueWatchingCycleInputs(
+                            snapshot, pipelineProfileId, cwPipelineRefreshTrigger.value, cwEnrichmentCache.cacheCleared.value
+                        )
+                        if (continueWatchingBuildUnchanged(cycleInputs, cwLastCompletedInputs, _uiState.value.continueWatchingItems.isNotEmpty())) {
+                            Log.d(HomeViewModel.TAG, "Continue watching unchanged since the last build, kept as it is")
+                            return@collectLatest
+                        }
                         cwLastCycleStartedAtMs = System.currentTimeMillis()
                         coroutineScope {
                             val debug = CwDebugSession()
@@ -1389,6 +1407,7 @@ internal fun HomeViewModel.loadContinueWatchingPipeline() {
                                 )
                                 debug.markPhase("completed")
                                 debug.logSummary()
+                                cwLastCompletedInputs = cycleInputs
                             } catch (cancelled: CancellationException) {
                                 debug.logSummary(cancelled = true)
                                 throw cancelled
@@ -2257,16 +2276,10 @@ private suspend fun HomeViewModel.enrichInProgressItem(
     )
 }
 
-internal suspend fun HomeViewModel.enrichPremiereNextUpItem(
-    item: ContinueWatchingItem.NextUp,
-    selectVideo: (CwMetaSummary) -> CwVideoSummary?
-): ContinueWatchingItem.NextUp = enrichNextUpItem(item, cwMetaCache, selectVideo = selectVideo)
-
 private suspend fun HomeViewModel.enrichNextUpItem(
     item: ContinueWatchingItem.NextUp,
     metaCache: MutableMap<String, CwMetaSummary?>,
-    debug: CwDebugSession? = null,
-    selectVideo: ((CwMetaSummary) -> CwVideoSummary?)? = null
+    debug: CwDebugSession? = null
 ): ContinueWatchingItem.NextUp = coroutineScope {
     val progressSeed = item.info.toProgressSeed()
     val shouldEnrichTmdb = currentTmdbSettings.enabled && currentTmdbSettings.enrichContinueWatching
@@ -2281,7 +2294,7 @@ private suspend fun HomeViewModel.enrichNextUpItem(
     } else null
 
     val meta = resolveMetaForProgress(progressSeed, metaCache, debug) ?: return@coroutineScope item
-    val video = selectVideo?.invoke(meta) ?: resolveNextUpVideoFromMeta(progressSeed, meta)
+    val video = resolveNextUpVideoFromMeta(progressSeed, meta)
 
     val tmdbData = if (shouldEnrichTmdb) {
         val earlyTmdbId = tmdbIdDeferred?.await()

@@ -106,6 +106,14 @@ import com.nuvio.tv.ui.v2.components.sidebarPageContent
 import com.nuvio.tv.ui.v2.quality.LocalVisualQuality
 import com.nuvio.tv.ui.v2.quality.VisualQualityTier
 import java.time.LocalDate
+import com.nuvio.tv.ui.v2.components.arcSurface
+import com.nuvio.tv.ui.v2.components.SurfaceKind
+import com.nuvio.tv.ui.v2.components.ObsidianGlass
+import com.nuvio.tv.ui.v2.components.arcControlDrawn
+import com.nuvio.tv.ui.v2.components.arcControlFocusContent
+import com.nuvio.tv.ui.v2.components.arcControlOwn
+import com.nuvio.tv.ui.v2.components.arcDrawsControl
+import com.nuvio.tv.ui.v2.components.arcOriginalFocusContent
 
 private const val KEY_REPEAT_THROTTLE_MS = 80L
 
@@ -176,7 +184,7 @@ fun CalendarScreen(
     }
 
     Box(Modifier.fillMaxSize().background(NuvioTheme.colors.Background)) {
-        if (v2 != null) V2Atmosphere(background = v2.settingsBackground)
+        if (v2 != null) V2Atmosphere(background = v2.settingsBackground, titlePage = true)
         if (v2 == null && viewMode == CalendarViewMode.WEEK && uiState.phase == CalendarPhase.READY) {
             CalendarPageBackdrop(backdrop)
         }
@@ -305,30 +313,38 @@ private fun CalendarHeader(
             CalendarViewMode.entries.forEach { mode ->
                 val selected = mode == viewMode
                 val pill = RoundedCornerShape(NuvioTheme.radii.full)
+                var focused by remember { mutableStateOf(false) }
+                // The chosen view keeps its accent fill; in Original the others take the look's body.
+                val drawn = !v2 && !selected && arcDrawsControl()
+                val cutRing = !v2 && ObsidianGlass.originalCutRing()
                 Button(
                     onClick = { onViewMode(mode) },
                     shape = ButtonDefaults.shape(if (v2) RoundedCornerShape(NuvioTheme.radii.md) else pill),
-                    scale = ButtonDefaults.scale(focusedScale = if (v2) 1f else 1.1f),
+                    scale = ButtonDefaults.scale(focusedScale = if (v2 || drawn) 1f else 1.1f),
                     modifier = Modifier
                         .nuvioControlSurface(RoundedCornerShape(NuvioTheme.radii.md))
-                        .then(if (selected) Modifier.focusRequester(modeFocusRequester) else Modifier),
+                        .then(if (selected) Modifier.focusRequester(modeFocusRequester) else Modifier)
+                        .onFocusChanged { focused = it.isFocused }
+                        .then(if (drawn) Modifier.arcControlDrawn(focused, pill, NuvioTheme.colors.BackgroundCard) else Modifier)
+                        .then(if (selected) with(ObsidianGlass) { Modifier.originalButtonRing(pill) } else Modifier),
                     colors = ButtonDefaults.colors(
                         containerColor = if (v2) {
                             if (selected) NuvioTheme.colors.Secondary.copy(alpha = .12f) else Color.Transparent
-                        } else if (selected) NuvioTheme.colors.Secondary else NuvioTheme.colors.BackgroundCard,
+                        } else if (selected) NuvioTheme.colors.Secondary else arcControlOwn(NuvioTheme.colors.BackgroundCard),
                         contentColor = if (!v2 && selected) NuvioTheme.colors.OnSecondary else NuvioTheme.colors.TextPrimary,
                         focusedContainerColor = when {
                             v2 -> Color.Transparent
                             selected -> NuvioTheme.colors.Secondary
-                            else -> NuvioTheme.colors.FocusBackground
+                            else -> arcControlOwn(NuvioTheme.colors.FocusBackground)
                         },
                         focusedContentColor = when {
                             v2 -> Color.White
                             selected -> NuvioTheme.colors.OnSecondary
+                            drawn -> arcControlFocusContent(NuvioTheme.colors.TextPrimary)
                             else -> NuvioTheme.colors.TextPrimary
                         }
                     ),
-                    border = if (v2) ButtonDefaults.border() else ButtonDefaults.border(
+                    border = if (v2) ButtonDefaults.border() else if (drawn || cutRing) ButtonDefaults.border(focusedBorder = Border.None) else ButtonDefaults.border(
                         focusedBorder = Border(NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs), shape = pill)
                     )
                 ) {
@@ -622,6 +638,7 @@ internal fun CalendarRowItem(
     val v2 = LocalV2Appearance.current != null
     val metrics = calendarMetrics()
     val shape = RoundedCornerShape(if (v2) NuvioTheme.radii.md else NuvioTheme.radii.sm)
+    val drawn = arcDrawsControl()
     var focused by remember { mutableStateOf(false) }
     var bellFocused by remember { mutableStateOf(false) }
     val press = remember { CalendarPress() }
@@ -647,17 +664,18 @@ internal fun CalendarRowItem(
                 }
                 .calendarOptionsKeys(press) { onOptions(row) }
                 .nuvioV2Focus(focused, shape, stationary = true)
-                .then(if (v2 && focused) Modifier.nuvioGlass(GlassRole.CONTROL, focused = true, shape = shape) else Modifier),
+                .then(if (v2 && focused) Modifier.nuvioGlass(GlassRole.CONTROL, focused = true, shape = shape) else Modifier)
+                .then(if (!v2 && drawn && focused) Modifier.arcControlDrawn(true, shape, NuvioTheme.colors.FocusBackground) else Modifier),
             shape = CardDefaults.shape(shape),
             colors = CardDefaults.colors(
                 containerColor = Color.Transparent,
-                focusedContainerColor = if (v2) Color.Transparent else NuvioTheme.colors.FocusBackground
+                focusedContainerColor = arcControlOwn(NuvioTheme.colors.FocusBackground)
             ),
             border = CardDefaults.border(
                 border = Border.None,
-                focusedBorder = if (v2) Border.None else Border(NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs), shape = shape)
+                focusedBorder = if (drawn) Border.None else Border(NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs), shape = shape)
             ),
-            scale = CardDefaults.scale(focusedScale = if (v2 || performance) 1f else 1.02f)
+            scale = CardDefaults.scale(focusedScale = if (drawn || performance) 1f else 1.02f)
         ) {
             Row(
                 modifier = Modifier
@@ -680,7 +698,7 @@ internal fun CalendarRowItem(
                         text = row.name ?: stringResource(R.string.calendar_unknown_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
-                        color = NuvioTheme.colors.TextPrimary,
+                        color = arcOriginalFocusContent(focused, NuvioTheme.colors.TextPrimary),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -694,7 +712,7 @@ internal fun CalendarRowItem(
                             Text(
                                 text = line,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = NuvioTheme.colors.TextSecondary,
+                                color = arcOriginalFocusContent(focused, NuvioTheme.colors.TextSecondary),
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -703,7 +721,7 @@ internal fun CalendarRowItem(
                             Text(
                                 text = label,
                                 style = MaterialTheme.typography.labelMedium,
-                                color = NuvioTheme.colors.Secondary,
+                                color = arcOriginalFocusContent(focused, NuvioTheme.colors.Secondary),
                                 maxLines = 1
                             )
                         }
@@ -714,13 +732,13 @@ internal fun CalendarRowItem(
                             text = timePrimary,
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = if (quiet) FontWeight.Normal else FontWeight.SemiBold,
-                            color = if (quiet) NuvioTheme.colors.TextTertiary else NuvioTheme.colors.TextPrimary,
+                            color = arcOriginalFocusContent(focused, if (quiet) NuvioTheme.colors.TextTertiary else NuvioTheme.colors.TextPrimary),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
-                if (!compact) CalendarTimeColumn(timePrimary, timeSecondary, quietTime, metrics.timeColumn)
+                if (!compact) CalendarTimeColumn(timePrimary, timeSecondary, quietTime, metrics.timeColumn, focused)
             }
         }
         Box(
@@ -759,14 +777,14 @@ internal fun calendarTimeTexts(row: CalendarRow, formats: CalendarFormats, showD
 }
 
 @Composable
-private fun CalendarTimeColumn(primary: String?, secondary: String?, quiet: Boolean, width: Dp) {
+private fun CalendarTimeColumn(primary: String?, secondary: String?, quiet: Boolean, width: Dp, focused: Boolean) {
     Column(Modifier.width(width).padding(start = NuvioTheme.spacing.sm), horizontalAlignment = Alignment.End) {
         primary?.let {
             Text(
                 text = it,
                 style = if (quiet) MaterialTheme.typography.bodySmall else MaterialTheme.typography.titleSmall,
                 fontWeight = if (quiet) FontWeight.Normal else FontWeight.SemiBold,
-                color = if (quiet) NuvioTheme.colors.TextTertiary else NuvioTheme.colors.TextPrimary,
+                color = arcOriginalFocusContent(focused, if (quiet) NuvioTheme.colors.TextTertiary else NuvioTheme.colors.TextPrimary),
                 textAlign = TextAlign.End,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
@@ -776,7 +794,7 @@ private fun CalendarTimeColumn(primary: String?, secondary: String?, quiet: Bool
             Text(
                 text = it,
                 style = MaterialTheme.typography.bodySmall,
-                color = NuvioTheme.colors.TextSecondary,
+                color = arcOriginalFocusContent(focused, NuvioTheme.colors.TextSecondary),
                 textAlign = TextAlign.End,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
@@ -796,6 +814,7 @@ private fun CalendarStatus(row: CalendarRow, size: Dp, showBellOff: Boolean, onB
     when (row.status) {
         CalendarRowStatus.BELL_ON, CalendarRowStatus.BELL_OFF -> {
             var focused by remember { mutableStateOf(false) }
+            val drawn = arcDrawsControl()
             val on = row.status == CalendarRowStatus.BELL_ON
             Card(
                 onClick = { onBell(row) },
@@ -803,15 +822,16 @@ private fun CalendarStatus(row: CalendarRow, size: Dp, showBellOff: Boolean, onB
                     .size(size)
                     .onFocusChanged { focused = it.isFocused }
                     .nuvioV2Focus(focused, CircleShape, stationary = true)
-                    .then(if (v2 && focused) Modifier.nuvioGlass(GlassRole.CONTROL, focused = true, shape = CircleShape) else Modifier),
+                    .then(if (v2 && focused) Modifier.nuvioGlass(GlassRole.CONTROL, focused = true, shape = CircleShape) else Modifier)
+                    .then(if (!v2 && drawn && focused) Modifier.arcControlDrawn(true, CircleShape, NuvioTheme.colors.FocusBackground) else Modifier),
                 shape = CardDefaults.shape(CircleShape),
                 colors = CardDefaults.colors(
                     containerColor = Color.Transparent,
-                    focusedContainerColor = if (v2) Color.Transparent else NuvioTheme.colors.FocusBackground
+                    focusedContainerColor = arcControlOwn(NuvioTheme.colors.FocusBackground)
                 ),
                 border = CardDefaults.border(
                     border = Border.None,
-                    focusedBorder = if (v2) Border.None else Border(NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs), shape = CircleShape)
+                    focusedBorder = if (drawn) Border.None else Border(NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs), shape = CircleShape)
                 ),
                 scale = CardDefaults.scale(focusedScale = 1f)
             ) {
@@ -820,7 +840,7 @@ private fun CalendarStatus(row: CalendarRow, size: Dp, showBellOff: Boolean, onB
                         Icon(
                             imageVector = if (on) Icons.Default.Notifications else Icons.Default.NotificationsNone,
                             contentDescription = stringResource(if (on) R.string.calendar_cd_bell_on else R.string.calendar_cd_bell_off),
-                            tint = if (on) NuvioTheme.colors.Secondary else NuvioTheme.colors.TextTertiary,
+                            tint = arcOriginalFocusContent(focused, if (on) NuvioTheme.colors.Secondary else NuvioTheme.colors.TextTertiary),
                             modifier = Modifier.size(size * 0.5f)
                         )
                     }
@@ -934,10 +954,8 @@ private fun CalendarSidePanel(
     val container: @Composable (@Composable () -> Unit) -> Unit = { content ->
         if (v2) {
             NuvioGlassSurface(GlassRole.PANEL, modifier, shape = shape, stoneCard = true) { content() }
-        } else if (com.nuvio.tv.ui.v2.components.ObsidianGlass.originalObsidian()) {
-            Box(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { modifier.obsidianPane(shape, still = true) }.clip(shape)) { content() }
         } else {
-            Box(modifier.clip(shape).background(NuvioTheme.colors.BackgroundCard)) { content() }
+            Box(modifier.arcSurface(SurfaceKind.PANEL, shape, NuvioTheme.colors.BackgroundCard).clip(shape)) { content() }
         }
     }
     val row = focus?.row ?: return
@@ -1035,21 +1053,23 @@ private fun CalendarPanelAction(
 ) {
     val v2 = LocalV2Appearance.current != null
     val pill = RoundedCornerShape(NuvioTheme.radii.full)
-    CalendarFocusCard(onClick = onClick, shape = pill, performance = performance, focusedScale = 1.06f) { focused ->
+    CalendarFocusCard(onClick = onClick, shape = pill, performance = performance, focusedScale = 1.06f, control = true) { focused ->
         Row(
             Modifier
                 .then(if (v2 && focused) Modifier.nuvioGlass(GlassRole.CONTROL, focused = true, shape = pill) else Modifier)
                 .clip(pill)
-                .background(
-                    if (!v2 && focused) NuvioTheme.colors.FocusBackground
-                    else NuvioTheme.colors.BackgroundElevated.copy(alpha = if (v2) 0.5f else 1f)
+                .then(
+                    if (!v2 && focused) Modifier.calendarFocusFill(pill)
+                    else Modifier.background(
+                        com.nuvio.tv.ui.v2.components.arcOriginalSurfaceColor(NuvioTheme.colors.BackgroundElevated).copy(alpha = if (v2) 0.5f else 1f)
+                    )
                 )
                 .padding(horizontal = NuvioTheme.spacing.md, vertical = NuvioTheme.spacing.xs),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)
         ) {
-            icon?.let { Icon(it, contentDescription = null, tint = NuvioTheme.colors.TextPrimary, modifier = Modifier.size(18.dp)) }
-            Text(text, style = MaterialTheme.typography.titleSmall, color = NuvioTheme.colors.TextPrimary, maxLines = 1)
+            icon?.let { Icon(it, contentDescription = null, tint = arcOriginalFocusContent(focused, NuvioTheme.colors.TextPrimary), modifier = Modifier.size(18.dp)) }
+            Text(text, style = MaterialTheme.typography.titleSmall, color = arcOriginalFocusContent(focused, NuvioTheme.colors.TextPrimary), maxLines = 1)
         }
     }
 }
@@ -1104,6 +1124,7 @@ private fun CalendarNextRow(
         shape = shape,
         performance = performance,
         focusedScale = 1.02f,
+        control = true,
         modifier = Modifier.fillMaxWidth().padding(top = NuvioTheme.spacing.xs)
     ) { focused ->
     Row(
@@ -1111,7 +1132,7 @@ private fun CalendarNextRow(
         modifier = Modifier
             .fillMaxWidth()
             .then(if (v2 && focused) Modifier.nuvioGlass(GlassRole.CONTROL, focused = true, shape = shape) else Modifier)
-            .background(if (!v2 && focused) NuvioTheme.colors.FocusBackground else Color.Transparent)
+            .then(if (!v2 && focused) Modifier.calendarFocusFill(shape) else Modifier)
             .padding(NuvioTheme.spacing.xxs)
     ) {
         CalendarArtImage(
@@ -1125,7 +1146,7 @@ private fun CalendarNextRow(
             Text(
                 text = calendarRowLine(row),
                 style = MaterialTheme.typography.bodyMedium,
-                color = NuvioTheme.colors.TextPrimary,
+                color = arcOriginalFocusContent(focused, NuvioTheme.colors.TextPrimary),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -1134,7 +1155,7 @@ private fun CalendarNextRow(
                 Text(
                     text = line,
                     style = MaterialTheme.typography.bodySmall,
-                    color = NuvioTheme.colors.TextSecondary,
+                    color = arcOriginalFocusContent(focused, NuvioTheme.colors.TextSecondary),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

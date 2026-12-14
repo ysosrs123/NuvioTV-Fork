@@ -66,6 +66,8 @@ import com.nuvio.tv.data.local.StartupAuthNotice
 import com.nuvio.tv.ui.components.posteroptions.TrackingRemovalConfirmationDialog
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.nuvio.tv.ui.v2.components.arcSurface
+import com.nuvio.tv.ui.v2.components.SurfaceKind
 
 private data class HomePosterOptionsTarget(
     val item: MetaPreview,
@@ -505,26 +507,19 @@ fun HomeScreen(
 
         val startupAuthNotice = uiState.startupAuthNotice
         if (startupAuthNotice != null) {
-            Box(
+            com.nuvio.tv.ui.components.NuvioNoticePill(
+                text = when (startupAuthNotice) {
+                    StartupAuthNotice.NUVIO -> stringResource(R.string.auth_notice_nuvio_logged_out)
+                    StartupAuthNotice.TRAKT -> stringResource(R.string.auth_notice_trakt_logged_out)
+                    StartupAuthNotice.TRAKT_RESTORED -> stringResource(R.string.backup_trakt_sign_in_again)
+                },
+                maxLines = 2,
+                textColor = NuvioTheme.colors.Warning,
+                warning = true,
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .padding(top = NuvioTheme.spacing.xl)
-                    .background(
-                        color = Color(0xFF5A1C1C),
-                        shape = RoundedCornerShape(10.dp)
-                    )
-                    .padding(horizontal = 18.dp, vertical = 10.dp)
-            ) {
-                Text(
-                    text = when (startupAuthNotice) {
-                        StartupAuthNotice.NUVIO -> stringResource(R.string.auth_notice_nuvio_logged_out)
-                        StartupAuthNotice.TRAKT -> stringResource(R.string.auth_notice_trakt_logged_out)
-                        StartupAuthNotice.TRAKT_RESTORED -> stringResource(R.string.backup_trakt_sign_in_again)
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = NuvioTheme.colors.TextPrimary
-                )
-            }
+            )
         }
 
         SupporterThanksNote(enabled = !showHomeLoader, modifier = Modifier.align(Alignment.TopEnd))

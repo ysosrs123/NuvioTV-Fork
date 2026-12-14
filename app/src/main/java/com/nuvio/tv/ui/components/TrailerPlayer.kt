@@ -99,6 +99,7 @@ fun TrailerPlayer(
     onError: () -> Unit = {},
     onFirstFrameRendered: () -> Unit = {},
     muted: Boolean = false,
+    volume: Float = 1f,
     seekRequestToken: Int = 0,
     seekDeltaMs: Long = 0L,
     onProgressChanged: (positionMs: Long, durationMs: Long) -> Unit = { _, _ -> },
@@ -190,12 +191,12 @@ fun TrailerPlayer(
     var carriedForMuted by remember(trailerUrl) { mutableStateOf<Boolean?>(null) }
 
     // Configure player settings when acquired
-    LaunchedEffect(trailerPlayer, playbackGeneration, muted, cropToFill, carriedVolume) {
+    LaunchedEffect(trailerPlayer, playbackGeneration, muted, volume, cropToFill, carriedVolume) {
         val player = trailerPlayer ?: return@LaunchedEffect
         if (resolvedPool?.isOwner(playerOwner) != true) return@LaunchedEffect
         player.volume = carriedVolume?.takeIf { carriedForMuted == muted }
             ?: trailerUrl?.let { resolvedPool?.pendingCarryVolume(it) }
-            ?: if (muted) 0f else 1f
+            ?: if (muted) 0f else volume
         player.videoScalingMode = if (cropToFill) {
             C.VIDEO_SCALING_MODE_SCALE_TO_FIT_WITH_CROPPING
         } else {

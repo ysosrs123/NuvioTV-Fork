@@ -220,6 +220,28 @@ private fun CategoryTab(
     leftFocusRequester: FocusRequester?,
     onClick: () -> Unit
 ) {
+    if (com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null) {
+        com.nuvio.tv.ui.v2.components.NuvioFilterPill(
+            onClick = onClick,
+            modifier = Modifier
+                .focusRequester(focusRequester)
+                .focusProperties {
+                    if (downFocusRequester != null) down = downFocusRequester
+                    if (leftFocusRequester != null) start = leftFocusRequester
+                }
+                .semantics { role = Role.Tab },
+            selected = isSelected
+        ) {
+            Text(
+                text = label,
+                color = if (com.nuvio.tv.ui.v2.components.LocalFilterPillOnPill.current) com.nuvio.tv.ui.v2.appearance.PureBlackLook.PillText
+                    else if (isSelected) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.TextSecondary,
+                fontSize = 13.sp,
+                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
+            )
+        }
+        return
+    }
     var isFocused by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
 
@@ -254,10 +276,12 @@ private fun CategoryTab(
         label = "categoryBorderWidth"
     )
     val textColor by animateColorAsState(
-        targetValue = if (isSelected || isFocused) Color.White else NuvioTheme.colors.TextSecondary,
+        targetValue = if (isFocused) com.nuvio.tv.ui.v2.components.arcControlFocusContent(Color.White)
+            else if (isSelected) Color.White else NuvioTheme.colors.TextSecondary,
         animationSpec = tween(150),
         label = "categoryText"
     )
+    val standard = com.nuvio.tv.ui.v2.components.arcLook() == com.nuvio.tv.ui.v2.components.ArcLook.STANDARD
 
     Box(
         modifier = Modifier
@@ -267,15 +291,14 @@ private fun CategoryTab(
                 if (leftFocusRequester != null) start = leftFocusRequester
             }
             .clip(RoundedCornerShape(20.dp))
-            .background(bgColor)
-            .border(
+            .then(if (standard) Modifier.background(bgColor).border(
                 border = if (isFocused) {
                     NuvioTheme.focusRing.border(borderWidth)
                 } else {
                     BorderStroke(borderWidth, borderColor)
                 },
                 shape = RoundedCornerShape(20.dp)
-            )
+            ) else Modifier.originalLookTab(isFocused, isSelected, RoundedCornerShape(20.dp), bgColor))
             .onFocusChanged { isFocused = it.isFocused }
             .clickable(
                 interactionSource = interactionSource,

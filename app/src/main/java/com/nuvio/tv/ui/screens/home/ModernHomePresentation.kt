@@ -387,11 +387,17 @@ internal fun buildModernHomePresentation(
  */
 internal fun withUniqueRowKeys(rows: List<HeroCarouselRow>): List<HeroCarouselRow> {
     val seen = HashMap<String, Int>(rows.size)
+    val taken = rows.mapTo(HashSet(rows.size * 2)) { it.key }
     var changed = false
     val unique = rows.map { row ->
         val earlier = seen.getOrDefault(row.key, 0)
         seen[row.key] = earlier + 1
-        val keyed = if (earlier == 0) row else row.copy(key = "${row.key}#$earlier")
+        val keyed = if (earlier == 0) row else {
+            var n = earlier
+            var key = "${row.key}#$n"
+            while (!taken.add(key)) key = "${row.key}#${++n}"
+            row.copy(key = key)
+        }
         val items = withUniqueItemKeys(keyed.items.list)
         val result = if (items === keyed.items.list) keyed else keyed.copy(items = items.asStable())
         if (result !== row) changed = true

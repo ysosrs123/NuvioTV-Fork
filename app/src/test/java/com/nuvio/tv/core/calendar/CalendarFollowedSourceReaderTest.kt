@@ -9,7 +9,8 @@ import com.nuvio.tv.data.local.WatchProgressPreferences
 import com.nuvio.tv.data.local.WatchedItemsPreferences
 import com.nuvio.tv.data.mdblist.MdbListSyncRepository
 import com.nuvio.tv.data.repository.TraktLibraryService
-import com.nuvio.tv.data.repository.TraktProgressService
+import com.nuvio.tv.data.trakt.TraktSyncRepository
+import com.nuvio.tv.data.trakt.TraktSyncState
 import com.nuvio.tv.data.simkl.SimklSyncRepository
 import com.nuvio.tv.domain.repository.MetaRepository
 import io.mockk.coEvery
@@ -173,10 +174,8 @@ class CalendarFollowedSourceReaderTest {
         val library = mockk<LibraryPreferences> { every { libraryItems } returns flow { error("disk") } }
         val progress = mockk<WatchProgressPreferences> { every { observeAllProgress(any()) } returns flowOf(emptyList()) }
         val watchedItems = mockk<WatchedItemsPreferences> { every { allItems } returns flowOf(emptyList()) }
-        val traktProgress = mockk<TraktProgressService> {
-            every { currentWatchedShowSeeds() } returns null
-            every { currentDroppedShowIds() } returns emptySet()
-            every { getWatchedShowEpisodes() } returns emptyMap()
+        val traktProgress = mockk<TraktSyncRepository> {
+            every { state } returns kotlinx.coroutines.flow.MutableStateFlow(TraktSyncState())
         }
         val traktLibrary = mockk<TraktLibraryService> { every { currentItemsOrNull() } returns null }
         val traktSettings = mockk<TraktSettingsDataStore> { every { dismissedNextUpKeys } returns flowOf(emptySet()) }

@@ -1,5 +1,6 @@
 package com.nuvio.tv.data.mapper
 
+import com.nuvio.tv.data.remote.dto.MetaPreviewDto
 import com.nuvio.tv.data.remote.dto.MetaTrailerDto
 import com.nuvio.tv.data.remote.dto.TrailerStreamDto
 import org.junit.Assert.assertEquals
@@ -44,5 +45,38 @@ class TrailerIdMappingTest {
             trailerStreams = null
         )
         assertEquals(listOf("ABCDEFGHIJK"), ids)
+    }
+
+    @Test
+    fun `a youtube page given as a trailer link is a youtube id, not a direct video`() {
+        val trailers = mapTrailers(
+            trailers = listOf(MetaTrailerDto(url = "https://www.youtube.com/watch?v=abcdefghijk")),
+            trailerStreams = listOf(TrailerStreamDto(url = "https://youtu.be/ABCDEFGHIJK", title = "Teaser"))
+        )
+
+        assertEquals(listOf("abcdefghijk", "ABCDEFGHIJK"), trailers.map { it.ytId })
+        assertEquals(listOf(null, null), trailers.map { it.url })
+        assertEquals("Teaser", trailers[1].name)
+    }
+
+    @Test
+    fun `catalog items carry the same trailers, ids and links as the full mapping`() {
+        val trailerDtos = listOf(
+            MetaTrailerDto(source = "https://youtu.be/ABCDEFGHIJK"),
+            MetaTrailerDto(url = "https://cdn.example/trailer.mp4", title = "Plex 1080p")
+        )
+        val streams = listOf(TrailerStreamDto(ytId = "dQw4w9WgXcQ"))
+
+        val preview = MetaPreviewDto(
+            id = "tt1",
+            type = "movie",
+            name = "Movie",
+            trailers = trailerDtos,
+            trailerStreams = streams
+        ).toDomainOrNull(catalogType = "movie")!!
+
+        assertEquals(mapTrailers(trailerDtos, streams), preview.trailers)
+        assertEquals(collectTrailerYtIds(trailerDtos, streams), preview.trailerYtIds)
+        assertEquals(collectTrailerUrls(trailerDtos, streams), preview.trailerUrls)
     }
 }

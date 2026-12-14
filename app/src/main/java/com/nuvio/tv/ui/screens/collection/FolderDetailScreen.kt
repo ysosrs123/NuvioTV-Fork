@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.collection
 
+import com.nuvio.tv.ui.v2.components.arcSurfaceColor
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.activity.compose.BackHandler
@@ -582,8 +583,8 @@ private fun TabbedGridContent(
                                     .focusProperties { canFocus = false },
                                 shape = CardDefaults.shape(shape = cardShape),
                                 colors = CardDefaults.colors(
-                                    containerColor = NuvioTheme.colors.BackgroundCard,
-                                    focusedContainerColor = NuvioTheme.colors.BackgroundCard
+                                    containerColor = arcSurfaceColor(NuvioTheme.colors.BackgroundCard),
+                                    focusedContainerColor = arcSurfaceColor(NuvioTheme.colors.BackgroundCard)
                                 )
                             ) {
                                 Box(

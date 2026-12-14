@@ -149,6 +149,7 @@ class TrailerLinkExpiryTest {
             null,
             TrailerPlaybackSource(videoUrl = "https://cdn.example/second-try.mp4")
         )
+        every { other.extractor.unplayableReason(any()) } returns null
         val failed = other.target.lookupTrailer("Some Movie", "2024", "123", "movie")
         assertNull(failed.source)
         assertFalse(failed.definiteMiss)

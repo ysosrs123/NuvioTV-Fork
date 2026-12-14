@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.components
 
+import com.nuvio.tv.ui.v2.components.ArcOwnButton
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,30 +39,26 @@ fun PlayManualOverrideDialog(
         subtitle = subtitle
     ) {
         if (showPlayManually) {
-            Button(
+            ArcOwnButton(
                 onClick = onPlayManually,
                 modifier = Modifier
                     .fillMaxWidth()
                     .focusRequester(primaryFocusRequester),
-                colors = ButtonDefaults.colors(
-                    containerColor = NuvioTheme.colors.BackgroundCard,
-                    contentColor = NuvioTheme.colors.TextPrimary
-                )
+                rest = NuvioTheme.colors.BackgroundCard,
+                ink = NuvioTheme.colors.TextPrimary
             ) {
                 Text(stringResource(R.string.play_manually))
             }
         }
 
         if (showStartFromBeginning) {
-            Button(
+            ArcOwnButton(
                 onClick = onStartFromBeginning,
                 modifier = Modifier
                     .fillMaxWidth()
                     .then(if (!showPlayManually) Modifier.focusRequester(primaryFocusRequester) else Modifier),
-                colors = ButtonDefaults.colors(
-                    containerColor = NuvioTheme.colors.BackgroundCard,
-                    contentColor = NuvioTheme.colors.TextPrimary
-                )
+                rest = NuvioTheme.colors.BackgroundCard,
+                ink = NuvioTheme.colors.TextPrimary
             ) {
                 Text(stringResource(R.string.cw_action_start_from_beginning))
             }

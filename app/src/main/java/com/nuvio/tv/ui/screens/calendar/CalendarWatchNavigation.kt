@@ -26,13 +26,16 @@ fun NavController.openCalendarWatchTarget(target: CalendarWatchTarget) {
             )
         )
     } else {
-        navigate(
-            Screen.Detail.createRoute(
-                itemId = target.contentId,
-                itemType = target.contentType,
-                returnFocusSeason = target.season,
-                returnFocusEpisode = target.episode
-            )
-        )
+        navigate(calendarDetailRoute(target))
     }
 }
+
+/** The show's page focused on the calendar's episode itself, not the episode after it. */
+internal fun calendarDetailRoute(target: CalendarWatchTarget): String =
+    Screen.Detail.createRoute(
+        itemId = target.contentId,
+        itemType = target.contentType,
+        returnFocusSeason = target.season,
+        returnFocusEpisode = target.episode,
+        returnFocusAllowSeasonAdvance = false
+    )

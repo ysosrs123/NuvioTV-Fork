@@ -38,7 +38,7 @@ fun RefreshFilterChip(
 ) {
     var isFocused by remember { mutableStateOf(false) }
     val contentColor = if (isFocused) {
-        NuvioTheme.colors.OnSecondary
+        com.nuvio.tv.ui.v2.components.arcControlFocusContent(NuvioTheme.colors.OnSecondary)
     } else {
         NuvioTheme.colors.TextSecondary
     }
@@ -84,7 +84,7 @@ fun RefreshFilterChip(
             modifier = modifier.onFocusChanged { onFocusChanged(it.isFocused) }) {
             Icon(Icons.Rounded.Refresh, stringResource(R.string.cd_refresh),
                 Modifier.size(20.dp).graphicsLayer { rotationZ = rotationAnimatable.value },
-                tint = NuvioTheme.colors.TextPrimary)
+                tint = if (com.nuvio.tv.ui.v2.components.LocalFilterPillOnPill.current) com.nuvio.tv.ui.v2.appearance.PureBlackLook.PillText else NuvioTheme.colors.TextPrimary)
         }
         return
     }
@@ -96,18 +96,18 @@ fun RefreshFilterChip(
             onFocusChanged(it.isFocused)
         }.then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalButtonRing(RoundedCornerShape(20.dp)) }),
         colors = FilterChipDefaults.colors(
-            containerColor = NuvioTheme.colors.BackgroundCard,
-            focusedContainerColor = NuvioTheme.colors.Secondary,
+            containerColor = com.nuvio.tv.ui.v2.components.arcControlRestFill(NuvioTheme.colors.BackgroundCard),
+            focusedContainerColor = com.nuvio.tv.ui.v2.components.arcControlFocusFill(NuvioTheme.colors.Secondary),
             contentColor = contentColor,
             focusedContentColor = contentColor
         ),
         border = FilterChipDefaults.border(
             border = Border(
-                border = BorderStroke(NuvioTheme.spacing.hairline, NuvioTheme.colors.Border),
+                border = BorderStroke(NuvioTheme.spacing.hairline, com.nuvio.tv.ui.v2.components.arcControlLine(NuvioTheme.colors.Border)),
                 shape = RoundedCornerShape(20.dp)
             ),
-            focusedBorder = if (com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()) Border.None else Border(
-                border = BorderStroke(NuvioTheme.spacing.xxs, NuvioTheme.colors.FocusRing),
+            focusedBorder = if (com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing() || com.nuvio.tv.ui.v2.components.arcShowsPill(true)) Border.None else Border(
+                border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
                 shape = RoundedCornerShape(20.dp)
             )
         ),

@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.components
 
+import com.nuvio.tv.ui.v2.components.ArcOwnButton
 import com.nuvio.tv.ui.theme.NuvioPrimitives
 import com.nuvio.tv.ui.theme.NuvioTheme
 
@@ -51,15 +52,13 @@ fun ErrorState(
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(NuvioTheme.spacing.lg))
-        Button(
+        ArcOwnButton(
             onClick = onRetry,
-            colors = ButtonDefaults.colors(
-                containerColor = NuvioTheme.colors.BackgroundCard,
-                contentColor = NuvioTheme.colors.TextPrimary,
-                focusedContainerColor = NuvioTheme.colors.FocusBackground,
-                focusedContentColor = NuvioTheme.colors.Primary
-            ),
-            shape = ButtonDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md))
+            rest = NuvioTheme.colors.BackgroundCard,
+            ink = NuvioTheme.colors.TextPrimary,
+            focusedRest = NuvioTheme.colors.FocusBackground,
+            focusedInk = NuvioTheme.colors.Primary,
+            shape = RoundedCornerShape(NuvioTheme.radii.md)
         ) {
             Text(stringResource(R.string.action_retry))
         }

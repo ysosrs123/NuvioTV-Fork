@@ -633,7 +633,7 @@ private fun EpisodeOverlayActionButton(
         enabled = action.enabled,
         modifier = modifier,
         colors = ButtonDefaults.colors(
-            containerColor = NuvioTheme.colors.BackgroundCard,
+            containerColor = com.nuvio.tv.ui.v2.components.arcSurfaceColor(NuvioTheme.colors.BackgroundCard),
             contentColor = NuvioTheme.colors.TextPrimary,
             focusedContainerColor = NuvioTheme.colors.Secondary,
             focusedContentColor = NuvioTheme.colors.OnSecondary

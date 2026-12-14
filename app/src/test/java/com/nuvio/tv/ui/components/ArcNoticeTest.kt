@@ -37,8 +37,10 @@ class ArcNoticeTest {
 
     @Test
     fun `no screen shows a plain Android toast any more`() {
-        val root = listOf(File("src/main/java"), File("app/src/main/java")).first { it.isDirectory }
-        val stragglers = root.walkTopDown()
+        val roots = listOf("main", "full").map { set ->
+            listOf(File("src/$set/java"), File("app/src/$set/java")).first { it.isDirectory }
+        }
+        val stragglers = roots.asSequence().flatMap { it.walkTopDown() }
             .filter { it.isFile && it.extension == "kt" && it.name != "ArcNotice.kt" }
             .filter { "Toast.makeText(" in it.readText().replace("ArcNotice.makeText(", "") }
             .map { it.name }

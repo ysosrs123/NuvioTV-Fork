@@ -31,6 +31,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -39,6 +41,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.State
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -113,6 +116,10 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.StarOutline
+import com.nuvio.tv.data.local.DetailButtonLabels
 import androidx.compose.ui.graphics.painter.Painter
 import coil3.request.ImageRequest
 import coil3.request.crossfade
@@ -124,6 +131,19 @@ import java.util.Locale
 
 private const val MAX_VISIBLE_HERO_GENRES = 6
 private val ACTION_ROW_FOCUS_ROOM = 8.dp
+private val DETAIL_CAPTION_GAP = 8.dp
+private val DETAIL_CAPTION_MAX_WIDTH = 200.dp
+private val DETAIL_CAPTION_END_ROOM = 80.dp
+private val DETAIL_ROUND_ICON = 22.dp
+
+internal fun detailActionsIconOnly(labels: DetailButtonLabels, arcLook: Boolean): Boolean =
+    arcLook && labels == DetailButtonLabels.ON_FOCUS
+
+internal fun detailActionCaption(label: String, iconOnly: Boolean, focused: Boolean): String? =
+    label.takeIf { iconOnly && focused }
+
+/** A round button has no name to say it is on, so it fills instead; buttons with their name keep the old body. */
+internal fun detailActionShowsOn(on: Boolean, iconOnly: Boolean): Boolean = on && iconOnly
 
 private enum class ScoutRatePhase { CLOSED, OPENING, OPEN, CLOSING }
 
@@ -138,7 +158,8 @@ private fun ScoutRateAction(
     rating: com.nuvio.tv.domain.model.ScoutRating?,
     onRate: (com.nuvio.tv.domain.model.ScoutRating?) -> Unit,
     onFocused: () -> Unit,
-    onOpenChanged: (Boolean) -> Unit
+    onOpenChanged: (Boolean) -> Unit,
+    iconOnly: Boolean = false
 ) {
     var phase by remember { mutableStateOf(ScoutRatePhase.CLOSED) }
     val buttonFocus = remember { FocusRequester() }
@@ -173,7 +194,8 @@ private fun ScoutRateAction(
                 label = label,
                 focusRequester = buttonFocus,
                 onClick = { phase = ScoutRatePhase.OPENING },
-                onFocused = onFocused
+                onFocused = onFocused,
+                iconOnly = iconOnly
             )
         }
     }
@@ -273,10 +295,15 @@ fun HeroContentSection(
     onActionsFocusChanged: (Boolean) -> Unit = {},
     sourceSignal: com.nuvio.tv.core.stream.SourcePrefetchSignal? = null,
     sourceLineEnabled: Boolean = false,
-    heroLogoUrl: String? = null
+    heroLogoUrl: String? = null,
+    detailButtonLabels: DetailButtonLabels = DetailButtonLabels.ALWAYS
 ) {
     val context = LocalContext.current
     val v2Hero = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null
+    val iconOnly = detailActionsIconOnly(detailButtonLabels, v2Hero)
+    val captionReserve = if (iconOnly) {
+        with(LocalDensity.current) { MaterialTheme.typography.labelMedium.lineHeight.toDp() } + DETAIL_CAPTION_GAP
+    } else 0.dp
     val isSeriesApi = remember(meta.apiType) {
         meta.apiType.equals("series", ignoreCase = true) || meta.apiType.equals("tv", ignoreCase = true)
     }
@@ -450,6 +477,10 @@ fun HeroContentSection(
                                         .padding(horizontal = ACTION_ROW_FOCUS_ROOM)
                                 } else Modifier
                             )
+                            .then(
+                                if (iconOnly) Modifier.padding(end = DETAIL_CAPTION_END_ROOM, bottom = captionReserve)
+                                else Modifier
+                            )
                             .onFocusChanged { onActionsFocusChanged(it.hasFocus) }
                             .onPreviewKeyEvent { event ->
                             if (event.key == Key.DirectionDown && onMoveDownFromActions != null && !rateOpen) {
@@ -484,6 +515,10 @@ fun HeroContentSection(
                             onClick = onToggleLibrary,
                             onLongPress = onLibraryLongPress,
                             busy = isLibraryPending,
+                            selected = detailActionShowsOn(isInLibrary, iconOnly),
+                            selectedContainerColor = NuvioTheme.colors.Secondary,
+                            selectedContentColor = NuvioTheme.colors.OnSecondary,
+                            iconOnly = iconOnly,
                             onFocused = onHeroActionFocused
                         )
 
@@ -503,6 +538,7 @@ fun HeroContentSection(
                                 enabled = !isMovieWatchedPending,
                                 selected = isMovieWatched,
                                 toggleable = true,
+                                iconOnly = iconOnly,
                                 selectedContainerColor = NuvioTheme.colors.Secondary,
                                 selectedContentColor = NuvioTheme.colors.OnSecondary,
                                 onFocused = onHeroActionFocused
@@ -510,16 +546,25 @@ fun HeroContentSection(
                         }
 
                         if (ratingState.isAvailable) {
-                            RatingActionButton(
-                                rating = ratingState.rating,
-                                onClick = onRateClick,
-                                onFocused = onHeroActionFocused
-                            )
+                            if (iconOnly) {
+                                V2RatingIconAction(
+                                    rating = ratingState.rating,
+                                    onClick = onRateClick,
+                                    onFocused = onHeroActionFocused
+                                )
+                            } else {
+                                RatingActionButton(
+                                    rating = ratingState.rating,
+                                    onClick = onRateClick,
+                                    onFocused = onHeroActionFocused
+                                )
+                            }
                         }
 
                         if (trailerAvailable) {
                             ActionIconButtonPainter(
                                 painter = trailerPainter,
+                                iconOnly = iconOnly,
                                 contentDescription = stringResource(R.string.hero_play_trailer),
                                 onClick = onTrailerClick,
                                 onFocused = onHeroActionFocused
@@ -534,6 +579,7 @@ fun HeroContentSection(
                                 ),
                                 onClick = { if (!shuffleActionPending) onRandomEpisodeClick() },
                                 focusRequester = randomEpisodeFocusRequester,
+                                iconOnly = iconOnly,
                                 onFocused = onHeroActionFocused
                             )
                         }
@@ -548,6 +594,7 @@ fun HeroContentSection(
                                         ?: scoutAliases.firstNotNullOfOrNull(scoutProfile::rating),
                                     onRate = { scoutRatings.setRatingMerging(scoutTitle, scoutAliases, it) },
                                     onFocused = onHeroActionFocused,
+                                    iconOnly = iconOnly,
                                     onOpenChanged = { rateOpen = it }
                                 )
                             }
@@ -635,8 +682,7 @@ internal fun PlayButton(
     onFocusRestored: () -> Unit = {}
 ) {
     val isV2 = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null
-    val v2Cinematic = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current?.visualStyle ==
-        com.nuvio.tv.domain.model.VisualStyle.CINEMATIC_GLASS
+    val v2Cinematic = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current?.visualStyle?.blursPage == true
     var longPressTriggered by remember { mutableStateOf(false) }
     val longPressKeyTracker = rememberLongPressKeyTracker()
     val playFallbackLabel = stringResource(R.string.hero_play)
@@ -709,14 +755,14 @@ internal fun PlayButton(
             ),
         scale = if (isV2) ButtonDefaults.scale(focusedScale = 1f) else ButtonDefaults.scale(),
         colors = ButtonDefaults.colors(
-            containerColor = if (isV2) Color.Transparent else NuvioTheme.colors.Secondary,
+            containerColor = if (isV2) Color.Transparent else com.nuvio.tv.ui.v2.components.arcPrimaryFill(),
             focusedContainerColor = if (isV2) {
                 NuvioTheme.colors.Secondary.copy(alpha = if (v2Cinematic) .16f else .24f)
             } else {
-                NuvioTheme.colors.Secondary
+                com.nuvio.tv.ui.v2.components.arcPrimaryFill()
             },
-            contentColor = if (isV2) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.OnSecondary,
-            focusedContentColor = if (isV2) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.OnSecondary
+            contentColor = if (isV2) NuvioTheme.colors.TextPrimary else com.nuvio.tv.ui.v2.components.arcPrimaryContent(),
+            focusedContentColor = if (isV2) NuvioTheme.colors.TextPrimary else com.nuvio.tv.ui.v2.components.arcPrimaryContent()
         ),
         shape = ButtonDefaults.shape(
             shape = RoundedCornerShape(if (isV2) 8.dp else NuvioTheme.spacing.xxl)
@@ -765,18 +811,30 @@ private fun ScoutRateButton(
     label: String,
     focusRequester: FocusRequester,
     onClick: () -> Unit,
-    onFocused: () -> Unit
+    onFocused: () -> Unit,
+    iconOnly: Boolean = false
 ) {
     val secondary = NuvioTheme.colors.Secondary
     if (com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null) {
-        val shape = RoundedCornerShape(12.dp)
+        val shape = if (iconOnly) CircleShape else RoundedCornerShape(12.dp)
+        val accent = if (rating != null) Modifier.background(secondary.copy(alpha = .34f), shape).border(1.dp, secondary, shape) else Modifier
+        if (iconOnly) {
+            V2DetailGlassAction(
+                label, onClick, onFocused, true, null,
+                iconOnly = true,
+                modifier = Modifier.focusRequester(focusRequester).then(accent)
+            ) {
+                com.nuvio.tv.ui.scout.ScoutRatingIcon(rating, DETAIL_ROUND_ICON)
+            }
+            return
+        }
         com.nuvio.tv.ui.v2.components.NuvioActionPill(
             onClick = onClick,
             stationary = true,
             modifier = Modifier
                 .focusRequester(focusRequester)
                 .onFocusChanged { if (it.isFocused) onFocused() }
-                .then(if (rating != null) Modifier.background(secondary.copy(alpha = .34f), shape).border(1.dp, secondary, shape) else Modifier)
+                .then(accent)
         ) {
             com.nuvio.tv.ui.scout.ScoutRatingIcon(rating, 17.dp)
             Spacer(Modifier.width(8.dp))
@@ -794,15 +852,11 @@ private fun ScoutRateButton(
             .focusProperties { up = FocusRequester.Cancel }
             .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalButtonRing(CircleShape) })
             .semantics { contentDescription = label },
-        colors = IconButtonDefaults.colors(
-            containerColor = if (rating != null) secondary else NuvioTheme.colors.BackgroundCard,
-            focusedContainerColor = secondary,
-            contentColor = if (rating != null) NuvioTheme.colors.OnSecondary else NuvioTheme.colors.TextPrimary,
-            focusedContentColor = NuvioTheme.colors.OnSecondary
+        colors = originalActionColours(
+            rest = if (rating != null) com.nuvio.tv.ui.v2.components.arcPrimaryFill() else null,
+            restContent = if (rating != null) com.nuvio.tv.ui.v2.components.arcPrimaryContent() else NuvioTheme.colors.TextPrimary
         ),
-        border = IconButtonDefaults.border(
-            focusedBorder = if (com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()) Border.None else Border(border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs), shape = CircleShape)
-        ),
+        border = originalActionBorder(CircleShape, filled = rating != null),
         shape = IconButtonDefaults.shape(shape = CircleShape)
     ) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -818,12 +872,13 @@ private fun ActionIconButtonPainter(
     contentDescription: String,
     onClick: () -> Unit,
     onFocused: () -> Unit = {},
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    iconOnly: Boolean = false
 ) {
     val isV2 = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null
     if (isV2) {
-        V2DetailGlassAction(contentDescription, onClick, onFocused, enabled, null) {
-            Icon(painter, null, Modifier.size(17.dp))
+        V2DetailGlassAction(contentDescription, onClick, onFocused, enabled, null, iconOnly = iconOnly) {
+            Icon(painter, null, Modifier.size(if (iconOnly) DETAIL_ROUND_ICON else 17.dp))
         }
         return
     }
@@ -839,18 +894,8 @@ private fun ActionIconButtonPainter(
             .focusProperties { up = FocusRequester.Cancel }
             .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalButtonRing(CircleShape) }),
         scale = if (isV2) IconButtonDefaults.scale(focusedScale = 1f) else IconButtonDefaults.scale(),
-        colors = IconButtonDefaults.colors(
-            containerColor = if (isV2) Color.Transparent else NuvioTheme.colors.BackgroundCard,
-            focusedContainerColor = if (isV2) Color.Transparent else NuvioTheme.colors.Secondary,
-            contentColor = NuvioTheme.colors.TextPrimary,
-            focusedContentColor = if (isV2) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.OnSecondary
-        ),
-        border = if (isV2) IconButtonDefaults.border() else IconButtonDefaults.border(
-            focusedBorder = if (com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()) Border.None else Border(
-                border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                shape = CircleShape
-            )
-        ),
+        colors = originalActionColours(),
+        border = originalActionBorder(CircleShape),
         shape = IconButtonDefaults.shape(
             shape = CircleShape
         )
@@ -876,19 +921,25 @@ private fun ActionIconButton(
     // When true this icon button is a state toggle (watched/unwatched) and announces itself as
     // such; the library add/remove button is a plain action and leaves this off.
     toggleable: Boolean = false,
-    selectedContainerColor: Color = Color(0xFF7CFF9B),
+    selectedContainerColor: Color = NuvioTheme.colors.Success,
     selectedContentColor: Color = Color.Black,
     busy: Boolean = false,
     onFocused: () -> Unit = {},
-    focusRequester: FocusRequester? = null
+    focusRequester: FocusRequester? = null,
+    iconOnly: Boolean = false
 ) {
     val isV2 = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null
     if (isV2) {
-        V2DetailGlassAction(contentDescription, onClick, onFocused, enabled, onLongPress) {
+        val iconSize = if (iconOnly) DETAIL_ROUND_ICON else 17.dp
+        V2DetailGlassAction(
+            contentDescription, onClick, onFocused, enabled, onLongPress, iconOnly = iconOnly,
+            selectedFill = if (detailActionShowsOn(selected, iconOnly)) selectedContainerColor else null,
+            selectedContent = selectedContentColor
+        ) {
             when {
-                busy -> LoadingIndicator(Modifier.size(17.dp), color = androidx.tv.material3.LocalContentColor.current)
-                icon != null -> Icon(icon, null, Modifier.size(17.dp))
-                painter != null -> Icon(painter, null, Modifier.size(17.dp))
+                busy -> LoadingIndicator(Modifier.size(iconSize), color = androidx.tv.material3.LocalContentColor.current)
+                icon != null -> Icon(icon, null, Modifier.size(iconSize))
+                painter != null -> Icon(painter, null, Modifier.size(iconSize))
             }
         }
         return
@@ -953,18 +1004,16 @@ private fun ActionIconButton(
                 }
             },
         scale = if (isV2) IconButtonDefaults.scale(focusedScale = 1f) else IconButtonDefaults.scale(),
-        colors = IconButtonDefaults.colors(
-            containerColor = if (selected) selectedContainerColor else if (isV2) Color.Transparent else NuvioTheme.colors.BackgroundCard,
-            focusedContainerColor = if (isV2) Color.Transparent else NuvioTheme.colors.Secondary,
+        colors = if (isV2) IconButtonDefaults.colors(
+            containerColor = if (selected) selectedContainerColor else Color.Transparent,
+            focusedContainerColor = Color.Transparent,
             contentColor = if (selected) selectedContentColor else NuvioTheme.colors.TextPrimary,
-            focusedContentColor = if (isV2) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.OnSecondary
+            focusedContentColor = NuvioTheme.colors.TextPrimary
+        ) else originalActionColours(
+            rest = if (selected) selectedContainerColor else null,
+            restContent = if (selected) selectedContentColor else NuvioTheme.colors.TextPrimary
         ),
-        border = if (isV2) IconButtonDefaults.border() else IconButtonDefaults.border(
-            focusedBorder = if (com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()) Border.None else Border(
-                border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                shape = CircleShape
-            )
-        ),
+        border = if (isV2) IconButtonDefaults.border() else originalActionBorder(CircleShape, filled = selected),
         shape = IconButtonDefaults.shape(
             shape = CircleShape
         )
@@ -1305,23 +1354,130 @@ private fun MetaInfoDivider() {
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun V2DetailGlassAction(label: String, onClick: () -> Unit, onFocused: () -> Unit,
-    enabled: Boolean, onLongPress: (() -> Unit)?, icon: @Composable () -> Unit) {
+    enabled: Boolean, onLongPress: (() -> Unit)?, iconOnly: Boolean = false, description: String = label,
+    modifier: Modifier = Modifier, selectedFill: Color? = null, selectedContent: Color = Color.Unspecified,
+    icon: @Composable () -> Unit) {
     val tracker = rememberLongPressKeyTracker()
     var consumed by remember { mutableStateOf(false) }
-    com.nuvio.tv.ui.v2.components.NuvioActionPill(onClick = {
-        if (consumed) consumed = false else onClick()
-    }, modifier = Modifier.onFocusChanged { if (it.isFocused) onFocused() }
-        .onPreviewKeyEvent { event ->
-            val native = event.nativeKeyEvent
-            if (onLongPress != null && native.keyCode == AndroidKeyEvent.KEYCODE_MENU) {
-                if (native.action == AndroidKeyEvent.ACTION_DOWN && native.repeatCount == 0) onLongPress()
-                true
-            } else if (onLongPress != null && tracker.handle(native, ::isSelectKey) { consumed = true; onLongPress() }) {
-                if (native.action == AndroidKeyEvent.ACTION_UP) consumed = false
-                true
-            } else false
-        }, enabled = enabled, stationary = true) {
-        icon(); Spacer(Modifier.width(8.dp))
-        Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+    val latestClick by rememberUpdatedState(onClick)
+    val latestLongPress by rememberUpdatedState(onLongPress)
+    val press: () -> Unit = remember { { if (consumed) consumed = false else latestClick() } }
+    val keys = Modifier.onPreviewKeyEvent { event ->
+        val onLongPress = latestLongPress
+        val native = event.nativeKeyEvent
+        if (onLongPress != null && native.keyCode == AndroidKeyEvent.KEYCODE_MENU) {
+            if (native.action == AndroidKeyEvent.ACTION_DOWN && native.repeatCount == 0) onLongPress()
+            true
+        } else if (onLongPress != null && tracker.handle(native, ::isSelectKey) { consumed = true; onLongPress() }) {
+            if (native.action == AndroidKeyEvent.ACTION_UP) consumed = false
+            true
+        } else false
+    }
+    if (!iconOnly) {
+        com.nuvio.tv.ui.v2.components.NuvioActionPill(
+            onClick = press,
+            modifier = modifier.onFocusChanged { if (it.isFocused) onFocused() }.then(keys),
+            enabled = enabled,
+            stationary = true
+        ) {
+            icon(); Spacer(Modifier.width(8.dp))
+            Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+        }
+        return
+    }
+    val focus = remember { mutableStateOf(false) }
+    Box(Modifier.size(NuvioTheme.spacing.xxxl)) {
+        com.nuvio.tv.ui.v2.components.NuvioActionPill(
+            onClick = press,
+            modifier = modifier.fillMaxSize()
+                .onFocusChanged {
+                    focus.value = it.isFocused
+                    if (it.isFocused) onFocused()
+                }
+                .then(keys)
+                .semantics { contentDescription = description },
+            enabled = enabled,
+            stationary = true,
+            containerColor = selectedFill,
+            shape = CircleShape,
+            contentPadding = PaddingValues(0.dp)
+        ) {
+            if (selectedFill != null) {
+                androidx.compose.runtime.CompositionLocalProvider(androidx.tv.material3.LocalContentColor provides selectedContent) { icon() }
+            } else {
+                icon()
+            }
+        }
+        DetailActionCaption(label, focus)
     }
 }
+
+/**
+ * The name of the selected round button, drawn under it as plain text. It is measured without a width limit and
+ * centred on the button, so a long name neither widens the button nor moves its neighbours.
+ */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun DetailActionCaption(label: String, focus: State<Boolean>) {
+    val text = detailActionCaption(label, iconOnly = true, focused = focus.value) ?: return
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelMedium,
+        color = NuvioTheme.colors.TextPrimary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier
+            .wrapContentSize(unbounded = true, align = Alignment.TopCenter)
+            .offset(y = NuvioTheme.spacing.xxxl + DETAIL_CAPTION_GAP)
+            .widthIn(max = DETAIL_CAPTION_MAX_WIDTH)
+    )
+}
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun V2RatingIconAction(rating: Double?, onClick: () -> Unit, onFocused: () -> Unit) {
+    val label = rating?.let { stringResource(R.string.rating_rated, formatRating(it)) }
+        ?: stringResource(R.string.rating_rate)
+    val value = rating?.let { stringResource(R.string.rating_value, formatRating(it)) }
+        ?: stringResource(R.string.rating_rate)
+    V2DetailGlassAction(
+        label, onClick, onFocused, true, null,
+        iconOnly = true,
+        description = "${stringResource(R.string.rating_your_rating)}, $value",
+        modifier = Modifier.focusProperties { up = FocusRequester.Cancel }
+    ) {
+        Icon(
+            imageVector = if (rating != null) Icons.Rounded.Star else Icons.Rounded.StarOutline,
+            contentDescription = null,
+            modifier = Modifier.size(DETAIL_ROUND_ICON)
+        )
+    }
+}
+
+/**
+ * Nuvio Original's round detail button in the look: its plain body at rest ([rest] when it shows a state), the look's
+ * focused fill (Pure Black's pale pill), and its text on that fill.
+ */
+@Composable
+private fun originalActionColours(rest: Color? = null, restContent: Color = NuvioTheme.colors.TextPrimary) =
+    IconButtonDefaults.colors(
+        containerColor = rest ?: com.nuvio.tv.ui.v2.components.arcSurfaceColor(NuvioTheme.colors.BackgroundCard),
+        focusedContainerColor = com.nuvio.tv.ui.v2.components.arcControlFocusFill(NuvioTheme.colors.Secondary),
+        contentColor = restContent,
+        focusedContentColor = com.nuvio.tv.ui.v2.components.arcControlFocusContent(NuvioTheme.colors.OnSecondary)
+    )
+
+/**
+ * The edge of [originalActionColours]: Pure Black's fine line at rest and no ring on its pill (a [filled] button keeps
+ * the ring, its rest is already pale), Obsidian's cut ring, and the focus ring in the other looks.
+ */
+@Composable
+private fun originalActionBorder(shape: androidx.compose.ui.graphics.Shape, filled: Boolean = false) =
+    IconButtonDefaults.border(
+        border = if (com.nuvio.tv.ui.v2.components.arcLook() == com.nuvio.tv.ui.v2.components.ArcLook.PURE_BLACK && !filled) {
+            Border(BorderStroke(1.dp, com.nuvio.tv.ui.v2.components.arcControlLine(Color.Transparent)), shape = shape)
+        } else Border.None,
+        focusedBorder = if (com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing() ||
+            (com.nuvio.tv.ui.v2.components.arcShowsPill(true) && !filled)) Border.None
+        else Border(border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs), shape = shape)
+    )

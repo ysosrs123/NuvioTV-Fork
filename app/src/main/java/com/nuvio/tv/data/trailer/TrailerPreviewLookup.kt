@@ -42,7 +42,7 @@ internal fun trailerPreviewMissTimestamp(definite: Boolean, nowMs: Long): Long =
 internal fun shouldRetryTrailerPreviewAfterFailure(lastRetryAtMs: Long?, nowMs: Long): Boolean =
     lastRetryAtMs == null || nowMs - lastRetryAtMs >= TRAILER_PREVIEW_RETRY_WINDOW_MS
 
-/** The trailer lookup behind every card preview: TMDB (or IMDb) first, then the item's own trailer ids. */
+/** The trailer lookup behind every card preview: TMDB (or IMDb) first, then the item's direct trailer links, then its own trailer ids. */
 internal suspend fun lookupTrailerPreview(
     trailerService: TrailerService,
     tmdbService: TmdbService,
@@ -51,7 +51,8 @@ internal suspend fun lookupTrailerPreview(
     title: String,
     year: String?,
     imdbId: String?,
-    ytIds: List<String>
+    ytIds: List<String>,
+    directUrls: List<String> = emptyList()
 ): TrailerPreviewLookup {
     val nativeImdbId = imdbId?.takeIf { it.matches(Regex("tt\\d+")) }
         ?: itemId.takeIf { it.matches(Regex("tt\\d+")) }
@@ -70,6 +71,9 @@ internal suspend fun lookupTrailerPreview(
         type = apiType
     )
     if (!lookup.source?.videoUrl.isNullOrBlank()) return TrailerPreviewLookup(lookup.source)
+    directUrls.firstOrNull { it.isNotBlank() }?.let { url ->
+        return TrailerPreviewLookup(TrailerPlaybackSource(videoUrl = url))
+    }
 
     var ownIdsRefused = true
     val ownIds = if (trailerService.isYouTubeResting()) emptyList() else ytIds

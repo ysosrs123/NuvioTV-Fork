@@ -5,14 +5,21 @@ import com.nuvio.tv.data.repository.OpenFilesGuard
 
 /** Keep full-size heroes from evicting hundreds of small posters during a long browse.
  * Both LRUs share the existing total budget; no extra bitmap references are retained here.
+ *
+ * [folderPosterCap] > 0 (boxes up to 3.2 GB, so 3 GB boxes are covered): posters a collection folder adds on top of Home's are kept to that
+ * many while the folder is open and let go when it closes. Each holds a hardware picture with open handles, and
+ * folder and Home posters together reached a thousand picture buffers on a small TV.
  */
 class ArtworkMemoryCache(
     bytes: Long,
     private val undatedLimitMs: () -> Long = { posterMemoryLimitMs(PosterUpdates.interval) },
     private val now: () -> Long = { android.os.SystemClock.elapsedRealtime() },
     private val storedBefore: () -> Long = { PosterUpdates.memoryStoredBefore() },
+    private val folderPosterCap: Int = 0,
 ) : MemoryCache {
     private val lock = Any()
+    private val folderAdded = LinkedHashSet<MemoryCache.Key>()
+    private var foldersOpen = 0
     private val small = MemoryCache.Builder().maxSizeBytes(bytes - largeBudget(bytes)).build()
     private val large = MemoryCache.Builder().maxSizeBytes(largeBudget(bytes)).build()
     override val initialMaxSize = bytes
@@ -49,7 +56,9 @@ class ArtworkMemoryCache(
         // Remove the other variant if Coil upgrades the image behind a common URL key.
         if (entry.image.size <= 1024 * 1024) {
             large.remove(key)
+            val isNew = small[key] == null
             small[key] = entry
+            if (isNew && foldersOpen > 0 && folderPosterCap > 0) keepFolderPostersWithinCap(key)
         } else {
             small.remove(key)
             large[key] = entry
@@ -64,12 +73,38 @@ class ArtworkMemoryCache(
         small.trimToSize(size - largeBudget(size))
         large.trimToSize(largeBudget(size))
     }
-    override fun clear() = synchronized(lock) { small.clear(); large.clear() }
+    override fun clear() = synchronized(lock) { small.clear(); large.clear(); folderAdded.clear() }
 
-    private companion object {
-        const val STORED_AT = "nuvio#stored_at"
+    fun folderOpened() = synchronized(lock) { foldersOpen++ }
+
+    fun folderClosed() = synchronized(lock) {
+        if (foldersOpen > 0) foldersOpen--
+        if (foldersOpen == 0) {
+            folderAdded.forEach { small.remove(it) }
+            folderAdded.clear()
+        }
+    }
+
+    internal val folderPosterCount: Int get() = synchronized(lock) { folderAdded.size }
+
+    private fun keepFolderPostersWithinCap(added: MemoryCache.Key) {
+        folderAdded += added
+        if (folderAdded.size <= folderPosterCap) return
+        // Keys the cache let go already go first; removing them again costs nothing.
+        val oldest = folderAdded.iterator()
+        while (folderAdded.size > folderPosterCap && oldest.hasNext()) {
+            val key = oldest.next()
+            oldest.remove()
+            small.remove(key)
+        }
+    }
+
+    companion object {
+        /** Posters a folder may add: a few screens of its grid, well below the handle limits of small TVs. */
+        const val FOLDER_POSTER_CAP = 120
+        private const val STORED_AT = "nuvio#stored_at"
         // Retain one 1080p hero on smaller heaps without taking more than half
         // their budget. Larger heaps reserve three quarters for small artwork.
-        fun largeBudget(total: Long) = maxOf(total / 4, minOf(8L * 1024 * 1024, total / 2))
+        private fun largeBudget(total: Long) = maxOf(total / 4, minOf(8L * 1024 * 1024, total / 2))
     }
 }

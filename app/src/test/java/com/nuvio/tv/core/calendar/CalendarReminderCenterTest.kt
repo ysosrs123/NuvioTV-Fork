@@ -24,7 +24,7 @@ class CalendarReminderCenterTest {
 
     private class FakeData(private val clock: Clock) : CalendarReminderData {
         override val state = MutableStateFlow(CalendarState(profileId = 1, loaded = true))
-        override val settings = MutableStateFlow<CalendarSettings?>(CalendarSettings(profileId = 1))
+        override val settings = MutableStateFlow<CalendarSettings?>(CalendarSettings(profileId = 1, comingUpRow = true))
         override val playbackActive = MutableStateFlow(false)
         val seen = linkedSetOf<String>()
         val markCalls = mutableListOf<Set<String>>()
@@ -211,6 +211,27 @@ class CalendarReminderCenterTest {
         leaveHome(center)
         openHome(center)
         wait(Duration.ofMinutes(1))
+        assertEquals(1, data.settledRequests)
+    }
+
+    @Test fun noRefreshAtStartWhenNothingOnHomeOrInTheRemindersNeedsTheCalendar() = runTest {
+        val (data, center) = setUp()
+        data.settings.value = CalendarSettings(profileId = 1)
+        openHome(center)
+        wait(Duration.ofMinutes(1))
+        assertEquals(0, data.settledRequests)
+        data.settings.value = CalendarSettings(profileId = 1, comingUpRow = true)
+        leaveHome(center)
+        openHome(center)
+        wait(Duration.ofSeconds(21))
+        assertEquals(1, data.settledRequests)
+    }
+
+    @Test fun aReminderBellAloneKeepsTheRefreshAtStart() = runTest {
+        val (data, center) = setUp()
+        data.settings.value = CalendarSettings(profileId = 1, bellOn = setOf("series:imdb:tt1"))
+        openHome(center)
+        wait(Duration.ofSeconds(21))
         assertEquals(1, data.settledRequests)
     }
 

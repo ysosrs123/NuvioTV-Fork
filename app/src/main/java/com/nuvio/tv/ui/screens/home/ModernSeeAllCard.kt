@@ -36,6 +36,8 @@ import com.nuvio.tv.ui.components.nuvioCardDepth
 import com.nuvio.tv.ui.components.LocalCardDepthStyle
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.v2.components.arcSurfaceColor
+import com.nuvio.tv.ui.v2.components.arcTileEdge
 
 /** Last card of a Home row cut short at its title limit: opens the whole catalog. */
 @Composable
@@ -58,13 +60,14 @@ internal fun ModernSeeAllCard(
         onClick = onClick,
         shape = shape,
         light = isV2,
-        containerColor = NuvioTheme.colors.BackgroundCard,
+        containerColor = arcSurfaceColor(NuvioTheme.colors.BackgroundCard),
         focusedBorder = focusedBorder,
         modifier = Modifier
             .zIndex(if (focused) 1f else 0f)
             .then(if (cutRing) with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalCutRing(shape, { focused }, true) } else Modifier)
             .width(width)
             .height(height)
+            .arcTileEdge(shape, on = !focused)
             .rowFocusRing(focused, shape)
             .focusRequester(focusRequester)
             .onFocusChanged {

@@ -80,6 +80,7 @@ import com.nuvio.tv.ui.screens.home.ContinueWatchingItem
 import com.nuvio.tv.ui.screens.home.canMarkWatched
 import com.nuvio.tv.ui.screens.home.showsEpisodeCode
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
+import com.nuvio.tv.ui.v2.components.arcSurfaceColor
 import com.nuvio.tv.ui.v2.components.nuvioV2Focus
 import com.nuvio.tv.ui.theme.NuvioTheme
 import androidx.compose.ui.platform.LocalContext
@@ -243,20 +244,24 @@ fun ContinueWatchingSection(
             }
         }
 
+        // Read apart from composition: the row's layout is rewritten on every measure.
+        val restorerTarget by remember(listState, items, focusRequesters) {
+            derivedStateOf {
+                val visibleIndices = listState.layoutInfo.visibleItemsInfo
+                    .map { it.index }
+                    .filter { it in items.indices }
+                val idx = lastFocusedIndexState.intValue.takeIf { it in visibleIndices }
+                    ?: visibleIndices.firstOrNull()
+                idx?.let { focusRequesters[it] } ?: FocusRequester.Default
+            }
+        }
+
         CompositionLocalProvider(LocalBringIntoViewSpec provides horizontalBringIntoViewSpec) {
         LazyRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .focusRequester(rowFocusRequester)
-                .focusRestorer {
-                    val visibleIndices = listState.layoutInfo.visibleItemsInfo
-                        .map { it.index }
-                        .filter { it in items.indices }
-                    val idx = lastFocusedIndex.takeIf { it in visibleIndices }
-                        ?: visibleIndices.firstOrNull()
-                    idx?.let { focusRequesters[it] }
-                        ?: FocusRequester.Default
-                }
+                .focusRestorer(restorerTarget)
                 .focusGroup(),
             contentPadding = PaddingValues(horizontal = NuvioTheme.spacing.xxxl),
             horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.lg),
@@ -994,7 +999,7 @@ private fun WideCardContent(
                 style = cardDepthStyle
             )
             .clip(cardShape)
-            .background(NuvioTheme.colors.BackgroundCard)
+            .background(arcSurfaceColor(NuvioTheme.colors.BackgroundCard))
     ) {
         Box(
             modifier = Modifier

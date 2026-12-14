@@ -2,18 +2,28 @@ package com.nuvio.tv.ui.components
 
 import android.graphics.Bitmap
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
@@ -22,65 +32,201 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.toIntSize
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+/**
+ * The page behind open pop-ups, shared by every glass surface on screen: [soft] is the blurred quarter-size copy the
+ * page shows while covered, [face] the lightly softened sharper copy a lens looks through (null until a lens asks for it).
+ * [left], [top], [width] and [height] are where the page sits on screen, in pixels.
+ */
+class PageStill(
+    val face: ImageBitmap?,
+    val soft: ImageBitmap,
+    val left: Float,
+    val top: Float,
+    val width: Int,
+    val height: Int
+) {
+    fun withFace(face: ImageBitmap) = PageStill(face, soft, left, top, width, height)
+}
+
+/**
+ * Where a covered page hands its still on to the glass over it. The face is made only while a lens asks for it
+ * ([wantFace]), once the pop-up has settled.
+ */
+class PageStillSink {
+    var faceWanted by mutableIntStateOf(0)
+        private set
+    fun wantFace() { faceWanted++ }
+    fun unwantFace() { faceWanted = (faceWanted - 1).coerceAtLeast(0) }
+    var still by mutableStateOf<PageStill?>(null)
+        internal set
+    /** Run as the first pop-up is asked for, before it draws. */
+    internal var onCover: (() -> Unit)? = null
+}
 
 /**
  * While something covers this content, draw one soft still of it instead. The still is made once, from a small copy,
  * when the cover arrives; nothing is blurred per frame, and the content underneath is hidden while the still covers it.
- * If the still cannot be made the content simply stays sharp.
+ * If the still cannot be made the content simply stays sharp. With a [sink] the still is also shared with the glass on top;
+ * [peek] asks for a shared still while nothing covers the content (the notice pill), without softening the page.
+ * With [lens] the face is made with the soft still, from a window copy taken as the pop-up is asked for, and the page
+ * itself is blurred as the pop-up enters until that still stands in for it.
  */
 @Composable
-fun Modifier.softWhenCovered(covered: Boolean): Modifier {
+fun Modifier.softWhenCovered(covered: Boolean, sink: PageStillSink? = null, peek: Boolean = false, lens: Boolean = false): Modifier {
     val content = rememberGraphicsLayer()
     val small = rememberGraphicsLayer()
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current
     val view = LocalView.current
     val bounds = remember { android.graphics.Rect() }
+    val onScreen = remember { FloatArray(2) }
     val still = remember { mutableStateOf<ImageBitmap?>(null) }
     val shown = remember { Animatable(0f) }
     val hidden = remember { derivedStateOf { still.value != null && shown.value >= 1f } }
-    LaunchedEffect(covered) {
-        if (covered) {
-            withFrameNanos { }
-            val full = content.size
-            if (full.width > 0 && full.height > 0) {
-                val made = try {
-                    val target = SoftStill.targetSize(full.width, full.height)
-                    small.record(density, direction, target) {
-                        scale(target.width / full.width.toFloat(), target.height / full.height.toFloat(), Offset.Zero) {
-                            drawLayer(content)
+    val making = remember { Mutex() }
+    val coveredNow = rememberUpdatedState(covered)
+    val peekNow = rememberUpdatedState(peek && sink != null)
+    val lensNow = rememberUpdatedState(lens && sink != null)
+    val scope = rememberCoroutineScope()
+    val early = remember { arrayOfNulls<Deferred<SoftStill.Parts?>>(1) }
+    val live = remember { Animatable(0f) }
+    suspend fun shot(maxWidth: Int): ImageBitmap {
+        val full = content.size
+        val target = SoftStill.targetSize(full.width, full.height, maxWidth)
+        small.record(density, direction, target) {
+            scale(target.width / full.width.toFloat(), target.height / full.height.toFloat(), Offset.Zero) {
+                drawLayer(content)
+            }
+        }
+        return small.toImageBitmap()
+    }
+    suspend fun make(face: Boolean): PageStill? = making.withLock {
+        val full = content.size
+        if (full.width <= 0 || full.height <= 0) return@withLock null
+        fun placed(parts: SoftStill.Parts) = PageStill(parts.face, parts.soft, onScreen[0], onScreen[1], full.width, full.height)
+        val asked = early[0].takeIf { coveredNow.value }
+        early[0] = null
+        asked?.await()?.let { return@withLock placed(it) }
+        // The window has to be sharp again before it is copied a second time.
+        if (live.value > 0f) {
+            live.snapTo(0f)
+            repeat(2) { withFrameNanos { } }
+        }
+        var blank = false
+        val made = if (SoftStill.offScreenBlank) null else try {
+            val shot = shot(if (face) SoftStill.FACE_WIDTH else SoftStill.WIDTH)
+            withContext(Dispatchers.Default) { SoftStill.prepare(shot, face) }.also { blank = it == null }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (failure: Throwable) {
+            null
+        }
+        // Some boxes (Fire TV, AM9) cannot render a layer off screen and hand back an empty picture; copy the window instead.
+        val result = made ?: try {
+            SoftStill.windowCopy(view, bounds, face)?.also { if (blank) SoftStill.offScreenBlank = true }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (failure: Throwable) {
+            null
+        }
+        result?.let(::placed)
+    }
+    // A face asked for after the still, from the page's own layer. The window by now shows the soft still.
+    suspend fun makeFace(): ImageBitmap? = making.withLock {
+        val full = content.size
+        if (full.width <= 0 || full.height <= 0) return@withLock null
+        try {
+            val shot = shot(SoftStill.FACE_WIDTH)
+            withContext(Dispatchers.Default) { SoftStill.prepareFace(shot) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (failure: Throwable) {
+            null
+        }
+    }
+    if (sink != null) DisposableEffect(sink) {
+        sink.onCover = {
+            early[0] = null
+            if (lensNow.value && still.value == null) {
+                early[0] = SoftStill.requestCopy(view, bounds, SoftStill.FACE_WIDTH)?.let { copy ->
+                    scope.async(Dispatchers.Default) {
+                        try {
+                            SoftStill.prepareCopy(copy, face = true)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (failure: Throwable) {
+                            null
                         }
                     }
-                    val shot = small.toImageBitmap()
-                    withContext(Dispatchers.Default) { SoftStill.soften(shot) }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (failure: Throwable) {
-                    null
                 }
-                // Some boxes (Fire TV) cannot render a layer off screen and hand back an empty picture; copy the window instead.
-                val result = made ?: try {
-                    SoftStill.windowCopy(view, bounds)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (failure: Throwable) {
-                    null
-                }
-                if (result != null) still.value = result
             }
-            if (still.value != null) shown.animateTo(1f, tween(SoftStill.IN_MS))
+        }
+        onDispose { sink.onCover = null }
+    }
+    LaunchedEffect(covered) {
+        if (covered) {
+            // Only once the copy has been asked for, so it is of the sharp page.
+            val entering = if (early[0] == null) null else launch {
+                live.animateTo(1f, tween(SoftStill.ENTRANCE_MS, easing = LinearOutSlowInEasing))
+            }
+            if (entering == null) withFrameNanos { }
+            val made = make(face = lensNow.value)
+            if (made == null) com.nuvio.tv.ui.v2.components.LiquidLens.trace { "page still not made" }
+            if (made != null) {
+                sink?.still = made
+                entering?.join()
+                still.value = made.soft
+            }
+            // The live blur was given up if the early copy failed.
+            if (made != null && live.value > 0f) {
+                // The still is as soft as the live blur, so it takes over at once.
+                shown.snapTo(1f)
+                live.snapTo(0f)
+            } else {
+                live.snapTo(0f)
+                if (still.value != null) shown.animateTo(1f, tween(SoftStill.IN_MS))
+            }
+            if (sink == null || made == null || made.face != null) return@LaunchedEffect
+            snapshotFlow { sink.faceWanted > 0 }.first { it }
+            repeat(SoftStill.FACE_SETTLE_FRAMES) { withFrameNanos { } }
+            val face = makeFace()
+            if (face == null) {
+                com.nuvio.tv.ui.v2.components.LiquidLens.trace { "face not made: the page copy came back empty" }
+                return@LaunchedEffect
+            }
+            if (coveredNow.value && sink.still === made) sink.still = made.withFace(face)
         } else {
+            if (!peekNow.value) sink?.still = null
+            launch { live.animateTo(0f, tween(SoftStill.OUT_MS)) }
             shown.animateTo(0f, tween(SoftStill.OUT_MS))
             still.value = null
+        }
+    }
+    LaunchedEffect(peek && sink != null) {
+        if (peekNow.value) {
+            if (coveredNow.value || sink?.still != null) return@LaunchedEffect
+            repeat(SoftStill.FACE_SETTLE_FRAMES) { withFrameNanos { } }
+            val made = make(face = true) ?: return@LaunchedEffect
+            if (peekNow.value && !coveredNow.value) sink?.still = made
+        } else if (!coveredNow.value) {
+            sink?.still = null
         }
     }
     // The still and its fade sit outside the content's own layer, so fading never records the page again.
@@ -95,8 +241,15 @@ fun Modifier.softWhenCovered(covered: Boolean): Modifier {
         .onGloballyPositioned {
             val at = it.positionInWindow()
             bounds.set(at.x.toInt(), at.y.toInt(), at.x.toInt() + it.size.width, at.y.toInt() + it.size.height)
+            val screen = it.positionOnScreen()
+            onScreen[0] = screen.x
+            onScreen[1] = screen.y
         }
-        .graphicsLayer { alpha = if (hidden.value) 0f else 1f }
+        .graphicsLayer {
+            alpha = if (hidden.value) 0f else 1f
+            val radius = SoftStill.liveBlurRadius(size.width) * live.value
+            renderEffect = if (radius >= 1f) BlurEffect(radius, radius, TileMode.Clamp) else null
+        }
         .drawWithContent {
             content.record(this, layoutDirection, size.toIntSize()) { this@drawWithContent.drawContent() }
             drawLayer(content)
@@ -106,13 +259,124 @@ fun Modifier.softWhenCovered(covered: Boolean): Modifier {
 internal object SoftStill {
     const val IN_MS = 190
     const val OUT_MS = 150
-    private const val WIDTH = 240
-    private const val RADIUS = 3
+    /** Set once the window copy has had to stand in for an off-screen render, so that is not tried again. */
+    @Volatile var offScreenBlank = false
+    private val copyHandler by lazy {
+        android.os.Handler(android.os.HandlerThread("SoftStill").apply { start() }.looper)
+    }
+    /** About how long a pop-up takes to enter. */
+    const val ENTRANCE_MS = 230
+    /** The live blur that looks like the soft still: its three box passes come to 44 px on a 1920 px page. */
+    fun liveBlurRadius(width: Float): Float = 44f * width / 1920f
+    /** The soft page: a quarter of a 1080p page across, blurred about as much as the old 240 px still. */
+    const val WIDTH = 480
+    private const val RADIUS = 6
     private const val PASSES = 3
+    /** The face a lens looks through: 720 px across, only lightly softened. */
+    const val FACE_WIDTH = 720
+    private const val FACE_RADIUS = 3
+    private const val FACE_PASSES = 2
+    /** The face is made this many frames after the pop-up's open fade, never on its first frames. */
+    const val FACE_SETTLE_FRAMES = 3
+    private const val WARM_W = 48
+    private const val WARM_H = 27
 
-    fun targetSize(width: Int, height: Int): IntSize =
-        if (width <= WIDTH) IntSize(width, height)
-        else IntSize(WIDTH, (height.toLong() * WIDTH / width).toInt().coerceAtLeast(1))
+    class Parts(val soft: ImageBitmap, val face: ImageBitmap?)
+
+    fun targetSize(width: Int, height: Int, maxWidth: Int = WIDTH): IntSize =
+        if (width <= maxWidth) IntSize(width, height)
+        else IntSize(maxWidth, (height.toLong() * maxWidth / width).toInt().coerceAtLeast(1))
+
+    /** The soft still's size from a copy of [width] x [height], which may be the larger face copy. */
+    fun softSize(width: Int, height: Int): IntSize = targetSize(width, height, WIDTH)
+
+    /** Runs the softening once on a tiny picture, so the first real pop-up does not pay for loading and compiling it. */
+    @Volatile private var warmed = false
+    fun warmUp() {
+        if (warmed) return
+        val pixels = IntArray(WARM_W * WARM_H) { i -> if (i % 7 == 0) 0xFFFFFFFF.toInt() else 0xFF203040.toInt() }
+        softParts(pixels, WARM_W, WARM_H, face = true)?.let {
+            it.soft.asAndroidBitmap().recycle()
+            it.face?.asAndroidBitmap()?.recycle()
+        }
+        warmed = true
+    }
+
+    /** The soft still and, when [face] is asked for, the lens face, from one copy of the page. */
+    fun prepare(shot: ImageBitmap, face: Boolean): Parts? {
+        val shotBitmap = shot.asAndroidBitmap()
+        val w = shotBitmap.width
+        val h = shotBitmap.height
+        return softParts(pixelsOf(shotBitmap), w, h, face)
+    }
+
+    /** The lens face alone, ready on the GPU before it is drawn. */
+    fun prepareFace(shot: ImageBitmap): ImageBitmap? {
+        val shotBitmap = shot.asAndroidBitmap()
+        val w = shotBitmap.width
+        val h = shotBitmap.height
+        val pixels = pixelsOf(shotBitmap)
+        if (isFlat(pixels)) return null
+        return faceOf(premultiply(pixels), w, h)
+    }
+
+    private fun pixelsOf(shotBitmap: Bitmap): IntArray {
+        val source = if (shotBitmap.config == Bitmap.Config.ARGB_8888) shotBitmap
+            else checkNotNull(shotBitmap.copy(Bitmap.Config.ARGB_8888, false))
+        val w = source.width
+        val h = source.height
+        val pixels = IntArray(w * h)
+        source.getPixels(pixels, 0, w, 0, 0, w, h)
+        if (source !== shotBitmap) source.recycle()
+        shotBitmap.recycle()
+        return pixels
+    }
+
+    private fun faceOf(premultiplied: IntArray, w: Int, h: Int): ImageBitmap {
+        var out = premultiplied
+        repeat(FACE_PASSES) { out = boxBlur(out, w, h, FACE_RADIUS) }
+        val bitmap = Bitmap.createBitmap(unpremultiply(out), w, h, Bitmap.Config.ARGB_8888)
+        bitmap.prepareToDraw()
+        return bitmap.asImageBitmap()
+    }
+
+    private fun softParts(pixels: IntArray, w: Int, h: Int, face: Boolean): Parts? {
+        // A copy of one flat colour means the page could not be copied (a page always has something on it);
+        // hiding the page behind it would show a black screen, so the page stays sharp.
+        if (isFlat(pixels)) {
+            android.util.Log.w("SoftCover", "page copy came back flat (${w}x$h, 0x${Integer.toHexString(pixels.firstOrNull() ?: 0)})")
+            return null
+        }
+        val premultiplied = premultiply(pixels)
+        val faceImage = if (face) faceOf(premultiplied, w, h) else null
+        val small = softSize(w, h)
+        val softSource = if (small.width == w && small.height == h) premultiplied
+            else downscale(premultiplied, w, h, small.width, small.height)
+        var out = softSource
+        repeat(PASSES) { out = boxBlur(out, small.width, small.height, RADIUS) }
+        return Parts(Bitmap.createBitmap(unpremultiply(out), small.width, small.height, Bitmap.Config.ARGB_8888).asImageBitmap(), faceImage)
+    }
+
+    /** Box-averages premultiplied pixels down to [tw] x [th]: every source pixel counts once, so nothing shimmers. */
+    fun downscale(src: IntArray, w: Int, h: Int, tw: Int, th: Int): IntArray {
+        val out = IntArray(tw * th)
+        for (ty in 0 until th) {
+            val y0 = (ty.toLong() * h / th).toInt()
+            val y1 = (((ty + 1).toLong() * h / th).toInt()).coerceAtLeast(y0 + 1).coerceAtMost(h)
+            for (tx in 0 until tw) {
+                val x0 = (tx.toLong() * w / tw).toInt()
+                val x1 = (((tx + 1).toLong() * w / tw).toInt()).coerceAtLeast(x0 + 1).coerceAtMost(w)
+                var a = 0; var r = 0; var g = 0; var b = 0
+                for (y in y0 until y1) for (x in x0 until x1) {
+                    val c = src[y * w + x]
+                    a += c ushr 24; r += (c shr 16) and 0xFF; g += (c shr 8) and 0xFF; b += c and 0xFF
+                }
+                val n = (y1 - y0) * (x1 - x0)
+                out[ty * tw + tx] = ((a / n) shl 24) or ((r / n) shl 16) or ((g / n) shl 8) or (b / n)
+            }
+        }
+        return out
+    }
 
     /** The window the view draws into: a dialog's own window, else its activity's. */
     private fun windowOf(view: android.view.View): android.view.Window? {
@@ -129,51 +393,42 @@ internal object SoftStill {
         return null
     }
 
-    /** A small copy of what the window shows inside [bounds], scaled down by the copy itself, then softened. */
-    suspend fun windowCopy(view: android.view.View, bounds: android.graphics.Rect): ImageBitmap? {
+    /** Asks now for a copy of what the window shows inside [bounds], scaled down by the copy itself. */
+    fun requestCopy(view: android.view.View, bounds: android.graphics.Rect, maxWidth: Int): Deferred<Bitmap?>? {
         if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O) return null
         if (bounds.width() <= 0 || bounds.height() <= 0) return null
         val window = windowOf(view) ?: return null
-        val target = targetSize(bounds.width(), bounds.height())
+        val target = targetSize(bounds.width(), bounds.height(), maxWidth)
         val bitmap = Bitmap.createBitmap(target.width, target.height, Bitmap.Config.ARGB_8888)
-        val copied = suspendCancellableCoroutine { done ->
+        val copy = CompletableDeferred<Bitmap?>()
+        try {
             android.view.PixelCopy.request(window, android.graphics.Rect(bounds), bitmap, { code ->
-                if (done.isActive) done.resumeWith(Result.success(code == android.view.PixelCopy.SUCCESS))
-            }, android.os.Handler(android.os.Looper.getMainLooper()))
-        }
-        if (!copied) {
+                copy.complete(bitmap.takeIf { code == android.view.PixelCopy.SUCCESS })
+            }, copyHandler)
+        } catch (failure: IllegalArgumentException) {
             bitmap.recycle()
             return null
         }
-        android.util.Log.i("SoftCover", "page copied from the window (${target.width}x${target.height})")
-        return withContext(Dispatchers.Default) { soften(bitmap.asImageBitmap()) }
+        return copy
+    }
+
+    /** Softens a window copy once it lands, all off the main thread. */
+    suspend fun prepareCopy(copy: Deferred<Bitmap?>, face: Boolean): Parts? = withContext(Dispatchers.Default) {
+        copy.await()?.let { bitmap ->
+            android.util.Log.i("SoftCover", "page copied from the window (${bitmap.width}x${bitmap.height})")
+            prepare(bitmap.asImageBitmap(), face)
+        }
+    }
+
+    suspend fun windowCopy(view: android.view.View, bounds: android.graphics.Rect, face: Boolean = false): Parts? {
+        val copy = requestCopy(view, bounds, if (face) FACE_WIDTH else WIDTH) ?: return null
+        return prepareCopy(copy, face)
     }
 
     fun isFlat(pixels: IntArray): Boolean {
         if (pixels.isEmpty()) return true
         val first = pixels[0]
         return pixels.all { it == first }
-    }
-
-    fun soften(shot: ImageBitmap): ImageBitmap? {
-        val shotBitmap = shot.asAndroidBitmap()
-        val source = if (shotBitmap.config == Bitmap.Config.ARGB_8888) shotBitmap
-            else checkNotNull(shotBitmap.copy(Bitmap.Config.ARGB_8888, false))
-        val w = source.width
-        val h = source.height
-        val pixels = IntArray(w * h)
-        source.getPixels(pixels, 0, w, 0, 0, w, h)
-        if (source !== shotBitmap) source.recycle()
-        shotBitmap.recycle()
-        // A copy of one flat colour means the page could not be copied (a page always has something on it);
-        // hiding the page behind it would show a black screen, so the page stays sharp.
-        if (isFlat(pixels)) {
-            android.util.Log.w("SoftCover", "page copy came back flat (${w}x$h, 0x${Integer.toHexString(pixels.firstOrNull() ?: 0)})")
-            return null
-        }
-        var out = premultiply(pixels)
-        repeat(PASSES) { out = boxBlur(out, w, h, RADIUS) }
-        return Bitmap.createBitmap(unpremultiply(out), w, h, Bitmap.Config.ARGB_8888).asImageBitmap()
     }
 
     /** Blurring straight colours lets transparent pixels pull edges towards grey; blur weighted by alpha instead. */

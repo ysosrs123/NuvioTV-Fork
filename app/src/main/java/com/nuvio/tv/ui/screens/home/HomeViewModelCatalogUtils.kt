@@ -17,14 +17,19 @@ internal fun HomeViewModel.catalogKey(addonId: String, type: String, catalogId: 
 
 internal suspend fun HomeViewModel.buildHomeCatalogLoadSignature(addons: List<Addon>): String {
     val disabledKeys = disabledHomeCatalogKeys
-    return withContext(Dispatchers.Default) { homeCatalogLoadSignature(addons, disabledKeys) }
+    val ratingLimited = isRatingLimited()
+    return withContext(Dispatchers.Default) { homeCatalogLoadSignature(addons, disabledKeys, ratingLimited) }
 }
 
 /**
  * A fixed-size fingerprint of everything a Home catalogue load depends on. The order of add-ons, catalogues and
  * hidden keys does not change it.
  */
-internal fun homeCatalogLoadSignature(addons: List<Addon>, disabledKeys: Collection<String>): String {
+internal fun homeCatalogLoadSignature(
+    addons: List<Addon>,
+    disabledKeys: Collection<String>,
+    ratingLimited: Boolean = false
+): String {
     val digest = java.security.MessageDigest.getInstance("SHA-256")
     fun hash(text: String): String = String(digest.digest(text.toByteArray(Charsets.UTF_8)), Charsets.ISO_8859_1)
     val catalogHashes = ArrayList<String>(addons.sumOf { it.catalogs.size })
@@ -78,6 +83,7 @@ internal fun homeCatalogLoadSignature(addons: List<Addon>, disabledKeys: Collect
         digest.update(key.toByteArray(Charsets.UTF_8))
         digest.update(','.code.toByte())
     }
+    if (ratingLimited) digest.update("::limited".toByteArray(Charsets.US_ASCII))
     return java.math.BigInteger(1, digest.digest()).toString(16)
 }
 

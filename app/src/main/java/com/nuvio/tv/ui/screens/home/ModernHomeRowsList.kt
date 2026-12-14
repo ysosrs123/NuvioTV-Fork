@@ -499,6 +499,8 @@ internal fun ModernHomeRowsList(
         null
     }
 
+    val rowListKeys = remember(carouselRows) { HomeLazyKeys.unique("rows", carouselRows.list.map { it.key }) }
+
     CompositionLocalProvider(
         LocalBringIntoViewSpec provides verticalRowBringIntoViewSpec,
         LocalFastScrollActive provides isFastScrolling,
@@ -657,7 +659,7 @@ internal fun ModernHomeRowsList(
         ) {
             itemsIndexed(
                 items = carouselRows.list,
-                key = { _, row -> row.key },
+                key = { index, row -> rowListKeys.getOrNull(index) ?: row.key },
                 contentType = { _, row -> row.apiType ?: "modern_home_row" }
             ) { rowIndex, row ->
                 val stableOnContinueWatchingOptions = remember(onContinueWatchingOptions) {

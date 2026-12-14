@@ -80,6 +80,8 @@ import com.nuvio.tv.ui.util.formatAddonTypeLabel
 import com.nuvio.tv.ui.util.localizedContentType
 import com.nuvio.tv.ui.util.contentTextDirection
 import androidx.compose.ui.platform.LocalContext
+import com.nuvio.tv.ui.v2.components.arcSurfaceColor
+import com.nuvio.tv.ui.v2.components.arcTileBorder
 
 private const val UPDATING_ROW_ALPHA = 0.4f
 
@@ -473,7 +475,7 @@ fun CatalogRowSection(
                     trailerPreviewUrl = trailerPreviewUrls[item.id],
                     trailerPreviewAudioUrl = trailerPreviewAudioUrls[item.id],
                     onRequestTrailerPreview = latestOnRequestTrailerPreview,
-                    isWatched = latestIsItemWatched(item),
+                    isWatched = rememberPosterWatched(item, latestIsItemWatched),
                     onFocus = onFocusStable,
                     onBackdropExpandedChanged = null,
                     onClick = onItemClickStable,
@@ -506,9 +508,10 @@ fun CatalogRowSection(
                             .focusProperties { canFocus = false },
                         shape = CardDefaults.shape(shape = seeAllCardShape),
                         colors = CardDefaults.colors(
-                            containerColor = NuvioTheme.colors.BackgroundCard,
-                            focusedContainerColor = NuvioTheme.colors.BackgroundCard
-                        )
+                            containerColor = arcSurfaceColor(NuvioTheme.colors.BackgroundCard),
+                            focusedContainerColor = arcSurfaceColor(NuvioTheme.colors.BackgroundCard)
+                        ),
+                        border = CardDefaults.border(border = arcTileBorder(seeAllCardShape))
                     ) {
                         Box(
                             modifier = Modifier
@@ -540,10 +543,11 @@ fun CatalogRowSection(
                             .then(directionalFocusModifier),
                         shape = CardDefaults.shape(shape = seeAllCardShape),
                         colors = CardDefaults.colors(
-                            containerColor = NuvioTheme.colors.BackgroundCard,
-                            focusedContainerColor = NuvioTheme.colors.BackgroundCard
+                            containerColor = arcSurfaceColor(NuvioTheme.colors.BackgroundCard),
+                            focusedContainerColor = arcSurfaceColor(NuvioTheme.colors.BackgroundCard)
                         ),
                         border = CardDefaults.border(
+                            border = arcTileBorder(seeAllCardShape),
                             focusedBorder = Border(
                                 border = NuvioTheme.focusRing.border(posterCardStyle.focusedBorderWidth),
                                 shape = seeAllCardShape

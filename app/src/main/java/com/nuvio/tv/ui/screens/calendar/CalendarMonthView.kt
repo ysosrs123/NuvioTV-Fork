@@ -24,6 +24,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRestorer
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -73,6 +74,10 @@ import com.nuvio.tv.ui.v2.components.nuvioGlass
 import com.nuvio.tv.ui.v2.components.nuvioV2Focus
 import java.time.LocalDate
 import java.time.YearMonth
+import com.nuvio.tv.ui.v2.components.arcSurface
+import com.nuvio.tv.ui.v2.components.SurfaceKind
+import com.nuvio.tv.ui.v2.components.ObsidianGlass
+import com.nuvio.tv.ui.v2.components.arcOriginalFocusContent
 
 @Composable
 internal fun CalendarMonthView(
@@ -259,6 +264,7 @@ private fun CalendarMonthCell(
 ) {
     val v2 = LocalV2Appearance.current != null
     val shape = RoundedCornerShape(NuvioTheme.radii.sm)
+    val cutRing = ObsidianGlass.originalCutRing()
     Box(modifier.padding(NuvioTheme.spacing.xxs)) {
         Box(
             Modifier
@@ -267,16 +273,17 @@ private fun CalendarMonthCell(
                 .then(
                     when {
                         v2 && focused -> Modifier.nuvioGlass(GlassRole.CONTROL, focused = true, shape = shape)
-                        focused -> Modifier.border(NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs), shape)
+                        focused && !cutRing -> Modifier.border(NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs), shape)
                         else -> Modifier
                     }
                 )
+                .then(with(ObsidianGlass) { Modifier.originalCutRing(shape, { focused }, cutRing) })
                 .clip(shape)
-                .background(
+                .then(
                     when {
-                        selected && !focused -> NuvioTheme.colors.FocusBackground.copy(alpha = .5f)
-                        inMonth -> NuvioTheme.colors.BackgroundCard.copy(alpha = .35f)
-                        else -> Color.Transparent
+                        selected && !focused -> Modifier.background(NuvioTheme.colors.FocusBackground.copy(alpha = .5f))
+                        inMonth -> Modifier.arcSurface(SurfaceKind.PLAIN, shape, NuvioTheme.colors.BackgroundCard.copy(alpha = .35f))
+                        else -> Modifier
                     }
                 )
         ) {
@@ -378,7 +385,7 @@ private fun CalendarMosaicTile(row: CalendarRow, logoHeight: Dp, modifier: Modif
 
 @Composable
 private fun CalendarMoreTile(more: Int, modifier: Modifier) {
-    Box(modifier.background(NuvioTheme.colors.BackgroundElevated), contentAlignment = Alignment.Center) {
+    Box(modifier.arcSurface(SurfaceKind.PLAIN, RectangleShape, NuvioTheme.colors.BackgroundElevated), contentAlignment = Alignment.Center) {
         Text(
             text = stringResource(R.string.calendar_month_more, more),
             style = MaterialTheme.typography.titleMedium,
@@ -446,8 +453,7 @@ private fun CalendarDayPanel(
         }
     }
     if (v2) NuvioGlassSurface(GlassRole.PANEL, modifier, shape = shape, stoneCard = true) { content() }
-    else if (com.nuvio.tv.ui.v2.components.ObsidianGlass.originalObsidian()) Box(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { modifier.obsidianPane(shape, still = true) }.clip(shape)) { content() }
-    else Box(modifier.clip(shape).background(NuvioTheme.colors.BackgroundCard)) { content() }
+    else Box(modifier.arcSurface(SurfaceKind.PANEL, shape, NuvioTheme.colors.BackgroundCard).clip(shape)) { content() }
 }
 
 /** The day's first title as a large picture, the rest as a small picture with name, episode, time and network. */
@@ -509,6 +515,7 @@ private fun CalendarDayPanelItem(
         shape = shape,
         performance = performance,
         focusedScale = 1.02f,
+        control = true,
         modifier = cardModifier.fillMaxWidth(),
         onFocus = { if (it) onFocused(row) }
     ) { focused ->
@@ -516,7 +523,7 @@ private fun CalendarDayPanelItem(
             Modifier
                 .fillMaxWidth()
                 .then(if (v2 && focused) Modifier.nuvioGlass(GlassRole.CONTROL, focused = true, shape = shape) else Modifier)
-                .background(if (!v2 && focused) NuvioTheme.colors.FocusBackground else Color.Transparent)
+                .then(if (!v2 && focused) Modifier.calendarFocusFill(shape) else Modifier)
                 .padding(NuvioTheme.spacing.xxs),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -540,14 +547,14 @@ private fun CalendarDayPanelItem(
                     text = row.name ?: stringResource(R.string.calendar_unknown_title),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = NuvioTheme.colors.TextPrimary,
+                    color = arcOriginalFocusContent(focused, NuvioTheme.colors.TextPrimary),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = (listOfNotNull(code ?: calendarRowLine(row).takeIf { it.isNotEmpty() }) + details).joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
-                    color = NuvioTheme.colors.TextSecondary,
+                    color = arcOriginalFocusContent(focused, NuvioTheme.colors.TextSecondary),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

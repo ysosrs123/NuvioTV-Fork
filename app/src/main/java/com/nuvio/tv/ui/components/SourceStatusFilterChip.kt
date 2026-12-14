@@ -58,10 +58,11 @@ fun SourceStatusFilterChip(
                 if (it.isFocused && !isSelected && isSelectable) onFocusSelect?.invoke()
             }
         ) {
+            val onPill = com.nuvio.tv.ui.v2.components.LocalFilterPillOnPill.current
             if (status == SourceChipStatus.LOADING) LoadingIndicator(
-                Modifier.size(SourceChipLoadingIndicatorSize), color = NuvioTheme.colors.TextSecondary)
+                Modifier.size(SourceChipLoadingIndicatorSize), color = if (onPill) com.nuvio.tv.ui.v2.appearance.PureBlackLook.PillText else NuvioTheme.colors.TextSecondary)
             Text(name, style = MaterialTheme.typography.labelLarge,
-                color = if (status == SourceChipStatus.ERROR) NuvioTheme.colors.Error else NuvioTheme.colors.TextPrimary)
+                color = if (onPill) com.nuvio.tv.ui.v2.appearance.PureBlackLook.PillText else if (status == SourceChipStatus.ERROR) NuvioTheme.colors.Error else NuvioTheme.colors.TextPrimary)
         }
         return
     }

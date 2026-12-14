@@ -1411,6 +1411,7 @@ private fun ModernHomeHero(
 ) {
     val preparedHeroScene = rememberPreparedHeroScene(liveScene, heroMediaWidthPx, heroMediaHeightPx)
     val heroSceneState = remember(preparedHeroScene) { { preparedHeroScene.value } }
+    com.nuvio.tv.ui.v2.appearance.HoldArtworkAccent()
     LaunchedEffect(artworkAccent, preparedHeroScene) {
         snapshotFlow { preparedHeroScene.value.artwork.ownerKey to preparedHeroScene.value.heroBackdrop }
             .collect { (owner, url) -> artworkAccent?.select(owner.orEmpty(), url) }

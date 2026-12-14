@@ -1,7 +1,6 @@
 package com.nuvio.tv.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -37,14 +36,13 @@ fun ProfileAvatarCircle(
     colorHex: String,
     modifier: Modifier = Modifier,
     size: Dp = 80.dp,
-    isSelected: Boolean = false,
     avatarImageUrl: String? = null,
     imageCrossfade: Boolean = true
 ) {
     if (com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null) {
         com.nuvio.tv.ui.v2.components.NuvioAvatar(
             avatar = com.nuvio.tv.ui.v2.components.AvatarModel(name, name, colorHex, avatarImageUrl),
-            size = size, selected = isSelected, modifier = modifier
+            size = size, modifier = modifier
         )
         return
     }
@@ -67,14 +65,7 @@ fun ProfileAvatarCircle(
         modifier = modifier
             .size(size)
             .clip(CircleShape)
-            .background(avatarColor, CircleShape)
-            .then(
-                if (isSelected) {
-                    Modifier.border(3.dp, Color.White, CircleShape)
-                } else {
-                    Modifier
-                }
-            ),
+            .background(avatarColor, CircleShape),
         contentAlignment = Alignment.Center
     ) {
         if (avatarShowsPlaceholder(avatarImageUrl, imageLoaded)) {

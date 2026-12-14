@@ -106,4 +106,43 @@ class ArtworkMemoryCacheTest {
         cache[addon] = image(1_000)
         assertNotNull(cache[addon])
     }
+    @Test fun aFolderKeepsOnlyItsCapOfNewPostersAndLetsThemGoWhenItCloses() {
+        val cache = ArtworkMemoryCache(64L * 1024 * 1024, folderPosterCap = 3)
+        val home = MemoryCache.Key("home")
+        cache[home] = image(100_000)
+        cache.folderOpened()
+        cache[home] = image(100_000)
+        repeat(5) { cache[MemoryCache.Key("folder$it")] = image(100_000) }
+        assertEquals(3, cache.folderPosterCount)
+        assertNull(cache[MemoryCache.Key("folder0")])
+        assertNull(cache[MemoryCache.Key("folder1")])
+        assertNotNull(cache[MemoryCache.Key("folder4")])
+        cache.folderClosed()
+        assertNull(cache[MemoryCache.Key("folder4")])
+        assertNotNull(cache[home])
+        assertEquals(0, cache.folderPosterCount)
+    }
+
+    @Test fun nestedFoldersReleaseOnlyWhenTheLastCloses() {
+        val cache = ArtworkMemoryCache(64L * 1024 * 1024, folderPosterCap = 10)
+        cache.folderOpened()
+        cache[MemoryCache.Key("outer")] = image(100_000)
+        cache.folderOpened()
+        cache[MemoryCache.Key("inner")] = image(100_000)
+        cache.folderClosed()
+        assertNotNull(cache[MemoryCache.Key("inner")])
+        cache.folderClosed()
+        assertNull(cache[MemoryCache.Key("inner")])
+        assertNull(cache[MemoryCache.Key("outer")])
+    }
+
+    @Test fun biggerBoxesHaveNoFolderCap() {
+        val cache = ArtworkMemoryCache(64L * 1024 * 1024)
+        cache.folderOpened()
+        repeat(200) { cache[MemoryCache.Key("folder$it")] = image(50_000) }
+        cache.folderClosed()
+        assertEquals(0, cache.folderPosterCount)
+        assertNotNull(cache[MemoryCache.Key("folder199")])
+        assertNotNull(cache[MemoryCache.Key("folder0")])
+    }
 }

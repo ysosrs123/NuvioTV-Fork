@@ -17,7 +17,11 @@ class TrailerPreviewLookupTest {
     private val trailerService = mockk<TrailerService>(relaxed = true)
     private val tmdbService = mockk<TmdbService>(relaxed = true)
 
-    private suspend fun lookup(imdbId: String? = null, ytIds: List<String> = emptyList()) = lookupTrailerPreview(
+    private suspend fun lookup(
+        imdbId: String? = null,
+        ytIds: List<String> = emptyList(),
+        directUrls: List<String> = emptyList()
+    ) = lookupTrailerPreview(
         trailerService = trailerService,
         tmdbService = tmdbService,
         itemId = "kitsu:1",
@@ -25,8 +29,22 @@ class TrailerPreviewLookupTest {
         title = "Title",
         year = "2026",
         imdbId = imdbId,
-        ytIds = ytIds
+        ytIds = ytIds,
+        directUrls = directUrls
     )
+
+    @Test
+    fun `a direct trailer link plays before the item's YouTube ids`() = runTest {
+        coEvery { tmdbService.ensureTmdbId(any(), any(), any()) } returns null
+        coEvery { trailerService.lookupTrailer(any(), any(), any(), any(), any()) } returns
+            TrailerLookupResult.DEFINITE_MISS
+
+        val result = lookup(ytIds = listOf("aaaaaaaaaaa"), directUrls = listOf("https://cdn.example/trailer.mp4"))
+
+        assertEquals("https://cdn.example/trailer.mp4", result.source?.videoUrl)
+        assertFalse(result.rememberMiss)
+        coVerify(exactly = 0) { trailerService.lookupYouTubeTrailer(any(), any(), any()) }
+    }
 
     @Test
     fun `the IMDb id bypasses the TMDB lookup`() = runTest {

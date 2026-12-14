@@ -35,6 +35,21 @@ class PictureMemoryReleaseTest {
         assertTrue(PictureMemoryRelease.warningReleaseDue(15_000L, 10_000L))
     }
 
+    @Test
+    fun `a forced collection only before playback, on the last warning, and during a film with little in swap`() {
+        val noSwapRead: () -> Long? = { throw AssertionError("swap is read only during a film") }
+        assertTrue(PictureMemoryRelease.forcesCollection(PictureMemoryRelease.Reason.BEFORE_PLAYBACK, noSwapRead))
+        assertTrue(PictureMemoryRelease.forcesCollection(PictureMemoryRelease.Reason.ON_LOW_MEMORY, noSwapRead))
+        assertTrue(PictureMemoryRelease.forcesCollection(PictureMemoryRelease.Reason.ADDRESS_SPACE, noSwapRead))
+        assertFalse(PictureMemoryRelease.forcesCollection(PictureMemoryRelease.Reason.ON_WARNING, noSwapRead))
+        val duringFilm = PictureMemoryRelease.Reason.DURING_FILM
+        assertTrue(PictureMemoryRelease.forcesCollection(duringFilm) { 0L })
+        assertTrue(PictureMemoryRelease.forcesCollection(duringFilm) { null })
+        assertTrue(PictureMemoryRelease.forcesCollection(duringFilm) { PictureMemoryRelease.SWAPPED_SKIP_GC_KB })
+        assertFalse(PictureMemoryRelease.forcesCollection(duringFilm) { PictureMemoryRelease.SWAPPED_SKIP_GC_KB + 1 })
+        assertFalse(PictureMemoryRelease.forcesCollection(duringFilm) { 106_372L })
+    }
+
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun `closing the player before the delay keeps Home's pictures`() {

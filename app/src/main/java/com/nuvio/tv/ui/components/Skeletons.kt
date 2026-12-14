@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.components
 
+import androidx.compose.ui.graphics.compositeOver
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.compose.animation.core.LinearEasing
@@ -39,6 +40,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import com.nuvio.tv.ui.v2.appearance.LiquidTint
+import com.nuvio.tv.ui.v2.components.ArcLook
+import com.nuvio.tv.ui.v2.components.SurfaceKind
+import com.nuvio.tv.ui.v2.components.arcGlassTint
+import com.nuvio.tv.ui.v2.components.arcLook
+import com.nuvio.tv.ui.v2.components.arcSurface
 
 @Composable
 fun StreamsSkeletonList(
@@ -69,7 +76,7 @@ fun StreamCardSkeleton(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(NuvioTheme.radii.xl))
-            .background(NuvioTheme.colors.BackgroundElevated)
+            .arcSurface(SurfaceKind.PLAIN, RoundedCornerShape(NuvioTheme.radii.xl), NuvioTheme.colors.BackgroundElevated)
             .padding(NuvioTheme.spacing.lg)
     ) {
         Row(
@@ -443,7 +450,13 @@ fun SkeletonPill(
 
 @Composable
 fun rememberShimmerFill(backdropAware: Boolean = false): ShimmerFill {
-    val shimmerColors = if (backdropAware) {
+    val look = arcLook()
+    val plain = look == ArcLook.STANDARD || look == ArcLook.FROSTED_GLASS
+    val shimmerColors = if (look == ArcLook.LIQUID_GLASS && !backdropAware) {
+        val glass = LiquidTint.playerSmoke(arcGlassTint(), SHIMMER_GLASS_ALPHA)
+        val lit = NuvioTheme.colors.TextPrimary.copy(alpha = 0.14f).compositeOver(glass)
+        listOf(glass, lit, glass)
+    } else if (backdropAware || !plain) {
         listOf(
             NuvioTheme.colors.TextPrimary.copy(alpha = 0.08f),
             NuvioTheme.colors.TextPrimary.copy(alpha = 0.20f),
@@ -468,6 +481,8 @@ fun rememberShimmerFill(backdropAware: Boolean = false): ShimmerFill {
 
     return remember(shimmerColors, translate) { ShimmerFill(shimmerColors, translate) }
 }
+
+private const val SHIMMER_GLASS_ALPHA = .60f
 
 /** One moving gradient shared by a skeleton; it is read while drawing, so the animation never recomposes. */
 @Stable

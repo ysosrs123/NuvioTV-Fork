@@ -23,6 +23,8 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.R
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.v2.components.arcControlLine
+import com.nuvio.tv.ui.v2.components.arcSurfaceColor
 
 // Placeholder: #14141A canvas, hairline white 0.08 border,
 // muted photo-off glyph with a "No artwork" label.
@@ -39,15 +41,15 @@ fun MonochromePosterPlaceholder(
                     Modifier.semantics { this.contentDescription = description }
                 } ?: Modifier
             )
-            .background(Color(0xFF14141A))
-            .border(NuvioTheme.spacing.hairline, Color.White.copy(alpha = 0.08f)),
+            .background(arcSurfaceColor(Color(0xFF14141A)))
+            .border(NuvioTheme.spacing.hairline, arcControlLine(Color.White.copy(alpha = 0.08f))),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(
                 imageVector = Icons.Filled.ImageNotSupported,
                 contentDescription = null,
-                tint = Color.White.copy(alpha = 0.35f),
+                tint = NuvioTheme.colors.TextSecondary.copy(alpha = 0.5f),
                 modifier = Modifier.size(28.dp)
             )
             Spacer(modifier = Modifier.height(6.dp))

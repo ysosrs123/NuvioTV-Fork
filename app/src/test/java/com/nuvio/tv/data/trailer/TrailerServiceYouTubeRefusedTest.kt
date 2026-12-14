@@ -151,13 +151,13 @@ class TrailerServiceYouTubeRefusedTest {
     }
 
     @Test
-    fun `a title YouTube removed does not switch the others to IMDb`() = runTest {
+    fun `a title YouTube removed asks IMDb for that title only`() = runTest {
         coEvery { extractor.extractPlaybackSource(any()) } returns null
         every { extractor.unplayableReason(any()) } returns YouTubeUnplayableReason.UNAVAILABLE
 
         assertNull(lookup("101").source)
 
-        coVerify(exactly = 0) { imdb.resolveFromDataService(any()) }
+        coVerify(exactly = 1) { imdb.resolveFromDataService("tt0000101") }
         youTubeAnswers()
         assertEquals("https://cdn.example/yt.mp4", lookup("102").source?.videoUrl)
     }

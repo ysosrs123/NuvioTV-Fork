@@ -105,6 +105,14 @@ class CalendarViewModel internal constructor(
     private val _viewMode = MutableStateFlow(data.settings.value?.viewMode.toCalendarViewMode())
     val viewMode: StateFlow<CalendarViewMode> = _viewMode.asStateFlow()
 
+    /** False until the saved view has loaded or the viewer has moved; the screen can open before the settings load. */
+    private var viewSettled = data.settings.value != null
+
+    private fun showView(mode: CalendarViewMode) {
+        viewSettled = true
+        _viewMode.value = mode
+    }
+
     private val _month = MutableStateFlow(CalendarMonthState())
     val month: StateFlow<CalendarMonthState> = _month.asStateFlow()
 
@@ -136,8 +144,12 @@ class CalendarViewModel internal constructor(
                 data.consumeOpenAtJustAired()
                 if (state.phase != CalendarPhase.READY) return@collect
                 _pendingListKey.value = state.list.firstRowKeyIn(CalendarSectionKind.JUST_AIRED) ?: state.list.startRowKey
-                _viewMode.value = CalendarViewMode.LIST
+                showView(CalendarViewMode.LIST)
             }
+        }
+        viewModelScope.launch {
+            val saved = data.settings.first { it != null } ?: return@launch
+            if (!viewSettled) showView(saved.viewMode.toCalendarViewMode())
         }
     }
 
@@ -192,7 +204,7 @@ class CalendarViewModel internal constructor(
 
     fun setViewMode(mode: CalendarViewMode) {
         if (mode != CalendarViewMode.LIST && _viewMode.value != mode) showToday()
-        _viewMode.value = mode
+        showView(mode)
         // Only a header choice is remembered; jumps into a day keep the view the user picked.
         viewModelScope.launch { data.setViewMode(mode) }
     }
@@ -204,7 +216,7 @@ class CalendarViewModel internal constructor(
     /** OK on a month day: back to the list, on that day or the next one with something on it. */
     fun openDayInList(date: LocalDate) {
         _pendingListKey.value = uiState.value.list.rowKeyFor(date)
-        _viewMode.value = CalendarViewMode.LIST
+        showView(CalendarViewMode.LIST)
     }
 
     /** Set when OK on a month day opens the Week on it; the Week clears it once it has focused that day. */
@@ -218,7 +230,7 @@ class CalendarViewModel internal constructor(
         if (rows.none(_filter.value::keeps)) _filter.value = CalendarFilter.ALL
         _weekStart.value = weekStart
         _pendingWeekDay.value = date
-        _viewMode.value = CalendarViewMode.WEEK
+        showView(CalendarViewMode.WEEK)
     }
 
     fun consumePendingWeekDay() {

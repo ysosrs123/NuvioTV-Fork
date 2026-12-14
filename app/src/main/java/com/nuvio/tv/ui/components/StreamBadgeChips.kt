@@ -145,7 +145,7 @@ fun StreamBadgeChips(
                 modifier = Modifier
                     .weight(1f, fill = false)
                     .clipToBounds()
-                    .then(if (focused) Modifier.basicMarquee(iterations = Int.MAX_VALUE, velocity = MarqueeVelocity, spacing = MarqueeSpacing(36.dp)) else Modifier),
+                    .then(if (focused) Modifier.basicMarquee(iterations = MarqueeIterations, velocity = MarqueeVelocity, spacing = MarqueeSpacing(36.dp)) else Modifier),
                 contentAlignment = Alignment.CenterStart
             ) {
                 Row(

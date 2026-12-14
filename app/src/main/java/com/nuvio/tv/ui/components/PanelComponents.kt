@@ -62,31 +62,9 @@ internal fun PanelEyebrow(text: String) {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(1.dp)
-                .background(Color.White.copy(alpha = 0.12f))
+                .background(com.nuvio.tv.ui.v2.components.arcControlLine(Color.White.copy(alpha = 0.12f)))
         )
         Spacer(modifier = Modifier.height(10.dp))
-    }
-}
-
-@Composable
-internal fun RailEyebrow(
-    text: String,
-    modifier: Modifier = Modifier
-) {
-    Column(modifier = modifier) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelMedium,
-            letterSpacing = 1.2.sp,
-            color = Color.White.copy(alpha = 0.55f),
-            modifier = Modifier.padding(bottom = 10.dp)
-        )
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(Color.White.copy(alpha = 0.12f))
-        )
     }
 }
 
@@ -105,6 +83,9 @@ internal fun PanelActionRow(
     var focused by remember { mutableStateOf(false) }
     val cutRing = com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()
     val actionShape = RoundedCornerShape(if (v2) 10.dp else 999.dp)
+    val onPill = !v2 && com.nuvio.tv.ui.v2.components.arcShowsPill(focused)
+    val pureBlack = !v2 && com.nuvio.tv.ui.v2.components.arcLook() == com.nuvio.tv.ui.v2.components.ArcLook.PURE_BLACK
+    val textColor = if (onPill) com.nuvio.tv.ui.v2.appearance.PureBlackLook.PillText else Color.White
     Card(
         onClick = { if (enabled) onClick() },
         modifier = modifier
@@ -114,13 +95,13 @@ internal fun PanelActionRow(
             .then(if (v2) Modifier.nuvioV2Focus(focused, actionShape)
                 .nuvioGlass(GlassRole.CONTROL, focused, actionShape) else Modifier),
         colors = CardDefaults.colors(
-            containerColor = if (v2) Color.Transparent else Color.White.copy(alpha = 0.08f),
-            focusedContainerColor = if (v2) Color.Transparent else Color.White.copy(alpha = 0.08f)
+            containerColor = if (v2) Color.Transparent else com.nuvio.tv.ui.v2.components.arcControlRestFill(Color.White.copy(alpha = 0.08f)),
+            focusedContainerColor = if (v2) Color.Transparent else com.nuvio.tv.ui.v2.components.arcControlFocusFill(Color.White.copy(alpha = 0.08f))
         ),
         shape = CardDefaults.shape(actionShape),
         border = CardDefaults.border(
-            border = Border(BorderStroke(1.dp, Color.Transparent), shape = RoundedCornerShape(999.dp)),
-            focusedBorder = if (v2 || cutRing) Border.None else Border(BorderStroke(2.dp, Color.White), shape = actionShape)
+            border = Border(BorderStroke(1.dp, if (pureBlack) com.nuvio.tv.ui.v2.components.arcControlLine(Color.Transparent) else Color.Transparent), shape = actionShape),
+            focusedBorder = if (v2) Border.None else Border(BorderStroke(2.dp, com.nuvio.tv.ui.v2.components.arcOwnRing(Color.White)), shape = actionShape)
         ),
         scale = CardDefaults.scale(focusedScale = 1f, pressedScale = 1f)
     ) {
@@ -136,14 +117,14 @@ internal fun PanelActionRow(
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = Color.White.copy(alpha = contentAlpha),
+                    tint = textColor.copy(alpha = contentAlpha),
                     modifier = Modifier.width(16.dp).height(16.dp)
                 )
             }
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = contentAlpha),
+                color = textColor.copy(alpha = contentAlpha),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
