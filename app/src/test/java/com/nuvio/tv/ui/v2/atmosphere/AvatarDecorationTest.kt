@@ -97,7 +97,7 @@ class AvatarDecorationTest {
         val always = AtmosphereSettings(mode = AtmosphereMode.ALWAYS, alwaysTheme = AtmosphereTheme.CHRISTMAS)
         assertEquals(AtmosphereTheme.CHRISTMAS, AvatarDecorations.hatTheme(always, march3))
         assertNull(AvatarDecorations.hatTheme(always.copy(avatarDecorations = false), march3))
-        assertNull(AvatarDecorations.hatTheme(AtmosphereSettings(), december10))
+        assertNull(AvatarDecorations.hatTheme(AtmosphereSettings(mode = AtmosphereMode.OFF), december10))
         assertNull(AvatarDecorations.hatTheme(always.copy(alwaysTheme = AtmosphereTheme.STORM), march3))
     }
 
@@ -113,7 +113,7 @@ class AvatarDecorationTest {
     fun `the picker map holds only the avatars that get a hat`() {
         val map = AvatarDecorations.hatThemes(mapOf(
             1 to AtmosphereSettings(mode = AtmosphereMode.SPECIAL_DAYS),
-            2 to AtmosphereSettings(),
+            2 to AtmosphereSettings(mode = AtmosphereMode.OFF),
             3 to AtmosphereSettings(mode = AtmosphereMode.ALWAYS, alwaysTheme = AtmosphereTheme.SPOOKY, avatarDecorations = false),
             4 to AtmosphereSettings(mode = AtmosphereMode.ALWAYS, alwaysTheme = AtmosphereTheme.EASTER)
         ), december10)

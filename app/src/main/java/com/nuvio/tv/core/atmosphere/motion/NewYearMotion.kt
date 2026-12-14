@@ -26,6 +26,7 @@ class NewYearMotion(
     enum class Mode { EVE, MIDNIGHT, DAY }
 
     override val env = AtmosEnv()
+    override val homeReach = 410f
     private val rand = AtmosRandom(seed)
     private val moods = AtmosMood(MOOD_NAMES, MOODS, mood ?: if (mode == Mode.EVE) "eveLively" else "strong")
     private val p = moods.p

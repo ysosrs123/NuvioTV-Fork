@@ -55,7 +55,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.tv.material3.Border
 import androidx.tv.material3.Card
 import androidx.tv.material3.CardDefaults
 import androidx.tv.material3.Icon
@@ -233,6 +232,7 @@ internal fun AtmosphereThemeTile(
         modifier = modifier
             .width(width)
             .settingsItemFocus(focused)
+            .settingsCutRing({ focused }, shape)
             .onFocusChanged {
                 if (focused != it.isFocused) {
                     focused = it.isFocused
@@ -241,15 +241,13 @@ internal fun AtmosphereThemeTile(
             },
         colors = CardDefaults.colors(
             containerColor = settingsItemColor(NuvioTheme.colors.Background),
-            focusedContainerColor = if (isV2Settings()) settingsFocusFillColor() else NuvioTheme.colors.Background
+            focusedContainerColor = when {
+                settingsPillOn() -> Color.Transparent
+                isV2Settings() -> settingsFocusFillForTile(settingsItemColor(NuvioTheme.colors.Background))
+                else -> NuvioTheme.colors.Background
+            }
         ),
-        border = CardDefaults.border(
-            border = Border.None,
-            focusedBorder = if (isV2Settings()) Border.None else Border(
-                border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                shape = shape
-            )
-        ),
+        border = settingsRowBorder(shape = shape),
         shape = CardDefaults.shape(shape),
         scale = CardDefaults.scale(focusedScale = 1f, pressedScale = 1f)
     ) {

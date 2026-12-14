@@ -56,6 +56,9 @@ interface AtmosMotion {
     fun drawFocus(sink: AtmosSink) {}
 
     val hasFocusDetail: Boolean get() = false
+
+    /** How far down this effect draws on Home, in stage units: its strip is clipped there. */
+    val homeReach: Float get() = AtmosMath.HERO_FADE_END + 24f
 }
 
 /** mulberry32, the same sequence as the reference motion, so a seed gives the same scene in both. */

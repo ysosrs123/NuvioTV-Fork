@@ -518,7 +518,8 @@ private fun AtmosphereLessFlashingRow(checked: Boolean, onChange: (Boolean) -> U
 
 /**
  * The page's left column is narrow beside the sample: with long translations or a large interface scale the title
- * and the value no longer fit on one line, so the value goes under the title instead of cutting the title short.
+ * and the value no longer fit on one line, so the value goes under the title instead of cutting the title short, and
+ * both may take a second line.
  */
 @Composable
 private fun valueMovesUnder(title: String, value: String?, width: Int): Boolean {
@@ -562,13 +563,13 @@ private fun <T> AtmosphereChoiceRow(
             title = title,
             subtitle = subtitle,
             subtitleContent = if (under) {
-                { _, alpha ->
+                { focused, alpha ->
                     Column {
                         Text(
                             text = shown.orEmpty(),
                             style = MaterialTheme.typography.labelLarge,
-                            color = NuvioTheme.colors.TextSecondary.copy(alpha = alpha),
-                            maxLines = 1,
+                            color = settingsRowText(NuvioTheme.colors.TextSecondary.copy(alpha = alpha), focused, secondary = true),
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
                         if (!subtitle.isNullOrBlank()) {
@@ -576,7 +577,7 @@ private fun <T> AtmosphereChoiceRow(
                             Text(
                                 text = subtitle,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = NuvioTheme.colors.TextSecondary.copy(alpha = alpha),
+                                color = settingsRowText(NuvioTheme.colors.TextSecondary.copy(alpha = alpha), focused, secondary = true),
                                 maxLines = 3,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -586,6 +587,7 @@ private fun <T> AtmosphereChoiceRow(
             } else null,
             modifier = Modifier.focusRequester(focus),
             value = if (under) null else shown,
+            titleMaxLines = if (under) 2 else 1,
             onClick = {
                 open = true
                 onPicking(true)

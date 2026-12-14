@@ -18,6 +18,7 @@ class SpookyMotion(
     mood: String? = null
 ) : AtmosMotion {
     override val env = AtmosEnv()
+    override val homeReach = 360f
     private val rand = AtmosRandom(seed)
     private val moods = AtmosMood(MOOD_NAMES, MOODS, mood ?: if (strong) "strong" else "thinMist")
     private val p = moods.p

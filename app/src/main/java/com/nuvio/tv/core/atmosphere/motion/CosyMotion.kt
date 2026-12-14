@@ -13,6 +13,7 @@ import kotlin.math.sin
  */
 class CosyMotion(tier: AtmosTier, sprites: AtmosSprites, seed: Int, mood: String? = null) : AtmosMotion {
     override val env = AtmosEnv()
+    override val homeReach = 440f
     private val rand = AtmosRandom(seed)
     private val moods = AtmosMood(MOOD_NAMES, MOODS, mood ?: DEFAULT_MOOD)
     private val p = moods.p

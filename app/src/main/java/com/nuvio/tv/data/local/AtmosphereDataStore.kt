@@ -30,6 +30,11 @@ class AtmosphereDataStore @Inject constructor(
 
     private fun store() = factory.get(profileManager.activeProfileId.value, FEATURE)
 
+    /** On a box updated from before the special-days default, a profile that never chose keeps Atmosphere off. */
+    suspend fun keepPreviousDefaults(profileId: Int) {
+        factory.get(profileId, FEATURE).edit { if (modeKey !in it) it[modeKey] = AtmosphereMode.OFF.name }
+    }
+
     private val modeKey = stringPreferencesKey("atmosphere_mode")
     private val alwaysThemeKey = stringPreferencesKey("atmosphere_always_theme")
     private val skippedKey = stringPreferencesKey("atmosphere_skipped_special_days")

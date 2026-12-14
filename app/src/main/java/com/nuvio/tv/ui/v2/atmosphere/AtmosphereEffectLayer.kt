@@ -14,14 +14,15 @@ import android.os.Build
 import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
-import androidx.compose.foundation.Canvas
+import android.view.View
+import android.view.ViewGroup
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -30,16 +31,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -48,7 +55,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.nuvio.tv.core.atmosphere.AtmosphereBudget
 import com.nuvio.tv.core.atmosphere.AtmosphereReadout
 import com.nuvio.tv.core.atmosphere.motion.AtmosManifest
-import com.nuvio.tv.core.atmosphere.motion.AtmosMath
 import com.nuvio.tv.core.atmosphere.motion.AtmosMotion
 import com.nuvio.tv.core.atmosphere.motion.AtmosMotions
 import com.nuvio.tv.core.atmosphere.motion.AtmosSink
@@ -302,13 +308,13 @@ private const val FULL_DETAIL_WIDTH = 1920
 internal fun atmosHalfSize(switch: String): Boolean = "half" in switch && "full" !in switch
 
 /**
- * On panels wider than 1080p every frame of the effects means the whole 4K page is put together again, which is what
- * the time goes on. There the effects move on every other frame; "60" and "30" in the switch say otherwise.
+ * On panels wider than 1080p the effects move on every other frame; "60" and "30" in the switch say otherwise. The
+ * Performance level keeps every frame and draws fewer flakes instead.
  */
 internal fun atmosEveryOtherFrame(switch: String, widthPx: Int, refreshRate: Float): Boolean = when {
     "60" in switch -> false
     "30" in switch -> true
-    else -> widthPx > FULL_DETAIL_WIDTH && refreshRate >= 50f
+    else -> refreshRate >= 50f && widthPx > FULL_DETAIL_WIDTH
 }
 
 /** debug.arc.atmos, for measuring on a box: "half" draws at half size, "30" or "60" sets the rate whatever the panel. */
@@ -437,7 +443,23 @@ fun AtmosphereEffectLayer(
     val density by rememberUpdatedState(active.density)
     val pace by rememberUpdatedState(active.pace)
     val strong by rememberUpdatedState(active.strong)
-    val frame = remember(motion) { mutableLongStateOf(0L) }
+    val layer = rememberGraphicsLayer()
+    val surface = remember(motion, layer, sink) {
+        AtmosSurface(layer, motion, sink) { w, h ->
+            Log.i(TAG, "${theme.code}: drawing ${w}x$h on a ${window.width}x${window.height} screen, " +
+                (if (everyOther) "every other frame" else "every frame"))
+        }
+    }
+    surface.mirrored = mirrored
+    val poke = remember(window) { AtmosFramePoke(window.context) }
+    DisposableEffect(poke) {
+        window.rootView.findViewById<ViewGroup>(android.R.id.content)?.addView(poke, ViewGroup.LayoutParams(1, 1))
+        onDispose { (poke.parent as? ViewGroup)?.removeView(poke) }
+    }
+    val showFrame = {
+        surface.record()
+        if (poke.isAttachedToWindow && poke.isLaidOut) poke.invalidate() else window.invalidate()
+    }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val themeSound = rememberAtmosphereSound(active, home, sound)
 
@@ -449,7 +471,8 @@ fun AtmosphereEffectLayer(
                 if (away) {
                     themeSound.silence()
                     motion.env.master = 0f
-                    frame.longValue++
+                    showFrame()
+                    focusStage?.drawDetail()
                     return@collectLatest
                 }
                 var last = 0L
@@ -500,10 +523,10 @@ fun AtmosphereEffectLayer(
                         val showing = env.master > 0f
                         if (!showing && !shown) return@withFrameNanos
                         shown = showing
-                        frame.longValue = now
+                        showFrame()
                         if (focusStage != null) {
                             focusStage.pixelsPerDp = window.width / STAGE_W
-                            focusStage.frame.longValue = now
+                            focusStage.drawDetail()
                         }
                     }
                 }
@@ -511,27 +534,72 @@ fun AtmosphereEffectLayer(
         }
     }
 
-    val area = if (home) Modifier.fillMaxHeight(AtmosMath.HERO_FADE_END / STAGE_H).then(modifier) else modifier
-    val sizeLogged = remember(motion) { BooleanArray(1) }
-    Canvas(area.atmosDrawSize().graphicsLayer()) {
-        frame.longValue
-        if (motion.env.master <= 0f) return@Canvas
-        if (!sizeLogged[0]) {
-            sizeLogged[0] = true
-            Log.i(TAG, "${theme.code}: drawing ${size.width.toInt()}x${size.height.toInt()} on a ${window.width}x${window.height} screen, " +
-                (if (everyOther) "every other frame" else "every frame"))
+    // Clipped to its own strip, so each frame changes only that strip of the screen and not the whole page under it.
+    val area = if (home) Modifier.fillMaxHeight((motion.homeReach / STAGE_H).coerceAtMost(1f)).then(modifier) else modifier
+    Spacer(
+        area.atmosDrawSize().graphicsLayer(clip = true).drawBehind {
+            surface.place(IntSize(size.width.toInt(), size.height.toInt()), Density(this.density, fontScale))
+            drawLayer(layer)
         }
-        drawIntoCanvas {
-            val canvas = it.nativeCanvas
-            sink.canvas = canvas
-            sink.pixelsPerDp = size.width / STAGE_W
-            if (mirrored) {
-                canvas.save()
-                canvas.scale(-1f, 1f, size.width / 2f, 0f)
+    )
+}
+
+/**
+ * The effect's own layer, drawn again straight from the frame loop. The page only places it, so a new frame of the
+ * effect leaves the page's own drawing as it was and the box redraws just the effect's strip.
+ */
+private class AtmosSurface(
+    private val layer: GraphicsLayer,
+    private val motion: AtmosMotion,
+    private val sink: AtmosCanvasSink,
+    private val onFirstDraw: (Int, Int) -> Unit
+) {
+    var mirrored = false
+    private var size = IntSize.Zero
+    private var density = Density(1f)
+    private var logged = false
+
+    fun place(newSize: IntSize, newDensity: Density) {
+        density = newDensity
+        if (newSize == size) return
+        size = newSize
+        record()
+    }
+
+    fun record() {
+        val width = size.width
+        val height = size.height
+        if (width <= 0 || height <= 0) return
+        layer.clip = true
+        layer.record(density, LayoutDirection.Ltr, size) {
+            if (motion.env.master <= 0f) return@record
+            if (!logged) {
+                logged = true
+                onFirstDraw(width, height)
             }
-            motion.draw(sink)
-            if (mirrored) canvas.restore()
-            sink.canvas = null
+            drawIntoCanvas {
+                val canvas = it.nativeCanvas
+                sink.canvas = canvas
+                sink.pixelsPerDp = width / STAGE_W
+                if (mirrored) {
+                    canvas.save()
+                    canvas.scale(-1f, 1f, width / 2f, 0f)
+                }
+                motion.draw(sink)
+                if (mirrored) canvas.restore()
+                sink.canvas = null
+            }
         }
+    }
+}
+
+/**
+ * A one-pixel view beside the page that draws nothing. Asking it to draw again brings the next frame to the screen
+ * without the page being drawn again, which any change read inside the page's drawing would cause.
+ */
+private class AtmosFramePoke(context: Context) : View(context) {
+    init {
+        isFocusable = false
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 }

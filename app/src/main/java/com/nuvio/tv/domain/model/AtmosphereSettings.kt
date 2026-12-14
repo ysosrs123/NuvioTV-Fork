@@ -25,7 +25,7 @@ enum class AtmosphereTheme(val code: String, val specialDay: Boolean) {
 enum class AtmosphereAmount { LESS, NORMAL, MORE }
 
 data class AtmosphereSettings(
-    val mode: AtmosphereMode = AtmosphereMode.OFF,
+    val mode: AtmosphereMode = AtmosphereMode.SPECIAL_DAYS,
     val alwaysTheme: AtmosphereTheme = AtmosphereTheme.STORM,
     val skippedSpecialDays: Set<AtmosphereTheme> = emptySet(),
     val amount: AtmosphereAmount = AtmosphereAmount.NORMAL,

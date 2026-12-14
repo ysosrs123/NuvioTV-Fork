@@ -30,10 +30,10 @@ class AtmosphereResolverTest {
         AtmosphereResolver.resolve(settings, now, surroundings)
 
     @Test
-    fun `a new profile has no atmosphere`() {
-        assertEquals(AtmosphereMode.OFF, AtmosphereSettings().mode)
-        assertNull(resolve(AtmosphereSettings()))
-        assertNull(resolve(AtmosphereSettings(alwaysTheme = AtmosphereTheme.NEON)))
+    fun `a new profile follows the special days, and off shows nothing`() {
+        assertEquals(AtmosphereMode.SPECIAL_DAYS, AtmosphereSettings().mode)
+        assertNull(resolve(AtmosphereSettings(mode = AtmosphereMode.OFF)))
+        assertNull(resolve(AtmosphereSettings(mode = AtmosphereMode.OFF, alwaysTheme = AtmosphereTheme.NEON)))
     }
 
     @Test

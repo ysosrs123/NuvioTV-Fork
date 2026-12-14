@@ -48,6 +48,8 @@ import com.nuvio.tv.ui.v2.atmosphere.rememberAtmosphere
 import com.nuvio.tv.ui.v2.atmosphere.rememberAtmosphereGrade
 import com.nuvio.tv.ui.v2.atmosphere.rememberAtmosphereQuiet
 import com.nuvio.tv.ui.v2.atmosphere.textRes
+import com.nuvio.tv.ui.v2.components.arcControlLine
+import com.nuvio.tv.ui.v2.components.arcPageColor
 
 @StringRes
 internal fun AtmosphereTheme.aboutRes(southern: Boolean): Int = when (this) {
@@ -85,12 +87,12 @@ internal fun AtmosphereSamplePreview(
     )
     val southern = scene?.active?.southern ?: true
     val shape = settingsGroupShape()
-    val ground = NuvioTheme.colors.Background
+    val ground = arcPageColor(NuvioTheme.colors.Background)
     BoxWithConstraints(
         modifier
             .clip(shape)
             .background(ground)
-            .border(NuvioTheme.spacing.hairline, NuvioTheme.colors.Border, shape)
+            .border(NuvioTheme.spacing.hairline, arcControlLine(NuvioTheme.colors.Border), shape)
     ) {
         val screen = LocalDensity.current
         val screenWidth = LocalWindowInfo.current.containerSize.width.coerceAtLeast(1)

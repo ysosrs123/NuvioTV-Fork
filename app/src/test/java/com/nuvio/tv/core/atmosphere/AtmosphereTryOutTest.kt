@@ -369,7 +369,7 @@ class AtmosphereTryOutTest {
         assertEquals(own.copy(mode = AtmosphereMode.ALWAYS, alwaysTheme = AtmosphereTheme.NEW_YEAR), tried)
         assertEquals(before, own)
         assertSame(own, AtmosphereTryOut.settingsFor(own, null))
-        val off = AtmosphereSettings()
+        val off = AtmosphereSettings(mode = AtmosphereMode.OFF)
         assertEquals(AtmosphereMode.ALWAYS, AtmosphereTryOut.settingsFor(off, AtmosphereTheme.STORM).mode)
         assertSame(off, AtmosphereTryOut.settingsFor(off, null))
     }
