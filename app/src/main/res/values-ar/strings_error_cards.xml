@@ -3,8 +3,8 @@
     <string name="player_error_startup_video_track_unreadable">قرأ Arc هذا الملف ولم يجد فيه صورة يمكنه تشغيلها. ملفات تحرير الفيديو، مثل Apple ProRes، تكون هكذا. اختر نسخة أخرى من العنوان.</string>
     <string name="player_error_card_silent_title">لم يستجب المصدر</string>
     <string name="player_error_card_silent">لم يرسل خادم هذا المصدر أي فيديو خلال %1$d ث. هذه المشكلة من المصدر، وليست من Arc. جرّب مصدرًا آخر، أو أعد تجربة هذا المصدر لاحقًا.</string>
-    <string name="player_error_card_slow_title">هذا المصدر بطيء جدًا</string>
-    <string name="player_error_card_slow">استلم Arc ‏%1$s خلال %2$d ث، أي نحو %3$s. يحتاج هذا الفيلم إلى نحو %4$s ليُعرض دون توقف. هذه المشكلة من المصدر، وليست من Arc. جرّب مصدرًا آخر.</string>
+    <string name="player_error_card_slow_title">الفيلم يصل ببطء شديد</string>
+    <string name="player_error_card_slow">استلم Arc ‏%1$s خلال %2$d ث، أي نحو %3$s. يحتاج هذا الفيلم إلى نحو %4$s ليُعرض دون توقف. لا يستطيع Arc جعله يصل أسرع. جرّب مصدرًا آخر أو نسخة أصغر مثل 1080p.</string>
     <string name="player_error_card_fault_title">خادم المصدر به عطل</string>
     <string name="player_error_card_fault">ردّ خادم هذا المصدر بخطأ (%1$d). هذه المشكلة من المصدر، وليست من Arc. جرّب مصدرًا آخر، أو أعد تجربة هذا المصدر لاحقًا.</string>
     <string name="player_error_card_blocked_title">حظر المصدر هذا الرابط</string>
@@ -22,8 +22,12 @@
     <string name="player_error_card_not_video_title">هذا الرابط ليس فيديو</string>
     <string name="player_error_card_not_video">أرسل الخادم شيئًا ليس فيديو، غالبًا صفحة ويب أو ملفًا مضغوطًا. هذه المشكلة من المصدر، وليست من Arc. جرّب مصدرًا آخر.</string>
     <string name="player_error_card_box_title">لا يستطيع هذا الجهاز تشغيل هذا الملف</string>
-    <string name="player_error_card_box">هذا الملف (‎%1$s) أكبر مما تستطيع شريحة الفيديو في هذا الجهاز تشغيله. هذه المشكلة من الجهاز، وليست من Arc. اختر نسخة أخرى من العنوان، مثل 4K أو 1080p.</string>
-    <string name="player_error_card_box_no_detail">صيغة الفيديو في هذا الملف أكبر مما تستطيع شريحة الفيديو في هذا الجهاز تشغيله. هذه المشكلة من الجهاز، وليست من Arc. اختر نسخة أخرى من العنوان، مثل 4K أو 1080p.</string>
+    <string name="player_error_card_box">هذا الملف (‎%1$s) أكبر مما تستطيع شريحة الفيديو في هذا الجهاز تشغيله. هذه المشكلة من الجهاز، وليست من Arc. اختر نسخة أخرى من العنوان.</string>
+    <string name="player_error_card_box_no_detail">صيغة الفيديو في هذا الملف أكبر مما تستطيع شريحة الفيديو في هذا الجهاز تشغيله. هذه المشكلة من الجهاز، وليست من Arc. اختر نسخة أخرى من العنوان.</string>
+    <string name="player_error_card_box_large">هذا الملف (‎%1$s) أكبر مما تستطيع شريحة الفيديو في هذا الجهاز تشغيله. هذه المشكلة من الجهاز، وليست من Arc. اختر نسخة 1080p من العنوان.</string>
+    <string name="player_error_card_box_rext">يستخدم هذا الملف HEVC Range Extensions، وهي صيغة غير شائعة لا تستطيع شرائح الفيديو في معظم أجهزة التلفزيون تشغيلها. هذه المشكلة من الجهاز، وليست من Arc. اختر نسخة قياسية من العنوان (HEVC Main 10 أو H.264).</string>
+    <string name="player_error_card_box_rext_slow">يستخدم هذا الملف HEVC Range Extensions، وهي صيغة غير شائعة لا تستطيع شرائح الفيديو في معظم أجهزة التلفزيون تشغيلها. وهذا الجهاز أبطأ من أن يشغّلها برمجيًا أيضًا. هذه المشكلة من الجهاز، وليست من Arc. اختر نسخة قياسية من العنوان (HEVC Main 10 أو H.264).</string>
+    <string name="player_error_card_box_hi10p">يستخدم هذا الملف 10-bit H.264، وهي صيغة غير شائعة لا تستطيع شرائح الفيديو في معظم أجهزة التلفزيون تشغيلها. هذه المشكلة من الجهاز، وليست من Arc. اختر نسخة قياسية من العنوان (HEVC Main 10 أو H.264 بعمق 8 بت).</string>
     <string name="player_error_card_unreadable_title">لا يستطيع Arc قراءة صورة هذا الملف</string>
     <string name="player_error_facts_no_answer">لا رد</string>
     <string name="player_error_facts_no_connection">لا اتصال</string>

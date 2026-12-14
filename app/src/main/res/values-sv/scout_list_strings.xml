@@ -2,6 +2,20 @@
 <resources>
     <string name="scout_region_south_asia">Sydasien</string>
     <string name="scout_award_criterion">Criterion Collection</string>
+    <string name="scout_award_aacta">AACTA Awards</string>
+    <string name="scout_award_cesar">César</string>
+    <string name="scout_award_goya">Goya</string>
+    <string name="scout_award_david">David di Donatello</string>
+    <string name="scout_award_german">Tyska filmpriser</string>
+    <string name="scout_award_japan_academy">Japan Academy Prize</string>
+    <string name="scout_award_korea">Koreanska filmpriser</string>
+    <string name="scout_award_golden_horse">Golden Horse</string>
+    <string name="scout_award_india">Indiska filmpriser</string>
+    <string name="scout_award_ariel">Ariel</string>
+    <string name="scout_award_guldbagge">Guldbagge</string>
+    <string name="scout_award_denmark">Danska filmpriser</string>
+    <string name="scout_award_amanda">Amanda</string>
+    <string name="scout_award_jussi">Jussi</string>
     <string name="scout_award_bafta_nominees">BAFTA: nominerade</string>
     <string name="scout_award_globes_nominees">Golden Globes: nominerade</string>
     <string name="scout_award_emmy_nominees">Emmys: nominerade</string>
@@ -12,4 +26,20 @@
     <string name="scout_award_tab_actress">Kvinnlig skådespelare</string>
     <string name="scout_award_tab_international">Internationell</string>
     <string name="scout_award_tab_limited">Miniserie</string>
+    <string name="scout_award_festivals">Festivalvinnare</string>
+    <string name="scout_award_european">Europeiska filmpriset</string>
+    <string name="scout_award_spirit">Independent Spirit Awards</string>
+    <string name="scout_award_canada">Canadian Screen Awards</string>
+    <string name="scout_award_hong_kong">Hong Kong Film Awards</string>
+    <string name="scout_award_golden_rooster">Gyllene tuppen</string>
+    <string name="scout_award_silver_condor">Silverkondoren</string>
+    <string name="scout_award_grande_otelo">Grande Otelo-priset</string>
+    <string name="scout_award_tab_berlin">Berlin</string>
+    <string name="scout_award_tab_locarno">Locarno</string>
+    <string name="scout_award_tab_san_sebastian">San Sebastián</string>
+    <string name="scout_award_tab_karlovy_vary">Karlovy Vary</string>
+    <string name="scout_award_tab_tokyo">Tokyo</string>
+    <string name="scout_award_tab_toronto">Toronto</string>
+    <string name="scout_award_tab_sundance">Sundance</string>
+    <string name="scout_slice_lunar_new_year">Filmer till månnyåret</string>
 </resources>

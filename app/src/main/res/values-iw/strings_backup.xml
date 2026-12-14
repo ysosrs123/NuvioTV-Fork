@@ -16,7 +16,6 @@
     <string name="backup_restore_phone_sub">שליחת קובץ גיבוי מטלפון באותה רשת Wi-Fi</string>
     <string name="backup_newest">החדש ביותר: %1$s</string>
     <string name="backup_working">מגבה…</string>
-    <string name="backup_restoring">משחזר…</string>
     <string name="backup_saved_title">הגיבוי נשמר</string>
     <string name="backup_saved_where">%1$s בהורדות</string>
     <string name="backup_part_profiles">פרופילים</string>

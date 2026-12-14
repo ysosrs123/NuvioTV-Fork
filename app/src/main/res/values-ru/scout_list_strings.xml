@@ -2,6 +2,20 @@
 <resources>
     <string name="scout_region_south_asia">Южная Азия</string>
     <string name="scout_award_criterion">Criterion Collection</string>
+    <string name="scout_award_aacta">Премия AACTA</string>
+    <string name="scout_award_cesar">Сезар</string>
+    <string name="scout_award_goya">Гойя</string>
+    <string name="scout_award_david">Давид ди Донателло</string>
+    <string name="scout_award_german">Немецкая кинопремия</string>
+    <string name="scout_award_japan_academy">Премия Японской киноакадемии</string>
+    <string name="scout_award_korea">Корейские кинопремии</string>
+    <string name="scout_award_golden_horse">Золотая лошадь</string>
+    <string name="scout_award_india">Индийские кинопремии</string>
+    <string name="scout_award_ariel">Ариэль</string>
+    <string name="scout_award_guldbagge">Гульдбагге</string>
+    <string name="scout_award_denmark">Датские кинопремии</string>
+    <string name="scout_award_amanda">Аманда</string>
+    <string name="scout_award_jussi">Юсси</string>
     <string name="scout_award_bafta_nominees">BAFTA: номинанты</string>
     <string name="scout_award_globes_nominees">Золотой глобус: номинанты</string>
     <string name="scout_award_emmy_nominees">Emmys: номинанты</string>
@@ -12,4 +26,20 @@
     <string name="scout_award_tab_actress">Актриса</string>
     <string name="scout_award_tab_international">Международный</string>
     <string name="scout_award_tab_limited">Мини-сериал</string>
+    <string name="scout_award_festivals">Победители фестивалей</string>
+    <string name="scout_award_european">Европейская киноакадемия</string>
+    <string name="scout_award_spirit">Независимый дух</string>
+    <string name="scout_award_canada">Канадская экранная премия</string>
+    <string name="scout_award_hong_kong">Гонконгская кинопремия</string>
+    <string name="scout_award_golden_rooster">Золотой петух</string>
+    <string name="scout_award_silver_condor">Серебряный кондор</string>
+    <string name="scout_award_grande_otelo">Гранде Отело</string>
+    <string name="scout_award_tab_berlin">Берлин</string>
+    <string name="scout_award_tab_locarno">Локарно</string>
+    <string name="scout_award_tab_san_sebastian">Сан-Себастьян</string>
+    <string name="scout_award_tab_karlovy_vary">Карловы Вары</string>
+    <string name="scout_award_tab_tokyo">Токио</string>
+    <string name="scout_award_tab_toronto">Торонто</string>
+    <string name="scout_award_tab_sundance">Сандэнс</string>
+    <string name="scout_slice_lunar_new_year">Фильмы к Лунному Новому году</string>
 </resources>

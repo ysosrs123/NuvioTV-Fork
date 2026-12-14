@@ -59,7 +59,7 @@
     <string name="servers_autoplay_first_manual">Automatisk uppspelning är av, så källistan öppnas som vanligt med %1$s överst.</string>
     <string name="servers_import_continue_watching">Importera Fortsätt titta</string>
     <string name="servers_import_continue_watching_description">Titlar du har börjat på i %1$s visas i Fortsätt titta på Hem. Sett-markeringar hålls i takt åt båda håll.</string>
-    <string name="servers_import_watch_state">Importera tittarframsteg</string>
+    <string name="servers_import_watch_state">Importera visningsstatus</string>
     <string name="servers_import_watch_state_description">Lägg till titlar du tittar på i %1$s i Fortsätt titta, tillsammans med sett-markeringarna. Uppspelningen återupptas ändå från %1$s.</string>
     <string name="servers_resume_row">Fortsätt titta</string>
     <string name="servers_sign_in_again">Logga in igen</string>

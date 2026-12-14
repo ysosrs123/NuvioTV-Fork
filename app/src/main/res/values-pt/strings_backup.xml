@@ -16,7 +16,6 @@
     <string name="backup_restore_phone_sub">Envia uma cópia a partir de um telemóvel na mesma rede Wi-Fi</string>
     <string name="backup_newest">Mais recente: %1$s</string>
     <string name="backup_working">A fazer cópia…</string>
-    <string name="backup_restoring">A restaurar…</string>
     <string name="backup_saved_title">Cópia guardada</string>
     <string name="backup_saved_where">%1$s em Transferências</string>
     <string name="backup_part_profiles">Perfis</string>

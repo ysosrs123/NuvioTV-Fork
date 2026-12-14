@@ -10,6 +10,7 @@
     <string name="scout_picks_row_genre">Még több: %1$s</string>
     <string name="scout_picks_row_new">Újdonság neked</string>
     <string name="scout_picks_row_trending">Felkapott neked</string>
+    <string name="scout_picks_row_language">Most népszerű: %1$s</string>
     <string name="scout_picks_quick_title">Válassz ötöt, amit imádsz</string>
     <string name="scout_picks_quick_sub">Így a Scout előnnyel indul. Bármikor módosíthatod Az ízlésed részben.</string>
     <string name="scout_picks_quick_row_sub">Gyors mód megmutatni a Scoutnak, mit szeretsz</string>

@@ -2,6 +2,20 @@
 <resources>
     <string name="scout_region_south_asia">جنوب آسيا</string>
     <string name="scout_award_criterion">Criterion Collection</string>
+    <string name="scout_award_aacta">جوائز AACTA</string>
+    <string name="scout_award_cesar">جوائز سيزار</string>
+    <string name="scout_award_goya">جوائز غويا</string>
+    <string name="scout_award_david">دافيد دي دوناتيلو</string>
+    <string name="scout_award_german">جوائز الفيلم الألماني</string>
+    <string name="scout_award_japan_academy">جائزة الأكاديمية اليابانية</string>
+    <string name="scout_award_korea">جوائز الأفلام الكورية</string>
+    <string name="scout_award_golden_horse">جوائز الحصان الذهبي</string>
+    <string name="scout_award_india">جوائز الأفلام الهندية</string>
+    <string name="scout_award_ariel">جوائز أرييل</string>
+    <string name="scout_award_guldbagge">جوائز غولدباغه</string>
+    <string name="scout_award_denmark">جوائز الأفلام الدنماركية</string>
+    <string name="scout_award_amanda">جوائز أماندا</string>
+    <string name="scout_award_jussi">جوائز يوسي</string>
     <string name="scout_award_bafta_nominees">BAFTA: المرشحون</string>
     <string name="scout_award_globes_nominees">غولدن غلوب: المرشحون</string>
     <string name="scout_award_emmy_nominees">Emmys: المرشحون</string>
@@ -12,4 +26,20 @@
     <string name="scout_award_tab_actress">ممثلة</string>
     <string name="scout_award_tab_international">دولي</string>
     <string name="scout_award_tab_limited">مسلسل محدود</string>
+    <string name="scout_award_festivals">الفائزون في المهرجانات</string>
+    <string name="scout_award_european">جوائز السينما الأوروبية</string>
+    <string name="scout_award_spirit">جوائز الروح المستقلة</string>
+    <string name="scout_award_canada">جوائز الشاشة الكندية</string>
+    <string name="scout_award_hong_kong">جوائز هونغ كونغ السينمائية</string>
+    <string name="scout_award_golden_rooster">جوائز الديك الذهبي</string>
+    <string name="scout_award_silver_condor">جوائز الكوندور الفضي</string>
+    <string name="scout_award_grande_otelo">جوائز غراندي أوتيلو</string>
+    <string name="scout_award_tab_berlin">برلين</string>
+    <string name="scout_award_tab_locarno">لوكارنو</string>
+    <string name="scout_award_tab_san_sebastian">سان سيباستيان</string>
+    <string name="scout_award_tab_karlovy_vary">كارلوفي فاري</string>
+    <string name="scout_award_tab_tokyo">طوكيو</string>
+    <string name="scout_award_tab_toronto">تورنتو</string>
+    <string name="scout_award_tab_sundance">صندانس</string>
+    <string name="scout_slice_lunar_new_year">أفلام رأس السنة القمرية</string>
 </resources>

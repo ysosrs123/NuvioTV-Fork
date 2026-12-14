@@ -10,6 +10,7 @@
     <string name="scout_picks_row_genre">Daugiau: %1$s</string>
     <string name="scout_picks_row_new">Nauja jums</string>
     <string name="scout_picks_row_trending">Populiaru jums</string>
+    <string name="scout_picks_row_language">Dabar populiaru: %1$s</string>
     <string name="scout_picks_quick_title">Išsirinkite penkis mėgstamus</string>
     <string name="scout_picks_quick_sub">Taip Scout pradės su pranašumu. Bet kada galite pakeisti skiltyje Jūsų skonis.</string>
     <string name="scout_picks_quick_row_sub">Greitas būdas parodyti Scout, kas jums patinka</string>

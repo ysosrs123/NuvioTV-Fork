@@ -3,8 +3,8 @@
     <string name="player_error_startup_video_track_unreadable">Arc hat diese Datei gelesen und kein Bild darin gefunden, das es abspielen kann. Dateien für den Videoschnitt, etwa Apple ProRes, sind so. Wählen Sie eine andere Fassung des Titels.</string>
     <string name="player_error_card_silent_title">Die Quelle hat nicht geantwortet</string>
     <string name="player_error_card_silent">Der Server dieser Quelle hat %1$d s lang kein Video gesendet. Das liegt an der Quelle, nicht an Arc. Versuchen Sie eine andere Quelle oder diese später erneut.</string>
-    <string name="player_error_card_slow_title">Diese Quelle ist sehr langsam</string>
-    <string name="player_error_card_slow">Arc hat %1$s in %2$d s erhalten, etwa %3$s. Dieser Film braucht etwa %4$s, um ohne Unterbrechung zu laufen. Das liegt an der Quelle, nicht an Arc. Versuchen Sie eine andere Quelle.</string>
+    <string name="player_error_card_slow_title">Der Film kommt zu langsam an</string>
+    <string name="player_error_card_slow">Arc hat %1$s in %2$d s erhalten, etwa %3$s. Dieser Film braucht etwa %4$s, um ohne Unterbrechung zu laufen. Arc kann ihn nicht schneller ankommen lassen. Versuchen Sie eine andere Quelle oder eine kleinere Fassung wie 1080p.</string>
     <string name="player_error_card_fault_title">Der Server der Quelle hat eine Störung</string>
     <string name="player_error_card_fault">Der Server dieser Quelle hat mit einem Fehler geantwortet (%1$d). Das liegt an der Quelle, nicht an Arc. Versuchen Sie eine andere Quelle oder diese später erneut.</string>
     <string name="player_error_card_blocked_title">Die Quelle hat diesen Link gesperrt</string>
@@ -22,8 +22,12 @@
     <string name="player_error_card_not_video_title">Dieser Link ist kein Video</string>
     <string name="player_error_card_not_video">Der Server hat etwas gesendet, das kein Video ist, oft eine Webseite oder ein Archiv. Das liegt an der Quelle, nicht an Arc. Versuchen Sie eine andere Quelle.</string>
     <string name="player_error_card_box_title">Diese Box kann diese Datei nicht abspielen</string>
-    <string name="player_error_card_box">Diese Datei ist %1$s, mehr als der Videochip dieser Box abspielen kann. Das liegt an der Box, nicht an Arc. Wählen Sie eine andere Fassung des Titels, etwa 4K oder 1080p.</string>
-    <string name="player_error_card_box_no_detail">Das Videoformat dieser Datei ist mehr, als der Videochip dieser Box abspielen kann. Das liegt an der Box, nicht an Arc. Wählen Sie eine andere Fassung des Titels, etwa 4K oder 1080p.</string>
+    <string name="player_error_card_box">Diese Datei ist %1$s, mehr als der Videochip dieser Box abspielen kann. Das liegt an der Box, nicht an Arc. Wählen Sie eine andere Fassung des Titels.</string>
+    <string name="player_error_card_box_no_detail">Das Videoformat dieser Datei ist mehr, als der Videochip dieser Box abspielen kann. Das liegt an der Box, nicht an Arc. Wählen Sie eine andere Fassung des Titels.</string>
+    <string name="player_error_card_box_large">Diese Datei ist %1$s, mehr als der Videochip dieser Box abspielen kann. Das liegt an der Box, nicht an Arc. Wählen Sie eine 1080p-Fassung des Titels.</string>
+    <string name="player_error_card_box_rext">Diese Datei verwendet HEVC Range Extensions, ein ungewöhnliches Format, das der Videochip der meisten TV-Boxen nicht abspielen kann. Das liegt an der Box, nicht an Arc. Wählen Sie eine Standardfassung des Titels (HEVC Main 10 oder H.264).</string>
+    <string name="player_error_card_box_rext_slow">Diese Datei verwendet HEVC Range Extensions, ein ungewöhnliches Format, das der Videochip der meisten TV-Boxen nicht abspielen kann. Diese Box ist außerdem zu langsam, um sie per Software abzuspielen. Das liegt an der Box, nicht an Arc. Wählen Sie eine Standardfassung des Titels (HEVC Main 10 oder H.264).</string>
+    <string name="player_error_card_box_hi10p">Diese Datei verwendet 10-bit H.264, ein ungewöhnliches Format, das der Videochip der meisten TV-Boxen nicht abspielen kann. Das liegt an der Box, nicht an Arc. Wählen Sie eine Standardfassung des Titels (HEVC Main 10 oder 8-Bit-H.264).</string>
     <string name="player_error_card_unreadable_title">Arc kann das Bild dieser Datei nicht lesen</string>
     <string name="player_error_facts_no_answer">keine Antwort</string>
     <string name="player_error_facts_no_connection">keine Verbindung</string>

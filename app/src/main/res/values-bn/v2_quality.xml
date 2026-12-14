@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_quality_title">দেখার মান</string>
+    <string name="v2_quality_subtitle">ভিজ্যুয়াল এফেক্ট আর মসৃণ নেভিগেশনের মধ্যে ভারসাম্য রাখুন।</string>
+    <string name="v2_quality_performance">পারফরম্যান্স</string>
+    <string name="v2_quality_enhanced">উন্নত</string>
+    <string name="v2_quality_maximum">সর্বোচ্চ</string>
+</resources>

@@ -10,6 +10,7 @@
     <string name="scout_picks_row_genre">और %1$s</string>
     <string name="scout_picks_row_new">आपके लिए नया</string>
     <string name="scout_picks_row_trending">आपके लिए ट्रेंडिंग</string>
+    <string name="scout_picks_row_language">अभी लोकप्रिय: %1$s</string>
     <string name="scout_picks_quick_title">अपने पसंदीदा पाँच चुनें</string>
     <string name="scout_picks_quick_sub">इससे Scout को अच्छी शुरुआत मिलती है। इन्हें कभी भी आपकी पसंद में बदलें।</string>
     <string name="scout_picks_quick_row_sub">Scout को अपनी पसंद सिखाने का तेज़ तरीका</string>

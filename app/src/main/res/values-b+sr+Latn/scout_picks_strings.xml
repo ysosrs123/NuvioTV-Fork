@@ -10,6 +10,7 @@
     <string name="scout_picks_row_genre">Još %1$s</string>
     <string name="scout_picks_row_new">Novo za vas</string>
     <string name="scout_picks_row_trending">U trendu za vas</string>
+    <string name="scout_picks_row_language">Popularno sada: %1$s</string>
     <string name="scout_picks_quick_title">Izaberite pet koje volite</string>
     <string name="scout_picks_quick_sub">Tako Scout ima dobar početak. Možete ih promeniti bilo kada u odeljku Vaš ukus.</string>
     <string name="scout_picks_quick_row_sub">Brz način da naučite Scout šta volite</string>

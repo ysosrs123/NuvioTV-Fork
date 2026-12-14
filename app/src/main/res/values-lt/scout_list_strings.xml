@@ -2,6 +2,20 @@
 <resources>
     <string name="scout_region_south_asia">Pietų Azija</string>
     <string name="scout_award_criterion">Criterion Collection</string>
+    <string name="scout_award_aacta">AACTA apdovanojimai</string>
+    <string name="scout_award_cesar">Cezario apdovanojimai</string>
+    <string name="scout_award_goya">Goya apdovanojimai</string>
+    <string name="scout_award_david">David di Donatello</string>
+    <string name="scout_award_german">Vokietijos kino apdovanojimai</string>
+    <string name="scout_award_japan_academy">Japonijos akademijos premija</string>
+    <string name="scout_award_korea">Korėjos kino apdovanojimai</string>
+    <string name="scout_award_golden_horse">Auksinis žirgas</string>
+    <string name="scout_award_india">Indijos kino apdovanojimai</string>
+    <string name="scout_award_ariel">Ariel apdovanojimai</string>
+    <string name="scout_award_guldbagge">Guldbagge apdovanojimai</string>
+    <string name="scout_award_denmark">Danijos kino apdovanojimai</string>
+    <string name="scout_award_amanda">Amanda apdovanojimai</string>
+    <string name="scout_award_jussi">Jussi apdovanojimai</string>
     <string name="scout_award_bafta_nominees">BAFTA: nominantai</string>
     <string name="scout_award_globes_nominees">Auksiniai gaubliai: nominantai</string>
     <string name="scout_award_emmy_nominees">Emmys: nominantai</string>
@@ -12,4 +26,20 @@
     <string name="scout_award_tab_actress">Aktorė</string>
     <string name="scout_award_tab_international">Tarptautinis</string>
     <string name="scout_award_tab_limited">Miniserialas</string>
+    <string name="scout_award_festivals">Festivalių nugalėtojai</string>
+    <string name="scout_award_european">Europos kino apdovanojimai</string>
+    <string name="scout_award_spirit">„Independent Spirit“ apdovanojimai</string>
+    <string name="scout_award_canada">Kanados ekrano apdovanojimai</string>
+    <string name="scout_award_hong_kong">Honkongo kino apdovanojimai</string>
+    <string name="scout_award_golden_rooster">„Auksinio gaidžio“ apdovanojimai</string>
+    <string name="scout_award_silver_condor">„Sidabrinio kondoro“ apdovanojimai</string>
+    <string name="scout_award_grande_otelo">„Grande Otelo“ apdovanojimai</string>
+    <string name="scout_award_tab_berlin">Berlynas</string>
+    <string name="scout_award_tab_locarno">Lokarnas</string>
+    <string name="scout_award_tab_san_sebastian">San Sebastianas</string>
+    <string name="scout_award_tab_karlovy_vary">Karlovi Varai</string>
+    <string name="scout_award_tab_tokyo">Tokijas</string>
+    <string name="scout_award_tab_toronto">Torontas</string>
+    <string name="scout_award_tab_sundance">Sandensas</string>
+    <string name="scout_slice_lunar_new_year">Mėnulio Naujųjų metų filmai</string>
 </resources>

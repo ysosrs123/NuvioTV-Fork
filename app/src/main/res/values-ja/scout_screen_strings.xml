@@ -3,8 +3,6 @@
     <string name="scout_mood_question">どんな気分ですか?</string>
     <string name="scout_your_taste">あなたの好み</string>
     <string name="scout_your_taste_sub">Scoutが学んだ内容を確認して調整</string>
-    <string name="scout_q_watching">見るもの</string>
-    <string name="scout_q_mood">気分</string>
     <string name="scout_q_who">誰が見る</string>
     <string name="scout_watch_anything">何でも</string>
     <string name="scout_watch_movie">映画</string>
@@ -18,17 +16,11 @@
     <string name="scout_time_under_90">90分未満</string>
     <string name="scout_complete_series">完結シリーズ</string>
     <string name="scout_family_night">家族の夜</string>
-    <string name="scout_family_note">PGまで、ホラーなし</string>
-    <string name="scout_show_picks">おすすめを表示</string>
     <string name="scout_more_filters">他のフィルター</string>
-    <string name="scout_ask_words">自分の言葉で聞く</string>
-    <string name="scout_tune_it">調整</string>
     <string name="scout_tune_more">あと3本</string>
     <string name="scout_tune_lighter">軽めに</string>
     <string name="scout_tune_newer">新しめ</string>
     <string name="scout_tune_older">古め</string>
-    <string name="scout_start_over">最初から</string>
-    <string name="scout_picked_here">視聴内容をもとにこの端末で選びました</string>
     <string name="scout_nothing_fits">すべてに合う作品がありません</string>
     <string name="scout_nothing_fits_sub">フィルターをオフにするか、回答を変えてみてください。</string>
     <string name="scout_why_feel_good">温かく気軽に見られます。</string>
@@ -40,7 +32,6 @@
     <string name="scout_why_tears">ハンカチをご用意ください。</string>
     <string name="scout_why_slow">ゆっくり進みますが、見応えがあります。</string>
     <string name="scout_why_weird">良い意味で風変わりです。</string>
-    <string name="scout_why_family">誰でも楽しめます。</string>
     <string name="scout_why_finished">完結済みで待ち時間なし。</string>
     <string name="scout_why_gem">あまり知られていない高評価作です。</string>
     <string name="scout_why_well_rated">初めての作品で高評価です。</string>
@@ -56,8 +47,6 @@
     <string name="scout_taste_genres">ジャンル</string>
     <string name="scout_taste_decades">年代</string>
     <string name="scout_taste_from">制作国</string>
-    <string name="scout_taste_built_all">視聴した%1$d作品と%2$d件の評価に基づいています。このデバイスに保存されます。</string>
-    <string name="scout_taste_built_latest">視聴した%2$d作品のうち最新%1$d作品と%3$d件の評価に基づいています。このデバイスに保存されます。</string>
     <string name="scout_taste_thumbs">あなたの評価 (%1$d)</string>
     <string name="scout_taste_start_fresh">リセット</string>
     <string name="scout_taste_working">%2$d作品中%1$d作品を調べています</string>
@@ -81,7 +70,6 @@
     <string name="scout_region_latin_america">ラテンアメリカ</string>
     <string name="scout_region_australia_nz">オーストラリアとNZ</string>
     <string name="scout_q_how_long">長さ</string>
-    <string name="scout_q_topic">トピック</string>
     <string name="scout_slice_action">アクション満載</string>
     <string name="scout_slice_scary">怖い</string>
     <string name="scout_slice_romantic">ロマンチック</string>
@@ -153,7 +141,6 @@
     <string name="scout_taste_stat_no">好みじゃない</string>
     <string name="scout_taste_directors">監督とクリエイター</string>
     <string name="scout_taste_actors">俳優</string>
-    <string name="scout_taste_shaping">おすすめに影響する作品</string>
     <string name="scout_taste_learn">Scoutに教える</string>
     <string name="scout_taste_seen">%1$sを見ましたか?</string>
     <string name="scout_taste_learn_sub">ときどき評価すると、おすすめが早く良くなります。</string>

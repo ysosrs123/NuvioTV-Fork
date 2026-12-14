@@ -4,6 +4,8 @@
     <string name="ai_subs_translate_into">Перевести на %1$s</string>
     <string name="ai_subs_from_service">С английского · %1$s</string>
     <string name="ai_subs_from_service_rougher">С английского · %1$s · менее точно</string>
+    <string name="ai_subs_from_english_instead">Вместо этого с английского · %1$s</string>
+    <string name="ai_subs_from_english_instead_rougher">Вместо этого с английского · %1$s · менее точно</string>
     <string name="ai_subs_add_key">С английского · добавьте ключ ИИ в настройках</string>
     <string name="ai_subs_translated">Переведено ИИ</string>
     <string name="ai_subs_translated_progress">Переведено ИИ · %1$d%%</string>
@@ -11,6 +13,7 @@
     <string name="ai_subs_consent_title">Переводить субтитры с помощью ИИ?</string>
     <string name="ai_subs_consent_body">Текст английских субтитров, название и имена актёров отправляются в %1$s с вашим ключом. Звук не передаётся, как и сведения о вас. %1$s обрабатывает их по своим условиям. Переводы ИИ могут содержать ошибки.</string>
     <string name="ai_subs_consent_body_gemini">Текст английских субтитров, название и имена актёров отправляются в Google Gemini с вашим ключом. Звук не передаётся, как и сведения о вас. Google обрабатывает их по своим условиям; при бесплатном ключе может использовать их для улучшения своих продуктов. Переводы ИИ могут содержать ошибки.</string>
+    <string name="ai_subs_consent_body_openrouter">Текст английских субтитров, название и имена актёров отправляются через OpenRouter в OpenAI или Google, в зависимости от того, что Arc выберет для этого языка, с вашим ключом. Arc работает только с провайдерами, которые не хранят данные. Звук не передаётся, как и сведения о вас. Переводы ИИ могут содержать ошибки.</string>
     <string name="ai_subs_consent_rougher">Модели Groq переводят менее точно, чем остальные. Ключ Gemini бесплатный и даёт лучший результат.</string>
     <string name="ai_subs_turn_on">Включить</string>
     <string name="ai_subs_not_now">Не сейчас</string>
@@ -47,6 +50,7 @@
     <string name="ai_subs_second_failed">Не удалось загрузить эти субтитры</string>
     <string name="ai_subs_stop_bad_key">Перевод ИИ остановлен: сервис отклонил ключ</string>
     <string name="ai_subs_stop_allowance">Перевод ИИ остановлен: бесплатный лимит или кредит ключа исчерпан</string>
+    <string name="ai_subs_stop_openrouter_credit">Перевод ИИ приостановлен: на балансе OpenRouter мало средств. Пополните баланс на openrouter.ai и снова включите перевод.</string>
     <string name="ai_subs_stop_daily_limit">Перевод ИИ приостановлен: этот профиль достиг дневного лимита %1$s. Измените его: Настройки, Воспроизведение, Дневной лимит ИИ.</string>
     <string name="ai_subs_auto_notice">Перевод на %1$s с помощью ИИ (%2$s)</string>
     <string name="ai_subs_stop_models">Перевод ИИ остановлен: сервис отклонил модели</string>
@@ -54,12 +58,16 @@
     <string name="ai_subs_stop_failing">Перевод ИИ остановлен: сервис продолжал выдавать ответы, которые Arc не смог использовать</string>
     <string name="ai_subs_stop_busy">Перевод ИИ остановлен: сервис перегружен или недоступен</string>
     <string name="ai_subs_keys_title">Ключи ИИ</string>
-    <string name="ai_subs_keys_sub">Ваш собственный ключ для перевода субтитров ИИ и Scout: Gemini, OpenAI, Claude или Groq. Добавляется с телефона и хранится на этом телевизоре в зашифрованном виде.</string>
+    <string name="ai_subs_keys_sub">Ваш собственный ключ для перевода субтитров ИИ и Scout: OpenRouter, Gemini, OpenAI, Claude или Groq. Добавляется с телефона и хранится на этом телевизоре в зашифрованном виде.</string>
     <string name="ai_subs_quality_title">Переводы лучшего качества</string>
     <string name="ai_subs_quality_sub">OpenAI использует GPT-6.1 Terra, а Claude остаётся на Sonnet. Медленнее и дороже. Gemini и Groq не затрагиваются.</string>
     <string name="ai_subs_limit_title">Дневной лимит ИИ</string>
-    <string name="ai_subs_limit_sub">Максимальная стоимость перевода ИИ на этом профиле за день, рассчитанная по отправленным строкам. Сегодня израсходовано около %1$s. На пределе перевод приостанавливается.</string>
-    <string name="ai_subs_limit_search">Максимальная стоимость перевода ИИ на этом профиле за день. На пределе перевод приостанавливается.</string>
+    <string name="ai_subs_limit_sub">Сколько ИИ может стоить на этом профиле в день, за перевод и Scout вместе. Сегодня потрачено около %1$s. На лимите ИИ приостанавливается.</string>
+    <string name="ai_subs_limit_search">Сколько ИИ может стоить на этом профиле в день, за перевод и Scout вместе. На лимите ИИ приостанавливается.</string>
     <string name="ai_subs_limit_value">%1$s в день</string>
     <string name="ai_subs_limit_none">Без ограничения</string>
+
+    <!-- Nuvio-test additions -->
+    <string name="ai_subs_auto_title">Переводить автоматически</string>
+    <string name="ai_subs_auto_sub">Если у фильма нет субтитров на вашем языке, английские переводятся сразу после запуска. Учитывается в дневном лимите.</string>
 </resources>

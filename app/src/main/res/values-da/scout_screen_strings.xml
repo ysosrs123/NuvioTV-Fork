@@ -3,8 +3,6 @@
     <string name="scout_mood_question">Hvad har du lyst til?</string>
     <string name="scout_your_taste">Din smag</string>
     <string name="scout_your_taste_sub">Se, hvad Scout har lært, og juster det</string>
-    <string name="scout_q_watching">Hvad du ser</string>
-    <string name="scout_q_mood">Stemning</string>
     <string name="scout_q_who">Hvem ser med</string>
     <string name="scout_watch_anything">Hvad som helst</string>
     <string name="scout_watch_movie">Film</string>
@@ -18,17 +16,11 @@
     <string name="scout_time_under_90">Under 90 min</string>
     <string name="scout_complete_series">Afsluttede serier</string>
     <string name="scout_family_night">Familieaften</string>
-    <string name="scout_family_note">Op til PG, ingen gyser</string>
-    <string name="scout_show_picks">Vis forslag</string>
     <string name="scout_more_filters">Flere filtre</string>
-    <string name="scout_ask_words">Spørg med dine egne ord</string>
-    <string name="scout_tune_it">Finjuster</string>
     <string name="scout_tune_more">Tre mere</string>
     <string name="scout_tune_lighter">Lettere</string>
     <string name="scout_tune_newer">Nyere</string>
     <string name="scout_tune_older">Ældre</string>
-    <string name="scout_start_over">Start forfra</string>
-    <string name="scout_picked_here">Valgt på denne enhed ud fra det, du ser</string>
     <string name="scout_nothing_fits">Intet passer til det hele</string>
     <string name="scout_nothing_fits_sub">Prøv at slå et filter fra, eller skift et svar.</string>
     <string name="scout_why_feel_good">Varm og let at se.</string>
@@ -40,7 +32,6 @@
     <string name="scout_why_tears">Hav lommetørklæderne klar.</string>
     <string name="scout_why_slow">Roligt tempo, men det er det værd.</string>
     <string name="scout_why_weird">Usædvanlig på en god måde.</string>
-    <string name="scout_why_family">Passer til alle.</string>
     <string name="scout_why_finished">Afsluttet, så ingen ventetid.</string>
     <string name="scout_why_gem">Set af få og godt bedømt.</string>
     <string name="scout_why_well_rated">Ny for dig og godt bedømt.</string>
@@ -58,8 +49,6 @@
     <string name="scout_taste_genres">Genrer</string>
     <string name="scout_taste_decades">Årtier</string>
     <string name="scout_taste_from">Fra</string>
-    <string name="scout_taste_built_all">Baseret på dine %1$d sete titler og %2$d tommelfingre. Bliver på denne boks.</string>
-    <string name="scout_taste_built_latest">Baseret på dine seneste %1$d af %2$d sete titler og %3$d tommelfingre. Bliver på denne boks.</string>
     <string name="scout_taste_thumbs">Dine tommelfingre (%1$d)</string>
     <string name="scout_taste_start_fresh">Start forfra</string>
     <string name="scout_taste_working">Slår %1$d af %2$d titler op</string>
@@ -84,7 +73,6 @@
     <string name="scout_region_latin_america">Latinamerika</string>
     <string name="scout_region_australia_nz">Australien og NZ</string>
     <string name="scout_q_how_long">Hvor længe</string>
-    <string name="scout_q_topic">Emne</string>
     <string name="scout_slice_action">Fuld af action</string>
     <string name="scout_slice_scary">Uhyggelig</string>
     <string name="scout_slice_romantic">Romantisk</string>
@@ -156,7 +144,6 @@
     <string name="scout_taste_stat_no">Ikke noget for dig</string>
     <string name="scout_taste_directors">Instruktører og skabere</string>
     <string name="scout_taste_actors">Skuespillere</string>
-    <string name="scout_taste_shaping">Titler, der former dine forslag</string>
     <string name="scout_taste_learn">Hjælp Scout med at lære</string>
     <string name="scout_taste_seen">Har du set %1$s?</string>
     <string name="scout_taste_learn_sub">Bedøm en titel en gang imellem, så bliver dine forslag hurtigere bedre.</string>

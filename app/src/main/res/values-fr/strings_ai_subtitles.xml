@@ -4,6 +4,8 @@
     <string name="ai_subs_translate_into">Traduire en %1$s</string>
     <string name="ai_subs_from_service">Depuis l\'anglais · %1$s</string>
     <string name="ai_subs_from_service_rougher">Depuis l\'anglais · %1$s · plus approximatif</string>
+    <string name="ai_subs_from_english_instead">Depuis l\'anglais à la place · %1$s</string>
+    <string name="ai_subs_from_english_instead_rougher">Depuis l\'anglais à la place · %1$s · plus approximatif</string>
     <string name="ai_subs_add_key">Depuis l\'anglais · ajoutez une clé IA dans les Paramètres</string>
     <string name="ai_subs_translated">Traduit par IA</string>
     <string name="ai_subs_translated_progress">Traduit par IA · %1$d%%</string>
@@ -11,6 +13,7 @@
     <string name="ai_subs_consent_title">Traduire les sous-titres avec l\'IA ?</string>
     <string name="ai_subs_consent_body">Le texte du sous-titre anglais, le titre et les noms de la distribution sont envoyés à %1$s avec votre clé. Aucun son n\'est envoyé, ni rien sur vous. %1$s les traite selon ses propres conditions. Les traductions par IA peuvent être fausses.</string>
     <string name="ai_subs_consent_body_gemini">Le texte du sous-titre anglais, le titre et les noms de la distribution sont envoyés à Google Gemini avec votre clé. Aucun son n\'est envoyé, ni rien sur vous. Google les traite selon ses propres conditions ; avec une clé gratuite, il peut les utiliser pour améliorer ses produits. Les traductions par IA peuvent être fausses.</string>
+    <string name="ai_subs_consent_body_openrouter">Le texte du sous-titre anglais, le titre et les noms de la distribution sont envoyés via OpenRouter à OpenAI ou à Google, selon le choix d\'Arc pour la langue, avec votre clé. Arc n\'utilise que des fournisseurs qui ne conservent aucune donnée. Aucun son n\'est envoyé, ni rien sur vous. Les traductions par IA peuvent être fausses.</string>
     <string name="ai_subs_consent_rougher">Les modèles de Groq traduisent moins précisément que les autres. Une clé Gemini est gratuite et donne de meilleurs résultats.</string>
     <string name="ai_subs_turn_on">Activer</string>
     <string name="ai_subs_not_now">Pas maintenant</string>
@@ -47,6 +50,7 @@
     <string name="ai_subs_second_failed">Impossible de charger ce sous-titre</string>
     <string name="ai_subs_stop_bad_key">Traduction IA arrêtée : le service a refusé la clé</string>
     <string name="ai_subs_stop_allowance">Traduction IA arrêtée : le quota gratuit ou le crédit de la clé est épuisé</string>
+    <string name="ai_subs_stop_openrouter_credit">Traduction IA en pause : le crédit OpenRouter est faible. Ajoutez du crédit sur openrouter.ai, puis réactivez la traduction.</string>
     <string name="ai_subs_stop_daily_limit">Traduction IA en pause : ce profil a atteint sa limite quotidienne de %1$s. Modifiez-la dans Paramètres, Lecture, Limite quotidienne IA.</string>
     <string name="ai_subs_auto_notice">Traduction en %1$s avec l\'IA (%2$s)</string>
     <string name="ai_subs_stop_models">Traduction IA arrêtée : le service a refusé ses modèles</string>
@@ -54,12 +58,16 @@
     <string name="ai_subs_stop_failing">Traduction IA arrêtée : le service a continué à donner des réponses qu\'Arc ne pouvait pas utiliser</string>
     <string name="ai_subs_stop_busy">Traduction IA arrêtée : le service est resté occupé ou inaccessible</string>
     <string name="ai_subs_keys_title">Clés IA</string>
-    <string name="ai_subs_keys_sub">Votre propre clé pour la traduction IA des sous-titres et Scout : Gemini, OpenAI, Claude ou Groq. Ajoutée avec votre téléphone et conservée chiffrée sur cette TV.</string>
+    <string name="ai_subs_keys_sub">Votre propre clé pour la traduction IA des sous-titres et Scout : OpenRouter, Gemini, OpenAI, Claude ou Groq. Ajoutée avec votre téléphone et conservée chiffrée sur cette TV.</string>
     <string name="ai_subs_quality_title">Traductions de meilleure qualité</string>
     <string name="ai_subs_quality_sub">OpenAI utilise GPT-6.1 Terra et Claude reste sur Sonnet. Plus lent et plus coûteux. Gemini et Groq ne sont pas concernés.</string>
     <string name="ai_subs_limit_title">Limite quotidienne IA</string>
-    <string name="ai_subs_limit_sub">Le maximum que la traduction IA peut coûter par jour sur ce profil, calculé d\'après les lignes envoyées. Environ %1$s utilisés aujourd\'hui. La traduction se met en pause à la limite.</string>
-    <string name="ai_subs_limit_search">Le maximum que la traduction IA peut coûter par jour sur ce profil. La traduction se met en pause à la limite.</string>
+    <string name="ai_subs_limit_sub">Le maximum que l\'IA peut coûter sur ce profil chaque jour, traduction et Scout compris. Environ %1$s utilisés aujourd\'hui. L\'IA se met en pause à la limite.</string>
+    <string name="ai_subs_limit_search">Le maximum que l\'IA peut coûter sur ce profil chaque jour, traduction et Scout compris. L\'IA se met en pause à la limite.</string>
     <string name="ai_subs_limit_value">%1$s par jour</string>
     <string name="ai_subs_limit_none">Aucune limite</string>
+
+    <!-- Nuvio-test additions -->
+    <string name="ai_subs_auto_title">Traduire automatiquement</string>
+    <string name="ai_subs_auto_sub">Quand un film n\'a pas de sous-titres dans votre langue, les sous-titres anglais sont traduits dès le début. Compte dans votre limite quotidienne.</string>
 </resources>

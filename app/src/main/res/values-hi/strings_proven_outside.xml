@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_check_slow_title">फ़िल्म बहुत धीरे आ रही है</string>
+    <string name="player_check_slow">यह लगभग %1$s की रफ़्तार से आ रही है, जबकि इस फ़िल्म को बिना रुके चलने के लिए लगभग %2$s चाहिए। Arc इसे तेज़ी से नहीं ला सकता। कोई दूसरा सोर्स या छोटी कॉपी, जैसे 1080p, आज़माएँ।</string>
+    <string name="player_check_slow_everywhere_title">हर सोर्स बहुत धीरे आ रहा है</string>
+    <string name="player_check_slow_everywhere">पिछले %1$d सोर्स, हर एक अलग सर्वर से, सभी %2$s या उससे कम पर आए, जबकि इस फ़िल्म को लगभग %3$s चाहिए। जब हर सर्वर इतना धीमा हो, तो सीमा आम तौर पर इंटरनेट कनेक्शन या Wi-Fi की होती है, Arc की नहीं। कोई छोटी कॉपी चुनें, जैसे 1080p या WEB।</string>
+    <string name="player_check_torrent_dead_title">इस टोरेंट को कोई नहीं भेज रहा है</string>
+    <string name="player_check_torrent_dead">%1$d सेकंड तक किसी ने इस टोरेंट का कुछ भी नहीं भेजा। यह टोरेंट की वजह से है, Arc की वजह से नहीं। ज़्यादा सीड वाला सोर्स या Debrid सोर्स आज़माएँ।</string>
+    <string name="player_error_card_bandwidth">इस सोर्स का सर्वर कह रहा है कि उसकी बैंडविड्थ अभी खत्म हो गई है (त्रुटि %1$d)। यह सोर्स की वजह से है, Arc की वजह से नहीं। कोई दूसरा सोर्स आज़माएँ, या इसे बाद में फिर से आज़माएँ।</string>
+    <string name="player_error_card_limit_wait">यह सेवा Arc से दोबारा कोशिश करने से पहले %1$s रुकने को कह रही है। यह सेवा की वजह से है, Arc की वजह से नहीं। किसी दूसरे सर्वर का सोर्स चुनें, या इसे बाद में आज़माएँ।</string>
+    <string name="player_error_card_empty_playlist_title">सोर्स ने खाली प्लेलिस्ट भेजी</string>
+    <string name="player_error_card_empty_playlist">इस सोर्स के सर्वर ने खाली प्लेलिस्ट भेजी, इसलिए चलाने के लिए कुछ नहीं है। यह सोर्स की वजह से है, Arc की वजह से नहीं। कोई दूसरा सोर्स आज़माएँ, या इसे बाद में फिर से आज़माएँ।</string>
+    <string name="player_error_card_box_software">इस डिवाइस में %1$s के लिए वीडियो चिप नहीं है, इसलिए तस्वीर को सॉफ़्टवेयर से डिकोड करना पड़ता है, और यह डिवाइस उसके लिए बहुत धीमा है। यह डिवाइस की वजह से है, Arc की वजह से नहीं। किसी दूसरे फ़ॉर्मेट में दूसरी कॉपी चुनें, जैसे H.264।</string>
+    <string name="player_error_card_storage_title">इस डिवाइस का स्टोरेज भर गया है</string>
+    <string name="report_check_blocked_hint_here">Arc इसे ठीक नहीं कर सकता, इसलिए इसकी रिपोर्ट करने की ज़रूरत नहीं है।</string>
+</resources>

@@ -16,7 +16,6 @@
     <string name="backup_restore_phone_sub">उसी Wi-Fi पर किसी फोन से बैकअप फ़ाइल भेजें</string>
     <string name="backup_newest">सबसे नया: %1$s</string>
     <string name="backup_working">बैकअप लिया जा रहा है…</string>
-    <string name="backup_restoring">रीस्टोर हो रहा है…</string>
     <string name="backup_saved_title">बैकअप सेव हो गया</string>
     <string name="backup_saved_where">डाउनलोड में %1$s</string>
     <string name="backup_part_profiles">प्रोफाइल</string>

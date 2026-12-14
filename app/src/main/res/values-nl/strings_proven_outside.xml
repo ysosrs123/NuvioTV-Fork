@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_check_slow_title">De film komt te langzaam binnen</string>
+    <string name="player_check_slow">Hij komt binnen met ongeveer %1$s, en deze film heeft ongeveer %2$s nodig om zonder haperen te spelen. Arc kan hem niet sneller laten binnenkomen. Probeer een andere bron of een kleinere versie, zoals 1080p.</string>
+    <string name="player_check_slow_everywhere_title">Elke bron komt te langzaam binnen</string>
+    <string name="player_check_slow_everywhere">De laatste %1$d bronnen, elk van een andere server, kwamen allemaal binnen met %2$s of minder, en deze film heeft ongeveer %3$s nodig. Als elke server zo traag is, ligt de grens meestal bij de internetverbinding of de wifi, niet bij Arc. Kies een kleinere versie, zoals 1080p of WEB.</string>
+    <string name="player_check_torrent_dead_title">Niemand verstuurt deze torrent</string>
+    <string name="player_check_torrent_dead">%1$d seconden lang heeft niemand iets van deze torrent verstuurd. Dat komt door de torrent, niet door Arc. Probeer een bron met meer seeds, of een Debrid-bron.</string>
+    <string name="player_error_card_bandwidth">De server van deze bron meldt dat zijn bandbreedte voorlopig op is (fout %1$d). Dat komt door de bron, niet door Arc. Probeer een andere bron, of probeer deze later opnieuw.</string>
+    <string name="player_error_card_limit_wait">Deze dienst vraagt Arc om %1$s te wachten voordat het opnieuw probeert. Dat komt door de dienst, niet door Arc. Kies een bron van een andere server, of probeer deze later.</string>
+    <string name="player_error_card_empty_playlist_title">De bron stuurde een lege afspeellijst</string>
+    <string name="player_error_card_empty_playlist">De server van deze bron antwoordde met een lege afspeellijst, dus er is niets om af te spelen. Dat komt door de bron, niet door Arc. Probeer een andere bron, of probeer deze later opnieuw.</string>
+    <string name="player_error_card_box_software">Deze box heeft geen videochip voor %1$s, dus het beeld moet in software worden gedecodeerd, en daarvoor is deze box te traag. Dat komt door de box, niet door Arc. Kies een andere versie in een ander formaat, zoals H.264.</string>
+    <string name="player_error_card_storage_title">De opslag van deze box is vol</string>
+    <string name="report_check_blocked_hint_here">Arc kan dit niet oplossen, dus melden is niet nodig.</string>
+</resources>

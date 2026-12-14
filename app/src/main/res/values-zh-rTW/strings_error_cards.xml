@@ -3,8 +3,8 @@
     <string name="player_error_startup_video_track_unreadable">Arc 讀取了此檔案，但找不到可以播放的畫面。Apple ProRes 等用於影片剪輯的檔案就是如此。請選擇此標題的其他版本。</string>
     <string name="player_error_card_silent_title">來源沒有回應</string>
     <string name="player_error_card_silent">此來源的伺服器在 %1$d 秒內沒有傳送任何影片。問題出在來源端，而不是 Arc。請嘗試其他來源，或稍後再試此來源。</string>
-    <string name="player_error_card_slow_title">此來源非常慢</string>
-    <string name="player_error_card_slow">Arc 在 %2$d 秒內收到 %1$s，約 %3$s。這部影片需要約 %4$s 才能不中斷地播放。問題出在來源端，而不是 Arc。請嘗試其他來源。</string>
+    <string name="player_error_card_slow_title">影片傳輸太慢</string>
+    <string name="player_error_card_slow">Arc 在 %2$d 秒內收到 %1$s，約 %3$s。這部影片需要約 %4$s 才能不中斷地播放。Arc 無法讓它傳輸得更快。請嘗試其他來源，或選擇較小的版本，例如 1080p。</string>
     <string name="player_error_card_fault_title">來源伺服器發生故障</string>
     <string name="player_error_card_fault">此來源的伺服器回傳了錯誤（%1$d）。問題出在來源端，而不是 Arc。請嘗試其他來源，或稍後再試此來源。</string>
     <string name="player_error_card_blocked_title">來源封鎖了此連結</string>
@@ -22,8 +22,12 @@
     <string name="player_error_card_not_video_title">此連結不是影片</string>
     <string name="player_error_card_not_video">伺服器傳送的內容不是影片，通常是網頁或壓縮檔。問題出在來源端，而不是 Arc。請嘗試其他來源。</string>
     <string name="player_error_card_box_title">此裝置無法播放此檔案</string>
-    <string name="player_error_card_box">此檔案為 %1$s，超出了此裝置視訊晶片的播放能力。問題出在裝置端，而不是 Arc。請選擇此標題的其他版本，例如 4K 或 1080p。</string>
-    <string name="player_error_card_box_no_detail">此檔案的影片格式超出了此裝置視訊晶片的播放能力。問題出在裝置端，而不是 Arc。請選擇此標題的其他版本，例如 4K 或 1080p。</string>
+    <string name="player_error_card_box">此檔案為 %1$s，超出了此裝置視訊晶片的播放能力。問題出在裝置端，而不是 Arc。請選擇此標題的其他版本。</string>
+    <string name="player_error_card_box_no_detail">此檔案的影片格式超出了此裝置視訊晶片的播放能力。問題出在裝置端，而不是 Arc。請選擇此標題的其他版本。</string>
+    <string name="player_error_card_box_large">此檔案為 %1$s，超出了此裝置視訊晶片的播放能力。問題出在裝置端，而不是 Arc。請選擇此標題的 1080p 版本。</string>
+    <string name="player_error_card_box_rext">此檔案使用 HEVC Range Extensions，這是一種少見的格式，大多數電視裝置的視訊晶片無法播放。問題出在裝置端，而不是 Arc。請選擇此標題的標準版本（HEVC Main 10 或 H.264）。</string>
+    <string name="player_error_card_box_rext_slow">此檔案使用 HEVC Range Extensions，這是一種少見的格式，大多數電視裝置的視訊晶片無法播放。而且這台裝置太慢，無法用軟體解碼播放。問題出在裝置端，而不是 Arc。請選擇此標題的標準版本（HEVC Main 10 或 H.264）。</string>
+    <string name="player_error_card_box_hi10p">此檔案使用 10-bit H.264，這是一種少見的格式，大多數電視裝置的視訊晶片無法播放。問題出在裝置端，而不是 Arc。請選擇此標題的標準版本（HEVC Main 10 或 8 位元 H.264）。</string>
     <string name="player_error_card_unreadable_title">Arc 無法讀取此檔案的畫面</string>
     <string name="player_error_facts_no_answer">無回應</string>
     <string name="player_error_facts_no_connection">無連線</string>

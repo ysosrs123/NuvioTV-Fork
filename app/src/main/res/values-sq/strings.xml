@@ -815,7 +815,7 @@
     <string name="autoplay_regex_title">Modeli Regex</string>
     <string name="autoplay_no_items">Nuk ka artikuj të disponueshëm</string>
     <string name="autoplay_mode_manual_desc">Shfaq gjithmonë listën e burimeve dhe më lejo të zgjedh.</string>
-    <string name="autoplay_mode_first_desc">Luaj automatikisht burimin e parë të disponueshëm.</string>
+    <string name="autoplay_mode_first_desc">Luaj automatikisht burimin në krye të listës, sipas renditjes së burimeve.</string>
     <string name="autoplay_mode_regex_desc">Luaj burimin e parë teksti i të cilit përputhet me modelin tënd regex.</string>
     <string name="autoplay_scope_all_desc">Luajtja automatike mund të përdorë si shtesat e instaluara, ashtu edhe shtojcat e aktivizuara.</string>
     <string name="autoplay_scope_addons_desc">Luajtja automatike merr parasysh vetëm transmetimet nga shtesat e instaluara.</string>
@@ -1413,9 +1413,11 @@
     <string name="addon_readonly_notice">Përdor shtesat e profilit kryesor dhe nuk mund të ndryshohet</string>
     <string name="addon_install_title">Instalo shtesën</string>
     <string name="addon_install_placeholder">https://example.com</string>
+    <string name="addon_install_notice">Shtesat i bëjnë njerëz të tjerë, jo Arc. Përgjegjësia për atë që instaloni dhe luani është e juaja.</string>
     <string name="addon_installing">Duke instaluar</string>
     <string name="addon_install_btn">Instalo</string>
     <string name="addon_install_success">U instalua %1$s</string>
+    <string name="addon_link_install_body">Një lidhje kërkon të instalojë %1$s nga %2$s. Instaloni vetëm shtesa që u besoni.</string>
     <string name="addon_error_invalid_url">Shkruaj një URL të vlefshme të shtesës</string>
     <string name="addon_error_invalid_scheme">URL-ja e shtesës duhet të fillojë me http ose https</string>
     <string name="addon_installed_section">Instaluar</string>
@@ -1921,6 +1923,7 @@
     <string name="plugin_group_by_repository_title">Grupo ofruesit e shtojcave sipas depos</string>
     <string name="plugin_group_by_repository_subtitle">Te Transmetimet, shfaq një ofrues për depo në vend të një për burim</string>
     <string name="plugin_add_repository">Shto depo</string>
+    <string name="plugin_install_notice">Plugin-et i bëjnë njerëz të tjerë, jo Arc. Përgjegjësia për atë që instaloni dhe luani është e juaja.</string>
     <string name="plugin_add_btn">Shto</string>
     <string name="plugin_manage_from_phone_title">Menaxho nga telefoni</string>
     <string name="plugin_manage_from_phone_subtitle">Skano një kod QR për të shtuar ose hequr depo nga telefoni</string>
@@ -2881,4 +2884,6 @@
     <string name="stream_test_error_prefix">Gabim: %1$s</string>
     <string name="stream_test_video_bitrate">Bitrate mesatar i videos: %1$s</string>
     <string name="stream_test_error_connection">Lidhja dështoi. Lidhja e transmetimit të luajtur së fundi mund të ketë skaduar ose të jetë e paarritshme. Ju lutemi luajeni videon përsëri dhe provoni sërish.</string>
+    <string name="layout_show_library_badge">Shfaq etiketën „Në bibliotekë“</string>
+    <string name="layout_show_library_badge_sub">Shënon posterat e titujve në bibliotekë me një etiketë faqeshënuesi.</string>
 </resources>

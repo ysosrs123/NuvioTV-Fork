@@ -4,6 +4,8 @@
     <string name="ai_subs_translate_into">Oversett til %1$s</string>
     <string name="ai_subs_from_service">Fra engelsk · %1$s</string>
     <string name="ai_subs_from_service_rougher">Fra engelsk · %1$s · grovere</string>
+    <string name="ai_subs_from_english_instead">Fra engelsk i stedet · %1$s</string>
+    <string name="ai_subs_from_english_instead_rougher">Fra engelsk i stedet · %1$s · grovere</string>
     <string name="ai_subs_add_key">Fra engelsk · legg til en KI-nøkkel i Innstillinger</string>
     <string name="ai_subs_translated">Oversatt av KI</string>
     <string name="ai_subs_translated_progress">Oversatt av KI · %1$d%%</string>
@@ -11,6 +13,7 @@
     <string name="ai_subs_consent_title">Oversette undertekster med KI?</string>
     <string name="ai_subs_consent_body">Teksten i den engelske underteksten, tittelen og navnene på rollelisten sendes til %1$s med nøkkelen din. Ingen lyd sendes, og ingenting om deg. %1$s behandler det etter egne vilkår. KI-oversettelser kan være feil.</string>
     <string name="ai_subs_consent_body_gemini">Teksten i den engelske underteksten, tittelen og navnene på rollelisten sendes til Google Gemini med nøkkelen din. Ingen lyd sendes, og ingenting om deg. Google behandler det etter egne vilkår; med en gratis nøkkel kan Google bruke det til å forbedre produktene sine. KI-oversettelser kan være feil.</string>
+    <string name="ai_subs_consent_body_openrouter">Teksten i den engelske underteksten, tittelen og navnene på rollelisten sendes via OpenRouter til OpenAI eller Google, avhengig av hva Arc velger for språket, med nøkkelen din. Arc bruker bare leverandører som ikke lagrer data. Ingen lyd sendes, og ingenting om deg. KI-oversettelser kan være feil.</string>
     <string name="ai_subs_consent_rougher">Groqs modeller oversetter mindre nøyaktig enn de andre. En Gemini-nøkkel er gratis og gir bedre resultater.</string>
     <string name="ai_subs_turn_on">Slå på</string>
     <string name="ai_subs_not_now">Ikke nå</string>
@@ -47,6 +50,7 @@
     <string name="ai_subs_second_failed">Kunne ikke laste den underteksten</string>
     <string name="ai_subs_stop_bad_key">KI-oversettelsen stoppet: tjenesten avviste nøkkelen</string>
     <string name="ai_subs_stop_allowance">KI-oversettelsen stoppet: nøkkelens gratiskvote eller kreditt er brukt opp</string>
+    <string name="ai_subs_stop_openrouter_credit">KI-oversettelsen er satt på pause: OpenRouter-kreditten er lav. Legg til kreditt på openrouter.ai, og slå på oversettelsen igjen.</string>
     <string name="ai_subs_stop_daily_limit">KI-oversettelsen er satt på pause: denne profilen nådde sin daglige grense på %1$s. Endre den i Innstillinger, Avspilling, Daglig KI-grense.</string>
     <string name="ai_subs_auto_notice">Oversetter til %1$s med KI (%2$s)</string>
     <string name="ai_subs_stop_models">KI-oversettelsen stoppet: tjenesten avviste modellene</string>
@@ -54,12 +58,16 @@
     <string name="ai_subs_stop_failing">KI-oversettelsen stoppet: tjenesten ga stadig svar som Arc ikke kunne bruke</string>
     <string name="ai_subs_stop_busy">KI-oversettelsen stoppet: tjenesten forble opptatt eller utilgjengelig</string>
     <string name="ai_subs_keys_title">KI-nøkler</string>
-    <string name="ai_subs_keys_sub">Din egen nøkkel for KI-oversettelse av undertekster og Scout: Gemini, OpenAI, Claude eller Groq. Legges til med telefonen og lagres kryptert på denne TV-en.</string>
+    <string name="ai_subs_keys_sub">Din egen nøkkel for KI-oversettelse av undertekster og Scout: OpenRouter, Gemini, OpenAI, Claude eller Groq. Legges til med telefonen og lagres kryptert på denne TV-en.</string>
     <string name="ai_subs_quality_title">Oversettelser av høyere kvalitet</string>
     <string name="ai_subs_quality_sub">OpenAI bruker GPT-6.1 Terra, og Claude blir på Sonnet. Tregere og dyrere. Gemini og Groq påvirkes ikke.</string>
     <string name="ai_subs_limit_title">Daglig KI-grense</string>
-    <string name="ai_subs_limit_sub">Det meste KI-oversettelse kan koste på denne profilen hver dag, beregnet ut fra linjene som er sendt. Omtrent %1$s brukt i dag. Oversettelsen settes på pause ved grensen.</string>
-    <string name="ai_subs_limit_search">Det meste KI-oversettelse kan koste på denne profilen hver dag. Oversettelsen settes på pause ved grensen.</string>
+    <string name="ai_subs_limit_sub">Det meste KI kan koste på denne profilen hver dag, for oversettelse og Scout til sammen. Omtrent %1$s brukt i dag. KI settes på pause ved grensen.</string>
+    <string name="ai_subs_limit_search">Det meste KI kan koste på denne profilen hver dag, for oversettelse og Scout til sammen. KI settes på pause ved grensen.</string>
     <string name="ai_subs_limit_value">%1$s per dag</string>
     <string name="ai_subs_limit_none">Ingen grense</string>
+
+    <!-- Nuvio-test additions -->
+    <string name="ai_subs_auto_title">Oversett automatisk</string>
+    <string name="ai_subs_auto_sub">Når en film ikke har undertekster på ditt språk, oversettes de engelske så snart den starter. Teller med i din daglige grense.</string>
 </resources>

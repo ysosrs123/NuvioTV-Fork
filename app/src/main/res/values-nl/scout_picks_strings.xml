@@ -10,6 +10,7 @@
     <string name="scout_picks_row_genre">Meer %1$s</string>
     <string name="scout_picks_row_new">Nieuw voor jou</string>
     <string name="scout_picks_row_trending">Trending voor jou</string>
+    <string name="scout_picks_row_language">Populair in het %1$s</string>
     <string name="scout_picks_quick_title">Kies vijf favorieten</string>
     <string name="scout_picks_quick_sub">Zo heeft Scout meteen een voorsprong. Je kunt ze altijd wijzigen bij Jouw smaak.</string>
     <string name="scout_picks_quick_row_sub">Een snelle manier om Scout te leren wat je leuk vindt</string>

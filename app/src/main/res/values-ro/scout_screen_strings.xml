@@ -3,8 +3,6 @@
     <string name="scout_mood_question">Ce ai chef să vezi?</string>
     <string name="scout_your_taste">Gusturile tale</string>
     <string name="scout_your_taste_sub">Vezi ce a învățat Scout și ajustează-l</string>
-    <string name="scout_q_watching">Ce urmărești</string>
-    <string name="scout_q_mood">Stare</string>
     <string name="scout_q_who">Cine se uită</string>
     <string name="scout_watch_anything">Orice</string>
     <string name="scout_watch_movie">Film</string>
@@ -18,17 +16,11 @@
     <string name="scout_time_under_90">Sub 90 min</string>
     <string name="scout_complete_series">Seriale încheiate</string>
     <string name="scout_family_night">Seară în familie</string>
-    <string name="scout_family_note">Până la PG, fără groază</string>
-    <string name="scout_show_picks">Arată sugestii</string>
     <string name="scout_more_filters">Mai multe filtre</string>
-    <string name="scout_ask_words">Întreabă cu propriile cuvinte</string>
-    <string name="scout_tune_it">Ajustează</string>
     <string name="scout_tune_more">Încă trei</string>
     <string name="scout_tune_lighter">Mai lejer</string>
     <string name="scout_tune_newer">Mai nou</string>
     <string name="scout_tune_older">Mai vechi</string>
-    <string name="scout_start_over">De la început</string>
-    <string name="scout_picked_here">Ales pe acest dispozitiv după ce urmărești</string>
     <string name="scout_nothing_fits">Nimic nu se potrivește cu toate acestea</string>
     <string name="scout_nothing_fits_sub">Încearcă să oprești un filtru sau schimbă un răspuns.</string>
     <string name="scout_why_feel_good">Cald și ușor de urmărit.</string>
@@ -40,7 +32,6 @@
     <string name="scout_why_tears">Ține șervețelele aproape.</string>
     <string name="scout_why_slow">Ritm lent, dar merită.</string>
     <string name="scout_why_weird">Neobișnuit, în sens bun.</string>
-    <string name="scout_why_family">Potrivit pentru toți.</string>
     <string name="scout_why_finished">Încheiat, deci fără așteptare.</string>
     <string name="scout_why_gem">Puțini spectatori și note bune.</string>
     <string name="scout_why_well_rated">Noutate pentru tine, cu note bune.</string>
@@ -60,8 +51,6 @@
     <string name="scout_taste_genres">Genuri</string>
     <string name="scout_taste_decades">Decenii</string>
     <string name="scout_taste_from">De unde</string>
-    <string name="scout_taste_built_all">Pe baza titlurilor văzute (%1$d) și a degetelor mari (%2$d). Rămâne pe acest dispozitiv.</string>
-    <string name="scout_taste_built_latest">Pe baza titlurilor văzute (ultimele %1$d din %2$d) și a degetelor mari (%3$d). Rămâne pe acest dispozitiv.</string>
     <string name="scout_taste_thumbs">Degetele tale mari (%1$d)</string>
     <string name="scout_taste_start_fresh">Ia-o de la capăt</string>
     <string name="scout_taste_working">Se caută titlul %1$d din %2$d</string>
@@ -87,7 +76,6 @@
     <string name="scout_region_latin_america">America Latină</string>
     <string name="scout_region_australia_nz">Australia și NZ</string>
     <string name="scout_q_how_long">Cât durează</string>
-    <string name="scout_q_topic">Subiect</string>
     <string name="scout_slice_action">Plin de acțiune</string>
     <string name="scout_slice_scary">Înfricoșător</string>
     <string name="scout_slice_romantic">Romantic</string>
@@ -159,7 +147,6 @@
     <string name="scout_taste_stat_no">Nu pentru tine</string>
     <string name="scout_taste_directors">Regizori și creatori</string>
     <string name="scout_taste_actors">Actori</string>
-    <string name="scout_taste_shaping">Titluri care îți modelează sugestiile</string>
     <string name="scout_taste_learn">Ajută-l pe Scout să învețe</string>
     <string name="scout_taste_seen">Ai văzut %1$s?</string>
     <string name="scout_taste_learn_sub">Evaluează din când în când un titlu și sugestiile se îmbunătățesc mai repede.</string>

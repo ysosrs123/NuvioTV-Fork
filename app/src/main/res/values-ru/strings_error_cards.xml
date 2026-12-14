@@ -3,8 +3,8 @@
     <string name="player_error_startup_video_track_unreadable">Arc прочитал этот файл, но не нашёл в нём изображения, которое может воспроизвести. Так бывает с файлами для видеомонтажа, например Apple ProRes. Выберите другую версию.</string>
     <string name="player_error_card_silent_title">Источник не ответил</string>
     <string name="player_error_card_silent">Сервер этого источника не присылал видео в течение %1$d с. Причина на стороне источника, а не Arc. Попробуйте другой источник или повторите попытку позже.</string>
-    <string name="player_error_card_slow_title">Этот источник очень медленный</string>
-    <string name="player_error_card_slow">Arc получил %1$s за %2$d с, примерно %3$s. Этому фильму нужно примерно %4$s, чтобы идти без остановок. Причина на стороне источника, а не Arc. Попробуйте другой источник.</string>
+    <string name="player_error_card_slow_title">Фильм поступает слишком медленно</string>
+    <string name="player_error_card_slow">Arc получил %1$s за %2$d с, примерно %3$s. Этому фильму нужно примерно %4$s, чтобы идти без остановок. Arc не может ускорить поступление. Попробуйте другой источник или копию поменьше, например 1080p.</string>
     <string name="player_error_card_fault_title">Сбой на сервере источника</string>
     <string name="player_error_card_fault">Сервер этого источника ответил ошибкой (%1$d). Причина на стороне источника, а не Arc. Попробуйте другой источник или повторите попытку позже.</string>
     <string name="player_error_card_blocked_title">Источник заблокировал ссылку</string>
@@ -22,8 +22,12 @@
     <string name="player_error_card_not_video_title">Эта ссылка не ведёт на видео</string>
     <string name="player_error_card_not_video">Сервер прислал не видео, а чаще всего веб-страницу или архив. Причина на стороне источника, а не Arc. Попробуйте другой источник.</string>
     <string name="player_error_card_box_title">Приставка не может воспроизвести этот файл</string>
-    <string name="player_error_card_box">Этот файл: %1$s. Это больше, чем может воспроизвести видеочип этой приставки. Причина на стороне приставки, а не Arc. Выберите другую версию, например 4K или 1080p.</string>
-    <string name="player_error_card_box_no_detail">Формат видео этого файла не по силам видеочипу этой приставки. Причина на стороне приставки, а не Arc. Выберите другую версию, например 4K или 1080p.</string>
+    <string name="player_error_card_box">Этот файл: %1$s. Это больше, чем может воспроизвести видеочип этой приставки. Причина на стороне приставки, а не Arc. Выберите другую версию.</string>
+    <string name="player_error_card_box_no_detail">Формат видео этого файла не по силам видеочипу этой приставки. Причина на стороне приставки, а не Arc. Выберите другую версию.</string>
+    <string name="player_error_card_box_large">Этот файл: %1$s. Это больше, чем может воспроизвести видеочип этой приставки. Причина на стороне приставки, а не Arc. Выберите версию в 1080p.</string>
+    <string name="player_error_card_box_rext">Этот файл использует HEVC Range Extensions, редкий формат, который видеочип большинства ТВ-приставок не может воспроизвести. Причина на стороне приставки, а не Arc. Выберите стандартную версию (HEVC Main 10 или H.264).</string>
+    <string name="player_error_card_box_rext_slow">Этот файл использует HEVC Range Extensions, редкий формат, который видеочип большинства ТВ-приставок не может воспроизвести. Кроме того, эта приставка слишком медленная для программного воспроизведения. Причина на стороне приставки, а не Arc. Выберите стандартную версию (HEVC Main 10 или H.264).</string>
+    <string name="player_error_card_box_hi10p">Этот файл использует 10-bit H.264, редкий формат, который видеочип большинства ТВ-приставок не может воспроизвести. Причина на стороне приставки, а не Arc. Выберите стандартную версию (HEVC Main 10 или 8-битный H.264).</string>
     <string name="player_error_card_unreadable_title">Arc не может прочитать изображение файла</string>
     <string name="player_error_facts_no_answer">нет ответа</string>
     <string name="player_error_facts_no_connection">нет подключения</string>

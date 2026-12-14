@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_player_chrome">প্লেয়ারের কন্ট্রোল</string>
+    <string name="v2_player_deck">কন্ট্রোল ডেক</string>
+    <string name="v2_player_invisible">অদৃশ্য</string>
+    <string name="v2_settings_presentation">সেটিংসের উপস্থাপনা</string>
+    <string name="v2_settings_minimal">ন্যূনতম</string>
+    <string name="v2_settings_glass">কাচ</string>
+</resources>

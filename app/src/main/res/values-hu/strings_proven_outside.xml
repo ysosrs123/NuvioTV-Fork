@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_check_slow_title">A film túl lassan érkezik</string>
+    <string name="player_check_slow">Körülbelül %1$s sebességgel érkezik, ennek a filmnek pedig körülbelül %2$s kell, hogy megállás nélkül menjen. Az Arc nem tudja gyorsabbá tenni. Próbálj másik forrást vagy kisebb másolatot, például 1080p-t.</string>
+    <string name="player_check_slow_everywhere_title">Minden forrás túl lassan érkezik</string>
+    <string name="player_check_slow_everywhere">Az utolsó %1$d forrás, mindegyik más szerverről, legfeljebb %2$s sebességgel érkezett, ennek a filmnek pedig körülbelül %3$s kell. Ha minden szerver ilyen lassú, a korlát általában az internetkapcsolat vagy a Wi-Fi, nem az Arc. Válassz kisebb másolatot, például 1080p-t vagy WEB-et.</string>
+    <string name="player_check_torrent_dead_title">Senki sem küldi ezt a torrentet</string>
+    <string name="player_check_torrent_dead">%1$d másodpercig senki sem küldött semmit ebből a torrentből. Ez a torrent hibája, nem az Arcé. Próbálj több seederrel rendelkező forrást vagy Debrid forrást.</string>
+    <string name="player_error_card_bandwidth">A forrás szervere szerint egyelőre elfogyott a sávszélessége (%1$d. hiba). Ez a forrás hibája, nem az Arcé. Próbálj másik forrást, vagy próbáld újra ezt később.</string>
+    <string name="player_error_card_limit_wait">Ez a szolgáltatás arra kéri az Arcot, hogy az újrapróbálás előtt várjon ennyit: %1$s. Ez a szolgáltatás hibája, nem az Arcé. Válassz forrást egy másik szerverről, vagy próbáld ezt később.</string>
+    <string name="player_error_card_empty_playlist_title">A forrás üres lejátszási listát küldött</string>
+    <string name="player_error_card_empty_playlist">A forrás szervere üres lejátszási listával válaszolt, így nincs mit lejátszani. Ez a forrás hibája, nem az Arcé. Próbálj másik forrást, vagy próbáld újra ezt később.</string>
+    <string name="player_error_card_box_software">Ennek az eszköznek nincs videochipje a(z) %1$s formátumhoz, ezért a képet szoftveresen kell dekódolni, amihez ez az eszköz túl lassú. Ez az eszköz korlátja, nem az Arcé. Válassz egy másik másolatot más formátumban, például H.264-et.</string>
+    <string name="player_error_card_storage_title">Az eszköz tárhelye megtelt</string>
+    <string name="report_check_blocked_hint_here">Az Arc ezt nem tudja megjavítani, ezért nem kell jelenteni.</string>
+</resources>

@@ -16,7 +16,6 @@
     <string name="backup_restore_phone_sub">Küldj mentésfájlt egy ugyanazon a Wi-Fi-n lévő telefonról</string>
     <string name="backup_newest">Legújabb: %1$s</string>
     <string name="backup_working">Mentés…</string>
-    <string name="backup_restoring">Visszaállítás…</string>
     <string name="backup_saved_title">Mentés kész</string>
     <string name="backup_saved_where">%1$s a Letöltések mappában</string>
     <string name="backup_part_profiles">Profilok</string>

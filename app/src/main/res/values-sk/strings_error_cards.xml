@@ -3,8 +3,8 @@
     <string name="player_error_startup_video_track_unreadable">Arc tento súbor prečítal, ale nenašiel v ňom obraz, ktorý vie prehrať. Takéto sú súbory na strih videa, napríklad Apple ProRes. Vyberte inú kópiu titulu.</string>
     <string name="player_error_card_silent_title">Zdroj neodpovedal</string>
     <string name="player_error_card_silent">Server tohto zdroja neposlal žiadne video počas %1$d s. Problém je na strane zdroja, nie Arc. Skúste iný zdroj alebo tento skúste znova neskôr.</string>
-    <string name="player_error_card_slow_title">Tento zdroj je veľmi pomalý</string>
-    <string name="player_error_card_slow">Arc prijal %1$s za %2$d s, asi %3$s. Tento film potrebuje asi %4$s, aby sa prehrával bez zastavenia. Problém je na strane zdroja, nie Arc. Skúste iný zdroj.</string>
+    <string name="player_error_card_slow_title">Film prichádza príliš pomaly</string>
+    <string name="player_error_card_slow">Arc prijal %1$s za %2$d s, asi %3$s. Tento film potrebuje asi %4$s, aby sa prehrával bez zastavenia. Arc nedokáže, aby prichádzal rýchlejšie. Skúste iný zdroj alebo menšiu kópiu, napríklad 1080p.</string>
     <string name="player_error_card_fault_title">Server zdroja má poruchu</string>
     <string name="player_error_card_fault">Server tohto zdroja odpovedal chybou (%1$d). Problém je na strane zdroja, nie Arc. Skúste iný zdroj alebo tento skúste znova neskôr.</string>
     <string name="player_error_card_blocked_title">Zdroj zablokoval tento odkaz</string>
@@ -22,8 +22,12 @@
     <string name="player_error_card_not_video_title">Tento odkaz nie je video</string>
     <string name="player_error_card_not_video">Server poslal niečo, čo nie je video, často webovú stránku alebo archív. Problém je na strane zdroja, nie Arc. Skúste iný zdroj.</string>
     <string name="player_error_card_box_title">Toto zariadenie tento súbor neprehrá</string>
-    <string name="player_error_card_box">Tento súbor je %1$s, čo je viac, než zvládne video čip tohto zariadenia. Problém je na strane zariadenia, nie Arc. Vyberte inú kópiu titulu, napríklad 4K alebo 1080p.</string>
-    <string name="player_error_card_box_no_detail">Formát videa tohto súboru je nad možnosti video čipu tohto zariadenia. Problém je na strane zariadenia, nie Arc. Vyberte inú kópiu titulu, napríklad 4K alebo 1080p.</string>
+    <string name="player_error_card_box">Tento súbor je %1$s, čo je viac, než zvládne video čip tohto zariadenia. Problém je na strane zariadenia, nie Arc. Vyberte inú kópiu titulu.</string>
+    <string name="player_error_card_box_no_detail">Formát videa tohto súboru je nad možnosti video čipu tohto zariadenia. Problém je na strane zariadenia, nie Arc. Vyberte inú kópiu titulu.</string>
+    <string name="player_error_card_box_large">Tento súbor je %1$s, čo je viac, než zvládne video čip tohto zariadenia. Problém je na strane zariadenia, nie Arc. Vyberte kópiu titulu v 1080p.</string>
+    <string name="player_error_card_box_rext">Tento súbor používa HEVC Range Extensions, nezvyčajný formát, ktorý video čipy väčšiny televíznych zariadení nezvládnu. Problém je na strane zariadenia, nie Arc. Vyberte štandardnú kópiu titulu (HEVC Main 10 alebo H.264).</string>
+    <string name="player_error_card_box_rext_slow">Tento súbor používa HEVC Range Extensions, nezvyčajný formát, ktorý video čipy väčšiny televíznych zariadení nezvládnu. Toto zariadenie je navyše príliš pomalé na softvérové prehrávanie. Problém je na strane zariadenia, nie Arc. Vyberte štandardnú kópiu titulu (HEVC Main 10 alebo H.264).</string>
+    <string name="player_error_card_box_hi10p">Tento súbor používa 10-bit H.264, nezvyčajný formát, ktorý video čipy väčšiny televíznych zariadení nezvládnu. Problém je na strane zariadenia, nie Arc. Vyberte štandardnú kópiu titulu (HEVC Main 10 alebo 8-bitové H.264).</string>
     <string name="player_error_card_unreadable_title">Arc nedokáže prečítať obraz tohto súboru</string>
     <string name="player_error_facts_no_answer">bez odpovede</string>
     <string name="player_error_facts_no_connection">bez pripojenia</string>

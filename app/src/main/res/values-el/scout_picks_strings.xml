@@ -10,6 +10,7 @@
     <string name="scout_picks_row_genre">Πιο πολύ %1$s</string>
     <string name="scout_picks_row_new">Νέα για εσάς</string>
     <string name="scout_picks_row_trending">Τάσεις για εσάς</string>
+    <string name="scout_picks_row_language">Δημοφιλή τώρα: %1$s</string>
     <string name="scout_picks_quick_title">Επιλέξτε πέντε αγαπημένα</string>
     <string name="scout_picks_quick_sub">Έτσι το Scout ξεκινά με προβάδισμα. Αλλάξτε τα όποτε θέλετε στη σελίδα Το γούστο σας.</string>
     <string name="scout_picks_quick_row_sub">Γρήγορος τρόπος να μάθει το Scout τι σας αρέσει</string>

@@ -16,7 +16,6 @@
     <string name="backup_restore_phone_sub">Pošaljite datoteku kopije sa telefona na istoj Wi-Fi mreži</string>
     <string name="backup_newest">Najnovija: %1$s</string>
     <string name="backup_working">Pravljenje kopije…</string>
-    <string name="backup_restoring">Vraćanje…</string>
     <string name="backup_saved_title">Kopija je sačuvana</string>
     <string name="backup_saved_where">%1$s u fascikli Preuzimanja</string>
     <string name="backup_part_profiles">Profili</string>

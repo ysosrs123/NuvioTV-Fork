@@ -4,6 +4,8 @@
     <string name="ai_subs_translate_into">Prevedi na %1$s</string>
     <string name="ai_subs_from_service">S engleskog · %1$s</string>
     <string name="ai_subs_from_service_rougher">S engleskog · %1$s · grublje</string>
+    <string name="ai_subs_from_english_instead">Umjesto toga s engleskog · %1$s</string>
+    <string name="ai_subs_from_english_instead_rougher">Umjesto toga s engleskog · %1$s · grublje</string>
     <string name="ai_subs_add_key">S engleskog · dodaj AI ključ u Postavkama</string>
     <string name="ai_subs_translated">Prevedeno AI-jem</string>
     <string name="ai_subs_translated_progress">Prevedeno AI-jem · %1$d%%</string>
@@ -11,6 +13,7 @@
     <string name="ai_subs_consent_title">Prevesti titlove pomoću AI-ja?</string>
     <string name="ai_subs_consent_body">Tekst engleskog titla, naslov i imena glumaca šalju se usluzi %1$s pomoću tvog ključa. Zvuk se ne šalje, kao ni išta o tebi. %1$s to obrađuje prema vlastitim uvjetima. AI prijevodi mogu biti netočni.</string>
     <string name="ai_subs_consent_body_gemini">Tekst engleskog titla, naslov i imena glumaca šalju se usluzi Google Gemini pomoću tvog ključa. Zvuk se ne šalje, kao ni išta o tebi. Google to obrađuje prema vlastitim uvjetima; uz besplatan ključ može to koristiti za poboljšanje svojih proizvoda. AI prijevodi mogu biti netočni.</string>
+    <string name="ai_subs_consent_body_openrouter">Tekst engleskog titla, naslov i imena glumaca šalju se preko usluge OpenRouter usluzi OpenAI ili Google, ovisno o tome što Arc odabere za jezik, pomoću tvog ključa. Arc koristi samo pružatelje koji ne čuvaju podatke. Zvuk se ne šalje, kao ni išta o tebi. AI prijevodi mogu biti netočni.</string>
     <string name="ai_subs_consent_rougher">Groq modeli prevode manje precizno od ostalih. Gemini ključ je besplatan i daje bolje rezultate.</string>
     <string name="ai_subs_turn_on">Uključi</string>
     <string name="ai_subs_not_now">Ne sada</string>
@@ -47,6 +50,7 @@
     <string name="ai_subs_second_failed">Titl se nije mogao učitati</string>
     <string name="ai_subs_stop_bad_key">AI prevođenje zaustavljeno: usluga je odbila ključ</string>
     <string name="ai_subs_stop_allowance">AI prevođenje zaustavljeno: besplatna kvota ili kredit ključa je potrošen</string>
+    <string name="ai_subs_stop_openrouter_credit">AI prevođenje pauzirano: kredit na OpenRouteru je nizak. Dodaj kredit na openrouter.ai, pa ponovno uključi prevođenje.</string>
     <string name="ai_subs_stop_daily_limit">AI prevođenje pauzirano: ovaj profil je dosegao dnevno ograničenje od %1$s. Promijeni ga u Postavke, Reprodukcija, Dnevno ograničenje AI-ja.</string>
     <string name="ai_subs_auto_notice">Prevođenje na %1$s pomoću AI-ja (%2$s)</string>
     <string name="ai_subs_stop_models">AI prevođenje zaustavljeno: usluga je odbila svoje modele</string>
@@ -54,12 +58,16 @@
     <string name="ai_subs_stop_failing">AI prevođenje zaustavljeno: usluga je stalno slala odgovore koje Arc nije mogao upotrijebiti</string>
     <string name="ai_subs_stop_busy">AI prevođenje zaustavljeno: usluga je bila zauzeta ili nedostupna</string>
     <string name="ai_subs_keys_title">AI ključevi</string>
-    <string name="ai_subs_keys_sub">Tvoj vlastiti ključ za AI prevođenje titlova i Scout: Gemini, OpenAI, Claude ili Groq. Dodaje se putem telefona i čuva šifrirano na ovom TV-u.</string>
+    <string name="ai_subs_keys_sub">Tvoj vlastiti ključ za AI prevođenje titlova i Scout: OpenRouter, Gemini, OpenAI, Claude ili Groq. Dodaje se putem telefona i čuva šifrirano na ovom TV-u.</string>
     <string name="ai_subs_quality_title">Prijevodi više kvalitete</string>
     <string name="ai_subs_quality_sub">OpenAI koristi GPT-6.1 Terra, a Claude ostaje na Sonnetu. Sporije je i skuplje. Gemini i Groq nisu pogođeni.</string>
     <string name="ai_subs_limit_title">Dnevno ograničenje AI-ja</string>
-    <string name="ai_subs_limit_sub">Najviše što AI prevođenje smije koštati na ovom profilu svaki dan, izračunato prema poslanim recima. Danas potrošeno oko %1$s. Prevođenje se pauzira na ograničenju.</string>
-    <string name="ai_subs_limit_search">Najviše što AI prevođenje smije koštati na ovom profilu svaki dan. Prevođenje se pauzira na ograničenju.</string>
+    <string name="ai_subs_limit_sub">Najviše što AI smije koštati na ovom profilu svaki dan, za prevođenje i Scout zajedno. Danas potrošeno oko %1$s. AI se pauzira na ograničenju.</string>
+    <string name="ai_subs_limit_search">Najviše što AI smije koštati na ovom profilu svaki dan, za prevođenje i Scout zajedno. AI se pauzira na ograničenju.</string>
     <string name="ai_subs_limit_value">%1$s na dan</string>
     <string name="ai_subs_limit_none">Bez ograničenja</string>
+
+    <!-- Nuvio-test additions -->
+    <string name="ai_subs_auto_title">Prevedi automatski</string>
+    <string name="ai_subs_auto_sub">Kad film nema titl na tvom jeziku, engleski se prevodi čim počne. Računa se u dnevno ograničenje.</string>
 </resources>

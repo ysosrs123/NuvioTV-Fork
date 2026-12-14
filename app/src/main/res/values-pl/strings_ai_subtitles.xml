@@ -4,6 +4,8 @@
     <string name="ai_subs_translate_into">Przetłumacz na: %1$s</string>
     <string name="ai_subs_from_service">Z angielskiego · %1$s</string>
     <string name="ai_subs_from_service_rougher">Z angielskiego · %1$s · mniej dokładnie</string>
+    <string name="ai_subs_from_english_instead">Zamiast tego z angielskiego · %1$s</string>
+    <string name="ai_subs_from_english_instead_rougher">Zamiast tego z angielskiego · %1$s · mniej dokładnie</string>
     <string name="ai_subs_add_key">Z angielskiego · dodaj klucz AI w ustawieniach</string>
     <string name="ai_subs_translated">Przetłumaczone przez AI</string>
     <string name="ai_subs_translated_progress">Przetłumaczone przez AI · %1$d%%</string>
@@ -11,6 +13,7 @@
     <string name="ai_subs_consent_title">Tłumaczyć napisy za pomocą AI?</string>
     <string name="ai_subs_consent_body">Tekst angielskich napisów, tytuł i nazwiska obsady trafiają do %1$s z użyciem Twojego klucza. Dźwięk nie jest wysyłany, podobnie jak jakiekolwiek dane o Tobie. %1$s przetwarza je na własnych zasadach. Tłumaczenia AI mogą zawierać błędy.</string>
     <string name="ai_subs_consent_body_gemini">Tekst angielskich napisów, tytuł i nazwiska obsady trafiają do Google Gemini z użyciem Twojego klucza. Dźwięk nie jest wysyłany, podobnie jak jakiekolwiek dane o Tobie. Google przetwarza je na własnych zasadach; przy darmowym kluczu może używać ich do ulepszania swoich produktów. Tłumaczenia AI mogą zawierać błędy.</string>
+    <string name="ai_subs_consent_body_openrouter">Tekst angielskich napisów, tytuł i nazwiska obsady trafiają przez OpenRouter do OpenAI lub Google, zależnie od tego, co Arc wybierze dla danego języka, z użyciem Twojego klucza. Arc korzysta tylko z dostawców, którzy nie przechowują danych. Dźwięk nie jest wysyłany, podobnie jak jakiekolwiek dane o Tobie. Tłumaczenia AI mogą zawierać błędy.</string>
     <string name="ai_subs_consent_rougher">Modele Groq tłumaczą mniej dokładnie niż pozostałe. Klucz Gemini jest darmowy i daje lepsze wyniki.</string>
     <string name="ai_subs_turn_on">Włącz</string>
     <string name="ai_subs_not_now">Nie teraz</string>
@@ -47,6 +50,7 @@
     <string name="ai_subs_second_failed">Nie udało się wczytać tych napisów</string>
     <string name="ai_subs_stop_bad_key">Tłumaczenie AI zatrzymane: usługa odrzuciła klucz</string>
     <string name="ai_subs_stop_allowance">Tłumaczenie AI zatrzymane: wyczerpano darmowy limit lub środki na koncie klucza</string>
+    <string name="ai_subs_stop_openrouter_credit">Tłumaczenie AI wstrzymane: kończą się środki na koncie OpenRouter. Doładuj konto na openrouter.ai i włącz tłumaczenie ponownie.</string>
     <string name="ai_subs_stop_daily_limit">Tłumaczenie AI wstrzymane: ten profil osiągnął dzienny limit %1$s. Zmienisz go w: Ustawienia, Odtwarzanie, Dzienny limit AI.</string>
     <string name="ai_subs_auto_notice">Tłumaczenie na: %1$s za pomocą AI (%2$s)</string>
     <string name="ai_subs_stop_models">Tłumaczenie AI zatrzymane: usługa odrzuciła modele</string>
@@ -54,12 +58,16 @@
     <string name="ai_subs_stop_failing">Tłumaczenie AI zatrzymane: usługa wciąż zwracała odpowiedzi, których Arc nie mógł użyć</string>
     <string name="ai_subs_stop_busy">Tłumaczenie AI zatrzymane: usługa jest zajęta lub niedostępna</string>
     <string name="ai_subs_keys_title">Klucze AI</string>
-    <string name="ai_subs_keys_sub">Twój własny klucz do tłumaczenia napisów przez AI i Scout: Gemini, OpenAI, Claude lub Groq. Dodawany z telefonu i przechowywany na tym telewizorze w postaci zaszyfrowanej.</string>
+    <string name="ai_subs_keys_sub">Twój własny klucz do tłumaczenia napisów przez AI i Scout: OpenRouter, Gemini, OpenAI, Claude lub Groq. Dodawany z telefonu i przechowywany na tym telewizorze w postaci zaszyfrowanej.</string>
     <string name="ai_subs_quality_title">Tłumaczenia wyższej jakości</string>
     <string name="ai_subs_quality_sub">OpenAI używa GPT-6.1 Terra, a Claude pozostaje przy Sonnet. Wolniej i drożej. Gemini i Groq bez zmian.</string>
     <string name="ai_subs_limit_title">Dzienny limit AI</string>
-    <string name="ai_subs_limit_sub">Maksymalny koszt tłumaczenia AI na tym profilu w ciągu dnia, liczony na podstawie wysłanych linii. Dziś wykorzystano około %1$s. Po osiągnięciu limitu tłumaczenie jest wstrzymywane.</string>
-    <string name="ai_subs_limit_search">Maksymalny koszt tłumaczenia AI na tym profilu w ciągu dnia. Po osiągnięciu limitu tłumaczenie jest wstrzymywane.</string>
+    <string name="ai_subs_limit_sub">Najwięcej, ile AI może kosztować na tym profilu dziennie, za tłumaczenie i Scout razem. Dziś zużyto około %1$s. Po osiągnięciu limitu AI się wstrzymuje.</string>
+    <string name="ai_subs_limit_search">Najwięcej, ile AI może kosztować na tym profilu dziennie, za tłumaczenie i Scout razem. Po osiągnięciu limitu AI się wstrzymuje.</string>
     <string name="ai_subs_limit_value">%1$s dziennie</string>
     <string name="ai_subs_limit_none">Bez limitu</string>
+
+    <!-- Nuvio-test additions -->
+    <string name="ai_subs_auto_title">Tłumacz automatycznie</string>
+    <string name="ai_subs_auto_sub">Gdy film nie ma napisów w Twoim języku, angielskie są tłumaczone od razu po starcie. Wlicza się do dziennego limitu.</string>
 </resources>

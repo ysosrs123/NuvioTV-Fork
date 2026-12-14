@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_intro_animation_title">ইন্ট্রো অ্যানিমেশন</string>
+    <string name="v2_intro_animation_subtitle">হোম ও পোস্টার পেছনে লোড হওয়ার সময় ইন্ট্রো দেখান</string>
+    <string name="v2_intro_sound_title">ইন্ট্রো সাউন্ড</string>
+    <string name="v2_intro_sound_subtitle">ইন্ট্রো তার সাউন্ডসহ চালান, আপনার সিস্টেম সমর্থন করলে সারাউন্ডে</string>
+</resources>

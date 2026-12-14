@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_check_slow_title">La película llega demasiado lento</string>
+    <string name="player_check_slow">Llega a unos %1$s, y esta película necesita unos %2$s para reproducirse sin detenerse. Arc no puede hacer que llegue más rápido. Prueba otra fuente o una copia más pequeña, como 1080p.</string>
+    <string name="player_check_slow_everywhere_title">Todas las fuentes llegan demasiado lento</string>
+    <string name="player_check_slow_everywhere">Las últimas %1$d fuentes, cada una de un servidor distinto, llegaron todas a %2$s o menos, y esta película necesita unos %3$s. Cuando todos los servidores son así de lentos, el límite suele estar en la conexión a internet o en el Wi-Fi, no en Arc. Elige una copia más pequeña, como 1080p o WEB.</string>
+    <string name="player_check_torrent_dead_title">Nadie está enviando este torrent</string>
+    <string name="player_check_torrent_dead">Durante %1$d segundos nadie envió nada de este torrent. Esto viene del torrent, no de Arc. Prueba una fuente con más seeds o una fuente Debrid.</string>
+    <string name="player_error_card_bandwidth">El servidor de esta fuente dice que agotó su ancho de banda por ahora (error %1$d). Esto viene de la fuente, no de Arc. Prueba otra fuente o vuelve a intentar con esta más tarde.</string>
+    <string name="player_error_card_limit_wait">Este servicio le pide a Arc que espere %1$s antes de volver a intentarlo. Esto viene del servicio, no de Arc. Elige una fuente de otro servidor o intenta con esta más tarde.</string>
+    <string name="player_error_card_empty_playlist_title">La fuente envió una playlist vacía</string>
+    <string name="player_error_card_empty_playlist">El servidor de esta fuente respondió con una playlist vacía, así que no hay nada que reproducir. Esto viene de la fuente, no de Arc. Prueba otra fuente o vuelve a intentar con esta más tarde.</string>
+    <string name="player_error_card_box_software">Este dispositivo no tiene chip de video para %1$s, así que la imagen tiene que decodificarse por software, y este dispositivo es demasiado lento para eso. Esto viene del dispositivo, no de Arc. Elige otra copia en un formato distinto, como H.264.</string>
+    <string name="player_error_card_storage_title">El almacenamiento de este dispositivo está lleno</string>
+    <string name="report_check_blocked_hint_here">Arc no puede arreglarlo, así que no hace falta reportarlo.</string>
+</resources>

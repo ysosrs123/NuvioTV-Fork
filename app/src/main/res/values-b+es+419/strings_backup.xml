@@ -16,7 +16,6 @@
     <string name="backup_restore_phone_sub">Envía una copia de seguridad desde un teléfono en la misma red Wi-Fi</string>
     <string name="backup_newest">Más reciente: %1$s</string>
     <string name="backup_working">Haciendo copia…</string>
-    <string name="backup_restoring">Restaurando…</string>
     <string name="backup_saved_title">Copia de seguridad guardada</string>
     <string name="backup_saved_where">%1$s en Descargas</string>
     <string name="backup_part_profiles">Perfiles</string>

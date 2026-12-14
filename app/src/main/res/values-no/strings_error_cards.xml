@@ -3,8 +3,8 @@
     <string name="player_error_startup_video_track_unreadable">Arc leste filen og fant ikke noe bilde i den som kan spilles av. Filer laget for videoredigering, som Apple ProRes, er slik. Velg en annen versjon av tittelen.</string>
     <string name="player_error_card_silent_title">Kilden svarte ikke</string>
     <string name="player_error_card_silent">Kildens server sendte ingen video på %1$d s. Det skyldes kilden, ikke Arc. Prøv en annen kilde, eller prøv denne igjen senere.</string>
-    <string name="player_error_card_slow_title">Denne kilden er svært treg</string>
-    <string name="player_error_card_slow">Arc mottok %1$s på %2$d s, omtrent %3$s. Denne filmen trenger omtrent %4$s for å spille uten stopp. Det skyldes kilden, ikke Arc. Prøv en annen kilde.</string>
+    <string name="player_error_card_slow_title">Filmen kommer inn for sakte</string>
+    <string name="player_error_card_slow">Arc mottok %1$s på %2$d s, omtrent %3$s. Denne filmen trenger omtrent %4$s for å spille uten stopp. Arc kan ikke få den til å komme raskere. Prøv en annen kilde eller en mindre kopi, for eksempel 1080p.</string>
     <string name="player_error_card_fault_title">Kildens server har en feil</string>
     <string name="player_error_card_fault">Kildens server svarte med en feil (%1$d). Det skyldes kilden, ikke Arc. Prøv en annen kilde, eller prøv denne igjen senere.</string>
     <string name="player_error_card_blocked_title">Kilden blokkerte lenken</string>
@@ -22,8 +22,12 @@
     <string name="player_error_card_not_video_title">Lenken er ikke en video</string>
     <string name="player_error_card_not_video">Serveren sendte noe som ikke er en video, ofte en nettside eller et arkiv. Det skyldes kilden, ikke Arc. Prøv en annen kilde.</string>
     <string name="player_error_card_box_title">Denne boksen kan ikke spille av filen</string>
-    <string name="player_error_card_box">Filen er %1$s, mer enn videobrikken i boksen kan spille av. Det skyldes boksen, ikke Arc. Velg en annen versjon av tittelen, for eksempel 4K eller 1080p.</string>
-    <string name="player_error_card_box_no_detail">Videoformatet til filen er mer enn videobrikken i boksen kan spille av. Det skyldes boksen, ikke Arc. Velg en annen versjon av tittelen, for eksempel 4K eller 1080p.</string>
+    <string name="player_error_card_box">Filen er %1$s, mer enn videobrikken i boksen kan spille av. Det skyldes boksen, ikke Arc. Velg en annen versjon av tittelen.</string>
+    <string name="player_error_card_box_no_detail">Videoformatet til filen er mer enn videobrikken i boksen kan spille av. Det skyldes boksen, ikke Arc. Velg en annen versjon av tittelen.</string>
+    <string name="player_error_card_box_large">Filen er %1$s, mer enn videobrikken i boksen kan spille av. Det skyldes boksen, ikke Arc. Velg en 1080p-versjon av tittelen.</string>
+    <string name="player_error_card_box_rext">Filen bruker HEVC Range Extensions, et uvanlig format som videobrikken i de fleste TV-bokser ikke kan spille av. Det skyldes boksen, ikke Arc. Velg en standardversjon av tittelen (HEVC Main 10 eller H.264).</string>
+    <string name="player_error_card_box_rext_slow">Filen bruker HEVC Range Extensions, et uvanlig format som videobrikken i de fleste TV-bokser ikke kan spille av. Denne boksen er også for treg til å spille den av med programvare. Det skyldes boksen, ikke Arc. Velg en standardversjon av tittelen (HEVC Main 10 eller H.264).</string>
+    <string name="player_error_card_box_hi10p">Filen bruker 10-bit H.264, et uvanlig format som videobrikken i de fleste TV-bokser ikke kan spille av. Det skyldes boksen, ikke Arc. Velg en standardversjon av tittelen (HEVC Main 10 eller 8-bit H.264).</string>
     <string name="player_error_card_unreadable_title">Arc kan ikke lese bildet i filen</string>
     <string name="player_error_facts_no_answer">ikke noe svar</string>
     <string name="player_error_facts_no_connection">ingen tilkobling</string>

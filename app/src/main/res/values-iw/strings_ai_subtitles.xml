@@ -4,6 +4,8 @@
     <string name="ai_subs_translate_into">תרגום ל%1$s</string>
     <string name="ai_subs_from_service">מאנגלית · %1$s</string>
     <string name="ai_subs_from_service_rougher">מאנגלית · %1$s · פחות מדויק</string>
+    <string name="ai_subs_from_english_instead">במקום זאת מאנגלית · %1$s</string>
+    <string name="ai_subs_from_english_instead_rougher">במקום זאת מאנגלית · %1$s · פחות מדויק</string>
     <string name="ai_subs_add_key">מאנגלית · הוסיפו מפתח AI בהגדרות</string>
     <string name="ai_subs_translated">תורגם על ידי AI</string>
     <string name="ai_subs_translated_progress">תורגם על ידי AI · %1$d%%</string>
@@ -11,6 +13,7 @@
     <string name="ai_subs_consent_title">לתרגם כתוביות עם AI?</string>
     <string name="ai_subs_consent_body">טקסט הכתוביות באנגלית, שם הכותר ושמות השחקנים נשלחים אל %1$s באמצעות המפתח שלכם. לא נשלח קול, ושום דבר עליכם. %1$s מטפל בכך לפי התנאים שלו. תרגומי AI עלולים להיות שגויים.</string>
     <string name="ai_subs_consent_body_gemini">טקסט הכתוביות באנגלית, שם הכותר ושמות השחקנים נשלחים אל Google Gemini באמצעות המפתח שלכם. לא נשלח קול, ושום דבר עליכם. Google מטפלת בכך לפי התנאים שלה; במפתח חינמי היא עשויה להשתמש בכך לשיפור המוצרים שלה. תרגומי AI עלולים להיות שגויים.</string>
+    <string name="ai_subs_consent_body_openrouter">טקסט הכתוביות באנגלית, שם הכותר ושמות השחקנים נשלחים דרך OpenRouter אל OpenAI או Google, לפי מה ש-Arc בוחר לשפה, באמצעות המפתח שלכם. Arc משתמש רק בספקים שאינם שומרים נתונים. לא נשלח קול, ושום דבר עליכם. תרגומי AI עלולים להיות שגויים.</string>
     <string name="ai_subs_consent_rougher">המודלים של Groq מתרגמים פחות במדויק מהאחרים. מפתח Gemini חינמי ונותן תוצאות טובות יותר.</string>
     <string name="ai_subs_turn_on">הפעלה</string>
     <string name="ai_subs_not_now">לא עכשיו</string>
@@ -47,6 +50,7 @@
     <string name="ai_subs_second_failed">לא ניתן לטעון את הכתובית</string>
     <string name="ai_subs_stop_bad_key">תרגום AI נעצר: השירות דחה את המפתח</string>
     <string name="ai_subs_stop_allowance">תרגום AI נעצר: המכסה החינמית או היתרה של המפתח נגמרה</string>
+    <string name="ai_subs_stop_openrouter_credit">תרגום AI הושהה: הקרדיט ב-OpenRouter נמוך. הוסיפו קרדיט ב-openrouter.ai והפעילו את התרגום שוב.</string>
     <string name="ai_subs_stop_daily_limit">תרגום AI הושהה: הפרופיל הזה הגיע למגבלה היומית של %1$s. אפשר לשנות בהגדרות, הפעלה, מגבלה יומית ל-AI.</string>
     <string name="ai_subs_auto_notice">מתרגם ל%1$s עם AI (%2$s)</string>
     <string name="ai_subs_stop_models">תרגום AI נעצר: השירות דחה את המודלים שלו</string>
@@ -54,12 +58,16 @@
     <string name="ai_subs_stop_failing">תרגום AI נעצר: השירות המשיך להחזיר תשובות ש-Arc לא הצליח להשתמש בהן</string>
     <string name="ai_subs_stop_busy">תרגום AI נעצר: השירות נשאר עמוס או בלתי זמין</string>
     <string name="ai_subs_keys_title">מפתחות AI</string>
-    <string name="ai_subs_keys_sub">המפתח האישי שלכם לתרגום כתוביות ב-AI ול-Scout: Gemini, OpenAI, Claude או Groq. מתווסף מהטלפון ונשמר מוצפן בטלוויזיה הזו.</string>
+    <string name="ai_subs_keys_sub">המפתח האישי שלכם לתרגום כתוביות ב-AI ול-Scout: OpenRouter, Gemini, OpenAI, Claude או Groq. מתווסף מהטלפון ונשמר מוצפן בטלוויזיה הזו.</string>
     <string name="ai_subs_quality_title">תרגומים באיכות גבוהה יותר</string>
     <string name="ai_subs_quality_sub">OpenAI משתמש ב-GPT-6.1 Terra ו-Claude נשאר על Sonnet. איטי יותר ויקר יותר. Gemini ו-Groq לא מושפעים.</string>
     <string name="ai_subs_limit_title">מגבלה יומית ל-AI</string>
-    <string name="ai_subs_limit_sub">הסכום המרבי שתרגום AI רשאי לעלות בפרופיל הזה בכל יום, לפי השורות שנשלחו. היום נוצלו כ-%1$s. התרגום מושהה במגבלה.</string>
-    <string name="ai_subs_limit_search">הסכום המרבי שתרגום AI רשאי לעלות בפרופיל הזה בכל יום. התרגום מושהה במגבלה.</string>
+    <string name="ai_subs_limit_sub">הסכום המרבי ש-AI יכול לעלות בפרופיל הזה בכל יום, לתרגום ול-Scout יחד. היום נוצלו בערך %1$s. ה-AI מושהה במגבלה.</string>
+    <string name="ai_subs_limit_search">הסכום המרבי ש-AI יכול לעלות בפרופיל הזה בכל יום, לתרגום ול-Scout יחד. ה-AI מושהה במגבלה.</string>
     <string name="ai_subs_limit_value">%1$s ליום</string>
     <string name="ai_subs_limit_none">ללא מגבלה</string>
+
+    <!-- Nuvio-test additions -->
+    <string name="ai_subs_auto_title">תרגום אוטומטי</string>
+    <string name="ai_subs_auto_sub">כשאין לסרט כתוביות בשפה שלכם, הכתוביות באנגלית מתורגמות ברגע שהוא מתחיל. נספר במגבלה היומית שלכם.</string>
 </resources>

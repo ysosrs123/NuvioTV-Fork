@@ -16,7 +16,6 @@
     <string name="backup_restore_phone_sub">Изпратете файл с копие от телефон в същата Wi-Fi мрежа</string>
     <string name="backup_newest">Най-ново: %1$s</string>
     <string name="backup_working">Архивиране…</string>
-    <string name="backup_restoring">Възстановяване…</string>
     <string name="backup_saved_title">Копието е запазено</string>
     <string name="backup_saved_where">%1$s в „Изтегляния“</string>
     <string name="backup_part_profiles">Профили</string>

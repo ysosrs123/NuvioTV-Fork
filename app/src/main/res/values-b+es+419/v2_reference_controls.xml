@@ -2,7 +2,4 @@
 <resources>
 
     <!-- Nuvio-test additions -->
-    <string name="v2_control_info">Información</string>
-    <string name="v2_control_stats">Estadísticas</string>
-    <string name="v2_control_more">Más</string>
 </resources>

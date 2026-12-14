@@ -2,6 +2,20 @@
 <resources>
     <string name="scout_region_south_asia">דרום אסיה</string>
     <string name="scout_award_criterion">Criterion Collection</string>
+    <string name="scout_award_aacta">פרסי AACTA</string>
+    <string name="scout_award_cesar">פרסי סזאר</string>
+    <string name="scout_award_goya">פרסי גויה</string>
+    <string name="scout_award_david">דוד די דונטלו</string>
+    <string name="scout_award_german">פרסי הקולנוע הגרמני</string>
+    <string name="scout_award_japan_academy">פרס האקדמיה היפנית</string>
+    <string name="scout_award_korea">פרסי הקולנוע הקוריאני</string>
+    <string name="scout_award_golden_horse">הסוס המוזהב</string>
+    <string name="scout_award_india">פרסי הקולנוע ההודי</string>
+    <string name="scout_award_ariel">פרסי אריאל</string>
+    <string name="scout_award_guldbagge">פרסי גולדבאגה</string>
+    <string name="scout_award_denmark">פרסי הקולנוע הדני</string>
+    <string name="scout_award_amanda">פרסי אמנדה</string>
+    <string name="scout_award_jussi">פרסי יוסי</string>
     <string name="scout_award_bafta_nominees">BAFTA: מועמדים</string>
     <string name="scout_award_globes_nominees">גלובוס הזהב: מועמדים</string>
     <string name="scout_award_emmy_nominees">Emmys: מועמדים</string>
@@ -12,4 +26,20 @@
     <string name="scout_award_tab_actress">שחקנית</string>
     <string name="scout_award_tab_international">בינלאומי</string>
     <string name="scout_award_tab_limited">סדרה מוגבלת</string>
+    <string name="scout_award_festivals">זוכי פסטיבלים</string>
+    <string name="scout_award_european">פרסי הקולנוע האירופי</string>
+    <string name="scout_award_spirit">פרסי אינדיפנדנט ספיריט</string>
+    <string name="scout_award_canada">פרסי המסך הקנדי</string>
+    <string name="scout_award_hong_kong">פרסי הקולנוע של הונג קונג</string>
+    <string name="scout_award_golden_rooster">פרסי תרנגול הזהב</string>
+    <string name="scout_award_silver_condor">פרסי קונדור הכסף</string>
+    <string name="scout_award_grande_otelo">פרסי גרנדה אוטלו</string>
+    <string name="scout_award_tab_berlin">ברלין</string>
+    <string name="scout_award_tab_locarno">לוקרנו</string>
+    <string name="scout_award_tab_san_sebastian">סן סבסטיאן</string>
+    <string name="scout_award_tab_karlovy_vary">קרלובי וארי</string>
+    <string name="scout_award_tab_tokyo">טוקיו</string>
+    <string name="scout_award_tab_toronto">טורונטו</string>
+    <string name="scout_award_tab_sundance">סאנדנס</string>
+    <string name="scout_slice_lunar_new_year">סרטי השנה הירחית החדשה</string>
 </resources>

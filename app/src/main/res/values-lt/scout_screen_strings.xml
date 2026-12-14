@@ -3,8 +3,6 @@
     <string name="scout_mood_question">Ką norėtumėte žiūrėti?</string>
     <string name="scout_your_taste">Jūsų skonis</string>
     <string name="scout_your_taste_sub">Pažiūrėkite, ką sužinojo Scout, ir pakoreguokite</string>
-    <string name="scout_q_watching">Ką žiūrėti</string>
-    <string name="scout_q_mood">Nuotaika</string>
     <string name="scout_q_who">Kas žiūri</string>
     <string name="scout_watch_anything">Bet ką</string>
     <string name="scout_watch_movie">Filmas</string>
@@ -18,17 +16,11 @@
     <string name="scout_time_under_90">Iki 90 min</string>
     <string name="scout_complete_series">Užbaigti serialai</string>
     <string name="scout_family_night">Šeimos vakaras</string>
-    <string name="scout_family_note">Iki PG, be siaubo</string>
-    <string name="scout_show_picks">Rodyti pasiūlymus</string>
     <string name="scout_more_filters">Daugiau filtrų</string>
-    <string name="scout_ask_words">Klauskite savais žodžiais</string>
-    <string name="scout_tune_it">Derinti</string>
     <string name="scout_tune_more">Dar trys</string>
     <string name="scout_tune_lighter">Lengviau</string>
     <string name="scout_tune_newer">Naujesni</string>
     <string name="scout_tune_older">Senesni</string>
-    <string name="scout_start_over">Iš pradžių</string>
-    <string name="scout_picked_here">Parinkta šiame įrenginyje pagal tai, ką žiūrite</string>
     <string name="scout_nothing_fits">Viskam tam niekas netinka</string>
     <string name="scout_nothing_fits_sub">Pabandykite išjungti filtrą arba pakeiskite atsakymą.</string>
     <string name="scout_why_feel_good">Šilta ir lengva žiūrėti.</string>
@@ -40,7 +32,6 @@
     <string name="scout_why_tears">Pasiruoškite nosinaites.</string>
     <string name="scout_why_slow">Lėtas tempas, bet verta.</string>
     <string name="scout_why_weird">Neįprasta gerąja prasme.</string>
-    <string name="scout_why_family">Tinka visiems.</string>
     <string name="scout_why_finished">Užbaigta, tad nereikia laukti.</string>
     <string name="scout_why_gem">Mažai kas matė, o įvertinimai geri.</string>
     <string name="scout_why_well_rated">Nauja jums, įvertinimai geri.</string>
@@ -62,8 +53,6 @@
     <string name="scout_taste_genres">Žanrai</string>
     <string name="scout_taste_decades">Dešimtmečiai</string>
     <string name="scout_taste_from">Iš kur</string>
-    <string name="scout_taste_built_all">Pagal peržiūrėtus pavadinimus (%1$d) ir nykščius (%2$d). Lieka šiame įrenginyje.</string>
-    <string name="scout_taste_built_latest">Pagal paskutinius %1$d iš %2$d peržiūrėtų pavadinimų ir nykščius (%3$d). Lieka šiame įrenginyje.</string>
     <string name="scout_taste_thumbs">Jūsų nykščiai (%1$d)</string>
     <string name="scout_taste_start_fresh">Pradėti iš naujo</string>
     <string name="scout_taste_working">Ieškoma %1$d iš %2$d pavadinimų</string>
@@ -90,7 +79,6 @@
     <string name="scout_region_latin_america">Lotynų Amerika</string>
     <string name="scout_region_australia_nz">Australija ir NZ</string>
     <string name="scout_q_how_long">Kiek laiko</string>
-    <string name="scout_q_topic">Tema</string>
     <string name="scout_slice_action">Daug veiksmo</string>
     <string name="scout_slice_scary">Baisu</string>
     <string name="scout_slice_romantic">Romantiška</string>
@@ -162,7 +150,6 @@
     <string name="scout_taste_stat_no">Ne jums</string>
     <string name="scout_taste_directors">Režisieriai ir kūrėjai</string>
     <string name="scout_taste_actors">Aktoriai</string>
-    <string name="scout_taste_shaping">Pavadinimai, formuojantys pasiūlymus</string>
     <string name="scout_taste_learn">Padėkite Scout mokytis</string>
     <string name="scout_taste_seen">Ar matėte %1$s?</string>
     <string name="scout_taste_learn_sub">Kartais įvertinkite pavadinimą, ir jūsų pasiūlymai gerės greičiau.</string>

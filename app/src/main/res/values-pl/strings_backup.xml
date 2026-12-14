@@ -16,7 +16,6 @@
     <string name="backup_restore_phone_sub">Wyślij plik kopii z telefonu w tej samej sieci Wi-Fi</string>
     <string name="backup_newest">Najnowsza: %1$s</string>
     <string name="backup_working">Tworzenie kopii…</string>
-    <string name="backup_restoring">Przywracanie…</string>
     <string name="backup_saved_title">Kopia zapisana</string>
     <string name="backup_saved_where">%1$s w Pobranych</string>
     <string name="backup_part_profiles">Profile</string>

@@ -10,6 +10,7 @@
     <string name="scout_picks_row_genre">更多%1$s</string>
     <string name="scout_picks_row_new">为你上新</string>
     <string name="scout_picks_row_trending">为你推荐的热门</string>
+    <string name="scout_picks_row_language">热门%1$s作品</string>
     <string name="scout_picks_quick_title">选择五部你喜爱的作品</string>
     <string name="scout_picks_quick_sub">这样 Scout 能更快上手。你可以随时在“你的口味”中更改。</string>
     <string name="scout_picks_quick_row_sub">快速告诉 Scout 你喜欢什么</string>

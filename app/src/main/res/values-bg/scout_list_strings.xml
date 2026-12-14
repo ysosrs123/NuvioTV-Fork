@@ -2,6 +2,20 @@
 <resources>
     <string name="scout_region_south_asia">Южна Азия</string>
     <string name="scout_award_criterion">Criterion Collection</string>
+    <string name="scout_award_aacta">Награди AACTA</string>
+    <string name="scout_award_cesar">Награди Сезар</string>
+    <string name="scout_award_goya">Награди Гоя</string>
+    <string name="scout_award_david">Давид ди Донатело</string>
+    <string name="scout_award_german">Германски филмови награди</string>
+    <string name="scout_award_japan_academy">Награда на Японската академия</string>
+    <string name="scout_award_korea">Корейски филмови награди</string>
+    <string name="scout_award_golden_horse">Златен кон</string>
+    <string name="scout_award_india">Индийски филмови награди</string>
+    <string name="scout_award_ariel">Награди Ариел</string>
+    <string name="scout_award_guldbagge">Награди Гюлдбаге</string>
+    <string name="scout_award_denmark">Датски филмови награди</string>
+    <string name="scout_award_amanda">Награди Аманда</string>
+    <string name="scout_award_jussi">Награди Юси</string>
     <string name="scout_award_bafta_nominees">BAFTA: номинирани</string>
     <string name="scout_award_globes_nominees">Златен глобус: номинирани</string>
     <string name="scout_award_emmy_nominees">Emmys: номинирани</string>
@@ -12,4 +26,20 @@
     <string name="scout_award_tab_actress">Актриса</string>
     <string name="scout_award_tab_international">Международен</string>
     <string name="scout_award_tab_limited">Минисериал</string>
+    <string name="scout_award_festivals">Победители от фестивали</string>
+    <string name="scout_award_european">Европейски филмови награди</string>
+    <string name="scout_award_spirit">Награди „Индипендънт Спирит“</string>
+    <string name="scout_award_canada">Канадски екранни награди</string>
+    <string name="scout_award_hong_kong">Филмови награди на Хонконг</string>
+    <string name="scout_award_golden_rooster">Награди „Златен петел“</string>
+    <string name="scout_award_silver_condor">Награди „Сребърен кондор“</string>
+    <string name="scout_award_grande_otelo">Награди „Гранде Отело“</string>
+    <string name="scout_award_tab_berlin">Берлин</string>
+    <string name="scout_award_tab_locarno">Локарно</string>
+    <string name="scout_award_tab_san_sebastian">Сан Себастиан</string>
+    <string name="scout_award_tab_karlovy_vary">Карлови Вари</string>
+    <string name="scout_award_tab_tokyo">Токио</string>
+    <string name="scout_award_tab_toronto">Торонто</string>
+    <string name="scout_award_tab_sundance">Сънданс</string>
+    <string name="scout_slice_lunar_new_year">Филми за Лунната нова година</string>
 </resources>

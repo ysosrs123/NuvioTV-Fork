@@ -3,8 +3,6 @@
     <string name="scout_mood_question">Какво ви се гледа?</string>
     <string name="scout_your_taste">Вашият вкус</string>
     <string name="scout_your_taste_sub">Вижте какво е научил Scout и го променете</string>
-    <string name="scout_q_watching">Какво да гледате</string>
-    <string name="scout_q_mood">Настроение</string>
     <string name="scout_q_who">Кой гледа</string>
     <string name="scout_watch_anything">Каквото и да е</string>
     <string name="scout_watch_movie">Филм</string>
@@ -18,17 +16,11 @@
     <string name="scout_time_under_90">Под 90 мин</string>
     <string name="scout_complete_series">Завършени сериали</string>
     <string name="scout_family_night">Семейна вечер</string>
-    <string name="scout_family_note">До PG, без хорър</string>
-    <string name="scout_show_picks">Покажи предложения</string>
     <string name="scout_more_filters">Още филтри</string>
-    <string name="scout_ask_words">Попитайте със свои думи</string>
-    <string name="scout_tune_it">Настрой</string>
     <string name="scout_tune_more">Още три</string>
     <string name="scout_tune_lighter">По-леко</string>
     <string name="scout_tune_newer">По-ново</string>
     <string name="scout_tune_older">По-старо</string>
-    <string name="scout_start_over">Отначало</string>
-    <string name="scout_picked_here">Избрано на това устройство според това, което гледате</string>
     <string name="scout_nothing_fits">Нищо не отговаря на всичко това</string>
     <string name="scout_nothing_fits_sub">Опитайте да изключите филтър или да промените отговор.</string>
     <string name="scout_why_feel_good">Топло и леко за гледане.</string>
@@ -40,7 +32,6 @@
     <string name="scout_why_tears">Пригответе кърпичките.</string>
     <string name="scout_why_slow">Бавно, но си заслужава.</string>
     <string name="scout_why_weird">Необичайно по добър начин.</string>
-    <string name="scout_why_family">За всеки.</string>
     <string name="scout_why_finished">Завършено, така че без чакане.</string>
     <string name="scout_why_gem">Малко гледано, добри оценки.</string>
     <string name="scout_why_well_rated">Ново за вас, с добри оценки.</string>
@@ -58,8 +49,6 @@
     <string name="scout_taste_genres">Жанрове</string>
     <string name="scout_taste_decades">Десетилетия</string>
     <string name="scout_taste_from">Откъде</string>
-    <string name="scout_taste_built_all">Въз основа на гледаните заглавия (%1$d) и палците (%2$d). Пази се на това устройство.</string>
-    <string name="scout_taste_built_latest">Въз основа на последните %1$d от %2$d гледани заглавия и палците (%3$d). Пази се на това устройство.</string>
     <string name="scout_taste_thumbs">Вашите палци (%1$d)</string>
     <string name="scout_taste_start_fresh">Започни отначало</string>
     <string name="scout_taste_working">Търсене на заглавие %1$d от %2$d</string>
@@ -84,7 +73,6 @@
     <string name="scout_region_latin_america">Латинска Америка</string>
     <string name="scout_region_australia_nz">Австралия и НЗ</string>
     <string name="scout_q_how_long">Колко дълго</string>
-    <string name="scout_q_topic">Тема</string>
     <string name="scout_slice_action">Пълно с екшън</string>
     <string name="scout_slice_scary">Страшно</string>
     <string name="scout_slice_romantic">Романтично</string>
@@ -156,7 +144,6 @@
     <string name="scout_taste_stat_no">Не за вас</string>
     <string name="scout_taste_directors">Режисьори и създатели</string>
     <string name="scout_taste_actors">Актьори</string>
-    <string name="scout_taste_shaping">Заглавия, които оформят предложенията</string>
     <string name="scout_taste_learn">Помогнете на Scout да се учи</string>
     <string name="scout_taste_seen">Гледали ли сте %1$s?</string>
     <string name="scout_taste_learn_sub">Оценявайте понякога заглавия и предложенията ще се подобряват по-бързо.</string>

@@ -2,6 +2,20 @@
 <resources>
     <string name="scout_region_south_asia">Νότια Ασία</string>
     <string name="scout_award_criterion">Criterion Collection</string>
+    <string name="scout_award_aacta">Βραβεία AACTA</string>
+    <string name="scout_award_cesar">Βραβεία Σεζάρ</string>
+    <string name="scout_award_goya">Βραβεία Γκόγια</string>
+    <string name="scout_award_david">David di Donatello</string>
+    <string name="scout_award_german">Γερμανικά βραβεία ταινιών</string>
+    <string name="scout_award_japan_academy">Βραβεία Ακαδημίας Ιαπωνίας</string>
+    <string name="scout_award_korea">Κορεατικά βραβεία ταινιών</string>
+    <string name="scout_award_golden_horse">Χρυσό Άλογο</string>
+    <string name="scout_award_india">Ινδικά βραβεία ταινιών</string>
+    <string name="scout_award_ariel">Βραβεία Άριελ</string>
+    <string name="scout_award_guldbagge">Βραβεία Guldbagge</string>
+    <string name="scout_award_denmark">Δανέζικα βραβεία ταινιών</string>
+    <string name="scout_award_amanda">Βραβεία Αμάντα</string>
+    <string name="scout_award_jussi">Βραβεία Γιούσι</string>
     <string name="scout_award_bafta_nominees">BAFTA: υποψήφιοι</string>
     <string name="scout_award_globes_nominees">Χρυσές Σφαίρες: υποψήφιοι</string>
     <string name="scout_award_emmy_nominees">Emmys: υποψήφιοι</string>
@@ -12,4 +26,20 @@
     <string name="scout_award_tab_actress">Γυναικείος ρόλος</string>
     <string name="scout_award_tab_international">Διεθνής</string>
     <string name="scout_award_tab_limited">Μίνι σειρά</string>
+    <string name="scout_award_festivals">Νικητές φεστιβάλ</string>
+    <string name="scout_award_european">Ευρωπαϊκά Βραβεία Κινηματογράφου</string>
+    <string name="scout_award_spirit">Βραβεία Independent Spirit</string>
+    <string name="scout_award_canada">Καναδικά Βραβεία Οθόνης</string>
+    <string name="scout_award_hong_kong">Βραβεία Κινηματογράφου Χονγκ Κονγκ</string>
+    <string name="scout_award_golden_rooster">Βραβεία Χρυσός Πετεινός</string>
+    <string name="scout_award_silver_condor">Βραβεία Ασημένιος Κόνδορας</string>
+    <string name="scout_award_grande_otelo">Βραβεία Grande Otelo</string>
+    <string name="scout_award_tab_berlin">Βερολίνο</string>
+    <string name="scout_award_tab_locarno">Λοκάρνο</string>
+    <string name="scout_award_tab_san_sebastian">Σαν Σεμπαστιάν</string>
+    <string name="scout_award_tab_karlovy_vary">Κάρλοβι Βάρι</string>
+    <string name="scout_award_tab_tokyo">Τόκιο</string>
+    <string name="scout_award_tab_toronto">Τορόντο</string>
+    <string name="scout_award_tab_sundance">Σάντανς</string>
+    <string name="scout_slice_lunar_new_year">Ταινίες για τη Σεληνιακή Πρωτοχρονιά</string>
 </resources>

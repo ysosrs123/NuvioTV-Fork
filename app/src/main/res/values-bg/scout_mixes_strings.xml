@@ -35,7 +35,6 @@
     <string name="scout_mixes_keep_playing">Продължаване на показа</string>
     <string name="scout_mixes_pick_sources">Избирай източници вместо мен</string>
     <string name="scout_mixes_edit">Редактиране на микса</string>
-    <string name="scout_mixes_in_this_mix">В този микс</string>
     <string name="scout_mixes_next_in">Следва в %1$s</string>
     <plurals name="scout_mixes_starts_in">
         <item quantity="one">Започва след %1$d секунда</item>

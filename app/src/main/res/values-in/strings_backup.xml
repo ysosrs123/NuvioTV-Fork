@@ -16,7 +16,6 @@
     <string name="backup_restore_phone_sub">Kirim file cadangan dari ponsel di Wi-Fi yang sama</string>
     <string name="backup_newest">Terbaru: %1$s</string>
     <string name="backup_working">Mencadangkan…</string>
-    <string name="backup_restoring">Memulihkan…</string>
     <string name="backup_saved_title">Cadangan tersimpan</string>
     <string name="backup_saved_where">%1$s di Unduhan</string>
     <string name="backup_part_profiles">Profil</string>

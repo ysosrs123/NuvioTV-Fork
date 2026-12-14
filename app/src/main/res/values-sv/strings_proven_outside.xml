@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_check_slow_title">Filmen kommer in för långsamt</string>
+    <string name="player_check_slow">Den kommer in med ungefär %1$s, och den här filmen behöver ungefär %2$s för att spelas utan avbrott. Arc kan inte få den att komma in snabbare. Prova en annan källa eller en mindre kopia, till exempel 1080p.</string>
+    <string name="player_check_slow_everywhere_title">Alla källor kommer in för långsamt</string>
+    <string name="player_check_slow_everywhere">De senaste %1$d källorna, var och en från en annan server, kom alla in med %2$s eller mindre, och den här filmen behöver ungefär %3$s. När alla servrar är så här långsamma ligger gränsen oftast i internetanslutningen eller wifi, inte i Arc. Välj en mindre kopia, till exempel 1080p eller WEB.</string>
+    <string name="player_check_torrent_dead_title">Ingen skickar den här torrenten</string>
+    <string name="player_check_torrent_dead">Under %1$d sekunder skickade ingen något av den här torrenten. Det beror på torrenten, inte på Arc. Prova en källa med fler seeds eller en Debrid-källa.</string>
+    <string name="player_error_card_bandwidth">Servern för den här källan säger att dess bandbredd är slut för tillfället (fel %1$d). Det beror på källan, inte på Arc. Prova en annan källa eller försök med den här senare.</string>
+    <string name="player_error_card_limit_wait">Den här tjänsten ber Arc vänta %1$s innan den försöker igen. Det beror på tjänsten, inte på Arc. Välj en källa från en annan server eller försök med den här senare.</string>
+    <string name="player_error_card_empty_playlist_title">Källan skickade en tom spellista</string>
+    <string name="player_error_card_empty_playlist">Servern för den här källan svarade med en tom spellista, så det finns inget att spela. Det beror på källan, inte på Arc. Prova en annan källa eller försök med den här senare.</string>
+    <string name="player_error_card_box_software">Den här boxen har inget videochip för %1$s, så bilden måste avkodas i mjukvara, och den här boxen är för långsam för det. Det beror på boxen, inte på Arc. Välj en annan kopia i ett annat format, till exempel H.264.</string>
+    <string name="player_error_card_storage_title">Lagringen på den här boxen är full</string>
+    <string name="report_check_blocked_hint_here">Arc kan inte åtgärda det, så du behöver inte rapportera det.</string>
+</resources>

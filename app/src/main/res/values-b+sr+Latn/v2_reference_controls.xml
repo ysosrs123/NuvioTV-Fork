@@ -2,7 +2,4 @@
 <resources>
 
     <!-- Nuvio-test additions -->
-    <string name="v2_control_info">Info</string>
-    <string name="v2_control_stats">Statistika</string>
-    <string name="v2_control_more">Još</string>
 </resources>

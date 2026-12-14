@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_check_slow_title">Film prichádza príliš pomaly</string>
+    <string name="player_check_slow">Prichádza rýchlosťou asi %1$s a tento film potrebuje asi %2$s, aby hral bez zastavovania. Arc nedokáže, aby prichádzal rýchlejšie. Skúste iný zdroj alebo menšiu kópiu, napríklad 1080p.</string>
+    <string name="player_check_slow_everywhere_title">Všetky zdroje prichádzajú príliš pomaly</string>
+    <string name="player_check_slow_everywhere">Posledné zdroje (%1$d), každý z iného servera, prichádzali rýchlosťou %2$s alebo menej a tento film potrebuje asi %3$s. Keď sú takto pomalé všetky servery, obmedzenie býva v internetovom pripojení alebo Wi-Fi, nie v Arc. Vyberte menšiu kópiu, napríklad 1080p alebo WEB.</string>
+    <string name="player_check_torrent_dead_title">Tento torrent nikto neposiela</string>
+    <string name="player_check_torrent_dead">Počas %1$d s nikto neposlal nič z tohto torrentu. Príčina je v torrente, nie v Arc. Skúste zdroj s viacerými seedmi alebo zdroj Debrid.</string>
+    <string name="player_error_card_bandwidth">Server tohto zdroja hlási, že zatiaľ vyčerpal svoj dátový limit (chyba %1$d). Príčina je v zdroji, nie v Arc. Skúste iný zdroj alebo tento neskôr.</string>
+    <string name="player_error_card_limit_wait">Táto služba žiada Arc, aby počkal %1$s, kým to skúsi znova. Príčina je v službe, nie v Arc. Vyberte zdroj z iného servera alebo tento skúste neskôr.</string>
+    <string name="player_error_card_empty_playlist_title">Zdroj poslal prázdny playlist</string>
+    <string name="player_error_card_empty_playlist">Server tohto zdroja odpovedal prázdnym playlistom, takže nie je čo prehrať. Príčina je v zdroji, nie v Arc. Skúste iný zdroj alebo tento neskôr.</string>
+    <string name="player_error_card_box_software">Toto zariadenie nemá videočip pre %1$s, takže obraz sa musí dekódovať softvérovo, a na to je toto zariadenie príliš pomalé. Príčina je v zariadení, nie v Arc. Vyberte inú kópiu v inom formáte, napríklad H.264.</string>
+    <string name="player_error_card_storage_title">Úložisko tohto zariadenia je plné</string>
+    <string name="report_check_blocked_hint_here">Arc to opraviť nevie, takže to netreba nahlasovať.</string>
+</resources>

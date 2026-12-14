@@ -16,7 +16,6 @@
     <string name="backup_restore_phone_sub">Atsiųskite kopijos failą iš telefono tame pačiame Wi-Fi tinkle</string>
     <string name="backup_newest">Naujausia: %1$s</string>
     <string name="backup_working">Kuriama kopija…</string>
-    <string name="backup_restoring">Atkuriama…</string>
     <string name="backup_saved_title">Kopija išsaugota</string>
     <string name="backup_saved_where">%1$s aplanke „Atsisiuntimai“</string>
     <string name="backup_part_profiles">Profiliai</string>

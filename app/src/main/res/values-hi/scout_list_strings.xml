@@ -2,6 +2,20 @@
 <resources>
     <string name="scout_region_south_asia">दक्षिण एशिया</string>
     <string name="scout_award_criterion">Criterion Collection</string>
+    <string name="scout_award_aacta">AACTA अवॉर्ड्स</string>
+    <string name="scout_award_cesar">सेज़ार अवॉर्ड्स</string>
+    <string name="scout_award_goya">गोया अवॉर्ड्स</string>
+    <string name="scout_award_david">डेविड डी दोनातेल्लो</string>
+    <string name="scout_award_german">जर्मन फ़िल्म पुरस्कार</string>
+    <string name="scout_award_japan_academy">जापान अकादमी पुरस्कार</string>
+    <string name="scout_award_korea">कोरियाई फ़िल्म पुरस्कार</string>
+    <string name="scout_award_golden_horse">गोल्डन हॉर्स अवॉर्ड्स</string>
+    <string name="scout_award_india">भारतीय फ़िल्म पुरस्कार</string>
+    <string name="scout_award_ariel">एरियल अवॉर्ड्स</string>
+    <string name="scout_award_guldbagge">गुल्डबागे अवॉर्ड्स</string>
+    <string name="scout_award_denmark">डेनिश फ़िल्म पुरस्कार</string>
+    <string name="scout_award_amanda">अमांडा अवॉर्ड्स</string>
+    <string name="scout_award_jussi">यूसी अवॉर्ड्स</string>
     <string name="scout_award_bafta_nominees">BAFTA: नामांकित</string>
     <string name="scout_award_globes_nominees">गोल्डन ग्लोब: नामांकित</string>
     <string name="scout_award_emmy_nominees">Emmys: नामांकित</string>
@@ -12,4 +26,20 @@
     <string name="scout_award_tab_actress">अभिनेत्री</string>
     <string name="scout_award_tab_international">अंतरराष्ट्रीय</string>
     <string name="scout_award_tab_limited">लिमिटेड सीरीज़</string>
+    <string name="scout_award_festivals">फ़िल्म समारोहों के विजेता</string>
+    <string name="scout_award_european">यूरोपीय फ़िल्म पुरस्कार</string>
+    <string name="scout_award_spirit">इंडिपेंडेंट स्पिरिट अवॉर्ड्स</string>
+    <string name="scout_award_canada">कैनेडियन स्क्रीन अवॉर्ड्स</string>
+    <string name="scout_award_hong_kong">हॉन्ग कॉन्ग फ़िल्म अवॉर्ड्स</string>
+    <string name="scout_award_golden_rooster">गोल्डन रूस्टर अवॉर्ड्स</string>
+    <string name="scout_award_silver_condor">सिल्वर कॉन्डोर अवॉर्ड्स</string>
+    <string name="scout_award_grande_otelo">ग्रांडे ओटेलो अवॉर्ड्स</string>
+    <string name="scout_award_tab_berlin">बर्लिन</string>
+    <string name="scout_award_tab_locarno">लोकार्नो</string>
+    <string name="scout_award_tab_san_sebastian">सान सेबास्टियन</string>
+    <string name="scout_award_tab_karlovy_vary">कार्लोवी वारी</string>
+    <string name="scout_award_tab_tokyo">टोक्यो</string>
+    <string name="scout_award_tab_toronto">टोरंटो</string>
+    <string name="scout_award_tab_sundance">सनडांस</string>
+    <string name="scout_slice_lunar_new_year">चंद्र नववर्ष की फ़िल्में</string>
 </resources>

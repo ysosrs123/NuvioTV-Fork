@@ -3,8 +3,6 @@
     <string name="scout_mood_question">Mihez van kedved?</string>
     <string name="scout_your_taste">Az ízlésed</string>
     <string name="scout_your_taste_sub">Nézd meg, mit tanult a Scout, és módosítsd</string>
-    <string name="scout_q_watching">Mit nézel</string>
-    <string name="scout_q_mood">Hangulat</string>
     <string name="scout_q_who">Ki nézi</string>
     <string name="scout_watch_anything">Bármi</string>
     <string name="scout_watch_movie">Film</string>
@@ -18,17 +16,11 @@
     <string name="scout_time_under_90">90 perc alatt</string>
     <string name="scout_complete_series">Befejezett sorozatok</string>
     <string name="scout_family_night">Családi este</string>
-    <string name="scout_family_note">PG-ig, horror nélkül</string>
-    <string name="scout_show_picks">Ajánlatok mutatása</string>
     <string name="scout_more_filters">További szűrők</string>
-    <string name="scout_ask_words">Kérdezz a saját szavaiddal</string>
-    <string name="scout_tune_it">Finomítás</string>
     <string name="scout_tune_more">Még három</string>
     <string name="scout_tune_lighter">Könnyedebb</string>
     <string name="scout_tune_newer">Újabb</string>
     <string name="scout_tune_older">Régebbi</string>
-    <string name="scout_start_over">Újrakezdés</string>
-    <string name="scout_picked_here">Ezen az eszközön választva az alapján, amit nézel</string>
     <string name="scout_nothing_fits">Semmi nem felel meg mindennek</string>
     <string name="scout_nothing_fits_sub">Próbálj kikapcsolni egy szűrőt, vagy módosíts egy választ.</string>
     <string name="scout_why_feel_good">Meleg hangulatú, könnyen nézhető.</string>
@@ -40,7 +32,6 @@
     <string name="scout_why_tears">Készítsd elő a zsebkendőt.</string>
     <string name="scout_why_slow">Lassú, de megéri.</string>
     <string name="scout_why_weird">Jó értelemben szokatlan.</string>
-    <string name="scout_why_family">Mindenkinek jó.</string>
     <string name="scout_why_finished">Befejeződött, nincs várakozás.</string>
     <string name="scout_why_gem">Kevesen látták, és jók az értékelései.</string>
     <string name="scout_why_well_rated">Új neked, és jók az értékelései.</string>
@@ -58,8 +49,6 @@
     <string name="scout_taste_genres">Műfajok</string>
     <string name="scout_taste_decades">Évtizedek</string>
     <string name="scout_taste_from">Honnan</string>
-    <string name="scout_taste_built_all">%1$d megnézett cím és %2$d hüvelykujj alapján. Ezen az eszközön marad.</string>
-    <string name="scout_taste_built_latest">Az utolsó %1$d megnézett cím (összesen %2$d) és %3$d hüvelykujj alapján. Ezen az eszközön marad.</string>
     <string name="scout_taste_thumbs">Hüvelykujjaid (%1$d)</string>
     <string name="scout_taste_start_fresh">Újrakezdés</string>
     <string name="scout_taste_working">%1$d / %2$d cím keresése</string>
@@ -84,7 +73,6 @@
     <string name="scout_region_latin_america">Latin-Amerika</string>
     <string name="scout_region_australia_nz">Ausztrália és Új-Zéland</string>
     <string name="scout_q_how_long">Milyen hosszú</string>
-    <string name="scout_q_topic">Téma</string>
     <string name="scout_slice_action">Akciódús</string>
     <string name="scout_slice_scary">Ijesztő</string>
     <string name="scout_slice_romantic">Romantikus</string>
@@ -156,7 +144,6 @@
     <string name="scout_taste_stat_no">Nem neked való</string>
     <string name="scout_taste_directors">Rendezők és alkotók</string>
     <string name="scout_taste_actors">Színészek</string>
-    <string name="scout_taste_shaping">Az ajánlatokat alakító címek</string>
     <string name="scout_taste_learn">Segíts a Scoutnak tanulni</string>
     <string name="scout_taste_seen">Láttad ezt: %1$s?</string>
     <string name="scout_taste_learn_sub">Értékelj néha egy címet, és az ajánlataid gyorsabban javulnak.</string>

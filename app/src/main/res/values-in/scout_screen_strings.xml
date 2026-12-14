@@ -3,8 +3,6 @@
     <string name="scout_mood_question">Anda ingin menonton apa?</string>
     <string name="scout_your_taste">Selera Anda</string>
     <string name="scout_your_taste_sub">Lihat apa yang dipelajari Scout dan sesuaikan</string>
-    <string name="scout_q_watching">Yang ditonton</string>
-    <string name="scout_q_mood">Suasana hati</string>
     <string name="scout_q_who">Siapa yang menonton</string>
     <string name="scout_watch_anything">Apa saja</string>
     <string name="scout_watch_movie">Film</string>
@@ -18,17 +16,11 @@
     <string name="scout_time_under_90">Di bawah 90 mnt</string>
     <string name="scout_complete_series">Serial tamat</string>
     <string name="scout_family_night">Malam keluarga</string>
-    <string name="scout_family_note">Sampai PG, tanpa horor</string>
-    <string name="scout_show_picks">Tampilkan pilihan</string>
     <string name="scout_more_filters">Filter lainnya</string>
-    <string name="scout_ask_words">Tanya dengan kata-kata Anda</string>
-    <string name="scout_tune_it">Sesuaikan</string>
     <string name="scout_tune_more">Tiga lagi</string>
     <string name="scout_tune_lighter">Lebih ringan</string>
     <string name="scout_tune_newer">Lebih baru</string>
     <string name="scout_tune_older">Lebih lama</string>
-    <string name="scout_start_over">Mulai dari awal</string>
-    <string name="scout_picked_here">Dipilih di perangkat ini dari yang Anda tonton</string>
     <string name="scout_nothing_fits">Tidak ada yang cocok dengan semua itu</string>
     <string name="scout_nothing_fits_sub">Coba matikan filter atau ubah jawaban.</string>
     <string name="scout_why_feel_good">Hangat dan mudah ditonton.</string>
@@ -40,7 +32,6 @@
     <string name="scout_why_tears">Siapkan tisu.</string>
     <string name="scout_why_slow">Lambat, tetapi sepadan.</string>
     <string name="scout_why_weird">Tidak biasa dalam arti baik.</string>
-    <string name="scout_why_family">Cocok untuk semua.</string>
     <string name="scout_why_finished">Sudah tamat, jadi tidak perlu menunggu.</string>
     <string name="scout_why_gem">Sedikit yang menonton, dan ratingnya bagus.</string>
     <string name="scout_why_well_rated">Baru bagi Anda dan ratingnya bagus.</string>
@@ -56,8 +47,6 @@
     <string name="scout_taste_genres">Genre</string>
     <string name="scout_taste_decades">Dekade</string>
     <string name="scout_taste_from">Asal</string>
-    <string name="scout_taste_built_all">Berdasarkan %1$d judul yang Anda tonton dan %2$d jempol. Tersimpan di perangkat ini.</string>
-    <string name="scout_taste_built_latest">Berdasarkan %1$d terakhir dari %2$d judul yang Anda tonton dan %3$d jempol. Tersimpan di perangkat ini.</string>
     <string name="scout_taste_thumbs">Jempol Anda (%1$d)</string>
     <string name="scout_taste_start_fresh">Mulai dari awal</string>
     <string name="scout_taste_working">Mencari %1$d dari %2$d judul</string>
@@ -81,7 +70,6 @@
     <string name="scout_region_latin_america">Amerika Latin</string>
     <string name="scout_region_australia_nz">Australia dan NZ</string>
     <string name="scout_q_how_long">Berapa lama</string>
-    <string name="scout_q_topic">Topik</string>
     <string name="scout_slice_action">Penuh aksi</string>
     <string name="scout_slice_scary">Seram</string>
     <string name="scout_slice_romantic">Romantis</string>
@@ -153,7 +141,6 @@
     <string name="scout_taste_stat_no">Bukan untuk Anda</string>
     <string name="scout_taste_directors">Sutradara dan kreator</string>
     <string name="scout_taste_actors">Pemeran</string>
-    <string name="scout_taste_shaping">Judul yang membentuk pilihan Anda</string>
     <string name="scout_taste_learn">Bantu Scout belajar</string>
     <string name="scout_taste_seen">Sudahkah Anda menonton %1$s?</string>
     <string name="scout_taste_learn_sub">Sesekali beri nilai pada judul, dan pilihan Anda lebih cepat membaik.</string>

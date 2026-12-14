@@ -3,8 +3,6 @@
     <string name="scout_mood_question">ماذا ترغب في مشاهدته؟</string>
     <string name="scout_your_taste">ذوقك</string>
     <string name="scout_your_taste_sub">اطلع على ما تعلمه Scout وعدّله</string>
-    <string name="scout_q_watching">ماذا تشاهد</string>
-    <string name="scout_q_mood">المزاج</string>
     <string name="scout_q_who">من يشاهد</string>
     <string name="scout_watch_anything">أي شيء</string>
     <string name="scout_watch_movie">فيلم</string>
@@ -18,17 +16,11 @@
     <string name="scout_time_under_90">أقل من 90 د</string>
     <string name="scout_complete_series">مسلسلات مكتملة</string>
     <string name="scout_family_night">ليلة العائلة</string>
-    <string name="scout_family_note">حتى PG، بلا رعب</string>
-    <string name="scout_show_picks">عرض الاختيارات</string>
     <string name="scout_more_filters">فلاتر أخرى</string>
-    <string name="scout_ask_words">اسأل بكلماتك</string>
-    <string name="scout_tune_it">اضبطها</string>
     <string name="scout_tune_more">ثلاثة أخرى</string>
     <string name="scout_tune_lighter">أخف</string>
     <string name="scout_tune_newer">أحدث</string>
     <string name="scout_tune_older">أقدم</string>
-    <string name="scout_start_over">من البداية</string>
-    <string name="scout_picked_here">اختيرت على هذا الجهاز مما تشاهده</string>
     <string name="scout_nothing_fits">لا شيء يطابق كل ذلك</string>
     <string name="scout_nothing_fits_sub">جرّب إيقاف أحد الفلاتر أو غيّر إجابة.</string>
     <string name="scout_why_feel_good">دافئ وسهل المشاهدة.</string>
@@ -40,7 +32,6 @@
     <string name="scout_why_tears">جهّز المناديل.</string>
     <string name="scout_why_slow">إيقاع بطيء يستحق المشاهدة.</string>
     <string name="scout_why_weird">غير مألوف بالمعنى الجيد.</string>
-    <string name="scout_why_family">مناسب للجميع.</string>
     <string name="scout_why_finished">مكتمل، فلا انتظار.</string>
     <string name="scout_why_gem">مشاهدات قليلة وتقييم جيد.</string>
     <string name="scout_why_well_rated">عنوان جديد عليك بتقييم جيد.</string>
@@ -66,8 +57,6 @@
     <string name="scout_taste_genres">الأنواع</string>
     <string name="scout_taste_decades">العقود</string>
     <string name="scout_taste_from">من</string>
-    <string name="scout_taste_built_all">يعتمد على العناوين التي شاهدتها (%1$d) وتقييماتك (%2$d). يبقى على هذا الجهاز.</string>
-    <string name="scout_taste_built_latest">يعتمد على آخر العناوين التي شاهدتها (%1$d من %2$d) وتقييماتك (%3$d). يبقى على هذا الجهاز.</string>
     <string name="scout_taste_thumbs">تقييماتك (%1$d)</string>
     <string name="scout_taste_start_fresh">البدء من جديد</string>
     <string name="scout_taste_working">جارٍ البحث عن العنوان %1$d من %2$d</string>
@@ -96,7 +85,6 @@
     <string name="scout_region_latin_america">أمريكا اللاتينية</string>
     <string name="scout_region_australia_nz">أستراليا ونيوزيلندا</string>
     <string name="scout_q_how_long">المدة</string>
-    <string name="scout_q_topic">الموضوع</string>
     <string name="scout_slice_action">مليء بالحركة</string>
     <string name="scout_slice_scary">مخيف</string>
     <string name="scout_slice_romantic">رومانسي</string>
@@ -168,7 +156,6 @@
     <string name="scout_taste_stat_no">ليست لك</string>
     <string name="scout_taste_directors">المخرجون والمبتكرون</string>
     <string name="scout_taste_actors">الممثلون</string>
-    <string name="scout_taste_shaping">عناوين تشكّل اختياراتك</string>
     <string name="scout_taste_learn">ساعد Scout على التعلم</string>
     <string name="scout_taste_seen">هل شاهدت %1$s؟</string>
     <string name="scout_taste_learn_sub">قيّم عنوانًا من حين لآخر لتتحسن اختياراتك أسرع.</string>

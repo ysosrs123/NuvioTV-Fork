@@ -3,8 +3,6 @@
     <string name="scout_mood_question">Što ti se gleda?</string>
     <string name="scout_your_taste">Tvoj ukus</string>
     <string name="scout_your_taste_sub">Pogledaj što je Scout naučio i prilagodi to</string>
-    <string name="scout_q_watching">Što gledati</string>
-    <string name="scout_q_mood">Raspoloženje</string>
     <string name="scout_q_who">Tko gleda</string>
     <string name="scout_watch_anything">Bilo što</string>
     <string name="scout_watch_movie">Film</string>
@@ -18,17 +16,11 @@
     <string name="scout_time_under_90">Ispod 90 min</string>
     <string name="scout_complete_series">Završene serije</string>
     <string name="scout_family_night">Obiteljska večer</string>
-    <string name="scout_family_note">Do PG, bez horora</string>
-    <string name="scout_show_picks">Prikaži prijedloge</string>
     <string name="scout_more_filters">Više filtara</string>
-    <string name="scout_ask_words">Pitaj svojim riječima</string>
-    <string name="scout_tune_it">Prilagodi</string>
     <string name="scout_tune_more">Još tri</string>
     <string name="scout_tune_lighter">Lakše</string>
     <string name="scout_tune_newer">Novije</string>
     <string name="scout_tune_older">Starije</string>
-    <string name="scout_start_over">Od početka</string>
-    <string name="scout_picked_here">Odabrano na ovom uređaju prema onome što gledaš</string>
     <string name="scout_nothing_fits">Ništa ne odgovara svemu tome</string>
     <string name="scout_nothing_fits_sub">Pokušaj isključiti filtar ili promijeniti odgovor.</string>
     <string name="scout_why_feel_good">Toplo i lako za gledanje.</string>
@@ -40,7 +32,6 @@
     <string name="scout_why_tears">Pripremi maramice.</string>
     <string name="scout_why_slow">Sporo, ali vrijedi.</string>
     <string name="scout_why_weird">Neobično na dobar način.</string>
-    <string name="scout_why_family">Za svakoga.</string>
     <string name="scout_why_finished">Završeno, pa nema čekanja.</string>
     <string name="scout_why_gem">Malo gledano, dobre ocjene.</string>
     <string name="scout_why_well_rated">Novo za tebe, dobre ocjene.</string>
@@ -60,8 +51,6 @@
     <string name="scout_taste_genres">Žanrovi</string>
     <string name="scout_taste_decades">Desetljeća</string>
     <string name="scout_taste_from">Odakle</string>
-    <string name="scout_taste_built_all">Na temelju gledanih naslova (%1$d) i palčeva (%2$d). Čuva se na ovom uređaju.</string>
-    <string name="scout_taste_built_latest">Na temelju zadnjih %1$d od %2$d gledanih naslova i palčeva (%3$d). Čuva se na ovom uređaju.</string>
     <string name="scout_taste_thumbs">Tvoji palčevi (%1$d)</string>
     <string name="scout_taste_start_fresh">Počni ispočetka</string>
     <string name="scout_taste_working">Traženje naslova %1$d od %2$d</string>
@@ -87,7 +76,6 @@
     <string name="scout_region_latin_america">Latinska Amerika</string>
     <string name="scout_region_australia_nz">Australija i NZ</string>
     <string name="scout_q_how_long">Koliko dugo</string>
-    <string name="scout_q_topic">Tema</string>
     <string name="scout_slice_action">Puno akcije</string>
     <string name="scout_slice_scary">Strašno</string>
     <string name="scout_slice_romantic">Romantično</string>
@@ -159,7 +147,6 @@
     <string name="scout_taste_stat_no">Nije za tebe</string>
     <string name="scout_taste_directors">Redatelji i autori</string>
     <string name="scout_taste_actors">Glumci</string>
-    <string name="scout_taste_shaping">Naslovi koji oblikuju prijedloge</string>
     <string name="scout_taste_learn">Pomozi Scoutu da uči</string>
     <string name="scout_taste_seen">Jesi li gledao/la %1$s?</string>
     <string name="scout_taste_learn_sub">Povremeno ocijeni naslov i prijedlozi će se brže poboljšati.</string>

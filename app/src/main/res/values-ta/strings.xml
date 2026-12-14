@@ -696,7 +696,7 @@
     <string name="autoplay_regex_title">ரெஜெக்ஸ் மாதிரி</string>
     <string name="autoplay_no_items">உருப்படிகள் இல்லை</string>
     <string name="autoplay_mode_manual_desc">எப்போதும் மூல பட்டியலைக் காட்டு, நான் தேர்வு செய்கிறேன்.</string>
-    <string name="autoplay_mode_first_desc">முதல் கிடைக்கும் மூலத்தை தானாக இயக்கு.</string>
+    <string name="autoplay_mode_first_desc">பட்டியலில் முதலில் உள்ள மூலத்தை தானாக இயக்கு, மூலங்களை வரிசைப்படுத்தும் முறைப்படி.</string>
     <string name="autoplay_mode_regex_desc">உங்கள் ரெஜெக்ஸ் மாதிரியுடன் பொருந்தும் முதல் மூலத்தை இயக்கு.</string>
     <string name="autoplay_scope_all_desc">தானியங்கு இயக்கம் நிறுவப்பட்ட ஆட்ஒன்களையும் இயக்கப்பட்ட பிளகின்களையும் பயன்படுத்தலாம்.</string>
     <string name="autoplay_scope_addons_desc">தானியங்கு இயக்கம் உங்கள் நிறுவப்பட்ட ஆட்ஒன்களிலிருந்து வரும் ஸ்ட்ரீம்களை மட்டும் கருதும்.</string>
@@ -1085,9 +1085,11 @@
     <string name="addon_readonly_notice">முதன்மை சுயவிவரத்தின் அட்ஆன்கள் பயன்படுத்தப்படுகின்றன, மாற்ற முடியாது</string>
     <string name="addon_install_title">அட்ஆன் நிறுவு</string>
     <string name="addon_install_placeholder">https://example.com</string>
+    <string name="addon_install_notice">துணைநிரல்களை Arc அல்ல, மற்றவர்கள் உருவாக்குகிறார்கள். நீங்கள் நிறுவுவதும் இயக்குவதும் உங்கள் பொறுப்பு.</string>
     <string name="addon_installing">நிறுவப்படுகிறது</string>
     <string name="addon_install_btn">நிறுவு</string>
     <string name="addon_install_success">%1$s நிறுவப்பட்டது</string>
+    <string name="addon_link_install_body">ஒரு இணைப்பு %2$s இலிருந்து %1$s ஐ நிறுவக் கேட்கிறது. நம்பகமான துணைநிரல்களை மட்டும் நிறுவவும்.</string>
     <string name="addon_error_invalid_url">செல்லுபடியாகும் அட்ஆன் யூஆர்எல் உள்ளிடவும்</string>
     <string name="addon_error_invalid_scheme">அட்ஆன் யூஆர்எல் http அல்லது https மூலம் தொடங்க வேண்டும்</string>
     <string name="addon_installed_section">நிறுவப்பட்டவை</string>
@@ -1479,6 +1481,7 @@
     <string name="plugin_group_by_repository_title">பிளகின் வழங்கிகளை களஞ்சியப்படி குழுவாக்கு</string>
     <string name="plugin_group_by_repository_subtitle">ஸ்ட்ரீம்களில், ஒவ்வொரு மூலத்திற்கும் பதிலாக ஒவ்வொரு களஞ்சியத்திற்கும் ஒரு வழங்கியை மட்டும் காட்டு</string>
     <string name="plugin_add_repository">களஞ்சியம் சேர்</string>
+    <string name="plugin_install_notice">செருகுநிரல்களை Arc அல்ல, மற்றவர்கள் உருவாக்குகிறார்கள். நீங்கள் நிறுவுவதும் இயக்குவதும் உங்கள் பொறுப்பு.</string>
     <string name="plugin_add_btn">சேர்</string>
     <string name="plugin_manage_from_phone_title">கைபேசியில் இருந்து நிர்வகிக்கவும்</string>
     <string name="plugin_manage_from_phone_subtitle">உங்கள் கைபேசியில் இருந்து களஞ்சியங்களை சேர்க்க அல்லது அகற்ற க்யூஆர் குறியீட்டை ஸ்கேன் செய்யவும்</string>
@@ -2251,4 +2254,6 @@
     <string name="trakt_comments_error_request_failed">ட்ராக்ட் கருத்துகள் கோரிக்கை தோல்வியடைந்தது</string>
     <string name="trakt_library_error_fetch_list_items">பட்டியல் உருப்படிகளைப் பெற முடியவில்லை</string>
 
+    <string name="layout_show_library_badge">“நூலகத்தில்” பேட்ஜைக் காட்டு</string>
+    <string name="layout_show_library_badge_sub">நூலகத்தில் உள்ள தலைப்புகளின் போஸ்டர்களில் புக்மார்க் பேட்ஜ் காட்டப்படும்.</string>
 </resources>

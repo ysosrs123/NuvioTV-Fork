@@ -10,6 +10,7 @@
     <string name="scout_picks_row_genre">Ще %1$s</string>
     <string name="scout_picks_row_new">Нове для вас</string>
     <string name="scout_picks_row_trending">У тренді для вас</string>
+    <string name="scout_picks_row_language">Популярне зараз: %1$s</string>
     <string name="scout_picks_quick_title">Виберіть п\'ять улюблених</string>
     <string name="scout_picks_quick_sub">Так Scout почне швидше. Змінити їх можна будь-коли в розділі Ваш смак.</string>
     <string name="scout_picks_quick_row_sub">Швидкий спосіб показати Scout, що вам подобається</string>

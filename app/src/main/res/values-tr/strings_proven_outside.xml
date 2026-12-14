@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_check_slow_title">Film çok yavaş geliyor</string>
+    <string name="player_check_slow">Yaklaşık %1$s hızla geliyor, bu filmin ise durmadan oynaması için yaklaşık %2$s gerekiyor. Arc bunu hızlandıramaz. Başka bir kaynak ya da 1080p gibi daha küçük bir kopya dene.</string>
+    <string name="player_check_slow_everywhere_title">Tüm kaynaklar çok yavaş geliyor</string>
+    <string name="player_check_slow_everywhere">Her biri farklı bir sunucudan gelen son %1$d kaynak en fazla %2$s hızla geldi, bu film ise yaklaşık %3$s istiyor. Tüm sunucular bu kadar yavaşsa sınır genellikle internet bağlantısı ya da Wi-Fi\'dir, Arc değil. 1080p ya da WEB gibi daha küçük bir kopya seç.</string>
+    <string name="player_check_torrent_dead_title">Bu torrenti kimse göndermiyor</string>
+    <string name="player_check_torrent_dead">%1$d saniye boyunca kimse bu torrentten hiçbir şey göndermedi. Sorun torrentte, Arc\'ta değil. Daha çok seed\'i olan bir kaynak ya da bir Debrid kaynağı dene.</string>
+    <string name="player_error_card_bandwidth">Bu kaynağın sunucusu şimdilik bant genişliğini tükettiğini söylüyor (hata %1$d). Sorun kaynakta, Arc\'ta değil. Başka bir kaynak dene ya da bunu daha sonra yeniden dene.</string>
+    <string name="player_error_card_limit_wait">Bu hizmet, Arc\'tan yeniden denemeden önce %1$s beklemesini istiyor. Sorun hizmette, Arc\'ta değil. Başka bir sunucudan kaynak seç ya da bunu daha sonra dene.</string>
+    <string name="player_error_card_empty_playlist_title">Kaynak boş bir oynatma listesi gönderdi</string>
+    <string name="player_error_card_empty_playlist">Bu kaynağın sunucusu boş bir oynatma listesiyle yanıt verdi, yani oynatılacak bir şey yok. Sorun kaynakta, Arc\'ta değil. Başka bir kaynak dene ya da bunu daha sonra yeniden dene.</string>
+    <string name="player_error_card_box_software">Bu cihazda %1$s için bir video çipi yok, bu yüzden görüntünün yazılımla çözülmesi gerekiyor ve bu cihaz bunun için çok yavaş. Sorun cihazda, Arc\'ta değil. H.264 gibi farklı bir biçimde başka bir kopya seç.</string>
+    <string name="player_error_card_storage_title">Bu cihazın depolama alanı dolu</string>
+    <string name="report_check_blocked_hint_here">Arc bunu düzeltemez, bu yüzden bildirmene gerek yok.</string>
+</resources>

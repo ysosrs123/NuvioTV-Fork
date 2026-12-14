@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_experience_title">ইন্টারফেসের ধরন</string>
+    <string name="v2_experience_subtitle">এই ডিভাইসের জন্য ইন্টারফেস বেছে নিন</string>
+    <string name="v2_visual_style_title">দেখার স্টাইল</string>
+    <string name="v2_scale_resolved">প্রয়োগ করা স্কেল: %1$d%%</string>
+    <string name="v2_scale_automatic">স্বয়ংক্রিয়</string>
+    <string name="v2_scale_manual">ম্যানুয়াল</string>
+    <string name="v2_scale_fine_tune">স্কেল সূক্ষ্মভাবে ঠিক করুন</string>
+    <string name="v2_obsidian_texture_title">পাথরের নকশা</string>
+    <string name="v2_obsidian_texture_subtitle">কালো কাচে পাথরের হালকা রেখা</string>
+    <string name="v2_cut_edges_title">কাটা কিনারা</string>
+    <string name="v2_cut_edges_subtitle">মেনু ও পপ-আপে আলোকিত সূক্ষ্ম কিনারা</string>
+    <string name="original_obsidian_subtitle">সূক্ষ্ম কাটা কিনারাসহ কালো কাচের পপ-আপ</string>
+</resources>

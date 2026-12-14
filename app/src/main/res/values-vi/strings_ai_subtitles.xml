@@ -4,6 +4,8 @@
     <string name="ai_subs_translate_into">Dịch sang %1$s</string>
     <string name="ai_subs_from_service">Từ tiếng Anh · %1$s</string>
     <string name="ai_subs_from_service_rougher">Từ tiếng Anh · %1$s · kém chính xác hơn</string>
+    <string name="ai_subs_from_english_instead">Thay vào đó, từ tiếng Anh · %1$s</string>
+    <string name="ai_subs_from_english_instead_rougher">Thay vào đó, từ tiếng Anh · %1$s · kém chính xác hơn</string>
     <string name="ai_subs_add_key">Từ tiếng Anh · thêm khóa AI trong Cài đặt</string>
     <string name="ai_subs_translated">Dịch bằng AI</string>
     <string name="ai_subs_translated_progress">Dịch bằng AI · %1$d%%</string>
@@ -11,6 +13,7 @@
     <string name="ai_subs_consent_title">Dịch phụ đề bằng AI?</string>
     <string name="ai_subs_consent_body">Nội dung phụ đề tiếng Anh, tên phim và tên diễn viên được gửi đến %1$s bằng khóa của bạn. Không gửi âm thanh và không gửi gì về bạn. %1$s xử lý theo điều khoản riêng của mình. Bản dịch AI có thể sai.</string>
     <string name="ai_subs_consent_body_gemini">Nội dung phụ đề tiếng Anh, tên phim và tên diễn viên được gửi đến Google Gemini bằng khóa của bạn. Không gửi âm thanh và không gửi gì về bạn. Google xử lý theo điều khoản riêng của mình; với khóa miễn phí, Google có thể dùng để cải thiện sản phẩm. Bản dịch AI có thể sai.</string>
+    <string name="ai_subs_consent_body_openrouter">Nội dung phụ đề tiếng Anh, tên phim và tên diễn viên được gửi qua OpenRouter đến OpenAI hoặc Google, tùy Arc chọn cho ngôn ngữ đó, bằng khóa của bạn. Arc chỉ dùng nhà cung cấp không lưu dữ liệu. Không gửi âm thanh và không gửi gì về bạn. Bản dịch AI có thể sai.</string>
     <string name="ai_subs_consent_rougher">Các mô hình của Groq dịch kém chính xác hơn những dịch vụ khác. Khóa Gemini miễn phí và cho kết quả tốt hơn.</string>
     <string name="ai_subs_turn_on">Bật</string>
     <string name="ai_subs_not_now">Để sau</string>
@@ -47,6 +50,7 @@
     <string name="ai_subs_second_failed">Không tải được phụ đề đó</string>
     <string name="ai_subs_stop_bad_key">Dịch AI đã dừng: dịch vụ từ chối khóa</string>
     <string name="ai_subs_stop_allowance">Dịch AI đã dừng: hạn mức miễn phí hoặc số dư của khóa đã hết</string>
+    <string name="ai_subs_stop_openrouter_credit">Dịch AI tạm dừng: tín dụng OpenRouter sắp hết. Nạp thêm tín dụng tại openrouter.ai rồi bật lại tính năng dịch.</string>
     <string name="ai_subs_stop_daily_limit">Dịch AI tạm dừng: hồ sơ này đã đạt giới hạn hằng ngày là %1$s. Đổi trong Cài đặt, Phát lại, Giới hạn AI hằng ngày.</string>
     <string name="ai_subs_auto_notice">Đang dịch sang %1$s bằng AI (%2$s)</string>
     <string name="ai_subs_stop_models">Dịch AI đã dừng: dịch vụ từ chối các mô hình của nó</string>
@@ -54,12 +58,16 @@
     <string name="ai_subs_stop_failing">Dịch AI đã dừng: dịch vụ liên tục trả về phản hồi mà Arc không dùng được</string>
     <string name="ai_subs_stop_busy">Dịch AI đã dừng: dịch vụ luôn bận hoặc không kết nối được</string>
     <string name="ai_subs_keys_title">Khóa AI</string>
-    <string name="ai_subs_keys_sub">Khóa riêng của bạn cho dịch phụ đề bằng AI và Scout: Gemini, OpenAI, Claude hoặc Groq. Thêm bằng điện thoại và được mã hóa trên TV này.</string>
+    <string name="ai_subs_keys_sub">Khóa riêng của bạn cho dịch phụ đề bằng AI và Scout: OpenRouter, Gemini, OpenAI, Claude hoặc Groq. Thêm bằng điện thoại và được mã hóa trên TV này.</string>
     <string name="ai_subs_quality_title">Bản dịch chất lượng cao hơn</string>
     <string name="ai_subs_quality_sub">OpenAI dùng GPT-6.1 Terra còn Claude vẫn dùng Sonnet. Chậm hơn và tốn kém hơn. Gemini và Groq không bị ảnh hưởng.</string>
     <string name="ai_subs_limit_title">Giới hạn AI hằng ngày</string>
-    <string name="ai_subs_limit_sub">Chi phí dịch AI tối đa trên hồ sơ này mỗi ngày, tính từ các dòng đã gửi. Hôm nay đã dùng khoảng %1$s. Việc dịch tạm dừng khi chạm giới hạn.</string>
-    <string name="ai_subs_limit_search">Chi phí dịch AI tối đa trên hồ sơ này mỗi ngày. Việc dịch tạm dừng khi chạm giới hạn.</string>
+    <string name="ai_subs_limit_sub">Mức tối đa AI được tốn trên hồ sơ này mỗi ngày, gồm cả dịch và Scout. Hôm nay đã dùng khoảng %1$s. AI tạm dừng khi đạt giới hạn.</string>
+    <string name="ai_subs_limit_search">Mức tối đa AI được tốn trên hồ sơ này mỗi ngày, gồm cả dịch và Scout. AI tạm dừng khi đạt giới hạn.</string>
     <string name="ai_subs_limit_value">%1$s mỗi ngày</string>
     <string name="ai_subs_limit_none">Không giới hạn</string>
+
+    <!-- Nuvio-test additions -->
+    <string name="ai_subs_auto_title">Tự động dịch</string>
+    <string name="ai_subs_auto_sub">Khi phim không có phụ đề ngôn ngữ của bạn, phụ đề tiếng Anh được dịch ngay khi phim bắt đầu. Được tính vào giới hạn hằng ngày.</string>
 </resources>

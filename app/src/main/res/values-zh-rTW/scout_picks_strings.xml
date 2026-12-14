@@ -10,6 +10,7 @@
     <string name="scout_picks_row_genre">更多%1$s</string>
     <string name="scout_picks_row_new">為你推薦的新片</string>
     <string name="scout_picks_row_trending">為你推薦的熱門</string>
+    <string name="scout_picks_row_language">熱門%1$s作品</string>
     <string name="scout_picks_quick_title">選擇五部你喜愛的作品</string>
     <string name="scout_picks_quick_sub">這樣 Scout 能更快上手。你可以隨時在「你的喜好」中變更。</string>
     <string name="scout_picks_quick_row_sub">快速告訴 Scout 你喜歡什麼</string>

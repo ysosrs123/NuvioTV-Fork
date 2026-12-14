@@ -16,7 +16,6 @@
     <string name="backup_restore_phone_sub">Gửi tệp sao lưu từ điện thoại dùng cùng Wi-Fi</string>
     <string name="backup_newest">Mới nhất: %1$s</string>
     <string name="backup_working">Đang sao lưu…</string>
-    <string name="backup_restoring">Đang khôi phục…</string>
     <string name="backup_saved_title">Đã lưu bản sao lưu</string>
     <string name="backup_saved_where">%1$s trong Tải xuống</string>
     <string name="backup_part_profiles">Hồ sơ</string>

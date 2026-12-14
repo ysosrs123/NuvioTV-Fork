@@ -4,6 +4,8 @@
     <string name="ai_subs_translate_into">Preložiť do jazyka: %1$s</string>
     <string name="ai_subs_from_service">Z angličtiny · %1$s</string>
     <string name="ai_subs_from_service_rougher">Z angličtiny · %1$s · menej presne</string>
+    <string name="ai_subs_from_english_instead">Namiesto toho z angličtiny · %1$s</string>
+    <string name="ai_subs_from_english_instead_rougher">Namiesto toho z angličtiny · %1$s · menej presne</string>
     <string name="ai_subs_add_key">Z angličtiny · pridajte kľúč AI v nastaveniach</string>
     <string name="ai_subs_translated">Preložené pomocou AI</string>
     <string name="ai_subs_translated_progress">Preložené pomocou AI · %1$d%%</string>
@@ -11,6 +13,7 @@
     <string name="ai_subs_consent_title">Preložiť titulky pomocou AI?</string>
     <string name="ai_subs_consent_body">Text anglických titulkov, názov a mená hercov sa odošlú službe %1$s pomocou vášho kľúča. Zvuk sa neodosiela, ani nič o vás. %1$s údaje spracúva podľa vlastných podmienok. Preklady AI môžu obsahovať chyby.</string>
     <string name="ai_subs_consent_body_gemini">Text anglických titulkov, názov a mená hercov sa odošlú službe Google Gemini pomocou vášho kľúča. Zvuk sa neodosiela, ani nič o vás. Google údaje spracúva podľa vlastných podmienok; pri bezplatnom kľúči ich môže použiť na zlepšovanie svojich produktov. Preklady AI môžu obsahovať chyby.</string>
+    <string name="ai_subs_consent_body_openrouter">Text anglických titulkov, názov a mená hercov sa pomocou vášho kľúča odošlú cez OpenRouter službe OpenAI alebo Google, podľa toho, čo Arc pre daný jazyk vyberie. Arc používa len poskytovateľov, ktorí dáta neukladajú. Zvuk sa neodosiela, ani nič o vás. Preklady AI môžu obsahovať chyby.</string>
     <string name="ai_subs_consent_rougher">Modely Groq prekladajú menej presne ako ostatné. Kľúč Gemini je zadarmo a dáva lepšie výsledky.</string>
     <string name="ai_subs_turn_on">Zapnúť</string>
     <string name="ai_subs_not_now">Teraz nie</string>
@@ -47,6 +50,7 @@
     <string name="ai_subs_second_failed">Tieto titulky sa nepodarilo načítať</string>
     <string name="ai_subs_stop_bad_key">Preklad AI zastavený: služba odmietla kľúč</string>
     <string name="ai_subs_stop_allowance">Preklad AI zastavený: bezplatný limit alebo kredit kľúča je vyčerpaný</string>
+    <string name="ai_subs_stop_openrouter_credit">Preklad AI pozastavený: kredit na OpenRouter dochádza. Pridajte kredit na openrouter.ai a preklad znova zapnite.</string>
     <string name="ai_subs_stop_daily_limit">Preklad AI pozastavený: tento profil dosiahol denný limit %1$s. Zmeníte ho v Nastavenia, Prehrávanie, Denný limit AI.</string>
     <string name="ai_subs_auto_notice">Preklad do jazyka: %1$s pomocou AI (%2$s)</string>
     <string name="ai_subs_stop_models">Preklad AI zastavený: služba odmietla modely</string>
@@ -54,12 +58,16 @@
     <string name="ai_subs_stop_failing">Preklad AI zastavený: služba stále vracala odpovede, ktoré Arc nemohol použiť</string>
     <string name="ai_subs_stop_busy">Preklad AI zastavený: služba je preťažená alebo nedostupná</string>
     <string name="ai_subs_keys_title">Kľúče AI</string>
-    <string name="ai_subs_keys_sub">Váš vlastný kľúč na preklad titulkov pomocou AI a pre Scout: Gemini, OpenAI, Claude alebo Groq. Pridáva sa z telefónu a v tomto televízore je uložený zašifrovane.</string>
+    <string name="ai_subs_keys_sub">Váš vlastný kľúč na preklad titulkov pomocou AI a pre Scout: OpenRouter, Gemini, OpenAI, Claude alebo Groq. Pridáva sa z telefónu a v tomto televízore je uložený zašifrovane.</string>
     <string name="ai_subs_quality_title">Kvalitnejšie preklady</string>
     <string name="ai_subs_quality_sub">OpenAI používa GPT-6.1 Terra a Claude zostáva pri Sonnet. Pomalšie a drahšie. Gemini a Groq sa to netýka.</string>
     <string name="ai_subs_limit_title">Denný limit AI</string>
-    <string name="ai_subs_limit_sub">Najvyššia cena prekladu AI na tomto profile za deň, vypočítaná z odoslaných riadkov. Dnes využité približne %1$s. Po dosiahnutí limitu sa preklad pozastaví.</string>
-    <string name="ai_subs_limit_search">Najvyššia cena prekladu AI na tomto profile za deň. Po dosiahnutí limitu sa preklad pozastaví.</string>
+    <string name="ai_subs_limit_sub">Najviac, koľko smie AI na tomto profile denne stáť, za preklad a Scout spolu. Dnes využité asi %1$s. AI sa na limite pozastaví.</string>
+    <string name="ai_subs_limit_search">Najviac, koľko smie AI na tomto profile denne stáť, za preklad a Scout spolu. AI sa na limite pozastaví.</string>
     <string name="ai_subs_limit_value">%1$s za deň</string>
     <string name="ai_subs_limit_none">Bez limitu</string>
+
+    <!-- Nuvio-test additions -->
+    <string name="ai_subs_auto_title">Prekladať automaticky</string>
+    <string name="ai_subs_auto_sub">Keď film nemá titulky vo vašom jazyku, preložia sa anglické hneď po spustení. Počíta sa do denného limitu.</string>
 </resources>

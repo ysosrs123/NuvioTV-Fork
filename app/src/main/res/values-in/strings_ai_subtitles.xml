@@ -4,6 +4,8 @@
     <string name="ai_subs_translate_into">Terjemahkan ke %1$s</string>
     <string name="ai_subs_from_service">Dari bahasa Inggris · %1$s</string>
     <string name="ai_subs_from_service_rougher">Dari bahasa Inggris · %1$s · kurang akurat</string>
+    <string name="ai_subs_from_english_instead">Dari bahasa Inggris sebagai gantinya · %1$s</string>
+    <string name="ai_subs_from_english_instead_rougher">Dari bahasa Inggris sebagai gantinya · %1$s · kurang akurat</string>
     <string name="ai_subs_add_key">Dari bahasa Inggris · tambahkan kunci AI di Pengaturan</string>
     <string name="ai_subs_translated">Diterjemahkan oleh AI</string>
     <string name="ai_subs_translated_progress">Diterjemahkan oleh AI · %1$d%%</string>
@@ -11,6 +13,7 @@
     <string name="ai_subs_consent_title">Terjemahkan subtitle dengan AI?</string>
     <string name="ai_subs_consent_body">Teks subtitle bahasa Inggris, judul, dan nama para pemerannya dikirim ke %1$s memakai kunci Anda. Tidak ada suara yang dikirim, dan tidak ada data tentang Anda. %1$s memprosesnya sesuai ketentuannya sendiri. Terjemahan AI bisa saja salah.</string>
     <string name="ai_subs_consent_body_gemini">Teks subtitle bahasa Inggris, judul, dan nama para pemerannya dikirim ke Google Gemini memakai kunci Anda. Tidak ada suara yang dikirim, dan tidak ada data tentang Anda. Google memprosesnya sesuai ketentuannya sendiri; pada kunci gratis, Google dapat memakainya untuk meningkatkan produknya. Terjemahan AI bisa saja salah.</string>
+    <string name="ai_subs_consent_body_openrouter">Teks subtitle bahasa Inggris, judul, dan nama para pemerannya dikirim lewat OpenRouter ke OpenAI atau Google, mana pun yang dipilih Arc untuk bahasa tersebut, memakai kunci Anda. Arc hanya memakai penyedia yang tidak menyimpan data. Tidak ada suara yang dikirim, dan tidak ada data tentang Anda. Terjemahan AI bisa saja salah.</string>
     <string name="ai_subs_consent_rougher">Model Groq menerjemahkan kurang akurat dibanding yang lain. Kunci Gemini gratis dan hasilnya lebih baik.</string>
     <string name="ai_subs_turn_on">Aktifkan</string>
     <string name="ai_subs_not_now">Nanti saja</string>
@@ -47,6 +50,7 @@
     <string name="ai_subs_second_failed">Subtitle itu tidak dapat dimuat</string>
     <string name="ai_subs_stop_bad_key">Terjemahan AI berhenti: layanan menolak kunci</string>
     <string name="ai_subs_stop_allowance">Terjemahan AI berhenti: kuota gratis atau kredit kunci sudah habis</string>
+    <string name="ai_subs_stop_openrouter_credit">Terjemahan AI dijeda: kredit OpenRouter hampir habis. Tambahkan kredit di openrouter.ai, lalu aktifkan terjemahan lagi.</string>
     <string name="ai_subs_stop_daily_limit">Terjemahan AI dijeda: profil ini mencapai batas hariannya sebesar %1$s. Ubah di Pengaturan, Pemutaran, Batas harian AI.</string>
     <string name="ai_subs_auto_notice">Menerjemahkan ke %1$s dengan AI (%2$s)</string>
     <string name="ai_subs_stop_models">Terjemahan AI berhenti: layanan menolak modelnya</string>
@@ -54,12 +58,16 @@
     <string name="ai_subs_stop_failing">Terjemahan AI berhenti: layanan terus memberi jawaban yang tidak dapat dipakai Arc</string>
     <string name="ai_subs_stop_busy">Terjemahan AI berhenti: layanan tetap sibuk atau tidak terjangkau</string>
     <string name="ai_subs_keys_title">Kunci AI</string>
-    <string name="ai_subs_keys_sub">Kunci Anda sendiri untuk terjemahan subtitle AI dan Scout: Gemini, OpenAI, Claude, atau Groq. Ditambahkan lewat ponsel dan disimpan terenkripsi di TV ini.</string>
+    <string name="ai_subs_keys_sub">Kunci Anda sendiri untuk terjemahan subtitle AI dan Scout: OpenRouter, Gemini, OpenAI, Claude, atau Groq. Ditambahkan lewat ponsel dan disimpan terenkripsi di TV ini.</string>
     <string name="ai_subs_quality_title">Terjemahan kualitas lebih tinggi</string>
     <string name="ai_subs_quality_sub">OpenAI memakai GPT-6.1 Terra dan Claude tetap di Sonnet. Lebih lambat dan lebih mahal. Gemini dan Groq tidak terpengaruh.</string>
     <string name="ai_subs_limit_title">Batas harian AI</string>
-    <string name="ai_subs_limit_sub">Biaya terjemahan AI maksimum di profil ini setiap hari, dihitung dari baris yang dikirim. Sekitar %1$s terpakai hari ini. Terjemahan dijeda saat mencapai batas.</string>
-    <string name="ai_subs_limit_search">Biaya terjemahan AI maksimum di profil ini setiap hari. Terjemahan dijeda saat mencapai batas.</string>
+    <string name="ai_subs_limit_sub">Biaya AI terbesar di profil ini setiap hari, untuk terjemahan dan Scout sekaligus. Sekitar %1$s terpakai hari ini. AI dijeda saat mencapai batas.</string>
+    <string name="ai_subs_limit_search">Biaya AI terbesar di profil ini setiap hari, untuk terjemahan dan Scout sekaligus. AI dijeda saat mencapai batas.</string>
     <string name="ai_subs_limit_value">%1$s per hari</string>
     <string name="ai_subs_limit_none">Tanpa batas</string>
+
+    <!-- Nuvio-test additions -->
+    <string name="ai_subs_auto_title">Terjemahkan otomatis</string>
+    <string name="ai_subs_auto_sub">Jika film tidak punya subtitle dalam bahasa Anda, subtitle bahasa Inggris diterjemahkan begitu film mulai. Dihitung dalam batas harian Anda.</string>
 </resources>

@@ -3,8 +3,8 @@
     <string name="player_error_startup_video_track_unreadable">Arc perskaitė šį failą, bet nerado jame vaizdo, kurį galėtų paleisti. Tokie būna vaizdo montavimui skirti failai, pvz., Apple ProRes. Pasirinkite kitą šio kūrinio kopiją.</string>
     <string name="player_error_card_silent_title">Šaltinis neatsakė</string>
     <string name="player_error_card_silent">Šio šaltinio serveris nesiuntė vaizdo %1$d s. Tai šaltinio problema, ne Arc. Pabandykite kitą šaltinį arba bandykite šį vėliau dar kartą.</string>
-    <string name="player_error_card_slow_title">Šis šaltinis labai lėtas</string>
-    <string name="player_error_card_slow">Arc per %2$d s gavo %1$s, apie %3$s. Kad šis filmas būtų rodomas be sustojimų, reikia apie %4$s. Tai šaltinio problema, ne Arc. Pabandykite kitą šaltinį.</string>
+    <string name="player_error_card_slow_title">Filmas atkeliauja per lėtai</string>
+    <string name="player_error_card_slow">Arc per %2$d s gavo %1$s, apie %3$s. Kad šis filmas būtų rodomas be sustojimų, reikia apie %4$s. Arc negali jo pagreitinti. Pabandykite kitą šaltinį arba mažesnę kopiją, pvz., 1080p.</string>
     <string name="player_error_card_fault_title">Šaltinio serveryje gedimas</string>
     <string name="player_error_card_fault">Šio šaltinio serveris atsakė klaida (%1$d). Tai šaltinio problema, ne Arc. Pabandykite kitą šaltinį arba bandykite šį vėliau dar kartą.</string>
     <string name="player_error_card_blocked_title">Šaltinis užblokavo šią nuorodą</string>
@@ -22,8 +22,12 @@
     <string name="player_error_card_not_video_title">Ši nuoroda nėra vaizdo įrašas</string>
     <string name="player_error_card_not_video">Serveris atsiuntė ne vaizdo įrašą, o dažnai tinklalapį arba archyvą. Tai šaltinio problema, ne Arc. Pabandykite kitą šaltinį.</string>
     <string name="player_error_card_box_title">Šis įrenginys negali paleisti šio failo</string>
-    <string name="player_error_card_box">Šis failas yra %1$s, o tai daugiau, nei gali paleisti šio įrenginio vaizdo lustas. Tai įrenginio problema, ne Arc. Pasirinkite kitą šio kūrinio kopiją, pvz., 4K arba 1080p.</string>
-    <string name="player_error_card_box_no_detail">Šio failo vaizdo formatas viršija šio įrenginio vaizdo lusto galimybes. Tai įrenginio problema, ne Arc. Pasirinkite kitą šio kūrinio kopiją, pvz., 4K arba 1080p.</string>
+    <string name="player_error_card_box">Šis failas yra %1$s, o tai daugiau, nei gali paleisti šio įrenginio vaizdo lustas. Tai įrenginio problema, ne Arc. Pasirinkite kitą šio kūrinio kopiją.</string>
+    <string name="player_error_card_box_no_detail">Šio failo vaizdo formatas viršija šio įrenginio vaizdo lusto galimybes. Tai įrenginio problema, ne Arc. Pasirinkite kitą šio kūrinio kopiją.</string>
+    <string name="player_error_card_box_large">Šis failas yra %1$s, o tai daugiau, nei gali paleisti šio įrenginio vaizdo lustas. Tai įrenginio problema, ne Arc. Pasirinkite šio kūrinio 1080p kopiją.</string>
+    <string name="player_error_card_box_rext">Šis failas naudoja HEVC Range Extensions, neįprastą formatą, kurio dauguma TV įrenginių vaizdo lustų negali paleisti. Tai įrenginio problema, ne Arc. Pasirinkite standartinę šio kūrinio kopiją (HEVC Main 10 arba H.264).</string>
+    <string name="player_error_card_box_rext_slow">Šis failas naudoja HEVC Range Extensions, neįprastą formatą, kurio dauguma TV įrenginių vaizdo lustų negali paleisti. Be to, šis įrenginys per lėtas paleisti jį programiškai. Tai įrenginio problema, ne Arc. Pasirinkite standartinę šio kūrinio kopiją (HEVC Main 10 arba H.264).</string>
+    <string name="player_error_card_box_hi10p">Šis failas naudoja 10-bit H.264, neįprastą formatą, kurio dauguma TV įrenginių vaizdo lustų negali paleisti. Tai įrenginio problema, ne Arc. Pasirinkite standartinę šio kūrinio kopiją (HEVC Main 10 arba 8 bitų H.264).</string>
     <string name="player_error_card_unreadable_title">Arc negali perskaityti šio failo vaizdo</string>
     <string name="player_error_facts_no_answer">nėra atsakymo</string>
     <string name="player_error_facts_no_connection">nėra ryšio</string>

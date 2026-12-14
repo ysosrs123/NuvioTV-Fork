@@ -4,6 +4,8 @@
     <string name="ai_subs_translate_into">%1$s diline çevir</string>
     <string name="ai_subs_from_service">İngilizceden · %1$s</string>
     <string name="ai_subs_from_service_rougher">İngilizceden · %1$s · daha kaba</string>
+    <string name="ai_subs_from_english_instead">Bunun yerine İngilizceden · %1$s</string>
+    <string name="ai_subs_from_english_instead_rougher">Bunun yerine İngilizceden · %1$s · daha kaba</string>
     <string name="ai_subs_add_key">İngilizceden · Ayarlar\'dan bir YZ anahtarı ekleyin</string>
     <string name="ai_subs_translated">YZ ile çevrildi</string>
     <string name="ai_subs_translated_progress">YZ ile çevrildi · %1$d%%</string>
@@ -11,6 +13,7 @@
     <string name="ai_subs_consent_title">Altyazılar YZ ile çevrilsin mi?</string>
     <string name="ai_subs_consent_body">İngilizce altyazının metni, yapımın adı ve oyuncu adları anahtarınızla %1$s hizmetine gönderilir. Ses gönderilmez, sizinle ilgili hiçbir şey de gönderilmez. %1$s bunu kendi koşullarına göre işler. YZ çevirileri yanlış olabilir.</string>
     <string name="ai_subs_consent_body_gemini">İngilizce altyazının metni, yapımın adı ve oyuncu adları anahtarınızla Google Gemini\'ye gönderilir. Ses gönderilmez, sizinle ilgili hiçbir şey de gönderilmez. Google bunu kendi koşullarına göre işler; ücretsiz anahtarda ürünlerini geliştirmek için kullanabilir. YZ çevirileri yanlış olabilir.</string>
+    <string name="ai_subs_consent_body_openrouter">İngilizce altyazının metni, yapımın adı ve oyuncu adları anahtarınızla OpenRouter üzerinden OpenAI veya Google hizmetlerinden birine gönderilir; hangisi olacağını Arc dile göre seçer. Arc yalnızca veri saklamayan sağlayıcıları kullanır. Ses gönderilmez, sizinle ilgili hiçbir şey de gönderilmez. YZ çevirileri yanlış olabilir.</string>
     <string name="ai_subs_consent_rougher">Groq modelleri diğerlerinden daha az doğru çevirir. Gemini anahtarı ücretsizdir ve daha iyi sonuç verir.</string>
     <string name="ai_subs_turn_on">Aç</string>
     <string name="ai_subs_not_now">Şimdi değil</string>
@@ -47,6 +50,7 @@
     <string name="ai_subs_second_failed">Bu altyazı yüklenemedi</string>
     <string name="ai_subs_stop_bad_key">YZ çevirisi durdu: hizmet anahtarı reddetti</string>
     <string name="ai_subs_stop_allowance">YZ çevirisi durdu: anahtarın ücretsiz hakkı veya kredisi bitti</string>
+    <string name="ai_subs_stop_openrouter_credit">YZ çevirisi duraklatıldı: OpenRouter kredisi azaldı. openrouter.ai adresinden kredi ekleyin, sonra çeviriyi yeniden açın.</string>
     <string name="ai_subs_stop_daily_limit">YZ çevirisi duraklatıldı: bu profil %1$s günlük sınırına ulaştı. Ayarlar, Oynatma, YZ günlük sınırı bölümünden değiştirin.</string>
     <string name="ai_subs_auto_notice">YZ ile %1$s diline çevriliyor (%2$s)</string>
     <string name="ai_subs_stop_models">YZ çevirisi durdu: hizmet modellerini reddetti</string>
@@ -54,12 +58,16 @@
     <string name="ai_subs_stop_failing">YZ çevirisi durdu: hizmet, Arc\'ın kullanamadığı yanıtlar vermeye devam etti</string>
     <string name="ai_subs_stop_busy">YZ çevirisi durdu: hizmet meşgul kaldı veya ulaşılamadı</string>
     <string name="ai_subs_keys_title">YZ anahtarları</string>
-    <string name="ai_subs_keys_sub">YZ altyazı çevirisi ve Scout için kendi anahtarınız: Gemini, OpenAI, Claude veya Groq. Telefonunuzla eklenir ve bu TV\'de şifrelenmiş olarak saklanır.</string>
+    <string name="ai_subs_keys_sub">YZ altyazı çevirisi ve Scout için kendi anahtarınız: OpenRouter, Gemini, OpenAI, Claude veya Groq. Telefonunuzla eklenir ve bu TV\'de şifrelenmiş olarak saklanır.</string>
     <string name="ai_subs_quality_title">Daha kaliteli çeviriler</string>
     <string name="ai_subs_quality_sub">OpenAI GPT-6.1 Terra kullanır, Claude ise Sonnet\'te kalır. Daha yavaş ve daha pahalıdır. Gemini ve Groq etkilenmez.</string>
     <string name="ai_subs_limit_title">YZ günlük sınırı</string>
-    <string name="ai_subs_limit_sub">YZ çevirisinin bu profilde her gün en fazla ne kadar tutabileceği, gönderilen satırlardan hesaplanır. Bugün yaklaşık %1$s kullanıldı. Çeviri sınırda duraklar.</string>
-    <string name="ai_subs_limit_search">YZ çevirisinin bu profilde her gün en fazla ne kadar tutabileceği. Çeviri sınırda duraklar.</string>
+    <string name="ai_subs_limit_sub">Bu profilde YZ\'nin günde en fazla maliyeti, çeviri ve Scout birlikte. Bugün yaklaşık %1$s kullanıldı. YZ sınırda duraklar.</string>
+    <string name="ai_subs_limit_search">Bu profilde YZ\'nin günde en fazla maliyeti, çeviri ve Scout birlikte. YZ sınırda duraklar.</string>
     <string name="ai_subs_limit_value">Günde %1$s</string>
     <string name="ai_subs_limit_none">Sınır yok</string>
+
+    <!-- Nuvio-test additions -->
+    <string name="ai_subs_auto_title">Otomatik çevir</string>
+    <string name="ai_subs_auto_sub">Bir filmde dilinizde altyazı yoksa İngilizce altyazı film başlar başlamaz çevrilir. Günlük sınırınıza dahildir.</string>
 </resources>

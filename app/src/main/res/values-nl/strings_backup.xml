@@ -16,7 +16,6 @@
     <string name="backup_restore_phone_sub">Stuur een back-upbestand vanaf een telefoon op hetzelfde Wi-Fi-netwerk</string>
     <string name="backup_newest">Nieuwste: %1$s</string>
     <string name="backup_working">Back-up maken…</string>
-    <string name="backup_restoring">Herstellen…</string>
     <string name="backup_saved_title">Back-up opgeslagen</string>
     <string name="backup_saved_where">%1$s in Downloads</string>
     <string name="backup_part_profiles">Profielen</string>

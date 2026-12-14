@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_check_slow_title">影片传输太慢</string>
+    <string name="player_check_slow">当前传输速度约为 %1$s，而这部影片需要约 %2$s 才能不中断地播放。Arc 无法让它传输得更快。请尝试其他来源，或选择更小的版本，例如 1080p。</string>
+    <string name="player_check_slow_everywhere_title">所有来源的传输都太慢</string>
+    <string name="player_check_slow_everywhere">最近 %1$d 个来源分别来自不同的服务器，速度都在 %2$s 或以下，而这部影片需要约 %3$s。当每个服务器都这么慢时，瓶颈通常在网络连接或 Wi-Fi，而不是 Arc。请选择更小的版本，例如 1080p 或 WEB。</string>
+    <string name="player_check_torrent_dead_title">没有人在发送这个种子</string>
+    <string name="player_check_torrent_dead">在 %1$d 秒内，没有人发送这个种子的任何数据。问题出在种子，而不是 Arc。请尝试做种更多的来源，或 Debrid 来源。</string>
+    <string name="player_error_card_bandwidth">此来源的服务器表示其带宽暂时已用完（错误 %1$d）。问题出在来源端，而不是 Arc。请尝试其他来源，或稍后再试此来源。</string>
+    <string name="player_error_card_limit_wait">此服务要求 Arc 等待 %1$s 后再重试。问题出在服务端，而不是 Arc。请选择其他服务器的来源，或稍后再试此来源。</string>
+    <string name="player_error_card_empty_playlist_title">来源发送了空的播放列表</string>
+    <string name="player_error_card_empty_playlist">此来源的服务器返回了空的播放列表，因此没有可播放的内容。问题出在来源端，而不是 Arc。请尝试其他来源，或稍后再试此来源。</string>
+    <string name="player_error_card_box_software">这台设备没有用于 %1$s 的视频芯片，因此画面必须用软件解码，而这台设备的速度不够。问题出在设备，而不是 Arc。请选择其他格式的版本，例如 H.264。</string>
+    <string name="player_error_card_storage_title">这台设备的存储空间已满</string>
+    <string name="report_check_blocked_hint_here">Arc 无法修复这个问题，所以无需报告。</string>
+</resources>

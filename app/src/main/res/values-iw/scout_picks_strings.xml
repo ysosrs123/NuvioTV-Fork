@@ -10,6 +10,7 @@
     <string name="scout_picks_row_genre">עוד %1$s</string>
     <string name="scout_picks_row_new">חדש בשבילך</string>
     <string name="scout_picks_row_trending">טרנדי בשבילך</string>
+    <string name="scout_picks_row_language">פופולרי עכשיו: %1$s</string>
     <string name="scout_picks_quick_title">בחרו חמישה שאתם אוהבים</string>
     <string name="scout_picks_quick_sub">כך Scout מתחיל עם יתרון. אפשר לשנות אותם בכל זמן בטעם שלך.</string>
     <string name="scout_picks_quick_row_sub">דרך מהירה ללמד את Scout מה אתם אוהבים</string>

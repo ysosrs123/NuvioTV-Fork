@@ -10,6 +10,7 @@
     <string name="scout_picks_row_genre">Още %1$s</string>
     <string name="scout_picks_row_new">Ново за вас</string>
     <string name="scout_picks_row_trending">Популярно за вас</string>
+    <string name="scout_picks_row_language">Популярно сега: %1$s</string>
     <string name="scout_picks_quick_title">Изберете пет любими</string>
     <string name="scout_picks_quick_sub">Така Scout започва с предимство. Променете ги по всяко време от Вашият вкус.</string>
     <string name="scout_picks_quick_row_sub">Бърз начин да покажете на Scout какво харесвате</string>

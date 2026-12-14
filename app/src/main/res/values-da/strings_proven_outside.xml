@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_check_slow_title">Filmen kommer for langsomt ind</string>
+    <string name="player_check_slow">Den kommer ind med omkring %1$s, og denne film skal bruge omkring %2$s for at spille uden stop. Arc kan ikke få den til at komme hurtigere. Prøv en anden kilde eller en mindre kopi, f.eks. 1080p.</string>
+    <string name="player_check_slow_everywhere_title">Alle kilder kommer for langsomt ind</string>
+    <string name="player_check_slow_everywhere">De seneste %1$d kilder, hver fra en anden server, kom alle ind med %2$s eller mindre, og denne film skal bruge omkring %3$s. Når alle servere er så langsomme, ligger grænsen som regel i internetforbindelsen eller wi-fi, ikke i Arc. Vælg en mindre kopi, f.eks. 1080p eller WEB.</string>
+    <string name="player_check_torrent_dead_title">Ingen sender denne torrent</string>
+    <string name="player_check_torrent_dead">I %1$d sekunder sendte ingen noget af denne torrent. Det skyldes torrenten, ikke Arc. Prøv en kilde med flere seeds eller en Debrid-kilde.</string>
+    <string name="player_error_card_bandwidth">Serveren for denne kilde siger, at dens båndbredde er brugt op for nu (fejl %1$d). Det skyldes kilden, ikke Arc. Prøv en anden kilde, eller prøv denne igen senere.</string>
+    <string name="player_error_card_limit_wait">Denne tjeneste beder Arc om at vente %1$s, før den prøver igen. Det skyldes tjenesten, ikke Arc. Vælg en kilde fra en anden server, eller prøv denne senere.</string>
+    <string name="player_error_card_empty_playlist_title">Kilden sendte en tom playliste</string>
+    <string name="player_error_card_empty_playlist">Serveren for denne kilde svarede med en tom playliste, så der er intet at afspille. Det skyldes kilden, ikke Arc. Prøv en anden kilde, eller prøv denne igen senere.</string>
+    <string name="player_error_card_box_software">Denne boks har ingen videochip til %1$s, så billedet skal afkodes i software, og denne boks er for langsom til det. Det skyldes boksen, ikke Arc. Vælg en anden kopi i et andet format, f.eks. H.264.</string>
+    <string name="player_error_card_storage_title">Lageret på denne boks er fuldt</string>
+    <string name="report_check_blocked_hint_here">Arc kan ikke rette det, så der er ingen grund til at rapportere det.</string>
+</resources>

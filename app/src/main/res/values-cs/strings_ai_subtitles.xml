@@ -4,6 +4,8 @@
     <string name="ai_subs_translate_into">Přeložit do jazyka: %1$s</string>
     <string name="ai_subs_from_service">Z angličtiny · %1$s</string>
     <string name="ai_subs_from_service_rougher">Z angličtiny · %1$s · méně přesně</string>
+    <string name="ai_subs_from_english_instead">Místo toho z angličtiny · %1$s</string>
+    <string name="ai_subs_from_english_instead_rougher">Místo toho z angličtiny · %1$s · méně přesně</string>
     <string name="ai_subs_add_key">Z angličtiny · přidejte klíč AI v nastavení</string>
     <string name="ai_subs_translated">Přeloženo pomocí AI</string>
     <string name="ai_subs_translated_progress">Přeloženo pomocí AI · %1$d%%</string>
@@ -11,6 +13,7 @@
     <string name="ai_subs_consent_title">Přeložit titulky pomocí AI?</string>
     <string name="ai_subs_consent_body">Text anglických titulků, název a jména herců se odešlou službě %1$s pomocí vašeho klíče. Zvuk se neodesílá, ani nic o vás. %1$s data zpracovává podle vlastních podmínek. Překlady AI mohou obsahovat chyby.</string>
     <string name="ai_subs_consent_body_gemini">Text anglických titulků, název a jména herců se odešlou službě Google Gemini pomocí vašeho klíče. Zvuk se neodesílá, ani nic o vás. Google data zpracovává podle vlastních podmínek; u bezplatného klíče je může použít ke zlepšování svých produktů. Překlady AI mohou obsahovat chyby.</string>
+    <string name="ai_subs_consent_body_openrouter">Text anglických titulků, název a jména herců se pomocí vašeho klíče odešlou přes OpenRouter službě OpenAI nebo Google, podle toho, co Arc pro daný jazyk vybere. Arc používá jen poskytovatele, kteří data neukládají. Zvuk se neodesílá, ani nic o vás. Překlady AI mohou obsahovat chyby.</string>
     <string name="ai_subs_consent_rougher">Modely Groq překládají méně přesně než ostatní. Klíč Gemini je zdarma a dává lepší výsledky.</string>
     <string name="ai_subs_turn_on">Zapnout</string>
     <string name="ai_subs_not_now">Teď ne</string>
@@ -47,6 +50,7 @@
     <string name="ai_subs_second_failed">Tyto titulky se nepodařilo načíst</string>
     <string name="ai_subs_stop_bad_key">Překlad AI zastaven: služba odmítla klíč</string>
     <string name="ai_subs_stop_allowance">Překlad AI zastaven: bezplatný limit nebo kredit klíče je vyčerpán</string>
+    <string name="ai_subs_stop_openrouter_credit">Překlad AI pozastaven: kredit na OpenRouter dochází. Přidejte kredit na openrouter.ai a překlad znovu zapněte.</string>
     <string name="ai_subs_stop_daily_limit">Překlad AI pozastaven: tento profil dosáhl denního limitu %1$s. Změníte ho v Nastavení, Přehrávání, Denní limit AI.</string>
     <string name="ai_subs_auto_notice">Překlad do jazyka: %1$s pomocí AI (%2$s)</string>
     <string name="ai_subs_stop_models">Překlad AI zastaven: služba odmítla modely</string>
@@ -54,12 +58,16 @@
     <string name="ai_subs_stop_failing">Překlad AI zastaven: služba stále vracela odpovědi, které Arc nemohl použít</string>
     <string name="ai_subs_stop_busy">Překlad AI zastaven: služba je přetížená nebo nedostupná</string>
     <string name="ai_subs_keys_title">Klíče AI</string>
-    <string name="ai_subs_keys_sub">Váš vlastní klíč pro překlad titulků pomocí AI a pro Scout: Gemini, OpenAI, Claude nebo Groq. Přidává se z telefonu a v této televizi je uložen zašifrovaně.</string>
+    <string name="ai_subs_keys_sub">Váš vlastní klíč pro překlad titulků pomocí AI a pro Scout: OpenRouter, Gemini, OpenAI, Claude nebo Groq. Přidává se z telefonu a v této televizi je uložen zašifrovaně.</string>
     <string name="ai_subs_quality_title">Kvalitnější překlady</string>
     <string name="ai_subs_quality_sub">OpenAI používá GPT-6.1 Terra a Claude zůstává u Sonnet. Pomalejší a dražší. Gemini a Groq se to netýká.</string>
     <string name="ai_subs_limit_title">Denní limit AI</string>
-    <string name="ai_subs_limit_sub">Nejvyšší cena překladu AI na tomto profilu za den, spočítaná z odeslaných řádků. Dnes využito asi %1$s. Po dosažení limitu se překlad pozastaví.</string>
-    <string name="ai_subs_limit_search">Nejvyšší cena překladu AI na tomto profilu za den. Po dosažení limitu se překlad pozastaví.</string>
+    <string name="ai_subs_limit_sub">Nejvíc, kolik smí AI na tomto profilu denně stát, pro překlad a Scout dohromady. Dnes využito asi %1$s. AI se na limitu pozastaví.</string>
+    <string name="ai_subs_limit_search">Nejvíc, kolik smí AI na tomto profilu denně stát, pro překlad a Scout dohromady. AI se na limitu pozastaví.</string>
     <string name="ai_subs_limit_value">%1$s za den</string>
     <string name="ai_subs_limit_none">Bez limitu</string>
+
+    <!-- Nuvio-test additions -->
+    <string name="ai_subs_auto_title">Překládat automaticky</string>
+    <string name="ai_subs_auto_sub">Když film nemá titulky ve vašem jazyce, přeloží se anglické hned po spuštění. Počítá se do denního limitu.</string>
 </resources>

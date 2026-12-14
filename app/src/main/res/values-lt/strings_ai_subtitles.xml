@@ -4,6 +4,8 @@
     <string name="ai_subs_translate_into">Versti į: %1$s</string>
     <string name="ai_subs_from_service">Iš anglų · %1$s</string>
     <string name="ai_subs_from_service_rougher">Iš anglų · %1$s · grubiau</string>
+    <string name="ai_subs_from_english_instead">Vietoj to iš anglų · %1$s</string>
+    <string name="ai_subs_from_english_instead_rougher">Vietoj to iš anglų · %1$s · grubiau</string>
     <string name="ai_subs_add_key">Iš anglų · pridėkite DI raktą nustatymuose</string>
     <string name="ai_subs_translated">Išvertė DI</string>
     <string name="ai_subs_translated_progress">Išvertė DI · %1$d%%</string>
@@ -11,6 +13,7 @@
     <string name="ai_subs_consent_title">Versti subtitrus naudojant DI?</string>
     <string name="ai_subs_consent_body">Angliškų subtitrų tekstas, pavadinimas ir aktorių vardai su jūsų raktu siunčiami į %1$s. Garsas nesiunčiamas, kaip ir jokia informacija apie jus. %1$s tvarko tai pagal savo sąlygas. DI vertimai gali būti netikslūs.</string>
     <string name="ai_subs_consent_body_gemini">Angliškų subtitrų tekstas, pavadinimas ir aktorių vardai su jūsų raktu siunčiami į Google Gemini. Garsas nesiunčiamas, kaip ir jokia informacija apie jus. Google tvarko tai pagal savo sąlygas; naudojant nemokamą raktą jis gali tai naudoti savo produktams tobulinti. DI vertimai gali būti netikslūs.</string>
+    <string name="ai_subs_consent_body_openrouter">Angliškų subtitrų tekstas, pavadinimas ir aktorių vardai su jūsų raktu per OpenRouter siunčiami į OpenAI arba Google, priklausomai nuo to, ką Arc parenka kalbai. Arc naudoja tik teikėjus, kurie nesaugo duomenų. Garsas nesiunčiamas, kaip ir jokia informacija apie jus. DI vertimai gali būti netikslūs.</string>
     <string name="ai_subs_consent_rougher">Groq modeliai verčia mažiau tiksliai nei kiti. Gemini raktas yra nemokamas ir duoda geresnių rezultatų.</string>
     <string name="ai_subs_turn_on">Įjungti</string>
     <string name="ai_subs_not_now">Ne dabar</string>
@@ -47,6 +50,7 @@
     <string name="ai_subs_second_failed">Nepavyko įkelti tų subtitrų</string>
     <string name="ai_subs_stop_bad_key">DI vertimas sustabdytas: paslauga atmetė raktą</string>
     <string name="ai_subs_stop_allowance">DI vertimas sustabdytas: rakto nemokama kvota arba kreditas išnaudotas</string>
+    <string name="ai_subs_stop_openrouter_credit">DI vertimas pristabdytas: OpenRouter kredito liko mažai. Papildykite kreditą openrouter.ai ir vėl įjunkite vertimą.</string>
     <string name="ai_subs_stop_daily_limit">DI vertimas pristabdytas: šis profilis pasiekė dienos limitą %1$s. Pakeiskite jį: Nustatymai, Atkūrimas, DI dienos limitas.</string>
     <string name="ai_subs_auto_notice">Verčiama į: %1$s naudojant DI (%2$s)</string>
     <string name="ai_subs_stop_models">DI vertimas sustabdytas: paslauga atmetė savo modelius</string>
@@ -54,12 +58,16 @@
     <string name="ai_subs_stop_failing">DI vertimas sustabdytas: paslauga nuolat grąžino atsakymus, kurių Arc negalėjo naudoti</string>
     <string name="ai_subs_stop_busy">DI vertimas sustabdytas: paslauga buvo užimta arba nepasiekiama</string>
     <string name="ai_subs_keys_title">DI raktai</string>
-    <string name="ai_subs_keys_sub">Jūsų pačių raktas DI subtitrų vertimui ir Scout: Gemini, OpenAI, Claude arba Groq. Pridedamas telefonu ir šifruotas saugomas šiame televizoriuje.</string>
+    <string name="ai_subs_keys_sub">Jūsų pačių raktas DI subtitrų vertimui ir Scout: OpenRouter, Gemini, OpenAI, Claude arba Groq. Pridedamas telefonu ir šifruotas saugomas šiame televizoriuje.</string>
     <string name="ai_subs_quality_title">Aukštesnės kokybės vertimai</string>
     <string name="ai_subs_quality_sub">OpenAI naudoja GPT-6.1 Terra, o Claude lieka prie Sonnet. Lėčiau ir brangiau. Gemini ir Groq tai neliečia.</string>
     <string name="ai_subs_limit_title">DI dienos limitas</string>
-    <string name="ai_subs_limit_sub">Daugiausia, kiek DI vertimas gali kainuoti šiame profilyje per dieną, apskaičiuota pagal išsiųstas eilutes. Šiandien panaudota apie %1$s. Pasiekus limitą vertimas pristabdomas.</string>
-    <string name="ai_subs_limit_search">Daugiausia, kiek DI vertimas gali kainuoti šiame profilyje per dieną. Pasiekus limitą vertimas pristabdomas.</string>
+    <string name="ai_subs_limit_sub">Daugiausia, kiek DI gali kainuoti šiame profilyje per dieną, vertimui ir Scout kartu. Šiandien išleista apie %1$s. Pasiekus limitą DI pristabdomas.</string>
+    <string name="ai_subs_limit_search">Daugiausia, kiek DI gali kainuoti šiame profilyje per dieną, vertimui ir Scout kartu. Pasiekus limitą DI pristabdomas.</string>
     <string name="ai_subs_limit_value">%1$s per dieną</string>
     <string name="ai_subs_limit_none">Be limito</string>
+
+    <!-- Nuvio-test additions -->
+    <string name="ai_subs_auto_title">Versti automatiškai</string>
+    <string name="ai_subs_auto_sub">Kai filmas neturi subtitrų jūsų kalba, anglų kalbos subtitrai išverčiami iškart, kai jis prasideda. Įskaičiuojama į dienos limitą.</string>
 </resources>

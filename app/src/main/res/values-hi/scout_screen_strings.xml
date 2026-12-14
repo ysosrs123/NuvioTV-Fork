@@ -3,8 +3,6 @@
     <string name="scout_mood_question">आप क्या देखना चाहेंगे?</string>
     <string name="scout_your_taste">आपकी पसंद</string>
     <string name="scout_your_taste_sub">देखें कि Scout ने क्या सीखा, और उसे बदलें</string>
-    <string name="scout_q_watching">क्या देखना है</string>
-    <string name="scout_q_mood">मूड</string>
     <string name="scout_q_who">कौन देख रहा है</string>
     <string name="scout_watch_anything">कुछ भी</string>
     <string name="scout_watch_movie">फ़िल्म</string>
@@ -18,17 +16,11 @@
     <string name="scout_time_under_90">90 मिनट से कम</string>
     <string name="scout_complete_series">पूरी हो चुकी सीरीज़</string>
     <string name="scout_family_night">पारिवारिक शाम</string>
-    <string name="scout_family_note">PG तक, हॉरर नहीं</string>
-    <string name="scout_show_picks">सुझाव दिखाएं</string>
     <string name="scout_more_filters">और फ़िल्टर</string>
-    <string name="scout_ask_words">अपने शब्दों में पूछें</string>
-    <string name="scout_tune_it">ट्यून करें</string>
     <string name="scout_tune_more">तीन और</string>
     <string name="scout_tune_lighter">हल्का</string>
     <string name="scout_tune_newer">नया</string>
     <string name="scout_tune_older">पुराना</string>
-    <string name="scout_start_over">फिर से शुरू करें</string>
-    <string name="scout_picked_here">आप जो देखते हैं उसके आधार पर इस डिवाइस पर चुना गया</string>
     <string name="scout_nothing_fits">इन सब से कुछ मेल नहीं खाता</string>
     <string name="scout_nothing_fits_sub">कोई फ़िल्टर बंद करके देखें या कोई जवाब बदलें।</string>
     <string name="scout_why_feel_good">गर्मजोशी भरा और देखने में आसान।</string>
@@ -40,7 +32,6 @@
     <string name="scout_why_tears">रुमाल तैयार रखें।</string>
     <string name="scout_why_slow">धीमी गति, पर देखने लायक।</string>
     <string name="scout_why_weird">अच्छे तरीके से अलग।</string>
-    <string name="scout_why_family">सबके लिए।</string>
     <string name="scout_why_finished">पूरी हो चुकी, इंतज़ार नहीं।</string>
     <string name="scout_why_gem">कम लोगों ने देखा है, और रेटिंग अच्छी है।</string>
     <string name="scout_why_well_rated">आपके लिए नया, और रेटिंग अच्छी है।</string>
@@ -58,8 +49,6 @@
     <string name="scout_taste_genres">शैलियां</string>
     <string name="scout_taste_decades">दशक</string>
     <string name="scout_taste_from">कहां से</string>
-    <string name="scout_taste_built_all">आपके %1$d देखे गए टाइटल और %2$d थंब्स पर आधारित। इसी डिवाइस पर रहता है।</string>
-    <string name="scout_taste_built_latest">%2$d में से आपके पिछले %1$d देखे गए टाइटल और %3$d थंब्स पर आधारित। इसी डिवाइस पर रहता है।</string>
     <string name="scout_taste_thumbs">आपके थंब्स (%1$d)</string>
     <string name="scout_taste_start_fresh">नए सिरे से शुरू करें</string>
     <string name="scout_taste_working">%2$d में से %1$d टाइटल खोजे जा रहे हैं</string>
@@ -84,7 +73,6 @@
     <string name="scout_region_latin_america">लैटिन अमेरिका</string>
     <string name="scout_region_australia_nz">ऑस्ट्रेलिया और NZ</string>
     <string name="scout_q_how_long">कितनी देर</string>
-    <string name="scout_q_topic">विषय</string>
     <string name="scout_slice_action">एक्शन से भरपूर</string>
     <string name="scout_slice_scary">डरावना</string>
     <string name="scout_slice_romantic">रोमांटिक</string>
@@ -156,7 +144,6 @@
     <string name="scout_taste_stat_no">आपके लिए नहीं</string>
     <string name="scout_taste_directors">निर्देशक और निर्माता</string>
     <string name="scout_taste_actors">अभिनेता</string>
-    <string name="scout_taste_shaping">आपके सुझाव तय करने वाले टाइटल</string>
     <string name="scout_taste_learn">Scout को सीखने में मदद करें</string>
     <string name="scout_taste_seen">क्या आपने %1$s देखा है?</string>
     <string name="scout_taste_learn_sub">कभी-कभी किसी टाइटल को रेट करें, और आपके सुझाव जल्दी बेहतर होंगे।</string>

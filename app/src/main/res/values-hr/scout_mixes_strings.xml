@@ -37,7 +37,6 @@
     <string name="scout_mixes_keep_playing">Nastavi reprodukciju</string>
     <string name="scout_mixes_pick_sources">Biraj izvore umjesto mene</string>
     <string name="scout_mixes_edit">Uredi miks</string>
-    <string name="scout_mixes_in_this_mix">U ovom miksu</string>
     <string name="scout_mixes_next_in">Sljedeće u miksu %1$s</string>
     <plurals name="scout_mixes_starts_in">
         <item quantity="one">Počinje za %1$d sekundu</item>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_check_slow_title">Le film arrive trop lentement</string>
+    <string name="player_check_slow">Il arrive à environ %1$s, et ce film a besoin d\'environ %2$s pour être lu sans s\'arrêter. Arc ne peut pas le faire arriver plus vite. Essayez une autre source, ou une copie plus légère comme du 1080p.</string>
+    <string name="player_check_slow_everywhere_title">Toutes les sources arrivent trop lentement</string>
+    <string name="player_check_slow_everywhere">Les %1$d dernières sources, chacune d\'un serveur différent, sont toutes arrivées à %2$s ou moins, et ce film a besoin d\'environ %3$s. Quand tous les serveurs sont aussi lents, la limite vient en général de la connexion internet ou du Wi-Fi, pas d\'Arc. Choisissez une copie plus légère, comme du 1080p ou du WEB.</string>
+    <string name="player_check_torrent_dead_title">Personne n\'envoie ce torrent</string>
+    <string name="player_check_torrent_dead">Pendant %1$d secondes, personne n\'a envoyé la moindre partie de ce torrent. Cela vient du torrent, pas d\'Arc. Essayez une source avec plus de seeds, ou une source Debrid.</string>
+    <string name="player_error_card_bandwidth">Le serveur de cette source indique avoir épuisé sa bande passante pour le moment (erreur %1$d). Cela vient de la source, pas d\'Arc. Essayez une autre source, ou réessayez celle-ci plus tard.</string>
+    <string name="player_error_card_limit_wait">Ce service demande à Arc d\'attendre %1$s avant de réessayer. Cela vient du service, pas d\'Arc. Choisissez une source sur un autre serveur, ou réessayez celle-ci plus tard.</string>
+    <string name="player_error_card_empty_playlist_title">La source a envoyé une playlist vide</string>
+    <string name="player_error_card_empty_playlist">Le serveur de cette source a répondu avec une playlist vide, il n\'y a donc rien à lire. Cela vient de la source, pas d\'Arc. Essayez une autre source, ou réessayez celle-ci plus tard.</string>
+    <string name="player_error_card_box_software">Ce boîtier n\'a pas de puce vidéo pour le %1$s, l\'image doit donc être décodée par logiciel, et ce boîtier est trop lent pour cela. Cela vient du boîtier, pas d\'Arc. Choisissez une autre copie dans un autre format, comme le H.264.</string>
+    <string name="player_error_card_storage_title">Le stockage de ce boîtier est plein</string>
+    <string name="report_check_blocked_hint_here">Arc ne peut rien y faire, inutile donc de le signaler.</string>
+</resources>

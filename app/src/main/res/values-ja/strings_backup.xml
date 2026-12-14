@@ -16,7 +16,6 @@
     <string name="backup_restore_phone_sub">同じWi-Fiにつながったスマートフォンからバックアップファイルを送ります</string>
     <string name="backup_newest">最新: %1$s</string>
     <string name="backup_working">バックアップ中…</string>
-    <string name="backup_restoring">復元中…</string>
     <string name="backup_saved_title">バックアップを保存しました</string>
     <string name="backup_saved_where">ダウンロード内の%1$s</string>
     <string name="backup_part_profiles">プロフィール</string>

@@ -3,8 +3,6 @@
     <string name="scout_mood_question">Na co máte chuť?</string>
     <string name="scout_your_taste">Váš vkus</string>
     <string name="scout_your_taste_sub">Podívejte se, co se Scout naučil, a upravte to</string>
-    <string name="scout_q_watching">Co sledovat</string>
-    <string name="scout_q_mood">Nálada</string>
     <string name="scout_q_who">Kdo se dívá</string>
     <string name="scout_watch_anything">Cokoli</string>
     <string name="scout_watch_movie">Film</string>
@@ -18,17 +16,11 @@
     <string name="scout_time_under_90">Do 90 min</string>
     <string name="scout_complete_series">Ukončené seriály</string>
     <string name="scout_family_night">Rodinný večer</string>
-    <string name="scout_family_note">Do PG, bez hororu</string>
-    <string name="scout_show_picks">Zobrazit tipy</string>
     <string name="scout_more_filters">Další filtry</string>
-    <string name="scout_ask_words">Zeptejte se vlastními slovy</string>
-    <string name="scout_tune_it">Upravit</string>
     <string name="scout_tune_more">Další tři</string>
     <string name="scout_tune_lighter">Odlehčenější</string>
     <string name="scout_tune_newer">Novější</string>
     <string name="scout_tune_older">Starší</string>
-    <string name="scout_start_over">Od začátku</string>
-    <string name="scout_picked_here">Vybráno na tomto zařízení podle toho, co sledujete</string>
     <string name="scout_nothing_fits">Tomu všemu nic neodpovídá</string>
     <string name="scout_nothing_fits_sub">Zkuste vypnout některý filtr nebo změnit odpověď.</string>
     <string name="scout_why_feel_good">Vřelé a snadno sledovatelné.</string>
@@ -40,7 +32,6 @@
     <string name="scout_why_tears">Připravte si kapesníky.</string>
     <string name="scout_why_slow">Pomalé, ale stojí to za to.</string>
     <string name="scout_why_weird">Neobvyklé v dobrém slova smyslu.</string>
-    <string name="scout_why_family">Pro každého.</string>
     <string name="scout_why_finished">Ukončeno, takže žádné čekání.</string>
     <string name="scout_why_gem">Málokdo viděl, dobré hodnocení.</string>
     <string name="scout_why_well_rated">Pro vás nové, dobré hodnocení.</string>
@@ -62,8 +53,6 @@
     <string name="scout_taste_genres">Žánry</string>
     <string name="scout_taste_decades">Desetiletí</string>
     <string name="scout_taste_from">Odkud</string>
-    <string name="scout_taste_built_all">Podle zhlédnutých titulů (%1$d) a palců (%2$d). Uloženo v tomto zařízení.</string>
-    <string name="scout_taste_built_latest">Podle posledních %1$d z %2$d zhlédnutých titulů a palců (%3$d). Uloženo v tomto zařízení.</string>
     <string name="scout_taste_thumbs">Vaše palce (%1$d)</string>
     <string name="scout_taste_start_fresh">Začít znovu</string>
     <string name="scout_taste_working">Vyhledávání titulu %1$d z %2$d</string>
@@ -90,7 +79,6 @@
     <string name="scout_region_latin_america">Latinská Amerika</string>
     <string name="scout_region_australia_nz">Austrálie a NZ</string>
     <string name="scout_q_how_long">Jak dlouho</string>
-    <string name="scout_q_topic">Téma</string>
     <string name="scout_slice_action">Plné akce</string>
     <string name="scout_slice_scary">Strašidelné</string>
     <string name="scout_slice_romantic">Romantické</string>
@@ -162,7 +150,6 @@
     <string name="scout_taste_stat_no">Nic pro vás</string>
     <string name="scout_taste_directors">Režiséři a tvůrci</string>
     <string name="scout_taste_actors">Herci</string>
-    <string name="scout_taste_shaping">Tituly, které utvářejí vaše tipy</string>
     <string name="scout_taste_learn">Pomozte Scoutovi se učit</string>
     <string name="scout_taste_seen">Viděli jste %1$s?</string>
     <string name="scout_taste_learn_sub">Občas ohodnoťte titul a vaše tipy se rychleji zlepší.</string>

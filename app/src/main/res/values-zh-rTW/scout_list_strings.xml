@@ -2,6 +2,20 @@
 <resources>
     <string name="scout_region_south_asia">南亞</string>
     <string name="scout_award_criterion">Criterion Collection</string>
+    <string name="scout_award_aacta">AACTA獎</string>
+    <string name="scout_award_cesar">凱薩獎</string>
+    <string name="scout_award_goya">戈雅獎</string>
+    <string name="scout_award_david">多那太羅獎</string>
+    <string name="scout_award_german">德國電影獎</string>
+    <string name="scout_award_japan_academy">日本電影學院獎</string>
+    <string name="scout_award_korea">韓國電影獎</string>
+    <string name="scout_award_golden_horse">金馬獎</string>
+    <string name="scout_award_india">印度電影獎</string>
+    <string name="scout_award_ariel">阿里爾獎</string>
+    <string name="scout_award_guldbagge">金甲蟲獎</string>
+    <string name="scout_award_denmark">丹麥電影獎</string>
+    <string name="scout_award_amanda">阿曼達獎</string>
+    <string name="scout_award_jussi">尤西獎</string>
     <string name="scout_award_bafta_nominees">BAFTA 提名</string>
     <string name="scout_award_globes_nominees">金球獎提名</string>
     <string name="scout_award_emmy_nominees">Emmys 提名</string>
@@ -12,4 +26,20 @@
     <string name="scout_award_tab_actress">女主角</string>
     <string name="scout_award_tab_international">國際影片</string>
     <string name="scout_award_tab_limited">迷你影集</string>
+    <string name="scout_award_festivals">影展得獎作品</string>
+    <string name="scout_award_european">歐洲電影獎</string>
+    <string name="scout_award_spirit">獨立精神獎</string>
+    <string name="scout_award_canada">加拿大銀幕獎</string>
+    <string name="scout_award_hong_kong">香港電影金像獎</string>
+    <string name="scout_award_golden_rooster">金雞獎</string>
+    <string name="scout_award_silver_condor">銀禿鷹獎</string>
+    <string name="scout_award_grande_otelo">大奧特羅獎</string>
+    <string name="scout_award_tab_berlin">柏林</string>
+    <string name="scout_award_tab_locarno">盧卡諾</string>
+    <string name="scout_award_tab_san_sebastian">聖塞巴斯提安</string>
+    <string name="scout_award_tab_karlovy_vary">卡羅維瓦利</string>
+    <string name="scout_award_tab_tokyo">東京</string>
+    <string name="scout_award_tab_toronto">多倫多</string>
+    <string name="scout_award_tab_sundance">日舞</string>
+    <string name="scout_slice_lunar_new_year">農曆新年賀歲片</string>
 </resources>

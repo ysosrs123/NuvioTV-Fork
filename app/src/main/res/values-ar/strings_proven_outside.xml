@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_check_slow_title">الفيلم يصل ببطء شديد</string>
+    <string name="player_check_slow">يصل بسرعة نحو %1$s، بينما يحتاج هذا الفيلم إلى نحو %2$s ليُعرض دون توقف. لا يستطيع Arc جعله يصل أسرع. جرّب مصدرًا آخر أو نسخة أصغر مثل 1080p.</string>
+    <string name="player_check_slow_everywhere_title">كل المصادر تصل ببطء شديد</string>
+    <string name="player_check_slow_everywhere">آخر %1$d مصادر، كلٌّ منها من خادم مختلف، وصلت كلها بسرعة %2$s أو أقل، بينما يحتاج هذا الفيلم إلى نحو %3$s. عندما تكون كل الخوادم بهذا البطء، يكون الحد عادةً في اتصال الإنترنت أو شبكة Wi-Fi، وليس في Arc. اختر نسخة أصغر مثل 1080p أو WEB.</string>
+    <string name="player_check_torrent_dead_title">لا أحد يرسل هذا التورنت</string>
+    <string name="player_check_torrent_dead">لمدة %1$d ث لم يرسل أحد أي جزء من هذا التورنت. هذه المشكلة من التورنت، وليست من Arc. جرّب مصدرًا فيه بذور أكثر، أو مصدر Debrid.</string>
+    <string name="player_error_card_bandwidth">يقول خادم هذا المصدر إنه استنفد حصته من البيانات حاليًا (الخطأ %1$d). هذه المشكلة من المصدر، وليست من Arc. جرّب مصدرًا آخر، أو جرّب هذا لاحقًا.</string>
+    <string name="player_error_card_limit_wait">تطلب هذه الخدمة من Arc الانتظار %1$s قبل المحاولة مرة أخرى. هذه المشكلة من الخدمة، وليست من Arc. اختر مصدرًا من خادم آخر، أو جرّب هذا لاحقًا.</string>
+    <string name="player_error_card_empty_playlist_title">أرسل المصدر قائمة تشغيل فارغة</string>
+    <string name="player_error_card_empty_playlist">ردّ خادم هذا المصدر بقائمة تشغيل فارغة، فلا يوجد ما يُعرض. هذه المشكلة من المصدر، وليست من Arc. جرّب مصدرًا آخر، أو جرّب هذا لاحقًا.</string>
+    <string name="player_error_card_box_software">لا يحتوي هذا الجهاز على شريحة فيديو لـ %1$s، لذا يجب فك ترميز الصورة برمجيًا، وهذا الجهاز أبطأ من ذلك. هذه المشكلة من الجهاز، وليست من Arc. اختر نسخة أخرى بصيغة مختلفة مثل H.264.</string>
+    <string name="player_error_card_storage_title">مساحة التخزين في هذا الجهاز ممتلئة</string>
+    <string name="report_check_blocked_hint_here">لا يستطيع Arc إصلاح ذلك، فلا داعي للإبلاغ عنه.</string>
+</resources>

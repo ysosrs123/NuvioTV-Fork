@@ -3,8 +3,6 @@
     <string name="scout_mood_question">Bạn muốn xem gì?</string>
     <string name="scout_your_taste">Gu của bạn</string>
     <string name="scout_your_taste_sub">Xem Scout đã học được gì và điều chỉnh</string>
-    <string name="scout_q_watching">Xem gì</string>
-    <string name="scout_q_mood">Tâm trạng</string>
     <string name="scout_q_who">Ai đang xem</string>
     <string name="scout_watch_anything">Gì cũng được</string>
     <string name="scout_watch_movie">Phim</string>
@@ -18,17 +16,11 @@
     <string name="scout_time_under_90">Dưới 90 phút</string>
     <string name="scout_complete_series">Phim bộ đã kết thúc</string>
     <string name="scout_family_night">Tối gia đình</string>
-    <string name="scout_family_note">Đến PG, không kinh dị</string>
-    <string name="scout_show_picks">Xem gợi ý</string>
     <string name="scout_more_filters">Thêm bộ lọc</string>
-    <string name="scout_ask_words">Hỏi bằng lời của bạn</string>
-    <string name="scout_tune_it">Tinh chỉnh</string>
     <string name="scout_tune_more">Thêm ba</string>
     <string name="scout_tune_lighter">Nhẹ nhàng hơn</string>
     <string name="scout_tune_newer">Mới hơn</string>
     <string name="scout_tune_older">Cũ hơn</string>
-    <string name="scout_start_over">Làm lại từ đầu</string>
-    <string name="scout_picked_here">Được chọn trên thiết bị này từ những gì bạn xem</string>
     <string name="scout_nothing_fits">Không có gì khớp với tất cả</string>
     <string name="scout_nothing_fits_sub">Hãy thử tắt một bộ lọc hoặc đổi câu trả lời.</string>
     <string name="scout_why_feel_good">Ấm áp và dễ xem.</string>
@@ -40,7 +32,6 @@
     <string name="scout_why_tears">Chuẩn bị sẵn khăn giấy.</string>
     <string name="scout_why_slow">Chậm, nhưng đáng xem.</string>
     <string name="scout_why_weird">Khác lạ theo nghĩa tốt.</string>
-    <string name="scout_why_family">Phù hợp với mọi người.</string>
     <string name="scout_why_finished">Đã kết thúc, không phải chờ.</string>
     <string name="scout_why_gem">Ít người xem và được đánh giá tốt.</string>
     <string name="scout_why_well_rated">Mới với bạn và được đánh giá tốt.</string>
@@ -56,8 +47,6 @@
     <string name="scout_taste_genres">Thể loại</string>
     <string name="scout_taste_decades">Thập niên</string>
     <string name="scout_taste_from">Từ</string>
-    <string name="scout_taste_built_all">Dựa trên %1$d tựa đã xem và %2$d lượt đánh giá. Lưu trên thiết bị này.</string>
-    <string name="scout_taste_built_latest">Dựa trên %1$d tựa gần nhất trong %2$d tựa đã xem và %3$d lượt đánh giá. Lưu trên thiết bị này.</string>
     <string name="scout_taste_thumbs">Đánh giá của bạn (%1$d)</string>
     <string name="scout_taste_start_fresh">Bắt đầu lại</string>
     <string name="scout_taste_working">Đang tra cứu %1$d trên %2$d tựa</string>
@@ -81,7 +70,6 @@
     <string name="scout_region_latin_america">Mỹ Latinh</string>
     <string name="scout_region_australia_nz">Úc và NZ</string>
     <string name="scout_q_how_long">Bao lâu</string>
-    <string name="scout_q_topic">Chủ đề</string>
     <string name="scout_slice_action">Đầy hành động</string>
     <string name="scout_slice_scary">Đáng sợ</string>
     <string name="scout_slice_romantic">Lãng mạn</string>
@@ -153,7 +141,6 @@
     <string name="scout_taste_stat_no">Không hợp với bạn</string>
     <string name="scout_taste_directors">Đạo diễn và nhà sáng tạo</string>
     <string name="scout_taste_actors">Diễn viên</string>
-    <string name="scout_taste_shaping">Tựa phim định hình gợi ý của bạn</string>
     <string name="scout_taste_learn">Giúp Scout học</string>
     <string name="scout_taste_seen">Bạn đã xem %1$s chưa?</string>
     <string name="scout_taste_learn_sub">Thỉnh thoảng đánh giá một tựa và gợi ý sẽ tốt lên nhanh hơn.</string>

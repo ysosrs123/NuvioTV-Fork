@@ -3,8 +3,8 @@
     <string name="player_error_startup_video_track_unreadable">Arc bu dosyayı okudu ancak içinde oynatabileceği bir görüntü bulamadı. Apple ProRes gibi video düzenleme için yapılmış dosyalar böyledir. Bu içeriğin başka bir kopyasını seç.</string>
     <string name="player_error_card_silent_title">Kaynak yanıt vermedi</string>
     <string name="player_error_card_silent">Bu kaynağın sunucusu %1$d saniye boyunca video göndermedi. Sorun kaynakta, Arc\'ta değil. Başka bir kaynak dene veya bunu daha sonra tekrar dene.</string>
-    <string name="player_error_card_slow_title">Bu kaynak çok yavaş</string>
-    <string name="player_error_card_slow">Arc %2$d saniyede %1$s aldı, yaklaşık %3$s. Bu filmin durmadan oynaması için yaklaşık %4$s gerekiyor. Sorun kaynakta, Arc\'ta değil. Başka bir kaynak dene.</string>
+    <string name="player_error_card_slow_title">Film çok yavaş geliyor</string>
+    <string name="player_error_card_slow">Arc %2$d saniyede %1$s aldı, yaklaşık %3$s. Bu filmin durmadan oynaması için yaklaşık %4$s gerekiyor. Arc bunu hızlandıramaz. Başka bir kaynak ya da 1080p gibi daha küçük bir kopya dene.</string>
     <string name="player_error_card_fault_title">Kaynağın sunucusunda arıza var</string>
     <string name="player_error_card_fault">Bu kaynağın sunucusu bir hatayla yanıt verdi (%1$d). Sorun kaynakta, Arc\'ta değil. Başka bir kaynak dene veya bunu daha sonra tekrar dene.</string>
     <string name="player_error_card_blocked_title">Kaynak bu bağlantıyı engelledi</string>
@@ -22,8 +22,12 @@
     <string name="player_error_card_not_video_title">Bu bağlantı bir video değil</string>
     <string name="player_error_card_not_video">Sunucu video olmayan bir şey gönderdi, genellikle bir web sayfası veya arşiv. Sorun kaynakta, Arc\'ta değil. Başka bir kaynak dene.</string>
     <string name="player_error_card_box_title">Bu cihaz bu dosyayı oynatamıyor</string>
-    <string name="player_error_card_box">Bu dosyanın biçimi (%1$s) cihazın video çipinin oynatabileceğinden fazla. Sorun cihazda, Arc\'ta değil. Bu içeriğin 4K veya 1080p gibi başka bir kopyasını seç.</string>
-    <string name="player_error_card_box_no_detail">Bu dosyanın video biçimi, cihazın video çipinin oynatabileceğinden fazla. Sorun cihazda, Arc\'ta değil. Bu içeriğin 4K veya 1080p gibi başka bir kopyasını seç.</string>
+    <string name="player_error_card_box">Bu dosyanın biçimi (%1$s) cihazın video çipinin oynatabileceğinden fazla. Sorun cihazda, Arc\'ta değil. Bu içeriğin başka bir kopyasını seç.</string>
+    <string name="player_error_card_box_no_detail">Bu dosyanın video biçimi, cihazın video çipinin oynatabileceğinden fazla. Sorun cihazda, Arc\'ta değil. Bu içeriğin başka bir kopyasını seç.</string>
+    <string name="player_error_card_box_large">Bu dosyanın biçimi (%1$s) cihazın video çipinin oynatabileceğinden fazla. Sorun cihazda, Arc\'ta değil. Bu içeriğin 1080p kopyasını seç.</string>
+    <string name="player_error_card_box_rext">Bu dosya HEVC Range Extensions kullanıyor, çoğu TV cihazının video çipinin oynatamadığı alışılmadık bir biçim. Sorun cihazda, Arc\'ta değil. Bu içeriğin standart bir kopyasını seç (HEVC Main 10 veya H.264).</string>
+    <string name="player_error_card_box_rext_slow">Bu dosya HEVC Range Extensions kullanıyor, çoğu TV cihazının video çipinin oynatamadığı alışılmadık bir biçim. Bu cihaz ayrıca onu yazılımla oynatmak için fazla yavaş. Sorun cihazda, Arc\'ta değil. Bu içeriğin standart bir kopyasını seç (HEVC Main 10 veya H.264).</string>
+    <string name="player_error_card_box_hi10p">Bu dosya 10-bit H.264 kullanıyor, çoğu TV cihazının video çipinin oynatamadığı alışılmadık bir biçim. Sorun cihazda, Arc\'ta değil. Bu içeriğin standart bir kopyasını seç (HEVC Main 10 veya 8 bit H.264).</string>
     <string name="player_error_card_unreadable_title">Arc bu dosyanın görüntüsünü okuyamıyor</string>
     <string name="player_error_facts_no_answer">yanıt yok</string>
     <string name="player_error_facts_no_connection">bağlantı yok</string>

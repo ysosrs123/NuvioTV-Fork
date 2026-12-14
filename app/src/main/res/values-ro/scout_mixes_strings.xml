@@ -37,7 +37,6 @@
     <string name="scout_mixes_keep_playing">Continuă redarea</string>
     <string name="scout_mixes_pick_sources">Alege sursele pentru mine</string>
     <string name="scout_mixes_edit">Editează mixul</string>
-    <string name="scout_mixes_in_this_mix">În acest mix</string>
     <string name="scout_mixes_next_in">Urmează în %1$s</string>
     <plurals name="scout_mixes_starts_in">
         <item quantity="one">Începe în %1$d secundă</item>

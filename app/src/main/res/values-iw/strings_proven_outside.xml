@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_check_slow_title">הסרט מגיע לאט מדי</string>
+    <string name="player_check_slow">הוא מגיע בקצב של כ-%1$s, והסרט הזה צריך כ-%2$s כדי להתנגן בלי עצירות. Arc לא יכול לגרום לו להגיע מהר יותר. כדאי לנסות מקור אחר או עותק קטן יותר, כמו 1080p.</string>
+    <string name="player_check_slow_everywhere_title">כל המקורות מגיעים לאט מדי</string>
+    <string name="player_check_slow_everywhere">%1$d המקורות האחרונים, כל אחד משרת אחר, הגיעו כולם בקצב של %2$s או פחות, והסרט הזה צריך כ-%3$s. כשכל השרתים איטיים כל כך, המגבלה היא בדרך כלל חיבור האינטרנט או ה-Wi-Fi, לא Arc. כדאי לבחור עותק קטן יותר, כמו 1080p או WEB.</string>
+    <string name="player_check_torrent_dead_title">אף אחד לא שולח את הטורנט הזה</string>
+    <string name="player_check_torrent_dead">במשך %1$d שניות אף אחד לא שלח שום חלק מהטורנט הזה. זה מגיע מהטורנט, לא מ-Arc. כדאי לנסות מקור עם יותר סידים, או מקור Debrid.</string>
+    <string name="player_error_card_bandwidth">השרת של המקור הזה מדווח שרוחב הפס שלו נגמר בינתיים (שגיאה %1$d). זה מגיע מהמקור, לא מ-Arc. כדאי לנסות מקור אחר, או לנסות את זה שוב מאוחר יותר.</string>
+    <string name="player_error_card_limit_wait">השירות הזה מבקש מ-Arc לחכות %1$s לפני שינסה שוב. זה מגיע מהשירות, לא מ-Arc. כדאי לבחור מקור משרת אחר, או לנסות את זה מאוחר יותר.</string>
+    <string name="player_error_card_empty_playlist_title">המקור שלח רשימת השמעה ריקה</string>
+    <string name="player_error_card_empty_playlist">השרת של המקור הזה ענה ברשימת השמעה ריקה, כך שאין מה לנגן. זה מגיע מהמקור, לא מ-Arc. כדאי לנסות מקור אחר, או לנסות את זה שוב מאוחר יותר.</string>
+    <string name="player_error_card_box_software">למכשיר הזה אין שבב וידאו ל-%1$s, ולכן צריך לפענח את התמונה בתוכנה, והמכשיר הזה איטי מדי בשביל זה. זה מגיע מהמכשיר, לא מ-Arc. כדאי לבחור עותק אחר בפורמט אחר, כמו H.264.</string>
+    <string name="player_error_card_storage_title">האחסון של המכשיר הזה מלא</string>
+    <string name="report_check_blocked_hint_here">Arc לא יכול לתקן את זה, אז אין צורך לדווח על כך.</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_check_slow_title">Фільм надходить надто повільно</string>
+    <string name="player_check_slow">Він надходить зі швидкістю близько %1$s, а цьому фільму потрібно близько %2$s, щоб грати без зупинок. Arc не може пришвидшити надходження. Спробуйте інше джерело або меншу копію, наприклад 1080p.</string>
+    <string name="player_check_slow_everywhere_title">Усі джерела надходять надто повільно</string>
+    <string name="player_check_slow_everywhere">Останні джерела (%1$d), кожне з іншого сервера, надходили зі швидкістю %2$s або менше, а цьому фільму потрібно близько %3$s. Коли всі сервери такі повільні, обмеження зазвичай в інтернет-з\'єднанні або Wi-Fi, а не в Arc. Виберіть меншу копію, наприклад 1080p або WEB.</string>
+    <string name="player_check_torrent_dead_title">Цей торент ніхто не роздає</string>
+    <string name="player_check_torrent_dead">Протягом %1$d с ніхто не надіслав жодної частини цього торента. Причина в торенті, а не в Arc. Спробуйте джерело з більшою кількістю сидів або джерело Debrid.</string>
+    <string name="player_error_card_bandwidth">Сервер цього джерела повідомляє, що поки вичерпав свій трафік (помилка %1$d). Причина в джерелі, а не в Arc. Спробуйте інше джерело або повторіть це пізніше.</string>
+    <string name="player_error_card_limit_wait">Цей сервіс просить Arc зачекати %1$s перед повторною спробою. Причина в сервісі, а не в Arc. Виберіть джерело з іншого сервера або спробуйте це пізніше.</string>
+    <string name="player_error_card_empty_playlist_title">Джерело надіслало порожній плейлист</string>
+    <string name="player_error_card_empty_playlist">Сервер цього джерела відповів порожнім плейлистом, тож відтворювати нічого. Причина в джерелі, а не в Arc. Спробуйте інше джерело або повторіть це пізніше.</string>
+    <string name="player_error_card_box_software">У цієї приставки немає відеочипа для %1$s, тож зображення доводиться декодувати програмно, а для цього приставка надто повільна. Причина в приставці, а не в Arc. Виберіть іншу копію в іншому форматі, наприклад H.264.</string>
+    <string name="player_error_card_storage_title">Пам\'ять цієї приставки заповнена</string>
+    <string name="report_check_blocked_hint_here">Arc не може це виправити, тож повідомляти про це не потрібно.</string>
+</resources>

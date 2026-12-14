@@ -10,6 +10,7 @@
     <string name="scout_picks_row_genre">المزيد من %1$s</string>
     <string name="scout_picks_row_new">جديد لك</string>
     <string name="scout_picks_row_trending">رائج لك</string>
+    <string name="scout_picks_row_language">رائج الآن: %1$s</string>
     <string name="scout_picks_quick_title">اختر خمسة تحبها</string>
     <string name="scout_picks_quick_sub">هذا يمنح Scout بداية أسرع. يمكنك تغييرها في أي وقت من ذوقك.</string>
     <string name="scout_picks_quick_row_sub">طريقة سريعة لتعريف Scout بما تستمتع به</string>

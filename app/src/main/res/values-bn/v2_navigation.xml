@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_navigation_title">নেভিগেশনের স্টাইল</string>
+    <string name="v2_navigation_sidebar">ভাসমান সাইডবার</string>
+    <string name="v2_navigation_top">উপরের নেভিগেশন</string>
+    <string name="v2_accent_title">অ্যাকসেন্ট</string>
+    <string name="v2_accent_fixed">বেছে নেওয়া থিমের রং</string>
+    <string name="v2_accent_artwork">আর্টওয়ার্ক অনুযায়ী বদলায়</string>
+    <string name="v2_glass_tint">কাচের আভা</string>
+    <string name="v2_tint_neutral">নিরপেক্ষ</string>
+</resources>

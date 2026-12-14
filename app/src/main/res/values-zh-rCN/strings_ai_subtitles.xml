@@ -4,6 +4,8 @@
     <string name="ai_subs_translate_into">翻译成%1$s</string>
     <string name="ai_subs_from_service">来自英语 · %1$s</string>
     <string name="ai_subs_from_service_rougher">来自英语 · %1$s · 较粗略</string>
+    <string name="ai_subs_from_english_instead">改为从英语翻译 · %1$s</string>
+    <string name="ai_subs_from_english_instead_rougher">改为从英语翻译 · %1$s · 较粗略</string>
     <string name="ai_subs_add_key">来自英语 · 请在设置中添加 AI 密钥</string>
     <string name="ai_subs_translated">AI 翻译</string>
     <string name="ai_subs_translated_progress">AI 翻译 · %1$d%%</string>
@@ -11,6 +13,7 @@
     <string name="ai_subs_consent_title">用 AI 翻译字幕？</string>
     <string name="ai_subs_consent_body">英语字幕文本、片名和演职员姓名会通过您的密钥发送给 %1$s。不会发送声音，也不会发送任何关于您的信息。%1$s 按其自身条款处理这些内容。AI 翻译可能有误。</string>
     <string name="ai_subs_consent_body_gemini">英语字幕文本、片名和演职员姓名会通过您的密钥发送给 Google Gemini。不会发送声音，也不会发送任何关于您的信息。Google 按其自身条款处理这些内容；使用免费密钥时，Google 可能用其改进自家产品。AI 翻译可能有误。</string>
+    <string name="ai_subs_consent_body_openrouter">英语字幕文本、片名和演职员姓名会通过您的密钥，经由 OpenRouter 发送给 OpenAI 或 Google（由 Arc 按语言选择）。Arc 只使用不保留数据的服务商。不会发送声音，也不会发送任何关于您的信息。AI 翻译可能有误。</string>
     <string name="ai_subs_consent_rougher">Groq 的模型翻译准确度低于其他模型。Gemini 密钥免费，效果更好。</string>
     <string name="ai_subs_turn_on">开启</string>
     <string name="ai_subs_not_now">暂不</string>
@@ -47,6 +50,7 @@
     <string name="ai_subs_second_failed">无法加载该字幕</string>
     <string name="ai_subs_stop_bad_key">AI 翻译已停止：服务拒绝了密钥</string>
     <string name="ai_subs_stop_allowance">AI 翻译已停止：密钥的免费额度或余额已用完</string>
+    <string name="ai_subs_stop_openrouter_credit">AI 翻译已暂停：OpenRouter 余额不足。请在 openrouter.ai 充值，然后重新开启翻译。</string>
     <string name="ai_subs_stop_daily_limit">AI 翻译已暂停：此个人资料已达到每日上限 %1$s。可在设置、播放、AI 每日上限中修改。</string>
     <string name="ai_subs_auto_notice">正在用 AI（%2$s）翻译成%1$s</string>
     <string name="ai_subs_stop_models">AI 翻译已停止：服务拒绝了其模型</string>
@@ -54,12 +58,16 @@
     <string name="ai_subs_stop_failing">AI 翻译已停止：服务一直返回 Arc 无法使用的回答</string>
     <string name="ai_subs_stop_busy">AI 翻译已停止：服务持续繁忙或无法连接</string>
     <string name="ai_subs_keys_title">AI 密钥</string>
-    <string name="ai_subs_keys_sub">用于 AI 字幕翻译和 Scout 的您自己的密钥：Gemini、OpenAI、Claude 或 Groq。通过手机添加，并加密保存在这台电视上。</string>
+    <string name="ai_subs_keys_sub">用于 AI 字幕翻译和 Scout 的您自己的密钥：OpenRouter、Gemini、OpenAI、Claude 或 Groq。通过手机添加，并加密保存在这台电视上。</string>
     <string name="ai_subs_quality_title">更高质量的翻译</string>
     <string name="ai_subs_quality_sub">OpenAI 使用 GPT-6.1 Terra，Claude 仍用 Sonnet。速度更慢，费用更高。Gemini 和 Groq 不受影响。</string>
     <string name="ai_subs_limit_title">AI 每日上限</string>
-    <string name="ai_subs_limit_sub">此个人资料每天 AI 翻译最多可花费的金额，按已发送的行数估算。今天已用约 %1$s。达到上限后翻译会暂停。</string>
-    <string name="ai_subs_limit_search">此个人资料每天 AI 翻译最多可花费的金额。达到上限后翻译会暂停。</string>
+    <string name="ai_subs_limit_sub">此个人资料每天 AI 的最高花费（翻译和 Scout 合计）。今天约已使用 %1$s。达到上限后 AI 会暂停。</string>
+    <string name="ai_subs_limit_search">此个人资料每天 AI 的最高花费（翻译和 Scout 合计）。达到上限后 AI 会暂停。</string>
     <string name="ai_subs_limit_value">每天 %1$s</string>
     <string name="ai_subs_limit_none">无上限</string>
+
+    <!-- Nuvio-test additions -->
+    <string name="ai_subs_auto_title">自动翻译</string>
+    <string name="ai_subs_auto_sub">当影片没有你所用语言的字幕时，开始播放后立即翻译英语字幕。计入每日上限。</string>
 </resources>

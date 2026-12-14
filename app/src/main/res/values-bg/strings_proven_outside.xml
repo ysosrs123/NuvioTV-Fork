@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_check_slow_title">Филмът пристига твърде бавно</string>
+    <string name="player_check_slow">Пристига с около %1$s, а на този филм му трябват около %2$s, за да върви без спиране. Arc не може да го накара да пристига по-бързо. Опитайте друг източник или по-малко копие, например 1080p.</string>
+    <string name="player_check_slow_everywhere_title">Всички източници пристигат твърде бавно</string>
+    <string name="player_check_slow_everywhere">Последните източници (%1$d), всеки от различен сървър, пристигаха с %2$s или по-малко, а на този филм му трябват около %3$s. Когато всички сървъри са толкова бавни, ограничението обикновено е в интернет връзката или Wi-Fi, а не в Arc. Изберете по-малко копие, например 1080p или WEB.</string>
+    <string name="player_check_torrent_dead_title">Никой не изпраща този торент</string>
+    <string name="player_check_torrent_dead">В продължение на %1$d с никой не изпрати нищо от този торент. Причината е в торента, а не в Arc. Опитайте източник с повече сийдове или Debrid източник.</string>
+    <string name="player_error_card_bandwidth">Сървърът на този източник съобщава, че засега е изчерпал трафика си (грешка %1$d). Причината е в източника, а не в Arc. Опитайте друг източник или този по-късно.</string>
+    <string name="player_error_card_limit_wait">Тази услуга моли Arc да изчака %1$s, преди да опита отново. Причината е в услугата, а не в Arc. Изберете източник от друг сървър или опитайте този по-късно.</string>
+    <string name="player_error_card_empty_playlist_title">Източникът изпрати празен плейлист</string>
+    <string name="player_error_card_empty_playlist">Сървърът на този източник отговори с празен плейлист, така че няма какво да се пусне. Причината е в източника, а не в Arc. Опитайте друг източник или този по-късно.</string>
+    <string name="player_error_card_box_software">Това устройство няма видеочип за %1$s, затова картината трябва да се декодира софтуерно, а за това устройството е твърде бавно. Причината е в устройството, а не в Arc. Изберете друго копие в друг формат, например H.264.</string>
+    <string name="player_error_card_storage_title">Паметта на това устройство е пълна</string>
+    <string name="report_check_blocked_hint_here">Arc не може да поправи това, така че няма нужда да го докладвате.</string>
+</resources>

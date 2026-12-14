@@ -10,6 +10,7 @@
     <string name="scout_picks_row_genre">もっと%1$s</string>
     <string name="scout_picks_row_new">あなたへの新着</string>
     <string name="scout_picks_row_trending">あなたへのトレンド</string>
+    <string name="scout_picks_row_language">人気の作品: %1$s</string>
     <string name="scout_picks_quick_title">大好きな作品を5つ選択</string>
     <string name="scout_picks_quick_sub">Scoutが早く好みをつかめます。「あなたの好み」でいつでも変更できます。</string>
     <string name="scout_picks_quick_row_sub">好きなものをScoutにすばやく教える方法</string>

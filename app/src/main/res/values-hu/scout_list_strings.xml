@@ -2,6 +2,20 @@
 <resources>
     <string name="scout_region_south_asia">Dél-Ázsia</string>
     <string name="scout_award_criterion">Criterion Collection</string>
+    <string name="scout_award_aacta">AACTA-díjak</string>
+    <string name="scout_award_cesar">César-díj</string>
+    <string name="scout_award_goya">Goya-díj</string>
+    <string name="scout_award_david">David di Donatello</string>
+    <string name="scout_award_german">Német filmdíjak</string>
+    <string name="scout_award_japan_academy">Japán Filmakadémiai Díj</string>
+    <string name="scout_award_korea">Koreai filmdíjak</string>
+    <string name="scout_award_golden_horse">Arany Ló-díj</string>
+    <string name="scout_award_india">Indiai filmdíjak</string>
+    <string name="scout_award_ariel">Ariel-díj</string>
+    <string name="scout_award_guldbagge">Guldbagge-díj</string>
+    <string name="scout_award_denmark">Dán filmdíjak</string>
+    <string name="scout_award_amanda">Amanda-díj</string>
+    <string name="scout_award_jussi">Jussi-díj</string>
     <string name="scout_award_bafta_nominees">BAFTA: jelöltek</string>
     <string name="scout_award_globes_nominees">Golden Globe: jelöltek</string>
     <string name="scout_award_emmy_nominees">Emmys: jelöltek</string>
@@ -12,4 +26,20 @@
     <string name="scout_award_tab_actress">Színésznő</string>
     <string name="scout_award_tab_international">Nemzetközi</string>
     <string name="scout_award_tab_limited">Minisorozat</string>
+    <string name="scout_award_festivals">Fesztiválgyőztesek</string>
+    <string name="scout_award_european">Európai Filmdíj</string>
+    <string name="scout_award_spirit">Independent Spirit-díj</string>
+    <string name="scout_award_canada">Kanadai Filmdíj</string>
+    <string name="scout_award_hong_kong">Hongkongi Filmdíj</string>
+    <string name="scout_award_golden_rooster">Aranykakas-díj</string>
+    <string name="scout_award_silver_condor">Ezüst Kondor-díj</string>
+    <string name="scout_award_grande_otelo">Grande Otelo-díj</string>
+    <string name="scout_award_tab_berlin">Berlin</string>
+    <string name="scout_award_tab_locarno">Locarno</string>
+    <string name="scout_award_tab_san_sebastian">San Sebastián</string>
+    <string name="scout_award_tab_karlovy_vary">Karlovy Vary</string>
+    <string name="scout_award_tab_tokyo">Tokió</string>
+    <string name="scout_award_tab_toronto">Toronto</string>
+    <string name="scout_award_tab_sundance">Sundance</string>
+    <string name="scout_slice_lunar_new_year">Holdújévi filmek</string>
 </resources>

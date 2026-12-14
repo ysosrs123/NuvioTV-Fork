@@ -3,8 +3,8 @@
     <string name="player_error_startup_video_track_unreadable">O Arc leu este arquivo e não encontrou nenhuma imagem que consiga reproduzir. Arquivos feitos para edição de vídeo, como Apple ProRes, são assim. Escolha outra cópia do título.</string>
     <string name="player_error_card_silent_title">A fonte não respondeu</string>
     <string name="player_error_card_silent">O servidor desta fonte não enviou vídeo por %1$d s. Isso vem da fonte, não do Arc. Tente outra fonte ou tente esta de novo mais tarde.</string>
-    <string name="player_error_card_slow_title">Esta fonte está muito lenta</string>
-    <string name="player_error_card_slow">O Arc recebeu %1$s em %2$d s, cerca de %3$s. Este filme precisa de cerca de %4$s para tocar sem parar. Isso vem da fonte, não do Arc. Tente outra fonte.</string>
+    <string name="player_error_card_slow_title">O filme está chegando devagar demais</string>
+    <string name="player_error_card_slow">O Arc recebeu %1$s em %2$d s, cerca de %3$s. Este filme precisa de cerca de %4$s para tocar sem parar. O Arc não consegue fazer ele chegar mais rápido. Tente outra fonte ou uma cópia menor, como 1080p.</string>
     <string name="player_error_card_fault_title">O servidor da fonte está com falha</string>
     <string name="player_error_card_fault">O servidor desta fonte respondeu com um erro (%1$d). Isso vem da fonte, não do Arc. Tente outra fonte ou tente esta de novo mais tarde.</string>
     <string name="player_error_card_blocked_title">A fonte bloqueou este link</string>
@@ -22,8 +22,12 @@
     <string name="player_error_card_not_video_title">Este link não é um vídeo</string>
     <string name="player_error_card_not_video">O servidor enviou algo que não é um vídeo, muitas vezes uma página da web ou um arquivo compactado. Isso vem da fonte, não do Arc. Tente outra fonte.</string>
     <string name="player_error_card_box_title">Este dispositivo não consegue reproduzir este arquivo</string>
-    <string name="player_error_card_box">Este arquivo é %1$s, mais do que o chip de vídeo deste dispositivo consegue reproduzir. Isso vem do dispositivo, não do Arc. Escolha outra cópia do título, como 4K ou 1080p.</string>
-    <string name="player_error_card_box_no_detail">O formato de vídeo deste arquivo vai além do que o chip de vídeo deste dispositivo consegue reproduzir. Isso vem do dispositivo, não do Arc. Escolha outra cópia do título, como 4K ou 1080p.</string>
+    <string name="player_error_card_box">Este arquivo é %1$s, mais do que o chip de vídeo deste dispositivo consegue reproduzir. Isso vem do dispositivo, não do Arc. Escolha outra cópia do título.</string>
+    <string name="player_error_card_box_no_detail">O formato de vídeo deste arquivo vai além do que o chip de vídeo deste dispositivo consegue reproduzir. Isso vem do dispositivo, não do Arc. Escolha outra cópia do título.</string>
+    <string name="player_error_card_box_large">Este arquivo é %1$s, mais do que o chip de vídeo deste dispositivo consegue reproduzir. Isso vem do dispositivo, não do Arc. Escolha uma cópia do título em 1080p.</string>
+    <string name="player_error_card_box_rext">Este arquivo usa HEVC Range Extensions, um formato incomum que o chip de vídeo da maioria dos dispositivos de TV não consegue reproduzir. Isso vem do dispositivo, não do Arc. Escolha uma cópia padrão do título (HEVC Main 10 ou H.264).</string>
+    <string name="player_error_card_box_rext_slow">Este arquivo usa HEVC Range Extensions, um formato incomum que o chip de vídeo da maioria dos dispositivos de TV não consegue reproduzir. Este dispositivo também é lento demais para reproduzi-lo por software. Isso vem do dispositivo, não do Arc. Escolha uma cópia padrão do título (HEVC Main 10 ou H.264).</string>
+    <string name="player_error_card_box_hi10p">Este arquivo usa 10-bit H.264, um formato incomum que o chip de vídeo da maioria dos dispositivos de TV não consegue reproduzir. Isso vem do dispositivo, não do Arc. Escolha uma cópia padrão do título (HEVC Main 10 ou H.264 de 8 bits).</string>
     <string name="player_error_card_unreadable_title">O Arc não consegue ler a imagem deste arquivo</string>
     <string name="player_error_facts_no_answer">sem resposta</string>
     <string name="player_error_facts_no_connection">sem conexão</string>

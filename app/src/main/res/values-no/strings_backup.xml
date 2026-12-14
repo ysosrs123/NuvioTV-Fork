@@ -16,7 +16,6 @@
     <string name="backup_restore_phone_sub">Send en sikkerhetskopi fra en telefon på samme Wi-Fi</string>
     <string name="backup_newest">Nyeste: %1$s</string>
     <string name="backup_working">Sikkerhetskopierer…</string>
-    <string name="backup_restoring">Gjenoppretter…</string>
     <string name="backup_saved_title">Sikkerhetskopi lagret</string>
     <string name="backup_saved_where">%1$s i Nedlastinger</string>
     <string name="backup_part_profiles">Profiler</string>

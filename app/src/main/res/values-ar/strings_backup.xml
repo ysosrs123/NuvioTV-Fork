@@ -16,7 +16,6 @@
     <string name="backup_restore_phone_sub">أرسل ملف نسخة احتياطية من هاتف متصل بشبكة Wi-Fi نفسها</string>
     <string name="backup_newest">الأحدث: %1$s</string>
     <string name="backup_working">جاري النسخ الاحتياطي…</string>
-    <string name="backup_restoring">جاري الاستعادة…</string>
     <string name="backup_saved_title">تم حفظ النسخة الاحتياطية</string>
     <string name="backup_saved_where">%1$s في التنزيلات</string>
     <string name="backup_part_profiles">الملفات الشخصية</string>

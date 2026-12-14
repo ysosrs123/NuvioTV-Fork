@@ -4,6 +4,8 @@
     <string name="ai_subs_translate_into">%1$s में अनुवाद करें</string>
     <string name="ai_subs_from_service">अंग्रेज़ी से · %1$s</string>
     <string name="ai_subs_from_service_rougher">अंग्रेज़ी से · %1$s · कम सटीक</string>
+    <string name="ai_subs_from_english_instead">इसके बजाय अंग्रेज़ी से · %1$s</string>
+    <string name="ai_subs_from_english_instead_rougher">इसके बजाय अंग्रेज़ी से · %1$s · कम सटीक</string>
     <string name="ai_subs_add_key">अंग्रेज़ी से · सेटिंग्स में AI Key जोड़ें</string>
     <string name="ai_subs_translated">AI से अनुवादित</string>
     <string name="ai_subs_translated_progress">AI से अनुवादित · %1$d%%</string>
@@ -11,6 +13,7 @@
     <string name="ai_subs_consent_title">AI से सबटाइटल का अनुवाद करें?</string>
     <string name="ai_subs_consent_body">अंग्रेज़ी सबटाइटल का टेक्स्ट, शीर्षक और कलाकारों के नाम आपकी Key से %1$s को भेजे जाते हैं। कोई आवाज़ नहीं भेजी जाती, और आपके बारे में कुछ नहीं। %1$s इसे अपनी शर्तों के तहत संभालता है। AI अनुवाद गलत हो सकते हैं।</string>
     <string name="ai_subs_consent_body_gemini">अंग्रेज़ी सबटाइटल का टेक्स्ट, शीर्षक और कलाकारों के नाम आपकी Key से Google Gemini को भेजे जाते हैं। कोई आवाज़ नहीं भेजी जाती, और आपके बारे में कुछ नहीं। Google इसे अपनी शर्तों के तहत संभालता है; मुफ़्त Key पर वह इसका उपयोग अपने प्रोडक्ट बेहतर करने में कर सकता है। AI अनुवाद गलत हो सकते हैं।</string>
+    <string name="ai_subs_consent_body_openrouter">अंग्रेज़ी सबटाइटल का टेक्स्ट, शीर्षक और कलाकारों के नाम आपकी Key से OpenRouter के ज़रिए OpenAI या Google को भेजे जाते हैं, जिसे Arc उस भाषा के लिए चुनता है। Arc सिर्फ़ ऐसे प्रदाता इस्तेमाल करता है जो कोई डेटा नहीं रखते। कोई आवाज़ नहीं भेजी जाती, और आपके बारे में कुछ नहीं। AI अनुवाद गलत हो सकते हैं।</string>
     <string name="ai_subs_consent_rougher">Groq के मॉडल दूसरों से कम सटीक अनुवाद करते हैं। Gemini Key मुफ़्त है और बेहतर नतीजे देती है।</string>
     <string name="ai_subs_turn_on">चालू करें</string>
     <string name="ai_subs_not_now">अभी नहीं</string>
@@ -47,6 +50,7 @@
     <string name="ai_subs_second_failed">वह सबटाइटल लोड नहीं हो सका</string>
     <string name="ai_subs_stop_bad_key">AI अनुवाद रुका: सेवा ने Key अस्वीकार कर दी</string>
     <string name="ai_subs_stop_allowance">AI अनुवाद रुका: Key की मुफ़्त सीमा या क्रेडिट खत्म हो गया</string>
+    <string name="ai_subs_stop_openrouter_credit">AI अनुवाद रोका गया: OpenRouter का क्रेडिट कम है। openrouter.ai पर क्रेडिट जोड़ें, फिर अनुवाद दोबारा चालू करें।</string>
     <string name="ai_subs_stop_daily_limit">AI अनुवाद रोका गया: इस प्रोफ़ाइल की %1$s की दैनिक सीमा पूरी हो गई। इसे सेटिंग्स, प्लेबैक, AI दैनिक सीमा में बदलें।</string>
     <string name="ai_subs_auto_notice">AI (%2$s) से %1$s में अनुवाद हो रहा है</string>
     <string name="ai_subs_stop_models">AI अनुवाद रुका: सेवा ने उसके मॉडल अस्वीकार कर दिए</string>
@@ -54,12 +58,16 @@
     <string name="ai_subs_stop_failing">AI अनुवाद रुका: सेवा ऐसे जवाब देती रही जिन्हें Arc इस्तेमाल नहीं कर सका</string>
     <string name="ai_subs_stop_busy">AI अनुवाद रुका: सेवा व्यस्त रही या पहुँच से बाहर थी</string>
     <string name="ai_subs_keys_title">AI Key</string>
-    <string name="ai_subs_keys_sub">AI सबटाइटल अनुवाद और Scout के लिए आपकी अपनी Key: Gemini, OpenAI, Claude या Groq। फ़ोन से जोड़ी जाती है और इस टीवी पर एन्क्रिप्टेड रहती है।</string>
+    <string name="ai_subs_keys_sub">AI सबटाइटल अनुवाद और Scout के लिए आपकी अपनी Key: OpenRouter, Gemini, OpenAI, Claude या Groq। फ़ोन से जोड़ी जाती है और इस टीवी पर एन्क्रिप्टेड रहती है।</string>
     <string name="ai_subs_quality_title">बेहतर गुणवत्ता के अनुवाद</string>
     <string name="ai_subs_quality_sub">OpenAI GPT-6.1 Terra इस्तेमाल करता है और Claude Sonnet पर रहता है। धीमा और महंगा। Gemini और Groq पर असर नहीं।</string>
     <string name="ai_subs_limit_title">AI दैनिक सीमा</string>
-    <string name="ai_subs_limit_sub">इस प्रोफ़ाइल पर AI अनुवाद का हर दिन अधिकतम खर्च, भेजी गई पंक्तियों से निकाला गया। आज लगभग %1$s इस्तेमाल हुआ। सीमा पर अनुवाद रुक जाता है।</string>
-    <string name="ai_subs_limit_search">इस प्रोफ़ाइल पर AI अनुवाद का हर दिन अधिकतम खर्च। सीमा पर अनुवाद रुक जाता है।</string>
+    <string name="ai_subs_limit_sub">इस प्रोफ़ाइल पर AI का रोज़ का अधिकतम खर्च, अनुवाद और Scout दोनों मिलाकर। आज लगभग %1$s इस्तेमाल हुए। सीमा पर AI रुक जाता है।</string>
+    <string name="ai_subs_limit_search">इस प्रोफ़ाइल पर AI का रोज़ का अधिकतम खर्च, अनुवाद और Scout दोनों मिलाकर। सीमा पर AI रुक जाता है।</string>
     <string name="ai_subs_limit_value">%1$s प्रतिदिन</string>
     <string name="ai_subs_limit_none">कोई सीमा नहीं</string>
+
+    <!-- Nuvio-test additions -->
+    <string name="ai_subs_auto_title">अपने आप अनुवाद करें</string>
+    <string name="ai_subs_auto_sub">जब किसी फ़िल्म में आपकी भाषा का सबटाइटल न हो, तो शुरू होते ही अंग्रेज़ी सबटाइटल का अनुवाद हो जाता है। यह आपकी दैनिक सीमा में गिना जाता है।</string>
 </resources>

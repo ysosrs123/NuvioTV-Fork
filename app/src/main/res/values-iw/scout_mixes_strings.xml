@@ -37,7 +37,6 @@
     <string name="scout_mixes_keep_playing">המשך הפעלה</string>
     <string name="scout_mixes_pick_sources">לבחור מקורות בשבילי</string>
     <string name="scout_mixes_edit">עריכת המיקס</string>
-    <string name="scout_mixes_in_this_mix">במיקס הזה</string>
     <string name="scout_mixes_next_in">הבא ב%1$s</string>
     <plurals name="scout_mixes_starts_in">
         <item quantity="one">מתחיל בעוד שנייה %1$d</item>

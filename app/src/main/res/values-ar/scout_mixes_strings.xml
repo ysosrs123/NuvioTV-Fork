@@ -43,7 +43,6 @@
     <string name="scout_mixes_keep_playing">متابعة التشغيل</string>
     <string name="scout_mixes_pick_sources">اختيار المصادر تلقائيًا</string>
     <string name="scout_mixes_edit">تعديل المزيج</string>
-    <string name="scout_mixes_in_this_mix">في هذا المزيج</string>
     <string name="scout_mixes_next_in">التالي في %1$s</string>
     <plurals name="scout_mixes_starts_in">
         <item quantity="zero">يبدأ خلال %1$d ثانية</item>

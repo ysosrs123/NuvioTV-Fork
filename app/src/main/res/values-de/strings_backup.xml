@@ -16,7 +16,6 @@
     <string name="backup_restore_phone_sub">Eine Sicherungsdatei von einem Smartphone im selben WLAN senden</string>
     <string name="backup_newest">Neueste: %1$s</string>
     <string name="backup_working">Wird gesichert…</string>
-    <string name="backup_restoring">Wird wiederhergestellt…</string>
     <string name="backup_saved_title">Sicherung gespeichert</string>
     <string name="backup_saved_where">%1$s in Downloads</string>
     <string name="backup_part_profiles">Profile</string>

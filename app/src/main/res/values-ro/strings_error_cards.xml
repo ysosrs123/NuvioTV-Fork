@@ -3,8 +3,8 @@
     <string name="player_error_startup_video_track_unreadable">Arc a citit acest fișier și nu a găsit în el nicio imagine pe care să o poată reda. Fișierele făcute pentru editare video, cum ar fi Apple ProRes, sunt așa. Alege altă copie a titlului.</string>
     <string name="player_error_card_silent_title">Sursa nu a răspuns</string>
     <string name="player_error_card_silent">Serverul acestei surse nu a trimis niciun video timp de %1$d s. Asta vine de la sursă, nu de la Arc. Încearcă altă sursă sau reîncearcă această sursă mai târziu.</string>
-    <string name="player_error_card_slow_title">Această sursă este foarte lentă</string>
-    <string name="player_error_card_slow">Arc a primit %1$s în %2$d s, aproximativ %3$s. Acest film are nevoie de aproximativ %4$s ca să ruleze fără opriri. Asta vine de la sursă, nu de la Arc. Încearcă altă sursă.</string>
+    <string name="player_error_card_slow_title">Filmul sosește prea încet</string>
+    <string name="player_error_card_slow">Arc a primit %1$s în %2$d s, aproximativ %3$s. Acest film are nevoie de aproximativ %4$s ca să ruleze fără opriri. Arc nu îl poate face să sosească mai repede. Încearcă altă sursă sau o copie mai mică, de exemplu 1080p.</string>
     <string name="player_error_card_fault_title">Serverul sursei are o defecțiune</string>
     <string name="player_error_card_fault">Serverul acestei surse a răspuns cu o eroare (%1$d). Asta vine de la sursă, nu de la Arc. Încearcă altă sursă sau reîncearcă această sursă mai târziu.</string>
     <string name="player_error_card_blocked_title">Sursa a blocat acest link</string>
@@ -22,8 +22,12 @@
     <string name="player_error_card_not_video_title">Acest link nu este un video</string>
     <string name="player_error_card_not_video">Serverul a trimis ceva ce nu este un video, adesea o pagină web sau o arhivă. Asta vine de la sursă, nu de la Arc. Încearcă altă sursă.</string>
     <string name="player_error_card_box_title">Acest dispozitiv nu poate reda fișierul</string>
-    <string name="player_error_card_box">Acest fișier este %1$s, mai mult decât poate reda cipul video al acestui dispozitiv. Asta vine de la dispozitiv, nu de la Arc. Alege altă copie a titlului, de exemplu 4K sau 1080p.</string>
-    <string name="player_error_card_box_no_detail">Formatul video al acestui fișier depășește ce poate reda cipul video al acestui dispozitiv. Asta vine de la dispozitiv, nu de la Arc. Alege altă copie a titlului, de exemplu 4K sau 1080p.</string>
+    <string name="player_error_card_box">Acest fișier este %1$s, mai mult decât poate reda cipul video al acestui dispozitiv. Asta vine de la dispozitiv, nu de la Arc. Alege altă copie a titlului.</string>
+    <string name="player_error_card_box_no_detail">Formatul video al acestui fișier depășește ce poate reda cipul video al acestui dispozitiv. Asta vine de la dispozitiv, nu de la Arc. Alege altă copie a titlului.</string>
+    <string name="player_error_card_box_large">Acest fișier este %1$s, mai mult decât poate reda cipul video al acestui dispozitiv. Asta vine de la dispozitiv, nu de la Arc. Alege o copie a titlului în 1080p.</string>
+    <string name="player_error_card_box_rext">Acest fișier folosește HEVC Range Extensions, un format neobișnuit pe care cipul video al majorității dispozitivelor TV nu îl poate reda. Asta vine de la dispozitiv, nu de la Arc. Alege o copie standard a titlului (HEVC Main 10 sau H.264).</string>
+    <string name="player_error_card_box_rext_slow">Acest fișier folosește HEVC Range Extensions, un format neobișnuit pe care cipul video al majorității dispozitivelor TV nu îl poate reda. În plus, acest dispozitiv este prea lent pentru a-l reda prin software. Asta vine de la dispozitiv, nu de la Arc. Alege o copie standard a titlului (HEVC Main 10 sau H.264).</string>
+    <string name="player_error_card_box_hi10p">Acest fișier folosește 10-bit H.264, un format neobișnuit pe care cipul video al majorității dispozitivelor TV nu îl poate reda. Asta vine de la dispozitiv, nu de la Arc. Alege o copie standard a titlului (HEVC Main 10 sau H.264 pe 8 biți).</string>
     <string name="player_error_card_unreadable_title">Arc nu poate citi imaginea acestui fișier</string>
     <string name="player_error_facts_no_answer">niciun răspuns</string>
     <string name="player_error_facts_no_connection">fără conexiune</string>

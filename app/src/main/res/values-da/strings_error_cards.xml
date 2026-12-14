@@ -3,8 +3,8 @@
     <string name="player_error_startup_video_track_unreadable">Arc læste filen og fandt intet billede i den, som kan afspilles. Filer lavet til videoredigering, som Apple ProRes, er sådan. Vælg en anden udgave af titlen.</string>
     <string name="player_error_card_silent_title">Kilden svarede ikke</string>
     <string name="player_error_card_silent">Kildens server sendte ingen video i %1$d s. Det skyldes kilden, ikke Arc. Prøv en anden kilde, eller prøv denne igen senere.</string>
-    <string name="player_error_card_slow_title">Denne kilde er meget langsom</string>
-    <string name="player_error_card_slow">Arc modtog %1$s på %2$d s, omkring %3$s. Denne film skal bruge omkring %4$s for at spille uden stop. Det skyldes kilden, ikke Arc. Prøv en anden kilde.</string>
+    <string name="player_error_card_slow_title">Filmen kommer for langsomt ind</string>
+    <string name="player_error_card_slow">Arc modtog %1$s på %2$d s, omkring %3$s. Denne film skal bruge omkring %4$s for at spille uden stop. Arc kan ikke få den til at komme hurtigere. Prøv en anden kilde eller en mindre kopi, f.eks. 1080p.</string>
     <string name="player_error_card_fault_title">Kildens server har en fejl</string>
     <string name="player_error_card_fault">Kildens server svarede med en fejl (%1$d). Det skyldes kilden, ikke Arc. Prøv en anden kilde, eller prøv denne igen senere.</string>
     <string name="player_error_card_blocked_title">Kilden blokerede linket</string>
@@ -22,8 +22,12 @@
     <string name="player_error_card_not_video_title">Linket er ikke en video</string>
     <string name="player_error_card_not_video">Serveren sendte noget, der ikke er en video, ofte en webside eller et arkiv. Det skyldes kilden, ikke Arc. Prøv en anden kilde.</string>
     <string name="player_error_card_box_title">Denne enhed kan ikke afspille filen</string>
-    <string name="player_error_card_box">Filen er %1$s, mere end enhedens videochip kan afspille. Det skyldes enheden, ikke Arc. Vælg en anden udgave af titlen, fx 4K eller 1080p.</string>
-    <string name="player_error_card_box_no_detail">Filens videoformat er mere, end enhedens videochip kan afspille. Det skyldes enheden, ikke Arc. Vælg en anden udgave af titlen, fx 4K eller 1080p.</string>
+    <string name="player_error_card_box">Filen er %1$s, mere end enhedens videochip kan afspille. Det skyldes enheden, ikke Arc. Vælg en anden udgave af titlen.</string>
+    <string name="player_error_card_box_no_detail">Filens videoformat er mere, end enhedens videochip kan afspille. Det skyldes enheden, ikke Arc. Vælg en anden udgave af titlen.</string>
+    <string name="player_error_card_box_large">Filen er %1$s, mere end enhedens videochip kan afspille. Det skyldes enheden, ikke Arc. Vælg en 1080p-udgave af titlen.</string>
+    <string name="player_error_card_box_rext">Filen bruger HEVC Range Extensions, et usædvanligt format, som videochippen i de fleste tv-enheder ikke kan afspille. Det skyldes enheden, ikke Arc. Vælg en standardudgave af titlen (HEVC Main 10 eller H.264).</string>
+    <string name="player_error_card_box_rext_slow">Filen bruger HEVC Range Extensions, et usædvanligt format, som videochippen i de fleste tv-enheder ikke kan afspille. Enheden er også for langsom til at afspille den med software. Det skyldes enheden, ikke Arc. Vælg en standardudgave af titlen (HEVC Main 10 eller H.264).</string>
+    <string name="player_error_card_box_hi10p">Filen bruger 10-bit H.264, et usædvanligt format, som videochippen i de fleste tv-enheder ikke kan afspille. Det skyldes enheden, ikke Arc. Vælg en standardudgave af titlen (HEVC Main 10 eller 8-bit H.264).</string>
     <string name="player_error_card_unreadable_title">Arc kan ikke læse filens billede</string>
     <string name="player_error_facts_no_answer">intet svar</string>
     <string name="player_error_facts_no_connection">ingen forbindelse</string>

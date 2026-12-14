@@ -2,7 +2,4 @@
 <resources>
 
     <!-- Nuvio-test additions -->
-    <string name="v2_control_info">資訊</string>
-    <string name="v2_control_stats">統計</string>
-    <string name="v2_control_more">更多</string>
 </resources>

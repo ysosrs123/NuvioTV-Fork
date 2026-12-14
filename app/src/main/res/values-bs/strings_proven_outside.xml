@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_check_slow_title">Film stiže presporo</string>
+    <string name="player_check_slow">Stiže brzinom od oko %1$s, a ovom filmu treba oko %2$s da se reproducira bez zaustavljanja. Arc ga ne može ubrzati. Probaj drugi izvor ili manju kopiju, npr. 1080p.</string>
+    <string name="player_check_slow_everywhere_title">Svi izvori stižu presporo</string>
+    <string name="player_check_slow_everywhere">Posljednji izvori (%1$d), svaki s drugog servera, stizali su brzinom od %2$s ili manje, a ovom filmu treba oko %3$s. Kad su svi serveri ovako spori, ograničenje je obično internet veza ili Wi-Fi, a ne Arc. Odaberi manju kopiju, npr. 1080p ili WEB.</string>
+    <string name="player_check_torrent_dead_title">Niko ne šalje ovaj torrent</string>
+    <string name="player_check_torrent_dead">%1$d s niko nije poslao ništa od ovog torrenta. Uzrok je u torrentu, ne u Arcu. Probaj izvor s više seedova ili Debrid izvor.</string>
+    <string name="player_error_card_bandwidth">Server ovog izvora javlja da je zasad potrošio svoj protok (greška %1$d). Uzrok je u izvoru, ne u Arcu. Probaj drugi izvor ili ovaj kasnije.</string>
+    <string name="player_error_card_limit_wait">Ova usluga traži od Arca da sačeka %1$s prije ponovnog pokušaja. Uzrok je u usluzi, ne u Arcu. Odaberi izvor s drugog servera ili ovaj probaj kasnije.</string>
+    <string name="player_error_card_empty_playlist_title">Izvor je poslao praznu listu za reprodukciju</string>
+    <string name="player_error_card_empty_playlist">Server ovog izvora odgovorio je praznom listom za reprodukciju, pa nema šta reproducirati. Uzrok je u izvoru, ne u Arcu. Probaj drugi izvor ili ovaj kasnije.</string>
+    <string name="player_error_card_box_software">Ovaj uređaj nema video čip za %1$s, pa se slika mora dekodirati softverski, a za to je ovaj uređaj prespor. Uzrok je u uređaju, ne u Arcu. Odaberi drugu kopiju u drugom formatu, npr. H.264.</string>
+    <string name="player_error_card_storage_title">Memorija ovog uređaja je puna</string>
+    <string name="report_check_blocked_hint_here">Arc to ne može popraviti, pa nema potrebe prijavljivati.</string>
+</resources>

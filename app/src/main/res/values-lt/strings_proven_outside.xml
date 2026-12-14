@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_check_slow_title">Filmas atkeliauja per lėtai</string>
+    <string name="player_check_slow">Jis atkeliauja maždaug %1$s greičiu, o šiam filmui reikia maždaug %2$s, kad rodytų nesustodamas. Arc negali jo pagreitinti. Pabandykite kitą šaltinį arba mažesnę kopiją, pvz., 1080p.</string>
+    <string name="player_check_slow_everywhere_title">Visi šaltiniai atkeliauja per lėtai</string>
+    <string name="player_check_slow_everywhere">Paskutiniai šaltiniai (%1$d), kiekvienas iš kito serverio, atkeliavo %2$s ar mažesniu greičiu, o šiam filmui reikia maždaug %3$s. Kai visi serveriai tokie lėti, riba dažniausiai yra interneto ryšys arba Wi-Fi, o ne Arc. Pasirinkite mažesnę kopiją, pvz., 1080p ar WEB.</string>
+    <string name="player_check_torrent_dead_title">Šio torrento niekas nesiunčia</string>
+    <string name="player_check_torrent_dead">%1$d s niekas neatsiuntė nė dalies šio torrento. Priežastis yra torrentas, o ne Arc. Pabandykite šaltinį su daugiau seedų arba Debrid šaltinį.</string>
+    <string name="player_error_card_bandwidth">Šio šaltinio serveris praneša, kad kol kas išnaudojo savo pralaidumą (klaida %1$d). Priežastis yra šaltinis, o ne Arc. Pabandykite kitą šaltinį arba šį vėliau.</string>
+    <string name="player_error_card_limit_wait">Ši paslauga prašo Arc palaukti %1$s prieš bandant dar kartą. Priežastis yra paslauga, o ne Arc. Pasirinkite šaltinį iš kito serverio arba šį bandykite vėliau.</string>
+    <string name="player_error_card_empty_playlist_title">Šaltinis atsiuntė tuščią grojaraštį</string>
+    <string name="player_error_card_empty_playlist">Šio šaltinio serveris atsakė tuščiu grojaraščiu, todėl nėra ką leisti. Priežastis yra šaltinis, o ne Arc. Pabandykite kitą šaltinį arba šį vėliau.</string>
+    <string name="player_error_card_box_software">Šis įrenginys neturi vaizdo lusto %1$s formatui, todėl vaizdą tenka dekoduoti programiškai, o tam šis įrenginys per lėtas. Priežastis yra įrenginys, o ne Arc. Pasirinkite kitą kopiją kitu formatu, pvz., H.264.</string>
+    <string name="player_error_card_storage_title">Šio įrenginio atmintis pilna</string>
+    <string name="report_check_blocked_hint_here">Arc to sutaisyti negali, todėl apie tai pranešti nereikia.</string>
+</resources>

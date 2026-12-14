@@ -3,8 +3,8 @@
     <string name="player_error_startup_video_track_unreadable">Arc ने यह फ़ाइल पढ़ी, पर इसमें ऐसी कोई तस्वीर नहीं मिली जिसे वह चला सके। वीडियो एडिटिंग के लिए बनी फ़ाइलें, जैसे Apple ProRes, ऐसी ही होती हैं। इस टाइटल की कोई दूसरी कॉपी चुनें।</string>
     <string name="player_error_card_silent_title">सोर्स ने जवाब नहीं दिया</string>
     <string name="player_error_card_silent">इस सोर्स के सर्वर ने %1$d सेकंड तक कोई वीडियो नहीं भेजा। यह समस्या सोर्स की ओर से है, Arc की ओर से नहीं। कोई दूसरा सोर्स आज़माएँ, या बाद में इसी को फिर से आज़माएँ।</string>
-    <string name="player_error_card_slow_title">यह सोर्स बहुत धीमा है</string>
-    <string name="player_error_card_slow">Arc को %2$d सेकंड में %1$s मिला, लगभग %3$s। बिना रुके चलने के लिए इस फ़िल्म को लगभग %4$s चाहिए। यह समस्या सोर्स की ओर से है, Arc की ओर से नहीं। कोई दूसरा सोर्स आज़माएँ।</string>
+    <string name="player_error_card_slow_title">फ़िल्म बहुत धीरे आ रही है</string>
+    <string name="player_error_card_slow">Arc को %2$d सेकंड में %1$s मिला, लगभग %3$s। बिना रुके चलने के लिए इस फ़िल्म को लगभग %4$s चाहिए। Arc इसे तेज़ी से नहीं ला सकता। कोई दूसरा सोर्स या छोटी कॉपी, जैसे 1080p, आज़माएँ।</string>
     <string name="player_error_card_fault_title">सोर्स के सर्वर में खराबी है</string>
     <string name="player_error_card_fault">इस सोर्स के सर्वर ने त्रुटि के साथ जवाब दिया (%1$d)। यह समस्या सोर्स की ओर से है, Arc की ओर से नहीं। कोई दूसरा सोर्स आज़माएँ, या बाद में इसी को फिर से आज़माएँ।</string>
     <string name="player_error_card_blocked_title">सोर्स ने यह लिंक ब्लॉक कर दिया</string>
@@ -22,8 +22,12 @@
     <string name="player_error_card_not_video_title">यह लिंक वीडियो नहीं है</string>
     <string name="player_error_card_not_video">सर्वर ने कुछ ऐसा भेजा जो वीडियो नहीं है, अक्सर कोई वेब पेज या आर्काइव। यह समस्या सोर्स की ओर से है, Arc की ओर से नहीं। कोई दूसरा सोर्स आज़माएँ।</string>
     <string name="player_error_card_box_title">यह डिवाइस यह फ़ाइल नहीं चला सकता</string>
-    <string name="player_error_card_box">यह फ़ाइल %1$s है, जो इस डिवाइस की वीडियो चिप की क्षमता से ज़्यादा है। यह समस्या डिवाइस की ओर से है, Arc की ओर से नहीं। इस टाइटल की कोई दूसरी कॉपी चुनें, जैसे 4K या 1080p।</string>
-    <string name="player_error_card_box_no_detail">इस फ़ाइल का वीडियो फ़ॉर्मेट इस डिवाइस की वीडियो चिप की क्षमता से ज़्यादा है। यह समस्या डिवाइस की ओर से है, Arc की ओर से नहीं। इस टाइटल की कोई दूसरी कॉपी चुनें, जैसे 4K या 1080p।</string>
+    <string name="player_error_card_box">यह फ़ाइल %1$s है, जो इस डिवाइस की वीडियो चिप की क्षमता से ज़्यादा है। यह समस्या डिवाइस की ओर से है, Arc की ओर से नहीं। इस टाइटल की कोई दूसरी कॉपी चुनें।</string>
+    <string name="player_error_card_box_no_detail">इस फ़ाइल का वीडियो फ़ॉर्मेट इस डिवाइस की वीडियो चिप की क्षमता से ज़्यादा है। यह समस्या डिवाइस की ओर से है, Arc की ओर से नहीं। इस टाइटल की कोई दूसरी कॉपी चुनें।</string>
+    <string name="player_error_card_box_large">यह फ़ाइल %1$s है, जो इस डिवाइस की वीडियो चिप की क्षमता से ज़्यादा है। यह समस्या डिवाइस की ओर से है, Arc की ओर से नहीं। इस टाइटल की 1080p कॉपी चुनें।</string>
+    <string name="player_error_card_box_rext">यह फ़ाइल HEVC Range Extensions इस्तेमाल करती है, जो एक असामान्य फ़ॉर्मेट है और ज़्यादातर टीवी डिवाइसों की वीडियो चिप इसे नहीं चला सकती। यह समस्या डिवाइस की ओर से है, Arc की ओर से नहीं। इस टाइटल की कोई स्टैंडर्ड कॉपी चुनें (HEVC Main 10 या H.264)।</string>
+    <string name="player_error_card_box_rext_slow">यह फ़ाइल HEVC Range Extensions इस्तेमाल करती है, जो एक असामान्य फ़ॉर्मेट है और ज़्यादातर टीवी डिवाइसों की वीडियो चिप इसे नहीं चला सकती। यह डिवाइस इसे सॉफ़्टवेयर से चलाने के लिए भी बहुत धीमा है। यह समस्या डिवाइस की ओर से है, Arc की ओर से नहीं। इस टाइटल की कोई स्टैंडर्ड कॉपी चुनें (HEVC Main 10 या H.264)।</string>
+    <string name="player_error_card_box_hi10p">यह फ़ाइल 10-bit H.264 इस्तेमाल करती है, जो एक असामान्य फ़ॉर्मेट है और ज़्यादातर टीवी डिवाइसों की वीडियो चिप इसे नहीं चला सकती। यह समस्या डिवाइस की ओर से है, Arc की ओर से नहीं। इस टाइटल की कोई स्टैंडर्ड कॉपी चुनें (HEVC Main 10 या 8-bit H.264)।</string>
     <string name="player_error_card_unreadable_title">Arc इस फ़ाइल की तस्वीर नहीं पढ़ सकता</string>
     <string name="player_error_facts_no_answer">कोई जवाब नहीं</string>
     <string name="player_error_facts_no_connection">कोई कनेक्शन नहीं</string>

@@ -16,7 +16,6 @@
     <string name="backup_restore_phone_sub">Envie um arquivo de backup de um celular no mesmo Wi-Fi</string>
     <string name="backup_newest">Mais recente: %1$s</string>
     <string name="backup_working">Fazendo backup…</string>
-    <string name="backup_restoring">Restaurando…</string>
     <string name="backup_saved_title">Backup salvo</string>
     <string name="backup_saved_where">%1$s em Downloads</string>
     <string name="backup_part_profiles">Perfis</string>

@@ -3,8 +3,8 @@
     <string name="player_error_startup_video_track_unreadable">Arc прочитав цей файл, але не знайшов у ньому зображення, яке може відтворити. Так буває з файлами для відеомонтажу, наприклад Apple ProRes. Виберіть іншу версію.</string>
     <string name="player_error_card_silent_title">Джерело не відповіло</string>
     <string name="player_error_card_silent">Сервер цього джерела не надсилав відео протягом %1$d с. Причина на боці джерела, а не Arc. Спробуйте інше джерело або повторіть спробу пізніше.</string>
-    <string name="player_error_card_slow_title">Це джерело дуже повільне</string>
-    <string name="player_error_card_slow">Arc отримав %1$s за %2$d с, приблизно %3$s. Цьому фільму потрібно приблизно %4$s, щоб відтворюватися без зупинок. Причина на боці джерела, а не Arc. Спробуйте інше джерело.</string>
+    <string name="player_error_card_slow_title">Фільм надходить надто повільно</string>
+    <string name="player_error_card_slow">Arc отримав %1$s за %2$d с, приблизно %3$s. Цьому фільму потрібно приблизно %4$s, щоб відтворюватися без зупинок. Arc не може пришвидшити надходження. Спробуйте інше джерело або меншу копію, наприклад 1080p.</string>
     <string name="player_error_card_fault_title">Збій на сервері джерела</string>
     <string name="player_error_card_fault">Сервер цього джерела відповів помилкою (%1$d). Причина на боці джерела, а не Arc. Спробуйте інше джерело або повторіть спробу пізніше.</string>
     <string name="player_error_card_blocked_title">Джерело заблокувало посилання</string>
@@ -22,8 +22,12 @@
     <string name="player_error_card_not_video_title">Це посилання не веде на відео</string>
     <string name="player_error_card_not_video">Сервер надіслав не відео, а найчастіше вебсторінку або архів. Причина на боці джерела, а не Arc. Спробуйте інше джерело.</string>
     <string name="player_error_card_box_title">Приставка не може відтворити цей файл</string>
-    <string name="player_error_card_box">Цей файл: %1$s. Це більше, ніж може відтворити відеочип цієї приставки. Причина на боці приставки, а не Arc. Виберіть іншу версію, наприклад 4K або 1080p.</string>
-    <string name="player_error_card_box_no_detail">Формат відео цього файлу не під силу відеочипу цієї приставки. Причина на боці приставки, а не Arc. Виберіть іншу версію, наприклад 4K або 1080p.</string>
+    <string name="player_error_card_box">Цей файл: %1$s. Це більше, ніж може відтворити відеочип цієї приставки. Причина на боці приставки, а не Arc. Виберіть іншу версію.</string>
+    <string name="player_error_card_box_no_detail">Формат відео цього файлу не під силу відеочипу цієї приставки. Причина на боці приставки, а не Arc. Виберіть іншу версію.</string>
+    <string name="player_error_card_box_large">Цей файл: %1$s. Це більше, ніж може відтворити відеочип цієї приставки. Причина на боці приставки, а не Arc. Виберіть версію в 1080p.</string>
+    <string name="player_error_card_box_rext">Цей файл використовує HEVC Range Extensions, рідкісний формат, який відеочип більшості ТВ-приставок не може відтворити. Причина на боці приставки, а не Arc. Виберіть стандартну версію (HEVC Main 10 або H.264).</string>
+    <string name="player_error_card_box_rext_slow">Цей файл використовує HEVC Range Extensions, рідкісний формат, який відеочип більшості ТВ-приставок не може відтворити. Крім того, ця приставка надто повільна для програмного відтворення. Причина на боці приставки, а не Arc. Виберіть стандартну версію (HEVC Main 10 або H.264).</string>
+    <string name="player_error_card_box_hi10p">Цей файл використовує 10-bit H.264, рідкісний формат, який відеочип більшості ТВ-приставок не може відтворити. Причина на боці приставки, а не Arc. Виберіть стандартну версію (HEVC Main 10 або 8-бітний H.264).</string>
     <string name="player_error_card_unreadable_title">Arc не може прочитати зображення файлу</string>
     <string name="player_error_facts_no_answer">немає відповіді</string>
     <string name="player_error_facts_no_connection">немає підключення</string>

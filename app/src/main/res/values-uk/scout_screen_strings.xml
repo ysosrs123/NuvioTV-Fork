@@ -3,8 +3,6 @@
     <string name="scout_mood_question">Що хочете подивитися?</string>
     <string name="scout_your_taste">Ваш смак</string>
     <string name="scout_your_taste_sub">Перегляньте, що дізнався Scout, і підкоригуйте</string>
-    <string name="scout_q_watching">Що дивимося</string>
-    <string name="scout_q_mood">Настрій</string>
     <string name="scout_q_who">Хто дивиться</string>
     <string name="scout_watch_anything">Що завгодно</string>
     <string name="scout_watch_movie">Фільм</string>
@@ -18,17 +16,11 @@
     <string name="scout_time_under_90">До 90 хв</string>
     <string name="scout_complete_series">Завершені серіали</string>
     <string name="scout_family_night">Сімейний вечір</string>
-    <string name="scout_family_note">До PG, без жахів</string>
-    <string name="scout_show_picks">Показати добірку</string>
     <string name="scout_more_filters">Інші фільтри</string>
-    <string name="scout_ask_words">Запитайте своїми словами</string>
-    <string name="scout_tune_it">Налаштувати</string>
     <string name="scout_tune_more">Ще три</string>
     <string name="scout_tune_lighter">Легше</string>
     <string name="scout_tune_newer">Новіше</string>
     <string name="scout_tune_older">Старіше</string>
-    <string name="scout_start_over">Спочатку</string>
-    <string name="scout_picked_here">Вибрано на цьому пристрої за тим, що ви дивитеся</string>
     <string name="scout_nothing_fits">Під усе це нічого не підходить</string>
     <string name="scout_nothing_fits_sub">Спробуйте вимкнути фільтр або змінити відповідь.</string>
     <string name="scout_why_feel_good">Тепле й легке для перегляду.</string>
@@ -40,7 +32,6 @@
     <string name="scout_why_tears">Приготуйте хустинки.</string>
     <string name="scout_why_slow">Неспішно, але воно того варте.</string>
     <string name="scout_why_weird">Незвичне в доброму сенсі.</string>
-    <string name="scout_why_family">Підійде всім.</string>
     <string name="scout_why_finished">Завершено, тож без очікування.</string>
     <string name="scout_why_gem">Мало хто бачив, оцінки хороші.</string>
     <string name="scout_why_well_rated">Нове для вас, хороші оцінки.</string>
@@ -62,8 +53,6 @@
     <string name="scout_taste_genres">Жанри</string>
     <string name="scout_taste_decades">Десятиліття</string>
     <string name="scout_taste_from">Звідки</string>
-    <string name="scout_taste_built_all">На основі переглянутих назв (%1$d) та оцінок (%2$d). Зберігається на цьому пристрої.</string>
-    <string name="scout_taste_built_latest">На основі останніх %1$d із %2$d переглянутих назв та оцінок (%3$d). Зберігається на цьому пристрої.</string>
     <string name="scout_taste_thumbs">Ваші оцінки (%1$d)</string>
     <string name="scout_taste_start_fresh">Почати заново</string>
     <string name="scout_taste_working">Пошук назви %1$d із %2$d</string>
@@ -90,7 +79,6 @@
     <string name="scout_region_latin_america">Латинська Америка</string>
     <string name="scout_region_australia_nz">Австралія та НЗ</string>
     <string name="scout_q_how_long">Тривалість</string>
-    <string name="scout_q_topic">Тема</string>
     <string name="scout_slice_action">Багато екшену</string>
     <string name="scout_slice_scary">Страшне</string>
     <string name="scout_slice_romantic">Романтичне</string>
@@ -162,7 +150,6 @@
     <string name="scout_taste_stat_no">Не для вас</string>
     <string name="scout_taste_directors">Режисери та творці</string>
     <string name="scout_taste_actors">Актори</string>
-    <string name="scout_taste_shaping">Що формує вашу добірку</string>
     <string name="scout_taste_learn">Допоможіть Scout навчатися</string>
     <string name="scout_taste_seen">Ви дивилися %1$s?</string>
     <string name="scout_taste_learn_sub">Іноді оцінюйте назви, і добірки покращуватимуться швидше.</string>

@@ -16,7 +16,6 @@
     <string name="backup_restore_phone_sub">从连接同一 Wi-Fi 的手机发送备份文件</string>
     <string name="backup_newest">最新：%1$s</string>
     <string name="backup_working">正在备份…</string>
-    <string name="backup_restoring">正在恢复…</string>
     <string name="backup_saved_title">备份已保存</string>
     <string name="backup_saved_where">下载文件夹中的 %1$s</string>
     <string name="backup_part_profiles">个人资料</string>

@@ -10,6 +10,7 @@
     <string name="scout_picks_row_genre">Thêm %1$s</string>
     <string name="scout_picks_row_new">Mới cho bạn</string>
     <string name="scout_picks_row_trending">Thịnh hành cho bạn</string>
+    <string name="scout_picks_row_language">Phổ biến hiện nay: %1$s</string>
     <string name="scout_picks_quick_title">Chọn năm tựa bạn yêu thích</string>
     <string name="scout_picks_quick_sub">Điều này giúp Scout khởi đầu nhanh hơn. Bạn có thể đổi bất cứ lúc nào trong Gu của bạn.</string>
     <string name="scout_picks_quick_row_sub">Cách nhanh để Scout biết bạn thích gì</string>

@@ -3,8 +3,8 @@
     <string name="player_error_startup_video_track_unreadable">הקובץ נקרא, אבל Arc לא מצא בו תמונה שאפשר להפעיל. כך זה בקבצים שנוצרו לעריכת וידאו, כמו Apple ProRes. כדאי לבחור עותק אחר של הכותרת.</string>
     <string name="player_error_card_silent_title">המקור לא הגיב</string>
     <string name="player_error_card_silent">השרת של המקור הזה לא שלח וידאו במשך %1$d שנ׳. זה מגיע מהמקור, לא מ-Arc. כדאי לנסות מקור אחר, או לנסות את המקור הזה שוב מאוחר יותר.</string>
-    <string name="player_error_card_slow_title">המקור הזה איטי מאוד</string>
-    <string name="player_error_card_slow">Arc קיבל %1$s ב-%2$d שנ׳, בערך %3$s. הסרט הזה צריך בערך %4$s כדי להתנגן בלי עצירות. זה מגיע מהמקור, לא מ-Arc. כדאי לנסות מקור אחר.</string>
+    <string name="player_error_card_slow_title">הסרט מגיע לאט מדי</string>
+    <string name="player_error_card_slow">Arc קיבל %1$s ב-%2$d שנ׳, בערך %3$s. הסרט הזה צריך בערך %4$s כדי להתנגן בלי עצירות. Arc לא יכול לגרום לו להגיע מהר יותר. כדאי לנסות מקור אחר או עותק קטן יותר, כמו 1080p.</string>
     <string name="player_error_card_fault_title">יש תקלה בשרת של המקור</string>
     <string name="player_error_card_fault">השרת של המקור הזה החזיר שגיאה (%1$d). זה מגיע מהמקור, לא מ-Arc. כדאי לנסות מקור אחר, או לנסות את המקור הזה שוב מאוחר יותר.</string>
     <string name="player_error_card_blocked_title">המקור חסם את הקישור הזה</string>
@@ -22,8 +22,12 @@
     <string name="player_error_card_not_video_title">הקישור הזה אינו וידאו</string>
     <string name="player_error_card_not_video">השרת שלח משהו שאינו וידאו, לרוב דף אינטרנט או קובץ ארכיון. זה מגיע מהמקור, לא מ-Arc. כדאי לנסות מקור אחר.</string>
     <string name="player_error_card_box_title">המכשיר הזה לא יכול להפעיל את הקובץ</string>
-    <string name="player_error_card_box">הקובץ הזה (‎%1$s) דורש יותר ממה ששבב הווידאו של המכשיר יכול להפעיל. זה מגיע מהמכשיר, לא מ-Arc. כדאי לבחור עותק אחר של הכותרת, כמו 4K או 1080p.</string>
-    <string name="player_error_card_box_no_detail">פורמט הווידאו של הקובץ הזה דורש יותר ממה ששבב הווידאו של המכשיר יכול להפעיל. זה מגיע מהמכשיר, לא מ-Arc. כדאי לבחור עותק אחר של הכותרת, כמו 4K או 1080p.</string>
+    <string name="player_error_card_box">הקובץ הזה (‎%1$s) דורש יותר ממה ששבב הווידאו של המכשיר יכול להפעיל. זה מגיע מהמכשיר, לא מ-Arc. כדאי לבחור עותק אחר של הכותרת.</string>
+    <string name="player_error_card_box_no_detail">פורמט הווידאו של הקובץ הזה דורש יותר ממה ששבב הווידאו של המכשיר יכול להפעיל. זה מגיע מהמכשיר, לא מ-Arc. כדאי לבחור עותק אחר של הכותרת.</string>
+    <string name="player_error_card_box_large">הקובץ הזה (‎%1$s) דורש יותר ממה ששבב הווידאו של המכשיר יכול להפעיל. זה מגיע מהמכשיר, לא מ-Arc. כדאי לבחור עותק של הכותרת ב-1080p.</string>
+    <string name="player_error_card_box_rext">הקובץ הזה משתמש ב-HEVC Range Extensions, פורמט חריג ששבבי הווידאו ברוב המכשירים לטלוויזיה לא יכולים להפעיל. זה מגיע מהמכשיר, לא מ-Arc. כדאי לבחור עותק רגיל של הכותרת (HEVC Main 10 או H.264).</string>
+    <string name="player_error_card_box_rext_slow">הקובץ הזה משתמש ב-HEVC Range Extensions, פורמט חריג ששבבי הווידאו ברוב המכשירים לטלוויזיה לא יכולים להפעיל. המכשיר הזה גם איטי מדי כדי להפעיל אותו בתוכנה. זה מגיע מהמכשיר, לא מ-Arc. כדאי לבחור עותק רגיל של הכותרת (HEVC Main 10 או H.264).</string>
+    <string name="player_error_card_box_hi10p">הקובץ הזה משתמש ב-10-bit H.264, פורמט חריג ששבבי הווידאו ברוב המכשירים לטלוויזיה לא יכולים להפעיל. זה מגיע מהמכשיר, לא מ-Arc. כדאי לבחור עותק רגיל של הכותרת (HEVC Main 10 או H.264 של 8 סיביות).</string>
     <string name="player_error_card_unreadable_title">לא ניתן לקרוא את התמונה בקובץ הזה</string>
     <string name="player_error_facts_no_answer">אין תגובה</string>
     <string name="player_error_facts_no_connection">אין חיבור</string>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_check_slow_title">Film prihaja prepočasi</string>
+    <string name="player_check_slow">Prihaja s hitrostjo približno %1$s, ta film pa potrebuje približno %2$s, da se predvaja brez ustavljanja. Arc ga ne more pospešiti. Poskusite drug vir ali manjšo kopijo, na primer 1080p.</string>
+    <string name="player_check_slow_everywhere_title">Vsi viri prihajajo prepočasi</string>
+    <string name="player_check_slow_everywhere">Zadnji viri (%1$d), vsak z drugega strežnika, so vsi prihajali s hitrostjo %2$s ali manj, ta film pa potrebuje približno %3$s. Ko so vsi strežniki tako počasni, je omejitev običajno v internetni povezavi ali Wi-Fi, ne v Arc. Izberite manjšo kopijo, na primer 1080p ali WEB.</string>
+    <string name="player_check_torrent_dead_title">Tega torrenta nihče ne pošilja</string>
+    <string name="player_check_torrent_dead">%1$d s nihče ni poslal ničesar od tega torrenta. Vzrok je v torrentu, ne v Arc. Poskusite vir z več seedi ali vir Debrid.</string>
+    <string name="player_error_card_bandwidth">Strežnik tega vira sporoča, da je zaenkrat porabil svojo pasovno širino (napaka %1$d). Vzrok je v viru, ne v Arc. Poskusite drug vir ali tega pozneje.</string>
+    <string name="player_error_card_limit_wait">Ta storitev prosi Arc, naj počaka %1$s, preden poskusi znova. Vzrok je v storitvi, ne v Arc. Izberite vir z drugega strežnika ali tega poskusite pozneje.</string>
+    <string name="player_error_card_empty_playlist_title">Vir je poslal prazen seznam predvajanja</string>
+    <string name="player_error_card_empty_playlist">Strežnik tega vira je odgovoril s praznim seznamom predvajanja, zato ni ničesar za predvajanje. Vzrok je v viru, ne v Arc. Poskusite drug vir ali tega pozneje.</string>
+    <string name="player_error_card_box_software">Ta naprava nima video čipa za %1$s, zato je treba sliko dekodirati programsko, za to pa je ta naprava prepočasna. Vzrok je v napravi, ne v Arc. Izberite drugo kopijo v drugem formatu, na primer H.264.</string>
+    <string name="player_error_card_storage_title">Shramba te naprave je polna</string>
+    <string name="report_check_blocked_hint_here">Arc tega ne more popraviti, zato tega ni treba prijaviti.</string>
+</resources>

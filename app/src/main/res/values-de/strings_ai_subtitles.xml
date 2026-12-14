@@ -4,6 +4,8 @@
     <string name="ai_subs_translate_into">Übersetzen nach %1$s</string>
     <string name="ai_subs_from_service">Aus dem Englischen · %1$s</string>
     <string name="ai_subs_from_service_rougher">Aus dem Englischen · %1$s · gröber</string>
+    <string name="ai_subs_from_english_instead">Stattdessen aus dem Englischen · %1$s</string>
+    <string name="ai_subs_from_english_instead_rougher">Stattdessen aus dem Englischen · %1$s · gröber</string>
     <string name="ai_subs_add_key">Aus dem Englischen · KI-Schlüssel in den Einstellungen hinzufügen</string>
     <string name="ai_subs_translated">Von KI übersetzt</string>
     <string name="ai_subs_translated_progress">Von KI übersetzt · %1$d%%</string>
@@ -11,6 +13,7 @@
     <string name="ai_subs_consent_title">Untertitel mit KI übersetzen?</string>
     <string name="ai_subs_consent_body">Der Text des englischen Untertitels, der Titel und die Namen der Besetzung werden mit Ihrem Schlüssel an %1$s gesendet. Es wird kein Ton gesendet und nichts über Sie. %1$s verarbeitet die Daten nach eigenen Bedingungen. KI-Übersetzungen können falsch sein.</string>
     <string name="ai_subs_consent_body_gemini">Der Text des englischen Untertitels, der Titel und die Namen der Besetzung werden mit Ihrem Schlüssel an Google Gemini gesendet. Es wird kein Ton gesendet und nichts über Sie. Google verarbeitet die Daten nach eigenen Bedingungen; bei einem kostenlosen Schlüssel kann Google sie zur Verbesserung seiner Produkte nutzen. KI-Übersetzungen können falsch sein.</string>
+    <string name="ai_subs_consent_body_openrouter">Der Text des englischen Untertitels, der Titel und die Namen der Besetzung werden mit Ihrem Schlüssel über OpenRouter an OpenAI oder Google gesendet, je nachdem, was Arc für die Sprache wählt. Arc nutzt nur Anbieter, die keine Daten speichern. Es wird kein Ton gesendet und nichts über Sie. KI-Übersetzungen können falsch sein.</string>
     <string name="ai_subs_consent_rougher">Die Modelle von Groq übersetzen weniger genau als die anderen. Ein Gemini-Schlüssel ist kostenlos und liefert bessere Ergebnisse.</string>
     <string name="ai_subs_turn_on">Aktivieren</string>
     <string name="ai_subs_not_now">Nicht jetzt</string>
@@ -47,6 +50,7 @@
     <string name="ai_subs_second_failed">Dieser Untertitel konnte nicht geladen werden</string>
     <string name="ai_subs_stop_bad_key">KI-Übersetzung gestoppt: Der Dienst hat den Schlüssel abgelehnt</string>
     <string name="ai_subs_stop_allowance">KI-Übersetzung gestoppt: Das kostenlose Kontingent oder Guthaben des Schlüssels ist aufgebraucht</string>
+    <string name="ai_subs_stop_openrouter_credit">KI-Übersetzung pausiert: Das OpenRouter-Guthaben ist knapp. Guthaben auf openrouter.ai aufladen und die Übersetzung dann wieder einschalten.</string>
     <string name="ai_subs_stop_daily_limit">KI-Übersetzung pausiert: Dieses Profil hat sein Tageslimit von %1$s erreicht. Ändern unter Einstellungen, Wiedergabe, KI-Tageslimit.</string>
     <string name="ai_subs_auto_notice">Übersetze mit KI nach %1$s (%2$s)</string>
     <string name="ai_subs_stop_models">KI-Übersetzung gestoppt: Der Dienst hat die Modelle abgelehnt</string>
@@ -54,12 +58,16 @@
     <string name="ai_subs_stop_failing">KI-Übersetzung gestoppt: Der Dienst lieferte immer wieder Antworten, die Arc nicht nutzen konnte</string>
     <string name="ai_subs_stop_busy">KI-Übersetzung gestoppt: Der Dienst war dauerhaft ausgelastet oder nicht erreichbar</string>
     <string name="ai_subs_keys_title">KI-Schlüssel</string>
-    <string name="ai_subs_keys_sub">Ihr eigener Schlüssel für KI-Untertitelübersetzung und Scout: Gemini, OpenAI, Claude oder Groq. Wird mit dem Smartphone hinzugefügt und verschlüsselt auf diesem Fernseher gespeichert.</string>
+    <string name="ai_subs_keys_sub">Ihr eigener Schlüssel für KI-Untertitelübersetzung und Scout: OpenRouter, Gemini, OpenAI, Claude oder Groq. Wird mit dem Smartphone hinzugefügt und verschlüsselt auf diesem Fernseher gespeichert.</string>
     <string name="ai_subs_quality_title">Übersetzungen mit höherer Qualität</string>
     <string name="ai_subs_quality_sub">OpenAI nutzt GPT-6.1 Terra, Claude bleibt bei Sonnet. Langsamer und teurer. Gemini und Groq sind nicht betroffen.</string>
     <string name="ai_subs_limit_title">KI-Tageslimit</string>
-    <string name="ai_subs_limit_sub">Die höchsten Kosten für KI-Übersetzung pro Tag auf diesem Profil, berechnet aus den gesendeten Zeilen. Heute etwa %1$s verbraucht. Die Übersetzung pausiert am Limit.</string>
-    <string name="ai_subs_limit_search">Die höchsten Kosten für KI-Übersetzung pro Tag auf diesem Profil. Die Übersetzung pausiert am Limit.</string>
+    <string name="ai_subs_limit_sub">Die höchsten KI-Kosten pro Tag auf diesem Profil, für Übersetzung und Scout zusammen. Heute etwa %1$s verbraucht. Die KI pausiert am Limit.</string>
+    <string name="ai_subs_limit_search">Die höchsten KI-Kosten pro Tag auf diesem Profil, für Übersetzung und Scout zusammen. Die KI pausiert am Limit.</string>
     <string name="ai_subs_limit_value">%1$s pro Tag</string>
     <string name="ai_subs_limit_none">Kein Limit</string>
+
+    <!-- Nuvio-test additions -->
+    <string name="ai_subs_auto_title">Automatisch übersetzen</string>
+    <string name="ai_subs_auto_sub">Hat ein Film keinen Untertitel in deiner Sprache, wird der englische gleich beim Start übersetzt. Zählt zu deinem Tageslimit.</string>
 </resources>

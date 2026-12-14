@@ -35,7 +35,6 @@
     <string name="scout_mixes_keep_playing">Fortsett avspilling</string>
     <string name="scout_mixes_pick_sources">Velg kilder for meg</string>
     <string name="scout_mixes_edit">Rediger miks</string>
-    <string name="scout_mixes_in_this_mix">I denne miksen</string>
     <string name="scout_mixes_next_in">Neste i %1$s</string>
     <plurals name="scout_mixes_starts_in">
         <item quantity="one">Starter om %1$d sekund</item>

@@ -3,8 +3,6 @@
     <string name="scout_mood_question">Waar heb je zin in?</string>
     <string name="scout_your_taste">Jouw smaak</string>
     <string name="scout_your_taste_sub">Bekijk wat Scout heeft geleerd en pas het aan</string>
-    <string name="scout_q_watching">Wat kijken</string>
-    <string name="scout_q_mood">Stemming</string>
     <string name="scout_q_who">Wie kijkt er</string>
     <string name="scout_watch_anything">Maakt niet uit</string>
     <string name="scout_watch_movie">Film</string>
@@ -18,17 +16,11 @@
     <string name="scout_time_under_90">Onder 90 min</string>
     <string name="scout_complete_series">Afgeronde series</string>
     <string name="scout_family_night">Familieavond</string>
-    <string name="scout_family_note">Tot PG, geen horror</string>
-    <string name="scout_show_picks">Suggesties tonen</string>
     <string name="scout_more_filters">Meer filters</string>
-    <string name="scout_ask_words">Vraag het in je eigen woorden</string>
-    <string name="scout_tune_it">Bijstellen</string>
     <string name="scout_tune_more">Nog drie</string>
     <string name="scout_tune_lighter">Luchtiger</string>
     <string name="scout_tune_newer">Nieuwer</string>
     <string name="scout_tune_older">Ouder</string>
-    <string name="scout_start_over">Opnieuw beginnen</string>
-    <string name="scout_picked_here">Op dit apparaat gekozen op basis van wat je kijkt</string>
     <string name="scout_nothing_fits">Niets past bij dat alles</string>
     <string name="scout_nothing_fits_sub">Probeer een filter uit te zetten of wijzig een antwoord.</string>
     <string name="scout_why_feel_good">Warm en makkelijk om te kijken.</string>
@@ -40,7 +32,6 @@
     <string name="scout_why_tears">Houd de zakdoekjes klaar.</string>
     <string name="scout_why_slow">Traag, maar de moeite waard.</string>
     <string name="scout_why_weird">Ongewoon, op een goede manier.</string>
-    <string name="scout_why_family">Geschikt voor iedereen.</string>
     <string name="scout_why_finished">Afgerond, dus geen wachten.</string>
     <string name="scout_why_gem">Weinig gezien en goed beoordeeld.</string>
     <string name="scout_why_well_rated">Nieuw voor jou en goed beoordeeld.</string>
@@ -58,8 +49,6 @@
     <string name="scout_taste_genres">Genres</string>
     <string name="scout_taste_decades">Decennia</string>
     <string name="scout_taste_from">Herkomst</string>
-    <string name="scout_taste_built_all">Gebaseerd op je %1$d bekeken titels en %2$d duimen. Blijft op deze box.</string>
-    <string name="scout_taste_built_latest">Gebaseerd op je laatste %1$d van %2$d bekeken titels en %3$d duimen. Blijft op deze box.</string>
     <string name="scout_taste_thumbs">Jouw duimen (%1$d)</string>
     <string name="scout_taste_start_fresh">Opnieuw beginnen</string>
     <string name="scout_taste_working">%1$d van %2$d titels opzoeken</string>
@@ -84,7 +73,6 @@
     <string name="scout_region_latin_america">Latijns-Amerika</string>
     <string name="scout_region_australia_nz">Australië en NZ</string>
     <string name="scout_q_how_long">Hoe lang</string>
-    <string name="scout_q_topic">Onderwerp</string>
     <string name="scout_slice_action">Vol actie</string>
     <string name="scout_slice_scary">Eng</string>
     <string name="scout_slice_romantic">Romantisch</string>
@@ -156,7 +144,6 @@
     <string name="scout_taste_stat_no">Niets voor jou</string>
     <string name="scout_taste_directors">Regisseurs en makers</string>
     <string name="scout_taste_actors">Acteurs</string>
-    <string name="scout_taste_shaping">Titels die je suggesties bepalen</string>
     <string name="scout_taste_learn">Help Scout leren</string>
     <string name="scout_taste_seen">Heb je %1$s gezien?</string>
     <string name="scout_taste_learn_sub">Beoordeel af en toe een titel, dan worden je suggesties sneller beter.</string>

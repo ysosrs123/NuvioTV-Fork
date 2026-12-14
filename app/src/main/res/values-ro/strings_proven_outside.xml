@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_check_slow_title">Filmul sosește prea încet</string>
+    <string name="player_check_slow">Sosește cu aproximativ %1$s, iar acest film are nevoie de aproximativ %2$s ca să ruleze fără opriri. Arc nu îl poate face să sosească mai repede. Încearcă altă sursă sau o copie mai mică, de exemplu 1080p.</string>
+    <string name="player_check_slow_everywhere_title">Toate sursele sosesc prea încet</string>
+    <string name="player_check_slow_everywhere">Ultimele %1$d surse, fiecare de pe alt server, au sosit toate cu %2$s sau mai puțin, iar acest film are nevoie de aproximativ %3$s. Când toate serverele sunt atât de lente, limita este de obicei conexiunea la internet sau Wi-Fi-ul, nu Arc. Alege o copie mai mică, de exemplu 1080p sau WEB.</string>
+    <string name="player_check_torrent_dead_title">Nimeni nu trimite acest torrent</string>
+    <string name="player_check_torrent_dead">Timp de %1$d secunde nimeni nu a trimis nimic din acest torrent. Cauza este torrentul, nu Arc. Încearcă o sursă cu mai mulți seederi sau o sursă Debrid.</string>
+    <string name="player_error_card_bandwidth">Serverul acestei surse spune că și-a epuizat lățimea de bandă deocamdată (eroarea %1$d). Cauza este sursa, nu Arc. Încearcă altă sursă sau încearcă aceasta mai târziu.</string>
+    <string name="player_error_card_limit_wait">Acest serviciu îi cere lui Arc să aștepte %1$s înainte de a încerca din nou. Cauza este serviciul, nu Arc. Alege o sursă de pe alt server sau încearcă aceasta mai târziu.</string>
+    <string name="player_error_card_empty_playlist_title">Sursa a trimis o listă de redare goală</string>
+    <string name="player_error_card_empty_playlist">Serverul acestei surse a răspuns cu o listă de redare goală, deci nu există nimic de redat. Cauza este sursa, nu Arc. Încearcă altă sursă sau încearcă aceasta mai târziu.</string>
+    <string name="player_error_card_box_software">Acest dispozitiv nu are cip video pentru %1$s, așa că imaginea trebuie decodată software, iar acest dispozitiv este prea lent pentru asta. Cauza este dispozitivul, nu Arc. Alege altă copie într-un alt format, de exemplu H.264.</string>
+    <string name="player_error_card_storage_title">Spațiul de stocare al acestui dispozitiv este plin</string>
+    <string name="report_check_blocked_hint_here">Arc nu poate rezolva asta, așa că nu e nevoie să o raportezi.</string>
+</resources>

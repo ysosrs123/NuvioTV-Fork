@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_check_slow_title">作品の受信が遅すぎます</string>
+    <string name="player_check_slow">受信速度は約%1$sですが、この作品を止まらずに再生するには約%2$sが必要です。Arcでは受信を速くできません。別のソースか、1080pなど小さめのコピーを試してください。</string>
+    <string name="player_check_slow_everywhere_title">どのソースも受信が遅すぎます</string>
+    <string name="player_check_slow_everywhere">それぞれ別のサーバーから届いた直近%1$d件のソースは、どれも%2$s以下でした。この作品には約%3$sが必要です。どのサーバーもこれほど遅い場合、原因はたいていArcではなく、インターネット回線かWi-Fiにあります。1080pやWEBなど小さめのコピーを選んでください。</string>
+    <string name="player_check_torrent_dead_title">このトレントは誰も送信していません</string>
+    <string name="player_check_torrent_dead">%1$d秒間、このトレントのデータを送った人はいませんでした。原因はArcではなく、トレント側にあります。シードの多いソースか、Debridのソースを試してください。</string>
+    <string name="player_error_card_bandwidth">このソースのサーバーは、現在帯域の上限に達していると返しました（エラー%1$d）。原因はArcではなく、ソース側にあります。別のソースを試すか、後でもう一度お試しください。</string>
+    <string name="player_error_card_limit_wait">このサービスは、再試行まで%1$s待つようArcに求めています。原因はArcではなく、サービス側にあります。別のサーバーのソースを選ぶか、後でお試しください。</string>
+    <string name="player_error_card_empty_playlist_title">ソースから空のプレイリストが届きました</string>
+    <string name="player_error_card_empty_playlist">このソースのサーバーが空のプレイリストを返したため、再生できるものがありません。原因はArcではなく、ソース側にあります。別のソースを試すか、後でもう一度お試しください。</string>
+    <string name="player_error_card_box_software">この端末には%1$s用のビデオチップがないため、映像をソフトウェアでデコードする必要がありますが、この端末ではその処理が追いつきません。原因はArcではなく、端末側にあります。H.264など別の形式のコピーを選んでください。</string>
+    <string name="player_error_card_storage_title">この端末のストレージがいっぱいです</string>
+    <string name="report_check_blocked_hint_here">Arcでは解決できないため、報告する必要はありません。</string>
+</resources>

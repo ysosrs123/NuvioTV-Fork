@@ -16,7 +16,6 @@
     <string name="backup_restore_phone_sub">Στείλτε ένα αρχείο αντιγράφου από κινητό στο ίδιο Wi-Fi</string>
     <string name="backup_newest">Νεότερο: %1$s</string>
     <string name="backup_working">Δημιουργία αντιγράφου…</string>
-    <string name="backup_restoring">Επαναφορά…</string>
     <string name="backup_saved_title">Το αντίγραφο αποθηκεύτηκε</string>
     <string name="backup_saved_where">%1$s στις Λήψεις</string>
     <string name="backup_part_profiles">Προφίλ</string>

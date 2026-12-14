@@ -3,8 +3,8 @@
     <string name="player_error_startup_video_track_unreadable">Arc heeft dit bestand gelezen en er geen beeld in gevonden dat het kan afspelen. Bestanden voor videobewerking, zoals Apple ProRes, zijn zo. Kies een andere versie van de titel.</string>
     <string name="player_error_card_silent_title">De bron gaf geen antwoord</string>
     <string name="player_error_card_silent">De server van deze bron heeft %1$d s geen video gestuurd. Dit ligt aan de bron, niet aan Arc. Probeer een andere bron, of probeer deze later opnieuw.</string>
-    <string name="player_error_card_slow_title">Deze bron is erg traag</string>
-    <string name="player_error_card_slow">Arc ontving %1$s in %2$d s, ongeveer %3$s. Deze film heeft ongeveer %4$s nodig om zonder haperen te spelen. Dit ligt aan de bron, niet aan Arc. Probeer een andere bron.</string>
+    <string name="player_error_card_slow_title">De film komt te langzaam binnen</string>
+    <string name="player_error_card_slow">Arc ontving %1$s in %2$d s, ongeveer %3$s. Deze film heeft ongeveer %4$s nodig om zonder haperen te spelen. Arc kan hem niet sneller laten binnenkomen. Probeer een andere bron of een kleinere versie, zoals 1080p.</string>
     <string name="player_error_card_fault_title">De server van de bron heeft een storing</string>
     <string name="player_error_card_fault">De server van deze bron antwoordde met een fout (%1$d). Dit ligt aan de bron, niet aan Arc. Probeer een andere bron, of probeer deze later opnieuw.</string>
     <string name="player_error_card_blocked_title">De bron heeft deze link geblokkeerd</string>
@@ -22,8 +22,12 @@
     <string name="player_error_card_not_video_title">Deze link is geen video</string>
     <string name="player_error_card_not_video">De server stuurde iets wat geen video is, vaak een webpagina of een archief. Dit ligt aan de bron, niet aan Arc. Probeer een andere bron.</string>
     <string name="player_error_card_box_title">Dit apparaat kan dit bestand niet afspelen</string>
-    <string name="player_error_card_box">Dit bestand is %1$s, meer dan de videochip van dit apparaat aankan. Dit ligt aan het apparaat, niet aan Arc. Kies een andere versie van de titel, zoals 4K of 1080p.</string>
-    <string name="player_error_card_box_no_detail">Het videoformaat van dit bestand is meer dan de videochip van dit apparaat aankan. Dit ligt aan het apparaat, niet aan Arc. Kies een andere versie van de titel, zoals 4K of 1080p.</string>
+    <string name="player_error_card_box">Dit bestand is %1$s, meer dan de videochip van dit apparaat aankan. Dit ligt aan het apparaat, niet aan Arc. Kies een andere versie van de titel.</string>
+    <string name="player_error_card_box_no_detail">Het videoformaat van dit bestand is meer dan de videochip van dit apparaat aankan. Dit ligt aan het apparaat, niet aan Arc. Kies een andere versie van de titel.</string>
+    <string name="player_error_card_box_large">Dit bestand is %1$s, meer dan de videochip van dit apparaat aankan. Dit ligt aan het apparaat, niet aan Arc. Kies een 1080p-versie van de titel.</string>
+    <string name="player_error_card_box_rext">Dit bestand gebruikt HEVC Range Extensions, een ongebruikelijk formaat dat de videochip van de meeste tv-apparaten niet kan afspelen. Dit ligt aan het apparaat, niet aan Arc. Kies een standaardversie van de titel (HEVC Main 10 of H.264).</string>
+    <string name="player_error_card_box_rext_slow">Dit bestand gebruikt HEVC Range Extensions, een ongebruikelijk formaat dat de videochip van de meeste tv-apparaten niet kan afspelen. Dit apparaat is ook te traag om het softwarematig af te spelen. Dit ligt aan het apparaat, niet aan Arc. Kies een standaardversie van de titel (HEVC Main 10 of H.264).</string>
+    <string name="player_error_card_box_hi10p">Dit bestand gebruikt 10-bit H.264, een ongebruikelijk formaat dat de videochip van de meeste tv-apparaten niet kan afspelen. Dit ligt aan het apparaat, niet aan Arc. Kies een standaardversie van de titel (HEVC Main 10 of 8-bit H.264).</string>
     <string name="player_error_card_unreadable_title">Arc kan het beeld van dit bestand niet lezen</string>
     <string name="player_error_facts_no_answer">geen antwoord</string>
     <string name="player_error_facts_no_connection">geen verbinding</string>

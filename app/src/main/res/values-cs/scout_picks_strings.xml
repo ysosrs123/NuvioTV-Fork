@@ -10,6 +10,7 @@
     <string name="scout_picks_row_genre">Více: %1$s</string>
     <string name="scout_picks_row_new">Novinky pro vás</string>
     <string name="scout_picks_row_trending">Trendy pro vás</string>
+    <string name="scout_picks_row_language">Teď populární: %1$s</string>
     <string name="scout_picks_quick_title">Vyberte pět oblíbených</string>
     <string name="scout_picks_quick_sub">Scout tak bude mít náskok. Kdykoli je můžete změnit v části Váš vkus.</string>
     <string name="scout_picks_quick_row_sub">Rychlý způsob, jak Scout naučit, co vás baví</string>

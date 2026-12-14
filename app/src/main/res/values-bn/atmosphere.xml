@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="atmosphere_title">অ্যাটমোস্ফিয়ার</string>
+    <string name="atmosphere_subtitle">এই প্রোফাইলের জন্য হোম, কে দেখছেন এবং ইন্ট্রোতে মৌসুমি ও মেজাজের এফেক্ট</string>
+    <string name="atmosphere_subtitle_home">এই প্রোফাইলের জন্য হোমে মৌসুমি ও মেজাজের এফেক্ট</string>
+    <string name="atmosphere_off_hint">অ্যাটমোস্ফিয়ার চালু করতে একটি থিম বেছে নিন</string>
+    <string name="atmosphere_mode_off">বন্ধ</string>
+    <string name="atmosphere_mode_special_days">বিশেষ দিনে</string>
+    <string name="atmosphere_mode_always">সবসময়</string>
+    <string name="atmosphere_theme_label">থিম</string>
+    <string name="atmosphere_value_always">সবসময়, %1$s</string>
+    <string name="atmosphere_tile_special_days_hint">OK চাপলে প্রতিদিনের জন্য একটি থিম বেছে নেওয়া হয়</string>
+    <string name="atmosphere_group_special_days">বিশেষ দিন</string>
+    <string name="atmosphere_group_any_time">যেকোনো সময়</string>
+
+    <string name="atmosphere_theme_christmas">বড়দিন</string>
+    <string name="atmosphere_theme_new_year">নববর্ষ</string>
+    <string name="atmosphere_theme_spooky">ভুতুড়ে</string>
+    <string name="atmosphere_theme_lunar_new_year">চান্দ্র নববর্ষ</string>
+    <string name="atmosphere_theme_valentines">ভ্যালেন্টাইনস</string>
+    <string name="atmosphere_theme_easter">ইস্টার ও শরৎ</string>
+    <string name="atmosphere_theme_storm">ঝড়</string>
+    <string name="atmosphere_theme_cosy">আরামদায়ক</string>
+    <string name="atmosphere_theme_cinema">সিনেমার রাত</string>
+    <string name="atmosphere_theme_sakura">সাকুরা</string>
+    <string name="atmosphere_theme_neon">নিয়ন সিটি</string>
+
+    <string name="atmosphere_when_christmas">১ থেকে ২৬ ডিসেম্বর</string>
+    <string name="atmosphere_when_new_year">৩১ ডিসেম্বর ও ১ জানুয়ারি</string>
+    <string name="atmosphere_when_spooky">২৪ থেকে ৩১ অক্টোবর</string>
+    <string name="atmosphere_when_lunar_new_year">আগের সন্ধ্যা থেকে লণ্ঠন উৎসব পর্যন্ত</string>
+    <string name="atmosphere_when_valentines">১৩ ও ১৪ ফেব্রুয়ারি</string>
+    <string name="atmosphere_when_easter">ইস্টারের লম্বা সপ্তাহান্ত</string>
+
+    <string name="atmosphere_amount_title">এফেক্টের পরিমাণ</string>
+    <string name="atmosphere_amount_subtitle">এই ডিভাইস যতটা মসৃণভাবে সামলাতে পারে, বেশি কখনো তার বাইরে যায় না</string>
+    <string name="atmosphere_amount_less">কম</string>
+    <string name="atmosphere_amount_normal">স্বাভাবিক</string>
+    <string name="atmosphere_amount_more">বেশি</string>
+
+    <string name="atmosphere_greeting_title">শুভেচ্ছা</string>
+    <string name="atmosphere_greeting_subtitle">বিশেষ দিনে হোমে শিরোনামের উপরে একটি লাইন</string>
+    <string name="atmosphere_decorations_title">অবতারের সাজ</string>
+    <string name="atmosphere_decorations_subtitle">কে দেখছেন স্ক্রিনে এই প্রোফাইলের অবতারে টুপি ও অন্যান্য সাজ। সেখানকার এফেক্ট শেষ ব্যবহৃত প্রোফাইল অনুযায়ী চলে</string>
+    <string name="atmosphere_opening_sound_title">শুরুর সাউন্ড</string>
+    <string name="atmosphere_opening_sound_subtitle">ইন্ট্রোতে থিমের নিজস্ব সাউন্ড বাজে। ইন্ট্রো সাউন্ড চালু থাকতে হবে</string>
+    <string name="atmosphere_moment_sounds_title">মুহূর্তের সাউন্ড</string>
+    <string name="atmosphere_moment_sounds_subtitle">বিদ্যুৎ চমকের পরে মেঘের গর্জন, মধ্যরাতে আতশবাজি। ইন্ট্রো সাউন্ড চালু থাকতে হবে</string>
+    <string name="atmosphere_background_sound_title">পেছনের সাউন্ড</string>
+    <string name="atmosphere_background_sound_subtitle">হোমে মৃদু বৃষ্টি, আগুন বা বাতাসের শব্দ। ট্রেলার ও প্লেব্যাকের সময় থেমে যায়</string>
+    <string name="atmosphere_less_flashing_title">কম ঝলকানি</string>
+    <string name="atmosphere_less_flashing_subtitle">বিদ্যুৎ চমক ও আতশবাজি হয়ে যায় নরম আভা</string>
+
+    <string name="atmosphere_greeting_christmas">শুভ বড়দিন, %1$s</string>
+    <string name="atmosphere_greeting_new_year_eve">বছরের শেষ রাত, %1$s</string>
+    <string name="atmosphere_greeting_new_year">শুভ নববর্ষ, %1$s</string>
+    <string name="atmosphere_greeting_spooky">শুভ হ্যালোইন, %1$s</string>
+    <string name="atmosphere_greeting_lunar_new_year">শুভ চান্দ্র নববর্ষ, %1$s</string>
+    <string name="atmosphere_greeting_valentines">শুভ ভ্যালেন্টাইনস ডে, %1$s</string>
+    <string name="atmosphere_greeting_easter">শুভ ইস্টার, %1$s</string>
+
+    <string name="atmosphere_about_christmas">তুষার, একটু ঠান্ডা ছবি আর একটি শুভেচ্ছা</string>
+    <string name="atmosphere_about_new_year">আতশবাজি আর একটি শুভেচ্ছা</string>
+    <string name="atmosphere_about_spooky">ভেসে বেড়ানো কুয়াশা, বাদুড়, একটু ঠান্ডা ও অন্ধকার ছবি আর একটি শুভেচ্ছা</string>
+    <string name="atmosphere_about_lunar_new_year">উড়ে চলা লণ্ঠন, সোনালি ধুলো, একটু উষ্ণ ছবি আর একটি শুভেচ্ছা</string>
+    <string name="atmosphere_about_valentines">ঝরে পড়া গোলাপের পাপড়ি, একটু উষ্ণ ছবি আর একটি শুভেচ্ছা</string>
+    <string name="atmosphere_about_easter">উড়ে পড়া শরতের পাতা আর একটি শুভেচ্ছা</string>
+    <string name="atmosphere_about_easter_north">বসন্তের ফুলের পাপড়ি আর একটি শুভেচ্ছা</string>
+    <string name="atmosphere_about_storm">বৃষ্টি, বিদ্যুৎ চমক আর একটু অন্ধকার ও ঠান্ডা ছবি</string>
+    <string name="atmosphere_about_cosy">উড়ে ওঠা অঙ্গার আর আগুনের উষ্ণ আলো</string>
+    <string name="atmosphere_about_cinema">ধুলোসহ প্রজেক্টরের আলো আর সূক্ষ্ম ফিল্ম গ্রেন</string>
+    <string name="atmosphere_about_sakura">চেরি ফুলের পাপড়ি আর হালকা গোলাপি ছবি</string>
+    <string name="atmosphere_about_neon">শহরের আলো, হালকা বৃষ্টি আর বেগুনি ছবি</string>
+    <string name="atmosphere_try_hint">হোমে %1$d সেকেন্ডের জন্য চেষ্টা করে দেখতে OK চেপে ধরে রাখুন</string>
+    <string name="atmosphere_quiet_small_device">চলমান এফেক্ট বন্ধ: এই ডিভাইস সেগুলোর জন্য যথেষ্ট শক্তিশালী নয়</string>
+    <string name="atmosphere_quiet_animations_off">চলমান এফেক্ট বন্ধ, কারণ এই ডিভাইসে অ্যানিমেশন বন্ধ করা আছে</string>
+    <string name="atmosphere_quiet_hot">এই ডিভাইস গরম থাকায় চলমান এফেক্ট বিশ্রামে আছে</string>
+    <string name="atmosphere_quiet_slow_frames">এই ডিভাইসে ধীর ফ্রেমের পরে হোমে থামানো হয়েছে, Arc আবার চালু হলে ফিরে আসবে</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_check_slow_title">Phim đang tải về quá chậm</string>
+    <string name="player_check_slow">Phim đang tải về khoảng %1$s, trong khi phim này cần khoảng %2$s để phát không bị dừng. Arc không thể làm phim tải về nhanh hơn. Hãy thử nguồn khác hoặc một bản nhỏ hơn, như 1080p.</string>
+    <string name="player_check_slow_everywhere_title">Mọi nguồn đều tải về quá chậm</string>
+    <string name="player_check_slow_everywhere">%1$d nguồn gần nhất, mỗi nguồn từ một máy chủ khác nhau, đều chỉ tải về %2$s trở xuống, trong khi phim này cần khoảng %3$s. Khi mọi máy chủ đều chậm như vậy, giới hạn thường nằm ở kết nối internet hoặc Wi-Fi, không phải ở Arc. Hãy chọn một bản nhỏ hơn, như 1080p hoặc WEB.</string>
+    <string name="player_check_torrent_dead_title">Không ai đang gửi torrent này</string>
+    <string name="player_check_torrent_dead">Trong %1$d giây không ai gửi bất kỳ phần nào của torrent này. Nguyên nhân là ở torrent, không phải ở Arc. Hãy thử nguồn có nhiều seed hơn hoặc nguồn Debrid.</string>
+    <string name="player_error_card_bandwidth">Máy chủ của nguồn này cho biết đã dùng hết băng thông trong lúc này (lỗi %1$d). Nguyên nhân là ở nguồn, không phải ở Arc. Hãy thử nguồn khác hoặc thử lại nguồn này sau.</string>
+    <string name="player_error_card_limit_wait">Dịch vụ này yêu cầu Arc đợi %1$s trước khi thử lại. Nguyên nhân là ở dịch vụ, không phải ở Arc. Hãy chọn nguồn từ máy chủ khác hoặc thử nguồn này sau.</string>
+    <string name="player_error_card_empty_playlist_title">Nguồn đã gửi một danh sách phát trống</string>
+    <string name="player_error_card_empty_playlist">Máy chủ của nguồn này trả về một danh sách phát trống, nên không có gì để phát. Nguyên nhân là ở nguồn, không phải ở Arc. Hãy thử nguồn khác hoặc thử lại nguồn này sau.</string>
+    <string name="player_error_card_box_software">Thiết bị này không có chip video cho %1$s, nên hình ảnh phải được giải mã bằng phần mềm, và thiết bị này quá chậm để làm việc đó. Nguyên nhân là ở thiết bị, không phải ở Arc. Hãy chọn bản khác ở định dạng khác, như H.264.</string>
+    <string name="player_error_card_storage_title">Bộ nhớ của thiết bị này đã đầy</string>
+    <string name="report_check_blocked_hint_here">Arc không thể khắc phục, nên bạn không cần báo cáo.</string>
+</resources>

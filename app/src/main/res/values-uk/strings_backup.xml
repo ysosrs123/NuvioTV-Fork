@@ -16,7 +16,6 @@
     <string name="backup_restore_phone_sub">Надішліть файл копії з телефона в тій самій мережі Wi-Fi</string>
     <string name="backup_newest">Найновіша: %1$s</string>
     <string name="backup_working">Створення копії…</string>
-    <string name="backup_restoring">Відновлення…</string>
     <string name="backup_saved_title">Копію збережено</string>
     <string name="backup_saved_where">%1$s у папці «Завантаження»</string>
     <string name="backup_part_profiles">Профілі</string>

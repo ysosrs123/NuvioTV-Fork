@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_check_slow_title">Film dociera zbyt wolno</string>
+    <string name="player_check_slow">Dociera z prędkością około %1$s, a ten film potrzebuje około %2$s, żeby grać bez zatrzymań. Arc nie może sprawić, żeby docierał szybciej. Spróbuj innego źródła albo mniejszej kopii, np. 1080p.</string>
+    <string name="player_check_slow_everywhere_title">Każde źródło dociera zbyt wolno</string>
+    <string name="player_check_slow_everywhere">Ostatnie źródła (%1$d), każde z innego serwera, docierały z prędkością %2$s lub mniejszą, a ten film potrzebuje około %3$s. Gdy każdy serwer jest tak wolny, ograniczeniem jest zwykle łącze internetowe lub Wi-Fi, a nie Arc. Wybierz mniejszą kopię, np. 1080p albo WEB.</string>
+    <string name="player_check_torrent_dead_title">Nikt nie wysyła tego torrenta</string>
+    <string name="player_check_torrent_dead">Przez %1$d s nikt nie wysłał niczego z tego torrenta. To wina torrenta, nie Arc. Spróbuj źródła z większą liczbą seedów albo źródła Debrid.</string>
+    <string name="player_error_card_bandwidth">Serwer tego źródła informuje, że na razie wyczerpał limit transferu (błąd %1$d). To wina źródła, nie Arc. Spróbuj innego źródła albo spróbuj tego później.</string>
+    <string name="player_error_card_limit_wait">Ta usługa prosi Arc, żeby odczekał %1$s przed kolejną próbą. To wina usługi, nie Arc. Wybierz źródło z innego serwera albo spróbuj tego później.</string>
+    <string name="player_error_card_empty_playlist_title">Źródło wysłało pustą playlistę</string>
+    <string name="player_error_card_empty_playlist">Serwer tego źródła odpowiedział pustą playlistą, więc nie ma czego odtworzyć. To wina źródła, nie Arc. Spróbuj innego źródła albo spróbuj tego później.</string>
+    <string name="player_error_card_box_software">To urządzenie nie ma układu wideo dla %1$s, więc obraz musi być dekodowany programowo, a to urządzenie jest na to zbyt wolne. To wina urządzenia, nie Arc. Wybierz inną kopię w innym formacie, np. H.264.</string>
+    <string name="player_error_card_storage_title">Pamięć tego urządzenia jest pełna</string>
+    <string name="report_check_blocked_hint_here">Arc nie może tego naprawić, więc nie trzeba tego zgłaszać.</string>
+</resources>

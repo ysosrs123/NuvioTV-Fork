@@ -2,6 +2,20 @@
 <resources>
     <string name="scout_region_south_asia">Nam Á</string>
     <string name="scout_award_criterion">Criterion Collection</string>
+    <string name="scout_award_aacta">Giải AACTA</string>
+    <string name="scout_award_cesar">Giải César</string>
+    <string name="scout_award_goya">Giải Goya</string>
+    <string name="scout_award_david">David di Donatello</string>
+    <string name="scout_award_german">Giải phim Đức</string>
+    <string name="scout_award_japan_academy">Giải Viện Hàn lâm Nhật Bản</string>
+    <string name="scout_award_korea">Giải phim Hàn Quốc</string>
+    <string name="scout_award_golden_horse">Giải Kim Mã</string>
+    <string name="scout_award_india">Giải phim Ấn Độ</string>
+    <string name="scout_award_ariel">Giải Ariel</string>
+    <string name="scout_award_guldbagge">Giải Guldbagge</string>
+    <string name="scout_award_denmark">Giải phim Đan Mạch</string>
+    <string name="scout_award_amanda">Giải Amanda</string>
+    <string name="scout_award_jussi">Giải Jussi</string>
     <string name="scout_award_bafta_nominees">BAFTA: được đề cử</string>
     <string name="scout_award_globes_nominees">Quả Cầu Vàng: được đề cử</string>
     <string name="scout_award_emmy_nominees">Emmys: được đề cử</string>
@@ -12,4 +26,20 @@
     <string name="scout_award_tab_actress">Nữ diễn viên</string>
     <string name="scout_award_tab_international">Quốc tế</string>
     <string name="scout_award_tab_limited">Phim truyền hình ngắn tập</string>
+    <string name="scout_award_festivals">Phim thắng giải liên hoan</string>
+    <string name="scout_award_european">Giải thưởng Điện ảnh châu Âu</string>
+    <string name="scout_award_spirit">Giải Tinh thần Độc lập</string>
+    <string name="scout_award_canada">Giải Màn ảnh Canada</string>
+    <string name="scout_award_hong_kong">Giải Kim Tượng Hồng Kông</string>
+    <string name="scout_award_golden_rooster">Giải Kim Kê</string>
+    <string name="scout_award_silver_condor">Giải Thần ưng Bạc</string>
+    <string name="scout_award_grande_otelo">Giải Grande Otelo</string>
+    <string name="scout_award_tab_berlin">Berlin</string>
+    <string name="scout_award_tab_locarno">Locarno</string>
+    <string name="scout_award_tab_san_sebastian">San Sebastián</string>
+    <string name="scout_award_tab_karlovy_vary">Karlovy Vary</string>
+    <string name="scout_award_tab_tokyo">Tokyo</string>
+    <string name="scout_award_tab_toronto">Toronto</string>
+    <string name="scout_award_tab_sundance">Sundance</string>
+    <string name="scout_slice_lunar_new_year">Phim Tết Nguyên đán</string>
 </resources>

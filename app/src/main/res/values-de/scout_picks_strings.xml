@@ -10,6 +10,7 @@
     <string name="scout_picks_row_genre">Mehr %1$s</string>
     <string name="scout_picks_row_new">Neu für dich</string>
     <string name="scout_picks_row_trending">Angesagt für dich</string>
+    <string name="scout_picks_row_language">Beliebt auf %1$s</string>
     <string name="scout_picks_quick_title">Wähle fünf Lieblingstitel</string>
     <string name="scout_picks_quick_sub">Das verschafft Scout einen Vorsprung. Ändere sie jederzeit unter Dein Geschmack.</string>
     <string name="scout_picks_quick_row_sub">So zeigst du Scout schnell, was dir gefällt</string>

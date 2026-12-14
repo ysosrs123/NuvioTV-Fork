@@ -3,8 +3,6 @@
     <string name="scout_mood_question">Ne izlemek istersiniz?</string>
     <string name="scout_your_taste">Zevkiniz</string>
     <string name="scout_your_taste_sub">Scout\'un öğrendiklerine bakın ve ayarlayın</string>
-    <string name="scout_q_watching">Ne izleniyor</string>
-    <string name="scout_q_mood">Ruh hali</string>
     <string name="scout_q_who">Kim izliyor</string>
     <string name="scout_watch_anything">Herhangi bir şey</string>
     <string name="scout_watch_movie">Film</string>
@@ -18,17 +16,11 @@
     <string name="scout_time_under_90">90 dk altı</string>
     <string name="scout_complete_series">Bitmiş diziler</string>
     <string name="scout_family_night">Aile gecesi</string>
-    <string name="scout_family_note">PG\'ye kadar, korku yok</string>
-    <string name="scout_show_picks">Önerileri göster</string>
     <string name="scout_more_filters">Diğer filtreler</string>
-    <string name="scout_ask_words">Kendi sözlerinizle sorun</string>
-    <string name="scout_tune_it">Ayarla</string>
     <string name="scout_tune_more">Üç tane daha</string>
     <string name="scout_tune_lighter">Daha hafif</string>
     <string name="scout_tune_newer">Daha yeni</string>
     <string name="scout_tune_older">Daha eski</string>
-    <string name="scout_start_over">Baştan başlat</string>
-    <string name="scout_picked_here">İzlediklerinize göre bu cihazda seçildi</string>
     <string name="scout_nothing_fits">Bunların hepsine uyan bir şey yok</string>
     <string name="scout_nothing_fits_sub">Bir filtreyi kapatmayı deneyin veya bir yanıtı değiştirin.</string>
     <string name="scout_why_feel_good">Sıcak ve kolay izlenir.</string>
@@ -40,7 +32,6 @@
     <string name="scout_why_tears">Mendilleri hazırlayın.</string>
     <string name="scout_why_slow">Yavaş ama buna değer.</string>
     <string name="scout_why_weird">İyi anlamda sıra dışı.</string>
-    <string name="scout_why_family">Herkese uygun.</string>
     <string name="scout_why_finished">Bitti, yani bekleme yok.</string>
     <string name="scout_why_gem">Az kişi izledi ve puanı yüksek.</string>
     <string name="scout_why_well_rated">Sizin için yeni ve puanı yüksek.</string>
@@ -58,8 +49,6 @@
     <string name="scout_taste_genres">Türler</string>
     <string name="scout_taste_decades">On yıllar</string>
     <string name="scout_taste_from">Nereden</string>
-    <string name="scout_taste_built_all">İzlediğiniz %1$d yapım ve %2$d başparmağa dayanır. Bu cihazda kalır.</string>
-    <string name="scout_taste_built_latest">İzlediğiniz %2$d yapımdan son %1$d tanesine ve %3$d başparmağa dayanır. Bu cihazda kalır.</string>
     <string name="scout_taste_thumbs">Başparmaklarınız (%1$d)</string>
     <string name="scout_taste_start_fresh">Baştan başla</string>
     <string name="scout_taste_working">%1$d / %2$d yapım aranıyor</string>
@@ -84,7 +73,6 @@
     <string name="scout_region_latin_america">Latin Amerika</string>
     <string name="scout_region_australia_nz">Avustralya ve Yeni Zelanda</string>
     <string name="scout_q_how_long">Ne kadar</string>
-    <string name="scout_q_topic">Konu</string>
     <string name="scout_slice_action">Aksiyon dolu</string>
     <string name="scout_slice_scary">Korkutucu</string>
     <string name="scout_slice_romantic">Romantik</string>
@@ -156,7 +144,6 @@
     <string name="scout_taste_stat_no">Size göre değil</string>
     <string name="scout_taste_directors">Yönetmenler ve yaratıcılar</string>
     <string name="scout_taste_actors">Oyuncular</string>
-    <string name="scout_taste_shaping">Önerilerinizi şekillendiren yapımlar</string>
     <string name="scout_taste_learn">Scout\'un öğrenmesine yardım edin</string>
     <string name="scout_taste_seen">%1$s izlediniz mi?</string>
     <string name="scout_taste_learn_sub">Arada bir yapım puanlayın, önerileriniz daha hızlı iyileşsin.</string>

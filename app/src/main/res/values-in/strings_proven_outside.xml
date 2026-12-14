@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_check_slow_title">Film datang terlalu lambat</string>
+    <string name="player_check_slow">Film datang sekitar %1$s, sedangkan film ini butuh sekitar %2$s agar bisa diputar tanpa berhenti. Arc tidak bisa membuatnya datang lebih cepat. Coba sumber lain atau salinan yang lebih kecil, seperti 1080p.</string>
+    <string name="player_check_slow_everywhere_title">Semua sumber datang terlalu lambat</string>
+    <string name="player_check_slow_everywhere">%1$d sumber terakhir, masing-masing dari server yang berbeda, semuanya datang dengan %2$s atau kurang, sedangkan film ini butuh sekitar %3$s. Jika semua server selambat ini, batasnya biasanya ada di koneksi internet atau Wi-Fi, bukan di Arc. Pilih salinan yang lebih kecil, seperti 1080p atau WEB.</string>
+    <string name="player_check_torrent_dead_title">Tidak ada yang mengirim torrent ini</string>
+    <string name="player_check_torrent_dead">Selama %1$d detik tidak ada yang mengirim bagian apa pun dari torrent ini. Ini berasal dari torrent, bukan dari Arc. Coba sumber dengan lebih banyak seed, atau sumber Debrid.</string>
+    <string name="player_error_card_bandwidth">Server sumber ini mengatakan bahwa bandwidth-nya habis untuk sementara (error %1$d). Ini berasal dari sumber, bukan dari Arc. Coba sumber lain, atau coba sumber ini lagi nanti.</string>
+    <string name="player_error_card_limit_wait">Layanan ini meminta Arc menunggu %1$s sebelum mencoba lagi. Ini berasal dari layanan, bukan dari Arc. Pilih sumber dari server lain, atau coba sumber ini nanti.</string>
+    <string name="player_error_card_empty_playlist_title">Sumber mengirim daftar putar kosong</string>
+    <string name="player_error_card_empty_playlist">Server sumber ini menjawab dengan daftar putar kosong, jadi tidak ada yang bisa diputar. Ini berasal dari sumber, bukan dari Arc. Coba sumber lain, atau coba sumber ini lagi nanti.</string>
+    <string name="player_error_card_box_software">Perangkat ini tidak punya chip video untuk %1$s, jadi gambar harus didekode lewat software, dan perangkat ini terlalu lambat untuk itu. Ini berasal dari perangkat, bukan dari Arc. Pilih salinan lain dalam format berbeda, seperti H.264.</string>
+    <string name="player_error_card_storage_title">Penyimpanan perangkat ini penuh</string>
+    <string name="report_check_blocked_hint_here">Arc tidak bisa memperbaikinya, jadi tidak perlu melaporkannya.</string>
+</resources>

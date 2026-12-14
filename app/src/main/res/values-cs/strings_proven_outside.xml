@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_check_slow_title">Film přichází příliš pomalu</string>
+    <string name="player_check_slow">Přichází rychlostí asi %1$s a tento film potřebuje asi %2$s, aby hrál bez zastavování. Arc nedokáže, aby přicházel rychleji. Zkuste jiný zdroj nebo menší kopii, třeba 1080p.</string>
+    <string name="player_check_slow_everywhere_title">Všechny zdroje přicházejí příliš pomalu</string>
+    <string name="player_check_slow_everywhere">Poslední zdroje (%1$d), každý z jiného serveru, přicházely rychlostí %2$s nebo méně a tento film potřebuje asi %3$s. Když jsou takto pomalé všechny servery, omezení bývá v internetovém připojení nebo Wi-Fi, ne v Arc. Vyberte menší kopii, třeba 1080p nebo WEB.</string>
+    <string name="player_check_torrent_dead_title">Tento torrent nikdo neposílá</string>
+    <string name="player_check_torrent_dead">Po dobu %1$d s nikdo neposlal nic z tohoto torrentu. Příčina je v torrentu, ne v Arc. Zkuste zdroj s více seedy nebo zdroj Debrid.</string>
+    <string name="player_error_card_bandwidth">Server tohoto zdroje hlásí, že prozatím vyčerpal svůj datový limit (chyba %1$d). Příčina je ve zdroji, ne v Arc. Zkuste jiný zdroj nebo tento později.</string>
+    <string name="player_error_card_limit_wait">Tato služba žádá Arc, aby počkal %1$s, než to zkusí znovu. Příčina je ve službě, ne v Arc. Vyberte zdroj z jiného serveru nebo tento zkuste později.</string>
+    <string name="player_error_card_empty_playlist_title">Zdroj poslal prázdný playlist</string>
+    <string name="player_error_card_empty_playlist">Server tohoto zdroje odpověděl prázdným playlistem, takže není co přehrát. Příčina je ve zdroji, ne v Arc. Zkuste jiný zdroj nebo tento později.</string>
+    <string name="player_error_card_box_software">Toto zařízení nemá videočip pro %1$s, takže obraz se musí dekódovat softwarově, a na to je toto zařízení příliš pomalé. Příčina je v zařízení, ne v Arc. Vyberte jinou kopii v jiném formátu, třeba H.264.</string>
+    <string name="player_error_card_storage_title">Úložiště tohoto zařízení je plné</string>
+    <string name="report_check_blocked_hint_here">Arc to opravit nemůže, takže to není třeba nahlašovat.</string>
+</resources>

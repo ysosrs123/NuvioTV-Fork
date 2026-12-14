@@ -10,6 +10,7 @@
     <string name="scout_picks_row_genre">Več: %1$s</string>
     <string name="scout_picks_row_new">Novo za vas</string>
     <string name="scout_picks_row_trending">V trendu za vas</string>
+    <string name="scout_picks_row_language">Zdaj priljubljeno: %1$s</string>
     <string name="scout_picks_quick_title">Izberite pet priljubljenih</string>
     <string name="scout_picks_quick_sub">Tako ima Scout prednost. Spremenite jih lahko kadar koli v razdelku Vaš okus.</string>
     <string name="scout_picks_quick_row_sub">Hiter način, da Scoutu pokažete, kaj vam je všeč</string>

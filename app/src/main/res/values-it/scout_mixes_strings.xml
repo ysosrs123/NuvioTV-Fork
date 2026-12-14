@@ -37,7 +37,6 @@
     <string name="scout_mixes_keep_playing">Continua a riprodurre</string>
     <string name="scout_mixes_pick_sources">Scegli le sorgenti per me</string>
     <string name="scout_mixes_edit">Modifica mix</string>
-    <string name="scout_mixes_in_this_mix">In questo mix</string>
     <string name="scout_mixes_next_in">Prossimo in %1$s</string>
     <plurals name="scout_mixes_starts_in">
         <item quantity="one">Inizia tra %1$d secondo</item>

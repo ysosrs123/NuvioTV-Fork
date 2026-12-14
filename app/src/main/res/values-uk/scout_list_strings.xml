@@ -2,6 +2,20 @@
 <resources>
     <string name="scout_region_south_asia">Південна Азія</string>
     <string name="scout_award_criterion">Criterion Collection</string>
+    <string name="scout_award_aacta">Премія AACTA</string>
+    <string name="scout_award_cesar">Сезар</string>
+    <string name="scout_award_goya">Гойя</string>
+    <string name="scout_award_david">Давид ді Донателло</string>
+    <string name="scout_award_german">Німецькі кінопремії</string>
+    <string name="scout_award_japan_academy">Премія Японської кіноакадемії</string>
+    <string name="scout_award_korea">Корейські кінопремії</string>
+    <string name="scout_award_golden_horse">Золотий кінь</string>
+    <string name="scout_award_india">Індійські кінопремії</string>
+    <string name="scout_award_ariel">Аріель</string>
+    <string name="scout_award_guldbagge">Гульдбагге</string>
+    <string name="scout_award_denmark">Данські кінопремії</string>
+    <string name="scout_award_amanda">Аманда</string>
+    <string name="scout_award_jussi">Юссі</string>
     <string name="scout_award_bafta_nominees">BAFTA: номінанти</string>
     <string name="scout_award_globes_nominees">Золотий глобус: номінанти</string>
     <string name="scout_award_emmy_nominees">Emmys: номінанти</string>
@@ -12,4 +26,20 @@
     <string name="scout_award_tab_actress">Акторка</string>
     <string name="scout_award_tab_international">Міжнародний</string>
     <string name="scout_award_tab_limited">Мінісеріал</string>
+    <string name="scout_award_festivals">Переможці фестивалів</string>
+    <string name="scout_award_european">Європейська кінопремія</string>
+    <string name="scout_award_spirit">Премія «Незалежний дух»</string>
+    <string name="scout_award_canada">Канадська екранна премія</string>
+    <string name="scout_award_hong_kong">Гонконзька кінопремія</string>
+    <string name="scout_award_golden_rooster">Премія «Золотий півень»</string>
+    <string name="scout_award_silver_condor">Премія «Срібний кондор»</string>
+    <string name="scout_award_grande_otelo">Премія «Гранде Отело»</string>
+    <string name="scout_award_tab_berlin">Берлін</string>
+    <string name="scout_award_tab_locarno">Локарно</string>
+    <string name="scout_award_tab_san_sebastian">Сан-Себастьян</string>
+    <string name="scout_award_tab_karlovy_vary">Карлові Вари</string>
+    <string name="scout_award_tab_tokyo">Токіо</string>
+    <string name="scout_award_tab_toronto">Торонто</string>
+    <string name="scout_award_tab_sundance">Санденс</string>
+    <string name="scout_slice_lunar_new_year">Фільми до Місячного Нового року</string>
 </resources>

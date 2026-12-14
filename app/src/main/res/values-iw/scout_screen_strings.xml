@@ -3,8 +3,6 @@
     <string name="scout_mood_question">מה מתחשק לך לראות?</string>
     <string name="scout_your_taste">הטעם שלך</string>
     <string name="scout_your_taste_sub">אפשר לראות מה Scout למד ולכוונן אותו</string>
-    <string name="scout_q_watching">מה צופים</string>
-    <string name="scout_q_mood">מצב רוח</string>
     <string name="scout_q_who">מי צופה</string>
     <string name="scout_watch_anything">כל דבר</string>
     <string name="scout_watch_movie">סרט</string>
@@ -18,17 +16,11 @@
     <string name="scout_time_under_90">פחות מ-90 דק\'</string>
     <string name="scout_complete_series">סדרות שהסתיימו</string>
     <string name="scout_family_night">ערב משפחתי</string>
-    <string name="scout_family_note">עד PG, בלי אימה</string>
-    <string name="scout_show_picks">הצגת המלצות</string>
     <string name="scout_more_filters">עוד מסננים</string>
-    <string name="scout_ask_words">שאלה במילים שלך</string>
-    <string name="scout_tune_it">כוונון</string>
     <string name="scout_tune_more">עוד שלושה</string>
     <string name="scout_tune_lighter">קליל יותר</string>
     <string name="scout_tune_newer">חדש יותר</string>
     <string name="scout_tune_older">ישן יותר</string>
-    <string name="scout_start_over">מההתחלה</string>
-    <string name="scout_picked_here">נבחר במכשיר הזה לפי מה שצופים בו</string>
     <string name="scout_nothing_fits">שום דבר לא מתאים לכל זה</string>
     <string name="scout_nothing_fits_sub">נסו לכבות מסנן או לשנות תשובה.</string>
     <string name="scout_why_feel_good">חם וקל לצפייה.</string>
@@ -40,7 +32,6 @@
     <string name="scout_why_tears">כדאי להכין ממחטות.</string>
     <string name="scout_why_slow">קצב איטי, אבל זה משתלם.</string>
     <string name="scout_why_weird">יוצא דופן במובן הטוב.</string>
-    <string name="scout_why_family">מתאים לכולם.</string>
     <string name="scout_why_finished">הסתיימה, אז בלי המתנה.</string>
     <string name="scout_why_gem">מעט צפיות ודירוג טוב.</string>
     <string name="scout_why_well_rated">עוד לא ראית, והדירוג טוב.</string>
@@ -62,8 +53,6 @@
     <string name="scout_taste_genres">ז\'אנרים</string>
     <string name="scout_taste_decades">עשורים</string>
     <string name="scout_taste_from">מקור</string>
-    <string name="scout_taste_built_all">מבוסס על %1$d כותרים שנצפו ו-%2$d אגודלים. נשמר במכשיר הזה.</string>
-    <string name="scout_taste_built_latest">מבוסס על %1$d האחרונים מתוך %2$d כותרים שנצפו ו-%3$d אגודלים. נשמר במכשיר הזה.</string>
     <string name="scout_taste_thumbs">האגודלים שלך (%1$d)</string>
     <string name="scout_taste_start_fresh">התחלה מחדש</string>
     <string name="scout_taste_working">מחפש %1$d מתוך %2$d כותרים</string>
@@ -90,7 +79,6 @@
     <string name="scout_region_latin_america">אמריקה הלטינית</string>
     <string name="scout_region_australia_nz">אוסטרליה וניו זילנד</string>
     <string name="scout_q_how_long">כמה זמן</string>
-    <string name="scout_q_topic">נושא</string>
     <string name="scout_slice_action">מלא אקשן</string>
     <string name="scout_slice_scary">מפחיד</string>
     <string name="scout_slice_romantic">רומנטי</string>
@@ -162,7 +150,6 @@
     <string name="scout_taste_stat_no">לא בשבילך</string>
     <string name="scout_taste_directors">במאים ויוצרים</string>
     <string name="scout_taste_actors">שחקנים</string>
-    <string name="scout_taste_shaping">כותרים שמעצבים את ההמלצות</string>
     <string name="scout_taste_learn">עזרה ל-Scout ללמוד</string>
     <string name="scout_taste_seen">ראית את %1$s?</string>
     <string name="scout_taste_learn_sub">דירוג כותר מדי פעם ישפר את ההמלצות מהר יותר.</string>

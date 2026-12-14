@@ -16,7 +16,6 @@
     <string name="backup_restore_phone_sub">Pošlete soubor zálohy z telefonu ve stejné síti Wi-Fi</string>
     <string name="backup_newest">Nejnovější: %1$s</string>
     <string name="backup_working">Zálohování…</string>
-    <string name="backup_restoring">Obnovování…</string>
     <string name="backup_saved_title">Záloha uložena</string>
     <string name="backup_saved_where">%1$s ve Stažených souborech</string>
     <string name="backup_part_profiles">Profily</string>

@@ -3,8 +3,8 @@
     <string name="player_error_startup_video_track_unreadable">Arc je pročitao ovu datoteku, ali u njoj nije našao sliku koju može reproducirati. Takve su datoteke za videomontažu, poput Apple ProRes. Odaberi drugu verziju naslova.</string>
     <string name="player_error_card_silent_title">Izvor nije odgovorio</string>
     <string name="player_error_card_silent">Poslužitelj ovog izvora nije poslao video tijekom %1$d s. Uzrok je na strani izvora, a ne aplikacije Arc. Pokušaj drugi izvor ili ovaj ponovno kasnije.</string>
-    <string name="player_error_card_slow_title">Ovaj izvor je vrlo spor</string>
-    <string name="player_error_card_slow">Arc je primio %1$s za %2$d s, oko %3$s. Ovom filmu treba oko %4$s da bi se reproducirao bez zastoja. Uzrok je na strani izvora, a ne aplikacije Arc. Pokušaj drugi izvor.</string>
+    <string name="player_error_card_slow_title">Film stiže presporo</string>
+    <string name="player_error_card_slow">Arc je primio %1$s za %2$d s, oko %3$s. Ovom filmu treba oko %4$s da bi se reproducirao bez zastoja. Arc ga ne može ubrzati. Pokušaj drugi izvor ili manju kopiju, npr. 1080p.</string>
     <string name="player_error_card_fault_title">Poslužitelj izvora ima kvar</string>
     <string name="player_error_card_fault">Poslužitelj ovog izvora odgovorio je pogreškom (%1$d). Uzrok je na strani izvora, a ne aplikacije Arc. Pokušaj drugi izvor ili ovaj ponovno kasnije.</string>
     <string name="player_error_card_blocked_title">Izvor je blokirao ovu poveznicu</string>
@@ -22,8 +22,12 @@
     <string name="player_error_card_not_video_title">Ova poveznica nije video</string>
     <string name="player_error_card_not_video">Poslužitelj je poslao nešto što nije video, često web-stranicu ili arhivu. Uzrok je na strani izvora, a ne aplikacije Arc. Pokušaj drugi izvor.</string>
     <string name="player_error_card_box_title">Ovaj uređaj ne može reproducirati ovu datoteku</string>
-    <string name="player_error_card_box">Ova datoteka je %1$s, više nego što video čip ovog uređaja može reproducirati. Uzrok je na strani uređaja, a ne aplikacije Arc. Odaberi drugu verziju naslova, poput 4K ili 1080p.</string>
-    <string name="player_error_card_box_no_detail">Video format ove datoteke zahtjevniji je nego što video čip ovog uređaja može reproducirati. Uzrok je na strani uređaja, a ne aplikacije Arc. Odaberi drugu verziju naslova, poput 4K ili 1080p.</string>
+    <string name="player_error_card_box">Ova datoteka je %1$s, više nego što video čip ovog uređaja može reproducirati. Uzrok je na strani uređaja, a ne aplikacije Arc. Odaberi drugu verziju naslova.</string>
+    <string name="player_error_card_box_no_detail">Video format ove datoteke zahtjevniji je nego što video čip ovog uređaja može reproducirati. Uzrok je na strani uređaja, a ne aplikacije Arc. Odaberi drugu verziju naslova.</string>
+    <string name="player_error_card_box_large">Ova datoteka je %1$s, više nego što video čip ovog uređaja može reproducirati. Uzrok je na strani uređaja, a ne aplikacije Arc. Odaberi verziju naslova u 1080p.</string>
+    <string name="player_error_card_box_rext">Ova datoteka koristi HEVC Range Extensions, neuobičajen format koji video čipovi većine TV uređaja ne mogu reproducirati. Uzrok je na strani uređaja, a ne aplikacije Arc. Odaberi standardnu verziju naslova (HEVC Main 10 ili H.264).</string>
+    <string name="player_error_card_box_rext_slow">Ova datoteka koristi HEVC Range Extensions, neuobičajen format koji video čipovi većine TV uređaja ne mogu reproducirati. Ovaj uređaj je i prespor da ga reproducira softverski. Uzrok je na strani uređaja, a ne aplikacije Arc. Odaberi standardnu verziju naslova (HEVC Main 10 ili H.264).</string>
+    <string name="player_error_card_box_hi10p">Ova datoteka koristi 10-bit H.264, neuobičajen format koji video čipovi većine TV uređaja ne mogu reproducirati. Uzrok je na strani uređaja, a ne aplikacije Arc. Odaberi standardnu verziju naslova (HEVC Main 10 ili 8-bitni H.264).</string>
     <string name="player_error_card_unreadable_title">Arc ne može pročitati sliku ove datoteke</string>
     <string name="player_error_facts_no_answer">nema odgovora</string>
     <string name="player_error_facts_no_connection">nema veze</string>

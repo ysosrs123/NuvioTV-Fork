@@ -10,6 +10,7 @@
     <string name="scout_picks_row_genre">Daha fazla %1$s</string>
     <string name="scout_picks_row_new">Size özel yeniler</string>
     <string name="scout_picks_row_trending">Size özel trendler</string>
+    <string name="scout_picks_row_language">Şu an popüler: %1$s</string>
     <string name="scout_picks_quick_title">Sevdiğiniz beş yapımı seçin</string>
     <string name="scout_picks_quick_sub">Böylece Scout önde başlar. İstediğiniz zaman Zevkiniz bölümünden değiştirin.</string>
     <string name="scout_picks_quick_row_sub">Scout\'a neyi sevdiğinizi öğretmenin hızlı yolu</string>

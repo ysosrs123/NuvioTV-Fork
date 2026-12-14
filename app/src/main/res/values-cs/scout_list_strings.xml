@@ -2,6 +2,20 @@
 <resources>
     <string name="scout_region_south_asia">Jižní Asie</string>
     <string name="scout_award_criterion">Criterion Collection</string>
+    <string name="scout_award_aacta">Ceny AACTA</string>
+    <string name="scout_award_cesar">Ceny César</string>
+    <string name="scout_award_goya">Ceny Goya</string>
+    <string name="scout_award_david">David di Donatello</string>
+    <string name="scout_award_german">Německé filmové ceny</string>
+    <string name="scout_award_japan_academy">Cena Japonské akademie</string>
+    <string name="scout_award_korea">Korejské filmové ceny</string>
+    <string name="scout_award_golden_horse">Zlatý kůň</string>
+    <string name="scout_award_india">Indické filmové ceny</string>
+    <string name="scout_award_ariel">Ceny Ariel</string>
+    <string name="scout_award_guldbagge">Guldbagge</string>
+    <string name="scout_award_denmark">Dánské filmové ceny</string>
+    <string name="scout_award_amanda">Amanda</string>
+    <string name="scout_award_jussi">Jussi</string>
     <string name="scout_award_bafta_nominees">BAFTA: nominace</string>
     <string name="scout_award_globes_nominees">Zlaté glóby: nominace</string>
     <string name="scout_award_emmy_nominees">Emmys: nominace</string>
@@ -12,4 +26,20 @@
     <string name="scout_award_tab_actress">Herečka</string>
     <string name="scout_award_tab_international">Mezinárodní</string>
     <string name="scout_award_tab_limited">Minisérie</string>
+    <string name="scout_award_festivals">Vítězové festivalů</string>
+    <string name="scout_award_european">Evropské filmové ceny</string>
+    <string name="scout_award_spirit">Ceny Independent Spirit</string>
+    <string name="scout_award_canada">Kanadské filmové ceny</string>
+    <string name="scout_award_hong_kong">Hongkongské filmové ceny</string>
+    <string name="scout_award_golden_rooster">Ceny Zlatý kohout</string>
+    <string name="scout_award_silver_condor">Ceny Stříbrný kondor</string>
+    <string name="scout_award_grande_otelo">Ceny Grande Otelo</string>
+    <string name="scout_award_tab_berlin">Berlín</string>
+    <string name="scout_award_tab_locarno">Locarno</string>
+    <string name="scout_award_tab_san_sebastian">San Sebastián</string>
+    <string name="scout_award_tab_karlovy_vary">Karlovy Vary</string>
+    <string name="scout_award_tab_tokyo">Tokio</string>
+    <string name="scout_award_tab_toronto">Toronto</string>
+    <string name="scout_award_tab_sundance">Sundance</string>
+    <string name="scout_slice_lunar_new_year">Filmy na lunární Nový rok</string>
 </resources>

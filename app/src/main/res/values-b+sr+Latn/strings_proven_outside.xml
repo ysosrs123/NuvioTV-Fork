@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_check_slow_title">Film stiže presporo</string>
+    <string name="player_check_slow">Stiže brzinom od oko %1$s, a ovom filmu treba oko %2$s da se reprodukuje bez zaustavljanja. Arc ne može da ga ubrza. Probajte drugi izvor ili manju kopiju, npr. 1080p.</string>
+    <string name="player_check_slow_everywhere_title">Svi izvori stižu presporo</string>
+    <string name="player_check_slow_everywhere">Poslednji izvori (%1$d), svaki sa drugog servera, stizali su brzinom od %2$s ili manje, a ovom filmu treba oko %3$s. Kada su svi serveri ovako spori, ograničenje je obično internet veza ili Wi-Fi, a ne Arc. Izaberite manju kopiju, npr. 1080p ili WEB.</string>
+    <string name="player_check_torrent_dead_title">Niko ne šalje ovaj torent</string>
+    <string name="player_check_torrent_dead">%1$d s niko nije poslao ništa od ovog torenta. Uzrok je u torentu, ne u Arc-u. Probajte izvor sa više sidova ili Debrid izvor.</string>
+    <string name="player_error_card_bandwidth">Server ovog izvora javlja da je zasad potrošio svoj protok (greška %1$d). Uzrok je u izvoru, ne u Arc-u. Probajte drugi izvor ili ovaj kasnije.</string>
+    <string name="player_error_card_limit_wait">Ova usluga traži od Arc-a da sačeka %1$s pre ponovnog pokušaja. Uzrok je u usluzi, ne u Arc-u. Izaberite izvor sa drugog servera ili ovaj probajte kasnije.</string>
+    <string name="player_error_card_empty_playlist_title">Izvor je poslao praznu listu za reprodukciju</string>
+    <string name="player_error_card_empty_playlist">Server ovog izvora odgovorio je praznom listom za reprodukciju, pa nema šta da se pusti. Uzrok je u izvoru, ne u Arc-u. Probajte drugi izvor ili ovaj kasnije.</string>
+    <string name="player_error_card_box_software">Ovaj uređaj nema video čip za %1$s, pa slika mora da se dekodira softverski, a za to je ovaj uređaj prespor. Uzrok je u uređaju, ne u Arc-u. Izaberite drugu kopiju u drugom formatu, npr. H.264.</string>
+    <string name="player_error_card_storage_title">Memorija ovog uređaja je puna</string>
+    <string name="report_check_blocked_hint_here">Arc to ne može da popravi, pa nema potrebe da ga prijavljujete.</string>
+</resources>

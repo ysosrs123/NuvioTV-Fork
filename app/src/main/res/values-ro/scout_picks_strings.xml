@@ -10,6 +10,7 @@
     <string name="scout_picks_row_genre">Mai mult %1$s</string>
     <string name="scout_picks_row_new">Noutăți pentru tine</string>
     <string name="scout_picks_row_trending">În trend pentru tine</string>
+    <string name="scout_picks_row_language">Populare acum: %1$s</string>
     <string name="scout_picks_quick_title">Alege cinci pe care le adori</string>
     <string name="scout_picks_quick_sub">Așa Scout pornește cu avans. Le poți schimba oricând în Gusturile tale.</string>
     <string name="scout_picks_quick_row_sub">O cale rapidă să-i arăți lui Scout ce îți place</string>

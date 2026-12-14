@@ -3,8 +3,8 @@
     <string name="player_error_startup_video_track_unreadable">Arc đã đọc tệp này nhưng không tìm thấy hình ảnh nào có thể phát. Các tệp dùng để biên tập video, như Apple ProRes, thường như vậy. Hãy chọn một bản khác của nội dung này.</string>
     <string name="player_error_card_silent_title">Nguồn không phản hồi</string>
     <string name="player_error_card_silent">Máy chủ của nguồn này không gửi video trong %1$d giây. Lỗi này đến từ nguồn, không phải từ Arc. Hãy thử nguồn khác, hoặc thử lại nguồn này sau.</string>
-    <string name="player_error_card_slow_title">Nguồn này rất chậm</string>
-    <string name="player_error_card_slow">Arc nhận được %1$s trong %2$d giây, khoảng %3$s. Phim này cần khoảng %4$s để phát không bị dừng. Lỗi này đến từ nguồn, không phải từ Arc. Hãy thử nguồn khác.</string>
+    <string name="player_error_card_slow_title">Phim đang tải về quá chậm</string>
+    <string name="player_error_card_slow">Arc nhận được %1$s trong %2$d giây, khoảng %3$s. Phim này cần khoảng %4$s để phát không bị dừng. Arc không thể làm phim tải về nhanh hơn. Hãy thử nguồn khác hoặc một bản nhỏ hơn, như 1080p.</string>
     <string name="player_error_card_fault_title">Máy chủ của nguồn đang gặp lỗi</string>
     <string name="player_error_card_fault">Máy chủ của nguồn này đã trả về lỗi (%1$d). Lỗi này đến từ nguồn, không phải từ Arc. Hãy thử nguồn khác, hoặc thử lại nguồn này sau.</string>
     <string name="player_error_card_blocked_title">Nguồn đã chặn liên kết này</string>
@@ -22,8 +22,12 @@
     <string name="player_error_card_not_video_title">Liên kết này không phải video</string>
     <string name="player_error_card_not_video">Máy chủ đã gửi thứ không phải video, thường là một trang web hoặc tệp nén. Lỗi này đến từ nguồn, không phải từ Arc. Hãy thử nguồn khác.</string>
     <string name="player_error_card_box_title">Thiết bị này không phát được tệp này</string>
-    <string name="player_error_card_box">Tệp này là %1$s, vượt quá khả năng của chip video trên thiết bị này. Lỗi này đến từ thiết bị, không phải từ Arc. Hãy chọn một bản khác của nội dung này, như 4K hoặc 1080p.</string>
-    <string name="player_error_card_box_no_detail">Định dạng video của tệp này vượt quá khả năng của chip video trên thiết bị này. Lỗi này đến từ thiết bị, không phải từ Arc. Hãy chọn một bản khác của nội dung này, như 4K hoặc 1080p.</string>
+    <string name="player_error_card_box">Tệp này là %1$s, vượt quá khả năng của chip video trên thiết bị này. Lỗi này đến từ thiết bị, không phải từ Arc. Hãy chọn một bản khác của nội dung này.</string>
+    <string name="player_error_card_box_no_detail">Định dạng video của tệp này vượt quá khả năng của chip video trên thiết bị này. Lỗi này đến từ thiết bị, không phải từ Arc. Hãy chọn một bản khác của nội dung này.</string>
+    <string name="player_error_card_box_large">Tệp này là %1$s, vượt quá khả năng của chip video trên thiết bị này. Lỗi này đến từ thiết bị, không phải từ Arc. Hãy chọn bản 1080p của nội dung này.</string>
+    <string name="player_error_card_box_rext">Tệp này dùng HEVC Range Extensions, một định dạng hiếm gặp mà chip video của hầu hết thiết bị TV không phát được. Lỗi này đến từ thiết bị, không phải từ Arc. Hãy chọn một bản chuẩn của nội dung này (HEVC Main 10 hoặc H.264).</string>
+    <string name="player_error_card_box_rext_slow">Tệp này dùng HEVC Range Extensions, một định dạng hiếm gặp mà chip video của hầu hết thiết bị TV không phát được. Thiết bị này cũng quá chậm để phát bằng phần mềm. Lỗi này đến từ thiết bị, không phải từ Arc. Hãy chọn một bản chuẩn của nội dung này (HEVC Main 10 hoặc H.264).</string>
+    <string name="player_error_card_box_hi10p">Tệp này dùng 10-bit H.264, một định dạng hiếm gặp mà chip video của hầu hết thiết bị TV không phát được. Lỗi này đến từ thiết bị, không phải từ Arc. Hãy chọn một bản chuẩn của nội dung này (HEVC Main 10 hoặc H.264 8-bit).</string>
     <string name="player_error_card_unreadable_title">Arc không đọc được hình ảnh của tệp này</string>
     <string name="player_error_facts_no_answer">không phản hồi</string>
     <string name="player_error_facts_no_connection">không có kết nối</string>

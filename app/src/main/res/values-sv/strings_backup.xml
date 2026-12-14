@@ -16,7 +16,6 @@
     <string name="backup_restore_phone_sub">Skicka en säkerhetskopia från en telefon på samma Wi-Fi</string>
     <string name="backup_newest">Nyaste: %1$s</string>
     <string name="backup_working">Säkerhetskopierar…</string>
-    <string name="backup_restoring">Återställer…</string>
     <string name="backup_saved_title">Säkerhetskopia sparad</string>
     <string name="backup_saved_where">%1$s i Nedladdningar</string>
     <string name="backup_part_profiles">Profiler</string>

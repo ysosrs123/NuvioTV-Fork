@@ -10,6 +10,7 @@
     <string name="scout_picks_row_genre">%1$s lainnya</string>
     <string name="scout_picks_row_new">Baru untuk Anda</string>
     <string name="scout_picks_row_trending">Tren untuk Anda</string>
+    <string name="scout_picks_row_language">Populer dalam bahasa %1$s</string>
     <string name="scout_picks_quick_title">Pilih lima favorit Anda</string>
     <string name="scout_picks_quick_sub">Ini jadi bekal awal untuk Scout. Anda bisa mengubahnya kapan saja di Selera Anda.</string>
     <string name="scout_picks_quick_row_sub">Cara cepat memberi tahu Scout apa yang Anda suka</string>

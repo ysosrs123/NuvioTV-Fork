@@ -16,7 +16,6 @@
     <string name="backup_restore_phone_sub">Trimite un fișier de backup de pe un telefon din același Wi-Fi</string>
     <string name="backup_newest">Cel mai recent: %1$s</string>
     <string name="backup_working">Se face backup…</string>
-    <string name="backup_restoring">Se restaurează…</string>
     <string name="backup_saved_title">Backup salvat</string>
     <string name="backup_saved_where">%1$s în Descărcări</string>
     <string name="backup_part_profiles">Profiluri</string>

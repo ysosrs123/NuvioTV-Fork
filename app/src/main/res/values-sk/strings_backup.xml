@@ -16,7 +16,6 @@
     <string name="backup_restore_phone_sub">Pošlite súbor zálohy z telefónu v rovnakej sieti Wi-Fi</string>
     <string name="backup_newest">Najnovšia: %1$s</string>
     <string name="backup_working">Zálohuje sa…</string>
-    <string name="backup_restoring">Obnovuje sa…</string>
     <string name="backup_saved_title">Záloha uložená</string>
     <string name="backup_saved_where">%1$s v Stiahnutých súboroch</string>
     <string name="backup_part_profiles">Profily</string>

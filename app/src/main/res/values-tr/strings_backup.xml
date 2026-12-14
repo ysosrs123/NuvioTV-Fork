@@ -16,7 +16,6 @@
     <string name="backup_restore_phone_sub">Aynı Wi-Fi ağındaki bir telefondan yedek dosyası gönderin</string>
     <string name="backup_newest">En yeni: %1$s</string>
     <string name="backup_working">Yedekleniyor…</string>
-    <string name="backup_restoring">Geri yükleniyor…</string>
     <string name="backup_saved_title">Yedek kaydedildi</string>
     <string name="backup_saved_where">%1$s, İndirilenler klasöründe</string>
     <string name="backup_part_profiles">Profiller</string>

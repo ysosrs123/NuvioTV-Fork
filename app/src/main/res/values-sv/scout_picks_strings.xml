@@ -10,6 +10,7 @@
     <string name="scout_picks_row_genre">Mer %1$s</string>
     <string name="scout_picks_row_new">Nytt för dig</string>
     <string name="scout_picks_row_trending">Trendar för dig</string>
+    <string name="scout_picks_row_language">Populärt på %1$s</string>
     <string name="scout_picks_quick_title">Välj fem du älskar</string>
     <string name="scout_picks_quick_sub">Det ger Scout ett försprång. Ändra dem när som helst under Din smak.</string>
     <string name="scout_picks_quick_row_sub">Ett snabbt sätt att lära Scout vad du gillar</string>

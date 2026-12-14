@@ -7,7 +7,6 @@
     <string name="party_now_watching">Sada se gleda: %1$s</string>
     <string name="party_reconnecting">Ponovno povezivanje…</string>
     <string name="party_join_title">Pridruži se kodom</string>
-    <string name="party_join_description">Unesi kôd od šest znakova koji ti je dao domaćin.</string>
     <string name="party_behind">%1$s s zaostatka</string>
     <string name="party_invite_qr">Skeniraj kamerom mobitela i pošalji pozivnicu porukom</string>
 </resources>
