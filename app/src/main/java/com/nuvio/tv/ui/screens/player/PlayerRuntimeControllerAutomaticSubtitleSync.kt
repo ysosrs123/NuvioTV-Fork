@@ -69,7 +69,7 @@ internal fun PlayerRuntimeController.autoSyncExtractorsFactory(
         delegate
     }
     val factory = AutoSyncExtractorsFactory(delegate = audioDelegate, sourceKey = url)
-    prefetchAutoSyncIndex(url, headers)
+    prefetchAutoSyncIndex(url, headers, hasWork = true)
     return factory
 }
 
@@ -80,11 +80,19 @@ internal fun PlayerRuntimeController.autoSyncExtractorsFactory(
 internal fun PlayerRuntimeController.prefetchAutoSyncIndex(
     url: String,
     headers: Map<String, String>,
+    hasWork: Boolean = autoSyncHasWork(addonSubtitlesEnabled, streamSubtitles.isNotEmpty()),
 ) {
     AutoSyncPreferences.ensureLoaded(context)
-    if (!AutoSyncPreferences.isEnabled(context)) return
+    if (!hasWork || !AutoSyncPreferences.isEnabled(context)) return
     EmbeddedSubtitleTimelineLoader.prefetch(scope, url, headers)
 }
+
+/**
+ * AutoSync only times subtitles from add-ons or from the stream itself. Without either it would read the subtitle
+ * index, decode embedded subtitles twice and hold them in memory for nothing.
+ */
+internal fun autoSyncHasWork(addonSubtitlesOn: Boolean, streamBroughtSubtitles: Boolean): Boolean =
+    addonSubtitlesOn || streamBroughtSubtitles
 
 /** The user picked [subtitle]: check only that subtitle, never swap in another one. */
 internal fun PlayerRuntimeController.runSelectedAutomaticSubtitleSync(subtitle: Subtitle) =
@@ -741,6 +749,7 @@ private suspend fun PlayerRuntimeController.writeMpvAutoSyncedSubtitle(
     } ?: return null
     return withContext(Dispatchers.IO) {
         val cacheDir = File(context.cacheDir, "subtitles").also { it.mkdirs() }
+        com.nuvio.tv.core.player.sweepOldMpvSubtitleFilesOnce(cacheDir)
         val prefix = "mpv_autosync_${Integer.toHexString(subtitle.id.hashCode())}_"
         val extension = when {
             retimed.trimStart().startsWith("WEBVTT") -> "vtt"

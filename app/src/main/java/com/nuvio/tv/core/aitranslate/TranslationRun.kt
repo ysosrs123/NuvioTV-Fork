@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import java.io.IOException
 
-enum class TranslateStop { NONE, BAD_KEY, OUT_OF_ALLOWANCE, DAILY_LIMIT, MODELS_REFUSED, NO_LINES, REJECTED, FAILING, BUSY }
+enum class TranslateStop { NONE, BAD_KEY, OUT_OF_ALLOWANCE, CREDIT_LOW, DAILY_LIMIT, MODELS_REFUSED, NO_LINES, REJECTED, FAILING, BUSY }
 
 data class TranslateProgress(
     val done: Int = 0,
@@ -38,7 +38,7 @@ interface TranslateMeter {
  * timing never changes, and lines already in [memory] are never sent.
  *
  * Every request is paid for before it goes: its estimated cost is reserved against the limit, then settled from
- * the token counts the reply gives. A call that times out or is cancelled keeps its reserve, because the service
+ * the price the reply states, or else from the token counts it gives. A call that times out or is cancelled keeps its reserve, because the service
  * may have done the work. Failures in a row are capped, and a refusal the code does not know stops the run.
  */
 class TranslationRun(
@@ -56,7 +56,8 @@ class TranslationRun(
     /** False while nobody may be watching (the still watching question is up): nothing more is sent. */
     private val canSend: () -> Boolean = { true },
     /** One line per request for problem reports: the model, how many lines, how long, the cost and what came back. Never the text. */
-    private val log: (String) -> Unit = {}
+    private val log: (String) -> Unit = {},
+    private val busyBeforeSwitch: Int = MODEL_SWITCH_AFTER
 ) {
     /** The cast list can arrive after the first batch has gone; later batches carry it. */
     @Volatile
@@ -97,6 +98,7 @@ class TranslationRun(
         var size = TranslationPlanner.FIRST_BATCH
         var busyInRow = 0
         var failuresInRow = 0
+        var unnumbered = 0
         try {
             while (true) {
                 if (!canSend()) {
@@ -117,16 +119,22 @@ class TranslationRun(
                 } catch (_: IOException) {
                     TranslateResult(TranslateReply.Network, usage = null, billed = true)
                 }
-                val reply = result.reply
+                // A model that never numbers its lines is taken in the plain form after a few tries; the repeat check still guards it.
+                val answered = result.reply.let {
+                    if (it is TranslateReply.Unnumbered && ++unnumbered > UNNUMBERED_TRIES) TranslateReply.Lines(it.lines) else it
+                }
+                val repeated = answered is TranslateReply.Lines && repeatsAcrossLines(batch.keys, answered.lines)
+                val reply = if (repeated) TranslateReply.BadAnswer else answered
                 val cost = when {
                     !result.billed -> 0L
+                    result.costMicroUsd != null -> result.costMicroUsd
                     result.usage != null -> TranslateModels.costMicroUsd(model, result.usage)
                     else -> reserve
                 }
                 meter.add(cost - reserve)
                 log(
                     "batch model=$model lines=${batch.keys.size} ms=${(System.nanoTime() - started) / 1_000_000} " +
-                        "cost_micro_usd=$cost result=${replyName(reply)}"
+                        "cost_micro_usd=$cost result=${if (repeated) "repeated" else if (answered !== result.reply) "ok_unnumbered" else replyName(reply)}"
                 )
                 if (reply !is TranslateReply.Busy && reply != TranslateReply.Network) busyInRow = 0
                 when (reply) {
@@ -135,7 +143,7 @@ class TranslationRun(
                         size = (size * 2).coerceIn(TranslationPlanner.FIRST_BATCH, TranslationPlanner.BATCH)
                         val found = HashMap<String, String>(batch.keys.size)
                         batch.keys.zip(reply.lines).forEach { (key, text) ->
-                            val shown = TranslationMemory.displayText(text)
+                            val shown = TranslationMemory.rewrapLike(key, TranslationMemory.displayText(text))
                             if (shown.isNotEmpty()) found[key] = shown else givenUp += key
                         }
                         memory.putAll(found)
@@ -147,13 +155,18 @@ class TranslationRun(
                         if (busyInRow >= MAX_BUSY_IN_ROW) return stop(TranslateStop.BUSY)
                         val retryAfter = (reply as? TranslateReply.Busy)?.retryAfterMs
                         sleep((retryAfter ?: (BACKOFF_MS shl (busyInRow - 1).coerceAtMost(5))).coerceIn(BACKOFF_MS, MAX_WAIT_MS))
-                        if (busyInRow % MODEL_SWITCH_AFTER == 0 && modelIndex < models.lastIndex) modelIndex++
+                        if (busyInRow % busyBeforeSwitch == 0 && modelIndex < models.lastIndex) modelIndex++
                     }
                     TranslateReply.ModelRefused -> modelIndex++
                     TranslateReply.BadKey -> return stop(TranslateStop.BAD_KEY)
+                    TranslateReply.CreditLow -> return stop(TranslateStop.CREDIT_LOW)
                     TranslateReply.Rejected -> return stop(TranslateStop.REJECTED)
                     TranslateReply.OutOfAllowance -> {
                         if (modelIndex < models.lastIndex) modelIndex++ else return stop(TranslateStop.OUT_OF_ALLOWANCE)
+                    }
+                    is TranslateReply.Unnumbered -> {
+                        failuresInRow++
+                        if (failuresInRow >= MAX_FAILURES_IN_ROW) return stop(TranslateStop.FAILING)
                     }
                     TranslateReply.Declined, TranslateReply.BadAnswer -> {
                         failuresInRow++
@@ -179,10 +192,12 @@ class TranslationRun(
         is TranslateReply.Lines -> "ok"
         is TranslateReply.Busy -> "busy" + (reply.retryAfterMs?.let { " wait=$it" } ?: "")
         TranslateReply.OutOfAllowance -> "out_of_allowance"
+        TranslateReply.CreditLow -> "credit_low"
         TranslateReply.BadKey -> "bad_key"
         TranslateReply.ModelRefused -> "model_refused"
         TranslateReply.Declined -> "declined"
         TranslateReply.BadAnswer -> "bad_answer"
+        is TranslateReply.Unnumbered -> "unnumbered"
         TranslateReply.Rejected -> "rejected"
         TranslateReply.Network -> "network"
     }
@@ -194,6 +209,27 @@ class TranslationRun(
     }
 
     internal companion object {
+        /**
+         * True when one translation stands for two different English lines of a batch: a model that repeated a line
+         * and moved the rest along. Short answers ("Yes.", "No!") can honestly repeat and are let through.
+         */
+        fun repeatsAcrossLines(keys: List<String>, lines: List<String>): Boolean {
+            val seen = HashMap<String, String>()
+            for ((key, text) in keys.zip(lines)) {
+                val said = words(text)
+                if (said.length < REPEAT_MIN_CHARS) continue
+                val english = words(key)
+                val before = seen.putIfAbsent(said, english)
+                if (before != null && before != english) return true
+            }
+            return false
+        }
+
+        private val NOT_WORDS = Regex("[^\\p{L}\\p{N}]+")
+        private fun words(text: String): String = text.lowercase().replace(TranslationMemory.BREAK, " ").replace(NOT_WORDS, " ").trim()
+
+        const val REPEAT_MIN_CHARS = 20
+        const val UNNUMBERED_TRIES = 2
         const val BACKOFF_MS = 2_000L
         const val MAX_WAIT_MS = 60_000L
         const val MODEL_SWITCH_AFTER = 4

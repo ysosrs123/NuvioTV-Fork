@@ -30,12 +30,19 @@ private class FakeOpenAi(
         val user = JSONObject(request.body!!).getJSONArray("messages").getJSONObject(1).getString("content")
         val lines = user.substringAfter("Translate these lines:\n").lines().map { it.substringAfter(". ") }
         sentLines += lines
-        val content = JSONObject().put("lines", JSONArray(lines.map { it.uppercase() })).toString()
+        val content = numberedReply(lines.map { it.uppercase() })
         val body = JSONObject().put("choices", JSONArray().put(JSONObject().put("message", JSONObject().put("content", content)).put("finish_reason", "stop")))
         usage?.let { (input, output) -> body.put("usage", JSONObject().put("prompt_tokens", input).put("completion_tokens", output)) }
         return AskHttpResponse(200, body.toString())
     }
 }
+
+private fun numberedReply(lines: List<String>, numbers: List<Int> = lines.indices.map { it + 1 }): String =
+    JSONObject().put("lines", JSONArray(lines.zip(numbers).map { (text, n) -> JSONObject().put("n", n).put("t", text) })).toString()
+
+private fun openAiBody(content: String) = JSONObject()
+    .put("choices", JSONArray().put(JSONObject().put("message", JSONObject().put("content", content)).put("finish_reason", "stop")))
+    .put("usage", JSONObject().put("prompt_tokens", 100).put("completion_tokens", 50)).toString()
 
 private class MemoryStore(var limit: Int? = null) : SpendStore {
     var day: String? = null
@@ -65,6 +72,57 @@ class TranslationRunTest {
         models: List<String> = listOf("gpt-6-luna"),
         canSend: () -> Boolean = { true }
     ) = TranslationRun(transport, config, models, dutch, "Film", TranslateGlossary.EMPTY, memory, meter, { position }, sleep = {}, canSend = canSend)
+
+    @Test
+    fun `a reply that repeats a line is sent again and nothing lands on the wrong subtitle`() = runTest {
+        val sent = mutableListOf<Int>()
+        val transport = object : AskTransport {
+            override suspend fun send(request: AskHttpRequest): AskHttpResponse {
+                val user = JSONObject(request.body!!).getJSONArray("messages").getJSONObject(1).getString("content")
+                val lines = user.substringAfter("Translate these lines:\n").lines().map { it.substringAfter(". ").uppercase() }
+                sent += lines.size
+                val shifted = if (sent.size == 1) listOf(lines[0], lines[0]) + lines.drop(2) else lines
+                return AskHttpResponse(200, openAiBody(numberedReply(shifted)))
+            }
+        }
+        val memory = TranslationMemory()
+        val run = run(transport, memory)
+        run.run(lines(6, prefix = "a much longer line number"))
+        assertEquals("A MUCH LONGER LINE NUMBER 1", memory.get("a much longer line number 1"))
+        assertEquals(6, memory.size)
+        assertTrue(sent.size > 1)
+        assertTrue(run.progress.value.finished)
+    }
+
+    @Test
+    fun `one translation for two different english lines is a repeat, short answers are not`() {
+        assertTrue(TranslationRun.repeatsAcrossLines(listOf("Where were you last night?", "We need to leave now."),
+            listOf("Waar was je gisteravond?", "Waar was je gisteravond?")))
+        assertTrue(!TranslationRun.repeatsAcrossLines(listOf("Yes.", "Yeah."), listOf("Ja.", "Ja.")))
+        assertTrue(!TranslationRun.repeatsAcrossLines(listOf("Where were you last night?", "Where were you last night?!"),
+            listOf("Waar was je gisteravond?", "Waar was je gisteravond?")))
+        assertTrue(!TranslationRun.repeatsAcrossLines(listOf("Thank you so much.", "Thanks a lot."),
+            listOf("Muchas gracias.", "Muchas gracias.")))
+    }
+
+    @Test
+    fun `a model that never numbers its lines is taken in the plain form after two tries`() = runTest {
+        var calls = 0
+        val transport = object : AskTransport {
+            override suspend fun send(request: AskHttpRequest): AskHttpResponse {
+                calls++
+                val user = JSONObject(request.body!!).getJSONArray("messages").getJSONObject(1).getString("content")
+                val lines = user.substringAfter("Translate these lines:\n").lines().map { it.substringAfter(". ").uppercase() }
+                return AskHttpResponse(200, openAiBody(JSONObject().put("lines", JSONArray(lines)).toString()))
+            }
+        }
+        val memory = TranslationMemory()
+        val run = run(transport, memory)
+        run.run(lines(20))
+        assertEquals("LINE 7", memory.get("line 7"))
+        assertEquals(3, calls)
+        assertTrue(run.progress.value.finished)
+    }
 
     @Test
     fun `every line is translated once and progress reaches the end`() = runTest {
@@ -238,6 +296,52 @@ class TranslationRunTest {
         assertEquals(7, memory.size)
         assertEquals(null, memory.get("line 3"))
         assertTrue(run.progress.value.finished)
+    }
+
+    @Test
+    fun `an openrouter reply's stated price sets the cost`() = runTest {
+        val transport = object : AskTransport {
+            override suspend fun send(request: AskHttpRequest): AskHttpResponse {
+                val user = JSONObject(request.body!!).getJSONArray("messages").getJSONObject(1).getString("content")
+                val lines = user.substringAfter("Translate these lines:\n").lines().map { it.substringAfter(". ").uppercase() }
+                val content = numberedReply(lines)
+                return AskHttpResponse(200, JSONObject()
+                    .put("choices", JSONArray().put(JSONObject().put("message", JSONObject().put("content", content))))
+                    .put("usage", JSONObject().put("prompt_tokens", 1_000_000).put("completion_tokens", 0).put("cost", 0.00025))
+                    .toString())
+            }
+        }
+        val spend = meter()
+        TranslationRun(transport, AskConfig(AskProvider.OPENROUTER, "k"), listOf("openai/gpt-6-luna"), dutch, "Film",
+            TranslateGlossary.EMPTY, TranslationMemory(), spend, { 0L }, sleep = {}).run(lines(10))
+        assertEquals(250L, spend.spentToday())
+    }
+
+    @Test
+    fun `low openrouter credit pauses the run without trying the other model`() = runTest {
+        val transport = FakeOpenAi(listOf(AskHttpResponse(402, """{"error":{"code":402,"message":"Insufficient credits"}}""")))
+        val run = TranslationRun(transport, AskConfig(AskProvider.OPENROUTER, "k"), listOf("openai/gpt-6-luna", "google/gemini-3.1-flash-lite"),
+            dutch, "Film", TranslateGlossary.EMPTY, TranslationMemory(), meter(), { 0L }, sleep = {})
+        run.run(lines(10))
+        assertEquals(TranslateStop.CREDIT_LOW, run.progress.value.stop)
+        assertEquals(1, transport.calls)
+    }
+
+    @Test
+    fun `an openrouter key tries again once, then moves to the other model`() = runTest {
+        val models = mutableListOf<String>()
+        val busy = AskHttpResponse(429, """{"error":{"code":429,"message":"Rate limited"}}""")
+        val inner = FakeOpenAi(listOf(busy, busy))
+        val transport = object : AskTransport {
+            override suspend fun send(request: AskHttpRequest): AskHttpResponse {
+                models += JSONObject(request.body!!).getString("model")
+                return inner.send(request)
+            }
+        }
+        TranslationRun(transport, AskConfig(AskProvider.OPENROUTER, "k"), listOf("openai/gpt-6-luna", "google/gemini-3.1-flash-lite"),
+            dutch, "Film", TranslateGlossary.EMPTY, TranslationMemory(), meter(), { 0L }, sleep = {},
+            busyBeforeSwitch = TranslateModels.busyBeforeSwitch(AskProvider.OPENROUTER)).run(lines(10))
+        assertEquals(listOf("openai/gpt-6-luna", "openai/gpt-6-luna", "google/gemini-3.1-flash-lite"), models.take(3))
     }
 }
 

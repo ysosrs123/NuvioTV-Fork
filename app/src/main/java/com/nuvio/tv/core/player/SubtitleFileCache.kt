@@ -161,3 +161,24 @@ internal fun subtitleCacheFileName(index: Int, lang: String, name: String, exten
     val base = "${index}_${lang}_$name".replace(Regex("[^a-zA-Z0-9._\\-]"), "_").take(100)
     return "$base.$extension"
 }
+
+internal const val MPV_SUBTITLE_MAX_AGE_MS = 24 * 60 * 60 * 1000L
+
+/** MPV's subtitle files share this folder but are only ever replaced, so the ones from earlier days pile up. */
+internal fun sweepOldMpvSubtitleFiles(dir: File, nowMs: Long = System.currentTimeMillis()): Int {
+    var removed = 0
+    dir.listFiles { f -> f.isFile && f.name.startsWith("mpv_") && nowMs - f.lastModified() > MPV_SUBTITLE_MAX_AGE_MS }
+        ?.forEach { if (it.delete()) removed++ }
+    return removed
+}
+
+private val mpvSubtitleSweepDone = java.util.concurrent.atomic.AtomicBoolean(false)
+
+internal fun sweepOldMpvSubtitleFilesOnce(dir: File) {
+    if (!mpvSubtitleSweepDone.compareAndSet(false, true)) return
+    try {
+        sweepOldMpvSubtitleFiles(dir)
+    } catch (e: Exception) {
+        Log.w("SubtitleFileCache", "Old MPV subtitle sweep failed", e)
+    }
+}

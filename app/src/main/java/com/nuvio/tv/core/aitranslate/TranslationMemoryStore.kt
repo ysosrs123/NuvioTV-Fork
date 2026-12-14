@@ -21,6 +21,8 @@ class TranslationMemoryStore(private val dir: File, private val maxBytes: Long =
         val file = fileFor(contentKey, languageCode)
         if (!file.isFile) return TranslationMemory()
         val root = runCatching { json.parseToJsonElement(file.readText()).jsonObject }.getOrNull() ?: return TranslationMemory()
+        // Older files may hold lines on the wrong subtitle; the next save replaces them.
+        if ((root["v"] as? JsonPrimitive)?.contentOrNull != FORMAT.toString()) return TranslationMemory()
         val lines = (root["lines"] as? JsonObject).orEmpty().mapNotNull { (key, value) ->
             (value as? JsonPrimitive)?.contentOrNull?.let { key to it }
         }.toMap()
@@ -33,7 +35,7 @@ class TranslationMemoryStore(private val dir: File, private val maxBytes: Long =
         if (lines.isEmpty()) return
         dir.mkdirs()
         val body = buildJsonObject {
-            put("v", 1)
+            put("v", FORMAT)
             put("lines", buildJsonObject { lines.forEach { (key, value) -> put(key, value) } })
         }.toString()
         val file = fileFor(contentKey, languageCode)
@@ -69,5 +71,6 @@ class TranslationMemoryStore(private val dir: File, private val maxBytes: Long =
 
     companion object {
         const val DEFAULT_MAX_BYTES = 50L * 1024 * 1024
+        const val FORMAT = 2
     }
 }

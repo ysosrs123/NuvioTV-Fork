@@ -22,13 +22,17 @@ import com.nuvio.tv.core.scout.ask.AskProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** The AI keys AI subtitles and Scout use. The page is the same one Scout opens. */
+/**
+ * The AI keys AI subtitles and Scout use. The page is the same one Scout opens. The keys and the daily limit
+ * also serve Scout, so they stay open with an external player; only the translation rows follow [enabled].
+ */
 @Composable
 internal fun aiSubtitleSettingsItems(enabled: Boolean) {
     val context = LocalContext.current
     val service = remember(context) { AiSubtitleService.get(context) }
     var keys by remember { mutableStateOf<Set<AskProvider>>(emptySet()) }
     var quality by remember { mutableStateOf(false) }
+    var automatic by remember { mutableStateOf(false) }
     var limitCents by remember { mutableStateOf<Int?>(AiSubtitleService.DEFAULT_LIMIT_CENTS) }
     var spentMicro by remember { mutableStateOf(0L) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -37,6 +41,7 @@ internal fun aiSubtitleSettingsItems(enabled: Boolean) {
             keys = withContext(Dispatchers.IO) { runCatching { service.keys().keys }.getOrDefault(emptySet()) }
             quality = keys.any { service.higherQuality(it) }
             limitCents = service.dailyLimitCents
+            automatic = service.translateAutomatically
             spentMicro = service.spentTodayMicroUsd()
         }
     }
@@ -45,7 +50,6 @@ internal fun aiSubtitleSettingsItems(enabled: Boolean) {
         subtitle = stringResource(R.string.ai_subs_keys_sub),
         value = if (keys.isEmpty()) stringResource(R.string.scout_question_settings_none)
         else keys.joinToString(", ") { com.nuvio.tv.ui.screens.player.providerLabel(it) },
-        enabled = enabled,
         onClick = { context.openAppLink("nuvio://ai-keys") }
     )
     if (keys.isNotEmpty()) {
@@ -54,13 +58,25 @@ internal fun aiSubtitleSettingsItems(enabled: Boolean) {
             subtitle = stringResource(R.string.ai_subs_limit_sub, formatUsd(spentMicro)),
             value = limitCents?.let { stringResource(R.string.ai_subs_limit_value, formatUsd(it * 10_000L)) }
                 ?: stringResource(R.string.ai_subs_limit_none),
-            enabled = enabled,
             onClick = {
                 val choices = AiSubtitleService.LIMIT_CHOICES_CENTS
                 val next = choices[(choices.indexOf(limitCents) + 1).mod(choices.size)]
                 limitCents = next
                 service.dailyLimitCents = next
             }
+        )
+    }
+    if (keys.isNotEmpty()) {
+        SettingsToggleRow(
+            title = stringResource(R.string.ai_subs_auto_title),
+            subtitle = stringResource(R.string.ai_subs_auto_sub),
+            checked = automatic,
+            onToggle = {
+                automatic = !automatic
+                service.translateAutomatically = automatic
+            },
+            enabled = enabled,
+            expandSubtitleOnFocus = true,
         )
     }
     if (keys.any { it == AskProvider.CHATGPT || it == AskProvider.CLAUDE }) {

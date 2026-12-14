@@ -2,6 +2,7 @@ package com.nuvio.tv.ui.screens.player
 
 import androidx.media3.common.text.Cue
 import androidx.media3.extractor.text.CuesWithTiming
+import com.nuvio.tv.core.aitranslate.AiSubtitleService
 import com.nuvio.tv.core.aitranslate.SecondSubtitlePosition
 import com.nuvio.tv.core.aitranslate.SecondSubtitleStyle
 import com.nuvio.tv.core.aitranslate.SecondSubtitleStyleCodec
@@ -10,6 +11,7 @@ import com.nuvio.tv.data.local.SubtitleOutlineSize
 import com.nuvio.tv.data.local.SubtitleStyleSettings
 import com.nuvio.tv.domain.model.Subtitle
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -23,15 +25,51 @@ class AiSubtitlePlayerTest {
         CuesWithTiming(listOf(Cue.Builder().setText(text).build()), startMs * 1_000L, 2_000_000L)
 
     @Test
-    fun `translation is offered only when the viewer's language is missing and English exists`() {
+    fun `translation is offered when English exists and the viewer's language is missing`() {
         val offer = aiTranslateOffer("nl", listOf(sub("eng"), sub("spa")), emptyList(), null)
         assertNotNull(offer)
         assertEquals("nl", offer!!.language.code)
         assertEquals("eng", offer.source.lang)
-        assertNull(aiTranslateOffer("nl", listOf(sub("eng"), sub("dut")), emptyList(), null))
-        assertNull(aiTranslateOffer("nl", listOf(sub("eng")), listOf(TrackInfo(0, "Dutch", "nld")), null))
+        assertFalse(offer.languageExists)
+        assertNull(offer.existingLanguageKey)
         assertNull(aiTranslateOffer("en", listOf(sub("eng")), emptyList(), null))
         assertNull(aiTranslateOffer("nl", listOf(sub("spa")), emptyList(), null))
+    }
+
+    @Test
+    fun `translation is also offered when subtitles in the viewer's language exist, placed under that language`() {
+        val fromAddon = aiTranslateOffer("nl", listOf(sub("eng"), sub("dut")), emptyList(), null)
+        assertNotNull(fromAddon)
+        assertTrue(fromAddon!!.languageExists)
+        assertEquals("eng", fromAddon.source.lang)
+        assertEquals(normalizeOverlayLanguageKey("dut"), fromAddon.existingLanguageKey)
+        val fromTrack = aiTranslateOffer("nl", listOf(sub("eng")), listOf(TrackInfo(0, "Dutch", "nld")), null)
+        assertEquals(normalizeOverlayLanguageKey("nld"), fromTrack?.existingLanguageKey)
+        assertNull(aiTranslateOffer("en", listOf(sub("eng"), sub("dut")), emptyList(), null))
+        assertNull(aiTranslateOffer("nl", listOf(sub("dut")), emptyList(), null))
+        assertNull(aiTranslateOffer("nl", listOf(sub("eng", "https://subs.example/a.ssa"), sub("dut")), emptyList(), null))
+    }
+
+    @Test
+    fun `the translate row sits under the existing language, otherwise under None`() {
+        val nl = normalizeOverlayLanguageKey("dut")
+        val en = normalizeOverlayLanguageKey("eng")
+        val existing = aiTranslateOffer("nl", listOf(sub("eng"), sub("dut")), emptyList(), null)
+        val missing = aiTranslateOffer("nl", listOf(sub("eng")), emptyList(), null)
+        assertEquals(nl, translateRowUnder(existing, listOf(nl, en)))
+        assertNull(translateRowUnder(existing, listOf(en)))
+        assertNull(translateRowUnder(missing, listOf(en)))
+        assertNull(translateRowUnder(null, listOf(nl, en)))
+    }
+
+    @Test
+    fun `the next video resumes over existing subtitles only when the viewer chose that`() {
+        val missing = aiTranslateOffer("nl", listOf(sub("eng")), emptyList(), null)!!
+        val existing = aiTranslateOffer("nl", listOf(sub("eng"), sub("dut")), emptyList(), null)!!
+        assertTrue(resumesTranslation(missing, choseOverExisting = false))
+        assertTrue(resumesTranslation(missing, choseOverExisting = true))
+        assertFalse(resumesTranslation(existing, choseOverExisting = false))
+        assertTrue(resumesTranslation(existing, choseOverExisting = true))
     }
 
     @Test
@@ -108,5 +146,88 @@ class AiSubtitlePlayerTest {
     @Test
     fun `a line italic from start to end stays italic, plain text stays plain`() {
         assertEquals("Hallo", keepWholeLineStyle("Hello", "Hallo"))
+    }
+
+    private fun allowed(
+        sitting: Boolean = false,
+        auto: Boolean = true,
+        stopped: Boolean = false,
+        off: Boolean = false,
+        tracksRead: Boolean = true
+    ) = aiAutoStartAllowed(sitting, auto, stopped, off, tracksRead)
+
+    @Test
+    fun `translate automatically is off unless the viewer turns it on`() {
+        assertFalse(AiSubtitleService.AUTO_DEFAULT)
+        assertFalse(allowed(auto = false))
+        assertTrue(allowed(auto = true))
+    }
+
+    @Test
+    fun `subtitles turned off are never switched back on by a translation`() {
+        assertFalse(allowed(off = true))
+        assertFalse(allowed(sitting = true, off = true))
+        assertNull(aiTranslateOffer("none", listOf(sub("eng")), emptyList(), null))
+    }
+
+    @Test
+    fun `the automatic start waits until the film's own tracks are known`() {
+        assertFalse(allowed(tracksRead = false))
+        assertFalse(allowed(sitting = true, tracksRead = false))
+        // Once known, an embedded subtitle in the viewer's language means nothing to translate by itself.
+        val embedded = aiTranslateOffer("de", listOf(sub("eng")), listOf(TrackInfo(0, "Deutsch", "de")), null)!!
+        assertTrue(embedded.languageExists)
+        assertFalse(resumesTranslation(embedded, choseOverExisting = false))
+        val missing = aiTranslateOffer("de", listOf(sub("eng")), listOf(TrackInfo(0, "English", "eng")), null)!!
+        assertTrue(resumesTranslation(missing, choseOverExisting = false))
+    }
+
+    @Test
+    fun `a translation the viewer stopped is not started again by itself in the same sitting`() {
+        assertFalse(allowed(stopped = true))
+        assertTrue(allowed(sitting = true, auto = false))
+        assertFalse(allowed(sitting = false, auto = false))
+    }
+
+    private fun candidates(
+        loading: Boolean = false,
+        shown: List<Subtitle> = emptyList(),
+        stale: Boolean = false,
+        english: List<Subtitle> = emptyList(),
+        thisVideo: Boolean = true
+    ) = aiAutoCandidates(loading, shown, stale, english, thisVideo)
+
+    @Test
+    fun `automatic start sees English kept aside when only preferred languages are shown`() {
+        val english = listOf(sub("eng", "https://subs.example/a.srt"), sub("en", "https://subs.example/b.srt"))
+        val found = candidates(shown = emptyList(), english = english)
+        assertEquals(english, found)
+        val offer = aiTranslateOffer("kn", found!!, emptyList(), null)
+        assertNotNull(offer)
+        assertFalse(offer!!.languageExists)
+    }
+
+    @Test
+    fun `automatic start waits while nothing usable is known for this video`() {
+        val english = listOf(sub("eng"))
+        assertNull(candidates(loading = true, english = english))
+        assertNull(candidates(shown = emptyList(), english = emptyList()))
+        assertNull(candidates(shown = emptyList(), english = english, thisVideo = false))
+        assertNull(candidates(shown = listOf(sub("eng")), stale = true, english = english))
+    }
+
+    @Test
+    fun `an empty shown list is never treated as the previous video's list`() {
+        val english = listOf(sub("eng"))
+        assertEquals(english, candidates(shown = emptyList(), stale = true, english = english))
+    }
+
+    @Test
+    fun `preferred language subtitles in the shown list still stop the automatic start`() {
+        val kannada = sub("kn", "https://subs.example/kn.srt")
+        val found = candidates(shown = listOf(kannada), english = listOf(sub("eng")))!!
+        val offer = aiTranslateOffer("kn", found, emptyList(), null)!!
+        assertTrue(offer.languageExists)
+        assertFalse(resumesTranslation(offer, choseOverExisting = false))
     }
 }

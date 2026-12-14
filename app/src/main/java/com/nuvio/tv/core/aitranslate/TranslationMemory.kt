@@ -44,6 +44,21 @@ class TranslationMemory(initial: Map<String, String> = emptyMap()) {
         /** The line as the model sees it: a two-line subtitle keeps its break as a marker. */
         fun promptText(key: String): String = key.replace(BREAK, " $BREAK ")
 
+        /**
+         * A two-line subtitle whose translation came back as one long line is split again near its middle, at a
+         * space, so it reads like the original instead of one wide line.
+         */
+        fun rewrapLike(key: String, shown: String): String {
+            if (BREAK !in key || '\n' in shown || shown.length < REWRAP_MIN) return shown
+            val middle = shown.length / 2
+            val split = (0..middle).asSequence()
+                .flatMap { sequenceOf(middle - it, middle + it) }
+                .firstOrNull { it in 1 until shown.length && shown[it] == ' ' } ?: return shown
+            return shown.substring(0, split).trimEnd() + "\n" + shown.substring(split + 1).trimStart()
+        }
+
+        private const val REWRAP_MIN = 30
+
         fun displayText(translated: String): String = translated
             .replace(Regex("\\s*<br\\s*/?>\\s*", RegexOption.IGNORE_CASE), "\n")
             .trim()

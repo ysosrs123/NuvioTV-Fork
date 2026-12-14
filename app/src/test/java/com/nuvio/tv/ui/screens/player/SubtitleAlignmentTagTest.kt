@@ -87,9 +87,10 @@ class SubtitleAlignmentTagTest {
 
     private fun embedded(timed: List<CuesWithTiming>, seconds: Double): List<Cue> {
         val presentation = SubtitlePresentation()
+        val rtl = PlayerSubtitleRtlFix.newSession()
         val processed = collectActiveSidecarCues(timed, (seconds * 1_000_000).toLong()).map { cue ->
             var c = SubtitleMojibakeSanitizer.sanitizeCue(cue)
-            c = PlayerSubtitleRtlFix.fixCueText(c, true)
+            c = rtl.fixCue(c)
             c = PlayerSubtitleUtils.normalizeBottomCuePosition(c)
             presentation.apply(c, style, false, false)
         }

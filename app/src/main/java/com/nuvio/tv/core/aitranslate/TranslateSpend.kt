@@ -8,8 +8,11 @@ interface SpendStore {
     fun limitCents(): Int?
 }
 
-/** Today's spend for one profile. A new local day starts at zero; a limit of null lets everything through. */
-class SpendMeter(private val store: SpendStore, private val today: () -> String) : TranslateMeter {
+/**
+ * Today's spend for one profile. A new local day starts at zero; a limit of null lets everything through.
+ * Meters that share [lock] reserve one at a time, so two requests cannot both slip under the limit.
+ */
+class SpendMeter(private val store: SpendStore, private val lock: Any = Any(), private val today: () -> String) : TranslateMeter {
     fun spentToday(): Long {
         val (day, spent) = store.read()
         return if (day == today()) spent else 0L
@@ -17,16 +20,14 @@ class SpendMeter(private val store: SpendStore, private val today: () -> String)
 
     fun allows(microUsd: Long): Boolean = withinLimit(spentToday(), microUsd, store.limitCents())
 
-    @Synchronized
-    override fun tryReserve(microUsd: Long): Boolean {
+    override fun tryReserve(microUsd: Long): Boolean = synchronized(lock) {
         val spent = spentToday()
         if (!withinLimit(spent, microUsd, store.limitCents())) return false
         store.write(today(), spent + microUsd.coerceAtLeast(0L))
-        return true
+        true
     }
 
-    @Synchronized
-    override fun add(microUsd: Long) {
+    override fun add(microUsd: Long) = synchronized(lock) {
         store.write(today(), (spentToday() + microUsd).coerceAtLeast(0L))
     }
 }

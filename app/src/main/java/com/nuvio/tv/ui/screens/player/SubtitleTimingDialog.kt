@@ -51,6 +51,13 @@ import androidx.tv.material3.Text
 import com.nuvio.tv.R
 import com.nuvio.tv.domain.model.Subtitle
 import com.nuvio.tv.ui.components.LoadingIndicator
+import com.nuvio.tv.ui.v2.components.ArcLook
+import com.nuvio.tv.ui.v2.components.arcControlFocusContent
+import com.nuvio.tv.ui.v2.components.arcControlFocusFill
+import com.nuvio.tv.ui.v2.components.arcControlLine
+import com.nuvio.tv.ui.v2.components.arcControlRestFill
+import com.nuvio.tv.ui.v2.components.arcLook
+import com.nuvio.tv.ui.v2.components.arcSurfaceColor
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 
@@ -60,6 +67,7 @@ private enum class SyncStage {
 }
 
 private const val VISIBLE_CUE_ROWS = 6
+private const val PURE_BLACK_PANEL_FLOOR = .6f
 private val CUE_ROW_HEIGHT = NuvioTheme.spacing.huge
 private val CUE_ROW_SPACING = NuvioTheme.spacing.sm
 private val ASS_OVERRIDE_TAG_REGEX = Regex("""\{\\[^{}]*\}""")
@@ -106,19 +114,13 @@ internal fun SubtitleTimingDialog(
         }
     }
 
+    val panelColor = arcSurfaceColor(if (stage == SyncStage.PICK_LINE) Color(0x2E090909) else Color(0x47090909))
+        .let { if (arcLook() == ArcLook.PURE_BLACK) it.copy(alpha = it.alpha.coerceAtLeast(PURE_BLACK_PANEL_FLOOR)) else it }
     Box(
         modifier = modifier
             .fillMaxWidth(if (stage == SyncStage.PICK_LINE) 0.94f else 0.6f)
             .clip(RoundedCornerShape(NuvioTheme.spacing.xl))
-            .background(
-                com.nuvio.tv.ui.v2.components.ObsidianGlass.plainColor(
-                    if (stage == SyncStage.PICK_LINE) {
-                        Color(0x2E090909)
-                    } else {
-                        Color(0x47090909)
-                    }
-                )
-            )
+            .background(panelColor)
             .padding(
                 horizontal = if (stage == SyncStage.PICK_LINE) 26.dp else 34.dp,
                 vertical = if (stage == SyncStage.PICK_LINE) 20.dp else 30.dp
@@ -167,20 +169,26 @@ private fun SyncPromptPanel(
             color = Color.White
         )
 
+        var focused by remember { mutableStateOf(false) }
+        val shape = RoundedCornerShape(14.dp)
         Card(
             onClick = onCaptureNow,
             modifier = Modifier
-                .focusRequester(focusRequester),
+                .focusRequester(focusRequester)
+                .onFocusChanged { focused = it.isFocused },
             colors = CardDefaults.colors(
-                containerColor = Color.White.copy(alpha = 0.14f),
-                focusedContainerColor = Color.White.copy(alpha = 0.26f)
+                containerColor = arcControlRestFill(Color.White.copy(alpha = 0.14f)),
+                focusedContainerColor = arcControlFocusFill(Color.White.copy(alpha = 0.26f))
             ),
-            shape = CardDefaults.shape(RoundedCornerShape(14.dp))
+            shape = CardDefaults.shape(shape),
+            border = CardDefaults.border(
+                border = Border(BorderStroke(NuvioTheme.spacing.hairline, arcControlLine(Color.Transparent)), shape = shape)
+            )
         ) {
             Text(
                 text = stringResource(R.string.subtitle_timing_sync_button),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                color = Color.White,
+                color = if (focused) arcControlFocusContent(Color.White) else Color.White,
                 modifier = Modifier.padding(horizontal = 28.dp, vertical = NuvioTheme.spacing.md)
             )
         }
@@ -340,8 +348,8 @@ private fun CueRow(
     onClick: () -> Unit
 ) {
     var isFocused by remember { mutableStateOf(false) }
-    val focusedContainer = MaterialTheme.colorScheme.secondary.copy(alpha = 0.9f)
-    val focusedTextColor = MaterialTheme.colorScheme.onSecondary
+    val focusedContainer = com.nuvio.tv.ui.v2.components.arcControlFocusFill(MaterialTheme.colorScheme.secondary.copy(alpha = 0.9f))
+    val focusedTextColor = com.nuvio.tv.ui.v2.components.arcControlFocusContent(MaterialTheme.colorScheme.onSecondary)
 
     Card(
         onClick = onClick,
@@ -353,14 +361,14 @@ private fun CueRow(
             containerColor = if (isFocused) {
                 focusedContainer
             } else {
-                Color.White.copy(alpha = 0.07f)
+                arcControlRestFill(Color.White.copy(alpha = 0.07f))
             },
             focusedContainerColor = focusedContainer
         ),
         shape = CardDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md)),
         border = CardDefaults.border(
             border = Border(
-                border = BorderStroke(NuvioTheme.spacing.hairline, Color.Transparent),
+                border = BorderStroke(NuvioTheme.spacing.hairline, arcControlLine(Color.Transparent)),
                 shape = RoundedCornerShape(NuvioTheme.radii.md)
             ),
             focusedBorder = Border(

@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.ui.v2.components.arcInset
 import com.nuvio.tv.data.local.SubtitleOutlineSize
 import com.nuvio.tv.data.local.next
 import com.nuvio.tv.ui.screens.settings.SubtitleFontDialog
@@ -19,7 +20,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -76,7 +77,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.res.stringResource
 import kotlin.math.roundToInt
 import androidx.tv.material3.Card
-import androidx.tv.material3.Border
 import androidx.tv.material3.CardDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
@@ -408,7 +408,9 @@ internal fun SubtitleSelectionOverlay(
                                 modifier = Modifier.panelRadioSemantics(currentSelectedOptionId == null)
                             )
                         }
-                        if (translateOffer != null || mainTranslating) {
+                        val showTranslateRow = translateOffer != null || mainTranslating
+                        val translateUnder = translateRowUnder(translateOffer, languageItems.map { it.key })
+                        val translateRow: LazyListScope.() -> Unit = {
                             item(key = "ai_translate") {
                                 AiTranslateRow(
                                     offer = translateOffer,
@@ -419,22 +421,26 @@ internal fun SubtitleSelectionOverlay(
                                 )
                             }
                         }
-                        items(items = languageItems, key = { "language:${it.key}" }) { language ->
-                            val options = optionsByLanguage[language.key].orEmpty()
-                            PlayerPanelRow(
-                                title = language.label,
-                                titleEnd = options.size.toString(),
-                                selected = !mainTranslating && options.any { it.id == currentSelectedOptionId },
-                                onClick = {
-                                    // A language with one subtitle needs no second step.
-                                    if (options.size == 1) {
-                                        select(options.first())
-                                    } else {
-                                        shownLanguageKey = language.key
-                                    }
-                                },
-                                focusRequester = if (language.key == focusLanguage) listFocusRequester else null
-                            )
+                        if (showTranslateRow && translateUnder == null) translateRow()
+                        languageItems.forEach { language ->
+                            item(key = "language:${language.key}") {
+                                val options = optionsByLanguage[language.key].orEmpty()
+                                PlayerPanelRow(
+                                    title = language.label,
+                                    titleEnd = options.size.toString(),
+                                    selected = !mainTranslating && options.any { it.id == currentSelectedOptionId },
+                                    onClick = {
+                                        // A language with one subtitle needs no second step.
+                                        if (options.size == 1) {
+                                            select(options.first())
+                                        } else {
+                                            shownLanguageKey = language.key
+                                        }
+                                    },
+                                    focusRequester = if (language.key == focusLanguage) listFocusRequester else null
+                                )
+                            }
+                            if (showTranslateRow && language.key == translateUnder) translateRow()
                         }
                         if (languageItems.isEmpty() && !sessionIsLoadingAddons) {
                             item(key = "subtitle_none_found") {
@@ -461,11 +467,13 @@ internal fun SubtitleSelectionOverlay(
                                     !title.equals(shownLanguage.label, ignoreCase = true) &&
                                     !title.equals(shownLanguage.key, ignoreCase = true)
                             }
+                            val title = if (variant != null) "$variant - ${item.sourceLabel}" else item.sourceLabel
+                            val meta = subtitleRowMeta(item.meta, title)
                             PlayerPanelRow(
-                                title = if (variant != null) "$variant - ${item.sourceLabel}" else item.sourceLabel,
-                                subtitle = item.meta,
-                                titleMaxLines = 2,
-                                selected = item.id == currentSelectedOptionId,
+                                title = title,
+                                subtitle = meta,
+                                titleMaxLines = if (meta == null) 3 else 2,
+                                selected = !mainTranslating && item.id == currentSelectedOptionId,
                                 onClick = { select(item) },
                                 onLongClick = {
                                     if (item.id == currentSelectedOptionId) {
@@ -972,7 +980,7 @@ private fun StepperRow(
         Box(
             modifier = Modifier
                 .width(valueWidth)
-                .background(Color.White.copy(alpha = 0.06f), RoundedCornerShape(NuvioTheme.radii.md))
+                .arcInset(RoundedCornerShape(NuvioTheme.radii.md), Color.White.copy(alpha = 0.06f))
                 .padding(horizontal = NuvioTheme.spacing.md, vertical = NuvioTheme.spacing.sm),
             contentAlignment = Alignment.Center
         ) {
@@ -1032,11 +1040,14 @@ private fun StepperButton(
             }
             .then(
                 if (isFocused) {
-                    Modifier.border(NuvioTheme.spacing.xxs, Color.White, RoundedCornerShape(NuvioTheme.radii.md))
+                    Modifier.border(NuvioTheme.spacing.xxs, com.nuvio.tv.ui.v2.components.arcOwnRing(Color.White), RoundedCornerShape(NuvioTheme.radii.md))
                 } else {
-                    Modifier
+                    Modifier.border(1.dp, com.nuvio.tv.ui.v2.components.arcControlLine(Color.Transparent), RoundedCornerShape(NuvioTheme.radii.md))
                 }
             )
+            .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) {
+                Modifier.originalCutRing(RoundedCornerShape(NuvioTheme.radii.md), { isFocused }, originalCutRing())
+            })
             .onFocusChanged {
                 isFocused = it.isFocused
                 if (it.isFocused && focusKey != null) {
@@ -1044,10 +1055,10 @@ private fun StepperButton(
                 }
             },
         colors = IconButtonDefaults.colors(
-            containerColor = Color.White.copy(alpha = 0.08f),
-            focusedContainerColor = Color.White.copy(alpha = 0.14f),
+            containerColor = com.nuvio.tv.ui.v2.components.arcControlRestFill(Color.White.copy(alpha = 0.08f)),
+            focusedContainerColor = com.nuvio.tv.ui.v2.components.arcControlFocusFill(Color.White.copy(alpha = 0.14f)),
             contentColor = Color.White,
-            focusedContentColor = Color.White
+            focusedContentColor = com.nuvio.tv.ui.v2.components.arcControlFocusContent(Color.White)
         ),
         shape = IconButtonDefaults.shape(shape = RoundedCornerShape(NuvioTheme.radii.md)),
         scale = IconButtonDefaults.scale(focusedScale = 1f, pressedScale = 1f)
@@ -1215,8 +1226,7 @@ private fun ColorChip(
             }
             .then(
                 when {
-                    isSelected -> Modifier.border(NuvioTheme.spacing.xxs, Color.White, CircleShape)
-                    isFocused -> Modifier.border(NuvioTheme.spacing.xxs, Color.White, CircleShape)
+                    isSelected || isFocused -> Modifier.border(NuvioTheme.spacing.xxs, Color.White, CircleShape)
                     else -> Modifier
                 }
             )
@@ -1236,18 +1246,6 @@ private fun ColorChip(
 private fun overlayCardColors(selected: Boolean) = CardDefaults.colors(
     containerColor = if (selected) Color.White.copy(alpha = 0.16f) else Color.Transparent,
     focusedContainerColor = if (selected) Color.White.copy(alpha = 0.16f) else Color.Transparent
-)
-
-@Composable
-private fun overlayCardBorder() = CardDefaults.border(
-    border = Border(
-        border = BorderStroke(NuvioTheme.spacing.xxs, Color.Transparent),
-        shape = RoundedCornerShape(NuvioTheme.radii.md)
-    ),
-    focusedBorder = Border(
-        border = BorderStroke(NuvioTheme.spacing.xxs, Color.White),
-        shape = RoundedCornerShape(NuvioTheme.radii.md)
-    )
 )
 
 /** Accessible name for a colour swatch: its own RGB value, as that is the only colour
@@ -1466,6 +1464,13 @@ private fun preferredOverlayLanguageOrder(
         toOverlayLanguageKey(secondaryPreferredLanguage),
         toOverlayLanguageKey(tertiaryPreferredLanguage)
     ).distinct()
+}
+
+/** The second line of a subtitle row, left out when it only repeats what the title already says. */
+internal fun subtitleRowMeta(meta: String?, title: String): String? {
+    fun squash(text: String) = text.trim().replace(Regex("\\s+"), " ").lowercase()
+    val shown = meta?.takeIf { it.isNotBlank() } ?: return null
+    return shown.takeUnless { squash(title).contains(squash(shown)) }
 }
 
 private fun buildSubtitleOptionRailItems(

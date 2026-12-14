@@ -1,7 +1,6 @@
 @file:OptIn(androidx.tv.material3.ExperimentalTvMaterial3Api::class)
 package com.nuvio.tv.ui.screens.settings
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -33,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
@@ -45,7 +45,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.tv.material3.Border
 import androidx.tv.material3.Button
 import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.Card
@@ -216,27 +215,25 @@ private fun FontOptionCard(
     focusRequester: FocusRequester? = null,
     onLongClick: (() -> Unit)? = null
 ) {
+    var rowFocused by remember { mutableStateOf(false) }
+    val onPill = com.nuvio.tv.ui.v2.appearance.usesPureBlackLook() && rowFocused
+    val titleColor = if (selected) NuvioTheme.colors.Secondary else NuvioTheme.colors.TextPrimary
+    val quietColor = if (onPill) com.nuvio.tv.ui.v2.appearance.PureBlackLook.PillText.copy(alpha = .72f)
+        else NuvioTheme.colors.TextSecondary
     Card(
         onClick = onClick,
         onLongClick = onLongClick,
         modifier = Modifier
             .fillMaxWidth()
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
+            .onFocusChanged { rowFocused = it.isFocused }
+            .settingsPickerRow(rowFocused, selected)
             .semantics {
                 role = Role.RadioButton
                 this.selected = selected
-            }
-            .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalButtonRing(RoundedCornerShape(10.dp), focusedScale = 1f) }),
-        colors = CardDefaults.colors(
-            containerColor = if (selected) NuvioTheme.colors.Secondary.copy(alpha = 0.14f) else Color.Black.copy(alpha = 0.5f),
-            focusedContainerColor = NuvioTheme.colors.FocusBackground
-        ),
-        border = CardDefaults.border(
-            focusedBorder = if (com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()) Border.None else Border(
-                border = BorderStroke(NuvioTheme.spacing.xxs, NuvioTheme.colors.FocusRing),
-                shape = RoundedCornerShape(10.dp)
-            )
-        ),
+            },
+        colors = settingsPickerRowColors(selected),
+        border = settingsPickerRowBorder(),
         shape = CardDefaults.shape(RoundedCornerShape(10.dp)),
         scale = CardDefaults.scale(focusedScale = 1f)
     ) {
@@ -250,7 +247,7 @@ private fun FontOptionCard(
                 Icon(
                     imageVector = Icons.Default.PhoneAndroid,
                     contentDescription = null,
-                    tint = NuvioTheme.colors.TextSecondary,
+                    tint = quietColor,
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(NuvioTheme.spacing.md))
@@ -258,7 +255,7 @@ private fun FontOptionCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    color = if (selected) NuvioTheme.colors.Secondary else NuvioTheme.colors.TextPrimary,
+                    color = settingsPickerText(titleColor, rowFocused),
                     style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
                     fontFamily = fontFamily,
                     maxLines = 1
@@ -267,7 +264,7 @@ private fun FontOptionCard(
                     Spacer(modifier = Modifier.height(NuvioTheme.spacing.xs))
                     Text(
                         text = description,
-                        color = NuvioTheme.colors.TextSecondary,
+                        color = quietColor,
                         style = MaterialTheme.typography.bodySmall
                     )
                 }

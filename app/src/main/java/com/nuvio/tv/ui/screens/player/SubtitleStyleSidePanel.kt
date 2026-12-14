@@ -70,6 +70,15 @@ import com.nuvio.tv.data.local.SubtitleStyleSettings
 import androidx.compose.ui.res.stringResource
 import com.nuvio.tv.R
 import com.nuvio.tv.ui.components.softWhenCovered
+import com.nuvio.tv.ui.v2.components.arcSurface
+import com.nuvio.tv.ui.v2.components.SurfaceKind
+import com.nuvio.tv.ui.v2.components.arcInset
+import com.nuvio.tv.ui.v2.components.arcControlFocusContent
+import com.nuvio.tv.ui.v2.components.arcControlFocusFill
+import com.nuvio.tv.ui.v2.components.arcControlLine
+import com.nuvio.tv.ui.v2.components.arcControlRestFill
+import androidx.compose.foundation.BorderStroke
+import androidx.tv.material3.Border
 
 private val StyleCardWidth = 220.dp
 private val StyleCardHeight = 102.dp
@@ -124,7 +133,7 @@ internal fun SubtitleStyleSidePanel(
             .height(if (isEditingHdrStyle && !bitmapTrack) 440.dp else 330.dp)
             .softWhenCovered(showFontPicker)
             .clip(RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp))
-            .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.panelOr(RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp), popup = false) { background(Color(0xFF101010)) } })
+            .then(Modifier.arcSurface(SurfaceKind.PLAYER_PANEL, RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp), Color(0xFF101010)))
             .then(if (isStyleDisabledByLibass && !assTrack) Modifier.focusProperties { canFocus = false } else Modifier)
             .padding(start = NuvioTheme.spacing.lg, end = NuvioTheme.spacing.lg, top = 22.dp, bottom = 10.dp)
     ) {
@@ -143,19 +152,21 @@ internal fun SubtitleStyleSidePanel(
                     color = Color.White
                 )
                 Spacer(modifier = Modifier.weight(1f))
+                var resetFocused by remember { mutableStateOf(false) }
                 Card(
                     onClick = { onEvent(PlayerEvent.OnResetSubtitleDefaults) },
-                    modifier = contentModifier.then(assDim),
+                    modifier = contentModifier.then(assDim).onFocusChanged { resetFocused = it.isFocused },
                     colors = CardDefaults.colors(
-                        containerColor = Color.White.copy(alpha = 0.1f),
-                        focusedContainerColor = Color.White.copy(alpha = 0.2f)
+                        containerColor = arcControlRestFill(Color.White.copy(alpha = 0.1f)),
+                        focusedContainerColor = arcControlFocusFill(Color.White.copy(alpha = 0.2f))
                     ),
-                    shape = CardDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md))
+                    shape = CardDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md)),
+                    border = CardDefaults.border(border = innerControlLine(RoundedCornerShape(NuvioTheme.radii.md)))
                 ) {
                     Text(
                         text = stringResource(R.string.subtitle_style_reset),
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.8f),
+                        color = if (resetFocused) arcControlFocusContent(Color.White.copy(alpha = 0.8f)) else Color.White.copy(alpha = 0.8f),
                         modifier = Modifier.padding(horizontal = NuvioTheme.spacing.md, vertical = 6.dp)
                     )
                 }
@@ -427,7 +438,7 @@ private fun SubtitleStyleSection(
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(14.dp))
-            .background(Color.White.copy(alpha = 0.06f))
+            .arcInset(RoundedCornerShape(14.dp), Color.White.copy(alpha = 0.06f))
             .padding(NuvioTheme.spacing.md)
     ) {
         Column(
@@ -491,12 +502,13 @@ private fun SubtitleStyleStepperButton(
         onClick = onClick,
         modifier = modifier.size(NuvioTheme.spacing.xxl),
         colors = IconButtonDefaults.colors(
-            containerColor = Color.White.copy(alpha = 0.16f),
-            focusedContainerColor = Color.White.copy(alpha = 0.28f),
+            containerColor = arcControlRestFill(Color.White.copy(alpha = 0.16f)),
+            focusedContainerColor = arcControlFocusFill(Color.White.copy(alpha = 0.28f)),
             contentColor = Color.White,
-            focusedContentColor = Color.White
+            focusedContentColor = arcControlFocusContent(Color.White)
         ),
-        shape = IconButtonDefaults.shape(shape = RoundedCornerShape(10.dp))
+        shape = IconButtonDefaults.shape(shape = RoundedCornerShape(10.dp)),
+        border = IconButtonDefaults.border(border = innerControlLine(RoundedCornerShape(10.dp)), focusedBorder = Border.None)
     ) {
         Icon(icon, contentDescription = contentDescription, modifier = Modifier.size(NuvioTheme.spacing.lg))
     }
@@ -508,7 +520,7 @@ private fun SubtitleStyleValueDisplay(text: String) {
         modifier = Modifier
             .widthIn(min = 52.dp)
             .clip(RoundedCornerShape(10.dp))
-            .background(Color.White.copy(alpha = 0.12f))
+            .arcInset(RoundedCornerShape(10.dp), Color.White.copy(alpha = 0.12f))
             .padding(horizontal = 10.dp, vertical = 5.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -533,8 +545,7 @@ private fun SubtitleStyleColorChip(
     val swatchLabel = stringResource(R.string.cd_color_swatch, panelSwatchColorLabel(color))
 
     val borderModifier = when {
-        isFocused -> Modifier.border(NuvioTheme.spacing.xxs, Color.White, CircleShape)
-        isSelected -> Modifier.border(NuvioTheme.spacing.xxs, Color.White, CircleShape)
+        isFocused || isSelected -> Modifier.border(NuvioTheme.spacing.xxs, Color.White, CircleShape)
         else -> Modifier
     }
 
@@ -568,25 +579,35 @@ private fun SubtitleStyleToggleButton(
     isEnabled: Boolean,
     onClick: () -> Unit
 ) {
+    var focused by remember { mutableStateOf(false) }
     Card(
         onClick = onClick,
         modifier = Modifier.semantics {
             role = Role.Switch
             toggleableState = if (isEnabled) ToggleableState.On else ToggleableState.Off
-        },
+        }.onFocusChanged { focused = it.isFocused },
         colors = CardDefaults.colors(
-            containerColor = if (isEnabled) Color.White.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.08f),
-            focusedContainerColor = Color.White.copy(alpha = 0.28f)
+            containerColor = arcControlRestFill(if (isEnabled) Color.White.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.08f)),
+            focusedContainerColor = arcControlFocusFill(Color.White.copy(alpha = 0.28f))
         ),
-        shape = CardDefaults.shape(RoundedCornerShape(10.dp))
+        shape = CardDefaults.shape(RoundedCornerShape(10.dp)),
+        border = CardDefaults.border(border = innerControlLine(RoundedCornerShape(10.dp)))
     ) {
+        val restColor = if (isEnabled) Color.White else Color.White.copy(alpha = 0.55f)
         Text(
             text = if (isEnabled) stringResource(R.string.subtitle_style_on) else stringResource(R.string.subtitle_style_off),
             style = MaterialTheme.typography.bodySmall,
-            color = if (isEnabled) Color.White else Color.White.copy(alpha = 0.55f),
+            color = if (focused) arcControlFocusContent(restColor) else restColor,
             modifier = Modifier.padding(horizontal = NuvioTheme.spacing.md, vertical = 6.dp)
         )
     }
+}
+
+/** Pure Black parts the black inner controls with its fine line; the other looks draw none. */
+@Composable
+internal fun innerControlLine(shape: androidx.compose.ui.graphics.Shape): Border {
+    val line = arcControlLine(Color.Transparent)
+    return if (line.alpha > 0f) Border(BorderStroke(1.dp, line), shape = shape) else Border.None
 }
 
 /** Accessible name for a colour swatch: its own RGB value, as that is the only colour

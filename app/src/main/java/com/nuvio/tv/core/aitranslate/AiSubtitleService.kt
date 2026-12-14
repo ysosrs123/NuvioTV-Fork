@@ -156,7 +156,8 @@ class AiSubtitleService @Inject constructor(
         return keys[provider]
     }
 
-    fun models(config: AskConfig): List<String> = TranslateModels.chain(config, higherQuality(config.provider))
+    fun models(config: AskConfig, language: TranslateLanguage): List<String> =
+        TranslateModels.chain(config, higherQuality(config.provider), language)
 
     fun higherQuality(provider: AskProvider): Boolean = prefs.getBoolean("p${profile()}_quality_${provider.id}", false)
 
@@ -170,12 +171,17 @@ class AiSubtitleService @Inject constructor(
         prefs.edit().putBoolean("p${profile()}_consent_${provider.id}", true).apply()
     }
 
+    /** Start translating by itself when a film has no subtitle in this profile's language (off by default). */
+    var translateAutomatically: Boolean
+        get() = prefs.getBoolean("p${profile()}_auto", AUTO_DEFAULT)
+        set(value) { prefs.edit().putBoolean("p${profile()}_auto", value).apply() }
+
     /** Today's spending limit for this profile in US cents, or null for no limit. */
     var dailyLimitCents: Int?
-        get() = prefs.getInt("p${profile()}_limit_cents", DEFAULT_LIMIT_CENTS).takeIf { it >= 0 }
+        get() = limitCentsFor(profile())
         set(value) { prefs.edit().putInt("p${profile()}_limit_cents", value ?: -1).apply() }
 
-    /** Estimated spend today on this profile, in millionths of a US dollar. */
+    /** Spend today on this profile, in millionths of a US dollar: the stated price where the service gives one, else an estimate. */
     fun spentTodayMicroUsd(): Long = meter.spentToday()
 
     fun loadSecondStyle(): SecondSubtitleStyle {
@@ -193,24 +199,30 @@ class AiSubtitleService @Inject constructor(
         prefs.edit().putString("p${profile()}_second_style", SecondSubtitleStyleCodec.encode(next)).apply()
     }
 
-    /** Spend is kept per profile and per local day. */
-    val meter: SpendMeter by lazy {
-        SpendMeter(
-            object : SpendStore {
-                override fun read(): Pair<String?, Long> {
-                    val id = profile()
-                    return prefs.getString("p${id}_meter_day", null) to prefs.getLong("p${id}_meter_micro", 0L)
-                }
+    private fun limitCentsFor(id: Int): Int? = prefs.getInt("p${id}_limit_cents", DEFAULT_LIMIT_CENTS).takeIf { it >= 0 }
 
-                override fun write(day: String, microUsd: Long) {
-                    prefs.edit().putString("p${profile()}_meter_day", day).putLong("p${profile()}_meter_micro", microUsd).apply()
-                }
+    private val meterLock = Any()
 
-                override fun limitCents(): Int? = dailyLimitCents
-            },
-            today = { LocalDate.now().toString() }
-        )
-    }
+    /**
+     * Spend is kept per profile and per local day. A meter stays with the profile that was active when it was
+     * taken, so a request is settled on the profile that paid for it even if the viewer switches meanwhile.
+     */
+    val meter: SpendMeter get() = meterFor(profile())
+
+    private fun meterFor(id: Int): SpendMeter = SpendMeter(
+        object : SpendStore {
+            override fun read(): Pair<String?, Long> =
+                prefs.getString("p${id}_meter_day", null) to prefs.getLong("p${id}_meter_micro", 0L)
+
+            override fun write(day: String, microUsd: Long) {
+                prefs.edit().putString("p${id}_meter_day", day).putLong("p${id}_meter_micro", microUsd).apply()
+            }
+
+            override fun limitCents(): Int? = limitCentsFor(id)
+        },
+        today = { LocalDate.now().toString() },
+        lock = meterLock
+    )
 
     /** Cast and character names from TMDB. Nothing about the viewer goes with it. */
     suspend fun glossary(contentId: String?, contentType: String?): TranslateGlossary {
@@ -239,6 +251,7 @@ class AiSubtitleService @Inject constructor(
     companion object {
         /** US$1 a day per profile: about four films with Claude Sonnet, far more with the cheaper models. */
         const val DEFAULT_LIMIT_CENTS = 100
+        const val AUTO_DEFAULT = false
         /** The limits a viewer can pick; null is no limit. */
         val LIMIT_CHOICES_CENTS: List<Int?> = listOf(25, 50, 100, 200, 500, 1000, 2000, null)
 

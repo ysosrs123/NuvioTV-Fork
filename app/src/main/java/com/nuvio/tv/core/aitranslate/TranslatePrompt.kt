@@ -34,8 +34,10 @@ internal fun buildTranslatePrompt(
         append(" that fits a subtitle: short, easy to read fast, same meaning and tone, ")
         append("keep names as they are, keep swearing at the same strength. Translate every line, even single words. ")
         append("Keep sound descriptions in their brackets, for example [door slams]. ")
-        append("Reply with JSON only: {\"lines\": [...]} with exactly ").append(lines.size)
-        append(" strings, one per numbered line, same order. Never merge or split lines.")
+        append("A <br> marks a line break inside a subtitle: keep one <br> where the translated line breaks naturally. ")
+        append("Reply with JSON only: {\"lines\": [{\"n\": 1, \"t\": \"...\"}, ...]} with exactly ").append(lines.size)
+        append(" items, one per numbered line: n is the line's number, t its translation. ")
+        append("Never merge, split, skip or repeat lines.")
         if (glossary.names.isNotEmpty()) {
             append(" Cast and character names, spell them like this (in the script ").append(language.englishName)
             append(" subtitles normally use for them): ").append(glossary.names.joinToString(", ")).append('.')

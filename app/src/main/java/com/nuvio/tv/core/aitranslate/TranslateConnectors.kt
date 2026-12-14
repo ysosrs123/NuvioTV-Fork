@@ -5,8 +5,11 @@ import com.nuvio.tv.core.scout.ask.AskFormat
 import com.nuvio.tv.core.scout.ask.AskHttpRequest
 import com.nuvio.tv.core.scout.ask.AskHttpResponse
 import com.nuvio.tv.core.scout.ask.AskProvider
+import com.nuvio.tv.core.scout.ask.OpenRouterModels
+import com.nuvio.tv.core.scout.ask.putOpenRouterRouting
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.addJsonObject
@@ -19,13 +22,25 @@ import kotlinx.serialization.json.putJsonObject
 
 /** The translation model for each service, best value first. The rest are tried when one is refused or busy. */
 object TranslateModels {
-    fun chain(config: AskConfig, higherQuality: Boolean = false): List<String> = when (config.provider) {
+    /**
+     * An OpenRouter key runs both tested models: the one the language does best with first, the other when
+     * it is busy or refused.
+     */
+    fun chain(config: AskConfig, higherQuality: Boolean = false, language: TranslateLanguage? = null): List<String> = when (config.provider) {
+        AskProvider.OPENROUTER -> {
+            val luna = listOf(OpenRouterModels.LUNA, OpenRouterModels.GEMINI_FLASH_LITE)
+            val lunaFirst = language == null || TranslateLanguages.serviceFor(language, setOf(AskProvider.CHATGPT, AskProvider.GEMINI)) != AskProvider.GEMINI
+            if (lunaFirst) luna else luna.reversed()
+        }
         AskProvider.GEMINI -> listOf("gemini-3.1-flash-lite", "gemini-3.5-flash-lite")
         AskProvider.CHATGPT -> if (higherQuality) listOf("gpt-6.1-terra", "gpt-6-luna") else listOf("gpt-6-luna")
         AskProvider.CLAUDE -> if (higherQuality) listOf("claude-sonnet-5-5") else listOf("claude-sonnet-5-5", "claude-haiku-5-5")
         AskProvider.GROQ -> listOf("openai/gpt-oss-120b")
-        AskProvider.OTHER -> listOfNotNull(config.model.trim().takeIf { it.isNotEmpty() })
     }
+
+    /** Busy answers in a row before the next model is tried: an OpenRouter key tries again once, then switches. */
+    fun busyBeforeSwitch(provider: AskProvider): Int =
+        if (provider == AskProvider.OPENROUTER) 2 else TranslationRun.MODEL_SWITCH_AFTER
 
     /**
      * Rough cost of one subtitle line in millionths of a US dollar, from each model's cost for a two-hour film
@@ -77,11 +92,15 @@ sealed interface TranslateReply {
     data class Busy(val retryAfterMs: Long?) : TranslateReply
     /** The day's allowance or the credit is used up: stop until tomorrow or until the viewer adds credit. */
     data object OutOfAllowance : TranslateReply
+    /** The OpenRouter account ran short of credit. Every model runs on that credit, so the run pauses. */
+    data object CreditLow : TranslateReply
     data object BadKey : TranslateReply
     data object ModelRefused : TranslateReply
     data object Declined : TranslateReply
     /** The reply did not hold exactly the lines asked for. */
     data object BadAnswer : TranslateReply
+    /** The right count of lines, but without their numbers, so nothing proves each is on its own subtitle. */
+    data class Unnumbered(val lines: List<String>) : TranslateReply
     /** A refusal the code does not know, such as a custom service that rejects the request's shape. */
     data object Rejected : TranslateReply
     data object Network : TranslateReply
@@ -89,8 +108,11 @@ sealed interface TranslateReply {
 
 data class TranslateUsage(val inputTokens: Long, val outputTokens: Long)
 
-/** [billed] is false when the service turned the request away before doing any work. */
-data class TranslateResult(val reply: TranslateReply, val usage: TranslateUsage?, val billed: Boolean)
+/**
+ * [billed] is false when the service turned the request away before doing any work. [costMicroUsd] is what the
+ * service says the reply cost, when it says so.
+ */
+data class TranslateResult(val reply: TranslateReply, val usage: TranslateUsage?, val billed: Boolean, val costMicroUsd: Long? = null)
 
 internal object TranslateConnectors {
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
@@ -110,7 +132,12 @@ internal object TranslateConnectors {
                         addJsonObject { put("role", "user"); put("content", prompt.user) }
                     }
                     putJsonObject("response_format") { put("type", "json_object") }
-                    if (usesReasoningEffort(model)) put("reasoning_effort", "low") else put("temperature", 0.2)
+                    if (config.provider == AskProvider.OPENROUTER) {
+                        put("max_tokens", MAX_OUTPUT_TOKENS)
+                        if (OpenRouterModels.takesReasoning(model)) putJsonObject("reasoning") { put("effort", "low") }
+                        else put("temperature", 0.2)
+                        putOpenRouterRouting(model)
+                    } else if (usesReasoningEffort(model)) put("reasoning_effort", "low") else put("temperature", 0.2)
                 }.toString()
             )
             // Claude 5.5 models refuse temperature and a prefilled answer.
@@ -152,10 +179,27 @@ internal object TranslateConnectors {
     fun parse(config: AskConfig, response: AskHttpResponse, expected: Int): TranslateReply = parseResult(config, response, expected).reply
 
     fun parseResult(config: AskConfig, response: AskHttpResponse, expected: Int): TranslateResult {
-        failure(response)?.let { return TranslateResult(it, usage = null, billed = false) }
+        failure(response, config.provider)?.let { return TranslateResult(it, usage = null, billed = false) }
         val root = runCatching { json.parseToJsonElement(response.body).jsonObject }.getOrNull()
             ?: return TranslateResult(TranslateReply.BadAnswer, usage = null, billed = true)
-        return TranslateResult(parseReply(config, root, expected), usage(config, root), billed = true)
+        return TranslateResult(parseReply(config, root, expected), usage(config, root), billed = true, reportedCost(config, root))
+    }
+
+    /**
+     * What a finished reply cost: the price the service states, else its token counts at the model's price.
+     * A request the service turned away costs nothing; null when a reply gives neither.
+     */
+    fun replyCostMicroUsd(config: AskConfig, model: String, response: AskHttpResponse): Long? {
+        if (response.code !in 200..299) return 0L
+        val root = runCatching { json.parseToJsonElement(response.body).jsonObject }.getOrNull() ?: return null
+        return reportedCost(config, root) ?: usage(config, root)?.let { TranslateModels.costMicroUsd(model, it) }
+    }
+
+    /** OpenRouter gives each reply's price in US dollars. */
+    private fun reportedCost(config: AskConfig, root: JsonObject): Long? {
+        if (config.provider != AskProvider.OPENROUTER) return null
+        val usd = ((root["usage"] as? JsonObject)?.get("cost") as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull() ?: return null
+        return if (usd.isFinite() && usd >= 0.0) Math.round(usd * 1_000_000) else null
     }
 
     /** OpenAI, Claude and Gemini all report the tokens a reply used; thinking tokens are billed as output. */
@@ -199,34 +243,70 @@ internal object TranslateConnectors {
                     .filterNot { it.string("thought") == "true" }.joinToString("") { it.string("text").orEmpty() }
             }
         }
-        val lines = parseLines(text.orEmpty()) ?: return TranslateReply.BadAnswer
-        return if (lines.size == expected) TranslateReply.Lines(lines) else TranslateReply.BadAnswer
+        val reply = text.orEmpty()
+        return parseLines(reply, expected)?.let { TranslateReply.Lines(it) }
+            ?: parsePlainLines(reply, expected)?.let { TranslateReply.Unnumbered(it) }
+            ?: TranslateReply.BadAnswer
     }
 
-    /** Models wrap the JSON in fences or thinking text; Claude numbers the lines it returns. */
-    fun parseLines(text: String): List<String>? {
+    /**
+     * The reply's lines put in order by their numbers, or null when a number is missing, doubled or out of range,
+     * so a skipped or repeated line can never move its neighbours onto the wrong subtitle. Models wrap the JSON in
+     * fences or thinking text, and some send numbered strings instead of objects. Only a lone line may be unnumbered.
+     */
+    fun parseLines(text: String, expected: Int): List<String>? {
+        val array = replyLines(text)?.takeIf { it.size == expected } ?: return null
+        val byNumber = arrayOfNulls<String>(expected)
+        for (item in array) {
+            val (number, value) = numbered(item) ?: (if (expected == 1) unnumbered(item)?.let { 1 to it } else null) ?: return null
+            if (number !in 1..expected || byNumber[number - 1] != null) return null
+            byNumber[number - 1] = value
+        }
+        return byNumber.map { it.orEmpty() }
+    }
+
+    /** A reply in the plain list form, every line a string in order: right only if the model kept the order. */
+    fun parsePlainLines(text: String, expected: Int): List<String>? {
+        val array = replyLines(text)?.takeIf { it.size == expected } ?: return null
+        return array.map { item -> ((item as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return null).replace(LINE_NUMBER, "").trim() }
+    }
+
+    /** Models wrap the JSON in fences or thinking text. */
+    private fun replyLines(text: String): JsonArray? {
         val cleaned = text.replace(Regex("(?s)<think>.*?</think>"), "")
         val start = cleaned.indexOf('{')
         val end = cleaned.lastIndexOf('}')
         if (start < 0 || end <= start) return null
         val root = runCatching { json.parseToJsonElement(cleaned.substring(start, end + 1)).jsonObject }.getOrNull() ?: return null
-        val array = root["lines"] as? JsonArray ?: return null
-        return array.map { item ->
-            val value = (item as? JsonPrimitive)?.contentOrNull ?: item.toString()
-            value.replace(LINE_NUMBER, "").trim()
-        }
+        return root["lines"] as? JsonArray
     }
 
-    private val LINE_NUMBER = Regex("^\\s*\\d+[.)]\\s+")
+    private fun numbered(item: JsonElement): Pair<Int, String>? {
+        if (item is JsonObject) {
+            val number = (item["n"] as? JsonPrimitive)?.contentOrNull?.trim()?.trimEnd('.', ')')?.toDoubleOrNull()
+                ?.takeIf { it % 1.0 == 0.0 }?.toInt() ?: return null
+            val value = (item["t"] ?: return null).let { (it as? JsonPrimitive)?.contentOrNull.orEmpty() }
+            return number to value.replace(Regex("^\\s*$number[.)]\\s+"), "").trim()
+        }
+        val value = (item as? JsonPrimitive)?.contentOrNull ?: return null
+        val match = LINE_NUMBER.find(value) ?: return null
+        return match.groupValues[1].toInt() to value.substring(match.range.last + 1).trim()
+    }
+
+    private fun unnumbered(item: JsonElement): String? =
+        ((if (item is JsonObject) item["t"] else item) as? JsonPrimitive)?.contentOrNull?.replace(LINE_NUMBER, "")?.trim()
+
+    private val LINE_NUMBER = Regex("^\\s*(\\d+)[.)]\\s+")
 
     /**
      * Gemini words its per-minute 429 with "quota" just like a daily cap, so only a per-day or credit
      * message stops the run; every other 429 is waited out.
      */
-    fun failure(response: AskHttpResponse): TranslateReply? {
+    fun failure(response: AskHttpResponse, provider: AskProvider? = null): TranslateReply? {
         if (response.code in 200..299) return null
         val body = response.body.lowercase()
         return when {
+            provider == AskProvider.OPENROUTER && response.code == 402 -> TranslateReply.CreditLow
             response.code == 402 || "insufficient_quota" in body || "credit balance" in body || "billing" in body -> TranslateReply.OutOfAllowance
             response.code == 429 && ("perday" in body || "per day" in body || "per_day" in body || "requests per day" in body) -> TranslateReply.OutOfAllowance
             response.code == 429 -> TranslateReply.Busy(retryDelayMs(body))

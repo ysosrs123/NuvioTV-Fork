@@ -10,25 +10,25 @@ class SubtitleFontLineHeightTest {
     @Test
     fun `uses the windows ascent and descent like libass`() {
         val bytes = fontBytes(unitsPerEm = 2048, hhea = Triple(1900, -500, 0), win = 2146 to 555)
-        assertEquals(2701f / 2048f, subtitleFontLineHeightEm(bytes)!!, 0.0001f)
+        assertEquals(2701.0 / 2048.0, subtitleFontLineHeightEm(bytes)!!, 0.0001)
     }
 
     @Test
     fun `includes the line gap a font builds into its windows metrics`() {
         val bytes = fontBytes(unitsPerEm = 2048, hhea = Triple(1556, -492, 410), win = 1944 to 598)
-        assertEquals(2542f / 2048f, subtitleFontLineHeightEm(bytes)!!, 0.0001f)
+        assertEquals(2542.0 / 2048.0, subtitleFontLineHeightEm(bytes)!!, 0.0001)
     }
 
     @Test
     fun `falls back to hhea when the windows metrics are zero`() {
         val bytes = fontBytes(unitsPerEm = 1000, hhea = Triple(910, -290, 200), win = 0 to 0)
-        assertEquals(1.2f, subtitleFontLineHeightEm(bytes)!!, 0.0001f)
+        assertEquals(1.2, subtitleFontLineHeightEm(bytes)!!, 0.0001)
     }
 
     @Test
     fun `falls back to hhea without an OS2 table`() {
         val bytes = fontBytes(unitsPerEm = 1000, hhea = Triple(800, -200, 0), win = null)
-        assertEquals(1f, subtitleFontLineHeightEm(bytes)!!, 0.0001f)
+        assertEquals(1.0, subtitleFontLineHeightEm(bytes)!!, 0.0001)
     }
 
     @Test

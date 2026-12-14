@@ -129,6 +129,24 @@ object TranslateLanguages {
         "mkd" to "mk", "mac" to "mk", "bos" to "bs", "eng" to "en"
     )
 
+    private val ENGLISH_WORDS = setOf(
+        "the", "you", "i", "to", "a", "and", "it", "is", "that", "what", "of", "in", "me", "we", "this", "don't",
+        "i'm", "it's", "your", "for", "no", "yes", "he", "she", "they", "be", "have", "do", "are", "was", "not", "my"
+    )
+
+    /**
+     * Whether subtitle lines read as English: a media server or add-on can label a Finnish file as English.
+     * Common English words make up a fair share of any English dialogue and almost none of other languages.
+     */
+    fun looksEnglish(lines: List<String>): Boolean {
+        val words = lines.asSequence().take(400)
+            .flatMap { it.replace("<br>", " ").lowercase().split(' ', ',', '.', '?', '!', '-', '"').asSequence() }
+            .filter { it.isNotBlank() }
+            .toList()
+        if (words.size < 60) return true
+        return words.count { it in ENGLISH_WORDS } >= words.size * 0.12
+    }
+
     /** True when a subtitle's language tag is English, the language translations start from. */
     fun isEnglish(lang: String?): Boolean {
         val raw = lang?.trim()?.lowercase(Locale.ROOT)?.replace('_', '-') ?: return false
@@ -138,17 +156,24 @@ object TranslateLanguages {
 
     /**
      * The service to translate into [language] with, from those the viewer has keys for: the one the
-     * language does best with, then GPT-6 Luna, Gemini, Claude, Groq, and a custom service last. A
-     * service that was weak in that language, and Groq, whose models translated worst overall, are used
-     * only when nothing else is available.
+     * language does best with, then GPT-6 Luna, Gemini, Claude and Groq. An OpenRouter key stands in for
+     * Luna and Gemini when there is no direct key for them. A service that was weak in that language, and
+     * Groq, whose models translated worst overall, are used only when nothing else is available.
      */
     fun serviceFor(language: TranslateLanguage, available: Set<AskProvider>): AskProvider? {
         val order = buildList {
             language.best?.let(::add)
-            addAll(listOf(AskProvider.CHATGPT, AskProvider.GEMINI, AskProvider.CLAUDE, AskProvider.GROQ, AskProvider.OTHER))
-        }.distinct().filter { it in available }
-        return order.firstOrNull { it !in language.weakOn && it != AskProvider.GROQ }
-            ?: order.firstOrNull { it != AskProvider.GROQ }
-            ?: order.firstOrNull()
+            addAll(listOf(AskProvider.CHATGPT, AskProvider.GEMINI, AskProvider.CLAUDE, AskProvider.GROQ))
+        }.distinct()
+        fun usable(provider: AskProvider): AskProvider? = when {
+            provider in available -> provider
+            provider in OPENROUTER_RUNS && AskProvider.OPENROUTER in available -> AskProvider.OPENROUTER
+            else -> null
+        }
+        return order.firstOrNull { it !in language.weakOn && it != AskProvider.GROQ && usable(it) != null }?.let(::usable)
+            ?: order.firstOrNull { it != AskProvider.GROQ && usable(it) != null }?.let(::usable)
+            ?: order.firstNotNullOfOrNull(::usable)
     }
+
+    private val OPENROUTER_RUNS = setOf(AskProvider.CHATGPT, AskProvider.GEMINI)
 }

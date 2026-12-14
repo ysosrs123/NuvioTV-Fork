@@ -44,7 +44,34 @@ class TranslateConnectorsTest {
     fun `numbered lines from claude lose their numbers`() {
         assertEquals(listOf("Hallo.", "Dag."), TranslateConnectors.parseLines("""Here: ```json
 {"lines": ["1. Hallo.", "2) Dag."]}
-```"""))
+```""", 2))
+    }
+
+    @Test
+    fun `reply lines are put in place by their numbers`() {
+        assertEquals(listOf("Hallo.", "Dag.", "Tot ziens."), TranslateConnectors.parseLines(
+            """{"lines":[{"n":2,"t":"Dag."},{"n":"3","t":"Tot ziens."},{"n":1,"t":"Hallo."}]}""", 3))
+    }
+
+    @Test
+    fun `a skipped, doubled or unnumbered line throws the whole reply away`() {
+        assertNull(TranslateConnectors.parseLines("""{"lines":[{"n":1,"t":"a"},{"n":1,"t":"a"},{"n":3,"t":"c"}]}""", 3))
+        assertNull(TranslateConnectors.parseLines("""{"lines":[{"n":1,"t":"a"},{"n":2,"t":"b"},{"n":4,"t":"d"}]}""", 3))
+        assertNull(TranslateConnectors.parseLines("""{"lines":["a","b"]}""", 2))
+        assertEquals(listOf("a"), TranslateConnectors.parseLines("""{"lines":["a"]}""", 1))
+    }
+
+    @Test
+    fun `a number echoed in the text, a number written oddly and an empty text are read`() {
+        assertEquals(listOf("Hallo.", "Dag.", ""), TranslateConnectors.parseLines(
+            """{"lines":[{"n":1.0,"t":"1. Hallo."},{"n":"2.","t":"Dag."},{"n":3,"t":null}]}""", 3))
+    }
+
+    @Test
+    fun `a plain list of the right length is told apart from a wrong answer`() {
+        val body = """{"choices":[{"message":{"content":"{\"lines\":[\"Hallo.\",\"Dag.\"]}"},"finish_reason":"stop"}]}"""
+        assertEquals(TranslateReply.Unnumbered(listOf("Hallo.", "Dag.")),
+            TranslateConnectors.parse(AskConfig(AskProvider.CHATGPT, "k"), AskHttpResponse(200, body), 2))
     }
 
     @Test
@@ -56,7 +83,7 @@ class TranslateConnectorsTest {
 
     @Test
     fun `gemini reply lines are read and thinking parts skipped`() {
-        val body = """{"candidates":[{"content":{"parts":[{"text":"x","thought":true},{"text":"{\"lines\":[\"Hallo.\",\"Dag.\"]}"}]},"finishReason":"STOP"}]}"""
+        val body = """{"candidates":[{"content":{"parts":[{"text":"x","thought":true},{"text":"{\"lines\":[{\"n\":1,\"t\":\"Hallo.\"},{\"n\":2,\"t\":\"Dag.\"}]}"}]},"finishReason":"STOP"}]}"""
         val reply = TranslateConnectors.parse(AskConfig(AskProvider.GEMINI, "k"), AskHttpResponse(200, body), 2)
         assertEquals(TranslateReply.Lines(listOf("Hallo.", "Dag.")), reply)
     }
@@ -100,13 +127,49 @@ class TranslateConnectorsTest {
     }
 
     @Test
+    fun `openrouter requests pin the tested provider and keep the reply format`() {
+        val config = AskConfig(AskProvider.OPENROUTER, "k")
+        val prompt = buildTranslatePrompt("Dune", TranslateLanguages.all.first { it.code == "nl" }, listOf("Hi."), emptyList(), TranslateGlossary.EMPTY)
+        val luna = JSONObject(TranslateConnectors.request(config, "openai/gpt-6-luna", prompt).body!!)
+        assertEquals("https://openrouter.ai/api/v1/chat/completions", TranslateConnectors.request(config, "openai/gpt-6-luna", prompt).url)
+        assertEquals("low", luna.getJSONObject("reasoning").getString("effort"))
+        assertTrue(!luna.has("reasoning_effort"))
+        assertTrue(!luna.has("temperature"))
+        assertEquals(16_000, luna.getInt("max_tokens"))
+        assertEquals("openai", luna.getJSONObject("provider").getJSONArray("only").getString(0))
+        assertEquals("deny", luna.getJSONObject("provider").getString("data_collection"))
+        assertTrue(luna.getJSONObject("provider").getBoolean("require_parameters"))
+        val gemini = JSONObject(TranslateConnectors.request(config, "google/gemini-3.1-flash-lite", prompt).body!!)
+        assertEquals("google-ai-studio", gemini.getJSONObject("provider").getJSONArray("only").getString(0))
+        assertEquals(0.2, gemini.getDouble("temperature"), 0.0)
+        assertTrue(!gemini.has("reasoning"))
+        assertEquals(16_000, gemini.getInt("max_tokens"))
+        assertEquals("json_object", gemini.getJSONObject("response_format").getString("type"))
+    }
+
+    @Test
+    fun `openrouter's stated price is the cost, and low credit is its own stop`() {
+        val config = AskConfig(AskProvider.OPENROUTER, "k")
+        val result = TranslateConnectors.parseResult(config, AskHttpResponse(200,
+            """{"choices":[{"message":{"content":"{\"lines\":[\"a\"]}"}}],"usage":{"prompt_tokens":100,"completion_tokens":40,"cost":0.000123}}"""), 1)
+        assertEquals(123L, result.costMicroUsd)
+        val direct = TranslateConnectors.parseResult(AskConfig(AskProvider.CHATGPT, "k"), AskHttpResponse(200,
+            """{"choices":[{"message":{"content":"{\"lines\":[\"a\"]}"}}],"usage":{"prompt_tokens":100,"completion_tokens":40,"cost":0.5}}"""), 1)
+        assertNull(direct.costMicroUsd)
+        val low = """{"error":{"code":402,"message":"Insufficient credits"}}"""
+        assertEquals(TranslateReply.CreditLow, TranslateConnectors.failure(AskHttpResponse(402, low), AskProvider.OPENROUTER))
+        assertEquals(TranslateReply.OutOfAllowance, TranslateConnectors.failure(AskHttpResponse(402, low), AskProvider.CHATGPT))
+    }
+
+    @Test
     fun `the prompt names the subtitle style and carries the glossary`() {
         val arabic = TranslateLanguages.all.first { it.code == "ar" }
         val p = buildTranslatePrompt("Dune", arabic, listOf("Paul?"), listOf("Earlier."), TranslateGlossary.of(listOf("Paul Atreides", "Chani")))
         assertTrue(p.system.contains("Modern Standard Arabic"))
         assertTrue(p.system.contains("Paul Atreides, Chani"))
-        assertTrue(p.system.contains("exactly 1 strings"))
+        assertTrue(p.system.contains("exactly 1 items"))
         assertTrue(p.user.startsWith("Earlier lines"))
         assertTrue(p.user.endsWith("1. Paul?"))
+        assertTrue(p.system.contains("<br>"))
     }
 }

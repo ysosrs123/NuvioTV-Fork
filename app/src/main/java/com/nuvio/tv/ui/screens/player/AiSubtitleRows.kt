@@ -84,6 +84,11 @@ internal fun AiTranslateRow(
             else -> stringResource(R.string.ai_subs_translated_progress, ui.progress.percent)
         }
         provider == null -> stringResource(R.string.ai_subs_add_key)
+        offer?.languageExists == true -> if (TranslateModels.isRougher(provider)) {
+            stringResource(R.string.ai_subs_from_english_instead_rougher, providerLabel(provider))
+        } else {
+            stringResource(R.string.ai_subs_from_english_instead, providerLabel(provider))
+        }
         TranslateModels.isRougher(provider) -> stringResource(R.string.ai_subs_from_service_rougher, providerLabel(provider))
         else -> stringResource(R.string.ai_subs_from_service, providerLabel(provider))
     }
@@ -105,8 +110,11 @@ internal fun AiConsentDialog(provider: AskProvider, onAgree: () -> Unit, onDecli
         withFrameNanos { }
         runCatching { turnOn.requestFocus() }
     }
-    val body = if (provider == AskProvider.GEMINI) stringResource(R.string.ai_subs_consent_body_gemini)
-    else stringResource(R.string.ai_subs_consent_body, providerLabel(provider))
+    val body = when (provider) {
+        AskProvider.GEMINI -> stringResource(R.string.ai_subs_consent_body_gemini)
+        AskProvider.OPENROUTER -> stringResource(R.string.ai_subs_consent_body_openrouter)
+        else -> stringResource(R.string.ai_subs_consent_body, providerLabel(provider))
+    }
     NuvioDialog(
         onDismiss = onDecline,
         title = stringResource(R.string.ai_subs_consent_title),

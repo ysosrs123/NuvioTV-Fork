@@ -175,9 +175,13 @@ fun subtitleFontLineHeightEm(bytes: ByteArray): Double? = runCatching {
         .firstOrNull { bytes.decodeToString(it, it + 4) == tag }
         ?.let { uint32(bytes, it + 8).toInt() }
     val head = table("head") ?: return null
-    val os2 = table("OS/2") ?: return null
     val unitsPerEm = uint16(bytes, head + 18).takeIf { it > 0 } ?: return null
-    val height = uint16(bytes, os2 + 74) + uint16(bytes, os2 + 76)
+    val winHeight = table("OS/2")?.let { uint16(bytes, it + 74) + uint16(bytes, it + 76) } ?: 0
+    // Without usable OS/2 win metrics, the hhea ascender minus descender.
+    val height = if (winHeight > 0) winHeight else {
+        val hhea = table("hhea") ?: return null
+        uint16(bytes, hhea + 4).toShort() - uint16(bytes, hhea + 6).toShort()
+    }
     (height.toDouble() / unitsPerEm).takeIf { it in 0.5..3.0 }
 }.getOrNull()
 

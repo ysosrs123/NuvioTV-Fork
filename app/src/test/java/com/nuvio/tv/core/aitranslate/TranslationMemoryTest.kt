@@ -25,11 +25,37 @@ class TranslationMemoryTest {
     }
 
     @Test
+    fun `a two line subtitle that came back as one line is split near its middle`() {
+        assertEquals("Ef ég hringi skaltu ekki\nverða hissa, svaraðu bara.",
+            TranslationMemory.rewrapLike("If I call, don't be<br>surprised, just answer.", "Ef ég hringi skaltu ekki verða hissa, svaraðu bara."))
+        assertEquals("Stutt lína.", TranslationMemory.rewrapLike("Short<br>line.", "Stutt lína."))
+        assertEquals("Ein lína án brots sem er nokkuð löng.", TranslationMemory.rewrapLike("One line without a break.", "Ein lína án brots sem er nokkuð löng."))
+    }
+
+    @Test
+    fun `a subtitle labelled English but written in Finnish is recognised`() {
+        val english = List(30) { "What do you want from me? I don't know what to do with this." }
+        val finnish = List(30) { "Meidän on käytävä vartijoiden kimppuun. Minä hoidan Wilkinsonin." }
+        assertTrue(TranslateLanguages.looksEnglish(english))
+        assertTrue(!TranslateLanguages.looksEnglish(finnish))
+        assertTrue(TranslateLanguages.looksEnglish(listOf("Hei.")))
+    }
+
+    @Test
     fun `the store keeps a title's translations for the next time`() {
         val store = TranslationMemoryStore(folder.root)
         store.save("tt1|tt1||", "nl", TranslationMemory(mapOf("Hello." to "Hallo.")))
         assertEquals("Hallo.", store.load("tt1|tt1||", "nl").get("Hello."))
         assertNull(store.load("tt1|tt1||", "de").get("Hello."))
+    }
+
+    @Test
+    fun `a file saved in the older format is not read`() {
+        val store = TranslationMemoryStore(folder.root)
+        store.fileFor("tt1", "nl").writeText("""{"v":1,"lines":{"Hello.":"Dag."}}""")
+        assertNull(store.load("tt1", "nl").get("Hello."))
+        store.save("tt1", "nl", TranslationMemory(mapOf("Hello." to "Hallo.")))
+        assertEquals("Hallo.", store.load("tt1", "nl").get("Hello."))
     }
 
     @Test
@@ -100,6 +126,20 @@ class TranslateLanguagesTest {
         assertEquals(AskProvider.GEMINI, TranslateLanguages.serviceFor(arabic, setOf(AskProvider.GEMINI, AskProvider.GROQ)))
         assertEquals(AskProvider.GROQ, TranslateLanguages.serviceFor(arabic, setOf(AskProvider.GROQ)))
         assertNull(TranslateLanguages.serviceFor(arabic, emptySet()))
+    }
+
+    @Test
+    fun `an openrouter key stands in for luna and gemini, direct keys first`() {
+        val arabic = TranslateLanguages.forPreference("ar")!!
+        val korean = TranslateLanguages.forPreference("ko")!!
+        val one = setOf(AskProvider.OPENROUTER)
+        assertEquals(AskProvider.OPENROUTER, TranslateLanguages.serviceFor(arabic, one))
+        assertEquals(AskProvider.OPENROUTER, TranslateLanguages.serviceFor(arabic, setOf(AskProvider.GEMINI, AskProvider.OPENROUTER)))
+        assertEquals(AskProvider.GEMINI, TranslateLanguages.serviceFor(korean, setOf(AskProvider.GEMINI, AskProvider.OPENROUTER)))
+        assertEquals(AskProvider.CHATGPT, TranslateLanguages.serviceFor(arabic, setOf(AskProvider.CHATGPT, AskProvider.OPENROUTER)))
+        val config = com.nuvio.tv.core.scout.ask.AskConfig(AskProvider.OPENROUTER, "k")
+        assertEquals(listOf("openai/gpt-6-luna", "google/gemini-3.1-flash-lite"), TranslateModels.chain(config, language = arabic))
+        assertEquals(listOf("google/gemini-3.1-flash-lite", "openai/gpt-6-luna"), TranslateModels.chain(config, language = korean))
     }
 
     @Test

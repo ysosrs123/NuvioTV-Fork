@@ -1,139 +1,204 @@
 package com.nuvio.tv.core.player
 
+import android.os.SystemClock
 import com.nuvio.tv.ui.screens.player.PlayerMediaSourceFactory
 import com.nuvio.tv.ui.screens.player.PlayerPlaybackNetworking
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
+import okhttp3.Call
+import okhttp3.Callback
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import java.io.InputStream
+import okhttp3.Response
+import java.io.IOException
+import java.util.concurrent.TimeUnit
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
 /**
- * Calculates the OpenSubtitles file hash for a video stream.
- * Algorithm: hash = fileSize + sum of first 64KB longs + sum of last 64KB longs (little-endian)
- * https://trac.opensubtitles.org/projects/opensubtitles/wiki/HashSourceCodes
+ * OpenSubtitles file hash: file size plus the little-endian 64-bit word sums of the first and last 64 KB,
+ * wrapping at 64 bits. Read from a playback URL with two range requests.
  */
 object OpenSubtitlesHasher {
 
-    private const val CHUNK_SIZE = 65536L // 64 KB
-    private const val LONG_SIZE = 8
+    const val CHUNK_BYTES = 65536
+    private const val CACHE_SIZE = 32
+    private const val FAILURE_HOLD_MS = 120_000L
+    private const val CONNECT_TIMEOUT_MS = 3_000L
+    private const val READ_TIMEOUT_MS = 3_000L
+    private const val CALL_TIMEOUT_MS = 6_000L
+    private val CONTENT_RANGE = Regex("""bytes\s+(\d+)-(\d+)/(\d+)""", RegexOption.IGNORE_CASE)
 
     data class Result(val hash: String, val fileSize: Long)
 
-    suspend fun compute(
-        url: String,
-        headers: Map<String, String>,
-        client: OkHttpClient = PlayerPlaybackNetworking.createHttpClient(headers)
-    ): Result? = withContext(Dispatchers.IO) {
-        try {
-            val fileSize = getContentLength(url, headers, client) ?: return@withContext null
-            if (fileSize < CHUNK_SIZE * 2) return@withContext null
+    internal var clockMs: () -> Long = { SystemClock.elapsedRealtime() }
 
-            var hash = fileSize
-            hash += readChunkSum(url, headers, offset = 0, length = CHUNK_SIZE, client = client)
-            hash += readChunkSum(url, headers, offset = fileSize - CHUNK_SIZE, length = CHUNK_SIZE, client = client)
-
-            Result(
-                hash = "%016x".format(hash),
-                fileSize = fileSize
-            )
-        } catch (_: Exception) {
-            null
-        }
+    private val cache = object : LinkedHashMap<String, Deferred<Result?>>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Deferred<Result?>>) = size > CACHE_SIZE
+    }
+    private val failedAt = object : LinkedHashMap<String, Long>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Long>) = size > CACHE_SIZE
     }
 
-    private fun getContentLength(
+    fun hashOf(fileSize: Long, head: ByteArray, tail: ByteArray): String =
+        "%016x".format(fileSize + wordSum(head) + wordSum(tail))
+
+    internal fun wordSum(bytes: ByteArray): Long {
+        var sum = 0L
+        var i = 0
+        while (i < bytes.size) {
+            var word = 0L
+            for (b in 0 until 8) {
+                val at = i + b
+                if (at < bytes.size) word = word or ((bytes[at].toLong() and 0xFF) shl (8 * b))
+            }
+            sum += word
+            i += 8
+        }
+        return sum
+    }
+
+    /** Plain http(s) files only: no playlists, no local sidecars (torrent, Usenet) that would fetch the tail first. */
+    fun canHash(url: String): Boolean {
+        val parsed = url.toHttpUrlOrNull() ?: return false
+        val host = parsed.host.lowercase()
+        if (host == "localhost" || host.startsWith("127.") || host == "::1" || host == "0.0.0.0") return false
+        val path = parsed.encodedPath.lowercase()
+        return !(path.endsWith(".m3u8") || path.endsWith(".m3u") || path.endsWith(".mpd"))
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun cached(url: String): Result? = synchronized(cache) { cache[url] }
+        ?.takeIf { it.isCompleted && !it.isCancelled }
+        ?.getCompleted()
+
+    /**
+     * Starts the hash in [scope] (or joins one already running for this URL) and waits at most [waitMs]. A hash
+     * that arrives later stays in the cache for the next subtitle fetch of the same link; a link that gave no hash
+     * is not tried again for two minutes. Closing [scope] cancels the requests.
+     */
+    suspend fun computeWithin(
         url: String,
         headers: Map<String, String>,
-        client: OkHttpClient
-    ): Long? {
-        // Query the static probeInfoCache in PlayerMediaSourceFactory to bypass connection if possible
-        try {
-            val cacheInfo = PlayerMediaSourceFactory.getProbeInfo(url, headers)
-            if (cacheInfo != null) {
-                // If the stream doesn't accept range requests, we cannot calculate OpenSubtitles hash (which requires reading the end of the file).
-                // Abort early to avoid throwing exceptions and wasting network calls.
-                if (!cacheInfo.acceptsRanges) {
-                    return null
-                }
-                if (cacheInfo.contentLength > 0L) {
-                    return cacheInfo.contentLength
-                }
-            }
-        } catch (_: Exception) {
-            // Fallback to active network request if package/class is unresolved in tests or background scenarios
-        }
-
-        val requestBuilder = Request.Builder()
-            .url(url)
-            .head()
-        headers.forEach { (k, v) ->
-            if (!k.equals("Range", ignoreCase = true)) {
-                requestBuilder.header(k, v)
+        waitMs: Long,
+        scope: CoroutineScope,
+        clientFactory: () -> OkHttpClient = { PlayerPlaybackNetworking.createHttpClient(headers) }
+    ): Result? {
+        if (url.toHttpUrlOrNull() == null) return null
+        val job = synchronized(cache) {
+            cached(url)?.let { return it }
+            val failed = failedAt[url]
+            if (failed != null && clockMs() - failed < FAILURE_HOLD_MS) return null
+            val known = cache[url]
+            if (known != null && !known.isCompleted && !known.isCancelled) {
+                known
+            } else {
+                scope.async(Dispatchers.IO) {
+                    compute(url, headers, clientFactory).also { result ->
+                        if (result == null) synchronized(cache) { failedAt[url] = clockMs() }
+                    }
+                }.also { cache[url] = it }
             }
         }
-        if (headers.none { it.key.equals("User-Agent", ignoreCase = true) }) {
-            requestBuilder.header("User-Agent", PlayerMediaSourceFactory.DEFAULT_USER_AGENT)
-        }
-
         return try {
-            client.newCall(requestBuilder.build()).execute().use { response ->
-                if (!response.isSuccessful) return null
-                val lenStr = response.header("Content-Length")
-                val len = lenStr?.toLongOrNull() ?: response.body?.contentLength()
-                if (len == null) return null
-                if (len > 0) len else null
-            }
+            withTimeoutOrNull(waitMs) { job.await() }
+        } catch (e: CancellationException) {
+            currentCoroutineContext().ensureActive()
+            null
+        }
+    }
+
+    internal fun clearCache() = synchronized(cache) {
+        cache.clear()
+        failedAt.clear()
+    }
+
+    internal suspend fun compute(url: String, headers: Map<String, String>, clientFactory: () -> OkHttpClient): Result? {
+        if (refusesRanges(url, headers)) return null
+        return try {
+            val client = clientFactory().newBuilder()
+                .connectTimeout(CONNECT_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+                .readTimeout(READ_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+                .callTimeout(CALL_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+                .build()
+            val (head, fileSize) = readRange(client, url, headers, 0L) ?: return null
+            val tailStart = maxOf(0L, fileSize - CHUNK_BYTES)
+            val tail = if (tailStart == 0L) head else readRange(client, url, headers, tailStart)
+                ?.takeIf { it.second == fileSize }?.first ?: return null
+            Result(hashOf(fileSize, head, tail), fileSize)
+        } catch (e: CancellationException) {
+            throw e
         } catch (_: Exception) {
             null
         }
     }
 
-    private fun readChunkSum(
+    private fun refusesRanges(url: String, headers: Map<String, String>): Boolean = try {
+        PlayerMediaSourceFactory.getProbeInfo(url, headers)?.acceptsRanges == false
+    } catch (_: Throwable) {
+        false
+    }
+
+    /** One 64 KB window starting at [start]; null unless the server answers 206 for exactly that window. */
+    private suspend fun readRange(
+        client: OkHttpClient,
         url: String,
         headers: Map<String, String>,
-        offset: Long,
-        length: Long,
-        client: OkHttpClient
-    ): Long {
-        val requestBuilder = Request.Builder()
-            .url(url)
-            .get()
-            .header("Range", "bytes=$offset-${offset + length - 1}")
-        headers.forEach { (k, v) ->
-            if (!k.equals("Range", ignoreCase = true)) {
-                requestBuilder.header(k, v)
-            }
-        }
+        start: Long
+    ): Pair<ByteArray, Long>? {
+        val builder = Request.Builder().url(url).get()
+        headers.forEach { (k, v) -> if (!k.equals("Range", ignoreCase = true)) builder.header(k, v) }
         if (headers.none { it.key.equals("User-Agent", ignoreCase = true) }) {
-            requestBuilder.header("User-Agent", PlayerMediaSourceFactory.DEFAULT_USER_AGENT)
+            builder.header("User-Agent", PlayerMediaSourceFactory.DEFAULT_USER_AGENT)
         }
-
-        val request = requestBuilder.build()
-        client.newCall(request).execute().use { response ->
-            if (!response.isSuccessful && response.code != 206) return 0L
-            val stream: InputStream = response.body?.byteStream() ?: return 0L
-            val buf = ByteArray(LONG_SIZE)
-            var sum = 0L
-            var remaining = length
-            while (remaining >= LONG_SIZE) {
-                var read = 0
-                while (read < LONG_SIZE) {
-                    val n = stream.read(buf, read, LONG_SIZE - read)
-                    if (n < 0) break
-                    read += n
-                }
-                if (read < LONG_SIZE) break
-                sum += buf.toLongLE()
-                remaining -= LONG_SIZE
+        builder.header("Range", "bytes=$start-${start + CHUNK_BYTES - 1}")
+        builder.header("Accept-Encoding", "identity")
+        val call = client.newCall(builder.build())
+        return call.await { response ->
+            if (response.code != 206) return@await null
+            val range = CONTENT_RANGE.find(response.header("Content-Range").orEmpty()) ?: return@await null
+            val first = range.groupValues[1].toLong()
+            val total = range.groupValues[3].toLong()
+            if (first != start || total <= 0L) return@await null
+            val expected = minOf(CHUNK_BYTES.toLong(), total - start).toInt()
+            val stream = response.body?.byteStream() ?: return@await null
+            val bytes = ByteArray(expected)
+            var read = 0
+            while (read < expected) {
+                val n = stream.read(bytes, read, expected - read)
+                if (n < 0) return@await null
+                read += n
             }
-            return sum
+            bytes to total
         }
     }
 
-    private fun ByteArray.toLongLE(): Long {
-        var v = 0L
-        for (i in 0 until LONG_SIZE) v = v or ((this[i].toLong() and 0xFF) shl (i * 8))
-        return v
+    /** Runs the call and reads its reply off the caller's thread; cancelling the coroutine cancels the call. */
+    private suspend fun <T> Call.await(read: (Response) -> T): T = suspendCancellableCoroutine { cont ->
+        cont.invokeOnCancellation { cancel() }
+        enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) {
+                cont.resumeWithException(e)
+            }
+
+            override fun onResponse(call: Call, response: Response) {
+                val value = try {
+                    response.use(read)
+                } catch (e: Exception) {
+                    cont.resumeWithException(e)
+                    return
+                }
+                cont.resume(value)
+            }
+        })
     }
 }
