@@ -1,0 +1,9 @@
+# ArcLookCoverageTest baseline: rule, lines today, file. Counts may only fall; a file not listed may not break the rule.
+# After a deletion, rename or official merge, paste the lines the failing test prints.
+R1 1 main/com/nuvio/tv/ui/screens/player/PlayerScreen.kt
+R1 1 main/com/nuvio/tv/ui/screens/player/SubtitleSelectionOverlay.kt
+R1 1 main/com/nuvio/tv/ui/screens/player/SubtitleStyleSidePanel.kt
+R3 1 main/com/nuvio/tv/ui/screens/player/StreamInfoOverlay.kt
+R3 4 main/com/nuvio/tv/ui/screens/player/PlayerScreen.kt
+R6 1 main/com/nuvio/tv/ui/screens/player/PlayerScreen.kt
+R9 1 main/com/nuvio/tv/ui/screens/account/AccountSignOutConfirmationDialog.kt

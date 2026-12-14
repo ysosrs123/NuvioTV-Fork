@@ -175,3 +175,11 @@
 # Audio Sync speech recognition uses JNI to read configuration fields by name.
 -keep class com.k2fsa.sherpa.onnx.** { *; }
 -keep interface com.k2fsa.sherpa.onnx.** { *; }
+
+# Watched marks a tracker missed are kept on the box as JSON until they can be sent again.
+-keep class com.nuvio.tv.core.tracking.PendingTrackerMark { *; }
+-keep class com.nuvio.tv.core.tracking.TrackingMediaReference { *; }
+-keep class com.nuvio.tv.core.tracking.TrackingExternalIds { *; }
+-keep class com.nuvio.tv.core.tracking.TrackingEpisode { *; }
+-keep class com.nuvio.tv.core.tracking.TrackingCatalogReference { *; }
+-keep enum com.nuvio.tv.core.tracking.TrackingMediaKind { *; }

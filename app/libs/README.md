@@ -134,7 +134,7 @@ The native library is media3's JNI wrapper (Apache 2.0), dav1d (BSD 2-Clause) an
 ## Fork modification: lib-extractor-release.aar
 
 `lib-extractor-release.aar` SHA-256:
-`e5a300276475d57d6d3d9d611066b08254e9ef4aadb3b53e05ceb772c1e4ad87`.
+`ad1a464b2cfd1041121107d41e78cc90a9f6354de7e88324e072a4033f9e99f4`.
 
 Base: the extractor AAR built by halibiram from halibiram/media (with the MP4 subtitle seek fix 359711b60), SHA-256
 `d611a11f7bc6cef11f789c1cae4fe75ab9332a9e393405e98cfa8e147d698316`.
@@ -147,6 +147,12 @@ A file that starts with `ID3` followed by garbage no longer allocates up to 256 
 Unlike upstream, `advancePeekPosition` grows only when the buffer is full, by up to 1 MB before data
 arrives and then by as much as has been read, so large peeks (the Matroska early audio scan, HEVC SEI
 checks) cost about what they did in 1.8.0 instead of copying the buffer once per 512 KB.
+
+`mp4/Mp4Extractor`, `mp4/Mp4Extractor$Mp4Track` and `mp4/Mp4Extractor$OutOfBandTextSample` are taken unchanged
+from the NuvioTV 1.2.0-beta.6 extractor AAR (`251acaa2ca96c4a5a357b0939ce4d16a931474e7e8ffb56fe0ced009be15f40b`):
+an empty out-of-band tx3g sample is written as an empty cue, so the previous subtitle line clears at its end time
+instead of staying on screen. The replaced classes were identical to the base AAR's. The previous AAR of this fork
+was `e5a300276475d57d6d3d9d611066b08254e9ef4aadb3b53e05ceb772c1e4ad87`.
 
 All other AAR entries and classes are byte-identical to the base AAR.
 
