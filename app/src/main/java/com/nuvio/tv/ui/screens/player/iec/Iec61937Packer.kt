@@ -20,6 +20,8 @@ internal object Iec61937Packer {
     const val TRUEHD_IEC_SIZE = 61440
     const val TRUEHD_LENGTH_FIELD = 61424
     const val DTSHD_START_CODE_SIZE = 12
+    const val TRUEHD_PAUSE_REP_PERIOD = 4
+    const val DTS_PAUSE_REP_PERIOD = 3
 
     private val dtsHdStartCode = byteArrayOf(
         0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFE.toByte(), 0xFE.toByte()
@@ -114,6 +116,35 @@ internal object Iec61937Packer {
         header.putShort(4, TYPE_PAUSE.toShort())
         header.putShort(6, PAUSE_LENGTH_BITS.toShort())
         header.putShort(DATA_OFFSET, gapSamples.coerceIn(0, 0xFFFF).toShort())
+    }
+
+    /** A TrueHD-sized carrier of pause bursts; a receiver keeps its TrueHD or Atmos mode through it. */
+    fun packTrueHdPauseFrame(carrierFrameBytes: Int, carrierSampleRate: Int, encodedSampleRate: Int): ByteArray =
+        packPauseFrame(TRUEHD_IEC_SIZE, carrierFrameBytes, TRUEHD_PAUSE_REP_PERIOD, carrierSampleRate, encodedSampleRate)
+
+    /**
+     * [size] bytes of IEC 61937 pause bursts, one every [repPeriod] carrier frames, each standing for its own period of
+     * the gap (at least one sample), the way Kodi fills a pause.
+     */
+    fun packPauseFrame(
+        size: Int,
+        carrierFrameBytes: Int,
+        repPeriod: Int,
+        carrierSampleRate: Int,
+        encodedSampleRate: Int
+    ): ByteArray {
+        val out = ByteArray(size)
+        val periodBytes = repPeriod * carrierFrameBytes
+        if (periodBytes < DATA_OFFSET + 4 || carrierSampleRate <= 0 || encodedSampleRate <= 0) return out
+        val gap = (repPeriod.toLong() * encodedSampleRate / carrierSampleRate).toInt().coerceAtLeast(1)
+        val period = ByteArray(periodBytes)
+        packPauseInto(period, gap)
+        var offset = 0
+        while (offset + periodBytes <= out.size) {
+            System.arraycopy(period, 0, out, offset, periodBytes)
+            offset += periodBytes
+        }
+        return out
     }
 
     /** Size of the big-endian DTS core frame the buffer starts with, 0 when it does not start with one. */

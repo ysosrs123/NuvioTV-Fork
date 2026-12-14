@@ -617,7 +617,8 @@ class DtsXIecBurstPeriodTest {
                 ): IecAudioTrack = track
                 override fun iec61937Ready(): Boolean = 192_000 in iecRates
                 override fun iec61937ReadyAt(sampleRate: Int): Boolean = sampleRate in iecRates
-            }
+            },
+            keepAliveThreadEnabled = false
         )
         sink.configure(format, 0, null)
         sink.play()

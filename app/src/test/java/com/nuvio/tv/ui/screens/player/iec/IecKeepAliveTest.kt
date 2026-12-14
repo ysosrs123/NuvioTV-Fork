@@ -427,6 +427,111 @@ class IecKeepAliveTest {
     }
 
     @Test
+    fun seekLandingBeforeTheFirstMajorSync_clockStartsAtTheSeekPositionAndContentPlaysOnTime() {
+        val track = HeadTrack()
+        val events = mutableListOf<String>()
+        val sink = seekedSink(track, events, seekPts = SEEK_PTS)
+        val writesBeforeSeek = track.writes.size
+
+        feedFromSeek(sink, skippedUnits = 72)
+        val contentStartUs = SEEK_PTS + 72 * AU_US
+        assertTrue(events.any { it.contains("anchorPts=$contentStartUs") && it.contains("leadInFrames=3") })
+
+        val firstContent = (writesBeforeSeek until track.writes.size).first { !track.writes[it].filler }
+        val contentByte = track.writes.take(firstContent).sumOf { it.bytes }
+        assertTrue(
+            "three lead-in frames right before the content",
+            (firstContent - 3 until firstContent).all { track.writes[it].filler && track.writes[it].bytes == FRAME }
+        )
+        val clockStartUs = contentStartUs - 3 * 20_000L
+        track.playHead = contentByte - 3 * FRAME
+        clock[0] += 40_000_000L
+        assertEquals("lead-in starts at the seek position", clockStartUs, sink.getCurrentPositionUs(false))
+        assertTrue(kotlin.math.abs(clockStartUs - SEEK_PTS) < 10_000L)
+        track.playHead = contentByte
+        clock[0] += 60_000_000L
+        assertEquals("content plays at its own time", contentStartUs, sink.getCurrentPositionUs(false))
+    }
+
+    @Test
+    fun aDiscontinuityAfterTheReset_keepsTheSeekPositionForTheLeadIn() {
+        val track = HeadTrack()
+        val events = mutableListOf<String>()
+        val sink = seekedSink(track, events, seekPts = SEEK_PTS, discontinuity = true)
+        feedFromSeek(sink, skippedUnits = 72)
+        assertTrue(events.any { it.contains("anchorPts=${SEEK_PTS + 72 * AU_US}") && it.contains("leadInFrames=3") })
+    }
+
+    @Test
+    fun seekWithoutAKnownResetPosition_keepsTheOldStart() {
+        val track = HeadTrack()
+        val events = mutableListOf<String>()
+        val sink = seekedSink(track, events, seekPts = null)
+        feedFromSeek(sink, skippedUnits = 72)
+        assertTrue(events.any { it.contains("leadInFrames=0 clockStartPts=${SEEK_PTS + 72 * AU_US}") })
+    }
+
+    @Test
+    fun aMajorSyncTooFarPastTheSeek_getsNoLeadIn() {
+        val track = HeadTrack()
+        val events = mutableListOf<String>()
+        val sink = seekedSink(track, events, seekPts = SEEK_PTS)
+        feedFromSeek(sink, skippedUnits = 320)
+        assertTrue(events.any { it.contains("leadInFrames=0 clockStartPts=${SEEK_PTS + 320 * AU_US}") })
+    }
+
+    @Test
+    fun aPauseDuringTheLeadIn_resumesAtTheSamePosition() {
+        val track = HeadTrack()
+        val events = mutableListOf<String>()
+        val sink = seekedSink(track, events, seekPts = SEEK_PTS)
+        val writesBeforeSeek = track.writes.size
+        feedFromSeek(sink, skippedUnits = 72)
+        val firstContent = (writesBeforeSeek until track.writes.size).first { !track.writes[it].filler }
+        val contentByte = track.writes.take(firstContent).sumOf { it.bytes }
+
+        track.playHead = contentByte - 2 * FRAME
+        clock[0] += 40_000_000L
+        val seen = sink.getCurrentPositionUs(false)
+        assertEquals(SEEK_PTS + 72 * AU_US - 2 * 20_000L, seen)
+        sink.pause()
+        assertTrue(events.any { it.startsWith("iec_keepalive_replay") })
+        repeat(6) { sink.keepAliveTick() }
+        track.playOut()
+        assertEquals("the replay is filler for the clock", seen, sink.getCurrentPositionUs(false))
+    }
+
+    private fun seekedSink(
+        track: HeadTrack,
+        events: MutableList<String>,
+        seekPts: Long?,
+        discontinuity: Boolean = false
+    ): IecPassthroughAudioSink {
+        val sink = sink(track, events)
+        sink.configure(trueHdFormat(), 0, null)
+        sink.play()
+        feed(sink, 0 until 48, ptsStartUs = 0L)
+        track.playOut()
+        sink.getCurrentPositionUs(false)
+        sink.pause()
+        sink.flush()
+        if (seekPts != null) sink.onPositionReset(seekPts)
+        if (discontinuity) sink.handleDiscontinuity()
+        sink.play()
+        track.playOut()
+        return sink
+    }
+
+    private fun feedFromSeek(sink: IecPassthroughAudioSink, skippedUnits: Int) {
+        var pts = SEEK_PTS
+        for (i in 0 until skippedUnits + 48) {
+            val unit = TrueHdMatPackerTest.trueHdAu(frameTime = (i * 40) and 0xFFFF, major = i == skippedUnits)
+            assertTrue("unit $i", sink.handleBuffer(ByteBuffer.wrap(unit), pts, 1))
+            pts += AU_US
+        }
+    }
+
+    @Test
     fun whilePlaying_contentStopsAtTheCapAndALowReadingWithContentWaitingAddsNoFiller() {
         val track = HeadTrack()
         val sink = sink(track)
@@ -1500,6 +1605,7 @@ class IecKeepAliveTest {
         const val FRAME = Iec61937Packer.TRUEHD_IEC_SIZE
         const val AU_US = 833L
         const val DTS_AU_US = 10_667L
+        const val SEEK_PTS = 5_000_000L
         val CORE_5_1 = DtsSilence.CoreHeader(sampleCount = 512, amode = 9, sampleRate = 48_000, lfe = true)
         val CORE_2_0 = DtsSilence.CoreHeader(sampleCount = 512, amode = 2, sampleRate = 48_000, lfe = false)
         const val DEEP_BYTES = IecStallMargin.SMALL_BOX_TRUEHD_BUFFER_MS * 192 * 16

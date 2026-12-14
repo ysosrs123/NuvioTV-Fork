@@ -13,6 +13,7 @@ import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.audio.ForwardingAudioSink
 import androidx.media3.extractor.Ac3Util
 import com.nuvio.tv.core.player.AudioPassthroughPolicy
+import com.nuvio.tv.core.player.DeniedTranscodePlanner
 import com.nuvio.tv.core.player.dvmkv.DtsStreamType
 import com.nuvio.tv.ui.screens.player.iec.HbrPayload
 import com.nuvio.tv.ui.screens.player.iec.IecPassthroughAudioSink
@@ -72,6 +73,7 @@ internal class PlaybackSpeedAwareAudioSink(
     private var listener: AudioSink.Listener? = null
 
     private val passthroughPacer = PassthroughWaterLevelPacer(onDiagnosticEvent)
+    private val ac3AccessUnits = Ac3AccessUnits()
     private val iecSink: IecPassthroughAudioSink? = sink as? IecPassthroughAudioSink
     private val monitor = PlaybackAudioSinkMonitor(platformSink, iecSink, reducedStartThresholdFrames)
 
@@ -121,14 +123,16 @@ internal class PlaybackSpeedAwareAudioSink(
         ac3TranscodeMimes = mimeTypes
     }
 
-    /** Surround AAC goes to the FFmpeg renderer, which sends it on as Dolby Digital 5.1. */
-    fun isSurroundAacTranscodedToAc3(format: Format): Boolean =
-        format.sampleMimeType == MimeTypes.AUDIO_AAC &&
+    /** Surround AAC, FLAC and Opus go to the FFmpeg renderer, which sends them on as Dolby Digital 5.1. */
+    fun isSurroundTranscodedToAc3(format: Format): Boolean {
+        val mime = format.sampleMimeType ?: return false
+        return mime in DeniedTranscodePlanner.surroundToAc3MimeTypes &&
             format.channelCount > 2 &&
             format.cryptoType == C.CRYPTO_TYPE_NONE &&
             format.initializationData.isNotEmpty() &&
             format.codecs?.contains("mp4a.40.42") != true &&
-            MimeTypes.AUDIO_AAC in ac3TranscodeMimes
+            mime in ac3TranscodeMimes
+    }
 
     fun setPassthroughPolicy(policy: AudioPassthroughPolicy): Boolean {
         if (policy == passthroughPolicy) return false
@@ -138,11 +142,19 @@ internal class PlaybackSpeedAwareAudioSink(
 
     fun isIecHbrActive(): Boolean = iecSink?.isIecActive == true
 
+    fun onPositionReset(positionUs: Long) {
+        iecSink?.onPositionReset(positionUs)
+    }
+
     fun iecOpenPending(): Boolean = iecSink?.iecOpenPending() == true
 
     fun iecHbrPayload(): HbrPayload? = iecSink?.iecPayload()
 
     fun iecInvolved(): Boolean = iecSink?.iecInvolved == true
+
+    fun dtsHdCarrierChannels(): Int? = iecSink?.dtsHdCarrierChannels()
+
+    fun dtsHdOverflowBurstCount(): Long = iecSink?.dtsHdOverflowBurstCount ?: 0L
 
     fun isDirectPlaybackActive(): Boolean = isCurrentlyPassthrough
 
@@ -264,8 +276,15 @@ internal class PlaybackSpeedAwareAudioSink(
         } else {
             0
         }
+        val accessUnits = if (encodedAccessUnitCount == 1 &&
+            currentInputFormat?.sampleMimeType == MimeTypes.AUDIO_AC3
+        ) {
+            ac3AccessUnits.count(buffer)
+        } else {
+            encodedAccessUnitCount
+        }
         val iecWasActive = iecSink?.isIecActive == true
-        val handled = super.handleBuffer(buffer, presentationTimeUs, encodedAccessUnitCount)
+        val handled = super.handleBuffer(buffer, presentationTimeUs, accessUnits)
         noteIecFallbackIfFlipped(iecWasActive)
         if (handled && passthrough) {
             passthroughPacer.onBufferAccepted(presentationTimeUs)

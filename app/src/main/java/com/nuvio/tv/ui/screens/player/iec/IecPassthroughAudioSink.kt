@@ -33,7 +33,9 @@ internal class IecPassthroughAudioSink(
     stallMemory: IecOutputStallWatch.Memory = IecOutputStallWatch.LocalMemory(),
     private val trackRelease: IecTrackRelease = IecTrackRelease(),
     private val onFallbackStuck: ((IecFallbackStartWatch.Step) -> Unit)? = null,
-    private val trueHdResumeBlankEnabled: Boolean = false
+    private val trueHdResumeBlankEnabled: Boolean = false,
+    private val trueHdSilenceEnabled: Boolean = false,
+    private val dtsHdHoldPauseEnabled: Boolean = false
 ) : ForwardingAudioSink(sink) {
 
     private val matPacker = TrueHdMatPacker()
@@ -64,6 +66,7 @@ internal class IecPassthroughAudioSink(
     private var leftover: ByteArray = ByteArray(0)
     private var trueHdScratch: ByteArray = ByteArray(0)
     private var startPtsUs: Long = C.TIME_UNSET
+    private var seekPositionUs: Long = C.TIME_UNSET
     private var firstBufferPtsUs: Long = C.TIME_UNSET
     private var discardedAuSinceReset: Int = 0
     private var writtenBytes: Long = 0L
@@ -81,11 +84,13 @@ internal class IecPassthroughAudioSink(
     private var plainStartHeadFrames: Long = 0L
     private var audioSessionId: Int = 0
     private var volume: Float = 1f
+    @Volatile
     private var dtsChannelCount: Int = 8
     private var dtsCarrierOverride: Int? = null
     private var dtsCarrierKnown = false
     private var dtsCarrierLossless = false
     // Plain DTS on the own track: IEC 61937 bursts at the stream's own rate, stereo, as Kodi and VLC send it.
+    @Volatile
     private var dtsCore = false
     private var coreIecFailed = false
     private var dtsFillerCore: DtsSilence.CoreHeader? = null
@@ -113,8 +118,12 @@ internal class IecPassthroughAudioSink(
     private var stallCounted = false
     internal val writeStallCount: Long get() = totalWriteStalls
     private var dtsCoreOnlyBursts: Long = 0L
+    // DTS-HD bursts that did not fit their carrier and went out as core. The plain DTS route sends core by design and is not counted here.
+    @Volatile
+    private var dtsHdOverflowBursts: Long = 0L
     private var dtsDroppedBursts: Long = 0L
     internal val dtsCoreOnlyBurstCount: Long get() = dtsCoreOnlyBursts
+    internal val dtsHdOverflowBurstCount: Long get() = dtsHdOverflowBursts
     internal val dtsDroppedBurstCount: Long get() = dtsDroppedBursts
     internal val pooledSourceCopies: Int get() = sourceCopies.pooled
     private var reopenedAtNanos: Long = NEVER
@@ -129,6 +138,12 @@ internal class IecPassthroughAudioSink(
     private val writeLock = Any()
     private val fillerLedger = IecKeepAliveLedger()
     private var fillerFrame: ByteArray = ByteArray(0)
+    // TrueHD silence or Atmos pause bursts instead of the empty frames; see TrueHdKeepAliveFiller.
+    private var trueHdFiller: TrueHdKeepAliveFiller? = null
+    private var contentSinceFiller: Boolean = false
+    // DTS-HD holds on pause bursts; a short gap while playing keeps the core silence.
+    private var dtsHoldPause: ByteArray? = null
+    private var dtsGapSilence: ByteArray? = null
     private var fillerOffset: Int = 0
     private var fillerFramesWritten: Long = 0L
     @Volatile
@@ -179,6 +194,10 @@ internal class IecPassthroughAudioSink(
 
     // Read-only figures for the stats overlay, which samples them off the playback thread.
     fun iecUnderrunCount(): Int? = runCatching { iecTrack?.underrunCount() }.getOrNull()
+
+    /** Channels of the open DTS-HD carrier, 2 or 8. Null for TrueHD, plain DTS and when the own track is closed. */
+    fun dtsHdCarrierChannels(): Int? =
+        if (isIecActive && mode == Mode.DTS_HD && !dtsCore) Iec61937Packer.dtsHdChannelMask(dtsChannelCount) else null
 
     fun iecTrackIdentity(): Int? = iecTrack?.let { System.identityHashCode(it) }
 
@@ -464,6 +483,7 @@ internal class IecPassthroughAudioSink(
     }
 
     override fun flush() {
+        seekPositionUs = C.TIME_UNSET
         clearReplays()
         fallbackStart.onFlush()
         if (isIecActive) {
@@ -844,7 +864,9 @@ internal class IecPassthroughAudioSink(
             if (offset + auSize > end) break
             val auStart = offset - start
             val wasSynced = matPacker.isSynced
+            val syncsBefore = matPacker.majorSyncs
             val frameReady = matPacker.packAccessUnit(data, offset, auSize)
+            if (trueHdFiller != null && matPacker.majorSyncs != syncsBefore) followTrueHdStream()
             offset += auSize
             if (startPtsUs == C.TIME_UNSET && presentationTimeUs != C.TIME_UNSET) {
                 if (matPacker.isSynced) {
@@ -889,13 +911,47 @@ internal class IecPassthroughAudioSink(
         } else {
             0L
         }
-        startPtsUs = bufferPtsUs + offsetUs
-        val deltaUs = if (firstBufferPtsUs != C.TIME_UNSET) startPtsUs - firstBufferPtsUs else 0L
+        val contentStartUs = bufferPtsUs + offsetUs
+        val leadInFrames = queueTrueHdLeadIn(contentStartUs)
+        startPtsUs = contentStartUs - leadInFrames * trueHdLeadInFrameUs()
+        seekPositionUs = C.TIME_UNSET
+        val deltaUs = if (firstBufferPtsUs != C.TIME_UNSET) contentStartUs - firstBufferPtsUs else 0L
         val line = "iec_anchor mode=TRUEHD bufferPts=$bufferPtsUs discardedAu=$discardedAuSinceReset " +
-            "inBuffer=$discardedInBuffer anchorPts=$startPtsUs deltaUs=$deltaUs " +
-            "leftoverFallback=${!startedInBuffer}"
+            "inBuffer=$discardedInBuffer anchorPts=$contentStartUs deltaUs=$deltaUs " +
+            "leftoverFallback=${!startedInBuffer} leadInFrames=$leadInFrames clockStartPts=$startPtsUs"
         onDiagnosticEvent?.invoke(line)
         android.util.Log.i("IecPassthrough", line)
+    }
+
+    /**
+     * The position the player restarts from after a seek. TrueHD can only start again at a major sync, which
+     * usually lies a little past it, so [anchorTrueHd] puts padding ahead of the content and the clock starts here.
+     */
+    fun onPositionReset(positionUs: Long) {
+        seekPositionUs = positionUs
+    }
+
+    private fun trueHdLeadInFrameUs(): Long {
+        val track = iecTrack ?: return 0L
+        if (track.frameSizeBytes <= 0 || track.sampleRate <= 0 || fillerFrame.isEmpty()) return 0L
+        return fillerFrame.size.toLong() / track.frameSizeBytes * C.MICROS_PER_SECOND / track.sampleRate
+    }
+
+    // Written as content, so the filler ledger counts the lead-in as playing time.
+    private fun queueTrueHdLeadIn(contentStartUs: Long): Int {
+        if (!isKeepAliveActive || seekPositionUs == C.TIME_UNSET) return 0
+        val leadUs = contentStartUs - seekPositionUs
+        val frameUs = trueHdLeadInFrameUs()
+        if (leadUs <= 0L || leadUs > MAX_TRUEHD_LEAD_IN_US || frameUs <= 0L) return 0
+        val frames = ((leadUs + frameUs / 2) / frameUs).toInt()
+        synchronized(writeLock) {
+            val lead = trueHdFiller?.leadInFrames(frames)
+            repeat(frames) {
+                pendingFrames.add(lead?.get(it) ?: fillerFrame.copyOf())
+                sourcesOnFrame.add(0)
+            }
+        }
+        return frames
     }
 
     private fun tryDtsCoreIec(format: Format): Boolean {
@@ -1071,6 +1127,7 @@ internal class IecPassthroughAudioSink(
             DtsHdPackResult.PACKED -> Unit
             DtsHdPackResult.PACKED_CORE_ONLY -> {
                 dtsCoreOnlyBursts++
+                dtsHdOverflowBursts++
                 noteDtsOverflow("iec_dts_burst_core_only", dtsCoreOnlyBursts, size, period)
             }
             DtsHdPackResult.DROPPED -> {
@@ -1115,6 +1172,29 @@ internal class IecPassthroughAudioSink(
         dtsFillerCore = DtsSilence.parseCore(head) ?: return
         val track = iecTrack ?: return
         if (trackStarted) synchronized(writeLock) { armKeepAlive(track) }
+    }
+
+    /**
+     * DTS-HD (HRA, MA, DTS:X) holds on a pause burst the size of a silent burst: the core silence alone would drop
+     * the receiver to plain DTS and back. A DTS core on its own keeps its silence, which is the same stream.
+     */
+    private fun dtsHoldFiller(track: IecAudioTrack): ByteArray? {
+        val silence = dtsSilenceBurst() ?: return null
+        val core = dtsFillerCore
+        if (!dtsHdHoldPauseEnabled || dtsCore || core == null) return silence
+        val pause = Iec61937Packer.packPauseFrame(
+            size = silence.size,
+            carrierFrameBytes = track.frameSizeBytes,
+            repPeriod = Iec61937Packer.DTS_PAUSE_REP_PERIOD,
+            carrierSampleRate = track.sampleRate,
+            encodedSampleRate = core.sampleRate
+        )
+        dtsHoldPause = pause
+        dtsGapSilence = silence
+        val line = "iec_dts_filler kind=pause burst=${pause.size}"
+        android.util.Log.i("IecPassthrough", line)
+        onDiagnosticEvent?.invoke(line)
+        return pause
     }
 
     private fun dtsSilenceBurst(): ByteArray? {
@@ -1225,6 +1305,7 @@ internal class IecPassthroughAudioSink(
                     val source = contentSource(track, frame)
                     val count = track.write(source, pendingOffset, source.size - pendingOffset)
                     if (count > 0) {
+                        contentSinceFiller = true
                         pendingOffset += count
                         writtenBytes += count
                         if (pendingOffset == frame.size) realEndBytes = writtenBytes
@@ -1286,14 +1367,48 @@ internal class IecPassthroughAudioSink(
         armKeepAlive(track)
     }
 
+    private fun trueHdFillerFor(track: IecAudioTrack): TrueHdKeepAliveFiller? {
+        if (!trueHdSilenceEnabled) return null
+        val filler = TrueHdKeepAliveFiller(
+            iecBursts = track.payload != HbrPayload.MAT,
+            carrierSampleRate = track.sampleRate,
+            carrierFrameBytes = track.frameSizeBytes
+        )
+        // Before the first major sync the layout and Atmos are unknown: empty frames until followTrueHdStream knows.
+        filler.match(matPacker.ratebits(), matPacker.numSubstreams(), matPacker.isAtmos())
+        trueHdFiller = filler
+        logTrueHdFiller(filler)
+        return filler
+    }
+
+    // Called on the playback thread after each content major sync; takes the lock only when the stream changed.
+    private fun followTrueHdStream() {
+        val filler = trueHdFiller ?: return
+        val ratebits = matPacker.ratebits()
+        val substreams = matPacker.numSubstreams()
+        val atmos = matPacker.isAtmos()
+        if (substreams <= 0 || filler.matches(ratebits, substreams, atmos)) return
+        synchronized(writeLock) {
+            if (trueHdFiller === filler && filler.match(ratebits, substreams, atmos)) logTrueHdFiller(filler)
+        }
+    }
+
+    private fun logTrueHdFiller(filler: TrueHdKeepAliveFiller) {
+        val line = "iec_truehd_filler ${filler.label}"
+        android.util.Log.i("IecPassthrough", line)
+        onDiagnosticEvent?.invoke(line)
+    }
+
     private fun armKeepAlive(track: IecAudioTrack) {
         if (!keepAliveForTrack || fillerFrame.isNotEmpty()) return
         fillerFrame = when (mode) {
             Mode.TRUEHD -> {
+                // With a TrueHD filler the first write fetches its first frame; the empty frame only marks it armed.
+                trueHdFillerFor(track)
                 val frame = TrueHdMatPacker.paddingOnlyFrame()
                 if (track.payload == HbrPayload.MAT) frame else Iec61937Packer.packTrueHdInPlace(frame)
             }
-            Mode.DTS_HD -> dtsSilenceBurst() ?: return
+            Mode.DTS_HD -> dtsHoldFiller(track) ?: return
             Mode.FORWARD -> return
         }
         fillerOffset = 0
@@ -1475,6 +1590,7 @@ internal class IecPassthroughAudioSink(
     private fun writeFiller(track: IecAudioTrack, whole: Boolean = false, countWhilePlaying: Boolean = true): Boolean {
         if (fillerFrame.isEmpty()) return true
         if (fillerOffset == 0 && !whole) return true
+        if (fillerOffset == 0) nextFillerFrame()
         while (fillerOffset < fillerFrame.size) {
             val count = track.write(fillerFrame, fillerOffset, fillerFrame.size - fillerOffset)
             fillerWriteCode = count
@@ -1488,6 +1604,29 @@ internal class IecPassthroughAudioSink(
         fillerFramesWritten++
         if (countWhilePlaying && playing && contentSinceHold) fillerWhilePlaying++
         return true
+    }
+
+    private fun nextFillerFrame() {
+        // A gap while the film plays (a late playback thread) is not a hold: the cheap filler, no restart.
+        val playingGap = playing && contentSinceHold
+        dtsHoldPause?.let { pause ->
+            fillerFrame = if (playingGap) dtsGapSilence ?: pause else pause
+            return
+        }
+        val filler = trueHdFiller ?: return
+        if (playingGap) {
+            fillerFrame = filler.emptyFrame()
+            return
+        }
+        if (contentSinceFiller) {
+            contentSinceFiller = false
+            filler.startHold()
+            // The receiver restarts on the silence, so the film's next units need their own major sync.
+            if (filler.kind == TrueHdKeepAliveFiller.Kind.SILENCE && trueHdResumeBlankEnabled) {
+                resumeBlankFrames = MAX_RESUME_BLANK_FRAMES
+            }
+        }
+        fillerFrame = filler.nextFrame()
     }
 
     // By default a started AudioTrack only plays once its buffer is full, so the queue cap only holds while the head
@@ -1749,6 +1888,7 @@ internal class IecPassthroughAudioSink(
         leftover = ByteArray(0)
         startPtsUs = C.TIME_UNSET
         firstBufferPtsUs = C.TIME_UNSET
+        if (!keepTrack) seekPositionUs = C.TIME_UNSET
         discardedAuSinceReset = 0
         if (keepTrack) dtsDuration.clearPts() else dtsDuration.reset()
         if (!keepTrack) {
@@ -1787,6 +1927,10 @@ internal class IecPassthroughAudioSink(
                 trackStarted = false
                 iecHeadAdvanced = false
                 fillerFrame = ByteArray(0)
+                trueHdFiller = null
+                contentSinceFiller = false
+                dtsHoldPause = null
+                dtsGapSilence = null
                 fillerFramesWritten = 0L
                 fillerWhilePlaying = 0L
                 contentSinceHold = false
@@ -1798,6 +1942,7 @@ internal class IecPassthroughAudioSink(
             iecOutputSampleRate = IEC_SAMPLE_RATE
             totalWriteStalls = 0L
             dtsCoreOnlyBursts = 0L
+            dtsHdOverflowBursts = 0L
             dtsDroppedBursts = 0L
             lastHealthNanos = 0L
             lastHealthUnderruns = -1
@@ -2019,6 +2164,7 @@ internal class IecPassthroughAudioSink(
         internal const val WRITTEN_HISTORY_LIMIT = 64
         // TrueHD carries a major sync at least every 128 units, a little over five MAT frames.
         internal const val MAX_RESUME_BLANK_FRAMES = 6
+        internal const val MAX_TRUEHD_LEAD_IN_US = 250_000L
         private const val NO_REPORTED_HEAD = -1L
         internal const val KEEP_ALIVE_MAX_HOLD_NANOS = 30L * 60L * 1_000_000_000L
         internal const val KEEP_ALIVE_HEAD_IDLE_NANOS = 200_000_000L

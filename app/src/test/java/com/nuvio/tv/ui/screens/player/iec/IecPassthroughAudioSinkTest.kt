@@ -33,7 +33,8 @@ class IecPassthroughAudioSinkTest {
         val fakeTrack = FakeIecAudioTrack(sampleRate = 192_000, frameSizeBytes = 16)
         val sink = IecPassthroughAudioSink(
             sink = RecordingSink(),
-            trackFactory = IecAudioTrackFactory { _, _, _, _ -> fakeTrack }
+            trackFactory = IecAudioTrackFactory { _, _, _, _ -> fakeTrack },
+            keepAliveThreadEnabled = false
         )
         sink.configure(trueHdFormat(), 0, null)
         assertTrue(sink.isIecActive)
@@ -59,7 +60,8 @@ class IecPassthroughAudioSinkTest {
         val track = LatencyIecAudioTrack(latencyUs)
         val sink = IecPassthroughAudioSink(
             sink = RecordingSink(),
-            trackFactory = IecAudioTrackFactory { _, _, _, _ -> track }
+            trackFactory = IecAudioTrackFactory { _, _, _, _ -> track },
+            keepAliveThreadEnabled = false
         )
         sink.configure(trueHdFormat(), 0, null)
         sink.play()
@@ -80,7 +82,8 @@ class IecPassthroughAudioSinkTest {
         val track = LatencyIecAudioTrack(500_000L)
         val sink = IecPassthroughAudioSink(
             sink = RecordingSink(),
-            trackFactory = IecAudioTrackFactory { _, _, _, _ -> track }
+            trackFactory = IecAudioTrackFactory { _, _, _, _ -> track },
+            keepAliveThreadEnabled = false
         )
         sink.configure(trueHdFormat(), 0, null)
         sink.play()
@@ -101,7 +104,8 @@ class IecPassthroughAudioSinkTest {
         val track = LatencyIecAudioTrack(latencyUs)
         val sink = IecPassthroughAudioSink(
             sink = RecordingSink(),
-            trackFactory = IecAudioTrackFactory { _, _, _, _ -> track }
+            trackFactory = IecAudioTrackFactory { _, _, _, _ -> track },
+            keepAliveThreadEnabled = false
         )
         sink.configure(trueHdFormat(), 0, null)
         sink.play()
@@ -132,7 +136,8 @@ class IecPassthroughAudioSinkTest {
         val sink = IecPassthroughAudioSink(
             sink = RecordingSink(),
             trackFactory = IecAudioTrackFactory { _, _, _, _ -> fakeTrack },
-            onDiagnosticEvent = { events.add(it) }
+            onDiagnosticEvent = { events.add(it) },
+            keepAliveThreadEnabled = false
         )
         sink.configure(trueHdFormat(), 0, null)
         assertTrue(sink.isIecActive)
@@ -175,7 +180,8 @@ class IecPassthroughAudioSinkTest {
         val sink = IecPassthroughAudioSink(
             sink = RecordingSink(),
             trackFactory = IecAudioTrackFactory { _, _, _, _ -> fakeTrack },
-            onDiagnosticEvent = { events.add(it) }
+            onDiagnosticEvent = { events.add(it) },
+            keepAliveThreadEnabled = false
         )
         sink.configure(trueHdFormat(), 0, null)
         sink.play()
@@ -205,7 +211,7 @@ class IecPassthroughAudioSinkTest {
 
     @Test
     fun pcm_isForwardedWithoutIec() {
-        val sink = IecPassthroughAudioSink(RecordingSink())
+        val sink = IecPassthroughAudioSink(RecordingSink(), keepAliveThreadEnabled = false)
         sink.configure(
             Format.Builder()
                 .setSampleMimeType(MimeTypes.AUDIO_RAW)
@@ -226,7 +232,8 @@ class IecPassthroughAudioSinkTest {
         val inner = RecordingSink()
         val sink = IecPassthroughAudioSink(
             sink = inner,
-            trackFactory = IecAudioTrackFactory { _, _, _, _ -> null }
+            trackFactory = IecAudioTrackFactory { _, _, _, _ -> null },
+            keepAliveThreadEnabled = false
         )
         sink.configure(trueHdFormat(), 0, null)
         assertFalse(sink.isIecActive)
@@ -240,7 +247,8 @@ class IecPassthroughAudioSinkTest {
         val fakeTrack = FakeIecAudioTrack(sampleRate = 192_000, frameSizeBytes = 16)
         val sink = IecPassthroughAudioSink(
             sink = RecordingSink(),
-            trackFactory = IecAudioTrackFactory { _, _, _, _ -> fakeTrack }
+            trackFactory = IecAudioTrackFactory { _, _, _, _ -> fakeTrack },
+            keepAliveThreadEnabled = false
         )
         sink.configure(trueHdFormat(), 0, null)
         sink.play()
@@ -269,7 +277,8 @@ class IecPassthroughAudioSinkTest {
         val sink = IecPassthroughAudioSink(
             sink = RecordingSink(),
             trackFactory = ReadyFactory(fakeTrack),
-            onDiagnosticEvent = { lines.add(it) }
+            onDiagnosticEvent = { lines.add(it) },
+            keepAliveThreadEnabled = false
         )
         sink.configure(dtsHdFormat(), 0, null)
         sink.play()
@@ -292,12 +301,12 @@ class IecPassthroughAudioSinkTest {
     @Test
     fun probe_startsOnlyWhenTheSinkWillUseIec() {
         val enabled = ReadyFactory(FakeIecAudioTrack(192_000, 16))
-        IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = enabled)
+        IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = enabled, keepAliveThreadEnabled = false)
         assertTrue(enabled.probeStarted)
         assertEquals(1, enabled.probeStartCount)
 
         val optical = ReadyFactory(FakeIecAudioTrack(192_000, 16))
-        IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = optical, hbrIecEnabled = false)
+        IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = optical, hbrIecEnabled = false, keepAliveThreadEnabled = false)
         assertFalse(optical.probeStarted)
         assertEquals(0, optical.probeStartCount)
     }
@@ -309,7 +318,8 @@ class IecPassthroughAudioSinkTest {
         val sink = IecPassthroughAudioSink(
             sink = inner,
             trackFactory = factory,
-            outputRouteKey = { "type:built_in_speaker|name:smart_tv_pro" }
+            outputRouteKey = { "type:built_in_speaker|name:smart_tv_pro" },
+            keepAliveThreadEnabled = false
         )
         assertEquals(0, factory.probeStartCount)
         assertFalse(sink.claimsHbr(trueHdFormat()))
@@ -329,7 +339,8 @@ class IecPassthroughAudioSinkTest {
             sink = inner,
             trackFactory = factory,
             outputRouteKey = { "type:built_in_speaker|name:zidoo_z9s" },
-            probeOnSpeakerRoute = true
+            probeOnSpeakerRoute = true,
+            keepAliveThreadEnabled = false
         )
         assertEquals(1, factory.probeStartCount)
         assertFalse(sink.claimsHbr(trueHdFormat()))
@@ -346,7 +357,8 @@ class IecPassthroughAudioSinkTest {
         val sink = IecPassthroughAudioSink(
             sink = RecordingSink(),
             trackFactory = factory,
-            outputRouteKey = { "type:built_in_speaker|name:aftkrt" }
+            outputRouteKey = { "type:built_in_speaker|name:aftkrt" },
+            keepAliveThreadEnabled = false
         )
         sink.configure(trueHdFormat(), 0, null)
         assertTrue(sink.isIecActive)
@@ -358,7 +370,8 @@ class IecPassthroughAudioSinkTest {
         val sink = IecPassthroughAudioSink(
             sink = RecordingSink(),
             trackFactory = factory,
-            outputRouteKey = { "type:bluetooth_a2dp|name:headphones" }
+            outputRouteKey = { "type:bluetooth_a2dp|name:headphones" },
+            keepAliveThreadEnabled = false
         )
         assertFalse(sink.claimsHbr(dtsHdFormat()))
         sink.configure(dtsHdFormat(), 0, null)
@@ -373,7 +386,8 @@ class IecPassthroughAudioSinkTest {
         val sink = IecPassthroughAudioSink(
             sink = RecordingSink(),
             trackFactory = factory,
-            outputRouteKey = { route }
+            outputRouteKey = { route },
+            keepAliveThreadEnabled = false
         )
         sink.configure(trueHdFormat(), 0, null)
         assertFalse(sink.isIecActive)
@@ -391,7 +405,8 @@ class IecPassthroughAudioSinkTest {
         val sink = IecPassthroughAudioSink(
             sink = RecordingSink(),
             trackFactory = factory,
-            outputRouteKey = { "type:hdmi|name:aftkrt" }
+            outputRouteKey = { "type:hdmi|name:aftkrt" },
+            keepAliveThreadEnabled = false
         )
         assertEquals(1, factory.probeStartCount)
         sink.configure(trueHdFormat(), 0, null)
@@ -401,7 +416,7 @@ class IecPassthroughAudioSinkTest {
     @Test
     fun configure_rearmsTheIecProbe_andMarksLivePassthrough() {
         val factory = ReadyFactory(FakeIecAudioTrack(192_000, 16))
-        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory)
+        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory, keepAliveThreadEnabled = false)
         assertEquals(1, factory.probeStartCount)
         assertFalse(LiveDirectAudioPlayback.isPassthroughLive())
 
@@ -421,7 +436,8 @@ class IecPassthroughAudioSinkTest {
             val sink = IecPassthroughAudioSink(
                 sink = inner,
                 trackFactory = ReadyFactory(FakeIecAudioTrack(192_000, 16)),
-                dtsHdIecEnabled = false
+                dtsHdIecEnabled = false,
+                keepAliveThreadEnabled = false
             )
             assertFalse(sink.claimsHbr(format))
             assertFalse(sink.supportsFormat(format))
@@ -439,7 +455,8 @@ class IecPassthroughAudioSinkTest {
             val inner = RecordingSink(innerSupport = AudioSink.SINK_FORMAT_UNSUPPORTED)
             val sink = IecPassthroughAudioSink(
                 sink = inner,
-                trackFactory = ReadyFactory(FakeIecAudioTrack(192_000, 16))
+                trackFactory = ReadyFactory(FakeIecAudioTrack(192_000, 16)),
+                keepAliveThreadEnabled = false
             )
             assertTrue(sink.claimsHbr(format))
             assertEquals(AudioSink.SINK_FORMAT_SUPPORTED_DIRECTLY, sink.getFormatSupport(format))
@@ -455,7 +472,8 @@ class IecPassthroughAudioSinkTest {
         val sink = IecPassthroughAudioSink(
             sink = inner,
             trackFactory = IecAudioTrackFactory { _, _, _, _ -> FakeIecAudioTrack(sampleRate = 192_000, frameSizeBytes = 16) },
-            dtsHdIecEnabled = false
+            dtsHdIecEnabled = false,
+            keepAliveThreadEnabled = false
         )
         sink.configure(trueHdFormat(), 0, null)
         assertTrue(sink.isIecActive)
@@ -482,7 +500,8 @@ class IecPassthroughAudioSinkTest {
         val sink = IecPassthroughAudioSink(
             sink = inner,
             trackFactory = ReadyFactory(FakeIecAudioTrack(192_000, 16)),
-            dtsHdIecEnabled = false
+            dtsHdIecEnabled = false,
+            keepAliveThreadEnabled = false
         )
         val dts = stereoBitstreamFormat(MimeTypes.AUDIO_DTS)
         assertFalse(sink.claimsHbr(dts))
@@ -497,7 +516,7 @@ class IecPassthroughAudioSinkTest {
             track = FakeIecAudioTrack(192_000, 16),
             readyAt = { false }
         )
-        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory)
+        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory, keepAliveThreadEnabled = false)
         sink.configure(dtsHdFormat(), 0, null)
         assertFalse(sink.isIecActive)
         assertFalse(LiveDirectAudioPlayback.isPassthroughLive())
@@ -508,7 +527,7 @@ class IecPassthroughAudioSinkTest {
         var now = 50_000L
         LiveDirectAudioPlayback.clock = { now }
         val factory = ReadyFactory(track = FakeIecAudioTrack(192_000, 16), readyAt = { false })
-        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory)
+        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory, keepAliveThreadEnabled = false)
         sink.configure(
             Format.Builder().setSampleMimeType(MimeTypes.AUDIO_E_AC3).setChannelCount(6).setSampleRate(48_000).build(),
             0,
@@ -530,7 +549,7 @@ class IecPassthroughAudioSinkTest {
         var now = 50_000L
         LiveDirectAudioPlayback.clock = { now }
         val factory = ReadyFactory(FakeIecAudioTrack(192_000, 16))
-        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory)
+        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory, keepAliveThreadEnabled = false)
         sink.configure(dtsHdFormat(), 0, null)
         assertTrue(sink.isIecActive)
         fun holds() = com.nuvio.tv.ui.screens.player.CompressedOutputCheck.ownTrackMayHoldOutput(
@@ -559,7 +578,8 @@ class IecPassthroughAudioSinkTest {
         val sink = IecPassthroughAudioSink(
             sink = RecordingSink(),
             trackFactory = ReadyFactory(track),
-            trackRelease = IecTrackRelease { queued.add(it) }
+            trackRelease = IecTrackRelease { queued.add(it) },
+            keepAliveThreadEnabled = false
         )
         sink.configure(dtsHdFormat(), 0, null)
         assertTrue(sink.isIecActive)
@@ -595,7 +615,8 @@ class IecPassthroughAudioSinkTest {
         val oldSink = IecPassthroughAudioSink(
             sink = RecordingSink(),
             trackFactory = ReadyFactory(oldTrack),
-            trackRelease = IecTrackRelease.shared
+            trackRelease = IecTrackRelease.shared,
+            keepAliveThreadEnabled = false
         )
         oldSink.configure(dtsHdFormat(), 0, null)
         oldSink.reset()
@@ -603,7 +624,8 @@ class IecPassthroughAudioSinkTest {
         val newSink = IecPassthroughAudioSink(
             sink = RecordingSink(),
             trackFactory = ReadyFactory(FakeIecAudioTrack(192_000, 16)),
-            trackRelease = IecTrackRelease.shared
+            trackRelease = IecTrackRelease.shared,
+            keepAliveThreadEnabled = false
         )
         val configured = java.util.concurrent.CountDownLatch(1)
         var releasedBeforeConfigure = false
@@ -633,7 +655,8 @@ class IecPassthroughAudioSinkTest {
         val sink = IecPassthroughAudioSink(
             sink = RecordingSink(),
             trackFactory = ReadyFactory(track),
-            trackRelease = IecTrackRelease { queued.add(it) }
+            trackRelease = IecTrackRelease { queued.add(it) },
+            keepAliveThreadEnabled = false
         )
         sink.configure(dtsHdFormat(), 0, null)
         sink.configure(trueHdFormat(), 0, null)
@@ -653,7 +676,7 @@ class IecPassthroughAudioSinkTest {
     @Test
     fun iecOpenPending_whileTheProbeRunsForAStreamIecCarries() {
         val factory = ProbeFactory(ready = false, running = true)
-        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory)
+        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory, keepAliveThreadEnabled = false)
         sink.configure(dtsHdFormat(), 0, null)
         assertFalse(sink.isIecActive)
         assertTrue(sink.iecOpenPending())
@@ -664,7 +687,7 @@ class IecPassthroughAudioSinkTest {
 
     @Test
     fun iecOpenPending_isOff_onceIecCarriesTheSound() {
-        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = ProbeFactory(ready = true, running = false))
+        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = ProbeFactory(ready = true, running = false), keepAliveThreadEnabled = false)
         sink.configure(dtsHdFormat(), 0, null)
         assertTrue(sink.isIecActive)
         assertFalse(sink.iecOpenPending())
@@ -675,7 +698,8 @@ class IecPassthroughAudioSinkTest {
         val sink = IecPassthroughAudioSink(
             sink = RecordingSink(),
             trackFactory = ProbeFactory(ready = false, running = true),
-            hbrIecEnabled = false
+            hbrIecEnabled = false,
+            keepAliveThreadEnabled = false
         )
         sink.configure(dtsHdFormat(), 0, null)
         assertFalse(sink.iecOpenPending())
@@ -687,7 +711,7 @@ class IecPassthroughAudioSinkTest {
             track = FakeIecAudioTrack(192_000, 16),
             readyAt = { false }
         )
-        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory)
+        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory, keepAliveThreadEnabled = false)
         sink.configure(
             Format.Builder()
                 .setSampleMimeType(MimeTypes.AUDIO_AC3)
@@ -704,7 +728,7 @@ class IecPassthroughAudioSinkTest {
     @Test
     fun configure_pcm_doesNotMarkPassthroughLive() {
         val factory = ReadyFactory(FakeIecAudioTrack(192_000, 16))
-        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory)
+        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory, keepAliveThreadEnabled = false)
         sink.configure(
             Format.Builder()
                 .setSampleMimeType(MimeTypes.AUDIO_RAW)
@@ -721,7 +745,7 @@ class IecPassthroughAudioSinkTest {
     @Test
     fun dtsHd_reportsTheOpenedTrackBufferNotFourDefaultBursts() {
         val factory = ReadyFactory(FakeIecAudioTrack(192_000, 16))
-        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory)
+        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory, keepAliveThreadEnabled = false)
         sink.configure(dtsHdFormat(), 0, null)
         assertTrue(sink.isIecActive)
         val fourBurstBytes = (8192 shl 2) * 4
@@ -740,7 +764,7 @@ class IecPassthroughAudioSinkTest {
     @Test
     fun trueHd_reportsTheOpenedTrackBufferNotTwoMatFrames() {
         val factory = ReadyFactory(FakeIecAudioTrack(192_000, 16, payload = HbrPayload.MAT))
-        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory)
+        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory, keepAliveThreadEnabled = false)
         sink.configure(trueHdFormat(), 0, null)
         assertTrue(sink.isIecActive)
         val twoMatBytes = TrueHdMatPacker.MAT_BUFFER_SIZE * 2
@@ -755,7 +779,7 @@ class IecPassthroughAudioSinkTest {
     fun trueHd_44k1_opens176400WithoutWaitingForTheIecProbe() {
         val track = FakeIecAudioTrack(176_400, 16, payload = HbrPayload.MAT)
         val factory = ReadyFactory(track)
-        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory)
+        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory, keepAliveThreadEnabled = false)
         sink.configure(trueHdFormat(sampleRate = 44_100), 0, null)
         assertTrue(sink.isIecActive)
         assertEquals(176_400, factory.lastSampleRate)
@@ -773,7 +797,7 @@ class IecPassthroughAudioSinkTest {
             FakeIecAudioTrack(192_000, 16, payload = HbrPayload.MAT),
             refuseRate = 176_400
         )
-        val sink = IecPassthroughAudioSink(sink = inner, trackFactory = factory)
+        val sink = IecPassthroughAudioSink(sink = inner, trackFactory = factory, keepAliveThreadEnabled = false)
         val format = trueHdFormat(sampleRate = 44_100)
         sink.configure(format, 0, null)
         assertFalse(sink.isIecActive)
@@ -791,7 +815,8 @@ class IecPassthroughAudioSinkTest {
         )
         val sink = IecPassthroughAudioSink(
             sink = RecordingSink(innerSupport = AudioSink.SINK_FORMAT_UNSUPPORTED),
-            trackFactory = factory
+            trackFactory = factory,
+            keepAliveThreadEnabled = false
         )
         val format = trueHdFormat(sampleRate = 44_100)
         assertFalse(sink.claimsHbr(format))
@@ -806,7 +831,7 @@ class IecPassthroughAudioSinkTest {
             FakeIecAudioTrack(192_000, 16, payload = HbrPayload.MAT),
             refuseRate = 176_400
         )
-        val sink = IecPassthroughAudioSink(sink = inner, trackFactory = factory)
+        val sink = IecPassthroughAudioSink(sink = inner, trackFactory = factory, keepAliveThreadEnabled = false)
         sink.configure(trueHdFormat(sampleRate = 44_100), 0, null)
         sink.play()
         val au = TrueHdMatPackerTest.trueHdAu(frameTime = 0, major = true, ratebits = 8)
@@ -822,7 +847,7 @@ class IecPassthroughAudioSinkTest {
             FakeIecAudioTrack(192_000, 16, payload = HbrPayload.MAT),
             readyAt = { it == 192_000 || it == 176_400 }
         )
-        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory)
+        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory, keepAliveThreadEnabled = false)
         sink.configure(trueHdFormat(), 0, null)
         assertTrue(sink.isIecActive)
         assertEquals(192_000, factory.lastSampleRate)
@@ -833,7 +858,7 @@ class IecPassthroughAudioSinkTest {
     fun trueHd_44k1_matClockIsContentTimeAt176400NotTwentyMsAt192000() {
         val track = FakeIecAudioTrack(176_400, 16, payload = HbrPayload.MAT)
         val factory = ReadyFactory(track)
-        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory)
+        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory, keepAliveThreadEnabled = false)
         sink.configure(trueHdFormat(sampleRate = 44_100), 0, null)
         sink.play()
 
@@ -863,7 +888,8 @@ class IecPassthroughAudioSinkTest {
         val sink = IecPassthroughAudioSink(
             sink = RecordingSink(),
             trackFactory = ReadyFactory(track),
-            onDiagnosticEvent = { events.add(it) }
+            onDiagnosticEvent = { events.add(it) },
+            keepAliveThreadEnabled = false
         )
         sink.configure(trueHdFormat(sampleRate = 44_100), 0, null)
         sink.play()
@@ -907,7 +933,7 @@ class IecPassthroughAudioSinkTest {
             FakeIecAudioTrack(176_400, 16, payload = HbrPayload.MAT),
             canOpenAt = { it == 176_400 }
         )
-        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory)
+        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory, keepAliveThreadEnabled = false)
         assertTrue(sink.claimsHbr(trueHdFormat(sampleRate = 44_100)))
         assertEquals(
             AudioSink.SINK_FORMAT_SUPPORTED_DIRECTLY,
@@ -921,7 +947,8 @@ class IecPassthroughAudioSinkTest {
         val track = FakeIecAudioTrack(192_000, 16)
         val sink = IecPassthroughAudioSink(
             sink = RecordingSink(),
-            trackFactory = ReadyFactory(track)
+            trackFactory = ReadyFactory(track),
+            keepAliveThreadEnabled = false
         )
         sink.configure(trueHdFormat(), 0, null)
         sink.play()
@@ -947,7 +974,8 @@ class IecPassthroughAudioSinkTest {
         val track = FakeIecAudioTrack(192_000, 16)
         val sink = IecPassthroughAudioSink(
             sink = RecordingSink(),
-            trackFactory = ReadyFactory(track)
+            trackFactory = ReadyFactory(track),
+            keepAliveThreadEnabled = false
         )
         sink.configure(trueHdFormat(), 0, null)
         sink.play()
@@ -993,7 +1021,7 @@ class IecPassthroughAudioSinkTest {
 
     private fun packedBurstBytes(): Int {
         val track = FakeIecAudioTrack(192_000, 16)
-        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = ReadyFactory(track))
+        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = ReadyFactory(track), keepAliveThreadEnabled = false)
         sink.configure(dtsHdFormat(), 0, null)
         sink.play()
         sink.handleBuffer(ByteBuffer.allocate(64), 0L, 1)
@@ -1004,7 +1032,7 @@ class IecPassthroughAudioSinkTest {
     fun dtsHd_writeError_fallsBackToWrappedSink() {
         val inner = RecordingSink()
         val factory = ReadyFactory(FakeIecAudioTrack(192_000, 16, fixedWriteResult = -2))
-        val sink = IecPassthroughAudioSink(sink = inner, trackFactory = factory)
+        val sink = IecPassthroughAudioSink(sink = inner, trackFactory = factory, keepAliveThreadEnabled = false)
         sink.configure(dtsHdFormat(), 0, null)
         assertTrue(sink.isIecActive)
 
@@ -1028,7 +1056,8 @@ class IecPassthroughAudioSinkTest {
         val inner = RecordingSink()
         val sink = IecPassthroughAudioSink(
             sink = inner,
-            trackFactory = ReadyFactory(FakeIecAudioTrack(192_000, 16))
+            trackFactory = ReadyFactory(FakeIecAudioTrack(192_000, 16)),
+            keepAliveThreadEnabled = false
         )
         sink.configure(dtsHdFormat(), 0, null)
         sink.play()
@@ -1042,7 +1071,7 @@ class IecPassthroughAudioSinkTest {
         val inner = RecordingSink()
         val track = ThrottledIecAudioTrack(192_000, 16, capacityBytes = 0)
         val factory = ReadyFactory(track)
-        val sink = IecPassthroughAudioSink(sink = inner, trackFactory = factory)
+        val sink = IecPassthroughAudioSink(sink = inner, trackFactory = factory, keepAliveThreadEnabled = false)
         sink.configure(dtsHdFormat(), 0, null)
         sink.play()
 
@@ -1067,7 +1096,7 @@ class IecPassthroughAudioSinkTest {
     fun trueHd_majorSync_isForwardedWhenIecWriteFails() {
         val inner = RecordingSink()
         val factory = ReadyFactory(FakeIecAudioTrack(192_000, 16, fixedWriteResult = -2))
-        val sink = IecPassthroughAudioSink(sink = inner, trackFactory = factory)
+        val sink = IecPassthroughAudioSink(sink = inner, trackFactory = factory, keepAliveThreadEnabled = false)
         sink.configure(trueHdFormat(), 0, null)
         sink.play()
 
@@ -1095,7 +1124,7 @@ class IecPassthroughAudioSinkTest {
             configureThrows = true
         )
         val factory = ReadyFactory(FakeIecAudioTrack(192_000, 16, fixedWriteResult = -2))
-        val sink = IecPassthroughAudioSink(sink = inner, trackFactory = factory)
+        val sink = IecPassthroughAudioSink(sink = inner, trackFactory = factory, keepAliveThreadEnabled = false)
         assertEquals(AudioSink.SINK_FORMAT_SUPPORTED_DIRECTLY, sink.getFormatSupport(dtsHdFormat()))
         sink.configure(dtsHdFormat(), 0, null)
         assertTrue(sink.isIecActive)
@@ -1125,7 +1154,8 @@ class IecPassthroughAudioSinkTest {
         val sink = IecPassthroughAudioSink(
             sink = inner,
             trackFactory = factory,
-            nanoTime = { clock[0] }
+            nanoTime = { clock[0] },
+            keepAliveThreadEnabled = false
         )
         sink.configure(dtsHdFormat(), 0, null)
         assertTrue(sink.isIecActive)
@@ -1145,7 +1175,7 @@ class IecPassthroughAudioSinkTest {
     fun dtsHd_aFullBufferForMomentsIsNotCountedAsAStall() {
         val clock = longArrayOf(0L)
         val factory = ReadyFactory(FakeIecAudioTrack(192_000, 16, fixedWriteResult = 0))
-        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory, nanoTime = { clock[0] })
+        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory, nanoTime = { clock[0] }, keepAliveThreadEnabled = false)
         sink.configure(dtsHdFormat(), 0, null)
         sink.play()
         assertTrue(sink.handleBuffer(ByteBuffer.allocate(64), 0L, 1))
@@ -1169,7 +1199,8 @@ class IecPassthroughAudioSinkTest {
         val sink = IecPassthroughAudioSink(
             sink = inner,
             trackFactory = factory,
-            nanoTime = { clock[0] }
+            nanoTime = { clock[0] },
+            keepAliveThreadEnabled = false
         )
         sink.configure(dtsHdFormat(), 0, null)
         assertTrue(sink.isIecActive)
@@ -1196,13 +1227,15 @@ class IecPassthroughAudioSinkTest {
     fun dtsHd_formatSupport_promotedWhenIecReady() {
         val promoted = IecPassthroughAudioSink(
             sink = RecordingSink(innerSupport = AudioSink.SINK_FORMAT_UNSUPPORTED),
-            trackFactory = ReadyFactory(null)
+            trackFactory = ReadyFactory(null),
+            keepAliveThreadEnabled = false
         )
         assertEquals(AudioSink.SINK_FORMAT_SUPPORTED_DIRECTLY, promoted.getFormatSupport(dtsHdFormat()))
 
         val notReady = IecPassthroughAudioSink(
             sink = RecordingSink(innerSupport = AudioSink.SINK_FORMAT_UNSUPPORTED),
-            trackFactory = IecAudioTrackFactory { _, _, _, _ -> null }
+            trackFactory = IecAudioTrackFactory { _, _, _, _ -> null },
+            keepAliveThreadEnabled = false
         )
         assertEquals(AudioSink.SINK_FORMAT_UNSUPPORTED, notReady.getFormatSupport(dtsHdFormat()))
     }
@@ -1211,7 +1244,8 @@ class IecPassthroughAudioSinkTest {
     fun dtsHd_beforeTheProbeLands_theWrappedSinkAnswers() {
         val sink = IecPassthroughAudioSink(
             sink = RecordingSink(innerSupport = AudioSink.SINK_FORMAT_UNSUPPORTED),
-            trackFactory = ProbePendingFactory(FakeIecAudioTrack(192_000, 16))
+            trackFactory = ProbePendingFactory(FakeIecAudioTrack(192_000, 16)),
+            keepAliveThreadEnabled = false
         )
         assertEquals(AudioSink.SINK_FORMAT_UNSUPPORTED, sink.getFormatSupport(dtsHdFormat()))
         assertFalse(sink.supportsFormat(dtsHdFormat()))
@@ -1223,7 +1257,7 @@ class IecPassthroughAudioSinkTest {
     @Test
     fun dtsX_withoutACoreHeader_sizesBurstsFromPtsDeltas() {
         val track = FakeIecAudioTrack(192_000, 16)
-        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = ReadyFactory(track))
+        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = ReadyFactory(track), keepAliveThreadEnabled = false)
         val format = Format.Builder()
             .setSampleMimeType(MimeTypes.AUDIO_DTS_X)
             .setChannelCount(8)
@@ -1245,7 +1279,7 @@ class IecPassthroughAudioSinkTest {
     fun dtsX_44k1_opens176400WhenTheProbeProvedIt() {
         val track = FakeIecAudioTrack(176_400, 16)
         val factory = ReadyFactory(track, readyAt = { it == 192_000 || it == 176_400 })
-        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory)
+        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory, keepAliveThreadEnabled = false)
         val format = Format.Builder()
             .setSampleMimeType(MimeTypes.AUDIO_DTS_X)
             .setChannelCount(8)
@@ -1264,7 +1298,7 @@ class IecPassthroughAudioSinkTest {
     @Test
     fun dtsX_44k1_staysAt192000When176400WasNotProbed() {
         val factory = ReadyFactory(FakeIecAudioTrack(192_000, 16))
-        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory)
+        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory, keepAliveThreadEnabled = false)
         val format = Format.Builder()
             .setSampleMimeType(MimeTypes.AUDIO_DTS_X)
             .setChannelCount(8)
@@ -1278,7 +1312,7 @@ class IecPassthroughAudioSinkTest {
     @Test
     fun dtsHd_withACoreSyncWord_keepsBurstsStableAcrossAPtsGap() {
         val track = FakeIecAudioTrack(192_000, 16)
-        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = ReadyFactory(track))
+        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = ReadyFactory(track), keepAliveThreadEnabled = false)
         sink.configure(dtsHdFormat(), 0, null)
         sink.play()
 
@@ -1298,7 +1332,7 @@ class IecPassthroughAudioSinkTest {
     @Test
     fun partialWrites_positionCountsEveryByte() {
         val track = FakeIecAudioTrack(192_000, 16, maxWriteChunk = 7)
-        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = ReadyFactory(track))
+        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = ReadyFactory(track), keepAliveThreadEnabled = false)
         sink.configure(dtsHdFormat(), 0, null)
         sink.play()
 
@@ -1325,7 +1359,7 @@ class IecPassthroughAudioSinkTest {
                 captured = listener
             }
         }
-        val sink = IecPassthroughAudioSink(RecordingSink(), factory)
+        val sink = IecPassthroughAudioSink(RecordingSink(), factory, keepAliveThreadEnabled = false)
         assertNotNull(captured)
 
         sink.reset()
@@ -1355,7 +1389,8 @@ class IecPassthroughAudioSinkTest {
         val sink = IecPassthroughAudioSink(
             sink = RecordingSink(),
             trackFactory = factory,
-            onIecBecameReady = { deliveries++ }
+            onIecBecameReady = { deliveries++ },
+            keepAliveThreadEnabled = false
         )
         sink.getFormatSupport(dtsHdFormat())
         sink.reset()
@@ -1384,7 +1419,8 @@ class IecPassthroughAudioSinkTest {
         val sink = IecPassthroughAudioSink(
             sink = RecordingSink(),
             trackFactory = factory,
-            onIecBecameReady = { deliveries++ }
+            onIecBecameReady = { deliveries++ },
+            keepAliveThreadEnabled = false
         )
         assertEquals(AudioSink.SINK_FORMAT_SUPPORTED_DIRECTLY, sink.getFormatSupport(dtsHdFormat()))
 
@@ -1411,7 +1447,7 @@ class IecPassthroughAudioSinkTest {
             }
         }
         var notified = false
-        val sink = IecPassthroughAudioSink(RecordingSink(), factory, onIecBecameReady = { notified = true })
+        val sink = IecPassthroughAudioSink(RecordingSink(), factory, onIecBecameReady = { notified = true }, keepAliveThreadEnabled = false)
         sink.getFormatSupport(stereoBitstreamFormat(MimeTypes.AUDIO_DTS))
         sink.supportsFormat(stereoBitstreamFormat(MimeTypes.AUDIO_AC3))
         sink.configure(stereoBitstreamFormat(MimeTypes.AUDIO_DTS), 0, null)
@@ -1422,7 +1458,7 @@ class IecPassthroughAudioSinkTest {
     @Test
     fun discontinuity_reanchorsPlaybackHead() {
         val fakeTrack = FakeIecAudioTrack(192_000, 16)
-        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = ReadyFactory(fakeTrack))
+        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = ReadyFactory(fakeTrack), keepAliveThreadEnabled = false)
         sink.configure(dtsHdFormat(), 0, null)
         assertTrue(sink.isIecActive)
         sink.play()
@@ -1446,7 +1482,7 @@ class IecPassthroughAudioSinkTest {
     @Test
     fun discontinuity_dropsPendingBursts() {
         val track = ThrottledIecAudioTrack(192_000, 16, capacityBytes = 32)
-        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = ReadyFactory(track))
+        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = ReadyFactory(track), keepAliveThreadEnabled = false)
         sink.configure(dtsHdFormat(), 0, null)
         assertTrue(sink.isIecActive)
         sink.play()
@@ -1469,7 +1505,7 @@ class IecPassthroughAudioSinkTest {
     fun open_reportsTrackBufferSizeNotRequestedSize() {
         val track = FakeIecAudioTrack(192_000, 16, bufferSizeBytes = 32_768)
         val factory = ReadyFactory(track)
-        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory)
+        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory, keepAliveThreadEnabled = false)
         sink.configure(dtsHdFormat(), 0, null)
         assertTrue(sink.isIecActive)
         assertTrue(factory.lastBufferSizeBytes > 32_768)
@@ -1480,7 +1516,7 @@ class IecPassthroughAudioSinkTest {
     @Test
     fun dtsHd_unknownChannelCount_opensEightChannelTrack() {
         val factory = ReadyFactory(FakeIecAudioTrack(192_000, 16))
-        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory)
+        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory, keepAliveThreadEnabled = false)
         val format = Format.Builder()
             .setSampleMimeType(MimeTypes.AUDIO_DTS_HD)
             .setSampleRate(48_000)
@@ -1494,7 +1530,7 @@ class IecPassthroughAudioSinkTest {
     fun tunneling_skipsIecAndForwardsToWrappedSink() {
         val inner = RecordingSink()
         val factory = ReadyFactory(FakeIecAudioTrack(192_000, 16))
-        val sink = IecPassthroughAudioSink(sink = inner, trackFactory = factory)
+        val sink = IecPassthroughAudioSink(sink = inner, trackFactory = factory, keepAliveThreadEnabled = false)
         sink.setAudioSessionId(42)
         sink.enableTunnelingV21()
         sink.configure(dtsHdFormat(), 0, null)
@@ -1508,7 +1544,7 @@ class IecPassthroughAudioSinkTest {
     @Test
     fun noTunneling_opensIecTrackWithSessionId() {
         val factory = ReadyFactory(FakeIecAudioTrack(192_000, 16))
-        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory)
+        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory, keepAliveThreadEnabled = false)
         sink.setAudioSessionId(42)
         sink.configure(dtsHdFormat(), 0, null)
         assertTrue(sink.isIecActive)
@@ -1520,7 +1556,7 @@ class IecPassthroughAudioSinkTest {
     fun tunnelingDisabled_thenConfigure_opensIecTrack() {
         val inner = RecordingSink()
         val factory = ReadyFactory(FakeIecAudioTrack(192_000, 16))
-        val sink = IecPassthroughAudioSink(sink = inner, trackFactory = factory)
+        val sink = IecPassthroughAudioSink(sink = inner, trackFactory = factory, keepAliveThreadEnabled = false)
         sink.enableTunnelingV21()
         sink.configure(dtsHdFormat(), 0, null)
         assertFalse(sink.isIecActive)
@@ -1535,7 +1571,8 @@ class IecPassthroughAudioSinkTest {
     fun claimsHbr_onlyForHbrFormatsTheIecPathCanCarry() {
         val ready = IecPassthroughAudioSink(
             sink = RecordingSink(),
-            trackFactory = ReadyFactory(FakeIecAudioTrack(192_000, 16))
+            trackFactory = ReadyFactory(FakeIecAudioTrack(192_000, 16)),
+            keepAliveThreadEnabled = false
         )
         assertTrue(ready.claimsHbr(dtsHdFormat()))
         assertTrue(ready.claimsHbr(trueHdFormat()))
@@ -1552,12 +1589,14 @@ class IecPassthroughAudioSinkTest {
         val optical = IecPassthroughAudioSink(
             sink = RecordingSink(),
             trackFactory = ReadyFactory(FakeIecAudioTrack(192_000, 16)),
-            hbrIecEnabled = false
+            hbrIecEnabled = false,
+            keepAliveThreadEnabled = false
         )
         assertFalse(optical.claimsHbr(dtsHdFormat()))
         val unavailable = IecPassthroughAudioSink(
             sink = RecordingSink(),
-            trackFactory = IecAudioTrackFactory { _, _, _, _ -> null }
+            trackFactory = IecAudioTrackFactory { _, _, _, _ -> null },
+            keepAliveThreadEnabled = false
         )
         assertFalse(unavailable.claimsHbr(dtsHdFormat()))
     }
@@ -1567,7 +1606,8 @@ class IecPassthroughAudioSinkTest {
         val inner = RecordingSink()
         val sink = IecPassthroughAudioSink(
             sink = inner,
-            trackFactory = ReadyFactory(FakeIecAudioTrack(192_000, 16))
+            trackFactory = ReadyFactory(FakeIecAudioTrack(192_000, 16)),
+            keepAliveThreadEnabled = false
         )
         sink.enableTunnelingV21()
         assertTrue(inner.tunnelingEnabled)
@@ -1582,7 +1622,8 @@ class IecPassthroughAudioSinkTest {
         val sink = IecPassthroughAudioSink(
             sink = inner,
             trackFactory = factory,
-            hbrIecEnabled = false
+            hbrIecEnabled = false,
+            keepAliveThreadEnabled = false
         )
         assertEquals(AudioSink.SINK_FORMAT_UNSUPPORTED, sink.getFormatSupport(dtsHdFormat()))
         sink.configure(dtsHdFormat(), 0, null)
@@ -1606,7 +1647,7 @@ class IecPassthroughAudioSinkTest {
             }
         }
         var notified = false
-        val sink = IecPassthroughAudioSink(RecordingSink(), factory, onIecBecameReady = { notified = true })
+        val sink = IecPassthroughAudioSink(RecordingSink(), factory, onIecBecameReady = { notified = true }, keepAliveThreadEnabled = false)
         sink.supportsFormat(dtsHdFormat())
         captured!!.invoke()
         assertTrue(notified)
@@ -1617,7 +1658,7 @@ class IecPassthroughAudioSinkTest {
         val burstBytes = packedBurstBytes()
         val track = ThrottledIecAudioTrack(192_000, 16, capacityBytes = burstBytes + burstBytes / 4)
         val factory = ReadyFactory(track)
-        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory)
+        val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory, keepAliveThreadEnabled = false)
         sink.configure(dtsHdFormat(), 0, null)
         assertTrue(sink.isIecActive)
         sink.play()
@@ -1647,7 +1688,7 @@ class IecPassthroughAudioSinkTest {
         val inner = RecordingSink()
         val track = ThrottledIecAudioTrack(192_000, 16, capacityBytes = packedBurstBytes() / 2)
         val factory = ReadyFactory(track)
-        val sink = IecPassthroughAudioSink(sink = inner, trackFactory = factory)
+        val sink = IecPassthroughAudioSink(sink = inner, trackFactory = factory, keepAliveThreadEnabled = false)
         sink.configure(dtsHdFormat(), 0, null)
         sink.play()
         assertTrue(sink.handleBuffer(ByteBuffer.allocate(64), 0L, 1))
@@ -1666,7 +1707,7 @@ class IecPassthroughAudioSinkTest {
         val inner = RecordingSink()
         val track = ThrottledIecAudioTrack(192_000, 16, capacityBytes = packedBurstBytes() / 2)
         val factory = ReadyFactory(track)
-        val sink = IecPassthroughAudioSink(sink = inner, trackFactory = factory)
+        val sink = IecPassthroughAudioSink(sink = inner, trackFactory = factory, keepAliveThreadEnabled = false)
         sink.configure(dtsHdFormat(), 0, null)
         sink.play()
         assertTrue(sink.handleBuffer(ByteBuffer.allocate(64), 0L, 1))

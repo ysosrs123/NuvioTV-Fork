@@ -112,6 +112,7 @@ class DtsHdCarrierTest {
         assertEquals(listOf(8), factory.opened)
         assertEquals(8192 * 4, factory.tracks[0].written)
         assertEquals(1L, sink.dtsCoreOnlyBurstCount)
+        assertEquals(1L, sink.dtsHdOverflowBurstCount)
         assertEquals(0L, sink.dtsDroppedBurstCount)
     }
 
@@ -291,7 +292,7 @@ class DtsHdCarrierTest {
         .build()
 
     private fun sink(factory: Tracks, format: Format): IecPassthroughAudioSink {
-        val sink = IecPassthroughAudioSink(sink = UnusedSink(), trackFactory = factory)
+        val sink = IecPassthroughAudioSink(sink = UnusedSink(), trackFactory = factory, keepAliveThreadEnabled = false)
         sink.configure(format, 0, null)
         sink.play()
         return sink

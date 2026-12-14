@@ -116,7 +116,7 @@ class IecDtsCoreTest {
     fun plainDts_staysOnAndroidsOutputWithSystemPassthroughOrTunnelling() {
         val factory = Tracks()
         assertFalse(sink(factory, RecordingSink(), dts(48_000), dtsHdIecEnabled = false).isIecActive)
-        val tunnelled = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory)
+        val tunnelled = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory, keepAliveThreadEnabled = false)
         tunnelled.enableTunnelingV21()
         tunnelled.configure(dts(48_000), 0, null)
         assertFalse(tunnelled.isIecActive)
@@ -169,6 +169,7 @@ class IecDtsCoreTest {
         assertTrue(sink.isIecActive)
         assertEquals(2048, factory.tracks.single().written)
         assertEquals(1L, sink.dtsCoreOnlyBurstCount)
+        assertEquals(0L, sink.dtsHdOverflowBurstCount)
         assertEquals(0, inner.buffers)
 
         val littleEndian = swapped(core) + byteArrayOf(0x58, 0x64, 0x25, 0x20) + ByteArray(64)
@@ -228,7 +229,7 @@ class IecDtsCoreTest {
         format: Format,
         dtsHdIecEnabled: Boolean = true
     ): IecPassthroughAudioSink {
-        val sink = IecPassthroughAudioSink(sink = inner, trackFactory = factory, dtsHdIecEnabled = dtsHdIecEnabled)
+        val sink = IecPassthroughAudioSink(sink = inner, trackFactory = factory, dtsHdIecEnabled = dtsHdIecEnabled, keepAliveThreadEnabled = false)
         sink.configure(format, 0, null)
         sink.play()
         return sink

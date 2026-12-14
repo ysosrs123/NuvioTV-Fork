@@ -10,11 +10,36 @@ import org.junit.Test
 
 class MpvPassthroughTest {
 
+    private fun nightSwitches(from: NightModeLevel, to: NightModeLevel, allowed: String = "ac3", gainDb: Int = 0) =
+        mpvNightChangeSwitchesOutput(allowed, isBluetooth = false, gainDb = gainDb, from = from, to = to, dialogueBoostDb = 0, playbackSpeed = 1f)
+
+    @Test
+    fun `night mode on or off flips mpv between bitstream and decoded sound`() {
+        assertEquals(true, nightSwitches(NightModeLevel.OFF, NightModeLevel.MEDIUM))
+        assertEquals(true, nightSwitches(NightModeLevel.LIGHT, NightModeLevel.OFF))
+    }
+
+    @Test
+    fun `night mode changes that keep decoded sound do not switch the output`() {
+        assertEquals(false, nightSwitches(NightModeLevel.LIGHT, NightModeLevel.STRONG))
+        assertEquals(false, nightSwitches(NightModeLevel.OFF, NightModeLevel.MEDIUM, allowed = ""))
+        assertEquals(false, nightSwitches(NightModeLevel.OFF, NightModeLevel.MEDIUM, gainDb = 3))
+    }
+
     private val everything = DirectSupport(ac3 = true, eac3 = true, trueHd = true, dts = true, dtsHd = true)
 
     @Test
-    fun `only the formats that fit mpv's 48 kHz carrier are sent as a bitstream`() {
-        assertEquals("ac3,dts", mpvAllowedSpdifCodecs(AudioPassthroughPolicy.ALLOW_ALL, everything, forceOptical = false))
+    fun `only AC-3 goes out as a bitstream on mpv`() {
+        assertEquals("ac3", mpvAllowedSpdifCodecs(AudioPassthroughPolicy.ALLOW_ALL, everything, forceOptical = false))
+    }
+
+    @Test
+    fun `DTS of every kind is decoded by mpv`() {
+        val dtsOnly = DirectSupport(ac3 = false, eac3 = false, trueHd = false, dts = true, dtsHd = true)
+        assertEquals("", mpvAllowedSpdifCodecs(AudioPassthroughPolicy.ALLOW_ALL, dtsOnly, forceOptical = false))
+        val dtsReceiver = setOf(AudioFormat.ENCODING_PCM_16BIT, AudioFormat.ENCODING_DTS, AudioFormat.ENCODING_DTS_HD)
+        assertEquals("", mpvAllowedSpdifCodecs(AudioPassthroughPolicy.ALLOW_ALL, everything, forceOptical = false, sinkEncodings = dtsReceiver))
+        assertEquals("ac3", mpvAllowedSpdifCodecs(AudioPassthroughPolicy.ALLOW_ALL, null, forceOptical = true))
     }
 
     @Test
@@ -36,20 +61,20 @@ class MpvPassthroughTest {
     }
 
     @Test
-    fun `a DTS-HD switch turned off still lets the DTS core through`() {
+    fun `turning off the high rate switches leaves AC-3 alone`() {
         val policy = AudioPassthroughPolicy(allowTrueHd = false, allowDtsHd = false)
-        assertEquals("ac3,dts", mpvAllowedSpdifCodecs(policy, everything, forceOptical = false))
+        assertEquals("ac3", mpvAllowedSpdifCodecs(policy, everything, forceOptical = false))
     }
 
     @Test
     fun `formats learned as refused on this output stay decoded`() {
         val policy = AudioPassthroughPolicy(learnedDeniedGroups = setOf(AudioPassthroughPolicy.Group.AC3))
-        assertEquals("dts", mpvAllowedSpdifCodecs(policy, everything, forceOptical = false))
+        assertEquals("", mpvAllowedSpdifCodecs(policy, everything, forceOptical = false))
     }
 
     @Test
-    fun `force optical adds only AC-3 and DTS when the device reports nothing`() {
-        assertEquals("ac3,dts", mpvAllowedSpdifCodecs(AudioPassthroughPolicy.ALLOW_ALL, null, forceOptical = true))
+    fun `force optical adds only AC-3 when the device reports nothing`() {
+        assertEquals("ac3", mpvAllowedSpdifCodecs(AudioPassthroughPolicy.ALLOW_ALL, null, forceOptical = true))
         assertEquals("", mpvAllowedSpdifCodecs(AudioPassthroughPolicy.ALLOW_ALL, null, forceOptical = false))
     }
 
@@ -70,19 +95,19 @@ class MpvPassthroughTest {
         val dolbyReceiver = setOf(AudioFormat.ENCODING_PCM_16BIT, AudioFormat.ENCODING_AC3, AudioFormat.ENCODING_E_AC3)
         assertEquals("ac3", mpvAllowedSpdifCodecs(AudioPassthroughPolicy.ALLOW_ALL, everything, forceOptical = false, sinkEncodings = dolbyReceiver))
         val soundbar = setOf(AudioFormat.ENCODING_PCM_16BIT, AudioFormat.ENCODING_AC3, AudioFormat.ENCODING_DTS, AudioFormat.ENCODING_DOLBY_TRUEHD)
-        assertEquals("ac3,dts", mpvAllowedSpdifCodecs(AudioPassthroughPolicy.ALLOW_ALL, everything, forceOptical = false, sinkEncodings = soundbar))
+        assertEquals("ac3", mpvAllowedSpdifCodecs(AudioPassthroughPolicy.ALLOW_ALL, everything, forceOptical = false, sinkEncodings = soundbar))
     }
 
     @Test
-    fun `a receiver that lists DTS-HD takes the DTS core`() {
+    fun `a receiver that lists only DTS-HD gets decoded sound`() {
         val dtsHdOnly = setOf(AudioFormat.ENCODING_PCM_16BIT, AudioFormat.ENCODING_DTS_HD)
-        assertEquals("dts", mpvAllowedSpdifCodecs(AudioPassthroughPolicy.ALLOW_ALL, everything, forceOptical = false, sinkEncodings = dtsHdOnly))
+        assertEquals("", mpvAllowedSpdifCodecs(AudioPassthroughPolicy.ALLOW_ALL, everything, forceOptical = false, sinkEncodings = dtsHdOnly))
     }
 
     @Test
     fun `no HDMI report keeps the device answer, force optical ignores the report`() {
-        assertEquals("ac3,dts", mpvAllowedSpdifCodecs(AudioPassthroughPolicy.ALLOW_ALL, everything, forceOptical = false, sinkEncodings = null))
-        assertEquals("ac3,dts", mpvAllowedSpdifCodecs(AudioPassthroughPolicy.ALLOW_ALL, null, forceOptical = true, sinkEncodings = setOf(AudioFormat.ENCODING_PCM_16BIT)))
+        assertEquals("ac3", mpvAllowedSpdifCodecs(AudioPassthroughPolicy.ALLOW_ALL, everything, forceOptical = false, sinkEncodings = null))
+        assertEquals("ac3", mpvAllowedSpdifCodecs(AudioPassthroughPolicy.ALLOW_ALL, null, forceOptical = true, sinkEncodings = setOf(AudioFormat.ENCODING_PCM_16BIT)))
     }
 
     @Test
@@ -97,8 +122,8 @@ class MpvPassthroughTest {
 
     @Test
     fun `a stream marked for decoded sound gets no bitstream`() {
-        assertEquals("", mpvCodecsToApply("https://a/film.mkv", setOf("https://a/film.mkv")) { "ac3,dts" })
-        assertEquals("ac3,dts", mpvCodecsToApply("https://a/other.mkv", setOf("https://a/film.mkv")) { "ac3,dts" })
+        assertEquals("", mpvCodecsToApply("https://a/film.mkv", setOf("https://a/film.mkv")) { "ac3" })
+        assertEquals("ac3", mpvCodecsToApply("https://a/other.mkv", setOf("https://a/film.mkv")) { "ac3" })
     }
 
     @Test
@@ -113,12 +138,12 @@ class MpvPassthroughTest {
 
     @Test
     fun `plain playback keeps the allowed codecs`() {
-        assertEquals("ac3,dts", now(allowed = "ac3,dts"))
+        assertEquals("ac3", now(allowed = "ac3"))
     }
 
     @Test
     fun `bluetooth never gets a bitstream`() {
-        assertEquals("", now(allowed = "ac3,dts", isBluetooth = true))
+        assertEquals("", now(allowed = "ac3", isBluetooth = true))
     }
 
     @Test

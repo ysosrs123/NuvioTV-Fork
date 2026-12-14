@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.screens.player
 
+import androidx.media3.common.C
+import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
 import com.nuvio.tv.ui.screens.player.iec.HbrPayload
 
@@ -41,21 +43,30 @@ internal fun resolveAudioRoutingSnapshot(
     sinkMime: String?,
     sinkChannelCount: Int,
     isTunnelled: Boolean = false,
-    iecPayload: HbrPayload? = null
+    iecPayload: HbrPayload? = null,
+    dtsHdCarrierChannels: Int? = null,
+    dtsCoreOnlyBursts: Long = 0L,
+    sinkPcmEncoding: Int = Format.NO_VALUE
 ): AudioRoutingSnapshot? {
     if (sourceMime == null) return null
     val isSourceSurroundOrHbr = isSurroundOrHbrMime(sourceMime, sourceChannelCount)
 
     val snapshot = when {
         isIecActive -> {
+            val way = when (iecPayload) {
+                HbrPayload.IEC_BURST -> "passthrough · IEC"
+                HbrPayload.MAT -> "passthrough · MAT"
+                null -> "passthrough (IEC)"
+            }
+            val coreOnly = dtsCoreOnlyBursts > 0L
             AudioRoutingSnapshot(
                 mode = AudioRoutingMode.PASSTHROUGH_IEC,
-                outputFormat = when (iecPayload) {
-                    HbrPayload.IEC_BURST -> "passthrough · IEC"
-                    HbrPayload.MAT -> "passthrough · MAT"
-                    null -> "passthrough (IEC)"
-                },
-                isFallback = false
+                outputFormat = listOfNotNull(
+                    way,
+                    dtsHdCarrierChannels?.let { "${it}ch carrier" },
+                    "core only ×$dtsCoreOnlyBursts".takeIf { coreOnly }
+                ).joinToString(" · "),
+                isFallback = coreOnly
             )
         }
         isTranscodingAc3 -> {
@@ -97,8 +108,26 @@ internal fun resolveAudioRoutingSnapshot(
         }
         else -> null
     }
-    if (!isTunnelled || snapshot == null || snapshot.mode == AudioRoutingMode.PASSTHROUGH_IEC) return snapshot
-    return snapshot.copy(outputFormat = withTunnelNote(snapshot.outputFormat))
+    if (snapshot == null || snapshot.mode == AudioRoutingMode.PASSTHROUGH_IEC) return snapshot
+    val label = if (isTunnelled) withTunnelNote(snapshot.outputFormat) else snapshot.outputFormat
+    val depth = pcmDepthLabel(sinkPcmEncoding).takeIf { snapshot.mode == AudioRoutingMode.PCM }
+    return snapshot.copy(outputFormat = listOfNotNull(label, depth).joinToString(" · "))
+}
+
+internal fun pcmDepthLabel(pcmEncoding: Int): String? = when (pcmEncoding) {
+    C.ENCODING_PCM_16BIT -> "16-bit"
+    C.ENCODING_PCM_24BIT, C.ENCODING_PCM_24BIT_BIG_ENDIAN -> "24-bit"
+    C.ENCODING_PCM_32BIT, C.ENCODING_PCM_32BIT_BIG_ENDIAN -> "32-bit"
+    C.ENCODING_PCM_FLOAT -> "float"
+    else -> null
+}
+
+/** The track's rate, or "96→48 kHz" when the PCM handed to the output runs at another rate. */
+internal fun audioRateLabel(sourceRate: Int, pcmOutputRate: Int?): String? {
+    fun kHz(rate: Int) = String.format(java.util.Locale.US, "%.3f", rate / 1000.0).trimEnd('0').trimEnd('.')
+    if (sourceRate <= 0) return pcmOutputRate?.takeIf { it > 0 }?.let { "${kHz(it)} kHz" }
+    if (pcmOutputRate == null || pcmOutputRate <= 0 || pcmOutputRate == sourceRate) return "${kHz(sourceRate)} kHz"
+    return "${kHz(sourceRate)}→${kHz(pcmOutputRate)} kHz"
 }
 
 internal fun withTunnelNote(label: String): String =
@@ -125,6 +154,9 @@ internal fun PlayerRuntimeController.getAudioRoutingSnapshot(isTunnelled: Boolea
         sinkMime = sinkFormat?.sampleMimeType,
         sinkChannelCount = sinkFormat?.channelCount ?: -1,
         isTunnelled = isTunnelled,
-        iecPayload = sink?.iecHbrPayload()
+        iecPayload = sink?.iecHbrPayload(),
+        dtsHdCarrierChannels = sink?.dtsHdCarrierChannels(),
+        dtsCoreOnlyBursts = sink?.dtsHdOverflowBurstCount() ?: 0L,
+        sinkPcmEncoding = sinkFormat?.takeIf { it.sampleMimeType == MimeTypes.AUDIO_RAW }?.pcmEncoding ?: Format.NO_VALUE
     )
 }

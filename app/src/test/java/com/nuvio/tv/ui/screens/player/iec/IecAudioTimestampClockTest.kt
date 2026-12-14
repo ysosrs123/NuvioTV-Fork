@@ -668,7 +668,8 @@ class IecAudioTimestampClockTest {
         val track = ScriptedIecAudioTrack()
         val sink = IecPassthroughAudioSink(
             sink = SilentSink(),
-            trackFactory = ReadyFactory(track)
+            trackFactory = ReadyFactory(track),
+            keepAliveThreadEnabled = false
         )
         sink.configure(trueHdFormat(), 0, null)
         sink.play()
@@ -685,7 +686,8 @@ class IecAudioTimestampClockTest {
         track.held = true
         val sink = IecPassthroughAudioSink(
             sink = SilentSink(),
-            trackFactory = ReadyFactory(track)
+            trackFactory = ReadyFactory(track),
+            keepAliveThreadEnabled = false
         )
         sink.configure(trueHdFormat(), 0, null)
         sink.play()

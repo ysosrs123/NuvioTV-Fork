@@ -36,7 +36,8 @@ class IecReplayFallbackTest {
         val sink = IecPassthroughAudioSink(
             sink = inner,
             trackFactory = OneTrackFactory(FailingTrack()),
-            onIecFailed = { failures++ }
+            onIecFailed = { failures++ },
+            keepAliveThreadEnabled = false
         )
         sink.configure(trueHdFormat(), 0, null)
         assertTrue(sink.isIecActive)
@@ -65,7 +66,8 @@ class IecReplayFallbackTest {
         val sink = IecPassthroughAudioSink(
             sink = inner,
             trackFactory = OneTrackFactory(StalledTrack(), iecReady = true),
-            nanoTime = { clock[0] }
+            nanoTime = { clock[0] },
+            keepAliveThreadEnabled = false
         )
         sink.configure(dtsHdFormat(), 0, null)
         assertTrue(sink.isIecActive)
@@ -96,7 +98,7 @@ class IecReplayFallbackTest {
     fun flush_whileAReplayIsPending_dropsItAndTakesNewBuffers() {
         var open = false
         val inner = StrictSink(room = { if (open) Int.MAX_VALUE else 3 })
-        val sink = IecPassthroughAudioSink(sink = inner, trackFactory = OneTrackFactory(FailingTrack()))
+        val sink = IecPassthroughAudioSink(sink = inner, trackFactory = OneTrackFactory(FailingTrack()), keepAliveThreadEnabled = false)
         sink.configure(trueHdFormat(), 0, null)
         sink.play()
         for (i in 0 until 80) {
@@ -120,7 +122,7 @@ class IecReplayFallbackTest {
     fun endOfStream_waitsForThePendingReplay() {
         var open = false
         val inner = StrictSink(room = { if (open) Int.MAX_VALUE else 0 })
-        val sink = IecPassthroughAudioSink(sink = inner, trackFactory = OneTrackFactory(FailingTrack()))
+        val sink = IecPassthroughAudioSink(sink = inner, trackFactory = OneTrackFactory(FailingTrack()), keepAliveThreadEnabled = false)
         sink.configure(trueHdFormat(), 0, null)
         sink.play()
         val sent = ByteArrayOutputStream()
@@ -148,7 +150,7 @@ class IecReplayFallbackTest {
     @Test
     fun configure_whileAReplayIsPending_flushesTheWrappedSinkFirst() {
         val inner = StrictSink(room = { 0 })
-        val sink = IecPassthroughAudioSink(sink = inner, trackFactory = OneTrackFactory(FailingTrack()))
+        val sink = IecPassthroughAudioSink(sink = inner, trackFactory = OneTrackFactory(FailingTrack()), keepAliveThreadEnabled = false)
         pendingReplayAfterIecFailure(sink)
         val flushesBefore = inner.flushes
 
@@ -165,12 +167,12 @@ class IecReplayFallbackTest {
     @Test
     fun resetAndRelease_whileAReplayIsPending_dropIt() {
         val inner = StrictSink(room = { 0 })
-        val sink = IecPassthroughAudioSink(sink = inner, trackFactory = OneTrackFactory(FailingTrack()))
+        val sink = IecPassthroughAudioSink(sink = inner, trackFactory = OneTrackFactory(FailingTrack()), keepAliveThreadEnabled = false)
         pendingReplayAfterIecFailure(sink)
         sink.reset()
         assertFalse(sink.hasPendingData())
 
-        val other = IecPassthroughAudioSink(sink = StrictSink(room = { 0 }), trackFactory = OneTrackFactory(FailingTrack()))
+        val other = IecPassthroughAudioSink(sink = StrictSink(room = { 0 }), trackFactory = OneTrackFactory(FailingTrack()), keepAliveThreadEnabled = false)
         pendingReplayAfterIecFailure(other)
         other.release()
         assertFalse(other.hasPendingData())
@@ -179,7 +181,7 @@ class IecReplayFallbackTest {
     @Test
     fun endOfStream_wrappedSinkInitFailure_isRaisedAsAWriteException() {
         val inner = StrictSink(room = { 0 })
-        val sink = IecPassthroughAudioSink(sink = inner, trackFactory = OneTrackFactory(FailingTrack()))
+        val sink = IecPassthroughAudioSink(sink = inner, trackFactory = OneTrackFactory(FailingTrack()), keepAliveThreadEnabled = false)
         pendingReplayAfterIecFailure(sink)
         inner.failInit = true
 
@@ -196,7 +198,7 @@ class IecReplayFallbackTest {
 
     @Test
     fun iecInvolved_followsTheCurrentFormat_andSurvivesReset() {
-        val sink = IecPassthroughAudioSink(sink = StrictSink(), trackFactory = OneTrackFactory(FailingTrack()))
+        val sink = IecPassthroughAudioSink(sink = StrictSink(), trackFactory = OneTrackFactory(FailingTrack()), keepAliveThreadEnabled = false)
         assertFalse(sink.iecInvolved)
         sink.configure(trueHdFormat(), 0, null)
         assertTrue(sink.iecInvolved)
@@ -206,14 +208,14 @@ class IecReplayFallbackTest {
         sink.configure(eac3Format(), 0, null)
         assertFalse("an E-AC-3 track after a TrueHD one is not IEC's", sink.iecInvolved)
 
-        val pcm = IecPassthroughAudioSink(sink = StrictSink(), trackFactory = OneTrackFactory(FailingTrack()))
+        val pcm = IecPassthroughAudioSink(sink = StrictSink(), trackFactory = OneTrackFactory(FailingTrack()), keepAliveThreadEnabled = false)
         pcm.configure(pcmFormat(), 0, null)
         assertFalse(pcm.iecInvolved)
     }
 
     @Test
     fun iecInvolved_staysTrueAfterTheOwnTrackFailed() {
-        val sink = IecPassthroughAudioSink(sink = StrictSink(room = { 0 }), trackFactory = OneTrackFactory(FailingTrack()))
+        val sink = IecPassthroughAudioSink(sink = StrictSink(room = { 0 }), trackFactory = OneTrackFactory(FailingTrack()), keepAliveThreadEnabled = false)
         pendingReplayAfterIecFailure(sink)
         assertFalse(sink.isIecActive)
         assertTrue(sink.iecInvolved)
@@ -225,7 +227,8 @@ class IecReplayFallbackTest {
         val sink = IecPassthroughAudioSink(
             sink = StrictSink(),
             trackFactory = factory,
-            hbrIecEnabled = false
+            hbrIecEnabled = false,
+            keepAliveThreadEnabled = false
         )
         assertFalse(sink.claimsHbr(trueHdFormat()))
         sink.configure(trueHdFormat(), 0, null)

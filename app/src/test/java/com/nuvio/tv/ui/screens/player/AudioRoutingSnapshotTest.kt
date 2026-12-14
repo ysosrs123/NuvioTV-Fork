@@ -178,4 +178,82 @@ class AudioRoutingSnapshotTest {
         assertEquals("passthrough · IEC", label(com.nuvio.tv.ui.screens.player.iec.HbrPayload.IEC_BURST))
         assertEquals("passthrough · MAT", label(com.nuvio.tv.ui.screens.player.iec.HbrPayload.MAT))
     }
+
+    private fun dtsHdOnIec(carrier: Int?, coreOnly: Long = 0L) = resolveAudioRoutingSnapshot(
+        sourceMime = MimeTypes.AUDIO_DTS_HD,
+        sourceChannelCount = 8,
+        isIecActive = true,
+        isTranscodingAc3 = false,
+        isAudioPathActive = false,
+        sinkMime = MimeTypes.AUDIO_DTS_HD,
+        sinkChannelCount = 8,
+        iecPayload = com.nuvio.tv.ui.screens.player.iec.HbrPayload.IEC_BURST,
+        dtsHdCarrierChannels = carrier,
+        dtsCoreOnlyBursts = coreOnly
+    )!!
+
+    @Test
+    fun dtsHdOnIec_namesTheCarrierInUse() {
+        assertEquals("passthrough · IEC · 8ch carrier", dtsHdOnIec(8).outputFormat)
+        assertEquals("passthrough · IEC · 2ch carrier", dtsHdOnIec(2).outputFormat)
+        assertEquals("passthrough · IEC", dtsHdOnIec(null).outputFormat)
+        assertFalse(dtsHdOnIec(8).isFallback)
+    }
+
+    @Test
+    fun dtsHdFramesSentAsCoreOnly_areCountedAndFlagged() {
+        val routing = dtsHdOnIec(8, coreOnly = 12L)
+        assertEquals("passthrough · IEC · 8ch carrier · core only ×12", routing.outputFormat)
+        assertEquals(AudioRoutingMode.PASSTHROUGH_IEC, routing.mode)
+        assertTrue(routing.isFallback)
+    }
+
+    private fun pcm(encoding: Int, channels: Int = 6, tunnelled: Boolean = false) = resolveAudioRoutingSnapshot(
+        sourceMime = MimeTypes.AUDIO_FLAC,
+        sourceChannelCount = 6,
+        isIecActive = false,
+        isTranscodingAc3 = false,
+        isAudioPathActive = false,
+        sinkMime = MimeTypes.AUDIO_RAW,
+        sinkChannelCount = channels,
+        isTunnelled = tunnelled,
+        sinkPcmEncoding = encoding
+    )?.outputFormat
+
+    @Test
+    fun pcm_namesTheSampleDepthHandedToTheOutput() {
+        assertEquals("PCM 5.1 · 16-bit", pcm(androidx.media3.common.C.ENCODING_PCM_16BIT))
+        assertEquals("PCM 5.1 · 24-bit", pcm(androidx.media3.common.C.ENCODING_PCM_24BIT))
+        assertEquals("PCM 5.1 · float", pcm(androidx.media3.common.C.ENCODING_PCM_FLOAT))
+        assertEquals("PCM 5.1", pcm(androidx.media3.common.Format.NO_VALUE))
+        assertEquals("PCM 2.0 (fallback) · 16-bit", pcm(androidx.media3.common.C.ENCODING_PCM_16BIT, channels = 2))
+        assertEquals("PCM 5.1 (tunnelled) · 16-bit", pcm(androidx.media3.common.C.ENCODING_PCM_16BIT, tunnelled = true))
+    }
+
+    @Test
+    fun depthIsNeverShownForABitstream() {
+        val label = resolveAudioRoutingSnapshot(
+            sourceMime = MimeTypes.AUDIO_AC3,
+            sourceChannelCount = 6,
+            isIecActive = false,
+            isTranscodingAc3 = false,
+            isAudioPathActive = false,
+            sinkMime = MimeTypes.AUDIO_AC3,
+            sinkChannelCount = 6,
+            sinkPcmEncoding = androidx.media3.common.C.ENCODING_PCM_16BIT
+        )?.outputFormat
+        assertEquals("passthrough (direct)", label)
+    }
+
+    @Test
+    fun rate_showsTheOutputRateOnlyWhenItDiffers() {
+        assertEquals("48 kHz", audioRateLabel(48_000, null))
+        assertEquals("48 kHz", audioRateLabel(48_000, 48_000))
+        assertEquals("96→48 kHz", audioRateLabel(96_000, 48_000))
+        assertEquals("44.1 kHz", audioRateLabel(44_100, 44_100))
+        assertEquals("44.1→48 kHz", audioRateLabel(44_100, 48_000))
+        assertEquals("22.05 kHz", audioRateLabel(22_050, null))
+        assertEquals("48 kHz", audioRateLabel(-1, 48_000))
+        assertNull(audioRateLabel(-1, null))
+    }
 }

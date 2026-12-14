@@ -9,20 +9,19 @@ import com.nuvio.tv.data.local.NightModeLevel
 import com.nuvio.tv.data.local.PlayerSettings
 
 /**
- * mpv hands every bitstream to Android in a 48 kHz carrier, so only AC-3 and the DTS core fit. E-AC-3, DTS-HD and
- * TrueHD need 192 kHz and are refused by the output; mpv decodes those to multichannel PCM instead. A DTS-HD track
- * with only "dts" allowed sends its DTS core.
+ * mpv hands every bitstream to Android in a 48 kHz carrier, so only AC-3 fits. E-AC-3, DTS-HD and TrueHD need
+ * 192 kHz and are refused by the output. DTS of every kind is decoded too, since mpv's DTS bitstream may never open
+ * an output and holds the start. mpv decodes all of these to multichannel PCM.
  */
 internal enum class MpvSpdifCodec(val mpvName: String, val mimeType: String, val sinkEncodings: Set<Int>) {
-    AC3("ac3", MimeTypes.AUDIO_AC3, setOf(AudioFormat.ENCODING_AC3)),
-    DTS("dts", MimeTypes.AUDIO_DTS, setOf(AudioFormat.ENCODING_DTS, AudioFormat.ENCODING_DTS_HD))
+    AC3("ac3", MimeTypes.AUDIO_AC3, setOf(AudioFormat.ENCODING_AC3))
 }
 
 /**
  * The codecs mpv may send as a bitstream on this output: the ones the device plays directly, the TV or receiver
  * lists in its HDMI report ([sinkEncodings], null when the box gives none) and Arc's passthrough settings allow.
  * The box may decode AC-3 itself for a TV that takes only PCM, but mpv's bitstream goes to the TV as it is.
- * Force optical adds AC-3 and DTS, as it does on the ExoPlayer path.
+ * Force optical adds AC-3.
  */
 internal fun mpvAllowedSpdifCodecs(
     policy: AudioPassthroughPolicy,
@@ -50,6 +49,18 @@ internal fun mpvSpdifCodecsNow(
     playbackSpeed != 1f -> ""
     else -> allowed
 }
+
+/** True when moving night mode from [from] to [to] would switch mpv between bitstream and decoded sound. */
+internal fun mpvNightChangeSwitchesOutput(
+    allowed: String,
+    isBluetooth: Boolean,
+    gainDb: Int,
+    from: NightModeLevel,
+    to: NightModeLevel,
+    dialogueBoostDb: Int,
+    playbackSpeed: Float
+): Boolean = mpvSpdifCodecsNow(allowed, isBluetooth, gainDb, from, dialogueBoostDb, playbackSpeed) !=
+    mpvSpdifCodecsNow(allowed, isBluetooth, gainDb, to, dialogueBoostDb, playbackSpeed)
 
 /**
  * mpv's deinterlacer for software decoding only; hardware decoders hand over finished frames. Null while no video
@@ -117,7 +128,6 @@ private fun DirectSupport?.supports(codec: MpvSpdifCodec): Boolean {
     val d = this ?: return false
     return when (codec) {
         MpvSpdifCodec.AC3 -> d.ac3
-        MpvSpdifCodec.DTS -> d.dts
     }
 }
 

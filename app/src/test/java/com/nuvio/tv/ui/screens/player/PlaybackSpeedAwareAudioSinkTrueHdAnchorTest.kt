@@ -85,7 +85,8 @@ class PlaybackSpeedAwareAudioSinkTrueHdAnchorTest {
         val iecSink = IecPassthroughAudioSink(
             sink = inner,
             trackFactory = IecAudioTrackFactory { _, _, _, _ -> ScriptedIecTrack() },
-            onDiagnosticEvent = { events.add(it) }
+            onDiagnosticEvent = { events.add(it) },
+            keepAliveThreadEnabled = false
         )
         val sink = PlaybackSpeedAwareAudioSink(sink = iecSink, onDiagnosticEvent = { events.add(it) })
         sink.configure(trueHdFormat(), 0, null)
@@ -128,7 +129,8 @@ class PlaybackSpeedAwareAudioSinkTrueHdAnchorTest {
         val iecSink = IecPassthroughAudioSink(
             sink = inner,
             trackFactory = IecAudioTrackFactory { _, _, _, _ -> track },
-            onDiagnosticEvent = { events.add(it) }
+            onDiagnosticEvent = { events.add(it) },
+            keepAliveThreadEnabled = false
         )
         val sink = PlaybackSpeedAwareAudioSink(sink = iecSink, onDiagnosticEvent = { events.add(it) })
         sink.configure(trueHdFormat(), 0, null)
