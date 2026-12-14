@@ -1,5 +1,8 @@
 package com.nuvio.tv.ui.screens.search
 
+import androidx.compose.foundation.BorderStroke
+import com.nuvio.tv.ui.v2.components.arcControlFocusContent
+import com.nuvio.tv.ui.v2.components.arcControlSurface
 import com.nuvio.tv.ui.v2.components.sidebarPageContent
 
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
@@ -95,7 +98,9 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import com.nuvio.tv.ui.util.RtlKeyUtils
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.TextStyle
@@ -124,6 +129,7 @@ import android.view.inputmethod.CompletionInfo
 import android.view.inputmethod.InputMethodManager
 import androidx.compose.ui.platform.LocalView
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import androidx.compose.ui.res.stringResource
@@ -170,6 +176,8 @@ fun SearchScreen(
     val artworkAccent = com.nuvio.tv.ui.v2.appearance.LocalArtworkAccent.current
     var focusedResultsRow by remember { mutableStateOf<String?>(null) }
     val uiState by viewModel.uiState.collectAsState()
+    var resultPicked by remember(uiState.query, uiState.submittedQuery) { mutableStateOf(false) }
+    if (resultPicked) com.nuvio.tv.ui.v2.appearance.HoldArtworkAccent()
     val watchedMovieIds by viewModel.watchedMovieIds.collectAsState()
     val watchedSeriesIds by viewModel.watchedSeriesIds.collectAsState()
     val context = LocalContext.current
@@ -547,8 +555,38 @@ fun SearchScreen(
     LaunchedEffect(Unit) {
         if (viewModel.hasSavedSearchFocus) return@LaunchedEffect
         if (pendingDiscoverRestoreOnResume || restoreDiscoverFocus) return@LaunchedEffect
+        if (SearchLaunchQuery.pending.value != null) return@LaunchedEffect
         repeat(2) { withFrameNanos { } }
         runCatching { initialFocusRequester.requestFocus() }
+    }
+
+    // A search opened from a link lands on the results like a typed one; the field stays
+    // read-only meanwhile so no keyboard opens over them.
+    // The latch is lifted once focus leaves the input row, so Back from the results still steps
+    // back to the field.
+    var linkLatch by remember { mutableStateOf(false) }
+    var linkLatchFocused by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        SearchLaunchQuery.pending.filterNotNull().collect {
+            val query = SearchLaunchQuery.take() ?: return@collect
+            viewModel.onEvent(SearchEvent.QueryChanged(query))
+            submitCurrentQuery(query)
+            backToFieldLatched = true
+            linkLatch = true
+            linkLatchFocused = false
+            repeat(2) { withFrameNanos { } }
+            runCatching { initialFocusRequester.requestFocus() }
+            keyboardController?.hide()
+        }
+    }
+    LaunchedEffect(inputRowHasFocus, linkLatch) {
+        if (!linkLatch) return@LaunchedEffect
+        if (inputRowHasFocus) {
+            linkLatchFocused = true
+        } else if (linkLatchFocused) {
+            backToFieldLatched = false
+            linkLatch = false
+        }
     }
 
     // Restore the Discover button after returning.
@@ -625,7 +663,7 @@ fun SearchScreen(
             .background(NuvioTheme.colors.Background),
         contentAlignment = Alignment.TopCenter
     ) {
-        if (isV2) V2Atmosphere(background = LocalV2Appearance.current!!.settingsBackground)
+        if (isV2) V2Atmosphere(background = LocalV2Appearance.current!!.settingsBackground, titlePage = isDiscoverMode)
         val listState = rememberLazyListState()
 
         // The row focus lands on may sit below rows that are still loading, out of view and not
@@ -915,7 +953,10 @@ fun SearchScreen(
                                     else if (focusedResultsRow == catalogKey) focusedResultsRow = null
                                 }.focusGroup() else Modifier,
                                 onItemFocus = { item ->
-                                    if (isV2) artworkAccent?.select("${item.apiType}:${item.id}", item.poster)
+                                    if (isV2) {
+                                        resultPicked = true
+                                        artworkAccent?.select("${item.apiType}:${item.id}", item.poster)
+                                    }
                                 },
                                 posterCardStyle = posterCardStyle,
                                 showSeeAll = hasEnoughForSeeAll,
@@ -1322,20 +1363,12 @@ private fun SearchInputField(
                     .onFocusChanged { isDiscoverButtonFocused = it.isFocused }
                     .nuvioControlSurface(RoundedCornerShape(NuvioTheme.radii.md))
                     .size(NuvioTheme.spacing.huge)
-                    .border(
-                        width = if (isDiscoverButtonFocused) NuvioTheme.spacing.xxs else NuvioTheme.spacing.hairline,
-                        color = if (isV2) Color.Transparent else if (isDiscoverButtonFocused) NuvioTheme.colors.FocusRing else NuvioTheme.colors.Border,
-                        shape = RoundedCornerShape(NuvioTheme.radii.md)
-                    )
-                    .background(
-                        color = if (isV2) Color.Transparent else NuvioTheme.colors.BackgroundCard,
-                        shape = RoundedCornerShape(NuvioTheme.radii.md)
-                    )
+                    .searchButtonSurface(isDiscoverButtonFocused, isV2)
             ) {
                 Icon(
                     imageVector = Icons.Default.Explore,
                     contentDescription = stringResource(R.string.cd_open_discover),
-                    tint = NuvioTheme.colors.TextPrimary
+                    tint = searchButtonContent(isDiscoverButtonFocused, isV2)
                 )
             }
 
@@ -1419,20 +1452,20 @@ private fun SearchInputField(
                         }
                         .nuvioControlSurface(RoundedCornerShape(NuvioTheme.radii.md))
                         .size(NuvioTheme.spacing.huge)
-                        .border(
-                            width = if (isVoiceButtonFocused || isVoiceListening) NuvioTheme.spacing.xxs else NuvioTheme.spacing.hairline,
-                            color = if (isVoiceListening) themeAccent else if (isV2) Color.Transparent else if (isVoiceButtonFocused) NuvioTheme.colors.FocusRing else NuvioTheme.colors.Border,
-                            shape = RoundedCornerShape(NuvioTheme.radii.md)
-                        )
-                        .background(
-                            color = if (isVoiceListening) themeAccent.copy(alpha = 0.15f) else if (isV2) Color.Transparent else NuvioTheme.colors.BackgroundCard,
-                            shape = RoundedCornerShape(NuvioTheme.radii.md)
+                        .then(
+                            if (isVoiceListening) {
+                                Modifier
+                                    .border(NuvioTheme.spacing.xxs, themeAccent, RoundedCornerShape(NuvioTheme.radii.md))
+                                    .background(themeAccent.copy(alpha = 0.15f), RoundedCornerShape(NuvioTheme.radii.md))
+                            } else {
+                                Modifier.searchButtonSurface(isVoiceButtonFocused, isV2)
+                            }
                         )
                 ) {
                     Icon(
                         imageVector = Icons.Default.Mic,
                         contentDescription = stringResource(R.string.cd_voice_search),
-                        tint = if (isVoiceListening) themeAccent else NuvioTheme.colors.TextPrimary
+                        tint = if (isVoiceListening) themeAccent else searchButtonContent(isVoiceButtonFocused, isV2)
                     )
                 }
             }
@@ -1440,9 +1473,25 @@ private fun SearchInputField(
             Spacer(modifier = Modifier.width(NuvioTheme.spacing.md))
         }
 
+        // Hold the TextFieldValue here instead of using the String overload. That overload starts
+        // its selection at 0 whenever the field is recreated, which happens each time this
+        // LazyColumn item scrolls out and back in, so the cursor landed before the query.
+        var fieldValue by remember {
+            mutableStateOf(TextFieldValue(text = query, selection = TextRange(query.length)))
+        }
+        val shownQuery = remember { arrayOf(query) }
+        if (shownQuery[0] != query) {
+            fieldValue = resyncSearchField(fieldValue, query)
+            shownQuery[0] = query
+        }
+
         OutlinedTextField(
-            value = query,
-            onValueChange = onQueryChanged,
+            value = fieldValue,
+            onValueChange = { newValue ->
+                val edited = searchFieldEdit(fieldValue, newValue)
+                fieldValue = newValue
+                edited?.let(onQueryChanged)
+            },
             readOnly = readOnly,
             modifier = Modifier
                 .weight(1f)
@@ -1560,22 +1609,42 @@ private fun SearchInputField(
                     .onFocusChanged { isClearButtonFocused = it.isFocused }
                     .nuvioControlSurface(RoundedCornerShape(NuvioTheme.radii.md))
                     .size(NuvioTheme.spacing.huge)
-                    .border(
-                        width = if (isClearButtonFocused) NuvioTheme.spacing.xxs else NuvioTheme.spacing.hairline,
-                        color = if (isV2) Color.Transparent else if (isClearButtonFocused) NuvioTheme.colors.FocusRing else NuvioTheme.colors.Border,
-                        shape = RoundedCornerShape(NuvioTheme.radii.md)
-                    )
-                    .background(
-                        color = if (isV2) Color.Transparent else NuvioTheme.colors.BackgroundCard,
-                        shape = RoundedCornerShape(NuvioTheme.radii.md)
-                    )
+                    .searchButtonSurface(isClearButtonFocused, isV2)
             ) {
                 Icon(
                     imageVector = Icons.Default.Close,
                     contentDescription = stringResource(R.string.cd_clear_search),
-                    tint = NuvioTheme.colors.TextPrimary
+                    tint = searchButtonContent(isClearButtonFocused, isV2)
                 )
             }
         }
     }
 }
+
+/**
+ * The field after the query changed. A query that catches up with what was typed keeps the field as it is; a change
+ * from elsewhere (voice, a recent search, clear) replaces the text with the cursor at the end.
+ */
+/**
+ * The text to send for an edit, or null when only the cursor or selection moved. It compares with the field as it is
+ * now, not the query the screen last drew, so typing and deleting within one frame both reach the search.
+ */
+internal fun searchFieldEdit(current: TextFieldValue, edited: TextFieldValue): String? =
+    edited.text.takeIf { it != current.text }
+
+internal fun resyncSearchField(field: TextFieldValue, query: String): TextFieldValue =
+    if (field.text == query) field else TextFieldValue(text = query, selection = TextRange(query.length))
+
+@Composable
+private fun Modifier.searchButtonSurface(focused: Boolean, isV2: Boolean): Modifier =
+    if (isV2) this
+    else arcControlSurface(
+        focused,
+        RoundedCornerShape(NuvioTheme.radii.md),
+        NuvioTheme.colors.BackgroundCard,
+        BorderStroke(NuvioTheme.spacing.hairline, NuvioTheme.colors.Border)
+    )
+
+@Composable
+private fun searchButtonContent(focused: Boolean, isV2: Boolean): Color =
+    if (focused && !isV2) arcControlFocusContent(NuvioTheme.colors.TextPrimary) else NuvioTheme.colors.TextPrimary

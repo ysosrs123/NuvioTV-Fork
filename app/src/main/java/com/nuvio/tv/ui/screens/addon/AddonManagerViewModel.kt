@@ -1034,7 +1034,7 @@ class AddonManagerViewModel @Inject constructor(
     }
 
     private fun UsenetSourceConfiguration.toBuiltInUsenetRow(): BuiltInUsenetRow? =
-        if (configured) BuiltInUsenetRow(enabled, addonsAbove, firstUseAccepted) else null
+        if (configured) BuiltInUsenetRow(enabled, addonsAbove, firstUseAccepted, customAddonName) else null
 
     override fun onCleared() {
         super.onCleared()

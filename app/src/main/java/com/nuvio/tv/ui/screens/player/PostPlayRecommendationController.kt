@@ -178,7 +178,7 @@ internal class PostPlayRecommendationController(
     private var detailRevision = 0L
     private var selectedCandidateIndex = 0
     private var recommendationLoadAttempted = false
-    private val postPlayTrailerPlaybackEnabled = AppFeaturePolicy.inAppTrailerPlaybackEnabled
+    private val postPlayTrailerPlaybackEnabled = AppFeaturePolicy.youTubeTrailerPlaybackEnabled
     private var autoPlayTrailerEnabled = postPlayTrailerPlaybackEnabled
     private var lastSnapshot: PlaybackSnapshot? = null
     private var lastPlaybackIdentity: PlaybackIdentity? = null

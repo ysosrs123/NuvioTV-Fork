@@ -128,6 +128,7 @@ internal fun isRetryablePlaybackError(error: PlaybackException): Boolean {
         // --- Decoder errors (often transient after pause/resume on some hardware) ---
         PlaybackException.ERROR_CODE_DECODER_INIT_FAILED,
         PlaybackException.ERROR_CODE_DECODING_FAILED,
+        PlaybackException.ERROR_CODE_DECODING_RESOURCES_RECLAIMED,
         PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES,
         PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED -> true
 
@@ -270,6 +271,27 @@ internal fun tunnelledCodecRuntimeFailure(
 internal fun isStuckBufferingWatchdog(errorCode: Int, combinedMessage: String): Boolean {
     if (errorCode != PlaybackException.ERROR_CODE_FAILED_RUNTIME_CHECK) return false
     return combinedMessage.contains("stuck buffering and not loading", ignoreCase = true)
+}
+
+/**
+ * An audio DRM failure still moves on to the other sources first; "Play without audio" is offered on the
+ * error card once none of them played.
+ */
+internal const val AUDIO_DRM_TRIES_OTHER_SOURCES = true
+
+/**
+ * True when a DRM failure comes from the audio renderer, so playing the video
+ * track alone can still succeed (for example a ClearKey stream whose audio key
+ * is missing from the add-on). Video DRM failures are left to the normal error
+ * path because disabling audio cannot recover them.
+ */
+internal fun isAudioDrmFailure(errorCode: Int, failingMimeType: String?, details: String): Boolean {
+    if (errorCode != PlaybackException.ERROR_CODE_DRM_SYSTEM_ERROR) return false
+    if (failingMimeType != null) return MimeTypes.isAudio(failingMimeType)
+    val message = details.lowercase()
+    return message.contains("mediacodecaudiorenderer") ||
+        message.contains("media codec audio renderer") ||
+        message.contains("audiotrack")
 }
 
 internal fun httpStatusExplanation(context: android.content.Context, code: Int): String {

@@ -508,6 +508,8 @@ class HomeViewModel @Inject constructor(
     @Volatile internal var cwNoNextUpSeedsProfileId: Int? = null
     /** Wall clock time the last Continue Watching cycle started, to spot releases passed since. */
     @Volatile internal var cwLastCycleStartedAtMs: Long = System.currentTimeMillis()
+    /** What the last finished Continue watching build was made from; a return to Home with the same skips the build. */
+    @Volatile internal var cwLastCompletedInputs: Any? = null
     /** In-memory cache of enriched InProgress items per contentId+episode key. */
     internal val cwEnrichedInProgressOverlay = ConcurrentHashMap<String, ContinueWatchingItem.InProgress>()
     /** Bumped to force the CW pipeline to re-run (e.g. after cache clear). */

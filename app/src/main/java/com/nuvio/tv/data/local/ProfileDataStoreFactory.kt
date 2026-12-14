@@ -121,8 +121,11 @@ class ProfileDataStoreFactory @Inject constructor(
     private var resetting = false
 
     /** Whole tracker histories: a damaged file is fetched again from the tracker, so no backup copy is kept. */
-    private val noShadowFeatures = setOf("mdblist_sync", "simkl_sync", "wetrakr_sync")
+    private val noShadowFeatures = setOf("mdblist_sync", "simkl_sync", "wetrakr_sync", "trakt_sync", "trakt_library")
     private val retiringProfiles = mutableSetOf<Int>()
+    private val localOnlyNonSyncedFeatureNames = setOf(
+        PlayerSettingsDataStore.DIAGNOSTICS_FEATURE
+    )
 
     /** Set of DataStore file names that were reset due to corruption during this session. */
     val corruptedFileNames: MutableSet<String> = ConcurrentHashMap.newKeySet()
@@ -243,6 +246,11 @@ class ProfileDataStoreFactory @Inject constructor(
 
     fun isProfileDeleted(profileId: Int): Boolean = profileId in deletedProfileIds
 
+    private fun isLocalOnlyNonSyncedDataStore(fileName: String): Boolean =
+        localOnlyNonSyncedFeatureNames.any { feature ->
+            fileName == feature || fileName.startsWith("${feature}_p")
+        }
+
     fun markProfileCreated(profileId: Int) = synchronized(lock) {
         check(!resetting && profileId !in retiringProfiles) { "Profile retirement still in progress" }
         deletedProfileIds.remove(profileId)
@@ -267,7 +275,9 @@ class ProfileDataStoreFactory @Inject constructor(
                     recovered
                 } else {
                     Log.e("ProfileDataStoreFactory", "DataStore shadow copy unavailable ($fileName) — resetting to empty preferences")
-                    corruptedFileNames.add(fileName)
+                    if (!isLocalOnlyNonSyncedDataStore(fileName)) {
+                        corruptedFileNames.add(fileName)
+                    }
                     emptyPreferences()
                 }
             },

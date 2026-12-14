@@ -174,7 +174,7 @@ import com.nuvio.tv.ui.components.portraitArtworkBackdropFilter
 import com.nuvio.tv.ui.components.rememberPortraitArtworkState
 import com.nuvio.tv.ui.components.TrailerPlayer
 import com.nuvio.tv.ui.components.LocalDimWatchedPosters
-import com.nuvio.tv.ui.components.WatchedMarker
+import com.nuvio.tv.ui.components.PosterCornerMarker
 import com.nuvio.tv.ui.components.WatchedPosterVeil
 import com.nuvio.tv.ui.components.watchedPosterDim
 import com.nuvio.tv.ui.components.watchedPosterFade
@@ -668,7 +668,7 @@ private fun ModernCatalogRowItem(
     }
 
     val metaPreview = item.metaPreview
-    val isWatched = metaPreview?.let { isCatalogItemWatched(it) } ?: false
+    val isWatched = com.nuvio.tv.ui.components.rememberPosterWatched(metaPreview, isCatalogItemWatched)
     val enrichedMeta by remember((payload as? ModernPayload.Catalog)?.itemId) {
         derivedStateOf { (payload as? ModernPayload.Catalog)?.itemId?.let { enrichedPreviews.value.map[it] } }
     }
@@ -946,6 +946,20 @@ internal fun ModernRowSection(
         pinFirstCard.value = false
         pinnedItemKey.value = null
         pinSpent.value = true
+    }
+    val cardKeys = remember(rowKey, row.items) {
+        derivedStateOf {
+            val pin = pinFirstCard.value
+            val pinned = pinnedItemKey.value
+            HomeLazyKeys.unique("cards ${rowKeyTag(rowKey)}", row.items.list.mapIndexed { index, item ->
+                when {
+                    !pin -> item.key
+                    pinned != null -> if (item.key == pinned) firstCardKey else item.key
+                    index == 0 -> firstCardKey
+                    else -> item.key
+                }
+            })
+        }
     }
     Column(
         modifier = Modifier.then(
@@ -1407,15 +1421,7 @@ internal fun ModernRowSection(
             ) {
                 itemsIndexed(
                     items = row.items.list,
-                    key = { index, item ->
-                        val pinned = pinnedItemKey.value
-                        when {
-                            !pinFirstCard.value -> item.key
-                            pinned != null -> if (item.key == pinned) firstCardKey else item.key
-                            index == 0 -> firstCardKey
-                            else -> item.key
-                        }
-                    },
+                    key = { index, item -> cardKeys.value.getOrNull(index) ?: item.key },
                     contentType = { _, item ->
                         when (val payload = item.payload) {
                             is ModernPayload.ContinueWatching -> "modern_cw_card"
@@ -2221,14 +2227,15 @@ private fun ModernCarouselCard(
                             .zIndex(1.9f)
                     )
                 }
-                if (isWatched) {
-                    WatchedMarker(
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(end = NuvioTheme.spacing.sm, top = NuvioTheme.spacing.sm)
-                            .zIndex(2f)
-                    )
-                }
+                PosterCornerMarker(
+                    isWatched = isWatched,
+                    itemId = item.metaPreview?.id,
+                    itemType = item.metaPreview?.apiType,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(end = NuvioTheme.spacing.sm, top = NuvioTheme.spacing.sm)
+                        .zIndex(2f)
+                )
             }
         }
 

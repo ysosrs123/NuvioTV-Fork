@@ -49,8 +49,12 @@ data class Stream(
     val debridResolved: Boolean = false,
     val declaredType: String? = null,
     /** A media server's channel layout for the default audio track ("5.1"); badges follow it over the file name. */
-    val serverAudioChannels: String? = null
+    val serverAudioChannels: String? = null,
+    val builtInUsenetRank: Int? = null,
+    val addonGroupNameOverride: String? = null
 ) {
+    val addonGroupName: String get() = addonGroupNameOverride ?: addonName
+
     fun isUsenet(): Boolean = !nzbUrl.isNullOrBlank() && url.isNullOrBlank()
 
     /** Without the on-device Usenet engine an add-on's NZB fields cannot be played, so the entry stays as it was before them. */
@@ -367,6 +371,16 @@ data class AddonStreams(
     /** App debrid streams the resolution rules keep out of [streams]: thumbnail copies only. */
     val thumbnailCopyStreams: List<Stream> = emptyList()
 )
+
+/** Restore the search order across indexer groups when presenting a flat list of results. */
+internal fun List<AddonStreams>.flattenInSearchOrder(): List<Stream> {
+    val streams = flatMap { it.streams }
+    val sortedUsenet = streams.filter { it.builtInUsenetRank != null }
+        .sortedBy { it.builtInUsenetRank }
+        .iterator()
+    if (!sortedUsenet.hasNext()) return streams
+    return streams.map { if (it.builtInUsenetRank != null) sortedUsenet.next() else it }
+}
 
 private fun String?.isMagnetLink(): Boolean =
     this?.trimStart()?.startsWith("magnet:", ignoreCase = true) == true

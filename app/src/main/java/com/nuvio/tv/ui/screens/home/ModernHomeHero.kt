@@ -3,6 +3,7 @@ package com.nuvio.tv.ui.screens.home
 import com.nuvio.tv.ui.theme.NuvioMotion
 
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.v2.components.arcInset
 import com.nuvio.tv.ui.v2.components.v2GlassSource
 import dev.chrisbanes.haze.hazeSource
 import androidx.compose.foundation.layout.offset
@@ -190,8 +191,7 @@ internal fun ModernHeroMediaLayer(
         else if (menuBackdrop?.artworkUrl == publishedMenuUrl[0]) menuBackdrop?.artworkUrl = null
         publishedMenuUrl[0] = if (fullScreenBackdrop) displayedUrl else null
     }
-    val cinematic = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current?.visualStyle ==
-        com.nuvio.tv.domain.model.VisualStyle.CINEMATIC_GLASS
+    val cinematic = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current?.visualStyle?.blursPage == true
     val liveTrailerGlass = cinematic && com.nuvio.tv.ui.v2.quality.LocalGlassTokens.current.liveBlur &&
         com.nuvio.tv.ui.v2.quality.LocalVisualQuality.current.tier == com.nuvio.tv.ui.v2.quality.VisualQualityTier.MAXIMUM
     val glassFrame = remember { androidx.compose.runtime.mutableLongStateOf(0L) }
@@ -297,10 +297,11 @@ internal fun ModernHeroGradientLayer(
     modifier: Modifier
 ) {
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val cinematic = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current?.visualStyle ==
-        com.nuvio.tv.domain.model.VisualStyle.CINEMATIC_GLASS
-    val pureDark = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current?.visualStyle?.isSolidDark == true
-    val menuLayout = com.nuvio.tv.ui.v2.components.LocalSidebarPageLayout.current.takeIf { !pureDark }
+    val cinematic = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current?.visualStyle?.blursPage == true
+    val style = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current?.visualStyle
+    // Pure Black's menu sits on the page like the glass looks'; Obsidian keeps its panel.
+    val menuPanel = style?.isSolidDark == true && style != com.nuvio.tv.domain.model.VisualStyle.PURE_BLACK
+    val menuLayout = com.nuvio.tv.ui.v2.components.LocalSidebarPageLayout.current.takeIf { !menuPanel }
     Box(
         modifier = modifier
             .graphicsLayer {
@@ -364,7 +365,6 @@ internal fun ModernHeroGradientLayer(
                 )
 
                 onDrawBehind {
-                    if (pureDark) drawRect(Color(0xFF03080D).copy(alpha = 0.12f))
                     // 1. Horizontal fade (reversed in RTL)
                     val rectLeft = if (isRtl) size.width - horizontalFadeEndX else 0f
                     drawRect(
@@ -856,7 +856,7 @@ private fun HeroCombinedMetaBadge(
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(6.dp))
-            .background(Color.White.copy(alpha = 0.08f))
+            .arcInset(RoundedCornerShape(6.dp), Color.White.copy(alpha = 0.08f))
             .padding(horizontal = NuvioTheme.spacing.sm, vertical = NuvioTheme.spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)
@@ -894,7 +894,7 @@ private fun HeroMetaBadge(
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(6.dp))
-            .background(Color.White.copy(alpha = 0.08f))
+            .arcInset(RoundedCornerShape(6.dp), Color.White.copy(alpha = 0.08f))
             .padding(horizontal = NuvioTheme.spacing.sm, vertical = NuvioTheme.spacing.xs),
         contentAlignment = Alignment.Center
     ) {

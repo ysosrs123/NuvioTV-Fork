@@ -170,12 +170,13 @@ class TrailerService(
                     if (lookup.signInDemanded) youTubeRefusedUntilMs = clock.millis() + YOUTUBE_REFUSAL_REST_MS
                     else if (lookup.source != null) youTubeRefusedUntilMs = 0L
                 }
-                if (youTubeFirst && lookup.source == null && lookup.youTubeBlocked) {
+                // No YouTube trailer played for this title: IMDb's trailer beats an empty slot.
+                if (youTubeFirst && lookup.source == null && (lookup.youTubeBlocked || !lookup.definiteMiss)) {
                     val standIn = try {
                         val imdb = suppliedImdb ?: numericId?.toInt()?.let {
                             tmdbService.tmdbToImdb(it, mediaType ?: "movie")
                         }
-                        imdbId = imdb
+                        if (lookup.youTubeBlocked) imdbId = imdb
                         imdb?.let { imdbTrailerResolver.resolveFromDataService(it) }
                     } catch (cancelled: CancellationException) {
                         throw cancelled
@@ -201,6 +202,8 @@ class TrailerService(
                 // Retry the preferred provider soon after a YouTube fallback.
                 if (source != null) cache.put(key, source, ttl)
                 else if (resolvedTmdb != null && definiteMiss) cache.put(key, null, 30_000L)
+                // YouTube refused every video and IMDb had nothing: don't run the same extractions on every visit.
+                else if (refused && !lookup.youTubeBlocked) cache.put(key, null, YOUTUBE_REFUSAL_REST_MS)
                 TrailerLookupResult(source, definiteMiss, refused)
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -291,47 +294,66 @@ class TrailerService(
         var refused = 0
         var blocked = false
         var signIn = false
-        for (candidate in candidates.take(TMDB_TRAILER_MAX_CANDIDATES)) {
-            if (inAppYouTubeExtractor.isRateLimited()) {
-                Log.w(TAG, "YouTube is rate limiting, not trying the remaining TMDB candidates")
-                blocked = true
-                break
-            }
-            val key = candidate.key?.trim().orEmpty()
-            if (key.isBlank()) continue
-            Log.d(
-                TAG,
-                "TMDB selected candidate: type=${candidate.type.orEmpty()} " +
-                    "official=${candidate.official == true} key=${obfuscateYoutubeKey(key)}"
-            )
+        val triedKeys = mutableSetOf<String>()
 
-            val youtubeUrl = "https://www.youtube.com/watch?v=$key"
-            val source = getTrailerPlaybackSourceFromYouTubeUrl(
-                youtubeUrl = youtubeUrl,
-                title = title,
-                year = year
-            )
-            if (source != null) {
-                return@withContext TrailerLookupResult(source)
-            }
-            tried++
-            val reason = inAppYouTubeExtractor.unplayableReason(youtubeUrl)
-            if (reason != null) refused++
+        suspend fun tryCandidates(list: List<TmdbVideoResult>): TrailerPlaybackSource? {
+            for (candidate in list.take(TMDB_TRAILER_MAX_CANDIDATES)) {
+                if (inAppYouTubeExtractor.isRateLimited()) {
+                    Log.w(TAG, "YouTube is rate limiting, not trying the remaining TMDB candidates")
+                    blocked = true
+                    return null
+                }
+                val key = candidate.key?.trim().orEmpty()
+                if (key.isBlank() || !triedKeys.add(key)) continue
+                Log.d(
+                    TAG,
+                    "TMDB selected candidate: type=${candidate.type.orEmpty()} " +
+                        "official=${candidate.official == true} lang=${candidate.iso6391.orEmpty()} " +
+                        "key=${obfuscateYoutubeKey(key)}"
+                )
 
-            Log.d(
-                TAG,
-                "TMDB candidate extraction failed, trying next: key=${obfuscateYoutubeKey(key)}"
-            )
-            if (reason == YouTubeUnplayableReason.SIGN_IN_REQUIRED || inAppYouTubeExtractor.isRateLimited()) {
-                blocked = true
-                signIn = reason == YouTubeUnplayableReason.SIGN_IN_REQUIRED
-                break
+                val youtubeUrl = "https://www.youtube.com/watch?v=$key"
+                getTrailerPlaybackSourceFromYouTubeUrl(
+                    youtubeUrl = youtubeUrl,
+                    title = title,
+                    year = year
+                )?.let { return it }
+                tried++
+                val reason = inAppYouTubeExtractor.unplayableReason(youtubeUrl)
+                if (reason != null) refused++
+
+                Log.d(
+                    TAG,
+                    "TMDB candidate extraction failed, trying next: key=${obfuscateYoutubeKey(key)} reason=$reason"
+                )
+                if (reason == YouTubeUnplayableReason.SIGN_IN_REQUIRED || inAppYouTubeExtractor.isRateLimited()) {
+                    blocked = true
+                    signIn = reason == YouTubeUnplayableReason.SIGN_IN_REQUIRED
+                    return null
+                }
             }
+            return null
+        }
+
+        tryCandidates(candidates)?.let { return@withContext TrailerLookupResult(it) }
+
+        var englishCandidates = emptyList<TmdbVideoResult>()
+        val englishAlreadyAsked = tmdbLanguage.substringBefore('-').equals("en", ignoreCase = true) ||
+            tmdbResults.all { it.iso6391.equals("en", ignoreCase = true) }
+        if (!blocked && !englishAlreadyAsked) {
+            englishCandidates = fetchTmdbVideos(numericTmdbId, mediaType, TMDB_TRAILER_FALLBACK_LANGUAGE)
+                ?.let { rankTmdbVideoCandidates(it, preferredLanguageCode = TMDB_TRAILER_FALLBACK_LANGUAGE) }
+                ?.filter { it.key?.trim().orEmpty() !in triedKeys }
+                .orEmpty()
+            if (englishCandidates.isNotEmpty()) {
+                Log.d(TAG, "No $tmdbLanguage trailer played, trying ${englishCandidates.size} English candidates")
+            }
+            tryCandidates(englishCandidates)?.let { return@withContext TrailerLookupResult(it) }
         }
 
         TrailerLookupResult(
             null,
-            definiteMiss = candidates.isEmpty(),
+            definiteMiss = candidates.isEmpty() && englishCandidates.isEmpty(),
             refused = tried > 0 && refused == tried && !inAppYouTubeExtractor.isRateLimited(),
             youTubeBlocked = blocked,
             signInDemanded = signIn

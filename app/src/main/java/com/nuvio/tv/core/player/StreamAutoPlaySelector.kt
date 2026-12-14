@@ -5,6 +5,7 @@ import com.nuvio.tv.core.build.AppFeaturePolicy
 import com.nuvio.tv.core.usenet.BuiltInUsenetService
 import com.nuvio.tv.data.local.StreamAutoPlayMode
 import com.nuvio.tv.data.local.StreamAutoPlaySource
+import com.nuvio.tv.data.local.StreamListSort
 import com.nuvio.tv.domain.model.AddonStreams
 import com.nuvio.tv.domain.model.DebridStreamPreferences
 import com.nuvio.tv.domain.model.Stream
@@ -38,8 +39,12 @@ object StreamAutoPlaySelector {
             it.streams.any { stream -> stream.isDirectDebrid() }
         }
         if (installedOrder.isEmpty()) return directDebridEntries + remainingEntries
-        val (addonEntries, pluginEntries) = remainingEntries.partition { it.addonName in addonRankByName }
-        val orderedAddons = addonEntries.sortedBy { addonRankByName.getValue(it.addonName) }
+        fun orderName(group: AddonStreams): String =
+            if (group.streams.isNotEmpty() && group.streams.all { it.builtInUsenetRank != null }) {
+                BuiltInUsenetService.GROUP_NAME
+            } else group.addonName
+        val (addonEntries, pluginEntries) = remainingEntries.partition { orderName(it) in addonRankByName }
+        val orderedAddons = addonEntries.sortedBy { addonRankByName.getValue(orderName(it)) }
         return directDebridEntries + orderedAddons + pluginEntries
     }
 
@@ -63,7 +68,7 @@ object StreamAutoPlaySelector {
             stream.isUsenet() ||
             // A YouTube id is resolved to a playable URL on the device when the stream is played.
             // Builds without in-app YouTube playback open the watch page instead, an external link.
-            (AppFeaturePolicy.inAppTrailerPlaybackEnabled && stream.youTubeIdToResolve() != null)
+            (AppFeaturePolicy.youTubeTrailerPlaybackEnabled && stream.youTubeIdToResolve() != null)
     }
 
     /**
@@ -133,7 +138,8 @@ object StreamAutoPlaySelector {
         preferredBingeGroup: String? = null,
         preferBingeGroupInSelection: Boolean = false,
         bingeGroupOnly: Boolean = false,
-        debridStreamPreferences: DebridStreamPreferences? = null
+        debridStreamPreferences: DebridStreamPreferences? = null,
+        listSort: StreamListSort = StreamListSort.SOURCE_ORDER
     ): Stream? {
         if (streams.isEmpty()) return null
 
@@ -144,8 +150,10 @@ object StreamAutoPlaySelector {
         }
 
         // Built-in Usenet is a source the user set up like an addon, not a plugin.
+        fun sourceName(stream: Stream) =
+            if (stream.builtInUsenetRank != null) BuiltInUsenetService.GROUP_NAME else stream.addonName
         fun isAddonStream(stream: Stream) =
-            stream.addonName in installedAddonNames || stream.addonName == BuiltInUsenetService.GROUP_NAME
+            sourceName(stream) in installedAddonNames || sourceName(stream) == BuiltInUsenetService.GROUP_NAME
         val sourceScopedStreams = when (effectiveSource) {
             StreamAutoPlaySource.ALL_SOURCES -> streams
             StreamAutoPlaySource.INSTALLED_ADDONS_ONLY -> streams.filter { it.serverTarget != null || isAddonStream(it) }
@@ -157,7 +165,7 @@ object StreamAutoPlaySelector {
                 effectiveSource == StreamAutoPlaySource.ENABLED_PLUGINS_ONLY ||
                     selectedAddons.isEmpty() || stream.addonName in selectedAddons
             } else if (isAddonStream(stream)) {
-                selectedAddons.isEmpty() || stream.addonName in selectedAddons
+                selectedAddons.isEmpty() || sourceName(stream) in selectedAddons
             } else {
                 selectedPlugins.isEmpty() || stream.addonName in selectedPlugins
             }
@@ -192,7 +200,7 @@ object StreamAutoPlaySelector {
 
         if (mode == StreamAutoPlayMode.MANUAL) return null
 
-        return selectByMode(candidateStreams, mode, regexPattern, debridStreamPreferences)
+        return selectByMode(candidateStreams, mode, regexPattern, debridStreamPreferences, listSort)
     }
 
     internal fun exclusionRegex(words: List<String>): Regex? {
@@ -206,11 +214,17 @@ object StreamAutoPlaySelector {
         candidateStreams: List<Stream>,
         mode: StreamAutoPlayMode,
         regexPattern: String,
-        debridStreamPreferences: DebridStreamPreferences?
+        debridStreamPreferences: DebridStreamPreferences?,
+        listSort: StreamListSort
     ): Stream? {
         return when (mode) {
             StreamAutoPlayMode.MANUAL -> null
-            StreamAutoPlayMode.FIRST_STREAM -> candidateStreams.firstOrNull { isPlayable(it) }
+            StreamAutoPlayMode.FIRST_STREAM ->
+                StreamListOrder.firstShown(
+                    candidateStreams.filter { isPlayable(it) },
+                    debridStreamPreferences,
+                    listSort
+                )
             StreamAutoPlayMode.QUALITY_RANK ->
                 StreamQualityRank.rank(candidateStreams.filter { isPlayable(it) }, debridStreamPreferences).firstOrNull()
             StreamAutoPlayMode.REGEX_MATCH -> {

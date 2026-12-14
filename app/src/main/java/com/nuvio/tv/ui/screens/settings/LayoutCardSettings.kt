@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.ui.screens.settings
 
+import com.nuvio.tv.ui.v2.components.arcInset
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.compose.foundation.BorderStroke
@@ -174,11 +175,11 @@ internal fun LayoutContinueWatchingSection(
             title = stringResource(R.string.layout_cw_sort_mode),
             subtitle = sortSubtitle,
             subtitleContent = if (showComingUpNote) {
-                { _, alpha ->
+                { focused, alpha ->
                     Text(
                         text = sortSubtitle,
                         style = MaterialTheme.typography.bodySmall,
-                        color = NuvioTheme.colors.TextSecondary.copy(alpha = alpha),
+                        color = settingsRowText(NuvioTheme.colors.TextSecondary.copy(alpha = alpha), focused, secondary = true),
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -186,7 +187,7 @@ internal fun LayoutContinueWatchingSection(
                     Text(
                         text = comingUpNote,
                         style = MaterialTheme.typography.bodySmall,
-                        color = NuvioTheme.colors.Secondary.copy(alpha = alpha),
+                        color = settingsStatusText(NuvioTheme.colors.Secondary.copy(alpha = alpha), focused),
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -278,7 +279,12 @@ internal fun LayoutFocusedPosterSection(
                 if (isModern) R.string.layout_autoplay_trailer else R.string.layout_autoplay_trailer_expanded
             ),
             subtitle = stringResource(
-                if (isModern) R.string.layout_autoplay_trailer_sub else R.string.layout_autoplay_trailer_expanded_sub
+                when {
+                    AppFeaturePolicy.youTubeTrailerPlaybackEnabled ->
+                        if (isModern) R.string.layout_autoplay_trailer_sub else R.string.layout_autoplay_trailer_expanded_sub
+                    isModern -> R.string.layout_autoplay_trailer_sub_direct_only
+                    else -> R.string.layout_autoplay_trailer_expanded_sub_direct_only
+                }
             ),
             checked = uiState.focusedPosterBackdropTrailerEnabled,
             onToggle = {
@@ -372,6 +378,12 @@ internal fun LayoutPosterCardSection(
         checked = uiState.addonLandscapeBackdropLogo,
         onToggle = { onEvent(LayoutSettingsEvent.SetAddonLandscapeBackdropLogo(!uiState.addonLandscapeBackdropLogo)) }
     )
+    SettingsToggleRow(
+        title = stringResource(R.string.layout_show_library_badge),
+        subtitle = stringResource(R.string.layout_show_library_badge_sub),
+        checked = uiState.showLibraryBadge,
+        onToggle = { onEvent(LayoutSettingsEvent.SetShowLibraryBadge(!uiState.showLibraryBadge)) }
+    )
     SettingsResetButton(
         text = stringResource(R.string.layout_reset_default),
         onClick = { onEvent(LayoutSettingsEvent.ResetPosterCardStyle) }
@@ -434,7 +446,7 @@ internal fun LayoutCustomPosterSection(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
                 .fillMaxWidth()
-                .background(NuvioTheme.colors.BackgroundElevated, RoundedCornerShape(10.dp))
+                .arcInset(RoundedCornerShape(10.dp), NuvioTheme.colors.BackgroundElevated)
                 .padding(horizontal = 14.dp, vertical = NuvioTheme.spacing.md)
         )
     }

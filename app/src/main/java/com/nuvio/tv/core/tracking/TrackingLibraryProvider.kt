@@ -8,6 +8,16 @@ import com.nuvio.tv.domain.model.ListMembershipSnapshot
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+fun interface LibraryMembershipLookup {
+    fun contains(itemId: String, itemType: String): Boolean
+}
+
+fun libraryMembershipLookupOf(entries: List<LibraryEntry>): LibraryMembershipLookup {
+    val keys = entries.mapTo(HashSet()) { entry -> entry.type.lowercase() to entry.id }
+    return LibraryMembershipLookup { itemId, itemType -> (itemType.lowercase() to itemId) in keys }
+}
 
 interface TrackingLibraryProvider {
     val listManager: TrackingListManager? get() = null
@@ -22,6 +32,7 @@ interface TrackingLibraryProvider {
     /** Whether being in this list shows the title as in the library; read-only lists the toggle cannot change do not. */
     fun countsAsInLibrary(listKey: String): Boolean = true
     fun observeMembership(itemId: String, itemType: String): Flow<Set<String>>
+    fun observeMembershipLookup(): Flow<LibraryMembershipLookup> = items.map(::libraryMembershipLookupOf)
     fun toggledDefaultMembership(currentMembership: Map<String, Boolean>): Map<String, Boolean>
     suspend fun getMembershipSnapshot(item: LibraryEntryInput): ListMembershipSnapshot
     /** Membership for the one-press library toggle; may use the cached library without refreshing it first. */

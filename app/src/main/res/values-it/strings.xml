@@ -163,6 +163,14 @@
         <item quantity="one">Tra %d giorno</item>
         <item quantity="other">Tra %d giorni</item>
     </plurals>
+    <string name="cw_premiere">Prima TV</string>
+    <string name="cw_premiere_date">Prima TV il %1$s</string>
+    <string name="cw_premiere_today">Prima TV oggi</string>
+    <string name="cw_premiere_tomorrow">Prima TV domani</string>
+    <plurals name="cw_premiere_in_days">
+        <item quantity="one">Prima TV tra %d giorno</item>
+        <item quantity="other">Prima TV tra %d giorni</item>
+    </plurals>
 <string name="cw_action_go_to_details">Vai ai dettagli</string>
 <string name="cw_action_start_from_beginning">Comincia dall\'inizio</string>
 <string name="cw_action_remove">Rimuovi</string>
@@ -922,7 +930,7 @@
 <string name="autoplay_regex_title">Pattern Regex</string>
 <string name="autoplay_no_items">Nessun elemento disponibile</string>
 <string name="autoplay_mode_manual_desc">Mostra sempre la lista delle sorgenti e lasciami scegliere.</string>
-<string name="autoplay_mode_first_desc">Riproduci automaticamente la prima sorgente disponibile.</string>
+<string name="autoplay_mode_first_desc">Riproduci automaticamente la sorgente in cima alla lista, secondo Ordina fonti.</string>
 <string name="autoplay_mode_regex_desc">Riproduci la prima sorgente il cui testo corrisponde al tuo pattern regex.</string>
 <string name="autoplay_scope_all_desc">La riproduzione automatica può usare sia gli addon installati che i plugin abilitati.</string>
 <string name="autoplay_scope_addons_desc">La riproduzione automatica considera solo gli stream provenienti dai tuoi addon installati.</string>
@@ -997,6 +1005,8 @@
 <string name="layout_cw_enabled_sub">Mostra la riga Continua a guardare nella schermata home.</string>
 <string name="layout_use_episode_thumbnails_cw">Usa miniature episodi in \"Continua a guardare\"</string>
 <string name="layout_use_episode_thumbnails_cw_sub">Usa le miniature degli episodi come immagine predefinita. Se disattivato, usa lo sfondo.</string>
+    <string name="layout_use_episode_thumbnails_calendar">Usa le miniature degli episodi nel Calendario</string>
+    <string name="layout_use_episode_thumbnails_calendar_sub">Le schede poster non mostrano le miniature degli episodi, quindi vale solo per il calendario degli episodi. Se disattivato, usa lo sfondo.</string>
 <string name="layout_blur_unwatched">Sfoca episodi non visti</string>
 <string name="layout_blur_unwatched_sub">Sfoca le miniature degli episodi finché non vengono visti per evitare spoiler.</string>
 <string name="layout_episode_options_overlay">Overlay opzioni episodio</string>
@@ -1009,6 +1019,8 @@
 <string name="layout_episode_options_overlay_blur_desc">Usa il layout a schermo intero con l\'immagine dell\'episodio sfocata.</string>
 <string name="layout_blur_cw_next_up">Sfoca non visti in Continua a guardare</string>
 <string name="layout_blur_cw_next_up_sub">Sfoca le miniature del prossimo episodio in Continua a guardare per evitare spoiler.</string>
+    <string name="layout_blur_calendar">Sfoca i non visti nel Calendario</string>
+    <string name="layout_blur_calendar_sub">Le schede poster non mostrano le miniature degli episodi, quindi vale solo per il calendario degli episodi.</string>
 <string name="layout_next_up_furthest_episode">Prossimo episodio dall\'ultimo raggiunto</string>
 <string name="layout_next_up_furthest_episode_sub">Mostra l\'episodio successivo basandosi su quello più avanti nella visione. Disattiva per i rewatch per usare invece l\'episodio guardato più di recente.</string>
 <string name="layout_show_unaired_next_up">Mostra episodi non ancora trasmessi</string>
@@ -1523,12 +1535,13 @@
 <string name="profile_copy_settings_action">Copia impostazioni</string>
 <string name="profile_copy_settings_copying">Copia in corso\u2026</string>
 <string name="profile_copy_settings_apply">Applica</string>
-<string name="profile_copy_settings_credentials_off">Chiavi API: non copiare</string>
-<string name="profile_copy_settings_credentials_on">Chiavi API: copia quelle mancanti</string>
-<string name="profile_copy_settings_details">Le chiavi API esistenti vengono mantenute. OAuth, addon, plugin, layout home, PIN, cronologia, libreria, download e impostazioni specifiche del dispositivo restano invariati.</string>
+<string name="profile_copy_settings_credentials_off">Chiavi API e server: non copiare</string>
+<string name="profile_copy_settings_credentials_on">Chiavi API e server: copia quelli mancanti</string>
+<string name="profile_copy_settings_details">Le chiavi API e i server esistenti vengono mantenuti. I server vengono copiati senza l’accesso, quindi questo profilo accede a ciascuno per conto suo. OAuth, addon, plugin, layout home, PIN, cronologia, libreria, download e impostazioni specifiche del dispositivo restano invariati.</string>
 <string name="profile_copy_settings_exclusions">OAuth, addon, plugin, layout home, PIN, cronologia, libreria, download e impostazioni specifiche del dispositivo restano invariati.</string>
 <string name="profile_copy_settings_success">Impostazioni copiate da %1$s a %2$s.</string>
 <string name="profile_copy_settings_error">Impossibile copiare le impostazioni. Controlla la connessione e riprova.</string>
+    <string name="profile_copy_servers_error">Impostazioni copiate, ma non è stato possibile copiare i server o le fonti Usenet. Puoi riprovare dalle Opzioni profilo.</string>
 <string name="profile_copy_settings_created_success">Profilo creato con le impostazioni di %1$s.</string>
 <string name="profile_copy_settings_created_error">Profilo creato, ma non è stato possibile copiare le impostazioni. Puoi riprovare dalle Opzioni profilo.</string>
 <string name="profile_create_error">Impossibile creare il profilo. Riprova.</string>
@@ -1580,9 +1593,11 @@
 <string name="addon_readonly_notice">Stai usando gli addon del profilo principale, non possono essere modificati</string>
 <string name="addon_install_title">Installa addon</string>
 <string name="addon_install_placeholder">https://esempio.it</string>
+    <string name="addon_install_notice">Gli addon sono creati da altre persone, non da Arc. Ciò che installi e riproduci è sotto la tua responsabilità.</string>
 <string name="addon_installing">Installazione in corso</string>
 <string name="addon_install_btn">Installa</string>
 <string name="addon_install_success">Installato %1$s</string>
+    <string name="addon_link_install_body">Un link chiede di installare %1$s da %2$s. Installa solo addon di cui ti fidi.</string>
 <string name="addon_error_invalid_url">Inserisci un URL addon valido</string>
 <string name="addon_error_invalid_scheme">L\'URL dell\'addon deve iniziare con http o https</string>
 <string name="addon_installed_section">Installati</string>
@@ -2139,6 +2154,7 @@
 <string name="plugin_group_by_repository_title">Raggruppa i fornitori di plugin per repository</string>
 <string name="plugin_group_by_repository_subtitle">Nei flussi streaming, mostra un fornitore per repository invece di uno per sorgente</string>
 <string name="plugin_add_repository">Aggiungi repository</string>
+    <string name="plugin_install_notice">I plugin sono creati da altre persone, non da Arc. Ciò che installi e riproduci è sotto la tua responsabilità.</string>
 <string name="plugin_add_btn">Aggiungi</string>
 <string name="plugin_manage_from_phone_title">Gestisci dal telefono</string>
 <string name="plugin_manage_from_phone_subtitle">Scansiona un codice QR per aggiungere o rimuovere repository dal tuo telefono</string>
@@ -2252,6 +2268,22 @@
 <string name="audio_passthrough_info">Il passthrough audio (TrueHD, DTS, AC-3, ecc.) è automatico. Se collegato a un ricevitore AV o soundbar compatibile tramite HDMI, l\'audio lossless viene inviato così com\'è senza decodifica.</string>
 <string name="audio_dv_title">Conversione di ripiego da DV7 a HEVC</string>
 <string name="audio_dv_sub">Mappa Dolby Vision Profile 7 in HEVC standard per i dispositivi senza supporto DV hardware</string>
+    <string name="calendar_today">Oggi</string>
+    <string name="calendar_tomorrow">Domani</string>
+    <string name="calendar_yesterday">Ieri</string>
+    <string name="calendar_updating">Aggiornamento…</string>
+    <string name="calendar_view_agenda">Agenda</string>
+    <string name="calendar_previous_month">Mese precedente</string>
+    <string name="calendar_next_month">Mese successivo</string>
+    <string name="calendar_day_empty">Niente in programmazione</string>
+    <string name="calendar_aired">Trasmesso</string>
+    <string name="calendar_upcoming">In arrivo</string>
+    <string name="calendar_premiere">Prima TV</string>
+    <string name="calendar_next_airing">Prossimo: %1$s</string>
+    <plurals name="calendar_episode_count">
+        <item quantity="one">%d episodio</item>
+        <item quantity="other">%d episodi</item>
+    </plurals>
 
     <!-- SidebarNavigation / MainActivity -->
 <string name="nav_home">Home</string>
@@ -3319,6 +3351,7 @@
     <string name="mdblist_code_expired">Il codice è scaduto. Riprova per ottenerne uno nuovo.</string>
     <string name="mdblist_access_denied">Connessione rifiutata. Riprova a collegare l\'account.</string>
     <string name="mdblist_authorization_revoked">La connessione MDBList è scaduta o è stata revocata. Ricollega l\'account per riprendere la sincronizzazione.</string>
+    <string name="mdblist_signed_out_by_server">MDBList ha chiuso questo accesso il %1$s. Ricollega l\'account per riprendere la sincronizzazione.</string>
     <string name="mdblist_unavailable">Impossibile sincronizzare con MDBList. Riprova.</string>
     <string name="mdblist_rate_limited">È stato raggiunto il limite di richieste di MDBList. La sincronizzazione riprenderà al ripristino del limite.</string>
     <string name="mdblist_revoke_failed">Disconnesso da questo dispositivo. Rimuovi l\'app dalle impostazioni del tuo account MDBList per revocare l\'accesso.</string>
@@ -3408,6 +3441,11 @@
     <string name="player_disc_title_extra">Extra · %1$d min</string>
     <string name="player_disc_title_subtitles">Sottotitoli %1$s</string>
     <string name="player_disc_title_failed">Impossibile riprodurre questo titolo</string>
+    <plurals name="player_disc_title_clips">
+        <item quantity="one">%d clip</item>
+        <item quantity="many">%d clip</item>
+        <item quantity="other">%d clip</item>
+    </plurals>
     <string name="mdblist_library_lists">Liste della libreria</string>
     <string name="mdblist_library_lists_description">Scegli quali liste MDBList mostrare nella Libreria e in Gestisci liste. La watchlist viene sempre visualizzata.</string>
     <string name="mdblist_library_lists_empty">Nessuna lista trovata nel tuo account MDBList. Sincronizza per caricarle.</string>
@@ -3438,6 +3476,8 @@
     <string name="settings_p2p_clear_cache_done">Rimossi %1$s di dati torrent inattivi</string>
     <string name="settings_p2p_clear_cache_failed">Impossibile svuotare la cache torrent.</string>
     <string name="player_switch_to_mpv">Passa al lettore MPV</string>
+    <string name="player_play_without_audio">Riproduci comunque senza audio</string>
+    <string name="player_audio_unavailable_hint">La traccia audio di questo stream non può essere decifrata perché manca la chiave DRM. Puoi comunque guardare il video senza audio.</string>
     <string name="cd_remove_recent_search">Rimuovi %1$s dalle ricerche recenti</string>
     <string name="library_error_sort_failed">Impossibile caricare l\'ordinamento. Verrà mostrato l\'ordine del provider.</string>
     <string name="collections_editor_catalog_missing">Catalogo non disponibile</string>
@@ -3578,13 +3618,6 @@
     <string name="licenses_attributions_cpu_features_body">Rilevamento delle funzionalità del processore per il decoder AV1. Di Google. Licenza Apache 2.0.</string>
     <string name="licenses_attributions_kodi_title">Kodi</string>
     <string name="licenses_attributions_kodi_body">L\'impacchettamento TrueHD MAT e il downmix audio sono ripresi da Kodi. Distribuito sotto licenza GPL 2.0 o successiva.</string>
-    <string name="settings_experience_subtitle">Essenziale o Avanzata</string>
-    <string name="settings_account_subtitle">Stato di account e sincronizzazione</string>
-    <string name="settings_profiles_subtitle">Gestisci i profili utente</string>
-    <string name="settings_layout_subtitle">Struttura della Home e stili delle locandine</string>
-    <string name="settings_playback_subtitle">Player, sottotitoli e riproduzione automatica</string>
-    <string name="settings_tracking_subtitle">Gestisci i collegamenti Trakt e Simkl</string>
-    <string name="settings_about_subtitle">Versione e informative</string>
     <string name="stream_auto_play_quality_rank">Qualità migliore</string>
     <string name="network_bounded_test_subtitle">Legge fino a 64 MiB di dati di test in 20 secondi. Il traffico di rete può essere maggiore. Seleziona di nuovo per annullare.</string>
     <string name="network_testing_http">Verifica del tempo di risposta HTTP</string>
@@ -3601,16 +3634,6 @@
     <string name="advanced_clear_image_cache_subtitle">Rimuovi locandine, immagini e dati dei cataloghi in cache, poi ricarica la Home con immagini aggiornate</string>
     <string name="advanced_clear_image_cache_working">Svuotamento…</string>
     <string name="advanced_clear_image_cache_done">Cache svuotata - la Home si sta aggiornando</string>
-    <string name="settings_debug_subtitle">Strumenti per sviluppatori e funzioni sperimentali</string>
-    <string name="playback_section_general">Generale</string>
-    <string name="playback_section_general_desc">Comportamento di base della riproduzione.</string>
-    <string name="playback_section_player">Player &amp; selezione stream</string>
-    <string name="playback_section_player_desc">Scelta del player, riproduzione automatica e filtro delle sorgenti.</string>
-    <string name="playback_player">Player</string>
-    <string name="playback_section_audio">Audio &amp; video</string>
-    <string name="playback_section_audio_desc">Controlli audio e compatibilità video.</string>
-    <string name="playback_afr_open">Aperto</string>
-    <string name="playback_afr_closed">Chiuso</string>
     <string name="audio_tunneled_sub_prefer_app">Non disponibile quando Priorità decoder è impostata su Preferisci decoder dell\'app</string>
     <string name="audio_use_system_passthrough">Passthrough di sistema</string>
     <string name="audio_use_system_passthrough_sub">Invia TrueHD, DTS-HD e DTS al ricevitore tramite Android (percorso di sistema) invece che tramite Nuvio Arc (percorso IEC). A seconda del dispositivo e della configurazione audio, può limitare DTS-HD e DTS:X al DTS standard o lasciarli senza audio. Usalo solo se i formati lossless producono rumore, ritardi o nessun audio.</string>
@@ -3674,9 +3697,10 @@
     <string name="autoplay_quality_rules_title">Regole di qualità</string>
     <string name="autoplay_quality_rules_subtitle">Filtri, ordinamento e livelli dei gruppi release in Servizi collegati.</string>
     <string name="stream_sort_sources">Ordina fonti</string>
-    <string name="stream_sort_sources_sub">Ordine della lista dei flussi. Migliore qualità prima usa le tue Regole di qualità.</string>
+    <string name="stream_sort_sources_sub">Ordine della lista dei flussi. Entrambe le opzioni ordinate seguono l\'ordine di risoluzione delle tue Regole di qualità.</string>
     <string name="stream_sort_sources_source_order">Ordine delle fonti</string>
     <string name="stream_sort_sources_best_first">Migliore qualità prima</string>
+    <string name="stream_sort_sources_resolution_then_size">Risoluzione, poi dimensione</string>
     <string name="autoplay_eager_ready_title">Pronto prima con sorgenti lente</string>
     <string name="autoplay_eager_ready_sub">Prepara la riproduzione appena scade il timeout di selezione, senza aspettare l\'addon più lento. Vale per la pagina dei dettagli e per Continua a guardare.</string>
     <string name="autoplay_mode_quality">Qualità migliore</string>
@@ -3703,6 +3727,8 @@
     <string name="layout_preset_extra_large">Molto grande</string>
     <string name="layout_addon_landscape_backdrop_logo">Sfondo con logo nelle righe orizzontali degli addon</string>
     <string name="layout_addon_landscape_backdrop_logo_sub">Le righe che un addon mostra già in orizzontale usano le sue immagini. Se attivo, anche lì viene usato lo sfondo con il logo del titolo.</string>
+    <string name="layout_show_library_badge">Mostra il badge «Nella libreria»</string>
+    <string name="layout_show_library_badge_sub">Contrassegna le locandine dei titoli presenti nella libreria con un badge a forma di segnalibro.</string>
     <string name="mdblist_account_title">Account</string>
     <string name="mdblist_account_subtitle">Il tuo nome utente MDBList. Seleziona per aggiornare.</string>
     <string name="mdblist_plan_title">Piano</string>
@@ -3714,11 +3740,9 @@
     <string name="mdblist_ratings_heading">Badge delle valutazioni</string>
     <string name="debrid_stream_release_groups_preferred">Gruppi release preferiti</string>
     <string name="trakt_watch_progress_source_mdblist">MDBList</string>
-    <string name="trakt_watch_progress_mdblist_selected">Origine avanzamento impostata su MDBList</string>
     <string name="profile_avatar_category_local">Set divertente · questo box</string>
     <string name="profile_local_avatar_note">Mostrato solo su questo box. Gli altri dispositivi mantengono l\'avatar Nuvio.</string>
     <string name="player_more_short">Altro</string>
-    <string name="player_layout_more_fixed">Fisso all\'estrema destra</string>
     <string name="player_layout_more_hidden_help">Altro e le azioni del suo menu sono nascosti. Mostra Altro per ripristinare il suo menu, oppure sposta un\'azione fuori da Altro per mostrarla direttamente.</string>
     <string name="player_layout_more_fixed_help">Premi OK per nascondere o mostrare Altro. Resta all\'estrema destra. Sposta altre azioni oltre Altro per metterle nel suo menu o toglierle.</string>
     <string name="player_error_placeholder_stream">Questo stream sembra una schermata di errore del provider, non il video. Prova un\'altra sorgente.</string>
@@ -3732,6 +3756,16 @@
     <string name="audio_night_mode_unavailable">Disattivata in passthrough, perché l\'audio arriva all\'amplificatore senza modifiche.</string>
     <string name="audio_night_mode_settings_sub">Alza i momenti deboli e lascia quelli forti come sono stati mixati. Funziona sull\'audio decodificato dall\'app, non in passthrough.</string>
     <string name="audio_night_mode_dialog_subtitle">Livella i momenti forti e quelli deboli. Funziona su altoparlanti TV, soundbar e amplificatori che ricevono PCM. L\'audio in passthrough non viene mai modificato.</string>
+    <string name="audio_night_schedule_title">Modalità notte programmata</string>
+    <string name="audio_night_schedule_off_sub">Attiva da sola la modalità notte agli orari che imposti.</string>
+    <string name="audio_night_schedule_summary">%1$s dalle %2$s alle %3$s</string>
+    <string name="audio_night_schedule_level">Livello nella programmazione</string>
+    <string name="audio_night_schedule_from">Dalle</string>
+    <string name="audio_night_schedule_until">Alle</string>
+    <string name="audio_night_schedule_from_title">Modalità notte dalle</string>
+    <string name="audio_night_schedule_until_title">Modalità notte fino alle</string>
+    <string name="audio_night_schedule_picker_sub">Se la fine è prima dell\'inizio, continua oltre la mezzanotte.</string>
+    <string name="audio_night_schedule_player_line">Attiva fino alle %1$s (programmata)</string>
     <string name="audio_night_mode_off_desc">L\'audio come è stato mixato.</string>
     <string name="audio_night_mode_light_desc">Una leggera spinta per scene tranquille e dialoghi sommessi.</string>
     <string name="audio_night_mode_medium_desc">Per la sera. I dialoghi sommessi e gli effetti salgono, le scene forti mantengono il loro impatto.</string>
@@ -3757,8 +3791,6 @@
     <string name="subtitle_panel_languages">Lingue</string>
     <string name="library_sort_released_desc">Data di uscita ↓</string>
     <string name="library_sort_released_asc">Data di uscita ↑</string>
-    <string name="library_empty_mdblist_title">Nessun %1$s nella tua watchlist</string>
-    <string name="library_empty_mdblist_subtitle">Usa + nei dettagli per aggiungere elementi alla tua watchlist MDBList</string>
     <string name="library_empty_mdblist_not_auth_title">MDBList non collegato</string>
     <string name="library_empty_mdblist_not_auth_subtitle">Collega MDBList nelle Impostazioni per vedere la tua watchlist MDBList</string>
     <string name="library_transfer_row_title">Trasferisci libreria</string>
@@ -3807,7 +3839,6 @@
     <string name="playback_buffer_target_size_sub">Memoria usata per il buffering in avanti del video. Il limite segue la memoria totale di questo box. Con Budget memoria gestito attivo, l\'app sceglie la dimensione in base alla memoria libera all\'avvio della riproduzione e riduce il buffer mentre il box è a corto di memoria.</string>
     <string name="playback_buffer_target_stutter_warning">Questo box ha %1$s di memoria. Oltre %2$d MB, la riproduzione può scattare.</string>
     <string name="playback_buffer_allow_large_desc">Consente alla Dimensione buffer target di arrivare a 2 GB. Solo per box con 4 GB di memoria o più; sui box più piccoli le dimensioni grandi scattano o vanno in crash.</string>
-    <string name="playback_net_custom_desc">Connessioni impostate a mano. Se disattivato, l\'app usa una connessione e, sui box con memoria sufficiente, Accelerazione automatica ne aggiunge altre quando un film ne ha bisogno.</string>
     <string name="playback_net_auto_speedup">Accelerazione automatica</string>
     <string name="playback_net_auto_speedup_sub">Aiuta i film che vanno spesso in buffering da server lontani. L\'app chiede al box una finestra di download più grande e, sui box con memoria sufficiente, aggiunge download extra se un film resta ancora indietro. Disattivato: un solo download standard.</string>
     <string name="playback_net_auto_speedup_custom_note">Quando Connessioni è impostato su un numero, si usano le tue impostazioni di connessione. Resta solo la finestra di download più grande.</string>
@@ -3827,7 +3858,6 @@
     <string name="diag_label_audio_caps">Capacità audio dichiarate</string>
     <string name="playback_estimated_memory_parts">Uso memoria stimato: circa %1$d MB (buffer %2$d MB + download %3$d MB)</string>
     <string name="playback_estimated_memory_buffer">Uso memoria stimato: circa %1$d MB (buffer %2$d MB)</string>
-    <string name="stream_test_serving_host_label">Host di origine: %1$s</string>
     <string name="stream_test_file_label">File: %1$s</string>
     <string name="stream_test_row_warning_suffix">" \u26a0"</string>
     <string name="stream_test_verdict_leave_off">Consiglio: lascia disattivate le connessioni parallele - una sola connessione fornisce già %1$s, più di 2\u00d7 il bitrate di questo titolo.</string>
@@ -3876,7 +3906,6 @@
     <string name="assessment_item_afr">Frequenza fotogrammi &amp; risoluzione auto</string>
     <string name="assessment_item_res_match">Adattamento risoluzione</string>
     <string name="assessment_item_dv7">Gestione Dolby Vision</string>
-    <string name="assessment_item_dv5">Converti DV5 in DV8.1</string>
     <string name="assessment_item_strip_hdr10plus">Rimuovi metadati HDR10+</string>
     <string name="assessment_item_tunneling">Riproduzione Tunneled</string>
     <string name="assessment_grounds_parallel_off">Misurati %1$s con una sola connessione - già \u2265 2\u00d7 il bitrate di questo titolo; il parallelo usa memoria senza vantaggi</string>
@@ -3886,7 +3915,6 @@
     <string name="assessment_grounds_parallel_cannot">Massimo misurato: %1$s a %2$d \u00d7 %3$d MB - sotto il bitrate del titolo; questa connessione non regge lo stream</string>
     <string name="assessment_grounds_parallel_fastest">Massimo misurato: %1$s a %2$d \u00d7 %3$d MB - bitrate del titolo sconosciuto, quindi nessun giudizio di sufficienza</string>
     <string name="assessment_grounds_chunk">Abbinato al numero di connessioni qui sopra, dalla stessa misurazione</string>
-    <string name="assessment_grounds_perf_mode">Tiene i buffer grandi fuori dalla memoria normale dell\'app, dove le pulizie possono far scattare l\'immagine. I limiti di memoria seguono la fascia %1$s di questo dispositivo (sicuro %2$d MB, avviso %3$d MB), e oltre %4$d connessioni serve questa opzione</string>
     <string name="assessment_grounds_perf_mode_unsupported">Richiede Android 8.0 o successivo</string>
     <string name="assessment_grounds_native_auto">L\'app dimensiona il buffer per questo box da %1$s (fino a %2$d MB, meno quando la memoria scarseggia) e lo tiene in memoria nativa</string>
     <string name="assessment_grounds_buffer_custom_times">Lascia che il profilo di buffer qui sotto imposti le durate del buffer; la dimensione resta automatica</string>
@@ -3906,14 +3934,9 @@
     <string name="assessment_grounds_afr_on">Il display dichiara più frequenze di aggiornamento alla risoluzione attuale (%1$s)</string>
     <string name="assessment_grounds_afr_already">Già attivo - Inizio o Inizio &amp; fine è una preferenza: meno risincronizzazioni HDMI oppure l\'interfaccia che torna a 60 Hz</string>
     <string name="assessment_grounds_afr_single">Display a frequenza singola alla risoluzione attuale - niente a cui passare</string>
-    <string name="assessment_grounds_res_on">Il display offre più risoluzioni (%1$s)</string>
-    <string name="assessment_grounds_res_single">Display a risoluzione singola - niente a cui passare</string>
     <string name="assessment_grounds_display_unknown">Impossibile esaminare il display da questa schermata - lascia così e verifica a occhio</string>
     <string name="assessment_grounds_dv7_auto">Su questo dispositivo Auto diventa: %1$s</string>
     <string name="assessment_grounds_dv7_unknown">Il display non dichiara i suoi tipi HDR - Auto applica comunque una rimozione prudente verso il livello base; verifica a occhio</string>
-    <string name="assessment_grounds_dv5_on">Il display non decodifica il DV, ma sono presenti un decoder P8 e il bridge libdovi - converti così i titoli DV5 mantengono i metadati dinamici</string>
-    <string name="assessment_grounds_dv5_off_display">Il display decodifica il DV in modo nativo - la conversione è lavoro inutile</string>
-    <string name="assessment_grounds_dv5_off_nopath">Nessun decoder P8 / bridge libdovi disponibile per convertire</string>
     <string name="assessment_grounds_strip_on">Il display non dichiara l\'HDR10+, quindi i metadati dinamici possono solo confonderlo</string>
     <string name="assessment_grounds_strip_sdr">Il display non dichiara alcun HDR, quindi questa impostazione non cambia nulla</string>
     <string name="assessment_grounds_strip_off">Il display dichiara l\'HDR10+ - mantieni i metadati dinamici</string>
@@ -3931,7 +3954,6 @@
     <string name="assessment_profile_stall_sub">Margine più ampio; avvio più lento</string>
     <string name="assessment_section_header">Valutazione del dispositivo</string>
     <string name="assessment_run_title">Avvia valutazione del dispositivo</string>
-    <string name="assessment_run_running">Valutazione\u2026</string>
     <string name="assessment_run_subtitle">Misura la tua connessione con l\'ultimo stream riprodotto e controlla cosa dichiara questo dispositivo. Per risultati migliori, riproduci prima il tuo titolo più impegnativo. Le impostazioni adatte al film più pesante vanno bene anche per quelli più leggeri.</string>
     <string name="assessment_no_stream">Nessuno stream riprodotto di recente - le righe del dispositivo verranno comunque eseguite. Per le righe misurate, riproduci prima il tuo titolo abituale più impegnativo, poi ripeti.</string>
     <string name="assessment_header_title">Dati del dispositivo</string>
@@ -3950,8 +3972,6 @@
     <string name="assessment_measured_skipped">Nessuno stream riprodotto di recente - scansione saltata. Riproduci qualcosa, poi ripeti per avere le righe misurate.</string>
     <string name="assessment_currently">Attuale: %1$s</string>
     <string name="assessment_profile_values">avvio %1$d s \u00b7 rebuffer %2$d s \u00b7 min %3$d s</string>
-    <string name="assessment_profile_suggested_stable">Suggerito - la tua connessione è rimasta stabile durante la scansione</string>
-    <string name="assessment_profile_suggested_variable">Suggerito - la tua connessione ha oscillato durante la scansione</string>
     <string name="assessment_stability_line">Stabilità della connessione durante la scansione: CoV %1$s su %2$d passaggi validi (più basso = più stabile). La soglia è una stima; la scelta del profilo spetta a te.</string>
     <string name="assessment_error_prefix">Errore di scansione: %1$s - le righe calcolate qui sotto restano valide</string>
     <string name="assessment_footer">Le righe misurate sono state provate su questo dispositivo. Le righe calcolate derivano da quello che il dispositivo dichiara. Applica scrive solo le righe misurate e calcolate più il profilo che selezioni, e non cambia mai le righe da verificare. Ripristina annulla l\'ultima applicazione.</string>
@@ -4036,6 +4056,7 @@
     <string name="diagnostic_run_timed_out">Il confronto ha raggiunto il limite di due minuti, quindi i risultati sono incompleti e non c\'è nessun consiglio.</string>
     <string name="diagnostic_run_payload_limit">Il confronto ha raggiunto il limite di dati, quindi i risultati sono incompleti e non c\'è nessun consiglio.</string>
     <string name="diagnostic_comparison_limits">Fino a 2 minuti e 576 MiB di payload delle risposte tra tutti i passaggi e i nuovi tentativi. Il traffico di rete totale può essere maggiore.</string>
+    <string name="diagnostic_comparison_auto_speedup">L\'accelerazione automatica è attiva, quindi questo confronto mostra solo i risultati. Le impostazioni di connessione non verranno modificate.</string>
     <string name="stream_diagnostic_quick">Verifica rapida della sorgente</string>
     <string name="stream_diagnostic_advanced">Confronto avanzato delle sorgenti</string>
     <string name="stream_diagnostic_quick_limits">Una connessione, fino a 15 secondi e 72 MiB di payload delle risposte. Nessun consiglio sulle impostazioni. Il traffico di rete totale può essere maggiore.</string>
@@ -4057,31 +4078,21 @@
     <string name="player_speed_unavailable">La velocità di riproduzione non è disponibile nella modalità di riproduzione attuale.</string>
     <string name="player_layout_title">Pulsanti del player</string>
     <string name="player_layout_settings_subtitle">Anteprima, mostra o nascondi e sposta i pulsanti del player</string>
-    <string name="player_layout_help">Scegli visibilità e gruppo di ogni pulsante, poi spostalo prima o dopo in quel gruppo. I pulsanti compaiono solo se supportati dalla riproduzione in corso.</string>
-    <string name="player_layout_original_preview">Anteprima: valori originali. Modificare un pulsante crea un layout personalizzato; il ripristino viene applicato solo quando salvi.</string>
     <string name="player_layout_shown">Visibile</string>
     <string name="player_layout_hidden">Nascosto</string>
-    <string name="player_layout_left">Sinistra</string>
-    <string name="player_layout_centre">Centro</string>
-    <string name="player_layout_right">Destra</string>
-    <string name="player_layout_earlier">Prima</string>
-    <string name="player_layout_later">Dopo</string>
     <string name="player_layout_reset">Ripristina predefiniti</string>
     <string name="player_layout_stale">Questo profilo o il layout salvato è cambiato. Annulla e riapri l\'editor prima di salvare.</string>
     <string name="player_layout_save_failed">Salvataggio non riuscito. Riprova.</string>
     <string name="player_layout_saving">Salvataggio…</string>
     <string name="player_layout_load_failed">Impossibile aprire l\'editor dei pulsanti. Riprova.</string>
-    <string name="player_layout_group_position">%1$s %2$d</string>
     <string name="player_layout_visual_help">Premi OK per mostrare o nascondere. Tieni premuto OK per spostare, oppure scegli Sposta qui sotto.</string>
     <string name="player_layout_preview_title">Anteprima del player</string>
-    <string name="player_layout_selected">%1$s · %2$s</string>
     <string name="player_layout_move_help">Spostamento: usa le frecce per cambiare posizione; sinistra o destra possono cambiare area. OK conferma; Indietro annulla questo spostamento.</string>
     <string name="player_layout_idle_help">I pulsanti dopo Altre azioni si aprono nel suo menu. Modificali nella sezione Altre azioni qui sotto; il menu è un\'anteprima.</string>
     <string name="player_layout_defaults_help">Valori originali. Ogni modifica crea un layout personalizzato. Ripristina predefiniti ha effetto quando salvi.</string>
     <string name="player_layout_move">Sposta</string>
     <string name="player_layout_selected_group">%1$s · %2$s</string>
     <string name="player_layout_preview_unavailable">Visibile quando disponibile</string>
-    <string name="player_layout_hidden_buttons">Nascosti e non disponibili</string>
     <string name="player_layout_more_buttons">Altre azioni</string>
     <string name="player_layout_button_style">Stile: %1$s</string>
     <string name="player_layout_style_previous">Icone</string>
@@ -4106,7 +4117,6 @@
     <string name="playback_seeking_confirm">Conferma con OK</string>
     <string name="playback_seeking_confirm_desc">Sinistra e destra spostano solo l\'indicatore. Il film salta quando premi OK, con o senza miniature. Indietro annulla.</string>
     <string name="seek_thumbnails_title">Miniature di scorrimento</string>
-    <string name="seek_thumbnails_subtitle">Miniature del titolo sopra la barra di avanzamento mentre scorri il video.</string>
     <string name="seek_thumbnails_mode_off">Disattivato</string>
     <string name="seek_thumbnails_mode_off_desc">Nessuna miniatura mentre scorri il video.</string>
     <string name="seek_thumbnails_mode_hd">Fino a 1080p</string>
@@ -4120,11 +4130,8 @@
     <string name="seek_thumbnails_prepare_on">Attivo</string>
     <string name="seek_thumbnails_prepare_on_desc">Crea le miniature di scorrimento di un titolo prima che inizi. \"Inizia a guardare ora\" o Indietro avvia la riproduzione in qualsiasi momento.</string>
     <string name="seek_thumbnails_prepare_on_small_desc">Su questo dispositivo i film 4K si caricano dopo che le loro miniature sono state create.</string>
-    <string name="seek_thumbnails_from_copy_title">Miniature da una copia</string>
-    <string name="seek_thumbnails_from_copy_subtitle">Miniature più rapide per i titoli 4K da una copia 1080p o 720p, e per i titoli Usenet da una copia che non è su Usenet. Una copia presente nella cache di TorBox può essere aggiunta alla tua lista per qualche minuto.</string>
     <string name="seek_thumbnails_clear_title">Cancella le miniature salvate</string>
     <string name="seek_thumbnails_clear_subtitle">Vengono ricreate alla prossima riproduzione di un titolo.</string>
-    <string name="seek_thumbnails_cleared">Miniature salvate cancellate</string>
     <string name="seek_thumbnails_stored_empty">Vuoto</string>
     <string name="seek_thumbnails_stored_under_1mb">&lt; 1 MB</string>
     <string name="seek_thumbnails_stored_mb">%1$d MB</string>
@@ -4148,8 +4155,6 @@
     <string name="party_end">Termina il party</string>
     <string name="party_create_description">Guarda questo titolo con persone in altre case. Ognuno riproduce la propria copia dello stesso titolo e il party tiene tutti insieme.</string>
     <string name="party_not_available">Questo titolo non può essere condiviso in un party.</string>
-    <string name="party_create_hint">Crea un party, poi avvia la riproduzione. Gli ospiti che inseriscono il codice vengono portati allo stesso titolo.</string>
-    <string name="party_join_description">Inserisci il codice di sei caratteri dell\'host.</string>
     <string name="party_code_invalid">Non è un codice party. I codici hanno sei lettere o cifre.</string>
     <string name="party_ended_by_host">L\'host ha terminato il party.</string>
     <string name="party_share_code">Condividi questo codice</string>
@@ -4275,6 +4280,13 @@
     <string name="party_invite_leaves_current">Partecipando lasci il party in cui sei ora.</string>
     <string name="layout_episode_synopsis_under_row">Descrizione dell\'episodio sotto la riga</string>
     <string name="layout_episode_synopsis_under_row_sub">Mostra la descrizione dell\'episodio a fuoco sotto la riga degli episodi nello stile Arc.</string>
+    <string name="layout_detail_group_buttons">Pulsanti</string>
+    <string name="layout_detail_button_labels">Etichette dei pulsanti</string>
+    <string name="layout_detail_button_labels_sub">Mostra il nome su ogni pulsante della pagina dei dettagli nello stile Arc, oppure solo su quello selezionato.</string>
+    <string name="layout_detail_button_labels_always">Sempre</string>
+    <string name="layout_detail_button_labels_always_desc">Ogni pulsante mostra il suo nome.</string>
+    <string name="layout_detail_button_labels_on_focus">Alla selezione</string>
+    <string name="layout_detail_button_labels_on_focus_desc">Icone rotonde. Il nome appare sul pulsante selezionato.</string>
     <string name="detail_episode_synopsis_none">Ancora nessuna descrizione per questo episodio.</string>
     <string name="player_track_role_commentary">Commento</string>
     <string name="player_track_role_audio_description">Audiodescrizione</string>
@@ -4332,6 +4344,45 @@
     <string name="assessment_grounds_connections_auto_untested">Accelerazione automatica è attiva e aggiunge da sola connessioni quando un film ne ha bisogno. Nessuno stream è stato testato, quindi non ci sono velocità da mostrare.</string>
     <string name="assessment_grounds_vod_auto">Auto dimensiona in base allo spazio libero (20%% dello spazio libero entro i limiti, 1 GB di riserva), quindi la cache può arrivare fino a ≈%1$s su questo dispositivo. Finché la cache è disattivata non viene salvato nulla.</string>
     <string name="assessment_suggested">Consigliato: %1$s</string>
+    <string name="v2_look_title">Stile</string>
+    <string name="v2_look_standard">Standard</string>
+    <string name="v2_frost_title">Satinatura</string>
+    <string name="v2_frost_hint">Quanto della pagina si vede attraverso il vetro, da trasparente a satinato.</string>
+    <string name="v2_frost_hint_no_blur">Quanto della pagina si vede attraverso il vetro. Questo dispositivo o livello di qualità lo mostra senza sfocatura.</string>
+    <string name="v2_glass_colour_title">Colore del vetro</string>
+    <string name="v2_glass_colour_picture">Trasparente</string>
+    <string name="v2_glass_colour_artwork_subtitle">Prende il colore del film o della serie selezionati; altrimenti vetro trasparente</string>
+    <string name="v2_glass_colour_accent">Colore di risalto</string>
+    <string name="v2_focus_outline">Contorno</string>
+    <string name="v2_focus_glow">Bagliore</string>
+    <string name="v2_focus_glint">Riflesso</string>
+    <string name="v2_page_background_look">Segui lo stile</string>
+    <string name="v2_page_background_artwork">Immagine</string>
+    <string name="v2_page_background_posters">Locandine</string>
+    <string name="v2_page_background_plain">Semplice</string>
+    <string name="v2_page_background_help">Segui lo stile dà a ogni stile la sua pagina: l\'immagine del titolo dietro Frosted Glass, il nero dietro Pure Black e Obsidian. Immagine mostra sempre il titolo selezionato e Impostazioni tiene l\'ultimo. Semplice è la pagina dello stile senza immagini.</string>
+    <string name="v2_colour_from_artwork">Dall\'immagine</string>
+    <string name="v2_colour_from_artwork_elsewhere">Ogni titolo ha il proprio colore nelle sue pagine. Altrove: %1$s.</string>
+    <string name="theme_color_silver">Argento</string>
+    <string name="v2_glint_ring_title">Anello di riflesso</string>
+    <string name="v2_glint_frost">Riflesso satinato</string>
+    <string name="v2_glint_liquid">Bordo liquido</string>
+    <string name="v2_glint_streak">Scia di risalto</string>
+    <string name="v2_glint_prism">Prisma</string>
+    <string name="v2_glass_colour_black">Nero</string>
+    <string name="v2_glass_colour_slate">Ardesia</string>
+    <string name="v2_glass_colour_midnight">Mezzanotte</string>
+    <string name="v2_glass_colour_ocean">Oceano</string>
+    <string name="v2_glass_colour_emerald">Smeraldo</string>
+    <string name="v2_glass_colour_amber">Ambra</string>
+    <string name="v2_glass_colour_copper">Rame</string>
+    <string name="v2_glass_colour_ruby">Rubino</string>
+    <string name="v2_glass_colour_rose">Rosa</string>
+    <string name="v2_glass_colour_amethyst">Ametista</string>
+    <string name="v2_glass_colour_ice">Ghiaccio</string>
+    <string name="v2_glass_colour_custom">Personalizzato</string>
+    <string name="v2_glass_match_accent_title">Abbina il risalto al vetro</string>
+    <string name="v2_glass_match_accent_subtitle">Gli anelli di selezione e le evidenziazioni in tutta l\'app usano il Colore del vetro invece del tema colore.</string>
     <string name="playback_dim_hdr_overlays">Attenua i controlli in HDR</string>
     <string name="playback_dim_hdr_overlays_sub">Controlli del player più tenui durante la riproduzione HDR, HLG e Dolby Vision. La luminosità del video non cambia. I sottotitoli in HDR seguono lo stile HDR nelle impostazioni dei sottotitoli.</string>
     <string name="subtitle_outline_sub">Linea attorno a ogni lettera</string>
@@ -4385,7 +4436,6 @@
     <string name="format_check_full_title">Verifica completa con TV e ricevitore</string>
     <string name="format_check_full_subtitle">Circa 10 minuti. Stesse clip, più una domanda su alcune di esse riguardo a cosa mostra la TV o il ricevitore.</string>
     <string name="format_check_see_results">Vedi ultimi risultati</string>
-    <string name="format_check_progress">Verifica dei formati %1$d di %2$d · %3$s · Indietro per fermare</string>
     <string name="format_check_results_title">Risultati della verifica dei formati</string>
     <string name="format_check_summary">%1$d ok, %2$d con riserva, %3$d falliti</string>
     <string name="format_check_see_suggestions">Vedi modifiche suggerite</string>
@@ -4474,7 +4524,7 @@
     <string name="format_check_route_no_dv">Riprodotto senza il decoder Dolby Vision.</string>
     <string name="format_check_note_closed_app">L\'app si è chiusa durante questa clip l\'ultima volta, quindi è stata saltata.</string>
     <string name="format_check_dv_clip_not_judged">Impossibile da valutare su questo dispositivo. Prova invece un film in Dolby Vision.</string>
-    <string name="format_check_av1_low_memory">Questo dispositivo ha troppo poca memoria per decodificarla via software, quindi è stata saltata.</string>
+    <string name="format_check_av1_low_memory">Questo dispositivo ha troppo poca memoria per questa clip, quindi è stata saltata.</string>
     <string name="format_check_note_tunneling">La riproduzione Tunneled è attiva.</string>
     <string name="format_check_note_main_player">Il player scelto è MPV, quindi questa verifica ha usato il player principale.</string>
     <string name="format_check_note_audio_off">Questo formato è disattivato nelle tue impostazioni audio.</string>
@@ -4723,9 +4773,4 @@
     <string name="subtitle_style_ass_size">Dimensione sottotitoli stilizzati</string>
     <string name="subtitle_style_ass_size_sub">Sottotitoli ASS/SSA, che usano font e colori propri</string>
     <string name="subtitle_ass_style_note">Questa traccia usa font e colori propri. Si può cambiare solo la dimensione.</string>
-    <plurals name="player_disc_title_clips">
-        <item quantity="one">%d clip</item>
-        <item quantity="many">%d clip</item>
-        <item quantity="other">%d clip</item>
-    </plurals>
 </resources>

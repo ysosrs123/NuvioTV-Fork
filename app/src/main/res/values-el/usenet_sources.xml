@@ -5,13 +5,13 @@
     <string name="usenet_builtin_description">Εύρεση NZB και άμεση αναπαραγωγή τους με τους παρόχους σας. Τα διαπιστευτήρια παραμένουν σε αυτή τη συσκευή, σε αυτό το προφίλ.</string>
     <string name="usenet_notice_body">Αυτή η συσκευή συνδέεται απευθείας με τους indexers και τους παρόχους Usenet σας, με τους δικούς σας λογαριασμούς. Τίποτα δεν περνά από κοινόχρηστο διακομιστή.\n\n• Οι indexers και οι πάροχοί σας βλέπουν τη διεύθυνση IP αυτής της συσκευής, όπως κάθε άλλη εφαρμογή που χρησιμοποιείτε στο σπίτι.\n• Τα κλειδιά API και τα στοιχεία σύνδεσης μένουν σε αυτή τη συσκευή, σε αυτό το προφίλ.\n• Κάθε αναζήτηση καταναλώνει κλήσεις API σε κάθε ενεργό indexer. Στους indexers με χαμηλά όρια δώστε χαμηλότερη προτεραιότητα και ενεργοποιήστε την Αναζήτηση χαμηλότερων προτεραιοτήτων μόνο εφεδρικά.\n• Κάθε indexer και πάροχος εξακολουθεί να εφαρμόζει τους δικούς του κανόνες και όρια.</string>
     <string name="usenet_notice_turn_on">Ενεργοποίηση</string>
-    <string name="usenet_add_provider">Προσθήκη πάροχου NNTP</string>
+    <string name="usenet_add_provider">Προσθήκη παρόχου NNTP</string>
     <string name="usenet_add_indexer">Προσθήκη indexer Newznab</string>
-    <string name="usenet_indexer_hint">Εισαγάγετε το URL του indexer· η διαδρομή API (συνήθως /api) προστίθεται σε αυτό. Υποστηρίζει Newznab και συμβατά endpoints Prowlarr ή NZBHydra.</string>
+    <string name="usenet_indexer_hint">Εισαγάγετε το URL του indexer· η διαδρομή API (συνήθως /api) προστίθεται σε αυτό. Υποστηρίζει Newznab και συμβατά τελικά σημεία Prowlarr ή NZBHydra.</string>
     <string name="usenet_sources_needed">Προσθέστε και ενεργοποιήστε τουλάχιστον έναν πάροχο και έναν indexer για αναζήτηση.</string>
     <string name="usenet_source_name">Όνομα</string>
     <string name="usenet_source_enabled">Ενεργό</string>
-    <string name="usenet_source_disabled">Απενεργοποιημένο</string>
+    <string name="usenet_source_disabled">Ανενεργό</string>
     <string name="usenet_source_edit">Επεξεργασία</string>
     <string name="usenet_source_delete">Διαγραφή πηγής</string>
     <string name="usenet_delete_confirm">Αφαίρεση αυτής της πηγής και των αποθηκευμένων διαπιστευτηρίων της από αυτό το προφίλ;</string>
@@ -54,7 +54,7 @@
     <string name="usenet_test_running">Έλεγχος δυνατοτήτων indexer…</string>
     <string name="usenet_test_success">Η σύνδεση με τον indexer ολοκληρώθηκε.</string>
     <string name="usenet_test_failed">Δεν ήταν δυνατή η σύνδεση. Ελέγξτε το URL του API, το κλειδί και τα όρια του indexer.</string>
-    <string name="usenet_edit_provider">Επεξεργασία πάροχου NNTP</string>
+    <string name="usenet_edit_provider">Επεξεργασία παρόχου NNTP</string>
     <string name="usenet_edit_indexer">Επεξεργασία indexer Newznab</string>
     <string name="usenet_priority">Προτεραιότητα</string>
     <string name="usenet_priority_value">Προτεραιότητα %1$d</string>
@@ -68,7 +68,7 @@
     <string name="usenet_show_release_names">Εμφάνιση ονομάτων κυκλοφοριών</string>
     <string name="usenet_show_release_names_description">Εμφανίζει το όνομα κυκλοφορίας κάθε αποτελέσματος πάνω από τις λεπτομέρειές του. Όταν είναι κρυφό, το release group μπαίνει στο τέλος των λεπτομερειών.</string>
     <string name="usenet_hide_duplicates_description">Εμφάνιση μία φορά μιας κυκλοφορίας που βρήκαν πολλοί indexers, από τον indexer με την υψηλότερη προτεραιότητα.</string>
-    <string name="usenet_provider_test">Δοκιμή πάροχου</string>
+    <string name="usenet_provider_test">Δοκιμή παρόχου</string>
     <string name="usenet_provider_test_running">Σύνδεση με τον πάροχο…</string>
     <string name="usenet_provider_test_success">Συνδέθηκε και έγινε είσοδος.</string>
     <string name="usenet_provider_test_connected">Συνδέθηκε. Δεν απαιτήθηκε είσοδος.</string>

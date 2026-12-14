@@ -349,7 +349,11 @@ internal object BlurayPlaylistResolver {
     private fun fetchBytes(client: OkHttpClient, url: HttpUrl, headers: Map<String, String>, maxBytes: Int): ByteArray? {
         return try {
             val request = Request.Builder().url(url).get().apply {
-                headers.forEach { (key, value) -> if (!key.equals("Range", ignoreCase = true)) header(key, value) }
+                headers.forEach { (key, value) ->
+                    if (!key.equals("Range", ignoreCase = true)) {
+                        runCatching { header(key, value) }
+                    }
+                }
                 header("Range", "bytes=0-${maxBytes - 1}")
             }.build()
             client.newCall(request).execute().use { response ->

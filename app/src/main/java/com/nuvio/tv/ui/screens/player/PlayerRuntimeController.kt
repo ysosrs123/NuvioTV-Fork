@@ -254,6 +254,7 @@ class PlayerRuntimeController(
 
     /** The screen was timed at another rate than Android reported for this film. */
     internal var refreshMismatch: com.nuvio.tv.core.player.DisplayRefreshMeter.Reading? = null
+    internal val vsyncChecks = VsyncCheckState()
 
     init {
         PlayerMemoryReporter.bufferedAheadProvider = bufferedAheadProvider
@@ -627,6 +628,8 @@ class PlayerRuntimeController(
     internal var lateVideoResyncFailed: Boolean = false
     internal var stallWatchdogJob: Job? = null
     internal var startupWatchdogJob: Job? = null
+    internal var preparingLimitJob: Job? = null
+    internal val preparingLimitMark = PreparingLimitMark()
     internal var startupWatchdogCardUrl: String? = null
     internal var seekSourceLogJob: Job? = null
     internal var hideControlsJob: Job? = null
@@ -754,6 +757,7 @@ class PlayerRuntimeController(
 
     internal var rebufferTotalMs: Long = 0L
     internal var rebufferStartedAtMs: Long = 0L
+    internal val rebufferDelivery = RebufferDelivery()
     /** Back buffer (ms) currently in force, after the first-frame DV7/low-RAM resolution. */
     internal var effectiveBackBufferDurationMs: Int = 0
     /** Custom LoadControl for this playback (null when using stock); used to resolve the back buffer at first frame. */
@@ -906,6 +910,7 @@ class PlayerRuntimeController(
     internal var hasAppliedRememberedAudioSelection: Boolean = false
     internal var hasInitializedAudioAmplificationForSession: Boolean = false
     internal var hasInitializedCenterMixForSession: Boolean = false
+    internal var nightScheduleJob: Job? = null
     internal var rememberAudioDelayPerDeviceEnabled: Boolean = false
     internal var currentAudioOutputRoute: AudioOutputRoute? = null
     /** PCM or bitstream as last read from the current player's output, and the class whose saved delay is applied. */
@@ -919,6 +924,7 @@ class PlayerRuntimeController(
     internal var lastBitstreamOutputReading: Pair<PlaybackException, BitstreamOutputReading?>? = null
     internal var tunnelDeadClockSignature: String? = null
     internal var audioRouteChangeJob: Job? = null
+    internal var audioRouteChangeFromRoute: AudioOutputRoute? = null
     internal var passthroughReturnCheckJob: Job? = null
     internal var audioReselectPendingFor: ExoPlayer? = null
     internal val passthroughReturnRebuilds: MutableMap<String, Int> = mutableMapOf()
@@ -973,6 +979,7 @@ class PlayerRuntimeController(
     internal var mpvErrorRecoveryArmed: Boolean = false
     internal var mpvFallbackUserAgentRetried: Boolean = false
     internal var mpvLastRequestedStartPositionMs: Long = 0L
+    internal var mpvLastRequestedStartUrl: String? = null
     internal var mpvStableProgressResetJob: Job? = null
     @Volatile internal var mpvLastErrorLogLine: String? = null
     internal var mpvLastHttpErrorAtMs: Long = 0L
@@ -1113,6 +1120,8 @@ class PlayerRuntimeController(
     internal var playerNoticeJob: Job? = null
     internal val audioDisabledForcedStreamUrls: MutableSet<String> = mutableSetOf()
     internal val audioPlayedStreamUrls: MutableSet<String> = mutableSetOf()
+    internal val positionStallRecovery = PositionStallRecovery()
+    internal var positionStallSelfSeek: Boolean = false
     internal val soundReturnTriedStreamUrls: MutableSet<String> = mutableSetOf()
     internal var soundReturnJob: Job? = null
     // URLs proven dead this session (sniff failure on a non-media body, or HTTP

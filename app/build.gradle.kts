@@ -375,6 +375,16 @@ android {
         }
     }
 
+    androidResources {
+        // Only the languages Arc is translated into; library-only languages would leave the app half English anyway.
+        // Add a new language here when its strings folder is added.
+        localeFilters += listOf(
+            "en", "ar", "b+es+419", "b+sr+Latn", "bg", "bn", "bs", "cs", "da", "de", "el", "es", "fr", "hi", "hr",
+            "hu", "in", "it", "iw", "ja", "lt", "nl", "no", "pl", "pt", "pt-rBR", "pt-rPT", "ro", "ru", "sk", "sl",
+            "sq", "sr", "sv", "ta", "tr", "uk", "vi", "zh", "zh-rCN", "zh-rTW"
+        )
+    }
+
     testOptions {
         unitTests.isReturnDefaultValues = true
     }

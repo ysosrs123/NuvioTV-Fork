@@ -14,6 +14,7 @@ import com.nuvio.tv.data.mediaserver.messageRes
 import com.nuvio.tv.data.mediaserver.serverFailure
 import com.nuvio.tv.data.remote.api.AddonApi
 import com.nuvio.tv.domain.model.Addon
+import com.nuvio.tv.domain.model.isSeriesLikeType
 import com.nuvio.tv.domain.model.EpisodeScheduleResult
 import com.nuvio.tv.domain.model.Meta
 import com.nuvio.tv.domain.model.AddonResource
@@ -34,6 +35,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -69,6 +71,7 @@ class MetaRepositoryImpl @Inject constructor(
          *  that don't set meaningful Cache-Control headers. */
         private const val MIN_META_TTL_MS = 5L * 60 * 1000
         private const val SERVER_META_TTL_MS = 60_000L
+        private const val SERIES_FALLBACK_TIMEOUT_MS = 6_000L
         /**
          * How long a meta lookup waits for the installed addon list to populate.
          *
@@ -390,7 +393,9 @@ class MetaRepositoryImpl @Inject constructor(
                         val ttlMs = parseMaxAgeMs(response.headers()["Cache-Control"])
                         val cached = CachedMeta(meta, System.currentTimeMillis() + ttlMs)
                         metaCache[cacheKey] = cached
-                        addonMetaCache[metaLookupCacheKey(requestedType, id)] = cached
+                        if (!(meta.expectsEpisodes() && !meta.hasNumberedEpisodes())) {
+                            addonMetaCache[metaLookupCacheKey(requestedType, id)] = cached
+                        }
                         SingleMetaFetch(meta, response.code())
                     } else {
                         SingleMetaFetch(null, response.code())
@@ -603,22 +608,43 @@ class MetaRepositoryImpl @Inject constructor(
                     // Normalize source addon URL for comparison so we can detect
                     // when the candidate is the same addon that served the catalog.
                     val normalizedSourceUrl = sourceAddonBaseUrl?.let(::normalizedAddonKey)
+                    val isSeries = inferredType.equals("series", ignoreCase = true)
+                    val isAnime = inferredType.equals("anime", ignoreCase = true)
+                    var metaWithoutEpisodes: CachedMeta? = null
+                    val addonsWithoutEpisodes = mutableSetOf<String>()
+
+                    fun lacksEpisodes(meta: Meta): Boolean =
+                        (isSeries || (isAnime && meta.expectsEpisodes())) && !meta.hasNumberedEpisodes()
 
                     for ((addon, candidateType) in prioritizedCandidates) {
+                        if (normalizedAddonKey(addon.baseUrl) in addonsWithoutEpisodes) continue
                         // If this candidate is the same addon that provided the catalog
                         // data for this item, the item already carries its meta —
                         // return immediately without making a request and without
                         // trying further addons.
-                        if (normalizedSourceUrl != null) {
+                        if (normalizedSourceUrl != null && metaWithoutEpisodes == null) {
                             if (normalizedAddonKey(addon.baseUrl) == normalizedSourceUrl) {
                                 Log.d(TAG, "Source addon matched, catalog meta is sufficient addon=${addon.name} type=$candidateType id=$id")
                                 return@async MetaLookupResult.SourceSufficient
                             }
                         }
 
-                        metaCache[addonMetaCacheKey(addon.baseUrl, candidateType, id)]?.takeUnless { it.isExpired() }?.let { cached ->
-                            addonMetaCache[cacheKey] = cached
-                            return@async MetaLookupResult.Found(cached.meta)
+                        val cachedForAddon = metaCache[addonMetaCacheKey(addon.baseUrl, candidateType, id)]
+                            ?.takeUnless { it.isExpired() }
+                        if (cachedForAddon != null && lacksEpisodes(cachedForAddon.meta)) {
+                            if (metaWithoutEpisodes == null) metaWithoutEpisodes = cachedForAddon
+                            addonsWithoutEpisodes += normalizedAddonKey(addon.baseUrl)
+                            continue
+                        }
+                        cachedForAddon?.let { cached ->
+                            val resolved = metaWithoutEpisodes?.let { preferred ->
+                                CachedMeta(
+                                    preferred.meta.withEpisodesFrom(cached.meta),
+                                    minOf(preferred.expiresAtMs, cached.expiresAtMs)
+                                )
+                            } ?: cached
+                            addonMetaCache[cacheKey] = resolved
+                            return@async MetaLookupResult.Found(resolved.meta)
                         }
 
                         holdWhilePlayerOpen(caller)
@@ -654,10 +680,22 @@ class MetaRepositoryImpl @Inject constructor(
                                     val meta = metaDto.toDomain(context.getString(R.string.episodes_episode))
                                     val ttlMs = parseMaxAgeMs(response.headers()["Cache-Control"])
                                     val cached = CachedMeta(meta, System.currentTimeMillis() + ttlMs)
-                                    addonMetaCache[cacheKey] = cached
                                     metaCache[addonMetaCacheKey(addon.baseUrl, candidateType, id)] = cached
+                                    if (lacksEpisodes(meta)) {
+                                        Log.d(TAG, "Meta has no episodes, trying next addon addonId=${addon.id} type=$candidateType id=$id")
+                                        if (metaWithoutEpisodes == null) metaWithoutEpisodes = cached
+                                        addonsWithoutEpisodes += normalizedAddonKey(addon.baseUrl)
+                                        continue
+                                    }
+                                    val resolved = metaWithoutEpisodes?.let { preferred ->
+                                        CachedMeta(
+                                            preferred.meta.withEpisodesFrom(meta),
+                                            minOf(preferred.expiresAtMs, cached.expiresAtMs)
+                                        )
+                                    } ?: cached
+                                    addonMetaCache[cacheKey] = resolved
                                     Log.d(TAG, "Meta fetch success addonId=${addon.id} type=$candidateType id=$id ttl=${ttlMs}ms")
-                                    return@async MetaLookupResult.Found(meta)
+                                    return@async MetaLookupResult.Found(resolved.meta)
                                 }
                                 Log.d(TAG, "Meta response was null addonId=${addon.id} type=$candidateType id=$id")
                                 loopFailures += buildMissingMetaFailure(addon)
@@ -682,6 +720,19 @@ class MetaRepositoryImpl @Inject constructor(
                             /* try next */
                         }
                     }
+                    metaWithoutEpisodes?.let { preferred ->
+                        val fromSeriesAddon = if (isAnime) {
+                            seriesFallbackMeta(addons, prioritizedCandidates, addonsWithoutEpisodes, id, caller, fromTitlePage)
+                        } else null
+                        val resolved = fromSeriesAddon?.let {
+                            CachedMeta(
+                                preferred.meta.withEpisodesFrom(it.meta),
+                                minOf(preferred.expiresAtMs, it.expiresAtMs)
+                            )
+                        } ?: preferred
+                        addonMetaCache[cacheKey] = resolved
+                        return@async MetaLookupResult.Found(resolved.meta)
+                    }
                     val allAttemptsMissing = attempted > 0 &&
                         attempted == prioritizedCandidates.size && allMissing
                     // Cache only a definitive absence. A network/server failure must
@@ -702,6 +753,67 @@ class MetaRepositoryImpl @Inject constructor(
         if (deferred !== created) noteJoined(deferred, caller)
 
         emit(lookupOutcome(deferred.await(), requestedType, id))
+    }
+
+    /**
+     * Asks the series add-ons that were not candidates for an anime item at the same time, with
+     * a short deadline, and takes the first in installed order that has numbered episodes. A
+     * miss here is not recorded: these add-ons were never asked to know this id.
+     */
+    private suspend fun seriesFallbackMeta(
+        addons: List<Addon>,
+        asked: Collection<Pair<Addon, String>>,
+        skipped: Set<String>,
+        id: String,
+        caller: String,
+        fromTitlePage: Boolean
+    ): CachedMeta? {
+        val askedKeys = asked.map { normalizedAddonKey(it.first.baseUrl) }.toSet() + skipped
+        val candidates = addons.filter { addon ->
+            val meta = addon.resources.firstOrNull { it.name == "meta" }
+            val declaresPrefix = !meta?.idPrefixes.isNullOrEmpty() || addon.idPrefixes.isNotEmpty()
+            addon.supportsMetaType("series") && addon.supportsMetaId(id) &&
+                (declaresPrefix || id.startsWith("tt", ignoreCase = true)) &&
+                normalizedAddonKey(addon.baseUrl) !in askedKeys
+        }.distinctBy { normalizedAddonKey(it.baseUrl) }
+        if (candidates.isEmpty()) return null
+        return coroutineScope {
+            val requests = candidates.map { addon -> async { fetchSeriesCandidate(addon, id, caller, fromTitlePage) } }
+            try {
+                for (request in requests) {
+                    request.await()?.takeIf { it.meta.hasNumberedEpisodes() }?.let { return@coroutineScope it }
+                }
+                null
+            } finally {
+                requests.forEach { it.cancel() }
+            }
+        }
+    }
+
+    private suspend fun fetchSeriesCandidate(addon: Addon, id: String, caller: String, fromTitlePage: Boolean): CachedMeta? {
+        val cacheKey = addonMetaCacheKey(addon.baseUrl, "series", id)
+        metaCache[cacheKey]?.takeUnless { it.isExpired() }?.let { return it }
+        val host = addonHost(addon.baseUrl)
+        if (!fromTitlePage && (rateLimits.isPaused(host) || metaMisses.isResting(addon.missKey(id)))) {
+            noteSkipped(caller, addon.name)
+            return null
+        }
+        noteRequest(caller, addon.name)
+        return try {
+            val response = withTimeoutOrNull(SERIES_FALLBACK_TIMEOUT_MS) {
+                api.getMeta(buildMetaUrl(addon.baseUrl, "series", id))
+            } ?: return null
+            noteResponse(host, addon.name, response.code(), response.headers()["Retry-After"])
+            if (!response.isSuccessful) return null
+            val dto = usableMeta(response.body()?.meta, host, addon.name) ?: return null
+            val meta = dto.toDomain(context.getString(R.string.episodes_episode))
+            CachedMeta(meta, System.currentTimeMillis() + parseMaxAgeMs(response.headers()["Cache-Control"]))
+                .also { metaCache[cacheKey] = it }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        }
     }
 
     override suspend fun addonClaimsMeta(id: String): Boolean =
@@ -1165,3 +1277,19 @@ class MetaRepositoryImpl @Inject constructor(
         return addonMetaCache[cacheKey]?.takeIf { !it.isExpired() }?.meta
     }
 }
+
+internal fun Meta.expectsEpisodes(): Boolean = isSeriesLikeType(apiType, includeAnime = false)
+
+internal fun Meta.hasNumberedEpisodes(): Boolean = videos.any { it.season != null || it.episode != null }
+
+internal fun Meta.withEpisodesFrom(source: Meta): Meta = copy(
+    name = name.ifBlank { source.name },
+    poster = poster?.takeIf { it.isNotBlank() } ?: source.poster,
+    background = background?.takeIf { it.isNotBlank() } ?: source.background,
+    logo = logo?.takeIf { it.isNotBlank() } ?: source.logo,
+    description = description?.takeIf { it.isNotBlank() } ?: source.description,
+    imdbId = imdbId?.takeIf { it.isNotBlank() } ?: source.imdbId,
+    videos = source.videos,
+    seasonPosters = source.seasonPosters + seasonPosters,
+    hasVideos = source.hasVideos
+)

@@ -221,6 +221,7 @@
     <string name="episodes_season_actions">Season actions</string>
 
     <string name="detail_added_to_library">Added to library</string>
+    <string name="cd_in_library">In library</string>
     <string name="detail_removed_from_library">Removed from library</string>
     <string name="detail_episode_marked_watched">Episode marked as watched</string>
     <string name="detail_episode_marked_unwatched">Episode marked as unwatched</string>
@@ -538,13 +539,9 @@
 
     <!-- SettingsScreen categories -->
     <string name="settings_experience">Experience</string>
-    <string name="settings_experience_subtitle">Essential or Advanced</string>
     <string name="settings_account">Account</string>
-    <string name="settings_account_subtitle">Account and sync status</string>
     <string name="settings_profiles">Profiles</string>
-    <string name="settings_profiles_subtitle">Manage user profiles</string>
     <string name="settings_layout">Layout</string>
-    <string name="settings_layout_subtitle">Home structure and poster styles</string>
     <string name="settings_content_discovery">Content &amp; discovery</string>
     <string name="settings_content_discovery_subtitle">Add-ons, plugins, catalogs, and discovery sources</string>
     <string name="settings_content_discovery_addons_subtitle">Manage add-ons, catalog order, and collections</string>
@@ -553,10 +550,8 @@
     <string name="settings_plugins_subtitle">Repositories and providers</string>
     <string name="settings_integration">Integrations</string>
     <string name="settings_playback">Playback</string>
-    <string name="settings_playback_subtitle">Player, subtitles, and auto-play</string>
     <string name="settings_trakt_subtitle">Open Trakt connection screen</string>
     <string name="settings_tracking_title">Tracking</string>
-    <string name="settings_tracking_subtitle">Manage Trakt and Simkl connections</string>
     <string name="settings_tracking_description">Connect tracking providers and choose which one powers your Library and Continue watching.</string>
     <string name="tracking_accounts_title">Accounts</string>
     <string name="tracking_accounts_subtitle">Connect and manage tracking services</string>
@@ -605,7 +600,6 @@
     <string name="trakt_name">Trakt</string>
     <string name="simkl_name">Simkl</string>
     <string name="mdblist_name">MDBList</string>
-    <string name="settings_about_subtitle">Version and policies</string>
     <string name="settings_network">Network speed</string>
     <string name="settings_network_subtitle">Latency and download diagnostics</string>
     <string name="settings_advanced">Advanced</string>
@@ -755,7 +749,6 @@
     <string name="advanced_confirm_exit_subtitle">Fully terminate the app and free memory when exiting. Requires pressing back twice to confirm.</string>
     <string name="confirm_exit_toast">Press back again to exit</string>
     <string name="settings_debug">Debug</string>
-    <string name="settings_debug_subtitle">Developer tools and feature flags</string>
     <string name="settings_plugins_section_subtitle">Manage repositories, providers, and plugin states</string>
     <string name="settings_account_section_subtitle">Account and sync status</string>
     <string name="account_stat_addons">addons</string>
@@ -843,8 +836,6 @@
     <string name="contributors_hide_kofi_qr">Hide Ko-fi QR</string>
     <string name="contributors_profile_unavailable">GitHub profile link unavailable.</string>
 
-    <string name="playback_section_general">General</string>
-    <string name="playback_section_general_desc">Core playback behavior.</string>
     <string name="playback_loading_overlay">Loading overlay</string>
     <string name="playback_section_player_title">Player</string>
     <string name="playback_section_player_title_desc">Internal engine and error fallback.</string>
@@ -889,9 +880,6 @@
     <string name="skip_movie_credits">Skip credits</string>
     <string name="skip_to_post_credits">Skip to post-credits</string>
     <string name="playback_auto_frame_rate">Auto frame rate &amp; resolution</string>
-    <string name="playback_section_player">Player &amp; stream selection</string>
-    <string name="playback_section_player_desc">Player preference, auto-play, and source filtering.</string>
-    <string name="playback_player">Player</string>
     <string name="playback_player_internal">Internal</string>
     <string name="playback_player_external">External</string>
     <string name="playback_player_ask">Ask every time</string>
@@ -916,12 +904,8 @@
     <string name="playback_external_forward_subtitles_sub">Fetch subtitles in your preferred language from addons and pass them to the external player.</string>
     <string name="playback_external_send_skip_segments">Send intro and outro timestamps</string>
     <string name="playback_external_send_skip_segments_sub">Pass resolved intro/outro skip timestamps to the external player for auto-skipping. Only works in players that support it; other players ignore it.</string>
-    <string name="playback_section_audio">Audio &amp; video</string>
-    <string name="playback_section_audio_desc">Audio controls and video compatibility.</string>
     <string name="playback_section_subtitles">Subtitles</string>
     <string name="playback_section_subtitles_desc">Language, style, and render mode.</string>
-    <string name="playback_afr_open">Open</string>
-    <string name="playback_afr_closed">Closed</string>
     <string name="playback_afr_off">Off</string>
     <string name="playback_afr_off_sub">Don\'t change display refresh rate.</string>
     <string name="playback_afr_on_start">On start</string>
@@ -966,6 +950,7 @@
     <string name="audio_trailer_section">Trailer</string>
     <string name="audio_autoplay_trailers">Auto-play trailers</string>
     <string name="audio_autoplay_trailers_sub">Automatically play trailers on detail and post-play screens</string>
+    <string name="audio_autoplay_trailers_sub_direct_only">Automatically play trailers on detail and post-play screens. Requires a meta addon that returns direct trailer streams, YouTube trailers are not supported in this version.</string>
     <string name="audio_trailer_delay">Trailer delay</string>
     <string name="audio_section">Audio</string>
     <string name="audio_lang_default">Default (media file)</string>
@@ -1212,9 +1197,10 @@
     <string name="autoplay_quality_rules_title">Quality rules</string>
     <string name="autoplay_quality_rules_subtitle">Filters, sorting and release-group tiers in Connected services.</string>
     <string name="stream_sort_sources">Sort sources</string>
-    <string name="stream_sort_sources_sub">Order of the stream list. Best quality first uses your Quality rules.</string>
+    <string name="stream_sort_sources_sub">Order of the stream list. Both sorted options follow the resolution order in your Quality rules.</string>
     <string name="stream_sort_sources_source_order">Source order</string>
     <string name="stream_sort_sources_best_first">Best quality first</string>
+    <string name="stream_sort_sources_resolution_then_size">Resolution, then size</string>
     <string name="autoplay_post_play_recommendations">Post-play recommendations</string>
     <string name="autoplay_post_play_recommendations_sub">Show recommendations near the end of movies and series.</string>
     <string name="autoplay_post_play_movie_threshold">Movie recommendation timing</string>
@@ -1254,7 +1240,7 @@
     <string name="autoplay_regex_title">Regex pattern</string>
     <string name="autoplay_no_items">No items available</string>
     <string name="autoplay_mode_manual_desc">Always show source list and let me choose.</string>
-    <string name="autoplay_mode_first_desc">Play the first available source automatically.</string>
+    <string name="autoplay_mode_first_desc">Play the source at the top of the list automatically, in your Sort sources order.</string>
     <string name="autoplay_mode_regex_desc">Play first source whose text matches your regex pattern.</string>
     <string name="autoplay_mode_quality">Best quality</string>
     <string name="autoplay_mode_quality_desc">Rank sources by resolution, HDR, source type, audio (lossless first) and container, then play the top pick.</string>
@@ -1425,7 +1411,9 @@
     <string name="layout_autoplay_trailer">Autoplay trailer</string>
     <string name="layout_autoplay_trailer_expanded">Autoplay trailer in expanded card</string>
     <string name="layout_autoplay_trailer_sub">Play trailer preview for focused content when available.</string>
+    <string name="layout_autoplay_trailer_sub_direct_only">Play trailer preview for focused content when available. Requires a meta addon that returns direct trailer streams, YouTube trailers are not supported in this version.</string>
     <string name="layout_autoplay_trailer_expanded_sub">Play trailer inside expanded backdrop when available.</string>
+    <string name="layout_autoplay_trailer_expanded_sub_direct_only">Play trailer inside expanded backdrop when available. Requires a meta addon that returns direct trailer streams, YouTube trailers are not supported in this version.</string>
     <string name="layout_trailer_muted">Play trailer muted</string>
     <string name="layout_trailer_muted_sub_preview">Mute trailer audio during autoplay preview.</string>
     <string name="layout_trailer_muted_sub_expanded">Mute trailer audio in expanded cards.</string>
@@ -1511,6 +1499,8 @@
     <!-- Custom Poster Web Page -->
     <string name="layout_always_show_landscape_clearlogo">Always Backdrop with Logo for Landscape Posters</string>
     <string name="layout_always_show_landscape_clearlogo_sub">Ignore landscape poster from addon and use backdrop with clearlogo overlay instead.</string>
+    <string name="layout_show_library_badge">Show \"In Library\" Badge</string>
+    <string name="layout_show_library_badge_sub">Mark posters of titles in your library with a bookmark badge.</string>
     <string name="layout_addon_landscape_backdrop_logo">Backdrop with Logo on add-on landscape rows</string>
     <string name="layout_addon_landscape_backdrop_logo_sub">Rows an add-on already shows as landscape use its own pictures. Turn on to use the backdrop with the title logo there too.</string>
     <string name="layout_hero_description_auto_scroll">Auto-scroll descriptions</string>
@@ -1581,6 +1571,7 @@
     <string name="mdblist_code_expired">This code has expired. Try again to get a new code.</string>
     <string name="mdblist_access_denied">Connection was declined. Try again to connect your account.</string>
     <string name="mdblist_authorization_revoked">Your MDBList connection has expired or been revoked. Connect again to resume syncing.</string>
+    <string name="mdblist_signed_out_by_server">MDBList ended this sign-in on %1$s. Connect again to resume syncing.</string>
     <string name="mdblist_unavailable">Could not sync with MDBList. Please try again.</string>
     <string name="mdblist_rate_limited">MDBList’s request limit has been reached. Syncing will resume after the limit resets.</string>
     <string name="mdblist_revoke_failed">Disconnected on this device. Remove this app in your MDBList account settings to revoke its access.</string>
@@ -1887,7 +1878,6 @@
     <string name="trakt_setting_off">Off</string>
     <string name="trakt_watch_progress_trakt_selected">Watch progress source set to Trakt</string>
     <string name="trakt_watch_progress_nuvio_selected">Watch progress source set to Nuvio Sync</string>
-    <string name="trakt_watch_progress_mdblist_selected">Watch progress source set to MDBList</string>
     <string name="trakt_continue_watching_window">Continue watching window</string>
     <string name="trakt_continue_watching_subtitle">Trakt history considered for continue watching</string>
     <string name="trakt_unaired_next_up">Unaired Next Up Episodes</string>
@@ -2027,12 +2017,13 @@
     <string name="profile_copy_settings_action">Copy settings</string>
     <string name="profile_copy_settings_copying">Copying\u2026</string>
     <string name="profile_copy_settings_apply">Apply</string>
-    <string name="profile_copy_settings_credentials_off">API keys: do not copy</string>
-    <string name="profile_copy_settings_credentials_on">API keys: copy missing keys</string>
-    <string name="profile_copy_settings_details">Existing API keys are kept. OAuth, addons, plugins, home layout, PIN, history, library, downloads, and device-specific settings stay unchanged.</string>
+    <string name="profile_copy_settings_credentials_off">API keys and servers: do not copy</string>
+    <string name="profile_copy_settings_credentials_on">API keys and servers: copy missing ones</string>
+    <string name="profile_copy_settings_details">Existing API keys and servers are kept. Servers are copied without their sign-in, so this profile signs in to each one itself. OAuth, addons, plugins, home layout, PIN, history, library, downloads, and device-specific settings stay unchanged.</string>
     <string name="profile_copy_settings_exclusions">OAuth, addons, plugins, home layout, PIN, history, library, downloads, and device-specific settings stay unchanged.</string>
     <string name="profile_copy_settings_success">Settings copied from %1$s to %2$s.</string>
     <string name="profile_copy_settings_error">Could not copy settings. Check your connection and try again.</string>
+    <string name="profile_copy_servers_error">Settings copied, but the servers or Usenet sources could not be copied. You can retry from Profile options.</string>
     <string name="profile_copy_settings_created_success">Profile created with settings from %1$s.</string>
     <string name="profile_copy_settings_created_error">Profile created, but settings could not be copied. You can retry from Profile options.</string>
     <string name="profile_create_error">Could not create profile. Try again.</string>
@@ -2084,9 +2075,11 @@
     <string name="addon_readonly_notice">Using primary profile\'s addons and can\'t be changed</string>
     <string name="addon_install_title">Install addon</string>
     <string name="addon_install_placeholder">https://example.com</string>
+    <string name="addon_install_notice">Addons are made by other people, not by Arc. What you install and play is your responsibility.</string>
     <string name="addon_installing">Installing</string>
     <string name="addon_install_btn">Install</string>
     <string name="addon_install_success">Installed %1$s</string>
+    <string name="addon_link_install_body">A link asks to install %1$s from %2$s. Install only addons you trust.</string>
     <string name="addon_tracking_consent_title">Tracking addon</string>
     <string name="addon_tracking_consent_body">%1$s is a tracking addon. Nuvio Arc will send it your activity: what you play, pause and stop with the playback position, what you add to or remove from your library, and what you mark as watched or unwatched. This data leaves Nuvio Arc and is handled by the addon\'s developer and the service it connects to.</string>
     <string name="addon_tracking_consent_checkbox">I agree to share my watch activity and library with this addon</string>
@@ -2248,6 +2241,8 @@
     <string name="player_error_title">Playback Error</string>
     <string name="player_go_back">Go back</string>
     <string name="player_switch_to_mpv">Switch to MPV player</string>
+    <string name="player_play_without_audio">Play anyway without audio</string>
+    <string name="player_audio_unavailable_hint">The audio track of this stream cannot be decrypted because its DRM key is missing. You can still watch the video without audio.</string>
     <string name="report_panel_title">Report a problem</string>
     <string name="report_panel_what">What happened?</string>
     <string name="report_panel_what_hint">Choose all that fit.</string>
@@ -2417,7 +2412,6 @@
     <string name="player_speed_title">Playback speed</string>
     <string name="player_more_actions_title">More actions</string>
     <string name="player_more_short">More</string>
-    <string name="player_layout_more_fixed">Fixed at far right</string>
     <string name="player_layout_more_hidden_help">More and its menu actions are hidden. Show More to restore its popup, or move an action out of More to show it directly.</string>
     <string name="player_layout_more_fixed_help">Press OK to hide or show More. It stays at the far right. Move other buttons past it to put them in its menu or take them out.</string>
     <string name="player_more_speed">Playback speed</string>
@@ -2437,6 +2431,7 @@
     <string name="stream_info_filename">Filename</string>
     <string name="stream_info_size">Size</string>
     <string name="stream_info_codec">Codec</string>
+    <string name="stream_info_dolby_vision">Dolby Vision</string>
     <string name="stream_info_resolution">Resolution</string>
     <string name="stream_info_frame_rate">Frame rate</string>
     <string name="stream_info_bitrate">Bitrate</string>
@@ -2500,6 +2495,16 @@
     <string name="audio_night_mode_unavailable">Off during passthrough, because the sound goes to your amplifier untouched.</string>
     <string name="audio_night_mode_settings_sub">Lifts quiet moments and leaves loud ones as they were mixed. Works on sound the app decodes, not during passthrough.</string>
     <string name="audio_night_mode_dialog_subtitle">Evens out loud and quiet moments. Works on TV speakers, soundbars and amplifiers fed PCM. Passthrough sound is never changed.</string>
+    <string name="audio_night_schedule_title">Night mode on a schedule</string>
+    <string name="audio_night_schedule_off_sub">Turns night mode on by itself at the times you set.</string>
+    <string name="audio_night_schedule_summary">%1$s from %2$s to %3$s</string>
+    <string name="audio_night_schedule_level">Level on the schedule</string>
+    <string name="audio_night_schedule_from">From</string>
+    <string name="audio_night_schedule_until">Until</string>
+    <string name="audio_night_schedule_from_title">Night mode from</string>
+    <string name="audio_night_schedule_until_title">Night mode until</string>
+    <string name="audio_night_schedule_picker_sub">An end time before the start time carries on past midnight.</string>
+    <string name="audio_night_schedule_player_line">On until %1$s (schedule)</string>
     <string name="audio_night_mode_off_desc">Sound as it was mixed.</string>
     <string name="audio_night_mode_light_desc">A gentle lift for quiet scenes and soft speech.</string>
     <string name="audio_night_mode_medium_desc">For evenings. Quiet speech and effects come up and loud scenes stay strong.</string>
@@ -2746,8 +2751,6 @@
     <string name="library_empty_trakt_not_auth_subtitle">Connect your Trakt account in Settings to view your Trakt library</string>
     <string name="library_empty_simkl_not_auth_title">Simkl not connected</string>
     <string name="library_empty_simkl_not_auth_subtitle">Connect your Simkl account in Settings to view your Simkl library</string>
-    <string name="library_empty_mdblist_title">No %1$s on your watchlist</string>
-    <string name="library_empty_mdblist_subtitle">Use + in details to add items to your MDBList watchlist</string>
     <string name="library_empty_mdblist_not_auth_title">MDBList not connected</string>
     <string name="library_empty_mdblist_not_auth_subtitle">Connect MDBList in Settings to view your MDBList watchlist</string>
     <string name="library_transfer_row_title">Transfer library</string>
@@ -2928,6 +2931,7 @@
     <string name="plugin_group_by_repository_title">Group plugin providers by repository</string>
     <string name="plugin_group_by_repository_subtitle">In Streams, show one provider per repository instead of one per source</string>
     <string name="plugin_add_repository">Add repository</string>
+    <string name="plugin_install_notice">Plugins are made by other people, not by Arc. What you install and play is your responsibility.</string>
     <string name="plugin_add_btn">Add</string>
     <string name="plugin_manage_from_phone_title">Manage from phone</string>
     <string name="plugin_manage_from_phone_subtitle">Scan a QR code to add or remove repositories from your phone</string>
@@ -3947,7 +3951,6 @@
     <string name="playback_net_custom">Custom network</string>
     <string name="playback_cache_write_warning">On devices with built-in storage write activity is steady and can add wear over time.</string>
     <string name="playback_net_custom_sub">Use multiple parallel connections to fetch progressive streams. When off, a single connection is used.</string>
-    <string name="playback_net_custom_desc">Set the connections yourself. When off, the app uses one connection and, on boxes with enough memory, Automatic speed-up adds more when a film needs them.</string>
     <string name="playback_net_auto_speedup">Automatic speed-up</string>
     <string name="playback_net_auto_speedup_sub">Helps films that keep buffering from far-away servers. The app asks the box for a bigger download window and, on boxes with enough memory, adds extra downloads if a film still runs short. Off: one standard download.</string>
     <string name="playback_net_auto_speedup_custom_note">When Connections is set to a number, your own connection settings are used. Only the bigger download window still applies.</string>
@@ -4042,7 +4045,6 @@
     <string name="stream_test_section_header">Stream throughput diagnostics</string>
     <string name="stream_test_card_title">Run last played stream speed test</string>
     <string name="stream_test_server_label">Server: %1$s</string>
-    <string name="stream_test_serving_host_label">Serving host: %1$s</string>
     <string name="stream_test_file_label">File: %1$s</string>
     <string name="stream_test_no_stream">No playback recorded. Play a video to run diagnostic tests on its host.</string>
     <string name="stream_test_btn_start">Start Test</string>
@@ -4121,7 +4123,6 @@
     <string name="assessment_item_afr">Auto Frame Rate &amp; Resolution</string>
     <string name="assessment_item_res_match">Resolution Matching</string>
     <string name="assessment_item_dv7">Dolby Vision Handling</string>
-    <string name="assessment_item_dv5">Convert DV5 to DV8.1</string>
     <string name="assessment_item_strip_hdr10plus">Strip HDR10+ Metadata</string>
     <string name="assessment_item_tunneling">Tunneled Playback</string>
 
@@ -4135,7 +4136,6 @@
     <string name="assessment_grounds_connections_auto">Automatic speed-up is on and adds connections by itself when a film needs them; a fixed number would switch that off. Measured: one connection %1$s, %3$d \u00d7 %4$d MB reached %2$s.</string>
     <string name="assessment_grounds_connections_auto_one">Automatic speed-up is on. One connection measured %1$s, already at least 2\u00d7 this title\'s bitrate, so it will seldom need to add more.</string>
     <string name="assessment_grounds_connections_auto_untested">Automatic speed-up is on and adds connections by itself when a film needs them. No stream was tested, so there are no speeds to show.</string>
-    <string name="assessment_grounds_perf_mode">Keeps big buffers out of the app\'s normal memory, where clean-ups can make the picture stutter. Memory limits follow this box\'s %1$s tier (safe %2$d MB, warning %3$d MB), and more than %4$d connections need it</string>
     <string name="assessment_grounds_perf_mode_unsupported">Requires Android 8.0 or newer</string>
     <string name="assessment_grounds_native_auto">The app sizes the buffer for this %1$s box (up to %2$d MB, less when memory is short) and keeps it in native memory</string>
     <string name="assessment_grounds_buffer_custom_times">Lets the buffer profile below set the buffer times; the size stays automatic</string>
@@ -4156,14 +4156,9 @@
     <string name="assessment_grounds_afr_on">Display reports multiple refresh rates at the current resolution (%1$s)</string>
     <string name="assessment_grounds_afr_already">Already on - Start vs Start &amp; stop is preference: fewer HDMI resyncs vs the UI returning to 60 Hz</string>
     <string name="assessment_grounds_afr_single">Single-rate display at the current resolution - nothing to switch to</string>
-    <string name="assessment_grounds_res_on">Display exposes multiple resolutions (%1$s)</string>
-    <string name="assessment_grounds_res_single">Single-resolution display - nothing to switch to</string>
     <string name="assessment_grounds_display_unknown">Couldn\'t inspect the display from this screen - leave as is and verify by eye</string>
     <string name="assessment_grounds_dv7_auto">Auto resolves on this device to: %1$s</string>
     <string name="assessment_grounds_dv7_unknown">Display doesn\'t report its HDR types - Auto still applies a defensive base-layer strip; verify by eye</string>
-    <string name="assessment_grounds_dv5_on">Display doesn\'t decode DV, but a P8 decoder and the libdovi bridge are present - convert so DV5 titles keep dynamic metadata</string>
-    <string name="assessment_grounds_dv5_off_display">Display decodes DV natively - conversion is unnecessary work</string>
-    <string name="assessment_grounds_dv5_off_nopath">No P8 decoder / libdovi bridge available to convert with</string>
     <string name="assessment_grounds_strip_on">Display doesn\'t report HDR10+, so the dynamic metadata can only confuse it</string>
     <string name="assessment_grounds_strip_sdr">Display doesn\'t report any HDR, so this setting changes nothing on it</string>
     <string name="assessment_grounds_strip_off">Display reports HDR10+ - keep the dynamic metadata</string>
@@ -4186,7 +4181,6 @@
     <!-- Device Settings Assessment: UI strings -->
     <string name="assessment_section_header">Device assessment</string>
     <string name="assessment_run_title">Run device assessment</string>
-    <string name="assessment_run_running">Assessing\u2026</string>
     <string name="assessment_run_subtitle">Tests your connection on the last-played stream and checks what this box reports. For best results, play your most demanding title first. Settings that suit the heaviest film also suit lighter ones.</string>
     <string name="assessment_no_stream">No last-played stream - device rows will still run. For measured rows, play your most demanding typical title first, then rerun.</string>
     <string name="assessment_header_title">Device facts</string>
@@ -4206,8 +4200,6 @@
     <string name="assessment_currently">Currently: %1$s</string>
     <string name="assessment_suggested">Suggested: %1$s</string>
     <string name="assessment_profile_values">start %1$d s \u00b7 rebuffer %2$d s \u00b7 min %3$d s</string>
-    <string name="assessment_profile_suggested_stable">Suggested - your link held steady during the sweep</string>
-    <string name="assessment_profile_suggested_variable">Suggested - your link wobbled during the sweep</string>
     <string name="assessment_stability_line">Link stability during the sweep: CoV %1$s across %2$d qualifying passes (lower is steadier). The threshold is an estimate; profiles are your call.</string>
     <string name="assessment_error_prefix">Sweep error: %1$s - the calculated rows below are still valid</string>
     <string name="assessment_footer">Measured rows were tested on this box. Calculated rows are worked out from what the box reports. Apply writes only measured and calculated rows plus any profile you select, and never changes verify rows. Revert undoes the most recent apply.</string>
@@ -4257,8 +4249,6 @@
     <string name="panel_audio_adjustments">Sound adjustments</string>
     <string name="panel_audio_back_to_tracks">Back to tracks</string>
     <string name="theme_color_glass">Glass</string>
-    <string name="v2_control_speed">Speed</string>
-    <string name="v2_control_external">External player</string>
     <string name="v2_glass_preset">Glass preset</string>
     <string name="v2_glass_clear">Clear</string>
     <string name="v2_glass_light_frost">Light frost</string>
@@ -4280,6 +4270,46 @@
     <string name="v2_settings_background_posters">Posters background</string>
     <string name="v2_settings_background_midnight">Midnight blue</string>
     <string name="v2_settings_background_charcoal">Charcoal</string>
+    <string name="v2_look_title">Look</string>
+    <string name="v2_look_standard">Standard</string>
+    <string name="v2_style_frosted" translatable="false">Frosted Glass</string>
+    <string name="v2_frost_title">Frost</string>
+    <string name="v2_frost_hint">How much of the page shows through the glass, from clear to frosted.</string>
+    <string name="v2_frost_hint_no_blur">How much of the page shows through the glass. This box or quality level shows it without blur.</string>
+    <string name="v2_glass_colour_title">Glass colour</string>
+    <string name="v2_glass_colour_picture">Clear</string>
+    <string name="v2_glass_colour_artwork_subtitle">Takes the colour of the selected film or show; plain clear glass elsewhere</string>
+    <string name="v2_glass_colour_accent">Accent colour</string>
+    <string name="v2_focus_outline">Outline</string>
+    <string name="v2_focus_glow">Glow</string>
+    <string name="v2_focus_glint">Glint</string>
+    <string name="v2_page_background_look">Follow the look</string>
+    <string name="v2_page_background_artwork">Artwork</string>
+    <string name="v2_page_background_posters">Posters</string>
+    <string name="v2_page_background_plain">Plain</string>
+    <string name="v2_page_background_help">Follow the look gives each look its own page: the title\'s artwork behind Frosted Glass, black behind Pure Black and Obsidian. Artwork always shows the selected title, and Settings keeps the last one. Plain is the look\'s page without pictures.</string>
+    <string name="v2_colour_from_artwork">From the artwork</string>
+    <string name="v2_colour_from_artwork_elsewhere">Each title\'s own colour on its pages. Elsewhere: %1$s.</string>
+    <string name="theme_color_silver">Silver</string>
+    <string name="v2_glint_ring_title">Glint ring</string>
+    <string name="v2_glint_frost">Frost glint</string>
+    <string name="v2_glint_liquid">Liquid rim</string>
+    <string name="v2_glint_streak">Accent streak</string>
+    <string name="v2_glint_prism">Prism</string>
+    <string name="v2_glass_colour_black">Black</string>
+    <string name="v2_glass_colour_slate">Slate</string>
+    <string name="v2_glass_colour_midnight">Midnight</string>
+    <string name="v2_glass_colour_ocean">Ocean</string>
+    <string name="v2_glass_colour_emerald">Emerald</string>
+    <string name="v2_glass_colour_amber">Amber</string>
+    <string name="v2_glass_colour_copper">Copper</string>
+    <string name="v2_glass_colour_ruby">Ruby</string>
+    <string name="v2_glass_colour_rose">Rose</string>
+    <string name="v2_glass_colour_amethyst">Amethyst</string>
+    <string name="v2_glass_colour_ice">Ice</string>
+    <string name="v2_glass_colour_custom">Custom</string>
+    <string name="v2_glass_match_accent_title">Match the accent to the glass</string>
+    <string name="v2_glass_match_accent_subtitle">Focus rings and highlights across the app take the Glass colour instead of the colour theme.</string>
     <string name="profile_picker_posters_title">Posters on Who\'s watching</string>
     <string name="profile_picker_posters_subtitle">Show each profile\'s posters behind it on the profile page. Turn off to keep them out of sight, for example from children.</string>
     <string name="layout_trailer_feathered">Feathered trailer window</string>
@@ -4310,6 +4340,7 @@
     <string name="diagnostic_run_timed_out">The comparison hit its two-minute limit, so the results are incomplete and there\'s no recommendation.</string>
     <string name="diagnostic_run_payload_limit">The comparison hit its data limit, so the results are incomplete and there\'s no recommendation.</string>
     <string name="diagnostic_comparison_limits">Up to 2 minutes and 576 MiB of response payload across all passes and retries. Total network traffic can be higher.</string>
+    <string name="diagnostic_comparison_auto_speedup">Automatic speed-up is on, so this comparison only reports. It won\'t change your connection settings.</string>
     <string name="stream_diagnostic_quick">Quick source check</string>
     <string name="stream_diagnostic_advanced">Advanced source comparison</string>
     <string name="stream_diagnostic_quick_limits">One connection, up to 15 seconds and 72 MiB response payload. No settings recommendation. Total network traffic can be higher.</string>
@@ -4331,31 +4362,21 @@
     <string name="player_speed_unavailable">Playback speed is unavailable for the current playback mode.</string>
     <string name="player_layout_title">Player buttons</string>
     <string name="player_layout_settings_subtitle">Preview, show or hide, and move player buttons</string>
-    <string name="player_layout_help">Choose each button\'s visibility and group, then move it earlier or later in that group. Buttons appear only when supported by the current playback.</string>
-    <string name="player_layout_original_preview">Preview: Original defaults. Editing a button creates a custom layout; Reset is applied only when you Save.</string>
     <string name="player_layout_shown">Shown</string>
     <string name="player_layout_hidden">Hidden</string>
-    <string name="player_layout_left">Left</string>
-    <string name="player_layout_centre">Centre</string>
-    <string name="player_layout_right">Right</string>
-    <string name="player_layout_earlier">Earlier</string>
-    <string name="player_layout_later">Later</string>
     <string name="player_layout_reset">Restore defaults</string>
     <string name="player_layout_stale">This profile or saved layout changed. Cancel and reopen the editor before saving.</string>
     <string name="player_layout_save_failed">Could not save. Please try again.</string>
     <string name="player_layout_saving">Saving…</string>
     <string name="player_layout_load_failed">Could not open the button editor. Try again.</string>
-    <string name="player_layout_group_position">%1$s %2$d</string>
     <string name="player_layout_visual_help">Press OK to show or hide. Hold OK to move, or choose Move below.</string>
     <string name="player_layout_preview_title">Player preview</string>
-    <string name="player_layout_selected">%1$s · %2$s</string>
     <string name="player_layout_move_help">Moving: use arrows to change position; left or right can change area. OK places; Back undoes this move.</string>
     <string name="player_layout_idle_help">Buttons after More actions open in its popup. Edit them in the More actions section below; the popup is a preview.</string>
     <string name="player_layout_defaults_help">Original defaults. Editing creates a custom layout. Restore defaults takes effect when you Save.</string>
     <string name="player_layout_move">Move</string>
     <string name="player_layout_selected_group">%1$s · %2$s</string>
     <string name="player_layout_preview_unavailable">Shown when available</string>
-    <string name="player_layout_hidden_buttons">Hidden and unavailable</string>
     <string name="player_layout_more_buttons">More actions</string>
     <string name="player_layout_button_style">Style: %1$s</string>
     <string name="player_layout_style_previous">Icons</string>
@@ -4395,7 +4416,6 @@
     <string name="playback_seeking_confirm">Confirm with OK</string>
     <string name="playback_seeking_confirm_desc">Left and right only move the marker. The film jumps when you press OK, with or without thumbnails. Back cancels.</string>
     <string name="seek_thumbnails_title">Seek thumbnails</string>
-    <string name="seek_thumbnails_subtitle">Thumbnails of the title above the progress bar while you seek.</string>
     <string name="seek_thumbnails_mode_off">Off</string>
     <string name="seek_thumbnails_mode_off_desc">No thumbnails while seeking.</string>
     <string name="seek_thumbnails_mode_hd">Up to 1080p</string>
@@ -4409,13 +4429,10 @@
     <string name="seek_thumbnails_prepare_on">On</string>
     <string name="seek_thumbnails_prepare_on_desc">Make a title\'s seek thumbnails before it starts. \"Start watching now\" or Back starts playback at any time.</string>
     <string name="seek_thumbnails_prepare_on_small_desc">On this device, 4K films load after their thumbnails are made.</string>
-    <string name="seek_thumbnails_from_copy_title">Thumbnails from a copy</string>
-    <string name="seek_thumbnails_from_copy_subtitle">Faster thumbnails for 4K titles from a 1080p or 720p copy, and for Usenet titles from a copy that is not on Usenet. A cached TorBox copy may be added to your list for a few minutes.</string>
     <string name="seek_thumbnails_hardware_title">Hardware decoder for thumbnails</string>
     <string name="seek_thumbnails_hardware_subtitle">Faster thumbnails made by your box\'s hardware decoder. If thumbnails look wrong or your box struggles, turn this off and they are made the usual way.</string>
     <string name="seek_thumbnails_clear_title">Clear saved thumbnails</string>
     <string name="seek_thumbnails_clear_subtitle">They are rebuilt the next time you play a title.</string>
-    <string name="seek_thumbnails_cleared">Saved thumbnails cleared</string>
     <string name="seek_thumbnails_stored_empty">Empty</string>
     <string name="seek_thumbnails_stored_under_1mb">&lt; 1 MB</string>
     <string name="seek_thumbnails_stored_mb">%1$d MB</string>
@@ -4479,8 +4496,6 @@
     <string name="party_end">End party</string>
     <string name="party_create_description">Watch this with people in other homes. Everyone plays their own copy of the same title and the party keeps them together.</string>
     <string name="party_not_available">This title can\'t be shared with a party.</string>
-    <string name="party_create_hint">Create a party, then start playing. Guests who enter the code are taken to the same title.</string>
-    <string name="party_join_description">Enter the six-character code from the host.</string>
     <string name="party_code_invalid">That is not a party code. Codes have six letters or digits.</string>
     <string name="party_ended_by_host">The host ended the party.</string>
     <string name="party_share_code">Share this code</string>
@@ -4524,7 +4539,6 @@
     <string name="party_match_same">Same file as the host</string>
     <string name="party_match_likely">Probably the host\'s copy</string>
     <string name="party_match_different">Different copy from the host</string>
-    <string name="party_code_placeholder" translatable="false">ABC 234</string>
     <string name="party_invite_text">Join my watch party in Nuvio Arc. Open Settings, then Watch party, and enter the code %1$s</string>
     <string name="party_invite_qr">Scan with the phone\'s camera to text the invite</string>
     <string name="party_qr_iphone">iPhone</string>
@@ -4631,6 +4645,13 @@
     <string name="party_invite_leaves_current">Joining leaves the party you are in now.</string>
     <string name="layout_episode_synopsis_under_row">Episode synopsis under the row</string>
     <string name="layout_episode_synopsis_under_row_sub">Show the focused episode\'s synopsis under the episode row in the Arc look.</string>
+    <string name="layout_detail_group_buttons">Buttons</string>
+    <string name="layout_detail_button_labels">Button labels</string>
+    <string name="layout_detail_button_labels_sub">Show the name on every button of the details page in the Arc look, or only on the selected one.</string>
+    <string name="layout_detail_button_labels_always">Always</string>
+    <string name="layout_detail_button_labels_always_desc">Every button shows its name.</string>
+    <string name="layout_detail_button_labels_on_focus">On focus</string>
+    <string name="layout_detail_button_labels_on_focus_desc">Round icons. The name appears on the button you have selected.</string>
     <string name="detail_episode_synopsis_none">No synopsis for this episode yet.</string>
     <string name="player_track_role_commentary">Commentary</string>
     <string name="player_track_role_audio_description">Audio description</string>
@@ -4654,7 +4675,6 @@
     <string name="format_check_full_title">Full check with your TV and receiver</string>
     <string name="format_check_full_subtitle">About 10 minutes. Same clips, plus a question on some of them about what your TV or receiver shows.</string>
     <string name="format_check_see_results">See last results</string>
-    <string name="format_check_progress">Format check %1$d of %2$d · %3$s · Back to stop</string>
     <string name="format_check_results_title">Format check results</string>
     <string name="format_check_summary">%1$d fine, %2$d with a catch, %3$d failed</string>
     <string name="format_check_see_suggestions">See suggested changes</string>
@@ -4744,7 +4764,7 @@
     <string name="format_check_route_no_dv">Played without the Dolby Vision decoder.</string>
     <string name="format_check_note_closed_app">The app closed during this clip last time, so it was skipped.</string>
     <string name="format_check_dv_clip_not_judged">Could not be judged on this device. Try a Dolby Vision film instead.</string>
-    <string name="format_check_av1_low_memory">This device has too little memory to decode it in software, so it was skipped.</string>
+    <string name="format_check_av1_low_memory">This device has too little memory for this clip, so it was skipped.</string>
     <string name="format_check_note_tunneling">Tunnelled playback is on.</string>
     <string name="format_check_note_main_player">Your chosen player is MPV, so this check used the main player.</string>
     <string name="format_check_note_audio_off">This format is off in your audio settings.</string>

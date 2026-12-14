@@ -5,6 +5,7 @@
 
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.ui.v2.components.arcControl
 import com.nuvio.tv.core.player.thumbnail.handsPlayerBackOnRestart
 import com.nuvio.tv.core.player.thumbnail.isThumbnailSource
 import com.nuvio.tv.ui.v2.components.GlassRole
@@ -231,6 +232,8 @@ import com.nuvio.tv.libass.media.widget.AssSubtitleSurfaceView
 import com.nuvio.tv.core.util.isEpisodeFlaggedUnavailable
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import com.nuvio.tv.ui.v2.components.arcSurface
+import com.nuvio.tv.ui.v2.components.SurfaceKind
 
 private const val PLAYER_CONTROLS_FADE_DURATION_MS = 200
 
@@ -274,7 +277,8 @@ fun PlayerScreen(
     val playerBadges = rememberPlayerBadges(viewModel, uiState)
     PartyPlayerBinding(viewModel)
     val partyState by rememberPartyRuntime().state.collectAsState()
-    val cinematicGlass = LocalV2Appearance.current?.visualStyle == com.nuvio.tv.domain.model.VisualStyle.CINEMATIC_GLASS
+    val scrimHeavy = com.nuvio.tv.ui.v2.components.arcScrim(.45f)
+    val scrimLight = com.nuvio.tv.ui.v2.components.arcScrim(.35f)
     val v2Focus = remember { V2PlayerFocusState() }
     val customFocus = remember { PlayerCustomFocusState() }
     val nativeVideoSelected by viewModel.controller.nativeVideoSelection.changes.collectAsState()
@@ -1745,7 +1749,11 @@ fun PlayerScreen(
             .aspectRatio(16f / 9f)
             .clip(playerSurfaceShape)
             .border(
-                BorderStroke(1.dp, Color.White.copy(alpha = postPlayRecommendationPlayerBorderAlpha)),
+                BorderStroke(
+                    1.dp,
+                    if (postPlayRecommendationPlayerBorderAlpha == 0f) Color.Transparent
+                    else com.nuvio.tv.ui.v2.components.arcControlLine(Color.White.copy(alpha = postPlayRecommendationPlayerBorderAlpha))
+                ),
                 playerSurfaceShape
             )
             // Full screen, the player's own black (or the transparent letterbox) is already under the video.
@@ -2280,7 +2288,12 @@ fun PlayerScreen(
                     reportId = uiState.playbackIssueReportId,
                     reportError = uiState.playbackIssueReportError,
                     onReport = { viewModel.onEvent(PlayerEvent.OnReportPlaybackIssue) },
-                    onBack = exitPlayerFromError
+                    onBack = exitPlayerFromError,
+                    onPlayWithoutAudio = if (uiState.canPlayWithoutAudio) {
+                        ({ viewModel.onEvent(PlayerEvent.OnPlayWithoutAudio) })
+                    } else {
+                        null
+                    }
                 )
             }
 
@@ -2702,7 +2715,7 @@ fun PlayerScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Color.Black.copy(alpha = if (cinematicGlass) .08f else .45f))
+                        .background(scrimHeavy)
                 )
             }
 
@@ -2747,7 +2760,7 @@ fun PlayerScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Color.Black.copy(alpha = if (cinematicGlass) .08f else .45f))
+                        .background(scrimHeavy)
                 )
             }
             AnimatedVisibility(
@@ -2776,7 +2789,7 @@ fun PlayerScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                        .background(Color.Black.copy(alpha = if (cinematicGlass) .08f else .45f))
+                        .background(scrimHeavy)
                 )
             }
 
@@ -2822,7 +2835,7 @@ fun PlayerScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Color.Black.copy(alpha = if (cinematicGlass) .08f else .35f))
+                        .background(scrimLight)
                 )
             }
 
@@ -2880,6 +2893,7 @@ fun PlayerScreen(
                 audioAmplificationDb = uiState.audioAmplificationDb,
                 isAmplificationAvailable = uiState.isAudioAmplificationAvailable,
                 nightMode = uiState.nightMode,
+                nightScheduleUntilMinute = uiState.nightScheduleUntilMinute,
                 persistAmplification = uiState.persistAudioAmplification,
                 centerMixLevelDb = uiState.centerMixLevelDb,
                 isCenterMixAvailable = uiState.isCenterMixAvailable,
@@ -3785,8 +3799,10 @@ private fun PlayerControlsOverlay(
         }
     }
     val letterboxActive = bandDp != null && bandDp >= 64.dp &&
-        uiState.resizeMode == AspectRatioFrameLayout.RESIZE_MODE_FIT
+        uiState.resizeMode == AspectRatioFrameLayout.RESIZE_MODE_FIT &&
+        letterboxBandVisible(uiState.tunnelingEnabled, uiState.tunneledSurfaceFill, uiState.aspectMode)
     var belowBarHeightPx by remember { mutableStateOf(0) }
+    val shade = com.nuvio.tv.ui.v2.components.arcPageColor(Color.Black)
 
     Box(modifier = Modifier.fillMaxSize()) {
         // Top gradient
@@ -3798,7 +3814,7 @@ private fun PlayerControlsOverlay(
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
-                            Color.Black.copy(alpha = 0.7f),
+                            shade.copy(alpha = 0.7f),
                             Color.Transparent
                         )
                     )
@@ -3828,7 +3844,7 @@ private fun PlayerControlsOverlay(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(999.dp))
-                            .background(Color.White.copy(alpha = 0.12f))
+                            .arcSurface(SurfaceKind.PLAIN, RoundedCornerShape(999.dp), Color.White.copy(alpha = 0.12f))
                             .padding(horizontal = NuvioTheme.spacing.sm, vertical = 3.dp)
                     ) {
                         Text(
@@ -3852,7 +3868,7 @@ private fun PlayerControlsOverlay(
                     Brush.verticalGradient(
                         colors = listOf(
                             Color.Transparent,
-                            Color.Black.copy(alpha = 0.8f)
+                            shade.copy(alpha = 0.8f)
                         )
                     )
                 )
@@ -4327,7 +4343,7 @@ private fun ReportControlButton(
                 color = Color.White,
                 maxLines = 1,
                 modifier = Modifier
-                    .background(Color.Black.copy(alpha = 0.78f), RoundedCornerShape(5.dp))
+                    .arcSurface(SurfaceKind.PLAIN, RoundedCornerShape(5.dp), Color.Black.copy(alpha = 0.78f))
                     .padding(horizontal = 8.dp, vertical = 3.dp)
             )
         }
@@ -4415,6 +4431,7 @@ internal fun ControlButton(
         enabled = enabled,
         modifier = modifier
             .size(NuvioTheme.spacing.xxxl)
+            .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalButtonRing(CircleShape) })
             .then(
                 if (focusRequester != null) Modifier.focusRequester(focusRequester)
                 else Modifier
@@ -4454,9 +4471,9 @@ internal fun ControlButton(
             },
         colors = IconButtonDefaults.colors(
             containerColor = Color.Transparent,
-            focusedContainerColor = Color.White,
+            focusedContainerColor = com.nuvio.tv.ui.v2.components.arcFilmControlFocusFill(Color.White),
             contentColor = Color.White,
-            focusedContentColor = Color.Black
+            focusedContentColor = com.nuvio.tv.ui.v2.components.arcControlFocusContent(Color.Black)
         ),
         shape = IconButtonDefaults.shape(shape = CircleShape)
     ) {
@@ -4904,7 +4921,7 @@ private fun TrackInfo.remoteLabel(): String = buildString {
 @Composable
 private fun RemoteButtonBannerPill(text: String) {
     Box(
-        modifier = with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.plainOr(RoundedCornerShape(NuvioTheme.spacing.xl), Color.Black.copy(alpha = 0.85f)) }
+        modifier = Modifier.arcSurface(SurfaceKind.PLAIN, RoundedCornerShape(NuvioTheme.spacing.xl), Color.Black.copy(alpha = 0.85f))
             .padding(horizontal = 20.dp, vertical = NuvioTheme.spacing.md)
     ) {
         Text(
@@ -4924,7 +4941,7 @@ private fun AspectRatioIndicator(text: String) {
 
     // Floating pill indicator for aspect ratio changes
     Row(
-        modifier = with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.plainOr(RoundedCornerShape(NuvioTheme.spacing.xl), Color.Black.copy(alpha = 0.85f)) }
+        modifier = Modifier.arcSurface(SurfaceKind.PLAIN, RoundedCornerShape(NuvioTheme.spacing.xl), Color.Black.copy(alpha = 0.85f))
             .padding(horizontal = 20.dp, vertical = NuvioTheme.spacing.md),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
@@ -4964,7 +4981,7 @@ private fun AspectRatioIndicator(text: String) {
 @Composable
 private fun StreamSourceIndicator(text: String) {
     Row(
-        modifier = with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.plainOr(RoundedCornerShape(20.dp), Color.Black.copy(alpha = 0.82f)) }
+        modifier = Modifier.arcSurface(SurfaceKind.PLAIN, RoundedCornerShape(20.dp), Color.Black.copy(alpha = 0.82f))
             .padding(horizontal = 14.dp, vertical = NuvioTheme.spacing.sm),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -4986,7 +5003,7 @@ private fun PlayerEngineSwitchIndicator(
     Column(
         modifier = Modifier
             .clip(RoundedCornerShape(20.dp))
-            .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.plainOr(RoundedCornerShape(20.dp), Color.Black.copy(alpha = 0.86f)) })
+            .then(Modifier.arcSurface(SurfaceKind.PLAIN, RoundedCornerShape(20.dp), Color.Black.copy(alpha = 0.86f)))
             .padding(horizontal = 22.dp, vertical = NuvioTheme.spacing.lg),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -5044,9 +5061,9 @@ private fun SubtitleDelayOverlay(
     Column(
         modifier = Modifier
             .fillMaxWidth(0.6f)
-            .then(if (com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null)
-                Modifier.nuvioGlass(GlassRole.PANEL, shape = RoundedCornerShape(20.dp))
-                else Modifier.clip(RoundedCornerShape(26.dp)).background(Color(0xCC0F0F0F)))
+            .then(RoundedCornerShape(if (com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null) 20.dp else 26.dp).let { shape ->
+                Modifier.arcSurface(SurfaceKind.PLAYER_PANEL, shape, Color(0xCC0F0F0F))
+            })
             .padding(horizontal = 26.dp, vertical = 20.dp)
     ) {
         Row(
@@ -5114,6 +5131,10 @@ private fun SubtitleDelayOverlay(
 
         Spacer(modifier = Modifier.height(NuvioTheme.spacing.lg))
 
+        // Nuvio Original's Standard Look keeps its own light buttons, which grow with the card; the other looks draw their control.
+        val ownTiming = LocalV2Appearance.current == null && com.nuvio.tv.ui.v2.components.arcLook() == com.nuvio.tv.ui.v2.components.ArcLook.STANDARD
+        val timingRest = Color.White.copy(alpha = 0.11f)
+        val timingLit = Color.White.copy(alpha = 0.22f)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -5123,20 +5144,19 @@ private fun SubtitleDelayOverlay(
                 onClick = onResetDelay,
                 modifier = Modifier
                     .weight(1f)
+                    .then(if (ownTiming) Modifier else Modifier.arcControl(isResetButtonFocused, RoundedCornerShape(NuvioTheme.radii.md), Color.Transparent))
                     .focusRequester(resetFocusRequester)
                     .onFocusChanged { focusState ->
                         if (focusState.isFocused) {
                             onResetFocused()
                         }
                     },
-                colors = CardDefaults.colors(
-                    containerColor = if (isResetButtonFocused) {
-                        Color.White.copy(alpha = 0.22f)
-                    } else {
-                        Color.White.copy(alpha = 0.11f)
-                    },
-                    focusedContainerColor = Color.White.copy(alpha = 0.22f)
-                ),
+                colors = if (ownTiming) {
+                    CardDefaults.colors(containerColor = if (isResetButtonFocused) timingLit else timingRest, focusedContainerColor = timingLit)
+                } else {
+                    CardDefaults.colors(containerColor = Color.Transparent, focusedContainerColor = Color.Transparent)
+                },
+                scale = if (ownTiming) CardDefaults.scale() else CardDefaults.scale(focusedScale = 1f),
                 shape = CardDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md))
             ) {
                 Box(
@@ -5148,7 +5168,7 @@ private fun SubtitleDelayOverlay(
                     Text(
                         text = stringResource(R.string.subtitle_delay_reset),
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                        color = Color.White,
+                        color = if (isResetButtonFocused) com.nuvio.tv.ui.v2.components.arcControlFocusContent(Color.White) else Color.White,
                         textAlign = TextAlign.Center,
                         maxLines = 1
                     )
@@ -5159,20 +5179,19 @@ private fun SubtitleDelayOverlay(
                 onClick = onOpenSyncByLine,
                 modifier = Modifier
                     .weight(1f)
+                    .then(if (ownTiming) Modifier else Modifier.arcControl(isSyncLineButtonFocused, RoundedCornerShape(NuvioTheme.radii.md), Color.Transparent))
                     .focusRequester(syncLineFocusRequester)
                     .onFocusChanged { focusState ->
                         if (focusState.isFocused) {
                             onSyncLineFocused()
                         }
                     },
-                colors = CardDefaults.colors(
-                    containerColor = if (isSyncLineButtonFocused) {
-                        Color.White.copy(alpha = 0.22f)
-                    } else {
-                        Color.White.copy(alpha = 0.11f)
-                    },
-                    focusedContainerColor = Color.White.copy(alpha = 0.22f)
-                ),
+                colors = if (ownTiming) {
+                    CardDefaults.colors(containerColor = if (isSyncLineButtonFocused) timingLit else timingRest, focusedContainerColor = timingLit)
+                } else {
+                    CardDefaults.colors(containerColor = Color.Transparent, focusedContainerColor = Color.Transparent)
+                },
+                scale = if (ownTiming) CardDefaults.scale() else CardDefaults.scale(focusedScale = 1f),
                 shape = CardDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md))
             ) {
                 Box(
@@ -5184,7 +5203,7 @@ private fun SubtitleDelayOverlay(
                     Text(
                         text = stringResource(R.string.player_sync_line),
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                        color = Color.White,
+                        color = if (isSyncLineButtonFocused) com.nuvio.tv.ui.v2.components.arcControlFocusContent(Color.White) else Color.White,
                         textAlign = TextAlign.Center,
                         maxLines = 1
                     )
@@ -5225,7 +5244,7 @@ private fun LoadingIssueReportAction(
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(NuvioTheme.radii.lg))
-            .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.plainOr(RoundedCornerShape(NuvioTheme.radii.lg), Color.Black.copy(alpha = 0.72f)) })
+            .then(Modifier.arcSurface(SurfaceKind.PLAIN, RoundedCornerShape(NuvioTheme.radii.lg), Color.Black.copy(alpha = 0.72f)))
             .padding(horizontal = NuvioTheme.spacing.lg, vertical = NuvioTheme.spacing.md),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)
@@ -5278,15 +5297,19 @@ private fun ErrorOverlay(
     reportId: String?,
     reportError: String?,
     onReport: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onPlayWithoutAudio: (() -> Unit)? = null
 ) {
     val onSwitchMpvAction = onSwitchToMpv.takeIf { showSwitchToMpvAction }
     val buttons = buildList {
+        if (onPlayWithoutAudio != null) {
+            add(ErrorOverlayButton("noaudio", stringResource(R.string.player_play_without_audio), onPlayWithoutAudio, primary = true))
+        }
         if (onOtherSources != null) {
-            add(ErrorOverlayButton("sources", stringResource(R.string.player_error_other_sources), onOtherSources, primary = true))
+            add(ErrorOverlayButton("sources", stringResource(R.string.player_error_other_sources), onOtherSources, primary = onPlayWithoutAudio == null))
         }
         if (onSwitchMpvAction != null) {
-            add(ErrorOverlayButton("mpv", stringResource(R.string.player_switch_to_mpv), onSwitchMpvAction, primary = onOtherSources == null))
+            add(ErrorOverlayButton("mpv", stringResource(R.string.player_switch_to_mpv), onSwitchMpvAction, primary = onPlayWithoutAudio == null && onOtherSources == null))
         }
         if (showReportAction) {
             add(
@@ -5309,13 +5332,13 @@ private fun ErrorOverlay(
                 "back",
                 stringResource(R.string.player_go_back),
                 onBack,
-                primary = onOtherSources == null && onSwitchMpvAction == null
+                primary = onPlayWithoutAudio == null && onOtherSources == null && onSwitchMpvAction == null
             )
         )
     }
     val buttonKeys = buttons.joinToString { it.key }
     val requesters = remember(buttonKeys) { buttons.map { FocusRequester() } }
-    val targetIndex = buttons.indexOfFirst { it.key == "sources" || it.key == "mpv" }.takeIf { it >= 0 } ?: buttons.lastIndex
+    val targetIndex = buttons.indexOfFirst { it.key == "noaudio" || it.key == "sources" || it.key == "mpv" }.takeIf { it >= 0 } ?: buttons.lastIndex
     val targetFocusRequester = requesters[targetIndex]
 
     var targetButtonPlaced by remember(buttonKeys) { mutableStateOf(false) }
@@ -5403,7 +5426,7 @@ private fun ErrorOverlay(
                     style = MaterialTheme.typography.bodyMedium,
                     color = when (reportStatus) {
                         PlaybackIssueReportStatus.Sent, PlaybackIssueReportStatus.Saved -> NuvioTheme.colors.Secondary
-                        PlaybackIssueReportStatus.Failed -> Color(0xFFFF8A80)
+                        PlaybackIssueReportStatus.Failed -> NuvioTheme.colors.Error
                         else -> Color.White.copy(alpha = 0.7f)
                     },
                     textAlign = TextAlign.Center,
@@ -5462,21 +5485,36 @@ internal fun PlayerOverlayButton(
     val isV2 = LocalV2Appearance.current != null
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(if (isV2) 10.dp else NuvioTheme.spacing.xxl)
+    val pureBlack = com.nuvio.tv.ui.v2.components.arcLook() == com.nuvio.tv.ui.v2.components.ArcLook.PURE_BLACK
+    val floor = com.nuvio.tv.ui.v2.components.arcControlFloor()
     Button(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.onFocusChanged { focused = it.isFocused }
-            .then(if (isV2) Modifier.nuvioV2Focus(focused, shape, hardwareShadow = false)
+            .then(if (isV2) (if (pureBlack && !primary) Modifier else Modifier.nuvioV2Focus(focused, shape, hardwareShadow = false))
                 .nuvioGlass(GlassRole.CONTROL, focused, shape) else Modifier),
-        colors = ButtonDefaults.colors(
-            containerColor = if (isV2) Color.Transparent else if (primary) Color.White else NuvioTheme.colors.BackgroundCard,
-            focusedContainerColor = if (isV2) Color.Transparent else if (primary) Color.White else NuvioTheme.colors.Secondary,
-            contentColor = if (isV2) Color.White else if (primary) Color.Black else NuvioTheme.colors.TextPrimary,
-            focusedContentColor = if (isV2) Color.White else if (primary) Color.Black else NuvioTheme.colors.OnSecondary
+        colors = if (isV2) ButtonDefaults.colors(
+            containerColor = if (primary) com.nuvio.tv.ui.v2.components.arcPrimaryFill() else floor,
+            focusedContainerColor = if (primary) com.nuvio.tv.ui.v2.components.arcPrimaryFill()
+                else com.nuvio.tv.ui.v2.components.arcControlFocusFill(floor),
+            contentColor = if (primary) com.nuvio.tv.ui.v2.components.arcPrimaryContent() else Color.White,
+            focusedContentColor = if (primary) com.nuvio.tv.ui.v2.components.arcPrimaryContent()
+                else com.nuvio.tv.ui.v2.components.arcControlFocusContent(Color.White)
+        ) else ButtonDefaults.colors(
+            containerColor = if (primary) Color.White else com.nuvio.tv.ui.v2.components.arcSurfaceColor(NuvioTheme.colors.BackgroundCard),
+            focusedContainerColor = if (primary) Color.White
+                else com.nuvio.tv.ui.v2.components.arcControlFocusFill(NuvioTheme.colors.Secondary),
+            contentColor = if (primary) Color.Black else NuvioTheme.colors.TextPrimary,
+            focusedContentColor = if (primary) Color.Black
+                else com.nuvio.tv.ui.v2.components.arcControlFocusContent(NuvioTheme.colors.OnSecondary)
         ),
         shape = ButtonDefaults.shape(shape = shape),
         border = ButtonDefaults.border(
-            focusedBorder = if (isV2) Border.None else Border(
+            border = if (!isV2 && pureBlack && !primary) Border(
+                border = BorderStroke(1.dp, com.nuvio.tv.ui.v2.appearance.PureBlackLook.Line),
+                shape = shape
+            ) else Border.None,
+            focusedBorder = if (isV2 || (pureBlack && !primary)) Border.None else Border(
                 border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
                 shape = shape
             )
@@ -5544,7 +5582,7 @@ private fun SpeedSelectionDialog(
                 .playerControlsBrightness(brightness)
                 .width(300.dp)
                 .clip(RoundedCornerShape(NuvioTheme.radii.xxl))
-                .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.panelOr(RoundedCornerShape(NuvioTheme.radii.xxl)) { background(Color.Black.copy(alpha = 0.85f)) } })
+                .then(Modifier.arcSurface(SurfaceKind.POPUP, RoundedCornerShape(NuvioTheme.radii.xxl), Color.Black.copy(alpha = 0.85f)))
         ) {
             Column(
                 modifier = Modifier.padding(NuvioTheme.spacing.xl)
@@ -5636,48 +5674,6 @@ private fun DiscTitlesDialog(
                     modifier = Modifier.focusRequester(focusRequesters[index]),
                     subtitle = details.joinToString(" · "),
                     subtitleMaxLines = 2
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun MoreActionsDialog(
-    onPlaybackSpeed: () -> Unit,
-    onToggleAspectRatio: () -> Unit,
-    onOpenInExternalPlayer: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    Dialog(onDismissRequest = onDismiss) {
-        Box(
-            modifier = Modifier
-                .width(360.dp)
-                .clip(RoundedCornerShape(NuvioTheme.radii.xxl))
-                .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.panelOr(RoundedCornerShape(NuvioTheme.radii.xxl)) { background(Color.Black.copy(alpha = 0.85f)) } })
-        ) {
-            Column(
-                modifier = Modifier.padding(NuvioTheme.spacing.xl),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.player_more_actions_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = NuvioTheme.colors.TextPrimary,
-                    modifier = Modifier.padding(bottom = NuvioTheme.spacing.sm)
-                )
-
-                PanelActionRow(
-                    label = stringResource(R.string.player_more_speed),
-                    onClick = onPlaybackSpeed
-                )
-                PanelActionRow(
-                    label = stringResource(R.string.player_more_aspect_ratio),
-                    onClick = onToggleAspectRatio
-                )
-                PanelActionRow(
-                    label = stringResource(R.string.player_more_open_external),
-                    onClick = onOpenInExternalPlayer
                 )
             }
         }

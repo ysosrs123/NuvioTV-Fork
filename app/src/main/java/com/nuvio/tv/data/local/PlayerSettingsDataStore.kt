@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
@@ -26,6 +27,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -39,6 +41,7 @@ import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import com.nuvio.tv.ui.screens.player.NuvioExoPlayerPerformanceHelper
 import com.nuvio.tv.ui.screens.settings.MemoryBudget
+import java.io.IOException
 
 /**
  * Available subtitle languages
@@ -371,6 +374,9 @@ data class PlayerSettings(
     val persistAudioAmplification: Boolean = false,
     val nightMode: NightModeLevel = NightModeLevel.OFF,
     val nightModeLastOn: NightModeLevel = NightModeLevel.DEFAULT_ON,
+    val nightSchedule: NightModeSchedule = NightModeSchedule(),
+    val nightOverrideLevel: NightModeLevel? = null,
+    val nightOverrideUntilMillis: Long = 0L,
     val rememberAudioDelayPerDevice: Boolean = true,
     val preferredAudioLanguage: String = AudioLanguageOption.DEVICE,
     val secondaryPreferredAudioLanguage: String? = null,
@@ -620,7 +626,7 @@ enum class StreamAutoPlayMode {
 }
 
 enum class StreamListSort {
-    SOURCE_ORDER, BEST_QUALITY_FIRST
+    SOURCE_ORDER, BEST_QUALITY_FIRST, RESOLUTION_THEN_SIZE
 }
 
 enum class StreamAutoPlaySource {
@@ -893,6 +899,7 @@ class PlayerSettingsDataStore @Inject constructor(
 ) {
     companion object {
         private const val FEATURE = "player_settings"
+        internal const val DIAGNOSTICS_FEATURE = "playback_diagnostics"
         private const val AUDIO_AMPLIFICATION_DB_MIN = 0
         private const val AUDIO_AMPLIFICATION_DB_MAX = 10
         private const val CENTER_MIX_LEVEL_DB_MIN = 0
@@ -901,6 +908,9 @@ class PlayerSettingsDataStore @Inject constructor(
 
     private fun store(profileId: Int = profileManager.activeProfileId.value) =
         factory.get(profileId, FEATURE)
+
+    private fun diagnosticsStore(profileId: Int = profileManager.activeProfileId.value) =
+        factory.get(profileId, DIAGNOSTICS_FEATURE)
 
     private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -951,6 +961,12 @@ class PlayerSettingsDataStore @Inject constructor(
     private val persistAudioAmplificationKey = booleanPreferencesKey("persist_audio_amplification")
     private val nightModeKey = stringPreferencesKey("night_mode")
     private val nightModeLastOnKey = stringPreferencesKey("night_mode_last_on")
+    private val nightScheduleEnabledKey = booleanPreferencesKey("night_schedule_enabled")
+    private val nightScheduleLevelKey = stringPreferencesKey("night_schedule_level")
+    private val nightScheduleFromKey = intPreferencesKey("night_schedule_from_minute")
+    private val nightScheduleUntilKey = intPreferencesKey("night_schedule_until_minute")
+    private val nightOverrideLevelKey = stringPreferencesKey("night_override_level")
+    private val nightOverrideUntilKey = longPreferencesKey("night_override_until_ms")
     private val rememberAudioDelayPerDeviceKey = booleanPreferencesKey("remember_audio_delay_per_device")
     private val preferredAudioLanguageKey = stringPreferencesKey("preferred_audio_language")
     private val secondaryPreferredAudioLanguageKey = stringPreferencesKey("secondary_preferred_audio_language")
@@ -1127,8 +1143,18 @@ class PlayerSettingsDataStore @Inject constructor(
         ioScope.launch {
             profileManager.activeProfileId.collect { pid ->
                 migrateProfile(pid)
+                migrateLegacyDiagnostics(pid)
             }
         }
+    }
+
+    /** Builds before the separate diagnostics store kept the last playback in the settings store: move it once. */
+    internal suspend fun migrateLegacyDiagnostics(profileId: Int) {
+        val legacy = factory.get(profileId, FEATURE).data.first().typed(lastPlaybackDiagnosticsKey) ?: return
+        factory.get(profileId, DIAGNOSTICS_FEATURE).edit { prefs ->
+            if (prefs.typed(lastPlaybackDiagnosticsKey).isNullOrBlank()) prefs[lastPlaybackDiagnosticsKey] = legacy
+        }
+        factory.get(profileId, FEATURE).edit { it.remove(lastPlaybackDiagnosticsKey) }
     }
 
     private suspend fun migrateProfile(profileId: Int) {
@@ -1483,6 +1509,15 @@ class PlayerSettingsDataStore @Inject constructor(
                 persistAudioAmplification = prefs.typed(persistAudioAmplificationKey) ?: false,
                 nightMode = NightModeLevel.fromKey(prefs.typed(nightModeKey)),
                 nightModeLastOn = NightModeLevel.lastOnFromKey(prefs.typed(nightModeLastOnKey)),
+                nightSchedule = NightModeSchedule(
+                    enabled = prefs.typed(nightScheduleEnabledKey) ?: false,
+                    level = NightModeLevel.fromKey(prefs.typed(nightScheduleLevelKey))
+                        .takeIf { it != NightModeLevel.OFF } ?: NIGHT_SCHEDULE_DEFAULT_LEVEL,
+                    fromMinute = snapNightScheduleMinute(prefs.typed(nightScheduleFromKey) ?: NIGHT_SCHEDULE_DEFAULT_FROM_MINUTE),
+                    untilMinute = snapNightScheduleMinute(prefs.typed(nightScheduleUntilKey) ?: NIGHT_SCHEDULE_DEFAULT_UNTIL_MINUTE)
+                ),
+                nightOverrideLevel = prefs.typed(nightOverrideLevelKey)?.let { NightModeLevel.fromKey(it) },
+                nightOverrideUntilMillis = prefs.typed(nightOverrideUntilKey) ?: 0L,
                 rememberAudioDelayPerDevice = prefs.typed(rememberAudioDelayPerDeviceKey) ?: true,
                 preferredAudioLanguage = normalizeSelectableLanguageCode(
                     prefs.typed(preferredAudioLanguageKey) ?: AudioLanguageOption.DEVICE
@@ -1727,21 +1762,28 @@ class PlayerSettingsDataStore @Inject constructor(
             try { LibassRenderType.valueOf(it) } catch (e: Exception) { LibassRenderType.OVERLAY_OPEN_GL }
         } ?: LibassRenderType.OVERLAY_OPEN_GL
     }
-    // Decode both values from one preference emission; never mix different saved revisions.
+    // Settings and diagnostics live in separate stores; a write between the two reads makes the caller see a stale pair.
     internal fun assessmentInputValuesForProfile(profileId: Int): Flow<Pair<PlayerSettings, LastPlaybackDiagnostics>> =
         factory.get(profileId, FEATURE).data.map { prefs ->
-            val settings = readPlayerSettings(flowOf(prefs)).first()
-            val json = prefs.typed(lastPlaybackDiagnosticsKey)
-            val source = if (json.isNullOrBlank()) LastPlaybackDiagnostics.EMPTY else LastPlaybackDiagnostics.fromJson(json)
-            settings to source
+            readPlayerSettings(flowOf(prefs)).first() to lastPlaybackDiagnosticsForProfile(profileId).first()
         }
 
     internal fun lastPlaybackDiagnosticsForProfile(profileId: Int): Flow<LastPlaybackDiagnostics> =
-        factory.get(profileId, FEATURE).data.map { prefs ->
-            val json = prefs.typed(lastPlaybackDiagnosticsKey)
-            if (json.isNullOrBlank()) LastPlaybackDiagnostics.EMPTY
-            else LastPlaybackDiagnostics.fromJson(json)
-        }
+        factory.get(profileId, DIAGNOSTICS_FEATURE).data
+            .onStart { migrateLegacyDiagnostics(profileId) }
+            .catch { e ->
+                if (e is IOException) {
+                    Log.w("PlayerSettingsDataStore", "Failed to read playback diagnostics, using EMPTY", e)
+                    emit(emptyPreferences())
+                } else {
+                    throw e
+                }
+            }
+            .map { prefs ->
+                val json = prefs.typed(lastPlaybackDiagnosticsKey)
+                if (json.isNullOrBlank()) LastPlaybackDiagnostics.EMPTY
+                else LastPlaybackDiagnostics.fromJson(json)
+            }
     val lastPlaybackDiagnostics: Flow<LastPlaybackDiagnostics> = profileManager.activeProfileId.flatMapLatest {
         lastPlaybackDiagnosticsForProfile(it)
     }
@@ -2052,6 +2094,48 @@ class PlayerSettingsDataStore @Inject constructor(
             prefs[nightModeKey] = level.key
             prefs[nightModeLastOnKey] = rememberedNightModeLevel(current, level, lastOn).key
         }
+    }
+
+    suspend fun setNightScheduleEnabled(enabled: Boolean) {
+        store().edit { prefs ->
+            prefs[nightScheduleEnabledKey] = enabled
+            clearNightOverride(prefs)
+        }
+    }
+
+    suspend fun setNightScheduleLevel(level: NightModeLevel) {
+        if (level == NightModeLevel.OFF) return
+        store().edit { prefs ->
+            prefs[nightScheduleLevelKey] = level.key
+            clearNightOverride(prefs)
+        }
+    }
+
+    suspend fun setNightScheduleFrom(minute: Int) {
+        store().edit { prefs ->
+            prefs[nightScheduleFromKey] = snapNightScheduleMinute(minute)
+            clearNightOverride(prefs)
+        }
+    }
+
+    suspend fun setNightScheduleUntil(minute: Int) {
+        store().edit { prefs ->
+            prefs[nightScheduleUntilKey] = snapNightScheduleMinute(minute)
+            clearNightOverride(prefs)
+        }
+    }
+
+    /** A level the viewer set by hand while the schedule was on; it holds until [untilMillis]. */
+    suspend fun setNightOverride(level: NightModeLevel, untilMillis: Long) {
+        store().edit { prefs ->
+            prefs[nightOverrideLevelKey] = level.key
+            prefs[nightOverrideUntilKey] = untilMillis
+        }
+    }
+
+    private fun clearNightOverride(prefs: MutablePreferences) {
+        prefs.remove(nightOverrideLevelKey)
+        prefs.remove(nightOverrideUntilKey)
     }
 
     suspend fun setCenterMixLevelDb(db: Int) {
@@ -3072,7 +3156,7 @@ class PlayerSettingsDataStore @Inject constructor(
     }
     suspend fun setLastPlaybackDiagnostics(diagnostics: LastPlaybackDiagnostics) {
         if (com.nuvio.tv.core.formatcheck.FormatCheckSession.active) return
-        store().edit { it[lastPlaybackDiagnosticsKey] = diagnostics.toJson() }
+        diagnosticsStore().edit { it[lastPlaybackDiagnosticsKey] = diagnostics.toJson() }
     }
     suspend fun setParallelConnectionCount(count: Int) = setParallelConnectionCount(count, profileManager.activeProfileId.value)
 

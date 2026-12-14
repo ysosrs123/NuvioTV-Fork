@@ -779,6 +779,7 @@ public class MatroskaExtractor implements Extractor {
   private int samplePartitionCount;
   private byte sampleSignalByte;
   private boolean sampleInitializationVectorRead;
+  private boolean deferSupplementalMainSampleSizePrefix;
 
   // Extractor outputs.
   private @MonotonicNonNull ExtractorOutput extractorOutput;
@@ -2424,6 +2425,7 @@ public class MatroskaExtractor implements Extractor {
         break;
       case ID_BLOCK_ADDITIONAL:
         if (blockState != BLOCK_STATE_DATA) {
+          input.skipFully(contentSize);
           return;
         }
         handleBlockAdditionalData(
@@ -2633,7 +2635,6 @@ public class MatroskaExtractor implements Extractor {
       }
     }
 
-    boolean deferSupplementalMainSampleSizePrefix = false;
     if (CODEC_ID_SUBRIP.equals(track.codecId)) {
       writeSubtitleSampleData(input, SUBRIP_PREFIX, size);
       return finishWriteSampleData();
@@ -3153,6 +3154,7 @@ public class MatroskaExtractor implements Extractor {
     samplePartitionCount = 0;
     sampleSignalByte = (byte) 0;
     sampleInitializationVectorRead = false;
+    deferSupplementalMainSampleSizePrefix = false;
     sampleStrippedBytes.reset(/* limit= */ 0);
   }
 
@@ -4081,12 +4083,14 @@ public class MatroskaExtractor implements Extractor {
     if (!readCuesWhole
         || sentSeekMap
         || contentSize <= 0
-        || contentSize > maxWholeCuesBytes
         || contentPosition == wholeCuesRejectedContentPosition) {
       return false;
     }
     long inputLength = input.getLength();
     if (inputLength != C.LENGTH_UNSET && contentSize > inputLength - contentPosition) {
+      return readCutOffCues(contentPosition, contentSize, inputLength - contentPosition, input);
+    }
+    if (contentSize > maxWholeCuesBytes) {
       return false;
     }
     byte[] cues = new byte[(int) contentSize];
@@ -4112,6 +4116,97 @@ public class MatroskaExtractor implements Extractor {
     walkCues(cues, 0, cues.length, contentPosition, oneByteIdTypes);
     endMasterElement(ID_CUES);
     return true;
+  }
+
+  /** Thrown to leave a cut-off index at once; {@link #read} takes it as the end of the input. */
+  private static final class CutOffCuesRead extends EOFException {
+    CutOffCuesRead() {
+      super("cut-off Cues read");
+    }
+  }
+
+  /**
+   * Cues that run past the end of the input. Read element by element they cost seconds of tiny reads on the way to
+   * that end. When the cue points that are there could reach nearly to the end of the film, they are peeked in one go
+   * and the complete ones walked in memory; when they could not, the Cues are not read at all. Either way the input's
+   * end is then taken as reached, and {@link #playWithoutIndex} keeps the cue points or seeks by estimate. Only
+   * while the extractor is away from the first Cluster for the index; anything else is read as before.
+   */
+  private boolean readCutOffCues(
+      long contentPosition, long contentSize, long available, ExtractorInput input) throws IOException {
+    if (!awayForIndex() || available <= 0) {
+      return false;
+    }
+    boolean mayReachTheEnd = cutCuesMayReachTheEnd(durationUs, contentSize, available);
+    if (mayReachTheEnd && available > maxWholeCuesBytes) {
+      return false;
+    }
+    byte[] cues = null;
+    if (mayReachTheEnd) {
+      // Read before the Cues are opened, so a failed read leaves them unopened for the next attempt.
+      cues = new byte[(int) available];
+      input.peekFully(cues, 0, cues.length);
+      input.resetPeekPosition();
+    }
+    startMasterElement(ID_CUES, contentPosition, contentSize);
+    int walked = 0;
+    if (cues != null) {
+      int[] oneByteIdTypes = new int[0x80];
+      Arrays.fill(oneByteIdTypes, -1);
+      walked = completeCuePointsEnd(cues, oneByteIdTypes);
+      walkCues(cues, 0, walked, contentPosition, oneByteIdTypes);
+    }
+    String line = cutOffCuesLine(available, contentSize, mayReachTheEnd, walked);
+    android.util.Log.i(TAG, line);
+    TtffTrace.INSTANCE.mirror(line);
+    throw new CutOffCuesRead();
+  }
+
+  static String cutOffCuesLine(long available, long contentSize, boolean peeked, int walkedBytes) {
+    return "[mkv_index] cut-off Cues, " + available + " of " + contentSize + " bytes there, "
+        + (peeked ? "walked " + walkedBytes + " bytes in memory" : "not read, too short to reach the end");
+  }
+
+  /**
+   * Whether the cue points before the cut could reach to within {@link #CUT_CUES_MAX_GAP_US} of the end, taking the
+   * Cues to spread evenly over the film, with room to spare. With the duration unknown they are never kept, so no.
+   */
+  static boolean cutCuesMayReachTheEnd(long durationUs, long contentSize, long available) {
+    if (durationUs == C.TIME_UNSET || durationUs <= 0 || contentSize <= 0) {
+      return false;
+    }
+    double missingShare = (double) (contentSize - available) / contentSize;
+    return durationUs * missingShare <= 2.0 * CUT_CUES_MAX_GAP_US;
+  }
+
+  /** The end of the last complete, walkable CuePoint at the start of [data]. */
+  private int completeCuePointsEnd(byte[] data, int[] oneByteIdTypes) {
+    int position = 0;
+    while (position < data.length) {
+      int idLength = varintLength(data[position]);
+      if (idLength > MAX_EBML_ID_BYTES || data.length - position < idLength) {
+        break;
+      }
+      int afterId = position + idLength;
+      if (afterId >= data.length) {
+        break;
+      }
+      int sizeLength = varintLength(data[afterId]);
+      if (sizeLength > 8 || data.length - afterId < sizeLength) {
+        break;
+      }
+      long size = assembleVarint(data, afterId, sizeLength, /* removeLengthMask= */ true);
+      int contentStart = afterId + sizeLength;
+      if (size < 0 || size > data.length - contentStart) {
+        break;
+      }
+      int end = contentStart + (int) size;
+      if (!isWalkableCues(data, position, end, /* depth= */ 0, oneByteIdTypes)) {
+        break;
+      }
+      position = end;
+    }
+    return position;
   }
 
   private void rejectWholeCues(long elementPosition, long contentPosition, ExtractorInput input) {
