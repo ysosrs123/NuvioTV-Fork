@@ -2,10 +2,11 @@
 
 package com.nuvio.tv.ui.screens.account
 
+import com.nuvio.tv.ui.v2.components.arcSurface
+import com.nuvio.tv.ui.v2.components.SurfaceKind
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -43,10 +44,7 @@ fun AuthSignInScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth(0.5f)
-                .background(
-                    color = NuvioTheme.colors.BackgroundElevated,
-                    shape = RoundedCornerShape(20.dp)
-                )
+                .arcSurface(SurfaceKind.PANEL, RoundedCornerShape(20.dp), NuvioTheme.colors.BackgroundElevated)
                 .padding(NuvioTheme.spacing.xxl),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {

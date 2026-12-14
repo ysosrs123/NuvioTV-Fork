@@ -2,6 +2,9 @@ package com.nuvio.tv.core.profile
 
 internal object ProfileStartGate {
 
+    /** How long the start screen waits for a returning account's sign-in before opening with what the box has. */
+    const val AUTH_WAIT_MS = 6_000L
+
     /** Null while the saved PIN states have not been read yet. Signing out removes every PIN. */
     fun hasPin(signedOut: Boolean, savedPinStates: Map<Int, Boolean>?, profileId: Int): Boolean? =
         if (signedOut) false else savedPinStates?.let { it[profileId] == true }
@@ -17,8 +20,12 @@ internal object ProfileStartGate {
      * The start screen stays up until the remembered profile has had its chance to open by itself, so the profile
      * list is not drawn for a frame before Home.
      */
-    fun holdStartScreen(authLoading: Boolean, shownHasPin: Boolean?, autoSelectChecked: Boolean): Boolean =
-        authLoading || shownHasPin == null || !autoSelectChecked
+    fun holdStartScreen(
+        authLoading: Boolean,
+        shownHasPin: Boolean?,
+        autoSelectChecked: Boolean,
+        authWaitOver: Boolean = false
+    ): Boolean = (authLoading && !authWaitOver) || shownHasPin == null || !autoSelectChecked
 
     /** Whether the PIN is asked when Arc starts; null while the PIN state is not known yet. */
     fun asksAtStart(hasPin: Boolean?, ask: PinAsk?): Boolean? = (ask ?: PinAsk.EVERY_TIME).atStart(hasPin)

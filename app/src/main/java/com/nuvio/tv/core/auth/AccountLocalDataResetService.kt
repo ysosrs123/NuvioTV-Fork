@@ -51,6 +51,8 @@ class AccountLocalDataResetService @Inject constructor(
                 .onFailure { Log.w(ACCOUNT_RESET_TAG, "Failed to clear PIN choices", it) }
             runCatching { com.nuvio.tv.data.local.SupporterMarkerStore.clear(context) }
                 .onFailure { Log.w(ACCOUNT_RESET_TAG, "Failed to clear the supporter marker", it) }
+            runCatching { com.nuvio.tv.core.sync.AccountPendingChanges.clearAll(context) }
+                .onFailure { Log.w(ACCOUNT_RESET_TAG, "Failed to clear unsent account changes", it) }
             runCatching { clearAccountFiles() }
                 .onFailure { Log.w(ACCOUNT_RESET_TAG, "Failed to clear account files", it) }
         }

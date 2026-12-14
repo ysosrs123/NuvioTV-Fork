@@ -49,7 +49,8 @@ class AuthJwtExpiredSessionTest {
             reset,
             reports,
             config,
-            dagger.Lazy { SignOutSafetyCopy {} }
+            dagger.Lazy { SignOutSafetyCopy {} },
+            io.mockk.mockk<com.nuvio.tv.core.sync.AccountPendingChanges>(relaxed = true)
         )
         return Fixture(auth, reset, manager)
     }

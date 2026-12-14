@@ -51,6 +51,16 @@ class PresentationPreferencePreservationTest {
         assertTrue(captureMissingPresentationChoices("layout_settings", local, setOf(legacy.name, scope.name)).isEmpty())
     }
 
+    @Test fun `detail page choices survive a snapshot from an install without them`() {
+        val labels = stringPreferencesKey("detail_button_labels")
+        val synopsis = booleanPreferencesKey("episode_synopsis_under_row")
+        val local = preferencesOf(labels to "ON_FOCUS", synopsis to false)
+        assertEquals(mapOf<Preferences.Key<*>, Any>(Pair(labels, "ON_FOCUS"), Pair(synopsis, false)),
+            captureMissingPresentationChoices("layout_settings", local, emptySet()))
+        assertEquals(mapOf<Preferences.Key<*>, Any>(Pair(synopsis, false)),
+            captureMissingPresentationChoices("layout_settings", local, setOf(labels.name)))
+    }
+
     @Test fun `add-on landscape switch survives a snapshot from an install without it`() {
         val addonLandscape = booleanPreferencesKey("addon_landscape_backdrop_logo")
         val local = preferencesOf(addonLandscape to true)
@@ -74,6 +84,14 @@ class PresentationPreferencePreservationTest {
         assertEquals(mapOf<Preferences.Key<*>, Any>(Pair(asText, true), Pair(size, "extra_large")),
             captureMissingPresentationChoices("layout_settings", local, setOf("hide_unreleased_content")))
         assertTrue(captureMissingPresentationChoices("layout_settings", local, setOf(asText.name, size.name)).isEmpty())
+    }
+
+    @Test fun `library badge choice survives a snapshot from an install without it`() {
+        val badge = booleanPreferencesKey("show_library_badge")
+        val local = preferencesOf(badge to false)
+        assertEquals(mapOf<Preferences.Key<*>, Any>(Pair(badge, false)),
+            captureMissingPresentationChoices("layout_settings", local, setOf("hide_unreleased_content")))
+        assertTrue(captureMissingPresentationChoices("layout_settings", local, setOf(badge.name)).isEmpty())
     }
 
     @Test fun `card style, size and depth survive a snapshot from an install without them`() {

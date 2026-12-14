@@ -35,7 +35,10 @@ internal fun captureMissingPresentationChoices(
             "card_depth_cast_enabled",
             "card_depth_trailers_enabled",
             "titles_as_text",
-            "title_text_size"
+            "title_text_size",
+            "episode_synopsis_under_row",
+            "detail_button_labels",
+            "show_library_badge"
         )
         "player_settings" -> setOf(
             "speculative_stream_search_enabled",

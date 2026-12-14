@@ -26,6 +26,7 @@ class BackupManager @Inject constructor(
     private val signInOffer: BackupSignInOffer,
     private val partialNotice: BackupPartialNotice,
     private val authNotices: AuthSessionNoticeDataStore,
+    private val pendingChanges: com.nuvio.tv.core.sync.AccountPendingChanges,
     sections: Set<@JvmSuppressWildcards BackupSection>
 ) {
     val sections: List<BackupSection> = sections.sortedBy { it.id }
@@ -138,6 +139,7 @@ class BackupManager @Inject constructor(
                 }
             }
             Log.i(BackupLog.TAG, BackupLog.restored(chosen.map { it.name }, chosenSections.size, written, failed))
+            markRestoredForAccount(applied.restored)
             if (written == 0 && !(traktLeftOut && failed == 0)) throw IOException("nothing restored, $failed failed")
             if (traktLeftOut && BackupPart.SECRETS in chosen) runCatching { authNotices.markTraktLeftOutOnRestore() }
             _received.value = null
@@ -149,6 +151,14 @@ class BackupManager @Inject constructor(
             if (offerSignIn) signInOffer.arm()
             restarter.restart()
         }
+
+    /** What a restore wrote is sent to the signed-in account at the next sync, instead of being replaced by the account's copy. */
+    private fun markRestoredForAccount(restored: Set<RestoredProfileStore>) {
+        val owner = stores.signedInUserId
+        restoreMarks(restored, owner).forEach { (surface, profileId) ->
+            pendingChanges.mark(surface, profileId, owner, writeNow = true)
+        }
+    }
 
     fun device(): BackupDevice = stores.currentDevice()
 

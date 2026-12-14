@@ -34,7 +34,7 @@ object BackupCatalog {
         profile("theme_settings"),
         profile("layout_settings"),
         profile("experience_settings", skipKeys = setOf("essential_chosen")),
-        profile("player_settings"),
+        profile("player_settings", skipKeys = setOf("night_override_level", "night_override_until_ms")),
         profile("stream_badge_settings"),
         profile("plugin_settings"),
         profile("trailer_settings", deviceKeys = setOf("trailer_allow_4k")),

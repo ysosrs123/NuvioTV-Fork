@@ -154,12 +154,7 @@ data class WeTrakrActivities(val stamps: Map<String, String>) {
         keys.any { stamps[it] != previous[it] }
 
     companion object {
-        val WATCHED_KEYS = listOf(
-            "movies.last_tracking_watched_at", "episodes.last_tracking_watched_at",
-            "movies.last_tracking_removed_at", "episodes.last_tracking_removed_at"
-        )
         val PLAYBACK_KEYS = listOf("movies.last_playback_at", "episodes.last_playback_at")
-        val REMOVAL_KEYS = listOf("movies.last_tracking_removed_at", "shows.last_tracking_removed_at")
         val CUSTOM_LIST_KEYS = listOf("lists.all")
     }
 }

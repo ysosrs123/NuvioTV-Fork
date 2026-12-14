@@ -54,7 +54,8 @@ class UnexpectedSignOutSafetyCopyTest {
             reset,
             mockk<AuthDiagnosticReportRepository>(relaxed = true),
             config,
-            dagger.Lazy { copy }
+            dagger.Lazy { copy },
+            io.mockk.mockk<com.nuvio.tv.core.sync.AccountPendingChanges>(relaxed = true)
         )
     }
 

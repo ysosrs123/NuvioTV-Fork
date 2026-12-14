@@ -32,7 +32,9 @@ interface TrackingLibraryProvider {
     /** Whether being in this list shows the title as in the library; read-only lists the toggle cannot change do not. */
     fun countsAsInLibrary(listKey: String): Boolean = true
     fun observeMembership(itemId: String, itemType: String): Flow<Set<String>>
-    fun observeMembershipLookup(): Flow<LibraryMembershipLookup> = items.map(::libraryMembershipLookupOf)
+    fun observeMembershipLookup(): Flow<LibraryMembershipLookup> = items.map { entries ->
+        libraryMembershipLookupOf(entries.filter { entry -> entry.listKeys.isEmpty() || entry.listKeys.any(::countsAsInLibrary) })
+    }
     fun toggledDefaultMembership(currentMembership: Map<String, Boolean>): Map<String, Boolean>
     suspend fun getMembershipSnapshot(item: LibraryEntryInput): ListMembershipSnapshot
     /** Membership for the one-press library toggle; may use the cached library without refreshing it first. */

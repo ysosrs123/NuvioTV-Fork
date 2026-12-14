@@ -34,18 +34,6 @@ class WeTrakrApiClient(
         acceptedStatuses: Set<Int> = emptySet()
     ): WeTrakrHttpResponse = execute(WeTrakrHttpMethod.DELETE, path, emptyMap(), body, scope, acceptedStatuses)
 
-    suspend fun publicGet(
-        path: String,
-        query: Map<String, String> = emptyMap(),
-        acceptedStatuses: Set<Int> = emptySet()
-    ): WeTrakrHttpResponse {
-        val response = http.execute(WeTrakrHttpRequest(WeTrakrHttpMethod.GET, path, query, limitKey = "app"))
-        if (response.status !in 200..299 && response.status !in acceptedStatuses) {
-            throw WeTrakrApiException(response.status, response.errorCode())
-        }
-        return response
-    }
-
     fun hasQuotaToSpare(scope: WeTrakrAuthScope = store.scope()): Boolean =
         http.hasQuotaToSpare(limitKey(scope, store.state.value.user))
 

@@ -14,7 +14,7 @@ class TraktScrobbleServiceTest {
     private fun service() = TraktScrobbleService(
         traktApi = mockk(relaxed = true),
         traktAuthService = mockk(relaxed = true),
-        traktProgressService = mockk(relaxed = true),
+        traktSyncRepository = mockk(relaxed = true),
         profileManager = mockk(relaxed = true)
     )
 

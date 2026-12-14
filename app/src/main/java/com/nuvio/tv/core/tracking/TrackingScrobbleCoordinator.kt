@@ -17,7 +17,8 @@ data class TrackingScrobbleFailure(
 
 @Singleton
 class TrackingScrobbleCoordinator @Inject constructor(
-    private val providerRegistry: TrackingProviderRegistry
+    private val providerRegistry: TrackingProviderRegistry,
+    private val markRetry: dagger.Lazy<TrackerMarkRetry>
 ) {
     suspend fun scrobble(
         action: TrackingScrobbleAction,
@@ -35,6 +36,11 @@ class TrackingScrobbleCoordinator @Inject constructor(
             action = action,
             event = event
         ).also { failures ->
+            if (action == TrackingScrobbleAction.STOP) markRetry.get().noteStop(
+                event,
+                failures,
+                scrobblers.mapTo(hashSetOf()) { it.providerId } - event.skippedProviders - failures.mapTo(hashSetOf()) { it.providerId }
+            )
             Log.d(
                 TRACKING_SCROBBLE_DIAGNOSTIC_TAG,
                 "coordinator complete action=${action.wireValue} failures=" +

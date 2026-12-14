@@ -2,6 +2,13 @@
 
 package com.nuvio.tv.ui.screens.account
 
+import com.nuvio.tv.ui.v2.components.arcLook
+import com.nuvio.tv.ui.v2.components.ArcLook
+import com.nuvio.tv.ui.theme.NuvioPrimitives
+import androidx.tv.material3.Text
+import androidx.tv.material3.ButtonDefaults
+import androidx.tv.material3.Button
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,15 +18,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.tv.material3.Button
-import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
-import androidx.tv.material3.Text
 import com.nuvio.tv.R
 import com.nuvio.tv.ui.components.NuvioDialog
-import com.nuvio.tv.ui.theme.NuvioPrimitives
+import com.nuvio.tv.ui.screens.settings.SettingsDialogActionButton
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 @Composable
@@ -43,28 +46,42 @@ internal fun AccountSignOutConfirmationDialog(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
         ) {
-            Button(
+            SignOutDialogButton(
+                text = stringResource(R.string.action_cancel),
                 onClick = onDismiss,
                 modifier = Modifier
                     .weight(1f)
-                    .focusRequester(cancelFocusRequester),
-                colors = ButtonDefaults.colors(
-                    containerColor = NuvioTheme.colors.BackgroundCard,
-                    contentColor = NuvioTheme.colors.TextPrimary
-                )
-            ) {
-                Text(stringResource(R.string.action_cancel))
-            }
-            Button(
+                    .focusRequester(cancelFocusRequester)
+            )
+            SignOutDialogButton(
+                text = stringResource(R.string.account_sign_out),
                 onClick = onConfirm,
-                modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.colors(
-                    containerColor = NuvioPrimitives.red600.copy(alpha = 0.25f),
-                    contentColor = Color(0xFFF44336)
-                )
-            ) {
-                Text(stringResource(R.string.account_sign_out))
-            }
+                destructive = true,
+                modifier = Modifier.weight(1f)
+            )
         }
+    }
+}
+
+/** The Standard Look keeps its card and red button, the other looks take the shared pop-up button. */
+@Composable
+private fun SignOutDialogButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    destructive: Boolean = false
+) {
+    if (arcLook() != ArcLook.STANDARD) {
+        SettingsDialogActionButton(text = text, onClick = onClick, destructive = destructive, modifier = modifier)
+        return
+    }
+    val rest = if (destructive) NuvioPrimitives.red600.copy(alpha = 0.25f) else NuvioTheme.colors.BackgroundCard
+    val ink = if (destructive) Color(0xFFF44336) else NuvioTheme.colors.TextPrimary
+    Button(
+        onClick = onClick,
+        modifier = modifier,
+        colors = ButtonDefaults.colors(containerColor = rest, contentColor = ink)
+    ) {
+        Text(text)
     }
 }

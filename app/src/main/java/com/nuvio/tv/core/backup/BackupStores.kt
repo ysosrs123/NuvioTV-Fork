@@ -24,6 +24,7 @@ import com.nuvio.tv.core.torrent.backupTorrentStore
 import com.nuvio.tv.core.usenet.UsenetSourceSettings
 import com.nuvio.tv.data.local.DeviceLocalPlayerPreferences
 import com.nuvio.tv.data.local.ProfileDataStoreFactory
+import com.nuvio.tv.data.local.V2AppearancePreferenceStore
 import com.nuvio.tv.data.local.backupAppearanceStore
 import com.nuvio.tv.data.local.backupDeviceUiStore
 import com.nuvio.tv.data.local.backupOnboardingStore
@@ -65,7 +66,11 @@ class BackupStores @Inject constructor(
                 BackupStoreKind.BOX_STORE -> {
                     val store = boxStore(spec.name) ?: return@forEach
                     if (!dataStoreFileExists(spec.name)) return@forEach
-                    BackupCatalog.split(spec, store.data.first().toBackupValues()).forEach { (part, partValues) ->
+                    val stored = store.data.first().toBackupValues()
+                    val listed = if (spec.name == APPEARANCE_STORE) {
+                        V2AppearancePreferenceStore.backupDefaults.mapValues { BackupValue.Text(it.value) } + stored
+                    } else stored
+                    BackupCatalog.split(spec, listed).forEach { (part, partValues) ->
                         add(part, BackupEntry(spec.kind, spec.name, null, partValues))
                     }
                 }
@@ -115,6 +120,8 @@ class BackupStores @Inject constructor(
 
     val isSignedIn: Boolean get() = authManager.isAuthenticated
 
+    val signedInUserId: String? get() = if (authManager.isAuthenticated) authManager.currentUserId else null
+
     fun currentBoxId(): String? =
         BackupBox.idOf(runCatching { Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID) }.getOrNull())
 
@@ -127,13 +134,16 @@ class BackupStores @Inject constructor(
     suspend fun apply(entries: Map<BackupPart, List<BackupEntry>>, parts: Set<BackupPart>): BackupApplyResult {
         val signedIn = authManager.isAuthenticated
         val restoredProfiles = mutableSetOf<Int>()
+        val restored = mutableSetOf<RestoredProfileStore>()
         var written = 0
         var failed = 0
         parts.forEach { part ->
             if (part == BackupPart.HISTORY && signedIn) return@forEach
             entries[part].orEmpty().forEach { entry ->
                 try {
-                    if (write(part, entry, signedIn, restoredProfiles)) written++
+                    val wrote = write(part, entry, signedIn, restoredProfiles)
+                    if (wrote) written++
+                    restoredProfileStore(part, entry, wrote)?.let(restored::add)
                 } catch (error: Exception) {
                     failed++
                 }
@@ -153,11 +163,12 @@ class BackupStores @Inject constructor(
                 }
             }
         }
+        if (written > 0) com.nuvio.tv.data.local.AppearanceTidyUpgrade.runAgain(context)
         if (signedIn && (BackupPart.SETTINGS in parts || BackupPart.SECRETS in parts)) {
             val userId = authManager.currentUserId
             restoredProfiles.forEach { profileId -> runCatching { syncStateStore.markPending(profileId, userId) } }
         }
-        return BackupApplyResult(written, failed)
+        return BackupApplyResult(written, failed, restored)
     }
 
     private suspend fun write(part: BackupPart, entry: BackupEntry, signedIn: Boolean, restoredProfiles: MutableSet<Int>): Boolean {
@@ -177,7 +188,12 @@ class BackupStores @Inject constructor(
                 } else entry.values
                 if (part == BackupPart.PROFILES && values.isEmpty()) return false
                 val store = boxStore(spec.name) ?: return false
-                store.edit { prefs -> prefs.replacePart(spec, part, values) }
+                store.edit { prefs ->
+                    prefs.replacePart(spec, part, values)
+                    if (spec.name == APPEARANCE_STORE && part == spec.part) {
+                        V2AppearancePreferenceStore.keepOlderBackupLook(prefs, values.keys)
+                    }
+                }
             }
             BackupStoreKind.PREFS -> {
                 val prefs = context.getSharedPreferences(spec.name, Context.MODE_PRIVATE)
@@ -217,7 +233,7 @@ class BackupStores @Inject constructor(
     private fun boxStore(name: String): DataStore<Preferences>? = when (name) {
         "profile_settings" -> context.backupProfilesStore()
         "app_onboarding" -> context.backupOnboardingStore()
-        "appearance_v2" -> context.backupAppearanceStore()
+        APPEARANCE_STORE -> context.backupAppearanceStore()
         "device_ui_preferences_v2" -> context.backupDeviceUiStore()
         "seek_thumbnails" -> context.backupSeekThumbnailStore()
         "torrent_settings" -> context.backupTorrentStore()
@@ -232,6 +248,8 @@ class BackupStores @Inject constructor(
     private fun profileFile(spec: BackupStoreSpec, profileId: Int): File? =
         spec.filePrefix?.let { File(context.filesDir, "${it}_$profileId.json") }
 }
+
+private const val APPEARANCE_STORE = "appearance_v2"
 
 internal fun Preferences.toBackupValues(): Map<String, BackupValue> =
     asMap().mapNotNull { (key, raw) -> BackupValue.of(raw)?.let { key.name to it } }.toMap()

@@ -39,7 +39,8 @@ class ContinueWithoutAccountTest {
             reset,
             mockk<AuthDiagnosticReportRepository>(relaxed = true),
             config,
-            dagger.Lazy { SignOutSafetyCopy {} }
+            dagger.Lazy { SignOutSafetyCopy {} },
+            io.mockk.mockk<com.nuvio.tv.core.sync.AccountPendingChanges>(relaxed = true)
         )
     }
 

@@ -2,6 +2,10 @@
 
 package com.nuvio.tv.ui.screens.account
 
+import androidx.compose.ui.graphics.LinearGradientShader
+import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.Shader
+import androidx.compose.ui.geometry.Size
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import android.content.Intent
@@ -48,11 +52,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -87,8 +89,23 @@ import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlinx.coroutines.delay
+import com.nuvio.tv.ui.v2.components.arcSurface
+import com.nuvio.tv.ui.v2.components.SurfaceKind
+import com.nuvio.tv.ui.v2.components.ArcLook
+import com.nuvio.tv.ui.v2.components.NuvioActionPill
+import com.nuvio.tv.ui.v2.components.arcLook
+import com.nuvio.tv.ui.v2.components.arcPage
+import com.nuvio.tv.ui.v2.components.arcControlFocusContent
+import com.nuvio.tv.ui.v2.components.arcControlSurface
+import androidx.compose.ui.focus.onFocusChanged
+import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.unit.LayoutDirection
 
 private val AuthTextPrimary = Color(0xFFF5F7F8)
+private val AuthStandardFocus = Color.White
 private val AuthTextSecondary = Color(0xFF969CA3)
 private val AuthPaneBackground = Color.White.copy(alpha = 0.022f)
 private val AuthPaneBorder = Color.White.copy(alpha = 0.07f)
@@ -188,11 +205,11 @@ fun AuthQrSignInScreen(
         }
     }
 
+    val originalPage = arcLook() == ArcLook.STANDARD
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black)
-            .authGradientBackground()
+            .arcPage(if (originalPage) AuthBackdrop else SolidColor(NuvioTheme.colors.Background))
     ) {
         Row(
             modifier = Modifier
@@ -215,15 +232,16 @@ fun AuthQrSignInScreen(
                 modifier = Modifier
                     .width(460.dp)
                     .fillMaxHeight()
-                    .background(AuthPaneBackground)
-                    .drawBehind {
+                    .arcSurface(SurfaceKind.PANEL, RectangleShape, AuthPaneBackground)
+                    .then(if (originalPage) Modifier.drawBehind {
+                        val x = if (layoutDirection == LayoutDirection.Rtl) size.width else 0f
                         drawLine(
                             color = AuthPaneBorder,
-                            start = Offset(0f, 0f),
-                            end = Offset(0f, size.height),
+                            start = Offset(x, 0f),
+                            end = Offset(x, size.height),
                             strokeWidth = 1.dp.toPx()
                         )
-                    },
+                    } else Modifier),
                 uiState = uiState,
                 isSignedIn = isSignedIn,
                 isOnboardingMode = isOnboardingMode,
@@ -357,7 +375,7 @@ private fun AuthQrBrandPanel(
             Text(
                 text = fullAccount.email,
                 style = MaterialTheme.typography.titleMedium,
-                color = Color(0xFF7CFF9B)
+                color = NuvioTheme.colors.Success
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
@@ -379,21 +397,9 @@ private fun AuthQrBrandPanel(
                 )
             )
             Spacer(modifier = Modifier.height(24.dp))
-            Button(
+            AuthButton(
                 onClick = onRestore,
-                modifier = if (restoreFocusRequester != null) Modifier.focusRequester(restoreFocusRequester) else Modifier,
-                colors = ButtonDefaults.colors(
-                    containerColor = AuthSecondaryButtonBackground,
-                    focusedContainerColor = Color.White,
-                    contentColor = AuthTextPrimary,
-                    focusedContentColor = Color.Black
-                ),
-                border = ButtonDefaults.border(
-                    border = androidx.tv.material3.Border(
-                        border = androidx.compose.foundation.BorderStroke(1.dp, AuthSecondaryButtonBorder),
-                        shape = RoundedCornerShape(16.dp)
-                    )
-                )
+                modifier = if (restoreFocusRequester != null) Modifier.focusRequester(restoreFocusRequester) else Modifier
             ) {
                 Text(stringResource(R.string.backup_signin_button))
             }
@@ -472,23 +478,10 @@ private fun AuthQrLoginPane(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (isSignedIn || !useEmailLogin) {
-                    Button(
+                    AuthButton(
                         onClick = onRefreshOrSignOut,
                         enabled = !uiState.isLoading,
-                        modifier = if (focusMainAction) Modifier.focusRequester(initialFocusRequester) else Modifier,
-                        colors = ButtonDefaults.colors(
-                            containerColor = AuthSecondaryButtonBackground,
-                            focusedContainerColor = Color.White,
-                            contentColor = AuthTextPrimary,
-                            focusedContentColor = Color.Black,
-                            disabledContainerColor = AuthSecondaryButtonBackground.copy(alpha = 0.45f)
-                        ),
-                        border = ButtonDefaults.border(
-                            border = androidx.tv.material3.Border(
-                                border = androidx.compose.foundation.BorderStroke(1.dp, AuthSecondaryButtonBorder),
-                                shape = RoundedCornerShape(16.dp)
-                            )
-                        )
+                        modifier = if (focusMainAction) Modifier.focusRequester(initialFocusRequester) else Modifier
                     ) {
                         Text(
                             when {
@@ -499,25 +492,13 @@ private fun AuthQrLoginPane(
                         )
                     }
                 }
-                Button(
+                AuthButton(
                     onClick = onBackOrContinue,
                     modifier = if (!focusEmail && !focusMainAction) {
                         Modifier.focusRequester(initialFocusRequester)
                     } else {
                         Modifier
-                    },
-                    colors = ButtonDefaults.colors(
-                        containerColor = AuthSecondaryButtonBackground,
-                        focusedContainerColor = Color.White,
-                        contentColor = AuthTextPrimary,
-                        focusedContentColor = Color.Black
-                    ),
-                    border = ButtonDefaults.border(
-                        border = androidx.tv.material3.Border(
-                            border = androidx.compose.foundation.BorderStroke(1.dp, AuthSecondaryButtonBorder),
-                            shape = RoundedCornerShape(16.dp)
-                        )
-                    )
+                    }
                 ) {
                     Text(
                         if (isOnboardingMode) {
@@ -535,26 +516,67 @@ private fun AuthQrLoginPane(
     }
 }
 
+/** The sign-in page's buttons: Arc's action pill in the look, Nuvio Original's own buttons otherwise. */
 @Composable
-private fun AuthSupportButton(
-    supporterTier: MemberTier?,
-    onClick: () -> Unit
+private fun AuthButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable RowScope.() -> Unit
 ) {
+    if (LocalV2Appearance.current != null) {
+        NuvioActionPill(onClick = onClick, modifier = modifier, enabled = enabled, content = content)
+        return
+    }
+    if (arcLook() != ArcLook.STANDARD) {
+        var focused by remember { mutableStateOf(false) }
+        val shape = RoundedCornerShape(16.dp)
+        Button(
+            onClick = onClick,
+            enabled = enabled,
+            modifier = modifier.onFocusChanged { focused = it.isFocused }
+                .arcControlSurface(focused, shape, AuthSecondaryButtonBackground),
+            shape = ButtonDefaults.shape(shape),
+            colors = ButtonDefaults.colors(
+                containerColor = Color.Transparent,
+                focusedContainerColor = Color.Transparent,
+                contentColor = AuthTextPrimary,
+                focusedContentColor = arcControlFocusContent(AuthTextPrimary),
+                disabledContainerColor = Color.Transparent
+            ),
+            content = content
+        )
+        return
+    }
     Button(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
+        enabled = enabled,
+        modifier = modifier,
         colors = ButtonDefaults.colors(
             containerColor = AuthSecondaryButtonBackground,
-            focusedContainerColor = Color.White,
+            focusedContainerColor = AuthStandardFocus,
             contentColor = AuthTextPrimary,
-            focusedContentColor = Color.Black
+            focusedContentColor = Color.Black,
+            disabledContainerColor = AuthSecondaryButtonBackground.copy(alpha = 0.45f)
         ),
         border = ButtonDefaults.border(
             border = androidx.tv.material3.Border(
                 border = androidx.compose.foundation.BorderStroke(1.dp, AuthSecondaryButtonBorder),
                 shape = RoundedCornerShape(16.dp)
             )
-        )
+        ),
+        content = content
+    )
+}
+
+@Composable
+private fun AuthSupportButton(
+    supporterTier: MemberTier?,
+    onClick: () -> Unit
+) {
+    AuthButton(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -613,13 +635,30 @@ private fun AuthEmailLoginForm(
             imeAction = ImeAction.Done,
             onImeAction = submit
         )
-        Button(
+        if (LocalV2Appearance.current != null || arcLook() != ArcLook.STANDARD) {
+            AuthButton(
+                onClick = submit,
+                enabled = canSignIn,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = if (uiState.isLoading) {
+                        stringResource(R.string.auth_email_signing_in)
+                    } else {
+                        stringResource(R.string.auth_email_sign_in)
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center
+                )
+            }
+        } else Button(
             onClick = submit,
             enabled = canSignIn,
             modifier = Modifier.fillMaxWidth(),
             colors = ButtonDefaults.colors(
                 containerColor = Color.White,
-                focusedContainerColor = Color.White,
+                focusedContainerColor = AuthStandardFocus,
                 contentColor = Color.Black,
                 focusedContentColor = Color.Black,
                 disabledContainerColor = Color.White.copy(alpha = 0.12f),
@@ -648,8 +687,8 @@ private fun AuthEmailLoginForm(
         uiState.error?.takeIf { it.isNotBlank() }?.let { error ->
             StatusPill(
                 text = error,
-                containerColor = Color(0x33C62828),
-                contentColor = Color(0xFFFF6E6E)
+                containerColor = NuvioTheme.colors.Error.copy(alpha = 0.2f),
+                contentColor = NuvioTheme.colors.Error
             )
         }
     }
@@ -702,8 +741,8 @@ private fun AuthQrCodeBlock(
         if (uiState.error != null) {
             StatusPill(
                 text = statusText,
-                containerColor = Color(0x33C62828),
-                contentColor = Color(0xFFFF6E6E)
+                containerColor = NuvioTheme.colors.Error.copy(alpha = 0.2f),
+                contentColor = NuvioTheme.colors.Error
             )
         } else {
             Text(
@@ -958,36 +997,36 @@ private fun AccountStatItem(
     }
 }
 
-private fun Modifier.authGradientBackground(): Modifier = drawWithCache {
-    val angleRadians = 122.0 * PI / 180.0
-    val directionX = sin(angleRadians).toFloat()
-    val directionY = (-cos(angleRadians)).toFloat()
-    val halfLength = (abs(size.width * directionX) + abs(size.height * directionY)) / 2f
-    val center = Offset(size.width / 2f, size.height / 2f)
-    val start = Offset(
-        x = center.x - directionX * halfLength,
-        y = center.y - directionY * halfLength
-    )
-    val end = Offset(
-        x = center.x + directionX * halfLength,
-        y = center.y + directionY * halfLength
-    )
-    val brush = Brush.linearGradient(
-        colorStops = arrayOf(
-            0f to Color(0xFF21113B),
-            0.14f to Color(0xFF21113B),
-            0.26f to Color(0xFF1A0E2F),
-            0.36f to Color(0xFF130A23),
-            0.48f to Color(0xFF0A060F),
-            0.60f to Color(0xFF050408),
-            0.70f to Color.Black,
-            1f to Color.Black
-        ),
-        start = start,
-        end = end
-    )
-    onDrawBehind {
-        drawRect(brush = brush)
+private object AuthBackdrop : ShaderBrush() {
+    override fun createShader(size: Size): Shader {
+        val angleRadians = 122.0 * PI / 180.0
+        val directionX = sin(angleRadians).toFloat()
+        val directionY = (-cos(angleRadians)).toFloat()
+        val halfLength = (abs(size.width * directionX) + abs(size.height * directionY)) / 2f
+        val center = Offset(size.width / 2f, size.height / 2f)
+        val start = Offset(
+            x = center.x - directionX * halfLength,
+            y = center.y - directionY * halfLength
+        )
+        val end = Offset(
+            x = center.x + directionX * halfLength,
+            y = center.y + directionY * halfLength
+        )
+        return LinearGradientShader(
+            from = start,
+            to = end,
+            colors = listOf(
+                Color(0xFF21113B),
+                Color(0xFF21113B),
+                Color(0xFF1A0E2F),
+                Color(0xFF130A23),
+                Color(0xFF0A060F),
+                Color(0xFF050408),
+                Color.Black,
+                Color.Black
+            ),
+            colorStops = listOf(0f, 0.14f, 0.26f, 0.36f, 0.48f, 0.60f, 0.70f, 1f)
+        )
     }
 }
 

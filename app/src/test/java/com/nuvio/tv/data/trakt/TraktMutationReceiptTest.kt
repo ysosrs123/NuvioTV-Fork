@@ -78,6 +78,20 @@ class TraktMutationReceiptTest {
     }
 
     @Test
+    fun `removing an episode from history takes its plays off the show`() {
+        val snapshot = TraktSyncSnapshot(schemaVersion = TRAKT_SNAPSHOT_SCHEMA_VERSION, isInitialized = true, watchedShows = listOf(sugar))
+
+        val updated = snapshot.applyReceipt(
+            TraktMutationReceipt.HistoryRemoved(
+                shows = listOf(TraktReceiptShow(TraktSyncMedia(TraktSyncIds(imdb = "tt16418808")), listOf(1 to 8)))
+            )
+        )
+
+        assertEquals(1, updated.watchedShows.single().plays)
+        assertEquals(1, updated.toStats().episodesWatched)
+    }
+
+    @Test
     fun `a paused scrobble replaces the playback of the same episode`() {
         val snapshot = TraktSyncSnapshot(
             schemaVersion = TRAKT_SNAPSHOT_SCHEMA_VERSION,
@@ -105,5 +119,48 @@ class TraktMutationReceiptTest {
         val updated = snapshot.applyReceipt(TraktMutationReceipt.PlaybackRemoved(setOf(2L)))
 
         assertEquals(listOf(1L), updated.playback.map { it.id })
+    }
+
+    private val sugarSecondSeason = TraktMutationReceipt.HistoryAdded(
+        shows = listOf(TraktReceiptShow(TraktSyncMedia(TraktSyncIds(imdb = "tt16418808")), listOf(2 to 1))),
+        watchedAtMs = now
+    )
+
+    @Test
+    fun `a write the sync already fetched from Trakt is not counted twice`() {
+        val previous = TraktSyncSnapshot(schemaVersion = TRAKT_SNAPSHOT_SCHEMA_VERSION, isInitialized = true, watchedShows = listOf(sugar))
+        val synced = previous.copy(
+            watchedShows = listOf(sugar.copy(plays = 3, episodes = sugar.episodes + TraktSyncEpisode(2, 1, plays = 1, lastWatchedAtMs = now)))
+        )
+
+        val result = sugarSecondSeason.replayOnto(synced, synced, previous)
+
+        assertEquals(3, result.watchedShows.single().plays)
+        assertEquals(1, result.watchedShows.single().episodes.single { it.season == 2 }.plays)
+    }
+
+    @Test
+    fun `a write missing from a fetched list is added on top`() {
+        val previous = TraktSyncSnapshot(schemaVersion = TRAKT_SNAPSHOT_SCHEMA_VERSION, isInitialized = true, watchedShows = listOf(sugar))
+        val synced = previous.copy(watchedShows = listOf(sugar.copy()))
+
+        val result = sugarSecondSeason.replayOnto(synced, synced, previous)
+
+        assertEquals(listOf(1 to 7, 1 to 8, 2 to 1), result.watchedShows.single().episodes.map { it.season to it.number })
+    }
+
+    @Test
+    fun `a write on a list the sync kept is applied in full`() {
+        val previous = TraktSyncSnapshot(
+            schemaVersion = TRAKT_SNAPSHOT_SCHEMA_VERSION,
+            isInitialized = true,
+            watchedMovies = listOf(shawshank)
+        )
+        val synced = previous.copy(lastCheckedAtEpochMs = now)
+        val rewatch = TraktMutationReceipt.HistoryAdded(movies = listOf(TraktSyncMedia(TraktSyncIds(tmdb = 278))), watchedAtMs = now)
+
+        val result = rewatch.replayOnto(synced, synced, previous)
+
+        assertEquals(2, result.watchedMovies.single().plays)
     }
 }

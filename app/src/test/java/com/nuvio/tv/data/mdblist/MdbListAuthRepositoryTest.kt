@@ -247,4 +247,49 @@ class MdbListAuthRepositoryTest {
         assertEquals("/oauth/revoke_token/", harness.engine.requests.single().path)
         assertEquals("refresh_token", harness.engine.requests.single().form?.get("token_type_hint"))
     }
+    @Test
+    fun `refused refresh keeps the reason and time after a restart`() = runTest {
+        val harness = MdbListTestHarness()
+        harness.connected(expiresIn = 1)
+        harness.reply(400, """{"error":"invalid_grant"}""")
+
+        expectMdbListFailure<Exception> { harness.auth.authorization(harness.store.scope()) }
+
+        val restarted = MdbListAuthStore(harness.persistence)
+        val signOut = restarted.state.value.lastSignOut
+        assertFalse(restarted.state.value.isAuthenticated)
+        assertEquals(MdbListSignOut(harness.now, 400, "invalid_grant"), signOut)
+        assertNull(restarted.state.value.disconnectedAtEpochMs)
+    }
+
+    @Test
+    fun `reconnecting keeps the last refusal and a later disconnect is marked as the user's`() = runTest {
+        val harness = MdbListTestHarness()
+        harness.connected(expiresIn = 1)
+        harness.reply(400, """{"error":"invalid_token"}""")
+        expectMdbListFailure<Exception> { harness.auth.authorization(harness.store.scope()) }
+        val refusedAt = harness.now
+
+        harness.now += 60_000L
+        harness.connected(accessToken = "access-two", refreshToken = "refresh-two")
+        assertEquals(refusedAt, harness.store.state.value.lastSignOut?.atEpochMs)
+        assertNull(harness.store.state.value.disconnectedAtEpochMs)
+
+        harness.reply(200)
+        harness.auth.disconnect()
+        val state = MdbListAuthStore(harness.persistence).state.value
+        assertEquals("invalid_token", state.lastSignOut?.code)
+        assertEquals(harness.now, state.disconnectedAtEpochMs)
+    }
+
+    @Test
+    fun `a refresh that fails for another reason saves no refusal`() = runTest {
+        val harness = MdbListTestHarness()
+        harness.connected(expiresIn = 1)
+        harness.reply(503)
+
+        expectMdbListFailure<Exception> { harness.auth.authorization(harness.store.scope()) }
+
+        assertNull(MdbListAuthStore(harness.persistence).state.value.lastSignOut)
+    }
 }

@@ -130,8 +130,12 @@ class MdbListAuthRepository(
             }
             if (response.status !in 200..299) {
                 if (response.errorCode() in setOf("invalid_grant", "invalid_token")) {
-                    val cleared =
-                        store.clearAuth(scope, MdbListAuthError.AUTHORIZATION_REVOKED, current.tokens.accessToken)
+                    val cleared = store.clearAuth(
+                        scope,
+                        MdbListAuthError.AUTHORIZATION_REVOKED,
+                        current.tokens.accessToken,
+                        signOut = MdbListSignOut(nowEpochMs(), response.status, response.errorCode())
+                    )
                     Log.w(
                         TAG,
                         "refresh failed status=${response.status} code=${response.errorCode()} " +
@@ -166,7 +170,7 @@ class MdbListAuthRepository(
         store.checkScope(scope)
         val current = store.authorization()
         if (current != null && current.scope != scope) scopeChanged()
-        if (!store.clearAuth(scope)) scopeChanged()
+        if (!store.clearAuth(scope, disconnectedAtEpochMs = nowEpochMs())) scopeChanged()
         if (current == null) return true
         return try {
             val response = http.execute(

@@ -64,7 +64,7 @@ class MdbListAuthStore(
         }
 
     fun authorize(tokens: MdbListTokens, scope: MdbListAuthScope): Boolean =
-        mutate(scope, advanceGeneration = true) { MdbListStoredAuth(tokens = tokens) }
+        mutate(scope, advanceGeneration = true) { MdbListStoredAuth(tokens = tokens, lastSignOut = it.lastSignOut) }
 
     fun refreshTokens(tokens: MdbListTokens, expected: MdbListAuthorization): Boolean = synchronized(lock) {
         if (stored.tokens?.accessToken != expected.tokens.accessToken) return@synchronized false
@@ -77,12 +77,19 @@ class MdbListAuthStore(
     fun clearAuth(
         scope: MdbListAuthScope = scope(),
         error: MdbListAuthError? = null,
-        expectedAccessToken: String? = null
+        expectedAccessToken: String? = null,
+        signOut: MdbListSignOut? = null,
+        disconnectedAtEpochMs: Long? = null
     ): Boolean = synchronized(lock) {
         if (expectedAccessToken != null && stored.tokens?.accessToken != expectedAccessToken) {
             return@synchronized false
         }
-        mutate(scope, advanceGeneration = true, error = error) { MdbListStoredAuth() }
+        mutate(scope, advanceGeneration = true, error = error) {
+            MdbListStoredAuth(
+                lastSignOut = signOut ?: it.lastSignOut,
+                disconnectedAtEpochMs = if (signOut != null) null else disconnectedAtEpochMs ?: it.disconnectedAtEpochMs
+            )
+        }
     }
 
     override fun removeProfile(profileId: Int) = synchronized(lock) {
@@ -131,6 +138,8 @@ class MdbListAuthStore(
         isAuthenticated = stored.tokens != null,
         user = stored.user,
         session = stored.session,
-        error = error
+        error = error,
+        lastSignOut = stored.lastSignOut,
+        disconnectedAtEpochMs = stored.disconnectedAtEpochMs
     )
 }

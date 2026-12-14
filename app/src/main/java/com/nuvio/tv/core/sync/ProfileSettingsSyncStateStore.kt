@@ -91,6 +91,9 @@ class ProfileSettingsSyncStateStore @Inject constructor(
             }
         }
 
+    /** The owner of an edit made while the sign-in is still being restored. */
+    internal fun restoringOwner(): String? = lastUserId ?: AccountPendingChanges.lastAccount(context)
+
     private fun pendingKey(profileId: Int) = "pendingPush_$profileId"
     private fun ownerKey(profileId: Int) = "pendingOwner_$profileId"
     private fun sequenceKey(profileId: Int) = "pendingSeq_$profileId"

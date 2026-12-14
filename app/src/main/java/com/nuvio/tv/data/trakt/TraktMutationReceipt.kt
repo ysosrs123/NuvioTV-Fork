@@ -50,6 +50,36 @@ internal fun TraktSyncSnapshot.applyReceipt(receipt: TraktMutationReceipt): Trak
     } ?: this
 }
 
+/**
+ * Puts a write made during a sync on top of [current], built from the sync's [synced] result. A watched list the sync
+ * fetched again may already hold the write, so only titles and episodes missing from it are added again; a list the
+ * sync kept from [previous] gets the whole write.
+ */
+internal fun TraktMutationReceipt.replayOnto(
+    current: TraktSyncSnapshot,
+    synced: TraktSyncSnapshot,
+    previous: TraktSyncSnapshot
+): TraktSyncSnapshot {
+    if (this !is TraktMutationReceipt.HistoryAdded) return current.applyReceipt(this)
+    val movies = if (synced.watchedMovies === previous.watchedMovies) {
+        movies
+    } else {
+        movies.filter { media -> synced.watchedMovies.none { it.media.ids.matches(media.ids) } }
+    }
+    val shows = if (synced.watchedShows === previous.watchedShows) {
+        shows
+    } else {
+        shows.mapNotNull { change ->
+            val known = synced.watchedShows.firstOrNull { it.media.ids.matches(change.media.ids) }
+                ?.episodes?.mapTo(hashSetOf()) { it.season to it.number }
+                .orEmpty()
+            change.copy(episodes = change.episodes.filterNot { it in known }).takeIf { it.episodes.isNotEmpty() }
+        }
+    }
+    if (movies.isEmpty() && shows.isEmpty()) return current
+    return current.applyReceipt(copy(movies = movies, shows = shows))
+}
+
 internal fun TraktSyncRating.matches(type: TraktRatingType, ids: TraktSyncIds, season: Int?, number: Int?): Boolean =
     this.type == type && media.ids.matches(ids) &&
         (type != TraktRatingType.EPISODE || (this.season == season && this.number == number))
@@ -109,8 +139,9 @@ private fun TraktSyncSnapshot.withHistoryRemoved(receipt: TraktMutationReceipt.H
             .filter { change -> show.media.ids.matches(change.media.ids) }
             .flatMapTo(hashSetOf()) { it.episodes }
         if (removed.isEmpty()) return@mapNotNull show
-        val episodes = show.episodes.filterNot { (it.season to it.number) in removed }
-        if (episodes.isEmpty()) null else show.copy(episodes = episodes)
+        val (dropped, episodes) = show.episodes.partition { (it.season to it.number) in removed }
+        val plays = (show.plays - dropped.sumOf { it.plays }).coerceAtLeast(0)
+        if (episodes.isEmpty()) null else show.copy(plays = plays, episodes = episodes)
     }
     return copy(watchedMovies = movies, watchedShows = shows)
 }

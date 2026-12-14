@@ -2,11 +2,15 @@
 
 package com.nuvio.tv.ui.screens.account
 
-import com.nuvio.tv.ui.theme.NuvioPrimitives
+import com.nuvio.tv.ui.v2.components.arcDrawsControl
+import com.nuvio.tv.ui.v2.components.arcControlOwn
+import com.nuvio.tv.ui.v2.components.arcControlOrOwn
+import com.nuvio.tv.ui.v2.components.arcControlFocusContent
+import com.nuvio.tv.ui.v2.components.arcSurface
+import com.nuvio.tv.ui.v2.components.SurfaceKind
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,6 +43,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -208,15 +214,26 @@ private fun AccountActionCard(
     description: String,
     onClick: () -> Unit
 ) {
+    var focused by remember { mutableStateOf(false) }
+    val drawn = arcDrawsControl()
+    val shape = RoundedCornerShape(NuvioTheme.radii.md)
+    fun onBody(color: Color, onFocus: Color) = if (focused) onFocus else color
+    val titleColor = onBody(NuvioTheme.colors.TextPrimary, arcControlFocusContent(NuvioTheme.colors.TextPrimary))
+    val noteColor = onBody(NuvioTheme.colors.TextSecondary, arcControlFocusContent(NuvioTheme.colors.TextSecondary))
+    val iconColor = onBody(NuvioTheme.colors.Secondary, arcControlFocusContent(NuvioTheme.colors.Secondary))
     Button(
         onClick = onClick,
+        modifier = Modifier
+            .onFocusChanged { focused = it.isFocused }
+            .arcControlOrOwn(focused, shape, NuvioTheme.colors.BackgroundCard) { this },
         colors = ButtonDefaults.colors(
-            containerColor = NuvioTheme.colors.BackgroundCard,
-            focusedContainerColor = NuvioTheme.colors.FocusBackground,
+            containerColor = arcControlOwn(NuvioTheme.colors.BackgroundCard),
+            focusedContainerColor = arcControlOwn(NuvioTheme.colors.FocusBackground),
             contentColor = NuvioTheme.colors.TextPrimary,
-            focusedContentColor = NuvioTheme.colors.TextPrimary
+            focusedContentColor = arcControlFocusContent(NuvioTheme.colors.TextPrimary)
         ),
-        shape = ButtonDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md))
+        shape = ButtonDefaults.shape(shape),
+        scale = ButtonDefaults.scale(focusedScale = if (drawn) 1f else 1.1f)
     ) {
         Row(
             modifier = Modifier
@@ -228,20 +245,20 @@ private fun AccountActionCard(
                 imageVector = icon,
                 contentDescription = null,
                 modifier = Modifier.size(28.dp),
-                tint = NuvioTheme.colors.Secondary
+                tint = iconColor
             )
             Spacer(modifier = Modifier.width(NuvioTheme.spacing.lg))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
-                    color = NuvioTheme.colors.TextPrimary,
+                    color = titleColor,
                     fontWeight = FontWeight.Medium
                 )
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodySmall,
-                    color = NuvioTheme.colors.TextSecondary
+                    color = noteColor
                 )
             }
         }
@@ -253,10 +270,7 @@ private fun AccountInfoCard(label: String, value: String) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(
-                color = NuvioTheme.colors.BackgroundCard,
-                shape = RoundedCornerShape(NuvioTheme.radii.md)
-            )
+            .arcSurface(SurfaceKind.PANEL, RoundedCornerShape(NuvioTheme.radii.md), NuvioTheme.colors.BackgroundCard)
             .padding(NuvioTheme.spacing.lg)
     ) {
         Column {
@@ -309,10 +323,7 @@ private fun LinkedDevicesSection(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(
-                            color = NuvioTheme.colors.BackgroundCard,
-                            shape = RoundedCornerShape(NuvioTheme.radii.sm)
-                        )
+                        .arcSurface(SurfaceKind.PLAIN, RoundedCornerShape(NuvioTheme.radii.sm), NuvioTheme.colors.BackgroundCard)
                         .padding(NuvioTheme.spacing.md),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
@@ -323,15 +334,11 @@ private fun LinkedDevicesSection(
                         color = NuvioTheme.colors.TextPrimary,
                         modifier = Modifier.weight(1f)
                     )
-                    Button(
+                    DangerButton(
                         onClick = { onUnlink(device.deviceUserId) },
-                        colors = ButtonDefaults.colors(
-                            containerColor = NuvioPrimitives.red600.copy(alpha = 0.2f),
-                            focusedContainerColor = NuvioPrimitives.red600.copy(alpha = 0.4f),
-                            contentColor = Color(0xFFF44336),
-                            focusedContentColor = Color(0xFFF44336)
-                        ),
-                        shape = ButtonDefaults.shape(RoundedCornerShape(NuvioTheme.radii.sm))
+                        shape = RoundedCornerShape(NuvioTheme.radii.sm),
+                        restAlpha = 0.2f,
+                        focusedAlpha = 0.4f
                     ) {
                         Icon(
                             imageVector = Icons.Default.LinkOff,
@@ -350,15 +357,11 @@ private fun LinkedDevicesSection(
 
 @Composable
 private fun SignOutButton(onClick: () -> Unit) {
-    Button(
+    DangerButton(
         onClick = onClick,
-        colors = ButtonDefaults.colors(
-            containerColor = NuvioPrimitives.red600.copy(alpha = 0.15f),
-            focusedContainerColor = NuvioPrimitives.red600.copy(alpha = 0.3f),
-            contentColor = Color(0xFFF44336),
-            focusedContentColor = Color(0xFFF44336)
-        ),
-        shape = ButtonDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md))
+        shape = RoundedCornerShape(NuvioTheme.radii.md),
+        restAlpha = 0.15f,
+        focusedAlpha = 0.3f
     ) {
         Row(
             modifier = Modifier.padding(horizontal = NuvioTheme.spacing.lg, vertical = NuvioTheme.spacing.sm),
@@ -377,4 +380,33 @@ private fun SignOutButton(onClick: () -> Unit) {
             )
         }
     }
+}
+
+/** A button that takes something away: the theme's error colour, on a wash of it or on the look's own body. */
+@Composable
+private fun DangerButton(
+    onClick: () -> Unit,
+    shape: RoundedCornerShape,
+    restAlpha: Float,
+    focusedAlpha: Float,
+    content: @Composable RowScope.() -> Unit
+) {
+    var focused by remember { mutableStateOf(false) }
+    val drawn = arcDrawsControl()
+    val error = NuvioTheme.colors.Error
+    Button(
+        onClick = onClick,
+        modifier = Modifier
+            .onFocusChanged { focused = it.isFocused }
+            .arcControlOrOwn(focused, shape, error.copy(alpha = restAlpha)) { this },
+        colors = ButtonDefaults.colors(
+            containerColor = arcControlOwn(error.copy(alpha = restAlpha)),
+            focusedContainerColor = arcControlOwn(error.copy(alpha = focusedAlpha)),
+            contentColor = error,
+            focusedContentColor = arcControlFocusContent(error)
+        ),
+        shape = ButtonDefaults.shape(shape),
+        scale = ButtonDefaults.scale(focusedScale = if (drawn) 1f else 1.1f),
+        content = content
+    )
 }

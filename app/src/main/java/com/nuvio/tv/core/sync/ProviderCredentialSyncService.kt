@@ -40,6 +40,16 @@ private const val PROVIDER_CREDENTIAL_PUSH_DEBOUNCE_MS = 500L
 private const val PROVIDER_CREDENTIAL_FOREGROUND_DELAY_MS = 2500L
 private const val PROVIDER_CREDENTIAL_FOREGROUND_MIN_INTERVAL_MS = 60_000L
 
+/**
+ * Keys are pushed for a change marked on this box, or for an unsent change seen in this session, but an empty set is
+ * never pushed over the account's keys without a mark: it may be another account's data just cleared from the box.
+ */
+internal fun shouldPushProviderKeys(
+    changedHere: Boolean,
+    unsentThisSession: Boolean,
+    localEmpty: Boolean
+): Boolean = changedHere || (unsentThisSession && !localEmpty)
+
 private data class ProviderCredentialScope(
     val userId: String,
     val profileId: Int
@@ -53,12 +63,14 @@ class ProviderCredentialSyncService @Inject constructor(
     private val debridSettingsDataStore: DebridSettingsDataStore,
     private val mdbListSettingsDataStore: MDBListSettingsDataStore,
     private val animeSkipSettingsDataStore: AnimeSkipSettingsDataStore,
-    private val syncClientIdentity: SyncClientIdentity
+    private val syncClientIdentity: SyncClientIdentity,
+    private val pendingChanges: AccountPendingChanges
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val syncMutex = Mutex()
     private val stateLock = Any()
     private val observedSnapshots = mutableMapOf<Int, ProviderCredentialSnapshot>()
+    private val observedOwners = mutableMapOf<Int, String?>()
     private val baselineSnapshots = mutableMapOf<ProviderCredentialScope, ProviderCredentialSnapshot>()
     private val pendingScopes = mutableSetOf<ProviderCredentialScope>()
     private var foregroundPullJob: Job? = null
@@ -85,14 +97,22 @@ class ProviderCredentialSyncService @Inject constructor(
             try {
                 val credentialScope = currentScope(profileId) ?: return@withLock Result.success(false)
                 val localSnapshot = currentSnapshot(profileId)
-                val shouldPush = synchronized(stateLock) {
+                val sequence = pendingChanges.sequence(AccountSurface.PROVIDER_KEYS, profileId)
+                val changedHere = pushLocalInsteadOfRemote(
+                    pendingChanges.pending(AccountSurface.PROVIDER_KEYS, profileId),
+                    credentialScope.userId
+                )
+                val unsentThisSession = synchronized(stateLock) {
                     val baseline = baselineSnapshots.getOrPut(credentialScope) {
-                        observedSnapshots[profileId] ?: localSnapshot
+                        observedSnapshots[profileId]?.takeIf { observedOwners[profileId] == credentialScope.userId }
+                            ?: localSnapshot
                     }
                     credentialScope in pendingScopes || baseline != localSnapshot
                 }
+                val shouldPush = shouldPushProviderKeys(changedHere, unsentThisSession, localSnapshot.values.isEmpty())
                 if (shouldPush) {
                     pushSnapshot(localSnapshot)
+                    pendingChanges.clear(AccountSurface.PROVIDER_KEYS, profileId, sequence)
                     synchronized(stateLock) {
                         pendingScopes.remove(credentialScope)
                         baselineSnapshots[credentialScope] = localSnapshot
@@ -112,6 +132,7 @@ class ProviderCredentialSyncService @Inject constructor(
                 requireCurrentScope(credentialScope)
                 synchronized(stateLock) {
                     observedSnapshots[profileId] = remoteSnapshot
+                    observedOwners[profileId] = credentialScope.userId
                     baselineSnapshots[credentialScope] = remoteSnapshot
                     pendingScopes.remove(credentialScope)
                 }
@@ -248,9 +269,16 @@ class ProviderCredentialSyncService @Inject constructor(
 
     private suspend fun handleLocalSnapshot(snapshot: ProviderCredentialSnapshot) {
         syncMutex.withLock {
+            val owner = pendingChanges.ownerFor(authManager.authState.value)
             val previous = synchronized(stateLock) {
-                observedSnapshots.put(snapshot.profileId, snapshot)
+                val sameOwner = observedSnapshots.containsKey(snapshot.profileId) && observedOwners[snapshot.profileId] == owner
+                observedOwners[snapshot.profileId] = owner
+                observedSnapshots.put(snapshot.profileId, snapshot).takeIf { sameOwner }
             }
+            if (previous != null && previous != snapshot) {
+                pendingChanges.mark(AccountSurface.PROVIDER_KEYS, snapshot.profileId, owner)
+            }
+            val sequence = pendingChanges.sequence(AccountSurface.PROVIDER_KEYS, snapshot.profileId)
             val credentialScope = currentScope(snapshot.profileId) ?: return
             if (previous == null) {
                 synchronized(stateLock) {
@@ -262,10 +290,14 @@ class ProviderCredentialSyncService @Inject constructor(
             val baseline = synchronized(stateLock) {
                 baselineSnapshots.getOrPut(credentialScope) { previous }
             }
-            if (baseline == snapshot) return
+            if (baseline == snapshot) {
+                pendingChanges.clear(AccountSurface.PROVIDER_KEYS, snapshot.profileId, sequence)
+                return
+            }
 
             try {
                 pushSnapshot(snapshot)
+                pendingChanges.clear(AccountSurface.PROVIDER_KEYS, snapshot.profileId, sequence)
                 synchronized(stateLock) {
                     baselineSnapshots[credentialScope] = snapshot
                     pendingScopes.remove(credentialScope)
@@ -290,7 +322,10 @@ class ProviderCredentialSyncService @Inject constructor(
             authManager.authState.collect { state ->
                 if (state is AuthState.FullAccount) return@collect
                 synchronized(stateLock) {
-                    observedSnapshots.clear()
+                    if (state is AuthState.SignedOut) {
+                        observedSnapshots.clear()
+                        observedOwners.clear()
+                    }
                     baselineSnapshots.clear()
                     pendingScopes.clear()
                 }

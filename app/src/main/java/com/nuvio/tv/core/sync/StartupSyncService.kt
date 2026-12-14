@@ -112,12 +112,14 @@ class StartupSyncService @Inject constructor(
 
     init {
         scope.launch {
+            com.nuvio.tv.core.util.AppUiStarted.started.first { it }
             profileManager.activeProfileReady.first { ready -> ready }
             if (authManager.authState.first { it !is AuthState.Loading } !is AuthState.FullAccount) {
                 refreshPluginRepositoriesOnce()
             }
         }
         scope.launch {
+            com.nuvio.tv.core.util.AppUiStarted.started.first { it }
             authManager.authState.collect { state ->
                 when (state) {
                     is AuthState.FullAccount -> {

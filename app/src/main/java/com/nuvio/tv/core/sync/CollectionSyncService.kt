@@ -29,7 +29,8 @@ class CollectionSyncService @Inject constructor(
     private val authManager: AuthManager,
     private val collectionsDataStore: CollectionsDataStore,
     private val profileManager: ProfileManager,
-    private val syncClientIdentity: SyncClientIdentity
+    private val syncClientIdentity: SyncClientIdentity,
+    private val pendingChanges: AccountPendingChanges
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -54,6 +55,7 @@ class CollectionSyncService @Inject constructor(
     suspend fun pushToRemote(): Result<Unit> = withContext(Dispatchers.IO) {
         try {
             val profileId = profileManager.activeProfileId.value
+            val sequence = pendingChanges.sequence(AccountSurface.COLLECTIONS, profileId)
             val json = collectionsDataStore.exportCurrentProfileJson()
 
             val collectionsJsonElement = if (json.isNullOrBlank()) {
@@ -72,6 +74,7 @@ class CollectionSyncService @Inject constructor(
                 postgrest.rpc("sync_push_collections", params)
             }
 
+            pendingChanges.clear(AccountSurface.COLLECTIONS, profileId, sequence)
             Log.d(TAG, "Pushed collections to remote for profile $profileId")
             Result.success(Unit)
         } catch (e: Exception) {
@@ -87,6 +90,11 @@ class CollectionSyncService @Inject constructor(
     suspend fun pullFromRemote(): Result<Boolean> = withContext(Dispatchers.IO) {
         try {
             val profileId = profileManager.activeProfileId.value
+            if (pushLocalInsteadOfRemote(pendingChanges.pending(AccountSurface.COLLECTIONS, profileId), authManager.currentUserId)) {
+                Log.d(TAG, "Collections changed here and not sent yet for profile $profileId; sending them")
+                pushToRemote()
+                return@withContext Result.success(false)
+            }
 
             val params = buildJsonObject {
                 put("p_profile_id", profileId)
@@ -139,6 +147,7 @@ class CollectionSyncService @Inject constructor(
      */
     fun triggerPush() {
         if (isSyncingFromRemote) return
+        pendingChanges.mark(AccountSurface.COLLECTIONS, profileManager.activeProfileId.value, pendingChanges.ownerFor(authManager.authState.value))
         if (!authManager.isAuthenticated) return
         pushJob?.cancel()
         pushJob = scope.launch {

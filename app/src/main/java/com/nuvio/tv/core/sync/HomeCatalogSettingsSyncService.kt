@@ -115,7 +115,8 @@ class HomeCatalogSettingsSyncService @Inject constructor(
     private val profileManager: ProfileManager,
     private val addonRepository: AddonRepository,
     private val collectionsDataStore: CollectionsDataStore,
-    private val syncClientIdentity: SyncClientIdentity
+    private val syncClientIdentity: SyncClientIdentity,
+    private val pendingChanges: AccountPendingChanges
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val json = Json {
@@ -144,9 +145,11 @@ class HomeCatalogSettingsSyncService @Inject constructor(
             val profileId = profileManager.activeProfileId.value
             val syncScope = currentScope(profileId)
                 ?: return@withContext Result.success(Unit)
+            val sequence = pendingChanges.sequence(AccountSurface.HOME_LAYOUT, profileId)
             val payload = loadLocalPayload()
             Log.d(TAG, "Push start profile=$profileId reason=$reason ${payload.summary()}")
             pushPayload(syncScope, payload)
+            pendingChanges.clear(AccountSurface.HOME_LAYOUT, profileId, sequence)
 
             Log.d(TAG, "Push success profile=$profileId reason=$reason")
             Result.success(Unit)
@@ -187,6 +190,11 @@ class HomeCatalogSettingsSyncService @Inject constructor(
                 scope = syncScope,
                 settingsJson = remoteBlob?.settingsJson ?: buildJsonObject { }
             )
+            if (pushLocalInsteadOfRemote(pendingChanges.pending(AccountSurface.HOME_LAYOUT, profileId), syncScope.userId)) {
+                Log.d(TAG, "Home layout changed here and not sent yet profile=$profileId; sending it")
+                pushToRemote(reason = "pendingLocalChange")
+                return@withContext Result.success(false)
+            }
             if (remoteBlob == null) {
                 Log.d(TAG, "No remote row profile=$profileId; preserving local (startup is pull-only)")
                 return@withContext Result.success(false)
@@ -221,6 +229,7 @@ class HomeCatalogSettingsSyncService @Inject constructor(
 
     fun triggerPush() {
         if (isSyncingFromRemote) return
+        pendingChanges.mark(AccountSurface.HOME_LAYOUT, profileManager.activeProfileId.value, pendingChanges.ownerFor(authManager.authState.value))
         if (!authManager.isAuthenticated) return
         pushJob?.cancel()
         pushJob = scope.launch {

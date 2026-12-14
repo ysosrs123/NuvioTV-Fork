@@ -31,7 +31,17 @@ data class MdbListAuthState(
     val isAuthenticated: Boolean = false,
     val user: MdbListUser? = null,
     val session: MdbListDeviceSession? = null,
-    val error: MdbListAuthError? = null
+    val error: MdbListAuthError? = null,
+    val lastSignOut: MdbListSignOut? = null,
+    val disconnectedAtEpochMs: Long? = null
+)
+
+/** MDBList refused the saved sign-in: when, and what its server answered. Kept after a restart. */
+@Serializable
+data class MdbListSignOut(
+    val atEpochMs: Long,
+    val status: Int,
+    val code: String? = null
 )
 
 @Serializable
@@ -73,7 +83,9 @@ internal data class MdbListStoredAuth(
     val tokens: MdbListTokens? = null,
     val user: MdbListUser? = null,
     val session: MdbListDeviceSession? = null,
-    val deviceCode: String? = null
+    val deviceCode: String? = null,
+    val lastSignOut: MdbListSignOut? = null,
+    val disconnectedAtEpochMs: Long? = null
 ) {
     override fun toString(): String = "MdbListStoredAuth()"
 }

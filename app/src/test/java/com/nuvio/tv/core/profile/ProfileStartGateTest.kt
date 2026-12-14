@@ -113,5 +113,8 @@ class ProfileStartGateTest {
         assertTrue(ProfileStartGate.holdStartScreen(authLoading = false, shownHasPin = false, autoSelectChecked = false))
         assertFalse(ProfileStartGate.holdStartScreen(authLoading = false, shownHasPin = false, autoSelectChecked = true))
         assertFalse(ProfileStartGate.holdStartScreen(authLoading = false, shownHasPin = true, autoSelectChecked = true))
+        assertFalse(ProfileStartGate.holdStartScreen(authLoading = true, shownHasPin = false, autoSelectChecked = true, authWaitOver = true))
+        assertTrue(ProfileStartGate.holdStartScreen(authLoading = true, shownHasPin = null, autoSelectChecked = true, authWaitOver = true))
+        assertTrue(ProfileStartGate.holdStartScreen(authLoading = true, shownHasPin = false, autoSelectChecked = false, authWaitOver = true))
     }
 }

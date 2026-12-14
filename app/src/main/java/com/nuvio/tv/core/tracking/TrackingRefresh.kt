@@ -5,3 +5,6 @@ enum class TrackingRefreshIntent {
     USER_INITIATED,
     INVALIDATED
 }
+
+fun resumeRefreshIntent(returnedFromExternalPlayer: Boolean): TrackingRefreshIntent =
+    if (returnedFromExternalPlayer) TrackingRefreshIntent.INVALIDATED else TrackingRefreshIntent.AUTOMATIC

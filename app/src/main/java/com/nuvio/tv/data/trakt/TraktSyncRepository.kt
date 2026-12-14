@@ -5,11 +5,13 @@ import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.core.tracking.TrackingRefreshGate
 import com.nuvio.tv.core.tracking.TrackingRefreshIntent
 import com.nuvio.tv.data.repository.TraktAuthService
+import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -36,8 +38,12 @@ class TraktSyncRepository @Inject constructor(
     private val _state = MutableStateFlow(TraktSyncState())
     private val _projection = MutableStateFlow(TraktSnapshotProjection.Empty)
     private var loadedProfileId: Int? = null
+    private var receiptsDuringSync: MutableList<TraktMutationReceipt>? = null
     @Volatile
-    private var profileGeneration = 0L
+    private var pendingWrites: Map<Long, TraktMutationReceipt> = emptyMap()
+    private var pendingSequence = 0L
+    private val generations = AtomicLong(0L)
+    private val profileGeneration: Long get() = generations.get()
 
     val state: StateFlow<TraktSyncState> = _state.asStateFlow()
     internal val projection: StateFlow<TraktSnapshotProjection> = _projection.asStateFlow()
@@ -46,7 +52,7 @@ class TraktSyncRepository @Inject constructor(
         scope.launch {
             profileManager.activeProfileId.collect { profileId ->
                 if (loadedProfileId != profileId) {
-                    profileGeneration += 1L
+                    generations.incrementAndGet()
                     loadedProfileId = null
                     _state.value = TraktSyncState()
                     _projection.value = TraktSnapshotProjection.Empty
@@ -69,7 +75,8 @@ class TraktSyncRepository @Inject constructor(
         ensureLoaded()
         val profileId = profileManager.activeProfileId.value
         val generation = profileGeneration
-        val authenticated = authService.getCurrentAuthState().isAuthenticated
+        val auth = authService.getCurrentAuthState()
+        val authenticated = auth.isAuthenticated
         refreshGate.runIfNeeded(
             profileGeneration = generation,
             shouldRun = {
@@ -84,13 +91,24 @@ class TraktSyncRepository @Inject constructor(
                     )
             }
         ) {
-            refreshSnapshot(profileId, generation)
+            refreshSnapshot(profileId, generation, auth.traktAccount ?: fetchAccount())
         }
+    }
+
+    /** Tokens restored without the user name still get the account stamp the snapshot is checked against. */
+    private suspend fun fetchAccount(): String? = try {
+        authService.fetchUserSettings()
+        authService.getCurrentAuthState().traktAccount
+    } catch (error: CancellationException) {
+        throw error
+    } catch (error: Exception) {
+        Log.w(TAG, "Trakt user name unavailable", error)
+        null
     }
 
     suspend fun clearCurrentProfile() = withContext(Dispatchers.IO) {
         val profileId = profileManager.activeProfileId.value
-        profileGeneration += 1L
+        generations.incrementAndGet()
         snapshotMutex.withLock {
             storage.remove(profileId)
             if (profileId == profileManager.activeProfileId.value) {
@@ -110,12 +128,32 @@ class TraktSyncRepository @Inject constructor(
             val current = _state.value
             val snapshot = current.snapshot.applyReceipt(receipt)
             if (snapshot == current.snapshot) return@withLock
+            receiptsDuringSync?.add(receipt)
             val projection = buildProjection(snapshot)
             storage.save(profileId, encodeSnapshot(snapshot))
             if (isCurrent(profileId, generation)) {
                 _projection.value = projection
                 _state.value = current.copy(snapshot = snapshot)
             }
+        }
+    }
+
+    /** Shows a write before Trakt has answered; it is taken back with [dropPending] whether the write worked or not. */
+    internal suspend fun showPending(receipt: TraktMutationReceipt): Long = withContext(Dispatchers.IO) {
+        ensureLoaded()
+        snapshotMutex.withLock {
+            val token = ++pendingSequence
+            pendingWrites = pendingWrites + (token to receipt)
+            _projection.value = buildProjection(_state.value.snapshot)
+            token
+        }
+    }
+
+    internal suspend fun dropPending(token: Long) = withContext(Dispatchers.IO + NonCancellable) {
+        snapshotMutex.withLock {
+            if (token !in pendingWrites) return@withLock
+            pendingWrites = pendingWrites - token
+            _projection.value = buildProjection(_state.value.snapshot)
         }
     }
 
@@ -129,6 +167,7 @@ class TraktSyncRepository @Inject constructor(
                     .onFailure { error -> Log.w(TAG, "Unable to decode Trakt snapshot", error) }
                     .getOrNull()
             }
+            ?.takeUnless { stored -> stored.belongsToOtherAccount(authService.getCurrentAuthState().traktAccount) }
             ?: TraktSyncSnapshot()
         val projection = buildProjection(snapshot)
         if (profileId == profileManager.activeProfileId.value) {
@@ -138,45 +177,71 @@ class TraktSyncRepository @Inject constructor(
         }
     }
 
-    private suspend fun refreshSnapshot(profileId: Int, generation: Long) = snapshotMutex.withLock {
-        if (!isCurrent(profileId, generation)) return@withLock
-        val previous = _state.value
-        _state.value = previous.copy(isLoading = true)
-        val result = try {
-            engine.synchronize(previous.snapshot)
+    private suspend fun refreshSnapshot(profileId: Int, generation: Long, account: String?) {
+        val previous = snapshotMutex.withLock {
+            if (!isCurrent(profileId, generation)) return
+            val current = _state.value
+            val base = if (current.snapshot.belongsToOtherAccount(account)) {
+                _projection.value = TraktSnapshotProjection.Empty
+                TraktSyncState(hasLoaded = true)
+            } else {
+                current
+            }
+            receiptsDuringSync = mutableListOf()
+            _state.value = base.copy(isLoading = true)
+            base
+        }
+        // The network part runs outside the lock, so a write made meanwhile shows at once and is kept on top.
+        val synced = try {
+            engine.synchronize(previous.snapshot).copy(account = account ?: previous.snapshot.account)
         } catch (error: CancellationException) {
+            withContext(NonCancellable) { snapshotMutex.withLock { receiptsDuringSync = null } }
             throw error
         } catch (error: Throwable) {
             Log.w(TAG, "Trakt sync failed", error)
-            if (isCurrent(profileId, generation)) {
-                _state.value = previous.copy(
-                    isLoading = false,
-                    hasLoaded = true,
-                    errorMessage = error.message ?: "Unable to sync Trakt",
-                    failedAtEpochMs = System.currentTimeMillis()
-                )
+            snapshotMutex.withLock {
+                receiptsDuringSync = null
+                if (isCurrent(profileId, generation)) {
+                    _state.value = _state.value.copy(
+                        isLoading = false,
+                        hasLoaded = true,
+                        errorMessage = error.message ?: "Unable to sync Trakt",
+                        failedAtEpochMs = System.currentTimeMillis()
+                    )
+                }
             }
-            return@withLock
+            return
         }
-        if (!isCurrent(profileId, generation)) return@withLock
-        val unchanged = result.watchedMovies === previous.snapshot.watchedMovies &&
-            result.watchedShows === previous.snapshot.watchedShows &&
-            result.playback === previous.snapshot.playback &&
-            result.droppedShows === previous.snapshot.droppedShows &&
-            result.ratings === previous.snapshot.ratings
-        val projection = if (unchanged) _projection.value else buildProjection(result)
-        storage.save(profileId, encodeSnapshot(result))
-        if (isCurrent(profileId, generation)) {
-            _projection.value = projection
-            _state.value = TraktSyncState(snapshot = result, hasLoaded = true)
+        snapshotMutex.withLock {
+            val receipts = receiptsDuringSync.orEmpty()
+            receiptsDuringSync = null
+            if (!isCurrent(profileId, generation)) return
+            val result = receipts.fold(synced) { snapshot, receipt -> receipt.replayOnto(snapshot, synced, previous.snapshot) }
+            val unchanged = receipts.isEmpty() &&
+                result.watchedMovies === previous.snapshot.watchedMovies &&
+                result.watchedShows === previous.snapshot.watchedShows &&
+                result.playback === previous.snapshot.playback &&
+                result.droppedShows === previous.snapshot.droppedShows &&
+                result.ratings === previous.snapshot.ratings &&
+                result.account == previous.snapshot.account
+            val projection = if (unchanged) _projection.value else buildProjection(result)
+            if (!unchanged) storage.save(profileId, encodeSnapshot(result))
+            if (isCurrent(profileId, generation)) {
+                _projection.value = projection
+                _state.value = TraktSyncState(snapshot = result, hasLoaded = true)
+            }
         }
     }
 
     private fun isCurrent(profileId: Int, generation: Long): Boolean =
         profileId == profileManager.activeProfileId.value && generation == profileGeneration
 
-    private suspend fun buildProjection(snapshot: TraktSyncSnapshot): TraktSnapshotProjection =
-        withContext(Dispatchers.Default) { TraktSnapshotProjection.create(snapshot) }
+    private suspend fun buildProjection(snapshot: TraktSyncSnapshot): TraktSnapshotProjection {
+        val pending = pendingWrites.values
+        return withContext(Dispatchers.Default) {
+            TraktSnapshotProjection.create(pending.fold(snapshot) { current, receipt -> current.applyReceipt(receipt) })
+        }
+    }
 
     private suspend fun decodeSnapshot(payload: String): TraktSyncSnapshot =
         withContext(Dispatchers.Default) { json.decodeFromString(payload) }

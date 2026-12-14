@@ -9,6 +9,8 @@ import com.nuvio.tv.data.remote.dto.trakt.TraktListItemsMutationResponseDto
 import com.nuvio.tv.data.remote.dto.trakt.TraktListMutationCountDto
 import com.nuvio.tv.data.remote.dto.trakt.TraktListSummaryDto
 import com.nuvio.tv.data.remote.dto.trakt.TraktMovieDto
+import com.nuvio.tv.data.trakt.TraktSyncRepository
+import com.nuvio.tv.data.trakt.TraktSyncState
 import com.nuvio.tv.domain.model.LibraryEntryInput
 import com.nuvio.tv.domain.model.ListMembershipChanges
 import io.mockk.coEvery
@@ -39,6 +41,17 @@ class TraktLibraryServiceWriteTest {
     @Volatile private var blockedWatchlist: CompletableDeferred<Unit>? = null
     private val blockedEntered = CompletableDeferred<Unit>()
 
+    private fun service() = TraktLibraryService(
+        appContext = mockk<Context>(relaxed = true),
+        traktApi = api,
+        traktAuthService = auth,
+        profileManager = profiles,
+        storage = FakeTraktLibraryStorage(),
+        syncRepository = mockk<TraktSyncRepository>(relaxed = true) {
+            every { state } returns MutableStateFlow(TraktSyncState())
+        }
+    )
+
     init {
         every { profiles.activeProfileId } returns MutableStateFlow(1)
         coEvery { auth.executeAuthorizedRequest<Any?>(any()) } coAnswers {
@@ -67,7 +80,7 @@ class TraktLibraryServiceWriteTest {
 
     @Test
     fun `adding to the watchlist does not wait for a running refresh and survives its stale result`() = runBlocking {
-        val service = TraktLibraryService(mockk<Context>(relaxed = true), api, auth, profiles)
+        val service = service()
         eventually { service.currentItemsOrNull() != null }
         assertEquals(mapOf(TraktLibraryService.WATCHLIST_KEY to false), service.getDefaultMembershipSnapshot(movie).listMembership)
 
@@ -95,7 +108,7 @@ class TraktLibraryServiceWriteTest {
         coEvery { api.getUserLists(any(), any()) } returns Response.error(500, "".toResponseBody(null))
         coEvery { api.removeFromWatchlist(any(), any()) } returns Response.success(TraktListItemsMutationResponseDto())
         watchlistHasMovie = true
-        val service = TraktLibraryService(mockk<Context>(relaxed = true), api, auth, profiles)
+        val service = service()
         eventually { watchlistCalls.get() >= 1 }
         delay(200)
         assertEquals(mapOf(TraktLibraryService.WATCHLIST_KEY to true), service.getDefaultMembershipSnapshot(movie).listMembership)

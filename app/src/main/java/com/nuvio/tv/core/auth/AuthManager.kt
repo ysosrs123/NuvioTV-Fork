@@ -92,7 +92,8 @@ class AuthManager @Inject constructor(
     private val accountLocalDataResetService: AccountLocalDataResetService,
     private val authDiagnosticReportRepository: AuthDiagnosticReportRepository,
     private val serverConfiguration: ServerConfiguration,
-    private val signOutSafetyCopy: dagger.Lazy<SignOutSafetyCopy>
+    private val signOutSafetyCopy: dagger.Lazy<SignOutSafetyCopy>,
+    private val pendingChanges: com.nuvio.tv.core.sync.AccountPendingChanges
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val json = Json { ignoreUnknownKeys = true }
@@ -111,6 +112,24 @@ class AuthManager @Inject constructor(
 
     init {
         observeSessionStatus()
+        followSignedInAccount()
+    }
+
+    private fun followSignedInAccount() {
+        scope.launch {
+            if (pendingChanges.lastAccount == null) {
+                runCatching { authSessionNoticeDataStore.signedInUser() }.getOrNull()?.let { userId ->
+                    if (_authState.value !is AuthState.SignedOut) pendingChanges.lastAccount = userId
+                }
+            }
+            _authState.collect { state ->
+                when (state) {
+                    is AuthState.FullAccount -> pendingChanges.lastAccount = state.userId
+                    AuthState.SignedOut -> pendingChanges.lastAccount = null
+                    AuthState.Loading -> Unit
+                }
+            }
+        }
     }
 
     private fun observeSessionStatus() {
