@@ -13,6 +13,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.RenderersFactory
 import androidx.media3.exoplayer.audio.MediaCodecAudioRenderer
@@ -24,7 +25,8 @@ import kotlin.math.cos
 
 /**
  * The entrance's sound, 5.1 AAC that Android downmixes where the output has fewer channels. Started on the first
- * drawn frame so the discharge lands with the picture; never takes audio focus, so it stops as soon as the app
+ * drawn frame, and the picture then follows how far it has played ([heardSeconds]), so the discharge lands with the
+ * picture also when the player is slow to start or the TV delays the sound; never takes audio focus, so it stops as soon as the app
  * leaves the screen, also during the fade. The player is built, driven and released on its own thread.
  */
 class ArcIntroSound(context: Context, private val lifecycle: Lifecycle, private val themed: Uri? = null) {
@@ -40,7 +42,10 @@ class ArcIntroSound(context: Context, private val lifecycle: Lifecycle, private 
     init {
         lifecycle.addObserver(stopObserver)
         val app = context.applicationContext
-        audio.post { if (!gate.released) player = build(app) }
+        audio.post {
+            if (!gate.released) player = build(app)
+            if (player == null) failed = true
+        }
     }
 
     private fun build(app: Context): ExoPlayer? = runCatching {
@@ -72,7 +77,43 @@ class ArcIntroSound(context: Context, private val lifecycle: Lifecycle, private 
     /** Safe from any thread; starts the sound once, never after the fade has begun. */
     fun play() {
         if (gate.released) return
-        audio.post { if (gate.play()) player?.play() }
+        audio.post {
+            if (gate.play()) {
+                player?.play()
+                listen.run()
+            }
+        }
+    }
+
+    // What the player last reported as played, and when; written on the sound thread, read on the intro's.
+    @Volatile private var heardMs = -1L
+    @Volatile private var heardAtNanos = 0L
+    @Volatile private var failed = false
+    private val listen = object : Runnable {
+        override fun run() {
+            if (gate.released) return
+            val p = player
+            if (p == null || p.playerError != null || p.playbackState == Player.STATE_IDLE) {
+                failed = true
+                return
+            }
+            val at = p.currentPosition
+            if (p.isPlaying && at > 0L) {
+                heardAtNanos = System.nanoTime()
+                heardMs = at
+            }
+            if (p.playbackState != Player.STATE_ENDED) audio.postDelayed(this, ListenMs)
+        }
+    }
+
+    /**
+     * How far the sound has played at [nowNanos] ([System.nanoTime]), in seconds, as the player counts what has reached
+     * the output; NaN until it is heard, null when it failed before it was heard. Safe from any thread.
+     */
+    fun heardSeconds(nowNanos: Long): Float? {
+        val ms = heardMs
+        if (ms < 0L) return if (failed) null else Float.NaN
+        return (ms + (nowNanos - heardAtNanos) / 1_000_000f) / 1000f
     }
 
     /**
@@ -132,6 +173,7 @@ class ArcIntroSound(context: Context, private val lifecycle: Lifecycle, private 
     companion object {
         const val FadeMs = 1_500L
         private const val FadeStepMs = 20L
+        private const val ListenMs = 20L
         private const val Tag = "ArcIntroSound"
     }
 }

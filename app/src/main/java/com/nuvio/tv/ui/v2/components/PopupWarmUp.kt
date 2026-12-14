@@ -34,20 +34,55 @@ fun PopupBlurWarmUp(onHome: Boolean) {
     val eligible = PopupWarmUp.eligible(
         onHome = onHome,
         liveBlur = LocalGlassTokens.current.liveBlur,
-        cinematic = LocalV2Appearance.current?.visualStyle == VisualStyle.CINEMATIC_GLASS,
+        cinematic = LocalV2Appearance.current?.visualStyle?.blursPage == true,
         playback = LocalResolvedAppearance.current?.playbackActive == true
     )
     val obsidianLive = PopupWarmUp.obsidianLiveEligible(
         onHome = onHome,
         obsidian = LocalV2Appearance.current?.visualStyle == VisualStyle.OBSIDIAN,
-        live = ObsidianLive.gate(android.os.Build.VERSION.SDK_INT, LocalGlassTokens.current.liveBlur,
+        live = ObsidianLive.on(android.os.Build.VERSION.SDK_INT, LocalGlassTokens.current.liveBlur,
             com.nuvio.tv.ui.v2.quality.LocalVisualQuality.current.tier, GlassRole.MODAL,
             LocalResolvedAppearance.current?.playbackActive == true)
     )
+    val liquidLens = onHome && arcLook() == ArcLook.LIQUID_GLASS &&
+        LiquidLens.on(android.os.Build.VERSION.SDK_INT, LocalGlassTokens.current.liveBlur,
+            com.nuvio.tv.ui.v2.quality.LocalVisualQuality.current.tier, GlassRole.MODAL,
+            LocalResolvedAppearance.current?.playbackActive == true)
+    LaunchedEffect(liquidLens) {
+        if (!liquidLens) return@LaunchedEffect
+        delay(PopupWarmUp.SETTLE_MS)
+        LiquidLens.warmUp()
+    }
+    // The look's edge tiles for the pop-up and menu corners, made off the main thread before the first pop-up needs them.
+    val style = LocalV2Appearance.current?.visualStyle
+    val edgeKind = when (style) {
+        VisualStyle.OBSIDIAN -> EdgeKind.BEVEL
+        VisualStyle.CINEMATIC_GLASS, VisualStyle.LIQUID_GLASS -> if (GlassLightLine.ENABLED) EdgeKind.LIGHT_LINE else null
+        else -> null
+    }
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val radii = com.nuvio.tv.ui.theme.NuvioTheme.radii
+    val cornersPx = remember(density, radii) {
+        with(density) { listOf(radii.xxl, radii.xl, radii.lg, radii.panel).map { it.toPx() }.distinct() }
+    }
+    LaunchedEffect(edgeKind, cornersPx) {
+        val kind = edgeKind ?: return@LaunchedEffect
+        delay(PopupWarmUp.SETTLE_MS)
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            runCatching { ObsidianGlass.warmEdgeTiles(cornersPx, kind, density.density) }
+        }
+    }
     LaunchedEffect(obsidianLive) {
         if (!obsidianLive) return@LaunchedEffect
         delay(PopupWarmUp.SETTLE_MS)
         ObsidianLive.warmUp()
+    }
+    val stillWarmUp = onHome && LocalPopupGlassBackdrop.current != null &&
+        LocalResolvedAppearance.current?.playbackActive != true
+    LaunchedEffect(stillWarmUp) {
+        if (!stillWarmUp) return@LaunchedEffect
+        delay(PopupWarmUp.SETTLE_MS)
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { com.nuvio.tv.ui.components.SoftStill.warmUp() }
     }
     var warming by remember { mutableStateOf(false) }
     var starts by remember { mutableIntStateOf(0) }

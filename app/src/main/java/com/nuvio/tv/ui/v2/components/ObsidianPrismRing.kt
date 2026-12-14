@@ -34,7 +34,7 @@ import kotlinx.coroutines.launch
  * The Obsidian accent's focus ring, "prism glint": a cut edge lit from the upper left (cool hair outside, white core,
  * warm hair inside) and two glints that split into blue and amber along the line. Each time focus lands the glints
  * sweep a third of the way round, bright and wide at first and settling to their resting size, then everything is still. Shapes and shaders are made once per
- * size; while drawing only the glint shaders are moved.
+ * size; while drawing the canvas is moved to each glint, so no shader is ever rebuilt.
  */
 internal object ObsidianPrismRing {
     internal const val ARRIVE_MS = 850
@@ -68,7 +68,7 @@ internal object ObsidianPrismRing {
         val length: Float
 
         init {
-            val r = radius.coerceIn(0f, min(right - left, bottom - top) / 2f)
+            val r = radius.coerceIn(0f, max(0f, min(right - left, bottom - top) / 2f))
             val corners = arrayOf(
                 floatArrayOf(right - r, top + r, (-PI / 2).toFloat()),
                 floatArrayOf(right - r, bottom - r, 0f),
@@ -88,6 +88,29 @@ internal object ObsidianPrismRing {
             length = lengths.last()
         }
 
+        private val leftMiddle by lazy(LazyThreadSafetyMode.NONE) { findSideMiddle(1) }
+        private val rightMiddle by lazy(LazyThreadSafetyMode.NONE) { findSideMiddle(-1) }
+
+        /** Where (0..1) the middle of the left side (+1) or of the right side (-1) sits. */
+        fun sideMiddle(side: Int): Float = if (side >= 0) leftMiddle else rightMiddle
+
+        private fun findSideMiddle(side: Int): Float {
+            var minX = Float.MAX_VALUE; var maxX = -Float.MAX_VALUE; var minY = Float.MAX_VALUE; var maxY = -Float.MAX_VALUE
+            for (i in xs.indices) { minX = min(minX, xs[i]); maxX = max(maxX, xs[i]); minY = min(minY, ys[i]); maxY = max(maxY, ys[i]) }
+            val tx = if (side >= 0) minX else maxX
+            val ty = (minY + maxY) / 2f
+            var best = 0
+            var bestD = Float.MAX_VALUE
+            for (i in 0 until xs.size - 1) {
+                val d = hypot(xs[i] - tx, ys[i] - ty)
+                if (d < bestD) { bestD = d; best = i }
+            }
+            val j = if (best + 1 < xs.size) best + 1 else best
+            val span = hypot(xs[j] - xs[best], ys[j] - ys[best]).takeIf { it > 0f } ?: 1f
+            val f = (((ty - ys[best]) * (ys[j] - ys[best]) + (tx - xs[best]) * (xs[j] - xs[best])) / (span * span)).coerceIn(0f, 1f)
+            return (lengths[best] + (lengths[j] - lengths[best]) * f) / length
+        }
+
         fun at(u: Float, out: FloatArray) {
             val d = (((u % 1f) + 1f) % 1f) * length
             var i = 1
@@ -103,8 +126,17 @@ internal object ObsidianPrismRing {
      * Arrival state for one item. Nothing runs while the item rests: the arrival is noticed while drawing, and only the
      * slide itself runs a short frame loop, so an unfocused item costs no coroutine and no state observer.
      */
-    class Glint internal constructor(private val scope: kotlinx.coroutines.CoroutineScope, internal val slide: Boolean) {
+    class Glint internal constructor(
+        private val scope: kotlinx.coroutines.CoroutineScope,
+        internal val slide: Boolean,
+        private val totalMs: Int = ARRIVE_MS
+    ) {
         internal val arrived = androidx.compose.runtime.mutableFloatStateOf(1f)
+        /** Time since focus landed, the full length once settled: the other rings read their moment of light from it. */
+        internal val elapsed = androidx.compose.runtime.mutableFloatStateOf(totalMs.toFloat())
+        /** The side the move came from (FocusArrival), 0 when nothing recent says. */
+        internal var side = 0
+            private set
         /** Each item's glints start at their own place, so neighbouring rings never look stamped. */
         internal val start = kotlin.random.Random.nextFloat()
         private var wasFocused = false
@@ -124,28 +156,45 @@ internal object ObsidianPrismRing {
             val time = android.os.SystemClock.uptimeMillis()
             val held = time - lastArrival < HELD_MS
             lastArrival = time
+            side = FocusArrival.recent(time)
             job?.cancel()
-            if (!slide || held) { arrived.floatValue = 1f; return }
+            if (!slide || held) { arrived.floatValue = 1f; elapsed.floatValue = totalMs.toFloat(); return }
             arrived.floatValue = 0f
+            elapsed.floatValue = 0f
             job = scope.launch {
                 val begin = androidx.compose.runtime.withFrameMillis { it }
                 while (true) {
-                    val t = androidx.compose.runtime.withFrameMillis { ((it - begin) / ARRIVE_MS.toFloat()).coerceIn(0f, 1f) }
-                    arrived.floatValue = ease(t)
-                    if (t >= 1f) break
+                    val ms = androidx.compose.runtime.withFrameMillis { (it - begin).toFloat() }.coerceAtMost(totalMs.toFloat())
+                    arrived.floatValue = ease((ms / ARRIVE_MS).coerceIn(0f, 1f))
+                    elapsed.floatValue = ms
+                    if (ms >= totalMs) break
                 }
             }
         }
     }
 
-    /** Every focus style and item sweeps on landing; the Performance level places plain glints and never sweeps. */
+    /** Every focus style and item sweeps on landing; a box without the rich ring places plain glints and never sweeps. */
     internal fun sweeps(rich: Boolean): Boolean = rich
+
+    /**
+     * The full ring (coloured glints that sweep on landing) at every quality level; only a low-memory box keeps plain
+     * white glints that stay put. The ring is drawn on the focused item alone and snaps when a key is held.
+     */
+    internal fun richRingFor(lowRamDevice: Boolean): Boolean = !lowRamDevice
+
+    @androidx.compose.runtime.Composable
+    fun rememberRichRing(): Boolean {
+        val context = androidx.compose.ui.platform.LocalContext.current
+        return androidx.compose.runtime.remember(context) {
+            richRingFor(context.getSystemService(android.app.ActivityManager::class.java)?.isLowRamDevice == true)
+        }
+    }
 
     /** The glint state for an item. [slide] false (Performance level) places the glints without moving. */
     @Composable
-    fun rememberGlint(slide: Boolean): Glint {
+    fun rememberGlint(slide: Boolean, totalMs: Int = ARRIVE_MS): Glint {
         val scope = androidx.compose.runtime.rememberCoroutineScope()
-        return remember(scope, slide) { Glint(scope, slide) }
+        return remember(scope, slide, totalMs) { Glint(scope, slide, totalMs) }
     }
 
     /** Shapes and shaders for one item size: one shader per glint and spot, so a resting ring never rebuilds one. */
@@ -163,8 +212,8 @@ internal object ObsidianPrismRing {
             style = Paint.Style.STROKE
             xfermode = PorterDuffXfermode(PorterDuff.Mode.ADD)
         }
-        private val matrices = Array(spots.size) { android.graphics.Matrix() }
         private val point = FloatArray(2)
+        private val shifted = Array(glintPaths.size) { android.graphics.Path() }
 
         /** [fade] follows the focus fade in and out (1 when settled). */
         fun DrawScope.draw(glint: Glint, fade: Float = 1f) {
@@ -172,7 +221,9 @@ internal object ObsidianPrismRing {
             drawOutline(dark, Color.Black, alpha = .40f * fade, style = darkStroke)
             lines.forEach { (outline, brush, stroke) -> drawOutline(outline, brush, alpha = fade, style = stroke) }
             val arrived = glint.arrived.floatValue
-            val phase = phase(glint.start, arrived)
+            // From the side the move came from: the glints enter there and travel a third of the way round.
+            val phase = if (glint.side != 0) perimeter.sideMiddle(glint.side) + glint.side * TRAVEL * arrived
+                else phase(glint.start, arrived)
             val flash = flash(arrived)
             val grow = grow(arrived)
             drawIntoCanvas { canvas ->
@@ -193,20 +244,18 @@ internal object ObsidianPrismRing {
 
         private fun spot(c: android.graphics.Canvas, slot: Int, kind: Int, u: Float, alpha: Float, pathIndex: Int, widen: Float = 1f) {
             perimeter.at(u, point)
-            val m = matrices[slot]
-            if (m.isIdentity || point[0] != lastX[slot] || point[1] != lastY[slot]) {
-                m.setTranslate(point[0], point[1])
-                lastX[slot] = point[0]; lastY[slot] = point[1]
-                spots[slot].setLocalMatrix(m)
-            }
+            val x = point[0]
+            val y = point[1]
             paint.shader = spots[slot]
             paint.strokeWidth = spotWidths[kind] * widen
             paint.alpha = (alpha * 255f).toInt().coerceIn(0, 255)
-            c.drawPath(glintPaths[pathIndex], paint)
+            val path = shifted[pathIndex]
+            glintPaths[pathIndex].offset(-x, -y, path)
+            c.save()
+            c.translate(x, y)
+            c.drawPath(path, paint)
+            c.restore()
         }
-
-        private val lastX = FloatArray(spots.size) { Float.NaN }
-        private val lastY = FloatArray(spots.size) { Float.NaN }
     }
 
     private fun grown(outline: Outline, by: Float): Outline = when (outline) {

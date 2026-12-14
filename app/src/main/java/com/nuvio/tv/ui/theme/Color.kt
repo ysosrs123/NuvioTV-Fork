@@ -107,6 +107,8 @@ class NuvioColorScheme(
 ) {
     private val pureBlack = NuvioPrimitives.black
     private val pureBlackSurfaces = amoledMode && amoledSurfacesMode
+    /** Nuvio Original's Pure Black Look: black page and black surfaces. */
+    val isPureBlack: Boolean get() = pureBlackSurfaces
 
     val Background = if (amoledMode) pureBlack else palette.background
     val BackgroundElevated = if (pureBlackSurfaces) pureBlack else palette.backgroundElevated

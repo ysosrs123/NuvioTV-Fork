@@ -45,9 +45,11 @@ class ObsidianPrismRingTest {
     }
 
     @Test
-    fun `the sweep runs at every level but Performance`() {
+    fun `the sweep runs at every quality level, only a low-memory box keeps still white glints`() {
         assertTrue(ObsidianPrismRing.sweeps(rich = true))
         assertTrue(!ObsidianPrismRing.sweeps(rich = false))
+        assertTrue(ObsidianPrismRing.richRingFor(lowRamDevice = false))
+        assertTrue(!ObsidianPrismRing.richRingFor(lowRamDevice = true))
     }
 
     @Test
@@ -55,5 +57,13 @@ class ObsidianPrismRingTest {
         assertEquals(36f, ObsidianPrismRing.glintRadius(100f, 100f, 2f), 1e-4f)
         assertEquals(54f, ObsidianPrismRing.glintRadius(1000f, 200f, 2f), 1e-4f)
         assertEquals(104f, ObsidianPrismRing.glintRadius(1000f, 1000f, 2f), 1e-4f)
+    }
+
+    @Test
+    fun `an item with no size yet still gives a ring`() {
+        val ring = ObsidianPrismRing.Perimeter(6f, 6f, -6f, -6f, 12f)
+        val p = FloatArray(2)
+        ring.at(.3f, p)
+        assertTrue(p[0].isFinite() && p[1].isFinite())
     }
 }

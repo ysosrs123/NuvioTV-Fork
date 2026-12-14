@@ -23,9 +23,10 @@ internal object ObsidianMark {
     private const val DARK = 0.15f
     private const val BOLT = 0.45f
 
-    /** The intro lands on the black stone mark with the Obsidian style, whatever the accent, and with the Obsidian accent. */
+    /** The intro lands on the black stone mark with the Obsidian Look, whatever the accent. */
+    @Suppress("UNUSED_PARAMETER")
     fun stoneFor(style: com.nuvio.tv.domain.model.VisualStyle?, palette: ArcPalette): Boolean =
-        style == com.nuvio.tv.domain.model.VisualStyle.OBSIDIAN || palette == ArcPalette.Obsidian
+        style == com.nuvio.tv.domain.model.VisualStyle.OBSIDIAN
 
     /** Black stone for a pixel of normalised plate brightness [yn]: dark body, silver only near the top of the range. */
     fun body(yn: Float): Int {

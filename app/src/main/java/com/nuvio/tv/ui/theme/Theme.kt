@@ -30,7 +30,6 @@ import com.nuvio.tv.domain.model.AppTheme
 import com.nuvio.tv.ui.brand.ArcPalette
 import com.nuvio.tv.domain.model.CustomThemeColors
 import com.nuvio.tv.domain.model.SettingsUiStyle
-import com.nuvio.tv.domain.model.SettingsPresentation
 
 data class NuvioExtendedColors(
     val backgroundElevated: Color,
@@ -60,11 +59,11 @@ val LocalNuvioExtendedColors = staticCompositionLocalOf {
 
 val LocalNuvioTextStyles = staticCompositionLocalOf { NuvioTextStyles }
 
-val LocalAppTheme = staticCompositionLocalOf { AppTheme.GLASS }
+val LocalAppTheme = staticCompositionLocalOf { AppTheme.SILVER }
 
 val LocalThemePalette = staticCompositionLocalOf { ThemeColors.White }
 
-val LocalArcPalette = staticCompositionLocalOf { ArcPalette.Glass }
+val LocalArcPalette = staticCompositionLocalOf { ArcPalette.Silver }
 
 val LocalSettingsUiStyle = staticCompositionLocalOf { SettingsUiStyle.CLASSIC }
 
@@ -75,7 +74,7 @@ val LocalNuvioFocusRingStyle = staticCompositionLocalOf {
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 fun NuvioTheme(
-    appTheme: AppTheme = AppTheme.GLASS,
+    appTheme: AppTheme = AppTheme.SILVER,
     appFont: AppFont = AppFont.INTER,
     amoledMode: Boolean = false,
     amoledSurfacesMode: Boolean = false,
@@ -99,6 +98,8 @@ fun NuvioTheme(
         val base = GlassQualityTokens.resolve(quality, presentation?.playbackActive == true)
         if (appearance?.visualStyle == com.nuvio.tv.domain.model.VisualStyle.CINEMATIC_GLASS) {
             base.withBlurStrength(appearance.glassBlurStrengthPercent)
+        } else if (appearance?.visualStyle == com.nuvio.tv.domain.model.VisualStyle.LIQUID_GLASS) {
+            base.withBlurStrength(com.nuvio.tv.ui.v2.components.LiquidGlass.BLUR_PERCENT)
         } else base
     }
     val focusRingStyle = remember(palette) { createFocusRingStyle(palette) }
@@ -139,7 +140,7 @@ fun NuvioTheme(
     )
 
     // Nuvio Original's Obsidian switch: decode the stone now, so the first pop-up does not show it late.
-    val originalStone = presentation?.appearance?.let { it.originalObsidian && it.obsidianTexture } == true
+    val originalStone = presentation?.appearance?.originalObsidian == true
     if (appearance == null && originalStone) com.nuvio.tv.ui.v2.components.ObsidianGlass.stoneTile(androidx.compose.ui.platform.LocalContext.current)
     CompositionLocalProvider(
         com.nuvio.tv.ui.v2.components.LocalPopupGlassBackdrop provides remember { com.nuvio.tv.ui.v2.components.PopupGlassBackdrop() },
@@ -156,11 +157,7 @@ fun NuvioTheme(
         LocalAppTheme provides appTheme,
         LocalThemePalette provides palette,
         LocalArcPalette provides arcPalette,
-        LocalSettingsUiStyle provides when (appearance?.settingsPresentation) {
-            SettingsPresentation.MINIMAL -> SettingsUiStyle.ZEN
-            SettingsPresentation.GLASS -> SettingsUiStyle.ZEN
-            null -> settingsUiStyle
-        },
+        LocalSettingsUiStyle provides if (appearance != null) SettingsUiStyle.ZEN else settingsUiStyle,
         LocalNuvioFocusRingStyle provides focusRingStyle
     ) {
         val baseDensity = LocalDensity.current

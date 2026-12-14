@@ -16,8 +16,8 @@ object V2Motion {
 data class FocusTransform(val scale: Float, val liftDp: Float) {
     companion object {
         fun forStyle(style: FocusStyle) = when (style) {
-            FocusStyle.GLASS_LIFT -> FocusTransform(1.035f, 2f)
-            FocusStyle.CINEMATIC_FOCUS -> FocusTransform(1.05f, 3f)
+            FocusStyle.OUTLINE -> FocusTransform(1.035f, 2f)
+            FocusStyle.GLOW, FocusStyle.GLINT -> FocusTransform(1.05f, 3f)
         }
     }
 }

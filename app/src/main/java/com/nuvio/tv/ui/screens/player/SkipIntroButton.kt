@@ -203,8 +203,8 @@ fun SkipIntroButton(
                     if (it.isFocused) onFocused?.invoke()
                 },
             colors = CardDefaults.colors(
-                containerColor = com.nuvio.tv.ui.v2.components.ObsidianGlass.plainColor(NuvioPrimitives.neutral875.copy(alpha = 0.85f)),
-                focusedContainerColor = Color.White
+                containerColor = com.nuvio.tv.ui.v2.components.arcSurfaceColor(NuvioPrimitives.neutral875.copy(alpha = 0.85f)),
+                focusedContainerColor = com.nuvio.tv.ui.v2.components.arcFilmControlFocusFill(Color.White)
             ),
             shape = CardDefaults.shape(shape = RoundedCornerShape(NuvioTheme.radii.md))
         ) {
@@ -218,12 +218,12 @@ fun SkipIntroButton(
                     Icon(
                         imageVector = Icons.Default.SkipNext,
                         contentDescription = null,
-                        tint = if (isFocused) Color(0xFF16161A) else Color.White,
+                        tint = if (isFocused) com.nuvio.tv.ui.v2.components.arcControlFocusContent(Color(0xFF16161A)) else Color.White,
                         modifier = Modifier.size(20.dp)
                     )
                     Text(
                         text = getSkipLabel(lastType, targetsPostCredits),
-                        color = if (isFocused) Color(0xFF16161A) else Color.White,
+                        color = if (isFocused) com.nuvio.tv.ui.v2.components.arcControlFocusContent(Color(0xFF16161A)) else Color.White,
                         fontSize = 14.sp,
                         modifier = Modifier.padding(start = NuvioTheme.spacing.sm)
                     )
@@ -233,7 +233,7 @@ fun SkipIntroButton(
                         .fillMaxWidth()
                         .height(NuvioTheme.spacing.xs)
                         .clip(RoundedCornerShape(bottomStart = NuvioTheme.spacing.md, bottomEnd = NuvioTheme.spacing.md))
-                        .background(Color.White.copy(alpha = if (controlsVisible || autoHidden || dismissed) 0f else 0.15f))
+                        .background(if (controlsVisible || autoHidden || dismissed) Color.Transparent else com.nuvio.tv.ui.v2.components.arcControlLine(Color.White.copy(alpha = 0.15f)))
                 ) {
                     Box(
                         modifier = Modifier

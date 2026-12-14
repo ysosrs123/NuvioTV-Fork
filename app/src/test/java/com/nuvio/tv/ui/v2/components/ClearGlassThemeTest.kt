@@ -10,11 +10,13 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ClearGlassThemeTest {
-    @Test fun `material is limited to Glass colour in Cinematic V2`() {
+    @Test fun `material is Silver on Frosted Glass at Frost Clear only`() {
         AppTheme.entries.forEach { theme ->
             (VisualStyle.entries + listOf(null)).forEach { style ->
-                assertEquals(theme == AppTheme.GLASS && style == VisualStyle.CINEMATIC_GLASS,
-                    isClearGlassTheme(theme, style))
+                (GlassPreset.entries + listOf(null)).forEach { preset ->
+                    assertEquals(theme == AppTheme.SILVER && style == VisualStyle.CINEMATIC_GLASS && preset == GlassPreset.CLEAR,
+                        isClearGlassTheme(theme, style, preset))
+                }
             }
         }
     }
@@ -22,10 +24,11 @@ class ClearGlassThemeTest {
     @Test fun `Glass backing and focus fill are achromatic without modifying other palettes`() {
         AppTheme.entries.forEach { theme ->
             VisualStyle.entries.forEach { style ->
+              GlassPreset.entries.forEach { preset ->
                 val original = ThemeColors.getColorPalette(theme)
-                val appearance = V2AppearancePreferences(visualStyle = style)
+                val appearance = V2AppearancePreferences(visualStyle = style, glassPreset = preset)
                 val result = v2Palette(original, appearance, theme)
-                if (!isClearGlassTheme(theme, style)) {
+                if (!isClearGlassTheme(theme, style, preset)) {
                     assertEquals(v2Palette(original, appearance), result)
                 } else {
                     listOf(result.background, result.surface, result.panel, result.field,
@@ -38,6 +41,7 @@ class ClearGlassThemeTest {
                 assertEquals(original.secondary, result.secondary)
                 assertEquals(original.focusRingGradient, result.focusRingGradient)
                 assertEquals(original, ThemeColors.getColorPalette(theme))
+              }
             }
         }
     }

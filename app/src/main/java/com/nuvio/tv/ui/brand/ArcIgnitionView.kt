@@ -37,7 +37,12 @@ class ArcIgnitionView(
     /** Asked once on the intro's own thread, on the first frame: the profile's Less flashing. */
     private val lessFlashing: () -> Boolean = { false },
     /** The Obsidian style's black stone mark, whatever the accent. */
-    val stone: Boolean = palette == ArcPalette.Obsidian
+    val stone: Boolean = palette == ArcPalette.Obsidian,
+    /**
+     * Asked on the intro's own thread every frame with the frame time: how far the sound has played, in seconds.
+     * Null for an entrance without sound, NaN while it is not heard yet. See [IntroPace].
+     */
+    private val heard: (Long) -> Float? = { null }
 ) : SurfaceView(context), SurfaceHolder.Callback {
 
     private val main = Handler(Looper.getMainLooper())
@@ -49,6 +54,9 @@ class ArcIgnitionView(
     private val tier = ArcIntroTier.forDevice(context)
     private val reducedSurface = tier.reducedBuffer
     @Volatile var stage = ArcIntroStage.Waiting
+        private set
+    /** How far the picture is behind the time since its first frame, from waiting for its sound. */
+    @Volatile var behindMs = 0L
         private set
 
     init {
@@ -112,6 +120,7 @@ class ArcIgnitionView(
         @Volatile private var surfaceWidth = 0
         @Volatile private var surfaceHeight = 0
         private var startNanos = 0L
+        private val pace = IntroPace()
         private var lastNanos = 0L
         private var exitStartNanos = 0L
         private var exitDurationNanos = 0L
@@ -208,7 +217,9 @@ class ArcIgnitionView(
             lastNanos = frameTimeNanos
             if (exitDone != null && exitStartNanos == 0L) exitStartNanos = frameTimeNanos
 
-            val elapsed = (frameTimeNanos - startNanos) / 1_000_000_000f
+            val own = (frameTimeNanos - startNanos) / 1_000_000_000f
+            val elapsed = pace.clock(own, runCatching { heard(frameTimeNanos) }.getOrNull())
+            behindMs = ((own - elapsed) * 1000f).toLong()
             val clock = if (reducedMotion) ReducedMotionClock else elapsed
             var alpha = ArcStartHandoff.frameAlpha(elapsed, handoff, reducedMotion)
             var content = 1f

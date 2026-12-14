@@ -31,8 +31,8 @@ class V2PaletteTest {
     @Test
     fun `style selection changes the background without replacing the selected accent`() {
         val accent = ThemeColors.getColorPalette(AppTheme.WHITE)
-        val cinema = v2Palette(accent, V2AppearancePreferences())
-        val dark = v2Palette(accent, V2AppearancePreferences(visualStyle = VisualStyle.PURE_LIQUID_DARK))
+        val cinema = v2Palette(accent, V2AppearancePreferences(visualStyle = VisualStyle.OBSIDIAN))
+        val dark = v2Palette(accent, V2AppearancePreferences(visualStyle = VisualStyle.LIQUID_GLASS))
         assertNotEquals(cinema.background, dark.background)
         assertNotEquals(cinema.surface, dark.surface)
         assertNotEquals(cinema.panel, dark.panel)
@@ -70,9 +70,11 @@ class V2PaletteTest {
     }
 
     @Test
-    fun `only cinematic glass is a glass style`() {
+    fun `only the see-through glass looks are glass styles`() {
         assertEquals(false, VisualStyle.CINEMATIC_GLASS.isSolidDark)
-        assertEquals(true, VisualStyle.PURE_LIQUID_DARK.isSolidDark)
+        assertEquals(false, VisualStyle.LIQUID_GLASS.isSolidDark)
+        assertEquals(true, VisualStyle.LIQUID_GLASS.blursPage)
+        assertEquals(true, VisualStyle.LIQUID_GLASS.isGlass)
         assertEquals(true, VisualStyle.PURE_BLACK.isSolidDark)
         assertEquals(true, VisualStyle.OBSIDIAN.isSolidDark)
     }

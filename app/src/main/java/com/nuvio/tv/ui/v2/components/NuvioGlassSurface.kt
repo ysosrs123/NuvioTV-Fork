@@ -62,7 +62,7 @@ val LocalGlassVideoSmoke = compositionLocalOf<State<Float>?> { null }
 fun Modifier.v2GlassSource(): Modifier {
     val state = LocalGlassBackdrop.current
     return if (state != null && LocalGlassTokens.current.liveBlur &&
-        LocalV2Appearance.current?.visualStyle == VisualStyle.CINEMATIC_GLASS) hazeSource(state) else this
+        LocalV2Appearance.current?.visualStyle?.blursPage == true) hazeSource(state) else this
 }
 
 /** One bounded blur policy shared by surfaces. Playback continues to use static tokens. */
@@ -118,20 +118,32 @@ fun Modifier.nuvioGlass(
     val playback = com.nuvio.tv.ui.v2.appearance.LocalResolvedAppearance.current?.playbackActive == true
     val dark = appearance?.visualStyle?.isSolidDark == true
     val obsidian = appearance?.visualStyle == VisualStyle.OBSIDIAN
+    val liquid = appearance?.visualStyle == VisualStyle.LIQUID_GLASS
     val black = appearance?.visualStyle == VisualStyle.PURE_BLACK || obsidian
     val inPlayer = ObsidianGlass.inPlayer()
     val smokedStone = obsidian && ObsidianGlass.smokedStone(role, playback || inPlayer, playerPanel, trailingEdgeOnly)
+    val blackPlayerPanel = appearance?.visualStyle == VisualStyle.PURE_BLACK &&
+        ObsidianGlass.smokedStone(role, playback || inPlayer, playerPanel, trailingEdgeOnly)
     val obsidianEdge = obsidian && (ObsidianGlass.carriesEdge(role, playback, trailingEdgeOnly) || smokedStone)
-    val glassStyle = appearance?.visualStyle == VisualStyle.CINEMATIC_GLASS || appearance?.visualStyle == VisualStyle.PURE_LIQUID_DARK
+    val glassStyle = appearance?.visualStyle?.blursPage == true
     val qualityTier = com.nuvio.tv.ui.v2.quality.LocalVisualQuality.current.tier
-    val glassCutEdge = glassStyle && ObsidianGlass.carriesEdge(role, playback, trailingEdgeOnly) &&
-        ObsidianGlass.cutEdgesOn(appearance?.cutEdges, qualityTier)
+    // Liquid Glass in the player: side panels and pop-ups are smoked glass in the tint with the light line, controls,
+    // pills and the HUD the same smoke without it. No lens: the film is not read, and nothing moves while it plays.
+    val liquidPlayer = liquid && ObsidianGlass.smokedStone(role, playback || inPlayer, playerPanel, trailingEdgeOnly)
+    val liquidSmoke = liquid && (playback || inPlayer) && !liquidPlayer && role != GlassRole.CARD_FOCUS
+    // The Glass colour: Liquid Glass's lens and smoke take it whatever it is; the panels of both glass looks take the
+    // tints with a colour of their own into their body, and their focused row becomes a lighter pane of the same glass.
+    val glassTint = if (glassStyle) com.nuvio.tv.ui.v2.appearance.liquidGlassTint(appearance) else null
+    val liquidTint = if (liquid) glassTint else null
+    val glassMode = com.nuvio.tv.ui.v2.appearance.glassModeInForce(appearance?.glassTintMode)
+    val ownTintMode = glassMode?.let { it.ownColour || it == GlassTintMode.FROM_ARTWORK } == true
+    val matchedFocus = glassTint.takeIf { ownTintMode }
+    // The glass looks' pop-ups and menus: the two-sided light line in place of the 1 dp rim, on every box.
+    val glassLightLine = ((glassStyle && ObsidianGlass.carriesEdge(role, playback, trailingEdgeOnly)) || liquidPlayer) && GlassLightLine.ENABLED
     val context = androidx.compose.ui.platform.LocalContext.current
     val groupStone = obsidian && stoneCard && !playback && !inPlayer && !trailingEdgeOnly
-    val edgeOn = appearance?.obsidianEdge != false
-    val stoneOn = (obsidianEdge || (groupStone && ObsidianGlass.cardStoneOn(qualityTier))) && appearance?.obsidianTexture != false
+    val stoneOn = obsidianEdge || (groupStone && ObsidianGlass.cardStoneOn(qualityTier))
     val stoneTile = if (stoneOn) ObsidianGlass.stoneTile(context) else null
-    val stone = remember(stoneTile, groupStone) { stoneTile?.let { ObsidianGlass.Stone(it, onSelf = groupStone && !obsidianEdge) } }
     val playbackGlass = playback && !dark
     // The decoded video is already beneath this surface. Never replace it with
     // the navigation backdrop (which can still contain the last hero artwork).
@@ -153,16 +165,14 @@ fun Modifier.nuvioGlass(
             (it === popupBackdrop?.state || it?.areas?.isNotEmpty() == true)
     }
     val frosted = tokens.liveBlur && source != null
-    val artwork = com.nuvio.tv.ui.v2.appearance.LocalArtworkAccent.current
-    val adaptive = appearance?.accentMode == com.nuvio.tv.domain.model.AccentMode.ADAPTIVE_ARTWORK
-    val neutralGlass = NuvioTheme.currentTheme == com.nuvio.tv.domain.model.AppTheme.GLASS
+    val neutralGlass = clearGlass
     // Let the live picture supply playback's colour. Keep navigation artwork/accent
     // tint out of resting player surfaces; focus still uses the selected theme.
     val tintMode = if (neutralBackdrop || neutralGlass || playbackGlass || black) GlassTintMode.NEUTRAL
-        else appearance?.glassTintMode ?: GlassTintMode.NEUTRAL
-    val accentColors = com.nuvio.tv.ui.v2.appearance.v2AccentColors()
+        else glassMode ?: GlassTintMode.NEUTRAL
+    val accentStops = com.nuvio.tv.ui.v2.appearance.rememberV2AccentStops()
     val transparency = appearance?.glassTransparencyPercent ?: 60
-    val bodyAlpha = remember(dark, black, role, frosted, playback, transparency, cinematic, clearGlass, neutralBackdrop, smokedStone) {
+    val bodyAlpha = remember(dark, black, role, frosted, playback, transparency, cinematic, clearGlass, neutralBackdrop, smokedStone, blackPlayerPanel, liquid) {
         val legacyAlpha = when (role) {
             GlassRole.HUD -> if (playbackGlass) .38f else if (playback) .82f else .91f
             GlassRole.CONTROL -> if (playbackGlass) .18f else if (playback) .55f else if (dark) .80f else if (frosted) .48f else .84f
@@ -170,11 +180,21 @@ fun Modifier.nuvioGlass(
             GlassRole.MODAL -> if (frosted) .62f else .97f
             else -> if (playbackGlass) .28f else if (playback) .70f else if (dark) .94f else if (frosted) .50f else .94f
         }
-        if (smokedStone) ObsidianGlass.SMOKED_ALPHA else if (black && !playback) 1f else if (neutralBackdrop) .96f else if (clearGlass) clearGlassBodyAlpha(role, transparency)
-            else if (cinematic) glassBodyAlpha(role, playback, legacyAlpha, transparency) else legacyAlpha
+        if (smokedStone) ObsidianGlass.SMOKED_ALPHA else if (blackPlayerPanel) com.nuvio.tv.ui.v2.appearance.PureBlackLook.PLAYER_ALPHA
+            else if (black && !playback) 1f else if (neutralBackdrop) .96f else if (clearGlass) clearGlassBodyAlpha(role, transparency)
+            else if (cinematic) glassBodyAlpha(role, playback, legacyAlpha, transparency)
+            else if (liquid && !playback) LiquidGlass.bodyAlpha(role, frosted, legacyAlpha) else legacyAlpha
     }
-    val background = remember(tokens, dark, black, obsidian, neutralGlass, playbackGlass, clearGlass, neutralBackdrop, bodyAlpha, playback) {
+    // A resting settings card's body is solid, so the stone comes already laid on it: one pass over the card, not two.
+    val stoneBody = if (stoneTile != null && groupStone && !obsidianEdge && !focused && bodyAlpha == 1f) ObsidianGlass.stoneOnBody() else null
+    val stone = remember(stoneTile, stoneBody, groupStone) {
+        (stoneBody ?: stoneTile)?.let { ObsidianGlass.Stone(it, onSelf = groupStone && !obsidianEdge) }
+    }
+    val background = remember(tokens, dark, black, obsidian, neutralGlass, playbackGlass, clearGlass, neutralBackdrop, bodyAlpha, playback,
+        liquidPlayer, liquidSmoke, liquidTint) {
         val alpha = bodyAlpha
+        if (liquidPlayer || liquidSmoke) return@remember SolidColor(com.nuvio.tv.ui.v2.appearance.LiquidTint.playerSmoke(liquidTint,
+            if (liquidPlayer) com.nuvio.tv.ui.v2.appearance.LiquidTint.PLAYER_ALPHA else alpha))
         // A translucent body and lit rim give playback glass depth without copying
         // decoded video or adding a blur pass to the playback surface.
         // Pure Black stays black even where a pop-up asks for the solid neutral body (boxes without live blur).
@@ -190,8 +210,11 @@ fun Modifier.nuvioGlass(
             else if (dark) listOf(Color(0xFF102332).copy(alpha = alpha), Color(0xFF040D16).copy(alpha = alpha))
             else listOf(Color(0xFF202225).copy(alpha = alpha), Color(0xFF0C0E11).copy(alpha = alpha)))
     }
-    val edge = remember(tokens, dark, black, playbackGlass, clearGlass) {
-        if (clearGlass) Brush.verticalGradient(listOf(
+    val pureBlack = appearance?.visualStyle == VisualStyle.PURE_BLACK
+    val edge = remember(tokens, dark, black, playbackGlass, clearGlass, pureBlack) {
+        // Pure Black: one even fine line, so black panels part from the black page by the line alone.
+        if (pureBlack && !playbackGlass) SolidColor(com.nuvio.tv.ui.v2.appearance.PureBlackLook.Line)
+        else if (clearGlass) Brush.verticalGradient(listOf(
             Color.White.copy(alpha = .28f), Color.White.copy(alpha = .045f), Color.White.copy(alpha = .14f)
         )) else Brush.verticalGradient(listOf(
             Color.White.copy(alpha = if (playbackGlass) .50f else if (black) 0.16f else if (dark) 0.12f else 0.18f),
@@ -204,25 +227,40 @@ fun Modifier.nuvioGlass(
     // Without blur and with content kept inside, only the rim needs the outline; clipping the whole card costs a lot at 4K.
     // Before Android 9 a path clip on the rim is stepped and uses the stencil buffer, so those boxes keep the card clip.
     val clipCard = clipContent || frosted || android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.P
-    val light = if (obsidianEdge && edgeOn && !playback && !inPlayer) ObsidianGlass.rememberLight() else null
+    val light = if (obsidianEdge && !playback && !inPlayer) ObsidianGlass.rememberLight() else null
+    val lensOn = liquid && !inPlayer && LiquidLens.on(android.os.Build.VERSION.SDK_INT, tokens.liveBlur, qualityTier, role, playback)
+    if (liquid && role == GlassRole.MODAL) LaunchedEffect(lensOn) {
+        if (!lensOn) LiquidLens.trace {
+            "off for this pop-up: inPlayer=$inPlayer blur=${tokens.liveBlur} level=$qualityTier playback=$playback allowed=${LiquidLens.allowed()}"
+        }
+    }
+    val lens = LiquidLens.rememberLens(lensOn, liquidTint)
     val live = ObsidianLive.rememberBorder(
-        obsidianEdge && edgeOn && ObsidianLive.gate(android.os.Build.VERSION.SDK_INT, tokens.liveBlur, qualityTier, role, playback || inPlayer)
+        obsidianEdge && ObsidianLive.on(android.os.Build.VERSION.SDK_INT, tokens.liveBlur, qualityTier, role, playback || inPlayer)
     )
     if (light != null && role == GlassRole.MODAL) LaunchedEffect(light) { light.open() }
-    val shadowed = if (obsidianEdge && role == GlassRole.MODAL && !smokedStone && ObsidianGlass.cardStoneOn(qualityTier))
+    // A soft ready-made shadow under Obsidian's and Pure Black's pop-ups, outside the player.
+    val shadowed = if (role == GlassRole.MODAL && ObsidianGlass.cardStoneOn(qualityTier) &&
+        ((obsidianEdge && !smokedStone) || (pureBlack && !playback && !inPlayer)))
         with(ObsidianGlass) { this@nuvioGlass.obsidianShadow(shape) }.graphicsLayer() else this
     val keyed = if (obsidianEdge) with(ObsidianGlass) { shadowed.obsidianKeyline(shape) } else shadowed
     val lit = if (light != null) keyed.then(light.tracking) else keyed
     val stoned = if (stone != null) lit.then(stone.tracking) else lit
-    val placed = if (live != null) stoned.then(live.tracking) else stoned
+    val lensed = if (lens != null) stoned.then(lens.tracking) else stoned
+    val placed = if (live != null) lensed.then(live.tracking) else lensed
     return (if (clipCard) placed.clip(shape) else placed)
-            .v2GlassBlur(role, tokens, source, refreshVideo = (popupBackdrop?.liveTrailers ?: 0) > 0)
+            .v2GlassBlur(role, if (lens?.standsIn == true) tokens.copy(blurRadiusDp = LiquidLens.STAND_IN_BLUR_DP) else tokens, source, refreshVideo = (popupBackdrop?.liveTrailers ?: 0) > 0)
+            .let { if (tokens.liveBlur && source != null && role != GlassRole.CARD_FOCUS) it.graphicsLayer() else it }
             .drawWithCache {
                 val outline = shape.createOutline(size, layoutDirection, this)
-                val cutEdge = if (((obsidianEdge || groupStone) && edgeOn) || glassCutEdge) with(ObsidianGlass) { cutEdge(shape) } else null
+                val cutEdge = if (obsidianEdge || groupStone) with(ObsidianGlass) { cutEdge(shape) }
+                    else if (glassLightLine) with(ObsidianGlass) { cutEdge(shape, EdgeKind.LIGHT_LINE) } else null
                 stone?.setOutline(outline)
-                if (live != null) live.radius = (outline as? androidx.compose.ui.graphics.Outline.Rounded)?.roundRect?.topLeftCornerRadius?.x ?: 0f
+                val cornerRadius = (outline as? androidx.compose.ui.graphics.Outline.Rounded)?.roundRect?.topLeftCornerRadius?.x ?: 0f
+                if (live != null) live.radius = cornerRadius
                 val stroke = Stroke(1.dp.toPx())
+                // Only surfaces that show the accent follow its fade; the rest never read it and are not redrawn.
+                val accentColors = if (tintMode == GlassTintMode.ACCENT || focused) accentStops() else listOf(accent)
                 val accentBrush = com.nuvio.tv.ui.theme.createThemeBrush(accentColors)
                 val reflection = if (clearGlass) Brush.verticalGradient(
                     0f to Color.White.copy(alpha = .065f),
@@ -236,47 +274,54 @@ fun Modifier.nuvioGlass(
                     1f to Color.White.copy(alpha = .06f)
                 ) else Brush.linearGradient(listOf(
                     Color.White.copy(alpha = .12f), Color.Transparent, Color.White.copy(alpha = .025f)))
-                val reflectionOn = !obsidian && (playback || (cinematic && tokens.edgeLayers > 1))
+                val panelTint = matchedFocus?.takeIf { tintMode != GlassTintMode.NEUTRAL && tintMode != GlassTintMode.ACCENT }
+                    ?.let { com.nuvio.tv.ui.v2.appearance.LiquidTint.panelTint(it, frosted = cinematic) }
+                val focusFill = if (focused) matchedFocus?.let { com.nuvio.tv.ui.v2.appearance.LiquidTint.focusFill(it) } else null
+                val focusRing = matchedFocus?.let { com.nuvio.tv.ui.v2.appearance.LiquidTint.focusLine(it) ?: com.nuvio.tv.ui.v2.appearance.LiquidTint.FocusRing }
+                val reflectionOn = !obsidian && !liquidPlayer && !liquidSmoke && (playback || ((cinematic || liquid) && tokens.edgeLayers > 1))
                 // Body, tint and reflection in one pass where the result is the same: one fill per card.
                 val oneFillBrush = when {
+                    focusFill != null -> null
                     tintMode == GlassTintMode.ACCENT ->
                         glassOneFill(background, accentColors, glassAccentTintAlpha(focused), reflection.takeIf { reflectionOn },
                             size, this, layoutDirection)
                     tintMode == GlassTintMode.NEUTRAL ->
                         glassOneFill(background, accentColors.takeIf { focused && !neutralGlass }, .16f, reflection.takeIf { reflectionOn },
                             size, this, layoutDirection)
+                    panelTint != null ->
+                        glassOneFill(background, listOf(panelTint.copy(alpha = 1f)), panelTint.alpha, reflection.takeIf { reflectionOn },
+                            size, this, layoutDirection)
                     else -> null
                 }
                 val rimInset = 1.5.dp.toPx()
-                val innerOutline = if (!trailingEdgeOnly && (playbackGlass || (clearGlass && tokens.edgeLayers > 1)) && size.minDimension > rimInset * 2) {
+                val innerOutline = if (!trailingEdgeOnly && ((playbackGlass && !liquidPlayer && !liquidSmoke) || (clearGlass && tokens.edgeLayers > 1)) &&
+                    size.minDimension > rimInset * 2) {
                     shape.createOutline(Size(size.width - rimInset * 2, size.height - rimInset * 2), layoutDirection, this)
                 } else null
                 val innerRim = Brush.verticalGradient(listOf(Color.White.copy(alpha = if (clearGlass) .07f else .13f), Color.Transparent, Color.Black.copy(alpha = .18f)))
                 val smokeEdge = SolidColor(Color.White.copy(alpha = .22f))
+                val standIn = lens?.takeIf { it.standsIn }
                 val rimClip = if (clipCard) null else androidx.compose.ui.graphics.Path().apply { addOutline(outline) }
                 onDrawWithContent {
                     val smokeAmount = smoke?.value ?: 0f
                     val oneFill = oneFillBrush.takeIf { smokeAmount <= 0f }
-                    if (oneFill != null) {
+                    if (standIn != null) {
+                        with(LiquidLens) { drawStandIn(outline, liquidTint, solid = frosted) }
+                    } else if (oneFill != null) {
                         drawOutline(outline, oneFill)
                     } else {
-                        drawOutline(outline, background)
+                        if (stoneBody == null) drawOutline(outline, background)
                         if (smokeAmount > 0f) drawOutline(outline, smokeFill, alpha = smokeFillAlpha * smokeAmount)
-                        val artworkColor = artwork?.color?.value ?: accent
-                        val resolvedAccent = if (adaptive) artworkColor else accent
-                        val tint = when (tintMode) {
-                            GlassTintMode.NEUTRAL -> Color.Transparent
-                            GlassTintMode.ACCENT -> resolvedAccent.copy(alpha = if (focused) .20f else .09f)
-                            GlassTintMode.ARTWORK -> artworkColor.copy(alpha = if (focused) .20f else .09f)
-                        }
                         if (tintMode == GlassTintMode.ACCENT) {
                             drawOutline(outline, accentBrush, alpha = if (focused) .20f else .09f)
-                        } else if (tint.alpha > 0f) {
-                            drawOutline(outline, tint)
+                        } else if (panelTint != null && panelTint.alpha > 0f) {
+                            drawOutline(outline, panelTint)
                         }
-                        if (focused && !neutralGlass) drawOutline(outline, accentBrush, alpha = .16f)
+                        if (focusFill != null) drawOutline(outline, focusFill)
+                        else if (focused && !neutralGlass) drawOutline(outline, accentBrush, alpha = .16f)
                         if (reflectionOn) drawOutline(outline, reflection)
                     }
+                    if (lens != null) with(lens) { drawLens(cornerRadius) }
                     if (stone != null) with(stone) { drawStone() }
                     if (stone != null && light != null) with(light) { drawSheen(stone) }
                     val livePicture = live?.pictureFor(size.width.toInt(), size.height.toInt())
@@ -294,13 +339,15 @@ fun Modifier.nuvioGlass(
                             drawOutline(outline, edge, alpha = 1f - smokeAmount, style = stroke)
                             drawOutline(outline, smokeEdge, alpha = smokeAmount, style = stroke)
                         } else if (cutEdge != null) {
-                            if (liveShown < 1f) with(ObsidianGlass) { drawCutEdge(cutEdge, 1f - liveShown) }
+                            val edgeShown = (1f - liveShown) * (1f - (lens?.shown?.value ?: 0f))
+                            if (edgeShown > 0f) with(ObsidianGlass) { drawCutEdge(cutEdge, edgeShown) }
                             if (light != null) with(light) { drawLight(outline) }
                         } else drawOutline(outline, edge, style = stroke)
                         if (innerOutline != null) translate(rimInset, rimInset) {
                             drawOutline(innerOutline, innerRim, style = stroke)
                         }
-                        if (focused) drawOutline(outline, accentBrush, alpha = if (clearGlass) .18f else .8f, style = stroke)
+                        if (focused && focusRing != null) drawOutline(outline, focusRing, style = stroke)
+                        else if (focused) drawOutline(outline, accentBrush, alpha = if (clearGlass) .18f else .8f, style = stroke)
                     }
                     if (rimClip != null) clipPath(rimClip, block = rims) else rims(this)
                 }

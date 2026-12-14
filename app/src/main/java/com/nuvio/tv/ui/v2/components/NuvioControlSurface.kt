@@ -12,10 +12,13 @@ import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
 
 /** Adds shared V2 decoration to an existing control without replacing its key/click handling. */
 @Composable
-fun Modifier.nuvioControlSurface(shape: Shape): Modifier {
+fun Modifier.nuvioControlSurface(shape: Shape, hasLabel: Boolean = false): Modifier {
     if (LocalV2Appearance.current == null) return this
     var focused by remember { mutableStateOf(false) }
-    return onFocusChanged { focused = it.isFocused }
+    val tracked = onFocusChanged { focused = it.isFocused }
+    // Pure Black: a control with a text label is its own pale pill when focused, with no ring; icon-only controls keep the ring.
+    if (hasLabel && arcShowsPill(focused)) return tracked
+    return tracked
         .nuvioV2Focus(focused, shape, stationary = true)
         .nuvioGlass(GlassRole.CONTROL, focused, shape)
 }

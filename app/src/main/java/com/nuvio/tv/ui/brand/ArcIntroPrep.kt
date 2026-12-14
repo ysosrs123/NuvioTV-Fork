@@ -95,6 +95,10 @@ internal class AheadOfTime<K : Any, V : Any>(
     }
 }
 
+/** The entrance palette a profile's saved theme gives, or null when it cannot be known ahead (none saved, or custom colours). */
+internal fun introPaletteFor(theme: com.nuvio.tv.domain.model.AppTheme?): ArcPalette? =
+    theme?.takeIf { it != com.nuvio.tv.domain.model.AppTheme.CUSTOM }?.let { ArcPalette.forTheme(it) }
+
 /** Prepares the entrance art as soon as the theme is known, so the ident does not wait for it. */
 object ArcIntroPrep {
     private const val Tag = "ArcIntro"

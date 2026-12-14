@@ -24,6 +24,8 @@ import dev.chrisbanes.haze.hazeSource
 
 class PopupGlassBackdrop {
     val state = HazeState()
+    /** The still of the page while pop-ups cover it, shared by every glass surface on top. */
+    val pageStill = com.nuvio.tv.ui.components.PageStillSink()
     var consumers by mutableIntStateOf(0)
         private set
     var liveTrailers by mutableIntStateOf(0)
@@ -33,8 +35,16 @@ class PopupGlassBackdrop {
     /** Standard pop-ups open over the page; the page shows one soft still while any is up. */
     var covers by mutableIntStateOf(0)
         private set
-    fun cover() { covers++ }
+    fun cover() {
+        if (covers == 0) pageStill.onCover?.invoke()
+        covers++
+    }
     fun uncover() { covers = (covers - 1).coerceAtLeast(0) }
+    /** Glass that looks through the page while no pop-up covers it (the notice pill) asks for a still this way. */
+    var peeks by mutableIntStateOf(0)
+        private set
+    fun peek() { peeks++ }
+    fun unpeek() { peeks = (peeks - 1).coerceAtLeast(0) }
     fun attach() { consumers++ }
     fun detach() { consumers = (consumers - 1).coerceAtLeast(0) }
 }
@@ -46,7 +56,7 @@ val LocalPopupGlassBackdrop = staticCompositionLocalOf<PopupGlassBackdrop?> { nu
 fun PopupGlassSource(content: @Composable () -> Unit) {
     val backdrop = LocalPopupGlassBackdrop.current
     val enabled = backdrop != null && backdrop.consumers > 0 && LocalGlassTokens.current.liveBlur &&
-        LocalV2Appearance.current?.visualStyle == VisualStyle.CINEMATIC_GLASS &&
+        LocalV2Appearance.current?.visualStyle?.blursPage == true &&
         LocalResolvedAppearance.current?.playbackActive != true
     val refreshVideo = enabled && backdrop?.liveTrailers != 0 &&
         LocalVisualQuality.current.tier == VisualQualityTier.MAXIMUM
@@ -64,11 +74,15 @@ fun PopupGlassSource(content: @Composable () -> Unit) {
             }
         }
     }
+    val lensWanted = backdrop != null && arcLook() == ArcLook.LIQUID_GLASS &&
+        LiquidLens.on(android.os.Build.VERSION.SDK_INT, LocalGlassTokens.current.liveBlur, LocalVisualQuality.current.tier,
+            GlassRole.MODAL, LocalResolvedAppearance.current?.playbackActive == true)
     // A moving trailer would freeze in the still, and the player keeps its own picture, so neither is softened.
     val softPage = backdrop != null && backdrop.covers > 0 && backdrop.liveTrailers == 0 &&
         LocalResolvedAppearance.current?.playbackActive != true
     Box(
-        modifier = Modifier.softWhenCovered(softPage).then(if (enabled && backdrop != null) Modifier.hazeSource(backdrop.state).drawWithContent {
+        modifier = Modifier.softWhenCovered(softPage, backdrop?.pageStill,
+            peek = backdrop != null && backdrop.peeks > 0 && lensWanted, lens = lensWanted && backdrop?.liveTrailers == 0).then(if (enabled && backdrop != null) Modifier.hazeSource(backdrop.state).drawWithContent {
             // TextureView frames do not invalidate an ancestor's captured layer.
             // Refresh only during a visible popup and a moving compatible trailer.
             if (refreshVideo) frame.longValue

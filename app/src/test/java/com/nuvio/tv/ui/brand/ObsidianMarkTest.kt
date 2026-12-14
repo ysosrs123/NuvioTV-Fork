@@ -11,7 +11,7 @@ class ObsidianMarkTest {
         val obsidian = com.nuvio.tv.domain.model.VisualStyle.OBSIDIAN
         assertTrue(ObsidianMark.stoneFor(obsidian, ArcPalette.Amber))
         assertTrue(ObsidianMark.stoneFor(obsidian, ArcPalette.Emerald))
-        assertTrue(ObsidianMark.stoneFor(com.nuvio.tv.domain.model.VisualStyle.CINEMATIC_GLASS, ArcPalette.Obsidian))
+        assertFalse(ObsidianMark.stoneFor(com.nuvio.tv.domain.model.VisualStyle.CINEMATIC_GLASS, ArcPalette.Silver))
         assertFalse(ObsidianMark.stoneFor(com.nuvio.tv.domain.model.VisualStyle.CINEMATIC_GLASS, ArcPalette.Amber))
         assertFalse(ObsidianMark.stoneFor(null, ArcPalette.ArcticBlue))
     }

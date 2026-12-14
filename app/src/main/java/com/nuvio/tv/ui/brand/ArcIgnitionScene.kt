@@ -179,7 +179,7 @@ class ArcIgnitionScene private constructor(
 
     /**
      * Draws the frame at [clock] seconds onto a canvas of [width] x [height] pixels. Past
-     * [SettleSeconds] the mark stays in its settled live-arc state. [alpha] fades the whole frame, [content] only the
+     * the settle point the mark stays in its settled live-arc state. [alpha] fades the whole frame, [content] only the
      * mark, lettering and light, leaving the stage. On a [handoff] the logo plate is there from the start.
      */
     fun draw(canvas: Canvas, width: Int, height: Int, clock: Float, alpha: Float = 1f, content: Float = 1f, handoff: Boolean = false) {
@@ -719,8 +719,6 @@ class ArcIgnitionScene private constructor(
         const val StageW = 1920f
         const val StageH = 1080f
         const val Ignite = ArcIgnitionTimeline.Ignite
-        /** The discharge has landed and the mark breathes quietly from here on. */
-        const val SettleSeconds = 4.6f
         const val SkipStrands = 2
         const val SkipSprites = 4
         private const val ShakeSeconds = 0.25f

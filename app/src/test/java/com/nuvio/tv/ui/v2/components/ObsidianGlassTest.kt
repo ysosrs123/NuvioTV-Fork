@@ -77,20 +77,9 @@ class ObsidianGlassTest {
     }
 
     @Test
-    fun `cut edges on today's glass are on by default only at Maximum and the choice wins`() {
-        assertTrue(ObsidianGlass.cutEdgesOn(null, com.nuvio.tv.ui.v2.quality.VisualQualityTier.MAXIMUM))
-        assertFalse(ObsidianGlass.cutEdgesOn(null, com.nuvio.tv.ui.v2.quality.VisualQualityTier.ENHANCED))
-        assertFalse(ObsidianGlass.cutEdgesOn(null, com.nuvio.tv.ui.v2.quality.VisualQualityTier.PERFORMANCE))
-        assertTrue(ObsidianGlass.cutEdgesOn(true, com.nuvio.tv.ui.v2.quality.VisualQualityTier.PERFORMANCE))
-        assertFalse(ObsidianGlass.cutEdgesOn(false, com.nuvio.tv.ui.v2.quality.VisualQualityTier.MAXIMUM))
-    }
-
-    @Test
-    fun `only the Obsidian accent draws the cut focus ring`() {
-        com.nuvio.tv.domain.model.AppTheme.entries.forEach { theme ->
-            assertEquals(theme == com.nuvio.tv.domain.model.AppTheme.OBSIDIAN,
-                com.nuvio.tv.ui.theme.ThemeColors.getColorPalette(theme).cutFocusRing)
-        }
+    fun `Obsidian Live stays off until its first-open stall is fixed`() {
+        assertFalse(ObsidianLive.on(34, liveBlur = true, tier = com.nuvio.tv.ui.v2.quality.VisualQualityTier.MAXIMUM,
+            role = GlassRole.MODAL, playback = false))
     }
 
     @Test
@@ -117,6 +106,22 @@ class ObsidianGlassTest {
         assertEquals(0, ObsidianGlass.stonePixel(0) ushr 24)
         assertEquals(5, ObsidianGlass.stonePixel(128) ushr 24)
         assertEquals(0xE8E4DE, ObsidianGlass.stonePixel(255) and 0xFFFFFF)
+    }
+
+    @Test
+    fun `the stone laid on the body is opaque and matches the stone drawn over it`() {
+        val body = 0xFF050506.toInt()
+        assertEquals(body, ObsidianGlass.stoneOver(body, ObsidianGlass.stonePixel(0)))
+        val stone = ObsidianGlass.stonePixel(255)
+        val laid = ObsidianGlass.stoneOver(body, stone)
+        assertEquals(0xFF, laid ushr 24)
+        for (shift in listOf(16, 8, 0)) {
+            val s = (stone ushr shift) and 0xFF
+            val b = (body ushr shift) and 0xFF
+            val over = s * 10 / 255f + b * (1f - 10 / 255f)
+            assertEquals(over, ((laid ushr shift) and 0xFF).toFloat(), 1f)
+        }
+        assertEquals(0xFFFFFFFF.toInt(), ObsidianGlass.stoneOver(body, 0xFFFFFFFF.toInt()))
     }
 
     @Test
@@ -171,10 +176,12 @@ class ObsidianGlassTest {
     }
 
     @Test
-    fun `the Original cut ring never touches the Arc interface or other accents`() {
-        assertTrue(ObsidianGlass.originalCutRingFor(arcInterface = false, cutAccent = true))
-        assertFalse(ObsidianGlass.originalCutRingFor(arcInterface = true, cutAccent = true))
-        assertFalse(ObsidianGlass.originalCutRingFor(arcInterface = false, cutAccent = false))
-        assertFalse(ObsidianGlass.originalCutRingFor(arcInterface = true, cutAccent = false))
+    fun `Original's ring follows its Look and never touches the Arc interface`() {
+        val prism = com.nuvio.tv.domain.model.GlintRing.PRISM
+        val streak = com.nuvio.tv.domain.model.GlintRing.STREAK
+        assertEquals(prism, ObsidianGlass.originalRingFor(arcInterface = false, obsidianLook = true, pureBlack = true))
+        assertEquals(streak, ObsidianGlass.originalRingFor(arcInterface = false, obsidianLook = false, pureBlack = true))
+        assertEquals(null, ObsidianGlass.originalRingFor(arcInterface = false, obsidianLook = false, pureBlack = false))
+        assertEquals(null, ObsidianGlass.originalRingFor(arcInterface = true, obsidianLook = true, pureBlack = true))
     }
 }

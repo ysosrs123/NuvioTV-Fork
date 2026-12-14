@@ -5,9 +5,11 @@ import androidx.core.graphics.get
 import androidx.compose.animation.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -26,7 +28,6 @@ import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import com.nuvio.tv.domain.model.AccentMode
-import com.nuvio.tv.domain.model.GlassTintMode
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.v2.components.V2Motion
 import kotlinx.coroutines.CancellationException
@@ -41,6 +42,10 @@ data class ArtworkReference(val contentId: String, val imageUrl: String)
 class ArtworkAccentState(val color: State<Color>) {
     var artwork by mutableStateOf<ArtworkReference?>(null)
         private set
+    /** Colours already decoded, so a page can show one at once. Main thread only. */
+    internal val decoded = object : LinkedHashMap<ArtworkReference, Color>(256, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<ArtworkReference, Color>?): Boolean = size > 256
+    }
     var imageGeneration by mutableIntStateOf(0)
         private set
     fun select(contentId: String, imageUrl: String?) {
@@ -49,6 +54,13 @@ class ArtworkAccentState(val color: State<Color>) {
     fun imageLoaded(imageUrl: String?) {
         if (imageUrl != null && imageUrl == artwork?.imageUrl) imageGeneration++
     }
+    private var holds by mutableIntStateOf(0)
+    /** Whether a page with a film or show of its own is up. Elsewhere the last title's colour is not shown. */
+    val titleShown: Boolean by derivedStateOf { holds > 0 }
+    fun hold() { holds++ }
+    fun release() { holds-- }
+    /** The title's colour; null on pages without a title. */
+    fun shownColor(): Color? = if (titleShown) color.value else null
 }
 
 val LocalArtworkAccent = staticCompositionLocalOf<ArtworkAccentState?> { null }
@@ -58,21 +70,18 @@ fun rememberArtworkAccent(): ArtworkAccentState {
     val context = LocalContext.current
     val fallback = NuvioTheme.colors.Secondary
     val appearance = LocalV2Appearance.current
+    // The clear glass focus edge takes its colour from the artwork too.
     val enabled = appearance != null && (appearance.accentMode == AccentMode.ADAPTIVE_ARTWORK ||
-        appearance.glassTintMode == GlassTintMode.ARTWORK ||
-        (NuvioTheme.currentTheme == com.nuvio.tv.domain.model.AppTheme.GLASS &&
-            appearance.focusStyle == com.nuvio.tv.domain.model.FocusStyle.CINEMATIC_FOCUS))
+        (com.nuvio.tv.ui.v2.components.isClearGlassTheme(NuvioTheme.currentTheme, appearance.visualStyle, appearance.glassPreset) &&
+            appearance.focusStyle != com.nuvio.tv.domain.model.FocusStyle.OUTLINE))
     val color = remember { Animatable(fallback) }
     val state = remember { ArtworkAccentState(color.asState()) }
-    val cache = remember { object : LinkedHashMap<ArtworkReference, Color>(256, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<ArtworkReference, Color>?): Boolean = size > 256
-    } }
     LaunchedEffect(enabled, fallback) {
         // Selection and every animated frame stay outside the Activity's composition reads.
         snapshotFlow { state.artwork to state.imageGeneration }.collectLatest { (artwork, _) ->
             val resolved = if (!enabled || artwork == null) fallback else {
                 delay(V2Motion.BackdropDebounceMs)
-                cache[artwork] ?: resolveCachedArtworkAccent(context, artwork.imageUrl)?.also { cache[artwork] = it } ?: fallback
+                state.decoded[artwork] ?: resolveCachedArtworkAccent(context, artwork.imageUrl)?.also { state.decoded[artwork] = it } ?: fallback
             }
             color.animateTo(resolved, tween(V2Motion.BackdropCrossfadeMs))
         }
@@ -81,7 +90,17 @@ fun rememberArtworkAccent(): ArtworkAccentState {
 }
 
 @Composable
+fun HoldArtworkAccent() {
+    val state = LocalArtworkAccent.current ?: return
+    DisposableEffect(state) {
+        state.hold()
+        onDispose { state.release() }
+    }
+}
+
+@Composable
 fun ObserveArtworkAccent(contentId: String?, imageUrl: String?) {
+    HoldArtworkAccent()
     val state = LocalArtworkAccent.current
     LaunchedEffect(contentId, imageUrl, state) {
         state?.select(contentId.orEmpty(), imageUrl)
@@ -89,7 +108,7 @@ fun ObserveArtworkAccent(contentId: String?, imageUrl: String?) {
 }
 
 /** A small software decode from Coil's existing caches; never a second artwork network fetch. */
-private suspend fun resolveCachedArtworkAccent(context: Context, url: String): Color? = withContext(Dispatchers.IO) {
+internal suspend fun resolveCachedArtworkAccent(context: Context, url: String): Color? = withContext(Dispatchers.IO) {
     val result = try {
         context.imageLoader.execute(ImageRequest.Builder(context).data(url).diskCacheKey(url).size(48, 48).allowHardware(false)
             .memoryCachePolicy(CachePolicy.ENABLED).diskCachePolicy(CachePolicy.READ_ONLY)

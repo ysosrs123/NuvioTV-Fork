@@ -71,6 +71,15 @@ internal object ObsidianLive {
     private var cachedShader: RuntimeShader? = null
     private val drawLock = Any()
 
+    /**
+     * Off while the first pop-up after start still stalls for about 300 ms. Obsidian's edge is always on now, so the
+     * gate alone would start Live for everyone at Maximum.
+     */
+    internal const val ENABLED = false
+
+    fun on(sdk: Int, liveBlur: Boolean, tier: VisualQualityTier, role: GlassRole, playback: Boolean): Boolean =
+        ENABLED && gate(sdk, liveBlur, tier, role, playback)
+
     fun gate(sdk: Int, liveBlur: Boolean, tier: VisualQualityTier, role: GlassRole, playback: Boolean): Boolean =
         sdk >= Build.VERSION_CODES.TIRAMISU && liveBlur && tier == VisualQualityTier.MAXIMUM &&
             role == GlassRole.MODAL && !playback
@@ -87,8 +96,47 @@ internal object ObsidianLive {
         if (ms > SLOW_MS) slowMakes++
     }
 
+    private const val TAG = "ObsidianLiveTime"
+
+    /** Times each step of a make, as a log line and as trace sections, so a stall can be pinned to one step. */
+    internal class Steps(private val what: String) {
+        private val start = SystemClock.elapsedRealtimeNanos()
+        private var last = start
+        private val line = StringBuilder()
+
+        inline fun <T> step(name: String, block: () -> T): T {
+            android.os.Trace.beginSection("ObsidianLive:$name")
+            try {
+                return block()
+            } finally {
+                android.os.Trace.endSection()
+                mark(name)
+            }
+        }
+
+        fun mark(name: String) {
+            val now = SystemClock.elapsedRealtimeNanos()
+            line.append(' ').append(name).append('=').append(ms(now - last))
+            last = now
+        }
+
+        fun log(extra: String = "") {
+            android.util.Log.i(TAG, "$what total=${ms(SystemClock.elapsedRealtimeNanos() - start)}$line$extra")
+        }
+
+        private fun ms(nanos: Long) = "%.1f".format(java.util.Locale.ROOT, nanos / 1e6)
+    }
+
     internal fun recordFailure() {
         failures++
+    }
+
+    /** A program the device cannot compile will not compile next time either, so the first failure ends the effect. */
+    internal fun <T> compiled(make: () -> T): T = try {
+        make()
+    } catch (failure: IllegalArgumentException) {
+        failures = FAIL_LIMIT
+        throw failure
     }
 
     internal fun resetForTest() {
@@ -170,10 +218,12 @@ internal object ObsidianLive {
         withContext(Dispatchers.Default) {
             val page = Bitmap.createBitmap(WARM_PX * 2, WARM_PX * 2, Bitmap.Config.ARGB_8888)
             val soft = Bitmap.createBitmap(WARM_PX / 2, WARM_PX / 2, Bitmap.Config.ARGB_8888)
+            val steps = Steps("warm-up")
             try {
                 render(page, soft, android.graphics.Rect(0, 0, WARM_PX * 2, WARM_PX * 2), WARM_PX, WARM_PX,
-                    WARM_PX / 2f, WARM_PX / 2f, 2f, 1f, 2f, false).asAndroidBitmap().recycle()
+                    WARM_PX / 2f, WARM_PX / 2f, 2f, 1f, 2f, false, steps).asAndroidBitmap().recycle()
                 warmed = true
+                steps.log()
             } catch (e: CancellationException) {
                 throw e
             } catch (failure: Throwable) {
@@ -189,6 +239,7 @@ internal object ObsidianLive {
     private suspend fun make(
         context: Context, view: android.view.View, border: Border, radius: Float, density: Float, edgeDp: Float, rtl: Boolean
     ): ImageBitmap? {
+        val steps = Steps("make")
         val activity = context.findActivity() ?: return null
         val window = activity.window ?: return null
         // A pane drawn in the activity window itself would be copied along with the page and bend its own text.
@@ -203,21 +254,28 @@ internal object ObsidianLive {
         val area = android.graphics.Rect(left, top, left + border.width + margin * 2, top + border.height + margin * 2)
         area.intersect(0, 0, window.decorView.width, window.decorView.height)
         if (area.isEmpty) return null
-        val page = Bitmap.createBitmap(area.width(), area.height(), Bitmap.Config.ARGB_8888)
+        val page = steps.step("alloc") { Bitmap.createBitmap(area.width(), area.height(), Bitmap.Config.ARGB_8888) }
         val copied = suspendCancellableCoroutine { cont ->
             PixelCopy.request(window, area, page, { result -> cont.resume(result == PixelCopy.SUCCESS) }, Handler(Looper.getMainLooper()))
         }
+        steps.mark("copy")
         if (!copied) {
             page.recycle()
+            steps.log(" copied=false")
             return null
         }
         // The copy itself waits for the next frame on the render thread; the guard times the work after it.
         return withContext(Dispatchers.Default) {
+            steps.mark("toWorker")
             val started = SystemClock.uptimeMillis()
-            val soft = soften(page)
+            val soft = steps.step("soften") { soften(page) }
             try {
-                render(page, soft, area, border.width, border.height, paneX, paneY, radius, density, edgeDp, rtl)
-                    .also { recordMake(SystemClock.uptimeMillis() - started) }
+                render(page, soft, area, border.width, border.height, paneX, paneY, radius, density, edgeDp, rtl, steps)
+                    .also {
+                        val ms = SystemClock.uptimeMillis() - started
+                        recordMake(ms)
+                        steps.log(" area=${area.width()}x${area.height()} pane=${border.width}x${border.height} guard=$ms warmed=$warmed slow=$slowMakes")
+                    }
             } finally {
                 soft.recycle()
                 page.recycle()
@@ -240,9 +298,10 @@ internal object ObsidianLive {
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     private fun render(
         page: Bitmap, soft: Bitmap, area: android.graphics.Rect, w: Int, h: Int, paneX: Float, paneY: Float,
-        radius: Float, density: Float, edgeDp: Float, rtl: Boolean
+        radius: Float, density: Float, edgeDp: Float, rtl: Boolean, steps: Steps
     ): ImageBitmap = synchronized(drawLock) {
-        val shader = cachedShader ?: RuntimeShader(SHADER).also { cachedShader = it }
+        steps.mark("lock")
+        val shader = steps.step("shader") { cachedShader ?: compiled { RuntimeShader(SHADER) }.also { cachedShader = it } }
         val sharp = BitmapShader(page, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {
             setLocalMatrix(Matrix().apply { setTranslate(area.left.toFloat(), area.top.toFloat()) })
         }
@@ -261,30 +320,39 @@ internal object ObsidianLive {
         shader.setFloatUniform("edgeDp", edgeDp)
         shader.setFloatUniform("rtl", if (rtl) -1f else 1f)
 
-        val reader = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 1,
-            HardwareBuffer.USAGE_GPU_SAMPLED_IMAGE or HardwareBuffer.USAGE_GPU_COLOR_OUTPUT)
+        steps.mark("inputs")
+        val reader = steps.step("reader") {
+            ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 1,
+                HardwareBuffer.USAGE_GPU_SAMPLED_IMAGE or HardwareBuffer.USAGE_GPU_COLOR_OUTPUT)
+        }
         val node = RenderNode("ObsidianLive").apply { setPosition(0, 0, w, h) }
-        val renderer = HardwareRenderer().apply { isOpaque = false }
+        val renderer = steps.step("renderer") { HardwareRenderer().apply { isOpaque = false } }
         try {
-            val canvas = node.beginRecording()
-            canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), Paint().apply { this.shader = shader })
-            node.endRecording()
-            renderer.setSurface(reader.surface)
-            renderer.setContentRoot(node)
-            renderer.createRenderRequest().setWaitForPresent(true).syncAndDraw()
-            val image = checkNotNull(reader.acquireNextImage())
+            steps.step("record") {
+                val canvas = node.beginRecording()
+                canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), Paint().apply { this.shader = shader })
+                node.endRecording()
+            }
+            steps.step("surface") {
+                renderer.setSurface(reader.surface)
+                renderer.setContentRoot(node)
+            }
+            steps.step("draw") { renderer.createRenderRequest().setWaitForPresent(true).syncAndDraw() }
+            val image = steps.step("acquire") { checkNotNull(reader.acquireNextImage()) }
             try {
                 val buffer = checkNotNull(image.hardwareBuffer)
                 val bitmap = checkNotNull(Bitmap.wrapHardwareBuffer(buffer, ColorSpace.get(ColorSpace.Named.SRGB)))
                 buffer.close()
-                bitmap.asImageBitmap()
+                bitmap.asImageBitmap().also { steps.mark("wrap") }
             } finally {
                 image.close()
             }
         } finally {
-            renderer.destroy()
-            node.discardDisplayList()
-            reader.close()
+            steps.step("teardown") {
+                renderer.destroy()
+                node.discardDisplayList()
+                reader.close()
+            }
         }
     }
 

@@ -10,7 +10,7 @@
     <string name="v2_experience_original" translatable="false">Nuvio Original</string>
     <string name="v2_visual_style_title">Visual style</string>
     <string name="v2_style_cinematic" translatable="false">Cinematic Glass</string>
-    <string name="v2_style_dark" translatable="false">Pure Liquid Dark</string>
+    <string name="v2_style_liquid" translatable="false">Liquid Glass</string>
     <string name="v2_style_black" translatable="false">Pure Black</string>
     <string name="v2_style_obsidian" translatable="false">Obsidian</string>
     <string name="v2_obsidian_texture_title">Stone texture</string>

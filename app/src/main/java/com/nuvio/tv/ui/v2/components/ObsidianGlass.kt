@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.asAndroidPath
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -94,10 +95,6 @@ internal object ObsidianGlass {
     /** Original Obsidian pop-ups: the light and glint only outside the player. */
     fun originalPaneMoves(inPlayer: Boolean, playing: Boolean): Boolean = !inPlayer && !playing
 
-    /** Cut edges on today's glass are on by default only at the Maximum quality level. */
-    fun cutEdgesOn(setting: Boolean?, tier: com.nuvio.tv.ui.v2.quality.VisualQualityTier): Boolean =
-        setting ?: (tier == com.nuvio.tv.ui.v2.quality.VisualQualityTier.MAXIMUM)
-
     internal data class EdgeLayer(val color: Color, val alpha: Float)
 
     /** The cut edge from outside in: a cool rim, the lit core and a warm inner face, brightest towards the upper left. */
@@ -112,11 +109,6 @@ internal object ObsidianGlass {
         EdgeLayer(Color.White, 1f),
         EdgeLayer(Color(0xFFFFB060), .85f)
     )
-    internal const val FOCUS_EDGE_DP = 3f
-    /** Cinematic Glow keeps a soft cool glow outside the ring; Glass Outline is the ring alone. */
-    internal val FOCUS_GLOW_DP = listOf(10f, 5f)
-    internal val FOCUS_GLOW_ALPHA = listOf(.08f, .14f)
-    internal val FOCUS_GLOW_COLOR = Color(0xFF9CC4FF)
     internal const val FAR_LIGHT = .30f
     internal const val STONE_ALPHA = 10
     private val KEYLINE = Color.Black.copy(alpha = .62f)
@@ -154,7 +146,7 @@ internal object ObsidianGlass {
 
     internal const val EDGE_PEAK = .90f
     internal const val EDGE_FLOOR = .07f
-    private val edgeTiles = android.util.LruCache<Long, EdgeTile>(12)
+    private val edgeTiles = android.util.LruCache<Long, EdgeTile>(16)
 
     /** Edge width in pixels: 2 dp, never under 3 pixels so the three colours each keep one. */
     internal fun edgeWidthPx(twoDpPx: Float): Int = kotlin.math.max(3, kotlin.math.round(twoDpPx).toInt())
@@ -170,7 +162,7 @@ internal object ObsidianGlass {
      * edge band [width] pixels wide inside its outline: blue hair outside, white core, amber hair inside, warmer and
      * dimmer on the far side. Everything off the band is transparent.
      */
-    internal fun edgePixels(radius: Float, width: Int): Pair<IntArray, Int> {
+    internal fun edgePixels(radius: Float, width: Int, kind: EdgeKind = EdgeKind.CUT, dp: Float = 2f): Pair<IntArray, Int> {
         val c = kotlin.math.ceil(kotlin.math.max(radius, width.toFloat())).toInt() + 1
         val t = 2 * c + 1
         val half = t / 2f
@@ -194,6 +186,12 @@ internal object ObsidianGlass {
             } else if (qx > qy) { nx = 1f; ny = 0f } else { nx = 0f; ny = 1f }
             if (px < 0f) nx = -nx
             if (py < 0f) ny = -ny
+            if (kind != EdgeKind.CUT) {
+                val p = if (kind == EdgeKind.BEVEL) GlassLightLine.bevel(depth, nx, ny, dp) else GlassLightLine.lightLine(depth, nx, ny, dp)
+                val a = (cover * p.alpha * 255f).toInt().coerceIn(0, 255)
+                if (a > 0) out[y * t + x] = (a shl 24) or ((p.r * 255f).toInt() shl 16) or ((p.g * 255f).toInt() shl 8) or (p.b * 255f).toInt()
+                continue
+            }
             val lit = edgeLight(nx, ny)
             val across = (depth / width).coerceIn(0f, 1f)
             val blue = (1f - across / .34f).coerceIn(0f, 1f) * .6f
@@ -206,26 +204,38 @@ internal object ObsidianGlass {
         return out to c
     }
 
-    internal fun edgeTile(radius: Float, width: Int): EdgeTile = synchronized(edgeTiles) {
-        val key = (kotlin.math.round(radius * 4f).toLong() shl 16) or width.toLong()
+    internal fun edgeTile(radius: Float, width: Int, kind: EdgeKind = EdgeKind.CUT, dp: Float = 2f): EdgeTile = synchronized(edgeTiles) {
+        val key = (kotlin.math.round(radius * 4f).toLong() shl 32) or (width.toLong().coerceAtMost(0xFFFF) shl 16) or
+            (kind.ordinal.toLong() shl 12) or kotlin.math.round(dp * 8f).toLong().coerceIn(0, 0xFFF)
         edgeTiles.get(key) ?: run {
-            val (pixels, c) = edgePixels(radius, width)
+            val (pixels, c) = edgePixels(radius, width, kind, dp)
             val t = 2 * c + 1
             EdgeTile(Bitmap.createBitmap(pixels, t, t, Bitmap.Config.ARGB_8888).asImageBitmap(), c, kotlin.math.min(c, width + 1))
                 .also { edgeTiles.put(key, it) }
         }
     }
 
-    fun CacheDrawScope.cutEdge(shape: Shape): CutEdge {
+    /** Makes the edge tiles for these corner radii ahead of use; call off the main thread. */
+    internal fun warmEdgeTiles(radiiPx: List<Float>, kind: EdgeKind, dp: Float) {
+        val width = kotlin.math.round(kind.widthDp * dp).toInt().coerceAtLeast(3)
+        radiiPx.forEach { edgeTile(it, width, kind, dp) }
+    }
+
+    /** The pane's edge as a ready-made tile: Obsidian's polished [EdgeKind.BEVEL] unless asked for another kind. */
+    fun CacheDrawScope.cutEdge(shape: Shape, kind: EdgeKind = EdgeKind.BEVEL): CutEdge {
         val full = shape.createOutline(size, layoutDirection, this)
         val rounded = (full as? Outline.Rounded)?.roundRect
         val corner = rounded?.topLeftCornerRadius
         val uniform = rounded != null && corner!!.x == corner.y && rounded.topRightCornerRadius == corner &&
             rounded.bottomLeftCornerRadius == corner && rounded.bottomRightCornerRadius == corner
         if (full is Outline.Rectangle || uniform) {
-            val tile = edgeTile(corner?.x ?: 0f, edgeWidthPx(2.dp.toPx()))
+            val width = if (kind == EdgeKind.CUT) edgeWidthPx(2.dp.toPx()) else kotlin.math.round(kind.widthDp.dp.toPx()).toInt().coerceAtLeast(3)
+            val tile = edgeTile(corner?.x ?: 0f, width, kind, density)
             if (size.width >= tile.corner * 2 + 1 && size.height >= tile.corner * 2 + 1) return CutEdge(emptyList(), tile)
         }
+        // A shape or size the tile cannot take: the glass keeps a plain fine line, Obsidian the stroked cut edge.
+        if (kind == EdgeKind.LIGHT_LINE) return CutEdge(listOf(CutEdge.Part(0f, full,
+            androidx.compose.ui.graphics.SolidColor(Color.White.copy(alpha = .18f)), Stroke(1.dp.toPx()))))
         val insets = edgeInsets(2.dp.toPx())
         val stroke = Stroke((2.dp.toPx() / EdgeLayers.size).coerceAtLeast(1f))
         return CutEdge(EdgeLayers.mapIndexedNotNull { i, layer ->
@@ -339,15 +349,27 @@ internal object ObsidianGlass {
         }
     }
 
-    /** Nuvio Original with the Obsidian accent: its items draw the focus ring as the cut edge instead of their border. */
+    /**
+     * Nuvio Original's ring in place of the item's border: the prism ring with the Obsidian Look, the accent streak with
+     * Pure Black, none with Standard. Null where the item keeps its border.
+     */
     @Composable
-    fun originalCutRing(): Boolean = originalCutRingFor(
+    fun originalRing(): com.nuvio.tv.domain.model.GlintRing? = originalRingFor(
         arcInterface = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null,
-        cutAccent = com.nuvio.tv.ui.theme.NuvioTheme.palette.cutFocusRing
+        obsidianLook = com.nuvio.tv.ui.v2.appearance.LocalResolvedAppearance.current?.appearance?.originalObsidian == true,
+        pureBlack = com.nuvio.tv.ui.theme.NuvioTheme.colors.isPureBlack
     )
 
-    /** Never in the Arc interface, which has its own ring; only with an accent whose ring is the cut edge. */
-    internal fun originalCutRingFor(arcInterface: Boolean, cutAccent: Boolean): Boolean = !arcInterface && cutAccent
+    @Composable
+    fun originalCutRing(): Boolean = originalRing() != null
+
+    /** Never in the Arc interface, which has its own ring. */
+    internal fun originalRingFor(arcInterface: Boolean, obsidianLook: Boolean, pureBlack: Boolean): com.nuvio.tv.domain.model.GlintRing? = when {
+        arcInterface -> null
+        obsidianLook -> com.nuvio.tv.domain.model.GlintRing.PRISM
+        pureBlack -> com.nuvio.tv.domain.model.GlintRing.STREAK
+        else -> null
+    }
 
     /**
      * The prism glint focus ring on an item of Nuvio Original, the same ring as Arc's. [offsetDp] -3 sets it just
@@ -356,20 +378,27 @@ internal object ObsidianGlass {
     @Composable
     fun Modifier.originalCutRing(shape: Shape, focused: () -> Boolean, on: Boolean, offsetDp: Float = -3f, grow: (() -> Float)? = null): Modifier {
         if (!on) return this
-        // Original has no focus style setting: the glints slide except at the Performance level, where they are placed
-        // and drawn white, so a weak box never pays for the slide.
-        val rich = com.nuvio.tv.ui.v2.quality.LocalVisualQuality.current.tier != com.nuvio.tv.ui.v2.quality.VisualQualityTier.PERFORMANCE
-        val glint = ObsidianPrismRing.rememberGlint(slide = rich)
+        // Original has no focus style setting: the glints slide as on Arc's ring.
+        val kind = originalRing() ?: com.nuvio.tv.domain.model.GlintRing.PRISM
+        val accent = com.nuvio.tv.ui.theme.NuvioTheme.colors.Secondary
+        val rich = ObsidianPrismRing.rememberRichRing()
+        val glint = ObsidianPrismRing.rememberGlint(slide = rich, totalMs = glintTravelMs(kind) + glintFadeMs(kind))
         return drawWithCache {
             // Made on the first focused draw only: cards that scroll past unfocused build nothing.
-            var ring: ObsidianPrismRing.Drawing? = null
+            var prism: ObsidianPrismRing.Drawing? = null
+            var sister: GlintDrawing? = null
             onDrawWithContent {
                 drawContent()
                 val now = focused()
                 glint.observe(now)
-                if (now) {
-                    val drawing = ring ?: ObsidianPrismRing.build(shape, size, layoutDirection, this, offsetDp, rich).also { ring = it }
-                    scale(grow?.invoke() ?: 1f) { with(drawing) { draw(glint) } }
+                if (now) scale(grow?.invoke() ?: 1f) {
+                    if (kind == com.nuvio.tv.domain.model.GlintRing.PRISM) {
+                        val drawing = prism ?: ObsidianPrismRing.build(shape, size, layoutDirection, this, offsetDp, rich).also { prism = it }
+                        with(drawing) { draw(glint) }
+                    } else {
+                        val drawing = sister ?: GlintDrawing.build(kind, shape, size, layoutDirection, this, accent, rich, offsetDp).also { sister = it }
+                        with(drawing) { draw(glint.elapsed.floatValue, glint.side) }
+                    }
                 }
             }
         }
@@ -392,6 +421,7 @@ internal object ObsidianGlass {
     }
 
     private val tile = mutableStateOf<Bitmap?>(null)
+    private val bodyTile = mutableStateOf<Bitmap?>(null)
     @Volatile private var loading = false
 
     /**
@@ -401,13 +431,30 @@ internal object ObsidianGlass {
     internal fun stonePixel(sourceAlpha: Int): Int =
         (((sourceAlpha * STONE_ALPHA + 127) / 255) shl 24) or (232 shl 16) or (228 shl 8) or 222
 
-    private fun bakeStone(source: Bitmap): Bitmap {
+    /** A stone pixel already laid on the opaque [base]: what the body fill and the stone over it show together. */
+    internal fun stoneOver(base: Int, stone: Int): Int {
+        val a = stone ushr 24
+        fun channel(shift: Int): Int {
+            val s = (stone ushr shift) and 0xFF
+            val b = (base ushr shift) and 0xFF
+            return (s * a + 127) / 255 + (b * (255 - a) + 127) / 255
+        }
+        return (0xFF shl 24) or (channel(16) shl 16) or (channel(8) shl 8) or channel(0)
+    }
+
+    private fun bakeStone(source: Bitmap): Pair<Bitmap, Bitmap> {
         val w = source.width
         val h = source.height
         val pixels = IntArray(w * h)
         source.getPixels(pixels, 0, w, 0, 0, w, h)
-        for (i in pixels.indices) pixels[i] = stonePixel(pixels[i] ushr 24)
-        return Bitmap.createBitmap(pixels, w, h, Bitmap.Config.ARGB_8888)
+        val body = IntArray(pixels.size)
+        val base = com.nuvio.tv.ui.v2.appearance.ObsidianBody.toArgb()
+        for (i in pixels.indices) {
+            pixels[i] = stonePixel(pixels[i] ushr 24)
+            body[i] = stoneOver(base, pixels[i])
+        }
+        val onBody = Bitmap.createBitmap(body, w, h, Bitmap.Config.ARGB_8888).apply { setHasAlpha(false) }
+        return Bitmap.createBitmap(pixels, w, h, Bitmap.Config.ARGB_8888) to onBody
     }
 
     /** The stone picture, or null until it has been decoded off the main thread; reading it starts the decode once. */
@@ -424,13 +471,20 @@ internal object ObsidianGlass {
                     bakeStone(argb).also { argb.recycle() }
                 }.getOrNull()
                 android.os.Handler(android.os.Looper.getMainLooper()).post {
-                    tile.value = decoded
+                    bodyTile.value = decoded?.second
+                    tile.value = decoded?.first
                     if (decoded == null) loading = false
                 }
             }, "ObsidianStone").apply { priority = Thread.MIN_PRIORITY }.start()
         }
         return ready
     }
+
+    /**
+     * The stone laid on Obsidian's solid body, ready once [stoneTile] is. A resting surface with that solid body draws
+     * this in place of the body and the stone: one opaque pass instead of two, with the same picture.
+     */
+    fun stoneOnBody(): Bitmap? = bodyTile.value
 
     /** The stone for one surface, anchored to the screen so neighbouring panes, pop-ups included, look cut from one stone. */
     /** [onSelf]: anchored to the surface itself (a card that scrolls), so the bands move with it and never jump. */
@@ -620,30 +674,19 @@ internal object ObsidianGlass {
         com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current?.visualStyle == com.nuvio.tv.domain.model.VisualStyle.OBSIDIAN ||
             originalObsidian()
 
-    /** A surface that draws its own colour: Obsidian's black at the same strength, so the film shows through as much as before. */
+    /** A surface that draws its own colour, in the look (see [arcSurfaceColor]). */
     @Composable
-    fun plainColor(fallback: Color): Color =
-        if (on()) com.nuvio.tv.ui.v2.appearance.ObsidianBody.copy(alpha = fallback.alpha) else fallback
+    fun plainColor(fallback: Color): Color = arcSurfaceColor(fallback)
 
-    /** Pills, prompt cards and stats: the smoked plain fill and a 1 dp line in Obsidian, [fallback] otherwise. */
+    /** Pills, prompt cards and stats in the look (see [arcSurface]). */
     @Composable
-    fun Modifier.plainOr(shape: Shape, fallback: Color): Modifier =
-        if (on()) background(plainColor(fallback), shape).border(1.dp, PLAIN_LINE, shape)
-        else background(fallback, shape)
+    fun Modifier.plainOr(shape: Shape, fallback: Color): Modifier = arcSurface(SurfaceKind.PLAIN, shape, fallback)
 
-    /**
-     * Pop-ups ([popup]) and player panels that draw their own colour, in Obsidian: Arc's shared glass in Arc, Obsidian's
-     * pane in Nuvio Original, smoked and still in the player. [fallback] otherwise.
-     */
+    /** Pop-ups ([popup]) and player panels in the look (see [arcSurface]); [fallback] in Nuvio Original's Standard Look. */
     @Composable
-    fun Modifier.panelOr(shape: Shape, popup: Boolean = true, fallback: @Composable Modifier.() -> Modifier): Modifier = when {
-        !on() -> fallback()
-        com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null ->
-            if (popup) nuvioGlass(GlassRole.MODAL, shape = shape) else nuvioGlass(GlassRole.PANEL, shape = shape, playerPanel = true)
-        else -> obsidianPane(shape, smoked = !originalPaneMoves(
-            inPlayer(), com.nuvio.tv.ui.v2.appearance.LocalResolvedAppearance.current?.playbackActive == true
-        ))
-    }
+    fun Modifier.panelOr(shape: Shape, popup: Boolean = true, fallback: @Composable Modifier.() -> Modifier): Modifier =
+        if (arcLook() == ArcLook.STANDARD) fallback()
+        else arcSurface(if (popup) SurfaceKind.POPUP else SurfaceKind.PLAYER_PANEL, shape, Color.Black)
 
     internal val PLAIN_LINE = Color.White.copy(alpha = .10f)
 
@@ -658,7 +701,7 @@ internal object ObsidianGlass {
         if (appearance?.visualStyle != com.nuvio.tv.domain.model.VisualStyle.OBSIDIAN) return this
         val context = androidx.compose.ui.platform.LocalContext.current
         val tier = com.nuvio.tv.ui.v2.quality.LocalVisualQuality.current.tier
-        val tile = if (appearance.obsidianTexture && cardStoneOn(tier)) stoneTile(context) else null
+        val tile = if (cardStoneOn(tier)) stoneTile(context) else null
         val stone = remember(tile) { tile?.let { Stone(it) } }
         val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
         return (if (stone != null) then(stone.tracking) else this).drawWithCache {
@@ -688,8 +731,7 @@ internal object ObsidianGlass {
     @Composable
     fun Modifier.obsidianPane(shape: Shape, smoked: Boolean = false, still: Boolean = smoked): Modifier {
         val context = androidx.compose.ui.platform.LocalContext.current
-        val texture = com.nuvio.tv.ui.v2.appearance.LocalResolvedAppearance.current?.appearance?.obsidianTexture != false
-        val tile = if (texture) stoneTile(context) else null
+        val tile = stoneTile(context)
         val stone = remember(tile) { tile?.let { Stone(it) } }
         val light = if (still) null else rememberLight()
         if (light != null) androidx.compose.runtime.LaunchedEffect(light) { light.open() }
