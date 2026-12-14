@@ -52,6 +52,40 @@ class AskPicksAiTest {
     }
 
     @Test
+    fun `the sort prompt names each title's own language but never the viewer's country`() {
+        val korean = listOf(AskCandidate("tv:5", "Squid Game", 2021, true, "ko"), AskCandidate("movie:1", "Arrival", 2016, false))
+        val prompt = buildSortPrompt(korean, AskTaste(), "English as written in Australia")
+        assertFalse(prompt.user.contains("lives in"))
+        assertTrue(prompt.user.contains("Squid Game | 2021 | series | Korean"))
+        assertTrue(prompt.user.contains("Arrival | 2016 | movie\n"))
+        assertTrue(prompt.system.contains("English as written in Australia"))
+        val parsed = AskParsed("", listOf(AskPick("Squid Game | 2021 | series | Korean", 2021, true, "a")))
+        assertEquals("tv:5", matchSorted(parsed, korean).single().key)
+    }
+
+    @Test
+    fun `Cantonese gets its proper name and unknown codes are left out`() {
+        assertEquals("Cantonese", askLanguageName("cn"))
+        assertEquals("Korean", askLanguageName("ko"))
+        assertEquals(null, askLanguageName("xx"))
+    }
+
+    @Test
+    fun `the answer language carries its regional style`() {
+        val au = java.util.Locale("en", "AU")
+        assertEquals("English as written in Australia", askAnswerLanguage(au))
+        assertEquals("English", askAnswerLanguage(java.util.Locale("en")))
+        assertEquals("Brazilian Portuguese", askAnswerLanguage(java.util.Locale("pt", "BR")))
+        assertEquals("European Portuguese", askAnswerLanguage(java.util.Locale("pt", "PT")))
+        assertEquals("Portuguese", askAnswerLanguage(java.util.Locale("pt")))
+        assertEquals("Chinese in Traditional characters", askAnswerLanguage(java.util.Locale.forLanguageTag("zh-Hant")))
+        assertEquals("Chinese in Traditional characters", askAnswerLanguage(java.util.Locale("zh", "TW")))
+        assertEquals("Chinese in Simplified characters", askAnswerLanguage(java.util.Locale("zh", "CN")))
+        assertEquals("Spanish as written in Mexico", askAnswerLanguage(java.util.Locale("es", "MX")))
+        assertEquals("German", askAnswerLanguage(java.util.Locale("de")))
+    }
+
+    @Test
     fun `at most a hundred candidates are sent`() {
         val many = (1..150).map { AskCandidate("movie:$it", "Film$it", 2000, false) }
         val prompt = buildSortPrompt(many, AskTaste(), "English")

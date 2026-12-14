@@ -77,6 +77,28 @@ class ScoutPicksAndTasteTest {
     }
 
     @Test
+    fun `a title in the profile's own language and genres comes before one in neither`() {
+        val pool = ScoutPool(picked = (10..19).map { pick(it, genres = listOf(18)).copy(language = "ko") })
+        repeat(20) { seed ->
+            val out = scoutOrderPicks(
+                listOf(pick(1, genres = listOf(35)).copy(language = "en"), pick(2, genres = listOf(18)).copy(language = "ko")),
+                pool, ScoutExclusions(), seed.toLong()
+            )
+            assertEquals(2, out.first().tmdbId)
+        }
+    }
+
+    @Test
+    fun `any row can be put in taste order, and without picks it keeps its own order`() {
+        data class Item(val id: Int, val genres: List<Int>, val language: String)
+        val pool = ScoutPool(picked = (10..19).map { pick(it, genres = listOf(18)).copy(language = "ja") })
+        val items = listOf(Item(1, listOf(28), "en"), Item(2, listOf(18), "ja"))
+        val ordered = scoutOrderByTaste(items, pool, 3L, { "movie:${it.id}" }, { it.genres }, { it.language }, { 7f })
+        assertEquals(listOf(2, 1), ordered.map { it.id })
+        assertEquals(items, scoutOrderByTaste(items, null, 3L, { "movie:${it.id}" }, { it.genres }, { it.language }, { 7f }))
+    }
+
+    @Test
     fun `the same seed gives the same order, another usually differs`() {
         val list = (1..30).map { pick(it) }
         val a = scoutOrderPicks(list, null, ScoutExclusions(), 5L).map { it.tmdbId }

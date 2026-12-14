@@ -37,6 +37,7 @@ private const val MIN_RATING = 6f
 const val SCOUT_PICKS_SEEDS = 20
 private const val KEYWORD_SCALE = 200.0
 private const val MAX_DOT_PENALTY = -0.2
+private const val AWARD_BONUS = 0.25
 
 private const val WEIGHT_RANK = 1.0
 private const val WEIGHT_RATING = 0.15
@@ -44,6 +45,10 @@ private const val WEIGHT_KEYWORDS = 3.0
 private const val WEIGHT_PEOPLE = 0.5
 private const val WEIGHT_LANGUAGE = 0.15
 private const val WEIGHT_COUNTRY = 0.075
+private const val WEIGHT_LANGUAGE_LOCAL = 1.0
+private const val WEIGHT_COUNTRY_LOCAL = 0.4
+private const val FEW_KEYWORDS = 5
+private const val SPARSE_SHARE = 0.5
 private const val WEIGHT_APPETITE = 0.12
 private const val WEIGHT_AGE = 0.6
 private const val AGE_MIN_TITLES = 5
@@ -79,7 +84,7 @@ private const val JOIN_SCORE = 1.2
 private const val SHARED_GENRE = 1.5
 private const val SHARED_LANGUAGE = 1.0
 
-private val SKIP_KEYWORDS = setOf(
+internal val SKIP_KEYWORDS = setOf(
     "based on novel or book", "woman director", "aftercreditsstinger", "duringcreditsstinger", "sequel", "duplicate"
 )
 
@@ -167,8 +172,18 @@ class ScoutTasteVector(
     val logVotesMean: Double,
     val logVotesSd: Double,
     val ageFloor: Int? = null,
-    val avoidedLanguages: Set<String> = emptySet()
+    val avoidedLanguages: Set<String> = emptySet(),
+    val genres: Map<Int, Double> = emptyMap()
 ) {
+    /** How much of the profile's weight is in titles not made in English, 0 to 1. */
+    val localShare: Double = (languages.filterKeys { it != "en" }.values.filter { it > 0 }.sum() / total).coerceIn(0.0, 1.0)
+
+    /** How close a title's genres come to the profile's favourite one, 0 to 1. */
+    fun genreFit(titleGenres: List<Int>): Double {
+        val top = genres.values.maxOrNull()?.takeIf { it > 0 } ?: return 0.0
+        return titleGenres.maxOfOrNull { (genres[it] ?: 0.0) / top }?.coerceIn(0.0, 1.0) ?: 0.0
+    }
+
     fun topKeywords(frequency: Map<String, Int>, count: Int): List<String> = keywords.entries.filter { it.value > 0 }
         .sortedWith(compareByDescending<Map.Entry<String, Double>> { it.value * rarity(it.key, frequency) }.thenBy { it.key })
         .take(count).map { it.key }
@@ -196,6 +211,44 @@ fun scoutAgeLevel(certification: String?, tv: Boolean): Int? = if (tv) when (cer
     "PG-13" -> 2
     "R", "NC-17" -> 3
     else -> null
+}
+
+/**
+ * Each country's own ratings on the same four levels, for the countries whose TMDB ratings were checked to fit them.
+ * Ratings with an age of 15 or more count as adult, as the US R does.
+ */
+private val LOCAL_AGE_LEVELS: Map<String, Map<String, Int>> = mapOf(
+    "AU" to mapOf("P" to 0, "C" to 0, "G" to 0, "PG" to 1, "M" to 2, "MA15+" to 3, "AV15+" to 3, "R18+" to 3, "X18+" to 3),
+    "NZ" to mapOf("G" to 0, "PG" to 1, "M" to 2, "R13" to 2, "RP13" to 2, "R15" to 3, "R16" to 3, "RP16" to 3, "R18" to 3, "RP18" to 3),
+    "GB" to mapOf("U" to 0, "PG" to 1, "12A" to 2, "12" to 2, "15" to 3, "18" to 3, "R18" to 3),
+    "IE" to mapOf("G" to 0, "PG" to 1, "12A" to 2, "12" to 2, "15A" to 3, "15" to 3, "16" to 3, "18" to 3),
+    "CA" to mapOf("G" to 0, "PG" to 1, "14A" to 2, "14+" to 2, "18A" to 3, "18+" to 3, "R" to 3, "C" to 0, "C8" to 1),
+    "DE" to mapOf("0" to 0, "6" to 1, "12" to 2, "16" to 3, "18" to 3),
+    "AT" to mapOf("0" to 0, "6" to 1, "10" to 1, "12" to 2, "14" to 2, "16" to 3, "18" to 3),
+    "NL" to mapOf("AL" to 0, "6" to 1, "9" to 1, "12" to 2, "14" to 2, "16" to 3, "18" to 3),
+    "FR" to mapOf("U" to 0, "TP" to 0, "10" to 1, "12" to 2, "16" to 3, "18" to 3),
+    "ES" to mapOf("A" to 0, "APTA" to 0, "TP" to 0, "7" to 1, "10" to 1, "12" to 2, "13" to 2, "16" to 3, "18" to 3),
+    "IT" to mapOf("T" to 0, "6+" to 1, "14+" to 2, "VM14" to 2, "18+" to 3, "VM18" to 3),
+    "BR" to mapOf("L" to 0, "10" to 1, "12" to 2, "14" to 2, "16" to 3, "18" to 3),
+    "SE" to mapOf("Btl" to 0, "7" to 1, "11" to 2, "15" to 3),
+    "DK" to mapOf("A" to 0, "7" to 1, "11" to 2, "15" to 3),
+    "NO" to mapOf("A" to 0, "6" to 1, "9" to 1, "12" to 2, "15" to 3, "18" to 3),
+    "FI" to mapOf("S" to 0, "K-7" to 1, "K-12" to 2, "K-16" to 3, "K-18" to 3),
+    "KR" to mapOf("ALL" to 0, "All" to 0, "12" to 2, "15" to 3, "18" to 3, "19" to 3),
+    "JP" to mapOf("G" to 0, "PG12" to 1, "R15+" to 3, "R18+" to 3),
+    "IN" to mapOf("U" to 0, "UA" to 1, "UA 7+" to 1, "UA 13+" to 2, "UA 16+" to 3, "A" to 3),
+    "MX" to mapOf("AA" to 0, "A" to 0, "B" to 2, "B-15" to 3, "C" to 3, "D" to 3)
+)
+
+/** A rating of the viewer's own country on Scout's levels, or null where that country or rating is not known. */
+fun scoutLocalAgeLevel(country: String, certification: String?): Int? =
+    certification?.trim()?.takeIf { it.isNotEmpty() }?.let { LOCAL_AGE_LEVELS[country.uppercase()]?.get(it) }
+
+/** The viewer's own country's rating where it is known, otherwise the US one. */
+fun scoutAgeLevelIn(country: String, tv: Boolean, ratingIn: (String) -> List<String>): Int? {
+    val code = country.uppercase()
+    if (code != "US") ratingIn(code).firstNotNullOfOrNull { scoutLocalAgeLevel(code, it) }?.let { return it }
+    return ratingIn("US").firstNotNullOfOrNull { scoutAgeLevel(it, tv) }
 }
 
 /** The lowest level this profile really watches. Below it a pick is pushed down, never removed. */
@@ -242,6 +295,7 @@ fun scoutTasteVector(items: List<Pair<ScoutTasteTitle, Double>>, ratedLove: Set<
     val loved = HashSet<Int>()
     val languages = HashMap<String, Double>()
     val countries = HashMap<String, Double>()
+    val genres = HashMap<Int, Double>()
     val notForMe = HashMap<String, Double>()
     val notForMeCount = HashMap<String, Int>()
     val logs = ArrayList<Double>()
@@ -249,7 +303,7 @@ fun scoutTasteVector(items: List<Pair<ScoutTasteTitle, Double>>, ratedLove: Set<
     items.forEach { (title, weight) ->
         if (weight > 0) {
             total += weight
-            title.usefulKeywords().forEach { keywords.merge(it.name, weight, Double::plus); ids[it.name] = it.id }
+            title.usefulKeywords().forEach { keywords.merge(it.name, weight, Double::plus); if (it.id > 0) ids[it.name] = it.id }
             title.allCrew().distinctBy { it.id }.forEach {
                 people.merge(it.id, weight, Double::plus)
                 names[it.id] = it.name
@@ -257,6 +311,7 @@ fun scoutTasteVector(items: List<Pair<ScoutTasteTitle, Double>>, ratedLove: Set<
             }
             title.language?.let { languages.merge(it, weight, Double::plus) }
             title.countries.forEach { countries.merge(it, weight, Double::plus) }
+            title.genres.distinct().forEach { genres.merge(it, weight, Double::plus) }
             title.votes?.let { logs += log10(it + 10.0) }
         } else if (weight < 0) {
             title.usefulKeywords().forEach { keywords.merge(it.name, weight * 0.5, Double::plus) }
@@ -272,7 +327,7 @@ fun scoutTasteVector(items: List<Pair<ScoutTasteTitle, Double>>, ratedLove: Set<
     val avoided = notForMeCount.filter { (language, count) ->
         count >= AVOID_LANGUAGE_MIN_TITLES && (languages[language] ?: 0.0) < notForMe.getValue(language)
     }.keys
-    return ScoutTasteVector(keywords, ids, people, names, loved, languages, countries, total.coerceAtLeast(1.0), mean, sd, scoutAgeFloor(ages), avoided)
+    return ScoutTasteVector(keywords, ids, people, names, loved, languages, countries, total.coerceAtLeast(1.0), mean, sd, scoutAgeFloor(ages), avoided, genres)
 }
 
 /** A title Trakt suggested, once its TMDB facts are known. No poster, no pick. */
@@ -316,18 +371,21 @@ fun scoutScore(pick: ScoutPick, rank: Double, facts: ScoutTasteTitle?, taste: Sc
     var score = WEIGHT_RANK * sqrt(rank) + WEIGHT_RATING * (pick.rating ?: 0f) / 10.0
     if (facts != null) {
         val own = facts.usefulKeywords().map { it.name }
-        if (own.isNotEmpty()) {
+        val matched = if (own.isEmpty()) 0.0 else {
             val dot = own.filter { it in taste.keywords }.sumOf { taste.keywords.getValue(it) * rarity(it, frequency).pow(2) }
             val size = sqrt(own.sumOf { rarity(it, frequency).pow(2) }).coerceAtLeast(1.0)
-            score += WEIGHT_KEYWORDS * max(MAX_DOT_PENALTY, dot / (keywordNorm * size))
+            max(MAX_DOT_PENALTY, dot / (keywordNorm * size))
         }
+        score += WEIGHT_KEYWORDS * (if (matched < 0.0) matched else max(matched, scoutSparseKeywordFit(facts, own.size, taste)))
         val crew = facts.allCrew().distinctBy { it.id }
         if (crew.isNotEmpty() && taste.people.isNotEmpty()) {
             val top = taste.people.values.max().coerceAtLeast(1e-6)
             score += WEIGHT_PEOPLE * min(1.0, crew.sumOf { max(0.0, taste.people[it.id] ?: 0.0) } / top)
         }
-        facts.language?.let { score += WEIGHT_LANGUAGE * (taste.languages[it] ?: 0.0) / taste.total }
-        score += WEIGHT_COUNTRY * (facts.countries.maxOfOrNull { taste.countries[it] ?: 0.0 } ?: 0.0) / taste.total
+        val local = taste.localShare
+        facts.language?.let { score += (WEIGHT_LANGUAGE + WEIGHT_LANGUAGE_LOCAL * local) * (taste.languages[it] ?: 0.0) / taste.total }
+        score += (WEIGHT_COUNTRY + WEIGHT_COUNTRY_LOCAL * local) *
+            (facts.countries.maxOfOrNull { taste.countries[it] ?: 0.0 } ?: 0.0) / taste.total
         val level = facts.ageLevel
         val floor = taste.ageFloor
         if (level != null && floor != null && level < floor) score -= WEIGHT_AGE * (floor - level)
@@ -338,6 +396,20 @@ fun scoutScore(pick: ScoutPick, rank: Double, facts: ScoutTasteTitle?, taste: Sc
     return score - WEIGHT_APPETITE * z * z
 }
 
+/**
+ * TMDB keywords are tagged mostly for English-language titles. A title in another language with only a few of them is
+ * judged on genre and on how much of the profile is in its language instead, so it is not pushed down for missing tags.
+ */
+/** TMDB's language code as a Locale: TMDB uses "cn" for Cantonese, which is not an ISO code. */
+fun scoutLanguageLocale(code: String): java.util.Locale = java.util.Locale(if (code == "cn") "yue" else code)
+
+internal fun scoutSparseKeywordFit(facts: ScoutTasteTitle, keywordCount: Int, taste: ScoutTasteVector): Double {
+    val language = facts.language ?: return 0.0
+    if (language == "en" || keywordCount >= FEW_KEYWORDS) return 0.0
+    val languageShare = ((taste.languages[language] ?: 0.0) / taste.total).coerceIn(0.0, 1.0)
+    return SPARSE_SHARE * taste.genreFit(facts.genres) * languageShare
+}
+
 fun scoutKeywordNorm(taste: ScoutTasteVector, frequency: Map<String, Int>): Double =
     sqrt(taste.keywords.entries.filter { it.value > 0 }.sumOf { (it.value * rarity(it.key, frequency)).pow(2) }).coerceAtLeast(1.0)
 
@@ -345,7 +417,8 @@ fun scoutReRank(
     tally: Map<String, Pair<ScoutPick, Double>>,
     facts: Map<String, ScoutTasteTitle>,
     taste: ScoutTasteVector,
-    lookups: Int
+    lookups: Int,
+    awarded: Set<String> = emptySet()
 ): List<ScoutPick> {
     val ranked = tally.values.sortedByDescending { it.second + 0.3 * (it.first.rating ?: 0f) / 10.0 }
     val head = ranked.take(lookups)
@@ -354,7 +427,7 @@ fun scoutReRank(
     val norm = scoutKeywordNorm(taste, frequency)
     val top = head.maxOfOrNull { it.second }?.coerceAtLeast(1e-6) ?: 1.0
     val scored = head.map { (pick, score) ->
-        pick to scoutScore(pick, score / top, facts[pick.key], taste, frequency, norm)
+        pick to scoutScore(pick, score / top, facts[pick.key], taste, frequency, norm) + (if (pick.key in awarded) AWARD_BONUS else 0.0)
     }.sortedByDescending { it.second }.map { it.first }
     return scored + ranked.drop(lookups).map { it.first }
 }

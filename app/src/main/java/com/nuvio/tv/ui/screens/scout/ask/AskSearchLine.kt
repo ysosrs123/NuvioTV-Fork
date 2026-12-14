@@ -36,6 +36,13 @@ import com.nuvio.tv.core.scout.ask.AskKeyVault
 import com.nuvio.tv.core.scout.ask.ScoutAskFeature
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
+import com.nuvio.tv.ui.v2.components.ArcLook
+import com.nuvio.tv.ui.v2.components.ObsidianGlass
+import com.nuvio.tv.ui.v2.components.arcControlFocusContent
+import com.nuvio.tv.ui.v2.components.arcControlFocusFill
+import com.nuvio.tv.ui.v2.components.arcLook
+import com.nuvio.tv.ui.v2.components.arcSurfaceColor
+import com.nuvio.tv.ui.v2.components.arcTileBorder
 import com.nuvio.tv.ui.v2.components.nuvioV2Focus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -75,23 +82,28 @@ fun AskSearchLine(query: String, onClick: () -> Unit, modifier: Modifier = Modif
     val v2 = LocalV2Appearance.current != null
     val shape = RoundedCornerShape(if (v2) NuvioTheme.radii.md else 999.dp)
     val secondary = NuvioTheme.colors.Secondary
+    val look = arcLook()
+    val pill = look == ArcLook.PURE_BLACK
+    val cutRing = !v2 && look == ArcLook.OBSIDIAN
     Card(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = NuvioTheme.spacing.xxxl)
             .onFocusChanged { focused = it.isFocused }
-            .then(if (v2) Modifier.nuvioV2Focus(focused, shape) else Modifier),
+            .then(if (v2 && !pill) Modifier.nuvioV2Focus(focused, shape) else Modifier)
+            .then(with(ObsidianGlass) { Modifier.originalCutRing(shape, { focused }, cutRing) }),
         shape = CardDefaults.shape(shape),
         scale = CardDefaults.scale(focusedScale = 1f),
         colors = CardDefaults.colors(
-            containerColor = NuvioTheme.colors.BackgroundCard,
-            focusedContainerColor = if (v2) secondary.copy(alpha = .24f) else secondary,
+            containerColor = arcSurfaceColor(NuvioTheme.colors.BackgroundCard),
+            focusedContainerColor = arcControlFocusFill(if (v2) secondary.copy(alpha = .24f) else secondary),
             contentColor = NuvioTheme.colors.TextPrimary,
-            focusedContentColor = if (v2) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.OnSecondary
+            focusedContentColor = arcControlFocusContent(if (v2) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.OnSecondary)
         ),
         border = CardDefaults.border(
-            focusedBorder = if (v2) Border.None else Border(NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs), shape = shape)
+            border = arcTileBorder(shape),
+            focusedBorder = if (v2 || pill || cutRing) Border.None else Border(NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs), shape = shape)
         )
     ) {
         Row(

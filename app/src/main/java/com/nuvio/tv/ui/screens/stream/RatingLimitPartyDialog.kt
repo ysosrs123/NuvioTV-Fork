@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.stream
 
+import com.nuvio.tv.ui.v2.components.ArcOwnButton
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -42,13 +43,11 @@ internal fun RatingLimitNotice(heading: String, text: String, onDismiss: () -> U
         subtitle = text,
         suppressFirstKeyUp = false
     ) {
-        Button(
+        ArcOwnButton(
             onClick = onDismiss,
             modifier = Modifier.fillMaxWidth().focusRequester(closeFocus),
-            colors = ButtonDefaults.colors(
-                containerColor = NuvioTheme.colors.BackgroundCard,
-                contentColor = NuvioTheme.colors.TextPrimary
-            )
+            rest = NuvioTheme.colors.BackgroundCard,
+            ink = NuvioTheme.colors.TextPrimary
         ) {
             Text(stringResource(R.string.action_close))
         }

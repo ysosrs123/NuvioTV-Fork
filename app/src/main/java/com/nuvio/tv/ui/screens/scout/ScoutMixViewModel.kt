@@ -106,8 +106,6 @@ class ScoutMixViewModel @Inject constructor(
     /** The mix as this profile may see it: shows above its rating limit are left out, also from mixes saved before. */
     val mix: StateFlow<ScoutMix?> = store.observeAny(profileId).map { mixes -> mixes.firstOrNull { it.id == mixId }?.let { ready.fittingLimit(it) } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
-    val posterWidthDp = layoutPreferences.posterCardWidthDp.stateIn(viewModelScope, SharingStarted.Eagerly, 126)
-    val posterCornerDp = layoutPreferences.posterCardCornerRadiusDp.stateIn(viewModelScope, SharingStarted.Eagerly, 12)
 
     private val _state = MutableStateFlow(ScoutMixUiState())
     val state: StateFlow<ScoutMixUiState> = _state.asStateFlow()

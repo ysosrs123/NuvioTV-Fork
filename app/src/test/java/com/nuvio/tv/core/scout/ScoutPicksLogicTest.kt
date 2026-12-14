@@ -47,7 +47,7 @@ class ScoutPicksLogicTest {
         votes = votes,
         fetchedAt = now,
         ageKnown = true,
-        factsVersion = 2
+        factsVersion = SCOUT_FACTS_VERSION
     )
 
     @Test
@@ -78,6 +78,31 @@ class ScoutPicksLogicTest {
         assertEquals(0, scoutAgeLevel("TV-Y7", true))
         assertNull(scoutAgeLevel("NR", false))
         assertNull(scoutAgeLevel(null, true))
+    }
+
+    @Test
+    fun `the viewer's own country's rating comes first, the us one fills in`() {
+        val ratings = mapOf("AU" to listOf("MA15+"), "US" to listOf("PG-13"), "KR" to listOf("15"), "GB" to listOf("", "12A"))
+        val of = { code: String -> ratings[code].orEmpty() }
+        assertEquals(3, scoutAgeLevelIn("AU", false, of))
+        assertEquals(2, scoutAgeLevelIn("US", false, of))
+        assertEquals(3, scoutAgeLevelIn("kr", true, of))
+        assertEquals(2, scoutAgeLevelIn("GB", false, of))
+        assertEquals(2, scoutAgeLevelIn("PL", false, of))
+        assertEquals(2, scoutAgeLevelIn("JP", false, of))
+        assertNull(scoutAgeLevelIn("JP", false) { emptyList() })
+    }
+
+    @Test
+    fun `local ratings map onto the four levels and unknown ones stay unknown`() {
+        assertEquals(0, scoutLocalAgeLevel("AU", "G"))
+        assertEquals(2, scoutLocalAgeLevel("AU", "M"))
+        assertEquals(1, scoutLocalAgeLevel("DE", "6"))
+        assertEquals(3, scoutLocalAgeLevel("GB", "15"))
+        assertEquals(2, scoutLocalAgeLevel("IN", "UA 13+"))
+        assertNull(scoutLocalAgeLevel("AU", "NR"))
+        assertNull(scoutLocalAgeLevel("PL", "12"))
+        assertNull(scoutLocalAgeLevel("AU", null))
     }
 
     @Test
@@ -301,6 +326,57 @@ class ScoutPicksLogicTest {
         val ranked = scoutReRank(tally, all, taste, 100)
         assertEquals(2, ranked.first().tmdbId)
         assertEquals(2, ranked.size)
+    }
+
+    @Test
+    fun `a mostly korean profile lifts a korean title with no keywords over an english one with a few shared`() {
+        val own = (1..4).map { facts("k$it", listOf("revenge", "chaebol"), language = "ko") to 3.0 } +
+            listOf(facts("e1", listOf("revenge"), language = "en") to 1.0)
+        val taste = scoutTasteVector(own)
+        val tally = mapOf("movie:1" to (pick(1) to 5.0), "movie:2" to (pick(2) to 5.0))
+        val all = mapOf(
+            "movie:1" to facts("movie:1", listOf("revenge", "office", "lawyer", "court", "boss"), language = "en"),
+            "movie:2" to facts("movie:2", emptyList(), language = "ko")
+        )
+        assertEquals(listOf(2, 1), scoutReRank(tally, all, taste, 100).map { it.tmdbId })
+    }
+
+    @Test
+    fun `popular in takes the profile's main language, else the app's, never english or a left-out one`() {
+        val korean = scoutTasteVector((1..3).map { facts("k$it", language = "ko") to 3.0 } + listOf(facts("e", language = "en") to 3.0))
+        assertEquals("ko", scoutPopularLanguage(korean, "en-US", emptySet()))
+        assertNull(scoutPopularLanguage(korean, "en-US", setOf("ko")))
+        val english = scoutTasteVector((1..4).map { facts("e$it") to 3.0 } + listOf(facts("k", language = "ko") to 0.5))
+        assertNull(scoutPopularLanguage(english, "en-AU", emptySet()))
+        assertEquals("de", scoutPopularLanguage(english, "de-DE", emptySet()))
+    }
+
+    @Test
+    fun `the popular row keeps popularity order, leaves out what is blocked and hides when short`() {
+        val titles = (1..12).map { pick(it) }
+        val blocked = ScoutExclusions(tmdbKeys = setOf("movie:2"))
+        val row = scoutPopularRow(titles + pick(1), blocked) { it.tmdbId != 3 }
+        assertEquals(listOf(1, 4, 5, 6, 7, 8, 9, 10, 11, 12), row.map { it.tmdbId })
+        assertTrue(scoutPopularRow(titles.take(8), blocked) { true }.isEmpty())
+    }
+
+    @Test
+    fun `an english profile has no local share and gets no fallback for sparse titles`() {
+        val taste = scoutTasteVector((1..4).map { facts("e$it", listOf("space")) to 3.0 })
+        assertEquals(0.0, taste.localShare, 1e-9)
+        assertEquals(0.0, scoutSparseKeywordFit(facts("x", emptyList(), language = "en"), 0, taste), 1e-9)
+        assertEquals(0.0, scoutSparseKeywordFit(facts("y", emptyList(), language = "ko"), 0, taste), 1e-9)
+    }
+
+    @Test
+    fun `the sparse fallback needs few keywords, the profile's language and its genres`() {
+        val taste = scoutTasteVector((1..4).map { facts("k$it", listOf("revenge"), language = "ko", genres = listOf(18)) to 3.0 })
+        assertEquals(1.0, taste.localShare, 1e-9)
+        val sparse = facts("a", listOf("one"), language = "ko", genres = listOf(18))
+        assertTrue(scoutSparseKeywordFit(sparse, 1, taste) > 0.4)
+        assertEquals(0.0, scoutSparseKeywordFit(sparse, 5, taste), 1e-9)
+        assertEquals(0.0, scoutSparseKeywordFit(sparse.copy(genres = listOf(35)), 1, taste), 1e-9)
+        assertEquals(0.0, scoutSparseKeywordFit(sparse.copy(language = "ja"), 1, taste), 1e-9)
     }
 
     @Test

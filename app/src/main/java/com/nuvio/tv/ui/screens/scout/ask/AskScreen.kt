@@ -133,7 +133,13 @@ import com.nuvio.tv.ui.screens.scout.ScoutChip
 import com.nuvio.tv.ui.screens.scout.scoutReadingStyle
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
+import com.nuvio.tv.ui.v2.components.ArcLook
 import com.nuvio.tv.ui.v2.components.GlassRole
+import com.nuvio.tv.ui.v2.components.SurfaceKind
+import com.nuvio.tv.ui.v2.components.arcControlFocusContent
+import com.nuvio.tv.ui.v2.components.arcControlFocusFill
+import com.nuvio.tv.ui.v2.components.arcLook
+import com.nuvio.tv.ui.v2.components.arcSurface
 import com.nuvio.tv.ui.v2.components.nuvioGlass
 import com.nuvio.tv.ui.v2.components.nuvioV2Focus
 import kotlinx.coroutines.Job
@@ -191,7 +197,7 @@ private fun pagePadding(): PaddingValues = PaddingValues(
 @Composable
 internal fun Modifier.askGlass(shape: Shape): Modifier =
     if (LocalV2Appearance.current != null) nuvioGlass(GlassRole.CONTROL, focused = false, shape = shape)
-    else background(NuvioTheme.colors.BackgroundCard.copy(alpha = .88f), shape)
+    else arcSurface(SurfaceKind.PANEL, shape, NuvioTheme.colors.BackgroundCard.copy(alpha = .88f))
 
 @Composable
 internal fun Panel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
@@ -690,29 +696,25 @@ internal fun QuestionField(value: String, onValueChange: (String) -> Unit, onSub
 }
 
 internal fun AskProvider.initial(): String? = when (this) {
+    AskProvider.OPENROUTER -> "OR"
     AskProvider.GEMINI -> "G"
     AskProvider.CHATGPT -> "O"
     AskProvider.CLAUDE -> "C"
-    AskProvider.GROQ, AskProvider.OTHER -> null
+    AskProvider.GROQ -> null
 }
 
-internal fun AskProvider.tileColor(): Color? = when (this) {
+internal fun AskProvider.tileColor(): Color = when (this) {
+    AskProvider.OPENROUTER -> Color(0xFFC8553D)
     AskProvider.GEMINI -> Color(0xFF4A5BD0)
     AskProvider.GROQ -> Color(0xFF0E8A8A)
     AskProvider.CHATGPT -> Color(0xFF2F7D4F)
     AskProvider.CLAUDE -> Color(0xFF8A5CD6)
-    AskProvider.OTHER -> null
 }
 
 @Composable
 internal fun ProviderMark(provider: AskProvider, size: Dp) {
-    val tile = provider.tileColor()
-    if (tile == null) {
-        Icon(painterResource(R.drawable.ic_ai_other), null, Modifier.size(size))
-        return
-    }
     Box(
-        Modifier.size(size).background(tile, RoundedCornerShape(NuvioTheme.radii.sm)),
+        Modifier.size(size).background(provider.tileColor(), RoundedCornerShape(NuvioTheme.radii.sm)),
         contentAlignment = Alignment.Center
     ) {
         val letter = provider.initial()
@@ -721,7 +723,7 @@ internal fun ProviderMark(provider: AskProvider, size: Dp) {
         } else {
             Text(
                 letter,
-                style = MaterialTheme.typography.labelLarge.copy(fontSize = (size.value * 0.48f).sp),
+                style = MaterialTheme.typography.labelLarge.copy(fontSize = (size.value * (if (letter.length > 1) 0.38f else 0.48f)).sp),
                 color = Color.White,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1
@@ -753,11 +755,15 @@ private fun ChooseAiContent(state: AskUiState, viewModel: AskViewModel) {
         horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xl)
     ) {
         Column(Modifier.weight(1.25f)) {
-            Eyebrow(stringResource(R.string.scout_question_search_line))
+            Eyebrow(stringResource(if (viewModel.keysOnly) R.string.ai_subs_keys_title else R.string.scout_question_search_line))
             Spacer(Modifier.height(NuvioTheme.spacing.xs))
             Text(stringResource(R.string.scout_ai_title), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, color = NuvioTheme.colors.TextPrimary)
             Spacer(Modifier.height(NuvioTheme.spacing.xs))
-            Text(stringResource(R.string.scout_ai_stored_lead), style = MaterialTheme.typography.bodyMedium, color = NuvioTheme.colors.TextSecondary)
+            Text(
+                stringResource(if (viewModel.keysOnly) R.string.ai_subs_keys_sub else R.string.scout_ai_stored_lead),
+                style = MaterialTheme.typography.bodyMedium,
+                color = NuvioTheme.colors.TextSecondary
+            )
             Spacer(Modifier.height(NuvioTheme.spacing.lg))
             Column(verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xxs)) {
                 AskProvider.entries.forEach { provider ->
@@ -778,10 +784,15 @@ private fun ChooseAiContent(state: AskUiState, viewModel: AskViewModel) {
             }
         }
         val shape = RoundedCornerShape(NuvioTheme.radii.xl)
+        val oneKeyInUse = hasKey && state.selected == AskProvider.OPENROUTER
         Column(
             modifier = Modifier.weight(1f).askGlass(shape).padding(NuvioTheme.spacing.xl),
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
         ) {
+            if (oneKeyInUse) {
+                OneKeyPanel(state, viewModel, Modifier.focusRequester(test).focusProperties { start = requester(state.selected) })
+                return@Column
+            }
             state.phoneQr?.let {
                 Image(
                     bitmap = it.asImageBitmap(),
@@ -790,7 +801,7 @@ private fun ChooseAiContent(state: AskUiState, viewModel: AskViewModel) {
                 )
             }
             Text(
-                stringResource(R.string.scout_ai_add_title, if (state.selected == AskProvider.OTHER) stringResource(R.string.scout_ai_other) else state.selected.displayName()),
+                stringResource(R.string.scout_ai_add_title, state.selected.displayName()),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = NuvioTheme.colors.TextPrimary
@@ -799,6 +810,9 @@ private fun ChooseAiContent(state: AskUiState, viewModel: AskViewModel) {
                 listOf(R.string.scout_ai_step_1, R.string.scout_ai_step_2, R.string.scout_ai_step_3).forEachIndexed { index, step ->
                     Text("${index + 1}. ${stringResource(step)}", style = MaterialTheme.typography.bodyMedium, color = NuvioTheme.colors.TextSecondary)
                 }
+            }
+            if (state.selected == AskProvider.OPENROUTER) {
+                Text(stringResource(R.string.scout_ai_openrouter_add_note), style = MaterialTheme.typography.bodyMedium, color = NuvioTheme.colors.TextSecondary)
             }
             state.phoneError?.let { Text(it, style = scoutReadingStyle(), color = NuvioTheme.colors.Error) }
             state.testMessage?.let { message ->
@@ -822,6 +836,67 @@ private fun ChooseAiContent(state: AskUiState, viewModel: AskViewModel) {
     }
 }
 
+/** An OpenRouter key in use: what it runs, and that Arc chooses the AI for each job. */
+@Composable
+private fun OneKeyPanel(state: AskUiState, viewModel: AskViewModel, testModifier: Modifier) {
+    state.testMessage?.let { message ->
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)) {
+            if (state.testGood) Icon(Icons.Filled.Check, null, Modifier.size(18.dp), tint = NuvioTheme.colors.Success)
+            Text(message, style = MaterialTheme.typography.bodySmall, color = if (state.testGood) NuvioTheme.colors.Success else NuvioTheme.colors.Error)
+        }
+    }
+    val jobs = oneKeyJobs(state.keys.configs.keys, state.keys.active)
+    Text(
+        stringResource(if (jobs.everything) R.string.scout_ai_openrouter_runs_title else R.string.scout_ai_openrouter_runs_some),
+        style = MaterialTheme.typography.titleLarge,
+        fontWeight = FontWeight.SemiBold,
+        color = NuvioTheme.colors.TextPrimary
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)) {
+        buildList {
+            if (jobs.subtitles) add(R.string.scout_ai_openrouter_job_subtitles to R.string.scout_ai_openrouter_job_subtitles_sub)
+            if (jobs.scout) add(R.string.scout_ai_openrouter_job_scout to R.string.scout_ai_openrouter_job_scout_sub)
+        }.forEach { (job, sub) ->
+            Column {
+                Text(stringResource(job), style = MaterialTheme.typography.bodyLarge, color = NuvioTheme.colors.TextPrimary)
+                Text(stringResource(sub), style = MaterialTheme.typography.bodySmall, color = NuvioTheme.colors.TextSecondary)
+            }
+        }
+        if (!jobs.subtitles && !jobs.scout) {
+            Text(stringResource(R.string.scout_ai_openrouter_runs_none), style = MaterialTheme.typography.bodyMedium, color = NuvioTheme.colors.TextSecondary)
+        }
+    }
+    Text(stringResource(R.string.scout_ai_openrouter_choice), style = MaterialTheme.typography.bodyMedium, color = NuvioTheme.colors.TextSecondary)
+    state.phoneQr?.let {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
+            Image(
+                bitmap = it.asImageBitmap(),
+                contentDescription = stringResource(R.string.cd_qr_code),
+                modifier = Modifier.size(96.dp).clip(RoundedCornerShape(NuvioTheme.radii.sm))
+            )
+            Text(stringResource(R.string.scout_ai_openrouter_replace), style = MaterialTheme.typography.bodySmall, color = NuvioTheme.colors.TextSecondary)
+        }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)) {
+        AskButton(
+            stringResource(if (state.testing) R.string.scout_ai_testing else R.string.scout_ai_test),
+            viewModel::testSelected,
+            testModifier,
+            enabled = !state.testing
+        )
+        AskButton(stringResource(R.string.scout_ai_remove), viewModel::removeSelectedKey)
+    }
+}
+
+internal data class OneKeyJobs(val subtitles: Boolean, val scout: Boolean, val everything: Boolean)
+
+internal fun oneKeyJobs(keys: Set<AskProvider>, active: AskProvider?): OneKeyJobs {
+    val scout = active == AskProvider.OPENROUTER
+    val subtitles = !(AskProvider.CHATGPT in keys && AskProvider.GEMINI in keys)
+    val everything = scout && keys.none { it == AskProvider.CHATGPT || it == AskProvider.GEMINI || it == AskProvider.CLAUDE }
+    return OneKeyJobs(subtitles, scout, everything)
+}
+
 @Composable
 private fun ProviderRow(
     provider: AskProvider,
@@ -833,32 +908,31 @@ private fun ProviderRow(
 ) {
     val shape = RoundedCornerShape(NuvioTheme.radii.lg)
     val secondary = NuvioTheme.colors.Secondary
-    val name = if (provider == AskProvider.OTHER) stringResource(R.string.scout_ai_other) else provider.displayName()
+    val name = provider.displayName()
     val sub = stringResource(
         when (provider) {
+            AskProvider.OPENROUTER -> R.string.scout_ai_openrouter_line
             AskProvider.GEMINI -> R.string.scout_ai_gemini_line
             AskProvider.GROQ -> R.string.scout_ai_groq_line
             AskProvider.CHATGPT -> R.string.scout_ai_chatgpt_line
             AskProvider.CLAUDE -> R.string.scout_ai_claude_line
-            AskProvider.OTHER -> R.string.scout_ai_other_sub
         }
     )
     val badge = stringResource(
         when {
             inUse -> R.string.scout_ai_in_use
             hasKey -> R.string.scout_ai_key_added
-            provider == AskProvider.OTHER -> R.string.scout_ai_advanced
             provider.freeTier -> R.string.scout_ai_free
             else -> R.string.scout_ai_paid
         }
     )
-    val focusFill = secondary.copy(alpha = .22f)
+    var focused by remember { mutableStateOf(false) }
     AskCard(
         onClick = onClick,
         onFocused = onFocused,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused },
         shape = shape,
-        focusedFill = focusFill
+        focusedFill = arcControlFocusFill(secondary.copy(alpha = .22f))
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = NuvioTheme.spacing.md, vertical = NuvioTheme.spacing.sm),
@@ -867,19 +941,30 @@ private fun ProviderRow(
         ) {
             ProviderMark(provider, 36.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xxs)) {
-                Text(name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                Text(sub, style = MaterialTheme.typography.bodySmall, color = NuvioTheme.colors.TextSecondary)
+                Text(
+                    name,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (focused) arcControlFocusContent(NuvioTheme.colors.TextPrimary) else NuvioTheme.colors.TextPrimary
+                )
+                Text(sub, style = MaterialTheme.typography.bodySmall, color = if (focused) arcControlFocusContent(NuvioTheme.colors.TextSecondary) else NuvioTheme.colors.TextSecondary)
             }
             if (inUse) {
+                val onFocus = arcControlFocusContent(Color.Unspecified)
+                val badgeText = when {
+                    focused && onFocus != Color.Unspecified -> onFocus
+                    arcLook() == ArcLook.PURE_BLACK -> Color.White
+                    else -> null
+                }
                 Text(
                     badge,
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = NuvioTheme.colors.OnSecondary,
-                    modifier = Modifier.background(secondary, RoundedCornerShape(NuvioTheme.radii.xl)).padding(horizontal = NuvioTheme.spacing.sm, vertical = NuvioTheme.spacing.xxs)
+                    color = badgeText ?: NuvioTheme.colors.OnSecondary,
+                    modifier = Modifier.background(badgeText?.copy(alpha = .24f) ?: secondary, RoundedCornerShape(NuvioTheme.radii.xl)).padding(horizontal = NuvioTheme.spacing.sm, vertical = NuvioTheme.spacing.xxs)
                 )
             } else {
-                Text(badge, style = MaterialTheme.typography.bodySmall, color = NuvioTheme.colors.TextSecondary)
+                Text(badge, style = MaterialTheme.typography.bodySmall, color = if (focused) arcControlFocusContent(NuvioTheme.colors.TextSecondary) else NuvioTheme.colors.TextSecondary)
             }
         }
     }

@@ -79,7 +79,7 @@ class ScoutPicksAi @Inject constructor(
         if (!state.sortOn || !hasKey) return picks
         if (scoutSortDue(state, now)) {
             val candidates = picks.take(com.nuvio.tv.core.scout.ask.ASK_SORT_CANDIDATES).map {
-                AskCandidate(it.key, it.name, it.released?.take(4)?.toIntOrNull(), it.tv)
+                AskCandidate(it.key, it.name, it.released?.take(4)?.toIntOrNull(), it.tv, it.language)
             }
             val ranked = service.get().sortPicks(candidates)
             if (!ranked.isNullOrEmpty()) {

@@ -3,7 +3,9 @@ package com.nuvio.tv.core.scout.ask
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.add
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -41,9 +43,13 @@ internal object AskConnectors {
             AskFormat.GEMINI -> geminiRequest(config, prompt, model)
         }
 
-    /** Listing models costs nothing on any service and shows both that the key works and that the model exists. */
+    /**
+     * Listing models costs nothing on any service and shows both that the key works and that the model exists.
+     * OpenRouter lists its models without a key, so its key is checked on the key's own page instead.
+     */
     fun modelsRequest(config: AskConfig): AskHttpRequest =
-        AskHttpRequest("${config.effectiveBase}/models", authHeaders(config), null)
+        if (config.provider == AskProvider.OPENROUTER) AskHttpRequest("${config.effectiveBase}/key", authHeaders(config), null)
+        else AskHttpRequest("${config.effectiveBase}/models", authHeaders(config), null)
 
     private fun authHeaders(config: AskConfig): Map<String, String> = when (config.provider.format) {
         AskFormat.OPENAI -> mapOf("Authorization" to "Bearer ${config.key}")
@@ -59,11 +65,16 @@ internal object AskConnectors {
                 addJsonObject { put("role", "system"); put("content", prompt.system) }
                 addJsonObject { put("role", "user"); put("content", prompt.user) }
             }
-            if (provider == AskProvider.OTHER) put("max_tokens", ASK_MAX_OUTPUT_TOKENS)
-            else put("max_completion_tokens", ASK_MAX_OUTPUT_TOKENS)
-            provider.effort?.let { put("reasoning_effort", it) }
+            if (provider == AskProvider.OPENROUTER) {
+                put("max_tokens", ASK_MAX_OUTPUT_TOKENS)
+                if (OpenRouterModels.takesReasoning(model)) provider.effort?.let { effort -> putJsonObject("reasoning") { put("effort", effort) } }
+                putOpenRouterRouting(model)
+            } else {
+                put("max_completion_tokens", ASK_MAX_OUTPUT_TOKENS)
+                provider.effort?.let { put("reasoning_effort", it) }
+            }
             when (provider) {
-                AskProvider.CHATGPT -> putJsonObject("response_format") {
+                AskProvider.CHATGPT, AskProvider.OPENROUTER -> putJsonObject("response_format") {
                     put("type", "json_schema")
                     putJsonObject("json_schema") {
                         put("name", "titles")
@@ -145,8 +156,8 @@ internal object AskConnectors {
 
     fun parseKeyTest(config: AskConfig, response: AskHttpResponse): AskKeyTest {
         if (response.code !in 200..299) return AskKeyTest.Failed(failureFor(response))
+        if (config.provider == AskProvider.OPENROUTER) return AskKeyTest.Good
         val wanted = config.baseModel
-        if (wanted.isEmpty()) return AskKeyTest.Failed(AskFailure.MODEL_GONE)
         val listed = modelIds(response.body)
         val family = config.provider.family
         val present = wanted in listed || (family != null && listed.any(family::matches))
@@ -256,4 +267,18 @@ internal object AskConnectors {
         value.filterNot { it.isISOControl() }.trim().take(max)
 
     private fun JsonObject.string(name: String): String? = (this[name] as? JsonPrimitive)?.contentOrNull
+}
+
+/**
+ * Every OpenRouter request names the one provider its model was tested on, refuses providers that keep
+ * prompts, and refuses any provider that would drop a setting such as the JSON reply format.
+ */
+internal fun JsonObjectBuilder.putOpenRouterRouting(model: String) {
+    putJsonObject("provider") {
+        OpenRouterModels.providerFor(model)?.let { only -> putJsonArray("only") { add(only) } }
+        put("allow_fallbacks", false)
+        put("data_collection", "deny")
+        put("require_parameters", true)
+    }
+    putJsonObject("usage") { put("include", true) }
 }

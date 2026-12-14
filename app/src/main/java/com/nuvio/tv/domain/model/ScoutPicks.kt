@@ -57,7 +57,9 @@ data class ScoutPool(
     val tasteRows: List<ScoutTasteRow> = emptyList(),
     val newForYou: List<ScoutPick> = emptyList(),
     val trendingForYou: List<ScoutPick> = emptyList(),
-    val version: Int = 0
+    val version: Int = 0,
+    val popularLanguage: String? = null,
+    val popularInLanguage: List<ScoutPick> = emptyList()
 )
 
 @JsonClass(generateAdapter = true)

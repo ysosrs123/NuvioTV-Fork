@@ -149,6 +149,8 @@ import com.nuvio.tv.ui.v2.components.GlassRole
 import com.nuvio.tv.ui.v2.components.NuvioActionPill
 import com.nuvio.tv.ui.v2.components.NuvioAvatar
 import com.nuvio.tv.ui.v2.components.nuvioGlass
+import com.nuvio.tv.ui.v2.components.SurfaceKind
+import com.nuvio.tv.ui.v2.components.arcSurface
 import com.nuvio.tv.ui.v2.components.nuvioV2Focus
 import com.nuvio.tv.ui.v2.components.sidebarPageContent
 import java.util.Locale
@@ -200,11 +202,10 @@ private val FOCUS_ROOM = ScoutFocusRoom
 @ReadOnlyComposable
 internal fun scoutReadingStyle() = MaterialTheme.typography.bodySmall.let { it.copy(lineHeight = it.fontSize * 1.5f) }
 
-/** The page's boxes: glass in Nuvio V2, the card colour in Original. */
+/** The page's boxes in the look: glass or stone in Nuvio V2, the card colour in Original's Standard Look. */
 @Composable
 internal fun Modifier.scoutPanel(shape: Shape): Modifier =
-    if (LocalV2Appearance.current != null) nuvioGlass(GlassRole.PANEL, shape = shape, stoneCard = true)
-    else background(NuvioTheme.colors.BackgroundCard, shape)
+    arcSurface(SurfaceKind.PANEL, shape, NuvioTheme.colors.BackgroundCard)
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -1016,33 +1017,6 @@ internal fun ScoutQuestion(label: String, bounded: Boolean = true, chips: @Compo
             horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm),
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)
         ) { chips() }
-    }
-}
-
-@Composable
-internal fun ScoutFoot(note: String? = null, hasButtons: Boolean = true, buttons: @Composable RowScope.() -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        if (hasButtons) {
-            Row(
-                modifier = Modifier.weight(1f, fill = false).horizontalScroll(rememberScrollState()).padding(FOCUS_ROOM),
-                horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm),
-                content = buttons
-            )
-        }
-        if (note != null) {
-            Text(
-                text = note,
-                style = MaterialTheme.typography.labelMedium,
-                color = NuvioTheme.colors.TextTertiary,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f).padding(end = FOCUS_ROOM),
-                textAlign = TextAlign.End
-            )
-        }
     }
 }
 

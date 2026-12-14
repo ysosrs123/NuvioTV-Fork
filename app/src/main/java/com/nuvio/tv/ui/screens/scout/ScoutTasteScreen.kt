@@ -96,6 +96,8 @@ import com.nuvio.tv.ui.util.rememberRawSvgPainter
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
 import com.nuvio.tv.ui.v2.components.AvatarModel
 import com.nuvio.tv.ui.v2.components.NuvioAvatar
+import com.nuvio.tv.ui.v2.components.arcSurfaceColor
+import com.nuvio.tv.ui.v2.components.arcTileBorder
 import com.nuvio.tv.ui.v2.components.nuvioV2Focus
 import java.util.Locale
 
@@ -281,8 +283,9 @@ private fun ScoutPosterTile(title: ScoutShapingTitle, width: Dp, onClick: () -> 
             .nuvioV2Focus(focused, shape, stationary = true),
         shape = CardDefaults.shape(shape),
         scale = CardDefaults.scale(focusedScale = 1f),
-        colors = CardDefaults.colors(containerColor = NuvioTheme.colors.BackgroundCard, focusedContainerColor = NuvioTheme.colors.BackgroundCard),
+        colors = CardDefaults.colors(containerColor = arcSurfaceColor(NuvioTheme.colors.BackgroundCard), focusedContainerColor = arcSurfaceColor(NuvioTheme.colors.BackgroundCard)),
         border = CardDefaults.border(
+            border = if (title.poster == null) arcTileBorder(shape) else Border.None,
             focusedBorder = if (v2) Border.None else Border(NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs), shape = shape)
         )
     ) {

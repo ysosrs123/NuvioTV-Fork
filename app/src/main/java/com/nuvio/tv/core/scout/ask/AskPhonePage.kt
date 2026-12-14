@@ -10,6 +10,7 @@ import java.util.Locale
 
 private const val CHATGPT_HUNDRED_QUESTIONS = "US$0.05"
 private const val CLAUDE_HUNDRED_QUESTIONS = "US$1"
+private const val OPENROUTER_FILM = "US$0.01 to US$0.03"
 
 internal object AskPhonePage {
 
@@ -33,7 +34,7 @@ internal object AskPhonePage {
         val providers = AskProvider.entries.map { provider ->
             buildJsonObject {
                 put("id", provider.id)
-                put("name", providerName(context, provider))
+                put("name", providerName(provider))
                 put("steps", providerSteps(context, provider))
             }
         }
@@ -68,7 +69,6 @@ button{width:100%;margin-top:14px;padding:14px;border-radius:100px;border:0;back
 .note{font-size:13px;color:rgba(255,255,255,.5);margin-top:12px}
 .msg{font-size:14px;margin-top:12px;min-height:20px}
 .bad{color:#CF6679}.good{color:#a5d6a7}
-details{margin-top:14px}summary{font-size:14px;color:rgba(255,255,255,.75)}
 .hidden{display:none}
 .header{text-align:center;padding:16px 0 24px;border-bottom:1px solid rgba(255,255,255,.05);margin-bottom:24px}
 .header-logo{height:40px;width:auto}
@@ -88,13 +88,6 @@ details{margin-top:14px}summary{font-size:14px;color:rgba(255,255,255,.75)}
 <div class="steps" id="steps"></div>
 <label for="apikey">${s(R.string.scout_web_key_label)}</label>
 <input id="apikey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
-<details id="adv"><summary>${s(R.string.scout_web_advanced)}</summary>
-<label for="model">${s(R.string.scout_web_model)}</label>
-<input id="model" autocomplete="off" autocapitalize="off" spellcheck="false">
-<div id="addressBox"><label for="base">${s(R.string.scout_web_address)}</label>
-<input id="base" type="url" autocomplete="off" autocapitalize="off" spellcheck="false">
-<div class="note">${s(R.string.scout_web_address_hint)}</div></div>
-</details>
 <button id="save">${s(R.string.scout_web_save)}</button>
 <div class="msg" id="keyMsg"></div>
 <div class="note">${s(R.string.scout_web_key_note)}</div>
@@ -108,15 +101,14 @@ D.providers.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.
 if(D.startOnKey){${'$'}('root').insertBefore(${'$'}('key'),${'$'}('ask'))}
 let status=[];
 function show(){const id=${'$'}('provider').value;const p=D.providers.find(x=>x.id===id);${'$'}('steps').textContent=p.steps;
-const other=id==='other';${'$'}('adv').className=other?'':'hidden';${'$'}('adv').open=other;
-const st=status.find(x=>x.id===id);${'$'}('apikey').placeholder=st&&st.hasKey?T.keySaved:T.keyPlaceholder;${'$'}('model').value=st?st.model:''}
+const st=status.find(x=>x.id===id);${'$'}('apikey').placeholder=st&&st.hasKey?T.keySaved:T.keyPlaceholder}
 ${'$'}('provider').addEventListener('change',()=>{chosen=true;show()});
 function msg(id,text,cls){const e=${'$'}(id);e.textContent=text;e.className='msg '+(cls||'')}
 async function poll(){try{const r=await fetch('/api/state',{headers:H});if(!r.ok)throw 0;const s=await r.json();status=s.providers;
 ${'$'}('ask').className=s.active?'':'hidden';if(!chosen&&${'$'}('provider').value!==s.selected){${'$'}('provider').value=s.selected;show()}
 if(s.test)msg('keyMsg',s.test,s.testGood?'good':'bad')}catch(e){msg('keyMsg',T.lost,'bad')}}
 ${'$'}('save').addEventListener('click',async()=>{const key=${'$'}('apikey').value.trim();if(!key){msg('keyMsg',T.invalid,'bad');return}
-try{const r=await fetch('/api/key',{method:'POST',headers:H,body:JSON.stringify({provider:${'$'}('provider').value,key:key,model:${'$'}('model').value.trim(),baseUrl:${'$'}('base').value.trim()})});
+try{const r=await fetch('/api/key',{method:'POST',headers:H,body:JSON.stringify({provider:${'$'}('provider').value,key:key})});
 if(r.ok){${'$'}('apikey').value='';msg('keyMsg',T.testing)}else msg('keyMsg',T.invalid,'bad')}catch(e){msg('keyMsg',T.lost,'bad')}});
 ${'$'}('send').addEventListener('click',async()=>{const q=${'$'}('question').value.trim();if(!q)return;
 try{const r=await fetch('/api/question',{method:'POST',headers:H,body:JSON.stringify({question:q})});
@@ -127,20 +119,20 @@ poll().then(show);setInterval(poll,2000);
 """.trimIndent()
     }
 
-    private fun providerName(context: Context, provider: AskProvider): String = when (provider) {
+    private fun providerName(provider: AskProvider): String = when (provider) {
+        AskProvider.OPENROUTER -> "OpenRouter"
         AskProvider.GEMINI -> "Gemini"
         AskProvider.GROQ -> "Groq"
         AskProvider.CHATGPT -> "OpenAI"
         AskProvider.CLAUDE -> "Claude"
-        AskProvider.OTHER -> context.getString(R.string.scout_ai_other)
     }
 
     private fun providerSteps(context: Context, provider: AskProvider): String = when (provider) {
+        AskProvider.OPENROUTER -> context.getString(R.string.scout_web_steps_openrouter, OPENROUTER_FILM)
         AskProvider.GEMINI -> context.getString(R.string.scout_web_steps_gemini)
         AskProvider.GROQ -> context.getString(R.string.scout_web_steps_groq)
         AskProvider.CHATGPT -> context.getString(R.string.scout_web_steps_chatgpt, CHATGPT_HUNDRED_QUESTIONS)
         AskProvider.CLAUDE -> context.getString(R.string.scout_web_steps_claude, CLAUDE_HUNDRED_QUESTIONS)
-        AskProvider.OTHER -> context.getString(R.string.scout_web_steps_other)
     }
 
     private fun escapeHtml(value: String): String =

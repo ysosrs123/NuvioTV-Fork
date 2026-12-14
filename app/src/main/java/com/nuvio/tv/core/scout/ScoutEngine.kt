@@ -20,6 +20,7 @@ import com.nuvio.tv.domain.model.ScoutPick
 import com.nuvio.tv.domain.model.ScoutPool
 import com.nuvio.tv.domain.model.ScoutProfile
 import com.nuvio.tv.domain.model.ScoutSeed
+import com.nuvio.tv.domain.model.ScoutSettings
 import com.nuvio.tv.domain.model.scoutExclusionName
 import com.nuvio.tv.domain.model.scoutHistorySignature
 import com.nuvio.tv.domain.model.scoutNormalizedName
@@ -82,6 +83,11 @@ internal fun scoutLimitSignature(history: String, limitCode: String): String =
 internal fun scoutLimitChanged(pool: ScoutPool?, limitCode: String): Boolean =
     pool != null && pool.historySignature.substringAfterLast(LIMIT_MARK, "") != limitCode
 
+/** Background rebuilds are skipped while nothing on Home or in the menu shows Scout picks. */
+internal fun scoutPicksShown(settings: ScoutSettings): Boolean = with(settings) {
+    menuVisible || pickedRow || genreRows || becauseRow || gemsRow || tilesRow || mixesRow
+}
+
 /** Builds the picks on this box, about once a day, from what the profile watched and rated. */
 @Singleton
 class ScoutEngine @Inject constructor(
@@ -97,7 +103,9 @@ class ScoutEngine @Inject constructor(
     private val folderSupport: ScoutFolderSupport,
     private val picksBuilder: ScoutPicksBuilder,
     private val moodCheck: dagger.Lazy<ScoutMoodCheck>,
-    private val ratingLimits: dagger.Lazy<com.nuvio.tv.core.ratinglimit.RatingLimitGate>
+    private val ratingLimits: dagger.Lazy<com.nuvio.tv.core.ratinglimit.RatingLimitGate>,
+    private val aiTags: dagger.Lazy<ScoutAiTags>,
+    private val screensaver: dagger.Lazy<com.nuvio.tv.core.player.ScreensaverController>
 ) {
     private val adapter = Moshi.Builder().build().adapter(ScoutPool::class.java)
     private val recapList = ScoutAnimeRecapList(context, tmdbApi)
@@ -146,20 +154,28 @@ class ScoutEngine @Inject constructor(
                 launch {
                     store.profile.map { profile -> profile.ratings.values.sumOf { it.ratedAt } }.distinctUntilChanged().drop(1).collectLatest {
                         delay(RATING_SETTLE_MS)
-                        refreshIfDue()
+                        refreshInBackground()
                     }
                 }
                 runCatching { ratingLimits.get() }.getOrNull()?.let { gate ->
                     gate.limitFor(profileId)
-                    launch { gate.limits.map { it[profileId] }.distinctUntilChanged().drop(1).collectLatest { refreshIfDue() } }
+                    launch { gate.limits.map { it[profileId] }.distinctUntilChanged().drop(1).collectLatest { refreshInBackground() } }
                 }
                 while (true) {
-                    refreshIfDue()
+                    refreshInBackground()
+                    screensaver.get().playbackActive.first { !it }
                     moodCheck.get().runIfDue()
+                    screensaver.get().playbackActive.first { !it }
+                    aiTags.get().runIfDue()
                     delay(checkEveryMs)
                 }
             }
         }
+    }
+
+    private suspend fun refreshInBackground() {
+        screensaver.get().playbackActive.first { !it }
+        if (scoutPicksShown(store.current().settings)) refreshIfDue()
     }
 
     /** Drops what is held for a removed profile, or for every profile when [profileId] is null. */
@@ -340,7 +356,9 @@ class ScoutEngine @Inject constructor(
             tasteRows = rows,
             newForYou = improved?.newForYou.orEmpty().filter(::fits),
             trendingForYou = improved?.trendingForYou.orEmpty().filter(::fits),
-            version = SCOUT_POOL_VERSION
+            version = SCOUT_POOL_VERSION,
+            popularLanguage = improved?.popularLanguage,
+            popularInLanguage = improved?.popularInLanguage.orEmpty().filter(::fits)
         ).also { pool ->
             Log.i(TAG, "Built profile=$profileId ceiling=$ceiling picked=${pool.picked.size} because=${pool.because.size} " +
                 "gems=${pool.gems.size} rows=${pool.tasteRows.size}/${improved?.rows?.size ?: 0} new=${pool.newForYou.size} trending=${pool.trendingForYou.size}")

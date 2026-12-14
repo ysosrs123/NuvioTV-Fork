@@ -16,7 +16,7 @@ class AskSwitchTest {
     @Test
     fun `switched off, Home gets no rows and the link does nothing`() = runTest {
         assumeFalse(BuildConfig.SCOUT_ENABLED)
-        val provider = AskCatalogProvider(mockk(), mockk())
+        val provider = AskCatalogProvider(mockk(), mockk(), mockk())
         assertTrue(provider.addons.first().isEmpty())
         assertEquals(null, DeepLinkParser.parse("nuvio://scout-ask"))
     }

@@ -130,11 +130,7 @@ internal fun parseAskPhoneKey(body: JsonObject): AskConfig? {
     val provider = AskProvider.fromId(body.text("provider")) ?: return null
     val key = body.text("key")?.trim().orEmpty()
     if (key.isEmpty() || key.length > 1024 || key.any { it.code !in 33..126 }) return null
-    if (provider != AskProvider.OTHER) return AskConfig(provider, key)
-    val model = body.text("model")?.trim().orEmpty().take(200)
-    val baseUrl = body.text("baseUrl")?.trim().orEmpty().take(500)
-    if (model.isEmpty() || !isAllowedAskBase(baseUrl)) return null
-    return AskConfig(provider, key, model, baseUrl)
+    return AskConfig(provider, key)
 }
 
 internal fun stateJson(state: AskPhoneState): JsonObject = buildJsonObject {

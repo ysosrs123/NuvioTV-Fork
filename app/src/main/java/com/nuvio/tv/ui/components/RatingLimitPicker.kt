@@ -1,7 +1,5 @@
 package com.nuvio.tv.ui.components
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -40,6 +38,8 @@ import androidx.tv.material3.Text
 import com.nuvio.tv.R
 import com.nuvio.tv.core.ratinglimit.RatingLimit
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.v2.components.arcControlFocusContent
+import com.nuvio.tv.ui.v2.components.arcControlSurface
 
 @Composable
 fun ratingLimitDescription(limit: RatingLimit?): String = stringResource(
@@ -107,20 +107,20 @@ fun ChoiceOption(
 ) {
     var isFocused by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
-    val background by animateColorAsState(
-        targetValue = if (isFocused) NuvioTheme.colors.FocusBackground else Color.White.copy(alpha = 0.06f),
-        animationSpec = tween(120),
-        label = "ratingLimitOptionBackground"
-    )
     val shape = RoundedCornerShape(14.dp)
+    val titleColor = if (isFocused) arcControlFocusContent(NuvioTheme.colors.TextPrimary)
+        else if (isSelected) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.TextSecondary
+    val detailColor = if (isFocused) arcControlFocusContent(NuvioTheme.colors.TextTertiary) else NuvioTheme.colors.TextTertiary
+    val markColor = if (isFocused) arcControlFocusContent(if (isSelected) NuvioTheme.colors.Secondary else NuvioTheme.colors.TextTertiary)
+        else if (isSelected) NuvioTheme.colors.Secondary else NuvioTheme.colors.TextTertiary
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(background)
-            .border(
-                border = if (isFocused) NuvioTheme.focusRing.border(2.dp) else BorderStroke(1.dp, NuvioTheme.colors.Border),
-                shape = shape
+            .arcControlSurface(
+                focused = isFocused,
+                shape = shape,
+                fallback = if (isFocused) NuvioTheme.colors.FocusBackground else Color.White.copy(alpha = 0.06f),
+                restBorder = BorderStroke(1.dp, NuvioTheme.colors.Border)
             )
             .onFocusChanged { isFocused = it.isFocused }
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
@@ -135,12 +135,12 @@ fun ChoiceOption(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                color = if (isFocused || isSelected) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.TextSecondary,
+                color = titleColor,
                 fontSize = 15.sp,
                 fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
             )
             if (subtitle != null) {
-                Text(text = subtitle, color = NuvioTheme.colors.TextTertiary, fontSize = 12.sp)
+                Text(text = subtitle, color = detailColor, fontSize = 12.sp)
             }
             if (note != null) {
                 Text(text = note, color = NuvioTheme.colors.Warning, fontSize = 12.sp)
@@ -150,10 +150,10 @@ fun ChoiceOption(
             modifier = Modifier
                 .size(18.dp)
                 .clip(CircleShape)
-                .border(2.dp, if (isSelected) NuvioTheme.colors.Secondary else NuvioTheme.colors.TextTertiary, CircleShape)
+                .border(2.dp, markColor, CircleShape)
                 .padding(4.dp)
         ) {
-            if (isSelected) Box(Modifier.size(10.dp).clip(CircleShape).background(NuvioTheme.colors.Secondary))
+            if (isSelected) Box(Modifier.size(10.dp).clip(CircleShape).background(markColor))
         }
     }
 }

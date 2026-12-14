@@ -3,8 +3,6 @@
     <string name="scout_mood_question">What are you in the mood for?</string>
     <string name="scout_your_taste">Your taste</string>
     <string name="scout_your_taste_sub">See what Scout has learnt and adjust it</string>
-    <string name="scout_q_watching">Watching</string>
-    <string name="scout_q_mood">Mood</string>
     <string name="scout_q_who">Who is watching</string>
     <string name="scout_watch_anything">Anything</string>
     <string name="scout_watch_movie">Movie</string>
@@ -18,17 +16,11 @@
     <string name="scout_time_under_90">Under 90 min</string>
     <string name="scout_complete_series">Complete series</string>
     <string name="scout_family_night">Family night</string>
-    <string name="scout_family_note">Up to PG, no horror</string>
-    <string name="scout_show_picks">Show picks</string>
     <string name="scout_more_filters">More filters</string>
-    <string name="scout_ask_words">Ask in your own words</string>
-    <string name="scout_tune_it">Tune it</string>
     <string name="scout_tune_more">Three more</string>
     <string name="scout_tune_lighter">Lighter</string>
     <string name="scout_tune_newer">Newer</string>
     <string name="scout_tune_older">Older</string>
-    <string name="scout_start_over">Start over</string>
-    <string name="scout_picked_here">Picked on this device from what you watch</string>
     <string name="scout_nothing_fits">Nothing fits all of that</string>
     <string name="scout_nothing_fits_sub">Try turning off a filter, or change an answer.</string>
     <string name="scout_why_feel_good">Warm and easy to watch.</string>
@@ -40,7 +32,6 @@
     <string name="scout_why_tears">Have the tissues ready.</string>
     <string name="scout_why_slow">Slow, but worth it.</string>
     <string name="scout_why_weird">Unusual in a good way.</string>
-    <string name="scout_why_family">Easy for everyone.</string>
     <string name="scout_why_finished">Finished, so no waiting.</string>
     <string name="scout_why_gem">Little seen and well rated.</string>
     <string name="scout_why_well_rated">New to you and well rated.</string>
@@ -58,8 +49,6 @@
     <string name="scout_taste_genres">Genres</string>
     <string name="scout_taste_decades">Decades</string>
     <string name="scout_taste_from">From</string>
-    <string name="scout_taste_built_all">Based on your %1$d watched titles and %2$d thumbs. Kept on this box.</string>
-    <string name="scout_taste_built_latest">Based on your latest %1$d of %2$d watched titles and %3$d thumbs. Kept on this box.</string>
     <string name="scout_taste_thumbs">Your thumbs (%1$d)</string>
     <string name="scout_taste_start_fresh">Start fresh</string>
     <string name="scout_taste_working">Looking up %1$d of %2$d titles</string>
@@ -84,7 +73,6 @@
     <string name="scout_region_latin_america">Latin America</string>
     <string name="scout_region_australia_nz">Australia and NZ</string>
     <string name="scout_q_how_long">How long</string>
-    <string name="scout_q_topic">Topic</string>
     <string name="scout_slice_action">Action-packed</string>
     <string name="scout_slice_scary">Scary</string>
     <string name="scout_slice_romantic">Romantic</string>
@@ -156,7 +144,6 @@
     <string name="scout_taste_stat_no">Not for you</string>
     <string name="scout_taste_directors">Directors and creators</string>
     <string name="scout_taste_actors">Actors</string>
-    <string name="scout_taste_shaping">Titles shaping your picks</string>
     <string name="scout_taste_learn">Help Scout learn</string>
     <string name="scout_taste_seen">Have you seen %1$s?</string>
     <string name="scout_taste_learn_sub">Rate a title now and then and your picks improve faster.</string>

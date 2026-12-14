@@ -54,6 +54,13 @@ class ScoutPickerViewModel @Inject constructor(
     private val gate = Semaphore(COVER_REQUESTS_AT_ONCE)
     private var leftOut: ScoutLeaveOut? = null
 
+    // Declared before init: the first Leave out value can arrive inside init and build the tiles at once.
+    // One locale context and one title per tile for each group shown, not a new configuration context
+    // every time a cover arrives.
+    private var localized: android.content.Context? = null
+    private var localizedTag: String? = null
+    private val titles = HashMap<String, String>()
+
     init {
         viewModelScope.launch {
             provider.leaveOutNow.collect { now ->
@@ -75,7 +82,8 @@ class ScoutPickerViewModel @Inject constructor(
     }
 
     private fun show(group: ScoutSliceGroup) {
-        val slices = ScoutSlices.inGroup(group).filter { provider.offered(it, leftOut) }
+        val offered = ScoutSlices.inGroup(group).filter { provider.offered(it, leftOut) }
+        val slices = if (group == ScoutSliceGroup.ACCLAIM) com.nuvio.tv.core.scout.scoutAcclaimOrder(offered, com.nuvio.tv.core.scout.scoutRegion()) else offered
         if (openedTile != null && slices.none { it.id == openedTile }) openedTile = null
         localized = context.withAppLocale()
         localizedTag = com.nuvio.tv.LocaleCache.localeTag
@@ -95,12 +103,6 @@ class ScoutPickerViewModel @Inject constructor(
             }
         }
     }
-
-    // One locale context and one title per tile for each group shown, not a new configuration context
-    // every time a cover arrives.
-    private var localized: android.content.Context? = null
-    private var localizedTag: String? = null
-    private val titles = HashMap<String, String>()
 
     private fun tile(slice: ScoutSlice): ScoutPickerTile {
         val bundled = provider.bundledCover(slice)

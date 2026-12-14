@@ -104,12 +104,17 @@ internal fun scoutBlendOrder(byVotes: List<ScoutPick>, byTaste: List<ScoutPick>,
 
 private const val LIMIT_SPARE = 5
 
+/** The AI's verdict thins a mix only while enough shows are left; otherwise the mix keeps them all. */
+internal fun scoutMixWithoutRejected(found: List<ScoutPick>, rejected: Set<String>): List<ScoutPick> =
+    found.scoutWithoutRejected(rejected).takeIf { it.size >= SCOUT_READY_FEWEST || it.size == found.size } ?: found
+
 @Singleton
 class ScoutReadyMixBuilder @Inject constructor(
     @ApplicationContext private val context: Context,
     private val finder: ScoutPicksFinder,
     private val tmdbService: TmdbService,
-    private val store: ScoutMixStore
+    private val store: ScoutMixStore,
+    private val moodAi: ScoutMoodAiStore
 ) {
     private val previews = HashMap<String, Pair<LocalDate, ScoutMixPreview>>()
     private val previewLock = Mutex()
@@ -150,7 +155,7 @@ class ScoutReadyMixBuilder @Inject constructor(
     }
 
     private suspend fun find(recipe: ScoutMixRecipe, years: IntRange?, widen: Int, votes: Int, pages: Int, today: LocalDate): List<ScoutPick> {
-        val found = if (recipe.kind == ScoutMixKind.ANY && recipe.feel == ScoutMixFeel.ANY) {
+        val searched = if (recipe.kind == ScoutMixKind.ANY && recipe.feel == ScoutMixFeel.ANY) {
             classic(recipe, years, widen, votes, today).takeIf { it.size >= SCOUT_CLASSIC_FEWEST }
                 ?: search(recipe, years, widen, votes, pages, today, strict = true)
         } else {
@@ -159,6 +164,7 @@ class ScoutReadyMixBuilder @Inject constructor(
             if (strict.size >= SCOUT_READY_FEWEST || (kind.looseKeywords == null && kind.keywords == null)) strict
             else (strict + search(recipe, years, widen, votes, pages, today, strict = false)).distinctBy { it.key }
         }
+        val found = scoutMixWithoutRejected(searched, moodAi.rejected(recipe.feel))
         val exclusions = runCatching { finder.exclusions() }.getOrNull() ?: return fitting(recipe, found)
         val seed = scoutReadyWeekSeed(today)
         val ordered = withContext(Dispatchers.Default) {
@@ -172,6 +178,18 @@ class ScoutReadyMixBuilder @Inject constructor(
         val limit = scoutLimit(context)
         val check = if (recipe.family) scoutFamilyLimit(limit, ratingLimitGateOrNull(context)) else limit
         return scoutKeepFitting(check, picks, SCOUT_READY_SHOWS + LIMIT_SPARE) { "tmdb:${it.tmdbId}" to "series" }
+    }
+
+    /**
+     * The shows a mood's ready-made mix draws from, most votes first, for the weekly AI check. Moods offered on Family
+     * night only are looked up as the family mix finds them.
+     */
+    suspend fun moodCandidates(feel: ScoutMixFeel, count: Int): List<ScoutPick> {
+        val recipe = ScoutMixRecipe(feel = feel, family = !feel.own)
+        val today = LocalDate.now()
+        val strict = search(recipe, null, 0, 50, PAGES, today, strict = true)
+        val loose = if (strict.size >= count) emptyList() else search(recipe, null, 0, 50, PAGES, today, strict = false)
+        return (strict + loose).distinctBy { it.key }.take(count)
     }
 
     /** The best known of each kind where any episode works on its own, most votes first. */

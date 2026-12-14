@@ -264,7 +264,7 @@ class ScoutCatalogProviderTest {
     fun `a folder page can open any slice and only for the scout collection`() {
         val collection = provider().collectionForFolders(ScoutCatalogProvider.TILES_COLLECTION_ID)!!
         assertEquals(ScoutSlices.all.size, collection.folders.size)
-        assertTrue(collection.folders.filterNot { it.id.startsWith("award_") }.all { it.sources.isNotEmpty() })
+        assertTrue(collection.folders.filterNot { ScoutSlices.byId(it.id)?.award != null }.all { it.sources.isNotEmpty() })
         assertNull(provider().collectionForFolders("other"))
     }
 

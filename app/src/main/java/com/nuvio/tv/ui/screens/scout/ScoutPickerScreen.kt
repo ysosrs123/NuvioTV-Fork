@@ -52,6 +52,8 @@ import com.nuvio.tv.core.image.sizedHomeArtworkUrl
 import com.nuvio.tv.core.scout.ScoutSliceGroup
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
+import com.nuvio.tv.ui.v2.components.arcSurfaceColor
+import com.nuvio.tv.ui.v2.components.arcTileBorder
 import com.nuvio.tv.ui.v2.components.nuvioV2Focus
 
 private const val TILE_IMAGE_WIDTH = 500
@@ -168,10 +170,11 @@ private fun ScoutTile(tile: ScoutPickerTile, onClick: () -> Unit, modifier: Modi
         shape = CardDefaults.shape(shape),
         scale = if (v2) CardDefaults.scale(focusedScale = 1f) else CardDefaults.scale(),
         colors = CardDefaults.colors(
-            containerColor = NuvioTheme.colors.BackgroundCard,
-            focusedContainerColor = NuvioTheme.colors.BackgroundCard
+            containerColor = arcSurfaceColor(NuvioTheme.colors.BackgroundCard),
+            focusedContainerColor = arcSurfaceColor(NuvioTheme.colors.BackgroundCard)
         ),
         border = CardDefaults.border(
+            border = if (tile.cover == null) arcTileBorder(shape) else Border.None,
             focusedBorder = if (v2) Border.None else Border(NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs), shape = shape)
         )
     ) {

@@ -2,7 +2,10 @@ package com.nuvio.tv.core.ratinglimit
 
 import com.nuvio.tv.domain.model.Addon
 import com.nuvio.tv.domain.model.CatalogDescriptor
+import com.nuvio.tv.domain.model.CatalogRow
 import com.nuvio.tv.domain.model.ContentType
+import com.nuvio.tv.domain.model.MetaPreview
+import com.nuvio.tv.domain.model.PosterShape
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -73,16 +76,53 @@ class RatingLimitTest {
     }
 
     @Test
-    fun `a limited profile keeps only film and series rows`() {
+    fun `a limited profile keeps only film, series and mixed rows`() {
         val addon = Addon(
             id = "a", name = "A", version = "1", description = null, logo = null, baseUrl = "x",
             catalogs = listOf(
                 CatalogDescriptor(type = ContentType.MOVIE, id = "m", name = "Films"),
                 CatalogDescriptor(type = ContentType.SERIES, id = "s", name = "Shows"),
-                CatalogDescriptor(type = ContentType.UNKNOWN, rawType = "other", id = "o", name = "AllDebrid")
+                CatalogDescriptor(type = ContentType.UNKNOWN, rawType = "Mixed", id = "x", name = "Pixar Movies & Series"),
+                CatalogDescriptor(type = ContentType.UNKNOWN, rawType = "all", id = "l", name = "List"),
+                CatalogDescriptor(type = ContentType.UNKNOWN, rawType = "other", id = "o", name = "AllDebrid"),
+                CatalogDescriptor(type = ContentType.UNKNOWN, rawType = "channel", id = "c", name = "Channels"),
+                CatalogDescriptor(type = ContentType.UNKNOWN, rawType = "downloads", id = "d", name = "Downloads"),
+                CatalogDescriptor(type = ContentType.TV, id = "t", name = "Live")
             ),
             types = emptyList(), resources = emptyList()
         )
-        assertEquals(listOf("m", "s"), listOf(addon).withRatedCatalogsOnly().single().catalogs.map { it.id })
+        assertEquals(listOf("m", "s", "x", "l"), listOf(addon).withRatedCatalogsOnly().single().catalogs.map { it.id })
     }
+
+    @Test
+    fun `a mixed row keeps only its films and series`() {
+        val row = row("mixed", item("f", ContentType.MOVIE), item("s", ContentType.SERIES), item("o", ContentType.UNKNOWN, "other"),
+            item("c", ContentType.UNKNOWN, "channel"), item("n", ContentType.UNKNOWN, "mixed"))
+        assertEquals(listOf("f", "s"), row.withRatedItemsOnly().items.map { it.id })
+    }
+
+    @Test
+    fun `a film row drops items of other types and keeps a clean row as it is`() {
+        val clean = row("movie", item("f", ContentType.MOVIE), item("g", ContentType.MOVIE))
+        assertTrue(clean.withRatedItemsOnly() === clean)
+        val mixedIn = row("movie", item("f", ContentType.MOVIE), item("o", ContentType.UNKNOWN, "other"))
+        assertEquals(listOf("f"), mixedIn.withRatedItemsOnly().items.map { it.id })
+    }
+
+    @Test
+    fun `rows of other types are left to their own rules`() {
+        val items = listOf(item("a", ContentType.UNKNOWN, "scout"), item("b", ContentType.UNKNOWN, "other"))
+        assertTrue(ratedItemsOnly("scout", items) === items)
+        assertTrue(ratedItemsOnly("collection", items) === items)
+    }
+
+    private fun item(id: String, type: ContentType, rawType: String = type.toApiString()) = MetaPreview(
+        id = id, type = type, rawType = rawType, name = id, poster = null, posterShape = PosterShape.POSTER,
+        background = null, logo = null, description = null, releaseInfo = null, imdbRating = null, genres = emptyList()
+    )
+
+    private fun row(type: String, vararg items: MetaPreview) = CatalogRow(
+        addonId = "a", addonName = "A", addonBaseUrl = "x", catalogId = "c", catalogName = "C",
+        type = ContentType.fromString(type), rawType = type, items = items.toList()
+    )
 }

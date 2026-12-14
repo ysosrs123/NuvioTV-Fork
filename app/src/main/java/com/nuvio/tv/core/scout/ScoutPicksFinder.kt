@@ -40,7 +40,8 @@ private const val SURPRISE_FROM = 60
 private const val ANIMATION = 16
 private const val LAUGH_ANIMATION_SHARE = 5
 private const val POOL_BONUS = 3.0
-private const val SHUFFLE = 1.2
+private const val SHUFFLE = 0.6
+private const val LANGUAGE_FIT = 1.0
 private const val TASTE_GENRES = 50
 private const val WELL_RATED = 7.0f
 private const val GEM_RATING = 7.5f
@@ -88,12 +89,37 @@ fun scoutWhy(pick: ScoutPick, detail: ScoutPickDetail?, suitsEveryone: Boolean =
     }
 }
 
-private fun scoutFit(pick: ScoutPick, pool: ScoutPool?): Double {
+private fun scoutFit(pick: ScoutPick, pool: ScoutPool?): Double = scoutFit(pick.key, pick.genres, pick.language, pool)
+
+/**
+ * How well a title suits the profile's picks: a bonus when it is one of them, then how common its genres and its
+ * original language are among the best of them.
+ */
+internal fun scoutFit(key: String, genres: List<Int>, language: String?, pool: ScoutPool?): Double {
     val picked = pool?.picked.orEmpty()
-    val counts = picked.take(TASTE_GENRES).flatMap { it.genres }.groupingBy { it }.eachCount()
+    val best = picked.take(TASTE_GENRES)
+    val counts = best.flatMap { it.genres }.groupingBy { it }.eachCount()
     val top = (counts.values.maxOrNull() ?: 1).toDouble()
-    val inPool = if (picked.any { it.key == pick.key }) POOL_BONUS else 0.0
-    return inPool + (pick.genres.maxOfOrNull { (counts[it] ?: 0) / top } ?: 0.0)
+    val inPool = if (picked.any { it.key == key }) POOL_BONUS else 0.0
+    val languageShare = if (language == null || best.isEmpty()) 0.0 else best.count { it.language == language }.toDouble() / best.size
+    return inPool + (genres.maxOfOrNull { (counts[it] ?: 0) / top } ?: 0.0) + LANGUAGE_FIT * languageShare
+}
+
+/** Any row's titles in the order that suits the profile, with a little shuffle that stays the same for a day. */
+fun <T> scoutOrderByTaste(
+    items: List<T>,
+    pool: ScoutPool?,
+    seed: Long,
+    key: (T) -> String,
+    genres: (T) -> List<Int>,
+    language: (T) -> String?,
+    rating: (T) -> Float?
+): List<T> {
+    if (pool?.picked.isNullOrEmpty()) return items
+    val random = Random(seed)
+    return items.map { item ->
+        item to scoutFit(key(item), genres(item), language(item), pool) + (rating(item) ?: 0f) / 10.0 + random.nextDouble() * SHUFFLE
+    }.sortedByDescending { it.second }.map { it.first }
 }
 
 /**

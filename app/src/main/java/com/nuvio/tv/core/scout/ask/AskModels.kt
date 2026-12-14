@@ -21,11 +21,11 @@ enum class AskProvider(
     val questionModel: String? = null,
     val questionThinking: String? = null
 ) {
+    OPENROUTER("openrouter", AskFormat.OPENAI, "https://openrouter.ai/api/v1", OpenRouterModels.LUNA, listOf(OpenRouterModels.LUNA, OpenRouterModels.GEMINI_FLASH_LITE), null, "low", false),
     GEMINI("gemini", AskFormat.GEMINI, "https://generativelanguage.googleapis.com/v1beta", "gemini-flash-lite-latest", listOf("gemini-3.1-flash-lite", "gemini-3.5-flash-lite"), null, null, true, "gemini-3.6-flash", "low"),
     GROQ("groq", AskFormat.OPENAI, "https://api.groq.com/openai/v1", "openai/gpt-oss-120b", emptyList(), null, "low", true),
     CHATGPT("chatgpt", AskFormat.OPENAI, "https://api.openai.com/v1", "gpt-6-luna", emptyList(), Regex("gpt-[\\d.]+-luna"), "low", false),
-    CLAUDE("claude", AskFormat.CLAUDE, "https://api.anthropic.com/v1", "claude-sonnet-5-5", listOf("claude-haiku-5-5"), Regex("claude-sonnet-\\d[\\d-]*"), "low", false),
-    OTHER("other", AskFormat.OPENAI, "", "", emptyList(), null, null, false);
+    CLAUDE("claude", AskFormat.CLAUDE, "https://api.anthropic.com/v1", "claude-sonnet-5-5", listOf("claude-haiku-5-5"), Regex("claude-sonnet-\\d[\\d-]*"), "low", false);
 
     companion object {
         fun fromId(id: String?): AskProvider? = entries.firstOrNull { it.id == id }
@@ -35,17 +35,18 @@ enum class AskProvider(
 data class AskConfig(
     val provider: AskProvider,
     val key: String,
-    val model: String = "",
-    val baseUrl: String = ""
+    val model: String = ""
 ) {
-    val baseModel: String get() = if (provider == AskProvider.OTHER) model.trim() else provider.baseModel
-    val effectiveBase: String get() = (if (provider == AskProvider.OTHER) baseUrl else provider.baseUrl).trim().trimEnd('/')
+    val baseModel: String get() = provider.baseModel
+    val effectiveBase: String get() = provider.baseUrl.trimEnd('/')
 
     override fun toString(): String = "AskConfig(${provider.id}, model=$baseModel)"
 }
 
 enum class AskFailure {
-    NO_KEY, BAD_KEY, NO_CREDIT, RATE_LIMITED, MODEL_GONE, REGION, DECLINED, CUT_OFF, BUSY, NETWORK, BAD_ANSWER, NOTHING_FOUND, REJECTED
+    NO_KEY, BAD_KEY, NO_CREDIT, RATE_LIMITED, MODEL_GONE, REGION, DECLINED, CUT_OFF, BUSY, NETWORK, BAD_ANSWER, NOTHING_FOUND, REJECTED,
+    /** This profile's AI daily limit is used up. */
+    DAILY_LIMIT
 }
 
 data class AskTaste(
@@ -74,19 +75,20 @@ sealed interface AskKeyTest {
     data class Failed(val failure: AskFailure) : AskKeyTest
 }
 
-/** A key may only go to a secure address, or in the clear to a machine on the user's own network. */
-internal fun isAllowedAskBase(url: String): Boolean {
-    val uri = runCatching { java.net.URI(url.trim()) }.getOrNull() ?: return false
-    val host = uri.host?.lowercase() ?: return false
-    return when (uri.scheme?.lowercase()) {
-        "https" -> true
-        "http" -> host == "localhost" || host.endsWith(".local") || isPrivateIpv4(host)
-        else -> false
-    }
-}
+/**
+ * The models Arc runs through an OpenRouter key, each held to the provider it was tested on. OpenRouter's own
+ * choice of provider changed both quality and speed, and providers that keep prompts are never used.
+ */
+object OpenRouterModels {
+    const val LUNA = "openai/gpt-6-luna"
+    const val GEMINI_FLASH_LITE = "google/gemini-3.1-flash-lite"
 
-private fun isPrivateIpv4(host: String): Boolean {
-    val parts = host.split('.').map { it.toIntOrNull() ?: return false }
-    if (parts.size != 4 || parts.any { it !in 0..255 }) return false
-    return parts[0] == 10 || parts[0] == 127 || (parts[0] == 192 && parts[1] == 168) || (parts[0] == 172 && parts[1] in 16..31)
+    fun providerFor(model: String): String? = when (model) {
+        LUNA -> "openai"
+        GEMINI_FLASH_LITE -> "google-ai-studio"
+        else -> null
+    }
+
+    /** Luna takes no temperature; Gemini Flash-Lite thinks little by default and is left that way. */
+    fun takesReasoning(model: String): Boolean = model == LUNA
 }

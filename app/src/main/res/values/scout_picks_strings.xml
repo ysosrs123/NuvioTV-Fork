@@ -10,6 +10,7 @@
     <string name="scout_picks_row_genre">More %1$s</string>
     <string name="scout_picks_row_new">New for you</string>
     <string name="scout_picks_row_trending">Trending for you</string>
+    <string name="scout_picks_row_language">Popular in %1$s</string>
     <string name="scout_picks_quick_title">Pick five you love</string>
     <string name="scout_picks_quick_sub">This gives Scout a head start. Change them any time in Your taste.</string>
     <string name="scout_picks_quick_row_sub">A quick way to teach Scout what you enjoy</string>

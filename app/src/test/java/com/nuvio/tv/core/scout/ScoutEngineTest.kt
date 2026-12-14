@@ -71,7 +71,8 @@ class ScoutEngineTest {
         ceiling: Int? = null,
         levels: Map<String, Int?> = emptyMap(),
         improved: ScoutImproved? = null,
-        limit: com.nuvio.tv.core.ratinglimit.RatingLimit? = null
+        limit: com.nuvio.tv.core.ratinglimit.RatingLimit? = null,
+        playing: MutableStateFlow<Boolean> = MutableStateFlow(false)
     ): ScoutEngine {
         val gate = mockk<com.nuvio.tv.core.ratinglimit.RatingLimitGate> {
             every { limitFor(any()) } returns limit
@@ -93,7 +94,8 @@ class ScoutEngineTest {
             coEvery { ageCeiling(any(), any(), any()) } returns ceiling
             every { knownAgeLevels(any()) } returns levels
         }
-        return ScoutEngine(context, tmdb, service, settings, dagger.Lazy { progress }, mockk(relaxed = true), dagger.Lazy { mockk(relaxed = true) }, store, profiles, support, picks, dagger.Lazy { mockk<ScoutMoodCheck>(relaxed = true) }, dagger.Lazy { gate })
+        return ScoutEngine(context, tmdb, service, settings, dagger.Lazy { progress }, mockk(relaxed = true), dagger.Lazy { mockk(relaxed = true) }, store, profiles, support, picks, dagger.Lazy { mockk<ScoutMoodCheck>(relaxed = true) }, dagger.Lazy { gate }, dagger.Lazy { mockk<ScoutAiTags>(relaxed = true) },
+            dagger.Lazy { mockk<com.nuvio.tv.core.player.ScreensaverController> { every { playbackActive } returns playing } })
     }
 
     private fun watched(id: String, name: String, at: Long, year: String? = "2019") =
@@ -274,6 +276,50 @@ class ScoutEngineTest {
 
     private suspend fun ScoutEngine.awaitFirst(title: String?) = withTimeout(5_000) {
         while (pool.value?.picked?.firstOrNull()?.name != title) delay(10)
+    }
+
+    private val hiddenEverywhere = ScoutSettings(
+        menuVisible = false, pickedRow = false, genreRows = false, becauseRow = false,
+        gemsRow = false, tilesRow = false, mixesRow = false
+    )
+
+    @Test
+    fun `picks count as shown while the menu entry or any Scout row is on`() {
+        assertFalse(scoutPicksShown(hiddenEverywhere))
+        listOf(
+            hiddenEverywhere.copy(menuVisible = true),
+            hiddenEverywhere.copy(pickedRow = true),
+            hiddenEverywhere.copy(genreRows = true),
+            hiddenEverywhere.copy(becauseRow = true),
+            hiddenEverywhere.copy(gemsRow = true),
+            hiddenEverywhere.copy(tilesRow = true),
+            hiddenEverywhere.copy(mixesRow = true)
+        ).forEach { assertTrue(scoutPicksShown(it)) }
+    }
+
+    @Test
+    fun `picks are not rebuilt in the background while something plays`() = runBlocking {
+        stubDiscover((1..30).map { disc(it) })
+        val playing = MutableStateFlow(true)
+        val e = engine(emptyList(), playing = playing)
+        val job = launch(Dispatchers.Default) { e.followProfiles(checkEveryMs = 60_000) }
+        delay(300)
+        assertNull(e.pool.value)
+        playing.value = false
+        withTimeout(5_000) { while (e.pool.value == null) delay(10) }
+        job.cancel()
+    }
+
+    @Test
+    fun `picks are not rebuilt in the background while Scout is hidden everywhere`() = runBlocking {
+        stubDiscover((1..30).map { disc(it) })
+        val e = engine(emptyList(), profile = ScoutProfile(settings = hiddenEverywhere))
+        val job = launch(Dispatchers.Default) { e.followProfiles(checkEveryMs = 60_000) }
+        delay(300)
+        assertNull(e.pool.value)
+        job.cancel()
+        e.refreshIfDue(now)
+        assertNotNull(e.pool.value)
     }
 
     @Test

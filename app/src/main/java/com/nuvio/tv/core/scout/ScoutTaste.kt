@@ -39,7 +39,8 @@ import javax.inject.Singleton
 import kotlin.math.ln
 
 const val SCOUT_TASTE_TITLES = 400
-private const val FACTS_VERSION = 2
+/** Raised when what is looked up for a title changes; 3 reads the viewer's own country's age rating. */
+internal const val SCOUT_FACTS_VERSION = 3
 const val SCOUT_TASTE_MIN_TITLES = 3
 const val SCOUT_FAILED_RETRY_MS = 12L * 60 * 60 * 1000
 const val SCOUT_FACTS_MAX_AGE_MS = 180L * 24 * 60 * 60 * 1000
@@ -95,7 +96,7 @@ data class ScoutTasteTitle(
     /** A title TMDB couldn't answer for is left alone for a while. */
     fun restingAfterFailure(now: Long) = now - failedAt in 0 until SCOUT_FAILED_RETRY_MS
 
-    fun fresh(now: Long) = ageKnown && factsVersion >= FACTS_VERSION && now - fetchedAt in 0 until SCOUT_FACTS_MAX_AGE_MS
+    fun fresh(now: Long) = ageKnown && factsVersion >= SCOUT_FACTS_VERSION && now - fetchedAt in 0 until SCOUT_FACTS_MAX_AGE_MS
 }
 
 @JsonClass(generateAdapter = true)
@@ -344,7 +345,15 @@ internal fun ScoutTasteTitle?.needsLookUp(now: Long): Boolean =
     this == null || (!fresh(now) && !restingAfterFailure(now))
 
 /** One request for one title, with its keywords and credits. */
-suspend fun scoutLookUpFacts(tmdbApi: TmdbApi, id: Int, tv: Boolean, contentId: String, now: Long, language: String? = null): ScoutTasteTitle? {
+suspend fun scoutLookUpFacts(
+    tmdbApi: TmdbApi,
+    id: Int,
+    tv: Boolean,
+    contentId: String,
+    now: Long,
+    language: String? = null,
+    country: String = scoutRegion()
+): ScoutTasteTitle? {
     val key = BuildConfig.TMDB_API_KEY
     val details = (if (tv) tmdbApi.getTvFacts(id, key, language) else tmdbApi.getMovieFacts(id, key, language)).body() ?: return null
     val date = if (tv) details.firstAirDate else details.releaseDate
@@ -378,9 +387,11 @@ suspend fun scoutLookUpFacts(tmdbApi: TmdbApi, id: Int, tv: Boolean, contentId: 
         overview = details.overview?.takeIf { it.isNotBlank() }?.take(TOP_OVERVIEW),
         released = date?.takeIf { it.isNotBlank() },
         rating = details.voteAverage?.toFloat(),
-        ageLevel = if (tv) details.contentRatings?.results?.firstOrNull { it.iso31661 == "US" }?.rating?.let { scoutAgeLevel(it, true) }
-        else details.releaseDates?.results?.firstOrNull { it.iso31661 == "US" }?.releaseDates?.firstNotNullOfOrNull { scoutAgeLevel(it.certification, false) },
+        ageLevel = scoutAgeLevelIn(country, tv) { code ->
+            if (tv) details.contentRatings?.results.orEmpty().filter { it.iso31661 == code }.mapNotNull { it.rating }
+            else details.releaseDates?.results.orEmpty().filter { it.iso31661 == code }.flatMap { it.releaseDates.orEmpty() }.mapNotNull { it.certification }
+        },
         ageKnown = true,
-        factsVersion = FACTS_VERSION
+        factsVersion = SCOUT_FACTS_VERSION
     )
 }

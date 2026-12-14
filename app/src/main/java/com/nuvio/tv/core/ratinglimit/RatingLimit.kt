@@ -29,10 +29,42 @@ fun usFilmCertification(countries: List<Pair<String?, List<String?>>>): String? 
     countries.firstOrNull { it.first == "US" }?.second?.firstOrNull { ratingRank(it) != null }
 
 private val RATED_CATALOG_TYPES = setOf("movie", "series")
+private val MIXED_CATALOG_TYPES = setOf("mixed", "all")
 
-/** Add-on rows of other types (downloads, cloud files, channels) carry no rating, so a profile with a limit leaves them out. */
+private fun String.typeKey() = trim().lowercase()
+
+/**
+ * Add-on rows of other types (downloads, cloud files, channels) carry no rating, so a profile with a limit leaves them
+ * out. Rows of films and series together stay; [ratedItemsOnly] keeps only their films and series.
+ */
 fun List<com.nuvio.tv.domain.model.Addon>.withRatedCatalogsOnly(): List<com.nuvio.tv.domain.model.Addon> =
-    map { addon -> addon.copy(catalogs = addon.catalogs.filter { it.apiType.lowercase() in RATED_CATALOG_TYPES }) }
+    map { addon ->
+        addon.copy(catalogs = addon.catalogs.filter { it.apiType.typeKey().let { type -> type in RATED_CATALOG_TYPES || type in MIXED_CATALOG_TYPES } })
+    }
+
+/** The films and series of a film, series or mixed row, for a profile with a limit; rows of other types are left as they are. */
+fun ratedItemsOnly(
+    rowType: String,
+    items: List<com.nuvio.tv.domain.model.MetaPreview>
+): List<com.nuvio.tv.domain.model.MetaPreview> {
+    val type = rowType.typeKey()
+    if (type !in RATED_CATALOG_TYPES && type !in MIXED_CATALOG_TYPES) return items
+    return items.filter { it.apiType.typeKey() in RATED_CATALOG_TYPES }.takeIf { it.size != items.size } ?: items
+}
+
+fun com.nuvio.tv.domain.model.CatalogRow.withRatedItemsOnly(): com.nuvio.tv.domain.model.CatalogRow {
+    val kept = ratedItemsOnly(apiType, items)
+    return if (kept === items) this else copy(items = kept)
+}
+
+/** The add-ons as Home has them for the active profile: with a rating limit, their rated rows only. */
+suspend fun List<com.nuvio.tv.domain.model.Addon>.forActiveRatingLimit(
+    context: android.content.Context
+): List<com.nuvio.tv.domain.model.Addon> {
+    val gate = ratingLimitGateOrNull(context) ?: return this
+    val limit = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { gate.activeLimit() }
+    return if (limit != null) withRatedCatalogsOnly() else this
+}
 
 @dagger.hilt.EntryPoint
 @dagger.hilt.InstallIn(dagger.hilt.components.SingletonComponent::class)

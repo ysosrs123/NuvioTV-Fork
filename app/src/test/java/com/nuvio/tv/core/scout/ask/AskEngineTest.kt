@@ -93,9 +93,9 @@ private fun geminiBody(content: String, finish: String = "STOP") =
 class AskEngineTest {
     private val taste = AskTaste(List(40) { "Liked $it" }, listOf("Horror"))
 
-    private suspend fun run(provider: AskProvider, code: Int, body: String, base: String = "", model: String = ""): Pair<AskOutcome, FakeTransport> {
+    private suspend fun run(provider: AskProvider, code: Int, body: String, model: String = ""): Pair<AskOutcome, FakeTransport> {
         val transport = FakeTransport { AskHttpResponse(code, body) }
-        val outcome = AskEngine(transport, FakeLookup).ask(AskConfig(provider, SECRET, model, base), "something twisty", taste, "German")
+        val outcome = AskEngine(transport, FakeLookup).ask(AskConfig(provider, SECRET, model), "something twisty", taste, "German")
         return outcome to transport
     }
 
@@ -118,6 +118,45 @@ class AskEngineTest {
     }
 
     @Test
+    fun `the AI is told today's date and titles dated after next year are never looked up`() = runTest {
+        val answer = """{"rowName":"New","titles":[{"title":"Primer","year":2026,"type":"movie","reason":"a"},{"title":"Future","year":2031,"type":"movie","reason":"b"},{"title":"Ancient","year":1700,"type":"movie","reason":"c"},{"title":"Next","year":2027,"type":"movie","reason":"d"},{"title":"Undated","year":0,"type":"movie","reason":"e"}]}"""
+        val transport = FakeTransport { AskHttpResponse(200, openAiBody(answer)) }
+        val looked = mutableListOf<String>()
+        val lookup = object : AskTitleLookup {
+            override suspend fun lookup(pick: AskPick): MetaPreview? = meta("tmdb:${pick.title}").also { looked += pick.title }
+        }
+        val noon12Dec2026 = 1_797_076_800_000L
+        val outcome = AskEngine(transport, lookup) { noon12Dec2026 }
+            .ask(AskConfig(AskProvider.CHATGPT, SECRET), "new horror", AskTaste(), "English") as AskOutcome.Answer
+        assertTrue(transport.requests.last().body!!.contains("Today is 2026-12-12."))
+        assertEquals(setOf("Primer", "Ancient", "Next", "Undated"), looked.toSet())
+        assertEquals(4, outcome.items.size)
+    }
+
+    @Test
+    fun `a box clock that is not set yet never drops titles by year`() = runTest {
+        val answer = """{"rowName":"New","titles":[{"title":"Primer","year":2026,"type":"movie","reason":"a"}]}"""
+        val transport = FakeTransport { AskHttpResponse(200, openAiBody(answer)) }
+        val lookup = object : AskTitleLookup {
+            override suspend fun lookup(pick: AskPick): MetaPreview? = meta("tmdb:${pick.title}")
+        }
+        val outcome = AskEngine(transport, lookup) { 0L }
+            .ask(AskConfig(AskProvider.CHATGPT, SECRET), "new horror", AskTaste(), "English") as AskOutcome.Answer
+        assertFalse(transport.requests.last().body!!.contains("Today is"))
+        assertEquals(1, outcome.items.size)
+        assertTrue(plausibleYear(2026, 1970))
+        assertTrue(plausibleYear(2031, 1970))
+        assertFalse(plausibleYear(2031, 2026))
+        assertTrue(plausibleYear(2027, 2026))
+    }
+
+    @Test
+    fun `the date line is left out when no date is given`() {
+        assertFalse(buildAskPrompt("q", AskTaste(), "English").system.contains("Today is"))
+        assertTrue(buildAskPrompt("q", AskTaste(), "English", java.time.LocalDate.of(2026, 12, 12)).system.endsWith("this year or last year."))
+    }
+
+    @Test
     fun `each provider gets its own address and header, never the key in the address`() = runTest {
         val expected = mapOf(
             AskProvider.GEMINI to ("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent" to "x-goog-api-key"),
@@ -136,17 +175,40 @@ class AskEngineTest {
     }
 
     @Test
-    fun `other uses the address the user gave and asks nothing provider specific`() {
-        val request = AskConnectors.answerRequest(
-            AskConfig(AskProvider.OTHER, SECRET, "my-model", "https://openrouter.ai/api/v1/"),
-            buildAskPrompt("q", AskTaste(), "English")
-        )
+    fun `openrouter runs luna on openai only, keeps no data and keeps the json format`() {
+        val request = AskConnectors.answerRequest(AskConfig(AskProvider.OPENROUTER, SECRET), buildAskPrompt("q", AskTaste(), "English"))
         assertEquals("https://openrouter.ai/api/v1/chat/completions", request.url)
+        assertTrue(request.headers.getValue("Authorization").contains(SECRET))
+        assertFalse(request.body.orEmpty().contains(SECRET))
         val body = Json.parseToJsonElement(request.body!!).jsonObject
-        assertEquals("my-model", body["model"]!!.jsonPrimitive.content)
-        assertNull(body["response_format"])
+        assertEquals("openai/gpt-6-luna", body["model"]!!.jsonPrimitive.content)
+        assertEquals("low", body["reasoning"]!!.jsonObject["effort"]!!.jsonPrimitive.content)
         assertNull(body["reasoning_effort"])
-        assertNotNull(body["max_tokens"])
+        assertEquals("json_schema", body["response_format"]!!.jsonObject["type"]!!.jsonPrimitive.content)
+        val routing = body["provider"]!!.jsonObject
+        assertEquals("[\"openai\"]", routing["only"].toString())
+        assertEquals("deny", routing["data_collection"]!!.jsonPrimitive.content)
+        assertEquals("true", routing["require_parameters"]!!.jsonPrimitive.content)
+        assertEquals("false", routing["allow_fallbacks"]!!.jsonPrimitive.content)
+
+        val gemini = Json.parseToJsonElement(
+            AskConnectors.answerRequest(AskConfig(AskProvider.OPENROUTER, SECRET), buildAskPrompt("q", AskTaste(), "English"), "google/gemini-3.1-flash-lite").body!!
+        ).jsonObject
+        assertEquals("[\"google-ai-studio\"]", gemini["provider"]!!.jsonObject["only"].toString())
+        assertNull(gemini["reasoning"])
+        assertNull(gemini["reasoning_effort"])
+    }
+
+    @Test
+    fun `openrouter tries luna again once, then gemini, when refused for load`() = runTest {
+        val models = mutableListOf<String>()
+        val transport = FakeTransport { request ->
+            val model = Json.parseToJsonElement(request.body!!).jsonObject["model"]!!.jsonPrimitive.content
+            models += model
+            if (model == "openai/gpt-6-luna") AskHttpResponse(429, "{}") else AskHttpResponse(200, openAiBody("""{"rowName":"x","titles":[{"title":"Dune","year":2021,"type":"movie","reason":"r"}]}"""))
+        }
+        AskEngine(transport, FakeLookup).ask(AskConfig(AskProvider.OPENROUTER, SECRET), "q", AskTaste(), "English")
+        assertEquals(listOf("openai/gpt-6-luna", "openai/gpt-6-luna", "google/gemini-3.1-flash-lite"), models)
     }
 
     @Test
@@ -401,7 +463,9 @@ class AskEngineTest {
         assertEquals(AskKeyTest.Failed(AskFailure.MODEL_GONE), engine(200, """{"data":[{"id":"other"}]}""").testKey(config))
         val gemini = """{"models":[{"name":"models/gemini-flash-lite-latest"}]}"""
         assertEquals(AskKeyTest.Good, engine(200, gemini).testKey(AskConfig(AskProvider.GEMINI, SECRET)))
-        assertEquals(AskKeyTest.Good, engine(200, "not json").testKey(AskConfig(AskProvider.OTHER, SECRET, "m", "https://x.example/v1")))
+        assertEquals(AskKeyTest.Good, engine(200, "not json").testKey(AskConfig(AskProvider.OPENROUTER, SECRET)))
+        assertEquals(AskKeyTest.Failed(AskFailure.BAD_KEY), engine(401, "{}").testKey(AskConfig(AskProvider.OPENROUTER, SECRET)))
+        assertEquals("https://openrouter.ai/api/v1/key", AskConnectors.modelsRequest(AskConfig(AskProvider.OPENROUTER, SECRET)).url)
         val request = AskConnectors.modelsRequest(config)
         assertEquals("https://api.openai.com/v1/models", request.url)
         assertNull(request.body)
@@ -481,17 +545,32 @@ class AskStorageTest {
             AskProvider.CLAUDE,
             mapOf(
                 AskProvider.CLAUDE to AskConfig(AskProvider.CLAUDE, SECRET),
-                AskProvider.OTHER to AskConfig(AskProvider.OTHER, "k", "m", "https://x.example/v1")
+                AskProvider.OPENROUTER to AskConfig(AskProvider.OPENROUTER, "k")
             )
         )
         assertEquals(keys, AskKeysCodec.decode(AskKeysCodec.encode(keys)))
+        assertFalse(AskKeysCodec.read(AskKeysCodec.encode(keys)).second)
         assertEquals(AskKeys(), AskKeysCodec.decode(null))
         assertEquals(AskKeys(), AskKeysCodec.decode("broken"))
         assertNull(AskKeysCodec.decode("""{"active":"nope","configs":{"nope":{"key":"x"}}}""").active)
     }
 
     @Test
-    fun `the phone form rejects bad input and insecure addresses`() {
+    fun `a saved key for the removed custom service is dropped and the next key takes over`() {
+        val stored = """{"active":"other","configs":{"other":{"key":"x","model":"m","baseUrl":"https://x.example/v1"},"gemini":{"key":"g"}}}"""
+        val (keys, dropped) = AskKeysCodec.read(stored)
+        assertTrue(dropped)
+        assertEquals(AskProvider.GEMINI, keys.active)
+        assertEquals(setOf(AskProvider.GEMINI), keys.configs.keys)
+        val alone = AskKeysCodec.read("""{"active":"other","configs":{"other":{"key":"x"}}}""")
+        assertTrue(alone.second)
+        assertNull(alone.first.active)
+        assertTrue(alone.first.configs.isEmpty())
+        assertFalse(AskKeysCodec.encode(keys).contains("other"))
+    }
+
+    @Test
+    fun `the phone form rejects bad input`() {
         fun body(provider: String, key: String, model: String = "", base: String = "") = kotlinx.serialization.json.buildJsonObject {
             put("provider", kotlinx.serialization.json.JsonPrimitive(provider))
             put("key", kotlinx.serialization.json.JsonPrimitive(key))
@@ -503,12 +582,8 @@ class AskStorageTest {
         assertNull(parseAskPhoneKey(body("nope", "abc")))
         assertNull(parseAskPhoneKey(body("groq", "")))
         assertNull(parseAskPhoneKey(body("groq", "two words")))
-        assertNull(parseAskPhoneKey(body("other", "abc", "", "https://x.example/v1")))
-        assertNull(parseAskPhoneKey(body("other", "abc", "m", "http://x.example/v1")))
-        assertNull(parseAskPhoneKey(body("other", "abc", "m", "ftp://192.168.1.2/v1")))
-        assertNotNull(parseAskPhoneKey(body("other", "abc", "m", "https://x.example/v1")))
-        assertNotNull(parseAskPhoneKey(body("other", "abc", "m", "http://192.168.1.5:11434/v1")))
-        assertNull(parseAskPhoneKey(body("other", "abc", "m", "http://192.168.evil.example/v1")))
+        assertNull(parseAskPhoneKey(body("other", "abc", "m", "https://x.example/v1")))
+        assertEquals(AskProvider.OPENROUTER, parseAskPhoneKey(body("openrouter", "sk-or-abc"))!!.provider)
     }
 
     @Test
@@ -525,10 +600,10 @@ class AskStorageTest {
     }
 
     @Test
-    fun `saved rows refresh weekly and wait a day after a failure`() {
+    fun `saved rows without a recipe refresh weekly and wait a day after a failure`() {
         val week = 7L * 24 * 60 * 60 * 1000
         val day = 24L * 60 * 60 * 1000
-        val row = AskSavedRow("a", "q", "n", refreshedAt = 0, attemptedAt = 0, items = emptyList())
+        val row = AskSavedRow("a", "q", "n", refreshedAt = 0, attemptedAt = 0, items = emptyList(), recipeTriedAt = 1L)
         assertFalse(row.dueForRefresh(week - 1))
         assertTrue(row.dueForRefresh(week))
         assertFalse(row.copy(attemptedAt = week).dueForRefresh(week + day - 1))

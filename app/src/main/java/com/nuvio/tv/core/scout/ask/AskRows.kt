@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.nuvio.tv.core.catalog.BuiltInCatalogProvider
 import com.nuvio.tv.core.catalog.BuiltInCatalogs
 import com.nuvio.tv.core.profile.ProfileManager
+import com.nuvio.tv.core.ratinglimit.RatingLimitGate
 import com.nuvio.tv.data.local.ProfileDataStoreFactory
 import com.nuvio.tv.domain.model.Addon
 import com.nuvio.tv.domain.model.AddonResource
@@ -44,6 +45,9 @@ private const val FEATURE = "scout_ask"
 private const val ROW_TYPE = "scout"
 private const val REFRESH_AFTER_MS = 7L * 24 * 60 * 60 * 1000
 private const val RETRY_AFTER_MS = 24L * 60 * 60 * 1000
+private const val RECIPE_REFRESH_MS = 24L * 60 * 60 * 1000
+private const val RECIPE_RETRY_MS = 6L * 60 * 60 * 1000
+private const val LIVING_MAX = 30
 
 @Serializable
 data class AskSavedItem(
@@ -67,7 +71,10 @@ data class AskSavedRow(
     val name: String,
     val refreshedAt: Long,
     val attemptedAt: Long = refreshedAt,
-    val items: List<AskSavedItem>
+    val items: List<AskSavedItem>,
+    val recipe: AskRecipe? = null,
+    val picks: List<AskSavedItem>? = null,
+    val recipeTriedAt: Long = 0L
 )
 
 internal fun AskItem.toSaved() = AskSavedItem(
@@ -100,9 +107,38 @@ internal fun AskSavedItem.toMeta() = MetaPreview(
     genres = emptyList()
 )
 
-/** Weekly per row, so a saved row costs at most about one question a week; a failure waits a day. */
-internal fun AskSavedRow.dueForRefresh(now: Long): Boolean =
-    now - refreshedAt >= REFRESH_AFTER_MS && now - attemptedAt >= RETRY_AFTER_MS
+/**
+ * A row with a recipe refills from TMDB once a day and never asks the AI again. A row without one tries for a recipe
+ * until the AI has answered (a try with no answer waits six hours); after that it is asked again weekly.
+ */
+internal fun AskSavedRow.dueForRefresh(now: Long): Boolean = when {
+    recipe != null -> now - refreshedAt >= RECIPE_REFRESH_MS && now - attemptedAt >= RECIPE_RETRY_MS
+    recipeTriedAt == 0L -> now - attemptedAt >= RECIPE_RETRY_MS || attemptedAt == refreshedAt
+    else -> now - refreshedAt >= REFRESH_AFTER_MS && now - attemptedAt >= RETRY_AFTER_MS
+}
+
+/**
+ * A refill keeps the AI's own picks apart, so they come back each day, but anything watched or started since the row was
+ * kept drops out of both. Too few new titles leaves the row as it was, less what has been seen.
+ */
+internal fun AskSavedRow.refilled(found: List<MetaPreview>, seen: AskSeen, now: Long): AskSavedRow {
+    fun List<AskSavedItem>.unseen() = filterNot { seen.blocks(it.toMeta()) }
+    val kept = (picks ?: items).unseen()
+    val fresh = found.filterNot(seen::blocks).map { AskItem(it, "").toSaved() }
+    return copy(refreshedAt = now, picks = kept, items = if (fresh.size < ASK_RECIPE_FEWEST) items.unseen() else livingItems(fresh, kept))
+}
+
+/** New titles from the recipe take turns with the AI's own picks, so the row changes but keeps what was asked for. */
+internal fun livingItems(found: List<AskSavedItem>, picks: List<AskSavedItem>): List<AskSavedItem> {
+    val out = LinkedHashMap<String, AskSavedItem>()
+    val a = found.iterator()
+    val b = picks.iterator()
+    while ((a.hasNext() || b.hasNext()) && out.size < LIVING_MAX) {
+        if (a.hasNext()) a.next().let { out.putIfAbsent(it.id, it) }
+        if (b.hasNext() && out.size < LIVING_MAX) b.next().let { out.putIfAbsent(it.id, it) }
+    }
+    return out.values.toList()
+}
 
 internal fun recentWith(recent: List<String>, question: String): List<String> =
     (listOf(question) + recent.filterNot { it.equals(question, ignoreCase = true) }).take(ASK_MAX_RECENT)
@@ -204,7 +240,8 @@ class AskRowsStore @Inject constructor(
 @Singleton
 class AskCatalogProvider @Inject constructor(
     private val rowsStore: AskRowsStore,
-    private val service: dagger.Lazy<AskService>
+    private val service: dagger.Lazy<AskService>,
+    private val limits: dagger.Lazy<RatingLimitGate>
 ) : BuiltInCatalogProvider {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val refreshing = Mutex()
@@ -266,15 +303,39 @@ class AskCatalogProvider @Inject constructor(
             catalogName = catalogName,
             type = ContentType.UNKNOWN,
             rawType = ROW_TYPE,
-            items = if (skip > 0) emptyList() else row?.items.orEmpty().map(AskSavedItem::toMeta).withCustomPosterUrls(posterPattern),
+            items = if (skip > 0) emptyList() else limits.get().keepAllowed(row?.items.orEmpty().map(AskSavedItem::toMeta)) { it.id to it.apiType }
+                .withCustomPosterUrls(posterPattern),
             hasMore = false
         )
     }
 
     private suspend fun refresh(row: AskSavedRow) = refreshing.withLock {
+        val current = rowsStore.rows.first().firstOrNull { it.id == row.id } ?: return@withLock
         val now = System.currentTimeMillis()
+        if (!current.dueForRefresh(now)) return@withLock
+        val recipe = current.recipe
+        if (recipe != null) {
+            rowsStore.updateRow(row.id) { it.copy(attemptedAt = now) }
+            val found = service.get().recipeTitles(recipe, current.name) ?: return@withLock
+            val seen = service.get().seenNow()
+            rowsStore.updateRow(row.id) { it.refilled(found, seen, now) }
+            return@withLock
+        }
+        if (current.recipeTriedAt == 0L) {
+            rowsStore.updateRow(row.id) { it.copy(attemptedAt = now) }
+            val made = when (val result = service.get().recipeFor(current.question)) {
+                is AskRecipeResult.Made -> result.recipe
+                AskRecipeResult.None -> return@withLock rowsStore.updateRow(row.id) { it.copy(recipeTriedAt = now) }
+                AskRecipeResult.TryLater -> return@withLock
+            }
+            val found = service.get().recipeTitles(made, current.name) ?: return@withLock
+            if (found.size < ASK_RECIPE_FEWEST) return@withLock rowsStore.updateRow(row.id) { it.copy(recipeTriedAt = now) }
+            val seen = service.get().seenNow()
+            rowsStore.updateRow(row.id) { it.copy(recipe = made, recipeTriedAt = now, attemptedAt = now).refilled(found, seen, now) }
+            return@withLock
+        }
         rowsStore.updateRow(row.id) { it.copy(attemptedAt = now) }
-        val answer = service.get().ask(row.question) as? AskOutcome.Answer ?: return@withLock
+        val answer = service.get().ask(current.question) as? AskOutcome.Answer ?: return@withLock
         if (answer.items.isEmpty()) return@withLock
         rowsStore.updateRow(row.id) { it.copy(refreshedAt = now, attemptedAt = now, items = answer.items.map(AskItem::toSaved)) }
     }

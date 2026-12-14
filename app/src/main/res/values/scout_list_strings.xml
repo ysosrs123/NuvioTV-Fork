@@ -2,6 +2,20 @@
 <resources>
     <string name="scout_region_south_asia">South Asia</string>
     <string name="scout_award_criterion">Criterion Collection</string>
+    <string name="scout_award_aacta">AACTA Awards</string>
+    <string name="scout_award_cesar">César Awards</string>
+    <string name="scout_award_goya">Goya Awards</string>
+    <string name="scout_award_david">David di Donatello</string>
+    <string name="scout_award_german">German Film Awards</string>
+    <string name="scout_award_japan_academy">Japan Academy Film Prize</string>
+    <string name="scout_award_korea">Korean film awards</string>
+    <string name="scout_award_golden_horse">Golden Horse Awards</string>
+    <string name="scout_award_india">Indian film awards</string>
+    <string name="scout_award_ariel">Ariel Awards</string>
+    <string name="scout_award_guldbagge">Guldbagge Awards</string>
+    <string name="scout_award_denmark">Danish film awards</string>
+    <string name="scout_award_amanda">Amanda Awards</string>
+    <string name="scout_award_jussi">Jussi Awards</string>
     <string name="scout_award_bafta_nominees">BAFTA nominees</string>
     <string name="scout_award_globes_nominees">Golden Globe nominees</string>
     <string name="scout_award_emmy_nominees">Emmy nominees</string>
@@ -12,4 +26,20 @@
     <string name="scout_award_tab_actress">Actress</string>
     <string name="scout_award_tab_international">International</string>
     <string name="scout_award_tab_limited">Limited Series</string>
+    <string name="scout_award_festivals">Festival winners</string>
+    <string name="scout_award_european">European Film Awards</string>
+    <string name="scout_award_spirit">Independent Spirit Awards</string>
+    <string name="scout_award_canada">Canadian Screen Awards</string>
+    <string name="scout_award_hong_kong">Hong Kong Film Awards</string>
+    <string name="scout_award_golden_rooster">Golden Rooster Awards</string>
+    <string name="scout_award_silver_condor">Silver Condor Awards</string>
+    <string name="scout_award_grande_otelo">Grande Otelo Awards</string>
+    <string name="scout_award_tab_berlin">Berlin</string>
+    <string name="scout_award_tab_locarno">Locarno</string>
+    <string name="scout_award_tab_san_sebastian">San Sebastián</string>
+    <string name="scout_award_tab_karlovy_vary">Karlovy Vary</string>
+    <string name="scout_award_tab_tokyo">Tokyo</string>
+    <string name="scout_award_tab_toronto">Toronto</string>
+    <string name="scout_award_tab_sundance">Sundance</string>
+    <string name="scout_slice_lunar_new_year">Lunar New Year films</string>
 </resources>

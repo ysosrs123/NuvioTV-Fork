@@ -75,7 +75,13 @@ class ScoutMoodAiTest {
         assertEquals(listOf(pick(1), pick(3)), list.scoutWithoutRejected(setOf(pick(2).key, "movie:99")))
     }
 
-    private class Parts(val store: ScoutMoodAiStore, val finder: ScoutPicksFinder, val service: AskService, val check: ScoutMoodCheck)
+    private class Parts(
+        val store: ScoutMoodAiStore,
+        val finder: ScoutPicksFinder,
+        val service: AskService,
+        val mixes: ScoutReadyMixBuilder,
+        val check: ScoutMoodCheck
+    )
 
     private fun parts(on: Boolean = true, moods: Map<String, ScoutMoodAiEntry> = emptyMap()): Parts {
         val store = mockk<ScoutMoodAiStore>(relaxed = true)
@@ -84,11 +90,46 @@ class ScoutMoodAiTest {
         val finder = mockk<ScoutPicksFinder>()
         coEvery { finder.fetchUnchecked(any(), any()) } returns (1..8).map { pick(it) }
         val service = mockk<AskService>()
+        val mixes = mockk<ScoutReadyMixBuilder>()
+        coEvery { mixes.moodCandidates(any(), any()) } returns (1..8).map { ScoutPick(tmdbId = 100 + it, tv = true, name = "Show $it") }
         val profiles = mockk<ProfileManager> { every { activeProfileId } returns MutableStateFlow(2) }
-        return Parts(store, finder, service, ScoutMoodCheck(store, dagger.Lazy { finder }, dagger.Lazy { service }, profiles))
+        return Parts(store, finder, service, mixes, ScoutMoodCheck(store, dagger.Lazy { finder }, dagger.Lazy { service }, profiles, dagger.Lazy { mixes }))
     }
 
-    private val everyMood = (ScoutMood.entries.filter { it.sliceId != null }.map { it.code } + "doc")
+    private val everyMood = ScoutMood.entries.filter { it.sliceId != null }.map { it.code } + "doc" +
+        ScoutMixFeel.entries.mapNotNull { it.scoutMoodAiKey() }
+
+    @Test
+    fun `every mix mood has its own verdict, apart from the picks mood`() {
+        assertNull(ScoutMixFeel.ANY.scoutMoodAiKey())
+        assertEquals("mix_g", ScoutMixFeel.FEEL_GOOD.scoutMoodAiKey())
+        assertEquals(ScoutMixFeel.entries.size - 1, ScoutMixFeel.entries.mapNotNull { it.scoutMoodAiKey() }.distinct().size)
+        assertFalse(ScoutMixFeel.entries.mapNotNull { it.scoutMoodAiKey() }.any { it in ScoutMood.entries.map { mood -> mood.code } })
+    }
+
+    @Test
+    fun `a mix keeps every show when the verdict would leave too few`() {
+        val shows = (1..10).map { ScoutPick(tmdbId = it, tv = true, name = "Show $it") }
+        assertEquals(shows.drop(2), scoutMixWithoutRejected(shows, setOf("tv:1", "tv:2")))
+        assertEquals(shows, scoutMixWithoutRejected(shows, (1..3).map { "tv:$it" }.toSet()))
+        val few = shows.take(5)
+        assertEquals(few, scoutMixWithoutRejected(few, emptySet()))
+    }
+
+    @Test
+    fun `a mix mood is checked against the shows its mix draws from`() = runBlocking {
+        val p = parts(moods = (everyMood - "mix_m").associateWith { ScoutMoodAiEntry(now - 1000) })
+        val words = slot<String>()
+        val listed = slot<List<AskCandidate>>()
+        coEvery { p.service.checkMood(capture(words), capture(listed)) } returns (101..106).map { "tv:$it" }.toSet()
+        val saved = slot<ScoutMoodAiEntry>()
+        every { p.store.save(2, "mix_m", capture(saved)) } returns Unit
+        p.check.runIfDue(now)
+        coVerify(exactly = 1) { p.mixes.moodCandidates(ScoutMixFeel.MAGICAL, 80) }
+        assertTrue(words.captured, words.captured.startsWith("Magical") && words.captured.contains("TV series"))
+        assertEquals((1..8).map { "Show $it" }, listed.captured.map { it.title })
+        assertEquals(listOf("tv:107", "tv:108"), saved.captured.rejected)
+    }
 
     @Test
     fun `switch off or no key means no call`() = runBlocking {

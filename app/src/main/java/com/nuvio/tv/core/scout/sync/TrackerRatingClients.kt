@@ -7,9 +7,11 @@ import com.nuvio.tv.data.mdblist.MdbListApiClient
 import com.nuvio.tv.data.mdblist.MdbListSyncRepository
 import com.nuvio.tv.data.remote.api.TraktApi
 import com.nuvio.tv.data.remote.dto.trakt.TraktIdsDto
-import com.nuvio.tv.data.remote.dto.trakt.TraktRatingEntryDto
+import com.nuvio.tv.data.remote.dto.trakt.TraktRatingMediaDto
 import com.nuvio.tv.data.remote.dto.trakt.TraktRatingsRequestDto
 import com.nuvio.tv.data.repository.TraktAuthService
+import com.nuvio.tv.data.trakt.TraktRatingType
+import com.nuvio.tv.data.trakt.TraktSyncRepository
 import com.nuvio.tv.data.simkl.SimklApiClient
 import com.nuvio.tv.data.simkl.SimklApiException
 import com.nuvio.tv.data.simkl.SimklApiRequest
@@ -71,39 +73,45 @@ private fun Int.statusFailure(retryAfterMs: Long? = null): Exception = when (thi
 class TraktRatingClient @Inject constructor(
     private val api: TraktApi,
     private val auth: TraktAuthService,
+    private val sync: TraktSyncRepository,
     private val registry: TrackingProviderRegistry
 ) : TrackerRatingClient {
     override val providerId = TrackingProviderId.TRAKT
 
     override fun connected() = registry.isAuthenticated(providerId)
 
-    override suspend fun ratings(): List<TrackerRating> = listOf("movies", "shows").flatMap { type ->
-        val response = auth.executeAuthorizedRequest { api.getRatings(it, type) } ?: error("Trakt not reachable")
-        if (!response.isSuccessful) throw response.code().statusFailure()
-        response.body().orEmpty().mapNotNull { item ->
-            val movie = type == "movies"
-            val ids = (if (movie) item.movie?.ids else item.show?.ids) ?: return@mapNotNull null
-            val name = if (movie) item.movie?.title else item.show?.title
+    /** Read from the Trakt sync snapshot, which already holds every rating page. */
+    override suspend fun ratings(): List<TrackerRating> {
+        sync.refresh(TrackingRefreshIntent.AUTOMATIC)
+        val ratings = sync.state.value.snapshot.ratings ?: error("Trakt ratings not loaded")
+        return ratings.mapNotNull { rating ->
+            val movie = when (rating.type) {
+                TraktRatingType.MOVIE -> true
+                TraktRatingType.SHOW -> false
+                TraktRatingType.EPISODE -> return@mapNotNull null
+            }
+            val ids = rating.media.ids
             val title = TrackerTitle(movie, ids.imdb?.takeIf { it.startsWith("tt") }, ids.tmdb?.toLong())
-            val value = item.rating ?: return@mapNotNull null
-            title.takeIf { it.hasIds }?.let { TrackerRating(it, value.toDouble(), isoMs(item.ratedAt), name) }
+            title.takeIf { it.hasIds }?.let { TrackerRating(it, rating.rating.toDouble(), rating.ratedAtMs, rating.media.title) }
         }
     }
 
     override suspend fun write(items: List<TrackerRatingWrite>) = send(items.map {
-        it.title to TraktRatingEntryDto(it.title.traktIds(), it.value.toInt(), isoOf(it.ratedAtMs))
+        it.title to TraktRatingMediaDto(ids = it.title.traktIds(), rating = it.value.toInt(), ratedAt = isoOf(it.ratedAtMs))
     }, remove = false)
 
-    override suspend fun remove(items: List<TrackerTitle>) = send(items.map { it to TraktRatingEntryDto(it.traktIds()) }, remove = true)
+    override suspend fun remove(items: List<TrackerTitle>) = send(items.map { it to TraktRatingMediaDto(ids = it.traktIds()) }, remove = true)
 
-    private suspend fun send(items: List<Pair<TrackerTitle, TraktRatingEntryDto>>, remove: Boolean) {
+    private suspend fun send(items: List<Pair<TrackerTitle, TraktRatingMediaDto>>, remove: Boolean) {
         if (items.isEmpty()) return
         val body = TraktRatingsRequestDto(
             movies = items.filter { it.first.movie }.map { it.second }.ifEmpty { null },
             shows = items.filterNot { it.first.movie }.map { it.second }.ifEmpty { null }
         )
-        val response = auth.executeAuthorizedWriteRequest {
-            if (remove) api.removeRatings(it, body) else api.addRatings(it, body)
+        val response = if (remove) {
+            auth.executeAuthorizedWriteRequest { api.removeRatings(it, body) }
+        } else {
+            auth.executeAuthorizedWriteRequest { api.addRatings(it, body) }
         } ?: error("Trakt not reachable")
         if (!response.isSuccessful) throw response.code().statusFailure()
     }

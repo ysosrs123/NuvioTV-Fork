@@ -28,6 +28,7 @@ private const val PAUSE_MS = 3_000L
 private const val MAX_FAILURES = 3
 private const val KEEP_AT_LEAST_ONE_IN = 4
 private const val DOCUMENTARY_KEY = "doc"
+private const val MIX_KEY_PREFIX = "mix_"
 
 @JsonClass(generateAdapter = true)
 data class ScoutMoodAiEntry(val checkedAt: Long = 0L, val rejected: List<String> = emptyList(), val triedAt: Long = 0L)
@@ -40,6 +41,9 @@ internal fun ScoutAnswers.scoutMoodAiKey(): String? = when {
     mood == null && watch == ScoutWatch.DOCUMENTARY -> DOCUMENTARY_KEY
     else -> null
 }
+
+/** A mix mood's verdict is kept apart from the picks mood of the same name: mixes draw from other shows. */
+internal fun ScoutMixFeel.scoutMoodAiKey(): String? = mood?.let { MIX_KEY_PREFIX + code }
 
 internal fun scoutMoodDue(entry: ScoutMoodAiEntry?, now: Long): Boolean = when {
     entry == null || now < entry.checkedAt -> true
@@ -87,15 +91,28 @@ class ScoutMoodAiStore @Inject constructor(
         if (!isOn()) return@withContext emptySet()
         read().moods[key]?.takeIf { scoutMoodVerdictFresh(it, now) }?.rejected.orEmpty().toSet()
     }
+
+    /** Shows the AI said do not fit a mix mood. Empty when the switch is off or no key is left. */
+    suspend fun rejected(feel: ScoutMixFeel, now: Long = System.currentTimeMillis()): Set<String> = withContext(Dispatchers.IO) {
+        val key = feel.scoutMoodAiKey() ?: return@withContext emptySet()
+        if (!isOn()) return@withContext emptySet()
+        read().moods[key]?.takeIf { scoutMoodVerdictFresh(it, now) }?.rejected.orEmpty().toSet()
+    }
 }
 
-/** About once a week, for a profile with a key and AI sorting on. Only title names and the mood are sent. */
+private class ScoutMoodAsk(val key: String, val words: String?, val listed: suspend () -> List<ScoutPick>)
+
+/**
+ * About once a week, for a profile with a key and AI sorting on. Only title names and the mood are sent. The moods of
+ * the picks are checked first, then the moods of the mixes, against the shows those mixes draw from.
+ */
 @Singleton
 class ScoutMoodCheck @Inject constructor(
     private val store: ScoutMoodAiStore,
     private val finder: dagger.Lazy<ScoutPicksFinder>,
     private val service: dagger.Lazy<AskService>,
-    private val profileManager: ProfileManager
+    private val profileManager: ProfileManager,
+    private val mixes: dagger.Lazy<ScoutReadyMixBuilder>
 ) {
     private fun meaning(mood: ScoutMood?): String? = when (mood) {
         ScoutMood.FEEL_GOOD -> "Feel-good: warm and uplifting"
@@ -110,6 +127,7 @@ class ScoutMoodCheck @Inject constructor(
         ScoutMood.TEARS -> "Tear-jerker: built to make you cry"
         ScoutMood.SLOW -> "Slow burn: patient pacing that builds gradually"
         ScoutMood.WEIRD -> "Weird and wonderful: strange, surreal, offbeat"
+        ScoutMood.MAGICAL -> "Magical: wonder, enchantment and fantasy"
         else -> null
     }
 
@@ -126,16 +144,22 @@ class ScoutMoodCheck @Inject constructor(
     private suspend fun checkAll(now: Long) {
         if (!store.isOn()) return
         val profileId = profileManager.activeProfileId.value
-        val asks = ScoutMood.entries.filter { it.sliceId != null }.map { ScoutAnswers(mood = it) to meaning(it) } +
+        val picks = ScoutMood.entries.filter { it.sliceId != null }.map { ScoutAnswers(mood = it) to meaning(it) } +
             (ScoutAnswers(watch = ScoutWatch.DOCUMENTARY) to "Documentary: a genuine factual programme")
+        val asks = picks.mapNotNull { (answers, words) ->
+            answers.scoutMoodAiKey()?.let { key -> ScoutMoodAsk(key, words) { picksFor(answers) } }
+        } + ScoutMixFeel.entries.mapNotNull { feel ->
+            feel.scoutMoodAiKey()?.let { key -> ScoutMoodAsk(key, meaning(feel.mood)?.let { "$it (a TV series)" }) { mixes.get().moodCandidates(feel, MOOD_CANDIDATES) } }
+        }
         val saved = store.read(profileId).moods
         var failures = 0
-        for ((answers, words) in asks) {
-            val key = answers.scoutMoodAiKey() ?: continue
+        for (ask in asks) {
+            val key = ask.key
+            val words = ask.words
             val entry = saved[key]
             if (words == null || !scoutMoodDue(entry, now)) continue
             val rejected = try {
-                verdict(key, answers, words)
+                verdict(key, ask.listed(), words)
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
@@ -154,10 +178,12 @@ class ScoutMoodCheck @Inject constructor(
         }
     }
 
-    private suspend fun verdict(key: String, answers: ScoutAnswers, words: String): List<String>? {
-        val listed = (1..MOOD_PAGES).flatMap { finder.get().fetchUnchecked(answers, it) }.distinctBy { it.key }.take(MOOD_CANDIDATES)
+    private suspend fun picksFor(answers: ScoutAnswers): List<ScoutPick> =
+        (1..MOOD_PAGES).flatMap { finder.get().fetchUnchecked(answers, it) }.distinctBy { it.key }.take(MOOD_CANDIDATES)
+
+    private suspend fun verdict(key: String, listed: List<ScoutPick>, words: String): List<String>? {
         if (listed.isEmpty()) return null
-        val kept = service.get().checkMood(words, listed.map { AskCandidate(it.key, it.name, it.released?.take(4)?.toIntOrNull(), it.tv) })
+        val kept = service.get().checkMood(words, listed.map { AskCandidate(it.key, it.name, it.released?.take(4)?.toIntOrNull(), it.tv, it.language) })
         return scoutMoodRejected(listed.map { it.key }, kept)?.also {
             Log.i(TAG, "Mood $key checked: ${it.size} of ${listed.size} left out")
         }

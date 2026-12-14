@@ -3,6 +3,7 @@ package com.nuvio.tv.core.scout
 import androidx.annotation.StringRes
 import com.nuvio.tv.R
 import com.nuvio.tv.domain.model.TmdbCollectionFilters
+import java.time.LocalDate
 import java.util.Locale
 
 enum class ScoutSliceGroup(@StringRes val titleRes: Int, val inPicker: Boolean = true) {
@@ -64,14 +65,31 @@ val SCOUT_PINNED_ART: Map<String, String> = mapOf(
 )
 
 const val SCOUT_AWARD_MIN_TITLES = 20
+const val SCOUT_LUNAR_NEW_YEAR = "theme_lunar_new_year"
+private const val LUNAR_LEAD_DAYS = 21L
+private const val LUNAR_TAIL_DAYS = 15L
+
+private val LUNAR_NEW_YEAR = mapOf(
+    2026 to "02-17", 2027 to "02-06", 2028 to "01-26", 2029 to "02-13", 2030 to "02-03", 2031 to "01-23",
+    2032 to "02-11", 2033 to "01-31", 2034 to "02-19", 2035 to "02-08", 2036 to "01-28"
+)
+
+/** Lunar New Year's Day, from the table while it lasts. */
+fun scoutLunarNewYear(year: Int): LocalDate? = LUNAR_NEW_YEAR[year]?.let { LocalDate.parse("$year-$it") }
+
+/** Tiles that only make sense at one time of year: Lunar New Year films from three weeks before to the Lantern Festival. */
+fun scoutSliceInSeason(id: String, today: LocalDate): Boolean = id != SCOUT_LUNAR_NEW_YEAR ||
+    listOf(today.year, today.year + 1).mapNotNull(::scoutLunarNewYear).any { day ->
+        !today.isBefore(day.minusDays(LUNAR_LEAD_DAYS)) && !today.isAfter(day.plusDays(LUNAR_TAIL_DAYS))
+    }
 private const val AWARD_SIDE_MIN_TITLES = 5
 
-/** Winners, or nominees who did not win, in the file's order (newest first). A side with only a stray title or two is left out. */
+/** Winners, or nominees who did not win, newest first: several awards take turns, so no single list fills the top. A side with only a stray title or two is left out. */
 fun scoutAwardTitles(choice: ScoutAwardChoice, lists: Map<String, ScoutAwardLists>): ScoutAwardTitles {
     val chosen = choice.awards.mapNotNull { lists[it] }
     fun side(won: (ScoutAwardLists) -> List<Int>, nominated: (ScoutAwardLists) -> List<Int>): List<Int> {
-        val winners = chosen.flatMap(won).distinct()
-        val ids = if (choice.winners) winners else chosen.flatMap(nominated).distinct() - winners.toSet()
+        val winners = interleavedOnce(chosen.map(won)) { it }
+        val ids = if (choice.winners) winners else interleavedOnce(chosen.map(nominated)) { it } - winners.toSet()
         return ids.takeIf { it.size >= AWARD_SIDE_MIN_TITLES }.orEmpty()
     }
     return ScoutAwardTitles(side({ it.wonMovies }, { it.nominatedMovies }), side({ it.wonSeries }, { it.nominatedSeries }))
@@ -226,6 +244,16 @@ private val GLOBE_TABS = listOf(
     tab(R.string.scout_award_tab_international, "globe_international")
 )
 
+private val FESTIVAL_TABS = listOf(
+    tab(R.string.scout_award_tab_berlin, "golden_bear"),
+    tab(R.string.scout_award_tab_locarno, "golden_leopard"),
+    tab(R.string.scout_award_tab_san_sebastian, "golden_shell"),
+    tab(R.string.scout_award_tab_karlovy_vary, "crystal_globe"),
+    tab(R.string.scout_award_tab_tokyo, "tokyo_grand_prix"),
+    tab(R.string.scout_award_tab_toronto, "tiff_peoples_choice"),
+    tab(R.string.scout_award_tab_sundance, "sundance_grand_jury")
+)
+
 private val EMMY_TABS = listOf(
     tab(R.string.scout_genre_drama, "emmy_drama"),
     tab(R.string.scout_genre_comedy, "emmy_comedy"),
@@ -343,6 +371,7 @@ object ScoutSlices {
         slice("theme_spy", ScoutSliceGroup.THEME, R.string.scout_slice_spy, both("470")),
         slice("theme_miniseries", ScoutSliceGroup.THEME, R.string.scout_slice_miniseries, null to quality(keywords = "11162", average = 7.2, votes = 50)),
         slice("theme_sitcom", ScoutSliceGroup.THEME, R.string.scout_slice_sitcom, null to quality(keywords = "193171", average = 7.0, votes = 50)),
+        ScoutSlice(SCOUT_LUNAR_NEW_YEAR, ScoutSliceGroup.THEME, R.string.scout_slice_lunar_new_year, award = ScoutAwardChoice(listOf("lunar_new_year"))),
         ScoutAnswers(family = true).slice().copy(id = FAMILY_NIGHT, titleParts = listOf(R.string.scout_family_night)),
         ScoutAnswers(time = ScoutTime.COMPLETE).slice().copy(id = "complete_series", group = ScoutSliceGroup.LENGTH, titleParts = listOf(R.string.scout_complete_series)),
         genre(28, R.string.scout_genre_action, "10759"),
@@ -377,6 +406,28 @@ object ScoutSlices {
         award("emmy_nominees", R.string.scout_award_emmy_nominees, "emmy_drama", "emmy_comedy", winners = false, tabs = EMMY_TABS),
         award("actor", R.string.scout_award_actor, "actor_award_cast"),
         award("criterion", R.string.scout_award_criterion, "criterion_collection"),
+        award("aacta", R.string.scout_award_aacta, "aacta_best_film"),
+        award("cesar", R.string.scout_award_cesar, "cesar_best_film"),
+        award("goya", R.string.scout_award_goya, "goya_best_film"),
+        award("david", R.string.scout_award_david, "david_best_film"),
+        award("german", R.string.scout_award_german, "german_best_film"),
+        award("japan_academy", R.string.scout_award_japan_academy, "japan_academy_picture"),
+        award("korea", R.string.scout_award_korea, "blue_dragon_best_film", "baeksang_best_film"),
+        award("golden_horse", R.string.scout_award_golden_horse, "golden_horse_best_film"),
+        award("india", R.string.scout_award_india, "filmfare_best_film", "national_award_india_feature"),
+        award("ariel", R.string.scout_award_ariel, "ariel_best_picture"),
+        award("guldbagge", R.string.scout_award_guldbagge, "guldbagge_best_film"),
+        award("denmark", R.string.scout_award_denmark, "bodil_best_danish", "robert_best_danish"),
+        award("amanda", R.string.scout_award_amanda, "amanda_best_film"),
+        award("jussi", R.string.scout_award_jussi, "jussi_best_film"),
+        award("canada", R.string.scout_award_canada, "canadian_screen_best_film"),
+        award("hong_kong", R.string.scout_award_hong_kong, "hk_film_award_best_film"),
+        award("golden_rooster", R.string.scout_award_golden_rooster, "golden_rooster_best_film"),
+        award("silver_condor", R.string.scout_award_silver_condor, "silver_condor_best_film"),
+        award("grande_otelo", R.string.scout_award_grande_otelo, "grande_otelo_best_film"),
+        award("festivals", R.string.scout_award_festivals, *FESTIVAL_TABS.flatMap { it.awards }.toTypedArray(), tabs = FESTIVAL_TABS),
+        award("european", R.string.scout_award_european, "european_film_best"),
+        award("spirit", R.string.scout_award_spirit, "spirit_best_film"),
         slice("acclaim_top", ScoutSliceGroup.ACCLAIM, R.string.scout_slice_top_rated,
             quality(average = 8.0, votes = 5000) to quality(average = 8.3, votes = 1000), TOP),
         slice("acclaim_gems", ScoutSliceGroup.ACCLAIM, R.string.scout_row_gems,

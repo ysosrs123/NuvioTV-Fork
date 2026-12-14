@@ -2,8 +2,14 @@ package com.nuvio.tv.core.scout.ask
 
 import android.content.Context
 import com.nuvio.tv.BuildConfig
+import com.nuvio.tv.core.aitranslate.AiSubtitleService
+import com.nuvio.tv.core.aitranslate.TranslateConnectors
+import com.nuvio.tv.core.aitranslate.TranslateMeter
+import com.nuvio.tv.core.aitranslate.TranslateModels
 import com.nuvio.tv.core.poster.CustomPosterScreen
 import com.nuvio.tv.core.scout.ScoutArtwork
+import com.nuvio.tv.core.network.NetworkResult
+import com.nuvio.tv.core.tmdb.TmdbCollectionSourceResolver
 import com.nuvio.tv.core.tmdb.TmdbImageSizes
 import com.nuvio.tv.data.local.TmdbSettingsDataStore
 import com.nuvio.tv.data.remote.api.TmdbApi
@@ -29,6 +35,9 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
@@ -144,6 +153,8 @@ class TmdbAskTitleLookup @Inject constructor(
 internal class AskEngine(
     private val transport: AskTransport,
     private val lookup: AskTitleLookup,
+    /** The profile's AI spend for today, shared with subtitle translation; null counts nothing. */
+    private val meter: () -> TranslateMeter? = { null },
     private val now: () -> Long = System::currentTimeMillis
 ) {
     private val newest = ConcurrentHashMap<AskProvider, Pair<String, Long>>()
@@ -162,10 +173,21 @@ internal class AskEngine(
         return found
     }
 
-    private suspend fun attempt(config: AskConfig, prompt: AskPrompt, model: String): AskReply = try {
-        AskConnectors.parseReply(config, transport.send(AskConnectors.answerRequest(config, prompt, model)))
-    } catch (_: IOException) {
-        AskReply.Failed(AskFailure.NETWORK)
+    /**
+     * Each request is paid for before it goes, like a translation batch: the most it could cost is reserved
+     * against the daily limit, then settled from the reply. A call that never got an answer keeps its reserve.
+     */
+    private suspend fun attempt(config: AskConfig, prompt: AskPrompt, model: String): AskReply {
+        val meter = meter()
+        val reserve = askReserveMicroUsd(model, prompt)
+        if (meter != null && !meter.tryReserve(reserve)) return AskReply.Failed(AskFailure.DAILY_LIMIT)
+        val response = try {
+            transport.send(AskConnectors.answerRequest(config, prompt, model))
+        } catch (_: IOException) {
+            return AskReply.Failed(AskFailure.NETWORK)
+        }
+        meter?.add((TranslateConnectors.replyCostMicroUsd(config, model, response) ?: reserve) - reserve)
+        return AskConnectors.parseReply(config, response)
     }
 
     /**
@@ -179,6 +201,7 @@ internal class AskEngine(
         val model = lead ?: base
         val chain = listOfNotNull(lead) + base + config.provider.fallbacks
         val started = now()
+        var current = model
         var result = attempt(config, prompt, model)
         var tries = 1
         while (true) {
@@ -188,7 +211,8 @@ internal class AskEngine(
             }
             if (failure == AskFailure.MODEL_GONE && model != config.baseModel && tries == 1) {
                 newest.remove(config.provider)
-                result = attempt(config, prompt, config.baseModel)
+                current = config.baseModel
+                result = attempt(config, prompt, current)
                 tries++
                 continue
             }
@@ -199,20 +223,23 @@ internal class AskEngine(
                 else -> false
             }
             if (!retry || now() - started > RETRY_BUDGET_MS) return result
-            if (failure != AskFailure.RATE_LIMITED) delay((BACKOFF_MS shl (tries - 1)) + Random.nextLong(JITTER_MS))
-            result = attempt(config, prompt, chain[minOf(tries, chain.lastIndex)])
+            val next = chain[minOf(tries, chain.lastIndex)]
+            if (failure != AskFailure.RATE_LIMITED || next == current) delay((BACKOFF_MS shl (tries - 1)) + Random.nextLong(JITTER_MS))
+            current = next
+            result = attempt(config, prompt, next)
             tries++
         }
     }
 
     suspend fun ask(config: AskConfig, question: String, taste: AskTaste, answerLanguage: String, seen: AskSeen = AskSeen()): AskOutcome {
-        val text = when (val reply = reply(config, buildAskPrompt(question, taste, answerLanguage), question = true)) {
+        val today = Instant.ofEpochMilli(now()).atZone(ZoneId.systemDefault()).toLocalDate()
+        val text = when (val reply = reply(config, buildAskPrompt(question, taste, answerLanguage, today.takeIf { it.year >= CLOCK_SET_YEAR }), question = true)) {
             is AskReply.Failed -> return AskOutcome.Failed(reply.failure)
             is AskReply.Text -> reply
         }
         val parsed = AskConnectors.parseAnswer(text.text, text.cutOff)
             ?: return AskOutcome.Failed(if (text.cutOff) AskFailure.CUT_OFF else AskFailure.BAD_ANSWER)
-        val found = lookUpAll(parsed.picks).map { it.copy(seen = seen.blocks(it.meta), watched = seen.finished(it.meta)) }
+        val found = lookUpAll(parsed.picks.filter { plausibleYear(it.year, today.year) }).map { it.copy(seen = seen.blocks(it.meta), watched = seen.finished(it.meta)) }
         if (found.isEmpty()) return AskOutcome.Failed(AskFailure.NOTHING_FOUND)
         if (parsed.includeSeen) return AskOutcome.Answer(parsed.rowName, found)
         val (held, items) = found.partition(AskItem::seen)
@@ -229,6 +256,18 @@ internal class AskEngine(
         val text = reply(config, buildMoodPrompt(mood, candidates)) as? AskReply.Text ?: return null
         if (text.cutOff) return null
         return parseMoodKeep(text.text, candidates.size)?.map { candidates[it - 1].key }?.toSet()
+    }
+
+    suspend fun tagTitles(config: AskConfig, candidates: List<AskCandidate>, tags: List<String>): Map<String, List<String>>? {
+        val text = reply(config, buildTagPrompt(candidates, tags)) as? AskReply.Text ?: return null
+        val parsed = AskConnectors.parseAnswer(text.text, text.cutOff) ?: return null
+        return parseTags(parsed, candidates.size, tags.toSet()).mapKeys { candidates[it.key - 1].key }
+    }
+
+    suspend fun recipe(config: AskConfig, question: String, taste: AskTaste, today: LocalDate): AskRecipeDraft? {
+        val text = reply(config, buildRecipePrompt(question, taste.leaveOutGenres, today)) as? AskReply.Text ?: return null
+        if (text.cutOff) return null
+        return parseRecipeDraft(text.text)
     }
 
     suspend fun writeSummary(config: AskConfig, taste: AskTaste, answerLanguage: String): AskSummaryOutcome =
@@ -252,6 +291,20 @@ internal class AskEngine(
     }
 }
 
+/** The most one request can cost: its prompt, counted generously, and a reply of the full length allowed. */
+internal fun askReserveMicroUsd(model: String, prompt: AskPrompt): Long {
+    val (input, output) = TranslateModels.microUsdPerToken(model)
+    val inputTokens = (prompt.system.length + prompt.user.length) / 3 + 1
+    return Math.round(inputTokens * input + ASK_MAX_OUTPUT_TOKENS * output)
+}
+
+internal fun plausibleYear(year: Int?, thisYear: Int): Boolean =
+    thisYear < CLOCK_SET_YEAR || year == null || year <= thisYear + 1
+
+internal const val CLOCK_SET_YEAR = 2025
+private const val ASK_RECIPE_KEYWORDS = 3
+private const val ASK_RECIPE_PAGES = 3
+
 /** The only way a question leaves the box: this is everything the AI is told. */
 private const val ART_RETRY_MS = 2_000L
 
@@ -263,9 +316,11 @@ class AskService @Inject constructor(
     private val artwork: ScoutArtwork,
     private val vault: AskKeyVault,
     private val watchProgress: dagger.Lazy<WatchProgressRepository>,
-    private val tasteSources: Set<@JvmSuppressWildcards AskTasteSource>
+    private val resolver: TmdbCollectionSourceResolver,
+    private val tasteSources: Set<@JvmSuppressWildcards AskTasteSource>,
+    private val aiSubtitles: dagger.Lazy<AiSubtitleService>
 ) {
-    private val engine = AskEngine(transport, lookup)
+    private val engine = AskEngine(transport, lookup, meter = { aiSubtitles.get().meter })
 
     suspend fun ask(question: String): AskOutcome {
         val config = vault.current().activeConfig ?: return AskOutcome.Failed(AskFailure.NO_KEY)
@@ -313,6 +368,43 @@ class AskService @Inject constructor(
 
     suspend fun testKey(config: AskConfig): AskKeyTest = engine.testKey(config)
 
+    /** One question to the AI when a row is kept: only the request and left-out genres leave the box. */
+    suspend fun recipeFor(question: String): AskRecipeResult {
+        val config = vault.current().activeConfig ?: return AskRecipeResult.TryLater
+        val today = LocalDate.now().takeIf { it.year >= CLOCK_SET_YEAR } ?: return AskRecipeResult.TryLater
+        val taste = tasteSources.firstOrNull()?.taste() ?: AskTaste()
+        val draft = engine.recipe(config, question, taste, today) ?: return AskRecipeResult.TryLater
+        if (!draft.fits) return AskRecipeResult.None
+        val ids = draft.keywords.take(ASK_RECIPE_KEYWORDS).mapNotNull { name ->
+            val found = try {
+                resolver.searchKeywords(name)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                emptyMap()
+            }
+            found.entries.firstOrNull { it.value.equals(name, ignoreCase = true) }?.let { name to it.key }
+        }.toMap()
+        return draft.toRecipe(ids, today.year)?.let(AskRecipeResult::Made) ?: AskRecipeResult.None
+    }
+
+    suspend fun seenNow(): AskSeen = seen()
+
+    /** A recipe's titles from TMDB, without the AI; null when TMDB did not answer. */
+    suspend fun recipeTitles(recipe: AskRecipe, name: String): List<MetaPreview>? {
+        val today = LocalDate.now().takeIf { it.year >= CLOCK_SET_YEAR } ?: return null
+        val source = recipe.source(name, today)
+        val seen = seen()
+        val found = ArrayList<MetaPreview>()
+        for (page in 1..ASK_RECIPE_PAGES) {
+            val result = resolver.resolve(source, page).first { it !is NetworkResult.Loading }
+            val row = (result as? NetworkResult.Success)?.data ?: return if (page == 1) null else found
+            found += row.items.filterNot(seen::blocks)
+            if (found.size >= ASK_MAX_TITLES || !row.hasMore) break
+        }
+        return found.distinctBy(MetaPreview::id).take(ASK_MAX_TITLES)
+    }
+
     suspend fun sortPicks(candidates: List<AskCandidate>): List<AskRanked>? {
         val config = vault.current().activeConfig ?: return null
         return engine.sortPicks(config, candidates, tasteSources.firstOrNull()?.taste() ?: AskTaste(), answerLanguage())
@@ -322,6 +414,12 @@ class AskService @Inject constructor(
     suspend fun checkMood(mood: String, candidates: List<AskCandidate>): Set<String>? {
         val config = vault.current().activeConfig ?: return null
         return engine.checkMood(config, mood, candidates)
+    }
+
+    /** Only title names, years, types and their own languages leave the box, with Arc's fixed tag list. */
+    suspend fun tagTitles(candidates: List<AskCandidate>, tags: List<String>): Map<String, List<String>>? {
+        val config = vault.current().activeConfig ?: return null
+        return engine.tagTitles(config, candidates, tags)
     }
 
     suspend fun writeSummary(): AskSummaryOutcome {
@@ -334,6 +432,6 @@ class AskService @Inject constructor(
     private fun answerLanguage(): String {
         val tag = context.getSharedPreferences("app_locale", Context.MODE_PRIVATE).getString("locale_tag", null)
         val locale = if (tag.isNullOrEmpty()) Locale.getDefault() else Locale.forLanguageTag(tag)
-        return locale.getDisplayLanguage(Locale.ENGLISH).ifBlank { "English" }
+        return askAnswerLanguage(locale)
     }
 }

@@ -116,6 +116,7 @@ class ScoutCatalogProvider @Inject constructor(
             catalogRowLegacyKey(ADDON_ID, ROW_TYPE, CATALOG_PICKED),
             catalogRowLegacyKey(ADDON_ID, ROW_TYPE, CATALOG_NEW),
             catalogRowLegacyKey(ADDON_ID, ROW_TYPE, CATALOG_TRENDING),
+            catalogRowLegacyKey(ADDON_ID, ROW_TYPE, CATALOG_LANGUAGE),
             *slotKeys.toTypedArray(),
             "collection_$TILES_COLLECTION_ID",
             catalogRowLegacyKey(ADDON_ID, ROW_TYPE, CATALOG_BECAUSE + 0),
@@ -131,7 +132,7 @@ class ScoutCatalogProvider @Inject constructor(
         slotKeys.take(slot).lastOrNull { it in saved }?.let { return it }
         val legacyPrefix = catalogRowLegacyKey(ADDON_ID, ROW_TYPE, CATALOG_TASTE)
         saved.firstOrNull { it.startsWith(legacyPrefix) && it !in slotKeys }?.let { return it }
-        return listOf(CATALOG_PICKED, CATALOG_NEW, CATALOG_TRENDING)
+        return listOf(CATALOG_PICKED, CATALOG_NEW, CATALOG_TRENDING, CATALOG_LANGUAGE)
             .map { catalogRowLegacyKey(ADDON_ID, ROW_TYPE, it) }
             .filter { it in saved }
             .maxByOrNull(saved::indexOf)
@@ -201,6 +202,11 @@ class ScoutCatalogProvider @Inject constructor(
             if (settings.pickedRow && !pool?.picked.isNullOrEmpty()) add(descriptor(CATALOG_PICKED, context.getString(R.string.scout_row_picked)))
             if (settings.pickedRow && !pool?.newForYou.isNullOrEmpty()) add(descriptor(CATALOG_NEW, context.getString(R.string.scout_picks_row_new)))
             if (settings.pickedRow && !pool?.trendingForYou.isNullOrEmpty()) add(descriptor(CATALOG_TRENDING, context.getString(R.string.scout_picks_row_trending)))
+            val popularLanguage = pool?.popularLanguage
+            if (settings.pickedRow && popularLanguage != null && !pool?.popularInLanguage.isNullOrEmpty() && popularLanguage !in leftOut.languages) {
+                val name = scoutLanguageLocale(popularLanguage).getDisplayLanguage(context.resources.configuration.locales[0]).ifBlank { popularLanguage }
+                add(descriptor(CATALOG_LANGUAGE, context.getString(R.string.scout_picks_row_language, name)))
+            }
             if (settings.genreRows) pool?.tasteRows?.take(SCOUT_ROWS_MAX)?.forEachIndexed { index, row ->
                 add(descriptor(CATALOG_TASTE + scoutTasteSlotId(index), tasteRowName(row)))
             }
@@ -209,7 +215,8 @@ class ScoutCatalogProvider @Inject constructor(
             }
             if (settings.gemsRow && !pool?.gems.isNullOrEmpty()) add(descriptor(CATALOG_GEMS, context.getString(R.string.scout_row_gems)))
             settings.savedSlices.forEach { id ->
-                ScoutSlices.byId(id)?.takeUnless(leftOut::covers)?.let { add(descriptor(CATALOG_SAVED + id, sliceTitle(it))) }
+                ScoutSlices.byId(id)?.takeUnless(leftOut::covers)?.takeIf { scoutSliceInSeason(it.id, java.time.LocalDate.now()) }
+                    ?.let { add(descriptor(CATALOG_SAVED + id, sliceTitle(it))) }
             }
         }
         if (catalogs.isEmpty()) return emptyList()
@@ -291,31 +298,17 @@ class ScoutCatalogProvider @Inject constructor(
         )
     }
 
-    private val awardLists: Map<String, ScoutAwardLists> by lazy { runCatching { readAwards() }.getOrDefault(emptyMap()) }
-
-    private fun readAwards(): Map<String, ScoutAwardLists> {
-        val text = context.assets.open(AWARDS_FILE).bufferedReader().use { it.readText() }
-        val awards = JSONObject(text).getJSONObject("awards")
-        fun ints(side: JSONObject?, name: String): List<Int> {
-            val list = side?.optJSONArray(name) ?: return emptyList()
-            return List(list.length()) { list.getInt(it) }
-        }
-        return awards.keys().asSequence().associateWith { key ->
-            val award = awards.getJSONObject(key)
-            val won = award.optJSONObject("won")
-            val nominated = award.optJSONObject("nominated")
-            ScoutAwardLists(ints(won, "movie"), ints(won, "tv"), ints(nominated, "movie"), ints(nominated, "tv"))
-        }
-    }
+    private val awardLists: Map<String, ScoutAwardLists> get() = ScoutAwardFile.of(appContext)
 
     private fun titlesOf(slice: ScoutSlice) = slice.award?.let { scoutAwardTitles(it, awardLists) }
 
     /**
      * An award with too few titles would be a nearly empty page, so it gets no tile; nor does a tile whose language
-     * or genre is left out, such as Japanese with Japanese left out.
+     * or genre is left out, such as Japanese with Japanese left out, nor a seasonal tile out of its season.
      */
-    fun offered(slice: ScoutSlice, leftOut: ScoutLeaveOut? = null): Boolean =
-        !(leftOut ?: leaveOut).covers(slice) && (titlesOf(slice)?.let { it.count >= SCOUT_AWARD_MIN_TITLES } ?: true)
+    fun offered(slice: ScoutSlice, leftOut: ScoutLeaveOut? = null, today: java.time.LocalDate = java.time.LocalDate.now()): Boolean =
+        !(leftOut ?: leaveOut).covers(slice) && scoutSliceInSeason(slice.id, today) &&
+            (titlesOf(slice)?.let { it.count >= SCOUT_AWARD_MIN_TITLES } ?: true)
 
     /** Leave out genres and languages as set now, for pages that must not wait for Home to rebuild. */
     val leaveOutNow: Flow<ScoutLeaveOut> get() = store.profile.map { ScoutLeaveOut.of(it.settings) }.distinctUntilChanged()
@@ -385,6 +378,7 @@ class ScoutCatalogProvider @Inject constructor(
             catalogId == CATALOG_GEMS -> pool?.gems.orEmpty()
             catalogId == CATALOG_NEW -> pool?.newForYou.orEmpty()
             catalogId == CATALOG_TRENDING -> pool?.trendingForYou.orEmpty()
+            catalogId == CATALOG_LANGUAGE -> pool?.popularInLanguage.orEmpty()
             catalogId.startsWith(CATALOG_TASTE) ->
                 scoutTasteSlotIndex(catalogId.removePrefix(CATALOG_TASTE))?.let { pool?.tasteRows?.getOrNull(it) }?.picks.orEmpty()
             else -> emptyList()
@@ -416,13 +410,21 @@ class ScoutCatalogProvider @Inject constructor(
     ): CatalogRow {
         val leftOut = ScoutLeaveOut.of(store.profile.first().settings)
         val slice = ScoutSlices.byId(catalogId.removePrefix(CATALOG_SAVED))?.takeUnless(leftOut::covers)
+            ?.takeIf { scoutSliceInSeason(it.id, java.time.LocalDate.now()) }
         val lists = if (skip > 0 || slice == null) emptyList() else sourcesFor(slice, leftOut).map { source ->
             val result = resolver.resolve(source).first { it !is com.nuvio.tv.core.network.NetworkResult.Loading }
             (result as? com.nuvio.tv.core.network.NetworkResult.Success)?.data?.items.orEmpty()
         }
         val all = interleavedOnce(lists) { it.id to it.apiType }
         val check = scoutRowLimit(com.nuvio.tv.core.ratinglimit.ratingLimitGateOrNull(appContext), ScoutSlices.isFamily(slice?.id.orEmpty()))
-        val mixed = scoutKeepFitting(check, all) { it.id to it.apiType }
+        val fitting = scoutKeepFitting(check, all) { it.id to it.apiType }
+        val mixed = if (slice == null || slice.group == ScoutSliceGroup.ACCLAIM) fitting else scoutOrderByTaste(
+            fitting, engine.pool.value, System.currentTimeMillis() / TASTE_ORDER_DAY_MS,
+            key = { (if (it.apiType == "movie") "movie:" else "tv:") + it.id.removePrefix("tmdb:") },
+            genres = { it.tmdbGenreIds.orEmpty() },
+            language = { it.originalLanguage },
+            rating = { it.imdbRating }
+        )
         return CatalogRow(
             addonId = addonId,
             addonName = addonName,
@@ -437,11 +439,15 @@ class ScoutCatalogProvider @Inject constructor(
         )
     }
 
+    private val keywordNames by lazy { ScoutKeywordNames.of(appContext) }
+
     private fun ScoutPick.whyLine(): String? {
-        val word = whyKeyword?.takeIf { context.resources.configuration.locales[0].language == "en" }
+        val locale = context.resources.configuration.locales[0]
+        val word = whyKeyword?.let { keywordNames.name(it, locale) }
+        val withPerson = whyKeyword?.let { keywordNames.withPerson(it, locale) }
         val person = whyPerson
         return when {
-            person != null && word != null && whyLoved -> context.getString(R.string.scout_picks_why_person_keyword, person, word)
+            person != null && withPerson != null && whyLoved -> context.getString(R.string.scout_picks_why_person_keyword, person, withPerson)
             person != null && whyLoved -> context.getString(R.string.scout_picks_why_person_loved, person)
             person != null -> context.getString(R.string.scout_picks_why_person, person)
             word != null -> context.getString(R.string.scout_picks_why_keyword, word)
@@ -452,7 +458,7 @@ class ScoutCatalogProvider @Inject constructor(
     private fun tasteRowName(row: com.nuvio.tv.domain.model.ScoutTasteRow): String {
         val genre = row.genre?.let { ScoutSlices.byId("genre_$it") }?.takeIf { it.titleRes != 0 }?.let { context.getString(it.titleRes) }
         val language = row.language?.takeIf { it != "en" }?.let { java.util.Locale(it).displayLanguage }
-        val word = row.keyword?.takeIf { context.resources.configuration.locales[0].language == "en" }
+        val word = row.keyword?.let { keywordNames.standalone(it, context.resources.configuration.locales[0]) }
         return when {
             genre != null && language != null -> context.getString(R.string.scout_picks_row_genre_language, genre, language)
             genre != null && word != null -> context.getString(R.string.scout_picks_row_genre_keyword, genre, word)
@@ -492,7 +498,6 @@ class ScoutCatalogProvider @Inject constructor(
         const val TILES_COLLECTION_ID = "scout_tiles"
         private const val HERO_WAIT_MS = 20_000L
         private const val HERO_KEEP_MS = 24L * 60 * 60 * 1000
-        private const val AWARDS_FILE = "scout_awards.json"
         private const val ART_FOLDER = "scout_art"
         private const val COMPLETE_SERIES = "complete_series"
         private const val TMDB_ORIGINAL = "https://image.tmdb.org/t/p/original"
@@ -504,9 +509,13 @@ class ScoutCatalogProvider @Inject constructor(
         const val CATALOG_TASTE = "taste_"
         const val CATALOG_NEW = "new_for_you"
         const val CATALOG_TRENDING = "trending_for_you"
+        const val CATALOG_LANGUAGE = "popular_in_language"
         const val CATALOG_SAVED = "saved_"
     }
 }
+
+/** Saved rows keep the same order for a day, then shuffle a little within what suits the profile. */
+private const val TASTE_ORDER_DAY_MS = 24L * 60 * 60 * 1000
 
 /** Genre rows sit in fixed places on Home; the genre in each place may change from day to day. */
 internal fun scoutTasteSlotId(index: Int): String = "slot${index + 1}"

@@ -35,22 +35,32 @@ internal object AskKeysCodec {
                 putJsonObject(provider.id) {
                     put("key", config.key)
                     put("model", config.model)
-                    put("baseUrl", config.baseUrl)
                 }
             }
         }
     }.toString()
 
-    fun decode(raw: String?): AskKeys {
-        if (raw.isNullOrBlank()) return AskKeys()
-        val root = runCatching { json.parseToJsonElement(raw).jsonObject }.getOrNull() ?: return AskKeys()
-        val configs = (root["configs"] as? JsonObject).orEmpty().mapNotNull { (id, value) ->
+    fun decode(raw: String?): AskKeys = read(raw).first
+
+    /**
+     * The keys, and whether the stored text held a service Arc no longer offers. Its key is dropped, and when it
+     * was the one in use, the next saved key takes over.
+     */
+    fun read(raw: String?): Pair<AskKeys, Boolean> {
+        if (raw.isNullOrBlank()) return AskKeys() to false
+        val root = runCatching { json.parseToJsonElement(raw).jsonObject }.getOrNull() ?: return AskKeys() to false
+        val stored = (root["configs"] as? JsonObject).orEmpty()
+        val configs = stored.mapNotNull { (id, value) ->
             val provider = AskProvider.fromId(id) ?: return@mapNotNull null
             val obj = value as? JsonObject ?: return@mapNotNull null
             val key = obj.text("key") ?: return@mapNotNull null
-            provider to AskConfig(provider, key, obj.text("model").orEmpty(), obj.text("baseUrl").orEmpty())
+            provider to AskConfig(provider, key, obj.text("model").orEmpty())
         }.toMap()
-        return AskKeys(AskProvider.fromId(root.text("active"))?.takeIf(configs::containsKey), configs)
+        val activeId = root.text("active")
+        val dropped = stored.keys.any { AskProvider.fromId(it) == null }
+        val active = AskProvider.fromId(activeId)?.takeIf(configs::containsKey)
+            ?: configs.keys.firstOrNull()?.takeIf { activeId != null && AskProvider.fromId(activeId) == null }
+        return AskKeys(active, configs) to dropped
     }
 
     private fun JsonObject.text(name: String) = (this[name] as? JsonPrimitive)?.contentOrNull
@@ -72,9 +82,11 @@ class AskKeyVault @Inject constructor(
 
     fun current(): AskKeys = read(profileManager.get().activeProfileId.value)
 
-    fun save(config: AskConfig) {
+    fun save(config: AskConfig, makeActive: Boolean = true) {
         val id = profileManager.get().activeProfileId.value
-        protected.write(id, AskKeysCodec.encode(AskKeys(config.provider, read(id).configs + (config.provider to config))))
+        val keys = read(id)
+        val active = if (makeActive) config.provider else keys.active ?: config.provider
+        protected.write(id, AskKeysCodec.encode(AskKeys(active, keys.configs + (config.provider to config))))
         changes.value++
     }
 
@@ -95,7 +107,11 @@ class AskKeyVault @Inject constructor(
         changes.value++
     }
 
-    private fun read(profileId: Int): AskKeys = AskKeysCodec.decode(protected.read(profileId))
+    private fun read(profileId: Int): AskKeys {
+        val (keys, dropped) = AskKeysCodec.read(protected.read(profileId))
+        if (dropped) protected.write(profileId, if (keys.configs.isEmpty()) null else AskKeysCodec.encode(keys))
+        return keys
+    }
 
     override fun removeProfile(profileId: Int) {
         protected.write(profileId, null)

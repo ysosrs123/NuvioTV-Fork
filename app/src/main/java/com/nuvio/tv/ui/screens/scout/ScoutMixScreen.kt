@@ -3,6 +3,7 @@ package com.nuvio.tv.ui.screens.scout
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -95,6 +96,8 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.util.formatHeroRuntime
 import com.nuvio.tv.ui.util.localizedGenreLabel
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
+import com.nuvio.tv.ui.v2.components.arcSurfaceColor
+import com.nuvio.tv.ui.v2.components.arcTileEdge
 import com.nuvio.tv.ui.v2.components.nuvioV2Focus
 
 private const val FIND = "find"
@@ -498,7 +501,7 @@ private fun MixTile(
 ) {
     var focused by remember { mutableStateOf(false) }
     var logoFailed by remember(logo) { mutableStateOf(false) }
-    MixCard(width = width, corner = corner, focusRequester = focusRequester, description = name, onClick = onClick, onFocus = { focused = it }) {
+    MixCard(width = width, corner = corner, focusRequester = focusRequester, description = name, onClick = onClick, onFocus = { focused = it }, bare = picture == null) {
         AsyncImage(
             model = picture,
             contentDescription = null,
@@ -542,6 +545,7 @@ private fun MixCard(
     description: String,
     onClick: () -> Unit,
     onFocus: (Boolean) -> Unit = {},
+    bare: Boolean = false,
     content: @Composable BoxScope.() -> Unit
 ) {
     val v2 = LocalV2Appearance.current != null
@@ -552,11 +556,12 @@ private fun MixCard(
         onClick = onClick,
         shape = shape,
         light = v2,
-        containerColor = NuvioTheme.colors.BackgroundCard,
+        containerColor = arcSurfaceColor(NuvioTheme.colors.BackgroundCard),
         focusedBorder = if (v2) Border.None else Border(border = ring, shape = shape),
         modifier = Modifier
             .width(width)
             .aspectRatio(16f / 9f)
+            .arcTileEdge(shape, on = bare && !focused)
             .semantics { contentDescription = description }
             .nuvioV2Focus(focused, shape, stationary = true)
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)

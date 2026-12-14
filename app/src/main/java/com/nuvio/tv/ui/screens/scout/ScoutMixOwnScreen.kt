@@ -61,6 +61,7 @@ import com.nuvio.tv.core.scout.ScoutReadyMixBuilder
 import com.nuvio.tv.core.scout.ScoutWidened
 import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.v2.components.arcSurfaceColor
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -311,7 +312,7 @@ fun ScoutMixOwnScreen(
                             .height(POSTER_HEIGHT)
                             .width(POSTER_HEIGHT * 2f / 3f)
                             .clip(RoundedCornerShape(NuvioTheme.radii.md))
-                            .background(NuvioTheme.colors.BackgroundCard)
+                            .background(arcSurfaceColor(NuvioTheme.colors.BackgroundCard))
                     )
                 }
             }

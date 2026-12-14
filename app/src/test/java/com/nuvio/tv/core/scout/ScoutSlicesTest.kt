@@ -19,8 +19,8 @@ class ScoutSlicesTest {
     @Test
     fun `award tiles sit above the acclaim tiles`() {
         val ids = ScoutSlices.inGroup(ScoutSliceGroup.ACCLAIM).map { it.id }
-        assertEquals(16, ids.size)
-        assertTrue(ids.take(12).all { it.startsWith("award_") })
+        assertEquals(38, ids.size)
+        assertTrue(ids.take(34).all { it.startsWith("award_") })
     }
 
     @Test
@@ -86,14 +86,34 @@ class ScoutSlicesTest {
     }
 
     @Test
-    fun `winners keep the file's order and combine several awards`() {
+    fun `several awards take turns from the newest`() {
         val lists = mapOf(
             "a" to ScoutAwardLists(wonSeries = listOf(1, 2, 3)),
             "b" to ScoutAwardLists(wonSeries = listOf(9, 8, 3))
         )
         val titles = scoutAwardTitles(ScoutAwardChoice(listOf("a", "b")), lists)
-        assertEquals(listOf(1, 2, 3, 9, 8), titles.series)
+        assertEquals(listOf(1, 9, 2, 8, 3), titles.series)
         assertEquals(5, titles.count)
+    }
+
+    @Test
+    fun `the festival all tab mixes every festival instead of listing the first one in full`() {
+        val festivals = ScoutSlices.byId("award_festivals")?.award
+        assertNotNull(festivals)
+        val lists = festivals!!.awards.mapIndexed { i, id ->
+            id to ScoutAwardLists(wonMovies = (1..10).map { year -> i * 100 + year })
+        }.toMap()
+        val top = scoutAwardTitles(festivals, lists).movies.take(festivals.awards.size)
+        assertEquals(festivals.awards.indices.map { it * 100 + 1 }, top)
+    }
+
+    @Test
+    fun `nominees from several awards take turns too`() {
+        val lists = mapOf(
+            "a" to ScoutAwardLists(wonMovies = listOf(1), nominatedMovies = listOf(1, 2, 3, 4)),
+            "b" to ScoutAwardLists(nominatedMovies = listOf(7, 6, 5))
+        )
+        assertEquals(listOf(7, 2, 6, 3, 5, 4), scoutAwardTitles(ScoutAwardChoice(listOf("a", "b"), winners = false), lists).movies)
     }
 
     @Test

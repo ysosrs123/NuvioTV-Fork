@@ -50,6 +50,31 @@ private const val FRESH_LOOKUPS = 150
 private const val FRESH_SKIP_TOP = 20
 private const val FRESH_WINDOW_MS = 270L * 24 * 60 * 60 * 1000
 private const val RELATED_MAX_AGE_MS = 30L * 24 * 60 * 60 * 1000
+private const val POPULAR_FILM_VOTES = 50
+private const val POPULAR_SERIES_VOTES = 20
+private const val POPULAR_ROW_ITEMS = 30
+private const val POPULAR_ROW_FEWEST = 8
+private const val POPULAR_MAIN_SHARE = 0.25
+private const val AWARD_SOURCE_WEIGHT = 1.0
+private const val AWARD_SOURCE_TITLES = 30
+private const val SCOUT_SERIES_PEOPLE_MEAN = "10763,10764,10766,10767"
+
+/**
+ * The language for "Popular in": the one the profile watches most when that is not English and carries at least a
+ * quarter of its weight, otherwise the app's language when that is not English. None for English, or a left-out one.
+ */
+internal fun scoutPopularLanguage(taste: ScoutTasteVector, appLanguage: String?, leftOut: Set<String>): String? {
+    val main = taste.languages.filterValues { it > 0 }.maxByOrNull { it.value }
+    val watched = main?.key?.takeIf { it != "en" && main.value / taste.total >= POPULAR_MAIN_SHARE }
+    val app = appLanguage?.substringBefore('-')?.lowercase()?.takeIf { it.isNotBlank() && it != "en" }
+    return (watched ?: app)?.takeIf { it !in leftOut }
+}
+
+/** The row in popularity order, nothing seen or left out; too short a row is not shown. */
+internal fun scoutPopularRow(titles: List<ScoutPick>, exclusions: ScoutExclusions, suitable: (ScoutPick) -> Boolean): List<ScoutPick> {
+    val kept = titles.distinctBy { it.key }.filterNot(exclusions::blocks).filter(suitable).take(POPULAR_ROW_ITEMS)
+    return if (kept.size < POPULAR_ROW_FEWEST) emptyList() else kept
+}
 
 @com.squareup.moshi.JsonClass(generateAdapter = true)
 data class ScoutRelatedIds(val ids: List<Int>, val fetchedAt: Long)
@@ -58,7 +83,9 @@ data class ScoutImproved(
     val picked: List<ScoutPick>,
     val rows: List<ScoutTasteRow>,
     val newForYou: List<ScoutPick> = emptyList(),
-    val trendingForYou: List<ScoutPick> = emptyList()
+    val trendingForYou: List<ScoutPick> = emptyList(),
+    val popularLanguage: String? = null,
+    val popularInLanguage: List<ScoutPick> = emptyList()
 )
 
 /** Builds on the seeds' recommendations: taste, wider sources, re-rank, limits and reasons. Null means too little to go on. */
@@ -72,7 +99,8 @@ class ScoutPicksBuilder @Inject constructor(
     private val tmdbService: com.nuvio.tv.core.tmdb.TmdbService,
     private val traktApi: dagger.Lazy<com.nuvio.tv.data.remote.api.TraktApi>,
     private val traktAuth: dagger.Lazy<com.nuvio.tv.data.repository.TraktAuthService>,
-    private val traktStore: dagger.Lazy<com.nuvio.tv.data.local.TraktAuthDataStore>
+    private val traktStore: dagger.Lazy<com.nuvio.tv.data.local.TraktAuthDataStore>,
+    private val aiTags: dagger.Lazy<ScoutAiTags>
 ) {
     private val factsAdapter = Moshi.Builder().build().adapter<List<ScoutTasteTitle>>(
         Types.newParameterizedType(List::class.java, ScoutTasteTitle::class.java)
@@ -127,7 +155,7 @@ class ScoutPicksBuilder @Inject constructor(
     ): ScoutImproved? {
         val positive = signals.filter { it.weight > 0 }.sortedByDescending { it.weight }.take(TASTE_TITLES)
         val negative = signals.filter { it.weight < 0 }.take(TASTE_NEGATIVE)
-        val titles = taste.get().fill((positive + negative).map { it.contentId to it.tv }, now)
+        val titles = aiTags.get().withTags(taste.get().fill((positive + negative).map { it.contentId to it.tv }, now), now)
         val items = (positive + negative).mapNotNull { seed -> titles[seed.contentId]?.let { it to seed.weight } }
         if (items.count { it.second > 0 } < MIN_TASTE_TITLES) return null
         val loved = ratings.filter { it.rating == ScoutRating.LOVE }.map { it.title.id }.toSet()
@@ -145,15 +173,20 @@ class ScoutPicksBuilder @Inject constructor(
         }.filter { it.isNotEmpty() }.map { ScoutSeed("", false, "", SOURCE_WEIGHT, null) to it }
 
         val known = readFacts(now)
+        val awards = scoutRelevantAwards(scoutRegion(), vector.languages.mapValues { it.value / vector.total })
+        val awardLists = ScoutAwardFile.of(context)
+        val awarded = scoutAwardKeys(awards, awardLists)
+        val awardSource = awardTitles(scoutAwardWinners(awards, awardLists), exclusions, known, now, language)
+            .takeIf { it.isNotEmpty() }?.let { listOf(ScoutSeed("", false, "", AWARD_SOURCE_WEIGHT, null) to it) }.orEmpty()
         val related = relatedResults(results.map { it.first }.filter { it.weight > 0 && it.name.isNotBlank() }, known, now, language)
-        val found = scoutTally(results + extra + related, exclusions.copy(tmdbKeys = exclusions.tmdbKeys + resting(now)))
-        val candidates = lookUpCandidates(found, known, now)
+        val found = scoutTally(results + extra + related + awardSource, exclusions.copy(tmdbKeys = exclusions.tmdbKeys + resting(now)))
+        val candidates = aiTags.get().withTags(lookUpCandidates(found, known, now), now)
         val tally = found.filterValues { (pick, _) -> scoutWithinCeiling(pick, known[pick.key]?.ageLevel, ageCeiling) }
         val all = candidates + items.associate { it.first.contentId to it.first }
         val frequency = HashMap<String, Int>()
         all.values.forEach { title -> title.usefulKeywords().forEach { frequency.merge(it.name, 1, Int::plus) } }
 
-        val ranked = scoutReRank(tally, all, vector, LOOKUPS)
+        val ranked = scoutReRank(tally, all, vector, LOOKUPS, awarded)
         val limited = scoutLimitDuplicates(ranked, all)
         val ordered = scoutAddStretch(limited, all, vector).take(POOL).map { scoutWithReason(it, all[it.key], vector, frequency) }
         val picked = ai.get().sort(ordered, now)
@@ -161,14 +194,16 @@ class ScoutPicksBuilder @Inject constructor(
         val groups = scoutTasteGroups(items)
         val rows = if (groups.size < 2) emptyList() else groups.map { group ->
             val sub = scoutTasteVector(group.titles + items.filter { it.second < 0 }, loved)
-            val list = scoutInRowGenre(scoutLimitDuplicates(scoutReRank(tally, all, sub, LOOKUPS), all), group.genre).take(ROW_ITEMS)
+            val list = scoutInRowGenre(scoutLimitDuplicates(scoutReRank(tally, all, sub, LOOKUPS, awarded), all), group.genre).take(ROW_ITEMS)
                 .map { scoutWithReason(it, all[it.key], sub, frequency) }
             ScoutTasteRow("", group.genre, group.language, scoutRowKeyword(sub.topKeywords(own, ROW_KEYWORD_CHOICES), list, all), list)
         }.filter { ageCeiling != null || it.picks.size >= SCOUT_TASTE_ROW_MIN_PICKS }.let(::scoutWithRowIds)
 
         val newTitles = freshTitles(language, now)
         val trending = trendingTitles(language)
-        val allFresh = lookUpFresh(newTitles + trending, known, now, language)
+        val allFresh = aiTags.get().withTags(lookUpFresh(newTitles + trending, known, now, language), now)
+        val seriesSeeds = (positive + negative).filter { it.tv }.map { it.contentId }.toSet()
+        aiTags.get().note((all + allFresh).values, { it.contentId.startsWith("tv:") || it.contentId in seriesSeeds }, now)
         val freshFacts = all + allFresh
         fun suitable(list: List<ScoutPick>) = list.filter { scoutWithinCeiling(it, freshFacts[it.key]?.ageLevel, ageCeiling) }
         val freshFrequency = HashMap<String, Int>()
@@ -177,8 +212,62 @@ class ScoutPicksBuilder @Inject constructor(
         val blocked = exclusions.copy(tmdbKeys = exclusions.tmdbKeys + resting(now))
         val newRow = scoutFreshRow(suitable(newTitles), freshFacts, vector, freshFrequency, blocked, shownFirst)
         val trendingRow = scoutFreshRow(suitable(trending), freshFacts, vector, freshFrequency, blocked, shownFirst + newRow.take(FRESH_SKIP_TOP).map { it.key })
+        val popularLanguage = scoutPopularLanguage(vector, language, exclusions.languages)
+        val popularRow = popularLanguage?.let { code ->
+            scoutPopularRow(popularIn(code, language), blocked) { scoutWithinCeiling(it, known[it.key]?.ageLevel, ageCeiling) }
+        }.orEmpty()
         saveFacts(known)
-        return ScoutImproved(picked, rows, newRow, trendingRow)
+        return ScoutImproved(picked, rows, newRow, trendingRow, popularLanguage.takeIf { popularRow.isNotEmpty() }, popularRow)
+    }
+
+    /** Award winners that matter to the viewer, newest first, as picks; their facts are kept like any other title's. */
+    private suspend fun awardTitles(
+        ids: List<Pair<Int, Boolean>>,
+        exclusions: ScoutExclusions,
+        known: MutableMap<String, ScoutTasteTitle>,
+        now: Long,
+        language: String?
+    ): List<ScoutPick> {
+        val wanted = ids.map { (id, tv) -> Triple(id, tv, (if (tv) "tv:" else "movie:") + id) }
+            .filter { it.third !in exclusions.tmdbKeys }.take(AWARD_SOURCE_TITLES)
+        val gate = Semaphore(MAX_REQUESTS)
+        return coroutineScope {
+            wanted.map { (id, tv, key) ->
+                async {
+                    val facts = synchronized(known) { known[key] } ?: gate.withPermit {
+                        try {
+                            scoutLookUpFacts(tmdbApi, id, tv, key, now, language)
+                        } catch (error: CancellationException) {
+                            throw error
+                        } catch (error: Exception) {
+                            null
+                        }
+                    }?.also { synchronized(known) { known[key] = it } }
+                    facts?.toScoutPick(id, tv)
+                }
+            }.awaitAll().filterNotNull()
+        }
+    }
+
+    /** The most popular films and series made in one language, a page of each. */
+    private suspend fun popularIn(code: String, language: String?): List<ScoutPick> = coroutineScope {
+        val key = BuildConfig.TMDB_API_KEY
+        val films = async {
+            runCatching {
+                tmdbApi.discoverMovies(apiKey = key, language = language, sortBy = "popularity.desc", voteCountGte = POPULAR_FILM_VOTES, withOriginalLanguage = code)
+            }.getOrNull()?.body()?.results.orEmpty().mapNotNull { it.toPick(false) }
+        }
+        val series = async {
+            runCatching {
+                tmdbApi.discoverTv(
+                    apiKey = key, language = language, sortBy = "popularity.desc", voteCountGte = POPULAR_SERIES_VOTES,
+                    withOriginalLanguage = code, withoutGenres = SCOUT_SERIES_PEOPLE_MEAN
+                )
+            }.getOrNull()?.body()?.results.orEmpty().mapNotNull { it.toPick(true) }
+        }
+        val a = films.await()
+        val b = series.await()
+        (0 until maxOf(a.size, b.size)).flatMap { i -> listOfNotNull(a.getOrNull(i), b.getOrNull(i)) }
     }
 
     private suspend fun keywordPicks(keyword: Int): List<ScoutPick> {
