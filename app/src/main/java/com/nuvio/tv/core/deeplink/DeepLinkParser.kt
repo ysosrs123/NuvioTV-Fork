@@ -5,6 +5,8 @@ import java.net.URI
 import java.net.URLDecoder
 
 object DeepLinkParser {
+    private const val MAX_SEARCH_QUERY_LENGTH = 200
+
     fun parse(url: String): AppDeepLink? {
         val parsedUrl = runCatching { URI(url.trim()) }.getOrNull() ?: return null
         val scheme = parsedUrl.scheme?.lowercase().orEmpty()
@@ -27,6 +29,12 @@ object DeepLinkParser {
         return when (host) {
             "scout-ask" -> AppDeepLink.ScoutAsk.takeIf { com.nuvio.tv.core.scout.ask.ScoutAskFeature.available }
             "ai-keys" -> AppDeepLink.AiKeys
+            "search" -> AppDeepLink.Search(
+                firstParameter(queryParameters(parsedUrl), "q", "query")
+                    ?.take(MAX_SEARCH_QUERY_LENGTH)
+                    ?.trim()
+                    ?.takeIf(String::isNotBlank)
+            )
             "meta" -> parseMetaFromParameters(parsedUrl) ?: parseMetaFromPath(pathSegments)
             "detail", "details", "open", "watch" -> parseMetaFromPath(pathSegments)
             "movie", "movies", "series", "show", "shows", "tv" -> {

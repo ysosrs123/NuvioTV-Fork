@@ -13,6 +13,7 @@ import com.nuvio.tv.core.usenet.UsenetProvider
 import com.nuvio.tv.core.usenet.UsenetSearchMode
 import com.nuvio.tv.core.usenet.UsenetSourceConfiguration
 import com.nuvio.tv.core.usenet.messageRes
+import com.nuvio.tv.core.usenet.MAX_USENET_ADDON_NAME_LENGTH
 import com.nuvio.tv.core.usenet.normalizeUsenetAddonNameFormat
 import com.nuvio.tv.core.usenet.replaceOrAdd
 import fi.iki.elonen.NanoHTTPD
@@ -174,7 +175,7 @@ class UsenetSourcesConfigServer(
         val input = parse<AddonNameFormatUpdate>(body)
             ?: return error(Response.Status.BAD_REQUEST, R.string.usenet_phone_format_invalid)
         val format = normalizeUsenetAddonNameFormat(input.addonNameFormat)
-        val name = input.customAddonName?.trim()
+        val name = input.customAddonName?.trim()?.take(MAX_USENET_ADDON_NAME_LENGTH)
         val label = text(if (name == null) R.string.usenet_addon_name_format else R.string.usenet_phone_formatter)
         val saved = setup.save(label) {
             it.copy(addonNameFormat = format, customAddonName = name ?: it.customAddonName)

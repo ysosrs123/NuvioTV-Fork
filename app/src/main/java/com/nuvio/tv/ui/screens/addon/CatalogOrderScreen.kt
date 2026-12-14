@@ -2,6 +2,8 @@
 
 package com.nuvio.tv.ui.screens.addon
 
+import com.nuvio.tv.ui.v2.components.ArcOwnButton
+import com.nuvio.tv.ui.v2.components.arcSurfaceColor
 import com.nuvio.tv.data.mediaserver.ServerCatalog
 import com.nuvio.tv.ui.theme.NuvioMotion
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -10,6 +12,7 @@ import com.nuvio.tv.ui.screens.settings.SettingsStandaloneScaffold
 import com.nuvio.tv.ui.screens.settings.SettingsTogglePill
 import com.nuvio.tv.ui.screens.settings.SettingsToggleRow
 import com.nuvio.tv.ui.screens.settings.settingsItemShape
+import com.nuvio.tv.ui.screens.settings.settingsSubmenuCardColor
 import com.nuvio.tv.ui.screens.settings.settingsSubmenuSurface
 import com.nuvio.tv.ui.screens.settings.isV2Settings
 import com.nuvio.tv.ui.v2.components.NuvioActionPill
@@ -48,6 +51,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -206,7 +210,7 @@ fun CatalogOrderScreen(
             val visibleMessage = pinnedNoticeMessage ?: return@AnimatedVisibility
             Surface(
                 shape = settingsItemShape(NuvioTheme.radii.md),
-                colors = SurfaceDefaults.colors(containerColor = NuvioTheme.colors.BackgroundElevated),
+                colors = SurfaceDefaults.colors(containerColor = arcSurfaceColor(NuvioTheme.colors.BackgroundElevated)),
                 border = Border(
                     border = BorderStroke(NuvioTheme.spacing.hairline, NuvioTheme.colors.Border),
                     shape = settingsItemShape(NuvioTheme.radii.md),
@@ -282,7 +286,7 @@ private fun CatalogOrderCard(
         targetValue = when {
             isMoving -> NuvioTheme.colors.FocusBackground
             v2 -> Color.Transparent
-            else -> NuvioTheme.colors.BackgroundCard
+            else -> settingsSubmenuCardColor(NuvioTheme.colors.BackgroundCard)
         },
         animationSpec = NuvioMotion.focusTween(),
         label = "catalogOrderCardColor",
@@ -294,7 +298,7 @@ private fun CatalogOrderCard(
     }
 
     Card(
-        modifier = Modifier.fillMaxWidth().settingsSubmenuSurface(),
+        modifier = Modifier.fillMaxWidth().settingsSubmenuSurface(NuvioTheme.radii.md),
         colors = CardDefaults.cardColors(containerColor = cardColor),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         shape = cardShape,
@@ -362,8 +366,11 @@ private fun CatalogOrderCard(
                     if (actionsEnabled && !isMoving) onToggleEnabled()
                 }
                 if (v2) {
-                    NuvioActionPill(onClick = onToggleClick, modifier = toggleSemantics) {
-                        SettingsTogglePill(checked = !item.isDisabled, enabled = true)
+                    var toggleFocused by remember { mutableStateOf(false) }
+                    NuvioActionPill(onClick = onToggleClick,
+                        modifier = toggleSemantics.onFocusChanged { toggleFocused = it.isFocused }) {
+                        SettingsTogglePill(checked = !item.isDisabled, enabled = true,
+                            onPill = com.nuvio.tv.ui.v2.components.arcShowsPill(toggleFocused))
                     }
                 } else {
                     Surface(
@@ -446,24 +453,14 @@ private fun CatalogOrderButton(
         )
     } else {
         val shape = settingsItemShape(NuvioTheme.radii.md)
-        Button(
+        ArcOwnButton(
             onClick = onClick,
             enabled = enabled,
-            colors = if (highlighted) {
-                ButtonDefaults.colors(
-                    containerColor = NuvioTheme.colors.Secondary,
-                    contentColor = NuvioTheme.colors.OnSecondary,
-                    focusedContainerColor = NuvioTheme.colors.SecondaryVariant,
-                    focusedContentColor = NuvioTheme.colors.OnSecondary,
-                )
-            } else {
-                ButtonDefaults.colors(
-                    containerColor = NuvioTheme.colors.BackgroundCard,
-                    contentColor = NuvioTheme.colors.TextSecondary,
-                    focusedContainerColor = NuvioTheme.colors.FocusBackground,
-                    focusedContentColor = NuvioTheme.colors.Primary
-                )
-            },
+            rest = if (highlighted) NuvioTheme.colors.Secondary else NuvioTheme.colors.BackgroundCard,
+            ink = if (highlighted) NuvioTheme.colors.OnSecondary else NuvioTheme.colors.TextSecondary,
+            focusedRest = if (highlighted) NuvioTheme.colors.SecondaryVariant else NuvioTheme.colors.FocusBackground,
+            focusedInk = if (highlighted) NuvioTheme.colors.OnSecondary else NuvioTheme.colors.Primary,
+            filled = highlighted,
             border = ButtonDefaults.border(
                 focusedBorder = Border(
                     border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
@@ -471,7 +468,7 @@ private fun CatalogOrderButton(
                 ),
                 focusedDisabledBorder = tvReorderDisabledFocusBorder(shape)
             ),
-            shape = ButtonDefaults.shape(shape),
+            shape = shape,
             content = content
         )
     }

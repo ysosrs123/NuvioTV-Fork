@@ -46,6 +46,7 @@ import com.nuvio.tv.data.mediaserver.mediabrowser.buildUrl
 import com.nuvio.tv.data.mediaserver.mediabrowser.normalizeServerAddress
 import com.nuvio.tv.data.mediaserver.mediabrowser.pathSegment
 import com.nuvio.tv.data.mediaserver.searchEach
+import com.nuvio.tv.data.mediaserver.verifiedTitleMatches
 import com.nuvio.tv.domain.model.Subtitle
 import com.nuvio.tv.domain.model.WatchProgress
 import java.util.UUID
@@ -300,7 +301,8 @@ class PlexProvider internal constructor(
                     sectionQuery(library) + page(0, TITLE_SEARCH_LIMIT) + mapOf("title" to name, "year" to year)
                 )
                 found += reply.metadata.filter { plexKind(it.type) == library.kind }.map(mapper::indexEntry)
-                if (found.any { it.ids.sharesAnyWith(query.ids) }) return found.distinctBy { it.itemId }
+                val distinct = found.distinctBy { it.itemId }
+                if (verifiedTitleMatches(distinct, query).isNotEmpty()) return distinct
             }
         }
         return found.distinctBy { it.itemId }
@@ -783,9 +785,6 @@ class PlexProvider internal constructor(
         }
     }
 }
-
-private fun TrackingExternalIds.sharesAnyWith(other: TrackingExternalIds): Boolean =
-    (imdb != null && imdb == other.imdb) || (tmdb != null && tmdb == other.tmdb) || (tvdb != null && tvdb == other.tvdb)
 
 private fun MediaWire.label(): String = when {
     !videoResolution.isNullOrBlank() -> videoResolution.uppercase().let { if (it.all(Char::isDigit)) "${it}p" else it }

@@ -668,6 +668,47 @@ class ServerRepository(
         persist(mutableState.value.connections, synchronized(lock) { tokens })
     }
 
+    /**
+     * Adds the servers [sourceProfileId] is signed in to that [targetProfileId] is not, without their sign-in, so
+     * the target asks for its own. False when there was nothing to add.
+     */
+    fun copyConnections(sourceProfileId: Int, targetProfileId: Int): Boolean = synchronized(lock) {
+        require(sourceProfileId != targetProfileId)
+        val (source, sourceUnreadable) = readStored(sourceProfileId)
+        check(!sourceUnreadable) { "Saved servers cannot be read" }
+        if (loadedProfileId == targetProfileId && unreadableProfileId != targetProfileId) {
+            val current = StoredServers(
+                mutableState.value.connections,
+                tokens,
+                pendingPush,
+                syncedKeys?.toList(),
+                syncEnabled,
+                fullSourceText,
+                showServerLogos
+            )
+            val merged = mergeCopiedServers(source, current, ::newId) ?: return false
+            syncEnabled = merged.syncEnabled
+            fullSourceText = merged.fullSourceText
+            showServerLogos = merged.showServerLogos
+            save(merged.connections, merged.tokens, local = false)
+            val unsigned = merged.connections.filter { it.enabled && merged.tokens[it.credentialRef] == null }
+            mutableState.update { state ->
+                state.copy(
+                    syncEnabled = syncEnabled,
+                    fullSourceText = fullSourceText,
+                    showServerLogos = showServerLogos,
+                    failures = state.failures + unsigned.associate { it.id to ServerFailure.AUTH_REQUIRED }
+                )
+            }
+            return true
+        }
+        val (target, targetUnreadable) = readStored(targetProfileId)
+        check(!targetUnreadable) { "Saved servers cannot be read" }
+        val merged = mergeCopiedServers(source, target, ::newId) ?: return false
+        persistence.write(targetProfileId, json.encodeToString(StoredServers.serializer(), merged))
+        true
+    }
+
     override fun removeProfile(profileId: Int) {
         runCatching { persistence.write(profileId, null) }
             .onFailure { Log.w(TAG, "Unable to remove server connections", it) }
@@ -714,7 +755,10 @@ class ServerRepository(
             syncEnabled = stored.syncEnabled,
             fullSourceText = stored.fullSourceText,
             showServerLogos = stored.showServerLogos,
-            profileId = profileId.takeUnless { unreadable }
+            profileId = profileId.takeUnless { unreadable },
+            failures = stored.connections
+                .filter { it.enabled && stored.tokens[it.credentialRef] == null }
+                .associate { it.id to ServerFailure.AUTH_REQUIRED }
         )
         publishTrust()
     }

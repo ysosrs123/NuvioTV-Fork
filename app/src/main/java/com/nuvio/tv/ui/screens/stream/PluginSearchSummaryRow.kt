@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.stream
 
+import com.nuvio.tv.ui.v2.components.arcInset
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -43,7 +44,8 @@ import com.nuvio.tv.ui.screens.plugin.pluginOutcomeLabel
 import com.nuvio.tv.ui.screens.settings.SettingsDialogActionButton
 import com.nuvio.tv.ui.screens.settings.SettingsDialogActionRow
 import com.nuvio.tv.ui.screens.settings.isV2Settings
-import com.nuvio.tv.ui.screens.settings.settingsItemFocus
+import com.nuvio.tv.ui.screens.settings.settingsRowFocus
+import com.nuvio.tv.ui.screens.settings.settingsRowText
 import com.nuvio.tv.ui.screens.settings.settingsItemShape
 import com.nuvio.tv.ui.theme.NuvioTheme
 
@@ -127,7 +129,7 @@ internal fun PluginSearchBreakdownDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(max = 420.dp)
-                .background(NuvioTheme.colors.Surface, settingsItemShape(NuvioTheme.radii.md)),
+                .arcInset(settingsItemShape(NuvioTheme.radii.md), NuvioTheme.colors.Surface),
             contentPadding = PaddingValues(NuvioTheme.spacing.xs),
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xxs)
         ) {
@@ -139,7 +141,7 @@ internal fun PluginSearchBreakdownDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .then(if (index == 0) Modifier.focusRequester(firstRowFocus) else Modifier)
-                        .settingsItemFocus(rowFocused)
+                        .settingsRowFocus(rowFocused)
                         .onFocusChanged { rowFocused = it.isFocused }
                         .focusable()
                         .background(if (rowFocused) pluginFocusedFill() else Color.Transparent, rowShape)
@@ -157,7 +159,7 @@ internal fun PluginSearchBreakdownDialog(
                     Text(
                         text = names[outcome.scraperId] ?: outcome.scraperId.substringAfterLast(':'),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = NuvioTheme.colors.TextPrimary,
+                        color = settingsRowText(NuvioTheme.colors.TextPrimary, rowFocused),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
@@ -165,7 +167,7 @@ internal fun PluginSearchBreakdownDialog(
                     Text(
                         text = label,
                         style = MaterialTheme.typography.bodySmall,
-                        color = color,
+                        color = settingsRowText(color, rowFocused),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1.4f)

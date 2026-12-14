@@ -1,5 +1,9 @@
 package com.nuvio.tv.ui.screens.addon
 
+import androidx.compose.ui.graphics.Color
+import com.nuvio.tv.ui.v2.components.arcSurface
+import com.nuvio.tv.ui.v2.components.SurfaceKind
+import com.nuvio.tv.ui.v2.components.ArcOwnButton
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.compose.animation.AnimatedVisibility
@@ -89,8 +93,9 @@ fun EssentialAddonSetupScreen(
                 Card(
                     modifier = Modifier
                         .weight(1f)
-                        .height(220.dp),
-                    colors = CardDefaults.cardColors(containerColor = NuvioTheme.colors.BackgroundCard),
+                        .height(220.dp)
+                        .arcSurface(SurfaceKind.PANEL, RoundedCornerShape(NuvioTheme.radii.md), NuvioTheme.colors.BackgroundCard),
+                    colors = CardDefaults.cardColors(containerColor = Color.Transparent),
                     shape = RoundedCornerShape(NuvioTheme.radii.md)
                 ) {
                     Column(
@@ -172,8 +177,9 @@ fun EssentialAddonSetupScreen(
                 Card(
                     modifier = Modifier
                         .weight(1f)
-                        .height(220.dp),
-                    colors = CardDefaults.cardColors(containerColor = NuvioTheme.colors.BackgroundCard),
+                        .height(220.dp)
+                        .arcSurface(SurfaceKind.PANEL, RoundedCornerShape(NuvioTheme.radii.md), NuvioTheme.colors.BackgroundCard),
+                    colors = CardDefaults.cardColors(containerColor = Color.Transparent),
                     shape = RoundedCornerShape(NuvioTheme.radii.md)
                 ) {
                     Column(
@@ -195,15 +201,13 @@ fun EssentialAddonSetupScreen(
                             style = MaterialTheme.typography.bodyMedium,
                             color = NuvioTheme.colors.TextSecondary
                         )
-                        Button(
+                        ArcOwnButton(
                             onClick = { viewModel.startQrMode(AddonWebConfigMode.ADDONS_ONLY) },
-                            colors = ButtonDefaults.colors(
-                                containerColor = NuvioTheme.colors.BackgroundElevated,
-                                contentColor = NuvioTheme.colors.TextPrimary,
-                                focusedContainerColor = NuvioTheme.colors.FocusBackground,
-                                focusedContentColor = NuvioTheme.colors.Primary
-                            ),
-                            shape = ButtonDefaults.shape(RoundedCornerShape(50))
+                            rest = NuvioTheme.colors.BackgroundElevated,
+                            ink = NuvioTheme.colors.TextPrimary,
+                            focusedRest = NuvioTheme.colors.FocusBackground,
+                            focusedInk = NuvioTheme.colors.Primary,
+                            shape = RoundedCornerShape(50)
                         ) {
                             Icon(imageVector = Icons.Default.QrCode2, contentDescription = null)
                             Text(text = stringResource(R.string.essential_addon_show_qr))
@@ -212,15 +216,13 @@ fun EssentialAddonSetupScreen(
                 }
             }
             Spacer(modifier = Modifier.height(NuvioTheme.spacing.xl))
-            Button(
+            ArcOwnButton(
                 onClick = onSkip,
-                colors = ButtonDefaults.colors(
-                    containerColor = NuvioTheme.colors.BackgroundCard,
-                    contentColor = NuvioTheme.colors.TextPrimary,
-                    focusedContainerColor = NuvioTheme.colors.FocusBackground,
-                    focusedContentColor = NuvioTheme.colors.Primary
-                ),
-                shape = ButtonDefaults.shape(RoundedCornerShape(50))
+                rest = NuvioTheme.colors.BackgroundCard,
+                ink = NuvioTheme.colors.TextPrimary,
+                focusedRest = NuvioTheme.colors.FocusBackground,
+                focusedInk = NuvioTheme.colors.Primary,
+                shape = RoundedCornerShape(50)
             ) {
                 Text(
                     text = stringResource(R.string.essential_addon_continue_for_now),

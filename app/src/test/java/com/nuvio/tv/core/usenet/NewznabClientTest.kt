@@ -112,7 +112,7 @@ class NewznabClientTest {
             assertEquals(listOf("Dune.2021.1080p"), streams.map { it.title })
             assertEquals(listOf("caps", "search"), asked.map { it.queryParameter("t") })
             val query = asked.last()
-            assertEquals("Dune", query.queryParameter("q"))
+            assertEquals("Dune 2021", query.queryParameter("q"))
             assertEquals("2000", query.queryParameter("cat"))
             assertNull(query.queryParameter("year"))
             assertFalse(NewznabProtocol.isIdSearch(query))
@@ -342,7 +342,10 @@ class NewznabClientTest {
                 assertNull(request.getHeader("Cache-Control"))
             }
         }
-        assertEquals("NZBHydra2 9.4.0", UsenetConfiguration().downloadAgent)
+        assertEquals("okhttp/4.11.0", UsenetConfiguration().downloadAgent)
+        // NZBFinder answers 400 to an NZB download that names NZBHydra or Prowlarr.
+        assertFalse(UsenetConfiguration().downloadAgent.contains("hydra", ignoreCase = true))
+        assertFalse(UsenetConfiguration().downloadAgent.contains("prowlarr", ignoreCase = true))
         assertEquals("Mine/1.0", UsenetConfiguration(searchUserAgent = "Mine/1.0").searchAgent)
     }
 
@@ -383,7 +386,7 @@ class NewznabClientTest {
 
     @Test fun `only a user agent the user chose is kept, and only in plain text`() {
         assertEquals(USENET_USER_AGENT, UsenetConfiguration(searchUserAgent = "  ").searchAgent)
-        assertEquals(USENET_USER_AGENT, UsenetConfiguration(downloadUserAgent = "  ").downloadAgent)
+        assertEquals(USENET_DOWNLOAD_AGENT, UsenetConfiguration(downloadUserAgent = "  ").downloadAgent)
         assertEquals("MyClient/1.0", UsenetConfiguration(searchUserAgent = " MyClient/1.0 ").searchAgent)
         assertEquals("Downloader/2.0", UsenetConfiguration(downloadUserAgent = " Downloader/2.0 ").downloadAgent)
         assertTrue(isValidUserAgent("MyClient/1.0 (Linux; x86_64)"))

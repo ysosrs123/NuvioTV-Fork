@@ -11,6 +11,15 @@ class UsenetLanguageRulesTest {
     private val both = english.copy(nzbUrl = "both", audioLanguages = setOf("en", "nl"))
     private val unknown = english.copy(nzbUrl = "unknown", audioLanguages = emptySet())
 
+    @Test fun `DTS-ES is a sound format and not Spanish audio`() {
+        val sound = NewznabLanguages.releaseTags(UsenetRelease("Film.2001.1080p.BluRay.DTS-ES.x264-GRP", "a"), subtitles = false)
+        assertEquals(setOf("unknown"), sound)
+        val dubbed = NewznabLanguages.releaseTags(UsenetRelease("Film.2001.1080p.BluRay.DTS.ES.x264-GRP", "b"), subtitles = false)
+        assertEquals(setOf("unknown"), dubbed)
+        val spanish = NewznabLanguages.releaseTags(UsenetRelease("Film.2001.1080p.BluRay.Spanish.DTS-ES.x264-GRP", "c"), subtitles = false)
+        assertEquals(setOf("es"), spanish)
+    }
+
     @Test fun `required matches any selected language and excluded tests every reported language`() {
         val releases = listOf(english, dutch, both, unknown)
         val rules = UsenetFilterRules(required = listOf("nl", "unknown"), excluded = listOf("en"))

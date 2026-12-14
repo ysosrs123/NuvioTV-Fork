@@ -3,6 +3,7 @@ package com.nuvio.tv.core.server
 import com.nuvio.tv.R
 import com.nuvio.tv.core.streams.*
 import com.nuvio.tv.core.usenet.DEFAULT_USENET_ADDON_NAME_FORMAT
+import com.nuvio.tv.core.usenet.MAX_USENET_ADDON_NAME_LENGTH
 import com.nuvio.tv.core.usenet.UsenetCriterion
 import com.nuvio.tv.core.usenet.UsenetFilterRules
 import com.nuvio.tv.core.usenet.ProviderTestResult
@@ -161,6 +162,14 @@ class UsenetSourcesConfigServerTest {
         assertEquals(200, call(path, """{"addonNameFormat":"  ","customAddonName":"  "}""").first)
         assertEquals(DEFAULT_USENET_ADDON_NAME_FORMAT, loadedSources().addonNameFormat)
         assertEquals("", loadedSources().customAddonName)
+
+        val long = "x".repeat(500)
+        assertEquals(200, call(path, """{"addonNameFormat":"$long","customAddonName":"$long"}""").first)
+        assertEquals(MAX_USENET_ADDON_NAME_LENGTH, loadedSources().addonNameFormat.length)
+        assertEquals(MAX_USENET_ADDON_NAME_LENGTH, loadedSources().customAddonName.length)
+        assertThrows(IllegalArgumentException::class.java) { UsenetSourceConfiguration(addonNameFormat = long).validate() }
+        assertThrows(IllegalArgumentException::class.java) { UsenetSourceConfiguration(customAddonName = long).validate() }
+        assertEquals(200, call(path, """{"addonNameFormat":"  ","customAddonName":"  "}""").first)
 
         setup.available = false
         assertEquals(409, call("/api/sources").first)

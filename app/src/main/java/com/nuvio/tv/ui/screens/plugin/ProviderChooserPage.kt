@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.plugin
 
+import com.nuvio.tv.ui.v2.components.arcControlRestFill
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,11 +24,16 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -51,6 +57,8 @@ import com.nuvio.tv.ui.screens.settings.SettingsDialogActionButton
 import com.nuvio.tv.ui.screens.settings.isV2Settings
 import com.nuvio.tv.ui.screens.settings.settingsItemColor
 import com.nuvio.tv.ui.screens.settings.settingsItemShape
+import com.nuvio.tv.ui.screens.settings.settingsPillOn
+import com.nuvio.tv.ui.screens.settings.settingsRowText
 import com.nuvio.tv.ui.theme.NuvioTheme
 import java.util.Locale
 
@@ -208,11 +216,15 @@ private fun ProviderChoiceRow(
     onToggle: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var isFocused by remember { mutableStateOf(false) }
+    val onPill = isFocused && settingsPillOn()
+    val pillText = com.nuvio.tv.ui.v2.appearance.PureBlackLook.PillText
     Surface(
         onClick = onToggle,
         modifier = modifier
             .fillMaxWidth()
-            .pluginFocus()
+            .pluginFocus(pill = true)
+            .onFocusChanged { isFocused = it.isFocused }
             .semantics {
                 role = Role.Checkbox
                 toggleableState = if (checked) ToggleableState.On else ToggleableState.Off
@@ -227,6 +239,7 @@ private fun ProviderChoiceRow(
         shape = ClickableSurfaceDefaults.shape(settingsItemShape(NuvioTheme.radii.md)),
         scale = ClickableSurfaceDefaults.scale(focusedScale = if (isV2Settings()) 1f else 1.01f)
     ) {
+        val boxRest = arcControlRestFill(NuvioTheme.colors.Surface)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -238,12 +251,20 @@ private fun ProviderChoiceRow(
                 modifier = Modifier
                     .size(22.dp)
                     .background(
-                        if (checked) NuvioTheme.colors.Secondary else NuvioTheme.colors.Surface,
+                        when {
+                            onPill -> if (checked) pillText else Color.Transparent
+                            checked -> NuvioTheme.colors.Secondary
+                            else -> boxRest
+                        },
                         settingsItemShape(NuvioTheme.radii.xs)
                     )
                     .border(
                         NuvioTheme.spacing.hairline,
-                        if (checked) NuvioTheme.colors.Secondary else NuvioTheme.colors.TextTertiary,
+                        when {
+                            onPill -> pillText.copy(alpha = if (checked) 1f else 0.6f)
+                            checked -> NuvioTheme.colors.Secondary
+                            else -> NuvioTheme.colors.TextTertiary
+                        },
                         settingsItemShape(NuvioTheme.radii.xs)
                     ),
                 contentAlignment = Alignment.Center
@@ -252,7 +273,7 @@ private fun ProviderChoiceRow(
                     Icon(
                         imageVector = Icons.Default.Check,
                         contentDescription = null,
-                        tint = NuvioTheme.colors.OnSecondary,
+                        tint = if (onPill) com.nuvio.tv.ui.v2.appearance.pureBlackPill() else NuvioTheme.colors.OnSecondary,
                         modifier = Modifier.size(16.dp)
                     )
                 }
@@ -260,7 +281,7 @@ private fun ProviderChoiceRow(
             Text(
                 text = provider.name,
                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
-                color = NuvioTheme.colors.TextPrimary,
+                color = settingsRowText(NuvioTheme.colors.TextPrimary, isFocused),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
@@ -270,7 +291,7 @@ private fun ProviderChoiceRow(
                 Text(
                     text = languageName(code),
                     style = MaterialTheme.typography.bodySmall,
-                    color = NuvioTheme.colors.TextSecondary,
+                    color = settingsRowText(NuvioTheme.colors.TextSecondary, isFocused, secondary = true),
                     maxLines = 1
                 )
             }

@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.addon
 
+import com.nuvio.tv.ui.v2.components.arcInset
 import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
 import com.nuvio.tv.ui.screens.settings.SettingsDialogActionButton
 import com.nuvio.tv.ui.screens.settings.SettingsDialogActionRow
@@ -7,7 +8,10 @@ import com.nuvio.tv.ui.theme.NuvioPrimitives
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.screens.settings.SettingsPageAtmosphere
 import com.nuvio.tv.ui.screens.settings.settingsItemColor
+import com.nuvio.tv.ui.screens.settings.SettingsSecondaryCardRadius
 import com.nuvio.tv.ui.screens.settings.settingsItemShape
+import com.nuvio.tv.ui.screens.settings.settingsSubmenuCardColor
+import com.nuvio.tv.ui.screens.settings.settingsSubmenuFocusColor
 import com.nuvio.tv.ui.screens.settings.settingsSubmenuSurface
 import com.nuvio.tv.ui.screens.settings.isV2Settings
 import com.nuvio.tv.core.health.AddonHealthLevel
@@ -549,8 +553,8 @@ fun AddonManagerScreen(
 
             if (viewModel.isReadOnly) {
                     Card(
-                        modifier = Modifier.fillMaxWidth().settingsSubmenuSurface(),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFF1A3A5C)),
+                        modifier = Modifier.fillMaxWidth().settingsSubmenuSurface(NuvioTheme.radii.md),
+                        colors = CardDefaults.cardColors(containerColor = settingsSubmenuCardColor(Color(0xFF1A3A5C))),
                         shape = settingsItemShape(NuvioTheme.radii.md)
                     ) {
                         Text(
@@ -565,9 +569,9 @@ fun AddonManagerScreen(
             if (!viewModel.isReadOnly) {
                     Card(
                         modifier = Modifier
-                            .fillMaxWidth().settingsSubmenuSurface()
+                            .fillMaxWidth().settingsSubmenuSurface(NuvioTheme.radii.md)
                             .animateContentSize(),
-                        colors = CardDefaults.cardColors(containerColor = settingsItemColor(NuvioTheme.colors.BackgroundCard)),
+                        colors = CardDefaults.cardColors(containerColor = settingsSubmenuCardColor(settingsItemColor(NuvioTheme.colors.BackgroundCard))),
                         shape = settingsItemShape(NuvioTheme.radii.md)
                     ) {
                         Column(modifier = Modifier.padding(if (isV2Settings()) 14.dp else 20.dp)) {
@@ -683,6 +687,12 @@ fun AddonManagerScreen(
                                     modifier = Modifier.padding(top = 10.dp)
                                 )
                             }
+                            Text(
+                                text = stringResource(R.string.addon_install_notice),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = NuvioTheme.colors.TextTertiary,
+                                modifier = Modifier.padding(top = NuvioTheme.spacing.sm)
+                            )
                         }
                     }
 
@@ -1047,24 +1057,24 @@ private fun ManageFromPhoneCard(
     Surface(
         onClick = onClick,
         modifier = Modifier
-            .fillMaxWidth().settingsSubmenuSurface()
+            .fillMaxWidth().settingsSubmenuSurface(SettingsSecondaryCardRadius)
             .focusRequester(focusRequester)
             .onFocusChanged {
                 isFocused = it.isFocused
                 onFocusChanged(it.isFocused)
             }
-            .semantics { role = Role.Button }.then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalButtonRing(settingsItemShape(18.dp), focusedScale = 1.01f) }),
+            .semantics { role = Role.Button }.then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalButtonRing(settingsItemShape(SettingsSecondaryCardRadius), focusedScale = 1.01f) }),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = settingsItemColor(NuvioTheme.colors.BackgroundCard),
-            focusedContainerColor = NuvioTheme.colors.FocusBackground
+            containerColor = settingsSubmenuCardColor(settingsItemColor(NuvioTheme.colors.BackgroundCard)),
+            focusedContainerColor = settingsSubmenuFocusColor(NuvioTheme.colors.FocusBackground)
         ),
         border = ClickableSurfaceDefaults.border(
             focusedBorder = if (com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()) Border.None else Border(
                 border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                shape = settingsItemShape(18.dp)
+                shape = settingsItemShape(SettingsSecondaryCardRadius)
             )
         ),
-        shape = ClickableSurfaceDefaults.shape(settingsItemShape(18.dp)),
+        shape = ClickableSurfaceDefaults.shape(settingsItemShape(SettingsSecondaryCardRadius)),
         scale = ClickableSurfaceDefaults.scale(focusedScale = if (isV2Settings()) 1f else 1.01f)
     ) {
         Row(
@@ -1116,21 +1126,21 @@ private fun CatalogOrderEntryCard(
     Surface(
         onClick = onClick,
         modifier = Modifier
-            .fillMaxWidth().settingsSubmenuSurface()
+            .fillMaxWidth().settingsSubmenuSurface(SettingsSecondaryCardRadius)
             .focusRequester(focusRequester)
             .onFocusChanged { isFocused = it.isFocused }
-            .semantics { role = Role.Button }.then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalButtonRing(settingsItemShape(18.dp), focusedScale = 1.01f) }),
+            .semantics { role = Role.Button }.then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalButtonRing(settingsItemShape(SettingsSecondaryCardRadius), focusedScale = 1.01f) }),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = settingsItemColor(NuvioTheme.colors.BackgroundCard),
-            focusedContainerColor = NuvioTheme.colors.FocusBackground
+            containerColor = settingsSubmenuCardColor(settingsItemColor(NuvioTheme.colors.BackgroundCard)),
+            focusedContainerColor = settingsSubmenuFocusColor(NuvioTheme.colors.FocusBackground)
         ),
         border = ClickableSurfaceDefaults.border(
             focusedBorder = if (com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()) Border.None else Border(
                 border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                shape = settingsItemShape(18.dp)
+                shape = settingsItemShape(SettingsSecondaryCardRadius)
             )
         ),
-        shape = ClickableSurfaceDefaults.shape(settingsItemShape(18.dp)),
+        shape = ClickableSurfaceDefaults.shape(settingsItemShape(SettingsSecondaryCardRadius)),
         scale = ClickableSurfaceDefaults.scale(focusedScale = if (isV2Settings()) 1f else 1.01f)
     ) {
         Row(
@@ -1182,21 +1192,21 @@ private fun CollectionsEntryCard(
     Surface(
         onClick = onClick,
         modifier = Modifier
-            .fillMaxWidth().settingsSubmenuSurface()
+            .fillMaxWidth().settingsSubmenuSurface(SettingsSecondaryCardRadius)
             .focusRequester(focusRequester)
             .onFocusChanged { isFocused = it.isFocused }
-            .semantics { role = Role.Button }.then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalButtonRing(settingsItemShape(18.dp), focusedScale = 1.01f) }),
+            .semantics { role = Role.Button }.then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalButtonRing(settingsItemShape(SettingsSecondaryCardRadius), focusedScale = 1.01f) }),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = settingsItemColor(NuvioTheme.colors.BackgroundCard),
-            focusedContainerColor = NuvioTheme.colors.FocusBackground
+            containerColor = settingsSubmenuCardColor(settingsItemColor(NuvioTheme.colors.BackgroundCard)),
+            focusedContainerColor = settingsSubmenuFocusColor(NuvioTheme.colors.FocusBackground)
         ),
         border = ClickableSurfaceDefaults.border(
             focusedBorder = if (com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()) Border.None else Border(
                 border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                shape = settingsItemShape(18.dp)
+                shape = settingsItemShape(SettingsSecondaryCardRadius)
             )
         ),
-        shape = ClickableSurfaceDefaults.shape(settingsItemShape(18.dp)),
+        shape = ClickableSurfaceDefaults.shape(settingsItemShape(SettingsSecondaryCardRadius)),
         scale = ClickableSurfaceDefaults.scale(focusedScale = if (isV2Settings()) 1f else 1.01f)
     ) {
         Row(
@@ -1249,20 +1259,20 @@ private fun RefreshAddonsEntryCard(
     Surface(
         onClick = onClick,
         modifier = modifier
-            .fillMaxWidth().settingsSubmenuSurface()
+            .fillMaxWidth().settingsSubmenuSurface(SettingsSecondaryCardRadius)
             .onFocusChanged { isFocused = it.isFocused }
-            .semantics { role = Role.Button }.then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalButtonRing(settingsItemShape(18.dp), focusedScale = 1.01f) }),
+            .semantics { role = Role.Button }.then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalButtonRing(settingsItemShape(SettingsSecondaryCardRadius), focusedScale = 1.01f) }),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = settingsItemColor(NuvioTheme.colors.BackgroundCard),
-            focusedContainerColor = NuvioTheme.colors.FocusBackground
+            containerColor = settingsSubmenuCardColor(settingsItemColor(NuvioTheme.colors.BackgroundCard)),
+            focusedContainerColor = settingsSubmenuFocusColor(NuvioTheme.colors.FocusBackground)
         ),
         border = ClickableSurfaceDefaults.border(
             focusedBorder = if (com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()) Border.None else Border(
                 border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                shape = settingsItemShape(18.dp)
+                shape = settingsItemShape(SettingsSecondaryCardRadius)
             )
         ),
-        shape = ClickableSurfaceDefaults.shape(settingsItemShape(18.dp)),
+        shape = ClickableSurfaceDefaults.shape(settingsItemShape(SettingsSecondaryCardRadius)),
         scale = ClickableSurfaceDefaults.scale(focusedScale = if (isV2Settings()) 1f else 1.01f)
     ) {
         Row(
@@ -1317,21 +1327,17 @@ internal fun QrCodeOverlay(
 ) {
     val focusRequester = remember { FocusRequester() }
 
-    LaunchedEffect(hasPendingChange) {
-        if (!hasPendingChange) {
-            focusRequester.requestFocus()
-        }
-    }
-
-    BackHandler { onClose() }
-
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.85f)),
-        contentAlignment = Alignment.Center
+    NuvioDialog(
+        onDismiss = onClose,
+        title = "",
+        width = maxOf(qrSize + NuvioTheme.spacing.xl * 4, 460.dp),
+        suppressFirstKeyUp = false
     ) {
+        LaunchedEffect(hasPendingChange) {
+            if (!hasPendingChange) focusRequester.requestFocusAfterFrames()
+        }
         Column(
+            modifier = modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
@@ -1347,7 +1353,9 @@ internal fun QrCodeOverlay(
                 Image(
                     bitmap = qrBitmap.asImageBitmap(),
                     contentDescription = stringResource(R.string.cd_qr_code),
-                    modifier = Modifier.size(qrSize),
+                    modifier = Modifier
+                        .size(qrSize)
+                        .background(Color.White, RoundedCornerShape(NuvioTheme.radii.sm)),
                     contentScale = ContentScale.Fit
                 )
             }
@@ -1375,43 +1383,52 @@ internal fun QrCodeOverlay(
 
             Spacer(modifier = Modifier.height(NuvioTheme.spacing.xl))
 
-            Surface(
-                onClick = onClose,
-                modifier = Modifier
-                    .focusRequester(focusRequester)
-                    .semantics { role = Role.Button }.then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalButtonRing(RoundedCornerShape(50), focusedScale = 1f) }),
-                colors = ClickableSurfaceDefaults.colors(
-                    containerColor = NuvioTheme.colors.Surface,
-                    focusedContainerColor = NuvioTheme.colors.FocusBackground
-                ),
-                border = ClickableSurfaceDefaults.border(
-                    focusedBorder = if (com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()) Border.None else Border(
-                        border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                        shape = RoundedCornerShape(50)
-                    )
-                ),
-                shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50)),
-                scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = NuvioTheme.spacing.xl, vertical = NuvioTheme.spacing.md),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                        tint = NuvioTheme.colors.TextPrimary
-                    )
-                    Spacer(modifier = Modifier.width(NuvioTheme.spacing.sm))
-                    Text(
-                        text = stringResource(R.string.addon_qr_close),
-                        color = NuvioTheme.colors.TextPrimary,
-                        style = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
-                    )
-                }
-            }
+            QrCloseButton(onClose, Modifier.focusRequester(focusRequester).semantics { role = Role.Button })
         }
+    }
+}
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun QrCloseButton(onClose: () -> Unit, modifier: Modifier) {
+    val label: @Composable () -> Unit = {
+        Icon(
+            imageVector = Icons.Default.Close,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp)
+        )
+        Spacer(modifier = Modifier.width(NuvioTheme.spacing.sm))
+        Text(
+            text = stringResource(R.string.addon_qr_close),
+            style = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
+        )
+    }
+    if (com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null) {
+        com.nuvio.tv.ui.v2.components.NuvioActionPill(onClick = onClose, modifier = modifier) { label() }
+        return
+    }
+    Surface(
+        onClick = onClose,
+        modifier = modifier.then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalButtonRing(RoundedCornerShape(50), focusedScale = 1f) }),
+        colors = ClickableSurfaceDefaults.colors(
+            containerColor = NuvioTheme.colors.Surface,
+            focusedContainerColor = NuvioTheme.colors.FocusBackground,
+            contentColor = NuvioTheme.colors.TextPrimary,
+            focusedContentColor = NuvioTheme.colors.TextPrimary
+        ),
+        border = ClickableSurfaceDefaults.border(
+            focusedBorder = if (com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()) Border.None else Border(
+                border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
+                shape = RoundedCornerShape(50)
+            )
+        ),
+        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50)),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = NuvioTheme.spacing.xl, vertical = NuvioTheme.spacing.md),
+            verticalAlignment = Alignment.CenterVertically
+        ) { label() }
     }
 }
 
@@ -1441,10 +1458,7 @@ internal fun ConfirmAddonChangesDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(max = 320.dp)
-                .background(
-                    color = NuvioTheme.colors.Surface,
-                    shape = settingsItemShape(NuvioTheme.radii.md)
-                )
+                .arcInset(settingsItemShape(NuvioTheme.radii.md), NuvioTheme.colors.Surface)
         ) {
             Column(
                 modifier = Modifier
@@ -1640,11 +1654,11 @@ private fun AddonCard(
         Surface(
             onClick = { },
             modifier = modifier
-                .fillMaxWidth().settingsSubmenuSurface()
+                .fillMaxWidth().settingsSubmenuSurface(NuvioTheme.radii.md)
                 .animateContentSize().then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalButtonRing(settingsItemShape(NuvioTheme.radii.md), focusedScale = 1f) }),
             colors = ClickableSurfaceDefaults.colors(
-                containerColor = settingsItemColor(NuvioTheme.colors.BackgroundCard),
-                focusedContainerColor = NuvioTheme.colors.BackgroundCard
+                containerColor = settingsSubmenuCardColor(settingsItemColor(NuvioTheme.colors.BackgroundCard)),
+                focusedContainerColor = settingsSubmenuCardColor(NuvioTheme.colors.BackgroundCard)
             ),
             border = ClickableSurfaceDefaults.border(
                 focusedBorder = if (com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()) Border.None else Border(
@@ -1664,7 +1678,7 @@ private fun AddonCard(
             targetValue = if (isMoving) {
                 NuvioTheme.colors.FocusBackground
             } else {
-                settingsItemColor(NuvioTheme.colors.BackgroundCard)
+                settingsSubmenuCardColor(settingsItemColor(NuvioTheme.colors.BackgroundCard))
             },
             animationSpec = com.nuvio.tv.ui.theme.NuvioMotion.focusTween(),
             label = "addonCardColor",
@@ -1677,7 +1691,7 @@ private fun AddonCard(
 
         Card(
             modifier = modifier
-                .fillMaxWidth().settingsSubmenuSurface()
+                .fillMaxWidth().settingsSubmenuSurface(NuvioTheme.radii.md)
                 .animateContentSize()
                 .focusProperties {
                     enter = { effectiveToggleFocusRequester }
@@ -1939,7 +1953,7 @@ private fun BuiltInUsenetCard(
 ) {
     val title = customName.ifBlank { stringResource(R.string.usenet_builtin_addon_title) }
     val cardColor by animateColorAsState(
-        targetValue = if (isMoving) NuvioTheme.colors.FocusBackground else settingsItemColor(NuvioTheme.colors.BackgroundCard),
+        targetValue = if (isMoving) NuvioTheme.colors.FocusBackground else settingsSubmenuCardColor(settingsItemColor(NuvioTheme.colors.BackgroundCard)),
         animationSpec = com.nuvio.tv.ui.theme.NuvioMotion.focusTween(),
         label = "builtInUsenetCardColor",
     )
@@ -1948,7 +1962,7 @@ private fun BuiltInUsenetCard(
     val effectiveToggleFocusRequester = toggleFocusRequester ?: internalToggleFocusRequester
     Card(
         modifier = modifier
-            .fillMaxWidth().settingsSubmenuSurface()
+            .fillMaxWidth().settingsSubmenuSurface(NuvioTheme.radii.md)
             .animateContentSize()
             .then(if (isReadOnly) Modifier else Modifier.focusProperties { enter = { effectiveToggleFocusRequester } }),
         colors = CardDefaults.cardColors(containerColor = cardColor),

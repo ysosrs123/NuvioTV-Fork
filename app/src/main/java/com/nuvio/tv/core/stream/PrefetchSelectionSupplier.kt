@@ -136,7 +136,8 @@ class PrefetchSelectionSupplier @Inject constructor(
             installedAddonNames = installedAddonOrder.toSet(),
             selectedAddons = settings.streamAutoPlaySelectedAddons,
             selectedPlugins = settings.streamAutoPlaySelectedPlugins,
-            preferredBingeGroup = preferredBingeGroup
+            preferredBingeGroup = preferredBingeGroup,
+            listSort = settings.streamListSort
         )
 
         // Same server order as the stream screen, so a winner ranked here also holds there.

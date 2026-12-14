@@ -38,11 +38,14 @@ internal object NewznabLanguages {
     private val yearOrEpisode = tag("(?:19|20)[0-9]{2}|s[0-9]{1,2}(?:e[0-9]{1,3})?")
     private val resolution = tag("[0-9]{3,4}[pi]|4k")
     private val words = Regex("[\\p{L}]+")
+    // DTS-ES is a sound format, not Spanish.
+    private val dtsEs = tag("dts[ ._-]*es")
 
     fun releaseTags(release: UsenetRelease, subtitles: Boolean): Set<String> = buildSet {
         val reported = if (subtitles) release.subtitleLanguages else release.audioLanguages
         addAll(reported)
-        val title = yearOrEpisode.find(release.title)?.let { release.title.substring(it.range.last + 1) } ?: release.title
+        val name = release.title.take(2048)
+        val title = yearOrEpisode.find(name)?.let { name.substring(it.range.last + 1) } ?: name
         if (subtitles) {
             if (multiSubs.containsMatchIn(title)) add("multi")
         } else {
@@ -50,8 +53,8 @@ internal object NewznabLanguages {
             for ((code, pattern) in audioTags) if (pattern.containsMatchIn(audioTitle)) add(code)
             if (reported.isEmpty()) {
                 // Short language codes in a movie's own title are often just ordinary words.
-                val languageTitle = ITUNES_SOURCE_TAG.replace(audioTitle, " ")
-                val start = if (title != release.title) 0 else resolution.find(languageTitle)?.range?.last ?: languageTitle.length
+                val languageTitle = dtsEs.replace(ITUNES_SOURCE_TAG.replace(audioTitle, " "), " ")
+                val start = if (title != name) 0 else resolution.find(languageTitle)?.range?.last ?: languageTitle.length
                 for (word in words.findAll(languageTitle)) {
                     val token = word.value.lowercase(Locale.ROOT)
                     if ((word.range.first >= start || token.length >= 3) && token !in audioTags && token != "original") {

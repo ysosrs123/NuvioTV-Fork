@@ -173,6 +173,16 @@ class NewznabProtocolTest {
         assertEquals("A Show S02E03", episodeFallback.queryParameter("q"))
     }
 
+    @Test fun `a generic movie search keeps the year in its query and a structured one sends it as a parameter`() {
+        val generic = NewznabProtocol.capabilities("""<caps><searching><movie-search available="yes" supportedParams="q,year"/><search available="yes"/></searching></caps>""")
+        val request = UsenetSearchRequest(title = "Dune", year = 2021)
+        assertEquals("Dune 2021", NewznabProtocol.searchUrl(indexer, request, generic)!!.queryParameter("q"))
+        val structured = generic.copy(searchAvailable = false)
+        val url = NewznabProtocol.searchUrl(indexer, request, structured)!!
+        assertEquals("Dune", url.queryParameter("q"))
+        assertEquals("2021", url.queryParameter("year"))
+    }
+
     @Test fun `namespaced rss yields playable releases and rejects non nzb enclosures`() {
         val page = NewznabProtocol.releases("""
             <rss xmlns:newznab="http://www.newznab.com/DTD/2010/feeds/attributes/"><channel>
@@ -294,7 +304,8 @@ class NewznabProtocolTest {
         assertEquals("RSS feed", feedOnly.name)
         assertEquals("https://feed.example/", feedOnly.url)
         assertNull(feedOnly.tagline)
-        assertEquals("Indexer", formatUsenetAddonName(UsenetSourceConfiguration().addonNameFormat, "Indexer", UsenetIndexerMetadata()))
+        assertEquals("Built-in Usenet", formatUsenetAddonName(UsenetSourceConfiguration().addonNameFormat, "Indexer", UsenetIndexerMetadata()))
+        assertEquals("Indexer", formatUsenetAddonName("{indexer.name}", "Indexer", UsenetIndexerMetadata()))
     }
 
     @Test fun `sort filters duplicates and is stable regardless of response order`() {

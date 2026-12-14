@@ -128,7 +128,7 @@ class UsenetSettingsTest {
 
             // Only a User-Agent the user chose is stored: Nuvio's own stays automatic and follows app updates.
             assertEquals(USENET_USER_AGENT, settings.settings.value.searchAgent)
-            assertEquals(USENET_USER_AGENT, settings.settings.value.downloadAgent)
+            assertEquals(USENET_DOWNLOAD_AGENT, settings.settings.value.downloadAgent)
             settings.update(settings.settings.value.copy(searchUserAgent = "MyClient/1.0", downloadUserAgent = "Downloader/2.0"))
             assertEquals("MyClient/1.0", UsenetSettings(context).settings.value.searchAgent)
             assertEquals("Downloader/2.0", UsenetSettings(context).settings.value.downloadAgent)
@@ -142,7 +142,7 @@ class UsenetSettingsTest {
                 settings.update(settings.settings.value.copy(downloadUserAgent = "a\r\nb: c"))
             }
             values["downloadUserAgent"] = "Nüvio"
-            assertEquals(USENET_USER_AGENT, UsenetSettings.read(context).downloadAgent)
+            assertEquals(USENET_DOWNLOAD_AGENT, UsenetSettings.read(context).downloadAgent)
         } finally {
             unmockkObject(UsenetSidecar.Companion)
         }

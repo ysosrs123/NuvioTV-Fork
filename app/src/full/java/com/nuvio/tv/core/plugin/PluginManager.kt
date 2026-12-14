@@ -375,6 +375,7 @@ class PluginManager @Inject constructor(
             pendingPushAfterSync = true
             return
         }
+        pluginSyncService.markLocalChange()
         if (!authManager.isAuthenticated) {
             Log.d(TAG, "triggerRemoteSync: skipped (not authenticated, state=${authManager.authState.value})")
             return
@@ -612,6 +613,7 @@ class PluginManager @Inject constructor(
 
         // Push synchronously when user-initiated (not during reconciliation)
         // to prevent the next sync pull from re-adding the removed repo
+        if (!isSyncingFromRemote) pluginSyncService.markLocalChange()
         if (!isSyncingFromRemote && authManager.isAuthenticated) {
             Log.d(TAG, "removeRepository: pushing removal to remote synchronously")
             pluginSyncService.pushToRemote()

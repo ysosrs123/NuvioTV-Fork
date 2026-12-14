@@ -448,6 +448,24 @@ class PlexProviderTest {
     }
 
     @Test
+    fun titleLookupKeepsSearchingPastAMatchTheYearRulesOut() = runTest {
+        val mislabelled = """{"ratingKey":"202","key":"/library/metadata/202","type":"movie","title":"The Matrix","year":2021,
+            "librarySectionID":1,"Guid":[{"id":"tmdb://603"}]}"""
+        val (provider, http) = plex { request ->
+            when {
+                request.url.encodedPath != "/library/sections/1/all" -> null
+                request.url.queryParameter("year") != null -> Reply(200, container(""""Metadata":[$mislabelled]"""))
+                else -> Reply(200, container(""""Metadata":[$movie]"""))
+            }
+        }
+
+        val found = requireNotNull(provider.lookupTitle(session(), movies, ServerTitleQuery(TrackingExternalIds(tmdb = 603), "The Matrix", 1999)))
+
+        assertEquals(listOf("202", "101"), found.map { it.itemId })
+        assertEquals(2, http.requests.size)
+    }
+
+    @Test
     fun oneCandidatePerVersionWithItsFileDetails() = runTest {
         val (provider, _) = plex { request ->
             if (request.url.encodedPath == "/library/metadata/101") Reply(200, container(""""Metadata":[$movie]""")) else null

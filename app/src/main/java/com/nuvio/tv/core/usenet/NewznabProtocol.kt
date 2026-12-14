@@ -164,9 +164,11 @@ object NewznabProtocol {
             if (genericSearch) builder.setQueryParameter("t", "search")
             else if ("q" !in params) return null
             // Generic search matches release names. A structured TV search adds its own episode fields.
-            val query = if (request.series && !episodeFields)
-                "%s S%02dE%02d".format(Locale.ROOT, title, request.season, request.episode)
-            else title
+            val query = when {
+                request.series && !episodeFields -> "%s S%02dE%02d".format(Locale.ROOT, title, request.season, request.episode)
+                genericSearch && !request.series && request.year != null -> "$title ${request.year}"
+                else -> title
+            }
             builder.setQueryParameter("q", query)
             if (!genericSearch && !request.series && request.year != null && "year" in params) {
                 builder.setQueryParameter("year", request.year.toString())
