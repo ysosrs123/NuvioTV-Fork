@@ -36,6 +36,8 @@ class AssessmentProfileOwnershipTest {
         val factory = mockk<ProfileDataStoreFactory>()
         every { factory.get(1, "player_settings") } returns first
         every { factory.get(2, "player_settings") } returns second
+        every { factory.get(1, "playback_diagnostics") } returns MemoryStore()
+        every { factory.get(2, "playback_diagnostics") } returns MemoryStore()
         val settings = PlayerSettingsDataStore(factory, manager, mockk(relaxed = true))
         try {
             val done = booleanPreferencesKey("migration_target_buffer_size_reduced_done")

@@ -59,6 +59,8 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
     @Inject lateinit var reportOutbox: com.nuvio.tv.data.repository.ReportOutbox
     @Inject lateinit var reportStatusChecker: com.nuvio.tv.data.repository.ReportStatusChecker
     @Inject lateinit var screensaverController: com.nuvio.tv.core.player.ScreensaverController
+    @Inject lateinit var uiDefaultsUpgrade: com.nuvio.tv.data.local.UiDefaultsUpgrade
+    @Inject lateinit var appearanceTidyUpgrade: com.nuvio.tv.data.local.AppearanceTidyUpgrade
 
     companion object {
         private const val CACHE_TAG = "NuvioCache"
@@ -125,6 +127,15 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
         super.attachBaseContext(base)
     }
 
+    /** Only for a process that shows Arc; a background job start skips these (see AppUiStarted). */
+    private fun startScreenServices() {
+        com.nuvio.tv.data.repository.ArcMainWatchdog.start(this)
+        com.nuvio.tv.data.repository.ArcHeartbeat.start(this) { screensaverController.playbackActive.value }
+        serverUserStateProjection.start()
+        reportOutbox.start()
+        reportStatusChecker.start()
+    }
+
     // Files read on the screen thread while the app is set up: opened here first so they load in parallel.
     private fun warmStartPreferences() {
         Thread({
@@ -144,10 +155,22 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
         }
         super.onCreate()
         com.nuvio.tv.core.util.StartupLatencyTrace.coldOnce("app_injected")
+        // Once, on the first start after an update: before the first screen reads the look, so it never flips.
+        if (uiDefaultsUpgrade.pending()) kotlinx.coroutines.runBlocking(kotlinx.coroutines.Dispatchers.IO) { runCatching { uiDefaultsUpgrade.run() } }
+        if (appearanceTidyUpgrade.pending()) kotlinx.coroutines.runBlocking(kotlinx.coroutines.Dispatchers.IO) { runCatching { appearanceTidyUpgrade.run() } }
         com.nuvio.tv.data.repository.ArcCrashFile.install(this) { screensaverController.playbackActive.value }
         com.nuvio.tv.data.repository.ArcBuildLog.start(this)
-        com.nuvio.tv.data.repository.ArcMainWatchdog.start(this)
-        com.nuvio.tv.data.repository.ArcHeartbeat.start(this) { screensaverController.playbackActive.value }
+        super.registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
+            override fun onActivityCreated(activity: android.app.Activity, savedInstanceState: android.os.Bundle?) {
+                if (com.nuvio.tv.core.util.AppUiStarted.mark()) startScreenServices()
+            }
+            override fun onActivityStarted(activity: android.app.Activity) = Unit
+            override fun onActivityResumed(activity: android.app.Activity) = Unit
+            override fun onActivityPaused(activity: android.app.Activity) = Unit
+            override fun onActivityStopped(activity: android.app.Activity) = Unit
+            override fun onActivitySaveInstanceState(activity: android.app.Activity, outState: android.os.Bundle) = Unit
+            override fun onActivityDestroyed(activity: android.app.Activity) = Unit
+        })
         if (com.nuvio.tv.core.usenet.BuiltInUsenet.available) {
             registerActivityLifecycleCallbacks(com.nuvio.tv.core.usenet.UsenetAppLifecycle())
         }
@@ -156,9 +179,7 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
         // Hydrate the AFR fps cache from disk (background load) so cold
         // rewatches take the preflight hit path (switch before prepare).
         com.nuvio.tv.core.player.FrameRateUtils.initFrameRateCachePersistence(this)
-        serverUserStateProjection.start()
-        reportOutbox.start()
-        reportStatusChecker.start()
+
         // Load locale synchronously so it's available before Activity.attachBaseContext.
         // SharedPreferences reads are fast (cached in memory after first access).
         val tag = getSharedPreferences("app_locale", Context.MODE_PRIVATE)
@@ -364,7 +385,12 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
                     .maxSizePercent(context, cachePercent)
                     .build().maxSize
                 com.nuvio.tv.core.image.ArtworkMemoryCache(
-                    com.nuvio.tv.core.image.pictureMemoryCacheBytes(heapBudget, memoryInfo.totalMem)
+                    com.nuvio.tv.core.image.pictureMemoryCacheBytes(heapBudget, memoryInfo.totalMem),
+                    folderPosterCap = if (memoryInfo.totalMem in 1 until com.nuvio.tv.core.player.BufferSizing.SWAP_SIZING_RAM_BYTES) {
+                        com.nuvio.tv.core.image.ArtworkMemoryCache.FOLDER_POSTER_CAP
+                    } else {
+                        0
+                    }
                 ).also { com.nuvio.tv.data.repository.MemoryHolders.trackImages(it) }
             }
             .diskCache {

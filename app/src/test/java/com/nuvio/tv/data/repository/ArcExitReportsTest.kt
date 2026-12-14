@@ -213,6 +213,11 @@ class ArcExitReportsTest {
         assertTrue(ExitRules.boxShortWhileArcIdle(lowMemoryExit(), snapshot(), boxTotalMb = 2_400L))
     }
 
+    @Test fun `many picture buffers keep the prompt even when Arc looks small`() {
+        val posters = snapshot().let { it.copy(lines = it.lines + "Picture buffers: 1080, under 1 MB 1000, 1-8 MB 70, 8 MB and up 10, total 916 MB") }
+        assertFalse(ExitRules.boxShortWhileArcIdle(lowMemoryExit(), posters, boxTotalMb = 2_400L))
+    }
+
     @Test fun `a low-memory exit while playing keeps the prompt`() {
         assertFalse(ExitRules.boxShortWhileArcIdle(lowMemoryExit(), snapshot(playing = true), boxTotalMb = 2_400L))
     }
@@ -245,6 +250,14 @@ class ArcExitReportsTest {
             s.copy(lines = s.lines.map { if (it.startsWith("Memory detail:")) it.replace("swapped 73 MB", "swapped ? MB") else it })
         }
         assertFalse(ExitRules.boxShortWhileArcIdle(lowMemoryExit(), unreadSwap, boxTotalMb = 2_400L))
+    }
+
+    @Test fun `a detail line reused from an earlier minute keeps the prompt`() {
+        val aged = snapshot().let { s ->
+            s.copy(lines = s.lines.map { if (it.startsWith("Memory detail:")) "$it (read 120 s ago)" else it })
+        }
+        assertFalse(ExitRules.boxShortWhileArcIdle(lowMemoryExit(), aged, boxTotalMb = 2_400L))
+        assertNull(ExitRules.lowMemoryArcNormal(lowMemoryExit(), aged, boxTotalMb = 2_400L))
     }
 
     @Test fun `crashes and freezes always keep the prompt`() {

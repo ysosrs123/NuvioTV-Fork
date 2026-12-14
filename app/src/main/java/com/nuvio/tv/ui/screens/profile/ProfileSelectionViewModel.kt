@@ -9,7 +9,9 @@ import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.core.party.PartyAvatars
 import com.nuvio.tv.core.profile.LocalProfileAvatars
 import com.nuvio.tv.core.profile.ProfileManager
+import com.nuvio.tv.core.sync.ProfileServersCopier
 import com.nuvio.tv.core.sync.ProfileSettingsSyncService
+import com.nuvio.tv.core.sync.shouldCopyServers
 import com.nuvio.tv.core.sync.ProfileSyncService
 import com.nuvio.tv.core.sync.SetProfilePinResult
 import com.nuvio.tv.data.local.ProfileLockStateDataStore
@@ -23,6 +25,7 @@ import com.nuvio.tv.domain.model.CosmeticEntitlement
 import com.nuvio.tv.domain.model.UserProfile
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -34,6 +37,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 sealed interface CreateProfileResult {
@@ -50,6 +54,7 @@ class ProfileSelectionViewModel @Inject constructor(
     private val profileManager: ProfileManager,
     private val profileSyncService: ProfileSyncService,
     private val profileSettingsSyncService: ProfileSettingsSyncService,
+    private val profileServersCopier: ProfileServersCopier,
     private val avatarRepository: AvatarRepository,
     private val profileBackgroundRepository: ProfileBackgroundRepository,
     memberAccessRepository: MemberAccessRepository,
@@ -66,7 +71,7 @@ class ProfileSelectionViewModel @Inject constructor(
     fun forgetPinAsk(profileId: Int) = pinAskStore.forgetProfile(profileId)
 
     suspend fun atmosphereSettingsFor(profileIds: List<Int>): Map<Int, com.nuvio.tv.domain.model.AtmosphereSettings> =
-        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        withContext(Dispatchers.IO) {
             profileIds.associateWith { id ->
                 try {
                     atmosphereDataStore.settingsFor(id)
@@ -227,11 +232,7 @@ class ProfileSelectionViewModel @Inject constructor(
                     localAvatars.set(profile.id, local)
                     profileSyncService.pushToRemote()
                     val copyResult = copyFromProfileId?.let { sourceProfileId ->
-                        profileSettingsSyncService.copyProfileSetup(
-                            sourceProfileId = sourceProfileId,
-                            targetProfileId = profile.id,
-                            copyProviderCredentials = copyProviderCredentials
-                        )
+                        copySetup(sourceProfileId, profile.id, copyProviderCredentials)
                     }
                     refreshProfilePinStates()
                     CreateProfileResult.Created(profile, copyResult)
@@ -250,6 +251,23 @@ class ProfileSelectionViewModel @Inject constructor(
         }
     }
 
+    private suspend fun copySetup(
+        sourceProfileId: Int,
+        targetProfileId: Int,
+        copyProviderCredentials: Boolean
+    ): Result<Unit> {
+        val settings = profileSettingsSyncService.copyProfileSetup(
+            sourceProfileId = sourceProfileId,
+            targetProfileId = targetProfileId,
+            copyProviderCredentials = copyProviderCredentials
+        )
+        val limited = withContext(Dispatchers.IO) {
+            ratingLimits.limitFor(targetProfileId) != null
+        }
+        if (settings.isFailure || !shouldCopyServers(copyProviderCredentials, limited)) return settings
+        return profileServersCopier.copy(sourceProfileId, targetProfileId)
+    }
+
     fun copyProfileSettings(
         sourceProfileId: Int,
         targetProfileId: Int,
@@ -260,11 +278,7 @@ class ProfileSelectionViewModel @Inject constructor(
         viewModelScope.launch {
             _isCopyingSettings.value = true
             val result = try {
-                profileSettingsSyncService.copyProfileSetup(
-                    sourceProfileId = sourceProfileId,
-                    targetProfileId = targetProfileId,
-                    copyProviderCredentials = copyProviderCredentials
-                )
+                copySetup(sourceProfileId, targetProfileId, copyProviderCredentials)
             } finally {
                 _isCopyingSettings.value = false
             }

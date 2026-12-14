@@ -5,6 +5,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -30,6 +31,15 @@ class StackBlurTest {
         assertEquals(256 * divSumSq, first.size)
         assertEquals(255, first.last())
         assertEquals(1, first[divSumSq])
+    }
+
+    @Test
+    fun `large radius tables are not kept`() {
+        val radius = StackBlur.MAX_CACHED_RADIUS + 13
+        val table = StackBlur.mulTable(radius)
+
+        assertNotSame(table, StackBlur.mulTable(radius))
+        assertEquals(256 * 26 * 26, table.size)
     }
 
     @Test

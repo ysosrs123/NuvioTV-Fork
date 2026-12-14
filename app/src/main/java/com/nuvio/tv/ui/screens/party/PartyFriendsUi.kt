@@ -149,7 +149,7 @@ internal fun PartyActionLabel(text: String, done: Boolean = false, quiet: Boolea
         v2 -> Modifier.nuvioV2Focus(focused, shape, stationary = true).nuvioGlass(GlassRole.CONTROL, focused, shape)
         focused -> Modifier.clip(shape).background(NuvioTheme.colors.FocusBackground)
             .border(NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs), shape)
-        else -> Modifier.clip(shape).background(NuvioTheme.colors.BackgroundCard)
+        else -> Modifier.clip(shape).background(com.nuvio.tv.ui.v2.components.arcSurfaceColor(NuvioTheme.colors.BackgroundCard))
     }
     Text(
         text = text,
@@ -408,7 +408,7 @@ fun PartyFriendOverlays(runtime: PartyRuntime, onShown: () -> Unit) {
                 modifier = Modifier
                     .then(
                         if (LocalV2Appearance.current != null) Modifier.nuvioGlass(GlassRole.HUD, shape = shape)
-                        else Modifier.clip(shape).background(NuvioTheme.colors.BackgroundElevated.copy(alpha = 0.9f))
+                        else Modifier.clip(shape).background(com.nuvio.tv.ui.v2.components.arcSurfaceColor(NuvioTheme.colors.BackgroundElevated.copy(alpha = 0.9f)))
                     )
                     .padding(horizontal = NuvioTheme.spacing.md, vertical = NuvioTheme.spacing.xs),
             )

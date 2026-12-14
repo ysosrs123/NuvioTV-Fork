@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.remember
@@ -36,14 +37,16 @@ import kotlinx.coroutines.flow.drop
 
 @Composable
 fun V2ProfileBackdrop(focusedColor: Color, profileId: Int?, snapshotVersion: Int = 0,
-    wallSwapping: MutableState<Boolean>? = null) {
+    wallSwapping: MutableState<Boolean>? = null, warmProfileIds: List<Int> = emptyList()) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val showPosters = LocalV2Appearance.current?.profilePickerPosters != false
     val wallProfileId = pickerWallProfileId(showPosters, profileId)
     val snapshots = remember(context, snapshotVersion) { mutableMapOf<Int, List<String>>() }
+    val wallSettled = remember { mutableStateOf<WallSettled?>(null) }
     val snapshot by androidx.compose.runtime.produceState<Triple<Int?, Int, List<String>>>(Triple(null, -1, emptyList()), wallProfileId, snapshotVersion) {
         val previousProfile = value.first
         value = Triple(wallProfileId, snapshotVersion, emptyList())
+        wallSettled.value = null
         wallSwapping?.value = wallProfileId != null && wallProfileId !in snapshots
         if (wallProfileId != null) {
             // First open and cached returns need no focus debounce.
@@ -54,6 +57,7 @@ fun V2ProfileBackdrop(focusedColor: Color, profileId: Int?, snapshotVersion: Int
                 readProfilePosters(context, wallProfileId)
             }.also { snapshots[wallProfileId] = it }
             value = Triple(wallProfileId, snapshotVersion, posters)
+            if (posters.isEmpty()) wallSettled.value = WallSettled(wallProfileId, android.os.SystemClock.elapsedRealtime())
             if (wallSwapping != null && wallSwapping.value) {
                 // Coil decodes the new tiles after this; hold the effects back while it does.
                 delay(WALL_DECODE_MS)
@@ -61,7 +65,17 @@ fun V2ProfileBackdrop(focusedColor: Color, profileId: Int?, snapshotVersion: Int
             }
         }
     }
+    val wallDecodeWidth = remember { mutableIntStateOf(0) }
+    val reportDecodeWidth = remember { { width: Int -> wallDecodeWidth.intValue = width } }
     val posters = snapshot.third.takeIf { snapshot.first == wallProfileId && snapshot.second == snapshotVersion }.orEmpty()
+    val drawnWall by rememberUpdatedState(wallProfileId to posters)
+    val reportTilesSettled = remember { { drawn: List<String> ->
+        val (id, shown) = drawnWall
+        if (id != null && shown.isNotEmpty() && drawn === shown) {
+            wallSettled.value = WallSettled(id, android.os.SystemClock.elapsedRealtime())
+        }
+    } }
+    ProfileWallWarmer(warmProfileIds, wallProfileId, wallDecodeWidth, snapshots, wallSettled, wallSwapping)
     var settledColor by remember { mutableStateOf(focusedColor) }
     LaunchedEffect(focusedColor) {
         delay(V2Motion.BackdropDebounceMs)
@@ -74,7 +88,8 @@ fun V2ProfileBackdrop(focusedColor: Color, profileId: Int?, snapshotVersion: Int
         remember(grade) { { grade.value } }
     } else null
     Box(Modifier.fillMaxSize().v2GlassSource().v2StaticBackdrop()) {
-        ProfilePosterWallBackground(profilePosters = posters, showTiles = showPosters, pictureFilter = pictureFilter)
+        ProfilePosterWallBackground(profilePosters = posters, showTiles = showPosters, pictureFilter = pictureFilter,
+            onDecodeWidth = reportDecodeWidth, onTilesSettled = reportTilesSettled)
     }
     if (!pureDark) Box(Modifier.fillMaxSize().drawWithCache {
         val glow = profileAmbienceBrush(color.value, size)

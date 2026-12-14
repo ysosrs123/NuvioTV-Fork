@@ -2,8 +2,12 @@
 
 package com.nuvio.tv.updater.ui
 
+import com.nuvio.tv.ui.v2.components.arcDrawsControl
+import com.nuvio.tv.ui.v2.components.arcControlOwn
+import com.nuvio.tv.ui.v2.components.arcControlOrOwn
+import com.nuvio.tv.ui.v2.components.arcControlFocusContent
+import com.nuvio.tv.ui.v2.components.arcInset
 import android.os.Build
-import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
@@ -87,7 +91,7 @@ internal fun UpdateReleaseNotesDialog(
                 .fillMaxWidth()
                 .heightIn(max = 420.dp)
                 .clip(shape)
-                .background(NuvioTheme.colors.BackgroundCard)
+                .arcInset(shape, NuvioTheme.colors.BackgroundCard)
                 .onFocusChanged { isFocused = it.isFocused }
                 .onPreviewKeyEvent { event ->
                     if (event.type != KeyEventType.KeyDown) {
@@ -267,15 +271,21 @@ internal fun UpdateUnknownSourcesDialog(
                 Text(stringResource(R.string.update_open_settings))
             }
 
+            var closeFocused by remember { mutableStateOf(false) }
+            val closeShape = RoundedCornerShape(50)
             Button(
                 onClick = onDismiss,
+                modifier = Modifier
+                    .onFocusChanged { closeFocused = it.isFocused }
+                    .arcControlOrOwn(closeFocused, closeShape, NuvioTheme.colors.BackgroundCard) { this },
                 colors = ButtonDefaults.colors(
-                    containerColor = NuvioTheme.colors.BackgroundCard,
-                    focusedContainerColor = NuvioTheme.colors.FocusBackground,
+                    containerColor = arcControlOwn(NuvioTheme.colors.BackgroundCard),
+                    focusedContainerColor = arcControlOwn(NuvioTheme.colors.FocusBackground),
                     contentColor = NuvioTheme.colors.TextPrimary,
-                    focusedContentColor = NuvioTheme.colors.Primary
+                    focusedContentColor = arcControlFocusContent(NuvioTheme.colors.Primary)
                 ),
-                shape = ButtonDefaults.shape(RoundedCornerShape(50))
+                shape = ButtonDefaults.shape(closeShape),
+                scale = ButtonDefaults.scale(focusedScale = if (arcDrawsControl()) 1f else 1.1f)
             ) {
                 Text(stringResource(R.string.update_close))
             }

@@ -20,7 +20,6 @@ import com.nuvio.tv.core.sync.withLocalDeviceOnlyDisabled
 import com.nuvio.tv.core.sync.withLocalServerKeys
 import com.nuvio.tv.data.mediaserver.ServerCatalog
 import com.nuvio.tv.domain.model.Addon
-import com.nuvio.tv.domain.model.CalendarViewMode
 import com.nuvio.tv.domain.model.CardDepthStyle
 import com.nuvio.tv.domain.model.CardDepthSurface
 import com.nuvio.tv.domain.model.Collection
@@ -51,6 +50,16 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 import javax.inject.Singleton
+
+enum class DetailButtonLabels {
+    ALWAYS,
+    ON_FOCUS;
+
+    companion object {
+        fun from(stored: String?): DetailButtonLabels =
+            entries.firstOrNull { it.name == stored } ?: ALWAYS
+    }
+}
 
 @Singleton
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
@@ -131,16 +140,14 @@ class LayoutPreferenceDataStore @Inject constructor(
     private val heroDescriptionAutoScrollEnabledKey = booleanPreferencesKey("hero_description_auto_scroll_enabled")
     private val episodeOptionsOverlayStyleKey = stringPreferencesKey("episode_options_overlay_style")
     private val episodeSynopsisUnderRowKey = booleanPreferencesKey("episode_synopsis_under_row")
+    private val detailButtonLabelsKey = stringPreferencesKey("detail_button_labels")
     private val homeImdbRatingsVisibilityKey = stringPreferencesKey("home_imdb_ratings_visibility")
     private val detailImdbRatingsVisibilityKey = stringPreferencesKey("detail_imdb_ratings_visibility")
     private val useEpisodeThumbnailsInCwKey = booleanPreferencesKey("use_episode_thumbnails_in_cw")
     private val continueWatchingEnabledKey = booleanPreferencesKey("continue_watching_enabled")
     private val continueWatchingCardStyleKey = stringPreferencesKey("continue_watching_card_style")
-    private val calendarViewModeKey = stringPreferencesKey("calendar_view_mode")
     private val showUnairedNextUpKey = booleanPreferencesKey("show_unaired_next_up")
-    private val showPremieresInCwKey = booleanPreferencesKey("show_premieres_in_cw")
     private val showLibraryBadgeKey = booleanPreferencesKey("show_library_badge")
-    private val hideCalendarKey = booleanPreferencesKey("hide_calendar")
     private val nextUpFromFurthestEpisodeKey = booleanPreferencesKey("next_up_from_furthest_episode")
     private val blurContinueWatchingNextUpKey = booleanPreferencesKey("blur_continue_watching_next_up")
     private val cwEpisodesLeftEnabledKey = booleanPreferencesKey("cw_episodes_left_enabled")
@@ -205,12 +212,6 @@ class LayoutPreferenceDataStore @Inject constructor(
         } catch (e: IllegalArgumentException) {
             ContinueWatchingCardStyle.CARD
         }
-    }
-
-    val calendarViewMode: Flow<CalendarViewMode> = profileFlow { prefs ->
-        prefs[calendarViewModeKey]
-            ?.let { stored -> CalendarViewMode.entries.firstOrNull { it.name == stored } }
-            ?: CalendarViewMode.MONTH
     }
 
     val hasChosenLayout: Flow<Boolean> = profileFlow { prefs ->
@@ -432,6 +433,10 @@ class LayoutPreferenceDataStore @Inject constructor(
         prefs[episodeSynopsisUnderRowKey] ?: true
     }
 
+    val detailButtonLabels: Flow<DetailButtonLabels> = profileFlow { prefs ->
+        DetailButtonLabels.from(prefs[detailButtonLabelsKey])
+    }
+
     val homeImdbRatingsVisibility: Flow<HomeImdbRatingsVisibility> = profileFlow { prefs ->
         val stored = prefs[homeImdbRatingsVisibilityKey] ?: HomeImdbRatingsVisibility.SHOW_ALL.name
         runCatching { HomeImdbRatingsVisibility.valueOf(stored) }
@@ -453,16 +458,8 @@ class LayoutPreferenceDataStore @Inject constructor(
         prefs[showUnairedNextUpKey] ?: true
     }
 
-    val showPremieresInCw: Flow<Boolean> = profileFlow { prefs ->
-        prefs[showPremieresInCwKey] ?: true
-    }
-
     val showLibraryBadge: Flow<Boolean> = profileFlow { prefs ->
         prefs[showLibraryBadgeKey] ?: true
-    }
-
-    val hideCalendar: Flow<Boolean> = profileFlow { prefs ->
-        prefs[hideCalendarKey] ?: false
     }
 
     val nextUpFromFurthestEpisode: StateFlow<Boolean> = profileFlow { prefs ->
@@ -932,6 +929,12 @@ class LayoutPreferenceDataStore @Inject constructor(
         }
     }
 
+    suspend fun setDetailButtonLabels(labels: DetailButtonLabels) {
+        store().edit { prefs ->
+            prefs[detailButtonLabelsKey] = labels.name
+        }
+    }
+
     suspend fun setHomeImdbRatingsVisibility(visibility: HomeImdbRatingsVisibility) {
         store().edit { prefs ->
             prefs[homeImdbRatingsVisibilityKey] = visibility.name
@@ -962,33 +965,15 @@ class LayoutPreferenceDataStore @Inject constructor(
         }
     }
 
-    suspend fun setCalendarViewMode(mode: CalendarViewMode) {
-        store().edit { prefs ->
-            prefs[calendarViewModeKey] = mode.name
-        }
-    }
-
     suspend fun setShowUnairedNextUp(enabled: Boolean) {
         store().edit { prefs ->
             prefs[showUnairedNextUpKey] = enabled
         }
     }
 
-    suspend fun setShowPremieresInCw(enabled: Boolean) {
-        store().edit { prefs ->
-            prefs[showPremieresInCwKey] = enabled
-        }
-    }
-
     suspend fun setShowLibraryBadge(enabled: Boolean) {
         store().edit { prefs ->
             prefs[showLibraryBadgeKey] = enabled
-        }
-    }
-
-    suspend fun setHideCalendar(hidden: Boolean) {
-        store().edit { prefs ->
-            prefs[hideCalendarKey] = hidden
         }
     }
 

@@ -23,13 +23,17 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import com.nuvio.tv.ui.v2.components.ArcLook
+import com.nuvio.tv.ui.v2.components.arcLook
+import com.nuvio.tv.ui.v2.components.arcPageColor
 import com.nuvio.tv.ui.v2.quality.LocalVisualQuality
 import com.nuvio.tv.ui.v2.quality.VisualQualityTier
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import coil3.request.CachePolicy
-import coil3.request.ImageRequest
 import org.json.JSONArray
+
+private val WallNavy = Color(0xFF040B14)
+private const val PURE_BLACK_TILES = .85f
 
 /** A bounded device-local artwork snapshot. No account state and no additional network fetches. */
 object ProfilePosterWall {
@@ -55,7 +59,8 @@ object ProfilePosterWall {
 
 @Composable
 fun ProfilePosterWallBackground(pageBackground: Boolean = false, profilePosters: List<String>? = null, showTiles: Boolean = true,
-    pictureFilter: (() -> ColorFilter?)? = null) {
+    pictureFilter: (() -> ColorFilter?)? = null, onDecodeWidth: ((Int) -> Unit)? = null,
+    onTilesSettled: ((List<String>) -> Unit)? = null) {
     val context = LocalContext.current
     val density = LocalDensity.current
     val decodeLimit = when (LocalVisualQuality.current.tier) {
@@ -67,14 +72,23 @@ fun ProfilePosterWallBackground(pageBackground: Boolean = false, profilePosters:
     val filterPaint = remember { Paint() }
     // Cache-only tiles: a profile with nothing on this box would otherwise show a wall of empty grey cards.
     val tileLoaded = remember(posters) { mutableStateOf(false) }
+    val base = arcPageColor(WallNavy)
+    val dimmer = if (arcLook() == ArcLook.PURE_BLACK) PURE_BLACK_TILES else 1f
     // The rotated, overscanned tiles must not escape the shaded canvas when the
     // page slides aside for navigation. Otherwise a bright strip leaks beside it.
-    BoxWithConstraints(Modifier.fillMaxSize().clipToBounds().background(Color(0xFF040B14))) {
+    BoxWithConstraints(Modifier.fillMaxSize().clipToBounds().background(base)) {
         val tileWidth = maxWidth / 7
-        val decodeWidth = with(density) { (tileWidth.toPx() * 1.2f).toInt().coerceIn(120, decodeLimit) }
+        val decodeWidth = with(density) { posterWallDecodeWidth(tileWidth.toPx(), decodeLimit) }
+        if (onDecodeWidth != null) SideEffect { onDecodeWidth(decodeWidth) }
+        val tilesSettled by rememberUpdatedState(onTilesSettled)
+        val tileDone = remember(posters, decodeWidth) {
+            var done = 0
+            val onDone: () -> Unit = { if (++done == ProfileWallWarm.WALL_TILES) tilesSettled?.invoke(posters) }
+            onDone
+        }
         if (showTiles && posters.isNotEmpty()) Row(Modifier.fillMaxSize().graphicsLayer {
                 rotationZ = -7f; scaleX = 1.2f; scaleY = 1.2f
-                alpha = if (!tileLoaded.value) 0f else if (pageBackground) .60f else .72f
+                alpha = if (!tileLoaded.value) 0f else (if (pageBackground) .60f else .72f) * dimmer
                 // Cached while tinted: the tint pass then runs when a tile or the tint changes, not every frame.
                 if (pictureFilter != null) compositingStrategy = CompositingStrategy.Offscreen
             }.then(if (pictureFilter == null) Modifier else Modifier.drawWithContent {
@@ -93,13 +107,11 @@ fun ProfilePosterWallBackground(pageBackground: Boolean = false, profilePosters:
                     repeat(3) { row ->
                         val url = posters.getOrNull((column * 3 + row) % posters.size.coerceAtLeast(1))
                         val request = remember(context, url, decodeWidth) { url?.let {
-                            ImageRequest.Builder(context).data(it).size(decodeWidth, decodeWidth * 3 / 2)
-                                .apply { if (profilePosters != null) diskCacheKey(it) }
-                                .memoryCachePolicy(CachePolicy.ENABLED).diskCachePolicy(CachePolicy.READ_ONLY)
-                                .networkCachePolicy(CachePolicy.DISABLED).build()
+                            posterWallRequest(context, it, decodeWidth, keyed = profilePosters != null).build()
                         } }
                         AsyncImage(request, contentDescription = null, contentScale = ContentScale.Crop,
-                            onSuccess = { tileLoaded.value = true },
+                            onSuccess = { tileLoaded.value = true; tileDone() },
+                            onError = { tileDone() },
                             modifier = Modifier.width(tileWidth).height(tileWidth * 1.5f)
                                 .clip(RoundedCornerShape(9.dp)).background(Color(0xFF142332)))
                     }
@@ -107,13 +119,14 @@ fun ProfilePosterWallBackground(pageBackground: Boolean = false, profilePosters:
             }
         }
         Box(Modifier.fillMaxSize().drawWithCache {
+            fun shade(alpha: Int) = base.copy(alpha = alpha / 255f)
             val center = Brush.radialGradient(if (pageBackground)
-                listOf(Color(0x88040B14), Color(0x70040B14), Color(0x98040B14))
-                else listOf(Color(0xE0040B14), Color(0xA0040B14), Color(0x40040B14)),
+                listOf(shade(0x88), shade(0x70), shade(0x98))
+                else listOf(shade(0xE0), shade(0xA0), shade(0x40)),
                 center = Offset(size.width * .5f, size.height * .48f), radius = size.width * .65f)
             val edges = Brush.verticalGradient(if (pageBackground)
-                listOf(Color(0x60040B14), Color.Transparent, Color(0xA0040B14))
-                else listOf(Color(0x60040B14), Color.Transparent, Color(0xBF040B14)))
+                listOf(shade(0x60), Color.Transparent, shade(0xA0))
+                else listOf(shade(0x60), Color.Transparent, shade(0xBF)))
             onDrawBehind { drawRect(center); drawRect(edges) }
         })
     }

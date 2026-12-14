@@ -106,4 +106,33 @@ class TorrentReportLinesTest {
         assertEquals(PlaybackReportLog.TORRENT_SAMPLE_LINES, kept.count { "): sample " in it })
         assertFalse(kept.any { "phase=step0 " in it })
     }
+
+    @Test fun `a burst of engine errors for one torrent gives one state line`() {
+        val gate = TorrentStateLineGate()
+        assertTrue(gate.take("t1", 1_000L))
+        assertEquals(0, (1..490).count { gate.take("t1", 1_000L + it) })
+        assertTrue(gate.take("t1", 1_000L + TorrentStateLineGate.QUIET_MS))
+    }
+
+    @Test fun `another torrent or a start failure without one still gets its line`() {
+        val gate = TorrentStateLineGate()
+        assertTrue(gate.take("t1", 1_000L))
+        assertTrue(gate.take("t2", 1_001L))
+        assertTrue(gate.take(null, 1_002L))
+        assertFalse(gate.take(null, 1_003L))
+    }
+
+    @Test fun `two sources that fail to start within ten seconds each get their line`() {
+        val gate = TorrentStateLineGate()
+        assertTrue(gate.take(torrentStateGateKey(null, "AAAA1111"), 1_000L))
+        assertTrue(gate.take(torrentStateGateKey(null, "bbbb2222"), 1_500L))
+        assertFalse(gate.take(torrentStateGateKey(null, " BBBB2222"), 2_000L))
+        assertEquals("t1", torrentStateGateKey("t1", "aaaa1111"))
+    }
+
+    @Test fun `a clock that goes back does not hold the next line for good`() {
+        val gate = TorrentStateLineGate()
+        assertTrue(gate.take("t1", 50_000L))
+        assertTrue(gate.take("t1", 10_000L))
+    }
 }

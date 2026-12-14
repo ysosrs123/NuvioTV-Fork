@@ -9,6 +9,7 @@ fun MetaPreviewDto.toDomainOrNull(catalogType: String, sourceAddonBaseUrl: Strin
     val resolvedId = id?.takeIf { it.isNotBlank() } ?: return null
     val resolvedName = name?.takeIf { it.isNotBlank() } ?: return null
     val resolvedType = type?.takeIf { it.isNotBlank() } ?: catalogType
+    val mappedTrailers = mapTrailers(trailers, trailerStreams)
     return MetaPreview(
         id = resolvedId,
         type = ContentType.fromString(resolvedType),
@@ -34,9 +35,9 @@ fun MetaPreviewDto.toDomainOrNull(catalogType: String, sourceAddonBaseUrl: Strin
         writer = coerceStringList(writer).ifEmpty { coerceStringList(writers) },
         links = links?.mapNotNull { it.toDomain() } ?: emptyList(),
         behaviorHints = mapBehaviorHints(behaviorHints),
-        trailers = mapTrailers(trailers, trailerStreams),
-        trailerYtIds = collectTrailerYtIds(trailers, trailerStreams),
-        trailerUrls = collectTrailerUrls(trailers, trailerStreams),
+        trailers = mappedTrailers,
+        trailerYtIds = mappedTrailers.mapNotNull { it.ytId }.distinct(),
+        trailerUrls = mappedTrailers.mapNotNull { it.url }.distinct(),
         sourceAddonBaseUrl = sourceAddonBaseUrl
     )
 }

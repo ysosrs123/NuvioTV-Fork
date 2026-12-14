@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.ui.screens
 
+import com.nuvio.tv.ui.v2.components.arcSurfaceColor
 import com.nuvio.tv.domain.model.catalogRowLegacyKey
 import com.nuvio.tv.ui.theme.NuvioTheme
 
@@ -310,8 +311,8 @@ fun CatalogSeeAllScreen(
                                         .then(Modifier.focusProperties { canFocus = false }),
                                     shape = androidx.tv.material3.CardDefaults.shape(shape = cardShape),
                                     colors = androidx.tv.material3.CardDefaults.colors(
-                                        containerColor = NuvioTheme.colors.BackgroundCard,
-                                        focusedContainerColor = NuvioTheme.colors.BackgroundCard
+                                        containerColor = arcSurfaceColor(NuvioTheme.colors.BackgroundCard),
+                                        focusedContainerColor = arcSurfaceColor(NuvioTheme.colors.BackgroundCard)
                                     )
                                 ) {
                                     Box(

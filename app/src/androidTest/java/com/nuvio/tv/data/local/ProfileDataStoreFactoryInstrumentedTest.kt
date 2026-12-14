@@ -41,6 +41,7 @@ class ProfileDataStoreFactoryInstrumentedTest {
 
         try {
             repeat(20) { iteration ->
+                factory.markProfileCreated(4)
                 // Prime the DataStore so OkioStorage registers the file as active.
                 factory.get(4, featureName).edit { prefs ->
                     prefs[testKey] = "iteration_$iteration"

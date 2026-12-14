@@ -1,9 +1,11 @@
 package com.nuvio.tv.data.repository
 
 import com.nuvio.tv.ui.screens.settings.crashCheckKey
+import com.nuvio.tv.ui.screens.settings.crashFindingAllowsSend
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ExitFindingTest {
@@ -68,6 +70,32 @@ class ExitFindingTest {
         val heapFull = smallerArc.map { if (it.startsWith("Java heap")) "Java heap: 330 of 384 MB" else it }
         assertNull(ExitRules.lowMemoryArcNormal(exit(UnexpectedExitKind.LowMemory), snapshot(heapFull), 1919L))
         assertNull(ExitRules.lowMemoryArcNormal(exit(UnexpectedExitKind.LowMemory), snapshot(smallerArc), 1300L))
+    }
+
+    /** Report 1029: the player's buffer held 325 MB against its own 50 MB budget. That is Arc's fault, never the box's. */
+    @Test
+    fun aBufferOverItsOwnBudgetFindsNothing() {
+        val playing = smallerArc + "Buffer: 1080p, budget 50 MB, held 325 of 330 MB"
+        assertNull(ExitRules.lowMemoryArcNormal(exit(UnexpectedExitKind.LowMemory), snapshot(playing), 1919L))
+        val within = smallerArc + "Buffer: 1080p, budget 120 MB, held 80 of 90 MB"
+        assertEquals(280L, ExitRules.lowMemoryArcNormal(exit(UnexpectedExitKind.LowMemory), snapshot(within), 1919L)?.arcMb)
+    }
+
+    /** Report 1026: 1,080 picture buffers, 916 MB. Graphics memory can be missing from Arc's size, so it counts on its own. */
+    @Test
+    fun manyPictureBuffersFindNothing() {
+        val posters = smallerArc + "Picture buffers: 1080, under 1 MB 1000, 1-8 MB 70, 8 MB and up 10, total 916 MB"
+        assertNull(ExitRules.lowMemoryArcNormal(exit(UnexpectedExitKind.LowMemory), snapshot(posters), 1919L))
+        val unsized = smallerArc + "Picture buffers: 400, sizes not shown on this box"
+        assertNull(ExitRules.lowMemoryArcNormal(exit(UnexpectedExitKind.LowMemory), snapshot(unsized), 1919L))
+        val few = smallerArc + "Picture buffers: 40, under 1 MB 30, 1-8 MB 10, 8 MB and up 0, total 22 MB"
+        assertEquals(280L, ExitRules.lowMemoryArcNormal(exit(UnexpectedExitKind.LowMemory), snapshot(few), 1919L)?.arcMb)
+    }
+
+    @Test
+    fun aProvenLowMemoryFindingHasNoSend() {
+        assertFalse(crashFindingAllowsSend(ExitFinding.LowMemory(250L, 1919L, 80L)))
+        assertTrue(crashFindingAllowsSend(ExitFinding.FirmwareCrash("dvfp-vsync", false, "Ugoos AM9")))
     }
 
     @Test

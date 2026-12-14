@@ -6,8 +6,6 @@ import com.nuvio.tv.core.tracking.TrackingHistoryWriterRegistry
 import com.nuvio.tv.core.tracking.TrackingProgressProvider
 import com.nuvio.tv.core.tracking.TrackingProgressProviderRegistry
 import com.nuvio.tv.core.tracking.TrackingProviderId
-import com.nuvio.tv.data.local.TraktAuthDataStore
-import com.nuvio.tv.data.local.TraktAuthState
 import com.nuvio.tv.data.local.TraktSettingsDataStore
 import com.nuvio.tv.data.local.WatchProgressPreferences
 import com.nuvio.tv.data.local.WatchProgressSource
@@ -17,7 +15,6 @@ import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
-import io.mockk.spyk
 import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -29,58 +26,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MarkWatchedBatchTest {
-
-    @Test
-    fun `a long show marked watched reaches Trakt's optimistic state in one go`() {
-        val service = spyk(traktService(), recordPrivateCalls = true)
-        val episodes = episodes(5_000)
-
-        service.applyOptimisticProgressBatch(episodes, requestSync = true)
-
-        val snapshot = service.optimisticProgressSnapshot()
-        assertEquals(5_000, snapshot.size)
-        assertTrue(snapshot.keys.containsAll(episodes.map { "${SHOW}_s${it.season}e${it.episode}" }))
-        assertTrue(snapshot.values.all { it.source == WatchProgress.SOURCE_TRAKT_PLAYBACK && it.progressPercent == 100f })
-        verify(exactly = 1) { service["requestFastSync"]() }
-        verify(exactly = 0) { service.applyOptimisticProgress(any()) }
-    }
-
-    @Test
-    fun `a quiet batch does not ask for a sync`() {
-        val service = spyk(traktService(), recordPrivateCalls = true)
-
-        service.applyOptimisticProgressBatch(episodes(3), requestSync = false)
-
-        assertEquals(3, service.optimisticProgressSnapshot().size)
-        verify(exactly = 0) { service["requestFastSync"]() }
-    }
-
-    @Test
-    fun `unmarking many episodes clears them from Trakt's optimistic state in one go`() {
-        val service = spyk(traktService(), recordPrivateCalls = true)
-        service.applyOptimisticProgressBatch(episodes(10), requestSync = false)
-
-        service.applyOptimisticRemovalBatch(SHOW, (1..8).map { 1 to it })
-
-        assertEquals(setOf("${SHOW}_s1e9", "${SHOW}_s1e10"), service.optimisticProgressSnapshot().keys)
-        verify(exactly = 1) { service["requestFastSync"]() }
-        verify(exactly = 0) { service.applyOptimisticRemoval(any(), any(), any()) }
-    }
-
-    @Test
-    fun `the Trakt provider hands the whole batch to the service once`() {
-        val service = mockk<TraktProgressService>(relaxed = true)
-        val provider = TraktTrackingProgressProvider(service, mockk(relaxed = true), mockk(relaxed = true))
-        val list = episodes(5_000)
-
-        provider.applyOptimisticProgressBatch(list, quiet = false)
-        provider.applyOptimisticRemovalBatch(SHOW, listOf(1 to 1, 1 to 2))
-
-        verify(exactly = 1) { service.applyOptimisticProgressBatch(list, requestSync = true) }
-        verify(exactly = 0) { service.applyOptimisticProgress(any()) }
-        verify(exactly = 1) { service.applyOptimisticRemovalBatch(SHOW, listOf(1 to 1, 1 to 2)) }
-        verify(exactly = 0) { service.applyOptimisticRemoval(any(), any(), any()) }
-    }
 
     @Test
     fun `marking a long show watched gives the provider one batch`() = runBlocking {
@@ -148,41 +93,6 @@ class MarkWatchedBatchTest {
             mutationStore = mockk(relaxed = true),
             serverWatched = mockk(relaxed = true),
             addonEventDispatcher = mockk(relaxed = true)
-        )
-    }
-
-    private fun traktService(): TraktProgressService {
-        val profile = MutableStateFlow(1)
-        val auth = MutableStateFlow(TraktAuthState(accessToken = "a", refreshToken = "r", userSlug = "sam"))
-        val authService = mockk<TraktAuthService>(relaxed = true) {
-            every { isCircuitClosed() } returns false
-            coEvery { executeAuthorizedRequest<Any>(any()) } returns null
-        }
-        val profileManager = mockk<ProfileManager>(relaxed = true) {
-            every { activeProfileId } returns profile
-            every { activeProfileReady } returns MutableStateFlow(true)
-        }
-        val authStore = mockk<TraktAuthDataStore>(relaxed = true) {
-            every { state } returns auth
-            coEvery { getCurrentState(any<Int>()) } returns auth.value
-        }
-        return TraktProgressService(
-            appContext = mockk(relaxed = true),
-            traktApi = mockk(relaxed = true),
-            traktAuthService = authService,
-            metaRepository = mockk(relaxed = true),
-            tmdbService = mockk(relaxed = true),
-            traktSettingsDataStore = mockk(relaxed = true),
-            layoutPreferenceDataStore = mockk(relaxed = true),
-            traktEpisodeMappingService = mockk(relaxed = true),
-            profileManager = profileManager,
-            watchedSeriesStateHolder = mockk(relaxed = true),
-            traktAuthDataStore = authStore,
-            savedWatchedMovies = TraktSavedWatchedMovies(FakeTraktWatchedMoviesStorage()),
-            appVisibility = com.nuvio.tv.core.calendar.CalendarAppVisibility(),
-            screensaverController = mockk(relaxed = true) {
-                every { playbackActive } returns MutableStateFlow(false)
-            }
         )
     }
 

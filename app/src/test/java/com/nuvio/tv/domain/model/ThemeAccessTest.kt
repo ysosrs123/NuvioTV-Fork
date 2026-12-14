@@ -12,8 +12,18 @@ class ThemeAccessTest {
 
         assertEquals(AppTheme.CUSTOM, themes.first())
         assertEquals(AppTheme.CUSTOM, resolveAppTheme(AppTheme.CUSTOM, CosmeticEntitlements.None))
-        assertEquals(AppTheme.GLASS, resolveAppTheme(null, CosmeticEntitlements.None))
+        assertEquals(AppTheme.SILVER, resolveAppTheme(null, CosmeticEntitlements.None))
         assertEquals(themes.size, themes.distinct().size)
+    }
+
+    @Test
+    fun theOldGlassAndObsidianThemesReadAsSilver() {
+        assertEquals(AppTheme.SILVER, AppTheme.decode("GLASS"))
+        assertEquals(AppTheme.SILVER, AppTheme.decode("OBSIDIAN"))
+        assertEquals(AppTheme.OCEAN, AppTheme.decode("OCEAN"))
+        assertEquals(null, AppTheme.decode(null))
+        assertEquals(null, AppTheme.decode("FUTURE"))
+        assertTrue(AppTheme.SILVER in availableAppThemes(CosmeticEntitlements.None))
     }
 
     @Test
@@ -42,7 +52,7 @@ class ThemeAccessTest {
     }
 
     @Test
-    fun supporterAccessUnlocksAllThemesAndDefaultsToGlass() {
+    fun supporterAccessUnlocksAllThemesAndDefaultsToObsidian() {
         val entitlements = CosmeticEntitlements.SupporterPreview
         val availableThemes = availableAppThemes(entitlements)
 
@@ -51,7 +61,7 @@ class ThemeAccessTest {
         assertTrue(AppTheme.ROSE_GOLD in availableThemes)
         assertTrue(AppTheme.ARCTIC_BLUE in availableThemes)
         assertTrue(AppTheme.GRAPHITE in availableThemes)
-        assertEquals(AppTheme.GLASS, resolveAppTheme(null, entitlements))
+        assertEquals(AppTheme.SILVER, resolveAppTheme(null, entitlements))
     }
 
     @Test
@@ -62,7 +72,7 @@ class ThemeAccessTest {
 
         assertTrue(AppTheme.ARCTIC_BLUE in availableAppThemes(entitlements))
         assertFalse(AppTheme.GOLD in availableAppThemes(entitlements))
-        assertEquals(AppTheme.GLASS, resolveAppTheme(null, entitlements))
+        assertEquals(AppTheme.SILVER, resolveAppTheme(null, entitlements))
     }
 
     @Test

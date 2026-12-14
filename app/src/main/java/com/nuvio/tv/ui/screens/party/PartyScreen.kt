@@ -82,12 +82,15 @@ import com.nuvio.tv.core.party.PartyRole
 import com.nuvio.tv.core.party.PartyRuntime
 import com.nuvio.tv.core.party.PartyState
 import com.nuvio.tv.core.party.nuvio.PARTY_CODE_ALPHABET
-import com.nuvio.tv.domain.model.SettingsPresentation
 import com.nuvio.tv.ui.screens.player.DialogButton
 import com.nuvio.tv.ui.screens.settings.SettingsPageAtmosphere
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
 import com.nuvio.tv.ui.v2.components.GlassRole
+import com.nuvio.tv.ui.v2.components.SurfaceKind
+import com.nuvio.tv.ui.v2.components.arcControlLine
+import com.nuvio.tv.ui.v2.components.arcSurface
+import com.nuvio.tv.ui.v2.components.arcSurfaceColor
 import com.nuvio.tv.ui.v2.components.nuvioControlSurface
 import com.nuvio.tv.ui.v2.components.nuvioGlass
 import kotlinx.coroutines.delay
@@ -503,13 +506,13 @@ private fun PartyCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(NuvioTheme.radii.xl)
-    val glass = LocalV2Appearance.current?.settingsPresentation == SettingsPresentation.GLASS
+    val glass = com.nuvio.tv.ui.screens.settings.v2SettingsCards()
     Column(
         modifier = modifier
             .clip(shape)
             .then(
                 if (glass) Modifier.nuvioGlass(GlassRole.PANEL, shape = shape, stoneCard = true)
-                else Modifier.background(NuvioTheme.colors.BackgroundCard.copy(alpha = 0.72f))
+                else Modifier.background(com.nuvio.tv.ui.v2.components.arcSurfaceColor(NuvioTheme.colors.BackgroundCard.copy(alpha = 0.72f)))
             )
             .padding(padding),
         verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm),
@@ -588,11 +591,11 @@ private fun PartyCodeField(
                                     .width(38.dp)
                                     .height(46.dp)
                                     .clip(RoundedCornerShape(NuvioTheme.radii.sm))
-                                    .background(NuvioTheme.colors.BackgroundCard)
+                                    .background(arcSurfaceColor(NuvioTheme.colors.BackgroundCard))
                                     .border(
                                         BorderStroke(
                                             if (current) NuvioTheme.spacing.xxs else NuvioTheme.spacing.hairline,
-                                            if (current) NuvioTheme.colors.FocusRing else NuvioTheme.colors.Border,
+                                            if (current) NuvioTheme.colors.FocusRing else arcControlLine(NuvioTheme.colors.Border),
                                         ),
                                         RoundedCornerShape(NuvioTheme.radii.sm),
                                     ),
@@ -680,7 +683,7 @@ private fun PartyRoomStage(
                     .width(44.dp)
                     .height(66.dp)
                     .clip(RoundedCornerShape(NuvioTheme.radii.sm))
-                    .background(NuvioTheme.colors.BackgroundCard),
+                    .background(arcSurfaceColor(NuvioTheme.colors.BackgroundCard)),
             )
             Column {
                 val title = listOfNotNull(
@@ -809,7 +812,7 @@ private fun PartyMemberRow(member: PartyMemberView, canAdd: Boolean, asked: Bool
             color = color,
             modifier = Modifier
                 .clip(RoundedCornerShape(NuvioTheme.radii.md))
-                .background(NuvioTheme.colors.BackgroundCard)
+                .arcSurface(SurfaceKind.PLAIN, RoundedCornerShape(NuvioTheme.radii.md), NuvioTheme.colors.BackgroundCard)
                 .padding(horizontal = 8.dp, vertical = 2.dp),
         )
     }

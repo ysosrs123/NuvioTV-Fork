@@ -7,6 +7,7 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.core.build.IssueReports
+import com.nuvio.tv.core.report.ProvenOutsideTally
 import com.nuvio.tv.data.remote.dto.AppReportCrashDto
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.ByteArrayInputStream
@@ -110,9 +111,38 @@ internal object ExitRules {
         val heapUsedMb = heap.groupValues[1].toLong()
         val heapMaxMb = heap.groupValues[2].toLong()
         if (heapMaxMb <= 0L || heapUsedMb * 100 >= heapMaxMb * IDLE_HEAP_MAX_PERCENT) return false
-        val detail = lines.firstOrNull { it.startsWith("Memory detail:") }?.let { ARC_TOTAL.find(it) } ?: return false
+        val detail = currentDetail(lines)?.let { ARC_TOTAL.find(it) } ?: return false
         val arcMb = detail.groupValues[1].toLong() + detail.groupValues[2].toLong()
+        if (picturesBig(lines, boxTotalMb)) return false
         return arcMb < minOf(boxTotalMb * IDLE_ARC_MAX_PERCENT / 100, IDLE_ARC_MAX_MB)
+    }
+
+    const val PICTURES_MAX_PERCENT = 8
+    const val PICTURES_MAX_MB = 150L
+    const val PICTURES_MAX_UNSIZED = 300
+    private val PICTURES_COUNT = Regex("""^Picture buffers: (\d+)""")
+    private val PICTURES_TOTAL = Regex("""^Picture buffers: .*\btotal (\d+) MB""")
+    private val BUFFER_BUDGET = Regex("""\bbudget (\d+) MB""")
+    private val BUFFER_HELD = Regex("""\bheld (\d+) of (\d+) MB""")
+
+    /**
+     * Picture buffers are graphics memory, which Arc's size may leave out on some boxes: over [PICTURES_MAX_MB] (or
+     * [PICTURES_MAX_PERCENT] of a small box) of them is Arc's own load, whatever its size says. Where the box hides
+     * their sizes, [PICTURES_MAX_UNSIZED] of them count as that much.
+     */
+    private fun picturesBig(lines: List<String>, boxTotalMb: Long): Boolean {
+        val line = lines.firstOrNull { it.startsWith("Picture buffers: ") } ?: return false
+        val total = PICTURES_TOTAL.find(line)?.groupValues?.get(1)?.toLongOrNull()
+            ?: return (PICTURES_COUNT.find(line)?.groupValues?.get(1)?.toIntOrNull() ?: 0) >= PICTURES_MAX_UNSIZED
+        return total >= minOf(boxTotalMb * PICTURES_MAX_PERCENT / 100, PICTURES_MAX_MB)
+    }
+
+    /** The player's buffer held more than its own budget: Arc's fault, never the box's. */
+    private fun bufferOverBudget(lines: List<String>): Boolean {
+        val line = lines.firstOrNull { it.startsWith("Buffer: ") } ?: return false
+        val budget = BUFFER_BUDGET.find(line)?.groupValues?.get(1)?.toLongOrNull() ?: return false
+        val held = BUFFER_HELD.find(line)?.groupValues?.get(1)?.toLongOrNull() ?: return false
+        return held > budget
     }
 
     const val SNAPSHOT_BEFORE_EXIT_MS = 120_000L
@@ -121,6 +151,12 @@ internal object ExitRules {
     const val IDLE_ARC_MAX_MB = 350L
     const val IDLE_HEAP_MAX_PERCENT = 60
     private val JAVA_HEAP = Regex("""Java heap: (\d+) of (\d+) MB""")
+    private val AGED_LINE = Regex("""\(read \d+ s ago\)$""")
+
+    /** A detail line the snapshot reused from an earlier minute says too little about the moment of the exit. */
+    private fun currentDetail(lines: List<String>): String? =
+        lines.firstOrNull { it.startsWith("Memory detail:") }?.takeUnless { AGED_LINE.containsMatchIn(it) }
+
     private val ARC_TOTAL = Regex("""\btotal (\d+) MB, swapped (\d+) MB""")
 
     fun forSettings(records: List<ExitRecord>, reportedMs: Long, nowMs: Long): UnexpectedExit? =
@@ -196,14 +232,15 @@ internal object ExitRules {
     /**
      * A low-memory exit where Arc's snapshot from just before shows the box short of memory while Arc itself was
      * normal by the same measure as [boxShortWhileArcIdle] (its size with swap under a fifth of the box and under
-     * [IDLE_ARC_MAX_MB]), its Java heap well below its limit, and its
-     * native heap not growing over the last minutes. Anything missing or unreadable finds nothing.
+     * [IDLE_ARC_MAX_MB]), its Java heap well below its limit, its native heap not growing over the last minutes, its
+     * picture buffers modest and its player buffer within its own budget. Anything missing or unreadable finds
+     * nothing. A finding is proof enough that the prompt stays quiet: a report can't fix a box that ran short.
      */
     fun lowMemoryArcNormal(exit: UnexpectedExit, snapshot: ArcHeartbeat.Snapshot?, boxTotalMb: Long): ExitFinding.LowMemory? {
         if (exit.kind != UnexpectedExitKind.LowMemory || snapshot == null || boxTotalMb <= 0L) return null
         if (exit.timestampMs - snapshot.writtenAtMs !in -SNAPSHOT_AFTER_EXIT_MS..SNAPSHOT_BEFORE_EXIT_MS) return null
         val lines = snapshot.lines
-        val detail = lines.firstOrNull { it.startsWith("Memory detail:") }?.let { ARC_TOTAL.find(it) } ?: return null
+        val detail = currentDetail(lines)?.let { ARC_TOTAL.find(it) } ?: return null
         val arcMb = detail.groupValues[1].toLong() + detail.groupValues[2].toLong()
         if (arcMb >= minOf(boxTotalMb * IDLE_ARC_MAX_PERCENT / 100, IDLE_ARC_MAX_MB)) return null
         val heap = lines.firstNotNullOfOrNull { JAVA_HEAP.matchEntire(it) } ?: return null
@@ -213,6 +250,7 @@ internal object ExitRules {
         val trend = lines.firstNotNullOfOrNull { NATIVE_TREND.find(it) }?.groupValues?.get(1)
             ?.split(',')?.mapNotNull { it.trim().toLongOrNull() }.orEmpty()
         if (trend.size >= 2 && trend.last() - trend.min() > GROWTH_MAX_MB) return null
+        if (picturesBig(lines, boxTotalMb) || bufferOverBudget(lines)) return null
         val box = lines.firstNotNullOfOrNull { BOX_MEMORY.find(it) } ?: return null
         val spareMb = box.groupValues[1].toLong() - box.groupValues[2].toLong()
         if (box.groupValues[3] != "true" && spareMb >= SHORT_SPARE_MB) return null
@@ -251,11 +289,19 @@ class ArcExitReports @Inject constructor(@ApplicationContext private val context
         val records = exitInfos().map { it.toRecord() }
         ExitRules.forPrompt(records, prefs.getLong(KEY_REPORTED_MS, 0L))?.let { ArcHeartbeat.keep(it.timestampMs, it.pid) }
         val exit = ExitRules.forPrompt(records, handled) ?: return@withContext null
-        if (exit.kind == UnexpectedExitKind.LowMemory &&
-            ExitRules.boxShortWhileArcIdle(exit, ArcHeartbeat.snapshotFor(exit.timestampMs, exit.pid), boxTotalMb())
-        ) {
-            markOffered(exit)
-            return@withContext null
+        if (exit.kind == UnexpectedExitKind.LowMemory) {
+            val snapshot = ArcHeartbeat.snapshotFor(exit.timestampMs, exit.pid)
+            val boxMb = boxTotalMb()
+            val held = when {
+                ExitRules.boxShortWhileArcIdle(exit, snapshot, boxMb) -> HELD_IDLE
+                ExitRules.lowMemoryArcNormal(exit, snapshot, boxMb) != null -> HELD_SHORT
+                else -> null
+            }
+            if (held != null) {
+                markOffered(exit)
+                ProvenOutsideTally.count(context, held)
+                return@withContext null
+            }
         }
         exit.withTraceFlag()
     }
@@ -416,6 +462,8 @@ class ArcExitReports @Inject constructor(@ApplicationContext private val context
         const val KEY_REPORTED_MS = "exit_reported_ms"
         const val EXIT_HISTORY = 16
         const val EXIT_DESCRIPTION_MAX = 500
+        const val HELD_IDLE = "box_low_memory_idle"
+        const val HELD_SHORT = "box_low_memory"
     }
 }
 

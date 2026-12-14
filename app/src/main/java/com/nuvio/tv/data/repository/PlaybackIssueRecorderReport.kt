@@ -290,7 +290,8 @@ internal object PlaybackReportLog {
         " GC freed ", "WaitForGcToComplete", "IecPassthrough", "IecAudioTrack",
         "USENET_ENGINE_EXIT", "USENET_LIVE", "USENET_PREPARE",
         "frame hand-over lead", "4K pace", "AFR_RESTORE",
-        "4K session:", "deferred (x", "4K pause cap on", "4K-E reserve", "4K-F natural funding", "lattice done:"
+        "4K session:", "deferred (x", "4K pause cap on", "4K-E reserve", "4K-F natural funding", "lattice done:",
+        "BUFFER_MEMORY: budget", "BUFFER_MEMORY: address space"
     )
     private val TORRENT_SAMPLE = Regex("""\): (sample|startupSample) """)
 

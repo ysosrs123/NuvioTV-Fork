@@ -73,6 +73,9 @@ import com.nuvio.tv.ui.v2.components.nuvioControlSurface
 import com.nuvio.tv.ui.v2.components.nuvioGlass
 import com.nuvio.tv.ui.v2.quality.LocalGlassTokens
 import kotlinx.coroutines.delay
+import com.nuvio.tv.ui.v2.components.arcSurface
+import com.nuvio.tv.ui.v2.components.arcLook
+import com.nuvio.tv.ui.v2.components.SurfaceKind
 
 private const val READY_AFTER_MS = 400L
 private const val SAVED_SHOWN_MS = 2_000L
@@ -86,11 +89,12 @@ private const val FROST_PER_PERCENT = 0.003f
 /**
  * The party pop-ups' frosted glass: the app's pop-up glass with a denser wash in the theme's background colour, so
  * text behind does not show through. The Glass transparency setting still makes it a little lighter or darker.
+ * Pure Black, Obsidian and Nuvio Original take the plain pop-up of their look, with no wash.
  */
 @Composable
 internal fun Modifier.partyFrost(shape: Shape): Modifier {
     val appearance = LocalV2Appearance.current
-        ?: return clip(shape).background(NuvioTheme.colors.BackgroundElevated)
+    if (appearance == null || !arcLook().isGlass) return clip(shape).arcSurface(SurfaceKind.POPUP, shape, NuvioTheme.colors.BackgroundElevated)
     val base = if (LocalGlassTokens.current.liveBlur) FROST_BLURRED else FROST_FLAT
     val wash = (base + (DEFAULT_TRANSPARENCY - appearance.glassTransparencyPercent) * FROST_PER_PERCENT).coerceIn(0.5f, 0.92f)
     val colour = NuvioTheme.colors.Background
@@ -129,7 +133,7 @@ internal fun PartyDialogWindow(
 @Composable
 private fun Modifier.partyTile(shape: Shape): Modifier =
     if (LocalV2Appearance.current != null) clip(shape).nuvioGlass(GlassRole.CONTROL, false, shape)
-    else clip(shape).background(NuvioTheme.colors.BackgroundCard)
+    else clip(shape).background(com.nuvio.tv.ui.v2.components.arcSurfaceColor(NuvioTheme.colors.BackgroundCard))
 
 /** Your party look as a small chip on the page: avatar, name and a way to change them. */
 @Composable

@@ -104,6 +104,8 @@ import com.nuvio.tv.ui.components.LocalLandscapePosterMode
 import com.nuvio.tv.ui.components.rememberShimmerFill
 import com.nuvio.tv.ui.components.shimmerFill
 import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
+import com.nuvio.tv.ui.v2.components.SurfaceKind
+import com.nuvio.tv.ui.v2.components.arcSurface
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -592,10 +594,7 @@ private fun SectionHeader(
             style = MaterialTheme.typography.labelMedium,
             color = NuvioTheme.colors.TextTertiary,
             modifier = Modifier
-                .background(
-                    color = NuvioTheme.colors.SurfaceVariant,
-                    shape = RoundedCornerShape(NuvioTheme.radii.xs)
-                )
+                .arcSurface(SurfaceKind.PLAIN, RoundedCornerShape(NuvioTheme.radii.xs), NuvioTheme.colors.SurfaceVariant)
                 .padding(horizontal = NuvioTheme.spacing.sm, vertical = NuvioTheme.spacing.xxs)
         )
         Spacer(modifier = Modifier.width(NuvioTheme.spacing.lg))

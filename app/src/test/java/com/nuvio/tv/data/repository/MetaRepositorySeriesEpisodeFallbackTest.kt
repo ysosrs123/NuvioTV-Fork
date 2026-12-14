@@ -90,6 +90,143 @@ class MetaRepositorySeriesEpisodeFallbackTest {
         assertTrue(meta.videos.isEmpty())
     }
 
+    @Test
+    fun `anime item without episodes takes them from a series only addon`() = runTest {
+        val seasonZero = (1..4).map { VideoDto(id = "$contentId:0:$it", name = "Special $it", season = 0, episode = it) }
+        val seasonOne = (1..11).map { VideoDto(id = "$contentId:1:$it", name = "Episode $it", season = 1, episode = it) }
+        val api = apiAnswering(
+            mapOf("a" to withoutEpisodes, "b" to withEpisodes.copy(videos = seasonZero + seasonOne))
+        )
+
+        val meta = success(
+            newRepository(api, addon("a", listOf("movie", "anime")), addon("b"))
+                .getMetaFromAllAddons("anime", contentId).last()
+        )
+
+        assertEquals("Localized", meta.name)
+        assertEquals("poster", meta.poster)
+        assertEquals(15, meta.videos.size)
+        coVerify(exactly = 1) { api.getMeta("https://b.addon.example/meta/series/$contentId.json") }
+    }
+
+    @Test
+    fun `anime item with episodes from the first addon does not ask a series addon`() = runTest {
+        val api = apiAnswering(mapOf("a" to withEpisodes, "b" to withEpisodes.copy(name = "Other")))
+
+        val meta = success(
+            newRepository(api, addon("a", listOf("movie", "anime")), addon("b"))
+                .getMetaFromAllAddons("anime", contentId).last()
+        )
+
+        assertEquals("Original", meta.name)
+        coVerify(exactly = 0) { api.getMeta(match { it.startsWith("https://b.") }) }
+    }
+
+    @Test
+    fun `anime movie without episodes does not ask a series addon`() = runTest {
+        val api = apiAnswering(mapOf("a" to withoutEpisodes.copy(type = "movie"), "b" to withEpisodes))
+
+        val meta = success(
+            newRepository(api, addon("a", listOf("movie", "anime")), addon("b"))
+                .getMetaFromAllAddons("anime", contentId).last()
+        )
+
+        assertEquals("Localized", meta.name)
+        assertTrue(meta.videos.isEmpty())
+        coVerify(exactly = 0) { api.getMeta(match { it.startsWith("https://b.") }) }
+    }
+
+    @Test
+    fun `anime item without episodes anywhere keeps the first response`() = runTest {
+        val api = apiAnswering(mapOf("a" to withoutEpisodes, "b" to withoutEpisodes.copy(name = "Other")))
+
+        val meta = success(
+            newRepository(api, addon("a", listOf("movie", "anime")), addon("b"))
+                .getMetaFromAllAddons("anime", contentId).last()
+        )
+
+        assertEquals("Localized", meta.name)
+        assertTrue(meta.videos.isEmpty())
+    }
+
+    @Test
+    fun `anime item cached without episodes still takes them from a series addon`() = runTest {
+        val api = apiAnswering(mapOf("a" to withoutEpisodes, "b" to withEpisodes))
+        val repository = newRepository(api, addon("a", listOf("movie", "anime")), addon("b"))
+
+        repository.getMeta("https://a.addon.example", "anime", contentId).last()
+        val meta = success(repository.getMetaFromAllAddons("anime", contentId).last())
+
+        assertEquals("Localized", meta.name)
+        assertEquals(1, meta.videos.size)
+        coVerify(exactly = 1) { api.getMeta("https://a.addon.example/meta/anime/$contentId.json") }
+    }
+
+    @Test
+    fun `anime item answered as tv without episodes takes them from a series addon`() = runTest {
+        listOf("tv").forEach { rawType ->
+            val api = apiAnswering(mapOf("a" to withoutEpisodes.copy(type = rawType), "b" to withEpisodes))
+
+            val meta = success(
+                newRepository(api, addon("a", listOf("movie", "anime")), addon("b"))
+                    .getMetaFromAllAddons("anime", contentId).last()
+            )
+
+            assertEquals(rawType, "Localized", meta.name)
+            assertEquals(rawType, 1, meta.videos.size)
+        }
+    }
+
+    @Test
+    fun `anime item answered as anime without episodes does not ask a series addon`() = runTest {
+        val api = apiAnswering(mapOf("a" to withoutEpisodes.copy(type = "anime"), "b" to withEpisodes))
+
+        val meta = success(
+            newRepository(api, addon("a", listOf("movie", "anime")), addon("b"))
+                .getMetaFromAllAddons("anime", contentId).last()
+        )
+
+        assertTrue(meta.videos.isEmpty())
+        coVerify(exactly = 0) { api.getMeta(match { it.startsWith("https://b.") }) }
+    }
+
+    @Test
+    fun `resting series addon is not asked for an anime item`() = runTest {
+        val api = apiAnswering(mapOf("a" to withoutEpisodes, "b" to withEpisodes))
+        val repository = newRepository(api, addon("a", listOf("movie", "anime")), addon("b"))
+        repeat(8) { repository.metaMisses.recordMiss("https://b.addon.example") }
+
+        val meta = success(repository.getMetaFromAllAddons("anime", contentId).last())
+
+        assertTrue(meta.videos.isEmpty())
+        coVerify(exactly = 0) { api.getMeta(match { it.startsWith("https://b.") }) }
+    }
+
+    @Test
+    fun `series addon without id prefixes is not asked for a kitsu id`() = runTest {
+        val api = apiAnswering(mapOf("a" to withoutEpisodes, "b" to withEpisodes))
+
+        val meta = success(
+            newRepository(api, addon("a", listOf("movie", "anime"), emptyList()), addon("b", prefixes = emptyList()))
+                .getMetaFromAllAddons("anime", "kitsu:123").last()
+        )
+
+        assertTrue(meta.videos.isEmpty())
+        coVerify(exactly = 0) { api.getMeta(match { it.startsWith("https://b.") }) }
+    }
+
+    @Test
+    fun `series addon declaring kitsu is asked for a kitsu id`() = runTest {
+        val api = apiAnswering(mapOf("a" to withoutEpisodes, "b" to withEpisodes))
+
+        val meta = success(
+            newRepository(api, addon("a", listOf("movie", "anime"), listOf("kitsu")), addon("b", prefixes = listOf("kitsu")))
+                .getMetaFromAllAddons("anime", "kitsu:123").last()
+        )
+
+        assertEquals(1, meta.videos.size)
+    }
+
     private fun success(result: NetworkResult<Meta>): Meta = (result as NetworkResult.Success).data
 
     private fun apiAnswering(metaByAddon: Map<String, MetaDto?>): AddonApi = mockk<AddonApi>().also { api ->
@@ -100,7 +237,11 @@ class MetaRepositorySeriesEpisodeFallbackTest {
         }
     }
 
-    private fun addon(key: String) = Addon(
+    private fun addon(
+        key: String,
+        types: List<String> = listOf("movie", "series"),
+        prefixes: List<String> = listOf("tt")
+    ) = Addon(
         id = "test.addon.$key",
         name = "Test Addon $key",
         version = "1.0.0",
@@ -109,9 +250,9 @@ class MetaRepositorySeriesEpisodeFallbackTest {
         baseUrl = "https://$key.addon.example",
         catalogs = emptyList(),
         types = listOf(ContentType.MOVIE, ContentType.SERIES),
-        rawTypes = listOf("movie", "series"),
-        resources = listOf(AddonResource(name = "meta", types = listOf("movie", "series"), idPrefixes = null)),
-        idPrefixes = listOf("tt")
+        rawTypes = types,
+        resources = listOf(AddonResource(name = "meta", types = types, idPrefixes = null)),
+        idPrefixes = prefixes
     )
 
     private fun newRepository(api: AddonApi, vararg addons: Addon): MetaRepositoryImpl {
@@ -122,6 +263,12 @@ class MetaRepositorySeriesEpisodeFallbackTest {
         val addonRepository = mockk<AddonRepository>(relaxed = true) {
             every { getInstalledAddons() } returns flowOf(addons.toList())
         }
-        return MetaRepositoryImpl(context = context, api = api, addonRepository = addonRepository, serverCatalog = mockk(relaxed = true))
+        return MetaRepositoryImpl(
+            context = context,
+            api = api,
+            addonRepository = addonRepository,
+            healthStore = mockk(relaxed = true),
+            serverCatalog = mockk(relaxed = true)
+        )
     }
 }

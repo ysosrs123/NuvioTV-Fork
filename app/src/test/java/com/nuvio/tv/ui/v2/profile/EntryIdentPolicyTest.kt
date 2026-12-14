@@ -319,4 +319,13 @@ class EntryIdentPolicyTest {
         none.end()
         assertEquals(1, ended)
     }
+
+    @Test
+    fun homeDrawingIsHeldOnlyWithTheSwitchUntilHomeIsReady() {
+        assertFalse(EntryIdentPolicy.holdsHomeDrawing(pending = true, homeReady = false, revealing = false, gate = false))
+        assertTrue(EntryIdentPolicy.holdsHomeDrawing(pending = true, homeReady = false, revealing = false, gate = true))
+        assertFalse(EntryIdentPolicy.holdsHomeDrawing(pending = true, homeReady = true, revealing = false, gate = true))
+        assertFalse(EntryIdentPolicy.holdsHomeDrawing(pending = true, homeReady = false, revealing = true, gate = true))
+        assertFalse(EntryIdentPolicy.holdsHomeDrawing(pending = false, homeReady = false, revealing = false, gate = true))
+    }
 }

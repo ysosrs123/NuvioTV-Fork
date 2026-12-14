@@ -81,6 +81,32 @@ internal object TorrentLogScrub {
 internal fun reportLogLine(line: String): String? =
     ReportText.eventLine(line, if (TorrentLogScrub.isTorrentLine(line)) TorrentLogScrub.LINE_MAX_CHARS else RECORDER_LINE_MAX_CHARS)
 
+/**
+ * One state line per torrent in [quietMs]: an engine that cannot read a piece can send hundreds of errors in a second,
+ * and each line would push the start of the playback out of the report.
+ */
+internal class TorrentStateLineGate(private val quietMs: Long = QUIET_MS) {
+    private var lastKey: String? = null
+    private var lastAtMs: Long? = null
+
+    @Synchronized
+    fun take(torrentKey: String?, nowMs: Long): Boolean {
+        val last = lastAtMs
+        if (last != null && torrentKey == lastKey && nowMs - last in 0 until quietMs) return false
+        lastKey = torrentKey
+        lastAtMs = nowMs
+        return true
+    }
+
+    companion object {
+        const val QUIET_MS = 10_000L
+    }
+}
+
+/** A start can fail before the engine gives the torrent an id, so the requested info hash stands in for it. */
+internal fun torrentStateGateKey(torrentId: String?, infoHash: String): String =
+    torrentId ?: infoHash.trim().lowercase()
+
 /** What the engine knew when a torrent failed: counts and sizes only. A value it could not read shows as "?". */
 internal fun torrentStateLine(
     fileCount: Int?,

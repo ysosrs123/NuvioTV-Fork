@@ -45,6 +45,7 @@ import com.nuvio.tv.ui.brand.ArcIntroSound
 import com.nuvio.tv.ui.brand.ArcIntroStage
 import com.nuvio.tv.ui.brand.ArcPalette
 import com.nuvio.tv.ui.brand.ArcStartHandoff
+import com.nuvio.tv.ui.brand.IntroPace
 import com.nuvio.tv.ui.components.BrandWordmark
 import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlinx.coroutines.awaitCancellation
@@ -60,6 +61,16 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 object EntryIdentPolicy {
+    /** debug.arc.introgate=1: Home is not drawn behind the intro until it reports ready, for measuring on a box. */
+    private val gateHome: Boolean by lazy {
+        runCatching {
+            Class.forName("android.os.SystemProperties").getMethod("get", String::class.java).invoke(null, "debug.arc.introgate") as? String
+        }.getOrNull() == "1"
+    }
+
+    fun holdsHomeDrawing(pending: Boolean, homeReady: Boolean, revealing: Boolean, gate: Boolean = gateHome): Boolean =
+        gate && pending && !homeReady && !revealing
+
     /** The spark has reached the bottom of the cut by now, so the exit can begin. */
     const val MinimumCycleMs = 4_600L
     const val RecoveryTimeoutMs = 10_000L
@@ -88,6 +99,10 @@ object EntryIdentPolicy {
     /** How long the ident holds once it shows something, counted from then; [begunAtMs] is from the ident appearing. */
     fun holdMs(begunAtMs: Long, fallback: Boolean): Long =
         if (fallback) max(FallbackHoldMs, MinimumCycleMs - begunAtMs) else MinimumCycleMs
+
+    /** How much longer to hold for a picture [behindMs] behind because it waited for its sound; never past that wait. */
+    fun soundWaitMs(behindMs: Long): Long = behindMs.coerceIn(0L, SoundWaitCapMs)
+    private val SoundWaitCapMs = (IntroPace.WaitLimitSeconds * 1000).toLong()
 
     fun exitOpacity(elapsedMs: Long, durationMs: Long = ExitMs): Float =
         if (elapsedMs >= durationMs) 0f else 1f - FastOutSlowInEasing.transform(elapsedMs.coerceAtLeast(0L).toFloat() / durationMs)
@@ -119,13 +134,24 @@ object EntryIdentPolicy {
  */
 class EntryStartGate {
     private val sound = AtomicReference<(() -> Unit)?>(null)
+    private val clock = AtomicReference<((Long) -> Float?)?>(null)
     @Volatile var isOpen = false
         private set
 
     /** [play] starts the sound, or is null for a silent entrance. */
-    fun open(play: (() -> Unit)?) { sound.set(play); isOpen = true }
+    fun open(play: (() -> Unit)?) = open(play, null)
+
+    /** As [open], and [heard] tells how far the sound has played. */
+    fun open(play: (() -> Unit)?, heard: ((Long) -> Float?)?) {
+        clock.set(heard)
+        sound.set(play)
+        isOpen = true
+    }
     fun firstFrame() { sound.get()?.invoke() }
+    /** Stops the sound from starting; one already playing keeps its clock, so the picture does not jump as it fades. */
     fun silence() { sound.set(null) }
+    /** Null without a sound or when it failed, NaN until it is heard, else seconds played at [nowNanos]. */
+    fun heard(nowNanos: Long): Float? = clock.get()?.invoke(nowNanos)
 }
 
 /**
@@ -243,7 +269,7 @@ fun ProfileEntryIdent(
         // Owned by this coroutine, so leaving at any moment, even the frame it is made in, always lets it go.
         val created = ArcIntroSound(context, lifecycle, opening)
         sound = created
-        startGate.open(created::play)
+        startGate.open(created::play, created::heardSeconds)
         try {
             awaitCancellation()
         } finally {
@@ -284,6 +310,8 @@ fun ProfileEntryIdent(
         startPicture?.end()
         state.markShown()
         delay(EntryIdentPolicy.holdMs(sinceShown(), fallback = failed))
+        // A picture that waited for its sound is that much behind the clock here; the exit waits for it too.
+        if (!failed) surface?.let { delay(EntryIdentPolicy.soundWaitMs(it.behindMs)) }
         minimumComplete = true
     }
     LaunchedEffect(minimumComplete, state.homeReady, state.revealRequested) {
@@ -362,7 +390,8 @@ fun ProfileEntryIdent(
                             handoff = handoff,
                             mayStart = { startGate.isOpen },
                             lessFlashing = { calmNow },
-                            stone = stone
+                            stone = stone,
+                            heard = startGate::heard
                         )
                         view.also { it.contentDescription = description; surface = it }
                     },

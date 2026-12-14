@@ -92,8 +92,17 @@ class ParentalGuideRepository @Inject constructor(
             .firstOrNull { it.severityLevel?.lowercase() == "none" }
             ?.voteCount ?: 0
 
-        if (dominant == null || (dominant.voteCount ?: 0) <= noneVotes) return null
+        val dominantVotes = dominant?.voteCount ?: 0
+        if (dominant == null || dominantVotes <= noneVotes) return null
+
+        // A handful of votes where no level has at least half is too thin to show.
+        val totalVotes = breakdowns.sumOf { it.voteCount ?: 0 }
+        if (totalVotes < MIN_VOTES_WITHOUT_MAJORITY && dominantVotes * 2 < totalVotes) return null
 
         return dominant.severityLevel?.lowercase()
+    }
+
+    private companion object {
+        const val MIN_VOTES_WITHOUT_MAJORITY = 10
     }
 }

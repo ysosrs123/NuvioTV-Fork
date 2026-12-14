@@ -2,6 +2,10 @@
 
 package com.nuvio.tv.updater.ui
 
+import com.nuvio.tv.ui.v2.components.arcDrawsControl
+import com.nuvio.tv.ui.v2.components.arcControlOwn
+import com.nuvio.tv.ui.v2.components.arcControlOrOwn
+import com.nuvio.tv.ui.v2.components.arcControlFocusContent
 import android.os.Build
 import android.text.format.Formatter
 import androidx.compose.animation.core.Animatable
@@ -9,7 +13,6 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -65,6 +68,8 @@ import com.nuvio.tv.ui.theme.ThemeColors
 import com.nuvio.tv.ui.theme.accentBrush
 import com.nuvio.tv.updater.UpdateUiState
 import com.nuvio.tv.updater.model.AppUpdate
+import com.nuvio.tv.ui.v2.components.arcSurface
+import com.nuvio.tv.ui.v2.components.SurfaceKind
 
 private const val AUTO_DISMISS_MS = 20_000
 
@@ -87,13 +92,14 @@ internal fun UpdateBanner(
         animationSpec = tween(durationMillis = 180),
         label = "updateBannerProgress"
     )
-    val containerColor = NuvioTheme.colors.BackgroundElevated
+    val bannerSurface = arcSurface(SurfaceKind.PLAIN)
+    val containerColor = bannerSurface.fill(NuvioTheme.colors.BackgroundElevated)
     // A light accent (White, Graphite, Gold, ...) washes out the light title on a solid fill, and its dark
     // on-accent text is unreadable on the banner until the fill reaches it. Tint instead, as White always did.
     val lightAccent = NuvioTheme.colors.OnSecondary.luminance() < 0.5f
     val progressBrush = ThemeColors.getColorPalette(NuvioTheme.currentTheme).accentBrush()
     val progressAlpha = if (lightAccent) 0.18f else 1f
-    val dividerColor = NuvioTheme.colors.Border
+    val dividerColor = bannerSurface.line ?: NuvioTheme.colors.Border
     var bannerHasFocus by remember { mutableStateOf(false) }
     val subtitle = when {
         isInstalledUpdate -> stringResource(R.string.update_installed_automatically)
@@ -312,22 +318,30 @@ private fun UpdateBannerIconButton(
     onClick: () -> Unit,
     enabled: Boolean = true
 ) {
+    var focused by remember { mutableStateOf(false) }
+    val drawn = arcDrawsControl()
     IconButton(
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier.size(44.dp),
+        modifier = Modifier
+            .size(44.dp)
+            .onFocusChanged { focused = it.isFocused }
+            .arcControlOrOwn(focused, CircleShape, NuvioTheme.colors.BackgroundCard, enabled) { this },
         colors = IconButtonDefaults.colors(
-            containerColor = NuvioTheme.colors.BackgroundCard,
-            focusedContainerColor = NuvioTheme.colors.Secondary,
+            containerColor = arcControlOwn(NuvioTheme.colors.BackgroundCard),
+            focusedContainerColor = arcControlOwn(NuvioTheme.colors.Secondary),
             contentColor = NuvioTheme.colors.TextPrimary,
-            focusedContentColor = NuvioTheme.colors.OnSecondary
+            focusedContentColor = arcControlFocusContent(
+                if (drawn) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.OnSecondary
+            )
         ),
         border = IconButtonDefaults.border(
-            focusedBorder = Border(
-                border = BorderStroke(2.dp, NuvioTheme.colors.FocusRing),
+            focusedBorder = if (drawn) Border.None else Border(
+                border = NuvioTheme.focusRing.border(2.dp),
                 shape = CircleShape
             )
         ),
+        scale = IconButtonDefaults.scale(focusedScale = if (drawn) 1f else 1.1f),
         shape = IconButtonDefaults.shape(shape = CircleShape)
     ) {
         Icon(

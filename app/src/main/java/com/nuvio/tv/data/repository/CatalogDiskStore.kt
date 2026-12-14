@@ -73,14 +73,22 @@ internal class CatalogDiskStore(
 
     suspend fun warm() = ensureIndexed()
 
-    suspend fun <T> read(key: String, decode: (BufferedSource) -> T?): T? {
+    suspend fun storedAgeMs(key: String): Long? {
+        ensureIndexed()
+        return index[fileName(key)]?.let { clock() - it.storedAtMs }
+    }
+
+    /** [servedWithinMs] can ask for a fresher copy than the store keeps; an older one stays for other callers. */
+    suspend fun <T> read(key: String, servedWithinMs: Long = maxAgeMs, decode: (BufferedSource) -> T?): T? {
         ensureIndexed()
         val name = fileName(key)
         val meta = index[name] ?: return null
-        if (clock() - meta.storedAtMs > maxAgeMs) {
+        val ageMs = clock() - meta.storedAtMs
+        if (ageMs > maxAgeMs) {
             withContext(ioDispatcher) { mutex.withLock { if (index[name] === meta) removeLocked(name) } }
             return null
         }
+        if (ageMs > servedWithinMs) return null
         return withContext(ioDispatcher) {
             try {
                 File(dir, name).source().buffer().use { file ->

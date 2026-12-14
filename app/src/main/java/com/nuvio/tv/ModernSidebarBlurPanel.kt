@@ -65,6 +65,8 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.draw.drawWithCache
 import com.nuvio.tv.ui.util.rememberRawSvgPainter
+import com.nuvio.tv.ui.v2.components.arcControlFocusContent
+import com.nuvio.tv.ui.v2.components.arcControlFocusFill
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeInputScale
 import dev.chrisbanes.haze.hazeEffect
@@ -256,8 +258,10 @@ private fun SidebarNavigationItem(
     val shape = RoundedCornerShape(if (isV2) 8.dp else NuvioRadii.tokens.full)
     val palette = NuvioTheme.palette
     val accentColor = palette.secondary
+    val focusFill = arcControlFocusFill(palette.focusBackground)
+    val selectedContent = if (isFocused) arcControlFocusContent(accentColor) else accentColor
     val backgroundColorTarget = when {
-        isFocused -> palette.focusBackground
+        isFocused -> focusFill
         selected && !isV2 -> accentColor.copy(alpha = 0.15f)
         else -> Color.Transparent
     }
@@ -269,9 +273,9 @@ private fun SidebarNavigationItem(
     val backgroundColor = if (selected && !isFocused) backgroundColorTarget else animatedBackgroundColor
 
     val contentColorTarget = when {
-        isV2 && isFocused -> Color.White
-        selected -> accentColor
-        isFocused -> colors.TextPrimary
+        isV2 && isFocused -> arcControlFocusContent(Color.White)
+        selected -> selectedContent
+        isFocused -> arcControlFocusContent(colors.TextPrimary)
         else -> colors.text.onOverlay
     }
     val animatedContentColor by animateColorAsState(
@@ -281,10 +285,10 @@ private fun SidebarNavigationItem(
     )
     val contentColor = if (selected && !isFocused) contentColorTarget else animatedContentColor
 
-    val iconBrush = if (selected && !(isV2 && isFocused)) palette.accentBrush() else null
+    val iconBrush = if (selected && !(isFocused && (isV2 || selectedContent != accentColor))) palette.accentBrush() else null
     val iconTintTarget = when {
+        isFocused -> arcControlFocusContent(if (selected) Color.White else colors.TextPrimary)
         selected -> Color.White
-        isFocused -> colors.TextPrimary
         else -> colors.text.onOverlay
     }
     val animatedIconTint by animateColorAsState(
@@ -432,7 +436,9 @@ private fun SidebarProfileItem(
     val colors = NuvioTheme.colors
     val isV2 = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null
     val shape = RoundedCornerShape(if (isV2) 8.dp else NuvioRadii.tokens.full)
-    val backgroundColor = if (isFocused) Color.White.copy(alpha = 0.12f) else Color.Transparent
+    val focusFill = arcControlFocusFill(Color.White.copy(alpha = 0.12f))
+    val backgroundColor = if (isFocused) focusFill else Color.Transparent
+    val nameColor = if (isFocused) arcControlFocusContent(colors.text.onOverlay) else colors.text.onOverlay
     SidebarItemSurface(
         isV2 = isV2,
         backgroundColor = backgroundColor,
@@ -471,7 +477,7 @@ private fun SidebarProfileItem(
         Spacer(modifier = Modifier.width(SidebarProfileContentGap))
         AutoResizeText(
             text = profileName,
-            color = colors.text.onOverlay,
+            color = nameColor,
             modifier = Modifier
                 .weight(1f)
                 .graphicsLayer { alpha = labelAlpha },

@@ -310,8 +310,6 @@ class PartySession(
         publish()
     }
 
-    val shareLinkEnabled: Boolean get() = shareLink
-
     /** Host only: pauses everyone at the current position and resumes once the room is lined up. */
     fun startTogether() {
         if (role != PartyRole.HOST || player == null || hold != null) return
@@ -1090,9 +1088,6 @@ class PartySession(
         if (role != PartyRole.HOST) return
         send(PartyMessage.Media(term, epoch, if (shareLink) media else media.copy(sharedUrl = null)))
     }
-
-    /** Host only: sends the media again, for example after the share-link switch changed. */
-    fun resendMedia() = sendMedia()
 
     private fun broadcastState() {
         if (role != PartyRole.HOST || status == PartyStatus.IDLE) return

@@ -27,8 +27,10 @@ class ThemeDataStore @Inject constructor(
 ) {
     companion object {
         private const val FEATURE = "theme_settings"
-        const val DEFAULT_SCREENSAVER_TIMEOUT_MINUTES = 5
-        const val DEFAULT_SCREENSAVER_DIM_PERCENT = 70
+        const val DEFAULT_SCREENSAVER_TIMEOUT_MINUTES = 2
+        const val DEFAULT_SCREENSAVER_DIM_PERCENT = 85
+        private const val PREVIOUS_SCREENSAVER_TIMEOUT_MINUTES = 5
+        private const val PREVIOUS_SCREENSAVER_DIM_PERCENT = 70
     }
 
     private fun store(profileId: Int = profileManager.activeProfileId.value) =
@@ -39,6 +41,15 @@ class ThemeDataStore @Inject constructor(
 
     private fun profileData(profileId: Int): Flow<Preferences> =
         factory.dataOffMain(profileId, FEATURE, storeLookupDispatcher)
+
+    /** On a box updated from before the Obsidian defaults, a profile keeps the colour theme and dimming it had. */
+    suspend fun keepPreviousDefaults(profileId: Int) {
+        store(profileId).edit {
+            if (themeKey !in it) it[themeKey] = "GLASS"
+            if (screensaverTimeoutKey !in it) it[screensaverTimeoutKey] = PREVIOUS_SCREENSAVER_TIMEOUT_MINUTES
+            if (screensaverDimKey !in it) it[screensaverDimKey] = PREVIOUS_SCREENSAVER_DIM_PERCENT
+        }
+    }
 
     private val themeKey = stringPreferencesKey("selected_theme")
     private val customThemeColorsKey = stringPreferencesKey("custom_theme_colors")
@@ -53,7 +64,7 @@ class ThemeDataStore @Inject constructor(
     val themeSelection: Flow<ThemeSelection> = profileManager.activeProfileId.flatMapLatest { pid ->
         profileData(pid).map { prefs ->
             ThemeSelection(
-                theme = prefs[themeKey]?.let { name -> AppTheme.entries.firstOrNull { it.name == name } },
+                theme = AppTheme.decode(prefs[themeKey]),
                 customColors = CustomThemeColors.decode(prefs[customThemeColorsKey])
             )
         }
@@ -165,13 +176,22 @@ class ThemeDataStore @Inject constructor(
         }
     }
 
+    /** The theme name as stored, before the old Glass and Obsidian themes are read as Silver. */
+    internal suspend fun storedThemeName(profileId: Int): String? = factory.get(profileId, FEATURE).data.first()[themeKey]
+
+    internal suspend fun settleSilver(profileId: Int) {
+        factory.get(profileId, FEATURE).edit {
+            if (it[themeKey] == "GLASS" || it[themeKey] == "OBSIDIAN") it[themeKey] = AppTheme.SILVER.name
+        }
+    }
+
     suspend fun getThemeForProfile(profileId: Int): AppTheme? {
         val prefs = factory.get(profileId, FEATURE).data.first()
-        return prefs[themeKey]?.let { name -> AppTheme.entries.firstOrNull { it.name == name } }
+        return AppTheme.decode(prefs[themeKey])
     }
 
     fun observeThemeForProfile(profileId: Int): Flow<AppTheme?> =
         factory.get(profileId, FEATURE).data.map { prefs ->
-            prefs[themeKey]?.let { name -> AppTheme.entries.firstOrNull { it.name == name } }
+            AppTheme.decode(prefs[themeKey])
         }
 }

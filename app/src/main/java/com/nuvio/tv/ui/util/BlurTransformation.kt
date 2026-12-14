@@ -56,14 +56,19 @@ class BlurTransformation(
  * Based on the algorithm by Mario Klingemann.
  */
 internal object StackBlur {
+    /** Tables for larger radii run to hundreds of KB, so they are built per blur instead of kept for good. */
+    internal const val MAX_CACHED_RADIUS = 12
     private val mulTables = ConcurrentHashMap<Int, IntArray>()
 
     /** Lookup table for dividing a channel sum by the kernel weight; it depends only on the radius. */
-    internal fun mulTable(radius: Int): IntArray = mulTables.getOrPut(radius) {
+    internal fun mulTable(radius: Int): IntArray =
+        if (radius <= MAX_CACHED_RADIUS) mulTables.getOrPut(radius) { buildMulTable(radius) } else buildMulTable(radius)
+
+    private fun buildMulTable(radius: Int): IntArray {
         val div = radius + radius + 1
         val divSum = (div + 1) shr 1
         val divSumSq = divSum * divSum
-        IntArray(256 * divSumSq) { it / divSumSq }
+        return IntArray(256 * divSumSq) { it / divSumSq }
     }
 
     /** Blurs opaque ARGB [pixels] of a [w] x [h] image in place. The output alpha is always 0xff. */

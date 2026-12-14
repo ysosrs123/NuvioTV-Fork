@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens
 
+import com.nuvio.tv.ui.v2.components.ArcOwnSurface
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.compose.foundation.BorderStroke
@@ -137,13 +138,11 @@ private fun ExperienceModeCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Surface(
+    ArcOwnSurface(
         onClick = onClick,
         modifier = modifier.height(210.dp),
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = NuvioTheme.colors.BackgroundCard,
-            focusedContainerColor = NuvioTheme.colors.FocusBackground
-        ),
+        rest = NuvioTheme.colors.BackgroundCard,
+        focusedRest = NuvioTheme.colors.FocusBackground,
         border = ClickableSurfaceDefaults.border(
             border = Border(
                 border = BorderStroke(NuvioTheme.spacing.hairline, NuvioTheme.colors.Border),
@@ -154,9 +153,9 @@ private fun ExperienceModeCard(
                 shape = RoundedCornerShape(NuvioTheme.radii.md)
             )
         ),
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md)),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
-    ) {
+        shape = RoundedCornerShape(NuvioTheme.radii.md),
+        scale = 1f
+    ) { focusedInk ->
         Card(
             onClick = onClick,
             colors = CardDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
@@ -172,19 +171,19 @@ private fun ExperienceModeCard(
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = NuvioTheme.colors.TextSecondary
+                    tint = focusedInk ?: NuvioTheme.colors.TextSecondary
                 )
                 Spacer(modifier = Modifier.height(18.dp))
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                    color = NuvioTheme.colors.TextPrimary
+                    color = focusedInk ?: NuvioTheme.colors.TextPrimary
                 )
                 Spacer(modifier = Modifier.height(NuvioTheme.spacing.sm))
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = NuvioTheme.colors.TextSecondary
+                    color = focusedInk ?: NuvioTheme.colors.TextSecondary
                 )
             }
         }

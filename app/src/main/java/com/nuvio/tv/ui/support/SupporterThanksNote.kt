@@ -128,7 +128,7 @@ fun SupporterThanksNote(
                 .clip(shape)
                 .then(
                     if (v2) Modifier.nuvioGlass(GlassRole.MODAL, shape = shape)
-                    else Modifier.background(NuvioTheme.colors.BackgroundElevated, shape)
+                    else Modifier.background(com.nuvio.tv.ui.v2.components.arcSurfaceColor(NuvioTheme.colors.BackgroundElevated), shape)
                 )
                 .padding(horizontal = NuvioTheme.spacing.lg, vertical = NuvioTheme.spacing.md),
             horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md),

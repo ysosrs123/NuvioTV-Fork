@@ -26,7 +26,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.drawOutline
+import com.nuvio.tv.domain.model.AccentMode
+import com.nuvio.tv.ui.v2.appearance.ArtworkAccentState
+import com.nuvio.tv.ui.v2.appearance.LocalArtworkAccent
+import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
+import com.nuvio.tv.ui.v2.components.ArcLook
+import com.nuvio.tv.ui.v2.components.arcLook
+import com.nuvio.tv.ui.v2.components.menuArtworkFill
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -47,13 +56,15 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.ui.components.ProfileAvatarCircle
-import com.nuvio.tv.ui.screens.settings.settingsFocusFillColor
+import com.nuvio.tv.ui.screens.settings.settingsFocusFill
+import com.nuvio.tv.ui.screens.settings.settingsSilverEdge
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.brand.ArcBrandArt
 import com.nuvio.tv.ui.components.BrandMark
 import com.nuvio.tv.ui.components.BrandWordmark
 import com.nuvio.tv.ui.util.contentTextDirection
 import com.nuvio.tv.ui.v2.components.GlassRole
+import com.nuvio.tv.ui.v2.components.arcPageColor
 import com.nuvio.tv.ui.v2.components.nuvioGlass
 import com.nuvio.tv.ui.v2.components.nuvioV2Focus
 
@@ -198,11 +209,12 @@ internal fun V2MainMenuRail(
 /** Soft dark shade from the menu's edge; [alpha] is read while drawing only. */
 @Composable
 internal fun V2MainMenuShade(alpha: () -> Float, modifier: Modifier = Modifier) {
+    val base = arcPageColor(Color.Black)
     Box(modifier.fillMaxHeight().drawWithCache {
         val rtl = layoutDirection == LayoutDirection.Rtl
         // Solid under the labels (they end before 0.7 of the open width), gone where the page starts.
         val brush = Brush.horizontalGradient(
-            0f to Color.Black, 0.7f to Color.Black, 1f to Color.Transparent,
+            0f to base, 0.7f to base, 1f to base.copy(alpha = 0f),
             startX = if (rtl) size.width else 0f, endX = if (rtl) 0f else size.width
         )
         onDrawBehind {
@@ -212,10 +224,19 @@ internal fun V2MainMenuShade(alpha: () -> Float, modifier: Modifier = Modifier) 
     })
 }
 
+private val PillShape = RoundedCornerShape(50)
+
+/** The artwork's colour when the accent follows it. Read it while drawing only; it fades on every focus move. */
+@Composable
+private fun menuArtworkAccent(): ArtworkAccentState? =
+    LocalArtworkAccent.current.takeIf { LocalV2Appearance.current?.accentMode == AccentMode.ADAPTIVE_ARTWORK }
+
 @Composable
 private fun MenuCurrentPageBar(selected: Boolean) {
+    val theme = NuvioTheme.colors.Secondary
+    val artwork = menuArtworkAccent()
     Box(Modifier.width(3.dp).height(16.dp).clip(RoundedCornerShape(50))
-        .background(if (selected) NuvioTheme.colors.Secondary else Color.Transparent))
+        .drawBehind { if (selected) drawRect(artwork?.shownColor() ?: theme) })
 }
 
 @Composable
@@ -233,13 +254,15 @@ private fun V2MainMenuRow(
 ) {
     var isFocused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(12.dp)
-    val contentColor = if (selected || isFocused) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.TextSecondary
+    val onPill = isFocused && com.nuvio.tv.ui.v2.appearance.usesPureBlackLook()
+    val contentColor = if (onPill) com.nuvio.tv.ui.v2.appearance.PureBlackLook.PillText
+        else if (selected || isFocused) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.TextSecondary
     MenuRowSurface(isFocused, shape, focusEnabled, onClick, height, modifier.onFocusChanged {
         isFocused = it.hasFocus
         if (it.hasFocus) onFocused()
     }) {
         Row(Modifier.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            MenuCurrentPageBar(selected)
+            MenuCurrentPageBar(selected && !onPill)
             Spacer(Modifier.width(NuvioTheme.spacing.md))
             DrawerItemIcon(iconRes = iconRes, icon = icon, modifier = Modifier.size(18.dp), tint = contentColor)
             Spacer(Modifier.width(10.dp))
@@ -250,7 +273,7 @@ private fun V2MainMenuRow(
                 overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.bodyLarge.copy(
                     fontWeight = if (selected || isFocused) FontWeight.SemiBold else FontWeight.Medium,
-                    shadow = if (onPicture) MenuTextShadow else null
+                    shadow = if (onPicture && !onPill) MenuTextShadow else null
                 )
             )
         }
@@ -269,6 +292,7 @@ private fun V2MainMenuProfileRow(
     modifier: Modifier = Modifier
 ) {
     var isFocused by remember { mutableStateOf(false) }
+    val onPill = isFocused && com.nuvio.tv.ui.v2.appearance.usesPureBlackLook()
     MenuRowSurface(isFocused, RoundedCornerShape(12.dp), focusEnabled, onClick, MenuRowHeight, modifier.onFocusChanged {
         isFocused = it.hasFocus
         if (it.hasFocus) onFocused()
@@ -280,20 +304,20 @@ private fun V2MainMenuProfileRow(
             Spacer(Modifier.width(NuvioTheme.spacing.md))
             Text(
                 text = name,
-                color = NuvioTheme.colors.text.onOverlay,
+                color = if (onPill) com.nuvio.tv.ui.v2.appearance.PureBlackLook.PillText else NuvioTheme.colors.text.onOverlay,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.titleLarge.copy(
                     fontWeight = FontWeight.SemiBold,
                     textDirection = name.contentTextDirection(),
-                    shadow = if (onPicture) MenuTextShadow else null
+                    shadow = if (onPicture && !onPill) MenuTextShadow else null
                 )
             )
         }
     }
 }
 
-/** Settings sub-menu focus: a light fill and the stationary focus edge, no hardware shadow. */
+/** Settings sub-menu focus: a light fill and the stationary focus edge, no hardware shadow. Pure Black: a solid pale pill. */
 @Composable
 private fun MenuRowSurface(
     focused: Boolean,
@@ -304,13 +328,23 @@ private fun MenuRowSurface(
     modifier: Modifier,
     content: @Composable () -> Unit
 ) {
+    val pill = com.nuvio.tv.ui.v2.appearance.usesPureBlackLook()
+    val fill = if (focused) settingsFocusFill() else Color.Transparent
+    val accent = NuvioTheme.colors.Secondary
+    val artwork = menuArtworkAccent()
+    val obsidian = arcLook() == ArcLook.OBSIDIAN
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(height)
             .focusProperties { canFocus = focusEnabled }
-            .nuvioV2Focus(focused, shape, hardwareShadow = false, stationary = true)
-            .background(if (focused) settingsFocusFillColor() else Color.Transparent, shape)
+            .then(if (pill) Modifier.background(if (focused) com.nuvio.tv.ui.v2.appearance.pureBlackPill() else Color.Transparent, PillShape)
+                else Modifier.nuvioV2Focus(focused, shape, hardwareShadow = false, stationary = true)
+                    .drawBehind {
+                        if (focused) drawOutline(shape.createOutline(size, layoutDirection, this),
+                            menuArtworkFill(fill, accent, artwork?.shownColor(), obsidian))
+                    }
+                    .settingsSilverEdge(focused, shape))
             .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onClick),
         contentAlignment = Alignment.CenterStart
     ) { content() }

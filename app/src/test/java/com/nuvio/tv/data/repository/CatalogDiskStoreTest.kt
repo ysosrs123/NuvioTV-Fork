@@ -71,6 +71,20 @@ class CatalogDiskStoreTest {
     }
 
     @Test
+    fun `a reader asking for a fresher copy gets none, and the copy stays for the others`() = runTest {
+        val dir = File(tmp.root, "rows")
+        val store = store(dir)
+        store.putText("trending", """{"metas":[1]}""")
+        advanceUntilIdle()
+        now += 7 * 60 * minute
+        assertNull(store.read("trending", servedWithinMs = 6 * 60 * minute) { it.readUtf8() })
+        assertEquals("""{"metas":[1]}""", store.readText("trending"))
+        assertEquals(1, catFiles(dir).size)
+        assertEquals(7 * 60 * minute, store.storedAgeMs("trending"))
+        assertNull(store.storedAgeMs("never-stored"))
+    }
+
+    @Test
     fun `body above the size cap is not stored and stops being encoded`() = runTest {
         val dir = File(tmp.root, "rows")
         val store = store(dir, maxEntryBytes = 100)

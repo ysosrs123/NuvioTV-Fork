@@ -1035,7 +1035,6 @@ class PartySessionTest {
         host.attach(film.copy(sharedUrl = "https://example.org/v.mkv"), start = 0)
         host.session.createParty()
         host.session.setShareLink(true)
-        host.session.resendMedia()
         sim.advance(1_000)
         val guest = sim.device("Fire TV")
         guest.session.joinParty("H7KQ29")

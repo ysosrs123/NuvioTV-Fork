@@ -36,6 +36,7 @@ object ArcHeartbeat {
     private const val MATCH_BEFORE_MS = 150_000L
     private const val MATCH_AFTER_MS = 10_000L
     private const val PRESSURE_WRITE_GAP_MS = 20_000L
+    private const val DETAIL_MOVE_MB = 48L
     private val MEMINFO_FIELDS = listOf("MemAvailable", "Cached", "SwapFree")
     private val PRESSURE_LEVELS = setOf(
         ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW,
@@ -58,6 +59,10 @@ object ArcHeartbeat {
     @Volatile private var writeSoon: (() -> Unit)? = null
     @Volatile private var lastPressureWriteMs = 0L
     @Volatile private var fullWritten = false
+    @Volatile private var freshReadings = false
+    private var detailLine: String? = null
+    private var detailAtMs = 0L
+    private var detailNativeMb = 0L
     @Volatile private var earlyWrites = 0
     @Volatile private var seenInFront = false
     private val EARLY_WRITE_STEPS = setOf("activity_create", "first_frame", "prefs_ready", "home_composed", "home_content")
@@ -79,9 +84,17 @@ object ArcHeartbeat {
         ArcSetupSize.attach(runCatching { File(app.applicationInfo.dataDir) }.getOrNull())
         MemoryPressure.register(app)
         MemoryPressure.addListener(ComponentCallbacks2.TRIM_MEMORY_RUNNING_MODERATE) { level -> noteTrim(level) }
-        val executor = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "arc-heartbeat").apply { isDaemon = true } }
+        // A snapshot reads several /proc files (most of a second on a small box); the screen keeps the CPU first.
+        val executor = Executors.newSingleThreadScheduledExecutor { r ->
+            Thread({ android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND); r.run() }, "arc-heartbeat")
+                .apply { isDaemon = true }
+        }
         this.executor = executor
-        executor.scheduleWithFixedDelay({ runCatching { write(app, target) }; ArcCrashFile.reclaim() }, FIRST_AFTER_S, EVERY_S, TimeUnit.SECONDS)
+        executor.scheduleWithFixedDelay({
+            runCatching { write(app, target) }
+            ArcCrashFile.reclaim()
+            runCatching { AddressSpaceTrim.runIfDue(app, runCatching(playing).getOrDefault(false)) }
+        }, FIRST_AFTER_S, EVERY_S, TimeUnit.SECONDS)
         writeSoon = { runCatching { executor.execute { runCatching { write(app, target) } } } }
         com.nuvio.tv.core.util.ColdSteps.onStep = { step ->
             if (step == "activity_create" && fullWritten) writeSoon?.invoke()
@@ -122,25 +135,13 @@ object ArcHeartbeat {
         temp.renameTo(target)
     }
 
-    /** Only near the 32-bit limit: the maps file runs to thousands of lines. */
-    private fun addressSpaceKindsLine(): String? {
-        if (android.os.Process.is64Bit()) return null
-        val usedMb = runCatching {
-            File("/proc/self/status").useLines { lines ->
-                lines.firstOrNull { it.startsWith("VmSize:") }?.filter(Char::isDigit)?.toLongOrNull()?.div(1024)
-            }
-        }.getOrNull() ?: return null
-        val limitMb = runCatching { com.nuvio.tv.core.player.BufferSizing.addressSpaceLimit32BitMb }.getOrNull() ?: return null
-        if (!AddressSpaceKinds.worthReading(usedMb, limitMb)) return null
-        return runCatching { File("/proc/self/maps").useLines { AddressSpaceKinds.line(it) } }.getOrNull()
-    }
-
     /** A strong memory warning writes the snapshot at once, so a low-memory exit has the box as it was moments before. */
     private fun writeAfterWarning(level: Int) {
         if (level !in PRESSURE_LEVELS) return
         val now = SystemClock.elapsedRealtime()
         if (lastPressureWriteMs != 0L && now - lastPressureWriteMs < PRESSURE_WRITE_GAP_MS) return
         lastPressureWriteMs = now
+        freshReadings = true
         writeSoon?.invoke()
     }
 
@@ -156,6 +157,9 @@ object ArcHeartbeat {
     fun noteKey() {
         lastKeyAtMs = SystemClock.elapsedRealtime()
     }
+
+    /** Time since the last key or button press; [Long.MAX_VALUE] before the first one. */
+    fun msSinceKey(): Long = lastKeyAtMs.let { if (it == 0L) Long.MAX_VALUE else SystemClock.elapsedRealtime() - it }
 
     /** Arc's screen came to the front or went to the back: the native heap at that moment, read off the screen thread. */
     fun noteFront(front: Boolean) {
@@ -287,6 +291,10 @@ object ArcHeartbeat {
             context.getSystemService(PowerManager::class.java)?.currentThermalStatus?.toString() ?: "unknown"
         } else "unknown"
         val names = threadNames()
+        val nowMs = SystemClock.elapsedRealtime()
+        val fresh = freshReadings
+        freshReadings = false
+        val space = if (android.os.Process.is64Bit()) null else runCatching { AddressSpaceSample.read(nowMs, fresh) }.getOrNull()
         val lines = buildList {
             add("time=${System.currentTimeMillis()}")
             add("${RunFiles.PID_PREFIX}${android.os.Process.myPid()}")
@@ -305,9 +313,16 @@ object ArcHeartbeat {
                 (swap?.let { ", swap free ${it.swapFreeMb} of ${it.swapTotalMb} MB" } ?: ""))
             meminfoLine(meminfo)?.let(::add)
             add("Thermal status: $thermal")
-            MemoryDetail.line()?.let(::add)
-            AddressMaps.line()?.let(::add)
-            addressSpaceKindsLine()?.let(::add)
+            if (HeartbeatCadence.due(detailLine?.let { detailAtMs }, detailNativeMb, nativeMb, nowMs, fresh, DETAIL_MOVE_MB)) {
+                MemoryDetail.line()?.let {
+                    detailLine = it
+                    detailAtMs = nowMs
+                    detailNativeMb = nativeMb
+                }
+            }
+            detailLine?.let { add(HeartbeatCadence.withAge(it, nowMs - detailAtMs)) }
+            AddressSpaceSample.mapsLine(space, nowMs)?.let(::add)
+            AddressSpaceSample.kindsLine(space, nowMs)?.let(::add)
             runCatching { NativeMemoryItems.line(context, names) }.getOrNull()?.let(::add)
             val isPlaying = runCatching(playing).getOrDefault(false)
             addAll(OpenFilesGuard.lines(playing = isPlaying))

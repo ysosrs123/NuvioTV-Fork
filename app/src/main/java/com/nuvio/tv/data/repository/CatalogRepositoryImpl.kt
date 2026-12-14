@@ -216,7 +216,17 @@ class CatalogRepositoryImpl @Inject constructor(
         )
 
         val healthT0 = android.os.SystemClock.elapsedRealtime()
-        when (val result = safeApiCall(context) { api.getCatalog(url) }) {
+        val fetched = try {
+            safeApiCall(context) { api.getCatalog(url) }
+        } catch (e: CancellationException) {
+            Log.d(
+                TAG,
+                "Catalog fetch cancelled addonId=$addonId catalogId=$catalogId " +
+                    "afterMs=${android.os.SystemClock.elapsedRealtime() - healthT0} diskRowShown=${servedDiskRow != null}"
+            )
+            throw e
+        }
+        when (val result = fetched) {
             is NetworkResult.Success -> {
                 recordAddonHealth(addonBaseUrl, HealthOutcome.SUCCESS, android.os.SystemClock.elapsedRealtime() - healthT0)
                 val catalogRow = buildCatalogRow(
@@ -270,7 +280,32 @@ class CatalogRepositoryImpl @Inject constructor(
                 // If a disk row was already served, keep it on screen rather than
                 // surfacing the error and blanking the row.
                 if (servedDiskRow == null) {
-                    emit(result)
+                    // A ranked row's copy too old to show first still beats an empty row when the add-on fails.
+                    val olderCopy = if (diskEligible) {
+                        runCatching {
+                            readDiskRow(
+                                url = url,
+                                addonBaseUrl = addonBaseUrl,
+                                addonId = addonId,
+                                addonName = addonName,
+                                catalogId = catalogId,
+                                catalogName = catalogName,
+                                type = type,
+                                skip = skip,
+                                skipStep = skipStep,
+                                supportsSkip = supportsSkip,
+                                servedWithinMs = CatalogDiskStore.MAX_AGE_MS
+                            )
+                        }.getOrNull()?.withPosterPattern()
+                    } else {
+                        null
+                    }
+                    if (olderCopy != null) {
+                        Log.d(TAG, "Catalog fetch failed, showing the older disk copy catalogId=$catalogId")
+                        emit(NetworkResult.Success(olderCopy))
+                    } else {
+                        emit(result)
+                    }
                 }
             }
             NetworkResult.Loading -> { /* Already emitted */ }
@@ -357,9 +392,17 @@ class CatalogRepositoryImpl @Inject constructor(
         type: String,
         skip: Int,
         skipStep: Int,
-        supportsSkip: Boolean
+        supportsSkip: Boolean,
+        servedWithinMs: Long = CatalogDiskFreshness.servedWithinMs(catalogId, catalogName)
     ): CatalogRow? {
-        val dto = diskStore?.read(url) { source -> catalogResponseAdapter.fromJson(source) } ?: return null
+        val store = diskStore ?: return null
+        val dto = store.read(url, servedWithinMs) { source -> catalogResponseAdapter.fromJson(source) }
+        if (dto == null) {
+            store.storedAgeMs(url)?.takeIf { it > servedWithinMs }?.let { ageMs ->
+                Log.d(TAG, "Catalog disk copy skipped for age catalogId=$catalogId ageMin=${ageMs / 60_000} limitMin=${servedWithinMs / 60_000}")
+            }
+            return null
+        }
         return buildCatalogRow(
             data = dto,
             addonBaseUrl = addonBaseUrl,
