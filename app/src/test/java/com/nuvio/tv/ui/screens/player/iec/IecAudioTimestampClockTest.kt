@@ -330,6 +330,82 @@ class IecAudioTimestampClockTest {
     }
 
     @Test
+    fun playLongAfterAPauseOrSeek_stillWaitsForTheTimestampToAdvance() {
+        val clock = ClockRig()
+        clock.latencyUs = 85_000L
+        clock.lockAdvancing(head = 192_000L)
+        clock.reset()
+        clock.advanceUs(10_000_000L)
+        playFromAFrozenTimestamp(clock)
+        assertEquals(IecAudioTimestampClock.SOURCE_TIMESTAMP, clock.clock.lastSource)
+        // The latency the head clock took off eases out over a few seconds; the timestamp keeps none of it.
+        var head = clock.head
+        var position = 0L
+        repeat(250) {
+            clock.timestamp = clock.stamp(head)
+            position = clock.pos(head = head, written = head + 384_000L)
+            clock.advanceUs(20_000L)
+            head += clock.framesFor(20_000L)
+        }
+        assertEquals(IecAudioTimestampClock.SOURCE_TIMESTAMP, clock.clock.lastSource)
+        assertNear(ANCHOR + us(head - clock.framesFor(20_000L)), position, slopUs = 3_000L)
+    }
+
+    @Test
+    fun positionReadsWhilePaused_doNotUseUpTheWait() {
+        val clock = ClockRig()
+        clock.latencyUs = 85_000L
+        clock.lockAdvancing(head = 192_000L)
+        clock.reset()
+        val pausedHead = clock.head
+        repeat(20) {
+            clock.advanceUs(500_000L)
+            clock.timestamp = clock.stamp(pausedHead)
+            clock.pos(head = pausedHead, written = pausedHead + 384_000L, playing = false)
+        }
+        playFromAFrozenTimestamp(clock)
+        assertEquals(IecAudioTimestampClock.SOURCE_TIMESTAMP, clock.clock.lastSource)
+    }
+
+    @Test
+    fun noTimestampAfterALongPause_staysOnTheHeadLessLatency() {
+        val clock = ClockRig()
+        clock.latencyUs = 85_000L
+        clock.lockAdvancing(head = 192_000L)
+        clock.reset()
+        clock.advanceUs(10_000_000L)
+        clock.timestamp = null
+        var head = clock.head
+        var position = 0L
+        repeat(50) {
+            position = clock.pos(head = head, written = head + 384_000L)
+            clock.advanceUs(20_000L)
+            head += clock.framesFor(20_000L)
+        }
+        assertEquals(IecAudioTimestampClock.SOURCE_HEAD, clock.clock.lastSource)
+        assertNear(ANCHOR + us(head - clock.framesFor(20_000L)) - 85_000L, position, slopUs = 3_000L)
+    }
+
+    // The output restarts slowly: its timestamp stays put for 100 ms while the head moves, then advances.
+    private fun playFromAFrozenTimestamp(clock: ClockRig) {
+        var head = clock.head
+        val frozen = head
+        repeat(5) {
+            clock.timestamp = clock.stamp(frozen)
+            clock.pos(head = head, written = head + 384_000L)
+            clock.advanceUs(20_000L)
+            head += clock.framesFor(20_000L)
+        }
+        repeat(4) {
+            clock.timestamp = clock.stamp(head)
+            clock.pos(head = head, written = head + 384_000L)
+            clock.advanceUs(20_000L)
+            head += clock.framesFor(20_000L)
+        }
+        clock.head = head
+    }
+
+    @Test
     fun flushResetsAnAdvancingTimestamp() {
         val clock = ClockRig()
         clock.lockAdvancing(head = 192_000L)

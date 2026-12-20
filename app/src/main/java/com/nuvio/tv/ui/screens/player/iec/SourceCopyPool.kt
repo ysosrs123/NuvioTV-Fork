@@ -9,12 +9,13 @@ import java.nio.ByteBuffer
 internal class SourceCopyPool(private val maxPooled: Int = MAX_POOLED) {
     private val free = ArrayDeque<ByteArray>()
 
-    val pooled: Int get() = free.size
+    // Copies are taken on the playback thread and can come back from the keep-alive thread.
+    val pooled: Int get() = synchronized(free) { free.size }
 
     /** Copies the buffer's remaining bytes without moving its position. The array may be longer. */
     fun copyOf(buffer: ByteBuffer): ByteArray {
         val size = buffer.remaining()
-        val head = free.removeFirstOrNull()
+        val head = synchronized(free) { free.removeFirstOrNull() }
         val bytes = if (head != null && head.size >= size) head else ByteArray(roundUp(size))
         val position = buffer.position()
         buffer.get(bytes, 0, size)
@@ -23,10 +24,10 @@ internal class SourceCopyPool(private val maxPooled: Int = MAX_POOLED) {
     }
 
     fun recycle(bytes: ByteArray) {
-        if (free.size < maxPooled) free.addLast(bytes)
+        synchronized(free) { if (free.size < maxPooled) free.addLast(bytes) }
     }
 
-    fun clear() = free.clear()
+    fun clear() = synchronized(free) { free.clear() }
 
     private fun roundUp(size: Int): Int = (size + STEP - 1) / STEP * STEP
 

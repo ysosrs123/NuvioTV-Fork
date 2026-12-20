@@ -46,7 +46,15 @@ class TrueHdKeepAliveFillerTest {
     fun filler_choosesWhatTheReceiverCanFollow() {
         assertEquals(TrueHdKeepAliveFiller.Kind.SILENCE, kindFor(ratebits = 0, substreams = 3))
         assertEquals(TrueHdKeepAliveFiller.Kind.SILENCE, kindFor(ratebits = 1, substreams = 2))
-        assertEquals(TrueHdKeepAliveFiller.Kind.PAUSE, kindFor(ratebits = 0, substreams = 4, atmos = true))
+        assertEquals(
+            "Atmos on IEC bursts holds on 7.1 silence, which receivers keep decoding",
+            TrueHdKeepAliveFiller.Kind.SILENCE,
+            kindFor(ratebits = 0, substreams = 4, atmos = true)
+        )
+        assertEquals(
+            TrueHdKeepAliveFiller.Kind.PAUSE,
+            kindFor(ratebits = 0, substreams = 4, atmos = true, atmosPauseBursts = true)
+        )
         assertEquals(
             "Atmos on Dolby MAT keeps the empty frames instead of dropping to 7.1",
             TrueHdKeepAliveFiller.Kind.EMPTY,
@@ -139,10 +147,15 @@ class TrueHdKeepAliveFillerTest {
     }
 
     @Test
-    fun sink_atmosContentMovesTheFillerToPauseBursts() {
+    fun sink_atmosContentHoldsOnTrueHdSilence_orPauseBurstsWhenSwitchedBack() {
+        assertEquals(Iec61937Packer.TYPE_TRUEHD, atmosHoldBurstType(atmosPauseBursts = false, "iec_truehd_filler kind=silence"))
+        assertEquals(Iec61937Packer.TYPE_PAUSE, atmosHoldBurstType(atmosPauseBursts = true, "iec_truehd_filler kind=atmos_pause"))
+    }
+
+    private fun atmosHoldBurstType(atmosPauseBursts: Boolean, expectedLabel: String): Int {
         val track = RecordingTrack()
         val events = mutableListOf<String>()
-        val sink = sink(track, events, silence = true)
+        val sink = sink(track, events, silence = true, atmosPauseBursts = atmosPauseBursts)
         sink.configure(trueHdFormat(), 0, null)
         sink.play()
         var pts = 0L
@@ -156,8 +169,10 @@ class TrueHdKeepAliveFillerTest {
         sink.keepAliveTick()
         val filler = track.writes.drop(track.contentWrites)
         assertTrue(filler.isNotEmpty())
-        assertTrue(filler.all { ByteBuffer.wrap(it).order(ByteOrder.LITTLE_ENDIAN).getShort(4).toInt() == Iec61937Packer.TYPE_PAUSE })
-        assertTrue(events.any { it.startsWith("iec_truehd_filler kind=atmos_pause") })
+        assertTrue(events.any { it.startsWith(expectedLabel) })
+        val types = filler.map { ByteBuffer.wrap(it).order(ByteOrder.LITTLE_ENDIAN).getShort(4).toInt() }.toSet()
+        assertEquals(1, types.size)
+        return types.single()
     }
 
     @Test
@@ -249,6 +264,42 @@ class TrueHdKeepAliveFillerTest {
         assertTrue(gap.all { it.contentEquals(DTS_SILENT_BURST) })
     }
 
+    @Test
+    fun sink_firstStartLeadIn_isTrueHdSilence_madeOnceForTheWholePlay() {
+        val track = RecordingTrack()
+        val events = mutableListOf<String>()
+        val writes = firstStartWrites(sink(track, events, silence = true), track, atmos = false)
+        assertTrue(events.any { it.contains("leadInFrames=1") })
+        val lead = writes.first()
+        assertFalse(lead.contentEquals(EMPTY_IEC))
+        assertEquals(Iec61937Packer.TYPE_TRUEHD, ByteBuffer.wrap(lead).order(ByteOrder.LITTLE_ENDIAN).getShort(4).toInt())
+        assertEquals("one filler for the lead-in and the keep-alive", 1, events.count { it.startsWith("iec_truehd_filler") })
+        assertTrue(events.any { it.startsWith("iec_truehd_filler kind=silence") })
+    }
+
+    @Test
+    fun sink_firstStartLeadIn_forAtmosOnIecBursts_isTrueHdSilence() {
+        val track = RecordingTrack()
+        val events = mutableListOf<String>()
+        val writes = firstStartWrites(sink(track, events, silence = true), track, atmos = true)
+        assertTrue(events.any { it.contains("leadInFrames=1") })
+        assertEquals(Iec61937Packer.TYPE_TRUEHD, ByteBuffer.wrap(writes.first()).order(ByteOrder.LITTLE_ENDIAN).getShort(4).toInt())
+    }
+
+    // Starts one unit past a major sync, so 15 units (12.5 ms) wait for the next one: a lead-in of one 20 ms frame.
+    private fun firstStartWrites(sink: IecPassthroughAudioSink, track: RecordingTrack, atmos: Boolean): List<ByteArray> {
+        sink.flush()
+        sink.onPositionReset(AU_US)
+        sink.configure(trueHdFormat(), 0, null)
+        var pts = AU_US
+        for (i in 1 until 48) {
+            assertTrue("unit $i", sink.handleBuffer(ByteBuffer.wrap(silenceUnit(i, atmos)), pts, 1))
+            pts += AU_US
+        }
+        sink.play()
+        return track.writes
+    }
+
     private fun feedDts(sink: IecPassthroughAudioSink) {
         var pts = 0L
         for (i in 0 until 24) {
@@ -300,9 +351,15 @@ class TrueHdKeepAliveFillerTest {
         substreams: Int,
         atmos: Boolean = false,
         iecBursts: Boolean = true,
-        carrier: Int = 192_000
+        carrier: Int = 192_000,
+        atmosPauseBursts: Boolean = false
     ): TrueHdKeepAliveFiller.Kind {
-        val filler = TrueHdKeepAliveFiller(iecBursts = iecBursts, carrierSampleRate = carrier, carrierFrameBytes = 16)
+        val filler = TrueHdKeepAliveFiller(
+            iecBursts = iecBursts,
+            carrierSampleRate = carrier,
+            carrierFrameBytes = 16,
+            atmosPauseBursts = atmosPauseBursts
+        )
         filler.match(ratebits, substreams, atmos)
         return filler.kind
     }
@@ -310,7 +367,8 @@ class TrueHdKeepAliveFillerTest {
     private fun sink(
         track: RecordingTrack,
         events: MutableList<String> = mutableListOf(),
-        silence: Boolean
+        silence: Boolean,
+        atmosPauseBursts: Boolean = false
     ): IecPassthroughAudioSink = IecPassthroughAudioSink(
         sink = UnusedSink(),
         trackFactory = object : IecAudioTrackFactory {
@@ -320,6 +378,7 @@ class TrueHdKeepAliveFillerTest {
         nanoTime = { 0L },
         onDiagnosticEvent = { events.add(it) },
         keepAliveThreadEnabled = false,
+        trueHdAtmosPauseBursts = atmosPauseBursts,
         trueHdResumeBlankEnabled = true,
         trueHdSilenceEnabled = silence,
         dtsHdHoldPauseEnabled = silence

@@ -2,16 +2,18 @@ package com.nuvio.tv.ui.screens.player.iec
 
 /**
  * What the TrueHD keep-alive writes while playback holds: TrueHD silence in the film's own rate and layout, so the
- * receiver keeps decoding a real stream. Atmos on IEC bursts gets pause bursts instead, which keep the Atmos mode.
- * Atmos on a Dolby MAT output, a rate family the carrier does not run, or an unknown layout keep the empty MAT
- * frames, which never change the receiver's mode.
+ * receiver keeps decoding a real stream. Atmos on IEC bursts gets 7.1 silence too: receivers report pause bursts as
+ * no signal and drop out of Atmos until they lock again ([atmosPauseBursts] brings the pause bursts back). Atmos on a
+ * Dolby MAT output, a rate family the carrier does not run, or an unknown layout keep the empty MAT frames, which
+ * never change the receiver's mode.
  *
  * Not thread safe: the sink uses it under its write lock.
  */
 internal class TrueHdKeepAliveFiller(
     private val iecBursts: Boolean,
     private val carrierSampleRate: Int,
-    private val carrierFrameBytes: Int
+    private val carrierFrameBytes: Int,
+    private val atmosPauseBursts: Boolean = false
 ) {
     enum class Kind(val label: String) { EMPTY("empty_mat"), SILENCE("silence"), PAUSE("atmos_pause") }
 
@@ -40,8 +42,8 @@ internal class TrueHdKeepAliveFiller(
         this.atmos = atmos
         val layout = TrueHdSilence.layoutForSubstreams(substreams)
         kind = when {
-            atmos && iecBursts -> Kind.PAUSE
-            atmos -> Kind.EMPTY
+            atmos && iecBursts && atmosPauseBursts -> Kind.PAUSE
+            atmos && !iecBursts -> Kind.EMPTY
             layout == null || !carrierRuns(ratebits) -> Kind.EMPTY
             else -> Kind.SILENCE
         }

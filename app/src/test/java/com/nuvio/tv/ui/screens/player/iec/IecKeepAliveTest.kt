@@ -501,6 +501,68 @@ class IecKeepAliveTest {
         assertEquals("the replay is filler for the clock", seen, sink.getCurrentPositionUs(false))
     }
 
+    @Test
+    fun firstStartLandingBeforeTheFirstMajorSync_clockStartsAtTheStartPosition() {
+        val track = HeadTrack()
+        val events = mutableListOf<String>()
+        val sink = sink(track, events)
+        // Media3's order on a first start or a resume from a saved position: flush, position reset, then configure.
+        sink.flush()
+        sink.onPositionReset(SEEK_PTS)
+        sink.configure(trueHdFormat(), 0, null)
+        feedFromSeek(sink, skippedUnits = 72)
+        val contentStartUs = SEEK_PTS + 72 * AU_US
+        assertTrue(events.any { it.contains("anchorPts=$contentStartUs") && it.contains("leadInFrames=3") })
+
+        sink.play()
+        val firstContent = track.writes.indexOfFirst { !it.filler }
+        assertEquals("the lead-in goes out first", 3, firstContent)
+        assertTrue(track.writes.take(3).all { it.bytes == FRAME })
+        val contentByte = track.writes.take(firstContent).sumOf { it.bytes }
+        val clockStartUs = contentStartUs - 3 * 20_000L
+        track.playHead = 0
+        assertEquals("the clock starts at the start position", clockStartUs, sink.getCurrentPositionUs(false))
+        assertTrue(kotlin.math.abs(clockStartUs - SEEK_PTS) < 10_000L)
+        track.playHead = contentByte
+        clock[0] += 60_000_000L
+        assertEquals("content plays at its own time", contentStartUs, sink.getCurrentPositionUs(false))
+    }
+
+    @Test
+    fun firstStartWithTheKeepAliveOff_keepsTheOldStart() {
+        val track = HeadTrack()
+        val events = mutableListOf<String>()
+        val sink = sink(track, events, keepAlive = false)
+        sink.flush()
+        sink.onPositionReset(SEEK_PTS)
+        sink.configure(trueHdFormat(), 0, null)
+        feedFromSeek(sink, skippedUnits = 72)
+        assertTrue(events.any { it.contains("leadInFrames=0 clockStartPts=${SEEK_PTS + 72 * AU_US}") })
+    }
+
+    @Test
+    fun firstStartOnASmallBoxDeepQueue_keepsTheOldStart_likeItsSeeks() {
+        val events = mutableListOf<String>()
+        val sink = deepSink(mutableListOf(), events = events) { FillTrack(capacityBytes = DEEP_BYTES) }
+        sink.flush()
+        sink.onPositionReset(SEEK_PTS)
+        sink.configure(trueHdFormat(), 0, null)
+        feedFromSeek(sink, skippedUnits = 72)
+        assertTrue(events.any { it.contains("leadInFrames=0 clockStartPts=${SEEK_PTS + 72 * AU_US}") })
+    }
+
+    @Test
+    fun aStartPositionFromAnEarlierPlay_isGoneAfterAReset() {
+        val track = HeadTrack()
+        val events = mutableListOf<String>()
+        val sink = sink(track, events)
+        sink.onPositionReset(SEEK_PTS)
+        sink.reset()
+        sink.configure(trueHdFormat(), 0, null)
+        feedFromSeek(sink, skippedUnits = 72)
+        assertTrue(events.any { it.contains("leadInFrames=0 clockStartPts=${SEEK_PTS + 72 * AU_US}") })
+    }
+
     private fun seekedSink(
         track: HeadTrack,
         events: MutableList<String>,
@@ -1293,10 +1355,12 @@ class IecKeepAliveTest {
     private fun deepSink(
         asked: MutableList<Int>,
         dtsKeepAlive: Boolean = true,
+        events: MutableList<String> = mutableListOf(),
         tracks: (Int) -> IecAudioTrack
     ): IecPassthroughAudioSink =
         IecPassthroughAudioSink(
             sink = RecordingSink(),
+            onDiagnosticEvent = { events.add(it) },
             trackFactory = object : IecAudioTrackFactory {
                 override fun open(
                     sampleRate: Int,
@@ -1497,6 +1561,95 @@ class IecKeepAliveTest {
         override fun flush() = Unit
         override fun release() = Unit
         override fun playbackHeadFrames(): Long = (playHead / frameSizeBytes).toLong()
+        override fun setVolume(volume: Float) = Unit
+        override fun underrunCount(): Int = 0
+    }
+
+    @Test
+    fun keepAliveThreadAndPlaybackThreadTogether_neverSplitABurstOrBreakTheQueues() {
+        val track = ConsumingTrack()
+        val sink = sink(track)
+        sink.configure(trueHdFormat(), 0, null)
+        val stop = java.util.concurrent.atomic.AtomicBoolean(false)
+        val failure = java.util.concurrent.atomic.AtomicReference<Throwable?>(null)
+        val ticker = Thread {
+            try {
+                while (!stop.get()) {
+                    sink.keepAliveTick()
+                    Thread.sleep(0, 200_000)
+                }
+            } catch (t: Throwable) {
+                failure.set(t)
+            }
+        }
+        ticker.start()
+        try {
+            var au = 0
+            repeat(300) { round ->
+                sink.play()
+                repeat(48) { offer(sink, au++) }
+                when (round % 3) {
+                    0 -> sink.pause()
+                    1 -> {
+                        sink.pause()
+                        sink.flush()
+                        sink.onPositionReset(au * AU_US)
+                    }
+                    else -> sink.handleDiscontinuity()
+                }
+                repeat(24) { offer(sink, au++) }
+            }
+        } finally {
+            stop.set(true)
+            ticker.join(10_000L)
+        }
+        failure.get()?.let { throw AssertionError("keep-alive thread failed", it) }
+        sink.pause()
+        repeat(4) { sink.keepAliveTick() }
+        assertEquals("every burst starts whole", null, track.misaligned)
+        assertTrue(track.bursts > 300)
+    }
+
+    /**
+     * Takes every write and plays it at once, always keeping the keep-alive's low-water amount queued; writes may come
+     * from two threads. Checks each burst starts with its preamble instead of keeping the bytes.
+     */
+    private class ConsumingTrack : IecAudioTrack {
+        override val sampleRate: Int = 192_000
+        override val frameSizeBytes: Int = 16
+        override val payload: HbrPayload = HbrPayload.IEC_BURST
+        override val bufferSizeBytes: Int = 4 * 1024 * 1024
+        private var written = 0L
+        var bursts = 0
+            private set
+        var misaligned: String? = null
+            private set
+
+        @Synchronized
+        override fun write(data: ByteArray, offset: Int, size: Int): Int {
+            var at = 0
+            while (at < size) {
+                if ((written + at) % FRAME == 0L) {
+                    bursts++
+                    val start = offset + at
+                    val ok = size - at >= 4 && data[start] == 0x72.toByte() && data[start + 1] == 0xF8.toByte() &&
+                        data[start + 2] == 0x1F.toByte() && data[start + 3] == 0x4E.toByte()
+                    if (!ok && misaligned == null) misaligned = "burst at byte ${written + at}"
+                }
+                at += minOf(size - at, (FRAME - ((written + at) % FRAME)).toInt())
+            }
+            written += size
+            return size
+        }
+
+        override fun play() = Unit
+        override fun pause() = Unit
+        override fun flush() = Unit
+        override fun release() = Unit
+
+        @Synchronized
+        override fun playbackHeadFrames(): Long =
+            (written / frameSizeBytes - IecPassthroughAudioSink.KEEP_ALIVE_LOW_WATER_MS * sampleRate / 1000L).coerceAtLeast(0L)
         override fun setVolume(volume: Float) = Unit
         override fun underrunCount(): Int = 0
     }

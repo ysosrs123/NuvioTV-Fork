@@ -1,0 +1,476 @@
+package com.nuvio.tv.ui.screens.player.iec
+
+import androidx.media3.common.C
+import androidx.media3.common.Format
+import androidx.media3.common.MimeTypes
+import androidx.media3.common.PlaybackParameters
+import androidx.media3.exoplayer.audio.AudioOffloadSupport
+import androidx.media3.exoplayer.audio.AudioSink
+import org.junit.After
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+
+class DolbyIecTest {
+
+    private val clock = longArrayOf(0L)
+
+    @Before
+    fun setUp() {
+        LiveDirectAudioPlayback.resetForTest()
+    }
+
+    @After
+    fun tearDown() {
+        LiveDirectAudioPlayback.resetForTest()
+    }
+
+    @Test
+    fun ac3_oneFramePerBurst_lengthInBits_bsmodInTheType() {
+        val frame = ac3Frame(kbpsIndex = 14, bsmod = 2)
+        assertEquals(1536, frame.size)
+        val bursts = mutableListOf<ByteArray>()
+        assertNull(DolbyIecBursts(eac3 = false).feed(frame, 0, frame.size, ::ByteArray) { b, _ -> bursts.add(b) })
+        val burst = bursts.single()
+        assertEquals(Iec61937Packer.AC3_BURST_BYTES, burst.size)
+        val header = ByteBuffer.wrap(burst).order(ByteOrder.LITTLE_ENDIAN)
+        assertEquals(Iec61937Packer.PREAMBLE1, header.getShort(0))
+        assertEquals(Iec61937Packer.PREAMBLE2, header.getShort(2))
+        assertEquals(0x0201, header.getShort(4).toInt())
+        assertEquals((1536 * 8).toShort(), header.getShort(6))
+        assertArrayEquals(byteArrayOf(0x77, 0x0B), burst.copyOfRange(8, 10))
+        assertEquals(frame[17], burst[8 + 16])
+        assertEquals(frame[16], burst[8 + 17])
+        assertTrue(burst.copyOfRange(8 + 1536, burst.size).all { it == 0.toByte() })
+    }
+
+    @Test
+    fun eac3_sixBlockFrames_goOneBurstEach_whenTheNextFrameStarts() {
+        val bursts = DolbyIecBursts(eac3 = true)
+        val out = mutableListOf<Pair<ByteArray, Boolean>>()
+        val first = eac3Frame(blocksCode = 3, size = 1792)
+        assertNull(bursts.feed(first, 0, first.size, ::ByteArray) { b, before -> out.add(b to before) })
+        assertTrue(out.isEmpty())
+        val second = eac3Frame(blocksCode = 3, size = 1792, fill = 0x22)
+        assertNull(bursts.feed(second, 0, second.size, ::ByteArray) { b, before -> out.add(b to before) })
+        val (burst, before) = out.single()
+        assertTrue("cut before the second buffer went in", before)
+        assertEquals(Iec61937Packer.EAC3_BURST_BYTES, burst.size)
+        val header = ByteBuffer.wrap(burst).order(ByteOrder.LITTLE_ENDIAN)
+        assertEquals(Iec61937Packer.TYPE_EAC3.toShort(), header.getShort(4))
+        assertEquals(1792.toShort(), header.getShort(6))
+        assertArrayEquals(byteArrayOf(0x77, 0x0B), burst.copyOfRange(8, 10))
+        assertEquals(Iec61937Packer.EAC3_BURST_BYTES, bursts.takeGroup(::ByteArray)!!.size)
+        assertNull(bursts.takeGroup(::ByteArray))
+    }
+
+    @Test
+    fun eac3_aDependentSubstreamJoinsItsFrame_evenFromTheNextBuffer() {
+        val bursts = DolbyIecBursts(eac3 = true)
+        val out = mutableListOf<ByteArray>()
+        val independent = eac3Frame(blocksCode = 3, size = 1000)
+        val dependent = eac3Frame(blocksCode = 3, size = 600, dependent = true)
+        assertNull(bursts.feed(independent, 0, independent.size, ::ByteArray) { b, _ -> out.add(b) })
+        assertNull(bursts.feed(dependent, 0, dependent.size, ::ByteArray) { b, _ -> out.add(b) })
+        assertTrue(out.isEmpty())
+        val next = eac3Frame(blocksCode = 3, size = 1000)
+        assertNull(bursts.feed(next, 0, next.size, ::ByteArray) { b, _ -> out.add(b) })
+        assertEquals(1600.toShort(), ByteBuffer.wrap(out.single()).order(ByteOrder.LITTLE_ENDIAN).getShort(6))
+    }
+
+    @Test
+    fun eac3_threeBlockFrames_goInPairs() {
+        val bursts = DolbyIecBursts(eac3 = true)
+        val out = mutableListOf<Pair<ByteArray, Boolean>>()
+        val data = (0 until 4).fold(ByteArray(0)) { acc, _ -> acc + eac3Frame(blocksCode = 2, size = 400) }
+        assertNull(bursts.feed(data, 0, data.size, ::ByteArray) { b, before -> out.add(b to before) })
+        val (burst, before) = out.single()
+        assertFalse(before)
+        assertEquals(800.toShort(), ByteBuffer.wrap(burst).order(ByteOrder.LITTLE_ENDIAN).getShort(6))
+        val rest = bursts.takeGroup(::ByteArray)!!
+        assertEquals(800.toShort(), ByteBuffer.wrap(rest).order(ByteOrder.LITTLE_ENDIAN).getShort(6))
+    }
+
+    @Test
+    fun eac3_aDependentFrameWithoutItsIndependentFrame_isLeftOut() {
+        val bursts = DolbyIecBursts(eac3 = true)
+        val dependent = eac3Frame(blocksCode = 3, size = 600, dependent = true)
+        assertNull(bursts.feed(dependent, 0, dependent.size, ::ByteArray) { _, _ -> })
+        assertNull(bursts.takeGroup(::ByteArray))
+    }
+
+    @Test
+    fun frames_onlyCountTheFirstIndependentSubstream() {
+        assertEquals(6, DolbyIecBursts.countedBlocks(eac3Frame(blocksCode = 3, size = 100), 0))
+        assertEquals(1, DolbyIecBursts.countedBlocks(eac3Frame(blocksCode = 0, size = 100), 0))
+        assertEquals(0, DolbyIecBursts.countedBlocks(eac3Frame(blocksCode = 3, size = 100, dependent = true), 0))
+        assertEquals(0, DolbyIecBursts.countedBlocks(eac3Frame(blocksCode = 3, size = 100, substream = 1), 0))
+        assertEquals(6, DolbyIecBursts.countedBlocks(ac3Frame(kbpsIndex = 0, bsmod = 0), 0))
+    }
+
+    @Test
+    fun frames_otherRatesAndNoSyncAreRefused() {
+        val frame = eac3Frame(blocksCode = 3, size = 1792)
+        assertEquals(1792, DolbyIecBursts.syncframeSize(frame, 0, frame.size))
+        val at44k1 = frame.copyOf().also { it[4] = (it[4].toInt() or 0x40).toByte() }
+        assertEquals(0, DolbyIecBursts.syncframeSize(at44k1, 0, at44k1.size))
+        assertEquals(0, DolbyIecBursts.syncframeSize(ByteArray(64) { 0x5A }, 0, 64))
+        assertEquals(128, DolbyIecBursts.syncframeSize(ac3Frame(kbpsIndex = 0, bsmod = 0), 0, 128))
+        assertNotNull(DolbyIecBursts(eac3 = true).feed(at44k1, 0, at44k1.size, ::ByteArray) { _, _ -> })
+        assertNotNull(DolbyIecBursts(eac3 = true).feed(frame, 0, frame.size - 1, ::ByteArray) { _, _ -> })
+        assertNotNull(DolbyIecBursts(eac3 = false).feed(frame, 0, frame.size, ::ByteArray) { _, _ -> })
+    }
+
+    @Test
+    fun gate_needsTheSwitchTheProbeAndAndroidsOwnPassthrough() {
+        fun goes(
+            mime: String? = MimeTypes.AUDIO_E_AC3_JOC,
+            rate: Int = 48_000,
+            enabled: Boolean = true,
+            ready: Boolean = true,
+            failed: Boolean = false,
+            android: Boolean = true
+        ) = dolbyGoesOnOwnIec(mime, rate, enabled, ready, failed) { android }
+        assertTrue(goes())
+        assertTrue(goes(mime = MimeTypes.AUDIO_E_AC3))
+        assertTrue(goes(mime = MimeTypes.AUDIO_AC3))
+        assertFalse(goes(mime = MimeTypes.AUDIO_TRUEHD))
+        assertFalse(goes(mime = MimeTypes.AUDIO_AC4))
+        assertFalse(goes(rate = 44_100))
+        assertFalse(goes(enabled = false))
+        assertFalse(goes(ready = false))
+        assertFalse(goes(failed = true))
+        assertFalse(goes(android = false))
+    }
+
+    @Test
+    fun killSwitch_offProperty_smallBoxesAndTranscoding() {
+        assertTrue(dolbyOwnIecEnabled(null, smallBox = false, transcodesToAc3 = false))
+        assertTrue(dolbyOwnIecEnabled("", smallBox = false, transcodesToAc3 = false))
+        assertFalse(dolbyOwnIecEnabled("off", smallBox = false, transcodesToAc3 = false))
+        assertFalse(dolbyOwnIecEnabled(null, smallBox = true, transcodesToAc3 = false))
+        assertFalse(dolbyOwnIecEnabled(null, smallBox = false, transcodesToAc3 = true))
+    }
+
+    @Test
+    fun eac3Atmos_opensTheOwnTrackInStereoAt192k() {
+        val factory = Tracks()
+        val inner = RecordingSink()
+        val events = mutableListOf<String>()
+        val sink = sink(factory, inner, events)
+        sink.configure(eac3Joc(), 0, null)
+        assertTrue(sink.isIecActive)
+        assertEquals(listOf(192_000 to 2), factory.opened)
+        assertTrue(inner.configured.isEmpty())
+        assertTrue(events.any { it.startsWith("iec_dolby_active mime=${MimeTypes.AUDIO_E_AC3_JOC}") })
+    }
+
+    @Test
+    fun ac3_opensTheOwnTrackAt48k() {
+        val factory = Tracks()
+        val sink = sink(factory, RecordingSink())
+        sink.configure(ac3(), 0, null)
+        assertTrue(sink.isIecActive)
+        assertEquals(listOf(48_000 to 2), factory.opened)
+        sink.play()
+        assertTrue(sink.handleBuffer(ByteBuffer.wrap(ac3Frame(kbpsIndex = 14, bsmod = 0)), 0L, 1))
+        assertEquals(Iec61937Packer.AC3_BURST_BYTES, factory.tracks.single().contentBytes)
+    }
+
+    @Test
+    fun staysOnAndroidsOutput_switchedOffOrSystemPassthroughOrTunnelledOrBluetooth() {
+        assertOnAndroid(sink(Tracks(), RecordingSink(), dolby = false))
+        assertOnAndroid(sink(Tracks(), RecordingSink(), hbrIec = false))
+        assertOnAndroid(sink(Tracks(), RecordingSink(), route = "type:bluetooth_a2dp|Buds"))
+        assertOnAndroid(sink(Tracks(ready = false), RecordingSink()))
+        assertOnAndroid(sink(Tracks(), RecordingSink(supported = false)))
+        val tunnelled = sink(Tracks(), RecordingSink())
+        tunnelled.enableTunnelingV21()
+        assertOnAndroid(tunnelled)
+        val at44k1 = sink(Tracks(), RecordingSink())
+        at44k1.configure(eac3Joc().buildUpon().setSampleRate(44_100).build(), 0, null)
+        assertFalse(at44k1.isIecActive)
+    }
+
+    @Test
+    fun trueHdAndDts_areUnchangedWithTheSwitchOn() {
+        val factory = Tracks()
+        val sink = sink(factory, RecordingSink())
+        sink.configure(Format.Builder().setSampleMimeType(MimeTypes.AUDIO_TRUEHD).setChannelCount(8).setSampleRate(48_000).build(), 0, null)
+        assertTrue(sink.isIecActive)
+        sink.configure(Format.Builder().setSampleMimeType(MimeTypes.AUDIO_DTS).setChannelCount(6).setSampleRate(48_000).build(), 0, null)
+        assertTrue(sink.isIecActive)
+        assertEquals(listOf(192_000 to 8, 48_000 to 2), factory.opened)
+    }
+
+    @Test
+    fun whilePaused_pauseBurstsKeepTheReceiverInDolby_andTheTrackNeverStops() {
+        val factory = Tracks()
+        val events = mutableListOf<String>()
+        val sink = sink(factory, RecordingSink(), events)
+        sink.configure(eac3Joc(), 0, null)
+        sink.play()
+        feed(sink, 0 until 10, 0L)
+        val track = factory.tracks.single()
+        assertTrue(sink.isKeepAliveActive)
+        assertTrue(events.any { it == "iec_dolby_filler kind=pause burst=${Iec61937Packer.EAC3_BURST_BYTES}" })
+        assertEquals(9 * Iec61937Packer.EAC3_BURST_BYTES, track.contentBytes)
+
+        track.playOut()
+        sink.pause()
+        assertEquals(0, track.pauses)
+        repeat(5) { sink.keepAliveTick() }
+        val held = track.writes.filter { it.filler }
+        assertTrue(held.isNotEmpty())
+        val pause = ByteBuffer.wrap(eac3Pause()).order(ByteOrder.LITTLE_ENDIAN)
+        assertEquals(Iec61937Packer.TYPE_PAUSE.toShort(), pause.getShort(4))
+        assertEquals(1.toShort(), pause.getShort(8))
+        assertEquals(Iec61937Packer.TYPE_PAUSE.toShort(), pause.getShort(16 + 4))
+
+        sink.flush()
+        assertEquals(0, track.flushes)
+        sink.play()
+        track.playOut()
+        feed(sink, 10 until 13, 5_000_000L)
+        assertFalse(track.writes.last().filler)
+        assertEquals(0, track.pauses)
+    }
+
+    @Test
+    fun clock_skipsThePauseBursts() {
+        val factory = Tracks()
+        val sink = sink(factory, RecordingSink())
+        sink.configure(eac3Joc(), 0, null)
+        sink.play()
+        feed(sink, 0 until 10, 0L)
+        val track = factory.tracks.single()
+        track.playOut()
+        val paused = sink.getCurrentPositionUs(false)
+        assertEquals(9 * FRAME_US, paused)
+        sink.pause()
+        repeat(20) { sink.keepAliveTick() }
+        track.playOut()
+        assertEquals(paused, sink.getCurrentPositionUs(false))
+    }
+
+    @Test
+    fun aFrameTheOwnTrackCannotCarry_movesThatStreamToAndroidsOutput_andTrueHdKeepsIec() {
+        val factory = Tracks()
+        val inner = RecordingSink()
+        val sink = sink(factory, inner)
+        sink.configure(eac3Joc(), 0, null)
+        sink.play()
+        feed(sink, 0 until 2, 0L)
+        assertTrue(sink.handleBuffer(ByteBuffer.wrap(ByteArray(100) { 0x5A }), 2 * FRAME_US, 1))
+        assertFalse(sink.isIecActive)
+        assertEquals("the unit still collecting and the bad one go to Android's output", 2, inner.buffers)
+        assertTrue(factory.ready)
+
+        sink.configure(eac3Joc(), 0, null)
+        assertFalse(sink.isIecActive)
+        sink.configure(Format.Builder().setSampleMimeType(MimeTypes.AUDIO_TRUEHD).setChannelCount(8).setSampleRate(48_000).build(), 0, null)
+        assertTrue(sink.isIecActive)
+    }
+
+    @Test
+    fun endOfStream_sendsTheLastGroup() {
+        val factory = Tracks()
+        val sink = sink(factory, RecordingSink())
+        sink.configure(eac3Joc(), 0, null)
+        sink.play()
+        feed(sink, 0 until 1, 0L)
+        assertEquals(0, factory.tracks.single().contentBytes)
+        sink.playToEndOfStream()
+        assertEquals(Iec61937Packer.EAC3_BURST_BYTES, factory.tracks.single().contentBytes)
+    }
+
+    private fun assertOnAndroid(sink: IecPassthroughAudioSink) {
+        sink.configure(eac3Joc(), 0, null)
+        assertFalse(sink.isIecActive)
+    }
+
+    private fun feed(sink: IecPassthroughAudioSink, units: IntRange, ptsStartUs: Long) {
+        var pts = ptsStartUs
+        for (i in units) {
+            assertTrue("unit $i", sink.handleBuffer(ByteBuffer.wrap(eac3Frame(blocksCode = 3, size = 1792, fill = i)), pts, 1))
+            pts += FRAME_US
+        }
+    }
+
+    private fun sink(
+        factory: Tracks,
+        inner: RecordingSink,
+        events: MutableList<String> = mutableListOf(),
+        dolby: Boolean = true,
+        hbrIec: Boolean = true,
+        route: String? = null
+    ): IecPassthroughAudioSink = IecPassthroughAudioSink(
+        sink = inner,
+        trackFactory = factory,
+        hbrIecEnabled = hbrIec,
+        nanoTime = { clock[0] },
+        onDiagnosticEvent = { events.add(it) },
+        keepAliveThreadEnabled = false,
+        outputRouteKey = route?.let { key -> { key } },
+        dolbyIecEnabled = dolby
+    )
+
+    private fun eac3Joc(): Format = Format.Builder()
+        .setSampleMimeType(MimeTypes.AUDIO_E_AC3_JOC)
+        .setChannelCount(6)
+        .setSampleRate(48_000)
+        .build()
+
+    private fun ac3(): Format = Format.Builder()
+        .setSampleMimeType(MimeTypes.AUDIO_AC3)
+        .setChannelCount(6)
+        .setSampleRate(48_000)
+        .build()
+
+    private class Write(val bytes: Int, val filler: Boolean)
+
+    private class Tracks(var ready: Boolean = true) : IecAudioTrackFactory {
+        val opened = mutableListOf<Pair<Int, Int>>()
+        val tracks = mutableListOf<HeadTrack>()
+
+        override fun open(sampleRate: Int, channelCount: Int, bufferSizeBytes: Int, sessionId: Int): IecAudioTrack {
+            opened.add(sampleRate to channelCount)
+            return HeadTrack(sampleRate, channelCount).also { tracks.add(it) }
+        }
+
+        override fun iec61937Ready(): Boolean = ready
+
+        override fun markIecUnusable() {
+            ready = false
+        }
+    }
+
+    /** A track whose playback head only moves when the test says so; a write equal to a pause frame counts as filler. */
+    private class HeadTrack(override val sampleRate: Int, channels: Int) : IecAudioTrack {
+        override val frameSizeBytes: Int = channels * 2
+        override val payload: HbrPayload = HbrPayload.IEC_BURST
+        override val bufferSizeBytes: Int = sampleRate * frameSizeBytes
+        private val fillers = setOf(eac3Pause().toList(), ac3Pause().toList())
+        var written: Int = 0
+        var contentBytes: Int = 0
+        var playHead: Int = 0
+        var pauses = 0
+        var flushes = 0
+        val writes = mutableListOf<Write>()
+
+        override fun write(data: ByteArray, offset: Int, size: Int): Int {
+            val filler = offset == 0 && size == data.size && data.toList() in fillers
+            writes.add(Write(size, filler))
+            if (!filler) contentBytes += size
+            written += size
+            return size
+        }
+
+        fun playOut() {
+            playHead = written
+        }
+
+        override fun play() = Unit
+        override fun pause() {
+            pauses++
+        }
+        override fun flush() {
+            flushes++
+        }
+        override fun release() = Unit
+        override fun playbackHeadFrames(): Long = (playHead / frameSizeBytes).toLong()
+        override fun setVolume(volume: Float) = Unit
+        override fun underrunCount(): Int = 0
+    }
+
+    private class RecordingSink(private val supported: Boolean = true) : AudioSink {
+        val configured = mutableListOf<Format>()
+        var buffers = 0
+
+        override fun setListener(listener: AudioSink.Listener) = Unit
+        override fun supportsFormat(format: Format): Boolean = supported
+        override fun getFormatSupport(format: Format): Int =
+            if (supported) AudioSink.SINK_FORMAT_SUPPORTED_DIRECTLY else AudioSink.SINK_FORMAT_UNSUPPORTED
+        override fun getFormatOffloadSupport(format: Format): AudioOffloadSupport =
+            AudioOffloadSupport.DEFAULT_UNSUPPORTED
+        override fun getCurrentPositionUs(sourceEnded: Boolean): Long = 0L
+        override fun getAudioTrackBufferSizeUs(): Long = C.TIME_UNSET
+        override fun configure(inputFormat: Format, specifiedBufferSize: Int, outputChannels: IntArray?) {
+            configured.add(inputFormat)
+        }
+        override fun play() = Unit
+        override fun handleDiscontinuity() = Unit
+        override fun handleBuffer(buffer: ByteBuffer, presentationTimeUs: Long, encodedAccessUnitCount: Int): Boolean {
+            buffers++
+            buffer.position(buffer.limit())
+            return true
+        }
+        override fun playToEndOfStream() = Unit
+        override fun isEnded(): Boolean = false
+        override fun hasPendingData(): Boolean = false
+        override fun setPlaybackParameters(playbackParameters: PlaybackParameters) = Unit
+        override fun getPlaybackParameters(): PlaybackParameters = PlaybackParameters.DEFAULT
+        override fun setSkipSilenceEnabled(skipSilenceEnabled: Boolean) = Unit
+        override fun getSkipSilenceEnabled(): Boolean = false
+        override fun setAudioAttributes(audioAttributes: androidx.media3.common.AudioAttributes) = Unit
+        override fun getAudioAttributes(): androidx.media3.common.AudioAttributes? = null
+        override fun setAudioSessionId(audioSessionId: Int) = Unit
+        override fun setAuxEffectInfo(auxEffectInfo: androidx.media3.common.AuxEffectInfo) = Unit
+        override fun enableTunnelingV21() = Unit
+        override fun disableTunneling() = Unit
+        override fun setVolume(volume: Float) = Unit
+        override fun pause() = Unit
+        override fun flush() = Unit
+        override fun reset() = Unit
+        override fun release() = Unit
+    }
+
+    companion object {
+        const val FRAME_US = 32_000L
+
+        fun eac3Pause(): ByteArray = Iec61937Packer.packPauseFrame(
+            Iec61937Packer.EAC3_BURST_BYTES, 4, Iec61937Packer.EAC3_PAUSE_REP_PERIOD, 192_000, 48_000
+        )
+
+        fun ac3Pause(): ByteArray = Iec61937Packer.packPauseFrame(
+            Iec61937Packer.AC3_BURST_BYTES, 4, Iec61937Packer.AC3_PAUSE_REP_PERIOD, 48_000, 48_000
+        )
+
+        /** A 48 kHz E-AC-3 syncframe of [size] bytes; [blocksCode] 3 is six audio blocks. */
+        fun eac3Frame(
+            blocksCode: Int,
+            size: Int,
+            dependent: Boolean = false,
+            substream: Int = 0,
+            fill: Int = 0x11
+        ): ByteArray {
+            val frame = ByteArray(size) { (fill + it).toByte() }
+            val frmsiz = size / 2 - 1
+            frame[0] = 0x0B
+            frame[1] = 0x77
+            frame[2] = (((if (dependent) 1 else 0) shl 6) or (substream shl 3) or ((frmsiz shr 8) and 0x07)).toByte()
+            frame[3] = (frmsiz and 0xFF).toByte()
+            frame[4] = ((blocksCode shl 4) or (7 shl 1) or 1).toByte()
+            frame[5] = (16 shl 3).toByte()
+            return frame
+        }
+
+        /** A 48 kHz AC-3 syncframe at the bitrate of [kbpsIndex] (14 is 384 kb/s). */
+        fun ac3Frame(kbpsIndex: Int, bsmod: Int): ByteArray {
+            val kbps = intArrayOf(32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 384, 448, 512, 576, 640)
+            val frame = ByteArray(kbps[kbpsIndex] * 4) { (it * 7).toByte() }
+            frame[0] = 0x0B
+            frame[1] = 0x77
+            frame[4] = (kbpsIndex * 2).toByte()
+            frame[5] = ((8 shl 3) or bsmod).toByte()
+            return frame
+        }
+    }
+}

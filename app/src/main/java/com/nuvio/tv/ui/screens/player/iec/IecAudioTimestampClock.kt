@@ -23,6 +23,8 @@ internal class IecAudioTimestampClock(
 ) {
     private var state = State.INITIALIZING
     private var initializeSystemTimeUs = 0L
+    // Set by reset(): the timestamp's wait starts when playback next asks, not at the pause or seek itself.
+    private var waitFromNextPoll = false
     private var lastTimestampSampleTimeUs = 0L
     private var sampleIntervalUs = FAST_POLL_INTERVAL_US
     private var initialTimestampPositionFrames = C.INDEX_UNSET.toLong()
@@ -59,6 +61,7 @@ internal class IecAudioTimestampClock(
 
     fun reset() {
         resetPoller()
+        waitFromNextPoll = true
         lastRawTimestampFrames = 0L
         timestampWraps = 0L
         lastSystemTimeUs = C.TIME_UNSET
@@ -105,7 +108,7 @@ internal class IecAudioTimestampClock(
             lastSource = if (rawSteadyUs >= steadyWrittenUs) SOURCE_AT_WRITTEN else SOURCE_STEADIED
             return startPtsUs + (steadyUs - latencyUs.coerceAtLeast(0L)).coerceAtLeast(0L)
         }
-        poll(systemTimeUs, timestamp, headUs, sampleRate, speed)
+        poll(systemTimeUs, timestamp, headUs, sampleRate, speed, playing)
         val fromTimestamp = state == State.TIMESTAMP_ADVANCING && hasAcceptedTimestamp
         var positionUs = if (fromTimestamp) {
             extrapolate(acceptedFrames, acceptedSystemTimeUs, systemTimeUs, sampleRate, speed)
@@ -154,8 +157,15 @@ internal class IecAudioTimestampClock(
         sample: IecAudioTimestampSample?,
         headUs: Long,
         sampleRate: Int,
-        speed: Float
+        speed: Float,
+        playing: Boolean
     ) {
+        if (waitFromNextPoll && playing) {
+            // Polls while paused judged the old timestamp; start fresh now that audio flows.
+            waitFromNextPoll = false
+            resetPoller()
+            initializeSystemTimeUs = systemTimeUs
+        }
         if (systemTimeUs - lastTimestampSampleTimeUs < sampleIntervalUs) {
             return
         }

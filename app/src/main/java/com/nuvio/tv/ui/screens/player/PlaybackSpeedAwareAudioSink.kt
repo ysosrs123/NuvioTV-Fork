@@ -183,6 +183,14 @@ internal class PlaybackSpeedAwareAudioSink(
 
     fun sampleAudioRoute(): AudioRouteSnapshot? = monitor.sampleAudioRoute()
 
+    private val statsReads = NativeAudioReads(
+        trackKey = monitor::outputTrackKey,
+        read = { monitor.nativeAudioTrackUnderrunCount() to monitor.sampleAudioRoute() }
+    )
+
+    /** The track's underruns and route for the stats panel, read off the screen thread (see [NativeAudioReads]). */
+    fun statsNativeReading(): NativeAudioReads.Reading? = statsReads.latest()
+
     fun platformOutputTimestamp(): AudioOutputTimestamp? = monitor.platformOutputTimestamp()
 
     fun demandsNonTunnelledVideo(format: Format): Boolean = iecSink?.claimsHbr(format) == true

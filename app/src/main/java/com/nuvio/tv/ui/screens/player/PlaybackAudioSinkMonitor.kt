@@ -310,6 +310,13 @@ internal class PlaybackAudioSinkMonitor(
         }
     }
 
+    /** Which output track plays now, read without a call into the track itself. */
+    fun outputTrackKey(): Int? = try {
+        if (iecSink?.isIecActive == true) iecSink.iecTrackIdentity() else platformAudioTrack()?.let(System::identityHashCode)
+    } catch (t: Throwable) {
+        null
+    }
+
     /** One sample of the output track's routed device. Called from the overlay sampler only. */
     fun sampleAudioRoute(): AudioRouteSnapshot? {
         return try {

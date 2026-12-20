@@ -22,6 +22,10 @@ internal object Iec61937Packer {
     const val DTSHD_START_CODE_SIZE = 12
     const val TRUEHD_PAUSE_REP_PERIOD = 4
     const val DTS_PAUSE_REP_PERIOD = 3
+    const val AC3_PAUSE_REP_PERIOD = 3
+    const val EAC3_PAUSE_REP_PERIOD = 4
+    const val AC3_BURST_BYTES = 1536 * 4
+    const val EAC3_BURST_BYTES = 6144 * 4
 
     private val dtsHdStartCode = byteArrayOf(
         0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFE.toByte(), 0xFE.toByte()
@@ -147,6 +151,36 @@ internal object Iec61937Packer {
         return out
     }
 
+    /** One AC-3 frame in a stereo burst at the stream's own rate; the length goes in bits. False when it does not fit. */
+    fun packAc3Into(data: ByteArray, offset: Int, size: Int, bsmod: Int, out: ByteArray): Boolean =
+        packDolbyInto(data, offset, size, TYPE_AC3 or ((bsmod and 0x07) shl 8), size shl 3, AC3_BURST_BYTES, out)
+
+    /** E-AC-3 frames that add up to six audio blocks, in a stereo burst at four times the stream's rate; the length goes in bytes. */
+    fun packEac3Into(data: ByteArray, offset: Int, size: Int, out: ByteArray): Boolean =
+        packDolbyInto(data, offset, size, TYPE_EAC3, size, EAC3_BURST_BYTES, out)
+
+    private fun packDolbyInto(
+        data: ByteArray,
+        offset: Int,
+        size: Int,
+        type: Int,
+        length: Int,
+        burstBytes: Int,
+        out: ByteArray
+    ): Boolean {
+        require(out.size == burstBytes) { "Dolby burst must be $burstBytes bytes, was ${out.size}" }
+        if (size <= 0 || size > burstBytes - DATA_OFFSET || offset < 0 || offset + size > data.size) return false
+        out.fill(0)
+        val header = ByteBuffer.wrap(out).order(ByteOrder.LITTLE_ENDIAN)
+        header.putShort(0, PREAMBLE1)
+        header.putShort(2, PREAMBLE2)
+        header.putShort(4, type.toShort())
+        header.putShort(6, length.toShort())
+        System.arraycopy(data, offset, out, DATA_OFFSET, size)
+        swapEndian16(out, DATA_OFFSET, size + (size and 1))
+        return true
+    }
+
     /** Size of the big-endian DTS core frame the buffer starts with, 0 when it does not start with one. */
     fun dtsCoreFrameSize(data: ByteBuffer): Int {
         val position = data.position()
@@ -261,21 +295,10 @@ internal object Iec61937Packer {
         else -> 4
     }
 
+    // A plain loop: ByteBuffer.getLong/putLong on a wrapped array runs byte by byte on ART and cost far more.
     private fun swapEndian16(data: ByteArray, offset: Int, length: Int) {
         val end = (offset + (length and 0x7FFFFFFE)).coerceAtMost(data.size)
         var i = offset
-        val wordEnd = end - ((end - i) % Long.SIZE_BYTES)
-        if (wordEnd > i) {
-            val words = ByteBuffer.wrap(data).order(ByteOrder.BIG_ENDIAN)
-            while (i < wordEnd) {
-                val v = words.getLong(i)
-                words.putLong(
-                    i,
-                    ((v and LOW_BYTE_OF_EACH_SHORT) shl 8) or ((v ushr 8) and LOW_BYTE_OF_EACH_SHORT)
-                )
-                i += Long.SIZE_BYTES
-            }
-        }
         while (i + 1 < end) {
             val tmp = data[i]
             data[i] = data[i + 1]
@@ -284,7 +307,6 @@ internal object Iec61937Packer {
         }
     }
 
-    private const val LOW_BYTE_OF_EACH_SHORT = 0x00FF00FF00FF00FFL
     private const val PAUSE_LENGTH_BITS = 32
     private const val DTS_CORE_SYNC = 0x7FFE8001
     private const val DTS_CORE_MIN_FRAME_BYTES = 96

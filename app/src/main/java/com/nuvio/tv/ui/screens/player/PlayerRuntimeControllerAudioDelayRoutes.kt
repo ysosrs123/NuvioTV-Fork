@@ -81,7 +81,7 @@ internal fun audioDelayMsToSeconds(delayMs: Int): Double {
 internal suspend fun PlayerRuntimeController.applyStoredAudioDelayForCurrentRouteIfEnabled() {
     if (!rememberAudioDelayPerDeviceEnabled) return
 
-    val route = AudioOutputRouteDetector.detect(context) ?: return
+    val route = audioServiceRead { AudioOutputRouteDetector.detect(context) } ?: return
     currentAudioOutputRoute = route
 
     val formatClass = knownAudioDelayFormatClassFor(route)

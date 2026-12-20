@@ -145,14 +145,16 @@ internal class TrueHdMatPacker {
 
     fun hasFrame(): Boolean = outputQueue.isNotEmpty()
 
+    // Frames come back from the keep-alive thread as well as the playback thread.
     fun recycleFrame(frame: ByteArray) {
-        if (frame.size == MAT_BUFFER_SIZE && framePool.size < FRAME_POOL_LIMIT) {
-            framePool.add(frame)
+        if (frame.size != MAT_BUFFER_SIZE) return
+        synchronized(framePool) {
+            if (framePool.size < FRAME_POOL_LIMIT) framePool.add(frame)
         }
     }
 
     private fun writeHeader() {
-        buffer = framePool.poll()?.also { it.fill(0) } ?: ByteArray(MAT_BUFFER_SIZE)
+        buffer = synchronized(framePool) { framePool.poll() }?.also { it.fill(0) } ?: ByteArray(MAT_BUFFER_SIZE)
         val size = BURST_HEADER_SIZE + MAT_START_CODE.size
         System.arraycopy(MAT_START_CODE, 0, buffer, BURST_HEADER_SIZE, MAT_START_CODE.size)
         bufferCount = size
