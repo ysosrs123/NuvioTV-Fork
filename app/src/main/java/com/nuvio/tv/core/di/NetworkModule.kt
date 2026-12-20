@@ -45,6 +45,8 @@ import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
 import com.nuvio.tv.core.network.ArcDns
+import com.nuvio.tv.core.network.ArcProxy
+import com.nuvio.tv.core.network.withStreamProxy
 import com.nuvio.tv.core.network.ArcHttpDispatchers.withSharedDispatcher
 import com.nuvio.tv.core.network.IPv4FirstDns
 import com.nuvio.tv.core.network.ServerTrust
@@ -203,7 +205,9 @@ object NetworkModule {
             .cache(Cache(File(context.cacheDir, "addon_http_cache"), 50L * 1024 * 1024))
             .sslSocketFactory(sslContext.socketFactory, trustAllManager)
             .hostnameVerifier(ServerTrust.uncheckedClientVerifier)
+            .withStreamProxy()
             .build()
+            .also { ArcProxy.onChange(it.connectionPool::evictAll) }
     }
 
     @Provides
@@ -239,6 +243,7 @@ object NetworkModule {
             .withSharedDispatcher()
             .connectTimeout(30, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
+            .withStreamProxy()
             .addInterceptor { chain ->
                 val version = BuildConfig.VERSION_NAME.ifBlank { "dev" }
                 val request = chain.request().newBuilder()
@@ -248,6 +253,7 @@ object NetworkModule {
                 chain.proceed(request)
             }
             .build()
+            .also { ArcProxy.onChange(it.connectionPool::evictAll) }
 
     /**
      * TLS-validating client for fixed commercial endpoints (TMDB, Trakt).

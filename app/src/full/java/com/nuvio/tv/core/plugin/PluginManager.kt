@@ -66,6 +66,38 @@ private const val TAG = "PluginManager"
 // providers overlap with fast ones instead of batching in groups of 5. OkHttp's
 // dispatcher + the providers' own internal parallelism stay the real bottleneck.
 private const val MAX_CONCURRENT_SCRAPERS = 10
+private const val SMALL_BOX_SCRAPERS = 3
+private const val MEDIUM_BOX_SCRAPERS = 6
+private const val SMALL_BOX_MB = 1_536L
+private const val MEDIUM_BOX_MB = 2_560L
+
+/**
+ * Scrapers run at once for a box of [totalRamMb]. Each running scraper holds its own pages, threads and listeners; ten
+ * at once on a box under 1.5 GB filled Arc's memory allowance and froze the screen.
+ * Unknown memory keeps the full count.
+ */
+internal fun pluginScraperConcurrency(totalRamMb: Long): Int = when {
+    totalRamMb <= 0L -> MAX_CONCURRENT_SCRAPERS
+    totalRamMb < SMALL_BOX_MB -> SMALL_BOX_SCRAPERS
+    totalRamMb < MEDIUM_BOX_MB -> MEDIUM_BOX_SCRAPERS
+    else -> MAX_CONCURRENT_SCRAPERS
+}
+
+/** Extension providers run at once: each one fans out to its own extractors, so a small box runs one at a time. */
+internal fun extensionProvidersAtOnce(totalRamMb: Long): Int = when {
+    totalRamMb <= 0L -> 4
+    totalRamMb < SMALL_BOX_MB -> 1
+    totalRamMb < MEDIUM_BOX_MB -> 2
+    else -> 4
+}
+
+internal val deviceTotalRamMb: Long by lazy {
+    runCatching {
+        com.nuvio.tv.core.usenet.BuiltInUsenet.totalMemoryBytes(java.io.File("/proc/meminfo").readLines().asSequence())
+    }.getOrDefault(0L) / (1024L * 1024L)
+}
+
+private val deviceScraperConcurrency: Int by lazy { pluginScraperConcurrency(deviceTotalRamMb) }
 private const val MAX_RESULT_ITEMS = 150
 private const val MAX_RESPONSE_SIZE = 5 * 1024 * 1024L
 // Outer safety-net timeout for scrapers. The runner now internally caps loadLinks
@@ -243,12 +275,12 @@ class PluginManager @Inject constructor(
     private val inFlightScrapers = ConcurrentHashMap<String, kotlinx.coroutines.Deferred<List<LocalScraperResult>>>()
     
     // Semaphore to limit concurrent scrapers
-    private val scraperSemaphore = Semaphore(MAX_CONCURRENT_SCRAPERS)
+    private val scraperSemaphore = Semaphore(deviceScraperConcurrency)
 
     
     @OptIn(ExperimentalCoroutinesApi::class)
     private val pluginDispatcher: CoroutineDispatcher =
-        Executors.newFixedThreadPool(MAX_CONCURRENT_SCRAPERS) { runnable ->
+        Executors.newFixedThreadPool(deviceScraperConcurrency) { runnable ->
             Thread({
                 android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
                 runnable.run()
@@ -259,7 +291,7 @@ class PluginManager @Inject constructor(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val scraperOrchestrationDispatcher: CoroutineDispatcher =
-        Dispatchers.IO.limitedParallelism(MAX_CONCURRENT_SCRAPERS)
+        Dispatchers.IO.limitedParallelism(deviceScraperConcurrency)
     
     // Flow of all repositories
     val repositories: Flow<List<PluginRepository>> = dataStore.repositories

@@ -19,6 +19,7 @@ import org.junit.Test
 class ServerPosterPatternTest {
     private val addonRepository = mockk<AddonRepository> {
         every { getInstalledAddons() } returns MutableStateFlow(emptyList())
+        every { installedAddonsLoaded } returns MutableStateFlow(true)
     }
 
     private fun catalog(

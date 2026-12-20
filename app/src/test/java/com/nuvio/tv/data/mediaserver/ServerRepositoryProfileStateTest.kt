@@ -16,10 +16,10 @@ class ServerRepositoryProfileStateTest {
         val persistence = MemoryServerPersistence()
         val connection = fakeServerRepository(provider, "cshared").second
         val scope = CoroutineScope(Dispatchers.Unconfined)
-        // Both profiles share the connection id; only profile 2 imports watch state.
+        // Both profiles share the connection id; only profile 2 imports Continue watching.
         for (pid in listOf(1, 2)) {
             ServerRepository(persistence, listOf(provider), scope, initialProfileId = pid)
-                .store(connection.copy(importWatchState = pid == 2), token = "token")
+                .store(connection.copy(importContinueWatching = pid == 2), token = "token")
         }
         val repository = ServerRepository(persistence, listOf(provider), scope, initialProfileId = 1).apply { ensureLoaded() }
         val switchesDone = AtomicBoolean(false)
@@ -33,7 +33,7 @@ class ServerRepositoryProfileStateTest {
         while (!switchesDone.get() && wrongProfile.get() == 0) {
             val found = repository.connection(connection.id, profileId = 2)
             lookups.incrementAndGet()
-            if (found != null && !found.importWatchState) wrongProfile.incrementAndGet()
+            if (found != null && !found.importContinueWatching) wrongProfile.incrementAndGet()
         }
         switcher.join()
 

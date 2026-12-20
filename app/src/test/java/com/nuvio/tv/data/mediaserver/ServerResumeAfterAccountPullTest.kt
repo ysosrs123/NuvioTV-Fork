@@ -29,7 +29,10 @@ class ServerResumeAfterAccountPullTest {
         every { applicationContext } returns this@mockk
     }
     private val factory = ProfileDataStoreFactory(context)
-    private val profileManager = mockk<ProfileManager> { every { activeProfileId } returns MutableStateFlow(1) }
+    private val profileManager = mockk<ProfileManager> {
+        every { activeProfileId } returns MutableStateFlow(1)
+        every { resolvedActiveProfileId } returns MutableStateFlow<Int?>(1)
+    }
     private val preferences = WatchProgressPreferences(factory, profileManager)
     private val progressRepository = mockk<WatchProgressRepository>(relaxed = true) {
         coEvery { saveProgressBatch(any(), any<Int>(), any()) } coAnswers {

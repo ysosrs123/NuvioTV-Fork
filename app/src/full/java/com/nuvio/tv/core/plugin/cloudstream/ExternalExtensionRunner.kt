@@ -96,7 +96,7 @@ class ExternalExtensionRunner @Inject constructor(
             return@withContext emptyList()
         }
 
-        runProviders(apis, MAX_PROVIDERS_AT_ONCE, EXTENSION_BUDGET_MS) { api ->
+        runProviders(apis, minOf(MAX_PROVIDERS_AT_ONCE, com.nuvio.tv.core.plugin.extensionProvidersAtOnce(com.nuvio.tv.core.plugin.deviceTotalRamMb)), EXTENSION_BUDGET_MS) { api ->
             executeProvider(api, tmdbId, mediaType, season, episode)
         }.distinctBy { it.url }
     }
