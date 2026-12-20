@@ -22,7 +22,13 @@ import kotlin.math.pow
 @Stable
 class MainMenuBackdrop {
     var artworkUrl by mutableStateOf<String?>(null)
+
+    /** Strength of the open menu's own shade before the open progress; read while drawing only. */
+    var shadeAlpha: () -> Float = { 0f }
 }
+
+/** The menu's own shade is solid up to this fraction of the menu width and gone at its edge. */
+const val MAIN_MENU_SHADE_SOLID_END = 0.7f
 
 val LocalMainMenuBackdrop = staticCompositionLocalOf<MainMenuBackdrop?> { null }
 
@@ -126,18 +132,25 @@ suspend fun sampleMainMenuBackdrop(
 /**
  * The hero scrim while the menu opens over the picture: under the menu rows it gives way to the
  * menu's own shade, and it is back to normal before the page content (title, description) starts.
+ * Where the menu's shade fades out, the scrim is raised just enough that the two together darken
+ * evenly from the menu to the page, with no lighter strip between them.
  * [stops] are (fraction of [fadeWidthPx], alpha) pairs; the result uses the same coordinates.
+ * [menuShade] is the menu shade's strength, already scaled by [progress].
  */
 fun openMenuScrimStops(
     stops: List<Pair<Float, Float>>,
     fadeWidthPx: Float,
     menuWidthPx: Float,
     progress: Float,
+    menuShade: Float = 0f,
     samples: Int = 24
 ): List<Pair<Float, Float>> {
     if (progress <= 0f || fadeWidthPx <= 0f || menuWidthPx <= 0f) return stops
-    val clearEnd = menuWidthPx * 0.7f / fadeWidthPx
+    val p = progress.coerceIn(0f, 1f)
+    val shade = menuShade.coerceIn(0f, 1f)
+    val clearEnd = menuWidthPx * MAIN_MENU_SHADE_SOLID_END / fadeWidthPx
     val rampEnd = menuWidthPx * 0.95f / fadeWidthPx
+    val menuEnd = menuWidthPx / fadeWidthPx
     fun normal(f: Float): Float {
         if (f <= stops.first().first) return stops.first().second
         stops.zipWithNext().forEach { (a, b) ->
@@ -150,7 +163,26 @@ fun openMenuScrimStops(
         f >= rampEnd -> 0f
         else -> (rampEnd - f) / (rampEnd - clearEnd)
     }
+    fun scrim(f: Float): Float = normal(f) * (1f - p * cleared(f))
+    fun menu(f: Float): Float = shade * when {
+        f <= clearEnd -> 1f
+        f >= menuEnd -> 0f
+        else -> (menuEnd - f) / (menuEnd - clearEnd)
+    }
+    fun together(m: Float, s: Float): Float = 1f - (1f - m) * (1f - s)
+    val startTogether = together(menu(clearEnd), scrim(clearEnd))
+    val endTogether = scrim(menuEnd)
+    fun handedOver(f: Float): Float {
+        val s = scrim(f)
+        if (f <= clearEnd || f >= menuEnd) return s
+        val t = (f - clearEnd) / (menuEnd - clearEnd)
+        val wanted = startTogether + (endTogether - startTogether) * t
+        val m = menu(f)
+        if (m >= 1f) return s
+        return maxOf(s, ((wanted - m) / (1f - m)).coerceIn(0f, 1f))
+    }
+    val handover = List(9) { clearEnd + (menuEnd - clearEnd) * it / 8f }
     val positions = (List(samples + 1) { it / samples.toFloat() } + stops.map { it.first } +
-        listOf(clearEnd, rampEnd).filter { it in 0f..1f }).distinct().sorted()
-    return positions.map { f -> f to normal(f) * (1f - progress.coerceIn(0f, 1f) * cleared(f)) }
+        (handover + listOf(rampEnd)).filter { it in 0f..1f }).distinct().sorted()
+    return positions.map { f -> f to handedOver(f) }
 }

@@ -283,10 +283,11 @@ internal fun atmosForgetSession() {
 /** True when Home gave the theme up after slow frames, for the settings page and reports. */
 internal fun atmosOffForSessionNow(theme: AtmosphereTheme): Boolean = theme in offForSession
 
-private val hotNow = mutableStateOf(false)
+internal val atmosHotValue = com.nuvio.tv.ui.v2.AppWideValue(false)
 
 /** True while the last layer to read the heat found the device too hot to move the effects. */
-internal fun atmosHot(): Boolean = hotNow.value
+@Composable
+internal fun atmosHot(): Boolean = com.nuvio.tv.ui.v2.LocalAppWideLook.current.atmosHot
 
 /**
  * Too hot to move the effects: the forecast is near the limit and the system itself says the heat is at least
@@ -394,7 +395,7 @@ fun AtmosphereEffectLayer(
 
     DisposableEffect(motion) {
         onDispose {
-            hotNow.value = false
+            atmosHotValue.value = false
             if (countsForSession) AtmosphereReadout.layerGone()
         }
     }
@@ -428,7 +429,7 @@ fun AtmosphereEffectLayer(
                 }
                 val hot = atmosTooHot(headroom, status)
                 resting = hot || SystemClock.elapsedRealtime() - at >= IDLE_STOP_MS
-                hotNow.value = hot
+                atmosHotValue.value = hot
                 if (countsForSession) {
                     AtmosphereReadout.hot = hot
                     AtmosphereReadout.heat(headroom, status)

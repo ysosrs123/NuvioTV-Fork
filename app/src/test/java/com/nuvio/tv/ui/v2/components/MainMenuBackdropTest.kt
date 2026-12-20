@@ -94,6 +94,46 @@ class MainMenuBackdropTest {
         assertEquals(0.5f, open.first().second, 0.0001f)
     }
 
+    @Test fun `menu shade and page scrim hand over without a lighter strip`() {
+        val stops = listOf(0f to 1f, 0.22f to 0.9f, 0.46f to 0.8f, 0.76f to 0.42f, 1f to 0f)
+        val fade = 624f
+        val menuWidth = 262f
+        for (shade in listOf(0.15f, 0.39f, 0.6f, 0.85f)) {
+            val open = openMenuScrimStops(stops, fade, menuWidth, 1f, menuShade = shade)
+            fun scrimAt(f: Float): Float {
+                val (a, b) = open.zipWithNext().first { f <= it.second.first }
+                return a.second + (b.second - a.second) * (f - a.first) / (b.first - a.first)
+            }
+            fun menuAt(f: Float): Float {
+                val x = f * fade / menuWidth
+                return shade * when {
+                    x <= MAIN_MENU_SHADE_SOLID_END -> 1f
+                    x >= 1f -> 0f
+                    else -> (1f - x) / (1f - MAIN_MENU_SHADE_SOLID_END)
+                }
+            }
+            val start = MAIN_MENU_SHADE_SOLID_END * menuWidth / fade
+            val end = menuWidth / fade
+            val darkness = List(41) { start + (end - start) * it / 40f }.map { f ->
+                1f - (1f - menuAt(f)) * (1f - scrimAt(f))
+            }
+            val lowest = minOf(darkness.first(), darkness.last())
+            darkness.forEach { assertTrue("shade $shade: $it below $lowest", it >= lowest - 0.01f) }
+        }
+    }
+
+    @Test fun `without a menu shade the open scrim is as before under the menu and at the page`() {
+        val stops = listOf(0f to 1f, 0.22f to 0.9f, 0.46f to 0.8f, 0.76f to 0.42f, 1f to 0f)
+        val open = openMenuScrimStops(stops, 1000f, 200f, 1f, menuShade = 0f)
+        open.filter { it.first <= 0.14f }.forEach { assertEquals(0f, it.second, 0.0001f) }
+        open.filter { it.first >= 0.2f }.forEach { (f, a) ->
+            assertEquals(openMenuScrimStops(stops, 1000f, 200f, 0f).let { s ->
+                val (x, y) = s.zipWithNext().first { f <= it.second.first }
+                x.second + (y.second - x.second) * (f - x.first) / (y.first - x.first)
+            }, a, 0.001f)
+        }
+    }
+
     private companion object {
         const val WHITE = 0xFFFFFFFF.toInt()
         const val BLACK = 0xFF000000.toInt()

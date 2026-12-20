@@ -184,4 +184,24 @@ class ObsidianGlassTest {
         assertEquals(null, ObsidianGlass.originalRingFor(arcInterface = false, obsidianLook = false, pureBlack = false))
         assertEquals(null, ObsidianGlass.originalRingFor(arcInterface = true, obsidianLook = true, pureBlack = true))
     }
+
+    @Test
+    fun `a card's ring lays its outer line on the card's edge`() {
+        for (kind in com.nuvio.tv.domain.model.GlintRing.values()) {
+            val outerEdge = ObsidianGlass.cardEdgeOffsetDp(kind) + ObsidianGlass.ringOuterReachDp(kind)
+            assertEquals(ObsidianGlass.CARD_EDGE_OVERLAP_DP, outerEdge, 1e-4f)
+        }
+        assertEquals(-1.3f, ObsidianGlass.cardEdgeOffsetDp(com.nuvio.tv.domain.model.GlintRing.PRISM), 1e-4f)
+        assertEquals(-.5f, ObsidianGlass.cardEdgeOffsetDp(com.nuvio.tv.domain.model.GlintRing.STREAK), 1e-4f)
+    }
+
+    @Test
+    fun `a card's ring never leaves artwork showing outside it and stays a hair past the edge`() {
+        assertTrue(ObsidianGlass.CARD_EDGE_OVERLAP_DP >= 0f)
+        assertTrue(ObsidianGlass.CARD_EDGE_OVERLAP_DP <= 1f)
+        for (kind in com.nuvio.tv.domain.model.GlintRing.values()) {
+            assertTrue(ObsidianGlass.cardEdgeOffsetDp(kind) > -3f)
+            assertTrue(ObsidianGlass.cardEdgeOffsetDp(kind) < 0f)
+        }
+    }
 }

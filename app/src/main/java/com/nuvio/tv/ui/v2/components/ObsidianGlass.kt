@@ -78,19 +78,20 @@ internal object ObsidianGlass {
     fun cardStoneOn(tier: com.nuvio.tv.ui.v2.quality.VisualQualityTier): Boolean =
         tier != com.nuvio.tv.ui.v2.quality.VisualQualityTier.PERFORMANCE
 
-    private val players = mutableStateOf(0)
+    internal val playerCount = com.nuvio.tv.ui.v2.AppWideValue(0)
 
     /** Called by the player screen: its pop-ups and panels stay smoked and still whether the film plays or is paused. */
     @Composable
     fun MarkPlayer() {
         androidx.compose.runtime.DisposableEffect(Unit) {
-            players.value++
-            onDispose { players.value-- }
+            playerCount.update { it + 1 }
+            onDispose { playerCount.update { it - 1 } }
         }
     }
 
     /** True while the player screen is open, paused or not. */
-    fun inPlayer(): Boolean = players.value > 0
+    @Composable
+    fun inPlayer(): Boolean = com.nuvio.tv.ui.v2.LocalAppWideLook.current.inPlayer
 
     /** Original Obsidian pop-ups: the light and glint only outside the player. */
     fun originalPaneMoves(inPlayer: Boolean, playing: Boolean): Boolean = !inPlayer && !playing
@@ -371,6 +372,28 @@ internal object ObsidianGlass {
         else -> null
     }
 
+    /** How far the ring's outermost line reaches past its centre line: the prism's outer blue line, the streak's accent line. */
+    internal fun ringOuterReachDp(kind: com.nuvio.tv.domain.model.GlintRing): Float = when (kind) {
+        com.nuvio.tv.domain.model.GlintRing.STREAK -> 1f
+        else -> 1.8f
+    }
+
+    /**
+     * The offset that lays the ring's outer line on a card's edge, as the classic border sits, reaching
+     * [CARD_EDGE_OVERLAP_DP] past it so the card's own clip leaves no sliver of artwork outside the ring.
+     */
+    internal fun cardEdgeOffsetDp(kind: com.nuvio.tv.domain.model.GlintRing): Float = CARD_EDGE_OVERLAP_DP - ringOuterReachDp(kind)
+
+    internal const val CARD_EDGE_OVERLAP_DP = .5f
+
+    /** [originalCutRing] on a poster or Continue Watching card: the ring hugs the card's edge. */
+    @Composable
+    fun Modifier.originalCardRing(shape: Shape, focused: () -> Boolean, on: Boolean): Modifier {
+        if (!on) return this
+        val kind = originalRing() ?: com.nuvio.tv.domain.model.GlintRing.PRISM
+        return originalCutRing(shape, focused, true, cardEdgeOffsetDp(kind))
+    }
+
     /**
      * The prism glint focus ring on an item of Nuvio Original, the same ring as Arc's. [offsetDp] -3 sets it just
      * inside the item, so a card's clip never cuts it and it grows with the card's focus scale.
@@ -420,8 +443,8 @@ internal object ObsidianGlass {
         onDrawBehind { drawOutline(outline, KEYLINE, style = stroke) }
     }
 
-    private val tile = mutableStateOf<Bitmap?>(null)
-    private val bodyTile = mutableStateOf<Bitmap?>(null)
+    internal val stoneTileValue = com.nuvio.tv.ui.v2.AppWideValue<Bitmap?>(null)
+    internal val stoneBodyValue = com.nuvio.tv.ui.v2.AppWideValue<Bitmap?>(null)
     @Volatile private var loading = false
 
     /**
@@ -460,7 +483,7 @@ internal object ObsidianGlass {
     /** The stone picture, or null until it has been decoded off the main thread; reading it starts the decode once. */
     @Composable
     fun stoneTile(context: Context): Bitmap? {
-        val ready = tile.value
+        val ready = com.nuvio.tv.ui.v2.LocalAppWideLook.current.stoneTile
         if (ready == null && !loading) {
             loading = true
             val app = context.applicationContext
@@ -471,8 +494,8 @@ internal object ObsidianGlass {
                     bakeStone(argb).also { argb.recycle() }
                 }.getOrNull()
                 android.os.Handler(android.os.Looper.getMainLooper()).post {
-                    bodyTile.value = decoded?.second
-                    tile.value = decoded?.first
+                    stoneBodyValue.value = decoded?.second
+                    stoneTileValue.value = decoded?.first
                     if (decoded == null) loading = false
                 }
             }, "ObsidianStone").apply { priority = Thread.MIN_PRIORITY }.start()
@@ -484,7 +507,8 @@ internal object ObsidianGlass {
      * The stone laid on Obsidian's solid body, ready once [stoneTile] is. A resting surface with that solid body draws
      * this in place of the body and the stone: one opaque pass instead of two, with the same picture.
      */
-    fun stoneOnBody(): Bitmap? = bodyTile.value
+    @Composable
+    fun stoneOnBody(): Bitmap? = com.nuvio.tv.ui.v2.LocalAppWideLook.current.stoneOnBody
 
     /** The stone for one surface, anchored to the screen so neighbouring panes, pop-ups included, look cut from one stone. */
     /** [onSelf]: anchored to the surface itself (a card that scrolls), so the bands move with it and never jump. */

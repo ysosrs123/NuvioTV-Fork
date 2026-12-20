@@ -82,7 +82,7 @@ class ArcLookCoverageTest {
         """arcSurface|arcInset|arcPage|arcControl|arcScrim|arcPrimary|nuvioGlass|v2PlayerPanel|PureBlackLook|pureBlackPill|""" +
             """focusRing|settingsFocusFill|settingsRowFocus|settingsItemFocus|nuvioV2Focus|ObsidianGlass|arcShowsPill|arcOwnRing|arcOriginal|arcRingUnlessCut"""
     )
-    private val lookEdge = Regex("""arcControlLine|focusRing|arcControlSurface|nuvioV2Focus|originalCutRing""")
+    private val lookEdge = Regex("""arcControlLine|focusRing|arcControlSurface|nuvioV2Focus|originalCutRing|originalCardRing""")
     private val lookFill = Regex("""\.arcSurface\(|\.arcControl\(|\.nuvioGlass\(|\.arcInset\(|v2PlayerPanel\(""")
     private val handFocus = Regex("""(if \((is)?[fF]ocused\)|focusedContainerColor\s*=)\s*$lit""")
     private val cardColour = Regex("""containerColor\s*=\s*NuvioTheme\.colors\.(BackgroundCard|BackgroundElevated)\b""")
