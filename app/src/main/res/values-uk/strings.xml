@@ -2761,6 +2761,7 @@
     <string name="update_optimized_install_message_reopens">Коли ввімкнено оптимізоване встановлення, застосунок закривається, поки Android встановлює й оптимізує оновлення, і його не можна відкрити до завершення. Це може тривати близько хвилини. Це нормально: після завершення застосунок відкриється сам.</string>
     <string name="update_use_system_installer">Використовувати інсталятор Android без оптимізації</string>
     <string name="web_debrid_preset_detailed">Докладний пресет</string>
+    <string name="settings_content_discovery_addons_subtitle">Керуйте адонами, порядком каталогів і колекціями</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="one">Ще %d</item>
@@ -4139,4 +4140,32 @@
     <string name="settings_p2p_cache_memory_only">Лише пам\'ять</string>
     <string name="settings_p2p_cache_memory_only_description">Дані торента зберігаються в RAM і ніколи не записуються в сховище. Під час перемотування назад вони завантажуються знову.</string>
     <string name="mdblist_signed_out_by_server">MDBList завершив цей вхід %1$s. Підключіться знову, щоб відновити синхронізацію.</string>
+    <string name="proxy_password_optional">Пароль (необов\'язково)</string>
+    <string name="proxy_title">Проксі для потоків</string>
+    <string name="proxy_subtitle">Надсилайте потоки, адони та Debrid через проксі-сервер, щоб їхні сервери не бачили адресу цього пристрою.</string>
+    <string name="proxy_server">Проксі-сервер</string>
+    <string name="proxy_not_set">Не задано</string>
+    <string name="proxy_note">Потоки, адони та Debrid проходять через %1$s. Ваша домашня мережа й медіасервери залишаються напряму. Якщо проксі недоступний, відтворення зупиняється з повідомленням, а не обходить його.</string>
+    <string name="proxy_note_socks_mpv">Програвач MPV працює лише з HTTP-проксі. Із SOCKS5 відтворюйте через ExoPlayer.</string>
+    <string name="proxy_check">Перевірити проксі</string>
+    <string name="proxy_check_subtitle">Відкриває одну адресу адона через проксі.</string>
+    <string name="proxy_check_works">Працює, %1$d ms</string>
+    <string name="proxy_check_unreachable">Не вдається зʼєднатися з проксі</string>
+    <string name="proxy_check_rejected">Імʼя користувача або пароль відхилено</string>
+    <string name="proxy_dialog_subtitle">Arc надсилає запити потоків, адонів і Debrid через цей сервер. VPN-сервіси публікують свої проксі-сервери на сайті, разом із портом, імʼям користувача та паролем лише для проксі.</string>
+    <string name="proxy_type">Тип</string>
+    <string name="proxy_address">Адреса</string>
+    <string name="proxy_port">Порт</string>
+    <string name="proxy_username">Імʼя користувача (необов\'язково)</string>
+    <string name="proxy_password_saved">Збережено. Залиште порожнім, щоб зберегти</string>
+    <string name="proxy_invalid_host">Введіть імʼя або IP-адресу проксі-сервера.</string>
+    <string name="proxy_invalid_port">Введіть порт від 1 до 65535.</string>
+    <string name="proxy_failed_unreachable">Arc не вдалося зʼєднатися з проксі. Перевірте адресу, порт і тип.</string>
+    <string name="proxy_failed_rejected">Проксі відхилив імʼя користувача або пароль.</string>
+    <string name="player_error_card_proxy_unreachable_title">Arc не вдалося зʼєднатися з вашим проксі</string>
+    <string name="player_error_card_proxy_unreachable">Потоки проходять через ваш проксі (%1$s), але він недоступний, тому нічого не було надіслано в обхід нього. Перевірте проксі або вимкніть Проксі для потоків у Налаштування, Додатково.</string>
+    <string name="player_error_card_proxy_rejected_title">Ваш проксі відхилив Arc</string>
+    <string name="player_error_card_proxy_rejected">Ваш проксі (%1$s) відхилив імʼя користувача або пароль. Перевірте їх у Налаштування, Додатково, Проксі для потоків.</string>
+    <string name="player_error_card_proxy_mpv_title">MPV не може використовувати проксі SOCKS5</string>
+    <string name="player_error_card_proxy_mpv">Проксі для потоків налаштовано на SOCKS5, який програвач MPV не підтримує, тому це джерело не відкрито. Відтворіть його через ExoPlayer або використайте HTTP-проксі.</string>
 </resources>

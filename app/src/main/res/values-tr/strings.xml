@@ -3604,6 +3604,7 @@
     <string name="update_optimized_install_message_reopens">Optimize edilmiş kurulum açıkken, Android güncellemeyi kurup optimize ederken uygulama kapanır ve bu bitene kadar açılamaz. Bu yaklaşık bir dakika sürebilir. Bu normaldir: işlem bitince uygulama kendiliğinden yeniden açılır.</string>
     <string name="update_use_system_installer">Android yükleyicisini optimizasyon olmadan kullan</string>
     <string name="web_debrid_preset_detailed">Ayrıntılı Ön Ayar</string>
+    <string name="settings_content_discovery_addons_subtitle">Eklentileri, katalog sırasını ve koleksiyonları yönetin</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="one">%d kaldı</item>
@@ -4762,4 +4763,32 @@
     <string name="layout_modern_poster_labels_sub">Ana Menü satırlarında posterlerin altında başlığı ve yılı göster.</string>
     <string name="settings_p2p_cache_memory_only">Yalnızca bellek</string>
     <string name="settings_p2p_cache_memory_only_description">Torrent verileri RAM\'de kalır ve depolamaya asla yazılmaz. Geri sarmak verileri yeniden indirir.</string>
+    <string name="proxy_password_optional">Şifre (isteğe bağlı)</string>
+    <string name="proxy_title">Yayın proxy\'si</string>
+    <string name="proxy_subtitle">Kaynakları, eklentileri ve Debrid\'i bir proxy sunucusu üzerinden gönderin; böylece sunucuları bu kutunun adresini görmez.</string>
+    <string name="proxy_server">Proxy sunucusu</string>
+    <string name="proxy_not_set">Ayarlanmadı</string>
+    <string name="proxy_note">Kaynaklar, eklentiler ve Debrid %1$s üzerinden geçer. Ev ağınız ve medya sunucularınız doğrudan kalır. Proxy\'ye ulaşılamazsa oynatma, proxy\'yi atlamak yerine bir mesajla durur.</string>
+    <string name="proxy_note_socks_mpv">MPV oynatıcı yalnızca HTTP proxy ile çalışır. SOCKS5 ile ExoPlayer kullanarak oynatın.</string>
+    <string name="proxy_check">Proxy\'yi denetle</string>
+    <string name="proxy_check_subtitle">Bir eklenti adresini proxy üzerinden açar.</string>
+    <string name="proxy_check_works">Çalışıyor, %1$d ms</string>
+    <string name="proxy_check_unreachable">Proxy\'ye ulaşılamıyor</string>
+    <string name="proxy_check_rejected">Kullanıcı adı veya şifre reddedildi</string>
+    <string name="proxy_dialog_subtitle">Arc, kaynak, eklenti ve Debrid isteklerini bu sunucu üzerinden gönderir. VPN hizmetleri proxy sunucularını web sitelerinde, bağlantı noktası ile yalnızca proxy için geçerli bir kullanıcı adı ve şifreyle birlikte listeler.</string>
+    <string name="proxy_type">Tür</string>
+    <string name="proxy_address">Adres</string>
+    <string name="proxy_port">Bağlantı noktası</string>
+    <string name="proxy_username">Kullanıcı adı (isteğe bağlı)</string>
+    <string name="proxy_password_saved">Kaydedildi. Korumak için boş bırakın</string>
+    <string name="proxy_invalid_host">Proxy sunucusunun adını veya IP adresini girin.</string>
+    <string name="proxy_invalid_port">1 ile 65535 arasında bir bağlantı noktası girin.</string>
+    <string name="proxy_failed_unreachable">Arc proxy\'ye ulaşamadı. Adresi, bağlantı noktasını ve türü kontrol edin.</string>
+    <string name="proxy_failed_rejected">Proxy kullanıcı adını veya şifreyi reddetti.</string>
+    <string name="player_error_card_proxy_unreachable_title">Arc proxy\'nize ulaşamadı</string>
+    <string name="player_error_card_proxy_unreachable">Kaynaklar proxy\'niz (%1$s) üzerinden geçiyor ve ona ulaşılamıyor, bu yüzden hiçbir şey onu atlayarak gönderilmedi. Proxy\'yi kontrol edin veya Ayarlar, Gelişmiş bölümünde Yayın proxy\'sini kapatın.</string>
+    <string name="player_error_card_proxy_rejected_title">Proxy\'niz Arc\'ı reddetti</string>
+    <string name="player_error_card_proxy_rejected">Proxy\'niz (%1$s) kullanıcı adını veya şifreyi reddetti. Bunları Ayarlar, Gelişmiş, Yayın proxy\'si bölümünde kontrol edin.</string>
+    <string name="player_error_card_proxy_mpv_title">MPV, SOCKS5 proxy kullanamaz</string>
+    <string name="player_error_card_proxy_mpv">Yayın proxy\'si SOCKS5 olarak ayarlı ve MPV oynatıcı bunu kullanamaz, bu yüzden bu kaynak açılmadı. ExoPlayer ile oynatın veya HTTP proxy kullanın.</string>
 </resources>

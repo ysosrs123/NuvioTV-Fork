@@ -3144,6 +3144,7 @@
     <string name="update_optimized_install_message_reopens">Когда включена оптимизированная установка, приложение закрывается, пока Android устанавливает и оптимизирует обновление, и его нельзя открыть до завершения. Это может занять около минуты. Это нормально: по завершении приложение откроется само.</string>
     <string name="update_use_system_installer">Использовать установщик Android без оптимизации</string>
     <string name="web_debrid_preset_detailed">Подробный пресет</string>
+    <string name="settings_content_discovery_addons_subtitle">Управление аддонами, порядком каталогов и коллекциями</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="one">Ещё %d</item>
@@ -4485,4 +4486,32 @@
     <string name="settings_p2p_cache_memory_only">Только память</string>
     <string name="settings_p2p_cache_memory_only_description">Данные торрента хранятся в RAM и никогда не записываются в хранилище. При перемотке назад они загружаются заново.</string>
     <string name="mdblist_signed_out_by_server">MDBList завершил этот вход %1$s. Подключитесь снова, чтобы возобновить синхронизацию.</string>
+    <string name="proxy_password_optional">Пароль (необязательно)</string>
+    <string name="proxy_title">Прокси для потоков</string>
+    <string name="proxy_subtitle">Направляйте потоки, аддоны и Debrid через прокси-сервер, чтобы их серверы не видели адрес этой приставки.</string>
+    <string name="proxy_server">Прокси-сервер</string>
+    <string name="proxy_not_set">Не задан</string>
+    <string name="proxy_note">Потоки, аддоны и Debrid идут через %1$s. Домашняя сеть и медиасерверы остаются на прямом соединении. Если прокси недоступен, воспроизведение останавливается с сообщением, а не идёт в обход.</string>
+    <string name="proxy_note_socks_mpv">Плеер MPV работает только с HTTP-прокси. При SOCKS5 воспроизводите через ExoPlayer.</string>
+    <string name="proxy_check">Проверить прокси</string>
+    <string name="proxy_check_subtitle">Открывает один адрес аддона через прокси.</string>
+    <string name="proxy_check_works">Работает, %1$d ms</string>
+    <string name="proxy_check_unreachable">Прокси недоступен</string>
+    <string name="proxy_check_rejected">Имя пользователя или пароль отклонены</string>
+    <string name="proxy_dialog_subtitle">Arc отправляет запросы потоков, аддонов и Debrid через этот сервер. VPN-сервисы указывают свои прокси-серверы на сайте вместе с портом, именем пользователя и паролем только для прокси.</string>
+    <string name="proxy_type">Тип</string>
+    <string name="proxy_address">Адрес</string>
+    <string name="proxy_port">Порт</string>
+    <string name="proxy_username">Имя пользователя (необязательно)</string>
+    <string name="proxy_password_saved">Сохранено. Оставьте пустым, чтобы не менять</string>
+    <string name="proxy_invalid_host">Введите имя или IP-адрес прокси-сервера.</string>
+    <string name="proxy_invalid_port">Введите порт от 1 до 65535.</string>
+    <string name="proxy_failed_unreachable">Arc не удалось подключиться к прокси. Проверьте адрес, порт и тип.</string>
+    <string name="proxy_failed_rejected">Прокси отклонил имя пользователя или пароль.</string>
+    <string name="player_error_card_proxy_unreachable_title">Arc не удалось подключиться к вашему прокси</string>
+    <string name="player_error_card_proxy_unreachable">Потоки идут через ваш прокси (%1$s), но он недоступен, поэтому в обход ничего не отправлялось. Проверьте прокси или отключите Прокси для потоков в разделе Настройки, Дополнительно.</string>
+    <string name="player_error_card_proxy_rejected_title">Ваш прокси отклонил Arc</string>
+    <string name="player_error_card_proxy_rejected">Ваш прокси (%1$s) отклонил имя пользователя или пароль. Проверьте их в разделе Настройки, Дополнительно, Прокси для потоков.</string>
+    <string name="player_error_card_proxy_mpv_title">MPV не поддерживает SOCKS5-прокси</string>
+    <string name="player_error_card_proxy_mpv">Прокси для потоков настроен на SOCKS5, который плеер MPV не поддерживает, поэтому этот источник не открыт. Воспроизведите через ExoPlayer или используйте HTTP-прокси.</string>
 </resources>

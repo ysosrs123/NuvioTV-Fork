@@ -3615,6 +3615,7 @@
     <string name="update_optimized_install_message_reopens">Kada je optimizovana instalacija uključena, aplikacija se zatvara dok Android instalira i optimizuje ažuriranje i ne može da se otvori dok se to ne završi. To može potrajati oko minut. To je normalno: aplikacija se sama ponovo otvara kada se završi.</string>
     <string name="update_use_system_installer">Koristi Android instalater bez optimizacije</string>
     <string name="web_debrid_preset_detailed">Detaljna prethodna postavka</string>
+    <string name="settings_content_discovery_addons_subtitle">Upravljanje dodacima, redosledom kataloga i kolekcijama</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="one">Još %d</item>
@@ -4785,4 +4786,32 @@
     <string name="subtitle_style_ass_size">Veličina stilizovanih titlova</string>
     <string name="subtitle_style_ass_size_sub">ASS/SSA titlovi, koji sami određuju font i boje</string>
     <string name="subtitle_ass_style_note">Ovi titlovi sami određuju font i boje. Može se menjati samo njihova veličina.</string>
+    <string name="proxy_password_optional">Lozinka (opciono)</string>
+    <string name="proxy_title">Proksi za strimove</string>
+    <string name="proxy_subtitle">Šaljite strimove, dodatke i Debrid preko proksi servera da njihovi serveri ne vide adresu ovog uređaja.</string>
+    <string name="proxy_server">Proksi server</string>
+    <string name="proxy_not_set">Nije podešeno</string>
+    <string name="proxy_note">Strimovi, dodaci i Debrid idu preko %1$s. Vaša kućna mreža i medijski serveri ostaju direktni. Ako proksi nije dostupan, reprodukcija se zaustavlja uz poruku umesto da ga zaobiđe.</string>
+    <string name="proxy_note_socks_mpv">MPV plejer radi samo sa HTTP proksijem. Uz SOCKS5 koristite ExoPlayer.</string>
+    <string name="proxy_check">Proveri proksi</string>
+    <string name="proxy_check_subtitle">Otvara jednu adresu dodatka preko proksija.</string>
+    <string name="proxy_check_works">Radi, %1$d ms</string>
+    <string name="proxy_check_unreachable">Proksi nije dostupan</string>
+    <string name="proxy_check_rejected">Korisničko ime ili lozinka odbijeni</string>
+    <string name="proxy_dialog_subtitle">Arc šalje zahteve za strimove, dodatke i Debrid preko ovog servera. VPN servisi navode svoje proksi servere na svom sajtu, uz port i korisničko ime i lozinku samo za proksi.</string>
+    <string name="proxy_type">Tip</string>
+    <string name="proxy_address">Adresa</string>
+    <string name="proxy_port">Port</string>
+    <string name="proxy_username">Korisničko ime (opciono)</string>
+    <string name="proxy_password_saved">Sačuvano. Ostavite prazno da je zadržite</string>
+    <string name="proxy_invalid_host">Unesite ime ili IP adresu proksi servera.</string>
+    <string name="proxy_invalid_port">Unesite port od 1 do 65535.</string>
+    <string name="proxy_failed_unreachable">Arc nije mogao da dođe do proksija. Proverite adresu, port i tip.</string>
+    <string name="proxy_failed_rejected">Proksi je odbio korisničko ime ili lozinku.</string>
+    <string name="player_error_card_proxy_unreachable_title">Arc nije mogao da dođe do vašeg proksija</string>
+    <string name="player_error_card_proxy_unreachable">Strimovi idu preko vašeg proksija (%1$s) i on nije dostupan, pa ništa nije poslato mimo njega. Proverite proksi ili isključite Proksi za strimove u Podešavanja, Napredno.</string>
+    <string name="player_error_card_proxy_rejected_title">Vaš proksi je odbio Arc</string>
+    <string name="player_error_card_proxy_rejected">Vaš proksi (%1$s) je odbio korisničko ime ili lozinku. Proverite ih u Podešavanja, Napredno, Proksi za strimove.</string>
+    <string name="player_error_card_proxy_mpv_title">MPV ne može da koristi SOCKS5 proksi</string>
+    <string name="player_error_card_proxy_mpv">Proksi za strimove je podešen na SOCKS5, koji MPV plejer ne može da koristi, pa ovaj izvor nije otvoren. Koristite ExoPlayer za reprodukciju ili HTTP proksi.</string>
 </resources>

@@ -783,8 +783,6 @@
     <string name="layout_catalog_type_sub">Typ-Suffix neben dem Katalognamen anzeigen (Film/Serie).</string>
     <string name="layout_hide_unreleased">Unveröffentlichte Inhalte ausblenden</string>
     <string name="layout_hide_unreleased_sub">Noch nicht veröffentlichte Filme und Serien ausblenden.</string>
-	<string name="layout_hide_calendar">Kalender ausblenden</string>
-	<string name="layout_hide_calendar_sub">Entferne den Kalender aus der Seitenleiste.</string>
     <string name="layout_section_detail">Detailseite</string>
     <string name="layout_section_detail_desc">Einstellungen für die Detail- und Episodenbildschirme.</string>
     <string name="layout_section_continue_watching">Continue Watching</string>
@@ -1403,14 +1401,10 @@
     <string name="library_filter_year">Jahr</string>
 
 	<!-- CalendarScreen -->
-    <string name="calendar_title">Kalender</string>
     <string name="calendar_today">Heute</string>
     <string name="calendar_tomorrow">Morgen</string>
     <string name="calendar_yesterday">Gestern</string>
     <string name="calendar_updating">Aktualisiere…</string>
-    <string name="calendar_empty_title">Keine ausstehenden Folgen</string>
-    <string name="calendar_empty_subtitle">New episodes of series in your library and the shows you are watching appear here</string>
-    <string name="calendar_view_month">Monat</string>
     <string name="calendar_view_agenda">Agenda</string>
     <string name="calendar_previous_month">Vorheriger Monat</string>
     <string name="calendar_next_month">Nächster Monat</string>
@@ -1659,7 +1653,6 @@
     <string name="nav_discover">Entdecken</string>
     <string name="nav_search">Suchen</string>
     <string name="nav_library">Bibliothek</string>
-	<string name="nav_calendar">Kalender</string>
     <string name="nav_addons">Addons</string>
     <string name="nav_movies">Filme</string>
     <string name="nav_series">Serien</string>
@@ -3688,4 +3681,32 @@
     <string name="settings_p2p_cache_memory_only">Nur Arbeitsspeicher</string>
     <string name="settings_p2p_cache_memory_only_description">Torrent-Daten bleiben im RAM und werden nie auf den Gerätespeicher geschrieben. Beim Zurückspulen werden sie erneut heruntergeladen.</string>
     <string name="mdblist_signed_out_by_server">MDBList hat diese Anmeldung am %1$s beendet. Verbinden Sie sich erneut, um die Synchronisierung fortzusetzen.</string>
+    <string name="proxy_password_optional">Passwort (optional)</string>
+    <string name="proxy_title">Stream-Proxy</string>
+    <string name="proxy_subtitle">Leitet Streams, Addons und Debrid über einen Proxyserver, damit deren Server die Adresse dieser Box nicht sehen.</string>
+    <string name="proxy_server">Proxyserver</string>
+    <string name="proxy_not_set">Nicht festgelegt</string>
+    <string name="proxy_note">Streams, Addons und Debrid laufen über %1$s. Ihr Heimnetzwerk und Ihre Medienserver bleiben direkt. Ist der Proxy nicht erreichbar, stoppt die Wiedergabe mit einer Meldung, statt ihn zu umgehen.</string>
+    <string name="proxy_note_socks_mpv">Der MPV-Player funktioniert nur mit einem HTTP-Proxy. Bei SOCKS5 spielen Sie mit ExoPlayer ab.</string>
+    <string name="proxy_check">Proxy prüfen</string>
+    <string name="proxy_check_subtitle">Öffnet eine Addon-Adresse über den Proxy.</string>
+    <string name="proxy_check_works">Funktioniert, %1$d ms</string>
+    <string name="proxy_check_unreachable">Proxy nicht erreichbar</string>
+    <string name="proxy_check_rejected">Benutzername oder Passwort abgelehnt</string>
+    <string name="proxy_dialog_subtitle">Arc sendet Anfragen für Streams, Addons und Debrid über diesen Server. VPN-Dienste listen ihre Proxyserver auf ihrer Website auf, mit Port sowie Benutzername und Passwort nur für den Proxy.</string>
+    <string name="proxy_type">Typ</string>
+    <string name="proxy_address">Adresse</string>
+    <string name="proxy_port">Port</string>
+    <string name="proxy_username">Benutzername (optional)</string>
+    <string name="proxy_password_saved">Gespeichert. Leer lassen, um es zu behalten</string>
+    <string name="proxy_invalid_host">Geben Sie den Namen oder die IP-Adresse des Proxyservers ein.</string>
+    <string name="proxy_invalid_port">Geben Sie einen Port von 1 bis 65535 ein.</string>
+    <string name="proxy_failed_unreachable">Arc konnte den Proxy nicht erreichen. Prüfen Sie Adresse, Port und Typ.</string>
+    <string name="proxy_failed_rejected">Der Proxy hat Benutzername oder Passwort abgelehnt.</string>
+    <string name="player_error_card_proxy_unreachable_title">Arc konnte Ihren Proxy nicht erreichen</string>
+    <string name="player_error_card_proxy_unreachable">Streams laufen über Ihren Proxy (%1$s), der nicht erreichbar ist, daher wurde nichts an ihm vorbei gesendet. Prüfen Sie den Proxy oder schalten Sie Stream-Proxy unter Optionen, Erweitert aus.</string>
+    <string name="player_error_card_proxy_rejected_title">Ihr Proxy hat Arc abgelehnt</string>
+    <string name="player_error_card_proxy_rejected">Ihr Proxy (%1$s) hat Benutzername oder Passwort abgelehnt. Prüfen Sie sie unter Optionen, Erweitert, Stream-Proxy.</string>
+    <string name="player_error_card_proxy_mpv_title">MPV kann keinen SOCKS5-Proxy verwenden</string>
+    <string name="player_error_card_proxy_mpv">Stream-Proxy ist auf SOCKS5 eingestellt, was der MPV-Player nicht verwenden kann, daher wurde diese Quelle nicht geöffnet. Spielen Sie sie mit ExoPlayer ab oder verwenden Sie einen HTTP-Proxy.</string>
 </resources>

@@ -3456,6 +3456,7 @@
     <string name="update_optimized_install_message_reopens">Când instalările optimizate sunt active, aplicația se închide cât timp Android instalează și optimizează actualizarea și nu poate fi deschisă până se termină. Poate dura aproximativ un minut. Este normal: aplicația se deschide din nou singură când se termină.</string>
     <string name="update_use_system_installer">Folosește programul de instalare Android fără optimizare</string>
     <string name="web_debrid_preset_detailed">Presetare detaliată</string>
+    <string name="settings_content_discovery_addons_subtitle">Gestionează addon-uri, ordinea cataloagelor și colecțiile</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="one">Mai rămâne %d</item>
@@ -4633,4 +4634,32 @@
     <string name="subtitle_style_ass_size">Dimensiunea subtitrărilor stilizate</string>
     <string name="subtitle_style_ass_size_sub">Subtitrări ASS/SSA, care își setează singure fontul și culorile</string>
     <string name="subtitle_ass_style_note">Această pistă își setează singură fontul și culorile. Doar dimensiunea poate fi schimbată.</string>
+    <string name="proxy_password_optional">Parolă (opțional)</string>
+    <string name="proxy_title">Proxy pentru stream-uri</string>
+    <string name="proxy_subtitle">Trimite stream-urile, add-onurile și Debrid printr-un server proxy, ca serverele lor să nu vadă adresa acestui aparat.</string>
+    <string name="proxy_server">Server proxy</string>
+    <string name="proxy_not_set">Neconfigurat</string>
+    <string name="proxy_note">Stream-urile, add-onurile și Debrid trec prin %1$s. Rețeaua de acasă și serverele media rămân directe. Dacă proxy-ul nu poate fi contactat, redarea se oprește cu un mesaj, în loc să-l ocolească.</string>
+    <string name="proxy_note_socks_mpv">Playerul MPV funcționează doar cu un proxy HTTP. Cu SOCKS5, redă cu ExoPlayer.</string>
+    <string name="proxy_check">Verifică proxy-ul</string>
+    <string name="proxy_check_subtitle">Deschide o adresă de add-on prin proxy.</string>
+    <string name="proxy_check_works">Funcționează, %1$d ms</string>
+    <string name="proxy_check_unreachable">Proxy-ul nu poate fi contactat</string>
+    <string name="proxy_check_rejected">Numele de utilizator sau parola au fost respinse</string>
+    <string name="proxy_dialog_subtitle">Arc trimite cererile pentru stream-uri, add-onuri și Debrid prin acest server. Serviciile VPN își listează serverele proxy pe site, cu portul și un nume de utilizator și o parolă doar pentru proxy.</string>
+    <string name="proxy_type">Tip</string>
+    <string name="proxy_address">Adresă</string>
+    <string name="proxy_port">Port</string>
+    <string name="proxy_username">Nume de utilizator (opțional)</string>
+    <string name="proxy_password_saved">Salvată. Lasă gol pentru a o păstra</string>
+    <string name="proxy_invalid_host">Introdu numele sau adresa IP a serverului proxy.</string>
+    <string name="proxy_invalid_port">Introdu un port de la 1 la 65535.</string>
+    <string name="proxy_failed_unreachable">Arc nu a putut contacta proxy-ul. Verifică adresa, portul și tipul.</string>
+    <string name="proxy_failed_rejected">Proxy-ul a respins numele de utilizator sau parola.</string>
+    <string name="player_error_card_proxy_unreachable_title">Arc nu a putut contacta proxy-ul tău</string>
+    <string name="player_error_card_proxy_unreachable">Stream-urile trec prin proxy-ul tău (%1$s), dar nu poate fi contactat, așa că nimic nu a fost trimis pe lângă el. Verifică proxy-ul sau dezactivează Proxy pentru stream-uri din Setări, Avansat.</string>
+    <string name="player_error_card_proxy_rejected_title">Proxy-ul tău a respins Arc</string>
+    <string name="player_error_card_proxy_rejected">Proxy-ul tău (%1$s) a respins numele de utilizator sau parola. Verifică-le în Setări, Avansat, Proxy pentru stream-uri.</string>
+    <string name="player_error_card_proxy_mpv_title">MPV nu poate folosi un proxy SOCKS5</string>
+    <string name="player_error_card_proxy_mpv">Proxy pentru stream-uri este setat pe SOCKS5, pe care playerul MPV nu îl poate folosi, așa că această sursă nu a fost deschisă. Redă-o cu ExoPlayer sau folosește un proxy HTTP.</string>
 </resources>

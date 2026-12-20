@@ -3623,6 +3623,7 @@
     <string name="update_optimized_install_message_reopens">Con las instalaciones optimizadas activadas, la app se cierra mientras Android instala y optimiza la actualización, y no se puede abrir hasta que termine. Puede tardar aproximadamente un minuto. Es normal: la app se abre sola cuando termina.</string>
     <string name="update_use_system_installer">Usar el instalador de Android sin optimización</string>
     <string name="web_debrid_preset_detailed">Ajuste detallado</string>
+    <string name="settings_content_discovery_addons_subtitle">Administrar add-ons, el orden de los catálogos y las colecciones</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="one">Queda %d</item>
@@ -4780,4 +4781,32 @@
     <string name="subtitle_style_ass_size">Tamaño de subtítulos con estilo</string>
     <string name="subtitle_style_ass_size_sub">Subtítulos ASS/SSA, que fijan su propia fuente y colores</string>
     <string name="subtitle_ass_style_note">Esta pista fija su propia fuente y colores. Solo se puede cambiar su tamaño.</string>
+    <string name="proxy_password_optional">Contraseña (opcional)</string>
+    <string name="proxy_title">Proxy de streaming</string>
+    <string name="proxy_subtitle">Envía streams, addons y Debrid a través de un servidor proxy para que sus servidores no vean la dirección de este equipo.</string>
+    <string name="proxy_server">Servidor proxy</string>
+    <string name="proxy_not_set">Sin configurar</string>
+    <string name="proxy_note">Los streams, addons y Debrid pasan por %1$s. Tu red doméstica y tus servidores multimedia siguen yendo directo. Si no se puede acceder al proxy, la reproducción se detiene con un mensaje en lugar de evitarlo.</string>
+    <string name="proxy_note_socks_mpv">El reproductor MPV solo funciona con un proxy HTTP. Con SOCKS5, reproduce con ExoPlayer.</string>
+    <string name="proxy_check">Probar proxy</string>
+    <string name="proxy_check_subtitle">Abre una dirección de addon a través del proxy.</string>
+    <string name="proxy_check_works">Funciona, %1$d ms</string>
+    <string name="proxy_check_unreachable">No se puede acceder al proxy</string>
+    <string name="proxy_check_rejected">Nombre de usuario o contraseña rechazados</string>
+    <string name="proxy_dialog_subtitle">Arc envía las solicitudes de streams, addons y Debrid a través de este servidor. Los servicios de VPN publican sus servidores proxy en su sitio web, con el puerto y un nombre de usuario y contraseña solo para el proxy.</string>
+    <string name="proxy_type">Tipo</string>
+    <string name="proxy_address">Dirección</string>
+    <string name="proxy_port">Puerto</string>
+    <string name="proxy_username">Nombre de usuario (opcional)</string>
+    <string name="proxy_password_saved">Guardada. Déjala vacía para conservarla</string>
+    <string name="proxy_invalid_host">Ingresa el nombre o la dirección IP del servidor proxy.</string>
+    <string name="proxy_invalid_port">Ingresa un puerto del 1 al 65535.</string>
+    <string name="proxy_failed_unreachable">Arc no pudo acceder al proxy. Revisa la dirección, el puerto y el tipo.</string>
+    <string name="proxy_failed_rejected">El proxy rechazó el nombre de usuario o la contraseña.</string>
+    <string name="player_error_card_proxy_unreachable_title">Arc no pudo acceder a tu proxy</string>
+    <string name="player_error_card_proxy_unreachable">Los streams pasan por tu proxy (%1$s) y no se puede acceder a él, por lo que no se envió nada sin pasar por él. Revisa el proxy o desactiva Proxy de streaming en Configuración, Avanzado.</string>
+    <string name="player_error_card_proxy_rejected_title">Tu proxy rechazó a Arc</string>
+    <string name="player_error_card_proxy_rejected">Tu proxy (%1$s) rechazó el nombre de usuario o la contraseña. Revísalos en Configuración, Avanzado, Proxy de streaming.</string>
+    <string name="player_error_card_proxy_mpv_title">MPV no puede usar un proxy SOCKS5</string>
+    <string name="player_error_card_proxy_mpv">Proxy de streaming está configurado en SOCKS5, que el reproductor MPV no puede usar, así que no se abrió esta fuente. Reprodúcela con ExoPlayer o usa un proxy HTTP.</string>
 </resources>

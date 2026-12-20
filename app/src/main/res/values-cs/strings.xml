@@ -2863,6 +2863,7 @@
     <string name="update_optimized_install_message_reopens">Když jsou zapnuté optimalizované instalace, aplikace se zavře, zatímco Android aktualizaci instaluje a optimalizuje, a do dokončení ji nelze otevřít. Může to trvat asi minutu. To je normální: po dokončení se aplikace otevře sama.</string>
     <string name="update_use_system_installer">Použít instalátor Androidu bez optimalizace</string>
     <string name="web_debrid_preset_detailed">Podrobná předvolba</string>
+    <string name="settings_content_discovery_addons_subtitle">Spravovat doplňky, pořadí katalogů a kolekce</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="one">Zbývá %d</item>
@@ -4241,4 +4242,32 @@
     <string name="settings_p2p_cache_memory_only">Jen paměť</string>
     <string name="settings_p2p_cache_memory_only_description">Data torrentu zůstávají v RAM a nikdy se nezapisují do úložiště. Při přetočení zpět se stahují znovu.</string>
     <string name="mdblist_signed_out_by_server">MDBList toto přihlášení ukončil %1$s. Připojte se znovu, abyste obnovili synchronizaci.</string>
+    <string name="proxy_password_optional">Heslo (volitelné)</string>
+    <string name="proxy_title">Proxy pro streamy</string>
+    <string name="proxy_subtitle">Posílejte streamy, doplňky a Debrid přes proxy server, aby jejich servery neviděly adresu tohoto zařízení.</string>
+    <string name="proxy_server">Proxy server</string>
+    <string name="proxy_not_set">Nenastaveno</string>
+    <string name="proxy_note">Streamy, doplňky a Debrid procházejí přes %1$s. Vaše domácí síť a mediální servery zůstávají přímé. Pokud proxy není dostupná, přehrávání se zastaví se zprávou, místo aby ji obešlo.</string>
+    <string name="proxy_note_socks_mpv">Přehrávač MPV funguje jen s proxy HTTP. U SOCKS5 přehrávejte přes ExoPlayer.</string>
+    <string name="proxy_check">Zkontrolovat proxy</string>
+    <string name="proxy_check_subtitle">Otevře přes proxy jednu adresu doplňku.</string>
+    <string name="proxy_check_works">Funguje, %1$d ms</string>
+    <string name="proxy_check_unreachable">Proxy není dostupná</string>
+    <string name="proxy_check_rejected">Uživatelské jméno nebo heslo bylo odmítnuto</string>
+    <string name="proxy_dialog_subtitle">Arc posílá požadavky na streamy, doplňky a Debrid přes tento server. Služby VPN uvádějí své proxy servery na webu, spolu s portem a uživatelským jménem a heslem určeným jen pro proxy.</string>
+    <string name="proxy_type">Typ</string>
+    <string name="proxy_address">Adresa</string>
+    <string name="proxy_port">Port</string>
+    <string name="proxy_username">Uživatelské jméno (volitelné)</string>
+    <string name="proxy_password_saved">Uloženo. Nechte prázdné, aby zůstalo</string>
+    <string name="proxy_invalid_host">Zadejte název nebo IP adresu proxy serveru.</string>
+    <string name="proxy_invalid_port">Zadejte port od 1 do 65535.</string>
+    <string name="proxy_failed_unreachable">Arc se nepodařilo připojit k proxy. Zkontrolujte adresu, port a typ.</string>
+    <string name="proxy_failed_rejected">Proxy odmítla uživatelské jméno nebo heslo.</string>
+    <string name="player_error_card_proxy_unreachable_title">Arc se nepodařilo připojit k vaší proxy</string>
+    <string name="player_error_card_proxy_unreachable">Streamy procházejí přes vaši proxy (%1$s), která není dostupná, a proto nebylo nic odesláno mimo ni. Zkontrolujte proxy, nebo vypněte Proxy pro streamy v Nastavení, Pokročilé.</string>
+    <string name="player_error_card_proxy_rejected_title">Vaše proxy odmítla Arc</string>
+    <string name="player_error_card_proxy_rejected">Vaše proxy (%1$s) odmítla uživatelské jméno nebo heslo. Zkontrolujte je v Nastavení, Pokročilé, Proxy pro streamy.</string>
+    <string name="player_error_card_proxy_mpv_title">MPV nemůže používat proxy SOCKS5</string>
+    <string name="player_error_card_proxy_mpv">Proxy pro streamy je nastavena na SOCKS5, které přehrávač MPV nepodporuje, proto se tento zdroj neotevřel. Přehrajte ho přes ExoPlayer, nebo použijte proxy HTTP.</string>
 </resources>

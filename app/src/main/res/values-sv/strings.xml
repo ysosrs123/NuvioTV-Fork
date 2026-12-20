@@ -3607,6 +3607,7 @@
         <item quantity="one">%d klipp</item>
         <item quantity="other">%d klipp</item>
     </plurals>
+    <string name="settings_content_discovery_addons_subtitle">Hantera tillägg, katalogordning och samlingar</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="one">%d kvar</item>
@@ -4765,4 +4766,32 @@
     <string name="subtitle_style_ass_size">Storlek på stiliserade undertexter</string>
     <string name="subtitle_style_ass_size_sub">ASS/SSA-undertexter, som har eget typsnitt och egna färger</string>
     <string name="subtitle_ass_style_note">Det här spåret har eget typsnitt och egna färger. Bara storleken kan ändras.</string>
+    <string name="proxy_password_optional">Lösenord (valfritt)</string>
+    <string name="proxy_title">Strömproxy</string>
+    <string name="proxy_subtitle">Skicka strömmar, tillägg och Debrid via en proxyserver, så att deras servrar inte ser den här boxens adress.</string>
+    <string name="proxy_server">Proxyserver</string>
+    <string name="proxy_not_set">Inte angiven</string>
+    <string name="proxy_note">Strömmar, tillägg och Debrid går via %1$s. Ditt hemmanätverk och dina mediaservrar förblir direkta. Om proxyn inte kan nås stoppas uppspelningen med ett meddelande i stället för att gå runt den.</string>
+    <string name="proxy_note_socks_mpv">MPV-spelaren fungerar bara med en HTTP-proxy. Med SOCKS5 spelar du med ExoPlayer.</string>
+    <string name="proxy_check">Kontrollera proxy</string>
+    <string name="proxy_check_subtitle">Öppnar en tilläggsadress via proxyn.</string>
+    <string name="proxy_check_works">Fungerar, %1$d ms</string>
+    <string name="proxy_check_unreachable">Kan inte nå proxyn</string>
+    <string name="proxy_check_rejected">Användarnamn eller lösenord nekades</string>
+    <string name="proxy_dialog_subtitle">Arc skickar förfrågningar för strömmar, tillägg och Debrid via den här servern. VPN-tjänster listar sina proxyservrar på sin webbplats, med port samt användarnamn och lösenord enbart för proxyn.</string>
+    <string name="proxy_type">Typ</string>
+    <string name="proxy_address">Adress</string>
+    <string name="proxy_port">Port</string>
+    <string name="proxy_username">Användarnamn (valfritt)</string>
+    <string name="proxy_password_saved">Sparat. Lämna tomt för att behålla det</string>
+    <string name="proxy_invalid_host">Ange proxyserverns namn eller IP-adress.</string>
+    <string name="proxy_invalid_port">Ange en port från 1 till 65535.</string>
+    <string name="proxy_failed_unreachable">Arc kunde inte nå proxyn. Kontrollera adress, port och typ.</string>
+    <string name="proxy_failed_rejected">Proxyn nekade användarnamnet eller lösenordet.</string>
+    <string name="player_error_card_proxy_unreachable_title">Arc kunde inte nå din proxy</string>
+    <string name="player_error_card_proxy_unreachable">Strömmar går via din proxy (%1$s) och den kan inte nås, så ingenting skickades förbi den. Kontrollera proxyn eller stäng av Strömproxy i Inställningar, Avancerat.</string>
+    <string name="player_error_card_proxy_rejected_title">Din proxy nekade Arc</string>
+    <string name="player_error_card_proxy_rejected">Din proxy (%1$s) nekade användarnamnet eller lösenordet. Kontrollera dem i Inställningar, Avancerat, Strömproxy.</string>
+    <string name="player_error_card_proxy_mpv_title">MPV kan inte använda en SOCKS5-proxy</string>
+    <string name="player_error_card_proxy_mpv">Strömproxy är inställd på SOCKS5, som MPV-spelaren inte kan använda, så den här källan öppnades inte. Spela den med ExoPlayer eller använd en HTTP-proxy.</string>
 </resources>

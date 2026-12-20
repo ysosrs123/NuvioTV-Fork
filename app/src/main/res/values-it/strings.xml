@@ -4293,6 +4293,7 @@
     <string name="debrid_format_server_results">Usa per i server multimediali</string>
     <string name="debrid_format_server_results_description">Mostra i risultati dei server multimediali con questi modelli invece dei dettagli abituali.</string>
     <string name="web_debrid_preset_detailed">Preset dettagliato</string>
+    <string name="settings_content_discovery_addons_subtitle">Gestisci add-on, ordine dei cataloghi e collezioni</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="one">Ne resta %d</item>
@@ -4772,4 +4773,32 @@
     <string name="subtitle_style_ass_size">Dimensione sottotitoli stilizzati</string>
     <string name="subtitle_style_ass_size_sub">Sottotitoli ASS/SSA, che usano font e colori propri</string>
     <string name="subtitle_ass_style_note">Questa traccia usa font e colori propri. Si può cambiare solo la dimensione.</string>
+    <string name="proxy_password_optional">Password (opzionale)</string>
+    <string name="proxy_title">Proxy per i flussi</string>
+    <string name="proxy_subtitle">Invia flussi, addon e Debrid tramite un server proxy, così i loro server non vedono l\'indirizzo di questo box.</string>
+    <string name="proxy_server">Server proxy</string>
+    <string name="proxy_not_set">Non impostato</string>
+    <string name="proxy_note">I flussi, gli addon e Debrid passano da %1$s. La rete domestica e i server multimediali restano diretti. Se il proxy non è raggiungibile, la riproduzione si ferma con un messaggio invece di aggirarlo.</string>
+    <string name="proxy_note_socks_mpv">Il lettore MPV funziona solo con un proxy HTTP. Con SOCKS5, riproduci con ExoPlayer.</string>
+    <string name="proxy_check">Verifica proxy</string>
+    <string name="proxy_check_subtitle">Apre un indirizzo di un addon tramite il proxy.</string>
+    <string name="proxy_check_works">Funziona, %1$d ms</string>
+    <string name="proxy_check_unreachable">Proxy non raggiungibile</string>
+    <string name="proxy_check_rejected">Nome utente o password rifiutati</string>
+    <string name="proxy_dialog_subtitle">Arc invia le richieste di flussi, addon e Debrid tramite questo server. I servizi VPN elencano i loro server proxy sul sito, con la porta e un nome utente e una password solo per il proxy.</string>
+    <string name="proxy_type">Tipo</string>
+    <string name="proxy_address">Indirizzo</string>
+    <string name="proxy_port">Porta</string>
+    <string name="proxy_username">Nome utente (opzionale)</string>
+    <string name="proxy_password_saved">Salvata. Lascia vuoto per mantenerla</string>
+    <string name="proxy_invalid_host">Inserisci il nome o l\'indirizzo IP del server proxy.</string>
+    <string name="proxy_invalid_port">Inserisci una porta da 1 a 65535.</string>
+    <string name="proxy_failed_unreachable">Arc non è riuscito a raggiungere il proxy. Controlla indirizzo, porta e tipo.</string>
+    <string name="proxy_failed_rejected">Il proxy ha rifiutato il nome utente o la password.</string>
+    <string name="player_error_card_proxy_unreachable_title">Arc non è riuscito a raggiungere il tuo proxy</string>
+    <string name="player_error_card_proxy_unreachable">I flussi passano dal tuo proxy (%1$s) e non è raggiungibile, quindi non è stato inviato nulla aggirandolo. Controlla il proxy oppure disattiva Proxy per i flussi in Impostazioni, Avanzate.</string>
+    <string name="player_error_card_proxy_rejected_title">Il tuo proxy ha rifiutato Arc</string>
+    <string name="player_error_card_proxy_rejected">Il tuo proxy (%1$s) ha rifiutato il nome utente o la password. Controllali in Impostazioni, Avanzate, Proxy per i flussi.</string>
+    <string name="player_error_card_proxy_mpv_title">MPV non può usare un proxy SOCKS5</string>
+    <string name="player_error_card_proxy_mpv">Proxy per i flussi è impostato su SOCKS5, che il lettore MPV non può usare, quindi questa sorgente non è stata aperta. Riproducila con ExoPlayer oppure usa un proxy HTTP.</string>
 </resources>

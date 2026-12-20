@@ -3587,6 +3587,7 @@
     <string name="update_optimized_install_message_reopens">Kada je optimizirana instalacija uključena, aplikacija se zatvara dok Android instalira i optimizira ažuriranje i ne može se otvoriti dok se to ne završi. To može potrajati oko minutu. To je normalno: aplikacija se sama ponovo otvara kada se završi.</string>
     <string name="update_use_system_installer">Koristi Androidov instalacijski program bez optimizacije</string>
     <string name="web_debrid_preset_detailed">Detaljna unaprijed postavljena opcija</string>
+    <string name="settings_content_discovery_addons_subtitle">Upravljaj dodacima, redoslijedom kataloga i kolekcijama</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="one">Još %d</item>
@@ -4749,4 +4750,32 @@
     <string name="subtitle_style_ass_size">Veličina stiliziranih titlova</string>
     <string name="subtitle_style_ass_size_sub">ASS/SSA titlovi, koji sami određuju font i boje</string>
     <string name="subtitle_ass_style_note">Ovi titlovi sami određuju font i boje. Može se mijenjati samo njihova veličina.</string>
+    <string name="proxy_password_optional">Lozinka (neobavezno)</string>
+    <string name="proxy_title">Proxy za streamove</string>
+    <string name="proxy_subtitle">Šalje streamove, dodatke i Debrid kroz proxy poslužitelj, tako da njihovi poslužitelji ne vide adresu ovog uređaja.</string>
+    <string name="proxy_server">Proxy poslužitelj</string>
+    <string name="proxy_not_set">Nije postavljeno</string>
+    <string name="proxy_note">Streamovi, dodaci i Debrid idu kroz %1$s. Vaša kućna mreža i medijski poslužitelji ostaju izravni. Ako proxy nije dostupan, reprodukcija se zaustavlja uz poruku umjesto da ga zaobiđe.</string>
+    <string name="proxy_note_socks_mpv">MPV player radi samo s HTTP proxyjem. Sa SOCKS5 reproducirajte pomoću ExoPlayera.</string>
+    <string name="proxy_check">Provjeri proxy</string>
+    <string name="proxy_check_subtitle">Otvara jednu adresu dodatka kroz proxy.</string>
+    <string name="proxy_check_works">Radi, %1$d ms</string>
+    <string name="proxy_check_unreachable">Proxy nije dostupan</string>
+    <string name="proxy_check_rejected">Korisničko ime ili lozinka odbijeni</string>
+    <string name="proxy_dialog_subtitle">Arc šalje zahtjeve za streamove, dodatke i Debrid kroz ovaj poslužitelj. VPN usluge navode svoje proxy poslužitelje na web-stranici, s portom te korisničkim imenom i lozinkom samo za proxy.</string>
+    <string name="proxy_type">Vrsta</string>
+    <string name="proxy_address">Adresa</string>
+    <string name="proxy_port">Port</string>
+    <string name="proxy_username">Korisničko ime (neobavezno)</string>
+    <string name="proxy_password_saved">Spremljeno. Ostavite prazno da ostane</string>
+    <string name="proxy_invalid_host">Unesite naziv ili IP adresu proxy poslužitelja.</string>
+    <string name="proxy_invalid_port">Unesite port od 1 do 65535.</string>
+    <string name="proxy_failed_unreachable">Arc nije mogao doći do proxyja. Provjerite adresu, port i vrstu.</string>
+    <string name="proxy_failed_rejected">Proxy je odbio korisničko ime ili lozinku.</string>
+    <string name="player_error_card_proxy_unreachable_title">Arc nije mogao doći do vašeg proxyja</string>
+    <string name="player_error_card_proxy_unreachable">Streamovi idu kroz vaš proxy (%1$s) koji nije dostupan, pa ništa nije poslano zaobilazno. Provjerite proxy ili isključite Proxy za streamove u Postavke, Napredno.</string>
+    <string name="player_error_card_proxy_rejected_title">Vaš proxy je odbio Arc</string>
+    <string name="player_error_card_proxy_rejected">Vaš proxy (%1$s) odbio je korisničko ime ili lozinku. Provjerite ih u Postavke, Napredno, Proxy za streamove.</string>
+    <string name="player_error_card_proxy_mpv_title">MPV ne može koristiti SOCKS5 proxy</string>
+    <string name="player_error_card_proxy_mpv">Proxy za streamove postavljen je na SOCKS5, što MPV player ne može koristiti, pa ovaj izvor nije otvoren. Reproducirajte ga pomoću ExoPlayera ili koristite HTTP proxy.</string>
 </resources>

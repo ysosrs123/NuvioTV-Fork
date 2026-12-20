@@ -1099,8 +1099,6 @@
     <string name="layout_section_custom_poster_desc">Gebruik illustraties van een externe posterservice.</string>
     <string name="layout_collapse_sidebar">Zijbalk inklappen</string>
     <string name="layout_collapse_sidebar_sub">Verberg de zijbalk standaard; toon bij focus.</string>
-    <string name="layout_hide_calendar">Kalender verbergen</string>
-    <string name="layout_hide_calendar_sub">Verwijder Kalender uit de zijbalk.</string>
     <string name="layout_hide_floating_pill">Zwevende pil verbergen</string>
     <string name="layout_hide_floating_pill_sub">Verberg de zwevende navigatie-indicator op het startscherm.</string>
     <string name="layout_modern_sidebar">Moderne zijbalk</string>
@@ -1170,8 +1168,6 @@
     <string name="layout_next_up_furthest_episode_sub">Toon de volgende aflevering op basis van de verst bekeken aflevering. Schakel dit uit bij herkijken om in plaats daarvan de meest recent bekeken aflevering te gebruiken.</string>
     <string name="layout_show_unaired_next_up">Nog niet uitgezonden afleveringen tonen</string>
     <string name="layout_show_unaired_next_up_sub">Neem komende afleveringen op in Verder kijken voordat ze worden uitgezonden.</string>
-    <string name="layout_show_premieres_in_cw">Premières in Verder kijken tonen</string>
-    <string name="layout_show_premieres_in_cw_sub">Toon de eerste aflevering van nieuwe series uit je bibliotheek in Verder kijken.</string>
     <string name="layout_cw_card_style_card">Kaart</string>
     <string name="layout_cw_card_style_wide">Breed</string>
     <string name="layout_cw_card_style_poster">Poster</string>
@@ -1291,8 +1287,8 @@
     <string name="layout_custom_poster_screen_tv_recommendations">Tv-aanbevelingen</string>
     <string name="layout_always_show_landscape_clearlogo">Altijd achtergrond met logo voor liggende posters</string>
     <string name="layout_always_show_landscape_clearlogo_sub">Negeer de liggende poster van de add-on en gebruik in plaats daarvan de achtergrond met een clearlogo-overlay.</string>
-    <string name="layout_show_library_badge">Badge \"In bibliotheek\" tonen</string>
-    <string name="layout_show_library_badge_sub">Markeer posters van titels in je bibliotheek met een bladwijzerbadge.</string>
+    <string name="layout_show_library_badge">Badge “In bibliotheek” tonen</string>
+    <string name="layout_show_library_badge_sub">Markeer de posters van titels in de bibliotheek met een bladwijzerbadge.</string>
     <string name="layout_hero_description_auto_scroll">Beschrijvingen automatisch scrollen</string>
     <string name="layout_hero_description_auto_scroll_sub">Scrol lange beschrijvingen op het startscherm langzaam door in plaats van ze af te kappen.</string>
     <string name="web_custom_poster_title">Aangepaste posterbron</string>
@@ -1512,8 +1508,7 @@
     <string name="debrid_formatter_configure">Web-editor openen</string>
     <string name="debrid_formatter_reset_title">Opmaak herstellen</string>
     <string name="debrid_formatter_reset_subtitle">Herstel de standaardopmaak van bronnen.</string>
-    <string name="debrid_format_server_results">Gebruiken voor mediaservers</string>
-    <string name="debrid_format_server_results_description">Toon resultaten van mediaservers met deze sjablonen in plaats van de gebruikelijke details.</string>
+    <string name="debrid_format_server_results_description">Toon resultaten van mediaservers met deze sjablonen in plaats van hun gebruikelijke details.</string>
     <string name="debrid_formatter_qr_instruction">Scan deze QR-code met je telefoon om de instellingen van Debrid-bronnen te configureren.</string>
     <string name="settings_stream_badges_section">Fusion-stijl</string>
     <string name="settings_stream_size_badges_title">Groottelabels</string>
@@ -2188,14 +2183,10 @@
 
     <string name="library_syncing">Trakt-bibliotheek synchroniseren\u2026</string>
     <string name="library_title">Bibliotheek</string>
-    <string name="calendar_title">Kalender</string>
     <string name="calendar_today">Vandaag</string>
     <string name="calendar_tomorrow">Morgen</string>
     <string name="calendar_yesterday">Gisteren</string>
     <string name="calendar_updating">Bijwerken…</string>
-    <string name="calendar_empty_title">Geen komende afleveringen</string>
-    <string name="calendar_empty_subtitle">Nieuwe afleveringen van series in je bibliotheek en de series die je kijkt, verschijnen hier</string>
-    <string name="calendar_view_month">Maand</string>
     <string name="calendar_view_agenda">Agenda</string>
     <string name="calendar_previous_month">Vorige maand</string>
     <string name="calendar_next_month">Volgende maand</string>
@@ -2588,7 +2579,6 @@
     <string name="nav_discover">Ontdekken</string>
     <string name="nav_search">Zoeken</string>
     <string name="nav_library">Bibliotheek</string>
-    <string name="nav_calendar">Kalender</string>
     <string name="nav_addons">Add-ons</string>
     <string name="nav_movies">Films</string>
     <string name="nav_series">Series</string>
@@ -3390,7 +3380,7 @@
     <string name="web_debrid_min_size_gb">Min. grootte in GB</string>
     <string name="web_debrid_max_size_gb">Max. grootte in GB</string>
     <string name="web_debrid_restore_default">Standaard herstellen</string>
-    <string name="web_debrid_preset_detailed">Uitgebreide voorinstelling</string>
+    <string name="web_debrid_preset_detailed">Gedetailleerde voorinstelling</string>
     <string name="web_debrid_save_settings">Instellingen opslaan</string>
     <string name="web_debrid_status_load_error">Kon de Debrid-instellingen niet laden</string>
 
@@ -3628,8 +3618,7 @@
     </plurals>
 
     <string name="debrid_format_server_results">Gebruiken voor mediaservers</string>
-    <string name="debrid_format_server_results_description">Toon resultaten van mediaservers met deze sjablonen in plaats van hun gebruikelijke details.</string>
-    <string name="web_debrid_preset_detailed">Gedetailleerde voorinstelling</string>
+    <string name="settings_content_discovery_addons_subtitle">Beheer add-ons, catalogusvolgorde en collecties</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="one">Nog %d</item>
@@ -3794,8 +3783,6 @@
     <string name="layout_preset_extra_large">Extra groot</string>
     <string name="layout_addon_landscape_backdrop_logo">Achtergrond met logo in liggende add-on-rijen</string>
     <string name="layout_addon_landscape_backdrop_logo_sub">Rijen die een add-on al liggend toont, gebruiken de eigen afbeeldingen van de add-on. Indien aan, wordt daar ook de achtergrond met het titellogo gebruikt.</string>
-    <string name="layout_show_library_badge">Badge “In bibliotheek” tonen</string>
-    <string name="layout_show_library_badge_sub">Markeer de posters van titels in de bibliotheek met een bladwijzerbadge.</string>
     <string name="floppy_client_name">%1$s op %2$s</string>
     <string name="floppy_tracking_description">Stuur wat je kijkt naar je eigen Floppy-server</string>
     <string name="floppy_connected_to">Verbonden met %1$s</string>
@@ -4793,4 +4780,32 @@
     <string name="subtitle_style_ass_size">Grootte opgemaakte ondertitels</string>
     <string name="subtitle_style_ass_size_sub">ASS/SSA-ondertitels, die hun eigen lettertype en kleuren bepalen</string>
     <string name="subtitle_ass_style_note">Dit spoor bepaalt zijn eigen lettertype en kleuren. Alleen de grootte kan worden gewijzigd.</string>
+    <string name="proxy_password_optional">Wachtwoord (optioneel)</string>
+    <string name="proxy_title">Streamproxy</string>
+    <string name="proxy_subtitle">Stuur streams, add-ons en Debrid via een proxyserver, zodat hun servers het adres van deze box niet zien.</string>
+    <string name="proxy_server">Proxyserver</string>
+    <string name="proxy_not_set">Niet ingesteld</string>
+    <string name="proxy_note">Streams, add-ons en Debrid lopen via %1$s. Je thuisnetwerk en mediaservers blijven direct verbonden. Als de proxy niet bereikbaar is, stopt het afspelen met een melding in plaats van er omheen te gaan.</string>
+    <string name="proxy_note_socks_mpv">De MPV-speler werkt alleen met een HTTP-proxy. Speel bij SOCKS5 af met ExoPlayer.</string>
+    <string name="proxy_check">Proxy controleren</string>
+    <string name="proxy_check_subtitle">Opent één add-onadres via de proxy.</string>
+    <string name="proxy_check_works">Werkt, %1$d ms</string>
+    <string name="proxy_check_unreachable">Proxy niet bereikbaar</string>
+    <string name="proxy_check_rejected">Gebruikersnaam of wachtwoord geweigerd</string>
+    <string name="proxy_dialog_subtitle">Arc stuurt aanvragen van streams, add-ons en Debrid via deze server. VPN-diensten tonen hun proxyservers op hun website, met de poort en een gebruikersnaam en wachtwoord alleen voor de proxy.</string>
+    <string name="proxy_type">Type</string>
+    <string name="proxy_address">Adres</string>
+    <string name="proxy_port">Poort</string>
+    <string name="proxy_username">Gebruikersnaam (optioneel)</string>
+    <string name="proxy_password_saved">Opgeslagen. Laat leeg om het te behouden</string>
+    <string name="proxy_invalid_host">Voer de naam of het IP-adres van de proxyserver in.</string>
+    <string name="proxy_invalid_port">Voer een poort van 1 tot 65535 in.</string>
+    <string name="proxy_failed_unreachable">Arc kon de proxy niet bereiken. Controleer het adres, de poort en het type.</string>
+    <string name="proxy_failed_rejected">De proxy heeft de gebruikersnaam of het wachtwoord geweigerd.</string>
+    <string name="player_error_card_proxy_unreachable_title">Arc kon je proxy niet bereiken</string>
+    <string name="player_error_card_proxy_unreachable">Streams lopen via je proxy (%1$s), maar die is niet bereikbaar, dus er is niets omheen gestuurd. Controleer de proxy, of zet Streamproxy uit via Instellingen, Geavanceerd.</string>
+    <string name="player_error_card_proxy_rejected_title">Je proxy heeft Arc geweigerd</string>
+    <string name="player_error_card_proxy_rejected">Je proxy (%1$s) heeft de gebruikersnaam of het wachtwoord geweigerd. Controleer ze via Instellingen, Geavanceerd, Streamproxy.</string>
+    <string name="player_error_card_proxy_mpv_title">MPV kan geen SOCKS5-proxy gebruiken</string>
+    <string name="player_error_card_proxy_mpv">Streamproxy staat op SOCKS5, dat de MPV-speler niet kan gebruiken, dus deze bron is niet geopend. Speel af met ExoPlayer, of gebruik een HTTP-proxy.</string>
 </resources>

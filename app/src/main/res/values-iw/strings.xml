@@ -3629,6 +3629,7 @@
     <string name="update_optimized_install_message_reopens">כשהתקנה מותאמת מופעלת, האפליקציה נסגרת בזמן ש-Android מתקין ומבצע אופטימיזציה לעדכון, ולא ניתן לפתוח אותה עד שהתהליך מסתיים. זה יכול לקחת כדקה. זה תקין: האפליקציה נפתחת מחדש מעצמה בסיום.</string>
     <string name="update_use_system_installer">שימוש במתקין של Android ללא אופטימיזציה</string>
     <string name="web_debrid_preset_detailed">הגדרה מוכנה מפורטת</string>
+    <string name="settings_content_discovery_addons_subtitle">ניהול תוספים, סדר קטלוג ואוספים</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="one">נותר %d</item>
@@ -4796,4 +4797,32 @@
     <string name="subtitle_style_ass_size">גודל כתוביות מעוצבות</string>
     <string name="subtitle_style_ass_size_sub">כתוביות ASS/SSA, שקובעות גופן וצבעים משלהן</string>
     <string name="subtitle_ass_style_note">הרצועה הזו קובעת גופן וצבעים משלה. אפשר לשנות רק את הגודל.</string>
+    <string name="proxy_password_optional">סיסמה (אופציונלי)</string>
+    <string name="proxy_title">פרוקסי למקורות</string>
+    <string name="proxy_subtitle">שולח מקורות, תוספים ו-Debrid דרך שרת פרוקסי, כדי שהשרתים שלהם לא יראו את כתובת הקופסה הזו.</string>
+    <string name="proxy_server">שרת פרוקסי</string>
+    <string name="proxy_not_set">לא הוגדר</string>
+    <string name="proxy_note">מקורות, תוספים ו-Debrid עוברים דרך %1$s. הרשת הביתית ושרתי המדיה שלך נשארים ישירים. אם אי אפשר להגיע לפרוקסי, ההפעלה נעצרת עם הודעה במקום לעקוף אותו.</string>
+    <string name="proxy_note_socks_mpv">נגן MPV עובד רק עם פרוקסי HTTP. עם SOCKS5, נגן באמצעות ExoPlayer.</string>
+    <string name="proxy_check">בדיקת פרוקסי</string>
+    <string name="proxy_check_subtitle">פותח כתובת אחת של תוסף דרך הפרוקסי.</string>
+    <string name="proxy_check_works">עובד, %1$d ms</string>
+    <string name="proxy_check_unreachable">אי אפשר להגיע לפרוקסי</string>
+    <string name="proxy_check_rejected">שם המשתמש או הסיסמה נדחו</string>
+    <string name="proxy_dialog_subtitle">Arc שולח בקשות של מקורות, תוספים ו-Debrid דרך השרת הזה. שירותי VPN מפרסמים את שרתי הפרוקסי שלהם באתר, עם הפורט ושם משתמש וסיסמה לפרוקסי בלבד.</string>
+    <string name="proxy_type">סוג</string>
+    <string name="proxy_address">כתובת</string>
+    <string name="proxy_port">פורט</string>
+    <string name="proxy_username">שם משתמש (אופציונלי)</string>
+    <string name="proxy_password_saved">נשמר. השאר ריק כדי לשמור אותה</string>
+    <string name="proxy_invalid_host">הזן את השם או כתובת ה-IP של שרת הפרוקסי.</string>
+    <string name="proxy_invalid_port">הזן פורט בין 1 ל-65535.</string>
+    <string name="proxy_failed_unreachable">Arc לא הצליח להגיע לפרוקסי. בדוק את הכתובת, הפורט והסוג.</string>
+    <string name="proxy_failed_rejected">הפרוקסי דחה את שם המשתמש או הסיסמה.</string>
+    <string name="player_error_card_proxy_unreachable_title">Arc לא הצליח להגיע לפרוקסי שלך</string>
+    <string name="player_error_card_proxy_unreachable">המקורות עוברים דרך הפרוקסי שלך (%1$s) ואי אפשר להגיע אליו, ולכן שום דבר לא נשלח בעקיפתו. בדוק את הפרוקסי, או כבה את פרוקסי למקורות בהגדרות, מתקדם.</string>
+    <string name="player_error_card_proxy_rejected_title">הפרוקסי שלך דחה את Arc</string>
+    <string name="player_error_card_proxy_rejected">הפרוקסי שלך (%1$s) דחה את שם המשתמש או הסיסמה. בדוק אותם בהגדרות, מתקדם, פרוקסי למקורות.</string>
+    <string name="player_error_card_proxy_mpv_title">MPV לא יכול להשתמש בפרוקסי SOCKS5</string>
+    <string name="player_error_card_proxy_mpv">פרוקסי למקורות מוגדר ל-SOCKS5, שנגן MPV לא יכול להשתמש בו, ולכן המקור הזה לא נפתח. נגן אותו באמצעות ExoPlayer, או השתמש בפרוקסי HTTP.</string>
 </resources>

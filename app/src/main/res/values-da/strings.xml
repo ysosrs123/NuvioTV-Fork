@@ -2729,6 +2729,7 @@
     <string name="update_optimized_install_message_reopens">Når optimerede installationer er slået til, lukker appen, mens Android installerer og optimerer opdateringen, og den kan ikke åbnes, før det er færdigt. Det kan tage omkring et minut. Det er normalt: appen åbner igen af sig selv, når det er færdigt.</string>
     <string name="update_use_system_installer">Brug Androids installationsprogram uden optimering</string>
     <string name="web_debrid_preset_detailed">Detaljeret forudindstilling</string>
+    <string name="settings_content_discovery_addons_subtitle">Administrer add-ons, katalogrækkefølge og samlinger</string>
     <!-- Nuvio-test additions -->
     <plurals name="cw_episodes_left">
         <item quantity="one">%d tilbage</item>
@@ -4090,4 +4091,32 @@
     <string name="settings_p2p_cache_memory_only">Kun hukommelse</string>
     <string name="settings_p2p_cache_memory_only_description">Torrentdata bliver i RAM og skrives aldrig til lageret. Spoler du tilbage, downloades de igen.</string>
     <string name="mdblist_signed_out_by_server">MDBList afsluttede dette login den %1$s. Forbind igen for at genoptage synkroniseringen.</string>
+    <string name="proxy_password_optional">Adgangskode (valgfri)</string>
+    <string name="proxy_title">Stream-proxy</string>
+    <string name="proxy_subtitle">Send streams, addons og Debrid gennem en proxyserver, så deres servere ikke ser denne boksens adresse.</string>
+    <string name="proxy_server">Proxyserver</string>
+    <string name="proxy_not_set">Ikke angivet</string>
+    <string name="proxy_note">Streams, addons og Debrid går gennem %1$s. Dit hjemmenetværk og dine medieservere forbliver direkte. Hvis proxyen ikke kan nås, stopper afspilningen med en besked i stedet for at gå uden om den.</string>
+    <string name="proxy_note_socks_mpv">MPV-afspilleren virker kun med en HTTP-proxy. Med SOCKS5 skal du afspille med ExoPlayer.</string>
+    <string name="proxy_check">Tjek proxy</string>
+    <string name="proxy_check_subtitle">Åbner én addon-adresse gennem proxyen.</string>
+    <string name="proxy_check_works">Virker, %1$d ms</string>
+    <string name="proxy_check_unreachable">Proxyen kan ikke nås</string>
+    <string name="proxy_check_rejected">Brugernavn eller adgangskode afvist</string>
+    <string name="proxy_dialog_subtitle">Arc sender anmodninger om streams, addons og Debrid gennem denne server. VPN-tjenester oplister deres proxyservere på deres hjemmeside, med port samt et brugernavn og en adgangskode kun til proxyen.</string>
+    <string name="proxy_type">Type</string>
+    <string name="proxy_address">Adresse</string>
+    <string name="proxy_port">Port</string>
+    <string name="proxy_username">Brugernavn (valgfrit)</string>
+    <string name="proxy_password_saved">Gemt. Lad feltet stå tomt for at beholde den</string>
+    <string name="proxy_invalid_host">Indtast proxyserverens navn eller IP-adresse.</string>
+    <string name="proxy_invalid_port">Indtast en port fra 1 til 65535.</string>
+    <string name="proxy_failed_unreachable">Arc kunne ikke nå proxyen. Tjek adresse, port og type.</string>
+    <string name="proxy_failed_rejected">Proxyen afviste brugernavnet eller adgangskoden.</string>
+    <string name="player_error_card_proxy_unreachable_title">Arc kunne ikke nå din proxy</string>
+    <string name="player_error_card_proxy_unreachable">Streams går gennem din proxy (%1$s), og den kan ikke nås, så intet blev sendt uden om den. Tjek proxyen, eller slå Stream-proxy fra i Indstillinger, Avanceret.</string>
+    <string name="player_error_card_proxy_rejected_title">Din proxy afviste Arc</string>
+    <string name="player_error_card_proxy_rejected">Din proxy (%1$s) afviste brugernavnet eller adgangskoden. Tjek dem i Indstillinger, Avanceret, Stream-proxy.</string>
+    <string name="player_error_card_proxy_mpv_title">MPV kan ikke bruge en SOCKS5-proxy</string>
+    <string name="player_error_card_proxy_mpv">Stream-proxy er sat til SOCKS5, som MPV-afspilleren ikke kan bruge, så denne kilde blev ikke åbnet. Afspil den med ExoPlayer, eller brug en HTTP-proxy.</string>
 </resources>

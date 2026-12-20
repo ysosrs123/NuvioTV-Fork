@@ -2256,4 +2256,32 @@
 
     <string name="layout_show_library_badge">“நூலகத்தில்” பேட்ஜைக் காட்டு</string>
     <string name="layout_show_library_badge_sub">நூலகத்தில் உள்ள தலைப்புகளின் போஸ்டர்களில் புக்மார்க் பேட்ஜ் காட்டப்படும்.</string>
+    <string name="proxy_password_optional">கடவுச்சொல் (விருப்பம்)</string>
+    <string name="proxy_title">ஸ்ட்ரீம் ப்ராக்ஸி</string>
+    <string name="proxy_subtitle">ஸ்ட்ரீம்கள், அட்ஆன்கள் மற்றும் Debrid ஐ ப்ராக்ஸி சர்வர் வழியாக அனுப்புங்கள்; அவற்றின் சர்வர்கள் இந்தப் பெட்டியின் முகவரியைப் பார்க்காது.</string>
+    <string name="proxy_server">ப்ராக்ஸி சர்வர்</string>
+    <string name="proxy_not_set">அமைக்கப்படவில்லை</string>
+    <string name="proxy_note">ஸ்ட்ரீம்கள், அட்ஆன்கள் மற்றும் Debrid %1$s வழியாகச் செல்கின்றன. உங்கள் வீட்டு நெட்வொர்க்கும் மீடியா சர்வர்களும் நேரடியாகவே இருக்கும். ப்ராக்ஸியை அடைய முடியாவிட்டால், அதைத் தவிர்த்துச் செல்லாமல் செய்தியுடன் பிளேபேக் நிற்கும்.</string>
+    <string name="proxy_note_socks_mpv">MPV பிளேயர் HTTP ப்ராக்ஸியுடன் மட்டுமே வேலை செய்யும். SOCKS5 உடன் ExoPlayer மூலம் இயக்குங்கள்.</string>
+    <string name="proxy_check">ப்ராக்ஸியைச் சோதி</string>
+    <string name="proxy_check_subtitle">ப்ராக்ஸி வழியாக ஒரு அட்ஆன் முகவரியைத் திறக்கும்.</string>
+    <string name="proxy_check_works">வேலை செய்கிறது, %1$d ms</string>
+    <string name="proxy_check_unreachable">ப்ராக்ஸியை அடைய முடியவில்லை</string>
+    <string name="proxy_check_rejected">பயனர்பெயர் அல்லது கடவுச்சொல் நிராகரிக்கப்பட்டது</string>
+    <string name="proxy_dialog_subtitle">Arc ஸ்ட்ரீம், அட்ஆன் மற்றும் Debrid கோரிக்கைகளை இந்த சர்வர் வழியாக அனுப்புகிறது. VPN சேவைகள் தங்கள் ப்ராக்ஸி சர்வர்களை இணையதளத்தில் பட்டியலிடுகின்றன; போர்ட்டும், ப்ராக்ஸிக்கு மட்டுமான பயனர்பெயர் மற்றும் கடவுச்சொல்லும் அதில் இருக்கும்.</string>
+    <string name="proxy_type">வகை</string>
+    <string name="proxy_address">முகவரி</string>
+    <string name="proxy_port">போர்ட்</string>
+    <string name="proxy_username">பயனர்பெயர் (விருப்பம்)</string>
+    <string name="proxy_password_saved">சேமிக்கப்பட்டது. வைத்திருக்க காலியாக விடுங்கள்</string>
+    <string name="proxy_invalid_host">ப்ராக்ஸி சர்வரின் பெயர் அல்லது IP முகவரியை உள்ளிடுங்கள்.</string>
+    <string name="proxy_invalid_port">1 முதல் 65535 வரை ஒரு போர்ட்டை உள்ளிடுங்கள்.</string>
+    <string name="proxy_failed_unreachable">Arc ப்ராக்ஸியை அடைய முடியவில்லை. முகவரி, போர்ட், வகையைச் சரிபார்க்கவும்.</string>
+    <string name="proxy_failed_rejected">ப்ராக்ஸி பயனர்பெயர் அல்லது கடவுச்சொல்லை நிராகரித்தது.</string>
+    <string name="player_error_card_proxy_unreachable_title">Arc உங்கள் ப்ராக்ஸியை அடைய முடியவில்லை</string>
+    <string name="player_error_card_proxy_unreachable">ஸ்ட்ரீம்கள் உங்கள் ப்ராக்ஸி (%1$s) வழியாகச் செல்கின்றன, அதை அடைய முடியாததால் எதுவும் அதைத் தவிர்த்து அனுப்பப்படவில்லை. ப்ராக்ஸியைச் சரிபார்க்கவும், அல்லது அமைப்புகள், மேம்பட்டது என்பதில் ஸ்ட்ரீம் ப்ராக்ஸியை அணைக்கவும்.</string>
+    <string name="player_error_card_proxy_rejected_title">உங்கள் ப்ராக்ஸி Arc ஐ நிராகரித்தது</string>
+    <string name="player_error_card_proxy_rejected">உங்கள் ப்ராக்ஸி (%1$s) பயனர்பெயர் அல்லது கடவுச்சொல்லை நிராகரித்தது. அவற்றை அமைப்புகள், மேம்பட்டது, ஸ்ட்ரீம் ப்ராக்ஸி என்பதில் சரிபார்க்கவும்.</string>
+    <string name="player_error_card_proxy_mpv_title">MPV SOCKS5 ப்ராக்ஸியைப் பயன்படுத்த முடியாது</string>
+    <string name="player_error_card_proxy_mpv">ஸ்ட்ரீம் ப்ராக்ஸி SOCKS5 ஆக அமைக்கப்பட்டுள்ளது; MPV பிளேயரால் அதைப் பயன்படுத்த முடியாததால் இந்த மூலம் திறக்கப்படவில்லை. ExoPlayer மூலம் இயக்குங்கள், அல்லது HTTP ப்ராக்ஸியைப் பயன்படுத்துங்கள்.</string>
 </resources>
