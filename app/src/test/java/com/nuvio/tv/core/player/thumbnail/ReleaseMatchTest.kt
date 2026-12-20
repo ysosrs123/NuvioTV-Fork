@@ -250,4 +250,14 @@ class ReleaseMatchTest {
         assertEquals(ReleaseMatch.Verdict.UNSURE, ReleaseMatch.verdict(0.6f, 0.5f, null))
         assertNotNull(ReleaseMatch.signature(render(Scene(2), 64, 36), 64, 36))
     }
+
+    @Test
+    fun keyframesOnTheSameFrameAllThroughProveTheSameEdit() {
+        // 2022 keyframes on the same frame, 695/703/624 by third.
+        assertTrue(ReleaseMatch.provesSameEdit(ReleaseMatch.Shift(-560_000L, 2022, intArrayOf(695, 703, 624), 0)))
+        // Enough to line up, not enough to skip the picture check.
+        assertFalse(ReleaseMatch.provesSameEdit(ReleaseMatch.Shift(0L, 120, intArrayOf(40, 40, 40), 120)))
+        // Many pairs, but one third barely follows: maybe another cut there.
+        assertFalse(ReleaseMatch.provesSameEdit(ReleaseMatch.Shift(0L, 900, intArrayOf(500, 380, 20), 900)))
+    }
 }

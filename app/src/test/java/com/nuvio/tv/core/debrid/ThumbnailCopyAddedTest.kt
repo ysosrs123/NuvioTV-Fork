@@ -198,4 +198,18 @@ class ThumbnailCopyAddedTest {
         assertNull(CopyRoute.of(null, hasHash = true, torboxKey = false, premiumizeKey = false))
         assertNull(CopyRoute.of(null, hasHash = false, torboxKey = true, premiumizeKey = true))
     }
+
+    @Test
+    fun anAddTorboxGaveNoLinkToDoesNotCountButFiveStopAdds() {
+        val limits = TorboxAddLimits()
+        repeat(2) { limits.counted("film"); limits.gaveNoLink("film") }
+        repeat(3) {
+            assertNull(limits.refusal("film"))
+            limits.counted("film")
+        }
+        assertNotNull(limits.refusal("film"))
+        val other = TorboxAddLimits()
+        repeat(TorboxAddLimits.NO_LINK_PER_TITLE) { other.counted("x"); other.gaveNoLink("x") }
+        assertNotNull(other.refusal("x"))
+    }
 }

@@ -130,6 +130,8 @@ internal object MemoryGovernor {
      */
     val isStrongBox: Boolean get() = strongBox
 
+    val is32BitProcess: Boolean get() = !is64Bit
+
     /** Under 2.3 GB, or Android's own low-RAM flag. */
     val isLowRam: Boolean get() = lowRam
 
@@ -330,8 +332,10 @@ internal object MemoryGovernor {
     ): GovernorVerdict {
         // When 4K may decode is the scheduler's rule, this only checks that it is affordable.
         if (addressSpace && !is64Bit && !decoderWarm) {
+            com.nuvio.tv.core.player.BufferSizing.noteThumbAddressWanted()
             val vm = readVmSizeMb()
-            val ceiling = addressSpaceCeilingFor(loadingHeld,
+            // A copy's HD decoder opens once and stays warm, so it may use the room above the buffer's ceiling.
+            val ceiling = addressSpaceCeilingFor(loadingHeld || tier == DecodeTier.SW_UP_TO_1080P,
                 com.nuvio.tv.core.player.BufferSizing.addressSpaceCeiling32BitMb,
                 com.nuvio.tv.core.player.BufferSizing.addressSpaceLimit32BitMb)
             if (vm != null && vm + tier.addressSpaceMb > ceiling) {

@@ -46,6 +46,9 @@ internal interface CopyListHost {
 
     suspend fun loadNow() = Unit
 
+    /** Every add-on has answered. */
+    suspend fun listComplete(): Boolean = true
+
     /** The list with the playing entry; null while it is not loaded. */
     suspend fun listed(): CopyListed?
 
@@ -80,8 +83,37 @@ internal class PlayerCopyList(private val controller: PlayerRuntimeController) :
         fromMemory?.let { withTimeoutOrNull(MEMORY_LIST_WAIT_MS) { it.join() } }
     }
 
+    override suspend fun listComplete(): Boolean = withContext(Dispatchers.Main) { controller.sourceStreamsFetchCompleted }
+
+    private var heldKey: String? = null
+    private var heldSince = 0L
+    private var heldSaid: String? = null
+
+    /**
+     * A list that has had streams for [HELD_LIST_MS] is used while it still shows as loading: resumed from Continue
+     * watching, plugins stay paused during playback and the list may never read as complete.
+     */
+    private fun listHeldLongEnough(key: String, ui: PlayerUiState): Boolean {
+        if (ui.sourceAllStreams.isEmpty()) {
+            heldKey = null
+            return false
+        }
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (heldKey != key) {
+            heldKey = key
+            heldSince = now
+        }
+        if (now - heldSince < HELD_LIST_MS) return false
+        if (heldSaid == key) return true
+        heldSaid = key
+        Log.i("ThumbCopy", "the player's source list still loads after ${HELD_LIST_MS / 1000} s: " +
+            "its ${ui.sourceAllStreams.size} streams are used")
+        return true
+    }
+
     private companion object {
         const val MEMORY_LIST_WAIT_MS = 2_000L
+        const val HELD_LIST_MS = 20_000L
     }
 
     /** Main thread: the playing stream plays from Usenet, by its link or by its add-on's marking. */
@@ -109,11 +141,11 @@ internal class PlayerCopyList(private val controller: PlayerRuntimeController) :
 
     override suspend fun listed(): CopyListed? = withContext(Dispatchers.Main) {
         val key = controller.currentSourceRequestKey() ?: return@withContext null
-        if (controller.sourceStreamsCacheRequestKey != key ||
-            !(controller.sourceStreamsFetchCompleted || controller.sourceCopyListEarly)) {
+        if (controller.sourceStreamsCacheRequestKey != key) return@withContext null
+        val ui = controller._uiState.value
+        if (!(controller.sourceStreamsFetchCompleted || controller.sourceCopyListEarly) && !listHeldLongEnough(key, ui)) {
             return@withContext null
         }
-        val ui = controller._uiState.value
         val streams = copyCandidates(ui.sourceAllStreams, controller.sourceThumbnailCopyStreams)
         val request = controller.currentSourceStreamsRequest()
         val playing = findCurrentStreamIndex(
@@ -189,6 +221,8 @@ internal class ThumbnailCopySources(
 
     override suspend fun loadNow() = host.loadNow()
 
+    override suspend fun listComplete(): Boolean = host.listComplete()
+
     override suspend fun offers(): CopyOffers? {
         val snap = host.listed() ?: return null
         season = snap.season
@@ -207,7 +241,11 @@ internal class ThumbnailCopySources(
         var torboxRead = false
         val offers = snap.streams.mapIndexedNotNull { i, stream ->
             if (i == snap.playingIndex) return@mapIndexedNotNull null
-            if (!SourceFailoverSelection.isAutoFailoverPlayable(stream, snap.season, snap.episode)) return@mapIndexedNotNull null
+            if (!SourceFailoverSelection.isAutoFailoverPlayable(stream, snap.season, snap.episode) &&
+                !CopyAddonScope.torboxCachedTorrent(stream, debrid.routeOf(stream, settings))) {
+                leaveOut(CopyAddonScope.unplayableWhy(stream))
+                return@mapIndexedNotNull null
+            }
             val route = if (stream.serverTarget == null) debrid.routeOf(stream, settings) else null
             val kind = when {
                 stream.serverTarget != null -> {
@@ -333,6 +371,9 @@ internal class ThumbnailCopySources(
         }
     }
 
+    override fun notOpenable(offer: CopyOffer): String? =
+        if (offer.kind == CopyKind.TORBOX_ADD) debrid.limits.refusal(title) else null
+
     override suspend fun open(offer: CopyOffer): CopyLink? {
         val stream = byId[offer.id] ?: return null
         return when (offer.kind) {
@@ -441,3 +482,27 @@ internal class ThumbnailCopySources(
  */
 internal fun copyCandidates(listed: List<Stream>, resolutionOnly: List<Stream>): List<Stream> =
     if (resolutionOnly.isEmpty()) listed else listed + resolutionOnly
+
+internal object CopyAddonScope {
+    /**
+     * A plain torrent whose cache check found it on TorBox: auto failover skips it, but a copy can add it to the TorBox
+     * list only if cached and remove it again ([CopyRoute.Torbox]).
+     */
+    fun torboxCachedTorrent(stream: Stream, route: CopyRoute?): Boolean {
+        if (!stream.isTorrent() || route != CopyRoute.Torbox) return false
+        val status = stream.debridCacheStatus ?: return false
+        return status.state == com.nuvio.tv.domain.model.StreamDebridCacheState.CACHED &&
+            status.providerId.contains("torbox", ignoreCase = true)
+    }
+
+    fun unplayableWhy(stream: Stream): String = when {
+        stream.isExternal() -> "an external link"
+        SourceFailoverSelection.isUsenet(stream) -> "Usenet"
+        else -> when (stream.debridCacheStatus?.state) {
+            com.nuvio.tv.domain.model.StreamDebridCacheState.CHECKING -> "the cache check had not finished"
+            com.nuvio.tv.domain.model.StreamDebridCacheState.NOT_CACHED -> "not cached on the debrid service"
+            com.nuvio.tv.domain.model.StreamDebridCacheState.UNKNOWN -> "cache state not known"
+            else -> if (stream.isTorrent()) "a torrent not known to be cached on TorBox" else "no playable link"
+        }
+    }
+}

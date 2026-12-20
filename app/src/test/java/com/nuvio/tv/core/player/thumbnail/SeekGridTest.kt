@@ -115,6 +115,37 @@ class SeekGridTest {
         assertEquals(plain.toSet(), gridFirst.toSet())
     }
 
+    @Test fun spreadPicksTheFinestSweepUnderTheLimit() {
+        val hd = listOf(30, 6, 3, 1)
+        assertEquals(30, SeekGrid.spreadStride(720, hd))        // 2 h film: 24 pictures every 5 min
+        assertEquals(6, SeekGrid.spreadStride(270, hd))         // 45 min episode: 45 pictures every minute
+        assertEquals(30, SeekGrid.spreadStride(1_800, hd))      // 5 h: none fits, the coarsest
+        assertEquals(30, SeekGrid.spreadStride(720, listOf(30, 12, 6)))
+        assertEquals(0, SeekGrid.spreadStride(0, hd))
+    }
+
+    /** Without the screen: the minute around the playhead, the spread across the title, then the rest. */
+    @Test fun spreadComesAfterTheNearMinuteAndBeforeTheLocalWindow() {
+        val strides = listOf(30, 6, 3, 1)
+        val plain = SeekGrid.latticeOrder(720, strides, 300, 60, 120)
+        val order = SeekGrid.latticeOrder(720, strides, 300, 60, 120, spread = 30, nearSlots = 6)
+        assertEquals(listOf(300, 301, 299, 302, 298), order.take(5))
+        assertEquals((294..306).toSet(), order.take(13).toSet())
+        assertEquals((0 until 720 step 30).filter { it != 300 }, order.subList(13, 36))
+        assertEquals(307, order[36])
+        assertEquals(plain.toSet(), order.toSet())
+        assertEquals(plain.size, order.size)
+        assertEquals(plain, SeekGrid.latticeOrder(720, strides, 300, 60, 120, spread = 0, nearSlots = 6))
+    }
+
+    @Test fun gridFirstWinsOverSpread() {
+        val strides = listOf(30, 6, 3, 1)
+        assertEquals(
+            SeekGrid.latticeOrder(720, strides, 0, 60, 120, gridFirst = 6),
+            SeekGrid.latticeOrder(720, strides, 0, 60, 120, gridFirst = 6, spread = 30, nearSlots = 6),
+        )
+    }
+
     /** The strip is spaced by what is stored, not by what the pass may still make. */
     @Test fun stripFollowsTheFinestStoredSweep() {
         val strides = listOf(30, 12, 6, 3)

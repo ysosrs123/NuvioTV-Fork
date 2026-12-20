@@ -201,6 +201,18 @@ class CopyFirstTest {
     }
 
     @Test
+    fun aBurstOfFailuresInOnePassCannotBuryASource() {
+        var now = 1_000_000L
+        val book = CopySourceBook(Memory()) { now }
+        val o = offer("a", kind = CopyKind.TORBOX_ADD, source = "Torrentio")
+        repeat(90) { book.count(o, CopySourceBook.SLOW) }
+        assertEquals(CopySourceBook.MAX_SCORE, book.score(o), 1e-6)
+        // Two half-lives later it no longer ranks last.
+        now += 2 * CopySourceBook.HALF_LIFE_MS
+        assertFalse(book.penalised(o))
+    }
+
+    @Test
     fun theSourceBookForgetsOldEntriesAndReadsBadDataAsNothing() {
         var now = 0L
         val memory = Memory()
@@ -209,7 +221,7 @@ class CopyFirstTest {
         now += 20 * CopySourceBook.HALF_LIFE_MS
         book.count(offer("b", source = "New"), CopySourceBook.SLOW)
         assertFalse(memory.map.values.single().contains("old"))
-        memory.map["copy_sources_2"] = "garbage\nlink|x\tnot-a-number\t5"
+        memory.map["copy_sources_3"] = "garbage\nlink|x\tnot-a-number\t5"
         assertEquals(0.0, CopySourceBook(memory) { now }.score(offer("x", source = "x")), 1e-6)
     }
 

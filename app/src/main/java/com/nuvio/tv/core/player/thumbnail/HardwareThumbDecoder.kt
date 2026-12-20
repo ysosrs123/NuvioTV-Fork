@@ -212,6 +212,7 @@ internal class HardwareThumbDecoder(val codecName: String, val smallInput: Boole
             throw HardwareThumbFailure("cannot create $codecName: ${t.message}", missed = true)
         }
         codec = c
+        com.nuvio.tv.core.report.ArcVideoDecoders.opened(this, "thumbnails", codecName, alive = { codec != null })
         val format = MediaFormat.createVideoFormat(mime, track.width, track.height).apply {
             HardwareSetup.csd(track.codec, track.parameterSetsAnnexB, track.extradata, keyframe)
                 ?.let { setByteBuffer("csd-0", ByteBuffer.wrap(it)) }
@@ -232,6 +233,7 @@ internal class HardwareThumbDecoder(val codecName: String, val smallInput: Boole
         codec?.let { c ->
             runCatching { c.stop() }
             runCatching { c.release() }
+            com.nuvio.tv.core.report.ArcVideoDecoders.closed(this)
         }
         codec = null
         gl?.let { runCatching { it.release() } }

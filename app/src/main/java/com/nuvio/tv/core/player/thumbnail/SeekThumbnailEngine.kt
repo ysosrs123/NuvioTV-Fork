@@ -1365,8 +1365,9 @@ object SeekThumbnails {
             val cached = known?.index
                 ?: s.cachedKeyframeIndex()?.let(KeyframeIndexCodec::decode)?.takeIf { it.fileLength == fileLength }
             // 4K: only read the index (several MB of Cues on a remux) once 4K may decode, unless another release's
-            // saved thumbnails can be shown meanwhile.
-            if (cached == null && pre?.index == null && fourK && !reusableSaved(s)) awaitFourKWindow()
+            // saved thumbnails can be shown meanwhile, or a lighter copy that lines its pictures up on this index may
+            // make them while the film plays.
+            if (cached == null && pre?.index == null && fourK && !reusableSaved(s) && !copyAllowed) awaitFourKWindow()
             val idx = cached ?: pre?.index?.takeIf { it.fileLength == fileLength } ?: startRead {
                 when {
                     MkvIndexReader.looksLikeMatroska(head) -> MkvIndexReader.read(r, head)
@@ -1828,12 +1829,14 @@ object SeekThumbnails {
             val anchorMs = sample()?.positionMs?.takeIf { it > 0 } ?: lastPositionMs
             var anchorSlot = slotOf(anchorMs)
             prepareAnchorMs = anchorSlot * SPACING_MS
-            // The screen's grid comes first while the screen is up, then the detail around the playhead once it is gone.
+            // The screen's grid comes first while the screen is up. Without it: the minute around the playhead, a spread
+            // across the whole title, then the detail around the playhead.
             fun gridFirst() = if (prepareStage in 1..4) prepareStride() else 0
             var orderedGridFirst = gridFirst()
+            val spread = SeekGrid.spreadStride(slotKeyframe.size, latticeStrides)
             fun order(anchor: Int) = SeekGrid.latticeOrder(slotKeyframe.size, latticeStrides, anchor,
                 beforeSlots = (LOCAL_BEFORE_MS / SPACING_MS).toInt(), afterSlots = (LOCAL_AFTER_MS / SPACING_MS).toInt(),
-                gridFirst = orderedGridFirst)
+                gridFirst = orderedGridFirst, spread = spread, nearSlots = SeekGrid.SPREAD_NEAR_SLOTS)
             var lattice = order(anchorSlot)
             latticeMaxRequests = lattice.size * 5 / 4 + 10
             hardMaxRequests = (if (onDemand) (reader?.requests ?: 0) else latticeMaxRequests) + SCRUB_REQUEST_ALLOWANCE
@@ -3822,14 +3825,25 @@ object SeekThumbnails {
             if (copyTried || !wanted || !source.identityExact) return
             val sources = source.copySources ?: return
             val screenCopy = usenet || onDemand || copyFirst
-            if (afterPlayback || ended || (prepareStage in 1..4 && !screenCopy) || borrow != null || slotKeyframe.isEmpty()) return
+            // A release confirmed earlier is in our store already. On a small box an unconfirmed one waits for 4K
+            // pictures made only while paused, so the copy is opened instead.
+            val adopted = borrow?.let { it.copy == null && (it.confirmed || (fourK && !MemoryGovernor.isStrongBox)) } == true
+            if (afterPlayback || ended || (prepareStage in 1..4 && !screenCopy) || (borrow != null && !adopted) ||
+                slotKeyframe.isEmpty()) return
             if (copyFirst && !CopyFirst.startsNow(prepareStage in 1..4, PlayerSessionTracker.firstFrameShown)) {
                 if (!copyWaitLogged) Log.i(COPY_TAG, "copy first: the copy starts at the film's first frame")
                 copyWaitLogged = true
                 return
             }
             copyTried = true
-            if (st.isMemoryOnly || coverageStored(st)) return
+            // A copy fills every slot, not only the minute grid a small box's own 4K pass stops at.
+            if (st.isMemoryOnly || slotKeyframe.indices.none { needs(st, it) }) return
+            if (adopted) {
+                Log.i(COPY_TAG, if (borrow?.confirmed == true) "reuse: the release confirmed earlier is in our store - " +
+                    "the copy carries on making the rest" else "reuse: another release's thumbnails wait for 4K pictures " +
+                    "made only while paused - the copy is opened instead")
+                dropBorrow()
+            }
             val v = idx.video
             val picture = ThumbGeometry.outputSize(v.width, v.height, 1, 1, v.displayAspect)
             val pts = idx.keyframes.ptsUs

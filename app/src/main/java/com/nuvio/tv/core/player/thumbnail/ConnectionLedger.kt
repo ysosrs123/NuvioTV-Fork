@@ -219,6 +219,8 @@ internal class ConnectionLedger(
         const val SLOT_WAIT_MS = 30_000L
         /** Header and index reads wait less, and the engine gives up after a few. */
         const val START_SLOT_WAIT_MS = 5_000L
+        /** How long after a thumbnail request asked that playback still leaves it a connection. */
+        const val THUMB_WANT_MS = 60_000L
         const val HEALTH_TTL_MS = 10_000L
         /** How long the stream list's "nothing plays" holds without being renewed or ended. */
         const val IDLE_LEASE_MS = CopyPrePick.HOLD_MAX_MS
@@ -287,7 +289,12 @@ internal class ConnectionLedger(
         /** Thumbnail requests at once at most, whatever the budget allows. */
         var thumbCap = UNLIMITED
         var lastThumbAtMs = Long.MIN_VALUE
+        var thumbWantedAtMs = Long.MIN_VALUE
     }
+
+    /** Thumbnails are using or asking for this server, so playback leaves one connection of a known total. */
+    private fun thumbsWanted(e: Entry, now: Long): Boolean =
+        e.thumbs > 0 || (e.thumbWantedAtMs != Long.MIN_VALUE && now - e.thumbWantedAtMs < THUMB_WANT_MS)
 
     @Volatile private var unhurried = false
     @Volatile private var budgetHeldAtMs = Long.MIN_VALUE
@@ -374,7 +381,8 @@ internal class ConnectionLedger(
         return lock.withLock {
             val e = entries[key]
             val others = if (own >= 0 && e != null) (e.playback - e.streams - own).coerceAtLeast(0) else 0
-            minOf(want, total - (e?.thumbs ?: 0) - others).coerceAtLeast(1)
+            val thumbs = e?.let { if (thumbsWanted(it, clock())) maxOf(it.thumbs, 1) else it.thumbs } ?: 0
+            minOf(want, total - thumbs - others).coerceAtLeast(1)
         }
     }
 
@@ -544,8 +552,10 @@ internal class ConnectionLedger(
         var busy: Boolean
         lock.withLock {
             val e = entry(key)
+            e.thumbWantedAtMs = clock()
             var allowed = slotsLocked(key, e)
             while (true) {
+                e.thumbWantedAtMs = clock()
                 val budgetHeld = budgetHolds(url)
                 if (budgetHeld) budgetHeldAtMs = clock()
                 val held = budgetHeld || tooSoon(key, e)
@@ -586,7 +596,12 @@ internal class ConnectionLedger(
         persist(key, b)
         val yielding = yielding(now)
         val live = e.playback - if (yielding) e.streams else 0
-        return minOf(b.thumbSlots(playbackOf(e), live, quiet(e, now, yielding), yielding), e.thumbCap)
+        val slots = minOf(b.thumbSlots(playbackOf(e), live, quiet(e, now, yielding), yielding), e.thumbCap)
+        // Playback asking for the server's whole total would leave thumbnails nothing for the film: once it runs and
+        // a connection is really free, thumbnails get one.
+        val total = LedgerKey.knownTotal(key)
+        val running = e.downloads != null && e.playback > 0
+        return if (slots <= 0 && running && total != null && e.thumbCap > 0 && e.playback + e.thumbs < total) 1 else slots
     }
 
     private fun add(e: Entry, kind: Kind) {

@@ -33,7 +33,10 @@ internal class CopySourceBook(private val memory: HardwareFailureMemory, private
         const val SLOW = 0.5
         const val SLOW_OPEN_MS = 30_000L
         const val SLOW_INDEX_MS = 8_000L
-        private const val KEY = "copy_sources_2"
+        /** _3 drops the counts saved before [MAX_SCORE]. */
+        private const val KEY = "copy_sources_3"
+        /** The most a source can owe, so a burst of failures in one pass cannot bury it for a month. */
+        const val MAX_SCORE = 2.0
         private const val MAX_SOURCES = 64
         private val CONTROL = Regex("[\t\n\r|]")
 
@@ -72,7 +75,8 @@ internal class CopySourceBook(private val memory: HardwareFailureMemory, private
     }
 
     @Synchronized
-    fun score(o: CopyOffer): Double = loaded()[keyOf(o)]?.let { decayed(it.score, it.atMs, now()) } ?: 0.0
+    fun score(o: CopyOffer): Double =
+        loaded()[keyOf(o)]?.let { decayed(it.score, it.atMs, now()).coerceAtMost(MAX_SCORE) } ?: 0.0
 
     fun penalised(o: CopyOffer): Boolean = score(o) >= LAST_AT
 
@@ -82,7 +86,7 @@ internal class CopySourceBook(private val memory: HardwareFailureMemory, private
         val map = loaded()
         val key = keyOf(o)
         val t = now()
-        val score = (map.remove(key)?.let { decayed(it.score, it.atMs, t) } ?: 0.0) + weight
+        val score = ((map.remove(key)?.let { decayed(it.score, it.atMs, t) } ?: 0.0) + weight).coerceAtMost(MAX_SCORE)
         map[key] = Entry(score, t)
         save(map)
         return score
@@ -97,13 +101,19 @@ internal class CopySourceBook(private val memory: HardwareFailureMemory, private
 
 internal object CopySourceBooks {
     @Volatile private var book: CopySourceBook? = null
+    @Volatile private var memory: HardwareFailureMemory? = null
 
-    fun app(context: android.content.Context): CopySourceBook = book ?: synchronized(this) {
-        book ?: CopySourceBook(object : HardwareFailureMemory {
+    /** The "seek_thumbs_copy" preferences, shared with [CopyFitsStore]. */
+    fun memory(context: android.content.Context): HardwareFailureMemory = memory ?: synchronized(this) {
+        memory ?: object : HardwareFailureMemory {
             private val prefs = context.applicationContext.getSharedPreferences("seek_thumbs_copy", android.content.Context.MODE_PRIVATE)
             override fun get(key: String): String? = prefs.getString(key, null)
             override fun put(key: String, value: String) = prefs.edit().putString(key, value).apply()
-        }) { System.currentTimeMillis() }.also { book = it }
+        }.also { memory = it }
+    }
+
+    fun app(context: android.content.Context): CopySourceBook = book ?: synchronized(this) {
+        book ?: CopySourceBook(memory(context)) { System.currentTimeMillis() }.also { book = it }
     }
 }
 
@@ -551,5 +561,72 @@ internal class CopyHeadStart(
         job?.cancel()
         chosen.complete(null)
         if (!handed.get() && link.isCompleted) giveBack(runCatching { link.getCompleted() }.getOrNull())
+    }
+}
+
+/**
+ * Per title, the copies (by file size) that fitted it or did not, kept across runs: a film opened again tries the copy
+ * that fitted first and the ones that did not last.
+ */
+internal class CopyFits(private val memory: HardwareFailureMemory, private val now: () -> Long) {
+    companion object {
+        private const val KEY = "copy_fits_1"
+        private const val MAX_LINES = 200
+        /** Listed sizes are rounded ("1.5 GB"): within this share of the file's length counts as the same file. */
+        const val SIZE_SLACK = 0.01
+
+        fun titleOf(identity: String): String =
+            java.security.MessageDigest.getInstance("SHA-1").digest(identity.toByteArray())
+                .joinToString("") { "%02x".format(it) }.take(16)
+
+        fun sameSize(listed: Long, fileLength: Long): Boolean =
+            listed > 0 && fileLength > 0 && kotlin.math.abs(listed - fileLength) <= fileLength * SIZE_SLACK
+    }
+
+    private class Line(val title: String, val length: Long, val fits: Boolean, val atMs: Long)
+
+    private fun lines(): List<Line> = memory.get(KEY)?.lineSequence()?.mapNotNull { l ->
+        val p = l.split('|')
+        val length = p.getOrNull(1)?.toLongOrNull()
+        val at = p.getOrNull(3)?.toLongOrNull()
+        if (p.size == 4 && length != null && at != null) Line(p[0], length, p[2] == "1", at) else null
+    }?.toList().orEmpty()
+
+    @Synchronized
+    fun note(identity: String, fileLength: Long, fits: Boolean) {
+        if (fileLength <= 0) return
+        val title = titleOf(identity)
+        val kept = lines().filterNot { it.title == title && it.length == fileLength } +
+            Line(title, fileLength, fits, now())
+        memory.put(KEY, kept.takeLast(MAX_LINES).joinToString("\n") {
+            "${it.title}|${it.length}|${if (it.fits) 1 else 0}|${it.atMs}"
+        })
+    }
+
+    /** True: a copy of this size fitted [identity] before; false: it did not; null: not tried. */
+    @Synchronized
+    fun fits(identity: String, listedSize: Long?): Boolean? {
+        if (listedSize == null || listedSize <= 0) return null
+        val title = titleOf(identity)
+        val known = lines().filter { it.title == title && sameSize(listedSize, it.length) }
+        return when {
+            known.any { it.fits } -> true
+            known.isNotEmpty() -> false
+            else -> null
+        }
+    }
+
+    /** [ranked] with copies that fitted first and copies that did not last; the order otherwise kept. */
+    fun reorder(identity: String, ranked: List<CopyOffer>): List<CopyOffer> {
+        val verdicts = ranked.map { fits(identity, it.sizeBytes) }
+        return ranked.indices.sortedBy { i -> when (verdicts[i]) { true -> 0; null -> 1; false -> 2 } }.map { ranked[it] }
+    }
+}
+
+internal object CopyFitsStore {
+    @Volatile private var fits: CopyFits? = null
+
+    fun app(context: android.content.Context): CopyFits = fits ?: synchronized(this) {
+        fits ?: CopyFits(CopySourceBooks.memory(context)) { System.currentTimeMillis() }.also { fits = it }
     }
 }

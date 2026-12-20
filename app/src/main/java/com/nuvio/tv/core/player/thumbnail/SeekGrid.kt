@@ -72,10 +72,12 @@ internal object SeekGrid {
      * Coverage-pass order: first the finest-stride slots around [anchorSlot] (the playback position), nearest first
      * and ahead before behind, then the whole title coarse to fine ([strides]). With [gridFirst] above 0 the sweeps
      * down to that stride come before the slots around the anchor: the generating screen's grid first, the fine
-     * detail near the start once playback runs.
+     * detail near the start once playback runs. Without the screen, [spread] above 0 puts the slots within
+     * [nearSlots] of the anchor first, then the sweeps down to [spread] across the whole title, then the rest.
      */
     fun latticeOrder(
         slotCount: Int, strides: List<Int>, anchorSlot: Int, beforeSlots: Int, afterSlots: Int, gridFirst: Int = 0,
+        spread: Int = 0, nearSlots: Int = 0,
     ): List<Int> {
         if (slotCount <= 0 || strides.isEmpty()) return emptyList()
         val fine = strides.last().coerceAtLeast(1)
@@ -98,9 +100,29 @@ internal object SeekGrid {
             sl += fine
         }
         local.sortWith(compareBy<Int> { kotlin.math.abs(it - anchor) }.thenBy { if (it >= anchor) 0 else 1 })
-        if (gridFirst > 0) for (stride in strides) if (stride >= gridFirst) sweep(stride)
+        if (gridFirst > 0) {
+            for (stride in strides) if (stride >= gridFirst) sweep(stride)
+        } else if (spread > 0) {
+            for (s in local) if (kotlin.math.abs(s - anchor) <= nearSlots && seen.add(s)) out += s
+            for (stride in strides) if (stride >= spread) sweep(stride)
+        }
         for (s in local) if (seen.add(s)) out += s
         for (stride in strides) sweep(stride)
         return out
     }
+
+    /**
+     * The sweep that spreads pictures across the whole title before the detail around the playhead: the finest of
+     * [strides] (coarse first) that makes at most [SPREAD_PICTURES], the coarsest when none does.
+     */
+    fun spreadStride(slotCount: Int, strides: List<Int>): Int {
+        if (slotCount <= 0) return 0
+        val usable = strides.filter { it > 0 }
+        return usable.lastOrNull { (slotCount - 1) / it + 1 <= SPREAD_PICTURES } ?: usable.firstOrNull() ?: 0
+    }
+
+    const val SPREAD_PICTURES = 48
+
+    /** Slots either side of the playhead made before the spread: one minute at 10 s slots. */
+    const val SPREAD_NEAR_SLOTS = 6
 }

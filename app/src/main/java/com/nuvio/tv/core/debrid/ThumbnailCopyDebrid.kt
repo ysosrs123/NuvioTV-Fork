@@ -290,7 +290,10 @@ class ThumbnailCopyDebrid @Inject constructor(
                 Log.i(TAG, "TorBox: item $id was in your list before (added ${item.createdAt ?: "at an unknown time"}), used and kept")
             }
             url = item?.let { linkFor(id, it, resolve, season, episode, apiKey) }
-            if (url == null) Log.i(TAG, "TorBox: no link to the added copy (id $id)")
+            if (url == null) {
+                Log.i(TAG, "TorBox: no link to the added copy (id $id)")
+                if (ours) limits.gaveNoLink(title)
+            }
         } finally {
             if (url == null && ours) release(DebridCopy("", id), null)
         }

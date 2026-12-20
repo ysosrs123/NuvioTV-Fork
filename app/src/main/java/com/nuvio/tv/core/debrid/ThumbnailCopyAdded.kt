@@ -212,6 +212,8 @@ internal object TorboxTime {
 internal class TorboxAddLimits {
     companion object {
         const val PER_TITLE = 3
+        /** Added copies TorBox gave no link to, per title, before adds stop for it. */
+        const val NO_LINK_PER_TITLE = 5
 
         /** A TorBox answer that means no more adds: too many requests, or an account limit. */
         fun refuses(code: Int, text: String?): Boolean {
@@ -230,6 +232,7 @@ internal class TorboxAddLimits {
     fun refusal(title: String): String? {
         stoppedWhy?.let { return it }
         if ((counts[title] ?: 0) >= PER_TITLE) return "$PER_TITLE copies were added for this title already"
+        if ((noLinks[title] ?: 0) >= NO_LINK_PER_TITLE) return "TorBox gave no link to $NO_LINK_PER_TITLE added copies of this title"
         return null
     }
 
@@ -237,6 +240,15 @@ internal class TorboxAddLimits {
     fun counted(title: String) {
         counts[title] = (counts[title] ?: 0) + 1
     }
+
+    /** An added copy TorBox gave no link to is removed at once and does not count toward [PER_TITLE]. */
+    @Synchronized
+    fun gaveNoLink(title: String) {
+        counts[title] = ((counts[title] ?: 1) - 1).coerceAtLeast(0)
+        noLinks[title] = (noLinks[title] ?: 0) + 1
+    }
+
+    private val noLinks = HashMap<String, Int>()
 
     /** True when the answer stops adds for this run. */
     fun answered(code: Int, text: String?): Boolean {

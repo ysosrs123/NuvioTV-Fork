@@ -52,8 +52,10 @@ class MkvKeyframeTest {
     /**
      * EBML | Segment(unknown size) { SeekHead(Info, Tracks, Cues) Info Tracks Cluster* Cues }.
      * Each cluster: Timecode, an audio block, then the video keyframe, so the keyframe is not first.
+     * [cuesInSecondSeekHead]: the first SeekHead links to a second one after the Cues, which lists them.
      */
-    private fun build(withRelPos: Boolean, dvNals: Boolean = false): Built {
+    private fun build(withRelPos: Boolean, dvNals: Boolean = false, cuesInSecondSeekHead: Boolean = false,
+                      secondLinksBack: Boolean = false): Built {
         val ebml = el(0x1A45DFA3, str(0x4282, "matroska"))
         val info = el(0x1549A966, uint(0x2AD7B1, 1_000_000), el(0x4489, java.nio.ByteBuffer.allocate(8).putDouble(30_000.0).array()))
         val track = el(0xAE, uint(0xD7, 1, 1), uint(0x83, 1, 1), str(0x86, "V_MPEGH/ISO/HEVC"), el(0x63A2, hvcc()),
@@ -72,21 +74,31 @@ class MkvKeyframeTest {
             clusters.add(el(0x1F43B675, tc, audioBlock, video))
         }
         fun seek(target: Long, pos: Long) = el(0x4DBB, el(0x53AB, id(target)), uint(0x53AC, pos, 8))
-        val seekHeadLen = el(0x114D9B74, seek(0x1549A966, 0), seek(0x1654AE6B, 0), seek(0x1C53BB6B, 0)).size
+        // Either the first SeekHead lists the Cues, or it links to a second SeekHead after the Cues that does.
+        fun firstSeekHead(infoPos: Long, tracksPos: Long, cuesPos: Long, secondPos: Long) =
+            if (cuesInSecondSeekHead) el(0x114D9B74, seek(0x1549A966, infoPos), seek(0x1654AE6B, tracksPos), seek(0x114D9B74, secondPos))
+            else el(0x114D9B74, seek(0x1549A966, infoPos), seek(0x1654AE6B, tracksPos), seek(0x1C53BB6B, cuesPos))
+        val seekHeadLen = firstSeekHead(0, 0, 0, 0).size
         val infoPos = seekHeadLen.toLong()
         val tracksPos = infoPos + info.size
         var p = tracksPos + tracks.size
         val clusterRel = clusters.map { c -> p.also { p += c.size } }
         val cuesPos = p
-        val seekHead = el(0x114D9B74, seek(0x1549A966, infoPos), seek(0x1654AE6B, tracksPos), seek(0x1C53BB6B, cuesPos))
-        check(seekHead.size == seekHeadLen)
         val cuePoints = clusterRel.mapIndexed { k, cr ->
             val pos = mutableListOf(uint(0xF7, 1, 1), uint(0xF1, cr, 8))
             if (withRelPos) pos.add(uint(0xF0, rels[k], 4))
             el(0xBB, uint(0xB3, k * 10_000L), el(0xB7, *pos.toTypedArray()))
         }
         val cues = el(0x1C53BB6B, *cuePoints.toTypedArray())
-        val segBody = seekHead + info + tracks + clusters.fold(ByteArray(0)) { a, x -> a + x } + cues
+        val secondPos = cuesPos + cues.size
+        val seekHead = firstSeekHead(infoPos, tracksPos, cuesPos, secondPos)
+        check(seekHead.size == seekHeadLen)
+        val second = when {
+            !cuesInSecondSeekHead -> ByteArray(0)
+            secondLinksBack -> el(0x114D9B74, seek(0x114D9B74, 0), seek(0x114D9B74, secondPos))
+            else -> el(0x114D9B74, seek(0x1C53BB6B, cuesPos))
+        }
+        val segBody = seekHead + info + tracks + clusters.fold(ByteArray(0)) { a, x -> a + x } + cues + second
         val segHeader = id(0x18538067) + byteArrayOf(0x01, 0xFF.toByte(), 0xFF.toByte(), 0xFF.toByte(),
             0xFF.toByte(), 0xFF.toByte(), 0xFF.toByte(), 0xFF.toByte())   // unknown size
         val file = ebml + segHeader + segBody
@@ -120,6 +132,48 @@ class MkvKeyframeTest {
         assertArrayEquals(m.clusterAbs.toLongArray(), idx.keyframes.offset)
         assertArrayEquals(m.relPos.toLongArray(), idx.keyframes.relPos)
         assertEquals(30_000_000L, idx.durationUs)
+    }
+
+    @Test
+    fun cuesListedOnlyInSecondSeekHead() {
+        val m = build(withRelPos = true, cuesInSecondSeekHead = true)
+        val head = BytesReader(m.bytes).read(0, 4096)
+        val r = BytesReader(m.bytes)
+        val idx = MkvIndexReader.read(r, head)
+        assertEquals(3, idx.keyframes.count)
+        assertArrayEquals(longArrayOf(0, 10_000_000, 20_000_000), idx.keyframes.ptsUs)
+        assertArrayEquals(m.clusterAbs.toLongArray(), idx.keyframes.offset)
+        assertArrayEquals(m.relPos.toLongArray(), idx.keyframes.relPos)
+        // One read for the second SeekHead, then the Cues header and body as before.
+        assertEquals(3, r.reads)
+    }
+
+    @Test
+    fun cuesInFirstSeekHeadSkipsSecondRead() {
+        val m = build(withRelPos = true)
+        val head = BytesReader(m.bytes).read(0, 4096)
+        val r = BytesReader(m.bytes)
+        MkvIndexReader.read(r, head)
+        assertEquals(2, r.reads)
+    }
+
+    @Test
+    fun seekHeadLinksBackDoNotLoop() {
+        val m = build(withRelPos = true, cuesInSecondSeekHead = true, secondLinksBack = true)
+        val head = BytesReader(m.bytes).read(0, 4096)
+        val r = BytesReader(m.bytes)
+        val e = runCatching { MkvIndexReader.read(r, head) }.exceptionOrNull()
+        assertTrue(e is UnsupportedMediaException)
+        assertEquals(1, r.reads)
+    }
+
+    @Test
+    fun peekWithCuesInSecondSeekHeadReadsNothingMore() {
+        val m = build(withRelPos = true, cuesInSecondSeekHead = true)
+        val head = BytesReader(m.bytes).read(0, 4096)
+        val r = BytesReader(m.bytes)
+        assertEquals(30_000_000L, MkvIndexReader.peek(r, head).durationUs)
+        assertEquals(0, r.reads)
     }
 
     @Test

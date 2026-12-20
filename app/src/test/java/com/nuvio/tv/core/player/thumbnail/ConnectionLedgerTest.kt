@@ -106,6 +106,35 @@ class ConnectionLedgerTest {
         p2?.close()
     }
 
+    @Test fun torboxSpeedUpAtTheTotalStillLeavesThumbnailsOne() {
+        val l = ledger()
+        l.notePlaybackConnections(5)
+        l.notePlaybackDownloads(tb, 8)
+        val playback = (1..3).map { l.playback(tb) }
+        // Playback asked for all 8 but only 3 are open: thumbnails get one.
+        val t = l.acquire(tb, maxWaitMs = 0)
+        assertTrue(noSlot(l, tb))
+        t.close()
+        playback.forEach { it?.close() }
+    }
+
+    @Test fun torboxPlaybackLeavesOneWhileThumbnailsAsk() {
+        val l = ledger()
+        assertEquals(8, l.playbackRoom(tb, 8))
+        l.acquire(tb, maxWaitMs = 0).close()
+        assertEquals(7, l.playbackRoom(tb, 8))
+        now += ConnectionLedger.THUMB_WANT_MS
+        assertEquals(8, l.playbackRoom(tb, 8))
+    }
+
+    @Test fun torboxThumbnailsWaitWhenPlaybackReallyUsesAllEight() {
+        val l = ledger()
+        l.notePlaybackConnections(8)
+        val playback = (1..8).map { l.playback(tb) }
+        assertTrue(noSlot(l, tb))
+        playback.forEach { it?.close() }
+    }
+
     @Test fun torboxNeverGoesAboveEightWithPlayback() {
         val l = ledger()
         l.notePlaybackConnections(6)
@@ -163,6 +192,9 @@ class ConnectionLedgerTest {
         assertEquals(4, l.playbackRoom(tb2, 5))
         assertEquals(3, l.playbackRoom(tb, 3))
         t.forEach { it.close() }
+        // One stays the thumbnails' for a while after they asked.
+        assertEquals(7, l.playbackRoom(tb, 9))
+        now += ConnectionLedger.THUMB_WANT_MS
         assertEquals(8, l.playbackRoom(tb, 9))
     }
 
