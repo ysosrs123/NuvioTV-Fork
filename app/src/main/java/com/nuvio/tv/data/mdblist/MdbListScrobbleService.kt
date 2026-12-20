@@ -10,7 +10,12 @@ class MdbListScrobbleService @Inject constructor(
     private val api: MdbListApiClient,
     private val sync: MdbListSyncRepository
 ) {
-    suspend fun scrobble(scope: MdbListAuthScope, action: TrackingScrobbleAction, event: TrackingScrobbleEvent): Boolean {
+    suspend fun scrobble(
+        scope: MdbListAuthScope,
+        action: TrackingScrobbleAction,
+        event: TrackingScrobbleEvent,
+        completionThresholdPercent: Int = MdbListProgressProjection.COMPLETION_PERCENT.toInt()
+    ): Boolean {
         if (!event.progressPercent.isFinite() || event.media.ids.toMdbListIds() == null) return false
         return sync.write(scope, setOf(MdbListSyncBucket.WATCHED, MdbListSyncBucket.PLAYBACK)) { snapshot ->
             val projection = sync.currentProjection().takeIf { it !== MdbListProgressProjection.Empty }
@@ -20,9 +25,12 @@ class MdbListScrobbleService @Inject constructor(
                 "/scrobble/${action.wireValue}",
                 target.scrobbleBody(event.progressPercent.coerceIn(0.0, 100.0)).toString(),
                 scope,
+                query = mapOf(MDBLIST_MIN_PROGRESS_QUERY_KEY to completionThresholdPercent.toString()),
                 retrySafe = action != TrackingScrobbleAction.START
             )
-            val receipt = decodeMdbListScrobbleReceipt(response, target, action, System.currentTimeMillis())
+            val receipt = decodeMdbListScrobbleReceipt(
+                response, target, action, System.currentTimeMillis(), completionThresholdPercent.toFloat()
+            )
             snapshot.applyScrobble(receipt, projection?.mediaIndex) to true
         }
     }
@@ -48,3 +56,5 @@ class MdbListScrobbleService @Inject constructor(
         }
     }
 }
+
+internal const val MDBLIST_MIN_PROGRESS_QUERY_KEY = "min_progress"

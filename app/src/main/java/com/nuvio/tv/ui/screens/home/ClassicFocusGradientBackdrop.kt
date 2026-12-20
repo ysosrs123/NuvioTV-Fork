@@ -73,7 +73,7 @@ internal fun ClassicFocusGradientBackdrop(
     var activeSlot by remember { mutableIntStateOf(0) }
     // crossfadeProgress: 0 = slot 0 fully visible, 1 = slot 1 fully visible
     var crossfadeTarget by remember { mutableFloatStateOf(0f) }
-    val crossfadeProgress by animateFloatAsState(
+    val crossfadeProgress = animateFloatAsState(
         targetValue = crossfadeTarget,
         animationSpec = tween(durationMillis = overlayDuration),
         label = "classicFocusGradientCrossfade"
@@ -84,7 +84,9 @@ internal fun ClassicFocusGradientBackdrop(
             Triple(artworkProvider(), visibleProvider(), updatesPausedProvider())
         }.collectLatest { (artwork, visible, updatesPaused) ->
             if (!visible || updatesPaused) return@collectLatest
+            val currentActiveColor = if (activeSlot == 0) slotColors.first else slotColors.second
             if (artwork == null) {
+                if (currentActiveColor == Color.Transparent) return@collectLatest
                 // Fade to transparent: put transparent on the incoming slot
                 val nextSlot = 1 - activeSlot
                 slotColors = if (nextSlot == 0) {
@@ -109,6 +111,8 @@ internal fun ClassicFocusGradientBackdrop(
                 resolved.color
             }
 
+            if (color == currentActiveColor) return@collectLatest
+
             // Place new color on the inactive slot, then animate towards it.
             val nextSlot = 1 - activeSlot
             slotColors = if (nextSlot == 0) {
@@ -123,34 +127,35 @@ internal fun ClassicFocusGradientBackdrop(
 
     val color0 = slotColors.first
     val color1 = slotColors.second
-    // Only crossing visibility thresholds changes composition. Alpha advances in the layers.
-    val slot0Visible by remember { derivedStateOf { crossfadeProgress <= 0.995f } }
-    val slot1Visible by remember { derivedStateOf { crossfadeProgress >= 0.005f } }
+    val showSlot0 by remember(color0) {
+        derivedStateOf { color0 != Color.Transparent && (1f - crossfadeProgress.value) >= 0.005f }
+    }
+    val showSlot1 by remember(color1) {
+        derivedStateOf { color1 != Color.Transparent && crossfadeProgress.value >= 0.005f }
+    }
 
     // Skip compositing entirely when both layers are invisible.
-    if ((color0 == Color.Transparent || !slot0Visible) &&
-        (color1 == Color.Transparent || !slot1Visible)
-    ) return
+    if (!showSlot0 && !showSlot1) return
 
     Box(modifier = modifier.fillMaxSize()) {
-        if (color0 != Color.Transparent && slot0Visible) {
+        if (showSlot0) {
             Canvas(
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {
-                        alpha = 1f - crossfadeProgress
+                        alpha = 1f - crossfadeProgress.value
                         compositingStrategy = CompositingStrategy.Offscreen
                     }
             ) {
                 drawFocusGradient(color0)
             }
         }
-        if (color1 != Color.Transparent && slot1Visible) {
+        if (showSlot1) {
             Canvas(
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {
-                        alpha = crossfadeProgress
+                        alpha = crossfadeProgress.value
                         compositingStrategy = CompositingStrategy.Offscreen
                     }
             ) {

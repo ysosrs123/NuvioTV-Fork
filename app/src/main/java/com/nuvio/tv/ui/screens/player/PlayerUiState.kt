@@ -136,6 +136,7 @@ data class PlayerUiState(
     val showAudioOverlay: Boolean = false,
     val showSubtitleOverlay: Boolean = false,
     val showSubtitleStylePanel: Boolean = false,
+    val subtitleSyncPanel: SubtitleSyncPanelState? = null,
     val showSubtitleTimingDialog: Boolean = false,
     val showSubtitleDelayOverlay: Boolean = false,
     val subtitleDelayMs: Int = 0,
@@ -418,6 +419,9 @@ sealed class PlayerEvent {
     data class OnSelectSubtitleTrack(val index: Int, val openPanel: Boolean = true) : PlayerEvent()
     data object OnDisableSubtitles : PlayerEvent()
     data object OnDisableSubtitlesQuietly : PlayerEvent()
+    data object OnOpenSubtitleSyncPanel : PlayerEvent()
+    data object OnDismissSubtitleSyncPanel : PlayerEvent()
+    data class OnApplySubtitleSyncAction(val action: SubtitleSyncAction) : PlayerEvent()
     data class OnSelectAddonSubtitle(val subtitle: Subtitle, val openPanel: Boolean = true) : PlayerEvent()
     data class OnSetPlaybackSpeed(val speed: Float) : PlayerEvent()
     data object OnToggleControls : PlayerEvent()

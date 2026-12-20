@@ -7,46 +7,70 @@ import com.nuvio.tv.data.local.ProfileDataStoreFactory
 import com.nuvio.tv.data.local.ContinueWatchingSnapshotStorage
 import com.nuvio.tv.domain.model.UserProfile
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.take
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class ProfileManager @Inject constructor(
+class ProfileManager internal constructor(
     private val profileDataStore: ProfileDataStore,
     private val factory: ProfileDataStoreFactory,
     private val credentialStores: Set<@JvmSuppressWildcards ProfileScopedCredentialStore>,
-    @ApplicationContext private val context: Context,
+    private val context: Context,
+    private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val snapshotStorage: ContinueWatchingSnapshotStorage = ContinueWatchingSnapshotStorage(context)
 ) {
+    @Inject
+    constructor(
+        profileDataStore: ProfileDataStore,
+        factory: ProfileDataStoreFactory,
+        credentialStores: Set<@JvmSuppressWildcards ProfileScopedCredentialStore>,
+        @ApplicationContext context: Context,
+        snapshotStorage: ContinueWatchingSnapshotStorage
+    ) : this(profileDataStore, factory, credentialStores, context, Dispatchers.IO, snapshotStorage)
+
     companion object {
         const val MAX_PROFILES = 6
     }
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    /** Collects the profile store and runs a removed profile's data removal; tests pass their own dispatcher. */
+    private val scope = CoroutineScope(SupervisorJob() + dispatcher)
 
     // An admission stamp also catches rapid selections whose intermediate ID is conflated.
     private val _profileSelectionRevision = kotlinx.coroutines.flow.MutableStateFlow(0L)
     internal val profileSelectionRevision: StateFlow<Long> get() = _profileSelectionRevision
     internal val profileHistoryGenerationChanges: StateFlow<Long> get() = factory.historyGenerationChanges
 
+    val resolvedActiveProfileId: StateFlow<Int?> = profileDataStore.activeProfileId
+        .stateIn(scope, SharingStarted.Eagerly, null)
+
     val activeProfileId: StateFlow<Int> = profileDataStore.activeProfileId
         .stateIn(scope, SharingStarted.Eagerly, 1)
 
-    val activeProfileReady: StateFlow<Boolean> = profileDataStore.activeProfileId
-        .map { true }
+    /**
+     * True once [activeProfileId] itself holds the persisted profile, so a reader that waits for it never gets the
+     * default profile 1 on a cold start. Stays true after.
+     */
+    val activeProfileReady: StateFlow<Boolean> = combine(resolvedActiveProfileId, activeProfileId) { resolved, active ->
+        resolved != null && resolved == active
+    }
+        .filter { it }
+        .take(1)
         .stateIn(scope, SharingStarted.Eagerly, false)
 
     val hasEverSelectedProfile: StateFlow<Boolean> = profileDataStore.hasEverSelectedProfile
@@ -77,9 +101,17 @@ class ProfileManager @Inject constructor(
 
     suspend fun savedActiveProfileId(): Int = profileDataStore.activeProfileId.first()
 
+    suspend fun currentPersistedActiveProfileId(): Int = savedActiveProfileId()
+
     /** Remember last profile and whether a profile was ever picked, as saved; the state flows start out false. */
     suspend fun savedRememberLastProfile(): Boolean =
         profileDataStore.rememberLastProfileEnabled.first() && profileDataStore.hasEverSelectedProfile.first()
+
+    /**
+     * True from the moment [profileId]'s data starts being deleted until a profile reusing its id is created or listed.
+     * Writes pinned to a profile skip it, so they cannot recreate a deleted profile's files.
+     */
+    fun isProfileDeleted(profileId: Int): Boolean = factory.isProfileDeleted(profileId)
 
     suspend fun setActiveProfile(id: Int) = snapshotStorage.lifecycleMutex.withLock {
         val exists = profileDataStore.profilesList.first().any { it.id == id }
@@ -139,8 +171,9 @@ class ProfileManager @Inject constructor(
     suspend fun deleteProfile(id: Int): Boolean = snapshotStorage.lifecycleMutex.withLock {
         if (id == 1) return@withLock false
         if (profileDataStore.profilesList.first().none { it.id == id }) return@withLock false
-        // A cancelled waiter cannot enter. An admitted retirement must finish its metadata cleanup.
-        withContext(NonCancellable) {
+        // A cancelled waiter cannot enter. An admitted retirement must finish its metadata cleanup, off the caller's
+        // thread: callers are screens, and the removal does blocking I/O.
+        withContext(NonCancellable + dispatcher) {
             removeLocalProfileData(id)
             profileDataStore.deleteProfile(id)
             profiles.first { entries -> entries.none { it.id == id } }
@@ -154,23 +187,38 @@ class ProfileManager @Inject constructor(
      * the next profile created with the same id would otherwise inherit it.
      */
     suspend fun replaceAllProfiles(remoteProfiles: List<UserProfile>) {
-        val previousIds = profileDataStore.profilesList.first().map { it.id }.toSet()
-        profileDataStore.replaceAllProfiles(remoteProfiles)
-        onProfilesReplaced(previousIds, remoteProfiles)
+        publishRemoteProfiles(remoteProfiles) {
+            profileDataStore.replaceAllProfiles(remoteProfiles)
+            true
+        }
     }
 
-    /** Clears local data of profiles that a server replacement removed from [previousIds]. */
-    suspend fun onProfilesReplaced(previousIds: Set<Int>, remoteProfiles: List<UserProfile>) =
+    /**
+     * Publishes a server profile list through [write], never inside a local create or delete. Every listed id takes
+     * writes before the list is visible, since a listed profile can become active at once; profiles the list no
+     * longer has lose their local data. Returns false when [write] declined.
+     */
+    suspend fun publishRemoteProfiles(remoteProfiles: List<UserProfile>, write: suspend () -> Boolean): Boolean =
         snapshotStorage.lifecycleMutex.withLock {
-            withContext(NonCancellable) {
+            withContext(NonCancellable + dispatcher) {
+                val previousIds = profileDataStore.profilesList.first().map { it.id }.toSet()
                 val remoteIds = remoteProfiles.map { it.id }.toSet()
+                remoteIds.forEach { id ->
+                    snapshotStorage.reopenListedProfile(id)
+                    factory.markProfileCreated(id)
+                }
+                if (!write()) {
+                    (remoteIds - previousIds).forEach { id -> removeLocalProfileData(id) }
+                    return@withContext false
+                }
                 (previousIds - remoteIds).forEach { id -> removeLocalProfileData(id) }
-                (remoteIds - previousIds).forEach { id -> factory.markProfileCreated(id) }
+                true
             }
         }
 
-    private suspend fun removeLocalProfileData(id: Int) {
-        if (id == 1) return
+    private suspend fun removeLocalProfileData(id: Int) = withContext(dispatcher) {
+        if (id == 1) return@withContext
+        // Credential stores write synchronously (e.g. SharedPreferences.commit()).
         credentialStores.forEach { store -> store.removeProfile(id) }
         runCatching { com.nuvio.tv.core.ratinglimit.ratingLimitGate(context).forgetProfile(id) }
         runCatching { pinAskStore(context).forgetProfile(id) }
@@ -184,8 +232,9 @@ class ProfileManager @Inject constructor(
         true
     }
 
-    private suspend fun deleteProfileDataAsync(profileId: Int) = withContext(Dispatchers.IO) {
-        if (profileId == 1) return@withContext
+    /** Runs on [dispatcher], from [removeLocalProfileData]. */
+    private suspend fun deleteProfileDataAsync(profileId: Int) {
+        if (profileId == 1) return
 
         factory.clearProfile(profileId)
         com.nuvio.tv.ui.v2.profile.ProfilePosterWall.clear(context, profileId)
@@ -207,9 +256,11 @@ class ProfileManager @Inject constructor(
             pluginCodeDir.deleteRecursively()
         }
 
-        // Continue Watching cache that Home shows before its pipeline has run.
+        // Continue Watching cache that Home shows before its pipeline has run. Profile ids are reused,
+        // so every per-profile file goes, or a new profile with this id would start with them.
+        val cwCacheFiles = listOf("inprogress", "nextup", "nonextup", "premieres").map { "${it}_$profileId.json" }
         File(context.filesDir, "cw_enrichment").listFiles()?.forEach { file ->
-            if (file.name == "inprogress_$profileId.json" || file.name == "nextup_$profileId.json") {
+            if (file.name in cwCacheFiles) {
                 file.delete()
             }
         }

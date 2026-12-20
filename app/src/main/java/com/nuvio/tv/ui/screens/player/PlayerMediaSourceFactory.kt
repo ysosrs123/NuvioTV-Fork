@@ -54,6 +54,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.yield
 import com.nuvio.tv.core.network.IPv4FirstDns
 import com.nuvio.tv.core.network.NoDelaySocketFactory
+import com.nuvio.tv.core.player.RenderTimeSubtitles
 import com.nuvio.tv.core.player.VodCacheSizing
 import com.nuvio.tv.data.local.PlayerSettings
 import com.nuvio.tv.data.local.VodCacheSizeMode
@@ -250,12 +251,13 @@ internal class PlayerMediaSourceFactory(
     // PlayerPlaybackNetworking.playbackHttpClient inside this file.
     // Many piece sockets at once: each keeps the kernel's own window, so they cannot pile up big receive buffers.
     private val chunkSessionHttpClient by lazy {
-        PlayerPlaybackNetworking.playbackHttpClient.newBuilder()
+        val http1Client = PlayerPlaybackNetworking.playbackHttpClient.newBuilder()
             .socketFactory(NoDelaySocketFactory)
             .cookieJar(NuvioApplication.extensionCookieJar)
             .let { NuvioExoPlayerPerformanceHelper.applyNetworkOptimizations(it) }
             .let(::withChunkSessionTimeouts)
             .build()
+        PlayerPlaybackNetworking.withHttp2On426Fallback(http1Client)
     }
 
     private val chunkSessionSlowStartHttpClient by lazy {
@@ -558,6 +560,14 @@ internal class PlayerMediaSourceFactory(
             )
         ) {
             autoSpeedupFactory(context, url, LedgerDataSourceFactory(httpDataSourceFactory), sanitizedHeaders)
+        } else if (!isHls && !isDash && RedirectPinningDataSource.isHttpUrl(url)) {
+            LedgerDataSourceFactory(
+                RedirectPinningDataSource.Factory(
+                    upstream = httpDataSourceFactory,
+                    requestedUrl = url,
+                    requestHeaders = sanitizedHeaders
+                )
+            )
         } else {
             LedgerDataSourceFactory(httpDataSourceFactory)
         }
@@ -733,11 +743,12 @@ internal class PlayerMediaSourceFactory(
         // after frame 0; without FLAG_ALLOW_NON_IDR_KEYFRAMES, H264Reader emits no keyframes after t=0,
         // breaking in-buffer seeks, audio track switches, and post-seek video recovery.
         val payloadReaders = BdavTsPayloadReaderFactory.withDefaults(BDAV_TS_PAYLOAD_READER_FLAGS)
-        // Subtitle samples, the disc's PGS among them, are parsed into cues here, as the text renderer expects.
+        // Subtitle samples are parsed into cues here, except the disc's PGS: it reaches the text
+        // renderer raw, so only the selected track is decoded.
         val extractor = TsExtractor(
             TsExtractor.MODE_SINGLE_PMT,
             /* extractorFlags= */ 0,
-            DefaultSubtitleParserFactory(),
+            RenderTimeSubtitles.extractionParsers(DefaultSubtitleParserFactory(), autoSyncObservesText = true),
             TimestampAdjuster(0),
             payloadReaders,
             BDAV_TIMESTAMP_SEARCH_BYTES

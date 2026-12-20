@@ -30,7 +30,9 @@ import com.nuvio.tv.core.network.ServerTrust
 import com.nuvio.tv.core.network.imageNetworkFetcherFactory
 import com.nuvio.tv.core.network.withServerTrust
 import com.nuvio.tv.data.mediaserver.ServerUserStateProjection
+import com.nuvio.tv.data.repository.LibraryStatusAutomation
 import com.nuvio.tv.data.simkl.SimklAnimeIdPreferenceHolder
+import dagger.Lazy
 import dagger.hilt.android.HiltAndroidApp
 import okhttp3.Cookie
 import okhttp3.CookieJar
@@ -53,9 +55,10 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
     @Inject lateinit var androidTvChannelSyncService: AndroidTvChannelSyncService
     @Inject lateinit var playerSettingsDataStore: PlayerSettingsDataStore
     @Inject lateinit var simklAnimeIdPreferenceHolder: SimklAnimeIdPreferenceHolder
-    @Inject lateinit var serverUserStateProjection: ServerUserStateProjection
-    @Inject lateinit var siloArtworkRefresher: com.nuvio.tv.data.mediaserver.silo.SiloArtworkRefresher
-    @Inject lateinit var plexArtworkSigner: com.nuvio.tv.data.mediaserver.plex.PlexArtworkSigner
+    @Inject lateinit var serverUserStateProjection: Lazy<ServerUserStateProjection>
+    @Inject lateinit var libraryStatusAutomation: Lazy<LibraryStatusAutomation>
+    @Inject lateinit var siloArtworkRefresher: Lazy<com.nuvio.tv.data.mediaserver.silo.SiloArtworkRefresher>
+    @Inject lateinit var plexArtworkSigner: Lazy<com.nuvio.tv.data.mediaserver.plex.PlexArtworkSigner>
     @Inject lateinit var reportOutbox: com.nuvio.tv.data.repository.ReportOutbox
     @Inject lateinit var reportStatusChecker: com.nuvio.tv.data.repository.ReportStatusChecker
     @Inject lateinit var screensaverController: com.nuvio.tv.core.player.ScreensaverController
@@ -131,9 +134,17 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
     private fun startScreenServices() {
         com.nuvio.tv.data.repository.ArcMainWatchdog.start(this)
         com.nuvio.tv.data.repository.ArcHeartbeat.start(this) { screensaverController.playbackActive.value }
-        serverUserStateProjection.start()
+        serverUserStateProjection.get().start()
         reportOutbox.start()
         reportStatusChecker.start()
+    }
+
+    private val deferredServicesStarted = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    /** Work that can wait until Home has drawn its first frame; MainActivity calls it on its first resume. */
+    fun startDeferredServices() {
+        if (!deferredServicesStarted.compareAndSet(false, true)) return
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch { libraryStatusAutomation.get().start() }
     }
 
     // Files read on the screen thread while the app is set up: opened here first so they load in parallel.
@@ -149,6 +160,7 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
         com.nuvio.tv.core.image.PosterUpdates.started(System.currentTimeMillis(), android.os.SystemClock.elapsedRealtime())
         warmStartPreferences()
         com.nuvio.tv.core.network.ArcDns.init(this)
+        com.nuvio.tv.core.network.ArcProxy.init(this)
         (getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).let { am ->
             val info = ActivityManager.MemoryInfo().also(am::getMemoryInfo)
             com.nuvio.tv.core.image.HomeLoadLevel.init(info.totalMem, am.isLowRamDevice, Runtime.getRuntime().availableProcessors())
@@ -159,6 +171,8 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
         if (uiDefaultsUpgrade.pending()) kotlinx.coroutines.runBlocking(kotlinx.coroutines.Dispatchers.IO) { runCatching { uiDefaultsUpgrade.run() } }
         if (appearanceTidyUpgrade.pending()) kotlinx.coroutines.runBlocking(kotlinx.coroutines.Dispatchers.IO) { runCatching { appearanceTidyUpgrade.run() } }
         com.nuvio.tv.data.repository.ArcCrashFile.install(this) { screensaverController.playbackActive.value }
+        com.nuvio.tv.data.repository.ArcDeadProcessLog.start(this)
+        com.nuvio.tv.core.player.BoxOwnOutput.warm()
         com.nuvio.tv.data.repository.ArcBuildLog.start(this)
         super.registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityCreated(activity: android.app.Activity, savedInstanceState: android.os.Bundle?) {
@@ -277,17 +291,17 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
                 .callTimeout(8, TimeUnit.SECONDS)
                 .addInterceptor(
                     com.nuvio.tv.data.mediaserver.silo.SiloArtworkInterceptor({
-                        if (::siloArtworkRefresher.isInitialized) siloArtworkRefresher else null
+                        if (::siloArtworkRefresher.isInitialized) siloArtworkRefresher.get() else null
                     })
                 )
                 .addInterceptor(
                     com.nuvio.tv.data.mediaserver.plex.PlexArtworkInterceptor({
-                        if (::plexArtworkSigner.isInitialized) plexArtworkSigner else null
+                        if (::plexArtworkSigner.isInitialized) plexArtworkSigner.get() else null
                     })
                 )
                 .addNetworkInterceptor(
                     com.nuvio.tv.data.mediaserver.plex.PlexArtworkInterceptor.Token {
-                        if (::plexArtworkSigner.isInitialized) plexArtworkSigner else null
+                        if (::plexArtworkSigner.isInitialized) plexArtworkSigner.get() else null
                     }
                 )
                 .addInterceptor { chain ->

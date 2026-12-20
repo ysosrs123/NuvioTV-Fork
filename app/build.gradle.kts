@@ -584,7 +584,7 @@ dependencies {
     implementation(files(
         "libs/lib-decoder-av1-release.aar"
     ))
-    implementation(files("libs/lib-nuvio-engine-android-0.1.7.aar"))
+    implementation(files("libs/lib-nuvio-engine-android-0.1.9.aar"))
     if (useLocalFfmpegDecoder) {
         implementation(project(":ffmpeg-decoder-downmix"))
     } else {

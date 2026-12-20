@@ -512,6 +512,7 @@ internal fun PlayerRuntimeController.initializePlayer(
             heldAudioPathJob = null
             forceDv7ToHevc = false
             mpvDelayStartAfterAfrSwitch = false
+            mpvAfrDisplayHz = 0f
             // Fresh stream, fresh track-AFR state.
             // Bump the generation so an in-flight track-AFR coroutine
             // from the previous stream stands down in its finally.
@@ -554,10 +555,10 @@ internal fun PlayerRuntimeController.initializePlayer(
             // PCM/passthrough policy in place (Media3 1.8.0 BT semantics; do not rebuild).
             rearmOutputChecksForNewPlayer()
             registerAudioDelayRouteCallback()
-            currentAudioOutputRoute = AudioOutputRouteDetector.detect(context)
+            currentAudioOutputRoute = audioServiceRead { AudioOutputRouteDetector.detect(context) }
             restoreIecPlainWriterForRoute()
             tunnelingBlockedByUsbAudio = playerSettings.effectiveTunnelingEnabled &&
-                AudioOutputRouteDetector.isUsbMediaOutput(context, currentAudioOutputRoute)
+                audioServiceRead { AudioOutputRouteDetector.isUsbMediaOutput(context, currentAudioOutputRoute) }
             if (tunnelingBlockedByUsbAudio) {
                 Log.i(
                     PlayerRuntimeController.TAG,
@@ -739,6 +740,7 @@ internal fun PlayerRuntimeController.initializePlayer(
             rebufferDelivery.reset(SystemClock.elapsedRealtime(), ArcTraffic.rxBytes())
             lastSeekWallMs = 0L
             resetLateVideoWatch()
+            resetTunnelSeekRecover()
             cancelPausedOutputCheck()
             seekReadyLogPending = false
             currentRebufferSeekInduced = false
@@ -1452,7 +1454,7 @@ internal fun PlayerRuntimeController.initializePlayer(
             // Bluetooth media sink (A2DP / LE Audio): Media3 only advertises PCM. Do not attempt
             // optical/HDMI passthrough — decode to PCM and let the BT stack encode SBC/AAC/aptX/LDAC.
             val isBluetoothAudioOutput = currentAudioOutputRoute?.isBluetooth == true ||
-                AudioOutputRouteDetector.isBluetoothMediaOutput(context)
+                audioServiceRead { AudioOutputRouteDetector.isBluetoothMediaOutput(context) }
             // Force-optical must never win over Bluetooth: AC3/DTS AudioTrack to A2DP fails hard.
             val isForcePassthroughActive = AudioInitPcmRule.forcedDolbyDigitalActive(
                 settingOn = playerSettings.forceOpticalPassthrough,
@@ -1729,7 +1731,10 @@ internal fun PlayerRuntimeController.initializePlayer(
                             dv5Enabled = playerSettings.dv5ToDv81Enabled,
                             manualDv81 = manualDv81Selected && !dv7Mode1Forced,
                             autoMode2 = autoDv81Mode2 && !dv7Mode1Forced,
-                            relabelUnlabelledP5 = DolbyVisionBaseLayerPolicy.decodesProfile5()
+                            relabelUnlabelledP5 = DolbyVisionBaseLayerPolicy.decodesProfile5(),
+                            observeProfile7 = DoviBridge.isAvailable() && PlaybackStatsDv.probesNativeProfile7(
+                                effectiveDv7Mode.name, mapDv7ToHevcEnabled, rewritesAllowed
+                            )
                         ),
                         stripDvRpu = rewritesAllowed && stripDvRpuEnabled,
                         stripHdr10PlusSei = rewritesAllowed && stripHdr10PlusSei,
@@ -2533,6 +2538,8 @@ internal fun PlayerRuntimeController.initializePlayer(
                             noteHdmiOutputSoon()
                         }
                         tunneledFirstFrameAssumed = false
+                        tunnelSeekPictureSeen = true
+                        if (this@apply.isTunnelingEnabled) tunnelFramesReported = true
                         if (com.nuvio.tv.core.formatcheck.FormatCheckSession.active) {
                             com.nuvio.tv.core.formatcheck.FormatCheckSession.onFirstFrame()
                         }
@@ -3592,6 +3599,7 @@ internal fun PlayerRuntimeController.initializePlayer(
                             bufferMemoryKeeper?.onSeek()
                             // The late-video resync would follow a freeze re-seek with an ordinary seek of its own.
                             if (!positionStallSelfSeek) onSeekForLateVideoWatch()
+                            onSeekForTunnelSeekRecover()
                             cancelPausedOutputCheck()
                             seekReadyLogPending = true
                             seekReadyLogTargetMs = newPosition.positionMs
@@ -3600,6 +3608,7 @@ internal fun PlayerRuntimeController.initializePlayer(
                 }
                 currentExoAnalyticsListener = exoAnalyticsListenerForStream
                 addAnalyticsListener(exoAnalyticsListenerForStream)
+                addAnalyticsListener(com.nuvio.tv.core.report.ArcVideoDecoders.watch(this, "player"))
             }
             if (!startupSubtitlePreparation.fetchCompleted) {
                 fetchAddonSubtitles()
@@ -3829,6 +3838,7 @@ internal fun PlayerRuntimeController.resetLoadingOverlayForNewStream() {
     // stream of a binge and stay inert on every transition after it.
     placeholderProbeDone = false
     placeholderRejectedForCurrentStream = false
+    placeholderDurationRejectSinceMs = 0L
     noticeReaskJob?.cancel()
     noticeReaskJob = null
     PlaybackByteCounter.firstLengthListener = { url, length ->
@@ -4073,6 +4083,7 @@ private class SubtitleOffsetRenderersFactory(
             SilentHdmiBox.SinkPath.BLUETOOTH_PCM -> {
                 DefaultAudioSink.Builder()
                     .setAudioCapabilities(AudioOutputRouteDetector.bluetoothPcmOnlyCapabilities())
+                    .setAudioTrackBufferSizeProvider(bluetoothPcmBufferSizeProvider)
             }
             SilentHdmiBox.SinkPath.FORCE_AC3 -> {
                 val pinned = buildStableAudioCapabilities(context, true)
@@ -4091,7 +4102,11 @@ private class SubtitleOffsetRenderersFactory(
             .setEnableFloatOutput(enableFloatOutput)
             .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
             .setAudioProcessors(arrayOf(gainAudioProcessor))
-            .setAudioTrackBufferSizeProvider(cappedPassthroughBufferSizeProvider)
+            .apply {
+                if (sinkPath != SilentHdmiBox.SinkPath.BLUETOOTH_PCM) {
+                    setAudioTrackBufferSizeProvider(cappedPassthroughBufferSizeProvider)
+                }
+            }
         val baseAudioSink = builder.build()
         // Read-only capability snapshot for the diagnostics page. Never opens an
         // AudioTrack - startup IEC61937 activity is a wedge risk on some HALs.
@@ -4123,6 +4138,8 @@ private class SubtitleOffsetRenderersFactory(
         val iecAudioSink = IecPassthroughAudioSink(
             sink = AudioSyncTaps.wrapAudioSink(baseAudioSink),
             trueHdBufferTargetMs = com.nuvio.tv.ui.screens.player.iec.IecStallMargin.trueHdBufferMs(smallBox),
+            // `setprop debug.nuvio.iec.atmos_hold pause` holds Atmos on pause bursts again instead of 7.1 silence.
+            trueHdAtmosPauseBursts = am9SystemProperty("debug.nuvio.iec.atmos_hold") == "pause",
             hbrIecEnabled = !useSystemPassthrough && !forceOpticalPassthrough && !bluetoothForcePcm && !iecOff,
             onIecBecameReady = {
                 Handler(Looper.getMainLooper()).post {
@@ -4143,7 +4160,13 @@ private class SubtitleOffsetRenderersFactory(
             trueHdResumeBlankEnabled = true,
             // `setprop debug.nuvio.iec.hold_fill off` keeps the empty MAT frames and DTS core silence, for comparing on a box.
             trueHdSilenceEnabled = holdFill,
-            dtsHdHoldPauseEnabled = holdFill
+            dtsHdHoldPauseEnabled = holdFill,
+            dolbyIecEnabled = com.nuvio.tv.ui.screens.player.iec.dolbyOwnIecEnabled(
+                am9SystemProperty("debug.nuvio.iec.dolby"),
+                smallBox,
+                deniedTranscodeMimes.isNotEmpty()
+            ),
+            prerollMs = com.nuvio.tv.ui.screens.player.iec.iecPrerollMs(am9SystemProperty("debug.nuvio.iec.preroll"))
         )
         val playbackSpeedAwareAudioSink = PlaybackSpeedAwareAudioSink(
             sink = iecAudioSink,
@@ -4855,6 +4878,25 @@ private val defaultAudioTrackBuffers = DefaultAudioTrackBufferSizeProvider.Build
     .setMaxPcmBufferDurationUs(PCM_AUDIO_TRACK_BUFFER_US)
     .build()
 
+// A Bluetooth sink holds a second: a short stall on the player thread then no longer empties the soundbar's
+// stream, which some soundbars answer by dropping the link.
+internal const val BLUETOOTH_PCM_AUDIO_TRACK_BUFFER_US = 1_000_000
+
+private val bluetoothAudioTrackBuffers = DefaultAudioTrackBufferSizeProvider.Builder()
+    .setMinPcmBufferDurationUs(BLUETOOTH_PCM_AUDIO_TRACK_BUFFER_US)
+    .setMaxPcmBufferDurationUs(BLUETOOTH_PCM_AUDIO_TRACK_BUFFER_US)
+    .build()
+
+internal val bluetoothPcmBufferSizeProvider =
+    DefaultAudioSink.AudioTrackBufferSizeProvider { minBuffer, encoding, outputMode, pcmFrameSize, sampleRate, bitrate, maxSpeed ->
+        maxOf(
+            minBuffer,
+            bluetoothAudioTrackBuffers.getBufferSizeInBytes(
+                minBuffer, encoding, outputMode, pcmFrameSize, sampleRate, bitrate, maxSpeed
+            )
+        )
+    }
+
 internal val cappedPassthroughBufferSizeProvider =
     DefaultAudioSink.AudioTrackBufferSizeProvider { minBuffer, encoding, outputMode, pcmFrameSize, sampleRate, bitrate, maxSpeed ->
         val size = defaultAudioTrackBuffers.getBufferSizeInBytes(
@@ -5158,6 +5200,19 @@ private fun PlayerRuntimeController.recordFirstFrameDiagnostics(
         result = "Played"
     )
     lastPlaybackDiagnosticsForReport = finalDiagnostics
+    if (finalDiagnostics.dv7ModeEffective == "OFF" && sourceProfile == 7) {
+        val elType = finalDiagnostics.dvElType
+        scope.launch {
+            val line = withContext(Dispatchers.IO) {
+                "DV_NATIVE_P7: el=${elType ?: "unknown"} " +
+                    "elInStream=${DolbyVisionConversionStats.getElPresent() ?: "unknown"} " +
+                    "felModule=${if (com.nuvio.tv.core.player.DvFelModule.checkNow()) "loaded" else "not seen"} " +
+                    "devDvfel=${com.nuvio.tv.core.player.DvFelModule.devNodePresent()}"
+            }
+            Log.i(PlayerRuntimeController.TAG, line)
+            playbackAnalyticsDiagnostics.recordRawEventLine(line)
+        }
+    }
     if (_uiState.value.showStreamInfoOverlay) {
         val refreshedInfo = buildStreamInfoData()
         _uiState.update { it.copy(streamInfoData = refreshedInfo) }

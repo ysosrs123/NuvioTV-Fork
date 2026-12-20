@@ -67,8 +67,9 @@ class ServerUserStateProjection internal constructor(
 
     fun start() {
         scope.launch {
-            catalog.detailsLoaded.collect { details ->
-                guarded("apply server user state") { apply(details) }
+            profileManager.resolvedActiveProfileId.first { it != null }
+            catalog.detailsLoaded.collect { event ->
+                guarded("apply server user state") { apply(event) }
             }
         }
         scope.launch {
@@ -97,34 +98,51 @@ class ServerUserStateProjection internal constructor(
         }
     }
 
-    suspend fun apply(details: ServerItemDetails) {
+    /** Applies [event] only while its profile is the saved active one; right after a switch memory can lag. */
+    suspend fun apply(event: ServerDetailsLoadedEvent) {
+        if (event.profileId != profileManager.savedActiveProfileId()) return
+        apply(event.details, event.profileId)
+    }
+
+    /** Mirrors [details] into [profileId]'s history. Each read and write first checks that the profile still exists. */
+    suspend fun apply(details: ServerItemDetails, profileId: Int = profileManager.activeProfileId.value) {
         val meta = details.meta
         val ref = ServerItemRef.parse(meta.id) ?: return
-        val connection = repository.connection(ref.connectionId) ?: return
+        fun profileDeleted() = profileManager.isProfileDeleted(profileId)
+        if (profileDeleted()) return
+        val connection = repository.connection(ref.connectionId, profileId) ?: return
         val isSeries = meta.type == ContentType.SERIES
-        val profileId = profileManager.activeProfileId.value
 
         if (connection.importContinueWatching) {
-            val progress = details.userStates
+            val candidates = details.userStates
                 .filter { it.isInProgress() }
                 .map { it.toProgress(meta, isSeries, ServerCatalog.baseUrl(connection.id)) }
-                .filter { isNewer(it, isSeries, profileId) }
+            val progress = mutableListOf<WatchProgress>()
+            for (candidate in candidates) {
+                if (profileDeleted()) return
+                if (isNewer(candidate, isSeries, profileId)) progress += candidate
+            }
+            if (profileDeleted()) return
             watchProgressRepository.saveProgressBatch(progress, profileId, syncRemote = false)
         }
 
         val states = details.userStates.filter { !isSeries || (it.season != null && it.episode != null) }
+        if (profileDeleted()) return
         val watchedEpisodes = if (isSeries) watchedItemsPreferences.getWatchedEpisodesForContent(meta.id, profileId).first() else emptySet()
+        if (profileDeleted()) return
         val movieWatched = !isSeries && watchedItemsPreferences.observeAllItems(profileId).first()
             .any { it.contentId == meta.id && it.season == null && it.episode == null }
         fun ServerUserState.isWatchedLocally(): Boolean =
             if (isSeries) (season!! to episode!!) in watchedEpisodes else movieWatched
 
         val (played, unplayed) = states.partition { it.played }
+        if (profileDeleted()) return
         watchedItemsPreferences.markAsWatchedBatch(
             played.filterNot { it.isWatchedLocally() }.map { it.toWatchedItem(meta, isSeries) },
             profileId
         )
         val unwatched = unplayed.filter { it.isWatchedLocally() }
+        if (profileDeleted()) return
         if (isSeries) {
             watchedItemsPreferences.unmarkAsWatchedBatch(meta.id, unwatched.map { it.season!! to it.episode!! }, profileId)
         } else if (unwatched.isNotEmpty()) {

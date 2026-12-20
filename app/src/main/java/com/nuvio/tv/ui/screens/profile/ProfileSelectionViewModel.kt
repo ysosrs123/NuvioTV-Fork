@@ -26,6 +26,7 @@ import com.nuvio.tv.domain.model.UserProfile
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -310,9 +311,13 @@ class ProfileSelectionViewModel @Inject constructor(
 
     fun deleteProfile(id: Int) {
         viewModelScope.launch {
-            profileManager.deleteProfile(id)
-            profileSyncService.deleteProfileData(id)
-            profileSyncService.pushToRemote()
+            // Not cancellable as a whole: Back mid-delete cancels this scope, and a delete that stops after
+            // its local half leaves the profile on the server, so the next pull lists it again, empty.
+            withContext(NonCancellable) {
+                profileManager.deleteProfile(id)
+                profileSyncService.deleteProfileData(id)
+                profileSyncService.pushToRemote()
+            }
             refreshProfilePinStates()
         }
     }

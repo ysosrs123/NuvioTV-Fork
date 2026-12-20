@@ -16,6 +16,7 @@ import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import com.nuvio.tv.ui.screens.home.HeroBackdropState
 import java.util.UUID
 
 /**
@@ -44,6 +45,9 @@ class NavSessionViewModelStoreHolder : ViewModel() {
 
     fun endSession(session: String) {
         stores.remove(session)?.clear()
+        // The hero seeds a newly composed Home with the last displayed picture, which is process-wide.
+        // The next session (e.g. another profile's) must not start on this one's.
+        HeroBackdropState.reset()
     }
 
     override fun onCleared() {

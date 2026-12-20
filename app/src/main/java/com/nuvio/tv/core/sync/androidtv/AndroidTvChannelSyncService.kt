@@ -5,6 +5,7 @@ import android.util.Log
 import com.nuvio.tv.core.poster.CustomPosterScreen
 import com.nuvio.tv.core.poster.patternForScreen
 import com.nuvio.tv.core.poster.withCustomPosterArt
+import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.core.recommendations.TvRecommendationManager
 import com.nuvio.tv.data.local.ContinueWatchingEnrichmentCache
 import com.nuvio.tv.data.local.LayoutPreferenceDataStore
@@ -49,7 +50,8 @@ class AndroidTvChannelSyncService @Inject constructor(
     private val layoutPreferenceDataStore: LayoutPreferenceDataStore,
     private val traktSettingsDataStore: TraktSettingsDataStore,
     private val tvRecommendationManager: TvRecommendationManager,
-    private val metaRepository: MetaRepository
+    private val metaRepository: MetaRepository,
+    private val profileManager: ProfileManager
 ) {
     private val scope = CoroutineScope(
         SupervisorJob() + Dispatchers.IO +
@@ -141,6 +143,11 @@ class AndroidTvChannelSyncService @Inject constructor(
     }
 
     private suspend fun reconcileLocked(settings: ChannelSettingsSnapshot?, withWatchNext: Boolean) {
+        // Both snapshots of one profile: a switch between the two reads would mix two profiles' rows. The boot job
+        // runs this in a cold process, where the active profile is the default 1 until the saved one is read; the
+        // settings below follow the active profile, so they are read after that too.
+        profileManager.activeProfileReady.first { it }
+        val profileId = profileManager.activeProfileId.value
         val resolvedSettings = settings ?: runCatching {
             val daysCap = traktSettingsDataStore.continueWatchingDaysCap.first()
             val dismissed = traktSettingsDataStore.dismissedNextUpKeys.first()
@@ -151,9 +158,9 @@ class AndroidTvChannelSyncService @Inject constructor(
             return
         }
 
-        val inProgressItems = runCatching { cwEnrichmentCache.getInProgressSnapshot() }
+        val inProgressItems = runCatching { cwEnrichmentCache.getInProgressSnapshot(profileId) }
             .getOrDefault(emptyList())
-        val nextUpItems = runCatching { cwEnrichmentCache.getNextUpSnapshot() }
+        val nextUpItems = runCatching { cwEnrichmentCache.getNextUpSnapshot(profileId) }
             .getOrDefault(emptyList())
 
         val posterPattern = patternForScreen(

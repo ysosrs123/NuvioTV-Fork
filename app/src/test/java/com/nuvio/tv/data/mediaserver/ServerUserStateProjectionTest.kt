@@ -6,11 +6,19 @@ import com.nuvio.tv.data.local.WatchedItemsPreferences
 import com.nuvio.tv.domain.model.WatchProgress
 import com.nuvio.tv.domain.model.WatchedItem
 import com.nuvio.tv.domain.repository.WatchProgressRepository
+import io.mockk.coEvery
+import io.mockk.coJustRun
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -29,6 +37,7 @@ class ServerUserStateProjectionTest {
     }
     private val watchedPreferences = mockk<WatchedItemsPreferences>(relaxed = true)
     private val activeProfileIds = MutableStateFlow(1)
+    private val deletedProfiles = mutableSetOf<Int>()
     private val imports = MemoryResumeImports()
     private var now = 0L
     private val projection = ServerUserStateProjection(
@@ -37,7 +46,12 @@ class ServerUserStateProjectionTest {
         watchProgressRepository = progressRepository,
         watchProgressPreferences = progressPreferences,
         watchedItemsPreferences = watchedPreferences,
-        profileManager = mockk { every { activeProfileId } returns activeProfileIds },
+        profileManager = mockk {
+            every { activeProfileId } returns activeProfileIds
+            every { resolvedActiveProfileId } returns MutableStateFlow<Int?>(1)
+            every { isProfileDeleted(any()) } answers { firstArg<Int>() in deletedProfiles }
+            coEvery { savedActiveProfileId() } coAnswers { activeProfileIds.value }
+        },
         resumeImports = imports,
         clock = { now }
     )
@@ -107,6 +121,29 @@ class ServerUserStateProjectionTest {
         coVerify { watchedPreferences.markAsWatchedBatch(capture(marked), 1) }
         assertEquals(listOf(1 to 1), marked.captured.map { it.season to it.episode })
         coVerify { watchedPreferences.unmarkAsWatchedBatch(seriesId, listOf(1 to 3), 1) }
+        assertTrue(savedBatches().isEmpty())
+    }
+
+    @Test
+    fun detailsLoadedUnderAnotherProfileWriteNothing() = runBlocking {
+        every { watchedPreferences.getWatchedEpisodesForContent(seriesId, any()) } returns flowOf(setOf(1 to 3))
+        activeProfileIds.value = 2
+
+        projection.apply(ServerDetailsLoadedEvent(1, seriesDetails()))
+
+        coVerify(exactly = 0) { watchedPreferences.markAsWatchedBatch(any(), any()) }
+        coVerify(exactly = 0) { watchedPreferences.unmarkAsWatchedBatch(any(), any(), any()) }
+        assertTrue(savedBatches().isEmpty())
+    }
+
+    @Test
+    fun detailsForADeletedProfileWriteNothing() = runBlocking {
+        every { watchedPreferences.getWatchedEpisodesForContent(seriesId, 1) } returns flowOf(setOf(1 to 3))
+        deletedProfiles += 1
+
+        projection.apply(ServerDetailsLoadedEvent(1, seriesDetails()))
+
+        coVerify(exactly = 0) { watchedPreferences.markAsWatchedBatch(any(), any()) }
         assertTrue(savedBatches().isEmpty())
     }
 

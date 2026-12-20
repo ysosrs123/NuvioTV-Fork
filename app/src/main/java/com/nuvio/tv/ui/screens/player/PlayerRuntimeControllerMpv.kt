@@ -83,6 +83,7 @@ private fun PlayerRuntimeController.startMpvOnAttachedView(view: NuvioMpvSurface
             }
         )
         mpvLastRequestedStartUrl = currentStreamUrl
+        mpvLastRequestedStartPercent = null
         view.setMedia(currentStreamUrl, effectiveHeaders)
         com.nuvio.tv.core.player.PlaybackMemoryFacts.onMpvStarted(mpvHardwareDecodeModeSetting.name.lowercase(), cache)
         val playerInitLine =
@@ -231,9 +232,25 @@ private fun PlayerRuntimeController.startMpvPlayback(
         view.applyDemuxerCache(cache)
         val effectiveHeaders = PlayerPlaybackNetworking.resolvePlaybackHeadersForUrl(url, headers)
         currentHeaders = effectiveHeaders
+        val initialResumePercent = pendingResumeProgress
+            ?.takeIf { initialResumePosition <= 0L && it.isPercentOnlyResume() }
+            ?.progressPercent
         mpvLastRequestedStartPositionMs = initialResumePosition.coerceAtLeast(0L)
         mpvLastRequestedStartUrl = url
-        view.setMedia(url, effectiveHeaders, initialResumePosition)
+        mpvLastRequestedStartPercent = initialResumePercent
+        val pacing = MpvAfrPacing.decide(
+            displayHz = mpvAfrDisplayHz,
+            filmFps = _uiState.value.detectedFrameRate,
+            property = MpvAfrPacing.systemProperty()
+        )
+        view.applyDisplayPacing(pacing)
+        if (pacing != null) {
+            com.nuvio.tv.core.report.PlaybackRecorder.event(
+                com.nuvio.tv.core.report.RecorderEvent.MPV_TIMING,
+                "paced to ${MpvAfrPacing.displayFpsOverride(pacing)} Hz film=${_uiState.value.detectedFrameRate}"
+            )
+        }
+        view.setMedia(url, effectiveHeaders, initialResumePosition, initialResumePercent)
         com.nuvio.tv.core.player.PlaybackMemoryFacts.onMpvStarted(mpvHardwareDecodeModeSetting.name.lowercase(), cache)
         val playerInitLine =
             "PLAYER_INIT: engine=MPV host=${url.safeMpvTraceHost()} " +
@@ -845,6 +862,12 @@ internal fun PlayerRuntimeController.applyPendingMpvSeekIfNeeded(
     if (queuedPosition <= 0L && savedResume == null) {
         _uiState.update { it.copy(pendingSeekPosition = null) }
         pendingResumeProgress = null
+        return
+    }
+
+    if (savedResume != null && mpvLastRequestedStartPercent != null &&
+        savedResume.isPercentOnlyResume() && !hasRenderedFirstFrame
+    ) {
         return
     }
 

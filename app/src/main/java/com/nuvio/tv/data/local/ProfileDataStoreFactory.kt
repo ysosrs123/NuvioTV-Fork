@@ -121,7 +121,9 @@ class ProfileDataStoreFactory @Inject constructor(
     private var resetting = false
 
     /** Whole tracker histories: a damaged file is fetched again from the tracker, so no backup copy is kept. */
-    private val noShadowFeatures = setOf("mdblist_sync", "simkl_sync", "wetrakr_sync", "trakt_sync", "trakt_library")
+    private val noShadowFeatures = setOf(
+        "mdblist_sync", "simkl_sync", "wetrakr_sync", "trakt_sync", "trakt_sync_playback", "trakt_library", "trakt_episode_mappings"
+    )
     private val retiringProfiles = mutableSetOf<Int>()
     private val localOnlyNonSyncedFeatureNames = setOf(
         PlayerSettingsDataStore.DIAGNOSTICS_FEATURE

@@ -302,6 +302,7 @@ internal fun ModernHeroGradientLayer(
     // Pure Black's menu sits on the page like the glass looks'; Obsidian keeps its panel.
     val menuPanel = style?.isSolidDark == true && style != com.nuvio.tv.domain.model.VisualStyle.PURE_BLACK
     val menuLayout = com.nuvio.tv.ui.v2.components.LocalSidebarPageLayout.current.takeIf { !menuPanel }
+    val menuBackdrop = com.nuvio.tv.ui.v2.components.LocalMainMenuBackdrop.current
     Box(
         modifier = modifier
             .graphicsLayer {
@@ -314,7 +315,8 @@ internal fun ModernHeroGradientLayer(
                 val menuProgress = if (fullScreen) menuLayout?.let { it.expansion() } ?: 0f else 0f
                 val colorStops = if (fullScreen && menuProgress > 0f) {
                     com.nuvio.tv.ui.v2.components.openMenuScrimStops(
-                        FULL_SCREEN_HERO_SCRIM, horizontalFadeEndX, menuLayout!!.expandedWidth.toPx(), menuProgress
+                        FULL_SCREEN_HERO_SCRIM, horizontalFadeEndX, menuLayout!!.expandedWidth.toPx(), menuProgress,
+                        menuShade = (menuBackdrop?.shadeAlpha?.invoke() ?: 0f) * menuProgress
                     ).map { (f, a) -> f to bgColor.copy(alpha = a) }.toTypedArray()
                 } else if (fullScreen) {
                     FULL_SCREEN_HERO_SCRIM.map { (f, a) -> f to bgColor.copy(alpha = a) }.toTypedArray()
@@ -499,6 +501,8 @@ private fun HeroTitleContent(
         )
     }
 
+    val scoutReason = preview.secondaryHighlightText?.trim()?.takeIf { it.isNotBlank() }
+    val hasScoutLine = scoutReason != null
     // One description for the whole block: its many small texts change with every focused title.
     val heroDescription = remember(preview, context) {
         listOfNotNull(
@@ -551,7 +555,7 @@ private fun HeroTitleContent(
             context
         ) {
             ModernHeroSecondaryMeta(
-                highlightText = preview.secondaryHighlightText?.trim()?.takeIf { it.isNotBlank() },
+                highlightText = scoutReason,
                 ageRating = preview.ageRatingText?.trim()?.takeIf { it.isNotBlank() },
                 status = heroStatusLabel(preview.statusText, preview.isSeries) { context.resources.getString(it) },
                 details = buildList {
@@ -654,7 +658,20 @@ private fun HeroTitleContent(
             }
         }
 
-        if (secondaryHighlightText != null || ageRatingBadge != null || reserveImdbInSecondary || statusBadge != null || secondaryDetails.isNotEmpty() || hasMdbListRatings) {
+        // Scout's reason has a line of its own: in the badge row the badges and ratings left it a few letters.
+        secondaryHighlightText?.let { text ->
+            val semiBoldLabelMedium = remember(labelMedium) { labelMedium.copy(fontWeight = FontWeight.SemiBold) }
+            Text(
+                text = text,
+                modifier = Modifier.fillMaxWidth().graphicsLayer { alpha = metaAlpha },
+                style = semiBoldLabelMedium,
+                color = NuvioTheme.colors.TextPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+
+        if (ageRatingBadge != null || reserveImdbInSecondary || statusBadge != null || secondaryDetails.isNotEmpty() || hasMdbListRatings) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -662,23 +679,6 @@ private fun HeroTitleContent(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(metaSpacing)
             ) {
-                val semiBoldLabelMedium = remember(labelMedium) { labelMedium.copy(fontWeight = FontWeight.SemiBold) }
-        secondaryHighlightText?.let { text ->
-                    Text(
-                        text = text,
-                        modifier = Modifier.weight(1f, fill = false),
-                        style = semiBoldLabelMedium,
-                        color = NuvioTheme.colors.TextPrimary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                if (secondaryHighlightText != null && (hasSecondaryBadge || reserveImdbInSecondary || secondaryDetails.isNotEmpty() || hasMdbListRatings)) {
-                    HeroMetaDivider(
-                        scale = metaScale,
-                        visible = hasSecondaryBadge || showImdbInSecondary || secondaryDetails.isNotEmpty() || hasMdbListRatings
-                    )
-                }
                 if (ageRatingBadge != null && statusBadge != null) {
                     HeroCombinedMetaBadge(
                         leftText = ageRatingBadge,
@@ -766,7 +766,7 @@ private fun HeroTitleContent(
                 text = description,
                 style = scaledDescriptionStyle.copy(textDirection = description.contentTextDirection()),
                 color = NuvioTheme.colors.TextPrimary,
-                maxLines = descriptionMaxLines,
+                maxLines = heroDescriptionLines(descriptionMaxLines, hasScoutLine),
                 autoScrollEnabled = descriptionAutoScrollEnabled,
                 paused = trailerPlaying,
                 modifier = Modifier.weight(1f, fill = false).graphicsLayer { alpha = metaAlpha }
@@ -774,6 +774,10 @@ private fun HeroTitleContent(
         }
     }
 }
+
+/** With Scout's line shown, the description gives up a line, so the rows below stay where they were. */
+internal fun heroDescriptionLines(maxLines: Int, scoutLine: Boolean): Int =
+    if (scoutLine) (maxLines - 1).coerceAtLeast(1) else maxLines
 
 /** The hero's status badge: a known status in the app's words for a series or a film, anything else as given. */
 internal fun heroStatusLabel(statusText: String?, isSeries: Boolean, string: (Int) -> String): String? {

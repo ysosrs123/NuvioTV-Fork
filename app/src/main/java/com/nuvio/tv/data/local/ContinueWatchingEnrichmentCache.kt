@@ -202,6 +202,42 @@ class ContinueWatchingEnrichmentCache @Inject constructor(
         }
     }
 
+    /**
+     * Drops [profileId]'s snapshot rows whose progress is gone. Read, filter and write happen under one lock, so a
+     * snapshot the Home pipeline saves meanwhile is not overwritten with older rows.
+     */
+    suspend fun retainSnapshotEntries(profileId: Int, keepContentIds: Set<String>) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            if (snapshotStorage.isRetired(profileId)) return@withContext
+            retainLocked("inprogress", profileId, keepContentIds, inProgressWrites,
+                object : TypeToken<List<CachedInProgressItem>>() {}.type, CachedInProgressItem::contentId)
+            retainLocked("nextup", profileId, keepContentIds, nextUpWrites,
+                object : TypeToken<List<CachedNextUpItem>>() {}.type, CachedNextUpItem::contentId)
+        }
+    }
+
+    private fun <T> retainLocked(
+        kind: String,
+        profileId: Int,
+        keepContentIds: Set<String>,
+        writes: MutableMap<Int, WriteStamp>,
+        type: java.lang.reflect.Type,
+        contentId: (T) -> String
+    ) {
+        try {
+            val file = snapshotFile(kind, profileId)
+            if (!file.exists()) return
+            val items: List<T> = gson.fromJson(file.readText(), type) ?: return
+            val kept = items.filter { contentId(it) in keepContentIds }
+            if (kept.size == items.size) return
+            atomicWrite(file, gson.toJson(kept))
+            writes[profileId] = WriteStamp(kept.hashCode(), System.currentTimeMillis(), snapshotStorage.fileEpoch(profileId))
+            _snapshotVersion.value++
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to trim $kind cache: ${e.message}")
+        }
+    }
+
     /** Next-up seed keys confirmed to have no next episode, with the time to look them up again. */
     suspend fun getNoNextUpSeeds(profileId: Int): Map<String, Long> = withContext(Dispatchers.IO) {
         mutex.withLock {

@@ -29,7 +29,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -65,7 +67,8 @@ internal data class DebugStat(
     val label: String,
     val value: String,
     val severity: DebugStatSeverity = DebugStatSeverity.NORMAL,
-    val inSection: Boolean = false
+    val inSection: Boolean = false,
+    val highlights: List<IntRange> = emptyList()
 ) {
     val warn: Boolean get() = severity != DebugStatSeverity.NORMAL
 
@@ -175,7 +178,10 @@ private fun DebugStatRow(stat: DebugStat) {
             DebugStatSeverity.NORMAL -> Color(0xFFF0F0F0) to FontWeight.Normal
         }
         Text(
-            text = stat.value,
+            text = buildAnnotatedString {
+                append(stat.value)
+                stat.highlights.forEach { addStyle(SpanStyle(color = Color(0xFF4CAF50)), it.first, it.last + 1) }
+            },
             fontFamily = FontFamily.Monospace,
             fontSize = 11.sp,
             fontWeight = fontWeight,
@@ -206,6 +212,9 @@ private class DebugStatsSampler(context: Context) {
     private var faultTotal = 0.0
     private var faultSamples = 0
     private var usenetUrl: String? = null
+    private val providerBytes = mutableMapOf<Int, Long>()
+    private val providerActiveAtMs = mutableMapOf<Int, Long>()
+    private var lastProviderSampleAtMs = 0L
     private var lastMissing = -1L
     private var lastErrors = -1L
     private var lastPositionMs = -1L
@@ -233,7 +242,7 @@ private class DebugStatsSampler(context: Context) {
         stalledStat(snapshot, live)?.let(::add)
         add(bitrateStat(snapshot))
         add(networkStat(snapshot))
-        if (live != null) addAll(usenetStats(live))
+        if (live != null) addAll(usenetStats(live, now))
         live?.let {
             lastMissing = it.missing
             lastErrors = it.errors
@@ -338,12 +347,15 @@ private class DebugStatsSampler(context: Context) {
             usenetUrl = url
             lastMissing = -1L
             lastErrors = -1L
+            providerBytes.clear()
+            providerActiveAtMs.clear()
+            lastProviderSampleAtMs = 0L
         }
         if (url == null) return null
         return UsenetSidecar.peek()?.liveStats(url)
     }
 
-    private fun usenetStats(live: UsenetLiveStats): List<DebugStat> {
+    private fun usenetStats(live: UsenetLiveStats, now: Long): List<DebugStat> {
         val asked = live.providers.filter { it.articles + it.missing > 0 }.sortedByDescending { it.bytes }
         val completion = live.completion
         val articles = when {
@@ -358,7 +370,8 @@ private class DebugStatsSampler(context: Context) {
         }
         val ttfb = live.ttfbMs
         return listOfNotNull(
-            providerStat(live, asked),
+            providerStat(live, asked, now),
+            engineMemoryStat(),
             DebugStat("articles", articles, articlesSeverity),
             ttfb?.let {
                 DebugStat("ttfb", String.format(Locale.US, "%.0f ms", it),
@@ -368,18 +381,40 @@ private class DebugStatsSampler(context: Context) {
         )
     }
 
-    private fun providerStat(live: UsenetLiveStats, asked: List<UsenetProviderLive>): DebugStat? {
+    private fun engineMemoryStat(): DebugStat? {
+        val memory = UsenetSidecar.peek()?.hudMemory() ?: return null
+        return DebugStat("u.memory", "${memory.rssMiB} MB   target ${memory.targetMiB} MB (${memory.profile})")
+    }
+
+    private fun providerStat(live: UsenetLiveStats, asked: List<UsenetProviderLive>, now: Long): DebugStat? {
+        val elapsedMs = if (lastProviderSampleAtMs > 0L) now - lastProviderSampleAtMs else 0L
+        lastProviderSampleAtMs = now
         val showCompletion = asked.size > 1 && asked.any { it.missing > 0 }
-        val names = asked.mapNotNull { provider ->
+        val parts = asked.mapNotNull { provider ->
+            val received = provider.bytes - (providerBytes.put(provider.server, provider.bytes) ?: provider.bytes)
+            if (received > 0L) providerActiveAtMs[provider.server] = now
+            val active = providerActiveAtMs[provider.server]?.let { now - it <= ACTIVE_PROVIDER_HOLD_MS } == true
             live.server(provider)?.let { server ->
                 val requested = provider.articles + provider.missing
                 val completion = if (!showCompletion || requested <= 0L) ""
                     else " (${if (provider.missing == 0L) 100 else provider.articles * 100 / requested}%)"
-                providerName(server) + completion
+                val rate = if (received > 0L && elapsedMs > 0L) {
+                    String.format(Locale.US, " %.1f MB/s", received * 1000.0 / elapsedMs / MB)
+                } else {
+                    ""
+                }
+                Triple(providerName(server) + rate, completion, active)
             }
-        }.ifEmpty { live.servers.map(::providerName).distinct() }
-        if (names.isEmpty()) return null
-        return DebugStat("provider", names.joinToString(" · "))
+        }.ifEmpty { live.servers.map(::providerName).distinct().map { Triple(it, "", false) } }
+        if (parts.isEmpty()) return null
+        val text = StringBuilder()
+        val highlights = mutableListOf<IntRange>()
+        parts.forEachIndexed { index, (name, completion, active) ->
+            if (index > 0) text.append(" · ")
+            if (active) highlights.add(text.length until text.length + name.length)
+            text.append(name).append(completion)
+        }
+        return DebugStat("provider", text.toString(), highlights = highlights)
     }
 
     private fun errorStat(live: UsenetLiveStats): DebugStat? {
@@ -485,6 +520,7 @@ private class DebugStatsSampler(context: Context) {
     private companion object {
         const val MB = 1024L * 1024L
         const val SLOW_TTFB_MS = 300.0
+        const val ACTIVE_PROVIDER_HOLD_MS = 3_000L
         const val SEEK_SLACK_MS = 2_000L
         const val SEEK_STALL_SECONDS = 15.0
 

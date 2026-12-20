@@ -71,6 +71,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
+import com.nuvio.tv.ui.util.dpadRepeatThrottle
 import com.nuvio.tv.ui.util.isRtlLayout
 import com.nuvio.tv.ui.util.keepLtr
 import androidx.compose.ui.unit.Dp
@@ -357,6 +358,7 @@ internal fun SubtitleSelectionOverlay(
                     modifier = Modifier
                         .heightIn(max = 500.dp)
                         .fillMaxWidth()
+                        .dpadRepeatThrottle()
                 ) {
                     if (secondPickerOpen) {
                         item(key = "second_back") {

@@ -8,11 +8,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Power
+import androidx.compose.material.icons.filled.Reorder
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -37,7 +41,11 @@ internal fun ContentDiscoverySettingsContent(
     onNavigateToAddons: () -> Unit,
     onNavigateToPlugins: () -> Unit,
     onNavigateToWatchParty: () -> Unit,
+    onNavigateToCatalogOrder: () -> Unit,
+    onNavigateToCollections: () -> Unit,
     showPlugins: Boolean,
+    showCatalogOrder: Boolean,
+    showCollections: Boolean,
     initialFocusRequester: FocusRequester?
 ) {
     var serverPage by rememberSaveable { mutableStateOf<String?>(null) }
@@ -91,11 +99,15 @@ internal fun ContentDiscoverySettingsContent(
             null -> ContentDiscoveryHub(
                 onNavigateToAddons = { lastOpenedRow = ContentDiscoveryRow.ADDONS; onNavigateToAddons() },
                 onNavigateToPlugins = { lastOpenedRow = ContentDiscoveryRow.PLUGINS; onNavigateToPlugins() },
+                onNavigateToCatalogOrder = { lastOpenedRow = ContentDiscoveryRow.CATALOG_ORDER; onNavigateToCatalogOrder() },
+                onNavigateToCollections = { lastOpenedRow = ContentDiscoveryRow.COLLECTIONS; onNavigateToCollections() },
                 onNavigateToServers = { lastOpenedRow = ContentDiscoveryRow.SERVERS; openPage(SERVERS_PAGE) },
                 onNavigateToWatchParty = { lastOpenedRow = ContentDiscoveryRow.WATCH_PARTY; onNavigateToWatchParty() },
                 showPlugins = showPlugins,
+                showCatalogOrder = showCatalogOrder,
+                showCollections = showCollections,
                 initialFocusRequester = initialFocusRequester,
-                initialFocusRow = contentDiscoveryFocusRow(lastOpenedRow, showPlugins),
+                initialFocusRow = contentDiscoveryFocusRow(lastOpenedRow, showPlugins, showCatalogOrder, showCollections),
                 serversFocusRequester = hubServersRequester
             )
             SERVERS_PAGE -> MediaServersSettingsContent(
@@ -116,9 +128,13 @@ internal fun ContentDiscoverySettingsContent(
 private fun ContentDiscoveryHub(
     onNavigateToAddons: () -> Unit,
     onNavigateToPlugins: () -> Unit,
+    onNavigateToCatalogOrder: () -> Unit,
+    onNavigateToCollections: () -> Unit,
     onNavigateToServers: () -> Unit,
     onNavigateToWatchParty: () -> Unit,
     showPlugins: Boolean,
+    showCatalogOrder: Boolean,
+    showCollections: Boolean,
     initialFocusRequester: FocusRequester?,
     initialFocusRow: ContentDiscoveryRow,
     serversFocusRequester: FocusRequester
@@ -126,54 +142,99 @@ private fun ContentDiscoveryHub(
     fun Modifier.initialFocus(row: ContentDiscoveryRow): Modifier =
         if (initialFocusRequester != null && row == initialFocusRow) focusRequester(initialFocusRequester) else this
 
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
-    ) {
-        SettingsDetailHeader(
-            title = stringResource(R.string.settings_content_discovery),
-            subtitle = stringResource(R.string.settings_content_discovery_subtitle)
-        )
-        SettingsGroupCard(modifier = Modifier.fillMaxWidth()) {
-            SettingsActionRow(
-                title = stringResource(R.string.addon_title),
-                subtitle = stringResource(R.string.settings_content_discovery_addons_subtitle),
-                onClick = onNavigateToAddons,
-                leadingIcon = Icons.Default.Extension,
-                modifier = Modifier.initialFocus(ContentDiscoveryRow.ADDONS)
+    val hubScrollState = rememberScrollState()
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(hubScrollState),
+            verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
+        ) {
+            SettingsDetailHeader(
+                title = stringResource(R.string.settings_content_discovery),
+                subtitle = stringResource(R.string.settings_content_discovery_subtitle)
             )
-            SettingsActionRow(
-                title = stringResource(R.string.settings_media_servers),
-                subtitle = stringResource(R.string.settings_media_servers_subtitle),
-                onClick = onNavigateToServers,
-                leadingIcon = Icons.Default.Dns,
-                modifier = Modifier.focusRequester(serversFocusRequester).initialFocus(ContentDiscoveryRow.SERVERS)
-            )
-            if (showPlugins) {
+            SettingsGroupCard(
+                modifier = Modifier.fillMaxWidth(),
+                title = stringResource(R.string.settings_content_discovery_section_sources)
+            ) {
                 SettingsActionRow(
-                    title = stringResource(R.string.plugin_title),
-                    subtitle = stringResource(R.string.settings_content_discovery_plugins_subtitle),
-                    onClick = onNavigateToPlugins,
-                    leadingIcon = Icons.Default.Power,
-                    modifier = Modifier.initialFocus(ContentDiscoveryRow.PLUGINS)
+                    title = stringResource(R.string.addon_title),
+                    subtitle = stringResource(R.string.settings_content_discovery_addons_list_subtitle),
+                    onClick = onNavigateToAddons,
+                    leadingIcon = Icons.Default.Extension,
+                    modifier = Modifier.initialFocus(ContentDiscoveryRow.ADDONS)
+                )
+                SettingsActionRow(
+                    title = stringResource(R.string.settings_media_servers),
+                    subtitle = stringResource(R.string.settings_media_servers_subtitle),
+                    onClick = onNavigateToServers,
+                    leadingIcon = Icons.Default.Dns,
+                    modifier = Modifier.focusRequester(serversFocusRequester).initialFocus(ContentDiscoveryRow.SERVERS)
+                )
+                if (showPlugins) {
+                    SettingsActionRow(
+                        title = stringResource(R.string.plugin_title),
+                        subtitle = stringResource(R.string.settings_content_discovery_plugins_subtitle),
+                        onClick = onNavigateToPlugins,
+                        leadingIcon = Icons.Default.Power,
+                        modifier = Modifier.initialFocus(ContentDiscoveryRow.PLUGINS)
+                    )
+                }
+            }
+            if (showCatalogOrder || showCollections) {
+                SettingsGroupCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    title = stringResource(R.string.settings_content_discovery_section_home)
+                ) {
+                    if (showCatalogOrder) {
+                        SettingsActionRow(
+                            title = stringResource(R.string.addon_reorder_title),
+                            subtitle = stringResource(R.string.addon_reorder_subtitle),
+                            onClick = onNavigateToCatalogOrder,
+                            leadingIcon = Icons.Default.Reorder,
+                            modifier = Modifier.initialFocus(ContentDiscoveryRow.CATALOG_ORDER)
+                        )
+                    }
+                    if (showCollections) {
+                        SettingsActionRow(
+                            title = stringResource(R.string.collections_card_title),
+                            subtitle = stringResource(R.string.collections_card_subtitle),
+                            onClick = onNavigateToCollections,
+                            leadingIcon = Icons.Default.FolderOpen,
+                            modifier = Modifier.initialFocus(ContentDiscoveryRow.COLLECTIONS)
+                        )
+                    }
+                }
+            }
+            SettingsGroupCard(modifier = Modifier.fillMaxWidth()) {
+                SettingsActionRow(
+                    title = stringResource(R.string.party_title),
+                    subtitle = stringResource(R.string.party_settings_row_subtitle),
+                    onClick = onNavigateToWatchParty,
+                    leadingIcon = Icons.Default.Groups,
+                    modifier = Modifier.initialFocus(ContentDiscoveryRow.WATCH_PARTY)
                 )
             }
-            SettingsActionRow(
-                title = stringResource(R.string.party_title),
-                subtitle = stringResource(R.string.party_settings_row_subtitle),
-                onClick = onNavigateToWatchParty,
-                leadingIcon = Icons.Default.Groups,
-                modifier = Modifier.initialFocus(ContentDiscoveryRow.WATCH_PARTY)
-            )
         }
+        SettingsVerticalScrollIndicators(state = hubScrollState)
     }
 }
 
-internal enum class ContentDiscoveryRow { ADDONS, SERVERS, PLUGINS, WATCH_PARTY }
+internal enum class ContentDiscoveryRow { ADDONS, SERVERS, PLUGINS, CATALOG_ORDER, COLLECTIONS, WATCH_PARTY }
 
-/** The row that takes focus when the page comes back: the one the user last opened. */
-internal fun contentDiscoveryFocusRow(lastOpened: ContentDiscoveryRow, showPlugins: Boolean): ContentDiscoveryRow =
-    if (lastOpened == ContentDiscoveryRow.PLUGINS && !showPlugins) ContentDiscoveryRow.ADDONS else lastOpened
+/** The row that takes focus when the page comes back: the one the user last opened, if it is still shown. */
+internal fun contentDiscoveryFocusRow(
+    lastOpened: ContentDiscoveryRow,
+    showPlugins: Boolean,
+    showCatalogOrder: Boolean = true,
+    showCollections: Boolean = true
+): ContentDiscoveryRow = when {
+    lastOpened == ContentDiscoveryRow.PLUGINS && !showPlugins -> ContentDiscoveryRow.ADDONS
+    lastOpened == ContentDiscoveryRow.CATALOG_ORDER && !showCatalogOrder -> ContentDiscoveryRow.ADDONS
+    lastOpened == ContentDiscoveryRow.COLLECTIONS && !showCollections -> ContentDiscoveryRow.ADDONS
+    else -> lastOpened
+}
 
 private const val SERVERS_PAGE = "servers"
 private const val FOCUS_ATTEMPTS = 10

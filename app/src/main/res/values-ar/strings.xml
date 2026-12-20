@@ -231,6 +231,7 @@
 
     <!-- MetaDetailsViewModel -->
     <string name="detail_added_to_library">تمت الإضافة للمكتبة</string>
+    <string name="cd_in_library">في المكتبة</string>
     <string name="detail_removed_from_library">تمت الإزالة من المكتبة</string>
     <string name="detail_episode_marked_watched">تم تعليم الحلقة كمشاهَدة</string>
     <string name="detail_episode_marked_unwatched">تم تعليم الحلقة كغير مشاهَدة</string>
@@ -735,6 +736,7 @@
     <string name="audio_trailer_section">الإعلان</string>
     <string name="audio_autoplay_trailers">تشغيل الإعلان تلقائياً</string>
     <string name="audio_autoplay_trailers_sub">تشغيل الإعلانات تلقائيًا في شاشتي التفاصيل وما بعد التشغيل.</string>
+    <string name="audio_autoplay_trailers_sub_direct_only">تشغيل الإعلانات تلقائيًا في شاشتي التفاصيل وما بعد التشغيل. يتطلب استخدام إضافة للبيانات الوصفية توفّر بثًا مباشرًا للإعلانات، ولا يمكن تشغيل إعلانات YouTube في هذه النسخة.</string>
     <string name="audio_trailer_delay">تأخير بدء الإعلان</string>
     <string name="audio_section">الصوت</string>
     <string name="audio_lang_default">الافتراضي (من ملف الوسائط)</string>
@@ -1051,7 +1053,9 @@
     <string name="layout_autoplay_trailer">تشغيل الإعلان تلقائياً</string>
     <string name="layout_autoplay_trailer_expanded">تشغيل الإعلان في الخلفية الممتدة</string>
     <string name="layout_autoplay_trailer_sub">تشغيل الإعلان تلقائيًا للمحتوى المُركَّز عليه عند توفره.</string>
+    <string name="layout_autoplay_trailer_sub_direct_only">تشغيل معاينة الإعلان للمحتوى المُركَّز عليه عند توفره. يتطلب استخدام إضافة للبيانات الوصفية توفّر بثًا مباشرًا للإعلانات، ولا يمكن تشغيل إعلانات YouTube في هذه النسخة.</string>
     <string name="layout_autoplay_trailer_expanded_sub">تشغيل الإعلان داخل البطاقة الممتدة عند توفره.</string>
+    <string name="layout_autoplay_trailer_expanded_sub_direct_only">تشغيل الإعلان داخل البطاقة الممتدة عند توفره. يتطلب استخدام إضافة للبيانات الوصفية توفّر بثًا مباشرًا للإعلانات، ولا يمكن تشغيل إعلانات YouTube في هذه النسخة.</string>
     <string name="layout_trailer_muted">تشغيل الإعلان بدون صوت</string>
     <string name="layout_trailer_muted_sub_preview">كتم صوت الإعلان أثناء المعاينة التلقائية.</string>
     <string name="layout_trailer_muted_sub_expanded">كتم صوت الإعلان في البطاقات الممتدة.</string>
@@ -1103,6 +1107,8 @@
     <string name="layout_custom_poster_screen_tv_recommendations">توصيات التلفاز</string>
     <string name="layout_always_show_landscape_clearlogo">إظهار الخلفية مع الشعار دائمًا للملصقات الأفقية</string>
     <string name="layout_always_show_landscape_clearlogo_sub">تجاهل الملصق الأفقي من الإضافة واستخدام الخلفية مع الشعار الشفاف بدلًا منه.</string>
+    <string name="layout_show_library_badge_sub">وضع شارة إشارة مرجعية على بطاقات العناوين الموجودة في مكتبتك.</string>
+    <string name="layout_show_library_badge">إظهار شارة «في المكتبة»</string>
     <string name="layout_hero_description_auto_scroll">تمرير الأوصاف تلقائيًا</string>
     <string name="layout_hero_description_auto_scroll_sub">تمرير الأوصاف الطويلة ببطء في الشاشة الرئيسية بدلًا من قصّها.</string>
     <string name="web_custom_poster_title">مصدر الملصقات المخصصة</string>
@@ -1773,6 +1779,8 @@
     <string name="player_error_title">خطأ في التشغيل</string>
     <string name="player_go_back">رجوع</string>
     <string name="player_switch_to_mpv">التبديل إلى مشغّل MPV</string>
+    <string name="player_play_without_audio">تشغيل الفيديو بلا صوت</string>
+    <string name="player_audio_unavailable_hint">تعذّر فك تشفير المسار الصوتي لهذا البث لأن مفتاح DRM مفقود. ما زال بإمكانك مشاهدة الفيديو بلا صوت.</string>
     <string name="player_speed_title">سرعة التشغيل</string>
     <string name="player_more_actions_title">إجراءات إضافية</string>
     <string name="player_more_speed">سرعة التشغيل</string>
@@ -1789,6 +1797,7 @@
     <string name="stream_info_filename">اسم الملف</string>
     <string name="stream_info_size">الحجم</string>
     <string name="stream_info_codec">الترميز</string>
+    <string name="stream_info_dolby_vision">Dolby Vision</string>
     <string name="stream_info_resolution">الدقة</string>
     <string name="stream_info_frame_rate">معدل الإطارات</string>
     <string name="stream_info_bitrate">معدل البت</string>
@@ -3811,8 +3820,6 @@
     <string name="layout_preset_extra_large">كبير جدًا</string>
     <string name="layout_addon_landscape_backdrop_logo">خلفية مع شعار في صفوف الإضافات الأفقية</string>
     <string name="layout_addon_landscape_backdrop_logo_sub">الصفوف التي تعرضها الإضافة أفقيًا تستخدم صورها الخاصة. عند التفعيل تُستخدم الخلفية مع شعار العنوان فيها أيضًا.</string>
-    <string name="layout_show_library_badge">إظهار شارة «في المكتبة»</string>
-    <string name="layout_show_library_badge_sub">وضع شارة إشارة مرجعية على بطاقات العناوين الموجودة في مكتبتك.</string>
     <string name="floppy_client_name">%1$s على %2$s</string>
     <string name="floppy_tracking_description">أرسل ما تشاهده إلى خادم Floppy الخاص بك</string>
     <string name="floppy_connected_to">متصل بـ %1$s</string>
@@ -4835,4 +4842,32 @@
     <string name="subtitle_style_ass_size">حجم الترجمة المنسّقة</string>
     <string name="subtitle_style_ass_size_sub">ترجمات ASS/SSA التي تحدد خطها وألوانها بنفسها</string>
     <string name="subtitle_ass_style_note">هذا المسار يحدد خطه وألوانه بنفسه. يمكن تغيير حجمه فقط.</string>
+    <string name="proxy_password_optional">كلمة المرور (اختياري)</string>
+    <string name="proxy_title">وكيل البث</string>
+    <string name="proxy_subtitle">مرّر المصادر والإضافات وDebrid عبر خادم وكيل حتى لا ترى خوادمها عنوان هذا الجهاز.</string>
+    <string name="proxy_server">خادم الوكيل</string>
+    <string name="proxy_not_set">غير محدد</string>
+    <string name="proxy_note">المصادر والإضافات وDebrid تمرّ عبر %1$s. شبكتك المنزلية وخوادم الوسائط تبقى مباشرة. إذا تعذّر الوصول إلى الوكيل، يتوقف التشغيل مع رسالة بدلًا من تجاوزه.</string>
+    <string name="proxy_note_socks_mpv">مشغّل MPV يعمل مع وكيل HTTP فقط. مع SOCKS5، شغّل بواسطة ExoPlayer.</string>
+    <string name="proxy_check">فحص الوكيل</string>
+    <string name="proxy_check_subtitle">يفتح عنوان إضافة واحدًا عبر الوكيل.</string>
+    <string name="proxy_check_works">يعمل، %1$d ms</string>
+    <string name="proxy_check_unreachable">تعذّر الوصول إلى الوكيل</string>
+    <string name="proxy_check_rejected">تم رفض اسم المستخدم أو كلمة المرور</string>
+    <string name="proxy_dialog_subtitle">يرسل Arc طلبات المصادر والإضافات وDebrid عبر هذا الخادم. تعرض خدمات VPN خوادم الوكيل على موقعها، مع المنفذ واسم مستخدم وكلمة مرور خاصين بالوكيل فقط.</string>
+    <string name="proxy_type">النوع</string>
+    <string name="proxy_address">العنوان</string>
+    <string name="proxy_port">المنفذ</string>
+    <string name="proxy_username">اسم المستخدم (اختياري)</string>
+    <string name="proxy_password_saved">تم الحفظ. اتركه فارغًا للإبقاء عليه</string>
+    <string name="proxy_invalid_host">أدخل اسم خادم الوكيل أو عنوان IP الخاص به.</string>
+    <string name="proxy_invalid_port">أدخل منفذًا من 1 إلى 65535.</string>
+    <string name="proxy_failed_unreachable">تعذّر على Arc الوصول إلى الوكيل. تحقق من العنوان والمنفذ والنوع.</string>
+    <string name="proxy_failed_rejected">رفض الوكيل اسم المستخدم أو كلمة المرور.</string>
+    <string name="player_error_card_proxy_unreachable_title">تعذّر على Arc الوصول إلى الوكيل الخاص بك</string>
+    <string name="player_error_card_proxy_unreachable">تمرّ المصادر عبر الوكيل الخاص بك (%1$s) وتعذّر الوصول إليه، لذلك لم يُرسل شيء بدونه. تحقق من الوكيل، أو أوقف وكيل البث في الإعدادات، متقدم.</string>
+    <string name="player_error_card_proxy_rejected_title">رفض الوكيل الخاص بك Arc</string>
+    <string name="player_error_card_proxy_rejected">رفض الوكيل الخاص بك (%1$s) اسم المستخدم أو كلمة المرور. تحقق منهما في الإعدادات، متقدم، وكيل البث.</string>
+    <string name="player_error_card_proxy_mpv_title">لا يستطيع MPV استخدام وكيل SOCKS5</string>
+    <string name="player_error_card_proxy_mpv">وكيل البث مضبوط على SOCKS5 الذي لا يستطيع مشغّل MPV استخدامه، لذلك لم يُفتح هذا المصدر. شغّله بواسطة ExoPlayer أو استخدم وكيل HTTP.</string>
 </resources>

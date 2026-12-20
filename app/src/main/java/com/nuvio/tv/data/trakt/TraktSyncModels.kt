@@ -120,7 +120,8 @@ data class TraktSyncSnapshot(
     val ratings: List<TraktSyncRating>? = null,
     val lastSyncedAtEpochMs: Long? = null,
     val lastCheckedAtEpochMs: Long? = null,
-    val account: String? = null
+    val account: String? = null,
+    val storageRevision: String? = null
 )
 
 data class TraktSyncState(

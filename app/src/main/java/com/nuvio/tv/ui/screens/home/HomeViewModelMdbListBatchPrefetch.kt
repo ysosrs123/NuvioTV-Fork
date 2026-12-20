@@ -1,6 +1,7 @@
 package com.nuvio.tv.ui.screens.home
 
 import androidx.lifecycle.viewModelScope
+import com.nuvio.tv.domain.model.MDBListRatings
 import com.nuvio.tv.domain.model.Meta
 import com.nuvio.tv.domain.model.MetaPreview
 import kotlinx.coroutines.CancellationException
@@ -10,6 +11,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.util.concurrent.ConcurrentHashMap
 
 private const val ROW_FOCUS_DEBOUNCE_MS = 250L
 
@@ -37,7 +39,7 @@ internal fun HomeViewModel.onCatalogRowItemsChanged(rowKey: String) {
     }
 }
 
-private suspend fun HomeViewModel.batchFetchRatingsForRowAndNext(focusedRowKey: String) {
+internal suspend fun HomeViewModel.batchFetchRatingsForRowAndNext(focusedRowKey: String) {
     if (focusedRowKey == MODERN_CONTINUE_WATCHING_ROW_KEY ||
         focusedRowKey == MODERN_UPCOMING_ROW_KEY ||
         focusedRowKey == MODERN_COMING_UP_ROW_KEY
@@ -75,11 +77,16 @@ private suspend fun HomeViewModel.batchFetchRatingsForRowAndNext(focusedRowKey: 
     batchFetchRatingsForItems(itemsToFetch)
 }
 
-private suspend fun HomeViewModel.batchFetchRatingsForItems(items: List<MetaPreview>) {
+internal suspend fun HomeViewModel.batchFetchRatingsForItems(items: List<MetaPreview>) {
     if (items.isEmpty()) return
+    val batchToken = Any()
+    val toFetch = items.distinctBy { it.id }.filter { item ->
+        item.id !in mdbBatchNegativeIds && mdbBatchInFlightOwners.putIfAbsent(item.id, batchToken) == null
+    }
+    if (toFetch.isEmpty()) return
 
     // Answers are applied together a few times a second: each update rebuilds the home rows.
-    val pending = java.util.concurrent.ConcurrentHashMap<String, com.nuvio.tv.domain.model.MDBListRatings>()
+    val pending = ConcurrentHashMap<String, MDBListRatings>()
     fun flushPending() {
         val batch = pending.keys.toList().mapNotNull { id -> pending.remove(id)?.let { id to it } }.toMap()
         runCatching { updateCatalogItemsMdbListRatings(batch) }
@@ -92,7 +99,7 @@ private suspend fun HomeViewModel.batchFetchRatingsForItems(items: List<MetaPrev
                     flushPending()
                 }
             }
-            items.map { item ->
+            toFetch.map { item ->
                 async(Dispatchers.IO) {
                     try {
                         val result = mdbListRepository.getRatingsForMeta(
@@ -107,7 +114,8 @@ private suspend fun HomeViewModel.batchFetchRatingsForItems(items: List<MetaPrev
                         }
                     } catch (e: CancellationException) {
                         throw e
-                    } catch (_: Exception) { }
+                    } catch (_: Exception) {
+                    }
                 }
             }.awaitAll()
             flusher.cancel()
@@ -116,7 +124,11 @@ private suspend fun HomeViewModel.batchFetchRatingsForItems(items: List<MetaPrev
         throw e
     } catch (_: Exception) {
     } finally {
-        flushPending()
+        try {
+            flushPending()
+        } finally {
+            toFetch.forEach { mdbBatchInFlightOwners.remove(it.id, batchToken) }
+        }
     }
 }
 

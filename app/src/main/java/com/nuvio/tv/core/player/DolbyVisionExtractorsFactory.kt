@@ -110,7 +110,7 @@ internal class DolbyVisionExtractorsFactory(
             // outputs DV, whose own decoder path signals HDR).
             return if (stripDvRpu && !config.active) HdrColorSignalingExtractor(mkv) else mkv
         }
-        if (!config.active && !stripDvRpu && !stripHdr10PlusSei && !zeroDoviLevel5) return extractor
+        if (!config.active && !config.observeProfile7 && !stripDvRpu && !stripHdr10PlusSei && !zeroDoviLevel5) return extractor
         val nalFormat = nalFormatFor(extractor) ?: return extractor
         return DolbyVisionExtractor(extractor, config, nalFormat, stripDvRpu, stripHdr10PlusSei, zeroDoviLevel5)
     }
@@ -161,6 +161,7 @@ internal object DolbyVisionConversionStats {
     fun getLastSelectedConversionMode() = session.getLastSelectedConversionMode()
     fun getRpusConvertedByModeLabel() = session.rpusConvertedByModeLabel()
     fun getLastElType() = session.getLastElType()
+    fun getElPresent() = session.getElPresent()
     fun getLastRpuMetadata() = session.getLastRpuMetadata()
     fun getFirstDm() = session.getFirstDm()
     fun liveDmAt(positionUs: Long) = session.liveDmAt(positionUs)
@@ -176,6 +177,8 @@ internal class DolbyVisionStatsSession {
     @Volatile private var lastConversionMode: Int? = null
     // EL type of the current stream (DoviBridge.EL_TYPE_* / -1 / -2).
     @Volatile private var lastElType: Int? = null
+    // Whether the enhancement layer rides in the stream itself, from the first sample with an RPU (Off (native) only).
+    @Volatile private var elPresent: Boolean? = null
     // Static HDR metadata read from the current stream's first RPU.
     @Volatile private var lastRpuMetadata: DoviBridge.RpuStaticMetadata? = null
 
@@ -206,6 +209,7 @@ internal class DolbyVisionStatsSession {
         lastSourceProfile = null
         lastConversionMode = null
         lastElType = null
+        elPresent = null
         lastRpuMetadata = null
         liveDmInserts.set(0)
         liveDm.clear()
@@ -263,6 +267,12 @@ internal class DolbyVisionStatsSession {
     }
 
     @Synchronized fun getLastElType(): Int? = lastElType
+
+    @Synchronized fun recordElPresent(present: Boolean) {
+        elPresent = present
+    }
+
+    @Synchronized fun getElPresent(): Boolean? = elPresent
 
     @Synchronized fun recordRpuMetadata(metadata: DoviBridge.RpuStaticMetadata?) {
         if (metadata != null) lastRpuMetadata = metadata
@@ -331,6 +341,8 @@ internal data class DolbyVisionConversionConfig(
     val autoMode2: Boolean = false,
     /** The box has a Profile 5 Dolby Vision decoder: MKV HEVC tracks whose first RPU says Profile 5 are relabelled. */
     val relabelUnlabelledP5: Boolean = false,
+    /** Off (native): read FEL/MEL and the RPU rows of a Profile 7 stream for the stats panel, passing every sample on untouched. */
+    val observeProfile7: Boolean = false,
     val stats: DolbyVisionStatsSession = DolbyVisionConversionStats.session
 ) {
     /** Mode-2 default with per-RPU fallback to mode 1 (not for a forced mode). */
@@ -543,6 +555,7 @@ private class NativeOptimizedVideoTrackOutput(
     private var rewriteSamples = false
     private var shouldZeroL5 = false
     private var shouldProcess = false
+    private var observeOnly = false
     private var stripRpus = false
     private var profile: Int? = null
     private var codecs: String? = null
@@ -573,6 +586,7 @@ private class NativeOptimizedVideoTrackOutput(
     override fun format(format: Format) {
         if (format.drmInitData != null || format.cryptoType != C.CRYPTO_TYPE_NONE) {
             shouldProcess = false
+            observeOnly = false
             converting = false
             pendingLen = 0
             delegate.format(format)
@@ -632,8 +646,9 @@ private class NativeOptimizedVideoTrackOutput(
         // Unconverted Profile 7 (the AM9's native FEL path) keeps its RPUs untouched until zeroing is tried on it.
         shouldZeroL5 = zeroDoviLevel5 && isHevcDv && !shouldStripDovi && !(profile == 7 && !converting)
 
-        shouldProcess = carriesHevc(format) &&
-            (rewriteSamples || shouldStripDovi || stripHdr10PlusSei || shouldZeroL5)
+        val rewrites = rewriteSamples || shouldStripDovi || stripHdr10PlusSei || shouldZeroL5
+        observeOnly = !rewrites && config.observeProfile7 && profile == 7 && isHevcDv
+        shouldProcess = carriesHevc(format) && (rewrites || observeOnly)
         codecs = outFormat.codecs
         delegate.format(outFormat)
     }
@@ -732,6 +747,12 @@ private class NativeOptimizedVideoTrackOutput(
                     config.stats.recordElType(
                         DoviBridge.detectRpuElType(pendingBuf, rpu.first, rpu.second)
                     )
+                    if (observeOnly) {
+                        config.stats.recordElPresent(
+                            if (annexB) HevcDvRpuStripper.hasEnhancementLayerAnnexB(pendingBuf, pendingLen)
+                            else HevcDvRpuStripper.hasEnhancementLayerLengthDelimited(pendingBuf, pendingLen, nalLengthFieldLength)
+                        )
+                    }
                 }
                 android.util.Log.i(
                     "DVMetaProbe",
@@ -770,7 +791,7 @@ private class NativeOptimizedVideoTrackOutput(
         val formatVal = if (nalFormat == NalFormat.ANNEX_B || hasFourByteStartCode(pendingBuf, sampleEnd)) 0 else 1
 
         // Process in native C++ layer
-        val written = DoviBridge.processVideoSampleNonAllocating(
+        val written = if (observeOnly) 0 else DoviBridge.processVideoSampleNonAllocating(
             sample = pendingBuf,
             sampleLen = sampleEnd,
             nalFormat = formatVal,

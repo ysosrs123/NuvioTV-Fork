@@ -54,7 +54,7 @@ class UsenetSidecar private constructor(private val context: Context) {
     private val http = OkHttpClient.Builder().connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(120, TimeUnit.SECONDS).callTimeout(150, TimeUnit.SECONDS).build()
     private val liveStatsHttp = http.newBuilder().callTimeout(800, TimeUnit.MILLISECONDS).build()
-    private var process: Process? = null
+    @Volatile private var process: Process? = null
     /** The running engine, so its end can tell a stop Arc asked for from one it did not. */
     private class EngineRun(val child: Process, val profile: String, val startedAt: Long) {
         @Volatile var stoppedByArc = false
@@ -68,7 +68,8 @@ class UsenetSidecar private constructor(private val context: Context) {
     }
     @Volatile private var memoryWatch: EngineMemoryWatch? = null
     @Volatile private var playerFailure: Pair<String, String?>? = null
-    private var processProfile: String? = null
+    @Volatile private var processProfile: String? = null
+    @Volatile private var hudPid = 0
     private var endpoint: String? = null
     @Volatile private var token: String? = null
     private var sessionId: String? = null
@@ -107,8 +108,8 @@ class UsenetSidecar private constructor(private val context: Context) {
     }
 
     /**
-     * The engine downloads the NZB with these. An addon's User-Agent takes precedence over the
-     * download setting; searches have their own independent setting.
+     * The engine downloads the NZB with these. An addon's User-Agent, or a built-in indexer's own,
+     * takes precedence over the download setting; searches have their own independent setting.
      */
     private fun nzbHeaders(stream: Stream, configuration: UsenetConfiguration): Map<String, String> {
         val headers = stream.behaviorHints?.proxyHeaders?.request.orEmpty().toMap()
@@ -597,7 +598,7 @@ class UsenetSidecar private constructor(private val context: Context) {
         }
         trace?.mark("sidecar_starting")
         stopLocked()
-        val binary = File(context.applicationInfo.nativeLibraryDir, "libnuvio_usenet.so")
+        val binary = File(context.applicationInfo.nativeLibraryDir, ENGINE_BINARY)
         if (!binary.canExecute()) throw UsenetPreparationException(context.getString(R.string.usenet_engine_missing), UsenetPreparationException.Scope.ENGINE)
         val secret = ByteArray(32).also { SecureRandom().nextBytes(it) }
             .joinToString("") { "%02x".format(it) }
@@ -695,7 +696,7 @@ class UsenetSidecar private constructor(private val context: Context) {
         val child = process
         val run = engineRun
         process = null; engineRun = null; processProfile = null; endpoint = null; token = null; sessionId = null; playbackUrl = null
-        memoryWatch = null
+        memoryWatch = null; hudPid = 0
         if (child != null) {
             // An engine that already ended did so on its own; one still running ends because of this stop.
             if (run?.child === child && isRunning(child)) run.stoppedByArc = true
@@ -711,7 +712,22 @@ class UsenetSidecar private constructor(private val context: Context) {
         }
     }
 
+    /** The engine's resident memory for the stats overlay; read off the main thread. Null when no engine runs. */
+    internal fun hudMemory(): UsenetEngineHud? {
+        val profile = processProfile ?: return null
+        val me = android.os.Process.myPid()
+        fun status(pid: Int) = runCatching { File("/proc/$pid/status").readText() }.getOrNull()
+            ?.takeIf { UsenetEngineMemory.isEngineChild(it, me) }
+        val text = hudPid.takeIf { it > 0 }?.let(::status)
+            ?: findEnginePid()?.also { hudPid = it }?.let(::status)
+            ?: return null
+        val kb = UsenetEngineMemory.parseVmRssKb(text) ?: return null
+        return UsenetEngineHud(kb / 1024L, engineMemoryMiB(profile), profile)
+    }
+
     companion object {
+        private const val ENGINE_BINARY = "libnuvio_usenet.so"
+
         private fun isRunning(child: Process): Boolean = try { child.exitValue(); false } catch (_: IllegalThreadStateException) { true }
         @Volatile private var instance: UsenetSidecar? = null
         @Volatile private var appForeground = true
@@ -767,3 +783,5 @@ class UsenetSidecar private constructor(private val context: Context) {
         }
     }
 }
+
+internal data class UsenetEngineHud(val rssMiB: Long, val targetMiB: Int, val profile: String)

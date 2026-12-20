@@ -73,6 +73,10 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
     private var allowedSpdifCodecs = ""
     @Volatile
     private var appliedSpdifCodecs: String? = null
+    @Volatile
+    private var displayPacing: MpvDisplayPacing? = null
+    @Volatile
+    private var appliedVideoSync: String? = null
     private var bluetoothRoute = false
     @Volatile
     private var audioOutputReloadPending = false
@@ -113,7 +117,10 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
     private fun cacheProperty(name: String, value: Any?) {
         if (name !in MpvCachedProperty.all) return
         propertyCache.put(name, value)
-        if (name == MpvCachedProperty.AUDIO_OUT_FORMAT) audioOutputReloadPending = false
+        if (name == MpvCachedProperty.AUDIO_OUT_FORMAT) {
+            audioOutputReloadPending = false
+            if (displayPacing != null) applyVideoSync(value as? String)
+        }
         if (value != null && name in MpvCachedProperty.videoAspect) {
             removeCallbacks(aspectReapplyRunnable)
             post(aspectReapplyRunnable)
@@ -138,22 +145,34 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
         initialized = true
     }
 
-    fun setMedia(url: String, headers: Map<String, String>, startPositionMs: Long = 0L) {
+    fun setMedia(
+        url: String,
+        headers: Map<String, String>,
+        startPositionMs: Long = 0L,
+        startPercent: Float? = null
+    ) {
         ensureInitialized()
         cancelDirectRequest(restoreHwdec = true)
+        val percentStart = startPercent?.takeIf { startPositionMs <= 0L && it > 0f && it < 100f }
         val requestKey = buildMediaRequestKey(url = url, headers = headers) +
-            "#start=${startPositionMs.coerceAtLeast(0L)}"
+            "#start=${startPositionMs.coerceAtLeast(0L)}" +
+            (percentStart?.let { "#startPercent=$it" } ?: "")
         if (hasQueuedInitialMedia && requestKey == lastMediaRequestKey) {
             return
         }
         beginMediaLoad()
         applyHeaders(headers)
+        mpv.setPropertyString("http-proxy", com.nuvio.tv.core.network.ArcProxy.mpvProxyFor(url))
         markMediaRequested(url)
-        val startOption = startPositionMs
-            .takeIf { it > 0L }
+        val startValue = when {
+            startPositionMs > 0L -> String.format(Locale.US, "+%.3f", startPositionMs / 1000.0)
+            percentStart != null -> String.format(Locale.US, "%.4f%%", percentStart)
+            else -> null
+        }
+        val startOption = startValue
             ?.let {
                 buildList {
-                    add(String.format(Locale.US, "start=+%.3f", it / 1000.0))
+                    add("start=$it")
                     // Avoid decoding forward from a distant keyframe before showing resumed Hi10P video.
                     if (hi10pGnextSoftwareFallbackActive) add("hr-seek=no")
                 }.joinToString(",")
@@ -234,6 +253,7 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
         beginMediaLoad()
         val requestKey = buildMediaRequestKey(url = url, headers = headers)
         applyHeaders(headers)
+        mpv.setPropertyString("http-proxy", com.nuvio.tv.core.network.ArcProxy.mpvProxyFor(url))
         markMediaRequested(url)
         pendingInitialMediaUrl = null
         pendingInitialStartOption = null
@@ -322,6 +342,43 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
         val decoder = propertyCache.long(MpvCachedProperty.DECODER_FRAME_DROP_COUNT)?.toInt()
         if (output == null && decoder == null) return null
         return MpvFrameDrops(outputDropped = output, decoderDropped = decoder)
+    }
+
+    internal fun frameTiming(): MpvFrameTiming? =
+        if (initialized) MpvCachedProperty.frameTiming(propertyCache) else null
+
+    /** Set before [setMedia]; null keeps mpv's audio clock timing. */
+    internal fun applyDisplayPacing(pacing: MpvDisplayPacing?) {
+        if (initialized && pacing == displayPacing) return
+        displayPacing = pacing
+        if (!initialized) {
+            appliedVideoSync = null
+            return
+        }
+        val fps = MpvAfrPacing.displayFpsOverride(pacing)
+        commands.post("display-fps-override") {
+            runCatching {
+                mpv.setPropertyString("display-fps-override", fps)
+            }.onFailure {
+                Log.w(TAG, "Failed to apply mpv display rate: ${it.message}")
+            }
+        }
+        applyVideoSync(propertyCache.string(MpvCachedProperty.AUDIO_OUT_FORMAT))
+    }
+
+    private fun applyVideoSync(audioOutFormat: String?) {
+        val sync = MpvAfrPacing.videoSync(displayPacing, audioOutFormat)
+        if (sync == appliedVideoSync) return
+        appliedVideoSync = sync
+        commands.post("video-sync") {
+            runCatching {
+                mpv.setPropertyString("video-sync", sync)
+                Log.i(TAG, "video-sync=$sync")
+            }.onFailure {
+                if (appliedVideoSync == sync) appliedVideoSync = null
+                Log.w(TAG, "Failed to set mpv video sync ($sync): ${it.message}")
+            }
+        }
     }
 
     fun isCoreIdleNow(): Boolean {
@@ -1245,6 +1302,7 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
         appliedSwresampleOptions = ""
         stereoDownmixLimited = false
         appliedSpdifCodecs = null
+        appliedVideoSync = null
         appliedDeinterlace = null
         directRequestedFrom = null
         hasQueuedInitialMedia = false
@@ -1286,6 +1344,12 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
         setVo(if (hi10pGnextSoftwareFallbackActive) MPV_VIDEO_OUTPUT_GPU_NEXT else MPV_VIDEO_OUTPUT_GPU)
         mpv.setOptionString("gpu-context", "android")
         mpv.setOptionString("opengl-es", "yes")
+        displayPacing?.let { pacing ->
+            val sync = MpvAfrPacing.videoSync(pacing, audioOutFormat = null)
+            mpv.setOptionString("display-fps-override", MpvAfrPacing.displayFpsOverride(pacing))
+            mpv.setOptionString("video-sync", sync)
+            appliedVideoSync = sync
+        }
         mpv.setOptionString("user-agent", PlayerMediaSourceFactory.DEFAULT_USER_AGENT)
         // Preserve native ASS/SSA styling behavior on MPV.
         mpv.setOptionString("sub-ass-override", "no")

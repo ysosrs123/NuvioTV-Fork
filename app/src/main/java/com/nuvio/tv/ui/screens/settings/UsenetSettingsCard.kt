@@ -130,8 +130,11 @@ internal fun UsenetSettingsCard(
     }
 }
 
+/** Edits a User-Agent as free text; [resetLabel] names the button that clears it. */
 @Composable
-private fun UserAgentEditor(title: String, description: String, agent: String, update: (String) -> Unit, onDismiss: () -> Unit) {
+internal fun UserAgentEditor(title: String, description: String, agent: String,
+    update: (String) -> Unit, onDismiss: () -> Unit,
+    resetLabel: String = stringResource(R.string.usenet_user_agent_reset)) {
     // Opens with the name the user set, empty while the automatic one is used.
     var value by remember(title) { mutableStateOf(agent) }
     var error by remember(title) { mutableStateOf(false) }
@@ -142,7 +145,7 @@ private fun UserAgentEditor(title: String, description: String, agent: String, u
         if (error) Text(stringResource(R.string.usenet_user_agent_invalid), style = MaterialTheme.typography.bodySmall,
             color = NuvioTheme.colors.Error)
         SettingsDialogActionRow {
-            SettingsDialogActionButton(text = stringResource(R.string.usenet_user_agent_reset), onClick = { save("") })
+            SettingsDialogActionButton(text = resetLabel, onClick = { save("") })
             SettingsDialogActionButton(text = stringResource(R.string.action_cancel), onClick = onDismiss)
             SettingsDialogActionButton(text = stringResource(R.string.action_save), primary = true, onClick = {
                 if (isValidUserAgent(value.trim())) save(value) else error = true

@@ -35,9 +35,9 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.onEach
 import com.nuvio.tv.core.network.ADDON_REQUEST_TIMEOUT_MS
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import com.nuvio.tv.core.auth.AuthManager
@@ -53,7 +53,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 /**
  * Scoped @Singleton on the class, not only on the @Binds in RepositoryModule. The binding scopes
  * the AddonRepository *interface*; anything injecting AddonRepositoryImpl directly would otherwise
- * get its own instance, with its own manifest cache, refresh clock and stateIn collector.
+ * get its own instance, with its own manifest cache, refresh clock and installed-addons collector.
  */
 @Singleton
 class AddonRepositoryImpl(
@@ -69,7 +69,9 @@ class AddonRepositoryImpl(
      */
     private val dispatcher: CoroutineDispatcher,
     /** Source of the refresh clock, injectable so the TTL policy can be tested without waiting. */
-    private val clock: () -> Long
+    private val clock: () -> Long,
+    /** Optional disk-cache loader override for deterministic unit tests. */
+    private val loadDiskManifests: (suspend () -> Map<String, Addon>?)? = null
 ) : AddonRepository {
 
     @Inject
@@ -146,6 +148,10 @@ class AddonRepositoryImpl(
     private val manifestCache = mutableMapOf<String, Addon>()
     private val manifestCacheLock = Any()
     private val manifestCacheRevision = MutableStateFlow(0L)
+    private val _installedAddons = MutableStateFlow<List<Addon>>(emptyList())
+    private val installedAddonsFlow: StateFlow<List<Addon>> = _installedAddons.asStateFlow()
+    private val _installedAddonsLoaded = MutableStateFlow(false)
+    override val installedAddonsLoaded: StateFlow<Boolean> = _installedAddonsLoaded.asStateFlow()
     @Volatile
     private var lastManifestRefreshAttemptTime = 0L
     private var manifestRefreshJob: Job? = null
@@ -287,7 +293,8 @@ class AddonRepositoryImpl(
         try {
             val file = manifestFile
             val saved = file?.takeIf { it.exists() }
-            val cached = if (saved != null) saved.read() else readLegacyManifestCache()
+            val cached = loadDiskManifests?.invoke()
+                ?: if (saved != null) saved.read() else readLegacyManifestCache()
             if (cached == null) return@withContext
             synchronized(manifestCacheLock) {
                 manifestCache.putAll(cached)
@@ -345,8 +352,9 @@ class AddonRepositoryImpl(
         }
     }
 
+    /** Each list comes with whether it is the loaded one, so [installedAddonsLoaded] never runs ahead of it. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    private val installedAddonsFlow: kotlinx.coroutines.flow.StateFlow<List<Addon>> =
+    private fun observeInstalledAddonsSource(): Flow<Pair<List<Addon>, Boolean>> =
         combine(
             preferences.installedAddonUrls,
             preferences.userSetNames,
@@ -356,7 +364,7 @@ class AddonRepositoryImpl(
         .flatMapLatest { (urls, userNames, enabledStates) ->
             flow {
                 if (urls.isEmpty()) {
-                    emit(emptyList())
+                    emit(emptyList<Addon>() to true)
                     return@flow
                 }
 
@@ -373,13 +381,14 @@ class AddonRepositoryImpl(
                         ?.copy(enabled = enabled)
                         ?: if (!enabled) placeholderAddon(canonical, userNames, enabled) else null
                 }
-                if (cached.isNotEmpty()) {
-                    emit(applyDisplayNames(cached, userNames, enabledByUrl))
-                }
-
                 val hasCacheMiss = urls.any { url ->
                     val canonical = canonicalizeUrl(url)
                     (enabledByUrl[canonical] ?: true) && getCachedManifest(canonical) == null
+                }
+                // The cached list counts as loaded once no enabled addon is missing or one enabled addon is usable.
+                val cachedReady = !hasCacheMiss || cached.any { it.enabled }
+                if (cached.isNotEmpty()) {
+                    emit(applyDisplayNames(cached, userNames, enabledByUrl) to cachedReady)
                 }
                 if (hasCacheMiss) {
                     val failedUrls = java.util.concurrent.CopyOnWriteArrayList<String>()
@@ -412,8 +421,8 @@ class AddonRepositoryImpl(
                         }.awaitAll()
                     }
 
-                    if (fresh != cached) {
-                        emit(applyDisplayNames(fresh, userNames, enabledByUrl))
+                    if (fresh != cached || !cachedReady) {
+                        emit(applyDisplayNames(fresh, userNames, enabledByUrl) to true)
                     }
                     if (failedUrls.isNotEmpty()) {
                         scheduleFailedManifestRetry(failedUrls.toList())
@@ -425,8 +434,17 @@ class AddonRepositoryImpl(
                 }
             }.flowOn(dispatcher)
         }
-        .onEach { ArcSetupSize.noteAddons(it); com.nuvio.tv.core.assessment.HeavySetup.note(it) }
-        .stateIn(syncScope, SharingStarted.Eagerly, emptyList<Addon>())
+        .onEach { (addons, _) -> ArcSetupSize.noteAddons(addons); com.nuvio.tv.core.assessment.HeavySetup.note(addons) }
+
+    // After every field above: on an immediate dispatcher the collector runs inside the constructor.
+    init {
+        syncScope.launch {
+            observeInstalledAddonsSource().collect { (addons, markLoaded) ->
+                _installedAddons.value = addons
+                if (markLoaded) _installedAddonsLoaded.value = true
+            }
+        }
+    }
 
     override fun getInstalledAddons(): Flow<List<Addon>> = installedAddonsFlow
 

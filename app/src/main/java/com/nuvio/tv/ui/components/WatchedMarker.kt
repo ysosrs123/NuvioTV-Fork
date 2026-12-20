@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -19,7 +20,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
@@ -144,19 +144,16 @@ fun WatchedMarker(
     iconSize: Dp = 20.dp
 ) {
     val palette = NuvioTheme.palette
+    val iconPadding = ((size - iconSize) / 2f).coerceAtLeast(0.dp)
 
-    Box(
+    Icon(
+        imageVector = Icons.Default.Check,
+        tint = palette.onSecondary,
+        contentDescription = stringResource(R.string.episodes_cd_watched),
         modifier = modifier
             .size(size)
             .shadow(10.dp, shape = CircleShape, spotColor = Color.Transparent)
-            .background(palette.accentBrush(), CircleShape),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            imageVector = Icons.Default.Check,
-            tint = palette.onSecondary,
-            contentDescription = stringResource(R.string.episodes_cd_watched),
-            modifier = Modifier.size(iconSize)
-        )
-    }
+            .background(palette.accentBrush(), CircleShape)
+            .padding(iconPadding)
+    )
 }

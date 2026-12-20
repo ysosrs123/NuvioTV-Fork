@@ -335,9 +335,11 @@ internal fun continueWatchingBuildUnchanged(inputs: Any, lastCompleted: Any?, ro
     rowShown && lastCompleted != null && inputs == lastCompleted
 
 @OptIn(kotlinx.coroutines.FlowPreview::class)
-internal fun HomeViewModel.loadContinueWatchingPipeline() {
+internal fun HomeViewModel.loadContinueWatchingPipeline(allowZeroInitialDebounce: Boolean = false) {
     cwPipelineJob?.cancel()
     cwPipelineJob = viewModelScope.launch {
+        val useZeroInitialDebounce = allowZeroInitialDebounce &&
+            cwInitialZeroDebounceConsumed.compareAndSet(false, true)
         combine(cwHomeOwner, profileManager.activeProfileId) { owner, profileId -> owner to profileId }
             .distinctUntilChanged()
             .collectLatest { (owner, pipelineProfileId) ->
@@ -345,6 +347,7 @@ internal fun HomeViewModel.loadContinueWatchingPipeline() {
                 coroutineScope {
                     val restoreClearVersion = cwEnrichmentCache.cacheCleared.value
                     launch { restoreContinueWatchingSnapshot(pipelineProfileId, owner, restoreClearVersion) }
+                    launch { watchedSeriesStateHolder.loadFromDisk(pipelineProfileId) }
                     combine(
                         combine(
                             watchProgressRepository.allProgress,
@@ -390,7 +393,9 @@ internal fun HomeViewModel.loadContinueWatchingPipeline() {
                             hasLoadedRemoteProgress = hasLoadedRemoteProgress,
                             rewatchRuns = rewatchRuns
                         )
-                    }.debounce(CW_PROGRESS_DEBOUNCE_MS).holdWhilePlayerOpen().collectLatest { snapshot ->
+                    }.debounce {
+                        if (useZeroInitialDebounce && !_initialCwResolved.value) 0L else CW_PROGRESS_DEBOUNCE_MS
+                    }.holdWhilePlayerOpen().collectLatest { snapshot ->
                         val cycleInputs = ContinueWatchingCycleInputs(
                             snapshot, pipelineProfileId, cwPipelineRefreshTrigger.value, cwEnrichmentCache.cacheCleared.value
                         )
@@ -1330,7 +1335,8 @@ internal fun HomeViewModel.loadContinueWatchingPipeline() {
                                 )
                                 // Signal that the first CW cycle completed (items or confirmed empty).
                                 if (!_initialCwResolved.value) {
-                                    val hasRealData = normalItems.isNotEmpty() || !useTrackingProvider || items.isNotEmpty()
+                                    val hasRealData = normalItems.isNotEmpty() || !useTrackingProvider || items.isNotEmpty() ||
+                                        snapshot.hasLoadedRemoteProgress
                                     if (hasRealData) {
                                         _initialCwResolved.value = true
                                     }

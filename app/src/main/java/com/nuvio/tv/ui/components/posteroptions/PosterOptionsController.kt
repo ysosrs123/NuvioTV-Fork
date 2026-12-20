@@ -1,18 +1,21 @@
 package com.nuvio.tv.ui.components.posteroptions
 
 import android.util.Log
+import android.widget.Toast
+import com.nuvio.tv.core.util.withAppLocale
 import com.nuvio.tv.core.tracking.TrackingMembershipRemovalConfirmation
+import com.nuvio.tv.core.tracking.TrackingProviderId
 import com.nuvio.tv.core.tracking.mergeTrackingMembershipWithTabs
 import com.nuvio.tv.core.tracking.toggleTrackingMembershipSelection
 import com.nuvio.tv.data.local.WatchedSeriesStateHolder
 import com.nuvio.tv.data.repository.parseContentIds
 import com.nuvio.tv.domain.model.LibraryEntryInput
-import com.nuvio.tv.domain.model.LibrarySourceMode
 import com.nuvio.tv.domain.model.ListMembershipChanges
 import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.domain.model.Video
 import com.nuvio.tv.domain.model.WatchProgress
 import com.nuvio.tv.domain.model.isSeriesLikeType
+import com.nuvio.tv.domain.model.libraryToggleMessage
 import com.nuvio.tv.domain.repository.LibraryRepository
 import com.nuvio.tv.domain.repository.MetaRepository
 import com.nuvio.tv.domain.repository.WatchProgressRepository
@@ -56,6 +59,7 @@ class PosterOptionsController @Inject constructor(
     private var bound = false
     private var showJob: kotlinx.coroutines.Job? = null
     private var pendingMembershipChanges: ListMembershipChanges? = null
+    private var pendingToggleInput: LibraryEntryInput? = null
 
     @OptIn(ExperimentalCoroutinesApi::class)
     fun bind(scope: CoroutineScope) {
@@ -66,22 +70,7 @@ class PosterOptionsController @Inject constructor(
         libraryRepository.sourceMode
             .distinctUntilChanged()
             .onEach { mode ->
-                _state.update { current ->
-                    val resetPicker = mode == LibrarySourceMode.LOCAL
-                    if (resetPicker) {
-                        current.copy(
-                            librarySourceMode = mode,
-                            listPickerActive = false,
-                            listPickerPending = false,
-                            listPickerError = null,
-                            listPickerTitle = null,
-                            listPickerContentType = null,
-                            listPickerMembership = emptyMap()
-                        )
-                    } else {
-                        current.copy(librarySourceMode = mode)
-                    }
-                }
+                _state.update { current -> current.copy(librarySourceMode = mode) }
             }
             .launchIn(scope)
 
@@ -220,26 +209,41 @@ class PosterOptionsController @Inject constructor(
         _state.update { it.copy(isLibraryPending = true) }
         scope.launch {
             val canonical = ensureCanonical() ?: return@launch
-            runCatching {
-                libraryRepository.toggleDefaultMerging(
-                    canonical.toLibraryEntryInput(state.addonBaseUrl.takeIf { it.isNotBlank() }),
-                    _state.value.libraryAlias
+            val input = canonical.toLibraryEntryInput(state.addonBaseUrl.takeIf { it.isNotBlank() })
+            applyLibraryToggle(input, wasInLibrary = state.isInLibrary, confirmedRemovalProviders = emptySet())
+        }
+    }
+
+    private suspend fun applyLibraryToggle(
+        input: LibraryEntryInput,
+        wasInLibrary: Boolean,
+        confirmedRemovalProviders: Set<TrackingProviderId>
+    ) {
+        runCatching {
+            libraryRepository.toggleDefaultMerging(input, _state.value.libraryAlias, confirmedRemovalProviders)
+        }.onSuccess { result ->
+            pendingToggleInput = input.takeIf { result.requiresRemovalConfirmation }
+            _state.update {
+                it.copy(
+                    isLibraryPending = false,
+                    listPickerTitle = if (result.requiresRemovalConfirmation) input.title else it.listPickerTitle,
+                    removalConfirmations = result.requiredRemovalConfirmations
                 )
-            }.onFailure { error ->
-                Log.w(TAG, "Failed to toggle library for ${canonical.id}: ${error.message}")
             }
-            _state.update { it.copy(isLibraryPending = false) }
+            if (!result.requiresRemovalConfirmation) {
+                val message = appContext.withAppLocale().libraryToggleMessage(wasInLibrary, result.addedStatus, result.added)
+                com.nuvio.tv.ui.components.ArcNotice.makeText(appContext, message, Toast.LENGTH_SHORT).show()
+            }
+        }.onFailure { error ->
+            Log.w(TAG, "Failed to toggle library for ${input.itemId}: ${error.message}")
+            pendingToggleInput = null
+            _state.update { it.copy(isLibraryPending = false, removalConfirmations = emptyList()) }
         }
     }
 
     fun openListPicker() {
         val state = _state.value
         val item = state.target ?: return
-        if (state.librarySourceMode == LibrarySourceMode.LOCAL) {
-            toggleLibrary()
-            dismiss()
-            return
-        }
         val scope = this.scope ?: return
 
         _state.update { current ->
@@ -305,7 +309,6 @@ class PosterOptionsController @Inject constructor(
     fun saveListPicker() {
         val state = _state.value
         if (state.listPickerPending) return
-        if (state.librarySourceMode == LibrarySourceMode.LOCAL) return
         val input = activeListPickerInput ?: return
         val scope = this.scope ?: return
 
@@ -360,10 +363,22 @@ class PosterOptionsController @Inject constructor(
     }
 
     fun confirmDestructiveRemoval() {
-        val input = activeListPickerInput ?: return
-        val changes = pendingMembershipChanges ?: return
         val confirmations = _state.value.removalConfirmations
         val scope = this.scope ?: return
+        pendingToggleInput?.let { toggleInput ->
+            if (_state.value.isLibraryPending) return
+            _state.update { it.copy(isLibraryPending = true) }
+            scope.launch {
+                applyLibraryToggle(
+                    input = toggleInput,
+                    wasInLibrary = true,
+                    confirmedRemovalProviders = confirmations.mapTo(linkedSetOf(), TrackingMembershipRemovalConfirmation::providerId)
+                )
+            }
+            return
+        }
+        val input = activeListPickerInput ?: return
+        val changes = pendingMembershipChanges ?: return
         _state.update { it.copy(listPickerPending = true) }
         scope.launch {
             runCatching {
@@ -398,6 +413,7 @@ class PosterOptionsController @Inject constructor(
 
     fun cancelDestructiveRemoval() {
         pendingMembershipChanges = null
+        pendingToggleInput = null
         _state.update { it.copy(removalConfirmations = emptyList()) }
     }
 
@@ -464,10 +480,15 @@ class PosterOptionsController @Inject constructor(
 
         val currentlyWatched = state.isWatched
 
-        // Optimistic UI update — badge changes immediately
-        val currentIds = watchedSeriesStateHolder.fullyWatchedSeriesIds.value
-        val optimisticIds = if (currentlyWatched) currentIds - item.id else currentIds + item.id
-        watchedSeriesStateHolder.update(optimisticIds)
+        // Optimistic UI update — badge changes immediately. Only this series' id changes, and only this
+        // id is reverted: the profile's saved ids can load in the meantime, and a copy of the ids taken
+        // now would drop them on revert.
+        val seriesId = item.id
+        // The profile the optimistic change was made for, or null when the holder dropped it or it changed
+        // nothing (the series' badge already matched): then there is nothing to revert.
+        val optimisticProfileId = watchedSeriesStateHolder.updateIds { ids ->
+            if (currentlyWatched) ids - seriesId else ids + seriesId
+        }
 
         _state.update { it.copy(isWatchedPending = true) }
         scope.launch {
@@ -480,8 +501,13 @@ class PosterOptionsController @Inject constructor(
                 }
             }.onFailure { error ->
                 Log.w(TAG, "Failed to toggle series watched for ${canonical.id}: ${error.message}")
-                // Revert optimistic update on failure
-                watchedSeriesStateHolder.update(currentIds)
+                // Revert optimistic update on failure, for the profile it was made in: after a
+                // profile switch the holder drops it instead of writing it to the new profile.
+                if (optimisticProfileId != null) {
+                    watchedSeriesStateHolder.updateIds(optimisticProfileId) { ids ->
+                        if (currentlyWatched) ids + seriesId else ids - seriesId
+                    }
+                }
             }
             _state.update { it.copy(isWatchedPending = false) }
         }

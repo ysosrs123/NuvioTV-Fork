@@ -546,7 +546,7 @@ internal fun PlayerRuntimeController.startProgressUpdates() {
                             mpvDurationGrowth.grew,
                         isPlaying = playingForWatchClock
                     )
-                    recordMpvSample(pos, cacheAheadMs, playingNow, cacheBuffering) { view.frameDrops() }
+                    recordMpvSample(pos, cacheAheadMs, playingNow, cacheBuffering, { view.frameDrops() }) { view.frameTiming() }
                     // Prefer the largest known duration; MPV can report a shorter one transiently.
                     // The playerDuration check stays: lastKnownDuration can still hold the previous
                     // stream's value until it resets.
@@ -616,7 +616,9 @@ internal fun PlayerRuntimeController.startProgressUpdates() {
                 // Placeholder duration backstop. Content-length was judged at READY;
                 // here the decoded duration is trustworthy. Guarded on a blank error so
                 // it fires once -- the reject sets error, and every later tick short-circuits.
-                if (hasRenderedFirstFrame && _uiState.value.error.isNullOrBlank() && !placeholderRejectedForCurrentStream) {
+                if (hasRenderedFirstFrame && _uiState.value.error.isNullOrBlank() && !placeholderRejectedForCurrentStream &&
+                    noticeCheckApplies()
+                ) {
                     val placeholderDurationVerdict = PlaceholderStreamPolicy.evaluate(
                         contentLengthBytes = null,
                         durationMs = getEffectiveDuration(pos),
@@ -625,7 +627,14 @@ internal fun PlayerRuntimeController.startProgressUpdates() {
                     if (placeholderDurationVerdict is PlaceholderStreamPolicy.Verdict.Reject &&
                         placeholderDurationVerdict.reason == PlaceholderStreamPolicy.Reason.ImplausibleDuration
                     ) {
-                        rejectPlaceholderStream(placeholderDurationVerdict)
+                        val nowMs = android.os.SystemClock.elapsedRealtime()
+                        if (placeholderDurationRejectSinceMs == 0L) {
+                            placeholderDurationRejectSinceMs = nowMs
+                        } else if (placeholderDurationHeld(placeholderDurationRejectSinceMs, nowMs)) {
+                            rejectPlaceholderStream(placeholderDurationVerdict)
+                        }
+                    } else {
+                        placeholderDurationRejectSinceMs = 0L
                     }
                 }
 
@@ -2636,7 +2645,7 @@ fun PlayerRuntimeController.onEvent(
             pendingAddonSubtitleTrackId = null
             pendingAudioSelectionAfterSubtitleRefresh = null
             resetSubtitleAutoSyncState()
-            cancelAutomaticSubtitleSync() // AutoSync hook
+            invalidateAutomaticSubtitleSyncUserIntent() // AutoSync hook
             if (_uiState.value.serverSubtitleTracks.isNotEmpty()) {
                 selectServerSubtitle(event.index)
             } else {
@@ -2667,7 +2676,7 @@ fun PlayerRuntimeController.onEvent(
             pendingAddonSubtitleTrackId = null
             pendingAudioSelectionAfterSubtitleRefresh = null
             resetSubtitleAutoSyncState()
-            cancelAutomaticSubtitleSync() // AutoSync hook
+            invalidateAutomaticSubtitleSyncUserIntent() // AutoSync hook
             rememberSubtitleDisabled()
             if (isUsingMpvEngine()) cancelMpvAddonSubtitlePick()
             disableSubtitles()
@@ -2764,9 +2773,13 @@ fun PlayerRuntimeController.onEvent(
                 )
             }
         }
+        PlayerEvent.OnOpenSubtitleSyncPanel -> openSubtitleSyncPanel()
+        PlayerEvent.OnDismissSubtitleSyncPanel -> _uiState.update { it.copy(subtitleSyncPanel = null) }
+        is PlayerEvent.OnApplySubtitleSyncAction -> applySubtitleSyncAction(event.action)
         PlayerEvent.OnShowSubtitleOverlay -> {
             _uiState.update {
                 it.copy(
+                    subtitleSyncPanel = null,
                     showSubtitleOverlay = true,
                     showAudioOverlay = false,
                     showSubtitleStylePanel = false,
@@ -2803,6 +2816,7 @@ fun PlayerRuntimeController.onEvent(
             captureSubtitleAutoSyncTime()
         }
         is PlayerEvent.OnApplySubtitleAutoSyncCue -> {
+            invalidateAutomaticSubtitleSyncUserIntent() // AutoSync hook
             applySubtitleAutoSyncCue(event.cueStartTimeMs)
         }
         PlayerEvent.OnReloadSubtitleAutoSyncCues -> {
@@ -2815,9 +2829,11 @@ fun PlayerRuntimeController.onEvent(
             hideSubtitleDelayOverlay()
         }
         is PlayerEvent.OnAdjustSubtitleDelay -> {
+            invalidateAutomaticSubtitleSyncUserIntent() // AutoSync hook
             adjustSubtitleDelay(event.deltaMs, event.showOverlay)
         }
         is PlayerEvent.OnResetSubtitleDelay -> {
+            invalidateAutomaticSubtitleSyncUserIntent() // AutoSync hook
             resetSubtitleDelay(event.showOverlay)
         }
         PlayerEvent.OnShowSpeedDialog -> {
@@ -2923,6 +2939,7 @@ fun PlayerRuntimeController.onEvent(
                 it.copy(
                     showAudioOverlay = false,
                     showSubtitleOverlay = false,
+                    subtitleSyncPanel = null,
                     showSubtitleStylePanel = false,
                     showSubtitleTimingDialog = false,
                     showSpeedDialog = false,
@@ -3749,17 +3766,21 @@ private fun PlayerRuntimeController.autoSpeedupKeeper(): com.nuvio.tv.core.playe
 }
 
 private const val FULL_MARGIN_BYTES = 2 * 1024 * 1024
+private const val FROZEN_POSITION_MOVED_MS = 1_000L
 
 /** Playback that says it is playing while the position stands still gets one seek to the same spot. */
-internal fun PlayerRuntimeController.reseekFrozenPlayback(player: Player, positionMs: Long) {
-    val nowMs = android.os.SystemClock.elapsedRealtime()
-    val routeKey = runCatching { AudioOutputRouteDetector.detect(context)?.key }.getOrNull()
+internal suspend fun PlayerRuntimeController.reseekFrozenPlayback(player: Player, positionMs: Long) {
+    val bypassing = isAudioOutputBypassing
+    val routeKey = audioServiceRead { runCatching { AudioOutputRouteDetector.detect(context)?.key }.getOrNull() }
     // Decoded sound keeps its clock without a bitstream output; only a bitstream route can stand still for a lost output.
-    val outputReady = if (isAudioOutputBypassing) {
-        AudioSinkStuckDetector.outputPresent(PassthroughOutputReturn.liveEncodings(context), routeKey)
+    val outputReady = if (bypassing) {
+        AudioSinkStuckDetector.outputPresent(audioServiceRead { PassthroughOutputReturn.liveEncodings(context) }, routeKey)
     } else {
         routeKey != null
     }
+    if (playerSession.isClosed || _exoPlayer !== player) return
+    if (kotlin.math.abs(player.currentPosition - positionMs) > FROZEN_POSITION_MOVED_MS) return
+    val nowMs = android.os.SystemClock.elapsedRealtime()
     val decision = AudioSinkStuckDetector.decide(
         outputReady = outputReady,
         recoveryRunning = playbackRecoveryJob?.isActive == true,

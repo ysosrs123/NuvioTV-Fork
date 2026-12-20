@@ -675,7 +675,7 @@ fun ContinueWatchingCard(
         light = isV2,
         modifier = modifier
             .then(if (isV2) Modifier.focusZIndex(isFocused, 0.5f) else Modifier)
-            .then(if (cutRing && !textBelowArtwork) with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalCutRing(cwCardShape, { isFocused.value }, true) } else Modifier)
+            .then(if (cutRing && !textBelowArtwork) with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalCardRing(cwCardShape, { isFocused.value }, true) } else Modifier)
             .width(cardWidth)
             // One description per card: the artwork, texts and badge inside are not read one by one.
             .semantics { contentDescription = cardDescription }
@@ -1189,7 +1189,7 @@ private fun CardMarqueeText(text: String, active: State<Boolean>, style: TextSty
 @Composable
 private fun ArtworkFocusBorder(focused: State<Boolean>, shape: Shape, modifier: Modifier) {
     if (!focused.value) return
-    if (com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()) Box(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { modifier.originalCutRing(shape, { true }, true) })
+    if (com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()) Box(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { modifier.originalCardRing(shape, { true }, true) })
     else Box(modifier.border(border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs), shape = shape))
 }
 

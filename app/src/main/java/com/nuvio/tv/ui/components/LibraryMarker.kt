@@ -1,7 +1,7 @@
 package com.nuvio.tv.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -13,7 +13,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
@@ -63,19 +62,16 @@ fun LibraryMarker(
     iconSize: Dp = 14.dp
 ) {
     val palette = NuvioTheme.palette
+    val iconPadding = ((size - iconSize) / 2f).coerceAtLeast(0.dp)
 
-    Box(
+    Icon(
+        imageVector = Icons.Default.Bookmark,
+        tint = palette.onSecondary.copy(alpha = 0.8f),
+        contentDescription = stringResource(R.string.cd_in_library),
         modifier = modifier
             .size(size)
             .shadow(10.dp, shape = CircleShape, spotColor = Color.Transparent)
-            .background(palette.accentBrush(), CircleShape),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            imageVector = Icons.Default.Bookmark,
-            tint = palette.onSecondary.copy(alpha = 0.8f),
-            contentDescription = stringResource(R.string.cd_in_library),
-            modifier = Modifier.size(iconSize)
-        )
-    }
+            .background(palette.accentBrush(), CircleShape)
+            .padding(iconPadding)
+    )
 }

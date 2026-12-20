@@ -44,6 +44,12 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull
 
+/** Details of a server item, with the profile whose connection loaded them. */
+data class ServerDetailsLoadedEvent(
+    val profileId: Int,
+    val details: ServerItemDetails
+)
+
 data class ServerLibraryRef(
     val connection: ServerConnection,
     val library: ServerLibrary,
@@ -137,7 +143,8 @@ class ServerCatalog internal constructor(
         }
     )
 
-    val detailsLoaded = MutableSharedFlow<ServerItemDetails>(extraBufferCapacity = DETAILS_BUFFER)
+    private val loadedDetails = MutableSharedFlow<ServerDetailsLoadedEvent>(extraBufferCapacity = DETAILS_BUFFER)
+    val detailsLoaded: Flow<ServerDetailsLoadedEvent> = loadedDetails
 
     private val refreshedHomeRows = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<String, Boolean>())
     private val refreshScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -286,8 +293,9 @@ class ServerCatalog internal constructor(
         catalog(row.addonBaseUrl, row.addonId, row.addonName, row.catalogId, row.catalogName, row.apiType, skip, row.extraArgs, posterPattern)
 
     suspend fun details(ref: ServerItemRef): ServerItemDetails =
-        repository.call(ref.connectionId) { provider, session -> provider.details(session, ref.itemId) }
-            .also { detailsLoaded.tryEmit(it) }
+        repository.callWithProfile(ref.connectionId) { provider, session -> provider.details(session, ref.itemId) }
+            .also { (profileId, details) -> loadedDetails.tryEmit(ServerDetailsLoadedEvent(profileId, details)) }
+            .second
 
     fun withArtwork(row: CatalogRow, posterPattern: String): CatalogRow {
         val cached = artwork.cached(row.items)
@@ -632,6 +640,9 @@ class ServerCatalog internal constructor(
 
     private suspend fun presenter(connection: ServerConnection): (ServerTitle) -> MetaPreview {
         if (!connection.useCatalogMetadata) return ServerTitle::preview
+        withTimeoutOrNull(CATALOG_METADATA_ADDONS_WAIT_MS) {
+            addonRepository.installedAddonsLoaded.first { it }
+        }
         val addons = addonRepository.getInstalledAddons().first().enabledAddons()
         return { title -> title.catalogPreview(addons) }
     }
@@ -643,7 +654,8 @@ class ServerCatalog internal constructor(
         const val PAGE_SIZE = 50
         private const val SEARCH_LIMIT = 30
         private const val SEARCH_WAIT_MS = 6_000L
-        private const val DETAILS_BUFFER = 16
+        private const val DETAILS_BUFFER = 64
+        private const val CATALOG_METADATA_ADDONS_WAIT_MS = 3_000L
         private const val ARTWORK_WAIT_MS = 700L
         private const val ARTWORK_SETTLE_MS = 8_000L
         private const val COLLECTION_PREFIX = "collection:"

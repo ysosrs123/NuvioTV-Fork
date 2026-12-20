@@ -439,7 +439,6 @@ fun LibraryScreen(
         if (viewMode == LibraryViewMode.Saved) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 LibrarySelectorsRow(
-                    sourceMode = uiState.sourceMode,
                     listTabs = uiState.listTabs,
                     typeTabs = uiState.availableTypeTabs,
                     sortOptions = uiState.availableSortOptions,
@@ -484,7 +483,7 @@ fun LibraryScreen(
                 )
             }
 
-            if (uiState.listManagement != null && uiState.isTrackingAuthenticated) {
+            if (uiState.listManagement != null && uiState.isSourceAvailable) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     LibraryActionsRow(
                         pending = uiState.pendingOperation,
@@ -499,17 +498,17 @@ fun LibraryScreen(
             if (uiState.visibleItems.isEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     val title = when {
-                        uiState.sourceMode == LibrarySourceMode.TRAKT && !uiState.isTrackingAuthenticated -> stringResource(R.string.library_empty_trakt_not_auth_title)
-                        uiState.sourceMode == LibrarySourceMode.SIMKL && !uiState.isTrackingAuthenticated -> stringResource(R.string.library_empty_simkl_not_auth_title)
-                        uiState.sourceMode == LibrarySourceMode.MDBLIST && !uiState.isTrackingAuthenticated -> stringResource(R.string.library_empty_mdblist_not_auth_title)
-                        uiState.sourceMode == LibrarySourceMode.WETRAKR && !uiState.isTrackingAuthenticated -> stringResource(R.string.library_empty_wetrakr_not_auth_title)
+                        uiState.sourceMode == LibrarySourceMode.TRAKT && !uiState.isSourceAvailable -> stringResource(R.string.library_empty_trakt_not_auth_title)
+                        uiState.sourceMode == LibrarySourceMode.SIMKL && !uiState.isSourceAvailable -> stringResource(R.string.library_empty_simkl_not_auth_title)
+                        uiState.sourceMode == LibrarySourceMode.MDBLIST && !uiState.isSourceAvailable -> stringResource(R.string.library_empty_mdblist_not_auth_title)
+                        uiState.sourceMode == LibrarySourceMode.WETRAKR && !uiState.isSourceAvailable -> stringResource(R.string.library_empty_wetrakr_not_auth_title)
                         else -> stringResource(R.string.library_empty_title)
                     }
                     val subtitle = when {
-                        uiState.sourceMode == LibrarySourceMode.TRAKT && !uiState.isTrackingAuthenticated -> stringResource(R.string.library_empty_trakt_not_auth_subtitle)
-                        uiState.sourceMode == LibrarySourceMode.SIMKL && !uiState.isTrackingAuthenticated -> stringResource(R.string.library_empty_simkl_not_auth_subtitle)
-                        uiState.sourceMode == LibrarySourceMode.MDBLIST && !uiState.isTrackingAuthenticated -> stringResource(R.string.library_empty_mdblist_not_auth_subtitle)
-                        uiState.sourceMode == LibrarySourceMode.WETRAKR && !uiState.isTrackingAuthenticated -> stringResource(R.string.library_empty_wetrakr_not_auth_subtitle)
+                        uiState.sourceMode == LibrarySourceMode.TRAKT && !uiState.isSourceAvailable -> stringResource(R.string.library_empty_trakt_not_auth_subtitle)
+                        uiState.sourceMode == LibrarySourceMode.SIMKL && !uiState.isSourceAvailable -> stringResource(R.string.library_empty_simkl_not_auth_subtitle)
+                        uiState.sourceMode == LibrarySourceMode.MDBLIST && !uiState.isSourceAvailable -> stringResource(R.string.library_empty_mdblist_not_auth_subtitle)
+                        uiState.sourceMode == LibrarySourceMode.WETRAKR && !uiState.isSourceAvailable -> stringResource(R.string.library_empty_wetrakr_not_auth_subtitle)
                         uiState.sourceMode == LibrarySourceMode.TRAKT || uiState.sourceMode == LibrarySourceMode.MDBLIST ||
                             uiState.sourceMode == LibrarySourceMode.WETRAKR -> stringResource(R.string.library_empty_trakt_hint)
                         uiState.sourceMode == LibrarySourceMode.SIMKL -> stringResource(R.string.library_empty_simkl_hint)
@@ -1181,7 +1180,6 @@ private fun CloudFilePickerDialog(
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun LibrarySelectorsRow(
-    sourceMode: LibrarySourceMode,
     listTabs: List<LibraryListTab>,
     typeTabs: List<LibraryTypeTab>,
     sortOptions: List<LibrarySortOption>,
@@ -1222,30 +1220,22 @@ private fun LibrarySelectorsRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
         ) {
-            if (sourceMode != LibrarySourceMode.LOCAL) {
-                LibraryDropdownPicker(
-                    modifier = Modifier
-                        .weight(1f)
-                        .focusRequester(primaryFocusRequester),
-                    upFocusRequester = upFocusRequester,
-                    title = stringResource(R.string.library_filter_list),
-                    value = selectedListLabel,
-                    selectedValue = selectedListKey,
-                    expanded = expandedPicker == "list",
-                    options = listTabs.map { LibraryOption(it.localizedTitle(), it.key) },
-                    onExpandedChange = { onExpandedChange("list", it) },
-                    onSelect = { onSelectList(it.value) }
-                )
-            }
+            LibraryDropdownPicker(
+                modifier = Modifier
+                    .weight(1f)
+                    .focusRequester(primaryFocusRequester),
+                upFocusRequester = upFocusRequester,
+                title = stringResource(R.string.library_filter_list),
+                value = selectedListLabel,
+                selectedValue = selectedListKey,
+                expanded = expandedPicker == "list",
+                options = listTabs.map { LibraryOption(it.localizedTitle(), it.key) },
+                onExpandedChange = { onExpandedChange("list", it) },
+                onSelect = { onSelectList(it.value) }
+            )
 
             LibraryDropdownPicker(
-                modifier = if (sourceMode != LibrarySourceMode.LOCAL) {
-                    Modifier.weight(1f)
-                } else {
-                    Modifier
-                        .weight(1f)
-                        .focusRequester(primaryFocusRequester)
-                },
+                modifier = Modifier.weight(1f),
                 upFocusRequester = upFocusRequester,
                 title = stringResource(R.string.library_filter_type),
                 value = selectedTypeLabel,

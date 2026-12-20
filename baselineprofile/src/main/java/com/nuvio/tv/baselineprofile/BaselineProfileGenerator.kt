@@ -24,8 +24,8 @@ import org.junit.runner.RunWith
 
 private const val TAG = "NuvioProfile"
 private const val ONBOARDING_FIRST_LABEL = "Continue without account"
-private const val STYLE_V2 = "Nuvio V2"
-private const val STYLE_ORIGINAL = "Original Nuvio"
+private const val STYLE_V2 = "Arc"
+private const val STYLE_ORIGINAL = "Nuvio Original"
 private val HOME_ROW: Pattern = Pattern.compile("Popular - (Movie|Series)|Continue watching|Latest movies for you|Upcoming")
 private val DETAILS_MARKER: Pattern = Pattern.compile("Play|Resume.*|Playback unavailable|Add to library|Director: .*")
 private val SIDEBAR_LABELS = setOf("Home", "Search", "Library", "Settings")

@@ -2021,7 +2021,7 @@ private fun ModernCarouselCard(
                         surface = CardDepthSurface.POSTERS,
                         style = cardDepthStyle
                     )
-                    .then(if (cutRing) with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalCutRing(cardShape, { focusedState.value }, true) } else Modifier)
+                    .then(if (cutRing) with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalCardRing(cardShape, { focusedState.value }, true) } else Modifier)
             ) {
                 val mediaLayerModifier = remember(hasLandscapeLogo) {
                     if (hasLandscapeLogo) {

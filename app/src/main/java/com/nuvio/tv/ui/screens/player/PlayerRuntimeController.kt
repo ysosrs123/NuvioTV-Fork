@@ -288,6 +288,7 @@ class PlayerRuntimeController(
      */
     internal var placeholderProbeDone: Boolean = false
     internal var placeholderRejectedForCurrentStream: Boolean = false
+    internal var placeholderDurationRejectSinceMs: Long = 0L
     internal var currentFilename: String? = navigationArgs.filename
         ?: streamFilenameFromUrl(initialStreamUrl)
     internal var currentAddonName: String? = navigationArgs.addonName
@@ -626,6 +627,9 @@ class PlayerRuntimeController(
     internal var lateVideoLastNotPlayingMs: Long = 0L
     internal var lateVideoResyncPending: Boolean = false
     internal var lateVideoResyncFailed: Boolean = false
+    internal var tunnelSeekRecoverJob: Job? = null
+    internal var tunnelSeekPictureSeen: Boolean = false
+    internal var tunnelFramesReported: Boolean = false
     internal var stallWatchdogJob: Job? = null
     internal var startupWatchdogJob: Job? = null
     internal var preparingLimitJob: Job? = null
@@ -647,15 +651,24 @@ class PlayerRuntimeController(
     internal var subtitleAutoSyncLoadJob: Job? = null
     internal var automaticSubtitleSyncJob: Job? = null // AutoSync hook
     internal var hdmiOutputNoteJob: Job? = null
+    internal var autoSyncRunIdCounter: Long = 0L // AutoSync hook
+    internal var autoSyncPlaybackGeneration: Long = 0L // AutoSync hook
+    internal var autoSyncUserIntentGeneration: Long = 0L // AutoSync hook
+    internal var activeMpvAutoSyncTrackId: Int? = null // AutoSync hook
+    internal var activeLibassAutoSyncTrackId: String? = null // AutoSync hook
     /** mpv: the add-on subtitle download and sub-add in flight, which AutoSync lets land first. */
     internal var mpvAddonSubtitleSelectionJob: Job? = null // AutoSync hook
     /** Which add-on subtitle [mpvAddonSubtitleSelectionJob] is loading. */
     internal var mpvAddonSubtitleSelectionKey: String? = null
     /** ExoPlayer sidecar path: external addon cues without setMediaSource (preserves buffer). */
     internal var sidecarSubtitleJob: Job? = null
+    internal var libassAddonSubtitleJob: Job? = null
     internal var sidecarGenerationCounter: Long = 0L // AutoSync hook
     internal var activeSidecarGeneration: Long = 0L // AutoSync hook
     internal var activeSidecarSubtitleKey: String? = null
+    /** Original un-retimed cues for the active sidecar URL so repeated upgrades never double-retime. */
+    internal var sidecarOriginalTimedCues: List<androidx.media3.extractor.text.CuesWithTiming> = emptyList() // AutoSync hook
+    internal var sidecarOriginalSubtitleKey: String? = null // AutoSync hook
     internal var sidecarTimedCues: List<androidx.media3.extractor.text.CuesWithTiming> = emptyList()
         set(value) {
             field = value
@@ -980,12 +993,16 @@ class PlayerRuntimeController(
     internal var mpvFallbackUserAgentRetried: Boolean = false
     internal var mpvLastRequestedStartPositionMs: Long = 0L
     internal var mpvLastRequestedStartUrl: String? = null
+    internal var mpvLastRequestedStartPercent: Float? = null
     internal var mpvStableProgressResetJob: Job? = null
     @Volatile internal var mpvLastErrorLogLine: String? = null
     internal var mpvLastHttpErrorAtMs: Long = 0L
     internal val mpvErrorHandlingInProgress = AtomicBoolean(false)
     internal var delayMpvResumeSeekUntilVideoTrack: Boolean = false
     internal var mpvDelayStartAfterAfrSwitch: Boolean = false
+    /** The mode rate frame rate matching applied for this film before MPV started; 0 when it applied none. */
+    internal var mpvAfrDisplayHz: Float = 0f
+    internal val mpvFrameTimingLog = MpvFrameTimingLog()
     // Exo counterpart of the MPV settle hold: set when the AFR preflight
     // actually changed the display mode, consumed by initializePlayer to hold
     // playback start briefly so the (tunneled) pipeline does not begin inside
@@ -1046,6 +1063,7 @@ class PlayerRuntimeController(
     // commits from it, possibly across an episode boundary.
     internal var pendingPreviewSeekExpiryJob: kotlinx.coroutines.Job? = null
     internal var pendingResumeProgress: WatchProgress? = null
+    internal val autoSyncOverrides = mutableMapOf<String, AutoSyncOverride>()
     internal var hasRetriedCurrentStreamAfter416: Boolean = false
     internal var isReleasingPlayer: Boolean = false
     internal var cachedDecoderPriority: Int = 1

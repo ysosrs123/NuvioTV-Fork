@@ -120,6 +120,14 @@ class ServerRepository(
         return mutableState.value.connections.firstOrNull { it.id == connectionId }
     }
 
+    /** [connectionId] as [profileId] stores it, or null while another profile's connections are loaded. */
+    fun connection(connectionId: String, profileId: Int): ServerConnection? {
+        ensureLoaded()
+        val state = mutableState.value
+        if (state.profileId != profileId) return null
+        return state.connections.firstOrNull { it.id == connectionId }
+    }
+
     fun enabledConnections(): List<ServerConnection> {
         ensureLoaded()
         return mutableState.value.enabledConnections
@@ -187,16 +195,25 @@ class ServerRepository(
     suspend fun <T> call(
         connectionId: String,
         block: suspend (ServerProvider, ServerSession) -> T
-    ): T {
+    ): T = callWithProfile(connectionId, block).second
+
+    /** As [call], with the profile whose connection answered; a profile switch meanwhile fails it as incomplete. */
+    suspend fun <T> callWithProfile(
+        connectionId: String,
+        block: suspend (ServerProvider, ServerSession) -> T
+    ): Pair<Int, T> {
         val connection = connection(connectionId) ?: throw ServerException(ServerFailure.NOT_FOUND)
         val startedGeneration = generation
+        val callProfileId = loadedProfileId ?: activeProfileId
         if (!connection.enabled) throw ServerException(ServerFailure.UNREACHABLE)
         val session = session(connectionId) ?: throw ServerException(ServerFailure.AUTH_REQUIRED)
         val provider = provider(session.connection) ?: throw ServerException(ServerFailure.UNSUPPORTED)
         val connectLimit = connectLimitFor(connection)
         val first = firstAddressRetry(session)
         suspend fun runOnce(current: ServerSession): T = withContext(connectLimit) { block(provider, current) }.also {
-            if (startedGeneration != generation) throw ServerException(ServerFailure.INCOMPLETE)
+            if (startedGeneration != generation || loadedProfileId != callProfileId) {
+                throw ServerException(ServerFailure.INCOMPLETE)
+            }
             setFailure(connectionId, null)
         }
         suspend fun run(current: ServerSession): T {
@@ -209,7 +226,7 @@ class ServerRepository(
             }
         }
         return try {
-            try {
+            val result = try {
                 if (first == null) run(session) else run(first).also { chooseAddress(connectionId, first.address) }
             } catch (error: ServerException) {
                 val switched = if (error.network) switchAddress(provider, first ?: session) else null
@@ -219,6 +236,7 @@ class ServerRepository(
                 }
                 run(switched)
             }
+            callProfileId to result
         } catch (error: ServerException) {
             if (startedGeneration == generation &&
                 (error.failure == ServerFailure.AUTH_REQUIRED || error.failure == ServerFailure.UNREACHABLE)
@@ -749,6 +767,7 @@ class ServerRepository(
         fullSourceText = stored.fullSourceText
         showServerLogos = stored.showServerLogos
         loadedProfileId = profileId
+        // The connections and the profile they belong to change in one assignment.
         mutableState.value = ServersUiState(
             connections = stored.connections,
             revision = mutableState.value.revision + 1,

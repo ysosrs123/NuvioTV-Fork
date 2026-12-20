@@ -1,17 +1,20 @@
 package com.nuvio.tv.ui.screens.home
 
 import android.util.Log
+import android.widget.Toast
 import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.core.tracking.TrackingMembershipRemovalConfirmation
+import com.nuvio.tv.core.tracking.TrackingProviderId
 import com.nuvio.tv.core.tracking.mergeTrackingMembershipWithTabs
 import com.nuvio.tv.core.tracking.toggleTrackingMembershipSelection
+import com.nuvio.tv.core.util.withAppLocale
 import com.nuvio.tv.data.repository.parseContentIds
 import com.nuvio.tv.domain.model.LibraryEntryInput
-import com.nuvio.tv.domain.model.LibrarySourceMode
 import com.nuvio.tv.domain.model.ListMembershipChanges
 import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.domain.model.WatchProgress
 import com.nuvio.tv.domain.model.isSeriesLikeType
+import com.nuvio.tv.domain.model.libraryToggleMessage
 import com.nuvio.tv.ui.components.posteroptions.TitleAlias
 import com.nuvio.tv.ui.components.posteroptions.isInLibraryOrAlias
 import com.nuvio.tv.ui.components.posteroptions.toggleDefaultMerging
@@ -26,31 +29,8 @@ internal fun HomeViewModel.observeLibraryState() {
         libraryRepository.sourceMode
             .distinctUntilChanged()
             .collectLatest { sourceMode ->
-                if (sourceMode == LibrarySourceMode.LOCAL) {
-                    activePosterListPickerInput = null
-                    pendingPosterListPickerChanges = null
-                }
                 _uiState.update { state ->
-                    val resetPickerState = sourceMode == LibrarySourceMode.LOCAL
-                    val updatedState = state.copy(
-                        librarySourceMode = sourceMode,
-                        showPosterListPicker = if (resetPickerState) false else state.showPosterListPicker,
-                        posterListPickerPending = if (resetPickerState) false else state.posterListPickerPending,
-                        posterListPickerError = if (resetPickerState) null else state.posterListPickerError,
-                        posterListPickerTitle = if (resetPickerState) null else state.posterListPickerTitle,
-                        posterListPickerContentType = if (resetPickerState) null else state.posterListPickerContentType,
-                        posterListPickerRemovalConfirmations = if (resetPickerState) {
-                            emptyList()
-                        } else {
-                            state.posterListPickerRemovalConfirmations
-                        },
-                        posterListPickerMembership = if (resetPickerState) {
-                            emptyMap()
-                        } else {
-                            state.posterListPickerMembership
-                        }
-                    )
-                    if (updatedState == state) state else updatedState
+                    if (state.librarySourceMode == sourceMode) state else state.copy(librarySourceMode = sourceMode)
                 }
             }
     }
@@ -85,15 +65,7 @@ fun HomeViewModel.refreshPosterLibraryStatus(item: MetaPreview, addonBaseUrl: St
     viewModelScope.launch {
         runCatching {
             val saved = posterTitleIdentity.resolve(item, addonBaseUrl)
-            val isInLibrary = libraryRepository
-                .isInLibraryOrAlias(saved.id, saved.apiType, TitleAlias.between(saved, item))
-                .first()
-            _uiState.update { state ->
-                if (state.posterLibraryMembership[statusKey] == isInLibrary) state
-                else state.copy(
-                    posterLibraryMembership = state.posterLibraryMembership + (statusKey to isInLibrary)
-                )
-            }
+            updatePosterLibraryMembership(statusKey, saved.id, saved.apiType, TitleAlias.between(saved, item))
         }
     }
 }
@@ -109,30 +81,70 @@ fun HomeViewModel.togglePosterLibrary(item: MetaPreview, addonBaseUrl: String?) 
     viewModelScope.launch {
         val saved = runCatching { posterTitleIdentity.resolve(item, addonBaseUrl) }.getOrDefault(item)
         val alias = TitleAlias.between(saved, item)
-        runCatching {
-            libraryRepository.toggleDefaultMerging(saved.toLibraryEntryInput(addonBaseUrl), alias)
-        }.onFailure { error ->
-            Log.w(HomeViewModel.TAG, "Failed to toggle poster library for ${saved.id}: ${error.message}")
-        }
-        runCatching {
-            val isNowInLibrary = libraryRepository.isInLibraryOrAlias(saved.id, saved.apiType, alias).first()
-            _uiState.update { state ->
-                state.copy(
-                    posterLibraryMembership = state.posterLibraryMembership + (statusKey to isNowInLibrary)
-                )
-            }
-        }
+        val wasInLibrary = runCatching {
+            libraryRepository.isInLibraryOrAlias(saved.id, saved.apiType, alias).first()
+        }.getOrDefault(false)
+        applyPosterLibraryToggle(saved.toLibraryEntryInput(addonBaseUrl), alias, statusKey, wasInLibrary, emptySet())
         _uiState.update { state ->
             state.copy(posterLibraryPending = state.posterLibraryPending - statusKey)
         }
     }
 }
 
-fun HomeViewModel.openPosterListPicker(item: MetaPreview, addonBaseUrl: String?) {
-    if (_uiState.value.librarySourceMode == LibrarySourceMode.LOCAL) {
-        togglePosterLibrary(item, addonBaseUrl)
-        return
+private suspend fun HomeViewModel.applyPosterLibraryToggle(
+    input: LibraryEntryInput,
+    alias: TitleAlias?,
+    statusKey: String,
+    wasInLibrary: Boolean,
+    confirmedRemovalProviders: Set<TrackingProviderId>
+) {
+    runCatching {
+        libraryRepository.toggleDefaultMerging(input, alias, confirmedRemovalProviders)
+    }.onSuccess { result ->
+        if (result.requiresRemovalConfirmation) {
+            pendingPosterLibraryToggle = input
+            pendingPosterLibraryToggleAlias = alias
+            pendingPosterLibraryToggleStatusKey = statusKey
+            _uiState.update { state ->
+                state.copy(
+                    posterListPickerTitle = input.title,
+                    posterListPickerRemovalConfirmations = result.requiredRemovalConfirmations
+                )
+            }
+        } else {
+            pendingPosterLibraryToggle = null
+            _uiState.update { state -> state.copy(posterListPickerRemovalConfirmations = emptyList()) }
+            val message = appContext.withAppLocale().libraryToggleMessage(wasInLibrary, result.addedStatus, result.added)
+            com.nuvio.tv.ui.components.ArcNotice.makeText(appContext, message, Toast.LENGTH_SHORT).show()
+        }
+    }.onFailure { error ->
+        Log.w(HomeViewModel.TAG, "Failed to toggle poster library for ${input.itemId}: ${error.message}")
+        pendingPosterLibraryToggle = null
+        _uiState.update { state -> state.copy(posterListPickerRemovalConfirmations = emptyList()) }
     }
+    updatePosterLibraryMembership(statusKey, input.itemId, input.itemType, alias)
+}
+
+private suspend fun HomeViewModel.updatePosterLibraryMembership(
+    statusKey: String,
+    itemId: String,
+    itemType: String,
+    alias: TitleAlias?
+) {
+    runCatching {
+        libraryRepository.isInLibraryOrAlias(itemId, itemType, alias).first()
+    }.onSuccess { isInLibrary ->
+        _uiState.update { state ->
+            if (state.posterLibraryMembership[statusKey] == isInLibrary) {
+                state
+            } else {
+                state.copy(posterLibraryMembership = state.posterLibraryMembership + (statusKey to isInLibrary))
+            }
+        }
+    }
+}
+
+fun HomeViewModel.openPosterListPicker(item: MetaPreview, addonBaseUrl: String?) {
     activePosterListPickerInput = null
     activePosterListPickerStatusKey = homeItemStatusKey(item.id, item.apiType)
 
@@ -199,7 +211,6 @@ fun HomeViewModel.togglePosterListPickerMembership(listKey: String) {
 
 fun HomeViewModel.savePosterListPickerMembership() {
     if (_uiState.value.posterListPickerPending) return
-    if (_uiState.value.librarySourceMode == LibrarySourceMode.LOCAL) return
     val input = activePosterListPickerInput ?: return
     val changes = ListMembershipChanges(
         desiredMembership = _uiState.value.posterListPickerMembership
@@ -244,10 +255,27 @@ fun HomeViewModel.savePosterListPickerMembership() {
 
 fun HomeViewModel.confirmPosterListPickerRemoval() {
     if (_uiState.value.posterListPickerPending) return
-    val input = activePosterListPickerInput ?: return
-    val changes = pendingPosterListPickerChanges ?: return
     val confirmations = _uiState.value.posterListPickerRemovalConfirmations
     if (confirmations.isEmpty()) return
+    pendingPosterLibraryToggle?.let { toggleInput ->
+        viewModelScope.launch {
+            _uiState.update { it.copy(posterListPickerPending = true) }
+            applyPosterLibraryToggle(
+                input = toggleInput,
+                alias = pendingPosterLibraryToggleAlias,
+                statusKey = pendingPosterLibraryToggleStatusKey ?: homeItemStatusKey(toggleInput.itemId, toggleInput.itemType),
+                wasInLibrary = true,
+                confirmedRemovalProviders = confirmations.mapTo(
+                    linkedSetOf(),
+                    TrackingMembershipRemovalConfirmation::providerId
+                )
+            )
+            _uiState.update { it.copy(posterListPickerPending = false) }
+        }
+        return
+    }
+    val input = activePosterListPickerInput ?: return
+    val changes = pendingPosterListPickerChanges ?: return
 
     viewModelScope.launch {
         _uiState.update { it.copy(posterListPickerPending = true) }
@@ -287,6 +315,7 @@ fun HomeViewModel.confirmPosterListPickerRemoval() {
 
 fun HomeViewModel.cancelPosterListPickerRemoval() {
     pendingPosterListPickerChanges = null
+    pendingPosterLibraryToggle = null
     _uiState.update { it.copy(posterListPickerRemovalConfirmations = emptyList()) }
 }
 
@@ -383,6 +412,8 @@ fun HomeViewModel.togglePosterSeriesWatched(item: MetaPreview, addonBaseUrl: Str
     if (statusKey in _uiState.value.movieWatchedPending) return
 
     val currentlyWatched = _uiState.value.movieWatchedStatus[statusKey] == true
+    // The badge write comes after network and storage calls; it names the profile the toggle was made in.
+    val profileId = profileManager.activeProfileId.value
 
     // Optimistically update the UI immediately
     _uiState.update { state ->
@@ -395,9 +426,9 @@ fun HomeViewModel.togglePosterSeriesWatched(item: MetaPreview, addonBaseUrl: Str
     viewModelScope.launch {
         runCatching {
             if (currentlyWatched) {
-                unmarkSeriesWatched(item, addonBaseUrl)
+                unmarkSeriesWatched(item, addonBaseUrl, profileId)
             } else {
-                markSeriesWatched(item, addonBaseUrl)
+                markSeriesWatched(item, addonBaseUrl, profileId)
             }
         }.onFailure { error ->
             Log.w(HomeViewModel.TAG, "Failed to toggle series watched for ${item.id}: ${error.message}")
@@ -414,7 +445,7 @@ fun HomeViewModel.togglePosterSeriesWatched(item: MetaPreview, addonBaseUrl: Str
     }
 }
 
-private suspend fun HomeViewModel.markSeriesWatched(item: MetaPreview, addonBaseUrl: String?) {
+private suspend fun HomeViewModel.markSeriesWatched(item: MetaPreview, addonBaseUrl: String?, profileId: Int) {
     val episodes = fetchSeriesEpisodes(item, addonBaseUrl)
     // Without episodes the only mark left is a show-level one, which trackers answer by marking
     // every episode watched. Fail instead so the optimistic badge is reverted.
@@ -441,11 +472,12 @@ private suspend fun HomeViewModel.markSeriesWatched(item: MetaPreview, addonBase
     watchProgressRepository.markAsCompletedBatch(progressList)
     fullyWatchedSeriesIds.updateWithValidation(
         fullyWatchedSeriesIds.fullyWatchedSeriesIds.value + item.id,
-        setOf(item.id)
+        setOf(item.id),
+        profileId = profileId
     )
 }
 
-private suspend fun HomeViewModel.unmarkSeriesWatched(item: MetaPreview, addonBaseUrl: String?) {
+private suspend fun HomeViewModel.unmarkSeriesWatched(item: MetaPreview, addonBaseUrl: String?, profileId: Int) {
     val episodes = fetchSeriesEpisodes(item, addonBaseUrl)
     if (episodes.isEmpty()) {
         watchProgressRepository.removeFromHistory(item.id, videoId = item.imdbId, wholeSeries = true)
@@ -459,7 +491,8 @@ private suspend fun HomeViewModel.unmarkSeriesWatched(item: MetaPreview, addonBa
     )
     fullyWatchedSeriesIds.updateWithValidation(
         fullyWatchedSeriesIds.fullyWatchedSeriesIds.value - item.id,
-        setOf(item.id)
+        setOf(item.id),
+        profileId = profileId
     )
 }
 

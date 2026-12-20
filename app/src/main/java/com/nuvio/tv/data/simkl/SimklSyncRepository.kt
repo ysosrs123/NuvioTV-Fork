@@ -396,7 +396,7 @@ class SimklSyncRepository @Inject constructor(
             if (sameProfile && !sameAccount) _state.value = previous
             return sameProfile && sameAccount
         }
-        _state.value = previous.copy(isLoading = true, errorMessage = null)
+        _state.value = previous.copy(isLoading = true)
         // Before the engine, so the sessions are read in this same sync once the plan allows them.
         // A failed read leaves the plan unknown and is tried again on the next sync.
         if (shouldLoadSimklPlanForRewatches(settingsDataStore.simklRewatchMode.first(), authStorage.state.value)) {

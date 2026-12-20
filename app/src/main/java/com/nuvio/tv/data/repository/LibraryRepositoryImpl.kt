@@ -11,7 +11,13 @@ import com.nuvio.tv.core.tracking.TrackingListManager
 import com.nuvio.tv.core.tracking.TrackingLibraryProviderRegistry
 import com.nuvio.tv.core.tracking.TrackingMembershipApplyResult
 import com.nuvio.tv.core.tracking.TrackingProviderId
-import com.nuvio.tv.core.tracking.LOCAL_LIBRARY_LIST_KEY
+import com.nuvio.tv.core.tracking.LOCAL_LIBRARY_ALL_KEY
+import com.nuvio.tv.core.tracking.TrackingListStatus
+import com.nuvio.tv.core.tracking.localLibraryListTabs
+import com.nuvio.tv.core.tracking.localLibraryMembership
+import com.nuvio.tv.core.tracking.localLibraryStatusKey
+import com.nuvio.tv.core.tracking.localLibraryStatusTabs
+import com.nuvio.tv.core.tracking.selectedLocalLibraryStatus
 import com.nuvio.tv.core.tracking.TrackingMembershipMutationException
 import com.nuvio.tv.core.tracking.defaultToggleAdds
 import com.nuvio.tv.core.tracking.dispatchTrackingMembershipChanges
@@ -20,12 +26,17 @@ import com.nuvio.tv.core.tracking.effectiveLibrarySourceMode
 import com.nuvio.tv.core.tracking.providerId
 import com.nuvio.tv.data.local.LibraryPreferences
 import com.nuvio.tv.data.local.TraktSettingsDataStore
+import com.nuvio.tv.data.local.WatchProgressPreferences
+import com.nuvio.tv.data.local.WatchedItemsPreferences
+import com.nuvio.tv.data.local.WatchedSeriesStateHolder
 import com.nuvio.tv.data.mediaserver.ServerItemRef
 import com.nuvio.tv.domain.repository.MetaRepository
 import com.nuvio.tv.domain.model.LibraryEntry
 import com.nuvio.tv.domain.model.LibraryEntryInput
 import com.nuvio.tv.domain.model.LibraryListTab
 import com.nuvio.tv.domain.model.LibrarySourceMode
+import com.nuvio.tv.domain.model.LibraryStatusChange
+import com.nuvio.tv.domain.model.LibraryStatusRules
 import com.nuvio.tv.domain.model.ListMembershipChanges
 import com.nuvio.tv.domain.model.ListMembershipSnapshot
 import com.nuvio.tv.domain.model.SavedLibraryItem
@@ -65,6 +76,9 @@ class LibraryRepositoryImpl @Inject constructor(
     private val profileManager: ProfileManager,
     private val genreFill: LibraryGenreFill,
     private val addonEventDispatcher: AddonEventDispatcher,
+    private val watchProgressPreferences: WatchProgressPreferences,
+    private val watchedItemsPreferences: WatchedItemsPreferences,
+    private val watchedSeriesStateHolder: WatchedSeriesStateHolder,
 ) : LibraryRepository {
 
     private val syncScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -130,6 +144,7 @@ class LibraryRepositoryImpl @Inject constructor(
                             imdbRating = saved.imdbRating,
                             genres = saved.genres,
                             addonBaseUrl = saved.addonBaseUrl,
+                            listKeys = setOf(LOCAL_LIBRARY_ALL_KEY, localLibraryStatusKey(saved.effectiveStatus)),
                             listedAt = saved.addedAt,
                             rawPosterUrl = saved.poster
                         )
@@ -141,10 +156,14 @@ class LibraryRepositoryImpl @Inject constructor(
 
     override val listTabs: Flow<List<LibraryListTab>> = sourceMode
         .flatMapLatest { mode ->
-            mode.providerId
-                ?.let(trackingProviders::provider)
-                ?.tabs
-                ?: flowOf(emptyList())
+            if (mode == LibrarySourceMode.LOCAL) {
+                flowOf(localLibraryListTabs)
+            } else {
+                mode.providerId
+                    ?.let(trackingProviders::provider)
+                    ?.tabs
+                    ?: flowOf(emptyList())
+            }
         }
         .distinctUntilChanged()
 
@@ -154,7 +173,7 @@ class LibraryRepositoryImpl @Inject constructor(
                 if (authenticated) provider.tabs else flowOf(emptyList())
             }
         }
-    ) { tabs -> tabs.flatMap { it } }
+    ) { tabs -> localLibraryStatusTabs + tabs.flatMap { it } }
         .distinctUntilChanged()
 
     override val membershipLookup: Flow<LibraryMembershipLookup> = sourceMode
@@ -162,7 +181,8 @@ class LibraryRepositoryImpl @Inject constructor(
             val provider = mode.providerId?.let(trackingProviders::provider)
             provider?.observeMembershipLookup()
                 ?: libraryPreferences.libraryItems.map { items ->
-                    val keys = items.mapTo(HashSet()) { item -> item.type.lowercase() to item.id }
+                    val keys = items.filter { item -> item.status != TrackingListStatus.DROPPED }
+                        .mapTo(HashSet()) { item -> item.type.lowercase() to item.id }
                     LibraryMembershipLookup { itemId, itemType -> (itemType.lowercase() to itemId) in keys }
                 }
         }
@@ -236,32 +256,44 @@ class LibraryRepositoryImpl @Inject constructor(
             itemType = item.itemType,
             profileId = profileId
         )
-        if (isInLocal) {
+        val addedStatus = if (isInLocal) {
             libraryPreferences.removeItem(
                 itemId = item.itemId,
                 itemType = item.itemType,
                 profileId = profileId
             )
+            null
         } else {
-            libraryPreferences.addItem(
-                item = item.toSavedLibraryItem(),
-                profileId = profileId
-            )
+            val savedItem = item.toSavedLibraryItem()
+            initialStatus(savedItem, profileId).also { status ->
+                libraryPreferences.addItem(
+                    item = savedItem.copy(status = status),
+                    profileId = profileId
+                )
+            }
         }
         triggerRemoteSync(profileId)
-        return TrackingMembershipApplyResult(added = !isInLocal)
+        return TrackingMembershipApplyResult(added = !isInLocal, addedStatus = addedStatus)
     }
+
+    private suspend fun initialStatus(item: SavedLibraryItem, profileId: Int): TrackingListStatus =
+        LibraryStatusRules.initialStatus(
+            item = item,
+            progress = watchProgressPreferences.observeAllProgress(profileId).first(),
+            watched = watchedItemsPreferences.getAllItems(profileId),
+            fullyWatchedSeriesIds = watchedSeriesStateHolder.fullyWatchedSeriesIds.value
+        )
 
     override suspend fun getMembershipSnapshot(item: LibraryEntryInput): ListMembershipSnapshot {
         val profileId = profileManager.activeProfileId.value
-        val inLocal = libraryPreferences.containsItem(
+        val localItem = libraryPreferences.getItem(
             itemId = item.itemId,
             itemType = item.itemType,
             profileId = profileId
         )
 
         val membership = mutableMapOf<String, Boolean>()
-        membership[LOCAL_LIBRARY_LIST_KEY] = inLocal
+        membership.putAll(localLibraryMembership(localItem?.effectiveStatus))
 
         if (!item.isServerItem) {
             trackingProviders.providers().forEach { provider ->
@@ -325,27 +357,8 @@ class LibraryRepositoryImpl @Inject constructor(
             return TrackingMembershipApplyResult(requiredConfirmations)
         }
 
-        val profileId = profileManager.activeProfileId.value
-        val localDesired = desired[LOCAL_LIBRARY_LIST_KEY] == true
-        val currentlyInLocal = libraryPreferences.containsItem(
-            itemId = item.itemId,
-            itemType = item.itemType,
-            profileId = profileId
-        )
-        if (localDesired != currentlyInLocal) {
-            if (localDesired) {
-                libraryPreferences.addItem(
-                    item = item.toSavedLibraryItem(),
-                    profileId = profileId
-                )
-            } else {
-                libraryPreferences.removeItem(
-                    itemId = item.itemId,
-                    itemType = item.itemType,
-                    profileId = profileId
-                )
-            }
-            triggerRemoteSync(profileId)
+        if (localLibraryStatusTabs.any { tab -> tab.key in desired }) {
+            applyLocalStatus(item, selectedLocalLibraryStatus(desired))
         }
 
         val failures = dispatchTrackingMembershipChanges(
@@ -357,6 +370,32 @@ class LibraryRepositoryImpl @Inject constructor(
             throw TrackingMembershipMutationException(failures)
         }
         return TrackingMembershipApplyResult()
+    }
+
+    private suspend fun applyLocalStatus(item: LibraryEntryInput, status: TrackingListStatus?) {
+        val profileId = profileManager.activeProfileId.value
+        val existing = libraryPreferences.getItem(
+            itemId = item.itemId,
+            itemType = item.itemType,
+            profileId = profileId
+        )
+        val changed = when {
+            status == null && existing != null -> {
+                libraryPreferences.removeItem(item.itemId, item.itemType, profileId)
+                true
+            }
+            status == null -> false
+            existing == null -> {
+                libraryPreferences.addItem(item.toSavedLibraryItem().copy(status = status), profileId)
+                true
+            }
+            else -> libraryPreferences.setItemStatus(item.itemId, item.itemType, status, profileId)
+        }
+        if (changed) triggerRemoteSync(profileId)
+    }
+
+    override suspend fun applyAutomaticStatusChanges(profileId: Int, changes: List<LibraryStatusChange>) {
+        if (libraryPreferences.applyStatusChanges(changes, profileId)) triggerRemoteSync(profileId)
     }
 
     override suspend fun createPersonalList(name: String, description: String?, privacy: LibraryListPrivacy, source: LibrarySourceMode) {

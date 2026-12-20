@@ -169,6 +169,7 @@ import androidx.compose.ui.zIndex
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.media3.common.C
 import androidx.media3.common.Tracks
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
@@ -3268,7 +3269,7 @@ private fun ExoPlayerSurface(
         holdScreenOn(isPlaying || isBuffering, { playerView.keepScreenOn }, { playerView.keepScreenOn = it })
     }
 
-    LaunchedEffect(playerView, aspectMode, tunnelingEnabled, tunneledSurfaceFill) {
+    LaunchedEffect(playerView, player, aspectMode, tunnelingEnabled, tunneledSurfaceFill) {
         playerView.syncExoSurfaceLayout(
             tunnelingEnabled = tunnelingEnabled,
             tunneledSurfaceFill = tunneledSurfaceFill,
@@ -3320,22 +3321,36 @@ private fun PlayerView.syncExoSurfaceLayout(
     tunneledSurfaceFill: Boolean,
     aspectMode: AspectMode
 ) {
+    val exoPlayer = player as? ExoPlayer
+    val cropAtDecoder = exoCropsAtDecoder(
+        tunnelingEnabled, aspectMode, exoPlayer?.videoSize?.pixelWidthHeightRatio ?: 1f
+    )
     val targetResizeMode = PlayerDisplayModeUtils.exoSurfaceResizeMode(
         tunnelingEnabled = tunnelingEnabled,
-        tunneledSurfaceFill = tunneledSurfaceFill
+        tunneledSurfaceFill = tunneledSurfaceFill,
+        cropAtDecoder = cropAtDecoder
     )
     if (resizeMode != targetResizeMode) {
         resizeMode = targetResizeMode
     }
+    val scalingMode = if (cropAtDecoder) {
+        C.VIDEO_SCALING_MODE_SCALE_TO_FIT_WITH_CROPPING
+    } else {
+        C.VIDEO_SCALING_MODE_SCALE_TO_FIT
+    }
+    if (exoPlayer != null && exoPlayer.videoScalingMode != scalingMode) {
+        exoPlayer.videoScalingMode = scalingMode
+    }
     val appliedAspectMode = aspectModeAppliedToExoSurface(tunnelingEnabled, aspectMode)
-    applyExoAspectMode(appliedAspectMode)
+    applyExoAspectMode(if (cropAtDecoder) AspectMode.ORIGINAL else appliedAspectMode)
     setTag(
         R.id.player_view_libass_geometry_context_tag,
         LibassOverlayGeometryContext(
             requestedAspectMode = aspectMode,
             appliedAspectMode = appliedAspectMode,
             tunnelingEnabled = tunnelingEnabled,
-            tunneledSurfaceFill = tunneledSurfaceFill
+            tunneledSurfaceFill = tunneledSurfaceFill,
+            cropAtDecoder = cropAtDecoder
         )
     )
     syncLibassOverlayGeometry()
@@ -3346,7 +3361,8 @@ private data class LibassOverlayGeometryContext(
     val requestedAspectMode: AspectMode,
     val appliedAspectMode: AspectMode,
     val tunnelingEnabled: Boolean,
-    val tunneledSurfaceFill: Boolean
+    val tunneledSurfaceFill: Boolean,
+    val cropAtDecoder: Boolean = false
 )
 
 private const val LIBASS_OVERLAY_GEOMETRY_TAG = "LibassOverlayGeometry"
@@ -3362,7 +3378,14 @@ private fun PlayerView.syncLibassOverlayGeometry() {
     val videoSize = exoPlayer?.videoSize
     val overlayWidth = overlay?.width ?: 0
     val overlayHeight = overlay?.height ?: 0
-    val videoBounds = contentFrame?.let(::transformedChildBoundsInParent)
+    val frameBounds = contentFrame?.let(::transformedChildBoundsInParent)
+    // The decoder crops inside a screen-sized frame; styled subtitles keep the cropped picture's full size.
+    val videoBounds = if (context?.cropAtDecoder == true && frameBounds != null) {
+        croppedVideoBounds(frameBounds.width(), frameBounds.height(), readExoVideoAspectRatio(this))
+            ?.apply { offset(frameBounds.left, frameBounds.top) } ?: frameBounds
+    } else {
+        frameBounds
+    }
     val margins = videoBounds?.let { libassOverlayMargins(overlayWidth, overlayHeight, it) }
 
     if (assOverlayView == null || assHandler == null || margins == null) {
@@ -4415,6 +4438,7 @@ internal fun ControlButton(
     iconPainter: Painter? = null,
     contentDescription: String,
     onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
     focusRequester: FocusRequester? = null,
     upFocusRequester: FocusRequester? = null,
     enabled: Boolean = true,
@@ -4428,6 +4452,7 @@ internal fun ControlButton(
 
     IconButton(
         onClick = onClick,
+        onLongClick = onLongClick,
         enabled = enabled,
         modifier = modifier
             .size(NuvioTheme.spacing.xxxl)
