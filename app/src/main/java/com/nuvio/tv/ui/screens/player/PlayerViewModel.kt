@@ -589,6 +589,16 @@ class PlayerViewModel @Inject constructor(
         // example Profile 7.6 FEL with RPU + BL + EL (native dual-layer) or Profile 7.6 MEL
         // to 8.1 (libdovi conversion).
         val dvDiag = controller.lastPlaybackDiagnosticsForReport
+        val dvOffMode = dvDiag.dv7ModeEffective == "OFF"
+        // The first-frame snapshot can beat the loader's first RPU; on Off (native) read the probe's live answer.
+        val dvElType = if (dvOffMode && dvDiag.dvElType.let { it == null || it == "unknown" }) {
+            when (DolbyVisionConversionStats.getLastElType()) {
+                DoviBridge.EL_TYPE_FEL -> "FEL"
+                DoviBridge.EL_TYPE_MEL -> "MEL"
+                else -> dvDiag.dvElType
+            }
+        } else dvDiag.dvElType
+        val dvElPresent = if (dvOffMode) DolbyVisionConversionStats.getElPresent() else null
         dvDiag.dvSourceProfile?.takeIf { it.isNotBlank() }?.let { sourceProfile ->
             // The first-frame diagnostics snapshot can freeze zeros when it races the
             // converter's first RPU; the live per-playback counters (reset at player init)
@@ -598,20 +608,22 @@ class PlayerViewModel @Inject constructor(
                 dvDiag.dv7DoviSignalRewrites > 0 || dvDiag.dv7DoviSuccess > 0
             val text = PlaybackStatsDv.profileRowText(
                 sourceProfile = sourceProfile,
-                elType = dvDiag.dvElType,
+                elType = dvElType,
                 modeEffective = dvDiag.dv7ModeEffective,
                 sourceCodecs = controller.currentVideoTrackCodecs ?: player?.videoFormat?.codecs,
-                converting = converting
+                converting = converting,
+                elPresent = dvElPresent,
+                felModuleLoaded = dvOffMode && dvElType == "FEL" && com.nuvio.tv.core.player.DvFelModule.loaded()
             )
-            rows += StatsRow("DV", text)
+            rows += StatsRow("DV", text, marquee = text.length > 40)
         }
 
         // DV source mastering metadata (static per stream), read from the
         // RPU. Gated on its own value rather than the DV-conversion line above,
         // so it also appears on strip/HDR10 paths where no source-profile line is
         // emitted. Informational only, no health dot.
-        // The RPU detail rows only for native DV7 FEL/MEL, so the panel fits smaller screens on every other film.
-        val dvDetail = dvDiag.dvSourceProfile?.trim() == "7" && dvDiag.dv7ModeEffective == "NATIVE_FEL"
+        // The RPU detail rows only for DV7 on Native FEL or Off (native), so the panel fits smaller screens on every other film.
+        val dvDetail = PlaybackStatsDv.showsDvDetail(dvDiag.dvSourceProfile, dvDiag.dv7ModeEffective)
         (DolbyVisionConversionStats.getLastRpuMetadata()?.toDiagnosticLine() ?: dvDiag.dvHdrMastering)
             ?.takeIf { dvDetail && it.isNotBlank() }?.let { mastering ->
             rows += StatsRow("DV HDR", mastering, StatsDot.NONE, marquee = mastering.length > 40)
@@ -638,7 +650,7 @@ class PlayerViewModel @Inject constructor(
             PlaybackStatsDv.formatRowText(
                 format = format,
                 dm = dmFirst,
-                nativeFel = dvDiag.dv7ModeEffective == "NATIVE_FEL"
+                nativeFel = PlaybackStatsDv.formatShowsLayers(dvDiag.dv7ModeEffective, dvElType, dvElPresent)
             )?.let { rows += StatsRow("Format", it, marquee = it.length > 46) }
         }
 
@@ -646,6 +658,7 @@ class PlayerViewModel @Inject constructor(
 
         val videoPresentation = sampleVideoPresentation()
         val tunnelled = videoPresentation.isTunnelled
+        val boxSetsOwnOutput = com.nuvio.tv.core.player.BoxOwnOutput.on(context)
         rows += droppedFramesRow(
             videoPresentation,
             sampleDroppedFrames(videoPresentation),
@@ -704,6 +717,7 @@ class PlayerViewModel @Inject constructor(
                 if (videoPresentation == PlaybackVideoPresentation.UNCONFIGURED) add("video unconfigured")
                 if (videoPresentation == PlaybackVideoPresentation.UNSUPPORTED) add("metrics unavailable")
                 if (singleMode) add("1 mode")
+                addAll(com.nuvio.tv.core.player.boxOwnOutputNotes(boxSetsOwnOutput))
             }
             val suffix = if (notes.isEmpty()) "" else " · " + notes.joinToString(", ")
             // Output resolution first, mode-descriptor style ("3840×2160 · 23.976 Hz").
@@ -912,7 +926,8 @@ class PlayerViewModel @Inject constructor(
         // stuttering file, since the hardware reported no underruns and the fault is below
         // the client buffer. A native count above media3's warns (media3 missed hardware
         // underruns).
-        val nativeUnderruns = controller.playbackSpeedAwareAudioSink?.nativeAudioTrackUnderrunCount()
+        val nativeReading = controller.playbackSpeedAwareAudioSink?.statsNativeReading()
+        val nativeUnderruns = nativeReading?.underruns
         rows += StatsRow(
             "Underruns",
             if (nativeUnderruns != null) {
@@ -931,7 +946,7 @@ class PlayerViewModel @Inject constructor(
         // changed mid-track this playback. A count ticking up while Buffer stays healthy
         // and Underruns stays flat is the route-steal static signature (system sounds,
         // capture tools, HDMI renegotiation). Dotless: the number judges itself in context.
-        controller.playbackSpeedAwareAudioSink?.sampleAudioRoute()?.let { route ->
+        nativeReading?.route?.let { route ->
             rows += StatsRow("Route", "${route.deviceLabel} · ${route.changeCount} changes")
         }
 

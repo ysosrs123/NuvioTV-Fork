@@ -48,6 +48,7 @@ internal fun PlayerRuntimeController.attachBufferMemoryKeeper(
                     ?.takeIf { it.swapTotalMb > 0L }?.swapFreeMb ?: -1L
             },
             addressSpaceUsedMb = BufferSizing::addressSpaceUsedMbOn32Bit,
+            addressMemo = com.nuvio.tv.core.player.AddressSpaceMemo.forProcess,
             floorBytes = floorMb.toLong() * 1024L * 1024L,
             oneGbBox = oneGbBox,
             onLastWarning = {

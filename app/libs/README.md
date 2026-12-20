@@ -209,17 +209,19 @@ official repository by ea4558ab0 ("fix: update quickjs dependency by using forke
 ("feat: upgrade quickjs-kt AAR - migrate to quickjs-ng, add interrupt support, fix JNI memory leaks"), d13bb8dbd and
 2047a0858. The arm64 library contains the string "QuickJS-ng". The fork it was built from is not recorded.
 
-`lib-nuvio-engine-android-0.1.7.aar` SHA-256:
-`6c14145adde5755f16d179b33bacf75e3b1b1fae81afa1b611ca96beaba1cc47`.
-Package `com.nuvio.engine`, version 0.1.7 in the file name, with `libnuvio_engine.so` for four ABIs. Added to the
-official repository by 3c14893c1 ("build(torrent): update nuvio engine to 0.1.7"); the engine first came in with
-76c05edd3 ("feat(torrent): replace torrserver with nuvio engine"). The arm64 library contains libtorrent version
-2.0.12.0. Source repository not recorded.
+`lib-nuvio-engine-android-0.1.9.aar` SHA-256:
+`cdfc993c98a6cd9c28b6807ffddcde8aed7bcc5574ef68040f086de744559c23`.
+Package `com.nuvio.engine`, version 0.1.9 in the file name, with `libnuvio_engine.so` for four ABIs. Taken unchanged
+from the official repository (bf0a516a9 "build(torrent): update nuvio engine to 0.1.9", after 0.1.8 in f9314f664); the
+engine first came in with 76c05edd3 ("feat(torrent): replace torrserver with nuvio engine"). 0.1.9 adds a playback or
+download mode to `prepareStream` (defaults to playback) and peer, seed and download-rate figures to the per-stream
+stats. The arm64 library contains libtorrent version 2.0.12.0. Source repository not recorded.
 
 `nuvio-libass-release.aar` SHA-256:
-`f3e04654d45805b66bc3289f5a692d5d9bca669678f4b3157b7f302f8d39aa55`.
+`e83c95740f24cd0ac60e4eb5f238f9b3e8a82ebc740b63ad4fafae50af282fc3`.
 Package `com.nuvio.tv.libass`, with `libasskt.so` for four ABIs. First added by 64d00c6c9 ("Use nuvio-libass AAR
 from NuvioMedia/nuvio-libass v0.0.1"), so the source is the NuvioMedia/nuvio-libass repository. The commit
 subjects give v0.0.15 as the current tag (e448661e1). The arm64 library contains the string "libass-0.17.5" and
 bundles HarfBuzz and FriBidi, while the commit subjects name libass 0.18.4 and "Laskco's libass fork"; the two do
-not agree and the exact libass version is not recorded.
+not agree and the exact libass version is not recorded. The current file comes from 245ad4bf2 (official 1.2.0-beta.7), which adds
+`setExternalTrack`/`clearExternalTrack`/`hasExternalTrack` for external ASS files.

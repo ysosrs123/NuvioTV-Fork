@@ -90,6 +90,7 @@ internal suspend fun PlayerRuntimeController.runAfrCachePreflightIfEnabled(
     fun isStale() = !afrPreflightGate.isCurrent(preflightToken)
     if (isStale()) return
     mpvDelayStartAfterAfrSwitch = false
+    mpvAfrDisplayHz = 0f
     exoDelayStartAfterAfrSwitch = false
 
     if (frameRateMatchingMode == FrameRateMatchingMode.OFF || com.nuvio.tv.core.formatcheck.FormatCheckSession.active) {
@@ -169,6 +170,7 @@ internal suspend fun PlayerRuntimeController.runAfrCachePreflightIfEnabled(
         val switchedDisplayMode = initialDisplayModeId != null &&
             initialDisplayModeId != result.appliedMode.modeId
         mpvDelayStartAfterAfrSwitch = switchedDisplayMode
+        mpvAfrDisplayHz = result.appliedMode.refreshRate
         exoDelayStartAfterAfrSwitch = switchedDisplayMode
         // Track-format AFR stands down when the cache path already ran a
         // mode selection for this stream (whether or not the mode changed).
@@ -204,6 +206,7 @@ internal suspend fun PlayerRuntimeController.runAfrPreflightIfEnabled(
     fun isStale() = !afrPreflightGate.isCurrent(preflightToken)
     if (isStale()) return
     mpvDelayStartAfterAfrSwitch = false
+    mpvAfrDisplayHz = 0f
     exoDelayStartAfterAfrSwitch = false
 
     if (frameRateMatchingMode == FrameRateMatchingMode.OFF || com.nuvio.tv.core.formatcheck.FormatCheckSession.active) {
@@ -286,6 +289,7 @@ internal suspend fun PlayerRuntimeController.runAfrPreflightIfEnabled(
                 val switchedDisplayMode = initialDisplayModeId != null &&
                     initialDisplayModeId != result.appliedMode.modeId
                 mpvDelayStartAfterAfrSwitch = switchedDisplayMode
+                mpvAfrDisplayHz = result.appliedMode.refreshRate
                 exoDelayStartAfterAfrSwitch = switchedDisplayMode
 
                 _uiState.update {
@@ -430,6 +434,7 @@ internal suspend fun PlayerRuntimeController.runAfrPreflightIfEnabled(
             val switchedDisplayMode = initialDisplayModeId != null &&
                 initialDisplayModeId != result.appliedMode.modeId
             mpvDelayStartAfterAfrSwitch = switchedDisplayMode
+            mpvAfrDisplayHz = result.appliedMode.refreshRate
             exoDelayStartAfterAfrSwitch = switchedDisplayMode
 
             _uiState.update {

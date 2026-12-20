@@ -416,6 +416,7 @@ class TrailerPlayerPool @Inject constructor(
             .build()
             .apply {
                 repeatMode = Player.REPEAT_MODE_OFF
+                addAnalyticsListener(com.nuvio.tv.core.report.ArcVideoDecoders.watch(this, "trailer"))
                 addListener(object : Player.Listener {
                     override fun onIsPlayingChanged(isPlaying: Boolean) {
                         _isTrailerPlaying.value = isPlaying

@@ -225,6 +225,10 @@ internal object SoftwareDecodeCheck {
     fun tooSlow(software: Boolean, hardwareDecoderExists: Boolean, droppedPercent: Int?): Boolean =
         software && !hardwareDecoderExists && droppedPercent != null && droppedPercent >= DROPPED_PERCENT
 
+    /** A decoder that stopped answering while decoding in software a video the box's own decoder list refused. */
+    fun unresponsiveInSoftware(software: Boolean, trackSupport: Int?): Boolean =
+        software && trackSupport != null && trackSupport in DECODER_LIST_SAYS_NO
+
     /** No picture at all: the same software case, or a rare profile none of the box's decoders lists. */
     fun neverDecoded(software: Boolean, hardwareDecoderExists: Boolean, rare: RareProfile?, profileListed: Boolean): NeverDecoded? =
         when {

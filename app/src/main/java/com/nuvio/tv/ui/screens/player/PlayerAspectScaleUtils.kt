@@ -28,6 +28,34 @@ internal fun aspectModeAppliedToExoSurface(
     return if (tunnelingEnabled) AspectMode.ORIGINAL else aspectMode
 }
 
+/**
+ * Crop is done by the decoder on a screen-sized surface instead of by enlarging the surface past the
+ * screen: some TV video planes squeeze an oversized surface back onto the screen, which looks stretched.
+ * Non-square pixels keep the scaled surface, as the decoder's crop ignores the pixel aspect.
+ */
+internal fun exoCropsAtDecoder(
+    tunnelingEnabled: Boolean,
+    aspectMode: AspectMode,
+    pixelWidthHeightRatio: Float
+): Boolean = !tunnelingEnabled && aspectMode == AspectMode.FULL_SCREEN &&
+    kotlin.math.abs(pixelWidthHeightRatio - 1f) < 0.01f
+
+/** The cropped picture's full rectangle (left, top, right, bottom), past the frame on the cut sides, centred. */
+internal fun croppedVideoEdges(frameWidth: Float, frameHeight: Float, videoAspect: Float?): List<Float>? {
+    val aspect = videoAspect?.takeIf { it > 0f } ?: return null
+    if (frameWidth <= 0f || frameHeight <= 0f) return null
+    return if (aspect > frameWidth / frameHeight) {
+        val width = frameHeight * aspect
+        listOf((frameWidth - width) / 2f, 0f, (frameWidth + width) / 2f, frameHeight)
+    } else {
+        val height = frameWidth / aspect
+        listOf(0f, (frameHeight - height) / 2f, frameWidth, (frameHeight + height) / 2f)
+    }
+}
+
+internal fun croppedVideoBounds(frameWidth: Float, frameHeight: Float, videoAspect: Float?): RectF? =
+    croppedVideoEdges(frameWidth, frameHeight, videoAspect)?.let { (l, t, r, b) -> RectF(l, t, r, b) }
+
 // Zoom, crop, stretch and a filled tunnelled surface cover the black bars the letterbox band is measured from.
 internal fun letterboxBandVisible(
     tunnelingEnabled: Boolean,

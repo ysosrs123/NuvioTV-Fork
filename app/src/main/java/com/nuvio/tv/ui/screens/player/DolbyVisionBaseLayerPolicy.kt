@@ -87,12 +87,17 @@ object DolbyVisionBaseLayerPolicy {
         isSamsung: Boolean,
         isXiaomi: Boolean,
         bridgeReady: Boolean,
-        apiLevel: Int
+        apiLevel: Int,
+        boxSetsOwnOutput: Boolean = false
     ): Result {
         val displayHdr10Family = displayHdr10 || displayHdr10Plus
 
         val decision = when {
             !hdrCapsKnown -> Decision.STRIP_BEST_EFFORT
+
+            // A Realtek box (Zidoo) lists no HDR to apps but drives the TV itself, Dolby Vision included: convert
+            // to 8.1 as the box's own player does, instead of stripping to SDR for a screen that may show DV.
+            boxSetsOwnOutput && bridgeReady -> Decision.CONVERT_TO_DV81
 
             // No Android decoder plays both DV7 layers, and a decoder that lists Profile 7
             // can still stall on a single-track DV7 file, so a DV display always converts.
@@ -179,6 +184,9 @@ object DolbyVisionBaseLayerPolicy {
         val displayHlg = hdrTypes?.contains(Display.HdrCapabilities.HDR_TYPE_HLG) == true
 
         val decoderProfiles = queryDvDecoderProfileSupport()
+        val boxSetsOwnOutput = runCatching {
+            com.nuvio.tv.core.player.BoxOwnOutput.decide(com.nuvio.tv.core.player.BoxOwnOutput.hevcDecoderNames(), hdrTypes)
+        }.getOrDefault(false)
 
         return resolveFromCapabilities(
             hdrCapsKnown = hdrCapsKnown,
@@ -193,7 +201,8 @@ object DolbyVisionBaseLayerPolicy {
             isSamsung = isSamsung,
             isXiaomi = isXiaomi,
             bridgeReady = bridgeReady,
-            apiLevel = apiLevel
+            apiLevel = apiLevel,
+            boxSetsOwnOutput = boxSetsOwnOutput
         )
     }
 

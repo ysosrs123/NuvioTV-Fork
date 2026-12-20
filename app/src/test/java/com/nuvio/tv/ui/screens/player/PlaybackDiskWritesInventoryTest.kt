@@ -259,8 +259,12 @@ class PlaybackDiskWritesInventoryTest {
             "core/player/ExternalPlaybackTracker.kt: edit() in persistStartPosition",
             "core/player/FrameRateUtils.kt: RandomAccessFile rw in fetchHttpRangeToFile",
             "core/player/FrameRateUtils.kt: RandomAccessFile rw in patchMdatHeaderForCompactMp4",
+            "core/player/FrameRateUtils.kt: appendBytes in probeHlsFmp4Segment",
             "core/player/FrameRateUtils.kt: bufferedWriter in flushPersistedCache",
             "core/player/FrameRateUtils.kt: createTempFile in detectFrameRateWithOkHttpProbe",
+            "core/player/FrameRateUtils.kt: createTempFile in probeEncryptedHlsSegment",
+            "core/player/FrameRateUtils.kt: createTempFile in probeHlsFmp4Segment",
+            "core/player/FrameRateUtils.kt: writeBytes in probeHlsFmp4Segment",
             "core/player/ImportedSubtitleFonts.kt: writeBytes in write",
             "core/player/MatroskaAfrProbe.kt: RandomAccessFile rw in appendStubClusterForHeadProbe",
             "core/player/MatroskaAfrProbe.kt: RandomAccessFile rw in truncateToSafePrefix",
@@ -348,7 +352,6 @@ class PlaybackDiskWritesInventoryTest {
             "ui/screens/player/audiosync/AudioSyncFallback.kt: writeText in writeMpvCopy",
             "ui/screens/player/audiosync/asr/AsrModelFiles.kt: FileOutputStream in saveVerified",
             "ui/screens/player/audiosync/asr/AsrModelFiles.kt: writeText in provider",
-            "ui/screens/player/autosync/AutoSyncPreferences.kt: edit() in setAggressiveMode",
             "ui/screens/player/autosync/AutoSyncPreferences.kt: edit() in setEnabled",
             "ui/screens/player/autosync/AutoSyncPreferences.kt: edit() in setSyncToleranceMs"
         )

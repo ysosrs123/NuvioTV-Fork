@@ -63,6 +63,42 @@ object BufferSizing {
     /** The buffer stops growing once the process uses this much of a [limitMb] limit. */
     fun addressSpaceCeilingMb(limitMb: Long): Long = limitMb - addressSpaceSpareMb(limitMb)
 
+    /** Room the buffer leaves under its ceiling while thumbnail decodes ask for 32-bit address space. */
+    const val THUMB_ADDRESS_RESERVE_MB = 100L
+    /** The reserves are kept this long after thumbnails last asked. */
+    const val THUMB_ADDRESS_WANT_MS = 60_000L
+    @Volatile private var thumbAddressWantedAtMs = Long.MIN_VALUE
+
+    fun noteThumbAddressWanted(nowMs: Long = System.nanoTime() / 1_000_000L) {
+        thumbAddressWantedAtMs = nowMs
+    }
+
+    fun thumbAddressReserveMb(nowMs: Long = System.nanoTime() / 1_000_000L): Long {
+        val at = thumbAddressWantedAtMs
+        return if (at != Long.MIN_VALUE && nowMs - at in 0 until THUMB_ADDRESS_WANT_MS) THUMB_ADDRESS_RESERVE_MB else 0L
+    }
+
+    /** Memory the buffer gives back on a small 32-bit box while a thumbnail copy decodes next to a playing film. */
+    const val THUMB_MEMORY_RESERVE_MB = 150L
+    @Volatile private var thumbMemoryWantedAtMs = Long.MIN_VALUE
+
+    fun noteThumbMemoryWanted(nowMs: Long = System.nanoTime() / 1_000_000L) {
+        thumbMemoryWantedAtMs = nowMs
+    }
+
+    fun thumbMemoryReserveMb(nowMs: Long = System.nanoTime() / 1_000_000L): Long {
+        val at = thumbMemoryWantedAtMs
+        return if (at != Long.MIN_VALUE && nowMs - at in 0 until THUMB_ADDRESS_WANT_MS) THUMB_MEMORY_RESERVE_MB else 0L
+    }
+
+    /** The buffer keeper has made the buffer smaller for a thumbnail copy. */
+    @Volatile var thumbMemoryReserveApplied: Boolean = false
+
+    internal fun resetThumbAddressWantForTest() {
+        thumbAddressWantedAtMs = Long.MIN_VALUE
+        thumbMemoryWantedAtMs = Long.MIN_VALUE
+    }
+
     /** 32-bit process: the buffer stops growing once the process uses this much of its address space. */
     val addressSpaceCeiling32BitMb: Long get() = addressSpaceCeilingMb(addressSpaceLimit32BitMb)
     val addressSpaceLimit32BitMb: Long by lazy { addressSpaceLimitMb() }

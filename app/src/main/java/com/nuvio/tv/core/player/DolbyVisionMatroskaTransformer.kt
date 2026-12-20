@@ -105,6 +105,7 @@ internal class DolbyVisionMatroskaTransformer(
     // Once-per-stream RPU static-metadata probe state (diagnostics only).
     private var metadataProbed = false
     private var metadataProbeAttempts = 0
+    private var elLayerProbeAttempts = 0
 
     private fun probeElType(sample: ByteArray, offset: Int, nalSize: Int) {
         val code = DoviBridge.detectRpuElType(sample, offset, nalSize)
@@ -131,6 +132,18 @@ internal class DolbyVisionMatroskaTransformer(
                 "hookA mkv rpuLen=${rpu.second} meta=${meta?.toDiagnosticLine() ?: "null"}"
             )
         }
+    }
+
+    /** Off (native): FEL/MEL from the first in-band RPU, and whether the EL rides in the same sample. Read-only. */
+    private fun probeElLayer(sample: ByteArray, sampleLength: Int, nalUnitLengthFieldLength: Int) {
+        if (elTypeProbed || elLayerProbeAttempts >= METADATA_PROBE_ATTEMPT_LIMIT || !DoviBridge.isAvailable()) return
+        elLayerProbeAttempts++
+        val rpu = HevcDvRpuStripper.findRpuNalLengthDelimited(sample, sampleLength, nalUnitLengthFieldLength) ?: return
+        elTypeProbed = true
+        probeElType(sample, rpu.first, rpu.second)
+        config.stats.recordElPresent(
+            HevcDvRpuStripper.hasEnhancementLayerLengthDelimited(sample, sampleLength, nalUnitLengthFieldLength)
+        )
     }
 
     override fun onDolbyVisionBlockAdditionalData(
@@ -200,6 +213,7 @@ internal class DolbyVisionMatroskaTransformer(
         val profile = resolveProfile(codecs, dolbyVisionConfigBytes)
         // Unconverted Profile 7 (the AM9's native FEL path) keeps its RPUs untouched until zeroing is tried on it.
         if (zeroDoviLevel5 && isDv && profile != 7) return true
+        if (config.observeProfile7 && isDv && profile == 7) return true
         return config.shouldConvert(profile)
     }
 
@@ -307,6 +321,7 @@ internal class DolbyVisionMatroskaTransformer(
 
         val shouldConvertSample = config.shouldConvert(profile) && !(profile == 5 && !config.convertDv5Rpu)
         if (!shouldConvertSample) {
+            if (config.observeProfile7 && profile == 7) probeElLayer(sample, sampleLength, nalUnitLengthFieldLength)
             if (zeroDoviLevel5 && profile != 7 && zeroLevel5InMp4HevcSampleInto(sample, sampleLength, nalUnitLengthFieldLength)) {
                 val sanitized = finishScratch()
                 return stripHdr10PlusIfEnabled(sanitized, lastTransformedLength, nalUnitLengthFieldLength) ?: sanitized

@@ -3,6 +3,7 @@ package com.nuvio.tv.ui.screens.player
 import android.content.Context
 import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
+import com.nuvio.tv.R
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.Assert.assertEquals
@@ -125,5 +126,16 @@ class ProvenOutsideSendRuleTest {
         assertTrue(card(PlayerErrorCause.SlowEverywhere).blockedHintIsNeutral())
         assertFalse(card(PlayerErrorCause.TorrentDead).blockedHintIsNeutral())
         assertFalse(card(PlayerErrorCause.Limit).blockedHintIsNeutral())
+    }
+
+    /** Report 1218: a notice, not a block, when the screen has no rate for the film. */
+    @Test
+    fun aScreenRateCardKeepsSendWithItsOwnNotice() {
+        assertEquals(R.string.report_check_hint_screen_rate, card(PlayerErrorCause.ScreenRate).checkHintRes())
+        assertEquals(R.string.report_check_hint, card(PlayerErrorCause.SlowDelivery).checkHintRes())
+        assertEquals(
+            R.string.report_check_blocked_hint,
+            card(PlayerErrorCause.ScreenRate).copy(sendAllowed = false).checkHintRes()
+        )
     }
 }

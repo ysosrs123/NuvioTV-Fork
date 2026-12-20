@@ -4,6 +4,8 @@ import android.util.Log
 import com.nuvio.tv.core.logging.redactLinksForLog
 import com.nuvio.tv.core.report.PlaybackRecorder
 import com.nuvio.tv.core.report.RecorderEvent
+import com.nuvio.tv.core.report.ArcVideoDecoders
+import com.nuvio.tv.data.repository.ArcLogTail
 
 import android.os.SystemClock
 import androidx.media3.common.C
@@ -28,6 +30,9 @@ import com.nuvio.tv.data.repository.PlaybackIssuePlaybackLoadInput
 
 private const val PLAYBACK_ANALYTICS_EVENT_LIMIT = 140
 private const val PLAYBACK_RAW_EVENT_LIMIT = 220
+private const val CODEC_LOG_GAP_MS = 30_000L
+private const val CODEC_LOG_READ_LINES = 600
+private const val CODEC_LOG_TIMEOUT_MS = 1_500L
 private const val PENDING_PLAYBACK_RAW_EVENT_LIMIT = 40
 private const val PLAYBACK_HEALTH_SNAPSHOT_LIMIT = 80
 private const val PLAYBACK_HEALTH_SNAPSHOT_INTERVAL_MS = 5_000L
@@ -44,6 +49,7 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
     private val healthSnapshots: ArrayDeque<PlaybackIssuePlaybackHealthSnapshotInput> = ArrayDeque()
 
     private var eventCount: Int = 0
+    private var lastCodecLogReadMs: Long = 0L
     private var playbackState: Int? = null
     private var playbackStateName: String? = null
     private var playWhenReady: Boolean? = null
@@ -796,6 +802,14 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
     }
 
     fun onPlayerError(eventTime: AnalyticsListener.EventTime, error: PlaybackException) {
+        val refused = error.errorCode == PlaybackException.ERROR_CODE_DECODER_INIT_FAILED ||
+            error.errorCode == PlaybackException.ERROR_CODE_DECODER_QUERY_FAILED
+        val refusal = if (refused) {
+            ArcVideoDecoders.refusalDetails(error) + details(
+                "arcDecoders" to ArcVideoDecoders.describe(),
+                "boxDecoders" to ArcVideoDecoders.limits(error)
+            )
+        } else emptyMap()
         record(
             name = "player_error",
             eventTime = eventTime,
@@ -805,8 +819,25 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
                 "exception" to error.javaClass.name,
                 "cause" to error.cause?.javaClass?.name,
                 "message" to error.message
-            )
+            ) + refusal
         )
+        if (refused) readCodecLog()
+    }
+
+    /** Android's codec lines from the moment of a refused decoder, once in [CODEC_LOG_GAP_MS]. */
+    private fun readCodecLog() {
+        val now = SystemClock.elapsedRealtime()
+        if (lastCodecLogReadMs != 0L && now - lastCodecLogReadMs < CODEC_LOG_GAP_MS) return
+        lastCodecLogReadMs = now
+        Thread({
+            val lines = ArcVideoDecoders.codecLines(ArcLogTail.read(CODEC_LOG_READ_LINES, CODEC_LOG_TIMEOUT_MS))
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                record(
+                    name = "decoder_log",
+                    details = details("lines" to lines.joinToString(" | ").redactLinksForLog().ifEmpty { "no codec lines" })
+                )
+            }
+        }, "DecoderRefusalLog").apply { isDaemon = true }.start()
     }
 
     fun snapshot(

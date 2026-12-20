@@ -1,5 +1,6 @@
 package com.nuvio.tv.core.player
 
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -66,7 +67,9 @@ object DisplayRefreshMeter {
                         return
                     }
                     val hz = hzFrom(ticks) ?: return
-                    if (ticksMissedModeChange(hz, androidHz, seamless)) ticksIgnoreModeChanges = true
+                    if (ticksMissedModeChange(hz, androidHz, seamless) && countLagsModeChanges(Build.MANUFACTURER)) {
+                        ticksIgnoreModeChanges = true
+                    }
                     val reading = Reading(
                         hz, androidHz, seamless, ticks.size,
                         reliable(seamless, ticksIgnoreModeChanges) && plausible(hz, androidHz)
@@ -180,6 +183,12 @@ object DisplayRefreshMeter {
      */
     internal fun ticksMissedModeChange(measuredHz: Float, androidHz: Float, seamless: Boolean?): Boolean =
         seamless == false && androidHz > 0f && abs(measuredHz - androidHz) / androidHz > PLAUSIBLE_FRACTION
+
+    /**
+     * Only Fire OS is known to keep timing apps at the old rate after a real switch. On other boxes a count that missed
+     * the switch is the screen's real rate: the box told Android it switched but the HDMI output stayed where it was.
+     */
+    internal fun countLagsModeChanges(manufacturer: String?): Boolean = manufacturer.equals("Amazon", ignoreCase = true)
 
     /** Without a mode change (QMS or VRR) the count is the only evidence there is, so it always stands. */
     internal fun reliable(seamless: Boolean?, ticksIgnoreModeChanges: Boolean): Boolean =

@@ -45,7 +45,8 @@ internal enum class RecorderEvent(val label: String) {
     PLACEHOLDER("placeholder_check"),
     AUDIO_ADVANCING("audio_advancing"),
     HDMI_TX("hdmi_tx"),
-    AI_SUBTITLES("ai_subtitles")
+    AI_SUBTITLES("ai_subtitles"),
+    MPV_TIMING("mpv_timing")
 }
 
 /** Columns run oldest to newest. Every Int column uses [RECORDER_UNKNOWN] for a value that was not measured. */

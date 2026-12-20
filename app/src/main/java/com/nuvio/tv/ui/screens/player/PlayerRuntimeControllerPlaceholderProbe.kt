@@ -38,6 +38,7 @@ internal fun PlayerRuntimeController.probePlaceholderStream(player: ExoPlayer): 
         return PlaceholderStreamPolicy.Verdict.Accept
     }
     placeholderProbeDone = true
+    if (!noticeCheckApplies()) return PlaceholderStreamPolicy.Verdict.Accept
 
     val contentLengthBytes = PlaybackByteCounter.contentLengthFor(currentStreamUrl)
     val durationMs = player.duration.takeIf { it != C.TIME_UNSET && it > 0L }
@@ -68,7 +69,7 @@ internal fun PlayerRuntimeController.probePlaceholderStream(player: ExoPlayer): 
 
 /** Main thread. The size rule run on the first response, before the player reaches READY. */
 internal fun PlayerRuntimeController.onFirstMediaLength(url: String, contentLengthBytes: Long) {
-    if (url != currentStreamUrl || com.nuvio.tv.core.formatcheck.FormatCheckSession.active) return
+    if (url != currentStreamUrl || com.nuvio.tv.core.formatcheck.FormatCheckSession.active || !noticeCheckApplies()) return
     val verdict = PlaceholderStreamPolicy.rejectOnFirstLength(
         contentLengthBytes = contentLengthBytes,
         expectedRuntimeMs = expectedRuntimeMinutes?.let { it * 60_000L },
@@ -108,6 +109,16 @@ internal fun PlayerRuntimeController.onFirstMediaLength(url: String, contentLeng
 }
 
 internal const val NOTICE_REASK_DELAY_MS = 3_000L
+
+/** Media servers and live channels never send a notice video in place of the film. */
+internal fun PlayerRuntimeController.noticeCheckApplies(): Boolean = !isServerOrLiveStream()
+
+/** How long a too-short duration has to hold during playback before the stream counts as a notice. */
+internal const val NOTICE_DURATION_HOLD_MS = 3_000L
+
+/** A duration read once can be an early, partial figure; the verdict stands only when it still holds [NOTICE_DURATION_HOLD_MS] later. */
+internal fun placeholderDurationHeld(rejectSinceMs: Long, nowMs: Long): Boolean =
+    rejectSinceMs > 0L && nowMs - rejectSinceMs >= NOTICE_DURATION_HOLD_MS
 
 /** Logged and kept for reports, which otherwise carry nothing from an open that the check stopped. */
 internal fun PlayerRuntimeController.notePlaceholderLine(line: String, keepAcrossReopen: Boolean = false) {

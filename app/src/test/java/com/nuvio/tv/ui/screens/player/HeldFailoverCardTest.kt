@@ -36,9 +36,14 @@ class HeldFailoverCardTest {
     }
 
     @Test
-    fun theLimitAndUnreachableCardsLoseSendToo() {
-        listOf(PlayerErrorCause.Limit, PlayerErrorCause.ServerUnreachable).forEach { cause ->
-            assertFalse(HeldFailoverCard(link, detail, card(cause)).forEnd(link, detail, OutsideFailureStreak())!!.sendAllowed)
+    fun theLimitCardLosesSendToo() {
+        assertFalse(HeldFailoverCard(link, detail, card(PlayerErrorCause.Limit)).forEnd(link, detail, OutsideFailureStreak())!!.sendAllowed)
+    }
+
+    @Test
+    fun theUnreachableAndNoticeCardsKeepSend() {
+        listOf(PlayerErrorCause.ServerUnreachable, PlayerErrorCause.ProviderNotice).forEach { cause ->
+            assertTrue(HeldFailoverCard(link, detail, card(cause)).forEnd(link, detail, OutsideFailureStreak())!!.sendAllowed)
         }
     }
 

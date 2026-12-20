@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.player
 
+import androidx.media3.common.C
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -213,6 +214,16 @@ class ProvenOutsideChecksTest {
         assertNull(SoftwareDecodeCheck.neverDecoded(false, true, rext, profileListed = true))
         assertNull(SoftwareDecodeCheck.neverDecoded(false, true, null, true))
         assertNull(SoftwareDecodeCheck.neverDecoded(true, true, null, true))
+    }
+
+    /** Report 1279: software HEVC on a 900 MB Fire TV Lite, the box's list said no, then the decoder stopped answering. */
+    @Test
+    fun aStuckSoftwareDecoderOnARefusedVideoIsTheBox() {
+        assertTrue(SoftwareDecodeCheck.unresponsiveInSoftware(true, C.FORMAT_EXCEEDS_CAPABILITIES))
+        assertTrue(SoftwareDecodeCheck.unresponsiveInSoftware(true, C.FORMAT_UNSUPPORTED_SUBTYPE))
+        assertFalse(SoftwareDecodeCheck.unresponsiveInSoftware(false, C.FORMAT_EXCEEDS_CAPABILITIES))
+        assertFalse(SoftwareDecodeCheck.unresponsiveInSoftware(true, C.FORMAT_HANDLED))
+        assertFalse(SoftwareDecodeCheck.unresponsiveInSoftware(true, null))
     }
 
     @Test

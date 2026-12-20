@@ -63,9 +63,19 @@ class TorrentEngineConfigTest {
     }
 
     @Test
+    fun `memory only is offered from 1_5 GB on boxes not low on memory`() {
+        val mib = 1024L * 1024L
+        assertEquals(false, torrentMemoryOnlyAllowed(1_535L * mib, lowRamDevice = false))
+        assertEquals(true, torrentMemoryOnlyAllowed(1_936L * mib, lowRamDevice = false))
+        assertEquals(false, torrentMemoryOnlyAllowed(1_936L * mib, lowRamDevice = true))
+        assertEquals(true, torrentMemoryOnlyAllowed(3_779L * mib, lowRamDevice = false))
+    }
+
+    @Test
     fun `memory storage capacity follows device memory within bounds`() {
         val gib = 1024L * 1024L * 1024L
-        assertEquals(256L * 1024L * 1024L, torrentMemoryStorageCapacityBytes(2L * gib, lowRamDevice = false))
+        assertEquals(MinTorrentMemoryStorageBytes, torrentMemoryStorageCapacityBytes(2L * gib, lowRamDevice = false))
+        assertEquals(320L * 1024L * 1024L, torrentMemoryStorageCapacityBytes(2_560L * 1024L * 1024L, lowRamDevice = false))
         assertEquals(MinTorrentMemoryStorageBytes, torrentMemoryStorageCapacityBytes(512L * 1024L * 1024L, lowRamDevice = false))
         assertEquals(MaxTorrentMemoryStorageBytes, torrentMemoryStorageCapacityBytes(8L * gib, lowRamDevice = false))
         assertEquals(MinTorrentMemoryStorageBytes, torrentMemoryStorageCapacityBytes(8L * gib, lowRamDevice = true))

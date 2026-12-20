@@ -35,6 +35,7 @@ enum class PlayerErrorCause(val key: String) {
     EmptyPlaylist("empty_playlist"),
     StorageFull("storage_full"),
     BoxTooSlow("box_software_slow"),
+    ProxyFailed("proxy_failed"),
 }
 
 /**
@@ -105,15 +106,15 @@ internal class OutsideFailureStreak {
         val shared = OutsideFailureStreak()
 
         /**
+         * A notice video and an unreachable server keep Send: both are read from the file's shape or from connection
+         * failures, which can misfire, and the report is the only way to tell a wrong verdict from a right one.
          * A server fault (5xx) names its cause but keeps Send: Arc should have moved on by itself. A 428 keeps it
          * too: the server asks for something in the request, which Arc cannot rule out as its own. So does a 400,
          * which only has a card for a link that ran out in a pause: Arc could have asked for a fresh link.
          * A slow source keeps Send unless it sent less than half of what the film needs ([proven]).
          */
         fun blocksSend(cause: PlayerErrorCause, httpStatus: Int? = null, proven: Boolean = false): Boolean = when (cause) {
-            PlayerErrorCause.ProviderNotice,
             PlayerErrorCause.Limit,
-            PlayerErrorCause.ServerUnreachable,
             PlayerErrorCause.DebridUncached,
             PlayerErrorCause.NotVideoFile,
             PlayerErrorCause.NoRanges,
@@ -134,7 +135,8 @@ internal class OutsideFailureStreak {
          * brings Send back. Every source being slow may still be Arc's own networking, so it keeps the streak.
          */
         fun viewerSide(cause: PlayerErrorCause, proven: Boolean = false): Boolean = when (cause) {
-            PlayerErrorCause.BoxTooSlow -> true
+            PlayerErrorCause.BoxTooSlow,
+            PlayerErrorCause.ProxyFailed -> true
             PlayerErrorCause.StorageFull,
             PlayerErrorCause.BoxCannotDecode -> proven
             else -> false

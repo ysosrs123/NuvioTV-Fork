@@ -42,7 +42,9 @@ internal object PlaybackStatsDv {
         elType: String?,
         modeEffective: String?,
         sourceCodecs: String?,
-        converting: Boolean
+        converting: Boolean,
+        elPresent: Boolean? = null,
+        felModuleLoaded: Boolean = false
     ): String {
         val profile = sourceProfile.trim().toIntOrNull()
         val name = buildString {
@@ -62,10 +64,35 @@ internal object PlaybackStatsDv {
             "DV81_LIBDOVI" -> if (converting) "$name → 8.1" else "$name → 8.1 (not converting)"
             "HDR10_BASE_LAYER" -> "$name → HDR10 base layer"
             "STRIP_DV" -> "$name → HDR10 (RPU stripped)"
-            "OFF" -> "$name · MediaCodec"
+            "OFF" -> offRowText(name, profile, elType, elPresent, felModuleLoaded)
             else -> name
         }
     }
+
+    /**
+     * Off (native) hands the stream over untouched, so the panel only claims what it can see: FEL in the RPU, the
+     * EL in the stream, and a FEL module (such as a Zygisk dvfel module) loaded into this process.
+     */
+    private fun offRowText(name: String, profile: Int?, elType: String?, elPresent: Boolean?, felModuleLoaded: Boolean): String {
+        if (profile != 7 || elType != "FEL") return "$name · MediaCodec"
+        return when {
+            elPresent == true && felModuleLoaded -> "$name · BL + EL · FEL via system module"
+            elPresent == true -> "$name · BL + EL · EL decode not confirmed"
+            else -> "$name · MediaCodec · EL decode not confirmed"
+        }
+    }
+
+    /** The RPU probe also runs on Off (native), where nothing is converted, so its rows are filled there too. */
+    fun showsDvDetail(sourceProfile: String?, modeEffective: String?): Boolean =
+        sourceProfile?.trim() == "7" && (modeEffective == "NATIVE_FEL" || modeEffective == "OFF")
+
+    /** Whether the Format row splits BL and EL: the native FEL route, or Off (native) with a FEL layer in the stream. */
+    fun formatShowsLayers(modeEffective: String?, elType: String?, elPresent: Boolean?): Boolean =
+        modeEffective == "NATIVE_FEL" || (modeEffective == "OFF" && elType == "FEL" && elPresent == true)
+
+    /** The read-only Profile 7 probe runs on Off (native) only while the stream reaches the decoder as Dolby Vision. */
+    fun probesNativeProfile7(modeEffective: String?, mappedToHevc: Boolean, rewritesAllowed: Boolean): Boolean =
+        modeEffective == "OFF" && !mappedToHevc && rewritesAllowed
 
     fun cmText(dm: DoviBridge.RpuDmInfo): String? = when (dm.cmVersion) {
         40 -> "v4.0"

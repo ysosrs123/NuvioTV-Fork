@@ -19,11 +19,12 @@ import java.util.concurrent.TimeUnit
 /**
  * While a film plays, notes in the recorder where the player's own thread (and the loading or MPV thread beside it)
  * stood when that thread stopped answering for a moment. The position loops say which player is active; the asking
- * and the stack reading run on one background thread of their own, every 250 ms, and stop two seconds after the last
- * position tick, letting go of the player.
+ * and the stack reading run on one background thread of their own, every 100 ms, and stop two seconds after the last
+ * position tick, letting go of the player. A quarter of a second already costs frames at 24 fps, so that counts.
  */
 internal object PlayerStallWatch {
-    private const val EVERY_MS = 250L
+    private const val EVERY_MS = 100L
+    private const val STALL_MS = 250L
     private const val IDLE_STOP_MS = 2_000L
 
     private class Target(
@@ -34,7 +35,7 @@ internal object PlayerStallWatch {
         val others: String?
     )
 
-    private val probe = StallProbe()
+    private val probe = StallProbe(stallMs = STALL_MS, askEveryMs = EVERY_MS)
     private val executor by lazy {
         Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "arc-stall-watch").apply { isDaemon = true } }
     }

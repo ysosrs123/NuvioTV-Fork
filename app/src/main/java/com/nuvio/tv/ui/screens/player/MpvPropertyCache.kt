@@ -112,6 +112,15 @@ internal object MpvCachedProperty {
     const val VIDEO_OUT_DH = "video-out-params/dh"
     const val VIDEO_W = "video-params/w"
     const val VIDEO_H = "video-params/h"
+    const val VIDEO_SYNC = "video-sync"
+    const val DISPLAY_FPS = "display-fps"
+    const val ESTIMATED_DISPLAY_FPS = "estimated-display-fps"
+    const val ESTIMATED_VF_FPS = "estimated-vf-fps"
+    const val CONTAINER_FPS = "container-fps"
+    const val VSYNC_JITTER = "vsync-jitter"
+    const val VSYNC_RATIO = "vsync-ratio"
+    const val MISTIMED_FRAME_COUNT = "mistimed-frame-count"
+    const val VO_DELAYED_FRAME_COUNT = "vo-delayed-frame-count"
 
     val all: Map<String, MpvCachedFormat> = linkedMapOf(
         DURATION to MpvCachedFormat.DOUBLE,
@@ -139,7 +148,29 @@ internal object MpvCachedProperty {
         VIDEO_OUT_DW to MpvCachedFormat.INT64,
         VIDEO_OUT_DH to MpvCachedFormat.INT64,
         VIDEO_W to MpvCachedFormat.INT64,
-        VIDEO_H to MpvCachedFormat.INT64
+        VIDEO_H to MpvCachedFormat.INT64,
+        VIDEO_SYNC to MpvCachedFormat.STRING,
+        DISPLAY_FPS to MpvCachedFormat.DOUBLE,
+        ESTIMATED_DISPLAY_FPS to MpvCachedFormat.DOUBLE,
+        ESTIMATED_VF_FPS to MpvCachedFormat.DOUBLE,
+        CONTAINER_FPS to MpvCachedFormat.DOUBLE,
+        VSYNC_JITTER to MpvCachedFormat.DOUBLE,
+        VSYNC_RATIO to MpvCachedFormat.DOUBLE,
+        MISTIMED_FRAME_COUNT to MpvCachedFormat.INT64,
+        VO_DELAYED_FRAME_COUNT to MpvCachedFormat.INT64
+    )
+
+    fun frameTiming(cache: MpvPropertyCache): MpvFrameTiming = MpvFrameTiming(
+        videoSync = cache.string(VIDEO_SYNC),
+        displayFps = cache.double(DISPLAY_FPS),
+        estimatedDisplayFps = cache.double(ESTIMATED_DISPLAY_FPS),
+        estimatedVfFps = cache.double(ESTIMATED_VF_FPS),
+        containerFps = cache.double(CONTAINER_FPS),
+        vsyncJitter = cache.double(VSYNC_JITTER),
+        vsyncRatio = cache.double(VSYNC_RATIO),
+        mistimedFrames = cache.long(MISTIMED_FRAME_COUNT),
+        delayedFrames = cache.long(VO_DELAYED_FRAME_COUNT),
+        droppedFrames = cache.long(FRAME_DROP_COUNT)
     )
 
     val videoAspect: Set<String> = setOf(VIDEO_OUT_ASPECT, VIDEO_ASPECT, VIDEO_OUT_DW, VIDEO_OUT_DH, VIDEO_W, VIDEO_H)

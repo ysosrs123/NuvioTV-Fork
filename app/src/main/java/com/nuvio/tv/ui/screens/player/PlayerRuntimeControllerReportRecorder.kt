@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.player
 
+import android.os.SystemClock
 import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
@@ -9,6 +10,7 @@ import com.nuvio.tv.core.player.amlfel.AmlFelPresentationStats
 import com.nuvio.tv.core.report.PlaybackRecorder
 import com.nuvio.tv.core.player.thumbnail.SeekThumbnails
 import com.nuvio.tv.core.report.RECORDER_UNKNOWN
+import com.nuvio.tv.core.report.RecorderEvent
 import com.nuvio.tv.core.report.ReportBusy
 import com.nuvio.tv.core.report.SampleExtras
 import kotlin.math.roundToInt
@@ -102,7 +104,8 @@ internal fun PlayerRuntimeController.recordMpvSample(
     cacheAheadMs: Long,
     playing: Boolean,
     stalled: Boolean,
-    frameDrops: () -> MpvFrameDrops? = { null }
+    frameDrops: () -> MpvFrameDrops? = { null },
+    frameTiming: () -> MpvFrameTiming? = { null }
 ) {
     PlaybackRecorder.notePosition(positionMs)
     PlaybackRecorder.noteMpvState(playing, stalled)
@@ -131,6 +134,8 @@ internal fun PlayerRuntimeController.recordMpvSample(
         ),
         framesTimed = false
     )
+    mpvFrameTimingLog.lineDue(currentStreamUrl, SystemClock.elapsedRealtime(), playing && !stalled, frameTiming())
+        ?.let { PlaybackRecorder.event(RecorderEvent.MPV_TIMING, it) }
     reportRecordingEnded(PlaybackRecorder.takeAutoStop())
 }
 

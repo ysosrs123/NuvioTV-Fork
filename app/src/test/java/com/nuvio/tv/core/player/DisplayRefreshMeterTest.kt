@@ -50,6 +50,15 @@ class DisplayRefreshMeterTest {
     }
 
     @Test
+    fun `only Fire OS counts are written off after a missed switch, elsewhere the count is the screen`() {
+        assertTrue(DisplayRefreshMeter.countLagsModeChanges("Amazon"))
+        assertTrue(DisplayRefreshMeter.countLagsModeChanges("amazon"))
+        assertFalse(DisplayRefreshMeter.countLagsModeChanges("UGOOS"))
+        assertFalse(DisplayRefreshMeter.countLagsModeChanges("NVIDIA"))
+        assertFalse(DisplayRefreshMeter.countLagsModeChanges(null))
+    }
+
+    @Test
     fun `only a count on another real rate is flagged`() {
         fun reading(hz: Float, android: Float, seamless: Boolean?) = DisplayRefreshMeter.Reading(
             hz, android, seamless, ticks = 96, reliable = DisplayRefreshMeter.plausible(hz, android)

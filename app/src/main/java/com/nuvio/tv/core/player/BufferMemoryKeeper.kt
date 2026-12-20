@@ -155,6 +155,7 @@ class BufferMemoryKeeper(
     fun detach() {
         detached = true
         boxShort = false
+        if (appliedThumbReserveMb > 0L) BufferSizing.thumbMemoryReserveApplied = false
         control.setAddressSpaceCapBytes(-1L)
         MemoryPressure.removeListener(trimListener)
         worker.run { tellCritical() }
@@ -494,6 +495,7 @@ class BufferMemoryKeeper(
                 "level=$pressureLevel playing=$playing")
         }
         tendPausedPieces(playing) { free }
+        tendThumbReserve()
         if (!warningsOnly) {
             tendPausedCap(playing, free)
             tendAddressSpace()
@@ -592,7 +594,7 @@ class BufferMemoryKeeper(
     internal fun tendAddressSpace() {
         if (detached) return
         val usedMb = addressSpaceUsedMb() ?: return
-        val ceilingMb = addressSpaceCeilingMb()
+        val ceilingMb = addressSpaceCeilingMb() - BufferSizing.thumbAddressReserveMb()
         val budget = control.uncappedBudgetBytes.coerceAtLeast(0L)
         val held = control.bufferAllocator.totalBytesAllocated.toLong()
         if (!budgetManaged) {
@@ -760,15 +762,37 @@ class BufferMemoryKeeper(
             level < 0L -> pausedCapBytes
             else -> minOf(level, pausedCapBytes)
         }
-        val pressure = when {
+        val roomed = when {
             roomCapBytes < 0L -> paused
             paused < 0L -> roomCapBytes
             else -> minOf(paused, roomCapBytes)
         }
+        val pressure = thumbReservedCap(budget, roomed, appliedThumbReserveMb * MB, floorBytes)
         if (lentBytes <= 0L || lendingHeld) return pressure
         val floor = minOf(budget, maxOf(floorBytes, lendFloorBytes))
         val lent = (budget - lentBytes).coerceAtLeast(floor)
         return if (pressure < 0L) lent else minOf(pressure, lent)
+    }
+
+    /** The cap with a thumbnail copy's reserve taken off the cap already in effect, never below the floor. */
+    internal fun thumbReservedCap(budget: Long, cap: Long, reserve: Long, floor: Long): Long {
+        if (reserve <= 0L) return cap
+        val base = if (cap < 0L) budget else minOf(cap, budget)
+        return (base - reserve).coerceAtLeast(minOf(budget, floor))
+    }
+
+    /** The thumbnail reserve in effect ([BufferSizing.thumbMemoryReserveMb]), applied when it changes. */
+    @Volatile private var appliedThumbReserveMb = 0L
+
+    private fun tendThumbReserve() {
+        val reserve = BufferSizing.thumbMemoryReserveMb()
+        if (reserve == appliedThumbReserveMb) return
+        appliedThumbReserveMb = reserve
+        applyTarget()
+        BufferSizing.thumbMemoryReserveApplied = reserve > 0L
+        val freed = if (reserve > 0L) trimIdle(null) else 0L
+        Log.i(TAG, "BUFFER_MEMORY: thumbnail copy reserve ${if (reserve > 0L) "on ${reserve}MB" else "off"} " +
+            "capMb=${capOrBudgetMb()} freedMb=${freed / MB}")
     }
 
     private fun applyTarget() {
@@ -990,7 +1014,13 @@ class AddressSpaceMemo {
         return (minOf(keptMb, stillKeptMb) * MB).coerceIn(0L, peakHeldBytes - heldBytes)
     }
 
-    private companion object {
-        const val MB = 1024L * 1024L
+    companion object {
+        private const val MB = 1024L * 1024L
+
+        /**
+         * One memo for the process: the address range a closed player's buffer gave back stays with the allocator, and
+         * the next player can fill it again.
+         */
+        val forProcess = AddressSpaceMemo()
     }
 }

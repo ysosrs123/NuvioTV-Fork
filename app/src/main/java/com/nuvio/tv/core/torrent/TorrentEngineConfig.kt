@@ -43,7 +43,11 @@ private const val MiB = 1024L * 1024L
 internal const val MinTorrentMemoryStorageBytes = 128L * MiB
 internal const val MaxTorrentMemoryStorageBytes = 512L * MiB
 
-/** Memory-only storage holds up to a quarter of a GB beside the film, outside Arc's memory referee: 2.5 GB boxes and up. */
+/**
+ * Memory-only storage holds its pieces beside the film, outside Arc's memory referee: 1.5 GB boxes and up that Android
+ * does not call low on memory. Under 2.5 GB it holds the smallest amount; there the disk path can cost more, as the
+ * engine's own writes and reads run beside the film.
+ */
 internal fun torrentMemoryOnlyAllowed(totalMemoryBytes: Long, lowRamDevice: Boolean): Boolean =
     !lowRamDevice && totalMemoryBytes >= MemoryOnlyMinTotalBytes
 
@@ -63,10 +67,11 @@ internal fun torrentMemoryOnlyAllowed(context: android.content.Context): Boolean
 internal fun TorrentCacheSize.forBox(memoryOnlyAllowed: Boolean): TorrentCacheSize =
     if (this == TorrentCacheSize.MEMORY_ONLY && !memoryOnlyAllowed) TorrentCacheSize.NONE else this
 
-private const val MemoryOnlyMinTotalBytes = 2_560L * MiB
+private const val MemoryOnlyMinTotalBytes = 1_536L * MiB
+private const val FullMemoryStorageMinTotalBytes = 2_560L * MiB
 
 internal fun torrentMemoryStorageCapacityBytes(totalMemoryBytes: Long, lowRamDevice: Boolean): Long =
-    if (lowRamDevice) {
+    if (lowRamDevice || totalMemoryBytes < FullMemoryStorageMinTotalBytes) {
         MinTorrentMemoryStorageBytes
     } else {
         (totalMemoryBytes / 8).coerceIn(MinTorrentMemoryStorageBytes, MaxTorrentMemoryStorageBytes)

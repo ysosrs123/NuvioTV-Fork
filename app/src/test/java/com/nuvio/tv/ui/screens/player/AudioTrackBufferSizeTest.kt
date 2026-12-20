@@ -47,6 +47,25 @@ class AudioTrackBufferSizeTest {
         assertEquals(2 * 61_440, passthroughBytes(C.ENCODING_DOLBY_TRUEHD))
     }
 
+    @Test
+    fun bluetoothPcm_getsOneSecond() {
+        assertEquals(192_000, bluetoothBytes(minBuffer = 7_680))
+        assertEquals(384_000, bluetoothBytes(minBuffer = 7_680, maxSpeed = 2.0))
+        assertEquals(250_000, bluetoothBytes(minBuffer = 250_000))
+    }
+
+    private fun bluetoothBytes(minBuffer: Int, maxSpeed: Double = 1.0): Int {
+        return bluetoothPcmBufferSizeProvider.getBufferSizeInBytes(
+            minBuffer,
+            C.ENCODING_PCM_16BIT,
+            DefaultAudioSink.OUTPUT_MODE_PCM,
+            4,
+            48_000,
+            Format.NO_VALUE,
+            maxSpeed
+        )
+    }
+
     private fun pcmBytes(minBuffer: Int, maxSpeed: Double = 1.0): Int {
         return cappedPassthroughBufferSizeProvider.getBufferSizeInBytes(
             minBuffer,

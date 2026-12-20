@@ -16,11 +16,15 @@ internal object PlayerDisplayModeUtils {
 
     /**
      * Tunneled video ignores view scale, so the surface size is the only aspect control.
-     * Fill is opt-in for that session; every other playback path stays FIT so the aspect
-     * scale modes keep a video-sized frame.
+     * Fill is opt-in for that session. Crop at the decoder also needs a screen-sized surface;
+     * every other playback path stays FIT so the aspect scale modes keep a video-sized frame.
      */
-    fun exoSurfaceResizeMode(tunnelingEnabled: Boolean, tunneledSurfaceFill: Boolean): Int {
-        return if (tunnelingEnabled && tunneledSurfaceFill) {
+    fun exoSurfaceResizeMode(
+        tunnelingEnabled: Boolean,
+        tunneledSurfaceFill: Boolean,
+        cropAtDecoder: Boolean = false
+    ): Int {
+        return if ((tunnelingEnabled && tunneledSurfaceFill) || cropAtDecoder) {
             AspectRatioFrameLayout.RESIZE_MODE_FILL
         } else {
             AspectRatioFrameLayout.RESIZE_MODE_FIT

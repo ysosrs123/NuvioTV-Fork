@@ -144,6 +144,19 @@ class BufferMemoryKeeperTest {
     }
 
     @Test
+    fun `a thumbnail copy's reserve comes off a pressure cap already below the budget`() {
+        val k = keeper(customControl(budgetMb = 300))
+        // No cap: the reserve comes off the budget.
+        assertEquals(779L * mb, k.thumbReservedCap(929L * mb, -1L, 150L * mb, 100L * mb))
+        // Pressure had capped it to 677 MB: the reserve still frees 150 MB more.
+        assertEquals(527L * mb, k.thumbReservedCap(929L * mb, 677L * mb, 150L * mb, 100L * mb))
+        // Never below the floor, and no reserve leaves the cap alone.
+        assertEquals(100L * mb, k.thumbReservedCap(929L * mb, 200L * mb, 150L * mb, 100L * mb))
+        assertEquals(677L * mb, k.thumbReservedCap(929L * mb, 677L * mb, 0L, 100L * mb))
+        k.detach()
+    }
+
+    @Test
     fun `a 32-bit box with address space to spare keeps its whole budget`() {
         addressSpaceMb = 2_500L
         val k = keeper(customControl(budgetMb = 300))

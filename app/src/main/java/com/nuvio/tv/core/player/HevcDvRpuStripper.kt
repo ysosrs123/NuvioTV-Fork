@@ -167,6 +167,48 @@ internal object HevcDvRpuStripper {
         return types
     }
 
+    /** True when a length-delimited sample carries Dolby Vision enhancement-layer NALs (type 63 or layer id > 0). */
+    fun hasEnhancementLayerLengthDelimited(
+        sample: ByteArray,
+        sampleLen: Int,
+        nalLengthFieldLength: Int
+    ): Boolean {
+        if (nalLengthFieldLength !in 1..4) return false
+        var pos = 0
+        while (pos + nalLengthFieldLength <= sampleLen) {
+            val nalSize = readLengthField(sample, pos, nalLengthFieldLength)
+            val nalStart = pos + nalLengthFieldLength
+            if (nalSize <= 0 || nalSize > sampleLen - nalStart) return false
+            if (isEnhancementLayerNal(sample, nalStart, nalStart + nalSize)) return true
+            pos = nalStart + nalSize
+        }
+        return false
+    }
+
+    /** Annex-B counterpart of [hasEnhancementLayerLengthDelimited]. */
+    fun hasEnhancementLayerAnnexB(sample: ByteArray, sampleLen: Int): Boolean {
+        var scan = 0
+        while (scan < sampleLen) {
+            val startCode = findStartCode(sample, scan, sampleLen)
+            if (startCode < 0) break
+            val nalBegin = startCode + startCodeLength(sample, startCode, sampleLen)
+            val nextStartCode = findStartCode(sample, nalBegin + 2, sampleLen)
+            val nalEnd = if (nextStartCode < 0) sampleLen else nextStartCode
+            if (nalBegin < nalEnd && isEnhancementLayerNal(sample, nalBegin, nalEnd)) return true
+            scan = nalEnd
+        }
+        return false
+    }
+
+    private fun isEnhancementLayerNal(sample: ByteArray, nalBegin: Int, nalEnd: Int): Boolean {
+        val nalType = (sample[nalBegin].toInt() ushr 1) and 0x3F
+        if (nalType == NAL_TYPE_DV_RPU) return false
+        if (nalType == NAL_TYPE_DV_EL) return true
+        if (nalBegin + 1 >= nalEnd) return false
+        val layerId = ((sample[nalBegin].toInt() and 0x01) shl 5) or ((sample[nalBegin + 1].toInt() ushr 3) and 0x1F)
+        return layerId > 0
+    }
+
     /**
      * Annex-B (TS/raw HEVC) counterpart of [findRpuNalLengthDelimited]. Returns
      * (nalOffset, nalSize) of the first DV RPU NAL payload (excluding the start

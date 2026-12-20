@@ -9,10 +9,10 @@ import org.junit.Test
 class OutsideFailureStreakTest {
     @Test
     fun onlyProvenOutsideCausesBlockSend() {
-        assertTrue(OutsideFailureStreak.blocksSend(PlayerErrorCause.ProviderNotice))
+        assertFalse(OutsideFailureStreak.blocksSend(PlayerErrorCause.ProviderNotice))
         assertTrue(OutsideFailureStreak.blocksSend(PlayerErrorCause.ServerRefused))
         assertTrue(OutsideFailureStreak.blocksSend(PlayerErrorCause.Limit))
-        assertTrue(OutsideFailureStreak.blocksSend(PlayerErrorCause.ServerUnreachable))
+        assertFalse(OutsideFailureStreak.blocksSend(PlayerErrorCause.ServerUnreachable))
         assertFalse(OutsideFailureStreak.blocksSend(PlayerErrorCause.ServerSilent))
         assertFalse(OutsideFailureStreak.blocksSend(PlayerErrorCause.BoxCannotDecode))
     }

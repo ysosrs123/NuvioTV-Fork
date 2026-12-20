@@ -9,6 +9,7 @@ import androidx.media3.common.Format
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import com.nuvio.tv.core.network.ArcDns
+import com.nuvio.tv.core.network.ArcProxy
 import com.nuvio.tv.core.player.RangeIgnoringLinks
 import com.nuvio.tv.core.network.NetworkValidation
 import com.nuvio.tv.core.report.ProvenOutsideTally
@@ -38,6 +39,7 @@ private fun PlayerRuntimeController.plainErrorCardFor(error: PlaybackException):
 
 /** The card with the sharper cause the stream itself proves: an "Uncached" debrid item, or an archive instead of a video. */
 internal fun PlayerRuntimeController.sharpened(card: PlayerErrorCard?, fromWatchdog: Boolean): PlayerErrorCard? {
+    proxyCardFor(card, fromWatchdog)?.let { return it }
     val live = LivePlaybackUiPolicy.isLiveContentType(contentType) || ReportText.isIptvLink(currentStreamUrl)
     if (live) return card
     val fileName = currentFilename?.takeIf { it.isNotBlank() } ?: ReportText.fileNameFromLink(currentStreamUrl)
@@ -52,6 +54,13 @@ internal fun PlayerRuntimeController.sharpened(card: PlayerErrorCard?, fromWatch
         PlayerErrorCause.DebridUncached -> card?.let { uncachedItemCard(context, it) }
         else -> card
     }
+}
+
+/** A stream proxy that couldn't be reached or turned the sign-in down explains a failed start better than the source. */
+private fun PlayerRuntimeController.proxyCardFor(card: PlayerErrorCard?, fromWatchdog: Boolean): PlayerErrorCard? {
+    if (!ProxyCardRule.replaces(card?.cause) || PlayerMediaSourceFactory.isLoopbackUrl(currentStreamUrl)) return null
+    val problem = ArcProxy.problemSince(PlaybackConnectionEvents.sessionStartMs) ?: return null
+    return proxyFailedCard(context, problem, ArcProxy.settings.value, reportSourceLine(), card?.fromWatchdog ?: fromWatchdog)
 }
 
 internal fun PlayerRuntimeController.refusalEvidence(): RefusalEvidence =
@@ -121,6 +130,9 @@ internal fun PlayerRuntimeController.watchdogErrorCard(
 ): PlayerErrorCard? =
     sharpened(plainWatchdogErrorCard(reason, elapsedMs, player, bufferedAheadMs, playbackThreadAnswers), fromWatchdog = true)
 
+/** The server's error answer counts only while loading still fails: a refusal the player retried past is not the cause. */
+internal fun watchdogHttpStatus(lastStatus: Int?, loadStillFailing: Boolean): Int? = lastStatus?.takeIf { loadStillFailing }
+
 private fun PlayerRuntimeController.plainWatchdogErrorCard(
     reason: String,
     elapsedMs: Long,
@@ -140,8 +152,15 @@ private fun PlayerRuntimeController.plainWatchdogErrorCard(
         }
         reason == "video_never_decoded" -> neverDecodedCard(player, source)
         reason == "video_track_unreadable" -> pictureUnreadableCard(context, source)
+        reason == "decoder_unresponsive" && SoftwareDecodeCheck.unresponsiveInSoftware(
+            SoftwareDecodeCheck.isSoftware(playbackAnalyticsDiagnostics.activeVideoDecoder),
+            player?.firstVideoTrackSupport()
+        ) -> boxSoftwareCard(context, player?.firstVideoTrackFormat(), null, source, fromWatchdog = true)
         watchdogChecksLoad(reason, bufferedAheadMs, playbackThreadAnswers) -> {
-            val status = playbackAnalyticsDiagnostics.lastLoadErrorHttpStatus
+            val status = watchdogHttpStatus(
+                playbackAnalyticsDiagnostics.lastLoadErrorHttpStatus,
+                playbackAnalyticsDiagnostics.lastLoadFailed
+            )
             if (status != null) {
                 return httpErrorCard(
                     context, status, source, fromWatchdog = true, evidence = refusalEvidence(),
