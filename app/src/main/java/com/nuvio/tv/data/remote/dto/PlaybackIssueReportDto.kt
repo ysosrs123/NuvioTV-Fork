@@ -45,7 +45,9 @@ data class PlaybackIssueDisplayDto(
     @Json(name = "cadence") val cadence: String = "unknown",
     @Json(name = "arcTarget") val arcTarget: PlaybackIssueAfrTargetDto? = null,
     /** Rates the screen reaches from this mode without a mode change (a QMS or seamless switch). */
-    @Json(name = "seamlessRates") val seamlessRates: List<Float> = emptyList()
+    @Json(name = "seamlessRates") val seamlessRates: List<Float> = emptyList(),
+    /** True on a box that sets the TV's output itself (Realtek): width and height are its menu's, not the TV's. */
+    @Json(name = "boxSetsOwnOutput") val boxSetsOwnOutput: Boolean? = null
 )
 
 /** The mode Arc's frame rate matching asked for, and whether the screen reports that mode now. */

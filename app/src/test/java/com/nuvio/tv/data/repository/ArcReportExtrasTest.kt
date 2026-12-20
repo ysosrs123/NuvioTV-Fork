@@ -86,8 +86,16 @@ class ArcReportExtrasTest {
         assertEquals("\"main\" prio=5 tid=1 Runnable", ordered[2])
         assertEquals("\"DefaultDispatcher-worker-12\" daemon prio=5 tid=30 Runnable", ordered[4])
         assertEquals("\"HeapTaskDaemon\" daemon prio=5 tid=9 WaitingPerformingGc", ordered[6])
-        assertEquals(listOf("\"Signal Catcher\" daemon prio=10 tid=7 WaitingInMainSignalCatcherLoop", "\"OkHttp TaskRunner\" daemon prio=5 tid=20 TimedWaiting"), ordered.takeLast(2))
-        assertEquals(10, ordered.size)
+        assertEquals(
+            listOf(
+                "\"Signal Catcher\" daemon prio=10 tid=7 WaitingInMainSignalCatcherLoop",
+                "  native: #00 pc 1",
+                "\"OkHttp TaskRunner\" daemon prio=5 tid=20 TimedWaiting",
+                "  at java.lang.Object.wait(Native method)"
+            ),
+            ordered.takeLast(4)
+        )
+        assertEquals(dump.size, ordered.size)
     }
 
     @Test fun logLinesLoseMediaServerNames() {

@@ -38,6 +38,7 @@ class CatalogRepositoryServerPosterPatternTest {
         val (servers, connection) = fakeServerRepository(provider)
         val addonRepository = mockk<AddonRepository> {
             every { getInstalledAddons() } returns MutableStateFlow(emptyList())
+            every { installedAddonsLoaded } returns MutableStateFlow(true)
         }
         val layoutPrefs = mockk<LayoutPreferenceDataStore> {
             every { customPosterUrlPattern } returns flowOf(pattern)

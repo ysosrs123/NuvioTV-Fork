@@ -298,7 +298,7 @@ class AvatarRepository @Inject constructor(
 
     private suspend fun cacheMemberAvatar(item: SupabaseMemberAvatarCatalogItem): File = withContext(Dispatchers.IO) {
         val imageFile = memberAvatarFile(item)
-        if (imageFile.isFile && imageFile.length() > 0L) return@withContext imageFile
+        if (imageFile.isFile && imageFile.length() > 0L) return@withContext imageFile.also { rememberCachedAvatar(item.id, it) }
 
         val sanitizedPath = item.storagePath.trim().trimStart('/')
         val directory = imageFile.parentFile ?: return@withContext imageFile
@@ -310,6 +310,7 @@ class AvatarRepository @Inject constructor(
             temporaryFile.copyTo(imageFile, overwrite = true)
             temporaryFile.delete()
         }
+        rememberCachedAvatar(item.id, imageFile)
         imageFile
     }
 
@@ -320,13 +321,40 @@ class AvatarRepository @Inject constructor(
         return context.cacheDir.resolve("member_profile_avatars/${item.id}-v${item.assetVersion}.$extension")
     }
 
+    /** Cached member avatars by id, newest version; the screen thread reads only this, never the folder. */
+    private val cachedAvatarFiles = java.util.concurrent.ConcurrentHashMap<String, File>()
+
+    @Volatile
+    private var cachedAvatarsScanned = false
+
+    private val cachedAvatarScanStarted = java.util.concurrent.atomic.AtomicBoolean(false)
+
     private fun latestCachedMemberAvatar(avatarId: String): File? {
-        val prefix = "$avatarId-v"
-        return context.cacheDir.resolve("member_profile_avatars").listFiles()
-            ?.filter { file -> file.isFile && file.length() > 0L && file.name.startsWith(prefix) }
-            ?.maxByOrNull { file ->
-                file.name.removePrefix(prefix).substringBefore('.').toIntOrNull() ?: Int.MIN_VALUE
-            }
+        if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
+            scanCachedMemberAvatars()
+        } else if (!cachedAvatarsScanned && cachedAvatarScanStarted.compareAndSet(false, true)) {
+            Thread({ scanCachedMemberAvatars() }, "avatar-cache-scan").apply { isDaemon = true }.start()
+        }
+        return cachedAvatarFiles[avatarId]
+    }
+
+    private fun scanCachedMemberAvatars() {
+        val files = context.cacheDir.resolve("member_profile_avatars").listFiles().orEmpty()
+            .filter { file -> file.isFile && file.length() > 0L }
+        files.groupBy { it.name.substringBefore("-v") }.forEach { (id, versions) ->
+            versions.maxByOrNull { cachedAvatarVersion(it, id) }?.let { cachedAvatarFiles[id] = it }
+        }
+        cachedAvatarsScanned = true
+    }
+
+    private fun cachedAvatarVersion(file: File, avatarId: String): Int =
+        file.name.removePrefix("$avatarId-v").substringBefore('.').toIntOrNull() ?: Int.MIN_VALUE
+
+    private fun rememberCachedAvatar(avatarId: String, file: File) {
+        val known = cachedAvatarFiles[avatarId]
+        if (known == null || cachedAvatarVersion(file, avatarId) >= cachedAvatarVersion(known, avatarId)) {
+            cachedAvatarFiles[avatarId] = file
+        }
     }
 
     private fun File.toFileUriString(): String {

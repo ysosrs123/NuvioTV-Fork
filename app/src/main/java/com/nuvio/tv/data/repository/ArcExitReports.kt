@@ -418,9 +418,12 @@ class ArcExitReports @Inject constructor(@ApplicationContext private val context
             UnexpectedExitKind.NotResponding -> ArcMainWatchdog.linesFor(exit.timestampMs, exit.pid).orEmpty()
             else -> emptyList()
         }
-        val android = if (exit.kind == UnexpectedExitKind.NotResponding || exit.kind == UnexpectedExitKind.NativeCrash) {
-            androidTrace(exit).orEmpty()
-        } else emptyList()
+        val android = when (exit.kind) {
+            UnexpectedExitKind.NotResponding -> androidTrace(exit).orEmpty()
+            UnexpectedExitKind.NativeCrash ->
+                androidTrace(exit)?.takeIf { it.isNotEmpty() } ?: ArcDeadProcessLog.linesFor(exit.timestampMs, exit.pid).orEmpty()
+            else -> emptyList()
+        }
         return ExitRules.traceLines(own, facts, heartbeat, android, nativeCrash = exit.kind == UnexpectedExitKind.NativeCrash)
             .takeIf { it.isNotEmpty() }
     }
@@ -477,12 +480,14 @@ internal object ExitTrace {
 
     private val THREAD_HEADER = Regex("""^"[^"]*".* tid=\d+""")
     private val IDLE_STATE = Regex(""" tid=\d+ (Waiting|TimedWaiting|Sleeping|Native|WaitingInMainSignalCatcherLoop)(\s|$)""")
+    private val NATIVE_STATE = Regex(""" tid=\d+ Native(\s|$)""")
     private val DRAWING_THREAD = Regex("""^"(RenderThread|hwuiTask\d*|GPU completion|ExoPlayer:FrameReleaseChoreographer)"""")
 
     /**
-     * An ANR dump with the main thread first, then threads in Arc's own code, then other busy threads, and last only
-     * the header line of threads that were just waiting, so the size cap keeps what matters. The threads that draw the
-     * screen keep their stack even while they wait in native code: a stuck frame is usually waiting on one of them.
+     * An ANR dump with the main thread first, then threads in Arc's own code, then other busy threads, then the
+     * threads that were waiting: those in native code first (one of them may hold the lock the screen waits for, as in
+     * a driver call), the rest last, so the size cap cuts from the least useful end. The threads that draw the screen
+     * count as busy even while they wait in native code: a stuck frame is usually waiting on one of them.
      */
     fun ordered(lines: List<String>): List<String> {
         val firstThread = lines.indexOfFirst { THREAD_HEADER.containsMatchIn(it) }
@@ -501,7 +506,9 @@ internal object ExitTrace {
         val others = rest - app.toSet()
         val idle = others.filter { IDLE_STATE.containsMatchIn(it.first()) && !DRAWING_THREAD.containsMatchIn(it.first()) }
         val busy = others - idle.toSet()
-        return lines.subList(0, firstThread) + (main + app + busy).flatten() + idle.map { it.first() }
+        val inNative = idle.filter { NATIVE_STATE.containsMatchIn(it.first()) }
+        val resting = idle - inNative.toSet()
+        return lines.subList(0, firstThread) + (main + app + busy + inNative + resting).flatten()
     }
 
     /** Android 12 and newer keeps a native crash as a binary record, so only its named fields are read, never its memory. */

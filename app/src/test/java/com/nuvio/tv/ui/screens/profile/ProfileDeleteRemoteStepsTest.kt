@@ -3,10 +3,11 @@ package com.nuvio.tv.ui.screens.profile
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.MainDispatcherRule
+import com.nuvio.tv.core.profile.LocalProfileAvatars
 import com.nuvio.tv.core.profile.ProfileManager
+import com.nuvio.tv.core.ratinglimit.RatingLimitGate
 import com.nuvio.tv.core.sync.ProfileSyncService
 import com.nuvio.tv.data.local.ProfileLockStateDataStore
-import com.nuvio.tv.data.local.ThemeDataStore
 import com.nuvio.tv.data.remote.supabase.ProfileBackgroundRepository
 import com.nuvio.tv.data.repository.MemberAccessRepository
 import com.nuvio.tv.domain.model.MemberAccess
@@ -52,11 +53,18 @@ class ProfileDeleteRemoteStepsTest {
     fun `Back during a delete on the profile screen still deletes the profile on the server`() =
         runTest(mainDispatcherRule.dispatcher) {
             val viewModel = ProfileSelectionViewModel(
-                profileManager, profileSyncService, mockk(relaxed = true), mockk(relaxed = true),
+                profileManager, profileSyncService, mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true),
                 mockk<ProfileBackgroundRepository>(relaxed = true) { every { catalog } returns MutableStateFlow(emptyList()) },
                 mockk<MemberAccessRepository>(relaxed = true) { every { access } returns MutableStateFlow(MemberAccess.None) },
                 mockk<ProfileLockStateDataStore>(relaxed = true) { every { pinEnabled } returns flowOf(emptyMap()) },
-                mockk<ThemeDataStore>(relaxed = true) { every { observeThemeForProfile(any()) } returns flowOf(null) }
+                mockk<LocalProfileAvatars>(relaxed = true) {
+                    every { avatars } returns MutableStateFlow(emptyMap())
+                    every { catalog } returns emptyList()
+                    every { shown(any()) } answers { firstArg() }
+                },
+                mockk<RatingLimitGate>(relaxed = true) { every { limits } returns MutableStateFlow(emptyMap()) },
+                mockk(relaxed = true),
+                mockk(relaxed = true)
             )
             assertRemoteDeleteSurvivesBack(viewModel, viewModel::deleteProfile)
         }

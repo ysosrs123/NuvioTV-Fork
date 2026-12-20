@@ -214,7 +214,7 @@ internal fun V2MainMenuShade(alpha: () -> Float, modifier: Modifier = Modifier) 
         val rtl = layoutDirection == LayoutDirection.Rtl
         // Solid under the labels (they end before 0.7 of the open width), gone where the page starts.
         val brush = Brush.horizontalGradient(
-            0f to base, 0.7f to base, 1f to base.copy(alpha = 0f),
+            0f to base, com.nuvio.tv.ui.v2.components.MAIN_MENU_SHADE_SOLID_END to base, 1f to base.copy(alpha = 0f),
             startX = if (rtl) size.width else 0f, endX = if (rtl) 0f else size.width
         )
         onDrawBehind {

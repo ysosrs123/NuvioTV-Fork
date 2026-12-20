@@ -489,6 +489,7 @@ internal object PlaybackReportFacts {
             hdrTypes = display?.hdrCapabilities?.supportedHdrTypes?.map(::hdrTypeName).orEmpty(),
             systemMatchFrameRate = systemMatchLabel(systemMatch),
             arcFrameRateMatching = arcMatching,
+            boxSetsOwnOutput = com.nuvio.tv.core.player.BoxOwnOutput.on(context).takeIf { it },
             filmFps = fps,
             measuredHz = measuredHz,
             cadence = cadenceLabel(fps, screenHz),

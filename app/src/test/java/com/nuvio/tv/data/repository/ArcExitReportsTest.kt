@@ -114,8 +114,27 @@ class ArcExitReportsTest {
         assertTrue(out.contains("  native: #00 pc 0001 /vendor/lib64/libGLESv2_tegra.so (glFinish+12)"))
         assertTrue(out.contains("  native: #00 pc 0002 /system/lib64/libhwui.so (wait+4)"))
         assertTrue(out.contains("\"Okio Watchdog\" daemon prio=5 tid=83 TimedWaiting"))
-        assertFalse(out.contains("  at java.lang.Object.wait(Native Method)"))
-        assertEquals("\"Okio Watchdog\" daemon prio=5 tid=83 TimedWaiting", out.last())
+        assertEquals("  at java.lang.Object.wait(Native Method)", out.last())
+    }
+
+    @Test fun `a waiting thread that holds the lock the screen waits for keeps its stack`() {
+        val dump = listOf(
+            "----- pid 2710 -----",
+            "\"main\" prio=5 tid=1 Native",
+            "  native: #03 pc 0220f44 /system/lib64/libhwui.so (DrawFrameTask::postAndWait()+252)",
+            "\"RenderThread\" daemon prio=7 tid=69 Native",
+            "  native: #04 pc 0015200 /system/lib64/libEGL.so (egl_display_t::getObject+32)",
+            "\"OkHttp TaskRunner\" daemon prio=5 tid=219 TimedWaiting",
+            "  at java.lang.Object.wait(Native method)",
+            "\"GLThread 412\" prio=5 tid=88 Native",
+            "  native: #00 pc 0004b34c /apex/com.android.runtime/lib64/bionic/libc.so (syscall+28)",
+            "  native: #05 pc 0001a2b0 /vendor/lib64/egl/libGLESv2_tegra.so (eglSwapBuffers+96)",
+            "  at android.opengl.EGL14.eglSwapBuffers(Native method)"
+        )
+        val out = ExitTrace.ordered(dump)
+        assertTrue(out.contains("  native: #05 pc 0001a2b0 /vendor/lib64/egl/libGLESv2_tegra.so (eglSwapBuffers+96)"))
+        assertTrue(out.indexOf("\"GLThread 412\" prio=5 tid=88 Native") < out.indexOf("\"OkHttp TaskRunner\" daemon prio=5 tid=219 TimedWaiting"))
+        assertEquals(dump.size, out.size)
     }
 
     private class Proto {
