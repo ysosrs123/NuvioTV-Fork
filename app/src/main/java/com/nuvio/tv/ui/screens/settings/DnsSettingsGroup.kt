@@ -93,6 +93,7 @@ internal fun DnsSettingsGroup(modifier: Modifier = Modifier) {
                 }
             )
         }
+        ProxySettingsRows()
     }
 
     if (showPicker) {

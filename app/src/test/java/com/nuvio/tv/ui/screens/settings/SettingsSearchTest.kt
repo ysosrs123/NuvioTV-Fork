@@ -174,7 +174,9 @@ class SettingsSearchTest {
         "usenet_source_edit", "usenet_priority", "usenet_provider_tune", "usenet_source_enabled", "usenet_move_up",
         "usenet_move_down", "usenet_source_delete", "usenet_provider_tls", "usenet_fetch_limit",
         "usenet_search_mode", "usenet_reject_conflicting_ids", "usenet_strict_title_matching", "usenet_language_order",
-        "usenet_sort_criteria", "usenet_sort_smallest", "usenet_sort_oldest",
+        "usenet_sort_criteria", "usenet_sort_smallest", "usenet_sort_oldest", "usenet_indexer_timeout",
+        // Inside the stream proxy group; search finds the group row.
+        "proxy_server", "proxy_check", "proxy_type",
         // Shown only while the schedule is on; search finds the schedule row above them.
         "audio_night_schedule_level", "audio_night_schedule_from", "audio_night_schedule_until"
     ) + classicHomeRows

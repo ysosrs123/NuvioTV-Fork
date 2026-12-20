@@ -18,4 +18,16 @@ class ContentDiscoveryFocusRowTest {
     fun `hidden plugins row falls back to addons`() {
         assertEquals(ContentDiscoveryRow.ADDONS, contentDiscoveryFocusRow(ContentDiscoveryRow.PLUGINS, showPlugins = false))
     }
+
+    @Test
+    fun `hidden home rows fall back to addons`() {
+        assertEquals(
+            ContentDiscoveryRow.ADDONS,
+            contentDiscoveryFocusRow(ContentDiscoveryRow.CATALOG_ORDER, showPlugins = true, showCatalogOrder = false)
+        )
+        assertEquals(
+            ContentDiscoveryRow.ADDONS,
+            contentDiscoveryFocusRow(ContentDiscoveryRow.COLLECTIONS, showPlugins = true, showCollections = false)
+        )
+    }
 }
