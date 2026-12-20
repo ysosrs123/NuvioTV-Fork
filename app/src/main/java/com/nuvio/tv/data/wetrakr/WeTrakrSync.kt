@@ -1,5 +1,6 @@
 package com.nuvio.tv.data.wetrakr
 
+import com.nuvio.tv.core.tracking.TrackingRefreshIntent
 import java.time.Instant
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -79,21 +80,35 @@ class WeTrakrHttpSyncRemote(
         decodeWeTrakrCustomLists(api.get("/sync/lists", scope = scope).body)
 
     override suspend fun customListItems(listId: Long): List<WeTrakrListEntry>? {
-        val entries = mutableListOf<WeTrakrListEntry>()
-        var page = 1
-        while (entries.size < MAX_CUSTOM_LIST_ITEMS) {
-            val response = api.get(
-                "/sync/lists/$listId/items",
-                mapOf("extended" to "movie_level_1,show_level_1", "limit" to "100", "page" to page.toString()),
-                scope,
-                acceptedStatuses = setOf(404, 420)
-            )
-            if (response.status != 200) return null
-            entries += decodeWeTrakrCustomListItems(weTrakrJson(response.body).array())
-            if (!hasMorePages(response, page)) break
-            page += 1
+        val first = listPage(listId, 1) ?: return null
+        val pageCount = first.second
+        if (pageCount <= 1) return newestListEntries(first.first, MAX_CUSTOM_LIST_ITEMS)
+        val read = mutableMapOf(1 to first.first)
+        val last = listPage(listId, pageCount) ?: return null
+        read[pageCount] = last.first
+        val plan = customListPagePlan(
+            pageCount = pageCount,
+            newestAtEnd = newestListedAt(last.first) >= newestListedAt(first.first),
+            keep = MAX_CUSTOM_LIST_ITEMS,
+            perPage = CUSTOM_LIST_PAGE_SIZE
+        )
+        for (page in plan) {
+            if (page !in read) read[page] = listPage(listId, page)?.first ?: return null
         }
-        return entries.take(MAX_CUSTOM_LIST_ITEMS)
+        val entries = plan.sorted().flatMap { read.getValue(it) }
+        return newestListEntries(entries, MAX_CUSTOM_LIST_ITEMS)
+    }
+
+    private suspend fun listPage(listId: Long, page: Int): Pair<List<WeTrakrListEntry>, Int>? {
+        val response = api.get(
+            "/sync/lists/$listId/items",
+            mapOf("extended" to "movie_level_1,show_level_1", "limit" to CUSTOM_LIST_PAGE_SIZE.toString(), "page" to page.toString()),
+            scope,
+            acceptedStatuses = setOf(404, 420)
+        )
+        if (response.status != 200) return null
+        val count = response.header("X-Pagination-Page-Count")?.trim()?.toIntOrNull() ?: 1
+        return decodeWeTrakrCustomListItems(weTrakrJson(response.body).array()) to count
     }
 
     private suspend fun compact(path: String): List<kotlinx.serialization.json.JsonObject> {
@@ -132,16 +147,44 @@ class WeTrakrHttpSyncRemote(
     private companion object {
         const val MAX_PAGES = 500
         const val MAX_CUSTOM_LIST_ITEMS = 300
+        const val CUSTOM_LIST_PAGE_SIZE = 100
     }
 }
+
+/**
+ * A long list keeps its newest [limit] titles, in the list's own order, so titles added last show even when the list's
+ * first pages hold its oldest ones.
+ */
+internal fun newestListEntries(entries: List<WeTrakrListEntry>, limit: Int): List<WeTrakrListEntry> {
+    if (entries.size <= limit) return entries
+    val kept = entries.indices.sortedByDescending { entries[it].listedAt.orEmpty() }.take(limit).toSet()
+    return entries.filterIndexed { index, _ -> index in kept }
+}
+
+private fun newestListedAt(entries: List<WeTrakrListEntry>): String = entries.maxOfOrNull { it.listedAt.orEmpty() }.orEmpty()
+
+/**
+ * Which pages of a long list hold its newest [keep] titles. The list's own first and last pages show which end the
+ * newest are at, so a list of thousands costs a handful of pages, not all of them.
+ */
+internal fun customListPagePlan(pageCount: Int, newestAtEnd: Boolean, keep: Int, perPage: Int): Set<Int> {
+    val needed = (keep + perPage - 1) / perPage + 1
+    if (pageCount <= needed) return (1..pageCount).toSet()
+    return if (newestAtEnd) ((pageCount - needed + 1)..pageCount).toSet() else (1..needed).toSet()
+}
+
+/** Only a refresh the viewer asked for: marks, ratings and scrobbles also invalidate, and must not reread every list. */
+internal fun rereadsCustomLists(intent: TrackingRefreshIntent): Boolean =
+    intent == TrackingRefreshIntent.USER_INITIATED
 
 class WeTrakrSyncEngine(
     private val remote: WeTrakrSyncRemote,
     private val now: () -> Long = System::currentTimeMillis
 ) {
-    suspend fun synchronize(previous: WeTrakrSnapshot): WeTrakrSnapshot {
+    /** [recheckLists]: the viewer asked for a refresh, so every custom list is read again whatever its stamps say. */
+    suspend fun synchronize(previous: WeTrakrSnapshot, recheckLists: Boolean = false): WeTrakrSnapshot {
         val activities = remote.activities()
-        return withCustomLists(trackingSync(previous, activities), previous, activities)
+        return withCustomLists(trackingSync(previous, activities), previous, activities, recheckLists)
     }
 
     private suspend fun trackingSync(previous: WeTrakrSnapshot, activities: WeTrakrActivities): WeTrakrSnapshot {
@@ -202,17 +245,18 @@ class WeTrakrSyncEngine(
     private suspend fun withCustomLists(
         snapshot: WeTrakrSnapshot,
         previous: WeTrakrSnapshot,
-        activities: WeTrakrActivities
+        activities: WeTrakrActivities,
+        recheckLists: Boolean
     ): WeTrakrSnapshot {
         val checked = snapshot.customListsCheckedAtEpochMs
-        val due = checked == null || now() - checked >= CUSTOM_LISTS_RECHECK_MS ||
+        val due = recheckLists || checked == null || now() - checked >= CUSTOM_LISTS_RECHECK_MS ||
             activities.changed(previous.activities, WeTrakrActivities.CUSTOM_LIST_KEYS)
         if (!due) return snapshot
         val known = snapshot.customLists.associateBy { it.id }
         val lists = try {
             remote.customLists().map { list ->
                 val held = known[list.id]
-                if (held != null && list.updatedAt != null && held.updatedAt == list.updatedAt) {
+                if (!recheckLists && held != null && list.updatedAt != null && held.updatedAt == list.updatedAt) {
                     list.copy(items = held.items)
                 } else {
                     remote.customListItems(list.id)?.let { list.copy(items = it) }
@@ -237,7 +281,7 @@ class WeTrakrSyncEngine(
     private companion object {
         const val JOURNAL_HOLD_BACK_MS = 5_000L
         const val PENDING_PLAY_MS = 30L * 60 * 1_000
-        const val CUSTOM_LISTS_RECHECK_MS = 24L * 60 * 60 * 1_000
+        const val CUSTOM_LISTS_RECHECK_MS = 60L * 60 * 1_000
     }
 }
 

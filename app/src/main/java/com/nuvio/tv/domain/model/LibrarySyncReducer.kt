@@ -183,7 +183,8 @@ object LibrarySyncReducer {
                 pendingUpsertKeys = pendingUpserts.values.toList(),
                 pendingDeleteKeys = pendingDeletes.values.toList(),
                 mutationRevision = current.mutationRevision + if (pendingChanged) 1L else 0L,
-                snapshotVersion = if (remoteItems.all { it.status != null }) {
+                // One row with a status shows the server keeps them; rows saved before statuses stay null for good.
+                snapshotVersion = if (remoteItems.isEmpty() || remoteItems.any { it.status != null }) {
                     LIBRARY_SNAPSHOT_VERSION
                 } else {
                     current.snapshotVersion

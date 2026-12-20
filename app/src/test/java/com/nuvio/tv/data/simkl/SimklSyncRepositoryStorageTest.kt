@@ -160,6 +160,8 @@ class SimklSyncRepositoryStorageTest {
     ) {
         val auth = mockk<SimklAuthStorage> {
             every { state } returns MutableStateFlow(SimklAuthState(isAuthenticated = true))
+            every { currentScope() } returns SimklAuthScope(profileId = 1, generation = 0L)
+            every { isCurrent(any()) } returns true
         }
         val settings = mockk<TraktSettingsDataStore> {
             every { simklRewatchMode } returns MutableStateFlow(SimklRewatchMode.OFF)

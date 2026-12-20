@@ -13,7 +13,6 @@ import com.nuvio.tv.data.repository.TraktEpisodeMappingService
 import com.nuvio.tv.data.repository.EpisodeMappingEntry
 import com.nuvio.tv.data.repository.TraktEpisodeResolution
 import com.nuvio.tv.data.remote.dto.trakt.TraktHistoryAddRequestDto
-import com.nuvio.tv.data.remote.dto.trakt.TraktHistoryAddResponseDto
 import com.nuvio.tv.domain.model.WatchProgress
 import io.mockk.slot
 import io.mockk.coEvery
@@ -25,7 +24,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import okhttp3.ResponseBody.Companion.toResponseBody
-import com.nuvio.tv.domain.model.WatchProgress
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows

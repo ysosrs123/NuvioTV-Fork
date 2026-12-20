@@ -10,6 +10,7 @@ import com.nuvio.tv.data.local.LayoutPreferenceDataStore
 import com.nuvio.tv.data.local.TraktSettingsDataStore
 import com.nuvio.tv.domain.model.WatchProgress
 import com.nuvio.tv.domain.repository.MetaRepository
+import com.nuvio.tv.profileManagerMock
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -47,10 +48,10 @@ class AndroidTvChannelSyncServiceTest {
         every { layout.useEpisodeThumbnailsInCw } returns flowOf(false)
         every { layout.customPosterUrlPattern } returns flowOf("")
         every { layout.customPosterEnabledScreens } returns flowOf(emptySet())
-        coEvery { cache.getInProgressSnapshot() } returns listOf(inProgress("tt1", 2_000L), inProgress("tt2", 1_000L))
-        coEvery { cache.getNextUpSnapshot() } returns listOf(nextUp("tt3", 1_500L))
+        coEvery { cache.getInProgressSnapshot(any()) } returns listOf(inProgress("tt1", 2_000L), inProgress("tt2", 1_000L))
+        coEvery { cache.getNextUpSnapshot(any()) } returns listOf(nextUp("tt3", 1_500L))
         TvRecommendationManager.isPlaybackActive.value = false
-        service = AndroidTvChannelSyncService(context, manager, cache, layout, trakt, recommendations, metaRepository)
+        service = AndroidTvChannelSyncService(context, manager, cache, layout, trakt, recommendations, metaRepository, profileManagerMock())
     }
 
     @After
@@ -80,7 +81,7 @@ class AndroidTvChannelSyncServiceTest {
 
         coVerify(exactly = 0) { manager.reconcile(any(), any()) }
         coVerify(exactly = 0) { recommendations.updateWatchNext(any(), any()) }
-        coVerify(exactly = 0) { cache.getInProgressSnapshot() }
+        coVerify(exactly = 0) { cache.getInProgressSnapshot(any()) }
     }
 
     @Test
@@ -91,7 +92,7 @@ class AndroidTvChannelSyncServiceTest {
 
         coVerify(exactly = 0) { manager.reconcile(any(), any()) }
         coVerify(exactly = 0) { recommendations.updateWatchNext(any(), any()) }
-        coVerify(exactly = 0) { cache.getInProgressSnapshot() }
+        coVerify(exactly = 0) { cache.getInProgressSnapshot(any()) }
     }
 
     @Test
@@ -150,7 +151,7 @@ class AndroidTvChannelSyncServiceTest {
     @Test
     fun `cached episode synopsis reaches the channel and Watch Next`() = runTest {
         every { metaRepository.getCachedMeta(any(), any()) } returns null
-        coEvery { cache.getNextUpSnapshot() } returns listOf(nextUp("tt3", 1_500L).copy(episodeDescription = "Episode synopsis"))
+        coEvery { cache.getNextUpSnapshot(any()) } returns listOf(nextUp("tt3", 1_500L).copy(episodeDescription = "Episode synopsis"))
         val channelText = slot<Map<String, String>>()
         val watchNextText = slot<Map<String, String>>()
         coEvery { manager.reconcile(any(), capture(channelText)) } returns Unit

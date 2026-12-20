@@ -1,5 +1,6 @@
 package com.nuvio.tv.data.wetrakr
 
+import com.nuvio.tv.core.tracking.TrackingRefreshIntent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
@@ -96,6 +97,66 @@ class WeTrakrCustomListsTest {
         val next = WeTrakrSyncEngine(remote) { now }.synchronize(synced(now - 25L * 60 * 60 * 1_000, held))
 
         assertEquals(listOf(silo), next.customLists.single().items)
+    }
+
+    @Test
+    fun `items added elsewhere show within the hour even when no stamp moved`() = runTest {
+        val remote = Remote(stamps, listOf(WeTrakrCustomList(7, "Mine", updatedAt = "b")), mapOf(7L to listOf(dune, silo)))
+        val held = listOf(WeTrakrCustomList(7, "Mine", updatedAt = "a", items = listOf(dune)))
+
+        val next = WeTrakrSyncEngine(remote) { now }.synchronize(synced(now - 61L * 60 * 1_000, held))
+
+        assertEquals(listOf(dune, silo), next.customLists.single().items)
+    }
+
+    @Test
+    fun `a refresh the viewer asked for reads every list again even when its date did not change`() = runTest {
+        val remote = Remote(stamps, listOf(WeTrakrCustomList(7, "Mine", updatedAt = "a")), mapOf(7L to listOf(dune, silo)))
+        val held = listOf(WeTrakrCustomList(7, "Mine", updatedAt = "a", items = listOf(dune)))
+
+        val automatic = WeTrakrSyncEngine(remote) { now }.synchronize(synced(now - 1_000, held))
+        assertEquals(listOf(dune), automatic.customLists.single().items)
+
+        val asked = WeTrakrSyncEngine(remote) { now }.synchronize(synced(now - 1_000, held), recheckLists = true)
+        assertEquals(listOf(dune, silo), asked.customLists.single().items)
+        assertTrue("items:7" in remote.calls)
+    }
+
+    @Test
+    fun `a long list keeps the titles added last, in the list's order`() {
+        val entries = (1..5).map { day ->
+            WeTrakrListEntry(WeTrakrTitle(WeTrakrType.MOVIE, WeTrakrIds(wetrakr = day.toLong()), "T$day"), listedAt = "2026-12-0${day}T00:00:00.000Z")
+        }
+        val kept = newestListEntries(entries, 3)
+
+        assertEquals(listOf("T3", "T4", "T5"), kept.map { it.title.title })
+        assertEquals(entries, newestListEntries(entries, 5))
+    }
+
+    @Test
+    fun `a list of 1,600 reads only the pages at its newest end`() {
+        assertEquals((14..17).toSet(), customListPagePlan(pageCount = 17, newestAtEnd = true, keep = 300, perPage = 100))
+        assertEquals((1..4).toSet(), customListPagePlan(pageCount = 17, newestAtEnd = false, keep = 300, perPage = 100))
+        assertEquals((1..3).toSet(), customListPagePlan(pageCount = 3, newestAtEnd = true, keep = 300, perPage = 100))
+    }
+
+    @Test
+    fun `only a refresh the viewer asked for rereads every list`() {
+        assertTrue(rereadsCustomLists(TrackingRefreshIntent.USER_INITIATED))
+        assertFalse(rereadsCustomLists(TrackingRefreshIntent.INVALIDATED))
+        assertFalse(rereadsCustomLists(TrackingRefreshIntent.AUTOMATIC))
+    }
+
+    @Test
+    fun `a mark or rating keeps the stamp shortcut and reads no list items`() = runTest {
+        val remote = Remote(stamps, listOf(WeTrakrCustomList(7, "Mine", updatedAt = "a")), mapOf(7L to listOf(dune, silo)))
+        val held = listOf(WeTrakrCustomList(7, "Mine", updatedAt = "a", items = listOf(dune)))
+
+        val recheck = rereadsCustomLists(TrackingRefreshIntent.INVALIDATED)
+        val next = WeTrakrSyncEngine(remote) { now }.synchronize(synced(now - 1_000, held), recheckLists = recheck)
+
+        assertEquals(listOf(dune), next.customLists.single().items)
+        assertTrue(remote.calls.none { it.startsWith("items:") })
     }
 
     @Test

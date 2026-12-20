@@ -356,6 +356,21 @@ class LibrarySyncReducerTest {
         assertEquals(listOf("old-server"), result.items.map { it.id })
     }
 
+    @Test
+    fun oldRowsWithoutAStatusDoNotAskForTheSnapshotAgain() {
+        val state = LibrarySyncState(deltaInitialized = true, snapshotVersion = 0)
+        val remote = listOf(
+            libraryItem("saved-before-statuses"),
+            libraryItem("new", status = TrackingListStatus.WATCHING, statusUpdatedAt = 10L)
+        )
+
+        val result = LibrarySyncReducer.applySnapshot(state, remote, cursorEventId = 2L).state
+
+        assertEquals(LIBRARY_SNAPSHOT_VERSION, result.snapshotVersion)
+        assertFalse(result.needsSnapshot)
+        assertEquals(setOf("saved-before-statuses", "new"), result.items.mapTo(mutableSetOf()) { it.id })
+    }
+
     private fun libraryItem(
         id: String,
         addedAt: Long = 1L,

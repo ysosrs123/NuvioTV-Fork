@@ -173,7 +173,8 @@ class WeTrakrSyncRepository(
                 var base = mutex.withLock { loadCurrent() } ?: return@runIfNeeded
                 mutableState.value = mutableState.value.copy(isLoading = true, error = null, attemptedAtEpochMs = attemptedAt)
                 for (attempt in 1..SYNC_ATTEMPTS) {
-                    val synced = WeTrakrSyncEngine(remote(scope), now).synchronize(base)
+                    val synced = WeTrakrSyncEngine(remote(scope), now)
+                        .synchronize(base, recheckLists = rereadsCustomLists(intent))
                     val committed = mutex.withLock {
                         checkScope(scope)
                         val current = mutableState.value.snapshot
