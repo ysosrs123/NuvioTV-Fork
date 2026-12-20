@@ -98,15 +98,18 @@ internal class SubtitlePresentation {
     private var dimmedBitmap: Bitmap? = null
 
     @Synchronized
-    fun apply(input: Cue, style: SubtitleStyleSettings, dim: Boolean, preserveAss: Boolean, edgeSpan: SubtitleEdgeSpan? = null): Cue {
+    fun apply(
+        input: Cue, style: SubtitleStyleSettings, dim: Boolean, preserveAss: Boolean, edgeSpan: SubtitleEdgeSpan? = null,
+        lineHeightSpan: SubtitleLineHeightSpan? = null
+    ): Cue {
         val cue = originalOf(input) ?: input
         var builder: Cue.Builder? = null
         val text = cue.text
-        if (text != null && (text is Spanned || (edgeSpan != null && text.isNotEmpty()))) {
+        if (text != null && (text is Spanned || ((edgeSpan != null || lineHeightSpan != null) && text.isNotEmpty()))) {
             val result = SpannableString(text)
             var changed = false
             for (span in result.getSpans(0, result.length, Any::class.java)) {
-                if (span is SubtitleEdgeSpan) {
+                if (span is SubtitleEdgeSpan || span is SubtitleLineHeightSpan) {
                     result.removeSpan(span)
                     changed = true
                 } else if (!preserveAss && isAuthoredFontSpan(span)) {
@@ -133,6 +136,10 @@ internal class SubtitlePresentation {
             }
             if (edgeSpan != null) {
                 result.setSpan(edgeSpan, 0, result.length, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
+                changed = true
+            }
+            if (lineHeightSpan != null) {
+                result.setSpan(lineHeightSpan, 0, result.length, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
                 changed = true
             }
             if (changed) builder = cue.buildUpon().setText(result)
@@ -196,7 +203,8 @@ internal fun PlayerRuntimeController.presentSubtitleCue(cue: Cue): Cue {
         url.contains(".ass", true) || url.contains(".ssa", true)
     return subtitlePresentation.apply(
         cue, state.subtitleStyle, state.isEditingHdrSubtitleStyle, ass || (codec.isBlank() && url.isBlank()),
-        if (ass) null else subtitleEdgeSpan(state.subtitleStyle)
+        if (ass) null else subtitleEdgeSpan(state.subtitleStyle),
+        if (ass) null else subtitleLineHeightSpan(context, state.subtitleStyle)
     )
 }
 

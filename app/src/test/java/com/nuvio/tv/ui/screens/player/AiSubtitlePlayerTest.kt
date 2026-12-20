@@ -230,4 +230,64 @@ class AiSubtitlePlayerTest {
         assertTrue(offer.languageExists)
         assertFalse(resumesTranslation(offer, choseOverExisting = false))
     }
+
+    @Test
+    fun `English sources come selected first, then stream subtitles, then the add-on order`() {
+        val other = sub("eng", "https://subs.example/other.srt", addon = "Other")
+        val open = sub("eng", "https://subs.example/open.srt")
+        val styled = sub("eng", "https://subs.example/styled.ass")
+        val stream = sub("eng", "https://subs.example/stream.srt", addon = "Stream").copy(isStreamProvided = true)
+        val ordered = englishSourcesInOrder(listOf(other, styled, open, stream, sub("ro")), null, listOf("OpenSubtitles", "Other"))
+        assertEquals(listOf(stream, open, other), ordered)
+        assertEquals(listOf(other, stream, open), englishSourcesInOrder(listOf(other, open, stream), other, listOf("OpenSubtitles", "Other")))
+        assertEquals(stream, englishSourceFor(listOf(other, open, stream), sub("ro"), emptyList()))
+    }
+
+    @Test
+    fun `entries in the viewer's language are listed, but only an embedded track counts without loading`() {
+        val pack = sub("ro", "https://subs.example/pack1.srt", addon = "SubPool")
+        val pack2 = sub("ro", "https://subs.example/pack2.srt", addon = "SubPool")
+        assertEquals(listOf(pack, pack2), preferredLanguageEntries("ro", listOf(sub("eng"), pack, pack2), null, emptyList()))
+        assertEquals(listOf(pack2, pack), preferredLanguageEntries("ro", listOf(pack, pack2), pack2, emptyList()))
+        assertTrue(preferredLanguageEntries("ro", listOf(sub("eng")), null, emptyList()).isEmpty())
+        assertTrue(embeddedLanguagePresent("ro", listOf(TrackInfo(0, "Romanian", "ro"))))
+        assertFalse(embeddedLanguagePresent("ro", listOf(TrackInfo(0, "English", "eng"))))
+    }
+
+    @Test
+    fun `a notice from the add-on is not a subtitle`() {
+        val notice = "Acest pachet de sezon nu contine un fisier pentru acest episod."
+        assertFalse(isRealSubtitle(emptyList()))
+        assertFalse(isRealSubtitle(listOf(timed(0, notice))))
+        assertFalse(isRealSubtitle((0L until 20L).map { timed(it * 60_000L, notice) }))
+        assertTrue(isRealSubtitle((0L until 5L).map { timed(it * 2_000L, "Line $it") }))
+    }
+
+    @Test
+    fun `the first subtitle that loads wins, and only a few are tried`() = kotlinx.coroutines.runBlocking {
+        val candidates = (1..5).map { sub("eng", "https://subs.example/$it.srt") }
+        val tried = mutableListOf<String>()
+        val second = firstUsableSubtitle(candidates) { tried += it.url; it.url.endsWith("2.srt") }
+        assertEquals(candidates[1], second)
+        assertEquals(2, tried.size)
+        tried.clear()
+        assertNull(firstUsableSubtitle(candidates) { tried += it.url; it.url.endsWith("5.srt") })
+        assertEquals(3, tried.size)
+        assertNull(firstUsableSubtitle(emptyList()) { true })
+    }
+
+    @Test
+    fun `a season pack without this episode does not block the translation`() = kotlinx.coroutines.runBlocking {
+        val packs = listOf(sub("ro", "https://subs.example/pack1.zip", addon = "SubPool"), sub("ro", "https://subs.example/pack2.zip", addon = "SubPool"))
+        val english = sub("eng", "https://subs.example/e10.srt", addon = "SubPool")
+        val list = packs + english
+        val offer = aiTranslateOffer("ro", list, emptyList(), packs[0])!!
+        assertTrue(offer.languageExists)
+        assertEquals(english, offer.source)
+        assertFalse(resumesTranslation(offer, choseOverExisting = false))
+        assertFalse(embeddedLanguagePresent("ro", emptyList()))
+        val loads: suspend (Subtitle) -> Boolean = { it.lang == "eng" }
+        assertNull(firstUsableSubtitle(preferredLanguageEntries("ro", list, packs[0], emptyList()), loads))
+        assertEquals(english, firstUsableSubtitle(englishSourcesInOrder(list, packs[0], emptyList()), loads))
+    }
 }

@@ -12,6 +12,7 @@ import androidx.media3.extractor.mp4.TrackSampleTable
 import com.nuvio.tv.core.network.NoDelaySocketFactory
 import com.nuvio.tv.core.network.ServerTrust
 import com.nuvio.tv.core.network.withServerTrust
+import com.nuvio.tv.core.network.withStreamProxy
 import com.nuvio.tv.ui.screens.player.PlaybackRefusalLog
 import com.nuvio.tv.ui.screens.player.SubtitleSyncCue
 import kotlinx.coroutines.CancellationException
@@ -130,6 +131,7 @@ internal object EmbeddedSubtitleTimelineLoader {
         .dns(IPv4FirstDns())
         .socketFactory(NoDelaySocketFactory)
         .withServerTrust()
+        .withStreamProxy()
         .addNetworkInterceptor(PlaybackRefusalLog())
         .connectTimeout(5, TimeUnit.SECONDS)
         .readTimeout(8, TimeUnit.SECONDS)

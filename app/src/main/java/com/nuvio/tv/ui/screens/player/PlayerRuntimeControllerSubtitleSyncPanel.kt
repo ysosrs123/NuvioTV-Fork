@@ -1,8 +1,6 @@
 package com.nuvio.tv.ui.screens.player
 
-import android.widget.Toast
 import androidx.media3.common.MimeTypes
-import com.nuvio.tv.R
 import com.nuvio.tv.domain.model.Subtitle
 import com.nuvio.tv.ui.screens.player.audiosync.AudioSamplingMode
 import com.nuvio.tv.ui.screens.player.audiosync.AudioSyncSettings
@@ -23,11 +21,6 @@ data class SubtitleSyncPanelState(
     val audioSyncAvailable: Boolean,
     val override: AutoSyncOverride?,
 )
-
-internal sealed interface SubtitleBeforeToggleOff {
-    data class Internal(val index: Int) : SubtitleBeforeToggleOff
-    data class Addon(val subtitle: Subtitle) : SubtitleBeforeToggleOff
-}
 
 internal fun subtitleSyncActions(
     panel: SubtitleSyncPanelState,
@@ -118,90 +111,4 @@ private suspend fun PlayerRuntimeController.restoreLibassOriginalSubtitle(subtit
         originalText = SubtitleMojibakeSanitizer.sanitize(body).toString(),
     )
     activeLibassAutoSyncTrackId = null
-}
-
-internal fun PlayerRuntimeController.selectInternalSubtitleByUser(index: Int) {
-    autoSubtitleSelected = true
-    pendingAddonSubtitleLanguage = null
-    pendingAddonSubtitleTrackId = null
-    pendingAudioSelectionAfterSubtitleRefresh = null
-    resetSubtitleAutoSyncState()
-    invalidateAutomaticSubtitleSyncUserIntent() // AutoSync hook
-    if (_uiState.value.serverSubtitleTracks.isNotEmpty()) {
-        selectServerSubtitle(index)
-    } else {
-        rememberInternalSubtitleSelection(index)
-        selectSubtitleTrack(index)
-    }
-    _uiState.update { it.copy(selectedAddonSubtitle = null) }
-}
-
-internal fun PlayerRuntimeController.disableSubtitlesByUser() {
-    autoSubtitleSelected = true
-    pendingAddonSubtitleLanguage = null
-    pendingAddonSubtitleTrackId = null
-    pendingAudioSelectionAfterSubtitleRefresh = null
-    resetSubtitleAutoSyncState()
-    invalidateAutomaticSubtitleSyncUserIntent() // AutoSync hook
-    rememberSubtitleDisabled()
-    disableSubtitles()
-    if (hasBurnedInServerSubtitle) clearServerSubtitle()
-    _uiState.update { it.copy(selectedAddonSubtitle = null, selectedSubtitleTrackIndex = -1) }
-}
-
-internal fun PlayerRuntimeController.selectAddonSubtitleByUser(subtitle: Subtitle) {
-    invalidateAutomaticSubtitleSyncUserIntent() // AutoSync hook
-    autoSubtitleSelected = true
-    rememberAddonSubtitleSelection(subtitle)
-    selectAddonSubtitle(subtitle)
-    if (hasBurnedInServerSubtitle) clearServerSubtitle()
-    runSelectedAutomaticSubtitleSync(subtitle) // AutoSync hook
-}
-
-internal fun PlayerRuntimeController.toggleSubtitlesFromControls() {
-    val state = _uiState.value
-    val selectedAddon = state.selectedAddonSubtitle
-    val selectedInternalIndex = if (state.serverSubtitleTracks.isNotEmpty()) {
-        state.serverSubtitleTracks.firstOrNull { it.isSelected }?.index ?: -1
-    } else {
-        state.selectedSubtitleTrackIndex
-    }
-    if (selectedAddon != null || selectedInternalIndex >= 0) {
-        subtitleBeforeToggleOff = selectedAddon?.let { SubtitleBeforeToggleOff.Addon(it) }
-            ?: SubtitleBeforeToggleOff.Internal(selectedInternalIndex)
-        disableSubtitlesByUser()
-        showSubtitleToggleToast(R.string.player_subtitles_turned_off)
-        return
-    }
-    val internalTracks = state.serverSubtitleTracks.ifEmpty { state.subtitleTracks }
-    val restored = when (val previous = subtitleBeforeToggleOff) {
-        is SubtitleBeforeToggleOff.Addon -> state.addonSubtitles
-            .firstOrNull { it.url == previous.subtitle.url }
-            ?.also { selectAddonSubtitleByUser(it) } != null
-        is SubtitleBeforeToggleOff.Internal -> internalTracks
-            .any { it.index == previous.index }
-            .also { found -> if (found) selectInternalSubtitleByUser(previous.index) }
-        null -> false
-    }
-    subtitleBeforeToggleOff = null
-    if (restored) {
-        showSubtitleToggleToast(R.string.player_subtitles_turned_on)
-    } else {
-        _uiState.update {
-            it.copy(
-                subtitleSyncPanel = null,
-                showSubtitleOverlay = true,
-                showAudioOverlay = false,
-                showSubtitleStylePanel = false,
-                showMoreDialog = false,
-                showSubtitleTimingDialog = false,
-                showSubtitleDelayOverlay = false,
-                showControls = true
-            )
-        }
-    }
-}
-
-private fun PlayerRuntimeController.showSubtitleToggleToast(messageRes: Int) {
-    Toast.makeText(context, context.getString(messageRes), Toast.LENGTH_SHORT).show()
 }

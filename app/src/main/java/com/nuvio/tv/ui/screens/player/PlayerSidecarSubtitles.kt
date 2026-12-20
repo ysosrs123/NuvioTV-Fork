@@ -197,6 +197,7 @@ internal fun PlayerRuntimeController.startSidecarAddonSubtitle(
                 activeSidecarGeneration == generation
         try {
             val rawBody = rawBodyLoader?.invoke()
+                ?: takeCheckedSubtitleBody(subtitle.url)
                 ?: downloadSubtitleBody(subtitle.url, subtitle.lang, subtitle.headers)
             if (!isCurrent()) return@launch
 
@@ -399,8 +400,9 @@ internal fun PlayerRuntimeController.renderSidecarCuesAtCurrentPosition() {
             activeSidecarGeneration == currentGeneration &&
             view.getTag(R.id.player_view_sidecar_generation_tag) == currentKey
         ) {
-            showSidecarCues(view, merged.map { presentSubtitleCue(it) })
-            showSecondSubtitle(secondMerged, merged.mapNotNull { it.text })
+            val shown = merged.map { presentSubtitleCue(it) }
+            showSidecarCues(view, shown)
+            showSecondSubtitle(secondMerged, shown.mapNotNull { it.text })
         }
     }
 }

@@ -28,6 +28,7 @@ internal fun SubtitleView.showSubtitlePreview(style: SubtitleStyleSettings, text
     setBottomPaddingFraction(PREVIEW_BOTTOM_FRACTION)
     val spanned = SpannableString(text)
     subtitleEdgeSpan(style)?.let { spanned.setSpan(it, 0, spanned.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
+    subtitleLineHeightSpan(context, style)?.let { spanned.setSpan(it, 0, spanned.length, Spanned.SPAN_INCLUSIVE_INCLUSIVE) }
     setCues(listOf(Cue.Builder().setText(spanned).build()))
 }
 
