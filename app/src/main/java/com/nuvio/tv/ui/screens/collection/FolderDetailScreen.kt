@@ -111,6 +111,18 @@ fun FolderDetailScreen(
     onNavigateToDetail: (String, String, String) -> Unit,
     onBack: () -> Unit
 ) {
+    // A trailer playing on this page keeps playing on the title's page, as from Home.
+    val trailerPool = com.nuvio.tv.core.player.LocalTrailerPlayerPool.current
+    val openDetail: (String, String, String) -> Unit = remember(onNavigateToDetail, viewModel, trailerPool) {
+        { itemId, itemType, addonBaseUrl ->
+            trailerPool?.offerCarry(
+                itemId = itemId,
+                videoUrl = viewModel.trailerPreviewUrls.value[itemId],
+                audioUrl = viewModel.trailerPreviewAudioUrls.value[itemId]
+            )
+            onNavigateToDetail(itemId, itemType, addonBaseUrl)
+        }
+    }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val rowsFocusState by viewModel.rowsFocusState.collectAsStateWithLifecycle()
     val followLayoutFocusState by viewModel.followLayoutFocusState.collectAsStateWithLifecycle()
@@ -152,7 +164,7 @@ fun FolderDetailScreen(
             enrichingItemId = enrichingItemId,
             enrichedPreviews = enrichedPreviews,
             failedEnrichmentIds = failedEnrichmentIds,
-            onNavigateToDetail = onNavigateToDetail,
+            onNavigateToDetail = openDetail,
             onLoadMoreCatalog = viewModel::loadMoreForCatalog,
             onSelectTab = viewModel::selectTab,
             onLoadMoreForSelectedTab = { viewModel.loadMoreItems(viewModel.uiState.value.selectedTabIndex) },
@@ -240,9 +252,7 @@ fun FolderDetailScreen(
     com.nuvio.tv.ui.components.posteroptions.PosterOptionsHost(
         state = posterOptionsState,
         controller = viewModel.posterOptions,
-        onNavigateToDetail = { id, type, addonBaseUrl ->
-            onNavigateToDetail(id, type, addonBaseUrl)
-        }
+        onNavigateToDetail = openDetail
     )
 }
 

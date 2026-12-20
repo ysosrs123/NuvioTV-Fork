@@ -15,6 +15,7 @@ import com.nuvio.tv.domain.model.PosterShape
 import com.nuvio.tv.domain.repository.LibraryRepository
 import com.nuvio.tv.domain.repository.MetaRepository
 import com.nuvio.tv.profileManagerMock
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
@@ -107,7 +108,8 @@ class PosterOptionsControllerSeriesRollbackTest {
             every { membershipListTabs } returns flowOf(emptyList())
             every { isInLibrary(any(), any()) } returns flowOf(false)
         }
-        val controller = PosterOptionsController(mockk(relaxed = true), libraryRepository, mockk(relaxed = true), metaRepository, holder, mockk(relaxed = true))
+        val titleIdentity = mockk<PosterTitleIdentity> { coEvery { resolve(any(), any()) } answers { firstArg() } }
+        val controller = PosterOptionsController(mockk(relaxed = true), libraryRepository, mockk(relaxed = true), metaRepository, holder, titleIdentity)
         val screenScope = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))
         controller.bind(screenScope)
         controller.show(MetaPreview("tt_x", ContentType.SERIES, "series", "Show", null, PosterShape.POSTER, null, null, null, null, null, emptyList()), null)

@@ -309,7 +309,7 @@ private fun FolderCard(
             modifier = Modifier
                 .fillMaxSize()
                 .clip(shape)
-                .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalCutRing(shape, { isFocused }, cutRing) })
+                .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalCardRing(shape, { isFocused }, cutRing) })
                 .nuvioCardDepth(
                     shape = shape,
                     surface = CardDepthSurface.POSTERS,

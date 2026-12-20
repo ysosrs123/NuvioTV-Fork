@@ -22,6 +22,8 @@ import com.nuvio.tv.core.calendar.calendarContinueWatchingKeys
 import com.nuvio.tv.core.calendar.calendarContinueWatchingTitles
 import com.nuvio.tv.core.calendar.calendarTitleInContinueWatching
 import com.nuvio.tv.core.calendar.calendarEntryInKeys
+import com.nuvio.tv.core.calendar.calendarEntryRemoved
+import com.nuvio.tv.core.calendar.calendarComingUpRemovalKey
 import com.nuvio.tv.core.calendar.calendarKeyMatches
 import com.nuvio.tv.core.calendar.calendarTitleKey
 import com.nuvio.tv.core.calendar.calendarAddonRelease
@@ -320,8 +322,10 @@ class CalendarComingUpSource @Inject constructor(
                 val minutes = active.distinctUntilChanged().flatMapLatest { if (it) minutes() else emptyFlow() }
                 val upcomingCards = upcoming.distinctUntilChanged { old, new -> upcomingCardSources(old) == upcomingCardSources(new) }
                 val withUpcoming = combine(shownKeys, upcomingCards) { shown, items -> shown to items }
-                val hiddenHere = settingsStore.settings.map { it?.comingUpHiddenKeys.orEmpty() }.distinctUntilChanged()
-                combine(calendar.state, zoneProvider.zones, withUpcoming, minutes, hiddenHere) { state, zone, (cw, upcomingItems), now, comingUpHidden ->
+                val hiddenHere = settingsStore.settings
+                    .map { it?.comingUpHiddenKeys.orEmpty() to it?.comingUpRemoved.orEmpty() }
+                    .distinctUntilChanged()
+                combine(calendar.state, zoneProvider.zones, withUpcoming, minutes, hiddenHere) { state, zone, (cw, upcomingItems), now, (comingUpHidden, removed) ->
                     val (shown, watchable) = cw
                     val ready = state.loaded && state.watched != null
                     if (!ready && upcomingItems.isEmpty()) return@combine emptyList()
@@ -335,7 +339,7 @@ class CalendarComingUpSource @Inject constructor(
                     val formats = CalendarFormats.forDevice(localContext, locale)
                     val text = CalendarComingUpText.from(localContext)
                     buildCalendarComingUp(titles, state.watched, now, zone, { title, entry ->
-                        calendarEntryInKeys(shown, title, entry)
+                        calendarEntryInKeys(shown, title, entry) || calendarEntryRemoved(removed, title, entry)
                     }, CALENDAR_COMING_UP_MAX + upcomingItems.size)
                         .mapNotNull { calendarComingUpCard(it, text, formats, ::cachedArt, upcomingOnly = it.title.key !in calendarKeys) }
                         .distinctBy { Triple(it.info.contentId, it.info.season, it.info.episode) }
@@ -351,6 +355,15 @@ class CalendarComingUpSource @Inject constructor(
         val info = (card as? ContinueWatchingItem.NextUp)?.info ?: return
         val key = info.comingUpKey ?: return
         settingsStore.setHiddenFromComingUp(key, hidden = true, name = info.name)
+    }
+
+    suspend fun remove(card: ContinueWatchingItem) {
+        val info = (card as? ContinueWatchingItem.NextUp)?.info ?: return
+        val key = info.comingUpKey ?: return
+        settingsStore.removeFromComingUp(
+            calendarComingUpRemovalKey(key, info.season, info.episode),
+            LocalDate.now(clock)
+        )
     }
 
     /** Something was watched: a "New" card for it should go. */
@@ -411,6 +424,19 @@ internal fun HomeViewModel.observeComingUpRow() {
                 _uiState.update { state -> if (state.comingUpItems == items) state else state.copy(comingUpItems = items) }
             }
     }
+}
+
+/** Takes one card off the row; the show's later episodes still come. */
+internal fun HomeViewModel.removeFromComingUp(card: ContinueWatchingItem) {
+    val source = calendarComingUp ?: return
+    val info = (card as? ContinueWatchingItem.NextUp)?.info ?: return
+    _uiState.update { state ->
+        state.copy(comingUpItems = state.comingUpItems.filterNot {
+            val other = (it as? ContinueWatchingItem.NextUp)?.info
+            other?.comingUpKey == info.comingUpKey && other?.season == info.season && other?.episode == info.episode
+        })
+    }
+    viewModelScope.launch { source.remove(card) }
 }
 
 internal fun HomeViewModel.hideFromComingUp(card: ContinueWatchingItem) {

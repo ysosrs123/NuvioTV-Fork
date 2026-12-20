@@ -5,7 +5,6 @@ import com.nuvio.tv.domain.model.catalogRowLegacyKey
 import com.nuvio.tv.domain.model.Addon
 import com.nuvio.tv.domain.model.CatalogDescriptor
 import com.nuvio.tv.domain.model.CatalogRow
-import com.nuvio.tv.domain.model.HomeLayout
 import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.domain.model.stableKey
 import kotlinx.coroutines.Dispatchers
@@ -465,30 +464,6 @@ internal fun collectHomeCatalogsToLoad(
     }
 
     return catalogsToLoad to heroOnlyCatalogs
-}
-
-internal fun splitEagerHomeCatalogs(
-    catalogsToLoad: List<Pair<Addon, CatalogDescriptor>>,
-    heroCatalogKeys: Set<String>,
-    homeLayout: HomeLayout,
-    eagerCount: Int = HOME_EAGER_CATALOG_COUNT,
-    gridEagerLimit: Int? = null
-): Pair<List<Pair<Addon, CatalogDescriptor>>, List<Pair<Addon, CatalogDescriptor>>> {
-    return if (homeLayout == HomeLayout.GRID) {
-        if (gridEagerLimit != null) {
-            catalogsToLoad.take(gridEagerLimit) to catalogsToLoad.drop(gridEagerLimit)
-        } else {
-            catalogsToLoad to emptyList()
-        }
-    } else {
-        catalogsToLoad.withIndex()
-            .partition { (index, entry) ->
-                val (addon, catalog) = entry
-                index < eagerCount ||
-                    catalogRowLegacyKey(addonId = addon.id, type = catalog.apiType, catalogId = catalog.id) in heroCatalogKeys
-            }
-            .let { (eager, lazy) -> eager.map { it.value } to lazy.map { it.value } }
-    }
 }
 
 internal fun CatalogDescriptor.shouldShowOnHome(): Boolean {

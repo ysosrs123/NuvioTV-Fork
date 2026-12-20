@@ -77,4 +77,15 @@ class CalendarSettingsTest {
         assertEquals(4, calendarRefreshConcurrency(false, VisualQualityMode.AUTOMATIC, "ENHANCED"))
         assertEquals(4, calendarRefreshConcurrency(false, VisualQualityMode.ENHANCED, null))
     }
+
+    @Test fun removedComingUpCardsAreKeptWithTheirDayAndClearAfterSixtyDays() {
+        val day = java.time.LocalDate.parse("2026-12-19")
+        val one = emptySet<String>().withComingUpRemoved("series:imdb:tt1|4|28", day)
+        assertEquals(setOf("series:imdb:tt1|4|28"), decodeComingUpRemoved(one))
+        val again = one.withComingUpRemoved("series:imdb:tt1|4|28", day.plusDays(1))
+        assertEquals(1, again.size)
+        val later = again.withComingUpRemoved("movie:imdb:tt2|0|0", day.plusDays(COMING_UP_REMOVED_KEEP_DAYS + 2))
+        assertEquals(setOf("movie:imdb:tt2|0|0"), decodeComingUpRemoved(later))
+        assertEquals(emptySet<String>(), decodeComingUpRemoved(null))
+    }
 }

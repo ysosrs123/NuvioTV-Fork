@@ -64,7 +64,7 @@ internal fun ModernSeeAllCard(
         focusedBorder = focusedBorder,
         modifier = Modifier
             .zIndex(if (focused) 1f else 0f)
-            .then(if (cutRing) with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalCutRing(shape, { focused }, true) } else Modifier)
+            .then(if (cutRing) with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalCardRing(shape, { focused }, true) } else Modifier)
             .width(width)
             .height(height)
             .arcTileEdge(shape, on = !focused)

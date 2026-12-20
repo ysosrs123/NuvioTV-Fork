@@ -2,6 +2,7 @@ package com.nuvio.tv.ui.components.posteroptions
 
 import android.content.Context
 import android.util.Log
+import android.widget.Toast
 import com.nuvio.tv.core.network.NetworkResult
 import com.nuvio.tv.core.tmdb.TmdbService
 import com.nuvio.tv.core.tracking.TrackingMembershipApplyResult
@@ -49,11 +50,14 @@ class PosterTitleIdentityTest {
         every { Log.d(any<String>(), any<String>()) } returns 0
         every { Log.w(any<String>(), any<String>()) } returns 0
         every { Log.e(any<String>(), any<String>()) } returns 0
+        mockkStatic(Toast::class)
+        every { Toast.makeText(any<Context>(), any<CharSequence>(), any()) } returns mockk(relaxed = true)
     }
 
     @After
     fun tearDown() {
         unmockkStatic(Log::class)
+        unmockkStatic(Toast::class)
     }
 
     @Test

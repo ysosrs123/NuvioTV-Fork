@@ -127,6 +127,21 @@ class CalendarHomeTest {
         assertEquals(CalendarComingUpWhen.TOMORROW, kinds["e"])
     }
 
+    @Test fun aRemovedEpisodeLeavesTheRowAndTheShowsNextOneStays() {
+        val title = show("tt9", at("2026-10-04T20:00", episode = 3), at("2026-10-13T20:00", episode = 4), name = "s")
+        val first = buildCalendarComingUp(listOf(title), null, now, sydney).single()
+        assertEquals(3, first.entry.episode)
+        val removed = setOf(calendarComingUpRemovalKey(title.key, 1, 3))
+        val after = buildCalendarComingUp(listOf(title), null, now, sydney, { t, e -> calendarEntryRemoved(removed, t, e) }).single()
+        assertEquals(4, after.entry.episode)
+        assertFalse(calendarEntryRemoved(emptySet(), title, title.entries.first()))
+    }
+
+    @Test fun aRemovedFilmCardUsesSeasonAndEpisodeZero() {
+        val movie = film("tt8", CalendarEntry(kind = CalendarEntryKind.MOVIE_DIGITAL, airDate = "2026-10-09"))
+        assertTrue(calendarEntryRemoved(setOf("movie:imdb:tt8|0|0"), movie, movie.entries.single()))
+    }
+
     @Test fun newIsTheLastSevenDaysAndNotWatched() {
         val old = show("tt1", at("2026-09-28T20:00"))
         val watchedShow = show("tt2", at("2026-10-05T20:00"))
@@ -175,6 +190,33 @@ class CalendarHomeTest {
         assertTrue(watched.isWatched(title, title.entries.first { it.episode == 7 }))
         assertTrue(watched.isWatched(title, title.entries.first { it.episode == 6 }))
         assertFalse(watched.isWatched(title, title.entries.first { it.episode == 5 }))
+    }
+
+    @Test fun aCombinedListingMatchesTheFirstOfATwoPartEpisode() {
+        val finale = show(
+            "tt49022",
+            CalendarEntry(season = 4, episode = 28, title = "Beavis and Butt-Head in Cornholiozilla: Doombringer of Earth", airDate = "2026-12-16"),
+            name = "Beavis"
+        )
+        val nuvio = listOf(
+            CalendarKnownEpisode(4, 23, "Cornholiozilla: Doombringer of Earth (1)", LocalDate.parse("2026-12-16")),
+            CalendarKnownEpisode(4, 24, "Cornholiozilla: Doombringer of Earth (2)", LocalDate.parse("2026-12-16"))
+        )
+        val watched = CalendarWatchedIndex.Builder().add("tt49022", 4, 23).add("tt49022", 4, 24)
+            .episodes(CalendarIds(imdb = "tt49022"), nuvio).build()
+        assertTrue(watched.isWatched(finale, finale.entries.single()))
+        val unwatched = CalendarWatchedIndex.Builder().episodes(CalendarIds(imdb = "tt49022"), nuvio).build()
+        assertFalse(unwatched.isWatched(finale, finale.entries.single()))
+    }
+
+    @Test fun partMarksAreLeftOutOfTheNameKeyOnlyAtTheEnd() {
+        assertEquals("doomsday", episodePartlessNameKey("Doomsday (1)"))
+        assertEquals("doomsday", episodePartlessNameKey("Doomsday, Part 2"))
+        assertEquals("doomsday", episodePartlessNameKey("Doomsday - Pt. 3"))
+        assertEquals("doomsday", episodePartlessNameKey("Doomsday (Part 1)"))
+        assertEquals("episode12", episodePartlessNameKey("Episode 12"))
+        assertEquals("part1ofthestory", episodePartlessNameKey("Part 1 of the Story"))
+        assertEquals("counterpart2", episodePartlessNameKey("Counterpart 2"))
     }
 
     @Test fun nextUpNotOutYetMeansNothingOlderIsNew() {

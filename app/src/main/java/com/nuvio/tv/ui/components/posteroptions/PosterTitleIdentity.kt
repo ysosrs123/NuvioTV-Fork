@@ -3,6 +3,7 @@ package com.nuvio.tv.ui.components.posteroptions
 import com.nuvio.tv.core.network.NetworkResult
 import com.nuvio.tv.core.tmdb.TmdbService
 import com.nuvio.tv.core.tracking.TrackingMembershipApplyResult
+import com.nuvio.tv.core.tracking.TrackingProviderId
 import com.nuvio.tv.data.local.LayoutPreferenceDataStore
 import com.nuvio.tv.data.mediaserver.ServerItemRef
 import com.nuvio.tv.data.repository.parseContentIds
@@ -151,13 +152,14 @@ fun LibraryRepository.isInLibraryOrAlias(itemId: String, itemType: String, alias
  */
 suspend fun LibraryRepository.toggleDefaultMerging(
     input: LibraryEntryInput,
-    alias: TitleAlias?
+    alias: TitleAlias?,
+    confirmedRemovalProviders: Set<TrackingProviderId> = emptySet()
 ): TrackingMembershipApplyResult {
-    if (alias == null || alias.sameAs(input.itemId, input.itemType)) return toggleDefault(input)
-    if (sourceMode.first() != LibrarySourceMode.LOCAL) return toggleDefault(input)
-    if (!isInLibrary(alias.id, alias.type).first()) return toggleDefault(input)
+    if (alias == null || alias.sameAs(input.itemId, input.itemType)) return toggleDefault(input, confirmedRemovalProviders)
+    if (sourceMode.first() != LibrarySourceMode.LOCAL) return toggleDefault(input, confirmedRemovalProviders)
+    if (!isInLibrary(alias.id, alias.type).first()) return toggleDefault(input, confirmedRemovalProviders)
     val ownSaved = isInLibrary(input.itemId, input.itemType).first()
-    toggleDefault(input.copy(itemId = alias.id, itemType = alias.type))
-    if (ownSaved) toggleDefault(input)
+    toggleDefault(input.copy(itemId = alias.id, itemType = alias.type), confirmedRemovalProviders)
+    if (ownSaved) toggleDefault(input, confirmedRemovalProviders)
     return TrackingMembershipApplyResult(added = false)
 }

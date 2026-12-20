@@ -161,6 +161,20 @@ fun calendarContinueWatchingTitles(contentIds: List<String>): Set<String> =
 fun calendarTitleInContinueWatching(titles: Set<String>, title: CalendarTitleRecord): Boolean =
     titles.isNotEmpty() && (title.contentId in titles || title.ids.aliases().any { it in titles })
 
+/** One Coming up card the viewer removed: an episode of a show, or a film (season and episode 0). */
+fun calendarComingUpRemovalKey(titleKey: String, season: Int, episode: Int): String = "$titleKey|$season|$episode"
+
+/** Whether the viewer removed this release from Coming up; later episodes of the show stay. */
+fun calendarEntryRemoved(removed: Set<String>, title: CalendarTitleRecord, entry: CalendarEntry): Boolean {
+    if (removed.isEmpty()) return false
+    val episode = entry.kind == CalendarEntryKind.EPISODE
+    return calendarComingUpRemovalKey(
+        title.key,
+        if (episode) entry.season ?: 0 else 0,
+        if (episode) entry.episode ?: 0 else 0
+    ) in removed
+}
+
 fun calendarEntryInKeys(keys: Set<String>, title: CalendarTitleRecord, entry: CalendarEntry): Boolean {
     if (keys.isEmpty() || entry.kind != CalendarEntryKind.EPISODE) return false
     val season = entry.season ?: return false

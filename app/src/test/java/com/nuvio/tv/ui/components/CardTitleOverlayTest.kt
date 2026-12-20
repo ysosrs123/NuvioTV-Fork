@@ -11,15 +11,15 @@ class CardTitleOverlayTest {
     }
 
     @Test fun `logo over the trailer follows the switch`() {
-        assertTrue(cardTitleOverlayVisible(artworkCarriesTitle = false, trailerShowing = true, logoOverTrailer = true))
-        assertFalse(cardTitleOverlayVisible(artworkCarriesTitle = false, trailerShowing = true, logoOverTrailer = false))
+        for (artworkCarriesTitle in listOf(false, true)) {
+            assertTrue(cardTitleOverlayVisible(artworkCarriesTitle, trailerShowing = true, logoOverTrailer = true))
+            assertFalse(cardTitleOverlayVisible(artworkCarriesTitle, trailerShowing = true, logoOverTrailer = false))
+        }
     }
 
-    @Test fun `artwork with its own title never gets a second one`() {
-        for (trailerShowing in listOf(false, true)) {
-            for (logoOverTrailer in listOf(false, true)) {
-                assertFalse(cardTitleOverlayVisible(artworkCarriesTitle = true, trailerShowing, logoOverTrailer))
-            }
+    @Test fun `artwork with its own title gets no second one while it shows`() {
+        for (logoOverTrailer in listOf(false, true)) {
+            assertFalse(cardTitleOverlayVisible(artworkCarriesTitle = true, trailerShowing = false, logoOverTrailer))
         }
     }
 }

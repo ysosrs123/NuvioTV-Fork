@@ -119,10 +119,10 @@ class CalendarWatchedIndex(
     }
 
     private fun matchByDateAndName(aliases: Set<String>, name: String?, date: LocalDate): CalendarKnownEpisode? {
-        val wanted = name?.let(::episodeNameKey)?.takeIf { it.length >= MIN_NAME } ?: return null
+        val wanted = name?.let(::episodePartlessNameKey)?.takeIf { it.length >= MIN_NAME } ?: return null
         val list = aliases.firstNotNullOfOrNull { episodes[it] } ?: return null
         return list.firstOrNull { known ->
-            val have = known.name?.let(::episodeNameKey)?.takeIf { it.length >= MIN_NAME } ?: return@firstOrNull false
+            val have = known.name?.let(::episodePartlessNameKey)?.takeIf { it.length >= MIN_NAME } ?: return@firstOrNull false
             Math.abs(java.time.temporal.ChronoUnit.DAYS.between(known.date, date)) <= 1 &&
                 (have == wanted || wanted.endsWith(have) || have.endsWith(wanted))
         }
@@ -178,6 +178,11 @@ class CalendarWatchedIndex(
 
 /** Lower case letters and digits only, so "Beavis and Butt-Head in Pleasure Washer" ends with "pleasurewasher". */
 internal fun episodeNameKey(name: String): String = name.lowercase().filter { it.isLetterOrDigit() }
+
+private val EPISODE_PART_MARK = Regex("""\s*(\((part|pt\.?)?\s*\d+\)|[-:,]?\s*\b(part|pt\.?)\s*\d+)\s*$""", RegexOption.IGNORE_CASE)
+
+/** As [episodeNameKey], without a closing part mark, so "Doomsday (1)" and a combined "Doomsday" listing meet. */
+internal fun episodePartlessNameKey(name: String): String = episodeNameKey(name.replace(EPISODE_PART_MARK, ""))
 
 private fun CalendarEntry.airDateOrNull(): LocalDate? =
     airDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }

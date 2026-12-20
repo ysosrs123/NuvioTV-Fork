@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.data.local.ProfileDataStoreFactory
+import java.time.LocalDate
 import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -39,6 +40,8 @@ data class CalendarSettings(
     /** Shows left out of the Home Coming up row only; the Calendar still follows them. */
     val comingUpHiddenKeys: Set<String> = emptySet(),
     val comingUpHiddenNames: Map<String, String> = emptyMap(),
+    /** Single Coming up cards the viewer removed, by [calendarComingUpRemovalKey]. */
+    val comingUpRemoved: Set<String> = emptySet(),
     /** The view last picked in the Calendar header (Week, List or Month), by name; null until one was picked. */
     val viewMode: String? = null
 )
@@ -56,15 +59,34 @@ internal object CalendarSettingsKeys {
     val hiddenTitleNames = stringSetPreferencesKey("calendar_hidden_names")
     val comingUpHiddenKeys = stringSetPreferencesKey("calendar_coming_up_hidden")
     val comingUpHiddenNames = stringSetPreferencesKey("calendar_coming_up_hidden_names")
+    val comingUpRemoved = stringSetPreferencesKey("calendar_coming_up_removed")
     val viewMode = stringPreferencesKey("calendar_view_mode")
 
     val names: Set<String> = setOf(
         menuVisible, includePersonalLists, followOtherServices, windowDays, zoneOverride, cornerMessage, comingUpRow,
-        hiddenTitleKeys, bellOn, hiddenTitleNames, comingUpHiddenKeys, comingUpHiddenNames, viewMode
+        hiddenTitleKeys, bellOn, hiddenTitleNames, comingUpHiddenKeys, comingUpHiddenNames, comingUpRemoved, viewMode
     ).mapTo(linkedSetOf()) { it.name }
 }
 
 private const val NAME_SEPARATOR = '\u001F'
+
+/** A removed card is kept with the day it was removed, so the list clears itself once the release is long gone. */
+internal fun encodeComingUpRemoved(key: String, day: LocalDate): String = "${day.toEpochDay()}$NAME_SEPARATOR$key"
+
+internal fun decodeComingUpRemoved(entries: Set<String>?): Set<String> =
+    entries.orEmpty().mapNotNullTo(linkedSetOf()) { it.substringAfter(NAME_SEPARATOR, "").takeIf(String::isNotEmpty) }
+
+/** Adds [key] for [today] and drops entries removed more than [COMING_UP_REMOVED_KEEP_DAYS] days ago. */
+internal fun Set<String>.withComingUpRemoved(key: String, today: LocalDate): Set<String> {
+    val oldest = today.toEpochDay() - COMING_UP_REMOVED_KEEP_DAYS
+    val kept = filterTo(linkedSetOf()) { entry ->
+        val day = entry.substringBefore(NAME_SEPARATOR, "").toLongOrNull() ?: return@filterTo false
+        day >= oldest && entry.substringAfter(NAME_SEPARATOR, "") != key
+    }
+    return kept + encodeComingUpRemoved(key, today)
+}
+
+internal const val COMING_UP_REMOVED_KEEP_DAYS = 60L
 
 internal fun encodeCalendarHiddenNames(names: Map<String, String>): Set<String> =
     names.mapTo(linkedSetOf()) { (key, name) -> "$key$NAME_SEPARATOR$name" }
@@ -97,6 +119,7 @@ internal fun Preferences.toCalendarSettings() = CalendarSettings(
     comingUpHiddenKeys = this[CalendarSettingsKeys.comingUpHiddenKeys].orEmpty(),
     comingUpHiddenNames = decodeCalendarHiddenNames(this[CalendarSettingsKeys.comingUpHiddenNames])
         .filterKeys { it in this[CalendarSettingsKeys.comingUpHiddenKeys].orEmpty() },
+    comingUpRemoved = decodeComingUpRemoved(this[CalendarSettingsKeys.comingUpRemoved]),
     viewMode = this[CalendarSettingsKeys.viewMode]
 )
 
@@ -171,6 +194,10 @@ class CalendarSettingsDataStore @Inject constructor(
 
     suspend fun setHiddenFromComingUp(titleKey: String, hidden: Boolean, name: String? = null) = store().edit {
         it.toggleNamed(CalendarSettingsKeys.comingUpHiddenKeys, CalendarSettingsKeys.comingUpHiddenNames, titleKey, hidden, name)
+    }
+
+    suspend fun removeFromComingUp(removalKey: String, today: LocalDate) = store().edit {
+        it[CalendarSettingsKeys.comingUpRemoved] = it[CalendarSettingsKeys.comingUpRemoved].orEmpty().withComingUpRemoved(removalKey, today)
     }
 
     suspend fun unhideAllFromComingUp() = store().edit {

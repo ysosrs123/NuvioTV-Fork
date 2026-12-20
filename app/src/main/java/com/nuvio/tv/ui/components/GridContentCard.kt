@@ -209,7 +209,7 @@ fun GridContentCard(
                 modifier = Modifier
                     .fillMaxSize()
                     .clip(cardShape)
-                    .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalCutRing(cardShape, { isFocused }, cutRing) })
+                    .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalCardRing(cardShape, { isFocused }, cutRing) })
                     .nuvioCardDepth(
                         shape = cardShape,
                         surface = depthSurface,
