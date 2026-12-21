@@ -4,6 +4,24 @@
     <!-- Lets the in-app updater install its own updates without a confirmation screen on Android 12+. -->
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
+    <!-- Android 11+ package visibility: the app must see the stock launcher and
+         other apps' leanback/launcher activities for the TV launcher mode. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <package android:name="com.google.android.apps.tv.launcherx" />
+    </queries>
+
     <application>
         <service
             android:name=".updater.UpdateJobService"
@@ -21,5 +39,45 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+
+        <!-- TV launcher: invisible trampoline that handles the HOME intent.
+             Disabled by default; enabled by HomeMode.enable(). -->
+        <activity
+            android:name=".launcher.TvHome"
+            android:enabled="false"
+            android:exported="true"
+            android:theme="@android:style/Theme.NoDisplay"
+            android:noHistory="true"
+            android:excludeFromRecents="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- TV launcher: re-opens Nuvio after boot when "Open on startup" is on. -->
+        <receiver
+            android:name=".launcher.TvBoot"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- TV launcher: catches the HOME key so Nuvio can be the Home launcher.
+             Enabled by the user in Android accessibility settings. -->
+        <service
+            android:name=".launcher.TvKeys"
+            android:label="@string/tv_keys_label"
+            android:exported="true"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/tv_keys" />
+        </service>
     </application>
 </manifest>

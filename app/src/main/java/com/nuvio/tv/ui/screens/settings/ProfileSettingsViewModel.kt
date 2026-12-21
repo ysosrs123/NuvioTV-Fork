@@ -27,6 +27,8 @@ class ProfileSettingsViewModel @Inject constructor(
 
     val profiles: StateFlow<List<UserProfile>> = profileManager.profiles
 
+    val activeProfileId: StateFlow<Int> = profileManager.activeProfileId
+
     val isPrimaryProfileActive: StateFlow<Boolean> = profileManager.activeProfileId
         .map { it == 1 }
         .stateIn(viewModelScope, SharingStarted.Eagerly, true)

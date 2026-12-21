@@ -304,6 +304,7 @@ fun HomeScreen(
     LaunchedEffect(profileEntry?.pending) { viewModel.setTrailerIntroHold(profileEntry?.pending == true) }
     ReportDrawnWhen { !showStartupLoader && profileEntry?.pending != true }
     com.nuvio.tv.ui.screens.calendar.CalendarHomeSignal(contentShown = !showStartupLoader)
+    com.nuvio.tv.launcher.HomeOverrideRecovery()
 
     val startupLoadingState = LocalStartupLoadingState.current
     val showHomeLoader = shouldShowHomeStartupLoader(

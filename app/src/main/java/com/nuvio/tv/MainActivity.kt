@@ -446,6 +446,7 @@ open class MainActivity : ComponentActivity() {
     private var calendarMenuKeyDown = false
     @Volatile private var searchKeyOpensSearch = false
     private val searchKeyPresses = mutableIntStateOf(0)
+    private val homeRequests = mutableIntStateOf(0)
 
     @OptIn(ExperimentalTvMaterial3Api::class, ExperimentalFoundationApi::class)
     override fun attachBaseContext(newBase: Context) {
@@ -1288,6 +1289,10 @@ open class MainActivity : ComponentActivity() {
                     LaunchedEffect(searchPresses) {
                         if (searchPresses > 0) navigateToDrawerRoute(navController, currentRoute, Screen.Search.route)
                     }
+                    val homePresses = homeRequests.intValue
+                    LaunchedEffect(homePresses) {
+                        if (homePresses > 0) navigateToDrawerRoute(navController, currentRoute, Screen.Home.route)
+                    }
                     DisposableEffect(Unit) {
                         onDispose {
                             playbackUiActive = false
@@ -1654,7 +1659,10 @@ open class MainActivity : ComponentActivity() {
                         }
                     }
                     val handleExitApp: () -> Unit = {
-                        if (!confirmExitEnabled || backPressedOnce) {
+                        val launcherMode = getSharedPreferences("local_tv_controls_v2", MODE_PRIVATE).getBoolean("home", false)
+                        if (launcherMode) {
+                            homeRequests.intValue++
+                        } else if (!confirmExitEnabled || backPressedOnce) {
                             finishAffinity()
                             finishAndRemoveTask()
                             if (confirmExitEnabled) {
@@ -1928,6 +1936,7 @@ open class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        com.nuvio.tv.launcher.HomeMode.startup.onResume()
         com.nuvio.tv.core.player.MemoryPressure.inFront = true
         com.nuvio.tv.data.repository.ArcHeartbeat.noteFront(true)
         com.nuvio.tv.core.image.PosterUpdates.cameBack(System.currentTimeMillis(), android.os.SystemClock.elapsedRealtime())
@@ -2020,6 +2029,10 @@ open class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        if (intent.action == com.nuvio.tv.launcher.HomeMode.GO) {
+            homeRequests.intValue++
+            return
+        }
         captureDeepLinkIntent(intent)
         captureLaunchIntent(intent)
     }
