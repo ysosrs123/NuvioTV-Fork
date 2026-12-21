@@ -320,6 +320,10 @@ fun HomeScreen(
             startupLoadingState?.complete = true
         }
     }
+    // Ask to restore the Home override only once Home has loaded, not over the startup loader.
+    if (!showStartupLoader && !showHomeLoader) {
+        com.nuvio.tv.launcher.HomeOverrideRecovery()
+    }
 
     // Offer the accessibility repair prompt only once home has actually loaded and
     // the owner profile is active, not over the startup loader or for other profiles.

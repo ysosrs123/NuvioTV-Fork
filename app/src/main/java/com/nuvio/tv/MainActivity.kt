@@ -1291,12 +1291,16 @@ open class MainActivity : ComponentActivity() {
                     }
                     val homePresses = homeRequests.intValue
                     LaunchedEffect(homePresses) {
-                        if (homePresses == 0 || needsExperienceSelection) return@LaunchedEffect
+                        if (homePresses == 0) return@LaunchedEffect
                         val current = navController.currentDestination?.route
-                        // Pop the back stack down to Home first: restoreState in navigateToDrawerRoute
-                        // would otherwise bring Details/player back on top of Home.
-                        if (current == Screen.Home.route || !navController.popBackStack(Screen.Home.route, inclusive = false)) {
-                            navigateToDrawerRoute(navController, current, Screen.Home.route)
+                        // Leave sign-in, profile and first-run setup screens alone.
+                        if (!needsExperienceSelection && current !in SEARCH_KEY_IGNORED_ROUTES) {
+                            // Pop to Home rather than navigate: navigateToDrawerRoute saves the popped
+                            // screens against Home (the start destination) and restoreState can bring
+                            // Details or the player straight back.
+                            if (current == Screen.Home.route || !navController.popBackStack(Screen.Home.route, inclusive = false)) {
+                                navigateToDrawerRoute(navController, current, Screen.Home.route)
+                            }
                         }
                         homeRequests.intValue = 0
                     }
@@ -2035,8 +2039,7 @@ open class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        // Check the GO action before setIntent so the last real deep link or launch
-        // intent is kept as the activity intent.
+        // Handle Home before setIntent, so getIntent() keeps the last real deep link or launch intent.
         if (intent.action == com.nuvio.tv.launcher.HomeMode.GO) {
             homeRequests.intValue++
             return

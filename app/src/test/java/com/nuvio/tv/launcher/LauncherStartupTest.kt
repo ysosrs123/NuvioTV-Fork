@@ -79,10 +79,13 @@ class LauncherStartupTest {
         val installed = listOf(app("tv"))
         apps.refresh { installed }
         assertEquals(installed, apps.tiles.value)
-        val removal = launch { apps.refresh { emptyList() } }
-        advanceTimeBy(1_000)
+        // A scan that suddenly answers empty while the last result still looks fresh must not
+        // wipe the row.
+        apps.refresh { emptyList() }
         assertEquals(installed, apps.tiles.value)
-        removal.join()
+        // A forced scan that keeps answering empty must still clear the row, so removing the
+        // last app takes effect.
+        apps.refresh(force = true) { emptyList() }
         assertTrue(apps.tiles.value.isEmpty())
     }
 }

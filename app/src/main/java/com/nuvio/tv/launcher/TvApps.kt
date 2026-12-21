@@ -4,15 +4,19 @@
 package com.nuvio.tv.launcher
 
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.SharedPreferences
 import android.net.Uri
+import android.os.SystemClock
 import android.provider.Settings
+import android.util.LruCache
 import android.widget.Toast
 import com.nuvio.tv.ui.components.ArcNotice
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
@@ -24,9 +28,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -40,6 +46,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.State
@@ -49,6 +56,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -59,8 +68,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import coil3.compose.AsyncImage
 import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.screens.settings.SettingsDialogActionButton
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -69,6 +78,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -114,7 +124,9 @@ internal fun mergeLaunchTargets(tv: List<TvTile>, standard: List<TvTile>): List<
 internal fun Context.installed(): List<TvTile> {
     val pm = packageManager
     fun query(category: String): List<TvTile> {
-        val base = Intent(Intent.ACTION_MAIN).addCategory(category).addCategory(Intent.CATEGORY_LAUNCHER)
+        // One category per query: an activity matches only if it declares every category in
+        // the intent, so adding LAUNCHER here would drop apps that are Leanback-only.
+        val base = Intent(Intent.ACTION_MAIN).addCategory(category)
         return pm.queryIntentActivities(base, 0).asSequence()
             .map { it.activityInfo }
             .filterNotNull()
@@ -141,9 +153,16 @@ internal class InstalledApps {
     private val mutex = Mutex()
     private val _tiles = MutableStateFlow<List<TvTile>>(emptyList())
     val tiles = _tiles.asStateFlow()
+    @Volatile private var scannedAt = 0L
 
-    suspend fun refresh(block: suspend () -> List<TvTile>) {
+    /**
+     * Rescans unless the last scan is under [FRESH_MS] old. Home resumes after every app and
+     * the row recomposes whenever it scrolls back into view; an install or removal forces it.
+     */
+    suspend fun refresh(force: Boolean = false, block: suspend () -> List<TvTile>) {
         mutex.withLock {
+            if (!force && _tiles.value.isNotEmpty() &&
+                SystemClock.elapsedRealtime() - scannedAt < FRESH_MS) return
             // The PackageManager can answer empty right after boot or an update; retry a
             // couple of times and only accept an empty result once every attempt has
             // failed, so removing the last app still clears the row.
@@ -160,6 +179,7 @@ internal class InstalledApps {
                 }
                 if (found.isNotEmpty() || attempt == delays.lastIndex) {
                     _tiles.value = found
+                    scannedAt = SystemClock.elapsedRealtime()
                     return
                 }
             }
@@ -169,29 +189,35 @@ internal class InstalledApps {
     fun publish(tiles: List<TvTile>) {
         if (tiles.isNotEmpty()) _tiles.value = tiles
     }
+
+    private companion object {
+        const val FRESH_MS = 30_000L
+    }
 }
 
 internal val installedApps = InstalledApps()
 
 /**
- * Tiles for the row: refreshed on every resume, on package install/remove/change broadcasts
- * and after first composition. Kept in memory only — no disk cache needed.
+ * Tiles for the row: one scan when Home resumes (skipped while the list is fresh) and a forced
+ * scan on package install/remove/change broadcasts. Kept in memory only.
  */
 @Composable
 internal fun rememberInstalledTiles(enabled: Boolean): List<TvTile> {
     if (!enabled) return emptyList()
     val c = LocalContext.current
     val tiles by installedApps.tiles.collectAsState()
-    val changes = remember(c) { Channel<Unit>(Channel.CONFLATED) }
-    var resumes by remember { mutableIntStateOf(0) }
+    val scope = rememberCoroutineScope()
+    // Runs on the first composition too, when Home is already resumed.
     LifecycleResumeEffect(c) {
-        resumes++
-        onPauseOrDispose { }
+        val job = scope.launch(Dispatchers.IO) { runCatching { installedApps.refresh { c.installed() } } }
+        onPauseOrDispose { job.cancel() }
     }
-    LaunchedEffect(c, resumes) { withContext(Dispatchers.IO) { runCatching { installedApps.refresh { c.installed() } } } }
+    val changes = remember(c) { Channel<Unit>(Channel.CONFLATED) }
     DisposableEffect(c) {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
+                // An update can ship a new banner.
+                intent.data?.schemeSpecificPart?.let(::forgetArtwork)
                 changes.trySend(Unit)
             }
         }
@@ -207,12 +233,33 @@ internal fun rememberInstalledTiles(enabled: Boolean): List<TvTile> {
     LaunchedEffect(c, changes) {
         while (true) {
             changes.receive()
-            if (installedApps.tiles.value.isNotEmpty()) delay(450)
-            withContext(Dispatchers.IO) { runCatching { installedApps.refresh { c.installed() } } }
+            delay(450)
+            withContext(Dispatchers.IO) { runCatching { installedApps.refresh(force = true) { c.installed() } } }
         }
     }
-    LaunchedEffect(c, enabled) { withContext(Dispatchers.IO) { runCatching { installedApps.refresh { c.installed() } } } }
     return tiles
+}
+
+/** Bumps whenever a launcher preference changes, so composables that read [tvPrefs] update. */
+@Composable
+internal fun rememberTvPrefsVersion(): Int {
+    val c = LocalContext.current
+    var version by remember { mutableIntStateOf(0) }
+    DisposableEffect(c) {
+        val observer = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> version++ }
+        c.tvPrefs.registerOnSharedPreferenceChangeListener(observer)
+        onDispose { c.tvPrefs.unregisterOnSharedPreferenceChangeListener(observer) }
+    }
+    return version
+}
+
+/** Whether the active profile shows the Apps row. On by default in launcher mode. */
+@Composable
+internal fun rememberAppsRowEnabled(): Boolean {
+    val c = LocalContext.current
+    val profile = LocalActiveProfileId.current
+    val version = rememberTvPrefsVersion()
+    return remember(version, profile) { c.flag("apps.$profile", c.flag("home")) }
 }
 
 /** The Apps row on Home: installed apps as 16:9 tiles, ending in an All apps tile. */
@@ -220,26 +267,12 @@ internal fun rememberInstalledTiles(enabled: Boolean): List<TvTile> {
 internal fun AppsRow() {
     val c = LocalContext.current
     val profile = LocalActiveProfileId.current
-    var changes by remember { mutableIntStateOf(0) }
-    DisposableEffect(c) {
-        val observer = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> changes++ }
-        c.tvPrefs.registerOnSharedPreferenceChangeListener(observer)
-        onDispose { c.tvPrefs.unregisterOnSharedPreferenceChangeListener(observer) }
-    }
-    val enabled = remember(changes, profile) { c.flag("apps.$profile", c.flag("home")) }
+    val version = rememberTvPrefsVersion()
+    val enabled = remember(version, profile) { c.flag("apps.$profile", c.flag("home")) }
     val installed = rememberInstalledTiles(enabled)
     if (!enabled || installed.isEmpty()) return
 
-    val all = remember(installed, changes, profile) {
-        installed.filterNot { tile -> c.isHidden(profile, tile) }
-    }
-    val selection = remember(all, changes, profile) { c.homeSelection(profile, all) }
-    val saved = remember(changes, profile) {
-        c.tvPrefs.getString("shortcuts.$profile", null)?.split('|').orEmpty()
-    }
-    val visible = remember(all, selection, saved) {
-        orderedShortcuts(visibleApps(all, selection), saved)
-    }
+    val visible = remember(installed, version, profile) { c.rowApps(profile, installed) }
 
     var allOpen by remember { mutableStateOf(false) }
     var menuTile by remember { mutableStateOf<TvTile?>(null) }
@@ -348,38 +381,67 @@ private fun TileShell(focused: Boolean, content: @Composable BoxScope.() -> Unit
     )
 }
 
-/** Loads banner → activity icon → app icon off the main thread. Returns image + "is landscape". */
+/** Decoded banner or icon for a tile; [wide] marks a 16:9 TV banner. */
+private class Artwork(val image: ImageBitmap, val wide: Boolean, val bytes: Int)
+
+/** Artwork shared by the row, All apps and the move dialog, keyed by component, capped by size. */
+private val artworkCache = object : LruCache<String, Artwork>(24 * 1024 * 1024) {
+    override fun sizeOf(key: String, value: Artwork) = value.bytes
+}
+
+/** Drops a package's cached artwork after an install or update. */
+internal fun forgetArtwork(pkg: String) {
+    artworkCache.snapshot().keys.filter { it.startsWith("$pkg/") }.forEach { artworkCache.remove(it) }
+}
+
+/** Banner, else activity icon, else app icon. Reads other APKs, so call it off the main thread. */
+private fun Context.loadArtwork(component: ComponentName, pkg: String): Artwork? {
+    val pm = packageManager
+    val banner = runCatching { pm.getActivityBanner(component) ?: pm.getApplicationBanner(pkg) }.getOrNull()
+    val drawable = banner
+        ?: runCatching { pm.getActivityIcon(component) }.getOrNull()
+        ?: runCatching { pm.getApplicationIcon(pkg) }.getOrNull()
+        ?: return null
+    // Tiles are 220 dp wide and icons 102 dp, so cap the decoded size instead of using
+    // full-resolution artwork.
+    val maxWidth = if (banner != null) 448 else 208
+    val iw = drawable.intrinsicWidth
+    val ih = drawable.intrinsicHeight
+    val (w, h) = if (iw > 0 && ih > 0) {
+        val scale = minOf(1f, maxWidth.toFloat() / iw)
+        (iw * scale).toInt().coerceAtLeast(1) to (ih * scale).toInt().coerceAtLeast(1)
+    } else if (banner != null) 448 to 252 else 208 to 208
+    return runCatching {
+        val bitmap = drawable.toBitmap(w, h)
+        Artwork(bitmap.asImageBitmap(), banner != null, bitmap.byteCount)
+    }.getOrNull()
+}
+
 @Composable
-private fun rememberTileArtwork(tile: TvTile): State<Pair<Any?, Boolean>?>? {
+private fun rememberTileArtwork(tile: TvTile): State<Artwork?>? {
     val c = LocalContext.current
     val component = tile.target.component ?: return null
-    return produceState<Pair<Any?, Boolean>?>(null, component, tile.pkg) {
-        val pm = c.packageManager
-        val banner = runCatching {
-            pm.getActivityBanner(component) ?: pm.getApplicationBanner(tile.pkg)
-        }.getOrNull()
-        if (banner != null) {
-            value = banner to true
-        } else {
-            val activityIcon = runCatching { pm.getActivityIcon(component) }.getOrNull()
-            value = (activityIcon ?: runCatching { pm.getApplicationIcon(tile.pkg) }.getOrNull()) to false
+    val key = component.flattenToString()
+    return produceState<Artwork?>(artworkCache.get(key), key) {
+        if (value == null) {
+            value = withContext(Dispatchers.IO) { c.loadArtwork(component, tile.pkg) }
+                ?.also { artworkCache.put(key, it) }
         }
     }
 }
 
 @Composable
-private fun TileArtwork(image: State<Pair<Any?, Boolean>?>?, modifier: Modifier = Modifier) {
-    val current = image?.value
-    val wide = current?.second == true
-    AsyncImage(
-        model = current?.first,
+private fun TileArtwork(image: State<Artwork?>?, modifier: Modifier = Modifier) {
+    val art = image?.value ?: return
+    Image(
+        bitmap = art.image,
         contentDescription = null,
-        modifier = if (wide) modifier.fillMaxSize() else modifier.size(102.dp),
-        contentScale = if (wide) ContentScale.Crop else ContentScale.Fit
+        modifier = if (art.wide) modifier.fillMaxSize() else modifier.size(102.dp),
+        contentScale = if (art.wide) ContentScale.Crop else ContentScale.Fit
     )
 }
 
-/** Grid of every installed app with launch and hide/show buttons. */
+/** Every installed app: launch it, or hide or show it in the Home row. */
 @Composable
 private fun AllAppsDialog(
     profile: Int,
@@ -388,23 +450,26 @@ private fun AllAppsDialog(
     close: () -> Unit
 ) {
     val c = LocalContext.current
+    var hiddenIds by remember(profile, installed) {
+        mutableStateOf(installed.filter { c.isHidden(profile, it) }.map { it.id }.toSet())
+    }
     NuvioDialog(
         onDismiss = close,
         title = "All apps",
-        subtitle = "Launch an app or control which ones appear in the Home row.",
+        subtitle = "Launch an app or choose which ones appear in the Home row.",
         width = 660.dp,
         usePlatformDefaultWidth = false
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
+        if (installed.isEmpty()) {
+            Text("No launchable apps found.", color = NuvioTheme.colors.TextSecondary)
+        }
+        // NuvioDialog caps its height but does not scroll, so the list scrolls itself.
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp),
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)
         ) {
-            if (installed.isEmpty()) {
-                Text("No launchable apps found.", color = NuvioTheme.colors.TextSecondary)
-            }
-            installed.forEach { tile ->
-                val hidden = c.isHidden(profile, tile)
-                val shows = !hidden && c.homeSelection(profile, installed)?.let { sel -> sel.any(tile::matches) } != false
+            items(installed, key = { it.id }) { tile ->
+                val hidden = tile.id in hiddenIds
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -416,25 +481,17 @@ private fun AllAppsDialog(
                         modifier = Modifier.weight(1f)
                     )
                     SettingsDialogActionButton(
-                        text = when {
-                            hidden -> "Unhide"
-                            shows -> "Hide from Home"
-                            else -> "Show on Home"
-                        },
+                        text = if (hidden) "Show on Home" else "Hide from Home",
                         onClick = {
-                            if (hidden) {
-                                c.hideApp(profile, tile, false)
-                            } else {
-                                val eligible = installed.filterNot { other -> c.isHidden(profile, other) }
-                                c.setAppVisibility(profile, eligible, tile, !shows)
-                            }
+                            c.hideApp(profile, tile, !hidden)
+                            hiddenIds = if (hidden) hiddenIds - tile.id else hiddenIds + tile.id
                         },
                         modifier = Modifier.width(190.dp)
                     )
                 }
             }
-            SettingsDialogActionButton("Close", onClick = close, modifier = Modifier.fillMaxWidth())
         }
+        SettingsDialogActionButton("Close", onClick = close, modifier = Modifier.fillMaxWidth())
     }
 }
 
@@ -523,7 +580,7 @@ private fun MoveShortcutDialog(tile: TvTile, tiles: List<TvTile>, profile: Int, 
         SettingsDialogActionButton(
             text = "Save position ${position + 1} of ${tiles.size}",
             onClick = {
-                c.tvPrefs.edit().putString("shortcuts.$profile", preview.map { it.id }.joinToString("|")).apply()
+                c.saveOrder(profile, preview)
                 close()
             },
             modifier = Modifier
