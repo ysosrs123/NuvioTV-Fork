@@ -164,8 +164,9 @@ internal class InstalledApps {
             if (!force && _tiles.value.isNotEmpty() &&
                 SystemClock.elapsedRealtime() - scannedAt < FRESH_MS) return
             // The PackageManager can answer empty right after boot or an update; retry a
-            // couple of times and only accept an empty result once every attempt has
-            // failed, so removing the last app still clears the row.
+            // couple of times, and accept an empty result only on a forced scan (a package
+            // broadcast), so removing the last app still clears the row without letting a
+            // transient empty answer blank it.
             val delays = longArrayOf(0, 500, 1500)
             for (attempt in delays.indices) {
                 if (attempt > 0) delay(delays[attempt])
@@ -177,7 +178,7 @@ internal class InstalledApps {
                     android.util.Log.w("InstalledApps", "Could not query launcher activities", e)
                     continue
                 }
-                if (found.isNotEmpty() || attempt == delays.lastIndex) {
+                if (found.isNotEmpty() || (force && attempt == delays.lastIndex)) {
                     _tiles.value = found
                     scannedAt = SystemClock.elapsedRealtime()
                     return

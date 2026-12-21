@@ -2,54 +2,13 @@ package com.nuvio.tv.launcher
 
 import android.content.Intent
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Startup and repair cases are adapted from ReSeq's LauncherStartupTest (abbaskip/Nuvio-ReSeq, GPL-3.0). */
+/** App-list logic cases; startup and repair cases live in LauncherStartupTest. */
 class LauncherLogicTest {
     private fun tile(id: String, label: String = id, pkg: String = id.substringBefore('/'), aliases: Set<String> = emptySet()) =
         TvTile(id, label, pkg, Intent(), aliases)
-
-    @Test fun aSlowBootCanUseTheServiceOnceAfterAndroidBlockedTheReceiver() {
-        val startup = HomeStartup()
-        assertTrue(startup.onBootCompleted(true, true, false, 75_000))
-        assertTrue(startup.onServiceConnected(true, true, 80_000))
-        assertFalse(startup.onServiceConnected(true, true, 81_000))
-        val stale = HomeStartup()
-        assertTrue(stale.onBootCompleted(true, true, false, 75_000))
-        assertFalse(stale.onServiceConnected(true, true, 135_000))
-        val opened = HomeStartup()
-        assertTrue(opened.onBootCompleted(true, true, false, 75_000))
-        opened.onResume()
-        assertFalse(opened.onServiceConnected(true, true, 80_000))
-    }
-
-    @Test fun serviceCanCatchMissedHomeWindowButBootCannotReopenAfterResume() {
-        val startup = HomeStartup()
-        assertTrue(startup.onServiceConnected(true, true, 30_000))
-        assertFalse(startup.onServiceConnected(true, true, 31_000))
-        startup.onResume()
-        assertFalse(startup.onBootCompleted(true, true, false))
-    }
-
-    @Test fun bothPathsRespectStartupPreferencesAndDefaultHome() {
-        val startup = HomeStartup()
-        assertFalse(startup.onServiceConnected(false, true, 20_000))
-        assertFalse(startup.onServiceConnected(true, false, 20_000))
-        assertFalse(startup.onBootCompleted(false, true, false))
-        assertFalse(startup.onBootCompleted(true, false, false))
-        assertFalse(startup.onBootCompleted(true, true, true))
-    }
-
-    @Test fun onlyOfferRepairForAnOptedInInactiveOverride() {
-        assertTrue(needsHomeRepair(true, true, false, false, false))
-        assertFalse(needsHomeRepair(false, true, false, false, false))
-        assertFalse(needsHomeRepair(true, false, false, false, false))
-        assertFalse(needsHomeRepair(true, true, true, false, false))
-        assertFalse(needsHomeRepair(true, true, false, true, false))
-        assertFalse(needsHomeRepair(true, true, false, false, true))
-    }
 
     @Test fun tvEntryWinsAndKeepsThePhoneEntryAsAlias() {
         val merged = mergeLaunchTargets(

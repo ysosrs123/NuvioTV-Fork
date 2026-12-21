@@ -2,6 +2,7 @@ package com.nuvio.tv
 
 import androidx.compose.runtime.SideEffect
 import com.nuvio.tv.data.local.DeviceUiPreferenceStore
+import com.nuvio.tv.launcher.flag
 import com.nuvio.tv.data.local.V2AppearancePreferenceStore
 import com.nuvio.tv.ui.v2.appearance.ResolvedAppearance
 import com.nuvio.tv.ui.v2.appearance.rememberStableUiScale
@@ -1670,7 +1671,7 @@ open class MainActivity : ComponentActivity() {
                         }
                     }
                     val handleExitApp: () -> Unit = {
-                        val launcherMode = getSharedPreferences("local_tv_controls_v2", MODE_PRIVATE).getBoolean("home", false)
+                        val launcherMode = flag("home")
                         if (launcherMode) {
                             homeRequests.intValue++
                         } else if (!confirmExitEnabled || backPressedOnce) {
