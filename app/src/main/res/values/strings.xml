@@ -4896,4 +4896,6 @@
     <string name="launcher_return_on_wake_subtitle">Brings Nuvio back when the TV wakes from standby. Needs the accessibility service and is skipped while audio is playing.</string>
     <string name="launcher_restore">Restore previous launcher</string>
     <string name="launcher_restore_subtitle">Turns the Nuvio home entry off again. You can also disable the accessibility service alone to go back to Google TV.</string>
+    <string name="launcher_apps_row">Show apps row</string>
+    <string name="launcher_apps_row_subtitle">Shows installed apps as a row at the top of the Nuvio home, above Continue watching. Hold Select on a tile to move, hide or open its app info.</string>
 </resources>

@@ -42,6 +42,9 @@ fun LauncherSettingsContent(
 
     var homeEnabled by remember { mutableStateOf(context.flag("home")) }
     var overrideEnabled by remember { mutableStateOf(context.flag("override")) }
+    var appsRowEnabled by remember(activeProfileId) {
+        mutableStateOf(context.flag("apps.$activeProfileId", context.flag("home")))
+    }
     var bootEnabled by remember { mutableStateOf(context.flag("boot", true)) }
     var wakeEnabled by remember { mutableStateOf(context.flag("wake")) }
 
@@ -74,6 +77,7 @@ fun LauncherSettingsContent(
                         }
                         homeEnabled = next
                         overrideEnabled = context.flag("override")
+                        appsRowEnabled = context.flag("apps.$activeProfileId", context.flag("home"))
                     }
                 )
                 SettingsToggleRow(
@@ -96,6 +100,20 @@ fun LauncherSettingsContent(
                         stringResource(R.string.launcher_service_setup_needed)
                     },
                     onClick = { context.tvSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS) }
+                )
+            }
+        }
+        item(key = "apps_group") {
+            SettingsGroupCard(modifier = Modifier.fillMaxWidth()) {
+                SettingsToggleRow(
+                    title = stringResource(R.string.launcher_apps_row),
+                    subtitle = stringResource(R.string.launcher_apps_row_subtitle),
+                    checked = appsRowEnabled,
+                    enabled = homeEnabled,
+                    onToggle = {
+                        appsRowEnabled = !appsRowEnabled
+                        context.flagSet("apps.$activeProfileId", appsRowEnabled)
+                    }
                 )
             }
         }

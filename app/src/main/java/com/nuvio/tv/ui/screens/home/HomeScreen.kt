@@ -1,6 +1,7 @@
 package com.nuvio.tv.ui.screens.home
 
 import com.nuvio.tv.core.tracking.providerId
+import com.nuvio.tv.launcher.LocalActiveProfileId
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.activity.compose.ReportDrawnWhen
@@ -92,6 +93,7 @@ fun HomeScreen(
     onNavigateToAddons: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val activeProfileId by viewModel.profileManager.activeProfileId.collectAsStateWithLifecycle()
     HeavySetupNoticeHost(
         homeReady = !uiState.isLoading && uiState.catalogRows.isNotEmpty(),
         onNavigateToAddons = onNavigateToAddons
@@ -422,6 +424,7 @@ fun HomeScreen(
                         }
                     ) {
                         CompositionLocalProvider(
+                            LocalActiveProfileId provides activeProfileId,
                             LocalLandscapePosterMode provides
                                 (LocalLandscapePosterMode.current || uiState.modernLandscapePostersEnabled),
                             LocalDimWatchedPosters provides
