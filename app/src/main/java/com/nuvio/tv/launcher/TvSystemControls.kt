@@ -1,3 +1,4 @@
+// Portions of this file are ported from abbaskip/Nuvio-ReSeq (GPL-3.0).
 package com.nuvio.tv.launcher
 
 import android.accessibilityservice.AccessibilityService
@@ -8,7 +9,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Process
 import android.provider.Settings
-import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -16,9 +16,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
-
-internal const val GOOGLE_HOME_TILE = "google_home_panel"
-internal const val GOOGLE_HOME_HINT = "Open Google TV quick settings, then select the Google Home tile."
 
 internal fun Context.hasGoogleTvDashboard(): Boolean = runCatching {
     packageManager.getApplicationInfo("com.google.android.apps.tv.launcherx", 0).enabled
@@ -37,23 +34,6 @@ private fun Context.isRestricted(): Boolean {
             "android:access_restricted_settings", Process.myUid(), packageName)
         mode == AppOpsManager.MODE_ERRORED || mode == AppOpsManager.MODE_IGNORED
     }.getOrDefault(false)
-}
-
-@Composable
-internal fun rememberGoogleHomeAction(): () -> Unit {
-    val c = LocalContext.current
-    var setup by remember { mutableStateOf(false) }
-    if (setup) NavigationSetup { setup = false }
-    return remember(c) {
-        {
-            val service = TvKeys.active
-            if (service == null) setup = true
-            else if (!service.openDashboard()) {
-                Toast.makeText(c, "Use the remote's quick settings button, then choose Google Home.", Toast.LENGTH_LONG).show()
-            }
-            Unit
-        }
-    }
 }
 
 @Composable

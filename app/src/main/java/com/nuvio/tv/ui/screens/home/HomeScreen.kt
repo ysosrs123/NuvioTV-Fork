@@ -306,7 +306,6 @@ fun HomeScreen(
     LaunchedEffect(profileEntry?.pending) { viewModel.setTrailerIntroHold(profileEntry?.pending == true) }
     ReportDrawnWhen { !showStartupLoader && profileEntry?.pending != true }
     com.nuvio.tv.ui.screens.calendar.CalendarHomeSignal(contentShown = !showStartupLoader)
-    com.nuvio.tv.launcher.HomeOverrideRecovery()
 
     val startupLoadingState = LocalStartupLoadingState.current
     val showHomeLoader = shouldShowHomeStartupLoader(
@@ -320,6 +319,12 @@ fun HomeScreen(
             com.nuvio.tv.core.util.StartupLatencyTrace.coldOnce("home_content")
             startupLoadingState?.complete = true
         }
+    }
+
+    // Offer the accessibility repair prompt only once home has actually loaded and
+    // the owner profile is active, not over the startup loader or for other profiles.
+    if (!showHomeLoader && activeProfileId == 1) {
+        com.nuvio.tv.launcher.HomeOverrideRecovery()
     }
 
     Box(

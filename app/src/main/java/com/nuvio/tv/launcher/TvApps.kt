@@ -1,3 +1,4 @@
+// Portions of this file are ported from abbaskip/Nuvio-ReSeq (GPL-3.0).
 @file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 
 package com.nuvio.tv.launcher
@@ -10,6 +11,7 @@ import android.content.SharedPreferences
 import android.net.Uri
 import android.provider.Settings
 import android.widget.Toast
+import com.nuvio.tv.ui.components.ArcNotice
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -143,11 +145,20 @@ internal class InstalledApps {
     suspend fun refresh(block: suspend () -> List<TvTile>) {
         mutex.withLock {
             // The PackageManager can answer empty right after boot or an update; retry a
-            // couple of times and never blank a list that already had entries.
-            for (delayMs in longArrayOf(0, 500, 1500)) {
-                if (delayMs > 0) delay(delayMs)
-                val found = runCatching { block() }.getOrNull()
-                if (!found.isNullOrEmpty()) {
+            // couple of times and only accept an empty result once every attempt has
+            // failed, so removing the last app still clears the row.
+            val delays = longArrayOf(0, 500, 1500)
+            for (attempt in delays.indices) {
+                if (attempt > 0) delay(delays[attempt])
+                val found = try {
+                    block()
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: RuntimeException) {
+                    android.util.Log.w("InstalledApps", "Could not query launcher activities", e)
+                    continue
+                }
+                if (found.isNotEmpty() || attempt == delays.lastIndex) {
                     _tiles.value = found
                     return
                 }
@@ -235,7 +246,7 @@ internal fun AppsRow() {
 
     fun launch(tile: TvTile) {
         if (!c.openTv(Intent(tile.target))) {
-            Toast.makeText(c, "Could not open ${tile.label}", Toast.LENGTH_SHORT).show()
+            ArcNotice.makeText(c, "Could not open ${tile.label}", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -450,7 +461,7 @@ private fun ShortcutMenu(tile: TvTile, tiles: List<TvTile>, profile: Int, close:
                 add("App info" to {
                     close()
                     if (!c.openTv(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${tile.pkg}")))) {
-                        Toast.makeText(c, "Could not open app info", Toast.LENGTH_SHORT).show()
+                        ArcNotice.makeText(c, "Could not open app info", Toast.LENGTH_SHORT).show()
                     }
                 })
             }

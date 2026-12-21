@@ -72,6 +72,9 @@ fun LauncherSettingsContent(
                         val next = !homeEnabled
                         if (next) {
                             HomeMode.enable(context, activeProfileId)
+                            // The Home toggle alone does nothing without the key
+                            // override, so turn it on with the launcher mode.
+                            context.flagSet("override", true)
                         } else {
                             HomeMode.disable(context)
                         }

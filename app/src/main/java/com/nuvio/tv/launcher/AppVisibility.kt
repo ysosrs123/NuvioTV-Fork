@@ -1,3 +1,4 @@
+// Portions of this file are ported from abbaskip/Nuvio-ReSeq (GPL-3.0).
 package com.nuvio.tv.launcher
 
 import android.content.Context

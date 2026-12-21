@@ -1,3 +1,4 @@
+// Portions of this file are ported from abbaskip/Nuvio-ReSeq (GPL-3.0).
 package com.nuvio.tv.launcher
 
 import android.accessibilityservice.AccessibilityService
@@ -5,13 +6,13 @@ import android.app.Activity
 import android.content.*
 import android.content.pm.PackageManager
 import android.media.AudioManager
-import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
 import android.widget.Toast
+import com.nuvio.tv.ui.components.ArcNotice
 import androidx.core.content.ContextCompat
 import com.nuvio.tv.MainActivity
 
@@ -23,7 +24,7 @@ internal fun Context.openTv(intent: Intent) = runCatching {
 }.isSuccess
 internal fun Context.tvSettings(action: String) {
     if (!openTv(Intent(action))) {
-        Toast.makeText(this, "This TV does not expose that page. Open Android Settings.", Toast.LENGTH_LONG).show()
+        ArcNotice.makeText(this, "This TV does not expose that page. Open Android Settings.", Toast.LENGTH_LONG).show()
         openTv(Intent(Settings.ACTION_SETTINGS))
     }
 }
@@ -41,30 +42,7 @@ internal object HomeMode {
             }
         }
     }
-    // A TV can grant ROLE_HOME and still resolve HOME to its higher-priority system
-    // launcher. Always check the actual intent, including after a successful result.
-    fun requestDefault(c: Context): Intent? {
-        if (current(c) == c.packageName) return null
-        if (Build.VERSION.SDK_INT >= 29) {
-            val role = android.app.role.RoleManager.ROLE_HOME
-            val roles = c.getSystemService(android.app.role.RoleManager::class.java)
-            if (roles != null && roles.isRoleAvailable(role)) {
-                if (roles.isRoleHeld(role)) return null
-                return roles.createRequestRoleIntent(role)
-            }
-        }
-        return Intent(Settings.ACTION_HOME_SETTINGS)
-    }
-
-    fun state(c: Context) = when {
-        !c.flag("home") -> "Off"
-        current(c) == c.packageName -> "Default Home"
-        c.flag("override") && TvKeys.active != null -> "Accessibility override"
-        else -> "Setup needed"
-    }
     fun enable(c: Context, profile: Int) {
-        val before = current(c)
-        if (before != null && before != c.packageName) c.tvPrefs.edit().putString("prior", before).apply()
         if (!c.tvPrefs.contains("apps.$profile")) c.flagSet("apps.$profile", true)
         component(c, true)
         c.tvPrefs.edit().putBoolean("home", true).remove("restore").apply()

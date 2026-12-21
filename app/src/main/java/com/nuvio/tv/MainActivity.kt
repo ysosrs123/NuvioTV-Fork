@@ -1291,7 +1291,14 @@ open class MainActivity : ComponentActivity() {
                     }
                     val homePresses = homeRequests.intValue
                     LaunchedEffect(homePresses) {
-                        if (homePresses > 0) navigateToDrawerRoute(navController, currentRoute, Screen.Home.route)
+                        if (homePresses == 0 || needsExperienceSelection) return@LaunchedEffect
+                        val current = navController.currentDestination?.route
+                        // Pop the back stack down to Home first: restoreState in navigateToDrawerRoute
+                        // would otherwise bring Details/player back on top of Home.
+                        if (current == Screen.Home.route || !navController.popBackStack(Screen.Home.route, inclusive = false)) {
+                            navigateToDrawerRoute(navController, current, Screen.Home.route)
+                        }
+                        homeRequests.intValue = 0
                     }
                     DisposableEffect(Unit) {
                         onDispose {
@@ -2028,11 +2035,13 @@ open class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        setIntent(intent)
+        // Check the GO action before setIntent so the last real deep link or launch
+        // intent is kept as the activity intent.
         if (intent.action == com.nuvio.tv.launcher.HomeMode.GO) {
             homeRequests.intValue++
             return
         }
+        setIntent(intent)
         captureDeepLinkIntent(intent)
         captureLaunchIntent(intent)
     }
