@@ -61,6 +61,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class PlayerViewModel @Inject constructor(
+    val voiceCommandBus: com.nuvio.tv.core.voice.VoiceCommandBus,
     @ApplicationContext private val context: Context,
     private val watchProgressRepository: WatchProgressRepository,
     private val metaRepository: MetaRepository,

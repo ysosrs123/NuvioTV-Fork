@@ -78,6 +78,16 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
+        <service
+            android:name=".core.voice.NuvioCommandService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Persistent authenticated WebSocket connection for remote voice commands." />
+        </service>
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
