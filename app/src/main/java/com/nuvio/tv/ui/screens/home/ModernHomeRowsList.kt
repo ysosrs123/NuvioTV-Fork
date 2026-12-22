@@ -681,7 +681,12 @@ internal fun ModernHomeRowsList(
                             }
                             .focusGroup()
                     ) {
-                        com.nuvio.tv.launcher.AppsRow()
+                        // The rows list provides verticalRowBringIntoViewSpec, which only scrolls the
+                        // vertical list correctly; give the Apps row's LazyRow the default spec back so
+                        // D-pad Left scrolls it back as well as Right.
+                        CompositionLocalProvider(LocalBringIntoViewSpec provides defaultBringIntoViewSpec) {
+                            com.nuvio.tv.launcher.AppsRow()
+                        }
                     }
                     // D-pad Up/Down between rows lands here through the pending-focus request.
                     LaunchedEffect(pendingRowFocusNonce.value, row.key) {
