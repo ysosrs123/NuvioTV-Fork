@@ -1,0 +1,170 @@
+package com.nuvio.tv.core.streamrules
+
+import com.nuvio.tv.data.local.DebridSettingsDataStore
+import com.nuvio.tv.data.local.PlayerSettings
+import com.nuvio.tv.data.local.PlayerSettingsDataStore
+import com.nuvio.tv.data.local.StreamChoiceSettings
+import com.nuvio.tv.data.local.StreamChoiceSettingsDataStore
+import com.nuvio.tv.domain.model.DebridStreamPreferences
+import com.nuvio.tv.domain.model.enabledAddons
+import com.nuvio.tv.domain.repository.AddonRepository
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.withTimeoutOrNull
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/** The profile's stream rules, read once into one snapshot. A new snapshot (and [StreamRules.version]) follows any change. */
+interface StreamRulesSource {
+    /** Today's settings as Custom until the first snapshot is read. */
+    val rules: StateFlow<StreamRules>
+
+    /** The first real snapshot for the active profile; may wait briefly. For settings screens, never for a pick. */
+    suspend fun current(): StreamRules
+
+    /** The snapshot now, never waiting: today's behaviour if the first one isn't read yet. Every pick uses this. */
+    fun now(): StreamRules
+
+    /** [now] with what SeaDex lists for [title] if that is known; if not, it is asked for in the background, never waited on. */
+    fun nowFor(title: TitleRef): StreamRules = now()
+
+    /** An answer that [nowFor] asked for came in, so a list on screen can be ranked again. */
+    val bestArrived: Flow<Unit> get() = emptyFlow()
+
+    companion object {
+        /** Today's behaviour for code built without the settings (tests, previews). */
+        val TODAY: StreamRulesSource = object : StreamRulesSource {
+            override val rules: StateFlow<StreamRules> = MutableStateFlow(StreamRules())
+            override suspend fun current(): StreamRules = rules.value
+            override fun now(): StreamRules = rules.value
+        }
+    }
+}
+
+object StreamRulesCompiler {
+    /**
+     * Custom is today's settings exactly: today's auto play lists and Quality rules, nothing from the style keys.
+     * Every other style starts from its preset choices, then [extraChoices] (the Formats page's safety defaults),
+     * then the viewer's own; it leaves the Quality rules out. Trusted release groups go in [StreamRules.trusted],
+     * which ranks them by tier. [aggregators] is the stored modes with the default for recognised add-ons applied.
+     */
+    fun compile(
+        choice: StreamChoiceSettings,
+        player: PlayerSettings,
+        preferences: DebridStreamPreferences?,
+        device: DeviceFacts,
+        extraChoices: Map<Trait, Choice> = emptyMap(),
+        aggregators: Map<String, AggregatorMode> = choice.aggregators
+    ): StreamRules {
+        val autoPlay = AutoPlayRules.from(player, emptySet())
+        val style = choice.style ?: ViewingStyle.CUSTOM
+        if (style == ViewingStyle.CUSTOM) {
+            return StreamRules.custom(autoPlay, preferences).copy(sound = choice.sound, device = device)
+        }
+        return StreamRules(
+            style = style,
+            sound = choice.sound,
+            choices = StylePresets.defaultChoices(style) + extraChoices + choice.ownChoices,
+            sourcePriority = choice.sourcePriority?.takeIf { it.order.isNotEmpty() },
+            aggregators = aggregators,
+            listSort = choice.listSort,
+            autoPlay = autoPlay,
+            legacy = null,
+            device = device,
+            speedCeiling = StylePresets.weights(style).ceiling,
+            trusted = choice.trusted
+        )
+    }
+}
+
+@Singleton
+class StreamRulesRepository @Inject constructor(
+    private val choiceStore: StreamChoiceSettingsDataStore,
+    private val playerSettingsDataStore: PlayerSettingsDataStore,
+    private val debridSettingsDataStore: DebridSettingsDataStore,
+    private val deviceFacts: DeviceFactsSource,
+    private val addonRepository: AddonRepository,
+    private val seaDex: dagger.Lazy<SeaDexLookup>
+) : StreamRulesSource {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** The choice store; a new profile on a new install starts on Recommended, every other one stays as it is. */
+    private val choices = choiceStore.settings.onEach {
+        if (it.style != null || !deviceFacts.installedWithStreamChoice()) return@onEach
+        if (choiceStore.startOnRecommended(newInstall = true, profileUntouched = playerSettingsDataStore.isUntouched())) {
+            playerSettingsDataStore.seedOriginalAudioFirst(java.util.Locale.getDefault().language)
+        }
+    }
+
+    private val compiled: StateFlow<StreamRules?> = combine(
+        choices,
+        playerSettingsDataStore.playerSettings,
+        debridSettingsDataStore.settings.map { it.streamPreferences }.distinctUntilChanged(),
+        deviceFacts.facts,
+        addonRepository.getInstalledAddons().map { addons ->
+            addons.enabledAddons().filter { Aggregators.recognises(it.id, it.name, it.displayName) }.map { it.displayName }
+        }.distinctUntilChanged()
+    ) { choice, player, preferences, device, addons ->
+        if (choice.style == null) null else StreamRulesCompiler.compile(
+            choice, player, preferences, device ?: DeviceFacts.UNKNOWN,
+            aggregators = FormatsCompiler.aggregators(addons, choice.aggregators)
+        )
+    }.distinctUntilChanged().stateIn(scope, SharingStarted.Eagerly, null)
+
+    override val rules: StateFlow<StreamRules> = compiled.filterNotNull()
+        .stateIn(scope, SharingStarted.Eagerly, StreamRules())
+
+    override suspend fun current(): StreamRules =
+        withTimeoutOrNull(FIRST_READ_TIMEOUT_MS) { compiled.filterNotNull().first() } ?: rules.value
+
+    @Volatile private var loggedEarlyPick = false
+
+    override fun now(): StreamRules {
+        compiled.value?.let { return it }
+        if (!loggedEarlyPick) {
+            loggedEarlyPick = true
+            android.util.Log.i("StreamRules", "pick before the first rules snapshot: today's settings used")
+        }
+        return StreamRules()
+    }
+
+    override val bestArrived: Flow<Unit> get() = seaDex.get().arrived
+
+    override fun nowFor(title: TitleRef): StreamRules {
+        val rules = now()
+        if (!rules.usesSeaDex) return rules
+        val lookup = seaDex.get()
+        lookup.ask(title)
+        val known = lookup.known(title)?.let { if (rules.topGroupsFirst) it else it.withoutAlternatives() }
+        return known?.let { rules.copy(best = it) } ?: rules
+    }
+
+    private companion object {
+        /** Never hold a play press on the settings: past this, today's behaviour is used. */
+        const val FIRST_READ_TIMEOUT_MS = 1_500L
+    }
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class StreamRulesModule {
+    @Binds
+    abstract fun bindStreamRulesSource(repository: StreamRulesRepository): StreamRulesSource
+}

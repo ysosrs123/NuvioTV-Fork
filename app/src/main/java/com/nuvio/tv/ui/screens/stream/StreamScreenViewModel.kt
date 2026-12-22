@@ -1,6 +1,9 @@
 package com.nuvio.tv.ui.screens.stream
 
-import com.nuvio.tv.core.player.StreamListOrder
+import com.nuvio.tv.core.streamrules.ListSort
+import com.nuvio.tv.core.streamrules.StreamChoice
+import com.nuvio.tv.core.streamrules.StreamRules
+import com.nuvio.tv.core.streamrules.Tier
 import com.nuvio.tv.data.local.StreamListSort
 import com.nuvio.tv.core.util.TtffTrace
 import android.content.Context
@@ -135,7 +138,8 @@ class StreamScreenViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val ratingLimits: com.nuvio.tv.core.ratinglimit.RatingLimitGate,
     private val profileSync: com.nuvio.tv.core.sync.ProfileSyncService,
-    private val profileLocks: com.nuvio.tv.data.local.ProfileLockStateDataStore
+    private val profileLocks: com.nuvio.tv.data.local.ProfileLockStateDataStore,
+    private val streamRulesSource: com.nuvio.tv.core.streamrules.StreamRulesSource
 ) : ViewModel() {
 
     private val _mixHasNoSources = MutableStateFlow(false)
@@ -227,8 +231,19 @@ class StreamScreenViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
+            streamRulesSource.rules.drop(1).collect {
+                if (_uiState.value.allStreams.isNotEmpty()) recut()
+            }
+        }
+        viewModelScope.launch {
+            streamRulesSource.bestArrived.collect {
+                val listed = _uiState.value.allStreams
+                if (listed.isNotEmpty()) scheduleRanking(listed)
+            }
+        }
+        viewModelScope.launch {
             debridSettingsDataStore.settings.collect { settings ->
-                if (latestDebridStreamPreferences != settings.streamPreferences) listOrder = null
+                if (latestDebridStreamPreferences != settings.streamPreferences) ranking = null
                 latestDebridStreamPreferences = settings.streamPreferences
             }
         }
@@ -253,13 +268,23 @@ class StreamScreenViewModel @Inject constructor(
     @Volatile
     private var listSort = StreamListSort.SOURCE_ORDER
     @Volatile
-    private var listOrder: StreamListOrder? = null
+    private var listInputs: AutoPlaySelection.Inputs? = null
+    @Volatile
+    private var ranking: StreamRanking? = null
+    @Volatile
+    private var baseRanking: StreamRanking? = null
+    @Volatile
+    private var sortOverride: ListSort? = null
+    @Volatile
+    private var visitFilters: Map<FilterKey, FilterState> = emptyMap()
+    private var shownMore: Set<Tier> = emptySet()
     private val listOrderLock = Any()
     private var listOrderJob: Job? = null
+    @Volatile private var rankedAiringSeason: Int? = null
     private var streamBadgePresentationRequestId = 0L
     private val computedBadges = ConcurrentHashMap<String, List<StreamBadge>>()
     private val badgeCheckedKeys: MutableSet<String> = ConcurrentHashMap.newKeySet()
-    private var playbackMetaVideos: List<Video>? = null
+    @Volatile private var playbackMetaVideos: List<Video>? = null
 
     private val embeddedStreamGroupName: String by lazy {
         context.getString(R.string.stream_embedded_group)
@@ -290,6 +315,15 @@ class StreamScreenViewModel @Inject constructor(
     private val contentId: String? = savedStateHandle.getOptionalString("contentId")
     private val contentName: String? = savedStateHandle.getOptionalString("contentName")
     private val contentLanguage: String? = savedStateHandle.getOptionalString("contentLanguage")
+    private fun animeTitle(): Boolean = com.nuvio.tv.core.streamrules.TitleKind.isAnime(contentType, genresOf(_uiState.value.genres ?: genres), videoId)
+
+    /** The season being played while it still airs, from the title's episode list once that is known. */
+    private fun airingSeason(): Int? {
+        if (season == null) return null
+        val metaId = contentId ?: videoId.substringBefore(":")
+        val episodes = playbackMetaVideos ?: metaRepository.getCachedMeta(contentType, metaId)?.videos
+        return com.nuvio.tv.core.streamrules.TitleKind.airingSeason(season, episodes)
+    }
     private val playbackProfileId: Int = savedStateHandle.get<String>("profileId")?.toIntOrNull()
         ?: profileManager.activeProfileId.value
     private val manualSelection: Boolean = savedStateHandle.get<String>("manualSelection")
@@ -377,17 +411,8 @@ class StreamScreenViewModel @Inject constructor(
             val updatedAddonStreams = withComputedBadges(state.addonStreams, computedBadges) { it.badgeMergeKey() }
             if (updatedAddonStreams === state.addonStreams) return@updateUiStateIfChanged state
             val updatedAllStreams = updatedAddonStreams.flattenInSearchOrder()
-            val fullFiltered = viewOf(updatedAllStreams, state.selectedAddonFilter)
-            streamFilterFullList = fullFiltered
-            val pageEnd = state.filteredStreams.size
-                .coerceAtLeast(STREAM_FILTER_PAGE_SIZE.coerceAtMost(fullFiltered.size))
-                .coerceAtMost(fullFiltered.size)
-            state.copy(
-                addonStreams = updatedAddonStreams,
-                allStreams = updatedAllStreams,
-                filteredStreams = if (pageEnd >= fullFiltered.size) fullFiltered
-                    else fullFiltered.subList(0, pageEnd)
-            )
+            state.copy(addonStreams = updatedAddonStreams, allStreams = updatedAllStreams)
+                .withCut(viewOf(updatedAllStreams, state.selectedAddonFilter))
         }
     }
 
@@ -592,7 +617,8 @@ class StreamScreenViewModel @Inject constructor(
                     listSort = newListSort
                     listOrderJob?.cancel()
                     listOrderJob = null
-                    listOrder = null
+                    ranking = null
+                    baseRanking = null
                 }
             }
             android.util.Log.i(TAG, "LOAD_SPLIT playerSettings=${SystemClock.elapsedRealtime() - loadSplitT0}ms")
@@ -802,6 +828,11 @@ class StreamScreenViewModel @Inject constructor(
                 preferredBingeGroup = persistedBingeGroup,
                 listSort = playerSettings.streamListSort
             )
+            listInputs = autoPlayInputs
+            // Read once per load, never waited on: a pick must not start later because the settings are still loading.
+            val loadRules = streamRulesSource.nowFor(titleRef())
+            // What SeaDex lists may come in while the add-ons are still searching; the settings stay as they were read.
+            fun rulesNow(): StreamRules = if (loadRules.isCustom) loadRules else loadRules.copy(best = streamRulesSource.nowFor(titleRef()).best)
             val usenetHoldUntilMs = if (!directAutoPlayFlowEnabledForSession) 0L else UsenetBestQualityWait.holdUntilMs(
                 mode = playerSettings.streamAutoPlayMode,
                 timeoutSeconds = playerSettings.streamAutoPlayTimeoutSeconds,
@@ -838,8 +869,43 @@ class StreamScreenViewModel @Inject constructor(
                 android.util.Log.i(TAG, "USENET_WAIT held=${SystemClock.elapsedRealtime() - heldT0}ms answered=$answered")
             }
 
+            // Source priority: auto play may start before the slower add-ons answer, after the optional wait.
+            var priorityWaitUntilMs = 0L
+            var priorityLatest: List<AddonStreams>? = null
+            suspend fun priorityAllowsStart(streams: List<Stream>, groups: List<AddonStreams>, applyAgain: suspend (List<AddonStreams>) -> Unit): Boolean {
+                val rules = rulesNow().takeIf { !it.isCustom && it.sourcePriority != null } ?: return false
+                if (!directAutoPlayFlowEnabledForSession || streams.isEmpty()) return false
+                priorityLatest = groups
+                val ready = withContext(Dispatchers.Default) {
+                    val base = AutoPlaySelection.rulesFor(autoPlayInputs, latestDebridStreamPreferences, rules)
+                    val answered = streams.mapTo(HashSet()) { com.nuvio.tv.core.streamrules.StreamReader.read(it).origin }
+                    // A source that finished with nothing, failed, or was left out sends no stream, so ask what is still searching.
+                    val allButPlugins = streamRepository.sourcesAnsweredExceptPlugins(contentType, videoId, season, episode)
+                    val searching = streamRepository.sourcesStillSearching(contentType, videoId, season, episode)
+                    rules.sourcePriority?.order?.filterTo(answered) { key ->
+                        answeredBy(key, allButPlugins, searching)
+                    }
+                    StreamChoice.canStartNow(StreamChoice.rank(streams, base, runtimeMs = runtimeMs(), originalLanguage = contentLanguage, anime = animeTitle(),
+                        airingSeason = airingSeason()), base, answered)
+                }
+                if (!ready) return false
+                val waitMs = rules.sourcePriority?.waitMs ?: 0L
+                if (waitMs <= 0L) return true
+                val now = SystemClock.elapsedRealtime()
+                if (priorityWaitUntilMs == 0L) {
+                    priorityWaitUntilMs = now + waitMs
+                    launch {
+                        kotlinx.coroutines.delay(waitMs)
+                        if (!resolvedAutoPlayTarget && !autoPlayHandledForSession && !streamLoadCompleted) priorityLatest?.let { applyAgain(it) }
+                    }
+                    return false
+                }
+                return now >= priorityWaitUntilMs
+            }
+
             suspend fun applySuccess(addonStreamGroups: List<AddonStreams>, isAllLoaded: Boolean) {
                 val applyT0 = SystemClock.elapsedRealtime()
+                val selectionRules = rulesNow()
                 val orderedAddonStreams = StreamAutoPlaySelector.orderAddonStreams(
                     addonStreamGroups,
                     sourceOrder,
@@ -896,7 +962,11 @@ class StreamScreenViewModel @Inject constructor(
                             streams = allStreams,
                             inputs = autoPlayInputs,
                             debridStreamPreferences = debridPreferences,
-                            bingeGroupOnly = true
+                            bingeGroupOnly = true,
+                            rules = selectionRules,
+                            originalLanguage = contentLanguage,
+                            anime = animeTitle(),
+                            airingSeason = airingSeason()
                         )
                     }.takeUnless { resolvedAutoPlayTarget || autoPlayHandledForSession }
                 } else null
@@ -905,7 +975,8 @@ class StreamScreenViewModel @Inject constructor(
                 // configured timeout has elapsed. This gives slower addons a
                 // chance to return higher-quality streams before the selector
                 // picks from whatever is available.
-                val shouldAutoSelect = !autoPlayHandledForSession && !resolvedAutoPlayTarget && isAllLoaded
+                val shouldAutoSelect = !autoPlayHandledForSession && !resolvedAutoPlayTarget && (isAllLoaded ||
+                    priorityAllowsStart(allStreams, addonStreamGroups) { applySuccess(it, isAllLoaded = false) })
                 // Ranking here, on Main.immediate, costs about 350-400 ms,
                 // mostly inside DirectDebridStreamFilter.factsFor, so the
                 // prefetch ranks seconds early instead. The gate below discards
@@ -935,7 +1006,11 @@ class StreamScreenViewModel @Inject constructor(
                             AutoPlaySelection.select(
                                 streams = own,
                                 inputs = autoPlayInputs.allowing(serverFirstNames),
-                                debridStreamPreferences = debridPreferences
+                                debridStreamPreferences = debridPreferences,
+                                rules = selectionRules,
+                                originalLanguage = contentLanguage,
+                                anime = animeTitle(),
+                                airingSeason = airingSeason()
                             )
                         }
                     }.takeUnless { resolvedAutoPlayTarget || autoPlayHandledForSession }
@@ -955,7 +1030,8 @@ class StreamScreenViewModel @Inject constructor(
                             inputs = autoPlayInputs,
                             installedAddonOrder = installedAddonOrder,
                             preferences = latestDebridStreamPreferences,
-                            preferredServerNames = preferredServerNames
+                            preferredServerNames = preferredServerNames,
+                            rulesVersion = AutoPlaySelection.rulesVersion(selectionRules)
                         ),
                         streams = allStreams,
                         identityOf = { it.badgeMergeKey() }
@@ -975,7 +1051,11 @@ class StreamScreenViewModel @Inject constructor(
                                 AutoPlaySelection.select(
                                     streams = allStreams,
                                     inputs = autoPlayInputs,
-                                    debridStreamPreferences = debridPreferences
+                                    debridStreamPreferences = debridPreferences,
+                                    rules = selectionRules,
+                                    originalLanguage = contentLanguage,
+                                    anime = animeTitle(),
+                                    airingSeason = airingSeason()
                                 )
                             }
                             val live = ranked.takeUnless { resolvedAutoPlayTarget || autoPlayHandledForSession }
@@ -1014,7 +1094,8 @@ class StreamScreenViewModel @Inject constructor(
                 }
 
                 val currentFilter = _uiState.value.selectedAddonFilter?.takeIf { it in availableAddons }
-                val fullFiltered = viewOf(allStreams, currentFilter)
+                val cut = viewOf(allStreams, currentFilter)
+                val fullFiltered = cut.streams
                 streamFilterFullList = fullFiltered
                 val currentPageSize = _uiState.value.filteredStreams.size
                 val isFirstLoad = currentPageSize == 0
@@ -1030,6 +1111,7 @@ class StreamScreenViewModel @Inject constructor(
                         addonStreams = mergedAddonStreams,
                         allStreams = allStreams,
                         filteredStreams = paginatedStreams,
+                        listView = cut.view,
                         selectedAddonFilter = currentFilter,
                         availableAddons = availableAddons,
                         sourceChips = mergeSourceChipStatuses(
@@ -1128,17 +1210,8 @@ class StreamScreenViewModel @Inject constructor(
                                 val updatedAllStreams = updatedGroups.flatMap { addonStreams ->
                                     addonStreams.streams
                                 }
-                                val fullFiltered = viewOf(updatedAllStreams, state.selectedAddonFilter)
-                                streamFilterFullList = fullFiltered
-                                val pageEnd = state.filteredStreams.size
-                                    .coerceAtLeast(STREAM_FILTER_PAGE_SIZE.coerceAtMost(fullFiltered.size))
-                                    .coerceAtMost(fullFiltered.size)
-                                state.copy(
-                                    addonStreams = updatedGroups,
-                                    allStreams = updatedAllStreams,
-                                    filteredStreams = if (pageEnd >= fullFiltered.size) fullFiltered
-                                        else fullFiltered.subList(0, pageEnd)
-                                )
+                                state.copy(addonStreams = updatedGroups, allStreams = updatedAllStreams)
+                                    .withCut(viewOf(updatedAllStreams, state.selectedAddonFilter))
                             }
                         }
                     }
@@ -1220,6 +1293,7 @@ class StreamScreenViewModel @Inject constructor(
                                 )
                                 val allStreams = orderedStreams.flattenInSearchOrder()
                                 val debridPreferences = latestDebridStreamPreferences
+                                val selectionRules = rulesNow()
                                 val earlyMatch = withContext(Dispatchers.Default) {
                                     bingeGroupFileMatch(
                                         streams = allStreams,
@@ -1231,7 +1305,11 @@ class StreamScreenViewModel @Inject constructor(
                                         streams = allStreams,
                                         inputs = autoPlayInputs,
                                         debridStreamPreferences = debridPreferences,
-                                        bingeGroupOnly = true
+                                        bingeGroupOnly = true,
+                                        rules = selectionRules,
+                                        originalLanguage = contentLanguage,
+                                        anime = animeTitle(),
+                                        airingSeason = airingSeason()
                                     )
                                 }.takeUnless { resolvedAutoPlayTarget || autoPlayHandledForSession }
                                 if (earlyMatch != null) {
@@ -1321,8 +1399,31 @@ class StreamScreenViewModel @Inject constructor(
                         copyListReady()
                     }
                 } else {
-                    if (!cutShort && !listFailed) lastSuccessData?.let { handOverToPlayer(it) }
-                    markRemainingSourceChipsAsError()
+                    // A reused list the search before Play made without a failing add-on: that add-on is asked
+                    // now, behind the list, so the pick above never waits for it.
+                    val reused = lastSuccessData
+                    val skipped = if (reused == null || forceRefresh) emptyList() else {
+                        com.nuvio.tv.core.stream.StreamPrefetchCache.skippedFor(contentType, videoId, season, episode)
+                            .filter { addon -> reused.none { it.addonName == addon.name } }
+                    }
+                    if (reused != null && skipped.isNotEmpty()) {
+                        sessionFillJob?.cancel()
+                        sessionFillJob = viewModelScope.launch {
+                            var filled: List<AddonStreams> = reused
+                            com.nuvio.tv.core.stream.StreamPrefetchCache.fillSkipped(
+                                streamRepository, reused, skipped, contentType, videoId, season, episode
+                            ).collect { merged ->
+                                filled = merged
+                                applySuccess(merged, isAllLoaded = false)
+                            }
+                            if (!cutShort && !listFailed) handOverToPlayer(filled)
+                            markRemainingSourceChipsAsError()
+                            copyListReady()
+                        }
+                    } else {
+                        if (!cutShort && !listFailed) lastSuccessData?.let { handOverToPlayer(it) }
+                        markRemainingSourceChipsAsError()
+                    }
                 }
                 if (pickForMe && !(hasLoadingChips && cutShort) && _uiState.value.allStreams.isEmpty() &&
                     scoutMixSession.noSources(contentId, videoId)
@@ -1495,14 +1596,16 @@ class StreamScreenViewModel @Inject constructor(
         )
     }
 
-    private fun currentListOrder(): StreamListOrder? = listOrder?.takeIf { it.sort == listSort }
-
+    /** The saved order, without this visit's sort or filter: the pre-pick follows what auto play would take. */
     private fun shownOrder(): List<Stream> {
         val all = _uiState.value.allStreams
-        val order = currentListOrder()?.takeIf {
-            listSort != StreamListSort.SOURCE_ORDER && it.covers(all)
-        } ?: return all
-        return order.apply(all)
+        if (all.isEmpty()) return all
+        val rules = currentListRules()
+        val sort = StreamRanking.effectiveSort(rules, null)
+        // Never ranks here (this runs on the main thread): until the ranking catches up, the order the links came in.
+        val base = baseRanking?.takeIf { it.rules.version == rules.version && it.covers(all) }
+            ?: return if (sort == ListSort.SOURCE_ORDER) groupStreamsByProvider(all) else all
+        return base.cut(all, emptyMap(), sort, ::groupStreamsByProvider).streams
     }
 
     /** The source list is up for the user to pick from: no automatic pick, no watch party pick, the app in front. */
@@ -1701,6 +1804,9 @@ class StreamScreenViewModel @Inject constructor(
 
             val meta = result.data
             playbackMetaVideos = meta.videos
+            // The list may have been ranked before the episode dates were known.
+            val listed = _uiState.value.allStreams
+            if (listed.isNotEmpty() && airingSeason() != rankedAiringSeason) scheduleRanking(listed)
             if (!requiresMetadataLookup) return@launch
             val metaGenres = meta.genres.takeIf { it.isNotEmpty() }
                 ?.joinToString(" • ") { localizedGenreLabel(context, it) }
@@ -1757,11 +1863,8 @@ class StreamScreenViewModel @Inject constructor(
             if (groups == state.addonStreams) return@updateUiStateIfChanged state
             val allStreams = groups.flattenInSearchOrder()
             val fullFiltered = state.selectedAddonFilter?.let { filter -> allStreams.filter { it.addonGroupName == filter } } ?: allStreams
-            streamFilterFullList = fullFiltered
-            val pageEnd = state.filteredStreams.size.coerceAtLeast(STREAM_FILTER_PAGE_SIZE.coerceAtMost(fullFiltered.size))
-                .coerceAtMost(fullFiltered.size)
-            state.copy(addonStreams = groups, allStreams = allStreams,
-                filteredStreams = if (pageEnd >= fullFiltered.size) fullFiltered else fullFiltered.subList(0, pageEnd))
+            state.copy(addonStreams = groups, allStreams = allStreams)
+                .withCut(StreamRanking.Cut(fullFiltered, state.listView.copy(rows = rowsFor(fullFiltered), total = fullFiltered.size)))
         }
     }
 
@@ -1771,7 +1874,8 @@ class StreamScreenViewModel @Inject constructor(
             if (state.selectedAddonFilter == addonName) {
                 return@updateUiStateIfChanged state
             }
-            val fullFiltered = viewOf(state.allStreams, addonName)
+            val cut = viewOf(state.allStreams, addonName)
+            val fullFiltered = cut.streams
             streamFilterFullList = fullFiltered
             val paginatedStreams = if (fullFiltered.size > STREAM_FILTER_PAGE_SIZE) {
                 fullFiltered.subList(0, STREAM_FILTER_PAGE_SIZE)
@@ -1780,50 +1884,128 @@ class StreamScreenViewModel @Inject constructor(
             }
             state.copy(
                 selectedAddonFilter = addonName,
-                filteredStreams = paginatedStreams
+                filteredStreams = paginatedStreams,
+                listView = cut.view
             )
         }
     }
 
-    /**
-     * The links of one view (All, or one source). With Best quality first they are ranked with the order worked out
-     * for every link; links that arrived after it go last until the ranking, done off the main thread, catches up.
-     */
-    private fun viewOf(all: List<Stream>, addonName: String?): List<Stream> {
-        val chosen = if (addonName == null) all else all.filter { it.addonGroupName == addonName }
-        if (listSort == StreamListSort.SOURCE_ORDER || all.isEmpty()) return groupStreamsByProvider(chosen)
-        val order = currentListOrder()
-
-        if (order == null || !order.covers(all)) scheduleListOrder(all)
-        return order?.apply(chosen) ?: chosen
+    /** Today's settings as a rule set until the Stream choice page saves a style. */
+    private fun currentListRules(): StreamRules {
+        val base = streamRulesSource.nowFor(titleRef())
+        return listInputs?.let { AutoPlaySelection.rulesFor(it, latestDebridStreamPreferences, base) }
+            ?: AutoPlaySelection.rulesFor(com.nuvio.tv.core.streamrules.AutoPlayRules(listSort = listSort), latestDebridStreamPreferences, base)
     }
 
-    private fun scheduleListOrder(all: List<Stream>) {
+    private fun titleRef() = com.nuvio.tv.core.streamrules.TitleRef.of(
+        contentType, contentId, videoId, season, episode, genresOf(_uiState.value.genres ?: genres), contentLanguage
+    )
+
+    private fun runtimeMs(): Long? = _uiState.value.runtime?.takeIf { it > 0 }?.let { it * 60_000L }
+
+    private fun currentRanking(rules: StreamRules): StreamRanking? =
+        ranking?.takeIf { it.rules.version == rules.version && it.sortOverride == sortOverride }
+
+    private fun rowsFor(streams: List<Stream>): List<StreamRowInfo> {
+        val current = ranking
+        return streams.map { stream ->
+            current?.shown(stream)?.let { StreamRowInfo(it.tier, it.reasons, it.alsoOn.size, it.traits, it) }
+                ?: StreamRowInfo(Tier.OTHER, emptyList())
+        }
+    }
+
+    private fun StreamScreenUiState.withCut(cut: StreamRanking.Cut): StreamScreenUiState {
+        val full = cut.streams
+        streamFilterFullList = full
+        val pageEnd = filteredStreams.size
+            .coerceAtLeast(STREAM_FILTER_PAGE_SIZE.coerceAtMost(full.size))
+            .coerceAtMost(full.size)
+        return copy(filteredStreams = if (pageEnd >= full.size) full else full.subList(0, pageEnd), listView = cut.view)
+    }
+
+    /**
+     * The links of one view (All, or one source), cut from one ranking of every link worked out off the main thread.
+     * Links that arrived after it go last until it catches up.
+     */
+    private fun viewOf(all: List<Stream>, addonName: String?): StreamRanking.Cut {
+        val chosen = if (addonName == null) all else all.filter { it.addonGroupName == addonName }
+        val rules = currentListRules()
+        val sort = StreamRanking.effectiveSort(rules, sortOverride)
+        // A list ranked before SeaDex answered stays up until the new ranking is in.
+        val current = currentRanking(rules) ?: ranking?.takeIf {
+            it.sortOverride == sortOverride && it.rules.copy(best = rules.best).version == rules.version
+        }
+        if (all.isNotEmpty() && (current == null || !current.covers(all) || current.rules.version != rules.version)) scheduleRanking(all)
+        if (current == null) {
+            val ordered = if (sort == ListSort.SOURCE_ORDER) groupStreamsByProvider(chosen) else chosen
+            return StreamRanking.Cut(ordered, StreamListView(
+                rows = ordered.map { StreamRowInfo(Tier.OTHER, emptyList()) },
+                total = ordered.size, sort = sort, sortChanged = sortOverride != null,
+                addonOrder = sort == ListSort.SOURCE_ORDER,
+                filters = visitFilters.filterValues { it != FilterState.SHOW }, ranked = false, style = rules.style
+            ))
+        }
+        return current.cut(chosen, visitFilters, sort, ::groupStreamsByProvider, expanded = shownMore, capPairs = true, grouped = true)
+    }
+
+    private fun scheduleRanking(all: List<Stream>) {
         synchronized(listOrderLock) {
             listOrderJob?.cancel()
-            val sort = listSort
+            val override = sortOverride
+            val rules = currentListRules()
+            val runtime = runtimeMs()
+            val anime = animeTitle()
+            val airing = airingSeason()
+            rankedAiringSeason = airing
             listOrderJob = viewModelScope.launch(Dispatchers.Default) {
-                val order = StreamListOrder.of(all, latestDebridStreamPreferences, sort) { it.badgeMergeKey() }
+                val next = StreamRanking.rank(all, rules, override, runtime, ::groupStreamsByProvider, contentLanguage, anime, airing) { it.badgeMergeKey() }
                 ensureActive()
-                if (sort != listSort) return@launch
-                listOrder = order
-                updateUiStateIfChanged { state ->
-                    if (sort != listSort || !order.covers(state.allStreams)) return@updateUiStateIfChanged state
-                    val fullFiltered = order.apply(
-                        state.selectedAddonFilter?.let { name -> state.allStreams.filter { it.addonGroupName == name } }
-                            ?: state.allStreams
-                    )
-                    streamFilterFullList = fullFiltered
-                    val pageEnd = state.filteredStreams.size
-                        .coerceAtLeast(STREAM_FILTER_PAGE_SIZE.coerceAtMost(fullFiltered.size))
-                        .coerceAtMost(fullFiltered.size)
-                    state.copy(
-                        filteredStreams = if (pageEnd >= fullFiltered.size) fullFiltered
-                            else fullFiltered.subList(0, pageEnd)
-                    )
+                if (override != sortOverride || rules.version != currentListRules().version) return@launch
+                ranking = next
+                if (override == null) {
+                    baseRanking = next
+                    StreamCardLongPress.onRanked?.invoke(next.ranked)
                 }
+                recut(next)
             }
         }
+    }
+
+    private fun recut(expected: StreamRanking? = null) {
+        updateUiStateIfChanged { state ->
+            if (expected != null && !expected.covers(state.allStreams)) return@updateUiStateIfChanged state
+            state.withCut(viewOf(state.allStreams, state.selectedAddonFilter))
+        }
+    }
+
+    /** This visit only: auto play and the prefetch keep the saved rules. */
+    fun setListSort(sort: ListSort) {
+        val rules = currentListRules()
+        val next = sort.takeIf { it != StreamRanking.effectiveSort(rules, null) }
+        if (next == sortOverride) return
+        sortOverride = next
+        shownMore = emptySet()
+        val all = _uiState.value.allStreams
+        if (all.isEmpty()) recut() else scheduleRanking(all)
+    }
+
+    /** This visit only: the rest of a heading's links, beyond the few of each resolution and kind of release. */
+    fun showMore(tier: Tier) {
+        if (tier in shownMore) return
+        shownMore = shownMore + tier
+        recut()
+    }
+
+    fun cycleFilter(key: FilterKey) {
+        val next = (visitFilters[key] ?: FilterState.SHOW).next()
+        visitFilters = if (next == FilterState.SHOW) visitFilters - key else visitFilters + (key to next)
+        recut()
+    }
+
+    fun clearFilters() {
+        if (visitFilters.isEmpty()) return
+        visitFilters = emptyMap()
+        recut()
     }
 
     fun expandFilteredStreamsIfNeeded() {
@@ -3124,3 +3306,11 @@ private fun formatSpeed(context: android.content.Context, bytesPerSec: Long): St
 
 private fun formatMB(context: android.content.Context, bytes: Long): String =
     context.getString(R.string.unit_size_mb, String.format("%.1f", bytes / 1_048_576.0))
+
+/** Whether a source in the priority order has answered, read from what the search still waits for. */
+internal fun answeredBy(key: com.nuvio.tv.core.streamrules.SourceKey, allButPlugins: Boolean, searching: Set<String>?): Boolean = when (key.kind) {
+    com.nuvio.tv.core.streamrules.SourceKind.PLUGIN -> false
+    com.nuvio.tv.core.streamrules.SourceKind.ADDON, com.nuvio.tv.core.streamrules.SourceKind.USENET ->
+        allButPlugins || (searching != null && key.id !in searching)
+    else -> allButPlugins
+}

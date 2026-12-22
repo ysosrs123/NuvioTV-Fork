@@ -19,7 +19,7 @@ class UsenetPreferenceFilterTest {
         val keep = usenet("Film.2024.2160p.WEB-DL.DV.HDR.HEVC-FLUX")
         val av1 = usenet("Film.2024.2160p.WEB-DL.AV1-FLUX")
         val threeD = usenet("Film.2024.1080p.BluRay.3D.x264-FraMeSToR")
-        val trash = usenet("Film.2024.1080p.WEB-DL.x264-YIFY")
+        val trash = usenet("Film.2024.1080p.WEB-DL.x264-aXXo")
         val fakeDv = usenet("Film.2024.2160p.WEB-DL.DV.HEVC-VisionXpert")
         assertEquals(listOf(keep), UsenetPreferenceFilter.kept(listOf(keep, av1, threeD, trash, fakeDv), defaults))
     }
@@ -32,7 +32,7 @@ class UsenetPreferenceFilterTest {
     }
 
     @Test fun `keeps every release when none would remain`() {
-        val streams = listOf(usenet("Film.2024.1080p.WEB-DL.AV1-FLUX"), usenet("Film.2024.1080p.WEB-DL.x264-YIFY"))
+        val streams = listOf(usenet("Film.2024.1080p.WEB-DL.AV1-FLUX"), usenet("Film.2024.1080p.WEB-DL.x264-aXXo"))
         assertEquals(streams, UsenetPreferenceFilter.kept(streams, defaults))
     }
 

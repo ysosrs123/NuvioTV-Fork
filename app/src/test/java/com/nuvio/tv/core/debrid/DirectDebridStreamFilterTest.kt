@@ -409,11 +409,13 @@ class DirectDebridStreamFilterTest {
 
         assertEquals(22, streams.size)
         assertEquals(22, DirectDebridStreamFilter.filterInstant(streams, DebridSettings(streamPreferences = unfiltered)).size)
+        // The release groups excluded before version 3, so the count does not move when the shipped list changes.
+        val versionTwoGroups = TrashReleaseGroups.EXCLUDED_GROUPS + TrashReleaseGroups.REMOVED_FROM_EXCLUDED.values.flatten()
         assertEquals(
             16,
             DirectDebridStreamFilter.filterInstant(
                 streams,
-                DebridSettings(streamPreferences = DebridStreamPreferences(maxResults = 0))
+                DebridSettings(streamPreferences = DebridStreamPreferences(maxResults = 0, excludedReleaseGroups = versionTwoGroups))
             ).size
         )
         assertEquals(8, DirectDebridStreamFilter.filterInstant(streams, DebridSettings()).size)

@@ -1312,8 +1312,8 @@ class StreamAutoPlaySelectorTest {
         val yify = stream(
             addonName = "Tortoise",
             url = "https://example.com/yify-4k.mkv",
-            name = "2160p YIFY",
-            filename = "Movie.2023.2160p.BluRay.x265-YIFY.mkv"
+            name = "2160p aXXo",
+            filename = "Movie.2023.2160p.BluRay.x265-aXXo.mkv"
         )
         assertEquals(
             listWeb4kBig,
@@ -1331,13 +1331,13 @@ class StreamAutoPlaySelectorTest {
             addonName = "Tortoise",
             url = "https://example.com/yify-remux.mkv",
             name = "2160p REMUX YIFY",
-            filename = "Movie.2023.2160p.UHD.BluRay.REMUX.TrueHD.7.1-YIFY.mkv"
+            filename = "Movie.2023.2160p.UHD.BluRay.REMUX.TrueHD.7.1-aXXo.mkv"
         )
         val yifyWeb = stream(
             addonName = "AIOStreams",
             url = "https://example.com/yify-web.mkv",
             name = "2160p WEB-DL YIFY",
-            filename = "Movie.2023.2160p.WEB-DL.DDP5.1-YIFY.mkv"
+            filename = "Movie.2023.2160p.WEB-DL.DDP5.1-aXXo.mkv"
         )
         assertEquals(
             yifyRemux,

@@ -248,4 +248,13 @@ class ProxyRulesTest {
         assertTrue(OutsideFailureStreak.viewerSide(PlayerErrorCause.ProxyFailed))
         assertTrue(OutsideFailureStreak.blocksSend(PlayerErrorCause.ProxyFailed))
     }
+
+    @Test
+    fun aProxyThatFailedBeforeTheFirstFrameStopsTheRetries() {
+        assertTrue(ProxyCardRule.stopsRetrying(beforeFirstFrame = true, proxyFailed = true, sourceAnswered = false, goesDirect = false))
+        assertFalse(ProxyCardRule.stopsRetrying(beforeFirstFrame = false, proxyFailed = true, sourceAnswered = false, goesDirect = false))
+        assertFalse(ProxyCardRule.stopsRetrying(beforeFirstFrame = true, proxyFailed = false, sourceAnswered = false, goesDirect = false))
+        assertFalse(ProxyCardRule.stopsRetrying(beforeFirstFrame = true, proxyFailed = true, sourceAnswered = true, goesDirect = false))
+        assertFalse(ProxyCardRule.stopsRetrying(beforeFirstFrame = true, proxyFailed = true, sourceAnswered = false, goesDirect = true))
+    }
 }

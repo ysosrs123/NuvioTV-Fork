@@ -21,7 +21,9 @@ data class SourcePrefetchSignal(
     val fileSizeBytes: Long? = null,
     val badgesHidden: Boolean = false,
     /** The size badge counts in units of 1000, as the winner's own text writes its size. */
-    val decimalFileSize: Boolean = false
+    val decimalFileSize: Boolean = false,
+    /** Picked by a viewing style: the line starts with "Best match". Custom keeps today's line. */
+    val bestMatch: Boolean = false
 )
 
 /** The winner's size for the line, and whether its own text counts it in units of 1000. */

@@ -95,14 +95,17 @@ internal fun UsenetSourcesCard(
         SettingsPickerOption(UsenetSort.NEWEST, stringResource(R.string.usenet_sort_newest)),
         SettingsPickerOption(UsenetSort.INDEXER, stringResource(R.string.usenet_sort_indexer))
     )
-    val rankingOptions = listOf(
+    val presetOptions = listOf(
         SettingsPickerOption(StreamRankingPreset.ORIGINAL, stringResource(R.string.usenet_ranking_original)),
         SettingsPickerOption(StreamRankingPreset.BALANCED, stringResource(R.string.usenet_ranking_balanced)),
         SettingsPickerOption(StreamRankingPreset.BEST_QUALITY, stringResource(R.string.usenet_ranking_best)),
         SettingsPickerOption(StreamRankingPreset.SMALLER_FILES, stringResource(R.string.usenet_ranking_smaller)),
         SettingsPickerOption(StreamRankingPreset.HD_SDR, stringResource(R.string.usenet_ranking_hd_sdr))
-    ) + if (configuration.ranking.custom != null) listOf(SettingsPickerOption(StreamRankingPreset.CUSTOM,
-        configuration.ranking.custom.name)) else emptyList()
+    )
+    val customFallback = stringResource(R.string.usenet_ranking_custom)
+    val rankingOptions = presetOptions + if (configuration.ranking.custom != null) listOf(SettingsPickerOption(
+        StreamRankingPreset.CUSTOM,
+        customRankingTitle(configuration.ranking.custom.name, presetOptions.map { it.title }, customFallback))) else emptyList()
     val rankingDescription = when (configuration.ranking.preset) {
         StreamRankingPreset.ORIGINAL -> R.string.usenet_ranking_original_desc
         StreamRankingPreset.BALANCED -> R.string.usenet_ranking_balanced_desc
@@ -777,3 +780,7 @@ internal fun SourceField(label: String, value: String, changed: (String) -> Unit
             modifier = Modifier.fillMaxWidth().testTag(label))
     }
 }
+
+/** A custom profile saved from a preset keeps that preset's name; it must not read as the preset itself. */
+internal fun customRankingTitle(name: String, presetTitles: List<String>, fallback: String): String =
+    name.trim().takeIf { it.isNotEmpty() && presetTitles.none { title -> title.equals(it, ignoreCase = true) } } ?: fallback

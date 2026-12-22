@@ -24,7 +24,7 @@ class StreamQualityRankTrashTest {
 
     @Test
     fun `excluded groups are dropped even at higher resolution`() {
-        val junk4k = stream("Movie.2023.2160p.BluRay.x265-YIFY.mkv")
+        val junk4k = stream("Movie.2023.2160p.BluRay.x265-aXXo.mkv")
         val goodWeb = stream("Movie.2023.1080p.WEB-DL.DDP5.1-FLUX.mkv")
 
         val ranked = StreamQualityRank.rank(listOf(junk4k, goodWeb))
@@ -34,8 +34,8 @@ class StreamQualityRankTrashTest {
 
     @Test
     fun `all-excluded pool falls back to unfiltered ranking`() {
-        val better = stream("Movie.2023.1080p.WEBRip.x264-YIFY.mkv")
-        val worse = stream("Movie.2023.720p.HDTV.x264-MeGusta.mkv")
+        val better = stream("Movie.2023.1080p.WEBRip.x264-FGT.mkv")
+        val worse = stream("Movie.2023.720p.HDTV.x264-aXXo.mkv")
 
         val ranked = StreamQualityRank.rank(listOf(worse, better))
 
@@ -177,6 +177,22 @@ class StreamQualityRankTrashTest {
         val lesser = stream("Movie.2023.1080p.BluRay.REMUX.TrueHD.7.1-FraMeSToR.mkv")
 
         assertEquals(usenet, StreamQualityRank.rank(listOf(lesser, usenet)).first())
+    }
+
+    @Test
+    fun `a pick is kept with its reason for a later report`() {
+        com.nuvio.tv.data.repository.ArcStreamPicks.clear()
+        val usenet = usenet("Movie.2023.2160p.UHD.BluRay.REMUX.DV.HDR.TrueHD.7.1-GRPONE", 66_000_000_000L)
+        val other = stream("Movie.2023.2160p.UHD.BluRay.REMUX.DV.HDR.TrueHD.7.1-GRPTWO.mkv")
+
+        StreamQualityRank.rank(listOf(other, usenet))
+
+        val lines = com.nuvio.tv.data.repository.ArcStreamPicks.lines()
+        assertEquals(3, lines.size)
+        assertEquals(true, " pick decidedBy=" in lines[0])
+        assertEquals(true, lines[1].startsWith("winner [usenet "))
+        assertEquals(true, lines[2].startsWith("runner-up [addon "))
+        com.nuvio.tv.data.repository.ArcStreamPicks.clear()
     }
 
     @Test

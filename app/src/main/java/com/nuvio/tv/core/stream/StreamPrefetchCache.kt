@@ -5,6 +5,7 @@ import android.util.Log
 import com.nuvio.tv.core.network.NetworkResult
 import com.nuvio.tv.core.player.PrefetchedSelection
 import com.nuvio.tv.domain.model.AddonStreams
+import com.nuvio.tv.domain.repository.SkippedAddon
 import com.nuvio.tv.domain.repository.StreamRepository
 import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.CancellationException
@@ -60,7 +61,9 @@ object StreamPrefetchCache {
          * (see collectFinal). Remaining speculative source children are cancelled.
          * Explicit Play re-collects normally instead of treating a subset as final.
          */
-        val capHit: Boolean = false
+        val capHit: Boolean = false,
+        /** Add-ons left out because they keep failing; a list opened from this entry asks them. */
+        val skipped: List<SkippedAddon> = emptyList()
     )
 
     private val lock = Any()
@@ -189,14 +192,17 @@ object StreamPrefetchCache {
     }
 
     /** Caller must hold [lock]. */
-    private fun freshLocked(key: String): List<AddonStreams>? {
+    private fun freshLocked(key: String): List<AddonStreams>? = freshEntryLocked(key)?.streams
+
+    /** Caller must hold [lock]. */
+    private fun freshEntryLocked(key: String): Entry? {
         if (policyProfile != currentProfile()) return null
         val entry = completed[key] ?: return null
         if (SystemClock.elapsedRealtime() - entry.atMs > TTL_MS) {
             completed.remove(key)
             return null
         }
-        return entry.streams
+        return entry
     }
 
     /** Drops completed lists past their age limit, which a read would drop anyway; returns how many went. */
@@ -210,9 +216,10 @@ object StreamPrefetchCache {
         key: String,
         streams: List<AddonStreams>,
         selection: PrefetchedSelection?,
-        capHit: Boolean
+        capHit: Boolean,
+        skipped: List<SkippedAddon>
     ) {
-        completed[key] = Entry(streams, SystemClock.elapsedRealtime(), selection, capHit)
+        completed[key] = Entry(streams, SystemClock.elapsedRealtime(), selection, capHit, skipped)
         while (completed.size > maxEntries) {
             val eldest = completed.keys.firstOrNull() ?: break
             completed.remove(eldest)
@@ -369,7 +376,7 @@ object StreamPrefetchCache {
             inFlightBackground = background
             inFlightSource = source
             inFlightJob = scope.async {
-                val (result, capHit) = collectFinal(repository, type, videoId, season, episode, capMs)
+                val (result, capHit, skipped) = collectFinal(repository, type, videoId, season, episode, capMs)
                 val rankT0 = SystemClock.elapsedRealtime()
                 val selection = if (rank != null) {
                     try {
@@ -398,7 +405,7 @@ object StreamPrefetchCache {
                 currentCoroutineContext().ensureActive()
                 synchronized(lock) {
                     if (generation != policyGeneration || !permittedLocked()) return@async emptyList()
-                    if (result.isNotEmpty()) putLocked(key, result, selection, capHit)
+                    if (result.isNotEmpty()) putLocked(key, result, selection, capHit, skipped)
                     if (inFlightKey == key) {
                         inFlightKey = null
                         inFlightJob = null
@@ -435,7 +442,8 @@ object StreamPrefetchCache {
 
     private data class CollectFinalResult(
         val streams: List<AddonStreams>,
-        val capHit: Boolean
+        val capHit: Boolean,
+        val skipped: List<SkippedAddon> = emptyList()
     )
 
     private suspend fun collectFinal(
@@ -447,6 +455,7 @@ object StreamPrefetchCache {
         capMs: Long?
     ): CollectFinalResult {
         val last = AtomicReference<List<AddonStreams>>(emptyList())
+        val skipped = AtomicReference<List<SkippedAddon>>(emptyList())
         var capHit = false
         // Each Success emission from the repository carries the FULL accumulated
         // pool, so `last` after the collect (or after the cap cancels it) always
@@ -454,7 +463,7 @@ object StreamPrefetchCache {
         // cancels this speculative search and all its source children. A cap-hit
         // remains partial: explicit Play can collect the normal complete search.
         val collectBlock: suspend () -> Unit = {
-            repository.getStreamsForPrefetch(type, videoId, season, episode).collect { result ->
+            repository.getStreamsForPrefetch(type, videoId, season, episode) { skipped.set(it) }.collect { result ->
                 if (result is NetworkResult.Success) last.set(result.data)
             }
         }
@@ -471,8 +480,8 @@ object StreamPrefetchCache {
             Log.w(TAG, "PREFETCH failed: ${e.message}")
             return CollectFinalResult(emptyList(), false)
         }
-        Log.i(TAG, "PREFETCH done groups=${last.get().size}")
-        return CollectFinalResult(last.get(), capHit)
+        Log.i(TAG, "PREFETCH done groups=${last.get().size} skipped=${skipped.get().size}")
+        return CollectFinalResult(last.get(), capHit, skipped.get())
     }
 
     /**
@@ -537,7 +546,7 @@ object StreamPrefetchCache {
         synchronized(lock) {
             val entry = completed[key] ?: return null
             val age = SystemClock.elapsedRealtime() - entry.atMs
-            if (!reusableForPlayer(age, entry.capHit, policyProfile == currentProfile() && currentProfile() != null)) return null
+            if (!reusableForPlayer(age, entry.capHit || entry.skipped.isNotEmpty(), policyProfile == currentProfile() && currentProfile() != null)) return null
             return entry.streams.takeIf { it.isNotEmpty() }
         }
     }
@@ -651,6 +660,76 @@ object StreamPrefetchCache {
             throw e
         } catch (e: Exception) {
             Log.w(TAG, "PREFETCH play-only sources failed: ${e.javaClass.simpleName}")
+        }
+    }
+
+    /**
+     * Add-ons the finished search before Play for this target left out because they keep failing; empty when there
+     * is none. [streamsFor] does not ask them, so a reused list counts as loaded without them.
+     */
+    fun skippedFor(type: String, videoId: String, season: Int?, episode: Int?): List<SkippedAddon> {
+        if (type.isBlank() || videoId.isBlank()) return emptyList()
+        val key = keyOf(type, videoId, season, episode)
+        return synchronized(lock) { freshEntryLocked(key)?.skipped.orEmpty() }
+    }
+
+    /**
+     * Asks [skipped] behind a reused list and emits [reused] with each answer merged in by add-on name. Never fails;
+     * ends when every skipped add-on has answered or given up.
+     */
+    fun fillSkipped(
+        repository: StreamRepository,
+        reused: List<AddonStreams>,
+        skipped: List<SkippedAddon>,
+        type: String,
+        videoId: String,
+        season: Int?,
+        episode: Int?
+    ): Flow<List<AddonStreams>> = flow {
+        var shown = reused
+        skippedFill(repository, skipped, type, videoId, season, episode).collect { groups ->
+            val names = groups.mapTo(HashSet()) { it.addonName }
+            shown = shown.filterNot { it.addonName in names } + groups
+            emit(shown)
+        }
+    }
+
+    private fun skippedFill(
+        repository: StreamRepository,
+        skipped: List<SkippedAddon>,
+        type: String,
+        videoId: String,
+        season: Int?,
+        episode: Int?
+    ): Flow<List<AddonStreams>> = flow {
+        val t0 = SystemClock.elapsedRealtime()
+        val names = skipped.mapTo(HashSet()) { it.name }
+        val answered = HashSet<String>()
+        var failed = false
+        try {
+            repository.getStreamsFromAddons(type, videoId, season, episode, skipped.map { it.baseUrl }).collect { result ->
+                when (result) {
+                    is NetworkResult.Success -> {
+                        val groups = result.data.filter { it.addonName in names }
+                        groups.forEach { group ->
+                            if (answered.add(group.addonName)) {
+                                Log.i(TAG, "PREFETCH fill name=${group.addonName} ms=${SystemClock.elapsedRealtime() - t0} outcome=ok")
+                            }
+                        }
+                        if (groups.isNotEmpty()) emit(groups)
+                    }
+                    is NetworkResult.Error -> failed = true
+                    NetworkResult.Loading -> Unit
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            failed = true
+        }
+        val ms = SystemClock.elapsedRealtime() - t0
+        skipped.filterNot { it.name in answered }.forEach {
+            Log.i(TAG, "PREFETCH fill name=${it.name} ms=$ms outcome=${if (failed) "error" else "none"}")
         }
     }
 }

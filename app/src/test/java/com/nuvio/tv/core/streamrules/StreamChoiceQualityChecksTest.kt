@@ -1,0 +1,69 @@
+package com.nuvio.tv.core.streamrules
+
+import com.nuvio.tv.core.streamrules.StreamRulesFixtures.GB
+import com.nuvio.tv.core.streamrules.StreamRulesFixtures.stream
+import com.nuvio.tv.data.local.StreamAutoPlayMode
+import com.nuvio.tv.domain.model.StreamClientResolve
+import com.nuvio.tv.domain.model.StreamDebridCacheState
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class StreamChoiceQualityChecksTest {
+    private val twoHours = 2L * 60 * 60 * 1000
+    private fun rules(style: ViewingStyle) = StreamRules(style = style, choices = StylePresets.defaultChoices(style),
+        autoPlay = AutoPlayRules(mode = StreamAutoPlayMode.FIRST_STREAM))
+
+    @Test
+    fun `a 4K remux far too small for its label is pushed down and says why`() {
+        val fake = stream("Film.2016.2160p.BluRay.REMUX.HEVC.TrueHD.7.1-SomeGrp", sizeBytes = 8 * GB)
+        val real = stream("Film.2016.2160p.BluRay.REMUX.HEVC.TrueHD.7.1-OtherGrp", sizeBytes = 60 * GB)
+        val list = StreamChoice.rank(listOf(fake, real), rules(ViewingStyle.HOME_CINEMA), runtimeMs = twoHours)
+        assertEquals(real, list.shown.first().stream)
+        assertTrue(list.shown.first { it.stream == fake }.reasons.any { it.kind == ReasonKind.SMALL_FOR_LABEL })
+    }
+
+    @Test
+    fun `doubtful streams stay as fallbacks when good ones are few, and move to the hidden row when there are plenty`() {
+        val fake = stream("Film.2016.1080p.BluRay.x264-SomeGrp", sizeBytes = 1 * GB)
+        val few = (1..3).map { stream("Film.2016.1080p.WEB-DL.H.264-Grp$it", sizeBytes = 6 * GB) }
+        assertTrue(StreamChoice.rank(few + fake, rules(ViewingStyle.HD_1080), runtimeMs = twoHours).shown.any { it.stream == fake })
+        val many = (1..12).map { stream("Film.2016.1080p.WEB-DL.H.264-Grp$it", sizeBytes = 6 * GB) }
+        val list = StreamChoice.rank(many + fake, rules(ViewingStyle.HD_1080), runtimeMs = twoHours)
+        assertTrue(list.shown.none { it.stream == fake })
+        assertTrue(list.hidden.any { it.stream == fake && it.reasons.any { r -> r.kind == ReasonKind.SMALL_FOR_LABEL } })
+    }
+
+    @Test
+    fun `an uncached Real-Debrid web release is pushed down, a cached one is not`() {
+        fun rd(cached: Boolean) = stream("Film.2016.1080p.WEB-DL.DDP5.1.H.264-GRP", sizeBytes = 6 * GB, cache = null).copy(
+            clientResolve = StreamClientResolve(
+                type = "debrid", infoHash = null, fileIdx = null, magnetUri = null, sources = null, torrentName = null,
+                filename = null, mediaType = null, mediaId = null, mediaOnlyId = null, title = null, season = null,
+                episode = null, service = "realdebrid", serviceIndex = null, serviceExtension = null, isCached = cached
+            )
+        )
+        val uncached = StreamChoice.rank(listOf(rd(false)), rules(ViewingStyle.HD_1080), runtimeMs = twoHours).shown.first()
+        assertTrue(uncached.reasons.any { it.kind == ReasonKind.DEBRID_MAY_REFUSE })
+        val cached = StreamChoice.rank(listOf(rd(true)), rules(ViewingStyle.HD_1080), runtimeMs = twoHours).shown.first()
+        assertTrue(cached.reasons.none { it.kind == ReasonKind.DEBRID_MAY_REFUSE })
+    }
+
+    @Test
+    fun `a pack of the season still airing goes to the hidden row, an episode stays`() {
+        val pack = stream("Show.S03.1080p.WEB-DL.DDP5.1.H.264-GRP", sizeBytes = 20 * GB)
+        val episode = stream("Show.S03E05.1080p.WEB-DL.DDP5.1.H.264-GRP", sizeBytes = 2 * GB)
+        val oldPack = stream("Show.S02.1080p.WEB-DL.DDP5.1.H.264-GRP", sizeBytes = 20 * GB)
+        val list = StreamChoice.rank(listOf(pack, episode, oldPack), rules(ViewingStyle.HD_1080), runtimeMs = twoHours, airingSeason = 3)
+        assertTrue(list.hidden.any { it.stream == pack && it.reasons.any { r -> r.kind == ReasonKind.INCOMPLETE_PACK } })
+        assertTrue(list.shown.any { it.stream == episode } && list.shown.any { it.stream == oldPack })
+    }
+
+    @Test
+    fun `with no 4K remux or trusted 4K encode, an unknown 4K Blu-ray encode is pushed down in Home cinema`() {
+        val unknown4k = stream("Film.2016.2160p.BluRay.x265.HDR10.DTS-HD.MA.5.1-NoName", sizeBytes = 30 * GB)
+        val trusted1080 = stream("Film.2016.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-FraMeSToR", sizeBytes = 30 * GB)
+        val list = StreamChoice.rank(listOf(unknown4k, trusted1080), rules(ViewingStyle.HOME_CINEMA), runtimeMs = twoHours)
+        assertTrue(list.shown.first { it.stream == unknown4k }.reasons.any { it.kind == ReasonKind.UNTRUSTED_4K_ENCODE })
+    }
+}

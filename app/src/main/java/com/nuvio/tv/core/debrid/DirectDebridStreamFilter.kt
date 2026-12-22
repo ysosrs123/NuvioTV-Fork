@@ -32,14 +32,22 @@ object DirectDebridStreamFilter {
             size > FACTS_CACHE_SIZE
     }
     private val titlePatternCache = ConcurrentHashMap<String, TitlePattern>()
-    private val RESOLUTION_TOKENS = listOf(
-        resolutionRegex("2160p?", "4k", "uhd") to DebridStreamResolution.P2160,
-        resolutionRegex("1440p?", "2k") to DebridStreamResolution.P1440,
-        resolutionRegex("1080p?", "fhd") to DebridStreamResolution.P1080,
-        resolutionRegex("720p?", "hd") to DebridStreamResolution.P720,
+    // A stated line count wins over a word: "1080p UHD BluRay" is a 1080p encode of a UHD disc.
+    private val RESOLUTION_NUMBERS = listOf(
+        resolutionRegex("2160p?") to DebridStreamResolution.P2160,
+        resolutionRegex("1440p?") to DebridStreamResolution.P1440,
+        resolutionRegex("1080p?") to DebridStreamResolution.P1080,
+        resolutionRegex("720p?") to DebridStreamResolution.P720,
         resolutionRegex("576p?") to DebridStreamResolution.P576,
-        resolutionRegex("480p?", "sd") to DebridStreamResolution.P480,
+        resolutionRegex("480p?") to DebridStreamResolution.P480,
         resolutionRegex("360p?") to DebridStreamResolution.P360
+    )
+    private val RESOLUTION_WORDS = listOf(
+        resolutionRegex("4k", "uhd") to DebridStreamResolution.P2160,
+        resolutionRegex("2k") to DebridStreamResolution.P1440,
+        resolutionRegex("fhd") to DebridStreamResolution.P1080,
+        resolutionRegex("hd") to DebridStreamResolution.P720,
+        resolutionRegex("sd") to DebridStreamResolution.P480
     )
     private val DV_TEXT_REGEX = Regex("(^|[^a-z0-9])(dv|dovi|dolby[ ._-]?vision)([^a-z0-9]|$)")
     private val HDR_TEXT_REGEX = Regex("(^|[^a-z0-9])(hdr|hdr10|hdr10plus|hdr10\\+|hlg)([^a-z0-9]|$)")
@@ -372,7 +380,8 @@ object DirectDebridStreamFilter {
 
     private fun resolutionValue(value: String?): DebridStreamResolution? {
         val normalized = value?.lowercase().orEmpty()
-        return RESOLUTION_TOKENS.firstOrNull { (regex, _) -> regex.containsMatchIn(normalized) }?.second
+        return RESOLUTION_NUMBERS.firstOrNull { (regex, _) -> regex.containsMatchIn(normalized) }?.second
+            ?: RESOLUTION_WORDS.firstOrNull { (regex, _) -> regex.containsMatchIn(normalized) }?.second
     }
 
     private fun streamQuality(parsedQuality: String?, searchText: String): DebridStreamQuality {
@@ -580,7 +589,7 @@ object DirectDebridStreamFilter {
     private fun streamSize(stream: Stream): Long? =
         StreamTextSizeParser.effectiveSizeBytes(stream)
 
-    private fun streamSearchText(stream: Stream): String {
+    internal fun streamSearchText(stream: Stream): String {
         val parsed = stream.clientResolve?.stream?.raw?.parsed
         val parsedTexts = listOfNotNull(
             parsed?.resolution,
@@ -612,7 +621,7 @@ object DirectDebridStreamFilter {
     // Removes the media title from each text before languages are matched, so title words
     // ("The French Dispatch", "The Italian Job") are not read as the stream language. Only the
     // first match per text is removed: a release name repeats the title only as a language word.
-    private fun languageSearchText(stream: Stream): String {
+    internal fun languageSearchText(stream: Stream): String {
         val resolve = stream.clientResolve
         val titleRegexes = listOfNotNull(resolve?.stream?.raw?.parsed?.parsedTitle, resolve?.title)
             .mapNotNull { titlePattern(it) }

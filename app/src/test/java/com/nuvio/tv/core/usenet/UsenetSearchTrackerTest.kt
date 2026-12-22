@@ -41,6 +41,17 @@ class UsenetSearchTrackerTest {
         assertTrue(tracker.answeredSince("movie:tt1", screenStart))
     }
 
+    @Test fun `running while any search for the title is open`() {
+        assertFalse(tracker.running("movie:tt1"))
+        tracker.started("movie:tt1")
+        tracker.started("movie:tt1")
+        tracker.ended("movie:tt1")
+        assertTrue(tracker.running("movie:tt1"))
+        assertFalse(tracker.running("movie:tt2"))
+        tracker.ended("movie:tt1")
+        assertFalse(tracker.running("movie:tt1"))
+    }
+
     @Test fun `titles are tracked apart and extra ends do not go below zero`() {
         tracker.started("movie:tt1")
         tracker.ended("movie:tt2")

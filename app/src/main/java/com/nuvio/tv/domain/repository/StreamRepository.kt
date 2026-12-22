@@ -6,10 +6,24 @@ import com.nuvio.tv.domain.model.AddonStreams
 import com.nuvio.tv.domain.model.Stream
 import kotlinx.coroutines.flow.Flow
 
+/** An add-on a search before Play left out because it keeps failing. */
+data class SkippedAddon(val name: String, val baseUrl: String)
+
 interface StreamRepository {
     /** Opt-in pre-Play search. Implementations must keep work owned by the collector. */
     fun getStreamsForPrefetch(
         type: String, videoId: String, season: Int?, episode: Int?
+    ): Flow<NetworkResult<List<AddonStreams>>> = kotlinx.coroutines.flow.emptyFlow()
+
+    /** As above; add-ons left out because they keep failing are reported through [onSkipped] before any result. */
+    fun getStreamsForPrefetch(
+        type: String, videoId: String, season: Int?, episode: Int?,
+        onSkipped: (List<SkippedAddon>) -> Unit
+    ): Flow<NetworkResult<List<AddonStreams>>> = getStreamsForPrefetch(type, videoId, season, episode)
+
+    /** Asks only these add-ons (by base URL); no plugins, servers or Usenet. */
+    fun getStreamsFromAddons(
+        type: String, videoId: String, season: Int?, episode: Int?, baseUrls: List<String>
     ): Flow<NetworkResult<List<AddonStreams>>> = kotlinx.coroutines.flow.emptyFlow()
 
     /** Suspends local plugin work while playback owns the device, then resumes the same search. */
@@ -23,6 +37,9 @@ interface StreamRepository {
 
     /** Every add-on and server of the running search has answered; only local plugins are still out (or paused). */
     fun sourcesAnsweredExceptPlugins(type: String, videoId: String, season: Int?, episode: Int?): Boolean = false
+
+    /** Sources still searching for a title by name, or null when no search for it is known. */
+    fun sourcesStillSearching(type: String, videoId: String, season: Int?, episode: Int?): Set<String>? = null
 
     /** A built-in Usenet search for this title ended at or after [sinceElapsedMs] (elapsed realtime) and none is running. */
     fun builtInUsenetAnswered(type: String, videoId: String, season: Int?, episode: Int?, sinceElapsedMs: Long): Boolean = true

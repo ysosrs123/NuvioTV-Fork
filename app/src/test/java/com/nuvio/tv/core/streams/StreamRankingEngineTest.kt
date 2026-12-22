@@ -199,14 +199,14 @@ class StreamRankingEngineTest {
         assertEquals(0, StreamRankingEngine(profile).rank(listOf(facts)).single().score)
     }
     @Test fun `known failed releases do not make a conditional filter discard the last eligible alternative`() {
-        val rare = candidate("Film.1080p.WEB-DL-YTS")
+        val rare = candidate("Film.1080p.WEB-DL-aXXo")
         val failed = (1..5).map { candidate("Film.$it.1080p.WEB-DL-NTb", reliability = 2) }
         val engine = StreamRankingEngine(StreamRankingPresets.profile(StreamRankingPreset.BALANCED))
         assertTrue(engine.rank(listOf(rare) + failed).any { it.candidate == rare })
     }
 
     @Test fun `presets retain scarce compressed releases but prefer alternatives when enough remain`() {
-        val compressed = candidate("Film.1080p.WEB-DL-YTS")
+        val compressed = candidate("Film.1080p.WEB-DL-aXXo")
         val alternatives = (1..5).map { candidate("Film.$it.1080p.WEB-DL-NTb") }
         val engine = StreamRankingEngine(StreamRankingPresets.profile(StreamRankingPreset.BEST_QUALITY))
         assertEquals(compressed, engine.rank(alternatives.take(4) + compressed).last().candidate)

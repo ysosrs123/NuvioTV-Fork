@@ -129,11 +129,11 @@ object StreamQualityRank {
         val usenet = streams[winner].isUsenet()
         val other = order.drop(1).firstOrNull { streams[it].isUsenet() != usenet } ?: order.getOrNull(1) ?: return
         val reason = if (instantCopy) "instant-copy" else decidedBy(facts[winner], facts[other], containers[winner], containers[other])
+        val won = describe(streams[winner], facts[winner])
+        val runnerUp = describe(streams[other], facts[other])
+        com.nuvio.tv.data.repository.ArcStreamPicks.note(reason, won, runnerUp)
         runCatching {
-            android.util.Log.i(
-                "StreamQualityRank",
-                "R1_PICK winner=${describe(streams[winner], facts[winner])} runnerUp=${describe(streams[other], facts[other])} decidedBy=$reason"
-            )
+            android.util.Log.i("StreamQualityRank", "R1_PICK winner=$won runnerUp=$runnerUp decidedBy=$reason")
         }
     }
 

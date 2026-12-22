@@ -11,7 +11,12 @@ enum class AddonHealthLevel { HEALTHY, DEGRADED, DOWN, UNKNOWN }
  */
 enum class HealthOutcome { SUCCESS, EMPTY, FAILURE }
 
-data class HealthSample(val atMs: Long, val outcome: HealthOutcome, val latencyMs: Long)
+data class HealthSample(
+    val atMs: Long,
+    val outcome: HealthOutcome,
+    val latencyMs: Long,
+    val code: Int? = null
+)
 
 data class HealthRecord(
     val samples: List<HealthSample> = emptyList(),
@@ -59,10 +64,41 @@ object AddonHealthModel {
         val now = sample.atMs
         when {
             openUntil > now -> Unit
-            openUntil in 1..now -> if (successes >= SUCCESSES_TO_CLOSE) openUntil = 0L
+            openUntil in 1..now -> when {
+                successes >= SUCCESSES_TO_CLOSE -> openUntil = 0L
+                sample.outcome == HealthOutcome.FAILURE && failures >= FAILURES_TO_OPEN ->
+                    openUntil = now + COOLDOWN_MS
+            }
             else -> if (failures >= FAILURES_TO_OPEN) openUntil = now + COOLDOWN_MS
         }
         return HealthRecord(samples, failures, successes, openUntil)
+    }
+
+    /** Consecutive failures after which searches before Play leave an add-on out for a while. */
+    const val SKIP_AFTER_FAILURES = 3
+
+    fun backoffFor(failures: Int): Long = when {
+        failures >= 10 -> 60 * 60_000L
+        failures >= 6 -> 30 * 60_000L
+        failures >= SKIP_AFTER_FAILURES -> 10 * 60_000L
+        else -> 0L
+    }
+
+    data class SkipDecision(val failures: Int, val backoffLeftMs: Long, val lastCode: Int?, val lastMs: Long)
+
+    /**
+     * Whether a search before Play may leave this add-on out: it failed at least [SKIP_AFTER_FAILURES] times in a
+     * row, the last answer was a failure, and the backoff since that failure has not run out. Null asks it.
+     */
+    fun speculativeSkip(record: HealthRecord, nowMs: Long): SkipDecision? {
+        val failures = record.consecutiveFailures
+        if (failures < SKIP_AFTER_FAILURES) return null
+        val last = record.samples.lastOrNull() ?: return null
+        if (last.outcome != HealthOutcome.FAILURE) return null
+        val backoff = backoffFor(failures)
+        val left = (last.atMs + backoff - nowMs).coerceAtMost(backoff)
+        if (left <= 0L) return null
+        return SkipDecision(failures, left, last.code, last.latencyMs)
     }
 
     fun deriveLevel(
