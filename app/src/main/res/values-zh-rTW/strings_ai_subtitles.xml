@@ -3,6 +3,9 @@
     <string name="ai_subs_badge">AI</string>
     <string name="ai_subs_translate_into">翻譯成%1$s</string>
     <string name="ai_subs_from_service">來自英文 · %1$s</string>
+    <string name="ai_subs_source">來源：%1$s</string>
+    <string name="ai_subs_source_stream">來源：串流內附字幕</string>
+    <string name="ai_subs_source_file">來源：檔案內附字幕</string>
     <string name="ai_subs_from_service_rougher">來自英文 · %1$s · 較粗略</string>
     <string name="ai_subs_from_english_instead">改為從英文翻譯 · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">改為從英文翻譯 · %1$s · 較粗略</string>
@@ -60,7 +63,7 @@
     <string name="ai_subs_keys_title">AI 金鑰</string>
     <string name="ai_subs_keys_sub">用於 AI 字幕翻譯和 Scout 的您自己的金鑰：OpenRouter、Gemini、OpenAI、Claude 或 Groq。透過手機新增，並加密儲存在這台電視上。</string>
     <string name="ai_subs_quality_title">更高品質的翻譯</string>
-    <string name="ai_subs_quality_sub">OpenAI 使用 GPT-6.1 Terra，Claude 仍用 Sonnet。速度較慢，費用較高。Gemini 和 Groq 不受影響。</string>
+    <string name="ai_subs_quality_all_sub">每項服務使用其更強的模型：OpenAI 用 GPT-6.1 Terra，Gemini 用 Gemini 3.6 Flash，Claude 只用 Sonnet，OpenRouter 兩者都用。速度較慢、費用較高，但不超過每日上限。Groq 只有一個模型。</string>
     <string name="ai_subs_limit_title">AI 每日上限</string>
     <string name="ai_subs_limit_sub">此個人資料每天 AI 的最高花費（翻譯和 Scout 合計）。今天約已使用 %1$s。達到上限後 AI 會暫停。</string>
     <string name="ai_subs_limit_search">此個人資料每天 AI 的最高花費（翻譯和 Scout 合計）。達到上限後 AI 會暫停。</string>

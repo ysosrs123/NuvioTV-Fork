@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="licenses_attributions_seadex_body">Najbolja anime izdanja. Arc šalje samo AniList broj naslova. Da to zaustavite, isključite Anime u odeljku Pouzdane release grupe.</string>
+    <string name="stream_reason_seadex_group">od grupe koju SeaDex smatra najboljom</string>
+    <string name="stream_reason_seadex_release">najbolje anime izdanje na SeaDex-u</string>
+</resources>

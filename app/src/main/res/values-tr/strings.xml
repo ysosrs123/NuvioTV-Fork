@@ -3641,7 +3641,7 @@
     <string name="licenses_attributions_subtitle_fonts_title">Altyazı yazı tipleri</string>
     <string name="licenses_attributions_subtitle_fonts_body">Roboto, Montserrat, Asap Condensed ve Noto Sans (Noto Sans Arabic, Hebrew, Devanagari, Bengali ve Tamil ile birlikte), The Roboto Project Authors, The Montserrat Project Authors, The Asap Project Authors ve The Noto Project Authors tarafından. SIL Open Font License, Version 1.1 altında lisanslanmıştır.</string>
     <string name="licenses_attributions_media_servers_title">Jellyfin, Emby, Silo ve Plex</string>
-    <string name="licenses_attributions_media_servers_body">Nuvio Arc, kendi Jellyfin, Emby, Silo veya Plex sunucunuza bağlanır. Adları ve logoları sahiplerine aittir. Nuvio Arc; Jellyfin, Emby veya Silo ile bağlantılı veya onaylanmış değildir.</string>
+    <string name="licenses_attributions_media_servers_body">Nuvio Arc, kendi Jellyfin, Emby, Silo veya Plex sunucunuza bağlanır. Adları ve logoları sahiplerine aittir. Nuvio Arc; Plex, Jellyfin, Emby veya Silo ile bağlantılı veya onaylanmış değildir.</string>
     <string name="licenses_attributions_trash_title">TRaSH Guides</string>
     <string name="licenses_attributions_trash_body">Paylaşım grubu listeleri. MIT lisansı.</string>
     <string name="licenses_attributions_libdovi_title">libdovi</string>
@@ -3737,7 +3737,6 @@
     <string name="autoplay_quality_rules_title">Kalite kuralları</string>
     <string name="autoplay_quality_rules_subtitle">Bağlı Servisler\'deki filtreler, sıralama ve paylaşım grubu kademeleri.</string>
     <string name="stream_sort_sources">Kaynakları sırala</string>
-    <string name="stream_sort_sources_sub">Yayın listesinin sırası. Sıralanan her iki seçenek de Kalite kurallarınızdaki çözünürlük sırasını izler.</string>
     <string name="stream_sort_sources_source_order">Kaynak sırası</string>
     <string name="stream_sort_sources_best_first">Önce en iyi kalite</string>
     <string name="stream_sort_sources_resolution_then_size">Çözünürlük, sonra boyut</string>
@@ -4103,7 +4102,6 @@
     <string name="v2_page_background_plain">Düz</string>
     <string name="v2_page_background_help">Stili izle her stile kendi sayfasını verir: Frosted Glass arkasında içeriğin görseli, Pure Black ve Obsidian arkasında siyah. Görsel her zaman seçili içeriği gösterir, Ayarlar ise sonuncuyu korur. Düz, stilin resimsiz sayfasıdır.</string>
     <string name="v2_colour_from_artwork">Görselden</string>
-    <string name="v2_colour_from_artwork_elsewhere">Her yapımın sayfalarında kendi rengi. Diğer yerlerde: %1$s.</string>
     <string name="theme_color_silver">Gümüş</string>
     <string name="v2_glint_ring_title">Parıltı halkası</string>
     <string name="v2_glint_frost">Buzlu parıltı</string>
@@ -4234,9 +4232,9 @@
     <string name="seek_thumbnails_mode_all">4K dahil tüm çözünürlükler</string>
     <string name="seek_thumbnails_mode_all_desc">SD, HD ve 4K içerikler. Küçük cihazlarda bazı 4K küçük resimler yalnızca duraklatılmışken veya izlemeyi bıraktıktan sonra oluşturulur.</string>
     <string name="seek_thumbnails_prepare_title">Oynatmadan önce küçük resimleri oluştur</string>
-    <string name="seek_thumbnails_prepare_subtitle">Bir içeriğin sarma küçük resimlerini oynatma başlamadan önce oluşturur.</string>
+    <string name="seek_thumbnails_prepare_subtitle">Bir içeriğin sarma küçük resimlerini oynatma başlamadan önce oluşturur. En çok küçük cihazlardaki 4K içerikler için kullanışlıdır.</string>
     <string name="seek_thumbnails_prepare_off">Kapalı</string>
-    <string name="seek_thumbnails_prepare_off_desc">Hemen oynatmaya başlar; küçük resimler duraklatılmışken ve izlemeyi bıraktıktan sonra oluşturulur.</string>
+    <string name="seek_thumbnails_prepare_off_desc">Hemen oynatmaya başlar; küçük resimler oynatma sırasında oluşturulur. Küçük cihazlarda 4K küçük resimler duraklatılmışken ve izlemeyi bıraktıktan sonra oluşturulur.</string>
     <string name="seek_thumbnails_prepare_on">Açık</string>
     <string name="seek_thumbnails_prepare_on_desc">Bir içeriğin sarma küçük resimlerini başlamadan önce oluşturur. \"Şimdi izlemeye başla\" veya Geri, oynatmayı istediğiniz an başlatır.</string>
     <string name="seek_thumbnails_prepare_on_small_desc">Bu cihazda 4K filmler, küçük resimleri oluşturulduktan sonra yüklenir.</string>

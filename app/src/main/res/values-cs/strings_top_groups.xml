@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="top_groups_first">Nejdřív špičkové release skupiny</string>
+    <string name="top_groups_first_sub">Z jakéhokoli zdroje: nejlepší ze SeaDexu, pak TRaSH úroveň 1, 2 a 3, pokud se hodí k televizi a rychlosti</string>
+    <string name="stream_reason_top_group">špičková release skupina · %1$s</string>
+</resources>

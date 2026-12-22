@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servers_silo_route_removed_notice">Silo ahora usa su propio inicio de sesión. Abre Ajustes &gt; Servidores multimedia para iniciar sesión de nuevo.</string>
+</resources>

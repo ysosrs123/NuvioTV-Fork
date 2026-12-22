@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Nuvio-test additions -->
+    <string name="speech_subs_row">A partir de la voz (inglés)</string>
+    <string name="speech_subs_offer">Creados en este dispositivo · gratis · no se envía nada</string>
+    <string name="speech_subs_too_slow">Demasiado lento en este dispositivo</string>
+    <string name="speech_subs_downloading">Preparando · %1$d%% de %2$d MB</string>
+    <string name="speech_subs_download_failed">Descarga detenida · selecciona para reintentar</string>
+    <string name="speech_subs_listening">Escuchando en este dispositivo</string>
+    <string name="speech_subs_listening_ready">Escuchando en este dispositivo · %1$d min listos</string>
+    <string name="speech_subs_low_memory">En pausa mientras el dispositivo tiene poca memoria</string>
+    <string name="speech_subs_dialog_title">¿Crear subtítulos a partir de la voz?</string>
+    <string name="speech_subs_dialog_body">Arc escucha el audio en inglés de la película en este dispositivo y escribe los subtítulos mientras se reproduce. No se envía nada a ningún lado y no cuesta nada. Requiere una descarga única de %1$d MB. Las líneas empiezan unos 10 segundos después de activarlo, y algunas palabras pueden ser incorrectas.</string>
+    <string name="speech_subs_download">Descargar</string>
+    <string name="speech_subs_too_slow_notice">Este dispositivo es demasiado lento para crear subtítulos a partir de la voz mientras se reproduce una película</string>
+    <string name="speech_subs_settings_title">Subtítulos a partir de la voz</string>
+    <string name="speech_subs_settings_sub">Subtítulos en inglés creados en este dispositivo a partir del sonido de la película, se eligen en el menú de subtítulos</string>
+    <string name="speech_subs_switch_sub">Desactivado de forma predeterminada. Al activarlo, el menú de subtítulos ofrece subtítulos en inglés creados en este equipo a partir del sonido de la película. Usa unos 350 MB de memoria mientras funciona.</string>
+    <string name="speech_subs_model_title">Modelo de voz</string>
+    <string name="speech_subs_settings_downloaded">Descargado · %1$d MB</string>
+    <string name="speech_subs_settings_absent">No descargado</string>
+    <string name="speech_subs_settings_downloading">Descargando · %1$d%%</string>
+    <string name="speech_subs_delete_title">¿Eliminar el modelo de voz?</string>
+    <string name="speech_subs_delete_body">Esto libera %1$d MB. Los subtítulos a partir de la voz pedirán descargarlo de nuevo la próxima vez.</string>
+    <string name="speech_subs_delete">Eliminar</string>
+    <string name="speech_subs_keep">Conservar</string>
+    <string name="licenses_attributions_speech_subs_title">Subtítulos a partir de la voz</string>
+    <string name="licenses_attributions_speech_subs_body">Los subtítulos a partir de la voz usan NVIDIA Parakeet TDT 0.6B v2 (CC-BY-4.0, NVIDIA) en la exportación int8 de sherpa-onnx (k2-fsa), que solo se descarga si lo eliges.</string>
+</resources>

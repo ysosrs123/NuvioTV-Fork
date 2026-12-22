@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_follow_artwork_title">Χρώμα από την εικόνα</string>
+    <string name="v2_follow_artwork_subtitle">Οι σελίδες τίτλων παίρνουν το χρώμα τους από την εικόνα, όπως και το μενού και η επάνω γραμμή. Παντού αλλού χρησιμοποιείται το χρώμα σας.</string>
+</resources>

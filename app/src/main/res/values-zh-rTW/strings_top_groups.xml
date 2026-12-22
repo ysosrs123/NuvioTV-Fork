@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="top_groups_first">頂級發行組優先</string>
+    <string name="top_groups_first_sub">來自任何來源：先選 SeaDex 最佳，再選 TRaSH 第 1、2、3 級，前提是適合你的電視和網速</string>
+    <string name="stream_reason_top_group">頂級發行組 · %1$s</string>
+</resources>

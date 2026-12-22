@@ -89,8 +89,6 @@
     <string name="servers_error_forbidden">Denne brukeren har ikke tilgang.</string>
     <string name="servers_error_failed">Kunne ikke koble til serveren.</string>
     <string name="servers_error_website">Denne adressen åpner et nettsted, ikke en medieserver. Skriv inn serverens egen adresse.</string>
-    <string name="servers_error_silo_website">Nuvio Arc fant ikke Jellyfin-adressen til denne Silo-serveren. Åpne «Settings &gt; Connect Apps &gt; Jellyfin-compatible app» i Silo og skriv inn adressen som vises under «Server».</string>
-    <string name="servers_error_silo_jellyfin_off">Jellyfin-apper er slått av på denne Silo-serveren. Be serverens eier om å slå dem på.</string>
     <string name="servers_error_profile_needed">Legg til # og navnet på Silo-profilen din på slutten av brukernavnet, for eksempel navn#Profil eller navn#1234#Profil.</string>
     <string name="servers_error_profile_not_found">Silo leser delen etter siste # som et profilnavn og har ingen profil med det navnet. Hvis brukernavnet ditt inneholder #, legger du til # og profilnavnet på slutten, for eksempel navn#1234#Profil.</string>
     <string name="servers_error_profile_pin">Denne Silo-profilen har en PIN. Legg til # og PIN-en i passordet, for eksempel passord#1234.</string>
@@ -99,7 +97,6 @@
     <string name="servers_error_pin_wrong">Profil-PIN-en etter # i passordet er feil.</string>
     <string name="servers_error_temporary_password">Silo-passordet ditt er midlertidig. Logg inn på nettstedet til Silo én gang for å velge et nytt.</string>
     <string name="servers_error_password_sign_in_off">Pålogging med passord er slått av på denne serveren. Be serverens eier om en konto med passord.</string>
-    <string name="servers_silo_hint">Adressen du åpner Silo med, fungerer her. Brukernavnet og profilen din finner du i Silo under «Settings &gt; Connect Apps &gt; Jellyfin-compatible app».</string>
     <string name="servers_failure_auth">Logg inn på denne serveren igjen i Innstillinger.</string>
     <string name="servers_failure_unreachable">Serveren er utilgjengelig.</string>
     <string name="servers_failure_not_found">Dette elementet finnes ikke lenger på serveren.</string>
@@ -132,15 +129,10 @@
     <string name="library_servers_empty_title">Ingen biblioteker valgt</string>
     <string name="library_servers_empty_message">Velg hvilke biblioteker som skal vises, i Innstillinger under Content &amp; discovery, deretter Medieservere.</string>
     <string name="library_server_load_failed">Kunne ikke laste inn %1$s</string>
-    <string name="servers_add_silo_description">Logg inn med en kode, Silo-passordet ditt eller Silos Jellyfin-adresse.</string>
+    <string name="servers_add_silo_description">Logg inn med en kode på telefonen eller med Silo-passordet ditt.</string>
     <string name="silo_setup_title">Legg til Silo</string>
     <string name="silo_setup_subtitle">Adressen du åpner Silo med, fungerer her.</string>
-    <string name="silo_setup_how">Tilkoblingsmåte</string>
     <string name="silo_method_native">Silo-pålogging</string>
-    <string name="silo_method_native_recommended">Silo-pålogging (anbefalt)</string>
-    <string name="silo_method_native_description">Logg inn med en kode på telefonen eller med Silo-passordet ditt. Fungerer med alle måtene serveren din logger inn folk på (passord, OpenID Connect, LDAP, Tailscale). Henter Silo-profilene dine og radene fra Silo-Hjem.</string>
-    <string name="silo_method_jellyfin">Jellyfin-kompatibel</string>
-    <string name="silo_method_jellyfin_description">Bruker Silos adresse for Jellyfin-apper, med brukernavn og passord (navn#Profil for en profil). Slik har Nuvio Arc koblet til Silo hittil.</string>
     <string name="silo_setup_next">Neste</string>
     <string name="silo_code_step_open">Skann koden på telefonen eller åpne %1$s</string>
     <string name="silo_code_step_sign_in">Logg inn der slik du pleier</string>

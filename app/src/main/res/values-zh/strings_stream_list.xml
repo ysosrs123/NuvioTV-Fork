@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_list_play_best">播放最适合此电视的</string>
+    <string name="stream_list_play_addon_pick">播放 %1$s 的首选</string>
+    <string name="stream_list_tier_addon_order">按您的扩展顺序</string>
+    <plurals name="stream_list_count">
+        <item quantity="other">%d 个流</item>
+    </plurals>
+    <string name="stream_list_count_filtered">%1$d / %2$d</string>
+    <string name="stream_list_heading_end">%1$s · %2$s</string>
+    <string name="stream_list_hidden_rules">被您的画质规则隐藏 (%d)</string>
+    <string name="stream_list_show">显示</string>
+    <string name="stream_list_hide">隐藏</string>
+    <plurals name="stream_list_also_on">
+        <item quantity="other">另有 %d 个来源也有</item>
+    </plurals>
+    <string name="stream_list_filter">筛选</string>
+    <string name="stream_list_filter_on">筛选 (%d)</string>
+    <string name="stream_list_sort_title">排序此列表</string>
+    <string name="stream_list_sort_subtitle">仅本次有效。已保存的设置保持不变。</string>
+    <string name="stream_list_sort_best">最佳匹配</string>
+    <string name="stream_list_sort_best_style">您的观影风格</string>
+    <string name="stream_list_sort_best_rules">您的画质规则</string>
+    <string name="stream_list_sort_addons">您的扩展顺序</string>
+    <string name="stream_list_sort_addons_desc">按您的扩展列出的顺序</string>
+    <string name="stream_list_sort_resolution">分辨率，然后大小</string>
+    <string name="stream_list_sort_resolution_desc">分辨率最高的优先，然后是最大的文件</string>
+    <string name="stream_list_sort_quickest">启动最快</string>
+    <string name="stream_list_sort_quickest_desc">可立即播放的和较小的文件优先</string>
+    <string name="stream_list_filter_title">筛选此列表</string>
+    <string name="stream_list_filter_subtitle">仅限此影片。显示 %2$d 个流中的 %1$d 个。</string>
+    <string name="stream_list_filter_note">只要任一音轨被允许，流就会保留：带 DTS-HD MA 和 Dolby Digital 的 remux 会播放 Dolby Digital 音轨。</string>
+    <string name="stream_list_filter_clear">清除</string>
+    <string name="stream_list_filter_done">完成</string>
+    <string name="stream_list_filter_show">显示</string>
+    <string name="stream_list_filter_only">仅</string>
+    <string name="stream_list_filter_hide">隐藏</string>
+    <string name="stream_list_filter_tv">此电视已隐藏</string>
+    <string name="stream_list_group_quick">快捷</string>
+    <string name="stream_list_group_picture">画面</string>
+    <string name="stream_list_group_source">来源</string>
+    <string name="stream_list_group_sound">声音</string>
+    <string name="stream_list_group_video">视频格式</string>
+    <string name="stream_list_key_ready">可立即播放</string>
+    <string name="stream_list_key_dv_only">仅 Dolby Vision</string>
+    <string name="stream_list_key_dv_hdr10">Dolby Vision + HDR10</string>
+    <string name="stream_list_key_hdr10_plus">HDR10+</string>
+    <string name="stream_list_key_hdr10">HDR10</string>
+    <string name="stream_list_key_sdr">SDR</string>
+    <string name="stream_list_key_remux">Remux</string>
+    <string name="stream_list_key_bluray">Blu-ray 压制</string>
+    <string name="stream_list_key_web_dl">WEB-DL</string>
+    <string name="stream_list_key_atmos">Atmos</string>
+    <string name="stream_list_key_truehd">Dolby TrueHD</string>
+    <string name="stream_list_key_dts_x">DTS:X</string>
+    <string name="stream_list_key_dts_hd_ma">DTS-HD MA</string>
+    <string name="stream_list_key_dts">DTS</string>
+    <string name="stream_list_key_dolby_digital">Dolby Digital (DD+, DD)</string>
+    <string name="stream_list_key_hevc">HEVC</string>
+    <string name="stream_list_key_h264">H.264</string>
+    <string name="stream_list_key_av1">AV1</string>
+    <string name="stream_list_key_vc1">VC-1</string>
+    <string name="stream_list_key_vp9">VP9</string>
+    <string name="stream_list_key_hi10p">Hi10P</string>
+    <plurals name="stream_list_show_more">
+        <item quantity="other">再显示 %d 个</item>
+    </plurals>
+    <string name="stream_list_pair">%1$s %2$s</string>
+    <string name="stream_list_pair_other">其他版本</string>
+    <string name="stream_list_res_4k">4K</string>
+    <string name="stream_list_res_sd">SD</string>
+    <string name="stream_list_source_webrip">WEBRip</string>
+    <string name="stream_list_source_hdtv">HDTV</string>
+    <string name="stream_list_source_dvd">DVD</string>
+    <string name="stream_list_source_cinema">影院录制版</string>
+</resources>

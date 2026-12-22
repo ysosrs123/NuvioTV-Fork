@@ -3645,7 +3645,7 @@
     <string name="licenses_attributions_subtitle_fonts_title">Typsnitt för undertexter</string>
     <string name="licenses_attributions_subtitle_fonts_body">Roboto, Montserrat, Asap Condensed och Noto Sans (med Noto Sans Arabic, Hebrew, Devanagari, Bengali och Tamil) av The Roboto Project Authors, The Montserrat Project Authors, The Asap Project Authors och The Noto Project Authors. Licensierade under SIL Open Font License, Version 1.1.</string>
     <string name="licenses_attributions_media_servers_title">Jellyfin, Emby, Silo och Plex</string>
-    <string name="licenses_attributions_media_servers_body">Nuvio Arc ansluter till din egen Jellyfin-, Emby, Silo- eller Plex-server. Namnen och logotyperna tillhör sina ägare. Nuvio Arc har ingen koppling till och är inte godkänt av Jellyfin, Emby eller Silo.</string>
+    <string name="licenses_attributions_media_servers_body">Nuvio Arc ansluter till din egen Jellyfin-, Emby, Silo- eller Plex-server. Namnen och logotyperna tillhör sina ägare. Nuvio Arc har ingen koppling till och är inte godkänt av Plex, Jellyfin, Emby eller Silo.</string>
     <string name="licenses_attributions_trash_title">TRaSH Guides</string>
     <string name="licenses_attributions_trash_body">Listor över releasegrupper. MIT-licens.</string>
     <string name="licenses_attributions_libdovi_title">libdovi</string>
@@ -3743,7 +3743,6 @@
     <string name="autoplay_quality_rules_title">Kvalitetsregler</string>
     <string name="autoplay_quality_rules_subtitle">Filter, sortering och nivåer för releasegrupper i Anslutna tjänster.</string>
     <string name="stream_sort_sources">Sortera källor</string>
-    <string name="stream_sort_sources_sub">Ordningen i strömlistan. Båda sorterade alternativen följer upplösningsordningen i dina Kvalitetsregler.</string>
     <string name="stream_sort_sources_source_order">Källornas ordning</string>
     <string name="stream_sort_sources_best_first">Bästa kvalitet först</string>
     <string name="stream_sort_sources_resolution_then_size">Upplösning, sedan storlek</string>
@@ -4109,7 +4108,6 @@
     <string name="v2_page_background_plain">Enkel</string>
     <string name="v2_page_background_help">Följ stilen ger varje stil en egen sida: titelns bild bakom Frosted Glass, svart bakom Pure Black och Obsidian. Bild visar alltid den valda titeln, och Inställningar behåller den senaste. Enkel är stilens sida utan bilder.</string>
     <string name="v2_colour_from_artwork">Från bilden</string>
-    <string name="v2_colour_from_artwork_elsewhere">Varje titel har sin egen färg på sina sidor. På andra ställen: %1$s.</string>
     <string name="theme_color_silver">Silver</string>
     <string name="v2_glint_ring_title">Glimtring</string>
     <string name="v2_glint_frost">Frostglimt</string>
@@ -4240,9 +4238,9 @@
     <string name="seek_thumbnails_mode_all">Alla upplösningar, även 4K</string>
     <string name="seek_thumbnails_mode_all_desc">SD-, HD- och 4K-titlar. På mindre enheter skapas vissa 4K-miniatyrer bara vid paus eller när du slutat titta.</string>
     <string name="seek_thumbnails_prepare_title">Skapa miniatyrer före uppspelning</string>
-    <string name="seek_thumbnails_prepare_subtitle">Skapa en titels spolningsminiatyrer innan den börjar spelas.</string>
+    <string name="seek_thumbnails_prepare_subtitle">Skapa en titels spolningsminiatyrer innan den börjar spelas. Mest användbart för 4K-titlar på mindre enheter.</string>
     <string name="seek_thumbnails_prepare_off">Av</string>
-    <string name="seek_thumbnails_prepare_off_desc">Börja spela direkt; miniatyrer skapas vid paus och när du slutat titta.</string>
+    <string name="seek_thumbnails_prepare_off_desc">Börja spela direkt; miniatyrer skapas medan titeln spelas. På mindre enheter skapas 4K-miniatyrer vid paus och när du slutat titta.</string>
     <string name="seek_thumbnails_prepare_on">På</string>
     <string name="seek_thumbnails_prepare_on_desc">Skapa en titels spolningsminiatyrer innan den startar. \"Börja titta nu\" eller Tillbaka startar uppspelningen när som helst.</string>
     <string name="seek_thumbnails_prepare_on_small_desc">På den här enheten läses 4K-filmer in när deras miniatyrer är skapade.</string>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="coming_up_filter_on_hold">Pozastavené seriály</string>
+    <string name="coming_up_filter_on_hold_sub">Seriály, ktoré máte v Simkl pozastavené</string>
+    <string name="coming_up_filter_not_started">Nezačaté seriály</string>
+    <string name="coming_up_filter_not_started_sub">Uložené v zozname na pozretie, Plan to watch alebo v knižnici, nič zatiaľ nepozreté</string>
+    <string name="coming_up_filter_films">Filmy</string>
+    <string name="coming_up_filter_films_sub">Nadchádzajúce filmy, ktoré ste si uložili</string>
+</resources>

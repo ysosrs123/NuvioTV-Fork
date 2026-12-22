@@ -3588,7 +3588,7 @@
     <string name="licenses_attributions_avatars_title">Ảnh đại diện xem chung</string>
     <string name="licenses_attributions_avatars_body">Tạo bằng DiceBear, phối lại từ các thiết kế sau: \"Fun Emoji\" của Davis Uche và \"Adventurer\" của Lisa Wischofsky, theo giấy phép CC BY 4.0 (creativecommons.org/licenses/by/4.0). \"Lorelei\" của Lisa Wischofsky, \"Notionists\" của Zoish, \"Pixel Art\" và \"Thumbs\" của DiceBear, CC0 1.0. \"Bottts\" của Pablo Stanley, miễn phí cho mục đích cá nhân và thương mại. Mặt động vật lấy từ Twemoji của Twitter, Inc. và những người đóng góp khác, theo giấy phép CC BY 4.0.</string>
     <string name="licenses_attributions_media_servers_title">Jellyfin, Emby, Silo và Plex</string>
-    <string name="licenses_attributions_media_servers_body">Nuvio Arc kết nối với máy chủ Jellyfin, Emby, Silo hoặc Plex của riêng bạn. Tên và logo của chúng thuộc về chủ sở hữu tương ứng. Nuvio Arc không liên kết hoặc được xác nhận bởi Jellyfin, Emby hay Silo.</string>
+    <string name="licenses_attributions_media_servers_body">Nuvio Arc kết nối với máy chủ Jellyfin, Emby, Silo hoặc Plex của riêng bạn. Tên và logo của chúng thuộc về chủ sở hữu tương ứng. Nuvio Arc không liên kết hoặc được xác nhận bởi Plex, Jellyfin, Emby hay Silo.</string>
     <string name="licenses_attributions_trash_title">TRaSH Guides</string>
     <string name="licenses_attributions_trash_body">Danh sách nhóm phát hành. Giấy phép MIT.</string>
     <string name="licenses_attributions_libdovi_title">libdovi</string>
@@ -3680,7 +3680,6 @@
     <string name="autoplay_quality_rules_title">Quy tắc chất lượng</string>
     <string name="autoplay_quality_rules_subtitle">Bộ lọc, sắp xếp và các bậc nhóm phát hành trong Dịch vụ liên kết.</string>
     <string name="stream_sort_sources">Sắp xếp nguồn</string>
-    <string name="stream_sort_sources_sub">Thứ tự của danh sách luồng. Cả hai tùy chọn sắp xếp đều theo thứ tự độ phân giải trong Quy tắc chất lượng của bạn.</string>
     <string name="stream_sort_sources_source_order">Thứ tự nguồn</string>
     <string name="stream_sort_sources_best_first">Chất lượng cao nhất trước</string>
     <string name="stream_sort_sources_resolution_then_size">Độ phân giải, rồi dung lượng</string>
@@ -4092,9 +4091,9 @@
     <string name="seek_thumbnails_mode_all">Mọi độ phân giải, kể cả 4K</string>
     <string name="seek_thumbnails_mode_all_desc">Nội dung SD, HD và 4K. Trên thiết bị nhỏ, một số ảnh thu nhỏ 4K chỉ được tạo khi tạm dừng hoặc sau khi bạn ngừng xem.</string>
     <string name="seek_thumbnails_prepare_title">Tạo ảnh thu nhỏ trước khi phát</string>
-    <string name="seek_thumbnails_prepare_subtitle">Tạo ảnh thu nhỏ khi tua của nội dung trước khi bắt đầu phát.</string>
+    <string name="seek_thumbnails_prepare_subtitle">Tạo ảnh thu nhỏ khi tua của nội dung trước khi bắt đầu phát. Hữu ích nhất cho nội dung 4K trên các thiết bị nhỏ hơn.</string>
     <string name="seek_thumbnails_prepare_off">Tắt</string>
-    <string name="seek_thumbnails_prepare_off_desc">Phát ngay; ảnh thu nhỏ được tạo khi tạm dừng và sau khi bạn ngừng xem.</string>
+    <string name="seek_thumbnails_prepare_off_desc">Phát ngay; ảnh thu nhỏ được tạo trong khi phát. Trên các thiết bị nhỏ hơn, ảnh thu nhỏ 4K được tạo khi tạm dừng và sau khi bạn ngừng xem.</string>
     <string name="seek_thumbnails_prepare_on">Bật</string>
     <string name="seek_thumbnails_prepare_on_desc">Tạo ảnh thu nhỏ khi tua của nội dung trước khi bắt đầu. \"Xem ngay\" hoặc Quay lại sẽ bắt đầu phát bất cứ lúc nào.</string>
     <string name="seek_thumbnails_prepare_on_small_desc">Trên thiết bị này, phim 4K được tải sau khi tạo xong ảnh thu nhỏ.</string>
@@ -4405,7 +4404,6 @@
     <string name="v2_page_background_plain">Trơn</string>
     <string name="v2_page_background_help">Theo phong cách cho mỗi phong cách một trang riêng: ảnh của nội dung sau Frosted Glass, nền đen sau Pure Black và Obsidian. Ảnh hiển thị luôn hiện nội dung đang chọn, còn Cài đặt giữ nội dung gần nhất. Trơn là trang của phong cách không có hình ảnh.</string>
     <string name="v2_colour_from_artwork">Từ ảnh hiển thị</string>
-    <string name="v2_colour_from_artwork_elsewhere">Mỗi phim có màu riêng trên các trang của phim đó. Nơi khác: %1$s.</string>
     <string name="theme_color_silver">Bạc</string>
     <string name="v2_glint_ring_title">Vòng lấp lánh</string>
     <string name="v2_glint_frost">Lấp lánh mờ</string>

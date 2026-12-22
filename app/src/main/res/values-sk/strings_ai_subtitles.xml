@@ -3,6 +3,9 @@
     <string name="ai_subs_badge">AI</string>
     <string name="ai_subs_translate_into">Preložiť do jazyka: %1$s</string>
     <string name="ai_subs_from_service">Z angličtiny · %1$s</string>
+    <string name="ai_subs_source">Zdroj: %1$s</string>
+    <string name="ai_subs_source_stream">Zdroj: titulky streamu</string>
+    <string name="ai_subs_source_file">Zdroj: titulky priamo v súbore</string>
     <string name="ai_subs_from_service_rougher">Z angličtiny · %1$s · menej presne</string>
     <string name="ai_subs_from_english_instead">Namiesto toho z angličtiny · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">Namiesto toho z angličtiny · %1$s · menej presne</string>
@@ -60,7 +63,7 @@
     <string name="ai_subs_keys_title">Kľúče AI</string>
     <string name="ai_subs_keys_sub">Váš vlastný kľúč na preklad titulkov pomocou AI a pre Scout: OpenRouter, Gemini, OpenAI, Claude alebo Groq. Pridáva sa z telefónu a v tomto televízore je uložený zašifrovane.</string>
     <string name="ai_subs_quality_title">Kvalitnejšie preklady</string>
-    <string name="ai_subs_quality_sub">OpenAI používa GPT-6.1 Terra a Claude zostáva pri Sonnet. Pomalšie a drahšie. Gemini a Groq sa to netýka.</string>
+    <string name="ai_subs_quality_all_sub">Každá služba použije svoj silnejší model: GPT-6.1 Terra pri OpenAI, Gemini 3.6 Flash pri Gemini, len Sonnet pri Claude, oba pri OpenRouter. Pomalšie a drahšie, v rámci denného limitu. Groq má jeden model.</string>
     <string name="ai_subs_limit_title">Denný limit AI</string>
     <string name="ai_subs_limit_sub">Najviac, koľko smie AI na tomto profile denne stáť, za preklad a Scout spolu. Dnes využité asi %1$s. AI sa na limite pozastaví.</string>
     <string name="ai_subs_limit_search">Najviac, koľko smie AI na tomto profile denne stáť, za preklad a Scout spolu. AI sa na limite pozastaví.</string>

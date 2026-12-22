@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Nuvio-test additions -->
+    <string name="speech_subs_row">Dal parlato (inglese)</string>
+    <string name="speech_subs_offer">Creati su questo dispositivo · gratis · non viene inviato nulla</string>
+    <string name="speech_subs_too_slow">Troppo lento su questo dispositivo</string>
+    <string name="speech_subs_downloading">Preparazione · %1$d%% di %2$d MB</string>
+    <string name="speech_subs_download_failed">Download interrotto · seleziona per riprovare</string>
+    <string name="speech_subs_listening">In ascolto su questo dispositivo</string>
+    <string name="speech_subs_listening_ready">In ascolto su questo dispositivo · %1$d min pronti</string>
+    <string name="speech_subs_low_memory">In pausa finché il dispositivo ha poca memoria</string>
+    <string name="speech_subs_dialog_title">Creare i sottotitoli dal parlato?</string>
+    <string name="speech_subs_dialog_body">Arc ascolta l\'audio inglese del film su questo dispositivo e scrive i sottotitoli durante la riproduzione. Non viene inviato nulla e non costa niente. Serve un download una tantum di %1$d MB. Le righe iniziano circa 10 secondi dopo l\'attivazione e alcune parole possono essere sbagliate.</string>
+    <string name="speech_subs_download">Scarica</string>
+    <string name="speech_subs_too_slow_notice">Questo dispositivo è troppo lento per creare sottotitoli dal parlato durante un film</string>
+    <string name="speech_subs_settings_title">Sottotitoli dal parlato</string>
+    <string name="speech_subs_settings_sub">Sottotitoli inglesi creati su questo dispositivo dal suono del film, da scegliere nel menu dei sottotitoli</string>
+    <string name="speech_subs_switch_sub">Disattivato per impostazione predefinita. Se attivo, il menu sottotitoli offre sottotitoli in inglese creati su questo dispositivo dal sonoro del film. Usa circa 350 MB di memoria mentre è in funzione.</string>
+    <string name="speech_subs_model_title">Modello vocale</string>
+    <string name="speech_subs_settings_downloaded">Scaricato · %1$d MB</string>
+    <string name="speech_subs_settings_absent">Non scaricato</string>
+    <string name="speech_subs_settings_downloading">Download in corso · %1$d%%</string>
+    <string name="speech_subs_delete_title">Eliminare il modello vocale?</string>
+    <string name="speech_subs_delete_body">Libera %1$d MB. I sottotitoli dal parlato chiederanno di scaricarlo di nuovo la prossima volta.</string>
+    <string name="speech_subs_delete">Elimina</string>
+    <string name="speech_subs_keep">Mantieni</string>
+    <string name="licenses_attributions_speech_subs_title">Sottotitoli dal parlato</string>
+    <string name="licenses_attributions_speech_subs_body">I sottotitoli dal parlato usano NVIDIA Parakeet TDT 0.6B v2 (CC-BY-4.0, NVIDIA) nell\'export sherpa-onnx int8 (k2-fsa), scaricato solo quando lo scegli.</string>
+</resources>

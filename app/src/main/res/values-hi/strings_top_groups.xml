@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="top_groups_first">पहले शीर्ष रिलीज़ ग्रुप</string>
+    <string name="top_groups_first_sub">किसी भी स्रोत से: SeaDex पर सबसे अच्छा, फिर TRaSH टियर 1, 2 और 3, अगर यह आपके टीवी और स्पीड के लायक हो</string>
+    <string name="stream_reason_top_group">शीर्ष रिलीज़ ग्रुप · %1$s</string>
+</resources>

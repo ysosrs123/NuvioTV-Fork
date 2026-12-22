@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servers_silo_route_removed_notice">O Silo usa agora o seu próprio início de sessão. Abre Definições &gt; Servidores multimédia para iniciares sessão novamente.</string>
+</resources>

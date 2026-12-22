@@ -24,6 +24,8 @@
     <string name="atmosphere_theme_cinema">Malam bioskop</string>
     <string name="atmosphere_theme_sakura">Sakura</string>
     <string name="atmosphere_theme_neon">Neon City</string>
+    <string name="atmosphere_theme_noir">Noir</string>
+    <string name="atmosphere_theme_bioluminescent">Bioluminesensi</string>
 
     <string name="atmosphere_when_christmas">1 sampai 26 Desember</string>
     <string name="atmosphere_when_new_year">31 Desember dan 1 Januari</string>
@@ -71,6 +73,8 @@
     <string name="atmosphere_about_cinema">Sinar proyektor dengan debu dan butiran film halus</string>
     <string name="atmosphere_about_sakura">Kelopak bunga sakura dan tampilan merah muda lembut</string>
     <string name="atmosphere_about_neon">Lampu kota, hujan ringan, dan tampilan ungu</string>
+    <string name="atmosphere_about_noir">Hitam putih, hujan di kaca, dan cahaya menembus kerai</string>
+    <string name="atmosphere_about_bioluminescent">Laut dalam di malam hari, setiap gerakan mengirim cincin cahaya hidup</string>
     <string name="atmosphere_try_hint">Tahan OK untuk mencobanya di Beranda selama %1$d detik</string>
     <string name="atmosphere_quiet_small_device">Efek bergerak nonaktif: perangkat ini terlalu lemah untuknya</string>
     <string name="atmosphere_quiet_animations_off">Efek bergerak nonaktif karena animasi dimatikan di perangkat ini</string>

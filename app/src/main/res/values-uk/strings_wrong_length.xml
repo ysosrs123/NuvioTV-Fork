@@ -1,0 +1,4 @@
+<resources>
+    <string name="player_check_wrong_length_title">Можливо, це інша назва</string>
+    <string name="player_check_wrong_length">Цей файл триває %1$d хв, а серія має тривати близько %2$d хв. Можливо, джерело надіслало іншу назву. Якщо це не та серія, виберіть інше джерело. Фінал сезону або спецвипуск теж може бути таким довгим.</string>
+</resources>

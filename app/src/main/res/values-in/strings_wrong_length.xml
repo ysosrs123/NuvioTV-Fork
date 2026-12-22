@@ -1,0 +1,4 @@
+<resources>
+    <string name="player_check_wrong_length_title">File ini mungkin judul lain</string>
+    <string name="player_check_wrong_length">File ini berdurasi %1$d mnt, tetapi episodenya seharusnya sekitar %2$d mnt. Sumber mungkin mengirim judul lain. Jika ini bukan episode yang benar, pilih sumber lain. Episode final atau spesial juga bisa sepanjang ini.</string>
+</resources>

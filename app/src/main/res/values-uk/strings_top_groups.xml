@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="top_groups_first">Спершу топові реліз-групи</string>
+    <string name="top_groups_first_sub">З будь-якого джерела: найкраще за SeaDex, далі рівні TRaSH 1, 2 і 3, якщо пасує телевізору та швидкості</string>
+    <string name="stream_reason_top_group">топова реліз-група · %1$s</string>
+</resources>

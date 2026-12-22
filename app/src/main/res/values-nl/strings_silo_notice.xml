@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servers_silo_route_removed_notice">Silo gebruikt nu een eigen aanmelding. Open Instellingen &gt; Mediaservers om je opnieuw aan te melden.</string>
+</resources>

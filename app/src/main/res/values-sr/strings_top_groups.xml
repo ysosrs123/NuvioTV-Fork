@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="top_groups_first">Прво врхунске релиз групе</string>
+    <string name="top_groups_first_sub">Из било ког извора: најбоље са SeaDex-а, па TRaSH ниво 1, 2 и 3, ако одговара телевизору и брзини</string>
+    <string name="stream_reason_top_group">врхунска релиз група · %1$s</string>
+</resources>

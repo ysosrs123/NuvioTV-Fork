@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_list_play_best">Bu TV için en iyisini oynat</string>
+    <string name="stream_list_play_addon_pick">%1$s eklentisinin ilk seçimini oynat</string>
+    <string name="stream_list_tier_addon_order">Eklentilerinizin sırasıyla</string>
+    <plurals name="stream_list_count">
+        <item quantity="other">%d akış</item>
+    </plurals>
+    <string name="stream_list_count_filtered">%2$d içinden %1$d</string>
+    <string name="stream_list_heading_end">%1$s · %2$s</string>
+    <string name="stream_list_hidden_rules">Kalite kurallarınız tarafından gizlendi (%d)</string>
+    <string name="stream_list_show">Göster</string>
+    <string name="stream_list_hide">Gizle</string>
+    <plurals name="stream_list_also_on">
+        <item quantity="other">ayrıca %d kaynakta</item>
+    </plurals>
+    <string name="stream_list_filter">Filtre</string>
+    <string name="stream_list_filter_on">Filtre (%d)</string>
+    <string name="stream_list_sort_title">Bu listeyi sırala</string>
+    <string name="stream_list_sort_subtitle">Yalnızca bu ziyaret için. Kayıtlı ayarlarınız değişmez.</string>
+    <string name="stream_list_sort_best">En iyi eşleşme</string>
+    <string name="stream_list_sort_best_style">İzleme tarzınız</string>
+    <string name="stream_list_sort_best_rules">Kalite kurallarınız</string>
+    <string name="stream_list_sort_addons">Eklentilerinizin sırası</string>
+    <string name="stream_list_sort_addons_desc">Eklentilerinizin listelediği gibi</string>
+    <string name="stream_list_sort_resolution">Çözünürlük, sonra boyut</string>
+    <string name="stream_list_sort_resolution_desc">Önce en yüksek çözünürlük, sonra en büyük dosya</string>
+    <string name="stream_list_sort_quickest">En hızlı başlayan</string>
+    <string name="stream_list_sort_quickest_desc">Önce oynatmaya hazır ve daha küçük dosyalar</string>
+    <string name="stream_list_filter_title">Bu listeyi filtrele</string>
+    <string name="stream_list_filter_subtitle">Yalnızca bu başlık için. %2$d akıştan %1$d tanesi gösteriliyor.</string>
+    <string name="stream_list_filter_note">Ses parçalarından biri izinliyse akış kalır: DTS-HD MA ve Dolby Digital içeren bir remux, Dolby Digital parçasını oynatır.</string>
+    <string name="stream_list_filter_clear">Temizle</string>
+    <string name="stream_list_filter_done">Bitti</string>
+    <string name="stream_list_filter_show">Göster</string>
+    <string name="stream_list_filter_only">Yalnızca</string>
+    <string name="stream_list_filter_hide">Gizle</string>
+    <string name="stream_list_filter_tv">Bu TV için gizlendi</string>
+    <string name="stream_list_group_quick">Hızlı</string>
+    <string name="stream_list_group_picture">Görüntü</string>
+    <string name="stream_list_group_source">Kaynak</string>
+    <string name="stream_list_group_sound">Ses</string>
+    <string name="stream_list_group_video">Video biçimi</string>
+    <string name="stream_list_key_ready">Oynatmaya hazır</string>
+    <string name="stream_list_key_dv_only">Yalnızca Dolby Vision</string>
+    <string name="stream_list_key_dv_hdr10">Dolby Vision + HDR10</string>
+    <string name="stream_list_key_hdr10_plus">HDR10+</string>
+    <string name="stream_list_key_hdr10">HDR10</string>
+    <string name="stream_list_key_sdr">SDR</string>
+    <string name="stream_list_key_remux">Remux</string>
+    <string name="stream_list_key_bluray">Blu-ray encode</string>
+    <string name="stream_list_key_web_dl">WEB-DL</string>
+    <string name="stream_list_key_atmos">Atmos</string>
+    <string name="stream_list_key_truehd">Dolby TrueHD</string>
+    <string name="stream_list_key_dts_x">DTS:X</string>
+    <string name="stream_list_key_dts_hd_ma">DTS-HD MA</string>
+    <string name="stream_list_key_dts">DTS</string>
+    <string name="stream_list_key_dolby_digital">Dolby Digital (DD+, DD)</string>
+    <string name="stream_list_key_hevc">HEVC</string>
+    <string name="stream_list_key_h264">H.264</string>
+    <string name="stream_list_key_av1">AV1</string>
+    <string name="stream_list_key_vc1">VC-1</string>
+    <string name="stream_list_key_vp9">VP9</string>
+    <string name="stream_list_key_hi10p">Hi10P</string>
+    <plurals name="stream_list_show_more">
+        <item quantity="other">%d tane daha göster</item>
+    </plurals>
+    <string name="stream_list_pair">%1$s %2$s</string>
+    <string name="stream_list_pair_other">Diğer sürümler</string>
+    <string name="stream_list_res_4k">4K</string>
+    <string name="stream_list_res_sd">SD</string>
+    <string name="stream_list_source_webrip">WEBRip</string>
+    <string name="stream_list_source_hdtv">HDTV</string>
+    <string name="stream_list_source_dvd">DVD</string>
+    <string name="stream_list_source_cinema">Sinema kaydı</string>
+</resources>

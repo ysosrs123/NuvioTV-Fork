@@ -24,6 +24,8 @@
     <string name="atmosphere_theme_cinema">Filmska večer</string>
     <string name="atmosphere_theme_sakura">Sakura</string>
     <string name="atmosphere_theme_neon">Neon City</string>
+    <string name="atmosphere_theme_noir">Noir</string>
+    <string name="atmosphere_theme_bioluminescent">Bioluminiscencija</string>
 
     <string name="atmosphere_when_christmas">Od 1. do 26. prosinca</string>
     <string name="atmosphere_when_new_year">31. prosinca i 1. siječnja</string>
@@ -71,6 +73,8 @@
     <string name="atmosphere_about_cinema">Snop projektora s prašinom i finim filmskim zrnom</string>
     <string name="atmosphere_about_sakura">Latice trešnjinog cvijeta i nježno ružičasta slika</string>
     <string name="atmosphere_about_neon">Svjetla grada, lagana kiša i ljubičasta slika</string>
+    <string name="atmosphere_about_noir">Crno-bijelo, kiša na staklu i svjetlo kroz rolete</string>
+    <string name="atmosphere_about_bioluminescent">Duboka voda noću, gdje svaki pokret šalje prsten žive svjetlosti</string>
     <string name="atmosphere_try_hint">Držite OK za isprobavanje na Početnoj %1$d s</string>
     <string name="atmosphere_quiet_small_device">Pokretni efekti su isključeni: ovaj uređaj je preslab za njih</string>
     <string name="atmosphere_quiet_animations_off">Pokretni efekti su isključeni jer su animacije isključene na ovom uređaju</string>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="licenses_attributions_seadex_body">De beste anime-releases. Arc verstuurt alleen het AniList-nummer van de titel. Zet Anime uit onder Vertrouwde releasegroepen om dit te stoppen.</string>
+    <string name="stream_reason_seadex_group">van de groep die SeaDex het beste vindt</string>
+    <string name="stream_reason_seadex_release">beste anime-release op SeaDex</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="library_list_count">
+        <item quantity="one">%d sąrašas</item>
+        <item quantity="few">%d sąrašai</item>
+        <item quantity="many">%d sąrašo</item>
+        <item quantity="other">%d sąrašų</item>
+    </plurals>
+</resources>

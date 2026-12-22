@@ -1,0 +1,4 @@
+<resources>
+    <string name="player_check_wrong_length_title">Ovo je možda drugi naslov</string>
+    <string name="player_check_wrong_length">Ovaj fajl traje %1$d min, a epizoda bi trebala trajati oko %2$d min. Izvor je možda poslao drugi naslov. Ako ovo nije prava epizoda, odaberite drugi izvor. I finale ili specijalna epizoda mogu toliko trajati.</string>
+</resources>

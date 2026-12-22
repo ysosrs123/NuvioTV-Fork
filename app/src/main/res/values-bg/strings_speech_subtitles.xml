@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Nuvio-test additions -->
+    <string name="speech_subs_row">От реч (английски)</string>
+    <string name="speech_subs_offer">Създават се на това устройство · безплатно · нищо не се изпраща</string>
+    <string name="speech_subs_too_slow">Твърде бавно на това устройство</string>
+    <string name="speech_subs_downloading">Подготовка · %1$d%% от %2$d MB</string>
+    <string name="speech_subs_download_failed">Изтеглянето спря · изберете за нов опит</string>
+    <string name="speech_subs_listening">Слуша на това устройство</string>
+    <string name="speech_subs_listening_ready">Слуша на това устройство · готови %1$d мин</string>
+    <string name="speech_subs_low_memory">На пауза, докато устройството е с малко памет</string>
+    <string name="speech_subs_dialog_title">Да се създадат ли субтитри от реч?</string>
+    <string name="speech_subs_dialog_body">Arc слуша английския звук на филма на това устройство и пише субтитрите по време на възпроизвеждането. Нищо не се изпраща никъде и не струва нищо. Нужно е еднократно изтегляне от %1$d MB. Редовете започват около 10 секунди след включването, а някои думи може да са грешни.</string>
+    <string name="speech_subs_download">Изтегляне</string>
+    <string name="speech_subs_too_slow_notice">Това устройство е твърде бавно за субтитри от реч по време на филм</string>
+    <string name="speech_subs_settings_title">Субтитри от реч</string>
+    <string name="speech_subs_settings_sub">Английски субтитри, създадени на това устройство от звука на филма, избират се в менюто за субтитри</string>
+    <string name="speech_subs_switch_sub">Изключено по подразбиране. Когато е включено, менюто със субтитри предлага английски субтитри, създадени на това устройство от звука на филма. Докато работи, използва около 350 MB памет.</string>
+    <string name="speech_subs_model_title">Модел за реч</string>
+    <string name="speech_subs_settings_downloaded">Изтеглен · %1$d MB</string>
+    <string name="speech_subs_settings_absent">Не е изтеглен</string>
+    <string name="speech_subs_settings_downloading">Изтегляне · %1$d%%</string>
+    <string name="speech_subs_delete_title">Да се изтрие ли речевият модел?</string>
+    <string name="speech_subs_delete_body">Това освобождава %1$d MB. Субтитрите от реч ще поискат да го изтеглят отново следващия път.</string>
+    <string name="speech_subs_delete">Изтриване</string>
+    <string name="speech_subs_keep">Запазване</string>
+    <string name="licenses_attributions_speech_subs_title">Субтитри от реч</string>
+    <string name="licenses_attributions_speech_subs_body">Субтитрите от реч използват NVIDIA Parakeet TDT 0.6B v2 (CC-BY-4.0, NVIDIA) в int8 експорта на sherpa-onnx (k2-fsa), който се изтегля само когато го изберете.</string>
+</resources>

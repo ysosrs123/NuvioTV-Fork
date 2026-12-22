@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="top_groups_first">Întâi grupurile de release de top</string>
+    <string name="top_groups_first_sub">Din orice sursă: cel mai bun de pe SeaDex, apoi nivelurile TRaSH 1, 2 și 3, dacă se potrivește cu televizorul și viteza</string>
+    <string name="stream_reason_top_group">grup de release de top · %1$s</string>
+</resources>

@@ -24,6 +24,8 @@
     <string name="atmosphere_theme_cinema">Вечер кино</string>
     <string name="atmosphere_theme_sakura">Сакура</string>
     <string name="atmosphere_theme_neon">Неоновый город</string>
+    <string name="atmosphere_theme_noir">Нуар</string>
+    <string name="atmosphere_theme_bioluminescent">Биолюминесценция</string>
 
     <string name="atmosphere_when_christmas">С 1 по 26 декабря</string>
     <string name="atmosphere_when_new_year">31 декабря и 1 января</string>
@@ -71,9 +73,11 @@
     <string name="atmosphere_about_cinema">Луч проектора с пылью и мелким плёночным зерном</string>
     <string name="atmosphere_about_sakura">Лепестки сакуры и мягкая розовая картинка</string>
     <string name="atmosphere_about_neon">Огни города, лёгкий дождь и фиолетовая картинка</string>
+    <string name="atmosphere_about_noir">Чёрно-белая картинка, дождь на стекле и свет сквозь жалюзи</string>
+    <string name="atmosphere_about_bioluminescent">Глубокая вода ночью: каждое движение пускает кольцо живого света</string>
     <string name="atmosphere_try_hint">Удерживайте OK, чтобы попробовать на экране «Главная» %1$d с</string>
     <string name="atmosphere_quiet_small_device">Движущиеся эффекты выключены: это устройство для них слишком слабое</string>
     <string name="atmosphere_quiet_animations_off">Движущиеся эффекты выключены, потому что на этом устройстве отключена анимация</string>
     <string name="atmosphere_quiet_hot">Движущиеся эффекты отдыхают, пока это устройство горячее</string>
-    <string name="atmosphere_quiet_slow_frames">Приостановлено на «Главной» после медленных кадров на этом устройстве, вернётся после перезапуска Arc</string>
+    <string name="atmosphere_quiet_slow_frames">Приостановлено на «Главной» после медленных кадров, вернётся после перезапуска Arc</string>
 </resources>

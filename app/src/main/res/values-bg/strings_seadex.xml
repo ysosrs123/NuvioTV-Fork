@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="licenses_attributions_seadex_body">Най-добрите аниме издания. Arc изпраща само номера на заглавието в AniList. За да спрете това, изключете Аниме в Доверени релийз групи.</string>
+    <string name="stream_reason_seadex_group">от групата, която SeaDex смята за най-добра</string>
+    <string name="stream_reason_seadex_release">най-доброто аниме издание в SeaDex</string>
+</resources>

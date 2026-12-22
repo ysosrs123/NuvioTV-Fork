@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_intro_style_title">Стиль вступу</string>
+    <string name="v2_intro_style_subtitle">Виберіть, який вступ показувати під час відкриття Arc</string>
+    <string name="v2_intro_glow_title">Сяйво вступу</string>
+    <string name="v2_intro_glow_subtitle">Показувати м’яке сяйво в кольорі теми за назвою</string>
+</resources>

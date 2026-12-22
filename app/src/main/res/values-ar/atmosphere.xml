@@ -24,6 +24,8 @@
     <string name="atmosphere_theme_cinema">ليلة سينما</string>
     <string name="atmosphere_theme_sakura">ساكورا</string>
     <string name="atmosphere_theme_neon">مدينة النيون</string>
+    <string name="atmosphere_theme_noir">نوار</string>
+    <string name="atmosphere_theme_bioluminescent">الضوء الحيوي</string>
 
     <string name="atmosphere_when_christmas">من 1 إلى 26 ديسمبر</string>
     <string name="atmosphere_when_new_year">31 ديسمبر و1 يناير</string>
@@ -71,6 +73,8 @@
     <string name="atmosphere_about_cinema">شعاع جهاز عرض مع غبار وحبيبات فيلم دقيقة</string>
     <string name="atmosphere_about_sakura">بتلات زهر الكرز وصورة وردية ناعمة</string>
     <string name="atmosphere_about_neon">أضواء المدينة ومطر خفيف وصورة بنفسجية</string>
+    <string name="atmosphere_about_noir">أبيض وأسود، مطر على الزجاج وضوء عبر الستائر</string>
+    <string name="atmosphere_about_bioluminescent">مياه عميقة ليلًا، وكل حركة تطلق حلقة من الضوء الحي</string>
     <string name="atmosphere_try_hint">اضغط مطولاً على OK لتجربته في الرئيسية لمدة %1$d ثانية</string>
     <string name="atmosphere_quiet_small_device">التأثيرات المتحركة متوقفة: هذا الجهاز أضعف من أن يشغّلها</string>
     <string name="atmosphere_quiet_animations_off">التأثيرات المتحركة متوقفة لأن الرسوم المتحركة مُطفأة على هذا الجهاز</string>

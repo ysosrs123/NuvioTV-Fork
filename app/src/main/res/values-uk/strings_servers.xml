@@ -89,8 +89,6 @@
     <string name="servers_error_forbidden">Цей користувач не має доступу.</string>
     <string name="servers_error_failed">Не вдалося підключитися до сервера.</string>
     <string name="servers_error_website">Ця адреса відкриває вебсайт, а не медіасервер. Введіть власну адресу сервера.</string>
-    <string name="servers_error_silo_website">Nuvio Arc не вдалося знайти адресу Jellyfin цього сервера Silo. У Silo відкрийте «Settings &gt; Connect Apps &gt; Jellyfin-compatible app» і введіть адресу, вказану в полі «Server».</string>
-    <string name="servers_error_silo_jellyfin_off">На цьому сервері Silo застосунки Jellyfin вимкнено. Попросіть власника сервера ввімкнути їх.</string>
     <string name="servers_error_profile_needed">Додайте # і ім\'я профілю Silo в кінець імені користувача, наприклад ім\'я#Профіль або ім\'я#1234#Профіль.</string>
     <string name="servers_error_profile_not_found">Silo вважає частину після останнього # ім\'ям профілю, а профілю з таким ім\'ям немає. Якщо в імені користувача є #, додайте в кінці # і ім\'я профілю, наприклад ім\'я#1234#Профіль.</string>
     <string name="servers_error_profile_pin">Цей профіль Silo має PIN. Додайте # і PIN до пароля, наприклад пароль#1234.</string>
@@ -99,7 +97,6 @@
     <string name="servers_error_pin_wrong">Неправильний PIN профілю після # у паролі.</string>
     <string name="servers_error_temporary_password">Ваш пароль Silo тимчасовий. Увійдіть один раз на сайті Silo, щоб вибрати новий.</string>
     <string name="servers_error_password_sign_in_off">На цьому сервері вхід за паролем вимкнено. Попросіть у власника сервера обліковий запис із паролем.</string>
-    <string name="servers_silo_hint">Тут підійде адреса, за якою ви відкриваєте Silo. Ім\'я користувача та профіль указано в Silo: «Settings &gt; Connect Apps &gt; Jellyfin-compatible app».</string>
     <string name="servers_failure_auth">Увійдіть на цей сервер знову в налаштуваннях.</string>
     <string name="servers_failure_unreachable">Сервер недоступний.</string>
     <string name="servers_failure_not_found">Цей елемент більше недоступний на сервері.</string>
@@ -132,15 +129,10 @@
     <string name="library_servers_empty_title">Бібліотеки не вибрано</string>
     <string name="library_servers_empty_message">Виберіть бібліотеки для показу в налаштуваннях: «Контент і пошук», потім «Медіасервери».</string>
     <string name="library_server_load_failed">Не вдалося завантажити: %1$s</string>
-    <string name="servers_add_silo_description">Вхід за кодом, за паролем Silo або через адресу Jellyfin у Silo.</string>
+    <string name="servers_add_silo_description">Увійдіть за кодом на телефоні або за паролем Silo.</string>
     <string name="silo_setup_title">Додати Silo</string>
     <string name="silo_setup_subtitle">Тут підійде адреса, за якою ви відкриваєте Silo.</string>
-    <string name="silo_setup_how">Спосіб підключення</string>
     <string name="silo_method_native">Вхід через Silo</string>
-    <string name="silo_method_native_recommended">Вхід через Silo (рекомендовано)</string>
-    <string name="silo_method_native_description">Увійдіть за кодом на телефоні або за паролем Silo. Працює з будь-яким способом входу на вашому сервері (пароль, OpenID Connect, LDAP, Tailscale). Переносить ваші профілі Silo та ряди головного екрана Silo.</string>
-    <string name="silo_method_jellyfin">Сумісний з Jellyfin</string>
-    <string name="silo_method_jellyfin_description">Використовує адресу Silo для застосунків Jellyfin, з ім\'ям користувача та паролем (ім\'я#Профіль для профілю). Так Nuvio Arc досі підключався до Silo.</string>
     <string name="silo_setup_next">Далі</string>
     <string name="silo_code_step_open">На телефоні відскануйте код або відкрийте %1$s</string>
     <string name="silo_code_step_sign_in">Увійдіть там як зазвичай</string>

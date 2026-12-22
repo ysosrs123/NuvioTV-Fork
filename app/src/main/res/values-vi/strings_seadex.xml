@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="licenses_attributions_seadex_body">Các bản phát hành anime tốt nhất. Arc chỉ gửi số AniList của phim. Để dừng, hãy tắt Anime trong Nhóm phát hành đáng tin.</string>
+    <string name="stream_reason_seadex_group">từ nhóm được SeaDex đánh giá tốt nhất</string>
+    <string name="stream_reason_seadex_release">bản phát hành anime tốt nhất trên SeaDex</string>
+</resources>

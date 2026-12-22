@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_follow_artwork_title">चित्र का रंग अपनाएँ</string>
+    <string name="v2_follow_artwork_subtitle">शीर्षक पेज, मेनू और ऊपरी पट्टी भी, चित्र से अपना रंग लेते हैं। बाकी हर जगह आपका रंग रहता है।</string>
+</resources>

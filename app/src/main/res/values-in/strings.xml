@@ -3506,7 +3506,7 @@
     <string name="licenses_attributions_subtitle_fonts_title">Font subtitle</string>
     <string name="licenses_attributions_subtitle_fonts_body">Roboto, Montserrat, Asap Condensed, dan Noto Sans (dengan Noto Sans Arabic, Hebrew, Devanagari, Bengali, dan Tamil) oleh The Roboto Project Authors, The Montserrat Project Authors, The Asap Project Authors, dan The Noto Project Authors. Berlisensi SIL Open Font License, Version 1.1.</string>
     <string name="licenses_attributions_media_servers_title">Jellyfin, Emby, Silo, dan Plex</string>
-    <string name="licenses_attributions_media_servers_body">Nuvio Arc terhubung ke server Jellyfin, Emby, Silo, atau Plex milik Anda sendiri. Nama dan logonya adalah milik pemiliknya masing-masing. Nuvio Arc tidak berafiliasi dengan atau didukung oleh Jellyfin, Emby, atau Silo.</string>
+    <string name="licenses_attributions_media_servers_body">Nuvio Arc terhubung ke server Jellyfin, Emby, Silo, atau Plex milik Anda sendiri. Nama dan logonya adalah milik pemiliknya masing-masing. Nuvio Arc tidak berafiliasi dengan atau didukung oleh Plex, Jellyfin, Emby, atau Silo.</string>
     <string name="licenses_attributions_trash_title">TRaSH Guides</string>
     <string name="licenses_attributions_trash_body">Daftar grup rilis. Lisensi MIT.</string>
     <string name="licenses_attributions_libdovi_title">libdovi</string>
@@ -3602,7 +3602,6 @@
     <string name="autoplay_quality_rules_title">Aturan kualitas</string>
     <string name="autoplay_quality_rules_subtitle">Filter, pengurutan, dan tingkatan grup rilis di Layanan Debrid.</string>
     <string name="stream_sort_sources">Urutkan sumber</string>
-    <string name="stream_sort_sources_sub">Urutan daftar stream. Kedua opsi terurut mengikuti urutan resolusi di Aturan kualitas Anda.</string>
     <string name="stream_sort_sources_source_order">Urutan sumber</string>
     <string name="stream_sort_sources_best_first">Kualitas terbaik dulu</string>
     <string name="stream_sort_sources_resolution_then_size">Resolusi, lalu ukuran</string>
@@ -3980,7 +3979,6 @@
     <string name="v2_page_background_plain">Polos</string>
     <string name="v2_page_background_help">Ikuti gaya memberi setiap gaya halamannya sendiri: gambar judul di balik Frosted Glass, hitam di balik Pure Black dan Obsidian. Gambar selalu menampilkan judul terpilih, dan Pengaturan mempertahankan yang terakhir. Polos adalah halaman gaya tanpa gambar.</string>
     <string name="v2_colour_from_artwork">Dari gambar</string>
-    <string name="v2_colour_from_artwork_elsewhere">Setiap judul memakai warnanya sendiri di halamannya. Di tempat lain: %1$s.</string>
     <string name="theme_color_silver">Perak</string>
     <string name="v2_glint_ring_title">Cincin kilau</string>
     <string name="v2_glint_frost">Kilau buram</string>
@@ -4111,9 +4109,9 @@
     <string name="seek_thumbnails_mode_all">Semua resolusi, termasuk 4K</string>
     <string name="seek_thumbnails_mode_all_desc">Judul SD, HD, dan 4K. Di perangkat kecil, sebagian thumbnail 4K hanya dibuat saat dijeda atau setelah Anda berhenti menonton.</string>
     <string name="seek_thumbnails_prepare_title">Buat thumbnail sebelum diputar</string>
-    <string name="seek_thumbnails_prepare_subtitle">Buat thumbnail seek sebuah judul sebelum mulai diputar.</string>
+    <string name="seek_thumbnails_prepare_subtitle">Buat thumbnail seek sebuah judul sebelum mulai diputar. Paling berguna untuk judul 4K di perangkat yang lebih kecil.</string>
     <string name="seek_thumbnails_prepare_off">Nonaktif</string>
-    <string name="seek_thumbnails_prepare_off_desc">Langsung mulai memutar; thumbnail dibuat saat dijeda dan setelah Anda berhenti menonton.</string>
+    <string name="seek_thumbnails_prepare_off_desc">Langsung mulai memutar; thumbnail dibuat selama judul diputar. Di perangkat yang lebih kecil, thumbnail 4K dibuat saat dijeda dan setelah Anda berhenti menonton.</string>
     <string name="seek_thumbnails_prepare_on">Aktif</string>
     <string name="seek_thumbnails_prepare_on_desc">Buat thumbnail seek sebuah judul sebelum dimulai. \"Mulai tonton sekarang\" atau Kembali memulai pemutaran kapan saja.</string>
     <string name="seek_thumbnails_prepare_on_small_desc">Di perangkat ini, film 4K dimuat setelah thumbnail-nya dibuat.</string>

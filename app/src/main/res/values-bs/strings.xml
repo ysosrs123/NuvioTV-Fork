@@ -1565,7 +1565,7 @@
     <string name="licenses_attributions_subtitle_fonts_title">Fontovi titlova</string>
     <string name="licenses_attributions_subtitle_fonts_body">Roboto, Montserrat, Asap Condensed i Noto Sans (sa Noto Sans Arabic, Hebrew, Devanagari, Bengali i Tamil), autori: The Roboto Project Authors, The Montserrat Project Authors, The Asap Project Authors i The Noto Project Authors. Pod licencom SIL Open Font License, Version 1.1.</string>
     <string name="licenses_attributions_media_servers_title">Jellyfin, Emby, Silo i Plex</string>
-    <string name="licenses_attributions_media_servers_body">Nuvio Arc se povezuje s tvojim vlastitim Jellyfin, Emby, Silo ili Plex serverom. Njihovi nazivi i logotipi pripadaju njihovim vlasnicima. Nuvio Arc nije povezan s projektima Jellyfin, Emby i Silo niti ga oni podržavaju.</string>
+    <string name="licenses_attributions_media_servers_body">Nuvio Arc se povezuje s tvojim vlastitim Jellyfin, Emby, Silo ili Plex serverom. Njihovi nazivi i logotipi pripadaju njihovim vlasnicima. Nuvio Arc nije povezan s projektima Plex, Jellyfin, Emby i Silo niti ga oni podržavaju.</string>
     <string name="licenses_attributions_trash_title">TRaSH Guides</string>
     <string name="licenses_attributions_trash_body">Liste grupa izdanja. MIT licenca.</string>
     <string name="licenses_attributions_libdovi_title">libdovi</string>
@@ -1676,7 +1676,6 @@
     <string name="autoplay_quality_rules_title">Pravila kvaliteta</string>
     <string name="autoplay_quality_rules_subtitle">Filteri, sortiranje i nivoi release grupa u Povezanim uslugama.</string>
     <string name="stream_sort_sources">Sortiraj izvore</string>
-    <string name="stream_sort_sources_sub">Redoslijed liste streamova. Obje sortirane opcije prate redoslijed rezolucije iz tvojih Pravila kvaliteta.</string>
     <string name="stream_sort_sources_source_order">Redoslijed izvora</string>
     <string name="stream_sort_sources_best_first">Najbolji kvalitet prvo</string>
     <string name="stream_sort_sources_resolution_then_size">Prvo rezolucija, pa veličina</string>
@@ -2077,7 +2076,6 @@
     <string name="v2_page_background_plain">Obična</string>
     <string name="v2_page_background_help">Prati stil daje svakom stilu vlastitu stranicu: sliku naslova iza Frosted Glass, crnu iza Pure Black i Obsidian. Slika naslova uvijek prikazuje odabrani naslov, a Postavke zadržavaju zadnji. Obična je stranica stila bez slika.</string>
     <string name="v2_colour_from_artwork">Iz slike naslova</string>
-    <string name="v2_colour_from_artwork_elsewhere">Svaki naslov ima svoju boju na svojim stranicama. Drugdje: %1$s.</string>
     <string name="theme_color_silver">Srebrna</string>
     <string name="v2_glint_ring_title">Prsten odsjaja</string>
     <string name="v2_glint_frost">Zamagljeni odsjaj</string>
@@ -2208,9 +2206,9 @@
     <string name="seek_thumbnails_mode_all">Sve rezolucije, uključujući 4K</string>
     <string name="seek_thumbnails_mode_all_desc">SD, HD i 4K naslovi. Na slabijim uređajima neki 4K thumbnailovi se prave samo tokom pauze ili nakon gledanja.</string>
     <string name="seek_thumbnails_prepare_title">Napravi thumbnailove prije puštanja</string>
-    <string name="seek_thumbnails_prepare_subtitle">Napravi thumbnailove za premotavanje prije nego naslov počne.</string>
+    <string name="seek_thumbnails_prepare_subtitle">Napravi thumbnailove za premotavanje prije nego naslov počne. Korisno uglavnom za 4K naslove na manjim uređajima.</string>
     <string name="seek_thumbnails_prepare_off">Isključeno</string>
-    <string name="seek_thumbnails_prepare_off_desc">Reprodukcija počinje odmah; thumbnailovi se prave tokom pauze i nakon gledanja.</string>
+    <string name="seek_thumbnails_prepare_off_desc">Reprodukcija počinje odmah; thumbnailovi se prave dok naslov ide. Na manjim uređajima 4K thumbnailovi se prave tokom pauze i nakon gledanja.</string>
     <string name="seek_thumbnails_prepare_on">Uključeno</string>
     <string name="seek_thumbnails_prepare_on_desc">Napravi thumbnailove za premotavanje prije nego naslov počne. \"Počni gledati odmah\" ili Nazad pokreće reprodukciju u bilo kojem trenutku.</string>
     <string name="seek_thumbnails_prepare_on_small_desc">Na ovom uređaju 4K filmovi se učitavaju kada se naprave njihovi thumbnailovi.</string>

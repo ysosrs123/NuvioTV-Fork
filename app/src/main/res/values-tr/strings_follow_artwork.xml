@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_follow_artwork_title">Görsele uy</string>
+    <string name="v2_follow_artwork_subtitle">İçerik sayfaları, menü ve üst çubukla birlikte rengini görselden alır. Diğer her yerde sizin renginiz kullanılır.</string>
+</resources>

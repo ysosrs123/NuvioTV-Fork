@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_follow_artwork_title">跟随封面图颜色</string>
+    <string name="v2_follow_artwork_subtitle">作品页面会采用封面图的颜色，菜单和顶部栏也是如此。其他地方使用你选的颜色。</string>
+</resources>

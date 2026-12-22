@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_list_play_best">Putar yang terbaik untuk TV ini</string>
+    <string name="stream_list_play_addon_pick">Putar pilihan pertama %1$s</string>
+    <string name="stream_list_tier_addon_order">Sesuai urutan addon Anda</string>
+    <plurals name="stream_list_count">
+        <item quantity="other">%d stream</item>
+    </plurals>
+    <string name="stream_list_count_filtered">%1$d dari %2$d</string>
+    <string name="stream_list_heading_end">%1$s · %2$s</string>
+    <string name="stream_list_hidden_rules">Disembunyikan oleh aturan kualitas Anda (%d)</string>
+    <string name="stream_list_show">Tampilkan</string>
+    <string name="stream_list_hide">Sembunyikan</string>
+    <plurals name="stream_list_also_on">
+        <item quantity="other">juga di %d sumber</item>
+    </plurals>
+    <string name="stream_list_filter">Filter</string>
+    <string name="stream_list_filter_on">Filter (%d)</string>
+    <string name="stream_list_sort_title">Urutkan daftar ini</string>
+    <string name="stream_list_sort_subtitle">Hanya untuk kunjungan ini. Pengaturan tersimpan Anda tidak berubah.</string>
+    <string name="stream_list_sort_best">Paling cocok</string>
+    <string name="stream_list_sort_best_style">Gaya menonton Anda</string>
+    <string name="stream_list_sort_best_rules">Aturan kualitas Anda</string>
+    <string name="stream_list_sort_addons">Urutan addon Anda</string>
+    <string name="stream_list_sort_addons_desc">Seperti yang dicantumkan addon Anda</string>
+    <string name="stream_list_sort_resolution">Resolusi, lalu ukuran</string>
+    <string name="stream_list_sort_resolution_desc">Resolusi tertinggi lebih dulu, lalu file terbesar</string>
+    <string name="stream_list_sort_quickest">Tercepat dimulai</string>
+    <string name="stream_list_sort_quickest_desc">Yang siap putar dan file lebih kecil lebih dulu</string>
+    <string name="stream_list_filter_title">Filter daftar ini</string>
+    <string name="stream_list_filter_subtitle">Hanya untuk judul ini. Menampilkan %1$d dari %2$d stream.</string>
+    <string name="stream_list_filter_note">Stream tetap ada jika salah satu trek audionya diizinkan: remux dengan DTS-HD MA dan Dolby Digital memutar trek Dolby Digital.</string>
+    <string name="stream_list_filter_clear">Hapus</string>
+    <string name="stream_list_filter_done">Selesai</string>
+    <string name="stream_list_filter_show">Tampilkan</string>
+    <string name="stream_list_filter_only">Hanya</string>
+    <string name="stream_list_filter_hide">Sembunyikan</string>
+    <string name="stream_list_filter_tv">Disembunyikan untuk TV ini</string>
+    <string name="stream_list_group_quick">Cepat</string>
+    <string name="stream_list_group_picture">Gambar</string>
+    <string name="stream_list_group_source">Sumber</string>
+    <string name="stream_list_group_sound">Suara</string>
+    <string name="stream_list_group_video">Format video</string>
+    <string name="stream_list_key_ready">Siap putar</string>
+    <string name="stream_list_key_dv_only">Hanya Dolby Vision</string>
+    <string name="stream_list_key_dv_hdr10">Dolby Vision + HDR10</string>
+    <string name="stream_list_key_hdr10_plus">HDR10+</string>
+    <string name="stream_list_key_hdr10">HDR10</string>
+    <string name="stream_list_key_sdr">SDR</string>
+    <string name="stream_list_key_remux">Remux</string>
+    <string name="stream_list_key_bluray">Encode Blu-ray</string>
+    <string name="stream_list_key_web_dl">WEB-DL</string>
+    <string name="stream_list_key_atmos">Atmos</string>
+    <string name="stream_list_key_truehd">Dolby TrueHD</string>
+    <string name="stream_list_key_dts_x">DTS:X</string>
+    <string name="stream_list_key_dts_hd_ma">DTS-HD MA</string>
+    <string name="stream_list_key_dts">DTS</string>
+    <string name="stream_list_key_dolby_digital">Dolby Digital (DD+, DD)</string>
+    <string name="stream_list_key_hevc">HEVC</string>
+    <string name="stream_list_key_h264">H.264</string>
+    <string name="stream_list_key_av1">AV1</string>
+    <string name="stream_list_key_vc1">VC-1</string>
+    <string name="stream_list_key_vp9">VP9</string>
+    <string name="stream_list_key_hi10p">Hi10P</string>
+    <plurals name="stream_list_show_more">
+        <item quantity="other">Tampilkan %d lagi</item>
+    </plurals>
+    <string name="stream_list_pair">%1$s %2$s</string>
+    <string name="stream_list_pair_other">Rilisan lain</string>
+    <string name="stream_list_res_4k">4K</string>
+    <string name="stream_list_res_sd">SD</string>
+    <string name="stream_list_source_webrip">WEBRip</string>
+    <string name="stream_list_source_hdtv">HDTV</string>
+    <string name="stream_list_source_dvd">DVD</string>
+    <string name="stream_list_source_cinema">Rekaman bioskop</string>
+</resources>

@@ -1,0 +1,3 @@
+<resources>
+    <string name="seek_thumbnails_waiting_memory">正在等待此设备的可用内存。如果内存仍然不足，将在没有缩略图的情况下开始播放。</string>
+</resources>

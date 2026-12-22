@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="licenses_attributions_seadex_body">Cele mai bune versiuni anime. Arc trimite doar numărul AniList al titlului. Pentru a opri, dezactivează Anime la Grupuri de release de încredere.</string>
+    <string name="stream_reason_seadex_group">de la grupul considerat cel mai bun de SeaDex</string>
+    <string name="stream_reason_seadex_release">cea mai bună versiune anime pe SeaDex</string>
+</resources>

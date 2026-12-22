@@ -24,6 +24,8 @@
     <string name="atmosphere_theme_cinema">Filmavond</string>
     <string name="atmosphere_theme_sakura">Sakura</string>
     <string name="atmosphere_theme_neon">Neon City</string>
+    <string name="atmosphere_theme_noir">Noir</string>
+    <string name="atmosphere_theme_bioluminescent">Bioluminescentie</string>
 
     <string name="atmosphere_when_christmas">1 tot en met 26 december</string>
     <string name="atmosphere_when_new_year">31 december en 1 januari</string>
@@ -71,6 +73,8 @@
     <string name="atmosphere_about_cinema">Een projectorstraal met stof en fijne filmkorrel</string>
     <string name="atmosphere_about_sakura">Kersenbloesemblaadjes en een zacht roze beeld</string>
     <string name="atmosphere_about_neon">Stadslichten, lichte regen en een paars beeld</string>
+    <string name="atmosphere_about_noir">Zwart-wit, regen op het glas en licht door de jaloezieën</string>
+    <string name="atmosphere_about_bioluminescent">Diep water bij nacht, waar elke beweging een ring van levend licht uitzendt</string>
     <string name="atmosphere_try_hint">Houd OK ingedrukt om het %1$d seconden op Home te proberen</string>
     <string name="atmosphere_quiet_small_device">Bewegende effecten staan uit: dit apparaat is er te zwak voor</string>
     <string name="atmosphere_quiet_animations_off">Bewegende effecten staan uit omdat animaties op dit apparaat zijn uitgeschakeld</string>

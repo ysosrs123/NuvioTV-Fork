@@ -1,0 +1,4 @@
+<resources>
+    <string name="player_check_wrong_length_title">このファイルは別のタイトルかもしれません</string>
+    <string name="player_check_wrong_length">このファイルは%1$d分ありますが、このエピソードは約%2$d分のはずです。ソースが別のタイトルを送った可能性があります。正しいエピソードでない場合は、別のソースを選んでください。最終話や特別編はこのくらい長いこともあります。</string>
+</resources>

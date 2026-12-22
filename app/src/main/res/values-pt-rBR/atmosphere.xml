@@ -24,6 +24,8 @@
     <string name="atmosphere_theme_cinema">Noite de cinema</string>
     <string name="atmosphere_theme_sakura">Sakura</string>
     <string name="atmosphere_theme_neon">Neon City</string>
+    <string name="atmosphere_theme_noir">Noir</string>
+    <string name="atmosphere_theme_bioluminescent">Bioluminescência</string>
 
     <string name="atmosphere_when_christmas">De 1 a 26 de dezembro</string>
     <string name="atmosphere_when_new_year">31 de dezembro e 1º de janeiro</string>
@@ -71,6 +73,8 @@
     <string name="atmosphere_about_cinema">Um feixe de projetor com poeira e grão fino de filme</string>
     <string name="atmosphere_about_sakura">Pétalas de cerejeira e uma imagem rosa suave</string>
     <string name="atmosphere_about_neon">Luzes da cidade, chuva leve e uma imagem violeta</string>
+    <string name="atmosphere_about_noir">Preto e branco, chuva no vidro e luz pelas persianas</string>
+    <string name="atmosphere_about_bioluminescent">Águas profundas à noite, onde cada movimento envia um anel de luz viva</string>
     <string name="atmosphere_try_hint">Segure OK para testar em Início por %1$d segundos</string>
     <string name="atmosphere_quiet_small_device">Os efeitos em movimento estão desligados: este dispositivo é fraco demais para eles</string>
     <string name="atmosphere_quiet_animations_off">Os efeitos em movimento estão desligados porque as animações estão desativadas neste dispositivo</string>

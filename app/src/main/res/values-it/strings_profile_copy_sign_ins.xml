@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_copy_server_sign_ins_off">Accessi ai server: non copiare</string>
+    <string name="profile_copy_server_sign_ins_on">Accessi ai server: copia</string>
+    <string name="profile_copy_server_sign_ins_note">Le chiavi API e i server esistenti vengono mantenuti. Vengono copiati anche gli accessi ai server, quindi questo profilo usa gli stessi account.</string>
+</resources>

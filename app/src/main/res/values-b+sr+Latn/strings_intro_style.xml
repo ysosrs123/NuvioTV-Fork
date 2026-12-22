@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_intro_style_title">Stil uvoda</string>
+    <string name="v2_intro_style_subtitle">Izaberite koji uvod se prikazuje kada se Arc otvori</string>
+    <string name="v2_intro_glow_title">Uvodni sjaj</string>
+    <string name="v2_intro_glow_subtitle">Prikaži blagi sjaj u boji teme iza naziva</string>
+</resources>

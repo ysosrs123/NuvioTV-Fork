@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="licenses_attributions_seadex_body">Rilis anime terbaik. Arc hanya mengirim nomor AniList judul. Untuk menghentikannya, matikan Anime di Grup rilis tepercaya.</string>
+    <string name="stream_reason_seadex_group">dari grup yang dinilai terbaik oleh SeaDex</string>
+    <string name="stream_reason_seadex_release">rilis anime terbaik di SeaDex</string>
+</resources>

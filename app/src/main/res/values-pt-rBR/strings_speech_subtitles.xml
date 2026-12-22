@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Nuvio-test additions -->
+    <string name="speech_subs_row">A partir da fala (inglês)</string>
+    <string name="speech_subs_offer">Feitas neste aparelho · grátis · nada é enviado</string>
+    <string name="speech_subs_too_slow">Lento demais neste aparelho</string>
+    <string name="speech_subs_downloading">Preparando · %1$d%% de %2$d MB</string>
+    <string name="speech_subs_download_failed">Download interrompido · selecione para tentar de novo</string>
+    <string name="speech_subs_listening">Ouvindo neste aparelho</string>
+    <string name="speech_subs_listening_ready">Ouvindo neste aparelho · %1$d min prontos</string>
+    <string name="speech_subs_low_memory">Pausado enquanto o aparelho está com pouca memória</string>
+    <string name="speech_subs_dialog_title">Criar legendas a partir da fala?</string>
+    <string name="speech_subs_dialog_body">O Arc escuta o áudio em inglês do filme neste aparelho e escreve as legendas durante a reprodução. Nada é enviado a lugar nenhum e não custa nada. Precisa de um download único de %1$d MB. As linhas começam cerca de 10 segundos depois de ativar, e algumas palavras podem estar erradas.</string>
+    <string name="speech_subs_download">Baixar</string>
+    <string name="speech_subs_too_slow_notice">Este aparelho é lento demais para criar legendas a partir da fala durante um filme</string>
+    <string name="speech_subs_settings_title">Legendas a partir da fala</string>
+    <string name="speech_subs_settings_sub">Legendas em inglês feitas neste aparelho a partir do som do filme, escolhidas no menu de legendas</string>
+    <string name="speech_subs_switch_sub">Desligado por padrão. Quando ligado, o menu de legendas oferece legendas em inglês criadas neste aparelho a partir do som do filme. Usa cerca de 350 MB de memória enquanto funciona.</string>
+    <string name="speech_subs_model_title">Modelo de fala</string>
+    <string name="speech_subs_settings_downloaded">Baixado · %1$d MB</string>
+    <string name="speech_subs_settings_absent">Não baixado</string>
+    <string name="speech_subs_settings_downloading">Baixando · %1$d%%</string>
+    <string name="speech_subs_delete_title">Excluir o modelo de fala?</string>
+    <string name="speech_subs_delete_body">Isso libera %1$d MB. As legendas a partir da fala vão pedir para baixá-lo de novo da próxima vez.</string>
+    <string name="speech_subs_delete">Excluir</string>
+    <string name="speech_subs_keep">Manter</string>
+    <string name="licenses_attributions_speech_subs_title">Legendas a partir da fala</string>
+    <string name="licenses_attributions_speech_subs_body">As legendas a partir da fala usam o NVIDIA Parakeet TDT 0.6B v2 (CC-BY-4.0, NVIDIA) na exportação int8 do sherpa-onnx (k2-fsa), baixado só quando você escolher.</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Nuvio-test additions -->
+    <string name="speech_subs_row">Konuşmadan (İngilizce)</string>
+    <string name="speech_subs_offer">Bu cihazda üretilir · ücretsiz · hiçbir şey gönderilmez</string>
+    <string name="speech_subs_too_slow">Bu cihazda çok yavaş</string>
+    <string name="speech_subs_downloading">Hazırlanıyor · %2$d MB içinde %1$d%%</string>
+    <string name="speech_subs_download_failed">İndirme durdu · tekrar denemek için seçin</string>
+    <string name="speech_subs_listening">Bu cihazda dinleniyor</string>
+    <string name="speech_subs_listening_ready">Bu cihazda dinleniyor · %1$d dk hazır</string>
+    <string name="speech_subs_low_memory">Cihazın belleği azken duraklatıldı</string>
+    <string name="speech_subs_dialog_title">Konuşmadan altyazı oluşturulsun mu?</string>
+    <string name="speech_subs_dialog_body">Arc, bu cihazda filmin İngilizce sesini dinler ve oynatma sırasında altyazıyı yazar. Hiçbir şey hiçbir yere gönderilmez ve ücretsizdir. Bir kez %1$d MB indirmek gerekir. Satırlar açtıktan yaklaşık 10 saniye sonra başlar ve bazı sözcükler yanlış olabilir.</string>
+    <string name="speech_subs_download">İndir</string>
+    <string name="speech_subs_too_slow_notice">Bu cihaz, film oynarken konuşmadan altyazı oluşturmak için çok yavaş</string>
+    <string name="speech_subs_settings_title">Konuşmadan altyazı</string>
+    <string name="speech_subs_settings_sub">Filmin sesinden bu cihazda oluşturulan İngilizce altyazılar, altyazı menüsünden seçilir</string>
+    <string name="speech_subs_switch_sub">Varsayılan olarak kapalı. Açıkken altyazı menüsü, bu cihazın filmin sesinden oluşturduğu İngilizce altyazıyı sunar. Çalışırken yaklaşık 350 MB bellek kullanır.</string>
+    <string name="speech_subs_model_title">Konuşma modeli</string>
+    <string name="speech_subs_settings_downloaded">İndirildi · %1$d MB</string>
+    <string name="speech_subs_settings_absent">İndirilmedi</string>
+    <string name="speech_subs_settings_downloading">İndiriliyor · %1$d%%</string>
+    <string name="speech_subs_delete_title">Konuşma modeli silinsin mi?</string>
+    <string name="speech_subs_delete_body">Bu, %1$d MB boşaltır. Konuşmadan altyazı, bir dahaki sefere yeniden indirmeyi isteyecek.</string>
+    <string name="speech_subs_delete">Sil</string>
+    <string name="speech_subs_keep">Tut</string>
+    <string name="licenses_attributions_speech_subs_title">Konuşmadan altyazı</string>
+    <string name="licenses_attributions_speech_subs_body">Konuşmadan altyazı, sherpa-onnx (k2-fsa) int8 dışa aktarımındaki NVIDIA Parakeet TDT 0.6B v2 (CC-BY-4.0, NVIDIA) modelini kullanır; yalnızca seçtiğinizde indirilir.</string>
+</resources>

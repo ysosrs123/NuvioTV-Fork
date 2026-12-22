@@ -3,6 +3,9 @@
     <string name="ai_subs_badge">AI</string>
     <string name="ai_subs_translate_into">%1$s में अनुवाद करें</string>
     <string name="ai_subs_from_service">अंग्रेज़ी से · %1$s</string>
+    <string name="ai_subs_source">स्रोत: %1$s</string>
+    <string name="ai_subs_source_stream">स्रोत: स्ट्रीम का सबटाइटल</string>
+    <string name="ai_subs_source_file">स्रोत: फ़ाइल का अपना सबटाइटल</string>
     <string name="ai_subs_from_service_rougher">अंग्रेज़ी से · %1$s · कम सटीक</string>
     <string name="ai_subs_from_english_instead">इसके बजाय अंग्रेज़ी से · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">इसके बजाय अंग्रेज़ी से · %1$s · कम सटीक</string>
@@ -60,7 +63,7 @@
     <string name="ai_subs_keys_title">AI Key</string>
     <string name="ai_subs_keys_sub">AI सबटाइटल अनुवाद और Scout के लिए आपकी अपनी Key: OpenRouter, Gemini, OpenAI, Claude या Groq। फ़ोन से जोड़ी जाती है और इस टीवी पर एन्क्रिप्टेड रहती है।</string>
     <string name="ai_subs_quality_title">बेहतर गुणवत्ता के अनुवाद</string>
-    <string name="ai_subs_quality_sub">OpenAI GPT-6.1 Terra इस्तेमाल करता है और Claude Sonnet पर रहता है। धीमा और महंगा। Gemini और Groq पर असर नहीं।</string>
+    <string name="ai_subs_quality_all_sub">हर सेवा अपना ज़्यादा सक्षम मॉडल इस्तेमाल करती है: OpenAI पर GPT-6.1 Terra, Gemini पर Gemini 3.6 Flash, Claude पर केवल Sonnet, OpenRouter पर दोनों। धीमा और महँगा, आपकी दैनिक सीमा के भीतर। Groq में एक ही मॉडल है।</string>
     <string name="ai_subs_limit_title">AI दैनिक सीमा</string>
     <string name="ai_subs_limit_sub">इस प्रोफ़ाइल पर AI का रोज़ का अधिकतम खर्च, अनुवाद और Scout दोनों मिलाकर। आज लगभग %1$s इस्तेमाल हुए। सीमा पर AI रुक जाता है।</string>
     <string name="ai_subs_limit_search">इस प्रोफ़ाइल पर AI का रोज़ का अधिकतम खर्च, अनुवाद और Scout दोनों मिलाकर। सीमा पर AI रुक जाता है।</string>

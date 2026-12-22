@@ -1,0 +1,3 @@
+<resources>
+    <string name="seek_thumbnails_waiting_memory">Menunggu memori di perangkat ini. Pemutaran akan dimulai tanpa thumbnail jika memori tetap kurang.</string>
+</resources>

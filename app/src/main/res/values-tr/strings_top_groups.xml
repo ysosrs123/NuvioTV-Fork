@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="top_groups_first">Önce üst düzey yayın grupları</string>
+    <string name="top_groups_first_sub">Herhangi bir kaynaktan: SeaDex\'in en iyisi, sonra TRaSH 1., 2. ve 3. seviye, TV\'ne ve hızına uyuyorsa</string>
+    <string name="stream_reason_top_group">üst düzey yayın grubu · %1$s</string>
+</resources>

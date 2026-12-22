@@ -89,8 +89,6 @@
     <string name="servers_error_forbidden">Người dùng này không có quyền truy cập.</string>
     <string name="servers_error_failed">Không thể kết nối với máy chủ.</string>
     <string name="servers_error_website">Địa chỉ này mở một trang web, không phải máy chủ đa phương tiện. Hãy nhập địa chỉ riêng của máy chủ.</string>
-    <string name="servers_error_silo_website">Nuvio Arc không tìm thấy địa chỉ Jellyfin của máy chủ Silo này. Trong Silo, mở \"Settings &gt; Connect Apps &gt; Jellyfin-compatible app\" và nhập địa chỉ hiển thị ở mục \"Server\".</string>
-    <string name="servers_error_silo_jellyfin_off">Ứng dụng Jellyfin đang tắt trên máy chủ Silo này. Hãy nhờ chủ máy chủ bật lên.</string>
     <string name="servers_error_profile_needed">Thêm # và tên hồ sơ Silo vào cuối tên người dùng, ví dụ ten#HoSo hoặc ten#1234#HoSo.</string>
     <string name="servers_error_profile_not_found">Silo đọc phần sau dấu # cuối cùng là tên hồ sơ và không có hồ sơ nào tên như vậy. Nếu tên người dùng của bạn có dấu #, hãy thêm # và tên hồ sơ vào cuối, ví dụ ten#1234#HoSo.</string>
     <string name="servers_error_profile_pin">Hồ sơ Silo này có mã PIN. Thêm # và mã PIN vào mật khẩu, ví dụ matkhau#1234.</string>
@@ -99,7 +97,6 @@
     <string name="servers_error_pin_wrong">Mã PIN hồ sơ sau dấu # trong mật khẩu không đúng.</string>
     <string name="servers_error_temporary_password">Mật khẩu Silo của bạn là tạm thời. Hãy đăng nhập một lần trên trang web Silo để chọn mật khẩu mới.</string>
     <string name="servers_error_password_sign_in_off">Đăng nhập bằng mật khẩu đang tắt trên máy chủ này. Hãy nhờ chủ máy chủ cấp một tài khoản có mật khẩu.</string>
-    <string name="servers_silo_hint">Địa chỉ bạn dùng để mở Silo cũng dùng được ở đây. Tên người dùng và hồ sơ có trong Silo, mục \"Settings &gt; Connect Apps &gt; Jellyfin-compatible app\".</string>
     <string name="servers_failure_auth">Đăng nhập lại vào máy chủ này trong Cài đặt.</string>
     <string name="servers_failure_unreachable">Máy chủ không khả dụng.</string>
     <string name="servers_failure_not_found">Mục này không còn trên máy chủ.</string>
@@ -132,15 +129,10 @@
     <string name="library_servers_empty_title">Chưa chọn thư viện nào</string>
     <string name="library_servers_empty_message">Chọn thư viện cần hiển thị trong Cài đặt, mục Nội dung &amp; Khám phá, rồi Máy chủ đa phương tiện.</string>
     <string name="library_server_load_failed">Không tải được %1$s</string>
-    <string name="servers_add_silo_description">Đăng nhập bằng mã, mật khẩu Silo hoặc địa chỉ Jellyfin của Silo.</string>
+    <string name="servers_add_silo_description">Đăng nhập bằng mã trên điện thoại hoặc bằng mật khẩu Silo.</string>
     <string name="silo_setup_title">Thêm Silo</string>
     <string name="silo_setup_subtitle">Địa chỉ bạn dùng để mở Silo cũng dùng được ở đây.</string>
-    <string name="silo_setup_how">Cách kết nối</string>
     <string name="silo_method_native">Đăng nhập Silo</string>
-    <string name="silo_method_native_recommended">Đăng nhập Silo (khuyến nghị)</string>
-    <string name="silo_method_native_description">Đăng nhập bằng mã trên điện thoại hoặc bằng mật khẩu Silo. Hoạt động với mọi cách đăng nhập của máy chủ (mật khẩu, OpenID Connect, LDAP, Tailscale). Mang theo hồ sơ Silo và các hàng Trang chủ Silo của bạn.</string>
-    <string name="silo_method_jellyfin">Tương thích Jellyfin</string>
-    <string name="silo_method_jellyfin_description">Dùng địa chỉ Silo dành cho ứng dụng Jellyfin, với tên người dùng và mật khẩu (ten#HoSo để chọn hồ sơ). Đây là cách Nuvio Arc kết nối với Silo từ trước đến nay.</string>
     <string name="silo_setup_next">Tiếp</string>
     <string name="silo_code_step_open">Trên điện thoại, quét mã hoặc mở %1$s</string>
     <string name="silo_code_step_sign_in">Đăng nhập ở đó như bạn vẫn thường làm</string>

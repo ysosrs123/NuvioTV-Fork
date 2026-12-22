@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="top_groups_first">Topreleasegroepen eerst</string>
+    <string name="top_groups_first_sub">Uit elke bron: het beste volgens SeaDex, dan TRaSH-niveau 1, 2 en 3, als het past bij je tv en snelheid</string>
+    <string name="stream_reason_top_group">topreleasegroep · %1$s</string>
+</resources>

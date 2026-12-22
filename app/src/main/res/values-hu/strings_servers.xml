@@ -89,8 +89,6 @@
     <string name="servers_error_forbidden">Ennek a felhasználónak nincs hozzáférése.</string>
     <string name="servers_error_failed">Nem sikerült csatlakozni a szerverhez.</string>
     <string name="servers_error_website">Ez a cím egy weboldalt nyit meg, nem médiaszervert. Add meg a szerver saját címét.</string>
-    <string name="servers_error_silo_website">A Nuvio Arc nem találja ennek a Silo-szervernek a Jellyfin-címét. A Silo felületén nyisd meg a „Settings &gt; Connect Apps &gt; Jellyfin-compatible app” menüt, és add meg a „Server” alatt látható címet.</string>
-    <string name="servers_error_silo_jellyfin_off">Ezen a Silo-szerveren ki vannak kapcsolva a Jellyfin-alkalmazások. Kérd meg a szerver tulajdonosát, hogy kapcsolja be őket.</string>
     <string name="servers_error_profile_needed">Írd a felhasználónév végére a # jelet és a Silo-profilod nevét, például név#Profil vagy név#1234#Profil.</string>
     <string name="servers_error_profile_not_found">A Silo az utolsó # utáni részt profilnévnek veszi, de nincs ilyen nevű profil. Ha a felhasználónevedben van #, írd a végére a # jelet és a profilod nevét, például név#1234#Profil.</string>
     <string name="servers_error_profile_pin">Ez a Silo-profil PIN-kóddal védett. Írd a jelszavad végére a # jelet és a PIN-kódot, például jelszó#1234.</string>
@@ -99,7 +97,6 @@
     <string name="servers_error_pin_wrong">A jelszavadban a # után megadott profil PIN-kód hibás.</string>
     <string name="servers_error_temporary_password">A Silo-jelszavad ideiglenes. Jelentkezz be egyszer a Silo weboldalán, és válassz újat.</string>
     <string name="servers_error_password_sign_in_off">Ezen a szerveren ki van kapcsolva a jelszavas bejelentkezés. Kérj a szerver tulajdonosától jelszavas fiókot.</string>
-    <string name="servers_silo_hint">A Silo megnyitásához használt cím itt is működik. A felhasználóneved és a profilod a Silo felületén, a „Settings &gt; Connect Apps &gt; Jellyfin-compatible app” alatt található.</string>
     <string name="servers_failure_auth">Jelentkezz be újra erre a szerverre a Beállításokban.</string>
     <string name="servers_failure_unreachable">A szerver nem érhető el.</string>
     <string name="servers_failure_not_found">Ez az elem már nem érhető el a szerveren.</string>
@@ -132,15 +129,10 @@
     <string name="library_servers_empty_title">Nincsenek kiválasztott könyvtárak</string>
     <string name="library_servers_empty_message">Válaszd ki a megjelenítendő könyvtárakat a Beállítások → Tartalom és felfedezés → Médiakiszolgálók menüpontban.</string>
     <string name="library_server_load_failed">Nem sikerült betölteni: %1$s</string>
-    <string name="servers_add_silo_description">Jelentkezz be kóddal, a Silo-jelszavaddal vagy a Silo Jellyfin-címével.</string>
+    <string name="servers_add_silo_description">Jelentkezz be kóddal a telefonodon vagy a Silo-jelszavaddal.</string>
     <string name="silo_setup_title">Silo hozzáadása</string>
     <string name="silo_setup_subtitle">A Silo megnyitásához használt cím itt is működik.</string>
-    <string name="silo_setup_how">Csatlakozás módja</string>
     <string name="silo_method_native">Silo-bejelentkezés</string>
-    <string name="silo_method_native_recommended">Silo-bejelentkezés (ajánlott)</string>
-    <string name="silo_method_native_description">Jelentkezz be kóddal a telefonodon vagy a Silo-jelszavaddal. A szervered minden bejelentkezési módjával működik (jelszó, OpenID Connect, LDAP, Tailscale). Áthozza a Silo-profiljaidat és a Silo Kezdőlap sorait.</string>
-    <string name="silo_method_jellyfin">Jellyfin-kompatibilis</string>
-    <string name="silo_method_jellyfin_description">A Silo Jellyfin-alkalmazásoknak szóló címét használja felhasználónévvel és jelszóval (profilhoz név#Profil). A Nuvio Arc eddig így csatlakozott a Silo szerverhez.</string>
     <string name="silo_setup_next">Tovább</string>
     <string name="silo_code_step_open">A telefonodon olvasd be a kódot, vagy nyisd meg ezt: %1$s</string>
     <string name="silo_code_step_sign_in">Jelentkezz be ott a szokásos módon</string>

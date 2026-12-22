@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="top_groups_first">Πρώτα οι κορυφαίες ομάδες κυκλοφορίας</string>
+    <string name="top_groups_first_sub">Από κάθε πηγή: το καλύτερο του SeaDex, μετά TRaSH επίπεδο 1, 2 και 3, αν ταιριάζει στην τηλεόραση και την ταχύτητα</string>
+    <string name="stream_reason_top_group">κορυφαία ομάδα κυκλοφορίας · %1$s</string>
+</resources>

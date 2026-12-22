@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="library_list_count">
+        <item quantity="one">%d zoznam</item>
+        <item quantity="few">%d zoznamy</item>
+        <item quantity="many">%d zoznamu</item>
+        <item quantity="other">%d zoznamov</item>
+    </plurals>
+</resources>

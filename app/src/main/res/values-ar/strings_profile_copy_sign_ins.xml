@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_copy_server_sign_ins_off">تسجيلات الدخول إلى الخوادم: لا تنسخ</string>
+    <string name="profile_copy_server_sign_ins_on">تسجيلات الدخول إلى الخوادم: انسخ</string>
+    <string name="profile_copy_server_sign_ins_note">تبقى مفاتيح API والخوادم الموجودة. تُنسخ تسجيلات الدخول إلى الخوادم أيضًا، فيستخدم هذا الملف الشخصي حسابات الخوادم نفسها.</string>
+</resources>

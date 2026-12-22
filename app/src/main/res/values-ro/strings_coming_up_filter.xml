@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="coming_up_filter_on_hold">Seriale în pauză</string>
+    <string name="coming_up_filter_on_hold_sub">Seriale pe care le-ai pus în pauză în Simkl</string>
+    <string name="coming_up_filter_not_started">Seriale neîncepute</string>
+    <string name="coming_up_filter_not_started_sub">Salvate într-o listă, Plan to watch sau în biblioteca ta, fără nimic vizionat</string>
+    <string name="coming_up_filter_films">Filme</string>
+    <string name="coming_up_filter_films_sub">Filme viitoare pe care le-ai salvat</string>
+</resources>

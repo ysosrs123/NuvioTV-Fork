@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_intro_style_title">Styl úvodu</string>
+    <string name="v2_intro_style_subtitle">Vyberte, který úvod se přehraje při otevření Arc</string>
+    <string name="v2_intro_glow_title">Úvodní záře</string>
+    <string name="v2_intro_glow_subtitle">Zobrazit za názvem jemnou záři v barvě motivu</string>
+</resources>

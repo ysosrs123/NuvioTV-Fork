@@ -24,6 +24,8 @@
     <string name="atmosphere_theme_cinema">Кино вечер</string>
     <string name="atmosphere_theme_sakura">Сакура</string>
     <string name="atmosphere_theme_neon">Неонов град</string>
+    <string name="atmosphere_theme_noir">Ноар</string>
+    <string name="atmosphere_theme_bioluminescent">Биолуминесценция</string>
 
     <string name="atmosphere_when_christmas">От 1 до 26 декември</string>
     <string name="atmosphere_when_new_year">31 декември и 1 януари</string>
@@ -71,6 +73,8 @@
     <string name="atmosphere_about_cinema">Лъч на прожектор с прах и фино филмово зърно</string>
     <string name="atmosphere_about_sakura">Листенца от черешов цвят и нежна розова картина</string>
     <string name="atmosphere_about_neon">Градски светлини, лек дъжд и виолетова картина</string>
+    <string name="atmosphere_about_noir">Черно-бяло, дъжд по стъклото и светлина през щорите</string>
+    <string name="atmosphere_about_bioluminescent">Дълбока вода нощем, където всяко движение пуска пръстен от жива светлина</string>
     <string name="atmosphere_try_hint">Задръжте OK, за да изпробвате в Начало за %1$d сек.</string>
     <string name="atmosphere_quiet_small_device">Движещите се ефекти са изключени: това устройство е твърде слабо за тях</string>
     <string name="atmosphere_quiet_animations_off">Движещите се ефекти са изключени, защото анимациите са изключени на това устройство</string>

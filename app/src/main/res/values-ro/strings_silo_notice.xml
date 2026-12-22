@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servers_silo_route_removed_notice">Silo folosește acum propria conectare. Deschide Setări &gt; Servere media ca să te conectezi din nou.</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_copy_server_sign_ins_off">服务器登录：不复制</string>
+    <string name="profile_copy_server_sign_ins_on">服务器登录：复制</string>
+    <string name="profile_copy_server_sign_ins_note">保留现有的 API 密钥和服务器。服务器登录也会复制，因此此个人资料使用相同的服务器账户。</string>
+</resources>

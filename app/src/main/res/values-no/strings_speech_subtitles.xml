@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Nuvio-test additions -->
+    <string name="speech_subs_row">Fra tale (engelsk)</string>
+    <string name="speech_subs_offer">Lages på denne enheten · gratis · ingenting sendes</string>
+    <string name="speech_subs_too_slow">For tregt på denne enheten</string>
+    <string name="speech_subs_downloading">Gjør klar · %1$d%% av %2$d MB</string>
+    <string name="speech_subs_download_failed">Nedlastingen stoppet · velg for å prøve igjen</string>
+    <string name="speech_subs_listening">Lytter på denne enheten</string>
+    <string name="speech_subs_listening_ready">Lytter på denne enheten · %1$d min klare</string>
+    <string name="speech_subs_low_memory">Satt på pause mens enheten har lite minne</string>
+    <string name="speech_subs_dialog_title">Lage undertekster fra tale?</string>
+    <string name="speech_subs_dialog_body">Arc lytter til filmens engelske lyd på denne enheten og skriver undertekster mens den spilles av. Ingenting sendes noe sted, og det koster ingenting. Det krever en engangsnedlasting på %1$d MB. Linjene starter omtrent 10 sekunder etter at du slår det på, og noen ord kan bli feil.</string>
+    <string name="speech_subs_download">Last ned</string>
+    <string name="speech_subs_too_slow_notice">Denne enheten er for treg til å lage undertekster fra tale mens en film spilles av</string>
+    <string name="speech_subs_settings_title">Undertekster fra tale</string>
+    <string name="speech_subs_settings_sub">Engelske undertekster som lages på denne enheten ut fra filmens lyd, velges i undertekstmenyen</string>
+    <string name="speech_subs_switch_sub">Av som standard. Når den er på, tilbyr undertekstmenyen engelske undertekster laget på denne boksen fra filmens lyd. Bruker omtrent 350 MB minne mens den kjører.</string>
+    <string name="speech_subs_model_title">Talemodell</string>
+    <string name="speech_subs_settings_downloaded">Lastet ned · %1$d MB</string>
+    <string name="speech_subs_settings_absent">Ikke lastet ned</string>
+    <string name="speech_subs_settings_downloading">Laster ned · %1$d%%</string>
+    <string name="speech_subs_delete_title">Slette talemodellen?</string>
+    <string name="speech_subs_delete_body">Dette frigjør %1$d MB. Undertekster fra tale ber om å laste den ned igjen neste gang.</string>
+    <string name="speech_subs_delete">Slett</string>
+    <string name="speech_subs_keep">Behold</string>
+    <string name="licenses_attributions_speech_subs_title">Undertekster fra tale</string>
+    <string name="licenses_attributions_speech_subs_body">Undertekster fra tale bruker NVIDIA Parakeet TDT 0.6B v2 (CC-BY-4.0, NVIDIA) i int8 sherpa-onnx-eksporten (k2-fsa), som bare lastes ned når du velger det.</string>
+</resources>

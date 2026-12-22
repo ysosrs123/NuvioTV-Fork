@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_intro_style_title">Introstijl</string>
+    <string name="v2_intro_style_subtitle">Kies welke intro wordt afgespeeld wanneer Arc opent</string>
+    <string name="v2_intro_glow_title">Intro-gloed</string>
+    <string name="v2_intro_glow_subtitle">Toon een zachte gloed in je themakleur achter de naam</string>
+</resources>

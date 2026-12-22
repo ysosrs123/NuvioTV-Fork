@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="coming_up_filter_on_hold">Сериали на пауза</string>
+    <string name="coming_up_filter_on_hold_sub">Сериали, които сте поставили на пауза в Simkl</string>
+    <string name="coming_up_filter_not_started">Незапочнати сериали</string>
+    <string name="coming_up_filter_not_started_sub">Запазени в списък за гледане, Plan to watch или библиотеката, без нищо изгледано</string>
+    <string name="coming_up_filter_films">Филми</string>
+    <string name="coming_up_filter_films_sub">Предстоящи филми, които сте запазили</string>
+</resources>

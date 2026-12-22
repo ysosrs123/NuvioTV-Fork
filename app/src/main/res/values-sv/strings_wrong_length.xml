@@ -1,0 +1,4 @@
+<resources>
+    <string name="player_check_wrong_length_title">Den här filen kan vara en annan titel</string>
+    <string name="player_check_wrong_length">Den här filen är %1$d min, men avsnittet borde vara ungefär %2$d min. Källan kan ha skickat en annan titel. Om det inte är rätt avsnitt, välj en annan källa. Ett säsongsfinal eller ett specialavsnitt kan också vara så långt.</string>
+</resources>

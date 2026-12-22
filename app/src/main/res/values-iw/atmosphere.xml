@@ -24,6 +24,8 @@
     <string name="atmosphere_theme_cinema">ערב קולנוע</string>
     <string name="atmosphere_theme_sakura">סאקורה</string>
     <string name="atmosphere_theme_neon">עיר ניאון</string>
+    <string name="atmosphere_theme_noir">נואר</string>
+    <string name="atmosphere_theme_bioluminescent">ביולומינסנציה</string>
 
     <string name="atmosphere_when_christmas">1 עד 26 בדצמבר</string>
     <string name="atmosphere_when_new_year">31 בדצמבר ו-1 בינואר</string>
@@ -71,6 +73,8 @@
     <string name="atmosphere_about_cinema">קרן מקרן עם אבק וגרגר קולנועי עדין</string>
     <string name="atmosphere_about_sakura">עלי כותרת של דובדבן ותמונה ורודה רכה</string>
     <string name="atmosphere_about_neon">אורות העיר, גשם קל ותמונה סגולה</string>
+    <string name="atmosphere_about_noir">שחור-לבן, גשם על הזכוכית ואור מבעד לתריסים</string>
+    <string name="atmosphere_about_bioluminescent">מים עמוקים בלילה, וכל תנועה שולחת טבעת של אור חי</string>
     <string name="atmosphere_try_hint">החזק את OK כדי לנסות בבית למשך %1$d שניות</string>
     <string name="atmosphere_quiet_small_device">האפקטים הנעים כבויים: המכשיר הזה חלש מדי בשבילם</string>
     <string name="atmosphere_quiet_animations_off">האפקטים הנעים כבויים כי ההנפשות כבויות במכשיר הזה</string>

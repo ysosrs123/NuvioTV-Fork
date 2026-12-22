@@ -1,0 +1,4 @@
+<resources>
+    <string name="player_check_wrong_length_title">Tento soubor může být jiný titul</string>
+    <string name="player_check_wrong_length">Tento soubor trvá %1$d min, ale epizoda by měla trvat asi %2$d min. Zdroj možná poslal jiný titul. Pokud to není správná epizoda, vyberte jiný zdroj. Tak dlouhé může být i finále nebo speciální díl.</string>
+</resources>

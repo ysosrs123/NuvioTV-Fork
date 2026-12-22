@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_intro_style_title">סגנון פתיחה</string>
+    <string name="v2_intro_style_subtitle">בחרו איזו פתיחה תוצג כש-Arc נפתח</string>
+    <string name="v2_intro_glow_title">זוהר פתיחה</string>
+    <string name="v2_intro_glow_subtitle">הצגת זוהר רך בצבע ערכת הנושא מאחורי השם</string>
+</resources>

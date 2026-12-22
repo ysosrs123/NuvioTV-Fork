@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="coming_up_filter_on_hold">Σειρές σε παύση</string>
+    <string name="coming_up_filter_on_hold_sub">Σειρές που έβαλες σε παύση στο Simkl</string>
+    <string name="coming_up_filter_not_started">Σειρές που δεν έχεις ξεκινήσει</string>
+    <string name="coming_up_filter_not_started_sub">Αποθηκευμένες σε λίστα παρακολούθησης, Plan to watch ή στη βιβλιοθήκη σου, χωρίς να έχεις δει κάτι</string>
+    <string name="coming_up_filter_films">Ταινίες</string>
+    <string name="coming_up_filter_films_sub">Επερχόμενες ταινίες που αποθήκευσες</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_follow_artwork_title">Цвят според изображението</string>
+    <string name="v2_follow_artwork_subtitle">Страниците на заглавията вземат цвета си от изображението, а също менюто и горната лента. Навсякъде другаде се използва вашият цвят.</string>
+</resources>

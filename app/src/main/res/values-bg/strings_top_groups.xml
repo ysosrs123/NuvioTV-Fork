@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="top_groups_first">Първо водещите релийз групи</string>
+    <string name="top_groups_first_sub">От всеки източник: най-доброто в SeaDex, после ниво 1, 2 и 3 на TRaSH, ако пасва на телевизора и скоростта</string>
+    <string name="stream_reason_top_group">водеща релийз група · %1$s</string>
+</resources>

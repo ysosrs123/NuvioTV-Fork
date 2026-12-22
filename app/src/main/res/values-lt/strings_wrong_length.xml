@@ -1,0 +1,4 @@
+<resources>
+    <string name="player_check_wrong_length_title">Šis failas gali būti kitas pavadinimas</string>
+    <string name="player_check_wrong_length">Šis failas trunka %1$d min., bet serija turėtų trukti apie %2$d min. Šaltinis galbūt atsiuntė kitą pavadinimą. Jei tai ne ta serija, pasirinkite kitą šaltinį. Sezono finalas ar specialioji serija taip pat gali trukti tiek.</string>
+</resources>

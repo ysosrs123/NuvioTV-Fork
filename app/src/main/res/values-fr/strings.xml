@@ -3587,7 +3587,7 @@
     <string name="licenses_attributions_avatars_title">Avatars de la watch party</string>
     <string name="licenses_attributions_avatars_body">Créés avec DiceBear, à partir de ces designs : \"Fun Emoji\" de Davis Uche et \"Adventurer\" de Lisa Wischofsky, sous licence CC BY 4.0 (creativecommons.org/licenses/by/4.0). \"Lorelei\" de Lisa Wischofsky, \"Notionists\" de Zoish, \"Pixel Art\" et \"Thumbs\" de DiceBear, CC0 1.0. \"Bottts\" de Pablo Stanley, libre pour un usage personnel et commercial. Têtes d\'animaux issues de Twemoji par Twitter, Inc. et d\'autres contributeurs, sous licence CC BY 4.0.</string>
     <string name="licenses_attributions_media_servers_title">Jellyfin, Emby, Silo et Plex</string>
-    <string name="licenses_attributions_media_servers_body">Nuvio Arc se connecte à votre propre serveur Jellyfin, Emby, Silo ou Plex. Leurs noms et logos appartiennent à leurs propriétaires. Nuvio Arc n\'est ni affilié à Jellyfin, Emby ou Silo ni approuvé par eux.</string>
+    <string name="licenses_attributions_media_servers_body">Nuvio Arc se connecte à votre propre serveur Jellyfin, Emby, Silo ou Plex. Leurs noms et logos appartiennent à leurs propriétaires. Nuvio Arc n\'est ni affilié à Plex, Jellyfin, Emby ou Silo ni approuvé par eux.</string>
     <string name="licenses_attributions_trash_title">TRaSH Guides</string>
     <string name="licenses_attributions_trash_body">Listes de groupes de release. Licence MIT.</string>
     <string name="licenses_attributions_libdovi_title">libdovi</string>
@@ -3679,7 +3679,6 @@
     <string name="autoplay_quality_rules_title">Règles de qualité</string>
     <string name="autoplay_quality_rules_subtitle">Filtres, tri et niveaux de groupes de release dans Services connectés.</string>
     <string name="stream_sort_sources">Trier les sources</string>
-    <string name="stream_sort_sources_sub">Ordre de la liste des flux. Les deux options triées suivent l\'ordre des résolutions de vos Règles de qualité.</string>
     <string name="stream_sort_sources_source_order">Ordre des sources</string>
     <string name="stream_sort_sources_best_first">Meilleure qualité en premier</string>
     <string name="stream_sort_sources_resolution_then_size">Résolution, puis taille</string>
@@ -4090,9 +4089,9 @@
     <string name="seek_thumbnails_mode_all">Toutes les résolutions, 4K incluse</string>
     <string name="seek_thumbnails_mode_all_desc">Titres SD, HD et 4K. Sur les petits appareils, certaines miniatures 4K ne sont créées qu\'en pause ou après l\'arrêt de la lecture.</string>
     <string name="seek_thumbnails_prepare_title">Générer les miniatures avant la lecture</string>
-    <string name="seek_thumbnails_prepare_subtitle">Crée les miniatures de navigation d\'un titre avant le début de la lecture.</string>
+    <string name="seek_thumbnails_prepare_subtitle">Crée les miniatures de navigation d\'un titre avant le début de la lecture. Surtout utile pour les titres 4K sur les appareils moins puissants.</string>
     <string name="seek_thumbnails_prepare_off">Désactivé</string>
-    <string name="seek_thumbnails_prepare_off_desc">La lecture démarre tout de suite ; les miniatures sont créées en pause et après l\'arrêt de la lecture.</string>
+    <string name="seek_thumbnails_prepare_off_desc">La lecture démarre tout de suite ; les miniatures sont créées pendant la lecture. Sur les appareils moins puissants, les miniatures 4K sont créées en pause et après l\'arrêt de la lecture.</string>
     <string name="seek_thumbnails_prepare_on">Activé</string>
     <string name="seek_thumbnails_prepare_on_desc">Crée les miniatures de navigation d\'un titre avant son démarrage. \"Regarder maintenant\" ou Retour lance la lecture à tout moment.</string>
     <string name="seek_thumbnails_prepare_on_small_desc">Sur cet appareil, les films 4K se chargent une fois leurs miniatures créées.</string>
@@ -4397,7 +4396,6 @@
     <string name="v2_page_background_plain">Uni</string>
     <string name="v2_page_background_help">Suivre le style donne à chaque style sa propre page : le visuel du titre derrière Frosted Glass, du noir derrière Pure Black et Obsidian. Visuel montre toujours le titre sélectionné, et les Paramètres gardent le dernier. Uni est la page du style sans images.</string>
     <string name="v2_colour_from_artwork">Depuis le visuel</string>
-    <string name="v2_colour_from_artwork_elsewhere">La couleur propre à chaque titre sur ses pages. Ailleurs : %1$s.</string>
     <string name="theme_color_silver">Argent</string>
     <string name="v2_glint_ring_title">Anneau de reflet</string>
     <string name="v2_glint_frost">Reflet givré</string>

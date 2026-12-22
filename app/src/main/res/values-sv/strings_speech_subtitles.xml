@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Nuvio-test additions -->
+    <string name="speech_subs_row">Från tal (engelska)</string>
+    <string name="speech_subs_offer">Görs på den här enheten · gratis · inget skickas</string>
+    <string name="speech_subs_too_slow">För långsamt på den här enheten</string>
+    <string name="speech_subs_downloading">Förbereder · %1$d%% av %2$d MB</string>
+    <string name="speech_subs_download_failed">Nedladdningen stoppades · välj för att försöka igen</string>
+    <string name="speech_subs_listening">Lyssnar på den här enheten</string>
+    <string name="speech_subs_listening_ready">Lyssnar på den här enheten · %1$d min klara</string>
+    <string name="speech_subs_low_memory">Pausad medan enheten har lite minne</string>
+    <string name="speech_subs_dialog_title">Skapa undertexter från tal?</string>
+    <string name="speech_subs_dialog_body">Arc lyssnar på filmens engelska ljud på den här enheten och skriver undertexter medan den spelas. Inget skickas någonstans och det kostar ingenting. Det kräver en engångsnedladdning på %1$d MB. Raderna börjar cirka 10 sekunder efter att du slagit på det, och en del ord kan bli fel.</string>
+    <string name="speech_subs_download">Ladda ner</string>
+    <string name="speech_subs_too_slow_notice">Den här enheten är för långsam för att skapa undertexter från tal medan en film spelas</string>
+    <string name="speech_subs_settings_title">Undertexter från tal</string>
+    <string name="speech_subs_settings_sub">Engelska undertexter som skapas på den här enheten från filmens ljud, väljs i undertextmenyn</string>
+    <string name="speech_subs_switch_sub">Av som standard. När den är på erbjuder undertextmenyn engelska undertexter som skapas på den här enheten från filmens ljud. Använder ungefär 350 MB minne medan den körs.</string>
+    <string name="speech_subs_model_title">Talmodell</string>
+    <string name="speech_subs_settings_downloaded">Nedladdad · %1$d MB</string>
+    <string name="speech_subs_settings_absent">Inte nedladdad</string>
+    <string name="speech_subs_settings_downloading">Laddar ner · %1$d%%</string>
+    <string name="speech_subs_delete_title">Ta bort talmodellen?</string>
+    <string name="speech_subs_delete_body">Det frigör %1$d MB. Undertexter från tal frågar efter att få ladda ner den igen nästa gång.</string>
+    <string name="speech_subs_delete">Ta bort</string>
+    <string name="speech_subs_keep">Behåll</string>
+    <string name="licenses_attributions_speech_subs_title">Undertexter från tal</string>
+    <string name="licenses_attributions_speech_subs_body">Undertexter från tal använder NVIDIA Parakeet TDT 0.6B v2 (CC-BY-4.0, NVIDIA) i int8-exporten för sherpa-onnx (k2-fsa), som bara laddas ner när du väljer den.</string>
+</resources>

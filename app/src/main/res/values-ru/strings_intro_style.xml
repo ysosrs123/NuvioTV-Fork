@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_intro_style_title">Стиль вступления</string>
+    <string name="v2_intro_style_subtitle">Выберите, какое вступление показывать при открытии Arc</string>
+    <string name="v2_intro_glow_title">Свечение вступления</string>
+    <string name="v2_intro_glow_subtitle">Показывать мягкое свечение в цвете темы за названием</string>
+</resources>

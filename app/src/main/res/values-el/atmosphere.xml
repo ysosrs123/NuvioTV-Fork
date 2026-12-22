@@ -24,6 +24,8 @@
     <string name="atmosphere_theme_cinema">Βραδιά σινεμά</string>
     <string name="atmosphere_theme_sakura">Σακούρα</string>
     <string name="atmosphere_theme_neon">Πόλη του νέον</string>
+    <string name="atmosphere_theme_noir">Νουάρ</string>
+    <string name="atmosphere_theme_bioluminescent">Βιοφωταύγεια</string>
 
     <string name="atmosphere_when_christmas">1 έως 26 Δεκεμβρίου</string>
     <string name="atmosphere_when_new_year">31 Δεκεμβρίου και 1 Ιανουαρίου</string>
@@ -71,6 +73,8 @@
     <string name="atmosphere_about_cinema">Δέσμη προβολέα με σκόνη και λεπτόκοκκο φιλμ</string>
     <string name="atmosphere_about_sakura">Πέταλα κερασιάς και απαλή ροζ εικόνα</string>
     <string name="atmosphere_about_neon">Φώτα πόλης, ελαφριά βροχή και βιολετί εικόνα</string>
+    <string name="atmosphere_about_noir">Ασπρόμαυρο, βροχή στο τζάμι και φως μέσα από τα στόρια</string>
+    <string name="atmosphere_about_bioluminescent">Βαθιά νερά τη νύχτα, όπου κάθε κίνηση στέλνει ένα δαχτυλίδι ζωντανού φωτός</string>
     <string name="atmosphere_try_hint">Κρατήστε πατημένο το OK για να το δοκιμάσετε στην Αρχική για %1$d δευτερόλεπτα</string>
     <string name="atmosphere_quiet_small_device">Τα κινούμενα εφέ είναι ανενεργά: αυτή η συσκευή είναι πολύ αδύναμη για αυτά</string>
     <string name="atmosphere_quiet_animations_off">Τα κινούμενα εφέ είναι κλειστά, επειδή οι κινούμενες εικόνες είναι κλειστές στη συσκευή</string>

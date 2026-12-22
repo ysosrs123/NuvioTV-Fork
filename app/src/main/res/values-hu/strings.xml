@@ -3379,7 +3379,7 @@
     <string name="licenses_attributions_avatars_title">Nézőparti-avatarok</string>
     <string name="licenses_attributions_avatars_body">A DiceBearrel készültek, ezeknek a terveknek a felhasználásával: \"Fun Emoji\" (Davis Uche) és \"Adventurer\" (Lisa Wischofsky), CC BY 4.0 licenc alatt (creativecommons.org/licenses/by/4.0). \"Lorelei\" (Lisa Wischofsky), \"Notionists\" (Zoish), \"Pixel Art\" és \"Thumbs\" (DiceBear), CC0 1.0. \"Bottts\" (Pablo Stanley), személyes és kereskedelmi célra szabadon használható. Az állatarcok a Twemojiból származnak (Twitter, Inc. és más közreműködők), CC BY 4.0 licenc alatt.</string>
     <string name="licenses_attributions_media_servers_title">Jellyfin, Emby, Silo és Plex</string>
-    <string name="licenses_attributions_media_servers_body">A Nuvio Arc a saját Jellyfin, Emby, Silo vagy Plex szerveredhez csatlakozik. A nevek és logók a tulajdonosaikat illetik. A Nuvio Arc nem áll kapcsolatban a Jellyfin, az Emby vagy a Silo projekttel, és azok nem hagyták jóvá.</string>
+    <string name="licenses_attributions_media_servers_body">A Nuvio Arc a saját Jellyfin, Emby, Silo vagy Plex szerveredhez csatlakozik. A nevek és logók a tulajdonosaikat illetik. A Nuvio Arc nem áll kapcsolatban a Plex, a Jellyfin, az Emby vagy a Silo projekttel, és azok nem hagyták jóvá.</string>
     <string name="licenses_attributions_trash_title">TRaSH Guides</string>
     <string name="licenses_attributions_trash_body">Kiadócsoport-listák. MIT licenc.</string>
     <string name="licenses_attributions_libdovi_title">libdovi</string>
@@ -3471,7 +3471,6 @@
     <string name="autoplay_quality_rules_title">Minőségi szabályok</string>
     <string name="autoplay_quality_rules_subtitle">Szűrők, rendezés és kiadócsoport-szintek a Kapcsolódó szolgáltatásokban.</string>
     <string name="stream_sort_sources">Források rendezése</string>
-    <string name="stream_sort_sources_sub">A streamlista sorrendje. Mindkét rendezett opció a Minőségi szabályaid felbontási sorrendjét követi.</string>
     <string name="stream_sort_sources_source_order">Források sorrendje</string>
     <string name="stream_sort_sources_best_first">Legjobb minőség elöl</string>
     <string name="stream_sort_sources_resolution_then_size">Felbontás, majd méret</string>
@@ -3882,9 +3881,9 @@
     <string name="seek_thumbnails_mode_all">Minden felbontás, 4K is</string>
     <string name="seek_thumbnails_mode_all_desc">SD, HD és 4K címek. Kisebb eszközökön néhány 4K miniatűr csak szünetben vagy a megtekintés befejezése után készül el.</string>
     <string name="seek_thumbnails_prepare_title">Miniatűrök készítése lejátszás előtt</string>
-    <string name="seek_thumbnails_prepare_subtitle">Elkészíti a cím tekerési miniatűrjeit, mielőtt a lejátszás elindul.</string>
+    <string name="seek_thumbnails_prepare_subtitle">Elkészíti a cím tekerési miniatűrjeit, mielőtt a lejátszás elindul. Főleg kisebb eszközökön, 4K címeknél hasznos.</string>
     <string name="seek_thumbnails_prepare_off">Ki</string>
-    <string name="seek_thumbnails_prepare_off_desc">Azonnal indul a lejátszás; a miniatűrök szünetben és a megtekintés befejezése után készülnek.</string>
+    <string name="seek_thumbnails_prepare_off_desc">Azonnal indul a lejátszás; a miniatűrök lejátszás közben készülnek. Kisebb eszközökön a 4K miniatűrök szünetben és a megtekintés befejezése után készülnek.</string>
     <string name="seek_thumbnails_prepare_on">Be</string>
     <string name="seek_thumbnails_prepare_on_desc">Elkészíti a cím tekerési miniatűrjeit, mielőtt elindul. A \"Megtekintés indítása most\" vagy a Vissza gomb bármikor elindítja a lejátszást.</string>
     <string name="seek_thumbnails_prepare_on_small_desc">Ezen az eszközön a 4K filmek a miniatűrjeik elkészülte után töltődnek be.</string>
@@ -4237,7 +4236,6 @@
     <string name="v2_page_background_plain">Egyszerű</string>
     <string name="v2_page_background_help">A Stílus követése minden stílusnak saját oldalt ad: a cím grafikáját a Frosted Glass mögött, feketét a Pure Black és az Obsidian mögött. A Grafika mindig a kiválasztott címet mutatja, a Beállítások pedig az utolsót tartja meg. Az Egyszerű a stílus oldala képek nélkül.</string>
     <string name="v2_colour_from_artwork">A grafikából</string>
-    <string name="v2_colour_from_artwork_elsewhere">Minden cím a saját színét kapja a saját oldalain. Máshol: %1$s.</string>
     <string name="theme_color_silver">Ezüst</string>
     <string name="v2_glint_ring_title">Csillanó gyűrű</string>
     <string name="v2_glint_frost">Matt csillanás</string>

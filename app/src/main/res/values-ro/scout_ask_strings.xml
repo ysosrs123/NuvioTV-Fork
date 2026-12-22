@@ -3,7 +3,7 @@
     <string name="scout_question_title">Întreabă cu cuvintele tale</string>
     <string name="scout_question_settings_add">Adaugă o cheie cu telefonul</string>
     <string name="scout_question_settings_change">Deschide Întreabă</string>
-    <string name="scout_question_settings_sub">Opțional. Folosește propria ta cheie AI: Claude, OpenAI, Gemini sau Groq</string>
+    <string name="scout_question_settings_sub">Opțional. Folosește propria ta cheie IA: Claude, OpenAI, Gemini sau Groq</string>
     <string name="scout_question_settings_none">Neconfigurat</string>
     <string name="scout_question_settings_on">Activat</string>
     <string name="scout_question_search_line">Întreabă Scout</string>
@@ -14,7 +14,7 @@
     <string name="scout_question_example_4">\"Ceva ca Severance care s-a terminat deja\"</string>
     <string name="scout_question_phone_title">Sau scrie pe telefon</string>
     <string name="scout_question_phone_hint">Scanează codul. Telefonul trebuie să fie pe același Wi-Fi.</string>
-    <string name="scout_question_change_ai">Schimbă AI</string>
+    <string name="scout_question_change_ai">Schimbă IA</string>
     <string name="scout_question_thinking">%1$s caută…</string>
     <string name="scout_question_cancel_hint">Apasă Înapoi pentru a anula</string>
     <string name="scout_question_save_row">Salvează ca rând pe Acasă</string>
@@ -26,7 +26,7 @@
     <string name="scout_question_remove_row">Elimină de pe Acasă</string>
     <string name="scout_question_voice_failed">Nu am auzit. Încearcă din nou sau scrie întrebarea.</string>
     <string name="scout_question_mic_permission">Arc are nevoie de microfon ca să asculte. Sau scrie întrebarea.</string>
-    <string name="scout_ai_title">Alege AI-ul tău</string>
+    <string name="scout_ai_title">Alege IA ta</string>
     <string name="scout_ai_free">Nivel gratuit</string>
     <string name="scout_ai_paid">Plată în funcție de utilizare</string>
     <string name="scout_ai_key_added">Cheie adăugată</string>
@@ -52,7 +52,7 @@
     <string name="scout_question_error_rate">Prea multe întrebări deocamdată. Nivelurile gratuite au limite, așteaptă puțin și încearcă din nou.</string>
     <string name="scout_question_error_model">Acest model nu mai este disponibil. O actualizare Arc va aduce unul nou, sau folosește alt serviciu.</string>
     <string name="scout_question_error_region">Acest serviciu nu oferă nivelul gratuit în țara ta.</string>
-    <string name="scout_question_error_declined">AI-ul nu a răspuns la asta. Încearcă să întrebi altfel.</string>
+    <string name="scout_question_error_declined">IA nu a răspuns la asta. Încearcă să întrebi altfel.</string>
     <string name="scout_question_error_cut">Răspunsul a fost întrerupt. Încearcă o întrebare mai simplă.</string>
     <string name="scout_question_error_busy">Serviciul este ocupat. Încearcă din nou în curând.</string>
     <string name="scout_question_error_network">Nu s-a putut contacta serviciul. Verifică conexiunea.</string>
@@ -60,12 +60,12 @@
     <string name="scout_question_error_nothing">Nu au revenit titluri potrivite. Încearcă să întrebi altfel.</string>
     <string name="scout_question_error_rejected">Serviciul a refuzat cererea. Verifică setările pe pagina din telefon.</string>
     <string name="scout_question_error_daily_limit">Acest profil a atins limita zilnică de IA. IA din Scout pornește din nou mâine sau schimbă limita în Setări, Redare, Limită zilnică IA.</string>
-    <string name="scout_web_title">Scout: întrebări și cheie AI</string>
+    <string name="scout_web_title">Scout: întrebări și cheie IA</string>
     <string name="scout_web_question_title">Întreabă</string>
     <string name="scout_web_question_placeholder">Ce ai chef să vezi?</string>
     <string name="scout_web_question_send">Întreabă pe TV</string>
     <string name="scout_web_question_sent">Trimis. Uită-te la TV.</string>
-    <string name="scout_web_key_title">Cheia ta AI</string>
+    <string name="scout_web_key_title">Cheia ta IA</string>
     <string name="scout_web_service">Serviciu</string>
     <string name="scout_web_key_label">Cheie</string>
     <string name="scout_web_key_placeholder">Lipește cheia aici</string>

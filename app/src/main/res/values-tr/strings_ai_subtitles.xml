@@ -3,6 +3,9 @@
     <string name="ai_subs_badge">YZ</string>
     <string name="ai_subs_translate_into">%1$s diline çevir</string>
     <string name="ai_subs_from_service">İngilizceden · %1$s</string>
+    <string name="ai_subs_source">Kaynak: %1$s</string>
+    <string name="ai_subs_source_stream">Kaynak: yayının altyazısı</string>
+    <string name="ai_subs_source_file">Kaynak: dosyanın kendi altyazısı</string>
     <string name="ai_subs_from_service_rougher">İngilizceden · %1$s · daha kaba</string>
     <string name="ai_subs_from_english_instead">Bunun yerine İngilizceden · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">Bunun yerine İngilizceden · %1$s · daha kaba</string>
@@ -60,7 +63,7 @@
     <string name="ai_subs_keys_title">YZ anahtarları</string>
     <string name="ai_subs_keys_sub">YZ altyazı çevirisi ve Scout için kendi anahtarınız: OpenRouter, Gemini, OpenAI, Claude veya Groq. Telefonunuzla eklenir ve bu TV\'de şifrelenmiş olarak saklanır.</string>
     <string name="ai_subs_quality_title">Daha kaliteli çeviriler</string>
-    <string name="ai_subs_quality_sub">OpenAI GPT-6.1 Terra kullanır, Claude ise Sonnet\'te kalır. Daha yavaş ve daha pahalıdır. Gemini ve Groq etkilenmez.</string>
+    <string name="ai_subs_quality_all_sub">Her hizmet daha güçlü modelini kullanır: OpenAI\'da GPT-6.1 Terra, Gemini\'de Gemini 3.6 Flash, Claude\'da yalnızca Sonnet, OpenRouter\'da ikisi. Daha yavaş ve daha pahalı, günlük sınırınız içinde. Groq\'un tek modeli var.</string>
     <string name="ai_subs_limit_title">YZ günlük sınırı</string>
     <string name="ai_subs_limit_sub">Bu profilde YZ\'nin günde en fazla maliyeti, çeviri ve Scout birlikte. Bugün yaklaşık %1$s kullanıldı. YZ sınırda duraklar.</string>
     <string name="ai_subs_limit_search">Bu profilde YZ\'nin günde en fazla maliyeti, çeviri ve Scout birlikte. YZ sınırda duraklar.</string>

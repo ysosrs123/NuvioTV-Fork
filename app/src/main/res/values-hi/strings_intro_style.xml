@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_intro_style_title">इंट्रो स्टाइल</string>
+    <string name="v2_intro_style_subtitle">चुनें कि Arc खुलने पर कौन सा इंट्रो चले</string>
+    <string name="v2_intro_glow_title">इंट्रो चमक</string>
+    <string name="v2_intro_glow_subtitle">नाम के पीछे अपनी थीम के रंग की हल्की चमक दिखाएँ</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_follow_artwork_title">Seguir a imagem</string>
+    <string name="v2_follow_artwork_subtitle">As páginas dos títulos assumem a cor da imagem, tal como o menu e a barra superior. No resto é usada a sua cor.</string>
+</resources>

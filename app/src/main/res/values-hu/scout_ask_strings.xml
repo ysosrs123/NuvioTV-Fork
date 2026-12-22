@@ -3,7 +3,7 @@
     <string name="scout_question_title">Kérdezz a saját szavaiddal</string>
     <string name="scout_question_settings_add">Kulcs hozzáadása telefonnal</string>
     <string name="scout_question_settings_change">Kérdezés megnyitása</string>
-    <string name="scout_question_settings_sub">Opcionális. A saját AI-kulcsodat használja: Claude, OpenAI, Gemini vagy Groq</string>
+    <string name="scout_question_settings_sub">Opcionális. A saját MI-kulcsodat használja: Claude, OpenAI, Gemini vagy Groq</string>
     <string name="scout_question_settings_none">Nincs beállítva</string>
     <string name="scout_question_settings_on">Be</string>
     <string name="scout_question_search_line">Kérdezd a Scoutot</string>
@@ -14,7 +14,7 @@
     <string name="scout_question_example_4">\"Valami olyasmi, mint a Severance, de már befejeződött\"</string>
     <string name="scout_question_phone_title">Vagy írd be a telefonodon</string>
     <string name="scout_question_phone_hint">Olvasd be a kódot. A telefonodnak ugyanazon a Wi-Fi-n kell lennie.</string>
-    <string name="scout_question_change_ai">AI váltása</string>
+    <string name="scout_question_change_ai">MI váltása</string>
     <string name="scout_question_thinking">%1$s keres…</string>
     <string name="scout_question_cancel_hint">A megszakításhoz nyomd meg a Vissza gombot</string>
     <string name="scout_question_save_row">Mentés sorként a Kezdőlapra</string>
@@ -26,7 +26,7 @@
     <string name="scout_question_remove_row">Eltávolítás a Kezdőlapról</string>
     <string name="scout_question_voice_failed">Nem hallottam. Próbáld újra, vagy írd be a kérdést.</string>
     <string name="scout_question_mic_permission">Az Arcnak szüksége van a mikrofonra a hallgatáshoz. Vagy írd be a kérdést.</string>
-    <string name="scout_ai_title">Válaszd ki az AI-t</string>
+    <string name="scout_ai_title">Válaszd ki az MI-t</string>
     <string name="scout_ai_free">Ingyenes szint</string>
     <string name="scout_ai_paid">Használat szerint fizetős</string>
     <string name="scout_ai_key_added">Kulcs hozzáadva</string>
@@ -52,7 +52,7 @@
     <string name="scout_question_error_rate">Egyelőre túl sok a kérdés. Az ingyenes szinteknek van korlátja, várj egy kicsit, és próbáld újra.</string>
     <string name="scout_question_error_model">Ez a modell már nem érhető el. Egy Arc-frissítés újat hoz, vagy használj másik szolgáltatást.</string>
     <string name="scout_question_error_region">Ez a szolgáltatás nem kínálja az ingyenes szintet az országodban.</string>
-    <string name="scout_question_error_declined">Az AI nem válaszolt erre. Próbáld meg másképp megfogalmazni.</string>
+    <string name="scout_question_error_declined">Az MI nem válaszolt erre. Próbáld meg másképp megfogalmazni.</string>
     <string name="scout_question_error_cut">A válasz megszakadt. Próbálj egyszerűbb kérdést.</string>
     <string name="scout_question_error_busy">A szolgáltatás elfoglalt. Próbáld újra hamarosan.</string>
     <string name="scout_question_error_network">Nem érhető el a szolgáltatás. Ellenőrizd a kapcsolatot.</string>
@@ -60,12 +60,12 @@
     <string name="scout_question_error_nothing">Nem érkezett egyező cím. Próbáld meg másképp megfogalmazni.</string>
     <string name="scout_question_error_rejected">A szolgáltatás elutasította a kérést. Ellenőrizd a beállításokat a telefonos oldalon.</string>
     <string name="scout_question_error_daily_limit">Ez a profil elérte a napi MI-korlátot. A Scout MI holnap újra működik, vagy módosítsd a korlátot: Beállítások, Lejátszás, MI napi korlát.</string>
-    <string name="scout_web_title">Scout: kérdezés és AI-kulcs</string>
+    <string name="scout_web_title">Scout: kérdezés és MI-kulcs</string>
     <string name="scout_web_question_title">Kérdezés</string>
     <string name="scout_web_question_placeholder">Mit néznél meg szívesen?</string>
     <string name="scout_web_question_send">Kérdezés a TV-n</string>
     <string name="scout_web_question_sent">Elküldve. Nézd a TV-t.</string>
-    <string name="scout_web_key_title">Az AI-kulcsod</string>
+    <string name="scout_web_key_title">Az MI-kulcsod</string>
     <string name="scout_web_service">Szolgáltatás</string>
     <string name="scout_web_key_label">Kulcs</string>
     <string name="scout_web_key_placeholder">Illeszd be ide a kulcsot</string>

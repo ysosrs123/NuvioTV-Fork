@@ -3358,7 +3358,7 @@
     <string name="licenses_attributions_sources_title">Jūsų šaltiniai, jūsų atsakomybė</string>
     <string name="licenses_attributions_sources_body">„Nuvio Arc“ yra medijos grotuvas. Jame nėra jokių filmų, serialų, kanalų ar srautų, ir jis jų nelaiko, neteikia bei į juos nenukreipia. Viskas, ką leidžiate, gaunama iš šaltinio, kurį pasirinkote prijungti: jūsų nuosavo medijos serverio, paskyros kitoje paslaugoje arba priedo ar plėtinio, kurį įdiegėte. Juos kuria ir valdo kiti žmonės, o „Nuvio Arc“ jų nekontroliuoja, netikrina ir neremia. Jūs esate atsakingi už tai, kad turėtumėte teisę leisti tai, ką leidžiate, ir kad jūsų naudojimas atitiktų jūsų gyvenamosios vietos įstatymus.</string>
     <string name="licenses_attributions_media_servers_title">Jellyfin, Emby, Silo ir Plex</string>
-    <string name="licenses_attributions_media_servers_body">„Nuvio Arc“ jungiasi prie jūsų nuosavo Jellyfin, Emby, Silo arba Plex serverio. Jų pavadinimai ir logotipai priklauso jų savininkams. „Nuvio Arc“ nėra susijusi su Jellyfin, Emby ar Silo ir nėra jų remiama.</string>
+    <string name="licenses_attributions_media_servers_body">„Nuvio Arc“ jungiasi prie jūsų nuosavo Jellyfin, Emby, Silo arba Plex serverio. Jų pavadinimai ir logotipai priklauso jų savininkams. „Nuvio Arc“ nėra susijusi su Plex, Jellyfin, Emby ar Silo ir nėra jų remiama.</string>
     <string name="licenses_attributions_trash_title">TRaSH Guides</string>
     <string name="licenses_attributions_trash_body">Leidimo grupių sąrašai. MIT licencija.</string>
     <string name="licenses_attributions_libdovi_title">libdovi</string>
@@ -3454,7 +3454,6 @@
     <string name="autoplay_quality_rules_title">Kokybės taisyklės</string>
     <string name="autoplay_quality_rules_subtitle">Filtrai, rūšiavimas ir leidimo grupių lygiai skiltyje „Susietos paslaugos“.</string>
     <string name="stream_sort_sources">Rikiuoti šaltinius</string>
-    <string name="stream_sort_sources_sub">Srautų sąrašo tvarka. Abu rikiavimo variantai laikosi jūsų Kokybės taisyklių skiriamosios gebos tvarkos.</string>
     <string name="stream_sort_sources_source_order">Šaltinių tvarka</string>
     <string name="stream_sort_sources_best_first">Geriausia kokybė pirmiau</string>
     <string name="stream_sort_sources_resolution_then_size">Skiriamoji geba, tada dydis</string>
@@ -3856,7 +3855,6 @@
     <string name="v2_page_background_plain">Paprastas</string>
     <string name="v2_page_background_help">„Sekti stilių“ kiekvienam stiliui suteikia savą puslapį: pavadinimo vaizdą už Frosted Glass, juodą už Pure Black ir Obsidian. „Pavadinimo vaizdas“ visada rodo pasirinktą pavadinimą, o Nustatymai išlaiko paskutinį. „Paprastas“ yra stiliaus puslapis be paveikslėlių.</string>
     <string name="v2_colour_from_artwork">Iš vaizdo</string>
-    <string name="v2_colour_from_artwork_elsewhere">Kiekvieno pavadinimo puslapiuose jo paties spalva. Kitur: %1$s.</string>
     <string name="theme_color_silver">Sidabro</string>
     <string name="v2_glint_ring_title">Blyksnio žiedas</string>
     <string name="v2_glint_frost">Matinis blyksnis</string>
@@ -3987,9 +3985,9 @@
     <string name="seek_thumbnails_mode_all">Visos skiriamosios gebos, įskaitant 4K</string>
     <string name="seek_thumbnails_mode_all_desc">SD, HD ir 4K pavadinimai. Silpnesniuose įrenginiuose kai kurios 4K miniatiūros kuriamos tik pristabdžius arba baigus žiūrėti.</string>
     <string name="seek_thumbnails_prepare_title">Kurti miniatiūras prieš paleidžiant</string>
-    <string name="seek_thumbnails_prepare_subtitle">Sukurti pavadinimo persukimo miniatiūras prieš jam prasidedant.</string>
+    <string name="seek_thumbnails_prepare_subtitle">Sukurti pavadinimo persukimo miniatiūras prieš jam prasidedant. Dažniausiai naudinga 4K pavadinimams mažesniuose įrenginiuose.</string>
     <string name="seek_thumbnails_prepare_off">Išjungta</string>
-    <string name="seek_thumbnails_prepare_off_desc">Atkūrimas pradedamas iš karto; miniatiūros kuriamos pristabdžius ir baigus žiūrėti.</string>
+    <string name="seek_thumbnails_prepare_off_desc">Atkūrimas pradedamas iš karto; miniatiūros kuriamos atkuriant. Mažesniuose įrenginiuose 4K miniatiūros kuriamos pristabdžius ir baigus žiūrėti.</string>
     <string name="seek_thumbnails_prepare_on">Įjungta</string>
     <string name="seek_thumbnails_prepare_on_desc">Sukurti pavadinimo persukimo miniatiūras prieš jam prasidedant. \"Pradėti žiūrėti dabar\" arba „Atgal“ bet kada paleidžia atkūrimą.</string>
     <string name="seek_thumbnails_prepare_on_small_desc">Šiame įrenginyje 4K filmai įkeliami, kai sukuriamos jų miniatiūros.</string>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="player_check_wrong_length_title">Bu dosya başka bir yapım olabilir</string>
+    <string name="player_check_wrong_length">Bu dosya %1$d dk sürüyor, ancak bölümün yaklaşık %2$d dk olması gerekiyor. Kaynak başka bir yapım göndermiş olabilir. Doğru bölüm değilse başka bir kaynak seç. Sezon finali veya özel bölüm de bu kadar uzun olabilir.</string>
+</resources>

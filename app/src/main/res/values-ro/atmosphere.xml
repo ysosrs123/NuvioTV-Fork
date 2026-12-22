@@ -24,6 +24,8 @@
     <string name="atmosphere_theme_cinema">Seară de film</string>
     <string name="atmosphere_theme_sakura">Sakura</string>
     <string name="atmosphere_theme_neon">Neon City</string>
+    <string name="atmosphere_theme_noir">Noir</string>
+    <string name="atmosphere_theme_bioluminescent">Bioluminescență</string>
 
     <string name="atmosphere_when_christmas">De la 1 la 26 decembrie</string>
     <string name="atmosphere_when_new_year">31 decembrie și 1 ianuarie</string>
@@ -71,6 +73,8 @@
     <string name="atmosphere_about_cinema">O rază de proiector cu praf și grăunțe fine de peliculă</string>
     <string name="atmosphere_about_sakura">Petale de cireș și o imagine roz delicată</string>
     <string name="atmosphere_about_neon">Luminile orașului, ploaie ușoară și o imagine violet</string>
+    <string name="atmosphere_about_noir">Alb-negru, ploaie pe geam și lumină printre jaluzele</string>
+    <string name="atmosphere_about_bioluminescent">Ape adânci noaptea, unde fiecare mișcare trimite un inel de lumină vie</string>
     <string name="atmosphere_try_hint">Ține apăsat OK pentru a încerca pe Acasă timp de %1$d secunde</string>
     <string name="atmosphere_quiet_small_device">Efectele în mișcare sunt oprite: acest dispozitiv este prea slab pentru ele</string>
     <string name="atmosphere_quiet_animations_off">Efectele în mișcare sunt oprite deoarece animațiile sunt dezactivate pe acest dispozitiv</string>

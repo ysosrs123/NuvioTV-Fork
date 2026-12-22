@@ -3,6 +3,9 @@
     <string name="ai_subs_badge">AI</string>
     <string name="ai_subs_translate_into">Dịch sang %1$s</string>
     <string name="ai_subs_from_service">Từ tiếng Anh · %1$s</string>
+    <string name="ai_subs_source">Nguồn: %1$s</string>
+    <string name="ai_subs_source_stream">Nguồn: phụ đề của luồng</string>
+    <string name="ai_subs_source_file">Nguồn: phụ đề có sẵn trong tệp</string>
     <string name="ai_subs_from_service_rougher">Từ tiếng Anh · %1$s · kém chính xác hơn</string>
     <string name="ai_subs_from_english_instead">Thay vào đó, từ tiếng Anh · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">Thay vào đó, từ tiếng Anh · %1$s · kém chính xác hơn</string>
@@ -60,7 +63,7 @@
     <string name="ai_subs_keys_title">Khóa AI</string>
     <string name="ai_subs_keys_sub">Khóa riêng của bạn cho dịch phụ đề bằng AI và Scout: OpenRouter, Gemini, OpenAI, Claude hoặc Groq. Thêm bằng điện thoại và được mã hóa trên TV này.</string>
     <string name="ai_subs_quality_title">Bản dịch chất lượng cao hơn</string>
-    <string name="ai_subs_quality_sub">OpenAI dùng GPT-6.1 Terra còn Claude vẫn dùng Sonnet. Chậm hơn và tốn kém hơn. Gemini và Groq không bị ảnh hưởng.</string>
+    <string name="ai_subs_quality_all_sub">Mỗi dịch vụ dùng mô hình mạnh hơn của mình: GPT-6.1 Terra trên OpenAI, Gemini 3.6 Flash trên Gemini, chỉ Sonnet trên Claude, cả hai trên OpenRouter. Chậm hơn và tốn hơn, trong giới hạn hằng ngày. Groq chỉ có một mô hình.</string>
     <string name="ai_subs_limit_title">Giới hạn AI hằng ngày</string>
     <string name="ai_subs_limit_sub">Mức tối đa AI được tốn trên hồ sơ này mỗi ngày, gồm cả dịch và Scout. Hôm nay đã dùng khoảng %1$s. AI tạm dừng khi đạt giới hạn.</string>
     <string name="ai_subs_limit_search">Mức tối đa AI được tốn trên hồ sơ này mỗi ngày, gồm cả dịch và Scout. AI tạm dừng khi đạt giới hạn.</string>

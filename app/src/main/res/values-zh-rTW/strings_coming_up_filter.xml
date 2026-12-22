@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="coming_up_filter_on_hold">暫停的劇集</string>
+    <string name="coming_up_filter_on_hold_sub">你在 Simkl 中暫停的劇集</string>
+    <string name="coming_up_filter_not_started">尚未開始的劇集</string>
+    <string name="coming_up_filter_not_started_sub">已儲存到觀看清單、Plan to watch 或媒體庫，尚未觀看</string>
+    <string name="coming_up_filter_films">電影</string>
+    <string name="coming_up_filter_films_sub">你儲存的即將上映的電影</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="coming_up_filter_on_hold">Відкладені серіали</string>
+    <string name="coming_up_filter_on_hold_sub">Серіали, які ви відклали в Simkl</string>
+    <string name="coming_up_filter_not_started">Непочаті серіали</string>
+    <string name="coming_up_filter_not_started_sub">Збережені у списку, Plan to watch або в бібліотеці, нічого не переглянуто</string>
+    <string name="coming_up_filter_films">Фільми</string>
+    <string name="coming_up_filter_films_sub">Майбутні фільми, які ви зберегли</string>
+</resources>

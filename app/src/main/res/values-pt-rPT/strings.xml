@@ -3436,7 +3436,7 @@
     <string name="licenses_attributions_subtitle_fonts_title">Tipos de letra das legendas</string>
     <string name="licenses_attributions_subtitle_fonts_body">Roboto, Montserrat, Asap Condensed e Noto Sans (com Noto Sans Arabic, Hebrew, Devanagari, Bengali e Tamil) de The Roboto Project Authors, The Montserrat Project Authors, The Asap Project Authors e The Noto Project Authors. Licenciados sob a SIL Open Font License, Version 1.1.</string>
     <string name="licenses_attributions_media_servers_title">Jellyfin, Emby, Silo e Plex</string>
-    <string name="licenses_attributions_media_servers_body">O Nuvio Arc liga-se ao teu próprio servidor Jellyfin, Emby, Silo ou Plex. Os nomes e logótipos pertencem aos respetivos proprietários. O Nuvio Arc não é afiliado nem endossado pelo Jellyfin, Emby ou Silo.</string>
+    <string name="licenses_attributions_media_servers_body">O Nuvio Arc liga-se ao teu próprio servidor Jellyfin, Emby, Silo ou Plex. Os nomes e logótipos pertencem aos respetivos proprietários. O Nuvio Arc não é afiliado nem endossado pelo Plex, Jellyfin, Emby ou Silo.</string>
     <string name="licenses_attributions_trash_title">TRaSH Guides</string>
     <string name="licenses_attributions_trash_body">Listas de release groups. Licença MIT.</string>
     <string name="licenses_attributions_libdovi_title">libdovi</string>
@@ -3532,7 +3532,6 @@
     <string name="autoplay_quality_rules_title">Regras de qualidade</string>
     <string name="autoplay_quality_rules_subtitle">Filtros, ordenação e níveis de release groups em Serviços Ligados.</string>
     <string name="stream_sort_sources">Ordenar fontes</string>
-    <string name="stream_sort_sources_sub">Ordem da lista de streams. As duas opções ordenadas seguem a ordem de resolução das tuas Regras de qualidade.</string>
     <string name="stream_sort_sources_source_order">Ordem das fontes</string>
     <string name="stream_sort_sources_best_first">Melhor qualidade primeiro</string>
     <string name="stream_sort_sources_resolution_then_size">Resolução, depois tamanho</string>
@@ -3899,7 +3898,6 @@
     <string name="v2_page_background_plain">Simples</string>
     <string name="v2_page_background_help">Seguir o estilo dá a cada estilo a sua própria página: a imagem do título por trás de Frosted Glass, preto por trás de Pure Black e Obsidian. Imagem mostra sempre o título selecionado, e as Definições mantêm o último. Simples é a página do estilo sem imagens.</string>
     <string name="v2_colour_from_artwork">Da imagem</string>
-    <string name="v2_colour_from_artwork_elsewhere">A cor própria de cada título nas respetivas páginas. Nos outros locais: %1$s.</string>
     <string name="theme_color_silver">Prateado</string>
     <string name="v2_glint_ring_title">Anel de reflexo</string>
     <string name="v2_glint_frost">Reflexo fosco</string>
@@ -4030,9 +4028,9 @@
     <string name="seek_thumbnails_mode_all">Todas as resoluções, incluindo 4K</string>
     <string name="seek_thumbnails_mode_all_desc">Títulos SD, HD e 4K. Em dispositivos mais pequenos, algumas miniaturas 4K só são criadas em pausa ou depois de parares de ver.</string>
     <string name="seek_thumbnails_prepare_title">Gerar miniaturas antes de reproduzir</string>
-    <string name="seek_thumbnails_prepare_subtitle">Cria as miniaturas da barra de progresso de um título antes de este começar.</string>
+    <string name="seek_thumbnails_prepare_subtitle">Cria as miniaturas da barra de progresso de um título antes de este começar. Útil sobretudo para títulos 4K em dispositivos mais pequenos.</string>
     <string name="seek_thumbnails_prepare_off">Desligado</string>
-    <string name="seek_thumbnails_prepare_off_desc">Começa a reproduzir de imediato; as miniaturas são criadas em pausa e depois de parares de ver.</string>
+    <string name="seek_thumbnails_prepare_off_desc">Começa a reproduzir de imediato; as miniaturas são criadas durante a reprodução. Em dispositivos mais pequenos, as miniaturas 4K são criadas em pausa e depois de parares de ver.</string>
     <string name="seek_thumbnails_prepare_on">Ligado</string>
     <string name="seek_thumbnails_prepare_on_desc">Cria as miniaturas da barra de progresso de um título antes de este começar. \"Começar a ver agora\" ou Voltar inicia a reprodução em qualquer momento.</string>
     <string name="seek_thumbnails_prepare_on_small_desc">Neste dispositivo, os filmes 4K carregam depois de as miniaturas estarem criadas.</string>

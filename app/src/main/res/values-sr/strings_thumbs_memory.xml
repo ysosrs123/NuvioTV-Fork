@@ -1,0 +1,3 @@
+<resources>
+    <string name="seek_thumbnails_waiting_memory">Чека се меморија на овом уређају. Репродукција ће почети без сличица ако је и даље буде премало.</string>
+</resources>

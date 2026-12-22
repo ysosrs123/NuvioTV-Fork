@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Nuvio-test additions -->
+    <string name="speech_subs_row">من الكلام (الإنجليزية)</string>
+    <string name="speech_subs_offer">يُنشأ على هذا الجهاز · مجاني · لا يُرسل شيء</string>
+    <string name="speech_subs_too_slow">هذا الجهاز بطيء جدًا</string>
+    <string name="speech_subs_downloading">جارٍ التجهيز · %1$d%% من %2$d MB</string>
+    <string name="speech_subs_download_failed">توقف التنزيل · اختر للمحاولة مجددًا</string>
+    <string name="speech_subs_listening">جارٍ الاستماع على هذا الجهاز</string>
+    <string name="speech_subs_listening_ready">جارٍ الاستماع على هذا الجهاز · جاهز %1$d د</string>
+    <string name="speech_subs_low_memory">متوقف مؤقتًا بسبب انخفاض ذاكرة الجهاز</string>
+    <string name="speech_subs_dialog_title">إنشاء الترجمة من الكلام؟</string>
+    <string name="speech_subs_dialog_body">يستمع Arc إلى الصوت الإنجليزي للفيلم على هذا الجهاز ويكتب الترجمة أثناء التشغيل. لا يُرسل أي شيء إلى أي مكان ولا يكلّف شيئًا. يحتاج إلى تنزيل لمرة واحدة بحجم %1$d MB. تبدأ الأسطر بعد نحو 10 ثوانٍ من تشغيله، وقد تكون بعض الكلمات خاطئة.</string>
+    <string name="speech_subs_download">تنزيل</string>
+    <string name="speech_subs_too_slow_notice">هذا الجهاز بطيء جدًا لإنشاء الترجمة من الكلام أثناء تشغيل الفيلم</string>
+    <string name="speech_subs_settings_title">الترجمة من الكلام</string>
+    <string name="speech_subs_settings_sub">ترجمة إنجليزية تُنشأ على هذا الجهاز من صوت الفيلم، وتُختار من قائمة الترجمة</string>
+    <string name="speech_subs_switch_sub">متوقف افتراضيًا. عند تشغيله، تعرض قائمة الترجمة ترجمة إنجليزية يصنعها هذا الجهاز من صوت الفيلم. يستخدم نحو 350 ميغابايت من الذاكرة أثناء عمله.</string>
+    <string name="speech_subs_model_title">نموذج الكلام</string>
+    <string name="speech_subs_settings_downloaded">تم التنزيل · %1$d MB</string>
+    <string name="speech_subs_settings_absent">لم يتم التنزيل</string>
+    <string name="speech_subs_settings_downloading">جارٍ التنزيل · %1$d%%</string>
+    <string name="speech_subs_delete_title">حذف نموذج الكلام؟</string>
+    <string name="speech_subs_delete_body">يحرر هذا %1$d MB. ستطلب الترجمة من الكلام تنزيله مجددًا في المرة القادمة.</string>
+    <string name="speech_subs_delete">حذف</string>
+    <string name="speech_subs_keep">إبقاء</string>
+    <string name="licenses_attributions_speech_subs_title">الترجمة من الكلام</string>
+    <string name="licenses_attributions_speech_subs_body">تستخدم الترجمة من الكلام NVIDIA Parakeet TDT 0.6B v2 (CC-BY-4.0, NVIDIA) بتصدير int8 لـ sherpa-onnx (k2-fsa)، ولا يُنزَّل إلا عند اختيارك له.</string>
+</resources>

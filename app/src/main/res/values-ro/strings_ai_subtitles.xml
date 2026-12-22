@@ -3,6 +3,9 @@
     <string name="ai_subs_badge">IA</string>
     <string name="ai_subs_translate_into">Tradu în %1$s</string>
     <string name="ai_subs_from_service">Din engleză · %1$s</string>
+    <string name="ai_subs_source">Sursa: %1$s</string>
+    <string name="ai_subs_source_stream">Sursa: subtitrarea fluxului</string>
+    <string name="ai_subs_source_file">Sursa: subtitrarea din fișier</string>
     <string name="ai_subs_from_service_rougher">Din engleză · %1$s · mai aproximativ</string>
     <string name="ai_subs_from_english_instead">În schimb, din engleză · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">În schimb, din engleză · %1$s · mai aproximativ</string>
@@ -60,7 +63,7 @@
     <string name="ai_subs_keys_title">Chei IA</string>
     <string name="ai_subs_keys_sub">Cheia ta pentru traducerea subtitrărilor cu IA și pentru Scout: OpenRouter, Gemini, OpenAI, Claude sau Groq. Se adaugă de pe telefon și rămâne criptată pe acest TV.</string>
     <string name="ai_subs_quality_title">Traduceri de calitate mai bună</string>
-    <string name="ai_subs_quality_sub">OpenAI folosește GPT-6.1 Terra, iar Claude rămâne pe Sonnet. Mai lent și mai costisitor. Gemini și Groq nu sunt afectate.</string>
+    <string name="ai_subs_quality_all_sub">Fiecare serviciu folosește modelul său mai puternic: GPT-6.1 Terra la OpenAI, Gemini 3.6 Flash la Gemini, doar Sonnet la Claude, ambele la OpenRouter. Mai lent și mai scump, în limita zilnică. Groq are un singur model.</string>
     <string name="ai_subs_limit_title">Limită zilnică IA</string>
     <string name="ai_subs_limit_sub">Cel mai mult cât poate costa IA pe acest profil în fiecare zi, pentru traducere și Scout împreună. Azi s-au folosit cam %1$s. IA se oprește la limită.</string>
     <string name="ai_subs_limit_search">Cel mai mult cât poate costa IA pe acest profil în fiecare zi, pentru traducere și Scout împreună. IA se oprește la limită.</string>

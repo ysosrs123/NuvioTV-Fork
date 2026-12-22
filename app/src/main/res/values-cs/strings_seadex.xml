@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="licenses_attributions_seadex_body">Nejlepší vydání anime. Arc odesílá jen číslo titulu na AniListu. Chcete-li to zastavit, vypněte Anime v části Důvěryhodné release skupiny.</string>
+    <string name="stream_reason_seadex_group">od skupiny, kterou SeaDex hodnotí nejlépe</string>
+    <string name="stream_reason_seadex_release">nejlepší vydání anime na SeaDexu</string>
+</resources>

@@ -89,8 +89,6 @@
     <string name="servers_error_forbidden">Tento uživatel nemá přístup.</string>
     <string name="servers_error_failed">K serveru se nepodařilo připojit.</string>
     <string name="servers_error_website">Tato adresa otevírá webovou stránku, ne mediální server. Zadejte vlastní adresu serveru.</string>
-    <string name="servers_error_silo_website">Nuvio Arc nenašel adresu Jellyfin tohoto serveru Silo. V Silo otevřete „Settings &gt; Connect Apps &gt; Jellyfin-compatible app“ a zadejte adresu uvedenou pod „Server“.</string>
-    <string name="servers_error_silo_jellyfin_off">Aplikace Jellyfin jsou na tomto serveru Silo vypnuté. Požádejte vlastníka serveru o jejich zapnutí.</string>
     <string name="servers_error_profile_needed">Na konec uživatelského jména přidejte # a název svého profilu Silo, například jméno#Profil nebo jméno#1234#Profil.</string>
     <string name="servers_error_profile_not_found">Silo čte část za posledním # jako název profilu a profil s tímto názvem nemá. Pokud vaše uživatelské jméno obsahuje #, přidejte na konec # a název profilu, například jméno#1234#Profil.</string>
     <string name="servers_error_profile_pin">Tento profil Silo má PIN. Přidejte k heslu # a PIN, například heslo#1234.</string>
@@ -99,7 +97,6 @@
     <string name="servers_error_pin_wrong">PIN profilu za # ve vašem hesle je nesprávný.</string>
     <string name="servers_error_temporary_password">Vaše heslo Silo je dočasné. Jednou se přihlaste na webu Silo a zvolte nové.</string>
     <string name="servers_error_password_sign_in_off">Přihlášení heslem je na tomto serveru vypnuté. Požádejte vlastníka serveru o účet s heslem.</string>
-    <string name="servers_silo_hint">Funguje zde adresa, kterou otevíráte Silo. Uživatelské jméno a profil najdete v Silo v části „Settings &gt; Connect Apps &gt; Jellyfin-compatible app“.</string>
     <string name="servers_failure_auth">Přihlaste se k tomuto serveru znovu v Nastavení.</string>
     <string name="servers_failure_unreachable">Server není dostupný.</string>
     <string name="servers_failure_not_found">Tato položka už na serveru není dostupná.</string>
@@ -132,15 +129,10 @@
     <string name="library_servers_empty_title">Nejsou vybrány žádné knihovny</string>
     <string name="library_servers_empty_message">Zobrazované knihovny vyberte v Nastavení, v sekci Obsah a objevování, pak Mediální servery.</string>
     <string name="library_server_load_failed">Nepodařilo se načíst: %1$s</string>
-    <string name="servers_add_silo_description">Přihlaste se kódem, heslem Silo nebo adresou Jellyfin v Silo.</string>
+    <string name="servers_add_silo_description">Přihlaste se kódem na telefonu nebo heslem Silo.</string>
     <string name="silo_setup_title">Přidat Silo</string>
     <string name="silo_setup_subtitle">Funguje zde adresa, kterou otevíráte Silo.</string>
-    <string name="silo_setup_how">Způsob připojení</string>
     <string name="silo_method_native">Přihlášení Silo</string>
-    <string name="silo_method_native_recommended">Přihlášení Silo (doporučeno)</string>
-    <string name="silo_method_native_description">Přihlaste se kódem na telefonu nebo heslem Silo. Funguje se všemi způsoby přihlášení na vašem serveru (heslo, OpenID Connect, LDAP, Tailscale). Přenese vaše profily Silo a řádky domovské obrazovky Silo.</string>
-    <string name="silo_method_jellyfin">Kompatibilní s Jellyfin</string>
-    <string name="silo_method_jellyfin_description">Používá adresu Silo pro aplikace Jellyfin s uživatelským jménem a heslem (pro profil jméno#Profil). Tímto způsobem se Nuvio Arc k Silo dosud připojoval.</string>
     <string name="silo_setup_next">Další</string>
     <string name="silo_code_step_open">Na telefonu naskenujte kód nebo otevřete %1$s</string>
     <string name="silo_code_step_sign_in">Přihlaste se tam jako obvykle</string>

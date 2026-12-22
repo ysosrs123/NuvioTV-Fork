@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_intro_style_title">Bevezető stílusa</string>
+    <string name="v2_intro_style_subtitle">Válaszd ki, melyik bevezető játsszon le az Arc megnyitásakor</string>
+    <string name="v2_intro_glow_title">Bevezető ragyogás</string>
+    <string name="v2_intro_glow_subtitle">Lágy ragyogás a téma színében a név mögött</string>
+</resources>

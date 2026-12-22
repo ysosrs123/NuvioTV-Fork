@@ -3495,7 +3495,7 @@
     <string name="licenses_attributions_subtitle_fonts_title">Fonturi subtitrări</string>
     <string name="licenses_attributions_subtitle_fonts_body">Roboto, Montserrat, Asap Condensed și Noto Sans (cu Noto Sans Arabic, Hebrew, Devanagari, Bengali și Tamil) de The Roboto Project Authors, The Montserrat Project Authors, The Asap Project Authors și The Noto Project Authors. Sub licența SIL Open Font License, Version 1.1.</string>
     <string name="licenses_attributions_media_servers_title">Jellyfin, Emby, Silo și Plex</string>
-    <string name="licenses_attributions_media_servers_body">Nuvio Arc se conectează la propriul tău server Jellyfin, Emby, Silo sau Plex. Numele și siglele aparțin proprietarilor lor. Nuvio Arc nu este afiliat cu Jellyfin, Emby sau Silo și nu este susținut de acestea.</string>
+    <string name="licenses_attributions_media_servers_body">Nuvio Arc se conectează la propriul tău server Jellyfin, Emby, Silo sau Plex. Numele și siglele aparțin proprietarilor lor. Nuvio Arc nu este afiliat cu Plex, Jellyfin, Emby sau Silo și nu este susținut de acestea.</string>
     <string name="licenses_attributions_trash_title">TRaSH Guides</string>
     <string name="licenses_attributions_trash_body">Liste de grupuri de release. Licență MIT.</string>
     <string name="licenses_attributions_libdovi_title">libdovi</string>
@@ -3593,7 +3593,6 @@
     <string name="autoplay_quality_rules_title">Reguli de calitate</string>
     <string name="autoplay_quality_rules_subtitle">Filtre, sortare și niveluri de grupuri de release în Servicii conectate.</string>
     <string name="stream_sort_sources">Sortează sursele</string>
-    <string name="stream_sort_sources_sub">Ordinea listei de fluxuri. Ambele opțiuni sortate urmează ordinea rezoluțiilor din Regulile tale de calitate.</string>
     <string name="stream_sort_sources_source_order">Ordinea surselor</string>
     <string name="stream_sort_sources_best_first">Cea mai bună calitate întâi</string>
     <string name="stream_sort_sources_resolution_then_size">Rezoluție, apoi dimensiune</string>
@@ -3961,7 +3960,6 @@
     <string name="v2_page_background_plain">Simplu</string>
     <string name="v2_page_background_help">Urmează stilul dă fiecărui stil propria pagină: ilustrația titlului în spatele Frosted Glass, negru în spatele Pure Black și Obsidian. Ilustrație arată mereu titlul selectat, iar Setări păstrează ultimul. Simplu este pagina stilului fără imagini.</string>
     <string name="v2_colour_from_artwork">Din ilustrație</string>
-    <string name="v2_colour_from_artwork_elsewhere">Fiecare titlu are propria culoare pe paginile sale. În rest: %1$s.</string>
     <string name="theme_color_silver">Argintiu</string>
     <string name="v2_glint_ring_title">Inel de sclipire</string>
     <string name="v2_glint_frost">Sclipire mată</string>
@@ -4092,9 +4090,9 @@
     <string name="seek_thumbnails_mode_all">Toate rezoluțiile, inclusiv 4K</string>
     <string name="seek_thumbnails_mode_all_desc">Titluri SD, HD și 4K. Pe dispozitivele mai mici, unele miniaturi 4K se creează doar în pauză sau după ce te oprești din vizionare.</string>
     <string name="seek_thumbnails_prepare_title">Generează miniaturile înainte de redare</string>
-    <string name="seek_thumbnails_prepare_subtitle">Creează miniaturile de derulare ale unui titlu înainte să înceapă redarea.</string>
+    <string name="seek_thumbnails_prepare_subtitle">Creează miniaturile de derulare ale unui titlu înainte să înceapă redarea. Util mai ales pentru titlurile 4K pe dispozitive mai mici.</string>
     <string name="seek_thumbnails_prepare_off">Dezactivat</string>
-    <string name="seek_thumbnails_prepare_off_desc">Redarea începe imediat; miniaturile se creează în pauză și după ce te oprești din vizionare.</string>
+    <string name="seek_thumbnails_prepare_off_desc">Redarea începe imediat; miniaturile se creează în timpul redării. Pe dispozitivele mai mici, miniaturile 4K se creează în pauză și după ce te oprești din vizionare.</string>
     <string name="seek_thumbnails_prepare_on">Activat</string>
     <string name="seek_thumbnails_prepare_on_desc">Creează miniaturile de derulare ale unui titlu înainte să înceapă. \"Începe vizionarea acum\" sau Înapoi pornește redarea oricând.</string>
     <string name="seek_thumbnails_prepare_on_small_desc">Pe acest dispozitiv, filmele 4K se încarcă după ce li se creează miniaturile.</string>

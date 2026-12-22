@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_follow_artwork_title">Suivre le visuel</string>
+    <string name="v2_follow_artwork_subtitle">Les pages des titres prennent la couleur du visuel, ainsi que le menu et la barre supérieure. Partout ailleurs, votre couleur est utilisée.</string>
+</resources>

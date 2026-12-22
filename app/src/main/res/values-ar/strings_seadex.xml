@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="licenses_attributions_seadex_body">أفضل إصدارات الأنمي. يرسل Arc رقم العنوان في AniList فقط. لإيقاف ذلك، أوقف أنمي ضمن مجموعات الإصدار الموثوقة.</string>
+    <string name="stream_reason_seadex_group">من المجموعة الأفضل حسب SeaDex</string>
+    <string name="stream_reason_seadex_release">أفضل إصدار أنمي على SeaDex</string>
+</resources>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servers_silo_route_removed_notice">Silo zdaj uporablja lastno prijavo. Odprite Nastavitve &gt; Medijski strežniki in se znova prijavite.</string>
+</resources>

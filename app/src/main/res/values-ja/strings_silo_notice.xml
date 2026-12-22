@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servers_silo_route_removed_notice">Siloは独自のサインインを使うようになりました。もう一度サインインするには、設定 &gt; メディアサーバーを開いてください。</string>
+</resources>

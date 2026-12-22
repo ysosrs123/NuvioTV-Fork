@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="top_groups_first">Ưu tiên nhóm phát hành hàng đầu</string>
+    <string name="top_groups_first_sub">Từ mọi nguồn: tốt nhất trên SeaDex, rồi TRaSH cấp 1, 2 và 3, nếu hợp với TV và tốc độ mạng</string>
+    <string name="stream_reason_top_group">nhóm phát hành hàng đầu · %1$s</string>
+</resources>

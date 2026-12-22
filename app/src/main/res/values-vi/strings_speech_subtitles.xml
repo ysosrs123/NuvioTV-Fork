@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Nuvio-test additions -->
+    <string name="speech_subs_row">Từ giọng nói (tiếng Anh)</string>
+    <string name="speech_subs_offer">Tạo ngay trên thiết bị này · miễn phí · không gửi gì đi</string>
+    <string name="speech_subs_too_slow">Quá chậm trên thiết bị này</string>
+    <string name="speech_subs_downloading">Đang chuẩn bị · %1$d%% của %2$d MB</string>
+    <string name="speech_subs_download_failed">Tải xuống đã dừng · chọn để thử lại</string>
+    <string name="speech_subs_listening">Đang nghe trên thiết bị này</string>
+    <string name="speech_subs_listening_ready">Đang nghe trên thiết bị này · sẵn sàng %1$d phút</string>
+    <string name="speech_subs_low_memory">Tạm dừng khi thiết bị thiếu bộ nhớ</string>
+    <string name="speech_subs_dialog_title">Tạo phụ đề từ giọng nói?</string>
+    <string name="speech_subs_dialog_body">Arc nghe âm thanh tiếng Anh của phim trên thiết bị này và viết phụ đề khi phim phát. Không gửi gì đi đâu và không tốn phí. Cần tải xuống một lần %1$d MB. Các dòng bắt đầu khoảng 10 giây sau khi bật, và một số từ có thể sai.</string>
+    <string name="speech_subs_download">Tải xuống</string>
+    <string name="speech_subs_too_slow_notice">Thiết bị này quá chậm để tạo phụ đề từ giọng nói khi đang xem phim</string>
+    <string name="speech_subs_settings_title">Phụ đề từ giọng nói</string>
+    <string name="speech_subs_settings_sub">Phụ đề tiếng Anh tạo trên thiết bị này từ âm thanh của phim, chọn trong menu phụ đề</string>
+    <string name="speech_subs_switch_sub">Mặc định tắt. Khi bật, menu phụ đề có phụ đề tiếng Anh do thiết bị này tạo từ âm thanh của phim. Dùng khoảng 350 MB bộ nhớ khi chạy.</string>
+    <string name="speech_subs_model_title">Mô hình giọng nói</string>
+    <string name="speech_subs_settings_downloaded">Đã tải xuống · %1$d MB</string>
+    <string name="speech_subs_settings_absent">Chưa tải xuống</string>
+    <string name="speech_subs_settings_downloading">Đang tải xuống · %1$d%%</string>
+    <string name="speech_subs_delete_title">Xóa mô hình giọng nói?</string>
+    <string name="speech_subs_delete_body">Việc này giải phóng %1$d MB. Lần sau, phụ đề từ giọng nói sẽ hỏi tải lại.</string>
+    <string name="speech_subs_delete">Xóa</string>
+    <string name="speech_subs_keep">Giữ lại</string>
+    <string name="licenses_attributions_speech_subs_title">Phụ đề từ giọng nói</string>
+    <string name="licenses_attributions_speech_subs_body">Phụ đề từ giọng nói dùng NVIDIA Parakeet TDT 0.6B v2 (CC-BY-4.0, NVIDIA) trong bản xuất int8 của sherpa-onnx (k2-fsa), chỉ được tải xuống khi bạn chọn.</string>
+</resources>

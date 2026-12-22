@@ -3,67 +3,23 @@
 
     <style name="Theme.MyApplication.Launcher" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/splash_background</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/arc_launcher_foreground</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/start_window_blank</item>
         <item name="postSplashScreenTheme">@style/Theme.MyApplication</item>
     </style>
 
-    <style name="Theme.MyApplication.Launcher.ArcticBlue">
-        <item name="windowSplashScreenAnimatedIcon">@drawable/arc_launcher_foreground_arctic_blue</item>
-    </style>
-
-    <style name="Theme.MyApplication.Launcher.Emerald">
-        <item name="windowSplashScreenAnimatedIcon">@drawable/arc_launcher_foreground_emerald</item>
-    </style>
-
-    <style name="Theme.MyApplication.Launcher.RoseGold">
-        <item name="windowSplashScreenAnimatedIcon">@drawable/arc_launcher_foreground_rose_gold</item>
-    </style>
-
-    <style name="Theme.MyApplication.Launcher.Copper">
-        <item name="windowSplashScreenAnimatedIcon">@drawable/arc_launcher_foreground_copper</item>
-    </style>
-
-    <style name="Theme.MyApplication.Launcher.Graphite">
-        <item name="windowSplashScreenAnimatedIcon">@drawable/arc_launcher_foreground_graphite</item>
-    </style>
-
-    <style name="Theme.MyApplication.Launcher.Gold">
-        <item name="windowSplashScreenAnimatedIcon">@drawable/arc_launcher_foreground_gold</item>
-    </style>
-
-    <style name="Theme.MyApplication.Launcher.Jade">
-        <item name="windowSplashScreenAnimatedIcon">@drawable/arc_launcher_foreground_jade</item>
-    </style>
-
-    <style name="Theme.MyApplication.Launcher.Glass">
-        <item name="windowSplashScreenAnimatedIcon">@drawable/arc_launcher_foreground_glass</item>
-    </style>
-
-    <style name="Theme.MyApplication.Launcher.Crimson">
-        <item name="windowSplashScreenAnimatedIcon">@drawable/arc_launcher_foreground_crimson</item>
-    </style>
-
-    <style name="Theme.MyApplication.Launcher.Ocean">
-        <item name="windowSplashScreenAnimatedIcon">@drawable/arc_launcher_foreground_ocean</item>
-    </style>
-
-    <style name="Theme.MyApplication.Launcher.Violet">
-        <item name="windowSplashScreenAnimatedIcon">@drawable/arc_launcher_foreground_violet</item>
-    </style>
-
-    <style name="Theme.MyApplication.Launcher.EmeraldGreen">
-        <item name="windowSplashScreenAnimatedIcon">@drawable/arc_launcher_foreground_emerald_green</item>
-    </style>
-
-    <style name="Theme.MyApplication.Launcher.Amber">
-        <item name="windowSplashScreenAnimatedIcon">@drawable/arc_launcher_foreground_amber</item>
-    </style>
-
-    <style name="Theme.MyApplication.Launcher.Rose">
-        <item name="windowSplashScreenAnimatedIcon">@drawable/arc_launcher_foreground_rose</item>
-    </style>
-
-    <style name="Theme.MyApplication.Launcher.White">
-        <item name="windowSplashScreenAnimatedIcon">@drawable/arc_launcher_foreground_white</item>
-    </style>
+    <style name="Theme.MyApplication.Launcher.ArcticBlue" />
+    <style name="Theme.MyApplication.Launcher.Emerald" />
+    <style name="Theme.MyApplication.Launcher.RoseGold" />
+    <style name="Theme.MyApplication.Launcher.Copper" />
+    <style name="Theme.MyApplication.Launcher.Graphite" />
+    <style name="Theme.MyApplication.Launcher.Gold" />
+    <style name="Theme.MyApplication.Launcher.Jade" />
+    <style name="Theme.MyApplication.Launcher.Glass" />
+    <style name="Theme.MyApplication.Launcher.Crimson" />
+    <style name="Theme.MyApplication.Launcher.Ocean" />
+    <style name="Theme.MyApplication.Launcher.Violet" />
+    <style name="Theme.MyApplication.Launcher.EmeraldGreen" />
+    <style name="Theme.MyApplication.Launcher.Amber" />
+    <style name="Theme.MyApplication.Launcher.Rose" />
+    <style name="Theme.MyApplication.Launcher.White" />
 </resources>

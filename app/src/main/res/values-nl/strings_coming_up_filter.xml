@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="coming_up_filter_on_hold">Gepauzeerde series</string>
+    <string name="coming_up_filter_on_hold_sub">Series die je in Simkl op pauze hebt gezet</string>
+    <string name="coming_up_filter_not_started">Nog niet begonnen series</string>
+    <string name="coming_up_filter_not_started_sub">Opgeslagen in een watchlist, Plan to watch of je bibliotheek, nog niets gekeken</string>
+    <string name="coming_up_filter_films">Films</string>
+    <string name="coming_up_filter_films_sub">Komende films die je hebt opgeslagen</string>
+</resources>

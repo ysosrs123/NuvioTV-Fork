@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_intro_style_title">Gaya pembuka</string>
+    <string name="v2_intro_style_subtitle">Pilih pembuka yang diputar saat Arc dibuka</string>
+    <string name="v2_intro_glow_title">Cahaya pembuka</string>
+    <string name="v2_intro_glow_subtitle">Tampilkan cahaya lembut dalam warna tema di belakang nama</string>
+</resources>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="player_check_wrong_length_title">Dit bestand is misschien een andere titel</string>
+    <string name="player_check_wrong_length">Dit bestand duurt %1$d min, maar de aflevering hoort ongeveer %2$d min te duren. De bron heeft misschien een andere titel gestuurd. Is het niet de juiste aflevering, kies dan een andere bron. Een seizoensfinale of special kan ook zo lang duren.</string>
+</resources>

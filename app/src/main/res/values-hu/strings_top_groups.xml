@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="top_groups_first">Először a legjobb kiadói csoportok</string>
+    <string name="top_groups_first_sub">Bármely forrásból: a SeaDex legjobbja, aztán a TRaSH 1., 2. és 3. szintje, ha illik a tévéhez és a sebességhez</string>
+    <string name="stream_reason_top_group">kiváló kiadói csoport · %1$s</string>
+</resources>

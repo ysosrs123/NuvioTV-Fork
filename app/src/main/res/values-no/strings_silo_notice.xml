@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servers_silo_route_removed_notice">Silo bruker nå sin egen pålogging. Åpne Innstillinger &gt; Medieservere for å logge inn igjen.</string>
+</resources>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="player_check_wrong_length_title">Ten plik może być innym tytułem</string>
+    <string name="player_check_wrong_length">Ten plik trwa %1$d min, a odcinek powinien trwać około %2$d min. Źródło mogło wysłać inny tytuł. Jeśli to nie jest właściwy odcinek, wybierz inne źródło. Finał sezonu lub odcinek specjalny też może trwać tak długo.</string>
+</resources>

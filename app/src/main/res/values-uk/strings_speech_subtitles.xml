@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Nuvio-test additions -->
+    <string name="speech_subs_row">З мовлення (англійська)</string>
+    <string name="speech_subs_offer">Створюються на цьому пристрої · безкоштовно · нічого не надсилається</string>
+    <string name="speech_subs_too_slow">Надто повільно на цьому пристрої</string>
+    <string name="speech_subs_downloading">Підготовка · %1$d%% із %2$d МБ</string>
+    <string name="speech_subs_download_failed">Завантаження зупинено · виберіть, щоб повторити</string>
+    <string name="speech_subs_listening">Слухає на цьому пристрої</string>
+    <string name="speech_subs_listening_ready">Слухає на цьому пристрої · готово %1$d хв</string>
+    <string name="speech_subs_low_memory">Пауза, поки на пристрої мало пам\'яті</string>
+    <string name="speech_subs_dialog_title">Створити субтитри з мовлення?</string>
+    <string name="speech_subs_dialog_body">Arc слухає англійську доріжку фільму на цьому пристрої й пише субтитри під час відтворення. Нічого нікуди не надсилається, і це безкоштовно. Потрібне одноразове завантаження %1$d МБ. Рядки з\'являються приблизно через 10 секунд після вмикання, а деякі слова можуть бути хибними.</string>
+    <string name="speech_subs_download">Завантажити</string>
+    <string name="speech_subs_too_slow_notice">Цей пристрій надто повільний, щоб створювати субтитри з мовлення під час фільму</string>
+    <string name="speech_subs_settings_title">Субтитри з мовлення</string>
+    <string name="speech_subs_settings_sub">Англійські субтитри, створені на цьому пристрої зі звуку фільму, вибираються в меню субтитрів</string>
+    <string name="speech_subs_switch_sub">Типово вимкнено. Якщо ввімкнути, меню субтитрів запропонує англійські субтитри, створені на цьому пристрої зі звуку фільму. Під час роботи займає близько 350 МБ пам\'яті.</string>
+    <string name="speech_subs_model_title">Мовна модель</string>
+    <string name="speech_subs_settings_downloaded">Завантажено · %1$d МБ</string>
+    <string name="speech_subs_settings_absent">Не завантажено</string>
+    <string name="speech_subs_settings_downloading">Завантаження · %1$d%%</string>
+    <string name="speech_subs_delete_title">Видалити модель мовлення?</string>
+    <string name="speech_subs_delete_body">Звільниться %1$d МБ. Наступного разу субтитри з мовлення попросять завантажити її знову.</string>
+    <string name="speech_subs_delete">Видалити</string>
+    <string name="speech_subs_keep">Залишити</string>
+    <string name="licenses_attributions_speech_subs_title">Субтитри з мовлення</string>
+    <string name="licenses_attributions_speech_subs_body">Субтитри з мовлення використовують NVIDIA Parakeet TDT 0.6B v2 (CC-BY-4.0, NVIDIA) в експорті int8 для sherpa-onnx (k2-fsa), який завантажується лише за вашим вибором.</string>
+</resources>

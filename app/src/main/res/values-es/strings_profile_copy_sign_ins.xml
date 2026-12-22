@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_copy_server_sign_ins_off">Inicios de sesión de servidores: no copiar</string>
+    <string name="profile_copy_server_sign_ins_on">Inicios de sesión de servidores: copiar</string>
+    <string name="profile_copy_server_sign_ins_note">Se conservan las claves API y los servidores existentes. También se copian los inicios de sesión de los servidores, así que este perfil usa las mismas cuentas.</string>
+</resources>

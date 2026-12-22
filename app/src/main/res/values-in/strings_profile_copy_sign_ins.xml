@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_copy_server_sign_ins_off">Login server: jangan salin</string>
+    <string name="profile_copy_server_sign_ins_on">Login server: salin</string>
+    <string name="profile_copy_server_sign_ins_note">Kunci API dan server yang ada tetap disimpan. Login server juga disalin, jadi profil ini memakai akun server yang sama.</string>
+</resources>

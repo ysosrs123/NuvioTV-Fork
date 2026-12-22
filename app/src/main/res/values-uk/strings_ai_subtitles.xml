@@ -3,6 +3,9 @@
     <string name="ai_subs_badge">ШІ</string>
     <string name="ai_subs_translate_into">Перекласти: %1$s</string>
     <string name="ai_subs_from_service">З англійської · %1$s</string>
+    <string name="ai_subs_source">Джерело: %1$s</string>
+    <string name="ai_subs_source_stream">Джерело: субтитри потоку</string>
+    <string name="ai_subs_source_file">Джерело: субтитри з файлу</string>
     <string name="ai_subs_from_service_rougher">З англійської · %1$s · менш точно</string>
     <string name="ai_subs_from_english_instead">Натомість з англійської · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">Натомість з англійської · %1$s · менш точно</string>
@@ -60,7 +63,7 @@
     <string name="ai_subs_keys_title">Ключі ШІ</string>
     <string name="ai_subs_keys_sub">Ваш власний ключ для перекладу субтитрів ШІ та Scout: OpenRouter, Gemini, OpenAI, Claude або Groq. Додається з телефона й зберігається на цьому телевізорі в зашифрованому вигляді.</string>
     <string name="ai_subs_quality_title">Переклади вищої якості</string>
-    <string name="ai_subs_quality_sub">OpenAI використовує GPT-6.1 Terra, а Claude залишається на Sonnet. Повільніше й дорожче. Gemini і Groq не зачіпає.</string>
+    <string name="ai_subs_quality_all_sub">Кожен сервіс використовує свою сильнішу модель: GPT-6.1 Terra в OpenAI, Gemini 3.6 Flash у Gemini, лише Sonnet у Claude, обидві в OpenRouter. Повільніше й дорожче, у межах денного ліміту. Groq має одну модель.</string>
     <string name="ai_subs_limit_title">Денний ліміт ШІ</string>
     <string name="ai_subs_limit_sub">Найбільше, скільки ШІ може коштувати на цьому профілі щодня, за переклад і Scout разом. Сьогодні використано близько %1$s. На ліміті ШІ призупиняється.</string>
     <string name="ai_subs_limit_search">Найбільше, скільки ШІ може коштувати на цьому профілі щодня, за переклад і Scout разом. На ліміті ШІ призупиняється.</string>

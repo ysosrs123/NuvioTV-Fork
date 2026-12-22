@@ -89,8 +89,6 @@
     <string name="servers_error_forbidden">Acest utilizator nu are acces.</string>
     <string name="servers_error_failed">Conectarea la server nu a reușit.</string>
     <string name="servers_error_website">Această adresă deschide un site web, nu un server media. Introdu adresa proprie a serverului.</string>
-    <string name="servers_error_silo_website">Nuvio Arc nu a găsit adresa Jellyfin a acestui server Silo. În Silo, deschide \"Settings &gt; Connect Apps &gt; Jellyfin-compatible app\" și introdu adresa afișată sub \"Server\".</string>
-    <string name="servers_error_silo_jellyfin_off">Aplicațiile Jellyfin sunt oprite pe acest server Silo. Cere-i proprietarului serverului să le pornească.</string>
     <string name="servers_error_profile_needed">Adaugă # și numele profilului Silo la finalul numelui de utilizator, de exemplu nume#Profil sau nume#1234#Profil.</string>
     <string name="servers_error_profile_not_found">Silo citește partea de după ultimul # ca nume de profil și nu are niciun profil cu acest nume. Dacă numele tău de utilizator conține #, adaugă # și numele profilului la final, de exemplu nume#1234#Profil.</string>
     <string name="servers_error_profile_pin">Acest profil Silo are un PIN. Adaugă # și PIN-ul la parolă, de exemplu parola#1234.</string>
@@ -99,7 +97,6 @@
     <string name="servers_error_pin_wrong">PIN-ul profilului de după # din parolă este greșit.</string>
     <string name="servers_error_temporary_password">Parola ta Silo este temporară. Conectează-te o dată pe site-ul Silo pentru a alege una nouă.</string>
     <string name="servers_error_password_sign_in_off">Conectarea cu parolă este oprită pe acest server. Cere-i proprietarului serverului un cont cu parolă.</string>
-    <string name="servers_silo_hint">Adresa cu care deschizi Silo funcționează și aici. Numele de utilizator și profilul se află în Silo la \"Settings &gt; Connect Apps &gt; Jellyfin-compatible app\".</string>
     <string name="servers_failure_auth">Conectează-te din nou la acest server în Setări.</string>
     <string name="servers_failure_unreachable">Serverul este indisponibil.</string>
     <string name="servers_failure_not_found">Acest element nu mai este disponibil pe server.</string>
@@ -132,15 +129,10 @@
     <string name="library_servers_empty_title">Nicio bibliotecă selectată</string>
     <string name="library_servers_empty_message">Alege ce biblioteci se afișează în Setări, la Content &amp; discovery, apoi Servere media.</string>
     <string name="library_server_load_failed">Nu s-a putut încărca %1$s</string>
-    <string name="servers_add_silo_description">Conectează-te cu un cod, cu parola Silo sau cu adresa Jellyfin a serverului Silo.</string>
+    <string name="servers_add_silo_description">Conectează-te cu un cod pe telefon sau cu parola Silo.</string>
     <string name="silo_setup_title">Adaugă Silo</string>
     <string name="silo_setup_subtitle">Adresa cu care deschizi Silo funcționează și aici.</string>
-    <string name="silo_setup_how">Cum te conectezi</string>
     <string name="silo_method_native">Conectare Silo</string>
-    <string name="silo_method_native_recommended">Conectare Silo (recomandat)</string>
-    <string name="silo_method_native_description">Conectează-te cu un cod pe telefon sau cu parola Silo. Funcționează cu orice metodă de conectare a serverului tău (parolă, OpenID Connect, LDAP, Tailscale). Aduce profilurile Silo și rândurile din pagina Acasă din Silo.</string>
-    <string name="silo_method_jellyfin">Compatibil Jellyfin</string>
-    <string name="silo_method_jellyfin_description">Folosește adresa Silo pentru aplicațiile Jellyfin, cu nume de utilizator și parolă (nume#Profil pentru un profil). Modul în care Nuvio Arc s-a conectat la Silo până acum.</string>
     <string name="silo_setup_next">Înainte</string>
     <string name="silo_code_step_open">Pe telefon, scanează codul sau deschide %1$s</string>
     <string name="silo_code_step_sign_in">Conectează-te acolo ca de obicei</string>

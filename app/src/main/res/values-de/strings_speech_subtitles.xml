@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Nuvio-test additions -->
+    <string name="speech_subs_row">Aus Sprache (Englisch)</string>
+    <string name="speech_subs_offer">Auf diesem Gerät erstellt · kostenlos · nichts wird gesendet</string>
+    <string name="speech_subs_too_slow">Zu langsam auf diesem Gerät</string>
+    <string name="speech_subs_downloading">Wird vorbereitet · %1$d%% von %2$d MB</string>
+    <string name="speech_subs_download_failed">Download gestoppt · zum erneuten Versuch auswählen</string>
+    <string name="speech_subs_listening">Hört auf diesem Gerät zu</string>
+    <string name="speech_subs_listening_ready">Hört auf diesem Gerät zu · %1$d Min. bereit</string>
+    <string name="speech_subs_low_memory">Pausiert, solange der Arbeitsspeicher knapp ist</string>
+    <string name="speech_subs_dialog_title">Untertitel aus Sprache erstellen?</string>
+    <string name="speech_subs_dialog_body">Arc hört den englischen Ton des Films auf diesem Gerät ab und schreibt die Untertitel während der Wiedergabe. Es wird nichts gesendet und es kostet nichts. Dafür ist einmalig ein Download von %1$d MB nötig. Die Zeilen erscheinen etwa 10 Sekunden nach dem Einschalten, und manche Wörter können falsch sein.</string>
+    <string name="speech_subs_download">Herunterladen</string>
+    <string name="speech_subs_too_slow_notice">Dieses Gerät ist zu langsam, um Untertitel aus Sprache zu erstellen, während ein Film läuft</string>
+    <string name="speech_subs_settings_title">Untertitel aus Sprache</string>
+    <string name="speech_subs_settings_sub">Englische Untertitel, auf diesem Gerät aus dem Filmton erstellt, im Untertitelmenü wählbar</string>
+    <string name="speech_subs_switch_sub">Standardmäßig aus. Eingeschaltet bietet das Untertitelmenü englische Untertitel an, die dieses Gerät aus dem Filmton erstellt. Belegt während des Betriebs etwa 350 MB Arbeitsspeicher.</string>
+    <string name="speech_subs_model_title">Sprachmodell</string>
+    <string name="speech_subs_settings_downloaded">Heruntergeladen · %1$d MB</string>
+    <string name="speech_subs_settings_absent">Nicht heruntergeladen</string>
+    <string name="speech_subs_settings_downloading">Wird heruntergeladen · %1$d%%</string>
+    <string name="speech_subs_delete_title">Sprachmodell löschen?</string>
+    <string name="speech_subs_delete_body">Das gibt %1$d MB frei. Untertitel aus Sprache fragen beim nächsten Mal nach dem erneuten Download.</string>
+    <string name="speech_subs_delete">Löschen</string>
+    <string name="speech_subs_keep">Behalten</string>
+    <string name="licenses_attributions_speech_subs_title">Untertitel aus Sprache</string>
+    <string name="licenses_attributions_speech_subs_body">Untertitel aus Sprache nutzen NVIDIA Parakeet TDT 0.6B v2 (CC-BY-4.0, NVIDIA) im int8-sherpa-onnx-Export (k2-fsa), der nur bei Auswahl heruntergeladen wird.</string>
+</resources>

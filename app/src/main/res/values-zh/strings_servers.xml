@@ -89,8 +89,6 @@
     <string name="servers_error_forbidden">此用户没有访问权限。</string>
     <string name="servers_error_failed">无法连接到服务器。</string>
     <string name="servers_error_website">此地址打开的是网站，不是媒体服务器。请输入服务器本身的地址。</string>
-    <string name="servers_error_silo_website">Nuvio Arc 找不到此 Silo 服务器的 Jellyfin 地址。请在 Silo 中打开「Settings &gt; Connect Apps &gt; Jellyfin-compatible app」，然后输入「Server」下显示的地址。</string>
-    <string name="servers_error_silo_jellyfin_off">此 Silo 服务器已关闭 Jellyfin 应用。请让服务器所有者将其开启。</string>
     <string name="servers_error_profile_needed">请在用户名末尾加上 # 和您的 Silo 个人资料名称，例如 name#Profile 或 name#1234#Profile。</string>
     <string name="servers_error_profile_not_found">Silo 会把最后一个 # 之后的部分当作个人资料名称，但没有这个名称的个人资料。如果您的用户名中含有 #，请在末尾加上 # 和个人资料名称，例如 name#1234#Profile。</string>
     <string name="servers_error_profile_pin">此 Silo 个人资料设有 PIN。请在密码后加上 # 和 PIN，例如 password#1234。</string>
@@ -99,7 +97,6 @@
     <string name="servers_error_pin_wrong">密码中 # 之后的个人资料 PIN 不正确。</string>
     <string name="servers_error_temporary_password">您的 Silo 密码是临时密码。请在 Silo 网站上登录一次以设置新密码。</string>
     <string name="servers_error_password_sign_in_off">此服务器已关闭密码登录。请向服务器所有者申请一个带密码的账户。</string>
-    <string name="servers_silo_hint">您打开 Silo 所用的地址在这里也适用。用户名和个人资料可在 Silo 的「Settings &gt; Connect Apps &gt; Jellyfin-compatible app」中找到。</string>
     <string name="servers_failure_auth">请在设置中重新登录此服务器。</string>
     <string name="servers_failure_unreachable">服务器不可用。</string>
     <string name="servers_failure_not_found">此项目在服务器上已不可用。</string>
@@ -132,15 +129,10 @@
     <string name="library_servers_empty_title">未选择媒体库</string>
     <string name="library_servers_empty_message">请在设置的「内容与发现」下进入「媒体服务器」，选择要显示的媒体库。</string>
     <string name="library_server_load_failed">无法加载 %1$s</string>
-    <string name="servers_add_silo_description">使用代码、Silo 密码或 Silo 的 Jellyfin 地址登录。</string>
+    <string name="servers_add_silo_description">用手机上的代码或 Silo 密码登录。</string>
     <string name="silo_setup_title">添加 Silo</string>
     <string name="silo_setup_subtitle">您打开 Silo 所用的地址在这里也适用。</string>
-    <string name="silo_setup_how">连接方式</string>
     <string name="silo_method_native">Silo 登录</string>
-    <string name="silo_method_native_recommended">Silo 登录 (推荐)</string>
-    <string name="silo_method_native_description">用手机上的代码或 Silo 密码登录。支持服务器的所有登录方式（密码、OpenID Connect、LDAP、Tailscale）。会带入您的 Silo 个人资料和 Silo 首页行。</string>
-    <string name="silo_method_jellyfin">Jellyfin 兼容</string>
-    <string name="silo_method_jellyfin_description">使用 Silo 供 Jellyfin 应用使用的地址，以及用户名和密码（个人资料用 name#Profile）。这是 Nuvio Arc 以往连接 Silo 的方式。</string>
     <string name="silo_setup_next">下一步</string>
     <string name="silo_code_step_open">在手机上扫描 QR 码或打开 %1$s</string>
     <string name="silo_code_step_sign_in">按平常的方式在那里登录</string>

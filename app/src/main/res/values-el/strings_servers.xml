@@ -95,8 +95,6 @@
     <string name="servers_second_address_unreachable">Δεν βρέθηκε διακομιστής σε αυτή τη διεύθυνση.</string>
     <string name="servers_error_unsupported_server">Αυτή η έκδοση διακομιστή δεν υποστηρίζεται.</string>
     <string name="servers_error_website">Αυτή η διεύθυνση ανοίγει έναν ιστότοπο, όχι διακομιστή πολυμέσων. Εισάγετε τη διεύθυνση του ίδιου του διακομιστή.</string>
-    <string name="servers_error_silo_website">Το Nuvio Arc δεν βρήκε τη διεύθυνση Jellyfin αυτού του διακομιστή Silo. Στο Silo, ανοίξτε «Settings &gt; Connect Apps &gt; Jellyfin-compatible app» και εισάγετε τη διεύθυνση που εμφανίζεται κάτω από «Server».</string>
-    <string name="servers_error_silo_jellyfin_off">Οι εφαρμογές Jellyfin είναι απενεργοποιημένες σε αυτόν τον διακομιστή Silo. Ζητήστε από τον κάτοχο του διακομιστή να τις ενεργοποιήσει.</string>
     <string name="servers_error_profile_needed">Προσθέστε # και το όνομα του προφίλ σας στο Silo στο τέλος του ονόματος χρήστη, π.χ. name#Profile ή name#1234#Profile.</string>
     <string name="servers_error_profile_not_found">Το Silo διαβάζει το τμήμα μετά το τελευταίο # ως όνομα προφίλ και δεν έχει προφίλ με αυτό το όνομα. Αν το όνομα χρήστη σας περιέχει #, προσθέστε # και το όνομα του προφίλ σας στο τέλος, π.χ. name#1234#Profile.</string>
     <string name="servers_error_profile_pin">Αυτό το προφίλ Silo έχει PIN. Προσθέστε # και το PIN στον κωδικό πρόσβασής σας, π.χ. password#1234.</string>
@@ -105,7 +103,6 @@
     <string name="servers_error_pin_wrong">Το PIN του προφίλ μετά το # στον κωδικό πρόσβασής σας είναι λάθος.</string>
     <string name="servers_error_temporary_password">Ο κωδικός πρόσβασής σας στο Silo είναι προσωρινός. Συνδεθείτε μία φορά στον ιστότοπο του Silo για να ορίσετε νέο.</string>
     <string name="servers_error_password_sign_in_off">Η σύνδεση με κωδικό πρόσβασης είναι απενεργοποιημένη σε αυτόν τον διακομιστή. Ζητήστε από τον κάτοχο του διακομιστή έναν λογαριασμό με κωδικό πρόσβασης.</string>
-    <string name="servers_silo_hint">Η διεύθυνση με την οποία ανοίγετε το Silo λειτουργεί εδώ. Το όνομα χρήστη και το προφίλ σας βρίσκονται στο Silo, στο «Settings &gt; Connect Apps &gt; Jellyfin-compatible app».</string>
     <string name="servers_failure_certificate">Το πιστοποιητικό αυτού του διακομιστή δεν αναγνωρίζεται.</string>
     <string name="servers_certificate_title">Το πιστοποιητικό αυτού του διακομιστή δεν αναγνωρίζεται</string>
     <string name="servers_certificate_intro">Το Nuvio Arc δεν μπόρεσε να επιβεβαιώσει την ταυτότητα του %1$s.</string>
@@ -130,15 +127,10 @@
     <string name="library_servers_empty_title">Δεν έχουν επιλεγεί βιβλιοθήκες</string>
     <string name="library_servers_empty_message">Επιλέξτε ποιες βιβλιοθήκες θα εμφανίζονται στις Ρυθμίσεις, στην ενότητα Περιεχόμενο &amp; Ανακάλυψη και έπειτα Διακομιστές πολυμέσων.</string>
     <string name="library_server_load_failed">Αποτυχία φόρτωσης: %1$s</string>
-    <string name="servers_add_silo_description">Σύνδεση με κωδικό, με τον κωδικό πρόσβασης Silo ή με τη διεύθυνση Jellyfin του Silo.</string>
+    <string name="servers_add_silo_description">Συνδεθείτε με κωδικό στο τηλέφωνό σας ή με τον κωδικό πρόσβασης Silo.</string>
     <string name="silo_setup_title">Προσθήκη Silo</string>
     <string name="silo_setup_subtitle">Η διεύθυνση με την οποία ανοίγετε το Silo λειτουργεί εδώ.</string>
-    <string name="silo_setup_how">Τρόπος σύνδεσης</string>
     <string name="silo_method_native">Σύνδεση Silo</string>
-    <string name="silo_method_native_recommended">Σύνδεση Silo (προτείνεται)</string>
-    <string name="silo_method_native_description">Συνδεθείτε με κωδικό στο τηλέφωνό σας ή με τον κωδικό πρόσβασης Silo. Λειτουργεί με κάθε τρόπο σύνδεσης του διακομιστή σας (κωδικός πρόσβασης, OpenID Connect, LDAP, Tailscale). Φέρνει εδώ τα προφίλ σας από το Silo και τις σειρές της Αρχικής του Silo.</string>
-    <string name="silo_method_jellyfin">Συμβατό με Jellyfin</string>
-    <string name="silo_method_jellyfin_description">Χρησιμοποιεί τη διεύθυνση του Silo για εφαρμογές Jellyfin, με όνομα χρήστη και κωδικό πρόσβασης (name#Profile για προφίλ). Ο τρόπος που συνδεόταν μέχρι τώρα το Nuvio Arc στο Silo.</string>
     <string name="silo_setup_next">Επόμενο</string>
     <string name="silo_code_step_open">Στο τηλέφωνό σας, σαρώστε τον κωδικό ή ανοίξτε το %1$s</string>
     <string name="silo_code_step_sign_in">Συνδεθείτε εκεί όπως συνήθως</string>

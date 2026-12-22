@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servers_silo_route_removed_notice">Silo nutzt jetzt eine eigene Anmeldung. Öffnen Sie Optionen &gt; Medienserver, um sich erneut anzumelden.</string>
+</resources>

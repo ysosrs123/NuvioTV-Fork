@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_follow_artwork_title">Цвет по изображению</string>
+    <string name="v2_follow_artwork_subtitle">Страницы фильмов и сериалов берут цвет из изображения, как и меню с верхней панелью. Везде в остальном используется ваш цвет.</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Nuvio-test additions -->
+    <string name="speech_subs_row">来自语音(英语)</string>
+    <string name="speech_subs_offer">在此设备上生成 · 免费 · 不发送任何内容</string>
+    <string name="speech_subs_too_slow">此设备上速度太慢</string>
+    <string name="speech_subs_downloading">准备中 · %1$d%% / %2$d MB</string>
+    <string name="speech_subs_download_failed">下载已停止 · 选择以重试</string>
+    <string name="speech_subs_listening">正在此设备上聆听</string>
+    <string name="speech_subs_listening_ready">正在此设备上聆听 · 已备好 %1$d 分钟</string>
+    <string name="speech_subs_low_memory">设备内存不足，已暂停</string>
+    <string name="speech_subs_dialog_title">根据语音生成字幕？</string>
+    <string name="speech_subs_dialog_body">Arc 会在此设备上聆听影片的英语声音，并在播放时写出字幕。不会向任何地方发送内容，也无需付费。需要一次性下载 %1$d MB。开启后约 10 秒开始显示字幕，部分字词可能有误。</string>
+    <string name="speech_subs_download">下载</string>
+    <string name="speech_subs_too_slow_notice">此设备速度太慢，无法在播放影片时根据语音生成字幕</string>
+    <string name="speech_subs_settings_title">语音字幕</string>
+    <string name="speech_subs_settings_sub">在此设备上根据影片声音生成的英语字幕，在字幕菜单中选择</string>
+    <string name="speech_subs_switch_sub">默认关闭。开启后，字幕菜单会提供本设备根据影片声音生成的英文字幕。运行时约占用 350 MB 内存。</string>
+    <string name="speech_subs_model_title">语音模型</string>
+    <string name="speech_subs_settings_downloaded">已下载 · %1$d MB</string>
+    <string name="speech_subs_settings_absent">未下载</string>
+    <string name="speech_subs_settings_downloading">下载中 · %1$d%%</string>
+    <string name="speech_subs_delete_title">删除语音模型？</string>
+    <string name="speech_subs_delete_body">这将释放 %1$d MB。下次使用语音字幕时会再次请求下载。</string>
+    <string name="speech_subs_delete">删除</string>
+    <string name="speech_subs_keep">保留</string>
+    <string name="licenses_attributions_speech_subs_title">语音字幕</string>
+    <string name="licenses_attributions_speech_subs_body">语音字幕使用 sherpa-onnx (k2-fsa) int8 导出版的 NVIDIA Parakeet TDT 0.6B v2 (CC-BY-4.0, NVIDIA),仅在你选择时下载。</string>
+</resources>

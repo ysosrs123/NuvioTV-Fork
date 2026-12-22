@@ -24,6 +24,8 @@
     <string name="atmosphere_theme_cinema">Filmový večer</string>
     <string name="atmosphere_theme_sakura">Sakura</string>
     <string name="atmosphere_theme_neon">Neon City</string>
+    <string name="atmosphere_theme_noir">Noir</string>
+    <string name="atmosphere_theme_bioluminescent">Bioluminiscence</string>
 
     <string name="atmosphere_when_christmas">Od 1. do 26. prosince</string>
     <string name="atmosphere_when_new_year">31. prosince a 1. ledna</string>
@@ -71,6 +73,8 @@
     <string name="atmosphere_about_cinema">Paprsek projektoru s prachem a jemným filmovým zrnem</string>
     <string name="atmosphere_about_sakura">Okvětní lístky třešní a jemně růžový obraz</string>
     <string name="atmosphere_about_neon">Světla města, slabý déšť a fialový obraz</string>
+    <string name="atmosphere_about_noir">Černobílý obraz, déšť na skle a světlo skrz žaluzie</string>
+    <string name="atmosphere_about_bioluminescent">Hluboká voda v noci, kde každý pohyb vyšle kruh živého světla</string>
     <string name="atmosphere_try_hint">Podržte OK a vyzkoušejte na obrazovce Domů po dobu %1$d s</string>
     <string name="atmosphere_quiet_small_device">Pohyblivé efekty jsou vypnuté: toto zařízení na ně nestačí</string>
     <string name="atmosphere_quiet_animations_off">Pohyblivé efekty jsou vypnuté, protože animace jsou na tomto zařízení vypnuté</string>

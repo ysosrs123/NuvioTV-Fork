@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_copy_server_sign_ins_off">Συνδέσεις διακομιστών: χωρίς αντιγραφή</string>
+    <string name="profile_copy_server_sign_ins_on">Συνδέσεις διακομιστών: αντιγραφή</string>
+    <string name="profile_copy_server_sign_ins_note">Τα υπάρχοντα κλειδιά API και οι διακομιστές διατηρούνται. Αντιγράφονται και οι συνδέσεις στους διακομιστές, οπότε αυτό το προφίλ χρησιμοποιεί τους ίδιους λογαριασμούς.</string>
+</resources>

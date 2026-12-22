@@ -1,0 +1,4 @@
+<resources>
+    <string name="player_check_wrong_length_title">Ta datoteka je morda drug naslov</string>
+    <string name="player_check_wrong_length">Ta datoteka traja %1$d min, epizoda pa bi morala trajati približno %2$d min. Vir je morda poslal drug naslov. Če to ni prava epizoda, izberite drug vir. Tako dolga je lahko tudi zaključna ali posebna epizoda.</string>
+</resources>

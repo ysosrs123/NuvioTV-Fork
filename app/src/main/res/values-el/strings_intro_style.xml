@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_intro_style_title">Στυλ εισαγωγής</string>
+    <string name="v2_intro_style_subtitle">Επιλέξτε ποια εισαγωγή παίζει όταν ανοίγει το Arc</string>
+    <string name="v2_intro_glow_title">Λάμψη εισαγωγής</string>
+    <string name="v2_intro_glow_subtitle">Εμφάνιση απαλής λάμψης στο χρώμα του θέματος πίσω από το όνομα</string>
+</resources>

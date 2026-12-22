@@ -89,8 +89,6 @@
     <string name="servers_error_forbidden">Este utilizador não tem acesso.</string>
     <string name="servers_error_failed">Não foi possível ligar ao servidor.</string>
     <string name="servers_error_website">Este endereço abre um site, não um servidor multimédia. Introduz o endereço do próprio servidor.</string>
-    <string name="servers_error_silo_website">O Nuvio Arc não encontrou o endereço Jellyfin deste servidor Silo. No Silo, abre Settings &gt; Connect Apps &gt; Jellyfin-compatible app e introduz o endereço indicado em Server.</string>
-    <string name="servers_error_silo_jellyfin_off">As apps Jellyfin estão desligadas neste servidor Silo. Pede ao dono do servidor para as ligar.</string>
     <string name="servers_error_profile_needed">Acrescenta # e o nome do teu perfil Silo ao fim do nome de utilizador, por exemplo nome#Perfil ou nome#1234#Perfil.</string>
     <string name="servers_error_profile_not_found">O Silo lê a parte depois do último # como nome de perfil e não tem nenhum perfil com esse nome. Se o teu nome de utilizador tiver um #, acrescenta # e o nome do perfil no fim, por exemplo nome#1234#Perfil.</string>
     <string name="servers_error_profile_pin">Este perfil Silo tem PIN. Acrescenta # e o PIN à tua palavra-passe, por exemplo palavra-passe#1234.</string>
@@ -99,7 +97,6 @@
     <string name="servers_error_pin_wrong">O PIN do perfil depois do # na tua palavra-passe está errado.</string>
     <string name="servers_error_temporary_password">A tua palavra-passe do Silo é temporária. Inicia sessão uma vez no site do Silo para escolheres uma nova.</string>
     <string name="servers_error_password_sign_in_off">O início de sessão com palavra-passe está desligado neste servidor. Pede ao dono do servidor uma conta com palavra-passe.</string>
-    <string name="servers_silo_hint">O endereço com que abres o Silo funciona aqui. O teu nome de utilizador e perfil estão no Silo em Settings &gt; Connect Apps &gt; Jellyfin-compatible app.</string>
     <string name="servers_failure_auth">Inicia sessão novamente neste servidor nas Definições.</string>
     <string name="servers_failure_unreachable">O servidor está indisponível.</string>
     <string name="servers_failure_not_found">Este item já não está disponível no servidor.</string>
@@ -132,15 +129,10 @@
     <string name="library_servers_empty_title">Nenhuma biblioteca selecionada</string>
     <string name="library_servers_empty_message">Escolhe as bibliotecas a mostrar em Definições, em Conteúdo e descoberta, depois Servidores multimédia.</string>
     <string name="library_server_load_failed">Não foi possível carregar %1$s</string>
-    <string name="servers_add_silo_description">Inicia sessão com um código, a tua palavra-passe do Silo ou o endereço Jellyfin do Silo.</string>
+    <string name="servers_add_silo_description">Inicia sessão com um código no telemóvel ou com a tua palavra-passe do Silo.</string>
     <string name="silo_setup_title">Adicionar Silo</string>
     <string name="silo_setup_subtitle">O endereço com que abres o Silo funciona aqui.</string>
-    <string name="silo_setup_how">Como ligar</string>
     <string name="silo_method_native">Início de sessão Silo</string>
-    <string name="silo_method_native_recommended">Início de sessão Silo (recomendado)</string>
-    <string name="silo_method_native_description">Inicia sessão com um código no telemóvel ou com a tua palavra-passe do Silo. Funciona com todas as formas de início de sessão do teu servidor (palavra-passe, OpenID Connect, LDAP, Tailscale). Traz os teus perfis Silo e as linhas do Início do Silo.</string>
-    <string name="silo_method_jellyfin">Compatível com Jellyfin</string>
-    <string name="silo_method_jellyfin_description">Usa o endereço do Silo para apps Jellyfin, com nome de utilizador e palavra-passe (nome#Perfil para um perfil). A forma como o Nuvio Arc se ligava ao Silo até agora.</string>
     <string name="silo_setup_next">Seguinte</string>
     <string name="silo_code_step_open">No telemóvel, lê o código ou abre %1$s</string>
     <string name="silo_code_step_sign_in">Inicia sessão lá como fazes normalmente</string>

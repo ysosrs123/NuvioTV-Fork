@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="coming_up_filter_on_hold">Szüneteltetett sorozatok</string>
+    <string name="coming_up_filter_on_hold_sub">Sorozatok, amelyeket a Simklben szüneteltettél</string>
+    <string name="coming_up_filter_not_started">Még el nem kezdett sorozatok</string>
+    <string name="coming_up_filter_not_started_sub">Figyelőlistára, Plan to watch listára vagy a könyvtáradba mentve, még semmit sem néztél meg</string>
+    <string name="coming_up_filter_films">Filmek</string>
+    <string name="coming_up_filter_films_sub">Közelgő filmek, amelyeket elmentettél</string>
+</resources>

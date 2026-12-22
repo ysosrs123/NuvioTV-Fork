@@ -2256,7 +2256,7 @@
     <string name="licenses_attributions_subtitle_fonts_title">Pisave podnapisov</string>
     <string name="licenses_attributions_subtitle_fonts_body">Roboto, Montserrat, Asap Condensed in Noto Sans (z Noto Sans Arabic, Hebrew, Devanagari, Bengali in Tamil), avtorji: The Roboto Project Authors, The Montserrat Project Authors, The Asap Project Authors in The Noto Project Authors. Z licenco SIL Open Font License, Version 1.1.</string>
     <string name="licenses_attributions_media_servers_title">Jellyfin, Emby, Silo in Plex</string>
-    <string name="licenses_attributions_media_servers_body">Nuvio Arc se poveže z vašim lastnim strežnikom Jellyfin, Emby, Silo ali Plex. Njihova imena in logotipi pripadajo njihovim lastnikom. Nuvio Arc ni povezan z Jellyfin, Emby ali Silo niti odobren z njihove strani.</string>
+    <string name="licenses_attributions_media_servers_body">Nuvio Arc se poveže z vašim lastnim strežnikom Jellyfin, Emby, Silo ali Plex. Njihova imena in logotipi pripadajo njihovim lastnikom. Nuvio Arc ni povezan z Plex, Jellyfin, Emby ali Silo niti odobren z njihove strani.</string>
     <string name="licenses_attributions_trash_title">TRaSH Guides</string>
     <string name="licenses_attributions_trash_body">Seznami skupin izdaj. Licenca MIT.</string>
     <string name="licenses_attributions_libdovi_title">libdovi</string>
@@ -2367,7 +2367,6 @@
     <string name="autoplay_quality_rules_title">Pravila kakovosti</string>
     <string name="autoplay_quality_rules_subtitle">Filtri, razvrščanje in ravni izdajateljskih skupin v Povezanih storitvah.</string>
     <string name="stream_sort_sources">Razvrsti vire</string>
-    <string name="stream_sort_sources_sub">Vrstni red seznama prenosov. Obe razvrščeni možnosti sledita vrstnemu redu ločljivosti v vaših Pravilih kakovosti.</string>
     <string name="stream_sort_sources_source_order">Vrstni red virov</string>
     <string name="stream_sort_sources_best_first">Najprej najboljša kakovost</string>
     <string name="stream_sort_sources_resolution_then_size">Ločljivost, nato velikost</string>
@@ -2760,7 +2759,6 @@
     <string name="v2_page_background_plain">Preprosto</string>
     <string name="v2_page_background_help">Sledi slogu da vsakemu slogu svojo stran: sliko naslova za Frosted Glass, črno za Pure Black in Obsidian. Slika naslova vedno prikaže izbrani naslov, Nastavitve pa ohranijo zadnjega. Preprosto je stran sloga brez slik.</string>
     <string name="v2_colour_from_artwork">Iz slike</string>
-    <string name="v2_colour_from_artwork_elsewhere">Vsak naslov ima na svojih straneh svojo barvo. Drugje: %1$s.</string>
     <string name="theme_color_silver">Srebrna</string>
     <string name="v2_glint_ring_title">Obroč bleska</string>
     <string name="v2_glint_frost">Moten blesk</string>
@@ -2891,9 +2889,9 @@
     <string name="seek_thumbnails_mode_all">Vse ločljivosti, tudi 4K</string>
     <string name="seek_thumbnails_mode_all_desc">Naslovi SD, HD in 4K. Na manj zmogljivih napravah se nekatere sličice 4K izdelajo samo med premorom ali po koncu gledanja.</string>
     <string name="seek_thumbnails_prepare_title">Izdelaj sličice pred predvajanjem</string>
-    <string name="seek_thumbnails_prepare_subtitle">Sličice za previjanje se izdelajo, preden se naslov začne predvajati.</string>
+    <string name="seek_thumbnails_prepare_subtitle">Sličice za previjanje se izdelajo, preden se naslov začne predvajati. Uporabno predvsem za naslove 4K na manjših napravah.</string>
     <string name="seek_thumbnails_prepare_off">Izklopljeno</string>
-    <string name="seek_thumbnails_prepare_off_desc">Predvajanje se začne takoj; sličice se izdelajo med premorom in po koncu gledanja.</string>
+    <string name="seek_thumbnails_prepare_off_desc">Predvajanje se začne takoj; sličice se izdelajo med predvajanjem. Na manjših napravah se sličice 4K izdelajo med premorom in po koncu gledanja.</string>
     <string name="seek_thumbnails_prepare_on">Vklopljeno</string>
     <string name="seek_thumbnails_prepare_on_desc">Sličice za previjanje se izdelajo, preden se naslov začne. \"Začni gledati zdaj\" ali Nazaj kadar koli zažene predvajanje.</string>
     <string name="seek_thumbnails_prepare_on_small_desc">Na tej napravi se filmi 4K naložijo, ko so njihove sličice izdelane.</string>

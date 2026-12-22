@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_intro_style_title">イントロのスタイル</string>
+    <string name="v2_intro_style_subtitle">Arc の起動時に再生するイントロを選びます</string>
+    <string name="v2_intro_glow_title">イントロの光</string>
+    <string name="v2_intro_glow_subtitle">名前の後ろにテーマカラーの柔らかな光を表示します</string>
+</resources>

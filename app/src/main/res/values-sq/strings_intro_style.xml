@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_intro_style_title">Stili i hyrjes</string>
+    <string name="v2_intro_style_subtitle">Zgjidhni cila hyrje luhet kur hapet Arc</string>
+    <string name="v2_intro_glow_title">Shkëlqimi i hyrjes</string>
+    <string name="v2_intro_glow_subtitle">Shfaq një shkëlqim të butë në ngjyrën e temës pas emrit</string>
+</resources>

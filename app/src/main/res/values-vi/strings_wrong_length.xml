@@ -1,0 +1,4 @@
+<resources>
+    <string name="player_check_wrong_length_title">Tệp này có thể là một tựa khác</string>
+    <string name="player_check_wrong_length">Tệp này dài %1$d phút, nhưng tập phim lẽ ra chỉ khoảng %2$d phút. Nguồn có thể đã gửi một tựa khác. Nếu đây không phải đúng tập, hãy chọn nguồn khác. Tập cuối mùa hoặc tập đặc biệt cũng có thể dài như vậy.</string>
+</resources>

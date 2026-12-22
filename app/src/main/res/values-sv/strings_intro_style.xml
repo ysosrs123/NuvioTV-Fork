@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_intro_style_title">Introstil</string>
+    <string name="v2_intro_style_subtitle">Välj vilket intro som spelas när Arc öppnas</string>
+    <string name="v2_intro_glow_title">Introsken</string>
+    <string name="v2_intro_glow_subtitle">Visa ett mjukt sken i temats färg bakom namnet</string>
+</resources>

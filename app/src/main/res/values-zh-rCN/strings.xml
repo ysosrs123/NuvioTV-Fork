@@ -3318,7 +3318,7 @@
     <string name="licenses_attributions_subtitle_fonts_title">字幕字体</string>
     <string name="licenses_attributions_subtitle_fonts_body">Roboto、Montserrat、Asap Condensed 和 Noto Sans（含 Noto Sans Arabic、Hebrew、Devanagari、Bengali 和 Tamil），由 The Roboto Project Authors、The Montserrat Project Authors、The Asap Project Authors 和 The Noto Project Authors 创作。基于 SIL Open Font License, Version 1.1 许可。</string>
     <string name="licenses_attributions_media_servers_title">Jellyfin、Emby、Silo 和 Plex</string>
-    <string name="licenses_attributions_media_servers_body">Nuvio Arc 连接至您自己的 Jellyfin、Emby、Silo 或 Plex 服务器。其名称和标志归各自所有者所有。Nuvio Arc 与 Jellyfin、Emby 或 Silo 无关联或未经其认可。</string>
+    <string name="licenses_attributions_media_servers_body">Nuvio Arc 连接至您自己的 Jellyfin、Emby、Silo 或 Plex 服务器。其名称和标志归各自所有者所有。Nuvio Arc 与 Plex、Jellyfin、Emby 或 Silo 无关联或未经其认可。</string>
     <string name="licenses_attributions_trash_title">TRaSH Guides</string>
     <string name="licenses_attributions_trash_body">发行组列表。基于 MIT 许可。</string>
     <string name="licenses_attributions_libdovi_title">libdovi</string>
@@ -3427,7 +3427,6 @@
     <string name="autoplay_quality_rules_title">品质规则</string>
     <string name="autoplay_quality_rules_subtitle">「已连接的服务」中的筛选、排序和发行组分级。</string>
     <string name="stream_sort_sources">排序来源</string>
-    <string name="stream_sort_sources_sub">流列表的顺序。两个排序选项都遵循品质规则中的分辨率顺序。</string>
     <string name="stream_sort_sources_source_order">来源顺序</string>
     <string name="stream_sort_sources_best_first">最佳品质优先</string>
     <string name="stream_sort_sources_resolution_then_size">分辨率，然后大小</string>
@@ -3821,7 +3820,6 @@
     <string name="v2_page_background_plain">纯色</string>
     <string name="v2_page_background_help">「跟随风格」为每种风格提供各自的页面：Frosted Glass 后面是标题美术图，Pure Black 和 Obsidian 后面是黑色。「美术图」始终显示所选标题，设置则保留上一个。「纯色」是不带图片的风格页面。</string>
     <string name="v2_colour_from_artwork">取自美术图</string>
-    <string name="v2_colour_from_artwork_elsewhere">各影片的页面使用其自身颜色。其他页面：%1$s</string>
     <string name="theme_color_silver">银色</string>
     <string name="v2_glint_ring_title">闪光环</string>
     <string name="v2_glint_frost">磨砂闪光</string>
@@ -3952,9 +3950,9 @@
     <string name="seek_thumbnails_mode_all">所有分辨率，包括 4K</string>
     <string name="seek_thumbnails_mode_all_desc">SD、HD 和 4K 标题。在较小的设备上，部分 4K 缩略图只在暂停时或停止观看后生成。</string>
     <string name="seek_thumbnails_prepare_title">播放前生成缩略图</string>
-    <string name="seek_thumbnails_prepare_subtitle">在标题开始播放前生成其跳转缩略图。</string>
+    <string name="seek_thumbnails_prepare_subtitle">在标题开始播放前生成其跳转缩略图。 主要适用于较小设备上的 4K 标题。</string>
     <string name="seek_thumbnails_prepare_off">关闭</string>
-    <string name="seek_thumbnails_prepare_off_desc">立即开始播放；缩略图在暂停时和停止观看后生成。</string>
+    <string name="seek_thumbnails_prepare_off_desc">立即开始播放；缩略图在播放时生成。在较小的设备上，4K 缩略图在暂停时和停止观看后生成。</string>
     <string name="seek_thumbnails_prepare_on">开启</string>
     <string name="seek_thumbnails_prepare_on_desc">在标题开始前生成其跳转缩略图。随时可按「立即观看」或返回键开始播放。</string>
     <string name="seek_thumbnails_prepare_on_small_desc">在此设备上，4K 电影会在缩略图生成后再加载。</string>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_copy_server_sign_ins_off">Serverpålogginger: ikke kopier</string>
+    <string name="profile_copy_server_sign_ins_on">Serverpålogginger: kopier</string>
+    <string name="profile_copy_server_sign_ins_note">Eksisterende API-nøkler og servere beholdes. Serverpåloggingene kopieres også, så denne profilen bruker de samme serverkontoene.</string>
+</resources>

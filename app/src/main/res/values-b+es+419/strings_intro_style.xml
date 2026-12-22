@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_intro_style_title">Estilo de introducción</string>
+    <string name="v2_intro_style_subtitle">Elige qué introducción se reproduce al abrir Arc</string>
+    <string name="v2_intro_glow_title">Resplandor de introducción</string>
+    <string name="v2_intro_glow_subtitle">Muestra un resplandor suave del color de tu tema detrás del nombre</string>
+</resources>
