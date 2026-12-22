@@ -39,7 +39,7 @@ class LibraryListDialogsTest {
     private val mdblist = TrackingListManagementCapabilities(listOf(LibraryListPrivacy.PRIVATE, LibraryListPrivacy.PUBLIC))
 
     @Test
-    fun remoteSelectionDistinguishesTraktAndMdbListWatchlists() {
+    fun servicesSplitTheListsAndFocusSwitchesThem() {
         var selected: String? = null
         val tabs = listOf(
             LibraryListTab("watchlist", "Watchlist", LibraryListTab.Type.WATCHLIST, trackingProviderId = "trakt"),
@@ -50,13 +50,38 @@ class LibraryListDialogsTest {
                 PosterListPickerDialog("Lists", tabs, emptyMap(), false, null, { selected = it }, {}, {})
             }
         }
-        val watchlist = context.getString(R.string.library_watchlist)
-        composeRule.onNodeWithText("${context.getString(R.string.trakt_name)} · $watchlist")
+        composeRule.onNodeWithText(context.getString(R.string.trakt_name))
             .performSemanticsAction(SemanticsActions.RequestFocus) { it() }
             .assertIsFocused().performKeyInput { pressKey(Key.DirectionDown) }
-        composeRule.onNodeWithText("${context.getString(R.string.mdblist_name)} · $watchlist")
+        composeRule.onNodeWithText(context.getString(R.string.mdblist_name))
+            .assertIsFocused().performKeyInput { pressKey(Key.DirectionCenter) }
+        composeRule.onNodeWithText(context.getString(R.string.library_watchlist))
             .assertIsFocused().performKeyInput { pressKey(Key.DirectionCenter) }
         composeRule.runOnIdle { assertEquals("mdblist:watchlist", selected) }
+    }
+
+    @Test
+    fun upFromSaveReturnsToTheListsNotTheServices() {
+        val tabs = listOf(
+            LibraryListTab("watchlist", "Watchlist", LibraryListTab.Type.WATCHLIST, trackingProviderId = "trakt"),
+            LibraryListTab("trakt:list:1", "Favorites", LibraryListTab.Type.PERSONAL, trackingProviderId = "trakt"),
+            LibraryListTab("mdblist:watchlist", "Watchlist", LibraryListTab.Type.WATCHLIST, trackingProviderId = "mdblist")
+        )
+        composeRule.setContent {
+            NuvioTheme {
+                PosterListPickerDialog("Lists", tabs, emptyMap(), false, null, {}, {}, {})
+            }
+        }
+        composeRule.onNodeWithText(context.getString(R.string.trakt_name))
+            .performSemanticsAction(SemanticsActions.RequestFocus) { it() }
+            .assertIsFocused().performKeyInput { pressKey(Key.DirectionRight) }
+        composeRule.onNodeWithText(context.getString(R.string.library_watchlist))
+            .assertIsFocused().performKeyInput { pressKey(Key.DirectionDown) }
+        composeRule.onNodeWithText("Favorites")
+            .assertIsFocused().performKeyInput { pressKey(Key.DirectionDown) }
+        composeRule.onNodeWithText(context.getString(R.string.action_save))
+            .assertIsFocused().performKeyInput { pressKey(Key.DirectionUp) }
+        composeRule.onNodeWithText("Favorites").assertIsFocused()
     }
 
     @Test
@@ -77,9 +102,26 @@ class LibraryListDialogsTest {
                 )
             }
         }
-        composeRule.onNode(hasText(context.getString(R.string.library_status_plan_to_watch), substring = true) and isToggleable()).assertIsOn()
-        composeRule.onNode(hasText(context.getString(R.string.library_status_watching), substring = true) and isToggleable()).assertIsOff()
-        composeRule.onNode(hasText("Favorites", substring = true) and isToggleable()).assertIsOff()
+        composeRule.onNode(hasText(context.getString(R.string.library_status_plan_to_watch)) and isToggleable()).assertIsOn()
+        composeRule.onNode(hasText(context.getString(R.string.library_status_watching)) and isToggleable()).assertIsOff()
+        composeRule.onAllNodes(isToggleable()).assertCountEquals(localLibraryStatusTabs.size)
+        composeRule.onNodeWithText(context.resources.getQuantityString(R.plurals.library_list_count, 1, 1)).assertIsDisplayed()
+    }
+
+    @Test
+    fun oneServiceIsAPlainListWithOneTick() {
+        val tabs = listOf(
+            LibraryListTab("watchlist", "Watchlist", LibraryListTab.Type.WATCHLIST, trackingProviderId = "trakt"),
+            LibraryListTab("favorites", "Favorites", LibraryListTab.Type.PERSONAL, trackingProviderId = "trakt")
+        )
+        composeRule.setContent {
+            NuvioTheme {
+                PosterListPickerDialog("Lists", tabs, mapOf("favorites" to true), false, null, {}, {}, {})
+            }
+        }
+        val favourites = "${context.getString(R.string.trakt_name)} · Favorites"
+        composeRule.onNode(hasText(favourites) and isToggleable()).assertIsOn()
+        composeRule.onNodeWithText("\u2713", substring = true).assertDoesNotExist()
         composeRule.onAllNodes(isToggleable()).assertCountEquals(tabs.size)
     }
 

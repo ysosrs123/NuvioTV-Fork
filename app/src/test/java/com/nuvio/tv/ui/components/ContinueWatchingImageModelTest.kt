@@ -4,7 +4,9 @@ import com.nuvio.tv.domain.model.ContinueWatchingCardStyle
 import com.nuvio.tv.domain.model.WatchProgress
 import com.nuvio.tv.ui.screens.home.ContinueWatchingItem
 import com.nuvio.tv.ui.screens.home.NextUpInfo
+import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -257,5 +259,36 @@ class ContinueWatchingImageModelTest {
                 preferPosterArtwork = false
             )
         )
+    }
+
+    @Test
+    fun `blur radius follows density`() {
+        assertEquals(44, continueWatchingBlurRadiusPx(2f))
+        assertEquals(33, continueWatchingBlurRadiusPx(1.5f))
+        assertEquals(22, continueWatchingBlurRadiusPx(1f))
+    }
+
+    @Test
+    fun `cache key changes with blur and with the radius`() {
+        val plain = continueWatchingImageCacheKey("u", 320, 180, shouldBlur = false, radiusPx = 44)
+        val blurred = continueWatchingImageCacheKey("u", 320, 180, shouldBlur = true, radiusPx = 44)
+        val otherRadius = continueWatchingImageCacheKey("u", 320, 180, shouldBlur = true, radiusPx = 33)
+
+        assertNotEquals(plain, blurred)
+        assertNotEquals(blurred, otherRadius)
+        assertEquals(plain, continueWatchingImageCacheKey("u", 320, 180, shouldBlur = false, radiusPx = 33))
+    }
+
+    @Test
+    fun `continue watching blurs once, the same way in the card and the prefetch`() {
+        val root = listOf(File("src/main/java"), File("app/src/main/java")).first { it.isDirectory }
+        val card = File(root, "com/nuvio/tv/ui/components/ContinueWatchingSection.kt").readText()
+        val rows = File(root, "com/nuvio/tv/ui/screens/home/ModernHomeRows.kt").readText()
+
+        assertFalse(card.contains("Modifier.blur("))
+        assertFalse(card.contains("BlurTransformation()"))
+        assertTrue(card.contains("transformations(continueWatchingBlur(density.density))"))
+        assertTrue(rows.contains("transformations(continueWatchingBlur(density.density))"))
+        assertFalse(rows.contains("BlurTransformation()"))
     }
 }

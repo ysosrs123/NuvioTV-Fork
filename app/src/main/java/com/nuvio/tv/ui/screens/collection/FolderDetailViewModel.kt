@@ -17,7 +17,7 @@ import com.nuvio.tv.data.trailer.TrailerService
 import com.nuvio.tv.data.trailer.isTrailerPreviewLinkExpired
 import com.nuvio.tv.data.trailer.isTrailerPreviewMissFresh
 import com.nuvio.tv.data.trailer.lookupTrailerPreview
-import com.nuvio.tv.data.trailer.shouldRetryTrailerPreviewAfterFailure
+import com.nuvio.tv.data.trailer.retryTrailerPreviewAfterFailure
 import com.nuvio.tv.data.trailer.trailerPreviewMissTimestamp
 import com.nuvio.tv.data.trailer.trailerPreviewYtIds
 import com.nuvio.tv.data.local.CollectionsDataStore
@@ -1559,11 +1559,10 @@ class FolderDetailViewModel @Inject constructor(
                 _trailerPreviewUrls.update { it - itemId }
                 _trailerPreviewAudioUrls.update { it - itemId }
                 val now = System.currentTimeMillis()
-                if (!shouldRetryTrailerPreviewAfterFailure(trailerPreviewErrorRetryAt[itemId], now)) {
+                if (!retryTrailerPreviewAfterFailure(trailerPreviewErrorRetryAt, itemId, failedUrl, now)) {
                     trailerPreviewNegativeCache[itemId] = now
                     return@collect
                 }
-                trailerPreviewErrorRetryAt[itemId] = now
                 if (activeTrailerPreviewItemId == itemId) {
                     findItemInTabs(itemId)?.let { item ->
                         requestTrailerPreview(item.id, item.name, item.releaseInfo, item.apiType)

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -115,7 +116,7 @@ fun StreamCardSkeleton(
 }
 
 @Composable
-fun MetaDetailsSkeleton(backdropAware: Boolean = false) {
+fun MetaDetailsSkeleton(backdropAware: Boolean = false, sourceLineEnabled: Boolean = false) {
     val shimmerBrush = rememberShimmerFill(backdropAware = backdropAware)
     val episodeCardColor = if (backdropAware) {
         NuvioTheme.colors.BackgroundCard.copy(alpha = 0.40f)
@@ -128,15 +129,11 @@ fun MetaDetailsSkeleton(backdropAware: Boolean = false) {
             .fillMaxSize()
             .background(if (backdropAware) Color.Transparent else NuvioTheme.colors.Background)
     ) {
-        if (backdropAware) {
-            BackdropLoadingScrim()
-        }
-
         LazyColumn(
             modifier = Modifier.fillMaxSize()
         ) {
             item {
-                MetaHeroSkeleton(shimmerBrush = shimmerBrush)
+                MetaHeroSkeleton(shimmerBrush = shimmerBrush, sourceLineEnabled = sourceLineEnabled)
             }
 
             item {
@@ -165,119 +162,79 @@ fun MetaDetailsSkeleton(backdropAware: Boolean = false) {
     }
 }
 
+/**
+ * Stands in for the details hero until the title arrives, with the logo, buttons and text at the
+ * places the real hero puts them, so nothing moves when it is replaced.
+ */
 @Composable
-private fun BackdropLoadingScrim() {
-    val backgroundColor = NuvioTheme.colors.Background
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(backgroundColor.copy(alpha = 0.20f))
-    )
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                Brush.horizontalGradient(
-                    colors = listOf(
-                        backgroundColor.copy(alpha = 0.96f),
-                        backgroundColor.copy(alpha = 0.84f),
-                        backgroundColor.copy(alpha = 0.56f),
-                        Color.Transparent
-                    )
-                )
-            )
-    )
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        backgroundColor.copy(alpha = 0.08f),
-                        Color.Transparent,
-                        backgroundColor.copy(alpha = 0.90f)
-                    )
-                )
-            )
-    )
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(540.dp)
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        backgroundColor.copy(alpha = 0.12f),
-                        Color.Transparent,
-                        backgroundColor.copy(alpha = 0.42f)
-                    )
-                )
-            )
-    )
-}
-
-@Composable
-private fun MetaHeroSkeleton(shimmerBrush: ShimmerFill) {
+private fun MetaHeroSkeleton(shimmerBrush: ShimmerFill, sourceLineEnabled: Boolean) {
+    val v2 = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val typography = androidx.tv.material3.MaterialTheme.typography
+    val gap = NuvioTheme.spacing.md
+    val creditLine = with(density) { typography.labelLarge.lineHeight.toDp() }
+    val synopsisLine = with(density) { typography.bodyMedium.lineHeight.toDp() }
+    val ratingsRow = NuvioTheme.spacing.xl
+    val textReserve = com.nuvio.tv.ui.screens.detail.rememberHeroPlaceholderReserve(sourceLineEnabled)
+    val buttonHeight = NuvioTheme.spacing.xxxl
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .height(540.dp),
+            .heightIn(min = com.nuvio.tv.ui.screens.detail.rememberHeroMinimumHeight()),
         verticalArrangement = Arrangement.Bottom
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = NuvioTheme.spacing.xxxl, end = NuvioTheme.spacing.xxxl, bottom = NuvioTheme.spacing.lg),
+                .padding(
+                    start = if (v2) 24.dp else NuvioTheme.spacing.xxxl,
+                    end = NuvioTheme.spacing.xxxl,
+                    bottom = NuvioTheme.spacing.lg
+                ),
             verticalArrangement = Arrangement.Bottom
         ) {
-            SkeletonBar(
-                width = 0.4f,
-                height = 100.dp,
-                brush = shimmerBrush,
-                cornerRadius = NuvioTheme.spacing.md
-            )
-
-            Spacer(modifier = Modifier.height(NuvioTheme.spacing.lg))
+            Box(modifier = Modifier.height(100.dp).fillMaxWidth(0.4f).padding(bottom = NuvioTheme.spacing.lg)) {
+                SkeletonBar(width = 0.8f, height = 100.dp - NuvioTheme.spacing.lg, brush = shimmerBrush, cornerRadius = NuvioTheme.spacing.md)
+            }
 
             Row(
                 horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                SkeletonPill(width = 100.dp, height = NuvioTheme.spacing.xxxl, brush = shimmerBrush)
-                Box(
-                    modifier = Modifier
-                        .size(NuvioTheme.spacing.xxxl)
-                        .clip(CircleShape)
-                        .shimmerFill(shimmerBrush)
-                )
+                if (v2) {
+                    SkeletonBar(width = 148.dp, height = buttonHeight, brush = shimmerBrush, cornerRadius = 8.dp)
+                    repeat(3) {
+                        SkeletonBar(width = 120.dp, height = buttonHeight, brush = shimmerBrush, cornerRadius = 12.dp)
+                    }
+                } else {
+                    SkeletonPill(width = 148.dp, height = buttonHeight, brush = shimmerBrush)
+                    repeat(3) {
+                        Box(
+                            modifier = Modifier
+                                .size(buttonHeight)
+                                .clip(CircleShape)
+                                .shimmerFill(shimmerBrush)
+                        )
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.height(NuvioTheme.spacing.lg))
 
-            SkeletonBar(width = 0.5f, height = 14.dp, brush = shimmerBrush, cornerRadius = 10.dp)
-            Spacer(modifier = Modifier.height(10.dp))
-            SkeletonBar(width = 0.6f, height = NuvioTheme.spacing.lg, brush = shimmerBrush, cornerRadius = 10.dp)
-            Spacer(modifier = Modifier.height(6.dp))
-            SkeletonBar(width = 0.55f, height = NuvioTheme.spacing.lg, brush = shimmerBrush, cornerRadius = 10.dp)
-
-            Spacer(modifier = Modifier.height(NuvioTheme.spacing.md))
-
-            Row(horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
-                SkeletonBar(width = 96.dp, height = 14.dp, brush = shimmerBrush, cornerRadius = 10.dp)
-                SkeletonBar(width = 72.dp, height = 14.dp, brush = shimmerBrush, cornerRadius = 10.dp)
-                SkeletonBar(width = 84.dp, height = 14.dp, brush = shimmerBrush, cornerRadius = 10.dp)
-                SkeletonBar(width = 64.dp, height = 14.dp, brush = shimmerBrush, cornerRadius = 10.dp)
-            }
-
-            Spacer(modifier = Modifier.height(NuvioTheme.spacing.sm))
-
-            Row(horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
-                SkeletonBar(width = 72.dp, height = NuvioTheme.spacing.md, brush = shimmerBrush, cornerRadius = 10.dp)
-                SkeletonBar(width = NuvioTheme.spacing.huge, height = NuvioTheme.spacing.md, brush = shimmerBrush, cornerRadius = 10.dp)
+            Column(modifier = Modifier.height(textReserve)) {
+                SkeletonBar(width = 0.3f, height = creditLine * 0.7f, brush = shimmerBrush, cornerRadius = 10.dp)
+                Spacer(modifier = Modifier.height(creditLine * 0.3f + gap + ratingsRow + 14.dp))
+                repeat(4) { line ->
+                    SkeletonBar(
+                        width = if (line == 3) 0.45f else 0.6f,
+                        height = synopsisLine * 0.7f,
+                        brush = shimmerBrush,
+                        cornerRadius = 10.dp
+                    )
+                    Spacer(modifier = Modifier.height(synopsisLine * 0.3f))
+                }
+                Spacer(modifier = Modifier.height(gap))
+                SkeletonBar(width = 0.35f, height = 14.dp, brush = shimmerBrush, cornerRadius = 10.dp)
             }
         }
     }

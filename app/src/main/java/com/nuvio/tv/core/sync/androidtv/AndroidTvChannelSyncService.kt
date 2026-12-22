@@ -82,12 +82,18 @@ class AndroidTvChannelSyncService @Inject constructor(
         }
     }
 
-    @OptIn(FlowPreview::class)
     fun start() {
-        if (!manager.isSupported()) {
-            Log.d(TAG, "Non-leanback device; channel sync skipped")
-            return
+        scope.launch {
+            if (manager.isSupported()) {
+                startSupported()
+            } else {
+                Log.d(TAG, "Non-leanback device; channel sync skipped")
+            }
         }
+    }
+
+    @OptIn(FlowPreview::class)
+    private fun startSupported() {
         scope.launch { TvChannelRefreshJobService.schedulePeriodic(context) }
 
         scope.launch {
@@ -139,14 +145,14 @@ class AndroidTvChannelSyncService @Inject constructor(
             return
         }
         syncWaitsForPlayback = false
+        // The boot job runs this in a cold process, where the active profile is the default 1 until the saved one
+        // is read. Waiting outside the lock keeps a slow profile read from holding up the other sync paths.
+        profileManager.activeProfileReady.first { it }
         reconcileMutex.withLock { reconcileLocked(settings, withWatchNext) }
     }
 
     private suspend fun reconcileLocked(settings: ChannelSettingsSnapshot?, withWatchNext: Boolean) {
-        // Both snapshots of one profile: a switch between the two reads would mix two profiles' rows. The boot job
-        // runs this in a cold process, where the active profile is the default 1 until the saved one is read; the
-        // settings below follow the active profile, so they are read after that too.
-        profileManager.activeProfileReady.first { it }
+        // Both snapshots and the settings of one profile: a switch between the reads would mix two profiles' rows.
         val profileId = profileManager.activeProfileId.value
         val resolvedSettings = settings ?: runCatching {
             val daysCap = traktSettingsDataStore.continueWatchingDaysCap.first()

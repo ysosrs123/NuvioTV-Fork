@@ -2,6 +2,8 @@ package com.nuvio.tv.data.repository
 
 import android.util.Log
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.nuvio.tv.data.simkl.SimklApiConfiguration
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -40,7 +42,20 @@ class SimklIdResolver @Inject constructor(
         val imdb: String? = null,
         val tvdbSeason: Int? = null,
         val tmdb: String? = null,
-        val tvdb: String? = null
+        val tvdb: String? = null,
+        /** "tv", "movie", "ova", ... for an anime; null when Simkl doesn't say. */
+        val animeType: String? = null,
+        /** The other anime entries under the same show id (later seasons, second halves), oldest first. */
+        val sameShow: List<SameShowEntry> = emptyList(),
+        /** The TVDB seasons this entry has episodes in; empty when Simkl doesn't say. */
+        val tvdbSeasons: Set<Int> = emptySet()
+    )
+
+    data class SameShowEntry(
+        val simklId: Long,
+        val anilist: String?,
+        val mal: String? = null,
+        val kitsu: String? = null
     )
 
     data class EpisodeMapping(
@@ -51,7 +66,6 @@ class SimklIdResolver @Inject constructor(
 
     private val idsCache = ConcurrentHashMap<String, ResolvedIds?>()
     private val episodeCache = ConcurrentHashMap<Long, List<EpisodeMapping>>()
-    private val animeSeasonCache = ConcurrentHashMap<String, List<AnimeSeasonEntry>>()
 
     suspend fun resolveIds(source: String, id: String, contentTypeHint: String? = null): ResolvedIds? {
         val cacheKey = if (contentTypeHint != null) "$source:$id:$contentTypeHint" else "$source:$id"
@@ -74,7 +88,10 @@ class SimklIdResolver @Inject constructor(
                 imdb = ids?.optString("imdb")?.takeIf { it.isNotBlank() },
                 tvdbSeason = details.optInt("season", -1).takeIf { it > 0 },
                 tmdb = ids?.optString("tmdb")?.takeIf { it.isNotBlank() },
-                tvdb = ids?.optString("tvdb")?.takeIf { it.isNotBlank() }
+                tvdb = ids?.optString("tvdb")?.takeIf { it.isNotBlank() },
+                animeType = details.optString("anime_type").takeIf { it.isNotBlank() },
+                sameShow = sameShowEntries(details),
+                tvdbSeasons = mappedTvdbSeasons(details, redirect.simklId)
             ).also { idsCache[cacheKey] = it }
         } catch (e: CancellationException) {
             throw e
@@ -118,86 +135,36 @@ class SimklIdResolver @Inject constructor(
     }
 
     /**
-     * Given an IMDB ID and a TVDB-style season+episode, resolve the anime-specific IDs
-     * (MAL, AniList, Kitsu) for the correct season entry.
+     * The ids (MAL, AniList, Kitsu) of the anime entry that holds a TVDB-style season and episode. Null when a later
+     * season can't be placed: the first season's ids would give another episode's times.
      */
     suspend fun resolveIdsForImdbEpisode(
         imdbId: String,
         season: Int,
         episode: Int
-    ): ResolvedIds? {
-        val base = resolveIds("imdb", imdbId) ?: return null
-        if (base.type != "anime") return base
+    ): ResolvedIds? = withContext(Dispatchers.Default) {
+        val base = resolveIds("imdb", imdbId) ?: return@withContext null
+        if (base.type != "anime" || base.animeType == "movie" || season < 1) return@withContext base
 
-        // If the parent entry already owns this season, no sibling lookup needed.
-        val baseSeason = base.tvdbSeason
-        if (baseSeason != null && baseSeason == season) return base
-
-        // Fetch the parent with full_anime_seasons to discover per-season entries.
-        val seasonSimklId = resolveSeasonSimklId(base.simklId, base.type, season)
-        if (seasonSimklId != null && seasonSimklId != base.simklId) {
-            val siblingIds = resolveIdsBySimklId(seasonSimklId, base.type)
-            if (siblingIds != null) return siblingIds
-        }
-
-        return base
-    }
-
-    private suspend fun resolveSeasonSimklId(parentSimklId: Long, type: String, tvdbSeason: Int): Long? {
-        val cacheKey = "anime_seasons:$parentSimklId"
-        animeSeasonCache[cacheKey]?.let { seasons ->
-            return seasons.firstOrNull { it.tvdbSeason == tvdbSeason }?.simklId
-        }
-
-        return try {
-            val body = httpGet(
-                "$baseUrl/$type/$parentSimklId?extended=full_anime_seasons&${commonParams()}"
-            ) ?: return null
-            val details = JSONObject(body)
-            val seasonsArray = details.optJSONArray("mapped_tvdb_seasons") ?: return null
-
-            val seasons = mutableListOf<AnimeSeasonEntry>()
-            for (i in 0 until seasonsArray.length()) {
-                val entry = seasonsArray.getJSONObject(i)
-                val simklId = entry.optLong("simkl_id", -1L).takeIf { it > 0 } ?: continue
-                val mappedTvdbSeason = entry.optInt("tvdb_season", -1).takeIf { it > 0 } ?: continue
-                seasons.add(AnimeSeasonEntry(simklId, mappedTvdbSeason))
+        val search = findEpisodeEntry(base, season, episode)
+        val entry = search.entry
+        when {
+            entry == null -> {
+                val onlyEntry = !search.anyMapped && base.sameShow.isEmpty() &&
+                    (season == base.tvdbSeason || season in base.tvdbSeasons)
+                base.takeIf { season == 1 || onlyEntry }
             }
-            animeSeasonCache[cacheKey] = seasons
-            seasons.firstOrNull { it.tvdbSeason == tvdbSeason }?.simklId
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.d(TAG, "resolveSeasonSimklId anime:$parentSimklId season:$tvdbSeason failed: ${e.message}")
-            null
-        }
-    }
-
-    private suspend fun resolveIdsBySimklId(simklId: Long, type: String): ResolvedIds? {
-        val cacheKey = "simkl:$simklId"
-        idsCache[cacheKey]?.let { return it }
-
-        return try {
-            val detailsBody = httpGet("$baseUrl/$type/$simklId?extended=full&${commonParams()}") ?: return null
-            val details = JSONObject(detailsBody)
-            val ids = details.optJSONObject("ids")
-
-            ResolvedIds(
-                simklId = simklId,
-                type = type,
-                mal = ids?.optString("mal")?.takeIf { it.isNotBlank() },
-                anilist = ids?.optString("anilist")?.takeIf { it.isNotBlank() },
-                kitsu = ids?.optString("kitsu")?.takeIf { it.isNotBlank() },
-                imdb = ids?.optString("imdb")?.takeIf { it.isNotBlank() },
-                tvdbSeason = details.optInt("season", -1).takeIf { it > 0 },
-                tmdb = ids?.optString("tmdb")?.takeIf { it.isNotBlank() },
-                tvdb = ids?.optString("tvdb")?.takeIf { it.isNotBlank() }
-            ).also { idsCache[cacheKey] = it }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.d(TAG, "resolveIdsBySimklId $type:$simklId failed: ${e.message}")
-            null
+            entry.simklId == base.simklId -> base
+            else -> base.copy(
+                simklId = entry.simklId,
+                mal = entry.mal,
+                anilist = entry.anilist,
+                kitsu = entry.kitsu,
+                tvdbSeason = season,
+                animeType = null,
+                sameShow = emptyList(),
+                tvdbSeasons = emptySet()
+            )
         }
     }
 
@@ -240,4 +207,58 @@ class SimklIdResolver @Inject constructor(
     }
 }
 
-private data class AnimeSeasonEntry(val simklId: Long, val tvdbSeason: Int)
+/** [entry] is null when no entry covers the episode; [anyMapped] tells whether any had episode numbers at all. */
+internal class EpisodeSearch(val entry: SimklIdResolver.SameShowEntry?, val anyMapped: Boolean)
+
+/**
+ * Finds which entry of [base]'s show holds a TVDB episode, by the entries' own episode numbers. [onMapped] gets every
+ * entry looked at on the way.
+ */
+internal suspend fun SimklIdResolver.findEpisodeEntry(
+    base: SimklIdResolver.ResolvedIds,
+    season: Int,
+    episode: Int,
+    onMapped: (SimklIdResolver.SameShowEntry, List<SimklIdResolver.EpisodeMapping>) -> Unit = { _, _ -> }
+): EpisodeSearch {
+    var anyMapped = false
+    for (entry in likeliestFirst(base, season)) {
+        val mapping = getEpisodeMapping(entry.simklId)
+        if (mapping.isEmpty()) continue
+        anyMapped = true
+        onMapped(entry, mapping)
+        if (mapping.any { it.tvdbSeason == season && it.tvdbEpisode == episode }) return EpisodeSearch(entry, true)
+    }
+    return EpisodeSearch(null, anyMapped)
+}
+
+/** Each entry costs a request, so start where the season should be: the entries are in order of year. */
+private fun likeliestFirst(base: SimklIdResolver.ResolvedIds, season: Int): List<SimklIdResolver.SameShowEntry> {
+    val own = SimklIdResolver.SameShowEntry(base.simklId, base.anilist, base.mal, base.kitsu)
+    val start = (season - 2).coerceIn(0, base.sameShow.size)
+    val others = base.sameShow.drop(start) + base.sameShow.take(start).asReversed()
+    return if (base.tvdbSeasons.isEmpty() || season in base.tvdbSeasons) listOf(own) + others else others + own
+}
+
+/** Simkl sends plain season numbers; it used to send one object per season with the entry it belongs to. */
+internal fun mappedTvdbSeasons(details: JSONObject, simklId: Long): Set<Int> {
+    val seasons = details.optJSONArray("mapped_tvdb_seasons") ?: return emptySet()
+    return (0 until seasons.length()).map { index ->
+        val entry = seasons.optJSONObject(index) ?: return@map seasons.optInt(index)
+        if (entry.optLong("simkl_id") == simklId) entry.optInt("tvdb_season") else 0
+    }.filter { it > 0 }.toSet()
+}
+
+internal fun sameShowEntries(details: JSONObject): List<SimklIdResolver.SameShowEntry> {
+    val own = details.optJSONObject("ids") ?: return emptyList()
+    val relations = details.optJSONArray("relations") ?: return emptyList()
+    return (0 until relations.length()).mapNotNull { index ->
+        val relation = relations.optJSONObject(index) ?: return@mapNotNull null
+        val ids = relation.optJSONObject("ids") ?: return@mapNotNull null
+        val sameShow = listOf("tvdb", "imdb").any { key -> own.optString(key).isNotBlank() && own.optString(key) == ids.optString(key) }
+        val simklId = ids.optLong("simkl", -1L).takeIf { it > 0 } ?: return@mapNotNull null
+        fun id(key: String) = ids.optString(key).takeIf { it.isNotBlank() && it != "null" }
+        val anilist = id("anilist") ?: return@mapNotNull null
+        if (!sameShow) return@mapNotNull null
+        relation.optInt("year", Int.MAX_VALUE) to SimklIdResolver.SameShowEntry(simklId, anilist, id("mal"), id("kitsu"))
+    }.sortedBy { it.first }.map { it.second }.distinct()
+}

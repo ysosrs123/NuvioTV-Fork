@@ -28,6 +28,7 @@ import androidx.tv.material3.Text
 import com.nuvio.tv.R
 import com.nuvio.tv.core.calendar.CALENDAR_WINDOW_OPTIONS
 import com.nuvio.tv.core.calendar.CalendarSettings
+import com.nuvio.tv.core.calendar.ComingUpFilter
 import com.nuvio.tv.core.tracking.TrackingProviderId
 import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.components.PanelActionRow
@@ -91,6 +92,7 @@ class CalendarSettingsViewModel @Inject constructor(
     fun setFollowOtherServices(follow: Boolean) = viewModelScope.launch { data.setFollowOtherServices(follow) }
     suspend fun librarySource(): TrackingProviderId? = data.librarySource()
     fun setComingUpRow(enabled: Boolean) = viewModelScope.launch { data.setComingUpRow(enabled) }
+    fun setComingUpFilter(filter: ComingUpFilter) = viewModelScope.launch { data.setComingUpFilter(filter) }
     fun unhide(titleKey: String) = viewModelScope.launch { data.setHidden(titleKey, hidden = false, name = null) }
     fun unhideFromComingUp(titleKey: String) = viewModelScope.launch { data.setHiddenFromComingUp(titleKey, hidden = false) }
     fun unhideAllFromComingUp() = viewModelScope.launch { data.unhideAllFromComingUp() }
@@ -119,6 +121,25 @@ internal fun CalendarComingUpRowSetting(viewModel: CalendarSettingsViewModel = h
         onToggle = { viewModel.setComingUpRow(!current.comingUpRow) }
     )
     if (!current.comingUpRow) return
+    val filter = current.comingUpFilter
+    SettingsToggleRow(
+        title = stringResource(R.string.coming_up_filter_on_hold),
+        subtitle = stringResource(R.string.coming_up_filter_on_hold_sub),
+        checked = filter.onHoldShows,
+        onToggle = { viewModel.setComingUpFilter(filter.copy(onHoldShows = !filter.onHoldShows)) }
+    )
+    SettingsToggleRow(
+        title = stringResource(R.string.coming_up_filter_not_started),
+        subtitle = stringResource(R.string.coming_up_filter_not_started_sub),
+        checked = filter.notStartedShows,
+        onToggle = { viewModel.setComingUpFilter(filter.copy(notStartedShows = !filter.notStartedShows)) }
+    )
+    SettingsToggleRow(
+        title = stringResource(R.string.coming_up_filter_films),
+        subtitle = stringResource(R.string.coming_up_filter_films_sub),
+        checked = filter.films,
+        onToggle = { viewModel.setComingUpFilter(filter.copy(films = !filter.films)) }
+    )
     var open by remember { mutableStateOf(false) }
     val hiddenCount = current.comingUpHiddenKeys.size
     SettingsActionRow(

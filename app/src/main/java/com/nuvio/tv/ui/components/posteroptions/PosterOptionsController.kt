@@ -93,7 +93,8 @@ class PosterOptionsController @Inject constructor(
             .launchIn(scope)
 
         // A dismissed dialog may reopen on this series before the repository write finishes.
-        targetFlow.flatMapLatest { item ->
+        targetFlow.flatMapLatest { shown ->
+            val item = shown?.first
             if (item != null && isSeriesLikeType(item.apiType)) {
                 watchedSeriesStateHolder.pendingSeriesToggle(item.id).map { pending -> item to pending }
             } else {
@@ -500,7 +501,7 @@ class PosterOptionsController @Inject constructor(
         scope.launch {
             try {
                 if (!watchedSeriesStateHolder.isCurrent(toggle)) return@launch
-                val canonical = canonicalize(item)
+                val canonical = titleIdentity.resolve(item, state.addonBaseUrl.takeIf { it.isNotBlank() })
                 if (!watchedSeriesStateHolder.includeCanonicalId(toggle, canonical.id)) return@launch
                 val episodes = fetchSeriesEpisodes(canonical).filter {
                     it.season != null && it.episode != null && it.season != 0

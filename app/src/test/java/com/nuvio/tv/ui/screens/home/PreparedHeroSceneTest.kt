@@ -111,4 +111,19 @@ class PreparedHeroSceneTest {
         val shown = withLogo("https://img/logo.png").neutralHero()
         assertTrue(presentedHeroScene(shown, withLogo("https://img/logo.png")).logoPending)
     }
+
+    @Test fun `a title whose picture is late waits for it with the previous picture still up`() {
+        val waiting = scene("spider").copy(preparedImage = null).waitingHero()
+        assertTrue(waiting.artPending)
+        assertNull(waiting.preparedImage)
+        assertNull(waiting.heroBackdrop)
+        assertFalse(scene("spider").neutralHero().artPending)
+    }
+
+    @Test fun `the previous picture is held only while the new one is late`() {
+        assertTrue(heroArtHeld(image = null, keepPrevious = true, hasPrevious = true))
+        assertFalse(heroArtHeld(image = null, keepPrevious = false, hasPrevious = true))
+        assertFalse(heroArtHeld(image = null, keepPrevious = true, hasPrevious = false))
+        assertFalse(heroArtHeld(image = "art", keepPrevious = true, hasPrevious = true))
+    }
 }

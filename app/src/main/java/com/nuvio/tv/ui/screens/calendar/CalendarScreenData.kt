@@ -1,6 +1,7 @@
 package com.nuvio.tv.ui.screens.calendar
 
 import com.nuvio.tv.core.calendar.CalendarClock
+import com.nuvio.tv.core.calendar.ComingUpFilter
 import com.nuvio.tv.core.calendar.CalendarEpisodeResolver
 import com.nuvio.tv.core.calendar.CalendarReminder
 import com.nuvio.tv.core.calendar.CalendarWatchTarget
@@ -70,6 +71,7 @@ interface CalendarScreenData {
     /** The service the library comes from now, or null for the Nuvio library. */
     suspend fun librarySource(): TrackingProviderId? = null
     suspend fun setComingUpRow(enabled: Boolean)
+    suspend fun setComingUpFilter(filter: ComingUpFilter) {}
     suspend fun setHiddenFromComingUp(titleKey: String, hidden: Boolean)
     suspend fun unhideAllFromComingUp()
     suspend fun setViewMode(mode: CalendarViewMode) {}
@@ -130,6 +132,9 @@ class DefaultCalendarScreenData @Inject constructor(
     }
     override suspend fun setComingUpRow(enabled: Boolean) {
         settingsStore.setComingUpRow(enabled)
+    }
+    override suspend fun setComingUpFilter(filter: ComingUpFilter) {
+        settingsStore.setComingUpFilter(filter)
     }
     override suspend fun setHiddenFromComingUp(titleKey: String, hidden: Boolean) {
         settingsStore.setHiddenFromComingUp(titleKey, hidden)

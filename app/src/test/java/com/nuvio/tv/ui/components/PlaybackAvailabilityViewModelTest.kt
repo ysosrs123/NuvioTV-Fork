@@ -12,6 +12,7 @@ import com.nuvio.tv.core.usenet.UsenetIndexer
 import com.nuvio.tv.core.usenet.UsenetProvider
 import com.nuvio.tv.core.usenet.UsenetSourceConfiguration
 import com.nuvio.tv.core.usenet.UsenetSourceSettings
+import com.nuvio.tv.domain.model.PluginRepository
 import com.nuvio.tv.domain.model.ScraperInfo
 import com.nuvio.tv.domain.repository.AddonRepository
 import com.nuvio.tv.domain.repository.MetaRepository
@@ -44,12 +45,14 @@ class PlaybackAvailabilityViewModelTest {
         try {
             val addons = MutableStateFlow<List<Addon>>(emptyList())
             val scrapers = MutableStateFlow<List<ScraperInfo>>(emptyList())
+            val repositories = MutableStateFlow(listOf(PluginRepository(id = "repo", name = "Repo", url = "https://example.com/repo")))
             val pluginsEnabled = MutableStateFlow(true)
             val addonRepository = mockk<AddonRepository>()
             val pluginDataStore = mockk<PluginDataStore>()
             val metaRepository = mockk<MetaRepository>()
             every { addonRepository.getInstalledAddons() } returns addons
             every { pluginDataStore.scrapers } returns scrapers
+            every { pluginDataStore.repositories } returns repositories
             every { pluginDataStore.pluginsEnabled } returns pluginsEnabled
             every { metaRepository.getCachedMeta(any(), any()) } returns null
             val usenetSettings = mockk<UsenetSourceSettings>()
@@ -95,6 +98,11 @@ class PlaybackAvailabilityViewModelTest {
             ))
             runCurrent()
             assertTrue(viewModel.availability.value.canStream("movie", "tt123") == AppFeaturePolicy.pluginsEnabled)
+            val installed = repositories.value
+            repositories.value = emptyList()
+            runCurrent()
+            assertFalse(viewModel.availability.value.canStream("movie", "tt123"))
+            repositories.value = installed
             pluginsEnabled.value = false
             runCurrent()
             assertFalse(viewModel.availability.value.canStream("movie", "tt123"))
@@ -123,6 +131,7 @@ class PlaybackAvailabilityViewModelTest {
             val metaRepository = mockk<MetaRepository>()
             every { addonRepository.getInstalledAddons() } returns MutableStateFlow(emptyList())
             every { pluginDataStore.scrapers } returns MutableStateFlow(emptyList())
+            every { pluginDataStore.repositories } returns MutableStateFlow(emptyList())
             every { pluginDataStore.pluginsEnabled } returns MutableStateFlow(true)
             every { metaRepository.getCachedMeta(any(), any()) } returns null
             val ready = UsenetSourceConfiguration(enabled = true,

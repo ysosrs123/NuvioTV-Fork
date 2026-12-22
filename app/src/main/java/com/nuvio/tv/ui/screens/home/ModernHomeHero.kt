@@ -83,6 +83,12 @@ import com.nuvio.tv.R
 import kotlinx.coroutines.delay
 import com.nuvio.tv.ui.components.ImdbRatingSourceLabel
 import com.nuvio.tv.ui.components.TrailerPlayer
+import com.nuvio.tv.ui.components.LocalNoirPosters
+import com.nuvio.tv.ui.components.noirHeroFilter
+import com.nuvio.tv.core.player.TrailerVideoPlane
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.layout.onPlaced
 import com.nuvio.tv.ui.components.AutoScrollingText
 
 private data class ModernHeroSecondaryMeta(
@@ -108,11 +114,17 @@ internal fun ModernHeroScene(
     // This source attaches only while the glass sidebar is visible. Home stops trailers
     // on sidebar entry; other glass controls retain their existing capture/quality policy.
     val sidebarSource = com.nuvio.tv.ui.v2.components.LocalSidebarBackdropSource.current
+    val videoPlane = remember { mutableStateOf(TrailerVideoPlane.TEXTURE) }
     Box(modifier.then(if (sidebarSource != null) Modifier.hazeSource(sidebarSource) else Modifier)
-        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+        .graphicsLayer {
+            // An offscreen layer would cover the trailer's video plane instead of letting it show through.
+            compositingStrategy = if (videoPlane.value == TrailerVideoPlane.SURFACE) CompositingStrategy.Auto
+            else CompositingStrategy.Offscreen
+        }) {
         ModernHeroMediaLayer(
             artwork = state().artwork,
             preparedImage = state().preparedImage,
+            keepPreviousArt = state().artPending,
             featheredTrailer = state().featheredTrailer,
             fullScreenBackdrop = state().fullScreenBackdrop,
             trailerBottomLimit = trailerBottomLimit,
@@ -126,7 +138,8 @@ internal fun ModernHeroScene(
             onFirstFrameRendered = onFirstFrameRendered,
             modifier = Modifier.fillMaxSize(),
             requestWidthPx = requestWidthPx,
-            requestHeightPx = requestHeightPx
+            requestHeightPx = requestHeightPx,
+            onVideoPlaneChosen = { videoPlane.value = it }
         )
         val isTrailerPlayingFullScreen = {
             val s = state()
@@ -145,6 +158,7 @@ internal fun ModernHeroScene(
 internal fun ModernHeroMediaLayer(
     artwork: HeroArtworkSelection,
     preparedImage: coil3.Image?,
+    keepPreviousArt: Boolean = false,
     featheredTrailer: Boolean = false,
     fullScreenBackdrop: Boolean = false,
     trailerBottomLimit: androidx.compose.ui.unit.Dp,
@@ -158,7 +172,8 @@ internal fun ModernHeroMediaLayer(
     onFirstFrameRendered: () -> Unit,
     modifier: Modifier,
     requestWidthPx: Int,
-    requestHeightPx: Int
+    requestHeightPx: Int,
+    onVideoPlaneChosen: (TrailerVideoPlane) -> Unit = {}
 ) {
     val latestShouldPlay = rememberUpdatedState(shouldPlayHeroTrailer)
     val latestTrailerRendered = rememberUpdatedState(heroTrailerFirstFrameRendered)
@@ -169,6 +184,14 @@ internal fun ModernHeroMediaLayer(
         animationSpec = tween(durationMillis = 480),
         label = "heroBackdropTrailerCrossfadeProgress"
     )
+    // A video plane cannot be filtered, so Noir's trailer stays in the interface, where it is made black and white.
+    val noir = LocalNoirPosters.current
+    val videoPlane = remember(shouldPlay, noir) { if (noir) TrailerVideoPlane.TEXTURE else TrailerVideoPlane.current() }
+    val onVideoPlane = videoPlane == TrailerVideoPlane.SURFACE
+    androidx.compose.runtime.SideEffect { onVideoPlaneChosen(videoPlane) }
+    // On a video plane the artwork lies over the trailer and lifts off it, so its window and picture shape are kept here.
+    val planeWindow = remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
+    val planeVideoAspect = remember { androidx.compose.runtime.mutableFloatStateOf(16f / 9f) }
     val localContext = LocalContext.current
     val artworkAccent = com.nuvio.tv.ui.v2.appearance.LocalArtworkAccent.current
 
@@ -192,7 +215,7 @@ internal fun ModernHeroMediaLayer(
         publishedMenuUrl[0] = if (fullScreenBackdrop) displayedUrl else null
     }
     val cinematic = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current?.visualStyle?.blursPage == true
-    val liveTrailerGlass = cinematic && com.nuvio.tv.ui.v2.quality.LocalGlassTokens.current.liveBlur &&
+    val liveTrailerGlass = !onVideoPlane && cinematic && com.nuvio.tv.ui.v2.quality.LocalGlassTokens.current.liveBlur &&
         com.nuvio.tv.ui.v2.quality.LocalVisualQuality.current.tier == com.nuvio.tv.ui.v2.quality.VisualQualityTier.MAXIMUM
     val glassFrame = remember { androidx.compose.runtime.mutableLongStateOf(0L) }
     LaunchedEffect(liveTrailerGlass, shouldPlay) {
@@ -217,8 +240,9 @@ internal fun ModernHeroMediaLayer(
         drawContent()
     } else modifier) {
       BoxWithConstraints(Modifier.fillMaxSize()) {
-        HeroBackdropImages(
+        if (!onVideoPlane) HeroBackdropImages(
             image = preparedImage,
+            keepPrevious = keepPreviousArt,
             modifier = Modifier.fillMaxSize().graphicsLayer {
                 alpha = if (featheredTrailer) 1f else 1f - transitionProgressState.value
             }.then(if (liveTrailerGlass) Modifier else Modifier.v2GlassSource())
@@ -236,27 +260,17 @@ internal fun ModernHeroMediaLayer(
                 maxWidth.value, maxHeight.value, fullScreenBackdrop, trailerBottomLimit.value
             ).dp
             var videoAspect by remember(playbackKeyVal, trailerUrlVal) { mutableStateOf(16f / 9f) }
-            val trailerModifier = if (featheredTrailer) Modifier.align(Alignment.TopEnd)
+            val trailerWindow = Modifier.align(Alignment.TopEnd)
                 .padding(top = 12.dp, end = 12.dp)
                 .width(windowWidth).aspectRatio(16f / 9f)
+            val trailerModifier = if (featheredTrailer && onVideoPlane) trailerWindow.onPlaced { coordinates ->
+                    planeWindow.value = coordinates.parentLayoutCoordinates?.localBoundingBoxOf(coordinates, false)
+                } else if (featheredTrailer) trailerWindow
                 .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
                 .drawWithCache {
                     // FIT can letterbox inside this viewport. Mask the displayed image,
                     // not the outer PlayerView, so native widescreen edges never bypass it.
-                    val image = com.nuvio.tv.ui.components.fittedTrailerImage(size.width, size.height, videoAspect)
-                    val x = minOf(48.dp.toPx() / image.width, .09f)
-                    val inset = com.nuvio.tv.ui.components.trailerVerticalFeatherInset(videoAspect)
-                    val y = minOf(56.dp.toPx() / image.height, .14f)
-                    val sides = Brush.horizontalGradient(0f to Color.Transparent,
-                        x * .3f to Color.White.copy(alpha = .16f), x to Color.White,
-                        1f - x to Color.White, 1f - x * .3f to Color.White.copy(alpha = .16f), 1f to Color.Transparent,
-                        startX = image.left, endX = image.left + image.width)
-                    val ends = Brush.verticalGradient(0f to Color.Transparent,
-                        inset to Color.Transparent,
-                        inset + y * .3f to Color.White.copy(alpha = .16f), inset + y to Color.White,
-                        1f - inset - y to Color.White, 1f - inset - y * .3f to Color.White.copy(alpha = .16f),
-                        1f - inset to Color.Transparent, 1f to Color.Transparent,
-                        startY = image.top, endY = image.top + image.height)
+                    val (sides, ends) = trailerFeatherBrushes(0f, 0f, size.width, size.height, videoAspect)
                     onDrawWithContent {
                         drawContent()
                         drawRect(sides, blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
@@ -266,7 +280,7 @@ internal fun ModernHeroMediaLayer(
             key(playbackKeyVal ?: trailerUrlVal) {
               // TrailerPlayer wraps AndroidView in AnimatedVisibility; position
               // this outer Box so that wrapper cannot discard BoxScope alignment.
-              Box(trailerModifier.graphicsLayer { alpha = transitionProgressState.value }) {
+              Box(trailerModifier.graphicsLayer { alpha = if (onVideoPlane) 1f else transitionProgressState.value }) {
                 TrailerPlayer(
                     trailerUrl = trailerUrlVal,
                     trailerAudioUrl = audioUrlVal,
@@ -276,15 +290,70 @@ internal fun ModernHeroMediaLayer(
                     muted = mutedVal,
                     cropToFill = !featheredTrailer,
                     transparentVideoBackground = featheredTrailer,
-                    onVideoAspectRatioChanged = { videoAspect = it },
+                    onVideoAspectRatioChanged = {
+                        videoAspect = it
+                        planeVideoAspect.floatValue = it
+                    },
                     overscanZoom = MODERN_TRAILER_OVERSCAN_ZOOM,
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize(),
+                    videoPlane = videoPlane
                 )
               }
             }
         }
+        if (onVideoPlane) HeroBackdropImages(
+            image = preparedImage,
+            keepPrevious = keepPreviousArt,
+            modifier = Modifier.fillMaxSize().graphicsLayer {
+                if (featheredTrailer) compositingStrategy = CompositingStrategy.Offscreen
+                else alpha = 1f - transitionProgressState.value
+            }.drawWithContent {
+                drawContent()
+                val window = planeWindow.value
+                val progress = transitionProgressState.value
+                // The corner window: the artwork clears from the middle of the picture and stays over its soft edges.
+                if (featheredTrailer && shouldPlay && window != null && progress > 0f) {
+                    val (sides, ends) = trailerFeatherBrushes(
+                        window.left, window.top, window.width, window.height, planeVideoAspect.floatValue
+                    )
+                    drawIntoCanvas { canvas ->
+                        canvas.saveLayer(window, Paint().apply {
+                            blendMode = androidx.compose.ui.graphics.BlendMode.DstOut
+                            alpha = progress
+                        })
+                        drawRect(sides, topLeft = window.topLeft, size = window.size)
+                        drawRect(ends, topLeft = window.topLeft, size = window.size,
+                            blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
+                        canvas.restore()
+                    }
+                }
+            }.v2GlassSource()
+        )
       }
     }
+}
+
+/** The corner window's soft edges, as two masks over the fitted picture inside a window at the given place. */
+private fun androidx.compose.ui.unit.Density.trailerFeatherBrushes(
+    originX: Float,
+    originY: Float,
+    width: Float,
+    height: Float,
+    videoAspect: Float
+): Pair<Brush, Brush> {
+    val image = com.nuvio.tv.ui.components.fittedTrailerImage(width, height, videoAspect)
+    val x = minOf(48.dp.toPx() / image.width, .09f)
+    val inset = com.nuvio.tv.ui.components.trailerVerticalFeatherInset(videoAspect)
+    val y = minOf(56.dp.toPx() / image.height, .14f)
+    fun colors(stops: List<Pair<Float, Float>>) =
+        stops.map { (position, alpha) -> position to Color.White.copy(alpha = alpha) }.toTypedArray()
+    val left = originX + image.left
+    val top = originY + image.top
+    return Brush.horizontalGradient(
+        *colors(com.nuvio.tv.ui.components.trailerFeatherSideStops(x)), startX = left, endX = left + image.width
+    ) to Brush.verticalGradient(
+        *colors(com.nuvio.tv.ui.components.trailerFeatherEndStops(inset, y)), startY = top, endY = top + image.height
+    )
 }
 
 private val FULL_SCREEN_HERO_SCRIM = listOf(0.0f to 1f, 0.22f to 0.90f, 0.46f to 0.80f, 0.76f to 0.42f, 1.0f to 0f)
@@ -532,7 +601,8 @@ private fun HeroTitleContent(
                 Image(
                     painter = preparedLogo.asPainter(context), contentDescription = preview.title,
                     modifier = Modifier.widthIn(max = 220.dp).fillMaxSize().graphicsLayer { alpha = metaAlpha },
-                    contentScale = ContentScale.Fit, alignment = Alignment.CenterStart
+                    contentScale = ContentScale.Fit, alignment = Alignment.CenterStart,
+                    colorFilter = noirHeroFilter()
                 )
             } else if (!logoPending || asText) {
                 Text(text = preview.title, style = com.nuvio.tv.ui.components.titleStyle(scaledTitleStyle),
@@ -928,13 +998,19 @@ private fun HeroMetaDivider(
 
 /** Explicit two-layer handoff: rapid input cannot accumulate Crossfade target layers. */
 @Composable
-private fun HeroBackdropImages(image: coil3.Image?, modifier: Modifier) {
+private fun HeroBackdropImages(image: coil3.Image?, keepPrevious: Boolean, modifier: Modifier) {
     val context = LocalContext.current
     var current by remember { mutableStateOf(image) }
     var outgoing by remember { mutableStateOf<coil3.Image?>(null) }
     val alpha = remember { androidx.compose.animation.core.Animatable(1f) }
     val grade = com.nuvio.tv.ui.v2.atmosphere.rememberAtmosphereGrade()
-    LaunchedEffect(image) {
+    val holdingPrevious = image == null && keepPrevious
+    LaunchedEffect(image, holdingPrevious) {
+        if (heroArtHeld(image, keepPrevious, current != null)) {
+            alpha.snapTo(1f)
+            outgoing = null
+            return@LaunchedEffect
+        }
         if (image !== current) {
             outgoing = current
             current = image
@@ -943,14 +1019,16 @@ private fun HeroBackdropImages(image: coil3.Image?, modifier: Modifier) {
             outgoing = null
         }
     }
+    val currentPainter = remember(current) { current?.asPainter(context) }
+    val outgoingPainter = remember(outgoing) { outgoing?.asPainter(context) }
     Box(modifier) {
-        outgoing?.let {
-            Image(it.asPainter(context), null, Modifier.fillMaxSize().graphicsLayer {
+        outgoingPainter?.let {
+            Image(it, null, Modifier.fillMaxSize().graphicsLayer {
                 this.alpha = if (current == null) 1f - alpha.value else 1f
             }, contentScale = ContentScale.Crop, alignment = Alignment.TopEnd, colorFilter = grade)
         }
-        current?.let {
-            Image(it.asPainter(context), null, Modifier.fillMaxSize().graphicsLayer { this.alpha = alpha.value },
+        currentPainter?.let {
+            Image(it, null, Modifier.fillMaxSize().graphicsLayer { this.alpha = alpha.value },
                 contentScale = ContentScale.Crop, alignment = Alignment.TopEnd, colorFilter = grade)
         }
     }

@@ -125,11 +125,11 @@ fun DiscoverScreen(
                     viewModel.onEvent(SearchEvent.SelectDiscoverGenre(it))
                 },
                 onSelectLetter = {
-                    discoverFocusedItemIndex = 0
+                    discoverFocusedItemIndexState.intValue = 0
                     viewModel.onEvent(SearchEvent.SelectDiscoverLetter(it))
                 },
                 onSetUnwatched = {
-                    discoverFocusedItemIndex = 0
+                    discoverFocusedItemIndexState.intValue = 0
                     viewModel.onEvent(SearchEvent.SetDiscoverUnwatched(it))
                 },
                 onLoadMore = { viewModel.onEvent(SearchEvent.LoadNextDiscoverResults) },

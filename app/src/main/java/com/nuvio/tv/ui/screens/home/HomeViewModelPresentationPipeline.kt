@@ -16,7 +16,7 @@ import com.nuvio.tv.data.trailer.TrailerPlaybackFailures
 import com.nuvio.tv.data.trailer.isTrailerPreviewLinkExpired
 import com.nuvio.tv.data.trailer.isTrailerPreviewMissFresh
 import com.nuvio.tv.data.trailer.lookupTrailerPreview
-import com.nuvio.tv.data.trailer.shouldRetryTrailerPreviewAfterFailure
+import com.nuvio.tv.data.trailer.retryTrailerPreviewAfterFailure
 import com.nuvio.tv.data.trailer.trailerPreviewLookupSettleMs
 import com.nuvio.tv.data.trailer.trailerPreviewMissTimestamp
 import com.nuvio.tv.data.trailer.trailerPreviewYtIds
@@ -504,11 +504,10 @@ internal fun HomeViewModel.observeTrailerPlaybackFailuresPipeline() {
             trailerPreviewUrlsState.remove(itemId)
             trailerPreviewAudioUrlsState.remove(itemId)
             val now = System.currentTimeMillis()
-            if (!shouldRetryTrailerPreviewAfterFailure(trailerPreviewErrorRetryAt[itemId], now)) {
+            if (!retryTrailerPreviewAfterFailure(trailerPreviewErrorRetryAt, itemId, failedUrl, now)) {
                 trailerPreviewNegativeCache[itemId] = now
                 return@collect
             }
-            trailerPreviewErrorRetryAt[itemId] = now
             if (activeTrailerPreviewItemId == itemId) {
                 findCatalogItemById(itemId)?.let { requestTrailerPreviewPipeline(it) }
             }

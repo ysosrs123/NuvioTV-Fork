@@ -57,6 +57,17 @@ class PageHeroArtworkTest {
         assertNull(HeroBackdropState.consumeForTitle("a", "movie"))
     }
 
+    @Test fun `reset forgets page picture and title handoff`() {
+        HeroBackdropState.updateForTitle("a", "movie", "a.jpg", "a-logo.png")
+        val before = HeroBackdropState.pageArtwork
+        HeroBackdropState.reset()
+        assertNull(HeroBackdropState.pageArtwork.url)
+        assertNull(HeroBackdropState.pageArtwork.ownerKey)
+        assertTrue(HeroBackdropState.pageArtwork.generation > before.generation)
+        assertNull(HeroBackdropState.lastDisplayedUrl)
+        assertNull(HeroBackdropState.consumeArtworkForTitle("a", "movie"))
+    }
+
     @Test fun `same title and URL retain the request generation`() {
         val before = HeroBackdropState.selectPageArtwork("movie:a", "a.jpg")
         assertEquals(before, HeroBackdropState.selectPageArtwork("movie:a", "a.jpg"))

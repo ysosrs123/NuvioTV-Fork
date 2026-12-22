@@ -139,8 +139,8 @@ internal fun HomeViewModel.observeCwEpisodeListsPipeline() {
                     }
                 }
                 items.missingEpisodeLists(cwEpisodeLists.value).forEach { item ->
-                    val summary = withContext(Dispatchers.IO) { resolveCwMeta(item.lookupProgress()) } ?: return@forEach
-                    val keys = summary.episodeKeys()
+                    val keys = withContext(Dispatchers.IO) { resolveCwMeta(item.lookupProgress())?.episodeKeys() }
+                        ?: return@forEach
                     cwEpisodeLists.update { it + (item.contentId() to keys) }
                 }
             }

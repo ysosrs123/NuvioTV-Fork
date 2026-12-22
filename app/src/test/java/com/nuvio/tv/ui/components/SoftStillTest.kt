@@ -115,4 +115,76 @@ class SoftStillTest {
         assertArrayEquals(src, out)
         assertTrue(out !== src)
     }
+
+    @Test
+    fun `the stored off-screen answer is kept per device and system build`() {
+        assertEquals("1a2b:blank", SoftStill.storedValue(true, "1a2b"))
+        assertEquals("1a2b:ok", SoftStill.storedValue(false, "1a2b"))
+        try {
+            SoftStill.offScreenBlank = false
+            SoftStill.probed = false
+            SoftStill.applyStored("ffff:blank", "1a2b")
+            assertFalse(SoftStill.offScreenBlank)
+            assertFalse(SoftStill.probed)
+            SoftStill.applyStored(null, "1a2b")
+            assertFalse(SoftStill.probed)
+            SoftStill.applyStored("1a2b:ok", "1a2b")
+            assertTrue(SoftStill.probed)
+            assertFalse(SoftStill.offScreenBlank)
+            SoftStill.applyStored(SoftStill.storedValue(true, "1a2b"), "1a2b")
+            assertTrue(SoftStill.offScreenBlank)
+        } finally {
+            SoftStill.offScreenBlank = false
+            SoftStill.probed = false
+        }
+    }
+
+    @Test
+    fun `only the solid square counts as an off-screen render that works`() {
+        val fill = 0xFF336699.toInt()
+        assertFalse(SoftStill.probeBlank(IntArray(16 * 16) { fill }))
+        assertTrue(SoftStill.probeBlank(IntArray(16 * 16)))
+        assertTrue(SoftStill.probeBlank(IntArray(0)))
+        assertTrue(SoftStill.probeBlank(IntArray(16 * 16) { fill }.also { it[40] = 0 }))
+    }
+
+    @Test
+    fun `the page softens from the pop-up's first frame, never before the cover and at most the wait after it`() {
+        assertEquals(1_080L, SoftStill.rampStart(coverAt = 1_000L, panelShownAt = 1_080L))
+        assertEquals(1_000L, SoftStill.rampStart(coverAt = 1_000L, panelShownAt = 900L))
+        assertEquals(1_300L, SoftStill.rampStart(coverAt = 1_000L, panelShownAt = 0L))
+        assertEquals(1_300L, SoftStill.rampStart(coverAt = 1_000L, panelShownAt = 1_900L))
+    }
+
+    @Test
+    fun `the wait for the pop-up is shorter than its entrance, and the ramp matches the entrance`() {
+        assertTrue(SoftStill.PANEL_WAIT_MS < SoftStill.ENTRANCE_MS + 100L)
+        assertTrue(SoftStill.ENTRANCE_MS in 230..250)
+        assertFalse(SoftStill.PANEL_RAMP)
+    }
+
+    @Test
+    fun `the pop-up raises the panel signal and is still the only one that covers the page`() {
+        val root = listOf(java.io.File("src/main/java"), java.io.File("app/src/main/java")).first { it.isDirectory }
+        val dialog = java.io.File(root, "com/nuvio/tv/ui/components/NuvioDialog.kt").readText()
+        assertTrue(dialog.contains("pageStill.panelShown()"))
+        val callers = root.walkTopDown().filter { it.extension == "kt" }
+            .filter { Regex("""\.cover\(\)""").containsMatchIn(it.readText()) }.map { it.name }.toList()
+        assertEquals(listOf("NuvioDialog.kt"), callers)
+    }
+
+    @Test
+    fun `every look takes the early copy and fades it in over the panel's entrance, only where the page softens`() {
+        assertTrue(SoftStill.everyLookCopy(softens = true, rampOn = true))
+        assertFalse(SoftStill.everyLookCopy(softens = false, rampOn = true))
+        assertFalse(SoftStill.everyLookCopy(softens = true, rampOn = false))
+        assertEquals(SoftStill.ENTRANCE_MS, SoftStill.fadeMs(everyLook = true))
+        assertEquals(SoftStill.IN_MS, SoftStill.fadeMs(everyLook = false))
+        val root = listOf(java.io.File("src/main/java"), java.io.File("app/src/main/java")).first { it.isDirectory }
+        val cover = java.io.File(root, "com/nuvio/tv/ui/components/SoftCover.kt").readText()
+        assertTrue(cover.contains("SoftStill.everyLookCopy(softensNow.value, SoftStill.panelRampOn)"))
+        assertTrue(cover.contains("val entering = if (early[0] == null || everyLook) null else launch {"))
+        val backdrop = java.io.File(root, "com/nuvio/tv/ui/v2/components/PopupGlassBackdrop.kt").readText()
+        assertTrue(backdrop.contains("softens = backdrop != null && backdrop.liveTrailers == 0 && LocalResolvedAppearance.current?.playbackActive != true"))
+    }
 }

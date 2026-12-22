@@ -36,6 +36,9 @@ import android.content.Context
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -50,12 +53,17 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.nuvio.tv.R
 import java.util.Locale
 import javax.inject.Inject
 
 private val YEAR_REGEX = Regex("""\b(19|20)\d{2}\b""")
 private val TYPE_TAB_ORDER = listOf("movie", "series", "tv", "show", "anime")
+
+internal object LibraryObserverDispatcher {
+    @Volatile var current: CoroutineDispatcher = Dispatchers.Default
+}
 
 data class LibraryTypeTab(
     val key: String,
@@ -176,22 +184,29 @@ class LibraryViewModel @Inject constructor(
     private val profileManager: com.nuvio.tv.core.profile.ProfileManager,
     val posterOptions: com.nuvio.tv.ui.components.posteroptions.PosterOptionsController,
     private val libraryGenreFill: com.nuvio.tv.data.repository.LibraryGenreFill,
+    private val libraryLanguageFill: com.nuvio.tv.data.repository.LibraryLanguageFill,
     private val partyRuntime: com.nuvio.tv.core.party.PartyRuntime,
+    private val stateMemory: LibraryStateMemory,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(LibraryUiState())
+    private val _uiState = MutableStateFlow(stateMemory.seed(profileManager.activeProfileId.value) ?: LibraryUiState())
     val uiState: StateFlow<LibraryUiState> = _uiState.asStateFlow()
 
-    private val _watchedMovieIds = MutableStateFlow<Set<String>>(emptySet())
+    private val _watchedMovieIds = MutableStateFlow(_uiState.value.watchedMovieIds)
     val watchedMovieIds: StateFlow<Set<String>> = _watchedMovieIds.asStateFlow()
     val watchedSeriesIds: StateFlow<Set<String>> = watchedSeriesStateHolder.fullyWatchedSeriesIds
 
     private class ListManagementContext(val profileId: Int, val source: LibrarySourceMode)
-    private var listManagementContext: ListManagementContext? = null
+    @Volatile private var listManagementContext: ListManagementContext? = null
     private var messageClearJob: Job? = null
     private var cloudRefreshJob: Job? = null
-    private var selectedSortOverride: Pair<Int, LibrarySortOption>? = null
+    @Volatile private var selectedSortOverride: Pair<Int, LibrarySortOption>? = null
+    internal var filterDispatcher: CoroutineDispatcher = Dispatchers.Default
+
+    private fun observe(block: suspend CoroutineScope.() -> Unit) {
+        viewModelScope.launch(LibraryObserverDispatcher.current, block = block)
+    }
 
     init {
         posterOptions.bind(viewModelScope)
@@ -205,7 +220,7 @@ class LibraryViewModel @Inject constructor(
             }
         }
         observeCloudLibrarySettings()
-        viewModelScope.launch {
+        observe {
             watchProgressRepository.observeWatchedMovieIds()
                 .collect { ids ->
                     _watchedMovieIds.value = ids
@@ -220,7 +235,7 @@ class LibraryViewModel @Inject constructor(
                     }
                 }
         }
-        viewModelScope.launch {
+        observe {
             watchedSeriesStateHolder.fullyWatchedSeriesIds
                 .collect { ids ->
                     _uiState.update { current ->
@@ -262,10 +277,13 @@ class LibraryViewModel @Inject constructor(
 
     fun setScreenVisible(visible: Boolean) {
         libraryGenreFill.setScreenVisible(visible)
+        libraryLanguageFill.setScreenVisible(visible)
     }
 
     override fun onCleared() {
+        stateMemory.remember(profileManager.activeProfileId.value, _uiState.value)
         libraryGenreFill.setScreenVisible(false)
+        libraryLanguageFill.setScreenVisible(false)
         super.onCleared()
     }
 
@@ -335,13 +353,17 @@ class LibraryViewModel @Inject constructor(
     }
 
     private fun observeProviderSortOrder() {
-        viewModelScope.launch {
+        observe {
             combine(profileManager.activeProfileId, uiState) { profileId, state ->
                 profileId to Triple(state.sourceMode.takeIf { state.isSourceAvailable },
                     state.selectedListKey, state.selectedSortOption)
             }.distinctUntilChanged().collectLatest { (profileId, selection) ->
-                _uiState.update { it.copy(providerSortOrder = null).withVisibleItems() }
                 val (source, listKey, sortOption) = selection
+                _uiState.update { current ->
+                    val kept = current.providerSortOrder
+                    if (kept != null && kept.source == source && kept.listKey == listKey && kept.sortOption == sortOption) current
+                    else current.copy(providerSortOrder = null).withVisibleItems()
+                }
                 if (source == null || listKey == null) return@collectLatest
                 val sorter = source.providerId?.let(trackingProviderRegistry::provider)?.listSorter ?: return@collectLatest
                 val order = when (sortOption) {
@@ -365,11 +387,13 @@ class LibraryViewModel @Inject constructor(
                 } catch (error: CancellationException) {
                     throw error
                 } catch (_: Exception) {
-                    val current = _uiState.value
-                    if (profileManager.activeProfileId.value == profileId && current.sourceMode == source &&
-                        current.selectedListKey == listKey && current.selectedSortOption == sortOption) {
-                        onSelectSortOption(LibrarySortOption.DEFAULT)
-                        setError(context.getString(R.string.library_error_sort_failed))
+                    viewModelScope.launch {
+                        val current = _uiState.value
+                        if (profileManager.activeProfileId.value == profileId && current.sourceMode == source &&
+                            current.selectedListKey == listKey && current.selectedSortOption == sortOption) {
+                            onSelectSortOption(LibrarySortOption.DEFAULT)
+                            setError(context.getString(R.string.library_error_sort_failed))
+                        }
                     }
                 }
             }
@@ -661,7 +685,7 @@ class LibraryViewModel @Inject constructor(
                 ?.let { providerId -> trackingProviderRegistry.provider(providerId)?.isAuthenticated }
                 ?: flowOf(true)
         }
-        viewModelScope.launch {
+        observe {
             combine(
                 libraryRepository.sourceMode,
                 libraryRepository.isSyncing,
@@ -698,69 +722,72 @@ class LibraryViewModel @Inject constructor(
             }.collectLatest { bundle ->
                 val (sourceMode, isSyncing, items, listTabs, persistedSortKey, authState, isSourceAvailable, persistedListKey, persistedTypeKey) = bundle
                 if (_uiState.value.sourceMode != sourceMode || !isSourceAvailable) onCloseManageLists()
-                _uiState.update { current ->
-                    val nextSelectedList = when {
-                        isSourceAvailable -> {
-                            current.selectedListKey
-                                ?.takeIf { key -> listTabs.any { it.key == key } }
-                                ?: persistedListKey?.takeIf { key -> listTabs.any { it.key == key } }
-                                ?: listTabs.firstOrNull()?.key
-                        }
-                        else -> null
-                    }
-
-                    val nextManageSelected = current.manageSelectedListKey
-                        ?.takeIf { key ->
-                            listTabs.any { tab ->
-                                tab.key == key && tab.type == LibraryListTab.Type.PERSONAL
+                withContext(filterDispatcher) {
+                    _uiState.update { current ->
+                        val nextSelectedList = when {
+                            isSourceAvailable -> {
+                                current.selectedListKey
+                                    ?.takeIf { key -> listTabs.any { it.key == key } }
+                                    ?: persistedListKey?.takeIf { key -> listTabs.any { it.key == key } }
+                                    ?: listTabs.firstOrNull()?.key
                             }
+                            else -> null
                         }
-                        ?: listTabs.firstOrNull { it.type == LibraryListTab.Type.PERSONAL }?.key
 
-                    val nextSelectedType = current.selectedTypeTab
-                        ?: persistedTypeKey?.let { key -> LibraryTypeTab(key = key, label = "") }
-                        ?: LibraryTypeTab.All.copy(label = context.getString(R.string.library_type_all))
-                    val sortOptions = if (sourceMode == LibrarySourceMode.MDBLIST && isSourceAvailable) {
-                        LibrarySortOption.MdbListOptions
-                    } else if (sourceMode.providerId != null && isSourceAvailable) {
-                        LibrarySortOption.TrackingOptions
-                    } else {
-                        LibrarySortOption.LocalOptions
+                        val nextManageSelected = current.manageSelectedListKey
+                            ?.takeIf { key ->
+                                listTabs.any { tab ->
+                                    tab.key == key && tab.type == LibraryListTab.Type.PERSONAL
+                                }
+                            }
+                            ?: listTabs.firstOrNull { it.type == LibraryListTab.Type.PERSONAL }?.key
+
+                        val nextSelectedType = current.selectedTypeTab
+                            ?: persistedTypeKey?.let { key -> LibraryTypeTab(key = key, label = "") }
+                            ?: LibraryTypeTab.All.copy(label = context.getString(R.string.library_type_all))
+                        val sortOptions = if (sourceMode == LibrarySourceMode.MDBLIST && isSourceAvailable) {
+                            LibrarySortOption.MdbListOptions
+                        } else if (sourceMode.providerId != null && isSourceAvailable) {
+                            LibrarySortOption.TrackingOptions
+                        } else {
+                            LibrarySortOption.LocalOptions
+                        }
+                        val modeDefault = if (sourceMode.providerId != null && isSourceAvailable) LibrarySortOption.DEFAULT else LibrarySortOption.ADDED_DESC
+                        val persistedSort = persistedSortKey?.let { key ->
+                            LibrarySortOption.entries.find { it.key == key }
+                        }
+                        val sessionSort = selectedSortOverride?.takeIf { it.first == profileManager.activeProfileId.value }?.second
+                        val nextSelectedSort = (sessionSort ?: persistedSort ?: current.selectedSortOption)
+                            .takeIf { it in sortOptions }
+                            ?: modeDefault
+
+                        val isNuvioAccount = sourceMode == LibrarySourceMode.LOCAL && authState is AuthState.FullAccount
+
+                        val updated = current.copy(
+                            sourceMode = sourceMode,
+                            listManagement = sourceMode.providerId?.let(trackingProviderRegistry::provider)?.listManager?.capabilities,
+                            allItems = items,
+                            listTabs = listTabs,
+                            availableSortOptions = sortOptions,
+                            selectedTypeTab = nextSelectedType,
+                            selectedListKey = nextSelectedList,
+                            selectedSortOption = nextSelectedSort,
+                            manageSelectedListKey = nextManageSelected,
+                            isNuvioAccount = isNuvioAccount,
+                            isSourceAvailable = isSourceAvailable,
+                            isSyncing = isSyncing,
+                            isLoading = isSyncing && items.isEmpty()
+                        )
+                        updated.withVisibleItems().withVisibleCloudItems()
                     }
-                    val modeDefault = if (sourceMode.providerId != null && isSourceAvailable) LibrarySortOption.DEFAULT else LibrarySortOption.ADDED_DESC
-                    val persistedSort = persistedSortKey?.let { key ->
-                        LibrarySortOption.entries.find { it.key == key }
-                    }
-                    val sessionSort = selectedSortOverride?.takeIf { it.first == profileManager.activeProfileId.value }?.second
-                    val nextSelectedSort = (sessionSort ?: persistedSort ?: current.selectedSortOption)
-                        .takeIf { it in sortOptions }
-                        ?: modeDefault
-
-                    val isNuvioAccount = sourceMode == LibrarySourceMode.LOCAL && authState is AuthState.FullAccount
-
-                    val updated = current.copy(
-                        sourceMode = sourceMode,
-                        listManagement = sourceMode.providerId?.let(trackingProviderRegistry::provider)?.listManager?.capabilities,
-                        allItems = items,
-                        listTabs = listTabs,
-                        availableSortOptions = sortOptions,
-                        selectedTypeTab = nextSelectedType,
-                        selectedListKey = nextSelectedList,
-                        selectedSortOption = nextSelectedSort,
-                        manageSelectedListKey = nextManageSelected,
-                        isNuvioAccount = isNuvioAccount,
-                        isSourceAvailable = isSourceAvailable,
-                        isSyncing = isSyncing,
-                        isLoading = isSyncing && items.isEmpty()
-                    )
-                    updated.withVisibleItems().withVisibleCloudItems()
+                    stateMemory.remember(profileManager.activeProfileId.value, _uiState.value)
                 }
             }
         }
     }
 
     private fun observeLayoutPreferences() {
-        viewModelScope.launch {
+        observe {
             combine(
                 layoutPreferenceDataStore.posterCardWidthDp,
                 layoutPreferenceDataStore.posterCardCornerRadiusDp
@@ -781,7 +808,7 @@ class LibraryViewModel @Inject constructor(
                 }
             }
         }
-        viewModelScope.launch {
+        observe {
             layoutPreferenceDataStore.customPosterUrlPattern
                 .distinctUntilChanged()
                 .collectLatest { pattern ->
@@ -791,7 +818,7 @@ class LibraryViewModel @Inject constructor(
                     }
                 }
         }
-        viewModelScope.launch {
+        observe {
             layoutPreferenceDataStore.customPosterEnabledScreens
                 .distinctUntilChanged()
                 .collectLatest { screens ->
@@ -803,6 +830,7 @@ class LibraryViewModel @Inject constructor(
         }
     }
 
+    // On main with refreshCloudLibrary, so a settings change can't cancel or miss a refresh that is just starting.
     private fun observeCloudLibrarySettings() {
         viewModelScope.launch {
             val ratingLimits = com.nuvio.tv.core.ratinglimit.ratingLimitGateOrNull(context)

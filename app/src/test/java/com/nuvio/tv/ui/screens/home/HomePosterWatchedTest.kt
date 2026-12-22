@@ -71,6 +71,7 @@ class HomePosterWatchedTest {
     }
 
     private fun watchProgressRepository(watchedIds: Set<String>) = mockk<WatchProgressRepository>(relaxed = true) {
+        every { progressProviderResolved } returns kotlinx.coroutines.flow.MutableStateFlow(true)
         every { getAllEpisodeProgress(any()) } returns flowOf(emptyMap())
         every { observeWatchedMovieIds() } returns MutableStateFlow(watchedIds)
     }

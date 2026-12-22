@@ -96,14 +96,21 @@ fun HomeScreen(
         homeReady = !uiState.isLoading && uiState.catalogRows.isNotEmpty(),
         onNavigateToAddons = onNavigateToAddons
     )
+    LegacySiloNoticeHost(homeReady = !uiState.isLoading)
 
     // Home was the only major screen without a lifecycle observer, so nothing ever told it to
     // look at its catalogs again.
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, viewModel) {
+        val (scheduleAfterFrame, cancelAfterFrame) = com.nuvio.tv.ui.util.AfterFrameLatest.onMainAfterNextFrame()
+        val trailerPreviewActive = com.nuvio.tv.ui.util.AfterFrameLatest(
+            schedule = scheduleAfterFrame,
+            cancelScheduled = cancelAfterFrame,
+            apply = viewModel::setTrailerPreviewActive
+        )
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                viewModel.setTrailerPreviewActive(true)
+                trailerPreviewActive.post(true)
                 viewModel.beginShuffleHomeVisit()
                 viewModel.refreshHomeCatalogsIfStale()
                 viewModel.refreshContinueWatchingIfReleased()
@@ -111,12 +118,15 @@ fun HomeScreen(
                 com.nuvio.tv.core.performance.DetailEntryTrace.mark("home_paused", once = true)
                 // STOP can arrive after the destination has started its own search.
                 if (event == Lifecycle.Event.ON_PAUSE) com.nuvio.tv.core.stream.StreamPrefetchCache.cancelPending()
-                viewModel.setTrailerPreviewActive(false)
+                // With the display off no further frame comes, so STOP can't wait for one.
+                if (event == Lifecycle.Event.ON_STOP) trailerPreviewActive.applyNow(false)
+                else trailerPreviewActive.post(false)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
+            trailerPreviewActive.cancel()
             viewModel.setTrailerPreviewActive(false)
         }
     }
@@ -177,18 +187,23 @@ fun HomeScreen(
     }
 
     val trailerPool = com.nuvio.tv.core.player.LocalTrailerPlayerPool.current
-    val onNavigateToDetailStable: (String, String, String) -> Unit = remember(onNavigateToDetail, viewModel, trailerPool) {
+    val homeAtmosphere = com.nuvio.tv.ui.v2.atmosphere.LocalAtmosphere.current?.active
+    val noirOnHome = homeAtmosphere?.theme == com.nuvio.tv.domain.model.AtmosphereTheme.NOIR
+    val noirDolly = com.nuvio.tv.ui.v2.atmosphere.LocalNoirDolly.current.takeIf { noirOnHome && homeAtmosphere?.moving == true }
+    val onNavigateToDetailStable: (String, String, String) -> Unit = remember(onNavigateToDetail, viewModel, trailerPool, noirDolly) {
         { itemId, itemType, addonBaseUrl ->
             trailerPool?.offerCarry(
                 itemId = itemId,
                 videoUrl = viewModel.trailerPreviewUrlsState[itemId],
                 audioUrl = viewModel.trailerPreviewAudioUrlsState[itemId]
             )
-            onNavigateToDetail(itemId, itemType, addonBaseUrl)
+            if (noirDolly?.open { onNavigateToDetail(itemId, itemType, addonBaseUrl) } != true) {
+                onNavigateToDetail(itemId, itemType, addonBaseUrl)
+            }
         }
     }
     val latestContinueWatchingClickAction = androidx.compose.runtime.rememberUpdatedState(uiState.continueWatchingClickAction)
-    val onContinueWatchingClickStable = remember(onContinueWatchingClick, onContinueWatchingDetails, viewModel, trailerPool) {
+    val onContinueWatchingClickStable = remember(onContinueWatchingClick, onContinueWatchingDetails, viewModel, trailerPool, noirDolly) {
         { item: ContinueWatchingItem ->
             if (latestContinueWatchingClickAction.value.opensDetails(item)) {
                 val itemId = item.contentId()
@@ -197,7 +212,7 @@ fun HomeScreen(
                     videoUrl = viewModel.trailerPreviewUrlsState[itemId],
                     audioUrl = viewModel.trailerPreviewAudioUrlsState[itemId]
                 )
-                onContinueWatchingDetails(item)
+                if (noirDolly?.open { onContinueWatchingDetails(item) } != true) onContinueWatchingDetails(item)
             } else {
                 onContinueWatchingClick(item)
             }
@@ -779,62 +794,70 @@ private fun ModernHomeRoute(
             viewModel.preloadAdjacentItem(item)
         }
     }
-    ModernHomeContent(
-        uiState = uiState,
-        modernPresentation = modernPresentation,
-        focusState = focusState,
-        scrollToTopTrigger = scrollToTopTrigger,
-        enrichingItemId = { enrichingItemId.value },
-        enrichedPreviews = { enrichedPreviews.value },
-        failedEnrichmentIds = { failedEnrichmentIds.value },
-        heroSeriesFacts = { heroSeriesFacts.value },
-        onSeriesHeroSettled = remember(viewModel) { { ref: HeroSeriesRef -> viewModel.onSeriesHeroSettled(ref) } },
-        trailerPreviewUrls = viewModel.trailerPreviewUrls,
-        trailerPreviewAudioUrls = viewModel.trailerPreviewAudioUrls,
-        onNavigateToDetail = onNavigateToDetail,
-        onContinueWatchingClick = onContinueWatchingClick,
-        onContinueWatchingDetails = onContinueWatchingDetails,
-        onContinueWatchingStartFromBeginning = onContinueWatchingStartFromBeginning,
-        onContinueWatchingPlayManually = onContinueWatchingPlayManually,
-        showContinueWatchingManualPlayOption = showContinueWatchingManualPlayOption,
-        onRequestTrailerPreview = requestTrailerPreview,
-        onLoadMoreCatalog = loadMoreCatalog,
-        onServerArtworkWindow = remember(viewModel) { { rows -> viewModel.requestServerArtwork(rows) } },
-        onMarkContinueWatchingWatched = remember(viewModel) {
-            { item -> viewModel.onEvent(HomeEvent.OnMarkContinueWatchingWatched(item)) }
-        },
-        onRemoveContinueWatching = removeContinueWatching,
-        onHideFromComingUp = remember(viewModel) { { item: ContinueWatchingItem -> viewModel.hideFromComingUp(item) } },
-        onRemoveFromComingUp = remember(viewModel) { { item: ContinueWatchingItem -> viewModel.removeFromComingUp(item) } },
-        isCatalogItemWatched = isCatalogItemWatched,
-        onCatalogItemLongPress = onCatalogItemLongPress,
-        onFolderLongPress = onFolderLongPress,
-        onNavigateToFolderDetail = onNavigateToFolderDetail,
-        onNavigateToCatalogSeeAll = onNavigateToCatalogSeeAll,
-        onItemFocus = remember(viewModel) {
-            { item -> viewModel.onItemFocus(item) }
-        },
-        onPreloadAdjacentItem = preloadAdjacentItem,
-        onPreloadAdjacentRowItem = remember(viewModel) { { item: MetaPreview -> viewModel.preloadAdjacentRowItem(item) } },
-        onSaveFocusState = saveModernFocusState,
-        onSaveRowScrollOffsets = remember(viewModel) {
-            { offsets: Map<String, Int> -> viewModel.saveCatalogRowScrollOffsets(offsets) }
-        },
-        onFocusedRowKeyChanged = remember(viewModel) {
-            { key: String? -> viewModel.setLiveFocusedRowKey(key) }
-        },
-        onRequestLazyCatalogLoad = remember(viewModel) {
-            { catalogKey: String -> viewModel.requestLazyCatalogLoad(catalogKey) }
-        },
-        // Focus-dwell stream prefetch for CW cards. Gated on the CW
-        // row KEY, not the isCw flag -- ModernHomeRows sets that flag for the
-        // Upcoming row too, whose cards are unaired and must not be scraped.
-        onRowItemFocusedCallback = remember(viewModel) {
-            { rowKey: String, index: Int, _: Boolean ->
-                if (rowKey == MODERN_CONTINUE_WATCHING_ROW_KEY) {
-                    viewModel.onContinueWatchingItemFocused(index)
+    val routeAtmosphere = com.nuvio.tv.ui.v2.atmosphere.LocalAtmosphere.current?.active
+    val noirOnHome = routeAtmosphere?.theme == com.nuvio.tv.domain.model.AtmosphereTheme.NOIR
+    val noirDolly = com.nuvio.tv.ui.v2.atmosphere.LocalNoirDolly.current.takeIf { noirOnHome && routeAtmosphere?.moving == true }
+    androidx.compose.runtime.CompositionLocalProvider(
+        com.nuvio.tv.ui.components.LocalNoirPosters provides noirOnHome,
+        com.nuvio.tv.ui.v2.atmosphere.LocalNoirDolly provides noirDolly
+    ) {
+        ModernHomeContent(
+            uiState = uiState,
+            modernPresentation = modernPresentation,
+            focusState = focusState,
+            scrollToTopTrigger = scrollToTopTrigger,
+            enrichingItemId = { enrichingItemId.value },
+            enrichedPreviews = { enrichedPreviews.value },
+            failedEnrichmentIds = { failedEnrichmentIds.value },
+            heroSeriesFacts = { heroSeriesFacts.value },
+            onSeriesHeroSettled = remember(viewModel) { { ref: HeroSeriesRef -> viewModel.onSeriesHeroSettled(ref) } },
+            trailerPreviewUrls = viewModel.trailerPreviewUrls,
+            trailerPreviewAudioUrls = viewModel.trailerPreviewAudioUrls,
+            onNavigateToDetail = onNavigateToDetail,
+            onContinueWatchingClick = onContinueWatchingClick,
+            onContinueWatchingDetails = onContinueWatchingDetails,
+            onContinueWatchingStartFromBeginning = onContinueWatchingStartFromBeginning,
+            onContinueWatchingPlayManually = onContinueWatchingPlayManually,
+            showContinueWatchingManualPlayOption = showContinueWatchingManualPlayOption,
+            onRequestTrailerPreview = requestTrailerPreview,
+            onLoadMoreCatalog = loadMoreCatalog,
+            onServerArtworkWindow = remember(viewModel) { { rows -> viewModel.requestServerArtwork(rows) } },
+            onMarkContinueWatchingWatched = remember(viewModel) {
+                { item -> viewModel.onEvent(HomeEvent.OnMarkContinueWatchingWatched(item)) }
+            },
+            onRemoveContinueWatching = removeContinueWatching,
+            onHideFromComingUp = remember(viewModel) { { item: ContinueWatchingItem -> viewModel.hideFromComingUp(item) } },
+            onRemoveFromComingUp = remember(viewModel) { { item: ContinueWatchingItem -> viewModel.removeFromComingUp(item) } },
+            isCatalogItemWatched = isCatalogItemWatched,
+            onCatalogItemLongPress = onCatalogItemLongPress,
+            onFolderLongPress = onFolderLongPress,
+            onNavigateToFolderDetail = onNavigateToFolderDetail,
+            onNavigateToCatalogSeeAll = onNavigateToCatalogSeeAll,
+            onItemFocus = remember(viewModel) {
+                { item -> viewModel.onItemFocus(item) }
+            },
+            onPreloadAdjacentItem = preloadAdjacentItem,
+            onPreloadAdjacentRowItem = remember(viewModel) { { item: MetaPreview -> viewModel.preloadAdjacentRowItem(item) } },
+            onSaveFocusState = saveModernFocusState,
+            onSaveRowScrollOffsets = remember(viewModel) {
+                { offsets: Map<String, Int> -> viewModel.saveCatalogRowScrollOffsets(offsets) }
+            },
+            onFocusedRowKeyChanged = remember(viewModel) {
+                { key: String? -> viewModel.setLiveFocusedRowKey(key) }
+            },
+            onRequestLazyCatalogLoad = remember(viewModel) {
+                { catalogKey: String -> viewModel.requestLazyCatalogLoad(catalogKey) }
+            },
+            // Focus-dwell stream prefetch for CW cards. Gated on the CW
+            // row KEY, not the isCw flag -- ModernHomeRows sets that flag for the
+            // Upcoming row too, whose cards are unaired and must not be scraped.
+            onRowItemFocusedCallback = remember(viewModel) {
+                { rowKey: String, index: Int, _: Boolean ->
+                    if (rowKey == MODERN_CONTINUE_WATCHING_ROW_KEY) {
+                        viewModel.onContinueWatchingItemFocused(index)
+                    }
                 }
             }
-        }
-    )
+        )
+    }
 }
