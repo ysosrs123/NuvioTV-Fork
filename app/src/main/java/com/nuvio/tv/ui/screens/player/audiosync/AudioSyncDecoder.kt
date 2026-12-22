@@ -15,19 +15,21 @@ import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.MediaFormatUtil
 import androidx.media3.decoder.ffmpeg.AudioSyncFfmpegDecoder
 import com.nuvio.tv.BuildConfig
+import com.nuvio.tv.data.repository.ArcExitNote
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.concurrent.atomic.AtomicLong
 
 /**
- * Decodes the copied compressed audio on its own low-priority thread with a private [MediaCodec]
- * and feeds mono PCM to [analyzer]. The same thread also analyses the player's own decoded audio
- * handed over by [PlaybackAudioTap] (see [offerPlaybackPcm]) with a separate [liveAnalyzer].
+ * Decodes the copied compressed audio on its own low-priority thread and feeds mono PCM to [analyzer].
+ * The same thread also analyses the player's own decoded audio handed over by [PlaybackAudioTap]
+ * (see [offerPlaybackPcm]) with a separate [liveAnalyzer].
  *
- * Decoders that cannot run a second instance next to the player's are never used, so playback is
- * never starved of its decoder; in that case the bundled FFmpeg software decoder is used instead, and
- * only formats neither can decode fall back to the playback tap. The
- * queues are bounded; if analysis falls behind, input is dropped and the gap is left unknown.
+ * The bundled FFmpeg decoder comes first: it reads from buffers Arc owns, while a private
+ * [MediaCodec] hands out input memory that some boxes take back mid-copy, which crashes the app.
+ * A [MediaCodec] is only opened for formats FFmpeg cannot decode, and never one that cannot run a
+ * second instance next to the player's; formats neither can decode fall back to the playback tap.
+ * The queues are bounded; if analysis falls behind, input is dropped and the gap is left unknown.
  */
 internal class AudioSyncDecoder(
     private val analyzer: SpeechAnalyzer,
@@ -381,31 +383,33 @@ internal class AudioSyncDecoder(
         outputRate = format.sampleRate
         outputFloat = false
         centerIndex = if (format.channelCount >= 3) 2 else -1
-        val created = runCatching { createCodec(format) }.onFailure {
-            SyncLog.w("no usable MediaCodec for $mime: ${it.message}")
-        }.getOrNull()
-        if (created != null) {
-            codec = created
-            codecFormat = format
-            decoderName = created.name
-            SyncLog.i("decoding $mime ${format.channelCount}ch ${format.sampleRate}Hz with ${created.name}")
-            return true
-        }
-        val software = if (AudioSyncFfmpegDecoder.supports(mime)) {
-            runCatching { AudioSyncFfmpegDecoder(format) }.onFailure {
-                SyncLog.w("ffmpeg decoder failed for $mime: ${it.message}")
-            }.getOrNull()
-        } else {
-            null
-        }
-        if (software != null) {
-            ffmpeg = software
-            codecFormat = format
-            // FFmpeg emits float PCM in its native layout, where the centre is the third channel.
-            outputFloat = true
-            decoderName = software.name
-            SyncLog.i("decoding $mime ${format.channelCount}ch ${format.sampleRate}Hz with ${software.name}")
-            return true
+        for (kind in syncDecoderOrder(AudioSyncFfmpegDecoder.supports(mime))) {
+            when (kind) {
+                SyncDecoderKind.FFMPEG -> {
+                    val software = runCatching { AudioSyncFfmpegDecoder(format) }.onFailure {
+                        SyncLog.w("ffmpeg decoder failed for $mime: ${it.message}")
+                    }.getOrNull() ?: continue
+                    ffmpeg = software
+                    codecFormat = format
+                    // FFmpeg emits float PCM in its native layout, where the centre is the third channel.
+                    outputFloat = true
+                    decoderName = software.name
+                    ArcExitNote.set(EXIT_NOTE_KEY, "${software.name} $mime")
+                    SyncLog.i("decoding $mime ${format.channelCount}ch ${format.sampleRate}Hz with ${software.name}")
+                    return true
+                }
+                SyncDecoderKind.MEDIA_CODEC -> {
+                    val created = runCatching { createCodec(format) }.onFailure {
+                        SyncLog.w("no usable MediaCodec for $mime: ${it.message}")
+                    }.getOrNull() ?: continue
+                    codec = created
+                    codecFormat = format
+                    decoderName = created.name
+                    ArcExitNote.set(EXIT_NOTE_KEY, "${created.name} $mime")
+                    SyncLog.i("decoding $mime ${format.channelCount}ch ${format.sampleRate}Hz with ${created.name}")
+                    return true
+                }
+            }
         }
         unsupportedMimes += mime
         decoderName = "playback tap ($mime)"
@@ -495,6 +499,7 @@ internal class AudioSyncDecoder(
 
     private fun releaseCodec() {
         pcmClock.reset()
+        if (codec != null || ffmpeg != null) ArcExitNote.set(EXIT_NOTE_KEY, null)
         ffmpeg?.let { decoder ->
             ffmpeg = null
             codecFormat = null
@@ -513,7 +518,15 @@ internal class AudioSyncDecoder(
         }
     }
 
+    internal enum class SyncDecoderKind { FFMPEG, MEDIA_CODEC }
+
     companion object {
+        /** FFmpeg first wherever it decodes the format; a private MediaCodec only for the rest. */
+        internal fun syncDecoderOrder(ffmpegSupports: Boolean): List<SyncDecoderKind> =
+            if (ffmpegSupports) listOf(SyncDecoderKind.FFMPEG, SyncDecoderKind.MEDIA_CODEC)
+            else listOf(SyncDecoderKind.MEDIA_CODEC)
+
+        private const val EXIT_NOTE_KEY = "sync"
         private const val MAX_QUEUED_BYTES = 8 * 1024 * 1024
         private const val INPUT_TIMEOUT_US = 5_000L
         private const val MAX_INPUT_ATTEMPTS = 40

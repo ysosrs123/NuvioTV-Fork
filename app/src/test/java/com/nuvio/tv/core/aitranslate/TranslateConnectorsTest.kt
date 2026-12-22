@@ -172,4 +172,33 @@ class TranslateConnectorsTest {
         assertTrue(p.user.endsWith("1. Paul?"))
         assertTrue(p.system.contains("<br>"))
     }
+
+    @Test
+    fun `the stronger choice puts each service's stronger model first, the cheaper one behind it`() {
+        assertEquals(listOf("gemini-3.6-flash", "gemini-3.1-flash-lite"), TranslateModels.chain(AskConfig(AskProvider.GEMINI, "k"), higherQuality = true))
+        assertEquals(listOf("gpt-6.1-terra", "gpt-6-luna"), TranslateModels.chain(AskConfig(AskProvider.CHATGPT, "k"), higherQuality = true))
+        val korean = TranslateLanguages.forPreference("ko")!!
+        assertEquals(
+            listOf("google/gemini-3.6-flash", "google/gemini-3.1-flash-lite", "openai/gpt-6.1-terra", "openai/gpt-6-luna"),
+            TranslateModels.chain(AskConfig(AskProvider.OPENROUTER, "k"), higherQuality = true, language = korean)
+        )
+        assertEquals(TranslateModels.chain(AskConfig(AskProvider.GROQ, "k")), TranslateModels.chain(AskConfig(AskProvider.GROQ, "k"), higherQuality = true))
+        assertFalse(TranslateModels.hasStrongerModel(AskProvider.GROQ))
+        assertTrue(TranslateModels.hasStrongerModel(AskProvider.GEMINI))
+    }
+
+    @Test
+    fun `gemini flash thinks little and costs more per line than flash-lite`() {
+        val flash = JSONObject(TranslateConnectors.request(AskConfig(AskProvider.GEMINI, "k"), "gemini-3.6-flash", prompt).body!!)
+        assertEquals("low", flash.getJSONObject("generationConfig").getJSONObject("thinkingConfig").getString("thinkingLevel"))
+        val lite = JSONObject(TranslateConnectors.request(AskConfig(AskProvider.GEMINI, "k"), "gemini-3.1-flash-lite", prompt).body!!)
+        assertFalse(lite.getJSONObject("generationConfig").has("thinkingConfig"))
+        assertTrue(TranslateModels.microUsdPerLine("gemini-3.6-flash") > TranslateModels.microUsdPerLine("gemini-3.1-flash-lite"))
+    }
+
+    @Test
+    fun `openrouter keeps terra and gemini flash on providers that keep no data`() {
+        assertEquals("openai", com.nuvio.tv.core.scout.ask.OpenRouterModels.providerFor("openai/gpt-6.1-terra"))
+        assertEquals("google-ai-studio", com.nuvio.tv.core.scout.ask.OpenRouterModels.providerFor("google/gemini-3.6-flash"))
+    }
 }

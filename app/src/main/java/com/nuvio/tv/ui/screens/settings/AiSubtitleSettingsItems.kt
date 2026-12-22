@@ -18,6 +18,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.nuvio.tv.MainActivity
 import com.nuvio.tv.R
 import com.nuvio.tv.core.aitranslate.AiSubtitleService
+import com.nuvio.tv.core.aitranslate.TranslateModels
 import com.nuvio.tv.core.scout.ask.AskProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -79,10 +80,10 @@ internal fun aiSubtitleSettingsItems(enabled: Boolean) {
             expandSubtitleOnFocus = true,
         )
     }
-    if (keys.any { it == AskProvider.CHATGPT || it == AskProvider.CLAUDE }) {
+    if (keys.any(TranslateModels::hasStrongerModel)) {
         SettingsToggleRow(
             title = stringResource(R.string.ai_subs_quality_title),
-            subtitle = stringResource(R.string.ai_subs_quality_sub),
+            subtitle = stringResource(R.string.ai_subs_quality_all_sub),
             checked = quality,
             onToggle = {
                 quality = !quality

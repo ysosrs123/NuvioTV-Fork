@@ -8,6 +8,7 @@ import androidx.media3.common.util.Consumer
 import androidx.media3.extractor.text.CuesWithTiming
 import androidx.media3.extractor.text.SubtitleParser
 import com.nuvio.tv.libass.media.AssHandler
+import com.nuvio.tv.ui.screens.player.LibassExternalText
 import com.nuvio.tv.libass.media.parser.AssFullSubtitleParser
 import java.util.Collections
 import java.util.WeakHashMap
@@ -157,7 +158,8 @@ internal object AutoSyncLibassSubtitles {
                 synchronized(assHandler) {
                     if (!isActive || !shouldCommit()) return@withContext
                     when (selectLibassTrackWriteMode(preferExternalTrack, assHandler.hasExternalTrack())) {
-                        LibassTrackWriteMode.EXTERNAL_TRACK -> assHandler.setExternalTrack(bytes)
+                        LibassTrackWriteMode.EXTERNAL_TRACK ->
+                            assHandler.setExternalTrack(LibassExternalText.prepare(String(bytes, Charsets.UTF_8)))
                         LibassTrackWriteMode.REPLACE_TRACK -> assHandler.replaceTrack(format, bytes)
                     }
                     synchronized(retimedByHandler) {

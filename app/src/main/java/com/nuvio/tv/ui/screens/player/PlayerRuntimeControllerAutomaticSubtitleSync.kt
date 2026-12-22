@@ -16,6 +16,7 @@ import com.nuvio.tv.domain.model.Subtitle
 import com.nuvio.tv.ui.screens.player.audiosync.AudioSyncFallback
 import com.nuvio.tv.ui.screens.player.audiosync.AudioSyncSettings
 import com.nuvio.tv.ui.screens.player.audiosync.AudioSyncTaps
+import com.nuvio.tv.ui.screens.player.speechsubs.ParakeetModel
 import com.nuvio.tv.ui.screens.player.autosync.AutoSyncAnalysisOutcome
 import com.nuvio.tv.ui.screens.player.autosync.AutoSyncCandidateScope
 import com.nuvio.tv.ui.screens.player.autosync.AutoSyncExtractorsFactory
@@ -73,9 +74,12 @@ internal fun PlayerRuntimeController.autoSyncExtractorsFactory(
     headers: Map<String, String>,
 ): ExtractorsFactory {
     AutoSyncPreferences.ensureLoaded(context)
-    if (!AutoSyncPreferences.isEnabled(context)) return delegate
+    val speechSubtitles = ParakeetModel.isReady(context)
+    if (!AutoSyncPreferences.isEnabled(context)) {
+        return if (speechSubtitles) AudioSyncTaps.wrapExtractors(delegate, url) else delegate
+    }
     AudioSyncFallback.initialize(context)
-    val audioDelegate = if (AudioSyncSettings.fallbackEnabled.value) {
+    val audioDelegate = if (AudioSyncSettings.fallbackEnabled.value || speechSubtitles) {
         AudioSyncTaps.wrapExtractors(delegate, url)
     } else {
         delegate
@@ -137,7 +141,7 @@ internal fun PlayerRuntimeController.maybeRunAutomaticSubtitleSync(
 ) {
     AutoSyncPreferences.ensureLoaded(context)
     if (!AutoSyncPreferences.isEnabled(context)) return
-    if (selectedSubtitle.lang.isBlank()) return
+    if (selectedSubtitle.lang.isBlank() || isSpeechSubtitle(selectedSubtitle)) return
     if (!currentStreamUrl.startsWith("http://", ignoreCase = true) &&
         !currentStreamUrl.startsWith("https://", ignoreCase = true)
     ) {

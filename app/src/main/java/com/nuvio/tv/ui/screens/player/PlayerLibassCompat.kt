@@ -65,11 +65,11 @@ internal fun ExoPlayer.Builder.buildWithAssSupportCompat(
         ),
         assHandler = assHandler
     )
-    val assExtractorsFactory = com.nuvio.tv.core.player.thumbnail.PlaybackTap.wrap(
+    val assExtractorsFactory = EmbeddedTextTap.wrap(com.nuvio.tv.core.player.thumbnail.PlaybackTap.wrap(
         autoSyncSourceKey?.let {
             com.nuvio.tv.ui.screens.player.autosync.AutoSyncExtractorsFactory(swappedExtractorsFactory, it)
         } ?: swappedExtractorsFactory
-    )
+    ))
     playerMediaSourceFactory?.configureSubtitleParsing(
         extractorsFactory = assExtractorsFactory,
         subtitleParserFactory = assSubtitleParserFactory

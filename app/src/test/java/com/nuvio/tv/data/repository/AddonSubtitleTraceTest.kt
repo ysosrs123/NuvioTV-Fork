@@ -43,7 +43,7 @@ class AddonSubtitleTraceTest {
     fun longPathIsShortened() {
         val line = AddonSubtitleTrace.answered("SubDL", 0, 0, 900L, "/subtitles/series/" + "x".repeat(1000))
 
-        assertTrue(line.startsWith("ADDON_SUBS addon=SubDL result=ok items=0 kept=0 ms=900 path=/subtitles/series/"))
+        assertTrue(line.startsWith("ADDON_SUBS addon=SubDL result=ok items=0 kept=0 exact=0 ms=900 path=/subtitles/series/"))
         assertTrue(line.length < 450)
     }
 }

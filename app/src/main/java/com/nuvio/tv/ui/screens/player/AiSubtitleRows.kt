@@ -92,14 +92,38 @@ internal fun AiTranslateRow(
         TranslateModels.isRougher(provider) -> stringResource(R.string.ai_subs_from_service_rougher, providerLabel(provider))
         else -> stringResource(R.string.ai_subs_from_service, providerLabel(provider))
     }
+    val source = translateSourceLabel(
+        if (running) translateSourceKind(ui.source, ui.sourceInFile) else translateSourceKind(offer?.source, offer?.track != null),
+        if (running) ui.source else offer?.source
+    )
     PlayerPanelRow(
         title = if (running) label else stringResource(R.string.ai_subs_translate_into, label),
         titleEnd = stringResource(R.string.ai_subs_badge),
-        subtitle = subtitle,
+        subtitle = if (source == null) subtitle else "$subtitle\n$source",
+        subtitleMaxLines = if (source == null) 1 else 2,
         selected = running,
         onClick = { if (running) onStop() else onTranslate(language.code) },
         focusRequester = focusRequester
     )
+}
+
+/** Which English subtitle a translation is made from: the add-on's name, or the stream's own subtitle. */
+@Composable
+internal fun translateSourceLabel(kind: TranslateSourceKind?, source: Subtitle?): String? = when (kind) {
+    TranslateSourceKind.FILE -> stringResource(R.string.ai_subs_source_file)
+    TranslateSourceKind.STREAM -> stringResource(R.string.ai_subs_source_stream)
+    TranslateSourceKind.ADDON -> source?.addonName?.trim()?.let { stringResource(R.string.ai_subs_source, it) }
+    null -> null
+}
+
+internal enum class TranslateSourceKind { ADDON, STREAM, FILE }
+
+/** [inFile]: no add-on subtitle, the translation reads a text track inside the file. */
+internal fun translateSourceKind(source: Subtitle?, inFile: Boolean = false): TranslateSourceKind? = when {
+    source == null -> if (inFile) TranslateSourceKind.FILE else null
+    source.isStreamProvided -> TranslateSourceKind.STREAM
+    source.addonName.isNotBlank() -> TranslateSourceKind.ADDON
+    else -> null
 }
 
 /** Arc's own dialog, once per service: what is sent and what is not. */

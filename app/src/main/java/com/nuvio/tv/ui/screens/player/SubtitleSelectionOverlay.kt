@@ -91,7 +91,6 @@ import com.nuvio.tv.data.local.SubtitleStyleSettings
 import com.nuvio.tv.domain.model.Subtitle
 import com.nuvio.tv.ui.components.LoadingIndicator
 import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
-import com.nuvio.tv.ui.screens.player.autosync.AutoSyncedChip
 
 private const val SubtitleOffLanguageKey = "__off__"
 private const val SubtitleUnknownLanguageKey = "__unknown__"
@@ -116,6 +115,10 @@ internal fun SubtitleSelectionOverlay(
     useLibass: Boolean = false,
     isUsingMpv: Boolean = false,
     aiSubtitles: AiSubtitleUi = AiSubtitleUi(),
+    releaseName: String? = null,
+    subtitleSyncPanel: SubtitleSyncPanelState? = null,
+    positionMs: () -> Long = { 0L },
+    speechSubtitles: SpeechSubtitlesUi = SpeechSubtitlesUi(),
     onInternalTrackSelected: (Int) -> Unit,
     onAddonSubtitleSelected: (Subtitle) -> Unit,
     onDisableSubtitles: () -> Unit,
@@ -127,6 +130,7 @@ internal fun SubtitleSelectionOverlay(
     val unknownLabel = stringResource(R.string.subtitle_language_unknown)
     val builtInLabel = stringResource(R.string.subtitle_built_in)
     val forcedLabel = stringResource(R.string.sub_forced_lang)
+    val exactMatchLabel = stringResource(R.string.subtitle_exact_match)
 
     // Session snapshots: the open panel works from the state at open time,
     // so mid-session addon arrivals don't reshuffle focus.
@@ -185,13 +189,17 @@ internal fun SubtitleSelectionOverlay(
     val flatOptions = remember(optionsByLanguage) { optionsByLanguage.values.flatten() }
 
     var editorOpen by remember(visible) { mutableStateOf(false) }
+    var syncPageOpen by remember(visible) { mutableStateOf(false) }
+    var returnToSyncRow by remember(visible) { mutableStateOf(false) }
+    val syncRowFocus = remember { FocusRequester() }
+    val syncPageFocus = remember { FocusRequester() }
     var secondPickerOpen by remember(visible) { mutableStateOf(false) }
     var secondStyleTab by remember(visible) { mutableStateOf(false) }
     val mainTranslating = aiSubtitles.translating && aiSubtitles.target == AiTranslateTarget.MAIN
-    val translateOffer = remember(visible, sessionAddonSubtitles, isUsingMpv, selectedAddonSubtitle, aiSubtitles.englishSources) {
+    val translateOffer = remember(visible, sessionAddonSubtitles, sessionInternalTracks, isUsingMpv, selectedAddonSubtitle, aiSubtitles.englishSources) {
         if (isUsingMpv) null else aiTranslateOffer(
             subtitleStyle.preferredLanguage, offerCandidates(sessionAddonSubtitles, aiSubtitles.englishSources),
-            sessionInternalTracks, selectedAddonSubtitle, sessionInstalledOrder
+            sessionInternalTracks, selectedAddonSubtitle, sessionInstalledOrder, releaseName
         )
     }
     val secondAvailable = !isUsingMpv && selectedAddonSubtitle != null &&
@@ -209,7 +217,7 @@ internal fun SubtitleSelectionOverlay(
     var languageFocusKey by remember(visible) { mutableStateOf(shownLanguageKey) }
     val shownLanguage = languageItems.firstOrNull { it.key == shownLanguageKey }
     val shownOptions = shownLanguage?.let { optionsByLanguage[it.key] }.orEmpty()
-    BackHandler(enabled = visible && !editorOpen && shownLanguage != null && languageItems.size > 1) {
+    BackHandler(enabled = visible && !editorOpen && !syncPageOpen && shownLanguage != null && languageItems.size > 1) {
         languageFocusKey = shownLanguageKey
         shownLanguageKey = null
     }
@@ -223,6 +231,34 @@ internal fun SubtitleSelectionOverlay(
                 currentSelectedOptionId = item.id
                 onAddonSubtitleSelected(subtitle)
             }
+        }
+    }
+    val selectedOption = flatOptions.firstOrNull { it.id == currentSelectedOptionId }
+    val syncAddonUrl = when (selectedOption?.kind) {
+        SubtitleOptionKind.ADDON -> selectedOption?.addonSubtitle?.url
+        SubtitleOptionKind.INTERNAL -> null
+        null -> selectedAddonSubtitle?.url
+    }
+    val showSyncRow = subtitleSyncRowVisible(currentSelectedOptionId, mainTranslating)
+    fun openSyncPage() {
+        syncPageOpen = true
+        onEvent(PlayerEvent.OnOpenSubtitleSyncPanel)
+    }
+    fun closeSyncPage() {
+        syncPageOpen = false
+        returnToSyncRow = true
+        onEvent(PlayerEvent.OnDismissSubtitleSyncPanel)
+    }
+    BackHandler(enabled = visible && syncPageOpen) { closeSyncPage() }
+    val syncRow: LazyListScope.(String) -> Unit = { key ->
+        item(key = key) {
+            SubtitleSyncRow(
+                addonUrl = syncAddonUrl,
+                delayMs = subtitleDelayMs,
+                positionMs = positionMs,
+                focusRequester = syncRowFocus,
+                onClick = { openSyncPage() }
+            )
         }
     }
     // Style controls are disabled while an ASS/SSA track is selected: every engine draws its own styling.
@@ -270,8 +306,22 @@ internal fun SubtitleSelectionOverlay(
     val styleListState = remember(visible) { LazyListState() }
     val styleRequesters = rememberStyleFocusRequesters()
 
+    LaunchedEffect(syncPageOpen) {
+        if (!visible) return@LaunchedEffect
+        if (syncPageOpen) {
+            kotlinx.coroutines.delay(80)
+            runCatching { syncPageFocus.requestFocus() }
+        } else if (returnToSyncRow) {
+            returnToSyncRow = false
+            kotlinx.coroutines.delay(80)
+            if (runCatching { syncRowFocus.requestFocus() }.isFailure) {
+                runCatching { listFocusRequester.requestFocus() }
+            }
+        }
+    }
+
     LaunchedEffect(shownLanguage?.key, secondPickerOpen) {
-        if (!visible || editorOpen) return@LaunchedEffect
+        if (!visible || editorOpen || syncPageOpen) return@LaunchedEffect
         kotlinx.coroutines.delay(80)
         runCatching { listFocusRequester.requestFocus() }
     }
@@ -282,7 +332,7 @@ internal fun SubtitleSelectionOverlay(
         if (!editorOpen) {
             runCatching { listFocusRequester.requestFocus() }
         } else {
-            runCatching { styleRequesters[StyleFocusKey.DelaySet]?.requestFocus() }
+            runCatching { styleRequesters[StyleFocusKey.FontSizeDecrease]?.requestFocus() }
         }
     }
 
@@ -301,20 +351,42 @@ internal fun SubtitleSelectionOverlay(
                 .v2PlayerPanel()
                 .padding(horizontal = 16.dp, vertical = 14.dp)
         ) {
-            PanelEyebrow(text = stringResource(R.string.subtitle_dialog_title))
+            PanelEyebrow(
+                text = stringResource(if (syncPageOpen) R.string.subtitle_sync_panel_title else R.string.subtitle_dialog_title)
+            )
 
             PanelActionRow(
-                label = if (editorOpen) {
+                label = if (editorOpen || syncPageOpen) {
                     stringResource(R.string.panel_audio_back_to_tracks)
                 } else {
                     stringResource(R.string.subtitle_style_title)
                 },
-                onClick = { editorOpen = !editorOpen }
+                onClick = { if (syncPageOpen) closeSyncPage() else editorOpen = !editorOpen }
             )
 
             Spacer(modifier = Modifier.height(NuvioTheme.spacing.sm))
 
-            if (editorOpen) {
+            if (syncPageOpen) {
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    contentPadding = PaddingValues(top = NuvioTheme.spacing.sm, bottom = NuvioTheme.spacing.sm),
+                    modifier = Modifier
+                        .heightIn(max = 500.dp)
+                        .fillMaxWidth()
+                        .dpadRepeatThrottle()
+                ) {
+                    subtitleSyncPage(
+                        addonUrl = syncAddonUrl,
+                        panel = subtitleSyncPanel,
+                        delayMs = subtitleDelayMs,
+                        positionMs = positionMs,
+                        firstRowFocus = syncPageFocus,
+                        onChoice = { onEvent(PlayerEvent.OnApplySubtitleSyncAction(it)) },
+                        onAdjustDelay = { onEvent(PlayerEvent.OnShowSubtitleDelayOverlay) },
+                        onSyncLine = { onEvent(PlayerEvent.OnShowSubtitleTimingDialog) }
+                    )
+                }
+            } else if (editorOpen) {
                 val codec = sessionInternalTracks.getOrNull(selectedInternalIndex)?.codec.orEmpty().lowercase(java.util.Locale.US)
                 val bitmapTrack = selectedAddonSubtitle == null && isBitmapSubtitleCodec(codec)
                 if (bitmapTrack) {
@@ -338,7 +410,6 @@ internal fun SubtitleSelectionOverlay(
                 } else SubtitleStyleRail(
                     subtitleStyle = subtitleStyle,
                     isEditingHdrStyle = isEditingHdrStyle,
-                    subtitleDelayMs = subtitleDelayMs,
                     listState = styleListState,
                     onMoveLeft = {},
                     focusRequesters = styleRequesters,
@@ -424,6 +495,11 @@ internal fun SubtitleSelectionOverlay(
                             }
                         }
                         if (showTranslateRow && translateUnder == null) translateRow()
+                        if (speechSubtitles.offered || speechSubtitles.active) {
+                            item(key = "speech_subtitles") {
+                                SpeechSubtitleRow(ui = speechSubtitles, onEvent = onEvent)
+                            }
+                        }
                         languageItems.forEach { language ->
                             item(key = "language:${language.key}") {
                                 val options = optionsByLanguage[language.key].orEmpty()
@@ -441,6 +517,9 @@ internal fun SubtitleSelectionOverlay(
                                     },
                                     focusRequester = if (language.key == focusLanguage) listFocusRequester else null
                                 )
+                            }
+                            if (showSyncRow && optionsByLanguage[language.key].orEmpty().any { it.id == currentSelectedOptionId }) {
+                                syncRow("subtitle_sync:${language.key}")
                             }
                             if (showTranslateRow && language.key == translateUnder) translateRow()
                         }
@@ -462,38 +541,49 @@ internal fun SubtitleSelectionOverlay(
                                 focusRequester = if (focusOptionId == null) listFocusRequester else null
                             )
                         }
-                        items(items = shownOptions, key = { it.id }) { item ->
-                            // The language is the heading; keep the track's own name only when it adds something.
-                            val variant = item.title.takeIf { title ->
-                                title.isNotBlank() &&
-                                    !title.equals(shownLanguage.label, ignoreCase = true) &&
-                                    !title.equals(shownLanguage.key, ignoreCase = true)
-                            }
-                            val title = if (variant != null) "$variant - ${item.sourceLabel}" else item.sourceLabel
-                            val meta = subtitleRowMeta(item.meta, title)
-                            PlayerPanelRow(
-                                title = title,
-                                subtitle = meta,
-                                titleMaxLines = if (meta == null) 3 else 2,
-                                selected = !mainTranslating && item.id == currentSelectedOptionId,
-                                onClick = { select(item) },
-                                onLongClick = {
-                                    if (item.id == currentSelectedOptionId) {
-                                        currentSelectedOptionId = null
-                                        onDisableSubtitles()
-                                    }
-                                },
-                                focusRequester = if (item.id == focusOptionId) listFocusRequester else null,
-                                modifier = Modifier.panelRadioSemantics(item.id == currentSelectedOptionId),
-                                trailing = item.addonSubtitle?.let { subtitle ->
-                                    @Composable { _: Boolean -> AutoSyncedChip(subtitle.url, item.id == currentSelectedOptionId) }
+                        shownOptions.forEach { option ->
+                            item(key = option.id) {
+                                val item = option
+                                // The language is the heading; keep the track's own name only when it adds something.
+                                val variant = item.title.takeIf { title ->
+                                    title.isNotBlank() &&
+                                        !title.equals(shownLanguage.label, ignoreCase = true) &&
+                                        !title.equals(shownLanguage.key, ignoreCase = true)
                                 }
-                            )
+                                val title = if (variant != null) "$variant - ${item.sourceLabel}" else item.sourceLabel
+                                val meta = subtitleRowSecondLine(
+                                    exactLabel = exactMatchLabel.takeIf { item.fileMatch },
+                                    meta = subtitleRowMeta(item.meta, title)
+                                )
+                                PlayerPanelRow(
+                                    title = title,
+                                    subtitle = meta,
+                                    titleMaxLines = if (meta == null) 3 else 2,
+                                    selected = !mainTranslating && item.id == currentSelectedOptionId,
+                                    onClick = { select(item) },
+                                    onLongClick = {
+                                        if (item.id == currentSelectedOptionId) {
+                                            currentSelectedOptionId = null
+                                            onDisableSubtitles()
+                                        }
+                                    },
+                                    focusRequester = if (item.id == focusOptionId) listFocusRequester else null,
+                                    modifier = Modifier.panelRadioSemantics(item.id == currentSelectedOptionId)
+                                )
+                            }
+                            if (showSyncRow && option.id == currentSelectedOptionId) syncRow("subtitle_sync")
                         }
                     }
                 }
             }
         }
+    }
+    if (visible && speechSubtitles.askDownload) {
+        SpeechDownloadDialog(
+            sizeMb = speechSubtitles.sizeMb,
+            onDownload = { onEvent(PlayerEvent.SpeechSubtitles.Download(true)) },
+            onDecline = { onEvent(PlayerEvent.SpeechSubtitles.Download(false)) }
+        )
     }
     val consentProvider = aiSubtitles.consentProvider
     if (visible && consentProvider != null) {
@@ -510,7 +600,6 @@ internal fun SubtitleSelectionOverlay(
 private fun SubtitleStyleRail(
     subtitleStyle: SubtitleStyleSettings,
     isEditingHdrStyle: Boolean,
-    subtitleDelayMs: Int,
     listState: LazyListState,
     onMoveLeft: () -> Unit,
     focusRequesters: Map<String, FocusRequester>,
@@ -552,54 +641,6 @@ private fun SubtitleStyleRail(
             modifier = Modifier
                 .heightIn(max = 420.dp)
         ) {
-            item {
-                Card(
-                    onClick = { onEvent(PlayerEvent.OnShowSubtitleDelayOverlay) },
-                    colors = overlayCardColors(selected = false),
-                    shape = CardDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md)),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .focusRequester(requireNotNull(focusRequesters[StyleFocusKey.DelaySet]))
-                        .onPreviewKeyEvent { event ->
-                            when (event.nativeKeyEvent.keyCode) {
-                                moveLeftKey -> {
-                                    when (event.nativeKeyEvent.action) {
-                                        android.view.KeyEvent.ACTION_DOWN -> {
-                                            onMoveLeft()
-                                            true
-                                        }
-
-                                        android.view.KeyEvent.ACTION_UP -> true
-                                        else -> false
-                                    }
-                                }
-
-                                else -> false
-                            }
-                        }
-                        .onFocusChanged { if (it.isFocused) onStyleFocused(StyleFocusKey.DelaySet) },
-                    scale = CardDefaults.scale(focusedScale = 1f, pressedScale = 1f)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = NuvioTheme.spacing.md, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = stringResource(R.string.subtitle_tab_delay),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color.White
-                        )
-                        Text(
-                            text = formatSubtitleDelay(subtitleDelayMs).keepLtr(),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color.White.copy(alpha = 0.7f)
-                        )
-                    }
-                }
-            }
             item {
                 OverlaySectionCard(
                     title = stringResource(
@@ -1270,7 +1311,6 @@ private object StyleFocusKey {
     const val OutlineToggle = "outline_toggle"
     const val OffsetDecrease = "offset_decrease"
     const val OffsetIncrease = "offset_increase"
-    const val DelaySet = "delay_set"
     const val Reset = "reset"
     const val TextColorPrefix = "text_color"
     const val OpacityDecrease = "opacity_decrease"
@@ -1293,18 +1333,17 @@ private enum class OverlayFocusRail {
 
 private fun styleListIndexForFocusKey(focusKey: String): Int {
     return when {
-        focusKey == StyleFocusKey.DelaySet -> 0
-        focusKey == StyleFocusKey.FontSizeDecrease || focusKey == StyleFocusKey.FontSizeIncrease -> 1
-        focusKey == StyleFocusKey.FontFamily -> 2
-        focusKey == StyleFocusKey.Bold -> 3
-        focusKey.startsWith("${StyleFocusKey.TextColorPrefix}:") -> 4
-        focusKey == StyleFocusKey.OpacityDecrease || focusKey == StyleFocusKey.OpacityIncrease -> 5
-        focusKey == StyleFocusKey.OutlineToggle || focusKey.startsWith("${StyleFocusKey.OutlineColorPrefix}:") -> 6
+        focusKey == StyleFocusKey.FontSizeDecrease || focusKey == StyleFocusKey.FontSizeIncrease -> 0
+        focusKey == StyleFocusKey.FontFamily -> 1
+        focusKey == StyleFocusKey.Bold -> 2
+        focusKey.startsWith("${StyleFocusKey.TextColorPrefix}:") -> 3
+        focusKey == StyleFocusKey.OpacityDecrease || focusKey == StyleFocusKey.OpacityIncrease -> 4
+        focusKey == StyleFocusKey.OutlineToggle || focusKey.startsWith("${StyleFocusKey.OutlineColorPrefix}:") -> 5
         focusKey == StyleFocusKey.ShadowToggle || focusKey == StyleFocusKey.ShadowOpacityDecrease ||
             focusKey == StyleFocusKey.ShadowOpacityIncrease || focusKey == StyleFocusKey.ShadowSizeDecrease ||
-            focusKey == StyleFocusKey.ShadowSizeIncrease -> 7
-        focusKey == StyleFocusKey.OffsetDecrease || focusKey == StyleFocusKey.OffsetIncrease -> 8
-        focusKey == StyleFocusKey.Reset -> 9
+            focusKey == StyleFocusKey.ShadowSizeIncrease -> 6
+        focusKey == StyleFocusKey.OffsetDecrease || focusKey == StyleFocusKey.OffsetIncrease -> 7
+        focusKey == StyleFocusKey.Reset -> 8
         else -> 0
     }
 }
@@ -1334,7 +1373,6 @@ private fun rememberStyleFocusRequesters(): Map<String, FocusRequester> {
             StyleFocusKey.ShadowSizeIncrease,
             StyleFocusKey.OffsetDecrease,
             StyleFocusKey.OffsetIncrease,
-            StyleFocusKey.DelaySet,
             StyleFocusKey.Reset
         ).associateWith { FocusRequester() } +
             SubtitleTextColors.associate { color ->
@@ -1378,7 +1416,8 @@ private data class SubtitleOptionRailItem(
     val meta: String?,
     val isSelected: Boolean,
     val internalTrackIndex: Int? = null,
-    val addonSubtitle: Subtitle? = null
+    val addonSubtitle: Subtitle? = null,
+    val fileMatch: Boolean = false
 )
 
 internal fun buildSubtitleLanguageRailItems(
@@ -1475,6 +1514,17 @@ internal fun subtitleRowMeta(meta: String?, title: String): String? {
     return shown.takeUnless { squash(title).contains(squash(shown)) }
 }
 
+internal fun subtitleRowSecondLine(exactLabel: String?, meta: String?): String? =
+    listOfNotNull(exactLabel, meta).joinToString(" \u00b7 ").ifBlank { null }
+
+/** Subtitles made for this exact file first, then the installed add-on order, then the order the add-ons sent. */
+internal fun subtitleOptionOrder(addonOrder: Map<String, Int>): Comparator<IndexedValue<Subtitle>> =
+    compareBy(
+        { (_, subtitle) -> !subtitle.fileMatch },
+        { (_, subtitle) -> addonOrder[subtitle.addonName] ?: Int.MAX_VALUE },
+        { (index, _) -> index }
+    )
+
 private fun buildSubtitleOptionRailItems(
     selectedLanguageKey: String,
     internalTracks: List<TrackInfo>,
@@ -1500,7 +1550,8 @@ private fun buildSubtitleOptionRailItems(
             sourceLabel = if (subtitle.isStreamProvided) builtInLabel else subtitle.addonName,
             meta = subtitle.id.takeIf { it.isNotBlank() && it != subtitle.lang && it != subtitle.url },
             isSelected = optionId == selectedOptionId,
-            addonSubtitle = subtitle
+            addonSubtitle = subtitle,
+            fileMatch = subtitle.fileMatch
         )
     }
 
@@ -1532,12 +1583,7 @@ private fun buildSubtitleOptionRailItems(
     val addonFetchedItems = matchingAddonSubtitles
         .filter { !it.isStreamProvided }
         .withIndex()
-        .sortedWith(
-            compareBy(
-                { (_, subtitle) -> addonOrderMap[subtitle.addonName] ?: Int.MAX_VALUE },
-                { (index, _) -> index }
-            )
-        )
+        .sortedWith(subtitleOptionOrder(addonOrderMap))
         .map { (_, subtitle) -> toAddonItem(subtitle) }
 
     return internalItems + streamProvidedItems + addonFetchedItems
@@ -1666,10 +1712,6 @@ private fun subtitleLanguageSortLabel(key: String): String = when (key) {
     else -> Subtitle.languageCodeToName(key).lowercase()
 }
 
-private fun formatSubtitleDelay(delayMs: Int): String {
-    return when {
-        delayMs > 0 -> "+${delayMs}ms"
-        delayMs < 0 -> "${delayMs}ms"
-        else -> "0ms"
-    }
-}
+/** The "Subtitle sync" row sits under the subtitle in use and is hidden with subtitles off. */
+internal fun subtitleSyncRowVisible(selectedOptionId: String?, translating: Boolean): Boolean =
+    selectedOptionId != null && !translating

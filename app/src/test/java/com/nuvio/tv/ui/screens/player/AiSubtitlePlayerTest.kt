@@ -29,7 +29,7 @@ class AiSubtitlePlayerTest {
         val offer = aiTranslateOffer("nl", listOf(sub("eng"), sub("spa")), emptyList(), null)
         assertNotNull(offer)
         assertEquals("nl", offer!!.language.code)
-        assertEquals("eng", offer.source.lang)
+        assertEquals("eng", offer.source?.lang)
         assertFalse(offer.languageExists)
         assertNull(offer.existingLanguageKey)
         assertNull(aiTranslateOffer("en", listOf(sub("eng")), emptyList(), null))
@@ -41,13 +41,13 @@ class AiSubtitlePlayerTest {
         val fromAddon = aiTranslateOffer("nl", listOf(sub("eng"), sub("dut")), emptyList(), null)
         assertNotNull(fromAddon)
         assertTrue(fromAddon!!.languageExists)
-        assertEquals("eng", fromAddon.source.lang)
+        assertEquals("eng", fromAddon.source?.lang)
         assertEquals(normalizeOverlayLanguageKey("dut"), fromAddon.existingLanguageKey)
         val fromTrack = aiTranslateOffer("nl", listOf(sub("eng")), listOf(TrackInfo(0, "Dutch", "nld")), null)
         assertEquals(normalizeOverlayLanguageKey("nld"), fromTrack?.existingLanguageKey)
         assertNull(aiTranslateOffer("en", listOf(sub("eng"), sub("dut")), emptyList(), null))
         assertNull(aiTranslateOffer("nl", listOf(sub("dut")), emptyList(), null))
-        assertNull(aiTranslateOffer("nl", listOf(sub("eng", "https://subs.example/a.ssa"), sub("dut")), emptyList(), null))
+        assertEquals("https://subs.example/a.ssa", aiTranslateOffer("nl", listOf(sub("eng", "https://subs.example/a.ssa"), sub("dut")), emptyList(), null)?.source?.url)
     }
 
     @Test
@@ -83,9 +83,11 @@ class AiSubtitlePlayerTest {
     }
 
     @Test
-    fun `styled ASS files are not used as the source and a selected English one is`() {
+    fun `styled ASS files are a source after plain files, and a selected English one comes first`() {
         val ass = sub("eng", "https://subs.example/a.ass")
-        assertNull(aiTranslateOffer("nl", listOf(ass), emptyList(), null))
+        assertEquals(ass, aiTranslateOffer("nl", listOf(ass), emptyList(), null)?.source)
+        assertEquals("https://subs.example/eng.srt", englishSourceFor(listOf(ass, sub("eng")), null, emptyList())?.url)
+        assertEquals(ass, englishSourceFor(listOf(sub("eng"), ass), ass, emptyList()))
         val picked = sub("eng", "https://subs.example/second.srt", addon = "Other")
         assertEquals(picked, englishSourceFor(listOf(sub("eng"), picked), picked, emptyList()))
         assertEquals("https://subs.example/eng.srt", englishSourceFor(listOf(picked, sub("eng")), null, listOf("OpenSubtitles", "Other"))?.url)
@@ -238,7 +240,7 @@ class AiSubtitlePlayerTest {
         val styled = sub("eng", "https://subs.example/styled.ass")
         val stream = sub("eng", "https://subs.example/stream.srt", addon = "Stream").copy(isStreamProvided = true)
         val ordered = englishSourcesInOrder(listOf(other, styled, open, stream, sub("ro")), null, listOf("OpenSubtitles", "Other"))
-        assertEquals(listOf(stream, open, other), ordered)
+        assertEquals(listOf(stream, open, other, styled), ordered)
         assertEquals(listOf(other, stream, open), englishSourcesInOrder(listOf(other, open, stream), other, listOf("OpenSubtitles", "Other")))
         assertEquals(stream, englishSourceFor(listOf(other, open, stream), sub("ro"), emptyList()))
     }
@@ -289,5 +291,18 @@ class AiSubtitlePlayerTest {
         val loads: suspend (Subtitle) -> Boolean = { it.lang == "eng" }
         assertNull(firstUsableSubtitle(preferredLanguageEntries("ro", list, packs[0], emptyList()), loads))
         assertEquals(english, firstUsableSubtitle(englishSourcesInOrder(list, packs[0], emptyList()), loads))
+    }
+
+    @Test
+    fun `the translation row names the add-on its source came from, or the stream`() {
+        val addon = Subtitle("a", "https://subs/a.srt", "eng", "SubPool", null)
+        val stream = Subtitle("s", "https://stream/s.srt", "eng", "Torrentio", null, isStreamProvided = true)
+        val nameless = Subtitle("n", "https://subs/n.srt", "eng", " ", null)
+        assertEquals(TranslateSourceKind.ADDON, translateSourceKind(addon))
+        assertEquals(TranslateSourceKind.STREAM, translateSourceKind(stream))
+        assertNull(translateSourceKind(nameless))
+        assertNull(translateSourceKind(null))
+        assertEquals(TranslateSourceKind.FILE, translateSourceKind(null, inFile = true))
+        assertEquals(TranslateSourceKind.ADDON, translateSourceKind(addon, inFile = true))
     }
 }

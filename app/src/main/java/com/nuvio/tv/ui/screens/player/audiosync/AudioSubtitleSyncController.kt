@@ -1520,7 +1520,7 @@ internal class AudioSubtitleSyncController(
         @Volatile
         private var cachedWeights: SileroVadWeights? = null
 
-        private fun loadWeights(context: Context): SileroVadWeights {
+        internal fun loadWeights(context: Context): SileroVadWeights {
             cachedWeights?.let { return it }
             return synchronized(this) {
                 cachedWeights ?: context.resources.openRawResource(R.raw.silero_vad_v5_16k).use {

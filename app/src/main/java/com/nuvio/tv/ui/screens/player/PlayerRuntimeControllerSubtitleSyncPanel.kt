@@ -67,8 +67,17 @@ internal fun PlayerRuntimeController.openSubtitleSyncPanel() {
     }
 }
 
+/** A sync choice closes the subtitle panel and leaves the status mark on the film. */
+internal fun PlayerUiState.afterSubtitleSyncChoice(): PlayerUiState = copy(
+    subtitleSyncPanel = null,
+    showSubtitleOverlay = false,
+    showControls = false,
+    subtitleSyncMarkerUrl = selectedAddonSubtitle?.url,
+)
+
 internal fun PlayerRuntimeController.applySubtitleSyncAction(action: SubtitleSyncAction) {
-    _uiState.update { it.copy(subtitleSyncPanel = null) }
+    hideControlsJob?.cancel()
+    _uiState.update { it.afterSubtitleSyncChoice() }
     val subtitle = _uiState.value.selectedAddonSubtitle ?: return
     when (action) {
         SubtitleSyncAction.DISABLE -> autoSyncOverrides[subtitle.url] = AutoSyncOverride.DISABLED
