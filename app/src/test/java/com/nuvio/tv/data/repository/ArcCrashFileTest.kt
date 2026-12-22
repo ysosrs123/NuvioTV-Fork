@@ -23,7 +23,50 @@ class ArcCrashFileTest {
         assertEquals("Playing: yes", lines[1])
         assertEquals("Threads: 42", lines[2])
         assertTrue(lines[3].startsWith("java.lang.IllegalStateException: boom"))
+        assertFalse(ArcCrashFile.noArcFrames(lines))
         assertTrue(lines.any { it.startsWith("Caused by: java.lang.RuntimeException: inner") })
+    }
+
+    private fun frames(vararg classes: String) = classes.map { StackTraceElement(it, "run", "F.java", 1) }.toTypedArray()
+
+    private fun errorWith(vararg classes: String, cause: Throwable? = null) =
+        IllegalStateException("boom", cause).apply { stackTrace = frames(*classes) }
+
+    @Test fun aStackOfOnlyAndroidFramesHasNoArcFrames() {
+        val error = errorWith("android.app.ActivityThread", "com.android.internal.os.ZygoteInit", "java.lang.reflect.Method")
+        assertTrue(ArcCrashFile.hasNoArcFrames(error))
+    }
+
+    @Test fun anArcOrRenamedFrameKeepsTheCrashAsArcs() {
+        assertFalse(ArcCrashFile.hasNoArcFrames(errorWith("android.app.Activity", "com.nuvio.tv.MainActivity")))
+        assertFalse(ArcCrashFile.hasNoArcFrames(errorWith("android.os.Handler", "rb.s.c")))
+    }
+
+    @Test fun anArcFrameInACauseKeepsTheCrashAsArcs() {
+        val cause = errorWith("java.lang.Thread", "rb.s.c")
+        assertFalse(ArcCrashFile.hasNoArcFrames(errorWith("android.os.Binder", cause = cause)))
+    }
+
+    @Test fun libraryFramesAndEmptyStacksAreNotCalledOutside() {
+        assertFalse(ArcCrashFile.hasNoArcFrames(errorWith("androidx.compose.runtime.Recomposer")))
+        assertFalse(ArcCrashFile.hasNoArcFrames(errorWith("kotlinx.coroutines.DispatchedTask")))
+        assertFalse(ArcCrashFile.hasNoArcFrames(errorWith()))
+    }
+
+    @Test fun theSavedCrashCarriesTheFlagOnlyWhenThereAreNoArcFrames() {
+        val outside = ArcCrashFile.lines(1L, "main", errorWith("android.app.ActivityThread"), playing = false, facts = emptyList())
+        val ours = ArcCrashFile.lines(1L, "main", errorWith("com.nuvio.tv.Foo"), playing = false, facts = emptyList())
+        assertTrue(ArcCrashFile.noArcFrames(outside.drop(1)))
+        assertFalse(ArcCrashFile.noArcFrames(ours.drop(1)))
+        assertFalse(ArcCrashFile.noArcFrames(null))
+    }
+
+    @Test fun androidExceptionsTheAppCausedStayArcs() {
+        assertTrue(ArcCrashFile.isAppCaused("android.app.RemoteServiceException"))
+        assertTrue(ArcCrashFile.isAppCaused("android.app.RemoteServiceException\$ForegroundServiceDidNotStartInTimeException"))
+        assertTrue(ArcCrashFile.isAppCaused("android.view.WindowManager\$BadTokenException"))
+        assertFalse(ArcCrashFile.isAppCaused("java.lang.IllegalStateException"))
+        assertFalse(ArcCrashFile.isAppCaused("android.os.RemoteException"))
     }
 
     @Test fun aCrashFromAnotherExitIsNotUsed() {

@@ -18,6 +18,21 @@ object ArcCrashFile {
     private const val MATCH_BEFORE_MS = 120_000L
     private const val MATCH_AFTER_MS = 10_000L
     internal const val LOG_HEADER = "--- Arc log, last lines ---"
+    internal const val NO_ARC_FRAMES_LINE = "Arc frames: none"
+    private const val MAX_CAUSES = 20
+    private val OUTSIDE_PREFIXES = listOf(
+        "java.", "javax.", "android.", "com.android.", "dalvik.", "libcore.", "sun.", "jdk.", "com.droidlogic.", "com.amlogic."
+    )
+    /** Android throws these from its own code when the app broke a rule earlier, so they stay Arc's. */
+    private val APP_CAUSED = listOf(
+        "android.app.RemoteServiceException",
+        "android.app.ForegroundServiceDidNotStartInTimeException",
+        "android.app.ForegroundServiceStartNotAllowedException",
+        "android.app.BackgroundServiceStartNotAllowedException",
+        "android.view.WindowManager\$BadTokenException",
+        "android.os.TransactionTooLargeException",
+        "android.os.FileUriExposedException",
+    )
 
     @Volatile private var file: File? = null
     @Volatile private var playing: () -> Boolean = { false }
@@ -83,6 +98,7 @@ object ArcCrashFile {
         add("Crash in thread: $thread")
         add("Playing: ${if (playing) "yes" else "no"}")
         addAll(facts)
+        if (hasNoArcFrames(error)) add(NO_ARC_FRAMES_LINE)
         addAll(error.stackTraceToString().lineSequence().filter { it.isNotBlank() }.take(MAX_STACK_LINES))
         if (recent.isNotEmpty()) {
             add("--- Recent screens and playback ---")
@@ -93,6 +109,31 @@ object ArcCrashFile {
             addAll(log)
         }
     }
+
+    /**
+     * True when every frame in the throwable and its causes belongs to Android or the Java runtime. Arc's own classes
+     * and any library are not on that list, so a renamed class in a minified build still counts as Arc's. A stack with
+     * no frames at all says nothing, so it counts as having Arc frames.
+     */
+    internal fun hasNoArcFrames(error: Throwable): Boolean {
+        var any = false
+        var current: Throwable? = error
+        var depth = 0
+        while (current != null && depth++ < MAX_CAUSES) {
+            if (isAppCaused(current.javaClass.name)) return false
+            for (frame in current.stackTrace) {
+                any = true
+                if (OUTSIDE_PREFIXES.none { frame.className.startsWith(it) }) return false
+            }
+            current = current.cause?.takeIf { it !== current }
+        }
+        return any
+    }
+
+    internal fun isAppCaused(exceptionClass: String): Boolean = APP_CAUSED.any { exceptionClass.startsWith(it) }
+
+    /** Whether the saved crash [lines] were written for a crash with no Arc code in its stack. */
+    fun noArcFrames(lines: List<String>?): Boolean = lines?.contains(NO_ARC_FRAMES_LINE) == true
 
     internal fun processFacts(): List<String> {
         val runtime = Runtime.getRuntime()

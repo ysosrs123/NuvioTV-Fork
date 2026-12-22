@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="top_groups_first">Top release groups first</string>
+    <string name="top_groups_first_sub">From any source: SeaDex best, then TRaSH tier 1, 2 and 3, if it fits your TV and speed</string>
+    <string name="stream_reason_top_group">top release group · %1$s</string>
+</resources>

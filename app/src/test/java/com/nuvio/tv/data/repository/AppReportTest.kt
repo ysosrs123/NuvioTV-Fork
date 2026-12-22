@@ -121,6 +121,25 @@ class AppReportTest {
         ArcSlowFrames.clear()
     }
 
+    @Test fun `the last three stream picks and their reasons outlive the log and go under their own heading`() {
+        ArcStreamPicks.clear()
+        repeat(5) { ArcStreamPicks.note("group(0<1)", "[usenet \"Film $it\"]", "[addon \"Film $it copy\"]") }
+        val lines = ArcStreamPicks.lines()
+        assertEquals(9, lines.size)
+        assertTrue(lines[0].endsWith(" pick decidedBy=group(0<1)"))
+        assertEquals("winner [usenet \"Film 2\"]", lines[1])
+        assertEquals("runner-up [addon \"Film 4 copy\"]", lines[8])
+        val sent = appReportLogLines(emptyList(), emptyList(), emptyList(), picks = lines)
+        assertEquals(APP_REPORT_PICKS_HEADER, sent.first())
+        assertEquals(10, sent.size)
+        ArcStreamPicks.clear()
+    }
+
+    @Test fun `no picks, no heading`() {
+        ArcStreamPicks.clear()
+        assertTrue(appReportLogLines(emptyList(), emptyList(), emptyList(), picks = ArcStreamPicks.lines()).isEmpty())
+    }
+
     @Test fun `system lines about remote keys and hidden methods do not use up the log lines`() {
         val noise = List(APP_REPORT_LOG_LINES * 2) {
             "11-13 06:46:37.151 W/AmazonKeyEventLogging( 4195): remote_perf key event latency detected [KeyCode: KEYCODE_XXXX]"

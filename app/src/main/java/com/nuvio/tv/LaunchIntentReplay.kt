@@ -10,3 +10,10 @@ import android.content.Intent
  */
 internal fun isFreshLaunchIntent(hasSavedInstanceState: Boolean, intentFlags: Int): Boolean =
     !hasSavedInstanceState && intentFlags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0
+
+/**
+ * The link in the intent passed to `onCreate`, only when it is a fresh launch. A recreate (a language change) keeps the
+ * intent the activity was last given, so following its link again reopens a page the viewer had already closed.
+ */
+internal fun launchDeepLink(dataString: String?, hasSavedInstanceState: Boolean, intentFlags: Int): String? =
+    dataString?.trim()?.takeIf { it.isNotBlank() && isFreshLaunchIntent(hasSavedInstanceState, intentFlags) }

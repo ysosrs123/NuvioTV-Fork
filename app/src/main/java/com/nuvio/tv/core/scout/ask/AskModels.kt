@@ -82,13 +82,15 @@ sealed interface AskKeyTest {
 object OpenRouterModels {
     const val LUNA = "openai/gpt-6-luna"
     const val GEMINI_FLASH_LITE = "google/gemini-3.1-flash-lite"
+    const val TERRA = "openai/gpt-6.1-terra"
+    const val GEMINI_FLASH = "google/gemini-3.6-flash"
 
     fun providerFor(model: String): String? = when (model) {
-        LUNA -> "openai"
-        GEMINI_FLASH_LITE -> "google-ai-studio"
+        LUNA, TERRA -> "openai"
+        GEMINI_FLASH_LITE, GEMINI_FLASH -> "google-ai-studio"
         else -> null
     }
 
-    /** Luna takes no temperature; Gemini Flash-Lite thinks little by default and is left that way. */
-    fun takesReasoning(model: String): Boolean = model == LUNA
+    /** Luna and Terra take no temperature; Gemini Flash-Lite thinks little by default and is left that way. */
+    fun takesReasoning(model: String): Boolean = model == LUNA || model == TERRA
 }

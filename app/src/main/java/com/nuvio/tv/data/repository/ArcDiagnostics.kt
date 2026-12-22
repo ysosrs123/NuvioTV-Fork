@@ -24,6 +24,26 @@ object ArcBreadcrumbs {
     private fun clock(): String = SimpleDateFormat("HH:mm:ss", Locale.US).format(Date())
 }
 
+/** The last few automatic stream picks and why each won, kept in memory so a report sent later still has them. */
+object ArcStreamPicks {
+    private const val CAPACITY = 3
+    private val picks = ArrayDeque<List<String>>(CAPACITY)
+
+    fun note(decidedBy: String, winner: String, runnerUp: String) {
+        val block = listOf("${clock()} pick decidedBy=$decidedBy", "winner $winner", "runner-up $runnerUp")
+        synchronized(picks) {
+            if (picks.size == CAPACITY) picks.removeFirst()
+            picks.addLast(block)
+        }
+    }
+
+    fun lines(): List<String> = synchronized(picks) { picks.flatten() }
+
+    internal fun clear() = synchronized(picks) { picks.clear() }
+
+    private fun clock(): String = SimpleDateFormat("HH:mm:ss", Locale.US).format(Date())
+}
+
 /** Slow frames counted per minute and screen, kept in memory so a report sent minutes later still has them. */
 object ArcSlowFrames {
     private const val CAPACITY = 40
