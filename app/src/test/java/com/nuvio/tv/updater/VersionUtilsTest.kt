@@ -46,4 +46,16 @@ class VersionUtilsTest {
         assertFalse(VersionUtils.isRemoteNewer("0.9.5-beta-nt1", "0.9.4-beta-nt1", 1300, 1373))
         assertFalse(VersionUtils.isRemoteNewer("0.9.4-beta-nt1", "0.9.4-beta-nt1", 1373, 1373))
     }
+
+    @Test fun `arc test builds come before their release and after the one before`() {
+        assertTrue(VersionUtils.isRemoteNewer("1.2.0-arc.9", "1.2.0-arc.8-pre1"))
+        assertTrue(VersionUtils.isRemoteNewer("1.2.0-arc.8", "1.2.0-arc.8-pre1"))
+        assertFalse(VersionUtils.isRemoteNewer("1.2.0-arc.8-pre1", "1.2.0-arc.8"))
+        assertTrue(VersionUtils.isRemoteNewer("1.2.0-arc.9", "1.2.0-arc.9-pre2"))
+        assertFalse(VersionUtils.isRemoteNewer("1.2.0-arc.9-pre2", "1.2.0-arc.9"))
+        assertTrue(VersionUtils.isRemoteNewer("1.2.0-arc.9-pre2", "1.2.0-arc.9-pre1"))
+        assertTrue(VersionUtils.isRemoteNewer("1.2.0-arc.9-pre10", "1.2.0-arc.9-pre9"))
+        assertTrue(VersionUtils.isRemoteNewer("1.2.0-arc.9-pre1", "1.2.0-arc.8"))
+        assertTrue(VersionUtils.isRemoteNewer("1.2.0-arc.6.1", "1.2.0-arc.6.1-pre6"))
+    }
 }

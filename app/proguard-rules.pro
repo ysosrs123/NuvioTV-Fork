@@ -36,6 +36,10 @@
 -dontwarn org.conscrypt.**
 -dontwarn org.bouncycastle.**
 -dontwarn org.openjsse.**
+# X509TrustManagerExtensions finds this method by name, so OkHttp needs no full CA list when a client is built
+-keepclassmembers class com.nuvio.tv.core.network.ServerTrust$PinningTrustManager {
+    public java.util.List checkServerTrusted(java.security.cert.X509Certificate[], java.lang.String, java.lang.String);
+}
 
 # ── Data classes (DTOs) ────────────────────────────────────────────────────────
 # Keep all DTO classes used with Moshi/Retrofit

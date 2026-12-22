@@ -75,6 +75,48 @@ class WatchableEpisodesFlagTest {
     }
 
     @Test
+    fun `remembered list picks up a flagged episode once its flag gives way`() {
+        val meta = Meta(
+            id = "tt1", type = ContentType.SERIES, name = "Show", poster = null, posterShape = PosterShape.POSTER,
+            background = null, logo = null, description = null, releaseInfo = null, imdbRating = null,
+            genres = emptyList(), runtime = null, director = emptyList(), cast = emptyList(),
+            videos = listOf(
+                episode(1, 1),
+                episode(1, 2, released = "2026-11-30", available = false)
+            ),
+            country = null, awards = null, language = null, links = emptyList()
+        )
+        fun at(instant: String) = Clock.fixed(Instant.parse(instant), ZoneOffset.UTC)
+
+        assertEquals(listOf(1 to 1), meta.watchableEpisodes(clock).map { it.season to it.episode })
+        assertEquals(
+            listOf(1 to 1, 1 to 2),
+            meta.watchableEpisodes(at("2026-12-01T00:00:01Z")).map { it.season to it.episode }
+        )
+    }
+
+    @Test
+    fun `remembered list picks up an episode once it is released`() {
+        val meta = Meta(
+            id = "tt1", type = ContentType.SERIES, name = "Show", poster = null, posterShape = PosterShape.POSTER,
+            background = null, logo = null, description = null, releaseInfo = null, imdbRating = null,
+            genres = emptyList(), runtime = null, director = emptyList(), cast = emptyList(),
+            videos = listOf(
+                episode(1, 1),
+                episode(1, 2, released = "2026-11-30T20:00:00Z")
+            ),
+            country = null, awards = null, language = null, links = emptyList()
+        )
+
+        assertEquals(listOf(1 to 1), meta.watchableEpisodes(clock).map { it.season to it.episode })
+        assertEquals(
+            listOf(1 to 1, 1 to 2),
+            meta.watchableEpisodes(Clock.fixed(Instant.parse("2026-11-30T20:00:01Z"), ZoneOffset.UTC))
+                .map { it.season to it.episode }
+        )
+    }
+
+    @Test
     fun `video flag uses the air date`() {
         assertFalse(episode(1, 1, released = "2020-01-01", available = false).isFlaggedUnavailable())
         assertTrue(episode(1, 1, released = "2999-01-01", available = false).isFlaggedUnavailable())
