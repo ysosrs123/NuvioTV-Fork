@@ -284,6 +284,15 @@ class IecAudioTimestampClockTest {
     }
 
     @Test
+    fun sourceName_namesEachSource() {
+        assertEquals("timestamp", IecAudioTimestampClock.sourceName(IecAudioTimestampClock.SOURCE_TIMESTAMP))
+        assertEquals("head", IecAudioTimestampClock.sourceName(IecAudioTimestampClock.SOURCE_HEAD))
+        assertEquals("steadied", IecAudioTimestampClock.sourceName(IecAudioTimestampClock.SOURCE_STEADIED))
+        assertEquals("at_written", IecAudioTimestampClock.sourceName(IecAudioTimestampClock.SOURCE_AT_WRITTEN))
+        assertEquals("none", IecAudioTimestampClock.sourceName(IecAudioTimestampClock.SOURCE_NONE))
+    }
+
+    @Test
     fun timestampFrameWrap_keepsAdvancing() {
         val clock = ClockRig()
         val beforeWrap = (1L shl 32) - 3_840L

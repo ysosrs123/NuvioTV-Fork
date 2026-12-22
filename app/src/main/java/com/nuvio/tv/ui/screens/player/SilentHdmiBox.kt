@@ -49,16 +49,23 @@ internal object SilentHdmiBox {
 
     /**
      * Media-player firmware (Zidoo, Realtek builds with their own launcher) often does not declare leanback. A phone
-     * or tablet always has a touchscreen, so on Android 9 and older a device without one counts as a TV box.
+     * or tablet always has a touchscreen, so on Android 9 and older a device without one counts as a TV box. Some of
+     * that firmware declares a touchscreen anyway; a device that tells HDMI-CEC it is a playback device is a box.
      */
     internal fun isTvBox(
         leanback: Boolean,
         uiModeTelevision: Boolean,
         televisionFeature: Boolean,
         touchscreen: Boolean,
-        sdkInt: Int = Build.VERSION.SDK_INT
+        sdkInt: Int = Build.VERSION.SDK_INT,
+        hdmiDeviceType: String? = null
     ): Boolean = leanback || uiModeTelevision || televisionFeature ||
-        (sdkInt <= Build.VERSION_CODES.P && !touchscreen)
+        (sdkInt <= Build.VERSION_CODES.P && !touchscreen) || hdmiPlaybackOnly(hdmiDeviceType)
+
+    private fun hdmiPlaybackOnly(hdmiDeviceType: String?): Boolean {
+        val types = hdmiDeviceType?.split(',')?.map { it.trim() } ?: return false
+        return HDMI_DEVICE_TYPE_PLAYBACK in types && HDMI_DEVICE_TYPE_TV !in types
+    }
 
     @Suppress("DEPRECATION")
     fun isTvBox(context: Context): Boolean {
@@ -68,7 +75,8 @@ internal object SilentHdmiBox {
             leanback = pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK),
             uiModeTelevision = uiMode?.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION,
             televisionFeature = pm.hasSystemFeature(PackageManager.FEATURE_TELEVISION),
-            touchscreen = pm.hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN)
+            touchscreen = pm.hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN),
+            hdmiDeviceType = TvArcAudioOutput.hdmiDeviceType()
         )
     }
 

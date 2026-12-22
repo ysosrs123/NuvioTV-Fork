@@ -211,6 +211,51 @@ class TrueHdKeepAliveFillerTest {
     }
 
     @Test
+    fun sink_resumeAfterSilence_replaysFramesWithoutAMajorSyncAsTheHoldsSilence() {
+        val track = RecordingTrack()
+        val events = mutableListOf<String>()
+        val sink = sink(track, events, silence = true)
+        sink.configure(trueHdFormat(), 0, null)
+        sink.play()
+        var pts = 0L
+        for (au in 0 until 96) {
+            val index = if (au >= 24 && au % 16 == 0) au + 1 else au
+            assertTrue(sink.handleBuffer(ByteBuffer.wrap(silenceUnit(index, atmos = false)), pts, 1))
+            pts += AU_US
+        }
+        val queuedAtPause = track.writes.takeLast(2).map { it.copyOf() }
+        assertTrue(queuedAtPause.all { it.size == TrueHdMatPacker.MAT_BUFFER_SIZE })
+        track.playOutAllBut(2 * TrueHdMatPacker.MAT_BUFFER_SIZE)
+        sink.pause()
+        assertTrue(events.any { it.startsWith("iec_keepalive_replay frames=2") })
+        track.playOut()
+        sink.keepAliveTick()
+        assertTrue(events.any { it.startsWith("iec_truehd_filler kind=silence") })
+
+        val resumeStart = track.writes.size
+        sink.play()
+        val resumed = track.writes.drop(resumeStart)
+        assertTrue(resumed.size >= 2)
+        val dataStart = TrueHdMatPacker.BURST_HEADER_SIZE + TrueHdMatPacker.MAT_START_CODE.size
+        for (i in 0 until 2) {
+            val blanked = ByteArray(TrueHdMatPacker.MAT_BUFFER_SIZE)
+            assertFalse(TrueHdMatPacker.blankUntilMajorSync(queuedAtPause[i], blanked, iecSwapped = true))
+            assertFalse("frame $i is not padding", resumed[i].contentEquals(blanked))
+            assertFalse("frame $i is not the film", resumed[i].contentEquals(queuedAtPause[i]))
+            assertEquals(Iec61937Packer.TYPE_TRUEHD, ByteBuffer.wrap(resumed[i]).order(ByteOrder.LITTLE_ENDIAN).getShort(4).toInt())
+            assertTrue("frame $i carries silence units", resumed[i].copyOfRange(dataStart, dataStart + 64).any { it != 0.toByte() })
+        }
+        for (au in 96 until 144) {
+            assertTrue(sink.handleBuffer(ByteBuffer.wrap(silenceUnit(au, atmos = false)), pts, 1))
+            pts += AU_US
+        }
+        // The two replayed frames, then the one still being packed at the pause.
+        val resumes = events.filter { it.startsWith("iec_truehd_resume ") }
+        assertEquals("$resumes", 1, resumes.size)
+        assertTrue("$resumes", resumes.single().startsWith("iec_truehd_resume framesToSync=3 fill=silence "))
+    }
+
+    @Test
     fun sink_aSeekWhilePlaying_holdsOnSilence() {
         val track = RecordingTrack()
         val sink = sink(track, silence = true)
@@ -414,6 +459,10 @@ class TrueHdKeepAliveFillerTest {
 
         fun playOut() {
             playHead = written
+        }
+
+        fun playOutAllBut(bytes: Int) {
+            playHead = written - bytes
         }
 
         override fun play() = Unit

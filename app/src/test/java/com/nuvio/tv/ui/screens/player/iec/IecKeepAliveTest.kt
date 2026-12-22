@@ -113,6 +113,31 @@ class IecKeepAliveTest {
     }
 
     @Test
+    fun anOutputThatUnderrunsWhileHeld_isHeldAtTheDolbyLevelFromThen() {
+        val track = HeadTrack()
+        val events = mutableListOf<String>()
+        val sink = sink(track, events)
+        sink.configure(trueHdFormat(), 0, null)
+        sink.play()
+        feed(sink, 0 until 48, ptsStartUs = 0L)
+        sink.pause()
+        track.playOut()
+        sink.keepAliveTick()
+        val atLowWater = track.written
+        track.playOut()
+        sink.keepAliveTick()
+        assertEquals("no underrun: held at the low-water mark", atLowWater + 4 * FRAME, track.written)
+
+        track.underruns = 1
+        track.playOut()
+        val before = track.written
+        sink.keepAliveTick()
+        val heldBytes = IecPassthroughAudioSink.KEEP_ALIVE_DOLBY_HELD_MS * 192_000L / 1000L * 16L
+        assertTrue("held at 200 ms after an underrun", track.written - before >= heldBytes)
+        assertTrue(events.any { it.startsWith("iec_truehd_held_raised") })
+    }
+
+    @Test
     fun resumingAfterAPause_keepsTheClockInStepWithTheContent() {
         val track = HeadTrack()
         val sink = sink(track)
@@ -1532,7 +1557,8 @@ class IecKeepAliveTest {
         override fun release() = Unit
         override fun playbackHeadFrames(): Long = (playHead / frameSizeBytes).toLong()
         override fun setVolume(volume: Float) = Unit
-        override fun underrunCount(): Int = 0
+        var underruns = 0
+        override fun underrunCount(): Int = underruns
     }
 
     /** Takes only [allowBytes] more, then refuses; keeps every byte in order. */

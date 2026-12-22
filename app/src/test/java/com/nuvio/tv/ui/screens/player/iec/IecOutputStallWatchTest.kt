@@ -23,6 +23,8 @@ class IecOutputStallWatchTest {
     private class Memory : IecOutputStallWatch.Memory {
         override var floorMs: Long = 0L
         override var routeKey: String? = null
+        override var playCapMs: Long = 0L
+        override var playCapRate: Int = 0
     }
 
     /** A pause as the sink runs it: a tick every 10 ms that writes padding frames while under the level. */

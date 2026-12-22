@@ -109,6 +109,30 @@ class PlaybackSpeedAwareAudioSinkHbrTunnelGuardTest {
         assertFalse(sink.isPolicyDeniedPassthrough(dtsHd(DtsStreamType.EXPRESS)))
     }
 
+    @Test
+    fun dtsHdRefusedButDtsAllowed_goesAsTheCoreWhereTheOwnTrackTakesIt() {
+        val manual = AudioPassthroughPolicy(allowDtsHd = false)
+        val ma = dtsHd(DtsStreamType.MASTER_AUDIO)
+        assertFalse(coreSink(manual, takesCore = true).isPolicyDeniedPassthrough(ma))
+        assertTrue(coreSink(manual, takesCore = false).isPolicyDeniedPassthrough(ma))
+        assertTrue(coreSink(manual.copy(allowDts = false), takesCore = true).isPolicyDeniedPassthrough(ma))
+        assertTrue(coreSink(manual, takesCore = true).isPolicyDeniedPassthrough(dtsHd(DtsStreamType.EXPRESS)))
+    }
+
+    private fun coreSink(policy: AudioPassthroughPolicy, takesCore: Boolean) = PlaybackSpeedAwareAudioSink(
+        sink = com.nuvio.tv.ui.screens.player.iec.IecPassthroughAudioSink(
+            sink = PlainSink(),
+            trackFactory = object : com.nuvio.tv.ui.screens.player.iec.IecAudioTrackFactory {
+                override fun open(sampleRate: Int, channelCount: Int, bufferSizeBytes: Int, sessionId: Int):
+                    com.nuvio.tv.ui.screens.player.iec.IecAudioTrack? = null
+                override fun iec61937Ready(): Boolean = true
+            },
+            dtsHdAsCore = { takesCore },
+            keepAliveThreadEnabled = false
+        ),
+        passthroughPolicy = policy
+    )
+
     private fun dtsHd(type: DtsStreamType): Format = format(MimeTypes.AUDIO_DTS_HD)
         .buildUpon()
         .setMetadata(Metadata(type))

@@ -353,6 +353,14 @@ internal class IecAudioTimestampClock(
         const val SOURCE_STEADIED = 2
         const val SOURCE_AT_WRITTEN = 3
 
+        fun sourceName(source: Int): String = when (source) {
+            SOURCE_HEAD -> "head"
+            SOURCE_TIMESTAMP -> "timestamp"
+            SOURCE_STEADIED -> "steadied"
+            SOURCE_AT_WRITTEN -> "at_written"
+            else -> "none"
+        }
+
         fun framesToUs(frames: Long, sampleRate: Int): Long {
             if (sampleRate <= 0 || frames <= 0L) return 0L
             return frames * C.MICROS_PER_SECOND / sampleRate
