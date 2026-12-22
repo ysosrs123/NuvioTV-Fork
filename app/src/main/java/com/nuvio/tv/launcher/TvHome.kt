@@ -114,6 +114,8 @@ internal class HomeStartup {
 class TvBoot : BroadcastReceiver() {
     override fun onReceive(c: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        // Put the Home override back first if the TV turned it off during boot.
+        AccessibilityRepair.restore(c)
         val home = c.flag("home")
         if (HomeMode.startup.onBootCompleted(home, c.flag("boot", true),
                 home && HomeMode.current(c) == c.packageName, SystemClock.elapsedRealtime()))

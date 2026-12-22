@@ -1949,6 +1949,7 @@ open class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         com.nuvio.tv.launcher.HomeMode.startup.onResume()
+        com.nuvio.tv.launcher.AccessibilityRepair.restore(this)
         com.nuvio.tv.core.player.MemoryPressure.inFront = true
         com.nuvio.tv.data.repository.ArcHeartbeat.noteFront(true)
         com.nuvio.tv.core.image.PosterUpdates.cameBack(System.currentTimeMillis(), android.os.SystemClock.elapsedRealtime())
