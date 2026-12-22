@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.foundation.focusGroup
@@ -662,6 +663,38 @@ internal fun ModernHomeRowsList(
                 key = { index, row -> rowListKeys.getOrNull(index) ?: row.key },
                 contentType = { _, row -> row.apiType ?: "modern_home_row" }
             ) { rowIndex, row ->
+                if (row.key == MODERN_APPS_ROW_KEY) {
+                    val requester = remember(row.key, rowFocusRequesters) {
+                        rowFocusRequesters.getOrPut(row.key) { FocusRequester() }
+                    }
+                    androidx.compose.foundation.layout.Box(
+                        Modifier
+                            .focusRequester(requester)
+                            .onFocusChanged {
+                                if (it.hasFocus) {
+                                    onActiveRowKeyChange(row.key)
+                                    onActiveItemIndexChange(0)
+                                    onExpandedCatalogFocusKeyChange(null)
+                                    onFocusedCatalogSelectionChange(null)
+                                    onRowItemFocusedInternal(row.key, 0, false)
+                                }
+                            }
+                            .focusGroup()
+                    ) {
+                        com.nuvio.tv.launcher.AppsRow()
+                    }
+                    // D-pad Up/Down between rows lands here through the pending-focus request.
+                    LaunchedEffect(pendingRowFocusNonce.value, row.key) {
+                        if (pendingRowFocusKey.value == row.key) {
+                            withFrameNanos { }
+                            if (pendingRowFocusKey.value == row.key) {
+                                runCatching { requester.requestFocus() }
+                                onPendingRowFocusCleared()
+                            }
+                        }
+                    }
+                    return@itemsIndexed
+                }
                 val stableOnContinueWatchingOptions = remember(onContinueWatchingOptions) {
                     { item: ContinueWatchingItem -> onContinueWatchingOptions(item) }
                 }
