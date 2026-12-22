@@ -2,6 +2,7 @@ package com.nuvio.tv.ui.screens.player
 
 import android.os.Debug
 import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import androidx.annotation.OptIn
 import androidx.media3.common.Player
@@ -18,14 +19,17 @@ import java.util.concurrent.TimeUnit
 
 /**
  * While a film plays, notes in the recorder where the player's own thread (and the loading or MPV thread beside it)
- * stood when that thread stopped answering for a moment. The position loops say which player is active; the asking
- * and the stack reading run on one background thread of their own, every 100 ms, and stop two seconds after the last
- * position tick, letting go of the player. A quarter of a second already costs frames at 24 fps, so that counts.
+ * stood when that thread stopped answering for a moment, and where the screen's main thread stood when it was held up
+ * for longer. The position loops say which player is active; the asking and the stack reading run on one background
+ * thread of their own, every 100 ms, and stop fifteen seconds after the last position tick, letting go of the player.
+ * The position loop runs on the main thread, so a main thread held up for several seconds is still watched.
+ * A quarter of a second already costs frames at 24 fps, so that counts for the player's thread.
  */
 internal object PlayerStallWatch {
     private const val EVERY_MS = 100L
     private const val STALL_MS = 250L
-    private const val IDLE_STOP_MS = 2_000L
+    private const val MAIN_STALL_MS = 700L
+    private const val IDLE_STOP_MS = 15_000L
 
     private class Target(
         val label: String,
@@ -36,6 +40,8 @@ internal object PlayerStallWatch {
     )
 
     private val probe = StallProbe(stallMs = STALL_MS, askEveryMs = EVERY_MS)
+    private val mainProbe = StallProbe(stallMs = MAIN_STALL_MS, askEveryMs = EVERY_MS)
+    private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
     private val executor by lazy {
         Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "arc-stall-watch").apply { isDaemon = true } }
     }
@@ -54,7 +60,7 @@ internal object PlayerStallWatch {
                 exoPlayer = WeakReference(player)
                 exoHandler = handler
                 val thread = handler.looper.thread
-                target = Target("playback", System.identityHashCode(player), { handler.post(it) }, { thread.stackTrace }, "loading")
+                target = Target("playback", System.identityHashCode(player), { thread.isAlive && handler.post(it) }, { thread.stackTrace }, "loading")
             }
         }
         state = stateOf(player.playbackState, firstFrame)
@@ -111,6 +117,7 @@ internal object PlayerStallWatch {
         val current = target ?: return
         probe.follow(current.key)
         val gc = Debug.getRuntimeStat("art.gc.blocking-gc-time")?.toLongOrNull() ?: -1L
+        checkMain(now, current.key, gc)
         val stall = probe.tick(now, gc, current.ask) ?: return
         val shownState = state
         write(current.label, stall, shownState, runCatching(current.stackOf).getOrNull(), StallStackLine.PLAYBACK_FRAMES)
@@ -119,6 +126,12 @@ internal object PlayerStallWatch {
                 write(label, stall, shownState, runCatching { it.stackTrace }.getOrNull(), StallStackLine.OTHER_FRAMES)
             }
         }
+    }
+
+    private fun checkMain(now: Long, key: Any, gc: Long) {
+        mainProbe.follow(key)
+        val stall = mainProbe.tick(now, gc) { mainHandler.post(it) } ?: return
+        write("main", stall, state, runCatching { Looper.getMainLooper().thread.stackTrace }.getOrNull(), StallStackLine.PLAYBACK_FRAMES)
     }
 
     private fun allThreads(): List<Thread> {

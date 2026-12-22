@@ -3,7 +3,10 @@ package com.nuvio.tv.ui.screens.player
 import android.util.Log
 import com.nuvio.tv.R
 import com.nuvio.tv.core.debrid.DirectDebridPlayableResult
-import com.nuvio.tv.core.player.StreamAutoPlaySelector
+import com.nuvio.tv.core.streamrules.AutoPlayRules
+import com.nuvio.tv.core.streamrules.Purpose
+import com.nuvio.tv.core.streamrules.StreamChoice
+import com.nuvio.tv.core.streamrules.StreamRules
 import com.nuvio.tv.data.local.PlayerSettings
 import com.nuvio.tv.domain.model.DebridStreamPreferences
 import com.nuvio.tv.domain.model.Stream
@@ -87,6 +90,7 @@ internal fun PlayerRuntimeController.tryFallbackToNextSourceAfterError(errorMess
         val settings = playerSettingsDataStore.playerSettings.first()
         val installedAddonNames = streamAddonsFor(videoId).map { it.displayName }.toSet()
         val debridPreferences = runCatching { debridSettingsDataStore.settings.first().streamPreferences }.getOrNull()
+        val compiledRules = streamRulesFor(videoId, season, episode)
 
         var polls = 0
         while (sourceFallbackAttempts < streamAutoPlayFallbackMaxSources) {
@@ -100,7 +104,11 @@ internal fun PlayerRuntimeController.tryFallbackToNextSourceAfterError(errorMess
                     triedKeys = tried,
                     failedAddonName = failedAddonName,
                     failedInfoHash = failedInfoHash,
-                    debridStreamPreferences = debridPreferences
+                    debridStreamPreferences = debridPreferences,
+                    rules = compiledRules,
+                    originalLanguage = contentLanguage,
+                    anime = animeTitle(),
+                    airingSeason = airingSeason()
                 )
             }
             if (next == null) {
@@ -156,23 +164,26 @@ internal fun nextSourceFallbackCandidate(
     triedKeys: Set<String>,
     failedAddonName: String?,
     failedInfoHash: String?,
-    debridStreamPreferences: DebridStreamPreferences? = null
+    debridStreamPreferences: DebridStreamPreferences? = null,
+    rules: StreamRules? = null,
+    originalLanguage: String? = null,
+    anime: Boolean = false,
+    airingSeason: Int? = null
 ): Stream? {
     val untried = streams.filterNot { stream ->
         stream.sourceFallbackKey() in triedKeys ||
             (failedInfoHash != null && stream.addonName == failedAddonName &&
                 stream.getEffectiveInfoHash().equals(failedInfoHash, ignoreCase = true))
     }
-    return StreamAutoPlaySelector.selectAutoPlayStream(
+    return StreamChoice.choose(
         streams = untried,
-        mode = settings.streamAutoPlayMode,
-        regexPattern = settings.streamAutoPlayRegex,
-        source = settings.streamAutoPlaySource,
-        installedAddonNames = installedAddonNames,
-        selectedAddons = settings.streamAutoPlaySelectedAddons,
-        selectedPlugins = settings.streamAutoPlaySelectedPlugins,
-        debridStreamPreferences = debridStreamPreferences,
-        listSort = settings.streamListSort
+        rules = com.nuvio.tv.core.player.AutoPlaySelection.rulesFor(
+            AutoPlayRules.from(settings, installedAddonNames), debridStreamPreferences, rules
+        ),
+        purpose = Purpose.FALLBACK,
+        originalLanguage = originalLanguage,
+        anime = anime,
+        airingSeason = airingSeason
     )
 }
 

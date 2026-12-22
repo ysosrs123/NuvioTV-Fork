@@ -1041,9 +1041,11 @@ internal fun PlayerRuntimeController.scheduleStartupWatchdog() {
         var readWaitGiven = false
         var slowStart = SlowStartServer.matches(currentStreamUrl)
         var lastReadBytes = playbackAnalyticsDiagnostics.hudSample().transferredBytesTotal
+        var armedReadBytes = lastReadBytes
         var lastDecoderOpened = playbackAnalyticsDiagnostics.hudSample().videoDecoderName != null
         var lastTorrentProgress = _uiState.value.torrentTotalProgress
         var lastTorrentBytes = torrentLoadedBytes()
+        var startReadBytes = lastReadBytes
         while (isActive) {
             delay(PlayerRuntimeController.STARTUP_WATCHDOG_TIMEOUT_MS)
             if (hasRenderedFirstFrame) return@launch
@@ -1059,10 +1061,12 @@ internal fun PlayerRuntimeController.scheduleStartupWatchdog() {
                 lastPositionMs = _exoPlayer?.currentPosition ?: 0L
                 playbackAnalyticsDiagnostics.hudSample().let { hud ->
                     lastReadBytes = hud.transferredBytesTotal
+                    armedReadBytes = lastReadBytes
                     lastDecoderOpened = hud.videoDecoderName != null
                 }
                 lastTorrentProgress = _uiState.value.torrentTotalProgress
                 lastTorrentBytes = torrentLoadedBytes()
+                startReadBytes = lastReadBytes
                 continue
             }
             val livePlayer = _exoPlayer ?: return@launch
@@ -1075,6 +1079,7 @@ internal fun PlayerRuntimeController.scheduleStartupWatchdog() {
             val decoderOpened = hud.videoDecoderName != null
             val torrentProgress = _uiState.value.torrentTotalProgress
             val bytesSinceLastCheck = (readBytes - lastReadBytes).coerceAtLeast(0L)
+            val firstDataSinceLastCheck = lastReadBytes == armedReadBytes && readBytes > armedReadBytes
             val decoderOpenedSinceLastCheck = decoderOpened && !lastDecoderOpened
             val torrentProgressRose = torrentProgress > lastTorrentProgress
             lastReadBytes = readBytes
@@ -1113,6 +1118,7 @@ internal fun PlayerRuntimeController.scheduleStartupWatchdog() {
                 loadErrorSeen = playbackAnalyticsDiagnostics.lastLoadErrorClass != null,
                 readWaitGiven = readWaitGiven,
                 bytesSinceLastCheck = bytesSinceLastCheck,
+                firstDataSinceLastCheck = firstDataSinceLastCheck,
                 decoderOpenedSinceLastCheck = decoderOpenedSinceLastCheck,
                 torrentProgressRose = torrentProgressRose,
                 torrentBytesSinceLastCheck = torrentBytesSinceLastCheck,
@@ -1120,6 +1126,7 @@ internal fun PlayerRuntimeController.scheduleStartupWatchdog() {
                     (_loadControl as? com.nuvio.tv.core.player.StartCushionControl)?.startCushion?.userStartMs
                 ),
                 playerLoading = livePlayer.isLoading,
+                bytesSinceStart = (readBytes - startReadBytes).coerceAtLeast(0L),
             )
             lastPositionMs = positionMs
             val silentRangeExtensions = decided == StartupWatchdogDecision.Step.Extend &&

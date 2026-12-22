@@ -66,8 +66,17 @@ class ProvenOutsideSendRuleTest {
         assertTrue(card(PlayerErrorCause.SourceSlow).applySendRule("addon:a", OutsideFailureStreak()).sendAllowed)
         assertFalse(card(PlayerErrorCause.SourceSlow, proven = true).applySendRule("addon:a", OutsideFailureStreak()).sendAllowed)
         assertTrue(card(PlayerErrorCause.BoxCannotDecode).applySendRule("addon:a", OutsideFailureStreak()).sendAllowed)
-        assertTrue(card(PlayerErrorCause.ServerSilent).applySendRule("addon:a", OutsideFailureStreak()).sendAllowed)
         assertTrue(card(PlayerErrorCause.ScreenRate).applySendRule("addon:a", OutsideFailureStreak()).sendAllowed)
+    }
+
+    @Test
+    fun aSilentOrUnreachableServerGetsSendBackAfterThreeSources() {
+        listOf(PlayerErrorCause.ServerSilent, PlayerErrorCause.ServerUnreachable).forEach { cause ->
+            val streak = OutsideFailureStreak()
+            assertFalse(card(cause).applySendRule("addon:a", streak, "tt1").sendAllowed)
+            assertFalse(card(cause).applySendRule("addon:b", streak, "tt1").sendAllowed)
+            assertTrue(card(cause).applySendRule("addon:c", streak, "tt1").sendAllowed)
+        }
     }
 
     @Test

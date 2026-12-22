@@ -20,6 +20,7 @@ private val recordedFrameListener = VideoFrameMetadataListener { _, releaseTimeN
 
 @OptIn(UnstableApi::class)
 internal fun PlayerRuntimeController.recordExoSample(player: ExoPlayer, positionMs: Long) {
+    PlaybackRecorder.noteTick(player.isPlaying)
     PlaybackRecorder.notePosition(positionMs)
     if (player.playWhenReady) PlayerStallWatch.exoActive(player, hasRenderedFirstFrame)
     // Thumbnails read the frame cadence while the film plays, whether or not the recorder is on.
@@ -40,12 +41,15 @@ internal fun PlayerRuntimeController.recordExoSample(player: ExoPlayer, position
     val sink = playbackSpeedAwareAudioSink
     val jitter = sink?.audioClockJitter()
     val clock = sink?.iecClockReading()
+    val trackUnderruns = sink?.iecUnderruns()
+    PlayerAudioUnderrunCounter.noteOutputTrack(trackUnderruns)
+    val outputUnderruns = trackUnderruns?.takeIf { it >= 0 }
     PlaybackRecorder.sample(
         engine = PlaybackRecorder.ENGINE_EXO,
         readyAheadMs = player.bufferedPosition - positionMs,
         loaderActive = if (player.isLoading) 1 else 0,
         droppedFrames = dropped,
-        audioUnderruns = sink?.iecUnderruns() ?: playbackAnalyticsDiagnostics.audioUnderrunTotal(),
+        audioUnderruns = outputUnderruns ?: playbackAnalyticsDiagnostics.audioUnderrunTotal(),
         bufferCapBytes = (_loadControl as? BufferBudgetControl)?.allocatorTargetBytes()?.toLong() ?: -1L,
         tunnelled = tunnelled,
         playing = player.isPlaying,
@@ -107,6 +111,7 @@ internal fun PlayerRuntimeController.recordMpvSample(
     frameDrops: () -> MpvFrameDrops? = { null },
     frameTiming: () -> MpvFrameTiming? = { null }
 ) {
+    PlaybackRecorder.noteTick(playing && !stalled)
     PlaybackRecorder.notePosition(positionMs)
     PlaybackRecorder.noteMpvState(playing, stalled)
     if (playing || stalled) {

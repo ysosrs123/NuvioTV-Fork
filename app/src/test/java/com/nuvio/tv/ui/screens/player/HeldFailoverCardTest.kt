@@ -25,14 +25,14 @@ class HeldFailoverCardTest {
     }
 
     @Test
-    fun aSilentServerAfterTheSearchKeepsSend() {
+    fun aSilentServerAfterTheSearchLosesSend() {
         val streak = OutsideFailureStreak()
         val held = HeldFailoverCard(link, detail, card(PlayerErrorCause.ServerSilent))
 
         val shown = held.forEnd(link, detail, streak)
 
         assertEquals(PlayerErrorCause.ServerSilent, shown?.cause)
-        assertTrue(shown!!.sendAllowed)
+        assertFalse(shown!!.sendAllowed)
     }
 
     @Test
@@ -41,10 +41,9 @@ class HeldFailoverCardTest {
     }
 
     @Test
-    fun theUnreachableAndNoticeCardsKeepSend() {
-        listOf(PlayerErrorCause.ServerUnreachable, PlayerErrorCause.ProviderNotice).forEach { cause ->
-            assertTrue(HeldFailoverCard(link, detail, card(cause)).forEnd(link, detail, OutsideFailureStreak())!!.sendAllowed)
-        }
+    fun theUnreachableCardLosesSendAndTheNoticeCardKeepsIt() {
+        assertFalse(HeldFailoverCard(link, detail, card(PlayerErrorCause.ServerUnreachable)).forEnd(link, detail, OutsideFailureStreak())!!.sendAllowed)
+        assertTrue(HeldFailoverCard(link, detail, card(PlayerErrorCause.ProviderNotice)).forEnd(link, detail, OutsideFailureStreak())!!.sendAllowed)
     }
 
     @Test

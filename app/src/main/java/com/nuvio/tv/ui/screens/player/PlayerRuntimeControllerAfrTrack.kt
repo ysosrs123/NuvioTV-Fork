@@ -383,6 +383,7 @@ internal fun PlayerRuntimeController.maybeRunTrackFormatAfr(rawFps: Float, forma
                 if (result != null) {
                     val switchedDisplayMode = initialDisplayModeId != null &&
                         initialDisplayModeId != result.appliedMode.modeId
+                    mpvAfrMemory = MpvAfrMemory(currentStreamUrl, result.appliedMode.refreshRate, targetFrameRate)
                     _uiState.update {
                         it.copy(
                             displayModeInfo = DisplayModeInfo(

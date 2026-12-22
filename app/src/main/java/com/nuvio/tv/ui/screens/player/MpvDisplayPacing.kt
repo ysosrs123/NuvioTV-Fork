@@ -12,6 +12,9 @@ import kotlin.math.roundToInt
  */
 internal data class MpvDisplayPacing(val displayFps: Double)
 
+/** The rate frame rate matching put the screen on for one stream, kept across that stream's retries and engine switches. */
+internal data class MpvAfrMemory(val streamUrl: String, val displayHz: Float, val filmFps: Float)
+
 internal object MpvAfrPacing {
     /** `adb shell setprop debug.nuvio.mpv.afr_pacing 0` keeps mpv's audio clock timing after a frame rate switch. */
     const val PROPERTY = "debug.nuvio.mpv.afr_pacing"
@@ -22,6 +25,7 @@ internal object MpvAfrPacing {
 
     private const val MAX_REFRESHES_PER_FRAME = 5
     private const val FIT_TOLERANCE = 0.005
+    private const val SAME_RATE_HZ = 0.01f
 
     /** [displayHz] is the mode frame rate matching applied for this film, 0 when it applied none. */
     fun decide(displayHz: Float, filmFps: Float, property: String?): MpvDisplayPacing? {
@@ -32,6 +36,24 @@ internal object MpvAfrPacing {
         if (refreshes !in 1..MAX_REFRESHES_PER_FRAME) return null
         if (abs(ratio - refreshes) / refreshes > FIT_TOLERANCE) return null
         return MpvDisplayPacing(displayHz.toDouble())
+    }
+
+    /**
+     * A retry or an engine switch starts the same stream again, and its frame rate probe can come back empty or late.
+     * While the screen is still on the rate matched for that stream, the pacing carries over.
+     */
+    fun decideForStart(
+        displayHz: Float,
+        filmFps: Float,
+        property: String?,
+        memory: MpvAfrMemory?,
+        streamUrl: String,
+        screenHz: Float
+    ): MpvDisplayPacing? {
+        decide(displayHz, filmFps, property)?.let { return it }
+        val kept = memory?.takeIf { streamUrl.isNotBlank() && it.streamUrl == streamUrl } ?: return null
+        if (screenHz <= 0f || abs(screenHz - kept.displayHz) > SAME_RATE_HZ) return null
+        return decide(kept.displayHz, kept.filmFps, property)
     }
 
     /** Passthrough sound cannot be resampled, and mpv then leaves display-resample for its audio timing. */

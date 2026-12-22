@@ -332,6 +332,9 @@ internal class ConnectWatch {
     private val failedInARow = ConcurrentHashMap<String, Int>()
     @Volatile var lastDataAnswerMs = 0L
         private set
+    @Volatile private var serverErrorsInARow = 0
+    @Volatile private var lastServerError = 0
+    @Volatile private var firstServerErrorMs = 0L
 
     fun onConnectFailed(host: String?) {
         if (host.isNullOrEmpty()) return
@@ -343,8 +346,27 @@ internal class ConnectWatch {
     }
 
     fun onAnswer(code: Int, atMs: Long) {
-        if (code in 200..299) lastDataAnswerMs = atMs
+        when {
+            code in 200..299 -> {
+                lastDataAnswerMs = atMs
+                serverErrorsInARow = 0
+            }
+            code >= 500 -> {
+                if (serverErrorsInARow == 0) firstServerErrorMs = atMs
+                serverErrorsInARow++
+                lastServerError = code
+            }
+        }
     }
+
+    /**
+     * The last status when servers answered [MIN_SERVER_ERRORS] times in a row with a server error (5xx) since
+     * [sinceMs] and none has sent data since: the source is failing, not Arc.
+     */
+    fun serverErrorSince(sinceMs: Long): Int? =
+        lastServerError.takeIf {
+            serverErrorsInARow >= MIN_SERVER_ERRORS && firstServerErrorMs >= sinceMs && lastDataAnswerMs < sinceMs
+        }
 
     /** A host failed to connect [MIN_FAILED_IN_A_ROW] times in a row and no server has sent data since [sinceMs]. */
     fun unreachableSince(sinceMs: Long): Boolean =
@@ -353,9 +375,13 @@ internal class ConnectWatch {
     fun reset() {
         failedInARow.clear()
         lastDataAnswerMs = 0L
+        serverErrorsInARow = 0
+        lastServerError = 0
+        firstServerErrorMs = 0L
     }
 
     companion object {
         const val MIN_FAILED_IN_A_ROW = 2
+        const val MIN_SERVER_ERRORS = 3
     }
 }

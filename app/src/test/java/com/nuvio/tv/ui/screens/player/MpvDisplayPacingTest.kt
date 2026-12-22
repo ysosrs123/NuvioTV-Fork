@@ -36,6 +36,31 @@ class MpvDisplayPacingTest {
     }
 
     @Test
+    fun `a retry of the same stream keeps its pacing when the probe comes back empty`() {
+        val memory = MpvAfrMemory("https://host/film.mkv", 23.976025f, 23.976f)
+        val pacing = MpvAfrPacing.decideForStart(0f, 0f, null, memory, "https://host/film.mkv", screenHz = 23.976025f)
+        assertEquals(23.976025, pacing!!.displayFps, 0.0001)
+    }
+
+    @Test
+    fun `a fresh match wins over the kept one`() {
+        val memory = MpvAfrMemory("https://host/film.mkv", 23.976025f, 23.976f)
+        val pacing = MpvAfrPacing.decideForStart(50f, 25f, null, memory, "https://host/film.mkv", screenHz = 50f)
+        assertEquals(50.0, pacing!!.displayFps, 0.0001)
+    }
+
+    @Test
+    fun `the kept pacing belongs to its own stream and screen rate`() {
+        val memory = MpvAfrMemory("https://host/film.mkv", 23.976025f, 23.976f)
+        assertNull(MpvAfrPacing.decideForStart(0f, 0f, null, memory, "https://host/other.mkv", 23.976025f))
+        assertNull(MpvAfrPacing.decideForStart(0f, 0f, null, memory, "https://host/film.mkv", 59.94f))
+        assertNull(MpvAfrPacing.decideForStart(0f, 0f, null, memory, "https://host/film.mkv", 0f))
+        assertNull(MpvAfrPacing.decideForStart(0f, 0f, null, memory, "", 23.976025f))
+        assertNull(MpvAfrPacing.decideForStart(0f, 0f, "0", memory, "https://host/film.mkv", 23.976025f))
+        assertNull(MpvAfrPacing.decideForStart(0f, 0f, null, null, "https://host/film.mkv", 23.976025f))
+    }
+
+    @Test
     fun `the system property turns it off`() {
         assertNull(MpvAfrPacing.decide(23.976f, 23.976f, "0"))
         assertNull(MpvAfrPacing.decide(23.976f, 23.976f, " 0 "))

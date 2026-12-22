@@ -24,6 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.lazy.LazyListState
@@ -88,7 +89,8 @@ internal fun StreamItem(
     showBadges: Boolean = true,
     onClick: () -> Unit,
     onFocusChanged: ((Boolean) -> Unit)? = null,
-    onUpKey: (() -> Unit)? = null
+    onUpKey: (() -> Unit)? = null,
+    reasonLine: String? = null
 ) {
     val releaseGroup = remember(stream) {
         DirectDebridStreamFilter.releaseGroupOf(stream)
@@ -157,8 +159,11 @@ internal fun StreamItem(
         above = if (badgePosition == StreamBadgePlacement.TOP) {
             { focused -> badgeRow(focused, Modifier.padding(bottom = NuvioTheme.spacing.xs)) }
         } else null,
-        below = if (badgePosition == StreamBadgePlacement.BOTTOM) {
-            { focused -> badgeRow(focused, Modifier.padding(top = NuvioTheme.spacing.xs)) }
+        below = if (badgePosition == StreamBadgePlacement.BOTTOM || reasonLine != null) {
+            { focused ->
+                if (badgePosition == StreamBadgePlacement.BOTTOM) badgeRow(focused, Modifier.padding(top = NuvioTheme.spacing.xs))
+                if (reasonLine != null) StreamRowReason(reasonLine, focused)
+            }
         } else null,
         trailing = null
     )
@@ -298,14 +303,18 @@ private fun streamFactsLine(facts: DirectDebridStreamFilter.StreamFacts): String
     return parts.joinToString(" · ")
 }
 
+/** Where chip [index] (0 is Refresh) sits in the row, past the [buttons] between Refresh and All. */
+internal fun chipRowItem(index: Int, buttons: Int): Int = if (index == 0) 0 else index + buttons
+
 /**
  * Chips sit in a LazyRow, so a chip scrolled out of view has no focus node and
  * requestFocus() on it fails without moving focus. Scroll it into the row first.
  */
-internal suspend fun LazyListState.focusChip(index: Int, chipFocusRequesters: List<FocusRequester>): Boolean {
+internal suspend fun LazyListState.focusChip(index: Int, chipFocusRequesters: List<FocusRequester>, buttons: Int = 0): Boolean {
     val requester = chipFocusRequesters.getOrNull(index) ?: return false
-    if (layoutInfo.visibleItemsInfo.none { it.index == index }) {
-        scrollToItem(index)
+    val item = chipRowItem(index, buttons)
+    if (layoutInfo.visibleItemsInfo.none { it.index == item }) {
+        scrollToItem(item)
         withFrameNanos {}
     }
     return runCatching { requester.requestFocus() }.getOrDefault(false)
@@ -325,7 +334,9 @@ internal fun AddonFilterChips(
     onUpKey: (() -> Unit)? = null,
     onFocusIndexChanged: (Int) -> Unit = {},
     chipListState: LazyListState = rememberLazyListState(),
-    debugTag: String = "AddonFilterChips"
+    debugTag: String = "AddonFilterChips",
+    /** Shown between Refresh and All, so only in a row that has Refresh. */
+    buttons: List<TabRowButton> = emptyList()
 ) {
     val isRtl = isRtlLayout()
     val chipMap = sourceChips.associateBy { it.name }
@@ -380,11 +391,24 @@ internal fun AddonFilterChips(
         // move actual focus to the correct chip so highlight doesn't stick on the wrong one.
         if (chipRowHasFocus) {
             withFrameNanos {}
-            chipListState.focusChip(idx, focusRequesters)
+            chipListState.focusChip(idx, focusRequesters, buttons.size)
         }
     }
     val scope = rememberCoroutineScope()
     val lastKeyRepeatDispatchRef = remember { java.util.concurrent.atomic.AtomicLong(0L) }
+    val buttonRequesters = remember(buttons.size) { List(buttons.size) { FocusRequester() } }
+    var focusedButton by remember { mutableStateOf(-1) }
+    fun focusButton(index: Int) {
+        val requester = buttonRequesters.getOrNull(index) ?: return
+        val item = 1 + index
+        scope.coroutineLaunch {
+            if (chipListState.layoutInfo.visibleItemsInfo.none { it.index == item }) {
+                chipListState.scrollToItem(item)
+                withFrameNanos {}
+            }
+            runCatching { requester.requestFocus() }
+        }
+    }
     fun moveFocusTo(targetIndex: Int) {
         focusedChipIndex = targetIndex
         if (hasRefresh && targetIndex == 0) {
@@ -405,7 +429,7 @@ internal fun AddonFilterChips(
         onAddonSelected(selectedFilter)
         scope.coroutineLaunch {
             withFrameNanos {}
-            chipListState.focusChip(targetIndex, focusRequesters)
+            chipListState.focusChip(targetIndex, focusRequesters, buttons.size)
         }
     }
 
@@ -414,9 +438,9 @@ internal fun AddonFilterChips(
     LaunchedEffect(focusedChipIndex) {
         val visibleItems = chipListState.layoutInfo.visibleItemsInfo
         if (focusedChipIndex >= 0 && !chipRowHasFocus &&
-            visibleItems.isNotEmpty() && visibleItems.none { it.index == focusedChipIndex }
+            visibleItems.isNotEmpty() && visibleItems.none { it.index == chipRowItem(focusedChipIndex, buttons.size) }
         ) {
-            chipListState.scrollToItem(focusedChipIndex)
+            chipListState.scrollToItem(chipRowItem(focusedChipIndex, buttons.size))
         }
     }
 
@@ -438,7 +462,7 @@ internal fun AddonFilterChips(
                 if (hasFocus && !chipRowHasFocus && isRtl) {
                     scope.coroutineLaunch {
                         withFrameNanos {}
-                        chipListState.focusChip(focusedChipIndex, focusRequesters)
+                        chipListState.focusChip(focusedChipIndex, focusRequesters, buttons.size)
                     }
                 }
                 chipRowHasFocus = hasFocus
@@ -460,27 +484,33 @@ internal fun AddonFilterChips(
 
                 val lastIndex = if (hasRefresh) orderedNames.size + 1 else orderedNames.size
                 val currentIdx = focusedChipIndex.coerceIn(0, lastIndex)
+                val forward = if (isRtl) androidx.compose.ui.input.key.Key.DirectionLeft else androidx.compose.ui.input.key.Key.DirectionRight
+                val back = if (isRtl) androidx.compose.ui.input.key.Key.DirectionRight else androidx.compose.ui.input.key.Key.DirectionLeft
+                val button = focusedButton
                 when (event.key) {
-                    androidx.compose.ui.input.key.Key.DirectionLeft -> {
-                        if (isRtl) {
-                            if (currentIdx < lastIndex) { moveFocusTo(currentIdx + 1); true } else true
-                        } else {
-                            if (currentIdx > 0) { moveFocusTo(currentIdx - 1); true } else true
+                    forward -> {
+                        when {
+                            button >= 0 -> if (button < buttons.lastIndex) focusButton(button + 1) else moveFocusTo(1)
+                            currentIdx == 0 && buttons.isNotEmpty() -> focusButton(0)
+                            currentIdx < lastIndex -> moveFocusTo(currentIdx + 1)
                         }
+                        true
                     }
-                    androidx.compose.ui.input.key.Key.DirectionRight -> {
-                        if (isRtl) {
-                            if (currentIdx > 0) { moveFocusTo(currentIdx - 1); true } else true
-                        } else {
-                            if (currentIdx < lastIndex) { moveFocusTo(currentIdx + 1); true } else true
+                    back -> {
+                        when {
+                            button >= 0 -> if (button > 0) focusButton(button - 1) else moveFocusTo(0)
+                            currentIdx == 1 && buttons.isNotEmpty() -> focusButton(buttons.lastIndex)
+                            currentIdx > 0 -> moveFocusTo(currentIdx - 1)
                         }
+                        true
                     }
                     else -> false
                 }
             }
     ) {
+        // Keyed, so focus stays on its chip when the buttons arrive in front of it.
         if (onRefresh != null) {
-            item {
+            item(key = "refresh") {
                 RefreshFilterChip(
                     onClick = onRefresh,
                     isLoading = isStillFetching,
@@ -498,7 +528,27 @@ internal fun AddonFilterChips(
             }
         }
 
-        item {
+        items(buttons.size, key = { "button_$it" }) { i ->
+            val button = buttons[i]
+            SourceStatusFilterChip(
+                name = button.label,
+                icon = button.icon,
+                isSelected = button.active,
+                onClick = button.onClick,
+                modifier = Modifier
+                    .focusRequester(buttonRequesters[i])
+                    .onFocusChanged {
+                        if (it.isFocused) {
+                            focusedButton = i
+                            refreshHasFocus = false
+                            // Coming back to the row lands on the selected tab, not on a button.
+                            focusedChipIndex = if (selectedAddon == null) 1 else (orderedNames.indexOf(selectedAddon) + 2).coerceAtLeast(1)
+                        } else if (focusedButton == i) focusedButton = -1
+                    }
+            )
+        }
+
+        item(key = "all") {
             val isAllSelected = selectedAddon == null && !refreshHasFocus
             val allChipIndex = if (hasRefresh) 1 else 0
             SourceStatusFilterChip(
@@ -519,7 +569,7 @@ internal fun AddonFilterChips(
             )
         }
 
-        items(orderedNames.size) { i ->
+        items(orderedNames.size, key = { "tab_$it" }) { i ->
             val addon = orderedNames[i]
             val chipStatus = chipMap[addon]?.status ?: SourceChipStatus.SUCCESS
             val isSelectable = addon in addons && chipStatus == SourceChipStatus.SUCCESS
@@ -542,4 +592,25 @@ internal fun AddonFilterChips(
             )
         }
     }
+}
+
+/** A button before the tabs (Sort, Filter), drawn with the same tab component; it opens something rather than selecting a source. */
+internal data class TabRowButton(
+    val label: String,
+    val active: Boolean,
+    val icon: androidx.compose.ui.graphics.vector.ImageVector,
+    val onClick: () -> Unit
+)
+
+@Composable
+private fun StreamRowReason(text: String, focused: Boolean) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodySmall,
+        color = com.nuvio.tv.ui.components.LocalPanelRowSubtitleColor.current
+            .takeOrElse { NuvioTheme.extendedColors.textSecondary },
+        maxLines = if (focused) 3 else 1,
+        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        modifier = Modifier.padding(top = NuvioTheme.spacing.xxs)
+    )
 }

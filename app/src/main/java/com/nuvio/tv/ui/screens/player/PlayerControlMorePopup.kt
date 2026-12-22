@@ -39,7 +39,7 @@ internal val LocalPlayerControlPopupPreview = staticCompositionLocalOf<PlayerCon
 @Composable
 internal fun PlayerControlMorePopup(layout: PlayerControlLayout, available: Set<PlayerControlAction>, targets: (PlayerControlAction) -> FocusRequester,
     playing: Boolean, preview: Boolean, selected: PlayerControlAction?, onClick: (PlayerControlAction) -> Unit,
-    onFocused: (PlayerControlAction) -> Unit, onDismiss: () -> Unit) {
+    onFocused: (PlayerControlAction) -> Unit, onDismiss: () -> Unit, onLongClick: (PlayerControlAction) -> (() -> Unit)? = { null }) {
     val v2 = LocalV2Appearance.current != null
     val context = LocalPlayerControlPopupPreview.current
     val activityDensity = LocalDensity.current
@@ -88,7 +88,7 @@ internal fun PlayerControlMorePopup(layout: PlayerControlLayout, available: Set<
                             }.onFocusChanged { if (it.hasFocus) {
                                 focusedAction = action; onFocused(action); scope.launch { requesters.getValue(action).bringIntoView() }
                             } })
-                    Button(onClick = { if (!preview) onClick(action) }, modifier = itemModifier,
+                    Button(onClick = { if (!preview) onClick(action) }, onLongClick = onLongClick(action).takeUnless { preview }, modifier = itemModifier,
                         colors = playerMoreButtonColors(v2), shape = ButtonDefaults.shape(shape = RoundedCornerShape(8.dp)),
                         border = ButtonDefaults.border(focusedBorder = if (v2) Border.None else Border(border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs), shape = RoundedCornerShape(8.dp))),
                         scale = ButtonDefaults.scale(focusedScale = 1f), contentPadding = PaddingValues(8.dp)) {

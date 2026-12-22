@@ -25,6 +25,7 @@ class StartupWatchdogDecisionTest {
         loadErrorSeen: Boolean = false,
         readWaitGiven: Boolean = false,
         bytesSinceLastCheck: Long = 0L,
+        firstDataSinceLastCheck: Boolean = false,
         decoderOpenedSinceLastCheck: Boolean = false,
         torrentProgressRose: Boolean = false,
         releaseTimedOutBefore: Boolean = false,
@@ -36,10 +37,24 @@ class StartupWatchdogDecisionTest {
         loadErrorSeen = loadErrorSeen,
         readWaitGiven = readWaitGiven,
         bytesSinceLastCheck = bytesSinceLastCheck,
+        firstDataSinceLastCheck = firstDataSinceLastCheck,
         decoderOpenedSinceLastCheck = decoderOpenedSinceLastCheck,
         torrentProgressRose = torrentProgressRose,
         releaseTimedOutBefore = releaseTimedOutBefore,
     )
+
+    @Test
+    fun aLinkThatOnlyJustStartedAnsweringGetsOneMoreInterval() {
+        // The add-on took 16.5 s to hand over the link; the first 490 KB landed just before the 20 s check.
+        assertEquals(Step.Extend, step(bytesSinceLastCheck = 490_000L, firstDataSinceLastCheck = true))
+        // Later, the same trickle is not progress.
+        assertEquals(Step.Fire("no_data_buffered"), step(elapsedMs = 40_000L, bytesSinceLastCheck = 490_000L))
+        // Not past the ceiling, and not with a stuck playback thread.
+        assertEquals(Step.Fire("no_data_buffered"),
+            step(elapsedMs = 60_000L, bytesSinceLastCheck = 490_000L, firstDataSinceLastCheck = true))
+        assertEquals(Step.Fire("decoder_unresponsive"),
+            step(playbackThreadAnswers = false, bytesSinceLastCheck = 490_000L, firstDataSinceLastCheck = true))
+    }
 
     @Test
     fun dataStillArrivingWithNothingBufferedYetGetsAnotherInterval() {

@@ -135,6 +135,11 @@ private fun actionCallback(action: PlayerControlAction, actions: V2PlayerActions
     PlayerControlAction.INFO -> actions.info
 }
 
+internal fun playerControlHold(action: PlayerControlAction, actions: V2PlayerActions): (() -> Unit)? = when (action) {
+    PlayerControlAction.SUBTITLES -> actions.subtitlesHold
+    else -> null
+}
+
 @Composable
 internal fun PlayerCustomControls(
     state: PlayerUiState,
@@ -257,6 +262,7 @@ internal fun PlayerCustomControls(
                     },
                     upFocus = if (hasSeekTimeline) progressFocus else progressUpFocus ?: containerFocus,
                     onBottom = actions.hide, onClick = ::invoke,
+                    onLongClick = { playerControlHold(it, actions) },
                     onFocused = { focus.lastFocused = it; actions.interaction() }, modifier = Modifier.weight(1f))
             }
             if (reportCodeVisible && !state.playbackIssueReportId.isNullOrBlank()) Text(

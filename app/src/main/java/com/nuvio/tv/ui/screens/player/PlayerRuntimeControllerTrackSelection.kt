@@ -648,13 +648,7 @@ internal fun PlayerRuntimeController.selectAddonSubtitle(subtitle: Subtitle, for
             var via = "file"
             val localPath = if (com.nuvio.tv.core.usenet.UsenetSidecar.isSubtitleUrl(subtitle.url)) subtitle.url else try {
                 val decodedBody = downloadSubtitleBody(subtitle.url, subtitle.lang, subtitle.headers)
-                val sanitized = SubtitleMojibakeSanitizer.sanitize(decodedBody).toString()
-                val cacheDir = java.io.File(context.cacheDir, "subtitles").also { it.mkdirs() }
-                com.nuvio.tv.core.player.sweepOldMpvSubtitleFilesOnce(cacheDir)
-                val ext = if (subtitle.url.contains(".vtt", ignoreCase = true)) "vtt" else "srt"
-                val file = java.io.File(cacheDir, "mpv_${subtitle.id.hashCode()}.$ext")
-                file.writeText(sanitized, Charsets.UTF_8)
-                file.absolutePath
+                writeMpvAddonSubtitleFile(context.cacheDir, subtitle.id, subtitle.url, decodedBody).absolutePath
             } catch (e: CancellationException) {
                 throw e
             } catch (e: com.nuvio.tv.core.player.SubtitleArchiveException) {
@@ -970,6 +964,15 @@ internal fun PlayerRuntimeController.persistTrackPreference() {
         scope.launch {
             trackPreferenceDataStore.saveSubtitleDelayMs(vid, currentDelayMs.takeIf { it != 0 })
         }
+    }
+}
+
+/** A delay step saves only the delay, and a run of steps saves once they pause. */
+internal fun PlayerRuntimeController.persistSubtitleDelaySoon() {
+    val vid = currentVideoId?.takeIf { it.isNotBlank() } ?: return
+    val delayMs = _uiState.value.subtitleDelayMs
+    subtitleDelaySave.submit {
+        trackPreferenceDataStore.saveSubtitleDelayMs(vid, delayMs.takeIf { it != 0 })
     }
 }
 

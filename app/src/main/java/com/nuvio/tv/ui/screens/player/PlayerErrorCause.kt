@@ -106,8 +106,9 @@ internal class OutsideFailureStreak {
         val shared = OutsideFailureStreak()
 
         /**
-         * A notice video and an unreachable server keep Send: both are read from the file's shape or from connection
-         * failures, which can misfire, and the report is the only way to tell a wrong verdict from a right one.
+         * A notice video keeps Send: it is read from the file's shape, which can misfire, and the report is the only
+         * way to tell a wrong verdict from a right one. A silent or unreachable server comes back to Send through the
+         * streak, so a box that reaches no server at all can still report once a few sources failed the same way.
          * A server fault (5xx) names its cause but keeps Send: Arc should have moved on by itself. A 428 keeps it
          * too: the server asks for something in the request, which Arc cannot rule out as its own. So does a 400,
          * which only has a card for a link that ran out in a pause: Arc could have asked for a fresh link.
@@ -125,6 +126,8 @@ internal class OutsideFailureStreak {
             PlayerErrorCause.SlowDelivery,
             PlayerErrorCause.SlowEverywhere -> true
             PlayerErrorCause.SourceSlow -> proven
+            PlayerErrorCause.ServerSilent,
+            PlayerErrorCause.ServerUnreachable -> true
             PlayerErrorCause.ServerRefused ->
                 httpStatus == null || (httpStatus !in 500..599 && httpStatus != 428 && httpStatus != 400)
             else -> viewerSide(cause, proven)
@@ -307,6 +310,11 @@ internal object PlayerErrorCauses {
     /** The player has waited at least [STALL_CHECK_MS] since [sinceMs] while a server refused every connection. */
     fun stallIsUnreachable(waiting: Boolean, sinceMs: Long, nowMs: Long, unreachableSince: Boolean): Boolean =
         waiting && sinceMs > 0L && nowMs - sinceMs >= STALL_CHECK_MS && unreachableSince
+
+    /** The same wait while the servers kept answering with a server error. */
+    fun stallIsServerError(waiting: Boolean, sinceMs: Long, nowMs: Long, serverError: Int?): Boolean =
+        waiting && sinceMs > 0L && nowMs - sinceMs >= STALL_CHECK_MS && serverError != null && serverError >= 500
+
     /**
      * A start that received the film but stalled going for the index, on a server proven to send every file only from
      * its beginning. A start that already left the index out is judged by the slow and silent checks instead.
@@ -736,6 +744,15 @@ internal fun providerNoticeCard(context: Context, source: String?): PlayerErrorC
         context.getString(R.string.player_error_card_notice_title),
         context.getString(R.string.player_error_card_notice),
         PlayerErrorCauses.factsLine(source)
+    )
+
+/** An episode that plays a file far longer than the episode: the source likely sent another title. */
+internal fun wrongLengthCard(context: Context, fileMinutes: Long, episodeMinutes: Long, source: String?): PlayerErrorCard =
+    PlayerErrorCard(
+        PlayerErrorCause.ProviderNotice,
+        context.getString(R.string.player_check_wrong_length_title),
+        context.getString(R.string.player_check_wrong_length, fileMinutes, episodeMinutes),
+        PlayerErrorCauses.factsLine(source, "$fileMinutes min", "$episodeMinutes min expected")
     )
 
 /** The card for a fatal player error, or null when Arc cannot prove where the problem comes from. */

@@ -238,10 +238,13 @@ private fun PlayerRuntimeController.startMpvPlayback(
         mpvLastRequestedStartPositionMs = initialResumePosition.coerceAtLeast(0L)
         mpvLastRequestedStartUrl = url
         mpvLastRequestedStartPercent = initialResumePercent
-        val pacing = MpvAfrPacing.decide(
+        val pacing = MpvAfrPacing.decideForStart(
             displayHz = mpvAfrDisplayHz,
             filmFps = _uiState.value.detectedFrameRate,
-            property = MpvAfrPacing.systemProperty()
+            property = MpvAfrPacing.systemProperty(),
+            memory = mpvAfrMemory,
+            streamUrl = currentStreamUrl,
+            screenHz = currentHostActivity()?.window?.decorView?.display?.mode?.refreshRate ?: 0f
         )
         view.applyDisplayPacing(pacing)
         if (pacing != null) {
@@ -495,6 +498,7 @@ internal fun PlayerRuntimeController.releaseForBackground(atPause: Boolean = fal
     // scrobble ran; do both while the player still reports a position.
     saveWatchProgress()
     emitPauseScrobbleForCurrentProgress()
+    emitBackgroundStopScrobble()
     pendingBackgroundCrashRecovery = true
     errorRetryJob?.cancel()
     // The same off-screen-thread close as leaving the player (Home, the box going to sleep), and the buffer
@@ -590,9 +594,10 @@ internal fun PlayerRuntimeController.markMpvChaptersStale() {
 /**
  * Progress-tick entry point. Reading the track list costs about a dozen synchronous mpv property
  * reads per track on the main thread, so the tick only re-reads it after mpv reports a
- * track-list change. The track decisions still run on every tick, on the tracks already known:
+ * track-list change. The track decisions are checked on every tick, on the tracks already known:
  * some of them wait on things that are not track-list changes, such as the first frame or
- * add-on subtitles arriving one add-on at a time.
+ * add-on subtitles arriving one add-on at a time. The subtitle decision only runs again when
+ * one of its inputs has changed.
  */
 internal fun PlayerRuntimeController.updateMpvTracksOnTick() {
     updateMpvHdrVideoState()
@@ -609,7 +614,28 @@ internal fun PlayerRuntimeController.updateMpvTracksOnTick() {
         audioTracks = state.audioTracks,
         subtitleTracks = state.subtitleTracks
     )
-    tryAutoSelectPreferredSubtitleFromAvailableTracks()
+    val inputs = AutoSubtitleEvalInputs(
+        streamUrl = currentStreamUrl,
+        targets = subtitleLanguageTargets(state.subtitleStyle),
+        useForcedSubtitles = state.subtitleStyle.useForcedSubtitles,
+        preferSdh = state.subtitleStyle.preferSdhSubtitles,
+        preferAddonSubtitles = state.subtitleStyle.preferAddonSubtitles,
+        preferredAudioLanguages = mpvPreferredAudioLanguages,
+        selectedAudioTrack = selectedAudioTrackForSubtitleMatching(state),
+        subtitleTracks = state.subtitleTracks,
+        selectedSubtitleTrackIndex = state.selectedSubtitleTrackIndex,
+        addonSubtitles = state.addonSubtitles,
+        selectedAddonSubtitle = state.selectedAddonSubtitle,
+        isLoadingAddonSubtitles = state.isLoadingAddonSubtitles,
+        textTracksScanned = hasScannedTextTracksOnce,
+        playerReady = mpvView != null,
+        autoSubtitleSelected = autoSubtitleSelected,
+        userSelectedSubtitle = isUserExplicitSubtitleSelection,
+        serverBurnedInSubtitle = hasBurnedInServerSubtitle
+    )
+    if (autoSubtitleEvalGate.shouldEvaluate(inputs)) {
+        tryAutoSelectPreferredSubtitleFromAvailableTracks()
+    }
 }
 
 /**
