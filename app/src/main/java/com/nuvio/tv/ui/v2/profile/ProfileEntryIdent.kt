@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.v2.profile
 
+import android.graphics.PixelFormat
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -9,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import android.os.SystemClock
 import android.provider.Settings
+import android.view.Window
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -202,6 +205,16 @@ class StartPicture(private val drawable: Drawable?, private val onEnd: () -> Uni
         picture.setBounds(0, 0, size.width.roundToInt(), size.height.roundToInt())
         drawIntoCanvas { picture.draw(it.nativeCanvas) }
     }
+}
+
+/**
+ * Paints the start window. Android decides once, from the window's first format, whether to clear it before each frame,
+ * so it has to be see-through from the start: a film with true black bars leaves the bars unpainted, and in a window
+ * that is never cleared the last picture stays in them.
+ */
+fun Window.openStartWindow(colour: Int) {
+    setFormat(PixelFormat.TRANSLUCENT)
+    setBackgroundDrawable(ColorDrawable(colour))
 }
 
 /** Draws the start window's picture while it is showing, otherwise [color]. */

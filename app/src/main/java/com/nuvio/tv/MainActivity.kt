@@ -9,6 +9,7 @@ import com.nuvio.tv.ui.v2.appearance.rememberStableUiScale
 import com.nuvio.tv.ui.v2.appearance.rememberUiCanvasSnapshot
 import com.nuvio.tv.ui.v2.components.arcSurfaceColor
 import com.nuvio.tv.ui.v2.scale.rememberPlayerUiVisible
+import com.nuvio.tv.ui.v2.profile.openStartWindow
 import com.nuvio.tv.ui.v2.profile.startPicture
 import com.nuvio.tv.ui.v2.profile.startPictureOr
 import com.nuvio.tv.ui.util.isRtlLayout
@@ -477,9 +478,7 @@ open class MainActivity : ComponentActivity() {
         val startPicture = com.nuvio.tv.ui.v2.profile.StartPicture(
             ColorDrawable(startColour).takeIf { savedInstanceState == null }
         ) { window?.setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT)) }
-        window?.setBackgroundDrawable(
-            ColorDrawable(if (startPicture.showing) startColour else android.graphics.Color.TRANSPARENT)
-        )
+        window?.openStartWindow(if (startPicture.showing) startColour else android.graphics.Color.TRANSPARENT)
 
         // Wire the Activity-level launcher to the tracker
         externalPlaybackTracker.activityLauncher = externalPlayerLauncher
