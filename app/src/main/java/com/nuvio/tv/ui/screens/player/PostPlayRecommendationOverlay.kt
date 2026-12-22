@@ -544,11 +544,14 @@ private fun PostPlayRecommendationSummary(
             val showLogo = !displayedRecommendation.logo.isNullOrBlank() && !logoLoadFailed &&
                 !com.nuvio.tv.ui.components.titlesAsText()
             if (showLogo) {
-                AsyncImage(
-                    model = ImageRequest.Builder(context)
+                val logoRequest = remember(context, displayedRecommendation.logo) {
+                    ImageRequest.Builder(context)
                         .data(displayedRecommendation.logo)
                         .crossfade(true)
-                        .build(),
+                        .build()
+                }
+                AsyncImage(
+                    model = logoRequest,
                     contentDescription = displayedRecommendation.title,
                     onError = { logoLoadFailed = true },
                     contentScale = ContentScale.Fit,

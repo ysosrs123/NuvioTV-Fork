@@ -1,5 +1,6 @@
 package com.nuvio.tv
 
+import com.nuvio.tv.ui.v2.atmosphere.noirDollyCapture
 import androidx.compose.runtime.SideEffect
 import com.nuvio.tv.data.local.DeviceUiPreferenceStore
 import com.nuvio.tv.data.local.V2AppearancePreferenceStore
@@ -7,7 +8,7 @@ import com.nuvio.tv.ui.v2.appearance.ResolvedAppearance
 import com.nuvio.tv.ui.v2.appearance.rememberStableUiScale
 import com.nuvio.tv.ui.v2.appearance.rememberUiCanvasSnapshot
 import com.nuvio.tv.ui.v2.components.arcSurfaceColor
-import com.nuvio.tv.ui.v2.scale.isPlayerUiVisible
+import com.nuvio.tv.ui.v2.scale.rememberPlayerUiVisible
 import com.nuvio.tv.ui.v2.profile.startPicture
 import com.nuvio.tv.ui.v2.profile.startPictureOr
 import com.nuvio.tv.ui.util.isRtlLayout
@@ -422,6 +423,8 @@ open class MainActivity : ComponentActivity() {
 
     private lateinit var jankStats: JankStats
     private val qualityGovernor = com.nuvio.tv.ui.v2.quality.AutomaticQualityGovernor()
+    @Volatile private var qualityJankEvery = 0
+    private var qualityFrameIndex = 0
 
     /** Activity-level launcher for external video players. Survives all navigation changes. */
     private val externalPlayerLauncher = registerForActivityResult(
@@ -470,12 +473,13 @@ open class MainActivity : ComponentActivity() {
         window?.decorView?.let { com.nuvio.tv.core.util.StartupLatencyTrace.coldOnFirstDraw(it, "first_frame") }
         com.nuvio.tv.core.performance.DetailEntryTrace.attach(window)
         isFirstResumeAfterCreate = true
+        val startColour = androidx.core.content.ContextCompat.getColor(this, R.color.splash_background)
         val startPicture = com.nuvio.tv.ui.v2.profile.StartPicture(
-            window?.decorView?.background?.constantState?.newDrawable(resources)?.takeIf {
-                savedInstanceState == null && com.nuvio.tv.ui.brand.ArcStartHandoff.windowCarriesMark(android.os.Build.VERSION.SDK_INT)
-            }
+            ColorDrawable(startColour).takeIf { savedInstanceState == null }
         ) { window?.setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT)) }
-        if (!startPicture.showing) window?.setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT))
+        window?.setBackgroundDrawable(
+            ColorDrawable(if (startPicture.showing) startColour else android.graphics.Color.TRANSPARENT)
+        )
 
         // Wire the Activity-level launcher to the tracker
         externalPlaybackTracker.activityLauncher = externalPlayerLauncher
@@ -534,7 +538,7 @@ open class MainActivity : ComponentActivity() {
         val launchSeason = intent?.getIntExtra("season", -1)?.takeIf { it >= 0 }
         val launchEpisode = intent?.getIntExtra("episode", -1)?.takeIf { it >= 0 }
         val launchEpisodeTitle = intent?.getStringExtra("episodeTitle")
-        captureDeepLinkIntent(intent)
+        pendingDeepLinkUrl.value = launchDeepLink(intent?.dataString, savedInstanceState != null, intent?.flags ?: 0)
 
         setContent { InstallGentlePrefetchScheduler(); LauncherOnlySemantics(rememberLauncherOnlyAccessibility().value) {
             var hasSelectedProfileThisSession by rememberSaveable { mutableStateOf(false) }
@@ -784,6 +788,7 @@ open class MainActivity : ComponentActivity() {
                 return@LauncherOnlySemantics
             }
             SideEffect { com.nuvio.tv.core.util.StartupLatencyTrace.coldOnce("prefs_ready") }
+            SideEffect { com.nuvio.tv.ui.components.SoftStill.applyStored(device.offscreenStillKey) }
             var playbackUiActive by remember { mutableStateOf(false) }
             val profileEntry = remember { com.nuvio.tv.ui.v2.profile.ProfileEntryState() }
             var entryConsumedKey by remember { mutableStateOf<Int?>(null) }
@@ -886,13 +891,20 @@ open class MainActivity : ComponentActivity() {
                             android.view.KeyEvent.KEYCODE_DPAD_UP,
                             android.view.KeyEvent.KEYCODE_DPAD_DOWN,
                             android.view.KeyEvent.KEYCODE_DPAD_LEFT,
-                            android.view.KeyEvent.KEYCODE_DPAD_RIGHT,
-                            android.view.KeyEvent.KEYCODE_DPAD_CENTER,
-                            android.view.KeyEvent.KEYCODE_NUMPAD_ENTER,
-                            android.view.KeyEvent.KEYCODE_ENTER -> {
+                            android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> {
                                 if (event.nativeKeyEvent.action == android.view.KeyEvent.ACTION_DOWN) {
                                     entryConsumedKey = event.nativeKeyEvent.keyCode
                                     profileEntry.requestReveal()
+                                }
+                                true
+                            }
+                            android.view.KeyEvent.KEYCODE_DPAD_CENTER,
+                            android.view.KeyEvent.KEYCODE_NUMPAD_ENTER,
+                            android.view.KeyEvent.KEYCODE_ENTER -> {
+                                // The press that picked the profile is still down as the intro appears: only a new one skips.
+                                if (event.nativeKeyEvent.action == android.view.KeyEvent.ACTION_DOWN && event.nativeKeyEvent.repeatCount == 0) {
+                                    entryConsumedKey = event.nativeKeyEvent.keyCode
+                                    profileEntry.skip()
                                 }
                                 true
                             }
@@ -1028,7 +1040,7 @@ open class MainActivity : ComponentActivity() {
                         DisposableEffect(Unit) { onDispose { com.nuvio.tv.ui.brand.ArcIntroPrep.leftEarlyScreen() } }
                         LaunchedEffect(pickerFocusId, pickerPalette, pickerStone, mainUiPrefs.experienceModeLoaded, device.interfaceExperience, appearance.introAnimationEnabled) {
                             if (mainUiPrefs.experienceModeLoaded && appearance.introAnimationEnabled && !profileEntry.hasRunThisSession &&
-                                device.interfaceExperience == com.nuvio.tv.domain.model.InterfaceExperience.NUVIO_V2) {
+                                appearance.introStyle == com.nuvio.tv.domain.model.IntroStyle.IGNITION) {
                                 // After the page's own first frames, and at background priority, so the page is not held up.
                                 repeat(3) { withFrameNanos { } }
                                 // The art follows the profile the focus rests on, since that is the one about to be picked.
@@ -1042,9 +1054,7 @@ open class MainActivity : ComponentActivity() {
                             onProfileFocusSettled = { pickerFocusId = it },
                             onProfileSelected = {
                                 v2ProfilePickerRequested = false
-                                if (device.interfaceExperience == com.nuvio.tv.domain.model.InterfaceExperience.NUVIO_V2) {
-                                    profileEntry.start(appearance.introAnimationEnabled)
-                                }
+                                profileEntry.start(appearance.introAnimationEnabled)
                                 hasSelectedProfileThisSession = true
                                 if (authManager.authState.value is AuthState.FullAccount) {
                                     startupSyncService.requestSyncNow()
@@ -1061,7 +1071,7 @@ open class MainActivity : ComponentActivity() {
                     val rootView = LocalView.current
                     LaunchedEffect(introPalette, introStone, mainUiPrefs.experienceModeLoaded, device.interfaceExperience, appearance.introAnimationEnabled) {
                         if (mainUiPrefs.experienceModeLoaded && appearance.introAnimationEnabled && !profileEntry.hasRunThisSession &&
-                            device.interfaceExperience == com.nuvio.tv.domain.model.InterfaceExperience.NUVIO_V2) {
+                            appearance.introStyle == com.nuvio.tv.domain.model.IntroStyle.IGNITION) {
                             com.nuvio.tv.ui.brand.ArcIntroPrep.warm(context, introPalette, rootView.width, rootView.height, stone = introStone)
                             com.nuvio.tv.ui.brand.ArcIntroPrep.hurry()
                         }
@@ -1147,8 +1157,7 @@ open class MainActivity : ComponentActivity() {
                     // A handoff that loses Home (profiles arriving after the first sign-in) must not keep holding the keys.
                     DisposableEffect(profileEntry) { onDispose { profileEntry.finish() } }
                     LaunchedEffect(device.interfaceExperience) {
-                        if (device.interfaceExperience == com.nuvio.tv.domain.model.InterfaceExperience.NUVIO_V2 &&
-                            profileEntry.shouldStartOnEntry() && !playbackUiActive) profileEntry.start(appearance.introAnimationEnabled)
+                        if (profileEntry.shouldStartOnEntry() && !playbackUiActive) profileEntry.start(appearance.introAnimationEnabled)
                     }
                     val v2Appearance = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current
                     val sidebarCollapsed = mainUiPrefs.sidebarCollapsed
@@ -1176,9 +1185,19 @@ open class MainActivity : ComponentActivity() {
                                 LocalNavViewModelStoreOwner provides navViewModelStoreOwner,
                                 com.nuvio.tv.ui.screens.calendar.LocalCalendarReminderCenter provides calendarReminders
                             ) {
-                                androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxSize()) {
+                                val noirDollyScope = androidx.compose.runtime.rememberCoroutineScope()
+                                val noirDolly = remember { com.nuvio.tv.ui.v2.atmosphere.NoirDolly(noirDollyScope) }
+                                CompositionLocalProvider(com.nuvio.tv.ui.v2.atmosphere.LocalNoirDolly provides noirDolly) {
+                                androidx.compose.foundation.layout.Box(
+                                    modifier = Modifier.fillMaxSize().then(
+                                        if (com.nuvio.tv.ui.v2.atmosphere.LocalAtmosphere.current?.active?.theme ==
+                                            com.nuvio.tv.domain.model.AtmosphereTheme.NOIR) Modifier.noirDollyCapture(noirDolly) else Modifier
+                                    )
+                                ) {
                                 NuvioNavHost(navController, startDestination, hideBuiltInHeaders = hideHeaders)
                                 FormatCheckHost(navController)
+                                com.nuvio.tv.ui.v2.atmosphere.NoirDollyOverlay(noirDolly)
+                                }
                                 }
                             }
                         }
@@ -1191,10 +1210,10 @@ open class MainActivity : ComponentActivity() {
                     LaunchedEffect(actualRoute) {
                         com.nuvio.tv.data.repository.ArcBreadcrumbs.note("screen ${actualRoute?.substringBefore('?') ?: "none"}")
                     }
+                    val playerShown = rememberPlayerUiVisible(navController,
+                        { navBackStackEntry?.destination?.route }, { visibleEntries.map { it.destination.route } })
                     SideEffect {
-                        playbackUiActive = isPlayerUiVisible(
-                            actualRoute, visibleEntries.map { it.destination.route }
-                        )
+                        playbackUiActive = playerShown
                         searchKeyOpensSearch = searchButtonOpensSearch(actualRoute, playbackUiActive)
                     }
                     val tryingAtmosphere = atmosphereTrial != null
@@ -1486,12 +1505,18 @@ open class MainActivity : ComponentActivity() {
                             allowed = device.interfaceExperience == com.nuvio.tv.domain.model.InterfaceExperience.NUVIO_V2 &&
                                 device.visualQualityMode == com.nuvio.tv.domain.model.VisualQualityMode.AUTOMATIC &&
                                 actualRoute in rootRoutes &&
-                                !isPlayerUiVisible(actualRoute, visibleEntries.map { it.destination.route }) &&
+                                !playerShown &&
                                 canvas.refreshRateHz?.let { it in 58f..62f } == true,
                             destination = actualRoute,
                             stableUtility = actualRoute == Screen.Settings.route,
                             currentTier = qualityDecision.tier
                         )
+                    }
+                    val qualityPopups = com.nuvio.tv.ui.v2.components.LocalPopupGlassBackdrop.current
+                    LaunchedEffect(qualityPopups) {
+                        if (qualityPopups != null) snapshotFlow { qualityPopups.covers > 0 }.collect { open ->
+                            qualityGovernor.overlay(System.nanoTime(), open)
+                        }
                     }
 
                     val strNavHome = stringResource(R.string.nav_home)
@@ -1748,7 +1773,11 @@ open class MainActivity : ComponentActivity() {
                                             com.nuvio.tv.core.atmosphere.sound.AtmosphereOpening.soundUri(context, active)
                                         }
                                     },
-                                    lessFlashing = atmosphereSettings.lessFlashing || opening?.lessFlashing == true
+                                    lessFlashing = atmosphereSettings.lessFlashing || opening?.lessFlashing == true,
+                                    style = appearance.introStyle,
+                                    glow = appearance.introGlow(
+                                        com.nuvio.tv.ui.v2.components.arcLook() == com.nuvio.tv.ui.v2.components.ArcLook.PURE_BLACK
+                                    )
                                 ) {
                                     v2ProfilePickerRequested = true
                                     hasSelectedProfileThisSession = false
@@ -1756,13 +1785,13 @@ open class MainActivity : ComponentActivity() {
                             } else if (
                                 startPicture.showing && com.nuvio.tv.ui.v2.profile.EntryIdentPolicy.introComing(
                                     pending = profileEntry.pending,
-                                    nuvioV2 = device.interfaceExperience == com.nuvio.tv.domain.model.InterfaceExperience.NUVIO_V2,
+                                    nuvioV2 = true,
                                     introEnabled = appearance.introAnimationEnabled,
                                     startsOnEntry = profileEntry.shouldStartOnEntry(),
                                     playbackUiActive = playbackUiActive
                                 )
                             ) {
-                                // The ident starts with the next frame: keep the start window's mark over Home until then.
+                                // The ident starts with the next frame: keep the start window's colour over Home until then.
                                 Box(Modifier.fillMaxSize().startPicture(startPicture))
                             } else {
                                 SideEffect { startPicture.end() }
@@ -1824,7 +1853,9 @@ open class MainActivity : ComponentActivity() {
 
         com.nuvio.tv.ui.v2.diagnostics.UiFrameDiagnostics.frames.clear()
         jankStats = JankStats.createAndTrack(window) { frameData ->
-            qualityGovernor.frame(System.nanoTime(), frameData.isJank)
+            val every = qualityJankEvery
+            val forcedJank = every > 0 && ++qualityFrameIndex % every == 0
+            qualityGovernor.frame(System.nanoTime(), frameData.isJank || forcedJank)
             com.nuvio.tv.ui.v2.diagnostics.UiFrameDiagnostics.frames.record(
                 System.nanoTime(), frameData.frameDurationUiNanos, frameData.isJank
             )
@@ -1841,6 +1872,12 @@ open class MainActivity : ComponentActivity() {
         } }
     }
 
+    /** Box testing only: `adb shell setprop debug.arc.quality.jank 3` makes every third frame count as late for the quality governor. */
+    private fun qualityJankTestEvery(): Int = runCatching {
+        (Class.forName("android.os.SystemProperties").getMethod("get", String::class.java)
+            .invoke(null, "debug.arc.quality.jank") as? String)?.trim()?.toIntOrNull()
+    }.getOrNull()?.takeIf { it > 0 } ?: 0
+
     private fun runForegroundResumeSync() {
         (application as? NuvioApplication)?.startDeferredServices()
         memberAccessRepository.refreshIfStale()
@@ -1856,6 +1893,7 @@ open class MainActivity : ComponentActivity() {
         com.nuvio.tv.data.repository.ArcHeartbeat.noteFront(true)
         com.nuvio.tv.core.image.PosterUpdates.cameBack(System.currentTimeMillis(), android.os.SystemClock.elapsedRealtime())
         ambientIdleController.dismiss()
+        qualityJankEvery = qualityJankTestEvery()
         qualityGovernor.resume(System.nanoTime())
         if (::jankStats.isInitialized) jankStats.isTrackingEnabled = true
         val firstResume = isFirstResumeAfterCreate

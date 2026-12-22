@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.components
 
+import androidx.compose.ui.draw.drawBehind
+import com.nuvio.tv.ui.v2.appearance.rememberProgressFill
 import com.nuvio.tv.ui.screens.home.rowFocusRing
 import com.nuvio.tv.ui.screens.home.rowOwnFocusEdge
 import androidx.compose.runtime.DisposableEffect
@@ -100,11 +102,11 @@ import com.nuvio.tv.domain.model.ContinueWatchingCardStyle
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.TextStyle
 import com.nuvio.tv.domain.model.CardDepthStyle
 import kotlinx.coroutines.delay
+import com.nuvio.tv.ui.util.contentTextDirection
 
 private val BadgeShape = RoundedCornerShape(NuvioTheme.radii.xs)
 
@@ -457,8 +459,15 @@ internal fun continueWatchingImageCacheKey(
     model: String?,
     widthPx: Int,
     heightPx: Int,
-    shouldBlur: Boolean
-): String = "${model}_${widthPx}x${heightPx}_blur${shouldBlur}"
+    shouldBlur: Boolean,
+    radiusPx: Int
+): String = "${model}_${widthPx}x${heightPx}_blur" + if (shouldBlur) "r$radiusPx" else "0"
+
+// One blur when the picture loads, strong enough to hide the spoiler on its own; follows density like the request size.
+internal fun continueWatchingBlurRadiusPx(density: Float): Int = (22f * density).roundToInt().coerceIn(8, 250)
+
+internal fun continueWatchingBlur(density: Float) =
+    com.nuvio.tv.ui.util.BlurTransformation(radius = continueWatchingBlurRadiusPx(density))
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
@@ -623,23 +632,25 @@ fun ContinueWatchingCard(
     // Focus is read by the small scopes below, so a focus change does not recompose the card.
     val titleSettled = remember(titleText) { mutableStateOf(false) }
     TitleSettleWork(isFocused, titleText, titleSettled)
+    val noirGrey = noirPosterGrey(isFocused)
     val titleMarqueeActive = remember(isFocused, titleSettled) {
         derivedStateOf { isFocused.value && titleSettled.value }
     }
     val homeImagePriority = com.nuvio.tv.core.image.LocalHomePosterPriority.current
-    val imageRequest = remember(effectiveImageModel, requestWidthPx, requestHeightPx, shouldBlur, homeImagePriority) {
+    val imageRequest = remember(effectiveImageModel, requestWidthPx, requestHeightPx, shouldBlur, homeImagePriority, density) {
         val builder = ImageRequest.Builder(context)
             .data(effectiveImageModel)
             .homePosterPriority(homeImagePriority)
             .crossfade(false)
             .memoryCacheKey(
                 continueWatchingImageCacheKey(
-                    effectiveImageModel, requestWidthPx, requestHeightPx, shouldBlur
+                    effectiveImageModel, requestWidthPx, requestHeightPx, shouldBlur,
+                    continueWatchingBlurRadiusPx(density.density)
                 )
             )
             .size(width = requestWidthPx, height = requestHeightPx)
             .apply {
-                if (shouldBlur) transformations(com.nuvio.tv.ui.util.BlurTransformation())
+                if (shouldBlur) transformations(continueWatchingBlur(density.density))
             }
         continueWatchingFallbackExtras(item, effectiveImageModel).takeIf { it.isNotEmpty() }
             ?.let(builder::memoryCacheKeyExtras)
@@ -722,7 +733,7 @@ fun ContinueWatchingCard(
             WideCardContent(
                 imageRequest = imageRequest,
                 effectiveImageModel = effectiveImageModel,
-                shouldBlur = shouldBlur,
+                noirGrey = noirGrey,
                 backgroundPainter = backgroundPainter,
                 stripWidth = artworkWidth,
                 stripHeight = imageHeight,
@@ -786,52 +797,55 @@ fun ContinueWatchingCard(
                 if (effectiveImageModel.isNullOrBlank()) {
                     MonochromePosterPlaceholder()
                 } else {
-                    AsyncImage(
-                        model = imageRequest,
-                        contentDescription = null,
-                        // The box above clips to the same shape. The gradient keeps text on the artwork legible.
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .then(
-                                if (textBelowArtwork) {
-                                    Modifier
-                                } else {
-                                    Modifier.drawWithCache {
-                                        val startYPos = size.height * 0.45f
-                                        val gradient = Brush.verticalGradient(
-                                            colorStops = arrayOf(
-                                                0.0f to Color.Transparent,
-                                                0.6f to bgColor.copy(alpha = 0.7f),
-                                                1.0f to bgColor.copy(alpha = 0.95f)
-                                            ),
-                                            startY = startYPos,
-                                            endY = size.height
-                                        )
-                                        onDrawWithContent {
-                                            drawContent()
-                                            drawRect(
-                                                brush = gradient,
-                                                topLeft = Offset(-2f, startYPos),
-                                                size = Size(size.width + 4f, (size.height - startYPos) + 4f)
+                    NoirPosterTone(noirGrey) { tone ->
+                        AsyncImage(
+                            model = imageRequest,
+                            contentDescription = null,
+                            // The box above clips to the same shape. The gradient keeps text on the artwork legible.
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .then(
+                                    if (textBelowArtwork) {
+                                        Modifier
+                                    } else {
+                                        Modifier.drawWithCache {
+                                            val startYPos = size.height * 0.45f
+                                            val gradient = Brush.verticalGradient(
+                                                colorStops = arrayOf(
+                                                    0.0f to Color.Transparent,
+                                                    0.6f to bgColor.copy(alpha = 0.7f),
+                                                    1.0f to bgColor.copy(alpha = 0.95f)
+                                                ),
+                                                startY = startYPos,
+                                                endY = size.height
                                             )
+                                            onDrawWithContent {
+                                                drawContent()
+                                                drawRect(
+                                                    brush = gradient,
+                                                    topLeft = Offset(-2f, startYPos),
+                                                    size = Size(size.width + 4f, (size.height - startYPos) + 4f)
+                                                )
+                                            }
                                         }
                                     }
-                                }
-                            ),
-                        placeholder = backgroundPainter,
-                        error = backgroundPainter,
-                        fallback = backgroundPainter,
-                        contentScale = ContentScale.Crop,
-                        onError = {
-                            // Primary image failed (e.g. broken thumbnail URL) — remember and try fallback.
-                            if (!usesFallbackImage && effectiveImageModel != null) {
-                                brokenImageUrls.add(effectiveImageModel)
-                                if (fallbackImageModel != null && fallbackImageModel != effectiveImageModel) {
-                                    usesFallbackImage = true
+                                ),
+                            placeholder = backgroundPainter,
+                            error = backgroundPainter,
+                            fallback = backgroundPainter,
+                            contentScale = ContentScale.Crop,
+                            colorFilter = tone,
+                            onError = {
+                                // Primary image failed (e.g. broken thumbnail URL) — remember and try fallback.
+                                if (!usesFallbackImage && effectiveImageModel != null) {
+                                    brokenImageUrls.add(effectiveImageModel)
+                                    if (fallbackImageModel != null && fallbackImageModel != effectiveImageModel) {
+                                        usesFallbackImage = true
+                                    }
                                 }
                             }
-                        }
-                    )
+                        )
+                    }
                 }
 
                 if (item.shufflePlayback) EpisodeShuffleBadge(Modifier.align(Alignment.TopStart))
@@ -902,12 +916,13 @@ fun ContinueWatchingCard(
                                 .height(3.dp)
                                 .background(Color.Black.copy(alpha = 0.3f))
                         ) {
+                            val barFill = rememberProgressFill()
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth(progressFraction)
                                     .clip(RoundedCornerShape(1.5.dp))
                                     .height(3.dp)
-                                    .background(NuvioTheme.colors.Secondary)
+                                    .drawBehind { drawRect(barFill()) }
                             )
                         }
                     }
@@ -937,7 +952,8 @@ fun ContinueWatchingCard(
                     Box(modifier = Modifier.weight(1f)) {
                         Text(
                             text = titleText,
-                            style = titleStyle,
+                            modifier = Modifier.fillMaxWidth(),
+                            style = titleStyle.copy(textDirection = titleText.contentTextDirection()),
                             color = NuvioTheme.colors.TextPrimary,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -967,7 +983,7 @@ fun ContinueWatchingCard(
 private fun WideCardContent(
     imageRequest: ImageRequest,
     effectiveImageModel: String?,
-    shouldBlur: Boolean,
+    noirGrey: State<Float>,
     backgroundPainter: Painter,
     stripWidth: Dp,
     stripHeight: Dp,
@@ -1009,18 +1025,19 @@ private fun WideCardContent(
             if (effectiveImageModel.isNullOrBlank()) {
                 MonochromePosterPlaceholder()
             } else {
-                AsyncImage(
-                    model = imageRequest,
-                    contentDescription = null,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .then(if (shouldBlur) Modifier.blur(12.dp) else Modifier),
-                    placeholder = backgroundPainter,
-                    error = backgroundPainter,
-                    fallback = backgroundPainter,
-                    contentScale = ContentScale.Crop,
-                    onError = { onImageError() }
-                )
+                NoirPosterTone(noirGrey) { tone ->
+                    AsyncImage(
+                        model = imageRequest,
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize(),
+                        placeholder = backgroundPainter,
+                        error = backgroundPainter,
+                        fallback = backgroundPainter,
+                        contentScale = ContentScale.Crop,
+                        colorFilter = tone,
+                        onError = { onImageError() }
+                    )
+                }
             }
             if (shufflePlayback) EpisodeShuffleBadge(Modifier.align(Alignment.TopStart))
             episodesLeftText?.let {
@@ -1052,7 +1069,8 @@ private fun WideCardContent(
                         CardMarqueeText(
                             text = titleText,
                             active = titleMarqueeActive,
-                            style = titleStyle,
+                            modifier = Modifier.fillMaxWidth(),
+                            style = titleStyle.copy(textDirection = titleText.contentTextDirection()),
                             color = NuvioTheme.colors.TextPrimary
                         )
                     }
@@ -1088,7 +1106,10 @@ private fun WideCardContent(
                     CardMarqueeText(
                         text = episodeTitle.orEmpty(),
                         active = titleMarqueeActive,
-                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.fillMaxWidth(),
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            textDirection = episodeTitle.orEmpty().contentTextDirection()
+                        ),
                         color = NuvioTheme.extendedColors.textSecondary
                     )
                 }
@@ -1108,12 +1129,13 @@ private fun WideCardContent(
                         .height(3.dp)
                         .background(Color.Black.copy(alpha = 0.3f))
                 ) {
+                    val barFill = rememberProgressFill()
                     Box(
                         modifier = Modifier
                             .fillMaxWidth(progressFraction)
                             .clip(RoundedCornerShape(1.5.dp))
                             .height(3.dp)
-                            .background(NuvioTheme.colors.Secondary)
+                            .drawBehind { drawRect(barFill()) }
                     )
                 }
                 Text(
@@ -1181,8 +1203,8 @@ private fun TitleSettleWork(focused: State<Boolean>, titleText: String, settled:
 }
 
 @Composable
-private fun CardMarqueeText(text: String, active: State<Boolean>, style: TextStyle, color: Color) {
-    FocusMarqueeText(text = text, focused = active.value, style = style, color = color)
+private fun CardMarqueeText(text: String, active: State<Boolean>, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
+    FocusMarqueeText(text = text, focused = active.value, style = style, modifier = modifier, color = color)
 }
 
 /** The focus ring an Original poster card draws on its artwork, shown while [focused]. */
@@ -1213,14 +1235,16 @@ private fun ContinueWatchingCardText(
     CardMarqueeText(
         text = titleText,
         active = titleMarqueeActive,
-        style = titleStyle,
+        modifier = Modifier.fillMaxWidth(),
+        style = titleStyle.copy(textDirection = titleText.contentTextDirection()),
         color = NuvioTheme.colors.TextPrimary
     )
 
     episodeTitle?.let { title ->
         Text(
             text = title,
-            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.bodySmall.copy(textDirection = title.contentTextDirection()),
             color = NuvioTheme.extendedColors.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis

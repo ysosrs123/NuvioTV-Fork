@@ -16,4 +16,5 @@
     <string name="tracking_ratings_off_description">評価ボタンを非表示にします。</string>
     <string name="tracking_ratings_simkl_description">映画と番組を評価します。Simklのリストにない作品を評価すると、リストに追加されます。</string>
     <string name="tracking_ratings_mdblist_description">映画、番組、エピソードを評価します。</string>
+    <string name="tracking_ratings_trakt_description">映画、番組、エピソードを評価します。</string>
 </resources>

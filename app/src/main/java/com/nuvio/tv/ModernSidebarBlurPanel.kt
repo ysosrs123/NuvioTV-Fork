@@ -22,10 +22,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -101,16 +103,21 @@ internal fun ModernSidebarBlurPanel(
     val v2Glass = com.nuvio.tv.ui.v2.quality.LocalGlassTokens.current.takeIf {
         com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null
     }
-    // V2's fixed-radius blur stays attached throughout the layer animation.
-    // Reading its progress in composition would rebuild the panel every frame.
-    val delayedBlurProgress = if (v2Glass != null) 1f else
-        ((sidebarExpandProgress() - 0.34f) / 0.66f).coerceIn(0f, 1f)
-    val showPanelBlur = blurEnabled && delayedBlurProgress > 0f
-    val expandedPanelBlurModifier = if (showPanelBlur && v2Glass == null) {
+    // Progress is only read inside derivedStateOf, graphicsLayer and hazeEffect,
+    // so the slide animation does not recompose the panel every frame.
+    val currentExpandProgress by rememberUpdatedState(sidebarExpandProgress)
+    val isV2 = v2Glass != null
+    val showPanelBlur by remember(blurEnabled, isV2) {
+        derivedStateOf { !isV2 && blurEnabled && currentExpandProgress() > 0.34f }
+    }
+    val blurPanelRadius = NuvioTheme.effects.blurPanel
+    val expandedPanelBlurModifier = if (showPanelBlur) {
         Modifier.hazeEffect(state = sidebarHazeState) {
-            blurRadius = if (v2Glass != null) v2Glass.blurRadiusDp.dp else NuvioTheme.effects.blurPanel * delayedBlurProgress
-            noiseFactor = v2Glass?.noise ?: (0.04f * delayedBlurProgress)
-            inputScale = HazeInputScale.Fixed(v2Glass?.inputScale ?: 0.66f)
+            val delayedBlurProgress =
+                ((currentExpandProgress() - 0.34f) / 0.66f).coerceIn(0f, 1f)
+            blurRadius = blurPanelRadius * delayedBlurProgress
+            noiseFactor = 0.04f * delayedBlurProgress
+            inputScale = HazeInputScale.Fixed(0.66f)
         }
     } else {
         Modifier

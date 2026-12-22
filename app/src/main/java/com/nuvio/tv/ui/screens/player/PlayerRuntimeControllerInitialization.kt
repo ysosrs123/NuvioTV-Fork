@@ -298,6 +298,7 @@ internal fun PlayerRuntimeController.applyMediaSourceFactorySettings(playerSetti
 private fun PlayerRuntimeController.disposeExoPlayerBeforeRebuild(): Boolean {
     notifyAudioSessionUpdate(false)
     releaseMediaSession()
+    stopLibassAddonSubtitle()
     _exoPlayer?.let { player ->
         // No pause()/clearMediaItems(): each is a
         // redundant player-thread round trip immediately before release()

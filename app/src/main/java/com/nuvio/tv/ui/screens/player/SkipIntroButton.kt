@@ -11,7 +11,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -34,6 +33,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusProperties
@@ -42,6 +44,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Card
@@ -228,20 +231,26 @@ fun SkipIntroButton(
                         modifier = Modifier.padding(start = NuvioTheme.spacing.sm)
                     )
                 }
+                val showProgressBar = !(controlsVisible || autoHidden || dismissed)
+                val trackColor = com.nuvio.tv.ui.v2.components.arcControlLine(Color.White.copy(alpha = 0.15f))
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(NuvioTheme.spacing.xs)
                         .clip(RoundedCornerShape(bottomStart = NuvioTheme.spacing.md, bottomEnd = NuvioTheme.spacing.md))
-                        .background(if (controlsVisible || autoHidden || dismissed) Color.Transparent else com.nuvio.tv.ui.v2.components.arcControlLine(Color.White.copy(alpha = 0.15f)))
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth(progress)
-                            .height(NuvioTheme.spacing.xs)
-                            .background(NuvioPrimitives.neutral875.copy(alpha = if (controlsVisible || autoHidden || dismissed) 0f else 0.85f))
-                    )
-                }
+                        .drawBehind {
+                            if (!showProgressBar) return@drawBehind
+                            drawRect(color = trackColor)
+                            val fillWidth = size.width * progress.coerceIn(0f, 1f)
+                            if (fillWidth <= 0f) return@drawBehind
+                            val startX = if (layoutDirection == LayoutDirection.Rtl) size.width - fillWidth else 0f
+                            drawRect(
+                                color = NuvioPrimitives.neutral875.copy(alpha = 0.85f),
+                                topLeft = Offset(startX, 0f),
+                                size = Size(fillWidth, size.height)
+                            )
+                        }
+                )
             }
         }
     }

@@ -657,7 +657,7 @@
     <string name="sub_not_set">Nenastavené</string>
     <string name="sub_forced_lang">Vynútené</string>
     <string name="sub_preferred_lang">Preferovaný jazyk titulkov</string>
-    <string name="sub_secondary_lang">Sekundárny jazyk titulkov</string>
+    <string name="sub_secondary_lang">Sekundárny preferovaný jazyk</string>
     <string name="sub_use_forced_subtitles">Použiť vynútené titulky</string>
     <string name="sub_use_forced_subtitles_desc">Uprednostniť vynútené titulky, keď sa jazyk audia zhoduje s jazykom titulkov; ak nie sú dostupné, nevyberať nič.</string>
     <string name="sub_prefer_sdh">Uprednostniť SDH titulky</string>
@@ -3496,7 +3496,7 @@
     <string name="licenses_attributions_avatars_title">Avatary spoločného sledovania</string>
     <string name="licenses_attributions_avatars_body">Vytvorené pomocou DiceBear s úpravou týchto návrhov: \"Fun Emoji\" (Davis Uche) a \"Adventurer\" (Lisa Wischofsky), licencia CC BY 4.0 (creativecommons.org/licenses/by/4.0). \"Lorelei\" (Lisa Wischofsky), \"Notionists\" (Zoish), \"Pixel Art\" a \"Thumbs\" (DiceBear), CC0 1.0. \"Bottts\" (Pablo Stanley), zadarmo na osobné aj komerčné použitie. Zvieracie tváre z Twemoji od Twitter, Inc. a ďalších prispievateľov, licencia CC BY 4.0.</string>
     <string name="licenses_attributions_media_servers_title">Jellyfin, Emby, Silo a Plex</string>
-    <string name="licenses_attributions_media_servers_body">Nuvio Arc sa pripája k vášmu vlastnému serveru Jellyfin, Emby, Silo alebo Plex. Ich názvy a logá patria ich vlastníkom. Nuvio Arc nie je spojený s Jellyfin, Emby ani Silo a nie je nimi podporovaný.</string>
+    <string name="licenses_attributions_media_servers_body">Nuvio Arc sa pripája k vášmu vlastnému serveru Jellyfin, Emby, Silo alebo Plex. Ich názvy a logá patria ich vlastníkom. Nuvio Arc nie je spojený s Plex, Jellyfin, Emby ani Silo a nie je nimi podporovaný.</string>
     <string name="licenses_attributions_trash_title">TRaSH Guides</string>
     <string name="licenses_attributions_trash_body">Zoznamy release skupín. Licencia MIT.</string>
     <string name="licenses_attributions_libdovi_title">libdovi</string>
@@ -3588,7 +3588,6 @@
     <string name="autoplay_quality_rules_title">Pravidlá kvality</string>
     <string name="autoplay_quality_rules_subtitle">Filtre, zoradenie a úrovne skupín vydania v Pripojených službách.</string>
     <string name="stream_sort_sources">Zoradenie zdrojov</string>
-    <string name="stream_sort_sources_sub">Poradie zoznamu streamov. Obe zoradené možnosti sa riadia poradím rozlíšení vo vašich Pravidlách kvality.</string>
     <string name="stream_sort_sources_source_order">Poradie zdrojov</string>
     <string name="stream_sort_sources_best_first">Najprv najlepšia kvalita</string>
     <string name="stream_sort_sources_resolution_then_size">Rozlíšenie, potom veľkosť</string>
@@ -4045,9 +4044,9 @@
     <string name="seek_thumbnails_mode_all">Všetky rozlíšenia vrátane 4K</string>
     <string name="seek_thumbnails_mode_all_desc">Tituly SD, HD a 4K. Na menších zariadeniach sa niektoré miniatúry 4K vytvárajú len pri pozastavení alebo po skončení sledovania.</string>
     <string name="seek_thumbnails_prepare_title">Vytvoriť miniatúry pred prehraním</string>
-    <string name="seek_thumbnails_prepare_subtitle">Vytvorí miniatúry titulu na pretáčanie, skôr než sa začne prehrávať.</string>
+    <string name="seek_thumbnails_prepare_subtitle">Vytvorí miniatúry titulu na pretáčanie, skôr než sa začne prehrávať. Hodí sa hlavne pre 4K tituly na menších zariadeniach.</string>
     <string name="seek_thumbnails_prepare_off">Vypnuté</string>
-    <string name="seek_thumbnails_prepare_off_desc">Prehrávanie začne hneď; miniatúry sa vytvárajú pri pozastavení a po skončení sledovania.</string>
+    <string name="seek_thumbnails_prepare_off_desc">Prehrávanie začne hneď; miniatúry sa vytvárajú počas prehrávania. Na menších zariadeniach sa 4K miniatúry vytvárajú pri pozastavení a po skončení sledovania.</string>
     <string name="seek_thumbnails_prepare_on">Zapnuté</string>
     <string name="seek_thumbnails_prepare_on_desc">Vytvorí miniatúry titulu na pretáčanie pred spustením. \"Začať sledovať hneď\" alebo Späť spustí prehrávanie kedykoľvek.</string>
     <string name="seek_thumbnails_prepare_on_small_desc">Na tomto zariadení sa filmy 4K načítajú až po vytvorení ich miniatúr.</string>
@@ -4414,7 +4413,6 @@
     <string name="v2_page_background_plain">Jednoduché</string>
     <string name="v2_page_background_help">Podľa štýlu dá každému štýlu vlastnú stránku: obrázok titulu za Frosted Glass, čiernu za Pure Black a Obsidian. Obrázok vždy ukazuje vybraný titul a Nastavenia si ponechajú posledný. Jednoduché je stránka štýlu bez obrázkov.</string>
     <string name="v2_colour_from_artwork">Z obrázka</string>
-    <string name="v2_colour_from_artwork_elsewhere">Každý titul má na svojich stránkach vlastnú farbu. Inde: %1$s.</string>
     <string name="theme_color_silver">Strieborná</string>
     <string name="v2_glint_ring_title">Prstenec záblesku</string>
     <string name="v2_glint_frost">Matný záblesk</string>
@@ -4867,4 +4865,19 @@
     <string name="player_error_card_proxy_rejected">Vaše proxy (%1$s) odmietlo používateľské meno alebo heslo. Skontrolujte ich v Nastavenia, Pokročilé, Proxy pre streamy.</string>
     <string name="player_error_card_proxy_mpv_title">MPV nemôže použiť proxy SOCKS5</string>
     <string name="player_error_card_proxy_mpv">Proxy pre streamy je nastavené na SOCKS5, ktoré prehrávač MPV nevie použiť, preto sa tento zdroj neotvoril. Prehrajte ho cez ExoPlayer alebo použite HTTP proxy.</string>
+    <plurals name="cw_premiere_in_days">
+        <item quantity="one">Premiéra o %d deň</item>
+        <item quantity="few">Premiéra o %d dni</item>
+        <item quantity="many">Premiéra o %d dní</item>
+        <item quantity="other">Premiéra o %d dní</item>
+    </plurals>
+    <string name="library_added_to_status">Pridané do %1$s</string>
+    <plurals name="player_report_loading_issue_prompt">
+        <item quantity="one">Stále sa načítava po %1$d sekunde</item>
+        <item quantity="other">Stále sa načítava po %1$d sekundách</item>
+    </plurals>
+    <plurals name="debrid_selection_count_value">
+        <item quantity="one">Vybraté: %d</item>
+        <item quantity="other">Vybraté: %d</item>
+    </plurals>
 </resources>

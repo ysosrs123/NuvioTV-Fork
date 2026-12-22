@@ -8,7 +8,6 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
-import androidx.datastore.preferences.preferencesDataStoreFile
 import com.nuvio.tv.domain.model.DiscoverLocation
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
@@ -42,6 +41,7 @@ private val retainedStandaloneDataStoreNames = setOf(
     "profile_lock_state",
     "profile_settings",
     "seek_thumbnails",
+    "stream_choice_device",
     "torrent_settings",
     "ui_scale_prefs"
 )
@@ -135,8 +135,8 @@ class ProfileDataStoreFactory @Inject constructor(
     fun get(profileId: Int, featureName: String): DataStore<Preferences> {
         val fileName = if (profileId == 1) featureName else "${featureName}_p$profileId"
         synchronized(lock) { cachedStore(profileId, fileName)?.let { return it } }
-        // File system work stays outside the lock: slow storage must not hold up lookups of other stores.
-        val dataStoreDir = prepareStoreFile(fileName)
+        // The folder lookup stays outside the lock; the store file itself is prepared on DataStore's own IO thread.
+        val dataStoreDir = File(context.filesDir, "datastore")
         synchronized(lock) {
             cachedStore(profileId, fileName)?.let { return it }
             return createAndCache(fileName, dataStoreDir).store
@@ -155,10 +155,9 @@ class ProfileDataStoreFactory @Inject constructor(
         return null
     }
 
-    private fun prepareStoreFile(fileName: String): File {
+    private fun prepareStoreFile(dataStoreDir: File, fileName: String): File {
         // Ensure the datastore directory exists — prevents ENOENT on first read
         // when a profile-scoped file hasn't been created yet.
-        val dataStoreDir = File(context.filesDir, "datastore")
         if (!dataStoreDir.exists()) {
             dataStoreDir.mkdirs()
         }
@@ -169,7 +168,7 @@ class ProfileDataStoreFactory @Inject constructor(
         if (!targetFile.exists()) {
             try { targetFile.createNewFile() } catch (_: Exception) { }
         }
-        return dataStoreDir
+        return targetFile
     }
 
     suspend fun clearProfile(profileId: Int) {
@@ -285,7 +284,7 @@ class ProfileDataStoreFactory @Inject constructor(
             },
             scope = scope,
             migrations = migrations,
-            produceFile = { context.preferencesDataStoreFile(fileName) }
+            produceFile = { prepareStoreFile(dataStoreDir, fileName) }
         ), fileName)
 
         // Wrap store to persist a shadow copy: on the first read only when the copy is missing or older than the

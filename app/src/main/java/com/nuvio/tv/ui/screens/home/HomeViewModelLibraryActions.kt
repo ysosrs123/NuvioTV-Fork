@@ -470,11 +470,11 @@ private suspend fun HomeViewModel.markSeriesWatched(item: MetaPreview, addonBase
         )
     }
     watchProgressRepository.markAsCompletedBatch(progressList)
-    fullyWatchedSeriesIds.updateWithValidation(
-        fullyWatchedSeriesIds.fullyWatchedSeriesIds.value + item.id,
-        setOf(item.id),
-        profileId = profileId
-    )
+    fullyWatchedSeriesIds.updateIdsWithValidation(
+        validatedIds = setOf(item.id),
+        profileId = profileId,
+        forceValidation = true
+    ) { ids -> ids + item.id }
 }
 
 private suspend fun HomeViewModel.unmarkSeriesWatched(item: MetaPreview, addonBaseUrl: String?, profileId: Int) {
@@ -489,11 +489,11 @@ private suspend fun HomeViewModel.unmarkSeriesWatched(item: MetaPreview, addonBa
         videoId = item.imdbId,
         episodes = episodes.map { Triple(it.season!!, it.episode!!, it.id) }
     )
-    fullyWatchedSeriesIds.updateWithValidation(
-        fullyWatchedSeriesIds.fullyWatchedSeriesIds.value - item.id,
-        setOf(item.id),
-        profileId = profileId
-    )
+    fullyWatchedSeriesIds.updateIdsWithValidation(
+        validatedIds = setOf(item.id),
+        profileId = profileId,
+        forceValidation = true
+    ) { ids -> ids - item.id }
 }
 
 private suspend fun HomeViewModel.fetchSeriesEpisodes(
