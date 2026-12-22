@@ -6,6 +6,8 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.activity.compose.BackHandler
 import com.nuvio.tv.LocalContentFocusRequester
+import com.nuvio.tv.launcher.AppsRow
+import com.nuvio.tv.launcher.rememberAppsRowEnabled
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.foundation.background
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -538,6 +540,7 @@ fun ClassicHomeContent(
         updatesPausedProvider = { isVerticalScrollingState.value },
         modifier = Modifier.fillMaxSize()
     )
+    val appsRowEnabled = rememberAppsRowEnabled()
     LazyColumn(
         state = columnListState,
         modifier = Modifier
@@ -632,6 +635,13 @@ fun ClassicHomeContent(
                         )
                     }
                 )
+            }
+        }
+
+        // Only add the item when the row is on: an empty item still gets the column's spacing.
+        if (appsRowEnabled) {
+            item(key = "tv_apps_row", contentType = "tv_apps_row") {
+                AppsRow()
             }
         }
 

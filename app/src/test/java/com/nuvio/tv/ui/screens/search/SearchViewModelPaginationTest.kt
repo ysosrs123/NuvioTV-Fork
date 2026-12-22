@@ -251,7 +251,8 @@ class SearchViewModelPaginationTest {
             posterOptions = mockk<PosterOptionsController>(relaxed = true),
             serverCatalog = mockk { every { searchAddons } returns flowOf(emptyList()) },
             catalogSpeed = SearchCatalogSpeed(),
-            context = mockk<Context>(relaxed = true)
+            context = mockk<Context>(relaxed = true),
+            voiceCommandBus = mockk(relaxed = true)
         )
     }
 }

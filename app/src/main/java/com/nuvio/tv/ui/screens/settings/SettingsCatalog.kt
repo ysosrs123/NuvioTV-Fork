@@ -20,6 +20,7 @@ internal enum class SettingsCategory(val group: SettingsRailGroup) {
     SCOUT(SettingsRailGroup.WATCH),
     INTEGRATION(SettingsRailGroup.SERVICES),
     TRACKING(SettingsRailGroup.SERVICES),
+    LAUNCHER(SettingsRailGroup.SYSTEM),
     ADVANCED(SettingsRailGroup.SYSTEM),
     BACKUP(SettingsRailGroup.SYSTEM),
     REPORT(SettingsRailGroup.SYSTEM),

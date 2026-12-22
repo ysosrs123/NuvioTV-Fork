@@ -11,6 +11,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.State
 import androidx.compose.foundation.lazy.grid.items
 import com.nuvio.tv.LocalContentFocusRequester
+import com.nuvio.tv.launcher.AppsRow
+import com.nuvio.tv.launcher.rememberAppsRowEnabled
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -456,6 +458,7 @@ fun GridHomeContent(
             result
         }
 
+        val appsRowEnabled = rememberAppsRowEnabled()
         LazyVerticalGrid(
             state = gridState,
             columns = GridCells.Adaptive(minSize = gridColumnMinSize),
@@ -546,6 +549,13 @@ fun GridHomeContent(
                         }
                         else -> { /* pre-section should only contain Hero */ }
                     }
+                }
+            }
+
+            // Only add the item when the row is on: an empty item still gets the grid's spacing.
+            if (appsRowEnabled) {
+                item(key = "tv_apps_row", span = { GridItemSpan(maxLineSpan) }, contentType = "tv_apps_row") {
+                    AppsRow()
                 }
             }
 

@@ -4873,4 +4873,27 @@
     <string name="player_error_card_proxy_rejected">Your proxy (%1$s) turned down the username or password. Check them in Settings, Advanced, Stream proxy.</string>
     <string name="player_error_card_proxy_mpv_title">MPV can\'t use a SOCKS5 proxy</string>
     <string name="player_error_card_proxy_mpv">Stream proxy is set to SOCKS5, which the MPV player can\'t use, so this source wasn\'t opened. Play it with ExoPlayer, or use an HTTP proxy.</string>
+
+    <!-- TV launcher (accessibility service) -->
+    <string name="tv_keys_label">Nuvio TV navigation</string>
+    <string name="tv_keys_description">Lets Nuvio open when you press Home, open on startup, and restore Google TV\'s dashboard on a long press of Home. It cannot read screen contents.</string>
+    <string name="settings_launcher">TV launcher</string>
+    <string name="launcher_title">TV launcher</string>
+    <string name="launcher_subtitle">Make Nuvio your TV home screen. Google TV stays installed, so you can always go back.</string>
+    <string name="launcher_use_nuvio">Use Nuvio as TV launcher</string>
+    <string name="launcher_use_nuvio_subtitle">Makes Nuvio the home the Home button and startup land on. Google TV remains available as a fallback.</string>
+    <string name="launcher_override_home">Override Home button</string>
+    <string name="launcher_override_home_subtitle">Nuvio navigation service lets the Home button open Nuvio instead of the Google TV home. Long press of Home still opens the Google TV dashboard.</string>
+    <string name="launcher_service_connected">Connected</string>
+    <string name="launcher_service_setup_needed">Setup needed</string>
+    <string name="launcher_service_status">Accessibility service</string>
+    <string name="launcher_service_status_subtitle">Enable “Nuvio TV navigation” in Accessibility settings to let the Home button open Nuvio.</string>
+    <string name="launcher_open_on_boot">Open Nuvio on startup</string>
+    <string name="launcher_open_on_boot_subtitle">Opens Nuvio after the TV boots, instead of the Google TV home screen.</string>
+    <string name="launcher_return_on_wake">Return to Nuvio on wake</string>
+    <string name="launcher_return_on_wake_subtitle">Brings Nuvio back when the TV wakes from standby. Needs the accessibility service and is skipped while audio is playing.</string>
+    <string name="launcher_restore">Restore previous launcher</string>
+    <string name="launcher_restore_subtitle">Turns the Nuvio home entry off again. You can also disable the accessibility service alone to go back to Google TV.</string>
+    <string name="launcher_apps_row">Show apps row</string>
+    <string name="launcher_apps_row_subtitle">Shows installed apps as a row at the top of the Nuvio home, above Continue watching. Hold Select on a tile to move, hide or open its app info.</string>
 </resources>

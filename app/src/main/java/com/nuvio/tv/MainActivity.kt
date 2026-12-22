@@ -3,6 +3,7 @@ package com.nuvio.tv
 import com.nuvio.tv.ui.v2.atmosphere.noirDollyCapture
 import androidx.compose.runtime.SideEffect
 import com.nuvio.tv.data.local.DeviceUiPreferenceStore
+import com.nuvio.tv.launcher.flag
 import com.nuvio.tv.data.local.V2AppearancePreferenceStore
 import com.nuvio.tv.ui.v2.appearance.ResolvedAppearance
 import com.nuvio.tv.ui.v2.appearance.rememberStableUiScale
@@ -450,6 +451,7 @@ open class MainActivity : ComponentActivity() {
     private var calendarMenuKeyDown = false
     @Volatile private var searchKeyOpensSearch = false
     private val searchKeyPresses = mutableIntStateOf(0)
+    private val homeRequests = mutableIntStateOf(0)
 
     @OptIn(ExperimentalTvMaterial3Api::class, ExperimentalFoundationApi::class)
     override fun attachBaseContext(newBase: Context) {
@@ -1306,6 +1308,21 @@ open class MainActivity : ComponentActivity() {
                     LaunchedEffect(searchPresses) {
                         if (searchPresses > 0) navigateToDrawerRoute(navController, currentRoute, Screen.Search.route)
                     }
+                    val homePresses = homeRequests.intValue
+                    LaunchedEffect(homePresses) {
+                        if (homePresses == 0) return@LaunchedEffect
+                        val current = navController.currentDestination?.route
+                        // Leave sign-in, profile and first-run setup screens alone.
+                        if (!needsExperienceSelection && current !in SEARCH_KEY_IGNORED_ROUTES) {
+                            // Pop to Home rather than navigate: navigateToDrawerRoute saves the popped
+                            // screens against Home (the start destination) and restoreState can bring
+                            // Details or the player straight back.
+                            if (current == Screen.Home.route || !navController.popBackStack(Screen.Home.route, inclusive = false)) {
+                                navigateToDrawerRoute(navController, current, Screen.Home.route)
+                            }
+                        }
+                        homeRequests.intValue = 0
+                    }
                     DisposableEffect(Unit) {
                         onDispose {
                             playbackUiActive = false
@@ -1678,7 +1695,10 @@ open class MainActivity : ComponentActivity() {
                         }
                     }
                     val handleExitApp: () -> Unit = {
-                        if (!confirmExitEnabled || backPressedOnce) {
+                        val launcherMode = flag("home")
+                        if (launcherMode) {
+                            homeRequests.intValue++
+                        } else if (!confirmExitEnabled || backPressedOnce) {
                             finishAffinity()
                             finishAndRemoveTask()
                             if (confirmExitEnabled) {
@@ -1964,6 +1984,7 @@ open class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        com.nuvio.tv.launcher.HomeMode.startup.onResume()
         com.nuvio.tv.core.player.MemoryPressure.inFront = true
         com.nuvio.tv.data.repository.ArcHeartbeat.noteFront(true)
         com.nuvio.tv.core.image.PosterUpdates.cameBack(System.currentTimeMillis(), android.os.SystemClock.elapsedRealtime())
@@ -2056,6 +2077,11 @@ open class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        // Handle Home before setIntent, so getIntent() keeps the last real deep link or launch intent.
+        if (intent.action == com.nuvio.tv.launcher.HomeMode.GO) {
+            homeRequests.intValue++
+            return
+        }
         setIntent(intent)
         captureDeepLinkIntent(intent)
         captureLaunchIntent(intent)
