@@ -1,0 +1,3 @@
+<resources>
+    <string name="seek_thumbnails_waiting_memory">Waiting for memory on this box. Playback will start without thumbnails if it stays short.</string>
+</resources>

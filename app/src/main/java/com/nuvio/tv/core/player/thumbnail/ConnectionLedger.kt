@@ -13,6 +13,7 @@ import java.net.SocketException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
+import kotlin.math.ceil
 
 /** Which server or service counts a request's connections: TorBox counts per account, anything else per host. */
 internal object LedgerKey {
@@ -215,6 +216,12 @@ internal class ConnectionLedger(
         val app = ConnectionLedger()
         /** TorBox thumbnail requests after the player closed: nobody is waiting for them. */
         const val UNHURRIED_GAP_MS = 1_000L
+        /**
+         * TorBox thumbnail requests start at most this many per minute once [TORBOX_BURST] are spent: TorBox servers
+         * took 220 a minute for 1,500 requests without refusing, and one stopped answering after 450 a minute.
+         */
+        const val TORBOX_PER_MINUTE = 200
+        const val TORBOX_BURST = 40
         private const val BUDGET_HOLD_RECENT_MS = 2_000L
         const val SLOT_WAIT_MS = 30_000L
         /** Header and index reads wait less, and the engine gives up after a few. */
@@ -290,6 +297,15 @@ internal class ConnectionLedger(
         var thumbCap = UNLIMITED
         var lastThumbAtMs = Long.MIN_VALUE
         var thumbWantedAtMs = Long.MIN_VALUE
+        var tokens = TORBOX_BURST.toDouble()
+        var tokensAtMs = Long.MIN_VALUE
+    }
+
+    private fun refill(e: Entry, now: Long) {
+        if (e.tokensAtMs != Long.MIN_VALUE) {
+            e.tokens = minOf(TORBOX_BURST.toDouble(), e.tokens + (now - e.tokensAtMs) * TORBOX_PER_MINUTE / 60_000.0)
+        }
+        e.tokensAtMs = now
     }
 
     /** Thumbnails are using or asking for this server, so playback leaves one connection of a known total. */
@@ -308,9 +324,25 @@ internal class ConnectionLedger(
         unhurried = on
     }
 
-    private fun tooSoon(key: String, e: Entry): Boolean =
-        unhurried && key == LedgerKey.TORBOX && e.lastThumbAtMs != Long.MIN_VALUE &&
-            clock() - e.lastThumbAtMs < UNHURRIED_GAP_MS
+    /** How long until a TorBox thumbnail request may start, 0 when it may now. */
+    private fun paceWaitMs(key: String, e: Entry): Long {
+        if (key != LedgerKey.TORBOX) return 0L
+        val now = clock()
+        refill(e, now)
+        val token = if (e.tokens >= 1.0) 0L else ceil((1.0 - e.tokens) * 60_000.0 / TORBOX_PER_MINUTE).toLong()
+        val gap = if (unhurried && e.lastThumbAtMs != Long.MIN_VALUE) UNHURRIED_GAP_MS - (now - e.lastThumbAtMs) else 0L
+        return maxOf(token, gap, 0L)
+    }
+
+    /** Back to a full TorBox burst, as after a quiet minute. */
+    internal fun refillTorBox() = lock.withLock {
+        entries[LedgerKey.TORBOX]?.let {
+            it.tokens = TORBOX_BURST.toDouble()
+            it.tokensAtMs = Long.MIN_VALUE
+            it.lastThumbAtMs = Long.MIN_VALUE
+        }
+        Unit
+    }
 
     private val lock = ReentrantLock()
     private val freed = lock.newCondition()
@@ -549,6 +581,8 @@ internal class ConnectionLedger(
     fun acquire(url: String?, maxWaitMs: Long = SLOT_WAIT_MS, cancelled: () -> Boolean = { false }): Slot {
         val key = LedgerKey.of(url) ?: return Slot(null, Kind.THUMBNAIL, clock(), busy = false)
         var deadline = clock() + maxWaitMs
+        // The pace's own bound, in real time: a request never waits longer than maxWaitMs for TorBox's pace alone.
+        var paceGiveUpNs = System.nanoTime() + maxWaitMs * 1_000_000L
         var busy: Boolean
         lock.withLock {
             val e = entry(key)
@@ -558,11 +592,19 @@ internal class ConnectionLedger(
                 e.thumbWantedAtMs = clock()
                 val budgetHeld = budgetHolds(url)
                 if (budgetHeld) budgetHeldAtMs = clock()
-                val held = budgetHeld || tooSoon(key, e)
-                if (!held && e.thumbs < allowed) break
+                val paceMs = if (budgetHeld) 0L else paceWaitMs(key, e)
+                if (!budgetHeld && paceMs == 0L && e.thumbs < allowed) break
                 if (cancelled()) throw IOException("closed")
-                if (held) deadline = clock() + maxWaitMs
-                val left = if (held) POLL_MS else deadline - clock()
+                if (budgetHeld) {
+                    deadline = clock() + maxWaitMs
+                    paceGiveUpNs = System.nanoTime() + maxWaitMs * 1_000_000L
+                }
+                if (paceMs > 0L && System.nanoTime() - paceGiveUpNs >= 0L) throw NoSlotException()
+                val left = when {
+                    budgetHeld -> POLL_MS
+                    paceMs > 0L -> paceMs
+                    else -> deadline - clock()
+                }
                 if (left <= 0L) throw NoSlotException()
                 try {
                     freed.await(minOf(left, POLL_MS), TimeUnit.MILLISECONDS)
@@ -573,6 +615,7 @@ internal class ConnectionLedger(
                 allowed = slotsLocked(key, e)
             }
             add(e, Kind.THUMBNAIL)
+            if (key == LedgerKey.TORBOX) e.tokens -= 1.0
             e.lastThumbAtMs = clock()
             busy = e.thumbs >= allowed - 1
         }

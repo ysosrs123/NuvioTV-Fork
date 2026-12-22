@@ -125,4 +125,15 @@ internal object SeekGrid {
 
     /** Slots either side of the playhead made before the spread: one minute at 10 s slots. */
     const val SPREAD_NEAR_SLOTS = 6
+
+    /**
+     * How far the big picture may look for a stored one: half the gap between the stored pictures while they are
+     * sparse, at most [SPARSE_REACH_SLOTS], never less than [fallback]. The strip's small tiles keep exact pictures.
+     */
+    fun centreReach(fallback: Int, storedStride: Int?): Int =
+        if (storedStride == null || storedStride <= 0) fallback
+        else maxOf(fallback, minOf(SPARSE_REACH_SLOTS, storedStride / 2))
+
+    /** 2.5 minutes at 10 s slots. */
+    const val SPARSE_REACH_SLOTS = 15
 }

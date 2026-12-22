@@ -77,6 +77,8 @@ internal object SeekBarAnchor {
 
 private val BarGap = 12.dp
 private val StripCentreHeight = 127.dp
+/** A stand-in from further away while thumbnails are sparse is drawn this much dimmer than a real one. */
+private const val FAR_ALPHA = 0.8f
 
 /** True while thumbnails are drawn over the seek bar; the title block above the bar steps aside meanwhile. */
 internal object SeekThumbnailOverlay {
@@ -238,7 +240,8 @@ fun SeekThumbnailOverlayHost(
         return
     }
 
-    val painter = remember(seekPositionMs, tick) { croppedPainter(SeekThumbnails.shownFor(seekPositionMs)) }
+    val shown = remember(seekPositionMs, tick) { SeekThumbnails.shownFor(seekPositionMs) }
+    val painter = remember(shown) { croppedPainter(shown) }
     // One frame shape for every picture of the title, so the frame never changes width from one picture to the next.
     val aspect = SeekThumbnails.frameAspect() ?: painter?.intrinsicSize?.let { it.width / it.height }
     if (aspect == null) {
@@ -256,7 +259,7 @@ fun SeekThumbnailOverlayHost(
             Box(Modifier.height(height).width(height * aspect).landingFrame(shape).thumbnailSurface(shape)) {
                 if (painter != null) {
                     Image(painter, contentDescription = null, contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize())
+                        alpha = if (shown?.far == true) FAR_ALPHA else 1f, modifier = Modifier.fillMaxSize())
                 }
             }
         }
@@ -302,7 +305,8 @@ private fun SeekThumbnailStrip(
     val liftPx = with(density) { ((centreH - tileH) / 2).roundToPx() }
     val pxPerMs = stridePx / spacingMs
     // Resolved before the tiles so their disk loads cannot starve it.
-    val centre = remember(exactPosMs, tick) { croppedPainter(SeekThumbnails.shownFor(exactPosMs)) }
+    val centreShown = remember(exactPosMs, tick) { SeekThumbnails.shownFor(exactPosMs) }
+    val centre = remember(centreShown) { croppedPainter(centreShown) }
     val posMs = exactPosMs.toFloat()
     AboveSeekBar(modifier) { width ->
         val widthPx = with(density) { width.toPx() }
@@ -353,7 +357,7 @@ private fun SeekThumbnailStrip(
         ) {
             if (centre != null) {
                 Image(centre, contentDescription = null, contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize())
+                    alpha = if (centreShown?.far == true) FAR_ALPHA else 1f, modifier = Modifier.fillMaxSize())
             }
         }
     }

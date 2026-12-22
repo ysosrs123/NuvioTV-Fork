@@ -579,6 +579,8 @@ object SeekThumbnails {
             /** Coverage slots in time order: made or not. */
             val coverage: List<Boolean> = emptyList(),
             val recentEndSeq: Int = 0,
+            /** The box is refusing decodes for lack of memory; the screen says so instead of a time left. */
+            val waitingForMemory: Boolean = false,
         ) : PrepareUi()
         data class Ready(val total: Int) : PrepareUi()
     }
@@ -663,10 +665,12 @@ object SeekThumbnails {
 
     /**
      * A picture for the pane. [ptsMs] is its keyframe's time; [exact] is false for a nearby stand-in. [borrowed]: from
-     * another release of the title, not confirmed yet.
+     * another release of the title, not confirmed yet. [far]: a stand-in from beyond the usual reach while pictures
+     * are sparse, shown a little dimmer.
      */
     class Shown(
         val bitmap: Bitmap, val ptsMs: Long, val exact: Boolean, val crop: ThumbCrop.Bars?, val borrowed: Boolean = false,
+        val far: Boolean = false,
     )
 
     fun shownFor(positionMs: Long): Shown? {
@@ -823,7 +827,10 @@ object SeekThumbnails {
             const val SPOOL_MAX_BYTES = 64L * 1024 * 1024
             const val SPOOL_MAX_PENDING = 3
             const val DEFER_LOG_INTERVAL_MS = 30_000L
-            /** A stand-in is at most [fallbackSlots] away: 30 s, or half the finest stride. Farther shows nothing. */
+            /**
+             * A stand-in is at most [fallbackSlots] away: 30 s, or half the finest stride. While pictures are sparse the
+             * big picture looks further ([SeekGrid.centreReach]); the strip's tiles never do.
+             */
             const val MIN_FALLBACK_SLOTS = 3
             const val STRIP_RECHECK_MS = 500L
             /** Slots decoded either side of the position once the saved pictures are in memory. */
@@ -882,6 +889,8 @@ object SeekThumbnails {
             const val FITTED_SHOWN_KEPT = 6
             /** A copy's keyframe (WEB, 3-4 s apart) may sit this far from where the 4K seek lands. */
             const val COPY_WIDE_US = 2_000_000L
+            /** How long a file with no index waits for the player's picture size and length before it gives up. */
+            const val PLAYER_PICTURE_WAIT_MS = 30_000L
             const val COPY_ADOPT_EVERY = 24
             const val COPY_CHECK_REFILL_EVERY = 6
             /** Small boxes, copy decodes (1080p) while playing: pause after each picture, doubled on dropped frames. */
@@ -1150,6 +1159,12 @@ object SeekThumbnails {
         private val fetchFailures = FetchFailureStreak(MAX_FETCH_FAILURES)
         private val giveUp = GiveUpNotes()
         private var fetchesStopped = false
+        /**
+         * The playing file's container cannot be read (MPEG-TS, a Blu-ray .m2ts): its slots stand on the player's own
+         * timeline, nothing is read from it, and a copy of the same length makes every thumbnail.
+         */
+        @Volatile private var ownUnreadable = false
+        private var ownUnreadableKind = ""
         private val diskLoadsInFlight = HashSet<Pair<String, Int>>()
         /** Last bitmap handed to the pane; shown while the exact frame loads from disk. */
         @Volatile private var lastServed: Bitmap? = null
@@ -1368,14 +1383,16 @@ object SeekThumbnails {
             // saved thumbnails can be shown meanwhile, or a lighter copy that lines its pictures up on this index may
             // make them while the film plays.
             if (cached == null && pre?.index == null && fourK && !reusableSaved(s) && !copyAllowed) awaitFourKWindow()
-            val idx = cached ?: pre?.index?.takeIf { it.fileLength == fileLength } ?: startRead {
+            val idx = cached ?: pre?.index?.takeIf { it.fileLength == fileLength } ?: (startRead {
                 when {
                     MkvIndexReader.looksLikeMatroska(head) -> MkvIndexReader.read(r, head)
                     AviIndexReader.looksLikeAvi(head) -> AviIndexReader.read(r, head)
                     Mp4IndexReader.looksLikeMp4(head) -> Mp4IndexReader.read(r, head)
-                    else -> throw UnsupportedMediaException("container not supported")
+                    else -> null
                 }
-            }.also { s.setKeyframeIndex(KeyframeIndexCodec.encode(it)) }
+            }?.also { s.setKeyframeIndex(KeyframeIndexCodec.encode(it)) }
+                ?: copyOnlyIndex(head, fileLength)
+                ?: throw UnsupportedMediaException("container not supported"))
             Log.i(TAG, "index ${idx.kind} ${idx.video.codec} ${idx.video.width}x${idx.video.height} " +
                 "${idx.video.bitDepth}-bit keyframes=${idx.keyframes.count} cached=${cached != null} " +
                 (if (pre?.index != null) "early=true " else "") +
@@ -1392,11 +1409,65 @@ object SeekThumbnails {
             val batch = BatchRangeReader(r, MultiRangeSupport.app(context),
                 if (MemoryGovernor.isStrongBox) BatchRangeReader.STRONG_BUDGET else BatchRangeReader.SMALL_BUDGET)
             batchReader = batch
-            makeExtractor = { KeyframeExtractor(idx, batch) }
-            tapOpen = true
+            // Never a read from a file whose container could not be read: its keyframes are stand-ins.
+            makeExtractor = if (ownUnreadable) null else ({ KeyframeExtractor(idx, batch) })
+            tapOpen = !ownUnreadable
             // Another release's pictures need own ones fetched to be confirmed: on demand only confirmed ones are used.
-            setUpBorrow(idx, s, confirmedOnly = onDemand)
+            setUpBorrow(idx, s, confirmedOnly = onDemand || ownUnreadable)
             loop(idx)
+        }
+
+        /**
+         * A stand-in index for a file whose container cannot be read (MPEG-TS, a Blu-ray .m2ts): one keyframe in the
+         * middle of each slot along the player's length, in its picture size, never fetched. A Blu-ray played as its
+         * playlist has the whole feature's length here, which is what a copy of the film is lined up against. Null
+         * when no copy may make the thumbnails, or before the player knows its picture.
+         */
+        private suspend fun copyOnlyIndex(head: ByteArray, fileLength: Long): MediaIndex? {
+            val kind = ThumbContainers.describe(head)
+            if (kind == null || !copyAllowed || onDemand) {
+                Log.i(TAG, "own file: ${kind ?: "this container"} cannot be read" + if (kind != null) ", and no copy is offered" else "")
+                return null
+            }
+            // A transport stream gives the player its picture and length only once it has opened.
+            var fmt: androidx.media3.common.Format? = null
+            var durationMs: Long? = null
+            val askedAt = SystemClock.elapsedRealtime()
+            while (true) {
+                fmt = withContext(Dispatchers.Main) { playerProvider()?.videoFormat }
+                durationMs = lastDurationMs.takeIf { it > 0 } ?: sample()?.durationMs?.takeIf { it > 0 }
+                if ((fmt != null && durationMs != null) || ended || SystemClock.elapsedRealtime() - askedAt > PLAYER_PICTURE_WAIT_MS) break
+                delay(500L)
+            }
+            if (fmt == null || fmt.width <= 0 || fmt.height <= 0 || durationMs == null) {
+                Log.i(TAG, "own file: $kind cannot be read, and the player has no picture size or length yet")
+                return null
+            }
+            val aspect = fmt.pixelWidthHeightRatio.takeIf { it > 0f && it != 1f }?.let { fmt.width * it.toDouble() / fmt.height } ?: 0.0
+            val colour = ContainerColour(
+                transfer = when (fmt.colorInfo?.colorTransfer) {
+                    C.COLOR_TRANSFER_ST2084 -> 16
+                    C.COLOR_TRANSFER_HLG -> 18
+                    else -> 0
+                },
+                primaries = if (fmt.colorInfo?.colorSpace == C.COLOR_SPACE_BT2020) 9 else 0,
+            )
+            val codec = if (fmt.sampleMimeType == androidx.media3.common.MimeTypes.VIDEO_H265) VideoCodec.HEVC else VideoCodec.H264
+            val slots = ((durationMs - 1) / SPACING_MS).toInt().coerceAtLeast(0) + 1
+            ownUnreadable = true
+            ownUnreadableKind = kind
+            Log.i(COPY_TAG, "own file: $kind cannot be read - thumbnails only from a copy of the same length, " +
+                "${fmt.width}x${fmt.height}, ${durationMs / 1000} s, $slots slots")
+            return MediaIndex(
+                kind = ContainerKind.MATROSKA,
+                fileLength = fileLength,
+                durationUs = durationMs * 1000L,
+                video = VideoTrack(codec, fmt.width, fmt.height, aspect, 0, ByteArray(0), 8, colour, null, 0L),
+                keyframes = KeyframeIndex(
+                    LongArray(slots) { it * SPACING_MS * 1000L + SPACING_MS * 500L },
+                    LongArray(slots) { -1L }, LongArray(slots) { -1L }, IntArray(slots) { -1 },
+                ),
+            )
         }
 
         /** Header and index reads: a dropped connection or a rate limit is retried a few times before the session ends. */
@@ -1913,7 +1984,7 @@ object SeekThumbnails {
                 // While a Usenet title's copy is tried, only the spot a scrub stops on is read from the stream.
                 var landingStop = 0L
                 val p0 = when {
-                    fetchesStopped || copyOnly -> -1
+                    fetchesStopped || copyOnly || ownUnreadable -> -1
                     usenetHold -> lastScrubAt.let { at -> usenetLanding(st, at).also { if (it >= 0) landingStop = at } }
                     else -> prioritySlot
                 }
@@ -1968,12 +2039,12 @@ object SeekThumbnails {
                         priority = 3
                     }
                 }
-                if (slot < 0 && !fetchesStopped && !copyHolds && !onDemand && !copyOnly) {
+                if (slot < 0 && !fetchesStopped && !copyHolds && !onDemand && !copyOnly && !ownUnreadable) {
                     while (latticePos < lattice.size && !wanted(st, lattice[latticePos])) latticePos++
                     if (latticePos < lattice.size) slot = lattice[latticePos]
                 }
                 // A confirmed copy fills the grid: the slots it has no picture close enough for are made meanwhile.
-                if (slot < 0 && !fetchesStopped && copyHolds && !onDemand && !copyOnly && !usenet) {
+                if (slot < 0 && !fetchesStopped && copyHolds && !onDemand && !copyOnly && !usenet && !ownUnreadable) {
                     val only = copy?.takeIf { c -> borrow?.let { it.copy === c && it.confirmed } == true }?.ownOnlySlots
                     if (!only.isNullOrEmpty()) slot = lattice.firstOrNull { it in only && wanted(st, it) } ?: -1
                 }
@@ -3098,9 +3169,12 @@ object SeekThumbnails {
                     cadenceFrames += cadence[0]
                     cadenceOff += cadence[1]
                     if (uneven) cadenceUnevenSeconds++
+                    // Each pass's drop check learns the film's own rate only from seconds with no decode of either pass.
+                    val copyDecodeNear = copy != null && synchronized(copyPacer) { copyPacer.decodeNear(now) }
+                    val filmDecodeNear = synchronized(pacer) { pacer.decodeNear(now) }
                     val ticks = synchronized(pacer) {
                         listOf(
-                            pacer.observeDrops(now, dropped, excluded = now < quietUntil)
+                            pacer.observeDrops(now, dropped, excluded = now < quietUntil, otherDecodeNear = copyDecodeNear)
                                 .let { PaceTick(it, pacer.lastNote, pacer.paceMs, pacer.levelPaceMs) },
                             pacer.observeUneven(now, uneven, excluded = now < quietUntil)
                                 .let { PaceTick(it, pacer.lastNote, pacer.paceMs, pacer.levelPaceMs) },
@@ -3114,14 +3188,14 @@ object SeekThumbnails {
                             Log.i(TAG, "4K playback decodes stopped: drops (${t.note}) - coverage pass only while paused / after exit")
                         PlaybackDecodePacer.Event.STOPPED_STALL ->
                             Log.i(TAG, "4K playback decodes stopped: stall (${t.note})")
-                        PlaybackDecodePacer.Event.RESUMED_AFTER_STALL ->
+                        PlaybackDecodePacer.Event.RESUMED_AFTER_STALL, PlaybackDecodePacer.Event.RESUMED_AFTER_DROPS ->
                             Log.i(TAG, "4K playback decodes resumed (${t.note}), pace ${t.paceMs / 1000} s")
                         PlaybackDecodePacer.Event.NONE -> Unit
                     }
                     if (copy != null) {
                         val copyTicks = synchronized(copyPacer) {
                             listOf(
-                                copyPacer.observeDrops(now, dropped, excluded = now < quietUntil),
+                                copyPacer.observeDrops(now, dropped, excluded = now < quietUntil, otherDecodeNear = filmDecodeNear),
                                 copyPacer.observeStall(now, stallAt),
                             ).map { Triple(it, copyPacer.lastNote, copyPacer.paceMs) }
                         }
@@ -3294,7 +3368,7 @@ object SeekThumbnails {
         }
 
         private fun spooledSlot(st: ThumbStore): Int {
-            if (!memoryStop.allowsSideWork) return -1
+            if (!memoryStop.allowsSideWork || ownUnreadable) return -1
             for ((kf, ready) in spool) {
                 if (!ready) continue
                 val slot = keyframeSlots[kf]?.firstOrNull { wanted(st, it) }
@@ -3341,7 +3415,9 @@ object SeekThumbnails {
             val st = store ?: return null
             if (slotKeyframe.isEmpty()) return null
             val target = slotOf(positionMs)
-            val nearest = nearestStoredSlot(st, target)
+            val reach = SeekGrid.centreReach(fallbackSlots, stripSpacingMs()?.let { (it / SPACING_MS).toInt() })
+            val nearest = nearestStoredSlot(st, target, reach)
+            fun far(slot: Int) = kotlin.math.abs(slot - target) > fallbackSlots
             // A borrowed picture only when it is nearer than our own stand-in.
             val ownGap = nearest?.let { kotlin.math.abs(it - target) } ?: Int.MAX_VALUE
             if (ownGap > 0) borrowedFor(target, within = ownGap)?.let { b ->
@@ -3355,12 +3431,12 @@ object SeekThumbnails {
             if (bmp != null) {
                 lastServed = bmp
                 lastServedSlot = slot
-                return Shown(bmp, slotPtsMs(slot), exact = slot == target, crop = crop.current)
+                return Shown(bmp, slotPtsMs(slot), exact = slot == target, crop = crop.current, far = far(slot))
             }
             // On disk only: load it, and keep the previous picture until it lands rather than blanking the pane.
             requestDiskLoad(st, slot)
             val prev = lastServed ?: return null
-            return Shown(prev, slotPtsMs(lastServedSlot), exact = false, crop = crop.current)
+            return Shown(prev, slotPtsMs(lastServedSlot), exact = false, crop = crop.current, far = far(lastServedSlot))
         }
 
         fun landingFor(targetMs: Long): Long? {
@@ -3379,10 +3455,10 @@ object SeekThumbnails {
             return if (kf in pts.indices) pts[kf] / 1000L else -1L
         }
 
-        /** The stored slot (memory or disk) nearest to [slot] within [fallbackSlots], exact slot first. */
-        private fun nearestStoredSlot(st: ThumbStore, slot: Int): Int? {
+        /** The stored slot (memory or disk) nearest to [slot] within [reach], exact slot first. */
+        private fun nearestStoredSlot(st: ThumbStore, slot: Int, reach: Int = fallbackSlots): Int? {
             if (st.has(slot.toLong() * SPACING_MS * 1000L)) return slot
-            for (d in 1..fallbackSlots) {
+            for (d in 1..reach) {
                 if (slot - d >= 0 && st.has((slot - d).toLong() * SPACING_MS * 1000L)) return slot - d
                 if (slot + d < slotKeyframe.size && st.has((slot + d).toLong() * SPACING_MS * 1000L)) return slot + d
             }
@@ -3678,7 +3754,8 @@ object SeekThumbnails {
                     if (copyFirst) CopyFirst.FALLBACK_MS else CopyChoice.LOOK_HOLD_MS)
                 if (!waits && c.state == CopyPass.State.LOOKING && !copyLookReleased && !MemoryGovernor.isStrongBox) {
                     copyLookReleased = true
-                    Log.i(COPY_TAG, "no copy found in ${CopyChoice.LOOK_HOLD_MS / 1000} s - the 4K pass carries on")
+                    Log.i(COPY_TAG, "no copy found in ${CopyChoice.LOOK_HOLD_MS / 1000} s - " +
+                        if (ownUnreadable) "the copy keeps looking ($ownUnreadableKind has no own thumbnails)" else "the 4K pass carries on")
                 }
                 return waits
             }
@@ -3689,7 +3766,8 @@ object SeekThumbnails {
             if (MemoryGovernor.isStrongBox && now - copyHoldSince > COPY_STALL_HOLD_MS) {
                 if (!copyHoldReleased) {
                     copyHoldReleased = true
-                    Log.i(COPY_TAG, "no copy progress in ${COPY_STALL_HOLD_MS / 60_000} min - the 4K pass carries on")
+                    Log.i(COPY_TAG, "no copy progress in ${COPY_STALL_HOLD_MS / 60_000} min - " +
+                        if (ownUnreadable) "the copy keeps going ($ownUnreadableKind has no own thumbnails)" else "the 4K pass carries on")
                 }
                 return false
             }
@@ -3847,14 +3925,16 @@ object SeekThumbnails {
             val v = idx.video
             val picture = ThumbGeometry.outputSize(v.width, v.height, 1, 1, v.displayAspect)
             val pts = idx.keyframes.ptsUs
-            val landing = LongArray(slotKeyframe.size) { s -> slotKeyframe[s].let { if (it in pts.indices) pts[it] else -1L } }
+            val landing = LongArray(slotKeyframe.size) { s ->
+                if (ownUnreadable) -1L else slotKeyframe[s].let { if (it in pts.indices) pts[it] else -1L }
+            }
             val durationMs = lastDurationMs.takeIf { it > 0 } ?: (idx.durationUs / 1000L)
             val own = CopyOwn(source.identity, durationMs, idx.fileLength, picture[0], picture[1], landing, st,
                 slotOf(lastPositionMs.coerceAtLeast(0L)), CopyChoice.heightClass(v.width, v.height), usenet,
                 screenStride = if (screenCopy && (!copyFirst || prepareStage in 1..4)) prepareStride() else 1,
                 awayServer = onDemand, lighterOnly = copyFirst && !fourK, pickedAtMs = pickedAtMs,
                 hdr = CopySourceBook.hdrPicture(v.colour.transfer, v.colour.primaries, v.dolbyVision != null),
-                keyframesUs = pts, wideUs = COPY_WIDE_US)
+                keyframesUs = if (ownUnreadable) LongArray(0) else pts, wideUs = COPY_WIDE_US, trustLength = ownUnreadable)
             copyStartedAt = SystemClock.elapsedRealtime()
             copy = CopyPass(
                 context = context,
@@ -3867,6 +3947,7 @@ object SeekThumbnails {
                 screenUp = { screenCopy && prepareStage in 1..4 },
                 playerClosed = { afterPlayback },
                 headStart = headStart?.takeIf { copyFirst && it.identity == source.identity },
+                loadingHeld = { pauseCapHoldsLoading() },
             ).also { it.start() }
         }
 
@@ -3965,6 +4046,7 @@ object SeekThumbnails {
 
         /** The next check slot to make, at most as many under way as matches are still missing. Worker only. */
         private fun nextCheckSlot(st: ThumbStore): Int {
+            if (ownUnreadable) return -1
             val b = borrow ?: return -1
             if (b.confirmed) return -1
             // Check slots are fetched like coverage slots: once that budget is spent the check cannot finish.
@@ -4777,8 +4859,12 @@ object SeekThumbnails {
                         rememberSpeed(made, now)
                         Log.i(TAG, "prepare: ready - ${shownDone - prepareShownAtStart} thumbnails in ${(now - prepareStartedAt) / 1000} s")
                     } else {
+                        val waitingForMemory = PrepareHandover.waitsForMemory(
+                            lowRam = MemoryGovernor.isLowRam, memoryRefusals = giveUp.memoryRefusals, nowMs = now,
+                            lastProgressAtMs = prepareLastProgressAt, done = done, total = total,
+                        )
                         showPrepare(PrepareUi.Generating(shownDone, shownTotal, left, prepareAnchorMs, prepareStride() * SPACING_MS,
-                            recent, prepareLastCoverage, endSeq))
+                            recent, prepareLastCoverage, endSeq, waitingForMemory))
                     }
                 }
                 4 -> if (now - prepareReadyAt >= PREPARE_READY_MS && advancePrepare(4, 5)) {
