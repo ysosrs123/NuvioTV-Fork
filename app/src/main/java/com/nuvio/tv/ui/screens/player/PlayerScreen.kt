@@ -111,6 +111,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.FloatState
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -200,8 +201,6 @@ import com.nuvio.tv.data.local.nextForKey
 import com.nuvio.tv.data.local.RemoteButtonBinding
 import com.nuvio.tv.data.local.RemoteButtonJob
 import com.nuvio.tv.data.local.RemoteButtonMap
-import com.nuvio.tv.data.local.SUBTITLE_LANGUAGE_FORCED
-import com.nuvio.tv.data.local.SubtitleLanguageOption
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
 import com.nuvio.tv.data.local.InternalPlayerEngine
@@ -289,6 +288,12 @@ fun PlayerScreen(
     val customAvailable = playerControlAvailability(uiState, controlsTimeline, nativeVideoSelected,
         viewModel.exoPlayer?.isTunnelingEnabled == true)
     val customHasTimeline = !controlsTimeline.isLive && controlsTimeline.duration > 0L
+    com.nuvio.tv.ui.v2.components.PauseFrostEffect(
+        paused = !uiState.isPlaying && !uiState.isBuffering && !uiState.isExoBufferingWithPlayIntent &&
+            !uiState.playbackEnded && !uiState.showLoadingOverlay,
+        tunnelled = { viewModel.controller.isTunnelingActiveForCurrentPlayback || viewModel.exoPlayer?.isTunnelingEnabled == true },
+        view = { (viewModel.controller.exoPlayerView?.videoSurfaceView as? android.view.SurfaceView) ?: viewModel.controller.mpvView }
+    )
     val remoteButtons by remember(viewModel) {
         viewModel.controller.deviceLocalPlayerPreferences.remoteButtons
     }.collectAsState(initial = RemoteButtonMap.DEFAULT)
@@ -647,6 +652,7 @@ fun PlayerScreen(
                             hostState = hostActivity.lifecycle.currentState
                         )
                     ) {
+                        viewModel.stopScrobbleForBackground()
                         viewModel.releaseForBackground()
                     }
                 }
@@ -880,7 +886,10 @@ fun PlayerScreen(
             containerFocusRequester.requestFocus()
         }
     }
-    LaunchedEffect(Unit) { viewModel.controller.startAiSubtitles() }
+    LaunchedEffect(Unit) {
+        viewModel.controller.startAiSubtitles()
+        viewModel.controller.startSpeechSubtitlesWatch()
+    }
     val prepareVisible by remember {
         derivedStateOf { SeekThumbnails.prepareUi.value !is SeekThumbnails.PrepareUi.Hidden }
     }
@@ -986,6 +995,40 @@ fun PlayerScreen(
         val text = context.getString(R.string.report_recording_no_space)
         remoteButtonBanner = RemoteButtonBanner(text)
         remoteButtonBannerText = text
+    }
+    // The remote's subtitles button and holding OK on the subtitles control share this. False: nothing to turn on.
+    val toggleSubtitles: () -> Boolean = {
+        fun banner(text: String) {
+            remoteButtonBanner = RemoteButtonBanner(text)
+            remoteButtonBannerText = text
+        }
+        when (val toggle = subtitlesToggle(uiState, remoteSubtitleRestore)) {
+            is SubtitlesToggle.Off -> {
+                remoteSubtitleRestore = toggle.restore
+                viewModel.onEvent(PlayerEvent.OnDisableSubtitlesQuietly)
+                banner(context.getString(R.string.remote_buttons_banner_subtitles_off))
+                true
+            }
+            is SubtitlesToggle.OnTrack -> {
+                viewModel.onEvent(PlayerEvent.OnSelectSubtitleTrack(toggle.track.index, openPanel = false))
+                banner(context.getString(R.string.remote_buttons_banner_subtitles_on, toggle.track.remoteLabel()))
+                true
+            }
+            is SubtitlesToggle.OnAddon -> {
+                viewModel.onEvent(PlayerEvent.OnSelectAddonSubtitle(toggle.subtitle, openPanel = false))
+                banner(context.getString(R.string.remote_buttons_banner_subtitles_on, toggle.subtitle.lang))
+                true
+            }
+            SubtitlesToggle.Unavailable -> false
+        }
+    }
+    val holdSubtitles: () -> Unit = {
+        if (!toggleSubtitles()) {
+            val text = context.getString(R.string.remote_buttons_banner_unavailable,
+                remoteJobLabel(context, RemoteButtonJob.SUBTITLES_TOGGLE))
+            remoteButtonBanner = RemoteButtonBanner(text)
+            remoteButtonBannerText = text
+        }
     }
     // Runs on the first key-down of a button. True claims the button, so its repeats and release stay here too.
     val runRemoteButton: (RemoteButtonBinding, KeyEvent) -> Boolean = runRemoteButton@{ binding, native ->
@@ -1148,48 +1191,7 @@ fun PlayerScreen(
                     }
                 }
             }
-            RemoteButtonJob.SUBTITLES_TOGGLE -> {
-                val server = uiState.serverSubtitleTracks.isNotEmpty()
-                val tracks = if (server) uiState.serverSubtitleTracks else uiState.subtitleTracks
-                val addon = uiState.selectedAddonSubtitle
-                val internal = if (server) {
-                    tracks.firstOrNull { it.isSelected }
-                } else {
-                    tracks.firstOrNull { it.index == uiState.selectedSubtitleTrackIndex }
-                }
-                if (addon != null || internal != null) {
-                    remoteSubtitleRestore = addon ?: internal
-                    viewModel.onEvent(PlayerEvent.OnDisableSubtitlesQuietly)
-                    banner(context.getString(R.string.remote_buttons_banner_subtitles_off))
-                    return@runRemoteButton true
-                }
-                val restore = remoteSubtitleRestore
-                val wanted = with(uiState.subtitleStyle) {
-                    listOfNotNull(preferredLanguageBeforeOff, preferredLanguage, secondaryPreferredLanguage, tertiaryPreferredLanguage)
-                        .filter { it != "none" && it != SUBTITLE_LANGUAGE_FORCED && it != SubtitleLanguageOption.DEVICE }
-                }
-                val pick: Any? = when {
-                    restore is TrackInfo && tracks.any { it.index == restore.index } -> restore
-                    restore is Subtitle && restore in uiState.addonSubtitles -> restore
-                    else -> wanted.firstNotNullOfOrNull { language ->
-                        tracks.firstOrNull { !it.isForced && remoteLanguageMatches(it.language, language) }
-                            ?: uiState.addonSubtitles.firstOrNull { remoteLanguageMatches(it.lang, language) }
-                    } ?: tracks.firstOrNull { !it.isForced } ?: uiState.addonSubtitles.firstOrNull()
-                }
-                when (pick) {
-                    is TrackInfo -> {
-                        viewModel.onEvent(PlayerEvent.OnSelectSubtitleTrack(pick.index, openPanel = false))
-                        banner(context.getString(R.string.remote_buttons_banner_subtitles_on, pick.remoteLabel()))
-                        true
-                    }
-                    is Subtitle -> {
-                        viewModel.onEvent(PlayerEvent.OnSelectAddonSubtitle(pick, openPanel = false))
-                        banner(context.getString(R.string.remote_buttons_banner_subtitles_on, pick.lang))
-                        true
-                    }
-                    else -> unavailable()
-                }
-            }
+            RemoteButtonJob.SUBTITLES_TOGGLE -> toggleSubtitles() || unavailable()
         }
     }
     // Repeats and the release of a claimed button.
@@ -1480,7 +1482,7 @@ fun PlayerScreen(
                         uiState.showAudioOverlay || uiState.showSubtitleOverlay ||
                         uiState.showSubtitleStylePanel || (uiState.showSpeedDialog || uiState.showDiscTitlesDialog) ||
                         uiState.showSubtitleDelayOverlay || uiState.showSubtitleTimingDialog ||
-                        uiState.showMoreDialog ||
+                        uiState.showMoreDialog || uiState.showPartyPanel ||
                         shouldConfirmNextEpisodeOnEnd ||
                         uiState.postPlayMode is PostPlayMode.StillWatching ||
                         postPlayRecommendationState.isVisible ||
@@ -1677,7 +1679,7 @@ fun PlayerScreen(
         var controlsTitleHidden by remember { mutableStateOf(false) }
         var controlsTitleRightPx by remember { mutableFloatStateOf(0f) }
         var subtitleTextMetrics by remember { mutableStateOf<SubtitleTextMetrics?>(null) }
-        var skipClearancePx by remember { mutableFloatStateOf(0f) }
+        val skipClearancePx = remember { mutableFloatStateOf(0f) }
         var postPlayClearancePx by remember { mutableFloatStateOf(0f) }
         var seekClearancePx by remember { mutableFloatStateOf(0f) }
         val subtitleClearanceGapPx = with(LocalDensity.current) { SUBTITLE_CONTROLS_GAP.toPx() }
@@ -1787,122 +1789,36 @@ fun PlayerScreen(
                     android.view.View.VISIBLE
                 }
                 playerView?.subtitleView?.visibility = vis
-                playerView?.setAssOverlayVisibility(vis)
             }
 
             Box(modifier = playerSurfaceModifier) {
-                val previewConfiguredSubtitlePosition = uiState.showSubtitleOverlay || uiState.showSubtitleStylePanel
-                val subtitleCueState by viewModel.controller.subtitleCueTracker.state.collectAsState()
-                val prescannedSubtitleTexts by viewModel.controller.subtitleCueTracker.prescannedTexts.collectAsState()
-                val measureStyle = uiState.effectiveSubtitleStyle
-                val subtitleMeasureTypeface = remember(measureStyle.font, measureStyle.importedFontId, measureStyle.bold) {
-                    resolvedSubtitleTypeface(context, measureStyle)
+                val subtitleTrackKey = remember(uiState.selectedSubtitleTrackIndex, uiState.selectedAddonSubtitle) {
+                    listOf(uiState.selectedSubtitleTrackIndex, uiState.selectedAddonSubtitle)
                 }
-                val subtitleWidthKey = listOf(
-                    uiState.selectedSubtitleTrackIndex,
-                    uiState.selectedAddonSubtitle,
-                    subtitleTextMetrics,
-                    subtitleMeasureTypeface
-                )
-                var widestSubtitleBlockPx by remember(subtitleWidthKey) { mutableStateOf<Float?>(null) }
-                val subtitleMeasurePaint = remember { android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG) }
-                LaunchedEffect(subtitleWidthKey, prescannedSubtitleTexts) {
-                    val metrics = subtitleTextMetrics ?: return@LaunchedEffect
-                    val texts = prescannedSubtitleTexts
-                    val widest = withContext(Dispatchers.Default) {
-                        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-                        texts.maxOfOrNull { measureSubtitleBlockPx(paint, it, metrics, subtitleMeasureTypeface) }
-                    } ?: return@LaunchedEffect
-                    widestSubtitleBlockPx = maxOf(widestSubtitleBlockPx ?: 0f, widest)
-                }
-                LaunchedEffect(subtitleWidthKey, subtitleCueState) {
-                    val metrics = subtitleTextMetrics ?: return@LaunchedEffect
-                    if (!subtitleCueState.visible) return@LaunchedEffect
-                    val width = if (subtitleCueState.hasBitmap) {
-                        Float.MAX_VALUE
-                    } else {
-                        measureSubtitleBlockPx(subtitleMeasurePaint, subtitleCueState.text, metrics, subtitleMeasureTypeface)
-                    }
-                    widestSubtitleBlockPx = maxOf(widestSubtitleBlockPx ?: 0f, width)
-                }
-                val subtitleTitleMarginPx = with(LocalDensity.current) { SUBTITLE_TITLE_MARGIN.toPx() }
-                val subtitleClearsControlsTitle = subtitleTextMetrics?.let {
-                    subtitleClearsTitle(
-                        widestSubtitleBlockPx,
-                        it.centerXPx,
-                        controlsTitleLeftPx,
-                        controlsTitleRightPx,
-                        subtitleTitleMarginPx,
-                        titleHidden = controlsTitleHidden
-                    )
-                } == true
-                val effectiveControlsClearancePx = effectiveSubtitleControlsClearancePx(
-                    fullClearancePx = subtitleControlsClearancePx,
-                    progressBarClearancePx = progressBarSubtitleClearancePx,
-                    clearsTitle = subtitleClearsControlsTitle
-                )
-                var heldControlsClearancePx by remember { mutableFloatStateOf(0f) }
-                val controlsClearanceMeasured = playerControlsVisible && subtitleControlsClearancePx > 0f
-                LaunchedEffect(controlsClearanceMeasured, effectiveControlsClearancePx) {
-                    heldControlsClearancePx = if (controlsClearanceMeasured) {
-                        maxOf(heldControlsClearancePx, effectiveControlsClearancePx)
-                    } else {
-                        0f
-                    }
-                }
-                val targetSubtitleLiftPx = computeSubtitleLiftPx(
-                    previewConfiguredPosition = previewConfiguredSubtitlePosition,
-                    controlsVisible = controlsClearanceMeasured,
-                    controlsClearancePx = maxOf(heldControlsClearancePx, effectiveControlsClearancePx),
-                    fallbackControlsLiftPx = fallbackSubtitleLiftPx,
-                    skipVisible = skipButtonActuallyVisible,
+                var subtitleLiftPx by remember { mutableFloatStateOf(0f) }
+                SubtitleLiftEffect(
+                    viewModel = viewModel,
+                    selectedSubtitleTrackIndex = uiState.selectedSubtitleTrackIndex,
+                    selectedAddonSubtitle = uiState.selectedAddonSubtitle,
+                    subtitleStyle = uiState.effectiveSubtitleStyle,
+                    subtitleTextMetrics = subtitleTextMetrics,
+                    previewConfiguredSubtitlePosition = uiState.showSubtitleOverlay || uiState.showSubtitleStylePanel,
+                    playerControlsVisible = playerControlsVisible,
+                    isPlaying = uiState.isPlaying,
+                    subtitleControlsClearancePx = subtitleControlsClearancePx,
+                    progressBarSubtitleClearancePx = progressBarSubtitleClearancePx,
+                    controlsTitleLeftPx = controlsTitleLeftPx,
+                    controlsTitleRightPx = controlsTitleRightPx,
+                    controlsTitleHidden = controlsTitleHidden,
+                    fallbackSubtitleLiftPx = fallbackSubtitleLiftPx,
+                    skipButtonActuallyVisible = skipButtonActuallyVisible,
                     skipClearancePx = skipClearancePx,
                     postPlayVisible = postPlayOverlayMode != null,
                     postPlayClearancePx = postPlayClearancePx,
-                    seekVisible = seekOverlayVisible,
-                    seekClearancePx = seekClearancePx
+                    seekOverlayVisible = seekOverlayVisible,
+                    seekClearancePx = seekClearancePx,
+                    onSubtitleLiftChanged = { subtitleLiftPx = it }
                 )
-                var subtitleLiftPx by remember { mutableFloatStateOf(0f) }
-                var pendingDropCueVersion by remember { mutableStateOf<Long?>(null) }
-                var subtitleDropTimedOut by remember { mutableStateOf(false) }
-                var controlsHideAnimationFinished by remember { mutableStateOf(false) }
-                LaunchedEffect(playerControlsVisible) {
-                    controlsHideAnimationFinished = false
-                    if (!playerControlsVisible) {
-                        delay(PLAYER_CONTROLS_FADE_DURATION_MS.toLong())
-                        controlsHideAnimationFinished = true
-                    }
-                }
-                val applySubtitleLiftImmediately = shouldApplySubtitleLiftImmediately(
-                    isPlaying = uiState.isPlaying,
-                    previewConfiguredPosition = previewConfiguredSubtitlePosition,
-                    controlsVisible = playerControlsVisible || !controlsHideAnimationFinished
-                )
-                LaunchedEffect(
-                    targetSubtitleLiftPx,
-                    subtitleCueState,
-                    applySubtitleLiftImmediately,
-                    subtitleDropTimedOut
-                ) {
-                    val decision = nextSubtitleLift(
-                        targetLiftPx = targetSubtitleLiftPx,
-                        appliedLiftPx = subtitleLiftPx,
-                        cueVersion = subtitleCueState.version,
-                        cueVisible = subtitleCueState.visible,
-                        applyImmediately = applySubtitleLiftImmediately,
-                        pendingDropCueVersion = pendingDropCueVersion,
-                        dropTimedOut = subtitleDropTimedOut
-                    )
-                    subtitleLiftPx = decision.appliedLiftPx
-                    pendingDropCueVersion = decision.pendingDropCueVersion
-                    if (decision.pendingDropCueVersion == null) subtitleDropTimedOut = false
-                }
-                LaunchedEffect(pendingDropCueVersion) {
-                    if (pendingDropCueVersion != null) {
-                        delay(SUBTITLE_LIFT_DROP_TIMEOUT_MS)
-                        subtitleDropTimedOut = true
-                    }
-                }
                 if (uiState.internalPlayerEngine == InternalPlayerEngine.MVP_PLAYER) {
                     MpvPlayerSurface(
                         viewModel = viewModel,
@@ -1911,7 +1827,7 @@ fun PlayerScreen(
                         aspectMode = uiState.aspectMode,
                         subtitleStyle = uiState.effectiveSubtitleStyle,
                         subtitleLiftPx = subtitleLiftPx,
-                        subtitleTrackKey = subtitleWidthKey.take(2),
+                        subtitleTrackKey = subtitleTrackKey,
                         onSubtitleTextMetricsChanged = { subtitleTextMetrics = it },
                         modifier = Modifier.fillMaxSize()
                     )
@@ -1930,6 +1846,7 @@ fun PlayerScreen(
                                 tunneledSurfaceFill = uiState.tunneledSurfaceFill,
                                 useLibass = uiState.useLibass,
                                 libassRenderMode = uiState.libassRenderMode,
+                                libassOverlayHidden = postPlayRecommendationState.isVisible,
                                 letterboxMaskEnabled = !(transparentLetterbox && playerSurfaceIsFullscreen),
                                 subtitleStyle = uiState.effectiveSubtitleStyle,
                                 dimAssOnHdr = uiState.isEditingHdrSubtitleStyle,
@@ -2213,7 +2130,7 @@ fun PlayerScreen(
                         0f
                     },
                     besidePx = when {
-                        statsCorner.isStart && skipButtonActuallyVisible -> skipClearancePx
+                        statsCorner.isStart && skipButtonActuallyVisible -> skipClearancePx.floatValue
                         !statsCorner.isStart && postPlayOverlayMode != null -> postPlayClearancePx
                         else -> 0f
                     },
@@ -2432,7 +2349,7 @@ fun PlayerScreen(
                     .align(Alignment.BottomStart)
                     .startAndBottomPadding(NuvioTheme.spacing.xxl, skipButtonBottomPadding)
                     .zIndex(2.1f)
-                    .reportSubtitleClearance(subtitleClearanceGapPx) { skipClearancePx = it }
+                    .reportSubtitleClearance(subtitleClearanceGapPx) { skipClearancePx.floatValue = it }
             )
             PostPlayOverlay(
                 mode = postPlayOverlayMode,
@@ -2570,6 +2487,7 @@ fun PlayerScreen(
                     onShowSourcesPanel = { viewModel.onEvent(PlayerEvent.OnShowSourcesPanel) },
                     onShowAudioDialog = { viewModel.onEvent(PlayerEvent.OnShowAudioOverlay) },
                     onShowSubtitleDialog = { viewModel.onEvent(PlayerEvent.OnShowSubtitleOverlay) },
+                    onHoldSubtitles = holdSubtitles,
                     onShowSpeedDialog = { viewModel.onEvent(PlayerEvent.OnShowSpeedDialog) },
                     onShowDiscTitles = { viewModel.onEvent(PlayerEvent.OnShowDiscTitles) },
                     onToggleAspectRatio = {
@@ -2941,6 +2859,10 @@ fun PlayerScreen(
                 useLibass = uiState.useLibass,
                 isUsingMpv = uiState.internalPlayerEngine == InternalPlayerEngine.MVP_PLAYER,
                 aiSubtitles = uiState.aiSubtitles,
+                releaseName = viewModel.currentFilename,
+                subtitleSyncPanel = uiState.subtitleSyncPanel,
+                positionMs = { viewModel.playbackTimeline.value.currentPosition },
+                speechSubtitles = uiState.speechSubtitles,
                 onInternalTrackSelected = { viewModel.onEvent(PlayerEvent.OnSelectSubtitleTrack(it)) },
                 onAddonSubtitleSelected = { viewModel.onEvent(PlayerEvent.OnSelectAddonSubtitle(it)) },
                 onDisableSubtitles = { viewModel.onEvent(PlayerEvent.OnDisableSubtitles) },
@@ -2949,6 +2871,19 @@ fun PlayerScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .zIndex(2.6f)
+            )
+
+            SubtitleSyncStatusMarker(
+                subtitleUrl = uiState.subtitleSyncMarkerUrl,
+                visible = !uiState.showControls && !uiState.showSubtitleOverlay && !uiState.showAudioOverlay &&
+                    !uiState.showSubtitleDelayOverlay && !uiState.showSubtitleTimingDialog &&
+                    !uiState.showSubtitleStylePanel && !uiState.showSourcesPanel &&
+                    !uiState.showEpisodesPanel && !uiState.showChaptersPanel && !uiState.showMoreDialog,
+                onHidden = { viewModel.onEvent(PlayerEvent.OnHideSubtitleSyncMarker) },
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(start = 44.dp, bottom = 22.dp)
+                    .zIndex(2.3f)
             )
 
             PlayerOverlayScaffold(
@@ -3096,6 +3031,7 @@ private fun ExoPlayerSurface(
     tunneledSurfaceFill: Boolean,
     useLibass: Boolean,
     libassRenderMode: LibassRenderMode,
+    libassOverlayHidden: Boolean,
     letterboxMaskEnabled: Boolean,
     subtitleStyle: SubtitleStyleSettings,
     dimAssOnHdr: Boolean,
@@ -3113,6 +3049,7 @@ private fun ExoPlayerSurface(
     val latestSubtitleLiftPx by rememberUpdatedState(subtitleLiftPx)
     val latestDimAssOnHdr by rememberUpdatedState(dimAssOnHdr)
     val latestUseLibass by rememberUpdatedState(useLibass)
+    val latestLibassOverlayHidden by rememberUpdatedState(libassOverlayHidden)
     val latestLibassRenderMode by rememberUpdatedState(libassRenderMode)
     val latestMetricsCallback by rememberUpdatedState(onSubtitleTextMetricsChanged)
     val playerView = remember(context, player) {
@@ -3135,7 +3072,7 @@ private fun ExoPlayerSurface(
         update = {
             it.syncLibassOverlay(
                 player = player,
-                enabled = useLibass,
+                enabled = useLibass && !libassOverlayHidden,
                 renderMode = libassRenderMode
             )
             it.syncLetterboxMask(
@@ -3208,7 +3145,7 @@ private fun ExoPlayerSurface(
                     )
                     playerView.syncLibassOverlay(
                         player = player,
-                        enabled = latestUseLibass,
+                        enabled = latestUseLibass && !latestLibassOverlayHidden,
                         renderMode = latestLibassRenderMode
                     )
                 }
@@ -3285,10 +3222,10 @@ private fun ExoPlayerSurface(
         )
     }
 
-    LaunchedEffect(playerView, player, useLibass, libassRenderMode) {
+    LaunchedEffect(playerView, player, useLibass, libassRenderMode, libassOverlayHidden) {
         playerView.syncLibassOverlay(
             player = player,
-            enabled = useLibass,
+            enabled = useLibass && !libassOverlayHidden,
             renderMode = libassRenderMode
         )
     }
@@ -3440,6 +3377,145 @@ internal const val EXO_SUBTITLE_BASE_SP = 24f
 private const val EXO_SUBTITLE_INNER_PADDING_RATIO = 0.125f
 
 @Composable
+private fun SubtitleLiftEffect(
+    viewModel: PlayerViewModel,
+    selectedSubtitleTrackIndex: Int,
+    selectedAddonSubtitle: Subtitle?,
+    subtitleStyle: SubtitleStyleSettings,
+    subtitleTextMetrics: SubtitleTextMetrics?,
+    previewConfiguredSubtitlePosition: Boolean,
+    playerControlsVisible: Boolean,
+    isPlaying: Boolean,
+    subtitleControlsClearancePx: Float,
+    progressBarSubtitleClearancePx: Float,
+    controlsTitleLeftPx: Float,
+    controlsTitleRightPx: Float,
+    controlsTitleHidden: Boolean,
+    fallbackSubtitleLiftPx: Float,
+    skipButtonActuallyVisible: Boolean,
+    skipClearancePx: FloatState,
+    postPlayVisible: Boolean,
+    postPlayClearancePx: Float,
+    seekOverlayVisible: Boolean,
+    seekClearancePx: Float,
+    onSubtitleLiftChanged: (Float) -> Unit
+) {
+    val context = LocalContext.current
+    val latestOnSubtitleLiftChanged by rememberUpdatedState(onSubtitleLiftChanged)
+    val subtitleCueState by viewModel.controller.subtitleCueTracker.state.collectAsState()
+    val prescannedSubtitleTexts by viewModel.controller.subtitleCueTracker.prescannedTexts.collectAsState()
+    val subtitleMeasureTypeface = remember(subtitleStyle.font, subtitleStyle.importedFontId, subtitleStyle.bold) {
+        resolvedSubtitleTypeface(context, subtitleStyle)
+    }
+    val subtitleWidthKey = listOf(
+        selectedSubtitleTrackIndex,
+        selectedAddonSubtitle,
+        subtitleTextMetrics,
+        subtitleMeasureTypeface
+    )
+    var widestSubtitleBlockPx by remember(subtitleWidthKey) { mutableStateOf<Float?>(null) }
+    val subtitleMeasurePaint = remember { android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG) }
+    LaunchedEffect(subtitleWidthKey, prescannedSubtitleTexts) {
+        val metrics = subtitleTextMetrics ?: return@LaunchedEffect
+        val texts = prescannedSubtitleTexts
+        val widest = withContext(Dispatchers.Default) {
+            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+            texts.maxOfOrNull { measureSubtitleBlockPx(paint, it, metrics, subtitleMeasureTypeface) }
+        } ?: return@LaunchedEffect
+        widestSubtitleBlockPx = maxOf(widestSubtitleBlockPx ?: 0f, widest)
+    }
+    LaunchedEffect(subtitleWidthKey, subtitleCueState) {
+        val metrics = subtitleTextMetrics ?: return@LaunchedEffect
+        if (!subtitleCueState.visible) return@LaunchedEffect
+        val width = if (subtitleCueState.hasBitmap) {
+            Float.MAX_VALUE
+        } else {
+            measureSubtitleBlockPx(subtitleMeasurePaint, subtitleCueState.text, metrics, subtitleMeasureTypeface)
+        }
+        widestSubtitleBlockPx = maxOf(widestSubtitleBlockPx ?: 0f, width)
+    }
+    val subtitleTitleMarginPx = with(LocalDensity.current) { SUBTITLE_TITLE_MARGIN.toPx() }
+    val subtitleClearsControlsTitle = subtitleTextMetrics?.let {
+        subtitleClearsTitle(
+            widestSubtitleBlockPx,
+            it.centerXPx,
+            controlsTitleLeftPx,
+            controlsTitleRightPx,
+            subtitleTitleMarginPx,
+            titleHidden = controlsTitleHidden
+        )
+    } == true
+    val effectiveControlsClearancePx = effectiveSubtitleControlsClearancePx(
+        fullClearancePx = subtitleControlsClearancePx,
+        progressBarClearancePx = progressBarSubtitleClearancePx,
+        clearsTitle = subtitleClearsControlsTitle
+    )
+    var heldControlsClearancePx by remember { mutableFloatStateOf(0f) }
+    val controlsClearanceMeasured = playerControlsVisible && subtitleControlsClearancePx > 0f
+    LaunchedEffect(controlsClearanceMeasured, effectiveControlsClearancePx) {
+        heldControlsClearancePx = if (controlsClearanceMeasured) {
+            maxOf(heldControlsClearancePx, effectiveControlsClearancePx)
+        } else {
+            0f
+        }
+    }
+    val targetSubtitleLiftPx = computeSubtitleLiftPx(
+        previewConfiguredPosition = previewConfiguredSubtitlePosition,
+        controlsVisible = controlsClearanceMeasured,
+        controlsClearancePx = maxOf(heldControlsClearancePx, effectiveControlsClearancePx),
+        fallbackControlsLiftPx = fallbackSubtitleLiftPx,
+        skipVisible = skipButtonActuallyVisible,
+        skipClearancePx = skipClearancePx.floatValue,
+        postPlayVisible = postPlayVisible,
+        postPlayClearancePx = postPlayClearancePx,
+        seekVisible = seekOverlayVisible,
+        seekClearancePx = seekClearancePx
+    )
+    var subtitleLiftPx by remember { mutableFloatStateOf(0f) }
+    var pendingDropCueVersion by remember { mutableStateOf<Long?>(null) }
+    var subtitleDropTimedOut by remember { mutableStateOf(false) }
+    var controlsHideAnimationFinished by remember { mutableStateOf(false) }
+    LaunchedEffect(playerControlsVisible) {
+        controlsHideAnimationFinished = false
+        if (!playerControlsVisible) {
+            delay(PLAYER_CONTROLS_FADE_DURATION_MS.toLong())
+            controlsHideAnimationFinished = true
+        }
+    }
+    val applySubtitleLiftImmediately = shouldApplySubtitleLiftImmediately(
+        isPlaying = isPlaying,
+        previewConfiguredPosition = previewConfiguredSubtitlePosition,
+        controlsVisible = playerControlsVisible || !controlsHideAnimationFinished
+    )
+    LaunchedEffect(
+        targetSubtitleLiftPx,
+        subtitleCueState,
+        applySubtitleLiftImmediately,
+        subtitleDropTimedOut
+    ) {
+        val decision = nextSubtitleLift(
+            targetLiftPx = targetSubtitleLiftPx,
+            appliedLiftPx = subtitleLiftPx,
+            cueVersion = subtitleCueState.version,
+            cueVisible = subtitleCueState.visible,
+            applyImmediately = applySubtitleLiftImmediately,
+            pendingDropCueVersion = pendingDropCueVersion,
+            dropTimedOut = subtitleDropTimedOut
+        )
+        subtitleLiftPx = decision.appliedLiftPx
+        latestOnSubtitleLiftChanged(decision.appliedLiftPx)
+        pendingDropCueVersion = decision.pendingDropCueVersion
+        if (decision.pendingDropCueVersion == null) subtitleDropTimedOut = false
+    }
+    LaunchedEffect(pendingDropCueVersion) {
+        if (pendingDropCueVersion != null) {
+            delay(SUBTITLE_LIFT_DROP_TIMEOUT_MS)
+            subtitleDropTimedOut = true
+        }
+    }
+}
+
+@Composable
 private fun Modifier.reportHorizontalEdges(key: String, edges: MutableMap<String, Pair<Float, Float>>): Modifier {
     DisposableEffect(key, edges) {
         onDispose { edges.remove(key) }
@@ -3458,35 +3534,12 @@ private fun Modifier.reportSubtitleClearance(gapPx: Float, onClearance: (Float) 
         }
     }
 
-private fun PlayerView.isAssOrSsaSubtitleSelected(): Boolean {
-    val currentTracks = player?.currentTracks
-    if (currentTracks != null) {
-        for (group in currentTracks.groups) {
-            if (group.type != androidx.media3.common.C.TRACK_TYPE_TEXT) continue
-            for (index in 0 until group.length) {
-                if (!group.isTrackSelected(index)) continue
-                val format = group.getTrackFormat(index)
-                if (format.sampleMimeType == androidx.media3.common.MimeTypes.TEXT_SSA) return true
-                val hasAssCodec = format.codecs
-                    ?.split(',')
-                    ?.asSequence()
-                    ?.map { it.trim().lowercase(java.util.Locale.US) }
-                    ?.any { codec ->
-                        codec == androidx.media3.common.MimeTypes.TEXT_SSA ||
-                            codec == "s_text/ass" ||
-                            codec == "s_text/ssa" ||
-                            codec.endsWith("/x-ssa")
-                    } == true
-                if (hasAssCodec) return true
-            }
-        }
-    }
-    val sidecarKey = subtitleView?.getTag(R.id.player_view_sidecar_generation_tag) as? String
-    if (sidecarKey != null && (sidecarKey.contains(".ass", ignoreCase = true) || sidecarKey.contains(".ssa", ignoreCase = true))) {
-        return true
-    }
-    return false
-}
+private fun PlayerView.isAssOrSsaSubtitleSelected(): Boolean =
+    PlayerSubtitleUtils.isAssOrSsaSelected(
+        tracks = player?.currentTracks,
+        sidecarKey = subtitleView?.getTag(R.id.player_view_sidecar_generation_tag) as? String,
+        hasExternalLibassTrack = (player as? ExoPlayer)?.getAssHandlerCompat()?.hasExternalTrack() == true
+    )
 
 internal fun PlayerView.applySubtitleStyleIfNeeded(
     subtitleStyle: SubtitleStyleSettings,
@@ -3674,22 +3727,6 @@ private fun android.widget.FrameLayout.removeAssOverlayChildren() {
     }
 }
 
-/**
- * Remove ASS overlay views when hiding so the libass render thread stops.
- * [syncLibassOverlay] re-creates them on the next Compose update cycle.
- */
-private fun PlayerView.setAssOverlayVisibility(visibility: Int) {
-    if (visibility == android.view.View.GONE) {
-        for (containerId in intArrayOf(R.id.libass_overlay_container_gl)) {
-            val container = findViewById<android.widget.FrameLayout>(containerId) ?: continue
-            container.removeAssOverlayChildren()
-        }
-        setTag(R.id.libass_overlay_bound_player, null)
-        val player = player as? ExoPlayer ?: return
-        player.getAssHandlerCompat()?.videoFrameCallback = recorderFrameCallback
-    }
-}
-
 @Composable
 private fun PlayerControlsOverlay(
     uiState: PlayerUiState,
@@ -3715,6 +3752,7 @@ private fun PlayerControlsOverlay(
     onShowSourcesPanel: () -> Unit,
     onShowAudioDialog: () -> Unit,
     onShowSubtitleDialog: () -> Unit,
+    onHoldSubtitles: () -> Unit,
     onShowSpeedDialog: () -> Unit,
     onShowDiscTitles: () -> Unit,
     onToggleAspectRatio: () -> Unit,
@@ -3759,6 +3797,10 @@ private fun PlayerControlsOverlay(
         onSkipAnchorChanged(anchor)
         controlsClearancePx = with(clearanceDensity) { (anchor + SUBTITLE_CONTROLS_GAP).toPx() }
     }
+    val holdSubtitles: () -> Unit = {
+        onResetHideTimer()
+        onHoldSubtitles()
+    }
     var showEngineSwitchConfirm by remember { mutableStateOf(false) }
     val requestEngineSwitch: () -> Unit = { showEngineSwitchConfirm = true }
     if (showEngineSwitchConfirm) {
@@ -3786,7 +3828,8 @@ private fun PlayerControlsOverlay(
                     onSeekTo(0L)
                     if (!customIsV2 && !uiState.isPlaying && !uiState.isExoBufferingWithPlayIntent) onPlayPause()
                 }, episodes = onShowEpisodesPanel, chapters = onShowChaptersPanel, sources = onShowSourcesPanel,
-                audio = onShowAudioDialog, subtitles = onShowSubtitleDialog, speed = onShowSpeedDialog,
+                audio = onShowAudioDialog, subtitles = onShowSubtitleDialog, subtitlesHold = holdSubtitles,
+                speed = onShowSpeedDialog,
                 aspect = onToggleAspectRatio, engine = requestEngineSwitch, report = onReportPlaybackIssue,
                 more = onToggleMoreActions, external = onOpenInExternalPlayer, info = onShowStreamInfo,
                 stats = onTogglePlaybackStats, interaction = onResetHideTimer, hide = onHideControls,
@@ -3801,7 +3844,8 @@ private fun PlayerControlsOverlay(
             V2PlayerActions(
                 playPause = onPlayPause, playNext = onPlayNextEpisode, seekToStart = { onSeekTo(0L) },
                 episodes = onShowEpisodesPanel, chapters = onShowChaptersPanel, sources = onShowSourcesPanel,
-                audio = onShowAudioDialog, subtitles = onShowSubtitleDialog, speed = onShowSpeedDialog,
+                audio = onShowAudioDialog, subtitles = onShowSubtitleDialog, subtitlesHold = holdSubtitles,
+                speed = onShowSpeedDialog,
                 aspect = onToggleAspectRatio, engine = requestEngineSwitch, report = onReportPlaybackIssue,
                 more = onToggleMoreActions, external = onOpenInExternalPlayer, info = onShowStreamInfo,
                 stats = onTogglePlaybackStats, interaction = onResetHideTimer, hide = onHideControls,
@@ -4022,6 +4066,7 @@ private fun PlayerControlsOverlay(
                             icon = Icons.Default.Chat,
                             contentDescription = stringResource(R.string.cd_subtitles),
                             onClick = onShowSubtitleDialog,
+                            onLongClick = holdSubtitles,
                             downFocusRequester = progressBarFocusRequester,
                             onUpKey = onHideControls,
                             onFocused = onResetHideTimer
@@ -4392,11 +4437,13 @@ internal fun PillControlButton(
     onDownKey: (() -> Unit)? = null,
     onFocused: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
-    labelMaxLines: Int = Int.MAX_VALUE
+    labelMaxLines: Int = Int.MAX_VALUE,
+    onLongClick: (() -> Unit)? = null
 ) {
     val isV2 = LocalV2Appearance.current != null
     Button(
         onClick = onClick,
+        onLongClick = onLongClick,
         modifier = modifier
             .nuvioControlSurface(RoundedCornerShape(50))
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
@@ -4456,8 +4503,6 @@ internal fun ControlButton(
     onFocused: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
-    var isFocused by remember { mutableStateOf(false) }
-
     IconButton(
         onClick = onClick,
         onLongClick = onLongClick,
@@ -4499,7 +4544,6 @@ internal fun ControlButton(
                 }
             }
             .onFocusChanged {
-                isFocused = it.isFocused
                 if (it.isFocused) onFocused?.invoke()
             },
         colors = IconButtonDefaults.colors(
@@ -4933,13 +4977,6 @@ private class RemoteKeyClaim {
         keyCode = KeyEvent.KEYCODE_UNKNOWN
         binding = null
     }
-}
-
-private fun remoteLanguageMatches(trackLanguage: String?, wanted: String): Boolean {
-    val track = trackLanguage?.lowercase()?.takeIf { it.isNotBlank() } ?: return false
-    val want = wanted.lowercase().takeIf { it.length >= 2 } ?: return false
-    return track == want || track.substringBefore('-') == want.substringBefore('-') ||
-        track.take(2) == want.take(2)
 }
 
 private fun TrackInfo.remoteLabel(): String = buildString {

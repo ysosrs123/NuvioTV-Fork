@@ -2,6 +2,7 @@ package com.nuvio.tv.ui.v2.appearance
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import org.junit.Assert.*
 import org.junit.Test
@@ -34,5 +35,26 @@ class ArtworkAccentTest {
         assertEquals(1, state.imageGeneration)
         state.select("movie:c", null)
         assertNull(state.artwork)
+    }
+
+    @Test fun `progress bars take the title's colour only with the switch on and a title up`() {
+        assertEquals(Color.Red, progressFill(true, Color.Red, Color.Blue))
+        assertEquals(Color.Blue, progressFill(true, null, Color.Blue))
+        assertEquals(Color.Blue, progressFill(false, Color.Red, Color.Blue))
+    }
+
+    @Test fun `menus take the title's colour, keep it fading out, then return to the theme`() {
+        val state = ArtworkAccentState(mutableStateOf(Color.Red))
+        assertEquals(Color.Blue, state.menuAccent(Color.Blue))
+        state.hold()
+        assertEquals(Color.Red, state.menuAccent(Color.Blue))
+        state.leftOver = 1f
+        state.release()
+        assertEquals(Color.Red, state.menuAccent(Color.Blue))
+        state.leftOver = .5f
+        assertEquals(lerp(Color.Blue, Color.Red, .5f), state.menuAccent(Color.Blue))
+        state.leftOver = 0f
+        assertEquals(Color.Blue, state.menuAccent(Color.Blue))
+        assertNull(state.shownColor())
     }
 }

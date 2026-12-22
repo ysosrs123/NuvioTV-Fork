@@ -1,6 +1,7 @@
 package com.nuvio.tv.core.calendar
 
 import android.util.Log
+import com.nuvio.tv.core.tracking.TrackingListStatus
 import com.nuvio.tv.core.tracking.TrackingProviderId
 import com.nuvio.tv.core.tracking.TrackingProviderRegistry
 import com.nuvio.tv.core.tracking.effectiveLibrarySourceMode
@@ -350,8 +351,9 @@ class CalendarFollowedSourceReader @Inject constructor(
                     otherTypes += item.type
                     return@forEach
                 }
+                val origin = if (item.status == TrackingListStatus.DROPPED) CalendarOrigin.DROPPED else CalendarOrigin.LIBRARY
                 candidates += CalendarTitleCandidate(
-                    CalendarIds.fromContentId(item.id), type, CalendarOrigin.LIBRARY,
+                    CalendarIds.fromContentId(item.id), type, origin,
                     item.addedAt.toInstantOrNull(), item.name, item.id, item.poster,
                     releaseYear = extractTrackingYear(item.releaseInfo)
                 )

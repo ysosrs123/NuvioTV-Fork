@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="coming_up_filter_on_hold">Pausade serier</string>
+    <string name="coming_up_filter_on_hold_sub">Serier du har pausat i Simkl</string>
+    <string name="coming_up_filter_not_started">Serier du inte har börjat på</string>
+    <string name="coming_up_filter_not_started_sub">Sparade i en bevakningslista, Plan to watch eller ditt bibliotek, inget sett</string>
+    <string name="coming_up_filter_films">Filmer</string>
+    <string name="coming_up_filter_films_sub">Kommande filmer du har sparat</string>
+</resources>

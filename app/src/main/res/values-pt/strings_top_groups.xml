@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="top_groups_first">Grupos de lançamento de topo primeiro</string>
+    <string name="top_groups_first_sub">De qualquer fonte: o melhor do SeaDex, depois os níveis 1, 2 e 3 do TRaSH, se servir à tua TV e velocidade</string>
+    <string name="stream_reason_top_group">grupo de lançamento de topo · %1$s</string>
+</resources>

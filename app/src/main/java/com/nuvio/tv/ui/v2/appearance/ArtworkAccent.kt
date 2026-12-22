@@ -3,6 +3,7 @@ package com.nuvio.tv.ui.v2.appearance
 import android.content.Context
 import androidx.core.graphics.get
 import androidx.compose.animation.Animatable
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -11,6 +12,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,7 +63,20 @@ class ArtworkAccentState(val color: State<Color>) {
     fun release() { holds-- }
     /** The title's colour; null on pages without a title. */
     fun shownColor(): Color? = if (titleShown) color.value else null
+    /** What is left of the title's colour in the menus while it fades out after leaving a title. */
+    internal var leftOver by mutableFloatStateOf(0f)
+    fun menuWeight(): Float = if (titleShown) 1f else leftOver
+    /** The menus' accent. Read it while drawing only. */
+    fun menuAccent(theme: Color): Color {
+        val weight = menuWeight()
+        return if (weight <= 0f) theme else lerp(theme, color.value, weight)
+    }
 }
+
+/** The artwork's colour for the menus, when "Follow the artwork" is on. */
+@Composable
+internal fun menuArtworkAccent(): ArtworkAccentState? =
+    LocalArtworkAccent.current.takeIf { LocalV2Appearance.current?.accentMode == AccentMode.ADAPTIVE_ARTWORK }
 
 val LocalArtworkAccent = staticCompositionLocalOf<ArtworkAccentState?> { null }
 
@@ -76,6 +91,14 @@ fun rememberArtworkAccent(): ArtworkAccentState {
             appearance.focusStyle != com.nuvio.tv.domain.model.FocusStyle.OUTLINE))
     val color = remember { Animatable(fallback) }
     val state = remember { ArtworkAccentState(color.asState()) }
+    LaunchedEffect(state) {
+        snapshotFlow { state.titleShown }.collectLatest { shown ->
+            if (shown) state.leftOver = 1f
+            else if (state.leftOver > 0f) animate(state.leftOver, 0f, animationSpec = tween(V2Motion.BackdropCrossfadeMs)) { value, _ ->
+                state.leftOver = value
+            }
+        }
+    }
     LaunchedEffect(enabled, fallback) {
         // Selection and every animated frame stay outside the Activity's composition reads.
         snapshotFlow { state.artwork to state.imageGeneration }.collectLatest { (artwork, _) ->

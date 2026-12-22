@@ -15,6 +15,8 @@ import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.BackHandler
 import android.widget.Toast
+import androidx.compose.material.icons.filled.SwapVert
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -48,7 +50,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.AbsoluteAlignment
@@ -65,11 +69,14 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -131,6 +138,7 @@ import kotlinx.coroutines.flow.first
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.nuvio.tv.R
 import android.util.Log
@@ -161,6 +169,9 @@ fun StreamScreen(
     val pluginSearchSummary by viewModel.pluginSearchSummary.collectAsStateWithLifecycle()
     val pluginNames by viewModel.pluginNames.collectAsStateWithLifecycle()
     var showPluginBreakdown by remember { mutableStateOf(false) }
+    var showSortDialog by remember { mutableStateOf(false) }
+    var showFilterDialog by remember { mutableStateOf(false) }
+    var longPressed by remember { mutableStateOf<com.nuvio.tv.core.streamrules.RankedStream?>(null) }
     val watchProgress by viewModel.watchProgress.collectAsStateWithLifecycle()
     val resumeProgress = streamResumeProgress(watchProgress, startFromBeginning)
     val resumePositionMs = resumeProgress?.position?.takeIf { it > 0L }
@@ -588,6 +599,11 @@ fun StreamScreen(
                     resumeText = resumeText,
                     error = uiState.error,
                     streams = uiState.filteredStreams,
+                    listView = uiState.listView,
+                    onOpenSort = { showSortDialog = true },
+                    onOpenFilter = { showFilterDialog = true },
+                    onShowMore = viewModel::showMore,
+                    onStreamLongPress = if (StreamCardLongPress.menu == null) null else { ranked -> longPressed = ranked },
                     partyFingerprint = viewModel.partyFingerprint,
                     availableAddons = uiState.availableAddons,
                     sourceChips = uiState.sourceChips,
@@ -630,6 +646,7 @@ fun StreamScreen(
                     onStreamFocused = {},
                     focusedStreamIndex = focusedStreamIndex,
                     shouldRestoreFocusedStream = restoreFocusedStream,
+                    returning = restoreFocusedStream || pendingRestoreOnResume || restoreSourceSelection,
                     onRestoreFocusedStreamHandled = {
                         restoreFocusedStream = false
                         if (restoreSourceSelection) {
@@ -694,6 +711,26 @@ fun StreamScreen(
             )
         }
 
+        if (showSortDialog) {
+            StreamSortDialog(
+                view = uiState.listView,
+                styled = uiState.listView.style != com.nuvio.tv.core.streamrules.ViewingStyle.CUSTOM,
+                onSelected = { viewModel.setListSort(it) },
+                onDismiss = { showSortDialog = false }
+            )
+        }
+        if (showFilterDialog) {
+            StreamFilterDialog(
+                view = uiState.listView,
+                onCycle = { viewModel.cycleFilter(it) },
+                onClear = { viewModel.clearFilters() },
+                onDismiss = { showFilterDialog = false }
+            )
+        }
+        longPressed?.let { ranked ->
+            StreamCardLongPress.menu?.invoke(ranked) { longPressed = null }
+        }
+
         val breakdown = pluginSearchSummary
         if (showPluginBreakdown && breakdown != null) {
             PluginSearchBreakdownDialog(
@@ -732,12 +769,39 @@ private fun StreamBackdrop(
         animationSpec = tween(500),
         label = "backdrop_image_alpha"
     )
+    val oneDraw = remember { com.nuvio.tv.ui.v2.appearance.ArtScrim.on() }
+    var art by remember(backdropModel) { mutableStateOf<android.graphics.Bitmap?>(null) }
+    val folded = oneDraw && (backdropModel == null || art != null)
+    val foldPaint = remember { android.graphics.Paint() }
+    val pageArgb = backgroundColor.toArgb()
 
     Box(modifier = modifier
         .fillMaxSize()
         .v2GlassSource()
-        .background(backgroundColor)
-        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+        .then(
+            if (folded) {
+                Modifier.drawWithCache {
+                    val shown = art
+                    if (shown != null) {
+                        com.nuvio.tv.ui.v2.appearance.ArtScrim.sources(
+                            foldPaint, shown, pageArgb, imageAlpha, size.width, size.height,
+                            layoutDirection == LayoutDirection.Rtl
+                        )
+                    }
+                    onDrawBehind {
+                        if (shown == null) {
+                            drawRect(backgroundColor)
+                        } else {
+                            drawContext.canvas.nativeCanvas.drawRect(0f, 0f, size.width, size.height, foldPaint)
+                        }
+                    }
+                }
+            } else {
+                Modifier
+                    .background(backgroundColor)
+                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+            }
+        )
     ) {
         // Backdrop image
         if (backdropModel != null) {
@@ -746,16 +810,21 @@ private fun StreamBackdrop(
                 contentDescription = null,
                 modifier = Modifier
                     .fillMaxSize()
-                    .graphicsLayer { alpha = imageAlpha },
+                    .then(
+                        if (folded) Modifier.drawWithContent { } else Modifier.graphicsLayer { alpha = imageAlpha }
+                    ),
                 contentScale = ContentScale.Crop,
-                alignment = Alignment.TopEnd
+                alignment = Alignment.TopEnd,
+                onSuccess = { success -> if (oneDraw) art = (success.result.image as? coil3.BitmapImage)?.bitmap }
             )
         }
 
-        StreamGradientLayer(
-            bgColor = backgroundColor,
-            modifier = Modifier.fillMaxSize()
-        )
+        if (!folded) {
+            StreamGradientLayer(
+                bgColor = backgroundColor,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
     }
 }
 
@@ -767,16 +836,10 @@ private fun StreamGradientLayer(
     Box(
         modifier = modifier
             .drawWithCache {
+                val stops = com.nuvio.tv.ui.v2.appearance.ArtScrim.SOURCES_STOPS
+                val shade = com.nuvio.tv.ui.v2.appearance.ArtScrim.SOURCES_SHADE
                 val combinedGradient = Brush.horizontalGradient(
-                    colorStops = arrayOf(
-                        0.0f to bgColor,
-                        0.15f to bgColor.copy(alpha = 0.85f),
-                        0.30f to bgColor.copy(alpha = 0.40f),
-                        0.50f to bgColor.copy(alpha = 0.15f),
-                        0.70f to bgColor.copy(alpha = 0.40f),
-                        0.85f to bgColor.copy(alpha = 0.85f),
-                        1.0f to bgColor
-                    ),
+                    colorStops = Array(stops.size) { stops[it] to bgColor.copy(alpha = shade[it]) },
                     startX = 0f,
                     endX = size.width
                 )
@@ -857,9 +920,10 @@ private fun LeftContentSection(
                 )
                 if (episodeName != null) {
                     Spacer(modifier = Modifier.height(NuvioTheme.spacing.xs))
+                    val localizedEpisodeName = episodeName.localizeEpisodeTitle(LocalContext.current)
                     Text(
-                        text = episodeName.localizeEpisodeTitle(LocalContext.current),
-                        style = MaterialTheme.typography.bodyLarge,
+                        text = localizedEpisodeName,
+                        style = MaterialTheme.typography.bodyLarge.copy(textDirection = localizedEpisodeName.contentTextDirection()),
                         color = NuvioTheme.colors.TextPrimary,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -907,6 +971,11 @@ private fun RightStreamSection(
     resumeText: String?,
     error: String?,
     streams: List<Stream>,
+    listView: StreamListView = StreamListView(),
+    onOpenSort: () -> Unit = {},
+    onOpenFilter: () -> Unit = {},
+    onShowMore: (com.nuvio.tv.core.streamrules.Tier) -> Unit = {},
+    onStreamLongPress: ((com.nuvio.tv.core.streamrules.RankedStream) -> Unit)? = null,
     partyFingerprint: com.nuvio.tv.core.party.PartyFingerprint? = null,
     availableAddons: List<String>,
     sourceChips: List<SourceChipItem>,
@@ -922,6 +991,8 @@ private fun RightStreamSection(
     onStreamFocused: (Stream) -> Unit = {},
     focusedStreamIndex: Int,
     shouldRestoreFocusedStream: Boolean,
+    // Back on the page from the player: the row the viewer left takes the focus.
+    returning: Boolean,
     onRestoreFocusedStreamHandled: () -> Unit,
     onRetry: () -> Unit,
     onExpandStreams: () -> Unit = {},
@@ -932,11 +1003,8 @@ private fun RightStreamSection(
 ) {
     val isRtl = isRtlLayout()
     var enter by remember { mutableStateOf(false) }
-    var firstStreamFocusRequestId by remember { mutableStateOf(0) }
-    var listHasFocus by remember { mutableStateOf(false) }
-    var focusedStreamKeyInList by remember { mutableStateOf<String?>(null) }
-    var userMovedFromFirstResult by remember { mutableStateOf(shouldRestoreFocusedStream) }
-    var firstResultFocusAssigned by remember { mutableStateOf(shouldRestoreFocusedStream) }
+    var openedAt by remember { mutableStateOf(android.os.SystemClock.uptimeMillis()) }
+    var cameBack by remember { mutableStateOf(returning) }
     val scope = rememberCoroutineScope()
     var focusJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     val orderedAddonNames = remember(availableAddons, sourceChips) {
@@ -945,7 +1013,6 @@ private fun RightStreamSection(
             sourceChips.forEach { if (it.name !in this) add(it.name) }
         }
     }
-    val firstStreamKey = streams.firstOrNull()?.stableKey(0)
     val refreshFocusRequester = remember { FocusRequester() }
     val allFocusRequester = remember { FocusRequester() }
     val addonFocusRequesters = remember { mutableMapOf<String, FocusRequester>() }
@@ -961,8 +1028,17 @@ private fun RightStreamSection(
         }
     }
     val chipListState = rememberLazyListState()
+    val listButtons = if (isLoading || (streams.isEmpty() && listView.filterCount == 0)) emptyList() else listOf(
+        com.nuvio.tv.ui.screens.player.TabRowButton(sortTitle(listView.sort), listView.sortChanged, Icons.Default.SwapVert, onOpenSort),
+        com.nuvio.tv.ui.screens.player.TabRowButton(
+            if (listView.filterCount > 0) stringResource(R.string.stream_list_filter_on, listView.filterCount)
+            else stringResource(R.string.stream_list_filter),
+            listView.filterCount > 0,
+            Icons.Default.FilterList,
+            onOpenFilter
+        )
+    )
     fun onAddonFilterSelectedGuarded(addon: String?) {
-        userMovedFromFirstResult = true
         val targetRequester = if (addon == null) {
             chipFocusRequesters.getOrNull(1)
         } else {
@@ -972,7 +1048,7 @@ private fun RightStreamSection(
         // Focus the chip before the results change: once the focused card is gone,
         // Compose would otherwise park focus on another chip first.
         focusJob = scope.coroutineLaunch(start = CoroutineStart.UNDISPATCHED) {
-            chipListState.focusChip(chipFocusRequesters.indexOf(targetRequester), chipFocusRequesters)
+            chipListState.focusChip(chipFocusRequesters.indexOf(targetRequester), chipFocusRequesters, listButtons.size)
         }
         onAddonFilterSelected(addon)
     }
@@ -980,41 +1056,15 @@ private fun RightStreamSection(
     LaunchedEffect(Unit) {
         enter = true
     }
-    LaunchedEffect(shouldRestoreFocusedStream) {
-        if (shouldRestoreFocusedStream) {
-            userMovedFromFirstResult = true
-        }
-    }
-    LaunchedEffect(isLoading, firstStreamKey, userMovedFromFirstResult, firstResultFocusAssigned) {
-        if (!isLoading && firstStreamKey != null && !userMovedFromFirstResult && !firstResultFocusAssigned) {
-            firstResultFocusAssigned = true
-            firstStreamFocusRequestId += 1
-        }
-    }
-    // When on "All" tab and new results arrive above the focused stream, move focus to the new first item.
-    var trackedFirstStreamKey by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(firstStreamKey, selectedAddonFilter, listHasFocus) {
-        if (selectedAddonFilter != null) {
-            trackedFirstStreamKey = firstStreamKey
-            return@LaunchedEffect
-        }
-        val focusWasOnFirst = trackedFirstStreamKey != null &&
-            focusedStreamKeyInList == trackedFirstStreamKey
-        if (firstStreamKey != null && trackedFirstStreamKey != null &&
-            firstStreamKey != trackedFirstStreamKey &&
-            listHasFocus && focusWasOnFirst
-        ) {
-            firstStreamFocusRequestId += 1
-        }
-        trackedFirstStreamKey = firstStreamKey
+    LaunchedEffect(returning) {
+        if (returning) cameBack = true
     }
     fun requestChipFocus(index: Int) {
         if (index !in chipFocusRequesters.indices) return
-        userMovedFromFirstResult = true
         focusJob?.cancel()
         focusJob = scope.coroutineLaunch {
             withFrameNanos { }
-            chipListState.focusChip(index, chipFocusRequesters)
+            chipListState.focusChip(index, chipFocusRequesters, listButtons.size)
         }
     }
 
@@ -1040,15 +1090,16 @@ private fun RightStreamSection(
                     selectedAddon = selectedAddonFilter,
                     isStillFetching = sourceChips.any { it.status == SourceChipStatus.LOADING },
                     onRefresh = {
-                        userMovedFromFirstResult = false
-                        firstResultFocusAssigned = false
+                        cameBack = false
+                        openedAt = android.os.SystemClock.uptimeMillis()
                         onRefresh()
                     },
                     onAddonSelected = { onAddonFilterSelected(it) },
                     externalFocusRequesters = chipFocusRequesters,
                     externalOrderedNames = orderedAddonNames,
                     chipListState = chipListState,
-                    debugTag = "StreamScreen"
+                    debugTag = "StreamScreen",
+                    buttons = listButtons
                 )
             }
         }
@@ -1104,7 +1155,7 @@ private fun RightStreamSection(
                             onRetry = onRetry
                         )
                     }
-                    streams.isEmpty() -> {
+                    streams.isEmpty() && listView.hiddenByStyle.isEmpty() && listView.hiddenForTv.isEmpty() -> {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             EmptyState()
                             if (pluginFooter != null) {
@@ -1117,13 +1168,17 @@ private fun RightStreamSection(
                     else -> {
                         StreamsList(
                             streams = streams,
+                            listView = listView,
+                            onShowMore = onShowMore,
+                            onStreamLongPress = onStreamLongPress,
                             partyFingerprint = partyFingerprint,
                             onStreamSelected = onStreamSelected,
                             onStreamFocused = onStreamFocused,
                             focusedStreamIndex = focusedStreamIndex,
                             shouldRestoreFocusedStream = shouldRestoreFocusedStream,
                             onRestoreFocusedStreamHandled = onRestoreFocusedStreamHandled,
-                            firstStreamFocusRequestId = firstStreamFocusRequestId,
+                            openedAt = openedAt,
+                            mayTakeFocus = { !returning && !cameBack && com.nuvio.tv.ui.v2.components.FocusArrival.pressedAt <= openedAt },
                             availableAddons = availableAddons,
                             selectedAddonFilter = selectedAddonFilter,
                             showFileSizeBadges = showFileSizeBadges,
@@ -1133,11 +1188,6 @@ private fun RightStreamSection(
                             onAddonFilterSelected = { onAddonFilterSelectedGuarded(it) },
                             orderedAddonNames = orderedAddonNames,
                             onRequestChipFocus = { requestChipFocus(it) },
-                            onUserNavigatedFromFirstResult = {
-                                userMovedFromFirstResult = true
-                            },
-                            onFocusedStreamKeyChanged = { focusedStreamKeyInList = it },
-                            onFocusChanged = { listHasFocus = it },
                             onExpandStreams = onExpandStreams,
                             runtimeMinutes = runtimeMinutes,
                             footer = pluginFooter
@@ -1276,13 +1326,17 @@ private fun EmptyState() {
 @Composable
 private fun StreamsList(
     streams: List<Stream>,
+    listView: StreamListView = StreamListView(),
+    onShowMore: (com.nuvio.tv.core.streamrules.Tier) -> Unit = {},
+    onStreamLongPress: ((com.nuvio.tv.core.streamrules.RankedStream) -> Unit)? = null,
     partyFingerprint: com.nuvio.tv.core.party.PartyFingerprint? = null,
     onStreamSelected: (Stream) -> Unit,
     onStreamFocused: (Stream) -> Unit = {},
     focusedStreamIndex: Int = 0,
     shouldRestoreFocusedStream: Boolean = false,
     onRestoreFocusedStreamHandled: () -> Unit = {},
-    firstStreamFocusRequestId: Int = 0,
+    openedAt: Long = 0L,
+    mayTakeFocus: () -> Boolean = { false },
     availableAddons: List<String> = emptyList(),
     selectedAddonFilter: String? = null,
     showFileSizeBadges: Boolean = true,
@@ -1292,9 +1346,6 @@ private fun StreamsList(
     onAddonFilterSelected: (String?) -> Unit = {},
     orderedAddonNames: List<String> = emptyList(),
     onRequestChipFocus: (Int) -> Unit = {},
-    onUserNavigatedFromFirstResult: () -> Unit = {},
-    onFocusedStreamKeyChanged: (String?) -> Unit = {},
-    onFocusChanged: (Boolean) -> Unit = {},
     onExpandStreams: () -> Unit = {},
     runtimeMinutes: Int? = null,
     footer: (@Composable () -> Unit)? = null
@@ -1333,7 +1384,17 @@ private fun StreamsList(
         val validKeys = streamKeys.toHashSet()
         streamFocusRequesters.keys.retainAll(validKeys)
     }
-    var firstCardHasFocus by remember(firstStreamKey) { mutableStateOf(false) }
+    val playBest = listView.playBest
+    val playBestFocus = remember { FocusRequester() }
+    val rowFocus = remember { RowFocus() }
+    val listChange = remember(openedAt, firstStreamKey, playBest != null, selectedAddonFilter) {
+        rowFocus.onListChange(firstStreamKey, selectedAddonFilter, com.nuvio.tv.ui.v2.components.FocusArrival.pressedAt, android.os.SystemClock.uptimeMillis())
+    }
+    var expandedHidden by remember { mutableStateOf(emptySet<Boolean>()) }
+    var focusAfterMore by remember { mutableStateOf<Stream?>(null) }
+    var moreOpenedAt by remember { mutableStateOf(0L) }
+    var listHasFocus by remember { mutableStateOf(false) }
+    val listRes = LocalContext.current.resources
 
     var focusedStreamKey by remember { mutableStateOf<String?>(null) }
     val prevStreamKeysRef = remember { mutableStateOf(streamKeys) }
@@ -1358,19 +1419,52 @@ private fun StreamsList(
         }
     }
 
+    // The first link a "Show more" row opened takes focus from the row, which is gone.
+    LaunchedEffect(streamKeys) {
+        val target = focusAfterMore ?: return@LaunchedEffect
+        val index = openedLinkIndex(streams, target)
+        if (index < 0) return@LaunchedEffect
+        focusAfterMore = null
+        val key = streamKeys[index]
+        // It sorts in further up, usually off screen, where nothing can take the focus yet.
+        streamListState.scrollToItem(index)
+        repeat(30) {
+            withFrameNanos { }
+            if (focusedStreamKey == key || com.nuvio.tv.ui.v2.components.FocusArrival.pressedAt > moreOpenedAt) return@LaunchedEffect
+            runCatching { streamFocusRequesters.getValue(key).requestFocus() }
+        }
+    }
+
     // Reset scroll position to the top when the addon filter changes (#2538).
     LaunchedEffect(selectedAddonFilter) {
         streamListState.scrollToItem(0)
     }
 
-    LaunchedEffect(firstStreamFocusRequestId) {
-        val requestedKey = firstStreamKey
-        if (firstStreamFocusRequestId <= 0 || requestedKey == null) return@LaunchedEffect
-        streamListState.scrollToItem(0)
+    // Links that sort in above the first one push the list down while nobody is on it; bring the top back.
+    LaunchedEffect(firstStreamKey) {
+        if (!listHasFocus && !shouldRestoreFocusedStream) streamListState.scrollToItem(0)
+    }
+
+    val currentMayTakeFocus by rememberUpdatedState(mayTakeFocus)
+    LaunchedEffect(openedAt, firstStreamKey, playBest != null, selectedAddonFilter) {
+        val opening = currentMayTakeFocus()
+        if (!opening && listChange.held == null) return@LaunchedEffect
+        if (opening) streamListState.scrollToItem(0)
+        var scrolled = opening
+        var settled = 0
         repeat(30) {
             withFrameNanos { }
-            if (firstCardHasFocus) return@LaunchedEffect
-            runCatching { streamFocusRequesters.getValue(requestedKey).requestFocus() }
+            val held = listChange.held.takeIf { com.nuvio.tv.ui.v2.components.FocusArrival.pressedAt <= listChange.at }
+            val next = rowToFocus(currentMayTakeFocus(), held, streamKeys, playBest != null, rowFocus.row.takeIf { listHasFocus })
+            if (next == null) {
+                if (++settled == 2) return@LaunchedEffect
+                return@repeat
+            }
+            if (!scrolled) {
+                scrolled = true
+                streamListState.scrollToItem(streamKeys.indexOf(next).coerceAtLeast(0))
+            }
+            runCatching { (if (next == PLAY_BEST_ROW) playBestFocus else streamFocusRequesters.getValue(next)).requestFocus() }
         }
     }
 
@@ -1392,14 +1486,14 @@ private fun StreamsList(
     }
 
     // Load more streams when scrolling near the bottom of the current page.
-    val lastVisibleIndex = remember(streamListState) {
-        androidx.compose.runtime.derivedStateOf {
+    val currentOnExpandStreams by rememberUpdatedState(onExpandStreams)
+    LaunchedEffect(streamListState, streams.size) {
+        snapshotFlow {
             streamListState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
-        }
-    }
-    LaunchedEffect(lastVisibleIndex.value, streams.size) {
-        if (lastVisibleIndex.value >= streams.size - 20) {
-            onExpandStreams()
+        }.collect { lastVisibleIndex ->
+            if (lastVisibleIndex >= streams.size - 20) {
+                currentOnExpandStreams()
+            }
         }
     }
 
@@ -1408,7 +1502,7 @@ private fun StreamsList(
         modifier = Modifier
             .fillMaxSize()
             .padding(NuvioTheme.spacing.lg)
-            .onFocusChanged { onFocusChanged(it.hasFocus) }
+            .onFocusChanged { listHasFocus = it.hasFocus }
             .onKeyEvent { event ->
                 if (event.nativeKeyEvent.action != KeyEvent.ACTION_DOWN) return@onKeyEvent false
 
@@ -1417,9 +1511,6 @@ private fun StreamsList(
                     val now = android.os.SystemClock.uptimeMillis()
                     if (now - lastKeyRepeatDispatchRef.get() < 112L) return@onKeyEvent true
                     lastKeyRepeatDispatchRef.set(now)
-                }
-                if (event.key == Key.DirectionDown) {
-                    onUserNavigatedFromFirstResult()
                 }
                 if (orderedAddonNames.isEmpty()) return@onKeyEvent false
                 val allOptions = listOf<String?>(null) + orderedAddonNames
@@ -1450,9 +1541,38 @@ private fun StreamsList(
         itemsIndexed(streams, key = { index, _ ->
             streamKeys[index]
         }) { index, stream ->
-            Box(modifier = Modifier.padding(vertical = NuvioTheme.spacing.xs)) {
+            val info = listView.rows.getOrNull(index)
+            Column(modifier = Modifier.padding(vertical = NuvioTheme.spacing.xs)) {
+                if (index == 0 && playBest != null) {
+                    PlayBestRow(
+                        best = playBest,
+                        showSize = showFileSizeBadges,
+                        onClick = { onStreamSelected(playBest.stream) },
+                        focusRequester = playBestFocus,
+                        onFocusChanged = {
+                            rowFocus.onFocus(PLAY_BEST_ROW, it)
+                            if (it) focusedStreamKey = null
+                        },
+                        onUpKey = {
+                            rowFocus.row = null
+                            val idx = if (selectedAddonFilter == null) 1 else orderedAddonNames.indexOf(selectedAddonFilter) + 2
+                            onRequestChipFocus(idx)
+                        },
+                        modifier = Modifier.padding(bottom = NuvioTheme.spacing.sm)
+                    )
+                }
+                val heading = headingAt(listView, index)
+                if (heading != null) {
+                    StreamTierHeading(
+                        title = headingTitle(listView, index, heading),
+                        end = headingEnd(listView, index),
+                        modifier = Modifier.padding(bottom = NuvioTheme.spacing.sm)
+                    )
+                }
                 StreamCard(
                     stream = stream,
+                    info = info,
+                    onLongPress = info?.item?.let { item -> onStreamLongPress?.let { handler -> { handler(item.copy(stream = stream)) } } },
                     partyLabel = partyFingerprint?.let { partyMatchLabel(it, stream) },
                     showFileSizeBadges = showFileSizeBadges,
                     showAddonLogo = showAddonLogo,
@@ -1469,18 +1589,69 @@ private fun StreamsList(
                     onFocusChanged = { focused ->
                         if (focused) {
                             focusedStreamKey = streamKeys.getOrNull(index)
-                            onFocusedStreamKeyChanged(focusedStreamKey)
                         }
-                        if (index == 0) {
-                            firstCardHasFocus = focused
-                        }
+                        streamKeys.getOrNull(index)?.let { rowFocus.onFocus(it, focused) }
                     },
-                    onUpKey = if (index == 0) {{
+                    onUpKey = if (index == 0 && playBest == null) {{
+                        rowFocus.row = null
                         val idx = if (selectedAddonFilter == null) 1
                                   else orderedAddonNames.indexOf(selectedAddonFilter) + 2
                         onRequestChipFocus(idx)
                     }} else null
                 )
+                val more = info?.takeIf { it.section == null }?.let { listView.more[it.tier] }
+                if (more != null && info != null && listView.rows.getOrNull(index + 1)?.tier != info.tier) {
+                    val pairs = remember(more, listRes) { morePairsText(listRes, more) }
+                    HiddenStreamsRow(
+                        title = pluralStringResource(R.plurals.stream_list_show_more, more.count, more.count),
+                        reasons = pairs,
+                        expanded = false,
+                        toggleLabel = false,
+                        onClick = {
+                            focusAfterMore = more.first
+                            moreOpenedAt = android.os.SystemClock.uptimeMillis()
+                            focusedStreamKey = null
+                            onShowMore(info.tier)
+                        },
+                        modifier = Modifier.padding(top = NuvioTheme.spacing.md)
+                    )
+                }
+            }
+        }
+        val folds = listOf(
+            true to (listView.hiddenByStyle to listView.hiddenByStyleRows),
+            false to (listView.hiddenForTv to listView.hiddenForTvRows)
+        ).filter { it.second.first.isNotEmpty() && streams.size >= streamListFullSize(listView) }
+        for ((byStyle, hidden) in folds) {
+            val (hiddenStreams, hiddenRows) = hidden
+            item(key = "hidden_$byStyle") {
+                val title = if (byStyle) {
+                    if (listView.style != com.nuvio.tv.core.streamrules.ViewingStyle.CUSTOM) com.nuvio.tv.ui.streamchoice.ReasonText.tier(listRes, com.nuvio.tv.core.streamrules.Tier.HIDDEN_BY_STYLE, hiddenStreams.size)
+                    else stringResource(R.string.stream_list_hidden_rules, hiddenStreams.size)
+                } else com.nuvio.tv.ui.streamchoice.ReasonText.tier(listRes, com.nuvio.tv.core.streamrules.Tier.HIDDEN_FOR_TV, hiddenStreams.size)
+                val why = remember(hiddenRows, listRes) { hiddenSummary(listRes, hiddenRows) }
+                Box(modifier = Modifier.padding(vertical = NuvioTheme.spacing.xs)) {
+                    HiddenStreamsRow(
+                        title = title,
+                        reasons = why,
+                        expanded = byStyle in expandedHidden,
+                        onClick = { expandedHidden = if (byStyle in expandedHidden) expandedHidden - byStyle else expandedHidden + byStyle }
+                    )
+                }
+            }
+            if (byStyle in expandedHidden) {
+                itemsIndexed(hiddenStreams, key = { i, s -> "hidden_${byStyle}_${s.stableKey(i)}" }) { i, stream ->
+                    Box(modifier = Modifier.padding(vertical = NuvioTheme.spacing.xs)) {
+                        StreamCard(
+                            stream = stream,
+                            info = hiddenRows.getOrNull(i),
+                            showFileSizeBadges = showFileSizeBadges,
+                            showAddonLogo = showAddonLogo,
+                            badgePlacement = badgePlacement,
+                            onClick = { onStreamSelected(stream) }
+                        )
+                    }
+                }
             }
         }
         if (footer != null) {
@@ -1494,6 +1665,8 @@ private fun StreamsList(
 @Composable
 private fun StreamCard(
     stream: Stream,
+    info: StreamRowInfo? = null,
+    onLongPress: (() -> Unit)? = null,
     partyLabel: String? = null,
     showFileSizeBadges: Boolean,
     showAddonLogo: Boolean,
@@ -1519,7 +1692,6 @@ private fun StreamCard(
     }
     val hasBadges = stream.badges.isNotEmpty() || (showFileSizeBadges && stream.behaviorHints?.videoSize != null) || reserveBadgeSpace
     val cardShape = RoundedCornerShape(NuvioTheme.radii.md)
-    val hasGradientFocusRing = NuvioTheme.palette.focusRingGradient.size > 1
 
     var isFocused by remember { mutableStateOf(false) }
 
@@ -1563,6 +1735,7 @@ private fun StreamCard(
         modifier = Modifier
             .fillMaxWidth()
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
+            .streamLongPress(onLongPress)
             .onFocusChanged {
                 isFocused = it.isFocused
                 onFocusChanged?.invoke(it.isFocused)
@@ -1687,6 +1860,8 @@ private fun StreamCard(
                         Spacer(modifier = Modifier.height(22.dp))
                     }
                 }
+
+                StreamReasonLine(info, isFocused)
             }
 
             if (showAddonLogo) {
@@ -1741,11 +1916,19 @@ internal fun StreamResultSurface(
         val shape = RoundedCornerShape(NuvioTheme.radii.md)
         val body = arcSurfaceColor(NuvioTheme.colors.BackgroundElevated)
         val line = arcControlLine(Color.Transparent)
+        val cutRing = com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()
         Card(
             onClick = onClick,
-            modifier = modifier,
+            modifier = modifier.then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalCutRing(shape, { focused }, cutRing) }),
             colors = CardDefaults.colors(containerColor = body, focusedContainerColor = body),
-            border = CardDefaults.border(border = Border(BorderStroke(NuvioTheme.spacing.hairline, line), shape = shape)),
+            border = CardDefaults.border(
+                border = Border(BorderStroke(NuvioTheme.spacing.hairline, line), shape = shape),
+                focusedBorder = if (cutRing) {
+                    Border(BorderStroke(NuvioTheme.spacing.hairline, line), shape = shape)
+                } else {
+                    Border(border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs), shape = shape)
+                }
+            ),
             shape = CardDefaults.shape(shape = shape),
             scale = CardDefaults.scale(focusedScale = 1f)
         ) { content() }
@@ -1875,3 +2058,6 @@ internal fun PlayerChoiceDialog(
         }
     }
 }
+
+/** The hidden rows go under the last page, once every shown stream is on screen. */
+private fun streamListFullSize(view: StreamListView): Int = view.rows.size

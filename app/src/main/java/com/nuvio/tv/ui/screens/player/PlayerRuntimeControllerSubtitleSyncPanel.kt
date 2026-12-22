@@ -67,8 +67,17 @@ internal fun PlayerRuntimeController.openSubtitleSyncPanel() {
     }
 }
 
+/** A sync choice closes the subtitle panel and leaves the status mark on the film. */
+internal fun PlayerUiState.afterSubtitleSyncChoice(): PlayerUiState = copy(
+    subtitleSyncPanel = null,
+    showSubtitleOverlay = false,
+    showControls = false,
+    subtitleSyncMarkerUrl = selectedAddonSubtitle?.url,
+)
+
 internal fun PlayerRuntimeController.applySubtitleSyncAction(action: SubtitleSyncAction) {
-    _uiState.update { it.copy(subtitleSyncPanel = null) }
+    hideControlsJob?.cancel()
+    _uiState.update { it.afterSubtitleSyncChoice() }
     val subtitle = _uiState.value.selectedAddonSubtitle ?: return
     when (action) {
         SubtitleSyncAction.DISABLE -> autoSyncOverrides[subtitle.url] = AutoSyncOverride.DISABLED
@@ -96,8 +105,10 @@ internal fun PlayerRuntimeController.applySubtitleSyncAction(action: SubtitleSyn
 }
 
 private suspend fun PlayerRuntimeController.restoreLibassOriginalSubtitle(subtitle: Subtitle) {
-    val assHandler = _exoPlayer?.getAssHandlerCompat() ?: return
+    val player = _exoPlayer ?: return
+    val assHandler = player.getAssHandlerCompat() ?: return
     if (PlayerSubtitleUtils.mimeTypeFromUrl(subtitle.url) != MimeTypes.TEXT_SSA) return
+    val useExternalTrack = activeLibassExternalSubtitleKey != null
     val body = try {
         downloadSubtitleBody(subtitle.url, subtitle.lang, subtitle.headers)
     } catch (cancel: CancellationException) {
@@ -105,10 +116,23 @@ private suspend fun PlayerRuntimeController.restoreLibassOriginalSubtitle(subtit
     } catch (error: Exception) {
         return
     }
-    AutoSyncLibassSubtitles.restoreOriginal(
+    if (_exoPlayer !== player || _uiState.value.selectedAddonSubtitle?.url != subtitle.url) return
+    val committed = AutoSyncLibassSubtitles.restoreOriginal(
         assHandler = assHandler,
         trackId = activeLibassAutoSyncTrackId ?: buildAddonSubtitleTrackId(subtitle),
         originalText = SubtitleMojibakeSanitizer.sanitize(body).toString(),
+        preferExternalTrack = useExternalTrack,
+        shouldCommit = {
+            _exoPlayer === player &&
+                _uiState.value.selectedAddonSubtitle?.url == subtitle.url &&
+                (!useExternalTrack || activeLibassExternalSubtitleKey == subtitle.url)
+        },
+        onCommitted = {
+            if (useExternalTrack) cancelLibassAddonSubtitleLoad()
+        },
     )
-    activeLibassAutoSyncTrackId = null
+    if (committed) {
+        invalidateLibassOverlay()
+        activeLibassAutoSyncTrackId = null
+    }
 }

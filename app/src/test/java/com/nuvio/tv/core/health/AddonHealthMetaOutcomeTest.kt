@@ -58,4 +58,54 @@ class AddonHealthMetaOutcomeTest {
         }
         assertEquals(AddonHealthLevel.DOWN, AddonHealthModel.deriveLevel(record, 2_000L))
     }
+
+    private fun openBreaker(): HealthRecord {
+        var record = HealthRecord()
+        repeat(2) { i ->
+            record = AddonHealthModel.applySample(record, HealthSample(1_000L + i, HealthOutcome.FAILURE, 20_000L))
+        }
+        assertEquals(1_001L + AddonHealthModel.COOLDOWN_MS, record.breakerOpenUntilMs)
+        return record
+    }
+
+    @Test
+    fun failuresAfterTheCooldownReopenTheBreaker() {
+        val afterCooldown = 1_001L + AddonHealthModel.COOLDOWN_MS + 10L
+        val record = AddonHealthModel.applySample(
+            openBreaker(),
+            HealthSample(afterCooldown, HealthOutcome.FAILURE, 20_000L)
+        )
+        assertEquals(afterCooldown + AddonHealthModel.COOLDOWN_MS, record.breakerOpenUntilMs)
+        assertEquals(AddonHealthLevel.DOWN, AddonHealthModel.deriveLevel(record, afterCooldown + 1L))
+    }
+
+    @Test
+    fun twoSuccessesAfterTheCooldownCloseTheBreaker() {
+        val afterCooldown = 1_001L + AddonHealthModel.COOLDOWN_MS + 10L
+        var record = AddonHealthModel.applySample(
+            openBreaker(),
+            HealthSample(afterCooldown, HealthOutcome.SUCCESS, 300L)
+        )
+        assertEquals(1_001L + AddonHealthModel.COOLDOWN_MS, record.breakerOpenUntilMs)
+        assertEquals(AddonHealthLevel.DEGRADED, AddonHealthModel.deriveLevel(record, afterCooldown + 1L))
+        record = AddonHealthModel.applySample(record, HealthSample(afterCooldown + 1L, HealthOutcome.SUCCESS, 300L))
+        assertEquals(0L, record.breakerOpenUntilMs)
+        assertEquals(AddonHealthLevel.HEALTHY, AddonHealthModel.deriveLevel(record, afterCooldown + 2L))
+    }
+
+    @Test
+    fun emptyAfterTheCooldownNeitherOpensNorCloses() {
+        val opened = openBreaker()
+        val afterCooldown = opened.breakerOpenUntilMs + 10L
+        val record = AddonHealthModel.applySample(opened, HealthSample(afterCooldown, HealthOutcome.EMPTY, 300L))
+        assertEquals(opened.breakerOpenUntilMs, record.breakerOpenUntilMs)
+        assertEquals(AddonHealthLevel.DEGRADED, AddonHealthModel.deriveLevel(record, afterCooldown + 1L))
+    }
+
+    @Test
+    fun failuresInsideTheCooldownDoNotExtendIt() {
+        val opened = openBreaker()
+        val record = AddonHealthModel.applySample(opened, HealthSample(60_000L, HealthOutcome.FAILURE, 20_000L))
+        assertEquals(opened.breakerOpenUntilMs, record.breakerOpenUntilMs)
+    }
 }

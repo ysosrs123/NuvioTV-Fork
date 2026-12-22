@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_follow_artwork_title">Theo màu ảnh</string>
+    <string name="v2_follow_artwork_subtitle">Trang phim lấy màu từ ảnh, cả menu và thanh trên cùng. Những nơi khác dùng màu của bạn.</string>
+</resources>

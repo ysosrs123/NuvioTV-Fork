@@ -3,6 +3,9 @@
     <string name="ai_subs_badge">AI</string>
     <string name="ai_subs_translate_into">Prevedi na %1$s</string>
     <string name="ai_subs_from_service">S engleskog · %1$s</string>
+    <string name="ai_subs_source">Izvor: %1$s</string>
+    <string name="ai_subs_source_stream">Izvor: titl streama</string>
+    <string name="ai_subs_source_file">Izvor: titl iz same datoteke</string>
     <string name="ai_subs_from_service_rougher">S engleskog · %1$s · grublje</string>
     <string name="ai_subs_from_english_instead">Umjesto toga s engleskog · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">Umjesto toga s engleskog · %1$s · grublje</string>
@@ -60,7 +63,7 @@
     <string name="ai_subs_keys_title">AI ključevi</string>
     <string name="ai_subs_keys_sub">Tvoj vlastiti ključ za AI prevođenje titlova i Scout: OpenRouter, Gemini, OpenAI, Claude ili Groq. Dodaje se putem telefona i čuva šifrirano na ovom TV-u.</string>
     <string name="ai_subs_quality_title">Prijevodi više kvalitete</string>
-    <string name="ai_subs_quality_sub">OpenAI koristi GPT-6.1 Terra, a Claude ostaje na Sonnetu. Sporije je i skuplje. Gemini i Groq nisu pogođeni.</string>
+    <string name="ai_subs_quality_all_sub">Svaka usluga koristi svoj jači model: GPT-6.1 Terra na OpenAI, Gemini 3.6 Flash na Gemini, samo Sonnet na Claude, oba na OpenRouter. Sporije i skuplje, unutar dnevnog ograničenja. Groq ima jedan model.</string>
     <string name="ai_subs_limit_title">Dnevno ograničenje AI-ja</string>
     <string name="ai_subs_limit_sub">Najviše što AI smije koštati na ovom profilu svaki dan, za prevođenje i Scout zajedno. Danas potrošeno oko %1$s. AI se pauzira na ograničenju.</string>
     <string name="ai_subs_limit_search">Najviše što AI smije koštati na ovom profilu svaki dan, za prevođenje i Scout zajedno. AI se pauzira na ograničenju.</string>

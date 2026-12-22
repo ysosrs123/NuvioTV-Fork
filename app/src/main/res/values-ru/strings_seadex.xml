@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="licenses_attributions_seadex_body">Лучшие аниме-релизы. Arc отправляет только номер тайтла на AniList. Чтобы отключить, выключите «Аниме» в разделе «Проверенные релиз-группы».</string>
+    <string name="stream_reason_seadex_group">от группы, которую SeaDex считает лучшей</string>
+    <string name="stream_reason_seadex_release">лучший аниме-релиз по версии SeaDex</string>
+</resources>

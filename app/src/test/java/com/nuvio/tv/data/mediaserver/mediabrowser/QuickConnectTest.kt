@@ -5,7 +5,6 @@ import com.nuvio.tv.data.mediaserver.ServerFailure
 import com.nuvio.tv.data.mediaserver.ServerQuickConnect
 import com.nuvio.tv.data.mediaserver.emby.EmbyProvider
 import com.nuvio.tv.data.mediaserver.jellyfin.JellyfinProvider
-import com.nuvio.tv.data.mediaserver.silo.SiloProvider
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -114,6 +113,5 @@ class QuickConnectTest {
     fun onlyJellyfinOffersACode() {
         assertTrue(JellyfinProvider(TestHttp().client, testIdentity).supportsQuickConnect)
         assertFalse(EmbyProvider(TestHttp().client, testIdentity).supportsQuickConnect)
-        assertFalse(SiloProvider(TestHttp().client, testIdentity).supportsQuickConnect)
     }
 }

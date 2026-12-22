@@ -83,7 +83,7 @@ class NotArcGuardsTest {
         assertTrue(OutsideFailureStreak.blocksSend(PlayerErrorCause.DebridUncached, 502))
         assertTrue(OutsideFailureStreak.blocksSend(PlayerErrorCause.DebridUncached))
         assertTrue(OutsideFailureStreak.blocksSend(PlayerErrorCause.NotVideoFile))
-        assertFalse(OutsideFailureStreak.blocksSend(PlayerErrorCause.ServerSilent))
+        assertTrue(OutsideFailureStreak.blocksSend(PlayerErrorCause.ServerSilent))
         assertFalse(OutsideFailureStreak.blocksSend(PlayerErrorCause.NotVideo))
         assertEquals("debrid_uncached", PlayerErrorCause.DebridUncached.key)
         assertEquals("not_video_file", PlayerErrorCause.NotVideoFile.key)

@@ -152,6 +152,7 @@ class PluginManagerRepoAndRunTest {
 
     @Test
     fun `a javascript plugin hitting its own limit reads as timed out`() = runBlocking {
+        repos.value = listOf(PluginRepository(id = "r", name = "Repo", url = "https://example.org/repo.json"))
         saved.value = listOf(jsScraper("slow"))
         coEvery { runtime.executePlugin(any(), any(), any(), any(), any(), any(), any()) } coAnswers {
             withTimeout(1) { delay(1_000) }
@@ -166,6 +167,7 @@ class PluginManagerRepoAndRunTest {
 
     @Test
     fun `a search cancelled early leaves nothing running in the summary`() = runBlocking {
+        repos.value = listOf(PluginRepository(id = "r", name = "Repo", url = "https://example.org/repo.json"))
         saved.value = listOf(jsScraper("a"), jsScraper("b"), jsScraper("c"))
         val started = CompletableDeferred<Unit>()
         coEvery { runtime.executePlugin(any(), any(), any(), any(), any(), any(), any()) } coAnswers {

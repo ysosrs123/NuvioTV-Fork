@@ -168,6 +168,26 @@ class PrepareHandoverTest {
         )
     }
 
+    private fun memoryNotice(
+        lowRam: Boolean = true,
+        refusals: Int = 1,
+        sinceProgressMs: Long = 2_000L,
+        done: Int = 0,
+        total: Int = 104,
+    ) = PrepareHandover.waitsForMemory(lowRam, refusals, 100_000L, 100_000L - sinceProgressMs, done, total)
+
+    @Test fun theScreenSaysItIsWaitingForMemoryAfterTheFirstRefusalOnALowRamBox() {
+        assertTrue(memoryNotice())
+        assertTrue(memoryNotice(refusals = 3, sinceProgressMs = 8_000L))
+    }
+
+    @Test fun noMemoryNoticeWithoutARefusalOnABiggerBoxOrWhileThumbnailsArrive() {
+        assertFalse(memoryNotice(refusals = 0))
+        assertFalse(memoryNotice(lowRam = false))
+        assertFalse(memoryNotice(sinceProgressMs = 1_999L))
+        assertFalse(memoryNotice(done = 104))
+    }
+
     @Test fun aLowRamBoxHandsOverFiveSecondsAfterTheSecondRefusal() {
         assertEquals(Reason.MEMORY, memoryReason())
         assertNull(memoryReason(sinceSecondRefusalMs = 4_999L))

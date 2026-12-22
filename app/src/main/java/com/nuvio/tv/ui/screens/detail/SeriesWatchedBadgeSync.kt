@@ -5,7 +5,9 @@ import com.nuvio.tv.data.local.WatchedSeriesStateHolder
 import com.nuvio.tv.domain.repository.WatchProgressRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -46,9 +48,14 @@ internal class SeriesWatchedBadgeSync(
     private val watchProgressRepository: WatchProgressRepository
 ) {
     private var job: Job? = null
+    private var lastCompleted: SeriesWatchedBadge? = null
 
-    /** Evaluates the screen again after each wait, while its episodes belong to this profile. */
-    fun sync(evaluate: () -> SeriesWatchedBadge?) {
+    /**
+     * Evaluates the screen again after each wait, while its episodes belong to this profile. A [current]
+     * badge equal to the last one written from complete episodes has nothing new to write and starts nothing.
+     */
+    fun sync(current: SeriesWatchedBadge? = null, evaluate: () -> SeriesWatchedBadge?) {
+        if (current != null && current == lastCompleted) return
         job?.cancel()
         job = scope.launch {
             profileManager.activeProfileReady.first { it }
@@ -71,12 +78,18 @@ internal class SeriesWatchedBadgeSync(
             watchedSeriesStateHolder.updateIdsWithValidation(badge.seriesIds, profileId) { ids ->
                 if (badge.allWatched) ids + badge.seriesIds else ids - badge.seriesIds
             }
+            lastCompleted = badge
         }
     }
 
     private suspend fun awaitComplete(profileId: Int): Boolean {
         while (true) {
-            watchProgressRepository.observeRemoteProgressLoaded(profileId).first { it }
+            // The provider may still be waiting for its first snapshot when the user switches.
+            val active = combine(
+                profileManager.activeProfileId,
+                watchProgressRepository.observeRemoteProgressLoaded(profileId).onStart { emit(false) }
+            ) { id, loaded -> id to loaded }.first { (id, loaded) -> id != profileId || loaded }
+            if (active.first != profileId) return false
             if (watchedSeriesStateHolder.awaitLoaded(profileId)) return true
             // A switch ended the wait. If already back, wait for this profile's provider and ids again.
             if (profileManager.activeProfileId.value != profileId) return false

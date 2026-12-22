@@ -75,6 +75,7 @@ class LibraryRepositoryImpl @Inject constructor(
     private val trackingProviders: TrackingLibraryProviderRegistry,
     private val profileManager: ProfileManager,
     private val genreFill: LibraryGenreFill,
+    private val languageFill: LibraryLanguageFill,
     private val addonEventDispatcher: AddonEventDispatcher,
     private val watchProgressPreferences: WatchProgressPreferences,
     private val watchedItemsPreferences: WatchedItemsPreferences,
@@ -127,7 +128,9 @@ class LibraryRepositoryImpl @Inject constructor(
         .flatMapLatest { mode ->
             val provider = mode.providerId?.let(trackingProviders::provider)
             if (provider != null) {
-                if (provider.providerId == TrackingProviderId.TRAKT) provider.items else genreFill.fill(provider.items)
+                languageFill.fill(
+                    if (provider.providerId == TrackingProviderId.TRAKT) provider.items else genreFill.fill(provider.items)
+                )
             } else {
                 libraryPreferences.libraryItems.map { items ->
                     items.map { saved ->
@@ -181,10 +184,11 @@ class LibraryRepositoryImpl @Inject constructor(
             val provider = mode.providerId?.let(trackingProviders::provider)
             provider?.observeMembershipLookup()
                 ?: libraryPreferences.libraryItems.map { items ->
-                    val keys = items.filter { item -> item.status != TrackingListStatus.DROPPED }
+                    items.filter { item -> item.status != TrackingListStatus.DROPPED }
                         .mapTo(HashSet()) { item -> item.type.lowercase() to item.id }
-                    LibraryMembershipLookup { itemId, itemType -> (itemType.lowercase() to itemId) in keys }
                 }
+                    .distinctUntilChanged()
+                    .map { keys -> LibraryMembershipLookup { itemId, itemType -> (itemType.lowercase() to itemId) in keys } }
         }
 
     override fun isInLibrary(itemId: String, itemType: String): Flow<Boolean> {
@@ -281,7 +285,7 @@ class LibraryRepositoryImpl @Inject constructor(
             item = item,
             progress = watchProgressPreferences.observeAllProgress(profileId).first(),
             watched = watchedItemsPreferences.getAllItems(profileId),
-            fullyWatchedSeriesIds = watchedSeriesStateHolder.fullyWatchedSeriesIds.value
+            fullyWatchedSeriesIds = watchedSeriesStateHolder.confirmedSeriesIds.value
         )
 
     override suspend fun getMembershipSnapshot(item: LibraryEntryInput): ListMembershipSnapshot {

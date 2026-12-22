@@ -476,8 +476,6 @@ class DebridSettingsDataStore @Inject constructor(
      * stamps the current version, so later
      * user edits are never reset again.
      */
-    private fun DebridStreamPreferences.migratedToTrashDefaults(): DebridStreamPreferences {
-        if (trashDefaultsVersion >= TrashReleaseGroups.DEFAULTS_VERSION) return this
-        return DebridStreamPreferences()
-    }
+    private fun DebridStreamPreferences.migratedToTrashDefaults(): DebridStreamPreferences =
+        TrashReleaseGroups.migrate(this)
 }

@@ -166,6 +166,10 @@ class TmdbMetadataService(
             }
         }
 
+    /** The finished enrichment when it is already in memory; nothing is fetched. */
+    fun peekEnrichment(tmdbId: String, contentType: ContentType, language: String = "en"): TmdbEnrichment? =
+        enrichmentCache["$tmdbId:${contentType.name}:${normalizeTmdbLanguage(language)}"]
+
     suspend fun fetchEnrichment(
         tmdbId: String,
         contentType: ContentType,
@@ -654,6 +658,39 @@ class TmdbMetadataService(
                 throw e
             } catch (e: Exception) {
                 Log.w(TAG, "Failed to fetch TMDB genres: ${e.message}")
+                null
+            }
+        }
+
+    /**
+     * A title's name in [language] and its best poster made for that language, from one TMDB request, not kept in memory
+     * here. The poster is null when TMDB has none in that language; both are null when TMDB does not know the title.
+     * Null when the request failed.
+     */
+    suspend fun fetchLocalizedNames(tmdbId: Int, contentType: ContentType, language: String): Pair<String?, String?>? =
+        withContext(ioDispatcher) {
+            val normalizedLanguage = normalizeTmdbLanguage(language)
+            val languageCode = normalizedLanguage.substringBefore("-")
+            try {
+                val response = when (contentType) {
+                    ContentType.SERIES, ContentType.TV ->
+                        tmdbApi.getTvDetailsWithPosters(tmdbId, TMDB_API_KEY, normalizedLanguage, languageCode)
+                    else -> tmdbApi.getMovieDetailsWithPosters(tmdbId, TMDB_API_KEY, normalizedLanguage, languageCode)
+                }
+                when {
+                    response.code() == 404 -> null to null
+                    !response.isSuccessful -> null
+                    else -> response.body()?.let { body ->
+                        val posters = body.images?.posters.orEmpty().filter { it.iso6391 == languageCode }
+                        val poster = selectBestLocalizedImagePath(posters, normalizedLanguage)
+                            ?.takeIf { it.isNotBlank() }?.let { "https://image.tmdb.org/t/p/w500$it" }
+                        (body.title ?: body.name)?.trim()?.takeIf(String::isNotEmpty) to poster
+                    } ?: (null to null)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "Failed to fetch TMDB names: ${e.message}")
                 null
             }
         }

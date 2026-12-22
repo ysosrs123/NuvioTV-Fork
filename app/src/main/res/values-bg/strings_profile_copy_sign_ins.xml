@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_copy_server_sign_ins_off">Влизания в сървъри: не копирай</string>
+    <string name="profile_copy_server_sign_ins_on">Влизания в сървъри: копирай</string>
+    <string name="profile_copy_server_sign_ins_note">Съществуващите API ключове и сървъри се запазват. Копират се и влизанията в сървърите, така че този профил използва същите акаунти.</string>
+</resources>

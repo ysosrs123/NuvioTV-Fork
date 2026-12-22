@@ -12,7 +12,6 @@ import com.nuvio.tv.data.mediaserver.ServerSession
 import com.nuvio.tv.data.mediaserver.ServerTitle
 import com.nuvio.tv.data.mediaserver.emby.EmbyProvider
 import com.nuvio.tv.data.mediaserver.jellyfin.JellyfinProvider
-import com.nuvio.tv.data.mediaserver.silo.SiloProvider
 import com.nuvio.tv.domain.model.ContentType
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -117,15 +116,6 @@ class MediaBrowserHomeRowsTest {
 
         assertTrue(JellyfinProvider(http.client, testIdentity).homeRowItems(session("jellyfin"), "latest:lib-shows").isEmpty())
         assertTrue(http.serverRequests.isEmpty())
-    }
-
-    @Test
-    fun siloKeepsItsOwnRows() = runTest {
-        val silo = SiloProvider(TestHttp().client, testIdentity)
-
-        assertFalse(ServerCapability.HOME_ROWS in silo.capabilities)
-        assertNull(silo.homeRowsFor(session("silo").connection))
-        assertNull(silo.homeRows(session("silo")))
     }
 
     @Test

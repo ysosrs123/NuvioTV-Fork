@@ -12,7 +12,8 @@ class AtmosMotionWiringBTest {
 
     private val themes = listOf(
         AtmosphereTheme.COSY, AtmosphereTheme.CINEMA, AtmosphereTheme.NEON,
-        AtmosphereTheme.SAKURA, AtmosphereTheme.VALENTINES, AtmosphereTheme.EASTER
+        AtmosphereTheme.SAKURA, AtmosphereTheme.VALENTINES, AtmosphereTheme.EASTER, AtmosphereTheme.NOIR,
+        AtmosphereTheme.BIOLUMINESCENT
     )
 
     private fun sprites(theme: AtmosphereTheme, southern: Boolean = true) =
@@ -90,7 +91,9 @@ class AtmosMotionWiringBTest {
             AtmosphereTheme.NEON to 56f,
             AtmosphereTheme.SAKURA to 27f,
             AtmosphereTheme.VALENTINES to 21f,
-            AtmosphereTheme.EASTER to 14f
+            AtmosphereTheme.EASTER to 14f,
+            AtmosphereTheme.NOIR to 64f,
+            AtmosphereTheme.BIOLUMINESCENT to 48f
         )
         for (theme in themes) for (home in listOf(true, false)) {
             val sink = run(motion(theme, AtmosTier.PERFORMANCE), 60, home)

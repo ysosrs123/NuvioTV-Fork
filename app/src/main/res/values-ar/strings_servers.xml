@@ -89,8 +89,6 @@
     <string name="servers_error_forbidden">لا يملك هذا المستخدم صلاحية الوصول.</string>
     <string name="servers_error_failed">تعذّر الاتصال بالخادم.</string>
     <string name="servers_error_website">هذا العنوان يفتح موقعاً إلكترونياً، وليس خادم وسائط. أدخل العنوان الخاص بالخادم.</string>
-    <string name="servers_error_silo_website">تعذر على Nuvio Arc العثور على عنوان Jellyfin لخادم Silo هذا. في Silo، افتح «Settings &gt; Connect Apps &gt; Jellyfin-compatible app» وأدخل العنوان الظاهر تحت «Server».</string>
-    <string name="servers_error_silo_jellyfin_off">تطبيقات Jellyfin معطلة على خادم Silo هذا. اطلب من مالك الخادم تفعيلها.</string>
     <string name="servers_error_profile_needed">أضف # واسم ملفك الشخصي في Silo إلى نهاية اسم المستخدم، مثل name#Profile أو name#1234#Profile.</string>
     <string name="servers_error_profile_not_found">يقرأ Silo الجزء الذي يلي آخر # كاسم ملف شخصي، ولا يوجد ملف شخصي بهذا الاسم. إذا كان اسم المستخدم يحتوي على #، فأضف # واسم ملفك الشخصي في النهاية، مثل name#1234#Profile.</string>
     <string name="servers_error_profile_pin">ملف Silo الشخصي هذا محمي برمز PIN. أضف # ورمز PIN إلى كلمة المرور، مثل password#1234.</string>
@@ -99,7 +97,6 @@
     <string name="servers_error_pin_wrong">رمز PIN للملف الشخصي بعد # في كلمة المرور غير صحيح.</string>
     <string name="servers_error_temporary_password">كلمة مرور Silo الخاصة بك مؤقتة. سجّل الدخول مرة واحدة على موقع Silo لاختيار كلمة مرور جديدة.</string>
     <string name="servers_error_password_sign_in_off">تسجيل الدخول بكلمة المرور معطل على هذا الخادم. اطلب من مالك الخادم حساباً بكلمة مرور.</string>
-    <string name="servers_silo_hint">العنوان الذي تفتح به Silo يعمل هنا. تجد اسم المستخدم والملف الشخصي في Silo ضمن «Settings &gt; Connect Apps &gt; Jellyfin-compatible app».</string>
     <string name="servers_failure_auth">سجّل الدخول إلى هذا الخادم مجددًا في الإعدادات.</string>
     <string name="servers_failure_unreachable">الخادم غير متاح.</string>
     <string name="servers_failure_not_found">لم يعد هذا العنصر متاحًا على الخادم.</string>
@@ -132,15 +129,10 @@
     <string name="library_servers_empty_title">لم تُحدَّد مكتبات</string>
     <string name="library_servers_empty_message">اختر المكتبات التي تريد عرضها في الإعدادات، ضمن المحتوى والاستكشاف، ثم خوادم الوسائط.</string>
     <string name="library_server_load_failed">تعذّر تحميل %1$s</string>
-    <string name="servers_add_silo_description">سجّل الدخول برمز، أو بكلمة مرور Silo، أو بعنوان Jellyfin الخاص بـ Silo.</string>
+    <string name="servers_add_silo_description">سجّل الدخول برمز على هاتفك، أو بكلمة مرور Silo.</string>
     <string name="silo_setup_title">إضافة Silo</string>
     <string name="silo_setup_subtitle">العنوان الذي تفتح به Silo يعمل هنا.</string>
-    <string name="silo_setup_how">طريقة الاتصال</string>
     <string name="silo_method_native">تسجيل دخول Silo</string>
-    <string name="silo_method_native_recommended">تسجيل دخول Silo (موصى به)</string>
-    <string name="silo_method_native_description">سجّل الدخول برمز على هاتفك، أو بكلمة مرور Silo. يعمل مع كل طرق تسجيل الدخول على خادمك (كلمة المرور، OpenID Connect، LDAP، Tailscale). يجلب ملفاتك الشخصية في Silo وصفوف الرئيسية في Silo.</string>
-    <string name="silo_method_jellyfin">متوافق مع Jellyfin</string>
-    <string name="silo_method_jellyfin_description">يستخدم عنوان Silo المخصص لتطبيقات Jellyfin، مع اسم مستخدم وكلمة مرور (name#Profile لملف شخصي). هي الطريقة التي اتصل بها Nuvio Arc بـ Silo حتى الآن.</string>
     <string name="silo_setup_next">التالي</string>
     <string name="silo_code_step_open">على هاتفك، امسح الرمز أو افتح %1$s</string>
     <string name="silo_code_step_sign_in">سجّل الدخول هناك كما تفعل عادةً</string>

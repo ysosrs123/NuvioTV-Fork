@@ -151,6 +151,17 @@ internal object PlaybackRecorder {
     private val statValues = LongArray(2)
     private var lastCpuTicks = -1L
     private var lastCpuAtMs = 0L
+    private val vmBuffer = ByteArray(8192)
+    private val pressureBuffer = ByteArray(256)
+    private val vmNow = LongArray(SystemPressure.COUNTERS)
+    private val vmBefore = LongArray(SystemPressure.COUNTERS) { -1L }
+    private var lastTickAtMs = 0L
+    private var lastTickPlaying = false
+    @Volatile private var heldUpMs = 0L
+    private var lastGcCount = RECORDER_UNKNOWN
+    private var lastGcMs = RECORDER_UNKNOWN
+    private var lastGcBlockingMs = RECORDER_UNKNOWN
+    private var lastReclaimLineAtMs = 0L
 
     private var pendingTimeMs = 0L
     private var pendingReadyAheadMs = 0
@@ -224,6 +235,19 @@ internal object PlaybackRecorder {
     fun isSampleDue(isEnabled: Boolean): Boolean {
         if (!syncEnabled(isEnabled)) return false
         return SystemClock.elapsedRealtime() - lastSampleAtMs >= MIN_SAMPLE_GAP_MS
+    }
+
+    /**
+     * Every progress tick of the player screen, about twice a second, before any sample is due. Two ticks
+     * [SystemPressure.HELD_UP_MS] or more apart while the film played mean the screen's thread was held up; the next
+     * sample writes that down with what it can see of the cause.
+     */
+    fun noteTick(playing: Boolean) {
+        val now = SystemClock.elapsedRealtime()
+        val gap = if (lastTickAtMs > 0L) now - lastTickAtMs else 0L
+        if (SystemPressure.heldUp(gap, lastTickPlaying, playing) && gap > heldUpMs) heldUpMs = gap
+        lastTickAtMs = now
+        lastTickPlaying = playing
     }
 
     /** The film position at the last progress tick; event lines carry it. */
@@ -551,6 +575,8 @@ internal object PlaybackRecorder {
                     events = null
                 }
                 lastCpuTicks = -1L
+                lastTickAtMs = 0L
+                heldUpMs = 0L
             }
         }
         if (want && !listening) startListening()
@@ -619,6 +645,7 @@ internal object PlaybackRecorder {
         val gcCount = runtimeStat("art.gc.gc-count")
         val gcMs = runtimeStat("art.gc.gc-time")
         val gcBlockingMs = runtimeStat("art.gc.blocking-gc-time")
+        notePressure(now, cpu, gcCount, gcMs, gcBlockingMs)
         val extras = pendingExtras
         frameBuckets.drainInto(bucketScratch)
         val buckets = bucketScratch.takeIf { pendingFramesTimed }
@@ -716,6 +743,45 @@ internal object PlaybackRecorder {
                 )
             }
         }
+    }
+
+    /**
+     * Runs once a sample on the recorder's own thread. When the screen's ticks were held up since the last sample
+     * ([noteTick]), the line says how long, how busy Arc was, what collections ran and whether the box was short of
+     * memory in that time. Long collections and hard memory reclaim get lines of their own.
+     */
+    private fun notePressure(now: Long, cpu: Int, gcCount: Int, gcMs: Int, gcBlockingMs: Int) {
+        val playing = pendingPlaying == 1
+        val vmRead = SystemPressure.readText("/proc/vmstat", vmBuffer)?.let { SystemPressure.parseVmstat(it, vmNow) } == true
+        val delta = if (vmRead) SystemPressure.deltas(vmBefore, vmNow) else null
+        val gap = heldUpMs
+        heldUpMs = 0L
+        val gcAdded = if (lastGcMs >= 0 && gcMs >= lastGcMs) gcMs - lastGcMs else RECORDER_UNKNOWN
+        val blockingAdded = if (lastGcBlockingMs >= 0 && gcBlockingMs >= lastGcBlockingMs) gcBlockingMs - lastGcBlockingMs else RECORDER_UNKNOWN
+        if (gap > 0L) {
+            event(
+                RecorderEvent.HELD_UP,
+                SystemPressure.heldUpLine(
+                    gap, cpu, gcAdded, blockingAdded,
+                    delta?.let(SystemPressure::reclaimText) ?: "reclaim=unknown",
+                    SystemPressure.readText("/proc/pressure/memory", pressureBuffer)?.let(SystemPressure::parsePressure),
+                    SystemPressure.readText("/proc/pressure/cpu", pressureBuffer)?.let(SystemPressure::parsePressure)
+                )
+            )
+        } else if (playing && delta != null && SystemPressure.reclaimNotable(delta) &&
+            now - lastReclaimLineAtMs >= SystemPressure.RECLAIM_LINE_EVERY_MS
+        ) {
+            lastReclaimLineAtMs = now
+            event(RecorderEvent.MEMORY_RECLAIM, SystemPressure.reclaimText(delta))
+        }
+        val averageGc = SystemPressure.averageGcMs(lastGcCount, gcCount, lastGcMs, gcMs)
+        if (averageGc >= SystemPressure.LONG_GC_MS) {
+            event(RecorderEvent.LONG_GC, "ms=$averageGc count=${gcCount - lastGcCount} blockingMs=$blockingAdded")
+        }
+        if (vmRead) vmNow.copyInto(vmBefore)
+        lastGcCount = gcCount
+        lastGcMs = gcMs
+        lastGcBlockingMs = gcBlockingMs
     }
 
     private fun runtimeStat(name: String): Int =

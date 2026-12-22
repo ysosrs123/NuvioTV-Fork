@@ -232,6 +232,8 @@ internal data class ExoConstructionFingerprint(
     val forceOpticalPassthroughActive: Boolean,
     val useSystemPassthrough: Boolean,
     val dtsHdTvPassthrough: Boolean = false,
+    val dtsHdCoreOnDtsOutput: Boolean = false,
+    val dtsHdCoreByChoice: Boolean = false,
     val iecOff: Boolean = false,
     val initialForcePcm: Boolean,
     val audioPassthroughPolicy: com.nuvio.tv.core.player.AudioPassthroughPolicy,
@@ -298,6 +300,7 @@ internal fun PlayerRuntimeController.applyMediaSourceFactorySettings(playerSetti
 private fun PlayerRuntimeController.disposeExoPlayerBeforeRebuild(): Boolean {
     notifyAudioSessionUpdate(false)
     releaseMediaSession()
+    stopLibassAddonSubtitle()
     _exoPlayer?.let { player ->
         // No pause()/clearMediaItems(): each is a
         // redundant player-thread round trip immediately before release()
@@ -1395,6 +1398,8 @@ internal fun PlayerRuntimeController.initializePlayer(
             // ── Extractors & DV Hook ──
             val autoSyncObservesText = com.nuvio.tv.ui.screens.player.autosync.AutoSyncPreferences.isEnabled(context) &&
                 autoSyncHasWork(playerSettings.addonSubtitlesEnabled, streamSubtitles.isNotEmpty())
+            // Subtitles from speech listen to the audio as it downloads; switched off, the tap is not installed.
+            val speechAudioTap = com.nuvio.tv.ui.screens.player.speechsubs.ParakeetModel.isReady(context)
             val extractorsFactory: ExtractorsFactory = AviTrackFormatExtractorsFactory(
                 DefaultExtractorsFactory()
                     .setTsExtractorFlags(DefaultTsPayloadReaderFactory.FLAG_ENABLE_HDMV_DTS_AUDIO_STREAMS)
@@ -1462,6 +1467,13 @@ internal fun PlayerRuntimeController.initializePlayer(
                 bluetoothOutput = isBluetoothAudioOutput,
                 pcmTried = hasTriedAudioPcmFallback
             )
+            // Auto: DTS-HD goes as its core where the output lists DTS but not DTS-HD. Manual: where DTS is ticked and
+            // DTS-HD is not; otherwise Manual keeps the viewer's own DTS-HD choice.
+            val manualSurround =
+                playerSettings.surroundFormatMode == com.nuvio.tv.data.local.SurroundFormatMode.MANUAL
+            val dtsHdCoreOnDtsOutput = !manualSurround
+            val dtsHdCoreByChoice = manualSurround && playerSettings.allowDtsPassthrough &&
+                !playerSettings.allowDtshdPassthrough
             val dtsHdTvPassthroughActive = playerSettings.dtsHdTvPassthrough &&
                 !isBluetoothAudioOutput &&
                 TvArcAudioOutput.isActive(context)
@@ -1631,6 +1643,8 @@ internal fun PlayerRuntimeController.initializePlayer(
                 forceOpticalPassthrough = isForcePassthroughActive,
                 useSystemPassthrough = playerSettings.useSystemPassthrough,
                 dtsHdTvPassthrough = dtsHdTvPassthroughActive,
+                dtsHdCoreOnDtsOutput = dtsHdCoreOnDtsOutput,
+                dtsHdCoreByChoice = dtsHdCoreByChoice,
                 iecOff = iecOffStreamUrls.contains(url),
                 onIecFailed = {
                     Handler(Looper.getMainLooper()).post { onOwnIecOutputFailed() }
@@ -1746,10 +1760,15 @@ internal fun PlayerRuntimeController.initializePlayer(
                         .let { TsFieldPairsExtractorsFactory(it) }
             // The thumbnail tap wraps the outermost factory. The libass path takes the unwrapped one and wraps
             // after its own Matroska swap.
-            val effectiveExtractorsFactory: ExtractorsFactory =
+            val effectiveExtractorsFactory: ExtractorsFactory = EmbeddedTextTap.wrap(
                 com.nuvio.tv.core.player.thumbnail.PlaybackTap.wrap(
-                    if (autoSyncObservesText) autoSyncExtractorsFactory(dolbyVisionExtractorsFactory, url, headers) else dolbyVisionExtractorsFactory
+                    when {
+                        autoSyncObservesText -> autoSyncExtractorsFactory(dolbyVisionExtractorsFactory, url, headers)
+                        speechAudioTap -> AudioSyncTaps.wrapExtractors(dolbyVisionExtractorsFactory, url)
+                        else -> dolbyVisionExtractorsFactory
+                    }
                 )
+            )
             configureBdavAutoSync() // AutoSync hook for Blu-ray clips
 
             setLoadingStatus(
@@ -1800,6 +1819,8 @@ internal fun PlayerRuntimeController.initializePlayer(
                 forceOpticalPassthroughActive = isForcePassthroughActive,
                 useSystemPassthrough = playerSettings.useSystemPassthrough,
                 dtsHdTvPassthrough = dtsHdTvPassthroughActive,
+                dtsHdCoreOnDtsOutput = dtsHdCoreOnDtsOutput,
+                dtsHdCoreByChoice = dtsHdCoreByChoice,
                 iecOff = iecOffStreamUrls.contains(url),
                 initialForcePcm = hasTriedAudioPcmFallback,
                 audioPassthroughPolicy = surroundResolution.policy,
@@ -1894,6 +1915,7 @@ internal fun PlayerRuntimeController.initializePlayer(
             }
             if (preparingLimitPassed(initializationGeneration)) return@launch
             nativeVideoSelection.activate(nativeSelectionOwner)
+            EmbeddedTextLines.reset()
             _exoPlayer = if (useLibass) {
                 com.nuvio.tv.libass.media.AssHandler.setRenderScale(playerSettings.libassRenderScale.scale)
                 val playerDataSourceFactory = LoggingDataSourceFactory(PlayerPlaybackNetworking.createDataSourceFactory(context, headers), "BUILDER_LIBASS")
@@ -1908,7 +1930,7 @@ internal fun PlayerRuntimeController.initializePlayer(
                         context = context,
                         playerMediaSourceFactory = mediaSourceFactory,
                         dataSourceFactory = playerDataSourceFactory,
-                        extractorsFactory = dolbyVisionExtractorsFactory,
+                        extractorsFactory = if (speechAudioTap) AudioSyncTaps.wrapExtractors(dolbyVisionExtractorsFactory, url) else dolbyVisionExtractorsFactory,
                         renderersFactory = renderersFactory,
                         autoSyncSourceKey = url.takeIf { autoSyncObservesText }
                     )
@@ -3946,6 +3968,8 @@ private class SubtitleOffsetRenderersFactory(
     private val forceOpticalPassthrough: Boolean,
     private val useSystemPassthrough: Boolean,
     private val dtsHdTvPassthrough: Boolean = false,
+    private val dtsHdCoreOnDtsOutput: Boolean = false,
+    private val dtsHdCoreByChoice: Boolean = false,
     private val iecOff: Boolean = false,
     private val onIecFailed: (() -> Unit)? = null,
     private val onIecFallbackStuck: ((com.nuvio.tv.ui.screens.player.iec.IecFallbackStartWatch.Step) -> Unit)? = null,
@@ -4151,6 +4175,13 @@ private class SubtitleOffsetRenderersFactory(
             audioOutputReady = { PassthroughOutputReturn.outputReadyNow(context) },
             probeOnSpeakerRoute = SilentHdmiBox.probeOnSpeakerRoute(iecCheckOnSpeaker, SilentHdmiBox.isTvBox(context)),
             dtsHdIecEnabled = !dtsHdTvPassthrough,
+            dtsHdAsCore = when {
+                dtsHdCoreByChoice -> { { true } }
+                dtsHdCoreOnDtsOutput -> {
+                    { IecPassthroughAudioSink.outputTakesDtsOnly(PassthroughOutputReturn.liveEncodings(context)) }
+                }
+                else -> { { false } }
+            },
             outputRouteKey = { AudioOutputRouteDetector.detect(context)?.key },
             // Small boxes keep the full DTS queue: the keep-alive's short queue cannot ride out their long GC pauses.
             dtsKeepAliveEnabled = !smallBox,
@@ -4160,7 +4191,9 @@ private class SubtitleOffsetRenderersFactory(
             trueHdResumeBlankEnabled = true,
             // `setprop debug.nuvio.iec.hold_fill off` keeps the empty MAT frames and DTS core silence, for comparing on a box.
             trueHdSilenceEnabled = holdFill,
-            dtsHdHoldPauseEnabled = holdFill,
+            // DTS-HD holds on DTS silence while paused, as some receivers show pause bursts as no signal;
+            // `setprop debug.nuvio.iec.dtshd_hold pause` brings the pause bursts back for comparing on a box.
+            dtsHdHoldPauseEnabled = holdFill && am9SystemProperty("debug.nuvio.iec.dtshd_hold") == "pause",
             dolbyIecEnabled = com.nuvio.tv.ui.screens.player.iec.dolbyOwnIecEnabled(
                 am9SystemProperty("debug.nuvio.iec.dolby"),
                 smallBox,
@@ -4246,7 +4279,7 @@ private class SubtitleOffsetRenderersFactory(
         extensionRendererMode: Int,
         out: ArrayList<Renderer>
     ) {
-        val normalizingOutput = CueNormalizingTextOutput(
+        val normalizingOutput = AiEmbeddedCueSwap.wrap(CueNormalizingTextOutput(
             delegate = SdhFilteringTextOutput(CueTrackingTextOutput(output, onCuesShown), shouldStripSdhProvider),
             shouldNormalizeCuePositionProvider = shouldNormalizeCuePositionProvider,
             presentCue = presentCue,
@@ -4254,7 +4287,7 @@ private class SubtitleOffsetRenderersFactory(
             subtitleTrackKeyProvider = subtitleTrackKeyProvider,
             isSidecarAddonSubtitleActiveProvider = isSidecarAddonSubtitleActiveProvider,
             videoBoundsFractionProvider = videoBoundsFractionProvider
-        )
+        ))
         val startIndex = out.size
         super.buildTextRenderers(context, normalizingOutput, outputLooper, extensionRendererMode, out)
         RenderTimeSubtitles.enableRenderTimeDecoding(out, startIndex)

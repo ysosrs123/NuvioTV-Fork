@@ -1,0 +1,201 @@
+{
+ "theme": "noir",
+ "atlas": "atlas.webp",
+ "atlasSize": [
+  256,
+  256
+ ],
+ "atlasBytesInMemory": 262144,
+ "stageDp": [
+  960,
+  540
+ ],
+ "pxPerDpAt1080p": 2,
+ "notes": [
+  "Glass drops, trail and beads are Storm's own.",
+  "slat: unit parallelogram sprite, even along x, soft across y; one copy per slat segment.",
+  "All sprites are straight (non-premultiplied) alpha with colour kept under transparent pixels."
+ ],
+ "sprites": [
+  {
+   "name": "drop0",
+   "rect": [
+    2,
+    2,
+    48,
+    56
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    9,
+    17
+   ],
+   "layer": "glass",
+   "blend": "normal",
+   "sizeIs": "width"
+  },
+  {
+   "name": "drop1",
+   "rect": [
+    52,
+    2,
+    48,
+    56
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    9,
+    17
+   ],
+   "layer": "glass",
+   "blend": "normal",
+   "sizeIs": "width"
+  },
+  {
+   "name": "drop2",
+   "rect": [
+    102,
+    2,
+    48,
+    56
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    9,
+    17
+   ],
+   "layer": "glass",
+   "blend": "normal",
+   "sizeIs": "width"
+  },
+  {
+   "name": "drop3",
+   "rect": [
+    152,
+    2,
+    48,
+    56
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    9,
+    17
+   ],
+   "layer": "glass",
+   "blend": "normal",
+   "sizeIs": "width"
+  },
+  {
+   "name": "trail",
+   "rect": [
+    202,
+    2,
+    16,
+    64
+   ],
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "sizeDp": [
+    5,
+    9
+   ],
+   "layer": "glass",
+   "blend": "normal",
+   "sizeIs": "width; stretch the length"
+  },
+  {
+   "name": "bead0",
+   "rect": [
+    220,
+    2,
+    16,
+    18
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    2.5,
+    4
+   ],
+   "layer": "glass",
+   "blend": "normal",
+   "sizeIs": "width"
+  },
+  {
+   "name": "bead1",
+   "rect": [
+    238,
+    2,
+    16,
+    18
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    2.5,
+    4
+   ],
+   "layer": "glass",
+   "blend": "normal",
+   "sizeIs": "width"
+  },
+  {
+   "name": "slat",
+   "rect": [
+    2,
+    68,
+    32,
+    48
+   ],
+   "anchor": [
+    0.0,
+    0.0
+   ],
+   "sizeDp": [
+    4,
+    40
+   ],
+   "layer": "room",
+   "blend": "additive",
+   "sizeIs": "height; drawn as a slanted parallelogram along the slat"
+  },
+  {
+   "name": "shade",
+   "rect": [
+    36,
+    68,
+    8,
+    8
+   ],
+   "anchor": [
+    0.0,
+    0.0
+   ],
+   "sizeDp": [
+    8,
+    960
+   ],
+   "layer": "room",
+   "blend": "normal",
+   "sizeIs": "stretched over the hero"
+  }
+ ]
+}

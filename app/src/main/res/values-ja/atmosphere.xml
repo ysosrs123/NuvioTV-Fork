@@ -24,6 +24,8 @@
     <string name="atmosphere_theme_cinema">シネマナイト</string>
     <string name="atmosphere_theme_sakura">桜</string>
     <string name="atmosphere_theme_neon">ネオンシティ</string>
+    <string name="atmosphere_theme_noir">ノワール</string>
+    <string name="atmosphere_theme_bioluminescent">生物発光</string>
 
     <string name="atmosphere_when_christmas">12月1日から26日まで</string>
     <string name="atmosphere_when_new_year">12月31日と1月1日</string>
@@ -71,6 +73,8 @@
     <string name="atmosphere_about_cinema">ほこりと細かなフィルムグレインを伴うプロジェクターの光</string>
     <string name="atmosphere_about_sakura">桜の花びらと柔らかなピンクの映像</string>
     <string name="atmosphere_about_neon">街の灯り、小雨、紫がかった映像</string>
+    <string name="atmosphere_about_noir">白黒の映像、窓を打つ雨、ブラインド越しの光</string>
+    <string name="atmosphere_about_bioluminescent">夜の深い海。動くたびに生きた光の輪が広がります</string>
     <string name="atmosphere_try_hint">OKを長押しすると、ホームで%1$d秒間試せます</string>
     <string name="atmosphere_quiet_small_device">動くエフェクトはオフです。このデバイスでは性能が足りません</string>
     <string name="atmosphere_quiet_animations_off">このデバイスでアニメーションがオフになっているため、動くエフェクトはオフです</string>

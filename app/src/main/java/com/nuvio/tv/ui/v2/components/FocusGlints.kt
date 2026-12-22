@@ -51,6 +51,14 @@ internal fun glintFadeMs(ring: GlintRing): Int = when (ring) {
     else -> 0
 }
 
+/** The ring a focused item carries: the Glint ring with Glint, and Obsidian's prism with every focus style. */
+internal fun focusRingFor(style: VisualStyle, focusStyle: com.nuvio.tv.domain.model.FocusStyle, picked: GlintRing?, accentOverride: Boolean): GlintRing? = when {
+    accentOverride -> null
+    focusStyle == com.nuvio.tv.domain.model.FocusStyle.GLINT -> glintRingFor(style, picked)
+    style == VisualStyle.OBSIDIAN -> GlintRing.PRISM
+    else -> null
+}
+
 /**
  * The side the last move came from, so a glint can enter from it: +1 when focus moved right (light enters from the
  * left), -1 when it moved left, 0 when nothing recent says (the light then starts where the ring would rest).
@@ -60,14 +68,34 @@ internal object FocusArrival {
     @Volatile private var side = 0
     @Volatile private var at = 0L
 
+    /** When a key that acts on the page last went down, before the page sees it. A held OK counts once. */
+    @Volatile var pressedAt = 0L
+        private set
+
     /** Screen sides, so right-to-left needs no flip: the light enters from the edge the move came from. */
     fun onKey(event: KeyEvent) {
         if (event.action != KeyEvent.ACTION_DOWN) return
-        side = sideFor(event.keyCode).takeIf { it != 0 } ?: return
-        at = android.os.SystemClock.uptimeMillis()
+        val now = android.os.SystemClock.uptimeMillis()
+        val moved = sideFor(event.keyCode)
+        if (countsAsPress(event.keyCode, event.repeatCount)) pressedAt = now
+        if (moved == 0) return
+        side = moved
+        at = now
     }
 
     fun recent(now: Long = android.os.SystemClock.uptimeMillis()): Int = if (now - at <= RECENT_MS) side else 0
+
+    /** Volume, mute and the media keys leave the page as it is. */
+    internal fun countsAsPress(keyCode: Int, repeatCount: Int): Boolean = when (keyCode) {
+        KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE, KeyEvent.KEYCODE_MUTE,
+        KeyEvent.KEYCODE_HEADSETHOOK, KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE,
+        KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_STOP, KeyEvent.KEYCODE_MEDIA_NEXT,
+        KeyEvent.KEYCODE_MEDIA_PREVIOUS, KeyEvent.KEYCODE_MEDIA_REWIND, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD,
+        KeyEvent.KEYCODE_MEDIA_SKIP_FORWARD, KeyEvent.KEYCODE_MEDIA_SKIP_BACKWARD,
+        KeyEvent.KEYCODE_MEDIA_STEP_FORWARD, KeyEvent.KEYCODE_MEDIA_STEP_BACKWARD, KeyEvent.KEYCODE_MEDIA_RECORD,
+        KeyEvent.KEYCODE_MEDIA_EJECT, KeyEvent.KEYCODE_MEDIA_CLOSE, KeyEvent.KEYCODE_MEDIA_AUDIO_TRACK -> false
+        else -> repeatCount == 0 || sideFor(keyCode) != 0
+    }
 
     internal fun sideFor(keyCode: Int): Int = when (keyCode) {
         KeyEvent.KEYCODE_DPAD_RIGHT -> 1

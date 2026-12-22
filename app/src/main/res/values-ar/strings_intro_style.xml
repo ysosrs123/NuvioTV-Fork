@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_intro_style_title">نمط المقدمة</string>
+    <string name="v2_intro_style_subtitle">اختر المقدمة التي تُعرض عند فتح Arc</string>
+    <string name="v2_intro_glow_title">توهج المقدمة</string>
+    <string name="v2_intro_glow_subtitle">إظهار توهج ناعم بلون السمة خلف الاسم</string>
+</resources>

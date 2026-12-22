@@ -23,10 +23,19 @@ import com.nuvio.tv.domain.repository.WatchProgressRepository
 import io.mockk.every
 import io.mockk.coEvery
 import io.mockk.mockk
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 
-internal class LibraryViewModelTestFixture(sorter: TrackingLibrarySorter? = null) {
+internal class LibraryViewModelTestFixture(
+    sorter: TrackingLibrarySorter? = null,
+    val memory: LibraryStateMemory = LibraryStateMemory(),
+    filterOnMain: Boolean = true,
+    observersOnMain: Boolean = true
+) {
+    val observerThreads = java.util.concurrent.ConcurrentLinkedQueue<Thread>()
+    val cloudSettingsThreads = java.util.concurrent.ConcurrentLinkedQueue<Thread>()
     val profile = MutableStateFlow(1)
     val source = MutableStateFlow(LibrarySourceMode.MDBLIST)
     val authenticated = MutableStateFlow(true)
@@ -35,10 +44,12 @@ internal class LibraryViewModelTestFixture(sorter: TrackingLibrarySorter? = null
     val tabs = MutableStateFlow(listOf(tab))
     val items = MutableStateFlow(emptyList<LibraryEntry>())
     val persistedSort = MutableStateFlow<String?>(null)
+    val watchedMovies = MutableStateFlow<Set<String>>(emptySet())
+    val watchedSeries = MutableStateFlow<Set<String>>(emptySet())
     val repository = mockk<LibraryRepository>(relaxed = true) {
         every { sourceMode } returns source
         every { isSyncing } returns flowOf(false)
-        every { libraryItems } returns items
+        every { libraryItems } answers { observerThreads.add(Thread.currentThread()); items }
         every { listTabs } returns tabs
     }
     private val manager = mockk<TrackingListManager> {
@@ -50,10 +61,19 @@ internal class LibraryViewModelTestFixture(sorter: TrackingLibrarySorter? = null
         every { listManager } returns manager
         every { listSorter } returns sorter
     }
+    init {
+        LibraryObserverDispatcher.current = if (observersOnMain) Dispatchers.Main else Dispatchers.Default
+    }
+
     val viewModel = LibraryViewModel(
         libraryRepository = repository, cloudLibraryRepository = mockk(relaxed = true), cloudPlaybackSessionStore = mockk(),
         externalPlaybackTracker = mockk(), playerSettingsDataStore = mockk(), metaRepository = mockk(),
-        debridSettingsDataStore = mockk<DebridSettingsDataStore> { every { settings } returns flowOf(DebridSettings(cloudLibraryEnabled = false)) },
+        debridSettingsDataStore = mockk<DebridSettingsDataStore> {
+            every { settings } returns flow {
+                cloudSettingsThreads.add(Thread.currentThread())
+                emit(DebridSettings(cloudLibraryEnabled = false))
+            }
+        },
         layoutPreferenceDataStore = mockk<LayoutPreferenceDataStore> {
             every { posterCardWidthDp } returns flowOf(126)
             every { posterCardCornerRadiusDp } returns flowOf(12)
@@ -68,9 +88,10 @@ internal class LibraryViewModelTestFixture(sorter: TrackingLibrarySorter? = null
         },
         authManager = mockk<AuthManager> { every { authState } returns MutableStateFlow(AuthState.SignedOut) },
         trackingProviderRegistry = TrackingLibraryProviderRegistry(setOf(provider)),
-        watchProgressRepository = mockk<WatchProgressRepository> { every { observeWatchedMovieIds() } returns flowOf(emptySet()) },
-        watchedSeriesStateHolder = mockk<WatchedSeriesStateHolder> { every { fullyWatchedSeriesIds } returns MutableStateFlow(emptySet()) },
+        watchProgressRepository = mockk<WatchProgressRepository> { every { observeWatchedMovieIds() } returns watchedMovies },
+        watchedSeriesStateHolder = mockk<WatchedSeriesStateHolder> { every { fullyWatchedSeriesIds } returns watchedSeries },
         profileManager = mockk<ProfileManager> { every { activeProfileId } returns profile },
-        posterOptions = mockk(relaxed = true), libraryGenreFill = mockk(relaxed = true), partyRuntime = mockk(relaxed = true), context = mockk(relaxed = true)
-    )
+        posterOptions = mockk(relaxed = true), libraryGenreFill = mockk(relaxed = true), libraryLanguageFill = mockk(relaxed = true),
+        partyRuntime = mockk(relaxed = true), stateMemory = memory, context = mockk(relaxed = true)
+    ).also { if (filterOnMain) it.filterDispatcher = Dispatchers.Main }
 }

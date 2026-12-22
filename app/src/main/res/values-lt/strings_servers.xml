@@ -81,8 +81,6 @@
     <string name="servers_error_forbidden">Šis naudotojas neturi prieigos.</string>
     <string name="servers_error_failed">Nepavyko prisijungti prie serverio.</string>
     <string name="servers_error_website">Šis adresas atveria svetainę, o ne medijos serverį. Įveskite paties serverio adresą.</string>
-    <string name="servers_error_silo_website">„Nuvio Arc“ nepavyko rasti šio Silo serverio Jellyfin adreso. Silo sąsajoje atidarykite „Settings &gt; Connect Apps &gt; Jellyfin-compatible app“ ir įveskite adresą, rodomą po „Server“.</string>
-    <string name="servers_error_silo_jellyfin_off">Šiame Silo serveryje Jellyfin programos išjungtos. Paprašykite serverio savininko jas įjungti.</string>
     <string name="servers_error_profile_needed">Naudotojo vardo pabaigoje pridėkite # ir savo Silo profilio pavadinimą, pvz., vardas#Profilis arba vardas#1234#Profilis.</string>
     <string name="servers_error_profile_not_found">Silo dalį po paskutinio # laiko profilio pavadinimu, o tokio profilio nėra. Jei jūsų naudotojo varde yra #, pabaigoje pridėkite # ir profilio pavadinimą, pvz., vardas#1234#Profilis.</string>
     <string name="servers_error_profile_pin">Šis Silo profilis turi PIN kodą. Prie slaptažodžio pridėkite # ir PIN kodą, pvz., slaptažodis#1234.</string>
@@ -91,7 +89,6 @@
     <string name="servers_error_pin_wrong">Profilio PIN kodas po # jūsų slaptažodyje neteisingas.</string>
     <string name="servers_error_temporary_password">Jūsų Silo slaptažodis laikinas. Vieną kartą prisijunkite Silo svetainėje ir pasirinkite naują.</string>
     <string name="servers_error_password_sign_in_off">Šiame serveryje prisijungimas slaptažodžiu išjungtas. Paprašykite serverio savininko paskyros su slaptažodžiu.</string>
-    <string name="servers_silo_hint">Čia tinka adresas, kuriuo atidarote Silo. Naudotojo vardą ir profilį rasite Silo skiltyje „Settings &gt; Connect Apps &gt; Jellyfin-compatible app“.</string>
     <string name="servers_failure_unreachable">Serveris nepasiekiamas.</string>
     <string name="servers_failure_certificate">Šio serverio sertifikatas neatpažintas.</string>
     <string name="servers_certificate_title">Šio serverio sertifikatas neatpažintas</string>
@@ -128,15 +125,10 @@
     <string name="home_empty_no_sources_title">Nėra turinio šaltinių</string>
     <string name="library_source_servers">Serveriai</string>
     <string name="library_server_load_failed">Nepavyko įkelti: %1$s</string>
-    <string name="servers_add_silo_description">Prisijunkite su kodu, Silo slaptažodžiu arba Silo Jellyfin adresu.</string>
+    <string name="servers_add_silo_description">Prisijunkite su kodu telefone arba Silo slaptažodžiu.</string>
     <string name="silo_setup_title">Pridėti Silo</string>
     <string name="silo_setup_subtitle">Čia tinka adresas, kuriuo atidarote Silo.</string>
-    <string name="silo_setup_how">Kaip prisijungti</string>
     <string name="silo_method_native">Silo prisijungimas</string>
-    <string name="silo_method_native_recommended">Silo prisijungimas (rekomenduojama)</string>
-    <string name="silo_method_native_description">Prisijunkite su kodu telefone arba Silo slaptažodžiu. Veikia su visais jūsų serverio prisijungimo būdais (slaptažodis, OpenID Connect, LDAP, Tailscale). Perkelia jūsų Silo profilius ir Silo pradinio ekrano eilutes.</string>
-    <string name="silo_method_jellyfin">Suderinamas su Jellyfin</string>
-    <string name="silo_method_jellyfin_description">Naudoja Silo adresą Jellyfin programoms, su naudotojo vardu ir slaptažodžiu (vardas#Profilis profiliui). Taip Nuvio Arc iki šiol jungėsi prie Silo.</string>
     <string name="silo_setup_next">Toliau</string>
     <string name="silo_code_step_open">Telefone nuskaitykite kodą arba atidarykite %1$s</string>
     <string name="silo_code_step_sign_in">Ten prisijunkite kaip įprastai</string>

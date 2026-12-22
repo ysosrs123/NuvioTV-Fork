@@ -24,6 +24,8 @@
     <string name="atmosphere_theme_cinema">Wieczór filmowy</string>
     <string name="atmosphere_theme_sakura">Sakura</string>
     <string name="atmosphere_theme_neon">Neon City</string>
+    <string name="atmosphere_theme_noir">Noir</string>
+    <string name="atmosphere_theme_bioluminescent">Bioluminescencja</string>
 
     <string name="atmosphere_when_christmas">Od 1 do 26 grudnia</string>
     <string name="atmosphere_when_new_year">31 grudnia i 1 stycznia</string>
@@ -71,9 +73,11 @@
     <string name="atmosphere_about_cinema">Snop światła projektora z kurzem i drobnym ziarnem filmowym</string>
     <string name="atmosphere_about_sakura">Płatki kwiatów wiśni i delikatnie różowy obraz</string>
     <string name="atmosphere_about_neon">Światła miasta, lekki deszcz i fioletowy obraz</string>
+    <string name="atmosphere_about_noir">Czerń i biel, deszcz na szybie i światło przez żaluzje</string>
+    <string name="atmosphere_about_bioluminescent">Głęboka woda nocą, gdzie każdy ruch wysyła pierścień żywego światła</string>
     <string name="atmosphere_try_hint">Przytrzymaj OK, aby wypróbować na ekranie Główna przez %1$d s</string>
     <string name="atmosphere_quiet_small_device">Ruchome efekty są wyłączone: to urządzenie jest dla nich za słabe</string>
     <string name="atmosphere_quiet_animations_off">Ruchome efekty są wyłączone, bo animacje są wyłączone na tym urządzeniu</string>
     <string name="atmosphere_quiet_hot">Ruchome efekty odpoczywają, dopóki to urządzenie jest gorące</string>
-    <string name="atmosphere_quiet_slow_frames">Wstrzymane na ekranie Główna po wolnych klatkach na tym urządzeniu, wrócą po ponownym uruchomieniu Arc</string>
+    <string name="atmosphere_quiet_slow_frames">Wstrzymane na ekranie Główna po wolnych klatkach, wrócą po ponownym uruchomieniu Arc</string>
 </resources>

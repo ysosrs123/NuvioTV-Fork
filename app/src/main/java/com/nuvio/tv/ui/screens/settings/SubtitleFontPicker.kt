@@ -101,7 +101,6 @@ internal fun SubtitleFontDialog(
         ?.let { FontChoice.Imported(it) } ?: FontChoice.Bundled(selected)
     val initialFocus = remember { FocusRequester() }
 
-    LaunchedEffect(Unit) { initialFocus.requestFocusAfterFrames() }
     DisposableEffect(viewModel) { onDispose { viewModel.stopImport() } }
 
     NuvioDialog(
@@ -110,9 +109,11 @@ internal fun SubtitleFontDialog(
         width = 640.dp,
         suppressFirstKeyUp = false
     ) {
+        PickListEntryFallback(initialFocus)
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             modifier = Modifier
+                .pickListEntry(initialFocus)
                 .fillMaxWidth()
                 .heightIn(max = 460.dp),
             horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm),
@@ -217,7 +218,7 @@ private fun FontOptionCard(
 ) {
     var rowFocused by remember { mutableStateOf(false) }
     val onPill = com.nuvio.tv.ui.v2.appearance.usesPureBlackLook() && rowFocused
-    val titleColor = if (selected) NuvioTheme.colors.Secondary else NuvioTheme.colors.TextPrimary
+    val titleColor = if (selected) settingsPickerChosenText() else NuvioTheme.colors.TextPrimary
     val quietColor = if (onPill) com.nuvio.tv.ui.v2.appearance.PureBlackLook.PillText.copy(alpha = .72f)
         else NuvioTheme.colors.TextSecondary
     Card(

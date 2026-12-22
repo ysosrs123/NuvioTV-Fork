@@ -497,35 +497,51 @@ internal fun StreamSourcesSidePanel(
                         itemsIndexed(uiState.sourceFilteredStreams, key = { index, _ ->
                             streamKeys[index]
                         }) { index, stream ->
-                            StreamItem(
-                                stream = stream,
-                                focusRequester = if (index == 0) {
-                                    streamsFocusRequester
-                                } else {
-                                    streamFocusRequesters.getValue(streamKeys[index])
-                                },
-                                isCurrentStream = index == currentStreamIndex,
-                                isDeadSource = stream.deadSourceKey()?.let { key -> uiState.deadSourceStreamUrls.contains(key) } == true,
-                                showFileSizeBadges = uiState.showFileSizeBadges,
-                                showAddonLogo = uiState.showAddonLogo,
-                                badgePlacement = uiState.streamBadgePlacement,
-                                reserveBadgeSpace = uiState.hasStreamBadgeRules && stream.badges.isEmpty(),
-                                showBadges = uiState.showPlayerBadges,
-                                onClick = { onStreamSelected(stream) },
-                                onFocusChanged = { focused ->
-                                    if (focused) {
-                                        focusedStreamKey = streamKeys[index]
-                                    }
-                                    if (index == 0) {
-                                        firstCardHasFocus = focused
-                                    }
-                                },
-                                onUpKey = if (index == 0 && chipFocusRequesters.isNotEmpty()) {{
-                                    val idx = if (uiState.sourceSelectedAddonFilter == null) 1
-                                              else orderedAddonNames.indexOf(uiState.sourceSelectedAddonFilter) + 2
-                                    requestChipFocus(idx)
-                                }} else null
-                            )
+                            androidx.compose.foundation.layout.Column {
+                                val listView = uiState.sourceListView
+                                val heading = com.nuvio.tv.ui.screens.stream.headingAt(listView, index)
+                                if (heading != null) {
+                                    com.nuvio.tv.ui.screens.stream.StreamTierHeading(
+                                        title = com.nuvio.tv.ui.screens.stream.headingTitle(listView, index, heading),
+                                        end = com.nuvio.tv.ui.screens.stream.headingEnd(listView, index),
+                                        modifier = Modifier.padding(bottom = NuvioTheme.spacing.xs)
+                                    )
+                                }
+                                val panelRes = LocalContext.current.resources
+                                val reasonLine = remember(listView.rows.getOrNull(index), panelRes) {
+                                    com.nuvio.tv.ui.screens.stream.streamReasonText(panelRes, listView.rows.getOrNull(index))
+                                }
+                                StreamItem(
+                                    stream = stream,
+                                    reasonLine = reasonLine,
+                                    focusRequester = if (index == 0) {
+                                        streamsFocusRequester
+                                    } else {
+                                        streamFocusRequesters.getValue(streamKeys[index])
+                                    },
+                                    isCurrentStream = index == currentStreamIndex,
+                                    isDeadSource = stream.deadSourceKey()?.let { key -> uiState.deadSourceStreamUrls.contains(key) } == true,
+                                    showFileSizeBadges = uiState.showFileSizeBadges,
+                                    showAddonLogo = uiState.showAddonLogo,
+                                    badgePlacement = uiState.streamBadgePlacement,
+                                    reserveBadgeSpace = uiState.hasStreamBadgeRules && stream.badges.isEmpty(),
+                                    showBadges = uiState.showPlayerBadges,
+                                    onClick = { onStreamSelected(stream) },
+                                    onFocusChanged = { focused ->
+                                        if (focused) {
+                                            focusedStreamKey = streamKeys[index]
+                                        }
+                                        if (index == 0) {
+                                            firstCardHasFocus = focused
+                                        }
+                                    },
+                                    onUpKey = if (index == 0 && chipFocusRequesters.isNotEmpty()) {{
+                                        val idx = if (uiState.sourceSelectedAddonFilter == null) 1
+                                                  else orderedAddonNames.indexOf(uiState.sourceSelectedAddonFilter) + 2
+                                        requestChipFocus(idx)
+                                    }} else null
+                                )
+                            }
                         }
                         if (uiState.isLoadingSourceStreams) {
                             item(key = "loading-more") {

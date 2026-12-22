@@ -54,6 +54,7 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
     @Inject lateinit var startupSyncService: StartupSyncService
     @Inject lateinit var androidTvChannelSyncService: AndroidTvChannelSyncService
     @Inject lateinit var playerSettingsDataStore: PlayerSettingsDataStore
+    @Inject lateinit var streamRulesSource: com.nuvio.tv.core.streamrules.StreamRulesSource
     @Inject lateinit var simklAnimeIdPreferenceHolder: SimklAnimeIdPreferenceHolder
     @Inject lateinit var serverUserStateProjection: Lazy<ServerUserStateProjection>
     @Inject lateinit var libraryStatusAutomation: Lazy<LibraryStatusAutomation>
@@ -171,6 +172,7 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
         if (uiDefaultsUpgrade.pending()) kotlinx.coroutines.runBlocking(kotlinx.coroutines.Dispatchers.IO) { runCatching { uiDefaultsUpgrade.run() } }
         if (appearanceTidyUpgrade.pending()) kotlinx.coroutines.runBlocking(kotlinx.coroutines.Dispatchers.IO) { runCatching { appearanceTidyUpgrade.run() } }
         com.nuvio.tv.data.repository.ArcCrashFile.install(this) { screensaverController.playbackActive.value }
+        com.nuvio.tv.data.repository.ArcExitNote.install(this)
         com.nuvio.tv.data.repository.ArcDeadProcessLog.start(this)
         com.nuvio.tv.core.player.BoxOwnOutput.warm()
         com.nuvio.tv.data.repository.ArcBuildLog.start(this)

@@ -1015,4 +1015,332 @@ class FrameRateUtilsHlsProbeTest {
         assertEquals(3840, variant!!.width)
         assertEquals(2160, variant.height)
     }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Live playlists, segment streaming, plain-GET cap, cleanup
+    // ─────────────────────────────────────────────────────────────────────────
+
+    private fun mediaPlaylist(vararg tags: String, segments: Int = 5): String = buildString {
+        append("#EXTM3U\n#EXT-X-TARGETDURATION:6\n")
+        tags.forEach { append(it).append('\n') }
+        for (i in 1..segments) append("#EXTINF:6.0,\ns$i.ts\n")
+    }
+
+    @Test
+    fun `parseHlsMediaPlaylist tells live playlists from VOD`() {
+        assertTrue(FrameRateUtils.parseHlsMediaPlaylist(mediaPlaylist())!!.live)
+        assertTrue(FrameRateUtils.parseHlsMediaPlaylist(mediaPlaylist("#EXT-X-PLAYLIST-TYPE:EVENT"))!!.live)
+        assertFalse(FrameRateUtils.parseHlsMediaPlaylist(mediaPlaylist("#EXT-X-PLAYLIST-TYPE:VOD"))!!.live)
+        assertFalse(FrameRateUtils.parseHlsMediaPlaylist(mediaPlaylist() + "#EXT-X-ENDLIST\n")!!.live)
+    }
+
+    @Test
+    fun `segmentsToProbe takes the newest segments of a live playlist and the first of a VOD`() {
+        val live = FrameRateUtils.parseHlsMediaPlaylist(mediaPlaylist())!!
+        val vod = FrameRateUtils.parseHlsMediaPlaylist(mediaPlaylist() + "#EXT-X-ENDLIST\n")!!
+        with(FrameRateUtils) {
+            assertEquals(listOf("s5.ts", "s4.ts", "s3.ts"), live.segmentsToProbe().map { it.uri })
+            assertEquals(listOf("s1.ts", "s2.ts", "s3.ts"), vod.segmentsToProbe().map { it.uri })
+        }
+        val short = FrameRateUtils.parseHlsMediaPlaylist(mediaPlaylist(segments = 2))!!
+        with(FrameRateUtils) {
+            assertEquals(listOf("s2.ts", "s1.ts"), short.segmentsToProbe().map { it.uri })
+        }
+    }
+
+    @Test
+    fun `plain GET fallback is capped at the segment cap on low RAM boxes`() {
+        assertEquals(8L * 1024 * 1024, FrameRateUtils.hlsPrefixFallbackMaxBytes(lowRam = true))
+        assertEquals(32L * 1024 * 1024, FrameRateUtils.hlsPrefixFallbackMaxBytes(lowRam = false))
+    }
+
+    private class FileServer(private val files: Map<String, ByteArray>, private val honourRange: Boolean) :
+        okhttp3.mockwebserver.Dispatcher() {
+        val paths = java.util.concurrent.CopyOnWriteArrayList<String>()
+        val ranges = java.util.concurrent.CopyOnWriteArrayList<String?>()
+
+        override fun dispatch(request: okhttp3.mockwebserver.RecordedRequest): okhttp3.mockwebserver.MockResponse {
+            val path = request.path ?: ""
+            paths += path
+            val range = request.getHeader("Range")
+            ranges += range
+            val body = files[path] ?: return okhttp3.mockwebserver.MockResponse().setResponseCode(404)
+            val match = range?.let { Regex("bytes=(\\d+)-(\\d+)").find(it) }
+            if (!honourRange || match == null) {
+                return okhttp3.mockwebserver.MockResponse().setBody(okio.Buffer().write(body))
+            }
+            val start = match.groupValues[1].toInt()
+            if (start >= body.size) return okhttp3.mockwebserver.MockResponse().setResponseCode(416)
+            val end = minOf(match.groupValues[2].toInt(), body.size - 1)
+            return okhttp3.mockwebserver.MockResponse()
+                .setResponseCode(206)
+                .addHeader("Content-Range", "bytes $start-$end/${body.size}")
+                .setBody(okio.Buffer().write(body.copyOfRange(start, end + 1)))
+        }
+    }
+
+    private fun withServer(dispatcher: okhttp3.mockwebserver.Dispatcher, block: (okhttp3.mockwebserver.MockWebServer) -> Unit) {
+        val server = okhttp3.mockwebserver.MockWebServer()
+        server.dispatcher = dispatcher
+        server.start()
+        try {
+            block(server)
+        } finally {
+            runCatching { server.shutdown() }
+        }
+    }
+
+    private fun withProbeEnvironment(lowRam: Boolean, block: (android.content.Context, java.io.File) -> Unit) {
+        val dir = java.nio.file.Files.createTempDirectory("afr_hls_test").toFile()
+        val context = io.mockk.mockk<android.content.Context>(relaxed = true)
+        io.mockk.every { context.cacheDir } returns dir
+        io.mockk.mockkObject(com.nuvio.tv.core.player.thumbnail.MemoryGovernor)
+        io.mockk.every { com.nuvio.tv.core.player.thumbnail.MemoryGovernor.init(any()) } returns Unit
+        io.mockk.every { com.nuvio.tv.core.player.thumbnail.MemoryGovernor.isLowRam } returns lowRam
+        try {
+            block(context, dir)
+        } finally {
+            io.mockk.unmockkObject(com.nuvio.tv.core.player.thumbnail.MemoryGovernor)
+            dir.deleteRecursively()
+        }
+    }
+
+    private fun inlinePlaylist(text: String): String =
+        "data:application/vnd.apple.mpegurl;base64," +
+            java.util.Base64.getEncoder().encodeToString(text.toByteArray(Charsets.UTF_8))
+
+    private fun testBytes(size: Int): ByteArray = ByteArray(size) { (it * 31 + 7).toByte() }
+
+    @Test
+    fun `fetchHlsSegmentToFile streams the requested range onto the end of the file`() {
+        val body = testBytes(1_000_000)
+        val dispatcher = FileServer(mapOf("/seg.m4s" to body), honourRange = true)
+        withServer(dispatcher) { server ->
+            val file = java.io.File.createTempFile("afr_hls_stream_", ".mp4")
+            try {
+                file.writeBytes("INIT".toByteArray())
+                val written = FrameRateUtils.fetchHlsSegmentToFile(
+                    url = server.url("/seg.m4s").toString(),
+                    headers = emptyMap(),
+                    rangeBase = 1_000L,
+                    length = 300_000L,
+                    targetFile = file,
+                    fallbackMaxBytes = FrameRateUtils.hlsPrefixFallbackMaxBytes(lowRam = true),
+                    isCancelled = { false }
+                )
+                assertEquals(300_000L, written)
+                assertEquals(listOf<String?>("bytes=1000-300999"), dispatcher.ranges.toList())
+                val content = file.readBytes()
+                assertEquals("INIT", String(content, 0, 4, Charsets.US_ASCII))
+                assertTrue(content.copyOfRange(4, content.size).contentEquals(body.copyOfRange(1_000, 301_000)))
+            } finally {
+                file.delete()
+            }
+        }
+    }
+
+    @Test
+    fun `fetchHlsSegmentToFile skips to the range with a plain GET when Range is ignored`() {
+        val body = testBytes(200_000)
+        val dispatcher = FileServer(mapOf("/seg.m4s" to body), honourRange = false)
+        withServer(dispatcher) { server ->
+            val file = java.io.File.createTempFile("afr_hls_plain_", ".mp4")
+            try {
+                val written = FrameRateUtils.fetchHlsSegmentToFile(
+                    url = server.url("/seg.m4s").toString(),
+                    headers = emptyMap(),
+                    rangeBase = 50_000L,
+                    length = 10_000L,
+                    targetFile = file,
+                    fallbackMaxBytes = FrameRateUtils.hlsPrefixFallbackMaxBytes(lowRam = true),
+                    isCancelled = { false }
+                )
+                assertEquals(10_000L, written)
+                assertEquals(listOf("bytes=50000-59999", null), dispatcher.ranges.toList())
+                assertTrue(file.readBytes().contentEquals(body.copyOfRange(50_000, 60_000)))
+            } finally {
+                file.delete()
+            }
+        }
+    }
+
+    @Test
+    fun `fetchHlsSegmentToFile sends no plain GET past the low RAM cap`() {
+        val dispatcher = FileServer(mapOf("/seg.m4s" to testBytes(4_096)), honourRange = false)
+        withServer(dispatcher) { server ->
+            val file = java.io.File.createTempFile("afr_hls_cap_", ".mp4")
+            try {
+                file.writeBytes("INIT".toByteArray())
+                val written = FrameRateUtils.fetchHlsSegmentToFile(
+                    url = server.url("/seg.m4s").toString(),
+                    headers = emptyMap(),
+                    rangeBase = 8L * 1024 * 1024 - 100,
+                    length = 4_096L,
+                    targetFile = file,
+                    fallbackMaxBytes = FrameRateUtils.hlsPrefixFallbackMaxBytes(lowRam = true),
+                    isCancelled = { false }
+                )
+                assertEquals(0L, written)
+                assertEquals(1, dispatcher.paths.size)
+                assertEquals(4L, file.length())
+            } finally {
+                file.delete()
+            }
+        }
+    }
+
+    @Test
+    fun `fetchHlsSegmentToFile stops on cancel and cuts the file back`() {
+        val dispatcher = object : okhttp3.mockwebserver.Dispatcher() {
+            override fun dispatch(request: okhttp3.mockwebserver.RecordedRequest) =
+                okhttp3.mockwebserver.MockResponse()
+                    .setResponseCode(206)
+                    .setBody(okio.Buffer().write(ByteArray(4 * 1024 * 1024)))
+                    .throttleBody(32_768, 20, java.util.concurrent.TimeUnit.MILLISECONDS)
+        }
+        withServer(dispatcher) { server ->
+            val file = java.io.File.createTempFile("afr_hls_cancel_", ".mp4")
+            val polls = java.util.concurrent.atomic.AtomicInteger()
+            try {
+                file.writeBytes("INIT".toByteArray())
+                val startedNs = System.nanoTime()
+                val written = FrameRateUtils.fetchHlsSegmentToFile(
+                    url = server.url("/seg.m4s").toString(),
+                    headers = emptyMap(),
+                    rangeBase = 0L,
+                    length = 4L * 1024 * 1024,
+                    targetFile = file,
+                    fallbackMaxBytes = FrameRateUtils.hlsPrefixFallbackMaxBytes(lowRam = false),
+                    isCancelled = { polls.incrementAndGet() > 8 }
+                )
+                assertEquals(0L, written)
+                assertEquals(4L, file.length())
+                assertTrue((System.nanoTime() - startedNs) / 1_000_000 < 10_000)
+            } finally {
+                file.delete()
+            }
+        }
+    }
+
+    private fun aes128Encrypt(data: ByteArray, key: ByteArray, iv: ByteArray): ByteArray {
+        val cipher = javax.crypto.Cipher.getInstance("AES/CBC/PKCS5Padding")
+        cipher.init(
+            javax.crypto.Cipher.ENCRYPT_MODE,
+            javax.crypto.spec.SecretKeySpec(key, "AES"),
+            javax.crypto.spec.IvParameterSpec(iv)
+        )
+        return cipher.doFinal(data)
+    }
+
+    @Test
+    fun `encrypted TS segment is decrypted on disk and measured, leaving no temp files`() {
+        val key = ByteArray(16) { (it + 1).toByte() }
+        val iv = FrameRateUtils.hlsAes128Iv(null, 7L)!!
+        val segment = aes128Encrypt(buildTsSegment(videoFrameCount = 200, ptsStep90k = 3600), key, iv)
+        val dispatcher = FileServer(mapOf("/key" to key, "/seg.ts" to segment), honourRange = false)
+        withServer(dispatcher) { server ->
+            withProbeEnvironment(lowRam = true) { context, dir ->
+                val playlist = """
+                    #EXTM3U
+                    #EXT-X-TARGETDURATION:6
+                    #EXT-X-MEDIA-SEQUENCE:7
+                    #EXT-X-KEY:METHOD=AES-128,URI="${server.url("/key")}"
+                    #EXTINF:6.0,
+                    ${server.url("/seg.ts")}
+                    #EXT-X-ENDLIST
+                """.trimIndent()
+                val detection = FrameRateUtils.detectFrameRateWithOkHttpProbe(context, inlinePlaylist(playlist))
+                assertNotNull(detection)
+                assertEquals(25f, detection!!.snapped, 0.01f)
+                assertTrue(dir.listFiles().isNullOrEmpty())
+            }
+        }
+    }
+
+    @Test
+    fun `cancelling during an encrypted segment download leaves no temp files`() {
+        val key = ByteArray(16) { (it + 1).toByte() }
+        val segmentRequested = java.util.concurrent.atomic.AtomicBoolean(false)
+        val dispatcher = object : okhttp3.mockwebserver.Dispatcher() {
+            override fun dispatch(request: okhttp3.mockwebserver.RecordedRequest): okhttp3.mockwebserver.MockResponse {
+                if (request.path == "/key") return okhttp3.mockwebserver.MockResponse().setBody(okio.Buffer().write(key))
+                segmentRequested.set(true)
+                return okhttp3.mockwebserver.MockResponse()
+                    .setBody(okio.Buffer().write(ByteArray(4 * 1024 * 1024)))
+                    .throttleBody(32_768, 20, java.util.concurrent.TimeUnit.MILLISECONDS)
+            }
+        }
+        withServer(dispatcher) { server ->
+            withProbeEnvironment(lowRam = true) { context, dir ->
+                val playlist = """
+                    #EXTM3U
+                    #EXT-X-TARGETDURATION:6
+                    #EXT-X-KEY:METHOD=AES-128,URI="${server.url("/key")}"
+                    #EXTINF:6.0,
+                    ${server.url("/seg.ts")}
+                    #EXT-X-ENDLIST
+                """.trimIndent()
+                val pollsAfterRequest = java.util.concurrent.atomic.AtomicInteger()
+                val detection = FrameRateUtils.detectFrameRateWithOkHttpProbe(
+                    context,
+                    inlinePlaylist(playlist),
+                    isCancelled = { segmentRequested.get() && pollsAfterRequest.incrementAndGet() > 4 }
+                )
+                assertNull(detection)
+                assertTrue(segmentRequested.get())
+                assertTrue(dir.listFiles().isNullOrEmpty())
+            }
+        }
+    }
+
+    @Test
+    fun `live playlist probes its newest segment first`() {
+        val dispatcher = FileServer(
+            mapOf("/s5.ts" to buildTsSegment(videoFrameCount = 200, ptsStep90k = 3600)),
+            honourRange = true
+        )
+        withServer(dispatcher) { server ->
+            withProbeEnvironment(lowRam = true) { context, _ ->
+                val playlist = buildString {
+                    append("#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXT-X-MEDIA-SEQUENCE:100\n")
+                    for (i in 1..5) append("#EXTINF:6.0,\n${server.url("/s$i.ts")}\n")
+                }
+                val detection = FrameRateUtils.detectFrameRateWithOkHttpProbe(context, inlinePlaylist(playlist))
+                assertNotNull(detection)
+                assertEquals(25f, detection!!.snapped, 0.01f)
+                assertEquals("/s5.ts", dispatcher.paths.first())
+                assertTrue(dispatcher.paths.none { it == "/s1.ts" })
+            }
+        }
+    }
+
+    @Test
+    fun `byte range far into a file is read with a plain GET only when the box has the memory`() {
+        val offset = 9 * 1024 * 1024
+        val ts = buildTsSegment(videoFrameCount = 200, ptsStep90k = 3600)
+        val file = ByteArray(offset) + ts
+        for (lowRam in listOf(true, false)) {
+            val dispatcher = FileServer(mapOf("/big.ts" to file), honourRange = false)
+            withServer(dispatcher) { server ->
+                withProbeEnvironment(lowRam = lowRam) { context, _ ->
+                    val playlist = """
+                        #EXTM3U
+                        #EXT-X-TARGETDURATION:6
+                        #EXT-X-BYTERANGE:${ts.size}@$offset
+                        ${server.url("/big.ts")}
+                        #EXT-X-ENDLIST
+                    """.trimIndent()
+                    val detection = FrameRateUtils.detectFrameRateWithOkHttpProbe(context, inlinePlaylist(playlist))
+                    if (lowRam) {
+                        assertNull(detection)
+                        assertEquals(1, dispatcher.paths.size)
+                    } else {
+                        assertNotNull(detection)
+                        assertEquals(25f, detection!!.snapped, 0.01f)
+                        assertEquals(listOf("bytes=$offset-${offset + ts.size - 1}", null), dispatcher.ranges.toList())
+                    }
+                }
+            }
+        }
+    }
 }

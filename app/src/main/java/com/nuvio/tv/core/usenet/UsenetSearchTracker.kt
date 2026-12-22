@@ -25,6 +25,8 @@ class UsenetSearchTracker(private val clock: () -> Long) {
         state.running.updateAndGet { (it - 1).coerceAtLeast(0) }
     }
 
+    fun running(key: String): Boolean = (states[key]?.running?.get() ?: 0) > 0
+
     /** A search for [key] ended at or after [sinceMs] and none is still running. */
     fun answeredSince(key: String, sinceMs: Long): Boolean {
         val state = states[key] ?: return false

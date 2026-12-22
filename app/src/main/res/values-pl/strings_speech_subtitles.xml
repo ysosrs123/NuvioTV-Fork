@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Nuvio-test additions -->
+    <string name="speech_subs_row">Z mowy (angielski)</string>
+    <string name="speech_subs_offer">Tworzone na tym urządzeniu · za darmo · nic nie jest wysyłane</string>
+    <string name="speech_subs_too_slow">Za wolno na tym urządzeniu</string>
+    <string name="speech_subs_downloading">Przygotowanie · %1$d%% z %2$d MB</string>
+    <string name="speech_subs_download_failed">Pobieranie zatrzymane · wybierz, aby spróbować ponownie</string>
+    <string name="speech_subs_listening">Słucha na tym urządzeniu</string>
+    <string name="speech_subs_listening_ready">Słucha na tym urządzeniu · gotowe %1$d min</string>
+    <string name="speech_subs_low_memory">Wstrzymane, gdy urządzeniu brakuje pamięci</string>
+    <string name="speech_subs_dialog_title">Utworzyć napisy z mowy?</string>
+    <string name="speech_subs_dialog_body">Arc słucha angielskiego dźwięku filmu na tym urządzeniu i pisze napisy podczas odtwarzania. Nic nie jest nigdzie wysyłane i nic to nie kosztuje. Potrzebne jest jednorazowe pobranie %1$d MB. Wiersze zaczynają się po około 10 sekundach od włączenia, a niektóre słowa mogą być błędne.</string>
+    <string name="speech_subs_download">Pobierz</string>
+    <string name="speech_subs_too_slow_notice">To urządzenie jest za wolne, aby tworzyć napisy z mowy podczas filmu</string>
+    <string name="speech_subs_settings_title">Napisy z mowy</string>
+    <string name="speech_subs_settings_sub">Angielskie napisy tworzone na tym urządzeniu z dźwięku filmu, wybierane w menu napisów</string>
+    <string name="speech_subs_switch_sub">Domyślnie wyłączone. Po włączeniu menu napisów oferuje angielskie napisy tworzone na tym urządzeniu z dźwięku filmu. Podczas działania zajmuje około 350 MB pamięci.</string>
+    <string name="speech_subs_model_title">Model mowy</string>
+    <string name="speech_subs_settings_downloaded">Pobrano · %1$d MB</string>
+    <string name="speech_subs_settings_absent">Nie pobrano</string>
+    <string name="speech_subs_settings_downloading">Pobieranie · %1$d%%</string>
+    <string name="speech_subs_delete_title">Usunąć model mowy?</string>
+    <string name="speech_subs_delete_body">To zwolni %1$d MB. Napisy z mowy poproszą o ponowne pobranie przy następnym razie.</string>
+    <string name="speech_subs_delete">Usuń</string>
+    <string name="speech_subs_keep">Zachowaj</string>
+    <string name="licenses_attributions_speech_subs_title">Napisy z mowy</string>
+    <string name="licenses_attributions_speech_subs_body">Napisy z mowy używają NVIDIA Parakeet TDT 0.6B v2 (CC-BY-4.0, NVIDIA) w eksporcie int8 dla sherpa-onnx (k2-fsa), pobieranym tylko wtedy, gdy go wybierzesz.</string>
+</resources>

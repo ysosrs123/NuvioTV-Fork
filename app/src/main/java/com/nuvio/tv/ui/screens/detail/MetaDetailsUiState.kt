@@ -31,6 +31,8 @@ enum class CommentsMode {
 data class MetaDetailsUiState(
     val isLoading: Boolean = true,
     val heroPresentationToken: Int = 0,
+    val heroTextHeld: Boolean = false,
+    val creditSlotReserved: Boolean = false,
     val meta: Meta? = null,
     val error: String? = null,
     val selectedSeason: Int = 1,
@@ -96,6 +98,7 @@ data class MetaDetailsUiState(
     val mdbListRatings: MDBListRatings? = null,
     val mdbListRatingOrder: List<String> = com.nuvio.tv.domain.model.MDBListSettings.DEFAULT_RATING_ORDER,
     val isMdbListRatingsActive: Boolean = false,
+    val mdbListRatingsLoading: Boolean = false,
     val tmdbRating: Float? = null,
     val comments: List<TraktCommentReview> = emptyList(),
     val commentsCurrentPage: Int = 0,

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_intro_style_title">Giriş stili</string>
+    <string name="v2_intro_style_subtitle">Arc açılırken hangi girişin oynatılacağını seçin</string>
+    <string name="v2_intro_glow_title">Giriş parıltısı</string>
+    <string name="v2_intro_glow_subtitle">Adın arkasında tema renginizde yumuşak bir parıltı göster</string>
+</resources>

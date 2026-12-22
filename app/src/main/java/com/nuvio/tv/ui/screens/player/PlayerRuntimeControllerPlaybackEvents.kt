@@ -1966,6 +1966,10 @@ private fun PlayerRuntimeController.emitStopWhenLeftPaused(progressPercent: Floa
     }
 }
 
+internal fun PlayerRuntimeController.emitBackgroundStopScrobble() {
+    emitCompletionScrobbleStop(progressPercent = currentPlaybackProgressPercent())
+}
+
 internal fun PlayerRuntimeController.emitPauseScrobbleForCurrentProgress() {
     emitAddonPlayerEvent(AddonPlayerAction.PAUSE)
     emitScrobblePause(progressPercent = currentPlaybackProgressPercent())
@@ -2093,6 +2097,7 @@ internal fun PlayerRuntimeController.showSubtitleDelayOverlay() {
             showSubtitleDelayOverlay = true,
             showAudioOverlay = false,
             showSubtitleOverlay = false,
+            subtitleSyncPanel = null,
             showSubtitleStylePanel = false,
             showSubtitleTimingDialog = false,
             showSpeedDialog = false
@@ -2155,7 +2160,7 @@ internal fun PlayerRuntimeController.setSubtitleDelayMs(targetMs: Int, showOverl
 
     refreshActiveSubtitleTrackAfterTimingChange()
     // Remember the delay so it survives to the next session (issue #1063).
-    persistTrackPreference()
+    persistSubtitleDelaySoon()
 
     if (!showOverlay || keepInlineInSubtitleOverlay) {
         hideSubtitleDelayOverlayJob?.cancel()
@@ -2385,6 +2390,7 @@ fun PlayerRuntimeController.onEvent(
     }
     when (event) {
         is PlayerEvent.AiSubtitles -> onAiSubtitleEvent(event)
+        is PlayerEvent.SpeechSubtitles -> onSpeechSubtitleEvent(event)
         PlayerEvent.OnPlayPause, is PlayerEvent.OnSetPlaybackPaused -> {
             if (finishSeekSettle(seek = true, reason = "ok")) return
             // A play/pause press during a held scrub is the user's own choice from here on.
@@ -2775,6 +2781,7 @@ fun PlayerRuntimeController.onEvent(
         }
         PlayerEvent.OnOpenSubtitleSyncPanel -> openSubtitleSyncPanel()
         PlayerEvent.OnDismissSubtitleSyncPanel -> _uiState.update { it.copy(subtitleSyncPanel = null) }
+        PlayerEvent.OnHideSubtitleSyncMarker -> _uiState.update { it.copy(subtitleSyncMarkerUrl = null) }
         is PlayerEvent.OnApplySubtitleSyncAction -> applySubtitleSyncAction(event.action)
         PlayerEvent.OnShowSubtitleOverlay -> {
             _uiState.update {

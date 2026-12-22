@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Nuvio-test additions -->
+    <string name="speech_subs_row">À partir de la parole (anglais)</string>
+    <string name="speech_subs_offer">Créés sur cet appareil · gratuit · rien n\'est envoyé</string>
+    <string name="speech_subs_too_slow">Trop lent sur cet appareil</string>
+    <string name="speech_subs_downloading">Préparation · %1$d%% de %2$d Mo</string>
+    <string name="speech_subs_download_failed">Téléchargement interrompu · sélectionnez pour réessayer</string>
+    <string name="speech_subs_listening">Écoute sur cet appareil</string>
+    <string name="speech_subs_listening_ready">Écoute sur cet appareil · %1$d min prêtes</string>
+    <string name="speech_subs_low_memory">En pause tant que la mémoire de l\'appareil est faible</string>
+    <string name="speech_subs_dialog_title">Créer des sous-titres à partir de la parole ?</string>
+    <string name="speech_subs_dialog_body">Arc écoute l\'audio anglais du film sur cet appareil et écrit les sous-titres pendant la lecture. Rien n\'est envoyé et c\'est gratuit. Un téléchargement unique de %1$d Mo est nécessaire. Les lignes apparaissent environ 10 secondes après l\'activation, et certains mots peuvent être faux.</string>
+    <string name="speech_subs_download">Télécharger</string>
+    <string name="speech_subs_too_slow_notice">Cet appareil est trop lent pour créer des sous-titres à partir de la parole pendant un film</string>
+    <string name="speech_subs_settings_title">Sous-titres à partir de la parole</string>
+    <string name="speech_subs_settings_sub">Sous-titres anglais créés sur cet appareil à partir du son du film, à choisir dans le menu des sous-titres</string>
+    <string name="speech_subs_switch_sub">Désactivé par défaut. Une fois activé, le menu des sous-titres propose des sous-titres anglais créés sur cet appareil à partir du son du film. Utilise environ 350 Mo de mémoire pendant son fonctionnement.</string>
+    <string name="speech_subs_model_title">Modèle vocal</string>
+    <string name="speech_subs_settings_downloaded">Téléchargé · %1$d Mo</string>
+    <string name="speech_subs_settings_absent">Non téléchargé</string>
+    <string name="speech_subs_settings_downloading">Téléchargement · %1$d%%</string>
+    <string name="speech_subs_delete_title">Supprimer le modèle vocal ?</string>
+    <string name="speech_subs_delete_body">Cela libère %1$d Mo. Les sous-titres à partir de la parole demanderont à le télécharger de nouveau la prochaine fois.</string>
+    <string name="speech_subs_delete">Supprimer</string>
+    <string name="speech_subs_keep">Conserver</string>
+    <string name="licenses_attributions_speech_subs_title">Sous-titres à partir de la parole</string>
+    <string name="licenses_attributions_speech_subs_body">Les sous-titres à partir de la parole utilisent NVIDIA Parakeet TDT 0.6B v2 (CC-BY-4.0, NVIDIA) dans l\'export sherpa-onnx int8 (k2-fsa), téléchargé uniquement si vous le choisissez.</string>
+</resources>

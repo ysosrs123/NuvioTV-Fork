@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Nuvio-test additions -->
+    <string name="speech_subs_row">Iz govora (angleščina)</string>
+    <string name="speech_subs_offer">Ustvarjeno na tej napravi · brezplačno · nič se ne pošlje</string>
+    <string name="speech_subs_too_slow">Prepočasno na tej napravi</string>
+    <string name="speech_subs_downloading">Priprava · %1$d%% od %2$d MB</string>
+    <string name="speech_subs_download_failed">Prenos se je ustavil · izberite za ponoven poskus</string>
+    <string name="speech_subs_listening">Posluša na tej napravi</string>
+    <string name="speech_subs_listening_ready">Posluša na tej napravi · pripravljeno %1$d min</string>
+    <string name="speech_subs_low_memory">Začasno ustavljeno, dokler ima naprava malo pomnilnika</string>
+    <string name="speech_subs_dialog_title">Ustvariti podnapise iz govora?</string>
+    <string name="speech_subs_dialog_body">Arc posluša angleški zvok filma na tej napravi in med predvajanjem piše podnapise. Nič se ne pošilja nikamor in ne stane nič. Potreben je enkraten prenos %1$d MB. Vrstice se začnejo približno 10 sekund po vklopu, nekatere besede pa so lahko napačne.</string>
+    <string name="speech_subs_download">Prenesi</string>
+    <string name="speech_subs_too_slow_notice">Ta naprava je prepočasna za ustvarjanje podnapisov iz govora med filmom</string>
+    <string name="speech_subs_settings_title">Podnapisi iz govora</string>
+    <string name="speech_subs_settings_sub">Angleški podnapisi, ustvarjeni na tej napravi iz zvoka filma, izberete jih v meniju podnapisov</string>
+    <string name="speech_subs_switch_sub">Privzeto izklopljeno. Ko je vklopljeno, meni podnapisov ponudi angleške podnapise, ki jih ta naprava ustvari iz zvoka filma. Med delovanjem porabi približno 350 MB pomnilnika.</string>
+    <string name="speech_subs_model_title">Model govora</string>
+    <string name="speech_subs_settings_downloaded">Preneseno · %1$d MB</string>
+    <string name="speech_subs_settings_absent">Ni preneseno</string>
+    <string name="speech_subs_settings_downloading">Prenašanje · %1$d%%</string>
+    <string name="speech_subs_delete_title">Izbrisati model govora?</string>
+    <string name="speech_subs_delete_body">To sprosti %1$d MB. Podnapisi iz govora bodo naslednjič zahtevali ponoven prenos.</string>
+    <string name="speech_subs_delete">Izbriši</string>
+    <string name="speech_subs_keep">Obdrži</string>
+    <string name="licenses_attributions_speech_subs_title">Podnapisi iz govora</string>
+    <string name="licenses_attributions_speech_subs_body">Podnapisi iz govora uporabljajo NVIDIA Parakeet TDT 0.6B v2 (CC-BY-4.0, NVIDIA) v izvozu int8 za sherpa-onnx (k2-fsa), ki se prenese samo na vašo izbiro.</string>
+</resources>

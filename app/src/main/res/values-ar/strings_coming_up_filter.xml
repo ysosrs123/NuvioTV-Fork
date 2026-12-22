@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="coming_up_filter_on_hold">المسلسلات المتوقفة مؤقتًا</string>
+    <string name="coming_up_filter_on_hold_sub">المسلسلات التي أوقفتها مؤقتًا في Simkl</string>
+    <string name="coming_up_filter_not_started">مسلسلات لم تبدأها بعد</string>
+    <string name="coming_up_filter_not_started_sub">محفوظة في قائمة مشاهدة أو خطة المشاهدة أو مكتبتك ولم تشاهد منها شيئًا</string>
+    <string name="coming_up_filter_films">الأفلام</string>
+    <string name="coming_up_filter_films_sub">الأفلام القادمة التي حفظتها</string>
+</resources>

@@ -34,6 +34,7 @@ internal const val APP_REPORT_LOG_MAX_CHARS = 60_000
 private const val APP_REPORT_LOG_WAIT_MS = 1_500L
 internal const val APP_REPORT_RECENT_HEADER = "--- Recent screens and playback ---"
 internal const val APP_REPORT_SLOW_HEADER = "--- Slow frames by minute and screen ---"
+internal const val APP_REPORT_PICKS_HEADER = "--- Last automatic stream picks ---"
 private const val APP_REPORT_LOG_READ_LINES = 2000
 
 /** Lines the system writes under Arc's process that say nothing about Arc and crowd out what does. */
@@ -45,7 +46,8 @@ internal fun appReportLogLines(
     events: List<RecorderEventLine>,
     recent: List<String>,
     log: List<String>,
-    slowFrames: List<String> = emptyList()
+    slowFrames: List<String> = emptyList(),
+    picks: List<String> = emptyList()
 ): List<String> = buildList {
     addAll(newestWithinBudget(events.mapNotNull { ReportText.eventLine(it.text, RECORDER_LINE_MAX_CHARS) }))
     val screens = recent.mapNotNull { ReportText.eventLine(it, RECORDER_LINE_MAX_CHARS) }
@@ -57,6 +59,11 @@ internal fun appReportLogLines(
     if (slow.isNotEmpty()) {
         add(APP_REPORT_SLOW_HEADER)
         addAll(slow)
+    }
+    val picked = picks.mapNotNull { ReportText.eventLine(it, RECORDER_LINE_MAX_CHARS) }
+    if (picked.isNotEmpty()) {
+        add(APP_REPORT_PICKS_HEADER)
+        addAll(picked)
     }
     val own = newestWithinBudget(
         withoutLogNoise(log).takeLast(APP_REPORT_LOG_LINES).mapNotNull(::reportLogLine),
@@ -79,7 +86,8 @@ internal fun buildAppReport(
     extra: Map<String, String>? = null,
     recent: List<String> = emptyList(),
     log: List<String> = emptyList(),
-    slowFrames: List<String> = emptyList()
+    slowFrames: List<String> = emptyList(),
+    picks: List<String> = emptyList()
 ): AppReportRequestDto = AppReportRequestDto(
     schemaVersion = 1,
     createdAtMs = createdAtMs,
@@ -91,7 +99,7 @@ internal fun buildAppReport(
     where = choices.where.takeIf { choices.kind == AppReportKind.Bug },
     note = ReportText.clean(choices.note, APP_REPORT_NOTE_MAX),
     logLines = if (choices.includeLog && choices.kind != AppReportKind.Crash) {
-        appReportLogLines(events, recent, log, slowFrames)
+        appReportLogLines(events, recent, log, slowFrames, picks)
     } else {
         null
     },
@@ -121,7 +129,8 @@ class AppReportRepository @Inject constructor(
                 extra = reportFacts.collect(),
                 recent = if (withLog) ArcBreadcrumbs.recent() else emptyList(),
                 log = if (withLog) runCatching { ArcLogTail.read(APP_REPORT_LOG_READ_LINES, APP_REPORT_LOG_WAIT_MS) }.getOrDefault(emptyList()) else emptyList(),
-                slowFrames = if (withLog) ArcSlowFrames.lines() else emptyList()
+                slowFrames = if (withLog) ArcSlowFrames.lines() else emptyList(),
+                picks = if (withLog) ArcStreamPicks.lines() else emptyList()
             )
             moshi.adapter(AppReportRequestDto::class.java).toJson(body).toByteArray(Charsets.UTF_8)
         }

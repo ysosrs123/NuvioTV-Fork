@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="top_groups_first">Najprej vrhunske izdajateljske skupine</string>
+    <string name="top_groups_first_sub">Iz katerega koli vira: najboljše na SeaDexu, nato TRaSH raven 1, 2 in 3, če ustreza televizorju in hitrosti</string>
+    <string name="stream_reason_top_group">vrhunska izdajateljska skupina · %1$s</string>
+</resources>

@@ -3,6 +3,9 @@
     <string name="ai_subs_badge">AI</string>
     <string name="ai_subs_translate_into">الترجمة إلى %1$s</string>
     <string name="ai_subs_from_service">من الإنجليزية · %1$s</string>
+    <string name="ai_subs_source">المصدر: %1$s</string>
+    <string name="ai_subs_source_stream">المصدر: ترجمة البث</string>
+    <string name="ai_subs_source_file">المصدر: ترجمة الملف نفسه</string>
     <string name="ai_subs_from_service_rougher">من الإنجليزية · %1$s · أقل دقة</string>
     <string name="ai_subs_from_english_instead">من الإنجليزية بدلًا منها · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">من الإنجليزية بدلًا منها · %1$s · أقل دقة</string>
@@ -60,7 +63,7 @@
     <string name="ai_subs_keys_title">مفاتيح الذكاء الاصطناعي</string>
     <string name="ai_subs_keys_sub">مفتاحك الخاص لترجمة الترجمات بالذكاء الاصطناعي وScout: OpenRouter أو Gemini أو OpenAI أو Claude أو Groq. يُضاف من هاتفك ويُحفظ مشفرًا على هذا التلفاز.</string>
     <string name="ai_subs_quality_title">ترجمات أعلى جودة</string>
-    <string name="ai_subs_quality_sub">يستخدم OpenAI نموذج GPT-6.1 Terra ويبقى Claude على Sonnet. أبطأ وأعلى تكلفة. لا يتأثر Gemini وGroq.</string>
+    <string name="ai_subs_quality_all_sub">تستخدم كل خدمة نموذجها الأقوى: GPT-6.1 Terra في OpenAI، وGemini 3.6 Flash في Gemini، وSonnet فقط في Claude، وكلاهما في OpenRouter. أبطأ وأعلى تكلفة، ضمن حدك اليومي. لدى Groq نموذج واحد.</string>
     <string name="ai_subs_limit_title">الحد اليومي للذكاء الاصطناعي</string>
     <string name="ai_subs_limit_sub">أقصى ما قد يكلّفه الذكاء الاصطناعي على هذا الملف الشخصي يوميًا، للترجمة وScout معًا. استُخدم اليوم نحو %1$s. يتوقف الذكاء الاصطناعي عند الحد.</string>
     <string name="ai_subs_limit_search">أقصى ما قد يكلّفه الذكاء الاصطناعي على هذا الملف الشخصي يوميًا، للترجمة وScout معًا. يتوقف الذكاء الاصطناعي عند الحد.</string>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_follow_artwork_title">アートワークの色に合わせる</string>
+    <string name="v2_follow_artwork_subtitle">作品ページは、メニューと上部バーも含めてアートワークの色になります。それ以外の場所では選んだ色を使います。</string>
+</resources>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="player_check_wrong_length_title">Diese Datei ist vielleicht ein anderer Titel</string>
+    <string name="player_check_wrong_length">Diese Datei dauert %1$d Min., die Folge sollte aber etwa %2$d Min. dauern. Die Quelle hat vielleicht einen anderen Titel geschickt. Wenn es nicht die richtige Folge ist, wähle eine andere Quelle. Ein Staffelfinale oder ein Special kann auch so lang sein.</string>
+</resources>

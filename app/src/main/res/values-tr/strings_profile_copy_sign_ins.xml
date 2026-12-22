@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_copy_server_sign_ins_off">Sunucu oturumları: kopyalama</string>
+    <string name="profile_copy_server_sign_ins_on">Sunucu oturumları: kopyala</string>
+    <string name="profile_copy_server_sign_ins_note">Mevcut API anahtarları ve sunucular korunur. Sunucu oturumları da kopyalanır, böylece bu profil aynı sunucu hesaplarını kullanır.</string>
+</resources>

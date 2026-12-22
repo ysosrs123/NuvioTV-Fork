@@ -518,7 +518,7 @@
     <string name="licenses_attributions_imdb_title">IMDb Non-Commercial Datasets</string>
     <string name="licenses_attributions_imdb_body">Nuvio Arc uses IMDb Non-Commercial Datasets, including title.ratings.tsv.gz, for IMDb ratings and vote counts. Information courtesy of IMDb (https://www.imdb.com). Used with permission. IMDb data is for personal and non-commercial use under IMDb terms.</string>
     <string name="licenses_attributions_media_servers_title">Jellyfin, Emby, Silo and Plex</string>
-    <string name="licenses_attributions_media_servers_body">Nuvio Arc connects to your own Jellyfin, Emby, Silo or Plex server. Their names and logos belong to their owners. Nuvio Arc is not affiliated with or endorsed by Jellyfin, Emby or Silo.</string>
+    <string name="licenses_attributions_media_servers_body">Nuvio Arc connects to your own Jellyfin, Emby, Silo or Plex server. Their names and logos belong to their owners. Nuvio Arc is not affiliated with or endorsed by Plex, Jellyfin, Emby or Silo.</string>
     <string name="licenses_attributions_trash_title">TRaSH Guides</string>
     <string name="licenses_attributions_trash_body">Release group lists. MIT licence.</string>
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
@@ -1201,7 +1201,6 @@
     <string name="autoplay_quality_rules_title">Quality rules</string>
     <string name="autoplay_quality_rules_subtitle">Filters, sorting and release-group tiers in Connected services.</string>
     <string name="stream_sort_sources">Sort sources</string>
-    <string name="stream_sort_sources_sub">Order of the stream list. Both sorted options follow the resolution order in your Quality rules.</string>
     <string name="stream_sort_sources_source_order">Source order</string>
     <string name="stream_sort_sources_best_first">Best quality first</string>
     <string name="stream_sort_sources_resolution_then_size">Resolution, then size</string>
@@ -4293,7 +4292,6 @@
     <string name="v2_page_background_plain">Plain</string>
     <string name="v2_page_background_help">Follow the look gives each look its own page: the title\'s artwork behind Frosted Glass, black behind Pure Black and Obsidian. Artwork always shows the selected title, and Settings keeps the last one. Plain is the look\'s page without pictures.</string>
     <string name="v2_colour_from_artwork">From the artwork</string>
-    <string name="v2_colour_from_artwork_elsewhere">Each title\'s own colour on its pages. Elsewhere: %1$s.</string>
     <string name="theme_color_silver">Silver</string>
     <string name="v2_glint_ring_title">Glint ring</string>
     <string name="v2_glint_frost">Frost glint</string>
@@ -4427,9 +4425,9 @@
     <string name="seek_thumbnails_mode_all">All resolutions, including 4K</string>
     <string name="seek_thumbnails_mode_all_desc">SD, HD and 4K titles. On smaller devices, some 4K thumbnails are made only while paused or after you stop watching.</string>
     <string name="seek_thumbnails_prepare_title">Generate thumbnails before play</string>
-    <string name="seek_thumbnails_prepare_subtitle">Make a title\'s seek thumbnails before it starts playing.</string>
+    <string name="seek_thumbnails_prepare_subtitle">Make a title\'s seek thumbnails before it starts playing. Mostly useful for 4K titles on smaller devices.</string>
     <string name="seek_thumbnails_prepare_off">Off</string>
-    <string name="seek_thumbnails_prepare_off_desc">Start playing at once; thumbnails are made while paused and after you stop watching.</string>
+    <string name="seek_thumbnails_prepare_off_desc">Start playing at once; thumbnails are made while the title plays. On smaller devices, 4K thumbnails are made while paused and after you stop watching.</string>
     <string name="seek_thumbnails_prepare_on">On</string>
     <string name="seek_thumbnails_prepare_on_desc">Make a title\'s seek thumbnails before it starts. \"Start watching now\" or Back starts playback at any time.</string>
     <string name="seek_thumbnails_prepare_on_small_desc">On this device, 4K films load after their thumbnails are made.</string>

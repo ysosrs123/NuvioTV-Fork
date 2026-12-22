@@ -83,6 +83,19 @@ internal fun parseEpisodeReleaseInstant(
     zoneId: ZoneId? = null
 ): Instant? {
     val value = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    val zone = zoneId ?: ZoneId.systemDefault()
+    val key = ReleaseInstantKey(value, zone)
+    synchronized(releaseInstantCache) {
+        releaseInstantCache[key]?.let { return it.instant }
+    }
+    val instant = parseReleaseInstantUncached(value, zone)
+    synchronized(releaseInstantCache) {
+        releaseInstantCache[key] = ParsedReleaseInstant(instant)
+    }
+    return instant
+}
+
+private fun parseReleaseInstantUncached(value: String, zoneId: ZoneId): Instant? {
     if (!ISO_DATE_START.containsMatchIn(value)) {
         return parseEmbeddedReleaseDate(value)?.atStartOfDay(ZoneOffset.UTC)?.toInstant()
     }
@@ -91,9 +104,20 @@ internal fun parseEpisodeReleaseInstant(
     }
 
     return parseExplicitReleaseInstant(value)
-        ?: runCatching { LocalDateTime.parse(value).atZone(zoneId ?: ZoneId.systemDefault()).toInstant() }.getOrNull()
+        ?: runCatching { LocalDateTime.parse(value).atZone(zoneId).toInstant() }.getOrNull()
         ?: runCatching { LocalDate.parse(value).atStartOfDay(ZoneOffset.UTC).toInstant() }.getOrNull()
         ?: parseEmbeddedReleaseDate(value)?.atStartOfDay(ZoneOffset.UTC)?.toInstant()
+}
+
+private const val RELEASE_INSTANT_CACHE_SIZE = 2048
+
+private data class ReleaseInstantKey(val value: String, val zoneId: ZoneId)
+
+private class ParsedReleaseInstant(val instant: Instant?)
+
+private val releaseInstantCache = object : LinkedHashMap<ReleaseInstantKey, ParsedReleaseInstant>(256, 0.75f, true) {
+    override fun removeEldestEntry(eldest: MutableMap.MutableEntry<ReleaseInstantKey, ParsedReleaseInstant>?): Boolean =
+        size > RELEASE_INSTANT_CACHE_SIZE
 }
 
 /**

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="licenses_attributions_seadex_body">सबसे अच्छी एनीमे रिलीज़। Arc सिर्फ़ टाइटल का AniList नंबर भेजता है। इसे रोकने के लिए भरोसेमंद रिलीज़ ग्रुप में एनीमे बंद करें।</string>
+    <string name="stream_reason_seadex_group">उस ग्रुप से जिसे SeaDex सबसे अच्छा मानता है</string>
+    <string name="stream_reason_seadex_release">SeaDex पर सबसे अच्छी एनीमे रिलीज़</string>
+</resources>

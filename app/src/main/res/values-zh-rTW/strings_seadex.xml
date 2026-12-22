@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="licenses_attributions_seadex_body">最佳動畫版本。Arc 只傳送作品的 AniList 編號。如需停止，請在「可信發行組」中關閉「動畫」。</string>
+    <string name="stream_reason_seadex_group">來自 SeaDex 評為最佳的發行組</string>
+    <string name="stream_reason_seadex_release">SeaDex 上的最佳動畫版本</string>
+</resources>

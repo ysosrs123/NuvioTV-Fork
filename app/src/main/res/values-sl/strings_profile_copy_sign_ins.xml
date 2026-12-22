@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_copy_server_sign_ins_off">Prijave v strežnike: ne kopiraj</string>
+    <string name="profile_copy_server_sign_ins_on">Prijave v strežnike: kopiraj</string>
+    <string name="profile_copy_server_sign_ins_note">Obstoječi ključi API in strežniki ostanejo. Kopirajo se tudi prijave v strežnike, zato ta profil uporablja iste račune.</string>
+</resources>

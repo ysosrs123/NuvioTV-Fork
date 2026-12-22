@@ -14,11 +14,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.nuvio.tv.domain.model.VisualStyle
+import com.nuvio.tv.ui.components.SoftStill
 import com.nuvio.tv.ui.v2.appearance.LocalResolvedAppearance
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
 import com.nuvio.tv.ui.v2.quality.LocalGlassTokens
@@ -60,16 +63,18 @@ fun PopupBlurWarmUp(onHome: Boolean) {
         VisualStyle.CINEMATIC_GLASS, VisualStyle.LIQUID_GLASS -> if (GlassLightLine.ENABLED) EdgeKind.LIGHT_LINE else null
         else -> null
     }
+    val cardEdge = if (style == VisualStyle.LIQUID_GLASS && (GlassFamily.on || LocalGlassTokens.current.liveBlur)) EdgeKind.LIQUID_BEVEL else null
     val density = androidx.compose.ui.platform.LocalDensity.current
     val radii = com.nuvio.tv.ui.theme.NuvioTheme.radii
     val cornersPx = remember(density, radii) {
         with(density) { listOf(radii.xxl, radii.xl, radii.lg, radii.panel).map { it.toPx() }.distinct() }
     }
-    LaunchedEffect(edgeKind, cornersPx) {
+    LaunchedEffect(edgeKind, cardEdge, cornersPx) {
         val kind = edgeKind ?: return@LaunchedEffect
         delay(PopupWarmUp.SETTLE_MS)
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             runCatching { ObsidianGlass.warmEdgeTiles(cornersPx, kind, density.density) }
+            if (cardEdge != null) runCatching { ObsidianGlass.warmEdgeTiles(cornersPx, cardEdge, density.density) }
         }
     }
     LaunchedEffect(obsidianLive) {
@@ -79,10 +84,15 @@ fun PopupBlurWarmUp(onHome: Boolean) {
     }
     val stillWarmUp = onHome && LocalPopupGlassBackdrop.current != null &&
         LocalResolvedAppearance.current?.playbackActive != true
+    val probeLayer = rememberGraphicsLayer()
+    val context = LocalContext.current
     LaunchedEffect(stillWarmUp) {
         if (!stillWarmUp) return@LaunchedEffect
         delay(PopupWarmUp.SETTLE_MS)
-        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { com.nuvio.tv.ui.components.SoftStill.warmUp() }
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { SoftStill.warmUp() }
+        if (PopupWarmUp.shouldProbe(SoftStill.probed, android.os.Build.VERSION.SDK_INT)) {
+            SoftStill.store(context, SoftStill.probeOffScreen(probeLayer, density))
+        }
     }
     var warming by remember { mutableStateOf(false) }
     var starts by remember { mutableIntStateOf(0) }
@@ -125,4 +135,7 @@ internal object PopupWarmUp {
         onHome && liveBlur && cinematic && !playback
 
     fun obsidianLiveEligible(onHome: Boolean, obsidian: Boolean, live: Boolean) = onHome && obsidian && live
+
+    /** Once per device, and only where the window copy can stand in for a blank off-screen render. */
+    fun shouldProbe(probed: Boolean, sdk: Int) = !probed && sdk >= android.os.Build.VERSION_CODES.O
 }

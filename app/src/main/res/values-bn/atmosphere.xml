@@ -24,6 +24,8 @@
     <string name="atmosphere_theme_cinema">সিনেমার রাত</string>
     <string name="atmosphere_theme_sakura">সাকুরা</string>
     <string name="atmosphere_theme_neon">নিয়ন সিটি</string>
+    <string name="atmosphere_theme_noir">নোয়ার</string>
+    <string name="atmosphere_theme_bioluminescent">জৈবদ্যুতি</string>
 
     <string name="atmosphere_when_christmas">১ থেকে ২৬ ডিসেম্বর</string>
     <string name="atmosphere_when_new_year">৩১ ডিসেম্বর ও ১ জানুয়ারি</string>
@@ -71,6 +73,8 @@
     <string name="atmosphere_about_cinema">ধুলোসহ প্রজেক্টরের আলো আর সূক্ষ্ম ফিল্ম গ্রেন</string>
     <string name="atmosphere_about_sakura">চেরি ফুলের পাপড়ি আর হালকা গোলাপি ছবি</string>
     <string name="atmosphere_about_neon">শহরের আলো, হালকা বৃষ্টি আর বেগুনি ছবি</string>
+    <string name="atmosphere_about_noir">সাদা-কালো, কাচে বৃষ্টি আর খড়খড়ির ফাঁক দিয়ে আলো</string>
+    <string name="atmosphere_about_bioluminescent">রাতের গভীর জল, যেখানে প্রতিটি নড়াচড়ায় ছড়ায় জীবন্ত আলোর বলয়</string>
     <string name="atmosphere_try_hint">হোমে %1$d সেকেন্ডের জন্য চেষ্টা করে দেখতে OK চেপে ধরে রাখুন</string>
     <string name="atmosphere_quiet_small_device">চলমান এফেক্ট বন্ধ: এই ডিভাইস সেগুলোর জন্য যথেষ্ট শক্তিশালী নয়</string>
     <string name="atmosphere_quiet_animations_off">চলমান এফেক্ট বন্ধ, কারণ এই ডিভাইসে অ্যানিমেশন বন্ধ করা আছে</string>

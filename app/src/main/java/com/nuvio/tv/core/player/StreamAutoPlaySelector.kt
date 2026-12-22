@@ -59,7 +59,7 @@ object StreamAutoPlaySelector {
     fun isFromAddon(group: AddonStreams, name: String): Boolean =
         group.addonName == name || group.streams.any { it.addonName == name }
 
-    private fun isPlayable(stream: Stream): Boolean {
+    internal fun isPlayable(stream: Stream): Boolean {
         // External URL streams (e.g. error pages, web links) are not playable,
         // except nuvio:// links, which open a page inside Nuvio.
         if (stream.isExternal()) return stream.externalUrl?.startsWith("nuvio://", ignoreCase = true) == true

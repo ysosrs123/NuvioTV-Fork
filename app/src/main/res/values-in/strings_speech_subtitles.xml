@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Nuvio-test additions -->
+    <string name="speech_subs_row">Dari ucapan (Inggris)</string>
+    <string name="speech_subs_offer">Dibuat di perangkat ini · gratis · tidak ada yang dikirim</string>
+    <string name="speech_subs_too_slow">Terlalu lambat di perangkat ini</string>
+    <string name="speech_subs_downloading">Menyiapkan · %1$d%% dari %2$d MB</string>
+    <string name="speech_subs_download_failed">Unduhan berhenti · pilih untuk mencoba lagi</string>
+    <string name="speech_subs_listening">Mendengarkan di perangkat ini</string>
+    <string name="speech_subs_listening_ready">Mendengarkan di perangkat ini · %1$d mnt siap</string>
+    <string name="speech_subs_low_memory">Dijeda selagi memori perangkat sedikit</string>
+    <string name="speech_subs_dialog_title">Buat subtitle dari ucapan?</string>
+    <string name="speech_subs_dialog_body">Arc mendengarkan suara bahasa Inggris film di perangkat ini dan menulis subtitle saat diputar. Tidak ada yang dikirim ke mana pun dan tidak dikenai biaya. Perlu sekali unduh sebesar %1$d MB. Baris mulai muncul sekitar 10 detik setelah diaktifkan, dan beberapa kata bisa salah.</string>
+    <string name="speech_subs_download">Unduh</string>
+    <string name="speech_subs_too_slow_notice">Perangkat ini terlalu lambat untuk membuat subtitle dari ucapan saat film diputar</string>
+    <string name="speech_subs_settings_title">Subtitle dari ucapan</string>
+    <string name="speech_subs_settings_sub">Subtitle bahasa Inggris yang dibuat di perangkat ini dari suara film, dipilih di menu subtitle</string>
+    <string name="speech_subs_switch_sub">Nonaktif secara default. Jika aktif, menu subtitel menawarkan subtitel bahasa Inggris yang dibuat di perangkat ini dari suara film. Memakai sekitar 350 MB memori saat berjalan.</string>
+    <string name="speech_subs_model_title">Model suara</string>
+    <string name="speech_subs_settings_downloaded">Terunduh · %1$d MB</string>
+    <string name="speech_subs_settings_absent">Belum diunduh</string>
+    <string name="speech_subs_settings_downloading">Mengunduh · %1$d%%</string>
+    <string name="speech_subs_delete_title">Hapus model ucapan?</string>
+    <string name="speech_subs_delete_body">Ini membebaskan %1$d MB. Subtitle dari ucapan akan meminta unduh lagi lain kali.</string>
+    <string name="speech_subs_delete">Hapus</string>
+    <string name="speech_subs_keep">Simpan</string>
+    <string name="licenses_attributions_speech_subs_title">Subtitle dari ucapan</string>
+    <string name="licenses_attributions_speech_subs_body">Subtitle dari ucapan memakai NVIDIA Parakeet TDT 0.6B v2 (CC-BY-4.0, NVIDIA) dalam ekspor int8 sherpa-onnx (k2-fsa), yang diunduh hanya saat Anda memilihnya.</string>
+</resources>

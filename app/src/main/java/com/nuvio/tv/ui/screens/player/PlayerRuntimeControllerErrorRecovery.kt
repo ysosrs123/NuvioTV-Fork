@@ -418,6 +418,16 @@ internal fun PlayerRuntimeController.attemptAutoRetry(
         Log.w(PlayerRuntimeController.TAG, "429 since the start with no media bytes; no player retry for host=${currentStreamUrl.safeHost()}")
         return false
     }
+    if (ProxyCardRule.stopsRetrying(
+            beforeFirstFrame = !hasRenderedFirstFrame,
+            proxyFailed = com.nuvio.tv.core.network.ArcProxy.problemSince(PlaybackConnectionEvents.sessionStartMs) != null,
+            sourceAnswered = error.findInvalidResponseCodeException() != null,
+            goesDirect = !com.nuvio.tv.core.network.ArcProxy.routes(currentStreamUrl)
+        )
+    ) {
+        Log.w(PlayerRuntimeController.TAG, "stream proxy failed before the first frame; no player retry")
+        return false
+    }
 
     val paused = pausedByUser
     val attempt = errorRetryCount

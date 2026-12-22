@@ -10,10 +10,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
@@ -142,34 +140,51 @@ internal object AutoSyncSyncedSubtitle {
     }
 }
 
-/** "Auto synced" chip for the selected add-on subtitle in the subtitle list; empty otherwise. */
-@Composable
-internal fun AutoSyncedChip(subtitleUrl: String, selected: Boolean) {
-    val status by AutoSyncSyncedSubtitle.status.collectAsState()
-    val synced = status?.takeIf { it.url == subtitleUrl }?.state == AutoSyncState.SYNCED
-    if (!selected || !synced) return
+internal class AutoSyncStatusLook(val icon: ImageVector, val color: Color, val label: Int)
 
-    val contentColor = NuvioTheme.colors.OnSecondary.copy(alpha = 0.9f)
-    Row(
-        modifier = Modifier
-            .background(NuvioTheme.colors.OnSecondary.copy(alpha = 0.14f), RoundedCornerShape(999.dp))
-            .padding(horizontal = NuvioTheme.spacing.sm, vertical = 3.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalAlignment = Alignment.CenterVertically,
+@Composable
+internal fun autoSyncStatusLook(state: AutoSyncState): AutoSyncStatusLook {
+    val colors = NuvioTheme.colors
+    return when (state) {
+        AutoSyncState.SYNCED -> AutoSyncStatusLook(Icons.Default.Check, colors.Success, R.string.autosync_status_synced)
+        AutoSyncState.PARTIAL -> AutoSyncStatusLook(Icons.Default.PriorityHigh, colors.Warning, R.string.autosync_status_partial)
+        AutoSyncState.NOT_NEEDED -> AutoSyncStatusLook(
+            Icons.AutoMirrored.Filled.ArrowForward,
+            colors.TextSecondary,
+            R.string.autosync_status_not_needed,
+        )
+        AutoSyncState.IN_PROGRESS -> AutoSyncStatusLook(Icons.Default.Sync, colors.Warning, R.string.autosync_status_in_progress)
+        AutoSyncState.NO_FIT -> AutoSyncStatusLook(Icons.Default.PriorityHigh, NuvioPrimitives.violet300, R.string.autosync_status_no_fit)
+        AutoSyncState.NO_REFERENCE -> AutoSyncStatusLook(
+            Icons.Default.Remove,
+            colors.TextSecondary,
+            R.string.autosync_status_no_reference,
+        )
+        AutoSyncState.FAILED -> AutoSyncStatusLook(Icons.Default.Close, colors.Error, R.string.autosync_status_failed)
+        AutoSyncState.DISABLED -> AutoSyncStatusLook(Icons.Default.SyncDisabled, colors.TextSecondary, R.string.autosync_status_disabled)
+    }
+}
+
+/** The round status mark on its own, as the subtitle panel's sync row carries it. */
+@Composable
+internal fun AutoSyncStatusMark(state: AutoSyncState, modifier: Modifier = Modifier) {
+    val look = autoSyncStatusLook(state)
+    Box(
+        modifier = modifier
+            .size(16.dp)
+            .background(look.color.copy(alpha = 0.18f), CircleShape),
+        contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            imageVector = Icons.Default.Sync,
-            contentDescription = null,
-            tint = contentColor,
-            modifier = Modifier.size(12.dp),
-        )
-        Text(
-            text = stringResource(R.string.autosync_label_synced),
-            style = MaterialTheme.typography.labelSmall,
-            color = contentColor,
-            maxLines = 1,
-            softWrap = false,
-        )
+        if (state == AutoSyncState.IN_PROGRESS) {
+            SpinningStatusIcon(look.icon, look.color)
+        } else {
+            Icon(
+                imageVector = look.icon,
+                contentDescription = null,
+                tint = look.color,
+                modifier = Modifier.size(10.dp),
+            )
+        }
     }
 }
 
@@ -177,75 +192,32 @@ internal fun AutoSyncedChip(subtitleUrl: String, selected: Boolean) {
 internal fun AutoSyncStatusIndicator(subtitleUrl: String?, modifier: Modifier = Modifier) {
     val status by AutoSyncSyncedSubtitle.status.collectAsState()
     val state = status?.takeIf { subtitleUrl != null && it.url == subtitleUrl }?.state ?: return
+    AutoSyncStatusIndicator(state, modifier)
+}
 
-    val colors = NuvioTheme.colors
-    val (icon, color, label) = when (state) {
-        AutoSyncState.SYNCED -> Triple(Icons.Default.Check, colors.Success, R.string.autosync_status_synced)
-        AutoSyncState.PARTIAL -> Triple(
-            Icons.Default.PriorityHigh,
-            colors.Warning,
-            R.string.autosync_status_partial,
-        )
-        AutoSyncState.NOT_NEEDED -> Triple(
-            Icons.AutoMirrored.Filled.ArrowForward,
-            colors.TextSecondary,
-            R.string.autosync_status_not_needed,
-        )
-        AutoSyncState.IN_PROGRESS -> Triple(Icons.Default.Sync, colors.Warning, R.string.autosync_status_in_progress)
-        AutoSyncState.NO_FIT -> Triple(
-            Icons.Default.PriorityHigh,
-            NuvioPrimitives.violet300,
-            R.string.autosync_status_no_fit,
-        )
-        AutoSyncState.NO_REFERENCE -> Triple(
-            Icons.Default.Remove,
-            colors.TextSecondary,
-            R.string.autosync_status_no_reference,
-        )
-        AutoSyncState.FAILED -> Triple(Icons.Default.Close, colors.Error, R.string.autosync_status_failed)
-        AutoSyncState.DISABLED -> Triple(
-            Icons.Default.SyncDisabled,
-            colors.TextSecondary,
-            R.string.autosync_status_disabled,
-        )
-    }
-
+@Composable
+internal fun AutoSyncStatusIndicator(state: AutoSyncState, modifier: Modifier = Modifier) {
+    val look = autoSyncStatusLook(state)
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier = Modifier
-                .size(16.dp)
-                .background(color.copy(alpha = 0.18f), CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (state == AutoSyncState.IN_PROGRESS) {
-                SpinningStatusIcon(icon, color)
-            } else {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = color,
-                    modifier = Modifier.size(10.dp),
-                )
-            }
-        }
+        AutoSyncStatusMark(state)
         Column {
             Text(
                 text = stringResource(R.string.autosync_status_title),
                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, lineHeight = 12.sp),
-                color = colors.TextTertiary,
+                color = NuvioTheme.colors.TextTertiary,
             )
             Text(
-                text = stringResource(label),
+                text = stringResource(look.label),
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontSize = 11.sp,
                     lineHeight = 14.sp,
                     fontWeight = FontWeight.SemiBold,
                 ),
-                color = color,
+                color = look.color,
             )
         }
     }

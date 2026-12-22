@@ -188,7 +188,11 @@ internal object ObsidianGlass {
             if (px < 0f) nx = -nx
             if (py < 0f) ny = -ny
             if (kind != EdgeKind.CUT) {
-                val p = if (kind == EdgeKind.BEVEL) GlassLightLine.bevel(depth, nx, ny, dp) else GlassLightLine.lightLine(depth, nx, ny, dp)
+                val p = when (kind) {
+                    EdgeKind.BEVEL -> GlassLightLine.bevel(depth, nx, ny, dp)
+                    EdgeKind.LIQUID_BEVEL -> GlassLightLine.liquidBevel(depth, nx, ny, dp)
+                    else -> GlassLightLine.lightLine(depth, nx, ny, dp)
+                }
                 val a = (cover * p.alpha * 255f).toInt().coerceIn(0, 255)
                 if (a > 0) out[y * t + x] = (a shl 24) or ((p.r * 255f).toInt() shl 16) or ((p.g * 255f).toInt() shl 8) or (p.b * 255f).toInt()
                 continue

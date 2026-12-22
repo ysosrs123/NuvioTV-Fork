@@ -12,6 +12,7 @@ import com.nuvio.tv.core.health.HealthOutcome
 import com.nuvio.tv.core.player.StreamAutoPlayPolicy
 import com.nuvio.tv.core.network.NetworkResult
 import com.nuvio.tv.core.poster.withCustomPosterUrls
+import com.nuvio.tv.core.tmdb.TmdbEnrichment
 import com.nuvio.tv.core.tmdb.TmdbMetadataService
 import com.nuvio.tv.data.repository.MetaCaller
 import kotlinx.coroutines.async
@@ -32,8 +33,9 @@ import com.nuvio.tv.data.repository.rankedEntries
 import com.nuvio.tv.data.repository.ImdbEpisodeRatingsRepository
 import com.nuvio.tv.data.trailer.TrailerPlaybackFailures
 import com.nuvio.tv.data.trailer.YouTubeUnplayableReason
-import com.nuvio.tv.data.trailer.shouldRetryTrailerPreviewAfterFailure
-import com.nuvio.tv.data.trailer.youTubeVideoIdOf
+import com.nuvio.tv.data.trailer.lookupOwnTrailers
+import com.nuvio.tv.data.trailer.retryTrailerPreviewAfterFailure
+import com.nuvio.tv.data.trailer.trailerPreviewYtIds
 import com.nuvio.tv.data.repository.MDBListRepository
 import com.nuvio.tv.data.repository.TraktCommentsService
 import com.nuvio.tv.data.repository.TraktRelatedService
@@ -58,6 +60,7 @@ import com.nuvio.tv.domain.model.MDBListSettings
 import com.nuvio.tv.domain.model.Meta
 import com.nuvio.tv.domain.model.MetaTrailer
 import com.nuvio.tv.domain.model.NextToWatch
+import com.nuvio.tv.domain.model.resolveContentLanguage
 import com.nuvio.tv.domain.model.TmdbSettings
 import com.nuvio.tv.domain.model.TraktCommentReview
 import com.nuvio.tv.domain.model.Video
@@ -124,6 +127,10 @@ private const val EPISODE_FOCUS_PREFETCH_DEBOUNCE_MS = 600L
 
 private const val SERVER_STATES_TIMEOUT_MS = 3_000L
 private const val ADDON_RETRY_WINDOW_MS = 60_000L
+internal const val HERO_TEXT_WAIT_MS = 300L
+
+/** How long the ratings row keeps its place for ratings that have not arrived. */
+internal const val RATINGS_SLOT_WAIT_MS = 5_000L
 
 /**
  * Whether pressing Back on the full-screen trailer should hand playback back to the
@@ -336,6 +343,10 @@ class MetaDetailsViewModel @Inject constructor(
             // source line. Null = wait for full completion,
             // used when the toggle is off or the timeout is instant/unlimited.
             val capMs = playerSettingsDataStore.playerSettings.first().eagerReadyCapMs()
+            prefetchSelectionSupplier.prepareFor(
+                com.nuvio.tv.core.streamrules.TitleRef.of(type, contentId, videoId, season, episode,
+                    _uiState.value.meta?.genres, _uiState.value.meta?.resolveContentLanguage())
+            )
             // Covers BOTH shapes: a movie's own id, and a series' hero
             // target (resume/next episode). Both rank locally
             // through the same supplier the Continue Watching path uses.
@@ -356,7 +367,10 @@ class MetaDetailsViewModel @Inject constructor(
                         episode = episode,
                         uiKey = if (source != "episode_focus") key else null,
                         type = type,
-                        videoId = videoId
+                        videoId = videoId,
+                        originalLanguage = _uiState.value.meta?.resolveContentLanguage(),
+                        genres = _uiState.value.meta?.genres,
+                        episodes = _uiState.value.meta?.videos
                     )
                 }
             )
@@ -476,7 +490,7 @@ class MetaDetailsViewModel @Inject constructor(
     private var moreLikeThisJob: Job? = null
     private var collectionJob: Job? = null
 
-    val lastFocusedEpisodeIdBySeason = androidx.compose.runtime.mutableStateMapOf<Int, String>()
+    val lastFocusedEpisodeIdBySeason = mutableMapOf<Int, String>()
     private var episodeRatingsJob: Job? = null
     private var parentalGuideJob: Job? = null
     private var trailerLookupKey: Triple<String, String?, List<String>>? = null
@@ -501,7 +515,7 @@ class MetaDetailsViewModel @Inject constructor(
     private var trailerPlayInBackground = false
     private var trailerHasPlayed = false
     private var trailerCarriedFromHome = false
-    private var trailerPlaybackRetriedAtMs: Long? = null
+    private val trailerPlaybackRetriedAt = mutableMapOf<String, Long>()
     private var sharedTrailerRetriedYtId: String? = null
     private var trailerUrlIsExternal = false
     private var seasonSelectionMode = SeasonSelectionMode.FOLLOW_PROGRESS
@@ -1249,6 +1263,7 @@ class MetaDetailsViewModel @Inject constructor(
                     episodeRatingsError = null,
                     mdbListRatings = null,
                     isMdbListRatingsActive = isMdbListActive,
+                    mdbListRatingsLoading = isMdbListActive && !isServerItem,
                     tmdbRating = null,
                     moreLikeThis = emptyList(),
                     moreLikeThisSource = null,
@@ -1490,17 +1505,7 @@ class MetaDetailsViewModel @Inject constructor(
     private fun publishMetaToUi(addonMeta: Meta, cachedMdbListRatings: CachedMdbListRatings? = null) {
         com.nuvio.tv.core.performance.DetailEntryTrace.mark("metadata_publish")
         val meta = calendarComingUp.withEarlierReleases(addonMeta)
-        // Update the effective content ID so watch-progress observers pick up
-        // the canonical ID (e.g. IMDB "tt0396375") instead of the navigation ID
-        // (which may be "tmdb:13836").  Don't downgrade from an IMDB ID to a
-        // less canonical one (e.g. tmdb:): Trakt stores progress under IMDB.
-        if (meta.id.isNotBlank() && meta.id != itemId) {
-            val currentIsImdb = _effectiveContentId.value.startsWith("tt")
-            val newIsImdb = meta.id.startsWith("tt")
-            if (!currentIsImdb || newIsImdb) {
-                _effectiveContentId.value = meta.id
-            }
-        }
+        adoptEffectiveContentId(meta)
 
         val seasons = if (meta.apiType.equals("tv", ignoreCase = true)) {
             meta.videos
@@ -1550,10 +1555,36 @@ class MetaDetailsViewModel @Inject constructor(
                 commentsEpisodeTarget = null,
                 shouldShowCommentsSection = traktCommentsEnabled && traktAuthenticated && supportsComments(meta),
                 mdbListRatings = cachedMdbListRatings?.ratings ?: it.mdbListRatings,
-                mdbListRatingOrder = cachedMdbListRatings?.order ?: it.mdbListRatingOrder
+                mdbListRatingOrder = cachedMdbListRatings?.order ?: it.mdbListRatingOrder,
+                mdbListRatingsLoading = it.mdbListRatingsLoading && cachedMdbListRatings == null
             )
         }
 
+    }
+
+    // Update the effective content ID so watch-progress observers pick up
+    // the canonical ID (e.g. IMDB "tt0396375") instead of the navigation ID
+    // (which may be "tmdb:13836").  Don't downgrade from an IMDB ID to a
+    // less canonical one (e.g. tmdb:): Trakt stores progress under IMDB.
+    private fun adoptEffectiveContentId(meta: Meta) {
+        if (meta.id.isNotBlank() && meta.id != itemId) {
+            val currentIsImdb = _effectiveContentId.value.startsWith("tt")
+            val newIsImdb = meta.id.startsWith("tt")
+            if (!currentIsImdb || newIsImdb) {
+                _effectiveContentId.value = meta.id
+            }
+        }
+    }
+
+    /** An enrichment already in memory, so a title opened again shows its TMDB text with the first frame. */
+    private fun cachedEnrichmentFor(meta: Meta, settings: TmdbSettings): TmdbEnrichment? {
+        if (!settings.enabled) return null
+        val contentType = resolveTmdbContentType(meta)
+        val lookupType = contentType.toApiString()
+        val tmdbId = tmdbService.peekTmdbId(meta.id, lookupType, fallbackImdbId = meta.imdbId)
+            ?: tmdbService.peekTmdbId(itemId, itemType, fallbackImdbId = meta.imdbId)
+            ?: return null
+        return tmdbMetadataService.peekEnrichment(tmdbId, contentType, settings.language)
     }
 
     private fun applyMeta(meta: Meta, cachedMdbListRatings: CachedMdbListRatings? = null) {
@@ -1563,11 +1594,22 @@ class MetaDetailsViewModel @Inject constructor(
         calculateNextToWatch()
 
         // Start fetching trailer after meta is loaded
-        trailerPlaybackRetriedAtMs = null
+        trailerPlaybackRetriedAt.clear()
         refreshTrailerForMeta(meta)
 
         if (traktCommentsEnabled && traktAuthenticated && supportsComments(meta)) {
             loadComments(meta)
+        }
+    }
+
+    private var heroTextWaitJob: Job? = null
+
+    /** A first open shows its text once TMDB answers, or after a short wait with the add-on's text. */
+    private fun releaseHeroTextAfterWait() {
+        heroTextWaitJob?.cancel()
+        heroTextWaitJob = viewModelScope.launch {
+            delay(HERO_TEXT_WAIT_MS)
+            _uiState.update { if (it.heroTextHeld) it.copy(heroTextHeld = false) else it }
         }
     }
 
@@ -1585,13 +1627,27 @@ class MetaDetailsViewModel @Inject constructor(
         // Home rows usually fetched this title's ratings already. Showing them with the first frame avoids a
         // second layout and draw of the hero when they would land a moment later, which froze a playing trailer.
         val earlyMdbListRatings = if (isServerItem) null else cachedMdbListRatings(meta)
-        publishMetaToUi(meta, earlyMdbListRatings)
+        // The Play label and the season are settled before the first frame, so neither changes as it draws.
+        adoptEffectiveContentId(meta)
+        refreshNextToWatchFromSnapshot(meta, "meta")
+        val tmdbSettings = if (isServerItem) null else tmdbSettingsDataStore.settings.first()
+        val cachedEnrichment = tmdbSettings?.let { cachedEnrichmentFor(meta, it) }
+        val textWaitsForTmdb = tmdbSettings?.enabled == true && tmdbSettings.useBasicInfo && cachedEnrichment == null
+        _uiState.update {
+            it.copy(
+                heroTextHeld = textWaitsForTmdb,
+                creditSlotReserved = tmdbSettings?.enabled == true && tmdbSettings.useCredits,
+                tmdbRating = cachedEnrichment?.rating?.takeIf { tmdbSettings?.useBasicInfo == true }?.toFloat() ?: it.tmdbRating
+            )
+        }
+        val firstMeta = if (cachedEnrichment != null && tmdbSettings != null) {
+            mergeEnrichment(meta, cachedEnrichment, tmdbSettings, isSeriesLikeType(meta.apiType))
+        } else meta
+        publishMetaToUi(firstMeta, earlyMdbListRatings)
+        if (textWaitsForTmdb) releaseHeroTextAfterWait()
         // Queue now, but the job waits for hero readiness (or explicit Down navigation).
         if (!isServerItem) loadMoreLikeThisAsync(meta)
         awaitHeroPresentation()
-        // Stabilize the local season/episode target before revealing the existing row.
-        // Remote progress refinement still runs after enrichment.
-        refreshNextToWatchFromSnapshot(meta, "meta")
         loadServerEpisodeStates(meta)
         loadParentalGuide(meta)
         fetchTrailerUrl()
@@ -1625,6 +1681,8 @@ class MetaDetailsViewModel @Inject constructor(
         }
         val cachedMdbListRatings = if (isServerItem) null else cachedMdbListRatings(enriched) ?: earlyMdbListRatings
         applyMeta(enriched, cachedMdbListRatings)
+        heroTextWaitJob?.cancel()
+        _uiState.update { it.copy(heroTextHeld = false, creditSlotReserved = false) }
         // Remote-progress correctness: the local read above can
         // land before the remote provider (Simkl/Trakt) has finished its initial
         // sync, seeding an empty progress map and a wrong "Play S1E1" instead of
@@ -2046,6 +2104,10 @@ class MetaDetailsViewModel @Inject constructor(
     private suspend fun loadMDBListRatings(meta: Meta) {
         val settings = mdbListSettingsDataStore.settings.first()
         val isMdbListActive = mdbListRepository.isAvailable(settings)
+        val slotRelease = viewModelScope.launch {
+            delay(RATINGS_SLOT_WAIT_MS)
+            _uiState.update { it.copy(mdbListRatingsLoading = false) }
+        }
         val ratingsResult = runCatching {
             mdbListRepository.getRatingsForMeta(
                 meta = meta,
@@ -2053,10 +2115,12 @@ class MetaDetailsViewModel @Inject constructor(
                 fallbackItemType = itemType
             )
         }.getOrNull()
+        slotRelease.cancel()
 
         _uiState.update { state ->
             state.copy(
                 mdbListRatings = ratingsResult?.ratings,
+                mdbListRatingsLoading = false,
                 mdbListRatingOrder = settings.enabledRatingOrder(),
                 isMdbListRatingsActive = isMdbListActive
             )
@@ -2222,7 +2286,8 @@ class MetaDetailsViewModel @Inject constructor(
                                     genres = if (settings.useBasicInfo && hero.genres.isNotEmpty()) hero.genres else current.genres,
                                     runtime = if (settings.useDetails) hero.runtimeMinutes?.toString() ?: current.runtime else current.runtime
                                 ),
-                                tmdbRating = if (settings.useBasicInfo) hero.rating?.toFloat() ?: state.tmdbRating else state.tmdbRating
+                                tmdbRating = if (settings.useBasicInfo) hero.rating?.toFloat() ?: state.tmdbRating else state.tmdbRating,
+                                heroTextHeld = false
                             )
                         }
                         // The initial hero has already been presented. Do not block credits
@@ -2247,92 +2312,16 @@ class MetaDetailsViewModel @Inject constructor(
             launchEpisodeEnrichmentMerge(tmdbId, settings, meta.videos)
         }
 
-        var updated = meta
-
-        if (enrichment != null && settings.useArtwork) {
-            updated = updated.copy(
-                background = enrichment.backdrop ?: updated.background,
-                logo = enrichment.logo ?: updated.logo
-            )
-        }
-
-        if (enrichment != null && settings.useBasicInfo) {
-            updated = updated.copy(
-                name = enrichment.localizedTitle ?: updated.name,
-                description = enrichment.description ?: updated.description
-            )
-            if (enrichment.genres.isNotEmpty()) {
-                updated = updated.copy(genres = enrichment.genres)
-            }
-        }
-
         // Store TMDB rating separately so it can be shown with its own icon on the details screen.
         if (enrichment?.rating != null && settings.useBasicInfo) {
             _uiState.update { it.copy(tmdbRating = enrichment.rating.toFloat()) }
-        }
-
-        if (enrichment != null && settings.useDetails) {
-            updated = updated.copy(
-                runtime = enrichment.runtimeMinutes?.toString() ?: updated.runtime,
-                status = enrichment.status ?: updated.status,
-                ageRating = enrichment.ageRating ?: updated.ageRating,
-                country = enrichment.countries?.joinToString(", ") ?: updated.country,
-                language = enrichment.language ?: updated.language
-            )
-        }
-
-        if (enrichment != null && settings.useCredits) {
-            val peopleCredits = buildList {
-                addAll(enrichment.directorMembers)
-                addAll(enrichment.writerMembers)
-                addAll(enrichment.castMembers)
-            }
-                .filter { it.name.isNotBlank() }
-                .distinctBy { it.tmdbId ?: (it.name.lowercase() + "|" + (it.character ?: "")) }
-
-            if (peopleCredits.isNotEmpty()) {
-                updated = updated.copy(
-                    castMembers = peopleCredits,
-                    cast = enrichment.castMembers.takeIf { it.isNotEmpty() }?.map { it.name } ?: updated.cast
-                )
-            }
-            updated = updated.copy(
-                director = if (enrichment.director.isNotEmpty()) enrichment.director else updated.director,
-                writer = if (enrichment.writer.isNotEmpty()) enrichment.writer else updated.writer
-            )
-        }
-
-        if (enrichment != null && settings.useProductions && enrichment.productionCompanies.isNotEmpty()) {
-            updated = updated.copy(productionCompanies = enrichment.productionCompanies)
-        }
-
-        if (enrichment != null && settings.useNetworks && enrichment.networks.isNotEmpty()) {
-            updated = updated.copy(networks = enrichment.networks)
-        }
-
-        if (enrichment != null && settings.useTrailers && enrichment.trailers.isNotEmpty()) {
-            val mergedTrailers = mergeTrailers(
-                existing = updated.trailers,
-                incoming = enrichment.trailers
-            )
-            if (mergedTrailers.isNotEmpty()) {
-                updated = updated.copy(
-                    trailers = mergedTrailers,
-                    trailerYtIds = mergedTrailers.mapNotNull { it.ytId }.distinct(),
-                    trailerUrls = mergedTrailers.mapNotNull { it.url }.distinct()
-                )
-            }
         }
 
         if (enrichment?.collectionId != null) {
             loadCollectionAsync(enrichment.collectionId, enrichment.collectionName, settings)
         }
 
-        if (enrichment != null && settings.useSeasonPosters && isSeries) {
-            updated = withTmdbSeasonPosters(updated, enrichment.seasonPosters)
-        }
-
-        return updated
+        return if (enrichment == null) meta else mergeEnrichment(meta, enrichment, settings, isSeries)
     }
 
     /**
@@ -2563,7 +2552,7 @@ class MetaDetailsViewModel @Inject constructor(
             val badge = currentSeriesWatchedBadge() ?: return@launch
             // The saved badge ids change once the profile is resolved and its ids are loaded, from the
             // episodes as they are then; a newer call replaces this one.
-            seriesBadgeSync.sync(::currentSeriesWatchedBadge)
+            seriesBadgeSync.sync(badge, ::currentSeriesWatchedBadge)
             _uiState.update { state ->
                 if (state.isMovieWatched == badge.allWatched) state else state.copy(isMovieWatched = badge.allWatched)
             }
@@ -3973,24 +3962,21 @@ class MetaDetailsViewModel @Inject constructor(
             }
 
             val inAppSource = if (AppFeaturePolicy.inAppTrailerPlaybackEnabled) {
-                trailerService.getTrailerPlaybackSource(
+                val lookup = trailerService.lookupTrailer(
                     title = meta.name,
                     year = year,
                     tmdbId = tmdbId,
                     type = meta.apiType
-                ) ?: meta.trailerUrls.firstOrNull()?.let { url ->
+                )
+                lookup.source ?: meta.trailerUrls.firstOrNull()?.let { url ->
                     com.nuvio.tv.data.trailer.TrailerPlaybackSource(videoUrl = url)
-                } ?: meta.trailerYtIds
-                    .mapNotNull(::youTubeVideoIdOf)
-                    .distinct()
-                    .take(3)
-                    .firstNotNullOfOrNull { ytId ->
-                        trailerService.getTrailerPlaybackSourceFromYouTubeUrl(
-                            youtubeUrl = "https://www.youtube.com/watch?v=$ytId",
-                            title = meta.name,
-                            year = year
-                        )
-                    }
+                } ?: lookupOwnTrailers(
+                    trailerService = trailerService,
+                    ytIds = trailerPreviewYtIds(meta.trailerYtIds),
+                    standInImdbId = nativeImdbId.takeIf { lookup.definiteMiss },
+                    title = meta.name,
+                    year = year
+                ).source
             } else {
                 null
             }
@@ -4049,8 +4035,7 @@ class MetaDetailsViewModel @Inject constructor(
 
     private suspend fun retryFailedTrailer(failedUrl: String) {
         val now = System.currentTimeMillis()
-        if (shouldRetryTrailerPreviewAfterFailure(trailerPlaybackRetriedAtMs, now)) {
-            trailerPlaybackRetriedAtMs = now
+        if (retryTrailerPreviewAfterFailure(trailerPlaybackRetriedAt, itemId, failedUrl, now)) {
             fetchTrailerUrl()
             trailerFetchJob?.join()
             val retriedUrl = _uiState.value.trailerUrl
@@ -4342,27 +4327,6 @@ class MetaDetailsViewModel @Inject constructor(
         }
     }
 
-    private fun mergeTrailers(existing: List<MetaTrailer>, incoming: List<MetaTrailer>): List<MetaTrailer> {
-        if (existing.isEmpty()) return incoming.distinctBy { it.playbackKey ?: it.name ?: it.type ?: "" }
-        if (incoming.isEmpty()) return existing
-
-        val merged = LinkedHashMap<String, MetaTrailer>()
-
-        fun keyOf(trailer: MetaTrailer): String {
-            val yt = trailer.ytId?.trim().orEmpty()
-            if (yt.isNotBlank()) return "yt:$yt"
-            val url = trailer.url?.trim().orEmpty()
-            if (url.isNotBlank()) return "url:$url"
-            val fallback = listOf(trailer.name, trailer.type, trailer.lang)
-                .joinToString("|") { it?.trim()?.lowercase().orEmpty() }
-            return "meta:$fallback"
-        }
-
-        incoming.forEach { trailer -> merged.putIfAbsent(keyOf(trailer), trailer) }
-        existing.forEach { trailer -> merged.putIfAbsent(keyOf(trailer), trailer) }
-        return merged.values.toList()
-    }
-
     override fun onCleared() {
         super.onCleared()
         trailerPlayerPool.dropCarry(itemId)
@@ -4371,6 +4335,108 @@ class MetaDetailsViewModel @Inject constructor(
         trailerFetchJob?.cancel()
         nextToWatchJob?.cancel()
     }
+}
+
+/** Lays a TMDB enrichment over the add-on's meta, as the settings allow. Pure, so a cached enrichment can be shown at once. */
+internal fun mergeEnrichment(meta: Meta, enrichment: TmdbEnrichment, settings: TmdbSettings, isSeries: Boolean): Meta {
+    var updated = meta
+
+    if (settings.useArtwork) {
+        updated = updated.copy(
+            background = enrichment.backdrop ?: updated.background,
+            logo = enrichment.logo ?: updated.logo
+        )
+    }
+
+    if (settings.useBasicInfo) {
+        updated = updated.copy(
+            name = enrichment.localizedTitle ?: updated.name,
+            description = enrichment.description ?: updated.description
+        )
+        if (enrichment.genres.isNotEmpty()) {
+            updated = updated.copy(genres = enrichment.genres)
+        }
+    }
+
+    if (settings.useDetails) {
+        updated = updated.copy(
+            runtime = enrichment.runtimeMinutes?.toString() ?: updated.runtime,
+            status = enrichment.status ?: updated.status,
+            ageRating = enrichment.ageRating ?: updated.ageRating,
+            country = enrichment.countries?.joinToString(", ") ?: updated.country,
+            language = enrichment.language ?: updated.language
+        )
+    }
+
+    if (settings.useCredits) {
+        val peopleCredits = buildList {
+            addAll(enrichment.directorMembers)
+            addAll(enrichment.writerMembers)
+            addAll(enrichment.castMembers)
+        }
+            .filter { it.name.isNotBlank() }
+            .distinctBy { it.tmdbId ?: (it.name.lowercase() + "|" + (it.character ?: "")) }
+
+        if (peopleCredits.isNotEmpty()) {
+            updated = updated.copy(
+                castMembers = peopleCredits,
+                cast = enrichment.castMembers.takeIf { it.isNotEmpty() }?.map { it.name } ?: updated.cast
+            )
+        }
+        updated = updated.copy(
+            director = if (enrichment.director.isNotEmpty()) enrichment.director else updated.director,
+            writer = if (enrichment.writer.isNotEmpty()) enrichment.writer else updated.writer
+        )
+    }
+
+    if (settings.useProductions && enrichment.productionCompanies.isNotEmpty()) {
+        updated = updated.copy(productionCompanies = enrichment.productionCompanies)
+    }
+
+    if (settings.useNetworks && enrichment.networks.isNotEmpty()) {
+        updated = updated.copy(networks = enrichment.networks)
+    }
+
+    if (settings.useTrailers && enrichment.trailers.isNotEmpty()) {
+        val mergedTrailers = mergeTrailers(
+            existing = updated.trailers,
+            incoming = enrichment.trailers
+        )
+        if (mergedTrailers.isNotEmpty()) {
+            updated = updated.copy(
+                trailers = mergedTrailers,
+                trailerYtIds = mergedTrailers.mapNotNull { it.ytId }.distinct(),
+                trailerUrls = mergedTrailers.mapNotNull { it.url }.distinct()
+            )
+        }
+    }
+
+    if (settings.useSeasonPosters && isSeries) {
+        updated = withTmdbSeasonPosters(updated, enrichment.seasonPosters)
+    }
+
+    return updated
+}
+
+internal fun mergeTrailers(existing: List<MetaTrailer>, incoming: List<MetaTrailer>): List<MetaTrailer> {
+    if (existing.isEmpty()) return incoming.distinctBy { it.playbackKey ?: it.name ?: it.type ?: "" }
+    if (incoming.isEmpty()) return existing
+
+    val merged = LinkedHashMap<String, MetaTrailer>()
+
+    fun keyOf(trailer: MetaTrailer): String {
+        val yt = trailer.ytId?.trim().orEmpty()
+        if (yt.isNotBlank()) return "yt:$yt"
+        val url = trailer.url?.trim().orEmpty()
+        if (url.isNotBlank()) return "url:$url"
+        val fallback = listOf(trailer.name, trailer.type, trailer.lang)
+            .joinToString("|") { it?.trim()?.lowercase().orEmpty() }
+        return "meta:$fallback"
+    }
+
+    incoming.forEach { trailer -> merged.putIfAbsent(keyOf(trailer), trailer) }
+    existing.forEach { trailer -> merged.putIfAbsent(keyOf(trailer), trailer) }
+    return merged.values.toList()
 }
 
 /** TMDB's season posters go on the title itself and replace a poster the add-on put on an episode. */

@@ -15,7 +15,9 @@ internal enum class EdgeKind(val widthDp: Float) {
     /** Obsidian: a polished chamfer, a sharp highlight near the outer edge on the lit side, a faint cool rim opposite. */
     BEVEL(10f),
     /** The glass looks: a fine light line, bright on the lit and the far side, with a soft glow inside the lit side. */
-    LIGHT_LINE(8f)
+    LIGHT_LINE(8f),
+    /** Liquid Glass cards: a soft shaded bevel lit from the upper left, a thin inner light ring and a faint warm line along the top. */
+    LIQUID_BEVEL(10f)
 }
 
 internal object GlassLightLine {
@@ -59,6 +61,20 @@ internal object GlassLightLine {
             (.95f * faceLight + .85f * rim + hair) * dim,
             (faceLight + rim + hair) * dim
         )
+    }
+
+    fun liquidBevel(depth: Float, nx: Float, ny: Float, dp: Float): Pixel {
+        val f = nx * LX + ny * LY
+        val lf = max(f, 0f)
+        val lb = max(-f, 0f)
+        val t = (depth / (EdgeKind.LIQUID_BEVEL.widthDp * dp)).coerceIn(0f, 1f)
+        val fall = (1f - t) * (1f - t)
+        val white = fall * (.05f + .13f * lf) + bell(depth, 1.2f * dp, .5f * dp) * (.06f + .22f * lf + .08f * lb)
+        val warm = bell(depth, .6f * dp, .5f * dp) * max(-ny, 0f).pow(4) * .12f
+        val shade = fall * .10f * lb
+        val a = (white + warm + shade).coerceIn(0f, 1f)
+        if (a <= 0.002f) return NONE
+        return Pixel(a, ((white + warm) / a).coerceIn(0f, 1f), ((white + warm * .85f) / a).coerceIn(0f, 1f), ((white + warm * .62f) / a).coerceIn(0f, 1f))
     }
 
     fun lightLine(depth: Float, nx: Float, ny: Float, dp: Float): Pixel {

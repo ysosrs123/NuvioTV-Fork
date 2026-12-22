@@ -3,6 +3,9 @@
     <string name="ai_subs_badge">AI</string>
     <string name="ai_subs_translate_into">Översätt till %1$s</string>
     <string name="ai_subs_from_service">Från engelska · %1$s</string>
+    <string name="ai_subs_source">Källa: %1$s</string>
+    <string name="ai_subs_source_stream">Källa: strömmens undertext</string>
+    <string name="ai_subs_source_file">Källa: filens egen undertext</string>
     <string name="ai_subs_from_service_rougher">Från engelska · %1$s · grövre</string>
     <string name="ai_subs_from_english_instead">Från engelska i stället · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">Från engelska i stället · %1$s · grövre</string>
@@ -60,7 +63,7 @@
     <string name="ai_subs_keys_title">AI-nycklar</string>
     <string name="ai_subs_keys_sub">Din egen nyckel för AI-översättning av undertexter och Scout: OpenRouter, Gemini, OpenAI, Claude eller Groq. Läggs till med telefonen och lagras krypterad på den här tv:n.</string>
     <string name="ai_subs_quality_title">Översättningar av högre kvalitet</string>
-    <string name="ai_subs_quality_sub">OpenAI använder GPT-6.1 Terra och Claude stannar på Sonnet. Långsammare och dyrare. Gemini och Groq påverkas inte.</string>
+    <string name="ai_subs_quality_all_sub">Varje tjänst använder sin starkare modell: GPT-6.1 Terra hos OpenAI, Gemini 3.6 Flash hos Gemini, bara Sonnet hos Claude, båda hos OpenRouter. Långsammare och dyrare, inom din dagliga gräns. Groq har en modell.</string>
     <string name="ai_subs_limit_title">AI-dagsgräns</string>
     <string name="ai_subs_limit_sub">Det mesta AI får kosta på den här profilen per dag, för översättning och Scout tillsammans. Cirka %1$s använt i dag. AI pausas vid gränsen.</string>
     <string name="ai_subs_limit_search">Det mesta AI får kosta på den här profilen per dag, för översättning och Scout tillsammans. AI pausas vid gränsen.</string>

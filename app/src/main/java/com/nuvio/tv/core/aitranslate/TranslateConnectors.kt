@@ -23,19 +23,32 @@ import kotlinx.serialization.json.putJsonObject
 /** The translation model for each service, best value first. The rest are tried when one is refused or busy. */
 object TranslateModels {
     /**
-     * An OpenRouter key runs both tested models: the one the language does best with first, the other when
-     * it is busy or refused.
+     * The models a key tries in order. An OpenRouter key runs both tested families: the one the language does best
+     * with first, the other when it is busy or refused. The stronger choice puts each service's stronger model
+     * first and keeps the cheaper one behind it; Groq has only the one model.
      */
     fun chain(config: AskConfig, higherQuality: Boolean = false, language: TranslateLanguage? = null): List<String> = when (config.provider) {
         AskProvider.OPENROUTER -> {
-            val luna = listOf(OpenRouterModels.LUNA, OpenRouterModels.GEMINI_FLASH_LITE)
+            val openAi = if (higherQuality) listOf(OpenRouterModels.TERRA, OpenRouterModels.LUNA) else listOf(OpenRouterModels.LUNA)
+            val google = if (higherQuality) listOf(OpenRouterModels.GEMINI_FLASH, OpenRouterModels.GEMINI_FLASH_LITE) else listOf(OpenRouterModels.GEMINI_FLASH_LITE)
             val lunaFirst = language == null || TranslateLanguages.serviceFor(language, setOf(AskProvider.CHATGPT, AskProvider.GEMINI)) != AskProvider.GEMINI
-            if (lunaFirst) luna else luna.reversed()
+            if (lunaFirst) openAi + google else google + openAi
         }
-        AskProvider.GEMINI -> listOf("gemini-3.1-flash-lite", "gemini-3.5-flash-lite")
+        AskProvider.GEMINI -> if (higherQuality) listOf(GEMINI_FLASH, "gemini-3.1-flash-lite") else listOf("gemini-3.1-flash-lite", "gemini-3.5-flash-lite")
         AskProvider.CHATGPT -> if (higherQuality) listOf("gpt-6.1-terra", "gpt-6-luna") else listOf("gpt-6-luna")
         AskProvider.CLAUDE -> if (higherQuality) listOf("claude-sonnet-5-5") else listOf("claude-sonnet-5-5", "claude-haiku-5-5")
         AskProvider.GROQ -> listOf("openai/gpt-oss-120b")
+    }
+
+    /** Whether the stronger choice changes anything for this service. */
+    fun hasStrongerModel(provider: AskProvider): Boolean = provider != AskProvider.GROQ
+
+    private const val GEMINI_FLASH = "gemini-3.6-flash"
+
+    /** A full Flash model thinks at length by default; a subtitle line needs little. */
+    fun geminiThinksLow(model: String): Boolean {
+        val name = model.substringAfterLast('/')
+        return name.startsWith("gemini-") && name.contains("-flash") && !name.contains("lite")
     }
 
     /** Busy answers in a row before the next model is tried: an OpenRouter key tries again once, then switches. */
@@ -55,6 +68,7 @@ object TranslateModels {
             name.startsWith("claude-sonnet") -> 217
             name.startsWith("claude-haiku") -> 24
             name.startsWith("gemini-3.1-flash-lite") -> 24
+            name.startsWith("gemini-3.6-flash") -> 48
             name.startsWith("gemini") -> 40
             name.startsWith("gpt-oss") -> 16
             else -> 250
@@ -70,6 +84,7 @@ object TranslateModels {
             name.startsWith("claude-sonnet") -> 2.0 to 10.0
             name.startsWith("claude-haiku") -> 0.10 to 0.50
             name.startsWith("gemini-3.1-flash-lite") -> 0.25 to 1.50
+            name.startsWith("gemini-3.6-flash") -> 0.50 to 3.00
             name.startsWith("gemini") -> 0.30 to 2.50
             name.startsWith("gpt-oss-120b") -> 0.33 to 0.71
             else -> 2.0 to 10.0
@@ -165,6 +180,7 @@ internal object TranslateConnectors {
                     putJsonObject("generationConfig") {
                         put("responseMimeType", "application/json")
                         put("temperature", 0.2)
+                        if (TranslateModels.geminiThinksLow(model)) putJsonObject("thinkingConfig") { put("thinkingLevel", "low") }
                     }
                 }.toString()
             )

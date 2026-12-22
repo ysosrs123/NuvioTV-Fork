@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_copy_server_sign_ins_off">Prihlásenia k serverom: nekopírovať</string>
+    <string name="profile_copy_server_sign_ins_on">Prihlásenia k serverom: kopírovať</string>
+    <string name="profile_copy_server_sign_ins_note">Existujúce kľúče API a servery zostanú. Skopírujú sa aj prihlásenia k serverom, takže tento profil použije rovnaké účty.</string>
+</resources>

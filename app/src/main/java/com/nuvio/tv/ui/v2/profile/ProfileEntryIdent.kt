@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.v2.profile
 
+import android.graphics.PixelFormat
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -9,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import android.os.SystemClock
 import android.provider.Settings
+import android.view.Window
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -34,11 +37,15 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.nuvio.tv.R
+import com.nuvio.tv.core.util.IntroRun
 import com.nuvio.tv.core.util.StartupLatencyTrace
+import com.nuvio.tv.domain.model.IntroStyle
 import com.nuvio.tv.ui.brand.ArcIgnitionView
 import com.nuvio.tv.ui.brand.ArcIntroPlan
 import com.nuvio.tv.ui.brand.ArcIntroSound
@@ -46,6 +53,7 @@ import com.nuvio.tv.ui.brand.ArcIntroStage
 import com.nuvio.tv.ui.brand.ArcPalette
 import com.nuvio.tv.ui.brand.ArcStartHandoff
 import com.nuvio.tv.ui.brand.IntroPace
+import com.nuvio.tv.ui.brand.IntroSurfaceGuard
 import com.nuvio.tv.ui.components.BrandWordmark
 import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlinx.coroutines.awaitCancellation
@@ -54,6 +62,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.coroutines.coroutineContext
 import kotlin.coroutines.resume
@@ -116,7 +125,7 @@ object EntryIdentPolicy {
         playbackUiActive: Boolean
     ): Boolean = !playbackUiActive && (pending || (nuvioV2 && introEnabled && startsOnEntry))
 
-    /** The start window's mark stays under the entrance until it has drawn; the still fallback replaces it. */
+    /** The start window's colour stays under the entrance until it has drawn; the still fallback replaces it. */
     fun showsStartPicture(handoff: Boolean, failed: Boolean): Boolean = handoff && !failed
 
     /** What is left of the entrance's fade-in [sinceStartMs] after it started, with a frame to spare. */
@@ -198,6 +207,16 @@ class StartPicture(private val drawable: Drawable?, private val onEnd: () -> Uni
     }
 }
 
+/**
+ * Paints the start window. Android decides once, from the window's first format, whether to clear it before each frame,
+ * so it has to be see-through from the start: a film with true black bars leaves the bars unpainted, and in a window
+ * that is never cleared the last picture stays in them.
+ */
+fun Window.openStartWindow(colour: Int) {
+    setFormat(PixelFormat.TRANSLUCENT)
+    setBackgroundDrawable(ColorDrawable(colour))
+}
+
 /** Draws the start window's picture while it is showing, otherwise [color]. */
 fun Modifier.startPictureOr(picture: StartPicture?, color: Color): Modifier =
     if (picture != null && picture.showing) with(picture) { drawPicture() } else background(color)
@@ -227,6 +246,8 @@ class ProfileEntryState {
     /** An intro that was asked for but ended before its first frame (Home rebuilt under it) is started again. */
     fun shouldStartOnEntry(): Boolean = !hasRunThisSession && !pending
     fun requestReveal() { if (homeReady) revealRequested = true }
+    /** OK ends the intro at once, also while Home is still loading behind it. */
+    fun skip() { if (pending) revealRequested = true }
     fun beginReveal() { revealing = true }
     fun finish() { pending = false }
 }
@@ -244,10 +265,17 @@ fun ProfileEntryIdent(
     themedSound: suspend () -> android.net.Uri? = { null },
     /** The picked profile's Less flashing, read when the entrance starts. */
     lessFlashing: Boolean = false,
+    style: IntroStyle = IntroStyle.IGNITION,
+    /** Arc of light: the coloured glow behind the name. */
+    glow: Boolean = true,
     onReturnToProfiles: () -> Unit
 ) {
     val context = LocalContext.current
-    val smallDevice = remember { ArcIntroPlan.stillOnDevice(context) }
+    // Any entrance on its own surface is chosen here, so a box that cannot carry one gets the still mark.
+    val stillReason = remember {
+        if (ArcIntroPlan.stillOnDevice(context)) ArcIntroPlan.SmallDevice else IntroSurfaceGuard.decision(context).reason
+    }
+    val smallDevice = stillReason != null
     val handoff = remember { startPicture?.showing == true }
     var opacity by remember { mutableFloatStateOf(1f) }
     var sound by remember { mutableStateOf<ArcIntroSound?>(null) }
@@ -260,6 +288,26 @@ fun ProfileEntryIdent(
     var surface by remember { mutableStateOf<ArcIgnitionView?>(null) }
     var started by remember { mutableStateOf(false) }
     var leaving by remember { mutableStateOf(false) }
+    val surfacePlaying = remember { AtomicBoolean(false) }
+    fun surfaceEnded() {
+        if (surfacePlaying.compareAndSet(true, false)) IntroSurfaceGuard.markFinished(context)
+    }
+    // Only an entrance cut short by the app dying stays unfinished; leaving the app or the screen cleanly is not.
+    DisposableEffect(lifecycle) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (!surfacePlaying.get()) return@LifecycleEventObserver
+            when (event) {
+                Lifecycle.Event.ON_START -> IntroSurfaceGuard.markStarted(context)
+                Lifecycle.Event.ON_STOP -> IntroSurfaceGuard.markFinished(context)
+                else -> Unit
+            }
+        }
+        lifecycle.addObserver(observer)
+        onDispose {
+            lifecycle.removeObserver(observer)
+            surfaceEnded()
+        }
+    }
     LaunchedEffect(Unit) {
         val opening = openingOnceSettled(snapshotFlow { settledNow }) { themedNow() }
         val stillIntro = runCatching {
@@ -267,7 +315,9 @@ fun ProfileEntryIdent(
         }.getOrDefault(false)
         if (!soundEnabled || stillIntro || smallDevice) { startGate.open(null); return@LaunchedEffect }
         // Owned by this coroutine, so leaving at any moment, even the frame it is made in, always lets it go.
-        val created = ArcIntroSound(context, lifecycle, opening)
+        // Themed openings are cut to the Ignition entrance's strike, so Arc of light keeps its own sound.
+        val created = if (style == IntroStyle.ARC_OF_LIGHT) ArcIntroSound(context, lifecycle, null, R.raw.arc_of_light_sound)
+            else ArcIntroSound(context, lifecycle, opening)
         sound = created
         startGate.open(created::play, created::heardSeconds)
         try {
@@ -282,7 +332,12 @@ fun ProfileEntryIdent(
     var minimumComplete by remember { mutableStateOf(false) }
     var startedAt by remember { mutableStateOf(0L) }
     var failed by remember {
-        mutableStateOf(smallDevice.also { if (it) StartupLatencyTrace.cold("intro_fallback", "${ArcIntroPlan.SmallDevice} ident=+0 ms") })
+        mutableStateOf(smallDevice.also {
+            if (it) {
+                IntroRun.still(stillReason)
+                StartupLatencyTrace.cold("intro_fallback", "$stillReason ident=+0 ms")
+            }
+        })
     }
     var backdrop by remember { mutableStateOf(true) }
     // The theme can still settle (for example membership themes) before the first frame; never after, also while the
@@ -297,11 +352,13 @@ fun ProfileEntryIdent(
         startedPalette = view.palette
         started = true
         startedAt = SystemClock.uptimeMillis()
+        IntroRun.playing()
         StartupLatencyTrace.cold("intro_started", "ident=+${sinceShown()} ms")
     }
     fun fallBack(reason: String) {
         if (failed) return
         failed = true
+        IntroRun.stopped(reason, started)
         StartupLatencyTrace.cold("intro_fallback", "$reason${if (started) " after start" else ""} ident=+${sinceShown()} ms")
     }
     DisposableEffect(startPicture) { onDispose { startPicture?.end() } }
@@ -353,10 +410,12 @@ fun ProfileEntryIdent(
             withFrameNanos { }
             fadeOutOnFrameClock { opacity = it }
         }
+        IntroRun.ended()
         StartupLatencyTrace.cold("intro_finished", "${if (started && !failed) "animated" else "still"} ident=+${sinceShown()} ms")
+        surfaceEnded()
         state.finish()
     }
-    BackHandler { state.finish(); onReturnToProfiles() }
+    BackHandler { IntroRun.ended(); surfaceEnded(); state.finish(); onReturnToProfiles() }
     val description = stringResource(R.string.cd_nuvio_logo)
     Box(
         Modifier.fillMaxSize()
@@ -375,11 +434,18 @@ fun ProfileEntryIdent(
         } else {
             val stone = com.nuvio.tv.ui.brand.ObsidianMark.stoneFor(
                 com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current?.visualStyle, palette)
-            key(palette, stone) {
+            key(palette, stone, style, glow) {
                 AndroidView(
                     modifier = Modifier.fillMaxSize(),
                     factory = { context ->
                         surface?.let { StartupLatencyTrace.cold("intro_restart", "${it.palette.key}>${palette.key} ident=+${sinceShown()} ms") }
+                        if (surfacePlaying.compareAndSet(false, true)) {
+                            IntroSurfaceGuard.markStarted(context)
+                            if (surface == null) {
+                                IntroRun.surface()
+                                StartupLatencyTrace.cold("intro_surface")
+                            }
+                        }
                         lateinit var view: ArcIgnitionView
                         view = ArcIgnitionView(
                             context = context,
@@ -391,7 +457,9 @@ fun ProfileEntryIdent(
                             mayStart = { startGate.isOpen },
                             lessFlashing = { calmNow },
                             stone = stone,
-                            heard = startGate::heard
+                            heard = startGate::heard,
+                            style = style,
+                            glow = glow
                         )
                         view.also { it.contentDescription = description; surface = it }
                     },

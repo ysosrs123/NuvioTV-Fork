@@ -49,7 +49,25 @@ sealed interface PostPlayMode {
         val searching: Boolean = false,
         val sourceName: String? = null,
         val countdownSec: Int? = null,
-    ) : PostPlayMode
+        /** The countdown has run out while the source is still being found or prepared. */
+        val gettingReady: Boolean = false,
+    ) : PostPlayMode {
+        val statusLine: AutoPlayStatusLine get() = when {
+            searching && gettingReady -> AutoPlayStatusLine.GettingReady
+            searching && countdownSec != null -> AutoPlayStatusLine.PlayingInFinding(countdownSec)
+            searching -> AutoPlayStatusLine.Finding
+            !sourceName.isNullOrBlank() && countdownSec != null -> AutoPlayStatusLine.PlayingVia(sourceName, countdownSec)
+            else -> AutoPlayStatusLine.None
+        }
+    }
+
+    sealed interface AutoPlayStatusLine {
+        data object Finding : AutoPlayStatusLine
+        data class PlayingInFinding(val seconds: Int) : AutoPlayStatusLine
+        data object GettingReady : AutoPlayStatusLine
+        data class PlayingVia(val sourceName: String, val seconds: Int) : AutoPlayStatusLine
+        data object None : AutoPlayStatusLine
+    }
 
     data class StillWatching(
         override val nextEpisode: NextEpisodeInfo,
@@ -137,6 +155,7 @@ data class PlayerUiState(
     val showSubtitleOverlay: Boolean = false,
     val showSubtitleStylePanel: Boolean = false,
     val subtitleSyncPanel: SubtitleSyncPanelState? = null,
+    val subtitleSyncMarkerUrl: String? = null,
     val showSubtitleTimingDialog: Boolean = false,
     val showSubtitleDelayOverlay: Boolean = false,
     val subtitleDelayMs: Int = 0,
@@ -202,6 +221,7 @@ data class PlayerUiState(
     val deadSourceStreamUrls: Set<String> = emptySet(),
     val sourceSelectedAddonFilter: String? = null, // null means "All"
     val sourceFilteredStreams: List<Stream> = emptyList(),
+    val sourceListView: com.nuvio.tv.ui.screens.stream.StreamListView = com.nuvio.tv.ui.screens.stream.StreamListView(),
     val sourceAvailableAddons: List<String> = emptyList(),
     val sourceChips: List<SourceChipItem> = emptyList(),
     val showFileSizeBadges: Boolean = true,
@@ -297,7 +317,8 @@ data class PlayerUiState(
     val controlLayout: com.nuvio.tv.data.local.PlayerControlLayout? = null,
     val isLive: Boolean = false,
     val playerNotice: String? = null,
-    val aiSubtitles: AiSubtitleUi = AiSubtitleUi()
+    val aiSubtitles: AiSubtitleUi = AiSubtitleUi(),
+    val speechSubtitles: SpeechSubtitlesUi = SpeechSubtitlesUi()
 ) {
     /** Subtitle style to render with, after applying the HDR override for the current video. */
     val effectiveSubtitleStyle: SubtitleStyleSettings
@@ -421,6 +442,7 @@ sealed class PlayerEvent {
     data object OnDisableSubtitlesQuietly : PlayerEvent()
     data object OnOpenSubtitleSyncPanel : PlayerEvent()
     data object OnDismissSubtitleSyncPanel : PlayerEvent()
+    data object OnHideSubtitleSyncMarker : PlayerEvent()
     data class OnApplySubtitleSyncAction(val action: SubtitleSyncAction) : PlayerEvent()
     data class OnSelectAddonSubtitle(val subtitle: Subtitle, val openPanel: Boolean = true) : PlayerEvent()
     data class OnSetPlaybackSpeed(val speed: Float) : PlayerEvent()
@@ -521,6 +543,13 @@ sealed class PlayerEvent {
         data class SecondStyle(
             val change: (com.nuvio.tv.core.aitranslate.SecondSubtitleStyle) -> com.nuvio.tv.core.aitranslate.SecondSubtitleStyle
         ) : AiSubtitles()
+    }
+
+    sealed class SpeechSubtitles : PlayerEvent() {
+        data object Select : SpeechSubtitles()
+        data class Download(val agreed: Boolean) : SpeechSubtitles()
+        data object CancelDownload : SpeechSubtitles()
+        data object Stop : SpeechSubtitles()
     }
 }
 

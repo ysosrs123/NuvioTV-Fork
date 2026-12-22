@@ -48,6 +48,7 @@ import androidx.tv.material3.Text
 import com.nuvio.tv.R
 import com.nuvio.tv.ui.components.LoadingIndicator
 import com.nuvio.tv.ui.components.TrailerPlayer
+import com.nuvio.tv.core.player.TrailerVideoPlane
 import com.nuvio.tv.ui.v2.components.arcControlLine
 import kotlinx.coroutines.delay
 import android.view.KeyEvent
@@ -204,7 +205,8 @@ fun SharedTrailerOverlay(
                         seekOverlayState.durationMs = duration
                     },
                     onEnded = onDismiss,
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize(),
+                    videoPlane = remember { TrailerVideoPlane.current() }
                 )
             }
 

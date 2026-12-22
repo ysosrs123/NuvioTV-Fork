@@ -217,6 +217,7 @@ class ProfileSelectionViewModel @Inject constructor(
         avatarId: String? = null,
         copyFromProfileId: Int? = null,
         copyProviderCredentials: Boolean = false,
+        copyServerSignIns: Boolean = false,
         onComplete: (CreateProfileResult) -> Unit = {}
     ) {
         if (_isCreating.value) return
@@ -233,7 +234,7 @@ class ProfileSelectionViewModel @Inject constructor(
                     localAvatars.set(profile.id, local)
                     profileSyncService.pushToRemote()
                     val copyResult = copyFromProfileId?.let { sourceProfileId ->
-                        copySetup(sourceProfileId, profile.id, copyProviderCredentials)
+                        copySetup(sourceProfileId, profile.id, copyProviderCredentials, copyServerSignIns)
                     }
                     refreshProfilePinStates()
                     CreateProfileResult.Created(profile, copyResult)
@@ -255,7 +256,8 @@ class ProfileSelectionViewModel @Inject constructor(
     private suspend fun copySetup(
         sourceProfileId: Int,
         targetProfileId: Int,
-        copyProviderCredentials: Boolean
+        copyProviderCredentials: Boolean,
+        copyServerSignIns: Boolean
     ): Result<Unit> {
         val settings = profileSettingsSyncService.copyProfileSetup(
             sourceProfileId = sourceProfileId,
@@ -266,20 +268,21 @@ class ProfileSelectionViewModel @Inject constructor(
             ratingLimits.limitFor(targetProfileId) != null
         }
         if (settings.isFailure || !shouldCopyServers(copyProviderCredentials, limited)) return settings
-        return profileServersCopier.copy(sourceProfileId, targetProfileId)
+        return profileServersCopier.copy(sourceProfileId, targetProfileId, withSignIns = copyServerSignIns)
     }
 
     fun copyProfileSettings(
         sourceProfileId: Int,
         targetProfileId: Int,
         copyProviderCredentials: Boolean,
+        copyServerSignIns: Boolean = false,
         onComplete: (Result<Unit>) -> Unit
     ) {
         if (_isCopyingSettings.value) return
         viewModelScope.launch {
             _isCopyingSettings.value = true
             val result = try {
-                copySetup(sourceProfileId, targetProfileId, copyProviderCredentials)
+                copySetup(sourceProfileId, targetProfileId, copyProviderCredentials, copyServerSignIns)
             } finally {
                 _isCopyingSettings.value = false
             }

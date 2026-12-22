@@ -29,10 +29,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.drawOutline
-import com.nuvio.tv.domain.model.AccentMode
-import com.nuvio.tv.ui.v2.appearance.ArtworkAccentState
-import com.nuvio.tv.ui.v2.appearance.LocalArtworkAccent
-import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
+import com.nuvio.tv.ui.v2.appearance.menuArtworkAccent
 import com.nuvio.tv.ui.v2.components.ArcLook
 import com.nuvio.tv.ui.v2.components.arcLook
 import com.nuvio.tv.ui.v2.components.menuArtworkFill
@@ -43,6 +40,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
@@ -226,17 +224,12 @@ internal fun V2MainMenuShade(alpha: () -> Float, modifier: Modifier = Modifier) 
 
 private val PillShape = RoundedCornerShape(50)
 
-/** The artwork's colour when the accent follows it. Read it while drawing only; it fades on every focus move. */
-@Composable
-private fun menuArtworkAccent(): ArtworkAccentState? =
-    LocalArtworkAccent.current.takeIf { LocalV2Appearance.current?.accentMode == AccentMode.ADAPTIVE_ARTWORK }
-
 @Composable
 private fun MenuCurrentPageBar(selected: Boolean) {
     val theme = NuvioTheme.colors.Secondary
     val artwork = menuArtworkAccent()
     Box(Modifier.width(3.dp).height(16.dp).clip(RoundedCornerShape(50))
-        .drawBehind { if (selected) drawRect(artwork?.shownColor() ?: theme) })
+        .drawBehind { if (selected) drawRect(artwork?.menuAccent(theme) ?: theme) })
 }
 
 @Composable
@@ -341,8 +334,12 @@ private fun MenuRowSurface(
             .then(if (pill) Modifier.background(if (focused) com.nuvio.tv.ui.v2.appearance.pureBlackPill() else Color.Transparent, PillShape)
                 else Modifier.nuvioV2Focus(focused, shape, hardwareShadow = false, stationary = true)
                     .drawBehind {
-                        if (focused) drawOutline(shape.createOutline(size, layoutDirection, this),
-                            menuArtworkFill(fill, accent, artwork?.shownColor(), obsidian))
+                        if (focused) {
+                            val weight = artwork?.menuWeight() ?: 0f
+                            drawOutline(shape.createOutline(size, layoutDirection, this),
+                                if (artwork == null || weight <= 0f) fill
+                                else lerp(fill, menuArtworkFill(fill, accent, artwork.color.value, obsidian), weight))
+                        }
                     }
                     .settingsSilverEdge(focused, shape))
             .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onClick),

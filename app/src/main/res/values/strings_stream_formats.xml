@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Formats page -->
+    <string name="formats_row">Formats</string>
+    <string name="formats_row_sub">Video, sound, picture, release groups and words to prefer or avoid.</string>
+    <string name="formats_row_value_none">Your style decides</string>
+    <string name="formats_row_value_never">Never: %1$s</string>
+    <string name="formats_title">Formats</string>
+    <string name="formats_sub">Kinds of file to prefer or avoid. Arc already hides what this TV can\'t play.</string>
+    <string name="formats_custom_note">These choices apply once you pick a viewing style. While it is Custom, your Advanced rules decide.</string>
+
+    <string name="formats_section_video">Video</string>
+    <string name="formats_section_sound">Sound</string>
+    <string name="formats_section_picture">Picture</string>
+    <string name="formats_section_file">File and release</string>
+    <string name="formats_section_groups">Release groups</string>
+    <string name="formats_section_words">Words in the name</string>
+
+    <string name="formats_choice_dont_mind">Don\'t mind</string>
+    <string name="formats_choice_prefer">Prefer</string>
+    <string name="formats_choice_must">Must have</string>
+    <string name="formats_choice_never">Never</string>
+    <string name="formats_hidden_for_tv">Hidden for this TV</string>
+    <string name="formats_lower_for_tv">Lower for this TV</string>
+
+    <string name="formats_line_av1">AV1</string>
+    <string name="formats_line_av1_sub">Newer, smaller files</string>
+    <string name="formats_line_hevc">HEVC (H.265)</string>
+    <string name="formats_line_hevc_sub">Most 4K and HDR files</string>
+    <string name="formats_line_avc">H.264 (AVC)</string>
+    <string name="formats_line_avc_sub">The most common format</string>
+    <string name="formats_line_vc1">VC-1</string>
+    <string name="formats_line_vc1_sub">Some older Blu-ray remuxes</string>
+    <string name="formats_line_vp9">VP9</string>
+    <string name="formats_line_vp9_sub">Rare web rips</string>
+    <string name="formats_line_mpeg2">MPEG-2</string>
+    <string name="formats_line_mpeg2_sub">DVDs and older TV recordings</string>
+    <string name="formats_line_xvid">XviD and DivX</string>
+    <string name="formats_line_xvid_sub">Old standard-definition rips</string>
+
+    <string name="formats_line_truehd">Dolby TrueHD and Atmos</string>
+    <string name="formats_line_dtshd">DTS-HD MA and DTS:X</string>
+    <string name="formats_line_dts">DTS</string>
+    <string name="formats_line_ddp">Dolby Digital Plus</string>
+    <string name="formats_line_dd">Dolby Digital</string>
+    <string name="formats_line_aac">AAC and Opus</string>
+    <string name="formats_line_stereo">Stereo tracks (2.0)</string>
+    <string name="formats_line_stereo_sub">Good for TV speakers or headphones</string>
+
+    <string name="formats_line_hdr10plus">HDR10+</string>
+    <string name="formats_line_hi10p">10-bit H.264 (Hi10P)</string>
+    <string name="formats_line_hi10p_sub">Mostly anime encodes</string>
+    <string name="formats_line_interlaced">Interlaced (1080i, 576i)</string>
+    <string name="formats_line_interlaced_sub">Arc deinterlaces it, but it looks softer</string>
+    <string name="formats_line_3d">3D (SBS, OU)</string>
+    <string name="formats_line_3d_sub">Plays flat on a 2D TV</string>
+    <string name="formats_line_hfr">High frame rate (50, 60 fps)</string>
+    <string name="formats_line_hfr_sub">Sport, concerts and some films</string>
+    <string name="formats_line_ai_upscale">AI upscales</string>
+    <string name="formats_line_ai_upscale_sub">Fake 4K made from a smaller copy</string>
+    <string name="formats_line_imax">IMAX and Open Matte</string>
+    <string name="formats_line_imax_sub">Taller picture on some films</string>
+
+    <string name="formats_line_cam">Cam, telesync, screener</string>
+    <string name="formats_line_cam_sub">Recorded in a cinema</string>
+    <string name="formats_line_disc">Disc images (ISO, BDMV)</string>
+    <string name="formats_line_disc_sub">A whole disc can\'t be streamed</string>
+    <string name="formats_line_hardsubs">Hardcoded subtitles</string>
+    <string name="formats_line_hardsubs_sub">Burnt in, can\'t be turned off</string>
+    <string name="formats_line_sample">Samples and extras</string>
+    <string name="formats_line_sample_sub">Short clips inside packs</string>
+    <string name="formats_line_original">Original language audio</string>
+    <string name="formats_line_original_sub">Ahead of dubbed copies</string>
+    <string name="formats_line_extended">Extended and director\'s cuts</string>
+    <string name="formats_line_extended_sub">Prefer or avoid longer cuts</string>
+    <string name="formats_back_to_style">Hold OK to go back to your style\'s choice</string>
+    <string name="formats_safety">Leave out cam copies, samples and disc images</string>
+    <string name="formats_safety_sub">On for everyone to start with. Turn it off to set those lines yourself.</string>
+
+    <string name="formats_note_plays">Plays on this TV</string>
+    <string name="formats_note_slow">Played slowly in the Format check</string>
+    <string name="formats_note_fails">Failed the Format check on this TV</string>
+    <string name="formats_note_not_checked">Not checked yet</string>
+    <string name="formats_note_passes">Reaches your sound system</string>
+    <string name="formats_note_decoded">Arc decodes it, plays as PCM</string>
+    <string name="formats_note_as_hdr10">Plays as HDR10 on this TV</string>
+    <string name="formats_note_join">%1$s · %2$s</string>
+
+    <!-- Release groups -->
+    <string name="formats_trusted_groups">Trusted release groups</string>
+    <string name="formats_trusted_groups_sub">Picked for your style and language</string>
+    <string name="trusted_on">On</string>
+    <string name="trusted_off">Off</string>
+    <string name="trusted_title">Trusted release groups</string>
+    <string name="trusted_sub">Arc boosts groups known for good copies and pushes known bad ones down. Your own choices always win.</string>
+    <string name="trusted_lists_label">Lists in use</string>
+    <string name="trusted_line_remux">Remux</string>
+    <string name="trusted_line_uhd">UHD Blu-ray</string>
+    <string name="trusted_line_hd">HD Blu-ray</string>
+    <string name="trusted_line_web">WEB</string>
+    <string name="trusted_line_asian">Asian</string>
+    <string name="trusted_line_anime">Anime</string>
+    <string name="trusted_line_small">Good small files</string>
+    <string name="trusted_from_style">From %1$s</string>
+    <string name="trusted_asian_sub">For Korean, Japanese and Chinese titles</string>
+    <string name="trusted_anime_sub">For anime titles</string>
+    <string name="trusted_small_sub">Used by Data saver, Low-power device and 1080p HD</string>
+    <string name="trusted_not_used">Not used by your style · %1$s</string>
+    <string name="trusted_custom_note">Trusted groups work once you pick a viewing style. While it is Custom, your Advanced rules decide.</string>
+    <string name="trusted_low_label">Known for low quality</string>
+    <string name="trusted_not_used_plain">Not used by your style</string>
+    <string name="trusted_low">Groups known for poor or dishonest copies</string>
+    <string name="trusted_low_sub">Low quality groups, bad dual-language copies and retags</string>
+    <string name="trusted_low_push">Push down</string>
+    <string name="trusted_low_hide">Hide</string>
+    <string name="trusted_low_dont_mind">Don\'t mind</string>
+    <string name="trusted_see">See the groups</string>
+    <string name="trusted_see_sub">Every group and its tier, in plain words</string>
+    <string name="trusted_see_title">Trusted groups</string>
+    <string name="trusted_see_dialog_sub">Pick a group to prefer it or never see it. Your choice always wins over the lists.</string>
+    <string name="trusted_low_group">Known for low quality</string>
+    <string name="trusted_group_back">Back to the lists\' choice</string>
+    <string name="trusted_footer">Lists from TRaSH Guides, with Arc\'s own list of good small files. They update with Arc.</string>
+    <string name="formats_unknown_groups">Unknown groups</string>
+    <string name="formats_unknown_groups_sub">No group name in the file</string>
+    <string name="formats_add_group">Add a group</string>
+    <string name="formats_add_group_sub">Pick from groups in your recent stream lists</string>
+    <string name="formats_add_group_title">Add a group</string>
+    <string name="formats_add_group_dialog_sub">Groups seen in your recent stream lists. It starts as Prefer; press OK on its line to change that.</string>
+    <string name="formats_add_group_empty">Open a title\'s stream list first, then its groups show up here.</string>
+    <plurals name="formats_group_seen">
+        <item quantity="one">In %1$d stream lately</item>
+        <item quantity="other">In %1$d streams lately</item>
+    </plurals>
+    <string name="formats_group_own_sub">Your choice</string>
+    <string name="formats_remove">Remove</string>
+    <string name="formats_ok">OK</string>
+    <string name="formats_remove_title">Remove %1$s?</string>
+
+    <!-- Words -->
+    <string name="formats_add_word">Add a word</string>
+    <string name="formats_add_word_sub">Type a word once, no codes or symbols</string>
+    <string name="formats_add_word_title">Add a word</string>
+    <string name="formats_add_word_dialog_sub">Capitals, dots and dashes don\'t matter, and only whole words match.</string>
+    <string name="formats_add_word_placeholder">For example: Remastered</string>
+    <string name="formats_add_word_invalid">Type one to three plain words.</string>
+    <string name="formats_add_word_save">Add</string>
+    <string name="formats_word_matches">Matches %1$d of %2$d streams</string>
+    <string name="formats_word_no_list">Open a stream list to see how many match</string>
+    <string name="formats_word_repack">REPACK, PROPER</string>
+    <string name="formats_word_repack_sub">Fixed re-releases</string>
+    <string name="formats_word_dubbed">DUBBED</string>
+    <string name="formats_word_dubbed_sub">Copies with only dubbed audio</string>
+    <string name="formats_word_multi">MULTi</string>
+    <string name="formats_word_multi_sub">Several audio languages in one file</string>
+    <string name="formats_word_criterion">Criterion</string>
+    <string name="formats_word_criterion_sub">Criterion Collection releases</string>
+    <string name="formats_word_remastered">Remastered</string>
+    <string name="formats_word_remastered_sub">Newer restorations</string>
+    <string name="formats_word_open_matte">Open Matte</string>
+    <string name="formats_word_open_matte_sub">Releases that say Open Matte in the name</string>
+    <string name="formats_word_lq">LQ</string>
+    <string name="formats_word_lq_sub">Releases marked low quality</string>
+    <string name="formats_expert">Expert patterns (regex)</string>
+    <string name="formats_expert_sub">For experts, edited on your phone</string>
+    <string name="formats_expert_web_intro">One pattern per line. Patterns are regular expressions matched against each stream\'s name and description, ignoring capitals.</string>
+    <string name="formats_expert_web_prefer">Prefer streams that match</string>
+    <string name="formats_expert_web_never">Never show streams that match</string>
+    <string name="formats_expert_web_saved">Saved on your TV.</string>
+    <string name="formats_expert_web_failed">Couldn\'t reach your TV. Check it is still on this page.</string>
+    <string name="formats_expert_web_invalid">This pattern can\'t be used, it is too long or too slow: %1$s</string>
+    <string name="formats_expert_web_too_many">Up to %1$d patterns.</string>
+    <string name="formats_expert_qr">Scan the code with your phone to edit your patterns. Press Save on your phone; this TV keeps the patterns.</string>
+
+
+    <!-- Start -->
+    <string name="start_row">Start</string>
+    <string name="start_fast">Fast</string>
+    <string name="start_fast_sub">Plays the first good stream after about a second. Slow add-ons are left out.</string>
+    <string name="start_balanced">Balanced</string>
+    <string name="start_balanced_sub">Waits up to 3 seconds for a better stream.</string>
+    <string name="start_wait">Wait for the best</string>
+    <string name="start_wait_sub">Waits for every add-on to answer, so the best stream always wins.</string>
+    <string name="start_custom">Custom</string>
+    <string name="start_custom_sub">You set the timings by hand in Advanced rules.</string>
+    <string name="start_title">Start</string>
+    <string name="start_dialog_sub">How long Arc waits for streams before it plays one.</string>
+    <string name="start_exact_timings">Exact timings</string>
+    <string name="start_exact_timings_sub">Start sets these three together; now: %1$s.</string>
+
+    <!-- Add-on modes -->
+    <string name="addon_mode_dialog_sub">%1$s already sorts its streams. Choose how Arc treats them.</string>
+    <string name="addon_mode_addon">Let my add-on decide</string>
+    <string name="addon_mode_addon_sub">Keeps its order. Arc only hides what this TV can\'t play.</string>
+    <string name="addon_mode_blend">Blend</string>
+    <string name="addon_mode_blend_sub">Keeps its order inside Arc\'s groups: Best match, Also good and so on.</string>
+    <string name="addon_mode_arc">Arc decides</string>
+    <string name="addon_mode_arc_sub">Ranks its streams with your viewing style, like any other source.</string>
+
+    <!-- Source priority -->
+    <string name="source_priority_row">Source priority</string>
+    <string name="source_priority_row_sub">Which source plays first when more than one has a good match.</string>
+    <string name="source_priority_today">Your add-ons\' order</string>
+    <string name="source_priority_first">%1$s first</string>
+    <string name="source_priority_title">Source priority</string>
+    <string name="source_priority_sub">The first source with a stream that matches your style plays. If it has none, the next one is tried.</string>
+    <string name="source_priority_order">Order</string>
+    <string name="source_priority_each">Each add-on and service</string>
+    <string name="source_priority_by_kind">By kind</string>
+    <string name="source_priority_move_hint">Press OK to pick a source up, then move it with up and down.</string>
+    <string name="source_priority_moving_hint">Move it with up and down, then press OK to put it down.</string>
+    <string name="source_priority_wait">Wait for a better match from a lower source</string>
+    <string name="source_priority_wait_never">Never</string>
+    <string name="source_priority_wait_2">Up to 2 s</string>
+    <string name="source_priority_wait_5">Up to 5 s</string>
+    <string name="source_priority_reset">Back to today\'s order</string>
+    <string name="source_priority_kind_server">Media server</string>
+    <string name="source_priority_kind_addon">Add-on</string>
+    <string name="source_priority_kind_debrid">Built-in debrid · ready-to-play files only</string>
+    <string name="source_priority_kind_usenet">Built-in Usenet · may take a few seconds to start</string>
+    <string name="source_priority_kind_plugin">Plugin</string>
+    <string name="source_priority_group_servers">Media servers</string>
+    <string name="source_priority_group_debrid">Built-in debrid</string>
+    <string name="source_priority_group_usenet">Usenet</string>
+    <string name="source_priority_group_addons">Other add-ons</string>
+    <string name="source_priority_group_plugins">Plugins</string>
+    <string name="source_priority_position">Priority %1$d</string>
+
+    <!-- Stream card long-press menu -->
+    <string name="card_rules_title">Streams like this</string>
+    <string name="card_rules_prefer_group">Prefer %1$s</string>
+    <string name="card_rules_never_group">Never %1$s</string>
+    <string name="card_rules_prefer_group_sub">Streams from this release group go first.</string>
+    <string name="card_rules_never_group_sub">Streams from this release group are hidden.</string>
+    <string name="card_rules_more">More like this</string>
+    <string name="card_rules_more_sub">Pick what you like about it; those go first from now on.</string>
+    <string name="card_rules_less">Less like this</string>
+    <string name="card_rules_less_sub">Pick what you don\'t want; streams with it are hidden.</string>
+    <string name="card_rules_pick_more">More like this</string>
+    <string name="card_rules_pick_less">Less like this</string>
+    <string name="card_rules_pick_sub">Your choices also show under Settings, Stream choice, Formats.</string>
+    <string name="card_rules_group">Release group %1$s</string>
+    <string name="card_rules_saved">Saved. The list follows it from now on.</string>
+</resources>

@@ -24,6 +24,8 @@
     <string name="atmosphere_theme_cinema">Mozis este</string>
     <string name="atmosphere_theme_sakura">Sakura</string>
     <string name="atmosphere_theme_neon">Neon City</string>
+    <string name="atmosphere_theme_noir">Noir</string>
+    <string name="atmosphere_theme_bioluminescent">Biolumineszcencia</string>
 
     <string name="atmosphere_when_christmas">December 1. és 26. között</string>
     <string name="atmosphere_when_new_year">December 31. és január 1.</string>
@@ -71,9 +73,11 @@
     <string name="atmosphere_about_cinema">Vetítősugár porral és finom filmszemcsével</string>
     <string name="atmosphere_about_sakura">Cseresznyevirág-szirmok és lágy rózsaszín kép</string>
     <string name="atmosphere_about_neon">Városi fények, enyhe eső és lila kép</string>
+    <string name="atmosphere_about_noir">Fekete-fehér, eső az üvegen és fény a reluxán át</string>
+    <string name="atmosphere_about_bioluminescent">Mély víz éjjel, ahol minden mozdulat élő fénygyűrűt indít</string>
     <string name="atmosphere_try_hint">Tartsd lenyomva az OK gombot, hogy %1$d másodpercig kipróbáld a Kezdőlapon</string>
     <string name="atmosphere_quiet_small_device">A mozgó effektek ki vannak kapcsolva: ez az eszköz túl gyenge hozzájuk</string>
     <string name="atmosphere_quiet_animations_off">A mozgó effektek ki vannak kapcsolva, mert ezen az eszközön ki vannak kapcsolva az animációk</string>
     <string name="atmosphere_quiet_hot">A mozgó effektek pihennek, amíg ez az eszköz forró</string>
-    <string name="atmosphere_quiet_slow_frames">Szüneteltetve a Kezdőlapon lassú képkockák miatt ezen az eszközön, az Arc újraindítása után visszatér</string>
+    <string name="atmosphere_quiet_slow_frames">Szüneteltetve a Kezdőlapon lassú képkockák miatt, az Arc újraindítása után visszatér</string>
 </resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="licenses_attributions_seadex_title" translatable="false">SeaDex</string>
+    <string name="licenses_attributions_seadex_body">The best anime releases. Arc sends only the title\'s AniList number. To stop it, turn off Anime under Trusted release groups.</string>
+    <string name="stream_reason_seadex_group">from the group SeaDex rates best</string>
+    <string name="stream_reason_seadex_release">best anime release on SeaDex</string>
+</resources>

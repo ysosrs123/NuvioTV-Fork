@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_follow_artwork_title">Боја према слици</string>
+    <string name="v2_follow_artwork_subtitle">Странице наслова преузимају боју са слике, као и мени и горња трака. Свуда другде користи се ваша боја.</string>
+</resources>

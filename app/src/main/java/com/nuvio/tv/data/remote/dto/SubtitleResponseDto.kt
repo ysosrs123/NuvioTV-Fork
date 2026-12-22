@@ -15,6 +15,10 @@ data class SubtitleItemDto(
     @Json(name = "lang") val lang: String? = null,
     @Json(name = "language") val language: String? = null,
     @Json(name = "label") val label: String? = null,
-    @Json(name = "headers") val headers: Map<String, String>? = null
-)
+    @Json(name = "headers") val headers: Map<String, String>? = null,
+    @Json(name = "m") val match: String? = null
+) {
+    /** OpenSubtitles answers "h" when the subtitle was matched by the file hash, "i" when only by the title. */
+    val fileMatch: Boolean get() = match.equals("h", ignoreCase = true)
+}
 

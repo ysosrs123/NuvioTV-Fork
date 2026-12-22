@@ -29,6 +29,13 @@ internal object StartupWatchdogDecision {
     /** Bytes read since the last check that count as the stream still arriving, though nothing is buffered yet. */
     const val MIN_PROGRESS_BYTES = 1L shl 20
 
+    /**
+     * Counted this far ahead while the player stopped loading, real data takes far more than [HOLLOW_MAX_BYTES]
+     * (ten minutes at under 1 Mbps). Less than that means a load ended without media, often a refused read.
+     */
+    const val HOLLOW_AHEAD_MS = 600_000L
+    const val HOLLOW_MAX_BYTES = 64L shl 20
+
     fun next(
         elapsedMs: Long,
         intervalMs: Long,
@@ -51,6 +58,8 @@ internal object StartupWatchdogDecision {
         loadErrorSeen: Boolean = false,
         readWaitGiven: Boolean = false,
         bytesSinceLastCheck: Long = 0L,
+        /** The stream's first bytes came in since the last check: a slow link that has just started answering. */
+        firstDataSinceLastCheck: Boolean = false,
         decoderOpenedSinceLastCheck: Boolean = false,
         torrentProgressRose: Boolean = false,
         /** Torrent data that came in since the last check, whether or not a whole piece was finished. */
@@ -61,6 +70,8 @@ internal object StartupWatchdogDecision {
         torrentCutoffMs: Long = WELL_AHEAD_MS,
         /** The player is still asking for data (its loader runs). */
         playerLoading: Boolean = true,
+        /** Bytes read since the watchdog started, null when unknown. */
+        bytesSinceStart: Long? = null,
     ): Step {
         if (releaseTimedOutBefore && !playbackThreadAnswers && !ready) return Step.Fire(DECODER_STUCK)
         // No decoder on the box took the picture, so more data only feeds the sound.
@@ -70,12 +81,17 @@ internal object StartupWatchdogDecision {
         if (ready && playing && hasVideoTrack && videoSelected && !videoRestarted &&
             positionMs - lastPositionMs >= PLAYING_WITHOUT_PICTURE_MS
         ) return Step.RestartVideo
+        // The restart did not help and the buffer is counted without the bytes behind it: the source sent no film.
+        if (ready && videoRestarted && hasVideoTrack && !playerLoading && bufferedAheadMs >= HOLLOW_AHEAD_MS &&
+            bytesSinceStart != null && bytesSinceStart < HOLLOW_MAX_BYTES
+        ) return Step.Fire("no_data_buffered")
         // A torrent keeps loading pieces after the player has all it asked for, so its progress only counts while
         // the player is still short of data and still asking for it (a small box's buffer can stop under the cut-off).
         val torrentFeedsPlayer = playerLoading && bufferedAheadMs < torrentCutoffMs &&
             (torrentProgressRose || torrentBytesSinceLastCheck >= MIN_PROGRESS_BYTES)
         val dataFlowing = bufferedAheadMs > lastBufferedAheadMs || (playbackThreadAnswers &&
-            (bytesSinceLastCheck >= MIN_PROGRESS_BYTES || decoderOpenedSinceLastCheck || torrentFeedsPlayer))
+            (bytesSinceLastCheck >= MIN_PROGRESS_BYTES || firstDataSinceLastCheck || decoderOpenedSinceLastCheck ||
+                torrentFeedsPlayer))
         if (dataFlowing && anotherIntervalFits) return Step.Extend
         if (bufferedAheadMs == 0L && !ready && playbackThreadAnswers && !loadErrorSeen && !readWaitGiven &&
             openRequestAgeMs != null && openRequestAgeMs < READ_WAIT_MS && anotherIntervalFits

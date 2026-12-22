@@ -12,8 +12,8 @@ class OutsideFailureStreakTest {
         assertFalse(OutsideFailureStreak.blocksSend(PlayerErrorCause.ProviderNotice))
         assertTrue(OutsideFailureStreak.blocksSend(PlayerErrorCause.ServerRefused))
         assertTrue(OutsideFailureStreak.blocksSend(PlayerErrorCause.Limit))
-        assertFalse(OutsideFailureStreak.blocksSend(PlayerErrorCause.ServerUnreachable))
-        assertFalse(OutsideFailureStreak.blocksSend(PlayerErrorCause.ServerSilent))
+        assertTrue(OutsideFailureStreak.blocksSend(PlayerErrorCause.ServerUnreachable))
+        assertTrue(OutsideFailureStreak.blocksSend(PlayerErrorCause.ServerSilent))
         assertFalse(OutsideFailureStreak.blocksSend(PlayerErrorCause.BoxCannotDecode))
     }
 

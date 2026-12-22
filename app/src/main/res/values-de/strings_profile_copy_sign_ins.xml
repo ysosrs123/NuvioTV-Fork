@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_copy_server_sign_ins_off">Server-Anmeldungen: nicht kopieren</string>
+    <string name="profile_copy_server_sign_ins_on">Server-Anmeldungen: kopieren</string>
+    <string name="profile_copy_server_sign_ins_note">Vorhandene API-Schlüssel und Server bleiben erhalten. Die Server-Anmeldungen werden mitkopiert, dieses Profil nutzt also dieselben Serverkonten.</string>
+</resources>

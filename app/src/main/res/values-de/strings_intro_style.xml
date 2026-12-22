@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_intro_style_title">Intro-Stil</string>
+    <string name="v2_intro_style_subtitle">Wähle, welches Intro beim Öffnen von Arc abgespielt wird</string>
+    <string name="v2_intro_glow_title">Intro-Leuchten</string>
+    <string name="v2_intro_glow_subtitle">Ein sanftes Leuchten in deiner Designfarbe hinter dem Namen anzeigen</string>
+</resources>

@@ -47,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
@@ -109,6 +110,8 @@ import java.time.LocalDate
 import com.nuvio.tv.ui.v2.components.arcSurface
 import com.nuvio.tv.ui.v2.components.SurfaceKind
 import com.nuvio.tv.ui.v2.components.ObsidianGlass
+import com.nuvio.tv.ui.v2.components.arcChosenByEdge
+import com.nuvio.tv.ui.v2.components.arcChosenControl
 import com.nuvio.tv.ui.v2.components.arcControlDrawn
 import com.nuvio.tv.ui.v2.components.arcControlFocusContent
 import com.nuvio.tv.ui.v2.components.arcControlOwn
@@ -310,41 +313,48 @@ private fun CalendarHeader(
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
-            CalendarViewMode.entries.forEach { mode ->
+            CalendarViewMode.entries.forEachIndexed { index, mode ->
                 val selected = mode == viewMode
                 val pill = RoundedCornerShape(NuvioTheme.radii.full)
                 var focused by remember { mutableStateOf(false) }
                 // The chosen view keeps its accent fill; in Original the others take the look's body.
                 val drawn = !v2 && !selected && arcDrawsControl()
+                val chosenEdge = selected && arcChosenByEdge()
                 val cutRing = !v2 && ObsidianGlass.originalCutRing()
                 Button(
                     onClick = { onViewMode(mode) },
                     shape = ButtonDefaults.shape(if (v2) RoundedCornerShape(NuvioTheme.radii.md) else pill),
-                    scale = ButtonDefaults.scale(focusedScale = if (v2 || drawn) 1f else 1.1f),
+                    scale = ButtonDefaults.scale(focusedScale = if (v2 || drawn || chosenEdge) 1f else 1.1f),
                     modifier = Modifier
                         .nuvioControlSurface(RoundedCornerShape(NuvioTheme.radii.md))
+                        .then(if (!v2 && index == 0) Modifier.focusProperties { start = FocusRequester.Cancel } else Modifier)
                         .then(if (selected) Modifier.focusRequester(modeFocusRequester) else Modifier)
                         .onFocusChanged { focused = it.isFocused }
                         .then(if (drawn) Modifier.arcControlDrawn(focused, pill, NuvioTheme.colors.BackgroundCard) else Modifier)
+                        .then(if (chosenEdge) Modifier.arcChosenControl(focused, pill) else Modifier)
                         .then(if (selected) with(ObsidianGlass) { Modifier.originalButtonRing(pill) } else Modifier),
                     colors = ButtonDefaults.colors(
-                        containerColor = if (v2) {
-                            if (selected) NuvioTheme.colors.Secondary.copy(alpha = .12f) else Color.Transparent
-                        } else if (selected) NuvioTheme.colors.Secondary else arcControlOwn(NuvioTheme.colors.BackgroundCard),
-                        contentColor = if (!v2 && selected) NuvioTheme.colors.OnSecondary else NuvioTheme.colors.TextPrimary,
+                        containerColor = when {
+                            v2 -> if (selected) NuvioTheme.colors.Secondary.copy(alpha = .12f) else Color.Transparent
+                            chosenEdge -> Color.Transparent
+                            selected -> NuvioTheme.colors.Secondary
+                            else -> arcControlOwn(NuvioTheme.colors.BackgroundCard)
+                        },
+                        contentColor = if (!v2 && selected && !chosenEdge) NuvioTheme.colors.OnSecondary else NuvioTheme.colors.TextPrimary,
                         focusedContainerColor = when {
-                            v2 -> Color.Transparent
+                            v2 || chosenEdge -> Color.Transparent
                             selected -> NuvioTheme.colors.Secondary
                             else -> arcControlOwn(NuvioTheme.colors.FocusBackground)
                         },
                         focusedContentColor = when {
                             v2 -> Color.White
+                            chosenEdge -> arcControlFocusContent(NuvioTheme.colors.TextPrimary)
                             selected -> NuvioTheme.colors.OnSecondary
                             drawn -> arcControlFocusContent(NuvioTheme.colors.TextPrimary)
                             else -> NuvioTheme.colors.TextPrimary
                         }
                     ),
-                    border = if (v2) ButtonDefaults.border() else if (drawn || cutRing) ButtonDefaults.border(focusedBorder = Border.None) else ButtonDefaults.border(
+                    border = if (v2) ButtonDefaults.border() else if (drawn || chosenEdge || cutRing) ButtonDefaults.border(focusedBorder = Border.None) else ButtonDefaults.border(
                         focusedBorder = Border(NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs), shape = pill)
                     )
                 ) {

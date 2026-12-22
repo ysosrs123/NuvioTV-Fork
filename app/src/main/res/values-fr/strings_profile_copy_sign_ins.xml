@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_copy_server_sign_ins_off">Connexions aux serveurs : ne pas copier</string>
+    <string name="profile_copy_server_sign_ins_on">Connexions aux serveurs : copier</string>
+    <string name="profile_copy_server_sign_ins_note">Les clés API et les serveurs existants sont conservés. Les connexions aux serveurs sont aussi copiées, ce profil utilise donc les mêmes comptes.</string>
+</resources>

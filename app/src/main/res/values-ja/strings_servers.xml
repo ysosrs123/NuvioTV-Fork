@@ -89,8 +89,6 @@
     <string name="servers_error_forbidden">このユーザーにはアクセス権がありません。</string>
     <string name="servers_error_failed">サーバーに接続できませんでした。</string>
     <string name="servers_error_website">このアドレスはメディアサーバーではなくウェブサイトを開きます。サーバー自体のアドレスを入力してください。</string>
-    <string name="servers_error_silo_website">Nuvio ArcはこのSiloサーバーのJellyfinアドレスを見つけられませんでした。Siloで「Settings &gt; Connect Apps &gt; Jellyfin-compatible app」を開き、「Server」の下に表示されているアドレスを入力してください。</string>
-    <string name="servers_error_silo_jellyfin_off">このSiloサーバーではJellyfinアプリがオフになっています。サーバーの管理者にオンにしてもらってください。</string>
     <string name="servers_error_profile_needed">ユーザー名の末尾に # とSiloのプロフィール名を追加してください（例: name#Profile、name#1234#Profile）。</string>
     <string name="servers_error_profile_not_found">Siloは最後の # より後ろをプロフィール名として読み取りますが、その名前のプロフィールはありません。ユーザー名に # が含まれる場合は、末尾に # とプロフィール名を追加してください（例: name#1234#Profile）。</string>
     <string name="servers_error_profile_pin">このSiloプロフィールにはPINが設定されています。パスワードに # とPINを追加してください（例: password#1234）。</string>
@@ -99,7 +97,6 @@
     <string name="servers_error_pin_wrong">パスワードの # の後ろにあるプロフィールPINが正しくありません。</string>
     <string name="servers_error_temporary_password">Siloのパスワードは仮のものです。一度Siloのウェブサイトでサインインして、新しいパスワードを設定してください。</string>
     <string name="servers_error_password_sign_in_off">このサーバーではパスワードによるサインインがオフになっています。サーバーの管理者にパスワード付きのアカウントを依頼してください。</string>
-    <string name="servers_silo_hint">Siloを開くときのアドレスがここでも使えます。ユーザー名とプロフィールは、Siloの「Settings &gt; Connect Apps &gt; Jellyfin-compatible app」で確認できます。</string>
     <string name="servers_failure_auth">設定でこのサーバーにもう一度サインインしてください。</string>
     <string name="servers_failure_unreachable">サーバーを利用できません。</string>
     <string name="servers_failure_not_found">このアイテムはサーバー上にもうありません。</string>
@@ -132,15 +129,10 @@
     <string name="library_servers_empty_title">ライブラリが選択されていません</string>
     <string name="library_servers_empty_message">設定のコンテンツ &amp; ディスカバー、メディアサーバーで、表示するライブラリを選択してください。</string>
     <string name="library_server_load_failed">%1$sを読み込めませんでした</string>
-    <string name="servers_add_silo_description">コード、Siloのパスワード、またはSiloのJellyfinアドレスでサインインします。</string>
+    <string name="servers_add_silo_description">スマートフォンでコードを使うか、Siloのパスワードでサインインします。</string>
     <string name="silo_setup_title">Siloを追加</string>
     <string name="silo_setup_subtitle">Siloを開くときのアドレスがここでも使えます。</string>
-    <string name="silo_setup_how">接続方法</string>
     <string name="silo_method_native">Siloサインイン</string>
-    <string name="silo_method_native_recommended">Siloサインイン（推奨）</string>
-    <string name="silo_method_native_description">スマートフォンでコードを使うか、Siloのパスワードでサインインします。サーバーのすべてのサインイン方法（パスワード、OpenID Connect、LDAP、Tailscale）に対応。SiloのプロフィールとSiloホームの行も使えます。</string>
-    <string name="silo_method_jellyfin">Jellyfin互換</string>
-    <string name="silo_method_jellyfin_description">Jellyfinアプリ用のSiloのアドレスに、ユーザー名とパスワードで接続します（プロフィールは name#Profile）。これまでNuvio ArcがSiloに接続していた方法です。</string>
     <string name="silo_setup_next">次へ</string>
     <string name="silo_code_step_open">スマートフォンでコードをスキャンするか、%1$s を開きます</string>
     <string name="silo_code_step_sign_in">そこでいつもの方法でサインインします</string>

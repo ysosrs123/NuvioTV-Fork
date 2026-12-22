@@ -20,10 +20,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -147,6 +149,9 @@ internal fun PanelActionRow(
  * optional slot rendered before the tick: the sources panel puts the addon logo
  * there; audio and subtitles leave it null.
  */
+/** The row's own subtitle colour, for extra lines drawn above or below it. */
+internal val LocalPanelRowSubtitleColor = staticCompositionLocalOf { Color.Unspecified }
+
 @Composable
 internal fun PlayerPanelRow(
     title: String,
@@ -162,7 +167,8 @@ internal fun PlayerPanelRow(
     onFocused: (() -> Unit)? = null,
     above: (@Composable (focused: Boolean) -> Unit)? = null,
     below: (@Composable (focused: Boolean) -> Unit)? = null,
-    trailing: (@Composable (focused: Boolean) -> Unit)? = null
+    trailing: (@Composable (focused: Boolean) -> Unit)? = null,
+    showTick: Boolean = true
 ) {
     var isFocused by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
@@ -213,7 +219,7 @@ internal fun PlayerPanelRow(
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            above?.invoke(isFocused)
+            above?.let { CompositionLocalProvider(LocalPanelRowSubtitleColor provides subtitleColor) { it(isFocused) } }
             Row(modifier = Modifier.align(title.contentTextDirection().toAbsoluteAlignment()), verticalAlignment = Alignment.Bottom) {
                 Text(
                     text = title,
@@ -245,10 +251,10 @@ internal fun PlayerPanelRow(
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            below?.invoke(isFocused)
+            below?.let { CompositionLocalProvider(LocalPanelRowSubtitleColor provides subtitleColor) { it(isFocused) } }
         }
         trailing?.invoke(isFocused)
-        if (selected) {
+        if (selected && showTick) {
             Icon(
                 imageVector = Icons.Default.Check,
                 contentDescription = null,

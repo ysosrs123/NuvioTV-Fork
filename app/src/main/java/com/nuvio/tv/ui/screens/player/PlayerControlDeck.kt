@@ -55,6 +55,7 @@ internal fun PlayerControlDeck(
     upFocus: FocusRequester? = null,
     onBottom: () -> Unit = {},
     onClick: (PlayerControlAction) -> Unit,
+    onLongClick: (PlayerControlAction) -> (() -> Unit)? = { null },
     onFocused: (PlayerControlAction) -> Unit,
     onFocusLost: (PlayerControlAction) -> Unit = {},
     onSelectKey: ((PlayerControlAction, KeyEvent) -> Boolean)? = null,
@@ -106,9 +107,10 @@ internal fun PlayerControlDeck(
             // The focus outline is outside the faded content, so hidden state and selection both remain clear.
             Box(buttonModifier.border(if (moving == action) 2.dp else 1.dp,
                 if (moving == action) Color.Cyan else if (ghost && focused) Color.White else Color.Transparent, RoundedCornerShape(50))) {
-                PlayerStyledControlButton(action, layout.style, playing, label, { onClick(action) }, Modifier.alpha(if (ghost) .4f else 1f))
+                PlayerStyledControlButton(action, layout.style, playing, label, { onClick(action) },
+                    onLongClick(action).takeUnless { preview }, Modifier.alpha(if (ghost) .4f else 1f))
                 if (action == PlayerControlAction.MORE && moreExpanded && entry.visible && action in available) {
-                    PlayerControlMorePopup(layout, available, targets, playing, preview, popupSelected, onClick, onFocused, onMoreDismiss)
+                    PlayerControlMorePopup(layout, available, targets, playing, preview, popupSelected, onClick, onFocused, onMoreDismiss, onLongClick)
                 }
             }
         }
@@ -158,19 +160,19 @@ internal fun PlayerControlChrome(v2: Boolean, modifier: Modifier = Modifier, rig
 }
 
 @Composable
-private fun PlayerStyledControlButton(action: PlayerControlAction, style: PlayerControlButtonStyle, playing: Boolean, label: String, onClick: () -> Unit, modifier: Modifier) {
+private fun PlayerStyledControlButton(action: PlayerControlAction, style: PlayerControlButtonStyle, playing: Boolean, label: String, onClick: () -> Unit, onLongClick: (() -> Unit)?, modifier: Modifier) {
     val v2 = LocalV2Appearance.current != null
     val transport = action in setOf(PlayerControlAction.PLAY_PAUSE, PlayerControlAction.RESTART, PlayerControlAction.NEXT_EPISODE) || (!v2 && (action == PlayerControlAction.EPISODES || action == PlayerControlAction.CHAPTERS))
     val icon = playerControlIcon(action, playing)
     if (style == PlayerControlButtonStyle.LABELLED) {
         PillControlButton(icon, playerControlPainter(action, playing), label, onClick,
-            modifier = modifier.widthIn(max = 160.dp), labelMaxLines = 1)
+            modifier = modifier.widthIn(max = 160.dp), labelMaxLines = 1, onLongClick = onLongClick)
     } else if (v2 && transport) {
         V2StyledTransportButton(icon, label, null, null,
             false,
             onClick, {}, null, modifier)
     } else if (v2) {
-        V2StyledUtilityButton(icon, label, true, onClick, {}, modifier)
+        V2StyledUtilityButton(icon, label, true, onClick, {}, modifier, onLongClick = onLongClick)
     } else {
         val legacyIcon = when (action) {
             PlayerControlAction.STATS -> Icons.Default.Info
@@ -179,7 +181,7 @@ private fun PlayerStyledControlButton(action: PlayerControlAction, style: Player
             else -> playerControlIcon(action, playing)
         }
         ControlButton(legacyIcon, if (action == PlayerControlAction.ASPECT) playerControlPainter(action, playing) else null,
-            label, onClick, modifier = modifier)
+            label, onClick, onLongClick = onLongClick, modifier = modifier)
     }
 }
 

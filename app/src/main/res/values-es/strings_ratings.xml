@@ -16,4 +16,5 @@
     <string name="tracking_ratings_off_description">Oculta el botón de puntuar.</string>
     <string name="tracking_ratings_simkl_description">Puntúa películas y series. Puntuar un título que no está en tus listas de Simkl lo añade a ellas.</string>
     <string name="tracking_ratings_mdblist_description">Puntúa películas, series y episodios.</string>
+    <string name="tracking_ratings_trakt_description">Califica películas, series y episodios.</string>
 </resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_intro_style_title">Style d’introduction</string>
+    <string name="v2_intro_style_subtitle">Choisissez l’introduction lue à l’ouverture d’Arc</string>
+    <string name="v2_intro_glow_title">Halo d’introduction</string>
+    <string name="v2_intro_glow_subtitle">Afficher un halo doux de la couleur de votre thème derrière le nom</string>
+</resources>

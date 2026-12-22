@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_intro_style_title">ইন্ট্রো স্টাইল</string>
+    <string name="v2_intro_style_subtitle">Arc খোলার সময় কোন ইন্ট্রো চলবে তা বেছে নিন</string>
+    <string name="v2_intro_glow_title">ইন্ট্রো আভা</string>
+    <string name="v2_intro_glow_subtitle">নামের পেছনে আপনার থিমের রঙে একটি নরম আভা দেখান</string>
+</resources>

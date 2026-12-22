@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Nuvio-test additions -->
+    <string name="speech_subs_row">Από ομιλία (αγγλικά)</string>
+    <string name="speech_subs_offer">Δημιουργούνται σε αυτή τη συσκευή · δωρεάν · δεν στέλνεται τίποτα</string>
+    <string name="speech_subs_too_slow">Πολύ αργό σε αυτή τη συσκευή</string>
+    <string name="speech_subs_downloading">Προετοιμασία · %1$d%% από %2$d MB</string>
+    <string name="speech_subs_download_failed">Η λήψη σταμάτησε · επιλέξτε για νέα προσπάθεια</string>
+    <string name="speech_subs_listening">Ακρόαση σε αυτή τη συσκευή</string>
+    <string name="speech_subs_listening_ready">Ακρόαση σε αυτή τη συσκευή · έτοιμα %1$d λεπτά</string>
+    <string name="speech_subs_low_memory">Σε παύση όσο η συσκευή έχει λίγη μνήμη</string>
+    <string name="speech_subs_dialog_title">Δημιουργία υποτίτλων από ομιλία;</string>
+    <string name="speech_subs_dialog_body">Το Arc ακούει τον αγγλικό ήχο της ταινίας σε αυτή τη συσκευή και γράφει υπότιτλους κατά την αναπαραγωγή. Δεν στέλνεται τίποτα πουθενά και δεν κοστίζει τίποτα. Χρειάζεται μία φορά λήψη %1$d MB. Οι γραμμές ξεκινούν περίπου 10 δευτερόλεπτα μετά την ενεργοποίηση και ορισμένες λέξεις μπορεί να είναι λάθος.</string>
+    <string name="speech_subs_download">Λήψη</string>
+    <string name="speech_subs_too_slow_notice">Αυτή η συσκευή είναι πολύ αργή για υπότιτλους από ομιλία κατά τη διάρκεια μιας ταινίας</string>
+    <string name="speech_subs_settings_title">Υπότιτλοι από ομιλία</string>
+    <string name="speech_subs_settings_sub">Αγγλικοί υπότιτλοι που δημιουργούνται σε αυτή τη συσκευή από τον ήχο της ταινίας, επιλέγονται από το μενού υποτίτλων</string>
+    <string name="speech_subs_switch_sub">Απενεργοποιημένο από προεπιλογή. Όταν είναι ενεργό, το μενού υποτίτλων προσφέρει αγγλικούς υποτίτλους που φτιάχνει αυτή η συσκευή από τον ήχο της ταινίας. Χρησιμοποιεί περίπου 350 MB μνήμης όσο λειτουργεί.</string>
+    <string name="speech_subs_model_title">Μοντέλο ομιλίας</string>
+    <string name="speech_subs_settings_downloaded">Έγινε λήψη · %1$d MB</string>
+    <string name="speech_subs_settings_absent">Δεν έγινε λήψη</string>
+    <string name="speech_subs_settings_downloading">Λήψη · %1$d%%</string>
+    <string name="speech_subs_delete_title">Διαγραφή του μοντέλου ομιλίας;</string>
+    <string name="speech_subs_delete_body">Αυτό ελευθερώνει %1$d MB. Οι υπότιτλοι από ομιλία θα ζητήσουν ξανά λήψη την επόμενη φορά.</string>
+    <string name="speech_subs_delete">Διαγραφή</string>
+    <string name="speech_subs_keep">Διατήρηση</string>
+    <string name="licenses_attributions_speech_subs_title">Υπότιτλοι από ομιλία</string>
+    <string name="licenses_attributions_speech_subs_body">Οι υπότιτλοι από ομιλία χρησιμοποιούν το NVIDIA Parakeet TDT 0.6B v2 (CC-BY-4.0, NVIDIA) στην εξαγωγή int8 του sherpa-onnx (k2-fsa), που γίνεται λήψη μόνο όταν το επιλέξετε.</string>
+</resources>

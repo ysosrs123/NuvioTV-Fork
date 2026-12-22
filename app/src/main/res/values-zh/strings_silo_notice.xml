@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servers_silo_route_removed_notice">Silo 现在使用自己的登录方式。请打开设置 &gt; 媒体服务器重新登录。</string>
+</resources>

@@ -211,12 +211,13 @@ class SubtitleRepositoryImpl @Inject constructor(
                             addonName = addon.displayName,
                             addonLogo = addon.logo,
                             headers = dto.headers,
-                            label = dto.label?.trim()?.takeIf { it.isNotBlank() }
+                            label = dto.label?.trim()?.takeIf { it.isNotBlank() },
+                            fileMatch = dto.fileMatch
                         )
                     } ?: emptyList()
                     
                     Log.d(TAG, "Got ${subtitles.size} subtitles from ${addon.name}")
-                    trace(AddonSubtitleTrace.answered(addon.displayName, result.data.subtitles?.size ?: 0, subtitles.size, elapsedSince(healthT0), requestPath))
+                    trace(AddonSubtitleTrace.answered(addon.displayName, result.data.subtitles?.size ?: 0, subtitles.size, elapsedSince(healthT0), requestPath, subtitles.count { it.fileMatch }))
                     subtitles
                 }
                 is NetworkResult.Error -> {

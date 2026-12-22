@@ -301,4 +301,46 @@ class TraktHistoryServiceTest {
         assertFalse(shownDuringWrite)
         assertTrue(repository.projection.value.isMovieWatched("tt0111161", null))
     }
+
+    @Test
+    fun `an unwatched episode tick uses the Trakt numbering`() = runBlocking {
+        val mapping = mockk<TraktEpisodeMappingService> {
+            coEvery { resolveTraktEpisode(any(), any(), any(), 2, 1, any()) } returns
+                TraktEpisodeResolution.Mapped(EpisodeMappingEntry(1, 21))
+        }
+        val bleach = traktShow(
+            "tt0434665", 30984, 30857, "Bleach",
+            episodes = listOf(
+                watchedEpisode(1, 21, "2026-12-01T00:00:00Z"),
+                watchedEpisode(2, 1, "2026-12-02T00:00:00Z")
+            )
+        )
+        val (history, repository) = service(emptySnapshot.copy(watchedShows = listOf(bleach)), mapping)
+        repository.ensureLoaded()
+        var duringWrite: Set<Pair<Int, Int>>? = null
+        coEvery { api.removeHistory(any(), any()) } coAnswers {
+            duringWrite = repository.projection.value.watchedShowEpisodes["tt0434665"]
+            Response.error(503, "".toResponseBody())
+        }
+
+        history.removeFromHistory("tt0434665", "kitsu:12:1", 2, 1)
+
+        assertEquals(setOf(2 to 1), duringWrite)
+        assertEquals(setOf(1 to 21, 2 to 1), repository.projection.value.watchedShowEpisodes["tt0434665"])
+    }
+
+    @Test
+    fun `an episode with no known Trakt number shows no unwatched tick`() = runBlocking {
+        val mapping = mockk<TraktEpisodeMappingService> {
+            coEvery { resolveTraktEpisode(any(), any(), any(), any(), any(), any()) } returns TraktEpisodeResolution.Unavailable
+        }
+        val bleach = traktShow("tt0434665", 30984, 30857, "Bleach", episodes = listOf(watchedEpisode(2, 1, "2026-12-02T00:00:00Z")))
+        val (history, repository) = service(emptySnapshot.copy(watchedShows = listOf(bleach)), mapping)
+        repository.ensureLoaded()
+
+        history.removeFromHistory("tt0434665", "kitsu:12:1", 2, 1)
+
+        coVerify(exactly = 0) { api.removeHistory(any(), any()) }
+        assertEquals(setOf(2 to 1), repository.projection.value.watchedShowEpisodes["tt0434665"])
+    }
 }

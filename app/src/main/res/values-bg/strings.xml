@@ -3454,7 +3454,7 @@
     <string name="licenses_attributions_subtitle_fonts_title">Шрифтове за субтитри</string>
     <string name="licenses_attributions_subtitle_fonts_body">Roboto, Montserrat, Asap Condensed и Noto Sans (с Noto Sans Arabic, Hebrew, Devanagari, Bengali и Tamil) от The Roboto Project Authors, The Montserrat Project Authors, The Asap Project Authors и The Noto Project Authors. Лицензирани под SIL Open Font License, Version 1.1.</string>
     <string name="licenses_attributions_media_servers_title">Jellyfin, Emby, Silo и Plex</string>
-    <string name="licenses_attributions_media_servers_body">Nuvio Arc се свързва с твоя собствен Jellyfin, Emby, Silo или Plex сървър. Имената и логата им принадлежат на техните собственици. Nuvio Arc не е свързан с Jellyfin, Emby или Silo и не е одобрен от тях.</string>
+    <string name="licenses_attributions_media_servers_body">Nuvio Arc се свързва с твоя собствен Jellyfin, Emby, Silo или Plex сървър. Имената и логата им принадлежат на техните собственици. Nuvio Arc не е свързан с Plex, Jellyfin, Emby или Silo и не е одобрен от тях.</string>
     <string name="licenses_attributions_trash_title">TRaSH Guides</string>
     <string name="licenses_attributions_trash_body">Списъци с релийз групи. MIT лиценз.</string>
     <string name="licenses_attributions_libdovi_title">libdovi</string>
@@ -3557,7 +3557,6 @@
     <string name="autoplay_quality_rules_title">Правила за качество</string>
     <string name="autoplay_quality_rules_subtitle">Филтри, сортиране и нива на release групи в Свързани услуги.</string>
     <string name="stream_sort_sources">Сортиране на източниците</string>
-    <string name="stream_sort_sources_sub">Ред на списъка с потоци. И двете сортирани опции следват реда на резолюциите в твоите Правила за качество.</string>
     <string name="stream_sort_sources_source_order">Ред на източниците</string>
     <string name="stream_sort_sources_best_first">Най-добро качество първо</string>
     <string name="stream_sort_sources_resolution_then_size">Резолюция, после размер</string>
@@ -3937,7 +3936,6 @@
     <string name="v2_page_background_plain">Обикновен</string>
     <string name="v2_page_background_help">„Следвай стила“ дава на всеки стил собствена страница: изображението на заглавието зад Frosted Glass, черно зад Pure Black и Obsidian. „Изображение“ винаги показва избраното заглавие, а Настройки пази последното. „Обикновен“ е страницата на стила без картини.</string>
     <string name="v2_colour_from_artwork">От изображението</string>
-    <string name="v2_colour_from_artwork_elsewhere">Собствен цвят за всяко заглавие на неговите страници. Другаде: %1$s.</string>
     <string name="theme_color_silver">Сребърно</string>
     <string name="v2_glint_ring_title">Пръстен с отблясък</string>
     <string name="v2_glint_frost">Матов отблясък</string>
@@ -4068,9 +4066,9 @@
     <string name="seek_thumbnails_mode_all">Всички резолюции, включително 4K</string>
     <string name="seek_thumbnails_mode_all_desc">SD, HD и 4K заглавия. На по-слаби устройства част от 4K миниатюрите се създават само на пауза или след като спреш да гледаш.</string>
     <string name="seek_thumbnails_prepare_title">Създавай миниатюри преди пускане</string>
-    <string name="seek_thumbnails_prepare_subtitle">Създавай миниатюрите при превъртане за заглавие, преди то да започне.</string>
+    <string name="seek_thumbnails_prepare_subtitle">Създавай миниатюрите при превъртане за заглавие, преди то да започне. Полезно най-вече за 4K заглавия на по-малки устройства.</string>
     <string name="seek_thumbnails_prepare_off">Изкл</string>
-    <string name="seek_thumbnails_prepare_off_desc">Пуска веднага; миниатюрите се създават на пауза и след като спреш да гледаш.</string>
+    <string name="seek_thumbnails_prepare_off_desc">Пуска веднага; миниатюрите се създават, докато заглавието върви. На по-малки устройства 4K миниатюрите се създават на пауза и след като спреш да гледаш.</string>
     <string name="seek_thumbnails_prepare_on">Вкл</string>
     <string name="seek_thumbnails_prepare_on_desc">Създавай миниатюрите при превъртане за заглавие, преди то да започне. \"Гледай сега\" или Назад пуска възпроизвеждането по всяко време.</string>
     <string name="seek_thumbnails_prepare_on_small_desc">На това устройство 4K филмите се зареждат, след като миниатюрите им са създадени.</string>

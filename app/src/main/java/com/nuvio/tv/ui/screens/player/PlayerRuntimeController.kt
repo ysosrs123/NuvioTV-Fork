@@ -115,6 +115,7 @@ class PlayerRuntimeController(
     internal val cloudPlaybackSessionStore: CloudLibraryPlaybackSessionStore,
     internal val streamBadgePresentation: com.nuvio.tv.core.streams.StreamBadgePresentation,
     internal val debridSettingsDataStore: com.nuvio.tv.data.local.DebridSettingsDataStore,
+    internal val streamRulesSource: com.nuvio.tv.core.streamrules.StreamRulesSource,
     internal val playbackIssueReportRepository: PlaybackIssueReportRepository,
     internal val tvRecommendationManager: com.nuvio.tv.core.recommendations.TvRecommendationManager,
     internal val serverPlayback: ServerPlayback,
@@ -299,6 +300,7 @@ class PlayerRuntimeController(
     internal var currentVideoWidth: Int? = null
     internal var currentVideoHeight: Int? = null
     internal var currentVideoBitrate: Int? = null
+    @Volatile
     internal var currentStreamUrl: String
     internal var reportedServerUrl: String? = null
     internal var serverAudioChosenByUser = false
@@ -596,6 +598,7 @@ class PlayerRuntimeController(
     }
 
     internal val nativeVideoSelection = PlayerNativeVideoSelection()
+    @Volatile
     internal var _exoPlayer: ExoPlayer? = null
     @Volatile internal var nextEpisodeThumbsLookAtMs = 0L
     @Volatile internal var nextEpisodeThumbsFailedFor: String? = null
@@ -648,11 +651,14 @@ class PlayerRuntimeController(
     internal var hideStreamSourceIndicatorJob: Job? = null
     internal var hidePlayerEngineSwitchInfoJob: Job? = null
     internal var hideSubtitleDelayOverlayJob: Job? = null
+    internal val subtitleDelaySave by lazy { LatestSave(scope, SUBTITLE_DELAY_SAVE_WAIT_MS) }
     internal var subtitleAutoSyncLoadJob: Job? = null
     internal var automaticSubtitleSyncJob: Job? = null // AutoSync hook
     internal var hdmiOutputNoteJob: Job? = null
     internal var autoSyncRunIdCounter: Long = 0L // AutoSync hook
+    @Volatile
     internal var autoSyncPlaybackGeneration: Long = 0L // AutoSync hook
+    @Volatile
     internal var autoSyncUserIntentGeneration: Long = 0L // AutoSync hook
     internal var activeMpvAutoSyncTrackId: Int? = null // AutoSync hook
     internal var activeLibassAutoSyncTrackId: String? = null // AutoSync hook
@@ -662,9 +668,14 @@ class PlayerRuntimeController(
     internal var mpvAddonSubtitleSelectionKey: String? = null
     /** ExoPlayer sidecar path: external addon cues without setMediaSource (preserves buffer). */
     internal var sidecarSubtitleJob: Job? = null
+    @Volatile
     internal var libassAddonSubtitleJob: Job? = null
+    /** ExoPlayer libass external-track path: active add-on ASS/SSA URL loaded via AssHandler.setExternalTrack. */
+    @Volatile
+    internal var activeLibassExternalSubtitleKey: String? = null
     internal var sidecarGenerationCounter: Long = 0L // AutoSync hook
     internal var activeSidecarGeneration: Long = 0L // AutoSync hook
+    @Volatile
     internal var activeSidecarSubtitleKey: String? = null
     /** Original un-retimed cues for the active sidecar URL so repeated upgrades never double-retime. */
     internal var sidecarOriginalTimedCues: List<androidx.media3.extractor.text.CuesWithTiming> = emptyList() // AutoSync hook
@@ -678,11 +689,13 @@ class PlayerRuntimeController(
         }
     internal val subtitlePresentation = SubtitlePresentation()
     internal val aiSubs = AiSubtitlePlayerState()
+    internal val speechSubs = SpeechSubtitlePlayerState()
     internal var lastSidecarCueSignature: Long? = null
     internal var exoSubtitleViewRef: WeakReference<androidx.media3.ui.SubtitleView>? = null
     /** Cancels previous TEXT-track bounce jobs when subtitle delay is adjusted repeatedly. */
     internal var subtitleTimingRefreshJob: Job? = null
     internal var nextEpisodeAutoPlayJob: Job? = null
+    internal val nextEpisodeWarmup = NextEpisodeWarmup()
     internal var mixCardPositionMs: Long = 0L
     internal var debridResolveJob: Job? = null
     internal var serverReplacePrepareRunning = false
@@ -697,6 +710,9 @@ class PlayerRuntimeController(
     internal var streamFallbackError: String? = null
     internal var sourceBadgeJob: Job? = null
     internal var sourceFilterFullList: List<com.nuvio.tv.domain.model.Stream> = emptyList()
+    internal val sourceList by lazy {
+        com.nuvio.tv.ui.screens.stream.StreamListCutter(scope, { it.sourceBadgeMergeKey() }) { recutSourceStreams() }
+    }
     internal var sourceThumbnailCopyStreams: List<com.nuvio.tv.domain.model.Stream> = emptyList()
     internal var sourceBadgedAddonNames: Set<String> = emptySet()
     internal var sourceStreamsScope: kotlinx.coroutines.CoroutineScope? = null
@@ -800,6 +816,16 @@ class PlayerRuntimeController(
     internal var cloudPlaybackContext: CloudLibraryPlaybackContext? =
         cloudPlaybackSessionStore.load(cloudSessionToken)
     internal var metaGenres: List<String> = emptyList()
+
+    internal fun animeTitle(): Boolean =
+        com.nuvio.tv.core.streamrules.TitleKind.isAnime(contentType, metaGenres, contentId)
+
+    /** The stream rules for a title of this show, with what SeaDex lists for it when that is known. */
+    internal fun streamRulesFor(videoId: String?, season: Int?, episode: Int?): com.nuvio.tv.core.streamrules.StreamRules =
+        streamRulesSource.nowFor(com.nuvio.tv.core.streamrules.TitleRef.of(contentType, contentId, videoId, season, episode, metaGenres, contentLanguage))
+
+    internal fun airingSeason(season: Int? = currentSeason): Int? =
+        com.nuvio.tv.core.streamrules.TitleKind.airingSeason(season, metaVideos)
     internal var metaCountry: String? = null
     internal var metaFetchJob: Job? = null
     internal var nextEpisodeVideo: Video? = null
@@ -895,6 +921,7 @@ class PlayerRuntimeController(
     internal var startupEngineFailoverTriggered: Boolean = false
     internal var runtimeInternalPlayerEngineOverride: InternalPlayerEngine? = null
     internal var resolvedAutoPlayerEngine: InternalPlayerEngine? = null
+    @Volatile
     internal var currentInternalPlayerEngine: InternalPlayerEngine = InternalPlayerEngine.EXOPLAYER
     internal var streamAutoPlayModeSetting: StreamAutoPlayMode = StreamAutoPlayMode.MANUAL
     internal var streamAutoPlayFallbackActive: Boolean = false
@@ -978,6 +1005,7 @@ class PlayerRuntimeController(
     internal var mpvTrackRefreshInProgress: Boolean = false
     internal val mpvTrackRefreshGate = MpvTrackRefreshGate()
     internal val mpvChapterRefreshGate = MpvTrackRefreshGate()
+    internal val autoSubtitleEvalGate = AutoSubtitleEvalGate()
     internal var pendingMpvHardRestartOnNextAttach: Boolean = false
     internal var mpvEventRelay: MpvEventRelay? = null
     internal var mpvEventRelayEpoch: Long = 0
@@ -1002,6 +1030,7 @@ class PlayerRuntimeController(
     internal var mpvDelayStartAfterAfrSwitch: Boolean = false
     /** The mode rate frame rate matching applied for this film before MPV started; 0 when it applied none. */
     internal var mpvAfrDisplayHz: Float = 0f
+    internal var mpvAfrMemory: MpvAfrMemory? = null
     internal val mpvFrameTimingLog = MpvFrameTimingLog()
     // Exo counterpart of the MPV settle hold: set when the AFR preflight
     // actually changed the display mode, consumed by initializePlayer to hold
@@ -1352,6 +1381,7 @@ class PlayerRuntimeController(
 
     fun onCleared() {
         saveAiTranslationOnExit()
+        releaseSpeechSubtitles()
         StartSteps.cancel(launchStartedAtElapsedMs)
         com.nuvio.tv.core.image.PictureMemoryRelease.cancelDuringFilm()
         scrubGlideJob?.cancel()

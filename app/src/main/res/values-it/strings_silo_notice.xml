@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servers_silo_route_removed_notice">Silo ora usa il proprio accesso. Apri Impostazioni &gt; Server multimediali per accedere di nuovo.</string>
+</resources>

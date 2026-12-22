@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="licenses_attributions_seadex_body">Najlepsze wydania anime. Arc wysyła tylko numer tytułu z AniList. Aby to zatrzymać, wyłącz Anime w sekcji Zaufane grupy releasowe.</string>
+    <string name="stream_reason_seadex_group">od grupy najwyżej ocenianej przez SeaDex</string>
+    <string name="stream_reason_seadex_release">najlepsze wydanie anime w SeaDex</string>
+</resources>

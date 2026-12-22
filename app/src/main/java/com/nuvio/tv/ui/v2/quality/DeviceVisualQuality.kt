@@ -2,9 +2,11 @@ package com.nuvio.tv.ui.v2.quality
 
 import android.app.ActivityManager
 import android.os.Build
+import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,16 +62,27 @@ fun rememberDeviceVisualQuality(canvas: UiCanvasSnapshot, preferences: DeviceUiP
         if (!rootReady || !canvas.hasValidGeometry) return@LaunchedEffect
         while (true) {
             delay(1_000)
-            val reduction = governor.takeReduction(System.nanoTime()) ?: continue
-            DeviceUiPreferenceStore.update(context) {
+            val now = System.nanoTime()
+            val reduction = governor.takeReduction(now)
+            if (reduction != null) DeviceUiPreferenceStore.update(context) {
                 val current = VisualQualityTier.entries.firstOrNull { tier -> tier.name == it.automaticQualityTier }
                 if (it.qualityAssessmentKey == assessmentKey && it.visualQualityMode == VisualQualityMode.AUTOMATIC &&
                     current != null && reduction.ordinal < current.ordinal)
                     it.copy(automaticQualityTier = reduction.name)
                 else it
             }
+            val restore = governor.takeRestore(now)
+            if (restore != null) DeviceUiPreferenceStore.update(context) {
+                if (it.qualityAssessmentKey == assessmentKey && it.visualQualityMode == VisualQualityMode.AUTOMATIC &&
+                    it.automaticQualityTier == restore.dropped.name)
+                    it.copy(automaticQualityTier = restore.restored.name, qualityHoldKey = assessmentKey)
+                else it
+            }
+            governor.takeVerdict()?.let { Log.i("ArcQuality", it) }
         }
     }
+    val held = preferences.qualityHoldKey == assessmentKey
+    SideEffect { if (held) governor.dropsHeld = true }
     val stored = preferences.automaticQualityTier.takeIf { preferences.qualityAssessmentKey == assessmentKey }
     return remember(preferences.visualQualityMode, capabilities, stored) {
         VisualQualityResolver.resolve(preferences.visualQualityMode, capabilities, stored)

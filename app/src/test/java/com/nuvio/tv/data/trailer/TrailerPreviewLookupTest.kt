@@ -3,6 +3,7 @@ package com.nuvio.tv.data.trailer
 import com.nuvio.tv.core.tmdb.TmdbService
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import java.time.Instant
 import kotlinx.coroutines.test.runTest
@@ -132,6 +133,73 @@ class TrailerPreviewLookupTest {
         coEvery { trailerService.lookupYouTubeTrailer(any(), any(), any()) } returns
             YouTubeTrailerLookup(null, YouTubeUnplayableReason.UNAVAILABLE)
         assertFalse(lookup(ytIds = listOf("aaaaaaaaaaa")).rememberMiss)
+    }
+
+    private val imdbTrailer = TrailerPlaybackSource("https://cdn.example/imdb.mp4")
+
+    private fun tmdbTrailersOff() {
+        coEvery { trailerService.lookupTrailer(any(), any(), any(), any(), any()) } returns
+            TrailerLookupResult.DEFINITE_MISS
+        coEvery { trailerService.lookupImdbStandIn("tt0137523") } returns imdbTrailer
+        coEvery { tmdbService.ensureTmdbId(any(), any(), any()) } returns null
+    }
+
+    @Test
+    fun `IMDb stands in for the item's trailer ids while YouTube rests`() = runTest {
+        tmdbTrailersOff()
+        every { trailerService.isYouTubeResting() } returns true
+
+        assertEquals(imdbTrailer, lookup(imdbId = "tt0137523", ytIds = listOf("aaaaaaaaaaa")).source)
+        coVerify(exactly = 0) { trailerService.lookupYouTubeTrailer(any(), any(), any()) }
+        coVerify(exactly = 0) { tmdbService.ensureTmdbId(any(), any(), any()) }
+        coVerify(exactly = 0) { tmdbService.tmdbToImdb(any(), any()) }
+    }
+
+    @Test
+    fun `IMDb stands in when the bot check comes during the lookup, and the other ids are not asked`() = runTest {
+        tmdbTrailersOff()
+        var resting = false
+        every { trailerService.isYouTubeResting() } answers { resting }
+        coEvery { trailerService.lookupYouTubeTrailer(any(), any(), any()) } answers {
+            resting = true
+            YouTubeTrailerLookup(null)
+        }
+
+        val result = lookup(imdbId = "tt0137523", ytIds = listOf("aaaaaaaaaaa", "bbbbbbbbbbb"))
+
+        assertEquals(imdbTrailer, result.source)
+        coVerify(exactly = 1) { trailerService.lookupYouTubeTrailer(any(), any(), any()) }
+    }
+
+    @Test
+    fun `a title without trailer ids gets no stand-in`() = runTest {
+        tmdbTrailersOff()
+        every { trailerService.isYouTubeResting() } returns true
+
+        assertNull(lookup(imdbId = "tt0137523").source)
+        coVerify(exactly = 0) { trailerService.lookupImdbStandIn(any()) }
+    }
+
+    @Test
+    fun `without a known IMDb id there is no stand-in and the miss is not remembered`() = runTest {
+        tmdbTrailersOff()
+        every { trailerService.isYouTubeResting() } returns true
+
+        val result = lookup(ytIds = listOf("aaaaaaaaaaa"))
+
+        assertNull(result.source)
+        assertFalse(result.rememberMiss)
+        coVerify(exactly = 0) { trailerService.lookupImdbStandIn(any()) }
+    }
+
+    @Test
+    fun `an item id that YouTube answers never reaches IMDb`() = runTest {
+        tmdbTrailersOff()
+        val youTube = TrailerPlaybackSource("https://cdn.example/yt.mp4")
+        coEvery { trailerService.lookupYouTubeTrailer(any(), any(), any()) } returns YouTubeTrailerLookup(youTube)
+
+        assertEquals(youTube, lookup(imdbId = "tt0137523", ytIds = listOf("aaaaaaaaaaa")).source)
+        coVerify(exactly = 0) { trailerService.lookupImdbStandIn(any()) }
     }
 
     @Test

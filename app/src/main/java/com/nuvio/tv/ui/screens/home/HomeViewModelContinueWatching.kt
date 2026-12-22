@@ -307,6 +307,15 @@ private class CwDebugSession {
     fun logSummary(cancelled: Boolean = false) = Unit
 }
 
+/** [read]'s result, or [default] when it fails. Cancellation is rethrown, never turned into [default]. */
+private inline fun <T> readOrDefault(default: T, read: () -> T): T = try {
+    read()
+} catch (cancelled: CancellationException) {
+    throw cancelled
+} catch (_: Exception) {
+    default
+}
+
 /**
  * Holds pipeline runs while the in-app player is open. Home is covered then, and a rebuild (for
  * example when the episode crosses the watched threshold) allocates enough to stall playback
@@ -348,6 +357,7 @@ internal fun HomeViewModel.loadContinueWatchingPipeline(allowZeroInitialDebounce
                     val restoreClearVersion = cwEnrichmentCache.cacheCleared.value
                     launch { restoreContinueWatchingSnapshot(pipelineProfileId, owner, restoreClearVersion) }
                     launch { watchedSeriesStateHolder.loadFromDisk(pipelineProfileId) }
+                    watchProgressRepository.progressProviderResolved.first { it }
                     combine(
                         combine(
                             watchProgressRepository.allProgress,
@@ -412,7 +422,7 @@ internal fun HomeViewModel.loadContinueWatchingPipeline(allowZeroInitialDebounce
                                 val cycleStartMs = SystemClock.elapsedRealtime()
                                 val useTrackingProvider = watchProgressRepository.hasActiveTrackingProgressProvider()
                                 // Episodes last played in a Mix resume from the Mix page, not here.
-                                val mixPlayed = runCatching { episodeShuffleStore.mixPlayed(pipelineProfileId) }.getOrDefault(emptySet())
+                                val mixPlayed = readOrDefault(emptySet()) { episodeShuffleStore.mixPlayed(pipelineProfileId) }
                                 val items = withoutMixPlays(snapshot.items, mixPlayed)
                                 val seedsOutsideMixes = if (mixPlayed.isEmpty()) snapshot.nextUpSeeds else withoutMixPlaySeeds(
                                     snapshot.nextUpSeeds,
@@ -489,16 +499,16 @@ internal fun HomeViewModel.loadContinueWatchingPipeline(allowZeroInitialDebounce
                                 // Load cached CW snapshots for instant render before Trakt responds
                                 val (cachedNextUp, cachedInProgress) = coroutineScope {
                                     val nextUpDeferred = async(Dispatchers.IO) {
-                                        runCatching { cwEnrichmentCache.getNextUpSnapshot(pipelineProfileId) }.getOrDefault(emptyList())
+                                        readOrDefault(emptyList()) { cwEnrichmentCache.getNextUpSnapshot(pipelineProfileId) }
                                     }
                                     val inProgressDeferred = async(Dispatchers.IO) {
-                                        runCatching { cwEnrichmentCache.getInProgressSnapshot(pipelineProfileId) }.getOrDefault(emptyList())
+                                        readOrDefault(emptyList()) { cwEnrichmentCache.getInProgressSnapshot(pipelineProfileId) }
                                     }
                                     nextUpDeferred.await() to inProgressDeferred.await()
                                 }
                                 currentCoroutineContext().ensureActive()
                                 if (cwNoNextUpSeedsProfileId != pipelineProfileId) {
-                                    val storedNoNextUp = runCatching { cwEnrichmentCache.getNoNextUpSeeds(pipelineProfileId) }.getOrDefault(emptyMap())
+                                    val storedNoNextUp = readOrDefault(emptyMap()) { cwEnrichmentCache.getNoNextUpSeeds(pipelineProfileId) }
                                     cwNoNextUpSeeds.clear()
                                     cwNoNextUpSeeds.putAll(storedNoNextUp)
                                     cwNoNextUpSeedsProfileId = pipelineProfileId
@@ -781,6 +791,7 @@ internal fun HomeViewModel.loadContinueWatchingPipeline(allowZeroInitialDebounce
                                 val publishedPartialNextUpCount = AtomicInteger(0)
                                 val partialPublishMutex = Mutex()
                                 val nextUpItems = buildLightweightNextUpItems(
+                                    pipelineProfileId = pipelineProfileId,
                                     allProgress = recentItems,
                                     nextUpSeeds = recentNextUpSeeds,
                                     inProgressItems = inProgressOnly,
@@ -877,7 +888,7 @@ internal fun HomeViewModel.loadContinueWatchingPipeline(allowZeroInitialDebounce
                                     if (currentKeys == cwLastBadgeEpisodeKeys) {
                                         // Keys unchanged — just re-run publishBadgeUpdate with cached data
                                         // in case in-memory badge episode cache was populated by a prior cycle.
-                                        publishBadgeUpdate(allWatchedEpisodes)
+                                        publishBadgeUpdate(allWatchedEpisodes, pipelineProfileId)
                                         return@launch
                                     }
 
@@ -940,7 +951,7 @@ internal fun HomeViewModel.loadContinueWatchingPipeline(allowZeroInitialDebounce
                                         concurrency = 2,
                                         chunkSize = CW_BADGE_PUBLISH_CHUNK,
                                         resolve = { group -> resolveBadgeGroup(group, answered) },
-                                        publish = { aired -> publishBadgeUpdate(allWatchedEpisodes, aired) },
+                                        publish = { aired -> publishBadgeUpdate(allWatchedEpisodes, pipelineProfileId, aired) },
                                         published = markAttempted
                                     )
 
@@ -950,11 +961,11 @@ internal fun HomeViewModel.loadContinueWatchingPipeline(allowZeroInitialDebounce
                                         concurrency = 1,
                                         chunkSize = CW_BADGE_PUBLISH_CHUNK,
                                         resolve = { group -> resolveBadgeGroup(group, answered) },
-                                        publish = { aired -> publishBadgeUpdate(allWatchedEpisodes, aired) },
+                                        publish = { aired -> publishBadgeUpdate(allWatchedEpisodes, pipelineProfileId, aired) },
                                         published = markAttempted
                                     )
 
-                                    publishBadgeUpdate(allWatchedEpisodes)
+                                    publishBadgeUpdate(allWatchedEpisodes, pipelineProfileId)
                                     cwLastBadgeEpisodeKeys = currentKeys.toSet()
                                 }
 
@@ -1038,7 +1049,8 @@ internal fun HomeViewModel.loadContinueWatchingPipeline(allowZeroInitialDebounce
                                                     }
                                                     val item = buildNextUpItem(
                                                         progress = seed,
-                                                        showUnairedNextUp = showUnairedNextUp
+                                                        showUnairedNextUp = showUnairedNextUp,
+                                                        pipelineProfileId = pipelineProfileId
                                                     ).also { resolved ->
                                                         logSimklAsyncNextUpResolution(
                                                             seed = seed,
@@ -1064,7 +1076,8 @@ internal fun HomeViewModel.loadContinueWatchingPipeline(allowZeroInitialDebounce
                                                             clearStaleFullyWatchedForAiredNextUp(
                                                                 contentId = seed.contentId,
                                                                 nextSeason = item.info.season,
-                                                                nextEpisode = item.info.episode
+                                                                nextEpisode = item.info.episode,
+                                                                pipelineProfileId = pipelineProfileId
                                                             )
                                                         }
                                                         discoveredNextUpItems.add(item)
@@ -1139,11 +1152,12 @@ internal fun HomeViewModel.loadContinueWatchingPipeline(allowZeroInitialDebounce
                                                                 persistSnapshot = false
                                                             )
                                                             val deadline = caughtUpValidationDeadline(seed, resolvedMeta)
-                                                            fullyWatchedSeriesIds.updateWithValidation(
-                                                                fullyWatchedSeriesIds.fullyWatchedSeriesIds.value,
-                                                                setOf(seed.contentId),
-                                                                mapOf(seed.contentId to deadline)
-                                                            )
+                                                            fullyWatchedSeriesIds.updateIdsWithValidation(
+                                                                validatedIds = setOf(seed.contentId),
+                                                                profileId = pipelineProfileId,
+                                                                revalidateAt = mapOf(seed.contentId to deadline),
+                                                                forceValidation = true
+                                                            ) { ids -> ids }
                                                         }
                                                     }
                                                     kotlinx.coroutines.yield()
@@ -1154,7 +1168,7 @@ internal fun HomeViewModel.loadContinueWatchingPipeline(allowZeroInitialDebounce
                                                 // discovered during async inject and persists their
                                                 // deadlines so they're skipped on next launch.
                                                 val asyncWatchedEpisodes = watchProgressRepository.getWatchedShowEpisodes()
-                                                publishBadgeUpdate(asyncWatchedEpisodes)
+                                                publishBadgeUpdate(asyncWatchedEpisodes, pipelineProfileId)
 
                                                 if (conclusivelyProcessedOlderContentIds.isNotEmpty()) {
                                                     val itemsToInject = if (cutoffMs != null) {
@@ -1598,6 +1612,7 @@ private fun resolveVideoForProgress(progress: WatchProgress, meta: CwMetaSummary
 }
 
 private suspend fun HomeViewModel.buildLightweightNextUpItems(
+    pipelineProfileId: Int,
     allProgress: List<WatchProgress>,
     nextUpSeeds: List<WatchProgress>,
     inProgressItems: List<ContinueWatchingItem.InProgress>,
@@ -1730,6 +1745,7 @@ private suspend fun HomeViewModel.buildLightweightNextUpItems(
                 val nextUp = buildNextUpItem(
                     progress = remappedProgress,
                     showUnairedNextUp = showUnairedNextUp,
+                    pipelineProfileId = pipelineProfileId,
                     debug = debug
                 ) ?: run {
                     // If meta was not available (network error, addon timeout),
@@ -1764,7 +1780,8 @@ private suspend fun HomeViewModel.buildLightweightNextUpItems(
                             clearStaleFullyWatchedForAiredNextUp(
                                 contentId = progress.contentId,
                                 nextSeason = nextUp.info.season,
-                                nextEpisode = nextUp.info.episode
+                                nextEpisode = nextUp.info.episode,
+                                pipelineProfileId = pipelineProfileId
                             )
                             logNextUpDecision(
                                 "keep contentId=${progress.contentId} name=${progress.name} " +
@@ -2091,6 +2108,7 @@ internal fun splitUpcomingItems(
 private suspend fun HomeViewModel.buildNextUpItem(
     progress: WatchProgress,
     showUnairedNextUp: Boolean,
+    pipelineProfileId: Int,
     debug: CwDebugSession? = null
 ): ContinueWatchingItem.NextUp? {
     debug?.recordNextUpAttempt(progress)
@@ -2131,11 +2149,12 @@ private suspend fun HomeViewModel.buildNextUpItem(
         // next successful meta resolution.
         if (cachedMeta != null) {
             val deadline = caughtUpValidationDeadline(progress, cachedMeta)
-            fullyWatchedSeriesIds.updateWithValidation(
-                fullyWatchedSeriesIds.fullyWatchedSeriesIds.value,
-                setOf(progress.contentId),
-                mapOf(progress.contentId to deadline)
-            )
+            fullyWatchedSeriesIds.updateIdsWithValidation(
+                validatedIds = setOf(progress.contentId),
+                profileId = pipelineProfileId,
+                revalidateAt = mapOf(progress.contentId to deadline),
+                forceValidation = true
+            ) { ids -> ids }
         }
         return null
     }
@@ -3226,7 +3245,8 @@ private suspend fun HomeViewModel.applyContinueWatchingEnrichmentOverlay(
 private fun HomeViewModel.clearStaleFullyWatchedForAiredNextUp(
     contentId: String,
     nextSeason: Int?,
-    nextEpisode: Int?
+    nextEpisode: Int?,
+    pipelineProfileId: Int
 ) {
     val toRemove = buildSet {
         add(contentId)
@@ -3236,14 +3256,11 @@ private fun HomeViewModel.clearStaleFullyWatchedForAiredNextUp(
             }
         }
     }
-    val current = fullyWatchedSeriesIds.fullyWatchedSeriesIds.value
-    if (toRemove.any { it in current }) {
-        fullyWatchedSeriesIds.updateWithValidation(
-            ids = current - toRemove,
-            validatedIds = toRemove,
-            revalidateAt = toRemove.associateWith { Long.MAX_VALUE }
-        )
-    }
+    fullyWatchedSeriesIds.updateIdsWithValidation(
+        validatedIds = toRemove,
+        profileId = pipelineProfileId,
+        revalidateAt = toRemove.associateWith { Long.MAX_VALUE }
+    ) { ids -> ids - toRemove }
     synchronized(cwBadgeEpisodeCache) {
         listOf("series:$contentId", "tv:$contentId").forEach { key ->
             val existing = cwBadgeEpisodeCache[key] ?: return@forEach
@@ -3264,6 +3281,7 @@ private fun HomeViewModel.clearStaleFullyWatchedForAiredNextUp(
 
 private fun HomeViewModel.publishBadgeUpdate(
     allWatchedEpisodes: Map<String, Set<Pair<Int, Int>>>,
+    pipelineProfileId: Int,
     justResolved: Map<String, Set<Pair<Int, Int>>> = emptyMap()
 ) {
     val validatedNotFullyWatched = mutableSetOf<String>()
@@ -3319,8 +3337,6 @@ private fun HomeViewModel.publishBadgeUpdate(
             }
         }
     }
-    val current = fullyWatchedSeriesIds.fullyWatchedSeriesIds.value
-    val merged = (current - expandedNotFullyWatched) + expandedFullyWatched
     val allValidatedIds = expandedFullyWatched.filterTo(mutableSetOf()) { contentId ->
         cwBadgeNextSeasonMs.containsKey(contentId) || !fullyWatchedSeriesIds.hasBeenValidated(contentId)
     } + expandedNotFullyWatched
@@ -3333,7 +3349,14 @@ private fun HomeViewModel.publishBadgeUpdate(
             put(contentId, Long.MAX_VALUE)
         }
     }
-    fullyWatchedSeriesIds.updateWithValidation(merged, allValidatedIds, revalidateAt)
+    fullyWatchedSeriesIds.updateIdsWithValidation(
+        validatedIds = allValidatedIds,
+        profileId = pipelineProfileId,
+        revalidateAt = revalidateAt,
+        forceValidation = true
+    ) { ids ->
+        (ids - expandedNotFullyWatched) + expandedFullyWatched
+    }
 }
 
 /**

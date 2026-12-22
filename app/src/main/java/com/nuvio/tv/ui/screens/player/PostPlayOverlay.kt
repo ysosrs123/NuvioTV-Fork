@@ -218,10 +218,15 @@ private fun AutoPlayBody(
                     pluralStringResource(R.plurals.scout_mixes_starts_in, it, it)
                 }
                 !isPlayable && !nextEpisode.unairedMessage.isNullOrBlank() -> nextEpisode.unairedMessage
-                mode.searching -> stringResource(R.string.next_episode_finding_source)
-                !mode.sourceName.isNullOrBlank() && mode.countdownSec != null ->
-                    stringResource(R.string.next_episode_playing_via, mode.sourceName, mode.countdownSec)
-                else -> null
+                else -> when (val line = mode.statusLine) {
+                    PostPlayMode.AutoPlayStatusLine.Finding -> stringResource(R.string.next_episode_finding_source)
+                    is PostPlayMode.AutoPlayStatusLine.PlayingInFinding ->
+                        stringResource(R.string.next_episode_playing_in_finding, line.seconds)
+                    PostPlayMode.AutoPlayStatusLine.GettingReady -> stringResource(R.string.next_episode_getting_ready)
+                    is PostPlayMode.AutoPlayStatusLine.PlayingVia ->
+                        stringResource(R.string.next_episode_playing_via, line.sourceName, line.seconds)
+                    PostPlayMode.AutoPlayStatusLine.None -> null
+                }
             }
             if (statusText != null) {
                 Spacer(modifier = Modifier.height(NuvioTheme.spacing.xxs))

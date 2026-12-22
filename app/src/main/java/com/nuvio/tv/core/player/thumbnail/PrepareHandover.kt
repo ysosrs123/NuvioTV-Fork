@@ -11,6 +11,8 @@ internal object PrepareHandover {
     const val MAX_LEFT_S = 240
     /** A low-RAM box that refused two decodes hands over this long after the second refusal, if nothing was made since. */
     const val MEMORY_STALL_MS = 5_000L
+    /** A low-RAM box that refused a decode and has made nothing for this long tells the screen it is waiting for memory. */
+    const val MEMORY_NOTICE_MS = 2_000L
 
     /**
      * A start refused before its first frame (Dolby Vision, tunnelling) is asked again once the frame is up: a display
@@ -83,6 +85,17 @@ internal object PrepareHandover {
             else -> null
         }
     }
+
+    /** Whether the generating screen says it is waiting for memory: the same box and refusals that end in [Reason.MEMORY]. */
+    fun waitsForMemory(
+        lowRam: Boolean,
+        memoryRefusals: Int,
+        nowMs: Long,
+        lastProgressAtMs: Long,
+        done: Int,
+        total: Int,
+    ): Boolean =
+        lowRam && memoryRefusals >= 1 && done < total && nowMs - lastProgressAtMs >= MEMORY_NOTICE_MS
 
     /**
      * Whether the copy's pictures go into the count. Only a confirmed copy counts: one still on trial can be

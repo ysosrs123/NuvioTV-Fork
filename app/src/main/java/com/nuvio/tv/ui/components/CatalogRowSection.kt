@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Border
 import androidx.tv.material3.Card
 import androidx.tv.material3.CardDefaults
+import com.nuvio.tv.ui.v2.components.originalPressLight
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
@@ -429,7 +430,9 @@ fun CatalogRowSection(
                 key = { index, item ->
                     rowItemFocusKey(index, item)
                 },
-                contentType = { _, _ -> "catalog_card" } // All cards share the same composable tree for reuse
+                contentType = { index, item ->
+                    if (isUnfocusablePlaceholderCard(index, item)) "catalog_placeholder" else "catalog_card"
+                }
             ) { index, item ->
                 val isEntryTarget by remember(entryFocusRequester, index) {
                     derivedStateOf {
@@ -447,6 +450,23 @@ fun CatalogRowSection(
 
                 val isPlaceholder = item.id.startsWith("__placeholder_")
                 val isNonFirstPlaceholder = isPlaceholder && index > 0
+                if (isUnfocusablePlaceholderCard(index, item)) {
+                    PlaceholderContentCard(
+                        item = item,
+                        posterCardStyle = posterCardStyle,
+                        showLabels = showPosterLabels,
+                        placeholderShimmerOffsetState = placeholderShimmerOffsetState,
+                        focusedPosterBackdropExpandEnabled = focusedPosterBackdropExpandEnabled,
+                        modifier = Modifier
+                            .then(directionalFocusModifier)
+                            .focusProperties { canFocus = false }
+                            .then(
+                                if (isEntryTarget) Modifier.focusRequester(entryFocusRequester!!) else Modifier
+                            )
+                            .focusRequester(cardFocusRequester)
+                    )
+                    return@itemsIndexed
+                }
                 val onItemClickStable = remember(item.id, catalogRow.addonBaseUrl) {
                     { if (!isPlaceholder) latestOnItemClick(item.id, item.apiType, catalogRow.addonBaseUrl) }
                 }
@@ -552,7 +572,7 @@ fun CatalogRowSection(
                     val seeAllCardHeight = if (globalLandscape) posterCardStyle.height / PosterShape.LANDSCAPE.aspectRatio() else posterCardStyle.height
                     Card(
                         onClick = onSeeAll,
-                        modifier = Modifier
+                        modifier = Modifier.originalPressLight(seeAllCardShape)
                             .width(seeAllCardWidth)
                             .height(seeAllCardHeight)
                             .then(directionalFocusModifier),
@@ -568,7 +588,8 @@ fun CatalogRowSection(
                                 shape = seeAllCardShape
                             )
                         ),
-                        scale = CardDefaults.scale(focusedScale = posterCardStyle.focusedScale)
+                        scale = CardDefaults.scale(focusedScale = posterCardStyle.focusedScale,
+                            pressedScale = com.nuvio.tv.ui.v2.components.arcPressedScale(posterCardStyle.focusedScale))
                     ) {
                         Box(
                             modifier = Modifier

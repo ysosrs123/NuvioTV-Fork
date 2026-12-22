@@ -171,6 +171,7 @@ internal suspend fun PlayerRuntimeController.runAfrCachePreflightIfEnabled(
             initialDisplayModeId != result.appliedMode.modeId
         mpvDelayStartAfterAfrSwitch = switchedDisplayMode
         mpvAfrDisplayHz = result.appliedMode.refreshRate
+        mpvAfrMemory = MpvAfrMemory(url, result.appliedMode.refreshRate, targetFrameRate)
         exoDelayStartAfterAfrSwitch = switchedDisplayMode
         // Track-format AFR stands down when the cache path already ran a
         // mode selection for this stream (whether or not the mode changed).
@@ -290,6 +291,7 @@ internal suspend fun PlayerRuntimeController.runAfrPreflightIfEnabled(
                     initialDisplayModeId != result.appliedMode.modeId
                 mpvDelayStartAfterAfrSwitch = switchedDisplayMode
                 mpvAfrDisplayHz = result.appliedMode.refreshRate
+                mpvAfrMemory = MpvAfrMemory(url, result.appliedMode.refreshRate, targetFrameRate)
                 exoDelayStartAfterAfrSwitch = switchedDisplayMode
 
                 _uiState.update {
@@ -435,6 +437,7 @@ internal suspend fun PlayerRuntimeController.runAfrPreflightIfEnabled(
                 initialDisplayModeId != result.appliedMode.modeId
             mpvDelayStartAfterAfrSwitch = switchedDisplayMode
             mpvAfrDisplayHz = result.appliedMode.refreshRate
+            mpvAfrMemory = MpvAfrMemory(url, result.appliedMode.refreshRate, targetFrameRate)
             exoDelayStartAfterAfrSwitch = switchedDisplayMode
 
             _uiState.update {

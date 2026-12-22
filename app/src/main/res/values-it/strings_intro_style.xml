@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_intro_style_title">Stile dell’introduzione</string>
+    <string name="v2_intro_style_subtitle">Scegli quale introduzione viene riprodotta all’apertura di Arc</string>
+    <string name="v2_intro_glow_title">Bagliore introduttivo</string>
+    <string name="v2_intro_glow_subtitle">Mostra un bagliore tenue nel colore del tema dietro il nome</string>
+</resources>

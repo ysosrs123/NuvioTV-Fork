@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Nuvio-test additions -->
+    <string name="speech_subs_row">Iš šnekos (anglų k.)</string>
+    <string name="speech_subs_offer">Sukuriama šiame įrenginyje · nemokamai · nieko nesiunčiama</string>
+    <string name="speech_subs_too_slow">Per lėta šiame įrenginyje</string>
+    <string name="speech_subs_downloading">Ruošiama · %1$d%% iš %2$d MB</string>
+    <string name="speech_subs_download_failed">Atsisiuntimas sustojo · pasirinkite, kad bandytumėte dar kartą</string>
+    <string name="speech_subs_listening">Klausoma šiame įrenginyje</string>
+    <string name="speech_subs_listening_ready">Klausoma šiame įrenginyje · paruošta %1$d min.</string>
+    <string name="speech_subs_low_memory">Pristabdyta, kol įrenginiui trūksta atminties</string>
+    <string name="speech_subs_dialog_title">Sukurti subtitrus iš šnekos?</string>
+    <string name="speech_subs_dialog_body">Arc šiame įrenginyje klauso filmo anglų kalbos garso ir rašo subtitrus atkūrimo metu. Nieko niekur nesiunčiama ir tai nieko nekainuoja. Reikia vienkartinio %1$d MB atsisiuntimo. Eilutės pasirodo maždaug po 10 sekundžių nuo įjungimo, o kai kurie žodžiai gali būti klaidingi.</string>
+    <string name="speech_subs_download">Atsisiųsti</string>
+    <string name="speech_subs_too_slow_notice">Šis įrenginys per lėtas, kad filmo metu kurtų subtitrus iš šnekos</string>
+    <string name="speech_subs_settings_title">Subtitrai iš šnekos</string>
+    <string name="speech_subs_settings_sub">Anglų kalbos subtitrai, šiame įrenginyje sukuriami iš filmo garso, pasirenkami subtitrų meniu</string>
+    <string name="speech_subs_switch_sub">Numatytai išjungta. Įjungus, subtitrų meniu siūlo angliškus subtitrus, kuriuos šis įrenginys sukuria iš filmo garso. Veikdama naudoja apie 350 MB atminties.</string>
+    <string name="speech_subs_model_title">Kalbos modelis</string>
+    <string name="speech_subs_settings_downloaded">Atsisiųsta · %1$d MB</string>
+    <string name="speech_subs_settings_absent">Neatsisiųsta</string>
+    <string name="speech_subs_settings_downloading">Siunčiama · %1$d%%</string>
+    <string name="speech_subs_delete_title">Ištrinti šnekos modelį?</string>
+    <string name="speech_subs_delete_body">Tai atlaisvins %1$d MB. Kitą kartą subtitrai iš šnekos paprašys atsisiųsti jį iš naujo.</string>
+    <string name="speech_subs_delete">Ištrinti</string>
+    <string name="speech_subs_keep">Palikti</string>
+    <string name="licenses_attributions_speech_subs_title">Subtitrai iš šnekos</string>
+    <string name="licenses_attributions_speech_subs_body">Subtitrai iš šnekos naudoja NVIDIA Parakeet TDT 0.6B v2 (CC-BY-4.0, NVIDIA) sherpa-onnx (k2-fsa) int8 eksporte, kuris atsisiunčiamas tik jums pasirinkus.</string>
+</resources>

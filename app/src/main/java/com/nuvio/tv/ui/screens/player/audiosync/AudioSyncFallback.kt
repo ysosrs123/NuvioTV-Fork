@@ -684,29 +684,53 @@ internal object AudioSyncTaps {
         if (active === controller) active = null
     }
 
+    /** A second listener (speech subtitles) for one stream, beside the sync controller. */
+    private class Listener<T>(val sourceKey: String, val target: T)
+
+    @Volatile
+    private var speech: Listener<SpeechListener>? = null
+
+    internal interface SpeechListener : AudioSampleSink, PlaybackPcmListener
+
+    fun attachSpeech(sourceKey: String, listener: SpeechListener) {
+        speech = Listener(sourceKey, listener)
+    }
+
+    fun detachSpeech(listener: SpeechListener) {
+        if (speech?.target === listener) speech = null
+    }
+
     /** Copies the audio of [sourceKey]'s stream while it is demuxed (look-ahead). */
     fun wrapExtractors(factory: ExtractorsFactory, sourceKey: String): ExtractorsFactory =
         AudioSyncExtractorsFactory(factory, object : AudioSampleSink {
             private fun current() = active?.takeIf { it.currentSourceKey == sourceKey }
 
-            override fun wantsSamples(format: Format): Boolean = current()?.wantsSamples(format) == true
+            private fun speechListener() = speech?.takeIf { it.sourceKey == sourceKey }?.target
+
+            override fun wantsSamples(format: Format): Boolean =
+                current()?.wantsSamples(format) == true || speechListener()?.wantsSamples(format) == true
 
             override fun onSample(format: Format, timeUs: Long, data: ByteArray, offset: Int, size: Int) {
-                current()?.onSample(format, timeUs, data, offset, size)
+                current()?.takeIf { it.wantsSamples(format) }?.onSample(format, timeUs, data, offset, size)
+                speechListener()?.takeIf { it.wantsSamples(format) }?.onSample(format, timeUs, data, offset, size)
             }
 
             override fun onDiscontinuity() {
                 current()?.onDiscontinuity()
+                speechListener()?.onDiscontinuity()
             }
         })
 
     /** Hears the player's own decoded audio where the look-ahead copy can't be decoded. */
     fun wrapAudioSink(sink: AudioSink): AudioSink = PlaybackAudioTap(sink, object : PlaybackPcmListener {
         override fun wantsPlaybackPcm(mediaTimeUs: Long, durationUs: Long): Boolean =
-            active?.wantsPlaybackPcm(mediaTimeUs, durationUs) == true
+            active?.wantsPlaybackPcm(mediaTimeUs, durationUs) == true ||
+                speech?.target?.wantsPlaybackPcm(mediaTimeUs, durationUs) == true
 
         override fun onPlaybackPcm(mono: FloatArray, frames: Int, sampleRate: Int, mediaTimeUs: Long) {
-            active?.onPlaybackPcm(mono, frames, sampleRate, mediaTimeUs)
+            val durationUs = frames * 1_000_000L / sampleRate.coerceAtLeast(1)
+            active?.takeIf { it.wantsPlaybackPcm(mediaTimeUs, durationUs) }?.onPlaybackPcm(mono, frames, sampleRate, mediaTimeUs)
+            speech?.target?.takeIf { it.wantsPlaybackPcm(mediaTimeUs, durationUs) }?.onPlaybackPcm(mono, frames, sampleRate, mediaTimeUs)
         }
     })
 }

@@ -11,6 +11,7 @@ import com.nuvio.tv.ui.v2.components.GlassRole
 import android.view.KeyEvent as AndroidKeyEvent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -50,6 +51,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,10 +64,10 @@ import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -124,6 +127,7 @@ import com.nuvio.tv.ui.components.PlayerPanelRow
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.util.localizedContentType
 import com.nuvio.tv.ui.util.localizedGenreLabel
+import com.nuvio.tv.ui.util.restoreGridFocus
 import kotlinx.coroutines.delay
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDirection
@@ -135,6 +139,23 @@ import com.nuvio.tv.ui.v2.components.SurfaceKind
 import com.nuvio.tv.ui.v2.components.ArcLook
 
 private const val KEY_REPEAT_THROTTLE_MS = 80L
+
+// A requester can be attached before its card is ready to accept focus.
+internal suspend fun requestLibraryFocus(
+    attempts: Int = 2,
+    retryDelayMs: Long = 16,
+    request: () -> Boolean
+): Boolean {
+    repeat(attempts) { attempt ->
+        if (attempt > 0) delay(retryDelayMs)
+        try {
+            if (request()) return true
+        } catch (_: IllegalStateException) {
+            // Lazy grid hasn't attached the requester yet.
+        }
+    }
+    return false
+}
 
 private enum class LibraryViewMode {
     Saved,
@@ -148,7 +169,7 @@ private fun localizedTypeLabel(key: String): String = when (key.lowercase()) {
     else -> localizedContentType(key)
 }
 
-@OptIn(ExperimentalTvMaterial3Api::class, ExperimentalComposeUiApi::class)
+@OptIn(ExperimentalTvMaterial3Api::class, ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @Composable
 fun LibraryScreen(
     viewModel: LibraryViewModel = hiltViewModel(),
@@ -184,7 +205,9 @@ fun LibraryScreen(
     val servers by serversViewModel.servers.collectAsState()
     val serverShelves by serversViewModel.shelves.collectAsState()
     val hasServers = servers.enabledConnections.isNotEmpty()
-    val viewModes = LibraryViewMode.entries.filter { it != LibraryViewMode.Servers || hasServers }
+    val viewModes = remember(hasServers) {
+        LibraryViewMode.entries.filter { it != LibraryViewMode.Servers || hasServers }
+    }
     val viewMode = selectedViewMode.takeIf { it in viewModes } ?: LibraryViewMode.Saved
     var activeCloudItem by remember { mutableStateOf<CloudLibraryItem?>(null) }
     var pendingCloudPlayback by remember { mutableStateOf<CloudLibraryPlaybackInfo?>(null) }
@@ -193,9 +216,15 @@ fun LibraryScreen(
     val selectorFocusRequester = remember { FocusRequester() }
     val gridState = rememberLazyGridState()
     var pendingPrimaryFocus by remember { mutableStateOf(true) }
+    var restoreSettling by remember { mutableStateOf(false) }
+    val inheritedBringIntoViewSpec = LocalBringIntoViewSpec.current
+    val restoreBringIntoViewSpec = remember(inheritedBringIntoViewSpec) {
+        snapWhilePlacing(inheritedBringIntoViewSpec) { pendingPrimaryFocus || restoreSettling }
+    }
     var serverFocusTarget by remember {
         mutableStateOf(serversViewModel.focusedShelfKey?.let { key -> serversViewModel.focusedIndexes[key]?.let { key to it } })
     }
+    // Only read this in effects and focus callbacks, never on every grid recomposition.
     var lastFocusedPosterKey by rememberSaveable { mutableStateOf<String?>(null) }
     val visibleItemKeys = remember(uiState.visibleItems) {
         uiState.visibleItems.map { "${it.type}:${it.id}" }
@@ -204,7 +233,7 @@ fun LibraryScreen(
         visibleItemKeys.withIndex().associate { (index, key) -> key to index }
     }
     val posterFocusRequesters = remember(visibleItemKeys) {
-        visibleItemKeys.associateWith { FocusRequester() }
+        mutableMapOf<String, FocusRequester>()
     }
     val layoutDirection = LocalLayoutDirection.current
     val firstVisiblePosterKey = visibleItemKeys.firstOrNull()
@@ -253,30 +282,35 @@ fun LibraryScreen(
             pendingPrimaryFocus = false
         }
         if (!uiState.isLoading && pendingPrimaryFocus) {
-            val restoreKey = lastFocusedPosterKey
-            val restoreIndex = restoreKey?.let { visibleItemIndexByKey[it] }
-            val restoreRequester = restoreKey?.let { posterFocusRequesters[it] }
-
-            var focused = false
-            if (restoreIndex != null && restoreRequester != null) {
-                if (gridState.firstVisibleItemIndex == 0 && gridState.firstVisibleItemScrollOffset == 0) {
-                    runCatching { gridState.scrollToItem(restoreIndex) }
+            restoreSettling = true
+            try {
+                val restoreKey = lastFocusedPosterKey
+                val restoreIndex = restoreKey?.let { visibleItemIndexByKey[it] }
+                val restoreRequester = if (restoreIndex != null && restoreKey != null) {
+                    posterFocusRequesters.getOrPut(restoreKey) { FocusRequester() }
+                } else {
+                    null
                 }
-                focused = runCatching { restoreRequester.requestFocus() }.isSuccess
+
+                var focused = false
+                if (restoreIndex != null && restoreRequester != null) {
+                    if (viewMode == LibraryViewMode.Saved &&
+                        gridState.firstVisibleItemIndex == 0 && gridState.firstVisibleItemScrollOffset == 0
+                    ) {
+                        val listActionsShown = uiState.listManagement != null && uiState.isSourceAvailable
+                        runCatching { gridState.scrollToItem(libraryPosterGridIndex(restoreIndex, listActionsShown)) }
+                    }
+                    focused = requestLibraryFocus { restoreRequester.requestFocus() }
+                }
                 if (!focused) {
-                    delay(16)
-                    focused = runCatching { restoreRequester.requestFocus() }.isSuccess
+                    requestLibraryFocus { primaryFocusRequester.requestFocus() }
                 }
+                pendingPrimaryFocus = false
+                withFrameNanos { }
+                withFrameNanos { }
+            } finally {
+                restoreSettling = false
             }
-
-            if (!focused) {
-                focused = runCatching { primaryFocusRequester.requestFocus() }.isSuccess
-            }
-            if (!focused) {
-                delay(16)
-                runCatching { primaryFocusRequester.requestFocus() }
-            }
-            pendingPrimaryFocus = false
         }
     }
 
@@ -284,14 +318,8 @@ fun LibraryScreen(
         if (uiState.sortSelectionVersion <= 0L) return@LaunchedEffect
         val targetKey = firstVisiblePosterKey ?: return@LaunchedEffect
         runCatching { gridState.scrollToItem(0) }
-        var focused = false
-        repeat(6) {
-            focused = posterFocusRequesters[targetKey]
-                ?.let { requester -> runCatching { requester.requestFocus() }.isSuccess }
-                ?: false
-            if (focused) return@LaunchedEffect
-            delay(24)
-        }
+        val targetRequester = posterFocusRequesters.getOrPut(targetKey) { FocusRequester() }
+        requestLibraryFocus(attempts = 6, retryDelayMs = 24) { targetRequester.requestFocus() }
     }
 
     if (uiState.isLoading) {
@@ -301,29 +329,31 @@ fun LibraryScreen(
             loadingFocusRequester.requestFocus()
         }
 
-        Box(
-            modifier = Modifier
-                .sidebarPageContent()
-                .fillMaxSize(),
-            contentAlignment = androidx.compose.ui.Alignment.Center
-        ) {
+        Box(Modifier.fillMaxSize().background(NuvioTheme.colors.Background)) {
             Box(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .focusRequester(loadingFocusRequester)
-                    .semantics { contentDescription = loadingLabel }
-                    .focusable()
-            )
-            Column(
-                horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                    .sidebarPageContent()
+                    .fillMaxSize(),
+                contentAlignment = androidx.compose.ui.Alignment.Center
             ) {
-                LoadingIndicator()
-                Text(
-                    text = stringResource(R.string.library_syncing_library),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = NuvioTheme.colors.TextSecondary
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .focusRequester(loadingFocusRequester)
+                        .semantics { contentDescription = loadingLabel }
+                        .focusable()
                 )
+                Column(
+                    horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    LoadingIndicator()
+                    Text(
+                        text = stringResource(R.string.library_syncing_library),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = NuvioTheme.colors.TextSecondary
+                    )
+                }
             }
         }
         return
@@ -335,6 +365,7 @@ fun LibraryScreen(
     if (LocalV2Appearance.current != null) V2Atmosphere(background = LocalV2Appearance.current!!.settingsBackground, titlePage = true)
     val globalLandscape = com.nuvio.tv.ui.components.LocalLandscapePosterMode.current
 
+    CompositionLocalProvider(LocalBringIntoViewSpec provides restoreBringIntoViewSpec) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(
             minSize = if (globalLandscape) posterCardStyle.height else posterCardStyle.width
@@ -343,13 +374,10 @@ fun LibraryScreen(
         modifier = Modifier
             .sidebarPageContent()
             .fillMaxSize()
-            .focusRestorer {
-                val lastKey = lastFocusedPosterKey
-                (if (lastKey != null && lastKey in posterFocusRequesters) {
-                    posterFocusRequesters[lastKey]
-                } else {
-                    posterFocusRequesters[firstVisibleCardKey]
-                }) ?: FocusRequester()
+            .graphicsLayer { alpha = if (pendingPrimaryFocus || restoreSettling) 0f else 1f }
+            .restoreGridFocus {
+                val key = lastFocusedPosterKey?.takeIf { it in visibleItemIndexByKey } ?: firstVisibleCardKey
+                key?.let { posterFocusRequesters[it] }
             }
             .onPreviewKeyEvent { event ->
                 val native = event.nativeKeyEvent
@@ -535,7 +563,7 @@ fun LibraryScreen(
                     posterCardStyle = posterCardStyle,
                     isWatched = if (isSeries) item.id in watchedSeriesIds else item.id in watchedMovieIds,
                     isInLibrary = false,
-                    focusRequester = posterFocusRequesters[focusKey],
+                    focusRequester = posterFocusRequesters.getOrPut(focusKey) { FocusRequester() },
                     showLabel = true,
                     onFocused = {
                         HeroBackdropState.selectPageArtwork(focusKey,
@@ -661,6 +689,7 @@ fun LibraryScreen(
         }
 
         item(span = { GridItemSpan(maxLineSpan) }) { Spacer(modifier = Modifier.height(NuvioTheme.spacing.sm)) }
+    }
     }
 
     } // Browse atmosphere and grid
@@ -851,8 +880,10 @@ private fun CloudLibrarySelectorsRow(
             value = selectedProviderLabel,
             selectedValue = selectedProviderId ?: "__all__",
             expanded = expandedPicker == "cloud_provider",
-            options = listOf(LibraryOption(allLabel, "__all__")) + providerOptions.map {
-                LibraryOption("${it.label} (${it.count})", it.key)
+            options = {
+                listOf(LibraryOption(allLabel, "__all__")) + providerOptions.map {
+                    LibraryOption("${it.label} (${it.count})", it.key)
+                }
             },
             onExpandedChange = { onExpandedChange("cloud_provider", it) },
             onSelect = { option ->
@@ -867,8 +898,10 @@ private fun CloudLibrarySelectorsRow(
             value = selectedTypeLabel,
             selectedValue = selectedType?.name ?: "__all__",
             expanded = expandedPicker == "cloud_type",
-            options = listOf(LibraryOption(typeAllLabel, "__all__")) + typeOptions.map {
-                LibraryOption("${it.label} (${it.count})", it.key)
+            options = {
+                listOf(LibraryOption(typeAllLabel, "__all__")) + typeOptions.map {
+                    LibraryOption("${it.label} (${it.count})", it.key)
+                }
             },
             onExpandedChange = { onExpandedChange("cloud_type", it) },
             onSelect = { option ->
@@ -1229,7 +1262,7 @@ private fun LibrarySelectorsRow(
                 value = selectedListLabel,
                 selectedValue = selectedListKey,
                 expanded = expandedPicker == "list",
-                options = listTabs.map { LibraryOption(it.localizedTitle(), it.key) },
+                options = { listTabs.map { LibraryOption(it.localizedTitle(), it.key) } },
                 onExpandedChange = { onExpandedChange("list", it) },
                 onSelect = { onSelectList(it.value) }
             )
@@ -1241,13 +1274,15 @@ private fun LibrarySelectorsRow(
                 value = selectedTypeLabel,
                 selectedValue = selectedTypeTab?.key,
                 expanded = expandedPicker == "type",
-                options = typeTabs.map {
-                    val label = if (it.key == LibraryTypeTab.ALL_KEY) it.label else {
-                        val countPart = it.label.substringAfterLast("(", "").removeSuffix(")")
-                        val localizedName = localizedTypeLabel(it.key)
-                        if (countPart.isNotBlank()) "$localizedName ($countPart)" else localizedName
+                options = {
+                    typeTabs.map {
+                        val label = if (it.key == LibraryTypeTab.ALL_KEY) it.label else {
+                            val countPart = it.label.substringAfterLast("(", "").removeSuffix(")")
+                            val localizedName = localizedTypeLabel(it.key)
+                            if (countPart.isNotBlank()) "$localizedName ($countPart)" else localizedName
+                        }
+                        LibraryOption(label, it.key)
                     }
-                    LibraryOption(label, it.key)
                 },
                 onExpandedChange = { onExpandedChange("type", it) },
                 onSelect = { option ->
@@ -1263,7 +1298,7 @@ private fun LibrarySelectorsRow(
                     value = selectedSortLabel,
                     selectedValue = selectedSortOption.key,
                     expanded = expandedPicker == "sort",
-                    options = sortOptions.map { LibraryOption(stringResource(it.labelResId), it.key) },
+                    options = { sortOptions.map { LibraryOption(stringResource(it.labelResId), it.key) } },
                     onExpandedChange = { onExpandedChange("sort", it) },
                     onSelect = { option ->
                         sortOptions.firstOrNull { it.key == option.value }?.let(onSelectSort)
@@ -1284,8 +1319,10 @@ private fun LibrarySelectorsRow(
                     value = selectedGenreLabel,
                     selectedValue = selectedGenre ?: "__all__",
                     expanded = expandedPicker == "genre",
-                    options = listOf(genreAllOption) + genres.map {
-                        LibraryOption("${localizedGenreLabel(it.label)} (${it.count})", it.key)
+                    options = {
+                        listOf(genreAllOption) + genres.map {
+                            LibraryOption("${localizedGenreLabel(it.label)} (${it.count})", it.key)
+                        }
                     },
                     onExpandedChange = { onExpandedChange("genre", it) },
                     onSelect = { option ->
@@ -1302,8 +1339,10 @@ private fun LibrarySelectorsRow(
                     value = selectedYearLabel,
                     selectedValue = selectedYear ?: "__all__",
                     expanded = expandedPicker == "year",
-                    options = listOf(yearAllOption) + years.map {
-                        LibraryOption("${it.label} (${it.count})", it.key)
+                    options = {
+                        listOf(yearAllOption) + years.map {
+                            LibraryOption("${it.label} (${it.count})", it.key)
+                        }
                     },
                     onExpandedChange = { onExpandedChange("year", it) },
                     onSelect = { option ->
@@ -1319,8 +1358,10 @@ private fun LibrarySelectorsRow(
                 value = watchedFilterLabel,
                 selectedValue = selectedWatchedFilter.key,
                 expanded = expandedPicker == "watched",
-                options = LibraryWatchedFilter.entries.map {
-                    LibraryOption(stringResource(it.labelResId), it.key)
+                options = {
+                    LibraryWatchedFilter.entries.map {
+                        LibraryOption(stringResource(it.labelResId), it.key)
+                    }
                 },
                 onExpandedChange = { onExpandedChange("watched", it) },
                 onSelect = { option ->
@@ -1341,7 +1382,7 @@ private fun LibraryDropdownPicker(
     value: String,
     selectedValue: String?,
     expanded: Boolean,
-    options: List<LibraryOption>,
+    options: @Composable () -> List<LibraryOption>,
     onExpandedChange: (Boolean) -> Unit,
     onSelect: (LibraryOption) -> Unit
 ) {
@@ -1459,7 +1500,7 @@ private fun LibraryDropdownPicker(
             shadowElevation = NuvioTheme.spacing.sm,
             border = if (arcLook() != ArcLook.STANDARD) null else BorderStroke(NuvioTheme.spacing.hairline, NuvioTheme.colors.Border)
         ) {
-            options.forEach { option ->
+            options().forEach { option ->
                 val isSelected = option.value == selectedValue
                 val isOptionFocused = option.value == focusedOptionValue
                 val itemTextColor = when {

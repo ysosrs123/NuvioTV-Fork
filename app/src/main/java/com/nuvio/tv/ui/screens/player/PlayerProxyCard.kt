@@ -9,6 +9,13 @@ internal object ProxyCardRule {
     /** Only a card that blames the connection gives way to the proxy card; a decoder or file card stays. */
     fun replaces(cause: PlayerErrorCause?): Boolean =
         cause == null || cause == PlayerErrorCause.ServerUnreachable || cause == PlayerErrorCause.ServerSilent
+
+    /**
+     * Before the first frame a proxy that failed is final: the loader asking again every few seconds only keeps the
+     * viewer from the card that says so. An answer from the source, or a stream that goes direct, is not the proxy.
+     */
+    fun stopsRetrying(beforeFirstFrame: Boolean, proxyFailed: Boolean, sourceAnswered: Boolean, goesDirect: Boolean): Boolean =
+        beforeFirstFrame && proxyFailed && !sourceAnswered && !goesDirect
 }
 
 internal fun proxyFailedCard(

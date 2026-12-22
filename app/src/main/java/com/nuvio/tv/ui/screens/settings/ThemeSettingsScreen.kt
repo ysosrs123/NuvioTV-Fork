@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.ui.screens.settings
 
+import com.nuvio.tv.data.local.withArtworkFollowToggled
 import androidx.compose.ui.draw.drawWithCache
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
 import com.nuvio.tv.ui.screens.ambient.AMBIENT_BEFORE_OLED_DIM
@@ -16,21 +17,18 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
@@ -68,7 +66,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import android.widget.Toast
 import kotlinx.coroutines.launch
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -225,12 +222,9 @@ fun ThemeSettingsContent(
     }
     val themeFocusRequesters = remember(displayedThemes) { displayedThemes.associateWith { FocusRequester() } }
     val v2Appearance = LocalV2Appearance.current
-    val fromArtwork = v2Appearance?.accentMode == com.nuvio.tv.domain.model.AccentMode.ADAPTIVE_ARTWORK
-    val artworkChipFocus = remember { FocusRequester() }
-    val pickerAccentScope = rememberCoroutineScope()
-    val themeRowEntry by remember(displayedThemes, fromArtwork) {
+    val followScope = rememberCoroutineScope()
+    val themeRowEntry by remember(displayedThemes) {
         derivedStateOf {
-            if (fromArtwork && themeRowState.layoutInfo.visibleItemsInfo.any { it.key == ARTWORK_ACCENT_CHIP }) return@derivedStateOf artworkChipFocus
             themeRowEntryIndex(
                 displayedThemes.indexOf(uiState.selectedTheme),
                 themeRowState.layoutInfo.visibleItemsInfo.map { it.index },
@@ -297,13 +291,8 @@ fun ThemeSettingsContent(
                                 ThemeSwatchChip(
                                     theme = theme,
                                     customColors = uiState.customThemeColors,
-                                    isSelected = theme == uiState.selectedTheme && !fromArtwork,
+                                    isSelected = theme == uiState.selectedTheme,
                                     onClick = {
-                                        if (fromArtwork) pickerAccentScope.launch {
-                                            com.nuvio.tv.data.local.V2AppearancePreferenceStore.update(context) {
-                                                it.copy(accentMode = com.nuvio.tv.domain.model.AccentMode.FIXED_THEME)
-                                            }
-                                        }
                                         if (theme == AppTheme.CUSTOM) {
                                             restoreCustomThemeFocus = true
                                             showCustomThemeDialog = true
@@ -323,7 +312,7 @@ fun ThemeSettingsContent(
                                         if (theme == AppTheme.CUSTOM) Modifier.focusRequester(customThemeFocusRequester)
                                         else Modifier
                                     ).then(
-                                        if (theme == uiState.selectedTheme && !fromArtwork) {
+                                        if (theme == uiState.selectedTheme) {
                                             Modifier.settingsJumpAnchor(
                                                 stringResource(R.string.appearance_color_theme),
                                                 androidx.compose.foundation.shape.CircleShape
@@ -331,30 +320,6 @@ fun ThemeSettingsContent(
                                         } else {
                                             Modifier
                                         }
-                                    )
-                                )
-                            }
-                            // Arc only: the accent taken from the artwork in view, in place of a fixed colour.
-                            if (v2Appearance != null) item(key = ARTWORK_ACCENT_CHIP) {
-                                val titleColour = rememberLastTitleColour()
-                                val swatchColour = titleColour ?: NuvioTheme.colors.Secondary
-                                ThemeSwatchChip(
-                                    theme = uiState.selectedTheme,
-                                    customColors = uiState.customThemeColors,
-                                    isSelected = fromArtwork,
-                                    label = stringResource(R.string.v2_colour_from_artwork),
-                                    swatch = { ArtworkSwatch(titleColour) },
-                                    swatchCheck = if (swatchColour.luminance() > 0.65f) Color.Black else Color.White,
-                                    onClick = { pickerAccentScope.launch {
-                                        com.nuvio.tv.data.local.V2AppearancePreferenceStore.update(context) {
-                                            it.copy(accentMode = com.nuvio.tv.domain.model.AccentMode.ADAPTIVE_ARTWORK)
-                                        }
-                                    } },
-                                    modifier = Modifier.focusRequester(artworkChipFocus).then(
-                                        if (fromArtwork) Modifier.settingsJumpAnchor(
-                                            stringResource(R.string.appearance_color_theme),
-                                            androidx.compose.foundation.shape.CircleShape
-                                        ) else Modifier
                                     )
                                 )
                             }
@@ -373,11 +338,14 @@ fun ThemeSettingsContent(
                         }
                         SettingsHorizontalScrollIndicators(state = themeRowState)
                     }
-                    if (fromArtwork) Text(
-                        text = stringResource(R.string.v2_colour_from_artwork_elsewhere, uiState.selectedTheme.localizedName()),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = NuvioTheme.colors.TextSecondary,
-                        modifier = Modifier.padding(horizontal = NuvioTheme.spacing.xs)
+                    // Arc only: title pages and the menus take their colour from the artwork in view.
+                    if (v2Appearance != null) SettingsToggleRow(
+                        title = stringResource(R.string.v2_follow_artwork_title),
+                        subtitle = stringResource(R.string.v2_follow_artwork_subtitle),
+                        checked = v2Appearance.accentMode == com.nuvio.tv.domain.model.AccentMode.ADAPTIVE_ARTWORK,
+                        onToggle = { followScope.launch {
+                            com.nuvio.tv.data.local.V2AppearancePreferenceStore.update(context) { it.withArtworkFollowToggled() }
+                        } }
                     )
                     if (LocalV2Appearance.current == null) {
                         val pickerScope = rememberCoroutineScope()
@@ -703,23 +671,19 @@ private fun ThemeSwatchChip(
     isSelected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    locked: Boolean = false,
-    label: String? = null,
-    swatch: (@Composable () -> Unit)? = null,
-    swatchCheck: Color = Color.White
+    locked: Boolean = false
 ) {
     var isFocused by remember { mutableStateOf(false) }
     val palette = remember(theme, customColors) { ThemeColors.getColorPalette(theme, customColors) }
     val chipShape = RoundedCornerShape(if (isV2Settings()) 12.dp else 18.dp)
     val lockedLabel = stringResource(R.string.support_nuvio_theme_locked)
-    val name = label ?: theme.localizedName()
+    val name = theme.localizedName()
     val description = if (locked) "$name, $lockedLabel" else name
 
     Card(
         onClick = onClick,
         modifier = modifier
-            // A chip with its own label grows to fit it in one line, so long translations line up with the colours.
-            .then(if (label != null) Modifier.widthIn(min = 96.dp) else Modifier.width(96.dp))
+            .width(96.dp)
             .settingsItemFocus(isFocused)
             .onFocusChanged { state ->
                 val nowFocused = state.isFocused
@@ -760,10 +724,9 @@ private fun ThemeSwatchChip(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(CircleShape)
-                    .then(if (swatch != null) Modifier else Modifier.background(palette.accentBrush())),
+                    .background(palette.accentBrush()),
                 contentAlignment = Alignment.Center
             ) {
-                swatch?.invoke()
                 if (locked) {
                     Box(
                         modifier = Modifier
@@ -782,7 +745,7 @@ private fun ThemeSwatchChip(
                     Icon(
                         imageVector = Icons.Default.Check,
                         contentDescription = stringResource(R.string.cd_selected),
-                        tint = if (swatch != null) swatchCheck else palette.onSecondary,
+                        tint = palette.onSecondary,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -919,32 +882,3 @@ internal fun AppTheme.localizedName(): String = when (this) {
     AppTheme.WHITE -> stringResource(R.string.theme_color_white)
     AppTheme.SILVER -> stringResource(R.string.theme_color_silver)
 }
-
-private const val ARTWORK_ACCENT_CHIP = "artwork_accent"
-
-/** The colour of the last title shown: null before any title, transparent for the moment it is being read. */
-@Composable
-private fun rememberLastTitleColour(): Color? {
-    val context = LocalContext.current
-    val state = com.nuvio.tv.ui.v2.appearance.LocalArtworkAccent.current ?: return null
-    val last = state.artwork ?: return null
-    var found by remember(last) { mutableStateOf(state.decoded[last]) }
-    LaunchedEffect(last) {
-        if (found != null) return@LaunchedEffect
-        val read = com.nuvio.tv.ui.v2.appearance.resolveCachedArtworkAccent(context, last.imageUrl)
-        if (read != null) state.decoded[last] = read
-        found = read ?: Color.Unspecified
-    }
-    val colour = found ?: return Color.Transparent
-    return if (colour == Color.Unspecified) NuvioTheme.colors.Secondary else colour
-}
-
-/** The title's colour; before any title, half the theme's colour and half a neutral tone. */
-@Composable
-private fun ArtworkSwatch(titleColour: Color?) {
-    Row(Modifier.fillMaxSize()) {
-        Box(Modifier.weight(1f).fillMaxHeight().background(titleColour ?: NuvioTheme.colors.Secondary))
-        Box(Modifier.weight(1f).fillMaxHeight().background(titleColour ?: NuvioTheme.colors.TextTertiary))
-    }
-}
-

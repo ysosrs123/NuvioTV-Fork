@@ -3,6 +3,9 @@
     <string name="ai_subs_badge">AI</string>
     <string name="ai_subs_translate_into">Terjemahkan ke %1$s</string>
     <string name="ai_subs_from_service">Dari bahasa Inggris · %1$s</string>
+    <string name="ai_subs_source">Sumber: %1$s</string>
+    <string name="ai_subs_source_stream">Sumber: subtitle dari stream</string>
+    <string name="ai_subs_source_file">Sumber: subtitle bawaan file</string>
     <string name="ai_subs_from_service_rougher">Dari bahasa Inggris · %1$s · kurang akurat</string>
     <string name="ai_subs_from_english_instead">Dari bahasa Inggris sebagai gantinya · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">Dari bahasa Inggris sebagai gantinya · %1$s · kurang akurat</string>
@@ -60,7 +63,7 @@
     <string name="ai_subs_keys_title">Kunci AI</string>
     <string name="ai_subs_keys_sub">Kunci Anda sendiri untuk terjemahan subtitle AI dan Scout: OpenRouter, Gemini, OpenAI, Claude, atau Groq. Ditambahkan lewat ponsel dan disimpan terenkripsi di TV ini.</string>
     <string name="ai_subs_quality_title">Terjemahan kualitas lebih tinggi</string>
-    <string name="ai_subs_quality_sub">OpenAI memakai GPT-6.1 Terra dan Claude tetap di Sonnet. Lebih lambat dan lebih mahal. Gemini dan Groq tidak terpengaruh.</string>
+    <string name="ai_subs_quality_all_sub">Setiap layanan memakai model yang lebih kuat: GPT-6.1 Terra di OpenAI, Gemini 3.6 Flash di Gemini, hanya Sonnet di Claude, keduanya di OpenRouter. Lebih lambat dan lebih mahal, dalam batas harian Anda. Groq hanya punya satu model.</string>
     <string name="ai_subs_limit_title">Batas harian AI</string>
     <string name="ai_subs_limit_sub">Biaya AI terbesar di profil ini setiap hari, untuk terjemahan dan Scout sekaligus. Sekitar %1$s terpakai hari ini. AI dijeda saat mencapai batas.</string>
     <string name="ai_subs_limit_search">Biaya AI terbesar di profil ini setiap hari, untuk terjemahan dan Scout sekaligus. AI dijeda saat mencapai batas.</string>

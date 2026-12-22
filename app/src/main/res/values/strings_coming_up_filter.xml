@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="coming_up_filter_on_hold">Shows on hold</string>
+    <string name="coming_up_filter_on_hold_sub">Shows you put on hold in Simkl</string>
+    <string name="coming_up_filter_not_started">Shows not started yet</string>
+    <string name="coming_up_filter_not_started_sub">Saved to a watchlist, Plan to watch or your library, with nothing watched</string>
+    <string name="coming_up_filter_films">Films</string>
+    <string name="coming_up_filter_films_sub">Upcoming films you saved</string>
+</resources>

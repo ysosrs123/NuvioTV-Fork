@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_follow_artwork_title">Farbe vom Titelbild übernehmen</string>
+    <string name="v2_follow_artwork_subtitle">Titelseiten übernehmen die Farbe aus dem Bild, auch für das Menü und die obere Leiste. Überall sonst gilt deine Farbe.</string>
+</resources>

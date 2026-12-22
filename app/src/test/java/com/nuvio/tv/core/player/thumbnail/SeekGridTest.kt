@@ -168,4 +168,13 @@ class SeekGridTest {
     @Test fun noSlotsNoStride() {
         assertEquals(null, SeekGrid.finestStoredStride(0, listOf(30, 3)) { true })
     }
+
+    @Test fun bigPictureReachesHalfTheGapWhileSparseUpToTwoAndAHalfMinutes() {
+        assertEquals(15, SeekGrid.centreReach(3, 30))
+        assertEquals(15, SeekGrid.centreReach(3, 60))
+        assertEquals(3, SeekGrid.centreReach(3, 6))
+        assertEquals(3, SeekGrid.centreReach(3, 1))
+        assertEquals(6, SeekGrid.centreReach(6, 12))
+        assertEquals(3, SeekGrid.centreReach(3, null))
+    }
 }

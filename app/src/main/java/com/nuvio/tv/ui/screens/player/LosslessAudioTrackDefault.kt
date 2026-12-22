@@ -192,6 +192,7 @@ internal class AudioTrackOutputs(
         "E-AC-3" -> MimeTypes.AUDIO_E_AC3
         "E-AC-3-JOC" -> MimeTypes.AUDIO_E_AC3_JOC
         "AC-3" -> MimeTypes.AUDIO_AC3
+        "FLAC" -> MimeTypes.AUDIO_FLAC
         else -> null
     }
 }

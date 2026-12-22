@@ -2179,6 +2179,19 @@ class PlayerSettingsDataStore @Inject constructor(
         store().edit { it[preferredAudioLanguageKey] = normalizeSelectableLanguageCode(language.ifBlank { AudioLanguageOption.DEVICE }) }
     }
 
+    /** True while this profile has no player settings saved or synced in, so it is a new profile. */
+    suspend fun isUntouched(): Boolean = store().data.first().asMap().isEmpty()
+
+    /** A new viewer hears a film in its own language first, then [deviceLanguage]; a saved choice is never replaced. */
+    suspend fun seedOriginalAudioFirst(deviceLanguage: String?) {
+        store().edit { prefs ->
+            if (prefs[preferredAudioLanguageKey] != null) return@edit
+            prefs[preferredAudioLanguageKey] = AudioLanguageOption.ORIGINAL
+            val second = deviceLanguage?.takeIf { it.isNotBlank() }?.let(::normalizeSecondaryAudioLanguageCode)
+            if (second != null && prefs[secondaryPreferredAudioLanguageKey] == null) prefs[secondaryPreferredAudioLanguageKey] = second
+        }
+    }
+
     suspend fun setSecondaryPreferredAudioLanguage(language: String?) {
         store().edit { prefs ->
             val normalizedLanguage = language?.takeIf { it.isNotBlank() }?.let(::normalizeSecondaryAudioLanguageCode)

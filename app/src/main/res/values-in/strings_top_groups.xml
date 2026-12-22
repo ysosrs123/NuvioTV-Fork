@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="top_groups_first">Grup rilis teratas dulu</string>
+    <string name="top_groups_first_sub">Dari sumber mana pun: terbaik di SeaDex, lalu tingkat TRaSH 1, 2, dan 3, jika cocok dengan TV dan kecepatanmu</string>
+    <string name="stream_reason_top_group">grup rilis teratas · %1$s</string>
+</resources>

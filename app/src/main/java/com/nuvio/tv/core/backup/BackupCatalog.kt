@@ -45,6 +45,7 @@ object BackupCatalog {
         profile("track_preference"),
         profile("calendar_settings"),
         profile("ambient_mode_settings"),
+        profile("stream_choice_settings"),
         profile("atmosphere"),
         profile("discover_selection"),
         profile("collections"),

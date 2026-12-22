@@ -223,18 +223,34 @@ internal fun prepareMpvSubtitleFonts(context: Context): File {
     val directory = File(context.filesDir, "subtitle-fonts-v1")
     check(directory.isDirectory || directory.mkdirs())
     syncImportedMpvSubtitleFonts(context, directory)
-    for (resource in mpvSubtitleFontResources()) {
-        val bytes = context.resources.openRawResource(resource).use { it.readBytes() }
-        val target = File(directory, "${context.resources.getResourceEntryName(resource)}.ttf")
-        if (!target.isFile || !target.readBytes().contentEquals(bytes)) {
-            val temporary = File(directory, "${target.name}.tmp")
-            temporary.writeBytes(bytes)
-            check(temporary.renameTo(target)) { "Could not install bundled subtitle font" }
+    val resources = mpvSubtitleFontResources()
+    val names = resources.map { "${context.resources.getResourceEntryName(it)}.ttf" }
+    val marker = File(directory, BUNDLED_FONTS_MARKER)
+    val stamp = bundledFontsStamp(com.nuvio.tv.BuildConfig.VERSION_CODE, names)
+    val markerText = if (marker.isFile) marker.readText() else null
+    if (!bundledFontsCurrent(markerText, stamp, names.map { File(directory, it) })) {
+        resources.forEachIndexed { index, resource ->
+            val bytes = context.resources.openRawResource(resource).use { it.readBytes() }
+            val target = File(directory, names[index])
+            if (!target.isFile || !target.readBytes().contentEquals(bytes)) {
+                val temporary = File(directory, "${target.name}.tmp")
+                temporary.writeBytes(bytes)
+                check(temporary.renameTo(target)) { "Could not install bundled subtitle font" }
+            }
         }
+        marker.writeText(stamp)
     }
     installMpvFallbackFont(context, directory)
     return directory
 }
+
+private const val BUNDLED_FONTS_MARKER = "bundled-fonts.version"
+
+/** The bundled fonts are compared byte for byte once per app version, not on every MPV start. */
+internal fun bundledFontsStamp(versionCode: Int, names: List<String>): String = "$versionCode:" + names.joinToString(",")
+
+internal fun bundledFontsCurrent(markerText: String?, stamp: String, targets: List<File>): Boolean =
+    markerText == stamp && targets.all { it.isFile && it.length() > 0L }
 
 private const val MPV_FALLBACK_FONT_ASSET = "subfont.ttf"
 private const val MPV_FALLBACK_FONT_VERSION = "1"

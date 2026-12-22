@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="licenses_attributions_seadex_body">Geriausi anime leidimai. Arc siunčia tik kūrinio AniList numerį. Kad tai sustabdytumėte, išjunkite Anime skiltyje Patikimos leidimų grupės.</string>
+    <string name="stream_reason_seadex_group">iš grupės, kurią SeaDex vertina geriausiai</string>
+    <string name="stream_reason_seadex_release">geriausias anime leidimas SeaDex svetainėje</string>
+</resources>

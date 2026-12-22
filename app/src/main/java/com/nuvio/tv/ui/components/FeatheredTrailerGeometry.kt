@@ -20,3 +20,14 @@ internal fun featheredTrailerWidth(width: Float, height: Float, fullScreen: Bool
 /** Fade from the image edge, with room for common cinema bars encoded into a 16:9 frame. */
 internal fun trailerVerticalFeatherInset(aspectRatio: Float): Float =
     ((1f - aspectRatio / 2.4f) / 2f).coerceIn(0f, .14f)
+
+/** Opacity across the image width: clear at both edges, solid from [edge] in. Positions run 0 to 1. */
+internal fun trailerFeatherSideStops(edge: Float): List<Pair<Float, Float>> = listOf(
+    0f to 0f, edge * .3f to .16f, edge to 1f, 1f - edge to 1f, 1f - edge * .3f to .16f, 1f to 0f
+)
+
+/** Opacity down the image: clear through [inset] (room for encoded bars), then solid from [inset] + [edge]. */
+internal fun trailerFeatherEndStops(inset: Float, edge: Float): List<Pair<Float, Float>> = listOf(
+    0f to 0f, inset to 0f, inset + edge * .3f to .16f, inset + edge to 1f,
+    1f - inset - edge to 1f, 1f - inset - edge * .3f to .16f, 1f - inset to 0f, 1f to 0f
+)

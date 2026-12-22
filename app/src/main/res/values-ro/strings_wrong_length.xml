@@ -1,0 +1,4 @@
+<resources>
+    <string name="player_check_wrong_length_title">Acest fișier poate fi alt titlu</string>
+    <string name="player_check_wrong_length">Acest fișier durează %1$d min, dar episodul ar trebui să dureze în jur de %2$d min. Sursa poate a trimis alt titlu. Dacă nu este episodul corect, alege altă sursă. Un final de sezon sau un episod special poate dura și el atât.</string>
+</resources>

@@ -1,0 +1,3 @@
+<resources>
+    <string name="seek_thumbnails_waiting_memory">Đang chờ bộ nhớ trên thiết bị này. Nếu vẫn thiếu, video sẽ phát mà không có ảnh thu nhỏ.</string>
+</resources>

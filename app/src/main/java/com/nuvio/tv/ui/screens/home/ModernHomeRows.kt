@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.ui.screens.home
 
+import com.nuvio.tv.ui.v2.appearance.rememberProgressFill
 import androidx.compose.ui.unit.Constraints
 import com.nuvio.tv.ui.v2.components.v2FocusDrawsOwnEdge
 import kotlin.math.roundToInt
@@ -26,6 +27,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
 import com.nuvio.tv.ui.v2.atmosphere.atmosphereFocusDetail
+import com.nuvio.tv.ui.v2.atmosphere.noirDollySource
 import com.nuvio.tv.ui.components.OwnFocusEdge
 import com.nuvio.tv.ui.components.focusZIndex
 import com.nuvio.tv.ui.v2.components.nuvioV2Focus
@@ -159,6 +161,8 @@ import com.nuvio.tv.domain.model.isPlaceholder
 import com.nuvio.tv.ui.components.ContinueWatchingCard
 import com.nuvio.tv.ui.components.continueWatchingArtworkWidth
 import com.nuvio.tv.ui.components.continueWatchingImageCacheKey
+import com.nuvio.tv.ui.components.continueWatchingBlur
+import com.nuvio.tv.ui.components.continueWatchingBlurRadiusPx
 import com.nuvio.tv.ui.components.posterTitleStyle
 import com.nuvio.tv.ui.components.continueWatchingImageModel
 import com.nuvio.tv.ui.components.continueWatchingShouldBlur
@@ -348,6 +352,8 @@ internal class RowFocusGlide {
     private var focusedIndex = -1
     // The focused card by key too: its index changes when items are added or moved in front of it.
     private var focusedKey: Any? = null
+    // The focused card's width when it took focus: a poster that grew while focused shrinks back to it.
+    private var widthAtFocus = 0
     private var lastMoveAt = 0L
     private var moves = 0
     /** Goes up each time the ring lands on another card, for the focus ring's arrival sweep; read while drawing. */
@@ -359,10 +365,13 @@ internal class RowFocusGlide {
         this.listState = listState
         val previous = focusedIndex
         val from = if (previous >= 0 && showing) ringPosition() else null
-        focusedIndex = index
         val info = listState.layoutInfo
+        val left = info.visibleItemsInfo.firstOrNull { it.index == previous }
+        val shrink = shrinkAhead(previous, index, left?.size ?: 0, widthAtFocus)
+        focusedIndex = index
         focusedKey = info.visibleItemsInfo.firstOrNull { it.index == index }?.key
         val card = cardOffset(index, info) ?: return
+        widthAtFocus = card.second
         if (previous != index) landingCount.intValue++
         showing = true
         val move = ++moves
@@ -376,7 +385,7 @@ internal class RowFocusGlide {
             scope.launch(start = CoroutineStart.UNDISPATCHED) { ringX.snapTo(card.first.toFloat()) }
             return
         }
-        val to = restingOffset(card.first, card.second, info)
+        val to = restingOffset(card.first - shrink, card.second, info)
         val glide = if (gap < ROW_GLIDE_MS) {
             tween<Float>(gap.toInt().coerceAtLeast(MIN_HELD_GLIDE_MS), easing = LinearEasing)
         } else {
@@ -399,6 +408,7 @@ internal class RowFocusGlide {
     }
 
     fun clear() {
+        widthAtFocus = 0
         focusedIndex = -1
         focusedKey = null
         moves++
@@ -450,6 +460,14 @@ internal class RowFocusGlide {
         return (offset - scroll).toFloat()
     }
 }
+
+/**
+ * How far a card moves left once the card left behind shrinks back: an expanded poster before it returns to the
+ * width it had when it took focus, so the ring aims where the card will be, not where it stands now.
+ */
+internal fun shrinkAhead(previous: Int, index: Int, previousWidth: Int, previousWidthAtFocus: Int): Int =
+    if (previous in 0 until index && previousWidthAtFocus > 0 && previousWidth > previousWidthAtFocus)
+        previousWidth - previousWidthAtFocus else 0
 
 internal const val ROW_GLIDE_MS = 180
 private const val SETTLE_GLIDE_MS = 120
@@ -609,6 +627,7 @@ private fun ModernContinueWatchingRowItem(
             // The focused card draws last, so its gliding ring passes over its neighbours.
             .focusZIndex(isCardFocusedState, 1f)
             .atmosphereFocusDetail(atmosphereStage, isCardFocusedState)
+            .noirDollySource(com.nuvio.tv.ui.v2.atmosphere.LocalNoirDolly.current, isCardFocusedState)
             .bringIntoViewRequester(bringIntoView)
             .focusRequester(requester)
             .onFocusChanged {
@@ -1190,7 +1209,9 @@ internal fun ModernRowSection(
                             widthPx = cwWidthPx
                             heightPx = cwHeightPx
                             if (widthPx <= 0 || heightPx <= 0) return
-                            cacheKey = continueWatchingImageCacheKey(model, widthPx, heightPx, blur)
+                            cacheKey = continueWatchingImageCacheKey(
+                                model, widthPx, heightPx, blur, continueWatchingBlurRadiusPx(density.density)
+                            )
                             extras = com.nuvio.tv.ui.components.continueWatchingFallbackExtras(payload.item, model)
                         } else {
                             val landscape = item.usesLandscapeCardTreatment(useLandscapePosters, addonLandscapeBackdropLogo)
@@ -1220,7 +1241,7 @@ internal fun ModernRowSection(
                                     .scale(coil3.size.Scale.FILL)
                                     .size(width = widthPx, height = heightPx)
                                     .apply {
-                                        if (blur) transformations(com.nuvio.tv.ui.util.BlurTransformation())
+                                        if (blur) transformations(continueWatchingBlur(density.density))
                                     }
                                     .build()
                             )
@@ -1634,8 +1655,8 @@ internal fun ModernRowSection(
 
 /** Reads the watched fade here, so each step of it rebuilds the artwork alone and not the whole card. */
 @Composable
-private fun WatchedPosterTint(dim: State<Float>, content: @Composable (ColorFilter?) -> Unit) {
-    content(watchedPosterFilter(dim.value))
+private fun WatchedPosterTint(dim: State<Float>, grey: State<Float>, content: @Composable (ColorFilter?) -> Unit) {
+    content(watchedPosterFilter(dim.value, grey.value))
 }
 
 @OptIn(ExperimentalTvMaterial3Api::class)
@@ -1959,6 +1980,7 @@ private fun ModernCarouselCard(
                 .semantics { contentDescription = cardDescription }
                 .rowFocusRing(focusedState, cardShape)
                 .atmosphereFocusDetail(atmosphereStage, focusedState)
+                .noirDollySource(com.nuvio.tv.ui.v2.atmosphere.LocalNoirDolly.current, focusedState)
                 .focusRequester(focusRequester)
                 .onFocusChanged {
                     focusedState.value = it.isFocused
@@ -2067,7 +2089,8 @@ private fun ModernCarouselCard(
                         )
                     } else if (hasImage && !posterFailed) {
                         val watchedDim = watchedPosterDim(isWatched, focusedState)
-                        WatchedPosterTint(watchedDim) { watchedFilter ->
+                        val noirGrey = com.nuvio.tv.ui.components.noirPosterGrey(focusedState)
+                        WatchedPosterTint(watchedDim, noirGrey) { watchedFilter ->
                             AsyncImage(
                                 model = imageModel,
                                 contentDescription = item.title,
@@ -2209,13 +2232,14 @@ private fun ModernCarouselCard(
                 }
 
                 item.progressFraction?.takeIf { it > 0f }?.let { fraction ->
+                    val barFill = rememberProgressFill()
                     Box(
                         modifier = Modifier
                             .align(Alignment.BottomStart)
                             .zIndex(2f)
                             .fillMaxWidth(fraction.coerceIn(0f, 1f))
                             .height(3.dp)
-                            .background(NuvioTheme.colors.Secondary)
+                            .drawBehind { drawRect(barFill()) }
                     )
                 }
 

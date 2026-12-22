@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Nuvio-test additions -->
+    <string name="speech_subs_row">Uit spraak (Engels)</string>
+    <string name="speech_subs_offer">Gemaakt op dit apparaat · gratis · er wordt niets verzonden</string>
+    <string name="speech_subs_too_slow">Te traag op dit apparaat</string>
+    <string name="speech_subs_downloading">Voorbereiden · %1$d%% van %2$d MB</string>
+    <string name="speech_subs_download_failed">Download gestopt · selecteer om opnieuw te proberen</string>
+    <string name="speech_subs_listening">Luistert op dit apparaat</string>
+    <string name="speech_subs_listening_ready">Luistert op dit apparaat · %1$d min klaar</string>
+    <string name="speech_subs_low_memory">Gepauzeerd zolang het apparaat weinig geheugen heeft</string>
+    <string name="speech_subs_dialog_title">Ondertitels maken uit spraak?</string>
+    <string name="speech_subs_dialog_body">Arc luistert op dit apparaat naar het Engelse geluid van de film en schrijft de ondertitels tijdens het afspelen. Er wordt niets verzonden en het kost niets. Er is eenmalig een download van %1$d MB nodig. De regels beginnen ongeveer 10 seconden na het inschakelen en sommige woorden kunnen fout zijn.</string>
+    <string name="speech_subs_download">Downloaden</string>
+    <string name="speech_subs_too_slow_notice">Dit apparaat is te traag om ondertitels uit spraak te maken terwijl een film speelt</string>
+    <string name="speech_subs_settings_title">Ondertitels uit spraak</string>
+    <string name="speech_subs_settings_sub">Engelse ondertitels, op dit apparaat gemaakt uit het geluid van de film, te kiezen in het ondertitelmenu</string>
+    <string name="speech_subs_switch_sub">Standaard uit. Aan biedt het ondertitelmenu Engelse ondertitels die dit apparaat uit het filmgeluid maakt. Gebruikt ongeveer 350 MB geheugen terwijl het werkt.</string>
+    <string name="speech_subs_model_title">Spraakmodel</string>
+    <string name="speech_subs_settings_downloaded">Gedownload · %1$d MB</string>
+    <string name="speech_subs_settings_absent">Niet gedownload</string>
+    <string name="speech_subs_settings_downloading">Downloaden · %1$d%%</string>
+    <string name="speech_subs_delete_title">Spraakmodel verwijderen?</string>
+    <string name="speech_subs_delete_body">Dit maakt %1$d MB vrij. Ondertitels uit spraak vragen de volgende keer om het opnieuw te downloaden.</string>
+    <string name="speech_subs_delete">Verwijderen</string>
+    <string name="speech_subs_keep">Behouden</string>
+    <string name="licenses_attributions_speech_subs_title">Ondertitels uit spraak</string>
+    <string name="licenses_attributions_speech_subs_body">Ondertitels uit spraak gebruiken NVIDIA Parakeet TDT 0.6B v2 (CC-BY-4.0, NVIDIA) in de int8 sherpa-onnx-export (k2-fsa), die alleen wordt gedownload als je die kiest.</string>
+</resources>

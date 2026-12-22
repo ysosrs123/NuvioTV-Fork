@@ -32,24 +32,25 @@ internal fun copyUsenetSources(store: BackupUsenetSourceStore, sourceProfileId: 
 }
 
 /**
- * Copies the media servers (address and user, to be signed in again by the new profile) and the built-in
- * Usenet providers and indexers from one profile to another.
+ * Copies the media servers (address and user, to be signed in again by the new profile unless [withSignIns]) and the
+ * built-in Usenet providers and indexers from one profile to another.
  */
 @Singleton
 class ProfileServersCopier @Inject constructor(
     private val servers: ServerRepository,
     private val usenet: UsenetSourceSettings
 ) {
-    suspend fun copy(sourceProfileId: Int, targetProfileId: Int): Result<Unit> = withContext(Dispatchers.IO) {
-        try {
-            require(sourceProfileId != targetProfileId)
-            servers.copyConnections(sourceProfileId, targetProfileId)
-            copyUsenetSources(usenet.asBackupStore(), sourceProfileId, targetProfileId)
-            Result.success(Unit)
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Exception) {
-            Result.failure(ProfileServersCopyException(error))
+    suspend fun copy(sourceProfileId: Int, targetProfileId: Int, withSignIns: Boolean = false): Result<Unit> =
+        withContext(Dispatchers.IO) {
+            try {
+                require(sourceProfileId != targetProfileId)
+                servers.copyConnections(sourceProfileId, targetProfileId, withSignIns)
+                copyUsenetSources(usenet.asBackupStore(), sourceProfileId, targetProfileId)
+                Result.success(Unit)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Result.failure(ProfileServersCopyException(error))
+            }
         }
-    }
 }

@@ -48,7 +48,8 @@ fun SourceStatusFilterChip(
     isSelectable: Boolean = true,
     onClick: () -> Unit,
     onFocusSelect: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null
 ) {
     var isFocused by remember { mutableStateOf(false) }
     if (com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null) {
@@ -61,6 +62,9 @@ fun SourceStatusFilterChip(
             val onPill = com.nuvio.tv.ui.v2.components.LocalFilterPillOnPill.current
             if (status == SourceChipStatus.LOADING) LoadingIndicator(
                 Modifier.size(SourceChipLoadingIndicatorSize), color = if (onPill) com.nuvio.tv.ui.v2.appearance.PureBlackLook.PillText else NuvioTheme.colors.TextSecondary)
+            if (icon != null) androidx.tv.material3.Icon(
+                imageVector = icon, contentDescription = null, modifier = Modifier.size(NuvioTheme.spacing.lg),
+                tint = if (onPill) com.nuvio.tv.ui.v2.appearance.PureBlackLook.PillText else NuvioTheme.colors.TextPrimary)
             Text(name, style = MaterialTheme.typography.labelLarge,
                 color = if (onPill) com.nuvio.tv.ui.v2.appearance.PureBlackLook.PillText else if (status == SourceChipStatus.ERROR) NuvioTheme.colors.Error else NuvioTheme.colors.TextPrimary)
         }
@@ -155,13 +159,20 @@ fun SourceStatusFilterChip(
         ),
         shape = FilterChipDefaults.shape(shape = RoundedCornerShape(20.dp))
     ) {
-        Text(
-            text = name,
-            modifier = Modifier.shimmer(isLoading),
-            style = MaterialTheme.typography.labelLarge.copy(
-                textDirection = name.contentTextDirection()
-            ),
-            color = textColor
-        )
+        androidx.compose.foundation.layout.Row(
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(NuvioTheme.spacing.sm)
+        ) {
+            if (icon != null) androidx.tv.material3.Icon(
+                imageVector = icon, contentDescription = null, modifier = Modifier.size(NuvioTheme.spacing.lg), tint = textColor)
+            Text(
+                text = name,
+                modifier = Modifier.shimmer(isLoading),
+                style = MaterialTheme.typography.labelLarge.copy(
+                    textDirection = name.contentTextDirection()
+                ),
+                color = textColor
+            )
+        }
     }
 }

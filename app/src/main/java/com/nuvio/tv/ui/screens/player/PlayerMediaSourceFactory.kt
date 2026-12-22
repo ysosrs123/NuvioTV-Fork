@@ -689,6 +689,7 @@ internal class PlayerMediaSourceFactory(
 
         val mediaSource = when {
             isHls && !forceDefaultFactory -> HlsMediaSource.Factory(httpDataSourceFactory)
+                .setExtractorFactory(EmbeddedTextTap.hls(androidx.media3.exoplayer.hls.HlsExtractorFactory.DEFAULT))
                 .setAllowChunklessPreparation(true)
                 .setLoadErrorHandlingPolicy(loadErrorHandlingPolicy)
                 .apply { drmSessionManager?.let { manager -> setDrmSessionManagerProvider { manager } } }
@@ -2000,6 +2001,15 @@ private class PlayerLoadErrorHandlingPolicy : DefaultLoadErrorHandlingPolicy(6) 
         IndexJumpDeadlineDataSource.retryDelayMsAfterGiveUp(loadErrorInfo.exception, loadErrorInfo.errorCount)
             ?.let { return it }
         val httpException = loadErrorInfo.exception.findCause<androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException>()
+        if (ProxyCardRule.stopsRetrying(
+                beforeFirstFrame = !com.nuvio.tv.core.player.PlayerSessionTracker.firstFrameShown,
+                proxyFailed = com.nuvio.tv.core.network.ArcProxy.problemSince(PlaybackConnectionEvents.sessionStartMs) != null,
+                sourceAnswered = httpException != null,
+                goesDirect = !com.nuvio.tv.core.network.ArcProxy.routes(loadErrorInfo.loadEventInfo.uri.toString())
+            )
+        ) {
+            return androidx.media3.common.C.TIME_UNSET
+        }
         if (httpException != null) {
             val code = httpException.responseCode
             if (isPermanentHttpStatus(code) || RefusalWatch.loaderStopsOn416(
@@ -2039,7 +2049,14 @@ private class PlayerLoadErrorHandlingPolicy : DefaultLoadErrorHandlingPolicy(6) 
                 rateLimitLastHitMs.set(0L)
                 return androidx.media3.common.C.TIME_UNSET
             }
-            return minOf(1000L * loadErrorInfo.errorCount, 5_000L)
+            return rateLimitRetryDelayMs(
+                loadErrorInfo.errorCount,
+                ParallelRangeRetryAfter.parseHeaderMs(
+                    httpException.headerFields.entries
+                        .firstOrNull { it.key?.equals("Retry-After", ignoreCase = true) == true }
+                        ?.value?.firstOrNull()?.trim()
+                )
+            )
         }
 
         // NuvioTV fork: a malformed-container error (a Usenet zero-fill hole the
@@ -2083,6 +2100,15 @@ private class PlayerLoadErrorHandlingPolicy : DefaultLoadErrorHandlingPolicy(6) 
 // fatal so mid-play source failover can act. Longer delays failover; shorter gives up on storms that recover.
 internal const val RATE_LIMIT_STREAK_CEILING_MS = 120_000L
 internal const val RATE_LIMIT_START_CEILING_MS = 15_000L
+
+// Kept under the streak's quiet reset, so waiting as asked never restarts the streak and hides a source that keeps refusing.
+internal const val RATE_LIMIT_RETRY_AFTER_CAP_MS = 8_000L
+
+internal fun rateLimitRetryDelayMs(errorCount: Int, retryAfterMs: Long?): Long {
+    val backoff = minOf(1000L * errorCount, 5_000L)
+    val asked = retryAfterMs?.coerceIn(0L, RATE_LIMIT_RETRY_AFTER_CAP_MS) ?: 0L
+    return maxOf(backoff, asked)
+}
 
 internal fun rateLimitStreakCeilingMs(beforeFirstFrame: Boolean): Long =
     if (beforeFirstFrame) RATE_LIMIT_START_CEILING_MS else RATE_LIMIT_STREAK_CEILING_MS

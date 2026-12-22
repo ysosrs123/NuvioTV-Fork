@@ -89,8 +89,6 @@
     <string name="servers_error_forbidden">למשתמש הזה אין גישה.</string>
     <string name="servers_error_failed">החיבור לשרת נכשל.</string>
     <string name="servers_error_website">הכתובת הזו פותחת אתר אינטרנט, לא שרת מדיה. יש להזין את הכתובת של השרת עצמו.</string>
-    <string name="servers_error_silo_website">לא נמצאה כתובת ה-Jellyfin של שרת ה-Silo הזה. ב-Silo פותחים את Settings &gt; Connect Apps &gt; Jellyfin-compatible app ומזינים את הכתובת שמופיעה תחת Server.</string>
-    <string name="servers_error_silo_jellyfin_off">אפליקציות Jellyfin כבויות בשרת ה-Silo הזה. אפשר לבקש מבעל השרת להפעיל אותן.</string>
     <string name="servers_error_profile_needed">יש להוסיף # ואת שם פרופיל ה-Silo בסוף שם המשתמש, למשל name#Profile או name#1234#Profile.</string>
     <string name="servers_error_profile_not_found">Silo קורא את החלק שאחרי ה-# האחרון כשם פרופיל, ואין פרופיל בשם הזה. אם יש # בשם המשתמש, יש להוסיף # ואת שם הפרופיל בסוף, למשל name#1234#Profile.</string>
     <string name="servers_error_profile_pin">לפרופיל ה-Silo הזה יש קוד PIN. יש להוסיף # ואת קוד ה-PIN לסיסמה, למשל password#1234.</string>
@@ -99,7 +97,6 @@
     <string name="servers_error_pin_wrong">קוד ה-PIN של הפרופיל שאחרי ה-# בסיסמה שגוי.</string>
     <string name="servers_error_temporary_password">סיסמת ה-Silo זמנית. יש להתחבר פעם אחת באתר של Silo כדי לבחור סיסמה חדשה.</string>
     <string name="servers_error_password_sign_in_off">ההתחברות עם סיסמה כבויה בשרת הזה. אפשר לבקש מבעל השרת חשבון עם סיסמה.</string>
-    <string name="servers_silo_hint">הכתובת שבה פותחים את Silo עובדת גם כאן. שם המשתמש והפרופיל נמצאים ב-Silo תחת Settings &gt; Connect Apps &gt; Jellyfin-compatible app.</string>
     <string name="servers_failure_auth">יש להתחבר מחדש לשרת הזה בהגדרות.</string>
     <string name="servers_failure_unreachable">השרת אינו זמין.</string>
     <string name="servers_failure_not_found">הפריט הזה כבר אינו זמין בשרת.</string>
@@ -132,15 +129,10 @@
     <string name="library_servers_empty_title">לא נבחרו ספריות</string>
     <string name="library_servers_empty_message">בוחרים אילו ספריות להציג בהגדרות, תחת תוכן וגילוי, ואז שרתי מדיה.</string>
     <string name="library_server_load_failed">טעינת %1$s נכשלה</string>
-    <string name="servers_add_silo_description">התחברות עם קוד, עם סיסמת Silo או עם כתובת ה-Jellyfin של Silo.</string>
+    <string name="servers_add_silo_description">התחברות עם קוד בטלפון או עם סיסמת Silo.</string>
     <string name="silo_setup_title">הוספת Silo</string>
     <string name="silo_setup_subtitle">הכתובת שבה פותחים את Silo עובדת גם כאן.</string>
-    <string name="silo_setup_how">אופן החיבור</string>
     <string name="silo_method_native">התחברות Silo</string>
-    <string name="silo_method_native_recommended">התחברות Silo (מומלץ)</string>
-    <string name="silo_method_native_description">התחברות עם קוד בטלפון או עם סיסמת Silo. עובד עם כל דרכי ההתחברות של השרת (סיסמה, OpenID Connect, LDAP, Tailscale). מביא את פרופילי ה-Silo ואת שורות מסך הבית של Silo.</string>
-    <string name="silo_method_jellyfin">תואם Jellyfin</string>
-    <string name="silo_method_jellyfin_description">משתמש בכתובת של Silo לאפליקציות Jellyfin, עם שם משתמש וסיסמה (name#Profile לפרופיל). הדרך שבה Nuvio Arc התחבר ל-Silo עד עכשיו.</string>
     <string name="silo_setup_next">הבא</string>
     <string name="silo_code_step_open">בטלפון, יש לסרוק את הקוד או לפתוח את %1$s</string>
     <string name="silo_code_step_sign_in">יש להתחבר שם כרגיל</string>

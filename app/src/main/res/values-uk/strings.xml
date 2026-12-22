@@ -2819,7 +2819,7 @@
     <string name="licenses_attributions_subtitle_fonts_title">Шрифти субтитрів</string>
     <string name="licenses_attributions_subtitle_fonts_body">Roboto, Montserrat, Asap Condensed і Noto Sans (з Noto Sans Arabic, Hebrew, Devanagari, Bengali і Tamil), автори: The Roboto Project Authors, The Montserrat Project Authors, The Asap Project Authors і The Noto Project Authors. Ліцензія SIL Open Font License, Version 1.1.</string>
     <string name="licenses_attributions_media_servers_title">Jellyfin, Emby, Silo та Plex</string>
-    <string name="licenses_attributions_media_servers_body">Nuvio Arc підключається до вашого власного сервера Jellyfin, Emby, Silo або Plex. Їхні назви та логотипи належать їхнім власникам. Nuvio Arc не афілійований з Jellyfin, Emby або Silo та не схвалений ними.</string>
+    <string name="licenses_attributions_media_servers_body">Nuvio Arc підключається до вашого власного сервера Jellyfin, Emby, Silo або Plex. Їхні назви та логотипи належать їхнім власникам. Nuvio Arc не афілійований з Plex, Jellyfin, Emby або Silo та не схвалений ними.</string>
     <string name="licenses_attributions_trash_title">TRaSH Guides</string>
     <string name="licenses_attributions_trash_body">Списки реліз-груп. Ліцензія MIT.</string>
     <string name="licenses_attributions_libdovi_title">libdovi</string>
@@ -2928,7 +2928,6 @@
     <string name="autoplay_quality_rules_title">Правила якості</string>
     <string name="autoplay_quality_rules_subtitle">Фільтри, сортування та рівні груп релізів у розділі «Підключені сервіси».</string>
     <string name="stream_sort_sources">Сортування джерел</string>
-    <string name="stream_sort_sources_sub">Порядок списку потоків. Обидва варіанти сортування дотримуються порядку роздільної здатності з ваших Правил якості.</string>
     <string name="stream_sort_sources_source_order">Порядок джерел</string>
     <string name="stream_sort_sources_best_first">Найкраща якість</string>
     <string name="stream_sort_sources_resolution_then_size">Роздільна здатність, потім розмір</string>
@@ -3321,7 +3320,6 @@
     <string name="v2_page_background_plain">Простий</string>
     <string name="v2_page_background_help">«За стилем» дає кожному стилю власну сторінку: зображення тайтлу за Frosted Glass, чорний фон за Pure Black і Obsidian. «Зображення» завжди показує вибраний тайтл, а Налаштування зберігають останній. «Простий» показує сторінку стилю без картинок.</string>
     <string name="v2_colour_from_artwork">Із зображення</string>
-    <string name="v2_colour_from_artwork_elsewhere">Кожна назва має власний колір на своїх сторінках. Деінде: %1$s.</string>
     <string name="theme_color_silver">Срібний</string>
     <string name="v2_glint_ring_title">Кільце відблиску</string>
     <string name="v2_glint_frost">Матовий відблиск</string>
@@ -3452,9 +3450,9 @@
     <string name="seek_thumbnails_mode_all">Усі роздільні здатності, включно з 4K</string>
     <string name="seek_thumbnails_mode_all_desc">Тайтли SD, HD і 4K. На менш потужних пристроях частина мініатюр 4K створюється лише на паузі або після зупинки перегляду.</string>
     <string name="seek_thumbnails_prepare_title">Створювати мініатюри до початку</string>
-    <string name="seek_thumbnails_prepare_subtitle">Створювати мініатюри перемотування до початку відтворення тайтлу.</string>
+    <string name="seek_thumbnails_prepare_subtitle">Створювати мініатюри перемотування до початку відтворення тайтлу. Корисно здебільшого для тайтлів у 4K на менш потужних пристроях.</string>
     <string name="seek_thumbnails_prepare_off">Вимк</string>
-    <string name="seek_thumbnails_prepare_off_desc">Відтворення починається одразу; мініатюри створюються на паузі та після зупинки перегляду.</string>
+    <string name="seek_thumbnails_prepare_off_desc">Відтворення починається одразу; мініатюри створюються під час відтворення. На менш потужних пристроях мініатюри 4K створюються на паузі та після зупинки перегляду.</string>
     <string name="seek_thumbnails_prepare_on">Увімк</string>
     <string name="seek_thumbnails_prepare_on_desc">Створювати мініатюри перемотування до початку тайтлу. \"Дивитися зараз\" або «Назад» запускає відтворення будь-коли.</string>
     <string name="seek_thumbnails_prepare_on_small_desc">На цьому пристрої фільми 4K завантажуються після створення їхніх мініатюр.</string>

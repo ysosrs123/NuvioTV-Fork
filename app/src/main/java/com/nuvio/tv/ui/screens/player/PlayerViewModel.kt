@@ -108,6 +108,7 @@ class PlayerViewModel @Inject constructor(
     private val cloudPlaybackSessionStore: CloudLibraryPlaybackSessionStore,
     private val streamBadgePresentation: com.nuvio.tv.core.streams.StreamBadgePresentation,
     private val debridSettingsDataStore: com.nuvio.tv.data.local.DebridSettingsDataStore,
+    private val streamRulesSource: com.nuvio.tv.core.streamrules.StreamRulesSource,
     private val playbackIssueReportRepository: com.nuvio.tv.data.repository.PlaybackIssueReportRepository,
     private val externalPlaybackTracker: com.nuvio.tv.core.player.ExternalPlaybackTracker,
     private val subtitleFileCache: com.nuvio.tv.core.player.SubtitleFileCache,
@@ -174,6 +175,7 @@ class PlayerViewModel @Inject constructor(
         cloudPlaybackSessionStore = cloudPlaybackSessionStore,
         streamBadgePresentation = streamBadgePresentation,
         debridSettingsDataStore = debridSettingsDataStore,
+        streamRulesSource = streamRulesSource,
         playbackIssueReportRepository = playbackIssueReportRepository,
         tvRecommendationManager = tvRecommendationManager,
         serverPlayback = serverPlayback,
@@ -1184,6 +1186,10 @@ class PlayerViewModel @Inject constructor(
             return
         }
         controller.releaseForBackground(atPause)
+    }
+
+    fun stopScrobbleForBackground() {
+        controller.emitBackgroundStopScrobble()
     }
 
     fun resumeForLifecycle() {

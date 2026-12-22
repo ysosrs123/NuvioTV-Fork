@@ -39,6 +39,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import retrofit2.Response
 import java.io.IOException
@@ -62,6 +63,10 @@ class ThumbnailCopyDebridTest {
             return true
         }
     }
+
+    // Every class in the run shares the app ledger, whose clock stands still here.
+    @Before
+    fun fullTorBoxBurst() = ConnectionLedger.app.refillTorBox()
 
     @Test
     fun aCopyInTheListIsUsedAndNeverRemoved() = runBlocking {

@@ -1,0 +1,4 @@
+<resources>
+    <string name="player_check_wrong_length_title">Denne filen er kanskje en annen tittel</string>
+    <string name="player_check_wrong_length">Denne filen varer %1$d min, men episoden skal vare omtrent %2$d min. Kilden har kanskje sendt en annen tittel. Hvis det ikke er riktig episode, velg en annen kilde. En sesongfinale eller en spesialepisode kan også vare så lenge.</string>
+</resources>

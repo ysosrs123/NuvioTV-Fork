@@ -88,6 +88,7 @@ class TrailerServiceLanguageFallbackTest {
         every { Log.e(any<String>(), any<String>()) } returns 0
         every { Log.e(any<String>(), any<String>(), any<Throwable>()) } returns 0
         every { extractor.isRateLimited() } returns false
+        every { extractor.isBotChecked() } returns false
         every { extractor.unplayableReason(any()) } returns YouTubeUnplayableReason.UNAVAILABLE
         coEvery { tmdb.tmdbToImdb(any(), any()) } answers { "tt" + firstArg<Int>().toString().padStart(7, '0') }
         coEvery { imdb.resolveFromDataService(any()) } returns null

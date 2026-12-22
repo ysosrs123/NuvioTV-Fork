@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.screens.player
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -68,6 +70,7 @@ internal fun PartyPanelOverlay(
                     RoundedCornerShape(if (LocalV2Appearance.current != null) NuvioTheme.radii.xxl else NuvioTheme.radii.xl),
                     NuvioTheme.colors.BackgroundElevated
                 )
+                .verticalScroll(rememberScrollState())
                 .padding(NuvioTheme.spacing.xl),
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md),
         ) {

@@ -58,6 +58,7 @@ internal fun PlayerRuntimeController.showSubtitleTimingDialog() {
         it.copy(
             showSubtitleTimingDialog = true,
             showSubtitleOverlay = false,
+            subtitleSyncPanel = null,
             showSubtitleStylePanel = false,
             showSubtitleDelayOverlay = false,
             showMoreDialog = false,
@@ -114,7 +115,7 @@ internal fun PlayerRuntimeController.applySubtitleAutoSyncCue(cueStartTimeMs: Lo
         )
     }
     // Remember the delay so it survives to the next session (issue #1063).
-    persistTrackPreference()
+    persistSubtitleDelaySoon()
     refreshActiveSubtitleTrackAfterTimingChange()
     scheduleHideSubtitleDelayOverlay()
 }

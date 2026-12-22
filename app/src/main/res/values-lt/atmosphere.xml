@@ -24,6 +24,8 @@
     <string name="atmosphere_theme_cinema">Kino vakaras</string>
     <string name="atmosphere_theme_sakura">Sakura</string>
     <string name="atmosphere_theme_neon">Neon City</string>
+    <string name="atmosphere_theme_noir">Noir</string>
+    <string name="atmosphere_theme_bioluminescent">Bioliuminescencija</string>
 
     <string name="atmosphere_when_christmas">Nuo gruodžio 1 iki 26 d.</string>
     <string name="atmosphere_when_new_year">Gruodžio 31 ir sausio 1 d.</string>
@@ -71,6 +73,8 @@
     <string name="atmosphere_about_cinema">Projektoriaus spindulys su dulkėmis ir smulkiais kino grūdeliais</string>
     <string name="atmosphere_about_sakura">Vyšnių žiedlapiai ir švelniai rožinis vaizdas</string>
     <string name="atmosphere_about_neon">Miesto šviesos, lengvas lietus ir violetinis vaizdas</string>
+    <string name="atmosphere_about_noir">Nespalvotas vaizdas, lietus ant stiklo ir šviesa pro žaliuzes</string>
+    <string name="atmosphere_about_bioluminescent">Gilus vanduo naktį, kur kiekvienas judesys siunčia gyvos šviesos žiedą</string>
     <string name="atmosphere_try_hint">Palaikykite nuspaudę OK, kad išbandytumėte ekrane Pagrindinis %1$d s</string>
     <string name="atmosphere_quiet_small_device">Judantys efektai išjungti: šis įrenginys jiems per silpnas</string>
     <string name="atmosphere_quiet_animations_off">Judantys efektai išjungti, nes šiame įrenginyje išjungtos animacijos</string>

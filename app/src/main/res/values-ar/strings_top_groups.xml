@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="top_groups_first">أفضل مجموعات الإصدار أولًا</string>
+    <string name="top_groups_first_sub">من أي مصدر: الأفضل على SeaDex، ثم مستويات TRaSH 1 و2 و3، إن ناسب تلفازك وسرعتك</string>
+    <string name="stream_reason_top_group">أفضل مجموعة إصدار · %1$s</string>
+</resources>

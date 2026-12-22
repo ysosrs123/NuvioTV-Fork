@@ -3,6 +3,9 @@
     <string name="ai_subs_badge">AI</string>
     <string name="ai_subs_translate_into">תרגום ל%1$s</string>
     <string name="ai_subs_from_service">מאנגלית · %1$s</string>
+    <string name="ai_subs_source">מקור: %1$s</string>
+    <string name="ai_subs_source_stream">מקור: הכתוביות של הזרם</string>
+    <string name="ai_subs_source_file">מקור: הכתוביות שבקובץ</string>
     <string name="ai_subs_from_service_rougher">מאנגלית · %1$s · פחות מדויק</string>
     <string name="ai_subs_from_english_instead">במקום זאת מאנגלית · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">במקום זאת מאנגלית · %1$s · פחות מדויק</string>
@@ -60,7 +63,7 @@
     <string name="ai_subs_keys_title">מפתחות AI</string>
     <string name="ai_subs_keys_sub">המפתח האישי שלכם לתרגום כתוביות ב-AI ול-Scout: OpenRouter, Gemini, OpenAI, Claude או Groq. מתווסף מהטלפון ונשמר מוצפן בטלוויזיה הזו.</string>
     <string name="ai_subs_quality_title">תרגומים באיכות גבוהה יותר</string>
-    <string name="ai_subs_quality_sub">OpenAI משתמש ב-GPT-6.1 Terra ו-Claude נשאר על Sonnet. איטי יותר ויקר יותר. Gemini ו-Groq לא מושפעים.</string>
+    <string name="ai_subs_quality_all_sub">כל שירות משתמש במודל החזק יותר שלו: GPT-6.1 Terra ב-OpenAI, Gemini 3.6 Flash ב-Gemini, רק Sonnet ב-Claude, ושניהם ב-OpenRouter. איטי ויקר יותר, במסגרת המגבלה היומית. ל-Groq יש מודל אחד.</string>
     <string name="ai_subs_limit_title">מגבלה יומית ל-AI</string>
     <string name="ai_subs_limit_sub">הסכום המרבי ש-AI יכול לעלות בפרופיל הזה בכל יום, לתרגום ול-Scout יחד. היום נוצלו בערך %1$s. ה-AI מושהה במגבלה.</string>
     <string name="ai_subs_limit_search">הסכום המרבי ש-AI יכול לעלות בפרופיל הזה בכל יום, לתרגום ול-Scout יחד. ה-AI מושהה במגבלה.</string>

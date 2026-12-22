@@ -14,6 +14,7 @@ import android.os.Build
 import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
+import android.view.Choreographer
 import android.view.View
 import android.view.ViewGroup
 import androidx.compose.foundation.layout.Spacer
@@ -29,7 +30,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -40,7 +40,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
@@ -71,6 +73,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlin.math.cos
 import kotlin.math.sin
@@ -163,14 +166,13 @@ internal object AtmosMoodPicker {
  * gives the theme up for the session.
  */
 internal class AtmosStepDown(
-    frameSeconds: Float = 1f / 60f,
+    private val frameSeconds: Float = 1f / 60f,
     private val windowSeconds: Float = 3f,
     private val lateShare: Float = 0.15f,
     private val settleSeconds: Float = 2f,
     private val restSeconds: Float = 60f,
     private val tries: Int = 3
 ) {
-    private val lateSeconds = frameSeconds * 1.5f
     private var seconds = 0f
     private var frames = 0
     private var late = 0
@@ -191,7 +193,8 @@ internal class AtmosStepDown(
         lateWindows = 0
     }
 
-    fun frame(dt: Float): Boolean {
+    /** [frameSeconds] is what this one frame was allowed to take, so a frame drawn at half rate is judged as such. */
+    fun frame(dt: Float, frameSeconds: Float = this.frameSeconds): Boolean {
         if (off) return false
         if (resting > 0f) {
             resting -= dt
@@ -206,7 +209,7 @@ internal class AtmosStepDown(
         }
         seconds += dt
         frames++
-        if (dt > lateSeconds) late++
+        if (dt > frameSeconds * 1.5f) late++
         if (seconds < windowSeconds) return false
         val tooMany = frames >= 30 && late >= frames * lateShare
         seconds = 0f
@@ -241,6 +244,7 @@ internal class AtmosMoveWatch(private val pauseAfter: Float = PAUSE_AFTER_SECOND
     private var movingFor = 0f
     private var quietFor = gap
     val resting: Boolean get() = movingFor >= pauseAfter
+    val movedRecently: Boolean get() = quietFor < gap
 
     fun frame(moving: Boolean, dt: Float): Boolean {
         if (moving) {
@@ -303,19 +307,38 @@ internal fun atmosTooHot(headroom: Float, thermalStatus: Int): Boolean =
 internal fun atmosFrameSeconds(refreshRate: Float, everyOther: Boolean): Float =
     maxOf(1f / refreshRate, 1f / 60f) * if (everyOther) 2f else 1f
 
+/** The effects move on every other frame while the page moves, unless "60" in the switch keeps every frame. */
+internal fun atmosHalfRate(everyOther: Boolean, movedRecently: Boolean, switch: String): Boolean =
+    everyOther || (movedRecently && "60" !in switch)
+
 private const val FULL_DETAIL_WIDTH = 1920
 
 /** Half-size drawing costs a 4K box as much as full size, so it is only there to be asked for. */
 internal fun atmosHalfSize(switch: String): Boolean = "half" in switch && "full" !in switch
 
 /**
- * On panels wider than 1080p the effects move on every other frame; "60" and "30" in the switch say otherwise. The
- * Performance level keeps every frame and draws fewer flakes instead.
+ * On panels wider than 1080p, and at the Performance level where the box has no graphics to spare, the effects move on
+ * every other frame; "60" and "30" in the switch say otherwise.
  */
-internal fun atmosEveryOtherFrame(switch: String, widthPx: Int, refreshRate: Float): Boolean = when {
+internal fun atmosEveryOtherFrame(switch: String, widthPx: Int, refreshRate: Float, performance: Boolean = false): Boolean = when {
     "60" in switch -> false
     "30" in switch -> true
-    else -> refreshRate >= 50f && widthPx > FULL_DETAIL_WIDTH
+    else -> refreshRate >= 50f && (performance || widthPx > FULL_DETAIL_WIDTH)
+}
+
+/**
+ * Runs [block] in the next display frame. It asks the display for the frame itself rather than going through Compose,
+ * whose frame clock would wake the whole page's recomposer on every frame even though nothing in it has changed.
+ */
+private suspend fun atmosFrame(block: (Long) -> Unit) {
+    val choreographer = Choreographer.getInstance()
+    suspendCancellableCoroutine { done ->
+        val callback = Choreographer.FrameCallback { now ->
+            if (done.isActive) done.resumeWith(runCatching { block(now) })
+        }
+        choreographer.postFrameCallback(callback)
+        done.invokeOnCancellation { choreographer.removeFrameCallback(callback) }
+    }
 }
 
 /** debug.arc.atmos, for measuring on a box: "half" draws at half size, "30" or "60" sets the rate whatever the panel. */
@@ -384,7 +407,7 @@ fun AtmosphereEffectLayer(
     val focusStage = if (home && countsForSession && motion.hasFocusDetail) LocalAtmosphereFocusStage.current else null
     val window = LocalView.current
     val refreshRate = LocalView.current.display?.refreshRate?.takeIf { it >= 20f } ?: 60f
-    val everyOther = atmosEveryOtherFrame(drawSwitch, window.width, refreshRate)
+    val everyOther = atmosEveryOtherFrame(drawSwitch, window.width, refreshRate, tier == AtmosTier.PERFORMANCE)
     val stepDown = remember(motion, refreshRate) {
         if (countsForSession) AtmosphereReadout.layer(refreshRate, everyOther)
         AtmosStepDown(atmosFrameSeconds(refreshRate, everyOther))
@@ -445,6 +468,7 @@ fun AtmosphereEffectLayer(
     val pace by rememberUpdatedState(active.pace)
     val strong by rememberUpdatedState(active.strong)
     val layer = rememberGraphicsLayer()
+    val layerPlace = remember { arrayOfNulls<LayoutCoordinates>(1) }
     val surface = remember(motion, layer, sink) {
         AtmosSurface(layer, motion, sink) { w, h ->
             Log.i(TAG, "${theme.code}: drawing ${w}x$h on a ${window.width}x${window.height} screen, " +
@@ -480,6 +504,7 @@ fun AtmosphereEffectLayer(
                 var stillFor = RESUME_AFTER_SECONDS
                 var nextMoodIn = 600f + Random.nextFloat() * 300f
                 var tick = 0
+                var skipped = false
                 val moves = AtmosMoveWatch()
                 var shown = false
                 while (true) {
@@ -489,8 +514,14 @@ fun AtmosphereEffectLayer(
                         stillFor = 0f
                         moves.frame(true, 0f)
                     }
-                    withFrameNanos { now ->
-                        if (everyOther && last != 0L && tick++ % 2 == 1) return@withFrameNanos
+                    atmosFrame { now ->
+                        val half = atmosHalfRate(everyOther, moves.movedRecently, drawSwitch)
+                        if (half && last != 0L && tick++ % 2 == 1) {
+                            skipped = true
+                            return@atmosFrame
+                        }
+                        val afterSkip = skipped
+                        skipped = false
                         val elapsed = if (last == 0L) 0f else (now - last) / 1_000_000_000f
                         val dt = elapsed.coerceAtMost(0.05f)
                         last = now
@@ -504,7 +535,7 @@ fun AtmosphereEffectLayer(
                         }
                         if (env.master < 1f) {
                             stepDown.settle()
-                        } else if (stepsDown && elapsed > 0f && stepDown.frame(elapsed)) {
+                        } else if (stepsDown && elapsed > 0f && stepDown.frame(elapsed, atmosFrameSeconds(refreshRate, afterSkip))) {
                             Log.i(TAG, "${theme.code}: effects at ${stepDown.scale}" + if (stepDown.off) ", off until restart" else "")
                             if (countsForSession) AtmosphereReadout.stepScale = stepDown.scale
                             if (stepDown.off) {
@@ -519,10 +550,14 @@ fun AtmosphereEffectLayer(
                             nextMoodIn = 600f + Random.nextFloat() * 300f
                             motion.setMood(AtmosMoodPicker.pick(theme, motion.moodNames, strong, onHome = home && countsForSession), MOOD_BLEND_SECONDS)
                         }
+                        if (focusStage != null && motion.followsCard) {
+                            val placed = layerPlace[0]
+                            focusStage.measure(placed, (placed?.size?.width ?: 0) / STAGE_W, mirrored)
+                        }
                         if (env.master > 0f) motion.step(dt)
                         themeSound.frame(motion)
                         val showing = env.master > 0f
-                        if (!showing && !shown) return@withFrameNanos
+                        if (!showing && !shown) return@atmosFrame
                         shown = showing
                         showFrame()
                         if (focusStage != null) {
@@ -538,7 +573,7 @@ fun AtmosphereEffectLayer(
     // Clipped to its own strip, so each frame changes only that strip of the screen and not the whole page under it.
     val area = if (home) Modifier.fillMaxHeight((motion.homeReach / STAGE_H).coerceAtMost(1f)).then(modifier) else modifier
     Spacer(
-        area.atmosDrawSize().graphicsLayer(clip = true).drawBehind {
+        area.atmosDrawSize().graphicsLayer(clip = true).onPlaced { layerPlace[0] = it }.drawBehind {
             surface.place(IntSize(size.width.toInt(), size.height.toInt()), Density(this.density, fontScale))
             drawLayer(layer)
         }

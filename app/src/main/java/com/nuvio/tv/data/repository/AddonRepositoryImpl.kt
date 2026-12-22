@@ -172,16 +172,6 @@ class AddonRepositoryImpl(
     private val failedManifestLock = Any()
     private var failedManifestRetryJob: Job? = null
 
-    init {
-        syncScope.launch {
-            try {
-                loadManifestCacheFromDisk()
-            } finally {
-                diskCacheLoaded.complete(Unit)
-            }
-        }
-    }
-
     private fun isCacheStale(): Boolean =
         clock() - lastManifestRefreshAttemptTime > MANIFEST_CACHE_TTL_MS
 
@@ -436,8 +426,15 @@ class AddonRepositoryImpl(
         }
         .onEach { (addons, _) -> ArcSetupSize.noteAddons(addons); com.nuvio.tv.core.assessment.HeavySetup.note(addons) }
 
-    // After every field above: on an immediate dispatcher the collector runs inside the constructor.
+    // After every field above: both can run before the constructor has finished.
     init {
+        syncScope.launch {
+            try {
+                loadManifestCacheFromDisk()
+            } finally {
+                diskCacheLoaded.complete(Unit)
+            }
+        }
         syncScope.launch {
             observeInstalledAddonsSource().collect { (addons, markLoaded) ->
                 _installedAddons.value = addons

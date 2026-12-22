@@ -44,6 +44,10 @@ object ArcHeartbeat {
         ComponentCallbacks2.TRIM_MEMORY_COMPLETE
     )
     internal const val HEADER = "--- Arc last minute before the exit ---"
+    internal const val INTRO_PREFIX = "Intro: "
+    private const val STEPS_PREFIX = "Start steps: "
+    private const val GRAPHICS_KEPT = 10
+    private val DETAIL_GRAPHICS = Regex("""^Memory detail: graphics (\d+) MB""")
     private val RUNNING_NUMBER = Regex("[-_ #]?\\d+$")
 
     @Volatile private var files: List<File> = emptyList()
@@ -65,7 +69,11 @@ object ArcHeartbeat {
     private var detailNativeMb = 0L
     @Volatile private var earlyWrites = 0
     @Volatile private var seenInFront = false
-    private val EARLY_WRITE_STEPS = setOf("activity_create", "first_frame", "prefs_ready", "home_composed", "home_content")
+    private val INTRO_STEPS = setOf("intro_surface", "intro_started", "intro_fallback", "intro_finished")
+    private val EARLY_WRITE_STEPS = setOf("activity_create", "first_frame", "prefs_ready", "home_composed", "home_content") + INTRO_STEPS
+    // The memory breakdown walks the whole memory map, so an early write takes it only with no entrance on screen.
+    private val EARLY_DETAIL_STEPS = setOf("home_content", "intro_finished")
+    private val graphicsTrend = ArrayDeque<Long>(GRAPHICS_KEPT)
 
     fun isPlaying(): Boolean = runCatching(playing).getOrDefault(false)
 
@@ -98,11 +106,20 @@ object ArcHeartbeat {
         writeSoon = { runCatching { executor.execute { runCatching { write(app, target) } } } }
         com.nuvio.tv.core.util.ColdSteps.onStep = { step ->
             if (step == "activity_create" && fullWritten) writeSoon?.invoke()
-            if (step in EARLY_WRITE_STEPS && !fullWritten && earlyWrites < EARLY_WRITE_STEPS.size &&
+            if (fullWritten && step in EARLY_DETAIL_STEPS && introOffScreen(com.nuvio.tv.core.util.IntroRun.state)) {
+                freshReadings = true
+                writeSoon?.invoke()
+            } else if (step in INTRO_STEPS && fullWritten) {
+                runCatching { executor.execute { runCatching { patchIntro(target) } } }
+            } else if (step in EARLY_WRITE_STEPS && !fullWritten && earlyWrites < EARLY_WRITE_STEPS.size &&
                 processUpMs() < FIRST_AFTER_S * 1000
             ) {
                 earlyWrites++
-                runCatching { executor.execute { runCatching { if (!fullWritten) writeEarly(target) } } }
+                runCatching {
+                    executor.execute {
+                        runCatching { if (!fullWritten) writeEarly(target, step) else if (step in INTRO_STEPS) patchIntro(target) }
+                    }
+                }
             }
         }
     }
@@ -121,18 +138,49 @@ object ArcHeartbeat {
     }
 
     /** Before the first full snapshot: only how far the start got, so a freeze in the first seconds still has it. */
-    private fun writeEarly(target: File) {
+    private fun writeEarly(target: File, step: String) {
+        val nowMs = SystemClock.elapsedRealtime()
+        val nativeMb = Debug.getNativeHeapAllocatedSize() shr 20
+        if (step in EARLY_DETAIL_STEPS && introOffScreen(com.nuvio.tv.core.util.IntroRun.state)) readDetail(nowMs, nativeMb)
         val lines = buildList {
             add("time=${System.currentTimeMillis()}")
             add("${RunFiles.PID_PREFIX}${android.os.Process.myPid()}")
             add("Written: ${SimpleDateFormat("HH:mm:ss", Locale.US).format(Date())}")
             add("Process up: ${processUpMs() / 1000} s")
+            add("Native heap: $nativeMb MB")
+            detailLine?.let { add(HeartbeatCadence.withAge(it, nowMs - detailAtMs)) }
             com.nuvio.tv.core.util.ColdSteps.line(com.nuvio.tv.core.util.ColdSteps.snapshot())?.let(::add)
+            introLine(com.nuvio.tv.core.util.IntroRun.state)?.let(::add)
             if (seenInFrontNow()) add(RunFront.line(true))
         }
         val temp = File(target.parentFile, "$FILE_NAME.tmp")
         temp.writeText(lines.joinToString("\n"))
         temp.renameTo(target)
+    }
+
+    /** An entrance step after the first full snapshot: only the start steps and the intro line change, the rest stays. */
+    private fun patchIntro(target: File) {
+        val lines = target.takeIf { it.exists() }?.readLines()?.takeIf { it.firstOrNull()?.startsWith("time=") == true } ?: return
+        val patched = withIntro(
+            lines,
+            introLine(com.nuvio.tv.core.util.IntroRun.state),
+            com.nuvio.tv.core.util.ColdSteps.line(com.nuvio.tv.core.util.ColdSteps.snapshot())
+        )
+        val temp = File(target.parentFile, "$FILE_NAME.tmp")
+        temp.writeText(patched.joinToString("\n"))
+        temp.renameTo(target)
+    }
+
+    private fun readDetail(nowMs: Long, nativeMb: Long) {
+        MemoryDetail.line()?.let {
+            detailLine = it
+            detailAtMs = nowMs
+            detailNativeMb = nativeMb
+            graphicsMb(it)?.let { mb ->
+                if (graphicsTrend.size == GRAPHICS_KEPT) graphicsTrend.removeFirst()
+                graphicsTrend.addLast(mb)
+            }
+        }
     }
 
     /** A strong memory warning writes the snapshot at once, so a low-memory exit has the box as it was moments before. */
@@ -254,6 +302,41 @@ object ArcHeartbeat {
         return "Box meminfo: " + MEMINFO_FIELDS.joinToString(", ") { "$it ${kb[it]?.shr(10) ?: "?"} MB" }
     }
 
+    internal fun introOffScreen(state: com.nuvio.tv.core.util.IntroRun.State?): Boolean = state == null || state.ended
+
+    /** How the latest entrance went: `Intro: still mark (mali_utgard), ended`. */
+    internal fun introLine(state: com.nuvio.tv.core.util.IntroRun.State?): String? {
+        if (state == null) return null
+        val reason = state.reason?.let { ReportText.rawLine(it, 60) }
+        val what = when (state.stage) {
+            com.nuvio.tv.core.util.IntroRun.Stage.Still -> "still mark (${reason ?: "unknown"})"
+            com.nuvio.tv.core.util.IntroRun.Stage.Surface -> "surface made, no frame drawn yet"
+            com.nuvio.tv.core.util.IntroRun.Stage.Playing -> "surface playing"
+            com.nuvio.tv.core.util.IntroRun.Stage.Stopped -> "surface stopped (${reason ?: "unknown"}), still mark"
+        }
+        return "$INTRO_PREFIX$what, ${if (state.ended) "ended" else "on screen"}"
+    }
+
+    /** [lines] with the intro line after the start steps, both replaced when already there. */
+    internal fun withIntro(lines: List<String>, intro: String?, steps: String?): List<String> {
+        val out = lines.filterNot { it.startsWith(INTRO_PREFIX) }.toMutableList()
+        val at = out.indexOfFirst { it.startsWith(STEPS_PREFIX) }
+        if (steps != null) {
+            if (at >= 0) out[at] = steps else out.add(steps)
+        }
+        if (intro != null) {
+            val after = out.indexOfFirst { it.startsWith(STEPS_PREFIX) }
+            if (after >= 0) out.add(after + 1, intro) else out.add(intro)
+        }
+        return out
+    }
+
+    internal fun graphicsMb(detail: String): Long? = DETAIL_GRAPHICS.find(detail)?.groupValues?.get(1)?.toLongOrNull()
+
+    /** The graphics figure of each memory breakdown read this run, oldest first. */
+    internal fun graphicsTrendLine(values: List<Long>): String? =
+        values.takeIf { it.size >= 2 }?.joinToString(", ", prefix = "Graphics trend: ", postfix = " MB")
+
     internal fun withCut(entry: String, beforeMb: Long, afterMb: Long): String =
         if (entry.contains(" buffer ")) entry else "$entry buffer $beforeMb>$afterMb MB"
 
@@ -314,13 +397,10 @@ object ArcHeartbeat {
             meminfoLine(meminfo)?.let(::add)
             add("Thermal status: $thermal")
             if (HeartbeatCadence.due(detailLine?.let { detailAtMs }, detailNativeMb, nativeMb, nowMs, fresh, DETAIL_MOVE_MB)) {
-                MemoryDetail.line()?.let {
-                    detailLine = it
-                    detailAtMs = nowMs
-                    detailNativeMb = nativeMb
-                }
+                readDetail(nowMs, nativeMb)
             }
             detailLine?.let { add(HeartbeatCadence.withAge(it, nowMs - detailAtMs)) }
+            graphicsTrendLine(graphicsTrend.toList())?.let(::add)
             AddressSpaceSample.mapsLine(space, nowMs)?.let(::add)
             AddressSpaceSample.kindsLine(space, nowMs)?.let(::add)
             runCatching { NativeMemoryItems.line(context, names) }.getOrNull()?.let(::add)
@@ -336,6 +416,7 @@ object ArcHeartbeat {
             ArcSlowFrames.lines().takeLast(SLOW_FRAME_MINUTES).takeIf { it.isNotEmpty() }
                 ?.let { add("Slow frames: ${it.joinToString("; ")}") }
             com.nuvio.tv.core.util.ColdSteps.line(com.nuvio.tv.core.util.ColdSteps.snapshot())?.let(::add)
+            introLine(com.nuvio.tv.core.util.IntroRun.state)?.let(::add)
             add(RunFront.line(seenInFrontNow()))
             add(screenLine(
                 interactive = runCatching { context.getSystemService(PowerManager::class.java)?.isInteractive }.getOrNull(),

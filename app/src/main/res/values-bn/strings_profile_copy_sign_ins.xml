@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_copy_server_sign_ins_off">সার্ভার সাইন-ইন: কপি করবেন না</string>
+    <string name="profile_copy_server_sign_ins_on">সার্ভার সাইন-ইন: কপি করুন</string>
+    <string name="profile_copy_server_sign_ins_note">বিদ্যমান API কী ও সার্ভার রাখা হয়। সার্ভার সাইন-ইনও কপি হয়, তাই এই প্রোফাইল একই সার্ভার অ্যাকাউন্ট ব্যবহার করে।</string>
+</resources>

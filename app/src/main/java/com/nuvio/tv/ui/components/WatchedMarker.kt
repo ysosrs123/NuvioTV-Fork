@@ -106,8 +106,38 @@ fun watchedPosterSaturation(dim: Float): Float = 1f - (1f - WATCHED_SATURATION) 
 
 fun watchedPosterOpacity(dim: Float): Float = 1f - (1f - WATCHED_OPACITY) * dim.coerceIn(0f, 1f)
 
-fun watchedPosterFilter(dim: Float): ColorFilter? =
-    if (dim <= 0f) null else ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(watchedPosterSaturation(dim)) })
+fun watchedPosterFilter(dim: Float, grey: Float = 0f): ColorFilter? {
+    val saturation = minOf(watchedPosterSaturation(dim), 1f - grey.coerceIn(0f, 1f))
+    return when {
+        saturation >= 1f -> null
+        saturation <= 0f -> NoirGrey
+        else -> ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(saturation) })
+    }
+}
+
+private val NoirGrey = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
+
+/** True on Home while Noir is the atmosphere: every poster is black and white but the focused one. */
+val LocalNoirPosters = staticCompositionLocalOf { false }
+
+/** The hero's title logo under Noir: black and white like the rest of Home. */
+@Composable
+fun noirHeroFilter(): ColorFilter? = if (LocalNoirPosters.current) NoirGrey else null
+
+/** 1 while the poster is shown in black and white, easing to 0 as it takes the focus. */
+@Composable
+fun noirPosterGrey(focused: State<Boolean>): State<Float> {
+    if (!LocalNoirPosters.current) return NotDimmed
+    return focusDrivenFloat(focused, focusedValue = 0f, unfocusedValue = 1f, durationMillis = NOIR_FADE_MS)
+}
+
+/** Reads the grey here, so its fade rebuilds the artwork alone and not the whole card. */
+@Composable
+fun NoirPosterTone(grey: State<Float>, content: @Composable (ColorFilter?) -> Unit) {
+    content(if (grey === NotDimmed) null else watchedPosterFilter(0f, grey.value))
+}
+
+private const val NOIR_FADE_MS = 250
 
 fun Modifier.watchedPosterFade(dim: State<Float>): Modifier =
     if (dim === NotDimmed) this else graphicsLayer { alpha = watchedPosterOpacity(dim.value) }

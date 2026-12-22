@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.R
 import com.nuvio.tv.core.calendar.CalendarClock
+import com.nuvio.tv.core.calendar.ComingUpFilter
+import com.nuvio.tv.core.calendar.keeps
 import com.nuvio.tv.core.calendar.CALENDAR_COMING_UP_MAX
 import com.nuvio.tv.core.calendar.CalendarComingUpItem
 import com.nuvio.tv.core.calendar.CalendarComingUpWhen
@@ -142,10 +144,16 @@ fun calendarComingUpCard(
     )
 }
 
-/** Leaves out the titles hidden from Coming up; the Calendar keeps its own list. */
-fun calendarTitlesShownInComingUp(titles: List<CalendarTitleRecord>, hiddenKeys: Set<String>): List<CalendarTitleRecord> =
-    if (hiddenKeys.isEmpty()) titles
-    else titles.filterNot { title -> title.key in hiddenKeys || hiddenKeys.any { calendarKeyMatches(it, title.type, title.ids) } }
+/** Leaves out the titles hidden from Coming up and those [filter] turns off; the Calendar keeps its own list. */
+fun calendarTitlesShownInComingUp(
+    titles: List<CalendarTitleRecord>,
+    hiddenKeys: Set<String>,
+    filter: ComingUpFilter = ComingUpFilter()
+): List<CalendarTitleRecord> =
+    if (hiddenKeys.isEmpty() && filter.showsEverything) titles
+    else titles.filter { title ->
+        filter.keeps(title) && title.key !in hiddenKeys && hiddenKeys.none { calendarKeyMatches(it, title.type, title.ids) }
+    }
 
 /** Films and Coming up episodes without numbers show no "S1 E1". */
 val NextUpInfo.showsEpisodeCode: Boolean
@@ -323,16 +331,16 @@ class CalendarComingUpSource @Inject constructor(
                 val upcomingCards = upcoming.distinctUntilChanged { old, new -> upcomingCardSources(old) == upcomingCardSources(new) }
                 val withUpcoming = combine(shownKeys, upcomingCards) { shown, items -> shown to items }
                 val hiddenHere = settingsStore.settings
-                    .map { it?.comingUpHiddenKeys.orEmpty() to it?.comingUpRemoved.orEmpty() }
+                    .map { Triple(it?.comingUpHiddenKeys.orEmpty(), it?.comingUpRemoved.orEmpty(), it?.comingUpFilter ?: ComingUpFilter()) }
                     .distinctUntilChanged()
-                combine(calendar.state, zoneProvider.zones, withUpcoming, minutes, hiddenHere) { state, zone, (cw, upcomingItems), now, (comingUpHidden, removed) ->
+                combine(calendar.state, zoneProvider.zones, withUpcoming, minutes, hiddenHere) { state, zone, (cw, upcomingItems), now, (comingUpHidden, removed, filter) ->
                     val (shown, watchable) = cw
                     val ready = state.loaded && state.watched != null
                     if (!ready && upcomingItems.isEmpty()) return@combine emptyList()
                     val hidden = settingsStore.settings.value?.hiddenTitleKeys.orEmpty()
                     val calendarTitles = if (ready) state.titles else emptyList()
                     val calendarKeys = calendarTitles.mapTo(HashSet()) { it.key }
-                    val titles = calendarTitlesShownInComingUp(calendarTitlesWithUpcoming(calendarTitles, upcomingItems, zone, hidden), comingUpHidden)
+                    val titles = calendarTitlesShownInComingUp(calendarTitlesWithUpcoming(calendarTitles, upcomingItems, zone, hidden), comingUpHidden, filter)
                         .filterNot { calendarTitleInContinueWatching(watchable, it) }
                     val localContext = localizedContext()
                     val locale = localContext.resources.configuration.locales[0] ?: java.util.Locale.getDefault()

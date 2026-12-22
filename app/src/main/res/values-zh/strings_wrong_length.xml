@@ -1,0 +1,4 @@
+<resources>
+    <string name="player_check_wrong_length_title">此文件可能是另一部作品</string>
+    <string name="player_check_wrong_length">此文件时长 %1$d 分钟，但这一集应约为 %2$d 分钟。来源可能发送了另一部作品。如果不是正确的一集，请选择其他来源。季终集或特别篇也可能这么长。</string>
+</resources>

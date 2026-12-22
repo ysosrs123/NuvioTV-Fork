@@ -21,11 +21,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -93,6 +95,8 @@ internal fun PlaybackStreamSelectionSection(
         settings.streamAutoPlaySource
     }
 
+    StreamChoiceStyleRows(settings = settings, onOpenDialog = onOpenDialog)
+
     SettingsActionRow(
         title = stringResource(R.string.autoplay_stream_selection),
         subtitle = null,
@@ -105,22 +109,9 @@ internal fun PlaybackStreamSelectionSection(
         onClick = { onOpenDialog(PlaybackDialog.STREAM_AUTO_PLAY_MODE) }
     )
 
-    if (onOpenConnectedServices != null) {
-        SettingsActionRow(
-            title = stringResource(R.string.autoplay_quality_rules_title),
-            subtitle = stringResource(R.string.autoplay_quality_rules_subtitle),
-            onClick = onOpenConnectedServices,
-            modifier = if (qualityRulesFocusRequester != null) {
-                Modifier.focusRequester(qualityRulesFocusRequester)
-            } else {
-                Modifier
-            }
-        )
-    }
-
     SettingsActionRow(
         title = stringResource(R.string.stream_sort_sources),
-        subtitle = stringResource(R.string.stream_sort_sources_sub),
+        subtitle = sortSourcesSubtitle(),
         value = stringResource(settings.streamListSort.label()),
         onClick = { onOpenDialog(PlaybackDialog.STREAM_LIST_SORT) }
     )
@@ -173,37 +164,7 @@ internal fun PlaybackStreamSelectionSection(
         }
     }
 
-    val timeoutSeconds = settings.streamAutoPlayTimeoutSeconds
-    SliderSettingsItem(
-        title = stringResource(R.string.autoplay_timeout_title),
-        subtitle = stringResource(R.string.autoplay_timeout_sub),
-        values = PlayerSettings.STREAM_AUTOPLAY_TIMEOUT_VALUES,
-        selected = timeoutSeconds,
-        valueText = when (timeoutSeconds) {
-            0 -> stringResource(R.string.autoplay_timeout_instant)
-            PlayerSettings.STREAM_AUTOPLAY_TIMEOUT_UNLIMITED -> stringResource(R.string.autoplay_timeout_unlimited)
-            else -> "${timeoutSeconds}s"
-        },
-        onValueChange = { seconds -> onUpdate { setStreamAutoPlayTimeoutSeconds(seconds) } }
-    )
-
-    SliderSettingsItem(
-        title = stringResource(R.string.addon_stream_timeout_title),
-        subtitle = stringResource(R.string.addon_stream_timeout_sub),
-        values = PlayerSettings.ADDON_STREAM_TIMEOUT_VALUES,
-        selected = settings.addonStreamTimeoutSeconds,
-        valueText = "${settings.addonStreamTimeoutSeconds}s",
-        onValueChange = { seconds -> onUpdate { setAddonStreamTimeoutSeconds(seconds) } }
-    )
-
-    SliderSettingsItem(
-        title = stringResource(R.string.plugin_search_timeout_title),
-        subtitle = stringResource(R.string.plugin_search_timeout_sub),
-        values = PlayerSettings.PLUGIN_SEARCH_TIMEOUT_VALUES,
-        selected = settings.pluginSearchTimeoutSeconds,
-        valueText = "${settings.pluginSearchTimeoutSeconds}s",
-        onValueChange = { seconds -> onUpdate { setPluginSearchTimeoutSeconds(seconds) } }
-    )
+    com.nuvio.tv.ui.screens.settings.streamchoice.StartSpeedRow()
 
     SettingsToggleRow(
         title = stringResource(R.string.autoplay_reuse_last_link),
@@ -248,6 +209,11 @@ internal fun PlaybackStreamSelectionSection(
             onToggle = { onUpdate { setShowSourceLineReleaseGroup(!settings.showSourceLineReleaseGroup) } }
         )
     }
+
+    StreamChoiceAddonRows(
+        onOpenAdvancedRules = onOpenConnectedServices,
+        advancedRulesFocusRequester = qualityRulesFocusRequester
+    )
 }
 
 @Composable
@@ -633,10 +599,9 @@ private fun StreamAutoPlayProviderSelectionDialog(
     val focusedItem = remember(selectedItems, items) {
         items.firstOrNull { it in selectedItems }
     }
-
-    LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
-    }
+    val listState = rememberLazyListState(
+        initialFirstVisibleItemIndex = focusedItem?.let { items.indexOf(it) }?.coerceAtLeast(0) ?: 0
+    )
 
     NuvioDialog(
         onDismiss = {
@@ -647,50 +612,25 @@ private fun StreamAutoPlayProviderSelectionDialog(
         width = 560.dp,
         suppressFirstKeyUp = false
     ) {
+        PickListEntryFallback(focusRequester)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(max = 420.dp),
+                .heightIn(max = 420.dp)
+                .pickListEntry(focusRequester),
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
         ) {
-            Card(
+            AutoPlayPickRow(
+                label = allLabel,
+                isSelected = selected.isEmpty(),
                 onClick = { selected = emptySet() },
                 modifier = Modifier
-                    .fillMaxWidth()
                     .then(if (focusedItem == null) Modifier.focusRequester(focusRequester) else Modifier)
                     .semantics {
                         role = Role.RadioButton
                         this.selected = selected.isEmpty()
-                    },
-                colors = CardDefaults.colors(
-                    containerColor = if (selected.isEmpty()) NuvioTheme.colors.FocusBackground else NuvioTheme.colors.BackgroundCard,
-                    focusedContainerColor = NuvioTheme.colors.FocusBackground
-                ),
-                shape = CardDefaults.shape(shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp)),
-                scale = CardDefaults.scale(focusedScale = 1f)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = allLabel,
-                        color = if (selected.isEmpty()) NuvioTheme.colors.Primary else NuvioTheme.colors.TextPrimary,
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.weight(1f)
-                    )
-                    if (selected.isEmpty()) {
-                        Icon(
-                            imageVector = Icons.Default.Check,
-                            contentDescription = null,
-                            tint = NuvioTheme.colors.Primary,
-                            modifier = Modifier.height(20.dp)
-                        )
                     }
-                }
-            }
+            )
 
             if (items.isEmpty()) {
                 Text(
@@ -700,6 +640,7 @@ private fun StreamAutoPlayProviderSelectionDialog(
                 )
             } else {
                 LazyColumn(
+                    state = listState,
                     modifier = Modifier.heightIn(max = 300.dp),
                     verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = NuvioTheme.spacing.sm)
@@ -709,7 +650,9 @@ private fun StreamAutoPlayProviderSelectionDialog(
                         key = { it }
                     ) { item ->
                         val isSelected = item in selected
-                        Card(
+                        AutoPlayPickRow(
+                            label = item,
+                            isSelected = isSelected,
                             onClick = {
                                 selected = if (isSelected) {
                                     selected - item
@@ -718,43 +661,58 @@ private fun StreamAutoPlayProviderSelectionDialog(
                                 }
                             },
                             modifier = Modifier
-                                .fillMaxWidth()
                                 .then(if (item == focusedItem) Modifier.focusRequester(focusRequester) else Modifier)
                                 .semantics {
                                     role = Role.Checkbox
                                     toggleableState = if (isSelected) ToggleableState.On else ToggleableState.Off
-                                },
-                            colors = CardDefaults.colors(
-                                containerColor = if (isSelected) NuvioTheme.colors.FocusBackground else NuvioTheme.colors.BackgroundCard,
-                                focusedContainerColor = NuvioTheme.colors.FocusBackground
-                            ),
-                            shape = CardDefaults.shape(shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp)),
-                            scale = CardDefaults.scale(focusedScale = 1f)
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(14.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = item,
-                                    color = if (isSelected) NuvioTheme.colors.Primary else NuvioTheme.colors.TextPrimary,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                if (isSelected) {
-                                    Icon(
-                                        imageVector = Icons.Default.Check,
-                                        contentDescription = null,
-                                        tint = NuvioTheme.colors.Primary,
-                                        modifier = Modifier.height(18.dp)
-                                    )
                                 }
-                            }
-                        }
+                        )
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AutoPlayPickRow(
+    label: String,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var rowFocused by remember { mutableStateOf(false) }
+    Card(
+        onClick = onClick,
+        modifier = modifier
+            .fillMaxWidth()
+            .onFocusChanged { rowFocused = it.isFocused }
+            .settingsPickerRow(rowFocused, isSelected),
+        colors = settingsPickerRowColors(isSelected),
+        border = settingsPickerRowBorder(),
+        shape = CardDefaults.shape(androidx.compose.foundation.shape.RoundedCornerShape(10.dp)),
+        scale = CardDefaults.scale(focusedScale = 1f)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(NuvioTheme.spacing.lg),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = label,
+                color = settingsPickerText(if (isSelected) settingsPickerChosenText() else NuvioTheme.colors.TextPrimary, rowFocused),
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f)
+            )
+            if (isSelected) {
+                Spacer(modifier = Modifier.width(NuvioTheme.spacing.md))
+                Icon(
+                    imageVector = Icons.Default.Check,
+                    contentDescription = null,
+                    tint = settingsPickerTick(NuvioTheme.colors.Secondary, rowFocused),
+                    modifier = Modifier.size(20.dp)
+                )
             }
         }
     }

@@ -296,8 +296,14 @@ class PluginManager @Inject constructor(
     // Flow of all repositories
     val repositories: Flow<List<PluginRepository>> = dataStore.repositories
     
-    // Flow of all scrapers
-    val scrapers: Flow<List<ScraperInfo>> = dataStore.scrapers
+    // Flow of all scrapers belonging to an installed repository (excludes orphaned rows)
+    val scrapers: Flow<List<ScraperInfo>> = combine(
+        dataStore.scrapers,
+        dataStore.repositories
+    ) { scraperList, repoList ->
+        val repoIds = repoList.mapTo(HashSet(repoList.size)) { it.id }
+        scraperList.filter { it.repositoryId in repoIds }
+    }
     
     // Flow of plugins enabled state
     val pluginsEnabled: Flow<Boolean> = dataStore.pluginsEnabled
@@ -555,6 +561,13 @@ class PluginManager @Inject constructor(
         manifest: PluginManifest,
         providers: NewRepoProviders
     ): Result<PluginRepository> {
+        val existingRepo = dataStore.repositories.first()
+            .find { normalizeUrl(it.url) == normalizeUrl(canonicalManifestUrl) }
+        if (existingRepo != null) {
+            Log.d(TAG, "NuvioTV repository already exists: ${existingRepo.name} (${existingRepo.url})")
+            return Result.success(existingRepo)
+        }
+
         val repo = PluginRepository(
             id = UUID.randomUUID().toString(),
             name = manifest.name,
@@ -715,6 +728,43 @@ class PluginManager @Inject constructor(
         if (reordered.map { it.id } != currentRepos.map { it.id }) {
             dataStore.saveRepositories(reordered)
         }
+        pruneOrphanedScrapersLocked(reordered)
+    }
+
+    private suspend fun deleteScraperArtifact(scraper: ScraperInfo) {
+        if (scraper.type == RepositoryType.EXTERNAL_DEX) {
+            externalExtensionLoader.deleteExtension(scraper.id)
+        } else {
+            dataStore.deleteScraperCode(scraper.id)
+        }
+    }
+
+    // Repositories, scrapers and the deletes all use one profile: a profile switch between the reads
+    // would otherwise count every scraper of the new profile as orphaned.
+    private suspend fun pruneOrphanedScrapersLocked(
+        repositories: List<PluginRepository>? = null
+    ) {
+        if (com.nuvio.tv.data.local.PluginSyncProfile.current() != null) {
+            pruneOrphanedScrapersForProfile(repositories)
+            return
+        }
+        val profileId = dataStore.writableProfileId() ?: return
+        withContext(com.nuvio.tv.data.local.PluginSyncProfile(profileId)) {
+            pruneOrphanedScrapersForProfile(repositories)
+        }
+    }
+
+    private suspend fun pruneOrphanedScrapersForProfile(repositories: List<PluginRepository>?) {
+        val validRepoIds = (repositories ?: dataStore.repositories.first())
+            .mapTo(HashSet()) { it.id }
+        // An unreadable repository list also reads as empty; removing the last repository already removes its scrapers.
+        if (validRepoIds.isEmpty()) return
+        val currentScrapers = dataStore.scrapers.first()
+        val orphaned = currentScrapers.filter { it.repositoryId !in validRepoIds }
+        if (orphaned.isEmpty()) return
+        Log.w(TAG, "Pruning ${orphaned.size} orphaned scraper(s) with no matching repository")
+        orphaned.forEach { deleteScraperArtifact(it) }
+        dataStore.saveScrapers(currentScrapers.filter { it.repositoryId in validRepoIds })
     }
 
     /** Convenience overload for plain URL lists (no type hints) */
@@ -741,14 +791,15 @@ class PluginManager @Inject constructor(
      * whole list and concurrent repository downloads would drop each other's rows.
      */
     suspend fun refreshAllRepositories() {
+        reconcileMutex.withLock { pruneOrphanedScrapersLocked() }
         val now = System.currentTimeMillis()
-        val scrapers = dataStore.scrapers.first()
+        val activeScrapers = scrapers.first()
         val repos = dataStore.repositories.first()
             .filter { repo ->
                 // A download cut off before its count was settled leaves rows missing: retry those early.
                 isRepositoryRefreshDueAtStartup(
                     repo = repo,
-                    installedScrapers = scrapers.count { scraper -> scraper.repositoryId == repo.id },
+                    installedScrapers = activeScrapers.count { scraper -> scraper.repositoryId == repo.id },
                     nowMs = now,
                     minAgeMs = STARTUP_REFRESH_MIN_AGE_MS
                 )
@@ -836,13 +887,7 @@ class PluginManager @Inject constructor(
         val all = dataStore.scrapers.first()
         val dropped = scrapersDroppedFromRepo(all, repoId, listedIds)
         if (dropped.isEmpty()) return
-        dropped.forEach { scraper ->
-            if (scraper.type == RepositoryType.EXTERNAL_DEX) {
-                externalExtensionLoader.deleteExtension(scraper.id)
-            } else {
-                dataStore.deleteScraperCode(scraper.id)
-            }
-        }
+        dropped.forEach { deleteScraperArtifact(it) }
         val droppedIds = dropped.map { it.id }.toSet()
         dataStore.saveScrapers(all.filter { it.id !in droppedIds })
         Log.d(TAG, "Removed ${dropped.size} providers no longer listed by repo $repoId")
@@ -952,7 +997,7 @@ class PluginManager @Inject constructor(
         if (dexScraperIds.isNotEmpty()) {
             // Also load ALL dex scrapers from the same repos (not just enabled ones)
             // since extractors can live in any .cs3 file
-            val allDexIds = dataStore.scrapers.first()
+            val allDexIds = scrapers.first()
                 .filter { it.type == RepositoryType.EXTERNAL_DEX }
                 .map { it.id }
             withContext(Dispatchers.IO) {
@@ -1057,7 +1102,7 @@ class PluginManager @Inject constructor(
 
     private suspend fun preloadDexExtractors(scrapers: List<ScraperInfo>) {
         if (scrapers.none { it.type == RepositoryType.EXTERNAL_DEX }) return
-        val allDexIds = dataStore.scrapers.first()
+        val allDexIds = this.scrapers.first()
             .filter { it.type == RepositoryType.EXTERNAL_DEX }
             .map { it.id }
         if (allDexIds.isEmpty()) return
@@ -1317,6 +1362,10 @@ class PluginManager @Inject constructor(
     ) = withContext(Dispatchers.IO) {
         val baseUrl = manifestUrl.substringBeforeLast("/")
         val existingScrapers = dataStore.scrapers.first().toMutableList()
+        val existingRepoScrapers = existingScrapers.filter { it.repositoryId == repoId }
+        val repoDisabled = existingRepoScrapers.any {
+            it.manifestEnabled && !PluginSafety.isVideoEasyScraper(it.id, it.name, it.filename)
+        } && existingRepoScrapers.none { it.enabled }
         
         scraperInfos.forEach { info ->
             try {
@@ -1373,7 +1422,7 @@ class PluginManager @Inject constructor(
                 // Create scraper info
                 val scraperId = "$repoId:${info.id}"
                 val existingScraper = existingScrapers.firstOrNull { it.id == scraperId }
-                val defaultEnabled = !startOff && info.enabled &&
+                val defaultEnabled = !startOff && !repoDisabled && info.enabled &&
                     !PluginSafety.isVideoEasyScraper(
                         scraperId = info.id,
                         scraperName = info.name,
@@ -1422,6 +1471,9 @@ class PluginManager @Inject constructor(
         startOff: Boolean = false
     ): Int = withContext(Dispatchers.IO) {
         val existingScrapers = dataStore.scrapers.first().toMutableList()
+        val existingRepoScrapers = existingScrapers.filter { it.repositoryId == repoId }
+        val repoDisabled = existingRepoScrapers.any { it.manifestEnabled } &&
+            existingRepoScrapers.none { it.enabled }
         val downloadSemaphore = Semaphore(MAX_PARALLEL_DOWNLOADS)
         val newScrapers = java.util.Collections.synchronizedList(mutableListOf<ScraperInfo>())
 
@@ -1455,7 +1507,7 @@ class PluginManager @Inject constructor(
                             filename = plugin.url,
                             supportedTypes = supportedTypes,
                             enabled = existingScrapers.firstOrNull { it.id == scraperId }?.enabled
-                                ?: (!startOff && defaultExtensionEnabled(plugin.status, plugin.tvTypes)),
+                                ?: (!startOff && !repoDisabled && defaultExtensionEnabled(plugin.status, plugin.tvTypes)),
                             manifestEnabled = plugin.status == 1,
                             logo = plugin.iconUrl,
                             contentLanguage = listOfNotNull(plugin.language?.trim()?.takeIf { it.isNotEmpty() }),

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_copy_server_sign_ins_off">Serverinloggningar: kopiera inte</string>
+    <string name="profile_copy_server_sign_ins_on">Serverinloggningar: kopiera</string>
+    <string name="profile_copy_server_sign_ins_note">Befintliga API-nycklar och servrar behålls. Serverinloggningarna kopieras också, så den här profilen använder samma serverkonton.</string>
+</resources>

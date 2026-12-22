@@ -24,6 +24,8 @@
     <string name="atmosphere_theme_cinema">Филмска ноћ</string>
     <string name="atmosphere_theme_sakura">Сакура</string>
     <string name="atmosphere_theme_neon">Неонски град</string>
+    <string name="atmosphere_theme_noir">Ноар</string>
+    <string name="atmosphere_theme_bioluminescent">Биолуминисценција</string>
 
     <string name="atmosphere_when_christmas">Од 1. до 26. децембра</string>
     <string name="atmosphere_when_new_year">31. децембра и 1. јануара</string>
@@ -71,6 +73,8 @@
     <string name="atmosphere_about_cinema">Сноп пројектора са прашином и финим филмским зрном</string>
     <string name="atmosphere_about_sakura">Латице трешњиног цвета и нежно ружичаста слика</string>
     <string name="atmosphere_about_neon">Светла града, лагана киша и љубичаста слика</string>
+    <string name="atmosphere_about_noir">Црно-бело, киша на стаклу и светло кроз ролетне</string>
+    <string name="atmosphere_about_bioluminescent">Дубока вода ноћу, где сваки покрет шаље прстен живе светлости</string>
     <string name="atmosphere_try_hint">Држите OK да испробате на Почетној %1$d с</string>
     <string name="atmosphere_quiet_small_device">Покретни ефекти су искључени: овај уређај је преслаб за њих</string>
     <string name="atmosphere_quiet_animations_off">Покретни ефекти су искључени јер су анимације искључене на овом уређају</string>

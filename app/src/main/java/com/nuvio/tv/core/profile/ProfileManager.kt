@@ -244,6 +244,7 @@ class ProfileManager internal constructor(
             dataStoreDir.listFiles()?.forEach { file ->
                 // Shadow copies too: a store that fails to parse is restored from its .bak.
                 if (file.name.endsWith(suffixWithExtension) || file.name.endsWith("$suffixWithExtension.bak") ||
+                    file.name.endsWith("$suffixWithExtension.bak.part") ||
                     com.nuvio.tv.data.local.isTrackerHistoryFile(file.name, profileId)
                 ) {
                     file.delete()

@@ -15,7 +15,10 @@ import androidx.media3.extractor.text.DefaultSubtitleParserFactory
 import androidx.media3.extractor.text.SubtitleParser
 import androidx.media3.ui.SubtitleView
 import com.nuvio.tv.R
+import com.nuvio.tv.data.local.LibassRenderMode
 import com.nuvio.tv.domain.model.Subtitle
+import com.nuvio.tv.libass.media.AssHandler
+import com.nuvio.tv.libass.media.widget.AssSubtitleSurfaceView
 import com.nuvio.tv.ui.screens.player.autosync.AutoSyncLibassSubtitles
 import com.nuvio.tv.ui.screens.player.autosync.AutoSyncSyncedSubtitle
 import kotlinx.coroutines.CoroutineStart
@@ -52,6 +55,7 @@ private val mainHandler = Handler(Looper.getMainLooper())
  * styling. SRT/VTT/TTML still use the buffer-preserving sidecar.
  */
 internal fun PlayerRuntimeController.canAttachAddonSubtitleViaSidecar(subtitle: Subtitle): Boolean {
+    if (isSpeechSubtitle(subtitle)) return true
     val mime = PlayerSubtitleUtils.mimeTypeFromUrl(subtitle.url)
     // Preserve pre-sidecar libass behavior for external ASS/SSA addons.
     if (mime == MimeTypes.TEXT_SSA && shouldKeepAssOnLibassMediaPath()) {
@@ -76,48 +80,139 @@ internal fun PlayerRuntimeController.canAttachAddonSubtitleViaSidecar(
  * User wants libass (or the current Exo player already runs the libass pipeline).
  * In that case external ASS/SSA must not be rendered via Media3's basic SsaParser sidecar.
  */
-private fun PlayerRuntimeController.shouldKeepAssOnLibassMediaPath(): Boolean {
+internal fun PlayerRuntimeController.shouldKeepAssOnLibassMediaPath(): Boolean {
     if (isUsingMpvEngine()) return false
     return requestedUseLibassByUser || activePlayerUsesLibass
+}
+
+internal fun canRenderLibassExternalTrack(
+    hasAssHandler: Boolean,
+    libassRenderMode: LibassRenderMode,
+    hasActiveAssVideoEffect: Boolean,
+): Boolean {
+    if (!hasAssHandler) return false
+    return libassRenderMode == LibassRenderMode.OVERLAY || hasActiveAssVideoEffect
 }
 
 internal fun PlayerRuntimeController.canAttachAddonSubtitleViaLibass(subtitle: Subtitle): Boolean {
     if (PlayerSubtitleUtils.mimeTypeFromUrl(subtitle.url) != MimeTypes.TEXT_SSA) return false
     if (!shouldKeepAssOnLibassMediaPath()) return false
-    return _exoPlayer?.getAssHandlerCompat() != null
+    return canRenderLibassExternalTrack(
+        hasAssHandler = _exoPlayer?.getAssHandlerCompat() != null,
+        libassRenderMode = _uiState.value.libassRenderMode,
+        hasActiveAssVideoEffect = activeAssVideoEffect != null,
+    )
 }
 
-internal fun PlayerRuntimeController.startLibassAddonSubtitle(subtitle: Subtitle) {
-    val assHandler = _exoPlayer?.getAssHandlerCompat() ?: return
-    libassAddonSubtitleJob?.cancel()
-    libassAddonSubtitleJob = scope.launch {
-        try {
-            val rawBody = downloadSubtitleBody(subtitle.url, subtitle.lang, subtitle.headers)
-            val bytes = rawBody.toByteArray(Charsets.UTF_8)
-            withContext(Dispatchers.Default) {
-                synchronized(assHandler) {
-                    if (isActive) assHandler.setExternalTrack(bytes)
-                }
+internal fun PlayerRuntimeController.isLibassExternalAddonSubtitleActive(): Boolean {
+    return activeLibassExternalSubtitleKey != null && _uiState.value.selectedAddonSubtitle != null
+}
+
+internal fun PlayerRuntimeController.invalidateLibassOverlay() {
+    val invalidate = {
+        val container = exoPlayerView?.findViewById<android.widget.FrameLayout>(R.id.libass_overlay_container_gl)
+        if (container != null) {
+            for (index in 0 until container.childCount) {
+                (container.getChildAt(index) as? AssSubtitleSurfaceView)?.invalidateSubtitles()
             }
-            Log.d(
-                PlayerRuntimeController.TAG,
-                "Libass addon subtitle ready id=${subtitle.id} bytes=${bytes.size} (buffer preserved)"
-            )
-        } catch (e: kotlinx.coroutines.CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.w(
-                PlayerRuntimeController.TAG,
-                "Libass addon subtitle failed id=${subtitle.id}: ${e.message} (buffer preserved; no media reload)"
-            )
         }
+    }
+    if (Looper.myLooper() == Looper.getMainLooper()) {
+        invalidate()
+    } else {
+        mainHandler.post(invalidate)
     }
 }
 
-internal fun PlayerRuntimeController.stopLibassAddonSubtitle() {
+internal fun PlayerRuntimeController.cancelLibassAddonSubtitleLoad() {
     libassAddonSubtitleJob?.cancel()
     libassAddonSubtitleJob = null
-    _exoPlayer?.getAssHandlerCompat()?.clearExternalTrack()
+}
+
+/**
+ * Writes the plain download of an external libass subtitle. Selecting a subtitle clears the
+ * external track first, so a track that already exists was written by AutoSync or a sync restore
+ * and is newer: the plain copy never replaces it.
+ */
+internal fun writeRawLibassExternalTrack(
+    assHandler: AssHandler,
+    bytes: ByteArray,
+    isCurrent: () -> Boolean,
+): Boolean = synchronized(assHandler) {
+    if (!isCurrent() || assHandler.hasExternalTrack()) return@synchronized false
+    assHandler.setExternalTrack(bytes)
+    true
+}
+
+/** A failed external libass download falls back to the media reload path while it is still wanted. */
+internal fun shouldReloadAfterLibassDownloadFailure(
+    isCurrent: Boolean,
+    selectedSubtitleUrl: String?,
+    subtitleUrl: String,
+): Boolean = isCurrent && selectedSubtitleUrl == subtitleUrl
+
+internal fun PlayerRuntimeController.startLibassAddonSubtitle(subtitle: Subtitle) {
+    val player = _exoPlayer ?: return
+    val assHandler = player.getAssHandlerCompat() ?: return
+    val subtitleKey = subtitle.url
+    libassAddonSubtitleJob?.cancel()
+    activeLibassExternalSubtitleKey = subtitleKey
+    val loadJob = scope.launch(start = CoroutineStart.LAZY) {
+        val thisJob = coroutineContext[Job]
+        fun isCurrent() =
+            isActive &&
+                libassAddonSubtitleJob === thisJob &&
+                activeLibassExternalSubtitleKey == subtitleKey &&
+                _exoPlayer === player
+        try {
+            val rawBody = takeCheckedSubtitleBody(subtitle.url)
+                ?: downloadSubtitleBody(subtitle.url, subtitle.lang, subtitle.headers)
+            if (!isCurrent()) return@launch
+            val appliedSize = withContext(Dispatchers.Default) {
+                val bytes = LibassExternalText.prepare(SubtitleMojibakeSanitizer.sanitize(rawBody).toString())
+                if (writeRawLibassExternalTrack(assHandler, bytes, ::isCurrent)) bytes.size else null
+            }
+            if (appliedSize != null && isCurrent()) {
+                invalidateLibassOverlay()
+                Log.d(
+                    PlayerRuntimeController.TAG,
+                    "Libass addon subtitle ready id=${subtitle.id} bytes=$appliedSize (buffer preserved)"
+                )
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            val reload = shouldReloadAfterLibassDownloadFailure(
+                isCurrent = isCurrent(),
+                selectedSubtitleUrl = _uiState.value.selectedAddonSubtitle?.url,
+                subtitleUrl = subtitle.url,
+            )
+            if (!reload) return@launch
+            Log.w(
+                PlayerRuntimeController.TAG,
+                "Libass addon subtitle failed id=${subtitle.id}: ${e.message} (falling back to media reload)"
+            )
+            attachAddonSubtitleViaMediaReload(subtitle)
+        }
+    }
+    libassAddonSubtitleJob = loadJob
+    loadJob.start()
+}
+
+internal fun PlayerRuntimeController.stopLibassAddonSubtitle() {
+    cancelLibassAddonSubtitleLoad()
+    LibassExternalText.clear()
+    activeLibassExternalSubtitleKey = null
+    val assHandler = _exoPlayer?.getAssHandlerCompat()
+    if (assHandler != null) {
+        // AutoSync sets the key inside this monitor when its write commits. Clearing it again under
+        // the same monitor stops a commit that raced this call from leaving a stale key behind.
+        synchronized(assHandler) {
+            activeLibassExternalSubtitleKey = null
+            assHandler.clearExternalTrack()
+        }
+    }
+    invalidateLibassOverlay()
 }
 
 internal fun PlayerRuntimeController.isSidecarAddonSubtitleActive(): Boolean {
@@ -139,12 +234,16 @@ internal fun PlayerRuntimeController.bindExoSubtitleView(subtitleView: SubtitleV
 internal fun PlayerRuntimeController.stopSidecarAddonSubtitle(
     clearView: Boolean = true,
     clearAutoSync: Boolean = true,
+    clearLibassExternalTrack: Boolean = true,
 ) {
+    if (activeSidecarSubtitleKey?.let(::isSpeechSubtitleUrl) == true) releaseSpeechSubtitles()
     sidecarSubtitleJob?.cancel()
     sidecarSubtitleJob = null
     activeSidecarSubtitleKey = null
     activeSidecarGeneration = 0L
-    stopLibassAddonSubtitle()
+    if (clearLibassExternalTrack) {
+        stopLibassAddonSubtitle()
+    }
     if (clearAutoSync) {
         AutoSyncSyncedSubtitle.clear() // AutoSync hook
         AutoSyncLibassSubtitles.clear(_exoPlayer?.getAssHandlerCompat()) // AutoSync hook
@@ -171,6 +270,10 @@ internal fun PlayerRuntimeController.startSidecarAddonSubtitle(
     rawBodyLoader: (suspend () -> String)? = null,
 ): Boolean {
     if (!canAttachAddonSubtitleViaSidecar(subtitle)) return false
+    if (activeSidecarSubtitleKey?.let(::isSpeechSubtitleUrl) == true && subtitle.url != activeSidecarSubtitleKey) {
+        releaseSpeechSubtitles()
+    }
+    if (isSpeechSubtitle(subtitle)) return startSpeechSidecar(subtitle)
 
     val subtitleKey = subtitle.url
     val urlMimeHint = PlayerSubtitleUtils.mimeTypeFromUrl(subtitle.url)
@@ -412,7 +515,7 @@ private fun PlayerRuntimeController.showSidecarCues(view: SubtitleView, cues: Li
     subtitleCueTracker.update(cues)
 }
 
-private fun PlayerRuntimeController.postToSubtitleView(block: (SubtitleView) -> Unit) {
+internal fun PlayerRuntimeController.postToSubtitleView(block: (SubtitleView) -> Unit) {
     val view = exoSubtitleViewRef?.get() ?: return
     if (Looper.myLooper() == Looper.getMainLooper()) {
         block(view)
@@ -566,7 +669,7 @@ internal fun activeCueSignature(cues: List<Cue>, stripSdh: Boolean): Long {
     return hash
 }
 
-private const val SIDECAR_RENDER_INTERVAL_MS = 100L
+internal const val SIDECAR_RENDER_INTERVAL_MS = 100L
 private const val EMPTY_CUE_SIGNATURE = 0x4E5556494FL // "NUVIO"
 private const val EMPTY_CUE_SIGNATURE_SDH = 0x4E5556494F01L
 

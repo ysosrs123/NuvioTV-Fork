@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="licenses_attributions_seadex_body">最良のアニメリリースの一覧。Arcが送信するのは作品のAniList番号だけです。停止するには「信頼できるリリースグループ」で「アニメ」をオフにしてください。</string>
+    <string name="stream_reason_seadex_group">SeaDexが最良とするグループ</string>
+    <string name="stream_reason_seadex_release">SeaDexで最良のアニメリリース</string>
+</resources>

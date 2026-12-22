@@ -210,7 +210,9 @@ internal data class ModernHeroSceneState(
     val preparedImage: coil3.Image? = null,
     val preparedLogo: coil3.Image? = null,
     /** The title has a logo that is still loading: its slot stays empty instead of showing text first. */
-    val logoPending: Boolean = false
+    val logoPending: Boolean = false,
+    /** The picture for this title is still being prepared, so the previous one stays up until it arrives. */
+    val artPending: Boolean = false
 )
 
 internal data class ModernCatalogRowBuildCacheEntry(

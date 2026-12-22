@@ -24,6 +24,8 @@
     <string name="atmosphere_theme_cinema">Đêm xem phim</string>
     <string name="atmosphere_theme_sakura">Sakura</string>
     <string name="atmosphere_theme_neon">Neon City</string>
+    <string name="atmosphere_theme_noir">Noir</string>
+    <string name="atmosphere_theme_bioluminescent">Phát quang sinh học</string>
 
     <string name="atmosphere_when_christmas">Từ 1 đến 26 tháng 12</string>
     <string name="atmosphere_when_new_year">31 tháng 12 và 1 tháng 1</string>
@@ -71,9 +73,11 @@
     <string name="atmosphere_about_cinema">Chùm sáng máy chiếu với bụi và hạt phim mịn</string>
     <string name="atmosphere_about_sakura">Cánh hoa anh đào và hình ảnh hồng dịu</string>
     <string name="atmosphere_about_neon">Ánh đèn thành phố, mưa nhẹ và hình ảnh màu tím</string>
+    <string name="atmosphere_about_noir">Đen trắng, mưa trên kính và ánh sáng qua rèm sáo</string>
+    <string name="atmosphere_about_bioluminescent">Nước sâu về đêm, mỗi lần di chuyển tỏa ra một vòng ánh sáng sống</string>
     <string name="atmosphere_try_hint">Giữ OK để thử trên Trang chủ trong %1$d giây</string>
     <string name="atmosphere_quiet_small_device">Hiệu ứng chuyển động đang tắt: thiết bị này quá yếu cho chúng</string>
     <string name="atmosphere_quiet_animations_off">Hiệu ứng chuyển động đang tắt vì hoạt ảnh đã bị tắt trên thiết bị này</string>
     <string name="atmosphere_quiet_hot">Hiệu ứng chuyển động đang tạm nghỉ khi thiết bị này còn nóng</string>
-    <string name="atmosphere_quiet_slow_frames">Đã tạm dừng trên Trang chủ sau các khung hình chậm trên thiết bị này, sẽ trở lại khi Arc khởi động lại</string>
+    <string name="atmosphere_quiet_slow_frames">Đã tạm dừng trên Trang chủ sau các khung hình chậm, sẽ trở lại khi Arc khởi động lại</string>
 </resources>

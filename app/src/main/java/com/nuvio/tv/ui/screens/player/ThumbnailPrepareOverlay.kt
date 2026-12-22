@@ -249,6 +249,7 @@ private fun GeneratingScreen(ui: PrepareUi.Generating?, ready: PrepareUi.Ready?,
                     when {
                         ready != null -> stringResource(R.string.seek_thumbnails_ready_detail, ready.total)
                         ui == null -> " "
+                        ui.waitingForMemory -> stringResource(R.string.seek_thumbnails_waiting_memory)
                         else -> timeLeft(ui.secondsLeft)
                     },
                     style = type.bodyMedium, color = colors.TextSecondary

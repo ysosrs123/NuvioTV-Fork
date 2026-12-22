@@ -1,0 +1,4 @@
+<resources>
+    <string name="player_check_wrong_length_title">ייתכן שהקובץ הזה הוא כותר אחר</string>
+    <string name="player_check_wrong_length">הקובץ הזה נמשך %1$d דק׳, אבל הפרק אמור להימשך כ-%2$d דק׳. ייתכן שהמקור שלח כותר אחר. אם זה לא הפרק הנכון, בחר מקור אחר. גם פרק סיום או פרק מיוחד יכולים להיות ארוכים כל כך.</string>
+</resources>

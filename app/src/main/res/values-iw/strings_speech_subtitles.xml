@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Nuvio-test additions -->
+    <string name="speech_subs_row">מדיבור (אנגלית)</string>
+    <string name="speech_subs_offer">נוצרות במכשיר הזה · חינם · שום דבר לא נשלח</string>
+    <string name="speech_subs_too_slow">איטי מדי במכשיר הזה</string>
+    <string name="speech_subs_downloading">מתכונן · %1$d%% מתוך %2$d MB</string>
+    <string name="speech_subs_download_failed">ההורדה נעצרה · בחרו כדי לנסות שוב</string>
+    <string name="speech_subs_listening">מאזין במכשיר הזה</string>
+    <string name="speech_subs_listening_ready">מאזין במכשיר הזה · %1$d דק\' מוכנות</string>
+    <string name="speech_subs_low_memory">מושהה בזמן שבמכשיר חסר זיכרון</string>
+    <string name="speech_subs_dialog_title">ליצור כתוביות מדיבור?</string>
+    <string name="speech_subs_dialog_body">Arc מאזין לשמע האנגלי של הסרט במכשיר הזה וכותב כתוביות תוך כדי ההפעלה. שום דבר לא נשלח לשום מקום וזה לא עולה כלום. נדרשת הורדה חד-פעמית של %1$d MB. השורות מתחילות כ-10 שניות אחרי ההפעלה, וייתכן שחלק מהמילים יהיו שגויות.</string>
+    <string name="speech_subs_download">הורדה</string>
+    <string name="speech_subs_too_slow_notice">המכשיר הזה איטי מדי ליצירת כתוביות מדיבור בזמן סרט</string>
+    <string name="speech_subs_settings_title">כתוביות מדיבור</string>
+    <string name="speech_subs_settings_sub">כתוביות באנגלית שנוצרות במכשיר הזה משמע הסרט, נבחרות בתפריט הכתוביות</string>
+    <string name="speech_subs_switch_sub">כבוי כברירת מחדל. כשהוא פועל, תפריט הכתוביות מציע כתוביות באנגלית שהמכשיר הזה יוצר מהקול של הסרט. משתמש בכ-350 MB זיכרון בזמן פעולה.</string>
+    <string name="speech_subs_model_title">מודל דיבור</string>
+    <string name="speech_subs_settings_downloaded">הורד · %1$d MB</string>
+    <string name="speech_subs_settings_absent">לא הורד</string>
+    <string name="speech_subs_settings_downloading">מוריד · %1$d%%</string>
+    <string name="speech_subs_delete_title">למחוק את מודל הדיבור?</string>
+    <string name="speech_subs_delete_body">זה פנה %1$d MB. כתוביות מדיבור יבקשו להוריד אותו שוב בפעם הבאה.</string>
+    <string name="speech_subs_delete">מחיקה</string>
+    <string name="speech_subs_keep">השארה</string>
+    <string name="licenses_attributions_speech_subs_title">כתוביות מדיבור</string>
+    <string name="licenses_attributions_speech_subs_body">כתוביות מדיבור משתמשות ב-NVIDIA Parakeet TDT 0.6B v2 (CC-BY-4.0, NVIDIA) בייצוא int8 של sherpa-onnx (k2-fsa), שמורד רק כשבוחרים בו.</string>
+</resources>

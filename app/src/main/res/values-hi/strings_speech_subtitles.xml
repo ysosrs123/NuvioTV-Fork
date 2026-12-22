@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Nuvio-test additions -->
+    <string name="speech_subs_row">बोली से (अंग्रेज़ी)</string>
+    <string name="speech_subs_offer">इस डिवाइस पर बनते हैं · मुफ़्त · कुछ भेजा नहीं जाता</string>
+    <string name="speech_subs_too_slow">इस डिवाइस पर बहुत धीमा</string>
+    <string name="speech_subs_downloading">तैयारी · %2$d MB में से %1$d%%</string>
+    <string name="speech_subs_download_failed">डाउनलोड रुक गया · दोबारा कोशिश के लिए चुनें</string>
+    <string name="speech_subs_listening">इस डिवाइस पर सुन रहा है</string>
+    <string name="speech_subs_listening_ready">इस डिवाइस पर सुन रहा है · %1$d मिनट तैयार</string>
+    <string name="speech_subs_low_memory">डिवाइस की मेमोरी कम होने से रुका है</string>
+    <string name="speech_subs_dialog_title">बोली से सबटाइटल बनाएँ?</string>
+    <string name="speech_subs_dialog_body">Arc इस डिवाइस पर फ़िल्म की अंग्रेज़ी आवाज़ सुनता है और चलते समय सबटाइटल लिखता है। कुछ भी कहीं नहीं भेजा जाता और इसका कोई खर्च नहीं है। इसके लिए एक बार %1$d MB डाउनलोड करना होगा। चालू करने के करीब 10 सेकंड बाद लाइनें शुरू होती हैं, और कुछ शब्द गलत हो सकते हैं।</string>
+    <string name="speech_subs_download">डाउनलोड करें</string>
+    <string name="speech_subs_too_slow_notice">फ़िल्म चलते समय बोली से सबटाइटल बनाने के लिए यह डिवाइस बहुत धीमा है</string>
+    <string name="speech_subs_settings_title">बोली से सबटाइटल</string>
+    <string name="speech_subs_settings_sub">फ़िल्म की आवाज़ से इस डिवाइस पर बने अंग्रेज़ी सबटाइटल, सबटाइटल मेनू से चुनें</string>
+    <string name="speech_subs_switch_sub">डिफ़ॉल्ट रूप से बंद। चालू होने पर, सबटाइटल मेनू फ़िल्म की आवाज़ से इसी डिवाइस पर बने अंग्रेज़ी सबटाइटल देता है। चलते समय लगभग 350 MB मेमोरी लेता है।</string>
+    <string name="speech_subs_model_title">स्पीच मॉडल</string>
+    <string name="speech_subs_settings_downloaded">डाउनलोड हो गया · %1$d MB</string>
+    <string name="speech_subs_settings_absent">डाउनलोड नहीं हुआ</string>
+    <string name="speech_subs_settings_downloading">डाउनलोड हो रहा है · %1$d%%</string>
+    <string name="speech_subs_delete_title">स्पीच मॉडल हटाएँ?</string>
+    <string name="speech_subs_delete_body">इससे %1$d MB खाली होंगे। अगली बार बोली से सबटाइटल इसे दोबारा डाउनलोड करने को कहेंगे।</string>
+    <string name="speech_subs_delete">हटाएँ</string>
+    <string name="speech_subs_keep">रखें</string>
+    <string name="licenses_attributions_speech_subs_title">बोली से सबटाइटल</string>
+    <string name="licenses_attributions_speech_subs_body">बोली से सबटाइटल NVIDIA Parakeet TDT 0.6B v2 (CC-BY-4.0, NVIDIA) को sherpa-onnx (k2-fsa) के int8 एक्सपोर्ट में इस्तेमाल करते हैं, जो आपके चुनने पर ही डाउनलोड होता है।</string>
+</resources>

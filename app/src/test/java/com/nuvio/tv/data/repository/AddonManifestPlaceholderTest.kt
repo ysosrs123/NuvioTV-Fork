@@ -23,7 +23,9 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import retrofit2.Response
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicBoolean
@@ -44,6 +46,9 @@ import java.util.concurrent.atomic.AtomicLong
  * JVM.
  */
 class AddonManifestPlaceholderTest {
+
+    @get:Rule
+    val folder = TemporaryFolder()
 
     private val addonUrl = "https://addon.example"
 
@@ -371,6 +376,39 @@ class AddonManifestPlaceholderTest {
         val enabledAddons = repository.getInstalledAddons().first().filter { it.enabled }
         assertEquals(1, enabledAddons.size)
         assertEquals(REAL_NAME, enabledAddons.single().name)
+    }
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    @Test
+    fun `the saved manifests are read even when the load runs inside the constructor`() = runTest {
+        AddonManifestFile(java.io.File(folder.root, "addon-manifests.json")).write(
+            mapOf(
+                addonUrl to com.nuvio.tv.domain.model.Addon(
+                    id = "test-addon", name = REAL_NAME, version = REAL_VERSION, description = null, logo = null,
+                    baseUrl = addonUrl, catalogs = emptyList(), types = emptyList(), resources = emptyList()
+                )
+            )
+        )
+        val context = mockk<Context>(relaxed = true)
+        every { context.filesDir } returns folder.root
+        val api = mockk<AddonApi>()
+        coEvery { api.getManifest(any()) } throws IOException("offline")
+        val preferences = mockk<AddonPreferences>()
+        every { preferences.installedAddonUrls } returns flowOf(listOf(addonUrl))
+        every { preferences.userSetNames } returns flowOf(emptyMap())
+        every { preferences.addonEnabledStates } returns flowOf(emptyMap())
+
+        val repository = AddonRepositoryImpl(
+            api = api,
+            preferences = preferences,
+            addonSyncService = mockk<AddonSyncService>(relaxed = true),
+            authManager = mockk<AuthManager>(relaxed = true),
+            context = context,
+            dispatcher = UnconfinedTestDispatcher(testScheduler),
+            clock = { 0L }
+        )
+
+        assertEquals(REAL_NAME, repository.getInstalledAddons().first().single().name)
     }
 
     private fun newContext(): Context = mockk(relaxed = true)

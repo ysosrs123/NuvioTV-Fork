@@ -1,0 +1,3 @@
+<resources>
+    <string name="seek_thumbnails_waiting_memory">Venter på hukommelse på denne enhed. Afspilningen starter uden miniaturer, hvis der stadig mangler.</string>
+</resources>

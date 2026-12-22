@@ -448,7 +448,7 @@ private fun CatalogOrderButton(
         NuvioActionPill(
             onClick = onClick,
             enabled = enabled,
-            containerColor = if (highlighted) NuvioTheme.colors.Secondary.copy(alpha = 0.24f) else null,
+            selected = highlighted,
             content = content
         )
     } else {
@@ -460,7 +460,7 @@ private fun CatalogOrderButton(
             ink = if (highlighted) NuvioTheme.colors.OnSecondary else NuvioTheme.colors.TextSecondary,
             focusedRest = if (highlighted) NuvioTheme.colors.SecondaryVariant else NuvioTheme.colors.FocusBackground,
             focusedInk = if (highlighted) NuvioTheme.colors.OnSecondary else NuvioTheme.colors.Primary,
-            filled = highlighted,
+            selected = highlighted,
             border = ButtonDefaults.border(
                 focusedBorder = Border(
                     border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),

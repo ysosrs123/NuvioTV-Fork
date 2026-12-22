@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Nuvio-test additions -->
+    <string name="speech_subs_row">Z řeči (angličtina)</string>
+    <string name="speech_subs_offer">Vytvořeno na tomto zařízení · zdarma · nic se neodesílá</string>
+    <string name="speech_subs_too_slow">Na tomto zařízení příliš pomalé</string>
+    <string name="speech_subs_downloading">Příprava · %1$d%% z %2$d MB</string>
+    <string name="speech_subs_download_failed">Stahování se zastavilo · vyberte pro nový pokus</string>
+    <string name="speech_subs_listening">Poslouchá na tomto zařízení</string>
+    <string name="speech_subs_listening_ready">Poslouchá na tomto zařízení · připraveno %1$d min</string>
+    <string name="speech_subs_low_memory">Pozastaveno, dokud má zařízení málo paměti</string>
+    <string name="speech_subs_dialog_title">Vytvořit titulky z řeči?</string>
+    <string name="speech_subs_dialog_body">Arc na tomto zařízení poslouchá anglický zvuk filmu a při přehrávání píše titulky. Nic se nikam neodesílá a nic to nestojí. Vyžaduje jednorázové stažení %1$d MB. Řádky začnou zhruba 10 sekund po zapnutí a některá slova mohou být chybná.</string>
+    <string name="speech_subs_download">Stáhnout</string>
+    <string name="speech_subs_too_slow_notice">Toto zařízení je příliš pomalé na vytváření titulků z řeči během filmu</string>
+    <string name="speech_subs_settings_title">Titulky z řeči</string>
+    <string name="speech_subs_settings_sub">Anglické titulky vytvářené na tomto zařízení ze zvuku filmu, vybírají se v nabídce titulků</string>
+    <string name="speech_subs_switch_sub">Ve výchozím stavu vypnuto. Po zapnutí nabídne nabídka titulků anglické titulky vytvořené v tomto zařízení ze zvuku filmu. Za běhu využívá asi 350 MB paměti.</string>
+    <string name="speech_subs_model_title">Model řeči</string>
+    <string name="speech_subs_settings_downloaded">Staženo · %1$d MB</string>
+    <string name="speech_subs_settings_absent">Nestaženo</string>
+    <string name="speech_subs_settings_downloading">Stahování · %1$d%%</string>
+    <string name="speech_subs_delete_title">Smazat model řeči?</string>
+    <string name="speech_subs_delete_body">Uvolní se %1$d MB. Titulky z řeči si příště vyžádají nové stažení.</string>
+    <string name="speech_subs_delete">Smazat</string>
+    <string name="speech_subs_keep">Ponechat</string>
+    <string name="licenses_attributions_speech_subs_title">Titulky z řeči</string>
+    <string name="licenses_attributions_speech_subs_body">Titulky z řeči používají NVIDIA Parakeet TDT 0.6B v2 (CC-BY-4.0, NVIDIA) v exportu int8 pro sherpa-onnx (k2-fsa), který se stáhne jen na vaši volbu.</string>
+</resources>

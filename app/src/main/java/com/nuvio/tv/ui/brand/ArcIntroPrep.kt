@@ -128,7 +128,7 @@ object ArcIntroPrep {
      */
     fun warm(context: Context, palette: ArcPalette, width: Int, height: Int, early: Boolean = false, stone: Boolean = palette == ArcPalette.Obsidian) {
         val app = context.applicationContext
-        if (ArcIntroPlan.stillOnDevice(app)) return
+        if (ArcIntroPlan.stillOnDevice(app) || !IntroSurfaceGuard.surfaceAllowed(app)) return
         val metrics = app.resources.displayMetrics
         val w = if (width > 0) width else metrics.widthPixels
         val h = if (height > 0) height else metrics.heightPixels

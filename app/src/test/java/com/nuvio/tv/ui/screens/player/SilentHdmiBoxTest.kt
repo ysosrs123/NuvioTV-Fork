@@ -191,6 +191,15 @@ class SilentHdmiBoxTest {
     }
 
     @Test
+    fun hdmiPlaybackDevice_isATvBoxEvenWithATouchscreen() {
+        assertTrue("Zidoo Z9S firmware that declares touch", SilentHdmiBox.isTvBox(false, false, false, touchscreen = true, sdkInt = 25, hdmiDeviceType = "4"))
+        assertTrue(SilentHdmiBox.isTvBox(false, false, false, touchscreen = true, sdkInt = 34, hdmiDeviceType = "4, 5"))
+        assertFalse("a TV", SilentHdmiBox.isTvBox(false, false, false, touchscreen = true, sdkInt = 25, hdmiDeviceType = "0"))
+        assertFalse(SilentHdmiBox.isTvBox(false, false, false, touchscreen = true, sdkInt = 25, hdmiDeviceType = "0,4"))
+        assertFalse(SilentHdmiBox.isTvBox(false, false, false, touchscreen = true, sdkInt = 25, hdmiDeviceType = null))
+    }
+
+    @Test
     fun phonesAndTablets_areNeverATvBox() {
         assertFalse(SilentHdmiBox.isTvBox(false, false, false, touchscreen = true, sdkInt = 25))
         assertFalse(SilentHdmiBox.isTvBox(false, false, false, touchscreen = true, sdkInt = 28))

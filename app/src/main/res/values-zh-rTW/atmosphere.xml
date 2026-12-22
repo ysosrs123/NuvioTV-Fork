@@ -24,6 +24,8 @@
     <string name="atmosphere_theme_cinema">電影之夜</string>
     <string name="atmosphere_theme_sakura">櫻花</string>
     <string name="atmosphere_theme_neon">霓虹城</string>
+    <string name="atmosphere_theme_noir">黑色電影</string>
+    <string name="atmosphere_theme_bioluminescent">生物螢光</string>
 
     <string name="atmosphere_when_christmas">12 月 1 日至 26 日</string>
     <string name="atmosphere_when_new_year">12 月 31 日和 1 月 1 日</string>
@@ -71,6 +73,8 @@
     <string name="atmosphere_about_cinema">帶有灰塵和細緻底片顆粒的投影機光束</string>
     <string name="atmosphere_about_sakura">櫻花花瓣和柔和的粉色畫面</string>
     <string name="atmosphere_about_neon">城市燈光、細雨和紫色畫面</string>
+    <string name="atmosphere_about_noir">黑白畫面、窗上的雨和透過百葉窗的光</string>
+    <string name="atmosphere_about_bioluminescent">夜晚的深水，每次移動都會盪開一圈活的光</string>
     <string name="atmosphere_try_hint">按住 OK 鍵，在首頁試用 %1$d 秒</string>
     <string name="atmosphere_quiet_small_device">動態效果已關閉：此裝置效能不足</string>
     <string name="atmosphere_quiet_animations_off">此裝置已關閉動畫，因此動態效果已關閉</string>

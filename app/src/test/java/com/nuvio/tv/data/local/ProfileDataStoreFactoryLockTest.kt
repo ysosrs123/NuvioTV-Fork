@@ -1,9 +1,14 @@
 package com.nuvio.tv.data.local
 
 import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -40,7 +45,11 @@ class ProfileDataStoreFactoryLockTest {
             }
         }.map { it.get(5, TimeUnit.SECONDS) }
         results.forEach { assertSame(results.first(), it) }
-        assertTrue(File(dir, "datastore/lock_test_p2.preferences_pb").exists())
+        val target = File(dir, "datastore/lock_test_p2.preferences_pb")
+        assertFalse(target.exists())
+        @Suppress("UNCHECKED_CAST")
+        runBlocking { (results.first() as DataStore<Preferences>).data.first() }
+        assertTrue(target.exists())
     }
 
     @Test fun `a slow new store does not block lookups of a cached store`() {

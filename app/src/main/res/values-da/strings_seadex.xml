@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="licenses_attributions_seadex_body">De bedste animeudgivelser. Arc sender kun titlens AniList-nummer. Slå Anime fra under Pålidelige releasegrupper for at stoppe det.</string>
+    <string name="stream_reason_seadex_group">fra den gruppe, SeaDex vurderer bedst</string>
+    <string name="stream_reason_seadex_release">bedste animeudgivelse på SeaDex</string>
+</resources>

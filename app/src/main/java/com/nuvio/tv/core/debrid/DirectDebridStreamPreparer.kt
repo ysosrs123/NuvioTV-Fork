@@ -16,7 +16,8 @@ import javax.inject.Singleton
 @Singleton
 class DirectDebridStreamPreparer @Inject constructor(
     private val dataStore: DebridSettingsDataStore,
-    private val resolver: DirectDebridResolver
+    private val resolver: DirectDebridResolver,
+    private val rulesSource: com.nuvio.tv.core.streamrules.StreamRulesSource = com.nuvio.tv.core.streamrules.StreamRulesSource.TODAY
 ) {
     suspend fun prepare(
         streams: List<Stream>,
@@ -36,7 +37,8 @@ class DirectDebridStreamPreparer @Inject constructor(
             limit = limit,
             playerSettings = playerSettings,
             installedAddonNames = installedAddonNames,
-            debridStreamPreferences = debridStreamPreferences
+            debridStreamPreferences = debridStreamPreferences,
+            rules = rulesSource.now()
         )
         for (stream in candidates) {
             if (!resolver.shouldResolveToPlayableStream(stream)) continue
@@ -53,7 +55,8 @@ class DirectDebridStreamPreparer @Inject constructor(
         limit: Int,
         playerSettings: PlayerSettings,
         installedAddonNames: Set<String>,
-        debridStreamPreferences: DebridStreamPreferences? = null
+        debridStreamPreferences: DebridStreamPreferences? = null,
+        rules: com.nuvio.tv.core.streamrules.StreamRules? = null
     ): List<Stream> {
         if (limit <= 0) return emptyList()
         val candidates = streams
@@ -77,7 +80,8 @@ class DirectDebridStreamPreparer @Inject constructor(
                 preferredBingeGroup = null,
                 listSort = playerSettings.streamListSort
             ),
-            debridStreamPreferences = debridStreamPreferences
+            debridStreamPreferences = debridStreamPreferences,
+            rules = rules
         )
         if (autoPlaySelection?.let { it.isDirectDebrid() || it.isCachedLocalDebridTorrent() } == true) {
             candidates.firstOrNull { it.preparationKey() == autoPlaySelection.preparationKey() }

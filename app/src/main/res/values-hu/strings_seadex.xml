@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="licenses_attributions_seadex_body">A legjobb animekiadások. Az Arc csak a cím AniList-számát küldi el. A leállításhoz kapcsold ki az Anime sort a Megbízható kiadói csoportok alatt.</string>
+    <string name="stream_reason_seadex_group">a SeaDex szerint legjobb csoporttól</string>
+    <string name="stream_reason_seadex_release">a legjobb animekiadás a SeaDexen</string>
+</resources>

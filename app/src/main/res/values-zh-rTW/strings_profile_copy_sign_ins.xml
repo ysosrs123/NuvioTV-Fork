@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_copy_server_sign_ins_off">伺服器登入：不複製</string>
+    <string name="profile_copy_server_sign_ins_on">伺服器登入：複製</string>
+    <string name="profile_copy_server_sign_ins_note">保留現有的 API 金鑰與伺服器。伺服器登入也會複製，因此此設定檔使用相同的伺服器帳戶。</string>
+</resources>

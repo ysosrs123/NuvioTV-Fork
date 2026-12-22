@@ -1,0 +1,4 @@
+<resources>
+    <string name="player_check_wrong_length_title">Ez a fájl talán egy másik cím</string>
+    <string name="player_check_wrong_length">Ez a fájl %1$d perces, de az epizódnak kb. %2$d percesnek kellene lennie. Lehet, hogy a forrás egy másik címet küldött. Ha nem ez a jó epizód, válassz másik forrást. Egy évadzáró vagy különkiadás is lehet ilyen hosszú.</string>
+</resources>

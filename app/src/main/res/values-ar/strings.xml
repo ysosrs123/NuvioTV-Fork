@@ -3692,7 +3692,7 @@
     <string name="licenses_attributions_subtitle_fonts_title">خطوط الترجمة</string>
     <string name="licenses_attributions_subtitle_fonts_body">Roboto وMontserrat وAsap Condensed وNoto Sans (مع Noto Sans Arabic وHebrew وDevanagari وBengali وTamil) من The Roboto Project Authors وThe Montserrat Project Authors وThe Asap Project Authors وThe Noto Project Authors. مرخّصة بموجب SIL Open Font License, Version 1.1.</string>
     <string name="licenses_attributions_media_servers_title">Jellyfin و Emby و Silo و Plex</string>
-    <string name="licenses_attributions_media_servers_body">يتصل Nuvio Arc بخادم Jellyfin أو Emby أو Silo أو Plex الخاص بك. الأسماء والشعارات ملك لأصحابها. Nuvio Arc غير تابع لـ Jellyfin أو Emby أو Silo وغير معتمد منها.</string>
+    <string name="licenses_attributions_media_servers_body">يتصل Nuvio Arc بخادم Jellyfin أو Emby أو Silo أو Plex الخاص بك. الأسماء والشعارات ملك لأصحابها. Nuvio Arc غير تابع لـ Plex أو Jellyfin أو Emby أو Silo وغير معتمد منها.</string>
     <string name="licenses_attributions_trash_title">TRaSH Guides</string>
     <string name="licenses_attributions_trash_body">قوائم مجموعات الإصدار. رخصة MIT.</string>
     <string name="licenses_attributions_libdovi_title">libdovi</string>
@@ -3788,7 +3788,6 @@
     <string name="autoplay_quality_rules_title">قواعد الجودة</string>
     <string name="autoplay_quality_rules_subtitle">التصفية والترتيب ومستويات مجموعات الإصدار في الحسابات المرتبطة.</string>
     <string name="stream_sort_sources">ترتيب المصادر</string>
-    <string name="stream_sort_sources_sub">ترتيب قائمة البث. يتبع الخياران المرتبان ترتيب الدقة في قواعد الجودة.</string>
     <string name="stream_sort_sources_source_order">ترتيب المصادر الأصلي</string>
     <string name="stream_sort_sources_best_first">الأعلى جودة</string>
     <string name="stream_sort_sources_resolution_then_size">الدقة ثم الحجم</string>
@@ -4152,7 +4151,6 @@
     <string name="v2_page_background_plain">بسيط</string>
     <string name="v2_page_background_help">اتباع النمط يمنح كل نمط صفحته الخاصة: صورة العنوان خلف Frosted Glass، والأسود خلف Pure Black وObsidian. صورة العنوان تعرض دائماً العنوان المحدد، والإعدادات تُبقي آخر عنوان. بسيط هو صفحة النمط بلا صور.</string>
     <string name="v2_colour_from_artwork">من صورة العنوان</string>
-    <string name="v2_colour_from_artwork_elsewhere">لكل عنوان لونه الخاص في صفحاته. في غير ذلك: %1$s.</string>
     <string name="theme_color_silver">فضي</string>
     <string name="v2_glint_ring_title">حلقة اللمعة</string>
     <string name="v2_glint_frost">لمعة ضبابية</string>
@@ -4283,9 +4281,9 @@
     <string name="seek_thumbnails_mode_all">كل الدقات، ومنها 4K</string>
     <string name="seek_thumbnails_mode_all_desc">عناوين SD و HD و 4K. على الأجهزة الأصغر، تُنشأ بعض صور 4K المصغرة فقط عند الإيقاف المؤقت أو بعد التوقف عن المشاهدة.</string>
     <string name="seek_thumbnails_prepare_title">إنشاء الصور المصغرة قبل التشغيل</string>
-    <string name="seek_thumbnails_prepare_subtitle">إنشاء الصور المصغرة للعنوان قبل أن يبدأ تشغيله.</string>
+    <string name="seek_thumbnails_prepare_subtitle">إنشاء الصور المصغرة للعنوان قبل أن يبدأ تشغيله. مفيد غالباً لعناوين 4K على الأجهزة الأصغر.</string>
     <string name="seek_thumbnails_prepare_off">معطل</string>
-    <string name="seek_thumbnails_prepare_off_desc">يبدأ التشغيل فوراً؛ تُنشأ الصور المصغرة عند الإيقاف المؤقت وبعد التوقف عن المشاهدة.</string>
+    <string name="seek_thumbnails_prepare_off_desc">يبدأ التشغيل فوراً؛ تُنشأ الصور المصغرة أثناء تشغيل العنوان. على الأجهزة الأصغر تُنشأ صور 4K المصغرة عند الإيقاف المؤقت وبعد التوقف عن المشاهدة.</string>
     <string name="seek_thumbnails_prepare_on">مفعل</string>
     <string name="seek_thumbnails_prepare_on_desc">إنشاء الصور المصغرة للعنوان قبل أن يبدأ. \"ابدأ المشاهدة الآن\" أو رجوع يبدآن التشغيل في أي وقت.</string>
     <string name="seek_thumbnails_prepare_on_small_desc">على هذا الجهاز، تُحمَّل أفلام 4K بعد إنشاء صورها المصغرة.</string>
@@ -4870,4 +4868,30 @@
     <string name="player_error_card_proxy_rejected">رفض الوكيل الخاص بك (%1$s) اسم المستخدم أو كلمة المرور. تحقق منهما في الإعدادات، متقدم، وكيل البث.</string>
     <string name="player_error_card_proxy_mpv_title">لا يستطيع MPV استخدام وكيل SOCKS5</string>
     <string name="player_error_card_proxy_mpv">وكيل البث مضبوط على SOCKS5 الذي لا يستطيع مشغّل MPV استخدامه، لذلك لم يُفتح هذا المصدر. شغّله بواسطة ExoPlayer أو استخدم وكيل HTTP.</string>
+    <string name="library_added_to_status">تمت الإضافة إلى %1$s</string>
+    <string name="settings_content_discovery_addons_list_subtitle">ثبّت إضافاتك وأزلها ورتّبها</string>
+    <string name="settings_content_discovery_section_sources">المصادر</string>
+    <string name="settings_content_discovery_section_home">الرئيسية</string>
+    <string name="autosync_status_disabled">معطّل</string>
+    <string name="subtitle_sync_panel_title">مزامنة الترجمة</string>
+    <string name="subtitle_sync_force_audio">المزامنة مع الصوت</string>
+    <string name="subtitle_sync_force_audio_desc">تجاهل الترجمة المضمّنة ومطابقة هذه الترجمة مع الحوار</string>
+    <string name="subtitle_sync_use_embedded">المزامنة مع الترجمة المضمّنة</string>
+    <string name="subtitle_sync_use_embedded_desc">العودة إلى التوقيت المطابق للترجمة الموجودة في الفيديو</string>
+    <string name="subtitle_sync_disable">إيقاف المزامنة التلقائية</string>
+    <string name="subtitle_sync_disable_desc">عرض هذه الترجمة بتوقيتها الأصلي</string>
+    <string name="subtitle_sync_enable">تشغيل المزامنة التلقائية</string>
+    <string name="subtitle_sync_enable_desc">مزامنة هذه الترجمة مرة أخرى</string>
+    <string name="subtitle_sync_stat_source">تمت المزامنة مع</string>
+    <string name="subtitle_sync_source_embedded">الترجمة المضمّنة</string>
+    <string name="subtitle_sync_source_audio">الصوت</string>
+    <string name="subtitle_sync_stat_offset">الإزاحة الحالية</string>
+    <string name="subtitle_sync_stat_offset_kept">الإزاحة المقيسة (غير مطبّقة)</string>
+    <string name="subtitle_sync_stat_speed">تصحيح السرعة</string>
+    <string name="subtitle_sync_stat_segments">أجزاء بإزاحات مختلفة</string>
+    <string name="subtitle_sync_stat_coverage">الأسطر المتطابقة</string>
+    <string name="subtitle_sync_stat_user_delay">التأخير الذي حددته</string>
+    <string name="player_subtitles_turned_on">الترجمة مفعّلة</string>
+    <string name="player_subtitles_turned_off">الترجمة متوقفة</string>
+    <string name="autosync_status_partial">تمت المزامنة جزئيًا</string>
 </resources>

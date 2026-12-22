@@ -74,6 +74,25 @@ class SkipIntroRepositoryTest {
         coVerify { aniSkip.getSkipTimes("20", 1, any(), any()) }
     }
 
+    @Test fun `a later season Simkl can't place leaves the other source alone and is asked again`() = runTest {
+        coEvery { resolver.resolveIdsForImdbEpisode("tt123", 2, 13) } returns null
+        repository.getSkipIntervals("tt123", 2, 13)
+        coVerify(exactly = 0) { aniSkip.getSkipTimes(any(), any(), any(), any()) }
+        coVerify(exactly = 0) { animeSkip.query(any(), any()) }
+
+        coEvery { resolver.resolveIdsForImdbEpisode("tt123", 2, 13) } returns ids
+        coEvery { resolver.getEpisodeMapping(100, "anime") } returns listOf(SimklIdResolver.EpisodeMapping(1, 2, 13))
+        repeat(2) { assertEquals("aniskip", repository.getSkipIntervals("tt123", 2, 13).first().provider) }
+        coVerify(exactly = 1) { aniSkip.getSkipTimes("20", 1, any(), any()) }
+    }
+
+    @Test fun `a title that isn't anime is asked about once`() = runTest {
+        coEvery { resolver.resolveIdsForImdbEpisode("tt9", 3, 4) } returns SimklIdResolver.ResolvedIds(9, "tv", imdb = "tt9")
+        repeat(2) { assertTrue(repository.getSkipIntervals("tt9", 3, 4).isEmpty()) }
+        coVerify(exactly = 1) { resolver.resolveIdsForImdbEpisode("tt9", 3, 4) }
+        coVerify(exactly = 0) { aniSkip.getSkipTimes(any(), any(), any(), any()) }
+    }
+
     @Test fun `provider cancellation propagates instead of caching an empty result`() = runTest {
         coEvery { aniSkip.getSkipTimes(any(), any(), any(), any()) } throws CancellationException("cancelled")
         try {

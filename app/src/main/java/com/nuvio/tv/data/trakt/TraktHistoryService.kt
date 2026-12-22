@@ -196,24 +196,28 @@ class TraktHistoryService @Inject constructor(
             syncRepository.refreshAsync(TrackingRefreshIntent.INVALIDATED)
             return
         }
-        val pending = historyRemoved(ids, season, episode)
+        val isEpisode = season != null && episode != null
+        val target = if (season != null && episode != null) {
+            traktEpisode(contentId, "series", videoId, season, episode)
+        } else {
+            null
+        }
+        val pending = if (!isEpisode || target != null) historyRemoved(ids, target?.first, target?.second) else null
         val token = showPending(pending)
         try {
-            removeFromHistoryOnTrakt(contentId, videoId, season, episode, ids)
+            removeFromHistoryOnTrakt(isEpisode, target, ids)
         } finally {
             dropPending(token)
         }
     }
 
     private suspend fun removeFromHistoryOnTrakt(
-        contentId: String,
-        videoId: String?,
-        season: Int?,
-        episode: Int?,
+        isEpisode: Boolean,
+        target: Pair<Int, Int>?,
         ids: TraktIdsDto
     ) {
         val syncIds = ids.toSyncIds() ?: return
-        if (season == null || episode == null) {
+        if (!isEpisode) {
             val response = authService.executeAuthorizedWriteRequest { auth ->
                 traktApi.removeHistory(auth, TraktHistoryRemoveRequestDto(movies = listOf(TraktMovieDto(ids = ids))))
             }
@@ -224,7 +228,6 @@ class TraktHistoryService @Inject constructor(
             }
             return
         }
-        val target = traktEpisode(contentId, "series", videoId, season, episode)
         val response = target?.let {
             authService.executeAuthorizedWriteRequest { auth ->
                 traktApi.removeHistory(auth, showHistoryRemoveRequest(ids, listOf(target)))

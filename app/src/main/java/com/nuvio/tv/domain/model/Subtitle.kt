@@ -12,7 +12,8 @@ data class Subtitle(
     val addonLogo: String?,
     val isStreamProvided: Boolean = false,
     val headers: Map<String, String>? = null,
-    val label: String? = null
+    val label: String? = null,
+    val fileMatch: Boolean = false
 ) {
     fun getDisplayLanguage(): String = languageCodeToName(lang)
 

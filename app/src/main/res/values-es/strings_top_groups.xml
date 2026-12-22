@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="top_groups_first">Primero los mejores grupos de lanzamiento</string>
+    <string name="top_groups_first_sub">De cualquier fuente: lo mejor de SeaDex y luego los niveles 1, 2 y 3 de TRaSH, si encaja con tu tele y tu velocidad</string>
+    <string name="stream_reason_top_group">grupo de lanzamiento top · %1$s</string>
+</resources>

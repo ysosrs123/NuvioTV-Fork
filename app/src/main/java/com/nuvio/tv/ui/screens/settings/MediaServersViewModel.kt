@@ -131,10 +131,6 @@ class MediaServersViewModel @Inject constructor(
 
     fun provider(connection: ServerConnection): ServerProvider? = repository.provider(connection)
 
-    /** The add list shows Silo once; its setup page offers both ways to connect. */
-    val addableProviders: List<ServerProvider>
-        get() = providers.filterNot { it.id == SiloNativeProvider.ID }
-
     fun siloProfileName(connection: ServerConnection): String? {
         val provider = repository.provider(connection) as? SiloNativeProvider ?: return null
         return repository.session(connection.id)?.let(provider::profileName)

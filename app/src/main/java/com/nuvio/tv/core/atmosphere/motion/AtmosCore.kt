@@ -42,6 +42,12 @@ class AtmosEnv {
     var focusH = 0f
     /** Goes up each time another card takes the focus; the rectangle is in that card's own space. */
     var focusSerial = 0
+    /** The focused card on the stage itself, for effects that start from it; [placeKnown] stays false until it is measured. */
+    var placeKnown = false
+    var placeX = 0f
+    var placeY = 0f
+    var placeW = 0f
+    var placeH = 0f
 }
 
 interface AtmosMotion {
@@ -56,6 +62,12 @@ interface AtmosMotion {
     fun drawFocus(sink: AtmosSink) {}
 
     val hasFocusDetail: Boolean get() = false
+
+    /** False for an effect that only follows the focused card: the card then draws nothing of it. */
+    val drawsOnCard: Boolean get() = hasFocusDetail
+
+    /** True when [AtmosEnv.placeX] and the rest should be kept current while a card holds the focus. */
+    val followsCard: Boolean get() = false
 
     /** How far down this effect draws on Home, in stage units: its strip is clipped there. */
     val homeReach: Float get() = AtmosMath.HERO_FADE_END + 24f

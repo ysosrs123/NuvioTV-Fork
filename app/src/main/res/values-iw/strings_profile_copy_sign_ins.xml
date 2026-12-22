@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_copy_server_sign_ins_off">כניסות לשרתים: לא להעתיק</string>
+    <string name="profile_copy_server_sign_ins_on">כניסות לשרתים: להעתיק</string>
+    <string name="profile_copy_server_sign_ins_note">מפתחות API ושרתים קיימים נשמרים. גם הכניסות לשרתים מועתקות, כך שהפרופיל הזה משתמש באותם חשבונות.</string>
+</resources>

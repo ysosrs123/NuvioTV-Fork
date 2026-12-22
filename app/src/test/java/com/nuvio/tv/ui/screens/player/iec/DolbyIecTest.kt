@@ -244,6 +244,124 @@ class DolbyIecTest {
     }
 
     @Test
+    fun whilePaused_theDolbyTrackKeepsTwoHundredMillisecondsQueued() {
+        val factory = Tracks()
+        val sink = sink(factory, RecordingSink())
+        sink.configure(eac3Joc(), 0, null)
+        sink.play()
+        feed(sink, 0 until 10, 0L)
+        val track = factory.tracks.single()
+        track.playOut()
+        sink.pause()
+        repeat(20) { sink.keepAliveTick() }
+        val queuedMs = (track.written - track.playHead).toLong() / track.frameSizeBytes * 1000L / track.sampleRate
+        assertTrue("queued $queuedMs ms", queuedMs >= IecPassthroughAudioSink.KEEP_ALIVE_DOLBY_HELD_MS)
+        assertTrue("queued $queuedMs ms", queuedMs < IecPassthroughAudioSink.KEEP_ALIVE_DOLBY_HELD_MS + 40L)
+    }
+
+    @Test
+    fun beforeTheFilm_onlyThreePauseBurstsGoAhead() {
+        for (format in listOf(ac3(), eac3Joc())) {
+            val factory = Tracks()
+            val sink = sink(factory, RecordingSink(), prerollMs = 1_000)
+            sink.configure(format, 0, null)
+            val frame = if (format.sampleMimeType == MimeTypes.AUDIO_AC3) {
+                ac3Frame(kbpsIndex = 14, bsmod = 0)
+            } else {
+                eac3Frame(blocksCode = 3, size = 1792)
+            }
+            assertTrue(sink.handleBuffer(ByteBuffer.wrap(frame), 0L, 1))
+            repeat(100) { sink.keepAliveTick() }
+            val track = factory.tracks.single()
+            assertEquals(format.sampleMimeType, 3, track.writes.size)
+            assertTrue(track.writes.all { it.filler })
+        }
+    }
+
+    @Test
+    fun aDeepOutput_underrunsOnceAtMost_andNotOnTheNextFilm() {
+        val memory = IecOutputStallWatch.LocalMemory()
+        val events = mutableListOf<String>()
+        val first = DeepTrack(depthMs = 300)
+        playFor(deepSink(first, events, memory), first, 20_000)
+        assertEquals(1, first.underruns)
+        assertEquals(1, events.count { it.startsWith("iec_play_cap ms=340 ") })
+
+        val second = DeepTrack(depthMs = 300)
+        playFor(deepSink(second, events, memory), second, 20_000)
+        assertEquals(0, second.underruns)
+        assertEquals(1, events.count { it.startsWith("iec_play_cap") })
+    }
+
+    @Test
+    fun ac3Pause_onAnOutputAlreadyKnownAsDeep_neverStops() {
+        val events = mutableListOf<String>()
+        val track = DeepTrack(depthMs = 300)
+        val sink = deepSink(track, events)
+        val next = playFor(sink, track, 5_000)
+        assertEquals(1, track.underruns)
+        holdFor(sink, track, 60_000)
+        assertTrue("still for ${track.longestStillMs} ms", track.longestStillMs <= 10)
+        assertTrue(events.none { it.startsWith("iec_hold_refill") })
+        resumesCleanly(sink, track, next)
+    }
+
+    @Test
+    fun ac3Pause_onAnOutputNotYetKnownAsDeep_startsAgainAndKeepsGoing() {
+        val events = mutableListOf<String>()
+        val track = DeepTrack(depthMs = 100)
+        val sink = deepSink(track, events)
+        val next = playFor(sink, track, 5_000)
+        track.depthMs = 300
+        track.countsUnderruns = false
+        holdFor(sink, track, 1_000)
+        assertTrue("still for ${track.longestStillMs} ms", track.longestStillMs in 300..400)
+        assertEquals(1, events.count { it.startsWith("iec_hold_refill capMs=340 ") })
+        holdFor(sink, track, 59_000)
+        assertTrue("still for ${track.longestStillMs} ms", track.longestStillMs <= 10)
+        assertEquals(1, events.count { it.startsWith("iec_hold_refill") })
+        resumesCleanly(sink, track, next)
+    }
+
+    @Test
+    fun ac3Pause_withinTheHeldLevel_needsNoRefill() {
+        val events = mutableListOf<String>()
+        val track = DeepTrack(depthMs = 180)
+        val sink = deepSink(track, events)
+        val next = playFor(sink, track, 5_000)
+        holdFor(sink, track, 60_000)
+        assertTrue("still for ${track.longestStillMs} ms", track.longestStillMs <= 10)
+        assertTrue(events.none { it.startsWith("iec_hold_refill") || it.startsWith("iec_play_cap") })
+        resumesCleanly(sink, track, next)
+    }
+
+    @Test
+    fun aShallowOutput_keepsThePlayCap() {
+        val events = mutableListOf<String>()
+        val track = DeepTrack(depthMs = 100)
+        playFor(deepSink(track, events), track, 10_000)
+        assertEquals(0, track.underruns)
+        assertTrue("queued ${track.queuedMs()} ms", track.queuedMs() in 200L..272L)
+        assertTrue(events.none { it.startsWith("iec_play_cap") })
+    }
+
+    @Test
+    fun anUnderrunWhileTheFilmSendsNoSound_doesNotRaiseThePlayCap() {
+        val events = mutableListOf<String>()
+        val track = DeepTrack(depthMs = 100)
+        val sink = deepSink(track, events)
+        val next = playFor(sink, track, 5_000)
+        repeat(60) {
+            clock[0] += 10_000_000L
+            track.advance(10)
+            sink.keepAliveTick()
+        }
+        assertTrue(track.underruns > 0)
+        playFor(sink, track, 5_000, next)
+        assertTrue(events.none { it.startsWith("iec_play_cap") })
+    }
+
+    @Test
     fun clock_skipsThePauseBursts() {
         val factory = Tracks()
         val sink = sink(factory, RecordingSink())
@@ -291,6 +409,53 @@ class DolbyIecTest {
         assertEquals(Iec61937Packer.EAC3_BURST_BYTES, factory.tracks.single().contentBytes)
     }
 
+    private fun deepSink(
+        track: DeepTrack,
+        events: MutableList<String>,
+        memory: IecOutputStallWatch.Memory = IecOutputStallWatch.LocalMemory()
+    ): IecPassthroughAudioSink {
+        val sink = sink(DeepTracks(track), RecordingSink(), events, stallMemory = memory)
+        sink.configure(ac3(), 0, null)
+        sink.play()
+        return sink
+    }
+
+    /** Plays AC-3 as the renderer does, offering the next frame every 10 ms until the sink refuses it. */
+    private fun playFor(sink: IecPassthroughAudioSink, track: DeepTrack, ms: Int, firstUnit: Int = 0): Int {
+        val frame = ac3Frame(kbpsIndex = 14, bsmod = 0)
+        var unit = firstUnit
+        repeat(ms / 10) {
+            while (sink.handleBuffer(ByteBuffer.wrap(frame), unit * FRAME_US, 1)) unit++
+            assertTrue(sink.isIecActive)
+            clock[0] += 10_000_000L
+            track.advance(10)
+            sink.keepAliveTick()
+        }
+        return unit
+    }
+
+    private fun holdFor(sink: IecPassthroughAudioSink, track: DeepTrack, ms: Int) {
+        sink.pause()
+        track.stillMs = 0
+        track.longestStillMs = 0
+        repeat(ms / 10) {
+            clock[0] += 10_000_000L
+            track.advance(10)
+            sink.keepAliveTick()
+        }
+    }
+
+    private fun resumesCleanly(sink: IecPassthroughAudioSink, track: DeepTrack, nextUnit: Int) {
+        val underruns = track.underruns
+        track.countsUnderruns = true
+        track.longestStillMs = 0
+        sink.play()
+        val end = playFor(sink, track, 5_000, nextUnit)
+        assertTrue("still for ${track.longestStillMs} ms", track.longestStillMs <= 10)
+        assertEquals(underruns, track.underruns)
+        assertTrue("sent ${end - nextUnit} frames", end - nextUnit > 100)
+    }
+
     private fun assertOnAndroid(sink: IecPassthroughAudioSink) {
         sink.configure(eac3Joc(), 0, null)
         assertFalse(sink.isIecActive)
@@ -305,12 +470,14 @@ class DolbyIecTest {
     }
 
     private fun sink(
-        factory: Tracks,
+        factory: IecAudioTrackFactory,
         inner: RecordingSink,
         events: MutableList<String> = mutableListOf(),
         dolby: Boolean = true,
         hbrIec: Boolean = true,
-        route: String? = null
+        route: String? = null,
+        prerollMs: Int = 0,
+        stallMemory: IecOutputStallWatch.Memory = IecOutputStallWatch.LocalMemory()
     ): IecPassthroughAudioSink = IecPassthroughAudioSink(
         sink = inner,
         trackFactory = factory,
@@ -319,7 +486,9 @@ class DolbyIecTest {
         onDiagnosticEvent = { events.add(it) },
         keepAliveThreadEnabled = false,
         outputRouteKey = route?.let { key -> { key } },
-        dolbyIecEnabled = dolby
+        dolbyIecEnabled = dolby,
+        prerollMs = prerollMs,
+        stallMemory = stallMemory
     )
 
     private fun eac3Joc(): Format = Format.Builder()
@@ -388,6 +557,65 @@ class DolbyIecTest {
         override fun playbackHeadFrames(): Long = (playHead / frameSizeBytes).toLong()
         override fun setVolume(volume: Float) = Unit
         override fun underrunCount(): Int = 0
+    }
+
+    private class DeepTracks(private val track: DeepTrack) : IecAudioTrackFactory {
+        override fun open(sampleRate: Int, channelCount: Int, bufferSizeBytes: Int, sessionId: Int): IecAudioTrack = track
+        override fun iec61937Ready(): Boolean = true
+    }
+
+    /**
+     * A 48 kHz output that takes [depthMs] of what is queued into itself. As on Android it starts once its buffer is
+     * full, and stops until the buffer is full again when nothing is left to take.
+     */
+    private class DeepTrack(var depthMs: Int) : IecAudioTrack {
+        override val sampleRate: Int = 48_000
+        override val frameSizeBytes: Int = 4
+        override val payload: HbrPayload = HbrPayload.IEC_BURST
+        override val bufferSizeBytes: Int = sampleRate * frameSizeBytes
+        var underruns = 0
+        private var written = 0L
+        private var head = 0L
+        private var takenFrames = 0L
+        private var running = false
+        var countsUnderruns = true
+        var stillMs = 0
+        var longestStillMs = 0
+
+        override fun write(data: ByteArray, offset: Int, size: Int): Int {
+            val room = bufferSizeBytes - (written - takenFrames * frameSizeBytes)
+            val taken = minOf(size.toLong(), room).toInt()
+            written += taken
+            return taken
+        }
+
+        fun queuedMs(): Long = (written / frameSizeBytes - head) * 1000L / sampleRate
+
+        fun advance(ms: Int) {
+            stillMs += ms
+            longestStillMs = maxOf(longestStillMs, stillMs)
+            if (!running) {
+                running = written - takenFrames * frameSizeBytes >= bufferSizeBytes
+                return
+            }
+            if (queuedMs() < depthMs) {
+                takenFrames = written / frameSizeBytes
+                if (countsUnderruns) underruns++
+                running = false
+                return
+            }
+            head += ms * sampleRate / 1000L
+            takenFrames = maxOf(takenFrames, minOf(written / frameSizeBytes, head + depthMs * sampleRate / 1000L))
+            stillMs = 0
+        }
+
+        override fun play() = Unit
+        override fun pause() = Unit
+        override fun flush() = Unit
+        override fun release() = Unit
+        override fun playbackHeadFrames(): Long = head
+        override fun setVolume(volume: Float) = Unit
+        override fun underrunCount(): Int = underruns
     }
 
     private class RecordingSink(private val supported: Boolean = true) : AudioSink {

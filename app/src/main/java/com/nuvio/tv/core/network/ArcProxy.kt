@@ -142,6 +142,13 @@ object ArcProxy {
         return problem.takeIf { at >= sinceElapsedMs }
     }
 
+    /** Whether a request to [url] goes through the proxy now; home addresses and media servers go direct. */
+    fun routes(url: String): Boolean {
+        if (!_settings.value.active) return false
+        val host = runCatching { java.net.URI(url).host }.getOrNull() ?: return false
+        return !ProxyRoutes.goesDirect(host, ServerTrust::isServerHost)
+    }
+
     fun note(problem: ProxyProblem) {
         lastProblem = problem to SystemClock.elapsedRealtime()
         Log.w(TAG, "proxy problem: ${problem.name.lowercase()}")

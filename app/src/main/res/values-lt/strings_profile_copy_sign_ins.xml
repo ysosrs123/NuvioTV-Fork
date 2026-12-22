@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_copy_server_sign_ins_off">Prisijungimai prie serverių: nekopijuoti</string>
+    <string name="profile_copy_server_sign_ins_on">Prisijungimai prie serverių: kopijuoti</string>
+    <string name="profile_copy_server_sign_ins_note">Esami API raktai ir serveriai paliekami. Nukopijuojami ir prisijungimai prie serverių, todėl šis profilis naudoja tas pačias paskyras.</string>
+</resources>

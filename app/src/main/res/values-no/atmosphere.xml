@@ -24,6 +24,8 @@
     <string name="atmosphere_theme_cinema">Kinokveld</string>
     <string name="atmosphere_theme_sakura">Sakura</string>
     <string name="atmosphere_theme_neon">Neon City</string>
+    <string name="atmosphere_theme_noir">Noir</string>
+    <string name="atmosphere_theme_bioluminescent">Selvlysende</string>
 
     <string name="atmosphere_when_christmas">1. til 26. desember</string>
     <string name="atmosphere_when_new_year">31. desember og 1. januar</string>
@@ -71,6 +73,8 @@
     <string name="atmosphere_about_cinema">En projektorstråle med støv og fin filmkorn</string>
     <string name="atmosphere_about_sakura">Kirsebærblomster og et mykt rosa bilde</string>
     <string name="atmosphere_about_neon">Bylys, lett regn og et fiolett bilde</string>
+    <string name="atmosphere_about_noir">Svart-hvitt, regn på ruta og lys gjennom persiennene</string>
+    <string name="atmosphere_about_bioluminescent">Dypt vann om natten, der hver bevegelse sender en ring av levende lys</string>
     <string name="atmosphere_try_hint">Hold inne OK for å prøve det på Hjem i %1$d sekunder</string>
     <string name="atmosphere_quiet_small_device">Bevegelige effekter er slått av: denne enheten er for svak for dem</string>
     <string name="atmosphere_quiet_animations_off">Bevegelige effekter er slått av fordi animasjoner er slått av på denne enheten</string>

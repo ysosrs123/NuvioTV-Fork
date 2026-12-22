@@ -100,10 +100,23 @@ class V2AppearancePreferenceStoreTest {
         V2AppearancePreferenceStore.encode(saved, V2AppearancePreferenceStore.decode(saved))
         assertEquals(
             setOf("visual_style", "navigation_style", "focus_style", "glint_ring", "accent_mode", "glass_tint_mode", "settings_background",
-                "player_chrome_style", "intro_animation_enabled", "intro_sound_enabled", "glass_preset", "profile_picker_posters",
+                "player_chrome_style", "intro_animation_enabled", "intro_sound_enabled", "intro_style", "glass_preset",
+                "profile_picker_posters",
                 "original_obsidian", "glass_tint_custom", "match_accent_to_glass", "original_liquid_glass"),
             saved.asMap().keys.map { it.name }.toSet()
         )
+    }
+
+    @Test fun `intro glow follows the look until it is chosen`() {
+        val saved = stored()
+        val fresh = V2AppearancePreferenceStore.decode(saved)
+        assertEquals(null, fresh.introGlowEnabled)
+        assertEquals(true, fresh.introGlow(pureBlack = false))
+        assertEquals(false, fresh.introGlow(pureBlack = true))
+        V2AppearancePreferenceStore.encode(saved, fresh.copy(introGlowEnabled = true))
+        assertEquals(true, V2AppearancePreferenceStore.decode(saved).introGlow(pureBlack = true))
+        V2AppearancePreferenceStore.encode(saved, fresh)
+        assertEquals(null, V2AppearancePreferenceStore.decode(saved).introGlowEnabled)
     }
 
     @Test fun `every value survives a save`() {
@@ -112,6 +125,7 @@ class V2AppearancePreferenceStoreTest {
             visualStyle = VisualStyle.PURE_BLACK, navigationStyle = NavigationStyle.TOP_NAVIGATION, focusStyle = FocusStyle.OUTLINE,
             accentMode = AccentMode.ADAPTIVE_ARTWORK, glassTintMode = GlassTintMode.ACCENT, settingsBackground = SettingsBackground.PLAIN,
             playerChromeStyle = PlayerChromeStyle.CONTROL_DECK, introAnimationEnabled = false, introSoundEnabled = false,
+            introStyle = com.nuvio.tv.domain.model.IntroStyle.IGNITION, introGlowEnabled = false,
             glassPreset = GlassPreset.FROSTED, profilePickerPosters = false, originalObsidian = true,
             glassTintCustom = 0x123456, matchAccentToGlass = true, originalLiquidGlass = true
         )
@@ -283,5 +297,13 @@ class V2AppearancePreferenceStoreTest {
         V2AppearancePreferenceStore.tidyUp(p, "OCEAN")
         assertEquals(once, V2AppearancePreferenceStore.decode(p))
         assertEquals(AccentMode.ADAPTIVE_ARTWORK, once.accentMode)
+    }
+
+    @Test fun `an artwork colour saved before the switch comes back as the switch on, and turns off and on`() {
+        val saved = V2AppearancePreferenceStore.decode(stored(accent to "ADAPTIVE_ARTWORK"))
+        assertEquals(AccentMode.ADAPTIVE_ARTWORK, saved.accentMode)
+        val off = saved.withArtworkFollowToggled()
+        assertEquals(saved.copy(accentMode = AccentMode.FIXED_THEME), off)
+        assertEquals(saved, off.withArtworkFollowToggled())
     }
 }

@@ -9,28 +9,10 @@ import java.io.File
 class ArcStartHandoffTest {
 
     @Test
-    fun `only Android 8 to 11 carry the mark in the start window`() {
-        assertFalse(ArcStartHandoff.windowCarriesMark(24))
-        assertFalse(ArcStartHandoff.windowCarriesMark(25))
-        assertTrue(ArcStartHandoff.windowCarriesMark(26))
-        assertTrue(ArcStartHandoff.windowCarriesMark(30))
-        assertFalse(ArcStartHandoff.windowCarriesMark(31))
-        assertFalse(ArcStartHandoff.windowCarriesMark(34))
-    }
-
-    @Test
-    fun `hand-off starts with the plate at full strength`() {
-        assertEquals(1f, ArcStartHandoff.plateFade(0f, handoff = true), 0f)
-        assertEquals(0f, ArcStartHandoff.plateFade(0f, handoff = false), 0f)
-        assertTrue(ArcStartHandoff.plateFade(0.45f, handoff = false) in 0.4f..0.6f)
-        assertEquals(1f, ArcStartHandoff.plateFade(0.9f, handoff = false), 0f)
-    }
-
-    @Test
-    fun `the lit mark from the start window takes the plate's fade time to go dark`() {
-        assertEquals(0f, ArcStartHandoff.settleIntoDark(0f), 0f)
-        assertTrue(ArcStartHandoff.settleIntoDark(0.3f) < 0.3f)
-        assertEquals(1f, ArcStartHandoff.settleIntoDark(0.9f), 0f)
+    fun `the logo plate fades in from nothing`() {
+        assertEquals(0f, ArcStartHandoff.plateFade(0f), 0f)
+        assertTrue(ArcStartHandoff.plateFade(0.45f) in 0.4f..0.6f)
+        assertEquals(1f, ArcStartHandoff.plateFade(0.9f), 0f)
     }
 
     @Test
@@ -49,49 +31,25 @@ class ArcStartHandoffTest {
     }
 
     @Test
-    fun `every start window puts the launcher mark on the intro's logo plate`() {
-        val dir = resDir("drawable-v26")
-        val windows = dir.listFiles { f -> f.name.matches(Regex("""start_window(_[a-z_]+)?\.xml""")) && f.name != "start_window_stage_fill.xml" }!!
-        assertEquals(16, windows.size)
-        for (file in windows) {
-            val xml = file.readText()
-            fun inset(name: String) = Regex("android:inset$name=\"([0-9.]+)%\"").find(xml)!!.groupValues[1].toFloat() / 100f
-            val left = inset("Left") * StageW
-            val top = inset("Top") * StageH
-            val size = StageW - left - inset("Right") * StageW
-            assertEquals(file.name, size, StageH - top - inset("Bottom") * StageH, 1f)
-            // The mark inside the 432 px launcher art and inside the intro's 640 px plate, drawn at 700, 180, 520.
-            val k = size / 432f
-            val p = 520f / 640f
-            assertEquals(file.name, 700f + 30f * p, left + 96f * k, 2f)
-            assertEquals(file.name, 700f + 588f * p, left + 326f * k, 2f)
-            assertEquals(file.name, 180f + (17f + 562f) / 2f * p, top + (91f + 315f) / 2f * k, 2f)
-            val suffix = file.name.removePrefix("start_window").removeSuffix(".xml")
-            assertTrue(file.name, xml.contains("@drawable/arc_launcher_foreground$suffix\""))
-        }
-    }
-
-    @Test
-    fun `each launcher colour opens on its own start window`() {
+    fun `no start window shows the launcher mark`() {
         val splash = resDir("values-v31").resolve("themes.xml").readText()
         val window = resDir("values").resolve("themes.xml").readText()
-        val style = Regex("""<style name="(Theme\.MyApplication\.Launcher[A-Za-z.]*)"[^>]*>\s*(?:<item[^>]*>[^<]*</item>\s*)*?<item name="([^"]+)">@drawable/([a-z_]+)</item>""")
-        fun icons(text: String, attr: String) = style.findAll(text).filter { it.groupValues[2] == attr }
-            .associate { it.groupValues[1] to it.groupValues[3] }
-        val splashIcons = icons(splash, "windowSplashScreenAnimatedIcon")
-        val windowArt = icons(window, "android:windowBackground")
-        assertEquals(16, splashIcons.size)
-        assertEquals(splashIcons.keys, windowArt.keys)
-        for ((name, icon) in splashIcons) {
-            assertEquals(name, icon.replace("arc_launcher_foreground", "start_window"), windowArt[name])
+        for (text in listOf(splash, window)) {
+            assertEquals(16, Regex("""<style name="Theme\.MyApplication\.Launcher[A-Za-z.]*"""").findAll(text).count())
+            assertFalse(text.contains("arc_launcher_foreground"))
         }
+        assertEquals(listOf("@drawable/start_window_blank"), items(splash, "windowSplashScreenAnimatedIcon"))
+        assertEquals(listOf("@color/splash_background"), items(splash, "windowSplashScreenBackground"))
+        assertEquals(listOf("@drawable/splash_screen_background"), items(window, "android:windowBackground"))
+        assertFalse(splash.contains("windowSplashScreenIconBackgroundColor"))
+        assertTrue(resDir("drawable").resolve("start_window_blank.xml").readText().contains("@android:color/transparent"))
+        assertTrue(resDir("drawable").resolve("splash_screen_background.xml").readText().contains("@color/splash_background"))
     }
+
+    private fun items(text: String, name: String): List<String> =
+        Regex("""<item name="${Regex.escape(name)}">([^<]+)</item>""").findAll(text).map { it.groupValues[1] }.toList()
 
     private fun resDir(name: String): File =
         listOf(File("src/main/res", name), File("app/src/main/res", name)).first { it.isDirectory }
 
-    private companion object {
-        const val StageW = 1920f
-        const val StageH = 1080f
-    }
 }

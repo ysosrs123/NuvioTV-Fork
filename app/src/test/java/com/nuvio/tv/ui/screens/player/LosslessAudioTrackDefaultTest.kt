@@ -336,6 +336,39 @@ class LosslessAudioTrackDefaultTest {
         assertEquals(2, pick(tracks, AudioTrackOutputs(AudioPassthroughPolicy(), emptySet(), true)))
     }
 
+    private val flacToAc3 = AudioTrackOutputs(
+        policy = AudioPassthroughPolicy(),
+        transcodedMimes = setOf(MimeTypes.AUDIO_FLAC),
+        forceAc3 = false
+    )
+
+    private val flac51 = track(0, "FLAC", "English (FLAC 5.1)")
+
+    @Test
+    fun `transcoded 5-1 flac gives way to eac3`() {
+        val eac3 = track(1, "E-AC-3", "English (E-AC-3 5.1)")
+        assertEquals(1, pick(listOf(flac51, eac3), flacToAc3))
+    }
+
+    @Test
+    fun `flac stays when it decodes to pcm`() {
+        val eac3 = track(1, "E-AC-3", "English (E-AC-3 5.1)")
+        assertEquals(0, pick(listOf(flac51, eac3), AudioTrackOutputs(AudioPassthroughPolicy(), emptySet(), false)))
+    }
+
+    @Test
+    fun `flac stays without a usable surround track`() {
+        assertEquals(0, pick(listOf(flac51, track(1, "AC-3", "English (AC-3 Stereo)", channels = 2)), flacToAc3))
+        assertEquals(0, pick(listOf(flac51, track(1, "E-AC-3", "French (E-AC-3 5.1)", language = "fr")), flacToAc3))
+    }
+
+    @Test
+    fun `force ac3 makes flac give way to a direct ac3 only`() {
+        val forced = AudioTrackOutputs(AudioPassthroughPolicy(), emptySet(), true)
+        val tracks = listOf(flac51, track(1, "E-AC-3", "English (E-AC-3 5.1)"), track(2, "AC-3", "English (AC-3 5.1)"))
+        assertEquals(2, pick(tracks, forced))
+    }
+
     @Test
     fun `lossless dts hd that passes goes before lossy tracks`() {
         val tracks = listOf(

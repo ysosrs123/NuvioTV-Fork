@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_intro_style_title">Stilul introducerii</string>
+    <string name="v2_intro_style_subtitle">Alege ce introducere este redată la deschiderea Arc</string>
+    <string name="v2_intro_glow_title">Strălucire introductivă</string>
+    <string name="v2_intro_glow_subtitle">Afișează o strălucire discretă în culoarea temei în spatele numelui</string>
+</resources>

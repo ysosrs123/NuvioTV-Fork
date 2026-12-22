@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_intro_style_title">开场样式</string>
+    <string name="v2_intro_style_subtitle">选择 Arc 打开时播放的开场</string>
+    <string name="v2_intro_glow_title">开场光晕</string>
+    <string name="v2_intro_glow_subtitle">在名称后方显示主题色的柔和光晕</string>
+</resources>

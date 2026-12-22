@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.R
+import com.nuvio.tv.ui.screens.player.speechsubs.SpeechRelease
 import com.nuvio.tv.ui.screens.scout.ask.MicButton
 import com.nuvio.tv.ui.screens.scout.ask.QuestionField
 import com.nuvio.tv.ui.screens.scout.ask.rememberAskVoice
@@ -63,7 +64,7 @@ private fun Context.searchItems(entries: List<SettingsSearchEntry>): List<Settin
         val title = entry.literalTitle ?: text(entry.title)
         val explanation = text(entry.explanation)
         val section = when {
-            entry.qualityRules -> text(R.string.autoplay_quality_rules_title)
+            entry.qualityRules -> text(R.string.stream_choice_advanced_rules)
             entry.atmosphere -> text(R.string.atmosphere_title)
             entry.playback != null -> text(entry.playback.title)
             entry.layout != null -> text(entry.layout.title)
@@ -127,7 +128,8 @@ internal fun SettingsSearchContent(
     val inReach = remember(visibleCategories, isV2, simklConnected, context) {
         val room = context.roomForBackgroundSound()
         SETTINGS_SEARCH_ENTRIES.filter {
-            it.category in visibleCategories && it.shownIn(isV2) && it.fitsBox(room) && it.connectedFor(simklConnected)
+            it.category in visibleCategories && it.shownIn(isV2) && it.fitsBox(room) &&
+                it.connectedFor(simklConnected) && it.inThisBuild(SpeechRelease.available)
         }
     }
     val items = remember(context, inReach) { context.searchItems(inReach) }

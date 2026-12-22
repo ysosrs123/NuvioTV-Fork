@@ -26,6 +26,18 @@ internal data class SemanticVersion(
     }
 
     private fun comparePrereleaseIdentifier(left: String, right: String): Int {
+        val leftPre = numberWithPre.matchEntire(left)
+        val rightPre = numberWithPre.matchEntire(right)
+        if (leftPre != null || rightPre != null) {
+            val leftNumber = leftPre?.groupValues?.get(1) ?: left
+            val rightNumber = rightPre?.groupValues?.get(1) ?: right
+            if (leftNumber.all(Char::isDigit) && rightNumber.all(Char::isDigit)) {
+                comparePrereleaseIdentifier(leftNumber, rightNumber).takeIf { it != 0 }?.let { return it }
+                if (leftPre == null) return 1
+                if (rightPre == null) return -1
+                return compareTag(leftPre.groupValues[2], rightPre.groupValues[2])
+            }
+        }
         val leftNumeric = left.all(Char::isDigit)
         val rightNumeric = right.all(Char::isDigit)
 
@@ -47,6 +59,21 @@ internal data class SemanticVersion(
             return comparePrereleaseIdentifier(l.groupValues[2], r.groupValues[2])
         }
         return left.compareTo(right)
+    }
+
+    private fun compareTag(left: String, right: String): Int {
+        val l = taggedNumber.matchEntire(left)
+        val r = taggedNumber.matchEntire(right)
+        if (l != null && r != null && l.groupValues[1] == r.groupValues[1]) {
+            return comparePrereleaseIdentifier(l.groupValues[2], r.groupValues[2])
+        }
+        return left.compareTo(right)
+    }
+
+    private companion object {
+        /** A build name such as arc.8-pre1: release 8, with test build 1 coming before it. */
+        val numberWithPre = Regex("""^([0-9]+)-([A-Za-z]+[0-9]*)$""")
+        val taggedNumber = Regex("""^([A-Za-z]+)([0-9]+)$""")
     }
 }
 

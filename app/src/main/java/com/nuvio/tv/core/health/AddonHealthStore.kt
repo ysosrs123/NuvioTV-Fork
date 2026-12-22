@@ -7,6 +7,7 @@ import com.google.gson.reflect.TypeToken
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.data.local.ProfileDataStoreFactory
 import com.nuvio.tv.data.local.LayoutPreferenceDataStore
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -93,7 +94,7 @@ class AddonHealthStore @Inject constructor(
         }
 
     /** Record one request outcome against [key]. Never throws. */
-    suspend fun record(key: String, outcome: HealthOutcome, latencyMs: Long) {
+    suspend fun record(key: String, outcome: HealthOutcome, latencyMs: Long, code: Int? = null) {
         if (!layoutPreferenceDataStore.addonHealthEnabled.first()) return
         val now = System.currentTimeMillis()
         if (outcome == HealthOutcome.SUCCESS) {
@@ -111,7 +112,8 @@ class AddonHealthStore @Inject constructor(
         val sample = HealthSample(
             atMs = now,
             outcome = outcome,
-            latencyMs = latencyMs
+            latencyMs = latencyMs,
+            code = code
         )
         store().edit { preferences ->
             val current = parseRecords(preferences[recordsKey]).toMutableMap()
@@ -121,6 +123,18 @@ class AddonHealthStore @Inject constructor(
             )
             current[key] = updated
             preferences[recordsKey] = gson.toJson(current)
+        }
+    }
+
+    /** The effective profile's records as they stand; empty while add-on health is off. Never throws. */
+    suspend fun snapshot(): Map<String, HealthRecord> {
+        return try {
+            if (!layoutPreferenceDataStore.addonHealthEnabled.first()) return emptyMap()
+            parseRecords(store().data.first()[recordsKey])
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            emptyMap()
         }
     }
 

@@ -46,14 +46,18 @@ internal fun ProfileSettingsSourceDialog(
     profiles: List<UserProfile>,
     selectedSourceProfileId: Int?,
     copyProviderCredentials: Boolean,
+    copyServerSignIns: Boolean,
     onDismiss: () -> Unit,
-    onConfirm: (sourceProfileId: Int?, copyProviderCredentials: Boolean) -> Unit
+    onConfirm: (sourceProfileId: Int?, copyProviderCredentials: Boolean, copyServerSignIns: Boolean) -> Unit
 ) {
     var pendingSourceProfileId by remember(selectedSourceProfileId) {
         mutableStateOf(selectedSourceProfileId)
     }
     var pendingCopyProviderCredentials by remember(copyProviderCredentials) {
         mutableStateOf(copyProviderCredentials)
+    }
+    var pendingCopyServerSignIns by remember(copyServerSignIns) {
+        mutableStateOf(copyServerSignIns)
     }
     val focusRequester = remember { FocusRequester() }
     val selectedIndex = selectedSourceProfileId
@@ -125,6 +129,12 @@ internal fun ProfileSettingsSourceDialog(
                     pendingCopyProviderCredentials = !pendingCopyProviderCredentials
                 }
             )
+            if (pendingCopyProviderCredentials) {
+                ServerSignInsButton(
+                    copy = pendingCopyServerSignIns,
+                    onClick = { pendingCopyServerSignIns = !pendingCopyServerSignIns }
+                )
+            }
         }
         Text(
             text = stringResource(R.string.profile_copy_settings_exclusions),
@@ -148,7 +158,11 @@ internal fun ProfileSettingsSourceDialog(
                 selected = true,
                 modifier = Modifier.weight(1f),
                 onClick = {
-                    onConfirm(pendingSourceProfileId, pendingCopyProviderCredentials)
+                    onConfirm(
+                        pendingSourceProfileId,
+                        pendingCopyProviderCredentials,
+                        pendingCopyProviderCredentials && pendingCopyServerSignIns
+                    )
                 }
             )
         }
@@ -162,7 +176,7 @@ internal fun CopyProfileSettingsDialog(
     isCopying: Boolean,
     errorMessage: String?,
     onDismiss: () -> Unit,
-    onCopy: (sourceProfileId: Int, copyProviderCredentials: Boolean) -> Unit
+    onCopy: (sourceProfileId: Int, copyProviderCredentials: Boolean, copyServerSignIns: Boolean) -> Unit
 ) {
     val sourceProfiles = remember(profiles, targetProfile.id) {
         profiles.filterNot { it.id == targetProfile.id }
@@ -174,6 +188,7 @@ internal fun CopyProfileSettingsDialog(
         mutableStateOf(defaultSourceId)
     }
     var copyProviderCredentials by remember(targetProfile.id) { mutableStateOf(false) }
+    var copyServerSignIns by remember(targetProfile.id) { mutableStateOf(false) }
     val focusRequester = remember(targetProfile.id) { FocusRequester() }
 
     LaunchedEffect(targetProfile.id) {
@@ -227,8 +242,20 @@ internal fun CopyProfileSettingsDialog(
             enabled = !isCopying,
             onClick = { copyProviderCredentials = !copyProviderCredentials }
         )
+        if (copyProviderCredentials) {
+            ServerSignInsButton(
+                copy = copyServerSignIns,
+                enabled = !isCopying,
+                onClick = { copyServerSignIns = !copyServerSignIns }
+            )
+        }
         Text(
-            text = stringResource(R.string.profile_copy_settings_details),
+            text = if (copyProviderCredentials && copyServerSignIns) {
+                stringResource(R.string.profile_copy_server_sign_ins_note) + " " +
+                    stringResource(R.string.profile_copy_settings_exclusions)
+            } else {
+                stringResource(R.string.profile_copy_settings_details)
+            },
             color = NuvioTheme.colors.TextTertiary,
             style = MaterialTheme.typography.bodySmall
         )
@@ -260,7 +287,7 @@ internal fun CopyProfileSettingsDialog(
                 },
                 onClick = {
                     selectedSourceId?.let { sourceProfileId ->
-                        onCopy(sourceProfileId, copyProviderCredentials)
+                        onCopy(sourceProfileId, copyProviderCredentials, copyProviderCredentials && copyServerSignIns)
                     }
                 },
                 enabled = selectedSourceId != null && !isCopying,
@@ -269,6 +296,18 @@ internal fun CopyProfileSettingsDialog(
             )
         }
     }
+}
+
+@Composable
+private fun ServerSignInsButton(copy: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
+    SourceProfileButton(
+        text = stringResource(
+            if (copy) R.string.profile_copy_server_sign_ins_on else R.string.profile_copy_server_sign_ins_off
+        ),
+        selected = copy,
+        enabled = enabled,
+        onClick = onClick
+    )
 }
 
 @Composable

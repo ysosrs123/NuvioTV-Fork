@@ -3,7 +3,7 @@
     <string name="scout_question_title">Попитайте със свои думи</string>
     <string name="scout_question_settings_add">Добавете ключ с телефона</string>
     <string name="scout_question_settings_change">Отваряне на Питай</string>
-    <string name="scout_question_settings_sub">По избор. Използва вашия собствен AI ключ: Claude, OpenAI, Gemini или Groq</string>
+    <string name="scout_question_settings_sub">По избор. Използва вашия собствен ключ за ИИ: Claude, OpenAI, Gemini или Groq</string>
     <string name="scout_question_settings_none">Не е настроено</string>
     <string name="scout_question_settings_on">Включено</string>
     <string name="scout_question_search_line">Питай Scout</string>
@@ -14,7 +14,7 @@
     <string name="scout_question_example_4">\"Нещо като Severance, което вече е приключило\"</string>
     <string name="scout_question_phone_title">Или пишете на телефона</string>
     <string name="scout_question_phone_hint">Сканирайте кода. Телефонът трябва да е в същата Wi-Fi мрежа.</string>
-    <string name="scout_question_change_ai">Смяна на AI</string>
+    <string name="scout_question_change_ai">Смяна на ИИ</string>
     <string name="scout_question_thinking">%1$s търси…</string>
     <string name="scout_question_cancel_hint">Натиснете Назад за отказ</string>
     <string name="scout_question_save_row">Запазване като ред в Начало</string>
@@ -26,7 +26,7 @@
     <string name="scout_question_remove_row">Премахване от Начало</string>
     <string name="scout_question_voice_failed">Не успях да чуя. Опитайте отново или напишете въпроса.</string>
     <string name="scout_question_mic_permission">Arc има нужда от микрофона, за да слуша. Или напишете въпроса.</string>
-    <string name="scout_ai_title">Изберете своя AI</string>
+    <string name="scout_ai_title">Изберете своя ИИ</string>
     <string name="scout_ai_free">Безплатен план</string>
     <string name="scout_ai_paid">Плащане при ползване</string>
     <string name="scout_ai_key_added">Ключът е добавен</string>
@@ -52,7 +52,7 @@
     <string name="scout_question_error_rate">Твърде много въпроси засега. Безплатните планове имат ограничения, изчакайте малко и опитайте пак.</string>
     <string name="scout_question_error_model">Този модел вече не е наличен. Обновление на Arc ще донесе нов, или ползвайте друга услуга.</string>
     <string name="scout_question_error_region">Тази услуга не предлага безплатния си план във вашата държава.</string>
-    <string name="scout_question_error_declined">AI не отговори на това. Опитайте да попитате по друг начин.</string>
+    <string name="scout_question_error_declined">ИИ не отговори на това. Опитайте да попитате по друг начин.</string>
     <string name="scout_question_error_cut">Отговорът беше прекъснат. Опитайте по-прост въпрос.</string>
     <string name="scout_question_error_busy">Услугата е заета. Опитайте пак скоро.</string>
     <string name="scout_question_error_network">Услугата не е достъпна. Проверете връзката си.</string>
@@ -60,12 +60,12 @@
     <string name="scout_question_error_nothing">Не се върнаха подходящи заглавия. Опитайте да попитате по друг начин.</string>
     <string name="scout_question_error_rejected">Услугата отказа заявката. Проверете настройките на страницата в телефона.</string>
     <string name="scout_question_error_daily_limit">Този профил достигна дневния си лимит за ИИ. ИИ на Scout продължава утре или променете лимита в Настройки, Възпроизвеждане, Дневен лимит за ИИ.</string>
-    <string name="scout_web_title">Scout: въпроси и AI ключ</string>
+    <string name="scout_web_title">Scout: въпроси и ключ за ИИ</string>
     <string name="scout_web_question_title">Питай</string>
     <string name="scout_web_question_placeholder">Какво ви се гледа?</string>
     <string name="scout_web_question_send">Питай на телевизора</string>
     <string name="scout_web_question_sent">Изпратено. Погледнете телевизора.</string>
-    <string name="scout_web_key_title">Вашият AI ключ</string>
+    <string name="scout_web_key_title">Вашият ключ за ИИ</string>
     <string name="scout_web_service">Услуга</string>
     <string name="scout_web_key_label">Ключ</string>
     <string name="scout_web_key_placeholder">Поставете ключа тук</string>

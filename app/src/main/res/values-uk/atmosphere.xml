@@ -24,6 +24,8 @@
     <string name="atmosphere_theme_cinema">Кіновечір</string>
     <string name="atmosphere_theme_sakura">Сакура</string>
     <string name="atmosphere_theme_neon">Неонове місто</string>
+    <string name="atmosphere_theme_noir">Нуар</string>
+    <string name="atmosphere_theme_bioluminescent">Біолюмінесценція</string>
 
     <string name="atmosphere_when_christmas">З 1 по 26 грудня</string>
     <string name="atmosphere_when_new_year">31 грудня та 1 січня</string>
@@ -71,9 +73,11 @@
     <string name="atmosphere_about_cinema">Промінь проєктора з пилом і дрібним плівковим зерном</string>
     <string name="atmosphere_about_sakura">Пелюстки сакури та ніжна рожева картинка</string>
     <string name="atmosphere_about_neon">Вогні міста, легкий дощ і фіолетова картинка</string>
+    <string name="atmosphere_about_noir">Чорно-біла картинка, дощ на склі й світло крізь жалюзі</string>
+    <string name="atmosphere_about_bioluminescent">Глибока вода вночі: кожен рух пускає кільце живого світла</string>
     <string name="atmosphere_try_hint">Утримуйте OK, щоб спробувати на екрані «Головна» %1$d с</string>
     <string name="atmosphere_quiet_small_device">Рухомі ефекти вимкнено: цей пристрій для них заслабкий</string>
     <string name="atmosphere_quiet_animations_off">Рухомі ефекти вимкнено, бо на цьому пристрої вимкнено анімацію</string>
     <string name="atmosphere_quiet_hot">Рухомі ефекти відпочивають, поки цей пристрій гарячий</string>
-    <string name="atmosphere_quiet_slow_frames">Призупинено на «Головній» після повільних кадрів на цьому пристрої, повернеться після перезапуску Arc</string>
+    <string name="atmosphere_quiet_slow_frames">Призупинено на «Головній» після повільних кадрів, повернеться після перезапуску Arc</string>
 </resources>

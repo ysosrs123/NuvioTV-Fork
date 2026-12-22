@@ -101,4 +101,68 @@ class LiquidLensTest {
             assertTrue(it, "uniform $it;" in LiquidLens.SHADER)
         }
     }
+
+    @Test
+    fun `the rim's entrance counts from the pop-up's first frame when the panel signal is on`() {
+        assertEquals(1_120L, LiquidLens.entranceFrom(asked = 1_000L, panelShownAt = 1_120L, panelRamp = true))
+        assertEquals(1_000L, LiquidLens.entranceFrom(asked = 1_000L, panelShownAt = 1_120L, panelRamp = false))
+        assertEquals(1_000L, LiquidLens.entranceFrom(asked = 1_000L, panelShownAt = 0L, panelRamp = true))
+        assertEquals(1_000L, LiquidLens.entranceFrom(asked = 1_000L, panelShownAt = 900L, panelRamp = true))
+    }
+
+    @Test
+    fun `at Enhanced the lens is off unless its switch is on, and never in the player`() {
+        assertFalse(LiquidLens.gate(34, liveBlur = true, tier = VisualQualityTier.ENHANCED, role = GlassRole.MODAL, playback = false, enhanced = false))
+        assertTrue(LiquidLens.gate(34, liveBlur = true, tier = VisualQualityTier.ENHANCED, role = GlassRole.MODAL, playback = false, enhanced = true))
+        assertFalse(LiquidLens.gate(34, liveBlur = true, tier = VisualQualityTier.PERFORMANCE, role = GlassRole.MODAL, playback = false, enhanced = true))
+        assertFalse(LiquidLens.gate(34, liveBlur = true, tier = VisualQualityTier.ENHANCED, role = GlassRole.MODAL, playback = true, enhanced = true))
+        assertFalse(LiquidLens.gate(32, liveBlur = true, tier = VisualQualityTier.ENHANCED, role = GlassRole.MODAL, playback = false, enhanced = true))
+        assertFalse(LiquidLens.ENHANCED_LENS)
+    }
+
+    @Test
+    fun `at Enhanced only pop-ups up to a quarter of a 1080p screen take the lens`() {
+        // Confirm 420 x 204 dp and a short pick list 420 x 292 dp fit at 1920 x 1080 (density 2); a longer list does not.
+        assertTrue(LiquidLens.fits(840, 408, 1920, 1080, enhanced = true))
+        assertTrue(LiquidLens.fits(840, 584, 1920, 1080, enhanced = true))
+        assertFalse(LiquidLens.fits(840, 712, 1920, 1080, enhanced = true))
+        assertFalse(LiquidLens.fits(840, 408, 3840, 2160, enhanced = true))
+        assertTrue(LiquidLens.fits(840, 712, 1920, 1080, enhanced = false))
+    }
+
+    @Test
+    fun `the band fades into the middle with no seam`() {
+        val shader = LiquidLens.SHADER
+        assertTrue(shader.contains("float t = smoothstep(0.0, 1.0, clamp(e / band, 0.0, 1.0));"))
+        assertTrue(shader.contains("return max((exp(-t / 0.24) - z) / (1.0 - z), 0.0);"))
+        val z = kotlin.math.exp(-1.0 / 0.24)
+        val atBand = (kotlin.math.exp(-1.0 / 0.24) - z) / (1.0 - z)
+        assertEquals(0.0, atBand, 1e-9)
+    }
+
+    @Test
+    fun `the notice pill keeps the lens for Maximum`() {
+        val root = listOf(java.io.File("src/main/java"), java.io.File("app/src/main/java")).first { it.isDirectory }
+        val text = java.io.File(root, "com/nuvio/tv/ui/v2/components/LiquidGlass.kt").readText()
+        assertTrue(text.contains("(!capsule || openedTier == VisualQualityTier.MAXIMUM)"))
+    }
+
+    @Test
+    fun `the lens middle eases from the stand-in's strength to the art's, and the shared middle stays at 52 percent`() {
+        assertEquals(.52f, LiquidLens.MIDDLE, 0f)
+        val root = listOf(java.io.File("src/main/java"), java.io.File("app/src/main/java")).first { it.isDirectory }
+        val text = java.io.File(root, "com/nuvio/tv/ui/v2/components/LiquidGlass.kt").readText()
+        assertTrue(text.contains("lens.middleShown.snapTo(MIDDLE)"))
+        assertTrue(text.contains("lens.middleShown.animateTo(lens.middle, tween(GlassDensity.EASE_MS))"))
+        assertTrue(text.contains("if (!m.isNaN()) s.setFloatUniform(\"middle\", m)"))
+    }
+
+    @Test
+    fun `Original's see-through stand-in brings the page still in, so its Glass colour tints the page from the first frames`() {
+        val root = listOf(java.io.File("src/main/java"), java.io.File("app/src/main/java")).first { it.isDirectory }
+        val text = java.io.File(root, "com/nuvio/tv/ui/v2/components/LiquidGlass.kt").readText()
+        val pane = text.substringAfter("internal fun Modifier.liquidPane(").substringBefore("internal fun liquidLensOn()")
+        assertTrue(pane.contains("if (page != null) with(lens) { drawPageUnder(page, outline) }"))
+        assertTrue(pane.contains("drawStandIn(outline, tint, solid = page != null)"))
+    }
 }

@@ -3621,7 +3621,7 @@
     <string name="licenses_attributions_avatars_title">Awatary wspólnego oglądania</string>
     <string name="licenses_attributions_avatars_body">Utworzono za pomocą DiceBear, z przetworzeniem tych projektów: \"Fun Emoji\" (Davis Uche) i \"Adventurer\" (Lisa Wischofsky), na licencji CC BY 4.0 (creativecommons.org/licenses/by/4.0). \"Lorelei\" (Lisa Wischofsky), \"Notionists\" (Zoish), \"Pixel Art\" i \"Thumbs\" (DiceBear), CC0 1.0. \"Bottts\" (Pablo Stanley), bezpłatne do użytku osobistego i komercyjnego. Pyszczki zwierząt z Twemoji, autorstwa Twitter, Inc. i innych współtwórców, na licencji CC BY 4.0.</string>
     <string name="licenses_attributions_media_servers_title">Jellyfin, Emby, Silo i Plex</string>
-    <string name="licenses_attributions_media_servers_body">Nuvio Arc łączy się z Twoim własnym serwerem Jellyfin, Emby, Silo lub Plex. Ich nazwy i logo należą do ich właścicieli. Nuvio Arc nie jest powiązane z Jellyfin, Emby ani Silo ani przez nie wspierane.</string>
+    <string name="licenses_attributions_media_servers_body">Nuvio Arc łączy się z Twoim własnym serwerem Jellyfin, Emby, Silo lub Plex. Ich nazwy i logo należą do ich właścicieli. Nuvio Arc nie jest powiązane z Plex, Jellyfin, Emby ani Silo ani przez nie wspierane.</string>
     <string name="licenses_attributions_trash_title">TRaSH Guides</string>
     <string name="licenses_attributions_trash_body">Listy grup wydających. Licencja MIT.</string>
     <string name="licenses_attributions_libdovi_title">libdovi</string>
@@ -3713,7 +3713,6 @@
     <string name="autoplay_quality_rules_title">Reguły jakości</string>
     <string name="autoplay_quality_rules_subtitle">Filtry, sortowanie i poziomy grup release w Połączonych usługach.</string>
     <string name="stream_sort_sources">Sortuj źródła</string>
-    <string name="stream_sort_sources_sub">Kolejność listy strumieni. Obie opcje sortowania podążają za kolejnością rozdzielczości z Twoich Reguł jakości.</string>
     <string name="stream_sort_sources_source_order">Kolejność źródeł</string>
     <string name="stream_sort_sources_best_first">Najlepsza jakość najpierw</string>
     <string name="stream_sort_sources_resolution_then_size">Rozdzielczość, potem rozmiar</string>
@@ -4164,9 +4163,9 @@
     <string name="seek_thumbnails_mode_all">Wszystkie rozdzielczości, także 4K</string>
     <string name="seek_thumbnails_mode_all_desc">Tytuły SD, HD i 4K. Na słabszych urządzeniach część miniatur 4K powstaje tylko podczas pauzy lub po zakończeniu oglądania.</string>
     <string name="seek_thumbnails_prepare_title">Generuj miniatury przed odtwarzaniem</string>
-    <string name="seek_thumbnails_prepare_subtitle">Przygotuj miniatury przewijania tytułu, zanim zacznie się odtwarzać.</string>
+    <string name="seek_thumbnails_prepare_subtitle">Przygotuj miniatury przewijania tytułu, zanim zacznie się odtwarzać. Przydatne głównie dla tytułów 4K na mniejszych urządzeniach.</string>
     <string name="seek_thumbnails_prepare_off">Wyłączone</string>
-    <string name="seek_thumbnails_prepare_off_desc">Odtwarzanie rusza od razu; miniatury powstają podczas pauzy i po zakończeniu oglądania.</string>
+    <string name="seek_thumbnails_prepare_off_desc">Odtwarzanie rusza od razu; miniatury powstają w trakcie odtwarzania. Na mniejszych urządzeniach miniatury 4K powstają podczas pauzy i po zakończeniu oglądania.</string>
     <string name="seek_thumbnails_prepare_on">Włączone</string>
     <string name="seek_thumbnails_prepare_on_desc">Przygotuj miniatury przewijania tytułu przed startem. \"Zacznij oglądać teraz\" lub Wstecz uruchamia odtwarzanie w dowolnej chwili.</string>
     <string name="seek_thumbnails_prepare_on_small_desc">Na tym urządzeniu filmy 4K wczytują się po utworzeniu ich miniatur.</string>
@@ -4488,7 +4487,6 @@
     <string name="v2_page_background_plain">Gładkie</string>
     <string name="v2_page_background_help">Zgodnie ze stylem daje każdemu stylowi własną stronę: grafikę tytułu za Frosted Glass, czerń za Pure Black i Obsidian. Grafika zawsze pokazuje wybrany tytuł, a Ustawienia zachowują ostatni. Gładkie to strona stylu bez obrazów.</string>
     <string name="v2_colour_from_artwork">Z grafiki</string>
-    <string name="v2_colour_from_artwork_elsewhere">Każdy tytuł ma na swoich stronach własny kolor. Gdzie indziej: %1$s.</string>
     <string name="theme_color_silver">Srebrny</string>
     <string name="v2_glint_ring_title">Pierścień błysku</string>
     <string name="v2_glint_frost">Matowy błysk</string>

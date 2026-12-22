@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="coming_up_filter_on_hold">Wstrzymane seriale</string>
+    <string name="coming_up_filter_on_hold_sub">Seriale wstrzymane w Simkl</string>
+    <string name="coming_up_filter_not_started">Seriale jeszcze nierozpoczęte</string>
+    <string name="coming_up_filter_not_started_sub">Zapisane na liście do obejrzenia, Plan to watch lub w bibliotece, nic jeszcze nie obejrzane</string>
+    <string name="coming_up_filter_films">Filmy</string>
+    <string name="coming_up_filter_films_sub">Nadchodzące filmy, które zapisałeś</string>
+</resources>

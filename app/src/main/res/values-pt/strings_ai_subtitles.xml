@@ -3,6 +3,9 @@
     <string name="ai_subs_badge">IA</string>
     <string name="ai_subs_translate_into">Traduzir para %1$s</string>
     <string name="ai_subs_from_service">Do inglês · %1$s</string>
+    <string name="ai_subs_source">Fonte: %1$s</string>
+    <string name="ai_subs_source_stream">Fonte: legenda da transmissão</string>
+    <string name="ai_subs_source_file">Fonte: legenda do próprio ficheiro</string>
     <string name="ai_subs_from_service_rougher">Do inglês · %1$s · menos precisa</string>
     <string name="ai_subs_from_english_instead">Em vez disso, do inglês · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">Em vez disso, do inglês · %1$s · menos precisa</string>
@@ -60,7 +63,7 @@
     <string name="ai_subs_keys_title">Chaves de IA</string>
     <string name="ai_subs_keys_sub">A tua própria chave para a tradução de legendas por IA e o Scout: OpenRouter, Gemini, OpenAI, Claude ou Groq. Adicionada com o telemóvel e guardada cifrada nesta TV.</string>
     <string name="ai_subs_quality_title">Traduções de maior qualidade</string>
-    <string name="ai_subs_quality_sub">A OpenAI usa o GPT-6.1 Terra e o Claude continua no Sonnet. Mais lento e mais caro. O Gemini e o Groq não são afetados.</string>
+    <string name="ai_subs_quality_all_sub">Cada serviço usa o seu modelo mais forte: GPT-6.1 Terra no OpenAI, Gemini 3.6 Flash no Gemini, só Sonnet no Claude e ambos no OpenRouter. Mais lento e mais caro, dentro do seu limite diário. O Groq tem um só modelo.</string>
     <string name="ai_subs_limit_title">Limite diário de IA</string>
     <string name="ai_subs_limit_sub">O máximo que a IA pode custar neste perfil por dia, somando tradução e Scout. Cerca de %1$s usados hoje. A IA pausa ao atingir o limite.</string>
     <string name="ai_subs_limit_search">O máximo que a IA pode custar neste perfil por dia, somando tradução e Scout. A IA pausa ao atingir o limite.</string>

@@ -18,7 +18,9 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Mutex
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class AndroidTvChannelSyncServiceProfileTest {
@@ -77,5 +79,25 @@ class AndroidTvChannelSyncServiceProfileTest {
         coVerify(exactly = 2) { manager.reconcile(capture(reconciledAgain), any()) }
         coVerify(exactly = 0) { cache.getInProgressSnapshot() }
         assertEquals(setOf("tt_p3_movie", "tt_p3_show"), reconciledAgain.last().map { it.contentId }.toSet())
+    }
+
+    @Test
+    fun `a reconcile waiting for the profile does not hold the sync lock`() = runBlocking {
+        val ready = MutableStateFlow(false)
+        val manager = mockk<AndroidTvChannelManager>(relaxed = true) {
+            every { isSupported() } returns true
+        }
+        val service = AndroidTvChannelSyncService(
+            mockk(relaxed = true), manager, mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true),
+            mockk(relaxed = true), mockk(relaxed = true), profileManagerMock(MutableStateFlow(1), ready)
+        )
+
+        val reconcile = launch(start = CoroutineStart.UNDISPATCHED) { service.reconcileFromCache() }
+        val lock = AndroidTvChannelSyncService::class.java.getDeclaredField("reconcileMutex")
+            .apply { isAccessible = true }
+            .get(service) as Mutex
+
+        assertFalse(lock.isLocked)
+        reconcile.cancel()
     }
 }

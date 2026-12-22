@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="coming_up_filter_on_hold">रोकी गई सीरीज़</string>
+    <string name="coming_up_filter_on_hold_sub">वे सीरीज़ जिन्हें आपने Simkl में रोक रखा है</string>
+    <string name="coming_up_filter_not_started">अभी शुरू न की गई सीरीज़</string>
+    <string name="coming_up_filter_not_started_sub">वॉचलिस्ट, Plan to watch या आपकी लाइब्रेरी में सहेजी गई, कुछ भी नहीं देखा</string>
+    <string name="coming_up_filter_films">फ़िल्में</string>
+    <string name="coming_up_filter_films_sub">आने वाली फ़िल्में जो आपने सहेजी हैं</string>
+</resources>

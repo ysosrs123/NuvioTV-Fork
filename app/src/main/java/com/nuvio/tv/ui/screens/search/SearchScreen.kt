@@ -3,6 +3,8 @@ package com.nuvio.tv.ui.screens.search
 import androidx.compose.foundation.BorderStroke
 import com.nuvio.tv.ui.v2.components.arcControlFocusContent
 import com.nuvio.tv.ui.v2.components.arcControlSurface
+import com.nuvio.tv.ui.v2.components.ArcLook
+import com.nuvio.tv.ui.v2.components.arcLook
 import com.nuvio.tv.ui.v2.components.sidebarPageContent
 
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
@@ -144,13 +146,15 @@ private const val SEARCH_SKELETON_ROW_COUNT = 2
 private const val VOICE_SEARCH_PAUSE_MS = 2_000L
 
 internal fun voiceSearchWords(final: String?, partial: String): String =
-    final?.trim()?.takeIf(String::isNotEmpty) ?: partial.trim()
+    final?.withoutBidiMarks()?.trim()?.takeIf(String::isNotEmpty) ?: partial.withoutBidiMarks().trim()
+
+private fun String.withoutBidiMarks(): String = replace("\u200E", "").replace("\u200F", "")
 
 internal fun voiceSearchWordsOnError(error: Int, partial: String): String? = when (error) {
     SpeechRecognizer.ERROR_CLIENT,
     SpeechRecognizer.ERROR_RECOGNIZER_BUSY,
     SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> null
-    else -> partial.trim().takeIf(String::isNotEmpty)
+    else -> partial.withoutBidiMarks().trim().takeIf(String::isNotEmpty)
 }
 
 private const val IME_FOCUS_RESET_WINDOW_MS = 500L
@@ -524,7 +528,6 @@ fun SearchScreen(
     val submitRecentSearch: (String) -> Unit = { recentQuery ->
         val trimmedRecentQuery = recentQuery.trim()
         if (trimmedRecentQuery.isNotEmpty()) {
-            runCatching { topInputFocusRequester.requestFocus() }
             viewModel.onEvent(SearchEvent.QueryChanged(trimmedRecentQuery))
             submitCurrentQuery(trimmedRecentQuery)
         }
@@ -886,7 +889,7 @@ fun SearchScreen(
                     // skeletons on every keystroke, which on a remote reads as flicker because each
                     // letter outlasts the debounce, so existing results are kept instead.
                     (hasPendingUnsubmittedQuery || uiState.isSearching) && visibleCatalogRows.isEmpty() -> {
-                        items(SEARCH_SKELETON_ROW_COUNT, key = { "search_skeleton_$it" }) { index ->
+                        items(SEARCH_SKELETON_ROW_COUNT, key = { "search_skeleton_$it" }, contentType = { "catalog_row" }) { index ->
                             val skeletonRow = remember(index) {
                                 com.nuvio.tv.domain.model.CatalogRow(
                                     addonId = "__skeleton",
@@ -1063,7 +1066,7 @@ fun SearchScreen(
 
                         // Results are up but more catalogs are still answering, as on mobile.
                         if (uiState.isSearching || hasPendingUnsubmittedQuery) {
-                            item(key = "search_loading_more") {
+                            item(key = "search_loading_more", contentType = "catalog_row") {
                                 val skeletonRow = remember {
                                     com.nuvio.tv.domain.model.CatalogRow(
                                         addonId = "__skeleton",
@@ -1176,10 +1179,12 @@ private fun RecentSearchesSection(
                 style = androidx.tv.material3.MaterialTheme.typography.titleMedium,
                 color = NuvioTheme.colors.TextPrimary
             )
+            var isClearHistoryFocused by remember { mutableStateOf(false) }
             Button(
                 onClick = onClearHistory,
                 modifier = Modifier
-                    .nuvioControlSurface(RoundedCornerShape(NuvioTheme.radii.md))
+                    .onFocusChanged { isClearHistoryFocused = it.isFocused }
+                    .recentSearchSurface(isClearHistoryFocused)
                     .focusRequester(clearHistoryFocusRequester)
                     .focusProperties {
                         down = firstSearchFocusRequester
@@ -1188,7 +1193,7 @@ private fun RecentSearchesSection(
                     containerColor = if (LocalV2Appearance.current != null) Color.Transparent else NuvioTheme.colors.BackgroundCard,
                     contentColor = NuvioTheme.colors.TextPrimary,
                     focusedContainerColor = if (LocalV2Appearance.current != null) Color.Transparent else NuvioTheme.colors.FocusBackground,
-                    focusedContentColor = if (LocalV2Appearance.current != null) Color.White else NuvioTheme.colors.Primary
+                    focusedContentColor = recentSearchFocusedContent(NuvioTheme.colors.Primary)
                 ),
                 shape = ButtonDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md))
             ) {
@@ -1227,7 +1232,7 @@ private fun RecentSearchesSection(
                         onClick = { onSearchSelected(recentQuery) },
                         modifier = Modifier
                             .weight(1f)
-                            .nuvioControlSurface(RoundedCornerShape(NuvioTheme.radii.md))
+                            .recentSearchSurface(isSearchFocused)
                             .focusRequester(searchFocusRequester)
                             .focusProperties {
                                 if (isRtl) {
@@ -1249,7 +1254,7 @@ private fun RecentSearchesSection(
                             containerColor = if (LocalV2Appearance.current != null) Color.Transparent else NuvioTheme.colors.BackgroundCard,
                             contentColor = NuvioTheme.colors.TextPrimary,
                             focusedContainerColor = if (LocalV2Appearance.current != null) Color.Transparent else NuvioTheme.colors.FocusBackground,
-                            focusedContentColor = if (LocalV2Appearance.current != null) Color.White else NuvioTheme.colors.Primary
+                            focusedContentColor = recentSearchFocusedContent(NuvioTheme.colors.Primary)
                         ),
                         scale = ButtonDefaults.scale(focusedScale = 1f),
                         shape = ButtonDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md))
@@ -1282,7 +1287,7 @@ private fun RecentSearchesSection(
                             onRemoveSearch(recentQuery)
                         },
                         modifier = Modifier
-                            .nuvioControlSurface(RoundedCornerShape(NuvioTheme.radii.md))
+                            .recentSearchSurface(isRemoveFocused)
                             .focusRequester(removeFocusRequester)
                             .focusProperties {
                                 up = previousRemoveFocusRequester
@@ -1324,7 +1329,8 @@ private fun RecentSearchesSection(
                                 recentQuery
                             ),
                             modifier = Modifier.size(18.dp),
-                            tint = NuvioTheme.colors.TextPrimary
+                            tint = if (isRemoveFocused) recentSearchFocusedContent(NuvioTheme.colors.TextPrimary, NuvioTheme.colors.TextPrimary)
+                                else NuvioTheme.colors.TextPrimary
                         )
                     }
                 }
@@ -1379,7 +1385,7 @@ private fun SearchInputField(
                         discoverFocusRequester?.let { Modifier.focusRequester(it) } ?: Modifier
                     )
                     .onFocusChanged { isDiscoverButtonFocused = it.isFocused }
-                    .nuvioControlSurface(RoundedCornerShape(NuvioTheme.radii.md))
+                    .searchButtonShell(isV2)
                     .size(NuvioTheme.spacing.huge)
                     .searchButtonSurface(isDiscoverButtonFocused, isV2)
             ) {
@@ -1468,7 +1474,10 @@ private fun SearchInputField(
                             isVoiceButtonFocused = it.isFocused
                             onVoiceFocusChanged(it.isFocused)
                         }
-                        .nuvioControlSurface(RoundedCornerShape(NuvioTheme.radii.md))
+                        .then(
+                            if (isVoiceListening) Modifier.nuvioControlSurface(RoundedCornerShape(NuvioTheme.radii.md))
+                            else Modifier.searchButtonShell(isV2)
+                        )
                         .size(NuvioTheme.spacing.huge)
                         .then(
                             if (isVoiceListening) {
@@ -1641,7 +1650,7 @@ private fun SearchInputField(
                 },
                 modifier = Modifier
                     .onFocusChanged { isClearButtonFocused = it.isFocused }
-                    .nuvioControlSurface(RoundedCornerShape(NuvioTheme.radii.md))
+                    .searchButtonShell(isV2)
                     .size(NuvioTheme.spacing.huge)
                     .searchButtonSurface(isClearButtonFocused, isV2)
             ) {
@@ -1669,9 +1678,38 @@ internal fun searchFieldEdit(current: TextFieldValue, edited: TextFieldValue): S
 internal fun resyncSearchField(field: TextFieldValue, query: String): TextFieldValue =
     if (field.text == query) field else TextFieldValue(text = query, selection = TextRange(query.length))
 
+/** Arc's Pure Black gives the search bar's icon buttons its pale pill, like its other focused controls; the other Arc looks keep the ring and glass. */
+internal fun searchButtonTakesArcControl(arc: Boolean, look: ArcLook): Boolean = !arc || look == ArcLook.PURE_BLACK
+
+/** Arc's Pure Black gives the recent searches, their X buttons and Clear history its pale pill; elsewhere they keep their focus. */
+internal fun recentSearchTakesPill(arc: Boolean, look: ArcLook): Boolean = arc && look == ArcLook.PURE_BLACK
+
+@Composable
+private fun Modifier.recentSearchSurface(focused: Boolean): Modifier =
+    if (recentSearchTakesPill(LocalV2Appearance.current != null, arcLook())) {
+        arcControlSurface(focused, RoundedCornerShape(NuvioTheme.radii.md), NuvioTheme.colors.BackgroundCard)
+    } else {
+        nuvioControlSurface(RoundedCornerShape(NuvioTheme.radii.md))
+    }
+
+@Composable
+private fun recentSearchFocusedContent(original: Color, arc: Color = Color.White): Color {
+    val isArc = LocalV2Appearance.current != null
+    return when {
+        recentSearchTakesPill(isArc, arcLook()) -> arcControlFocusContent(arc)
+        isArc -> arc
+        else -> original
+    }
+}
+
+@Composable
+private fun Modifier.searchButtonShell(isV2: Boolean): Modifier =
+    if (searchButtonTakesArcControl(isV2, arcLook())) this
+    else nuvioControlSurface(RoundedCornerShape(NuvioTheme.radii.md))
+
 @Composable
 private fun Modifier.searchButtonSurface(focused: Boolean, isV2: Boolean): Modifier =
-    if (isV2) this
+    if (!searchButtonTakesArcControl(isV2, arcLook())) this
     else arcControlSurface(
         focused,
         RoundedCornerShape(NuvioTheme.radii.md),
@@ -1681,4 +1719,5 @@ private fun Modifier.searchButtonSurface(focused: Boolean, isV2: Boolean): Modif
 
 @Composable
 private fun searchButtonContent(focused: Boolean, isV2: Boolean): Color =
-    if (focused && !isV2) arcControlFocusContent(NuvioTheme.colors.TextPrimary) else NuvioTheme.colors.TextPrimary
+    if (focused && searchButtonTakesArcControl(isV2, arcLook())) arcControlFocusContent(NuvioTheme.colors.TextPrimary)
+    else NuvioTheme.colors.TextPrimary

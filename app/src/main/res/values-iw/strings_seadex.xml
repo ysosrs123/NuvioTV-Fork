@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="licenses_attributions_seadex_body">גרסאות האנימה הטובות ביותר. Arc שולח רק את מספר ה-AniList של הכותר. כדי להפסיק, יש לכבות את אנימה תחת קבוצות שחרור מהימנות.</string>
+    <string name="stream_reason_seadex_group">מהקבוצה ש-SeaDex מדרג כטובה ביותר</string>
+    <string name="stream_reason_seadex_release">גרסת האנימה הטובה ביותר ב-SeaDex</string>
+</resources>

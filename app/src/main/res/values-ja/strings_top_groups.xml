@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="top_groups_first">トップのリリースグループを優先</string>
+    <string name="top_groups_first_sub">どのソースからでも：SeaDexの最良、次にTRaSHのティア1、2、3。テレビと回線速度に合う場合のみ</string>
+    <string name="stream_reason_top_group">トップのリリースグループ · %1$s</string>
+</resources>

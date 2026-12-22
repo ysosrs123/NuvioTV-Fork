@@ -46,7 +46,7 @@ import com.nuvio.tv.data.mediaserver.ServerCapability
 import com.nuvio.tv.data.mediaserver.messageRes
 import com.nuvio.tv.data.mediaserver.plex.PlexProvider
 import com.nuvio.tv.data.mediaserver.silo.SiloNativeProvider
-import com.nuvio.tv.data.mediaserver.silo.SiloProvider
+import com.nuvio.tv.data.mediaserver.silo.LegacySilo
 import com.nuvio.tv.data.mediaserver.supports
 import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -186,7 +186,7 @@ internal fun MediaServerSettingsContent(
                             )
                         }
                     }
-                    if (connection.providerId == SiloProvider.ID) {
+                    if (LegacySilo.isLegacy(connection)) {
                         item(key = "server_silo_switch") {
                             SettingsActionRow(
                                 title = stringResource(R.string.servers_silo_switch),
@@ -269,7 +269,7 @@ internal fun MediaServerSettingsContent(
                             title = stringResource(R.string.servers_refresh_libraries),
                             subtitle = null,
                             value = if (refreshing == connection.id) "…" else null,
-                            enabled = connection.enabled && refreshing == null,
+                            enabled = connection.enabled && refreshing == null && provider != null,
                             leadingIcon = Icons.Default.Sync,
                             onClick = {
                                 viewModel.refreshLibraries(connection.id) { failure ->

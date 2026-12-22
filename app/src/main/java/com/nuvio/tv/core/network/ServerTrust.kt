@@ -103,59 +103,93 @@ object ServerTrust {
         return isPinned(host, chain.first()) || (trusted(chain) && names.verify(host, session))
     }
 
-    internal fun trustManager(platform: X509TrustManager, userAuthorities: X509TrustManager? = null): X509TrustManager =
-        object : X509ExtendedTrustManager() {
-            override fun checkClientTrusted(chain: Array<out X509Certificate>, authType: String) =
-                platform.checkClientTrusted(chain, authType)
+    internal fun trustManager(
+        platform: X509TrustManager,
+        userAuthorities: X509TrustManager? = null,
+        hostChain: HostChainCheck = androidHostChain
+    ): X509TrustManager = PinningTrustManager(platform, userAuthorities, hostChain)
 
-            override fun checkClientTrusted(chain: Array<out X509Certificate>, authType: String, socket: Socket) =
-                platform.checkClientTrusted(chain, authType)
+    class PinningTrustManager internal constructor(
+        private val platform: X509TrustManager,
+        private val userAuthorities: X509TrustManager?,
+        private val hostChain: HostChainCheck
+    ) : X509ExtendedTrustManager() {
+        override fun checkClientTrusted(chain: Array<out X509Certificate>, authType: String) =
+            platform.checkClientTrusted(chain, authType)
 
-            override fun checkClientTrusted(chain: Array<out X509Certificate>, authType: String, engine: SSLEngine) =
-                platform.checkClientTrusted(chain, authType)
+        override fun checkClientTrusted(chain: Array<out X509Certificate>, authType: String, socket: Socket) =
+            platform.checkClientTrusted(chain, authType)
 
-            override fun checkServerTrusted(chain: Array<out X509Certificate>, authType: String) =
-                verify(chain, authType, host = null) { platform.checkServerTrusted(chain, authType) }
+        override fun checkClientTrusted(chain: Array<out X509Certificate>, authType: String, engine: SSLEngine) =
+            platform.checkClientTrusted(chain, authType)
 
-            override fun checkServerTrusted(chain: Array<out X509Certificate>, authType: String, socket: Socket) {
-                val host = (socket as? SSLSocket)?.handshakeSession?.peerHost
-                verify(chain, authType, host) {
-                    (platform as? X509ExtendedTrustManager)?.checkServerTrusted(chain, authType, socket)
-                        ?: platform.checkServerTrusted(chain, authType)
-                }
+        override fun checkServerTrusted(chain: Array<out X509Certificate>, authType: String) =
+            verify(chain, authType, host = null) { platform.checkServerTrusted(chain, authType) }
+
+        override fun checkServerTrusted(chain: Array<out X509Certificate>, authType: String, socket: Socket) {
+            val host = (socket as? SSLSocket)?.handshakeSession?.peerHost
+            verify(chain, authType, host) {
+                (platform as? X509ExtendedTrustManager)?.checkServerTrusted(chain, authType, socket)
+                    ?: platform.checkServerTrusted(chain, authType)
             }
+        }
 
-            override fun checkServerTrusted(chain: Array<out X509Certificate>, authType: String, engine: SSLEngine) {
-                val host = engine.handshakeSession?.peerHost ?: engine.peerHost
-                verify(chain, authType, host) {
-                    (platform as? X509ExtendedTrustManager)?.checkServerTrusted(chain, authType, engine)
-                        ?: platform.checkServerTrusted(chain, authType)
-                }
+        override fun checkServerTrusted(chain: Array<out X509Certificate>, authType: String, engine: SSLEngine) {
+            val host = engine.handshakeSession?.peerHost ?: engine.peerHost
+            verify(chain, authType, host) {
+                (platform as? X509ExtendedTrustManager)?.checkServerTrusted(chain, authType, engine)
+                    ?: platform.checkServerTrusted(chain, authType)
             }
+        }
 
-            override fun getAcceptedIssuers(): Array<X509Certificate> = platform.acceptedIssuers
-
-            private fun verify(
-                chain: Array<out X509Certificate>,
-                authType: String,
-                host: String?,
-                platformCheck: () -> Unit
-            ) {
-                try {
-                    platformCheck()
-                } catch (error: CertificateException) {
-                    val leaf = chain.firstOrNull() ?: throw error
-                    if (host == null) {
-                        if (isPinnedAnywhere(leaf)) return
-                        throw error
-                    }
-                    if (isPinned(host, leaf)) return
-                    val trustedByUser = userAuthorities != null && isServerHost(host) &&
-                        runCatching { userAuthorities.checkServerTrusted(chain, authType) }.isSuccess
-                    if (!trustedByUser) throw error
+        /**
+         * The host-aware check Android's X509TrustManagerExtensions looks for. With it OkHttp cleans chains through
+         * the platform, instead of reading every system certificate through [getAcceptedIssuers] when a client is built.
+         */
+        fun checkServerTrusted(chain: Array<X509Certificate>, authType: String, host: String): List<X509Certificate> {
+            try {
+                return hostChain(platform, chain, authType, host)
+            } catch (error: CertificateException) {
+                val leaf = chain.firstOrNull() ?: throw error
+                if (isPinned(host, leaf)) return chain.toList()
+                val authorities = userAuthorities
+                if (authorities == null || !isServerHost(host)) throw error
+                return try {
+                    hostChain(authorities, chain, authType, host)
+                } catch (userRefused: CertificateException) {
+                    throw error
                 }
             }
         }
+
+        override fun getAcceptedIssuers(): Array<X509Certificate> = platform.acceptedIssuers
+
+        private fun verify(
+            chain: Array<out X509Certificate>,
+            authType: String,
+            host: String?,
+            platformCheck: () -> Unit
+        ) {
+            try {
+                platformCheck()
+            } catch (error: CertificateException) {
+                val leaf = chain.firstOrNull() ?: throw error
+                if (host == null) {
+                    if (isPinnedAnywhere(leaf)) return
+                    throw error
+                }
+                if (isPinned(host, leaf)) return
+                val authorities = userAuthorities
+                val trustedByUser = authorities != null && isServerHost(host) &&
+                    runCatching { authorities.checkServerTrusted(chain, authType) }.isSuccess
+                if (!trustedByUser) throw error
+            }
+        }
+    }
+
+    private val androidHostChain: HostChainCheck = { manager, chain, authType, host ->
+        android.net.http.X509TrustManagerExtensions(manager).checkServerTrusted(chain, authType, host)
+    }
 
     /** A certificate pinned for one host never counts for another, even when it names that host too. */
     internal fun hostnameVerifier(
@@ -201,6 +235,9 @@ object ServerTrust {
             runCatching { authorities.checkServerTrusted(chain, chain.first().publicKey.algorithm) }.isSuccess
         } == true
 }
+
+internal typealias HostChainCheck =
+    (manager: X509TrustManager, chain: Array<X509Certificate>, authType: String, host: String) -> List<X509Certificate>
 
 fun OkHttpClient.Builder.withServerTrust(): OkHttpClient.Builder =
     sslSocketFactory(ServerTrust.sslSocketFactory, ServerTrust.x509TrustManager)

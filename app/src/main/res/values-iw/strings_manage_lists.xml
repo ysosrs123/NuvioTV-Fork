@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="library_list_count">
+        <item quantity="one">רשימה אחת</item>
+        <item quantity="two">%d רשימות</item>
+        <item quantity="many">%d רשימות</item>
+        <item quantity="other">%d רשימות</item>
+    </plurals>
+</resources>

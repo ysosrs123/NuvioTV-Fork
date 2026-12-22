@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="top_groups_first">Najpierw czołowe grupy releasowe</string>
+    <string name="top_groups_first_sub">Z dowolnego źródła: najlepsze w SeaDex, potem poziom TRaSH 1, 2 i 3, jeśli pasuje do telewizora i prędkości</string>
+    <string name="stream_reason_top_group">czołowa grupa releasowa · %1$s</string>
+</resources>

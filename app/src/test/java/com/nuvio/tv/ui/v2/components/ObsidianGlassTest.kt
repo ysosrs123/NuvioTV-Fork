@@ -204,4 +204,17 @@ class ObsidianGlassTest {
             assertTrue(ObsidianGlass.cardEdgeOffsetDp(kind) < 0f)
         }
     }
+
+    @Test
+    fun `an Original surface that gives up its focused border for the cut ring draws the ring`() {
+        val root = listOf(java.io.File("src/main/java"), java.io.File("app/src/main/java")).first { it.isDirectory }
+        val givesUp = Regex("""focusedBorder = if \([^\n]*(originalCutRing\(\)|\bcutRing\b)""")
+        val draws = Regex("""\b(originalCutRing|originalCardRing|originalButtonRing|arcControlSurface|nuvioControlSurface)\((?!\))""")
+        val bare = root.walkTopDown().filter { it.extension == "kt" }.mapNotNull { file ->
+            val code = file.readText()
+            val given = givesUp.findAll(code).count()
+            if (given > draws.findAll(code).count()) file.name else null
+        }.toList()
+        assertEquals(emptyList<String>(), bare)
+    }
 }

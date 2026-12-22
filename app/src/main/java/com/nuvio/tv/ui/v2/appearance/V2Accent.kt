@@ -36,6 +36,21 @@ internal fun rememberV2AccentStops(focus: Boolean = false, override: Color? = nu
     }
 }
 
+/** A progress bar's colour: the title's while "Follow the artwork" is on and a title is up, else the theme's. */
+internal fun progressFill(follow: Boolean, shown: Color?, secondary: Color): Color =
+    if (follow && shown != null) shown else secondary
+
+/** Call the result from a draw block, as with [rememberV2AccentStops]. */
+@Composable
+internal fun rememberProgressFill(): () -> Color {
+    val follow = LocalV2Appearance.current?.accentMode == AccentMode.ADAPTIVE_ARTWORK
+    val secondary = NuvioTheme.colors.Secondary
+    val artwork = if (follow) LocalArtworkAccent.current else null
+    return remember(follow, secondary, artwork) {
+        { progressFill(follow, artwork?.shownColor(), secondary) }
+    }
+}
+
 @Composable
 internal fun v2AccentColors(focus: Boolean = false, override: Color? = null): List<Color> {
     val adaptive = LocalV2Appearance.current?.accentMode == AccentMode.ADAPTIVE_ARTWORK

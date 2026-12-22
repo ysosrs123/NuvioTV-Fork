@@ -3,7 +3,11 @@ package com.nuvio.tv.domain.model
 import androidx.compose.runtime.Immutable
 import com.nuvio.tv.core.util.isEpisodeFlaggedUnavailable
 import com.nuvio.tv.core.util.isEpisodeReleaseAired
+import com.nuvio.tv.core.util.isServerEpisodeMissing
+import com.nuvio.tv.core.util.parseEpisodeReleaseInstant
+import com.nuvio.tv.core.util.unavailableFlagGivesWayAt
 import java.time.Clock
+import java.time.Instant
 
 @Immutable
 data class Meta(
@@ -57,13 +61,43 @@ data class Meta(
     val backdropUrl: String?
         get() = background ?: landscapePoster ?: poster
 
+    @Volatile
+    private var watchableEpisodesMemo: WatchableEpisodesMemo? = null
+
     /**
      * Returns the list of watchable episodes — non-special (season > 0),
      * excluding entire seasons where the first episode is not yet available
      * (either via the `available` flag or because its release date is in the future).
      */
-    fun watchableEpisodes(): List<Video> = videos.watchableEpisodes()
+    fun watchableEpisodes(): List<Video> = watchableEpisodes(Clock.systemDefaultZone())
+
+    internal fun watchableEpisodes(clock: Clock): List<Video> {
+        val now = clock.instant()
+        watchableEpisodesMemo?.takeIf { now.isBefore(it.validUntil) }?.let { return it.episodes }
+        val episodes = videos.watchableEpisodes(clock)
+        val validUntil = videos.watchableEpisodesChangeAfter(now, clock)
+        watchableEpisodesMemo = WatchableEpisodesMemo(episodes, validUntil)
+        return episodes
+    }
 }
+
+/** The next moment the watchable list can change: a release, or an add-on's unavailable flag giving way. */
+private fun List<Video>.watchableEpisodesChangeAfter(now: Instant, clock: Clock): Instant {
+    var next = Instant.MAX
+    for (video in this) {
+        parseEpisodeReleaseInstant(video.released, clock.zone)
+            ?.takeIf { it.isAfter(now) && it.isBefore(next) }
+            ?.let { next = it }
+        if (video.available == false && !isServerEpisodeMissing(video.id, video.available)) {
+            unavailableFlagGivesWayAt(video.released, clock.zone)
+                ?.takeIf { it.isAfter(now) && it.isBefore(next) }
+                ?.let { next = it }
+        }
+    }
+    return next
+}
+
+private class WatchableEpisodesMemo(val episodes: List<Video>, val validUntil: Instant)
 
 /**
  * Whether this title is marked watched as a whole, like a movie, instead of per episode: movies

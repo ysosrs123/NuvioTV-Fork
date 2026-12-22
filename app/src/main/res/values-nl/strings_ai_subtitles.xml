@@ -3,6 +3,9 @@
     <string name="ai_subs_badge">AI</string>
     <string name="ai_subs_translate_into">Vertalen naar %1$s</string>
     <string name="ai_subs_from_service">Uit het Engels · %1$s</string>
+    <string name="ai_subs_source">Bron: %1$s</string>
+    <string name="ai_subs_source_stream">Bron: ondertitel van de stream</string>
+    <string name="ai_subs_source_file">Bron: ondertitel in het bestand</string>
     <string name="ai_subs_from_service_rougher">Uit het Engels · %1$s · ruwer</string>
     <string name="ai_subs_from_english_instead">In plaats daarvan uit het Engels · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">In plaats daarvan uit het Engels · %1$s · ruwer</string>
@@ -60,7 +63,7 @@
     <string name="ai_subs_keys_title">AI-sleutels</string>
     <string name="ai_subs_keys_sub">Je eigen sleutel voor AI-ondertitelvertaling en Scout: OpenRouter, Gemini, OpenAI, Claude of Groq. Toegevoegd met je telefoon en versleuteld bewaard op deze tv.</string>
     <string name="ai_subs_quality_title">Vertalingen van hogere kwaliteit</string>
-    <string name="ai_subs_quality_sub">OpenAI gebruikt GPT-6.1 Terra en Claude blijft bij Sonnet. Langzamer en duurder. Gemini en Groq worden niet beïnvloed.</string>
+    <string name="ai_subs_quality_all_sub">Elke dienst gebruikt zijn sterkere model: GPT-6.1 Terra bij OpenAI, Gemini 3.6 Flash bij Gemini, alleen Sonnet bij Claude, beide bij OpenRouter. Trager en duurder, binnen je daglimiet. Groq heeft één model.</string>
     <string name="ai_subs_limit_title">AI-daglimiet</string>
     <string name="ai_subs_limit_sub">Het meeste dat AI per dag mag kosten op dit profiel, voor vertaling en Scout samen. Vandaag ongeveer %1$s gebruikt. AI pauzeert bij de limiet.</string>
     <string name="ai_subs_limit_search">Het meeste dat AI per dag mag kosten op dit profiel, voor vertaling en Scout samen. AI pauzeert bij de limiet.</string>

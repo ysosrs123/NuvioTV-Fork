@@ -7,12 +7,15 @@ package com.nuvio.tv.ui.screens.player.iec
  * after a top-up, [CONFIRMATIONS_NEEDED] times in a row at about the same level, while paused. Only then is a floor
  * remembered for that route type; the keep-alive holds the queue above it and the play cap sits above that. Head stops
  * while playing teach nothing. An output whose head keeps moving never gets a floor, so its levels stay as they are.
+ * An output that underruns while playing gets a higher play cap instead, remembered for its route and sample rate.
  */
 internal class IecOutputStallWatch(private val memory: Memory = SharedMemory) {
 
     interface Memory {
         var floorMs: Long
         var routeKey: String?
+        var playCapMs: Long
+        var playCapRate: Int
     }
 
     object SharedMemory : Memory {
@@ -21,11 +24,19 @@ internal class IecOutputStallWatch(private val memory: Memory = SharedMemory) {
 
         @Volatile
         override var routeKey: String? = null
+
+        @Volatile
+        override var playCapMs: Long = 0L
+
+        @Volatile
+        override var playCapRate: Int = 0
     }
 
     class LocalMemory : Memory {
         override var floorMs: Long = 0L
         override var routeKey: String? = null
+        override var playCapMs: Long = 0L
+        override var playCapRate: Int = 0
     }
 
     private var lastHead = NO_HEAD
@@ -57,11 +68,27 @@ internal class IecOutputStallWatch(private val memory: Memory = SharedMemory) {
     fun useRoute(routeKey: String?) {
         if (routeKey == memory.routeKey) return
         memory.floorMs = 0L
+        memory.playCapMs = 0L
         memory.routeKey = routeKey
     }
 
     fun forget() {
         memory.floorMs = 0L
+        memory.playCapMs = 0L
+    }
+
+    /** The play cap learned at this rate, or 0. */
+    fun playCapFrames(sampleRate: Int): Long =
+        if (memory.playCapRate == sampleRate) memory.playCapMs * sampleRate / 1000L else 0L
+
+    /** One step more after an underrun while playing. Returns the new cap in ms, or 0 at the top. */
+    fun raisePlayCap(sampleRate: Int): Long {
+        val now = if (memory.playCapRate == sampleRate) memory.playCapMs else 0L
+        val next = maxOf(now, IecPassthroughAudioSink.KEEP_ALIVE_CAP_MS) + PLAY_CAP_STEP_MS
+        if (next > PLAY_CAP_MAX_MS) return 0L
+        memory.playCapRate = sampleRate
+        memory.playCapMs = next
+        return next
     }
 
     fun floorFrames(sampleRate: Int): Long = memory.floorMs * sampleRate / 1000L
@@ -141,6 +168,8 @@ internal class IecOutputStallWatch(private val memory: Memory = SharedMemory) {
         const val SAME_LEVEL_MS = 40L
         const val MAX_FLOOR_MS = 480L
         const val CONFIRMATIONS_NEEDED = 3
+        const val PLAY_CAP_STEP_MS = 100L
+        const val PLAY_CAP_MAX_MS = 440L
         private const val NO_HEAD = Long.MIN_VALUE
         private const val NONE = -1L
     }

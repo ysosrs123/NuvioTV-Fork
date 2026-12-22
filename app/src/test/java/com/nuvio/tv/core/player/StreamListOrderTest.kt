@@ -15,7 +15,7 @@ class StreamListOrderTest {
     private val server1080 = stream("Jellyfin", "Movie.2023.1080p.WEB-DL.DDP5.1-FLUX.mkv")
     private val tortoise720 = stream("Tortoise", "Movie.2023.720p.WEB-DL.DDP5.1-FLUX.mkv")
     private val tortoiseRemux = stream("Tortoise", "Movie.2023.2160p.UHD.BluRay.REMUX.TrueHD.7.1-FraMeSToR.mkv")
-    private val tortoiseYify = stream("Tortoise", "Movie.2023.2160p.BluRay.x265-YIFY.mkv")
+    private val tortoiseYify = stream("Tortoise", "Movie.2023.2160p.BluRay.x265-aXXo.mkv")
     private val aioWeb4k = stream("AIOStreams", "Movie.2023.2160p.WEB-DL.DDP5.1-FLUX.mkv")
     private val sourceOrder = listOf(server1080, tortoise720, tortoiseRemux, tortoiseYify, aioWeb4k)
 
@@ -90,7 +90,7 @@ class StreamListOrderTest {
     }
 
     @Test fun resolutionThenSizeStillHidesLinksTheQualityRulesExclude() {
-        val yify = sized("Tortoise", "Movie.2023.2160p.BluRay.x265-YIFY.mkv", GB * 99)
+        val yify = sized("Tortoise", "Movie.2023.2160p.BluRay.x265-aXXo.mkv", GB * 99)
         assertEquals(listOf(web4kBig), bySize(listOf(yify, web4kBig)))
         assertEquals(listOf(yify), bySize(listOf(yify)))
     }
@@ -140,8 +140,8 @@ class StreamListOrderTest {
     }
 
     @Test fun firstShownFallsBackToTheBestRankedWhenEveryLinkIsExcluded() {
-        val yifyWeb = stream("Tortoise", "Movie.2023.2160p.WEB-DL.DDP5.1-YIFY.mkv")
-        val yifyRemux = stream("Tortoise", "Movie.2023.2160p.UHD.BluRay.REMUX.TrueHD.7.1-YIFY.mkv")
+        val yifyWeb = stream("Tortoise", "Movie.2023.2160p.WEB-DL.DDP5.1-aXXo.mkv")
+        val yifyRemux = stream("Tortoise", "Movie.2023.2160p.UHD.BluRay.REMUX.TrueHD.7.1-aXXo.mkv")
         val list = listOf(yifyWeb, yifyRemux)
         val expected = order(list).apply(list).first()
         assertEquals(expected, StreamListOrder.firstShown(list, null, StreamListSort.BEST_QUALITY_FIRST))
@@ -169,12 +169,12 @@ class StreamListOrderTest {
         GB * 60
     )
     private val usenetYifyRemux = usenet(
-        "Movie.2023.2160p.UHD.BluRay.REMUX.TrueHD.7.1-YIFY",
+        "Movie.2023.2160p.UHD.BluRay.REMUX.TrueHD.7.1-aXXo",
         GB * 66
     )
     private val yifyRemuxCopy = sized(
         "Tortoise",
-        "Movie.2023.2160p.UHD.BluRay.REMUX.TrueHD.7.1-YIFY.mkv",
+        "Movie.2023.2160p.UHD.BluRay.REMUX.TrueHD.7.1-aXXo.mkv",
         GB * 20
     )
 

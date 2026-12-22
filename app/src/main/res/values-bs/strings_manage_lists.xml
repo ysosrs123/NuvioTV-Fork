@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="library_list_count">
+        <item quantity="one">%d lista</item>
+        <item quantity="few">%d liste</item>
+        <item quantity="other">%d lista</item>
+    </plurals>
+</resources>

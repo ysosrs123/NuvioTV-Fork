@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_intro_style_title">Styl wstępu</string>
+    <string name="v2_intro_style_subtitle">Wybierz, który wstęp jest odtwarzany po otwarciu Arc</string>
+    <string name="v2_intro_glow_title">Poświata wstępu</string>
+    <string name="v2_intro_glow_subtitle">Pokaż delikatną poświatę w kolorze motywu za nazwą</string>
+</resources>

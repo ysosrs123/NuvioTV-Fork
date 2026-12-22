@@ -68,14 +68,19 @@ object HeroBackdropState {
     }
 
     /**
-     * Forgets both URLs when a Home session ends or starts, and when the active profile changes
-     * while Home lives. The Modern hero seeds a newly composed Home with [lastDisplayedUrl] and
-     * keeps it until the focused item resolves, so a URL left over from another profile would sit
-     * under that profile's rows.
+     * Forgets the hero, title handoff and page pictures when a Home session ends or starts, and
+     * when the active profile changes while Home lives. The Modern hero seeds a newly composed Home
+     * with [lastDisplayedUrl] and pages draw [pageArtwork] behind themselves, so a picture left over
+     * from another profile would sit under that profile's rows.
      */
     fun reset() {
         currentHeroBackdropUrl = null
         lastDisplayedUrl = null
+        selectedTitle = null
+        selectedLogoUrl = null
+        if (pageArtwork.ownerKey != null || pageArtwork.url != null) {
+            pageArtwork = PageHeroArtwork(null, null, pageArtwork.generation + 1)
+        }
     }
 
     fun consumeAndClear(): String? {

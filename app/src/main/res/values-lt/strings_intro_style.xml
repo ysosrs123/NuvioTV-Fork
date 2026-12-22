@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_intro_style_title">Įžangos stilius</string>
+    <string name="v2_intro_style_subtitle">Pasirinkite, kuri įžanga rodoma atidarant Arc</string>
+    <string name="v2_intro_glow_title">Įžangos švytėjimas</string>
+    <string name="v2_intro_glow_subtitle">Rodyti švelnų temos spalvos švytėjimą už pavadinimo</string>
+</resources>

@@ -24,6 +24,8 @@
     <string name="atmosphere_theme_cinema">Biokväll</string>
     <string name="atmosphere_theme_sakura">Sakura</string>
     <string name="atmosphere_theme_neon">Neon City</string>
+    <string name="atmosphere_theme_noir">Noir</string>
+    <string name="atmosphere_theme_bioluminescent">Självlysande</string>
 
     <string name="atmosphere_when_christmas">1 till 26 december</string>
     <string name="atmosphere_when_new_year">31 december och 1 januari</string>
@@ -71,6 +73,8 @@
     <string name="atmosphere_about_cinema">En projektorstråle med damm och fin filmkorn</string>
     <string name="atmosphere_about_sakura">Körsbärsblom och en mjuk rosa bild</string>
     <string name="atmosphere_about_neon">Stadsljus, lätt regn och en violett bild</string>
+    <string name="atmosphere_about_noir">Svartvitt, regn på rutan och ljus genom persiennerna</string>
+    <string name="atmosphere_about_bioluminescent">Djupt vatten om natten, där varje rörelse skickar en ring av levande ljus</string>
     <string name="atmosphere_try_hint">Håll in OK för att prova det på Hem i %1$d sekunder</string>
     <string name="atmosphere_quiet_small_device">Rörliga effekter är avstängda: den här enheten räcker inte till för dem</string>
     <string name="atmosphere_quiet_animations_off">Rörliga effekter är avstängda eftersom animationer är avstängda på den här enheten</string>

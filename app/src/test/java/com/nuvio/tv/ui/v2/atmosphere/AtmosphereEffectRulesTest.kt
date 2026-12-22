@@ -151,6 +151,58 @@ class AtmosphereEffectRulesTest {
     }
 
     @Test
+    fun `a move counts as recent until the page has been still for the gap`() {
+        val watch = AtmosMoveWatch(gap = 0.7f)
+        assertFalse(watch.movedRecently)
+        watch.frame(true, 1f / 60f)
+        assertTrue(watch.movedRecently)
+        repeat(40) { watch.frame(false, 1f / 60f) }
+        assertTrue(watch.movedRecently)
+        repeat(4) { watch.frame(false, 1f / 60f) }
+        assertFalse(watch.movedRecently)
+        watch.frame(true, 0f)
+        assertTrue(watch.movedRecently)
+        watch.reset()
+        assertFalse(watch.movedRecently)
+    }
+
+    @Test
+    fun `the effects drop to every other frame only while the page moves`() {
+        assertFalse(atmosHalfRate(everyOther = false, movedRecently = false, switch = ""))
+        assertTrue(atmosHalfRate(everyOther = false, movedRecently = true, switch = ""))
+        assertTrue(atmosHalfRate(everyOther = true, movedRecently = false, switch = ""))
+        assertFalse(atmosHalfRate(everyOther = false, movedRecently = true, switch = "60"))
+        assertFalse(atmosHalfRate(everyOther = false, movedRecently = true, switch = "full60"))
+        assertTrue(atmosHalfRate(everyOther = true, movedRecently = false, switch = "30"))
+    }
+
+    @Test
+    fun `frames drawn at half rate are judged against the half rate budget`() {
+        val halfBudget = atmosFrameSeconds(60f, everyOther = true)
+        val fullBudget = atmosFrameSeconds(60f, everyOther = false)
+        val half = AtmosStepDown()
+        repeat(30 * 60) { assertFalse(half.frame(0.033f, halfBudget)) }
+        assertEquals(1f, half.scale, 0f)
+
+        val full = AtmosStepDown()
+        var frames = 0
+        while (!full.frame(0.033f, fullBudget) && frames < 30 * 60) frames++
+        assertTrue("$frames", frames < 30 * 60)
+        assertEquals(0.5f, full.scale, 0f)
+
+        val mixed = AtmosStepDown()
+        repeat(60 * 60) { frame ->
+            val moving = (frame / 60) % 2 == 0
+            if (moving) {
+                if (frame % 2 == 0) assertFalse(mixed.frame(0.033f, halfBudget))
+            } else {
+                assertFalse(mixed.frame(1f / 60f, fullBudget))
+            }
+        }
+        assertEquals(1f, mixed.scale, 0f)
+    }
+
+    @Test
     fun `4K panels move the effects on every other frame, and the switch can say otherwise`() {
         assertFalse(atmosEveryOtherFrame("", 1920, 60f))
         assertTrue(atmosEveryOtherFrame("", 3840, 60f))
@@ -160,6 +212,9 @@ class AtmosphereEffectRulesTest {
         assertFalse(atmosEveryOtherFrame("full60", 3840, 60f))
         assertTrue(atmosEveryOtherFrame("30", 1920, 60f))
         assertTrue(atmosEveryOtherFrame("half30", 1920, 60f))
+        assertTrue(atmosEveryOtherFrame("", 1920, 60f, performance = true))
+        assertFalse(atmosEveryOtherFrame("", 1920, 30f, performance = true))
+        assertFalse(atmosEveryOtherFrame("60", 1920, 60f, performance = true))
         assertFalse(atmosHalfSize(""))
         assertFalse(atmosHalfSize("full"))
         assertTrue(atmosHalfSize("half"))
@@ -223,5 +278,16 @@ class AtmosphereEffectRulesTest {
         assertArrayEquals(identity, gradeAt(target, 0f), 0f)
         assertArrayEquals(target, gradeAt(target, 1f), 0f)
         assertEquals(0.75f, gradeAt(target, 0.5f)[0], 1e-6f)
+    }
+}
+
+class AtmosphereFrameSourceTest {
+    @Test
+    fun `the effects take their frames from the display, not from the page's recomposer`() {
+        val main = listOf(java.io.File("src/main"), java.io.File("app/src/main")).first { it.isDirectory }
+        val layer = java.io.File(main, "java/com/nuvio/tv/ui/v2/atmosphere/AtmosphereEffectLayer.kt").readText()
+        assertFalse("withFrameNanos" in layer)
+        assertTrue("Choreographer.getInstance()" in layer)
+        assertTrue("atmosEveryOtherFrame(drawSwitch, window.width, refreshRate, tier == AtmosTier.PERFORMANCE)" in layer)
     }
 }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_intro_style_title">Introstil</string>
+    <string name="v2_intro_style_subtitle">Vælg, hvilken intro der afspilles, når Arc åbner</string>
+    <string name="v2_intro_glow_title">Introskær</string>
+    <string name="v2_intro_glow_subtitle">Vis et blødt skær i dit temas farve bag navnet</string>
+</resources>

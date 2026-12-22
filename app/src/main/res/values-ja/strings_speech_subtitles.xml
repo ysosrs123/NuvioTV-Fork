@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Nuvio-test additions -->
+    <string name="speech_subs_row">音声から(英語)</string>
+    <string name="speech_subs_offer">このデバイスで作成 · 無料 · 何も送信されません</string>
+    <string name="speech_subs_too_slow">このデバイスでは遅すぎます</string>
+    <string name="speech_subs_downloading">準備中 · %2$d MB中%1$d%%</string>
+    <string name="speech_subs_download_failed">ダウンロードが停止しました · 選択して再試行</string>
+    <string name="speech_subs_listening">このデバイスで聞き取り中</string>
+    <string name="speech_subs_listening_ready">このデバイスで聞き取り中 · %1$d分先まで準備済み</string>
+    <string name="speech_subs_low_memory">デバイスのメモリ不足のため一時停止中</string>
+    <string name="speech_subs_dialog_title">音声から字幕を作成しますか？</string>
+    <string name="speech_subs_dialog_body">Arcはこのデバイスで映画の英語音声を聞き取り、再生しながら字幕を書き出します。何もどこにも送信されず、無料です。最初に一度だけ%1$d MBのダウンロードが必要です。オンにしてから約10秒後に字幕が表示され始め、誤りのある語が含まれることがあります。</string>
+    <string name="speech_subs_download">ダウンロード</string>
+    <string name="speech_subs_too_slow_notice">このデバイスは遅すぎて、映画の再生中に音声から字幕を作成できません</string>
+    <string name="speech_subs_settings_title">音声から字幕</string>
+    <string name="speech_subs_settings_sub">映画の音声からこのデバイスで作成する英語字幕。字幕メニューで選びます</string>
+    <string name="speech_subs_switch_sub">初期設定はオフです。オンにすると、映画の音声からこの端末で作った英語字幕を字幕メニューで選べます。動作中は約 350 MB のメモリを使います。</string>
+    <string name="speech_subs_model_title">音声モデル</string>
+    <string name="speech_subs_settings_downloaded">ダウンロード済み · %1$d MB</string>
+    <string name="speech_subs_settings_absent">未ダウンロード</string>
+    <string name="speech_subs_settings_downloading">ダウンロード中 · %1$d%%</string>
+    <string name="speech_subs_delete_title">音声モデルを削除しますか？</string>
+    <string name="speech_subs_delete_body">%1$d MBが空きます。次回、音声から字幕は再ダウンロードを求めます。</string>
+    <string name="speech_subs_delete">削除</string>
+    <string name="speech_subs_keep">残す</string>
+    <string name="licenses_attributions_speech_subs_title">音声から字幕</string>
+    <string name="licenses_attributions_speech_subs_body">音声から字幕は、sherpa-onnx(k2-fsa)のint8エクスポート版NVIDIA Parakeet TDT 0.6B v2(CC-BY-4.0、NVIDIA)を使用します。選択したときにのみダウンロードされます。</string>
+</resources>

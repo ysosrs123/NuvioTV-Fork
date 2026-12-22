@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_copy_server_sign_ins_off">Conectări la servere: nu copia</string>
+    <string name="profile_copy_server_sign_ins_on">Conectări la servere: copiază</string>
+    <string name="profile_copy_server_sign_ins_note">Cheile API și serverele existente se păstrează. Se copiază și conectările la servere, deci acest profil folosește aceleași conturi.</string>
+</resources>

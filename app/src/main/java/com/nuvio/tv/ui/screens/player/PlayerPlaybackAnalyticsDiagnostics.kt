@@ -879,7 +879,8 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
             PlayerAudioBitrateMeter.bitrateBps()?.let {
                 add("measured_audio_bitrate_bps=$it")
             }
-            add("iec_underruns=${PlayerAudioUnderrunCounter.current()}")
+            add("sink_underruns=${PlayerAudioUnderrunCounter.current()}")
+            PlayerAudioUnderrunCounter.outputTrack()?.let { add("iec_underruns=$it") }
         }
         return PlaybackIssuePlaybackAnalyticsInput(
             schemaVersion = 1,

@@ -3,6 +3,9 @@
     <string name="ai_subs_badge">AI</string>
     <string name="ai_subs_translate_into">Μετάφραση σε %1$s</string>
     <string name="ai_subs_from_service">Από τα αγγλικά · %1$s</string>
+    <string name="ai_subs_source">Πηγή: %1$s</string>
+    <string name="ai_subs_source_stream">Πηγή: οι υπότιτλοι της ροής</string>
+    <string name="ai_subs_source_file">Πηγή: οι υπότιτλοι του ίδιου του αρχείου</string>
     <string name="ai_subs_from_service_rougher">Από τα αγγλικά · %1$s · πιο πρόχειρα</string>
     <string name="ai_subs_from_english_instead">Εναλλακτικά από τα αγγλικά · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">Εναλλακτικά από τα αγγλικά · %1$s · πιο πρόχειρα</string>
@@ -60,7 +63,7 @@
     <string name="ai_subs_keys_title">Κλειδιά AI</string>
     <string name="ai_subs_keys_sub">Το δικό σας κλειδί για τη μετάφραση υποτίτλων με AI και το Scout: OpenRouter, Gemini, OpenAI, Claude ή Groq. Προστίθεται από το κινητό σας και αποθηκεύεται κρυπτογραφημένο σε αυτή την τηλεόραση.</string>
     <string name="ai_subs_quality_title">Μεταφράσεις υψηλότερης ποιότητας</string>
-    <string name="ai_subs_quality_sub">Το OpenAI χρησιμοποιεί το GPT-6.1 Terra και το Claude μένει στο Sonnet. Πιο αργό και πιο ακριβό. Τα Gemini και Groq δεν επηρεάζονται.</string>
+    <string name="ai_subs_quality_all_sub">Κάθε υπηρεσία χρησιμοποιεί το ισχυρότερο μοντέλο της: GPT-6.1 Terra στο OpenAI, Gemini 3.6 Flash στο Gemini, μόνο Sonnet στο Claude, και τα δύο στο OpenRouter. Πιο αργό και ακριβότερο, εντός του ημερήσιου ορίου σας. Το Groq έχει ένα μοντέλο.</string>
     <string name="ai_subs_limit_title">Ημερήσιο όριο AI</string>
     <string name="ai_subs_limit_sub">Το μέγιστο που μπορεί να κοστίσει το AI σε αυτό το προφίλ κάθε μέρα, για μετάφραση και Scout μαζί. Σήμερα χρησιμοποιήθηκαν περίπου %1$s. Το AI σταματά στο όριο.</string>
     <string name="ai_subs_limit_search">Το μέγιστο που μπορεί να κοστίσει το AI σε αυτό το προφίλ κάθε μέρα, για μετάφραση και Scout μαζί. Το AI σταματά στο όριο.</string>

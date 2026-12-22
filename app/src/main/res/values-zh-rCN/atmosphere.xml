@@ -24,6 +24,8 @@
     <string name="atmosphere_theme_cinema">影院之夜</string>
     <string name="atmosphere_theme_sakura">樱花</string>
     <string name="atmosphere_theme_neon">霓虹城</string>
+    <string name="atmosphere_theme_noir">黑色电影</string>
+    <string name="atmosphere_theme_bioluminescent">生物荧光</string>
 
     <string name="atmosphere_when_christmas">12 月 1 日至 26 日</string>
     <string name="atmosphere_when_new_year">12 月 31 日和 1 月 1 日</string>
@@ -71,6 +73,8 @@
     <string name="atmosphere_about_cinema">带有灰尘和细腻胶片颗粒的放映机光束</string>
     <string name="atmosphere_about_sakura">樱花花瓣和柔和的粉色画面</string>
     <string name="atmosphere_about_neon">城市灯光、细雨和紫色画面</string>
+    <string name="atmosphere_about_noir">黑白画面、窗上的雨和透过百叶窗的光</string>
+    <string name="atmosphere_about_bioluminescent">夜晚的深水，每次移动都会荡开一圈活的光</string>
     <string name="atmosphere_try_hint">按住 OK 键，在首页试用 %1$d 秒</string>
     <string name="atmosphere_quiet_small_device">动态效果已关闭：此设备性能不足</string>
     <string name="atmosphere_quiet_animations_off">此设备已关闭动画，因此动态效果已关闭</string>

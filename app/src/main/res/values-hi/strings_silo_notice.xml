@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servers_silo_route_removed_notice">Silo अब अपना खुद का साइन-इन इस्तेमाल करता है। फिर से साइन इन करने के लिए सेटिंग्स &gt; मीडिया सर्वर खोलें।</string>
+</resources>

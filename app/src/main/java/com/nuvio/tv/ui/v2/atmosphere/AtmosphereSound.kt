@@ -22,7 +22,9 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.nuvio.tv.core.atmosphere.ActiveAtmosphere
 import com.nuvio.tv.core.atmosphere.motion.AtmosMotion
+import com.nuvio.tv.core.atmosphere.motion.BioluminescentMotion
 import com.nuvio.tv.core.atmosphere.motion.NewYearMotion
+import com.nuvio.tv.core.atmosphere.motion.NoirMotion
 import com.nuvio.tv.core.atmosphere.motion.StormMotion
 import com.nuvio.tv.core.atmosphere.motion.ValentinesMotion
 import com.nuvio.tv.core.atmosphere.sound.AtmosSoundCatalog
@@ -49,6 +51,8 @@ class AtmosphereSound internal constructor() {
             is StormMotion -> motion.strikes
             is NewYearMotion -> motion.bursts
             is ValentinesMotion -> motion.strongGusts
+            is NoirMotion -> motion.carPasses
+            is BioluminescentMotion -> motion.ripples
             else -> 0
         }
         val far = if (motion is StormMotion) motion.farFlashes else 0

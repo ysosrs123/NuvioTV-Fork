@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_intro_style_title">Kiểu mở đầu</string>
+    <string name="v2_intro_style_subtitle">Chọn phần mở đầu sẽ phát khi Arc mở</string>
+    <string name="v2_intro_glow_title">Ánh sáng mở đầu</string>
+    <string name="v2_intro_glow_subtitle">Hiển thị quầng sáng dịu theo màu chủ đề phía sau tên</string>
+</resources>

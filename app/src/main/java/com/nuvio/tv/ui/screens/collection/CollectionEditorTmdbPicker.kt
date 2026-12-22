@@ -1,6 +1,9 @@
 package com.nuvio.tv.ui.screens.collection
 
+import com.nuvio.tv.ui.v2.components.ArcOwnButton
 import com.nuvio.tv.ui.v2.components.ArcOwnCard
+import com.nuvio.tv.ui.v2.components.arcDrawsControl
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -183,7 +186,8 @@ fun TmdbSourcePickerContent(
                 ) {
                     items(TmdbBuilderMode.values().toList()) { mode ->
                         val selected = uiState.tmdbBuilderMode == mode
-                        Button(
+                        TmdbChip(
+                            selected = selected,
                             onClick = { onModeChange(mode) },
                             modifier = Modifier
                                 .focusRequester(modeFocusRequesters[mode]!!)
@@ -193,15 +197,7 @@ fun TmdbSourcePickerContent(
                                 }
                                 .onFocusChanged {
                                     if (it.isFocused) lastFocusedMode = mode
-                                },
-                            colors = ButtonDefaults.colors(
-                                containerColor = if (selected) NuvioTheme.colors.Secondary.copy(alpha = 0.3f) else NuvioTheme.colors.BackgroundCard,
-                                contentColor = if (selected) NuvioTheme.colors.Secondary else NuvioTheme.colors.TextSecondary,
-                                focusedContainerColor = NuvioTheme.colors.FocusBackground,
-                                focusedContentColor = NuvioTheme.colors.Primary
-                            ),
-                            shape = ButtonDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md)),
-                            scale = ButtonDefaults.scale(focusedScale = 1f)
+                                }
                         ) {
                             Text(tmdbModeLabel(mode))
                         }
@@ -1014,24 +1010,41 @@ fun TmdbChoiceButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    Button(
+    TmdbChip(
+        selected = selected,
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.semantics {
             role = Role.RadioButton
             this.selected = selected
-        },
-        colors = ButtonDefaults.colors(
-            containerColor = if (selected) NuvioTheme.colors.Secondary.copy(alpha = 0.3f) else NuvioTheme.colors.BackgroundCard,
-            contentColor = if (selected) NuvioTheme.colors.Secondary else NuvioTheme.colors.TextSecondary,
-            focusedContainerColor = NuvioTheme.colors.FocusBackground,
-            focusedContentColor = NuvioTheme.colors.Primary
-        ),
-        shape = ButtonDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md)),
-        scale = ButtonDefaults.scale(focusedScale = 1f)
+        }
     ) {
         Text(label)
     }
+}
+
+/** A TMDB picker chip: Standard keeps its accent tint; the other looks draw their own body and mark the chosen one. */
+@Composable
+private fun TmdbChip(
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable RowScope.() -> Unit
+) {
+    ArcOwnButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier,
+        rest = if (selected) NuvioTheme.colors.Secondary.copy(alpha = 0.3f) else NuvioTheme.colors.BackgroundCard,
+        ink = if (selected) NuvioTheme.colors.Secondary else NuvioTheme.colors.TextSecondary,
+        focusedRest = NuvioTheme.colors.FocusBackground,
+        focusedInk = if (arcDrawsControl()) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.Primary,
+        shape = RoundedCornerShape(NuvioTheme.radii.md),
+        scale = 1f,
+        selected = selected,
+        content = content
+    )
 }
 
 @OptIn(ExperimentalTvMaterial3Api::class)

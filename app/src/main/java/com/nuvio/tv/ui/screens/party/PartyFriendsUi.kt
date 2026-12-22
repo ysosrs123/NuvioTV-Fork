@@ -354,9 +354,12 @@ internal fun PartyAllFriends(
     }
 }
 
-/** The invite list in the player's party panel; it scrolls inside the panel so the buttons below stay put. */
+/**
+ * The invite list in the player's party panel; it scrolls inside the panel so the buttons below stay put. [lastFocus]
+ * goes on the row next to the buttons, so up from any button lands on a friend.
+ */
 @Composable
-internal fun PartyPanelInviteList(state: PartyState, runtime: PartyRuntime) {
+internal fun PartyPanelInviteList(state: PartyState, runtime: PartyRuntime, lastFocus: FocusRequester? = null) {
     val friends by runtime.friends.collectAsState()
     val invited by runtime.invited.collectAsState()
     val inRoom = state.members.mapNotNull { it.friendKey }.toSet()
@@ -375,8 +378,11 @@ internal fun PartyPanelInviteList(state: PartyState, runtime: PartyRuntime) {
                 .padding(vertical = NuvioTheme.spacing.sm),
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs),
         ) {
-            shown.forEach { friend ->
-                PartyInviteRow(friend, state, invited, runtime)
+            shown.forEachIndexed { index, friend ->
+                PartyInviteRow(
+                    friend, state, invited, runtime,
+                    modifier = if (index == shown.lastIndex && lastFocus != null) Modifier.focusRequester(lastFocus) else Modifier,
+                )
             }
         }
     }

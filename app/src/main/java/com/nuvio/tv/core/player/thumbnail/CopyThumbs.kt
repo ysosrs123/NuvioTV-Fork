@@ -175,6 +175,11 @@ internal class CopyOwn(
     val keyframesUs: LongArray = LongArray(0),
     /** A copy picture farther than this from where a seek lands is not used for that slot ([CopyPass.ownOnlySlots]). */
     val wideUs: Long = 2_000_000L,
+    /**
+     * The playing file cannot be read (MPEG-TS, a Blu-ray .m2ts), so there are no own pictures to check a copy against:
+     * one of the same length, or PAL timing, is taken as the same film.
+     */
+    val trustLength: Boolean = false,
 )
 
 /** A copy's pictures, ready for the picture check: its store and its timing against the playing title. */
@@ -205,6 +210,8 @@ internal class CopyPass(
     private val playerClosed: () -> Boolean = { false },
     /** The top copy's link opened at the stream pick, taken instead of opening it again. */
     private val headStart: CopyHeadStart? = null,
+    /** The film is paused and the pause cap holds its loading, so its buffer cannot grow under a decode. */
+    private val loadingHeld: () -> Boolean = { false },
 ) {
     private companion object {
         const val TAG = "ThumbCopy"
@@ -767,6 +774,12 @@ internal class CopyPass(
                 noteFit(fileLength, true)
                 Log.i(TAG, "${offer.label}: ${shift.pairs} keyframes on the same frame - the same edit, no picture check")
             }
+            if (own.trustLength && own.store.verdictOn(key) == null && ratio != null) {
+                own.store.noteVerdict(key, true)
+                noteFit(fileLength, true)
+                Log.i(TAG, "${offer.label}: the playing file has no pictures to check against, the same length " +
+                    "(${timing.describe()}) taken as the same film")
+            }
             if (ThumbStore.isBusy(key)) throw Unusable("another pass is writing its thumbnails")
             ThumbStore.markBusy(key)
             val store = runCatching { ThumbStore.openKey(context, key, rgb565) }.getOrElse {
@@ -990,12 +1003,12 @@ internal class CopyPass(
                         // The same floors as the decode gate: funded while the buffer gives back memory for the copy.
                         val fundedNow = !MemoryGovernor.isStrongBox && MemoryGovernor.is32BitProcess && lastPlaying &&
                             com.nuvio.tv.core.player.BufferSizing.thumbMemoryReserveApplied
-                        val swapLow = !MemoryGovernor.swapAllows(funded = fundedNow).allowed
+                        val swapLow = !MemoryGovernor.swapAllows(funded = fundedNow, pausedLight = pausedLight()).allowed
                         if ((f.shared || swapLow) && !awaitReady(decoder, host)) {
                             out = if (isRejected()) Outcome.REJECTED else Outcome.STOP
                             break@work
                         }
-                        val swapNow = MemoryGovernor.swapAllows(funded = fundedNow)
+                        val swapNow = MemoryGovernor.swapAllows(funded = fundedNow, pausedLight = pausedLight())
                         if (swapLow && !swapNow.allowed) {
                             attempts[f.kf] = ((attempts[f.kf] ?: 1) - 1).coerceAtLeast(0)
                             again.addFirst(f.m)
@@ -1337,7 +1350,8 @@ internal class CopyPass(
                     val reserved = !MemoryGovernor.isStrongBox && MemoryGovernor.is32BitProcess && s?.playing == true
                     if (reserved) com.nuvio.tv.core.player.BufferSizing.noteThumbMemoryWanted()
                     MemoryGovernor.allow(copyTier, decoderWarm = decoder.warm, addressSpace = true,
-                        funded = reserved && com.nuvio.tv.core.player.BufferSizing.thumbMemoryReserveApplied)
+                        funded = reserved && com.nuvio.tv.core.player.BufferSizing.thumbMemoryReserveApplied,
+                        pausedLight = copyTier == DecodeTier.SW_UP_TO_1080P && s?.playing != true && loadingHeld())
                 }.takeIf { !it.allowed }?.let {
                         memory = true
                         decoder.trim()
@@ -1358,6 +1372,9 @@ internal class CopyPass(
             delay(if (memory) 5_000L else 2_000L)
         }
     }
+
+    /** An HD decode beside a film that is paused with its loading held ([MemoryGovernor.pausedLightVerdict]). */
+    private fun pausedLight(): Boolean = copyTier == DecodeTier.SW_UP_TO_1080P && !lastPlaying && loadingHeld()
 
     private fun noteHeadroom(now: Long, s: Sample) {
         headroom.source = ledgerUrl ?: reader?.resolvedUrl

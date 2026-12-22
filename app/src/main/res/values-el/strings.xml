@@ -3599,7 +3599,7 @@
     <string name="licenses_attributions_subtitle_fonts_title">Γραμματοσειρές υποτίτλων</string>
     <string name="licenses_attributions_subtitle_fonts_body">Roboto, Montserrat, Asap Condensed και Noto Sans (με Noto Sans Arabic, Hebrew, Devanagari, Bengali και Tamil) από The Roboto Project Authors, The Montserrat Project Authors, The Asap Project Authors και The Noto Project Authors. Διατίθενται υπό την άδεια SIL Open Font License, Version 1.1.</string>
     <string name="licenses_attributions_media_servers_title">Jellyfin, Emby, Silo και Plex</string>
-    <string name="licenses_attributions_media_servers_body">Το Nuvio Arc συνδέεται με τον δικό σας διακομιστή Jellyfin, Emby, Silo ή Plex. Τα ονόματα και τα λογότυπά τους ανήκουν στους κατόχους τους. Το Nuvio Arc δεν συνδέεται ούτε υποστηρίζεται από τα Jellyfin, Emby ή Silo.</string>
+    <string name="licenses_attributions_media_servers_body">Το Nuvio Arc συνδέεται με τον δικό σας διακομιστή Jellyfin, Emby, Silo ή Plex. Τα ονόματα και τα λογότυπά τους ανήκουν στους κατόχους τους. Το Nuvio Arc δεν συνδέεται ούτε υποστηρίζεται από τα Plex, Jellyfin, Emby ή Silo.</string>
     <string name="licenses_attributions_trash_title">TRaSH Guides</string>
     <string name="licenses_attributions_trash_body">Λίστες release groups. Άδεια MIT.</string>
     <string name="licenses_attributions_libdovi_title">libdovi</string>
@@ -3697,7 +3697,6 @@
     <string name="autoplay_quality_rules_title">Κανόνες ποιότητας</string>
     <string name="autoplay_quality_rules_subtitle">Φίλτρα, ταξινόμηση και βαθμίδες release groups στις Συνδεδεμένες υπηρεσίες.</string>
     <string name="stream_sort_sources">Ταξινόμηση πηγών</string>
-    <string name="stream_sort_sources_sub">Σειρά της λίστας ροών. Και οι δύο ταξινομημένες επιλογές ακολουθούν τη σειρά αναλύσεων στους Κανόνες ποιότητάς σας.</string>
     <string name="stream_sort_sources_source_order">Σειρά πηγών</string>
     <string name="stream_sort_sources_best_first">Καλύτερη ποιότητα πρώτα</string>
     <string name="stream_sort_sources_resolution_then_size">Ανάλυση, μετά μέγεθος</string>
@@ -4061,7 +4060,6 @@
     <string name="v2_page_background_plain">Απλό</string>
     <string name="v2_page_background_help">Το Σύμφωνα με το στυλ δίνει σε κάθε στυλ τη δική του σελίδα: την εικόνα του τίτλου πίσω από το Frosted Glass, μαύρο πίσω από το Pure Black και το Obsidian. Η Εικόνα δείχνει πάντα τον επιλεγμένο τίτλο και οι Ρυθμίσεις κρατούν τον τελευταίο. Το Απλό είναι η σελίδα του στυλ χωρίς εικόνες.</string>
     <string name="v2_colour_from_artwork">Από την εικόνα</string>
-    <string name="v2_colour_from_artwork_elsewhere">Κάθε τίτλος έχει το δικό του χρώμα στις σελίδες του. Αλλού: %1$s.</string>
     <string name="theme_color_silver">Ασημί</string>
     <string name="v2_glint_ring_title">Δακτύλιος ανταύγειας</string>
     <string name="v2_glint_frost">Παγωμένη ανταύγεια</string>
@@ -4192,9 +4190,9 @@
     <string name="seek_thumbnails_mode_all">Όλες οι αναλύσεις, και 4K</string>
     <string name="seek_thumbnails_mode_all_desc">Τίτλοι SD, HD και 4K. Σε μικρότερες συσκευές, ορισμένες μικρογραφίες 4K δημιουργούνται μόνο σε παύση ή αφού σταματήσετε την παρακολούθηση.</string>
     <string name="seek_thumbnails_prepare_title">Δημιουργία μικρογραφιών πριν την αναπαραγωγή</string>
-    <string name="seek_thumbnails_prepare_subtitle">Δημιουργία των μικρογραφιών μετακίνησης ενός τίτλου πριν ξεκινήσει.</string>
+    <string name="seek_thumbnails_prepare_subtitle">Δημιουργία των μικρογραφιών μετακίνησης ενός τίτλου πριν ξεκινήσει. Χρήσιμο κυρίως για τίτλους 4K σε μικρότερες συσκευές.</string>
     <string name="seek_thumbnails_prepare_off">Απενεργοποιημένο</string>
-    <string name="seek_thumbnails_prepare_off_desc">Άμεση έναρξη αναπαραγωγής· οι μικρογραφίες δημιουργούνται σε παύση και αφού σταματήσετε την παρακολούθηση.</string>
+    <string name="seek_thumbnails_prepare_off_desc">Άμεση έναρξη αναπαραγωγής· οι μικρογραφίες δημιουργούνται κατά την αναπαραγωγή. Σε μικρότερες συσκευές οι μικρογραφίες 4K δημιουργούνται σε παύση και αφού σταματήσετε την παρακολούθηση.</string>
     <string name="seek_thumbnails_prepare_on">Ενεργό</string>
     <string name="seek_thumbnails_prepare_on_desc">Δημιουργία των μικρογραφιών μετακίνησης ενός τίτλου πριν ξεκινήσει. Με το \"Έναρξη παρακολούθησης τώρα\" ή το Πίσω η αναπαραγωγή ξεκινά οποιαδήποτε στιγμή.</string>
     <string name="seek_thumbnails_prepare_on_small_desc">Σε αυτή τη συσκευή, οι ταινίες 4K φορτώνουν αφού δημιουργηθούν οι μικρογραφίες τους.</string>

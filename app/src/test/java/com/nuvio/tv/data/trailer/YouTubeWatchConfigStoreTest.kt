@@ -23,21 +23,22 @@ class YouTubeWatchConfigStoreTest {
 
     @Test
     fun `a saved config is loaded by a new store within its life`() {
-        store().save(YouTubeWatchConfigStore.Entry("key-1", "visitor-1", start))
+        store().save(YouTubeWatchConfigStore.Entry("visitor-1", start))
         now = start + ttl
-        assertEquals(YouTubeWatchConfigStore.Entry("key-1", "visitor-1", start), store().load(ttl))
+        assertEquals(YouTubeWatchConfigStore.Entry("visitor-1", start), store().load(ttl))
     }
 
     @Test
-    fun `a config without visitor data round trips`() {
-        store().save(YouTubeWatchConfigStore.Entry("key-1", null, start))
-        assertEquals(YouTubeWatchConfigStore.Entry("key-1", null, start), store().load(ttl))
+    fun `a file saved by an earlier version still loads`() {
+        val file = File(folder.root, "config.properties")
+        file.writeText("apiKey=key-1\nvisitorData=visitor-1\nfetchedAt=$start\n")
+        assertEquals(YouTubeWatchConfigStore.Entry("visitor-1", start), store(file).load(ttl))
     }
 
     @Test
     fun `an expired config is not used and is removed`() {
         val file = File(folder.root, "config.properties")
-        store(file).save(YouTubeWatchConfigStore.Entry("key-1", "visitor-1", start))
+        store(file).save(YouTubeWatchConfigStore.Entry("visitor-1", start))
         now = start + ttl + 1
         assertNull(store(file).load(ttl))
         assertFalse(file.exists())
@@ -45,7 +46,7 @@ class YouTubeWatchConfigStoreTest {
 
     @Test
     fun `a config dated in the future is not used`() {
-        store().save(YouTubeWatchConfigStore.Entry("key-1", "visitor-1", start + 60_000))
+        store().save(YouTubeWatchConfigStore.Entry("visitor-1", start + 60_000))
         assertNull(store().load(ttl))
     }
 
@@ -57,35 +58,35 @@ class YouTubeWatchConfigStoreTest {
         damaged.writeBytes(byteArrayOf(0, 1, 2, 3))
         assertNull(store(damaged).load(ttl))
 
-        val noKey = File(folder.root, "nokey.properties")
-        noKey.writeText("visitorData=v\nfetchedAt=$start\n")
-        assertNull(store(noKey).load(ttl))
+        val noVisitor = File(folder.root, "novisitor.properties")
+        noVisitor.writeText("apiKey=k\nfetchedAt=$start\n")
+        assertNull(store(noVisitor).load(ttl))
 
         val noTime = File(folder.root, "notime.properties")
-        noTime.writeText("apiKey=k\nfetchedAt=soon\n")
+        noTime.writeText("visitorData=v\nfetchedAt=soon\n")
         assertNull(store(noTime).load(ttl))
     }
 
     @Test
     fun `clear removes the saved config`() {
-        store().save(YouTubeWatchConfigStore.Entry("key-1", "visitor-1", start))
+        store().save(YouTubeWatchConfigStore.Entry("visitor-1", start))
         store().clear()
         assertNull(store().load(ttl))
     }
 
     @Test
     fun `a newer save replaces the old one`() {
-        store().save(YouTubeWatchConfigStore.Entry("key-1", "visitor-1", start))
-        store().save(YouTubeWatchConfigStore.Entry("key-2", "visitor-2", start + 1000))
+        store().save(YouTubeWatchConfigStore.Entry("visitor-1", start))
+        store().save(YouTubeWatchConfigStore.Entry("visitor-2", start + 1000))
         now = start + 2000
-        assertEquals(YouTubeWatchConfigStore.Entry("key-2", "visitor-2", start + 1000), store().load(ttl))
+        assertEquals(YouTubeWatchConfigStore.Entry("visitor-2", start + 1000), store().load(ttl))
     }
 
     @Test
-    fun `a failure with a saved config retries once with a fresh one`() {
-        assertTrue(InAppYouTubeExtractor.shouldRetryWithFreshConfig(hasSource = false, staleConfig = false, usedSavedConfig = true))
-        assertTrue(InAppYouTubeExtractor.shouldRetryWithFreshConfig(hasSource = false, staleConfig = true, usedSavedConfig = false))
-        assertFalse(InAppYouTubeExtractor.shouldRetryWithFreshConfig(hasSource = false, staleConfig = false, usedSavedConfig = false))
-        assertFalse(InAppYouTubeExtractor.shouldRetryWithFreshConfig(hasSource = true, staleConfig = false, usedSavedConfig = true))
+    fun `only a sign-in or a failed request with an unproven saved config asks for a fresh one`() {
+        assertTrue(InAppYouTubeExtractor.shouldRetryWithFreshConfig(hasSource = false, staleConfig = false, savedConfigFailed = true))
+        assertTrue(InAppYouTubeExtractor.shouldRetryWithFreshConfig(hasSource = false, staleConfig = true, savedConfigFailed = false))
+        assertFalse(InAppYouTubeExtractor.shouldRetryWithFreshConfig(hasSource = false, staleConfig = false, savedConfigFailed = false))
+        assertFalse(InAppYouTubeExtractor.shouldRetryWithFreshConfig(hasSource = true, staleConfig = false, savedConfigFailed = true))
     }
 }

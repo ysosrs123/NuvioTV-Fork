@@ -1,0 +1,3 @@
+<resources>
+    <string name="seek_thumbnails_waiting_memory">En attente de mémoire sur cet appareil. La lecture démarrera sans miniatures si elle reste insuffisante.</string>
+</resources>

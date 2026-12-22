@@ -29,7 +29,13 @@ import kotlin.math.cos
  * picture also when the player is slow to start or the TV delays the sound; never takes audio focus, so it stops as soon as the app
  * leaves the screen, also during the fade. The player is built, driven and released on its own thread.
  */
-class ArcIntroSound(context: Context, private val lifecycle: Lifecycle, private val themed: Uri? = null) {
+class ArcIntroSound(
+    context: Context,
+    private val lifecycle: Lifecycle,
+    private val themed: Uri? = null,
+    /** The entrance's own sound, played when there is no themed one. */
+    private val resource: Int = R.raw.arc_intro_sound
+) {
     private val gate = SoundGate()
     private val main = Handler(Looper.getMainLooper())
     private val thread = HandlerThread("ArcIntroSound").apply { start() }
@@ -67,7 +73,7 @@ class ArcIntroSound(context: Context, private val lifecycle: Lifecycle, private 
                 val uri = themed ?: Uri.Builder()
                     .scheme(ContentResolver.SCHEME_ANDROID_RESOURCE)
                     .authority(app.packageName)
-                    .path(R.raw.arc_intro_sound.toString())
+                    .path(resource.toString())
                     .build()
                 setMediaItem(MediaItem.fromUri(uri))
                 prepare()

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_copy_server_sign_ins_off">Serveraanmeldingen: niet kopiëren</string>
+    <string name="profile_copy_server_sign_ins_on">Serveraanmeldingen: kopiëren</string>
+    <string name="profile_copy_server_sign_ins_note">Bestaande API-sleutels en servers blijven behouden. Ook de serveraanmeldingen worden gekopieerd, dus dit profiel gebruikt dezelfde serveraccounts.</string>
+</resources>

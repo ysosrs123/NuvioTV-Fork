@@ -32,8 +32,43 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import org.json.JSONArray
 
-private val WallNavy = Color(0xFF040B14)
-private const val PURE_BLACK_TILES = .85f
+internal val WallNavy = Color(0xFF040B14)
+internal const val PURE_BLACK_TILES = .85f
+
+/** Where the wall's tiles sit, shared by the wall and the settings glass still so the two never drift apart. */
+internal object PosterWallGeometry {
+    const val COLUMNS = 8
+    const val ROWS = 3
+    const val TILES_ACROSS = 7
+    const val GAP_X_DP = 12f
+    const val GAP_Y_DP = 14f
+    const val EVEN_OFFSET_DP = -75f
+    const val ODD_OFFSET_DP = -15f
+    const val ROTATION = -7f
+    const val SCALE = 1.2f
+    const val CORNER_DP = 9f
+    const val PAGE_ALPHA = .60f
+    const val ALPHA = .72f
+    const val TILE_FILL = 0xFF142332.toInt()
+
+    /** Each tile's rectangle in page pixels before the wall's turn and zoom, column by column; right-to-left starts at the right. */
+    fun tiles(widthPx: Float, density: Float, rtl: Boolean): List<Rect> {
+        val tile = widthPx / TILES_ACROSS
+        val tall = tile * 1.5f
+        return (0 until COLUMNS).flatMap { column ->
+            val start = column * (tile + GAP_X_DP * density)
+            val left = if (rtl) widthPx - start - tile else start
+            val top = (if (column % 2 == 0) EVEN_OFFSET_DP else ODD_OFFSET_DP) * density
+            (0 until ROWS).map { row ->
+                val y = top + row * (tall + GAP_Y_DP * density)
+                Rect(left, y, left + tile, y + tall)
+            }
+        }
+    }
+
+    fun posterAt(posters: List<String>, column: Int, row: Int): String? =
+        posters.getOrNull((column * ROWS + row) % posters.size.coerceAtLeast(1))
+}
 
 /** A bounded device-local artwork snapshot. No account state and no additional network fetches. */
 object ProfilePosterWall {
@@ -60,7 +95,9 @@ object ProfilePosterWall {
 @Composable
 fun ProfilePosterWallBackground(pageBackground: Boolean = false, profilePosters: List<String>? = null, showTiles: Boolean = true,
     pictureFilter: (() -> ColorFilter?)? = null, onDecodeWidth: ((Int) -> Unit)? = null,
-    onTilesSettled: ((List<String>) -> Unit)? = null) {
+    onTilesSettled: ((List<String>) -> Unit)? = null,
+    /** False where the page paints the wall's vignette itself, baked with its own shades. */
+    drawShade: Boolean = true) {
     val context = LocalContext.current
     val density = LocalDensity.current
     val decodeLimit = when (LocalVisualQuality.current.tier) {
@@ -77,7 +114,7 @@ fun ProfilePosterWallBackground(pageBackground: Boolean = false, profilePosters:
     // The rotated, overscanned tiles must not escape the shaded canvas when the
     // page slides aside for navigation. Otherwise a bright strip leaks beside it.
     BoxWithConstraints(Modifier.fillMaxSize().clipToBounds().background(base)) {
-        val tileWidth = maxWidth / 7
+        val tileWidth = maxWidth / PosterWallGeometry.TILES_ACROSS
         val decodeWidth = with(density) { posterWallDecodeWidth(tileWidth.toPx(), decodeLimit) }
         if (onDecodeWidth != null) SideEffect { onDecodeWidth(decodeWidth) }
         val tilesSettled by rememberUpdatedState(onTilesSettled)
@@ -87,8 +124,8 @@ fun ProfilePosterWallBackground(pageBackground: Boolean = false, profilePosters:
             onDone
         }
         if (showTiles && posters.isNotEmpty()) Row(Modifier.fillMaxSize().graphicsLayer {
-                rotationZ = -7f; scaleX = 1.2f; scaleY = 1.2f
-                alpha = if (!tileLoaded.value) 0f else (if (pageBackground) .60f else .72f) * dimmer
+                rotationZ = PosterWallGeometry.ROTATION; scaleX = PosterWallGeometry.SCALE; scaleY = PosterWallGeometry.SCALE
+                alpha = if (!tileLoaded.value) 0f else (if (pageBackground) PosterWallGeometry.PAGE_ALPHA else PosterWallGeometry.ALPHA) * dimmer
                 // Cached while tinted: the tint pass then runs when a tile or the tint changes, not every frame.
                 if (pictureFilter != null) compositingStrategy = CompositingStrategy.Offscreen
             }.then(if (pictureFilter == null) Modifier else Modifier.drawWithContent {
@@ -100,12 +137,12 @@ fun ProfilePosterWallBackground(pageBackground: Boolean = false, profilePosters:
                     canvas.restore()
                 }
             }),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            repeat(8) { column ->
-                Column(Modifier.width(tileWidth).offset(y = if (column % 2 == 0) (-75).dp else (-15).dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    repeat(3) { row ->
-                        val url = posters.getOrNull((column * 3 + row) % posters.size.coerceAtLeast(1))
+            horizontalArrangement = Arrangement.spacedBy(PosterWallGeometry.GAP_X_DP.dp)) {
+            repeat(PosterWallGeometry.COLUMNS) { column ->
+                Column(Modifier.width(tileWidth).offset(y = (if (column % 2 == 0) PosterWallGeometry.EVEN_OFFSET_DP else PosterWallGeometry.ODD_OFFSET_DP).dp),
+                    verticalArrangement = Arrangement.spacedBy(PosterWallGeometry.GAP_Y_DP.dp)) {
+                    repeat(PosterWallGeometry.ROWS) { row ->
+                        val url = PosterWallGeometry.posterAt(posters, column, row)
                         val request = remember(context, url, decodeWidth) { url?.let {
                             posterWallRequest(context, it, decodeWidth, keyed = profilePosters != null).build()
                         } }
@@ -113,21 +150,26 @@ fun ProfilePosterWallBackground(pageBackground: Boolean = false, profilePosters:
                             onSuccess = { tileLoaded.value = true; tileDone() },
                             onError = { tileDone() },
                             modifier = Modifier.width(tileWidth).height(tileWidth * 1.5f)
-                                .clip(RoundedCornerShape(9.dp)).background(Color(0xFF142332)))
+                                .clip(RoundedCornerShape(PosterWallGeometry.CORNER_DP.dp)).background(Color(PosterWallGeometry.TILE_FILL)))
                     }
                 }
             }
         }
-        Box(Modifier.fillMaxSize().drawWithCache {
-            fun shade(alpha: Int) = base.copy(alpha = alpha / 255f)
-            val center = Brush.radialGradient(if (pageBackground)
-                listOf(shade(0x88), shade(0x70), shade(0x98))
-                else listOf(shade(0xE0), shade(0xA0), shade(0x40)),
+        if (drawShade) Box(Modifier.fillMaxSize().drawWithCache {
+            val center = Brush.radialGradient(posterWallCentre(base, pageBackground),
                 center = Offset(size.width * .5f, size.height * .48f), radius = size.width * .65f)
-            val edges = Brush.verticalGradient(if (pageBackground)
-                listOf(shade(0x60), Color.Transparent, shade(0xA0))
-                else listOf(shade(0x60), Color.Transparent, shade(0xBF)))
+            val edges = Brush.verticalGradient(posterWallEdges(base, pageBackground))
             onDrawBehind { drawRect(center); drawRect(edges) }
         })
     }
+}
+
+internal fun posterWallCentre(base: Color, pageBackground: Boolean): List<Color> {
+    fun shade(alpha: Int) = base.copy(alpha = alpha / 255f)
+    return if (pageBackground) listOf(shade(0x88), shade(0x70), shade(0x98)) else listOf(shade(0xE0), shade(0xA0), shade(0x40))
+}
+
+internal fun posterWallEdges(base: Color, pageBackground: Boolean): List<Color> {
+    fun shade(alpha: Int) = base.copy(alpha = alpha / 255f)
+    return if (pageBackground) listOf(shade(0x60), Color.Transparent, shade(0xA0)) else listOf(shade(0x60), Color.Transparent, shade(0xBF))
 }

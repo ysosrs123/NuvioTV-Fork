@@ -24,6 +24,8 @@
     <string name="atmosphere_theme_cinema">Kinoabend</string>
     <string name="atmosphere_theme_sakura">Sakura</string>
     <string name="atmosphere_theme_neon">Neon City</string>
+    <string name="atmosphere_theme_noir">Noir</string>
+    <string name="atmosphere_theme_bioluminescent">Biolumineszenz</string>
 
     <string name="atmosphere_when_christmas">1. bis 26. Dezember</string>
     <string name="atmosphere_when_new_year">31. Dezember und 1. Januar</string>
@@ -71,9 +73,11 @@
     <string name="atmosphere_about_cinema">Ein Projektorstrahl mit Staub und feinem Filmkorn</string>
     <string name="atmosphere_about_sakura">Kirschblütenblätter und ein sanftes rosa Bild</string>
     <string name="atmosphere_about_neon">Stadtlichter, leichter Regen und ein violettes Bild</string>
+    <string name="atmosphere_about_noir">Schwarz-Weiß, Regen auf der Scheibe und Licht durch die Jalousien</string>
+    <string name="atmosphere_about_bioluminescent">Tiefes Wasser bei Nacht, jede Bewegung schickt einen Ring aus lebendem Licht</string>
     <string name="atmosphere_try_hint">OK gedrückt halten, um es %1$d Sekunden auf der Startseite zu testen</string>
     <string name="atmosphere_quiet_small_device">Bewegte Effekte sind aus: Dieses Gerät ist dafür zu schwach</string>
     <string name="atmosphere_quiet_animations_off">Bewegte Effekte sind aus, weil Animationen auf diesem Gerät ausgeschaltet sind</string>
     <string name="atmosphere_quiet_hot">Bewegte Effekte pausieren, solange dieses Gerät heiß ist</string>
-    <string name="atmosphere_quiet_slow_frames">Auf der Startseite nach langsamen Bildern auf diesem Gerät pausiert, zurück nach einem Neustart von Arc</string>
+    <string name="atmosphere_quiet_slow_frames">Auf Start nach langsamen Bildern auf diesem Gerät pausiert, zurück nach Neustart von Arc</string>
 </resources>

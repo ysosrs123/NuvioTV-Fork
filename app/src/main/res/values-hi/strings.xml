@@ -1068,7 +1068,7 @@
     <string name="licenses_attributions_subtitle_fonts_title">सबटाइटल फ़ॉन्ट</string>
     <string name="licenses_attributions_subtitle_fonts_body">Roboto, Montserrat, Asap Condensed और Noto Sans (Noto Sans Arabic, Hebrew, Devanagari, Bengali और Tamil के साथ), The Roboto Project Authors, The Montserrat Project Authors, The Asap Project Authors और The Noto Project Authors द्वारा। SIL Open Font License, Version 1.1 के तहत लाइसेंस प्राप्त।</string>
     <string name="licenses_attributions_media_servers_title">Jellyfin, Emby, Silo और Plex</string>
-    <string name="licenses_attributions_media_servers_body">Nuvio Arc आपके अपने Jellyfin, Emby, Silo या Plex सर्वर से कनेक्ट होता है। उनके नाम और लोगो उनके मालिकों के हैं। Nuvio Arc का Jellyfin, Emby या Silo से कोई संबंध नहीं है और न ही यह उनके द्वारा समर्थित है।</string>
+    <string name="licenses_attributions_media_servers_body">Nuvio Arc आपके अपने Jellyfin, Emby, Silo या Plex सर्वर से कनेक्ट होता है। उनके नाम और लोगो उनके मालिकों के हैं। Nuvio Arc का Plex, Jellyfin, Emby या Silo से कोई संबंध नहीं है और न ही यह उनके द्वारा समर्थित है।</string>
     <string name="licenses_attributions_trash_title">TRaSH Guides</string>
     <string name="licenses_attributions_trash_body">रिलीज़ ग्रुप सूचियाँ। MIT लाइसेंस।</string>
     <string name="licenses_attributions_libdovi_title">libdovi</string>
@@ -1179,7 +1179,6 @@
     <string name="autoplay_quality_rules_title">क्वालिटी नियम</string>
     <string name="autoplay_quality_rules_subtitle">कनेक्टेड सर्विसेज़ में फ़िल्टर, सॉर्टिंग और रिलीज़-ग्रुप टियर।</string>
     <string name="stream_sort_sources">सोर्स क्रमबद्ध करें</string>
-    <string name="stream_sort_sources_sub">स्ट्रीम लिस्ट का क्रम। दोनों सॉर्ट विकल्प क्वालिटी नियमों में दिए रेज़ोल्यूशन क्रम का पालन करते हैं।</string>
     <string name="stream_sort_sources_source_order">सोर्स का क्रम</string>
     <string name="stream_sort_sources_best_first">बेस्ट क्वालिटी पहले</string>
     <string name="stream_sort_sources_resolution_then_size">रेज़ोल्यूशन, फिर साइज़</string>
@@ -1580,7 +1579,6 @@
     <string name="v2_page_background_plain">सादा</string>
     <string name="v2_page_background_help">लुक के अनुसार हर लुक को अपना पेज देता है: Frosted Glass के पीछे टाइटल का आर्टवर्क, Pure Black और Obsidian के पीछे काला। आर्टवर्क हमेशा चुना गया टाइटल दिखाता है, और सेटिंग्स पिछला टाइटल रखती हैं। सादा बिना तस्वीरों वाला लुक का पेज है।</string>
     <string name="v2_colour_from_artwork">आर्टवर्क से</string>
-    <string name="v2_colour_from_artwork_elsewhere">हर शीर्षक के पन्नों पर उसका अपना रंग। बाकी जगह: %1$s।</string>
     <string name="theme_color_silver">सिल्वर</string>
     <string name="v2_glint_ring_title">चमक रिंग</string>
     <string name="v2_glint_frost">फ़्रॉस्ट चमक</string>
@@ -1711,9 +1709,9 @@
     <string name="seek_thumbnails_mode_all">सभी रिज़ॉल्यूशन, 4K सहित</string>
     <string name="seek_thumbnails_mode_all_desc">SD, HD और 4K टाइटल। छोटे डिवाइस पर कुछ 4K थंबनेल केवल पॉज़ में या देखना बंद करने के बाद बनते हैं।</string>
     <string name="seek_thumbnails_prepare_title">प्ले से पहले थंबनेल बनाएँ</string>
-    <string name="seek_thumbnails_prepare_subtitle">टाइटल के चलने से पहले उसके सीक थंबनेल बनाएँ।</string>
+    <string name="seek_thumbnails_prepare_subtitle">टाइटल के चलने से पहले उसके सीक थंबनेल बनाएँ। ज़्यादातर छोटे डिवाइस पर 4K टाइटल के लिए उपयोगी।</string>
     <string name="seek_thumbnails_prepare_off">बंद</string>
-    <string name="seek_thumbnails_prepare_off_desc">तुरंत चलाना शुरू करें; थंबनेल पॉज़ में और देखना बंद करने के बाद बनते हैं।</string>
+    <string name="seek_thumbnails_prepare_off_desc">तुरंत चलाना शुरू करें; थंबनेल टाइटल चलते समय बनते हैं। छोटे डिवाइस पर 4K थंबनेल पॉज़ में और देखना बंद करने के बाद बनते हैं।</string>
     <string name="seek_thumbnails_prepare_on">चालू</string>
     <string name="seek_thumbnails_prepare_on_desc">टाइटल के शुरू होने से पहले उसके सीक थंबनेल बनाएँ। \"अभी देखना शुरू करें\" या बैक से प्लेबैक कभी भी शुरू हो जाता है।</string>
     <string name="seek_thumbnails_prepare_on_small_desc">इस डिवाइस पर 4K फ़िल्में अपने थंबनेल बनने के बाद लोड होती हैं।</string>

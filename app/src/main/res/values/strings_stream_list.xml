@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_list_play_best">Play best for this TV</string>
+    <string name="stream_list_play_addon_pick">Play %1$s\'s first pick</string>
+    <string name="stream_list_tier_addon_order">In your add-ons\' order</string>
+    <plurals name="stream_list_count">
+        <item quantity="one">%d stream</item>
+        <item quantity="other">%d streams</item>
+    </plurals>
+    <string name="stream_list_count_filtered">%1$d of %2$d</string>
+    <string name="stream_list_heading_end">%1$s · %2$s</string>
+    <string name="stream_list_hidden_rules">Hidden by your quality rules (%d)</string>
+    <string name="stream_list_show">Show</string>
+    <plurals name="stream_list_show_more">
+        <item quantity="one">Show %d more</item>
+        <item quantity="other">Show %d more</item>
+    </plurals>
+    <!-- A resolution and a kind of release, for example "4K Remux". -->
+    <string name="stream_list_pair">%1$s %2$s</string>
+    <string name="stream_list_pair_other">Other releases</string>
+    <string name="stream_list_res_4k">4K</string>
+    <string name="stream_list_res_sd">SD</string>
+    <string name="stream_list_source_webrip">WEBRip</string>
+    <string name="stream_list_source_hdtv">HDTV</string>
+    <string name="stream_list_source_dvd">DVD</string>
+    <string name="stream_list_source_cinema">Cinema copy</string>
+    <string name="stream_list_hide">Hide</string>
+    <plurals name="stream_list_also_on">
+        <item quantity="one">also on %d source</item>
+        <item quantity="other">also on %d sources</item>
+    </plurals>
+    <string name="stream_list_filter">Filter</string>
+    <string name="stream_list_filter_on">Filter (%d)</string>
+    <string name="stream_list_sort_title">Sort this list</string>
+    <string name="stream_list_sort_subtitle">For this visit only. Your saved settings stay as they are.</string>
+    <string name="stream_list_sort_best">Best match</string>
+    <string name="stream_list_sort_best_style">Your viewing style</string>
+    <string name="stream_list_sort_best_rules">Your quality rules</string>
+    <string name="stream_list_sort_addons">Your add-ons\' order</string>
+    <string name="stream_list_sort_addons_desc">As your add-ons list them</string>
+    <string name="stream_list_sort_resolution">Resolution, then size</string>
+    <string name="stream_list_sort_resolution_desc">Highest resolution first, then the biggest file</string>
+    <string name="stream_list_sort_quickest">Quickest to start</string>
+    <string name="stream_list_sort_quickest_desc">Ready-to-play and smaller files first</string>
+    <string name="stream_list_filter_title">Filter this list</string>
+    <string name="stream_list_filter_subtitle">For this title only. Showing %1$d of %2$d streams.</string>
+    <string name="stream_list_filter_note">A stream stays if any of its audio tracks is allowed: a remux with DTS-HD MA and Dolby Digital plays the Dolby Digital track.</string>
+    <string name="stream_list_filter_clear">Clear</string>
+    <string name="stream_list_filter_done">Done</string>
+    <string name="stream_list_filter_show">Show</string>
+    <string name="stream_list_filter_only">Only</string>
+    <string name="stream_list_filter_hide">Hide</string>
+    <string name="stream_list_filter_tv">Hidden for this TV</string>
+    <string name="stream_list_group_quick">Quick</string>
+    <string name="stream_list_group_picture">Picture</string>
+    <string name="stream_list_group_source">Source</string>
+    <string name="stream_list_group_sound">Sound</string>
+    <string name="stream_list_group_video">Video format</string>
+    <string name="stream_list_key_ready">Ready to play</string>
+    <string name="stream_list_key_dv_only">Dolby Vision only</string>
+    <string name="stream_list_key_dv_hdr10">Dolby Vision + HDR10</string>
+    <string name="stream_list_key_hdr10_plus">HDR10+</string>
+    <string name="stream_list_key_hdr10">HDR10</string>
+    <string name="stream_list_key_sdr">SDR</string>
+    <string name="stream_list_key_remux">Remux</string>
+    <string name="stream_list_key_bluray">Blu-ray encode</string>
+    <string name="stream_list_key_web_dl">WEB-DL</string>
+    <string name="stream_list_key_atmos">Atmos</string>
+    <string name="stream_list_key_truehd">Dolby TrueHD</string>
+    <string name="stream_list_key_dts_x">DTS:X</string>
+    <string name="stream_list_key_dts_hd_ma">DTS-HD MA</string>
+    <string name="stream_list_key_dts">DTS</string>
+    <string name="stream_list_key_dolby_digital">Dolby Digital (DD+, DD)</string>
+    <string name="stream_list_key_hevc">HEVC</string>
+    <string name="stream_list_key_h264">H.264</string>
+    <string name="stream_list_key_av1">AV1</string>
+    <string name="stream_list_key_vc1">VC-1</string>
+    <string name="stream_list_key_vp9">VP9</string>
+    <string name="stream_list_key_hi10p">Hi10P</string>
+</resources>

@@ -22,6 +22,8 @@ import com.nuvio.tv.domain.model.LibraryListPrivacy
 import com.nuvio.tv.domain.model.LibrarySourceMode
 import com.nuvio.tv.domain.model.ListMembershipChanges
 import com.nuvio.tv.domain.model.ListMembershipSnapshot
+import com.nuvio.tv.domain.model.PosterShape
+import com.nuvio.tv.domain.model.SavedLibraryItem
 import com.nuvio.tv.domain.model.WatchProgress
 import com.nuvio.tv.domain.repository.MetaRepository
 import io.mockk.coEvery
@@ -32,6 +34,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -230,6 +234,33 @@ class LibraryRepositoryTrackingTest {
     }
 
     @Test
+    fun `local badge lookup changes only when titles are added or removed`() = runTest {
+        fun saved(id: String, status: TrackingListStatus) = SavedLibraryItem(
+            id = id, type = "movie", name = id, poster = null, posterShape = PosterShape.POSTER, background = null,
+            description = null, releaseInfo = null, imdbRating = null, genres = emptyList(), addonBaseUrl = null,
+            status = status
+        )
+        val libraryPreferences = mockk<LibraryPreferences>(relaxed = true) {
+            every { libraryItems } returns flowOf(
+                listOf(saved("tt1", TrackingListStatus.PLAN_TO_WATCH)),
+                listOf(saved("tt1", TrackingListStatus.WATCHING)),
+                listOf(saved("tt1", TrackingListStatus.WATCHING), saved("tt2", TrackingListStatus.DROPPED)),
+                listOf(saved("tt1", TrackingListStatus.WATCHING), saved("tt2", TrackingListStatus.COMPLETED))
+            )
+        }
+        val repository = repository(
+            sourceMode = MutableStateFlow(LibrarySourceMode.LOCAL),
+            providers = setOf(FakeLibraryProvider(TrackingProviderId.TRAKT, tab("trakt:watchlist", TrackingProviderId.TRAKT))),
+            libraryPreferences = libraryPreferences
+        )
+
+        val lookups = repository.membershipLookup.take(2).toList()
+
+        assertFalse(lookups[0].contains("tt2", "movie"))
+        assertTrue(lookups[1].contains("tt2", "movie"))
+    }
+
+    @Test
     fun `local quick add stores the status from watch history`() = runTest {
         val libraryPreferences = mockk<LibraryPreferences>(relaxed = true)
         val repository = repository(
@@ -280,10 +311,11 @@ class LibraryRepositoryTrackingTest {
             trackingProviders = TrackingLibraryProviderRegistry(providers),
             profileManager = mockk<ProfileManager> { every { activeProfileId } returns MutableStateFlow(1) },
             genreFill = mockk<LibraryGenreFill> { every { fill(any()) } answers { firstArg() } },
+            languageFill = mockk<LibraryLanguageFill> { every { fill(any()) } answers { firstArg() } },
             addonEventDispatcher = mockk(relaxed = true),
             watchProgressPreferences = mockk { every { observeAllProgress(1) } returns flowOf(progress) },
             watchedItemsPreferences = mockk { coEvery { getAllItems(1) } returns emptyList() },
-            watchedSeriesStateHolder = mockk { every { fullyWatchedSeriesIds } returns MutableStateFlow(emptySet()) }
+            watchedSeriesStateHolder = mockk { every { confirmedSeriesIds } returns MutableStateFlow(emptySet()) }
         )
     }
 

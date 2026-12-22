@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_intro_style_title">Стил на началото</string>
+    <string name="v2_intro_style_subtitle">Изберете кое начало се показва при отваряне на Arc</string>
+    <string name="v2_intro_glow_title">Начално сияние</string>
+    <string name="v2_intro_glow_subtitle">Показва меко сияние в цвета на темата зад името</string>
+</resources>

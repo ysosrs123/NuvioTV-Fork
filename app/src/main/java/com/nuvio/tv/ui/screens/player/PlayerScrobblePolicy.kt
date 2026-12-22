@@ -50,6 +50,10 @@ internal fun isFilmOrEpisode(contentType: String?, season: Int?, episode: Int?):
     return type in listOf("series", "tv", "anime") && season != null && episode != null
 }
 
+/** A numbered episode of a series, as opposed to a film. */
+internal fun isEpisode(contentType: String?, season: Int?, episode: Int?): Boolean =
+    isFilmOrEpisode(contentType, season, episode) && contentType?.trim()?.lowercase() != "movie"
+
 /**
  * No scrobbles and no thumbnails: the stream was rejected as an error card, or a film or
  * episode plays a stream under about 2 minutes. [playerDurationMs] is the player's own length

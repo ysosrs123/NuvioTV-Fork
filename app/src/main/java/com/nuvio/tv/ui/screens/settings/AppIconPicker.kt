@@ -96,10 +96,6 @@ internal fun AppIconPickerDialog(
     var look by remember { mutableStateOf(initial.look) }
     var transparent by remember { mutableStateOf(initial.transparent) }
 
-    LaunchedEffect(state.selected) {
-        selectedFocusRequester.requestFocusAfterFrames()
-    }
-
     NuvioDialog(
         onDismiss = onDismiss,
         title = stringResource(R.string.appearance_app_icon_picker_title),
@@ -116,6 +112,7 @@ internal fun AppIconPickerDialog(
         contentPadding = 18.dp,
         contentSpacing = 12.dp
     ) {
+        key(state.selected) { PickListEntryFallback(selectedFocusRequester) }
         val entitlements = Membership.access.entitlements
         val colours = remember(entitlements, state.selected, look, transparent) {
             AppIconOption.entries.filter { canUseAppIcon(entitlements, AppIconChoice.of(it, look, transparent), state.selected) }

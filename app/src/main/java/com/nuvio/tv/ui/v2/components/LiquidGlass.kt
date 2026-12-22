@@ -34,6 +34,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -41,6 +43,7 @@ import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.LocalView
 import com.nuvio.tv.ui.components.PageStill
 import com.nuvio.tv.ui.components.PageStillSink
+import com.nuvio.tv.ui.components.SoftStill
 import com.nuvio.tv.ui.v2.appearance.LiquidTint
 import com.nuvio.tv.ui.v2.quality.VisualQualityTier
 import kotlinx.coroutines.CancellationException
@@ -92,7 +95,12 @@ internal fun Modifier.liquidPane(shape: Shape, tint: Color?, bodyAlpha: Float, l
         val radius = (outline as? Outline.Rounded)?.roundRect?.topLeftCornerRadius?.x ?: 0f
         val edge = with(ObsidianGlass) { cutEdge(shape, EdgeKind.LIGHT_LINE) }
         onDrawWithContent {
-            if (lens != null && !capsule && lens.standsIn) with(LiquidLens) { drawStandIn(outline, tint, solid = false) } else drawOutline(outline, body)
+            if (lens != null && !capsule && lens.standsIn) {
+                // The page shows through from another window, where the tint cannot reach it; the shared still brings it in.
+                val page = backdrop?.pageStill?.still
+                if (page != null) with(lens) { drawPageUnder(page, outline) }
+                with(LiquidLens) { drawStandIn(outline, tint, solid = page != null) }
+            } else drawOutline(outline, body)
             if (lens != null) with(lens) { drawLens(radius) }
             drawContent()
             val edgeShown = 1f - (lens?.shown?.value ?: 0f)
@@ -124,6 +132,17 @@ internal object LiquidLens {
     private const val SLOW_LIMIT = 2
     private const val FAIL_LIMIT = 3
     private const val MAX_SCREEN_SHARE = .5f
+    /** At Enhanced only small pop-ups on a screen no bigger than 1080p take the lens. */
+    private const val ENHANCED_SCREEN_SHARE = .25f
+    private const val ENHANCED_MAX_SCREEN = 1920L * 1080L
+    /** Off until the first-open stall work and an AM9 1080p measurement; `adb shell setprop debug.arc.lensenhanced 1` turns it on. */
+    internal const val ENHANCED_LENS = false
+    private val enhancedOn: Boolean by lazy {
+        ENHANCED_LENS || runCatching {
+            Class.forName("android.os.SystemProperties").getMethod("get", String::class.java)
+                .invoke(null, "debug.arc.lensenhanced") as? String
+        }.getOrNull() == "1"
+    }
     private const val POSITION_FRAMES = 10
     private const val WATCH_FRAMES = 12
     internal const val FADE_MS = 220
@@ -138,8 +157,8 @@ internal object LiquidLens {
     /** The bending band and its pull: rows start 24 dp in, so only their very ends sit on the bend. */
     const val BAND_DP = 30f
     const val REACH_DP = 30f
-    /** The colour split at the outer edge of the band, growing from nothing at its inner edge. */
-    const val SPLIT = .12f
+    /** The colour split at the outer edge of the band, growing from nothing at its inner edge: a hint on bright edges. */
+    const val SPLIT = .04f
     /** The colour lift (saturation) of the picture seen through the glass. */
     const val LIFT = 1.3f
     /** The slight magnification of the middle. */
@@ -161,8 +180,9 @@ internal object LiquidLens {
     @Volatile private var failures = 0
     @Volatile private var warmed = false
 
-    fun gate(sdk: Int, liveBlur: Boolean, tier: VisualQualityTier, role: GlassRole, playback: Boolean): Boolean =
-        sdk >= Build.VERSION_CODES.TIRAMISU && liveBlur && tier == VisualQualityTier.MAXIMUM && role == GlassRole.MODAL && !playback
+    fun gate(sdk: Int, liveBlur: Boolean, tier: VisualQualityTier, role: GlassRole, playback: Boolean, enhanced: Boolean = enhancedOn): Boolean =
+        sdk >= Build.VERSION_CODES.TIRAMISU && liveBlur && role == GlassRole.MODAL && !playback &&
+            (tier == VisualQualityTier.MAXIMUM || (enhanced && tier == VisualQualityTier.ENHANCED))
 
     fun on(sdk: Int, liveBlur: Boolean, tier: VisualQualityTier, role: GlassRole, playback: Boolean): Boolean =
         ENABLED && gate(sdk, liveBlur, tier, role, playback) && allowed()
@@ -171,9 +191,11 @@ internal object LiquidLens {
     fun allowed(): Boolean = failures < FAIL_LIMIT && slowOpens < SLOW_LIMIT
 
     /** Panes over half the screen (full-screen synopsis, comments) keep the panel: their lens would cost too much. */
-    fun fits(paneWidth: Int, paneHeight: Int, screenWidth: Int, screenHeight: Int): Boolean =
-        paneWidth > 0 && paneHeight > 0 &&
-            paneWidth.toLong() * paneHeight <= (screenWidth.toLong() * screenHeight * MAX_SCREEN_SHARE).toLong()
+    fun fits(paneWidth: Int, paneHeight: Int, screenWidth: Int, screenHeight: Int, enhanced: Boolean = false): Boolean {
+        val screen = screenWidth.toLong() * screenHeight
+        if (paneWidth <= 0 || paneHeight <= 0 || (enhanced && screen > ENHANCED_MAX_SCREEN)) return false
+        return paneWidth.toLong() * paneHeight <= (screen * if (enhanced) ENHANCED_SCREEN_SHARE else MAX_SCREEN_SHARE).toLong()
+    }
 
     /** A frame that took more than 8 ms over its budget. */
     internal fun slowFrame(intervalNanos: Long, budgetNanos: Long): Boolean = intervalNanos - budgetNanos > SLOW_MS * 1_000_000L
@@ -196,6 +218,10 @@ internal object LiquidLens {
         failures = FAIL_LIMIT
         throw failure
     }
+
+    /** The rim's entrance is counted from the pop-up's first frame when that is known, so it never lands with the page step. */
+    internal fun entranceFrom(asked: Long, panelShownAt: Long, panelRamp: Boolean): Long =
+        if (panelRamp && panelShownAt > asked) panelShownAt else asked
 
     /** Where the lens stops, for a box check: adb shell setprop log.tag.LiquidLens DEBUG */
     internal inline fun trace(message: () -> String) {
@@ -241,7 +267,9 @@ internal object LiquidLens {
         else -> 1f
     }
 
-    class Lens internal constructor(internal val capsule: Boolean, private val screenWidth: Int, private val screenHeight: Int) {
+    class Lens internal constructor(
+        internal val capsule: Boolean, private val screenWidth: Int, private val screenHeight: Int, internal val enhanced: Boolean = false
+    ) {
         internal val shown = Animatable(0f)
         /** False once the pane is known to get no lens, so it goes back to the usual panel. */
         internal var standsIn by mutableStateOf(true)
@@ -257,6 +285,23 @@ internal object LiquidLens {
         private val paint = Paint()
         private val matrix = Matrix()
         private val shape = FloatArray(6) { Float.NaN }
+        /** The middle's darkening read from the art under the pane (GlassDensity); unset keeps [MIDDLE]. */
+        internal var middle = Float.NaN
+            private set
+        /** The middle as drawn: from the stand-in's [MIDDLE] to [middle], so the lens never lands with a step. */
+        internal val middleShown = Animatable(Float.NaN)
+
+        /** Original's see-through stand-in: the soft page still inside the pane, so its tint has a page to act on. */
+        internal fun DrawScope.drawPageUnder(page: PageStill, outline: Outline) {
+            if (screenX.isNaN()) return
+            val clip = androidx.compose.ui.graphics.Path().apply { addOutline(outline) }
+            clipPath(clip) {
+                drawImage(page.soft, dstOffset = androidx.compose.ui.unit.IntOffset(
+                    kotlin.math.round(page.left - screenX).toInt(), kotlin.math.round(page.top - screenY).toInt()),
+                    dstSize = androidx.compose.ui.unit.IntSize(page.width, page.height),
+                    filterQuality = androidx.compose.ui.graphics.FilterQuality.Low)
+            }
+        }
 
         internal val tracking: Modifier = Modifier.onGloballyPositioned {
             val p = it.positionOnScreen()
@@ -265,7 +310,7 @@ internal object LiquidLens {
             width = it.size.width
             height = it.size.height
             // Known before the first draw, so a pane too big for the lens never shows the stand-in.
-            if (!fits(width, height, screenWidth, screenHeight)) standsIn = false
+            if (!fits(width, height, screenWidth, screenHeight, enhanced)) standsIn = false
         }
 
         @RequiresApi(Build.VERSION_CODES.TIRAMISU)
@@ -275,6 +320,11 @@ internal object LiquidLens {
                 filterMode = BitmapShader.FILTER_MODE_LINEAR
             }
             setCast(made, tint)
+            if (!capsule && GlassDensity.on && width > 0 && !screenX.isNaN()) {
+                middle = GlassDensity.bodyFor(GlassDensity.sample(faceImage.asAndroidBitmap(),
+                    GlassDensity.points(screenX, screenY, width.toFloat(), height.toFloat()), still.left, still.top, still.width, still.height),
+                    GlassDensity.LENS_SHADE)
+            }
             this.tint = tint
             face = faceShader
             page = still
@@ -304,6 +354,8 @@ internal object LiquidLens {
                 s.setInputShader("face", f)
                 setShape(s, w, h, radius, density, capsule)
             }
+            val m = middleShown.value
+            if (!m.isNaN()) s.setFloatUniform("middle", m)
             s.setFloatUniform("reveal", reveal)
             drawIntoCanvas { it.nativeCanvas.drawRect(0f, 0f, w, h, paint) }
         }
@@ -318,7 +370,10 @@ internal object LiquidLens {
         val backdrop = LocalPopupGlassBackdrop.current
         // The pill looks through the bare page, so it takes no lens while a pop-up covers the page.
         // A pop-up takes none while a trailer plays, as there is no still of a moving page.
-        val opened = remember { on && if (capsule) (backdrop?.covers ?: 0) == 0 else (backdrop?.liveTrailers ?: 0) == 0 }
+        val openedTier = com.nuvio.tv.ui.v2.quality.LocalVisualQuality.current.tier
+        // At Enhanced only pop-ups take the lens; the notice pill keeps it for Maximum.
+        val opened = remember { on && (!capsule || openedTier == VisualQualityTier.MAXIMUM) &&
+            if (capsule) (backdrop?.covers ?: 0) == 0 else (backdrop?.liveTrailers ?: 0) == 0 }
         if (!opened || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return null
         val view = LocalView.current
         if (!remember(view) { inOwnWindow(view).also { own -> if (!own) trace { "off: the pane is in the page's window" } } }) return null
@@ -329,12 +384,12 @@ internal object LiquidLens {
         }
         val lens = remember {
             val screen = view.resources.displayMetrics
-            Lens(capsule, screen.widthPixels, screen.heightPixels)
+            Lens(capsule, screen.widthPixels, screen.heightPixels, enhanced = !capsule && openedTier == VisualQualityTier.ENHANCED)
         }
         val openedTint = remember { tint }
         LaunchedEffect(lens) {
             trace { "opening: covers=${backdrop?.covers} trailers=${backdrop?.liveTrailers}" }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) openLens(lens, sink, openedTint, view) { backdrop?.covers ?: 0 }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) openLens(lens, sink, openedTint, view, this) { backdrop?.covers ?: 0 }
         }
         return lens
     }
@@ -344,7 +399,9 @@ internal object LiquidLens {
      * pane fits). The slow-opening watch covers just the lens's own fade-in.
      */
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-    private suspend fun openLens(lens: Lens, sink: PageStillSink, tint: Color?, view: android.view.View, covers: () -> Int) {
+    private suspend fun openLens(
+        lens: Lens, sink: PageStillSink, tint: Color?, view: android.view.View, scope: kotlinx.coroutines.CoroutineScope, covers: () -> Int
+    ) {
         val asked = android.os.SystemClock.uptimeMillis()
         var attached = false
         try {
@@ -367,7 +424,7 @@ internal object LiquidLens {
                 return
             }
             val screen = view.resources.displayMetrics
-            if (!fits(lens.width, lens.height, screen.widthPixels, screen.heightPixels)) {
+            if (!fits(lens.width, lens.height, screen.widthPixels, screen.heightPixels, lens.enhanced)) {
                 trace { "stopped: pane ${lens.width}x${lens.height} too big for the screen" }
                 return
             }
@@ -380,7 +437,7 @@ internal object LiquidLens {
             }
             trace { "waiting for the page still" }
             val page = withTimeoutOrNull(STILL_WAIT_MS) { snapshotFlow { sink.still }.filterNotNull().first() } ?: return
-            if (!fits(lens.width, lens.height, page.width, page.height)) {
+            if (!fits(lens.width, lens.height, page.width, page.height, lens.enhanced)) {
                 trace { "stopped: pane ${lens.width}x${lens.height} too big for page ${page.width}x${page.height}" }
                 return
             }
@@ -400,7 +457,12 @@ internal object LiquidLens {
                     return
                 }
                 attached = true
-                delay(ENTRANCE_MS - (android.os.SystemClock.uptimeMillis() - asked))
+                if (!lens.middle.isNaN()) scope.launch {
+                    lens.middleShown.snapTo(MIDDLE)
+                    lens.middleShown.animateTo(lens.middle, tween(GlassDensity.EASE_MS))
+                }
+                val from = entranceFrom(asked, sink.panelShownAt, SoftStill.panelRampOn)
+                delay(ENTRANCE_MS - (android.os.SystemClock.uptimeMillis() - from))
                 trace { "shown" }
                 val budget = (1_000_000_000.0 / (view.display?.refreshRate?.takeIf { it > 1f } ?: 60f)).toLong()
                 coroutineScope {
@@ -509,7 +571,7 @@ internal object LiquidLens {
      * True when [view] draws in a window of its own (a dialog or popup), so the page still behind it does not hold the
      * pane itself. A pane inside the page would see a magnified ghost of its own content.
      */
-    private fun inOwnWindow(view: android.view.View): Boolean {
+    internal fun inOwnWindow(view: android.view.View): Boolean {
         var parent: android.view.ViewParent? = view.parent
         while (parent != null) {
             if (parent is androidx.compose.ui.window.DialogWindowProvider) return true

@@ -24,7 +24,9 @@ data class SelectionSnapshot(
     val installedAddonOrder: List<String>,
     val preferences: DebridStreamPreferences?,
     /** Media servers listed first on the stream screen; they decide the order servers are ranked in. */
-    val preferredServerNames: Set<String> = emptySet()
+    val preferredServerNames: Set<String> = emptySet(),
+    /** AutoPlaySelection.rulesVersion of the viewing style ranked under, so a pick from older rules is dropped. */
+    val rulesVersion: Long = 0L
 )
 
 /**

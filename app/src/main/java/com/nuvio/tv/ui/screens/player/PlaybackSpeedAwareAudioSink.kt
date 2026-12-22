@@ -15,6 +15,7 @@ import androidx.media3.extractor.Ac3Util
 import com.nuvio.tv.core.player.AudioPassthroughPolicy
 import com.nuvio.tv.core.player.DeniedTranscodePlanner
 import com.nuvio.tv.core.player.dvmkv.DtsStreamType
+import com.nuvio.tv.core.report.RECORDER_UNKNOWN
 import com.nuvio.tv.ui.screens.player.iec.HbrPayload
 import com.nuvio.tv.ui.screens.player.iec.IecPassthroughAudioSink
 import java.nio.ByteBuffer
@@ -164,12 +165,13 @@ internal class PlaybackSpeedAwareAudioSink(
 
     fun lastAudioPositionMs(): Long? = monitor.lastAudioPositionMs()
 
-    fun nativeAudioTrackUnderrunCount(): Int? = monitor.nativeAudioTrackUnderrunCount()
-
     fun iecFillerWhilePlaying(): Long? = monitor.iecFillerWhilePlaying()
 
-    /** Underruns of Arc's own high-bitrate output, which the player's own counter never sees; null on any other path. */
-    fun iecUnderruns(): Int? = if (monitor.iecActive()) monitor.nativeAudioTrackUnderrunCount() else null
+    /**
+     * Underruns of Arc's own high-bitrate output, which the player's own counter never sees; null on any other path.
+     * Read off the screen thread, see [NativeAudioReads].
+     */
+    fun iecUnderruns(): Int? = recorderIecUnderruns(monitor.iecActive(), recorderReads)
 
     fun takeIecQueueLowMs(): Int? = monitor.takeIecQueueLowMs()
 
@@ -186,6 +188,11 @@ internal class PlaybackSpeedAwareAudioSink(
     private val statsReads = NativeAudioReads(
         trackKey = monitor::outputTrackKey,
         read = { monitor.nativeAudioTrackUnderrunCount() to monitor.sampleAudioRoute() }
+    )
+
+    private val recorderReads = NativeAudioReads(
+        trackKey = monitor::outputTrackKey,
+        read = { monitor.nativeAudioTrackUnderrunCount() to null }
     )
 
     /** The track's underruns and route for the stats panel, read off the screen thread (see [NativeAudioReads]). */
@@ -374,9 +381,18 @@ internal class PlaybackSpeedAwareAudioSink(
     }
 
     fun isPolicyDeniedPassthrough(format: Format): Boolean {
+        if (dtsHdGoesAsAllowedCore(format)) return false
         return passthroughPolicy.deniesPassthrough(format.sampleMimeType) ||
             (passthroughPolicy.softwareDecodersAvailable && DtsStreamType.of(format) == DtsStreamType.EXPRESS)
     }
+
+    // DTS-HD refused but plain DTS allowed: the own track sends its DTS core rather than the film being decoded.
+    private fun dtsHdGoesAsAllowedCore(format: Format): Boolean =
+        format.sampleMimeType == MimeTypes.AUDIO_DTS_HD &&
+            DtsStreamType.of(format) != DtsStreamType.EXPRESS &&
+            passthroughPolicy.deniesPassthrough(MimeTypes.AUDIO_DTS_HD) &&
+            !passthroughPolicy.deniesPassthrough(MimeTypes.AUDIO_DTS) &&
+            iecSink?.takesDtsHdAsCore(format) == true
 
     private fun markPcmFallbackIfNeeded(format: Format?, speed: Float): Boolean {
         if (format == null || !isEncodedPassthroughCandidate(format)) {
@@ -478,3 +494,6 @@ internal class PlaybackSpeedAwareAudioSink(
         private const val TAG = "PassthroughSink"
     }
 }
+
+internal fun recorderIecUnderruns(iecActive: Boolean, reads: NativeAudioReads): Int? =
+    if (iecActive) reads.latest()?.underruns ?: RECORDER_UNKNOWN else null

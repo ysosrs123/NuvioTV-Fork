@@ -89,8 +89,6 @@
     <string name="servers_error_forbidden">Pengguna ini tidak memiliki akses.</string>
     <string name="servers_error_failed">Tidak dapat terhubung ke server.</string>
     <string name="servers_error_website">Alamat ini membuka situs web, bukan server media. Masukkan alamat server itu sendiri.</string>
-    <string name="servers_error_silo_website">Nuvio Arc tidak dapat menemukan alamat Jellyfin server Silo ini. Di Silo, buka Settings &gt; Connect Apps &gt; Jellyfin-compatible app dan masukkan alamat yang tertera di bawah Server.</string>
-    <string name="servers_error_silo_jellyfin_off">Aplikasi Jellyfin dimatikan di server Silo ini. Minta pemilik server untuk mengaktifkannya.</string>
     <string name="servers_error_profile_needed">Tambahkan # dan nama profil Silo Anda di akhir nama pengguna, seperti nama#Profil atau nama#1234#Profil.</string>
     <string name="servers_error_profile_not_found">Silo membaca bagian setelah # terakhir sebagai nama profil, dan tidak ada profil dengan nama itu. Jika nama pengguna Anda mengandung #, tambahkan # dan nama profil Anda di akhir, seperti nama#1234#Profil.</string>
     <string name="servers_error_profile_pin">Profil Silo ini memiliki PIN. Tambahkan # dan PIN ke kata sandi Anda, seperti sandi#1234.</string>
@@ -99,7 +97,6 @@
     <string name="servers_error_pin_wrong">PIN profil setelah # di kata sandi Anda salah.</string>
     <string name="servers_error_temporary_password">Kata sandi Silo Anda bersifat sementara. Masuk sekali di situs web Silo untuk memilih kata sandi baru.</string>
     <string name="servers_error_password_sign_in_off">Masuk dengan kata sandi dimatikan di server ini. Minta akun dengan kata sandi kepada pemilik server.</string>
-    <string name="servers_silo_hint">Alamat yang Anda gunakan untuk membuka Silo juga berfungsi di sini. Nama pengguna dan profil Anda ada di Silo, di Settings &gt; Connect Apps &gt; Jellyfin-compatible app.</string>
     <string name="servers_failure_auth">Masuk lagi ke server ini di Pengaturan.</string>
     <string name="servers_failure_unreachable">Server tidak tersedia.</string>
     <string name="servers_failure_not_found">Item ini tidak lagi tersedia di server.</string>
@@ -132,15 +129,10 @@
     <string name="library_servers_empty_title">Belum ada pustaka dipilih</string>
     <string name="library_servers_empty_message">Pilih pustaka yang ditampilkan di Pengaturan, pada Content &amp; discovery, lalu Server media.</string>
     <string name="library_server_load_failed">Tidak dapat memuat %1$s</string>
-    <string name="servers_add_silo_description">Masuk dengan kode, kata sandi Silo Anda, atau alamat Jellyfin Silo.</string>
+    <string name="servers_add_silo_description">Masuk dengan kode di ponsel Anda, atau dengan kata sandi Silo Anda.</string>
     <string name="silo_setup_title">Tambah Silo</string>
     <string name="silo_setup_subtitle">Alamat yang Anda gunakan untuk membuka Silo juga berfungsi di sini.</string>
-    <string name="silo_setup_how">Cara menghubungkan</string>
     <string name="silo_method_native">Masuk Silo</string>
-    <string name="silo_method_native_recommended">Masuk Silo (disarankan)</string>
-    <string name="silo_method_native_description">Masuk dengan kode di ponsel Anda, atau dengan kata sandi Silo Anda. Berfungsi dengan semua cara masuk di server Anda (kata sandi, OpenID Connect, LDAP, Tailscale). Membawa profil Silo dan baris Beranda Silo Anda.</string>
-    <string name="silo_method_jellyfin">Kompatibel Jellyfin</string>
-    <string name="silo_method_jellyfin_description">Memakai alamat Silo untuk aplikasi Jellyfin, dengan nama pengguna dan kata sandi (nama#Profil untuk profil). Cara Nuvio Arc terhubung ke Silo selama ini.</string>
     <string name="silo_setup_next">Lanjut</string>
     <string name="silo_code_step_open">Di ponsel Anda, pindai kode atau buka %1$s</string>
     <string name="silo_code_step_sign_in">Masuk di sana seperti biasa</string>

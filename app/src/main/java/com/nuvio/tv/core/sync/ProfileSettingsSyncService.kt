@@ -19,6 +19,7 @@ import com.nuvio.tv.core.auth.AuthManager
 import com.nuvio.tv.core.calendar.CalendarSettingsDataStore
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.data.local.AmbientModeDataStore
+import com.nuvio.tv.data.local.StreamChoiceSettingsDataStore
 import com.nuvio.tv.data.local.AtmosphereDataStore
 import com.nuvio.tv.data.local.ContinueWatchingEnrichmentCache
 import com.nuvio.tv.data.local.ExperienceModeDataStore
@@ -257,14 +258,16 @@ class ProfileSettingsSyncService @Inject constructor(
         "track_preference",
         CalendarSettingsDataStore.FEATURE,
         AmbientModeDataStore.FEATURE,
-        AtmosphereDataStore.FEATURE
+        AtmosphereDataStore.FEATURE,
+        StreamChoiceSettingsDataStore.FEATURE
     )
 
     // A device that never opened these settings uploads them empty; that must not clear another device's choices.
     private val featuresAddedLater = setOf(
         CalendarSettingsDataStore.FEATURE,
         AmbientModeDataStore.FEATURE,
-        AtmosphereDataStore.FEATURE
+        AtmosphereDataStore.FEATURE,
+        StreamChoiceSettingsDataStore.FEATURE
     )
 
     init {

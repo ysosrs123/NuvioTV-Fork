@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servers_silo_route_removed_notice">Silo משתמש עכשיו בהתחברות משלו. יש לפתוח את הגדרות &gt; שרתי מדיה כדי להתחבר מחדש.</string>
+</resources>

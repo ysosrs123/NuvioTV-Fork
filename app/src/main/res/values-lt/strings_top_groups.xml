@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="top_groups_first">Pirmiausia geriausios leidimų grupės</string>
+    <string name="top_groups_first_sub">Iš bet kurio šaltinio: geriausia SeaDex, tada TRaSH 1, 2 ir 3 lygis, jei tinka televizoriui ir greičiui</string>
+    <string name="stream_reason_top_group">geriausia leidimų grupė · %1$s</string>
+</resources>

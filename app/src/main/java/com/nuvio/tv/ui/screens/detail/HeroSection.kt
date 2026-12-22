@@ -7,6 +7,7 @@ import com.nuvio.tv.ui.theme.NuvioMotion
 
 import android.view.KeyEvent as AndroidKeyEvent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -69,9 +70,13 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -142,6 +147,69 @@ private val DETAIL_CAPTION_GAP = 8.dp
 private val DETAIL_CAPTION_MAX_WIDTH = 200.dp
 private val DETAIL_CAPTION_END_ROOM = 80.dp
 private val DETAIL_ROUND_ICON = 22.dp
+
+private val HERO_HEIGHT = 540.dp
+private const val HERO_PLACEHOLDER_SYNOPSIS_LINES = 4
+private const val HERO_OPENING_MS = 2_000L
+private val HERO_RATINGS_GAP = 14.dp
+private val HERO_INFO_ROW = 30.dp
+private val HERO_SOURCE_ROW = 24.dp
+/** Each row is rounded to whole pixels on its own; this keeps the sum inside the reserve. */
+private val HERO_ROUNDING_ROOM = 2.dp
+private val SYNOPSIS_HIGHLIGHT_PADDING = 16.dp
+private val SYNOPSIS_READ_MORE_GAP = 4.dp
+private val SYNOPSIS_HIGHLIGHT_INSET = 12.dp
+private const val HERO_SYNOPSIS_WIDTH = 0.6f
+
+/** Most synopsis lines the details page shows before Read more. */
+internal fun heroSynopsisLineCap(sourceBadgesShown: Boolean): Int = if (sourceBadgesShown) 6 else 8
+
+/** Height of a synopsis [textHeight] high with the gap below, and Read more when the text goes on. */
+internal fun heroSynopsisHeight(textHeight: Dp, truncated: Boolean, readMoreLine: Dp, gap: Dp): Dp =
+    textHeight + gap +
+        if (truncated) SYNOPSIS_READ_MORE_GAP + readMoreLine + SYNOPSIS_HIGHLIGHT_PADDING else 0.dp
+
+/** Least height of the hero. On a screen shorter than the hero its bottom rows would be out of sight. */
+internal fun heroMinimumHeight(viewport: Dp): Dp = if (viewport > 0.dp) minOf(HERO_HEIGHT, viewport) else HERO_HEIGHT
+
+@Composable
+internal fun rememberHeroMinimumHeight(): Dp {
+    val viewport = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height
+    return heroMinimumHeight(with(LocalDensity.current) { viewport.toDp() })
+}
+
+/** Height of the two rows of facts under the synopsis. */
+internal fun heroInfoHeight(primaryLine: Dp, secondaryLine: Dp, badgePadding: Dp, rowGap: Dp): Dp =
+    maxOf(HERO_INFO_ROW, primaryLine) + rowGap + secondaryLine + badgePadding * 2
+
+/** Height of the source badges with the gap below them. */
+internal fun heroSourceRowHeight(textLine: Dp): Dp = maxOf(HERO_SOURCE_ROW, textLine + 4.dp) + HERO_RATINGS_GAP
+
+/**
+ * Height of the text under the hero buttons, set by the title's own synopsis, so the logo and
+ * buttons do not move when the credit, ratings or source badges arrive after it. [sourceRow] is 0
+ * when the source badges are switched off; with them the synopsis is [synopsisWithSource] high.
+ */
+internal fun heroTextReserve(
+    rowsAbove: Dp,
+    sourceRow: Dp,
+    synopsisAlone: Dp,
+    synopsisWithSource: Dp,
+    infoHeight: Dp
+): Dp = rowsAbove + maxOf(synopsisAlone, if (sourceRow > 0.dp) sourceRow + synopsisWithSource else 0.dp) + infoHeight
+
+/** Once the text shows, its block only grows: a row that goes away leaves the buttons where they are. */
+internal fun heroBlockHeight(planned: Int, content: Int, shownBefore: Int): Int = maxOf(planned, content, shownBefore)
+
+/** Whether the ratings row keeps its place: while the ratings load and once there are some, not when none came. */
+internal fun heroRatingsRowShown(loading: Boolean, hasRatings: Boolean): Boolean = loading || hasRatings
+
+/**
+ * Whether the tracking Rate button is shown. It is kept for the whole opening once it has been
+ * available, so it never appears and disappears while the page settles.
+ */
+internal fun heroRateShown(availableNow: Boolean, availableDuringOpening: Boolean): Boolean =
+    availableNow || availableDuringOpening
 
 internal fun detailActionsIconOnly(labels: DetailButtonLabels, arcLook: Boolean): Boolean =
     arcLook && labels == DetailButtonLabels.ON_FOCUS
@@ -303,7 +371,10 @@ fun HeroContentSection(
     sourceSignal: com.nuvio.tv.core.stream.SourcePrefetchSignal? = null,
     sourceLineEnabled: Boolean = false,
     heroLogoUrl: String? = null,
-    detailButtonLabels: DetailButtonLabels = DetailButtonLabels.ALWAYS
+    detailButtonLabels: DetailButtonLabels = DetailButtonLabels.ALWAYS,
+    textHeld: Boolean = false,
+    creditSlotReserved: Boolean = false,
+    mdbListRatingsLoading: Boolean = false
 ) {
     val context = LocalContext.current
     val v2Hero = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null
@@ -386,15 +457,77 @@ fun HeroContentSection(
     // During a trailer the hero fills the screen so the logo sits at the bottom
     // on screens taller than the hero (lower-density TV boxes).
     val screenHeight = LocalConfiguration.current.screenHeightDp.dp
+    val heroMinimum = rememberHeroMinimumHeight()
     val heroHeight by animateDpAsState(
-        targetValue = if (isTrailerPlaying) maxOf(540.dp, screenHeight) else 540.dp,
+        targetValue = if (isTrailerPlaying) maxOf(HERO_HEIGHT, screenHeight) else heroMinimum,
         animationSpec = tween(600),
         label = "heroHeight"
     )
+    var openingOver by remember(meta.id, meta.apiType) { mutableStateOf(false) }
+    var rateSeen by remember(meta.id, meta.apiType) { mutableStateOf(false) }
+    LaunchedEffect(meta.id, meta.apiType) {
+        kotlinx.coroutines.delay(HERO_OPENING_MS)
+        openingOver = true
+    }
+    LaunchedEffect(ratingState.isAvailable) {
+        if (ratingState.isAvailable) rateSeen = true
+    }
+    val showRate = heroRateShown(ratingState.isAvailable, rateSeen && !openingOver)
+    val heroTextAlpha by animateFloatAsState(
+        targetValue = if (textHeld) 0f else 1f,
+        animationSpec = tween(NuvioMotion.tokens.durations.fast),
+        label = "heroTextAlpha"
+    )
+    val density = LocalDensity.current
+    val typography = MaterialTheme.typography
+    val textGap = NuvioTheme.spacing.md
+    val creditLineHeight = with(density) { typography.labelLarge.lineHeight.toDp() }
+    val synopsisLineHeight = with(density) { typography.bodyMedium.lineHeight.toDp() }
+    val readMoreLineHeight = with(density) { typography.labelMedium.lineHeight.toDp() }
+    val ratingsRowHeight = NuvioTheme.spacing.xl
+    val sourceRowHeight = if (sourceLineEnabled) rememberHeroSourceRowHeight() else 0.dp
+    val infoHeight = heroInfoHeight(creditLineHeight, readMoreLineHeight, NuvioTheme.spacing.xs, NuvioTheme.spacing.sm)
+    val showCreditSlot = creditSlotReserved || !creditLine.isNullOrBlank()
+    val showRatingsSlot = heroRatingsRowShown(mdbListRatingsLoading, mdbListRatings?.isEmpty() == false)
+    val synopsisMeasurer = rememberTextMeasurer()
+    val shownTextHeight = remember(meta.id, meta.apiType, density) { ShownTextHeight() }
+    fun plannedTextHeight(maxWidth: Int): Dp {
+        val synopsisWidth = (maxWidth * HERO_SYNOPSIS_WIDTH).toInt()
+        fun synopsisHeight(sourceBadgesShown: Boolean): Dp {
+            val text = meta.description
+            if (text == null) {
+                return if (textHeld) {
+                    heroSynopsisHeight(synopsisLineHeight * HERO_PLACEHOLDER_SYNOPSIS_LINES, false, readMoreLineHeight, textGap)
+                } else 0.dp
+            }
+            val cap = heroSynopsisLineCap(sourceBadgesShown)
+            fun measured(width: Int) = synopsisMeasurer.measure(
+                text = text,
+                style = typography.bodyMedium,
+                overflow = TextOverflow.Ellipsis,
+                maxLines = cap,
+                constraints = androidx.compose.ui.unit.Constraints(maxWidth = width.coerceAtLeast(0))
+            )
+            // The same test SynopsisDescription uses for Read more.
+            val insetWidth = with(density) { (SYNOPSIS_HIGHLIGHT_INSET * 2).roundToPx() }
+            val inset = measured(synopsisWidth - insetWidth)
+            val truncated = inset.hasVisualOverflow
+            val textHeight = with(density) { (if (truncated) inset else measured(synopsisWidth)).size.height.toDp() }
+            return heroSynopsisHeight(textHeight, truncated, readMoreLineHeight, textGap)
+        }
+        return heroTextReserve(
+            rowsAbove = (if (showCreditSlot) creditLineHeight + textGap else 0.dp) +
+                (if (showRatingsSlot) ratingsRowHeight + HERO_RATINGS_GAP else 0.dp),
+            sourceRow = sourceRowHeight,
+            synopsisAlone = synopsisHeight(sourceBadgesShown = false),
+            synopsisWithSource = if (sourceLineEnabled) synopsisHeight(sourceBadgesShown = true) else 0.dp,
+            infoHeight = infoHeight
+        ) + HERO_ROUNDING_ROOM
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .height(heroHeight)
+            .heightIn(min = heroHeight)
             .drawWithContent {
                 drawContent()
                 com.nuvio.tv.core.performance.DetailEntryTrace.mark("hero_draw", once = true)
@@ -460,6 +593,7 @@ fun HeroContentSection(
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.fillMaxWidth(0.6f).padding(bottom = NuvioTheme.spacing.sm)
+                            .graphicsLayer { alpha = logoHideAlpha }
                     )
                 }
             }
@@ -528,6 +662,7 @@ fun HeroContentSection(
                             onLongPress = onPlayLongPress,
                             focusRequester = playButtonFocusRequester,
                             restoreFocusToken = restorePlayFocusToken,
+                            labelSlot = if (isSeriesApi) PlayLabelSlot.EPISODE else PlayLabelSlot.TITLE,
                             onFocusRestored = {
                                 onHeroActionFocused()
                                 onPlayFocusRestored()
@@ -575,7 +710,7 @@ fun HeroContentSection(
                             )
                         }
 
-                        if (ratingState.isAvailable) {
+                        if (showRate) {
                             if (iconOnly) {
                                 V2RatingIconAction(
                                     rating = ratingState.rating,
@@ -589,16 +724,6 @@ fun HeroContentSection(
                                     onFocused = onHeroActionFocused
                                 )
                             }
-                        }
-
-                        if (trailerAvailable) {
-                            ActionIconButtonPainter(
-                                painter = trailerPainter,
-                                iconOnly = iconOnly,
-                                contentDescription = stringResource(R.string.hero_play_trailer),
-                                onClick = onTrailerClick,
-                                onFocused = onHeroActionFocused
-                            )
                         }
 
                         if (showRandomEpisodeButton) {
@@ -629,73 +754,184 @@ fun HeroContentSection(
                                 )
                             }
                         }
-                    }
 
-                    Spacer(modifier = Modifier.height(NuvioTheme.spacing.lg))
-
-                    if (!creditLine.isNullOrBlank()) {
-                        Text(
-                            text = creditLine,
-                            style = MaterialTheme.typography.labelLarge.copy(
-                                textDirection = creditLine.contentTextDirection()
-                            ),
-                            color = NuvioTheme.extendedColors.textSecondary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.fillMaxWidth(0.6f)
-                        )
-                        Spacer(modifier = Modifier.height(NuvioTheme.spacing.md))
-                    }
-
-                    // MDBList ratings: don't reserve space - a title with no ratings stays
-                    // null (indistinguishable from 'still loading'), so a reserved box would sit
-                    // empty forever. Instead animate the row in when ratings actually arrive, so
-                    // ratingless titles show nothing (no gap) and rated titles get a soft settle.
-                    Column(modifier = if (v2Hero) Modifier else Modifier.animateContentSize()) {
-                        if (mdbListRatings?.isEmpty() == false) {
-                            MDBListRatingsRow(ratings = mdbListRatings, order = mdbListRatingOrder)
-                            Spacer(modifier = Modifier.height(14.dp))
-                        }
-                    }
-
-                    val sourceLineShown = sourceLineEnabled && sourceSignal != null
-                    if (sourceLineEnabled) {
-                        Column(modifier = Modifier.animateContentSize()) {
-                            if (sourceSignal != null) {
-                                Box(modifier = Modifier.heightIn(min = 24.dp)) {
-                                    SourceBadgeRow(
-                                        signal = sourceSignal,
-                                        modifier = Modifier.fillMaxWidth(0.75f)
-                                    )
-                                }
-                                Spacer(modifier = Modifier.height(14.dp))
+                        if (trailerAvailable) {
+                            val trailerAlpha = remember { androidx.compose.animation.core.Animatable(0f) }
+                            LaunchedEffect(Unit) {
+                                trailerAlpha.animateTo(1f, tween(NuvioMotion.tokens.durations.fast))
+                            }
+                            Box(Modifier.graphicsLayer { alpha = trailerAlpha.value }) {
+                                ActionIconButtonPainter(
+                                    painter = trailerPainter,
+                                    iconOnly = iconOnly,
+                                    contentDescription = stringResource(R.string.hero_play_trailer),
+                                    onClick = onTrailerClick,
+                                    onFocused = onHeroActionFocused
+                                )
                             }
                         }
                     }
 
-                    meta.description?.let { description ->
-                        SynopsisDescription(
-                            description = description,
-                            onShowFullDescription = onShowFullDescription,
-                            upFocusRequester = playButtonFocusRequester,
-                            onFocused = onHeroActionFocused,
-                            onTruncationChanged = onTruncationChanged,
-                            maxLines = if (sourceLineShown) 6 else 8,
-                            modifier = Modifier
-                                .fillMaxWidth(0.6f)
-                                .padding(bottom = NuvioTheme.spacing.md)
+                    Spacer(modifier = Modifier.height(NuvioTheme.spacing.lg))
+
+                    Column(
+                        modifier = Modifier
+                            .graphicsLayer {
+                                alpha = heroTextAlpha
+                                compositingStrategy = CompositingStrategy.ModulateAlpha
+                            }
+                            .layout { measurable, constraints ->
+                                val content = measurable.measure(
+                                    constraints.copy(
+                                        minHeight = 0,
+                                        maxHeight = androidx.compose.ui.unit.Constraints.Infinity
+                                    )
+                                )
+                                val height = heroBlockHeight(
+                                    planned = plannedTextHeight(constraints.maxWidth).roundToPx(),
+                                    content = content.height,
+                                    shownBefore = if (textHeld) 0 else shownTextHeight.px
+                                )
+                                shownTextHeight.px = if (textHeld) 0 else height
+                                layout(content.width, height) { content.placeRelative(0, 0) }
+                            }
+                    ) {
+                        Column(modifier = Modifier.animateContentSize(tween(NuvioMotion.tokens.durations.fast))) {
+                            if (showCreditSlot) {
+                                Crossfade(
+                                    targetState = creditLine,
+                                    animationSpec = tween(NuvioMotion.tokens.durations.fast),
+                                    modifier = Modifier.heightIn(min = creditLineHeight).fillMaxWidth(0.6f),
+                                    label = "heroCredit"
+                                ) { line ->
+                                    if (!line.isNullOrBlank()) {
+                                        Text(
+                                            text = line,
+                                            style = MaterialTheme.typography.labelLarge.copy(
+                                                textDirection = line.contentTextDirection()
+                                            ),
+                                            color = NuvioTheme.extendedColors.textSecondary,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+                                Spacer(modifier = Modifier.height(textGap))
+                            }
+
+                            if (showRatingsSlot) {
+                                Box(modifier = Modifier.heightIn(min = ratingsRowHeight)) {
+                                    val shownRatings = mdbListRatings?.takeIf { !it.isEmpty() }
+                                    val ratingsAlpha by animateFloatAsState(
+                                        targetValue = if (shownRatings != null) 1f else 0f,
+                                        animationSpec = tween(NuvioMotion.tokens.durations.fast),
+                                        label = "heroRatingsAlpha"
+                                    )
+                                    if (shownRatings != null) {
+                                        Box(modifier = Modifier.graphicsLayer { alpha = ratingsAlpha }) {
+                                            MDBListRatingsRow(ratings = shownRatings, order = mdbListRatingOrder)
+                                        }
+                                    }
+                                }
+                                Spacer(modifier = Modifier.height(HERO_RATINGS_GAP))
+                            }
+                        }
+
+                        if (sourceLineEnabled) {
+                            Column(modifier = Modifier.animateContentSize()) {
+                                if (sourceSignal != null) {
+                                    Box(modifier = Modifier.heightIn(min = 24.dp)) {
+                                        SourceBadgeRow(
+                                            signal = sourceSignal,
+                                            modifier = Modifier.fillMaxWidth(0.75f)
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.height(HERO_RATINGS_GAP))
+                                }
+                            }
+                        }
+
+                        meta.description?.let { description ->
+                            SynopsisDescription(
+                                description = description,
+                                onShowFullDescription = onShowFullDescription,
+                                upFocusRequester = playButtonFocusRequester,
+                                onFocused = onHeroActionFocused,
+                                onTruncationChanged = onTruncationChanged,
+                                maxLines = heroSynopsisLineCap(sourceLineEnabled && sourceSignal != null),
+                                modifier = Modifier
+                                    .fillMaxWidth(HERO_SYNOPSIS_WIDTH)
+                                    .padding(bottom = textGap)
+                            )
+                        }
+
+                        MetaInfoRow(
+                            meta = meta,
+                            hideImdbRating = hideMetaInfoImdb,
+                            showFullReleaseDate = showFullReleaseDate,
+                            tmdbRating = tmdbRating
                         )
                     }
-
-                    MetaInfoRow(
-                        meta = meta,
-                        hideImdbRating = hideMetaInfoImdb,
-                        showFullReleaseDate = showFullReleaseDate,
-                        tmdbRating = tmdbRating
-                    )
                 }
             }
         }
+    }
+}
+
+/** Height the text block has had since its text showed. Read and written while measuring only. */
+private class ShownTextHeight { var px = 0 }
+
+@Composable
+private fun rememberHeroSourceRowHeight(): Dp {
+    val density = LocalDensity.current
+    val style = androidx.tv.material3.LocalTextStyle.current
+    return with(density) {
+        heroSourceRowHeight(if (style.lineHeight.isSp) style.lineHeight.toDp() else (13.sp * 1.4f).toDp())
+    }
+}
+
+/** [heroTextReserve] for a title that is not known yet, with every row and a synopsis of usual length. */
+@Composable
+internal fun rememberHeroPlaceholderReserve(sourceLineEnabled: Boolean): Dp {
+    val density = LocalDensity.current
+    val typography = MaterialTheme.typography
+    val gap = NuvioTheme.spacing.md
+    val primaryLine = with(density) { typography.labelLarge.lineHeight.toDp() }
+    val smallLine = with(density) { typography.labelMedium.lineHeight.toDp() }
+    val synopsisLine = with(density) { typography.bodyMedium.lineHeight.toDp() }
+    val synopsis = heroSynopsisHeight(synopsisLine * HERO_PLACEHOLDER_SYNOPSIS_LINES, false, smallLine, gap)
+    return heroTextReserve(
+        rowsAbove = primaryLine + gap + NuvioTheme.spacing.xl + HERO_RATINGS_GAP,
+        sourceRow = if (sourceLineEnabled) rememberHeroSourceRowHeight() else 0.dp,
+        synopsisAlone = synopsis,
+        synopsisWithSource = synopsis,
+        infoHeight = heroInfoHeight(primaryLine, smallLine, NuvioTheme.spacing.xs, NuvioTheme.spacing.sm)
+    ) + HERO_ROUNDING_ROOM
+}
+
+/** Which labels the hero Play button keeps room for, so it never grows while the page opens. */
+internal enum class PlayLabelSlot { TITLE, EPISODE }
+
+/** String ids whose longest form in the current language sizes the Play label. */
+internal fun playLabelSlotStrings(slot: PlayLabelSlot): List<Pair<Int, Boolean>> = when (slot) {
+    PlayLabelSlot.TITLE -> listOf(R.string.detail_btn_play to false, R.string.detail_btn_resume to false)
+    PlayLabelSlot.EPISODE -> listOf(R.string.detail_btn_next_episode to true, R.string.detail_btn_play_episode to true)
+}
+
+@Composable
+private fun playLabelSlotWidth(slot: PlayLabelSlot?): Dp? {
+    if (slot == null) return null
+    val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    val style = MaterialTheme.typography.labelLarge
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    return remember(slot, configuration, style, density) {
+        val widest = playLabelSlotStrings(slot).maxOf { (id, numbered) ->
+            val label = if (numbered) context.getString(id, 10, 10) else context.getString(id)
+            measurer.measure(label, style, maxLines = 1).size.width
+        }
+        with(density) { widest.toDp() }
     }
 }
 
@@ -709,9 +945,11 @@ internal fun PlayButton(
     onLongPress: (() -> Unit)? = null,
     focusRequester: FocusRequester? = null,
     restoreFocusToken: Int = 0,
+    labelSlot: PlayLabelSlot? = null,
     onFocusRestored: () -> Unit = {}
 ) {
     val isV2 = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null
+    val labelMinWidth = playLabelSlotWidth(labelSlot)
     val v2Cinematic = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current?.visualStyle?.blursPage == true
     var longPressTriggered by remember { mutableStateOf(false) }
     val longPressKeyTracker = rememberLongPressKeyTracker()
@@ -825,10 +1063,19 @@ internal fun PlayButton(
                 enter = fadeIn(animationSpec = tween(NuvioMotion.tokens.durations.fast)),
                 exit = fadeOut(animationSpec = tween(NuvioMotion.tokens.durations.quick))
             ) {
-                Text(
-                    text = text ?: stringResource(R.string.player_pill_play),
-                    style = MaterialTheme.typography.labelLarge
-                )
+                val label = text ?: stringResource(R.string.player_pill_play)
+                if (labelMinWidth == null) {
+                    Text(text = label, style = MaterialTheme.typography.labelLarge)
+                } else {
+                    Crossfade(
+                        targetState = label,
+                        animationSpec = tween(NuvioMotion.tokens.durations.quick),
+                        modifier = Modifier.widthIn(min = labelMinWidth),
+                        label = "playLabel"
+                    ) { shown ->
+                        Text(text = shown, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                    }
+                }
             }
         }
     }
@@ -1162,7 +1409,8 @@ private fun MetaInfoRow(
                 Text(
                     text = year,
                     style = MaterialTheme.typography.labelLarge,
-                    color = NuvioTheme.extendedColors.textSecondary
+                    color = NuvioTheme.extendedColors.textSecondary,
+                    maxLines = 1
                 )
                 if (shouldShowImdbRating || shouldShowTmdbRating) {
                     MetaInfoDivider()
@@ -1240,7 +1488,9 @@ private fun MetaInfoRow(
                     Text(
                         text = value,
                         style = MaterialTheme.typography.labelMedium,
-                        color = NuvioTheme.colors.TextPrimary
+                        color = NuvioTheme.colors.TextPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                     if (index < secondaryItems.lastIndex) {
                         MetaInfoDivider()

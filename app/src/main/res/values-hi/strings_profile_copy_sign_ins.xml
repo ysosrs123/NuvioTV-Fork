@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_copy_server_sign_ins_off">सर्वर साइन-इन: कॉपी न करें</string>
+    <string name="profile_copy_server_sign_ins_on">सर्वर साइन-इन: कॉपी करें</string>
+    <string name="profile_copy_server_sign_ins_note">मौजूदा API कुंजियाँ और सर्वर बने रहते हैं। सर्वर साइन-इन भी कॉपी होते हैं, इसलिए यह प्रोफ़ाइल वही सर्वर खाते इस्तेमाल करती है।</string>
+</resources>

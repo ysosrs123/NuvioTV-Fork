@@ -64,6 +64,7 @@ import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Border
 import androidx.tv.material3.Card
 import androidx.tv.material3.CardDefaults
+import com.nuvio.tv.ui.v2.components.originalPressLight
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
@@ -282,7 +283,7 @@ private fun FolderCard(
     val restEdge = if (coverRequest == null) arcTileBorder(shape) else Border.None
     Card(
         onClick = onClick,
-        modifier = modifier
+        modifier = modifier.originalPressLight(shape)
             .width(tileWidth)
             .height(tileHeight)
             .focusRequester(focusRequester)
@@ -302,7 +303,8 @@ private fun FolderCard(
                 shape = shape
             )
         ),
-        scale = CardDefaults.scale(focusedScale = posterCardStyle.focusedScale),
+        scale = CardDefaults.scale(focusedScale = posterCardStyle.focusedScale,
+            pressedScale = com.nuvio.tv.ui.v2.components.arcPressedScale(posterCardStyle.focusedScale)),
         glow = cardGlow
     ) {
         Box(

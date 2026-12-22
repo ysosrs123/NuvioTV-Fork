@@ -41,8 +41,6 @@ object FrameRateUtils {
     private val NEXTLIB_HTTP_SCHEMES = setOf("http", "https")
     private val LIVE_STREAM_EXTENSIONS = listOf(".mpd", ".ism/manifest")
     private const val MKV_EXTENSION = ".mkv"
-    // Off until segments stream to the temp file: today a probe can hold 16 MB or more on the heap at start-up.
-    private const val HLS_FRAME_RATE_PROBE_ENABLED = false
     private const val HLS_PLAYLIST_MAX_BYTES = 4L * 1024 * 1024
     // fMP4 segments go through MediaExtractor timestamp sampling which needs ~50+ samples;
     // at ~16 Mbps that is ~4s of video, so 2.5MB was not enough for high-bitrate streams.
@@ -50,6 +48,7 @@ object FrameRateUtils {
     private const val HLS_INIT_SEGMENT_MAX_BYTES = 1024L * 1024
     private const val HLS_MAX_SEGMENTS_TO_PROBE = 3
     private const val HLS_TS_CHUNK_BYTES = 512L * 1024
+    private const val HLS_STREAM_BUFFER_BYTES = 64 * 1024
     private const val HLS_TS_PES_TARGET_SAMPLES = 64
     private const val HLS_PROBE_PREFIX_FALLBACK_MAX_BYTES = 32L * 1024 * 1024
     private const val HLS_MIN_PES_SAMPLES = 40
@@ -1694,7 +1693,7 @@ object FrameRateUtils {
         // memory-backed; use the player's extractor/decoded-format AFR path.
         if (com.nuvio.tv.core.usenet.UsenetSidecar.isSessionUrl(sourceUrl)) return null
         val scheme = parseUriScheme(sourceUrl)
-        if (scheme == "data" && HLS_FRAME_RATE_PROBE_ENABLED) {
+        if (scheme == "data") {
             // Addon-embedded inline HLS playlists (data:...;base64,<m3u8>) cannot be fetched
             // over HTTP; decode the playlist and probe its absolute media segment URLs.
             return detectFrameRateFromHlsPlaylist(
@@ -1739,9 +1738,7 @@ object FrameRateUtils {
             // HLS playlists carry no container metadata the file probes can read; resolve the
             // playlist to a media segment and measure its timestamps instead. On failure fall
             // through to the regular file probes in case the mime hint was wrong.
-            if (HLS_FRAME_RATE_PROBE_ENABLED &&
-                (isHlsSource(targetUrl, mimeType, filename) || fileStartsWithHlsPlaylist(tempFile))
-            ) {
+            if (isHlsSource(targetUrl, mimeType, filename) || fileStartsWithHlsPlaylist(tempFile)) {
                 detectFrameRateFromHlsPlaylist(
                     context = context,
                     playlistUrl = targetUrl,
@@ -2558,8 +2555,13 @@ object FrameRateUtils {
         val segments: List<HlsMediaSegment>,
         val initUri: String?,
         val initByteRangeStart: Long? = null,
-        val initByteRangeLength: Long? = null
+        val initByteRangeLength: Long? = null,
+        val live: Boolean = false
     )
+
+    internal fun HlsMediaPlaylist.segmentsToProbe(): List<HlsMediaSegment> =
+        if (live) segments.takeLast(HLS_MAX_SEGMENTS_TO_PROBE).asReversed()
+        else segments.take(HLS_MAX_SEGMENTS_TO_PROBE)
 
     internal fun isHlsSource(
         sourceUrl: String,
@@ -2898,6 +2900,8 @@ object FrameRateUtils {
         var initByteRangeLength: Long? = null
         var mediaSequence = 0L
         var segmentIndex = 0L
+        var endList = false
+        var vodPlaylist = false
         var keyMethod: String? = null
         var keyUri: String? = null
         var keyIv: String? = null
@@ -2916,6 +2920,9 @@ object FrameRateUtils {
             if (line.isEmpty()) continue
             when {
                 line.startsWith("#EXT-X-I-FRAMES-ONLY") -> return null
+                line.startsWith("#EXT-X-ENDLIST") -> endList = true
+                line.startsWith("#EXT-X-PLAYLIST-TYPE") ->
+                    vodPlaylist = line.substringAfter(':').trim().equals("VOD", ignoreCase = true)
                 line.startsWith("#EXT-X-MEDIA-SEQUENCE") -> {
                     mediaSequence = mediaSequencePattern.find(line)
                         ?.groupValues?.getOrNull(1)?.toLongOrNull() ?: mediaSequence
@@ -2986,7 +2993,8 @@ object FrameRateUtils {
             segments = segments,
             initUri = initUri,
             initByteRangeStart = initByteRangeStart,
-            initByteRangeLength = initByteRangeLength
+            initByteRangeLength = initByteRangeLength,
+            live = !endList && !vodPlaylist
         )
     }
 
@@ -3077,7 +3085,7 @@ object FrameRateUtils {
         val initUrl = media.initUri?.let { resolvePlaylistUri(currentUrl, it) }
 
         var attemptedSegments = 0
-        for (segment in media.segments.asSequence().take(HLS_MAX_SEGMENTS_TO_PROBE)) {
+        for (segment in media.segmentsToProbe()) {
             if (isCancelled()) return null
             val segmentUrl = resolvePlaylistUri(currentUrl, segment.uri)
             val segmentScheme = parseUriScheme(segmentUrl)
@@ -3104,7 +3112,7 @@ object FrameRateUtils {
                 return detection.withFallbackVideoSize(resolvedWidth, resolvedHeight)
             }
         }
-        Log.d(TAG, "HLS probe: exhausted $attemptedSegments segment(s) without FPS detection (hasInit=${initUrl != null})")
+        Log.d(TAG, "HLS probe: exhausted $attemptedSegments segment(s) without FPS detection (hasInit=${initUrl != null} live=${media.live})")
         return null
     }
 
@@ -3133,10 +3141,9 @@ object FrameRateUtils {
             HLS_SEGMENT_PROBE_MAX_BYTES
         }
         val rangeBase = byteRangeStart ?: 0L
+        val fallbackMaxBytes = hlsPrefixFallbackMaxBytes(hlsProbeLowRam(context))
 
         if (keyMethod == "AES-128") {
-            // Full-file CBC decryption needs the ciphertext prefix anyway; keep the
-            // single-shot fetch for encrypted segments.
             if (byteRangeLength != null) {
                 Log.d(TAG, "HLS probe: skipping AES-128 byte-ranged segment")
                 return null
@@ -3152,19 +3159,21 @@ object FrameRateUtils {
                 initUrl = initUrl,
                 initByteRangeStart = initByteRangeStart,
                 initByteRangeLength = initByteRangeLength,
+                fallbackMaxBytes = fallbackMaxBytes,
                 isCancelled = isCancelled
             )
         }
 
         // Peek the first chunk to classify the payload, then either stream-parse the
-        // MPEG-TS PES timestamps (stops as soon as enough samples are collected) or fall
-        // back to the full-size fMP4 probe.
+        // MPEG-TS PES timestamps (stops as soon as enough samples are collected) or fetch
+        // the rest of the fMP4 segment to a temp file.
         val firstChunkBytes = minOf(HLS_TS_CHUNK_BYTES, maxBytes)
         val firstChunk = fetchHlsSegmentPrefix(
             url = segmentUrl,
             headers = headers,
             rangeBase = rangeBase,
             length = firstChunkBytes,
+            fallbackMaxBytes = fallbackMaxBytes,
             isCancelled = isCancelled
         ) ?: run {
             Log.d(TAG, "HLS probe: segment prefix fetch failed")
@@ -3182,6 +3191,7 @@ object FrameRateUtils {
                 rangeBase = rangeBase,
                 maxBytes = maxBytes,
                 firstChunk = firstChunk,
+                fallbackMaxBytes = fallbackMaxBytes,
                 isCancelled = isCancelled
             )
             if (detection == null) {
@@ -3202,6 +3212,7 @@ object FrameRateUtils {
                 initUrl = initUrl,
                 initByteRangeStart = initByteRangeStart,
                 initByteRangeLength = initByteRangeLength,
+                fallbackMaxBytes = fallbackMaxBytes,
                 isCancelled = isCancelled
             )
             if (detection == null) {
@@ -3215,12 +3226,22 @@ object FrameRateUtils {
         return null
     }
 
+    private fun hlsProbeLowRam(context: Context): Boolean = runCatching {
+        com.nuvio.tv.core.player.thumbnail.MemoryGovernor.init(context)
+        com.nuvio.tv.core.player.thumbnail.MemoryGovernor.isLowRam
+    }.getOrDefault(true)
+
+    /** How far into a file a plain GET may read when the server ignores Range. */
+    internal fun hlsPrefixFallbackMaxBytes(lowRam: Boolean): Long =
+        if (lowRam) HLS_SEGMENT_PROBE_MAX_BYTES else HLS_PROBE_PREFIX_FALLBACK_MAX_BYTES
+
     private fun probeHlsTsSegmentStreaming(
         segmentUrl: String,
         headers: Map<String, String>,
         rangeBase: Long,
         maxBytes: Long,
         firstChunk: ByteArray,
+        fallbackMaxBytes: Long,
         isCancelled: () -> Boolean
     ): FrameRateDetection? {
         val sampler = HlsTsPesSampler()
@@ -3239,13 +3260,14 @@ object FrameRateUtils {
                 isCancelled = isCancelled
             )
             if (chunk == null) {
-                // Range rejected mid-stream (server ignores Range): refetch the whole
-                // probe prefix with a plain GET and restart the sampler on it.
+                // Range rejected mid-stream (server ignores Range): read the segment again
+                // with a plain GET and restart the sampler on it.
                 return probeHlsTsSegmentPrefixFallback(
                     segmentUrl = segmentUrl,
                     headers = headers,
                     rangeBase = rangeBase,
                     maxBytes = maxBytes,
+                    fallbackMaxBytes = fallbackMaxBytes,
                     isCancelled = isCancelled
                 )
             }
@@ -3261,49 +3283,170 @@ object FrameRateUtils {
         headers: Map<String, String>,
         rangeBase: Long,
         maxBytes: Long,
+        fallbackMaxBytes: Long,
         isCancelled: () -> Boolean
     ): FrameRateDetection? {
-        val prefix = fetchHlsSegmentPrefix(
+        if (isCancelled() || rangeBase + maxBytes > fallbackMaxBytes) return null
+        val sampler = HlsTsPesSampler()
+        streamHlsBody(
             url = segmentUrl,
             headers = headers,
-            rangeBase = rangeBase,
-            length = maxBytes,
+            rangeHeader = null,
+            skipBytes = rangeBase,
+            maxBytes = maxBytes,
             isCancelled = isCancelled
-        ) ?: return null
-        val sampler = HlsTsPesSampler()
-        sampler.feed(prefix)
+        ) { buffer, count ->
+            sampler.feed(buffer.copyOf(count))
+            sampler.result == null && !sampler.failed
+        } ?: return null
         return sampler.finish()
     }
 
     /**
-     * Fetches [length] bytes starting at [rangeBase] of an HLS segment. Tries a Range
-     * request first; if the server ignores Range (or the request fails), falls back to a
-     * plain GET of the file prefix and slices out the wanted window. The plain-GET path
-     * is capped so a huge byte-range offset cannot trigger an unbounded download.
+     * Streams an HTTP body through [sink] in small chunks, never holding the body in memory.
+     * With [rangeHeader] the server must answer 206, or 200 when the range starts at 0. Without
+     * it a plain GET is sent and the first [skipBytes] bytes are read and dropped. [sink]
+     * returns false to stop early. Returns the bytes handed to [sink], or null when the server
+     * refused, nothing arrived before an error, or the probe was cancelled.
+     */
+    internal fun streamHlsBody(
+        url: String,
+        headers: Map<String, String>,
+        rangeHeader: String?,
+        skipBytes: Long,
+        maxBytes: Long,
+        isCancelled: () -> Boolean,
+        sink: (ByteArray, Int) -> Boolean
+    ): Long? {
+        if (isCancelled() || maxBytes <= 0L) return null
+        val rangeStart = rangeHeader?.let {
+            it.substringAfter("bytes=", "").substringBefore('-').toLongOrNull() ?: return null
+        }
+        val request = try {
+            val requestBuilder = okhttp3.Request.Builder().url(url)
+            if (rangeHeader != null) requestBuilder.header("Range", rangeHeader)
+            if (headers.none { it.key.equals("User-Agent", ignoreCase = true) }) {
+                requestBuilder.header("User-Agent", com.nuvio.tv.ui.screens.player.PlayerMediaSourceFactory.DEFAULT_USER_AGENT)
+            }
+            headers.forEach { (k, v) ->
+                if (v.isNotBlank() && !k.equals("Range", ignoreCase = true)) {
+                    requestBuilder.header(k, v)
+                }
+            }
+            requestBuilder.build()
+        } catch (_: Exception) {
+            return null
+        }
+        val call = probeHttpClient.newCall(request)
+        var delivered = 0L
+        return try {
+            call.execute().use { response ->
+                val acceptable = if (rangeStart != null) {
+                    response.code == 206 || (response.code == 200 && rangeStart == 0L)
+                } else {
+                    response.isSuccessful
+                }
+                if (!acceptable) return null
+                val body = response.body ?: return null
+                body.byteStream().use { input ->
+                    val buffer = ByteArray(HLS_STREAM_BUFFER_BYTES)
+                    var skipped = 0L
+                    while (delivered < maxBytes) {
+                        if (isCancelled()) {
+                            call.cancel()
+                            return null
+                        }
+                        val want = if (skipped < skipBytes) {
+                            minOf(buffer.size.toLong(), skipBytes - skipped)
+                        } else {
+                            minOf(buffer.size.toLong(), maxBytes - delivered)
+                        }
+                        val read = input.read(buffer, 0, want.toInt())
+                        if (read <= 0) break
+                        if (skipped < skipBytes) {
+                            skipped += read
+                            continue
+                        }
+                        val keepGoing = sink(buffer, read)
+                        delivered += read
+                        if (!keepGoing) break
+                    }
+                    delivered
+                }
+            }
+        } catch (e: Exception) {
+            call.cancel()
+            if (delivered > 0L && !isCancelled()) delivered else null
+        }
+    }
+
+    /**
+     * Fetches up to [length] bytes from [rangeBase] of an HLS segment into memory, for small
+     * reads only (the classification peek). Tries a Range request first; if the server ignores
+     * Range, reads the file with a plain GET, dropping the bytes before [rangeBase]. The plain
+     * GET is skipped when it would read past [fallbackMaxBytes].
      */
     private fun fetchHlsSegmentPrefix(
         url: String,
         headers: Map<String, String>,
         rangeBase: Long,
         length: Long,
+        fallbackMaxBytes: Long,
         isCancelled: () -> Boolean
     ): ByteArray? {
-        fetchHttpRangeBytes(
-            url = url,
-            headers = headers,
-            rangeHeader = "bytes=$rangeBase-${rangeBase + length - 1}",
-            maxBytes = length,
-            isCancelled = isCancelled
-        )?.takeIf { it.isNotEmpty() }?.let { return it }
-
-        val needed = rangeBase + length
-        if (needed > HLS_PROBE_PREFIX_FALLBACK_MAX_BYTES || needed > Int.MAX_VALUE) {
-            return null
+        val out = java.io.ByteArrayOutputStream(minOf(length, HLS_TS_CHUNK_BYTES).toInt())
+        val sink: (ByteArray, Int) -> Boolean = { buffer, count ->
+            out.write(buffer, 0, count)
+            true
         }
-        val data = fetchHttpGetBytes(url, headers, needed, isCancelled) ?: return null
-        if (data.size.toLong() <= rangeBase) return null
-        val end = minOf(data.size.toLong(), needed).toInt()
-        return data.copyOfRange(rangeBase.toInt(), end).takeIf { it.isNotEmpty() }
+        val ranged = streamHlsBody(url, headers, "bytes=$rangeBase-${rangeBase + length - 1}", 0L, length, isCancelled, sink)
+        if (ranged != null && ranged > 0L) return out.toByteArray()
+        if (isCancelled() || rangeBase + length > fallbackMaxBytes) return null
+        out.reset()
+        val plain = streamHlsBody(url, headers, null, rangeBase, length, isCancelled, sink) ?: return null
+        return if (plain > 0L) out.toByteArray() else null
+    }
+
+    /**
+     * Appends up to [length] bytes from [rangeBase] of an HLS segment to [targetFile], streaming
+     * straight to disk. Same Range and plain-GET rules as [fetchHlsSegmentPrefix]. On failure the
+     * file is cut back to its old length. Returns the bytes written, 0 when none.
+     */
+    internal fun fetchHlsSegmentToFile(
+        url: String,
+        headers: Map<String, String>,
+        rangeBase: Long,
+        length: Long,
+        targetFile: java.io.File,
+        fallbackMaxBytes: Long,
+        isCancelled: () -> Boolean
+    ): Long {
+        if (length <= 0L || isCancelled()) return 0L
+        return try {
+            java.io.RandomAccessFile(targetFile, "rw").use { raf ->
+                val start = raf.length()
+                val sink: (ByteArray, Int) -> Boolean = { buffer, count ->
+                    raf.write(buffer, 0, count)
+                    true
+                }
+                raf.seek(start)
+                val ranged = streamHlsBody(url, headers, "bytes=$rangeBase-${rangeBase + length - 1}", 0L, length, isCancelled, sink)
+                if (ranged != null && ranged > 0L) return@use ranged
+                raf.setLength(start)
+                raf.seek(start)
+                if (isCancelled() || rangeBase + length > fallbackMaxBytes) return@use 0L
+                val plain = streamHlsBody(url, headers, null, rangeBase, length, isCancelled, sink)
+                if (plain != null && plain > 0L) {
+                    plain
+                } else {
+                    raf.setLength(start)
+                    0L
+                }
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "HLS probe: segment write failed for host=${parseUriHost(url)}: ${e.message}")
+            0L
+        }
     }
 
     private fun probeHlsFmp4SegmentRemote(
@@ -3317,35 +3460,39 @@ object FrameRateUtils {
         initUrl: String?,
         initByteRangeStart: Long?,
         initByteRangeLength: Long?,
+        fallbackMaxBytes: Long,
         isCancelled: () -> Boolean
     ): FrameRateDetection? {
         // If the classification peek already reached EOF (returned fewer bytes than requested)
-        // or already covered maxBytes, reuse it without a second HTTP request.
-        val segmentData = if (firstChunk.size.toLong() < firstChunkBytes ||
+        // or already covered maxBytes, nothing more needs fetching.
+        val complete = firstChunk.size.toLong() < firstChunkBytes ||
             firstChunk.size.toLong() >= maxBytes
-        ) {
-            firstChunk
-        } else {
-            fetchHlsSegmentPrefix(
-                url = segmentUrl,
-                headers = headers,
-                rangeBase = rangeBase,
-                length = maxBytes,
-                isCancelled = isCancelled
-            ) ?: run {
-                Log.d(TAG, "HLS probe: fMP4 full segment fetch failed")
-                return null
-            }
-        }
         return probeHlsFmp4Segment(
             context = context,
-            segmentData = segmentData,
             initUrl = initUrl,
             initByteRangeStart = initByteRangeStart,
             initByteRangeLength = initByteRangeLength,
             headers = headers,
+            fallbackMaxBytes = fallbackMaxBytes,
             isCancelled = isCancelled
-        )
+        ) { probeFile ->
+            probeFile.appendBytes(firstChunk)
+            if (complete) {
+                true
+            } else {
+                val rest = fetchHlsSegmentToFile(
+                    url = segmentUrl,
+                    headers = headers,
+                    rangeBase = rangeBase + firstChunk.size,
+                    length = maxBytes - firstChunk.size,
+                    targetFile = probeFile,
+                    fallbackMaxBytes = fallbackMaxBytes,
+                    isCancelled = isCancelled
+                )
+                if (rest <= 0L) Log.d(TAG, "HLS probe: fMP4 segment fetch failed")
+                rest > 0L
+            }
+        }
     }
 
     private fun probeEncryptedHlsSegment(
@@ -3359,6 +3506,7 @@ object FrameRateUtils {
         initUrl: String?,
         initByteRangeStart: Long?,
         initByteRangeLength: Long?,
+        fallbackMaxBytes: Long,
         isCancelled: () -> Boolean
     ): FrameRateDetection? {
         val segmentFile = try {
@@ -3367,37 +3515,31 @@ object FrameRateUtils {
             return null
         }
         try {
-            val result = fetchHttpRangeToFile(
+            val fetched = fetchHlsSegmentToFile(
                 url = segmentUrl,
                 headers = headers,
-                rangeHeader = "bytes=0-${maxBytes - 1}",
-                maxBytes = maxBytes,
+                rangeBase = 0L,
+                length = maxBytes,
                 targetFile = segmentFile,
-                fileOffset = 0L,
+                fallbackMaxBytes = fallbackMaxBytes,
                 isCancelled = isCancelled
             )
-            if (!result.success || segmentFile.length() <= 0L) {
+            if (fetched <= 0L) {
                 Log.d(TAG, "HLS probe: AES-128 segment fetch failed")
                 return null
             }
-            val data = decryptHlsAes128Segment(
-                data = segmentFile.readBytes(),
-                keyUri = keyUri,
-                keyIv = keyIv,
-                sequenceNumber = sequenceNumber,
-                headers = headers,
-                isCancelled = isCancelled
-            ) ?: run {
+            if (!decryptHlsAes128SegmentFile(segmentFile, keyUri, keyIv, sequenceNumber, headers, isCancelled)) {
                 Log.d(TAG, "HLS probe: AES-128 segment decryption failed")
                 return null
             }
-            return probeHlsSegmentPayload(
+            return probeHlsSegmentFile(
                 context = context,
-                data = data,
+                segmentFile = segmentFile,
                 initUrl = initUrl,
                 initByteRangeStart = initByteRangeStart,
                 initByteRangeLength = initByteRangeLength,
                 headers = headers,
+                fallbackMaxBytes = fallbackMaxBytes,
                 isCancelled = isCancelled
             )
         } catch (e: Exception) {
@@ -3407,43 +3549,76 @@ object FrameRateUtils {
         }
     }
 
-    private fun probeHlsSegmentPayload(
+    private fun probeHlsSegmentFile(
         context: Context,
-        data: ByteArray,
+        segmentFile: java.io.File,
         initUrl: String?,
         initByteRangeStart: Long?,
         initByteRangeLength: Long?,
         headers: Map<String, String>,
+        fallbackMaxBytes: Long,
         isCancelled: () -> Boolean
     ): FrameRateDetection? {
-        if (data.isEmpty()) return null
-        if (tsSyncOffset(data) != null) {
-            return measureFrameRateFromTransportStream(data)
+        val head = readFileHead(segmentFile, HLS_TS_CHUNK_BYTES.toInt())
+        if (head.isEmpty()) return null
+        if (tsSyncOffset(head) != null) {
+            val sampler = HlsTsPesSampler()
+            segmentFile.inputStream().use { input ->
+                val buffer = ByteArray(HLS_STREAM_BUFFER_BYTES)
+                while (sampler.result == null && !sampler.failed && !isCancelled()) {
+                    val read = input.read(buffer)
+                    if (read <= 0) break
+                    sampler.feed(buffer.copyOf(read))
+                }
+            }
+            return sampler.finish()
         }
-        if (looksLikeFragmentedMp4(data)) {
+        if (looksLikeFragmentedMp4(head)) {
             return probeHlsFmp4Segment(
                 context = context,
-                segmentData = data,
                 initUrl = initUrl,
                 initByteRangeStart = initByteRangeStart,
                 initByteRangeLength = initByteRangeLength,
                 headers = headers,
+                fallbackMaxBytes = fallbackMaxBytes,
                 isCancelled = isCancelled
-            )
+            ) { probeFile ->
+                java.io.FileOutputStream(probeFile, true).use { out ->
+                    segmentFile.inputStream().use { it.copyTo(out, HLS_STREAM_BUFFER_BYTES) }
+                }
+                true
+            }
         }
-        val magicHex = data.take(8).joinToString("") { "%02x".format(it.toInt() and 0xFF) }
-        Log.d(TAG, "HLS probe: unrecognized decrypted segment payload (size=${data.size}B, head=0x$magicHex)")
+        val magicHex = head.take(8).joinToString("") { "%02x".format(it.toInt() and 0xFF) }
+        Log.d(TAG, "HLS probe: unrecognized decrypted segment payload (size=${segmentFile.length()}B, head=0x$magicHex)")
         return null
     }
 
+    private fun readFileHead(file: java.io.File, maxBytes: Int): ByteArray =
+        file.inputStream().use { input ->
+            val buffer = ByteArray(minOf(maxBytes.toLong(), file.length()).toInt())
+            var total = 0
+            while (total < buffer.size) {
+                val read = input.read(buffer, total, buffer.size - total)
+                if (read <= 0) break
+                total += read
+            }
+            if (total == buffer.size) buffer else buffer.copyOf(total)
+        }
+
+    /**
+     * Builds the probe file (init segment, then whatever [writeSegment] appends) in the cache
+     * dir and measures it. The file is deleted on every exit, cancel included.
+     */
     private fun probeHlsFmp4Segment(
         context: Context,
-        segmentData: ByteArray,
         initUrl: String?,
         initByteRangeStart: Long?,
         initByteRangeLength: Long?,
         headers: Map<String, String>,
-        isCancelled: () -> Boolean
+        fallbackMaxBytes: Long,
+        isCancelled: () -> Boolean,
+        writeSegment: (java.io.File) -> Boolean
     ): FrameRateDetection? {
         val probeFile = try {
             java.io.File.createTempFile("afr_hls_fmp4_", ".mp4", context.cacheDir)
@@ -3457,68 +3632,64 @@ object FrameRateUtils {
                     Log.d(TAG, "HLS probe: fMP4 init URI has unsupported scheme=$initScheme")
                     return null
                 }
-                val initBytes = if (initByteRangeLength != null && initByteRangeLength > 0) {
-                    val start = initByteRangeStart ?: 0L
-                    fetchHlsSegmentPrefix(
-                        url = initUrl,
-                        headers = headers,
-                        rangeBase = start,
-                        length = initByteRangeLength.coerceAtMost(HLS_INIT_SEGMENT_MAX_BYTES),
-                        isCancelled = isCancelled
-                    )
-                } else {
-                    fetchHttpGetBytes(
-                        url = initUrl,
-                        headers = headers,
-                        maxBytes = HLS_INIT_SEGMENT_MAX_BYTES,
-                        isCancelled = isCancelled
-                    )
-                }
-                if (initBytes == null || initBytes.isEmpty()) {
+                val initLength = initByteRangeLength?.takeIf { it > 0 }
+                val initWritten = fetchHlsSegmentToFile(
+                    url = initUrl,
+                    headers = headers,
+                    rangeBase = if (initLength != null) initByteRangeStart ?: 0L else 0L,
+                    length = initLength?.coerceAtMost(HLS_INIT_SEGMENT_MAX_BYTES) ?: HLS_INIT_SEGMENT_MAX_BYTES,
+                    targetFile = probeFile,
+                    fallbackMaxBytes = fallbackMaxBytes,
+                    isCancelled = isCancelled
+                )
+                if (initWritten <= 0L) {
                     // No usable init segment: the concatenated file would lack moov and the
                     // extractor cannot parse it anyway.
                     Log.d(TAG, "HLS probe: failed to fetch fMP4 init segment")
                     return null
                 }
-                probeFile.writeBytes(initBytes)
             }
-            probeFile.appendBytes(segmentData)
+            if (isCancelled() || !writeSegment(probeFile) || isCancelled()) return null
             return detectFrameRateFromLocalFile(
                 context = context,
                 file = probeFile,
                 allowTimestampSampling = true,
                 isCancelled = isCancelled
             )
+        } catch (e: Exception) {
+            Log.d(TAG, "HLS probe: fMP4 probe file failed: ${e.message}")
+            return null
         } finally {
             runCatching { probeFile.delete() }
         }
     }
 
     /**
-     * Decrypts an AES-128 (full-file) HLS segment. The IV comes from the playlist's EXT-X-KEY
-     * IV attribute, or defaults to the segment's media sequence number as a 128-bit big-endian
-     * value per RFC 8216.
+     * Decrypts an AES-128 (full-file) HLS segment in place, block by block, so the segment never
+     * sits in memory. The IV comes from the playlist's EXT-X-KEY IV attribute, or defaults to the
+     * segment's media sequence number as a 128-bit big-endian value per RFC 8216.
      */
-    private fun decryptHlsAes128Segment(
-        data: ByteArray,
+    private fun decryptHlsAes128SegmentFile(
+        file: java.io.File,
         keyUri: String?,
         keyIv: String?,
         sequenceNumber: Long,
         headers: Map<String, String>,
         isCancelled: () -> Boolean
-    ): ByteArray? {
-        if (keyUri.isNullOrBlank() || isCancelled()) return null
+    ): Boolean {
+        if (keyUri.isNullOrBlank() || isCancelled()) return false
         val keyScheme = parseUriScheme(keyUri)
         if (keyScheme != "http" && keyScheme != "https") {
             Log.d(TAG, "HLS probe: AES-128 key URI has unsupported scheme=$keyScheme")
-            return null
+            return false
         }
-        val usable = data.size - (data.size % 16)
-        if (usable <= 0) return null
+        val length = file.length()
+        val usable = length - (length % 16)
+        if (usable <= 0L) return false
         val keyBytes = fetchHttpGetBytes(keyUri, headers, 64L, isCancelled)
             ?.takeIf { it.size == 16 || it.size == 24 || it.size == 32 }
-            ?: return null
-        val iv = hlsAes128Iv(keyIv, sequenceNumber) ?: return null
+            ?: return false
+        val iv = hlsAes128Iv(keyIv, sequenceNumber) ?: return false
         return runCatching {
             val cipher = javax.crypto.Cipher.getInstance("AES/CBC/NoPadding")
             cipher.init(
@@ -3526,8 +3697,29 @@ object FrameRateUtils {
                 javax.crypto.spec.SecretKeySpec(keyBytes, "AES"),
                 javax.crypto.spec.IvParameterSpec(iv)
             )
-            cipher.doFinal(data, 0, usable)
-        }.getOrNull()
+            java.io.RandomAccessFile(file, "rw").use { raf ->
+                val input = ByteArray(HLS_STREAM_BUFFER_BYTES)
+                val output = ByteArray(HLS_STREAM_BUFFER_BYTES + 16)
+                var readPosition = 0L
+                var writePosition = 0L
+                while (readPosition < usable) {
+                    if (isCancelled()) return false
+                    val count = minOf(input.size.toLong(), usable - readPosition).toInt()
+                    raf.seek(readPosition)
+                    raf.readFully(input, 0, count)
+                    readPosition += count
+                    val produced = cipher.update(input, 0, count, output, 0)
+                    raf.seek(writePosition)
+                    raf.write(output, 0, produced)
+                    writePosition += produced
+                }
+                val tail = cipher.doFinal()
+                raf.seek(writePosition)
+                raf.write(tail)
+                raf.setLength(writePosition + tail.size)
+            }
+            true
+        }.getOrDefault(false)
     }
 
     internal fun hlsAes128Iv(keyIv: String?, sequenceNumber: Long): ByteArray? {

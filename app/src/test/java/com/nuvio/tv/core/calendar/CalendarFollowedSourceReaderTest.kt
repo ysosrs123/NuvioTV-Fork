@@ -1,5 +1,6 @@
 package com.nuvio.tv.core.calendar
 
+import com.nuvio.tv.core.tracking.TrackingListStatus
 import com.nuvio.tv.core.tracking.TrackingProviderId
 import com.nuvio.tv.core.tracking.TrackingProviderRegistry
 import com.nuvio.tv.data.local.ContinueWatchingEnrichmentCache
@@ -12,6 +13,8 @@ import com.nuvio.tv.data.repository.TraktLibraryService
 import com.nuvio.tv.data.trakt.TraktSyncRepository
 import com.nuvio.tv.data.trakt.TraktSyncState
 import com.nuvio.tv.data.simkl.SimklSyncRepository
+import com.nuvio.tv.domain.model.PosterShape
+import com.nuvio.tv.domain.model.SavedLibraryItem
 import com.nuvio.tv.domain.repository.MetaRepository
 import io.mockk.coEvery
 import io.mockk.every
@@ -200,5 +203,37 @@ class CalendarFollowedSourceReaderTest {
             snapshot.unreadOrigins
         )
         assertTrue(snapshot.addonEntries.isEmpty())
+    }
+    @Test fun aLocalLibraryTitleMarkedDroppedIsLeftOutButOnHoldStays() = runBlocking {
+        fun saved(id: String, status: TrackingListStatus?) = SavedLibraryItem(
+            id = id, type = "series", name = id, poster = null, posterShape = PosterShape.POSTER, background = null,
+            description = null, releaseInfo = null, imdbRating = null, genres = emptyList(), addonBaseUrl = null,
+            status = status
+        )
+        val tracking = mockk<TrackingProviderRegistry> { every { isAuthenticated(any()) } returns false }
+        val library = mockk<LibraryPreferences> {
+            every { libraryItems } returns flowOf(listOf(
+                saved("tt0000001", TrackingListStatus.DROPPED),
+                saved("tt0000002", TrackingListStatus.ON_HOLD),
+                saved("tt0000003", null)
+            ))
+        }
+        val progress = mockk<WatchProgressPreferences> { every { observeAllProgress(any()) } returns flowOf(emptyList()) }
+        val watchedItems = mockk<WatchedItemsPreferences> { every { allItems } returns flowOf(emptyList()) }
+        val traktSettings = mockk<TraktSettingsDataStore> { every { dismissedNextUpKeys } returns flowOf(emptySet()) }
+        val reader = CalendarFollowedSourceReader(
+            library, progress, watchedItems, mockk<TraktLibraryService>(), mockk<TraktSyncRepository>(), mockk<SimklSyncRepository>(),
+            mockk<MdbListSyncRepository>(), mockk<com.nuvio.tv.data.wetrakr.WeTrakrSyncRepository>(), traktSettings,
+            mockk<ContinueWatchingEnrichmentCache>(), tracking, mockk<MetaRepository>(relaxed = true)
+        )
+
+        val origins = reader.read(1, followOtherServices = true).candidates.associate { it.contentId to it.origin }
+        assertEquals(CalendarOrigin.DROPPED, origins["tt0000001"])
+        assertEquals(CalendarOrigin.LIBRARY, origins["tt0000002"])
+        assertEquals(CalendarOrigin.LIBRARY, origins["tt0000003"])
+
+        val followed = followCalendarTitles(reader.read(1, followOtherServices = true).candidates, CalendarFollowRules(), java.time.Instant.now())
+        assertEquals(setOf("tt0000002", "tt0000003"), followed.titles.mapNotNull { it.ids.imdb }.toSet())
+        assertEquals(CalendarLeftOutReason.DROPPED, followed.leftOut.single().reason)
     }
 }

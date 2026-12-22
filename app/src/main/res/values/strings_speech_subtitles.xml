@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="speech_subs_row">From speech (English)</string>
+    <string name="speech_subs_offer">Made on this box · free · nothing sent</string>
+    <string name="speech_subs_too_slow">Too slow on this box</string>
+    <string name="speech_subs_downloading">Getting ready · %1$d%% of %2$d MB</string>
+    <string name="speech_subs_download_failed">Download stopped · select to try again</string>
+    <string name="speech_subs_listening">Listening on this box</string>
+    <string name="speech_subs_listening_ready">Listening on this box · %1$d min ready</string>
+    <string name="speech_subs_low_memory">Paused while the box is low on memory</string>
+    <string name="speech_subs_dialog_title">Make subtitles from speech?</string>
+    <string name="speech_subs_dialog_body">Arc listens to the film\'s English sound on this box and writes subtitles as it plays. Nothing is sent anywhere and it costs nothing. It needs a one-off download of %1$d MB. Lines start about 10 seconds after you turn it on, and some words can be wrong.</string>
+    <string name="speech_subs_download">Download</string>
+    <string name="speech_subs_too_slow_notice">This box is too slow to make subtitles from speech while a film plays</string>
+    <string name="speech_subs_settings_title">Subtitles from speech</string>
+    <string name="speech_subs_settings_sub">English subtitles made on this box from the film\'s sound, picked in the subtitle menu</string>
+    <string name="speech_subs_switch_sub">Off by default. When on, the subtitle menu offers English subtitles made on this box from the film\'s sound. Uses about 350 MB of memory while it runs.</string>
+    <string name="speech_subs_model_title">Speech model</string>
+    <string name="speech_subs_settings_downloaded">Downloaded · %1$d MB</string>
+    <string name="speech_subs_settings_absent">Not downloaded</string>
+    <string name="speech_subs_settings_downloading">Downloading · %1$d%%</string>
+    <string name="speech_subs_delete_title">Delete the speech model?</string>
+    <string name="speech_subs_delete_body">This frees %1$d MB. Subtitles from speech will ask to download it again next time.</string>
+    <string name="speech_subs_delete">Delete</string>
+    <string name="speech_subs_keep">Keep</string>
+    <string name="licenses_attributions_speech_subs_title">Subtitles from speech</string>
+    <string name="licenses_attributions_speech_subs_body">Subtitles from speech use NVIDIA Parakeet TDT 0.6B v2 (CC-BY-4.0, NVIDIA) in the int8 sherpa-onnx export (k2-fsa), downloaded only when you choose it.</string>
+</resources>

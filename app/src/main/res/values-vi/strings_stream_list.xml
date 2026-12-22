@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_list_play_best">Phát luồng tốt nhất cho TV này</string>
+    <string name="stream_list_play_addon_pick">Phát lựa chọn đầu của %1$s</string>
+    <string name="stream_list_tier_addon_order">Theo thứ tự tiện ích của bạn</string>
+    <plurals name="stream_list_count">
+        <item quantity="other">%d luồng</item>
+    </plurals>
+    <string name="stream_list_count_filtered">%1$d trên %2$d</string>
+    <string name="stream_list_heading_end">%1$s · %2$s</string>
+    <string name="stream_list_hidden_rules">Bị ẩn theo quy tắc chất lượng của bạn (%d)</string>
+    <string name="stream_list_show">Hiển thị</string>
+    <string name="stream_list_hide">Ẩn</string>
+    <plurals name="stream_list_also_on">
+        <item quantity="other">cũng có ở %d nguồn</item>
+    </plurals>
+    <string name="stream_list_filter">Lọc</string>
+    <string name="stream_list_filter_on">Lọc (%d)</string>
+    <string name="stream_list_sort_title">Sắp xếp danh sách này</string>
+    <string name="stream_list_sort_subtitle">Chỉ lần này. Cài đặt đã lưu của bạn giữ nguyên.</string>
+    <string name="stream_list_sort_best">Phù hợp nhất</string>
+    <string name="stream_list_sort_best_style">Phong cách xem của bạn</string>
+    <string name="stream_list_sort_best_rules">Quy tắc chất lượng của bạn</string>
+    <string name="stream_list_sort_addons">Thứ tự tiện ích của bạn</string>
+    <string name="stream_list_sort_addons_desc">Như các tiện ích của bạn liệt kê</string>
+    <string name="stream_list_sort_resolution">Độ phân giải, rồi dung lượng</string>
+    <string name="stream_list_sort_resolution_desc">Độ phân giải cao nhất trước, rồi tệp lớn nhất</string>
+    <string name="stream_list_sort_quickest">Bắt đầu nhanh nhất</string>
+    <string name="stream_list_sort_quickest_desc">Sẵn sàng phát và tệp nhỏ hơn trước</string>
+    <string name="stream_list_filter_title">Lọc danh sách này</string>
+    <string name="stream_list_filter_subtitle">Chỉ cho tựa này. Hiển thị %1$d trên %2$d luồng.</string>
+    <string name="stream_list_filter_note">Một luồng được giữ lại nếu có bất kỳ rãnh âm thanh nào được cho phép: remux có DTS-HD MA và Dolby Digital sẽ phát rãnh Dolby Digital.</string>
+    <string name="stream_list_filter_clear">Xóa</string>
+    <string name="stream_list_filter_done">Xong</string>
+    <string name="stream_list_filter_show">Hiển thị</string>
+    <string name="stream_list_filter_only">Chỉ</string>
+    <string name="stream_list_filter_hide">Ẩn</string>
+    <string name="stream_list_filter_tv">Bị ẩn cho TV này</string>
+    <string name="stream_list_group_quick">Nhanh</string>
+    <string name="stream_list_group_picture">Hình ảnh</string>
+    <string name="stream_list_group_source">Nguồn</string>
+    <string name="stream_list_group_sound">Âm thanh</string>
+    <string name="stream_list_group_video">Định dạng video</string>
+    <string name="stream_list_key_ready">Sẵn sàng phát</string>
+    <string name="stream_list_key_dv_only">Chỉ Dolby Vision</string>
+    <string name="stream_list_key_dv_hdr10">Dolby Vision + HDR10</string>
+    <string name="stream_list_key_hdr10_plus">HDR10+</string>
+    <string name="stream_list_key_hdr10">HDR10</string>
+    <string name="stream_list_key_sdr">SDR</string>
+    <string name="stream_list_key_remux">Remux</string>
+    <string name="stream_list_key_bluray">Bản encode Blu-ray</string>
+    <string name="stream_list_key_web_dl">WEB-DL</string>
+    <string name="stream_list_key_atmos">Atmos</string>
+    <string name="stream_list_key_truehd">Dolby TrueHD</string>
+    <string name="stream_list_key_dts_x">DTS:X</string>
+    <string name="stream_list_key_dts_hd_ma">DTS-HD MA</string>
+    <string name="stream_list_key_dts">DTS</string>
+    <string name="stream_list_key_dolby_digital">Dolby Digital (DD+, DD)</string>
+    <string name="stream_list_key_hevc">HEVC</string>
+    <string name="stream_list_key_h264">H.264</string>
+    <string name="stream_list_key_av1">AV1</string>
+    <string name="stream_list_key_vc1">VC-1</string>
+    <string name="stream_list_key_vp9">VP9</string>
+    <string name="stream_list_key_hi10p">Hi10P</string>
+    <plurals name="stream_list_show_more">
+        <item quantity="other">Hiện thêm %d</item>
+    </plurals>
+    <string name="stream_list_pair">%1$s %2$s</string>
+    <string name="stream_list_pair_other">Bản phát hành khác</string>
+    <string name="stream_list_res_4k">4K</string>
+    <string name="stream_list_res_sd">SD</string>
+    <string name="stream_list_source_webrip">WEBRip</string>
+    <string name="stream_list_source_hdtv">HDTV</string>
+    <string name="stream_list_source_dvd">DVD</string>
+    <string name="stream_list_source_cinema">Bản quay trong rạp</string>
+</resources>

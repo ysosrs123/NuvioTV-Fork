@@ -47,6 +47,37 @@ class FeatheredTrailerGeometryTest {
         assertTrue(trailerVerticalFeatherInset(2.39f) < .003f)
     }
 
+    @Test fun `feather masks are clear at the edges, solid in the middle and in order`() {
+        for (aspect in listOf(2.39f, 16f / 9f, 4f / 3f)) {
+            for (edge in listOf(.02f, .09f, .14f)) {
+                val inset = trailerVerticalFeatherInset(aspect)
+                for (stops in listOf(trailerFeatherSideStops(edge), trailerFeatherEndStops(inset, edge))) {
+                    assertEquals(0f, stops.first().first, 0f)
+                    assertEquals(1f, stops.last().first, 0f)
+                    assertEquals(0f, stops.first().second, 0f)
+                    assertEquals(0f, stops.last().second, 0f)
+                    assertTrue(stops.zipWithNext().all { (a, b) -> a.first <= b.first })
+                    assertTrue(stops.any { it.second == 1f })
+                    for (i in stops.indices) {
+                        val mirror = stops[stops.size - 1 - i]
+                        assertEquals(1f, stops[i].first + mirror.first, 1e-5f)
+                        assertEquals(stops[i].second, mirror.second, 0f)
+                    }
+                }
+            }
+        }
+    }
+
+    @Test fun `feather stops match the corner window's edges`() {
+        assertEquals(
+            listOf(0f to 0f, .027f to .16f, .09f to 1f, .91f to 1f, .973f to .16f, 1f to 0f),
+            trailerFeatherSideStops(.09f).map { (p, a) -> Math.round(p * 1000) / 1000f to a }
+        )
+        val ends = trailerFeatherEndStops(.1f, .1f)
+        assertEquals(listOf(0f, .1f, .13f, .2f, .8f, .87f, .9f, 1f), ends.map { Math.round(it.first * 1000) / 1000f })
+        assertEquals(listOf(0f, 0f, .16f, 1f, 1f, .16f, 0f, 0f), ends.map { it.second })
+    }
+
     @Test fun `unknown video dimensions use finite fit bounds until metadata arrives`() {
         for (aspect in listOf(0f, -1f, Float.NaN, Float.POSITIVE_INFINITY)) {
             val rect = fittedTrailerImage(640f, 360f, aspect)

@@ -81,8 +81,13 @@ class TrailerService(
      */
     fun isRateLimited(): Boolean = inAppYouTubeExtractor.isRateLimited()
 
-    /** True for ten minutes after YouTube asked this device to sign in; it is not asked meanwhile. */
-    fun isYouTubeResting(): Boolean = clock.millis() < youTubeRefusedUntilMs
+    /**
+     * True for ten minutes after YouTube asked this device to sign in or run a bot check, or refused
+     * the videos of several titles in a row; it is not asked meanwhile.
+     */
+    fun isYouTubeResting(): Boolean =
+        clock.millis() < youTubeRefusedUntilMs || inAppYouTubeExtractor.isBotChecked() ||
+            TrailerPlaybackFailures.isRefusingEveryTitle(clock.millis(), YOUTUBE_REFUSAL_REST_MS)
 
     /**
      * Search for a trailer by title, year, tmdbId, and type.
@@ -137,11 +142,7 @@ class TrailerService(
                 var imdbId: String? = null
                 // No HD trailer anywhere: IMDb's SD one beats an empty trailer slot.
                 suspend fun lowResolution(): TrailerLookupResult? {
-                    val sd = imdbId?.let(imdbTrailerResolver::lowResolutionFallback) ?: return null
-                    mediaCache?.initialize()
-                    val fresh = sd.copy(validUntilMs = minOf(clock.millis() + LOW_RESOLUTION_TTL_MS, TrailerSourceExpiry.expiresAtMs(sd)))
-                    cache.put(key, fresh, LOW_RESOLUTION_TTL_MS)
-                    return TrailerLookupResult(fresh)
+                    return imdbId?.let { imdbLowResolution(key, it) }?.let { TrailerLookupResult(it) }
                 }
                 if (provider == TrailerSource.IMDB) {
                     val imdb = suppliedImdb ?: numericId?.toInt()?.let {
@@ -163,13 +164,19 @@ class TrailerService(
                 val resolvedTmdb = numericId ?: suppliedImdb?.let { tmdbService.ensureTmdbId(it, type ?: "movie") }
                 // While YouTube turns this device away, IMDb stands in and YouTube is left alone.
                 val youTubeFirst = provider != TrailerSource.IMDB
-                val youTubeResting = youTubeFirst && clock.millis() < youTubeRefusedUntilMs
-                val lookup = if (youTubeResting) TrailerLookupResult(null, youTubeBlocked = true)
-                else lookupTmdbTrailer(resolvedTmdb, type, title, year, language)
-                if (youTubeFirst && !youTubeResting) {
-                    if (lookup.signInDemanded) youTubeRefusedUntilMs = clock.millis() + YOUTUBE_REFUSAL_REST_MS
-                    else if (lookup.source != null) youTubeRefusedUntilMs = 0L
-                }
+                val youTubeResting = youTubeFirst && isYouTubeResting()
+                suspend fun askYouTube(): TrailerLookupResult =
+                    lookupTmdbTrailer(resolvedTmdb, type, title, year, language).also {
+                        if (youTubeFirst) {
+                            if (it.signInDemanded) youTubeRefusedUntilMs = clock.millis() + YOUTUBE_REFUSAL_REST_MS
+                            else if (it.source != null) youTubeRefusedUntilMs = 0L
+                        }
+                    }
+                // YouTube handed out a link for this title and refused the video: IMDb goes first for it.
+                val titleId = "$mediaType:${resolvedTmdb ?: identity}"
+                val videoRefused = youTubeFirst && !youTubeResting && TrailerPlaybackFailures.isTitleRefused(titleId)
+                var lookup = if (youTubeResting || videoRefused) TrailerLookupResult(null, youTubeBlocked = true)
+                else askYouTube()
                 // No YouTube trailer played for this title: IMDb's trailer beats an empty slot.
                 if (youTubeFirst && lookup.source == null && (lookup.youTubeBlocked || !lookup.definiteMiss)) {
                     val standIn = try {
@@ -177,22 +184,19 @@ class TrailerService(
                             tmdbService.tmdbToImdb(it, mediaType ?: "movie")
                         }
                         if (lookup.youTubeBlocked) imdbId = imdb
-                        imdb?.let { imdbTrailerResolver.resolveFromDataService(it) }
+                        if (imdb == null) Log.d(TAG, "IMDb stand-in skipped: no IMDb id")
+                        imdb?.let { imdbStandIn(key, it) }
                     } catch (cancelled: CancellationException) {
                         throw cancelled
-                    } catch (_: Exception) {
+                    } catch (error: Exception) {
+                        Log.d(TAG, "IMDb stand-in error: ${error.message}")
                         null
                     }
-                    if (standIn != null && TrailerSourceExpiry.isUsable(standIn, clock.millis())) {
-                        mediaCache?.initialize()
-                        val fresh = standIn.copy(
-                            validUntilMs = minOf(clock.millis() + YOUTUBE_REFUSAL_REST_MS, TrailerSourceExpiry.expiresAtMs(standIn))
-                        )
-                        cache.put(key, fresh, YOUTUBE_REFUSAL_REST_MS)
-                        return@withLock TrailerLookupResult(fresh)
-                    }
+                    if (standIn != null) return@withLock TrailerLookupResult(standIn)
                 }
                 if (lookup.source == null) lowResolution()?.let { return@withLock it }
+                if (videoRefused) lookup = askYouTube()
+                lookup.source?.let { TrailerPlaybackFailures.noteYouTubeLink(it.videoUrl, titleId) }
                 val ttl = if (provider == TrailerSource.IMDB) 30_000L else 30 * 60_000L
                 val source = lookup.source?.let {
                     it.copy(validUntilMs = minOf(clock.millis() + ttl, TrailerSourceExpiry.expiresAtMs(it)))
@@ -212,6 +216,47 @@ class TrailerService(
                 TrailerLookupResult(null, definiteMiss = false)
             }
         }
+    }
+
+    /**
+     * IMDb's trailer for a title whose own YouTube ids can't be asked right now. It needs nothing but
+     * the IMDb id, so TMDB is never called.
+     */
+    suspend fun lookupImdbStandIn(imdbId: String): TrailerPlaybackSource? = withContext(Dispatchers.IO) {
+        val key = "$imdbId|stand-in"
+        lookupLocks[(key.hashCode() and Int.MAX_VALUE) % lookupLocks.size].withLock {
+            cache.get(key)?.source?.let { cached ->
+                if (!TrailerPlaybackFailures.hasFailed(cached.videoUrl)) return@withLock cached
+                cache.invalidate(cached.videoUrl)
+                imdbTrailerResolver.invalidate(cached.videoUrl)
+            }
+            try {
+                imdbStandIn(key, imdbId) ?: imdbLowResolution(key, imdbId)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Log.d(TAG, "IMDb stand-in error: ${error.message}")
+                null
+            }
+        }
+    }
+
+    private suspend fun imdbStandIn(key: String, imdbId: String): TrailerPlaybackSource? =
+        imdbTrailerResolver.resolveFromDataService(imdbId)
+            ?.takeIf { TrailerSourceExpiry.isUsable(it, clock.millis()) }
+            ?.let { remember(key, it, YOUTUBE_REFUSAL_REST_MS) }
+
+    private suspend fun imdbLowResolution(key: String, imdbId: String): TrailerPlaybackSource? {
+        val sd = imdbTrailerResolver.lowResolutionFallback(imdbId)
+        Log.d(TAG, "IMDb SD trailer for $imdbId: ${if (sd != null) "used" else "none"}")
+        return sd?.let { remember(key, it, LOW_RESOLUTION_TTL_MS) }
+    }
+
+    private suspend fun remember(key: String, source: TrailerPlaybackSource, ttlMs: Long): TrailerPlaybackSource {
+        mediaCache?.initialize()
+        val fresh = source.copy(validUntilMs = minOf(clock.millis() + ttlMs, TrailerSourceExpiry.expiresAtMs(source)))
+        cache.put(key, fresh, ttlMs)
+        return fresh
     }
 
     suspend fun preload(source: TrailerPlaybackSource) { mediaCache?.preload(source) }
@@ -301,6 +346,7 @@ class TrailerService(
                 if (inAppYouTubeExtractor.isRateLimited()) {
                     Log.w(TAG, "YouTube is rate limiting, not trying the remaining TMDB candidates")
                     blocked = true
+                    if (inAppYouTubeExtractor.isBotChecked()) signIn = true
                     return null
                 }
                 val key = candidate.key?.trim().orEmpty()
@@ -328,7 +374,7 @@ class TrailerService(
                 )
                 if (reason == YouTubeUnplayableReason.SIGN_IN_REQUIRED || inAppYouTubeExtractor.isRateLimited()) {
                     blocked = true
-                    signIn = reason == YouTubeUnplayableReason.SIGN_IN_REQUIRED
+                    signIn = reason == YouTubeUnplayableReason.SIGN_IN_REQUIRED || inAppYouTubeExtractor.isBotChecked()
                     return null
                 }
             }

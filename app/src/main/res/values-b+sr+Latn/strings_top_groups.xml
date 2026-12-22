@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="top_groups_first">Prvo vrhunske release grupe</string>
+    <string name="top_groups_first_sub">Iz bilo kog izvora: najbolje sa SeaDex-a, pa TRaSH nivo 1, 2 i 3, ako odgovara televizoru i brzini</string>
+    <string name="stream_reason_top_group">vrhunska release grupa · %1$s</string>
+</resources>

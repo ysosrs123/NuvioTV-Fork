@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Nuvio-test additions -->
+    <string name="speech_subs_row">Din vorbire (engleză)</string>
+    <string name="speech_subs_offer">Create pe acest dispozitiv · gratuit · nu se trimite nimic</string>
+    <string name="speech_subs_too_slow">Prea lent pe acest dispozitiv</string>
+    <string name="speech_subs_downloading">Se pregătește · %1$d%% din %2$d MB</string>
+    <string name="speech_subs_download_failed">Descărcarea s-a oprit · selectează pentru a încerca din nou</string>
+    <string name="speech_subs_listening">Ascultă pe acest dispozitiv</string>
+    <string name="speech_subs_listening_ready">Ascultă pe acest dispozitiv · %1$d min gata</string>
+    <string name="speech_subs_low_memory">În pauză cât timp dispozitivul are puțină memorie</string>
+    <string name="speech_subs_dialog_title">Creezi subtitrări din vorbire?</string>
+    <string name="speech_subs_dialog_body">Arc ascultă sunetul în engleză al filmului pe acest dispozitiv și scrie subtitrările în timpul redării. Nu se trimite nimic nicăieri și nu costă nimic. Are nevoie de o descărcare unică de %1$d MB. Rândurile încep la aproximativ 10 secunde după pornire, iar unele cuvinte pot fi greșite.</string>
+    <string name="speech_subs_download">Descarcă</string>
+    <string name="speech_subs_too_slow_notice">Acest dispozitiv este prea lent pentru a crea subtitrări din vorbire în timpul unui film</string>
+    <string name="speech_subs_settings_title">Subtitrări din vorbire</string>
+    <string name="speech_subs_settings_sub">Subtitrări în engleză create pe acest dispozitiv din sunetul filmului, alese din meniul de subtitrări</string>
+    <string name="speech_subs_switch_sub">Oprit implicit. Când este pornit, meniul de subtitrări oferă subtitrări în engleză create pe acest dispozitiv din sunetul filmului. Folosește circa 350 MB de memorie cât timp rulează.</string>
+    <string name="speech_subs_model_title">Model de vorbire</string>
+    <string name="speech_subs_settings_downloaded">Descărcat · %1$d MB</string>
+    <string name="speech_subs_settings_absent">Nedescărcat</string>
+    <string name="speech_subs_settings_downloading">Se descarcă · %1$d%%</string>
+    <string name="speech_subs_delete_title">Ștergi modelul de vorbire?</string>
+    <string name="speech_subs_delete_body">Eliberează %1$d MB. Subtitrările din vorbire vor cere din nou descărcarea data viitoare.</string>
+    <string name="speech_subs_delete">Șterge</string>
+    <string name="speech_subs_keep">Păstrează</string>
+    <string name="licenses_attributions_speech_subs_title">Subtitrări din vorbire</string>
+    <string name="licenses_attributions_speech_subs_body">Subtitrările din vorbire folosesc NVIDIA Parakeet TDT 0.6B v2 (CC-BY-4.0, NVIDIA) în exportul int8 sherpa-onnx (k2-fsa), descărcat doar când îl alegi.</string>
+</resources>

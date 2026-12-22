@@ -1,5 +1,7 @@
 package com.nuvio.tv.core.debrid
 
+import com.nuvio.tv.domain.model.DebridStreamPreferences
+
 /**
  * Release-group data derived from the TRaSH Guides custom formats for Radarr.
  *
@@ -22,11 +24,46 @@ package com.nuvio.tv.core.debrid
  * Entries are matched case-insensitively against the release group parsed by
  * DirectDebridStreamFilter. To refresh, re-extract from the TRaSH repository
  * and bump DEFAULTS_VERSION so stored settings merge the additions once.
+ *
+ * Arc only plays files, so it leaves out groups TRaSH lists as LQ for reasons
+ * that do not apply to a player (adequate quick releases, naming that confuses
+ * download automation) when other curated lists rate them well. Those are kept
+ * in [REMOVED_FROM_EXCLUDED], by the version that removed them, so saved
+ * settings lose them once without anything else changing.
  */
 object TrashReleaseGroups {
 
-    /** Bump when the shipped defaults change so persisted settings re-merge additively. */
-    const val DEFAULTS_VERSION = 2
+    /** Bump when the shipped defaults change. */
+    const val DEFAULTS_VERSION = 3
+
+    /**
+     * Version 3: groups rated well by Dictionarry's measured tiers (Tigole and iVy for efficient encodes; beAst,
+     * CHD, EuReKA, MTeam, MySiLU, WiKi in its quality tiers) or listed by Dumpstarr as honest small encodes
+     * (MeGusta, PSA, YIFY, YTS, LAMA, GalaxyRG). They now rank below the preferred groups instead of being hidden.
+     */
+    val REMOVED_FROM_EXCLUDED: Map<Int, List<String>> = mapOf(
+        3 to listOf(
+            "Tigole", "iVy", "beAst", "CHD", "EuReKA", "MTeam", "MySiLU", "WiKi",
+            "MeGusta", "PSA", "YIFY", "YTS", "YTS.MX", "YTS.LT", "YTS.AG", "LAMA", "GalaxyRG"
+        )
+    )
+
+    /**
+     * Brings saved preferences up to the shipped defaults. Before version 2 the whole object is replaced (see the
+     * data store); after that only the groups taken off the excluded list since the saved version are removed,
+     * so every other choice the viewer made stays.
+     */
+    fun migrate(preferences: DebridStreamPreferences): DebridStreamPreferences {
+        val saved = preferences.trashDefaultsVersion
+        if (saved >= DEFAULTS_VERSION) return preferences
+        if (saved < 2) return DebridStreamPreferences()
+        val removed = REMOVED_FROM_EXCLUDED.filterKeys { it in (saved + 1)..DEFAULTS_VERSION }
+            .values.flatten().mapTo(HashSet()) { it.lowercase() }
+        return preferences.copy(
+            excludedReleaseGroups = preferences.excludedReleaseGroups.filter { it.lowercase() !in removed },
+            trashDefaultsVersion = DEFAULTS_VERSION
+        )
+    }
 
     val PREFERRED_LADDER: List<String> = listOf(
         // Remux Tier 01
@@ -60,16 +97,16 @@ object TrashReleaseGroups {
 
     val EXCLUDED_GROUPS: List<String> = listOf(
         // LQ
-        "24xHD", "41RGB", "4K4U", "AOC", "AROMA", "aXXo", "AZAZE", "BARC0DE", "BAUCKLEY", "BdC", "beAst", "BTM",
-        "C1NEM4", "C4K", "CDDHD", "CHAOS", "CHD", "CiNE", "CLEANUP", "COLLECTiVE", "CREATiVE24", "CrEwSaDe", "CTFOH",
-        "d3g", "DDR", "DNL", "DRX", "E", "EPiC", "EuReKA", "FaNGDiNG0", "Feranki1980", "FGT", "FMD", "FRDS", "FS",
-        "FZHD", "GalaxyRG", "GHD", "GPTHD", "HDHUB4U", "HDS", "HDT", "HDTime", "HDWinG", "iNTENSO", "iPlanet", "iVy",
-        "jennaortegaUHD", "jennaortega", "JFF", "KC", "KiNGDOM", "KIRA", "L0SERNIGHT", "LAMA", "Leffe", "Liber8",
-        "LiGaS", "LUCY", "MarkII", "MeGusta", "Mesc", "mHD", "mSD", "MTeam", "MT", "MySiLU", "NhaNc3", "nHD",
-        "nikt0", "NoGroup", "NoGrp", "nSD", "OFT", "Pahe.ph", "Pahe", "Pahe.in", "PATOMiEL", "PRODJi", "PSA", "PTNK",
+        "24xHD", "41RGB", "4K4U", "AOC", "AROMA", "aXXo", "AZAZE", "BARC0DE", "BAUCKLEY", "BdC", "BTM",
+        "C1NEM4", "C4K", "CDDHD", "CHAOS", "CiNE", "CLEANUP", "COLLECTiVE", "CREATiVE24", "CrEwSaDe", "CTFOH",
+        "d3g", "DDR", "DNL", "DRX", "E", "EPiC", "FaNGDiNG0", "Feranki1980", "FGT", "FMD", "FRDS", "FS",
+        "FZHD", "GHD", "GPTHD", "HDHUB4U", "HDS", "HDT", "HDTime", "HDWinG", "iNTENSO", "iPlanet",
+        "jennaortegaUHD", "jennaortega", "JFF", "KC", "KiNGDOM", "KIRA", "L0SERNIGHT", "Leffe", "Liber8",
+        "LiGaS", "LUCY", "MarkII", "Mesc", "mHD", "mSD", "MT", "NhaNc3", "nHD",
+        "nikt0", "NoGroup", "NoGrp", "nSD", "OFT", "Pahe.ph", "Pahe", "Pahe.in", "PATOMiEL", "PRODJi", "PTNK",
         "RARBG", "RBB", "RDN", "Rifftrax", "RU4HD", "SANTi", "Scene", "SHD", "ShieldBearer", "STUTTERSHIT",
-        "SUNSCREEN", "SyncUP", "TBS", "TEKNO3D", "Tigole", "TIKO", "VISIONPLUSHDR-X", "VISIONPLUSHDR1000",
-        "VISIONPLUSHDR", "WAF", "WiKi", "x0r", "YIFY", "YTS.MX", "YTS", "YTS.LT", "YTS.AG", "Zeus",
+        "SUNSCREEN", "SyncUP", "TBS", "TEKNO3D", "TIKO", "VISIONPLUSHDR-X", "VISIONPLUSHDR1000",
+        "VISIONPLUSHDR", "WAF", "x0r", "Zeus",
         // Bad Dual Groups
         "alfaHD", "BAT", "BlackBit", "BNd", "C.A.A", "C76", "Cory", "CYPHER", "EniaHD", "EXTREME", "FF", "FOXX",
         "G4RiS", "GUEIRA", "LCD", "MGE", "MLH", "N3G4N", "ONLYMOViE", "PD", "PTHome", "RiPER", "RK", "SiGLA", "Tars",

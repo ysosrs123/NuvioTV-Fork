@@ -106,8 +106,6 @@
     <string name="servers_second_address_unreachable">Na tejto adrese sa nepodarilo nájsť server.</string>
     <string name="servers_error_unsupported_server">Táto verzia servera nie je podporovaná.</string>
     <string name="servers_error_website">Táto adresa otvára webovú stránku, nie mediálny server. Zadajte vlastnú adresu servera.</string>
-    <string name="servers_error_silo_website">Aplikácia Nuvio Arc nenašla adresu Jellyfin tohto servera Silo. V Silo otvorte „Settings &gt; Connect Apps &gt; Jellyfin-compatible app“ a zadajte adresu uvedenú pod „Server“.</string>
-    <string name="servers_error_silo_jellyfin_off">Aplikácie Jellyfin sú na tomto serveri Silo vypnuté. Požiadajte vlastníka servera, aby ich zapol.</string>
     <string name="servers_error_profile_needed">Na koniec používateľského mena pridajte # a názov profilu Silo, napríklad meno#Profil alebo meno#1234#Profil.</string>
     <string name="servers_error_profile_not_found">Silo číta časť za posledným # ako názov profilu a profil s takým názvom nemá. Ak vaše používateľské meno obsahuje #, pridajte na koniec # a názov profilu, napríklad meno#1234#Profil.</string>
     <string name="servers_error_profile_pin">Tento profil Silo má PIN. Pridajte # a PIN k heslu, napríklad heslo#1234.</string>
@@ -116,7 +114,6 @@
     <string name="servers_error_pin_wrong">PIN profilu za # v hesle je nesprávny.</string>
     <string name="servers_error_temporary_password">Vaše heslo Silo je dočasné. Raz sa prihláste na webe Silo a zvoľte si nové.</string>
     <string name="servers_error_password_sign_in_off">Prihlásenie heslom je na tomto serveri vypnuté. Požiadajte vlastníka servera o účet s heslom.</string>
-    <string name="servers_silo_hint">Funguje tu adresa, cez ktorú otvárate Silo. Používateľské meno a profil nájdete v Silo v „Settings &gt; Connect Apps &gt; Jellyfin-compatible app“.</string>
     <string name="servers_failure_certificate">Certifikát tohto servera nie je rozpoznaný.</string>
     <string name="servers_certificate_title">Certifikát tohto servera nie je rozpoznaný</string>
     <string name="servers_certificate_intro">Nuvio Arc nemohlo overiť identitu %1$s.</string>
@@ -130,15 +127,10 @@
     <string name="servers_trusted_certificate">Dôveryhodný certifikát</string>
     <string name="servers_trusted_certificate_forget">Zabudnúť</string>
     <string name="servers_failure_stream_limit">Server momentálne nepovoľuje pre tento účet ďalšie streamy.</string>
-    <string name="servers_add_silo_description">Prihláste sa kódom, heslom Silo alebo adresou Jellyfin v Silo.</string>
+    <string name="servers_add_silo_description">Prihláste sa kódom na telefóne alebo heslom Silo.</string>
     <string name="silo_setup_title">Pridať Silo</string>
     <string name="silo_setup_subtitle">Funguje tu adresa, cez ktorú otvárate Silo.</string>
-    <string name="silo_setup_how">Spôsob pripojenia</string>
     <string name="silo_method_native">Prihlásenie Silo</string>
-    <string name="silo_method_native_recommended">Prihlásenie Silo (odporúčané)</string>
-    <string name="silo_method_native_description">Prihláste sa kódom na telefóne alebo heslom Silo. Funguje so všetkými spôsobmi prihlásenia na vašom serveri (heslo, OpenID Connect, LDAP, Tailscale). Prenesie vaše profily Silo a riadky domovskej obrazovky Silo.</string>
-    <string name="silo_method_jellyfin">Kompatibilné s Jellyfin</string>
-    <string name="silo_method_jellyfin_description">Používa adresu Silo pre aplikácie Jellyfin s používateľským menom a heslom (pre profil meno#Profil). Takto sa Nuvio Arc k Silo doteraz pripájal.</string>
     <string name="silo_setup_next">Ďalej</string>
     <string name="silo_code_step_open">Na telefóne naskenujte kód alebo otvorte %1$s</string>
     <string name="silo_code_step_sign_in">Prihláste sa tam ako zvyčajne</string>

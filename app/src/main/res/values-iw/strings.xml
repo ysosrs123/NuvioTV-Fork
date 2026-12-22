@@ -3667,7 +3667,7 @@
     <string name="licenses_attributions_subtitle_fonts_title">גופני כתוביות</string>
     <string name="licenses_attributions_subtitle_fonts_body">Roboto, Montserrat, Asap Condensed ו-Noto Sans (עם Noto Sans Arabic, Hebrew, Devanagari, Bengali ו-Tamil) מאת The Roboto Project Authors, The Montserrat Project Authors, The Asap Project Authors ו-The Noto Project Authors. מסופקים תחת רישיון SIL Open Font License, Version 1.1.</string>
     <string name="licenses_attributions_media_servers_title">Jellyfin, Emby, Silo ו-Plex</string>
-    <string name="licenses_attributions_media_servers_body">Nuvio Arc מתחברת לשרת Jellyfin, Emby, Silo או Plex שלך. השמות והלוגואים שייכים לבעליהם. Nuvio Arc אינה קשורה או מאושרת על ידי Jellyfin, Emby או Silo.</string>
+    <string name="licenses_attributions_media_servers_body">Nuvio Arc מתחברת לשרת Jellyfin, Emby, Silo או Plex שלך. השמות והלוגואים שייכים לבעליהם. Nuvio Arc אינה קשורה או מאושרת על ידי Plex, Jellyfin, Emby או Silo.</string>
     <string name="licenses_attributions_trash_title">TRaSH Guides</string>
     <string name="licenses_attributions_trash_body">רשימות קבוצות שחרור. רישיון MIT.</string>
     <string name="licenses_attributions_libdovi_title">libdovi</string>
@@ -3763,7 +3763,6 @@
     <string name="autoplay_quality_rules_title">כללי איכות</string>
     <string name="autoplay_quality_rules_subtitle">מסננים, מיון ודרגות קבוצות שחרור בשירותים מחוברים.</string>
     <string name="stream_sort_sources">מיון מקורות</string>
-    <string name="stream_sort_sources_sub">סדר רשימת הסטרימים. שתי אפשרויות המיון פועלות לפי סדר הרזולוציות בכללי האיכות שלך.</string>
     <string name="stream_sort_sources_source_order">סדר המקורות</string>
     <string name="stream_sort_sources_best_first">האיכות הטובה ביותר קודם</string>
     <string name="stream_sort_sources_resolution_then_size">רזולוציה, ואז גודל</string>
@@ -4129,7 +4128,6 @@
     <string name="v2_page_background_plain">פשוט</string>
     <string name="v2_page_background_help">לפי הסגנון נותן לכל סגנון דף משלו: תמונת הכותר מאחורי Frosted Glass, שחור מאחורי Pure Black ו-Obsidian. תמונה מציגה תמיד את הכותר שנבחר, וההגדרות שומרות את האחרון. פשוט הוא דף הסגנון ללא תמונות.</string>
     <string name="v2_colour_from_artwork">מהתמונה</string>
-    <string name="v2_colour_from_artwork_elsewhere">לכל כותר צבע משלו בדפים שלו. בשאר המקומות: %1$s.</string>
     <string name="theme_color_silver">כסף</string>
     <string name="v2_glint_ring_title">טבעת ניצוץ</string>
     <string name="v2_glint_frost">ניצוץ חלבי</string>
@@ -4260,9 +4258,9 @@
     <string name="seek_thumbnails_mode_all">כל הרזולוציות, כולל 4K</string>
     <string name="seek_thumbnails_mode_all_desc">כותרי SD, HD ו-4K. במכשירים קטנים, חלק מהתמונות הממוזערות ב-4K נוצרות רק בהשהיה או אחרי שמפסיקים לצפות.</string>
     <string name="seek_thumbnails_prepare_title">יצירת תמונות ממוזערות לפני ההפעלה</string>
-    <string name="seek_thumbnails_prepare_subtitle">יצירת התמונות הממוזערות של הכותר לפני שהוא מתחיל להתנגן.</string>
+    <string name="seek_thumbnails_prepare_subtitle">יצירת התמונות הממוזערות של הכותר לפני שהוא מתחיל להתנגן. שימושי בעיקר לכותרים ב-4K במכשירים קטנים יותר.</string>
     <string name="seek_thumbnails_prepare_off">כבוי</string>
-    <string name="seek_thumbnails_prepare_off_desc">ההפעלה מתחילה מיד; התמונות הממוזערות נוצרות בהשהיה ואחרי שמפסיקים לצפות.</string>
+    <string name="seek_thumbnails_prepare_off_desc">ההפעלה מתחילה מיד; התמונות הממוזערות נוצרות בזמן שהכותר מתנגן. במכשירים קטנים יותר תמונות ממוזערות ב-4K נוצרות בהשהיה ואחרי שמפסיקים לצפות.</string>
     <string name="seek_thumbnails_prepare_on">פועל</string>
     <string name="seek_thumbnails_prepare_on_desc">יצירת התמונות הממוזערות של הכותר לפני שהוא מתחיל. \"להתחיל לצפות עכשיו\" או חזרה מתחילים את ההפעלה בכל רגע.</string>
     <string name="seek_thumbnails_prepare_on_small_desc">במכשיר הזה, סרטי 4K נטענים אחרי שהתמונות הממוזערות שלהם נוצרות.</string>

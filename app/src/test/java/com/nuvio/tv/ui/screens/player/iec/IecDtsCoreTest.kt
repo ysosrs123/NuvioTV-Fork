@@ -179,6 +179,50 @@ class IecDtsCoreTest {
     }
 
     @Test
+    fun dtsHdOnAnOutputThatTakesOnlyDts_sendsTheCoreAt48kStereo() {
+        val factory = Tracks()
+        val inner = RecordingSink()
+        val sink = sink(factory, inner, dtsHd(6, DtsStreamType.MASTER_AUDIO), dtsHdAsCore = true)
+        assertTrue(sink.isIecActive)
+        assertEquals(listOf(48_000 to 2), factory.opened)
+        assertNull(sink.dtsHdCarrierChannels())
+        val frame = coreFrame(samples = 512, size = 2012, headerSize = 2012) +
+            byteArrayOf(0x64, 0x58, 0x20, 0x25) + ByteArray(4000)
+        assertTrue(sink.handleBuffer(ByteBuffer.wrap(frame), 0L, 1))
+        assertTrue(sink.isIecActive)
+        assertEquals(2048, factory.tracks.single().written)
+        assertEquals(0, inner.buffers)
+    }
+
+    @Test
+    fun dtsHdWithoutTheCoreRule_keepsTheWideCarrier() {
+        val factory = Tracks()
+        val sink = sink(factory, RecordingSink(), dtsHd(6, DtsStreamType.MASTER_AUDIO))
+        assertTrue(sink.isIecActive)
+        assertTrue(factory.opened.none { it == 48_000 to 2 })
+        assertTrue(sink.dtsHdCarrierChannels() != null)
+    }
+
+    @Test
+    fun theCoreRule_leavesDtsXAndSystemPassthroughAlone() {
+        val dtsX = Format.Builder().setSampleMimeType(MimeTypes.AUDIO_DTS_X).setChannelCount(8).setSampleRate(48_000).build()
+        val uhd = Tracks()
+        sink(uhd, RecordingSink(), dtsX, dtsHdAsCore = true)
+        assertTrue(uhd.opened.none { it == 48_000 to 2 })
+        val system = Tracks()
+        assertFalse(sink(system, RecordingSink(), dtsHd(6, DtsStreamType.MASTER_AUDIO), dtsHdIecEnabled = false, dtsHdAsCore = true).isIecActive)
+        assertTrue(system.opened.isEmpty())
+    }
+
+    @Test
+    fun outputTakesDtsOnly_needsDtsListedAndDtsHdMissing() {
+        assertTrue(IecPassthroughAudioSink.outputTakesDtsOnly(setOf(C.ENCODING_AC3, C.ENCODING_E_AC3, C.ENCODING_DTS)))
+        assertFalse(IecPassthroughAudioSink.outputTakesDtsOnly(setOf(C.ENCODING_DTS, C.ENCODING_DTS_HD)))
+        assertFalse(IecPassthroughAudioSink.outputTakesDtsOnly(setOf(C.ENCODING_AC3)))
+        assertFalse(IecPassthroughAudioSink.outputTakesDtsOnly(emptySet()))
+    }
+
+    @Test
     fun anOversizedFrameWithoutAnExtension_stillFallsBack() {
         val factory = Tracks()
         val inner = RecordingSink()
@@ -227,9 +271,16 @@ class IecDtsCoreTest {
         factory: Tracks,
         inner: RecordingSink,
         format: Format,
-        dtsHdIecEnabled: Boolean = true
+        dtsHdIecEnabled: Boolean = true,
+        dtsHdAsCore: Boolean = false
     ): IecPassthroughAudioSink {
-        val sink = IecPassthroughAudioSink(sink = inner, trackFactory = factory, dtsHdIecEnabled = dtsHdIecEnabled, keepAliveThreadEnabled = false)
+        val sink = IecPassthroughAudioSink(
+            sink = inner,
+            trackFactory = factory,
+            dtsHdIecEnabled = dtsHdIecEnabled,
+            dtsHdAsCore = { dtsHdAsCore },
+            keepAliveThreadEnabled = false
+        )
         sink.configure(format, 0, null)
         sink.play()
         return sink

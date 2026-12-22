@@ -3,6 +3,9 @@
     <string name="ai_subs_badge">KI</string>
     <string name="ai_subs_translate_into">Oversett til %1$s</string>
     <string name="ai_subs_from_service">Fra engelsk · %1$s</string>
+    <string name="ai_subs_source">Kilde: %1$s</string>
+    <string name="ai_subs_source_stream">Kilde: strømmens undertekst</string>
+    <string name="ai_subs_source_file">Kilde: filens egen undertekst</string>
     <string name="ai_subs_from_service_rougher">Fra engelsk · %1$s · grovere</string>
     <string name="ai_subs_from_english_instead">Fra engelsk i stedet · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">Fra engelsk i stedet · %1$s · grovere</string>
@@ -60,7 +63,7 @@
     <string name="ai_subs_keys_title">KI-nøkler</string>
     <string name="ai_subs_keys_sub">Din egen nøkkel for KI-oversettelse av undertekster og Scout: OpenRouter, Gemini, OpenAI, Claude eller Groq. Legges til med telefonen og lagres kryptert på denne TV-en.</string>
     <string name="ai_subs_quality_title">Oversettelser av høyere kvalitet</string>
-    <string name="ai_subs_quality_sub">OpenAI bruker GPT-6.1 Terra, og Claude blir på Sonnet. Tregere og dyrere. Gemini og Groq påvirkes ikke.</string>
+    <string name="ai_subs_quality_all_sub">Hver tjeneste bruker sin sterkere modell: GPT-6.1 Terra hos OpenAI, Gemini 3.6 Flash hos Gemini, bare Sonnet hos Claude, begge hos OpenRouter. Tregere og dyrere, innenfor den daglige grensen. Groq har én modell.</string>
     <string name="ai_subs_limit_title">Daglig KI-grense</string>
     <string name="ai_subs_limit_sub">Det meste KI kan koste på denne profilen hver dag, for oversettelse og Scout til sammen. Omtrent %1$s brukt i dag. KI settes på pause ved grensen.</string>
     <string name="ai_subs_limit_search">Det meste KI kan koste på denne profilen hver dag, for oversettelse og Scout til sammen. KI settes på pause ved grensen.</string>

@@ -1,0 +1,3 @@
+<resources>
+    <string name="seek_thumbnails_waiting_memory">このデバイスのメモリが空くのを待っています。足りないままの場合、サムネイルなしで再生を始めます。</string>
+</resources>

@@ -66,6 +66,7 @@ import com.nuvio.tv.R
 import androidx.tv.material3.Border
 import androidx.tv.material3.Card
 import androidx.tv.material3.CardDefaults
+import com.nuvio.tv.ui.v2.components.originalPressLight
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
@@ -130,16 +131,9 @@ fun ContentCard(
     val cardDepthStyle = LocalCardDepthStyle.current
     val globalLandscape = LocalLandscapePosterMode.current
     val effectivePosterShape = if (globalLandscape) PosterShape.LANDSCAPE else item.posterShape
-    val baseCardWidth = when (effectivePosterShape) {
-        PosterShape.POSTER -> posterCardStyle.width
-        PosterShape.LANDSCAPE -> posterCardStyle.height
-        PosterShape.SQUARE -> 170.dp
-    }
-    val baseCardHeight = when (effectivePosterShape) {
-        PosterShape.POSTER -> posterCardStyle.height
-        PosterShape.LANDSCAPE -> posterCardStyle.height / PosterShape.LANDSCAPE.aspectRatio()
-        PosterShape.SQUARE -> 170.dp
-    }
+    val baseCardSize = contentCardBaseSize(effectivePosterShape, posterCardStyle)
+    val baseCardWidth = baseCardSize.width
+    val baseCardHeight = baseCardSize.height
     // Landscape cards are already 16:9 — expanded width equals base width (no size change).
     val expandedCardWidth = if (globalLandscape) baseCardWidth else baseCardHeight * BACKDROP_ASPECT_RATIO
     val effectiveExpandEnabled = backdropExpansionEnabled
@@ -357,7 +351,7 @@ fun ContentCard(
                     onClick()
                 }
             },
-            modifier = Modifier
+            modifier = Modifier.originalPressLight(cardShape)
                 .fillMaxWidth()
                 .nuvioV2Focus(isFocused, cardShape, stationary = true)
                 .onFocusChanged { state ->
@@ -435,7 +429,8 @@ fun ContentCard(
                     shape = cardShape
                 )
             ),
-            scale = CardDefaults.scale(focusedScale = if (isV2) 1f else posterCardStyle.focusedScale)
+            scale = CardDefaults.scale(focusedScale = if (isV2) 1f else posterCardStyle.focusedScale,
+                pressedScale = com.nuvio.tv.ui.v2.components.arcPressedScale(posterCardStyle.focusedScale))
         ) {
             Box(
                 modifier = Modifier
@@ -628,6 +623,7 @@ fun ContentCard(
                                 focused = isFocused,
                                 style = MaterialTheme.typography.titleMedium,
                                 color = Color.White,
+                                modifier = Modifier.fillMaxWidth(),
                             )
                         }
                     }
@@ -823,6 +819,86 @@ fun ContentCard(
                 }
             }
             } // Box clipToBounds
+        }
+        if (!showLabels && focusedPosterBackdropExpandEnabled) {
+            Spacer(modifier = Modifier.height(9.dp))
+        }
+    }
+}
+
+internal fun contentCardBaseSize(shape: PosterShape, style: PosterCardStyle): androidx.compose.ui.unit.DpSize =
+    when (shape) {
+        PosterShape.POSTER -> androidx.compose.ui.unit.DpSize(style.width, style.height)
+        PosterShape.LANDSCAPE -> androidx.compose.ui.unit.DpSize(style.height, style.height / PosterShape.LANDSCAPE.aspectRatio())
+        PosterShape.SQUARE -> androidx.compose.ui.unit.DpSize(170.dp, 170.dp)
+    }
+
+/** A loading card in a row that is still fetching: a shimmer slot that never takes focus. */
+internal fun isUnfocusablePlaceholderCard(index: Int, item: MetaPreview): Boolean =
+    index > 0 && item.id.startsWith("__placeholder_") && item.poster == PLACEHOLDER_IMAGE_URL
+
+/**
+ * Draws what [ContentCard] draws for an unfocused placeholder, without the focus, press, artwork and
+ * trailer state a card that can never be focused does not use. A row of these composes in a fraction
+ * of the time, which is what a search pays on every letter while its rows load.
+ */
+@Composable
+internal fun PlaceholderContentCard(
+    item: MetaPreview,
+    modifier: Modifier = Modifier,
+    posterCardStyle: PosterCardStyle = PosterCardDefaults.Style,
+    showLabels: Boolean = true,
+    placeholderShimmerOffsetState: State<Float>? = null,
+    focusedPosterBackdropExpandEnabled: Boolean = false
+) {
+    val isV2 = LocalV2Appearance.current != null
+    val cardShape = remember(posterCardStyle.cornerRadius) { RoundedCornerShape(posterCardStyle.cornerRadius) }
+    val globalLandscape = LocalLandscapePosterMode.current
+    val size = contentCardBaseSize(if (globalLandscape) PosterShape.LANDSCAPE else item.posterShape, posterCardStyle)
+    val effectiveExpandEnabled = focusedPosterBackdropExpandEnabled && !isV2
+    Column(horizontalAlignment = Alignment.Start, modifier = modifier.width(size.width)) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(size.height)
+                .clip(cardShape)
+                .nuvioCardDepth(
+                    shape = cardShape,
+                    surface = CardDepthSurface.POSTERS,
+                    style = LocalCardDepthStyle.current
+                )
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .semantics { this.contentDescription = item.name }
+                    .placeholderCardShimmer(
+                        shimmerOffsetState = placeholderShimmerOffsetState
+                            ?: rememberPlaceholderShimmerOffsetState(label = "classicPlaceholderShimmer"),
+                        backgroundColor = NuvioTheme.colors.BackgroundCard
+                    )
+            )
+        }
+        if (showLabels) {
+            Box(modifier = Modifier.fillMaxWidth().clipToBounds().graphicsLayer {}) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = NuvioTheme.spacing.sm)
+                        .then(
+                            if (focusedPosterBackdropExpandEnabled) {
+                                Modifier.defaultMinSize(minHeight = 60.dp)
+                            } else Modifier
+                        )
+                ) {
+                    ContentCardCollapsedLabels(
+                        name = item.name,
+                        releaseInfo = item.releaseInfo,
+                        focused = false,
+                        reserveExpandSpace = effectiveExpandEnabled
+                    )
+                }
+            }
         }
         if (!showLabels && focusedPosterBackdropExpandEnabled) {
             Spacer(modifier = Modifier.height(9.dp))

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="coming_up_filter_on_hold">Series en pausa</string>
+    <string name="coming_up_filter_on_hold_sub">Series que pusiste en pausa en Simkl</string>
+    <string name="coming_up_filter_not_started">Series sin empezar</string>
+    <string name="coming_up_filter_not_started_sub">Guardadas en una lista, Plan to watch o tu biblioteca, sin nada visto</string>
+    <string name="coming_up_filter_films">Películas</string>
+    <string name="coming_up_filter_films_sub">Próximas películas que guardaste</string>
+</resources>

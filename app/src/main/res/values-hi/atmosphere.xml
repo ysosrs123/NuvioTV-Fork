@@ -24,6 +24,8 @@
     <string name="atmosphere_theme_cinema">सिनेमा नाइट</string>
     <string name="atmosphere_theme_sakura">साकुरा</string>
     <string name="atmosphere_theme_neon">नियॉन सिटी</string>
+    <string name="atmosphere_theme_noir">न्वार</string>
+    <string name="atmosphere_theme_bioluminescent">जैवदीप्ति</string>
 
     <string name="atmosphere_when_christmas">1 से 26 दिसंबर</string>
     <string name="atmosphere_when_new_year">31 दिसंबर और 1 जनवरी</string>
@@ -71,6 +73,8 @@
     <string name="atmosphere_about_cinema">धूल और बारीक फ़िल्म ग्रेन वाली प्रोजेक्टर की किरण</string>
     <string name="atmosphere_about_sakura">चेरी ब्लॉसम की पंखुड़ियाँ और हल्की गुलाबी तस्वीर</string>
     <string name="atmosphere_about_neon">शहर की रोशनी, हल्की बारिश और बैंगनी तस्वीर</string>
+    <string name="atmosphere_about_noir">श्वेत-श्याम, शीशे पर बारिश और ब्लाइंड्स से आती रोशनी</string>
+    <string name="atmosphere_about_bioluminescent">रात का गहरा पानी, जहाँ हर हलचल जीवित रोशनी का एक घेरा भेजती है</string>
     <string name="atmosphere_try_hint">होम पर %1$d सेकंड के लिए आज़माने को OK दबाकर रखें</string>
     <string name="atmosphere_quiet_small_device">चलने वाले प्रभाव बंद हैं: यह डिवाइस इनके लिए बहुत कमज़ोर है</string>
     <string name="atmosphere_quiet_animations_off">चलने वाले प्रभाव बंद हैं क्योंकि इस डिवाइस पर एनिमेशन बंद हैं</string>

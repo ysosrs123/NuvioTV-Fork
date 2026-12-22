@@ -19,6 +19,7 @@ import javax.inject.Singleton
 import kotlinx.coroutines.async
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withTimeoutOrNull
 
 data class SkipInterval(
     val startTime: Double, // seconds
@@ -97,21 +98,20 @@ class SkipIntroRepository @Inject constructor(
         val introDbDeferred = async {
             if (introDbConfigured) fetchFromIntroDb(imdbId, season, episode) else emptyList()
         }
-        // Resolve IMDB -> season-specific MAL/AniList via Simkl episode mapping
-        val simklIdsDeferred = async { simklResolver.resolveIdsForImdbEpisode(imdbId, season, episode) }
-        val simklIds = simklIdsDeferred.await()
+        // AniSkip and Anime-Skip number each anime entry's episodes from 1, so they need the entry that holds this
+        // TVDB episode and the number it has there. A slow Simkl must not cost IntroDB's answer.
+        val resolved = withTimeoutOrNull(SIMKL_DEADLINE_MS) {
+            simklResolver.resolveIdsForImdbEpisode(imdbId, season, episode)
+                ?.let { it to simklResolver.getEpisodeMapping(it.simklId, it.type) }
+        }
+        val simklIds = resolved?.first
+        val mapping = resolved?.second.orEmpty()
         val malId = simklIds?.mal
         val anilistId = simklIds?.anilist
-
-        // Remap the TVDB episode number to the anime-entry-local episode number.
-        // When the resolved entry owns a specific TVDB season, its episode mapping
-        // tells us which anime episode corresponds to the requested TVDB episode.
-        val animeEpisode = if (simklIds != null) {
-            val mapping = simklResolver.getEpisodeMapping(simklIds.simklId, simklIds.type)
-            mapping.firstOrNull { it.tvdbSeason == season && it.tvdbEpisode == episode }
-                ?.animeEpisode
-                ?: episode
-        } else episode
+        val mappedEpisode = mapping.firstOrNull { it.tvdbSeason == season && it.tvdbEpisode == episode }?.animeEpisode
+        val animeEpisode = mappedEpisode ?: episode
+        // An anime episode that couldn't be placed may only have met a failed request: ask again next time.
+        val settled = simklIds != null && (simklIds.type != "anime" || mappedEpisode != null)
 
         val aniSkipDeferred = async {
             if (malId != null) fetchFromAniSkip(malId, animeEpisode) else emptyList()
@@ -124,7 +124,7 @@ class SkipIntroRepository @Inject constructor(
             introDbDeferred.await(),
             aniSkipDeferred.await(),
             animeSkipDeferred.await()
-        ).also { cache[cacheKey] = it }
+        ).also { if (settled) cache[cacheKey] = it }
     }
 
     suspend fun getSkipIntervalsForMal(
@@ -323,6 +323,10 @@ class SkipIntroRepository @Inject constructor(
         val showIds = response.body()?.data?.findShowsByExternalId?.map { it.id } ?: return emptyList()
         animeSkipShowIdCache[cacheKey] = showIds
         return showIds
+    }
+
+    private companion object {
+        const val SIMKL_DEADLINE_MS = 8_000L
     }
 }
 

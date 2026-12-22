@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Nuvio-test additions -->
+    <string name="speech_subs_row">Beszédből (angol)</string>
+    <string name="speech_subs_offer">Ezen az eszközön készül · ingyenes · semmi sem kerül elküldésre</string>
+    <string name="speech_subs_too_slow">Túl lassú ezen az eszközön</string>
+    <string name="speech_subs_downloading">Előkészítés · %1$d%% / %2$d MB</string>
+    <string name="speech_subs_download_failed">A letöltés megállt · válaszd az újrapróbáláshoz</string>
+    <string name="speech_subs_listening">Hallgatás ezen az eszközön</string>
+    <string name="speech_subs_listening_ready">Hallgatás ezen az eszközön · %1$d perc kész</string>
+    <string name="speech_subs_low_memory">Szüneteltetve, amíg az eszköznek kevés a memóriája</string>
+    <string name="speech_subs_dialog_title">Feliratok készítése beszédből?</string>
+    <string name="speech_subs_dialog_body">Az Arc ezen az eszközön hallgatja a film angol hangját, és lejátszás közben írja a feliratot. Semmi sem kerül sehová elküldésre, és nem kerül semmibe. Egyszeri, %1$d MB-os letöltés kell hozzá. A sorok körülbelül 10 másodperccel a bekapcsolás után indulnak, és néhány szó hibás lehet.</string>
+    <string name="speech_subs_download">Letöltés</string>
+    <string name="speech_subs_too_slow_notice">Ez az eszköz túl lassú ahhoz, hogy film közben feliratot készítsen beszédből</string>
+    <string name="speech_subs_settings_title">Feliratok beszédből</string>
+    <string name="speech_subs_settings_sub">Ezen az eszközön a film hangjából készülő angol feliratok, a feliratmenüben választhatók</string>
+    <string name="speech_subs_switch_sub">Alapból ki van kapcsolva. Bekapcsolva a feliratmenü angol feliratot kínál, amelyet ez az eszköz készít a film hangjából. Futás közben körülbelül 350 MB memóriát használ.</string>
+    <string name="speech_subs_model_title">Beszédmodell</string>
+    <string name="speech_subs_settings_downloaded">Letöltve · %1$d MB</string>
+    <string name="speech_subs_settings_absent">Nincs letöltve</string>
+    <string name="speech_subs_settings_downloading">Letöltés · %1$d%%</string>
+    <string name="speech_subs_delete_title">Törlöd a beszédmodellt?</string>
+    <string name="speech_subs_delete_body">Ez %1$d MB-ot szabadít fel. A beszédből készülő feliratok legközelebb újra letöltést kérnek.</string>
+    <string name="speech_subs_delete">Törlés</string>
+    <string name="speech_subs_keep">Megtartás</string>
+    <string name="licenses_attributions_speech_subs_title">Feliratok beszédből</string>
+    <string name="licenses_attributions_speech_subs_body">A beszédből készülő feliratok az NVIDIA Parakeet TDT 0.6B v2 (CC-BY-4.0, NVIDIA) modellt használják a sherpa-onnx (k2-fsa) int8 exportjában, amely csak akkor töltődik le, ha kiválasztod.</string>
+</resources>

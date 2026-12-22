@@ -13,6 +13,13 @@ class IecKeepAliveLevelsTest {
     }
 
     @Test
+    fun dolbyHeldLevel_isFixedAndFitsInsideTheBuffer() {
+        assertEquals(RATE * 200L / 1000L, IecKeepAliveLevels.dolbyHeldFrames(RATE, RATE.toLong()))
+        assertEquals(RATE * 200L / 1000L, IecKeepAliveLevels.dolbyHeldFrames(RATE, 0L))
+        assertEquals(8_640L * 3L / 4L, IecKeepAliveLevels.dolbyHeldFrames(RATE, 8_640L))
+    }
+
+    @Test
     fun minimumSizeTrack_levelsFitInsideTheBuffer() {
         // A minimum-size TrueHD track: about 45 ms at 192 kHz.
         val bufferFrames = 8_640L

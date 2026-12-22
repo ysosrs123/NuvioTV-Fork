@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="licenses_attributions_seadex_body">En iyi anime yayınları. Arc yalnızca yapımın AniList numarasını gönderir. Durdurmak için Güvenilir yayın grupları altında Anime\'yi kapatın.</string>
+    <string name="stream_reason_seadex_group">SeaDex\'in en iyi bulduğu gruptan</string>
+    <string name="stream_reason_seadex_release">SeaDex\'teki en iyi anime yayını</string>
+</resources>

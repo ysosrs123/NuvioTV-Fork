@@ -91,6 +91,14 @@ fun SourceBadgeRow(
                         )
                     }
                 }
+                if (signal.bestMatch && !signal.badgesHidden) {
+                    Text(
+                        text = stringResource(R.string.stream_tier_best),
+                        fontSize = 13.sp,
+                        color = Color.White.copy(alpha = 0.75f),
+                        maxLines = 1
+                    )
+                }
                 SourceBadges(signal.facts, signal.badges, badgeHeight, signal.fileSizeBytes, signal.decimalFileSize)
             }
         }

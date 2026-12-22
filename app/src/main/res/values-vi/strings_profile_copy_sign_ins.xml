@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_copy_server_sign_ins_off">Đăng nhập máy chủ: không sao chép</string>
+    <string name="profile_copy_server_sign_ins_on">Đăng nhập máy chủ: sao chép</string>
+    <string name="profile_copy_server_sign_ins_note">Khóa API và máy chủ hiện có được giữ nguyên. Đăng nhập máy chủ cũng được sao chép, nên hồ sơ này dùng cùng tài khoản máy chủ.</string>
+</resources>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servers_silo_route_removed_notice">Silo sada koristi sopstvenu prijavu. Otvorite Podešavanja &gt; Medijski serveri da biste se ponovo prijavili.</string>
+</resources>

@@ -1,7 +1,13 @@
 package com.nuvio.tv.core.player
 
 import android.graphics.Bitmap
+import android.os.Handler
+import android.os.Looper
+import android.view.PixelCopy
+import android.view.SurfaceView
 import android.view.TextureView
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
 import kotlin.math.abs
 
 object LetterboxDetector {
@@ -65,12 +71,42 @@ class LetterboxSampler {
     fun sample(textureView: TextureView): Float? {
         if (!textureView.isAvailable) return null
         textureView.getBitmap(bitmap)
+        return detect()
+    }
+
+    /** A video plane cannot be read like a texture: one copy of its current frame is taken instead, never on Amlogic (see PauseFrost). */
+    suspend fun sample(surfaceView: SurfaceView): Float? {
+        if (com.nuvio.tv.ui.screens.player.iec.isAmlogicBox()) return null
+        val surface = surfaceView.holder.surface
+        if (released || copying || surface == null || !surface.isValid) return null
+        val copied = suspendCancellableCoroutine<Boolean> { continuation ->
+            copying = true
+            runCatching {
+                PixelCopy.request(surfaceView, bitmap, { result ->
+                    copying = false
+                    if (released) bitmap.recycle()
+                    if (continuation.isActive) continuation.resume(result == PixelCopy.SUCCESS)
+                }, Handler(Looper.getMainLooper()))
+            }.onFailure {
+                copying = false
+                if (continuation.isActive) continuation.resume(false)
+            }
+        }
+        return if (copied && !released) detect() else null
+    }
+
+    private fun detect(): Float? {
         bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
         return LetterboxDetector.detectBar(pixels, bitmap.width, bitmap.height)
     }
 
+    private var copying = false
+    private var released = false
+
+    /** A copy still on its way keeps the bitmap until it lands. */
     fun release() {
-        bitmap.recycle()
+        released = true
+        if (!copying) bitmap.recycle()
     }
 }
 

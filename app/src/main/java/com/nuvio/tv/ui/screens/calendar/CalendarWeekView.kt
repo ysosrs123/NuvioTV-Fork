@@ -78,6 +78,8 @@ import com.nuvio.tv.ui.v2.components.GlassRole
 import com.nuvio.tv.ui.v2.components.nuvioGlass
 import com.nuvio.tv.ui.v2.components.nuvioV2Focus
 import com.nuvio.tv.ui.v2.components.ObsidianGlass
+import com.nuvio.tv.ui.v2.components.arcChosenByEdge
+import com.nuvio.tv.ui.v2.components.arcChosenControl
 import com.nuvio.tv.ui.v2.components.arcControlOrOwn
 import com.nuvio.tv.ui.v2.components.arcDrawsControl
 import com.nuvio.tv.ui.v2.components.arcOriginalFocusContent
@@ -405,6 +407,7 @@ private fun CalendarWeekStrip(
         Spacer(Modifier.width(NuvioTheme.spacing.lg))
         CalendarFilter.entries.forEach { option ->
             val selected = option == filter
+            val chosenEdge = selected && arcChosenByEdge()
             CalendarFocusCard(onClick = { onFilter(option) }, shape = pill, performance = performance, focusedScale = 1.08f, control = true) { focused ->
                 Text(
                     text = stringResource(
@@ -416,14 +419,15 @@ private fun CalendarWeekStrip(
                     ),
                     style = CalendarText.pill,
                     color = when {
-                        !v2 && selected && !focused -> NuvioTheme.colors.OnSecondary
+                        !v2 && selected && !focused && !chosenEdge -> NuvioTheme.colors.OnSecondary
                         else -> arcOriginalFocusContent(focused, NuvioTheme.colors.TextPrimary)
                     },
                     modifier = Modifier
                         .then(if (v2 && focused) Modifier.nuvioGlass(GlassRole.CONTROL, focused = true, shape = pill) else Modifier)
                         .clip(pill)
                         .then(
-                            if (!v2 && focused) Modifier.calendarFocusFill(pill)
+                            if (chosenEdge) Modifier.arcChosenControl(focused, pill)
+                            else if (!v2 && focused) Modifier.calendarFocusFill(pill)
                             else Modifier.background(
                                 if (!selected) com.nuvio.tv.ui.v2.components.arcOriginalSurfaceColor(NuvioTheme.colors.BackgroundCard.copy(alpha = if (v2) 0.45f else 0.8f))
                                 else if (v2) NuvioTheme.colors.Secondary.copy(alpha = 0.16f)

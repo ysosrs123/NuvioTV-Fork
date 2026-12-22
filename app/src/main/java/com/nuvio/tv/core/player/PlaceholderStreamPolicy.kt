@@ -33,6 +33,13 @@ object PlaceholderStreamPolicy {
     const val MAX_SHARE_OF_LISTED_PERCENT = 1L
 
     /**
+     * A first answer smaller than this is a playlist, a redirect page or an error text, not a notice clip (those run
+     * 5 to 8 MB). The size rule leaves it to the player, which opens a playlist as HLS and names anything else;
+     * a notice clip this small would still be caught once the player reaches READY.
+     */
+    const val MIN_NOTICE_CLIP_BYTES = 256L * 1024L
+
+    /**
      * The runtime guard. Only titles the metadata says run longer than this are
      * subject to the floor, so clips and extras are never judged.
      */
@@ -59,6 +66,27 @@ object PlaceholderStreamPolicy {
      * runtime, so an error card read against a film's size (19.7 GB in 8 s) is caught.
      */
     const val MAX_PLAUSIBLE_BITS_PER_SECOND = 1_000_000_000L
+
+    /**
+     * An episode file this many times the expected runtime, and at least [MIN_EXTRA_LONG_DURATION_MS] longer, is
+     * likely another title served in its place. Only the report check uses it: the runtime can be the show's usual
+     * length, so a long finale looks the same and must still play.
+     */
+    const val MIN_IMPLAUSIBLE_LONG_RATIO = 1.6
+    const val MIN_EXTRA_LONG_DURATION_MS = 25L * 60L * 1000L
+
+    /** A double episode lands near twice the runtime; lengths within this share of that are left alone. */
+    const val DOUBLE_EPISODE_TOLERANCE = 0.05
+
+    fun isFarLongerThanEpisode(durationMs: Long, expectedRuntimeMs: Long): Boolean {
+        if (expectedRuntimeMs < MIN_RUNTIME_FOR_LONG_CHECK_MS) return false
+        if (durationMs < expectedRuntimeMs * MIN_IMPLAUSIBLE_LONG_RATIO) return false
+        if (durationMs - expectedRuntimeMs < MIN_EXTRA_LONG_DURATION_MS) return false
+        val double = expectedRuntimeMs * 2.0
+        return kotlin.math.abs(durationMs - double) > double * DOUBLE_EPISODE_TOLERANCE
+    }
+
+    private const val MIN_RUNTIME_FOR_LONG_CHECK_MS = 20L * 60L * 1000L
 
     sealed interface Verdict {
         /** Nothing suspicious, or not enough information to judge. Play it. */
@@ -105,6 +133,7 @@ object PlaceholderStreamPolicy {
         listedBytes: Long? = null
     ): Verdict.Reject? {
         if (alreadyDecided) return null
+        if (contentLengthBytes != null && contentLengthBytes in 1L until MIN_NOTICE_CLIP_BYTES) return null
         if (expectedRuntimeMs == null) {
             if (!filmOrEpisode || listedBytes == null || contentLengthBytes == null) return null
             if (contentLengthBytes !in 1L..MIN_PLAUSIBLE_BYTES) return null

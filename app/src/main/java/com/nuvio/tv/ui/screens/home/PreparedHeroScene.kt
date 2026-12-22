@@ -58,7 +58,7 @@ private fun PreparedHeroSceneJobs(
         launch {
             delay(HERO_TEXT_WAIT_MS)
             if (!presentation.committed) HeroSceneTrace.event("neutral-timeout", owner)
-            presentation = presentation.timeout(ticket, latest.neutralHero())
+            presentation = presentation.timeout(ticket, latest.waitingHero())
         }
         snapshotFlow { latest }
             .distinctUntilChangedBy { Triple(it.artwork, it.preview?.logo, it.enrichmentActive) }
@@ -221,6 +221,13 @@ private suspend fun decodeHeroBackdrop(
     }
     return HeroBackdropDecode(null, null, retryable)
 }
+
+/** The new title's text over the picture still on screen, until its own picture is ready. */
+internal fun ModernHeroSceneState.waitingHero() = neutralHero().copy(artPending = true)
+
+/** A missing picture that is only late keeps the last one up; a missing picture that is final clears it. */
+internal fun heroArtHeld(image: Any?, keepPrevious: Boolean, hasPrevious: Boolean) =
+    image == null && keepPrevious && hasPrevious
 
 internal fun ModernHeroSceneState.neutralHero() = copy(
     artwork = heroArtworkSelection(artwork.ownerKey), heroBackdrop = null,

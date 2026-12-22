@@ -1,0 +1,4 @@
+<resources>
+    <string name="player_check_wrong_length_title">This file may be another title</string>
+    <string name="player_check_wrong_length">This file runs %1$d min, but the episode should be about %2$d min. The source may have sent a different title. If it isn\'t the right episode, pick another source. A long finale or a special can run this long too.</string>
+</resources>

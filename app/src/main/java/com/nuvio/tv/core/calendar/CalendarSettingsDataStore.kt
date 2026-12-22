@@ -42,6 +42,7 @@ data class CalendarSettings(
     val comingUpHiddenNames: Map<String, String> = emptyMap(),
     /** Single Coming up cards the viewer removed, by [calendarComingUpRemovalKey]. */
     val comingUpRemoved: Set<String> = emptySet(),
+    val comingUpFilter: ComingUpFilter = ComingUpFilter(),
     /** The view last picked in the Calendar header (Week, List or Month), by name; null until one was picked. */
     val viewMode: String? = null
 )
@@ -61,10 +62,14 @@ internal object CalendarSettingsKeys {
     val comingUpHiddenNames = stringSetPreferencesKey("calendar_coming_up_hidden_names")
     val comingUpRemoved = stringSetPreferencesKey("calendar_coming_up_removed")
     val viewMode = stringPreferencesKey("calendar_view_mode")
+    val comingUpOnHold = booleanPreferencesKey("calendar_coming_up_on_hold")
+    val comingUpNotStarted = booleanPreferencesKey("calendar_coming_up_not_started")
+    val comingUpFilms = booleanPreferencesKey("calendar_coming_up_films")
 
     val names: Set<String> = setOf(
         menuVisible, includePersonalLists, followOtherServices, windowDays, zoneOverride, cornerMessage, comingUpRow,
-        hiddenTitleKeys, bellOn, hiddenTitleNames, comingUpHiddenKeys, comingUpHiddenNames, comingUpRemoved, viewMode
+        hiddenTitleKeys, bellOn, hiddenTitleNames, comingUpHiddenKeys, comingUpHiddenNames, comingUpRemoved, viewMode,
+        comingUpOnHold, comingUpNotStarted, comingUpFilms
     ).mapTo(linkedSetOf()) { it.name }
 }
 
@@ -120,6 +125,11 @@ internal fun Preferences.toCalendarSettings() = CalendarSettings(
     comingUpHiddenNames = decodeCalendarHiddenNames(this[CalendarSettingsKeys.comingUpHiddenNames])
         .filterKeys { it in this[CalendarSettingsKeys.comingUpHiddenKeys].orEmpty() },
     comingUpRemoved = decodeComingUpRemoved(this[CalendarSettingsKeys.comingUpRemoved]),
+    comingUpFilter = ComingUpFilter(
+        onHoldShows = this[CalendarSettingsKeys.comingUpOnHold] ?: true,
+        notStartedShows = this[CalendarSettingsKeys.comingUpNotStarted] ?: true,
+        films = this[CalendarSettingsKeys.comingUpFilms] ?: true
+    ),
     viewMode = this[CalendarSettingsKeys.viewMode]
 )
 
@@ -185,6 +195,12 @@ class CalendarSettingsDataStore @Inject constructor(
     suspend fun setCornerMessage(enabled: Boolean) = store().edit { it[CalendarSettingsKeys.cornerMessage] = enabled }
 
     suspend fun setComingUpRow(enabled: Boolean) = store().edit { it[CalendarSettingsKeys.comingUpRow] = enabled }
+
+    suspend fun setComingUpFilter(filter: ComingUpFilter) = store().edit {
+        it[CalendarSettingsKeys.comingUpOnHold] = filter.onHoldShows
+        it[CalendarSettingsKeys.comingUpNotStarted] = filter.notStartedShows
+        it[CalendarSettingsKeys.comingUpFilms] = filter.films
+    }
 
     suspend fun setViewMode(mode: String) = store().edit { it[CalendarSettingsKeys.viewMode] = mode }
 

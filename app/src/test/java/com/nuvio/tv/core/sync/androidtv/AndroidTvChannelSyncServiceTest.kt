@@ -21,7 +21,11 @@ import io.mockk.unmockkAll
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.After
+import java.util.concurrent.ArrayBlockingQueue
+import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNotSame
 import org.junit.Before
 import org.junit.Test
 
@@ -93,6 +97,21 @@ class AndroidTvChannelSyncServiceTest {
         coVerify(exactly = 0) { manager.reconcile(any(), any()) }
         coVerify(exactly = 0) { recommendations.updateWatchNext(any(), any()) }
         coVerify(exactly = 0) { cache.getInProgressSnapshot(any()) }
+    }
+
+    @Test
+    fun `the start-up channel check runs off the calling thread`() {
+        val checkedOn = ArrayBlockingQueue<Thread>(1)
+        every { manager.isSupported() } answers {
+            checkedOn.offer(Thread.currentThread())
+            false
+        }
+
+        service.start()
+
+        val thread = checkedOn.poll(5, TimeUnit.SECONDS)
+        assertNotNull(thread)
+        assertNotSame(Thread.currentThread(), thread)
     }
 
     @Test

@@ -3,6 +3,9 @@
     <string name="ai_subs_badge">MI</string>
     <string name="ai_subs_translate_into">Fordítás ide: %1$s</string>
     <string name="ai_subs_from_service">Angolból · %1$s</string>
+    <string name="ai_subs_source">Forrás: %1$s</string>
+    <string name="ai_subs_source_stream">Forrás: a stream felirata</string>
+    <string name="ai_subs_source_file">Forrás: a fájl saját felirata</string>
     <string name="ai_subs_from_service_rougher">Angolból · %1$s · pontatlanabb</string>
     <string name="ai_subs_from_english_instead">Inkább angolból · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">Inkább angolból · %1$s · pontatlanabb</string>
@@ -60,7 +63,7 @@
     <string name="ai_subs_keys_title">MI-kulcsok</string>
     <string name="ai_subs_keys_sub">Saját kulcs az MI feliratfordításhoz és a Scouthoz: OpenRouter, Gemini, OpenAI, Claude vagy Groq. A telefonoddal adod hozzá, és titkosítva tárolódik ezen a tévén.</string>
     <string name="ai_subs_quality_title">Jobb minőségű fordítások</string>
-    <string name="ai_subs_quality_sub">Az OpenAI a GPT-6.1 Terrát használja, a Claude marad a Sonnetnél. Lassabb és drágább. A Geminit és a Groqot nem érinti.</string>
+    <string name="ai_subs_quality_all_sub">Minden szolgáltatás az erősebb modelljét használja: OpenAI-nál GPT-6.1 Terra, Gemininél Gemini 3.6 Flash, Claude-nál csak Sonnet, OpenRouternél mindkettő. Lassabb és drágább, a napi kereten belül. A Groqnak egy modellje van.</string>
     <string name="ai_subs_limit_title">MI napi korlát</string>
     <string name="ai_subs_limit_sub">Ennyi lehet legfeljebb az MI napi költsége ezen a profilon, fordítás és Scout együtt. Ma kb. %1$s fogyott. Az MI a korlátnál szünetel.</string>
     <string name="ai_subs_limit_search">Ennyi lehet legfeljebb az MI napi költsége ezen a profilon, fordítás és Scout együtt. Az MI a korlátnál szünetel.</string>

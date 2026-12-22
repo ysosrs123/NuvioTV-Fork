@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="top_groups_first">קודם קבוצות השחרור המובילות</string>
+    <string name="top_groups_first_sub">מכל מקור: הטוב ביותר ב-SeaDex, ואז רמות TRaSH 1, 2 ו-3, אם זה מתאים לטלוויזיה ולמהירות</string>
+    <string name="stream_reason_top_group">קבוצת שחרור מובילה · %1$s</string>
+</resources>

@@ -43,10 +43,19 @@ class StackBlurTest {
     }
 
     @Test
+    fun `blur transformations with the same settings are equal`() {
+        assertEquals(BlurTransformation(), BlurTransformation())
+        assertEquals(BlurTransformation().hashCode(), BlurTransformation().hashCode())
+        assertTrue(BlurTransformation(radius = 10) != BlurTransformation())
+        assertTrue(BlurTransformation(downscale = 1) != BlurTransformation())
+    }
+
+    @Test
     fun `radius shrinks with the downscale factor`() {
         assertEquals(25, BlurTransformation.scaledBlurRadius(25, 1))
         assertEquals(13, BlurTransformation.scaledBlurRadius(25, 2))
         assertEquals(6, BlurTransformation.scaledBlurRadius(25, 4))
+        assertEquals(11, BlurTransformation.scaledBlurRadius(44, 4))
         assertEquals(1, BlurTransformation.scaledBlurRadius(2, 4))
         assertEquals(25, BlurTransformation.scaledBlurRadius(25, 0))
     }

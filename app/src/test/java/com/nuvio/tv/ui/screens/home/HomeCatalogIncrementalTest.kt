@@ -122,6 +122,7 @@ class HomeCatalogIncrementalTest {
             }
         val watchProgressRepository =
             mockk<com.nuvio.tv.domain.repository.WatchProgressRepository>(relaxed = true) {
+                every { progressProviderResolved } returns kotlinx.coroutines.flow.MutableStateFlow(true)
                 every { getAllEpisodeProgress(any()) } returns flowOf(emptyMap())
             }
         val viewModel = HomeViewModel(

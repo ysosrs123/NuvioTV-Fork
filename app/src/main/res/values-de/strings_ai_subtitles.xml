@@ -3,6 +3,9 @@
     <string name="ai_subs_badge">KI</string>
     <string name="ai_subs_translate_into">Übersetzen nach %1$s</string>
     <string name="ai_subs_from_service">Aus dem Englischen · %1$s</string>
+    <string name="ai_subs_source">Quelle: %1$s</string>
+    <string name="ai_subs_source_stream">Quelle: Untertitel des Streams</string>
+    <string name="ai_subs_source_file">Quelle: Untertitel in der Datei</string>
     <string name="ai_subs_from_service_rougher">Aus dem Englischen · %1$s · gröber</string>
     <string name="ai_subs_from_english_instead">Stattdessen aus dem Englischen · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">Stattdessen aus dem Englischen · %1$s · gröber</string>
@@ -60,7 +63,7 @@
     <string name="ai_subs_keys_title">KI-Schlüssel</string>
     <string name="ai_subs_keys_sub">Ihr eigener Schlüssel für KI-Untertitelübersetzung und Scout: OpenRouter, Gemini, OpenAI, Claude oder Groq. Wird mit dem Smartphone hinzugefügt und verschlüsselt auf diesem Fernseher gespeichert.</string>
     <string name="ai_subs_quality_title">Übersetzungen mit höherer Qualität</string>
-    <string name="ai_subs_quality_sub">OpenAI nutzt GPT-6.1 Terra, Claude bleibt bei Sonnet. Langsamer und teurer. Gemini und Groq sind nicht betroffen.</string>
+    <string name="ai_subs_quality_all_sub">Jeder Dienst nutzt sein stärkeres Modell: GPT-6.1 Terra bei OpenAI, Gemini 3.6 Flash bei Gemini, nur Sonnet bei Claude, beide bei OpenRouter. Langsamer und teurer, innerhalb deines Tageslimits. Groq hat nur ein Modell.</string>
     <string name="ai_subs_limit_title">KI-Tageslimit</string>
     <string name="ai_subs_limit_sub">Die höchsten KI-Kosten pro Tag auf diesem Profil, für Übersetzung und Scout zusammen. Heute etwa %1$s verbraucht. Die KI pausiert am Limit.</string>
     <string name="ai_subs_limit_search">Die höchsten KI-Kosten pro Tag auf diesem Profil, für Übersetzung und Scout zusammen. Die KI pausiert am Limit.</string>

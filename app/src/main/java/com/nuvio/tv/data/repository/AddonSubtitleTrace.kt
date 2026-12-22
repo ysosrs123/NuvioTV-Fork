@@ -24,8 +24,8 @@ object AddonSubtitleTrace {
     fun noAddons(enabledCount: Int, type: String, id: String): String =
         "$PREFIX none enabled=$enabledCount asked=$type/$id"
 
-    fun answered(addonName: String, items: Int, kept: Int, ms: Long, path: String): String =
-        "$PREFIX addon=$addonName result=ok items=$items kept=$kept ms=$ms path=${shortPath(path)}"
+    fun answered(addonName: String, items: Int, kept: Int, ms: Long, path: String, exact: Int = 0): String =
+        "$PREFIX addon=$addonName result=ok items=$items kept=$kept exact=$exact ms=$ms path=${shortPath(path)}"
 
     fun failed(addonName: String, result: String, ms: Long, path: String): String =
         "$PREFIX addon=$addonName result=$result ms=$ms path=${shortPath(path)}"

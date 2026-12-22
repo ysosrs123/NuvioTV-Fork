@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_copy_server_sign_ins_off">Szerver-bejelentkezések: ne másolja</string>
+    <string name="profile_copy_server_sign_ins_on">Szerver-bejelentkezések: másolja</string>
+    <string name="profile_copy_server_sign_ins_note">A meglévő API-kulcsok és szerverek megmaradnak. A szerver-bejelentkezések is átmásolódnak, így ez a profil ugyanazokat a fiókokat használja.</string>
+</resources>

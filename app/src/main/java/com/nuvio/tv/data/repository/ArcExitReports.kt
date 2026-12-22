@@ -303,6 +303,11 @@ class ArcExitReports @Inject constructor(@ApplicationContext private val context
                 return@withContext null
             }
         }
+        if (exit.kind == UnexpectedExitKind.Crash && ArcCrashFile.noArcFrames(ArcCrashFile.linesFor(exit.timestampMs))) {
+            markOffered(exit)
+            ProvenOutsideTally.count(context, HELD_NO_ARC_FRAMES)
+            return@withContext null
+        }
         exit.withTraceFlag()
     }
 
@@ -410,8 +415,10 @@ class ArcExitReports @Inject constructor(@ApplicationContext private val context
         val facts = ExitFacts.lines(
             exit, BuildConfig.GIT_COMMIT, Build.FINGERPRINT, Build.VERSION.SECURITY_PATCH, recentExits(),
             ended = ArcBuildLog.at(exit.timestampMs),
-            sender = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
-        ) + listOfNotNull(exitSizeLine(exit), subreasonLine(exit))
+            sender = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+            gpu = runCatching { com.nuvio.tv.ui.brand.IntroSurfaceGuard.cachedGpu(context) }.getOrNull()
+                .let { ExitFacts.gpuLine(it?.renderer, it?.vendor) }
+        ) + listOfNotNull(exitSizeLine(exit), subreasonLine(exit), exitNoteLine(exit))
         val heartbeat = ArcHeartbeat.linesFor(exit.timestampMs, exit.pid) ?: listOf(ArcHeartbeat.missingLine(exit.timestampMs))
         val own = when (exit.kind) {
             UnexpectedExitKind.Crash -> ArcCrashFile.linesFor(exit.timestampMs).orEmpty()
@@ -442,6 +449,13 @@ class ArcExitReports @Inject constructor(@ApplicationContext private val context
         return ExitFacts.subreasonLine(runCatching { info.toString() }.getOrNull())
     }
 
+    /** What Arc noted as running when the run ended, such as the subtitle sync decoder. */
+    private fun exitNoteLine(exit: UnexpectedExit): String? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
+        val info = exitInfos().firstOrNull { it.timestamp == exit.timestampMs } ?: return null
+        return ArcExitNote.line(runCatching { info.processStateSummary }.getOrNull())
+    }
+
     private fun androidTrace(exit: UnexpectedExit): List<String>? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
         val info = exitInfos().firstOrNull { it.timestamp == exit.timestampMs } ?: return null
@@ -467,6 +481,7 @@ class ArcExitReports @Inject constructor(@ApplicationContext private val context
         const val EXIT_DESCRIPTION_MAX = 500
         const val HELD_IDLE = "box_low_memory_idle"
         const val HELD_SHORT = "box_low_memory"
+        const val HELD_NO_ARC_FRAMES = "crash_no_arc_code"
     }
 }
 
@@ -830,6 +845,15 @@ internal object ExitFacts {
         return "Android exit subreason: ${match.groupValues[1]}$name"
     }
 
+    /** The GPU as Android named it when Arc last read it; a report never reads it anew. */
+    fun gpuLine(renderer: String?, vendor: String?): String {
+        val name = renderer?.let { ReportText.rawLine(it, GPU_NAME_MAX) } ?: return "GPU: unknown (not read yet)"
+        val maker = vendor?.let { ReportText.rawLine(it, GPU_NAME_MAX) }?.takeUnless { name.contains(it, ignoreCase = true) }
+        return "GPU: $name" + (maker?.let { ", $it" } ?: "")
+    }
+
+    private const val GPU_NAME_MAX = 80
+
     fun sizeLine(pssKb: Long, rssKb: Long): String? {
         if (pssKb <= 0L && rssKb <= 0L) return null
         fun mb(kb: Long) = if (kb > 0L) "${kb shr 10} MB" else "unknown"
@@ -843,13 +867,15 @@ internal object ExitFacts {
         securityPatch: String?,
         recent: Map<UnexpectedExitKind, Int>,
         ended: ArcBuildLog.Entry? = null,
-        sender: String = ""
+        sender: String = "",
+        gpu: String? = null
     ): List<String> = buildList {
         add("--- Arc facts ---")
         val other = ended?.takeIf { it.commit != commit || (sender.isNotEmpty() && it.label != sender) }
         add("Build commit: ${(other?.commit ?: commit).ifBlank { "unknown" }}")
         if (other != null) add("Ended on: ${other.label}, report sent from $sender")
         add("Android build: ${fingerprint ?: "unknown"}, security patch ${securityPatch ?: "unknown"}")
+        gpu?.let(::add)
         if (exit.kind == UnexpectedExitKind.NativeCrash) {
             add("Signal: ${SIGNALS[exit.status] ?: "unknown"} (${exit.status})")
         }

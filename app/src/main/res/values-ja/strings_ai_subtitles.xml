@@ -3,6 +3,9 @@
     <string name="ai_subs_badge">AI</string>
     <string name="ai_subs_translate_into">%1$sに翻訳</string>
     <string name="ai_subs_from_service">英語から · %1$s</string>
+    <string name="ai_subs_source">ソース: %1$s</string>
+    <string name="ai_subs_source_stream">ソース: ストリームの字幕</string>
+    <string name="ai_subs_source_file">ソース: ファイル内の字幕</string>
     <string name="ai_subs_from_service_rougher">英語から · %1$s · 精度はやや低め</string>
     <string name="ai_subs_from_english_instead">代わりに英語から · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">代わりに英語から · %1$s · 精度はやや低め</string>
@@ -60,7 +63,7 @@
     <string name="ai_subs_keys_title">AIキー</string>
     <string name="ai_subs_keys_sub">AI字幕翻訳とScout用の自分のキー：OpenRouter、Gemini、OpenAI、ClaudeまたはGroq。スマホから追加し、このテレビに暗号化して保存されます。</string>
     <string name="ai_subs_quality_title">高品質な翻訳</string>
-    <string name="ai_subs_quality_sub">OpenAIはGPT-6.1 Terra、ClaudeはSonnetのままです。遅くなり、費用も増えます。GeminiとGroqは影響を受けません。</string>
+    <string name="ai_subs_quality_all_sub">各サービスがより高性能なモデルを使います。OpenAI は GPT-6.1 Terra、Gemini は Gemini 3.6 Flash、Claude は Sonnet のみ、OpenRouter は両方。遅く、費用も上がりますが、1日の上限内です。Groq はモデルが1つだけです。</string>
     <string name="ai_subs_limit_title">AIの1日の上限</string>
     <string name="ai_subs_limit_sub">このプロフィールでAIに1日に使える上限（翻訳とScoutの合計）。今日の使用額は約%1$sです。上限に達するとAIは一時停止します。</string>
     <string name="ai_subs_limit_search">このプロフィールでAIに1日に使える上限（翻訳とScoutの合計）。上限に達するとAIは一時停止します。</string>

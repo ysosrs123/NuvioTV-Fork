@@ -102,6 +102,38 @@ class ContinueWatchingEnrichmentCache @Inject constructor(
         return snapshotStorage.snapshotFile(kind, profileId)
     }
 
+    // Parsed snapshots by file name, read and changed only under [mutex]. Any clear, retire or reset drops them all,
+    // and every write here drops its own entry.
+    private class ParsedSnapshot(val lastModified: Long, val length: Long, val value: Any)
+    private val parsedSnapshots = mutableMapOf<String, ParsedSnapshot>()
+    private var parsedClearVersion = -1
+
+    @Suppress("UNCHECKED_CAST")
+    private fun <T : Any> readLocked(file: File, type: java.lang.reflect.Type): T? {
+        if (parsedClearVersion != _cacheCleared.value) {
+            parsedSnapshots.clear()
+            parsedClearVersion = _cacheCleared.value
+        }
+        if (!file.exists()) {
+            parsedSnapshots.remove(file.name)
+            return null
+        }
+        val lastModified = file.lastModified()
+        val length = file.length()
+        parsedSnapshots[file.name]
+            ?.takeIf { it.lastModified == lastModified && it.length == length }
+            ?.let { return it.value as T }
+        parsedSnapshots.remove(file.name)
+        val value: T = gson.fromJson(file.readText(), type) ?: return null
+        parsedSnapshots[file.name] = ParsedSnapshot(lastModified, length, value)
+        return value
+    }
+
+    private fun writeLocked(file: File, content: String) {
+        parsedSnapshots.remove(file.name)
+        atomicWrite(file, content)
+    }
+
     // Keep the existing entry points; capture ownership before dispatching or waiting for the mutex.
     suspend fun getNextUpSnapshot(): List<CachedNextUpItem> =
         getNextUpSnapshot(profileManager.activeProfileId.value)
@@ -110,10 +142,10 @@ class ContinueWatchingEnrichmentCache @Inject constructor(
         mutex.withLock {
             try {
                 if (snapshotStorage.isRetired(profileId)) return@withContext emptyList()
-                val file = snapshotFile("nextup", profileId)
-                if (!file.exists()) return@withContext emptyList()
-                gson.fromJson(file.readText(), object : TypeToken<List<CachedNextUpItem>>() {}.type)
-                    ?: emptyList()
+                readLocked<List<CachedNextUpItem>>(
+                    snapshotFile("nextup", profileId),
+                    object : TypeToken<List<CachedNextUpItem>>() {}.type
+                ) ?: emptyList()
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (e: Exception) {
@@ -130,10 +162,10 @@ class ContinueWatchingEnrichmentCache @Inject constructor(
         mutex.withLock {
             try {
                 if (snapshotStorage.isRetired(profileId)) return@withContext emptyList()
-                val file = snapshotFile("inprogress", profileId)
-                if (!file.exists()) return@withContext emptyList()
-                gson.fromJson(file.readText(), object : TypeToken<List<CachedInProgressItem>>() {}.type)
-                    ?: emptyList()
+                readLocked<List<CachedInProgressItem>>(
+                    snapshotFile("inprogress", profileId),
+                    object : TypeToken<List<CachedInProgressItem>>() {}.type
+                ) ?: emptyList()
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (e: Exception) {
@@ -190,7 +222,7 @@ class ContinueWatchingEnrichmentCache @Inject constructor(
                     return@withContext
                 }
                 try {
-                    atomicWrite(file, gson.toJson(items))
+                    writeLocked(file, gson.toJson(items))
                     writes[profileId] = WriteStamp(contentHash, System.currentTimeMillis(), snapshotStorage.fileEpoch(profileId))
                     _snapshotVersion.value++
                 } catch (cancelled: kotlinx.coroutines.CancellationException) {
@@ -226,11 +258,10 @@ class ContinueWatchingEnrichmentCache @Inject constructor(
     ) {
         try {
             val file = snapshotFile(kind, profileId)
-            if (!file.exists()) return
-            val items: List<T> = gson.fromJson(file.readText(), type) ?: return
+            val items: List<T> = readLocked(file, type) ?: return
             val kept = items.filter { contentId(it) in keepContentIds }
             if (kept.size == items.size) return
-            atomicWrite(file, gson.toJson(kept))
+            writeLocked(file, gson.toJson(kept))
             writes[profileId] = WriteStamp(kept.hashCode(), System.currentTimeMillis(), snapshotStorage.fileEpoch(profileId))
             _snapshotVersion.value++
         } catch (e: Exception) {
@@ -243,10 +274,8 @@ class ContinueWatchingEnrichmentCache @Inject constructor(
         mutex.withLock {
             try {
                 if (snapshotStorage.isRetired(profileId)) return@withContext emptyMap()
-                val file = snapshotFile("nonextup", profileId)
-                if (!file.exists()) return@withContext emptyMap()
-                gson.fromJson<Map<String, Long>>(
-                    file.readText(),
+                readLocked<Map<String, Long>>(
+                    snapshotFile("nonextup", profileId),
                     object : TypeToken<Map<String, Long>>() {}.type
                 ) ?: emptyMap()
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
@@ -262,7 +291,7 @@ class ContinueWatchingEnrichmentCache @Inject constructor(
         mutex.withLock {
             if (snapshotStorage.isRetired(profileId)) return@withContext
             try {
-                atomicWrite(snapshotFile("nonextup", profileId), gson.toJson(seeds))
+                writeLocked(snapshotFile("nonextup", profileId), gson.toJson(seeds))
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (e: Exception) {

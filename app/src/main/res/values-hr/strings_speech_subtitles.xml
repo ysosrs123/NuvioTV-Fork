@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Nuvio-test additions -->
+    <string name="speech_subs_row">Iz govora (engleski)</string>
+    <string name="speech_subs_offer">Izrađeno na ovom uređaju · besplatno · ništa se ne šalje</string>
+    <string name="speech_subs_too_slow">Prespor na ovom uređaju</string>
+    <string name="speech_subs_downloading">Priprema · %1$d%% od %2$d MB</string>
+    <string name="speech_subs_download_failed">Preuzimanje zaustavljeno · odaberi za ponovni pokušaj</string>
+    <string name="speech_subs_listening">Slušanje na ovom uređaju</string>
+    <string name="speech_subs_listening_ready">Slušanje na ovom uređaju · spremno %1$d min</string>
+    <string name="speech_subs_low_memory">Pauzirano dok uređaju nedostaje memorije</string>
+    <string name="speech_subs_dialog_title">Napraviti titlove iz govora?</string>
+    <string name="speech_subs_dialog_body">Arc sluša engleski zvuk filma na ovom uređaju i piše titlove tijekom reprodukcije. Ništa se nikamo ne šalje i ne košta ništa. Potrebno je jednokratno preuzimanje od %1$d MB. Retci počinju oko 10 sekundi nakon uključivanja, a neke riječi mogu biti pogrešne.</string>
+    <string name="speech_subs_download">Preuzmi</string>
+    <string name="speech_subs_too_slow_notice">Ovaj uređaj je prespor za izradu titlova iz govora dok se film reproducira</string>
+    <string name="speech_subs_settings_title">Titlovi iz govora</string>
+    <string name="speech_subs_settings_sub">Engleski titlovi izrađeni na ovom uređaju iz zvuka filma, biraju se u izborniku titlova</string>
+    <string name="speech_subs_switch_sub">Zadano isključeno. Kad je uključeno, izbornik titlova nudi engleske titlove izrađene na ovom uređaju iz zvuka filma. Dok radi, koristi oko 350 MB memorije.</string>
+    <string name="speech_subs_model_title">Model govora</string>
+    <string name="speech_subs_settings_downloaded">Preuzeto · %1$d MB</string>
+    <string name="speech_subs_settings_absent">Nije preuzeto</string>
+    <string name="speech_subs_settings_downloading">Preuzimanje · %1$d%%</string>
+    <string name="speech_subs_delete_title">Izbrisati model govora?</string>
+    <string name="speech_subs_delete_body">Ovo oslobađa %1$d MB. Titlovi iz govora tražit će ponovno preuzimanje sljedeći put.</string>
+    <string name="speech_subs_delete">Izbriši</string>
+    <string name="speech_subs_keep">Zadrži</string>
+    <string name="licenses_attributions_speech_subs_title">Titlovi iz govora</string>
+    <string name="licenses_attributions_speech_subs_body">Titlovi iz govora koriste NVIDIA Parakeet TDT 0.6B v2 (CC-BY-4.0, NVIDIA) u int8 sherpa-onnx izvozu (k2-fsa), koji se preuzima samo kad ga odabereš.</string>
+</resources>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="player_check_wrong_length_title">Este arquivo pode ser outro título</string>
+    <string name="player_check_wrong_length">Este arquivo tem %1$d min, mas o episódio deveria ter cerca de %2$d min. A fonte pode ter enviado outro título. Se não for o episódio certo, escolha outra fonte. Um final de temporada ou um especial também pode durar isso.</string>
+</resources>

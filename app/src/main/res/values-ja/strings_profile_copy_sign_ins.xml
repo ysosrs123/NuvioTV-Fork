@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_copy_server_sign_ins_off">サーバーのサインイン: コピーしない</string>
+    <string name="profile_copy_server_sign_ins_on">サーバーのサインイン: コピーする</string>
+    <string name="profile_copy_server_sign_ins_note">既存の API キーとサーバーはそのまま残ります。サーバーのサインインもコピーされるため、このプロフィールは同じサーバーアカウントを使います。</string>
+</resources>

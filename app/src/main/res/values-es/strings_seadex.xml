@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="licenses_attributions_seadex_body">Las mejores versiones de anime. Arc solo envía el número de AniList del título. Para detenerlo, desactiva Anime en Grupos de lanzamiento de confianza.</string>
+    <string name="stream_reason_seadex_group">del grupo mejor valorado por SeaDex</string>
+    <string name="stream_reason_seadex_release">mejor versión de anime en SeaDex</string>
+</resources>

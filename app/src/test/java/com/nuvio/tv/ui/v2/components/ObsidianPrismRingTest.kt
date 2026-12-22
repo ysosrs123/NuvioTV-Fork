@@ -66,4 +66,16 @@ class ObsidianPrismRingTest {
         ring.at(.3f, p)
         assertTrue(p[0].isFinite() && p[1].isFinite())
     }
+
+    @Test
+    fun `a sweeping ring copies no paths per frame and redraws without the card under it`() {
+        val root = listOf(java.io.File("src/main/java"), java.io.File("app/src/main/java")).first { it.isDirectory }
+        val ring = java.io.File(root, "com/nuvio/tv/ui/v2/components/ObsidianPrismRing.kt").readText()
+        val draw = ring.substringAfter("class Drawing").substringBefore("private fun grown(")
+        org.junit.Assert.assertFalse(draw.contains(".offset("))
+        org.junit.Assert.assertFalse(draw.contains("c.save()"))
+        org.junit.Assert.assertTrue(draw.contains("spots[slot].setLocalMatrix(placed[slot])"))
+        val focus = java.io.File(root, "com/nuvio/tv/ui/v2/components/NuvioFocusSurface.kt").readText()
+        org.junit.Assert.assertTrue(focus.contains("return if (focused && glint?.slide == true) decorated.graphicsLayer() else decorated"))
+    }
 }

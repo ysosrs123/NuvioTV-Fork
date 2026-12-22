@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_intro_style_title">அறிமுக பாணி</string>
+    <string name="v2_intro_style_subtitle">Arc திறக்கும்போது எந்த அறிமுகம் இயங்க வேண்டும் என்பதைத் தேர்வுசெய்யவும்</string>
+    <string name="v2_intro_glow_title">அறிமுக ஒளிர்வு</string>
+    <string name="v2_intro_glow_subtitle">பெயருக்குப் பின்னால் உங்கள் தீம் நிறத்தில் மென்மையான ஒளிர்வைக் காட்டு</string>
+</resources>

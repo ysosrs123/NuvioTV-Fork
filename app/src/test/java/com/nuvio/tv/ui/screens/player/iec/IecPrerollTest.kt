@@ -94,6 +94,29 @@ class IecPrerollTest {
     }
 
     @Test
+    fun clockSource_isLoggedOncePerPlayStretch() {
+        val track = HeadTrack()
+        val events = mutableListOf<String>()
+        val sink = sink(track, events)
+        sink.configure(eac3(), 0, null)
+        assertTrue(sink.handleBuffer(frame(0), 0L, 1))
+        clock[0] = 1_000_000_000L
+        sink.play()
+        for (i in 1 until 4) assertTrue(sink.handleBuffer(frame(i), i * FRAME_US, 1))
+        track.playOut()
+        repeat(3) { sink.getCurrentPositionUs(false) }
+        val first = events.filter { it.startsWith("iec_clock") }
+        assertEquals(1, first.size)
+        assertTrue(first.single() != "iec_clock source=none")
+
+        sink.pause()
+        sink.getCurrentPositionUs(false)
+        sink.play()
+        sink.getCurrentPositionUs(false)
+        assertEquals(2, events.count { it.startsWith("iec_clock") })
+    }
+
+    @Test
     fun resumeAndSeek_doNotWaitAgain() {
         val track = HeadTrack()
         val events = mutableListOf<String>()
@@ -113,6 +136,38 @@ class IecPrerollTest {
         assertTrue(sink.handleBuffer(frame(11), 11 * FRAME_US, 1))
         assertTrue(track.contentBytes > before)
         assertEquals(1, events.count { it.startsWith("iec_preroll_start") })
+    }
+
+    @Test
+    fun anAudioTrackChange_prerollsTheNewTrackBeforeItsSound() {
+        val first = HeadTrack()
+        val second = HeadTrack()
+        var current = first
+        val events = mutableListOf<String>()
+        val sink = sink(first, events, open = { current })
+        sink.configure(eac3(), 0, null)
+        assertTrue(sink.handleBuffer(frame(0), 0L, 1))
+        clock[0] = 1_000_000_000L
+        sink.play()
+        for (i in 1 until 4) assertTrue(sink.handleBuffer(frame(i), i * FRAME_US, 1))
+
+        // Media3's order on a track change: stop, reset, start, then the new format and its first sound.
+        sink.pause()
+        sink.reset()
+        current = second
+        sink.play()
+        sink.configure(eac3(), 0, null)
+        assertTrue(sink.handleBuffer(frame(20), 20 * FRAME_US, 1))
+        assertTrue(events.any { it.startsWith("iec_preroll_switch mode=DOLBY") })
+        assertEquals(2, events.count { it.startsWith("iec_preroll_start") })
+        assertEquals(1, second.plays)
+        assertEquals(0, second.contentBytes)
+        assertFalse(sink.handleBuffer(frame(21), 21 * FRAME_US, 1))
+
+        clock[0] += 1_000_000_000L
+        assertTrue(sink.handleBuffer(frame(21), 21 * FRAME_US, 1))
+        assertTrue(events.any { it.startsWith("iec_preroll_done") })
+        assertTrue(second.contentBytes > 0)
     }
 
     @Test
@@ -158,11 +213,12 @@ class IecPrerollTest {
         track: HeadTrack,
         events: MutableList<String> = mutableListOf(),
         prerollMs: Int = 1_000,
-        keepAlive: Boolean = true
+        keepAlive: Boolean = true,
+        open: () -> HeadTrack = { track }
     ): IecPassthroughAudioSink = IecPassthroughAudioSink(
         sink = RecordingSink(),
         trackFactory = object : IecAudioTrackFactory {
-            override fun open(sampleRate: Int, channelCount: Int, bufferSizeBytes: Int, sessionId: Int) = track
+            override fun open(sampleRate: Int, channelCount: Int, bufferSizeBytes: Int, sessionId: Int) = open()
             override fun iec61937Ready(): Boolean = true
         },
         nanoTime = { clock[0] },

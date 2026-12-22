@@ -140,6 +140,7 @@ internal fun PlayerRuntimeController.registerMpvEventRelay(view: NuvioMpvSurface
     // Changes that happened before the relay was attached are not replayed.
     markMpvTracksStale()
     markMpvChaptersStale()
+    autoSubtitleEvalGate.reset()
     val relay = MpvEventRelay(this, mpvEventRelayEpoch)
     mpvEventRelay = relay
     runCatching { view.mpv.addObserver(relay) }
@@ -388,6 +389,7 @@ internal fun PlayerRuntimeController.tryMpvFallbackUserAgentRetry(
     val startPositionMs = savedPosition.takeIf { it > 0L }
         ?: if (!hasRenderedFirstFrame) mpvLastRequestedStartPositionMs else 0L
     val startPercent = mpvLastRequestedStartPercent.takeIf { startPositionMs <= 0L && !hasRenderedFirstFrame }
+    autoSubtitleEvalGate.reset()
     view.setMedia(currentStreamUrl, fallbackHeaders, startPositionMs.coerceAtLeast(0L), startPercent)
     return true
 }
@@ -519,8 +521,12 @@ internal fun PlayerRuntimeController.maybeRunMpvNoProgressCheck(
  */
 private fun PlayerRuntimeController.onMpvNoProgress(view: NuvioMpvSurfaceView, positionMs: Long) {
     val bitstream = view.bitstreamSoundActive
-    Log.w(PlayerRuntimeController.TAG, "MPV_NO_PROGRESS: position stuck at ${positionMs}ms bitstream=$bitstream")
-    playbackAnalyticsDiagnostics.recordRawEventLine("MPV_NO_PROGRESS: positionMs=$positionMs bitstream=$bitstream")
+    val sync = view.frameTiming()?.videoSync ?: "-"
+    val audioOut = view.audioOutputFormatName() ?: "-"
+    Log.w(PlayerRuntimeController.TAG, "MPV_NO_PROGRESS: position stuck at ${positionMs}ms bitstream=$bitstream sync=$sync audioOut=$audioOut")
+    playbackAnalyticsDiagnostics.recordRawEventLine(
+        "MPV_NO_PROGRESS: positionMs=$positionMs bitstream=$bitstream sync=$sync audioOut=$audioOut"
+    )
     if (mpvNoProgressRetriesDecodedSound(bitstream, currentStreamUrl, mpvDecodedSoundStreamUrls)) {
         mpvDecodedSoundStreamUrls.add(currentStreamUrl)
         Log.w(PlayerRuntimeController.TAG, "MPV_SOUND_FALLBACK: playback stalled (no_progress); the retry decodes the sound")

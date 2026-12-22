@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="licenses_attributions_seadex_body">Οι καλύτερες κυκλοφορίες anime. Το Arc στέλνει μόνο τον αριθμό AniList του τίτλου. Για διακοπή, απενεργοποιήστε το Anime στις Αξιόπιστες ομάδες κυκλοφορίας.</string>
+    <string name="stream_reason_seadex_group">από την ομάδα που το SeaDex θεωρεί καλύτερη</string>
+    <string name="stream_reason_seadex_release">καλύτερη κυκλοφορία anime στο SeaDex</string>
+</resources>

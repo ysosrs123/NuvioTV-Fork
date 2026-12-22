@@ -218,6 +218,7 @@
     <string name="detail_added_to_library">Toegevoegd aan bibliotheek</string>
     <string name="cd_in_library">In bibliotheek</string>
     <string name="detail_removed_from_library">Verwijderd uit bibliotheek</string>
+    <string name="library_added_to_status">Toegevoegd aan %1$s</string>
     <string name="detail_episode_marked_watched">Aflevering gemarkeerd als bekeken</string>
     <string name="detail_episode_marked_unwatched">Aflevering gemarkeerd als onbekeken</string>
     <string name="detail_episode_marked_rewatched">Aflevering gemarkeerd als opnieuw bekeken</string>
@@ -3579,6 +3580,7 @@
     <string name="autosync_label_synced">Automatisch gesynchroniseerd</string>
     <string name="autosync_status_title">Auto Sync-status</string>
     <string name="autosync_status_synced">Gesynchroniseerd</string>
+    <string name="autosync_status_partial">Gedeeltelijk gesynchroniseerd</string>
     <string name="autosync_status_not_needed">Niet nodig</string>
     <string name="autosync_status_in_progress">Bezig</string>
     <string name="autosync_status_no_fit">Komt mogelijk niet overeen</string>
@@ -3655,7 +3657,7 @@
     <string name="licenses_attributions_subtitle_fonts_title">Lettertypen van ondertiteling</string>
     <string name="licenses_attributions_subtitle_fonts_body">Roboto, Montserrat, Asap Condensed en Noto Sans (met Noto Sans Arabic, Hebrew, Devanagari, Bengali en Tamil) door The Roboto Project Authors, The Montserrat Project Authors, The Asap Project Authors en The Noto Project Authors. Gelicentieerd onder de SIL Open Font License, Version 1.1.</string>
     <string name="licenses_attributions_media_servers_title">Jellyfin, Emby, Silo en Plex</string>
-    <string name="licenses_attributions_media_servers_body">Nuvio Arc maakt verbinding met je eigen Jellyfin-, Emby, Silo- of Plex-server. De namen en logo\'s zijn eigendom van hun eigenaren. Nuvio Arc is niet verbonden aan of onderschreven door Jellyfin, Emby of Silo.</string>
+    <string name="licenses_attributions_media_servers_body">Nuvio Arc maakt verbinding met je eigen Jellyfin-, Emby, Silo- of Plex-server. De namen en logo\'s zijn eigendom van hun eigenaren. Nuvio Arc is niet verbonden aan of onderschreven door Plex, Jellyfin, Emby of Silo.</string>
     <string name="licenses_attributions_trash_title">TRaSH Guides</string>
     <string name="licenses_attributions_trash_body">Lijsten met releasegroepen. MIT-licentie.</string>
     <string name="licenses_attributions_libdovi_title">libdovi</string>
@@ -3751,7 +3753,6 @@
     <string name="autoplay_quality_rules_title">Kwaliteitsregels</string>
     <string name="autoplay_quality_rules_subtitle">Filters, sortering en rangen voor releasegroepen in Verbonden services.</string>
     <string name="stream_sort_sources">Bronnen sorteren</string>
-    <string name="stream_sort_sources_sub">Volgorde van de streamlijst. Beide gesorteerde opties volgen de resolutievolgorde in je Kwaliteitsregels.</string>
     <string name="stream_sort_sources_source_order">Volgorde van de bronnen</string>
     <string name="stream_sort_sources_best_first">Beste kwaliteit eerst</string>
     <string name="stream_sort_sources_resolution_then_size">Resolutie, dan grootte</string>
@@ -4115,7 +4116,6 @@
     <string name="v2_page_background_plain">Effen</string>
     <string name="v2_page_background_help">Stijl volgen geeft elke stijl een eigen pagina: de afbeelding van de titel achter Frosted Glass, zwart achter Pure Black en Obsidian. Afbeelding toont altijd de gekozen titel, en Instellingen houdt de laatste vast. Effen is de pagina van de stijl zonder afbeeldingen.</string>
     <string name="v2_colour_from_artwork">Uit de afbeelding</string>
-    <string name="v2_colour_from_artwork_elsewhere">Elke titel heeft op zijn pagina\'s een eigen kleur. Elders: %1$s.</string>
     <string name="theme_color_silver">Zilver</string>
     <string name="v2_glint_ring_title">Glinsterring</string>
     <string name="v2_glint_frost">Matglans</string>
@@ -4246,9 +4246,9 @@
     <string name="seek_thumbnails_mode_all">Alle resoluties, ook 4K</string>
     <string name="seek_thumbnails_mode_all_desc">SD-, HD- en 4K-titels. Op kleinere apparaten worden sommige 4K-miniaturen alleen gemaakt tijdens pauze of nadat je stopt met kijken.</string>
     <string name="seek_thumbnails_prepare_title">Miniaturen maken voor het afspelen</string>
-    <string name="seek_thumbnails_prepare_subtitle">Maak de miniaturen van een titel voordat het afspelen begint.</string>
+    <string name="seek_thumbnails_prepare_subtitle">Maak de miniaturen van een titel voordat het afspelen begint. Vooral handig voor 4K-titels op kleinere apparaten.</string>
     <string name="seek_thumbnails_prepare_off">Uit</string>
-    <string name="seek_thumbnails_prepare_off_desc">Meteen afspelen; miniaturen worden gemaakt tijdens pauze en nadat je stopt met kijken.</string>
+    <string name="seek_thumbnails_prepare_off_desc">Meteen afspelen; miniaturen worden gemaakt tijdens het afspelen. Op kleinere apparaten worden 4K-miniaturen gemaakt tijdens pauze en nadat je stopt met kijken.</string>
     <string name="seek_thumbnails_prepare_on">Aan</string>
     <string name="seek_thumbnails_prepare_on_desc">Maak de miniaturen van een titel voordat die begint. \"Nu kijken\" of Terug start het afspelen op elk moment.</string>
     <string name="seek_thumbnails_prepare_on_small_desc">Op dit apparaat worden 4K-films geladen nadat hun miniaturen zijn gemaakt.</string>

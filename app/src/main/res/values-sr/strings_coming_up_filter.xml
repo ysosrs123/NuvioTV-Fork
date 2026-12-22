@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="coming_up_filter_on_hold">Серије на чекању</string>
+    <string name="coming_up_filter_on_hold_sub">Серије које сте ставили на чекање у Simkl-у</string>
+    <string name="coming_up_filter_not_started">Серије које још нисте почели</string>
+    <string name="coming_up_filter_not_started_sub">Сачуване на листи за гледање, Plan to watch или у библиотеци, без ичега одгледаног</string>
+    <string name="coming_up_filter_films">Филмови</string>
+    <string name="coming_up_filter_films_sub">Предстојећи филмови које сте сачували</string>
+</resources>

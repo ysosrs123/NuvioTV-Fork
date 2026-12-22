@@ -117,4 +117,47 @@ class RequestBudgetTest {
         ledger.setUnhurried(false)
         ledger.acquire(store13, maxWaitMs = 1_000L) { fail("gap is over"); false }.close()
     }
+
+    @Test fun torBoxThumbnailsStartAtMostTwoHundredAMinuteAfterTheBurst() {
+        val ledger = ConnectionLedger(clock = { now }, wallClock = { 0L }, budgetHolds = { false })
+        repeat(ConnectionLedger.TORBOX_BURST) {
+            ledger.acquire(nexus, maxWaitMs = 1_000L) { fail("burst ${it + 1} waited"); false }.close()
+        }
+        var waitedMs = 0L
+        ledger.acquire(store27, maxWaitMs = 5_000L) {
+            now += 50
+            waitedMs += 50
+            false
+        }.close()
+        assertTrue("waited $waitedMs ms", waitedMs in 300L..350L)
+        repeat(20) { ledger.acquire("https://server.example.com/a", maxWaitMs = 1_000L) { fail("not TorBox"); false }.close() }
+        now += 60_000L
+        repeat(ConnectionLedger.TORBOX_BURST) {
+            ledger.acquire(nexus, maxWaitMs = 1_000L) { fail("refilled ${it + 1} waited"); false }.close()
+        }
+    }
+
+    @Test fun afterTheBurstTheNextTorBoxThumbnailStartsWithinOneRefill() {
+        val start = System.nanoTime()
+        val ledger = ConnectionLedger(clock = { (System.nanoTime() - start) / 1_000_000L }, wallClock = { 0L }, budgetHolds = { false })
+        repeat(ConnectionLedger.TORBOX_BURST) { ledger.acquire(nexus, maxWaitMs = 1_000L).close() }
+        val before = System.nanoTime()
+        ledger.acquire(nexus, maxWaitMs = 5_000L).close()
+        val waitedMs = (System.nanoTime() - before) / 1_000_000L
+        assertTrue("waited $waitedMs ms", waitedMs <= 60_000L / ConnectionLedger.TORBOX_PER_MINUTE + 250L)
+    }
+
+    @Test fun aTorBoxThumbnailGivesUpWhenNoTokenComesBack() {
+        val ledger = ConnectionLedger(clock = { 0L }, wallClock = { 0L }, budgetHolds = { false })
+        repeat(ConnectionLedger.TORBOX_BURST) { ledger.acquire(nexus, maxWaitMs = 1_000L).close() }
+        val before = System.nanoTime()
+        try {
+            ledger.acquire(nexus, maxWaitMs = 500L).close()
+            fail("started without a token")
+        } catch (_: ConnectionLedger.NoSlotException) {
+        }
+        assertTrue((System.nanoTime() - before) / 1_000_000L < 2_000L)
+        ledger.refillTorBox()
+        ledger.acquire(nexus, maxWaitMs = 500L) { fail("waited after a refill"); false }.close()
+    }
 }

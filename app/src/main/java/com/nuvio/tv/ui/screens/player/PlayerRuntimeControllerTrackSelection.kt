@@ -408,22 +408,56 @@ internal fun PlayerRuntimeController.disableSubtitles() {
     }
 }
 
+internal enum class SubtitleTimingRefreshAction {
+    NONE,
+    REPAINT_SIDECAR,
+    INVALIDATE_LIBASS_OVERLAY,
+    BOUNCE_MEDIA3_TEXT_TRACKS,
+}
+
+internal fun resolveSubtitleTimingRefreshAction(
+    isMpvEngine: Boolean,
+    hasSelectedSubtitle: Boolean,
+    isSidecarAddonActive: Boolean,
+    isExternalLibassActive: Boolean,
+): SubtitleTimingRefreshAction = when {
+    isMpvEngine || !hasSelectedSubtitle -> SubtitleTimingRefreshAction.NONE
+    isSidecarAddonActive -> SubtitleTimingRefreshAction.REPAINT_SIDECAR
+    isExternalLibassActive -> SubtitleTimingRefreshAction.INVALIDATE_LIBASS_OVERLAY
+    else -> SubtitleTimingRefreshAction.BOUNCE_MEDIA3_TEXT_TRACKS
+}
+
 internal fun PlayerRuntimeController.refreshActiveSubtitleTrackAfterTimingChange() {
     // MPV applies delay via setSubtitleDelayMs; live Exo delay is applied by
-    // SubtitleOffsetRenderer. This path only exists to flush any cue already on
-    // screen under the previous offset. It must re-apply the active override
-    // after re-enabling TEXT - otherwise the track stays selected in UI but
-    // ExoPlayer has no TEXT override and subtitles disappear (issue #2710).
-    if (isUsingMpvEngine()) return
+    // SubtitleOffsetRenderer (or AssHandler.subtitleDelayUs for external libass tracks).
+    // The TEXT bounce below only exists to flush Media3 cues already on screen under the
+    // previous offset. It must re-apply the active override after re-enabling TEXT -
+    // otherwise the track stays selected in UI but ExoPlayer has no TEXT override and
+    // subtitles disappear (issue #2710).
     val player = _exoPlayer ?: return
     val state = _uiState.value
-    if (state.selectedAddonSubtitle == null && state.selectedSubtitleTrackIndex < 0) return
-
-    // Sidecar path applies delay via position offset in the render loop — force a fresh paint.
-    if (isSidecarAddonSubtitleActive()) {
-        lastSidecarCueSignature = null
-        renderSidecarCuesAtCurrentPosition()
-        return
+    when (
+        resolveSubtitleTimingRefreshAction(
+            isMpvEngine = isUsingMpvEngine(),
+            hasSelectedSubtitle = state.selectedAddonSubtitle != null || state.selectedSubtitleTrackIndex >= 0,
+            isSidecarAddonActive = isSidecarAddonSubtitleActive(),
+            isExternalLibassActive = isLibassExternalAddonSubtitleActive(),
+        )
+    ) {
+        SubtitleTimingRefreshAction.NONE -> return
+        SubtitleTimingRefreshAction.REPAINT_SIDECAR -> {
+            // Sidecar path applies delay via position offset in the render loop — force a fresh paint.
+            lastSidecarCueSignature = null
+            renderSidecarCuesAtCurrentPosition()
+            return
+        }
+        SubtitleTimingRefreshAction.INVALIDATE_LIBASS_OVERLAY -> {
+            // External libass tracks apply delay via AssHandler.subtitleDelayUs; bouncing Media3
+            // TEXT tracks would re-enable a previously selected embedded subtitle alongside libass.
+            invalidateLibassOverlay()
+            return
+        }
+        SubtitleTimingRefreshAction.BOUNCE_MEDIA3_TEXT_TRACKS -> Unit
     }
 
     // Force a renderer reset so stale cues from the old delay do not linger on screen.
@@ -440,6 +474,9 @@ internal fun PlayerRuntimeController.refreshActiveSubtitleTrackAfterTimingChange
         val latestAddon = latestState.selectedAddonSubtitle
         val latestInternalIndex = latestState.selectedSubtitleTrackIndex
         if (latestAddon == null && latestInternalIndex < 0) {
+            return@launch
+        }
+        if (isSidecarAddonSubtitleActive() || isLibassExternalAddonSubtitleActive()) {
             return@launch
         }
 
@@ -611,13 +648,7 @@ internal fun PlayerRuntimeController.selectAddonSubtitle(subtitle: Subtitle, for
             var via = "file"
             val localPath = if (com.nuvio.tv.core.usenet.UsenetSidecar.isSubtitleUrl(subtitle.url)) subtitle.url else try {
                 val decodedBody = downloadSubtitleBody(subtitle.url, subtitle.lang, subtitle.headers)
-                val sanitized = SubtitleMojibakeSanitizer.sanitize(decodedBody).toString()
-                val cacheDir = java.io.File(context.cacheDir, "subtitles").also { it.mkdirs() }
-                com.nuvio.tv.core.player.sweepOldMpvSubtitleFilesOnce(cacheDir)
-                val ext = if (subtitle.url.contains(".vtt", ignoreCase = true)) "vtt" else "srt"
-                val file = java.io.File(cacheDir, "mpv_${subtitle.id.hashCode()}.$ext")
-                file.writeText(sanitized, Charsets.UTF_8)
-                file.absolutePath
+                writeMpvAddonSubtitleFile(context.cacheDir, subtitle.id, subtitle.url, decodedBody).absolutePath
             } catch (e: CancellationException) {
                 throw e
             } catch (e: com.nuvio.tv.core.player.SubtitleArchiveException) {
@@ -663,6 +694,13 @@ internal fun PlayerRuntimeController.selectAddonSubtitle(subtitle: Subtitle, for
             if (isSidecarAddonSubtitleActive()) {
                 lastSidecarCueSignature = null
                 renderSidecarCuesAtCurrentPosition()
+            } else if (
+                isLibassExternalAddonSubtitleActive() &&
+                player.getAssHandlerCompat()?.hasExternalTrack() != true &&
+                libassAddonSubtitleJob?.isActive != true
+            ) {
+                // Retry an external libass ASS download that failed earlier.
+                startLibassAddonSubtitle(subtitle)
             }
             return@let
         }
@@ -926,6 +964,15 @@ internal fun PlayerRuntimeController.persistTrackPreference() {
         scope.launch {
             trackPreferenceDataStore.saveSubtitleDelayMs(vid, currentDelayMs.takeIf { it != 0 })
         }
+    }
+}
+
+/** A delay step saves only the delay, and a run of steps saves once they pause. */
+internal fun PlayerRuntimeController.persistSubtitleDelaySoon() {
+    val vid = currentVideoId?.takeIf { it.isNotBlank() } ?: return
+    val delayMs = _uiState.value.subtitleDelayMs
+    subtitleDelaySave.submit {
+        trackPreferenceDataStore.saveSubtitleDelayMs(vid, delayMs.takeIf { it != 0 })
     }
 }
 

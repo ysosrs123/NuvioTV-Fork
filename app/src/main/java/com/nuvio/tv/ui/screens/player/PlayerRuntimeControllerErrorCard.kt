@@ -334,15 +334,20 @@ private fun PlayerRuntimeController.softwareDecodeCheckCard(): PlayerErrorCard? 
 
 /**
  * The check for a report while the player waits with no card on screen: a server that stopped taking connections,
- * since the start or since playing stopped to buffer.
+ * or servers that keep answering with a server error, since the start or since playing stopped to buffer.
  */
 internal fun PlayerRuntimeController.stallCheckCard(nowMs: Long = SystemClock.elapsedRealtime()): PlayerErrorCard? {
     val player = _exoPlayer ?: return null
     val waiting = _uiState.value.error != null || player.playbackState == Player.STATE_BUFFERING
     val sinceMs = if (hasRenderedFirstFrame) rebufferStartedAtMs else PlaybackConnectionEvents.sessionStartMs
     val unreachable = sinceMs > 0L && PlaybackConnectionEvents.connects.unreachableSince(sinceMs)
-    if (!PlayerErrorCauses.stallIsUnreachable(waiting, sinceMs, nowMs, unreachable)) return null
-    return withSendRule(unreachableServerCard(context, reportSourceLine(), fromWatchdog = false))
+    if (PlayerErrorCauses.stallIsUnreachable(waiting, sinceMs, nowMs, unreachable)) {
+        return withSendRule(unreachableServerCard(context, reportSourceLine(), fromWatchdog = false))
+    }
+    val serverError = if (sinceMs > 0L) PlaybackConnectionEvents.connects.serverErrorSince(sinceMs) else null
+    if (!PlayerErrorCauses.stallIsServerError(waiting, sinceMs, nowMs, serverError)) return null
+    val card = httpErrorCard(context, serverError ?: return null, reportSourceLine()) ?: return null
+    return withSendRule(card)
 }
 
 /**
@@ -354,6 +359,7 @@ internal fun PlayerRuntimeController.foundCheckCard(nowMs: Long = SystemClock.el
         ?: slowDeliveryCheckCard(nowMs)
         ?: softwareDecodeCheckCard()
         ?: screenRateCheckCard()
+        ?: wrongLengthCheckCard()
         ?: return null
     val player = _exoPlayer
     val stopped = ReportOpenCheck.playbackStopped(
@@ -362,6 +368,16 @@ internal fun PlayerRuntimeController.foundCheckCard(nowMs: Long = SystemClock.el
         bufferingNow = player?.playbackState == Player.STATE_BUFFERING
     )
     return if (stopped) withSendRule(card) else card
+}
+
+/** An episode whose file runs far longer than the episode should: likely another title from the source. */
+private fun PlayerRuntimeController.wrongLengthCheckCard(): PlayerErrorCard? {
+    if (!hasRenderedFirstFrame || _uiState.value.error != null) return null
+    if (!isEpisode(contentType, currentSeason, currentEpisode)) return null
+    val expectedMs = expectedRuntimeMinutes?.takeIf { it > 0 }?.let { it * 60_000L } ?: return null
+    val durationMs = currentPlaybackDurationMs().takeIf { it > 0L } ?: lastKnownDuration.takeIf { it > 0L } ?: return null
+    if (!com.nuvio.tv.core.player.PlaceholderStreamPolicy.isFarLongerThanEpisode(durationMs, expectedMs)) return null
+    return wrongLengthCard(context, durationMs / 60_000L, expectedMs / 60_000L, reportSourceLine())
 }
 
 private fun PlayerRuntimeController.screenRateCheckCard(): PlayerErrorCard? {

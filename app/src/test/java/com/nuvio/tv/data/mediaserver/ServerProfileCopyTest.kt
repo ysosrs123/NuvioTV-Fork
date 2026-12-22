@@ -127,4 +127,33 @@ class ServerProfileCopyTest {
         assertTrue(failed)
         assertNull(persistence.values[2])
     }
+
+    @Test
+    fun withSignIns_copiedServersKeepTheirSignInUnderTheirNewReference() {
+        val source = stored(connection("a"), connection("b", provider = "plex"))
+        val merged = mergeCopiedServers(source, StoredServers(), newId, withSignIns = true)!!
+        merged.connections.forEach { copied ->
+            assertNotEquals("ref-${copied.id}", copied.credentialRef)
+            assertEquals("token-${copied.id}", merged.tokens[copied.credentialRef])
+        }
+        assertEquals(2, merged.tokens.size)
+    }
+
+    @Test
+    fun withSignIns_aServerTheTargetHasKeepsItsOwnSignIn() {
+        val source = stored(connection("a"), connection("b"))
+        val target = stored(connection("a2", server = "s-a"))
+        val merged = mergeCopiedServers(source, target, newId, withSignIns = true)!!
+        assertEquals("token-a2", merged.tokens["ref-a2"])
+        val copiedB = merged.connections.single { it.id == "b" }
+        assertEquals("token-b", merged.tokens[copiedB.credentialRef])
+        assertFalse(merged.tokens.containsValue("token-a"))
+    }
+
+    @Test
+    fun withSignIns_aServerSignedOutAtTheSourceStaysSignedOut() {
+        val source = stored(connection("a")).copy(tokens = emptyMap())
+        val merged = mergeCopiedServers(source, StoredServers(), newId, withSignIns = true)!!
+        assertTrue(merged.tokens.isEmpty())
+    }
 }

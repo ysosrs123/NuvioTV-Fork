@@ -36,6 +36,13 @@ import com.nuvio.tv.domain.model.RepositoryType
 import com.nuvio.tv.domain.model.ScraperInfo
 import com.nuvio.tv.domain.model.Stream
 import com.nuvio.tv.domain.repository.AddonRepository
+import com.nuvio.tv.domain.repository.SkippedAddon
+import com.nuvio.tv.core.health.AddonHealthModel
+import com.nuvio.tv.core.health.AddonHealthStore
+import com.nuvio.tv.core.health.HealthOutcome
+import com.nuvio.tv.core.health.HealthRecord
+import com.nuvio.tv.core.health.HealthSample
+import com.nuvio.tv.core.util.canonicalizeAddonUrl
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -136,6 +143,23 @@ class StreamRepositoryPluginIsolationTest {
         ).toList()
 
         assertEquals(1, results.count { it is NetworkResult.Success })
+    }
+
+    @Test
+    fun `an add-on that answered is no longer searching while plugins still are`() = runBlocking {
+        val harness = newHarness(listOf(compatibleScraper()))
+        val tmdbResult = CompletableDeferred<String?>()
+        coEvery { harness.tmdbService.ensureTmdbId("tt1341338", "movie") } coAnswers { tmdbResult.await() }
+        assertEquals(null, harness.repository.sourcesStillSearching("movie", "tt1341338", null, null))
+
+        val search = launch(Dispatchers.Default) {
+            harness.repository.getStreamsFromAllAddons(type = "movie", videoId = "tt1341338", season = null, episode = null).toList()
+        }
+        withTimeout(2_000) {
+            while (harness.repository.sourcesStillSearching("movie", "tt1341338", null, null) != emptySet<String>()) delay(10)
+        }
+        tmdbResult.complete(null)
+        search.join()
     }
 
     @Test
@@ -623,6 +647,97 @@ class StreamRepositoryPluginIsolationTest {
         coVerify(exactly = 0) { harness.api.getStreams(any()) }
     }
 
+    @Test
+    fun `a search before Play leaves out an add-on that keeps failing and reports it`() = runBlocking {
+        val harness = newHarness(emptyList(), addons = listOf(compatibleAddon(), failingAddon()),
+            health = mapOf(failingKey() to failingRecord()))
+        val reported = mutableListOf<SkippedAddon>()
+
+        val result = withTimeout(2_000) {
+            harness.repository.getStreamsForPrefetch("movie", "tt1341338", null, null) { reported += it }
+                .toList()
+                .last { it is NetworkResult.Success }
+        }
+
+        assertEquals(listOf("Fast Addon"), (result as NetworkResult.Success).data.map { it.addonName })
+        assertEquals(listOf(SkippedAddon("The Tavern", FAILING_URL)), reported)
+        coVerify(exactly = 0) { harness.api.getStreams(match { it.startsWith(FAILING_URL) }) }
+    }
+
+    @Test
+    fun `opening the source list still asks the failing add-on`() = runBlocking {
+        val harness = newHarness(emptyList(), addons = listOf(compatibleAddon(), failingAddon()),
+            health = mapOf(failingKey() to failingRecord()))
+
+        val result = withTimeout(2_000) {
+            harness.repository.getStreamsFromAllAddons("movie", "tt1341338", null, null)
+                .toList()
+                .last { it is NetworkResult.Success }
+        }
+
+        assertEquals(setOf("Fast Addon", "The Tavern"), (result as NetworkResult.Success).data.map { it.addonName }.toSet())
+        coVerify(exactly = 1) { harness.api.getStreams(match { it.startsWith(FAILING_URL) }) }
+    }
+
+    @Test
+    fun `only failing add-ons left means none is left out`() = runBlocking {
+        val harness = newHarness(emptyList(), addons = listOf(failingAddon()),
+            health = mapOf(failingKey() to failingRecord()))
+        val reported = mutableListOf<SkippedAddon>()
+
+        val result = withTimeout(2_000) {
+            harness.repository.getStreamsForPrefetch("movie", "tt1341338", null, null) { reported += it }
+                .toList()
+                .last { it is NetworkResult.Success }
+        }
+
+        assertEquals(listOf("The Tavern"), (result as NetworkResult.Success).data.map { it.addonName })
+        assertTrue(reported.isEmpty())
+    }
+
+    @Test
+    fun `with add-on health off nothing is left out`() = runBlocking {
+        val harness = newHarness(emptyList(), addons = listOf(compatibleAddon(), failingAddon()), health = emptyMap())
+        val reported = mutableListOf<SkippedAddon>()
+
+        val result = withTimeout(2_000) {
+            harness.repository.getStreamsForPrefetch("movie", "tt1341338", null, null) { reported += it }
+                .toList()
+                .last { it is NetworkResult.Success }
+        }
+
+        assertEquals(setOf("Fast Addon", "The Tavern"), (result as NetworkResult.Success).data.map { it.addonName }.toSet())
+        assertTrue(reported.isEmpty())
+    }
+
+    @Test
+    fun `a fill asks only the add-ons it names`() = runBlocking {
+        val harness = newHarness(listOf(compatibleScraper()), addons = listOf(compatibleAddon(), failingAddon()))
+
+        val result = withTimeout(2_000) {
+            harness.repository.getStreamsFromAddons("movie", "tt1341338", null, null, listOf(FAILING_URL))
+                .toList()
+                .last { it is NetworkResult.Success }
+        }
+
+        assertEquals(listOf("The Tavern"), (result as NetworkResult.Success).data.map { it.addonName })
+        coVerify(exactly = 1) { harness.api.getStreams(any()) }
+        coVerify(exactly = 0) { harness.tmdbService.ensureTmdbId(any(), any()) }
+    }
+
+    private fun failingAddon(): Addon = compatibleAddon().copy(id = "tavern", name = "The Tavern", displayName = "The Tavern", baseUrl = FAILING_URL)
+
+    private fun failingKey(): String = AddonHealthStore.addonKey(canonicalizeAddonUrl(FAILING_URL))
+
+    private fun failingRecord(): HealthRecord {
+        var record = HealthRecord()
+        val now = System.currentTimeMillis()
+        repeat(3) { i ->
+            record = AddonHealthModel.applySample(record, HealthSample(now - 3 + i, HealthOutcome.FAILURE, 12_600L, 504))
+        }
+        return record
+    }
+
     private fun serverTitleStreams(lookup: suspend () -> String?): ServerStreams = mockk {
         every { isNativeRequest(SERVER_ID) } returns true
         every { revision } returns 0
@@ -651,7 +766,8 @@ class StreamRepositoryPluginIsolationTest {
             every { revision } returns 0
             every { sources(any(), any(), any(), any(), any(), any()) } returns serverSources
             every { logSkippedSources(any(), any(), any(), any()) } returns Unit
-        }
+        },
+        health: Map<String, HealthRecord> = emptyMap()
     ): Harness {
         val addon = compatibleAddon()
         val api = mockk<AddonApi>()
@@ -705,7 +821,9 @@ class StreamRepositoryPluginIsolationTest {
                 tmdbService = tmdbService,
                 debridStreamPresentation = presentation,
                 localDebridAvailabilityService = availability,
-                healthStore = mockk(relaxed = true),
+                healthStore = mockk<AddonHealthStore>(relaxed = true) {
+                    coEvery { snapshot() } returns health
+                },
                 usenetSourceSettings = mockk<UsenetSourceSettings> {
                     every { available } returns true
                     every { read(any()) } answers { sources.value }
@@ -765,6 +883,7 @@ class StreamRepositoryPluginIsolationTest {
         const val ADDON_LOGO = "https://addon.example/logo.png"
         const val PLUGIN_LOGO = "https://repo.example/icon.png"
         const val SERVER_ID = "srv1:c1:m1"
+        const val FAILING_URL = "https://tavern.example"
     }
 
     private data class Harness(

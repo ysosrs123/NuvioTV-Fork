@@ -344,4 +344,22 @@ class PlaceholderStreamPolicyTest {
         assertNull(PlaceholderStreamPolicy.rejectOnFirstLength(8_053_823L, null, alreadyDecided = true, filmOrEpisode = true, listedBytes = listed))
         assertNull(PlaceholderStreamPolicy.rejectOnFirstLength(4_718_592L, 12 * minute, false, filmOrEpisode = true, listedBytes = listed))
     }
+
+    @Test
+    fun `a first answer too small for any video is left to the player`() {
+        // An HLS playlist with no .m3u8 in its link: 3485 bytes for a 26 minute episode.
+        assertNull(PlaceholderStreamPolicy.rejectOnFirstLength(3_485L, 26 * minute, false))
+        assertNull(PlaceholderStreamPolicy.rejectOnFirstLength(3_485L, null, false, filmOrEpisode = true, listedBytes = 3_249_552_117L))
+        assertNull(PlaceholderStreamPolicy.rejectOnFirstLength(PlaceholderStreamPolicy.MIN_NOTICE_CLIP_BYTES - 1, 120 * minute, false))
+        assertEquals(
+            PlaceholderStreamPolicy.Reason.ImplausibleSize,
+            PlaceholderStreamPolicy.rejectOnFirstLength(PlaceholderStreamPolicy.MIN_NOTICE_CLIP_BYTES, 120 * minute, false)?.reason
+        )
+    }
+
+    @Test
+    fun `a tiny file that reaches READY is still judged`() {
+        val verdict = PlaceholderStreamPolicy.evaluate(200_000L, durationMs = null, expectedRuntimeMs = 120 * minute)
+        assertEquals(PlaceholderStreamPolicy.Reason.ImplausibleSize, (verdict as PlaceholderStreamPolicy.Verdict.Reject).reason)
+    }
 }

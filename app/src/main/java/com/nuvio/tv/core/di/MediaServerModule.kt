@@ -29,7 +29,6 @@ import com.nuvio.tv.data.mediaserver.jellyfin.JellyfinProvider
 import com.nuvio.tv.data.mediaserver.mediabrowser.ServerClientIdentity
 import com.nuvio.tv.data.mediaserver.plex.PlexProvider
 import com.nuvio.tv.data.mediaserver.silo.SiloNativeProvider
-import com.nuvio.tv.data.mediaserver.silo.SiloProvider
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -84,7 +83,6 @@ object MediaServerModule {
             providers = listOf(
                 JellyfinProvider(http, profileClientIdentity),
                 EmbyProvider(http, profileClientIdentity),
-                SiloProvider(http, clientIdentity),
                 SiloNativeProvider(http, clientIdentity) { kind ->
                     context.getString(if (kind == ServerMediaKind.SERIES) R.string.type_series else R.string.type_movies)
                 },

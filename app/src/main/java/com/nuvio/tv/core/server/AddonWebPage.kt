@@ -717,6 +717,7 @@ ${tabButtons}
     flex-shrink: 0;
   }
   .collapse-arrow.open { transform: rotate(90deg); }
+  [dir="rtl"] .collapse-arrow:not(.open) { transform: rotate(180deg); }
 
   /* ── Collection settings section ── */
   .col-settings {

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v2_follow_artwork_title">Follow the artwork</string>
+    <string name="v2_follow_artwork_subtitle">Title pages take their colour from the artwork, the menu and top bar too. Everywhere else uses your colour.</string>
+</resources>

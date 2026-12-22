@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servers_silo_route_removed_notice">O Silo agora usa o próprio login. Abra Ajustes &gt; Servidores de mídia para entrar novamente.</string>
+</resources>

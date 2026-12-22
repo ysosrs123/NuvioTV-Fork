@@ -42,6 +42,64 @@ internal fun trailerPreviewMissTimestamp(definite: Boolean, nowMs: Long): Long =
 internal fun shouldRetryTrailerPreviewAfterFailure(lastRetryAtMs: Long?, nowMs: Long): Boolean =
     lastRetryAtMs == null || nowMs - lastRetryAtMs >= TRAILER_PREVIEW_RETRY_WINDOW_MS
 
+/**
+ * Whether [itemId]'s failed link is looked up again, and notes it in [retriedAt] if so. A video YouTube
+ * refused gets a retry of its own, so IMDb is still asked when the fresh link was the one refused.
+ */
+internal fun retryTrailerPreviewAfterFailure(
+    retriedAt: MutableMap<String, Long>,
+    itemId: String,
+    failedUrl: String,
+    nowMs: Long
+): Boolean {
+    val refusedKey = "$itemId|refused"
+    val refused = TrailerPlaybackFailures.wasRefused(failedUrl)
+    val retry = shouldRetryTrailerPreviewAfterFailure(retriedAt[itemId], nowMs) ||
+        (refused && shouldRetryTrailerPreviewAfterFailure(retriedAt[refusedKey], nowMs))
+    if (retry) {
+        retriedAt[itemId] = nowMs
+        if (refused) retriedAt[refusedKey] = nowMs
+    }
+    return retry
+}
+
+/** [refused] is set when YouTube turned down every id, never while it is resting. */
+internal data class OwnTrailerLookup(val source: TrailerPlaybackSource?, val refused: Boolean)
+
+/**
+ * The title's own YouTube ids, in order. When YouTube is resting, shows the bot check on the way or
+ * refused this title's video before, IMDb's trailer for [standInImdbId] takes their place. A title
+ * without ids gets nothing.
+ */
+internal suspend fun lookupOwnTrailers(
+    trailerService: TrailerService,
+    ytIds: List<String>,
+    standInImdbId: String?,
+    title: String?,
+    year: String?
+): OwnTrailerLookup {
+    val titleId = "yt:${ytIds.firstOrNull()}"
+    if (TrailerPlaybackFailures.isTitleRefused(titleId)) {
+        standInImdbId?.let { trailerService.lookupImdbStandIn(it) }?.let { return OwnTrailerLookup(it, refused = false) }
+    }
+    var refused = true
+    for (ytId in ytIds) {
+        if (trailerService.isYouTubeResting()) break
+        val own = trailerService.lookupYouTubeTrailer(
+            youtubeUrl = "https://www.youtube.com/watch?v=$ytId",
+            title = title,
+            year = year
+        )
+        own.source?.takeIf { it.videoUrl.isNotBlank() }?.let {
+            TrailerPlaybackFailures.noteYouTubeLink(it.videoUrl, titleId)
+            return OwnTrailerLookup(it, refused = false)
+        }
+        if (own.unplayable == null) refused = false
+    }
+    if (ytIds.isEmpty() || !trailerService.isYouTubeResting()) return OwnTrailerLookup(null, refused)
+    return OwnTrailerLookup(standInImdbId?.let { trailerService.lookupImdbStandIn(it) }, refused = false)
+}
+
 /** The trailer lookup behind every card preview: TMDB (or IMDb) first, then the item's direct trailer links, then its own trailer ids. */
 internal suspend fun lookupTrailerPreview(
     trailerService: TrailerService,
@@ -75,22 +133,13 @@ internal suspend fun lookupTrailerPreview(
         return TrailerPreviewLookup(TrailerPlaybackSource(videoUrl = url))
     }
 
-    var ownIdsRefused = true
-    val ownIds = if (trailerService.isYouTubeResting()) emptyList() else ytIds
-    val fallbackSource = ownIds.firstNotNullOfOrNull { ytId ->
-        val own = trailerService.lookupYouTubeTrailer(
-            youtubeUrl = "https://www.youtube.com/watch?v=$ytId",
-            title = title,
-            year = year
-        )
-        if (own.unplayable == null) ownIdsRefused = false
-        own.source?.takeIf { it.videoUrl.isNotBlank() }
-    }
+    // Any other miss has already been to IMDb.
+    val own = lookupOwnTrailers(trailerService, ytIds, nativeImdbId.takeIf { lookup.definiteMiss }, title, year)
     val nothingToTry = lookup.definiteMiss && ytIds.isEmpty()
-    val allRefused = (lookup.refused || lookup.definiteMiss) && ownIdsRefused &&
+    val allRefused = (lookup.refused || lookup.definiteMiss) && own.refused &&
         (lookup.refused || ytIds.isNotEmpty())
     return TrailerPreviewLookup(
-        source = fallbackSource,
-        rememberMiss = fallbackSource == null && (nothingToTry || allRefused)
+        source = own.source,
+        rememberMiss = own.source == null && (nothingToTry || allRefused)
     )
 }
