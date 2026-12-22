@@ -18,6 +18,9 @@ class ArcPalette private constructor(val key: String, private val stops: IntArra
 
     val isOriginal: Boolean get() = stops == null
 
+    /** Highlight, main and deep colour as 0xRRGGBB; the artwork's own cyan, blue and violet for Original. */
+    val accents: IntArray get() = stops?.copyOf() ?: intArrayOf(0x55E0FF, 0x335CFF, 0x8C4DFF)
+
     /** Maps one non-premultiplied ARGB pixel, keeping its alpha. */
     fun map(argb: Int): Int {
         val p = stops ?: return argb

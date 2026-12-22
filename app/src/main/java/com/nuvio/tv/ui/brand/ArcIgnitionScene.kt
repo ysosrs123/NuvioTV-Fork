@@ -57,15 +57,18 @@ class ArcIgnitionScene private constructor(
     private val light: Boolean,
     /** The black stone mark: the lightning in its slit stays grey whatever the accent. */
     private val stone: Boolean = false
-) {
+) : IntroScene {
     /** 2 = full detail, 1 = fewer strands and sparks, 0 = also plainer bolts. */
-    var detail = 2
+    override var detail = 2
 
     /** Parts left out for a measuring run, a mask of [SkipStrands] and [SkipSprites]; 0 draws everything. */
-    var skip = 0
+    override var skip = 0
 
     /** Less flashing: the strike swells in softly, without the jolt, the white burst or the flicker. */
-    var calm = false
+    override var calm = false
+
+    /** The settled mark, without the breathing. */
+    override val settledClock: Float get() = 5.4f
 
     private val stageToLogo = Matrix().apply { setScale(LogoSize / 1254f, LogoSize / 1254f); postTranslate(LogoX, LogoY) }
     private val cut = path(CutPath).apply { transform(stageToLogo) }
@@ -180,9 +183,9 @@ class ArcIgnitionScene private constructor(
     /**
      * Draws the frame at [clock] seconds onto a canvas of [width] x [height] pixels. Past
      * the settle point the mark stays in its settled live-arc state. [alpha] fades the whole frame, [content] only the
-     * mark, lettering and light, leaving the stage. On a [handoff] the logo plate is there from the start.
+     * mark, lettering and light, leaving the stage.
      */
-    fun draw(canvas: Canvas, width: Int, height: Int, clock: Float, alpha: Float = 1f, content: Float = 1f, handoff: Boolean = false) {
+    override fun draw(canvas: Canvas, width: Int, height: Int, clock: Float, alpha: Float, content: Float, handoff: Boolean) {
         val scale = min(width / StageW, height / StageH)
         val post = clock - Ignite
         val shaking = !calm && post >= 0f && post < ShakeSeconds && content > 0.003f
@@ -195,7 +198,8 @@ class ArcIgnitionScene private constructor(
             drawStage(canvas, width, height, scale, (alpha * 255).toInt())
             return
         }
-        val outer = if (alpha < 0.997f) canvas.saveLayerAlpha(null, (alpha * 255).toInt()) else canvas.save()
+        val fading = alpha < 0.997f
+        val outer = canvas.save()
         if (!backdropFits || shaking) canvas.drawColor(Backdrop)
         originX = (width - StageW * scale) / 2f
         originY = (height - StageH * scale) / 2f
@@ -219,7 +223,7 @@ class ArcIgnitionScene private constructor(
         var land = 0f
         for (i in 0 until MainStreams) land += exp(-((clock - Streams[i].end) / 0.07f).pow(2))
         val breath = 0.5f + 0.5f * sin(clock * 2.1f)
-        val present = ArcStartHandoff.plateFade(clock, handoff)
+        val present = ArcStartHandoff.plateFade(clock)
 
         canvas.save()
         canvas.clipPath(outside)
@@ -240,7 +244,7 @@ class ArcIgnitionScene private constructor(
         shapePaint.alpha = (present * content * 255).toInt()
         canvas.drawPath(shape, shapePaint)
         val waiting = 0.26f + 0.10f * charge + 0.10f * land
-        val level = mix(if (handoff) mix(1f, waiting, ArcStartHandoff.settleIntoDark(clock)) else waiting, 1f, lit)
+        val level = mix(waiting, 1f, lit)
         val plateAlpha = (clamp(present * level * content) * 255).toInt()
         if (glassPlate) {
             platePaint.alpha = plateAlpha
@@ -289,6 +293,15 @@ class ArcIgnitionScene private constructor(
         placeArt(lettering, LetterLeft, LetterTop, LetterWidth, lh)
         canvas.drawBitmap(lettering, null, dst, plainPaint)
         canvas.restoreToCount(outer)
+        if (fading) fadeDrawn(canvas, (alpha * 255).toInt())
+    }
+
+    /**
+     * Scales everything drawn this frame by [frameAlpha], the same result as drawing it in a layer of that alpha over
+     * the cleared buffer, without a full-screen offscreen layer.
+     */
+    private fun fadeDrawn(canvas: Canvas, frameAlpha: Int) {
+        canvas.drawColor(frameAlpha shl 24, PorterDuff.Mode.DST_IN)
     }
 
     private fun drawStage(canvas: Canvas, width: Int, height: Int, scale: Float, stageAlpha: Int) {
@@ -298,13 +311,14 @@ class ArcIgnitionScene private constructor(
             canvas.drawBitmap(backdrop, 0f, 0f, plainPaint)
             return
         }
-        val layer = canvas.saveLayerAlpha(null, stageAlpha)
+        val saved = canvas.save()
         canvas.drawColor(Backdrop)
         canvas.translate((width - StageW * scale) / 2f, (height - StageH * scale) / 2f)
         canvas.scale(scale, scale)
         plainPaint.alpha = 255
         canvas.drawBitmap(backdrop, null, stageRect, plainPaint)
-        canvas.restoreToCount(layer)
+        canvas.restoreToCount(saved)
+        fadeDrawn(canvas, stageAlpha)
     }
 
     private fun drawPlate(canvas: Canvas, plate: Bitmap, paint: Paint) {

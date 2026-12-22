@@ -12,6 +12,7 @@ import android.view.Choreographer
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import com.nuvio.tv.core.util.StartupLatencyTrace
+import com.nuvio.tv.domain.model.IntroStyle
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.math.max
@@ -42,7 +43,10 @@ class ArcIgnitionView(
      * Asked on the intro's own thread every frame with the frame time: how far the sound has played, in seconds.
      * Null for an entrance without sound, NaN while it is not heard yet. See [IntroPace].
      */
-    private val heard: (Long) -> Float? = { null }
+    private val heard: (Long) -> Float? = { null },
+    private val style: IntroStyle = IntroStyle.IGNITION,
+    /** Arc of light only: the coloured glow behind the name. */
+    private val glow: Boolean = true
 ) : SurfaceView(context), SurfaceHolder.Callback {
 
     private val main = Handler(Looper.getMainLooper())
@@ -116,7 +120,7 @@ class ArcIgnitionView(
         private val thread = HandlerThread("ArcIntro").apply { start() }
         private val handler = Handler(thread.looper)
         private lateinit var choreographer: Choreographer
-        private var scene: ArcIgnitionScene? = null
+        private var scene: IntroScene? = null
         @Volatile private var surfaceWidth = 0
         @Volatile private var surfaceHeight = 0
         private var startNanos = 0L
@@ -148,8 +152,13 @@ class ArcIgnitionView(
                 val prepareStart = System.nanoTime()
                 fun preparingMs() = (System.nanoTime() - prepareStart) / 1_000_000
                 fun inTime() = ArcIntroPlan.preparedInTime(preparingMs())
-                val ahead = ArcIntroPrep.take(palette, pixelScale, ArcIntroPlan.PrepareLimitMs, stone)
-                scene = (ahead as? AheadOfTime.Take.Hit)?.value
+                // Arc of light is paths and two small pictures, made here in a few milliseconds; nothing is prepared ahead.
+                val arcOfLight = style == IntroStyle.ARC_OF_LIGHT
+                val ahead = if (arcOfLight) AheadOfTime.Take.Miss else ArcIntroPrep.take(palette, pixelScale, ArcIntroPlan.PrepareLimitMs, stone)
+                scene = if (arcOfLight) {
+                    runCatching { ArcOfLightScene.prepare(palette.accents, glow, tier.reducedBuffer) }
+                        .onFailure { if (!quitting) Log.w(Tag, "prepare failed", it) }.getOrNull()
+                } else (ahead as? AheadOfTime.Take.Hit)?.value
                     ?: if (ahead == AheadOfTime.Take.Late) null else runCatching {
                         ArcIgnitionScene.prepare(context.resources, palette, pixelScale, tier.reducedBuffer, keepGoing = { !quitting && inTime() },
                             stone = stone, markCache = ArcIntroPrep.markFolder(context))
@@ -168,7 +177,7 @@ class ArcIgnitionView(
                 val skip = skipMask()
                 scene?.skip = skip
                 stage = ArcIntroStage.Ready
-                Log.i(Tag, "prepared ${palette.key} in $prepareMs ms (ahead=$aheadName), reduced motion=$reducedMotion, handoff=$handoff, start detail=${tier.detail} smallBuffer=${tier.reducedBuffer}${if (skip != 0) " skip=$skip" else ""}")
+                Log.i(Tag, "prepared ${style.name} ${palette.key} in $prepareMs ms (ahead=$aheadName), reduced motion=$reducedMotion, handoff=$handoff, start detail=${tier.detail} smallBuffer=${tier.reducedBuffer}${if (skip != 0) " skip=$skip" else ""}")
                 choreographer.postFrameCallback(this)
             }
         }
@@ -220,7 +229,7 @@ class ArcIgnitionView(
             val own = (frameTimeNanos - startNanos) / 1_000_000_000f
             val elapsed = pace.clock(own, runCatching { heard(frameTimeNanos) }.getOrNull())
             behindMs = ((own - elapsed) * 1000f).toLong()
-            val clock = if (reducedMotion) ReducedMotionClock else elapsed
+            val clock = if (reducedMotion) s.settledClock else elapsed
             var alpha = ArcStartHandoff.frameAlpha(elapsed, handoff, reducedMotion)
             var content = 1f
             if (exitStartNanos != 0L) {
@@ -239,7 +248,7 @@ class ArcIgnitionView(
             choreographer.postFrameCallback(this)
         }
 
-        private fun render(s: ArcIgnitionScene, clock: Float, alpha: Float, content: Float): Boolean {
+        private fun render(s: IntroScene, clock: Float, alpha: Float, content: Float): Boolean {
             if (surfaceWidth <= 0 || surfaceHeight <= 0) return true
             val begin = System.nanoTime()
             drawLock.lock()
@@ -271,7 +280,7 @@ class ArcIgnitionView(
             }
         }
 
-        private fun track(intervalMs: Float, frameTimeNanos: Long, s: ArcIgnitionScene) {
+        private fun track(intervalMs: Float, frameTimeNanos: Long, s: IntroScene) {
             frames++
             if (intervalMs > 25f) drops++
             worstMs = max(worstMs, intervalMs)
@@ -318,9 +327,6 @@ class ArcIgnitionView(
         private fun skipMask(): Int =
             (if (Log.isLoggable("ArcIntroNoStrands", Log.DEBUG)) ArcIgnitionScene.SkipStrands else 0) or
                 (if (Log.isLoggable("ArcIntroNoSprites", Log.DEBUG)) ArcIgnitionScene.SkipSprites else 0)
-
-        /** Reduced motion shows the settled mark without the breathing. */
-        private const val ReducedMotionClock = 5.4f
 
         /** A 1080p buffer keeps fill cost flat on 4K interfaces (the display scaler does the rest); light boxes use 720p. */
         private fun bufferCapFor(width: Int, height: Int, reduced: Boolean): Float =
