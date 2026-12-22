@@ -64,6 +64,8 @@ internal fun AtmosphereTheme.aboutRes(southern: Boolean): Int = when (this) {
     AtmosphereTheme.CINEMA -> R.string.atmosphere_about_cinema
     AtmosphereTheme.SAKURA -> R.string.atmosphere_about_sakura
     AtmosphereTheme.NEON -> R.string.atmosphere_about_neon
+    AtmosphereTheme.NOIR -> R.string.atmosphere_about_noir
+    AtmosphereTheme.BIOLUMINESCENT -> R.string.atmosphere_about_bioluminescent
 }
 
 /**

@@ -42,7 +42,8 @@ object AtmosMotions {
 
     /** Themes that put something on the focused card. */
     fun hasFocusDetail(theme: AtmosphereTheme): Boolean =
-        theme == AtmosphereTheme.CHRISTMAS || theme == AtmosphereTheme.STORM || theme == AtmosphereTheme.NEON
+        theme == AtmosphereTheme.CHRISTMAS || theme == AtmosphereTheme.STORM || theme == AtmosphereTheme.NEON ||
+            theme == AtmosphereTheme.BIOLUMINESCENT
 
     fun create(
         theme: AtmosphereTheme, tier: AtmosTier, sprites: AtmosSprites, seed: Int, lessFlashing: Boolean,
@@ -56,6 +57,8 @@ object AtmosMotions {
         AtmosphereTheme.COSY -> CosyMotion(tier, sprites, seed)
         AtmosphereTheme.CINEMA -> CinemaMotion(tier, sprites, seed)
         AtmosphereTheme.NEON -> NeonMotion(tier, sprites, seed, lessFlashing = lessFlashing)
+        AtmosphereTheme.NOIR -> NoirMotion(tier, sprites, seed)
+        AtmosphereTheme.BIOLUMINESCENT -> BioluminescentMotion(tier, sprites, seed)
         AtmosphereTheme.SAKURA -> SakuraMotion(tier, sprites, seed)
         AtmosphereTheme.VALENTINES -> ValentinesMotion(tier, sprites, seed)
         AtmosphereTheme.EASTER -> if (southern) EasterMotion(tier, sprites, seed) else SakuraMotion(tier, sprites, seed)

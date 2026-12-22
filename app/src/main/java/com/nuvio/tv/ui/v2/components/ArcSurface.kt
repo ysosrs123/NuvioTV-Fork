@@ -138,6 +138,16 @@ fun arcLook(): ArcLook {
 /** Nuvio Original's Liquid Glass pop-ups have no blurred page under them, so their smoked body stays strong for the text. */
 internal const val ORIGINAL_LIQUID_ALPHA = .88f
 
+/** As solid as Arc's pop-ups without blur. */
+internal const val OVER_TRAILER_ALPHA = .96f
+
+/**
+ * Nuvio Original's pop-up body while a trailer plays on the page behind it: that page is not softened then, so the body
+ * has to keep it from showing through the text.
+ */
+internal fun overTrailerAlpha(alpha: Float, popup: Boolean, inPlayer: Boolean, trailers: Int): Float =
+    if (popup && !inPlayer && trailers > 0) alpha.coerceAtLeast(OVER_TRAILER_ALPHA) else alpha
+
 /** Only a pop-up depends on being over the player, so only a pop-up reads it. */
 @Composable
 fun arcSurface(kind: SurfaceKind): ArcSurfaceSpec {
@@ -146,7 +156,7 @@ fun arcSurface(kind: SurfaceKind): ArcSurfaceSpec {
         look = look,
         kind = kind,
         arc = LocalV2Appearance.current != null,
-        inPlayer = kind == SurfaceKind.POPUP && (ObsidianGlass.inPlayer() || LocalResolvedAppearance.current?.playbackActive == true),
+        inPlayer = kind == SurfaceKind.POPUP && ObsidianGlass.inPlayer(),
         tint = if (look == ArcLook.LIQUID_GLASS) arcGlassTint() else null
     )
 }
@@ -174,13 +184,15 @@ fun arcScrim(solid: Float): Color = arcSurface(SurfaceKind.PLAYER_PANEL).scrim(s
 @Composable
 fun Modifier.arcSurface(kind: SurfaceKind, shape: Shape, fallback: Color): Modifier {
     val spec = arcSurface(kind)
+    val trailers = if (kind == SurfaceKind.POPUP && !spec.arc) LocalPopupGlassBackdrop.current?.liveTrailers ?: 0 else 0
     if (spec.material) {
         if (spec.arc) return when (kind) {
             SurfaceKind.POPUP -> nuvioGlass(GlassRole.MODAL, shape = shape)
             SurfaceKind.PANEL -> nuvioGlass(GlassRole.PANEL, shape = shape, stoneCard = true)
             else -> nuvioGlass(GlassRole.PANEL, shape = shape, playerPanel = true)
         }
-        if (spec.look == ArcLook.LIQUID_GLASS) return liquidPane(shape, spec.tint, ORIGINAL_LIQUID_ALPHA, liquidLensOn())
+        if (spec.look == ArcLook.LIQUID_GLASS) return liquidPane(shape, spec.tint,
+            overTrailerAlpha(ORIGINAL_LIQUID_ALPHA, popup = true, inPlayer = spec.inPlayer, trailers = trailers), liquidLensOn())
         val still = when (kind) {
             SurfaceKind.POPUP -> !ObsidianGlass.originalPaneMoves(spec.inPlayer, LocalResolvedAppearance.current?.playbackActive == true)
             else -> true
@@ -188,8 +200,21 @@ fun Modifier.arcSurface(kind: SurfaceKind, shape: Shape, fallback: Color): Modif
         val smoked = kind == SurfaceKind.PLAYER_PANEL || (kind == SurfaceKind.POPUP && still)
         return with(ObsidianGlass) { obsidianPane(shape, smoked = smoked, still = still) }
     }
+    // Nuvio Original's Liquid Glass player panels frost over a paused film too.
+    if (kind == SurfaceKind.PLAYER_PANEL && !spec.arc && PauseFrost.frosts(spec.look, arc = false)) {
+        val frost = PauseFrost.current.value
+        if (frost != null) {
+            val body = spec.fill(fallback)
+            val over = PauseFrost.bodyOver(spec.look, arc = false, smoke = body.alpha)
+            return backdropStill(frost.still, shape, shown = frost.amount).drawWithCache {
+                val outline = shape.createOutline(size, layoutDirection, this)
+                onDrawBehind { drawOutline(outline, body, alpha = PauseFrost.bodyScale(body.alpha, over, frost.amount.value)) }
+            }
+        }
+    }
     val line = spec.line
-    val filled = background(spec.fill(fallback), shape)
+    val fill = spec.fill(fallback)
+    val filled = background(fill.copy(alpha = overTrailerAlpha(fill.alpha, kind == SurfaceKind.POPUP, spec.inPlayer, trailers)), shape)
     return if (line != null) filled.border(1.dp, line, shape) else filled
 }
 
@@ -321,6 +346,24 @@ fun Modifier.arcControlOrOwn(
     enabled: Boolean = true,
     own: Modifier.() -> Modifier
 ): Modifier = if (arcDrawsControl()) arcControlDrawn(focused, shape, rest, enabled) else own()
+
+/**
+ * True where the chosen one of a set of Nuvio Original controls (a view, a filter) can't keep its accent fill: Pure
+ * Black, whose focused control is already a pale pill in the accent. There [arcChosenControl] draws it.
+ */
+@Composable
+fun arcChosenByEdge(): Boolean = LocalV2Appearance.current == null && arcLook() == ArcLook.PURE_BLACK
+
+/**
+ * Pure Black's chosen control: the pale pill while focused, otherwise black with the pill's colour as its edge, as the
+ * menu marks the current page, so focus and choice never look the same. Its text: [arcOriginalFocusContent].
+ */
+@Composable
+fun Modifier.arcChosenControl(focused: Boolean, shape: Shape): Modifier =
+    if (focused) background(pureBlackPill(), shape)
+    else background(Color.Black, shape).border(CHOSEN_EDGE, pureBlackPill(), shape)
+
+private val CHOSEN_EDGE = 1.5.dp
 
 private const val DISABLED_EDGE = .3f
 

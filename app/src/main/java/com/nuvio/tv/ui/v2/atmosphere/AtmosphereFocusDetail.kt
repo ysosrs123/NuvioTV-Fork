@@ -14,11 +14,15 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import com.nuvio.tv.core.atmosphere.motion.AtmosMotion
+import com.nuvio.tv.core.atmosphere.motion.STAGE_W
+import java.util.WeakHashMap
 import kotlin.math.ceil
 
 /**
@@ -32,6 +36,36 @@ internal class AtmosphereFocusStage {
     val frame = mutableLongStateOf(0L)
     private var holder: Any? = null
     private var detail: DetailLayer? = null
+    private val places = WeakHashMap<Any, CardPlace>()
+
+    /** Where [card] was last placed; the card writes it, the effect layer reads it only for the card with the focus. */
+    fun placeFor(card: Any): CardPlace = places.getOrPut(card) { CardPlace() }
+
+    /**
+     * Puts the focused card's place on the stage into the motion, for an effect that starts from the card.
+     * [pixelsPerUnit] is the effect layer's width over the stage width.
+     */
+    fun measure(layer: LayoutCoordinates?, pixelsPerUnit: Float, mirrored: Boolean) {
+        val env = motion?.env ?: return
+        val card = holder?.let { places[it] }?.coords
+        if (!env.hasFocus || layer == null || card == null || !layer.isAttached || !card.isAttached || pixelsPerUnit <= 0f) {
+            env.placeKnown = false
+            return
+        }
+        val box = try {
+            layer.localBoundingBoxOf(card, clipBounds = false)
+        } catch (_: IllegalArgumentException) {
+            env.placeKnown = false
+            return
+        }
+        val left = box.left / pixelsPerUnit
+        val width = box.width / pixelsPerUnit
+        env.placeX = if (mirrored) STAGE_W - left - width else left
+        env.placeY = box.top / pixelsPerUnit
+        env.placeW = width
+        env.placeH = box.height / pixelsPerUnit
+        env.placeKnown = true
+    }
 
     fun take(card: Any, widthDp: Float, heightDp: Float) {
         val env = motion?.env ?: return
@@ -106,6 +140,10 @@ internal class AtmosphereFocusStage {
         }
     }
 
+    internal class CardPlace {
+        var coords: LayoutCoordinates? = null
+    }
+
     private class DetailLayer(
         val layer: GraphicsLayer,
         val density: Density,
@@ -140,7 +178,8 @@ internal fun atmosCardScale(cardDensity: Float, screenPixelsPerDp: Float): Float
  */
 internal fun Modifier.atmosphereFocusDetail(stage: AtmosphereFocusStage?, focused: State<Boolean>): Modifier {
     if (stage == null) return this
-    return drawWithCache {
+    val place = stage.placeFor(focused)
+    return onPlaced { place.coords = it }.drawWithCache {
         val layer = obtainGraphicsLayer()
         onDrawWithContent {
             drawContent()
@@ -152,6 +191,10 @@ internal fun Modifier.atmosphereFocusDetail(stage: AtmosphereFocusStage?, focuse
             val scale = atmosCardScale(density, stage.pixelsPerDp)
             if (scale <= 0f) return@onDrawWithContent
             stage.take(focused, size.width / scale, size.height / scale)
+            if (stage.motion?.drawsOnCard == false) {
+                stage.detach(layer)
+                return@onDrawWithContent
+            }
             stage.attach(layer, Density(density, fontScale), size.width, size.height, scale)
             drawLayer(layer)
         }

@@ -108,6 +108,9 @@ data class V2AppearancePreferences(
     val playerChromeStyle: PlayerChromeStyle = PlayerChromeStyle.INVISIBLE,
     val introAnimationEnabled: Boolean = true,
     val introSoundEnabled: Boolean = true,
+    val introStyle: IntroStyle = IntroStyle.ARC_OF_LIGHT,
+    /** Arc of light: the coloured glow behind the name. Null follows the look. */
+    val introGlowEnabled: Boolean? = null,
     val glassPreset: GlassPreset = GlassPreset.BALANCED,
     val profilePickerPosters: Boolean = true,
     /** Nuvio Original: pop-ups in Obsidian's black glass. */
@@ -118,6 +121,8 @@ data class V2AppearancePreferences(
     companion object {
         const val DEFAULT_CUSTOM_TINT = 0x3A5478
     }
+
+    fun introGlow(pureBlack: Boolean): Boolean = introGlowEnabled ?: !pureBlack
 
     val glassTransparencyPercent: Int get() = glassPreset.transparencyPercent
     val glassBlurStrengthPercent: Int get() = glassPreset.blurStrengthPercent
@@ -131,5 +136,7 @@ data class DeviceUiPreferences(
     val autoScaleFineTunePercent: Int = 0,
     val visualQualityMode: VisualQualityMode = VisualQualityMode.AUTOMATIC,
     val automaticQualityTier: String? = null,
-    val qualityAssessmentKey: String? = null
+    val qualityAssessmentKey: String? = null,
+    val offscreenStillKey: String? = null,
+    val qualityHoldKey: String? = null
 )

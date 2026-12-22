@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Border
 import androidx.tv.material3.Button
 import androidx.tv.material3.ButtonBorder
@@ -46,20 +47,24 @@ fun ArcOwnButton(
     border: ButtonBorder = ButtonDefaults.border(),
     scale: Float = 1.1f,
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
-    /** A chosen or main button keeps its accent fill in every look. */
+    /** A main button keeps its accent fill in every look. */
     filled: Boolean = false,
+    /** A chosen chip: the caller's colours in Standard; the other looks give it their body, white text and an accent edge. */
+    selected: Boolean = false,
     content: @Composable RowScope.() -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
     val drawn = !filled && arcDrawsControl()
+    val chosen = arcOwnChosen(drawn, selected)
+    val onBody = com.nuvio.tv.ui.theme.NuvioTheme.colors.TextPrimary
     val colors = when {
         drawn -> ButtonDefaults.colors(
             containerColor = Color.Transparent,
             focusedContainerColor = Color.Transparent,
             pressedContainerColor = Color.Transparent,
             disabledContainerColor = Color.Transparent,
-            contentColor = ink,
-            focusedContentColor = arcControlFocusContent(focusedInk ?: ink)
+            contentColor = if (chosen) onBody else ink,
+            focusedContentColor = arcControlFocusContent(if (chosen) onBody else focusedInk ?: ink)
         )
         focusedRest != null -> ButtonDefaults.colors(
             containerColor = rest,
@@ -74,11 +79,11 @@ fun ArcOwnButton(
         enabled = enabled,
         modifier = modifier
             .onFocusChanged { focused = it.isFocused }
-            .then(if (drawn) Modifier.arcControlDrawn(focused, shape, rest, enabled) else Modifier),
+            .then(if (drawn) Modifier.arcControlDrawn(focused, shape, if (chosen) com.nuvio.tv.ui.theme.NuvioTheme.colors.BackgroundCard else rest, enabled) else Modifier),
         colors = colors,
         shape = ButtonDefaults.shape(shape),
         border = if (drawn) ButtonDefaults.border(
-            border = Border.None,
+            border = if (chosen) arcChosenEdge(shape) else Border.None,
             focusedBorder = Border.None,
             disabledBorder = Border.None,
             focusedDisabledBorder = Border.None
@@ -88,6 +93,13 @@ fun ArcOwnButton(
         content = content
     )
 }
+
+internal fun arcOwnChosen(drawn: Boolean, selected: Boolean): Boolean = drawn && selected
+
+/** The thin accent edge that marks a chosen chip on the look's own body; focus replaces it. */
+@Composable
+fun arcChosenEdge(shape: Shape): Border =
+    Border(androidx.compose.foundation.BorderStroke(1.dp, com.nuvio.tv.ui.theme.NuvioTheme.colors.Secondary), shape = shape)
 
 /** [content] is given the text colour the look's focused body needs, or null where the card keeps its own colours. */
 @Composable

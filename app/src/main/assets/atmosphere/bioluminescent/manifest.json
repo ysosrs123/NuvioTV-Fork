@@ -1,0 +1,220 @@
+{
+ "theme": "bioluminescent",
+ "atlas": "atlas.webp",
+ "atlasSize": [
+  512,
+  512
+ ],
+ "atlasBytesInMemory": 1048576,
+ "stageDp": [
+  960,
+  540
+ ],
+ "pxPerDpAt1080p": 2,
+ "notes": [
+  "frond*: hang from their top centre; weed*: rise from their bottom centre; both sway by a small turn.",
+  "ring: drawn additive and grown from where the light starts; its own alpha fades as it grows.",
+  "All sprites are straight (non-premultiplied) alpha with colour kept under transparent pixels."
+ ],
+ "sprites": [
+  {
+   "name": "frond0",
+   "rect": [
+    2,
+    2,
+    96,
+    150
+   ],
+   "anchor": [
+    0.5,
+    0.0
+   ],
+   "sizeDp": [
+    48,
+    75
+   ],
+   "layer": "top",
+   "blend": "additive",
+   "sizeIs": "width"
+  },
+  {
+   "name": "frond1",
+   "rect": [
+    100,
+    2,
+    96,
+    150
+   ],
+   "anchor": [
+    0.5,
+    0.0
+   ],
+   "sizeDp": [
+    48,
+    75
+   ],
+   "layer": "top",
+   "blend": "additive",
+   "sizeIs": "width"
+  },
+  {
+   "name": "frond2",
+   "rect": [
+    198,
+    2,
+    96,
+    150
+   ],
+   "anchor": [
+    0.5,
+    0.0
+   ],
+   "sizeDp": [
+    48,
+    75
+   ],
+   "layer": "top",
+   "blend": "additive",
+   "sizeIs": "width"
+  },
+  {
+   "name": "frond3",
+   "rect": [
+    296,
+    2,
+    96,
+    150
+   ],
+   "anchor": [
+    0.5,
+    0.0
+   ],
+   "sizeDp": [
+    48,
+    75
+   ],
+   "layer": "top",
+   "blend": "additive",
+   "sizeIs": "width"
+  },
+  {
+   "name": "weed0",
+   "rect": [
+    394,
+    2,
+    80,
+    130
+   ],
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "sizeDp": [
+    40,
+    65
+   ],
+   "layer": "floor",
+   "blend": "additive",
+   "sizeIs": "width"
+  },
+  {
+   "name": "weed1",
+   "rect": [
+    2,
+    154,
+    80,
+    130
+   ],
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "sizeDp": [
+    40,
+    65
+   ],
+   "layer": "floor",
+   "blend": "additive",
+   "sizeIs": "width"
+  },
+  {
+   "name": "weed2",
+   "rect": [
+    84,
+    154,
+    80,
+    130
+   ],
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "sizeDp": [
+    40,
+    65
+   ],
+   "layer": "floor",
+   "blend": "additive",
+   "sizeIs": "width"
+  },
+  {
+   "name": "mote",
+   "rect": [
+    166,
+    154,
+    16,
+    16
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    2,
+    5
+   ],
+   "layer": "water",
+   "blend": "additive"
+  },
+  {
+   "name": "ring",
+   "rect": [
+    184,
+    154,
+    128,
+    128
+   ],
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "sizeDp": [
+    60,
+    900
+   ],
+   "layer": "water",
+   "blend": "additive",
+   "sizeIs": "diameter; grown from the focus point"
+  },
+  {
+   "name": "edge",
+   "rect": [
+    314,
+    154,
+    32,
+    24
+   ],
+   "anchor": [
+    0.0,
+    0.5
+   ],
+   "sizeDp": [
+    6,
+    12
+   ],
+   "layer": "card",
+   "blend": "additive",
+   "sizeIs": "thickness; stretched along each side of the card"
+  }
+ ]
+}

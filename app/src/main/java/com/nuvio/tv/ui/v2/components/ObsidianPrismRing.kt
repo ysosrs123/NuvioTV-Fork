@@ -213,7 +213,7 @@ internal object ObsidianPrismRing {
             xfermode = PorterDuffXfermode(PorterDuff.Mode.ADD)
         }
         private val point = FloatArray(2)
-        private val shifted = Array(glintPaths.size) { android.graphics.Path() }
+        private val placed = Array(spots.size) { android.graphics.Matrix() }
 
         /** [fade] follows the focus fade in and out (1 when settled). */
         fun DrawScope.draw(glint: Glint, fade: Float = 1f) {
@@ -249,12 +249,10 @@ internal object ObsidianPrismRing {
             paint.shader = spots[slot]
             paint.strokeWidth = spotWidths[kind] * widen
             paint.alpha = (alpha * 255f).toInt().coerceIn(0, 255)
-            val path = shifted[pathIndex]
-            glintPaths[pathIndex].offset(-x, -y, path)
-            c.save()
-            c.translate(x, y)
-            c.drawPath(path, paint)
-            c.restore()
+            // The spot's light moves to the glint; the path stays where it is, so nothing is copied per frame.
+            placed[slot].setTranslate(x, y)
+            spots[slot].setLocalMatrix(placed[slot])
+            c.drawPath(glintPaths[pathIndex], paint)
         }
     }
 

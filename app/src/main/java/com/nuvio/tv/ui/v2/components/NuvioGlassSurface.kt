@@ -15,6 +15,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionOnScreen
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
@@ -61,9 +65,12 @@ val LocalGlassVideoSmoke = compositionLocalOf<State<Float>?> { null }
 @Composable
 fun Modifier.v2GlassSource(): Modifier {
     val state = LocalGlassBackdrop.current
-    return if (state != null && LocalGlassTokens.current.liveBlur &&
-        LocalV2Appearance.current?.visualStyle?.blursPage == true) hazeSource(state) else this
+    return if (state != null && v2GlassSourceActive()) hazeSource(state) else this
 }
+
+@Composable
+fun v2GlassSourceActive(): Boolean = LocalGlassBackdrop.current != null && LocalGlassTokens.current.liveBlur &&
+    LocalV2Appearance.current?.visualStyle?.blursPage == true
 
 /** One bounded blur policy shared by surfaces. Playback continues to use static tokens. */
 fun Modifier.v2GlassBlur(role: GlassRole, tokens: GlassQualityTokens, state: HazeState?, refreshVideo: Boolean = false): Modifier {
@@ -115,12 +122,12 @@ fun Modifier.nuvioGlass(
     val qualityTokens = LocalGlassTokens.current
     val tokens = if (clearGlass) qualityTokens.copy(noise = 0f) else qualityTokens
     val accent = NuvioTheme.colors.Secondary
-    val playback = com.nuvio.tv.ui.v2.appearance.LocalResolvedAppearance.current?.playbackActive == true
+    val inPlayer = ObsidianGlass.inPlayer()
+    val playback = playerGlass(role, com.nuvio.tv.ui.v2.appearance.LocalResolvedAppearance.current?.playbackActive == true, inPlayer)
     val dark = appearance?.visualStyle?.isSolidDark == true
     val obsidian = appearance?.visualStyle == VisualStyle.OBSIDIAN
     val liquid = appearance?.visualStyle == VisualStyle.LIQUID_GLASS
     val black = appearance?.visualStyle == VisualStyle.PURE_BLACK || obsidian
-    val inPlayer = ObsidianGlass.inPlayer()
     val smokedStone = obsidian && ObsidianGlass.smokedStone(role, playback || inPlayer, playerPanel, trailingEdgeOnly)
     val blackPlayerPanel = appearance?.visualStyle == VisualStyle.PURE_BLACK &&
         ObsidianGlass.smokedStone(role, playback || inPlayer, playerPanel, trailingEdgeOnly)
@@ -165,32 +172,58 @@ fun Modifier.nuvioGlass(
             (it === popupBackdrop?.state || it?.areas?.isNotEmpty() == true)
     }
     val frosted = tokens.liveBlur && source != null
+    val stillPage = LocalStillBackdrop.current
+    // A paused film: its side panels frost over one soft copy of the picture (Frosted and Liquid Glass).
+    val pauseFrost = if (playerPanel && role == GlassRole.PANEL && (liquid || cinematic) && (playback || inPlayer) && !trailingEdgeOnly)
+        PauseFrost.current.value else null
+    val frostOver = if (liquid) PauseFrost.ARC_LIQUID / com.nuvio.tv.ui.v2.appearance.LiquidTint.PLAYER_ALPHA else 1f
+    val familyOn = GlassFamily.on && glassStyle && !playback && !inPlayer
+    val pageStill = stillPage?.value?.takeIf {
+        (frosted || (familyOn && !tokens.liveBlur)) && smoke == null && (role == GlassRole.PANEL || role == GlassRole.CONTROL) &&
+            (liquid || cinematic) && !playback && !inPlayer && !trailingEdgeOnly
+    }
+    // Without live blur a pop-up looks through the soft page the way it does over the live blur, minus the bending.
+    val familyModal = role == GlassRole.MODAL && familyOn && !tokens.liveBlur && popupBackdrop != null
+    val glassBody = frosted || pageStill != null || familyModal
+    val neutralBody = neutralBackdrop && !familyModal
+    val liquidBevel = liquid && role == GlassRole.PANEL && stillPage != null && (familyOn || tokens.liveBlur) && !trailingEdgeOnly
+    // Without live blur and without the family a pop-up keeps its near-solid body, whatever is behind it.
+    val densityPane = if (role == GlassRole.MODAL && glassStyle && !playback && !inPlayer && GlassDensity.on && popupBackdrop != null &&
+        (tokens.liveBlur || familyOn))
+        remember { DensityPane() } else null
+    val modalSoft = if (familyModal) remember { androidx.compose.animation.core.Animatable(0f) } else null
+    if (modalSoft != null && popupBackdrop != null) LaunchedEffect(modalSoft) {
+        androidx.compose.runtime.snapshotFlow { popupBackdrop.pageStill.still != null && popupBackdrop.liveTrailers == 0 }.collect { soft ->
+            modalSoft.animateTo(if (soft) 1f else 0f, androidx.compose.animation.core.tween(com.nuvio.tv.ui.components.SoftStill.IN_MS))
+        }
+    }
     val neutralGlass = clearGlass
     // Let the live picture supply playback's colour. Keep navigation artwork/accent
     // tint out of resting player surfaces; focus still uses the selected theme.
-    val tintMode = if (neutralBackdrop || neutralGlass || playbackGlass || black) GlassTintMode.NEUTRAL
+    val tintMode = if (neutralBody || neutralGlass || playbackGlass || black) GlassTintMode.NEUTRAL
         else glassMode ?: GlassTintMode.NEUTRAL
     val accentStops = com.nuvio.tv.ui.v2.appearance.rememberV2AccentStops()
     val transparency = appearance?.glassTransparencyPercent ?: 60
-    val bodyAlpha = remember(dark, black, role, frosted, playback, transparency, cinematic, clearGlass, neutralBackdrop, smokedStone, blackPlayerPanel, liquid) {
+    val bodyAlpha = remember(dark, black, role, glassBody, playback, transparency, cinematic, clearGlass, neutralBody, smokedStone, blackPlayerPanel, liquid) {
         val legacyAlpha = when (role) {
             GlassRole.HUD -> if (playbackGlass) .38f else if (playback) .82f else .91f
-            GlassRole.CONTROL -> if (playbackGlass) .18f else if (playback) .55f else if (dark) .80f else if (frosted) .48f else .84f
-            GlassRole.NAVIGATION -> if (frosted) .48f else .94f
-            GlassRole.MODAL -> if (frosted) .62f else .97f
-            else -> if (playbackGlass) .28f else if (playback) .70f else if (dark) .94f else if (frosted) .50f else .94f
+            GlassRole.CONTROL -> if (playbackGlass) .18f else if (playback) .55f else if (dark) .80f else if (glassBody) .48f else .84f
+            GlassRole.NAVIGATION -> if (glassBody) .48f else .94f
+            GlassRole.MODAL -> if (glassBody) .62f else .97f
+            else -> if (playbackGlass) .28f else if (playback) .70f else if (dark) .94f else if (glassBody) .50f else .94f
         }
         if (smokedStone) ObsidianGlass.SMOKED_ALPHA else if (blackPlayerPanel) com.nuvio.tv.ui.v2.appearance.PureBlackLook.PLAYER_ALPHA
-            else if (black && !playback) 1f else if (neutralBackdrop) .96f else if (clearGlass) clearGlassBodyAlpha(role, transparency)
+            else if (black && !playback) 1f else if (neutralBody) .96f else if (clearGlass) clearGlassBodyAlpha(role, transparency)
             else if (cinematic) glassBodyAlpha(role, playback, legacyAlpha, transparency)
-            else if (liquid && !playback) LiquidGlass.bodyAlpha(role, frosted, legacyAlpha) else legacyAlpha
+            else if (liquid && !playback) LiquidGlass.bodyAlpha(role, glassBody, legacyAlpha) else legacyAlpha
     }
+    if (densityPane != null && popupBackdrop != null) LaunchedEffect(densityPane) { densityPane.follow(popupBackdrop.pageStill, bodyAlpha) }
     // A resting settings card's body is solid, so the stone comes already laid on it: one pass over the card, not two.
     val stoneBody = if (stoneTile != null && groupStone && !obsidianEdge && !focused && bodyAlpha == 1f) ObsidianGlass.stoneOnBody() else null
     val stone = remember(stoneTile, stoneBody, groupStone) {
         (stoneBody ?: stoneTile)?.let { ObsidianGlass.Stone(it, onSelf = groupStone && !obsidianEdge) }
     }
-    val background = remember(tokens, dark, black, obsidian, neutralGlass, playbackGlass, clearGlass, neutralBackdrop, bodyAlpha, playback,
+    val background = remember(tokens, dark, black, obsidian, neutralGlass, playbackGlass, clearGlass, neutralBody, bodyAlpha, playback,
         liquidPlayer, liquidSmoke, liquidTint) {
         val alpha = bodyAlpha
         if (liquidPlayer || liquidSmoke) return@remember SolidColor(com.nuvio.tv.ui.v2.appearance.LiquidTint.playerSmoke(liquidTint,
@@ -203,7 +236,7 @@ fun Modifier.nuvioGlass(
         // In the player Pure Black keeps its reflection, which the body and reflection baked into one fill draw cheaper.
         if (black) return@remember if (playback) Brush.verticalGradient(listOf(Color.Black.copy(alpha = alpha), Color.Black.copy(alpha = alpha)))
             else SolidColor(Color.Black.copy(alpha = alpha))
-        Brush.verticalGradient(if (neutralBackdrop) listOf(Color(0xFF202125).copy(alpha = alpha), Color(0xFF121317).copy(alpha = alpha))
+        Brush.verticalGradient(if (neutralBody) listOf(Color(0xFF202125).copy(alpha = alpha), Color(0xFF121317).copy(alpha = alpha))
             else if (clearGlass) listOf(Color.Black.copy(alpha = alpha), Color.Black.copy(alpha = alpha))
             else if (playbackGlass) listOf(Color(0xFF353B40).copy(alpha = alpha), Color(0xFF101418).copy(alpha = alpha))
             else if (neutralGlass) listOf(Color(0xFF1A1D20).copy(alpha = alpha), Color(0xFF080A0C).copy(alpha = alpha))
@@ -247,14 +280,20 @@ fun Modifier.nuvioGlass(
     val lit = if (light != null) keyed.then(light.tracking) else keyed
     val stoned = if (stone != null) lit.then(stone.tracking) else lit
     val lensed = if (lens != null) stoned.then(lens.tracking) else stoned
-    val placed = if (live != null) lensed.then(live.tracking) else lensed
+    val tracked = if (densityPane != null) lensed.then(densityPane.tracking) else lensed
+    val placed = if (live != null) tracked.then(live.tracking) else tracked
     return (if (clipCard) placed.clip(shape) else placed)
-            .v2GlassBlur(role, if (lens?.standsIn == true) tokens.copy(blurRadiusDp = LiquidLens.STAND_IN_BLUR_DP) else tokens, source, refreshVideo = (popupBackdrop?.liveTrailers ?: 0) > 0)
-            .let { if (tokens.liveBlur && source != null && role != GlassRole.CARD_FOCUS) it.graphicsLayer() else it }
+            .let {
+                if (pageStill != null) it.backdropStill(pageStill, shape, if (GlassDensity.on) bodyAlpha else Float.NaN)
+                else if (pauseFrost != null) it.backdropStill(pauseFrost.still, shape, shown = pauseFrost.amount)
+                else it.v2GlassBlur(role, if (lens?.standsIn == true) tokens.copy(blurRadiusDp = LiquidLens.STAND_IN_BLUR_DP) else tokens, source, refreshVideo = (popupBackdrop?.liveTrailers ?: 0) > 0)
+            }
+            .let { if ((tokens.liveBlur && source != null && role != GlassRole.CARD_FOCUS) || pageStill != null) it.graphicsLayer() else it }
             .drawWithCache {
                 val outline = shape.createOutline(size, layoutDirection, this)
                 val cutEdge = if (obsidianEdge || groupStone) with(ObsidianGlass) { cutEdge(shape) }
-                    else if (glassLightLine) with(ObsidianGlass) { cutEdge(shape, EdgeKind.LIGHT_LINE) } else null
+                    else if (glassLightLine) with(ObsidianGlass) { cutEdge(shape, EdgeKind.LIGHT_LINE) }
+                    else if (liquidBevel) with(ObsidianGlass) { cutEdge(shape, EdgeKind.LIQUID_BEVEL) } else null
                 stone?.setOutline(outline)
                 val cornerRadius = (outline as? androidx.compose.ui.graphics.Outline.Rounded)?.roundRect?.topLeftCornerRadius?.x ?: 0f
                 if (live != null) live.radius = cornerRadius
@@ -303,14 +342,21 @@ fun Modifier.nuvioGlass(
                 val standIn = lens?.takeIf { it.standsIn }
                 val rimClip = if (clipCard) null else androidx.compose.ui.graphics.Path().apply { addOutline(outline) }
                 onDrawWithContent {
+                    if (modalSoft != null) {
+                        val cover = (1f - modalSoft.value) * GlassFamily.MODAL_UNDERLAY
+                        if (cover > 0f) drawOutline(outline, GlassFamily.ModalUnderlay, alpha = cover)
+                    }
                     val smokeAmount = smoke?.value ?: 0f
                     val oneFill = oneFillBrush.takeIf { smokeAmount <= 0f }
+                    val plan = GlassDensity.drawPlan(bodyAlpha, densityPane?.shown?.value ?: Float.NaN)
+                    val frostScale = if (pauseFrost != null) 1f + (frostOver - 1f) * pauseFrost.amount.value else 1f
+                    if (plan[1] > 0f && standIn == null) drawOutline(outline, GlassDensity.Underlay, alpha = plan[1])
                     if (standIn != null) {
                         with(LiquidLens) { drawStandIn(outline, liquidTint, solid = frosted) }
                     } else if (oneFill != null) {
-                        drawOutline(outline, oneFill)
+                        drawOutline(outline, oneFill, alpha = plan[0] * frostScale)
                     } else {
-                        if (stoneBody == null) drawOutline(outline, background)
+                        if (stoneBody == null) drawOutline(outline, background, alpha = plan[0] * frostScale)
                         if (smokeAmount > 0f) drawOutline(outline, smokeFill, alpha = smokeFillAlpha * smokeAmount)
                         if (tintMode == GlassTintMode.ACCENT) {
                             drawOutline(outline, accentBrush, alpha = if (focused) .20f else .09f)
@@ -324,9 +370,8 @@ fun Modifier.nuvioGlass(
                     if (lens != null) with(lens) { drawLens(cornerRadius) }
                     if (stone != null) with(stone) { drawStone() }
                     if (stone != null && light != null) with(light) { drawSheen(stone) }
-                    val livePicture = live?.pictureFor(size.width.toInt(), size.height.toInt())
-                    val liveShown = if (livePicture != null) live?.shown?.value ?: 0f else 0f
-                    if (livePicture != null) drawImage(livePicture, alpha = liveShown)
+                    val liveShown = if (live?.attached == true) live.shown.value else 0f
+                    if (live != null) with(ObsidianLive) { drawLive(live, cornerRadius) }
                     drawContent()
                     val rims: androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit = {
                         if (trailingEdgeOnly) {
@@ -455,6 +500,10 @@ private fun bakeGlassFill(
 /** Texels along one side of the baked fill: one per pixel on small cards, at most 64. */
 internal fun glassFillGrid(px: Float): Int = kotlin.math.ceil(px).toInt().coerceIn(2, 64)
 
+/** The player's see-through bodies are for glass over a film: a pop-up takes them only while the player is open. */
+internal fun playerGlass(role: GlassRole, playing: Boolean, inPlayer: Boolean): Boolean =
+    playing && (role != GlassRole.MODAL || inPlayer)
+
 /** The accent tint, plus the focus tint drawn over it with the same brush, as one alpha. */
 internal fun glassAccentTintAlpha(focused: Boolean): Float = if (focused) 1f - (1f - .20f) * (1f - .16f) else .09f
 
@@ -463,4 +512,29 @@ internal fun glassTintStops(tintStops: List<Color>, tintAlpha: Float): List<Colo
     val first = tintStops.firstOrNull() ?: return null
     if (tintStops.any { it.alpha != 1f }) return null
     return (if (tintStops.size == 1) listOf(first, first) else tintStops).map { it.copy(alpha = it.alpha * tintAlpha) }
+}
+
+/** Where a pop-up sits, and the body strength the soft page under it asks for (GlassDensity), eased in once that page is made. */
+internal class DensityPane {
+    private var x = Float.NaN
+    private var y = 0f
+    private var w = 0
+    private var h = 0
+    val shown = androidx.compose.animation.core.Animatable(Float.NaN)
+    val tracking: Modifier = Modifier.onGloballyPositioned {
+        val p = it.positionOnScreen()
+        x = p.x; y = p.y; w = it.size.width; h = it.size.height
+    }
+
+    suspend fun follow(sink: com.nuvio.tv.ui.components.PageStillSink, drawn: Float) {
+        val still = androidx.compose.runtime.snapshotFlow { sink.still }.filterNotNull().first()
+        var waited = 0
+        while ((x.isNaN() || w <= 0) && waited++ < 10) androidx.compose.runtime.withFrameNanos { }
+        if (x.isNaN() || w <= 0) return
+        val samples = GlassDensity.sample(still.soft.asAndroidBitmap(), GlassDensity.points(x, y, w.toFloat(), h.toFloat()),
+            still.left, still.top, still.width, still.height)
+        val wanted = GlassDensity.bodyFor(samples)
+        shown.snapTo(drawn)
+        shown.animateTo(wanted, androidx.compose.animation.core.tween(GlassDensity.EASE_MS))
+    }
 }

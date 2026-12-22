@@ -57,7 +57,7 @@ class AtmosFocusDetailTest {
             val m = motion(theme)
             repeat(120) { m.step(1f / 60f) }
             assertEquals("$theme", 0, drawn(m).names.size)
-            assertEquals("$theme", theme in setOf(AtmosphereTheme.CHRISTMAS, AtmosphereTheme.STORM, AtmosphereTheme.NEON), m.hasFocusDetail)
+            assertEquals("$theme", theme in setOf(AtmosphereTheme.CHRISTMAS, AtmosphereTheme.STORM, AtmosphereTheme.NEON, AtmosphereTheme.BIOLUMINESCENT), m.hasFocusDetail)
             assertEquals("$theme", AtmosMotions.hasFocusDetail(theme), m.hasFocusDetail)
             focus(m)
             repeat(120) { m.step(1f / 60f) }

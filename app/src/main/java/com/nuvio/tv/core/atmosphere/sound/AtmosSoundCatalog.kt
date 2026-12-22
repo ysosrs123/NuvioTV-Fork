@@ -77,12 +77,19 @@ object AtmosSoundCatalog {
 
     val petalGust = AtmosClip("valentines/moment_gust.ogg", 6f)
 
+    val carPass = AtmosClip("noir/moment_car_pass.ogg", 5.766f)
+
+    val deepRipple = AtmosClip("bioluminescent/moment_ripple.ogg", 3f)
+
     private val timedMoments = mapOf(
         AtmosphereTheme.LUNAR_NEW_YEAR to AtmosTimed(firecrackers, 20_000L..40_000L, 60_000L..180_000L),
         AtmosphereTheme.CHRISTMAS to AtmosTimed(sleighBells, 45_000L..90_000L, 150_000L..300_000L)
     )
 
-    private val cueRules = mapOf(AtmosphereTheme.VALENTINES to AtmosCueRule(share = 0.25f, restMs = 120_000L))
+    private val cueRules = mapOf(
+        AtmosphereTheme.VALENTINES to AtmosCueRule(share = 0.25f, restMs = 120_000L),
+        AtmosphereTheme.BIOLUMINESCENT to AtmosCueRule(share = 0.6f, restMs = 6_000L)
+    )
 
     private val rainExtras = listOf(
         AtmosClip("storm/detail_downpipe.ogg", 3f),
@@ -94,6 +101,8 @@ object AtmosSoundCatalog {
     )
     private val drizzle = AtmosMix(listOf(AtmosBed("storm/bed_drizzle.ogg")), rainExtras)
     private val downpour = AtmosMix(listOf(AtmosBed("storm/bed_downpour.ogg"), AtmosBed("storm/bed_drizzle.ogg", -4f)), rainExtras)
+
+    private val deepWater = AtmosMix(listOf(AtmosBed("bioluminescent/bed_deep.ogg")))
 
     private val fireExtras = listOf(
         AtmosClip("cosy/detail_log_settle.ogg", 1.8f),
@@ -130,6 +139,8 @@ object AtmosSoundCatalog {
     private val backgrounds = mapOf(
         AtmosphereTheme.STORM to AtmosBackground(mapOf("downpour" to downpour, "drizzle" to drizzle, "passing" to drizzle)),
         AtmosphereTheme.NEON to AtmosBackground(mapOf("rainyRush" to downpour, "afterRain" to drizzle)),
+        AtmosphereTheme.NOIR to AtmosBackground(mapOf("rain" to drizzle, "lightRain" to drizzle, "lateNight" to drizzle)),
+        AtmosphereTheme.BIOLUMINESCENT to AtmosBackground(mapOf("calm" to deepWater, "lively" to deepWater, "deep" to deepWater)),
         AtmosphereTheme.COSY to AtmosBackground(mapOf("lowEmbers" to embers, "steady" to fire, "lively" to fire)),
         AtmosphereTheme.SPOOKY to AtmosBackground(
             mapOf(
@@ -148,7 +159,7 @@ object AtmosSoundCatalog {
         AtmosphereTheme.CINEMA to AtmosBackground(mapOf("classic" to projector, "oldPrint" to projector, "cleanPrint" to quietCinema))
     )
 
-    val clips: List<AtmosClip> = thunder + bursts + crackles + firecrackers + sleighBells + petalGust + rainExtras + fireExtras +
+    val clips: List<AtmosClip> = thunder + bursts + crackles + firecrackers + sleighBells + petalGust + carPass + deepRipple + rainExtras + fireExtras +
         nightExtras + projectorExtras
 
     private val blossomWind = AtmosMix(breezeBeds, leafExtras.take(1))
@@ -162,6 +173,8 @@ object AtmosSoundCatalog {
         AtmosphereTheme.STORM -> thunder
         AtmosphereTheme.NEW_YEAR -> bursts
         AtmosphereTheme.VALENTINES -> listOf(petalGust)
+        AtmosphereTheme.NOIR -> listOf(carPass)
+        AtmosphereTheme.BIOLUMINESCENT -> listOf(deepRipple)
         else -> emptyList()
     }
 

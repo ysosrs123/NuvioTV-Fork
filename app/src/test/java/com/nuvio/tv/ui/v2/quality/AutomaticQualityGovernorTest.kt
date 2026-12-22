@@ -68,4 +68,94 @@ class AutomaticQualityGovernorTest {
         g.resume(56_000_000_000L); transition(g)
         assertNull(g.takeReduction(62_000_000_000L))
     }
+
+    private fun dropped(g: AutomaticQualityGovernor = observer()): AutomaticQualityGovernor {
+        busy(g); transition(g)
+        assertEquals(VisualQualityTier.PERFORMANCE, g.takeReduction(62_000_000_000L))
+        assertEquals("drop ENHANCED>PERFORMANCE route=home before=100", g.takeVerdict())
+        g.context(63_000_000_000L, true, "home", false, VisualQualityTier.PERFORMANCE)
+        return g
+    }
+    private fun toSettings(g: AutomaticQualityGovernor, at: Long, tier: VisualQualityTier = VisualQualityTier.PERFORMANCE) {
+        g.context(at, true, "settings", true, tier)
+    }
+
+    @Test fun aDropThatDidNotHelpIsUndoneOnlyOnAnIdleSettingsVisit() {
+        val g = dropped(); busy(g, start = 64_000_000_000L)
+        assertEquals("check ENHANCED>PERFORMANCE route=home before=100 after=100 kept=false", g.takeVerdict())
+        assertNull(g.takeRestore(88_000_000_000L))
+        toSettings(g, 90_000_000_000L)
+        assertNull(g.takeRestore(91_000_000_000L))
+        assertEquals(QualityRestore(VisualQualityTier.PERFORMANCE, VisualQualityTier.ENHANCED), g.takeRestore(92_000_000_000L))
+        assertNull(g.takeRestore(93_000_000_000L))
+        assertTrue(g.dropsHeld)
+    }
+    @Test fun twentyPercentFewerLateFramesKeepsTheDrop() {
+        val g = dropped(); busy(g, start = 64_000_000_000L, jank = { it % 5 != 0 })
+        assertEquals("check ENHANCED>PERFORMANCE route=home before=100 after=80 kept=true", g.takeVerdict())
+        toSettings(g, 90_000_000_000L)
+        assertNull(g.takeRestore(92_000_000_000L))
+    }
+    @Test fun lessThanTwentyPercentBetterIsNotEnough() {
+        val g = observer(); busy(g, jank = { it % 2 == 0 }); transition(g)
+        assertEquals(VisualQualityTier.PERFORMANCE, g.takeReduction(62_000_000_000L))
+        g.context(63_000_000_000L, true, "home", false, VisualQualityTier.PERFORMANCE)
+        busy(g, start = 64_000_000_000L, jank = { it % 20 < 9 })
+        toSettings(g, 90_000_000_000L)
+        assertEquals(VisualQualityTier.ENHANCED, g.takeRestore(92_000_000_000L)?.restored)
+    }
+    @Test fun windowsOnAnotherRouteDoNotCountTowardTheCheck() {
+        val g = dropped()
+        g.context(63_500_000_000L, true, "search", false, VisualQualityTier.PERFORMANCE)
+        busy(g, start = 64_000_000_000L)
+        assertNull(g.takeVerdict())
+        toSettings(g, 90_000_000_000L)
+        assertNull(g.takeRestore(92_000_000_000L))
+    }
+    @Test fun windowsWithAPopUpOpenDoNotCountTowardTheCheck() {
+        val g = dropped()
+        g.overlay(63_500_000_000L, true)
+        busy(g, start = 64_000_000_000L)
+        assertNull(g.takeVerdict())
+        g.overlay(90_000_000_000L, false)
+        busy(g, start = 91_000_000_000L, jank = { it % 5 != 0 })
+        assertEquals("check ENHANCED>PERFORMANCE route=home before=100 after=80 kept=true", g.takeVerdict())
+    }
+    @Test fun framesBeforeTheLowerTierIsAppliedDoNotCount() {
+        val g = dropped()
+        g.context(63_500_000_000L, true, "home", false, VisualQualityTier.ENHANCED)
+        busy(g, start = 64_000_000_000L)
+        assertNull(g.takeVerdict())
+    }
+    @Test fun aPopUpOpeningMidWindowResetsIt() {
+        val g = observer()
+        repeat(1_300) { i ->
+            val now = 31_000_000_000L + i * 16_666_667L
+            if (i % 240 == 0) g.overlay(now, (i / 240) % 2 == 1)
+            g.frame(now, true)
+        }
+        transition(g)
+        assertNull(g.takeReduction(62_000_000_000L))
+    }
+    @Test fun noEvidenceWithinTenMinutesKeepsTheDrop() {
+        val g = dropped()
+        toSettings(g, 64_000_000_000L)
+        assertNull(g.takeRestore(62_000_000_000L + AutomaticQualityGovernor.CheckTimeoutNanos + 1))
+        assertEquals("check ENHANCED>PERFORMANCE route=home before=100 after=none kept=true", g.takeVerdict())
+        assertFalse(g.dropsHeld)
+    }
+    @Test fun heldDropsMarkNoNewDrop() {
+        val g = observer().apply { dropsHeld = true }
+        busy(g); transition(g)
+        assertNull(g.takeReduction(62_000_000_000L))
+    }
+    @Test fun afterARestoreNoFurtherDropIsMade() {
+        val g = dropped(); busy(g, start = 64_000_000_000L)
+        toSettings(g, 90_000_000_000L)
+        assertNotNull(g.takeRestore(92_000_000_000L))
+        g.context(93_000_000_000L, true, "home", false, VisualQualityTier.ENHANCED)
+        busy(g, start = 94_000_000_000L)
+        toSettings(g, 120_000_000_000L, VisualQualityTier.ENHANCED)
+        assertNull(g.takeReduction(122_000_000_000L))
+    }
 }

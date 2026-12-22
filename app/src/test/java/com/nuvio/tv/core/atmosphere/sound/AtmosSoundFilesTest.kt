@@ -23,7 +23,8 @@ class AtmosSoundFilesTest {
         "storm/bed_drizzle.ogg" to 31.36f, "storm/bed_downpour.ogg" to 20.48f,
         "cosy/bed_fire.ogg" to 31.36f, "cosy/bed_embers.ogg" to 20.48f,
         "spooky/bed_gale.ogg" to 31.36f, "spooky/bed_breeze.ogg" to 20.48f,
-        "cinema/bed_room.ogg" to 31.36f, "cinema/bed_mechanism.ogg" to 512_000f / 48_000f
+        "cinema/bed_room.ogg" to 31.36f, "cinema/bed_mechanism.ogg" to 512_000f / 48_000f,
+        "bioluminescent/bed_deep.ogg" to 20.48f
     )
 
     @Test
@@ -32,7 +33,7 @@ class AtmosSoundFilesTest {
         assertEquals(emptyList<String>(), shipped("ogg").filter { it !in known })
         assertEquals(clips.keys + beds.keys, known)
         val openings = AtmosphereTheme.entries.map { AtmosSoundCatalog.opening(it, southern = true) }.toSet()
-        assertEquals(11, openings.size)
+        assertEquals(AtmosphereTheme.entries.size, openings.size)
         assertEquals(emptyList<String>(), shipped("m4a").filter { it !in openings })
         for (extension in listOf("mp3", "wav", "aac", "opus", "flac")) assertEquals(emptyList<String>(), shipped(extension))
     }
@@ -99,7 +100,7 @@ class AtmosSoundFilesTest {
             assertEquals(name, info.preSkip to nominal, OggOpusInfo.keep(ogg.frames, ogg.frames, info.preSkip, info.endGranule))
             checked++
         }
-        assertEquals(8, checked)
+        assertEquals(beds.size, checked)
         assertEquals(0 to 1_505_280, OggOpusInfo.keep(1_507_200, 1_517_112, 9_912, 1_515_192L))
     }
 
@@ -130,7 +131,7 @@ class AtmosSoundFilesTest {
     @Test
     fun `all sound together stays inside its share of the app`() {
         val bytes = (shipped("ogg") + shipped("m4a")).sumOf { File(root, it).length() }
-        assertTrue("sound bytes: $bytes", bytes <= 3_398_324L)
+        assertTrue("sound bytes: $bytes", bytes <= 3_700_000L)
     }
 
     @Test

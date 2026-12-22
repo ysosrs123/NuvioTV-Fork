@@ -22,10 +22,12 @@ import com.nuvio.tv.ui.v2.quality.LocalGlassTokens
 @Composable
 /**
  * [hardwareShadow] false for see-through glass: a hardware shadow shows through it as a polygon.
- * [over] draws on top of the focus edge, inside the focus layer, unclipped.
+ * [over] draws on top of the focus edge, inside the focus layer, unclipped. It needs [swellOnPress] false: the swell's
+ * layer comes and goes with the focus, and what [over] drew is lost when it goes.
  */
 fun Modifier.nuvioV2Focus(focused: Boolean, shape: Shape, accentOverride: Color? = null, hardwareShadow: Boolean = true, stationary: Boolean = false,
     landing: (() -> Int)? = null,
+    swellOnPress: Boolean = true,
     over: (androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit)? = null): Modifier {
     // Stationary focus snaps off: idle posters have no outgoing animation or decoration.
     // Do not create per-card animation jobs, draw caches and glint state for an invisible edge.
@@ -45,8 +47,7 @@ fun Modifier.nuvioV2Focus(focused: Boolean, shape: Shape, accentOverride: Color?
     val artwork = com.nuvio.tv.ui.v2.appearance.LocalArtworkAccent.current
     val adaptive = appearance.accentMode == com.nuvio.tv.domain.model.AccentMode.ADAPTIVE_ARTWORK
     val focusStops = com.nuvio.tv.ui.v2.appearance.rememberV2AccentStops(focus = true, override = accentOverride)
-    val ring = if (accentOverride == null && appearance.focusStyle == com.nuvio.tv.domain.model.FocusStyle.GLINT)
-        glintRingFor(appearance.visualStyle, appearance.glintRing) else null
+    val ring = focusRingFor(appearance.visualStyle, appearance.focusStyle, appearance.glintRing, accentOverride != null)
     val cutRing = ring == com.nuvio.tv.domain.model.GlintRing.PRISM
     val richRing = ObsidianPrismRing.rememberRichRing()
     val glint = if (ring != null) ObsidianPrismRing.rememberGlint(
@@ -83,7 +84,8 @@ fun Modifier.nuvioV2Focus(focused: Boolean, shape: Shape, accentOverride: Color?
             else Color.Transparent
         spotShadowColor = Color.Black
     }
-    return then(transformLayer).then(glassDecoration).drawWithCache {
+    val pressed = if (!swellOnPress) Modifier else Modifier.pressSwell(focused, shape, liquid = appearance.visualStyle == com.nuvio.tv.domain.model.VisualStyle.LIQUID_GLASS)
+    val decorated = then(pressed).then(transformLayer).then(glassDecoration).drawWithCache {
         if (glassEdge || !visible.value) {
             return@drawWithCache onDrawWithContent { drawContent(); over?.invoke(this) }
         }
@@ -139,6 +141,8 @@ fun Modifier.nuvioV2Focus(focused: Boolean, shape: Shape, accentOverride: Color?
             over?.invoke(this)
         }
     }
+    // While the ring sweeps, the item's content sits in a layer of its own, so each frame redraws the ring, not the card.
+    return if (focused && glint?.slide == true) decorated.graphicsLayer() else decorated
 }
 
 /** True when the V2 focus is the clear glass edge, which each card draws on itself. */

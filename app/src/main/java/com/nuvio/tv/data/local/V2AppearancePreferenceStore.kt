@@ -43,6 +43,8 @@ object V2AppearancePreferenceStore {
     private val player = stringPreferencesKey("player_chrome_style")
     private val intro = booleanPreferencesKey("intro_animation_enabled")
     private val introSound = booleanPreferencesKey("intro_sound_enabled")
+    private val introStyle = stringPreferencesKey("intro_style")
+    private val introGlow = booleanPreferencesKey("intro_glow_enabled")
     private val pickerPosters = booleanPreferencesKey("profile_picker_posters")
     private val obsidianTexture = booleanPreferencesKey("obsidian_texture")
     private val obsidianEdge = booleanPreferencesKey("obsidian_edge")
@@ -104,6 +106,8 @@ object V2AppearancePreferenceStore {
             playerChromeStyle = PlayerChromeStyle.entries.firstOrNull { it.name == p[player] } ?: PlayerChromeStyle.INVISIBLE,
             introAnimationEnabled = p[intro] ?: true,
             introSoundEnabled = p[introSound] ?: true,
+            introStyle = com.nuvio.tv.domain.model.IntroStyle.decode(p[introStyle]),
+            introGlowEnabled = p[introGlow],
             glassPreset = storedFrost(p),
             profilePickerPosters = p[pickerPosters] ?: true,
             originalObsidian = p[originalObsidian] ?: false,
@@ -134,6 +138,9 @@ object V2AppearancePreferenceStore {
         p[player] = next.playerChromeStyle.name
         p[intro] = next.introAnimationEnabled
         p[introSound] = next.introSoundEnabled
+        p[introStyle] = next.introStyle.name
+        val glow = next.introGlowEnabled
+        if (glow == null) p.remove(introGlow) else p[introGlow] = glow
         p[glassPreset] = next.glassPreset.name
         p[pickerPosters] = next.profilePickerPosters
         p[originalObsidian] = next.originalObsidian
@@ -221,3 +228,8 @@ internal suspend fun Context.startAppearanceOnClearGlass() {
 internal suspend fun Context.tidyUpAppearance(theme: String?, updatedBox: Boolean, original: Boolean) {
     v2AppearanceDataStore.edit { V2AppearancePreferenceStore.tidyUp(it, theme, updatedBox, original) }
 }
+
+/** "Follow the artwork" is stored as the accent mode; the chosen colour theme is kept apart and stays. */
+internal fun V2AppearancePreferences.withArtworkFollowToggled(): V2AppearancePreferences = copy(
+    accentMode = if (accentMode == AccentMode.ADAPTIVE_ARTWORK) AccentMode.FIXED_THEME else AccentMode.ADAPTIVE_ARTWORK
+)

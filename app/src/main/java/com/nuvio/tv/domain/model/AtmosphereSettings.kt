@@ -13,7 +13,9 @@ enum class AtmosphereTheme(val code: String, val specialDay: Boolean) {
     COSY("cosy", false),
     CINEMA("cinema", false),
     SAKURA("sakura", false),
-    NEON("neon", false);
+    NEON("neon", false),
+    NOIR("noir", false),
+    BIOLUMINESCENT("bioluminescent", false);
 
     companion object {
         val specialDays: List<AtmosphereTheme> = entries.filter { it.specialDay }

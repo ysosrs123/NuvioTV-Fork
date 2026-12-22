@@ -14,6 +14,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
+import androidx.tv.material3.Border
 import androidx.tv.material3.Button
 import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
@@ -33,6 +34,8 @@ fun NuvioActionPill(
     containerColor: Color? = null,
     shape: Shape = ActionPillShape,
     contentPadding: PaddingValues = ActionPillPadding,
+    /** A chosen pill: the look's body with the accent edge, as [ArcOwnButton] gives a chosen chip. */
+    selected: Boolean = false,
     content: @Composable RowScope.() -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
@@ -49,6 +52,7 @@ fun NuvioActionPill(
             .then(surface),
         shape = ButtonDefaults.shape(shape),
         scale = ButtonDefaults.scale(focusedScale = 1f),
+        border = if (selected) ButtonDefaults.border(border = arcChosenEdge(shape), focusedBorder = Border.None) else ButtonDefaults.border(),
         colors = ButtonDefaults.colors(
             containerColor = Color.Transparent,
             focusedContainerColor = if (ownFill) Color.Transparent

@@ -92,6 +92,8 @@ internal fun AtmosphereTheme.titleRes(): Int = when (this) {
     AtmosphereTheme.CINEMA -> R.string.atmosphere_theme_cinema
     AtmosphereTheme.SAKURA -> R.string.atmosphere_theme_sakura
     AtmosphereTheme.NEON -> R.string.atmosphere_theme_neon
+    AtmosphereTheme.NOIR -> R.string.atmosphere_theme_noir
+    AtmosphereTheme.BIOLUMINESCENT -> R.string.atmosphere_theme_bioluminescent
 }
 
 @StringRes

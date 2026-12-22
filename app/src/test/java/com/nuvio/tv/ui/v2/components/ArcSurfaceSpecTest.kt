@@ -95,4 +95,14 @@ class ArcSurfaceSpecTest {
         assertTrue(values.all { it in 0f..1f })
         assertEquals(values.size, values.distinct().size)
     }
+
+    @Test
+    fun `a pop-up in Nuvio Original turns near solid while a trailer plays behind it, and only then`() {
+        assertEquals(.96f, overTrailerAlpha(.85f, popup = true, inPlayer = false, trailers = 1), 0f)
+        assertEquals(.96f, overTrailerAlpha(ORIGINAL_LIQUID_ALPHA, popup = true, inPlayer = false, trailers = 1), 0f)
+        assertEquals(1f, overTrailerAlpha(1f, popup = true, inPlayer = false, trailers = 1), 0f)
+        assertEquals(.85f, overTrailerAlpha(.85f, popup = true, inPlayer = false, trailers = 0), 0f)
+        assertEquals(.85f, overTrailerAlpha(.85f, popup = true, inPlayer = true, trailers = 1), 0f)
+        assertEquals(.85f, overTrailerAlpha(.85f, popup = false, inPlayer = false, trailers = 1), 0f)
+    }
 }
