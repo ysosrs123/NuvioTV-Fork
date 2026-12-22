@@ -362,6 +362,23 @@ interface TmdbApi {
         @Query("api_key") apiKey: String
     ): Response<TmdbAlternativeTitlesResponse>
 
+    /** A movie's details in [language] with its posters in [posterLanguages], in one request. */
+    @GET("movie/{movie_id}?append_to_response=images")
+    suspend fun getMovieDetailsWithPosters(
+        @Path("movie_id") movieId: Int,
+        @Query("api_key") apiKey: String,
+        @Query("language") language: String,
+        @Query("include_image_language") posterLanguages: String
+    ): Response<TmdbDetailsWithPostersResponse>
+
+    @GET("tv/{tv_id}?append_to_response=images")
+    suspend fun getTvDetailsWithPosters(
+        @Path("tv_id") tvId: Int,
+        @Query("api_key") apiKey: String,
+        @Query("language") language: String,
+        @Query("include_image_language") posterLanguages: String
+    ): Response<TmdbDetailsWithPostersResponse>
+
     /** A movie's title and year with every other name it goes by, in one request. */
     @GET("movie/{movie_id}?append_to_response=alternative_titles,translations")
     suspend fun getMovieNames(
@@ -612,6 +629,18 @@ data class TmdbCrewMember(
     @Json(name = "job") val job: String? = null,
     @Json(name = "department") val department: String? = null,
     @Json(name = "profile_path") val profilePath: String? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class TmdbDetailsWithPostersResponse(
+    @Json(name = "title") val title: String? = null,
+    @Json(name = "name") val name: String? = null,
+    @Json(name = "images") val images: TmdbPosterImages? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class TmdbPosterImages(
+    @Json(name = "posters") val posters: List<TmdbImage>? = null
 )
 
 @JsonClass(generateAdapter = true)

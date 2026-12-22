@@ -48,9 +48,14 @@ internal class SeriesWatchedBadgeSync(
     private val watchProgressRepository: WatchProgressRepository
 ) {
     private var job: Job? = null
+    private var lastCompleted: SeriesWatchedBadge? = null
 
-    /** Evaluates the screen again after each wait, while its episodes belong to this profile. */
-    fun sync(evaluate: () -> SeriesWatchedBadge?) {
+    /**
+     * Evaluates the screen again after each wait, while its episodes belong to this profile. A [current]
+     * badge equal to the last one written from complete episodes has nothing new to write and starts nothing.
+     */
+    fun sync(current: SeriesWatchedBadge? = null, evaluate: () -> SeriesWatchedBadge?) {
+        if (current != null && current == lastCompleted) return
         job?.cancel()
         job = scope.launch {
             profileManager.activeProfileReady.first { it }
@@ -73,6 +78,7 @@ internal class SeriesWatchedBadgeSync(
             watchedSeriesStateHolder.updateIdsWithValidation(badge.seriesIds, profileId) { ids ->
                 if (badge.allWatched) ids + badge.seriesIds else ids - badge.seriesIds
             }
+            lastCompleted = badge
         }
     }
 

@@ -119,6 +119,29 @@ class SeriesWatchedBadgeSyncTest {
     }
 
     @Test
+    fun `a badge equal to the last completed one starts no new sync`() = runTest {
+        stores[1] = TestPreferencesStore(savedWatchedPrefs(setOf("tt_a")))
+        val holder = newHolder()
+        val sync = SeriesWatchedBadgeSync(screenScope(), profileManager, holder, progress)
+        val watched = badge("tt_x", allWatched = true, profileId = 1)
+
+        sync.sync(watched) { watched }
+        advanceUntilIdle()
+        assertEquals(setOf("tt_a", "tt_x"), holder.fullyWatchedSeriesIds.value)
+
+        var evaluations = 0
+        sync.sync(watched) { evaluations++; watched }
+        advanceUntilIdle()
+        assertEquals(0, evaluations)
+
+        val unwatched = badge("tt_x", allWatched = false, profileId = 1)
+        sync.sync(unwatched) { evaluations++; unwatched }
+        advanceUntilIdle()
+        assertEquals(1, evaluations)
+        assertEquals(setOf("tt_a"), holder.fullyWatchedSeriesIds.value)
+    }
+
+    @Test
     fun `a profile switch ends the provider readiness wait`() = runTest {
         stores[1] = TestPreferencesStore(savedWatchedPrefs(setOf("tt_a")))
         val holder = newHolder()

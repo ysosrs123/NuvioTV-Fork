@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -12,6 +13,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -40,9 +42,13 @@ import com.nuvio.tv.core.player.LetterboxSampler
 import com.nuvio.tv.core.player.LetterboxTracker
 import com.nuvio.tv.core.player.LocalTrailerPlayerPool
 import com.nuvio.tv.core.player.TrailerPlayerPool
+import com.nuvio.tv.core.player.applyTrailerVolume
+import com.nuvio.tv.core.player.TrailerVideoPlane
 import com.nuvio.tv.data.local.SubtitleStyleSettings
 import com.nuvio.tv.data.trailer.TrailerPlaybackFailures
 import com.nuvio.tv.data.trailer.TrailerSubtitleTrack
+import com.nuvio.tv.data.trailer.YouTubeRefusalPolicy
+import com.nuvio.tv.data.trailer.isYouTubeVideoRefusal
 import com.nuvio.tv.ui.screens.player.EXO_SUBTITLE_BASE_SP
 import com.nuvio.tv.ui.screens.player.exoSubtitleEdges
 import com.nuvio.tv.ui.screens.player.resolvedSubtitleTypeface
@@ -55,6 +61,7 @@ import android.graphics.Typeface
 import android.net.Uri
 import android.util.TypedValue
 import android.view.LayoutInflater
+import android.view.SurfaceView
 import android.view.TextureView
 import com.nuvio.tv.R
 import kotlinx.coroutines.delay
@@ -112,8 +119,10 @@ fun TrailerPlayer(
     modifier: Modifier = Modifier,
     enter: EnterTransition = fadeIn(animationSpec = tween(800)),
     exit: ExitTransition = fadeOut(animationSpec = tween(500)),
-    trailerPlayerPool: TrailerPlayerPool? = null
+    trailerPlayerPool: TrailerPlayerPool? = null,
+    videoPlane: TrailerVideoPlane = TrailerVideoPlane.TEXTURE
 ) {
+    val onVideoPlane = videoPlane == TrailerVideoPlane.SURFACE
     val lifecycleOwner = LocalLifecycleOwner.current
     val lifecycleState by lifecycleOwner.lifecycle.currentStateAsState()
     val playbackActive = isPlaying && lifecycleState.isAtLeast(Lifecycle.State.RESUMED)
@@ -137,7 +146,7 @@ fun TrailerPlayer(
     }
     val playerAlphaState = animateFloatAsState(
         targetValue = if (isPlaying && hasRenderedFirstFrame) 1f else 0f,
-        animationSpec = tween(durationMillis = 300),
+        animationSpec = if (onVideoPlane) snap() else tween(durationMillis = 300),
         label = "trailerFirstFrameAlpha"
     )
     val playerViewRef = remember { mutableStateOf<PlayerView?>(null) }
@@ -194,9 +203,11 @@ fun TrailerPlayer(
     LaunchedEffect(trailerPlayer, playbackGeneration, muted, volume, cropToFill, carriedVolume) {
         val player = trailerPlayer ?: return@LaunchedEffect
         if (resolvedPool?.isOwner(playerOwner) != true) return@LaunchedEffect
-        player.volume = carriedVolume?.takeIf { carriedForMuted == muted }
-            ?: trailerUrl?.let { resolvedPool?.pendingCarryVolume(it) }
-            ?: if (muted) 0f else volume
+        player.applyTrailerVolume(
+            carriedVolume?.takeIf { carriedForMuted == muted }
+                ?: trailerUrl?.let { resolvedPool?.pendingCarryVolume(it) }
+                ?: if (muted) 0f else volume
+        )
         player.videoScalingMode = if (cropToFill) {
             C.VIDEO_SCALING_MODE_SCALE_TO_FIT_WITH_CROPPING
         } else {
@@ -216,7 +227,7 @@ fun TrailerPlayer(
             if (carried != null) {
                 carriedVolume = carried.volume
                 carriedForMuted = muted
-                player.volume = carried.volume
+                player.applyTrailerVolume(carried.volume)
                 // The Home trailer carried into this screen: it is already playing, so only the picture moves here.
                 // Its first frame on this screen's surface is reported by the listener below.
                 loadedTrailerUrl = trailerUrl
@@ -231,6 +242,7 @@ fun TrailerPlayer(
                 .build()
             if (!trailerAudioUrl.isNullOrBlank()) {
                 val mediaSourceFactory = DefaultMediaSourceFactory(YoutubeChunkedDataSourceFactory())
+                    .setLoadErrorHandlingPolicy(YouTubeRefusalPolicy())
                 val videoSource = mediaSourceFactory.createMediaSource(buildTrailerMediaItem(trailerUrl, subtitle))
                 val audioSource = mediaSourceFactory.createMediaSource(MediaItem.fromUri(trailerAudioUrl))
                 player.setMediaSource(MergingMediaSource(videoSource, audioSource))
@@ -239,7 +251,7 @@ fun TrailerPlayer(
             }
             loadedTrailerUrl = trailerUrl
             prepareStartedAtMs = android.os.SystemClock.elapsedRealtime()
-            android.util.Log.d("TrailerPlayback", "prepare provider=${if (trailerUrl.contains(".media-imdb.com")) "imdb" else "other"} separateAudio=${!trailerAudioUrl.isNullOrBlank()}")
+            android.util.Log.d("TrailerPlayback", "prepare plane=${videoPlane.logName} provider=${if (trailerUrl.contains(".media-imdb.com")) "imdb" else "other"} separateAudio=${!trailerAudioUrl.isNullOrBlank()}")
             player.prepare()
             player.playWhenReady = !currentIsPaused
             resolvedPool?.noteLoaded(playerOwner, trailerUrl)
@@ -263,8 +275,11 @@ fun TrailerPlayer(
                 delay(LetterboxDetector.SAMPLE_INTERVAL_MS)
                 if (LetterboxDetector.isSampleWindowOver(player.currentPosition, player.duration)) break
                 if (!player.isPlaying) continue
-                val textureView = playerViewRef.value?.videoSurfaceView as? TextureView ?: continue
-                val bar = sampler.sample(textureView) ?: continue
+                val bar = when (val view = playerViewRef.value?.videoSurfaceView) {
+                    is TextureView -> sampler.sample(view)
+                    is SurfaceView -> sampler.sample(view)
+                    else -> null
+                } ?: continue
                 letterboxZoom = tracker.onSample(bar) ?: continue
                 break
             }
@@ -330,7 +345,7 @@ fun TrailerPlayer(
                 }
                 loadedTrailerUrl = null
                 resolvedPool?.noteLoaded(playerOwner, null)
-                failedUrl?.let(TrailerPlaybackFailures::report)
+                failedUrl?.let { TrailerPlaybackFailures.report(it, refused = isYouTubeVideoRefusal(error)) }
                 if (currentIsPlaying) currentOnError()
             }
 
@@ -338,9 +353,10 @@ fun TrailerPlayer(
                 if (resolvedPool?.isOwner(playerOwner) != true) return
                 onVideoSizeChanged(player.videoSize)
                 currentHasRenderedFirstFrameState.value = true
+                loadedTrailerUrl?.let(TrailerPlaybackFailures::reportPlayed)
                 // A seek renders a first frame again: only the one after prepare is the start time.
                 if (prepareStartedAtMs != 0L) {
-                    android.util.Log.d("TrailerPlayback", "firstFrameAfterPrepareMs=${android.os.SystemClock.elapsedRealtime() - prepareStartedAtMs} resolution=${player.videoSize.width}x${player.videoSize.height}")
+                    android.util.Log.d("TrailerPlayback", "plane=${videoPlane.logName} firstFrameAfterPrepareMs=${android.os.SystemClock.elapsedRealtime() - prepareStartedAtMs} resolution=${player.videoSize.width}x${player.videoSize.height}")
                     prepareStartedAtMs = 0L
                 }
                 currentOnFirstFrameRendered()
@@ -353,15 +369,20 @@ fun TrailerPlayer(
         }
     }
 
+    val noirGrey = LocalNoirPosters.current
     if (trailerPlayer != null) {
+        // A fading layer hides a video plane instead of fading it, so the screen around it does the fades.
         AnimatedVisibility(
             visible = playbackActive && hasTrailer,
-            enter = enter,
-            exit = exit
+            enter = if (onVideoPlane) EnterTransition.None else enter,
+            exit = if (onVideoPlane) ExitTransition.None else exit
         ) {
+          key(videoPlane) {
             AndroidView(
                 factory = { ctx ->
-                    (LayoutInflater.from(ctx).inflate(R.layout.trailer_player_view, null) as PlayerView).apply {
+                    val layout = if (onVideoPlane) R.layout.trailer_player_view_surface else R.layout.trailer_player_view
+                    android.util.Log.d("TrailerPlayback", "view plane=${videoPlane.logName}")
+                    (LayoutInflater.from(ctx).inflate(layout, null) as PlayerView).apply {
                         playerViewRef.value = this
                         if (transparentVideoBackground) {
                             setBackgroundColor(android.graphics.Color.TRANSPARENT)
@@ -393,6 +414,7 @@ fun TrailerPlayer(
                         if (texture.isOpaque == transparentVideoBackground) {
                             texture.isOpaque = !transparentVideoBackground
                         }
+                        texture.setLayerPaint(if (noirGrey) noirTrailerPaint else null)
                     }
                     // Re-attach player in case it was reclaimed after yield
                     if (view.player !== trailerPlayer) {
@@ -418,6 +440,7 @@ fun TrailerPlayer(
                         scaleY = overscanZoom * letterboxZoomState.value
                     }
             )
+          }
         }
     }
 }
@@ -474,4 +497,11 @@ private fun SubtitleView.applyTrailerSubtitleStyle(style: SubtitleStyleSettings,
             typeface
         )
     )
+}
+
+/** Noir's trailer on Home: the video in black and white, like the rest of the page. */
+private val noirTrailerPaint by lazy {
+    android.graphics.Paint().apply {
+        colorFilter = android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix().apply { setSaturation(0f) })
+    }
 }

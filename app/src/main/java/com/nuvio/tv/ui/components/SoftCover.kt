@@ -10,6 +10,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -46,6 +47,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -78,6 +80,13 @@ class PageStillSink {
         internal set
     /** Run as the first pop-up is asked for, before it draws. */
     internal var onCover: (() -> Unit)? = null
+    /** When the first pop-up over the page drew its first frame (uptime ms), 0 until then. */
+    var panelShownAt by mutableLongStateOf(0L)
+        private set
+    fun panelShown() {
+        if (panelShownAt == 0L) panelShownAt = android.os.SystemClock.uptimeMillis()
+    }
+    internal fun resetPanel() { panelShownAt = 0L }
 }
 
 /**
@@ -89,7 +98,8 @@ class PageStillSink {
  * itself is blurred as the pop-up enters until that still stands in for it.
  */
 @Composable
-fun Modifier.softWhenCovered(covered: Boolean, sink: PageStillSink? = null, peek: Boolean = false, lens: Boolean = false): Modifier {
+fun Modifier.softWhenCovered(covered: Boolean, sink: PageStillSink? = null, peek: Boolean = false, lens: Boolean = false,
+    softens: Boolean = false): Modifier {
     val content = rememberGraphicsLayer()
     val small = rememberGraphicsLayer()
     val density = LocalDensity.current
@@ -104,6 +114,8 @@ fun Modifier.softWhenCovered(covered: Boolean, sink: PageStillSink? = null, peek
     val coveredNow = rememberUpdatedState(covered)
     val peekNow = rememberUpdatedState(peek && sink != null)
     val lensNow = rememberUpdatedState(lens && sink != null)
+    val softensNow = rememberUpdatedState(softens && sink != null)
+    val earlyLens = remember { booleanArrayOf(false) }
     val scope = rememberCoroutineScope()
     val early = remember { arrayOfNulls<Deferred<SoftStill.Parts?>>(1) }
     val live = remember { Animatable(0f) }
@@ -140,7 +152,9 @@ fun Modifier.softWhenCovered(covered: Boolean, sink: PageStillSink? = null, peek
         }
         // Some boxes (Fire TV, AM9) cannot render a layer off screen and hand back an empty picture; copy the window instead.
         val result = made ?: try {
-            SoftStill.windowCopy(view, bounds, face)?.also { if (blank) SoftStill.offScreenBlank = true }
+            SoftStill.windowCopy(view, bounds, face)?.also {
+                if (blank) scope.launch { SoftStill.store(view.context, blank = true) }
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (failure: Throwable) {
@@ -164,6 +178,21 @@ fun Modifier.softWhenCovered(covered: Boolean, sink: PageStillSink? = null, peek
     if (sink != null) DisposableEffect(sink) {
         sink.onCover = {
             early[0] = null
+            earlyLens[0] = lensNow.value
+            if (!lensNow.value && still.value == null && SoftStill.everyLookCopy(softensNow.value, SoftStill.panelRampOn)) {
+                // Every other look: the soft copy is taken now, of the sharp page, and fades in with the panel.
+                early[0] = SoftStill.requestCopy(view, bounds, SoftStill.WIDTH)?.let { copy ->
+                    scope.async(Dispatchers.Default) {
+                        try {
+                            SoftStill.prepareCopy(copy, face = false)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (failure: Throwable) {
+                            null
+                        }
+                    }
+                }
+            }
             if (lensNow.value && still.value == null) {
                 early[0] = SoftStill.requestCopy(view, bounds, SoftStill.FACE_WIDTH)?.let { copy ->
                     scope.async(Dispatchers.Default) {
@@ -183,8 +212,19 @@ fun Modifier.softWhenCovered(covered: Boolean, sink: PageStillSink? = null, peek
     LaunchedEffect(covered) {
         if (covered) {
             // Only once the copy has been asked for, so it is of the sharp page.
-            val entering = if (early[0] == null) null else launch {
+            val coverAt = android.os.SystemClock.uptimeMillis()
+            val everyLook = early[0] != null && !earlyLens[0]
+            val entering = if (early[0] == null || everyLook) null else launch {
+                if (SoftStill.panelRampOn && sink != null) {
+                    withTimeoutOrNull(SoftStill.rampStart(coverAt, 0L) - android.os.SystemClock.uptimeMillis()) { snapshotFlow { sink.panelShownAt }.first { it > 0L } }
+                }
+                val rampAt = android.os.SystemClock.uptimeMillis()
+                com.nuvio.tv.ui.v2.components.LiquidLens.trace { "ramp start +${rampAt - coverAt} ms panel=${sink?.panelShownAt?.let { if (it > 0L) it - coverAt else -1L }}" }
+                var frames = 0
+                val counting = launch { while (true) { withFrameNanos { }; frames++ } }
                 live.animateTo(1f, tween(SoftStill.ENTRANCE_MS, easing = LinearOutSlowInEasing))
+                counting.cancel()
+                com.nuvio.tv.ui.v2.components.LiquidLens.trace { "ramp end +${android.os.SystemClock.uptimeMillis() - coverAt} ms frames=$frames" }
             }
             if (entering == null) withFrameNanos { }
             val made = make(face = lensNow.value)
@@ -193,6 +233,7 @@ fun Modifier.softWhenCovered(covered: Boolean, sink: PageStillSink? = null, peek
                 sink?.still = made
                 entering?.join()
                 still.value = made.soft
+                com.nuvio.tv.ui.v2.components.LiquidLens.trace { "still swap +${android.os.SystemClock.uptimeMillis() - coverAt} ms" }
             }
             // The live blur was given up if the early copy failed.
             if (made != null && live.value > 0f) {
@@ -201,7 +242,14 @@ fun Modifier.softWhenCovered(covered: Boolean, sink: PageStillSink? = null, peek
                 live.snapTo(0f)
             } else {
                 live.snapTo(0f)
-                if (still.value != null) shown.animateTo(1f, tween(SoftStill.IN_MS))
+                if (still.value != null && everyLook && sink != null) {
+                    withTimeoutOrNull((SoftStill.rampStart(coverAt, 0L) - android.os.SystemClock.uptimeMillis()).coerceAtLeast(0L)) {
+                        snapshotFlow { sink.panelShownAt }.first { it > 0L }
+                    }
+                    com.nuvio.tv.ui.v2.components.LiquidLens.trace { "still fade start +${android.os.SystemClock.uptimeMillis() - coverAt} ms" }
+                    shown.animateTo(1f, tween(SoftStill.fadeMs(everyLook = true), easing = LinearOutSlowInEasing))
+                    com.nuvio.tv.ui.v2.components.LiquidLens.trace { "still fade end +${android.os.SystemClock.uptimeMillis() - coverAt} ms" }
+                } else if (still.value != null) shown.animateTo(1f, tween(SoftStill.fadeMs(everyLook = false)))
             }
             if (sink == null || made == null || made.face != null) return@LaunchedEffect
             snapshotFlow { sink.faceWanted > 0 }.first { it }
@@ -261,11 +309,81 @@ internal object SoftStill {
     const val OUT_MS = 150
     /** Set once the window copy has had to stand in for an off-screen render, so that is not tried again. */
     @Volatile var offScreenBlank = false
+    /** Set once this device's answer is known, stored or found, so the probe is not run again. */
+    @Volatile var probed = false
+    private const val PROBE_SIZE = 16
+    private const val PROBE_FILL = 0xFF336699.toInt()
+
+    fun deviceKey(): String = Integer.toHexString((android.os.Build.FINGERPRINT ?: "").hashCode())
+
+    fun storedValue(blank: Boolean, device: String = deviceKey()) = "$device:" + if (blank) "blank" else "ok"
+
+    /** Takes the answer stored for this device, if any; one stored on another box or system build is ignored. */
+    fun applyStored(key: String?, device: String = deviceKey()) {
+        if (key == null || !key.startsWith("$device:")) return
+        probed = true
+        if (key == storedValue(true, device)) offScreenBlank = true
+    }
+
+    /** Remembers for this device whether a layer renders off screen, so the first pop-up does not find out again. */
+    suspend fun store(context: android.content.Context, blank: Boolean) {
+        if (blank) offScreenBlank = true
+        if (probed && !blank) return
+        probed = true
+        try {
+            com.nuvio.tv.data.local.DeviceUiPreferenceStore.update(context.applicationContext) {
+                it.copy(offscreenStillKey = storedValue(blank))
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (failure: Throwable) {
+            android.util.Log.w("SoftCover", "off-screen answer not stored", failure)
+        }
+    }
+
+    /** A blank box hands back a transparent or empty picture instead of the solid square drawn into the layer. */
+    fun probeBlank(pixels: IntArray): Boolean = !(pixels.size == PROBE_SIZE * PROBE_SIZE && isFlat(pixels) && pixels[0] == PROBE_FILL)
+
+    /** Renders a small solid square off screen and checks it comes back; true when it comes out blank. */
+    suspend fun probeOffScreen(layer: androidx.compose.ui.graphics.layer.GraphicsLayer, density: androidx.compose.ui.unit.Density): Boolean {
+        val blank = try {
+            layer.record(density, androidx.compose.ui.unit.LayoutDirection.Ltr, IntSize(PROBE_SIZE, PROBE_SIZE)) {
+                drawRect(androidx.compose.ui.graphics.Color(PROBE_FILL))
+            }
+            probeBlank(pixelsOf(layer.toImageBitmap().asAndroidBitmap()))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (failure: Throwable) {
+            true
+        }
+        android.util.Log.i("SoftCover", "off-screen probe=${if (blank) "blank" else "ok"}")
+        return blank
+    }
+
     private val copyHandler by lazy {
         android.os.Handler(android.os.HandlerThread("SoftStill").apply { start() }.looper)
     }
     /** About how long a pop-up takes to enter. */
     const val ENTRANCE_MS = 230
+    /** The page waits at most this long for the pop-up's first frame before it starts to soften. */
+    const val PANEL_WAIT_MS = 300L
+    /** Off until the traced box run; `adb shell setprop debug.arc.popupramp 1` turns it on for measuring. */
+    const val PANEL_RAMP = false
+    val panelRampOn: Boolean by lazy {
+        PANEL_RAMP || runCatching {
+            Class.forName("android.os.SystemProperties").getMethod("get", String::class.java)
+                .invoke(null, "debug.arc.popupramp") as? String
+        }.getOrNull() == "1"
+    }
+    /** Every look takes the early copy and fades it in with the panel, where the page will soften and the ramp is on. */
+    fun everyLookCopy(softens: Boolean, rampOn: Boolean): Boolean = softens && rampOn
+
+    /** The soft still fades in over the panel's entrance when it starts with the panel, else as before. */
+    fun fadeMs(everyLook: Boolean): Int = if (everyLook) ENTRANCE_MS else IN_MS
+
+    /** When the page starts to soften: at the pop-up's first frame, never before the cover, at most [capMs] after it. */
+    fun rampStart(coverAt: Long, panelShownAt: Long, capMs: Long = PANEL_WAIT_MS): Long =
+        if (panelShownAt <= 0L) coverAt + capMs else panelShownAt.coerceIn(coverAt, coverAt + capMs)
     /** The live blur that looks like the soft still: its three box passes come to 44 px on a 1920 px page. */
     fun liveBlurRadius(width: Float): Float = 44f * width / 1920f
     /** The soft page: a quarter of a 1080p page across, blurred about as much as the old 240 px still. */

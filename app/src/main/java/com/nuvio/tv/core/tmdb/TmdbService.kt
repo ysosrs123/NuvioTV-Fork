@@ -344,6 +344,22 @@ class TmdbService @Inject constructor(
         lookup
     }
 
+    /** [ensureTmdbId] from memory only: null when the id would need a lookup. */
+    fun peekTmdbId(videoId: String, mediaType: String, fallbackImdbId: String? = null): String? {
+        val idPart = videoId
+            .removePrefix("tmdb:")
+            .removePrefix("movie:")
+            .removePrefix("series:")
+            .substringBefore(':')
+            .substringBefore('/')
+            .trim()
+        val type = normalizeMediaType(mediaType)
+        if (idPart.startsWith("tt")) return imdbToTmdbCache["$idPart:$type"]?.toString()
+        if (idPart.isNotEmpty() && idPart.all { it.isDigit() }) return idPart
+        val fallback = fallbackImdbId?.trim()?.substringBefore(':')?.takeIf { it.startsWith("tt", ignoreCase = true) }
+        return fallback?.let { imdbToTmdbCache["$it:$type"]?.toString() }
+    }
+
     /** Returns the cached TMDB ID for an IMDB ID without making any network call. */
     fun cachedTmdbId(imdbId: String): Int? =
         imdbToTmdbCache["$imdbId:movie"] ?: imdbToTmdbCache["$imdbId:tv"]

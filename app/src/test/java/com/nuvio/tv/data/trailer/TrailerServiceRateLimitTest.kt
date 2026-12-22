@@ -72,6 +72,7 @@ class TrailerServiceRateLimitTest {
             TmdbVideosResponse(id = 123, results = (0 until 8).map { trailer(it) })
         )
         every { extractor.isRateLimited() } returns false
+        every { extractor.isBotChecked() } returns false
         every { extractor.unplayableReason(any()) } returns null
     }
 

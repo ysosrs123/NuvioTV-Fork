@@ -22,6 +22,7 @@ import kotlinx.coroutines.withTimeout
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.Headers
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -42,31 +43,18 @@ private const val PROBE_ALTERNATE_HEAD_START_MS = 400L
 private const val DEFAULT_USER_AGENT =
     "Mozilla/5.0 (Linux; Android 12; Android TV) AppleWebKit/537.36 " +
         "(KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36"
-private const val FALLBACK_API_KEY = "AIzaSyAO_FJ2SlqU8Q4STEHLGCilw_Y9_11qcW8"
 
 private val VIDEO_ID_REGEX = Regex("^[a-zA-Z0-9_-]{11}$")
-private val API_KEY_REGEX = Regex("\"INNERTUBE_API_KEY\":\"([^\"]+)\"")
 private val VISITOR_DATA_REGEX = Regex("\"VISITOR_DATA\":\"([^\"]+)\"")
 private val QUALITY_LABEL_REGEX = Regex("(\\d{2,4})p")
-private val BOT_CHECK_REGEX = Regex("\\bbot\\b", RegexOption.IGNORE_CASE)
 private const val HTTP_TOO_MANY_REQUESTS = 429
 
 /** YouTube is refusing requests from this device; see [YouTubeRateLimitGate]. */
-private class RateLimitedException(message: String) : Exception(message)
-
-private data class YouTubeClient(
-    val key: String,
-    val id: String,
-    val version: String,
-    val userAgent: String,
-    val context: Map<String, Any>,
-    val priority: Int
-)
-
-private data class WatchConfig(
-    val apiKey: String?,
-    val visitorData: String?
-)
+private class RateLimitedException(
+    message: String,
+    val botCheck: Boolean = false,
+    val visitorId: String? = null
+) : Exception(message)
 
 internal data class StreamCandidate(
     val client: String,
@@ -100,7 +88,10 @@ private data class ExtractionAttempt(
     val unplayable: YouTubeUnplayableReason? = null,
     // Every client asked to sign in, which a fresh visitor id from the watch page can fix.
     val staleConfig: Boolean = false,
-    val usedSavedConfig: Boolean = false
+    // The request failed with a visitor id from an earlier start that has not worked in this one yet.
+    val savedConfigFailed: Boolean = false,
+    // YouTube let the video play, even when none of its links worked here.
+    val allowed: Boolean = false
 )
 
 private data class ManifestBestVariant(
@@ -124,71 +115,12 @@ private val DEFAULT_HEADERS = mapOf(
     "user-agent" to DEFAULT_USER_AGENT
 )
 
-/**
- * The app identities YouTube is asked as, taken from yt-dlp's INNERTUBE_CLIENTS table. Check them
- * against that table at each release: an outdated identity is refused. The first one needs no
- * extra token and is asked alone; the others are asked only when it has nothing playable.
- */
-private val CLIENTS = listOf(
-    YouTubeClient(
-        key = "visionos",
-        id = "101",
-        version = "1.02",
-        userAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 " +
-            "(KHTML, like Gecko) Version/26.0 Safari/605.1.15",
-        context = mapOf(
-            "clientName" to "VISIONOS",
-            "clientVersion" to "1.02",
-            "deviceMake" to "Apple",
-            "deviceModel" to "RealityDevice17,1",
-            "osName" to "visionOS",
-            "osVersion" to "26.5.23O471",
-            "hl" to "en",
-            "gl" to "US"
-        ),
-        priority = 0
-    ),
-    YouTubeClient(
-        key = "android",
-        id = "3",
-        version = "21.26.364",
-        userAgent = "com.google.android.youtube/21.26.364 (Linux; U; Android 11) gzip",
-        context = mapOf(
-            "clientName" to "ANDROID",
-            "clientVersion" to "21.26.364",
-            "osName" to "Android",
-            "osVersion" to "11",
-            "platform" to "MOBILE",
-            "androidSdkVersion" to 30,
-            "hl" to "en",
-            "gl" to "US"
-        ),
-        priority = 1
-    ),
-    YouTubeClient(
-        key = "ios",
-        id = "5",
-        version = "21.26.4",
-        userAgent = "com.google.ios.youtube/21.26.4 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)",
-        context = mapOf(
-            "clientName" to "IOS",
-            "clientVersion" to "21.26.4",
-            "deviceMake" to "Apple",
-            "deviceModel" to "iPhone16,2",
-            "osName" to "iPhone",
-            "osVersion" to "18.3.2.22D82",
-            "platform" to "MOBILE",
-            "hl" to "en",
-            "gl" to "US"
-        ),
-        priority = 2
-    )
-)
-
 @Singleton
 class InAppYouTubeExtractor internal constructor(
     videoLimits: () -> TrailerVideoLimits = { TrailerVideoLimits() },
-    private val configStore: YouTubeWatchConfigStore? = null
+    private val configStore: YouTubeWatchConfigStore? = null,
+    private val interceptor: Interceptor? = null,
+    private val rateLimitGate: YouTubeRateLimitGate = YouTubeRateLimitGate()
 ) {
     @Inject
     constructor(@ApplicationContext context: Context) : this(
@@ -209,17 +141,18 @@ class InAppYouTubeExtractor internal constructor(
             .writeTimeout(20, TimeUnit.SECONDS)
             .followRedirects(true)
             .followSslRedirects(true)
+            .apply { interceptor?.let(::addInterceptor) }
             .apply { youTubeTlsTest?.let { (factory, trust) -> sslSocketFactory(factory, trust) } }
             .build()
     }
 
-    // --- Cached watch config (api key + visitor data) ---
+    // --- Cached watch config (visitor data) ---
     private data class CachedConfig(
-        val apiKey: String,
         val visitorData: String?,
         val fetchedAt: Long = System.currentTimeMillis(),
         val ttlMs: Long = CONFIG_TTL_MS,
-        val fromDisk: Boolean = false
+        /** Loaded from disk and not yet answered with a playable video in this process. */
+        val unprovenFromDisk: Boolean = false
     )
 
     // Keyed by resolved stream URL because that is the only identifier the trailer
@@ -237,24 +170,23 @@ class InAppYouTubeExtractor internal constructor(
     private val configMutex = Mutex()
     @Volatile private var savedConfigChecked = false
     private val unplayableReasons = ConcurrentHashMap<String, YouTubeUnplayableReason>()
-    private val rateLimitGate = YouTubeRateLimitGate()
 
     companion object {
         /** How long cached visitor_data stays valid before a proactive refresh. */
         private const val CONFIG_TTL_MS = 3 * 60 * 60 * 1000L // 3 hours
 
-        /** How long the fallback key is used before the watch page is tried again. */
+        /** How long a missing visitor id is accepted before the watch page is tried again. */
         private const val FALLBACK_CONFIG_TTL_MS = 10 * 60 * 1000L // 10 minutes
 
         /**
-         * A config loaded from disk gets one retry with a fresh watch page when it finds nothing,
-         * so a stale saved config costs at most what every start paid before it was saved.
+         * Only a sign-in request or a failed request with an unproven saved config is worth a fresh
+         * watch page. An answer about the video itself says nothing about the visitor id.
          */
         internal fun shouldRetryWithFreshConfig(
             hasSource: Boolean,
             staleConfig: Boolean,
-            usedSavedConfig: Boolean
-        ): Boolean = !hasSource && (staleConfig || usedSavedConfig)
+            savedConfigFailed: Boolean
+        ): Boolean = !hasSource && (staleConfig || savedConfigFailed)
     }
 
     /**
@@ -262,6 +194,9 @@ class InAppYouTubeExtractor internal constructor(
      * network until the pause ends, so callers should not take a null as "no trailer" then.
      */
     fun isRateLimited(): Boolean = rateLimitGate.isBlocked()
+
+    /** True while the pause was started by YouTube's "confirm you're not a bot" check. */
+    fun isBotChecked(): Boolean = rateLimitGate.isBotCheck()
 
     /**
      * Returns cached watch config, fetching from watch page only if:
@@ -292,13 +227,12 @@ class InAppYouTubeExtractor internal constructor(
                 savedConfigChecked = true
                 configStore?.load(CONFIG_TTL_MS)?.let { saved ->
                     val restored = CachedConfig(
-                        apiKey = saved.apiKey,
                         visitorData = saved.visitorData,
                         fetchedAt = saved.fetchedAt,
-                        fromDisk = true
+                        unprovenFromDisk = true
                     )
                     cachedConfig.set(restored)
-                    Log.d(TAG, "Watch config loaded from disk (visitor=${!saved.visitorData.isNullOrBlank()})")
+                    Log.d(TAG, "Watch config loaded from disk")
                     return@withLock restored
                 }
             }
@@ -321,29 +255,24 @@ class InAppYouTubeExtractor internal constructor(
                     return@withLock stale
                 }
                 // The watch page can be replaced by a consent or bot-check page while the player
-                // API still answers, so continue with the fallback key. It is cached only briefly,
+                // API still answers, so continue without a visitor id. That is kept only briefly,
                 // so the watch page is tried again soon, but not on every extraction.
-                Log.w(TAG, "Watch page failed (${watchResponse.status}), using the fallback key")
-                val fallback = CachedConfig(
-                    apiKey = FALLBACK_API_KEY,
-                    visitorData = null,
-                    ttlMs = FALLBACK_CONFIG_TTL_MS
-                )
+                Log.w(TAG, "Watch page failed (${watchResponse.status}), continuing without a visitor id")
+                val fallback = CachedConfig(visitorData = null, ttlMs = FALLBACK_CONFIG_TTL_MS)
                 cachedConfig.set(fallback)
                 return@withLock fallback
             }
 
-            val parsed = getWatchConfig(watchResponse.body)
-            val apiKey = parsed.apiKey ?: FALLBACK_API_KEY
+            val visitorData = VISITOR_DATA_REGEX.find(watchResponse.body)?.groupValues?.getOrNull(1)
             val newConfig = CachedConfig(
-                apiKey = apiKey,
-                visitorData = parsed.visitorData
+                visitorData = visitorData,
+                ttlMs = if (visitorData == null) FALLBACK_CONFIG_TTL_MS else CONFIG_TTL_MS
             )
             cachedConfig.set(newConfig)
-            configStore?.save(
-                YouTubeWatchConfigStore.Entry(newConfig.apiKey, newConfig.visitorData, newConfig.fetchedAt)
-            )
-            Log.d(TAG, "Watch config cached (visitor=${!parsed.visitorData.isNullOrBlank()})")
+            if (visitorData != null) {
+                configStore?.save(YouTubeWatchConfigStore.Entry(visitorData, newConfig.fetchedAt))
+            }
+            Log.d(TAG, "Watch config cached (visitor=${visitorData != null})")
             newConfig
         }
     }
@@ -365,7 +294,7 @@ class InAppYouTubeExtractor internal constructor(
     /** Forgets a config loaded from disk; a fresh one fetched meanwhile by another trailer is kept. */
     private fun dropSavedConfig() {
         val current = cachedConfig.get()
-        if (current?.fromDisk == true && cachedConfig.compareAndSet(current, null)) {
+        if (current?.unprovenFromDisk == true && cachedConfig.compareAndSet(current, null)) {
             configStore?.clear()
             Log.d(TAG, "Saved watch config dropped")
         }
@@ -404,39 +333,38 @@ class InAppYouTubeExtractor internal constructor(
         var attempt: ExtractionAttempt? = null
         try {
             attempt = withTimeout(EXTRACTOR_TIMEOUT_MS) {
-                extractPlaybackSourceInternal(youtubeUrl, forceRefreshConfig = false, singleUrl = singleUrl, clients = CLIENTS.take(1))
+                extractPlaybackSourceInternal(youtubeUrl, forceRefreshConfig = false, singleUrl = singleUrl, client = YOUTUBE_CLIENTS.first())
             }
             // Only a stale visitor id is fixed by a fresh watch page. Other failures would fail the
-            // same way again, and every extra request counts toward YouTube's limit. A config kept
-            // from an earlier start is not trusted after a failure.
+            // same way again, and every extra request counts toward YouTube's limit.
             if (shouldRetryWithFreshConfig(
                     hasSource = attempt?.source != null,
                     staleConfig = attempt?.staleConfig == true,
-                    usedSavedConfig = attempt?.usedSavedConfig == true
+                    savedConfigFailed = attempt?.savedConfigFailed == true
                 )
             ) {
                 Log.d(TAG, "Nothing playable with the current watch config, retrying with a fresh one")
                 val staleConfig = attempt?.staleConfig == true
                 if (!staleConfig) dropSavedConfig()
                 attempt = withTimeout(EXTRACTOR_TIMEOUT_MS) {
-                    extractPlaybackSourceInternal(youtubeUrl, forceRefreshConfig = staleConfig, singleUrl = singleUrl, clients = CLIENTS.take(1))
+                    extractPlaybackSourceInternal(youtubeUrl, forceRefreshConfig = staleConfig, singleUrl = singleUrl, client = YOUTUBE_CLIENTS.first())
                 }
             }
-            // A sign-in demand is about this device or address, so the other identities get the same answer.
-            if (attempt?.source == null && attempt?.unplayable != YouTubeUnplayableReason.SIGN_IN_REQUIRED) {
-                val others = withTimeout(EXTRACTOR_TIMEOUT_MS) {
-                    extractPlaybackSourceInternal(youtubeUrl, forceRefreshConfig = false, singleUrl = singleUrl, clients = CLIENTS.drop(1))
-                }
-                if (others.source != null || attempt?.unplayable == null) attempt = others
-            }
+            attempt = orFallbackClients(youtubeUrl, singleUrl, attempt)
         } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
             // A timeout is a failed attempt, not a cancellation of the caller.
             Log.w(TAG, "Kotlin extractor timed out for $youtubeUrl")
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: RateLimitedException) {
-            val cooldownMs = rateLimitGate.onRateLimited()
-            Log.w(TAG, "YouTube is rate limiting (${e.message}), pausing extraction for ${cooldownMs / 1000}s")
+            val refusedAgain = if (e.botCheck) {
+                rateLimitGate.onBotCheck(e.visitorId)
+            } else {
+                rateLimitGate.onRateLimited()
+                false
+            }
+            Log.w(TAG, "YouTube is rate limiting (${e.message}), pausing extraction for ${rateLimitGate.remainingMs() / 1000}s")
+            if (refusedAgain) attempt = retryWithNewVisitorId(youtubeUrl, singleUrl, e.visitorId)
         } catch (error: Exception) {
             Log.w(TAG, "Kotlin extractor failed for $youtubeUrl: ${error.message}")
         }
@@ -469,18 +397,85 @@ class InAppYouTubeExtractor internal constructor(
         source
     }
 
+    /**
+     * The same visitor id was refused before and after a pause, so it is replaced once. The new pause
+     * is already running and only an answer about the video ends it.
+     */
+    private suspend fun retryWithNewVisitorId(
+        youtubeUrl: String,
+        singleUrl: Boolean,
+        refusedId: String?
+    ): ExtractionAttempt? = try {
+        Log.d(TAG, "Bot check again after the pause, trying once with a new visitor id")
+        val attempt = withTimeout(EXTRACTOR_TIMEOUT_MS) {
+            if (ensureWatchConfig(forceRefresh = true).visitorData == refusedId) null
+            else extractPlaybackSourceInternal(youtubeUrl, forceRefreshConfig = false, singleUrl = singleUrl, client = YOUTUBE_CLIENTS.first())
+        }
+        val answered = attempt != null && (attempt.source != null || attempt.allowed ||
+            attempt.unplayable?.isDefinite == true)
+        if (answered) {
+            rateLimitGate.onSuccess()
+            orFallbackClients(youtubeUrl, singleUrl, attempt)
+        } else {
+            attempt
+        }
+    } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
+        Log.w(TAG, "New visitor id timed out for $youtubeUrl")
+        null
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (e: RateLimitedException) {
+        if (e.botCheck) rateLimitGate.onBotCheck(e.visitorId)
+        Log.w(TAG, "New visitor id refused too (${e.message}), pausing extraction for ${rateLimitGate.remainingMs() / 1000}s")
+        null
+    } catch (error: Exception) {
+        Log.w(TAG, "New visitor id failed for $youtubeUrl: ${error.message}")
+        null
+    }
+
+    /**
+     * A sign-in demand is about this device or address, so the other identities get the same answer,
+     * and none of them gets past an age gate.
+     */
+    private suspend fun orFallbackClients(
+        youtubeUrl: String,
+        singleUrl: Boolean,
+        attempt: ExtractionAttempt?
+    ): ExtractionAttempt? =
+        if (attempt?.source != null || attempt?.unplayable == YouTubeUnplayableReason.SIGN_IN_REQUIRED ||
+            attempt?.unplayable == YouTubeUnplayableReason.AGE_RESTRICTED
+        ) attempt else askFallbackClients(youtubeUrl, singleUrl, attempt)
+
+    /** Asks the other identities one at a time. */
+    private suspend fun askFallbackClients(
+        youtubeUrl: String,
+        singleUrl: Boolean,
+        first: ExtractionAttempt?
+    ): ExtractionAttempt? {
+        val replies = mutableListOf<ExtractionAttempt>()
+        for (client in YOUTUBE_CLIENTS.drop(1)) {
+            val reply = withTimeout(EXTRACTOR_TIMEOUT_MS) {
+                extractPlaybackSourceInternal(youtubeUrl, forceRefreshConfig = false, singleUrl = singleUrl, client = client)
+            }
+            if (reply.source != null) return reply
+            replies += reply
+        }
+        if (first?.unplayable != null) return first
+        val refusal = combineYouTubeUnplayableReasons(replies.mapNotNull { it.unplayable })
+        return ExtractionAttempt(null, refusal.takeIf { first?.allowed != true && replies.none { it.allowed } })
+    }
+
     private suspend fun extractPlaybackSourceInternal(
         youtubeUrl: String,
         forceRefreshConfig: Boolean,
         singleUrl: Boolean,
-        clients: List<YouTubeClient>
+        client: YouTubeClient
     ): ExtractionAttempt {
         val videoId = extractVideoId(youtubeUrl) ?: return ExtractionAttempt(null)
 
         // Use cached config instead of fetching watch page every time
         val config = ensureWatchConfig(forceRefresh = forceRefreshConfig)
-        return extractWithConfig(videoId, config, forceRefreshConfig, singleUrl, clients)
-            .copy(usedSavedConfig = config.fromDisk)
+        return extractWithConfig(videoId, config, forceRefreshConfig, singleUrl, client)
     }
 
     private suspend fun extractWithConfig(
@@ -488,179 +483,141 @@ class InAppYouTubeExtractor internal constructor(
         config: CachedConfig,
         forceRefreshConfig: Boolean,
         singleUrl: Boolean,
-        clients: List<YouTubeClient>
+        client: YouTubeClient
     ): ExtractionAttempt {
-        Log.d(TAG, "Using config: apiKey=${config.apiKey.take(10)}... visitor=${!config.visitorData.isNullOrBlank()}")
+        Log.d(TAG, "Asking as ${client.key}: visitor=${!config.visitorData.isNullOrBlank()}")
 
         val progressive = mutableListOf<StreamCandidate>()
         val adaptiveVideo = mutableListOf<StreamCandidate>()
         val adaptiveAudio = mutableListOf<StreamCandidate>()
         val manifestUrls = mutableListOf<Triple<String, Int, String>>()
-        var loginRequiredCount = 0
-        var botCheckCount = 0
-        var playableCount = 0
-        val refusals = mutableListOf<YouTubeUnplayableReason>()
-        var captionTracks = emptyList<TrailerSubtitleTrack>()
 
-        for (client in clients) {
-            kotlinx.coroutines.yield()
-            try {
-                val playerResponse = fetchPlayerResponse(
-                    apiKey = config.apiKey,
-                    videoId = videoId,
-                    client = client,
-                    visitorData = config.visitorData,
-                    cookieHeader = null
-                )
-
-                // Check for LOGIN_REQUIRED which means visitor_data is stale
-                val playabilityStatus = playerResponse.mapValue("playabilityStatus")
-                val status = playabilityStatus?.stringValue("status")
-                youTubeUnplayableReasonOf(status, playabilityStatus?.stringValue("reason"))?.let { refusals += it }
-                if (status == "LOGIN_REQUIRED") {
-                    val reason = playabilityStatus?.stringValue("reason").orEmpty()
-                    if (BOT_CHECK_REGEX.containsMatchIn(reason)) {
-                        // "Sign in to confirm you're not a bot": YouTube is throttling this device.
-                        botCheckCount++
-                        Log.w(TAG, "Client ${client.key}: bot check ($reason)")
-                    } else {
-                        loginRequiredCount++
-                        Log.w(
-                            TAG,
-                            "Client ${client.key}: LOGIN_REQUIRED (${reason.take(120)}) " +
-                                "visitor=${!config.visitorData.isNullOrBlank()} freshConfig=$forceRefreshConfig"
-                        )
-                    }
-                    continue
-                }
-                if (status != null && status != "OK") {
-                    continue
-                }
-                playableCount++
-                if (captionTracks.isEmpty()) {
-                    captionTracks = parseCaptionTracks(playerResponse)
-                }
-
-                val streamingData = playerResponse.mapValue("streamingData") ?: continue
-                val hlsManifestUrl = streamingData.stringValue("hlsManifestUrl")
-                if (!hlsManifestUrl.isNullOrBlank()) {
-                    manifestUrls += Triple(client.key, client.priority, hlsManifestUrl)
-                }
-
-                for (format in streamingData.listMapValue("formats")) {
-                    val url = format.stringValue("url") ?: continue
-                    val mimeType = format.stringValue("mimeType").orEmpty()
-                    if (!mimeType.contains("video/") && mimeType.isNotBlank()) continue
-
-                    val height = (format.numberValue("height")
-                        ?: parseQualityLabel(format.stringValue("qualityLabel"))?.toDouble()
-                        ?: 0.0).toInt()
-                    val fps = (format.numberValue("fps") ?: 0.0).toInt()
-                    val bitrate = format.numberValue("bitrate")
-                        ?: format.numberValue("averageBitrate")
-                        ?: 0.0
-
-                    progressive += StreamCandidate(
-                        client = client.key,
-                        priority = client.priority,
-                        url = url,
-                        score = videoScore(height, fps, bitrate),
-                        hasN = hasNParam(url),
-                        itag = format.stringValue("itag").orEmpty(),
-                        height = height,
-                        fps = fps,
-                        ext = if (mimeType.contains("webm")) "webm" else "mp4"
-                    )
-                }
-
-                for (format in streamingData.listMapValue("adaptiveFormats")) {
-                    val url = format.stringValue("url") ?: continue
-                    val mimeType = format.stringValue("mimeType").orEmpty()
-                    val hasVideo = mimeType.contains("video/")
-                    val hasAudio = mimeType.contains("audio/") || mimeType.startsWith("audio/")
-
-                    if (hasVideo) {
-                        val height = (format.numberValue("height")
-                            ?: parseQualityLabel(format.stringValue("qualityLabel"))?.toDouble()
-                            ?: 0.0).toInt()
-                        val fps = (format.numberValue("fps") ?: 0.0).toInt()
-                        val bitrate = format.numberValue("bitrate")
-                            ?: format.numberValue("averageBitrate")
-                            ?: 0.0
-
-                        adaptiveVideo += StreamCandidate(
-                            client = client.key,
-                            priority = client.priority,
-                            url = url,
-                            score = videoScore(height, fps, bitrate),
-                            hasN = hasNParam(url),
-                            itag = format.stringValue("itag").orEmpty(),
-                            height = height,
-                            fps = fps,
-                            ext = if (mimeType.contains("webm")) "webm" else "mp4",
-                            width = (format.numberValue("width") ?: 0.0).toInt(),
-                            codec = trailerVideoCodecOf(mimeType),
-                            codecs = videoCodecsParam(mimeType),
-                            isHdr = isHdrTrailerFormat(
-                                mimeType = mimeType,
-                                qualityLabel = format.stringValue("qualityLabel"),
-                                transferCharacteristics = format.mapValue("colorInfo")
-                                    ?.stringValue("transferCharacteristics")
-                            )
-                        )
-                    } else if (hasAudio) {
-                        val bitrate = format.numberValue("bitrate")
-                            ?: format.numberValue("averageBitrate")
-                            ?: 0.0
-                        val asr = format.numberValue("audioSampleRate") ?: 0.0
-                        // Multi-language uploads (common for major-studio trailers)
-                        // expose each dub as a separate adaptiveFormats entry with an
-                        // audioTrack.audioIsDefault flag. Formats with no audioTrack
-                        // are the only audio for that video, so treat them as default.
-                        val isDefaultAudioTrack = format.mapValue("audioTrack")
-                            ?.booleanValue("audioIsDefault") ?: true
-
-                        adaptiveAudio += StreamCandidate(
-                            client = client.key,
-                            priority = client.priority,
-                            url = url,
-                            score = audioScore(bitrate, asr),
-                            hasN = hasNParam(url),
-                            itag = format.stringValue("itag").orEmpty(),
-                            height = 0,
-                            fps = 0,
-                            ext = if (mimeType.contains("webm")) "webm" else "m4a",
-                            isDefaultAudioTrack = isDefaultAudioTrack
-                        )
-                    }
-                }
-            } catch (e: RateLimitedException) {
-                throw e
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (error: Exception) {
-                if (BuildConfig.DEBUG) {
-                    Log.w(TAG, "Client ${client.key} failed: ${error.message}")
-                }
-            }
-
-        }
-
-        // If all clients returned LOGIN_REQUIRED, invalidate config for next attempt
-        if (loginRequiredCount == clients.size) {
-            Log.w(TAG, "All ${clients.size} clients returned LOGIN_REQUIRED, invalidating config")
-            invalidateConfig()
-            return ExtractionAttempt(null, combineYouTubeUnplayableReasons(refusals), staleConfig = true)
-        }
-
-        if (manifestUrls.isEmpty() && progressive.isEmpty() && adaptiveVideo.isEmpty() && adaptiveAudio.isEmpty()) {
-            if (botCheckCount > 0 && !config.fromDisk) {
-                throw RateLimitedException("$botCheckCount of ${clients.size} clients hit the bot check")
-            }
-            return ExtractionAttempt(
-                null,
-                combineYouTubeUnplayableReasons(refusals).takeIf { playableCount == 0 }
+        kotlinx.coroutines.yield()
+        val playerResponse = fetchPlayerResponse(videoId, client, config.visitorData)
+            ?: return ExtractionAttempt(null, savedConfigFailed = config.unprovenFromDisk)
+        val reply = readYouTubeReply(videoId, playerResponse)
+        if (reply.kind != YouTubeReplyKind.PLAYABLE) {
+            Log.w(
+                TAG,
+                "Client ${client.key}: ${reply.kind} (${reply.status}, ${reply.reason.take(120)}) " +
+                    "visitor=${!config.visitorData.isNullOrBlank()} freshConfig=$forceRefreshConfig"
             )
+        }
+        when (reply.kind) {
+            YouTubeReplyKind.PLAYABLE ->
+                if (config.unprovenFromDisk) cachedConfig.compareAndSet(config, config.copy(unprovenFromDisk = false))
+            YouTubeReplyKind.NO_DIRECT_LINKS -> return ExtractionAttempt(null, allowed = true)
+            // A later identity only gets here after the first one was answered, so the id itself is fine.
+            YouTubeReplyKind.BOT_CHECK -> throw RateLimitedException(
+                "${client.key} hit the bot check",
+                botCheck = true,
+                visitorId = config.visitorData?.takeIf { client == YOUTUBE_CLIENTS.first() }
+            )
+            YouTubeReplyKind.SIGN_IN -> {
+                // The first identity needs no account, so its visitor id has gone stale.
+                val stale = client == YOUTUBE_CLIENTS.first()
+                if (stale) invalidateConfig()
+                return ExtractionAttempt(null, reply.unplayable, staleConfig = stale)
+            }
+            YouTubeReplyKind.AGE_GATE,
+            YouTubeReplyKind.UNAVAILABLE,
+            YouTubeReplyKind.WRONG_VIDEO -> return ExtractionAttempt(null, reply.unplayable)
+        }
+
+        val captionTracks = parseCaptionTracks(playerResponse)
+        val priority = YOUTUBE_CLIENTS.indexOf(client)
+        val streamingData = playerResponse.mapValue("streamingData") ?: return ExtractionAttempt(null, allowed = true)
+        val hlsManifestUrl = streamingData.stringValue("hlsManifestUrl")
+        if (!hlsManifestUrl.isNullOrBlank()) {
+            manifestUrls += Triple(client.key, priority, hlsManifestUrl)
+        }
+
+        for (format in streamingData.listMapValue("formats")) {
+            val url = format.stringValue("url") ?: continue
+            val mimeType = format.stringValue("mimeType").orEmpty()
+            if (!mimeType.contains("video/") && mimeType.isNotBlank()) continue
+
+            val height = (format.numberValue("height")
+                ?: parseQualityLabel(format.stringValue("qualityLabel"))?.toDouble()
+                ?: 0.0).toInt()
+            val fps = (format.numberValue("fps") ?: 0.0).toInt()
+            val bitrate = format.numberValue("bitrate")
+                ?: format.numberValue("averageBitrate")
+                ?: 0.0
+
+            progressive += StreamCandidate(
+                client = client.key,
+                priority = priority,
+                url = url,
+                score = videoScore(height, fps, bitrate),
+                hasN = hasNParam(url),
+                itag = format.stringValue("itag").orEmpty(),
+                height = height,
+                fps = fps,
+                ext = if (mimeType.contains("webm")) "webm" else "mp4"
+            )
+        }
+
+        for (format in streamingData.listMapValue("adaptiveFormats")) {
+            val url = format.stringValue("url") ?: continue
+            val mimeType = format.stringValue("mimeType").orEmpty()
+            val hasVideo = mimeType.contains("video/")
+            val hasAudio = mimeType.contains("audio/") || mimeType.startsWith("audio/")
+
+            if (hasVideo) {
+                val height = (format.numberValue("height")
+                    ?: parseQualityLabel(format.stringValue("qualityLabel"))?.toDouble()
+                    ?: 0.0).toInt()
+                val fps = (format.numberValue("fps") ?: 0.0).toInt()
+                val bitrate = format.numberValue("bitrate")
+                    ?: format.numberValue("averageBitrate")
+                    ?: 0.0
+
+                adaptiveVideo += StreamCandidate(
+                    client = client.key,
+                    priority = priority,
+                    url = url,
+                    score = videoScore(height, fps, bitrate),
+                    hasN = hasNParam(url),
+                    itag = format.stringValue("itag").orEmpty(),
+                    height = height,
+                    fps = fps,
+                    ext = if (mimeType.contains("webm")) "webm" else "mp4",
+                    width = (format.numberValue("width") ?: 0.0).toInt(),
+                    codec = trailerVideoCodecOf(mimeType),
+                    codecs = videoCodecsParam(mimeType),
+                    isHdr = isHdrTrailerFormat(
+                        mimeType = mimeType,
+                        qualityLabel = format.stringValue("qualityLabel"),
+                        transferCharacteristics = format.mapValue("colorInfo")
+                            ?.stringValue("transferCharacteristics")
+                    )
+                )
+            } else if (hasAudio) {
+                val bitrate = format.numberValue("bitrate")
+                    ?: format.numberValue("averageBitrate")
+                    ?: 0.0
+                val asr = format.numberValue("audioSampleRate") ?: 0.0
+                // Multi-language uploads (common for major-studio trailers)
+                // expose each dub as a separate adaptiveFormats entry with an
+                // audioTrack.audioIsDefault flag. Formats with no audioTrack
+                // are the only audio for that video, so treat them as default.
+                val isDefaultAudioTrack = format.mapValue("audioTrack")
+                    ?.booleanValue("audioIsDefault") ?: true
+
+                adaptiveAudio += StreamCandidate(
+                    client = client.key,
+                    priority = priority,
+                    url = url,
+                    score = audioScore(bitrate, asr),
+                    hasN = hasNParam(url),
+                    itag = format.stringValue("itag").orEmpty(),
+                    height = 0,
+                    fps = 0,
+                    ext = if (mimeType.contains("webm")) "webm" else "m4a",
+                    isDefaultAudioTrack = isDefaultAudioTrack
+                )
+            }
         }
 
         val bestProgressive = sortCandidates(progressive).firstOrNull()
@@ -669,9 +626,7 @@ class InAppYouTubeExtractor internal constructor(
         for (kind in sourcePreference(singleUrl)) {
             kotlinx.coroutines.yield()
             val source = when (kind) {
-                // Probe every client's top candidates in parallel and take the best reachable
-                // pair. Token-free clients (visionos) win here even when gated clients score
-                // higher, because gated URLs fail the reachability probe.
+                // The best pair whose links answer; links that need a token fail here.
                 PlaybackSourceKind.ADAPTIVE -> {
                     val chosenVideo = probeBestPerClient(
                         trailerVideoCandidates(adaptiveVideo, trailerVideoLimits)
@@ -687,8 +642,7 @@ class InAppYouTubeExtractor internal constructor(
                         adaptive.takeIf { chosenAudio != null }
                     }
                 }
-                // HLS manifest (1080p, always works for COPPA/kids content). The manifests are
-                // only downloaded here, once the adaptive streams have failed.
+                // HLS manifest, only downloaded once the adaptive streams have failed.
                 PlaybackSourceKind.HLS_MANIFEST ->
                     pickBestManifest(manifestUrls)
                         ?.let { TrailerPlaybackSource(videoUrl = it.manifestUrl, audioUrl = null) }
@@ -699,15 +653,16 @@ class InAppYouTubeExtractor internal constructor(
             }
             if (source != null) {
                 rememberCaptions(source, captionTracks)
-                return ExtractionAttempt(source)
+                return ExtractionAttempt(source, allowed = true)
             }
         }
         videoOnly?.let {
             rememberCaptions(it, captionTracks)
-            return ExtractionAttempt(it)
+            return ExtractionAttempt(it, allowed = true)
         }
 
-        return ExtractionAttempt(null)
+        Log.w(TAG, "Client ${client.key}: none of its streams answered")
+        return ExtractionAttempt(null, allowed = true)
     }
 
     private fun rememberCaptions(source: TrailerPlaybackSource, tracks: List<TrailerSubtitleTrack>) {
@@ -796,57 +751,28 @@ class InAppYouTubeExtractor internal constructor(
         }.getOrNull()
     }
 
-    private fun getWatchConfig(html: String): WatchConfig {
-        val apiKey = API_KEY_REGEX.find(html)?.groupValues?.getOrNull(1)
-        val visitorData = VISITOR_DATA_REGEX.find(html)?.groupValues?.getOrNull(1)
-        return WatchConfig(apiKey = apiKey, visitorData = visitorData)
-    }
-
-    private suspend fun fetchPlayerResponse(
-        apiKey: String,
-        videoId: String,
-        client: YouTubeClient,
-        visitorData: String?,
-        cookieHeader: String?
-    ): Map<*, *> {
-        val endpoint = "https://www.youtube.com/youtubei/v1/player?key=${Uri.encode(apiKey)}"
-
-        val headers = buildMap {
-            putAll(DEFAULT_HEADERS)
-            put("content-type", "application/json")
-            put("origin", "https://www.youtube.com")
-            put("x-youtube-client-name", client.id)
-            put("x-youtube-client-version", client.version)
-            put("user-agent", client.userAgent)
-            if (!visitorData.isNullOrBlank()) put("x-goog-visitor-id", visitorData)
-            if (!cookieHeader.isNullOrBlank()) put("cookie", cookieHeader)
+    /** Null when the request failed; the next identity may still answer. */
+    private suspend fun fetchPlayerResponse(videoId: String, client: YouTubeClient, visitorData: String?): Map<*, *>? {
+        try {
+            val response = performRequest(
+                url = YOUTUBE_PLAYER_ENDPOINT,
+                method = "POST",
+                headers = youTubePlayerHeaders(client, visitorData),
+                body = gson.toJson(youTubePlayerBody(client, videoId))
+            )
+            if (response.status == HTTP_TOO_MANY_REQUESTS) {
+                throw RateLimitedException("player API ${client.key} returned 429")
+            }
+            if (response.ok) return gson.fromJson(response.body, Map::class.java)
+            Log.w(TAG, "Client ${client.key}: player API answered ${response.status}")
+        } catch (e: RateLimitedException) {
+            throw e
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (error: Exception) {
+            Log.w(TAG, "Client ${client.key} failed: ${error.message}")
         }
-
-        val payload = buildMap<String, Any> {
-            put("videoId", videoId)
-            put("contentCheckOk", true)
-            put("racyCheckOk", true)
-            put("context", mapOf("client" to client.context))
-            put("playbackContext", mapOf(
-                "contentPlaybackContext" to mapOf("html5Preference" to "HTML5_PREF_WANTS")
-            ))
-        }
-
-        val response = performRequest(
-            url = endpoint,
-            method = "POST",
-            headers = headers,
-            body = gson.toJson(payload)
-        )
-        if (response.status == HTTP_TOO_MANY_REQUESTS) {
-            throw RateLimitedException("player API ${client.key} returned 429")
-        }
-        if (!response.ok) {
-            throw IllegalStateException("player API ${client.key} failed (${response.status})")
-        }
-
-        val parsed = gson.fromJson(response.body, Map::class.java)
-        return parsed ?: emptyMap<String, Any>()
+        return null
     }
 
     private suspend fun parseHlsManifest(manifestUrl: String): ManifestBestVariant? {
@@ -1087,6 +1013,7 @@ class InAppYouTubeExtractor internal constructor(
             .readTimeout(2, TimeUnit.SECONDS)
             .followRedirects(true)
             .followSslRedirects(true)
+            .apply { interceptor?.let(::addInterceptor) }
             .apply { youTubeTlsTest?.let { (factory, trust) -> sslSocketFactory(factory, trust) } }
             .build()
     }
@@ -1096,8 +1023,8 @@ class InAppYouTubeExtractor internal constructor(
             Request.Builder()
                 .url(url)
                 .get()
-                .header("Range", "bytes=0-0")
                 .headers(buildHeaders(DEFAULT_HEADERS))
+                .header("Range", "bytes=0-0")
                 .build()
         }.getOrNull() ?: return false
         return try {

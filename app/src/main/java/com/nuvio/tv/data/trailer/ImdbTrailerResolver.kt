@@ -99,8 +99,13 @@ class ImdbTrailerResolver @Inject constructor(
     suspend fun resolveFromDataService(imdbId: String): TrailerPlaybackSource? {
         if (!Regex("tt\\d+").matches(imdbId)) return null
         sourceCache.get(imdbId)?.let { return it.source }
-        val resolved = resolveFromApi(imdbId) ?: return null
+        val resolved = resolveFromApi(imdbId)
+        if (resolved == null) {
+            Log.d(TAG, "stand-in $imdbId result=error")
+            return null
+        }
         sourceCache.put(imdbId, resolved.source, if (resolved.source == null) 5 * 60_000L else 30 * 60_000L)
+        Log.d(TAG, "stand-in $imdbId result=${if (resolved.source != null) "success" else "empty"}")
         return resolved.source
     }
 
