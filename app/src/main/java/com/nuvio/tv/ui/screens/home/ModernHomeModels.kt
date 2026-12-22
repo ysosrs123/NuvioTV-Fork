@@ -57,6 +57,8 @@ internal fun modernHeroTextMaxHeight(screenHeight: Dp, rowsViewportHeight: Dp): 
     (screenHeight - rowsViewportHeight - NuvioSpacing.tokens.lg - NuvioSpacing.tokens.xs).coerceAtLeast(0.dp)
 internal const val MODERN_CONTINUE_WATCHING_ROW_KEY = "continue_watching"
 internal const val MODERN_UPCOMING_ROW_KEY = "upcoming_section"
+/** TV launcher Apps row, shown as the first Modern row when launcher mode is on. */
+internal const val MODERN_APPS_ROW_KEY = "device:apps"
 internal const val MODERN_LANDSCAPE_LOGO_SHADE_START = 0.58f
 internal val MODERN_LANDSCAPE_LOGO_SHADE_END = Color.Black.copy(alpha = 0.75f)
 internal val MODERN_LANDSCAPE_LOGO_GRADIENT = Brush.verticalGradient(

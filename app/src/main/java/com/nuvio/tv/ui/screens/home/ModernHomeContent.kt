@@ -224,7 +224,17 @@ fun ModernHomeContent(
         effectiveExpandEnabled ||
             (effectiveAutoplayEnabled &&
                 trailerPlaybackTarget != FocusedPosterTrailerPlaybackTarget.EXPANDED_CARD)
-    val presentation = modernPresentation
+    // TV launcher: the Apps row joins the rows as a pseudo row at the top, so lazy indices,
+    // D-pad boundaries and saved row keys stay in one coordinate system (as ReSeq does it).
+    val appsRowEnabled = com.nuvio.tv.launcher.rememberAppsRowEnabled()
+    val appTiles = com.nuvio.tv.launcher.rememberInstalledTiles(appsRowEnabled)
+    val showAppsRow = appsRowEnabled && appTiles.isNotEmpty()
+    val presentation = remember(modernPresentation, showAppsRow) {
+        if (!showAppsRow) return@remember modernPresentation
+        val rows = listOf(HeroCarouselRow(MODERN_APPS_ROW_KEY, "Apps", -3, StableList())) +
+            modernPresentation.rows.list
+        modernPresentation.copy(rows = rows.asStable(), lookups = buildCarouselRowLookups(rows))
+    }
     val carouselRows = presentation.rows
 
     val hasCollections = remember(uiState.homeRows) {
