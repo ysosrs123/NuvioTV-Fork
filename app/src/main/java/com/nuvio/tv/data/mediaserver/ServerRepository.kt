@@ -5,7 +5,7 @@ import com.nuvio.tv.core.network.ServerTrust
 import com.nuvio.tv.core.profile.ProfileScopedCredentialStore
 import com.nuvio.tv.data.mediaserver.plex.PlexProvider
 import com.nuvio.tv.data.mediaserver.silo.SiloNativeProvider
-import com.nuvio.tv.data.mediaserver.silo.SiloProvider
+import com.nuvio.tv.data.mediaserver.silo.LegacySilo
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
@@ -49,7 +49,7 @@ data class ServersUiState(
     val profileId: Int? = null
 ) {
     val enabledConnections: List<ServerConnection>
-        get() = connections.filter { it.enabled }
+        get() = connections.filter { it.enabled && !LegacySilo.isLegacy(it) }
 }
 
 private fun originOf(url: String): String? {
@@ -690,7 +690,7 @@ class ServerRepository(
      * Adds the servers [sourceProfileId] is signed in to that [targetProfileId] is not, without their sign-in, so
      * the target asks for its own. False when there was nothing to add.
      */
-    fun copyConnections(sourceProfileId: Int, targetProfileId: Int): Boolean = synchronized(lock) {
+    fun copyConnections(sourceProfileId: Int, targetProfileId: Int, withSignIns: Boolean = false): Boolean = synchronized(lock) {
         require(sourceProfileId != targetProfileId)
         val (source, sourceUnreadable) = readStored(sourceProfileId)
         check(!sourceUnreadable) { "Saved servers cannot be read" }
@@ -704,7 +704,7 @@ class ServerRepository(
                 fullSourceText,
                 showServerLogos
             )
-            val merged = mergeCopiedServers(source, current, ::newId) ?: return false
+            val merged = mergeCopiedServers(source, current, ::newId, withSignIns) ?: return false
             syncEnabled = merged.syncEnabled
             fullSourceText = merged.fullSourceText
             showServerLogos = merged.showServerLogos
@@ -722,7 +722,7 @@ class ServerRepository(
         }
         val (target, targetUnreadable) = readStored(targetProfileId)
         check(!targetUnreadable) { "Saved servers cannot be read" }
-        val merged = mergeCopiedServers(source, target, ::newId) ?: return false
+        val merged = mergeCopiedServers(source, target, ::newId, withSignIns) ?: return false
         persistence.write(targetProfileId, json.encodeToString(StoredServers.serializer(), merged))
         true
     }
@@ -776,7 +776,7 @@ class ServerRepository(
             showServerLogos = stored.showServerLogos,
             profileId = profileId.takeUnless { unreadable },
             failures = stored.connections
-                .filter { it.enabled && stored.tokens[it.credentialRef] == null }
+                .filter { it.enabled && (stored.tokens[it.credentialRef] == null || LegacySilo.isLegacy(it)) }
                 .associate { it.id to ServerFailure.AUTH_REQUIRED }
         )
         publishTrust()
@@ -883,7 +883,7 @@ class ServerRepository(
         prefix + (0 until 15).joinToString("") { Random.nextInt(16).toString(16) }
 
     private val ServerConnection.syncsToAccount: Boolean
-        get() = providerId != SiloProvider.ID && providerId != SiloNativeProvider.ID && providerId != PlexProvider.ID
+        get() = providerId != LegacySilo.ID && providerId != SiloNativeProvider.ID && providerId != PlexProvider.ID
 
     private class AddressChoice(val address: String, val atMs: Long)
 

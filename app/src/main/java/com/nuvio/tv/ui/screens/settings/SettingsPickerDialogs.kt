@@ -30,7 +30,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -67,7 +66,6 @@ import com.nuvio.tv.data.local.AudioLanguageOption
 import com.nuvio.tv.data.local.displayName
 import com.nuvio.tv.domain.model.formatHexColor
 import com.nuvio.tv.ui.components.NuvioDialog
-import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -142,6 +140,7 @@ internal fun ColorSelectionDialog(
         title = title,
         suppressFirstKeyUp = false
     ) {
+        PickListEntryFallback(focusRequester)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -258,10 +257,6 @@ internal fun ColorSelectionDialog(
                 )
             }
         }
-    }
-
-    LaunchedEffect(focusedColorIndex) {
-        focusRequester.requestFocusAfterFrames()
     }
 }
 

@@ -144,7 +144,7 @@ class PresentationPreferencePreservationTest {
 
     @Test fun `every calendar setting is synced and kept when a snapshot lacks it`() {
         val synced = com.nuvio.tv.core.calendar.CalendarSettingsKeys.names
-        assertEquals(14, synced.size)
+        assertEquals(17, synced.size)
         synced.forEach { assertFalse(it, shouldExcludePreferenceFromProfileSettingsSync("calendar_settings", it)) }
         val local = mutablePreferencesOf()
         synced.forEach { local[stringPreferencesKey(it)] = "x" }

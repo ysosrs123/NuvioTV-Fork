@@ -88,10 +88,13 @@ class AccountViewModel @Inject constructor(
     private val profileManager: ProfileManager,
     private val authDiagnosticReportRepository: AuthDiagnosticReportRepository,
     private val serverConfiguration: ServerConfiguration,
+    private val syncOverviewMemory: SyncOverviewMemory,
     @dagger.hilt.android.qualifiers.ApplicationContext private val context: Context
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(AccountUiState())
+    private val _uiState = MutableStateFlow(
+        AccountUiState(syncOverview = syncOverviewMemory.get((authManager.authState.value as? AuthState.FullAccount)?.userId))
+    )
     val uiState: StateFlow<AccountUiState> = _uiState.asStateFlow()
     private var qrLoginPollJob: Job? = null
     private var activeQrLoginTraceId: Long? = null
@@ -110,10 +113,16 @@ class AccountViewModel @Inject constructor(
     private fun observeAuthState() {
         viewModelScope.launch {
             authManager.authState.collect { state ->
+                if (state is AuthState.SignedOut) syncOverviewMemory.clear()
                 _uiState.update {
                     it.copy(
                         authState = state,
                         effectiveOwnerId = if (state is AuthState.SignedOut || state is AuthState.Loading) null else it.effectiveOwnerId,
+                        syncOverview = when (state) {
+                            is AuthState.SignedOut -> null
+                            is AuthState.FullAccount -> it.syncOverview ?: syncOverviewMemory.get(state.userId)
+                            else -> it.syncOverview
+                        },
                         connectedStats = if (state is AuthState.FullAccount) it.connectedStats else null,
                         isStatsLoading = if (state is AuthState.FullAccount) it.isStatsLoading else false
                     )
@@ -537,7 +546,8 @@ class AccountViewModel @Inject constructor(
 
     fun loadSyncOverview() {
         viewModelScope.launch {
-            _uiState.update { it.copy(isSyncOverviewLoading = true) }
+            val userId = (_uiState.value.authState as? AuthState.FullAccount)?.userId
+            _uiState.update { it.copy(isSyncOverviewLoading = it.syncOverview == null) }
 
             val overview = runCatching {
                 val response = postgrest.rpc("get_sync_overview")
@@ -579,6 +589,11 @@ class AccountViewModel @Inject constructor(
                 )
             }.getOrNull()
 
+            if (overview != null && userId != null &&
+                (authManager.authState.value as? AuthState.FullAccount)?.userId == userId
+            ) {
+                syncOverviewMemory.put(userId, overview)
+            }
             _uiState.update {
                 it.copy(
                     syncOverview = overview ?: it.syncOverview,

@@ -36,7 +36,6 @@ import com.nuvio.tv.data.mediaserver.ServerConnection
 import com.nuvio.tv.data.mediaserver.ServerFailure
 import com.nuvio.tv.data.mediaserver.ServerProvider
 import com.nuvio.tv.data.mediaserver.ServerSignInIssue
-import com.nuvio.tv.data.mediaserver.silo.SiloProvider
 import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.screens.account.InputField
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -110,13 +109,6 @@ internal fun ServerSignInDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
             }
-        }
-        if (provider.id == SiloProvider.ID) {
-            Text(
-                text = stringResource(R.string.servers_silo_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = NuvioTheme.colors.TextSecondary
-            )
         }
         state.certificate?.let { certificate ->
             CertificatePanel(
@@ -341,8 +333,6 @@ private fun SignInField(label: String, field: @Composable () -> Unit) {
 private fun ServerSignInIssue.message(): String = stringResource(
     when (this) {
         ServerSignInIssue.WEBSITE -> R.string.servers_error_website
-        ServerSignInIssue.SILO_WEBSITE -> R.string.servers_error_silo_website
-        ServerSignInIssue.SILO_JELLYFIN_OFF -> R.string.servers_error_silo_jellyfin_off
         ServerSignInIssue.PROFILE_NEEDED -> R.string.servers_error_profile_needed
         ServerSignInIssue.PROFILE_NOT_FOUND -> R.string.servers_error_profile_not_found
         ServerSignInIssue.PROFILE_PIN -> R.string.servers_error_profile_pin
@@ -362,11 +352,7 @@ private fun ServerFailure.signInMessage(provider: ServerProvider): String = when
     ServerFailure.AUTH_REQUIRED -> stringResource(R.string.servers_error_auth)
     ServerFailure.NOT_FOUND -> stringResource(R.string.servers_error_address)
     ServerFailure.UNREACHABLE -> stringResource(R.string.servers_error_unreachable)
-    ServerFailure.UNSUPPORTED -> if (provider.id == SiloProvider.ID) {
-        stringResource(R.string.servers_error_unsupported_server)
-    } else {
-        stringResource(R.string.servers_error_unsupported, provider.displayName, provider.minimumVersion)
-    }
+    ServerFailure.UNSUPPORTED -> stringResource(R.string.servers_error_unsupported, provider.displayName, provider.minimumVersion)
     ServerFailure.FORBIDDEN -> stringResource(R.string.servers_error_forbidden)
     ServerFailure.CERTIFICATE -> stringResource(R.string.servers_certificate_unavailable)
     ServerFailure.STREAM_LIMIT,

@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.screens.party
 
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.runtime.getValue
@@ -249,6 +251,11 @@ internal fun PartyRoomContent(
     val party = runtime.party
     val isHost = state.role == PartyRole.HOST
     val withNuvioApps = state.withNuvioApps
+    val friends by runtime.friends.collectAsState()
+    val inRoom = state.members.mapNotNull { it.friendKey }.toSet()
+    val invitesShown = inviteList && !withNuvioApps && friends.any { it.key !in inRoom }
+    val lastInvite = remember { FocusRequester() }
+    val upToInvites = if (invitesShown) Modifier.focusProperties { up = lastInvite } else Modifier
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xl),
@@ -303,7 +310,7 @@ internal fun PartyRoomContent(
                 )
             }
         }
-        if (inviteList && !withNuvioApps) PartyPanelInviteList(state = state, runtime = runtime)
+        if (invitesShown) PartyPanelInviteList(state = state, runtime = runtime, lastFocus = lastInvite)
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm),
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm),
@@ -315,13 +322,14 @@ internal fun PartyRoomContent(
                     ),
                     onClick = { party.setGuestsControl(!state.guestsControl) },
                     isPrimary = false,
-                    modifier = Modifier.focusRequester(firstFocus),
+                    modifier = Modifier.focusRequester(firstFocus).then(upToInvites),
                 )
                 if (canShareLink && !withNuvioApps) {
                     DialogButton(
                         text = stringResource(if (state.shareLink) R.string.party_share_link_on else R.string.party_share_link_off),
                         onClick = { runtime.session.setShareLink(!state.shareLink) },
                         isPrimary = false,
+                        modifier = upToInvites,
                     )
                 }
                 if (canStartTogether && !withNuvioApps) {
@@ -330,6 +338,7 @@ internal fun PartyRoomContent(
                         onClick = { runtime.session.startTogether() },
                         isPrimary = false,
                         enabled = state.members.size > 1 && state.hold == null,
+                        modifier = upToInvites,
                     )
                 }
                 if (state.hold?.reason == PartyHoldReason.BUFFERING) {
@@ -337,19 +346,21 @@ internal fun PartyRoomContent(
                         text = stringResource(R.string.party_continue_without),
                         onClick = { party.continueWithoutWaiting() },
                         isPrimary = false,
+                        modifier = upToInvites,
                     )
                 }
                 DialogButton(
                     text = stringResource(R.string.party_end),
                     onClick = { party.endParty() },
                     isPrimary = false,
+                    modifier = upToInvites,
                 )
             } else {
                 DialogButton(
                     text = stringResource(R.string.party_leave),
                     onClick = { party.leaveParty() },
                     isPrimary = false,
-                    modifier = Modifier.focusRequester(firstFocus),
+                    modifier = Modifier.focusRequester(firstFocus).then(upToInvites),
                 )
             }
         }

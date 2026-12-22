@@ -22,4 +22,12 @@ class SettingsPaneSettleTest {
     @Test fun `the wait stays short enough to feel immediate`() {
         assert(SETTINGS_PANE_SETTLE_MS in 100L..200L)
     }
+
+    @Test fun `options already showing the category take focus on the next frame`() {
+        assertEquals(0L, settingsPaneFocusDelayMs(handover = false))
+    }
+
+    @Test fun `a page swapped inside the options keeps the short wait`() {
+        assertEquals(SETTINGS_DETAIL_FOCUS_DELAY_MS, settingsPaneFocusDelayMs(handover = true))
+    }
 }

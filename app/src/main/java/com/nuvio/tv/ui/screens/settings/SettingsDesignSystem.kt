@@ -148,6 +148,20 @@ internal fun Modifier.settingsOptionRow(fallbackOption: FocusRequester): Modifie
     .focusRestorer(fallbackOption)
     .focusGroup()
 
+/**
+ * Focus entering a pick list in a pop-up goes straight to [target], the selected row, instead of
+ * the first row and then a jump. Pair it with [PickListEntryFallback] inside the pop-up's content.
+ */
+internal fun Modifier.pickListEntry(target: FocusRequester): Modifier = focusRestorer(target)
+
+/** Asks for the selected row from inside the pop-up, at once if it is placed, else over the next frames. */
+@Composable
+internal fun PickListEntryFallback(target: FocusRequester) {
+    LaunchedEffect(target) {
+        if (!target.requestFocusAfterFrames(frames = 0)) target.requestFocusAfterFrames()
+    }
+}
+
 @Composable
 @androidx.compose.runtime.ReadOnlyComposable
 internal fun isFlatSettingsStyle(): Boolean = isV2Settings() || NuvioTheme.settingsUiStyle != SettingsUiStyle.CLASSIC
@@ -874,7 +888,8 @@ internal fun SettingsToggleRow(
             SettingsTogglePill(
                 checked = checked,
                 enabled = enabled,
-                onPill = isFocused && settingsPillOn()
+                onPill = isFocused && settingsPillOn(),
+                onSilver = isFocused && arcLook() == ArcLook.OBSIDIAN
             )
         }
     }
@@ -906,11 +921,19 @@ internal fun SettingsActionRow(
     jumpAnchor: Boolean = true,
     titleMaxLines: Int = 1,
     subtitleMaxLines: Int = 3,
+    valueMaxLines: Int = 1,
     /** The colour the value names, shown as a small dot after it. */
     valueDot: Color? = null
 ) {
     val contentAlpha = if (enabled) 1f else 0.4f
     var isFocused by remember { mutableStateOf(false) }
+    val rowShape = shape ?: settingsRowShape()
+    val verticalPadding = settingsItemVerticalPadding()
+    val sideSteps = with(NuvioTheme.spacing) { listOf(lg, xl, xxl, xxxl) }
+    val ringWidth = NuvioTheme.spacing.xxs
+    val rowPadding = remember(rowShape, verticalPadding, sideSteps, ringWidth) {
+        Modifier.settingsRowPadding(rowShape, verticalPadding, sideSteps, ringWidth)
+    }
 
     Card(
         onClick = { if (enabled) onClick() },
@@ -942,7 +965,7 @@ internal fun SettingsActionRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = if (isV2Settings()) 50.dp else 62.dp)
-                .padding(horizontal = 16.dp, vertical = settingsItemVerticalPadding()),
+                .then(rowPadding),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (leadingRawIconRes != null) {
@@ -1000,8 +1023,9 @@ internal fun SettingsActionRow(
                     text = value,
                     style = MaterialTheme.typography.labelLarge,
                     color = settingsRowText(valueColor.copy(alpha = contentAlpha), isFocused, secondary = true),
-                    maxLines = 1,
+                    maxLines = valueMaxLines,
                     overflow = TextOverflow.Ellipsis,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.End,
                     modifier = Modifier.widthIn(max = 260.dp)
                 )
                 if (valueDot != null) {
@@ -1043,10 +1067,6 @@ internal fun <T> SettingsSingleChoiceDialog(
         .let { if (it >= 0) it else 0 }
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = focusedIndex)
 
-    LaunchedEffect(focusedIndex) {
-        focusRequester.requestFocusAfterFrames()
-    }
-
     NuvioDialog(
         onDismiss = onDismiss,
         title = title,
@@ -1054,12 +1074,14 @@ internal fun <T> SettingsSingleChoiceDialog(
         width = width,
         suppressFirstKeyUp = false
     ) {
+        PickListEntryFallback(focusRequester)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(max = maxHeight)
         ) {
             LazyColumn(
+                modifier = Modifier.pickListEntry(focusRequester),
                 state = listState,
                 verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm),
                 contentPadding = PaddingValues(vertical = NuvioTheme.spacing.sm)
@@ -1071,8 +1093,7 @@ internal fun <T> SettingsSingleChoiceDialog(
                     val isSelected = option.value == selectedValue
                     var rowFocused by remember { mutableStateOf(false) }
                     val pill = com.nuvio.tv.ui.v2.appearance.usesPureBlackLook()
-                    val onPill = pill && rowFocused
-                    val titleColor = if (isSelected && !pill) NuvioTheme.colors.Secondary else NuvioTheme.colors.TextPrimary
+                    val titleColor = if (isSelected && !pill) settingsPickerChosenText() else NuvioTheme.colors.TextPrimary
                     Card(
                         onClick = { onOptionSelected(option.value) },
                         modifier = Modifier
@@ -1110,7 +1131,7 @@ internal fun <T> SettingsSingleChoiceDialog(
                                     Spacer(modifier = Modifier.height(NuvioTheme.spacing.xs))
                                     Text(
                                         text = option.description,
-                                        color = if (onPill) com.nuvio.tv.ui.v2.appearance.PureBlackLook.PillText.copy(alpha = .72f) else NuvioTheme.colors.TextSecondary,
+                                        color = settingsPickerDetailText(rowFocused),
                                         style = MaterialTheme.typography.bodySmall
                                     )
                                 }
@@ -1136,7 +1157,8 @@ internal fun <T> SettingsSingleChoiceDialog(
                                 Text(
                                     text = option.trailing,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = NuvioTheme.colors.TextSecondary
+                                    color = settingsPickerDetailText(rowFocused),
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.End
                                 )
                             }
                             if (isSelected) {
@@ -1145,7 +1167,7 @@ internal fun <T> SettingsSingleChoiceDialog(
                                 Icon(
                                     imageVector = Icons.Default.Check,
                                     contentDescription = null,
-                                    tint = if (rowFocused) arcControlFocusContent(tickColor) else tickColor,
+                                    tint = settingsPickerTick(tickColor, rowFocused),
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
@@ -1176,10 +1198,6 @@ internal fun <T> SettingsMultiChoiceDialog(
         .let { if (it >= 0) it else 0 }
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = firstSelectedIndex)
 
-    LaunchedEffect(firstSelectedIndex) {
-        focusRequester.requestFocusAfterFrames()
-    }
-
     NuvioDialog(
         onDismiss = onDismiss,
         title = title,
@@ -1187,6 +1205,7 @@ internal fun <T> SettingsMultiChoiceDialog(
         width = width,
         suppressFirstKeyUp = false
     ) {
+        PickListEntryFallback(focusRequester)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1199,6 +1218,7 @@ internal fun <T> SettingsMultiChoiceDialog(
                     .weight(1f, fill = false)
             ) {
                 LazyColumn(
+                    modifier = Modifier.pickListEntry(focusRequester),
                     state = listState,
                     verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm),
                     contentPadding = PaddingValues(vertical = NuvioTheme.spacing.sm)
@@ -1209,8 +1229,7 @@ internal fun <T> SettingsMultiChoiceDialog(
                     ) { index, option ->
                         val isSelected = selected.contains(option.value)
                         var rowFocused by remember { mutableStateOf(false) }
-                        val onPill = com.nuvio.tv.ui.v2.appearance.usesPureBlackLook() && rowFocused
-                        val titleColor = if (isSelected) NuvioTheme.colors.Secondary else NuvioTheme.colors.TextPrimary
+                        val titleColor = if (isSelected) settingsPickerChosenText() else NuvioTheme.colors.TextPrimary
                         Card(
                             onClick = {
                                 if (isSelected) {
@@ -1250,7 +1269,7 @@ internal fun <T> SettingsMultiChoiceDialog(
                                         Spacer(modifier = Modifier.height(NuvioTheme.spacing.xs))
                                         Text(
                                             text = option.description,
-                                            color = if (onPill) com.nuvio.tv.ui.v2.appearance.PureBlackLook.PillText.copy(alpha = .72f) else NuvioTheme.colors.TextSecondary,
+                                            color = settingsPickerDetailText(rowFocused),
                                             style = MaterialTheme.typography.bodySmall
                                         )
                                     }
@@ -1260,7 +1279,7 @@ internal fun <T> SettingsMultiChoiceDialog(
                                     Icon(
                                         imageVector = Icons.Default.Check,
                                         contentDescription = null,
-                                        tint = if (rowFocused) arcControlFocusContent(NuvioTheme.colors.Secondary) else NuvioTheme.colors.Secondary,
+                                        tint = settingsPickerTick(NuvioTheme.colors.Secondary, rowFocused),
                                         modifier = Modifier.size(20.dp)
                                     )
                                 }
@@ -1291,9 +1310,25 @@ internal fun <T> SettingsMultiChoiceDialog(
 @Composable
 internal fun settingsPickerText(rest: Color, focused: Boolean, elsewhere: Color? = null): Color {
     if (!focused) return rest
-    val glass = arcLook().let { it == ArcLook.LIQUID_GLASS || it == ArcLook.FROSTED_GLASS }
-    return if (glass) arcControlFocusContent(NuvioTheme.colors.TextPrimary) else elsewhere ?: arcControlFocusContent(rest)
+    return if (pickListGlass(arcLook())) arcControlFocusContent(NuvioTheme.colors.TextPrimary) else elsewhere ?: arcControlFocusContent(rest)
 }
+
+/** A pick-list row's second line and end text: dark on the pale pill of a focused Pure Black row, in both interfaces. */
+@Composable
+internal fun settingsPickerDetailText(focused: Boolean): Color =
+    if (focused && arcLook() == ArcLook.PURE_BLACK) com.nuvio.tv.ui.v2.appearance.PureBlackLook.PillText.copy(alpha = .72f)
+    else NuvioTheme.colors.TextSecondary
+
+/** The chosen row's name: the accent, white in the glass looks, where the accent tick marks the row. */
+@Composable
+internal fun settingsPickerChosenText(): Color =
+    if (pickListGlass(arcLook())) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.Secondary
+
+/** The chosen row's tick: the accent, and the focus text on a focused glass row, whose tint takes the accent. */
+@Composable
+internal fun settingsPickerTick(rest: Color, focused: Boolean): Color = settingsPickerText(rest, focused)
+
+internal fun pickListGlass(look: ArcLook): Boolean = look == ArcLook.LIQUID_GLASS || look == ArcLook.FROSTED_GLASS
 
 /** Standard and Frosted Glass keep the dark card with the focus ring: in Frosted the pop-up's body is the glass. */
 @Composable
@@ -1572,11 +1607,16 @@ internal fun SettingsChoiceChip(
     }
 }
 
+/** An Off switch's track on Obsidian's focused silver row: dark, so the knob does not stand alone. */
+internal const val OFF_TRACK_ON_SILVER = .45f
+
 @Composable
 internal fun SettingsTogglePill(
     checked: Boolean,
     enabled: Boolean,
-    onPill: Boolean = false
+    onPill: Boolean = false,
+    /** On Obsidian's focused silver row, which is about the grey an Off track is drawn in. */
+    onSilver: Boolean = false
 ) {
     val alpha = if (enabled) 1f else 0.35f
     val zen = isFlatSettingsStyle()
@@ -1586,6 +1626,7 @@ internal fun SettingsTogglePill(
         onPill -> pillText.copy(alpha = .22f * alpha)
         zen && checked -> NuvioTheme.colors.Secondary.copy(alpha = 0.9f * alpha)
         checked -> NuvioTheme.colors.Secondary.copy(alpha = 0.35f * alpha)
+        onSilver -> Color.Black.copy(alpha = OFF_TRACK_ON_SILVER * alpha)
         else -> NuvioTheme.colors.Border.copy(alpha = alpha)
     }
     // On the pale pill an Off switch keeps a dark knob, so it does not vanish into the track.

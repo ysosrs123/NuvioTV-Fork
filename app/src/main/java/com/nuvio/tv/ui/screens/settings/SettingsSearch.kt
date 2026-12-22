@@ -28,7 +28,9 @@ internal data class SettingsSearchEntry(
     /** The row only exists on a box with the memory for Atmosphere's background sound. */
     val needsRoomForBackgroundSound: Boolean = false,
     /** The row only exists while Simkl is connected. */
-    val needsSimkl: Boolean = false
+    val needsSimkl: Boolean = false,
+    /** The row only exists in a build that has subtitles from speech. */
+    val needsSpeechSubtitles: Boolean = false
 )
 
 internal fun SettingsSearchEntry.availableIn(isEssentialMode: Boolean): Boolean = when (modes) {
@@ -41,6 +43,8 @@ internal fun SettingsSearchEntry.fitsBox(roomForBackgroundSound: Boolean): Boole
     !needsRoomForBackgroundSound || roomForBackgroundSound
 
 internal fun SettingsSearchEntry.connectedFor(simklConnected: Boolean): Boolean = !needsSimkl || simklConnected
+
+internal fun SettingsSearchEntry.inThisBuild(speechSubtitles: Boolean): Boolean = !needsSpeechSubtitles || speechSubtitles
 
 internal fun SettingsSearchEntry.shownIn(isV2: Boolean): Boolean = when (look) {
     SettingsSearchLook.BOTH -> true

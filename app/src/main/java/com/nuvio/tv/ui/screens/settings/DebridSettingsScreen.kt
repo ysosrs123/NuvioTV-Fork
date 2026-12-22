@@ -157,7 +157,7 @@ fun DebridSettingsContent(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         SettingsDetailHeader(
-            title = stringResource(if (qualityRulesPage) R.string.autoplay_quality_rules_title else R.string.debrid_title),
+            title = stringResource(if (qualityRulesPage) R.string.stream_choice_advanced_rules else R.string.debrid_title),
             subtitle = stringResource(if (qualityRulesPage) R.string.debrid_section_filters else R.string.debrid_subtitle)
         )
 
@@ -470,6 +470,12 @@ fun DebridSettingsContent(
                                     onClick = { viewModel.setStreamPreferences(DebridStreamPreferences()) },
                                     enabled = true
                                 )
+                            }
+
+                            if (qualityRulesPage) {
+                                item(key = "stream_exact_timings") {
+                                    com.nuvio.tv.ui.screens.settings.streamchoice.ExactTimingsRows()
+                                }
                             }
 
                             if (allFilters) {

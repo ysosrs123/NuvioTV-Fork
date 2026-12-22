@@ -17,9 +17,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.RadioButtonChecked
-import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -60,10 +57,8 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlinx.coroutines.delay
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
-private enum class SiloMethod { NATIVE, JELLYFIN }
-
 /**
- * Adding Silo: the address, then Silo's own sign-in (the default) or the Jellyfin-compatible address.
+ * Adding Silo: the address, then Silo's own sign-in.
  * With [replacing], the connection it names is replaced once signed in.
  */
 @Composable
@@ -72,12 +67,10 @@ internal fun SiloSetupDialog(
     initialAddress: String = "",
     replacing: String? = null,
     title: String = stringResource(R.string.silo_setup_title),
-    onJellyfinCompatible: ((address: String) -> Unit)? = null,
     onConnected: (ServerConnection) -> Unit,
     onDismiss: () -> Unit
 ) {
     var address by remember { mutableStateOf(initialAddress) }
-    var method by remember { mutableStateOf(SiloMethod.NATIVE) }
     var signingIn by remember { mutableStateOf(false) }
     val dismiss = {
         viewModel.silo.close()
@@ -99,12 +92,8 @@ internal fun SiloSetupDialog(
 
     val next = {
         if (address.isNotBlank()) {
-            if (method == SiloMethod.JELLYFIN && onJellyfinCompatible != null) {
-                onJellyfinCompatible(address.trim())
-            } else {
-                signingIn = true
-                viewModel.silo.start(address.trim(), replacing, onConnected)
-            }
+            signingIn = true
+            viewModel.silo.start(address.trim(), replacing, onConnected)
         }
     }
     val addressFocus = remember { FocusRequester() }
@@ -129,25 +118,6 @@ internal fun SiloSetupDialog(
                     .focusRequester(addressFocus)
             )
         }
-        if (onJellyfinCompatible != null) {
-            Text(
-                text = stringResource(R.string.silo_setup_how),
-                style = MaterialTheme.typography.labelMedium,
-                color = NuvioTheme.colors.TextSecondary
-            )
-            SiloMethodRow(
-                title = stringResource(R.string.silo_method_native_recommended),
-                description = stringResource(R.string.silo_method_native_description),
-                selected = method == SiloMethod.NATIVE,
-                onClick = { method = SiloMethod.NATIVE }
-            )
-            SiloMethodRow(
-                title = stringResource(R.string.silo_method_jellyfin),
-                description = stringResource(R.string.silo_method_jellyfin_description),
-                selected = method == SiloMethod.JELLYFIN,
-                onClick = { method = SiloMethod.JELLYFIN }
-            )
-        }
         SettingsDialogActionRow {
             SettingsDialogActionButton(text = stringResource(R.string.action_cancel), onClick = dismiss)
             SettingsDialogActionButton(
@@ -158,24 +128,6 @@ internal fun SiloSetupDialog(
             )
         }
     }
-}
-
-@Composable
-private fun SiloMethodRow(title: String, description: String, selected: Boolean, onClick: () -> Unit) {
-    SettingsActionRow(
-        title = title,
-        subtitle = description,
-        onClick = onClick,
-        leadingIcon = if (selected) Icons.Default.RadioButtonChecked else Icons.Default.RadioButtonUnchecked,
-        trailingIcon = null,
-        subtitleContent = { focused, alpha ->
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodySmall,
-                color = settingsRowText(NuvioTheme.colors.TextSecondary.copy(alpha = alpha), focused, secondary = true)
-            )
-        }
-    )
 }
 
 @Composable

@@ -63,4 +63,16 @@ class DeviceUiMigrationTest {
         assertEquals(com.nuvio.tv.domain.model.VisualQualityMode.PERFORMANCE, value.visualQualityMode)
         assertEquals(com.nuvio.tv.domain.model.DeviceUiPreferences(), DeviceUiPreferenceCodec.decode(emptyPreferences()))
     }
+
+    @Test fun `the off-screen still answer decodes and is absent by default`() {
+        assertEquals(null, DeviceUiPreferenceCodec.decode(emptyPreferences()).offscreenStillKey)
+        val p = mutablePreferencesOf(DeviceUiPreferenceCodec.offscreenStill to "1a2b:blank")
+        assertEquals("1a2b:blank", DeviceUiPreferenceCodec.decode(p).offscreenStillKey)
+    }
+
+    @Test fun `the quality hold key decodes and is absent by default`() {
+        assertEquals(null, DeviceUiPreferenceCodec.decode(emptyPreferences()).qualityHoldKey)
+        val p = mutablePreferencesOf(DeviceUiPreferenceCodec.qualityHold to "2:1697:box")
+        assertEquals("2:1697:box", DeviceUiPreferenceCodec.decode(p).qualityHoldKey)
+    }
 }

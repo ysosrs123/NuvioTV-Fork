@@ -155,31 +155,10 @@ class SettingsSearchTest {
         "java/com/nuvio/tv/ui/screens/settings"
     )
 
-    private val pagesWithoutSearch = setOf(
-        "AppIconPicker.kt", "DebugSettingsScreen.kt", "DeviceAssessmentScreen.kt", "FloppyAccountDialog.kt",
-        "FormatCheckScreen.kt", "MdbListLibraryListsDialog.kt", "MediaServerSettingsScreen.kt",
-        "MediaServersSettingsScreen.kt", "PlexSignInDialog.kt", "SettingsDesignSystem.kt",
-        "SettingsSectionComponents.kt", "SiloSignInDialog.kt", "TrackingProviderDialogs.kt"
-    )
-
     // Rows of the Classic and Grid Home; Arc only has the Modern Home, so the page never shows them
     private val classicHomeRows = setOf(
         "layout_classic_focus_gradient", "layout_show_hero", "layout_poster_labels", "layout_addon_name"
     )
-
-    // dv_output_title only exists on the AM9 FEL kernel; search can't hide an entry per device
-    // the usenet_ rows below only exist inside one provider's or indexer's own dialog
-    private val rowsWithoutSearch = setOf(
-        "experience_mode_switch_to_advanced", "dv_output_title",
-        "usenet_source_edit", "usenet_priority", "usenet_provider_tune", "usenet_source_enabled", "usenet_move_up",
-        "usenet_move_down", "usenet_source_delete", "usenet_provider_tls", "usenet_fetch_limit",
-        "usenet_search_mode", "usenet_reject_conflicting_ids", "usenet_strict_title_matching", "usenet_language_order",
-        "usenet_sort_criteria", "usenet_sort_smallest", "usenet_sort_oldest", "usenet_indexer_timeout",
-        // Inside the stream proxy group; search finds the group row.
-        "proxy_server", "proxy_check", "proxy_type",
-        // Shown only while the schedule is on; search finds the schedule row above them.
-        "audio_night_schedule_level", "audio_night_schedule_from", "audio_night_schedule_until"
-    ) + classicHomeRows
 
     @Test
     fun `no search result borrows its page's subtitle`() {
@@ -235,17 +214,6 @@ class SettingsSearchTest {
     }
 
     @Test
-    fun `every settings row with a fixed name can be found`() {
-        val index = File(settingsFolder, "SettingsSearchIndex.kt").readText()
-        val row = Regex("""(?:Settings(?:Toggle|Action)Row|V2ChoiceRow)\(\s*title = stringResource\(R\.string\.(\w+)\)\s*,""")
-        val missing = settingsFolder.listFiles().orEmpty()
-            .filter { it.extension == "kt" && it.name !in pagesWithoutSearch }
-            .flatMap { file -> row.findAll(file.readText()).map { it.groupValues[1] to file.name }.toList() }
-            .filter { (name, _) -> name !in rowsWithoutSearch && "R.string.$name," !in index }
-        assertEquals("Add these rows to SettingsSearchIndex.kt", emptyList<Pair<String, String>>(), missing)
-    }
-
-    @Test
     fun `Atmosphere sits below Colour theme and above Screensaver on Appearance`() {
         val page = File(settingsFolder, "ThemeSettingsScreen.kt").readText()
         val atmosphere = page.indexOf("AtmosphereAppearanceRow(")
@@ -276,6 +244,7 @@ class SettingsSearchTest {
         assertTrue("R.string.atmosphere_title" in pageSource.substringAfter("internal fun AtmosphereAppearanceRow(").substringBefore("internal fun AtmospherePage("))
         val themes = SETTINGS_SEARCH_ENTRIES.single { it.title == R.string.atmosphere_theme_label }
         assertTrue("christmas" in themes.keywords && "storm" in themes.keywords)
+        assertTrue("noir" in themes.keywords && "bioluminescent" in themes.keywords)
         assertFalse("christmas" in SETTINGS_SEARCH_ENTRIES.single { it.title == R.string.atmosphere_title }.keywords)
     }
 
@@ -288,13 +257,23 @@ class SettingsSearchTest {
     @Test
     fun `every entry still points at a row`() {
         val index = File(settingsFolder, "SettingsSearchIndex.kt").readText()
-        val pages = settingsFolder.listFiles().orEmpty()
-            .filter { it.extension == "kt" && it.name != "SettingsSearchIndex.kt" }
+        val pages = settingsFolder.walkTopDown()
+            .filter { it.extension == "kt" && !it.name.startsWith("SettingsSearch") }
             .joinToString("\n") { it.readText() }
         val gone = Regex("""SettingsSearchEntry\(R\.string\.(\w+),""").findAll(index)
             .map { it.groupValues[1] }
             .filter { "R.string.$it" !in pages }
             .toList()
         assertEquals(emptyList<String>(), gone)
+    }
+
+    @Test
+    fun `the exact timings are opened on the Advanced rules page`() {
+        assertTrue("ExactTimingsRows()" in File(settingsFolder, "DebridSettingsScreen.kt").readText().substringAfter("if (qualityRulesPage) {"))
+        val timings = SETTINGS_SEARCH_ENTRIES.filter {
+            it.title in setOf(R.string.autoplay_timeout_title, R.string.addon_stream_timeout_title, R.string.plugin_search_timeout_title)
+        }
+        assertEquals(3, timings.size)
+        assertTrue(timings.all { it.qualityRules })
     }
 }

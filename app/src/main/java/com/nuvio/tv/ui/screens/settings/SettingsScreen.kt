@@ -112,8 +112,9 @@ import com.nuvio.tv.domain.model.SettingsUiStyle
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
+import com.nuvio.tv.data.local.ExperienceModeLoad
 import kotlin.math.roundToInt
 
 internal enum class IntegrationSettingsSection {
@@ -152,7 +153,7 @@ internal data class SettingsSectionSpec(
     val destination: SettingsSectionDestination
 )
 
-private const val SETTINGS_DETAIL_FOCUS_DELAY_MS = 120L
+internal const val SETTINGS_DETAIL_FOCUS_DELAY_MS = 120L
 private const val SETTINGS_JUMP_TIMEOUT_MS = 3_000L
 private const val SETTINGS_JUMP_NOTICE_MS = 5_000L
 private const val SETTINGS_JUMP_GLOW_MS = 1_600L
@@ -177,6 +178,14 @@ internal const val SETTINGS_PANE_SETTLE_MS = 160L
 internal fun settingsPaneSettleMs(shown: SettingsCategory, target: SettingsCategory, movingAlongMenu: Boolean): Long =
     if (shown != target && movingAlongMenu) SETTINGS_PANE_SETTLE_MS else 0L
 
+/**
+ * How long a focus hand-over waits before its first request. Options already showing the category take
+ * focus on the next frame. A page that is being swapped inside the options (a sub-page opening or
+ * closing) keeps the short wait so the request does not land on the page that is leaving.
+ */
+internal fun settingsPaneFocusDelayMs(handover: Boolean): Long =
+    if (handover) SETTINGS_DETAIL_FOCUS_DELAY_MS else 0L
+
 internal enum class RailEntry { NONE, STAY, PENDING_PANE, QUALITY_RULES, FIRST_ROW }
 
 /**
@@ -199,7 +208,7 @@ internal fun railSideEntry(
         else -> RailEntry.FIRST_ROW
     }
 
-// The focus window has two parts: SETTINGS_DETAIL_FOCUS_DELAY_MS before the first request, then
+// The focus window has two parts: settingsPaneFocusDelayMs before the first request, then
 // this long retrying once per frame, so a category has both added together before focus falls
 // back to a directional move. This part is taken from the enter animation so the two cannot
 // drift apart, and is timed rather than counted in frames since a frame count assumes a
@@ -207,11 +216,6 @@ internal fun railSideEntry(
 // this window, not this window alone.
 private const val SETTINGS_DETAIL_FOCUS_RETRY_WINDOW_MS = SETTINGS_DETAIL_ANIM_IN_DURATION_MS
 private const val PANE_HANDOVER_FOCUS_WINDOW_MS = 2_000
-
-private sealed interface ExperienceModeLoadState {
-    data object Loading : ExperienceModeLoadState
-    data class Loaded(val mode: ExperienceMode?) : ExperienceModeLoadState
-}
 
 @Composable
 private fun settingsSectionSpec(category: SettingsCategory): SettingsSectionSpec = when (category) {
@@ -252,13 +256,11 @@ fun SettingsScreen(
 ) {
     val isPrimaryProfileActive by profileViewModel.isPrimaryProfileActive.collectAsStateWithLifecycle()
     val isAddonManagementReadOnly by profileViewModel.isAddonManagementReadOnly.collectAsStateWithLifecycle()
-    val experienceModeState by remember(experienceModeViewModel) {
-        experienceModeViewModel.mode.map<ExperienceMode?, ExperienceModeLoadState> {
-            ExperienceModeLoadState.Loaded(it)
-        }
-    }.collectAsStateWithLifecycle(initialValue = ExperienceModeLoadState.Loading)
-    val loadedExperienceMode = (experienceModeState as? ExperienceModeLoadState.Loaded)?.mode
-    val experienceModeLoaded = experienceModeState is ExperienceModeLoadState.Loaded
+    val experienceModeState by experienceModeViewModel.modeState.collectAsStateWithLifecycle(
+        initialValue = experienceModeViewModel.modeState.value
+    )
+    val loadedExperienceMode = (experienceModeState as? ExperienceModeLoad.Loaded)?.mode
+    val experienceModeLoaded = experienceModeState is ExperienceModeLoad.Loaded
 
     if (!experienceModeLoaded) {
         Box(
@@ -324,12 +326,15 @@ fun SettingsScreen(
     val integrationAnimeSkipFocusRequester = remember { FocusRequester() }
     var integrationSection by remember { mutableStateOf(IntegrationSettingsSection.Hub) }
     var qualityRulesTrip by remember { mutableStateOf(QualityRulesTrip.None) }
+    // The same trip opens Stream choice's Formats page instead of Advanced rules when this is set.
+    var formatsPage by remember { mutableStateOf(false) }
     var integrationHubReturnSection by remember { mutableStateOf(IntegrationSettingsSection.Hub) }
     var pendingContentFocusCategory by remember { mutableStateOf<SettingsCategory?>(null) }
     var pendingContentFocusRequestId by remember { mutableLongStateOf(0L) }
     // A page opened from inside the pane replaces the row that had focus, and the rail then takes focus
     // on its own. Until the user presses a key, that is not a move to the rail.
     var paneHandover by remember { mutableStateOf(false) }
+    var paneCategory by remember { mutableStateOf(selectedCategory) }
     var keyDownCount by remember { mutableIntStateOf(0) }
     var handoverKeyCount by remember { mutableIntStateOf(-1) }
     // Saveable so it survives a trip out to one of the screens a category opens. The pane bounces
@@ -492,7 +497,14 @@ fun SettingsScreen(
                 return@LaunchedEffect
             }
         }
-        delay(SETTINGS_DETAIL_FOCUS_DELAY_MS)
+        val focusDelay = settingsPaneFocusDelayMs(paneHandover)
+        if (focusDelay > 0) {
+            delay(focusDelay)
+        } else if (paneCategory != category) {
+            withTimeoutOrNull(SETTINGS_DETAIL_FOCUS_DELAY_MS) {
+                snapshotFlow { paneCategory }.first { it == category }
+            }
+        }
         // Asked once per frame until the pane takes focus or the window closes, rather than
         // betting on one fixed delay. The pane is not always laid out when the delay expires,
         // and the fallback below moves by direction, which lands wherever is nearest the rail
@@ -555,7 +567,14 @@ fun SettingsScreen(
         selectedCategory = SettingsCategory.PLAYBACK
         handFocusToPane(SettingsCategory.PLAYBACK)
     }
-    val openQualityRules: () -> Unit = { moveQualityRulesTrip(QualityRulesTrip.Out) }
+    val openQualityRules: () -> Unit = {
+        formatsPage = false
+        moveQualityRulesTrip(QualityRulesTrip.Out)
+    }
+    val openFormats: () -> Unit = {
+        formatsPage = true
+        moveQualityRulesTrip(QualityRulesTrip.Out)
+    }
     val closeQualityRules: () -> Unit = { moveQualityRulesTrip(QualityRulesTrip.Back) }
 
     // Atmosphere's page opens from Appearance's row the same way, and Back lands on that row again.
@@ -603,6 +622,7 @@ fun SettingsScreen(
         searchReturnKey = key
         returnToSearch = true
         qualityRulesTrip = if (entry.qualityRules) QualityRulesTrip.Out else QualityRulesTrip.None
+        formatsPage = false
         atmosphereTrip = if (entry.atmosphere) AtmosphereTrip.Out else AtmosphereTrip.None
         if (entry.category == SettingsCategory.INTEGRATION) {
             integrationSection = entry.integration ?: IntegrationSettingsSection.Hub
@@ -661,7 +681,6 @@ fun SettingsScreen(
             onOpen = openSearchResult
         )
     }
-    var paneCategory by remember { mutableStateOf(selectedCategory) }
     LaunchedEffect(selectedCategory, allowDetailAutofocus, pendingContentFocusRequestId) {
         val wait = settingsPaneSettleMs(
             shown = paneCategory,
@@ -684,11 +703,15 @@ fun SettingsScreen(
         }
     }
 
-    CompositionLocalProvider(LocalSettingsJump provides settingsJump) {
+    val glassStill = remember { androidx.compose.runtime.mutableStateOf<com.nuvio.tv.ui.v2.components.BackdropStill?>(null) }
+    CompositionLocalProvider(LocalSettingsJump provides settingsJump,
+        com.nuvio.tv.ui.v2.components.LocalStillBackdrop provides glassStill) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(NuvioTheme.colors.Background)
+            // In Arc the page background below covers the whole screen with an opaque base, so this fill is never seen.
+            .then(if (com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null &&
+                com.nuvio.tv.ui.v2.appearance.PageScrimBake.on()) Modifier else Modifier.background(NuvioTheme.colors.Background))
             .onPreviewKeyEvent { event ->
                 if (event.type == KeyEventType.KeyDown) keyDownCount += 1
                 false
@@ -697,7 +720,8 @@ fun SettingsScreen(
         com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current?.let { appearance ->
             com.nuvio.tv.ui.v2.appearance.V2Atmosphere(
                 rich = v2SettingsCards(appearance.visualStyle),
-                background = appearance.settingsBackground)
+                background = appearance.settingsBackground,
+                stillForGlass = glassStill)
         }
         SettingsWorkspaceSurface(
             modifier = Modifier
@@ -917,6 +941,9 @@ fun SettingsScreen(
                                 qualityRulesTrip = qualityRulesTrip,
                                 onOpenConnectedServices = openQualityRules,
                                 onCloseQualityRules = closeQualityRules,
+                                formatsPage = formatsPage,
+                                onOpenFormats = openFormats,
+                                onFormatsPageSwap = { handFocusToPane(SettingsCategory.PLAYBACK) },
                                 atmosphereTrip = atmosphereTrip,
                                 detailHasFocus = detailHasFocus,
                                 onOpenAtmosphere = openAtmosphere,
@@ -1081,6 +1108,9 @@ fun SettingsScreen(
                         qualityRulesTrip = qualityRulesTrip,
                         onOpenConnectedServices = openQualityRules,
                         onCloseQualityRules = closeQualityRules,
+                        formatsPage = formatsPage,
+                        onOpenFormats = openFormats,
+                        onFormatsPageSwap = { handFocusToPane(SettingsCategory.PLAYBACK) },
                         atmosphereTrip = atmosphereTrip,
                         detailHasFocus = detailHasFocus,
                         onOpenAtmosphere = openAtmosphere,
@@ -1143,6 +1173,9 @@ private fun SettingsDetailPane(
     qualityRulesTrip: QualityRulesTrip,
     onOpenConnectedServices: (() -> Unit)? = null,
     onCloseQualityRules: () -> Unit = {},
+    formatsPage: Boolean = false,
+    onOpenFormats: (() -> Unit)? = null,
+    onFormatsPageSwap: () -> Unit = {},
     atmosphereTrip: AtmosphereTrip = AtmosphereTrip.None,
     detailHasFocus: Boolean = true,
     onOpenAtmosphere: () -> Unit = {},
@@ -1225,6 +1258,16 @@ private fun SettingsDetailPane(
                     null
                 }
             )
+        } else if (qualityRulesTrip == QualityRulesTrip.Out && formatsPage) {
+            BackHandler(enabled = isCurrent && !returnToSearch && detailHasFocus) { onCloseQualityRules() }
+            com.nuvio.tv.ui.screens.settings.streamchoice.StreamFormatsPage(
+                initialFocusRequester = if (allowDetailAutofocus) {
+                    contentFocusRequesters[SettingsCategory.PLAYBACK]
+                } else {
+                    null
+                },
+                onPageSwap = onFormatsPageSwap
+            )
         } else if (qualityRulesTrip == QualityRulesTrip.Out) {
             BackHandler(enabled = isCurrent && !returnToSearch && detailHasFocus) { onCloseQualityRules() }
             DebridSettingsContent(
@@ -1236,15 +1279,23 @@ private fun SettingsDetailPane(
                 qualityRulesPage = true
             )
         } else {
-            PlaybackSettingsContent(
-                onOpenConnectedServices = onOpenConnectedServices,
-                returnToQualityRules = qualityRulesTrip == QualityRulesTrip.Back,
-                initialFocusRequester = if (allowDetailAutofocus) {
-                    contentFocusRequesters[SettingsCategory.PLAYBACK]
-                } else {
-                    null
-                }
-            )
+            CompositionLocalProvider(
+                com.nuvio.tv.ui.screens.settings.streamchoice.LocalStreamChoicePages provides
+                    com.nuvio.tv.ui.screens.settings.streamchoice.StreamChoicePages(
+                        openFormats = onOpenFormats,
+                        backFromFormats = formatsPage && qualityRulesTrip == QualityRulesTrip.Back
+                    )
+            ) {
+                PlaybackSettingsContent(
+                    onOpenConnectedServices = onOpenConnectedServices,
+                    returnToQualityRules = qualityRulesTrip == QualityRulesTrip.Back,
+                    initialFocusRequester = if (allowDetailAutofocus) {
+                        contentFocusRequesters[SettingsCategory.PLAYBACK]
+                    } else {
+                        null
+                    }
+                )
+            }
         }
         SettingsCategory.ADVANCED -> if (isEssentialMode) {
             EssentialAdvancedSettingsContent(

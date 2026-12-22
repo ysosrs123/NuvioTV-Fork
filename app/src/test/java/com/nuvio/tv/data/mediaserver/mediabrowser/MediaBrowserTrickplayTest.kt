@@ -10,7 +10,6 @@ import com.nuvio.tv.data.mediaserver.ServerThumbnailFormat
 import com.nuvio.tv.data.mediaserver.ServerTrickplay
 import com.nuvio.tv.data.mediaserver.emby.EmbyProvider
 import com.nuvio.tv.data.mediaserver.jellyfin.JellyfinProvider
-import com.nuvio.tv.data.mediaserver.silo.SiloProvider
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -132,23 +131,6 @@ class MediaBrowserTrickplayTest {
         } catch (e: ServerException) {
             assertEquals(ServerFailure.FAILED, e.failure)
         }
-    }
-
-    @Test
-    fun siloUsesTheJellyfinPathWithItsVersionId() = runTest {
-        val http = TestHttp { request ->
-            when (request.url.encodedPath) {
-                "/Items/movie-1" -> """{"Id": "movie-1", "Trickplay": {"version-2": {"320": {"Width": 320, "Height": 180,
-                    "TileWidth": 10, "TileHeight": 10, "ThumbnailCount": 20, "Interval": 10000}}}}"""
-                "/Videos/movie-1/Trickplay/320/0.jpg" -> "jpeg"
-                else -> error("Unexpected ${request.url}")
-            }
-        }
-        val provider = SiloProvider(http.client, testIdentity)
-        val s = session("silo", "http://192.168.1.20:8096")
-        assertEquals(listOf(20), provider.trickplay(s, "movie-1", "version-2")!!.levels.map { it.thumbnailCount })
-        provider.trickplaySheet(s, "movie-1", "version-2", 320, 0, 1024L)
-        assertEquals("version-2", http.requests.last().url.queryParameter("mediaSourceId"))
     }
 
     @Test

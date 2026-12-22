@@ -21,7 +21,6 @@ import com.nuvio.tv.data.mediaserver.ServerSession
 import com.nuvio.tv.data.mediaserver.ServerTitleQuery
 import com.nuvio.tv.data.mediaserver.emby.EmbyProvider
 import com.nuvio.tv.data.mediaserver.jellyfin.JellyfinProvider
-import com.nuvio.tv.data.mediaserver.silo.SiloProvider
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -374,10 +373,10 @@ class MediaBrowserRequestTest {
     }
 
     @Test
-    fun jellyfinAndSiloLookUpATitleByName() = runTest {
-        listOf("jellyfin", "silo").forEach { providerId ->
+    fun jellyfinLooksUpATitleByName() = runTest {
+        listOf("jellyfin").forEach { providerId ->
             val http = TestHttp { """{"Items": [{"Id": "m1", "ProductionYear": 1979, "ProviderIds": {"Imdb": "tt0078788"}}]}""" }
-            val provider = if (providerId == "silo") SiloProvider(http.client, testIdentity) else JellyfinProvider(http.client, testIdentity)
+            val provider = JellyfinProvider(http.client, testIdentity)
             val session = session(providerId, "https://media.example.com")
             val library = ServerLibrary("lib1", "Movies", ServerMediaKind.MOVIE)
             val ids = TrackingExternalIds(imdb = "tt0078788")
@@ -453,13 +452,6 @@ class MediaBrowserRequestTest {
         assertTrue(JellyfinProvider(rejected.client, testIdentity).segments(session("jellyfin", "https://m.example"), "e1", null).isEmpty())
         val empty = TestHttp { """{"Items": [], "TotalRecordCount": 0, "StartIndex": 0}""" }
         assertTrue(JellyfinProvider(empty.client, testIdentity).segments(session("jellyfin", "https://m.example"), "e1", null).isEmpty())
-    }
-
-    @Test
-    fun siloAsksForTheMarkersOfThePlayedVersion() = runTest {
-        val http = TestHttp { """{"Items": []}""" }
-        SiloProvider(http.client, testIdentity).segments(session("silo", "http://silo.local:8097"), "item1", "ver-b")
-        assertEquals("http://silo.local:8097/MediaSegments/ver-b", http.requests.single().url.toString())
     }
 
     @Test
@@ -744,11 +736,10 @@ class MediaBrowserRequestTest {
     fun aRefusedPlayRequestWithTooManyRequestsIsAStreamLimit() = runTest {
         val playRequest = ServerPlaybackRequest(ServerPlaybackTarget(ServerItemRef("cabc", "item1"), "ms1"), ServerPlayerCapabilities())
         fun provider(providerId: String, http: TestHttp) = when (providerId) {
-            "silo" -> SiloProvider(http.client, testIdentity)
             "emby" -> EmbyProvider(http.client, testIdentity)
             else -> JellyfinProvider(http.client, testIdentity)
         }
-        for (providerId in listOf("jellyfin", "emby", "silo")) {
+        for (providerId in listOf("jellyfin", "emby")) {
             val limited = TestHttp(status = { 429 }) { """{"Error": "TooManyStreams", "Message": "Too many concurrent streams"}""" }
             val limit = runCatching {
                 provider(providerId, limited).preparePlayback(session(providerId, "https://media.example.com"), playRequest)

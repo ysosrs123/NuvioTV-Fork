@@ -376,6 +376,7 @@ internal fun ColorSettingsItem(
         onClick = { if (enabled) onClick() },
         modifier = Modifier
             .fillMaxWidth()
+            .settingsJumpAnchor(title, settingsRowShape())
             .settingsSilverEdge(isFocused, settingsRowShape())
             .settingsCutRing({ isFocused }, settingsRowShape())
             .onFocusChanged { state ->

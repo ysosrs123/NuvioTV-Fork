@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_copy_server_sign_ins_off">Server sign-ins: do not copy</string>
+    <string name="profile_copy_server_sign_ins_on">Server sign-ins: copy</string>
+    <string name="profile_copy_server_sign_ins_note">Existing API keys and servers are kept. Server sign-ins are copied too, so this profile uses the same server accounts.</string>
+</resources>

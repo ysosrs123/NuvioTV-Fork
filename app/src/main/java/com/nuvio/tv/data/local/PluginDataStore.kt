@@ -59,6 +59,9 @@ class PluginDataStore @Inject constructor(
         return active != null && !active.isPrimary && active.usesPrimaryPlugins
     }
 
+    /** The profile whose plugin list may be changed now, or null while the active profile borrows the primary list. */
+    internal fun writableProfileId(): Int? = if (sharedPluginWriteBlocked()) null else effectiveProfileId()
+
     private fun <T> profileState(read: (Int) -> Flow<T>): Flow<T> = flow {
         val pinned = PluginSyncProfile.current()
         if (pinned != null) {

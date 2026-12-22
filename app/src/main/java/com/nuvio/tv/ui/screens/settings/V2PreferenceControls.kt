@@ -12,6 +12,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,6 +28,7 @@ import com.nuvio.tv.domain.model.GlassPreset
 import com.nuvio.tv.domain.model.GlassTintMode
 import com.nuvio.tv.domain.model.NavigationStyle
 import com.nuvio.tv.domain.model.PlayerChromeStyle
+import com.nuvio.tv.domain.model.IntroStyle
 import com.nuvio.tv.domain.model.SettingsBackground
 import com.nuvio.tv.domain.model.FocusStyle
 import com.nuvio.tv.domain.model.UiScaleMode
@@ -38,6 +40,8 @@ import com.nuvio.tv.ui.v2.appearance.LocalUiScaleDecision
 import com.nuvio.tv.ui.v2.quality.LocalVisualQuality
 import com.nuvio.tv.ui.v2.quality.VisualQualityTier
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
+import com.nuvio.tv.ui.v2.components.ArcLook
+import com.nuvio.tv.ui.v2.components.arcLook
 import kotlinx.coroutines.launch
 
 internal enum class V2PreferencePart { EXPERIENCE, QUALITY, SCALE }
@@ -66,25 +70,53 @@ internal fun V2PreferenceControls(part: V2PreferencePart, initialFocusRequester:
                 DeviceUiPreferenceStore.update(context) { it.copy(interfaceExperience = value) }
             }
         )
-        if (appearance != null) {
+        // The intro plays in both interfaces, so its rows read the stored appearance when the Arc one is not in use.
+        val stored by remember { V2AppearancePreferenceStore.flow(context) }.collectAsState(initial = null)
+        val intro = appearance ?: stored
+        if (intro != null) {
             SettingsToggleRow(
                 title = stringResource(R.string.v2_intro_animation_title),
                 subtitle = stringResource(R.string.v2_intro_animation_subtitle),
-                checked = appearance.introAnimationEnabled,
+                checked = intro.introAnimationEnabled,
                 onToggle = { scope.launch {
                     V2AppearancePreferenceStore.update(context) { it.copy(introAnimationEnabled = !it.introAnimationEnabled) }
                 } }
             )
-            if (appearance.introAnimationEnabled) {
+            if (intro.introAnimationEnabled) {
+                V2ChoiceRow(
+                    title = stringResource(R.string.v2_intro_style_title),
+                    subtitle = stringResource(R.string.v2_intro_style_subtitle),
+                    selected = intro.introStyle,
+                    options = listOf(
+                        IntroStyle.ARC_OF_LIGHT to stringResource(R.string.v2_intro_style_arc_of_light),
+                        IntroStyle.IGNITION to stringResource(R.string.v2_intro_style_ignition)
+                    ),
+                    onSelect = { value ->
+                        V2AppearancePreferenceStore.update(context) { it.copy(introStyle = value) }
+                    }
+                )
+                if (intro.introStyle == IntroStyle.ARC_OF_LIGHT) {
+                    val glowOn = intro.introGlow(arcLook() == ArcLook.PURE_BLACK)
+                    SettingsToggleRow(
+                        title = stringResource(R.string.v2_intro_glow_title),
+                        subtitle = stringResource(R.string.v2_intro_glow_subtitle),
+                        checked = glowOn,
+                        onToggle = { scope.launch {
+                            V2AppearancePreferenceStore.update(context) { it.copy(introGlowEnabled = !glowOn) }
+                        } }
+                    )
+                }
                 SettingsToggleRow(
                     title = stringResource(R.string.v2_intro_sound_title),
                     subtitle = stringResource(R.string.v2_intro_sound_subtitle),
-                    checked = appearance.introSoundEnabled,
+                    checked = intro.introSoundEnabled,
                     onToggle = { scope.launch {
                         V2AppearancePreferenceStore.update(context) { it.copy(introSoundEnabled = !it.introSoundEnabled) }
                     } }
                 )
             }
+        }
+        if (appearance != null) {
             V2ChoiceRow(
                 title = stringResource(R.string.v2_look_title),
                 selected = appearance.visualStyle,

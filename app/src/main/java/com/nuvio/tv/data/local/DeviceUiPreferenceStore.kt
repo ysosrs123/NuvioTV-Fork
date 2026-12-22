@@ -36,6 +36,8 @@ internal object DeviceUiPreferenceCodec {
     val quality = stringPreferencesKey("visual_quality_mode")
     val automaticTier = stringPreferencesKey("automatic_quality_tier")
     val assessmentKey = stringPreferencesKey("quality_assessment_key")
+    val offscreenStill = stringPreferencesKey("offscreen_still")
+    val qualityHold = stringPreferencesKey("quality_hold_key")
 
     fun decode(p: Preferences) = DeviceUiPreferences(
         interfaceExperience = InterfaceExperience.entries.firstOrNull { it.name == p[experience] }
@@ -46,7 +48,9 @@ internal object DeviceUiPreferenceCodec {
         visualQualityMode = VisualQualityMode.entries.firstOrNull { it.name == p[quality] }
             ?: VisualQualityMode.AUTOMATIC,
         automaticQualityTier = p[automaticTier],
-        qualityAssessmentKey = p[assessmentKey]
+        qualityAssessmentKey = p[assessmentKey],
+        offscreenStillKey = p[offscreenStill],
+        qualityHoldKey = p[qualityHold]
     )
 }
 
@@ -88,6 +92,10 @@ object DeviceUiPreferenceStore {
                 ?: p.remove(DeviceUiPreferenceCodec.automaticTier)
             next.qualityAssessmentKey?.let { p[DeviceUiPreferenceCodec.assessmentKey] = it }
                 ?: p.remove(DeviceUiPreferenceCodec.assessmentKey)
+            next.offscreenStillKey?.let { p[DeviceUiPreferenceCodec.offscreenStill] = it }
+                ?: p.remove(DeviceUiPreferenceCodec.offscreenStill)
+            next.qualityHoldKey?.let { p[DeviceUiPreferenceCodec.qualityHold] = it }
+                ?: p.remove(DeviceUiPreferenceCodec.qualityHold)
         }
     }
 }

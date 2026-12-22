@@ -5,18 +5,34 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.domain.model.ExperienceMode
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 import javax.inject.Singleton
 
+sealed interface ExperienceModeLoad {
+    data object Loading : ExperienceModeLoad
+    data class Loaded(val mode: ExperienceMode?) : ExperienceModeLoad
+}
+
 @Singleton
-class ExperienceModeDataStore @Inject constructor(
+class ExperienceModeDataStore internal constructor(
     private val factory: ProfileDataStoreFactory,
-    private val profileManager: ProfileManager
+    private val profileManager: ProfileManager,
+    scope: CoroutineScope
 ) {
+    @Inject
+    constructor(factory: ProfileDataStoreFactory, profileManager: ProfileManager) :
+        this(factory, profileManager, CoroutineScope(SupervisorJob() + Dispatchers.IO))
+
     companion object {
         const val FEATURE = "experience_settings"
     }
@@ -37,6 +53,10 @@ class ExperienceModeDataStore @Inject constructor(
     val mode: Flow<ExperienceMode?> = profileFlow { prefs ->
         resolveExperienceMode(prefs[modeKey], prefs[essentialChosenKey] == true)
     }
+
+    val modeState: StateFlow<ExperienceModeLoad> = mode
+        .map<ExperienceMode?, ExperienceModeLoad> { ExperienceModeLoad.Loaded(it) }
+        .stateIn(scope, SharingStarted.Eagerly, ExperienceModeLoad.Loading)
 
     val addonSetupSkipped: Flow<Boolean> = profileFlow { prefs ->
         prefs[addonSetupSkippedKey] ?: false

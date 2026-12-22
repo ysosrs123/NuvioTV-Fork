@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servers_silo_route_removed_notice">Silo now uses its own sign-in. Open Settings &gt; Media servers to sign in again.</string>
+</resources>

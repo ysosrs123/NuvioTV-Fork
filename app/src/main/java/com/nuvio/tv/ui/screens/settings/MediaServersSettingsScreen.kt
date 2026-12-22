@@ -41,7 +41,7 @@ import com.nuvio.tv.data.mediaserver.serverLogoRes
 import com.nuvio.tv.data.mediaserver.sortedByTypeThenName
 import com.nuvio.tv.data.mediaserver.plex.PlexProvider
 import com.nuvio.tv.data.mediaserver.silo.SiloNativeProvider
-import com.nuvio.tv.data.mediaserver.silo.SiloProvider
+import com.nuvio.tv.data.mediaserver.silo.LegacySilo
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 @Composable
@@ -105,24 +105,24 @@ internal fun MediaServersSettingsContent(
                         )
                     }
                     item(key = "servers_add_label") { ServerSectionLabel(stringResource(R.string.servers_section_add)) }
-                    items(viewModel.addableProviders, key = { "provider_${it.id}" }) { provider ->
+                    items(viewModel.providers, key = { "provider_${it.id}" }) { provider ->
                         SettingsActionRow(
                             title = provider.displayName,
                             subtitle = when (provider.id) {
-                                SiloProvider.ID -> stringResource(R.string.servers_add_silo_description)
+                                SiloNativeProvider.ID -> stringResource(R.string.servers_add_silo_description)
                                 PlexProvider.ID -> stringResource(R.string.servers_add_plex_description)
                                 else -> stringResource(R.string.servers_add_description, provider.displayName)
                             },
                             onClick = {
                                 when (provider.id) {
-                                    SiloProvider.ID -> siloSetup = true
+                                    SiloNativeProvider.ID -> siloSetup = true
                                     PlexProvider.ID -> plexSignIn = true
                                     else -> signIn = ServerSignInRequest(provider)
                                 }
                             },
                             leadingIcon = Icons.Default.Dns.takeIf { serverLogoRes(provider.id) == null },
                             leadingRawIconRes = serverLogoRes(provider.id),
-                            modifier = if (connections.isEmpty() && provider == viewModel.addableProviders.first()) focusModifier else Modifier
+                            modifier = if (connections.isEmpty() && provider == viewModel.providers.first()) focusModifier else Modifier
                         )
                     }
                     item(key = "servers_display_label") { ServerSectionLabel(stringResource(R.string.settings_stream_display_section)) }
@@ -196,10 +196,6 @@ internal fun MediaServersSettingsContent(
     if (siloSetup) {
         SiloSetupDialog(
             viewModel = viewModel,
-            onJellyfinCompatible = { address ->
-                siloSetup = false
-                viewModel.providers.firstOrNull { it.id == SiloProvider.ID }?.let { signIn = ServerSignInRequest(it, address = address) }
-            },
             onConnected = { connection ->
                 siloSetup = false
                 onOpenServer(connection.id)
@@ -255,7 +251,7 @@ internal fun ServerConnection.kindLabel(viewModel: MediaServersViewModel): Strin
     val name = viewModel.provider(this)?.displayName ?: providerId
     val method = when (providerId) {
         SiloNativeProvider.ID -> stringResource(R.string.silo_method_native)
-        SiloProvider.ID -> stringResource(R.string.silo_method_jellyfin)
+        LegacySilo.ID -> return LegacySilo.DISPLAY_NAME
         else -> return name
     }
     return "$name · $method"
