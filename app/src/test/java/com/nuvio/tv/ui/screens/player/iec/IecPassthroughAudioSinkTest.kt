@@ -686,6 +686,93 @@ class IecPassthroughAudioSinkTest {
     }
 
     @Test
+    fun decodedSound_holdsTheProbeBackUntilTheSinkCloses() {
+        val sink = IecPassthroughAudioSink(
+            sink = RecordingSink(),
+            trackFactory = ProbeFactory(ready = false, running = false),
+            keepAliveThreadEnabled = false
+        )
+        assertFalse(LiveDirectAudioPlayback.probeMustWaitForDecoded())
+        sink.configure(pcmFormat(), 0, null)
+        assertTrue(LiveDirectAudioPlayback.probeMustWaitForDecoded())
+        sink.reset()
+        assertFalse(LiveDirectAudioPlayback.probeMustWaitForDecoded())
+    }
+
+    @Test
+    fun decodedStandIn_letsTheProbeRun() {
+        val sink = IecPassthroughAudioSink(
+            sink = RecordingSink(),
+            trackFactory = ProbeFactory(ready = false, running = true),
+            keepAliveThreadEnabled = false
+        )
+        sink.getFormatSupport(dtsHdFormat())
+        sink.configure(pcmFormat(), 0, null)
+        assertFalse(LiveDirectAudioPlayback.probeMustWaitForDecoded())
+    }
+
+    @Test
+    fun nextFilm_probesEvenIfTheLastSinkNeverClosed() {
+        fun sink(factory: IecAudioTrackFactory) =
+            IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory, keepAliveThreadEnabled = false)
+        val oldSink = sink(ProbeFactory(ready = false, running = false))
+
+        oldSink.configure(pcmFormat(), 0, null)
+        assertTrue(LiveDirectAudioPlayback.probeMustWaitForDecoded())
+        sink(ProbeFactory(ready = false, running = false)).configure(dtsHdFormat(), 0, null)
+        assertFalse(LiveDirectAudioPlayback.probeMustWaitForDecoded())
+
+        oldSink.configure(pcmFormat(), 0, null)
+        assertTrue(LiveDirectAudioPlayback.probeMustWaitForDecoded())
+        val standIn = sink(ProbeFactory(ready = false, running = false))
+        standIn.getFormatSupport(dtsHdFormat())
+        standIn.configure(pcmFormat(), 0, null)
+        assertFalse(LiveDirectAudioPlayback.probeMustWaitForDecoded())
+    }
+
+    @Test
+    fun aCloseThatFails_doesNotHoldTheProbeBack() {
+        val closes = listOf<(IecPassthroughAudioSink) -> Unit>({ it.reset() }, { it.release() })
+        closes.forEach { close ->
+            val sink = IecPassthroughAudioSink(
+                sink = RecordingSink(closeThrows = true),
+                trackFactory = ProbeFactory(ready = false, running = false),
+                keepAliveThreadEnabled = false
+            )
+            sink.configure(pcmFormat(), 0, null)
+            assertTrue(LiveDirectAudioPlayback.probeMustWaitForDecoded())
+            assertTrue(runCatching { close(sink) }.isFailure)
+            assertFalse(LiveDirectAudioPlayback.probeMustWaitForDecoded())
+        }
+    }
+
+    @Test
+    fun playerBuiltToDecode_neverProbes() {
+        val factory = ReadyFactory(FakeIecAudioTrack(192_000, 16), readyAt = { false })
+        val sink = IecPassthroughAudioSink(
+            sink = RecordingSink(),
+            trackFactory = factory,
+            keepAliveThreadEnabled = false,
+            decodedOnly = true
+        )
+        assertTrue(LiveDirectAudioPlayback.probeMustWaitForDecoded())
+        sink.configure(pcmFormat(), 0, null)
+        assertEquals(0, factory.probeStartCount)
+
+        IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = factory, keepAliveThreadEnabled = false)
+        sink.reset()
+        assertFalse(LiveDirectAudioPlayback.probeMustWaitForDecoded())
+        assertEquals(1, factory.probeStartCount)
+    }
+
+    private fun pcmFormat(): Format = Format.Builder()
+        .setSampleMimeType(MimeTypes.AUDIO_RAW)
+        .setPcmEncoding(C.ENCODING_PCM_16BIT)
+        .setChannelCount(6)
+        .setSampleRate(48_000)
+        .build()
+
+    @Test
     fun iecOpenPending_isOff_onceIecCarriesTheSound() {
         val sink = IecPassthroughAudioSink(sink = RecordingSink(), trackFactory = ProbeFactory(ready = true, running = false), keepAliveThreadEnabled = false)
         sink.configure(dtsHdFormat(), 0, null)
@@ -1863,7 +1950,8 @@ class IecPassthroughAudioSinkTest {
 
     private class RecordingSink(
         private val innerSupport: Int = AudioSink.SINK_FORMAT_SUPPORTED_DIRECTLY,
-        private val configureThrows: Boolean = false
+        private val configureThrows: Boolean = false,
+        private val closeThrows: Boolean = false
     ) : AudioSink {
         var buffers: Int = 0
             private set
@@ -1926,7 +2014,11 @@ class IecPassthroughAudioSinkTest {
         override fun setVolume(volume: Float) = Unit
         override fun pause() = Unit
         override fun flush() = Unit
-        override fun reset() = Unit
-        override fun release() = Unit
+        override fun reset() {
+            if (closeThrows) throw IllegalStateException("close failed")
+        }
+        override fun release() {
+            if (closeThrows) throw IllegalStateException("close failed")
+        }
     }
 }

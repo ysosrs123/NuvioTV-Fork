@@ -12,6 +12,18 @@ internal object LiveDirectAudioPlayback {
     private var onPassthroughLiveCleared: (() -> Unit)? = null
 
     @Volatile
+    private var decodedOutputOwner: Any? = null
+
+    @Volatile
+    private var decodedOnlyPlayer: Boolean = false
+
+    @Volatile
+    private var probeClosedAtMs: Long? = null
+
+    @Volatile
+    private var outputChangedAtMs: Long? = null
+
+    @Volatile
     private var ownTrackOpen: Boolean = false
 
     @Volatile
@@ -28,6 +40,41 @@ internal object LiveDirectAudioPlayback {
     }
 
     fun isPassthroughLive(): Boolean = passthroughLive
+
+    /**
+     * [owner] is being configured, for decoded sound or not. It takes over from any earlier sink, whose close may come
+     * late or never.
+     */
+    @Synchronized
+    fun takeOverDecodedOutput(owner: Any, live: Boolean) {
+        decodedOutputOwner = if (live) owner else null
+    }
+
+    /** [owner] closed. An older sink that closes late cannot clear a newer one's mark. */
+    @Synchronized
+    fun clearDecodedOutput(owner: Any) {
+        if (decodedOutputOwner === owner) decodedOutputOwner = null
+    }
+
+    /** The current player, or the one about to replace it, only ever decodes. */
+    fun setDecodedOnlyPlayer(decodedOnly: Boolean) {
+        decodedOnlyPlayer = decodedOnly
+    }
+
+    /** The IEC probe opens a 192 kHz output, which must not happen around a decoded output on the same HDMI link. */
+    fun probeMustWaitForDecoded(): Boolean = decodedOnlyPlayer || decodedOutputOwner != null
+
+    fun noteProbeClosed() {
+        probeClosedAtMs = clock()
+    }
+
+    fun msSinceProbeClosed(): Long? = probeClosedAtMs?.let { clock() - it }
+
+    fun noteOutputChanged() {
+        outputChangedAtMs = clock()
+    }
+
+    fun msSinceOutputChanged(): Long? = outputChangedAtMs?.let { clock() - it }
 
     /** A bitstream AudioTrack of ours really opened; "live" alone is set before any track exists. */
     fun noteOwnTrackOpened() {
@@ -50,6 +97,10 @@ internal object LiveDirectAudioPlayback {
 
     fun resetForTest() {
         passthroughLive = false
+        decodedOutputOwner = null
+        decodedOnlyPlayer = false
+        probeClosedAtMs = null
+        outputChangedAtMs = null
         ownTrackOpen = false
         ownTrackClosedAtMs = null
         clock = { SystemClock.elapsedRealtime() }

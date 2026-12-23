@@ -10,6 +10,7 @@ import com.nuvio.tv.ui.screens.player.iec.LiveDirectAudioPlayback
 import com.nuvio.tv.ui.screens.player.iec.PlatformIecAudioTrackFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -87,7 +88,7 @@ internal suspend fun PlayerRuntimeController.applyStoredAudioDelayForCurrentRout
     val formatClass = knownAudioDelayFormatClassFor(route)
     val storedDelayMs = loadStoredAudioDelayMs(route.key, formatClass)
     audioDelayParts = audioDelayParts.withDevice(storedDelayMs)
-    audioDelayAppliedClass = formatClass
+    showAudioDelayClass(formatClass)
     applyEffectiveAudioDelay()
     logAppliedAudioDelay(storedDelayMs, route.key, formatClass)
 }
@@ -103,7 +104,7 @@ internal fun PlayerRuntimeController.persistAudioDelayForCurrentRoute(delayMs: I
             route.key,
             delayMs,
             classKey = formatClass?.let { audioDelayClassKey(route.key, it) },
-            otherClassKey = formatClass?.let { audioDelayClassKey(route.key, it.other) }
+            otherClassKeys = formatClass?.others.orEmpty().associate { audioDelayClassKey(route.key, it) to sharedBitstreamKey(route.key, it) }
         )
     }
 }
@@ -125,7 +126,8 @@ internal fun PlayerRuntimeController.refreshAudioDelayFormatClass(reason: String
             outputConfigured = sink.activeInputFormat != null,
             iecActive = sink.isIecHbrActive(),
             iecOpenPending = sink.iecOpenPending(),
-            directPassthrough = sink.isDirectPlaybackActive()
+            directPassthrough = sink.isDirectPlaybackActive(),
+            sentMime = sink.activeInputFormat?.sampleMimeType
         )
     }
     val formatClass = resolvedClass ?: return
@@ -143,7 +145,7 @@ internal fun PlayerRuntimeController.refreshAudioDelayFormatClass(reason: String
         if (!current || audioDelayFormatReading?.formatClass != formatClass) return@launch
         if (audioDelayParts != partsBefore) return@launch
         audioDelayParts = audioDelayParts.withDevice(storedDelayMs)
-        audioDelayAppliedClass = formatClass
+        showAudioDelayClass(formatClass)
         applyEffectiveAudioDelay()
         logAppliedAudioDelay(storedDelayMs, route.key, formatClass, reason)
     }
@@ -164,7 +166,8 @@ private suspend fun PlayerRuntimeController.loadStoredAudioDelayMs(
     formatClass: AudioDelayFormatClass?
 ): Int {
     val classMs = formatClass?.let { audioDelayRouteDataStore.loadDelayMs(audioDelayClassKey(routeKey, it)) }
-    return resolveStoredAudioDelayMs(classMs, audioDelayRouteDataStore.loadDelayMs(routeKey))
+    val sharedMs = formatClass?.let { sharedBitstreamKey(routeKey, it) }?.let { audioDelayRouteDataStore.loadDelayMs(it) }
+    return resolveStoredAudioDelayMs(classMs, sharedMs, audioDelayRouteDataStore.loadDelayMs(routeKey))
 }
 
 private fun PlayerRuntimeController.logAppliedAudioDelay(
@@ -228,7 +231,13 @@ internal fun PlayerRuntimeController.rearmOutputChecksForNewPlayer() {
     PlatformIecAudioTrackFactory.invalidateIec61937ProbeMemo()
     noteOutputChangeForTunnelWatch()
     forgetAudioDelayFormatReading()
-    audioDelayAppliedClass = null
+    showAudioDelayClass(null)
+}
+
+/** The class whose value is in use; the audio panel names it under the delay. */
+internal fun PlayerRuntimeController.showAudioDelayClass(formatClass: AudioDelayFormatClass?) {
+    audioDelayAppliedClass = formatClass
+    if (_uiState.value.audioDelayClass != formatClass) _uiState.update { it.copy(audioDelayClass = formatClass) }
 }
 
 /** mpv opens each file on the same core, so a reading taken for the last file is dropped when the next one starts. */
@@ -289,6 +298,8 @@ private fun PlayerRuntimeController.onAudioOutputRouteMaybeChanged(
     noteOutputChangeForTunnelWatch()
     val sinks = devices.filter { it.isSink }
     val hdmiOutput = sinks.any { it.type in HDMI_OUTPUT_TYPES }
+    LiveDirectAudioPlayback.noteOutputChanged()
+    if (hdmiOutput && reason == "added") hdmiReturnedAtMs = android.os.SystemClock.elapsedRealtime()
     com.nuvio.tv.core.report.PlaybackRecorder.event(
         if (hdmiOutput) com.nuvio.tv.core.report.RecorderEvent.HDMI else com.nuvio.tv.core.report.RecorderEvent.SOUND_ROUTE,
         "$reason outputTypes=${sinks.map { it.type }}"

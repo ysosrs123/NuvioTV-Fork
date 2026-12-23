@@ -13,9 +13,9 @@ class AudioDelayRouteDataStore @Inject constructor(
     private val profileManager: ProfileManager
 ) {
     companion object {
-        /** The value to store for the other class before a class change touches the route value, or null to leave it. */
-        internal fun otherClassPinMs(otherClassMs: Int?, routeMs: Int?): Int? =
-            if (otherClassMs == null) routeMs ?: 0 else null
+        /** The value to store for another class before a class change touches the route value, or null to leave it. */
+        internal fun otherClassPinMs(otherClassMs: Int?, sharedMs: Int?, routeMs: Int?): Int? =
+            if (otherClassMs == null) sharedMs ?: routeMs ?: 0 else null
 
         private const val FEATURE = "audio_delay_route_preference"
         private const val DELAY_MS = "delay_ms"
@@ -26,21 +26,22 @@ class AudioDelayRouteDataStore @Inject constructor(
     private fun key(routeKey: String) = intPreferencesKey("$DELAY_MS|$routeKey")
 
     /**
-     * With [classKey] the value is also kept for that output class, 0 included. [otherClassKey] takes the route's
-     * value from before the change when it has none of its own, so the other class does not follow the change.
+     * With [classKey] the value is also kept for that output class, 0 included. Each of [otherClassKeys] without a
+     * value of its own takes the one it used until now, so it does not follow the change: from the older key it maps
+     * to, if that has one, else the route's.
      */
     suspend fun saveDelayMs(
         routeKey: String,
         delayMs: Int?,
         classKey: String? = null,
-        otherClassKey: String? = null
+        otherClassKeys: Map<String, String?> = emptyMap()
     ) {
         store().edit { prefs ->
             val key = key(routeKey)
             if (classKey != null) {
-                if (otherClassKey != null) {
+                otherClassKeys.forEach { (otherClassKey, sharedKey) ->
                     val other = key(otherClassKey)
-                    otherClassPinMs(prefs[other], prefs[key])?.let { prefs[other] = it }
+                    otherClassPinMs(prefs[other], sharedKey?.let { prefs[key(it)] }, prefs[key])?.let { prefs[other] = it }
                 }
                 prefs[key(classKey)] = delayMs ?: 0
             }

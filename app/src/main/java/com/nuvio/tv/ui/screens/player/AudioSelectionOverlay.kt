@@ -90,6 +90,7 @@ internal fun AudioSelectionOverlay(
     tracks: List<TrackInfo>,
     selectedIndex: Int,
     audioDelayMs: Int,
+    audioDelayClass: AudioDelayFormatClass?,
     audioAmplificationDb: Int,
     isAmplificationAvailable: Boolean,
     nightMode: NightModeLevel,
@@ -224,6 +225,7 @@ internal fun AudioSelectionOverlay(
             if (editorOpen) {
                 AudioControlsContent(
                     audioDelayMs = audioDelayMs,
+                    audioDelayClass = audioDelayClass,
                     audioAmplificationDb = audioAmplificationDb,
                     isAmplificationAvailable = isAmplificationAvailable,
                     nightMode = nightMode,
@@ -354,6 +356,7 @@ private fun AudioTrackCard(
 @Composable
 private fun AudioControlsContent(
     audioDelayMs: Int,
+    audioDelayClass: AudioDelayFormatClass?,
     audioAmplificationDb: Int,
     isAmplificationAvailable: Boolean,
     nightMode: NightModeLevel,
@@ -501,6 +504,15 @@ private fun AudioControlsContent(
         AdjustmentSection(
             title = stringResource(R.string.audio_delay_label),
             valueText = formatAudioDelay(currentDelayMs),
+            extraText = audioDelayClass?.let {
+                stringResource(
+                    when (it) {
+                        AudioDelayFormatClass.DOLBY_DIGITAL -> R.string.audio_delay_for_dolby_digital
+                        AudioDelayFormatClass.HD -> R.string.audio_delay_for_hd
+                        AudioDelayFormatClass.PCM -> R.string.audio_delay_for_pcm
+                    }
+                )
+            },
             helperText = stringResource(
                 R.string.audio_delay_range,
                 AUDIO_DELAY_MIN_MS / 1000f,

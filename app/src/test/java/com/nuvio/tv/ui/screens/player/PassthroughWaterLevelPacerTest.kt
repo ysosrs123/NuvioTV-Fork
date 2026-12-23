@@ -165,6 +165,70 @@ class PassthroughWaterLevelPacerTest {
         )
     }
 
+    /** Writes sound in [stepUs] pieces until the pacer refuses one, as the renderer does; returns the refused time. */
+    private fun fill(pacer: PassthroughWaterLevelPacer, fromUs: Long, stepUs: Long, nowMs: Long): Long {
+        var ptsUs = fromUs
+        while (pacer.shouldAcceptBuffer(ptsUs, nowMs, 1f)) {
+            pacer.onBufferAccepted(ptsUs)
+            ptsUs += stepUs
+            check(ptsUs - fromUs < 60_000_000L) { "never refused" }
+        }
+        return ptsUs
+    }
+
+    @Test
+    fun missingSound_isNotWaitedOut() {
+        for (missingUs in listOf(9_312_000L, 4_448_000L, 1_600_000L, 864_000L)) {
+            val pacer = PassthroughWaterLevelPacer()
+            pacer.onFormat(mime(MimeTypes.AUDIO_E_AC3_JOC))
+            pacer.onPlay(0L)
+            var next = fill(pacer, 0L, 32_000L, nowMs = 0L)
+            pacer.clampPositionUs(0L, 0L, 1f)
+            next = fill(pacer, next, 32_000L, nowMs = 1_000L)
+            val afterGap = next + missingUs
+
+            assertTrue(pacer.shouldAcceptBuffer(afterGap, 1_032L, 1f))
+            pacer.onBufferAccepted(afterGap)
+            val refused = fill(pacer, afterGap + 32_000L, 32_000L, nowMs = 1_032L)
+            assertTrue(refused - afterGap <= PassthroughWaterLevelPacer.MAX_WATER_LEVEL_US)
+            assertTrue(pacer.shouldAcceptBuffer(refused, 1_064L, 1f))
+            // By now the sound before the gap has played out.
+            assertEquals(afterGap, pacer.clampPositionUs(afterGap, 1_216L, 1f))
+        }
+    }
+
+    @Test
+    fun missingSound_refusedOnceIsNotSkippedTwice() {
+        val pacer = PassthroughWaterLevelPacer()
+        pacer.onFormat(mime(MimeTypes.AUDIO_E_AC3))
+        pacer.onPlay(0L)
+        val afterGap = fill(pacer, 0L, 32_000L, nowMs = 0L) + 2_000_000L
+        assertFalse(pacer.shouldAcceptBuffer(afterGap, 0L, 1f))
+        assertFalse(pacer.shouldAcceptBuffer(afterGap, 0L, 1f))
+        assertTrue(pacer.shouldAcceptBuffer(afterGap, 32L, 1f))
+    }
+
+    @Test
+    fun soundInLongPieces_isStillPaced() {
+        val pacer = PassthroughWaterLevelPacer()
+        pacer.onFormat(mime(MimeTypes.AUDIO_AC3))
+        pacer.onPlay(0L)
+        assertEquals(600_000L, fill(pacer, 0L, 600_000L, nowMs = 0L))
+        assertEquals(1_800_000L, fill(pacer, 600_000L, 600_000L, nowMs = 1_000L))
+        assertFalse(pacer.shouldAcceptBuffer(1_800_000L, 1_500L, 1f))
+        assertTrue(pacer.shouldAcceptBuffer(1_800_000L, 1_600L, 1f))
+    }
+
+    @Test
+    fun missingSound_onTheIecTrackIsPacedAsBefore() {
+        val pacer = PassthroughWaterLevelPacer()
+        pacer.onFormat(mime(MimeTypes.AUDIO_DTS_HD))
+        pacer.setIecPacked(true)
+        pacer.onPlay(0L)
+        val next = fill(pacer, 0L, 10_000L, nowMs = 0L)
+        assertFalse(pacer.shouldAcceptBuffer(next + 5_000_000L, 100L, 1f))
+    }
+
     @Test
     fun prestart_allowsWaterThenRejectsSprint() {
         val pacer = PassthroughWaterLevelPacer()

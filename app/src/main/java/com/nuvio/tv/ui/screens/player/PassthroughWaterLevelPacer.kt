@@ -15,6 +15,8 @@ internal class PassthroughWaterLevelPacer(
     private var firstPtsUs: Long = C.TIME_UNSET
     private var lastAcceptedPtsUs: Long = C.TIME_UNSET
     private var positionAnchorUs: Long = C.TIME_UNSET
+    private var gapCheckedPtsUs: Long = C.TIME_UNSET
+    private var lastStepUs: Long = 0L
     private var sampleMimeType: String? = null
     private var iecPacked: Boolean = false
     private var pacingReported: Boolean = false
@@ -28,6 +30,8 @@ internal class PassthroughWaterLevelPacer(
         firstPtsUs = C.TIME_UNSET
         lastAcceptedPtsUs = C.TIME_UNSET
         positionAnchorUs = C.TIME_UNSET
+        gapCheckedPtsUs = C.TIME_UNSET
+        lastStepUs = 0L
         pacingReported = false
         frozenPlayingMs = 0L
         if (playing) {
@@ -58,6 +62,8 @@ internal class PassthroughWaterLevelPacer(
         firstPtsUs = C.TIME_UNSET
         lastAcceptedPtsUs = C.TIME_UNSET
         positionAnchorUs = C.TIME_UNSET
+        gapCheckedPtsUs = C.TIME_UNSET
+        lastStepUs = 0L
         pacingReported = false
     }
 
@@ -65,6 +71,8 @@ internal class PassthroughWaterLevelPacer(
         firstPtsUs = C.TIME_UNSET
         lastAcceptedPtsUs = C.TIME_UNSET
         positionAnchorUs = C.TIME_UNSET
+        gapCheckedPtsUs = C.TIME_UNSET
+        lastStepUs = 0L
         frozenPlayingMs = 0L
         if (playing) {
             playStartedAtMs = nowMs
@@ -78,6 +86,7 @@ internal class PassthroughWaterLevelPacer(
             return true
         }
         val speed = normalizeSpeed(playbackSpeed)
+        skipGapBefore(presentationTimeUs)
         val aheadUs = presentationTimeUs - firstPtsUs
         val allowedUs = playingWallUs(nowMs, speed) + writeAheadCeilingUs()
         if (aheadUs > allowedUs) {
@@ -93,8 +102,30 @@ internal class PassthroughWaterLevelPacer(
         return true
     }
 
+    /**
+     * Sound missing from the stream is not sound written too early. Pacing it by its time would hold the next buffer,
+     * and with it the clock and the picture, for as long as the gap is. The film moves on past the gap instead.
+     */
+    private fun skipGapBefore(presentationTimeUs: Long) {
+        if (iecPacked || lastAcceptedPtsUs == C.TIME_UNSET || presentationTimeUs == gapCheckedPtsUs) return
+        gapCheckedPtsUs = presentationTimeUs
+        val stepUs = presentationTimeUs - lastAcceptedPtsUs
+        if (!isGap(stepUs)) return
+        val gapUs = stepUs - lastStepUs
+        firstPtsUs += gapUs
+        if (positionAnchorUs != C.TIME_UNSET) positionAnchorUs += gapUs
+        onDiagnosticEvent?.invoke("water_level_gap mime=$sampleMimeType gapUs=$gapUs atUs=$presentationTimeUs")
+    }
+
+    private fun isGap(stepUs: Long): Boolean =
+        lastStepUs > 0L && stepUs >= GAP_MIN_US && stepUs >= lastStepUs * GAP_MIN_STEPS
+
     fun onBufferAccepted(presentationTimeUs: Long) {
         if (presentationTimeUs == C.TIME_UNSET) return
+        if (lastAcceptedPtsUs != C.TIME_UNSET) {
+            val stepUs = presentationTimeUs - lastAcceptedPtsUs
+            if (stepUs > 0L && !isGap(stepUs)) lastStepUs = stepUs
+        }
         if (firstPtsUs == C.TIME_UNSET) {
             firstPtsUs = presentationTimeUs
         }
@@ -142,6 +173,9 @@ internal class PassthroughWaterLevelPacer(
         const val TRUEHD_WRITE_AHEAD_US = 800_000L
         const val IEC_WRITE_AHEAD_US = 1_000_000L
         const val POSITION_LEAD_SLACK_US = 100_000L
+        const val GAP_MIN_US = 500_000L
+        /** Files that carry their sound in long pieces step far each time; a gap is well beyond the usual step. */
+        const val GAP_MIN_STEPS = 4
 
         fun isPassthroughMime(mimeType: String?): Boolean {
             if (mimeType == null) return false

@@ -40,7 +40,9 @@ internal class IecPassthroughAudioSink(
     private val trueHdSilenceEnabled: Boolean = false,
     private val dtsHdHoldPauseEnabled: Boolean = false,
     private val dolbyIecEnabled: Boolean = false,
-    private val prerollMs: Int = 0
+    private val prerollMs: Int = 0,
+    // The player was built to decode, so nothing here ever goes out as a bitstream.
+    private val decodedOnly: Boolean = false
 ) : ForwardingAudioSink(sink) {
 
     private val matPacker = TrueHdMatPacker()
@@ -209,6 +211,7 @@ internal class IecPassthroughAudioSink(
 
     init {
         attachReadyListener()
+        LiveDirectAudioPlayback.setDecodedOnlyPlayer(decodedOnly)
         if (probeAllowed(hbrIecAllowed(fresh = true))) trackFactory.startProbe()
     }
 
@@ -218,6 +221,8 @@ internal class IecPassthroughAudioSink(
     /** The current format is TrueHD or DTS-HD and goes, or went until it failed, through the own IEC track. */
     val iecInvolved: Boolean
         get() = configuredHbr && (iecChosenForFormat || iecFailedThisSession)
+
+    fun iecOutputRateHz(): Int? = iecTrack?.sampleRate
 
     // Read-only figures for the stats overlay, which samples them off the playback thread.
     fun iecUnderrunCount(): Int? = runCatching { iecTrack?.underrunCount() }.getOrNull()
@@ -331,6 +336,11 @@ internal class IecPassthroughAudioSink(
         iecChosenForFormat = false
         reopenedAtNanos = NEVER
         reopensForFormat = 0
+        // Decoded sound that stands in until the probe has passed must not hold the probe back.
+        LiveDirectAudioPlayback.takeOverDecodedOutput(
+            this,
+            inputFormat.sampleMimeType == MimeTypes.AUDIO_RAW && !hbrAnsweredBeforeProbe
+        )
         LiveDirectAudioPlayback.setPassthroughLive(false)
         val hbrAllowed = hbrIecAllowed(fresh = true)
         if (probeAllowed(hbrAllowed)) trackFactory.startProbe()
@@ -606,29 +616,37 @@ internal class IecPassthroughAudioSink(
     }
 
     override fun reset() {
-        playRequested = false
-        switchHold = false
-        clearReplays()
-        fallbackStart.disarm()
-        seekPositionUs = C.TIME_UNSET
-        releaseIec(closeTrackInBackground = true)
-        mode = Mode.FORWARD
-        tunnelingRequested = false
-        trackFactory.setReadyListener(null)
-        super.reset()
+        try {
+            playRequested = false
+            switchHold = false
+            clearReplays()
+            fallbackStart.disarm()
+            seekPositionUs = C.TIME_UNSET
+            releaseIec(closeTrackInBackground = true)
+            mode = Mode.FORWARD
+            tunnelingRequested = false
+            trackFactory.setReadyListener(null)
+            super.reset()
+        } finally {
+            LiveDirectAudioPlayback.clearDecodedOutput(this)
+        }
         LiveDirectAudioPlayback.setPassthroughLive(false)
     }
 
     override fun release() {
-        playRequested = false
-        switchHold = false
-        clearReplays()
-        fallbackStart.disarm()
-        seekPositionUs = C.TIME_UNSET
-        releaseIec(closeTrackInBackground = true)
-        mode = Mode.FORWARD
-        trackFactory.setReadyListener(null)
-        super.release()
+        try {
+            playRequested = false
+            switchHold = false
+            clearReplays()
+            fallbackStart.disarm()
+            seekPositionUs = C.TIME_UNSET
+            releaseIec(closeTrackInBackground = true)
+            mode = Mode.FORWARD
+            trackFactory.setReadyListener(null)
+            super.release()
+        } finally {
+            LiveDirectAudioPlayback.clearDecodedOutput(this)
+        }
         LiveDirectAudioPlayback.setPassthroughLive(false)
     }
 
@@ -771,8 +789,10 @@ internal class IecPassthroughAudioSink(
 
     // Manual mode on a playback box whose HDMI output reads as a speaker and lists nothing (SilentHdmiBox): the probe
     // runs, the track is used only after a pass.
-    private fun probeAllowed(hbrAllowed: Boolean): Boolean = hbrAllowed ||
-        (hbrIecEnabled && IecOutputRoutePolicy.probesOnRoute(lastRouteKey, probeOnSpeakerRoute))
+    private fun probeAllowed(hbrAllowed: Boolean): Boolean = !decodedOnly && (
+        hbrAllowed ||
+            (hbrIecEnabled && IecOutputRoutePolicy.probesOnRoute(lastRouteKey, probeOnSpeakerRoute))
+        )
 
     private fun attachReadyListener() {
         trackFactory.setReadyListener { deliverIecReady() }

@@ -159,6 +159,12 @@ internal class PlaybackSpeedAwareAudioSink(
 
     fun isDirectPlaybackActive(): Boolean = isCurrentlyPassthrough
 
+    /** A compressed track on the platform's own output, not Arc's high-bitrate one. */
+    fun platformDirectTrackActive(): Boolean = isCurrentlyPassthrough && !monitor.iecActive()
+
+    /** What such a track counts itself; null on any other path or before it has been read. */
+    fun directTrackUnderruns(): Int? = if (platformDirectTrackActive()) recorderReads.latest()?.underruns else null
+
     fun setPlaybackActive(active: Boolean) = monitor.setPlaybackActive(active)
 
     fun audioClockJitter(): AudioClockJitter? = monitor.audioClockJitter()
@@ -323,8 +329,9 @@ internal class PlaybackSpeedAwareAudioSink(
         playbackSpeed = normalizeSpeed(playbackParameters.speed)
         var shouldNotify = markPcmFallbackIfNeeded(currentInputFormat, playbackSpeed)
         // Going above 1x latches forcePcm for the session. Clear it when back at 1.0x
-        // so passthrough can recover (unless recovery built us with forcePcm).
-        if (playbackSpeed == 1f && forcePcmForCurrentSession && !startedWithForcedPcm) {
+        // so passthrough can recover (unless recovery built us with forcePcm). Bluetooth keeps it:
+        // the player sets the speed on every renderer start, so clearing it there reselects without end.
+        if (playbackSpeed == 1f && forcePcmForCurrentSession && !startedWithForcedPcm && !bluetoothForcePcm) {
             forcePcmForCurrentSession = false
             shouldNotify = true
         }

@@ -8,6 +8,8 @@ import androidx.media3.common.PlaybackParameters
 import androidx.media3.exoplayer.audio.AudioOffloadSupport
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.ForwardingAudioSink
+import io.mockk.mockk
+import io.mockk.verify
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -202,6 +204,45 @@ class BluetoothAudioRoutePolicyTest {
         assertFalse(sink.isBluetoothForcePcm())
         assertFalse(sink.shouldForcePcmForFormat(eac3))
         assertEquals(AudioSink.SINK_FORMAT_SUPPORTED_DIRECTLY, sink.getFormatSupport(eac3))
+    }
+
+    @Test
+    fun `renderer restarts after a mid-session bluetooth switch announce nothing new`() {
+        val sink = PlaybackSpeedAwareAudioSink(
+            sink = AlwaysSupportedDelegateSink(),
+            initialForcePcm = false,
+            forcePcmForBluetooth = false
+        )
+        val listener = mockk<AudioSink.Listener>(relaxed = true)
+        sink.setListener(listener)
+        val eac3 = mime(MimeTypes.AUDIO_E_AC3)
+        sink.configure(eac3, 0, null)
+        sink.setBluetoothForcePcm(true)
+
+        repeat(3) { sink.setPlaybackParameters(PlaybackParameters.DEFAULT) }
+
+        verify(exactly = 0) { listener.onAudioCapabilitiesChanged() }
+        assertTrue(sink.shouldForcePcmForFormat(eac3))
+
+        sink.setBluetoothForcePcm(false)
+        assertFalse(sink.shouldForcePcmForFormat(eac3))
+    }
+
+    @Test
+    fun `back at normal speed announces passthrough once without bluetooth`() {
+        val sink = PlaybackSpeedAwareAudioSink(
+            sink = AlwaysSupportedDelegateSink(),
+            initialForcePcm = false,
+            forcePcmForBluetooth = false
+        )
+        sink.configure(mime(MimeTypes.AUDIO_E_AC3), 0, null)
+        sink.setPlaybackParameters(PlaybackParameters(1.5f))
+        val listener = mockk<AudioSink.Listener>(relaxed = true)
+        sink.setListener(listener)
+
+        repeat(3) { sink.setPlaybackParameters(PlaybackParameters.DEFAULT) }
+
+        verify(exactly = 1) { listener.onAudioCapabilitiesChanged() }
     }
 
     @Test

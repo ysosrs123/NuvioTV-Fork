@@ -66,6 +66,51 @@ class Iec61937ProbePolicyTest {
     }
 
     @Test
+    fun attempt_isPostponedWhileDecodedSoundPlays() {
+        fun action(usable: Boolean = false, passthroughLive: Boolean = false, manual: Boolean = false) =
+            iecProbeAttemptAction(usable, passthroughLive, ignoreLivePassthrough = manual, decodedOutput = true)
+        assertEquals(IecProbeAttemptAction.POSTPONE, action())
+        assertEquals(IecProbeAttemptAction.POSTPONE, action(passthroughLive = true))
+        assertEquals(IecProbeAttemptAction.STOP_USABLE, action(usable = true))
+        assertEquals(IecProbeAttemptAction.OPEN, action(manual = true))
+    }
+
+    @Test
+    fun probe_doesNotStartForADecodingPlayerOrBesideDecodedSound() {
+        val factory = PlatformIecAudioTrackFactory()
+        LiveDirectAudioPlayback.setDecodedOnlyPlayer(true)
+        factory.startProbe()
+        assertFalse(factory.iecProbeRunning())
+        assertFalse(PlatformIecAudioTrackFactory.iecSettledAt(192_000))
+
+        LiveDirectAudioPlayback.setDecodedOnlyPlayer(false)
+        LiveDirectAudioPlayback.takeOverDecodedOutput(this, true)
+        factory.startProbe()
+        assertFalse(factory.iecProbeRunning())
+        assertFalse(PlatformIecAudioTrackFactory.iecSettledAt(192_000))
+    }
+
+    @Test
+    fun decodedOutput_isNotClearedByAnOlderSinkThatClosesLate() {
+        val old = Any()
+        val new = Any()
+        LiveDirectAudioPlayback.takeOverDecodedOutput(old, true)
+        LiveDirectAudioPlayback.takeOverDecodedOutput(new, true)
+        LiveDirectAudioPlayback.clearDecodedOutput(old)
+        assertTrue(LiveDirectAudioPlayback.probeMustWaitForDecoded())
+        LiveDirectAudioPlayback.clearDecodedOutput(new)
+        assertFalse(LiveDirectAudioPlayback.probeMustWaitForDecoded())
+    }
+
+    @Test
+    fun probeLine_saysWhenTheOutputOpened() {
+        assertEquals(
+            "iec_probe_closed rateHz=192000 usable=false openedMsBefore=35",
+            iecProbeLine(192_000, usable = false, tookMs = 35L)
+        )
+    }
+
+    @Test
     fun directFormat_trueForEncodedPassthrough_falseForPcm() {
         assertTrue(LiveDirectAudioPlayback.isDirectPassthroughFormat(format(MimeTypes.AUDIO_TRUEHD)))
         assertTrue(LiveDirectAudioPlayback.isDirectPassthroughFormat(format(MimeTypes.AUDIO_DTS_HD)))

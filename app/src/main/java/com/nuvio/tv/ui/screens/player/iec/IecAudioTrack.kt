@@ -8,6 +8,8 @@ import android.os.Build
 import android.os.SystemClock
 import android.util.Log
 import androidx.media3.common.C
+import com.nuvio.tv.core.report.PlaybackRecorder
+import com.nuvio.tv.core.report.RecorderEvent
 import com.nuvio.tv.ui.screens.player.DirectOpenProbeLock
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -450,6 +452,7 @@ internal class PlatformIecAudioTrackFactory : IecAudioTrackFactory {
         fun startIec61937Probe(ignoreLivePassthrough: Boolean = false) {
             ensurePassthroughLiveClearedHook()
             if (iec61937Usable || iec61937ProbeExhausted) return
+            if (!ignoreLivePassthrough && LiveDirectAudioPlayback.probeMustWaitForDecoded()) return
             if (!iec61937ProbeRunning.compareAndSet(false, true)) return
             Thread({
                 try {
@@ -467,24 +470,32 @@ internal class PlatformIecAudioTrackFactory : IecAudioTrackFactory {
                         reportProbeResult(false)
                         return@Thread
                     }
-                    var firstInThisRun = true
+                    fun nextAction() = iecProbeAttemptAction(
+                        usable = iec61937Usable,
+                        passthroughLive = LiveDirectAudioPlayback.isPassthroughLive(),
+                        ignoreLivePassthrough = ignoreLivePassthrough,
+                        decodedOutput = LiveDirectAudioPlayback.probeMustWaitForDecoded()
+                    )
                     var attempt = iec61937ProbeRealFailures
+                    var delayedAttempt = attempt
+                    var deferLogged = false
                     while (attempt < PROBE_ATTEMPTS) {
-                        when (
-                            iecProbeAttemptAction(
-                                usable = iec61937Usable,
-                                passthroughLive = LiveDirectAudioPlayback.isPassthroughLive(),
-                                ignoreLivePassthrough = ignoreLivePassthrough
-                            )
-                        ) {
+                        when (nextAction()) {
                             IecProbeAttemptAction.STOP_USABLE -> return@Thread
+                            IecProbeAttemptAction.POSTPONE -> {
+                                Log.i(TAG, "IEC61937 probe: postponed, decoded output in use")
+                                return@Thread
+                            }
                             IecProbeAttemptAction.DEFER -> {
-                                Log.i(
-                                    TAG,
-                                    "IEC61937 probe: deferred, passthrough track live " +
-                                        "(attempt ${attempt + 1} of $PROBE_ATTEMPTS); " +
-                                        "retry in ${PROBE_DEFER_RETRY_MS}ms"
-                                )
+                                if (!deferLogged) {
+                                    deferLogged = true
+                                    Log.i(
+                                        TAG,
+                                        "IEC61937 probe: deferred, passthrough track live " +
+                                            "(attempt ${attempt + 1} of $PROBE_ATTEMPTS); " +
+                                            "checked again every ${PROBE_DEFER_RETRY_MS}ms"
+                                    )
+                                }
                                 try {
                                     Thread.sleep(PROBE_DEFER_RETRY_MS)
                                 } catch (_: InterruptedException) {
@@ -494,24 +505,19 @@ internal class PlatformIecAudioTrackFactory : IecAudioTrackFactory {
                             }
                             IecProbeAttemptAction.OPEN -> Unit
                         }
-                        val delayMs = if (firstInThisRun) 0L else PROBE_DELAYS_MS[attempt]
-                        firstInThisRun = false
-                        if (delayMs > 0L) {
+                        // Another output may open during the wait, so what plays is read again after it.
+                        if (delayedAttempt != attempt) {
+                            delayedAttempt = attempt
                             try {
-                                Thread.sleep(delayMs)
+                                Thread.sleep(PROBE_DELAYS_MS[attempt])
                             } catch (_: InterruptedException) {
                                 return@Thread
                             }
+                            continue
                         }
                         val opened = synchronized(DirectOpenProbeLock) {
-                            val track = try {
-                                createTrackStatic(192_000, mask, AudioFormat.ENCODING_IEC61937, min)
-                            } catch (_: Exception) {
-                                null
-                            }
-                            track?.release()
-                            track != null
-                        }
+                            if (nextAction() == IecProbeAttemptAction.OPEN) opensNow(192_000, mask, min) else null
+                        } ?: continue
                         if (opened) {
                             iec61937Usable = true
                             iec61937KnownUnusable = false
@@ -568,6 +574,22 @@ internal class PlatformIecAudioTrackFactory : IecAudioTrackFactory {
             }
         }
 
+        private fun opensNow(sampleRate: Int, mask: Int, bufferBytes: Int): Boolean {
+            val startedNs = System.nanoTime()
+            val track = try {
+                createTrackStatic(sampleRate, mask, AudioFormat.ENCODING_IEC61937, bufferBytes)
+            } catch (_: Exception) {
+                null
+            }
+            track?.release()
+            LiveDirectAudioPlayback.noteProbeClosed()
+            PlaybackRecorder.event(
+                RecorderEvent.AUDIO_OUTPUT,
+                iecProbeLine(sampleRate, usable = track != null, tookMs = (System.nanoTime() - startedNs) / 1_000_000L)
+            )
+            return track != null
+        }
+
         private fun probe176400(mask: Int) {
             val min = AudioTrack.getMinBufferSize(
                 176_400,
@@ -579,15 +601,7 @@ internal class PlatformIecAudioTrackFactory : IecAudioTrackFactory {
                 iec176400Probed = true
                 return
             }
-            val opened = synchronized(DirectOpenProbeLock) {
-                val track = try {
-                    createTrackStatic(176_400, mask, AudioFormat.ENCODING_IEC61937, min)
-                } catch (_: Exception) {
-                    null
-                }
-                track?.release()
-                track != null
-            }
+            val opened = synchronized(DirectOpenProbeLock) { opensNow(176_400, mask, min) }
             iec176400Usable = opened
             iec176400Probed = true
             Log.i(TAG, "IEC61937 176.4 probe: ${if (opened) "usable" else "not usable"}")
@@ -798,14 +812,20 @@ internal fun <T> openIecTrackStepped(
     return tryCreate(minBufferBytes)?.let { it to minBufferBytes }
 }
 
-internal enum class IecProbeAttemptAction { OPEN, DEFER, STOP_USABLE }
+internal enum class IecProbeAttemptAction { OPEN, DEFER, POSTPONE, STOP_USABLE }
+
+/** Written when the probe has closed its output again, so it opened [tookMs] before the line's own time. */
+internal fun iecProbeLine(sampleRate: Int, usable: Boolean, tookMs: Long): String =
+    "iec_probe_closed rateHz=$sampleRate usable=$usable openedMsBefore=$tookMs"
 
 internal fun iecProbeAttemptAction(
     usable: Boolean,
     passthroughLive: Boolean,
-    ignoreLivePassthrough: Boolean
+    ignoreLivePassthrough: Boolean,
+    decodedOutput: Boolean = false
 ): IecProbeAttemptAction {
     if (usable) return IecProbeAttemptAction.STOP_USABLE
+    if (decodedOutput && !ignoreLivePassthrough) return IecProbeAttemptAction.POSTPONE
     if (passthroughLive && !ignoreLivePassthrough) return IecProbeAttemptAction.DEFER
     return IecProbeAttemptAction.OPEN
 }

@@ -44,4 +44,13 @@ class PlayerAudioUnderrunCounterTest {
         assertNull(PlayerAudioUnderrunCounter.outputTrack())
         assertEquals(0, PlayerAudioUnderrunCounter.current())
     }
+
+    @Test
+    fun `a direct track keeps its last count until the next film`() {
+        PlayerAudioUnderrunCounter.noteDirectTrack(0)
+        PlayerAudioUnderrunCounter.noteDirectTrack(null)
+        assertEquals(0, PlayerAudioUnderrunCounter.directTrack())
+        PlayerAudioUnderrunCounter.reset()
+        assertNull(PlayerAudioUnderrunCounter.directTrack())
+    }
 }

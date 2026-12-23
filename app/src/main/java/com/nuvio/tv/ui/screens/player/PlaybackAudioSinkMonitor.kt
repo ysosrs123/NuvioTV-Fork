@@ -11,6 +11,7 @@ import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.DefaultAudioSink
 import com.nuvio.tv.core.report.PlaybackRecorder
 import com.nuvio.tv.ui.screens.player.iec.IecPassthroughAudioSink
+import com.nuvio.tv.ui.screens.player.iec.LiveDirectAudioPlayback
 import java.lang.reflect.Field
 import kotlin.math.abs
 
@@ -127,6 +128,8 @@ internal class PlaybackAudioSinkMonitor(
 
     private val gapLimiter = GapLimiter()
 
+    private val racingClock = RacingClockWatch()
+
     // A new track re-baselines without counting: only a device change on the same
     // track is a route change.
     @Volatile
@@ -153,11 +156,13 @@ internal class PlaybackAudioSinkMonitor(
         driftMaxAbsMs = 0L
         driftSumAbsMs = 0L
         startThresholdAppliedThisTrack = false
+        racingClock.restart()
     }
 
     /** Samples only count while the player is playing; a transition restarts the window. */
     fun setPlaybackActive(active: Boolean) {
         playbackActive = active
+        racingClock.restart()
         jitterLastPosUs = C.TIME_UNSET
         jitterLastWallMs = 0L
         driftWallAccumMs = 0L
@@ -172,6 +177,10 @@ internal class PlaybackAudioSinkMonitor(
         val nowMs = SystemClock.elapsedRealtime()
         val lastWall = jitterLastWallMs
         if (lastWall != 0L && nowMs - lastWall < JITTER_MIN_INTERVAL_MS) return
+
+        if (playbackActive) {
+            racingClock.onReading(nowMs, positionUs / 1_000L, playbackSpeed)?.let { recordRacingClock(it, playbackSpeed) }
+        }
 
         val lastPos = jitterLastPosUs
         if (lastPos != C.TIME_UNSET && lastWall != 0L) {
@@ -218,6 +227,22 @@ internal class PlaybackAudioSinkMonitor(
         }
         jitterLastPosUs = positionUs
         jitterLastWallMs = nowMs
+    }
+
+    private fun recordRacingClock(rate: Float, askedSpeed: Float) {
+        val iec = iecSink?.isIecActive == true
+        val track = if (iec) null else runCatching { platformAudioTrack() }.getOrNull()
+        PlaybackRecorder.event(
+            com.nuvio.tv.core.report.RecorderEvent.AUDIO_CLOCK,
+            racingClockLine(
+                rate = rate,
+                askedSpeed = askedSpeed,
+                requestedRateHz = if (iec) iecSink?.iecOutputRateHz() else track?.sampleRate,
+                outputEncoding = if (iec) "iec" else track?.audioFormat?.toString(),
+                msSinceOutputChange = LiveDirectAudioPlayback.msSinceOutputChanged(),
+                msSinceProbe = LiveDirectAudioPlayback.msSinceProbeClosed()
+            )
+        )
     }
 
     /** The sink position the renderer read last, in milliseconds, or null before the first read. */

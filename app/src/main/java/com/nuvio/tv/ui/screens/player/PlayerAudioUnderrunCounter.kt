@@ -8,9 +8,13 @@ internal object PlayerAudioUnderrunCounter {
     @Volatile
     private var outputTrack: Int? = null
 
+    @Volatile
+    private var directTrack: Int? = null
+
     fun reset() {
         count.set(0)
         outputTrack = null
+        directTrack = null
     }
 
     /** A negative count means the track has not been read yet; the last real count stays. */
@@ -20,6 +24,13 @@ internal object PlayerAudioUnderrunCounter {
     }
 
     fun outputTrack(): Int? = outputTrack
+
+    /** The last count a direct compressed track gave; a missed read keeps it. */
+    fun noteDirectTrack(underruns: Int?) {
+        if (underruns != null && underruns >= 0) directTrack = underruns
+    }
+
+    fun directTrack(): Int? = directTrack
 
     fun record() {
         count.incrementAndGet()
