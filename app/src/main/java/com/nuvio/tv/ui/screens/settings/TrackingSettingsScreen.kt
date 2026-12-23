@@ -1150,7 +1150,7 @@ private fun watchProgressSourceLabel(source: WatchProgressSource): String = when
 }
 
 @Composable
-private fun librarySourceLabel(mode: LibrarySourceMode): String = when (mode) {
+internal fun librarySourceLabel(mode: LibrarySourceMode): String = when (mode) {
     LibrarySourceMode.TRAKT -> stringResource(R.string.trakt_name)
     LibrarySourceMode.SIMKL -> stringResource(R.string.simkl_name)
     LibrarySourceMode.MDBLIST -> stringResource(R.string.mdblist_name)

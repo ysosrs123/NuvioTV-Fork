@@ -15,7 +15,7 @@ interface WeTrakrSyncRemote {
     suspend fun customLists(): List<WeTrakrCustomList> = emptyList()
 
     /** Null when the list can't be read right now, for example locked by the plan quota. */
-    suspend fun customListItems(listId: Long): List<WeTrakrListEntry>? = emptyList()
+    suspend fun customListItems(list: WeTrakrCustomList): List<WeTrakrListEntry>? = emptyList()
 }
 
 class WeTrakrHttpSyncRemote(
@@ -79,30 +79,32 @@ class WeTrakrHttpSyncRemote(
     override suspend fun customLists(): List<WeTrakrCustomList> =
         decodeWeTrakrCustomLists(api.get("/sync/lists", scope = scope).body)
 
-    override suspend fun customListItems(listId: Long): List<WeTrakrListEntry>? {
-        val first = listPage(listId, 1) ?: return null
-        val pageCount = first.second
-        if (pageCount <= 1) return newestListEntries(first.first, MAX_CUSTOM_LIST_ITEMS)
-        val read = mutableMapOf(1 to first.first)
-        val last = listPage(listId, pageCount) ?: return null
-        read[pageCount] = last.first
-        val plan = customListPagePlan(
-            pageCount = pageCount,
-            newestAtEnd = newestListedAt(last.first) >= newestListedAt(first.first),
-            keep = MAX_CUSTOM_LIST_ITEMS,
-            perPage = CUSTOM_LIST_PAGE_SIZE
-        )
-        for (page in plan) {
-            if (page !in read) read[page] = listPage(listId, page)?.first ?: return null
+    override suspend fun customListItems(list: WeTrakrCustomList): List<WeTrakrListEntry>? {
+        var order = weTrakrItemOrder(list.sortBy, list.sortHow)
+        var first = listPage(list.id, 1, order) ?: return null
+        // New titles go to the end of a manual order, so a list too long to hold whole would never show them.
+        if (order == WeTrakrItemOrder.MANUAL && first.second > MAX_CUSTOM_LIST_ITEMS / CUSTOM_LIST_PAGE_SIZE) {
+            order = WeTrakrItemOrder.NEWEST_ADDED
+            first = listPage(list.id, 1, order) ?: return null
         }
-        val entries = plan.sorted().flatMap { read.getValue(it) }
-        return newestListEntries(entries, MAX_CUSTOM_LIST_ITEMS)
+        val entries = first.first.toMutableList()
+        for (page in 2..minOf(first.second, MAX_CUSTOM_LIST_PAGES)) {
+            if (entries.size >= MAX_CUSTOM_LIST_ITEMS) break
+            entries += listPage(list.id, page, order)?.first ?: return null
+        }
+        return entries.take(MAX_CUSTOM_LIST_ITEMS)
     }
 
-    private suspend fun listPage(listId: Long, page: Int): Pair<List<WeTrakrListEntry>, Int>? {
+    private suspend fun listPage(listId: Long, page: Int, order: WeTrakrItemOrder): Pair<List<WeTrakrListEntry>, Int>? {
         val response = api.get(
             "/sync/lists/$listId/items",
-            mapOf("extended" to "movie_level_1,show_level_1", "limit" to CUSTOM_LIST_PAGE_SIZE.toString(), "page" to page.toString()),
+            mapOf(
+                "extended" to "movie_level_1,show_level_1",
+                "limit" to CUSTOM_LIST_PAGE_SIZE.toString(),
+                "page" to page.toString(),
+                "sort_by" to order.sortBy,
+                "sort_dir" to order.direction
+            ),
             scope,
             acceptedStatuses = setOf(404, 420)
         )
@@ -148,29 +150,31 @@ class WeTrakrHttpSyncRemote(
         const val MAX_PAGES = 500
         const val MAX_CUSTOM_LIST_ITEMS = 300
         const val CUSTOM_LIST_PAGE_SIZE = 100
+        const val MAX_CUSTOM_LIST_PAGES = 5
+    }
+}
+
+internal data class WeTrakrItemOrder(val sortBy: String, val direction: String) {
+    companion object {
+        val MANUAL = WeTrakrItemOrder("editor_rank", "asc")
+        val NEWEST_ADDED = WeTrakrItemOrder("added", "desc")
     }
 }
 
 /**
- * A long list keeps its newest [limit] titles, in the list's own order, so titles added last show even when the list's
- * first pages hold its oldest ones.
+ * The order the owner set for a list, in the names the items call takes. Orders it does not take (random, watched)
+ * fall back to the manual one.
  */
-internal fun newestListEntries(entries: List<WeTrakrListEntry>, limit: Int): List<WeTrakrListEntry> {
-    if (entries.size <= limit) return entries
-    val kept = entries.indices.sortedByDescending { entries[it].listedAt.orEmpty() }.take(limit).toSet()
-    return entries.filterIndexed { index, _ -> index in kept }
-}
-
-private fun newestListedAt(entries: List<WeTrakrListEntry>): String = entries.maxOfOrNull { it.listedAt.orEmpty() }.orEmpty()
-
-/**
- * Which pages of a long list hold its newest [keep] titles. The list's own first and last pages show which end the
- * newest are at, so a list of thousands costs a handful of pages, not all of them.
- */
-internal fun customListPagePlan(pageCount: Int, newestAtEnd: Boolean, keep: Int, perPage: Int): Set<Int> {
-    val needed = (keep + perPage - 1) / perPage + 1
-    if (pageCount <= needed) return (1..pageCount).toSet()
-    return if (newestAtEnd) ((pageCount - needed + 1)..pageCount).toSet() else (1..needed).toSet()
+internal fun weTrakrItemOrder(sortBy: String?, sortHow: String?): WeTrakrItemOrder {
+    val key = when (sortBy) {
+        "rank" -> "editor_rank"
+        "released" -> "release_date"
+        "percentage" -> "avg_rating"
+        "added", "title", "runtime", "popularity", "votes", "my_rating" -> sortBy
+        else -> return WeTrakrItemOrder.MANUAL
+    }
+    val direction = sortHow?.takeIf { it == "asc" || it == "desc" } ?: if (key == "editor_rank") "asc" else "desc"
+    return WeTrakrItemOrder(key, direction)
 }
 
 /** Only a refresh the viewer asked for: marks, ratings and scrobbles also invalidate, and must not reread every list. */
@@ -256,10 +260,11 @@ class WeTrakrSyncEngine(
         val lists = try {
             remote.customLists().map { list ->
                 val held = known[list.id]
-                if (!recheckLists && held != null && list.updatedAt != null && held.updatedAt == list.updatedAt) {
+                val sameOrder = held?.sortBy == list.sortBy && held?.sortHow == list.sortHow
+                if (!recheckLists && held != null && sameOrder && list.updatedAt != null && held.updatedAt == list.updatedAt) {
                     list.copy(items = held.items)
                 } else {
-                    remote.customListItems(list.id)?.let { list.copy(items = it) }
+                    remote.customListItems(list)?.let { list.copy(items = it) }
                         ?: list.copy(items = held?.items.orEmpty(), updatedAt = null)
                 }
             }

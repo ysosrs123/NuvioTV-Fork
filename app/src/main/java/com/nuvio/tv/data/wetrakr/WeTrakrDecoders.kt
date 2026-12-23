@@ -143,7 +143,9 @@ internal fun decodeWeTrakrCustomLists(body: String): List<WeTrakrCustomList> =
             name = name,
             description = row.text("description"),
             isPrivate = row.text("privacy") == "private",
-            updatedAt = row.text("list_updated_at")
+            updatedAt = row.text("list_updated_at"),
+            sortBy = row.text("sort_by") ?: "rank",
+            sortHow = row.text("sort_how")
         )
     }
 

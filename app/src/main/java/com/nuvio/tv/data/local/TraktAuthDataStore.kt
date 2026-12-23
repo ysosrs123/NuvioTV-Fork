@@ -41,7 +41,9 @@ data class TraktAuthState(
     val userCode: String? = null,
     val verificationUrl: String? = null,
     val expiresAt: Long? = null,
-    val pollInterval: Int? = null
+    val pollInterval: Int? = null,
+    /** The profile this was read for, so a renewed sign-in goes back to it after a profile switch. */
+    val profileId: Int? = null
 ) {
     val isAuthenticated: Boolean
         get() = !accessToken.isNullOrBlank() && !refreshToken.isNullOrBlank()
@@ -116,12 +118,13 @@ class TraktAuthDataStore @Inject constructor(
             userCode = prefs[userCodeKey],
             verificationUrl = prefs[verificationUrlKey],
             expiresAt = prefs[expiresAtKey],
-            pollInterval = prefs[pollIntervalKey]
+            pollInterval = prefs[pollIntervalKey],
+            profileId = profileId
         )
     }
 
-    suspend fun saveToken(token: TraktTokenResponseDto) {
-        store().edit { preferences ->
+    suspend fun saveToken(token: TraktTokenResponseDto, profileId: Int? = null) {
+        store(profileId ?: profileManager.activeProfileId.value).edit { preferences ->
             preferences[accessTokenKey] = token.accessToken
             preferences[refreshTokenKey] = token.refreshToken
             preferences[tokenTypeKey] = token.tokenType
@@ -172,8 +175,8 @@ class TraktAuthDataStore @Inject constructor(
         }
     }
 
-    suspend fun clearAuth() {
-        store().edit { preferences ->
+    suspend fun clearAuth(profileId: Int? = null) {
+        store(profileId ?: profileManager.activeProfileId.value).edit { preferences ->
             preferences.remove(accessTokenKey)
             preferences.remove(refreshTokenKey)
             preferences.remove(tokenTypeKey)

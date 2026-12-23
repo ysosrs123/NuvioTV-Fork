@@ -8,8 +8,10 @@ import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import java.io.IOException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.encodeToString
@@ -47,8 +49,10 @@ class TraktSyncRepositoryTest {
     private class FakeRemote : TraktSyncRemote {
         var fail = false
         var activitiesCalls = 0
+        var gate: CompletableDeferred<Unit>? = null
         override suspend fun fetchActivities(): TraktSyncActivities {
             activitiesCalls += 1
+            gate?.await()
             if (fail) throw IOException("offline")
             return TraktSyncActivities(all = "2026-12-09T09:00:00.000Z")
         }
@@ -93,6 +97,43 @@ class TraktSyncRepositoryTest {
         assertEquals(setOf(1 to 1, 1 to 2, 1 to 3), repository.projection.value.watchedShowEpisodes["tt7821582"])
         repository.refresh(TrackingRefreshIntent.AUTOMATIC)
         assertEquals(0, remote.activitiesCalls)
+    }
+
+    @Test
+    fun `history loaded while the repository starts is never emptied again`() = runBlocking {
+        storage.payloads[1] = json.encodeToString(
+            TraktSyncSnapshot(schemaVersion = TRAKT_SNAPSHOT_SCHEMA_VERSION, isInitialized = true, watchedShows = listOf(truthBeTold))
+        )
+        repeat(300) {
+            val repository = repository()
+            repository.ensureLoaded()
+            waitUntil { repository.state.value.hasLoaded }
+            assertEquals(listOf(truthBeTold), repository.state.value.snapshot.watchedShows)
+        }
+    }
+
+    @Test
+    fun `a profile chosen while another one syncs gets its own sync`() = runBlocking {
+        repeat(40) {
+            profileId.value = 1
+            storage.payloads.clear()
+            remote.activitiesCalls = 0
+            val gate = CompletableDeferred<Unit>().also { remote.gate = it }
+            val repository = repository()
+            val first = launch { repository.refresh(TrackingRefreshIntent.INVALIDATED) }
+            waitUntil { remote.activitiesCalls == 1 }
+
+            profileId.value = 2
+            val second = launch { repository.refresh(TrackingRefreshIntent.INVALIDATED) }
+            waitUntil { !repository.state.value.snapshot.isInitialized }
+            delay(5L)
+            gate.complete(Unit)
+            first.join()
+            second.join()
+
+            assertTrue(storage.payloads.containsKey(2))
+            assertFalse(storage.payloads.containsKey(1))
+        }
     }
 
     @Test

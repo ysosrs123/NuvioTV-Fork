@@ -53,15 +53,22 @@ class TraktSyncRepository @Inject constructor(
     init {
         scope.launch {
             profileManager.activeProfileId.collect { profileId ->
-                if (loadedProfileId != profileId) {
-                    generations.incrementAndGet()
-                    loadedProfileId = null
-                    _state.value = TraktSyncState()
-                    _projection.value = TraktSnapshotProjection.Empty
-                    loadProfile(profileId)
-                }
+                forgetOtherProfile(profileId)
+                loadProfile(profileId)
             }
         }
+    }
+
+    // Holds the load lock: a load that ended halfway through would be emptied and still count as loaded.
+    private suspend fun forgetOtherProfile(profileId: Int) = loadMutex.withLock {
+        if (loadedProfileId != profileId) emptyForProfileChange()
+    }
+
+    private fun emptyForProfileChange() {
+        generations.incrementAndGet()
+        loadedProfileId = null
+        _state.value = TraktSyncState()
+        _projection.value = TraktSnapshotProjection.Empty
     }
 
     suspend fun ensureLoaded() = withContext(Dispatchers.IO) {
@@ -161,6 +168,8 @@ class TraktSyncRepository @Inject constructor(
 
     private suspend fun loadProfile(profileId: Int) = loadMutex.withLock {
         if (loadedProfileId == profileId) return@withLock
+        // A caller can get here before the profile collector; the old profile's sync has to end all the same.
+        if (loadedProfileId != null && profileId == profileManager.activeProfileId.value) emptyForProfileChange()
         val persisted = storage.load(profileId)
             ?.trim()
             ?.takeIf(String::isNotEmpty)

@@ -1066,7 +1066,7 @@ internal fun SimklRewatchUpgradeDialog(onDismiss: () -> Unit) {
 }
 
 private const val SIMKL_VIP_URL = "https://simkl.com/vip/"
-private const val TRAKT_ACTIVATION_URL = "https://trakt.tv/activate"
+private const val TRAKT_ACTIVATION_URL = "https://auth.trakt.tv/activate"
 private const val SIMKL_WEBSITE_URL = "https://simkl.com"
 private const val SIMKL_SYNC_GUIDE_URL = "https://api.simkl.org/guides/sync"
 private val TrackingBrandButtonContent = Color(0xFF171717)

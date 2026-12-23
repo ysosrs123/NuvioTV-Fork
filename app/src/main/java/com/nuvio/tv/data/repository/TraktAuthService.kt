@@ -14,10 +14,12 @@ import com.nuvio.tv.data.remote.dto.trakt.TraktDeviceTokenRequestDto
 import com.nuvio.tv.data.remote.dto.trakt.TraktRefreshTokenRequestDto
 import com.nuvio.tv.data.remote.dto.trakt.TraktRevokeRequestDto
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import retrofit2.Response
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicInteger
@@ -32,6 +34,19 @@ sealed interface TraktTokenPollResult {
     data class SlowDown(val pollIntervalSeconds: Int) : TraktTokenPollResult
     data class Approved(val username: String?) : TraktTokenPollResult
     data class Failed(val reason: String) : TraktTokenPollResult
+}
+
+internal enum class TraktRefreshRefusal { SIGN_IN_ENDED, CLIENT_REFUSED, OTHER_REFUSAL }
+
+/** Only invalid_grant means the sign-in is over. A block at Trakt's front door or a refused app leaves it in place. */
+internal fun traktRefreshRefusal(code: Int, errorBody: String?): TraktRefreshRefusal? {
+    if (code != 400 && code != 401 && code != 403) return null
+    val body = errorBody.orEmpty()
+    return when {
+        "invalid_grant" in body -> TraktRefreshRefusal.SIGN_IN_ENDED
+        "invalid_client" in body -> TraktRefreshRefusal.CLIENT_REFUSED
+        else -> TraktRefreshRefusal.OTHER_REFUSAL
+    }
 }
 
 @Singleton
@@ -223,7 +238,7 @@ class TraktAuthService @Inject constructor(
 
         val tokenBody = response.body()
         if (response.isSuccessful && tokenBody != null) {
-            traktAuthDataStore.saveToken(tokenBody)
+            traktAuthDataStore.saveToken(tokenBody, state.profileId)
             authSessionNoticeDataStore.markTraktAuthenticated()
             resetCircuit()
             traktAuthDataStore.clearDeviceFlow()
@@ -260,64 +275,80 @@ class TraktAuthService @Inject constructor(
         }
     }
 
-    suspend fun refreshTokenIfNeeded(force: Boolean = false): Boolean {
+    /**
+     * [rejectedAccessToken] is the token Trakt just refused. When another request has renewed it since, that
+     * one is used and nothing is renewed again.
+     */
+    suspend fun refreshTokenIfNeeded(force: Boolean = false, rejectedAccessToken: String? = null): Boolean {
         if (!hasRequiredCredentials()) return false
 
         return tokenRefreshMutex.withLock {
             val state = getCurrentAuthState()
-            val refreshToken = state.refreshToken ?: return@withLock false
-            if (!force && !isTokenExpiredOrExpiring(state)) {
+            if (state.refreshToken == null) return@withLock false
+            val alreadyRenewed = rejectedAccessToken != null && state.accessToken != rejectedAccessToken
+            if ((!force || alreadyRenewed) && !isTokenExpiredOrExpiring(state)) {
                 trace("refreshTokenIfNeeded: token still valid, skip refresh")
                 return@withLock true
             }
-
-            var lastFatalStatusCode: Int? = null
-            for (attempt in 1..2) {
-                trace("refreshTokenIfNeeded: refreshing token (force=$force, attempt=$attempt)")
-                val response = try {
-                    traktApi.refreshToken(
-                        TraktRefreshTokenRequestDto(
-                            refreshToken = refreshToken,
-                            clientId = BuildConfig.TRAKT_CLIENT_ID,
-                            clientSecret = BuildConfig.TRAKT_CLIENT_SECRET,
-                            redirectUri = traktRedirectUri()
-                        )
-                    )
-                } catch (e: IOException) {
-                    Log.w("TraktAuthService", "Network error while refreshing token", e)
-                    return@withLock false
-                }
-
-                val tokenBody = response.body()
-                if (response.isSuccessful && tokenBody != null) {
-                    traktAuthDataStore.saveToken(tokenBody)
-                    authSessionNoticeDataStore.markTraktAuthenticated()
-                    resetCircuit()
-                    trace("refreshTokenIfNeeded: success")
-                    return@withLock true
-                }
-
-                trace("refreshTokenIfNeeded: failed code=${response.code()} attempt=$attempt")
-                val isCredentialRejection =
-                    response.code() == 400 || response.code() == 401 || response.code() == 403
-                if (!isCredentialRejection) {
-                    Log.w("TraktAuthService", "Token refresh failed with HTTP ${response.code()}; keeping credentials")
-                    return@withLock false
-                }
-                lastFatalStatusCode = response.code()
-                if (attempt < 2) {
-                    delay(refreshFatalRetryDelayMs)
-                }
-            }
-            lastFatalStatusCode?.let { statusCode ->
-                Log.w("TraktAuthService", "Token refresh rejected with HTTP $statusCode; clearing credentials")
-                invalidateCredentials(statusCode)
-            }
-            false
+            // Trakt ends the old refresh token as it answers, so leaving the screen that asked must not lose the new one.
+            withContext(NonCancellable) { renewToken(state, state.refreshToken) }
         }
     }
 
-    suspend fun revokeAndLogout() {
+    private suspend fun renewToken(state: TraktAuthState, refreshToken: String): Boolean {
+        var clientSecret: String? = BuildConfig.TRAKT_CLIENT_SECRET
+        var refusals = 0
+        while (true) {
+            val response = try {
+                traktApi.refreshToken(
+                    TraktRefreshTokenRequestDto(
+                        refreshToken = refreshToken,
+                        clientId = BuildConfig.TRAKT_CLIENT_ID,
+                        clientSecret = clientSecret,
+                        redirectUri = traktRedirectUri()
+                    )
+                )
+            } catch (e: IOException) {
+                Log.w("TraktAuthService", "Network error while refreshing token", e)
+                return false
+            }
+
+            val tokenBody = response.body()
+            if (response.isSuccessful && tokenBody != null) {
+                traktAuthDataStore.saveToken(tokenBody, state.profileId)
+                authSessionNoticeDataStore.markTraktAuthenticated()
+                resetCircuit()
+                trace("refreshTokenIfNeeded: success")
+                return true
+            }
+
+            val code = response.code()
+            when (traktRefreshRefusal(code, response.errorBody()?.string())) {
+                TraktRefreshRefusal.SIGN_IN_ENDED -> {
+                    refusals++
+                    if (refusals < 2) {
+                        delay(refreshFatalRetryDelayMs)
+                        continue
+                    }
+                    Log.w("TraktAuthService", "Token refresh refused with HTTP $code invalid_grant; signing out")
+                    invalidateCredentials(code, state.profileId)
+                    return false
+                }
+                TraktRefreshRefusal.CLIENT_REFUSED -> if (clientSecret != null) {
+                    Log.w("TraktAuthService", "Token refresh refused with HTTP $code invalid_client; trying without the secret")
+                    clientSecret = null
+                    continue
+                }
+                TraktRefreshRefusal.OTHER_REFUSAL, null -> Unit
+            }
+            Log.w("TraktAuthService", "Token refresh failed with HTTP $code; keeping credentials")
+            if (code == 400 || code == 401 || code == 403) tripCircuit("Token refresh returned $code")
+            return false
+        }
+    }
+
+    /** Waits for a renewal already under way, which would otherwise sign the viewer back in. */
+    suspend fun revokeAndLogout() = tokenRefreshMutex.withLock {
         val state = getCurrentAuthState()
         if (hasRequiredCredentials()) {
             state.accessToken?.let { accessToken ->
@@ -422,7 +453,7 @@ class TraktAuthService @Inject constructor(
             }
 
             if (code == 401 && !retriedAuth) {
-                val refreshed = refreshTokenIfNeeded(force = true)
+                val refreshed = refreshTokenIfNeeded(force = true, rejectedAccessToken = token)
                 if (refreshed) {
                     trace("authorized request: 401 for ${responseTarget(response)}, retrying after token refresh")
                     token = getCurrentAuthState().accessToken ?: return response
@@ -567,9 +598,9 @@ class TraktAuthService @Inject constructor(
         }
     }
 
-    private suspend fun invalidateCredentials(statusCode: Int) {
+    private suspend fun invalidateCredentials(statusCode: Int, profileId: Int?) {
         authSessionNoticeDataStore.markTraktReconnectRequired()
-        traktAuthDataStore.clearAuth()
+        traktAuthDataStore.clearAuth(profileId)
         tripCircuit("Token refresh returned $statusCode")
     }
 }

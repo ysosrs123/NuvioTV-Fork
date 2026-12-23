@@ -166,6 +166,8 @@ data class WeTrakrCustomList(
     val description: String? = null,
     val isPrivate: Boolean = false,
     val updatedAt: String? = null,
+    val sortBy: String? = null,
+    val sortHow: String? = null,
     val items: List<WeTrakrListEntry> = emptyList()
 )
 

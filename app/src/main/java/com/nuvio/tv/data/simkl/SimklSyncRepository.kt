@@ -61,15 +61,22 @@ class SimklSyncRepository @Inject constructor(
             combine(profileManager.activeProfileId, authStorage.state) { profileId, _ ->
                 profileId to isSignedOut(profileId)
             }.distinctUntilChanged().collect { (profileId, _) ->
-                if (loadedProfileId != profileId) {
-                    profileGeneration += 1L
-                    loadedProfileId = null
-                    _state.value = SimklSyncState()
-                    _projection.value = SimklSnapshotProjection.Empty
-                    loadProfile(profileId)
-                }
+                forgetOtherProfile(profileId)
+                loadProfile(profileId)
             }
         }
+    }
+
+    // Holds the load lock: a load that ended halfway through would be emptied and still count as loaded.
+    private suspend fun forgetOtherProfile(profileId: Int) = loadMutex.withLock {
+        if (loadedProfileId != profileId) emptyForProfileChange()
+    }
+
+    private fun emptyForProfileChange() {
+        profileGeneration += 1L
+        loadedProfileId = null
+        _state.value = SimklSyncState()
+        _projection.value = SimklSnapshotProjection.Empty
     }
 
     suspend fun ensureLoaded() = withContext(Dispatchers.IO) {
@@ -339,6 +346,8 @@ class SimklSyncRepository @Inject constructor(
 
     private suspend fun loadProfile(profileId: Int) = loadMutex.withLock {
         if (loadedProfileId == profileId) return@withLock
+        // A caller can get here before the profile collector; the old profile's sync has to end all the same.
+        if (loadedProfileId != null && profileId == profileManager.activeProfileId.value) emptyForProfileChange()
         if (isSignedOut(profileId)) {
             if (profileId == profileManager.activeProfileId.value) {
                 _projection.value = SimklSnapshotProjection.Empty

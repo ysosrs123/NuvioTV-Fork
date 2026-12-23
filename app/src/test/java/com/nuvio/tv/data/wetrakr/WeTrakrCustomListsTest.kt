@@ -1,6 +1,8 @@
 package com.nuvio.tv.data.wetrakr
 
 import com.nuvio.tv.core.tracking.TrackingRefreshIntent
+import io.mockk.coEvery
+import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
@@ -36,9 +38,9 @@ class WeTrakrCustomListsTest {
             if (failLists) throw WeTrakrDecodingException()
             return lists
         }
-        override suspend fun customListItems(listId: Long): List<WeTrakrListEntry>? {
-            calls += "items:$listId"
-            return items[listId]
+        override suspend fun customListItems(list: WeTrakrCustomList): List<WeTrakrListEntry>? {
+            calls += "items:${list.id}"
+            return items[list.id]
         }
     }
 
@@ -123,21 +125,75 @@ class WeTrakrCustomListsTest {
     }
 
     @Test
-    fun `a long list keeps the titles added last, in the list's order`() {
-        val entries = (1..5).map { day ->
-            WeTrakrListEntry(WeTrakrTitle(WeTrakrType.MOVIE, WeTrakrIds(wetrakr = day.toLong()), "T$day"), listedAt = "2026-12-0${day}T00:00:00.000Z")
-        }
-        val kept = newestListEntries(entries, 3)
+    fun `a list whose order changed is read again even when its date did not move`() = runTest {
+        val remote = Remote(
+            stamps,
+            listOf(WeTrakrCustomList(7, "Mine", updatedAt = "a", sortBy = "added", sortHow = "desc")),
+            mapOf(7L to listOf(silo, dune))
+        )
+        val held = listOf(WeTrakrCustomList(7, "Mine", updatedAt = "a", items = listOf(dune, silo)))
 
-        assertEquals(listOf("T3", "T4", "T5"), kept.map { it.title.title })
-        assertEquals(entries, newestListEntries(entries, 5))
+        val next = WeTrakrSyncEngine(remote) { now }.synchronize(synced(now - 61L * 60 * 1_000, held))
+
+        assertEquals(listOf(silo, dune), next.customLists.single().items)
+    }
+
+    private fun httpRemote(pageCount: Int, asked: MutableList<Triple<String?, String?, String?>>): WeTrakrHttpSyncRemote {
+        val api = mockk<WeTrakrApiClient>()
+        coEvery { api.get(any(), any(), any(), any()) } answers {
+            val query = secondArg<Map<String, String>>()
+            asked += Triple(query["sort_by"], query["sort_dir"], query["page"])
+            val page = query.getValue("page").toInt()
+            val rows = (1..100).joinToString(",") {
+                """{"id":${page * 1000 + it},"type":"movie","title":"${query["sort_by"]} $page-$it"}"""
+            }
+            WeTrakrHttpResponse(200, "[$rows]", mapOf("X-Pagination-Page-Count" to pageCount.toString()))
+        }
+        return WeTrakrHttpSyncRemote(api, WeTrakrAuthScope(profileId = 1, generation = 1))
     }
 
     @Test
-    fun `a list of 1,600 reads only the pages at its newest end`() {
-        assertEquals((14..17).toSet(), customListPagePlan(pageCount = 17, newestAtEnd = true, keep = 300, perPage = 100))
-        assertEquals((1..4).toSet(), customListPagePlan(pageCount = 17, newestAtEnd = false, keep = 300, perPage = 100))
-        assertEquals((1..3).toSet(), customListPagePlan(pageCount = 3, newestAtEnd = true, keep = 300, perPage = 100))
+    fun `a list is read in the order its owner set`() = runTest {
+        val asked = mutableListOf<Triple<String?, String?, String?>>()
+
+        val items = httpRemote(pageCount = 17, asked)
+            .customListItems(WeTrakrCustomList(7, "Mine", sortBy = "released", sortHow = "asc"))
+
+        assertEquals(listOf("1", "2", "3").map { Triple("release_date", "asc", it) }, asked)
+        assertEquals(300, items?.size)
+        assertEquals("release_date 1-1", items?.first()?.title?.title)
+    }
+
+    @Test
+    fun `a long list in manual order shows the titles added last first`() = runTest {
+        val asked = mutableListOf<Triple<String?, String?, String?>>()
+
+        val items = httpRemote(pageCount = 17, asked)
+            .customListItems(WeTrakrCustomList(7, "Mine", sortBy = "rank", sortHow = "asc"))
+
+        assertEquals(Triple("editor_rank", "asc", "1"), asked.first())
+        assertEquals(listOf("1", "2", "3").map { Triple("added", "desc", it) }, asked.drop(1))
+        assertEquals(300, items?.size)
+        assertEquals("added 1-1", items?.first()?.title?.title)
+    }
+
+    @Test
+    fun `a short list in manual order keeps that order`() = runTest {
+        val asked = mutableListOf<Triple<String?, String?, String?>>()
+
+        val items = httpRemote(pageCount = 3, asked)
+            .customListItems(WeTrakrCustomList(7, "Mine", sortBy = "rank", sortHow = "asc"))
+
+        assertEquals(listOf("1", "2", "3").map { Triple("editor_rank", "asc", it) }, asked)
+        assertEquals(300, items?.size)
+    }
+
+    @Test
+    fun `an order the items call does not take falls back to the manual one`() {
+        assertEquals(WeTrakrItemOrder("editor_rank", "asc"), weTrakrItemOrder("random", "desc"))
+        assertEquals(WeTrakrItemOrder("editor_rank", "asc"), weTrakrItemOrder(null, null))
+        assertEquals(WeTrakrItemOrder("added", "desc"), weTrakrItemOrder("added", null))
+        assertEquals(WeTrakrItemOrder("editor_rank", "desc"), weTrakrItemOrder("rank", "desc"))
     }
 
     @Test
