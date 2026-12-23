@@ -40,6 +40,31 @@ class ArcDeadProcessLogTest {
     }
 
     @Test
+    fun `the crash handler's lines are found although it is another process`() {
+        val header = "12-14 02:00:02.050 F/DEBUG   ( 2801): pid: 2718, tid: 2790, name: mpv/demux  >>> com.nuvio.tv.test <<<"
+        val mine = listOf(crash[1], header) + crash.drop(2)
+        val other = listOf(
+            "12-14 01:00:02.000 F/libc    ( 1500): Fatal signal 11 (SIGSEGV) in tid 1510 (RenderThread), pid 1500 (m.nuvio.tv.test)",
+            "12-14 01:00:02.050 F/DEBUG   ( 1600): pid: 1500, tid: 1510, name: RenderThread  >>> com.nuvio.tv.test <<<",
+            "12-14 01:00:02.200 F/DEBUG   ( 1600):       #00 pc 00000001  /system/lib/libhwui.so"
+        )
+
+        assertEquals(mine, ArcDeadProcessLog.crashOf(other + mine, 2718))
+        assertEquals(other, ArcDeadProcessLog.crashOf(other + mine, 1500))
+        assertEquals(emptyList<String>(), ArcDeadProcessLog.crashOf(other + mine, 271))
+    }
+
+    @Test
+    fun `a warning written over and over leaves room for what came before it`() {
+        val before = "12-14 01:59:58.000 I/${ArcBreadcrumbs.LOG_TAG}( 2718): settings playback"
+        val repeated = (1..60).map { "12-14 02:00:00.%03d I/System.out( 2718): FocusRequester is not initialized".format(it) }
+        val picked = ArcDeadProcessLog.pick(listOf(before) + repeated + crash)
+
+        assertTrue(before in picked)
+        assertEquals(1, picked.count { "FocusRequester" in it })
+    }
+
+    @Test
     fun `a log with nothing in it keeps nothing`() {
         assertEquals(emptyList<String>(), ArcDeadProcessLog.pick(emptyList()))
     }

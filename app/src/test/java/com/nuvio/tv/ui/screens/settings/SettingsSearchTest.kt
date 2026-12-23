@@ -2,6 +2,8 @@ package com.nuvio.tv.ui.screens.settings
 
 import android.view.KeyEvent
 import com.nuvio.tv.R
+import com.nuvio.tv.core.streamrules.ViewingStyle
+import com.nuvio.tv.data.local.StreamChoiceSettings
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -175,6 +177,16 @@ class SettingsSearchTest {
         )
         assertTrue(SETTINGS_SEARCH_ENTRIES.all { it.connectedFor(simklConnected = true) })
         assertTrue(SETTINGS_SEARCH_ENTRIES.single { it.title == R.string.simkl_name }.connectedFor(simklConnected = false))
+    }
+
+    @Test
+    fun `Sort sources is only offered while the viewing style is Custom, the speed switch only under a style`() {
+        val styled = SETTINGS_SEARCH_ENTRIES.filter { it.fitsStyle(custom = false) }
+        assertEquals(listOf(R.string.stream_sort_sources), (SETTINGS_SEARCH_ENTRIES - styled.toSet()).map { it.title })
+        assertEquals(listOf(R.string.stream_choice_within_speed), SETTINGS_SEARCH_ENTRIES.filterNot { it.fitsStyle(custom = true) }.map { it.title })
+        assertTrue(StreamChoiceSettings().isCustomStyle())
+        assertTrue(StreamChoiceSettings(style = ViewingStyle.CUSTOM).isCustomStyle())
+        assertFalse(StreamChoiceSettings(style = ViewingStyle.RECOMMENDED).isCustomStyle())
     }
 
     @Test

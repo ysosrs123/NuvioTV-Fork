@@ -53,6 +53,7 @@ class ArcLookCoverageTest {
         "main/com/nuvio/tv/ui/screens/scout/ask/AskScreen.kt" to Decided(setOf(Rule.R9), "AI provider brand tiles"),
         "main/com/nuvio/tv/ui/components/EpisodeShuffleBadge.kt" to Decided(setOf(Rule.R8, Rule.R9), "picture badge on episode artwork"),
         "main/com/nuvio/tv/ui/screens/settings/PlaybackSubtitleSettings.kt" to Decided(setOf(Rule.R9), "the subtitle colours a viewer can pick"),
+        "main/com/nuvio/tv/ui/screens/settings/PlaybackMenuButton.kt" to Decided(setOf(Rule.R9), "the colours of the remote's own buttons"),
         "main/com/nuvio/tv/ui/screens/player/SubtitleColorPresets.kt" to Decided(setOf(Rule.R9), "the subtitle colours a viewer can pick"),
         "main/com/nuvio/tv/ui/screens/player/SubtitleColors.kt" to Decided(setOf(Rule.R9), "the subtitle colours a viewer can pick"),
         "main/com/nuvio/tv/ui/components/MemberBrandWordmark.kt" to Decided(setOf(Rule.R8, Rule.R9), "the supporter wordmark, a picture in its own colours"),

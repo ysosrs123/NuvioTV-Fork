@@ -78,6 +78,8 @@ class CalendarRefresherTest {
         }
         override suspend fun refreshConcurrency() = concurrency
         override fun region() = "AU"
+        @Volatile var language: String? = null
+        override fun nameLanguage() = language
         override fun zone() = ZoneOffset.UTC
 
         val artCalls: MutableList<String> = Collections.synchronizedList(mutableListOf())
@@ -131,6 +133,13 @@ class CalendarRefresherTest {
         override suspend fun tmdbShow(tmdbId: Long) = CalendarShowDates()
         override suspend fun tmdbSeason(tmdbId: Long, season: Int) = emptyList<CalendarEntry>()
         override suspend fun tmdbFilm(tmdbId: Long, region: String) = CalendarShowDates()
+        val nameCalls: MutableList<String> = Collections.synchronizedList(mutableListOf())
+        var namesFail = false
+        override suspend fun tmdbLocalName(tmdbId: Long, type: CalendarTitleType, language: String): String? {
+            nameCalls += "$language:$tmdbId"
+            if (namesFail) throw CalendarFetchException("TMDB 503")
+            return if (tmdbId == 3L) null else "$language $tmdbId"
+        }
 
         suspend fun awaitStarted(id: Int) = withTimeout(5_000) { started.getOrPut(id) { CompletableDeferred() }.await() }
     }
@@ -234,6 +243,42 @@ class CalendarRefresherTest {
         until("the backdrop") { titles()[1]?.backdrop == "fetched.jpg" }
         assertTrue(remote.calls.isEmpty())
         assertEquals(listOf("series:tt1"), inputs.artCalls.toList())
+    }
+
+    @Test fun namesAreAskedOnceInTheViewersLanguageAndSaved() = runBlocking {
+        inputs.followed[1] = shows(1, 2, 3)
+        inputs.language = "es"
+        refresher.requestRefresh(CalendarRefreshReason.CALENDAR_OPENED)
+        awaitIdle()
+        until("the names") { titles().getValue(1).shownName == "es 1" && titles().getValue(2).shownName == "es 2" }
+        assertEquals("Show 3", titles().getValue(3).shownName)
+        assertEquals("Show 1", titles().getValue(1).name)
+        assertEquals("es 1", storage.load(1).titles.first { it.ids.tmdb == 1L }.shownName)
+
+        refresher.requestRefresh(CalendarRefreshReason.CALENDAR_OPENED)
+        until("the second refresh") { inputs.reads.get() >= 2 && !refresher.state.value.refreshing }
+        assertEquals(3, remote.nameCalls.size)
+        assertEquals("es 1", titles().getValue(1).shownName)
+
+        inputs.language = null
+        refresher.requestRefresh(CalendarRefreshReason.CALENDAR_OPENED)
+        until("the names in English again") { titles().values.all { it.shownName == it.name } }
+        assertEquals(3, remote.nameCalls.size)
+    }
+
+    @Test fun namesThatCannotBeReadEndThePassAndAreAskedAgainNextTime() = runBlocking {
+        inputs.followed[1] = shows(1, 2, 3, 4, 5)
+        inputs.language = "es"
+        inputs.art = { CalendarArt("fetched.jpg") }
+        remote.namesFail = true
+        refresher.requestRefresh(CalendarRefreshReason.CALENDAR_OPENED)
+        awaitIdle()
+        until("the backdrops") { titles().values.all { it.backdrop == "fetched.jpg" } }
+        assertEquals(CALENDAR_NAME_FAILURES_MAX, remote.nameCalls.size)
+
+        remote.namesFail = false
+        refresher.requestRefresh(CalendarRefreshReason.CALENDAR_OPENED)
+        until("the names") { titles().getValue(5).shownName == "es 5" }
     }
 
     private fun waitingBetweenSeasons(n: Int) = CalendarTitleRecord(

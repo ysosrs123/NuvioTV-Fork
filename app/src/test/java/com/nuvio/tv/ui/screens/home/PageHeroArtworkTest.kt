@@ -15,6 +15,17 @@ class PageHeroArtworkTest {
         assertNull(HeroBackdropState.consumeArtworkForTitle("a", "series"))
     }
 
+    @Test fun `the description Home showed goes once to the title that was opened`() {
+        HeroBackdropState.updateForTitle("a", "movie", "a.jpg", description = "Home words")
+        HeroBackdropState.consumeArtworkForTitle("a", "movie")
+        assertEquals("Home words", HeroBackdropState.takeOpeningText("a", "movie"))
+        assertNull(HeroBackdropState.takeOpeningText("a", "movie"))
+        HeroBackdropState.updateForTitle("a", "movie", "a.jpg", description = "Home words")
+        assertNull(HeroBackdropState.takeOpeningText("b", "movie"))
+        HeroBackdropState.updateForTitle("a", "movie", "a.jpg", description = " ")
+        assertNull(HeroBackdropState.takeOpeningText("a", "movie"))
+    }
+
     @Test fun `different title or type cannot inherit a logo`() {
         for ((id, type) in listOf("b" to "series", "a" to "movie")) {
             HeroBackdropState.updateForTitle("a", "series", "a.jpg", "a-logo.png")

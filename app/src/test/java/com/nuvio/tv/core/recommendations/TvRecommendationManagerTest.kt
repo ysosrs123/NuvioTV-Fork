@@ -14,6 +14,7 @@ import io.mockk.verify
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 
@@ -128,6 +129,33 @@ class TvRecommendationManagerTest {
         verify(exactly = 2) { programBuilder.upsertWatchNextProgram(program, "wn_tt1") }
         verify(exactly = 0) { metaRepository.getCachedMeta(any(), any()) }
     }
+
+    @Test
+    fun `episodes released on the same date keep the order of the row`() {
+        val row = listOf(watchedAt("a", 5_000L), watchedAt("b", 5_000L), watchedAt("c", 5_000L), watchedAt("d", 2_000L))
+
+        val times = row.withRowOrderTimes().map { it.lastWatched }
+
+        assertEquals(listOf(5_002L, 5_001L, 5_000L, 2_000L), times)
+    }
+
+    @Test
+    fun `a row already in time order keeps its own times`() {
+        val row = listOf(watchedAt("a", 5_000L), watchedAt("b", 2_000L))
+
+        assertEquals(row, row.withRowOrderTimes())
+    }
+
+    @Test
+    fun `a title that only moved in the row is written again`() = runTest {
+        manager.updateWatchNext(listOf(watchedAt("tt1", 5_000L), watchedAt("tt2", 2_000L)))
+        manager.updateWatchNext(listOf(watchedAt("tt2", 6_000L), watchedAt("tt1", 5_000L)))
+
+        verify(exactly = 2) { programBuilder.upsertWatchNextProgram(program, "wn_tt2") }
+        verify(exactly = 1) { programBuilder.upsertWatchNextProgram(program, "wn_tt1") }
+    }
+
+    private fun watchedAt(contentId: String, at: Long) = progress(contentId, 60_000L).copy(lastWatched = at)
 
     private fun synopsis(text: String) = mockk<Meta> {
         every { description } returns text

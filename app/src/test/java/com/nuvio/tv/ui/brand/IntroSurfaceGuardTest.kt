@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.brand
 
+import android.app.ApplicationExitInfo
+import com.nuvio.tv.ui.brand.IntroSurfaceGuard.Exit
 import com.nuvio.tv.ui.brand.IntroSurfaceGuard.LastIntro
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -65,5 +67,39 @@ class IntroSurfaceGuardTest {
 
     @Test fun finishedIntroIsClean() {
         assertEquals(LastIntro.Clean, IntroSurfaceGuard.lastIntro(startedVersion = 0, unfinishedVersion = 0, version = 1700))
+    }
+
+    private fun crashed(vararg exits: Exit) = IntroSurfaceGuard.crashedDuringIntro(startedAtMs = 1_000L, exits = exits.toList())
+
+    @Test fun nativeCrashDuringTheIntroCounts() {
+        assertTrue(crashed(Exit(5_000L, ApplicationExitInfo.REASON_CRASH_NATIVE, 6)))
+        assertTrue(crashed(Exit(5_000L, ApplicationExitInfo.REASON_SIGNALED, 6)))
+        assertTrue(crashed(Exit(5_000L, ApplicationExitInfo.REASON_SIGNALED, 11)))
+    }
+
+    @Test fun forceStopAndSystemKillsAreNoCrash() {
+        assertFalse(crashed(Exit(5_000L, ApplicationExitInfo.REASON_USER_REQUESTED, 0)))
+        assertFalse(crashed(Exit(5_000L, ApplicationExitInfo.REASON_LOW_MEMORY, 0)))
+        assertFalse(crashed(Exit(5_000L, ApplicationExitInfo.REASON_SIGNALED, 9)))
+        assertFalse(crashed(Exit(5_000L, ApplicationExitInfo.REASON_SIGNALED, 15)))
+        assertFalse(crashed(Exit(5_000L, ApplicationExitInfo.REASON_CRASH, 0)))
+    }
+
+    @Test fun onlyTheStopThatEndedTheIntroIsRead() {
+        val before = Exit(500L, ApplicationExitInfo.REASON_CRASH_NATIVE, 6)
+        val ended = Exit(5_000L, ApplicationExitInfo.REASON_USER_REQUESTED, 0)
+        val later = Exit(9_000L, ApplicationExitInfo.REASON_CRASH_NATIVE, 6)
+        assertFalse(crashed(later, ended, before))
+        assertFalse("power cut: nothing recorded since the start", crashed(before))
+    }
+
+    @Test fun aBoxWithoutExitRecordsStaysCareful() {
+        assertTrue(crashed())
+        assertTrue(IntroSurfaceGuard.crashedDuringIntro(startedAtMs = 1_000L, exits = null))
+    }
+
+    @Test fun anInterruptedIntroWithoutACrashIsClean() {
+        assertEquals(LastIntro.Clean, IntroSurfaceGuard.lastIntro(startedVersion = 1706, unfinishedVersion = 0, version = 1706, crashed = false))
+        assertEquals(LastIntro.Unfinished, IntroSurfaceGuard.lastIntro(startedVersion = 1706, unfinishedVersion = 1706, version = 1706, crashed = false))
     }
 }

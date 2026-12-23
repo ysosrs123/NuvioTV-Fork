@@ -54,10 +54,10 @@ class PressSwellTest {
     @Test
     fun `the swell rides on Arc's focus decoration, reads OK without taking it, and never re-lays out`() {
         val focus = File(root, "com/nuvio/tv/ui/v2/components/NuvioFocusSurface.kt").readText()
-        assertTrue(focus.contains("Modifier.pressSwell(focused, shape"))
+        assertTrue(focus.contains("Modifier.pressSwell(press, focused)"))
         val swell = File(root, "com/nuvio/tv/ui/v2/components/PressSwell.kt").readText()
         assertTrue(swell.contains("onPreviewKeyEvent"))
-        assertTrue(swell.substringAfter("onPreviewKeyEvent").substringBefore("}.graphicsLayer").trimEnd().endsWith("false"))
+        assertTrue(swell.replace("\r", "").substringAfter("return onPreviewKeyEvent").substringBefore("\n    }\n").trimEnd().endsWith("false"))
         assertFalse(swell.contains("Modifier.scale(") || swell.contains(".size(") || swell.contains("layout {"))
         listOf("CatalogRowSection.kt", "CollectionRowSection.kt", "ContentCard.kt", "GridContentCard.kt").forEach {
             assertTrue(it, File(root, "com/nuvio/tv/ui/components/$it").readText().contains("arcPressedScale(posterCardStyle.focusedScale)"))
@@ -65,9 +65,22 @@ class PressSwellTest {
     }
 
     @Test
+    fun `the swell brings no layer of its own, so nothing comes or goes with the focus`() {
+        assertEquals(1f, PressSwell.scale(0f), 0f)
+        assertEquals(1.035f, PressSwell.scale(1f), 1e-6f)
+        val swell = File(root, "com/nuvio/tv/ui/v2/components/PressSwell.kt").readText()
+        assertFalse(swell.contains("graphicsLayer"))
+        assertFalse(swell.contains("if (!focused) return"))
+        val focus = File(root, "com/nuvio/tv/ui/v2/components/NuvioFocusSurface.kt").readText()
+        assertTrue(focus.contains("* PressSwell.scale(press?.value ?: 0f)"))
+        assertTrue(focus.contains("if (stationary) Modifier.drawPressSwell(press) else Modifier"))
+        assertTrue(focus.contains("then(pressed).then(transformLayer).then(pressedLight).then(glassDecoration)"))
+    }
+
+    @Test
     fun `an avatar that can wear a hat keeps the same layers with and without the focus`() {
         val focus = File(root, "com/nuvio/tv/ui/v2/components/NuvioFocusSurface.kt").readText()
-        assertTrue(focus.contains("if (!swellOnPress) Modifier else Modifier.pressSwell(focused, shape"))
+        assertTrue(focus.contains("val press = if (swellOnPress) rememberPressSwell(focused) else null"))
         val avatar = File(root, "com/nuvio/tv/ui/v2/components/NuvioAvatar.kt").readText()
         assertTrue(avatar.contains("swellOnPress = swellOnPress && decoration == null, over = decoration"))
         val picker = File(root, "com/nuvio/tv/ui/v2/profile/V2ProfileLanding.kt").readText()
@@ -91,7 +104,8 @@ class PressSwellTest {
     fun `Original Liquid Glass posters take the same soft light, from the shared press component`() {
         val swell = File(root, "com/nuvio/tv/ui/v2/components/PressSwell.kt").readText()
         assertTrue(swell.contains("LocalV2Appearance.current == null && arcLook() == ArcLook.LIQUID_GLASS) pressLight(shape)"))
-        assertTrue(swell.contains("if (liquid) Modifier.pressLight(shape)"))
+        val focus = File(root, "com/nuvio/tv/ui/v2/components/NuvioFocusSurface.kt").readText()
+        assertTrue(focus.contains("if (press != null && liquid) Modifier.pressLight(shape) else Modifier"))
         listOf("CatalogRowSection.kt" to "seeAllCardShape", "CollectionRowSection.kt" to "shape", "ContentCard.kt" to "cardShape",
             "GridContentCard.kt" to "cardShape").forEach { (file, shape) ->
             assertTrue(file, File(root, "com/nuvio/tv/ui/components/$file").readText().contains(".originalPressLight($shape)"))

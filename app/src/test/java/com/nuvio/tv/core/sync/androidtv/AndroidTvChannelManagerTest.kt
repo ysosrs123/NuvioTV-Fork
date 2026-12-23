@@ -2,17 +2,20 @@ package com.nuvio.tv.core.sync.androidtv
 
 import android.content.ContentResolver
 import android.content.ContentUris
+import android.content.ContentValues
 import android.content.Context
 import android.content.pm.PackageManager
 import android.database.Cursor
 import android.net.Uri
 import android.media.tv.TvContract
+import androidx.tvprovider.media.tv.PreviewProgram
 import androidx.tvprovider.media.tv.TvContractCompat
 import com.nuvio.tv.domain.model.WatchProgress
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import android.util.Log
+import io.mockk.mockkConstructor
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
 import io.mockk.verify
@@ -281,6 +284,13 @@ class AndroidTvChannelManagerTest {
     }
 
     @Test
+    fun `the held places name what was read and how often it was corrected`() {
+        val weights = mapOf("a" to "2147483645", "b" to null, "c" to "2147483647")
+        val attempts = mapOf("a" to WeightAttempt(weight = Int.MAX_VALUE, tries = 2))
+        assertEquals("2x2,none,0,new", AndroidTvChannelManager.heldWeights(listOf("a", "b", "c", "d"), weights, attempts))
+    }
+
+    @Test
     fun `a weight the provider kept from an older order is updated, then inserted fresh, then left`() {
         val first = Int.MAX_VALUE
         assertEquals(WeightFix.UPDATE, AndroidTvChannelManager.weightFix("2147483640", first, tries = 0))
@@ -378,7 +388,108 @@ class AndroidTvChannelManagerTest {
         verify(exactly = 3) { contentResolver.delete(any(), null, null) }
     }
 
+    @Test
+    fun `every column is compared, not only the last one the values hand out`() {
+        val row = mapOf<String, Any?>("title" to "Test Title", "weight" to 2147483646, "type" to 0)
+        val values = AndroidTvChannelManager.comparedValues(androidValues(row))
+
+        assertEquals(2147483646, values["weight"])
+        assertEquals("Test Title", values["title"])
+        assertEquals(AndroidTvChannelManager.COMPARED_COLUMNS.toSet(), values.keys)
+        assertTrue(AndroidTvChannelManager.storedProgramMatches(values, storedRow("2147483646")))
+        assertFalse(AndroidTvChannelManager.storedProgramMatches(values, storedRow("2147483647")))
+    }
+
+    @Test
+    fun `a wrong order held at the first sync after a start is written again`() = runTest {
+        val sent = listOf("a", "b", "c", "d", "e", "f", "g")
+        val held = listOf("e", "d", "c", "b", "a", "g", "f")
+        val stale = held.withIndex().associate { (index, key) -> key to (Int.MAX_VALUE - index).toString() }
+
+        assertEquals(6, writesAfterStart(sent, stale))
+        assertEquals(6, writesAfterStart(sent, sent.associateWith { Int.MAX_VALUE.toString() }))
+        assertEquals(7, writesAfterStart(sent, sent.associateWith { null }))
+    }
+
+    @Test
+    fun `a new title at the top moves every title below it`() = runTest {
+        val sent = listOf("new", "a", "b", "c")
+        val held = listOf("a", "b", "c").withIndex().associate { (index, key) -> key to (Int.MAX_VALUE - index).toString() }
+
+        assertEquals(3, writesAfterStart(sent, held))
+    }
+
+    @Test
+    fun `the right order held at the first sync after a start is left alone`() = runTest {
+        val sent = listOf("a", "b", "c")
+        val held = sent.withIndex().associate { (index, key) -> key to (Int.MAX_VALUE - index).toString() }
+
+        assertEquals(0, writesAfterStart(sent, held))
+    }
+
     // --- helpers ---
+
+    /** Updates sent by a manager without fingerprints when the provider holds [held] and Arc sends [sent]. */
+    private suspend fun writesAfterStart(sent: List<String>, held: Map<String, String?>): Int {
+        setupLeanback()
+        setupChannelExists()
+        val columns = AndroidTvChannelManager.COMPARED_COLUMNS
+        val rows = held.entries.toList()
+        val cursor = mockk<Cursor>(relaxed = true) {
+            var idx = -1
+            every { moveToNext() } answers { idx++; idx < rows.size }
+            every { getColumnIndexOrThrow(TvContractCompat.PreviewPrograms._ID) } returns 100
+            every { getColumnIndexOrThrow(TvContractCompat.PreviewPrograms.COLUMN_CHANNEL_ID) } returns 102
+            every { getColumnIndexOrThrow(TvContractCompat.PreviewPrograms.COLUMN_INTERNAL_PROVIDER_ID) } returns 101
+            every { getColumnIndex(any()) } answers { columns.indexOf(firstArg<String>()) }
+            every { getLong(100) } answers { idx + 1L }
+            every { getLong(102) } returns channelId
+            every { getString(101) } answers { rows[idx].key }
+            columns.forEachIndexed { index, column ->
+                every { isNull(index) } answers { storedRow(rows[idx].value)[column] == null }
+                every { getString(index) } answers { storedRow(rows[idx].value)[column] }
+            }
+        }
+        every { contentResolver.query(any(), match { it.size > 1 }, null, null, null) } returns cursor
+        var updates = 0
+        every { contentResolver.update(any(), any(), null, null) } answers { updates++; 1 }
+        var built = 0
+        mockkConstructor(PreviewProgram::class)
+        every { anyConstructed<PreviewProgram>().toContentValues() } answers {
+            androidValues(mapOf("title" to "Test Title", "weight" to Int.MAX_VALUE - built++, "type" to 0))
+        }
+        val fresh = AndroidTvChannelManager(context, prefs, dagger.Lazy { appIconManager })
+        fresh.reconcile(sent.map { fakeProgress(it, "movie") })
+        return updates
+    }
+
+    private fun storedRow(weight: String?): Map<String, String?> =
+        AndroidTvChannelManager.COMPARED_COLUMNS.associateWith { null } +
+            mapOf("title" to "Test Title", "weight" to weight, "type" to "0")
+
+    /** Values the way Android keeps them: the entry set hands out one entry that moves along. */
+    private fun androidValues(row: Map<String, Any?>): ContentValues {
+        val keys = row.keys.toList()
+        val entries = object : AbstractMutableSet<MutableMap.MutableEntry<String, Any?>>() {
+            override val size: Int get() = keys.size
+            override fun add(element: MutableMap.MutableEntry<String, Any?>): Boolean = throw UnsupportedOperationException()
+            override fun iterator(): MutableIterator<MutableMap.MutableEntry<String, Any?>> = object : MutableIterator<MutableMap.MutableEntry<String, Any?>>,
+                MutableMap.MutableEntry<String, Any?> {
+                private var at = -1
+                override fun hasNext() = at < keys.size - 1
+                override fun next(): MutableMap.MutableEntry<String, Any?> { at++; return this }
+                override fun remove(): Unit = throw UnsupportedOperationException()
+                override val key: String get() = keys[at]
+                override val value: Any? get() = row[keys[at]]
+                override fun setValue(newValue: Any?): Any? = throw UnsupportedOperationException()
+            }
+        }
+        val values = mockk<ContentValues>(relaxed = true)
+        every { values.valueSet() } returns entries
+        every { values.get(any<String>()) } answers { row[firstArg<String>()] }
+        every { values.containsKey(any()) } answers { firstArg<String>() in row }
+        return values
+    }
 
     private fun setupLeanback() {
         every { packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) } returns true

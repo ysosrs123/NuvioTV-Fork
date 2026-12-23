@@ -156,4 +156,37 @@ class ServerProfileCopyTest {
         val merged = mergeCopiedServers(source, StoredServers(), newId, withSignIns = true)!!
         assertTrue(merged.tokens.isEmpty())
     }
+
+    @Test
+    fun withSignIns_aServerTheTargetIsSignedOutOfIsSignedIn() {
+        val source = stored(connection("a"))
+        val target = stored(connection("a2", server = "s-a")).copy(tokens = emptyMap())
+        val merged = mergeCopiedServers(source, target, newId, withSignIns = true)!!
+        assertEquals(listOf("a2"), merged.connections.map { it.id })
+        assertEquals(mapOf("ref-a2" to "token-a"), merged.tokens)
+        assertNull(mergeCopiedServers(source, target, newId))
+    }
+
+    @Test
+    fun withSignIns_nothingToAddGivesNullWhenBothAreSignedOut() {
+        val source = stored(connection("a")).copy(tokens = emptyMap())
+        val target = stored(connection("a2", server = "s-a")).copy(tokens = emptyMap())
+        assertNull(mergeCopiedServers(source, target, newId, withSignIns = true))
+    }
+
+    @Test
+    fun withSignIns_theLoadedProfileNoLongerAsksForThatSignIn() {
+        val persistence = MemoryServerPersistence()
+        write(persistence, 1, stored(connection("a")))
+        write(persistence, 2, stored(connection("a2", server = "s-a")).copy(tokens = emptyMap()))
+        val repository = repositoryWith(persistence)
+        repository.selectProfile(2)
+        assertEquals(ServerFailure.AUTH_REQUIRED, repository.uiState.value.failures["a2"])
+
+        assertTrue(repository.copyConnections(1, 2, withSignIns = true))
+
+        assertNull(repository.uiState.value.failures["a2"])
+        assertEquals("token-a", repository.session("a2")?.token)
+        assertEquals("token-a", read(persistence, 2).tokens["ref-a2"])
+    }
 }

@@ -2,6 +2,8 @@ package com.nuvio.tv.core.debrid
 
 import com.nuvio.tv.domain.model.Stream
 import com.nuvio.tv.domain.model.StreamBehaviorHints
+import com.nuvio.tv.domain.model.StreamDebridCacheState
+import com.nuvio.tv.domain.model.StreamDebridCacheStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -113,6 +115,44 @@ class StreamTextSizeParserTest {
     }
 
     @Test
+    fun `an episode in a cached season pack has its own size, not the pack's`() {
+        val pack = 108_662_672_589L
+        val episode = sampleStream(
+            name = "Torrentio 4K",
+            title = "Show Seasons 1 to 5 (S01-S05)\nSeason 02/Show - S02E11.mp4\n👤 14 💾 1.48 GB ⚙️ Example",
+            description = null
+        ).cached(pack)
+        assertEquals((1.48 * 1024 * 1024 * 1024).toLong(), StreamTextSizeParser.effectiveSizeBytes(episode))
+        val formatted = episode.copy(description = "Show S02E11\n💾 1.48 GB\n📦 101.2 GB")
+        assertEquals((1.48 * 1024 * 1024 * 1024).toLong(), StreamTextSizeParser.effectiveSizeBytes(formatted))
+    }
+
+    @Test
+    fun `a cached single file keeps the service's exact size`() {
+        val exact = 58_200_000_000L
+        listOf("💾 54.2 GB", "💾 58.2 GB", "no size here").forEach { text ->
+            assertEquals(exact, StreamTextSizeParser.effectiveSizeBytes(sampleStream("Movie", text, null).cached(exact)))
+        }
+        val unknown = sampleStream("Movie", "💾 2 GB", null)
+        assertEquals(2048L * 1024 * 1024, StreamTextSizeParser.effectiveSizeBytes(unknown.cached(null)))
+        assertEquals(2048L * 1024 * 1024, StreamTextSizeParser.effectiveSizeBytes(unknown.cached(0L)))
+    }
+
+    @Test
+    fun `a speed in the text is not the file's size`() {
+        listOf("25 MB/s", "25.3 Mb/s", "25MiB / sec", "3 GB/s").forEach { assertNull(StreamTextSizeParser.sizeBytesFromText(it)) }
+        val exact = 58_200_000_000L
+        val speedOnly = sampleStream("Movie", "⚡ 25 MB/s", null)
+        assertEquals(exact, StreamTextSizeParser.effectiveSizeBytes(speedOnly.cached(exact)))
+        assertFalse(StreamTextSizeParser.writesDecimalSize(speedOnly, 25_000_000L))
+        val both = sampleStream("Movie", "25.3 Mb/s | 58.2 GB", null)
+        assertEquals((58.2 * 1024 * 1024 * 1024).toLong(), StreamTextSizeParser.sizeBytesFromStreamText(both))
+        assertEquals(exact, StreamTextSizeParser.effectiveSizeBytes(both.cached(exact)))
+        assertTrue(StreamTextSizeParser.writesDecimalSize(both, exact))
+        assertEquals((1.48 * 1024 * 1024 * 1024).toLong(), StreamTextSizeParser.sizeBytesFromText("1.48 GB / S02E11"))
+    }
+
+    @Test
     fun `a size written in units of 1000 is recognised`() {
         val comet = sampleStream(name = "[RD+] Comet 4K", title = null, description = "💾 58.2 GB 🔎 Example")
         assertTrue(StreamTextSizeParser.writesDecimalSize(comet, 58_200_000_000L))
@@ -154,6 +194,15 @@ class StreamTextSizeParserTest {
         assertTrue(StreamTextSizeParser.writesDecimalSize(sampleStream(null, null, "850 MB"), 850_000_000L))
         assertFalse(StreamTextSizeParser.writesDecimalSize(sampleStream(null, null, "811 MB"), 850_000_000L))
     }
+
+    private fun Stream.cached(size: Long?) = copy(
+        debridCacheStatus = StreamDebridCacheStatus(
+            providerId = "torbox",
+            providerName = "Torbox",
+            state = StreamDebridCacheState.CACHED,
+            cachedSize = size
+        )
+    )
 
     private fun sampleStream(name: String?, title: String?, description: String?): Stream = Stream(
         name = name,
