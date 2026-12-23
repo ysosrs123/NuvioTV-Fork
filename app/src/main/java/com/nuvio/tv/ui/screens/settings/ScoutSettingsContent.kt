@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Insights
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.QuestionAnswer
 import androidx.compose.material.icons.filled.RateReview
 import androidx.compose.material.icons.filled.Recommend
@@ -86,6 +87,7 @@ internal fun ScoutSettingsContent(
     var showThumbs by rememberSaveable { mutableStateOf(false) }
     var showLeaveOut by remember { mutableStateOf(false) }
     var showLeaveOutLanguages by remember { mutableStateOf(false) }
+    var showArtSource by remember { mutableStateOf(false) }
     var genres by remember { mutableStateOf<Map<Int, String>>(emptyMap()) }
     LaunchedEffect(Unit) { genres = viewModel.genres() }
 
@@ -117,6 +119,24 @@ internal fun ScoutSettingsContent(
                 }
             },
             onDismiss = { showLeaveOutLanguages = false }
+        )
+    }
+
+    if (showArtSource) {
+        SettingsSingleChoiceDialog(
+            title = stringResource(R.string.scout_art_source),
+            subtitle = stringResource(R.string.scout_art_dialog_sub),
+            options = listOf(
+                SettingsPickerOption(false, stringResource(R.string.scout_art_tmdb), stringResource(R.string.scout_art_tmdb_desc)),
+                SettingsPickerOption(true, stringResource(R.string.scout_art_addons), stringResource(R.string.scout_art_addons_desc))
+            ),
+            selectedValue = settings.addonArtwork,
+            width = 560.dp,
+            onOptionSelected = { addons ->
+                showArtSource = false
+                viewModel.updateSettings { it.copy(addonArtwork = addons) }
+            },
+            onDismiss = { showArtSource = false }
         )
     }
 
@@ -270,6 +290,13 @@ internal fun ScoutSettingsContent(
                     value = languageNames.filter { it.first in settings.leaveOutLanguages }.joinToString(", ") { it.second }
                         .ifBlank { stringResource(R.string.scout_leave_out_none) },
                     onClick = { showLeaveOutLanguages = true }
+                )
+                SettingsActionRow(
+                    title = stringResource(R.string.scout_art_source),
+                    leadingIcon = Icons.Default.Image,
+                    subtitle = stringResource(R.string.scout_art_source_sub),
+                    value = stringResource(if (settings.addonArtwork) R.string.scout_art_addons else R.string.scout_art_tmdb),
+                    onClick = { showArtSource = true }
                 )
             }
         }

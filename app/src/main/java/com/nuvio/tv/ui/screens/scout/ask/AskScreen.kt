@@ -132,6 +132,7 @@ import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.screens.scout.ScoutChip
 import com.nuvio.tv.ui.screens.scout.scoutReadingStyle
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.util.onMenuKey
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
 import com.nuvio.tv.ui.v2.components.ArcLook
 import com.nuvio.tv.ui.v2.components.GlassRole
@@ -238,6 +239,7 @@ internal fun AskCard(
         onClick = onClick,
         onLongClick = onLongClick,
         modifier = modifier
+            .onMenuKey(onLongClick)
             .onFocusChanged {
                 focused = it.isFocused
                 if (it.isFocused) onFocused()

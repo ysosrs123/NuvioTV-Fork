@@ -92,16 +92,31 @@ class ScoutCountryViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val source: ScoutCountryShelfSource,
     private val finder: ScoutPicksFinder,
+    private val artwork: com.nuvio.tv.core.scout.ScoutArtwork,
     store: ScoutStore
 ) : ViewModel() {
     private val _state = MutableStateFlow(ScoutCountryState(country = scoutBoxRegion().orEmpty()))
     val state: StateFlow<ScoutCountryState> = _state.asStateFlow()
     private var family: Boolean? = null
     private var kids = false
+    /** The rows as TMDB gave them, before the viewer's own titles and artwork. */
+    private var plainRows: Map<ScoutCountryRow, List<ScoutCountryTitle>> = emptyMap()
     private var loadJob: Job? = null
     private var heroJob: Job? = null
 
     init {
+        viewModelScope.launch {
+            artwork.changes.collect {
+                val plain = plainRows
+                val dressed = dress(plain)
+                if (plain !== plainRows) return@collect
+                // The logo on screen stays until its own new one is here.
+                _state.update { now -> now.copy(rows = dressed, logos = now.logos.filterKeys { it == now.focusedTitle?.pick?.key }) }
+                val shown = _state.value.focusedTitle?.pick?.takeIf { it.key in _state.value.logos } ?: return@collect
+                val logo = artwork.logoFor(shown) ?: finder.logo(shown)
+                _state.update { it.copy(logos = it.logos + (shown.key to logo)) }
+            }
+        }
         viewModelScope.launch {
             store.profile.map { it.settings.countryShelf }.distinctUntilChanged().collect { on ->
                 _state.update { it.copy(on = on) }
@@ -109,6 +124,9 @@ class ScoutCountryViewModel @Inject constructor(
             }
         }
     }
+
+    private suspend fun dress(rows: Map<ScoutCountryRow, List<ScoutCountryTitle>>): Map<ScoutCountryRow, List<ScoutCountryTitle>> =
+        rows.mapValues { (_, titles) -> artwork.forPicks(titles.map { it.pick }).zip(titles) { pick, title -> title.copy(pick = pick) } }
 
     /** Family night or a profile with a rating limit; the first call starts the rows. */
     fun setFamily(on: Boolean) {
@@ -135,10 +153,11 @@ class ScoutCountryViewModel @Inject constructor(
             } catch (e: Exception) {
                 null
             }
-            _state.update { now ->
-                val rows = scoutCountryNextRows(now.rows, now.country, result, country)
-                if (rows === now.rows) now else now.copy(country = country, rows = rows)
-            }
+            val rows = scoutCountryNextRows(plainRows, _state.value.country, result, country)
+            if (rows === plainRows) return@launch
+            plainRows = rows
+            val dressed = dress(rows)
+            _state.update { it.copy(country = country, rows = dressed) }
         }
     }
 
@@ -164,7 +183,7 @@ class ScoutCountryViewModel @Inject constructor(
         val now = _state.value
         if (key !in now.details) finder.detail(title.pick, withRating)?.let { found -> _state.update { it.copy(details = it.details + (key to found)) } }
         if (key !in now.logos) {
-            val logo = finder.logo(title.pick)
+            val logo = artwork.logoFor(title.pick) ?: finder.logo(title.pick)
             _state.update { it.copy(logos = it.logos + (key to logo)) }
         }
     }

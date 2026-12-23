@@ -140,6 +140,7 @@ class ScoutViewModel @Inject constructor(
     private val profileManager: ProfileManager,
     private val locks: ProfileLockStateDataStore,
     private val sync: ProfileSyncService,
+    private val artwork: com.nuvio.tv.core.scout.ScoutArtwork,
     store: ScoutStore,
     localAvatars: LocalProfileAvatars,
     private val avatars: AvatarRepository,
@@ -187,6 +188,8 @@ class ScoutViewModel @Inject constructor(
     private val shown = LinkedHashSet<String>()
     private val details = HashMap<String, ScoutPickDetail>()
     private val logos = HashMap<String, String?>()
+    /** The row as Scout picked it, before the viewer's own titles and artwork. */
+    private var plainRow: List<ScoutPick> = emptyList()
     private val members = HashMap<Int, ScoutGroupMember>()
     private val unlocked = HashSet<Int>()
 
@@ -200,7 +203,24 @@ class ScoutViewModel @Inject constructor(
             loadRow(0)
             if (saved) finder.refreshPool()
         }
+        viewModelScope.launch { artwork.changes.collect { redressRow() } }
         viewModelScope.launch { _state.update { it.copy(fromCountryOffered = finder.fromCountryOffered(country)) } }
+    }
+
+    /** The same titles in the same order with the art that has come in since. */
+    private suspend fun redressRow() {
+        val plain = plainRow
+        val dressed = artwork.forPicks(plain)
+        logos.clear()
+        _state.update { s ->
+            if (plain !== plainRow || s.row.map { it.key } != dressed.map { it.key }) return@update s
+            val hero = s.hero?.let { shown -> dressed.firstOrNull { it.key == shown.pick.key }?.let { shown.copy(pick = it) } ?: shown }
+            s.copy(row = dressed, hero = hero)
+        }
+        val hero = _state.value.hero?.pick ?: return
+        val logo = artwork.logoFor(hero) ?: finder.logo(hero)
+        logos[hero.key] = logo
+        _state.update { s -> if (s.hero?.pick?.key == hero.key) s.copy(heroLogo = logo) else s }
     }
 
     /** A limit added or taken away while Scout is open changes its moods and picks at once. */
@@ -265,7 +285,7 @@ class ScoutViewModel @Inject constructor(
                 }
             }
             if (key !in logos) launch {
-                val found = finder.logo(pick)
+                val found = artwork.logoFor(pick) ?: finder.logo(pick)
                 logos[key] = found
                 _state.update { s -> if (s.hero?.pick?.key == key) s.copy(heroLogo = found) else s }
             }
@@ -356,7 +376,7 @@ class ScoutViewModel @Inject constructor(
         val top = picks.firstOrNull() ?: return
         coroutineScope {
             launch { finder.detail(top, s.answers.family)?.let { noteDetail(top.key, it) } }
-            launch { logos[top.key] = finder.logo(top) }
+            launch { logos[top.key] = artwork.logoFor(top) ?: finder.logo(top) }
             launch { saveImage(top.backdrop?.let { sizedHomeArtworkUrl(it, SCOUT_BACKDROP_WIDTH) }) }
             picks.take(WARM_TILES).forEach { pick ->
                 launch { saveImage((pick.backdrop ?: pick.poster)?.let { sizedHomeArtworkUrl(it, SCOUT_TILE_IMAGE_WIDTH) }) }
@@ -376,7 +396,9 @@ class ScoutViewModel @Inject constructor(
         )
     }
 
-    private suspend fun showRow(picks: List<ScoutPick>) {
+    private suspend fun showRow(plain: List<ScoutPick>) {
+        val picks = artwork.forPicks(plain)
+        plainRow = plain
         val others = group()
         val ownPool = finder.pool()?.picked.orEmpty().map { it.key }.toSet()
         val everyone = if (others.isEmpty()) emptySet() else picks.filter { pick ->

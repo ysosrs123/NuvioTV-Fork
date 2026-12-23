@@ -1,5 +1,8 @@
 package com.nuvio.tv.ui.screens.library
 
+import com.nuvio.tv.ui.screens.settings.librarySourceLabel
+import com.nuvio.tv.ui.screens.settings.SettingsSingleChoiceDialog
+import com.nuvio.tv.ui.screens.settings.SettingsPickerOption
 import com.nuvio.tv.ui.v2.components.sidebarPageContent
 
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
@@ -215,6 +218,13 @@ fun LibraryScreen(
     val primaryFocusRequester = remember { FocusRequester() }
     val selectorFocusRequester = remember { FocusRequester() }
     val gridState = rememberLazyGridState()
+    val sourceViewModel: LibrarySourceViewModel = androidx.hilt.navigation.compose.hiltViewModel()
+    val librarySources by sourceViewModel.modes.collectAsState()
+    val sourceFocusRequester = remember { FocusRequester() }
+    var showSourceDialog by remember { mutableStateOf(false) }
+    var returnToSource by remember { mutableStateOf(false) }
+    // The source just chosen here: its first load gives focus back to the button, not to a poster.
+    var chosenSource by remember { mutableStateOf<LibrarySourceMode?>(null) }
     var pendingPrimaryFocus by remember { mutableStateOf(true) }
     var restoreSettling by remember { mutableStateOf(false) }
     val inheritedBringIntoViewSpec = LocalBringIntoViewSpec.current
@@ -277,7 +287,25 @@ fun LibraryScreen(
         }
     }
 
+    LaunchedEffect(showSourceDialog) {
+        if (showSourceDialog || !returnToSource) return@LaunchedEffect
+        returnToSource = false
+        requestLibraryFocus { sourceFocusRequester.requestFocus() }
+    }
+
+    LaunchedEffect(uiState.isLoading, uiState.sourceMode, chosenSource) {
+        if (chosenSource == null || uiState.isLoading || uiState.sourceMode != chosenSource) return@LaunchedEffect
+        delay(SOURCE_SETTLE_MS)
+        chosenSource = null
+    }
+
     LaunchedEffect(uiState.isLoading, uiState.sourceMode, uiState.listTabs.size) {
+        if (!uiState.isLoading && pendingPrimaryFocus && chosenSource != null && viewMode == LibraryViewMode.Saved) {
+            if (requestLibraryFocus { sourceFocusRequester.requestFocus() }) {
+                pendingPrimaryFocus = false
+                return@LaunchedEffect
+            }
+        }
         if (!uiState.isLoading && pendingPrimaryFocus && viewMode == LibraryViewMode.Servers && serverFocusTarget != null) {
             pendingPrimaryFocus = false
         }
@@ -457,6 +485,17 @@ fun LibraryScreen(
                                 }
                             )
                         }
+                    }
+                } else if (viewMode == LibraryViewMode.Saved && librarySources.size > 1) {
+                    {
+                        LibrarySourceButton(
+                            label = librarySourceLabel(uiState.sourceMode),
+                            focusRequester = sourceFocusRequester,
+                            onClick = {
+                                returnToSource = true
+                                showSourceDialog = true
+                            }
+                        )
                     }
                 } else {
                     null
@@ -792,6 +831,25 @@ fun LibraryScreen(
     }
 
     val posterOptionsState by viewModel.posterOptions.state.collectAsState()
+    if (showSourceDialog) {
+        SettingsSingleChoiceDialog(
+            title = stringResource(R.string.trakt_library_source_dialog_title),
+            subtitle = stringResource(R.string.tracking_library_source_dialog_subtitle),
+            options = librarySources.map { SettingsPickerOption(it, librarySourceLabel(it)) },
+            selectedValue = uiState.sourceMode,
+            onOptionSelected = { mode ->
+                if (mode != uiState.sourceMode) {
+                    chosenSource = mode
+                    sourceViewModel.choose(mode)
+                }
+                showSourceDialog = false
+            },
+            onDismiss = { showSourceDialog = false },
+            width = 620.dp,
+            maxHeight = 340.dp
+        )
+    }
+
     com.nuvio.tv.ui.components.posteroptions.PosterOptionsHost(
         state = posterOptionsState,
         controller = viewModel.posterOptions,
@@ -799,6 +857,36 @@ fun LibraryScreen(
             onNavigateToDetail(id, type, addonBaseUrl.takeIf { it.isNotBlank() })
         }
     )
+}
+
+private const val SOURCE_SETTLE_MS = 1_500L
+
+/** Which service the saved library comes from, in the tabs' own style. */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun LibrarySourceButton(label: String, focusRequester: FocusRequester, onClick: () -> Unit) {
+    val arc = LocalV2Appearance.current != null
+    Button(
+        onClick = onClick,
+        shape = ButtonDefaults.shape(if (arc) RoundedCornerShape(12.dp) else RoundedCornerShape(50)),
+        scale = ButtonDefaults.scale(focusedScale = if (arc) 1f else 1.1f),
+        modifier = Modifier
+            .nuvioControlSurface(RoundedCornerShape(12.dp))
+            .focusRequester(focusRequester),
+        colors = ButtonDefaults.colors(
+            containerColor = if (arc) Color.Transparent else NuvioTheme.colors.BackgroundCard,
+            focusedContainerColor = if (arc) Color.Transparent else NuvioTheme.colors.FocusBackground,
+            focusedContentColor = if (arc) Color.White else NuvioTheme.colors.Primary,
+            contentColor = NuvioTheme.colors.TextPrimary
+        )
+    ) {
+        Text(text = stringResource(R.string.library_source_button, label), maxLines = 1)
+        Icon(
+            imageVector = Icons.Default.KeyboardArrowDown,
+            contentDescription = null,
+            modifier = Modifier.padding(start = NuvioTheme.spacing.xs)
+        )
+    }
 }
 
 @OptIn(ExperimentalTvMaterial3Api::class)

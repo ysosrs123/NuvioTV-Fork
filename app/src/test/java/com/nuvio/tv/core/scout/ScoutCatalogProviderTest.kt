@@ -102,7 +102,10 @@ class ScoutCatalogProviderTest {
         assertTrue(p.addonsFlow().first().isEmpty())
     }
 
-    private val artwork = mockk<ScoutArtwork> { coEvery { withPattern(any(), any()) } answers { firstArg() } }
+    private val artwork = mockk<ScoutArtwork> {
+        coEvery { withPattern(any(), any()) } answers { firstArg() }
+        io.mockk.every { changes } returns kotlinx.coroutines.flow.emptyFlow()
+    }
 
     @Test
     fun `saved rows follow the poster address too`() {

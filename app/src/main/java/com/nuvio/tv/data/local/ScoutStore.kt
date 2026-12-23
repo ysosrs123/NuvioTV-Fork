@@ -59,6 +59,7 @@ class ScoutStore @Inject constructor(
     private val useTrackerRatings = booleanPreferencesKey("use_tracker_ratings")
     private val menuVisible = booleanPreferencesKey("menu_visible")
     private val countryShelf = booleanPreferencesKey("country_shelf")
+    private val addonArtwork = booleanPreferencesKey("addon_artwork")
     private val dismissed = stringSetPreferencesKey("import_dismissed")
 
     private val _pendingAsk = MutableStateFlow<ScoutAskTarget?>(null)
@@ -234,6 +235,7 @@ class ScoutStore @Inject constructor(
             it[useTrackerRatings] = next.useTrackerRatings
             it[menuVisible] = next.menuVisible
             it[countryShelf] = next.countryShelf
+            it[addonArtwork] = next.addonArtwork
         }
     }
 
@@ -257,7 +259,8 @@ class ScoutStore @Inject constructor(
         sendToTrackers = p[sendToTrackers] ?: false,
         useTrackerRatings = p[useTrackerRatings] ?: true,
         menuVisible = p[menuVisible] ?: true,
-        countryShelf = p[countryShelf] ?: true
+        countryShelf = p[countryShelf] ?: true,
+        addonArtwork = p[addonArtwork] ?: false
     )
 
     private fun readProfile(profileId: Int, p: Preferences): ScoutProfile {

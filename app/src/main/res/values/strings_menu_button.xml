@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_button_outside_player">Outside the player</string>
+    <string name="menu_button_in_player">In the player</string>
+    <string name="menu_button_title">Open the long-press menu with</string>
+    <string name="menu_button_subtitle">For remotes that can\'t hold a button down. Opens the same menu as holding OK.</string>
+    <string name="menu_button_none_desc">Coloured buttons do nothing outside the player</string>
+    <string name="menu_button_dialog_subtitle">In the player the button keeps its own job.</string>
+</resources>

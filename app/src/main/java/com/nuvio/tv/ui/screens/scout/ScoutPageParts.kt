@@ -72,6 +72,7 @@ import com.nuvio.tv.core.image.sizedHomeArtworkUrl
 import com.nuvio.tv.ui.components.NuvioScrollDefaults
 import com.nuvio.tv.ui.screens.home.MODERN_LANDSCAPE_LOGO_GRADIENT
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.util.onMenuKey
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
 import com.nuvio.tv.ui.v2.components.GlassRole
 import com.nuvio.tv.ui.v2.components.arcSurfaceColor
@@ -321,6 +322,7 @@ internal fun ScoutWideTile(
         onClick = onClick,
         onLongClick = onLongClick,
         modifier = modifier
+            .onMenuKey(onLongClick)
             .size(width = height * 16f / 9f, height = height)
             .onFocusChanged {
                 focused = it.isFocused

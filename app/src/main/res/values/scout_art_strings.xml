@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_art_tmdb" translatable="false">TMDB</string>
+    <string name="scout_art_source">Titles and artwork</string>
+    <string name="scout_art_source_sub">Where Scout\'s titles, posters and backdrops come from. Its picks always use TMDB.</string>
+    <string name="scout_art_dialog_sub">Your Custom Poster Source still replaces posters with either choice.</string>
+    <string name="scout_art_tmdb_desc">TMDB\'s titles and pictures. Quickest to load.</string>
+    <string name="scout_art_addons">My add-ons first</string>
+    <string name="scout_art_addons_desc">Titles and pictures from your add-ons, like the rest of Home. TMDB fills in what they don\'t have.</string>
+</resources>

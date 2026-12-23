@@ -109,7 +109,7 @@ class ScoutCatalogProvider @Inject constructor(
         combine(engine.pool, store.profile, LocaleCache.tags, tileHeroes) { pool, profile, _, _ -> tilesFor(pool, profile) }.distinctUntilChanged()
 
     override val rowChanges: Flow<Unit> = if (!ScoutFeature.available) kotlinx.coroutines.flow.emptyFlow() else
-        merge(folderSupport.changes, engine.pool.drop(1).map { })
+        merge(folderSupport.changes, engine.pool.drop(1).map { }, artwork.changes)
 
     override val defaultFirstKeys: List<String>
         get() = listOf(

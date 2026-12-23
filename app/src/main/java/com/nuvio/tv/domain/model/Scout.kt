@@ -53,7 +53,9 @@ data class ScoutSettings(
     val sendToTrackers: Boolean = false,
     val useTrackerRatings: Boolean = true,
     val menuVisible: Boolean = true,
-    val countryShelf: Boolean = true
+    val countryShelf: Boolean = true,
+    /** Titles and artwork from the viewer's add-ons first, TMDB where they have none. */
+    val addonArtwork: Boolean = false
 )
 
 data class ScoutProfile(

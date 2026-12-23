@@ -10,11 +10,13 @@ import com.nuvio.tv.data.local.LayoutPreferenceDataStore
 import com.nuvio.tv.data.local.TmdbSettingsDataStore
 import com.nuvio.tv.domain.model.Meta
 import com.nuvio.tv.domain.model.MetaPreview
+import com.nuvio.tv.domain.model.ScoutPick
 import com.nuvio.tv.domain.repository.MetaRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -33,8 +35,16 @@ class ScoutArtwork @Inject constructor(
     private val metadata: TmdbMetadataService,
     private val tmdbSettings: TmdbSettingsDataStore,
     private val layout: LayoutPreferenceDataStore,
-    private val metaRepository: dagger.Lazy<MetaRepository>
+    private val metaRepository: dagger.Lazy<MetaRepository>,
+    private val own: ScoutAddonArt
 ) {
+    /** Fires when titles already on screen have new art. */
+    val changes: Flow<Unit> get() = own.changes
+
+    suspend fun forPicks(picks: List<ScoutPick>): List<ScoutPick> = own.forPicks(picks)
+
+    suspend fun logoFor(pick: ScoutPick): String? = own.logoFor(pick)
+
     /** Full follow for a short list: add-on art, then the custom poster address for [screen]. */
     suspend fun follow(items: List<MetaPreview>, screen: CustomPosterScreen): List<MetaPreview> {
         val pattern = patternForScreen(
@@ -43,10 +53,11 @@ class ScoutArtwork @Inject constructor(
             layout.customPosterEnabledScreens.first()
         )
         val settings = tmdbSettings.settings.first()
+        val addonsFirst = own.isOn()
         return eachAtOnce(items) { item ->
             withTimeoutOrNull(TITLE_BUDGET_MS) {
                 val imdb = imdbId(item)
-                val addon = if (settings.enabled && settings.useArtwork) null else imdb?.let { addonMeta(item, it) }
+                val addon = if (!addonsFirst && settings.enabled && settings.useArtwork) null else imdb?.let { addonMeta(item, it) }
                 val extra = extras(item, settings.language)
                 item.withChosenArt(
                     imdb = imdb,
@@ -54,16 +65,18 @@ class ScoutArtwork @Inject constructor(
                     background = addon?.background ?: extra?.backdrop,
                     logo = addon?.logo ?: extra?.logo,
                     runtime = extra?.runtimeMinutes?.toString(),
-                    genres = extra?.genres.orEmpty()
+                    genres = extra?.genres.orEmpty(),
+                    name = addon?.name?.takeIf { addonsFirst }
                 ).withCustomPosterUrl(pattern)
             } ?: item.withCustomPosterUrl(pattern)
         }
     }
 
-    /** For long rows: only the custom poster address, so a Home row never makes a call per title to an add-on. */
+    /** For long rows: the add-on art already here when the viewer chose that, then the custom poster address. Never waits for an add-on. */
     suspend fun withPattern(items: List<MetaPreview>, pattern: String): List<MetaPreview> {
-        if (pattern.isBlank()) return items
-        return eachAtOnce(items) { item ->
+        val shown = own.forItems(items)
+        if (pattern.isBlank()) return shown
+        return eachAtOnce(shown) { item ->
             val imdb = withTimeoutOrNull(ID_BUDGET_MS) { imdbId(item) }
             item.copy(imdbId = imdb ?: item.imdbId).withCustomPosterUrl(pattern)
         }
@@ -106,8 +119,10 @@ internal fun MetaPreview.withChosenArt(
     background: String?,
     logo: String?,
     runtime: String? = null,
-    genres: List<String> = emptyList()
+    genres: List<String> = emptyList(),
+    name: String? = null
 ): MetaPreview = copy(
+    name = name?.takeIf(String::isNotBlank) ?: this.name,
     imdbId = imdb ?: imdbId,
     poster = poster?.takeIf(String::isNotBlank) ?: this.poster,
     background = background?.takeIf(String::isNotBlank) ?: this.background,
