@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_delay_for_dolby_digital">इस डिवाइस पर Dolby Digital के लिए</string>
+    <string name="audio_delay_for_hd">इस डिवाइस पर TrueHD और DTS के लिए</string>
+    <string name="audio_delay_for_pcm">इस डिवाइस पर Arc द्वारा डिकोड की गई ध्वनि के लिए</string>
+</resources>

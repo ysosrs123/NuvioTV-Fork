@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_art_source">Títulos e imagens</string>
+    <string name="scout_art_source_sub">De onde vêm os títulos, pôsteres e fundos do Scout. As sugestões sempre usam o TMDB.</string>
+    <string name="scout_art_dialog_sub">Sua fonte de pôsteres personalizada continua substituindo os pôsteres nas duas opções.</string>
+    <string name="scout_art_tmdb_desc">Títulos e imagens do TMDB. O mais rápido para carregar.</string>
+    <string name="scout_art_addons">Meus addons primeiro</string>
+    <string name="scout_art_addons_desc">Títulos e imagens dos seus addons, como no resto da Início. O TMDB completa o que faltar.</string>
+</resources>

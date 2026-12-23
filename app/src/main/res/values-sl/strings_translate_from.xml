@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_subs_from_title">Prevedi iz: %1$s</string>
+    <string name="ai_subs_from_picker">Prevedi iz</string>
+    <string name="ai_subs_from_auto">Samodejno: %1$s</string>
+    <string name="ai_subs_from_auto_short">Samodejno</string>
+    <string name="ai_subs_from_file">Iz datoteke</string>
+</resources>

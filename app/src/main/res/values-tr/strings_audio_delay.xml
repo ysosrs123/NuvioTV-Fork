@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_delay_for_dolby_digital">Bu cihazda Dolby Digital için</string>
+    <string name="audio_delay_for_hd">Bu cihazda TrueHD ve DTS için</string>
+    <string name="audio_delay_for_pcm">Bu cihazda Arc’ın çözdüğü ses için</string>
+</resources>

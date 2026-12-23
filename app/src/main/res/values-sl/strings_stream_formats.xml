@@ -176,7 +176,7 @@
     <string name="start_exact_timings_sub">Začetek nastavi te tri skupaj; zdaj: %1$s.</string>
     <string name="addon_mode_dialog_sub">%1$s svoje streame že razvršča. Izberite, kako jih obravnava Arc.</string>
     <string name="addon_mode_addon">Naj odloča moj dodatek</string>
-    <string name="addon_mode_addon_sub">Ohrani njegov vrstni red. Arc skrije le, kar ta televizor ne predvaja.</string>
+    <string name="addon_mode_addon_sub">Ohrani njegov vrstni red. Arc skrije, česar ta televizor ne predvaja in kar nastavite na »Nikoli«.</string>
     <string name="addon_mode_blend">Mešano</string>
     <string name="addon_mode_blend_sub">Ohrani njegov vrstni red znotraj Arcovih skupin: Najboljše ujemanje, Tudi dobro in tako naprej.</string>
     <string name="addon_mode_arc">Odloča Arc</string>

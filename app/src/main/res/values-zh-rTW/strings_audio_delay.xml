@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_delay_for_dolby_digital">用於此裝置上的 Dolby Digital</string>
+    <string name="audio_delay_for_hd">用於此裝置上的 TrueHD 和 DTS</string>
+    <string name="audio_delay_for_pcm">用於此裝置上由 Arc 解碼的聲音</string>
+</resources>

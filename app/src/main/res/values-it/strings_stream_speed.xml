@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_choice_within_speed">Resta entro la mia velocità internet</string>
+    <string name="stream_choice_within_speed_sub">I file che possono richiedere più della velocità misurata scendono nell’elenco. Se disattivato, sono ordinati per qualità e compare solo l’avviso.</string>
+    <string name="stream_choice_best_quality_sub">Riproduce il primo stream del tuo stile di visione.</string>
+</resources>

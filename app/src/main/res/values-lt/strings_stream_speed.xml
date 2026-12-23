@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_choice_within_speed">Neviršyti mano interneto greičio</string>
+    <string name="stream_choice_within_speed_sub">Failai, kuriems gali reikėti daugiau nei išmatuotas greitis, sąraše yra žemiau. Išjungus jie rikiuojami pagal kokybę ir rodomas tik įspėjimas.</string>
+    <string name="stream_choice_best_quality_sub">Paleidžia viršutinį srautą pagal jūsų žiūrėjimo stilių.</string>
+</resources>

@@ -787,7 +787,7 @@
     <string name="autoplay_regex_title">正規表現パターン</string>
     <string name="autoplay_no_items">利用可能なアイテムがありません</string>
     <string name="autoplay_mode_manual_desc">常にソースリストを表示して選択する</string>
-    <string name="autoplay_mode_first_desc">「ソースの並べ替え」の順で、リストの先頭のソースを自動的に再生</string>
+    <string name="autoplay_mode_first_desc">リストの先頭のソースを自動的に再生</string>
     <string name="autoplay_mode_regex_desc">正規表現パターンに一致する最初のソースを再生</string>
     <string name="autoplay_scope_all_desc">自動再生はインストール済みアドオンと有効なプラグインの両方を使用できます</string>
     <string name="autoplay_scope_addons_desc">自動再生はインストール済みアドオンのストリームのみを対象とします</string>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_list_extras">Додаткові елементи на сторінці потоків</string>
+    <string name="stream_list_extras_sub">Грати найкращий, сортування, фільтр, заголовки груп і причини. Якщо вимкнено, видно лише список у тому самому порядку.</string>
+</resources>

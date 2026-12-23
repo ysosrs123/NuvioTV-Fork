@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_button_outside_player">מחוץ לנגן</string>
+    <string name="menu_button_in_player">בנגן</string>
+    <string name="menu_button_title">פתיחת תפריט הלחיצה הארוכה באמצעות</string>
+    <string name="menu_button_subtitle">לשלטים שאי אפשר להחזיק בהם כפתור לחוץ. פותח את אותו תפריט כמו לחיצה ארוכה על OK.</string>
+    <string name="menu_button_none_desc">הכפתורים הצבעוניים לא עושים דבר מחוץ לנגן</string>
+    <string name="menu_button_dialog_subtitle">בנגן הכפתור שומר על הפעולה שלו.</string>
+</resources>

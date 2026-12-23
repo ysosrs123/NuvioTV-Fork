@@ -30,7 +30,6 @@
     <string name="stream_choice_advanced_rules">Розширені правила</string>
     <string name="stream_choice_advanced_rules_subtitle">Списки бажаного, обов\'язкового й прихованого, реліз-групи та порядок.</string>
     <string name="stream_choice_sort_custom_subtitle">Порядок списку потоків. Обидва варіанти сортування дотримуються порядку роздільної здатності з ваших Розширених правил.</string>
-    <string name="stream_choice_sort_styled_subtitle">Стиль перегляду визначає порядок списку. Цей варіант використовується стилем «Користувацький».</string>
     <string name="stream_choice_advanced_rules_custom_only">Використовується стилем «Користувацький».</string>
     <string name="stream_style_recommended">Рекомендовано для цього ТВ</string>
     <string name="stream_style_recommended_description">Найкраще, що цей ТВ і звукова система справді покажуть за вашої швидкості інтернету.</string>

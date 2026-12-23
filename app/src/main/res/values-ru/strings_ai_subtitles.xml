@@ -3,9 +3,6 @@
     <string name="ai_subs_badge">ИИ</string>
     <string name="ai_subs_translate_into">Перевести на %1$s</string>
     <string name="ai_subs_from_service">С английского · %1$s</string>
-    <string name="ai_subs_source">Источник: %1$s</string>
-    <string name="ai_subs_source_stream">Источник: субтитры потока</string>
-    <string name="ai_subs_source_file">Источник: субтитры из файла</string>
     <string name="ai_subs_from_service_rougher">С английского · %1$s · менее точно</string>
     <string name="ai_subs_from_english_instead">Вместо этого с английского · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">Вместо этого с английского · %1$s · менее точно</string>

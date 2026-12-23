@@ -935,7 +935,7 @@
     <string name="autoplay_regex_title">正则表达式模式</string>
     <string name="autoplay_no_items">没有可用的项目</string>
     <string name="autoplay_mode_manual_desc">始终显示来源列表，让我自己选择。</string>
-    <string name="autoplay_mode_first_desc">按“排序来源”的顺序，自动播放列表最上方的来源。</string>
+    <string name="autoplay_mode_first_desc">自动播放列表最上方的来源。</string>
     <string name="autoplay_mode_regex_desc">播放文字符合您正则表达式模式的第一个来源。</string>
     <string name="autoplay_scope_all_desc">自动播放可以使用已安装的扩展和已启用的插件。</string>
     <string name="autoplay_scope_addons_desc">自动播放仅考虑来自已安装扩展的流。</string>

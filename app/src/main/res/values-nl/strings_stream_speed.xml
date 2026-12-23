@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_choice_within_speed">Binnen mijn internetsnelheid blijven</string>
+    <string name="stream_choice_within_speed_sub">Bestanden die meer dan je gemeten snelheid nodig kunnen hebben, komen lager in de lijst. Uit sorteert ze op kwaliteit en toont alleen de waarschuwing.</string>
+    <string name="stream_choice_best_quality_sub">Speelt de bovenste stream van je kijkstijl.</string>
+</resources>

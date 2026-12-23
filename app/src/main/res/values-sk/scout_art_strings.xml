@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_art_source">Názvy a obrázky</string>
+    <string name="scout_art_source_sub">Odkiaľ pochádzajú názvy, plagáty a pozadia v Scoute. Návrhy vždy používajú TMDB.</string>
+    <string name="scout_art_dialog_sub">Váš vlastný zdroj plagátov nahrádza plagáty pri oboch možnostiach.</string>
+    <string name="scout_art_tmdb_desc">Názvy a obrázky z TMDB. Načítajú sa najrýchlejšie.</string>
+    <string name="scout_art_addons">Najprv moje doplnky</string>
+    <string name="scout_art_addons_desc">Názvy a obrázky z vašich doplnkov, ako na zvyšku domovskej obrazovky. TMDB doplní, čo chýba.</string>
+</resources>

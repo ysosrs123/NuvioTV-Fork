@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_art_source">Címek és képek</string>
+    <string name="scout_art_source_sub">Honnan származnak a Scout címei, poszterei és hátterei. Az ajánlások mindig a TMDB-t használják.</string>
+    <string name="scout_art_dialog_sub">A saját poszterforrásod mindkét választásnál továbbra is lecseréli a posztereket.</string>
+    <string name="scout_art_tmdb_desc">A TMDB címei és képei. Ezek töltődnek be a leggyorsabban.</string>
+    <string name="scout_art_addons">Először a kiegészítőim</string>
+    <string name="scout_art_addons_desc">Címek és képek a kiegészítőidből, mint a kezdőlap többi részén. A TMDB pótolja, ami hiányzik.</string>
+</resources>

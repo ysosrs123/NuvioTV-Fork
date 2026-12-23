@@ -176,7 +176,7 @@
     <string name="start_exact_timings_sub">Старт задаёт эти три значения вместе; сейчас: %1$s.</string>
     <string name="addon_mode_dialog_sub">%1$s уже сортирует свои потоки. Выберите, как Arc с ними поступает.</string>
     <string name="addon_mode_addon">Пусть решает мой аддон</string>
-    <string name="addon_mode_addon_sub">Сохраняет его порядок. Arc скрывает только то, что этот ТВ не воспроизводит.</string>
+    <string name="addon_mode_addon_sub">Сохраняет его порядок. Arc скрывает то, что этот ТВ не воспроизводит, и то, для чего выбрано «Никогда».</string>
     <string name="addon_mode_blend">Смешанно</string>
     <string name="addon_mode_blend_sub">Сохраняет его порядок внутри групп Arc: «Лучшее совпадение», «Тоже хорошие» и так далее.</string>
     <string name="addon_mode_arc">Решает Arc</string>

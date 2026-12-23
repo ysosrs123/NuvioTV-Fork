@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_list_extras">Додатне контроле на страници стримова</string>
+    <string name="stream_list_extras_sub">Репродукуј најбољи, ређање, филтер, наслови група и разлози. Искључено приказује само листу истим редом.</string>
+</resources>

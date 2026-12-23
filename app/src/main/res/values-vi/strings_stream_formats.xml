@@ -173,7 +173,7 @@
     <string name="start_exact_timings_sub">Bắt đầu đặt cùng lúc ba mục này; hiện tại: %1$s.</string>
     <string name="addon_mode_dialog_sub">%1$s đã tự sắp xếp các luồng của nó. Chọn cách Arc xử lý chúng.</string>
     <string name="addon_mode_addon">Để tiện ích của tôi quyết định</string>
-    <string name="addon_mode_addon_sub">Giữ thứ tự của nó. Arc chỉ ẩn những gì TV này không phát được.</string>
+    <string name="addon_mode_addon_sub">Giữ thứ tự của nó. Arc ẩn những gì TV này không phát được và những gì bạn đặt là “Không bao giờ”.</string>
     <string name="addon_mode_blend">Kết hợp</string>
     <string name="addon_mode_blend_sub">Giữ thứ tự của nó trong các nhóm của Arc: Phù hợp nhất, Cũng tốt, v.v.</string>
     <string name="addon_mode_arc">Arc quyết định</string>

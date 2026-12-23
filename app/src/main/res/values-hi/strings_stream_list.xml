@@ -9,7 +9,7 @@
     </plurals>
     <string name="stream_list_count_filtered">%2$d में से %1$d</string>
     <string name="stream_list_heading_end">%1$s · %2$s</string>
-    <string name="stream_list_hidden_rules">आपके क्वालिटी नियमों ने छिपाई (%d)</string>
+    <string name="stream_list_hidden_rules">आपके एडवांस्ड नियमों ने छिपाई (%d)</string>
     <string name="stream_list_show">दिखाएँ</string>
     <string name="stream_list_hide">छिपाएँ</string>
     <plurals name="stream_list_also_on">
@@ -22,7 +22,7 @@
     <string name="stream_list_sort_subtitle">सिर्फ़ इस बार के लिए। आपकी सेव की गई सेटिंग वैसी ही रहती हैं।</string>
     <string name="stream_list_sort_best">सबसे अच्छा मेल</string>
     <string name="stream_list_sort_best_style">आपकी देखने की शैली</string>
-    <string name="stream_list_sort_best_rules">आपके क्वालिटी नियम</string>
+    <string name="stream_list_sort_best_rules">आपके एडवांस्ड नियम</string>
     <string name="stream_list_sort_addons">आपके ऐडऑन का क्रम</string>
     <string name="stream_list_sort_addons_desc">जैसे आपके ऐडऑन उन्हें सूचीबद्ध करते हैं</string>
     <string name="stream_list_sort_resolution">रिज़ॉल्यूशन, फिर साइज़</string>

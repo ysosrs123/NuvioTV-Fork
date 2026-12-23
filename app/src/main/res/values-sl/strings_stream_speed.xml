@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_choice_within_speed">Ostani v okviru moje hitrosti interneta</string>
+    <string name="stream_choice_within_speed_sub">Datoteke, ki morda potrebujejo več od izmerjene hitrosti, so nižje na seznamu. Ko je izklopljeno, so razvrščene po kakovosti in vidno je le opozorilo.</string>
+    <string name="stream_choice_best_quality_sub">Predvaja prvi tok vašega sloga gledanja.</string>
+</resources>

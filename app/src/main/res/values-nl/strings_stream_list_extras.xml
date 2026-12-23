@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_list_extras">Extra knoppen op de streampagina</string>
+    <string name="stream_list_extras_sub">Beste afspelen, sorteren, filter, groepskoppen en redenen. Uit toont alleen de lijst in dezelfde volgorde.</string>
+</resources>

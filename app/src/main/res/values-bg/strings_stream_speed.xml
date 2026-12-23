@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_choice_within_speed">В рамките на моята интернет скорост</string>
+    <string name="stream_choice_within_speed_sub">Файловете, които може да искат повече от измерената скорост, слизат по-долу в списъка. Изключено ги подрежда по качество и показва само предупреждението.</string>
+    <string name="stream_choice_best_quality_sub">Пуска най-горния поток според Вашия стил на гледане.</string>
+</resources>

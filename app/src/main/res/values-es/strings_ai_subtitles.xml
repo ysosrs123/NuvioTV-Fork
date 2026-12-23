@@ -3,9 +3,6 @@
     <string name="ai_subs_badge">IA</string>
     <string name="ai_subs_translate_into">Traducir al %1$s</string>
     <string name="ai_subs_from_service">Del inglés · %1$s</string>
-    <string name="ai_subs_source">Fuente: %1$s</string>
-    <string name="ai_subs_source_stream">Fuente: el subtítulo del stream</string>
-    <string name="ai_subs_source_file">Fuente: el subtítulo del propio archivo</string>
     <string name="ai_subs_from_service_rougher">Del inglés · %1$s · menos precisa</string>
     <string name="ai_subs_from_english_instead">Del inglés en su lugar · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">Del inglés en su lugar · %1$s · menos precisa</string>

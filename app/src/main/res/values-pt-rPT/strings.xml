@@ -758,7 +758,7 @@
     <string name="autoplay_regex_title">Expressão regex</string>
     <string name="autoplay_no_items">Nenhum item disponível</string>
     <string name="autoplay_mode_manual_desc">Mostrar sempre a lista de fontes e deixar-me escolher.</string>
-    <string name="autoplay_mode_first_desc">Reproduzir automaticamente a fonte no topo da lista, pela ordem de Ordenar fontes.</string>
+    <string name="autoplay_mode_first_desc">Reproduzir automaticamente a fonte no topo da lista.</string>
     <string name="autoplay_mode_regex_desc">Reproduzir a primeira fonte cujo texto corresponda ao teu padrão regex.</string>
     <string name="autoplay_scope_all_desc">A reprodução automática pode usar tanto extensões instaladas como plugins ativados.</string>
     <string name="autoplay_scope_addons_desc">A reprodução automática considera apenas fontes provenientes das tuas extensões instaladas.</string>

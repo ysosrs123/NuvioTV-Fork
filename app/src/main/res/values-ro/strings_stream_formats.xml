@@ -175,7 +175,7 @@
     <string name="start_exact_timings_sub">Pornirea setează aceste trei valori împreună; acum: %1$s.</string>
     <string name="addon_mode_dialog_sub">%1$s își sortează deja stream-urile. Alege cum să le trateze Arc.</string>
     <string name="addon_mode_addon">Las addon-ul meu să decidă</string>
-    <string name="addon_mode_addon_sub">Păstrează ordinea lui. Arc ascunde doar ce nu poate reda acest TV.</string>
+    <string name="addon_mode_addon_sub">Păstrează ordinea lui. Arc ascunde ce nu poate reda acest TV și ce setezi pe „Niciodată”.</string>
     <string name="addon_mode_blend">Amestec</string>
     <string name="addon_mode_blend_sub">Păstrează ordinea lui în grupurile Arc: Cea mai bună potrivire, Bune și ele și așa mai departe.</string>
     <string name="addon_mode_arc">Arc decide</string>

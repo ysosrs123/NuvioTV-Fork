@@ -688,7 +688,7 @@
     <string name="autoplay_regex_title">Vzorec regularnega izraza</string>
     <string name="autoplay_no_items">Ni razpoložljivih elementov</string>
     <string name="autoplay_mode_manual_desc">Vedno prikaži seznam virov in mi dovoli izbiro.</string>
-    <string name="autoplay_mode_first_desc">Samodejno predvajaj vir na vrhu seznama, po vrstnem redu iz Razvrsti vire.</string>
+    <string name="autoplay_mode_first_desc">Samodejno predvajaj vir na vrhu seznama.</string>
     <string name="autoplay_mode_regex_desc">Predvajaj prvi vir, katerega besedilo se ujema z vašim regularnim izrazom.</string>
     <string name="autoplay_scope_all_desc">Samodejno predvajanje lahko uporablja nameščene dodatke in omogočene vtičnike.</string>
     <string name="autoplay_scope_addons_desc">Samodejno predvajanje upošteva le prenose iz nameščenih dodatkov.</string>

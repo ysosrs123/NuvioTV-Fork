@@ -27,7 +27,6 @@
     <string name="stream_choice_advanced_rules">進階規則</string>
     <string name="stream_choice_advanced_rules_subtitle">偏好、必要和隱藏清單、發行組及排序。</string>
     <string name="stream_choice_sort_custom_subtitle">串流清單的順序。兩個排序選項都遵循進階規則中的解析度順序。</string>
-    <string name="stream_choice_sort_styled_subtitle">觀影風格決定清單的順序。此選項由自訂風格使用。</string>
     <string name="stream_choice_advanced_rules_custom_only">由自訂風格使用。</string>
     <string name="stream_style_recommended">推薦用於此電視</string>
     <string name="stream_style_recommended_description">在您的網速範圍內，此電視和音響系統真正能呈現的最佳效果。</string>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_choice_within_speed">Držet se rychlosti mého internetu</string>
+    <string name="stream_choice_within_speed_sub">Soubory, které mohou potřebovat víc než naměřenou rychlost, jsou v seznamu níž. Po vypnutí se řadí podle kvality a zobrazí se jen upozornění.</string>
+    <string name="stream_choice_best_quality_sub">Přehraje první stream podle vašeho stylu sledování.</string>
+</resources>

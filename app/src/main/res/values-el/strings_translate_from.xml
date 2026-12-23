@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_subs_from_title">Μετάφραση από: %1$s</string>
+    <string name="ai_subs_from_picker">Μετάφραση από</string>
+    <string name="ai_subs_from_auto">Αυτόματα: %1$s</string>
+    <string name="ai_subs_from_auto_short">Αυτόματα</string>
+    <string name="ai_subs_from_file">Από το αρχείο</string>
+</resources>

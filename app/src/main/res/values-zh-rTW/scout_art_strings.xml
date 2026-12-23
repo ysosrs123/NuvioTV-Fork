@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_art_source">標題與圖片</string>
+    <string name="scout_art_source_sub">Scout 的標題、海報與背景圖來源。推薦內容一律使用 TMDB。</string>
+    <string name="scout_art_dialog_sub">無論選擇哪一項，自訂海報來源仍會取代海報。</string>
+    <string name="scout_art_tmdb_desc">TMDB 的標題與圖片。載入最快。</string>
+    <string name="scout_art_addons">優先使用我的擴充套件</string>
+    <string name="scout_art_addons_desc">與首頁其他部分相同，使用您擴充套件中的標題與圖片。缺少的內容由 TMDB 補上。</string>
+</resources>

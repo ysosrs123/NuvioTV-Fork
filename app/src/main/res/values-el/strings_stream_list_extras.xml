@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_list_extras">Επιπλέον στοιχεία στη σελίδα ροών</string>
+    <string name="stream_list_extras_sub">Αναπαραγωγή του καλύτερου, ταξινόμηση, φίλτρο, τίτλοι ομάδων και λόγοι. Ανενεργό δείχνει μόνο τη λίστα με την ίδια σειρά.</string>
+</resources>

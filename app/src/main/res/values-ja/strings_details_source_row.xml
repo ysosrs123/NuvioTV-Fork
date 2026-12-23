@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="details_source_line_count">
+        <item quantity="other">%1$d件のソースを確認中 · %2$d件が応答</item>
+    </plurals>
+    <string name="details_source_line_none">準備できたソースはまだありません · 「ソース」から選択</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_art_source">Заглавия и изображения</string>
+    <string name="scout_art_source_sub">Откъде идват заглавията, плакатите и фоновете в Scout. Предложенията винаги ползват TMDB.</string>
+    <string name="scout_art_dialog_sub">Собственият ти източник на плакати продължава да заменя плакатите и при двата избора.</string>
+    <string name="scout_art_tmdb_desc">Заглавия и изображения от TMDB. Зареждат се най-бързо.</string>
+    <string name="scout_art_addons">Първо моите добавки</string>
+    <string name="scout_art_addons_desc">Заглавия и изображения от твоите добавки, както в останалата част на началния екран. TMDB допълва липсващото.</string>
+</resources>

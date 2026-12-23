@@ -9,7 +9,7 @@
     </plurals>
     <string name="stream_list_count_filtered">%1$d av %2$d</string>
     <string name="stream_list_heading_end">%1$s · %2$s</string>
-    <string name="stream_list_hidden_rules">Dolda av dina kvalitetsregler (%d)</string>
+    <string name="stream_list_hidden_rules">Dolda av dina avancerade regler (%d)</string>
     <string name="stream_list_show">Visa</string>
     <string name="stream_list_hide">Dölj</string>
     <plurals name="stream_list_also_on">
@@ -22,7 +22,7 @@
     <string name="stream_list_sort_subtitle">Bara för det här besöket. Dina sparade inställningar ändras inte.</string>
     <string name="stream_list_sort_best">Bästa träff</string>
     <string name="stream_list_sort_best_style">Din visningsstil</string>
-    <string name="stream_list_sort_best_rules">Dina kvalitetsregler</string>
+    <string name="stream_list_sort_best_rules">Dina avancerade regler</string>
     <string name="stream_list_sort_addons">Dina tilläggs ordning</string>
     <string name="stream_list_sort_addons_desc">Som dina tillägg listar dem</string>
     <string name="stream_list_sort_resolution">Upplösning, sedan storlek</string>

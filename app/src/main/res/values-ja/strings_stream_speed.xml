@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_choice_within_speed">インターネット速度の範囲内にする</string>
+    <string name="stream_choice_within_speed_sub">測定した速度を超える可能性があるファイルはリストの下に移ります。オフにすると画質順に並び、警告だけが表示されます。</string>
+    <string name="stream_choice_best_quality_sub">視聴スタイルで一番上のストリームを再生します。</string>
+</resources>

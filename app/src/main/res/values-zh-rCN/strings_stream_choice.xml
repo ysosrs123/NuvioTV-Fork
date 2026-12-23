@@ -27,7 +27,6 @@
     <string name="stream_choice_advanced_rules">高级规则</string>
     <string name="stream_choice_advanced_rules_subtitle">优先、必须和隐藏列表、发行组及排序。</string>
     <string name="stream_choice_sort_custom_subtitle">流列表的顺序。两个排序选项都遵循高级规则中的分辨率顺序。</string>
-    <string name="stream_choice_sort_styled_subtitle">观影风格决定列表的顺序。此选项由自定义风格使用。</string>
     <string name="stream_choice_advanced_rules_custom_only">由自定义风格使用。</string>
     <string name="stream_style_recommended">推荐用于此电视</string>
     <string name="stream_style_recommended_description">在您的网速范围内，此电视和音响系统真正能呈现的最佳效果。</string>

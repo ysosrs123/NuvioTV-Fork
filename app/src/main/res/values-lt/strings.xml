@@ -356,7 +356,7 @@
     <string name="autoplay_regex_title">Regex šablonas</string>
     <string name="autoplay_no_items">Elementų nėra</string>
     <string name="autoplay_mode_manual_desc">Visada rodyti šaltinių sąrašą ir leisti pasirinkti.</string>
-    <string name="autoplay_mode_first_desc">Automatiškai paleisti sąrašo viršuje esantį šaltinį, pagal „Rikiuoti šaltinius“ tvarką.</string>
+    <string name="autoplay_mode_first_desc">Automatiškai paleisti sąrašo viršuje esantį šaltinį.</string>
     <string name="autoplay_mode_regex_desc">Paleisti pirmą šaltinį, kurio tekstas atitinka jūsų „Regex“ šabloną.</string>
     <string name="autoplay_scope_all_desc">Automatinis paleidimas gali naudoti tiek įdiegtus priedus, tiek įjungtus įskiepius.</string>
     <string name="autoplay_scope_addons_desc">Automatinis paleidimas atsižvelgia tik į srautus iš jūsų įdiegtų priedų.</string>

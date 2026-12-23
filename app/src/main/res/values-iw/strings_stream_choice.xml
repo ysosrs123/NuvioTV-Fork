@@ -30,7 +30,6 @@
     <string name="stream_choice_advanced_rules">כללים מתקדמים</string>
     <string name="stream_choice_advanced_rules_subtitle">רשימות מועדף, חובה ומוסתר, קבוצות שחרור וסדר מיון.</string>
     <string name="stream_choice_sort_custom_subtitle">סדר רשימת הסטרימים. שתי אפשרויות המיון פועלות לפי סדר הרזולוציות בכללים המתקדמים שלך.</string>
-    <string name="stream_choice_sort_styled_subtitle">סגנון הצפייה קובע את סדר הרשימה. הבחירה הזו משמשת את הסגנון המותאם אישית.</string>
     <string name="stream_choice_advanced_rules_custom_only">בשימוש הסגנון המותאם אישית.</string>
     <string name="stream_style_recommended">מומלץ לטלוויזיה הזו</string>
     <string name="stream_style_recommended_description">הטוב ביותר שהטלוויזיה ומערכת הקול באמת מציגות, במסגרת מהירות האינטרנט שלך.</string>

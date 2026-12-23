@@ -8,7 +8,7 @@
     </plurals>
     <string name="stream_list_count_filtered">%1$d dari %2$d</string>
     <string name="stream_list_heading_end">%1$s · %2$s</string>
-    <string name="stream_list_hidden_rules">Disembunyikan oleh aturan kualitas Anda (%d)</string>
+    <string name="stream_list_hidden_rules">Disembunyikan oleh aturan lanjutan Anda (%d)</string>
     <string name="stream_list_show">Tampilkan</string>
     <string name="stream_list_hide">Sembunyikan</string>
     <plurals name="stream_list_also_on">
@@ -20,7 +20,7 @@
     <string name="stream_list_sort_subtitle">Hanya untuk kunjungan ini. Pengaturan tersimpan Anda tidak berubah.</string>
     <string name="stream_list_sort_best">Paling cocok</string>
     <string name="stream_list_sort_best_style">Gaya menonton Anda</string>
-    <string name="stream_list_sort_best_rules">Aturan kualitas Anda</string>
+    <string name="stream_list_sort_best_rules">Aturan lanjutan Anda</string>
     <string name="stream_list_sort_addons">Urutan addon Anda</string>
     <string name="stream_list_sort_addons_desc">Seperti yang dicantumkan addon Anda</string>
     <string name="stream_list_sort_resolution">Resolusi, lalu ukuran</string>

@@ -3,9 +3,6 @@
     <string name="ai_subs_badge">AI</string>
     <string name="ai_subs_translate_into">الترجمة إلى %1$s</string>
     <string name="ai_subs_from_service">من الإنجليزية · %1$s</string>
-    <string name="ai_subs_source">المصدر: %1$s</string>
-    <string name="ai_subs_source_stream">المصدر: ترجمة البث</string>
-    <string name="ai_subs_source_file">المصدر: ترجمة الملف نفسه</string>
     <string name="ai_subs_from_service_rougher">من الإنجليزية · %1$s · أقل دقة</string>
     <string name="ai_subs_from_english_instead">من الإنجليزية بدلًا منها · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">من الإنجليزية بدلًا منها · %1$s · أقل دقة</string>

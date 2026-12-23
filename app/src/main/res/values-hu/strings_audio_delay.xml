@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_delay_for_dolby_digital">Dolby Digital hanghoz ezen az eszközön</string>
+    <string name="audio_delay_for_hd">TrueHD és DTS hanghoz ezen az eszközön</string>
+    <string name="audio_delay_for_pcm">Az Arc által dekódolt hanghoz ezen az eszközön</string>
+</resources>

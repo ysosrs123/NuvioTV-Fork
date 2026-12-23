@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_art_source">Başlıklar ve görseller</string>
+    <string name="scout_art_source_sub">Scout başlıklarının, posterlerinin ve arka planlarının kaynağı. Önerileri her zaman TMDB kullanır.</string>
+    <string name="scout_art_dialog_sub">Özel poster kaynağınız her iki seçenekte de posterlerin yerini alır.</string>
+    <string name="scout_art_tmdb_desc">TMDB başlıkları ve görselleri. En hızlı yüklenen.</string>
+    <string name="scout_art_addons">Önce eklentilerim</string>
+    <string name="scout_art_addons_desc">Ana ekranın geri kalanı gibi eklentilerinizden başlıklar ve görseller. Eksikleri TMDB tamamlar.</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_button_outside_player">Utenfor avspilleren</string>
+    <string name="menu_button_in_player">I avspilleren</string>
+    <string name="menu_button_title">Åpne menyen for langt trykk med</string>
+    <string name="menu_button_subtitle">For fjernkontroller der en knapp ikke kan holdes inne. Åpner samme meny som å holde inne OK.</string>
+    <string name="menu_button_none_desc">Fargeknappene gjør ingenting utenfor avspilleren</string>
+    <string name="menu_button_dialog_subtitle">I avspilleren beholder knappen sin egen funksjon.</string>
+</resources>

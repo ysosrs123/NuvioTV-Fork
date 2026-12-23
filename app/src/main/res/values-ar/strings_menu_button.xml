@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_button_outside_player">خارج المشغل</string>
+    <string name="menu_button_in_player">في المشغل</string>
+    <string name="menu_button_title">فتح قائمة الضغط المطوّل بواسطة</string>
+    <string name="menu_button_subtitle">لأجهزة التحكم التي لا تدعم الضغط المطوّل. يفتح القائمة نفسها التي يفتحها الضغط المطوّل على OK.</string>
+    <string name="menu_button_none_desc">الأزرار الملونة لا تفعل شيئًا خارج المشغل</string>
+    <string name="menu_button_dialog_subtitle">في المشغل يحتفظ الزر بوظيفته.</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="details_source_line_count">
+        <item quantity="other">Kontrolované zdroje: %1$d · odpovědi: %2$d</item>
+    </plurals>
+    <string name="details_source_line_none">Zatím žádný zdroj není připraven · vyberte v části Zdroje</string>
+</resources>

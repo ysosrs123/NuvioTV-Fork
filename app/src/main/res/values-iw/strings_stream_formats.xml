@@ -176,7 +176,7 @@
     <string name="start_exact_timings_sub">ההתחלה קובעת את שלושתם יחד; כרגע: %1$s.</string>
     <string name="addon_mode_dialog_sub">%1$s כבר ממיין את המקורות שלו. בחר איך Arc יתייחס אליהם.</string>
     <string name="addon_mode_addon">שהתוסף שלי יחליט</string>
-    <string name="addon_mode_addon_sub">שומר על הסדר שלו. Arc רק מסתיר מה שהטלוויזיה הזו לא מפעילה.</string>
+    <string name="addon_mode_addon_sub">שומר על הסדר שלו. Arc מסתיר מה שהטלוויזיה הזו לא מפעילה ומה שהגדרת כ\"לעולם לא\".</string>
     <string name="addon_mode_blend">שילוב</string>
     <string name="addon_mode_blend_sub">שומר על הסדר שלו בתוך הקבוצות של Arc: ההתאמה הטובה ביותר, טובים גם כן וכן הלאה.</string>
     <string name="addon_mode_arc">Arc מחליט</string>

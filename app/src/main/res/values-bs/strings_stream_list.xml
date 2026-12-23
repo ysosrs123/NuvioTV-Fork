@@ -10,7 +10,7 @@
     </plurals>
     <string name="stream_list_count_filtered">%1$d od %2$d</string>
     <string name="stream_list_heading_end">%1$s · %2$s</string>
-    <string name="stream_list_hidden_rules">Skriveno tvojim pravilima kvaliteta (%d)</string>
+    <string name="stream_list_hidden_rules">Skriveno tvojim naprednim pravilima (%d)</string>
     <string name="stream_list_show">Prikaži</string>
     <string name="stream_list_hide">Sakrij</string>
     <plurals name="stream_list_also_on">
@@ -24,7 +24,7 @@
     <string name="stream_list_sort_subtitle">Samo za ovaj put. Spremljene postavke ostaju.</string>
     <string name="stream_list_sort_best">Najbolje podudaranje</string>
     <string name="stream_list_sort_best_style">Tvoj stil gledanja</string>
-    <string name="stream_list_sort_best_rules">Tvoja pravila kvaliteta</string>
+    <string name="stream_list_sort_best_rules">Tvoja napredna pravila</string>
     <string name="stream_list_sort_addons">Redoslijed tvojih addona</string>
     <string name="stream_list_sort_addons_desc">Kako ih navode addoni</string>
     <string name="stream_list_sort_resolution">Rezolucija, pa veličina</string>

@@ -9,7 +9,7 @@
     </plurals>
     <string name="stream_list_count_filtered">%1$d av %2$d</string>
     <string name="stream_list_heading_end">%1$s · %2$s</string>
-    <string name="stream_list_hidden_rules">Skjult av kvalitetsreglene dine (%d)</string>
+    <string name="stream_list_hidden_rules">Skjult av de avanserte reglene dine (%d)</string>
     <string name="stream_list_show">Vis</string>
     <string name="stream_list_hide">Skjul</string>
     <plurals name="stream_list_also_on">
@@ -22,7 +22,7 @@
     <string name="stream_list_sort_subtitle">Bare for dette besøket. De lagrede innstillingene dine endres ikke.</string>
     <string name="stream_list_sort_best">Beste treff</string>
     <string name="stream_list_sort_best_style">Visningsstilen din</string>
-    <string name="stream_list_sort_best_rules">Kvalitetsreglene dine</string>
+    <string name="stream_list_sort_best_rules">De avanserte reglene dine</string>
     <string name="stream_list_sort_addons">Rekkefølgen til tilleggene dine</string>
     <string name="stream_list_sort_addons_desc">Slik tilleggene dine lister dem</string>
     <string name="stream_list_sort_resolution">Oppløsning, deretter størrelse</string>

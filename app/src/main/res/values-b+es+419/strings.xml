@@ -1066,7 +1066,7 @@
     <string name="autoplay_regex_title">Patrón Regex</string>
     <string name="autoplay_no_items">No hay elementos disponibles</string>
     <string name="autoplay_mode_manual_desc">Mostrar siempre la lista de fuentes y permitirme elegir.</string>
-    <string name="autoplay_mode_first_desc">Reproducir automáticamente la fuente que encabeza la lista, según Ordenar fuentes.</string>
+    <string name="autoplay_mode_first_desc">Reproducir automáticamente la fuente que encabeza la lista.</string>
     <string name="autoplay_mode_regex_desc">Reproducir la primera fuente cuyo texto coincida con tu patrón regex.</string>
     <string name="autoplay_scope_all_desc">La auto-reproducción usará tanto addons instalados como plugins habilitados.</string>
     <string name="autoplay_scope_addons_desc">La auto-reproducción solo considerará fuentes que provengan de tus addons instalados.</string>

@@ -757,7 +757,7 @@
     <string name="autoplay_regex_title">Regex-mønster</string>
     <string name="autoplay_no_items">Ingen elementer tilgængelige</string>
     <string name="autoplay_mode_manual_desc">Vis altid kildelisten og lad mig vælge.</string>
-    <string name="autoplay_mode_first_desc">Afspil kilden øverst på listen automatisk, i rækkefølgen fra Sortér kilder.</string>
+    <string name="autoplay_mode_first_desc">Afspil kilden øverst på listen automatisk.</string>
     <string name="autoplay_mode_regex_desc">Afspil første kilde hvis tekst matcher dit regex-mønster.</string>
     <string name="autoplay_scope_all_desc">Automatisk afspilning kan bruge både installerede addons og aktiverede plugins.</string>
     <string name="autoplay_scope_addons_desc">Automatisk afspilning tager kun streams fra dine installerede addons i betragtning.</string>

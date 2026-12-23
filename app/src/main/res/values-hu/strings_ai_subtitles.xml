@@ -3,9 +3,6 @@
     <string name="ai_subs_badge">MI</string>
     <string name="ai_subs_translate_into">Fordítás ide: %1$s</string>
     <string name="ai_subs_from_service">Angolból · %1$s</string>
-    <string name="ai_subs_source">Forrás: %1$s</string>
-    <string name="ai_subs_source_stream">Forrás: a stream felirata</string>
-    <string name="ai_subs_source_file">Forrás: a fájl saját felirata</string>
     <string name="ai_subs_from_service_rougher">Angolból · %1$s · pontatlanabb</string>
     <string name="ai_subs_from_english_instead">Inkább angolból · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">Inkább angolból · %1$s · pontatlanabb</string>

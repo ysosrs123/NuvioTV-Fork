@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_art_source">Τίτλοι και εικόνες</string>
+    <string name="scout_art_source_sub">Από πού προέρχονται οι τίτλοι, οι αφίσες και τα φόντα του Scout. Οι προτάσεις χρησιμοποιούν πάντα το TMDB.</string>
+    <string name="scout_art_dialog_sub">Η δική σας πηγή αφισών συνεχίζει να αντικαθιστά τις αφίσες και με τις δύο επιλογές.</string>
+    <string name="scout_art_tmdb_desc">Τίτλοι και εικόνες από το TMDB. Φορτώνουν πιο γρήγορα.</string>
+    <string name="scout_art_addons">Πρώτα τα πρόσθετά μου</string>
+    <string name="scout_art_addons_desc">Τίτλοι και εικόνες από τα πρόσθετά σας, όπως στην υπόλοιπη Αρχική. Το TMDB συμπληρώνει ό,τι λείπει.</string>
+</resources>

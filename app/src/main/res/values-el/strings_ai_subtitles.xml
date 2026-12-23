@@ -3,9 +3,6 @@
     <string name="ai_subs_badge">AI</string>
     <string name="ai_subs_translate_into">Μετάφραση σε %1$s</string>
     <string name="ai_subs_from_service">Από τα αγγλικά · %1$s</string>
-    <string name="ai_subs_source">Πηγή: %1$s</string>
-    <string name="ai_subs_source_stream">Πηγή: οι υπότιτλοι της ροής</string>
-    <string name="ai_subs_source_file">Πηγή: οι υπότιτλοι του ίδιου του αρχείου</string>
     <string name="ai_subs_from_service_rougher">Από τα αγγλικά · %1$s · πιο πρόχειρα</string>
     <string name="ai_subs_from_english_instead">Εναλλακτικά από τα αγγλικά · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">Εναλλακτικά από τα αγγλικά · %1$s · πιο πρόχειρα</string>

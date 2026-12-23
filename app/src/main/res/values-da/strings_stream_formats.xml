@@ -174,7 +174,7 @@
     <string name="start_exact_timings_sub">Start sætter disse tre sammen; nu: %1$s.</string>
     <string name="addon_mode_dialog_sub">%1$s sorterer allerede sine streams. Vælg, hvordan Arc skal behandle dem.</string>
     <string name="addon_mode_addon">Lad mit addon bestemme</string>
-    <string name="addon_mode_addon_sub">Beholder dets rækkefølge. Arc skjuler kun det, dette TV ikke kan afspille.</string>
+    <string name="addon_mode_addon_sub">Beholder dets rækkefølge. Arc skjuler det, dette TV ikke kan afspille, og det, du sætter til Aldrig.</string>
     <string name="addon_mode_blend">Bland</string>
     <string name="addon_mode_blend_sub">Beholder dets rækkefølge inden for Arcs grupper: Bedste match, Også god og så videre.</string>
     <string name="addon_mode_arc">Arc bestemmer</string>

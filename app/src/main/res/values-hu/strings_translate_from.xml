@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_subs_from_title">Fordítás ebből: %1$s</string>
+    <string name="ai_subs_from_picker">Fordítás ebből</string>
+    <string name="ai_subs_from_auto">Automatikus: %1$s</string>
+    <string name="ai_subs_from_auto_short">Automatikus</string>
+    <string name="ai_subs_from_file">A fájlból</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_delay_for_dolby_digital">Για Dolby Digital σε αυτή τη συσκευή</string>
+    <string name="audio_delay_for_hd">Για TrueHD και DTS σε αυτή τη συσκευή</string>
+    <string name="audio_delay_for_pcm">Για ήχο που αποκωδικοποιεί το Arc σε αυτή τη συσκευή</string>
+</resources>

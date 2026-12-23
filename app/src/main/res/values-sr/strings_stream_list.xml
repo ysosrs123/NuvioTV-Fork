@@ -10,7 +10,7 @@
     </plurals>
     <string name="stream_list_count_filtered">%1$d од %2$d</string>
     <string name="stream_list_heading_end">%1$s · %2$s</string>
-    <string name="stream_list_hidden_rules">Скривено вашим правилима квалитета (%d)</string>
+    <string name="stream_list_hidden_rules">Скривено вашим напредним правилима (%d)</string>
     <string name="stream_list_show">Прикажи</string>
     <string name="stream_list_hide">Сакриј</string>
     <plurals name="stream_list_also_on">
@@ -24,7 +24,7 @@
     <string name="stream_list_sort_subtitle">Само за овај пут. Сачувана подешавања остају.</string>
     <string name="stream_list_sort_best">Најбоље подударање</string>
     <string name="stream_list_sort_best_style">Ваш стил гледања</string>
-    <string name="stream_list_sort_best_rules">Ваша правила квалитета</string>
+    <string name="stream_list_sort_best_rules">Ваша напредна правила</string>
     <string name="stream_list_sort_addons">Редослед ваших додатака</string>
     <string name="stream_list_sort_addons_desc">Како их наводе додаци</string>
     <string name="stream_list_sort_resolution">Резолуција, па величина</string>

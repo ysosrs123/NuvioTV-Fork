@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_art_source">Titel und Artwork</string>
+    <string name="scout_art_source_sub">Woher Scouts Titel, Poster und Hintergründe kommen. Die Vorschläge selbst nutzen immer TMDB.</string>
+    <string name="scout_art_dialog_sub">Deine eigene Posterquelle ersetzt die Poster bei beiden Optionen.</string>
+    <string name="scout_art_tmdb_desc">Titel und Bilder von TMDB. Lädt am schnellsten.</string>
+    <string name="scout_art_addons">Zuerst meine Add-ons</string>
+    <string name="scout_art_addons_desc">Titel und Bilder aus deinen Add-ons, wie im Rest der Startseite. TMDB ergänzt, was fehlt.</string>
+</resources>

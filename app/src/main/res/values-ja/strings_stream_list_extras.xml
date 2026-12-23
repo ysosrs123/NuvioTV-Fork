@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_list_extras">ストリーム画面の追加コントロール</string>
+    <string name="stream_list_extras_sub">最適なものを再生、並び替え、フィルター、グループ見出し、理由。オフにすると同じ順序でリストだけを表示します。</string>
+</resources>

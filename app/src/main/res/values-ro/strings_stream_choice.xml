@@ -29,7 +29,6 @@
     <string name="stream_choice_advanced_rules">Reguli avansate</string>
     <string name="stream_choice_advanced_rules_subtitle">Liste preferate, obligatorii și ascunse, grupuri de release și ordine de sortare.</string>
     <string name="stream_choice_sort_custom_subtitle">Ordinea listei de fluxuri. Ambele opțiuni sortate urmează ordinea rezoluțiilor din Regulile tale avansate.</string>
-    <string name="stream_choice_sort_styled_subtitle">Stilul de vizionare stabilește ordinea listei. Această opțiune este folosită de stilul Personalizat.</string>
     <string name="stream_choice_advanced_rules_custom_only">Folosit de stilul Personalizat.</string>
     <string name="stream_style_recommended">Recomandat pentru acest TV</string>
     <string name="stream_style_recommended_description">Cel mai bun lucru pe care acest TV și sistemul audio îl afișează cu adevărat, în limita vitezei tale de internet.</string>

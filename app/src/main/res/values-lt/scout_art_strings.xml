@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_art_source">Pavadinimai ir paveikslėliai</string>
+    <string name="scout_art_source_sub">Iš kur imami „Scout“ pavadinimai, plakatai ir fonai. Pasiūlymai visada naudoja TMDB.</string>
+    <string name="scout_art_dialog_sub">Jūsų pasirinktas plakatų šaltinis ir toliau pakeičia plakatus su abiem parinktimis.</string>
+    <string name="scout_art_tmdb_desc">TMDB pavadinimai ir paveikslėliai. Įkeliami greičiausiai.</string>
+    <string name="scout_art_addons">Pirma mano priedai</string>
+    <string name="scout_art_addons_desc">Pavadinimai ir paveikslėliai iš jūsų priedų, kaip ir kitur pradžios ekrane. TMDB papildo, ko trūksta.</string>
+</resources>

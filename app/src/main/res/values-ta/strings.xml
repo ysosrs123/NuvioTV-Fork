@@ -696,7 +696,7 @@
     <string name="autoplay_regex_title">ரெஜெக்ஸ் மாதிரி</string>
     <string name="autoplay_no_items">உருப்படிகள் இல்லை</string>
     <string name="autoplay_mode_manual_desc">எப்போதும் மூல பட்டியலைக் காட்டு, நான் தேர்வு செய்கிறேன்.</string>
-    <string name="autoplay_mode_first_desc">பட்டியலில் முதலில் உள்ள மூலத்தை தானாக இயக்கு, மூலங்களை வரிசைப்படுத்தும் முறைப்படி.</string>
+    <string name="autoplay_mode_first_desc">பட்டியலில் முதலில் உள்ள மூலத்தை தானாக இயக்கு.</string>
     <string name="autoplay_mode_regex_desc">உங்கள் ரெஜெக்ஸ் மாதிரியுடன் பொருந்தும் முதல் மூலத்தை இயக்கு.</string>
     <string name="autoplay_scope_all_desc">தானியங்கு இயக்கம் நிறுவப்பட்ட ஆட்ஒன்களையும் இயக்கப்பட்ட பிளகின்களையும் பயன்படுத்தலாம்.</string>
     <string name="autoplay_scope_addons_desc">தானியங்கு இயக்கம் உங்கள் நிறுவப்பட்ட ஆட்ஒன்களிலிருந்து வரும் ஸ்ட்ரீம்களை மட்டும் கருதும்.</string>

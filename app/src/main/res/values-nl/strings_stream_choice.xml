@@ -28,7 +28,6 @@
     <string name="stream_choice_advanced_rules">Geavanceerde regels</string>
     <string name="stream_choice_advanced_rules_subtitle">Voorkeurs-, verplichte en verborgen lijsten, releasegroepen en sorteervolgorde.</string>
     <string name="stream_choice_sort_custom_subtitle">Volgorde van de streamlijst. Beide gesorteerde opties volgen de resolutievolgorde in je Geavanceerde regels.</string>
-    <string name="stream_choice_sort_styled_subtitle">De kijkstijl bepaalt de volgorde van de lijst. Deze keuze wordt gebruikt door de stijl Aangepast.</string>
     <string name="stream_choice_advanced_rules_custom_only">Gebruikt door de stijl Aangepast.</string>
     <string name="stream_style_recommended">Aanbevolen voor deze tv</string>
     <string name="stream_style_recommended_description">Het beste dat deze tv en je geluidssysteem echt tonen, binnen je internetsnelheid.</string>

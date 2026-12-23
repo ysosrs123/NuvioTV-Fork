@@ -934,7 +934,7 @@
     <string name="autoplay_regex_title">نمط Regex</string>
     <string name="autoplay_no_items">لا توجد عناصر متاحة</string>
     <string name="autoplay_mode_manual_desc">عرض قائمة المصادر دائمًا لتختار بنفسك.</string>
-    <string name="autoplay_mode_first_desc">تشغيل المصدر الأول في القائمة تلقائيًا، حسب «ترتيب المصادر».</string>
+    <string name="autoplay_mode_first_desc">تشغيل المصدر الأول في القائمة تلقائيًا.</string>
     <string name="autoplay_mode_regex_desc">تشغيل أول مصدر يطابق نصه نمط Regex الخاص بك.</string>
     <string name="autoplay_scope_all_desc">يمكن للتشغيل التلقائي استخدام الإضافات المثبتة والملحقات المفعّلة معًا.</string>
     <string name="autoplay_scope_addons_desc">يقتصر التشغيل التلقائي على مصادر الإضافات المثبتة فقط.</string>

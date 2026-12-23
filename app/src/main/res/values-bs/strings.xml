@@ -489,7 +489,7 @@
     <string name="autoplay_regex_title">Regex Pattern</string>
     <string name="autoplay_no_items">Nema dostupnih stavki</string>
     <string name="autoplay_mode_manual_desc">Uvijek prikaži listu izvora i pusti mene da odaberem.</string>
-    <string name="autoplay_mode_first_desc">Automatski pusti izvor na vrhu liste, po redoslijedu iz Sortiraj izvore.</string>
+    <string name="autoplay_mode_first_desc">Automatski pusti izvor na vrhu liste.</string>
     <string name="autoplay_mode_regex_desc">Pusti prvi izvor čiji tekst odgovara tvom regex patternu.</string>
     <string name="autoplay_scope_all_desc">Auto-play može koristiti i instalirane addone i omogućene plugine.</string>
     <string name="autoplay_scope_addons_desc">Auto-play uzima u obzir samo streamove iz instaliranih addona.</string>

@@ -747,7 +747,7 @@
     <string name="autoplay_regex_title">Regex vzor</string>
     <string name="autoplay_no_items">Žiadne položky nie sú dostupné</string>
     <string name="autoplay_mode_manual_desc">Vždy zobraziť zoznam zdrojov a nechať ma vybrať.</string>
-    <string name="autoplay_mode_first_desc">Automaticky prehrať zdroj na začiatku zoznamu podľa Zoradenia zdrojov.</string>
+    <string name="autoplay_mode_first_desc">Automaticky prehrať zdroj na začiatku zoznamu.</string>
     <string name="autoplay_mode_regex_desc">Prehrať prvý zdroj, ktorého text zodpovedá vášmu regex vzoru.</string>
     <string name="autoplay_scope_all_desc">Automatické prehrávanie môže používať nainštalované doplnky aj povolené pluginy.</string>
     <string name="autoplay_scope_addons_desc">Automatické prehrávanie zohľadňuje iba streamy z vašich nainštalovaných doplnkov.</string>

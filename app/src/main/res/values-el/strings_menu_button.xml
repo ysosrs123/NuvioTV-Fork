@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_button_outside_player">Εκτός αναπαραγωγής</string>
+    <string name="menu_button_in_player">Στην αναπαραγωγή</string>
+    <string name="menu_button_title">Άνοιγμα μενού παρατεταμένου πατήματος με</string>
+    <string name="menu_button_subtitle">Για τηλεχειριστήρια που δεν επιτρέπουν παρατεταμένο πάτημα. Ανοίγει το ίδιο μενού με το παρατεταμένο πάτημα του OK.</string>
+    <string name="menu_button_none_desc">Τα έγχρωμα κουμπιά δεν κάνουν τίποτα εκτός αναπαραγωγής</string>
+    <string name="menu_button_dialog_subtitle">Στην αναπαραγωγή το κουμπί κρατά τη δική του λειτουργία.</string>
+</resources>

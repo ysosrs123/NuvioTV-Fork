@@ -174,7 +174,7 @@
     <string name="start_exact_timings_sub">Стартът задава тези три заедно; сега: %1$s.</string>
     <string name="addon_mode_dialog_sub">%1$s вече подрежда стриймовете си. Изберете как Arc да ги третира.</string>
     <string name="addon_mode_addon">Да решава моята добавка</string>
-    <string name="addon_mode_addon_sub">Запазва нейния ред. Arc скрива само онова, което този телевизор не може да пусне.</string>
+    <string name="addon_mode_addon_sub">Запазва нейния ред. Arc скрива това, което този телевизор не може да пусне, и това, което зададеш на „Никога“.</string>
     <string name="addon_mode_blend">Смесено</string>
     <string name="addon_mode_blend_sub">Запазва нейния ред в рамките на групите на Arc: Най-добро съвпадение, Също добри и така нататък.</string>
     <string name="addon_mode_arc">Решава Arc</string>

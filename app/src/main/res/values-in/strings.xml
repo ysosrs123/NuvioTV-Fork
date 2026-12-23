@@ -1501,7 +1501,7 @@
     <string name="autoplay_regex_title">Pola Regex</string>
     <string name="autoplay_no_items">Tidak ada item tersedia</string>
     <string name="autoplay_mode_manual_desc">Selalu tampilkan daftar sumber dan biarkan saya memilih.</string>
-    <string name="autoplay_mode_first_desc">Putar otomatis sumber teratas di daftar, sesuai urutan Urutkan sumber.</string>
+    <string name="autoplay_mode_first_desc">Putar otomatis sumber teratas di daftar.</string>
     <string name="autoplay_mode_regex_desc">Putar sumber pertama yang teksnya cocok dengan pola regex Anda.</string>
     <string name="autoplay_scope_all_desc">Putar otomatis bisa menggunakan addon terpasang dan plugin yang diaktifkan.</string>
     <string name="autoplay_scope_addons_desc">Putar otomatis hanya mempertimbangkan stream dari addon terpasang Anda.</string>

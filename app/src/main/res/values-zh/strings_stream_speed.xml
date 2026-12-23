@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_choice_within_speed">不超过我的网速</string>
+    <string name="stream_choice_within_speed_sub">可能需要超过实测网速的文件会排在列表较后位置。关闭后按画质排序，仅显示提醒。</string>
+    <string name="stream_choice_best_quality_sub">播放您观看风格中排在最前的资源。</string>
+</resources>

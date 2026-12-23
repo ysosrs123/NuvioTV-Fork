@@ -1020,7 +1020,7 @@
     <string name="autoplay_regex_title">Regex Deseni</string>
     <string name="autoplay_no_items">Öğe bulunamadı</string>
     <string name="autoplay_mode_manual_desc">Her zaman kaynak listesini göster ve benim seçmeme izin ver.</string>
-    <string name="autoplay_mode_first_desc">Listenin en üstündeki kaynağı, Kaynakları sırala düzenine göre otomatik oynat.</string>
+    <string name="autoplay_mode_first_desc">Listenin en üstündeki kaynağı otomatik oynat.</string>
     <string name="autoplay_mode_regex_desc">Metni regex deseninizle eşleşen ilk kaynağı oynat.</string>
     <string name="autoplay_scope_all_desc">Otomatik oynatma, hem kurulu eklentileri hem de etkin uzantıları kullanabilir.</string>
     <string name="autoplay_scope_addons_desc">Otomatik oynatma yalnızca kurulu eklentilerinizden gelen yayınları dikkate alır.</string>

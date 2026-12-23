@@ -915,7 +915,7 @@
     <string name="autoplay_regex_title">রেজেক্স প্যাটার্ন</string>
     <string name="autoplay_no_items">কোনো আইটেম উপলব্ধ নেই</string>
     <string name="autoplay_mode_manual_desc">সর্বদা সোর্স তালিকা দেখান এবং আমাকে নির্বাচন করতে দিন।</string>
-    <string name="autoplay_mode_first_desc">তালিকার শীর্ষে থাকা সোর্সটি স্বয়ংক্রিয়ভাবে প্লে করুন, আপনার সোর্স সাজানোর ক্রম অনুযায়ী।</string>
+    <string name="autoplay_mode_first_desc">তালিকার শীর্ষে থাকা সোর্সটি স্বয়ংক্রিয়ভাবে প্লে করুন।</string>
     <string name="autoplay_mode_regex_desc">প্রথম সোর্সটি প্লে করুন যার টেক্সট আপনার রেজেক্স প্যাটার্নের সাথে মেলে।</string>
     <string name="autoplay_scope_all_desc">অটো-প্লে ইনস্টল করা অ্যাডন এবং চালু প্লাগইন উভয়ই ব্যবহার করতে পারে।</string>
     <string name="autoplay_scope_addons_desc">অটো-প্লে শুধুমাত্র আপনার ইনস্টল করা অ্যাডনসমূহ থেকে আসা স্ট্রিমসমূহকে বিবেচনা করে।</string>

@@ -1045,7 +1045,7 @@
     <string name="autoplay_regex_title">Model Regex</string>
     <string name="autoplay_no_items">Nu există elemente disponibile</string>
     <string name="autoplay_mode_manual_desc">Afișează mereu lista de surse și lasă-mă să aleg.</string>
-    <string name="autoplay_mode_first_desc">Redă automat sursa din capul listei, în ordinea din Sortează sursele.</string>
+    <string name="autoplay_mode_first_desc">Redă automat sursa din capul listei.</string>
     <string name="autoplay_mode_regex_desc">Redă prima sursă al cărei text se potrivește cu modelul tău Regex.</string>
     <string name="autoplay_scope_all_desc">Redarea automată poate folosi atât addon-urile instalate, cât și plugin-urile activate.</string>
     <string name="autoplay_scope_addons_desc">Redarea automată ia în calcul doar stream-urile din addon-urile tale instalate.</string>

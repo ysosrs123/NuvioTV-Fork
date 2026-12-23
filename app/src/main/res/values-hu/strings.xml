@@ -1024,7 +1024,7 @@
     <string name="autoplay_regex_title">Regex minta</string>
     <string name="autoplay_no_items">Nincsenek elérhető elemek</string>
     <string name="autoplay_mode_manual_desc">Mindig megjelenik a források listája, és te választasz.</string>
-    <string name="autoplay_mode_first_desc">A lista elején álló forrás automatikus indítása a Források rendezése szerinti sorrendben.</string>
+    <string name="autoplay_mode_first_desc">A lista elején álló forrás automatikus indítása.</string>
     <string name="autoplay_mode_regex_desc">Az első olyan forrás lejátszása, amelynek szövege illeszkedik a regex-mintára.</string>
     <string name="autoplay_scope_all_desc">Az automatikus lejátszás a telepített kiegészítőket és az engedélyezett bővítményeket is használhatja.</string>
     <string name="autoplay_scope_addons_desc">Az automatikus lejátszás csak a telepített kiegészítőkből származó streameket veszi figyelembe.</string>

@@ -3,9 +3,6 @@
     <string name="ai_subs_badge">AI</string>
     <string name="ai_subs_translate_into">Oversæt til %1$s</string>
     <string name="ai_subs_from_service">Fra engelsk · %1$s</string>
-    <string name="ai_subs_source">Kilde: %1$s</string>
-    <string name="ai_subs_source_stream">Kilde: streamens undertekst</string>
-    <string name="ai_subs_source_file">Kilde: filens egen undertekst</string>
     <string name="ai_subs_from_service_rougher">Fra engelsk · %1$s · grovere</string>
     <string name="ai_subs_from_english_instead">Fra engelsk i stedet · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">Fra engelsk i stedet · %1$s · grovere</string>

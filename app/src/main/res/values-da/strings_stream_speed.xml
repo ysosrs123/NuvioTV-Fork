@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_choice_within_speed">Hold dig inden for min internethastighed</string>
+    <string name="stream_choice_within_speed_sub">Filer, der kan kræve mere end din målte hastighed, står længere nede. Fra sorterer dem efter kvalitet og viser kun advarslen.</string>
+    <string name="stream_choice_best_quality_sub">Afspiller den øverste stream i din visningsstil.</string>
+</resources>

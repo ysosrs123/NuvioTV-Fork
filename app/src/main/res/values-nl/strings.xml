@@ -1065,7 +1065,7 @@
     <string name="autoplay_regex_title">Regex-patroon</string>
     <string name="autoplay_no_items">Geen items beschikbaar</string>
     <string name="autoplay_mode_manual_desc">Toon altijd de bronnenlijst en laat mij kiezen.</string>
-    <string name="autoplay_mode_first_desc">Speel automatisch de bovenste bron van de lijst af, in de volgorde van Bronnen sorteren.</string>
+    <string name="autoplay_mode_first_desc">Speel automatisch de bovenste bron van de lijst af.</string>
     <string name="autoplay_mode_regex_desc">Speel de eerste bron af waarvan de tekst overeenkomt met je regex-patroon.</string>
     <string name="autoplay_scope_all_desc">Automatisch afspelen kan zowel geïnstalleerde add-ons als ingeschakelde plug-ins gebruiken.</string>
     <string name="autoplay_scope_addons_desc">Automatisch afspelen gebruikt alleen streams van geïnstalleerde add-ons.</string>

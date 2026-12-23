@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_list_extras">Дополнительные элементы на странице потоков</string>
+    <string name="stream_list_extras_sub">Играть лучший, сортировка, фильтр, заголовки групп и причины. Если выключено, виден только список в том же порядке.</string>
+</resources>

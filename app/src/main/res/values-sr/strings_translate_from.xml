@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_subs_from_title">Преведи са: %1$s</string>
+    <string name="ai_subs_from_picker">Преведи са</string>
+    <string name="ai_subs_from_auto">Аутоматски: %1$s</string>
+    <string name="ai_subs_from_auto_short">Аутоматски</string>
+    <string name="ai_subs_from_file">Из фајла</string>
+</resources>

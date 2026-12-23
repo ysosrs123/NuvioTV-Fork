@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_button_outside_player">Mimo prehrávača</string>
+    <string name="menu_button_in_player">V prehrávači</string>
+    <string name="menu_button_title">Otvoriť ponuku dlhého stlačenia tlačidlom</string>
+    <string name="menu_button_subtitle">Pre ovládače, na ktorých sa tlačidlo nedá podržať. Otvorí rovnakú ponuku ako podržanie OK.</string>
+    <string name="menu_button_none_desc">Farebné tlačidlá mimo prehrávača nič nerobia</string>
+    <string name="menu_button_dialog_subtitle">V prehrávači si tlačidlo ponechá svoju funkciu.</string>
+</resources>

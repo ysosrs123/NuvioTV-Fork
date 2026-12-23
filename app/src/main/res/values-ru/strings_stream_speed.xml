@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_choice_within_speed">Не превышать скорость моего интернета</string>
+    <string name="stream_choice_within_speed_sub">Файлы, которым может понадобиться больше измеренной скорости, опускаются ниже в списке. Если выключено, они идут по качеству, и показывается только предупреждение.</string>
+    <string name="stream_choice_best_quality_sub">Воспроизводит верхний поток вашего стиля просмотра.</string>
+</resources>

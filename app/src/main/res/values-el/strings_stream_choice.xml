@@ -28,7 +28,6 @@
     <string name="stream_choice_advanced_rules">Σύνθετοι κανόνες</string>
     <string name="stream_choice_advanced_rules_subtitle">Προτιμώμενες, απαιτούμενες και κρυφές λίστες, ομάδες κυκλοφορίας και σειρά ταξινόμησης.</string>
     <string name="stream_choice_sort_custom_subtitle">Σειρά της λίστας ροών. Και οι δύο ταξινομημένες επιλογές ακολουθούν τη σειρά αναλύσεων στους Σύνθετους κανόνες σας.</string>
-    <string name="stream_choice_sort_styled_subtitle">Το στυλ προβολής καθορίζει τη σειρά της λίστας. Αυτή την επιλογή τη χρησιμοποιεί το στυλ Προσαρμοσμένο.</string>
     <string name="stream_choice_advanced_rules_custom_only">Χρησιμοποιείται από το στυλ Προσαρμοσμένο.</string>
     <string name="stream_style_recommended">Προτείνεται για αυτή την τηλεόραση</string>
     <string name="stream_style_recommended_description">Το καλύτερο που πραγματικά δείχνουν αυτή η τηλεόραση και το σύστημα ήχου, μέσα στην ταχύτητα του διαδικτύου σας.</string>

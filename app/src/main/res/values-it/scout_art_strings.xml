@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_art_source">Titoli e immagini</string>
+    <string name="scout_art_source_sub">Da dove vengono titoli, locandine e sfondi di Scout. I suggerimenti usano sempre TMDB.</string>
+    <string name="scout_art_dialog_sub">La tua fonte di locandine personalizzata sostituisce comunque le locandine con entrambe le opzioni.</string>
+    <string name="scout_art_tmdb_desc">Titoli e immagini di TMDB. Il più rapido da caricare.</string>
+    <string name="scout_art_addons">Prima i miei addon</string>
+    <string name="scout_art_addons_desc">Titoli e immagini dai tuoi addon, come nel resto della Home. TMDB completa ciò che manca.</string>
+</resources>

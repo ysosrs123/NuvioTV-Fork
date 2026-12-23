@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_art_source">Назви та зображення</string>
+    <string name="scout_art_source_sub">Звідки беруться назви, постери й фони у Scout. Самі добірки завжди використовують TMDB.</string>
+    <string name="scout_art_dialog_sub">Ваше власне джерело постерів і далі замінює постери за будь-якого вибору.</string>
+    <string name="scout_art_tmdb_desc">Назви та зображення з TMDB. Завантажуються найшвидше.</string>
+    <string name="scout_art_addons">Спершу мої адони</string>
+    <string name="scout_art_addons_desc">Назви та зображення з ваших адонів, як на решті головного екрана. TMDB доповнює те, чого бракує.</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_art_source">العناوين والصور</string>
+    <string name="scout_art_source_sub">مصدر عناوين Scout وملصقاته وخلفياته. تعتمد اختياراته دائمًا على TMDB.</string>
+    <string name="scout_art_dialog_sub">يبقى مصدر الملصقات المخصص يستبدل الملصقات في الخيارين.</string>
+    <string name="scout_art_tmdb_desc">عناوين TMDB وصوره. الأسرع تحميلًا.</string>
+    <string name="scout_art_addons">إضافاتي أولًا</string>
+    <string name="scout_art_addons_desc">العناوين والصور من إضافاتك، كبقية الصفحة الرئيسية. يكمل TMDB ما ينقصها.</string>
+</resources>

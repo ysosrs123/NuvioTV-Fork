@@ -28,7 +28,6 @@
     <string name="stream_choice_advanced_rules">Avancerade regler</string>
     <string name="stream_choice_advanced_rules_subtitle">Föredragna, obligatoriska och dolda listor, releasegrupper och sortering.</string>
     <string name="stream_choice_sort_custom_subtitle">Ordningen i strömlistan. Båda sorterade alternativen följer upplösningsordningen i dina Avancerade regler.</string>
-    <string name="stream_choice_sort_styled_subtitle">Visningsstilen bestämmer ordningen i listan. Det här valet används av stilen Anpassad.</string>
     <string name="stream_choice_advanced_rules_custom_only">Används av stilen Anpassad.</string>
     <string name="stream_style_recommended">Rekommenderas för den här TV:n</string>
     <string name="stream_style_recommended_description">Det bästa den här TV:n och ljudsystemet verkligen visar, inom din internethastighet.</string>

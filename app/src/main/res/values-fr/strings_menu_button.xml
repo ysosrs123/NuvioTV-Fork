@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_button_outside_player">Hors du lecteur</string>
+    <string name="menu_button_in_player">Dans le lecteur</string>
+    <string name="menu_button_title">Ouvrir le menu d’appui long avec</string>
+    <string name="menu_button_subtitle">Pour les télécommandes qui ne permettent pas de maintenir une touche. Ouvre le même menu qu’un appui long sur OK.</string>
+    <string name="menu_button_none_desc">Les touches de couleur ne font rien hors du lecteur</string>
+    <string name="menu_button_dialog_subtitle">Dans le lecteur, la touche garde sa propre fonction.</string>
+</resources>

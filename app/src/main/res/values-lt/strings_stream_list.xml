@@ -11,7 +11,7 @@
     </plurals>
     <string name="stream_list_count_filtered">%1$d iš %2$d</string>
     <string name="stream_list_heading_end">%1$s · %2$s</string>
-    <string name="stream_list_hidden_rules">Paslėpta jūsų kokybės taisyklių (%d)</string>
+    <string name="stream_list_hidden_rules">Paslėpta jūsų išplėstinių taisyklių (%d)</string>
     <string name="stream_list_show">Rodyti</string>
     <string name="stream_list_hide">Slėpti</string>
     <plurals name="stream_list_also_on">
@@ -26,7 +26,7 @@
     <string name="stream_list_sort_subtitle">Tik šiam apsilankymui. Išsaugoti nustatymai nesikeičia.</string>
     <string name="stream_list_sort_best">Geriausias atitikmuo</string>
     <string name="stream_list_sort_best_style">Jūsų žiūrėjimo stilius</string>
-    <string name="stream_list_sort_best_rules">Jūsų kokybės taisyklės</string>
+    <string name="stream_list_sort_best_rules">Jūsų išplėstinės taisyklės</string>
     <string name="stream_list_sort_addons">Jūsų priedų tvarka</string>
     <string name="stream_list_sort_addons_desc">Taip, kaip juos pateikia jūsų priedai</string>
     <string name="stream_list_sort_resolution">Skiriamoji geba, tada dydis</string>

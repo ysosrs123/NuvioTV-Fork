@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_choice_within_speed">להישאר במהירות האינטרנט שלי</string>
+    <string name="stream_choice_within_speed_sub">קבצים שעשויים לדרוש יותר מהמהירות שנמדדה יורדים ברשימה. כשכבוי, הם מסודרים לפי איכות ומוצגת רק האזהרה.</string>
+    <string name="stream_choice_best_quality_sub">מנגן את המקור הראשון לפי סגנון הצפייה שלך.</string>
+</resources>

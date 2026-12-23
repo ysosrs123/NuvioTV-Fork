@@ -174,7 +174,7 @@
     <string name="start_exact_timings_sub">Start ställer in de här tre tillsammans; nu: %1$s.</string>
     <string name="addon_mode_dialog_sub">%1$s sorterar redan sina strömmar. Välj hur Arc ska behandla dem.</string>
     <string name="addon_mode_addon">Låt mitt tillägg bestämma</string>
-    <string name="addon_mode_addon_sub">Behåller dess ordning. Arc döljer bara det den här TV:n inte kan spela.</string>
+    <string name="addon_mode_addon_sub">Behåller dess ordning. Arc döljer det den här TV:n inte kan spela och det du sätter till Aldrig.</string>
     <string name="addon_mode_blend">Blanda</string>
     <string name="addon_mode_blend_sub">Behåller dess ordning inom Arcs grupper: Bästa träff, Också bra och så vidare.</string>
     <string name="addon_mode_arc">Arc bestämmer</string>

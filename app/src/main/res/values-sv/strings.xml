@@ -656,7 +656,7 @@
     <string name="autoplay_regex_title">Regex-mönster</string>
     <string name="autoplay_no_items">Inga objekt tillgängliga</string>
     <string name="autoplay_mode_manual_desc">Visa alltid källistan och låt mig välja.</string>
-    <string name="autoplay_mode_first_desc">Spela källan överst i listan automatiskt, i ordningen från Sortera källor.</string>
+    <string name="autoplay_mode_first_desc">Spela källan överst i listan automatiskt.</string>
     <string name="autoplay_mode_regex_desc">Spela första källan vars text matchar ditt regex-mönster.</string>
     <string name="autoplay_scope_all_desc">Automatisk uppspelning kan använda både installerade tillägg och aktiverade insticksmoduler.</string>
     <string name="autoplay_scope_addons_desc">Automatisk uppspelning använder bara strömmar från dina installerade tillägg.</string>

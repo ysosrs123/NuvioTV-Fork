@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_button_outside_player">播放器外</string>
+    <string name="menu_button_in_player">播放器内</string>
+    <string name="menu_button_title">用此按键打开长按菜单</string>
+    <string name="menu_button_subtitle">适用于无法长按按键的遥控器。打开的菜单与长按 OK 相同。</string>
+    <string name="menu_button_none_desc">彩色按键在播放器外不起作用</string>
+    <string name="menu_button_dialog_subtitle">在播放器内，按键保留自己的功能。</string>
+</resources>

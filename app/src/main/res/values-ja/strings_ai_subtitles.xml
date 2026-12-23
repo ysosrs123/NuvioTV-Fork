@@ -3,9 +3,6 @@
     <string name="ai_subs_badge">AI</string>
     <string name="ai_subs_translate_into">%1$sに翻訳</string>
     <string name="ai_subs_from_service">英語から · %1$s</string>
-    <string name="ai_subs_source">ソース: %1$s</string>
-    <string name="ai_subs_source_stream">ソース: ストリームの字幕</string>
-    <string name="ai_subs_source_file">ソース: ファイル内の字幕</string>
     <string name="ai_subs_from_service_rougher">英語から · %1$s · 精度はやや低め</string>
     <string name="ai_subs_from_english_instead">代わりに英語から · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">代わりに英語から · %1$s · 精度はやや低め</string>

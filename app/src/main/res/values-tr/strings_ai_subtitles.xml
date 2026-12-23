@@ -3,9 +3,6 @@
     <string name="ai_subs_badge">YZ</string>
     <string name="ai_subs_translate_into">%1$s diline çevir</string>
     <string name="ai_subs_from_service">İngilizceden · %1$s</string>
-    <string name="ai_subs_source">Kaynak: %1$s</string>
-    <string name="ai_subs_source_stream">Kaynak: yayının altyazısı</string>
-    <string name="ai_subs_source_file">Kaynak: dosyanın kendi altyazısı</string>
     <string name="ai_subs_from_service_rougher">İngilizceden · %1$s · daha kaba</string>
     <string name="ai_subs_from_english_instead">Bunun yerine İngilizceden · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">Bunun yerine İngilizceden · %1$s · daha kaba</string>

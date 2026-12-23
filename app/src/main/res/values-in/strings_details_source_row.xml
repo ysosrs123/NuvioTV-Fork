@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="details_source_line_count">
+        <item quantity="other">Memeriksa %1$d sumber · %2$d sudah menjawab</item>
+    </plurals>
+    <string name="details_source_line_none">Belum ada sumber yang siap · pilih di Sumber</string>
+</resources>

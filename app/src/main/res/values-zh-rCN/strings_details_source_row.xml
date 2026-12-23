@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="details_source_line_count">
+        <item quantity="other">正在检查 %1$d 个来源 · %2$d 个已响应</item>
+    </plurals>
+    <string name="details_source_line_none">暂无就绪的来源 · 请在“来源”中选择</string>
+</resources>

@@ -1080,7 +1080,7 @@
     <string name="autoplay_regex_title">Regex obrazac</string>
     <string name="autoplay_no_items">Nema dostupnih stavki</string>
     <string name="autoplay_mode_manual_desc">Uvek prikaži listu izvora i dozvoli mi da izaberem.</string>
-    <string name="autoplay_mode_first_desc">Automatski pusti izvor na vrhu liste, po redosledu iz Sortiraj izvore.</string>
+    <string name="autoplay_mode_first_desc">Automatski pusti izvor na vrhu liste.</string>
     <string name="autoplay_mode_regex_desc">Pusti prvi izvor čiji se tekst podudara sa vašim regex obrascem.</string>
     <string name="autoplay_scope_all_desc">Automatsko puštanje može koristiti i instalirane dodatke i omogućene priključke.</string>
     <string name="autoplay_scope_addons_desc">Automatsko puštanje uzima u obzir samo strimove koji dolaze iz vaših instaliranih dodataka.</string>

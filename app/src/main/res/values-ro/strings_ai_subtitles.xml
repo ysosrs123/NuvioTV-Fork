@@ -3,9 +3,6 @@
     <string name="ai_subs_badge">IA</string>
     <string name="ai_subs_translate_into">Tradu în %1$s</string>
     <string name="ai_subs_from_service">Din engleză · %1$s</string>
-    <string name="ai_subs_source">Sursa: %1$s</string>
-    <string name="ai_subs_source_stream">Sursa: subtitrarea fluxului</string>
-    <string name="ai_subs_source_file">Sursa: subtitrarea din fișier</string>
     <string name="ai_subs_from_service_rougher">Din engleză · %1$s · mai aproximativ</string>
     <string name="ai_subs_from_english_instead">În schimb, din engleză · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">În schimb, din engleză · %1$s · mai aproximativ</string>

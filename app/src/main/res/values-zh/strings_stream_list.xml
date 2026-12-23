@@ -8,7 +8,7 @@
     </plurals>
     <string name="stream_list_count_filtered">%1$d / %2$d</string>
     <string name="stream_list_heading_end">%1$s · %2$s</string>
-    <string name="stream_list_hidden_rules">被您的画质规则隐藏 (%d)</string>
+    <string name="stream_list_hidden_rules">被您的高级规则隐藏 (%d)</string>
     <string name="stream_list_show">显示</string>
     <string name="stream_list_hide">隐藏</string>
     <plurals name="stream_list_also_on">
@@ -20,7 +20,7 @@
     <string name="stream_list_sort_subtitle">仅本次有效。已保存的设置保持不变。</string>
     <string name="stream_list_sort_best">最佳匹配</string>
     <string name="stream_list_sort_best_style">您的观影风格</string>
-    <string name="stream_list_sort_best_rules">您的画质规则</string>
+    <string name="stream_list_sort_best_rules">您的高级规则</string>
     <string name="stream_list_sort_addons">您的扩展顺序</string>
     <string name="stream_list_sort_addons_desc">按您的扩展列出的顺序</string>
     <string name="stream_list_sort_resolution">分辨率，然后大小</string>

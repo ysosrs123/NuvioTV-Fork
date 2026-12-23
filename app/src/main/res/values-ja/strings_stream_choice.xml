@@ -27,7 +27,6 @@
     <string name="stream_choice_advanced_rules">詳細ルール</string>
     <string name="stream_choice_advanced_rules_subtitle">優先・必須・非表示のリスト、リリースグループ、並び順。</string>
     <string name="stream_choice_sort_custom_subtitle">ストリーム一覧の順序です。並べ替えの2つのオプションは、詳細ルールの解像度の順序に従います。</string>
-    <string name="stream_choice_sort_styled_subtitle">視聴スタイルが一覧の順序を決めます。この選択はカスタムスタイルで使われます。</string>
     <string name="stream_choice_advanced_rules_custom_only">カスタムスタイルで使われます。</string>
     <string name="stream_style_recommended">このテレビにおすすめ</string>
     <string name="stream_style_recommended_description">インターネット速度の範囲で、このテレビとサウンドシステムが実際に活かせる最高のもの。</string>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_delay_for_dolby_digital">Za Dolby Digital na ovom uređaju</string>
+    <string name="audio_delay_for_hd">Za TrueHD i DTS na ovom uređaju</string>
+    <string name="audio_delay_for_pcm">Za zvuk koji Arc dekodira na ovom uređaju</string>
+</resources>

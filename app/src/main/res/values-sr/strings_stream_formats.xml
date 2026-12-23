@@ -175,7 +175,7 @@
     <string name="start_exact_timings_sub">Почетак подешава ова три заједно; сада: %1$s.</string>
     <string name="addon_mode_dialog_sub">%1$s већ поређа своје стримове. Изаберите како их Arc третира.</string>
     <string name="addon_mode_addon">Нека одлучује мој додатак</string>
-    <string name="addon_mode_addon_sub">Задржава његов редослед. Arc сакрива само оно што овај ТВ не може да репродукује.</string>
+    <string name="addon_mode_addon_sub">Задржава његов редослед. Arc сакрива оно што овај ТВ не може да репродукује и оно што поставиш на „Никад“.</string>
     <string name="addon_mode_blend">Мешано</string>
     <string name="addon_mode_blend_sub">Задржава његов редослед унутар Arcovih група: Најбоље подударање, Такође добро и тако даље.</string>
     <string name="addon_mode_arc">Arc одлучује</string>

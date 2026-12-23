@@ -9,7 +9,7 @@
     </plurals>
     <string name="stream_list_count_filtered">%1$d de %2$d</string>
     <string name="stream_list_heading_end">%1$s · %2$s</string>
-    <string name="stream_list_hidden_rules">Ocultos pelas suas regras de qualidade (%d)</string>
+    <string name="stream_list_hidden_rules">Ocultos pelas suas regras avançadas (%d)</string>
     <string name="stream_list_show">Mostrar</string>
     <string name="stream_list_hide">Ocultar</string>
     <plurals name="stream_list_also_on">
@@ -22,7 +22,7 @@
     <string name="stream_list_sort_subtitle">Só desta vez. Suas configurações salvas continuam como estão.</string>
     <string name="stream_list_sort_best">Melhor escolha</string>
     <string name="stream_list_sort_best_style">Seu estilo de visualização</string>
-    <string name="stream_list_sort_best_rules">Suas regras de qualidade</string>
+    <string name="stream_list_sort_best_rules">Suas regras avançadas</string>
     <string name="stream_list_sort_addons">Ordem dos seus addons</string>
     <string name="stream_list_sort_addons_desc">Como seus addons os listam</string>
     <string name="stream_list_sort_resolution">Resolução, depois tamanho</string>

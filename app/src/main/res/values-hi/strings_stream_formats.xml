@@ -174,7 +174,7 @@
     <string name="start_exact_timings_sub">शुरुआत ये तीनों साथ सेट करती है; अभी: %1$s।</string>
     <string name="addon_mode_dialog_sub">%1$s अपनी स्ट्रीम पहले ही सॉर्ट करता है। चुनें कि Arc उनके साथ कैसे पेश आए।</string>
     <string name="addon_mode_addon">मेरा ऐडऑन तय करे</string>
-    <string name="addon_mode_addon_sub">उसका क्रम रखता है। Arc सिर्फ़ वह छिपाता है जो यह टीवी नहीं चला सकता।</string>
+    <string name="addon_mode_addon_sub">उसका क्रम रखता है। Arc वह छिपाता है जो यह टीवी नहीं चला सकता और जिसे आपने “कभी नहीं” पर रखा है।</string>
     <string name="addon_mode_blend">मिश्रण</string>
     <string name="addon_mode_blend_sub">Arc के ग्रुप के भीतर उसका क्रम रखता है: सबसे अच्छा मेल, ये भी अच्छे वगैरह।</string>
     <string name="addon_mode_arc">Arc तय करे</string>

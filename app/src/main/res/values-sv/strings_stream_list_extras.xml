@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_list_extras">Extra kontroller på strömsidan</string>
+    <string name="stream_list_extras_sub">Spela bäst, sortering, filter, grupprubriker och skäl. Av visar bara listan i samma ordning.</string>
+</resources>

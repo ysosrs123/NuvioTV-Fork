@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_choice_within_speed">Остани у оквиру брзине мог интернета</string>
+    <string name="stream_choice_within_speed_sub">Датотеке којима можда треба више од измерене брзине иду ниже на листи. Искључено их ређа по квалитету и приказује само упозорење.</string>
+    <string name="stream_choice_best_quality_sub">Пушта први стрим вашег стила гледања.</string>
+</resources>

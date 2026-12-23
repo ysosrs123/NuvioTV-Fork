@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_choice_within_speed">No superar mi velocidad de internet</string>
+    <string name="stream_choice_within_speed_sub">Los archivos que pueden necesitar más que tu velocidad medida bajan en la lista. Desactivado, se ordenan por calidad y solo se muestra el aviso.</string>
+    <string name="stream_choice_best_quality_sub">Reproduce la primera fuente de tu estilo de visualización.</string>
+</resources>

@@ -174,7 +174,7 @@
     <string name="start_exact_timings_sub">Démarrage règle ces trois durées ensemble ; actuellement : %1$s.</string>
     <string name="addon_mode_dialog_sub">%1$s trie déjà ses flux. Choisissez comment Arc les traite.</string>
     <string name="addon_mode_addon">Laisser mon addon décider</string>
-    <string name="addon_mode_addon_sub">Garde son ordre. Arc masque seulement ce que ce téléviseur ne lit pas.</string>
+    <string name="addon_mode_addon_sub">Garde son ordre. Arc masque ce que ce téléviseur ne lit pas et ce qui est réglé sur « Jamais ».</string>
     <string name="addon_mode_blend">Mélange</string>
     <string name="addon_mode_blend_sub">Garde son ordre dans les groupes d\'Arc : Meilleur choix, Également bons, etc.</string>
     <string name="addon_mode_arc">Arc décide</string>

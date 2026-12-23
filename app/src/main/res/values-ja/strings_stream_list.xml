@@ -8,7 +8,7 @@
     </plurals>
     <string name="stream_list_count_filtered">%2$d件中%1$d件</string>
     <string name="stream_list_heading_end">%1$s · %2$s</string>
-    <string name="stream_list_hidden_rules">画質ルールにより非表示 (%d)</string>
+    <string name="stream_list_hidden_rules">詳細ルールにより非表示 (%d)</string>
     <string name="stream_list_show">表示</string>
     <string name="stream_list_hide">非表示</string>
     <plurals name="stream_list_also_on">
@@ -20,7 +20,7 @@
     <string name="stream_list_sort_subtitle">今回のみ。保存した設定は変わりません。</string>
     <string name="stream_list_sort_best">ベストマッチ</string>
     <string name="stream_list_sort_best_style">視聴スタイル</string>
-    <string name="stream_list_sort_best_rules">画質ルール</string>
+    <string name="stream_list_sort_best_rules">詳細ルール</string>
     <string name="stream_list_sort_addons">アドオンの順</string>
     <string name="stream_list_sort_addons_desc">アドオンが並べた順</string>
     <string name="stream_list_sort_resolution">解像度、次にサイズ</string>

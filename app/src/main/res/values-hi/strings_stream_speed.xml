@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_choice_within_speed">मेरी इंटरनेट गति के भीतर रहें</string>
+    <string name="stream_choice_within_speed_sub">जिन फ़ाइलों को मापी गई गति से अधिक चाहिए हो सकती है, वे सूची में नीचे जाती हैं। बंद होने पर वे गुणवत्ता के अनुसार लगती हैं और केवल चेतावनी दिखती है।</string>
+    <string name="stream_choice_best_quality_sub">आपकी देखने की शैली की सबसे ऊपर वाली स्ट्रीम चलाता है।</string>
+</resources>

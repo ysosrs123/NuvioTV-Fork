@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_subs_from_title">Tradu din: %1$s</string>
+    <string name="ai_subs_from_picker">Tradu din</string>
+    <string name="ai_subs_from_auto">Automat: %1$s</string>
+    <string name="ai_subs_from_auto_short">Automat</string>
+    <string name="ai_subs_from_file">Din fișier</string>
+</resources>

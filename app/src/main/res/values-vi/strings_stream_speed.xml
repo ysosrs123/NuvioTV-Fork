@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_choice_within_speed">Giữ trong tốc độ internet của tôi</string>
+    <string name="stream_choice_within_speed_sub">Các tệp có thể cần hơn tốc độ đã đo sẽ xuống dưới danh sách. Khi tắt, chúng được xếp theo chất lượng và chỉ hiện cảnh báo.</string>
+    <string name="stream_choice_best_quality_sub">Phát luồng đầu tiên theo kiểu xem của bạn.</string>
+</resources>

@@ -173,7 +173,7 @@
     <string name="start_exact_timings_sub">開始設定がこの3つをまとめて設定します。現在: %1$s。</string>
     <string name="addon_mode_dialog_sub">%1$sはすでにストリームを並べています。Arcがどう扱うか選んでください。</string>
     <string name="addon_mode_addon">アドオンに任せる</string>
-    <string name="addon_mode_addon_sub">アドオンの順序を保ちます。Arcはこのテレビで再生できないものだけ非表示にします。</string>
+    <string name="addon_mode_addon_sub">アドオンの順序を保ちます。このテレビで再生できないものと「除外」にしたものは非表示にします。</string>
     <string name="addon_mode_blend">ブレンド</string>
     <string name="addon_mode_blend_sub">Arcのグループ内でアドオンの順序を保ちます。ベストマッチ、こちらもおすすめ、など。</string>
     <string name="addon_mode_arc">Arcに任せる</string>

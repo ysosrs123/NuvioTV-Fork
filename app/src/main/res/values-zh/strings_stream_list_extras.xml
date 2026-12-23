@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_list_extras">片源页面的额外控件</string>
+    <string name="stream_list_extras_sub">播放最佳、排序、筛选、分组标题和理由。关闭后只显示列表，顺序不变。</string>
+</resources>

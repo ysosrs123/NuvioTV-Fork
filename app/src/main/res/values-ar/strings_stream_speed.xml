@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_choice_within_speed">البقاء ضمن سرعة الإنترنت لديّ</string>
+    <string name="stream_choice_within_speed_sub">الملفات التي قد تحتاج أكثر من سرعتك المقاسة تظهر أسفل القائمة. عند الإيقاف تُرتَّب حسب الجودة ويظهر التنبيه فقط.</string>
+    <string name="stream_choice_best_quality_sub">يشغّل المصدر الأول حسب نمط المشاهدة.</string>
+</resources>

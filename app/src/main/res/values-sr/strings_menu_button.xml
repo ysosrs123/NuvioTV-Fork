@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_button_outside_player">Ван плејера</string>
+    <string name="menu_button_in_player">У плејеру</string>
+    <string name="menu_button_title">Отвори мени дугог притиска помоћу</string>
+    <string name="menu_button_subtitle">За даљинске на којима дугме не може да се држи. Отвара исти мени као држање дугмета OK.</string>
+    <string name="menu_button_none_desc">Дугмад у боји не раде ништа ван плејера</string>
+    <string name="menu_button_dialog_subtitle">У плејеру дугме задржава своју функцију.</string>
+</resources>

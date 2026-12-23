@@ -176,7 +176,7 @@
     <string name="start_exact_timings_sub">Paleidimas nustato šiuos tris kartu; dabar: %1$s.</string>
     <string name="addon_mode_dialog_sub">%1$s jau rikiuoja savo srautus. Pasirinkite, kaip „Arc“ juos traktuos.</string>
     <string name="addon_mode_addon">Leisti mano priedui spręsti</string>
-    <string name="addon_mode_addon_sub">Išlaiko jo tvarką. „Arc“ slepia tik tai, ko šis televizorius negroja.</string>
+    <string name="addon_mode_addon_sub">Išlaiko jo tvarką. „Arc“ slepia tai, ko šis televizorius negroja, ir tai, kam nustatėte „Niekada“.</string>
     <string name="addon_mode_blend">Derinti</string>
     <string name="addon_mode_blend_sub">Išlaiko jo tvarką „Arc“ grupėse: Geriausias atitikmuo, Taip pat geri ir t. t.</string>
     <string name="addon_mode_arc">Sprendžia „Arc“</string>

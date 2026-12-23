@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_art_source">Наслови и слике</string>
+    <string name="scout_art_source_sub">Одакле долазе наслови, постери и позадине у Scout-у. Предлози увек користе TMDB.</string>
+    <string name="scout_art_dialog_sub">Ваш сопствени извор постера и даље замењује постере уз обе опције.</string>
+    <string name="scout_art_tmdb_desc">Наслови и слике са TMDB-а. Најбрже се учитавају.</string>
+    <string name="scout_art_addons">Прво моји додаци</string>
+    <string name="scout_art_addons_desc">Наслови и слике из ваших додатака, као на остатку почетног екрана. TMDB попуњава оно што недостаје.</string>
+</resources>

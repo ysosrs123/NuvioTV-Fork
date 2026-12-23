@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_list_extras">Dodatne kontrole na stranici strimova</string>
+    <string name="stream_list_extras_sub">Reprodukuj najbolji, ređanje, filter, naslovi grupa i razlozi. Isključeno prikazuje samo listu istim redom.</string>
+</resources>

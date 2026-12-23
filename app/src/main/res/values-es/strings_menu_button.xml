@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_button_outside_player">Fuera del reproductor</string>
+    <string name="menu_button_in_player">En el reproductor</string>
+    <string name="menu_button_title">Abrir el menú de pulsación larga con</string>
+    <string name="menu_button_subtitle">Para mandos que no permiten mantener pulsado un botón. Abre el mismo menú que mantener pulsado OK.</string>
+    <string name="menu_button_none_desc">Los botones de colores no hacen nada fuera del reproductor</string>
+    <string name="menu_button_dialog_subtitle">En el reproductor, el botón conserva su función.</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_choice_within_speed">Εντός της ταχύτητας του ίντερνετ μου</string>
+    <string name="stream_choice_within_speed_sub">Τα αρχεία που ίσως χρειάζονται περισσότερο από τη μετρημένη ταχύτητα πάνε χαμηλότερα στη λίστα. Ανενεργό, ταξινομούνται κατά ποιότητα και εμφανίζεται μόνο η προειδοποίηση.</string>
+    <string name="stream_choice_best_quality_sub">Παίζει την πρώτη ροή του στυλ προβολής σας.</string>
+</resources>

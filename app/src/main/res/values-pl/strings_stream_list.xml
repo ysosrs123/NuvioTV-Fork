@@ -11,7 +11,7 @@
     </plurals>
     <string name="stream_list_count_filtered">%1$d z %2$d</string>
     <string name="stream_list_heading_end">%1$s · %2$s</string>
-    <string name="stream_list_hidden_rules">Ukryte przez Twoje reguły jakości (%d)</string>
+    <string name="stream_list_hidden_rules">Ukryte przez Twoje reguły zaawansowane (%d)</string>
     <string name="stream_list_show">Pokaż</string>
     <string name="stream_list_hide">Ukryj</string>
     <plurals name="stream_list_also_on">
@@ -26,7 +26,7 @@
     <string name="stream_list_sort_subtitle">Tylko tym razem. Zapisane ustawienia się nie zmieniają.</string>
     <string name="stream_list_sort_best">Najlepsze dopasowanie</string>
     <string name="stream_list_sort_best_style">Twój styl oglądania</string>
-    <string name="stream_list_sort_best_rules">Twoje reguły jakości</string>
+    <string name="stream_list_sort_best_rules">Twoje reguły zaawansowane</string>
     <string name="stream_list_sort_addons">Kolejność Twoich dodatków</string>
     <string name="stream_list_sort_addons_desc">Tak, jak podają je dodatki</string>
     <string name="stream_list_sort_resolution">Rozdzielczość, potem rozmiar</string>

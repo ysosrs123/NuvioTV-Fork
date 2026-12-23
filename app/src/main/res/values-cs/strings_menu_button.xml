@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_button_outside_player">Mimo přehrávač</string>
+    <string name="menu_button_in_player">V přehrávači</string>
+    <string name="menu_button_title">Otevřít nabídku dlouhého stisku tlačítkem</string>
+    <string name="menu_button_subtitle">Pro ovladače, na kterých nelze tlačítko podržet. Otevře stejnou nabídku jako podržení OK.</string>
+    <string name="menu_button_none_desc">Barevná tlačítka mimo přehrávač nic nedělají</string>
+    <string name="menu_button_dialog_subtitle">V přehrávači si tlačítko ponechá svou funkci.</string>
+</resources>

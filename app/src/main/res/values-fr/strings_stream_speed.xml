@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_choice_within_speed">Respecter mon débit internet</string>
+    <string name="stream_choice_within_speed_sub">Les fichiers qui peuvent demander plus que votre débit mesuré descendent dans la liste. Désactivé, ils sont classés par qualité et seul l’avertissement s’affiche.</string>
+    <string name="stream_choice_best_quality_sub">Lit le premier flux de votre style de visionnage.</string>
+</resources>

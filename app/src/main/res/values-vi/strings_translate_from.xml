@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_subs_from_title">Dịch từ: %1$s</string>
+    <string name="ai_subs_from_picker">Dịch từ</string>
+    <string name="ai_subs_from_auto">Tự động: %1$s</string>
+    <string name="ai_subs_from_auto_short">Tự động</string>
+    <string name="ai_subs_from_file">Từ tệp</string>
+</resources>

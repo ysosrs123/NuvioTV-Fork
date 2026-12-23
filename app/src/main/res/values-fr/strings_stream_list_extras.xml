@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_list_extras">Commandes supplémentaires sur la page des flux</string>
+    <string name="stream_list_extras_sub">Lire le meilleur, tri, filtre, titres de groupe et raisons. Désactivé, seule la liste s\'affiche, dans le même ordre.</string>
+</resources>

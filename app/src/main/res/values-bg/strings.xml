@@ -989,7 +989,7 @@
     <string name="autoplay_regex_title">Regex шаблон</string>
     <string name="autoplay_no_items">Няма налични артикули</string>
     <string name="autoplay_mode_manual_desc">Винаги показвай списъка с източници и ме оставяй да избера.</string>
-    <string name="autoplay_mode_first_desc">Автоматично възпроизвеждане на източника най-горе в списъка, по реда от „Сортиране на източниците“.</string>
+    <string name="autoplay_mode_first_desc">Автоматично възпроизвеждане на източника най-горе в списъка.</string>
     <string name="autoplay_mode_regex_desc">Възпроизвеждане на първия източник, чийто текст съответства на вашия шаблон за регулярни изрази.</string>
     <string name="autoplay_scope_all_desc">Автоматичното възпроизвеждане може да използва както инсталирани добавки, така и активирани плъгини.</string>
     <string name="autoplay_scope_addons_desc">Автоматичното възпроизвеждане взема предвид само потоци, идващи от инсталираните ви добавки.</string>

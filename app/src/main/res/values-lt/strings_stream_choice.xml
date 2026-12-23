@@ -30,7 +30,6 @@
     <string name="stream_choice_advanced_rules">Išplėstinės taisyklės</string>
     <string name="stream_choice_advanced_rules_subtitle">Pageidaujami, privalomi ir paslėpti sąrašai, leidimų grupės ir rikiavimo tvarka.</string>
     <string name="stream_choice_sort_custom_subtitle">Srautų sąrašo tvarka. Abu rikiavimo variantai laikosi jūsų Išplėstinių taisyklių skiriamosios gebos tvarkos.</string>
-    <string name="stream_choice_sort_styled_subtitle">Sąrašo tvarką nustato žiūrėjimo stilius. Šį pasirinkimą naudoja stilius „Pasirinktinis“.</string>
     <string name="stream_choice_advanced_rules_custom_only">Naudoja stilius „Pasirinktinis“.</string>
     <string name="stream_style_recommended">Rekomenduojama šiam televizoriui</string>
     <string name="stream_style_recommended_description">Geriausia, ką šis televizorius ir garso sistema iš tikrųjų parodo, neviršijant jūsų interneto greičio.</string>

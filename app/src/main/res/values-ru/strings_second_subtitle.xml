@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_subs_second_delay">Задержка</string>
+    <string name="ai_subs_second_delay_sub">Сдвигает только вторые субтитры</string>
+</resources>

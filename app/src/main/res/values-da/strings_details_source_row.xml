@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="details_source_line_count">
+        <item quantity="one">Tjekker %1$d kilde · %2$d har svaret</item>
+        <item quantity="other">Tjekker %1$d kilder · %2$d har svaret</item>
+    </plurals>
+    <string name="details_source_line_none">Ingen kilde klar endnu · vælg under Kilder</string>
+</resources>

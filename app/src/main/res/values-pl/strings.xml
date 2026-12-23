@@ -406,7 +406,7 @@
     <string name="autoplay_regex_title">Wzorzec Regex</string>
     <string name="autoplay_no_items">Brak dostępnych elementów</string>
     <string name="autoplay_mode_manual_desc">Zawsze pokazuj listę źródeł i pozwól mi wybrać.</string>
-    <string name="autoplay_mode_first_desc">Automatycznie odtwarzaj źródło z góry listy, w kolejności z Sortuj źródła.</string>
+    <string name="autoplay_mode_first_desc">Automatycznie odtwarzaj źródło z góry listy.</string>
     <string name="autoplay_mode_regex_desc">Odtwarzaj pierwsze źródło którego tekst pasuje do wzorca regex.</string>
     <string name="autoplay_scope_all_desc">Auto-play może używać zarówno zainstalowanych dodatków jak i włączonych wtyczek.</string>
     <string name="autoplay_scope_addons_desc">Auto-play uwzględnia tylko strumienie z zainstalowanych dodatków.</string>

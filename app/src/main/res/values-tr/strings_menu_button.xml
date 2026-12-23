@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_button_outside_player">Oynatıcı dışında</string>
+    <string name="menu_button_in_player">Oynatıcıda</string>
+    <string name="menu_button_title">Uzun basma menüsünü şununla aç</string>
+    <string name="menu_button_subtitle">Tuşu basılı tutulamayan kumandalar için. OK tuşunu basılı tutmakla aynı menüyü açar.</string>
+    <string name="menu_button_none_desc">Renkli tuşlar oynatıcı dışında bir şey yapmaz</string>
+    <string name="menu_button_dialog_subtitle">Oynatıcıda tuş kendi işlevini korur.</string>
+</resources>

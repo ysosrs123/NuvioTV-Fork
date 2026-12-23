@@ -3,9 +3,6 @@
     <string name="ai_subs_badge">AI</string>
     <string name="ai_subs_translate_into">Terjemahkan ke %1$s</string>
     <string name="ai_subs_from_service">Dari bahasa Inggris · %1$s</string>
-    <string name="ai_subs_source">Sumber: %1$s</string>
-    <string name="ai_subs_source_stream">Sumber: subtitle dari stream</string>
-    <string name="ai_subs_source_file">Sumber: subtitle bawaan file</string>
     <string name="ai_subs_from_service_rougher">Dari bahasa Inggris · %1$s · kurang akurat</string>
     <string name="ai_subs_from_english_instead">Dari bahasa Inggris sebagai gantinya · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">Dari bahasa Inggris sebagai gantinya · %1$s · kurang akurat</string>

@@ -8,7 +8,7 @@
     </plurals>
     <string name="stream_list_count_filtered">%1$d trên %2$d</string>
     <string name="stream_list_heading_end">%1$s · %2$s</string>
-    <string name="stream_list_hidden_rules">Bị ẩn theo quy tắc chất lượng của bạn (%d)</string>
+    <string name="stream_list_hidden_rules">Bị ẩn theo quy tắc nâng cao của bạn (%d)</string>
     <string name="stream_list_show">Hiển thị</string>
     <string name="stream_list_hide">Ẩn</string>
     <plurals name="stream_list_also_on">
@@ -20,7 +20,7 @@
     <string name="stream_list_sort_subtitle">Chỉ lần này. Cài đặt đã lưu của bạn giữ nguyên.</string>
     <string name="stream_list_sort_best">Phù hợp nhất</string>
     <string name="stream_list_sort_best_style">Phong cách xem của bạn</string>
-    <string name="stream_list_sort_best_rules">Quy tắc chất lượng của bạn</string>
+    <string name="stream_list_sort_best_rules">Quy tắc nâng cao của bạn</string>
     <string name="stream_list_sort_addons">Thứ tự tiện ích của bạn</string>
     <string name="stream_list_sort_addons_desc">Như các tiện ích của bạn liệt kê</string>
     <string name="stream_list_sort_resolution">Độ phân giải, rồi dung lượng</string>

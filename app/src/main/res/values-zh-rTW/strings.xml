@@ -935,7 +935,7 @@
     <string name="autoplay_regex_title">正規表示式模式</string>
     <string name="autoplay_no_items">沒有可用的項目</string>
     <string name="autoplay_mode_manual_desc">始終顯示來源清單，讓我自己選擇。</string>
-    <string name="autoplay_mode_first_desc">依「排序來源」的順序，自動播放清單最上方的來源。</string>
+    <string name="autoplay_mode_first_desc">自動播放清單最上方的來源。</string>
     <string name="autoplay_mode_regex_desc">播放文字符合您正規表示式模式的第一個來源。</string>
     <string name="autoplay_scope_all_desc">自動播放可以使用已安裝的擴充套件和已啟用的外掛。</string>
     <string name="autoplay_scope_addons_desc">自動播放僅考慮來自已安裝擴充套件的串流。</string>

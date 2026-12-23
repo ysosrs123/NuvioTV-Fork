@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_subs_from_title">Oversett fra: %1$s</string>
+    <string name="ai_subs_from_picker">Oversett fra</string>
+    <string name="ai_subs_from_auto">Automatisk: %1$s</string>
+    <string name="ai_subs_from_auto_short">Automatisk</string>
+    <string name="ai_subs_from_file">Fra filen</string>
+</resources>

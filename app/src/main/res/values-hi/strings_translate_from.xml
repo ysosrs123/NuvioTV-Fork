@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_subs_from_title">इससे अनुवाद: %1$s</string>
+    <string name="ai_subs_from_picker">इससे अनुवाद</string>
+    <string name="ai_subs_from_auto">अपने आप: %1$s</string>
+    <string name="ai_subs_from_auto_short">अपने आप</string>
+    <string name="ai_subs_from_file">फ़ाइल से</string>
+</resources>

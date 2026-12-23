@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="details_source_line_count">
+        <item quantity="other">%1$d सोर्स जाँच रहे हैं · जवाब मिले: %2$d</item>
+    </plurals>
+    <string name="details_source_line_none">अभी कोई सोर्स तैयार नहीं · सोर्स में से चुनें</string>
+</resources>

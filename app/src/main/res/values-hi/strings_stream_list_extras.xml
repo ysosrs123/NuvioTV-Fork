@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_list_extras">स्ट्रीम पेज पर अतिरिक्त कंट्रोल</string>
+    <string name="stream_list_extras_sub">सबसे अच्छी चलाएँ, सॉर्ट, फ़िल्टर, ग्रुप के शीर्षक और कारण। बंद करने पर उसी क्रम में सिर्फ़ सूची दिखती है।</string>
+</resources>

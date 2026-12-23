@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_subs_from_title">Перекладати з: %1$s</string>
+    <string name="ai_subs_from_picker">Перекладати з</string>
+    <string name="ai_subs_from_auto">Автоматично: %1$s</string>
+    <string name="ai_subs_from_auto_short">Автоматично</string>
+    <string name="ai_subs_from_file">З файлу</string>
+</resources>

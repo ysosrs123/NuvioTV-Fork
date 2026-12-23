@@ -929,7 +929,7 @@
 <string name="autoplay_regex_title">Pattern Regex</string>
 <string name="autoplay_no_items">Nessun elemento disponibile</string>
 <string name="autoplay_mode_manual_desc">Mostra sempre la lista delle sorgenti e lasciami scegliere.</string>
-<string name="autoplay_mode_first_desc">Riproduci automaticamente la sorgente in cima alla lista, secondo Ordina fonti.</string>
+<string name="autoplay_mode_first_desc">Riproduci automaticamente la sorgente in cima alla lista.</string>
 <string name="autoplay_mode_regex_desc">Riproduci la prima sorgente il cui testo corrisponde al tuo pattern regex.</string>
 <string name="autoplay_scope_all_desc">La riproduzione automatica può usare sia gli addon installati che i plugin abilitati.</string>
 <string name="autoplay_scope_addons_desc">La riproduzione automatica considera solo gli stream provenienti dai tuoi addon installati.</string>

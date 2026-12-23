@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_button_outside_player">Buiten de speler</string>
+    <string name="menu_button_in_player">In de speler</string>
+    <string name="menu_button_title">Menu voor lang indrukken openen met</string>
+    <string name="menu_button_subtitle">Voor afstandsbedieningen waarop je een knop niet ingedrukt kunt houden. Opent hetzelfde menu als OK ingedrukt houden.</string>
+    <string name="menu_button_none_desc">Gekleurde knoppen doen niets buiten de speler</string>
+    <string name="menu_button_dialog_subtitle">In de speler houdt de knop zijn eigen functie.</string>
+</resources>

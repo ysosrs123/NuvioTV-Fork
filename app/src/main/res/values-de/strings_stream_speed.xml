@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_choice_within_speed">Innerhalb meiner Internetgeschwindigkeit bleiben</string>
+    <string name="stream_choice_within_speed_sub">Dateien, die mehr als Ihre gemessene Geschwindigkeit brauchen könnten, stehen weiter unten. Aus sortiert sie nach Qualität und zeigt nur den Hinweis.</string>
+    <string name="stream_choice_best_quality_sub">Spielt den obersten Stream Ihres Sehstils.</string>
+</resources>

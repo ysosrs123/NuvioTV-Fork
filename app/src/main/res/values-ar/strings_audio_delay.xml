@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_delay_for_dolby_digital">لصوت Dolby Digital على هذا الجهاز</string>
+    <string name="audio_delay_for_hd">لصوت TrueHD وDTS على هذا الجهاز</string>
+    <string name="audio_delay_for_pcm">للصوت الذي يفك Arc ترميزه على هذا الجهاز</string>
+</resources>

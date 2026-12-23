@@ -3,9 +3,6 @@
     <string name="ai_subs_badge">UI</string>
     <string name="ai_subs_translate_into">Prevedi v: %1$s</string>
     <string name="ai_subs_from_service">Iz angleščine · %1$s</string>
-    <string name="ai_subs_source">Vir: %1$s</string>
-    <string name="ai_subs_source_stream">Vir: podnapisi pretoka</string>
-    <string name="ai_subs_source_file">Vir: podnapisi v datoteki</string>
     <string name="ai_subs_from_service_rougher">Iz angleščine · %1$s · bolj groba</string>
     <string name="ai_subs_from_english_instead">Namesto tega iz angleščine · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">Namesto tega iz angleščine · %1$s · bolj groba</string>

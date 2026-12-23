@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_subs_from_title">Çeviri kaynağı: %1$s</string>
+    <string name="ai_subs_from_picker">Çeviri kaynağı</string>
+    <string name="ai_subs_from_auto">Otomatik: %1$s</string>
+    <string name="ai_subs_from_auto_short">Otomatik</string>
+    <string name="ai_subs_from_file">Dosyadan</string>
+</resources>

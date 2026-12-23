@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_choice_within_speed">İnternet hızımın içinde kal</string>
+    <string name="stream_choice_within_speed_sub">Ölçülen hızınızdan fazlasını isteyebilecek dosyalar listede aşağı iner. Kapalıyken kaliteye göre sıralanır ve yalnızca uyarı gösterilir.</string>
+    <string name="stream_choice_best_quality_sub">İzleme tarzınızın en üstteki akışını oynatır.</string>
+</resources>

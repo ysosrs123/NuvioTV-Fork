@@ -28,7 +28,6 @@
     <string name="stream_choice_advanced_rules">Regole avanzate</string>
     <string name="stream_choice_advanced_rules_subtitle">Elenchi preferiti, obbligatori e nascosti, gruppi di release e ordinamento.</string>
     <string name="stream_choice_sort_custom_subtitle">Ordine della lista dei flussi. Entrambe le opzioni ordinate seguono l\'ordine di risoluzione delle tue Regole avanzate.</string>
-    <string name="stream_choice_sort_styled_subtitle">Lo stile di visione determina l\'ordine della lista. Questa scelta è usata dallo stile Personalizzato.</string>
     <string name="stream_choice_advanced_rules_custom_only">Usato dallo stile Personalizzato.</string>
     <string name="stream_style_recommended">Consigliato per questa TV</string>
     <string name="stream_style_recommended_description">Il meglio che questa TV e il tuo sistema audio mostrano davvero, entro la velocità della tua connessione.</string>

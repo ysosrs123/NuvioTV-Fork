@@ -27,7 +27,6 @@
     <string name="stream_choice_advanced_rules">Gelişmiş kurallar</string>
     <string name="stream_choice_advanced_rules_subtitle">Tercih edilen, zorunlu ve gizli listeler, yayın grupları ve sıralama düzeni.</string>
     <string name="stream_choice_sort_custom_subtitle">Yayın listesinin sırası. Sıralanan her iki seçenek de Gelişmiş kurallarınızdaki çözünürlük sırasını izler.</string>
-    <string name="stream_choice_sort_styled_subtitle">Listenin sırasını izleme tarzı belirler. Bu seçim Özel tarz tarafından kullanılır.</string>
     <string name="stream_choice_advanced_rules_custom_only">Özel tarz tarafından kullanılır.</string>
     <string name="stream_style_recommended">Bu TV için önerilen</string>
     <string name="stream_style_recommended_description">Bu TV\'nin ve ses sisteminin gerçekten gösterebildiği en iyisi, internet hızınız dahilinde.</string>

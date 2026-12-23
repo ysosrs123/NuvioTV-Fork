@@ -725,7 +725,7 @@
     <string name="autoplay_regex_title">Regex-Muster</string>
     <string name="autoplay_no_items">Keine Elemente verfügbar</string>
     <string name="autoplay_mode_manual_desc">Immer die Quellenliste anzeigen und mich auswählen lassen.</string>
-    <string name="autoplay_mode_first_desc">Die oberste Quelle der Liste automatisch abspielen, in der Reihenfolge von „Quellen sortieren“.</string>
+    <string name="autoplay_mode_first_desc">Die oberste Quelle der Liste automatisch abspielen.</string>
     <string name="autoplay_mode_regex_desc">Die erste Quelle abspielen, deren Text mit Ihrem Regex-Muster übereinstimmt.</string>
     <string name="autoplay_scope_all_desc">Die automatische Wiedergabe kann sowohl installierte Add-ons als auch aktivierte Plugins verwenden.</string>
     <string name="autoplay_scope_addons_desc">Die automatische Wiedergabe berücksichtigt nur Streams, die von Ihren installierten Add-ons stammen.</string>

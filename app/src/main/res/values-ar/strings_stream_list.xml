@@ -13,7 +13,7 @@
     </plurals>
     <string name="stream_list_count_filtered">%1$d من %2$d</string>
     <string name="stream_list_heading_end">%1$s · %2$s</string>
-    <string name="stream_list_hidden_rules">مخفية بحسب قواعد الجودة (%d)</string>
+    <string name="stream_list_hidden_rules">مخفية بحسب قواعدك المتقدمة (%d)</string>
     <string name="stream_list_show">إظهار</string>
     <string name="stream_list_hide">إخفاء</string>
     <plurals name="stream_list_also_on">
@@ -30,7 +30,7 @@
     <string name="stream_list_sort_subtitle">لهذه الزيارة فقط. إعداداتك المحفوظة لا تتغير.</string>
     <string name="stream_list_sort_best">أفضل تطابق</string>
     <string name="stream_list_sort_best_style">نمط المشاهدة لديك</string>
-    <string name="stream_list_sort_best_rules">قواعد الجودة لديك</string>
+    <string name="stream_list_sort_best_rules">قواعدك المتقدمة</string>
     <string name="stream_list_sort_addons">ترتيب إضافاتك</string>
     <string name="stream_list_sort_addons_desc">كما تسردها إضافاتك</string>
     <string name="stream_list_sort_resolution">الدقة ثم الحجم</string>

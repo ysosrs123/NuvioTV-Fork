@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_button_outside_player">În afara playerului</string>
+    <string name="menu_button_in_player">În player</string>
+    <string name="menu_button_title">Deschide meniul de apăsare lungă cu</string>
+    <string name="menu_button_subtitle">Pentru telecomenzi pe care nu se poate ține apăsat un buton. Deschide același meniu ca apăsarea lungă pe OK.</string>
+    <string name="menu_button_none_desc">Butoanele colorate nu fac nimic în afara playerului</string>
+    <string name="menu_button_dialog_subtitle">În player, butonul își păstrează funcția.</string>
+</resources>

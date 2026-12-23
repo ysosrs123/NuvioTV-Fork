@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_art_source">タイトルと画像</string>
+    <string name="scout_art_source_sub">Scout のタイトル、ポスター、背景の取得元です。おすすめの選定には常に TMDB を使います。</string>
+    <string name="scout_art_dialog_sub">どちらを選んでも、カスタムポスターソースがポスターを置き換えます。</string>
+    <string name="scout_art_tmdb_desc">TMDB のタイトルと画像。最も速く読み込まれます。</string>
+    <string name="scout_art_addons">アドオンを優先</string>
+    <string name="scout_art_addons_desc">ホームの他の部分と同じく、アドオンのタイトルと画像を使います。足りないものは TMDB が補います。</string>
+</resources>

@@ -9,7 +9,7 @@
     </plurals>
     <string name="stream_list_count_filtered">%1$d van %2$d</string>
     <string name="stream_list_heading_end">%1$s · %2$s</string>
-    <string name="stream_list_hidden_rules">Verborgen door je kwaliteitsregels (%d)</string>
+    <string name="stream_list_hidden_rules">Verborgen door je geavanceerde regels (%d)</string>
     <string name="stream_list_show">Tonen</string>
     <string name="stream_list_hide">Verbergen</string>
     <plurals name="stream_list_also_on">
@@ -22,7 +22,7 @@
     <string name="stream_list_sort_subtitle">Alleen voor dit bezoek. Je opgeslagen instellingen blijven zoals ze zijn.</string>
     <string name="stream_list_sort_best">Beste keuze</string>
     <string name="stream_list_sort_best_style">Je kijkstijl</string>
-    <string name="stream_list_sort_best_rules">Je kwaliteitsregels</string>
+    <string name="stream_list_sort_best_rules">Je geavanceerde regels</string>
     <string name="stream_list_sort_addons">Volgorde van je add-ons</string>
     <string name="stream_list_sort_addons_desc">Zoals je add-ons ze opsommen</string>
     <string name="stream_list_sort_resolution">Resolutie, dan grootte</string>

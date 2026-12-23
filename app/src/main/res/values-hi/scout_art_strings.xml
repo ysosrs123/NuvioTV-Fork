@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_art_source">शीर्षक और चित्र</string>
+    <string name="scout_art_source_sub">Scout के शीर्षक, पोस्टर और बैकड्रॉप कहाँ से आते हैं। इसके सुझाव हमेशा TMDB का उपयोग करते हैं।</string>
+    <string name="scout_art_dialog_sub">आपका कस्टम पोस्टर स्रोत दोनों विकल्पों में पोस्टर बदलता रहेगा।</string>
+    <string name="scout_art_tmdb_desc">TMDB के शीर्षक और चित्र। सबसे जल्दी लोड होते हैं।</string>
+    <string name="scout_art_addons">पहले मेरे ऐडऑन</string>
+    <string name="scout_art_addons_desc">होम के बाकी हिस्से की तरह आपके ऐडऑन के शीर्षक और चित्र। जो कमी हो, TMDB पूरी करता है।</string>
+</resources>

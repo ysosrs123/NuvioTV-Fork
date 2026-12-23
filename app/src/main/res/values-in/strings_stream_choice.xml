@@ -27,7 +27,6 @@
     <string name="stream_choice_advanced_rules">Aturan lanjutan</string>
     <string name="stream_choice_advanced_rules_subtitle">Daftar pilihan, wajib, dan tersembunyi, grup rilis, dan urutan.</string>
     <string name="stream_choice_sort_custom_subtitle">Urutan daftar stream. Kedua opsi terurut mengikuti urutan resolusi di Aturan lanjutan Anda.</string>
-    <string name="stream_choice_sort_styled_subtitle">Gaya menonton menentukan urutan daftar. Pilihan ini dipakai oleh gaya Kustom.</string>
     <string name="stream_choice_advanced_rules_custom_only">Dipakai oleh gaya Kustom.</string>
     <string name="stream_style_recommended">Disarankan untuk TV ini</string>
     <string name="stream_style_recommended_description">Yang terbaik yang benar-benar ditampilkan TV dan sistem suara ini, sesuai kecepatan internet Anda.</string>

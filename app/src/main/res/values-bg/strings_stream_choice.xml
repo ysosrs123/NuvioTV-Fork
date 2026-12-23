@@ -28,7 +28,6 @@
     <string name="stream_choice_advanced_rules">Разширени правила</string>
     <string name="stream_choice_advanced_rules_subtitle">Списъци с предпочитани, задължителни и скрити, релийз групи и подредба.</string>
     <string name="stream_choice_sort_custom_subtitle">Ред на списъка с потоци. И двете сортирани опции следват реда на резолюциите в твоите Разширени правила.</string>
-    <string name="stream_choice_sort_styled_subtitle">Стилът на гледане определя реда на списъка. Тази опция се използва от стила Персонализиран.</string>
     <string name="stream_choice_advanced_rules_custom_only">Използва се от стил Персонализиран.</string>
     <string name="stream_style_recommended">Препоръчано за този телевизор</string>
     <string name="stream_style_recommended_description">Най-доброто, което този телевизор и звукова система наистина показват, в рамките на скоростта на интернета ви.</string>

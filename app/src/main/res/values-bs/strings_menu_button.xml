@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_button_outside_player">Izvan playera</string>
+    <string name="menu_button_in_player">U playeru</string>
+    <string name="menu_button_title">Otvori meni dugog pritiska pomoću</string>
+    <string name="menu_button_subtitle">Za daljinske na kojima se dugme ne može držati. Otvara isti meni kao držanje dugmeta OK.</string>
+    <string name="menu_button_none_desc">Dugmad u boji ne rade ništa izvan playera</string>
+    <string name="menu_button_dialog_subtitle">U playeru dugme zadržava svoju funkciju.</string>
+</resources>

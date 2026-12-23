@@ -755,7 +755,7 @@
     <string name="autoplay_regex_title">Regex шаблон</string>
     <string name="autoplay_no_items">Немає доступних елементів</string>
     <string name="autoplay_mode_manual_desc">Завжди показувати список джерел для вибору.</string>
-    <string name="autoplay_mode_first_desc">Автоматично відтворювати джерело на початку списку, у порядку «Сортування джерел».</string>
+    <string name="autoplay_mode_first_desc">Автоматично відтворювати джерело на початку списку.</string>
     <string name="autoplay_mode_regex_desc">Відтворювати перше джерело, текст якого збігається з вашим шаблоном Regex.</string>
     <string name="autoplay_scope_all_desc">Автовідтворення може використовувати як встановлені адони, так і увімкнені плагіни.</string>
     <string name="autoplay_scope_addons_desc">Автовідтворення враховує тільки потоки з ваших встановлених адонів.</string>

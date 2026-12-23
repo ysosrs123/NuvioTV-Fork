@@ -32,7 +32,6 @@
     <string name="stream_choice_advanced_rules">قواعد متقدمة</string>
     <string name="stream_choice_advanced_rules_subtitle">قوائم المفضّل والمطلوب والمخفي، ومجموعات الإصدار وترتيب الفرز.</string>
     <string name="stream_choice_sort_custom_subtitle">ترتيب قائمة البث. يتبع الخياران المرتبان ترتيب الدقة في القواعد المتقدمة.</string>
-    <string name="stream_choice_sort_styled_subtitle">نمط المشاهدة يحدد ترتيب القائمة. يستخدم النمط المخصص هذا الخيار.</string>
     <string name="stream_choice_advanced_rules_custom_only">يستخدمها النمط المخصص.</string>
     <string name="stream_style_recommended">موصى به لهذا التلفاز</string>
     <string name="stream_style_recommended_description">أفضل ما يعرضه هذا التلفاز ونظام الصوت فعلًا، ضمن سرعة إنترنتك.</string>

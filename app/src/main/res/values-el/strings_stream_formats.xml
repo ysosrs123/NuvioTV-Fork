@@ -174,7 +174,7 @@
     <string name="start_exact_timings_sub">Η Εκκίνηση ορίζει αυτούς τους τρεις μαζί· τώρα: %1$s.</string>
     <string name="addon_mode_dialog_sub">Το %1$s ταξινομεί ήδη τις ροές του. Διαλέξτε πώς θα τις χειρίζεται το Arc.</string>
     <string name="addon_mode_addon">Να αποφασίζει το πρόσθετό μου</string>
-    <string name="addon_mode_addon_sub">Κρατά τη σειρά του. Το Arc κρύβει μόνο ό,τι δεν παίζει αυτή η τηλεόραση.</string>
+    <string name="addon_mode_addon_sub">Κρατά τη σειρά του. Το Arc κρύβει ό,τι δεν παίζει αυτή η τηλεόραση και ό,τι ορίσεις σε «Ποτέ».</string>
     <string name="addon_mode_blend">Συνδυασμός</string>
     <string name="addon_mode_blend_sub">Κρατά τη σειρά του μέσα στις ομάδες του Arc: Καλύτερη αντιστοιχία, Επίσης καλές και ούτω καθεξής.</string>
     <string name="addon_mode_arc">Αποφασίζει το Arc</string>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_button_outside_player">Fora do leitor</string>
+    <string name="menu_button_in_player">No leitor</string>
+    <string name="menu_button_title">Abrir o menu de toque longo com</string>
+    <string name="menu_button_subtitle">Para comandos que não permitem manter um botão premido. Abre o mesmo menu que manter OK premido.</string>
+    <string name="menu_button_none_desc">Os botões coloridos não fazem nada fora do leitor</string>
+    <string name="menu_button_dialog_subtitle">No leitor, o botão mantém a sua função.</string>
+</resources>

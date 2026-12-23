@@ -998,7 +998,7 @@
     <string name="autoplay_regex_title">Filtro de palavras (Regex)</string>
     <string name="autoplay_no_items">Nenhum item disponível</string>
     <string name="autoplay_mode_manual_desc">Escolha sempre a fonte na lista exibida.</string>
-    <string name="autoplay_mode_first_desc">Reproduza automaticamente a fonte no topo da lista, na ordem de Ordenar fontes.</string>
+    <string name="autoplay_mode_first_desc">Reproduza automaticamente a fonte no topo da lista.</string>
     <string name="autoplay_mode_regex_desc">Reproduza fonte que coincidir com as palavras-chave (Regex).</string>
     <string name="autoplay_scope_all_desc">Use tanto addons quanto plugins.</string>
     <string name="autoplay_scope_addons_desc">Considere apenas fontes de addons instalados.</string>

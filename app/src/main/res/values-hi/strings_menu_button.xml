@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_button_outside_player">प्लेयर के बाहर</string>
+    <string name="menu_button_in_player">प्लेयर में</string>
+    <string name="menu_button_title">देर तक दबाने वाला मेन्यू इससे खोलें</string>
+    <string name="menu_button_subtitle">उन रिमोट के लिए जिनमें बटन दबाकर नहीं रखा जा सकता। वही मेन्यू खोलता है जो OK दबाए रखने से खुलता है।</string>
+    <string name="menu_button_none_desc">प्लेयर के बाहर रंगीन बटन कुछ नहीं करते</string>
+    <string name="menu_button_dialog_subtitle">प्लेयर में बटन का अपना काम बना रहता है।</string>
+</resources>

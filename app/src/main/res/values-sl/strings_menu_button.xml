@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_button_outside_player">Zunaj predvajalnika</string>
+    <string name="menu_button_in_player">V predvajalniku</string>
+    <string name="menu_button_title">Odpri meni za dolgi pritisk z gumbom</string>
+    <string name="menu_button_subtitle">Za daljince, na katerih gumba ni mogoče držati. Odpre isti meni kot držanje gumba OK.</string>
+    <string name="menu_button_none_desc">Barvni gumbi zunaj predvajalnika ne naredijo ničesar</string>
+    <string name="menu_button_dialog_subtitle">V predvajalniku gumb ohrani svojo funkcijo.</string>
+</resources>

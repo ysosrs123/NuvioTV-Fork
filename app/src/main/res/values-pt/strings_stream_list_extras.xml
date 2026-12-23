@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_list_extras">Controlos extra na página de fontes</string>
+    <string name="stream_list_extras_sub">Reproduzir o melhor, ordenar, filtro, títulos de grupo e motivos. Desligado mostra só a lista, pela mesma ordem.</string>
+</resources>

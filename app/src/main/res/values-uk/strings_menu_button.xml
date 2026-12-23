@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_button_outside_player">Поза плеєром</string>
+    <string name="menu_button_in_player">У плеєрі</string>
+    <string name="menu_button_title">Відкривати меню довгого натискання кнопкою</string>
+    <string name="menu_button_subtitle">Для пультів, на яких не можна утримувати кнопку. Відкриває те саме меню, що й утримання OK.</string>
+    <string name="menu_button_none_desc">Кольорові кнопки поза плеєром нічого не роблять</string>
+    <string name="menu_button_dialog_subtitle">У плеєрі кнопка зберігає свою дію.</string>
+</resources>

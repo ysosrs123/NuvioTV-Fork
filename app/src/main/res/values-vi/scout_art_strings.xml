@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_art_source">Tên và hình ảnh</string>
+    <string name="scout_art_source_sub">Nguồn tên phim, áp phích và hình nền của Scout. Các gợi ý luôn dùng TMDB.</string>
+    <string name="scout_art_dialog_sub">Nguồn áp phích tùy chỉnh của bạn vẫn thay thế áp phích với cả hai lựa chọn.</string>
+    <string name="scout_art_tmdb_desc">Tên và hình ảnh của TMDB. Tải nhanh nhất.</string>
+    <string name="scout_art_addons">Ưu tiên tiện ích của tôi</string>
+    <string name="scout_art_addons_desc">Tên và hình ảnh từ tiện ích của bạn, như phần còn lại của Trang chủ. TMDB bổ sung những gì còn thiếu.</string>
+</resources>

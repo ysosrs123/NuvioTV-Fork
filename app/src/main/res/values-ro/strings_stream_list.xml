@@ -10,7 +10,7 @@
     </plurals>
     <string name="stream_list_count_filtered">%1$d din %2$d</string>
     <string name="stream_list_heading_end">%1$s · %2$s</string>
-    <string name="stream_list_hidden_rules">Ascunse de regulile tale de calitate (%d)</string>
+    <string name="stream_list_hidden_rules">Ascunse de regulile tale avansate (%d)</string>
     <string name="stream_list_show">Arată</string>
     <string name="stream_list_hide">Ascunde</string>
     <plurals name="stream_list_also_on">
@@ -24,7 +24,7 @@
     <string name="stream_list_sort_subtitle">Doar pentru această vizită. Setările tale salvate rămân neschimbate.</string>
     <string name="stream_list_sort_best">Cea mai bună potrivire</string>
     <string name="stream_list_sort_best_style">Stilul tău de vizionare</string>
-    <string name="stream_list_sort_best_rules">Regulile tale de calitate</string>
+    <string name="stream_list_sort_best_rules">Regulile tale avansate</string>
     <string name="stream_list_sort_addons">Ordinea addon-urilor tale</string>
     <string name="stream_list_sort_addons_desc">Așa cum le listează addon-urile tale</string>
     <string name="stream_list_sort_resolution">Rezoluție, apoi dimensiune</string>

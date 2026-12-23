@@ -176,7 +176,7 @@
     <string name="start_exact_timings_sub">Start ustawia te trzy razem; teraz: %1$s.</string>
     <string name="addon_mode_dialog_sub">%1$s już sortuje swoje strumienie. Wybierz, jak Arc ma je traktować.</string>
     <string name="addon_mode_addon">Niech decyduje mój dodatek</string>
-    <string name="addon_mode_addon_sub">Zachowuje jego kolejność. Arc ukrywa tylko to, czego ten telewizor nie odtworzy.</string>
+    <string name="addon_mode_addon_sub">Zachowuje jego kolejność. Arc ukrywa to, czego ten telewizor nie odtworzy, i to, co ustawisz na „Nigdy”.</string>
     <string name="addon_mode_blend">Mieszany</string>
     <string name="addon_mode_blend_sub">Zachowuje jego kolejność w grupach Arc: Najlepsze dopasowanie, Też dobre i tak dalej.</string>
     <string name="addon_mode_arc">Decyduje Arc</string>

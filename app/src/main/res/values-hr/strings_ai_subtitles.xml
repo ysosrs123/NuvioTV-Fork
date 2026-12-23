@@ -3,9 +3,6 @@
     <string name="ai_subs_badge">AI</string>
     <string name="ai_subs_translate_into">Prevedi na %1$s</string>
     <string name="ai_subs_from_service">S engleskog · %1$s</string>
-    <string name="ai_subs_source">Izvor: %1$s</string>
-    <string name="ai_subs_source_stream">Izvor: titl streama</string>
-    <string name="ai_subs_source_file">Izvor: titl iz same datoteke</string>
     <string name="ai_subs_from_service_rougher">S engleskog · %1$s · grublje</string>
     <string name="ai_subs_from_english_instead">Umjesto toga s engleskog · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">Umjesto toga s engleskog · %1$s · grublje</string>

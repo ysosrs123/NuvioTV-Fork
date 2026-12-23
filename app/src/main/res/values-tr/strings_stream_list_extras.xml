@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_list_extras">Yayın sayfasında ek denetimler</string>
+    <string name="stream_list_extras_sub">En iyisini oynat, sıralama, filtre, grup başlıkları ve nedenler. Kapalıyken yalnızca liste aynı sırayla görünür.</string>
+</resources>

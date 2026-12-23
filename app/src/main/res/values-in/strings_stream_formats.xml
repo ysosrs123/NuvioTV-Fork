@@ -173,7 +173,7 @@
     <string name="start_exact_timings_sub">Mulai mengatur ketiganya sekaligus; sekarang: %1$s.</string>
     <string name="addon_mode_dialog_sub">%1$s sudah mengurutkan stream-nya. Pilih cara Arc memperlakukannya.</string>
     <string name="addon_mode_addon">Biarkan addon saya menentukan</string>
-    <string name="addon_mode_addon_sub">Mempertahankan urutannya. Arc hanya menyembunyikan yang tidak bisa diputar TV ini.</string>
+    <string name="addon_mode_addon_sub">Mempertahankan urutannya. Arc menyembunyikan yang tidak bisa diputar TV ini dan yang disetel ke Jangan pernah.</string>
     <string name="addon_mode_blend">Gabungkan</string>
     <string name="addon_mode_blend_sub">Mempertahankan urutannya di dalam grup Arc: Paling cocok, Juga bagus, dan seterusnya.</string>
     <string name="addon_mode_arc">Arc yang menentukan</string>

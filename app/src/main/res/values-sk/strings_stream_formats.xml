@@ -176,7 +176,7 @@
     <string name="start_exact_timings_sub">Štart nastavuje tieto tri hodnoty spoločne; teraz: %1$s.</string>
     <string name="addon_mode_dialog_sub">%1$s už svoje streamy zoraďuje. Vyberte, ako s nimi má Arc naložiť.</string>
     <string name="addon_mode_addon">Nechať rozhodnúť môj doplnok</string>
-    <string name="addon_mode_addon_sub">Zachová jeho poradie. Arc skryje len to, čo tento televízor neprehrá.</string>
+    <string name="addon_mode_addon_sub">Zachová jeho poradie. Arc skryje, čo tento televízor neprehrá a čo nastavíte na „Nikdy“.</string>
     <string name="addon_mode_blend">Zmiešaný</string>
     <string name="addon_mode_blend_sub">Zachová jeho poradie vnútri skupín Arc: Najlepšia zhoda, Aj dobré a tak ďalej.</string>
     <string name="addon_mode_arc">Rozhoduje Arc</string>

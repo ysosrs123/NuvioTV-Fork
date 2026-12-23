@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_subs_from_title">الترجمة من: %1$s</string>
+    <string name="ai_subs_from_picker">الترجمة من</string>
+    <string name="ai_subs_from_auto">تلقائي: %1$s</string>
+    <string name="ai_subs_from_auto_short">تلقائي</string>
+    <string name="ai_subs_from_file">من الملف</string>
+</resources>

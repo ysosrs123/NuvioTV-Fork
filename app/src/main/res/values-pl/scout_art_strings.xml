@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_art_source">Tytuły i grafiki</string>
+    <string name="scout_art_source_sub">Skąd pochodzą tytuły, plakaty i tła w Scout. Propozycje zawsze korzystają z TMDB.</string>
+    <string name="scout_art_dialog_sub">Twoje własne źródło plakatów nadal zastępuje plakaty przy obu opcjach.</string>
+    <string name="scout_art_tmdb_desc">Tytuły i obrazy z TMDB. Wczytują się najszybciej.</string>
+    <string name="scout_art_addons">Najpierw moje dodatki</string>
+    <string name="scout_art_addons_desc">Tytuły i obrazy z twoich dodatków, jak na reszcie ekranu głównego. TMDB uzupełnia braki.</string>
+</resources>

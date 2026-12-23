@@ -1002,7 +1002,7 @@
     <string name="autoplay_regex_title">Patrón Regex</string>
     <string name="autoplay_no_items">Sin elementos disponibles</string>
     <string name="autoplay_mode_manual_desc">Siempre mostrar lista de fuentes y dejarme elegir.</string>
-    <string name="autoplay_mode_first_desc">Reproduce automáticamente la fuente que encabeza la lista, según Ordenar fuentes.</string>
+    <string name="autoplay_mode_first_desc">Reproduce automáticamente la fuente que encabeza la lista.</string>
     <string name="autoplay_mode_regex_desc">Reproduce automáticamente la primera fuente cuyo texto coincida con tu patrón regex.</string>
     <string name="autoplay_scope_all_desc">La reproducción automática puede usar tanto complementos instalados como complementos habilitados.</string>
     <string name="autoplay_scope_addons_desc">La reproducción automática solo considera transmisiones de tus complementos instalados.</string>

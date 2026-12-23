@@ -173,7 +173,7 @@
     <string name="start_exact_timings_sub">「開始」會一併設定這三項；目前：%1$s。</string>
     <string name="addon_mode_dialog_sub">%1$s 已對其串流排序。選擇 Arc 如何處理它們。</string>
     <string name="addon_mode_addon">由我的擴充套件決定</string>
-    <string name="addon_mode_addon_sub">維持其順序。Arc 只隱藏此電視無法播放的內容。</string>
+    <string name="addon_mode_addon_sub">維持其順序。Arc 會隱藏此電視無法播放的內容，以及你設為「永不」的內容。</string>
     <string name="addon_mode_blend">混合</string>
     <string name="addon_mode_blend_sub">在 Arc 的分組內維持其順序：最佳符合、同樣不錯等。</string>
     <string name="addon_mode_arc">由 Arc 決定</string>

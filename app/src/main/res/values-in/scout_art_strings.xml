@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_art_source">Judul dan gambar</string>
+    <string name="scout_art_source_sub">Asal judul, poster, dan latar Scout. Pilihannya selalu memakai TMDB.</string>
+    <string name="scout_art_dialog_sub">Sumber poster khusus Anda tetap mengganti poster pada kedua pilihan.</string>
+    <string name="scout_art_tmdb_desc">Judul dan gambar TMDB. Paling cepat dimuat.</string>
+    <string name="scout_art_addons">Add-on saya dulu</string>
+    <string name="scout_art_addons_desc">Judul dan gambar dari add-on Anda, seperti bagian lain Beranda. TMDB melengkapi yang tidak ada.</string>
+</resources>

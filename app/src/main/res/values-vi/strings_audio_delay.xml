@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_delay_for_dolby_digital">Cho Dolby Digital trên thiết bị này</string>
+    <string name="audio_delay_for_hd">Cho TrueHD và DTS trên thiết bị này</string>
+    <string name="audio_delay_for_pcm">Cho âm thanh Arc giải mã trên thiết bị này</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_art_source">Titler og bilder</string>
+    <string name="scout_art_source_sub">Hvor Scouts titler, plakater og bakgrunner kommer fra. Forslagene bruker alltid TMDB.</string>
+    <string name="scout_art_dialog_sub">Din egen plakatkilde erstatter fortsatt plakatene med begge valg.</string>
+    <string name="scout_art_tmdb_desc">Titler og bilder fra TMDB. Lastes raskest.</string>
+    <string name="scout_art_addons">Mine tillegg først</string>
+    <string name="scout_art_addons_desc">Titler og bilder fra tilleggene dine, som på resten av Hjem. TMDB fyller inn det de mangler.</string>
+</resources>

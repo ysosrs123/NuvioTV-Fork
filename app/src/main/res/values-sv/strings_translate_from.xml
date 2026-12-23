@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_subs_from_title">Översätt från: %1$s</string>
+    <string name="ai_subs_from_picker">Översätt från</string>
+    <string name="ai_subs_from_auto">Automatiskt: %1$s</string>
+    <string name="ai_subs_from_auto_short">Automatiskt</string>
+    <string name="ai_subs_from_file">Från filen</string>
+</resources>

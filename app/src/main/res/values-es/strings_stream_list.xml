@@ -9,7 +9,7 @@
     </plurals>
     <string name="stream_list_count_filtered">%1$d de %2$d</string>
     <string name="stream_list_heading_end">%1$s · %2$s</string>
-    <string name="stream_list_hidden_rules">Ocultas por tus reglas de calidad (%d)</string>
+    <string name="stream_list_hidden_rules">Ocultas por tus reglas avanzadas (%d)</string>
     <string name="stream_list_show">Mostrar</string>
     <string name="stream_list_hide">Ocultar</string>
     <plurals name="stream_list_also_on">
@@ -22,7 +22,7 @@
     <string name="stream_list_sort_subtitle">Solo para esta visita. Tus ajustes guardados no cambian.</string>
     <string name="stream_list_sort_best">Mejor opción</string>
     <string name="stream_list_sort_best_style">Tu estilo de visionado</string>
-    <string name="stream_list_sort_best_rules">Tus reglas de calidad</string>
+    <string name="stream_list_sort_best_rules">Tus reglas avanzadas</string>
     <string name="stream_list_sort_addons">Orden de tus complementos</string>
     <string name="stream_list_sort_addons_desc">Como las listan tus complementos</string>
     <string name="stream_list_sort_resolution">Resolución y luego tamaño</string>

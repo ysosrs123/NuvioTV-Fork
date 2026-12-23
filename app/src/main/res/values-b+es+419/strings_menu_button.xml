@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_button_outside_player">Fuera del reproductor</string>
+    <string name="menu_button_in_player">En el reproductor</string>
+    <string name="menu_button_title">Abrir el menú de mantener presionado con</string>
+    <string name="menu_button_subtitle">Para controles que no permiten mantener un botón presionado. Abre el mismo menú que mantener presionado OK.</string>
+    <string name="menu_button_none_desc">Los botones de colores no hacen nada fuera del reproductor</string>
+    <string name="menu_button_dialog_subtitle">En el reproductor, el botón conserva su función.</string>
+</resources>

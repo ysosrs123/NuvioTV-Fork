@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_list_extras">Nút bổ sung trên trang luồng phát</string>
+    <string name="stream_list_extras_sub">Phát luồng tốt nhất, sắp xếp, lọc, tiêu đề nhóm và lý do. Khi tắt, chỉ hiện danh sách theo cùng thứ tự.</string>
+</resources>

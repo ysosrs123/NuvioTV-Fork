@@ -30,7 +30,6 @@
     <string name="stream_choice_advanced_rules">Napredna pravila</string>
     <string name="stream_choice_advanced_rules_subtitle">Seznami želenih, zahtevanih in skritih, izdajateljske skupine in vrstni red.</string>
     <string name="stream_choice_sort_custom_subtitle">Vrstni red seznama prenosov. Obe razvrščeni možnosti sledita vrstnemu redu ločljivosti v vaših Naprednih pravilih.</string>
-    <string name="stream_choice_sort_styled_subtitle">Slog gledanja določa vrstni red seznama. To izbiro uporablja slog Po meri.</string>
     <string name="stream_choice_advanced_rules_custom_only">Uporablja slog Po meri.</string>
     <string name="stream_style_recommended">Priporočeno za ta televizor</string>
     <string name="stream_style_recommended_description">Najboljše, kar ta televizor in zvočni sistem res prikažeta, znotraj hitrosti vašega interneta.</string>

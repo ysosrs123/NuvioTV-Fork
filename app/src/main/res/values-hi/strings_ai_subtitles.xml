@@ -3,9 +3,6 @@
     <string name="ai_subs_badge">AI</string>
     <string name="ai_subs_translate_into">%1$s में अनुवाद करें</string>
     <string name="ai_subs_from_service">अंग्रेज़ी से · %1$s</string>
-    <string name="ai_subs_source">स्रोत: %1$s</string>
-    <string name="ai_subs_source_stream">स्रोत: स्ट्रीम का सबटाइटल</string>
-    <string name="ai_subs_source_file">स्रोत: फ़ाइल का अपना सबटाइटल</string>
     <string name="ai_subs_from_service_rougher">अंग्रेज़ी से · %1$s · कम सटीक</string>
     <string name="ai_subs_from_english_instead">इसके बजाय अंग्रेज़ी से · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">इसके बजाय अंग्रेज़ी से · %1$s · कम सटीक</string>

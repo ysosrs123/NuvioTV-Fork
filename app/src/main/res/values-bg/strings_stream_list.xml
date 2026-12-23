@@ -9,7 +9,7 @@
     </plurals>
     <string name="stream_list_count_filtered">%1$d от %2$d</string>
     <string name="stream_list_heading_end">%1$s · %2$s</string>
-    <string name="stream_list_hidden_rules">Скрити от вашите правила за качество (%d)</string>
+    <string name="stream_list_hidden_rules">Скрити от вашите разширени правила (%d)</string>
     <string name="stream_list_show">Покажи</string>
     <string name="stream_list_hide">Скрий</string>
     <plurals name="stream_list_also_on">
@@ -22,7 +22,7 @@
     <string name="stream_list_sort_subtitle">Само за това посещение. Запазените настройки остават.</string>
     <string name="stream_list_sort_best">Най-добро съвпадение</string>
     <string name="stream_list_sort_best_style">Вашият стил на гледане</string>
-    <string name="stream_list_sort_best_rules">Вашите правила за качество</string>
+    <string name="stream_list_sort_best_rules">Вашите разширени правила</string>
     <string name="stream_list_sort_addons">Редът на вашите добавки</string>
     <string name="stream_list_sort_addons_desc">Както ги подреждат добавките</string>
     <string name="stream_list_sort_resolution">Резолюция, после размер</string>

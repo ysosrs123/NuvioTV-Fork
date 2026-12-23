@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="details_source_line_count">
+        <item quantity="one">Kontrollerar %1$d källa · %2$d har svarat</item>
+        <item quantity="other">Kontrollerar %1$d källor · %2$d har svarat</item>
+    </plurals>
+    <string name="details_source_line_none">Ingen källa klar än · välj under Källor</string>
+</resources>

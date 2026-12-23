@@ -915,7 +915,7 @@
   <string name="autoplay_regex_title">Μοτίβο κανονικής έκφρασης</string>
   <string name="autoplay_no_items">Δεν υπάρχουν διαθέσιμα στοιχεία</string>
   <string name="autoplay_mode_manual_desc">Πάντα εμφάνιση λίστας πηγών και επιλογή από εμένα.</string>
-  <string name="autoplay_mode_first_desc">Αυτόματη αναπαραγωγή της πηγής στην κορυφή της λίστας, με τη σειρά της «Ταξινόμησης πηγών».</string>
+  <string name="autoplay_mode_first_desc">Αυτόματη αναπαραγωγή της πηγής στην κορυφή της λίστας.</string>
   <string name="autoplay_mode_regex_desc">Αυτόματη αναπαραγωγή της πρώτης πηγής που ταιριάζει στο μοτίβο κανονικής έκφρασης.</string>
   <string name="autoplay_scope_all_desc">Η αυτόματη αναπαραγωγή μπορεί να χρησιμοποιεί τόσο εγκατεστημένα πρόσθετα όσο και ενεργοποιημένα πρόσθετα.</string>
   <string name="autoplay_scope_addons_desc">Η αυτόματη αναπαραγωγή λαμβάνει υπόψη μόνο ροές από εγκατεστημένα πρόσθετα.</string>

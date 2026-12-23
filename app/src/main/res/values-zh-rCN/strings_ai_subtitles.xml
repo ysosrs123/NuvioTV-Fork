@@ -3,9 +3,6 @@
     <string name="ai_subs_badge">AI</string>
     <string name="ai_subs_translate_into">翻译成%1$s</string>
     <string name="ai_subs_from_service">来自英语 · %1$s</string>
-    <string name="ai_subs_source">来源：%1$s</string>
-    <string name="ai_subs_source_stream">来源：流自带字幕</string>
-    <string name="ai_subs_source_file">来源：文件自带字幕</string>
     <string name="ai_subs_from_service_rougher">来自英语 · %1$s · 较粗略</string>
     <string name="ai_subs_from_english_instead">改为从英语翻译 · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">改为从英语翻译 · %1$s · 较粗略</string>

@@ -3,9 +3,6 @@
     <string name="ai_subs_badge">AI</string>
     <string name="ai_subs_translate_into">Vertalen naar %1$s</string>
     <string name="ai_subs_from_service">Uit het Engels · %1$s</string>
-    <string name="ai_subs_source">Bron: %1$s</string>
-    <string name="ai_subs_source_stream">Bron: ondertitel van de stream</string>
-    <string name="ai_subs_source_file">Bron: ondertitel in het bestand</string>
     <string name="ai_subs_from_service_rougher">Uit het Engels · %1$s · ruwer</string>
     <string name="ai_subs_from_english_instead">In plaats daarvan uit het Engels · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">In plaats daarvan uit het Engels · %1$s · ruwer</string>

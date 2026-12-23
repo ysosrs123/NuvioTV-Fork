@@ -28,7 +28,6 @@
     <string name="stream_choice_advanced_rules">Erweiterte Regeln</string>
     <string name="stream_choice_advanced_rules_subtitle">Bevorzugte, erforderliche und ausgeblendete Listen, Release-Gruppen und Sortierung.</string>
     <string name="stream_choice_sort_custom_subtitle">Reihenfolge der Stream-Liste. Beide sortierten Optionen folgen der Auflösungsreihenfolge in Ihren Erweiterten Regeln.</string>
-    <string name="stream_choice_sort_styled_subtitle">Ihr Sehstil bestimmt die Reihenfolge der Liste. Diese Auswahl wird vom Stil „Benutzerdefiniert“ verwendet.</string>
     <string name="stream_choice_advanced_rules_custom_only">Wird vom Stil „Benutzerdefiniert“ verwendet.</string>
     <string name="stream_style_recommended">Empfohlen für diesen Fernseher</string>
     <string name="stream_style_recommended_description">Das Beste, was dieser Fernseher und Ihr Audiosystem wirklich zeigen, im Rahmen Ihrer Internetgeschwindigkeit.</string>

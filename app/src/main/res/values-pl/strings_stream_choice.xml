@@ -30,7 +30,6 @@
     <string name="stream_choice_advanced_rules">Reguły zaawansowane</string>
     <string name="stream_choice_advanced_rules_subtitle">Listy preferowanych, wymaganych i ukrytych, grupy releasowe i kolejność.</string>
     <string name="stream_choice_sort_custom_subtitle">Kolejność listy strumieni. Obie opcje sortowania podążają za kolejnością rozdzielczości z Twoich Reguł zaawansowanych.</string>
-    <string name="stream_choice_sort_styled_subtitle">Styl oglądania określa kolejność listy. Ta opcja jest używana przez styl Własny.</string>
     <string name="stream_choice_advanced_rules_custom_only">Używane przez styl Własny.</string>
     <string name="stream_style_recommended">Zalecany dla tego telewizora</string>
     <string name="stream_style_recommended_description">Najlepsze, co ten telewizor i system dźwięku naprawdę pokażą, przy prędkości Twojego internetu.</string>

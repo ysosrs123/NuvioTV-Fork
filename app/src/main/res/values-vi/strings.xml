@@ -1073,7 +1073,7 @@
     <string name="autoplay_regex_title">Mẫu biểu thức chính quy</string>
     <string name="autoplay_no_items">Không có mục nào</string>
     <string name="autoplay_mode_manual_desc">Luôn hiển thị danh sách nguồn để tự chọn.</string>
-    <string name="autoplay_mode_first_desc">Tự động phát nguồn đứng đầu danh sách, theo thứ tự Sắp xếp nguồn.</string>
+    <string name="autoplay_mode_first_desc">Tự động phát nguồn đứng đầu danh sách.</string>
     <string name="autoplay_mode_regex_desc">Phát nguồn đầu tiên có văn bản khớp với mẫu biểu thức chính quy.</string>
     <string name="autoplay_scope_all_desc">Tự động phát có thể dùng cả tiện ích đã cài đặt và trình mở rộng đã bật.</string>
     <string name="autoplay_scope_addons_desc">Tự động phát chỉ xem xét các luồng từ tiện ích đã cài đặt.</string>

@@ -582,7 +582,7 @@
     <string name="autoplay_regex_title">Regex паттерн</string>
     <string name="autoplay_no_items">Нет доступных элементов</string>
     <string name="autoplay_mode_manual_desc">Всегда показывать список источников для выбора.</string>
-    <string name="autoplay_mode_first_desc">Автоматически воспроизводить источник в начале списка, в порядке «Сортировки источников».</string>
+    <string name="autoplay_mode_first_desc">Автоматически воспроизводить источник в начале списка.</string>
     <string name="autoplay_mode_regex_desc">Воспроизводить первый источник, текст которого совпадает с вашим паттерном Regex.</string>
     <string name="autoplay_scope_all_desc">Автовоспроизведение может использовать как установленные аддоны, так и включенные плагины.</string>
     <string name="autoplay_scope_addons_desc">Автовоспроизведение учитывает только потоки из ваших установленных аддонов.</string>

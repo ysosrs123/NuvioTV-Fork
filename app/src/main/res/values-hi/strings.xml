@@ -374,7 +374,7 @@
     <string name="autoplay_regex_title">Regex पैटर्न</string>
     <string name="autoplay_no_items">कोई आइटम उपलब्ध नहीं</string>
     <string name="autoplay_mode_manual_desc">हमेशा सोर्स सूची दिखाएँ और मुझे चुनने दें।</string>
-    <string name="autoplay_mode_first_desc">सूची में सबसे ऊपर वाला सोर्स अपने आप चलाएँ, \"सोर्स क्रमबद्ध करें\" के क्रम में।</string>
+    <string name="autoplay_mode_first_desc">सूची में सबसे ऊपर वाला सोर्स अपने आप चलाएँ।</string>
     <string name="autoplay_mode_regex_desc">पहला ऐसा सोर्स चलाएँ जिसका टेक्स्ट आपके regex पैटर्न से मेल खाता हो।</string>
     <string name="autoplay_scope_all_desc">ऑटो-प्ले इंस्टॉल किए गए ऐडऑन और सक्षम प्लगइन दोनों का उपयोग कर सकता है।</string>
     <string name="autoplay_scope_addons_desc">ऑटो-प्ले केवल आपके इंस्टॉल किए गए ऐडऑन से आने वाली स्ट्रीम पर विचार करेगा।</string>

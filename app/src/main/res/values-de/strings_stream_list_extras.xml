@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_list_extras">Weitere Bedienelemente auf der Stream-Seite</string>
+    <string name="stream_list_extras_sub">Beste Wahl, Sortieren, Filter, Gruppentitel und Begründungen. Aus zeigt nur die Liste in derselben Reihenfolge.</string>
+</resources>

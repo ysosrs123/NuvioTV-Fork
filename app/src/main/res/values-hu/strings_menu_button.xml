@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_button_outside_player">A lejátszón kívül</string>
+    <string name="menu_button_in_player">A lejátszóban</string>
+    <string name="menu_button_title">Hosszú lenyomás menüjének megnyitása ezzel</string>
+    <string name="menu_button_subtitle">Olyan távirányítókhoz, amelyeken nem lehet nyomva tartani egy gombot. Ugyanazt a menüt nyitja meg, mint az OK nyomva tartása.</string>
+    <string name="menu_button_none_desc">A színes gombok a lejátszón kívül nem csinálnak semmit</string>
+    <string name="menu_button_dialog_subtitle">A lejátszóban a gomb megtartja a saját funkcióját.</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_choice_within_speed">Respeitar minha velocidade de internet</string>
+    <string name="stream_choice_within_speed_sub">Arquivos que podem precisar de mais do que a velocidade medida descem na lista. Desligado, são ordenados por qualidade e só aparece o aviso.</string>
+    <string name="stream_choice_best_quality_sub">Reproduz o primeiro stream do seu estilo de visualização.</string>
+</resources>

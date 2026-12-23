@@ -3,9 +3,6 @@
     <string name="ai_subs_badge">AI</string>
     <string name="ai_subs_translate_into">Преведи на: %1$s</string>
     <string name="ai_subs_from_service">Са енглеског · %1$s</string>
-    <string name="ai_subs_source">Извор: %1$s</string>
-    <string name="ai_subs_source_stream">Извор: титл стрима</string>
-    <string name="ai_subs_source_file">Извор: титл из самог фајла</string>
     <string name="ai_subs_from_service_rougher">Са енглеског · %1$s · мање прецизно</string>
     <string name="ai_subs_from_english_instead">Уместо тога са енглеског · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">Уместо тога са енглеског · %1$s · мање прецизно</string>

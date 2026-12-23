@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_button_outside_player">Utanför spelaren</string>
+    <string name="menu_button_in_player">I spelaren</string>
+    <string name="menu_button_title">Öppna menyn för långt tryck med</string>
+    <string name="menu_button_subtitle">För fjärrkontroller där en knapp inte kan hållas intryckt. Öppnar samma meny som att hålla in OK.</string>
+    <string name="menu_button_none_desc">Färgknapparna gör ingenting utanför spelaren</string>
+    <string name="menu_button_dialog_subtitle">I spelaren behåller knappen sin egen funktion.</string>
+</resources>

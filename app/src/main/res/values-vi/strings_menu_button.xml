@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_button_outside_player">Ngoài trình phát</string>
+    <string name="menu_button_in_player">Trong trình phát</string>
+    <string name="menu_button_title">Mở menu nhấn giữ bằng</string>
+    <string name="menu_button_subtitle">Dành cho điều khiển không thể giữ nút. Mở cùng menu như khi giữ OK.</string>
+    <string name="menu_button_none_desc">Các nút màu không làm gì ngoài trình phát</string>
+    <string name="menu_button_dialog_subtitle">Trong trình phát, nút vẫn giữ chức năng riêng.</string>
+</resources>

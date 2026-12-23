@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_list_extras">Dodatni gumbi na strani s tokovi</string>
+    <string name="stream_list_extras_sub">Predvajaj najboljši, razvrščanje, filter, naslovi skupin in razlogi. Izklopljeno pokaže le seznam v istem vrstnem redu.</string>
+</resources>

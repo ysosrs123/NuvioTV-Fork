@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_button_outside_player">Fuori dal player</string>
+    <string name="menu_button_in_player">Nel player</string>
+    <string name="menu_button_title">Apri il menu della pressione lunga con</string>
+    <string name="menu_button_subtitle">Per i telecomandi che non permettono di tenere premuto un tasto. Apre lo stesso menu che si apre tenendo premuto OK.</string>
+    <string name="menu_button_none_desc">I tasti colorati non fanno nulla fuori dal player</string>
+    <string name="menu_button_dialog_subtitle">Nel player il tasto mantiene la sua funzione.</string>
+</resources>

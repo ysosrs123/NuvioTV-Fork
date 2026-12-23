@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_button_outside_player">Извън плейъра</string>
+    <string name="menu_button_in_player">В плейъра</string>
+    <string name="menu_button_title">Отваряне на менюто за задържане с</string>
+    <string name="menu_button_subtitle">За дистанционни, на които бутон не може да се задържи. Отваря същото меню като задържането на OK.</string>
+    <string name="menu_button_none_desc">Цветните бутони не правят нищо извън плейъра</string>
+    <string name="menu_button_dialog_subtitle">В плейъра бутонът запазва своята функция.</string>
+</resources>

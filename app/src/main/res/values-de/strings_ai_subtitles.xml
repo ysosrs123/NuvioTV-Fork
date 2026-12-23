@@ -3,9 +3,6 @@
     <string name="ai_subs_badge">KI</string>
     <string name="ai_subs_translate_into">Übersetzen nach %1$s</string>
     <string name="ai_subs_from_service">Aus dem Englischen · %1$s</string>
-    <string name="ai_subs_source">Quelle: %1$s</string>
-    <string name="ai_subs_source_stream">Quelle: Untertitel des Streams</string>
-    <string name="ai_subs_source_file">Quelle: Untertitel in der Datei</string>
     <string name="ai_subs_from_service_rougher">Aus dem Englischen · %1$s · gröber</string>
     <string name="ai_subs_from_english_instead">Stattdessen aus dem Englischen · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">Stattdessen aus dem Englischen · %1$s · gröber</string>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="details_source_line_count">
+        <item quantity="other">Проверяется источников: %1$d · ответили: %2$d</item>
+    </plurals>
+    <string name="details_source_line_none">Готового источника пока нет · выберите в разделе «Источники»</string>
+</resources>

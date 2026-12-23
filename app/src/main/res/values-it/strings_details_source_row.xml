@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="details_source_line_count">
+        <item quantity="one">Controllo di %1$d sorgente · risposte: %2$d</item>
+        <item quantity="other">Controllo di %1$d sorgenti · risposte: %2$d</item>
+    </plurals>
+    <string name="details_source_line_none">Nessuna sorgente ancora pronta · scegli in Sorgenti</string>
+</resources>

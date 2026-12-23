@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_delay_for_dolby_digital">Skirta Dolby Digital šiame įrenginyje</string>
+    <string name="audio_delay_for_hd">Skirta TrueHD ir DTS šiame įrenginyje</string>
+    <string name="audio_delay_for_pcm">Skirta garsui, kurį Arc dekoduoja šiame įrenginyje</string>
+</resources>

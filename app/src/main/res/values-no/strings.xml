@@ -417,7 +417,7 @@
     <string name="autoplay_regex_title">Regex-mønster</string>
     <string name="autoplay_no_items">Ingen elementer tilgjengelig</string>
     <string name="autoplay_mode_manual_desc">Vis alltid kildelisten og la meg velge.</string>
-    <string name="autoplay_mode_first_desc">Spill kilden øverst i listen automatisk, i rekkefølgen fra Sorter kilder.</string>
+    <string name="autoplay_mode_first_desc">Spill kilden øverst i listen automatisk.</string>
     <string name="autoplay_mode_regex_desc">Spill første kilde hvis tekst samsvarer med ditt regex-mønster.</string>
     <string name="autoplay_scope_all_desc">Autoavspill kan bruke både installerte tillegg og aktiverte programtillegg.</string>
     <string name="autoplay_scope_addons_desc">Autoavspill vurderer bare strømmer som kommer fra installerte tillegg.</string>

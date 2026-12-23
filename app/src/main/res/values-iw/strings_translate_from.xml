@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_subs_from_title">תרגום מתוך: %1$s</string>
+    <string name="ai_subs_from_picker">תרגום מתוך</string>
+    <string name="ai_subs_from_auto">אוטומטי: %1$s</string>
+    <string name="ai_subs_from_auto_short">אוטומטי</string>
+    <string name="ai_subs_from_file">מתוך הקובץ</string>
+</resources>

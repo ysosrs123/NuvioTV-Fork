@@ -1079,7 +1079,7 @@
     <string name="autoplay_regex_title">תבנית Regex</string>
     <string name="autoplay_no_items">אין פריטים זמינים</string>
     <string name="autoplay_mode_manual_desc">תמיד תוצג רשימת המקורות, עם אפשרות לבחור ידנית.</string>
-    <string name="autoplay_mode_first_desc">הפעלה אוטומטית של המקור הראשון ברשימה, לפי סדר \"מיון מקורות\".</string>
+    <string name="autoplay_mode_first_desc">הפעלה אוטומטית של המקור הראשון ברשימה.</string>
     <string name="autoplay_mode_regex_desc">הפעלת המקור הראשון שהטקסט שלו תואם לתבנית ה-regex שהוגדרה.</string>
     <string name="autoplay_scope_all_desc">הבחירה האוטומטית יכולה להשתמש בתוספים מותקנים ופלאגינים מופעלים.</string>
     <string name="autoplay_scope_addons_desc">הבחירה האוטומטית שוקלת רק מקורות מתוספים מותקנים.</string>

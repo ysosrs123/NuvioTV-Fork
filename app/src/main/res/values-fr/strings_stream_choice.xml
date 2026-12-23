@@ -28,7 +28,6 @@
     <string name="stream_choice_advanced_rules">Règles avancées</string>
     <string name="stream_choice_advanced_rules_subtitle">Listes préférées, obligatoires et masquées, groupes de release et ordre de tri.</string>
     <string name="stream_choice_sort_custom_subtitle">Ordre de la liste des flux. Les deux options triées suivent l\'ordre des résolutions de vos Règles avancées.</string>
-    <string name="stream_choice_sort_styled_subtitle">Le style de visionnage définit l\'ordre de la liste. Ce choix est utilisé par le style Personnalisé.</string>
     <string name="stream_choice_advanced_rules_custom_only">Utilisé par le style Personnalisé.</string>
     <string name="stream_style_recommended">Recommandé pour ce téléviseur</string>
     <string name="stream_style_recommended_description">Le meilleur que ce téléviseur et votre système audio affichent vraiment, selon votre débit internet.</string>

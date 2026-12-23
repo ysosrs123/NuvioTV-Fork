@@ -11,7 +11,7 @@
     </plurals>
     <string name="stream_list_count_filtered">%1$d od %2$d</string>
     <string name="stream_list_heading_end">%1$s · %2$s</string>
-    <string name="stream_list_hidden_rules">Skrito zaradi vaših pravil kakovosti (%d)</string>
+    <string name="stream_list_hidden_rules">Skrito zaradi vaših naprednih pravil (%d)</string>
     <string name="stream_list_show">Pokaži</string>
     <string name="stream_list_hide">Skrij</string>
     <plurals name="stream_list_also_on">
@@ -26,7 +26,7 @@
     <string name="stream_list_sort_subtitle">Samo za ta obisk. Shranjene nastavitve ostanejo.</string>
     <string name="stream_list_sort_best">Najboljše ujemanje</string>
     <string name="stream_list_sort_best_style">Vaš slog gledanja</string>
-    <string name="stream_list_sort_best_rules">Vaša pravila kakovosti</string>
+    <string name="stream_list_sort_best_rules">Vaša napredna pravila</string>
     <string name="stream_list_sort_addons">Vrstni red vaših dodatkov</string>
     <string name="stream_list_sort_addons_desc">Kot jih navajajo dodatki</string>
     <string name="stream_list_sort_resolution">Ločljivost, nato velikost</string>

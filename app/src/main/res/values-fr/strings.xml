@@ -1053,7 +1053,7 @@
     <string name="autoplay_regex_title">Motif regex</string>
     <string name="autoplay_no_items">Aucun élément disponible.</string>
     <string name="autoplay_mode_manual_desc">Toujours afficher la liste des sources et me laisser choisir.</string>
-    <string name="autoplay_mode_first_desc">Lire automatiquement la source en tête de liste, dans l\'ordre de Trier les sources.</string>
+    <string name="autoplay_mode_first_desc">Lire automatiquement la source en tête de liste.</string>
     <string name="autoplay_mode_regex_desc">Lire la première source dont le texte correspond à votre motif regex.</string>
     <string name="autoplay_scope_all_desc">La lecture automatique peut utiliser à la fois les addons installés et les plugins activés.</string>
     <string name="autoplay_scope_addons_desc">La lecture automatique ne prend en compte que les flux provenant de vos addons installés.</string>

@@ -174,7 +174,7 @@
     <string name="start_exact_timings_sub">Inicio configura estos tres a la vez; ahora: %1$s.</string>
     <string name="addon_mode_dialog_sub">%1$s ya ordena sus streams. Elige cómo los trata Arc.</string>
     <string name="addon_mode_addon">Que decida mi addon</string>
-    <string name="addon_mode_addon_sub">Mantiene su orden. Arc solo oculta lo que este TV no puede reproducir.</string>
+    <string name="addon_mode_addon_sub">Mantiene su orden. Arc oculta lo que este TV no puede reproducir y lo que pusiste en Nunca.</string>
     <string name="addon_mode_blend">Combinar</string>
     <string name="addon_mode_blend_sub">Mantiene su orden dentro de los grupos de Arc: Mejor opción, También buenos, etc.</string>
     <string name="addon_mode_arc">Decide Arc</string>

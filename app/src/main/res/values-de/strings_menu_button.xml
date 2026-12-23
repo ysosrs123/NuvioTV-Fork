@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_button_outside_player">Außerhalb des Players</string>
+    <string name="menu_button_in_player">Im Player</string>
+    <string name="menu_button_title">Menü für langes Drücken öffnen mit</string>
+    <string name="menu_button_subtitle">Für Fernbedienungen, die eine Taste nicht halten können. Öffnet dasselbe Menü wie langes Drücken von OK.</string>
+    <string name="menu_button_none_desc">Farbtasten tun außerhalb des Players nichts</string>
+    <string name="menu_button_dialog_subtitle">Im Player behält die Taste ihre eigene Funktion.</string>
+</resources>

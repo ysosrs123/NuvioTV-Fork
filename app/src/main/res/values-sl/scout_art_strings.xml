@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_art_source">Naslovi in slike</string>
+    <string name="scout_art_source_sub">Od kod prihajajo naslovi, plakati in ozadja v Scoutu. Predlogi vedno uporabljajo TMDB.</string>
+    <string name="scout_art_dialog_sub">Vaš lastni vir plakatov pri obeh možnostih še vedno zamenja plakate.</string>
+    <string name="scout_art_tmdb_desc">Naslovi in slike iz TMDB. Naložijo se najhitreje.</string>
+    <string name="scout_art_addons">Najprej moji dodatki</string>
+    <string name="scout_art_addons_desc">Naslovi in slike iz vaših dodatkov, kot drugje na domačem zaslonu. TMDB dopolni, kar manjka.</string>
+</resources>

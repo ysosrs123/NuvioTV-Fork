@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_button_outside_player">プレーヤーの外</string>
+    <string name="menu_button_in_player">プレーヤー内</string>
+    <string name="menu_button_title">長押しメニューを開くボタン</string>
+    <string name="menu_button_subtitle">ボタンを長押しできないリモコン向けです。OK の長押しと同じメニューを開きます。</string>
+    <string name="menu_button_none_desc">カラーボタンはプレーヤーの外では何もしません</string>
+    <string name="menu_button_dialog_subtitle">プレーヤー内では、ボタンは元の機能のままです。</string>
+</resources>

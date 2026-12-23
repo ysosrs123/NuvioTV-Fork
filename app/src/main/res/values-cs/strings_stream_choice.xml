@@ -30,7 +30,6 @@
     <string name="stream_choice_advanced_rules">Pokročilá pravidla</string>
     <string name="stream_choice_advanced_rules_subtitle">Preferované, povinné a skryté seznamy, release skupiny a řazení.</string>
     <string name="stream_choice_sort_custom_subtitle">Pořadí seznamu streamů. Obě řazené volby se řídí pořadím rozlišení ve vašich Pokročilých pravidlech.</string>
-    <string name="stream_choice_sort_styled_subtitle">Styl sledování určuje pořadí seznamu. Tuto volbu používá styl Vlastní.</string>
     <string name="stream_choice_advanced_rules_custom_only">Používá styl Vlastní.</string>
     <string name="stream_style_recommended">Doporučeno pro tuto televizi</string>
     <string name="stream_style_recommended_description">To nejlepší, co tato televize a zvukový systém skutečně ukážou, v rámci vaší rychlosti internetu.</string>

@@ -173,7 +173,7 @@
     <string name="start_exact_timings_sub">Başlangıç bu üçünü birlikte ayarlar; şu an: %1$s.</string>
     <string name="addon_mode_dialog_sub">%1$s akışlarını zaten sıralıyor. Arc\'ın bunlara nasıl davranacağını seçin.</string>
     <string name="addon_mode_addon">Eklentim karar versin</string>
-    <string name="addon_mode_addon_sub">Sırasını korur. Arc yalnızca bu TV\'nin oynatamadıklarını gizler.</string>
+    <string name="addon_mode_addon_sub">Sırasını korur. Arc bu TV\'nin oynatamadıklarını ve “Asla” olarak ayarladıklarını gizler.</string>
     <string name="addon_mode_blend">Karıştır</string>
     <string name="addon_mode_blend_sub">Sırasını Arc\'ın grupları içinde korur: En iyi eşleşme, Bunlar da iyi ve benzerleri.</string>
     <string name="addon_mode_arc">Arc karar versin</string>

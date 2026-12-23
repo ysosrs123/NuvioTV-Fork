@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_delay_for_dolby_digital">Til Dolby Digital på denne enhed</string>
+    <string name="audio_delay_for_hd">Til TrueHD og DTS på denne enhed</string>
+    <string name="audio_delay_for_pcm">Til lyd, som Arc afkoder på denne enhed</string>
+</resources>

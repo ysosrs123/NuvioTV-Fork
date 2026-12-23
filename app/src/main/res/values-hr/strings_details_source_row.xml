@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="details_source_line_count">
+        <item quantity="other">Provjera izvora: %1$d · odgovori: %2$d</item>
+    </plurals>
+    <string name="details_source_line_none">Još nema spremnog izvora · odaberite u odjeljku Izvori</string>
+</resources>

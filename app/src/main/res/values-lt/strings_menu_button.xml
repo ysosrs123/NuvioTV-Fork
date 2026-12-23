@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_button_outside_player">Už grotuvo ribų</string>
+    <string name="menu_button_in_player">Grotuve</string>
+    <string name="menu_button_title">Ilgo paspaudimo meniu atidaryti mygtuku</string>
+    <string name="menu_button_subtitle">Pulteliams, kurių mygtuko negalima laikyti nuspausto. Atidaro tą patį meniu kaip laikant OK.</string>
+    <string name="menu_button_none_desc">Spalvoti mygtukai už grotuvo ribų nieko nedaro</string>
+    <string name="menu_button_dialog_subtitle">Grotuve mygtukas išlaiko savo funkciją.</string>
+</resources>

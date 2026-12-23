@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_button_outside_player">Di luar pemutar</string>
+    <string name="menu_button_in_player">Di pemutar</string>
+    <string name="menu_button_title">Buka menu tekan lama dengan</string>
+    <string name="menu_button_subtitle">Untuk remote yang tombolnya tidak bisa ditahan. Membuka menu yang sama seperti menahan OK.</string>
+    <string name="menu_button_none_desc">Tombol berwarna tidak melakukan apa pun di luar pemutar</string>
+    <string name="menu_button_dialog_subtitle">Di pemutar, tombol tetap menjalankan fungsinya sendiri.</string>
+</resources>

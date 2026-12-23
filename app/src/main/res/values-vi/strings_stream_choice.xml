@@ -27,7 +27,6 @@
     <string name="stream_choice_advanced_rules">Quy tắc nâng cao</string>
     <string name="stream_choice_advanced_rules_subtitle">Danh sách ưu tiên, bắt buộc và ẩn, nhóm phát hành và thứ tự sắp xếp.</string>
     <string name="stream_choice_sort_custom_subtitle">Thứ tự của danh sách luồng. Cả hai tùy chọn sắp xếp đều theo thứ tự độ phân giải trong Quy tắc nâng cao của bạn.</string>
-    <string name="stream_choice_sort_styled_subtitle">Phong cách xem quyết định thứ tự danh sách. Lựa chọn này dùng cho phong cách Tùy chỉnh.</string>
     <string name="stream_choice_advanced_rules_custom_only">Dùng cho phong cách Tùy chỉnh.</string>
     <string name="stream_style_recommended">Khuyên dùng cho TV này</string>
     <string name="stream_style_recommended_description">Tốt nhất mà TV và hệ thống âm thanh này thực sự hiển thị được, trong tốc độ internet của bạn.</string>

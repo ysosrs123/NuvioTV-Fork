@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_button_outside_player">Fora do player</string>
+    <string name="menu_button_in_player">No player</string>
+    <string name="menu_button_title">Abrir o menu de toque longo com</string>
+    <string name="menu_button_subtitle">Para controles que não permitem segurar um botão. Abre o mesmo menu que segurar OK.</string>
+    <string name="menu_button_none_desc">Os botões coloridos não fazem nada fora do player</string>
+    <string name="menu_button_dialog_subtitle">No player, o botão mantém a função dele.</string>
+</resources>

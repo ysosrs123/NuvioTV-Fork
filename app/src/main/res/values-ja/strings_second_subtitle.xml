@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_subs_second_delay">遅延</string>
+    <string name="ai_subs_second_delay_sub">2 つ目の字幕だけをずらします</string>
+</resources>

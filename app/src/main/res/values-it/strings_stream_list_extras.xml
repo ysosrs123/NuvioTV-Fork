@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_list_extras">Controlli aggiuntivi nella pagina degli stream</string>
+    <string name="stream_list_extras_sub">Riproduci il migliore, ordina, filtro, titoli dei gruppi e motivi. Se disattivato resta solo l\'elenco, nello stesso ordine.</string>
+</resources>

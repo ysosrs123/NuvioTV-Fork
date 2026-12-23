@@ -11,7 +11,7 @@
     </plurals>
     <string name="stream_list_count_filtered">%1$d из %2$d</string>
     <string name="stream_list_heading_end">%1$s · %2$s</string>
-    <string name="stream_list_hidden_rules">Скрыто вашими правилами качества (%d)</string>
+    <string name="stream_list_hidden_rules">Скрыто вашими расширенными правилами (%d)</string>
     <string name="stream_list_show">Показать</string>
     <string name="stream_list_hide">Скрыть</string>
     <plurals name="stream_list_also_on">
@@ -26,7 +26,7 @@
     <string name="stream_list_sort_subtitle">Только на этот раз. Сохранённые настройки не меняются.</string>
     <string name="stream_list_sort_best">Лучшее совпадение</string>
     <string name="stream_list_sort_best_style">Ваш стиль просмотра</string>
-    <string name="stream_list_sort_best_rules">Ваши правила качества</string>
+    <string name="stream_list_sort_best_rules">Ваши расширенные правила</string>
     <string name="stream_list_sort_addons">Порядок ваших аддонов</string>
     <string name="stream_list_sort_addons_desc">Как их перечисляют аддоны</string>
     <string name="stream_list_sort_resolution">Разрешение, затем размер</string>

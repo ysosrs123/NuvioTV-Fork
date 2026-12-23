@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_art_source">Titluri și imagini</string>
+    <string name="scout_art_source_sub">De unde vin titlurile, posterele și fundalurile din Scout. Recomandările folosesc mereu TMDB.</string>
+    <string name="scout_art_dialog_sub">Sursa ta personalizată de postere înlocuiește în continuare posterele la ambele opțiuni.</string>
+    <string name="scout_art_tmdb_desc">Titluri și imagini de la TMDB. Se încarcă cel mai repede.</string>
+    <string name="scout_art_addons">Întâi addon-urile mele</string>
+    <string name="scout_art_addons_desc">Titluri și imagini din addon-urile tale, ca în restul ecranului Acasă. TMDB completează ce lipsește.</string>
+</resources>

@@ -28,7 +28,6 @@
     <string name="stream_choice_advanced_rules">Speciális szabályok</string>
     <string name="stream_choice_advanced_rules_subtitle">Előnyben részesített, kötelező és rejtett listák, kiadói csoportok és rendezés.</string>
     <string name="stream_choice_sort_custom_subtitle">A streamlista sorrendje. Mindkét rendezett opció a Speciális szabályaid felbontási sorrendjét követi.</string>
-    <string name="stream_choice_sort_styled_subtitle">A nézési stílus határozza meg a lista sorrendjét. Ezt a beállítást az Egyéni stílus használja.</string>
     <string name="stream_choice_advanced_rules_custom_only">Az Egyéni stílus használja.</string>
     <string name="stream_style_recommended">Ajánlott ehhez a tévéhez</string>
     <string name="stream_style_recommended_description">A legjobb, amit ez a tévé és a hangrendszer valóban megjelenít, az internetsebességed keretein belül.</string>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_subs_from_title">翻译自：%1$s</string>
+    <string name="ai_subs_from_picker">翻译自</string>
+    <string name="ai_subs_from_auto">自动：%1$s</string>
+    <string name="ai_subs_from_auto_short">自动</string>
+    <string name="ai_subs_from_file">来自文件</string>
+</resources>

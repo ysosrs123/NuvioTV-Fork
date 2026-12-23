@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_choice_within_speed">Rămâi în limita vitezei mele de internet</string>
+    <string name="stream_choice_within_speed_sub">Fișierele care pot cere mai mult decât viteza măsurată coboară în listă. Dezactivat, sunt ordonate după calitate și apare doar avertismentul.</string>
+    <string name="stream_choice_best_quality_sub">Redă primul stream din stilul tău de vizionare.</string>
+</resources>

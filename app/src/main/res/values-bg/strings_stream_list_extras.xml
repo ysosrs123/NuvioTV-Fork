@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_list_extras">Допълнителни контроли на страницата с потоци</string>
+    <string name="stream_list_extras_sub">Пускане на най-добрия, подреждане, филтър, заглавия на групи и причини. Изключено показва само списъка в същия ред.</string>
+</resources>

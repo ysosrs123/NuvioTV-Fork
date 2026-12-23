@@ -814,7 +814,7 @@
     <string name="autoplay_regex_title">Modeli Regex</string>
     <string name="autoplay_no_items">Nuk ka artikuj të disponueshëm</string>
     <string name="autoplay_mode_manual_desc">Shfaq gjithmonë listën e burimeve dhe më lejo të zgjedh.</string>
-    <string name="autoplay_mode_first_desc">Luaj automatikisht burimin në krye të listës, sipas renditjes së burimeve.</string>
+    <string name="autoplay_mode_first_desc">Luaj automatikisht burimin në krye të listës.</string>
     <string name="autoplay_mode_regex_desc">Luaj burimin e parë teksti i të cilit përputhet me modelin tënd regex.</string>
     <string name="autoplay_scope_all_desc">Luajtja automatike mund të përdorë si shtesat e instaluara, ashtu edhe shtojcat e aktivizuara.</string>
     <string name="autoplay_scope_addons_desc">Luajtja automatike merr parasysh vetëm transmetimet nga shtesat e instaluara.</string>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_art_source">Titels en afbeeldingen</string>
+    <string name="scout_art_source_sub">Waar de titels, posters en achtergronden van Scout vandaan komen. De suggesties gebruiken altijd TMDB.</string>
+    <string name="scout_art_dialog_sub">Je eigen posterbron vervangt de posters bij beide keuzes.</string>
+    <string name="scout_art_tmdb_desc">Titels en afbeeldingen van TMDB. Laadt het snelst.</string>
+    <string name="scout_art_addons">Eerst mijn add-ons</string>
+    <string name="scout_art_addons_desc">Titels en afbeeldingen uit je add-ons, zoals op de rest van Home. TMDB vult aan wat ontbreekt.</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_choice_within_speed">Nie przekraczaj szybkości mojego internetu</string>
+    <string name="stream_choice_within_speed_sub">Pliki, które mogą wymagać więcej niż zmierzona szybkość, trafiają niżej na liście. Po wyłączeniu są sortowane według jakości i widać tylko ostrzeżenie.</string>
+    <string name="stream_choice_best_quality_sub">Odtwarza pierwszy strumień według twojego stylu oglądania.</string>
+</resources>

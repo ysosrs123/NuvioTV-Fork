@@ -29,7 +29,6 @@
     <string name="stream_choice_advanced_rules">Napredna pravila</string>
     <string name="stream_choice_advanced_rules_subtitle">Popisi željenih, obaveznih i skrivenih, release grupe i redoslijed.</string>
     <string name="stream_choice_sort_custom_subtitle">Redoslijed popisa streamova. Obje sortirane opcije prate redoslijed rezolucije iz tvojih Naprednih pravila.</string>
-    <string name="stream_choice_sort_styled_subtitle">Stil gledanja određuje redoslijed popisa. Ovu opciju koristi stil Prilagođeno.</string>
     <string name="stream_choice_advanced_rules_custom_only">Koristi stil Prilagođeno.</string>
     <string name="stream_style_recommended">Preporučeno za ovaj televizor</string>
     <string name="stream_style_recommended_description">Najbolje što ovaj televizor i zvučni sustav stvarno prikazuju, u okviru brzine tvog interneta.</string>

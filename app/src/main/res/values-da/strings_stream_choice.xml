@@ -28,7 +28,6 @@
     <string name="stream_choice_advanced_rules">Avancerede regler</string>
     <string name="stream_choice_advanced_rules_subtitle">Foretrukne, påkrævede og skjulte lister, releasegrupper og sortering.</string>
     <string name="stream_choice_sort_custom_subtitle">Rækkefølgen i streamlisten. Begge sorterede valg følger opløsningsrækkefølgen i dine Avancerede regler.</string>
-    <string name="stream_choice_sort_styled_subtitle">Visningsstilen bestemmer rækkefølgen i listen. Dette valg bruges af stilen Brugerdefineret.</string>
     <string name="stream_choice_advanced_rules_custom_only">Bruges af stilen Brugerdefineret.</string>
     <string name="stream_style_recommended">Anbefalet til dette TV</string>
     <string name="stream_style_recommended_description">Det bedste, dette TV og lydsystemet faktisk viser, inden for din internethastighed.</string>

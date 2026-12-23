@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="details_source_line_count">
+        <item quantity="other">Sprawdzane źródła: %1$d · odpowiedzi: %2$d</item>
+    </plurals>
+    <string name="details_source_line_none">Brak gotowego źródła · wybierz w sekcji Źródła</string>
+</resources>

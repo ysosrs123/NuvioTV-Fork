@@ -3,9 +3,6 @@
     <string name="ai_subs_badge">AI</string>
     <string name="ai_subs_translate_into">תרגום ל%1$s</string>
     <string name="ai_subs_from_service">מאנגלית · %1$s</string>
-    <string name="ai_subs_source">מקור: %1$s</string>
-    <string name="ai_subs_source_stream">מקור: הכתוביות של הזרם</string>
-    <string name="ai_subs_source_file">מקור: הכתוביות שבקובץ</string>
     <string name="ai_subs_from_service_rougher">מאנגלית · %1$s · פחות מדויק</string>
     <string name="ai_subs_from_english_instead">במקום זאת מאנגלית · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">במקום זאת מאנגלית · %1$s · פחות מדויק</string>

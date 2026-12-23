@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_art_source">Titlar och bilder</string>
+    <string name="scout_art_source_sub">Varifrån Scouts titlar, affischer och bakgrunder kommer. Förslagen använder alltid TMDB.</string>
+    <string name="scout_art_dialog_sub">Din egen affischkälla ersätter fortfarande affischerna med båda valen.</string>
+    <string name="scout_art_tmdb_desc">Titlar och bilder från TMDB. Laddas snabbast.</string>
+    <string name="scout_art_addons">Mina tillägg först</string>
+    <string name="scout_art_addons_desc">Titlar och bilder från dina tillägg, som på resten av Hem. TMDB fyller i det de saknar.</string>
+</resources>

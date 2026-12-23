@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_art_source">Naslovi i slike</string>
+    <string name="scout_art_source_sub">Odakle dolaze naslovi, posteri i pozadine u Scoutu. Predlozi uvek koriste TMDB.</string>
+    <string name="scout_art_dialog_sub">Vaš sopstveni izvor postera i dalje zamenjuje postere uz obe opcije.</string>
+    <string name="scout_art_tmdb_desc">Naslovi i slike sa TMDB-a. Najbrže se učitavaju.</string>
+    <string name="scout_art_addons">Prvo moji dodaci</string>
+    <string name="scout_art_addons_desc">Naslovi i slike iz vaših dodataka, kao na ostatku početnog ekrana. TMDB popunjava ono što nedostaje.</string>
+</resources>

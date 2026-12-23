@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_list_extras">Kontrol tambahan di halaman stream</string>
+    <string name="stream_list_extras_sub">Putar yang terbaik, urutkan, filter, judul grup, dan alasan. Jika nonaktif, hanya daftar yang tampil dengan urutan sama.</string>
+</resources>

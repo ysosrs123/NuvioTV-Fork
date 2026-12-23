@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_subs_second_delay">Atraso</string>
+    <string name="ai_subs_second_delay_sub">Só desloca a segunda legenda</string>
+</resources>

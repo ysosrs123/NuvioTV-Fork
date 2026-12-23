@@ -3,9 +3,6 @@
     <string name="ai_subs_badge">AI</string>
     <string name="ai_subs_translate_into">Dịch sang %1$s</string>
     <string name="ai_subs_from_service">Từ tiếng Anh · %1$s</string>
-    <string name="ai_subs_source">Nguồn: %1$s</string>
-    <string name="ai_subs_source_stream">Nguồn: phụ đề của luồng</string>
-    <string name="ai_subs_source_file">Nguồn: phụ đề có sẵn trong tệp</string>
     <string name="ai_subs_from_service_rougher">Từ tiếng Anh · %1$s · kém chính xác hơn</string>
     <string name="ai_subs_from_english_instead">Thay vào đó, từ tiếng Anh · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">Thay vào đó, từ tiếng Anh · %1$s · kém chính xác hơn</string>

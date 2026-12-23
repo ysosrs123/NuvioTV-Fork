@@ -174,7 +174,7 @@
     <string name="start_exact_timings_sub">Start setzt diese drei gemeinsam; jetzt: %1$s.</string>
     <string name="addon_mode_dialog_sub">%1$s sortiert seine Streams bereits. Legen Sie fest, wie Arc damit umgeht.</string>
     <string name="addon_mode_addon">Mein Add-on entscheidet</string>
-    <string name="addon_mode_addon_sub">Behält seine Reihenfolge. Arc blendet nur aus, was dieser Fernseher nicht abspielt.</string>
+    <string name="addon_mode_addon_sub">Behält seine Reihenfolge. Arc blendet aus, was dieser Fernseher nicht abspielt und was auf „Nie“ steht.</string>
     <string name="addon_mode_blend">Mischen</string>
     <string name="addon_mode_blend_sub">Behält seine Reihenfolge innerhalb von Arcs Gruppen: Beste Wahl, Ebenfalls gut und so weiter.</string>
     <string name="addon_mode_arc">Arc entscheidet</string>

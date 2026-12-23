@@ -11,7 +11,7 @@
     </plurals>
     <string name="stream_list_count_filtered">%1$d z %2$d</string>
     <string name="stream_list_heading_end">%1$s · %2$s</string>
-    <string name="stream_list_hidden_rules">Skryté vašimi pravidlami kvality (%d)</string>
+    <string name="stream_list_hidden_rules">Skryté vašimi pokročilými pravidlami (%d)</string>
     <string name="stream_list_show">Zobraziť</string>
     <string name="stream_list_hide">Skryť</string>
     <plurals name="stream_list_also_on">
@@ -26,7 +26,7 @@
     <string name="stream_list_sort_subtitle">Len pre túto návštevu. Uložené nastavenia zostanú.</string>
     <string name="stream_list_sort_best">Najlepšia zhoda</string>
     <string name="stream_list_sort_best_style">Váš štýl sledovania</string>
-    <string name="stream_list_sort_best_rules">Vaše pravidlá kvality</string>
+    <string name="stream_list_sort_best_rules">Vaše pokročilé pravidlá</string>
     <string name="stream_list_sort_addons">Poradie vašich doplnkov</string>
     <string name="stream_list_sort_addons_desc">Tak, ako ich doplnky uvádzajú</string>
     <string name="stream_list_sort_resolution">Rozlíšenie, potom veľkosť</string>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_list_extras">Papildomi valdikliai srautų puslapyje</string>
+    <string name="stream_list_extras_sub">Groti geriausią, rikiavimas, filtras, grupių antraštės ir priežastys. Išjungus rodomas tik sąrašas ta pačia tvarka.</string>
+</resources>

@@ -8,7 +8,7 @@
     </plurals>
     <string name="stream_list_count_filtered">%2$d içinden %1$d</string>
     <string name="stream_list_heading_end">%1$s · %2$s</string>
-    <string name="stream_list_hidden_rules">Kalite kurallarınız tarafından gizlendi (%d)</string>
+    <string name="stream_list_hidden_rules">Gelişmiş kurallarınız tarafından gizlendi (%d)</string>
     <string name="stream_list_show">Göster</string>
     <string name="stream_list_hide">Gizle</string>
     <plurals name="stream_list_also_on">
@@ -20,7 +20,7 @@
     <string name="stream_list_sort_subtitle">Yalnızca bu ziyaret için. Kayıtlı ayarlarınız değişmez.</string>
     <string name="stream_list_sort_best">En iyi eşleşme</string>
     <string name="stream_list_sort_best_style">İzleme tarzınız</string>
-    <string name="stream_list_sort_best_rules">Kalite kurallarınız</string>
+    <string name="stream_list_sort_best_rules">Gelişmiş kurallarınız</string>
     <string name="stream_list_sort_addons">Eklentilerinizin sırası</string>
     <string name="stream_list_sort_addons_desc">Eklentilerinizin listelediği gibi</string>
     <string name="stream_list_sort_resolution">Çözünürlük, sonra boyut</string>

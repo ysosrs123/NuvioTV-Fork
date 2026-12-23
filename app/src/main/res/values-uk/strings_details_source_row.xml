@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="details_source_line_count">
+        <item quantity="other">Перевіряється джерел: %1$d · відповіли: %2$d</item>
+    </plurals>
+    <string name="details_source_line_none">Готового джерела поки немає · виберіть у розділі «Джерела»</string>
+</resources>

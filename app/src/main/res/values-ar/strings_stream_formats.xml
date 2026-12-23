@@ -178,7 +178,7 @@
     <string name="start_exact_timings_sub">يضبط خيار البدء هذه الثلاثة معًا؛ الآن: %1$s.</string>
     <string name="addon_mode_dialog_sub">%1$s يرتّب مصادره بنفسه. اختر كيف يتعامل Arc معها.</string>
     <string name="addon_mode_addon">دع إضافتي تقرر</string>
-    <string name="addon_mode_addon_sub">يُبقي ترتيبها. يخفي Arc فقط ما لا يشغّله هذا التلفاز.</string>
+    <string name="addon_mode_addon_sub">يُبقي ترتيبها. يخفي Arc ما لا يشغّله هذا التلفاز وما ضبطته على «أبدًا».</string>
     <string name="addon_mode_blend">مزج</string>
     <string name="addon_mode_blend_sub">يُبقي ترتيبها داخل مجموعات Arc: أفضل تطابق، جيد أيضًا وهكذا.</string>
     <string name="addon_mode_arc">Arc يقرر</string>

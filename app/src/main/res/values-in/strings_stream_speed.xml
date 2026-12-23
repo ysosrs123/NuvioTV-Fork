@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_choice_within_speed">Tetap dalam kecepatan internet saya</string>
+    <string name="stream_choice_within_speed_sub">File yang mungkin butuh lebih dari kecepatan terukur turun dalam daftar. Jika mati, diurutkan menurut kualitas dan hanya peringatannya yang tampil.</string>
+    <string name="stream_choice_best_quality_sub">Memutar stream teratas dari gaya menonton Anda.</string>
+</resources>

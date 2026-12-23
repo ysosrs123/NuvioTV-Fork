@@ -1063,7 +1063,7 @@
     <string name="autoplay_regex_title">Regex uzorak</string>
     <string name="autoplay_no_items">Nema dostupnih stavki</string>
     <string name="autoplay_mode_manual_desc">Uvijek prikaži popis izvora i pusti me da odaberem.</string>
-    <string name="autoplay_mode_first_desc">Automatski reproduciraj izvor na vrhu popisa, prema redoslijedu iz Sortiraj izvore.</string>
+    <string name="autoplay_mode_first_desc">Automatski reproduciraj izvor na vrhu popisa.</string>
     <string name="autoplay_mode_regex_desc">Reproduciraj prvi izvor čiji se tekst podudara s tvojim regex uzorkom.</string>
     <string name="autoplay_scope_all_desc">Automatska reprodukcija može koristiti i instalirane dodatke i omogućene pluginove.</string>
     <string name="autoplay_scope_addons_desc">Automatska reprodukcija razmatra samo streamove iz instaliranih dodataka.</string>

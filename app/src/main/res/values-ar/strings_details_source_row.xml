@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="details_source_line_count">
+        <item quantity="other">المصادر قيد الفحص: %1$d · الردود: %2$d</item>
+    </plurals>
+    <string name="details_source_line_none">لا يوجد مصدر جاهز بعد · اختر من المصادر</string>
+</resources>

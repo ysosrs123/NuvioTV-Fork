@@ -9,7 +9,7 @@
     </plurals>
     <string name="stream_list_count_filtered">%1$d / %2$d</string>
     <string name="stream_list_heading_end">%1$s · %2$s</string>
-    <string name="stream_list_hidden_rules">A minőségi szabályaid elrejtették (%d)</string>
+    <string name="stream_list_hidden_rules">A speciális szabályaid elrejtették (%d)</string>
     <string name="stream_list_show">Megjelenítés</string>
     <string name="stream_list_hide">Elrejtés</string>
     <plurals name="stream_list_also_on">
@@ -22,7 +22,7 @@
     <string name="stream_list_sort_subtitle">Csak erre a látogatásra. A mentett beállításaid nem változnak.</string>
     <string name="stream_list_sort_best">Legjobb találat</string>
     <string name="stream_list_sort_best_style">A nézési stílusod</string>
-    <string name="stream_list_sort_best_rules">A minőségi szabályaid</string>
+    <string name="stream_list_sort_best_rules">A speciális szabályaid</string>
     <string name="stream_list_sort_addons">A kiegészítőid sorrendje</string>
     <string name="stream_list_sort_addons_desc">Ahogy a kiegészítőid listázzák</string>
     <string name="stream_list_sort_resolution">Felbontás, majd méret</string>

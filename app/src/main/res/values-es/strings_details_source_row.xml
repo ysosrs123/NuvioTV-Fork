@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="details_source_line_count">
+        <item quantity="one">Comprobando %1$d fuente · respuestas: %2$d</item>
+        <item quantity="other">Comprobando %1$d fuentes · respuestas: %2$d</item>
+    </plurals>
+    <string name="details_source_line_none">Aún no hay ninguna fuente lista · elige en Fuentes</string>
+</resources>

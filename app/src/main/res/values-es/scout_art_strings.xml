@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_art_source">Títulos e imágenes</string>
+    <string name="scout_art_source_sub">De dónde salen los títulos, pósteres y fondos de Scout. Sus recomendaciones siempre usan TMDB.</string>
+    <string name="scout_art_dialog_sub">Tu fuente de pósteres personalizada sigue reemplazando los pósteres con cualquiera de las dos opciones.</string>
+    <string name="scout_art_tmdb_desc">Títulos e imágenes de TMDB. Lo más rápido en cargar.</string>
+    <string name="scout_art_addons">Primero mis complementos</string>
+    <string name="scout_art_addons_desc">Títulos e imágenes de tus complementos, como en el resto de Inicio. TMDB completa lo que falte.</string>
+</resources>

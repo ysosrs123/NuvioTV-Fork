@@ -3,9 +3,6 @@
     <string name="ai_subs_badge">DI</string>
     <string name="ai_subs_translate_into">Versti į: %1$s</string>
     <string name="ai_subs_from_service">Iš anglų · %1$s</string>
-    <string name="ai_subs_source">Šaltinis: %1$s</string>
-    <string name="ai_subs_source_stream">Šaltinis: srauto subtitrai</string>
-    <string name="ai_subs_source_file">Šaltinis: failo subtitrai</string>
     <string name="ai_subs_from_service_rougher">Iš anglų · %1$s · grubiau</string>
     <string name="ai_subs_from_english_instead">Vietoj to iš anglų · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">Vietoj to iš anglų · %1$s · grubiau</string>

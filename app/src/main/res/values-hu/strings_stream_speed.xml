@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_choice_within_speed">Maradjon az internetsebességemen belül</string>
+    <string name="stream_choice_within_speed_sub">A mért sebességnél esetleg többet igénylő fájlok lejjebb kerülnek a listán. Kikapcsolva minőség szerint rendeződnek, és csak a figyelmeztetés látszik.</string>
+    <string name="stream_choice_best_quality_sub">A nézési stílusod legfelső streamjét játssza le.</string>
+</resources>

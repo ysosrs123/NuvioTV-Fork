@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_button_outside_player">Poza odtwarzaczem</string>
+    <string name="menu_button_in_player">W odtwarzaczu</string>
+    <string name="menu_button_title">Otwieraj menu przytrzymania przyciskiem</string>
+    <string name="menu_button_subtitle">Dla pilotów, na których nie można przytrzymać przycisku. Otwiera to samo menu co przytrzymanie OK.</string>
+    <string name="menu_button_none_desc">Kolorowe przyciski nic nie robią poza odtwarzaczem</string>
+    <string name="menu_button_dialog_subtitle">W odtwarzaczu przycisk zachowuje swoją funkcję.</string>
+</resources>

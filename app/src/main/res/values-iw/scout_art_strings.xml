@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_art_source">כותרות ותמונות</string>
+    <string name="scout_art_source_sub">מאיפה מגיעים הכותרות, הפוסטרים והרקעים של Scout. ההמלצות תמיד משתמשות ב-TMDB.</string>
+    <string name="scout_art_dialog_sub">מקור הפוסטרים המותאם שלך ממשיך להחליף פוסטרים בשתי האפשרויות.</string>
+    <string name="scout_art_tmdb_desc">כותרות ותמונות של TMDB. נטענות הכי מהר.</string>
+    <string name="scout_art_addons">קודם התוספים שלי</string>
+    <string name="scout_art_addons_desc">כותרות ותמונות מהתוספים שלך, כמו בשאר מסך הבית. TMDB משלים את מה שחסר.</string>
+</resources>

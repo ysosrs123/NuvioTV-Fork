@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_delay_for_dolby_digital">עבור Dolby Digital במכשיר הזה</string>
+    <string name="audio_delay_for_hd">עבור TrueHD ו-DTS במכשיר הזה</string>
+    <string name="audio_delay_for_pcm">עבור צליל ש-Arc מפענח במכשיר הזה</string>
+</resources>

@@ -11,7 +11,7 @@
     </plurals>
     <string name="stream_list_count_filtered">%1$d מתוך %2$d</string>
     <string name="stream_list_heading_end">%1$s · %2$s</string>
-    <string name="stream_list_hidden_rules">מוסתרים לפי כללי האיכות שלך (%d)</string>
+    <string name="stream_list_hidden_rules">מוסתרים לפי הכללים המתקדמים שלך (%d)</string>
     <string name="stream_list_show">הצגה</string>
     <string name="stream_list_hide">הסתרה</string>
     <plurals name="stream_list_also_on">
@@ -26,7 +26,7 @@
     <string name="stream_list_sort_subtitle">לביקור הזה בלבד. ההגדרות השמורות שלך לא משתנות.</string>
     <string name="stream_list_sort_best">ההתאמה הטובה ביותר</string>
     <string name="stream_list_sort_best_style">סגנון הצפייה שלך</string>
-    <string name="stream_list_sort_best_rules">כללי האיכות שלך</string>
+    <string name="stream_list_sort_best_rules">הכללים המתקדמים שלך</string>
     <string name="stream_list_sort_addons">סדר התוספים שלך</string>
     <string name="stream_list_sort_addons_desc">כפי שהתוספים שלך מציגים אותם</string>
     <string name="stream_list_sort_resolution">רזולוציה, ואז גודל</string>

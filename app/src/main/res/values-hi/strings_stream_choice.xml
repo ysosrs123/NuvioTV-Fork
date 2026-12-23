@@ -28,7 +28,6 @@
     <string name="stream_choice_advanced_rules">एडवांस्ड नियम</string>
     <string name="stream_choice_advanced_rules_subtitle">पसंदीदा, ज़रूरी और छिपी सूचियाँ, रिलीज़ ग्रुप और सॉर्ट क्रम।</string>
     <string name="stream_choice_sort_custom_subtitle">स्ट्रीम लिस्ट का क्रम। दोनों सॉर्ट विकल्प एडवांस्ड नियमों में दिए रेज़ोल्यूशन क्रम का पालन करते हैं।</string>
-    <string name="stream_choice_sort_styled_subtitle">देखने की शैली सूची का क्रम तय करती है। यह विकल्प कस्टम शैली इस्तेमाल करती है।</string>
     <string name="stream_choice_advanced_rules_custom_only">कस्टम शैली इसका इस्तेमाल करती है।</string>
     <string name="stream_style_recommended">इस टीवी के लिए सुझाया गया</string>
     <string name="stream_style_recommended_description">आपकी इंटरनेट स्पीड के भीतर, यह टीवी और साउंड सिस्टम जो सबसे अच्छा दिखा सकते हैं।</string>

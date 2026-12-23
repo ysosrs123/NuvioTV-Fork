@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="details_source_line_count">
+        <item quantity="other">מקורות בבדיקה: %1$d · תשובות: %2$d</item>
+    </plurals>
+    <string name="details_source_line_none">עדיין אין מקור מוכן · אפשר לבחור במקורות</string>
+</resources>

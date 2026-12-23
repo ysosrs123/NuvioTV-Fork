@@ -174,7 +174,7 @@
     <string name="start_exact_timings_sub">Az Indítás ezt a hármat együtt állítja; most: %1$s.</string>
     <string name="addon_mode_dialog_sub">A(z) %1$s már rendezi a streamjeit. Válaszd ki, hogyan kezelje őket az Arc.</string>
     <string name="addon_mode_addon">A kiegészítőm döntsön</string>
-    <string name="addon_mode_addon_sub">Megtartja a sorrendjét. Az Arc csak azt rejti el, amit ez a tévé nem tud lejátszani.</string>
+    <string name="addon_mode_addon_sub">Megtartja a sorrendjét. Az Arc elrejti, amit ez a tévé nem tud lejátszani, és amit „Soha” értékre állítasz.</string>
     <string name="addon_mode_blend">Keverés</string>
     <string name="addon_mode_blend_sub">Megtartja a sorrendjét az Arc csoportjain belül: Legjobb találat, Szintén jó és így tovább.</string>
     <string name="addon_mode_arc">Az Arc dönt</string>
