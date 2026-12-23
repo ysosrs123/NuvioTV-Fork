@@ -107,4 +107,18 @@ class DisplayRefreshMeterTest {
         val bunched = (0 until 100).map { i -> i * period + if (i % 4 == 1) period / 2 else 0L }
         assertTrue(DisplayRefreshMeter.irregularPercent(bunched) >= 40)
     }
+
+    @Test
+    fun `a clean later count replaces one taken while the TV was changing over`() {
+        val first = DisplayRefreshMeter.Reading(23.998f, 23.976025f, seamless = true, ticks = 97)
+        val later = DisplayRefreshMeter.Reading(23.976f, 23.976025f, seamless = true, ticks = 97)
+
+        assertTrue(DisplayRefreshMeter.differs(first))
+        assertFalse(DisplayRefreshMeter.differs(later))
+        assertTrue(DisplayRefreshMeter.replacesFirst(first, later, irregular = 0))
+        assertFalse(DisplayRefreshMeter.replacesFirst(first, later, irregular = 20))
+        assertFalse(DisplayRefreshMeter.replacesFirst(first, later.copy(reliable = false), irregular = 0))
+        assertFalse(DisplayRefreshMeter.replacesFirst(first.copy(androidHz = 59.94f), later, irregular = 0))
+        assertFalse(DisplayRefreshMeter.replacesFirst(null, later, irregular = 0))
+    }
 }

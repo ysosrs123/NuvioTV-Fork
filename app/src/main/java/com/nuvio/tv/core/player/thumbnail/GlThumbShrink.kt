@@ -45,6 +45,11 @@ internal class GlThumbShrink(
     private val pixels: ByteBuffer = ByteBuffer.allocateDirect(w * h * 4).order(ByteOrder.nativeOrder())
     private var armed: CountDownLatch? = null
 
+    /** Set once the GPU could not take a decoder picture; every later picture is refused too. */
+    @Volatile
+    var drawFailure: String? = null
+        private set
+
     init {
         val ready = CountDownLatch(1)
         var failure: Throwable? = null
@@ -72,7 +77,7 @@ internal class GlThumbShrink(
 
     /** The picture's RGBA rows, or null when none was drawn in time. Valid until the next [arm]. */
     fun await(latch: CountDownLatch, timeoutMs: Long): ByteBuffer? =
-        if (latch.await(timeoutMs, TimeUnit.MILLISECONDS)) pixels else null
+        if (latch.await(timeoutMs, TimeUnit.MILLISECONDS) && drawFailure == null) pixels else null
 
     fun release() {
         val done = CountDownLatch(1)
@@ -161,7 +166,14 @@ internal class GlThumbShrink(
     private fun draw() {
         val latch = armed
         // A picture nobody waits for (one that came after its time ran out) is taken off the surface and dropped.
-        texture.updateTexImage()
+        try {
+            texture.updateTexImage()
+        } catch (e: RuntimeException) {
+            drawFailure = e.message ?: e.javaClass.simpleName
+            armed = null
+            latch?.countDown()
+            return
+        }
         if (latch == null) return
         armed = null
         texture.getTransformMatrix(matrix)

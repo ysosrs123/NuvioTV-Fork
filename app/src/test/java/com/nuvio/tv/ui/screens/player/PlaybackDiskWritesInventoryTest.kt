@@ -303,6 +303,7 @@ class PlaybackDiskWritesInventoryTest {
             "data/local/AudioDelayRouteDataStore.kt: edit {} in saveDelayMs",
             "data/local/DeviceLocalPlayerPreferences.kt: edit {} in addTunnelFrameReportDecoder",
             "data/local/DeviceLocalPlayerPreferences.kt: edit {} in setAspectMode",
+            "data/local/DeviceLocalPlayerPreferences.kt: edit {} in setMenuButton",
             "data/local/DeviceLocalPlayerPreferences.kt: edit {} in setPlayerStatsHudActive",
             "data/local/DeviceLocalPlayerPreferences.kt: edit {} in setPlayerStatsHudButtonEnabled",
             "data/local/DeviceLocalPlayerPreferences.kt: edit {} in setReleaseDecoderOnBackground",

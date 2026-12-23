@@ -7,6 +7,8 @@ import android.view.TextureView
 import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.StringRes
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import com.nuvio.tv.R
 import kotlin.math.roundToInt
@@ -39,6 +41,24 @@ internal fun exoCropsAtDecoder(
     pixelWidthHeightRatio: Float
 ): Boolean = !tunnelingEnabled && aspectMode == AspectMode.FULL_SCREEN &&
     kotlin.math.abs(pixelWidthHeightRatio - 1f) < 0.01f
+
+/**
+ * A new scaling mode only reaches frames decoded after it, while the surface changes size at once, so a
+ * paused picture would sit stretched until play resumes. A short seek decodes it again.
+ */
+internal fun ExoPlayer.redrawPausedFrameForScaling() {
+    // Buffering counts too: the mode can change again while the last redraw is still loading.
+    val waiting = playbackState == Player.STATE_READY || playbackState == Player.STATE_BUFFERING
+    if (!waiting || playWhenReady) return
+    if ((videoDecoderCounters?.renderedOutputBufferCount ?: 0) == 0) return
+    // A stream that cannot seek would go back to its start.
+    if (!isCurrentMediaItemSeekable || isCurrentMediaItemLive) return
+    seekTo(pausedRedrawPositionMs(currentPosition))
+}
+
+/** Media3 ignores a seek to the millisecond it is already at. */
+internal fun pausedRedrawPositionMs(positionMs: Long): Long =
+    if (positionMs > 0L) positionMs - 1L else positionMs + 1L
 
 /** The cropped picture's full rectangle (left, top, right, bottom), past the frame on the cut sides, centred. */
 internal fun croppedVideoEdges(frameWidth: Float, frameHeight: Float, videoAspect: Float?): List<Float>? {

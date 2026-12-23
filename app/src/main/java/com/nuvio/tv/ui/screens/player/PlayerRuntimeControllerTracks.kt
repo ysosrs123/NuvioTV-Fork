@@ -1086,25 +1086,22 @@ internal fun PlayerRuntimeController.applyPersistedTrackPreference(
     when (val subtitleSelection = pending.subtitle) {
         null -> Unit
         PlayerRuntimeController.RememberedSubtitleSelection.Disabled -> {
-            val alreadyDisabled = subtitleTracks.none { it.isSelected }
+            val showing = subtitleTracks.any { it.isSelected } || _uiState.value.selectedAddonSubtitle != null
             logSwitchTrace(
                 stage = "restore-subtitle-disabled",
-                message = "alreadyDisabled=$alreadyDisabled subtitleTrackCount=${subtitleTracks.size}"
+                message = "showing=$showing subtitleTrackCount=${subtitleTracks.size}"
             )
-            if (!alreadyDisabled) {
-                Log.d(PlayerRuntimeController.TAG, "TRACK_PREF restore: subtitle disabled (re-applying)")
-                autoSubtitleSelected = true
-                isUserExplicitSubtitleSelection = true
-                subtitleDisabledByPersistedPreference = true
+            Log.d(PlayerRuntimeController.TAG, "TRACK_PREF restore: subtitles off, showing=$showing tracks=${subtitleTracks.size}")
+            autoSubtitleSelected = true
+            isUserExplicitSubtitleSelection = true
+            subtitleDisabledByPersistedPreference = true
+            updatedSubtitleIndex = -1
+            if (showing) {
                 disableSubtitles()
-                updatedSubtitleIndex = -1
             } else {
-                Log.d(PlayerRuntimeController.TAG, "TRACK_PREF restore: subtitle already disabled, clearing")
-                autoSubtitleSelected = true
-                isUserExplicitSubtitleSelection = true
-                subtitleDisabledByPersistedPreference = true
-                updatedSubtitleIndex = -1
-                updatedPending = updatedPending.copy(subtitle = null)
+                keepSubtitlesOff()
+                // The add-on search can finish before the file's tracks are known: hold on to the choice until they are.
+                if (subtitleTracks.isNotEmpty()) updatedPending = updatedPending.copy(subtitle = null)
             }
         }
         is PlayerRuntimeController.RememberedSubtitleSelection.Internal -> {

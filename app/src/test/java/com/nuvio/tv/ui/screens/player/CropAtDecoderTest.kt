@@ -1,6 +1,11 @@
 package com.nuvio.tv.ui.screens.player
 
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.DecoderCounters
+import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
+import io.mockk.every
+import io.mockk.mockk
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -48,6 +53,54 @@ class CropAtDecoderTest {
         assertEquals(1920f, right, 0.01f)
         assertEquals(1440f, bottom - top, 0.01f)
         assertEquals(-180f, top, 0.01f)
+    }
+
+    @Test
+    fun pausedPictureIsRedrawnWhenTheScalingChanges() {
+        assertEquals(59_999L, redrawSeek(player()))
+        assertEquals(1L, redrawSeek(player(positionMs = 0L)))
+        assertEquals(59_999L, redrawSeek(player(state = Player.STATE_BUFFERING)))
+    }
+
+    @Test
+    fun nothingIsRedrawnWhenItIsNotNeededOrWouldMovePlayback() {
+        assertNull(redrawSeek(player(playWhenReady = true)))
+        assertNull(redrawSeek(player(state = Player.STATE_IDLE)))
+        assertNull(redrawSeek(player(state = Player.STATE_ENDED)))
+        assertNull(redrawSeek(player(renderedFrames = 0)))
+        assertNull(redrawSeek(player(seekable = false)))
+        assertNull(redrawSeek(player(live = true)))
+    }
+
+    @Test
+    fun redrawNeverSeeksToTheSameMillisecond() {
+        listOf(0L, 1L, 2L, 5_000L).forEach {
+            val target = pausedRedrawPositionMs(it)
+            assertTrue(target != it && target >= 0L)
+        }
+    }
+
+    private fun player(
+        state: Int = Player.STATE_READY,
+        playWhenReady: Boolean = false,
+        renderedFrames: Int = 40,
+        positionMs: Long = 60_000L,
+        seekable: Boolean = true,
+        live: Boolean = false
+    ): ExoPlayer = mockk<ExoPlayer>(relaxed = true).also {
+        every { it.playbackState } returns state
+        every { it.playWhenReady } returns playWhenReady
+        every { it.videoDecoderCounters } returns DecoderCounters().apply { renderedOutputBufferCount = renderedFrames }
+        every { it.currentPosition } returns positionMs
+        every { it.isCurrentMediaItemSeekable } returns seekable
+        every { it.isCurrentMediaItemLive } returns live
+    }
+
+    private fun redrawSeek(player: ExoPlayer): Long? {
+        val seeks = mutableListOf<Long>()
+        every { player.seekTo(capture(seeks)) } returns Unit
+        player.redrawPausedFrameForScaling()
+        return seeks.singleOrNull()
     }
 
     @Test

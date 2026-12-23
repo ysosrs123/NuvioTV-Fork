@@ -60,7 +60,7 @@ class NoRangeCuesFactoryTest {
     @Test
     fun `a link marked after the reader was made still counts when the index is first needed`() {
         val check = assertNotNullAndGet(readerFor(emptyMap()))
-        RangeIgnoringLinks.onAnswer(link, link, "bytes=-4194304", 200, 18_706_030_371L, null)
+        RangeIgnoringLinks.onAnswer(link, link, "bytes=0-262143", 200, 18_706_030_371L, null)
         assertTrue(check.asBoolean)
     }
 

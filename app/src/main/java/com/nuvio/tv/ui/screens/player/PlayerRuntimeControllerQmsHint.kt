@@ -45,6 +45,10 @@ internal fun PlayerRuntimeController.observeDisplayRefresh() {
 /** Called when the viewer pauses: the card never covers a playing film, and comes once per TV. */
 internal fun PlayerRuntimeController.maybeShowQmsHint() {
     val reading = refreshMismatch ?: return
+    if (DisplayRefreshMeter.latest?.let(DisplayRefreshMeter::differs) == false) {
+        refreshMismatch = null
+        return
+    }
     if (_uiState.value.qmsHint != null) return
     if (!QmsHintMemory.takeFirstTime(context)) return
     _uiState.update { it.copy(qmsHint = reading) }

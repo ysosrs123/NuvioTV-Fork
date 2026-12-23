@@ -937,11 +937,12 @@ class PlayerViewModel @Inject constructor(
             } else {
                 hud.audioUnderrunCount.toString()
             },
-            if (nativeUnderruns != null && nativeUnderruns > hud.audioUnderrunCount) {
-                StatsDot.WARN
-            } else {
-                recencyDot(hud.audioUnderrunCount, statsUnderrunsIncreasedAtMs)
-            }
+            underrunDot(
+                playerCount = hud.audioUnderrunCount,
+                trackCount = nativeUnderruns,
+                directTrack = controller.playbackSpeedAwareAudioSink?.platformDirectTrackActive() == true,
+                recency = recencyDot(hud.audioUnderrunCount, statsUnderrunsIncreasedAtMs)
+            )
         )
 
         // Route: the AudioTrack's routed output device and how many times it has

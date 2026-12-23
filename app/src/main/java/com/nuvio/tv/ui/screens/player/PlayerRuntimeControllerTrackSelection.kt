@@ -408,6 +408,20 @@ internal fun PlayerRuntimeController.disableSubtitles() {
     }
 }
 
+/** Stops the player from picking a subtitle by itself when none is showing yet. */
+internal fun PlayerRuntimeController.keepSubtitlesOff() {
+    if (isUsingMpvEngine()) {
+        mpvView?.disableSubtitles()
+        return
+    }
+    val player = _exoPlayer ?: return
+    if (C.TRACK_TYPE_TEXT in player.trackSelectionParameters.disabledTrackTypes) return
+    player.trackSelectionParameters = player.trackSelectionParameters
+        .buildUpon()
+        .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+        .build()
+}
+
 internal enum class SubtitleTimingRefreshAction {
     NONE,
     REPAINT_SIDECAR,

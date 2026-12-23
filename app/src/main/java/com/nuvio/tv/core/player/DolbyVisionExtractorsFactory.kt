@@ -17,10 +17,17 @@ import androidx.media3.extractor.SeekMap
 import androidx.media3.extractor.TrackOutput
 import androidx.media3.extractor.text.DefaultSubtitleParserFactory
 import com.nuvio.tv.core.player.dvmkv.MatroskaExtractor as DvMatroskaExtractor
+import com.nuvio.tv.core.report.PlaybackRecorder
+import com.nuvio.tv.core.report.RecorderEvent
 import java.io.EOFException
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicLong
 import java.util.function.BooleanSupplier
+
+/** For the report: the reader leaves an unreadable stretch out without an error, so nothing else shows it. */
+internal fun noteSkippedFilmData(fromPosition: Long, toPosition: Long, reason: String) {
+    PlaybackRecorder.event(RecorderEvent.ERROR, "film_data_skipped from=$fromPosition to=$toPosition reason=$reason")
+}
 
 /**
  * App-level Dolby Vision Profile 7 to 8.1 conversion that needs no forked Media3.
@@ -102,6 +109,7 @@ internal class DolbyVisionExtractorsFactory(
                 )
             ).also {
                 it.setCuesOutOfReach(cuesOutOfReach)
+                it.setSkippedDataListener(::noteSkippedFilmData)
                 it.setMaxWholeCuesBytes(wholeCuesLimit(oneGbBox))
             }
             // On the MKV strip path the base layer is HDR10 but its Format

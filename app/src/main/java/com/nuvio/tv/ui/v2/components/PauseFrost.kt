@@ -18,7 +18,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.asImageBitmap
 import com.nuvio.tv.ui.components.SoftStill
-import com.nuvio.tv.ui.screens.player.iec.isAmlogicBox
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -29,12 +28,10 @@ import kotlin.coroutines.resume
 
 /**
  * While a film is paused, one soft copy of the paused picture sits under the player panels, so they frost over it like
- * pop-ups over a page; on play they go back to smoke. Where no copy can be made (tunnelled or protected playback, a copy
- * that comes back blank) the panels simply stay smoked. Amlogic boxes are never asked for one: reading a decoded frame
- * back is a likely cause of the box restarting right after a pause.
+ * pop-ups over a page; on play they go back to smoke. No box is asked for that copy unless the test property says so:
+ * reading a decoded frame back can fail inside the graphics driver, where the app can't catch it. The panels stay smoked.
  */
 object PauseFrost {
-    const val ENABLED = true
     const val WIDTH = 480
     private const val RADIUS = 6
     private const val PASSES = 3
@@ -46,22 +43,21 @@ object PauseFrost {
     const val ARC_LIQUID = .50f
     const val ORIGINAL_LIQUID = .62f
 
-    /** For testing on a box: `adb shell setprop debug.arc.pausefrost 0` keeps the smoke everywhere, 1 allows the copy on Amlogic too. */
+    /** For testing on a box: `adb shell setprop debug.arc.pausefrost 1` allows the copy; the app reads it once, at its first use. */
     private val property: String? by lazy {
         runCatching {
             Class.forName("android.os.SystemProperties").getMethod("get", String::class.java)
                 .invoke(null, "debug.arc.pausefrost") as? String
         }.getOrNull()
     }
-    private val amlogicBox: Boolean by lazy { isAmlogicBox() }
 
     class Frost(val still: BackdropStill, val amount: State<Float>)
 
     /** The paused picture's frost, while there is one; one player at a time. */
     val current = mutableStateOf<Frost?>(null)
 
-    fun on(property: String? = this.property, amlogic: Boolean = amlogicBox): Boolean =
-        ENABLED && property != "0" && (!amlogic || property == "1")
+    /** Whether a film's surface may be copied at all. */
+    fun on(property: String? = this.property): Boolean = property == "1"
 
     /** Arc's Frosted and Liquid Glass and Nuvio Original's Liquid Glass frost; Standard, Pure Black and Obsidian keep their solid panels. */
     fun frosts(look: ArcLook, arc: Boolean): Boolean =

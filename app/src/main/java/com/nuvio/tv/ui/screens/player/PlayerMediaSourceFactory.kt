@@ -1628,6 +1628,7 @@ internal class PlayerMediaSourceFactory(
             if (!url.startsWith("http://", ignoreCase = true) && !url.startsWith("https://", ignoreCase = true)) {
                 return@withContext NetworkProbe(null)
             }
+            HlsParameterSetInitDataSource.videoFiles[url]?.let { return@withContext NetworkProbe(it) }
             val sanitizedHeaders = sanitizeHeaders(headers)
             val probeClient = client.withHeadersKeptOnRedirect(sanitizedHeaders)
             if (checkBluray) {

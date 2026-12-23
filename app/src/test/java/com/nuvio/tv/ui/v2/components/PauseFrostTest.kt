@@ -63,13 +63,11 @@ class PauseFrostTest {
     }
 
     @Test
-    fun `an Amlogic box never copies the film unless the switch asks for it, and 0 is off everywhere`() {
-        assertFalse(PauseFrost.on(property = null, amlogic = true))
-        assertFalse(PauseFrost.on(property = "", amlogic = true))
-        assertTrue(PauseFrost.on(property = "1", amlogic = true))
-        assertTrue(PauseFrost.on(property = null, amlogic = false))
-        assertFalse(PauseFrost.on(property = "0", amlogic = false))
-        assertFalse(PauseFrost.on(property = "0", amlogic = true))
+    fun `no box copies the film unless the switch asks for it`() {
+        assertFalse(PauseFrost.on(property = null))
+        assertFalse(PauseFrost.on(property = ""))
+        assertFalse(PauseFrost.on(property = "0"))
+        assertTrue(PauseFrost.on(property = "1"))
     }
 
     @Test
@@ -79,7 +77,7 @@ class PauseFrostTest {
         assertTrue(frost.contains("PauseFrost.frosts(arcLook(), arc = LocalV2Appearance.current != null)"))
         val trailer = File(root, "com/nuvio/tv/core/player/LetterboxDetector.kt").readText()
         assertTrue(trailer.substringAfter("suspend fun sample(surfaceView: SurfaceView)").substringBefore("PixelCopy.request")
-            .contains("isAmlogicBox()) return null"))
+            .contains("if (!PauseFrost.on()) return null"))
         val copies = root.walkTopDown().filter { it.extension == "kt" && it.readText().contains("PixelCopy.request(") }
             .map { it.name }.sorted().toList()
         assertEquals(listOf("LetterboxDetector.kt", "PauseFrost.kt", "SoftCover.kt"), copies)
@@ -92,7 +90,6 @@ class PauseFrostTest {
         val frost = File(root, "com/nuvio/tv/ui/v2/components/PauseFrost.kt").readText()
         assertTrue(frost.contains("if (paused && frosts && PauseFrost.on() && !tunnelled())"))
         assertTrue(frost.contains("\"debug.arc.pausefrost\""))
-        assertTrue(PauseFrost.ENABLED)
         val glass = File(root, "com/nuvio/tv/ui/v2/components/NuvioGlassSurface.kt").readText()
         assertTrue(glass.contains("else if (pauseFrost != null) it.backdropStill(pauseFrost.still, shape, shown = pauseFrost.amount)"))
         val surface = File(root, "com/nuvio/tv/ui/v2/components/ArcSurface.kt").readText()

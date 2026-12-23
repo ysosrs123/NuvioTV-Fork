@@ -97,6 +97,7 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
     private var directDecodeMode: MpvDirectDecodeMode = MpvDirectDecodeMode.AUTOMATIC
     private var directRefusedOnThisBox = false
     private var directRequestedFrom: String? = null
+    private var normalDrawing = false
     /** Records a refusal of the direct decoder for a file; returns true once the box counts as refusing it. */
     var onDirectDecodeRefused: ((String?) -> Boolean)? = null
     var onDirectDecodeWorked: (() -> Unit)? = null
@@ -642,6 +643,28 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
     fun onStartFile() {
         audioOutputReloadPending = false
         cancelDirectRequest(restoreHwdec = true)
+        setNormalDrawing(false)
+    }
+
+    internal fun onDirectBufferSize(buffer: MpvBufferSize) {
+        if (!initialized) return
+        val width = propertyCache.long(MpvCachedProperty.VIDEO_W)
+        val height = propertyCache.long(MpvCachedProperty.VIDEO_H)
+        val needed = mpvNeedsNormalDrawing(buffer, width, height)
+        Log.i(TAG, "Direct decoding: buffer ${buffer.width}x${buffer.height} for ${width}x$height, normal drawing=$needed")
+        if (needed) setNormalDrawing(true)
+    }
+
+    private fun setNormalDrawing(on: Boolean) {
+        if (!initialized || normalDrawing == on) return
+        normalDrawing = on
+        commands.post("drawing mode") {
+            runCatching {
+                mpv.setPropertyString("gpu-dumb-mode", if (on) "no" else "auto")
+            }.onFailure {
+                Log.w(TAG, "Failed to change the mpv drawing mode: ${it.message}")
+            }
+        }
     }
 
     private fun cancelDirectRequest(restoreHwdec: Boolean) {
@@ -1340,7 +1363,8 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
 
     override fun initOptions() {
         mpv.command("apply-profile", "fast")
-        mpv.setOptionString("msg-level", "ffmpeg=warn,vd=warn,ad=warn,vo=warn,ao=warn,demux=warn,lavf=warn,cplayer=warn,autoconvert=warn,hwupload=warn")
+        normalDrawing = false
+        mpv.setOptionString("msg-level", "ffmpeg=warn,vd=warn,ad=warn,vo=warn,ao=warn,demux=warn,lavf=warn,cplayer=warn,autoconvert=warn,hwupload=warn,$MPV_DIRECT_FRAMES_LOG=v")
         setVo(if (hi10pGnextSoftwareFallbackActive) MPV_VIDEO_OUTPUT_GPU_NEXT else MPV_VIDEO_OUTPUT_GPU)
         mpv.setOptionString("gpu-context", "android")
         mpv.setOptionString("opengl-es", "yes")

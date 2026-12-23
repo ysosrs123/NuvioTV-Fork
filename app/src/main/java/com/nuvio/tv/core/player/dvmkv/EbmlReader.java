@@ -52,4 +52,9 @@ import java.io.IOException;
    * @throws IOException If an error occurs reading from the input.
    */
   boolean read(ExtractorInput input) throws IOException;
+
+  /** Bytes skipped as unreadable since the last call. */
+  default long takeSkippedBytes() {
+    return 0;
+  }
 }

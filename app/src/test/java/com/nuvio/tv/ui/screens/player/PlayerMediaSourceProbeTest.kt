@@ -124,4 +124,16 @@ class PlayerMediaSourceProbeTest {
         assertNull(result.mimeType)
         assertEquals(0, server.requestCount)
     }
+
+    @Test
+    fun anAddressAlreadyKnownToAnswerWithAFilmNeedsNoRequest() {
+        val address = server.url("/mux/9/playlist.m3u8").toString()
+        HlsParameterSetInitDataSource.videoFiles[address] = MimeTypes.VIDEO_MATROSKA
+        try {
+            assertEquals(MimeTypes.VIDEO_MATROSKA, probe("/mux/9/playlist.m3u8").mimeType)
+            assertEquals(0, server.requestCount)
+        } finally {
+            HlsParameterSetInitDataSource.videoFiles.remove(address)
+        }
+    }
 }

@@ -43,6 +43,7 @@ internal fun PlayerRuntimeController.recordExoSample(player: ExoPlayer, position
     val clock = sink?.iecClockReading()
     val trackUnderruns = sink?.iecUnderruns()
     PlayerAudioUnderrunCounter.noteOutputTrack(trackUnderruns)
+    PlayerAudioUnderrunCounter.noteDirectTrack(sink?.directTrackUnderruns())
     val outputUnderruns = trackUnderruns?.takeIf { it >= 0 }
     PlaybackRecorder.sample(
         engine = PlaybackRecorder.ENGINE_EXO,

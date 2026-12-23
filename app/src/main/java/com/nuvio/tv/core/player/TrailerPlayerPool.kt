@@ -12,7 +12,6 @@ import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.Renderer
 import androidx.media3.exoplayer.text.TextOutput
-import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.exoplayer.upstream.DefaultAllocator
 import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
 import com.nuvio.tv.data.local.PlayerSettings
@@ -367,7 +366,7 @@ class TrailerPlayerPool @Inject constructor(
             loadControlBuilder.setAllocator(allocator)
         }
         val loadControl = loadControlBuilder.build()
-        val trackSelector = DefaultTrackSelector(context).apply {
+        val trackSelector = TrailerTrackSelector(context).apply {
             setParameters(
                 buildUponParameters()
                     .setMaxVideoSizeSd()
@@ -418,6 +417,10 @@ class TrailerPlayerPool @Inject constructor(
                 repeatMode = Player.REPEAT_MODE_OFF
                 addAnalyticsListener(com.nuvio.tv.core.report.ArcVideoDecoders.watch(this, "trailer"))
                 addListener(object : Player.Listener {
+                    override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
+                        TrailerFormatNote.record(currentMediaItem?.localConfiguration?.uri?.host, tracks)
+                    }
+
                     override fun onIsPlayingChanged(isPlaying: Boolean) {
                         _isTrailerPlaying.value = isPlaying
                     }

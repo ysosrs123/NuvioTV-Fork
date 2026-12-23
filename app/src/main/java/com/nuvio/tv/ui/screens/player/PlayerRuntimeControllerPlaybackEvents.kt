@@ -470,6 +470,13 @@ internal fun shouldTreatAsNaturalPlaybackCompletion(
 /** Streams shorter than ~2:01 are treated as error/placeholder clips, not real episodes. */
 internal fun isShortPlaceholderDuration(duration: Long): Boolean = duration in 1..120_999L
 
+/**
+ * A saved title's length in whole minutes, or null when the saved duration is only the 1 ms "watched, length unknown"
+ * mark or a placeholder clip. Rounded down on purpose: a shorter length weakens the placeholder check, never the reverse.
+ */
+internal fun savedRuntimeMinutes(durationMs: Long): Int? =
+    durationMs.takeIf { it > 0L && !isShortPlaceholderDuration(it) }?.let { (it / 60_000L).toInt() }
+
 internal fun PlayerRuntimeController.startProgressUpdates() {
     progressJob?.cancel()
     progressJob = scope.launch {

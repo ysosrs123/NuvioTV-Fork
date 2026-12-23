@@ -490,6 +490,7 @@ internal fun PlayerRuntimeController.markAudioPcmFallbackTried(
     reason: AudioInitPcmRule.Reason = AudioInitPcmRule.Reason.OTHER
 ) {
     hasTriedAudioPcmFallback = true
+    com.nuvio.tv.ui.screens.player.iec.LiveDirectAudioPlayback.setDecodedOnlyPlayer(true)
     if (AudioInitPcmRule.keepsPcmForStream(reason)) pcmFallbackStreamUrls.add(currentStreamUrl)
     pendingAudioPcmFallbackRebuild = true
 }
@@ -614,8 +615,34 @@ internal fun PlayerRuntimeController.tryStuckAudioSinkPcmFallback(trigger: Audio
         audioSinkStuckDetector.reset()
         return false
     }
-    if (!consumeAutoRecoveryBudget("stuck audio output PCM fallback")) return false
     val positionMs = player.currentPosition.coerceAtLeast(0L)
+    val nowMs = SystemClock.elapsedRealtime()
+    val retryPassthrough = ReplugPassthroughRetry.allowed(
+        reason = trigger.reason,
+        nowMs = nowMs,
+        hdmiReturnedAtMs = hdmiReturnedAtMs,
+        retriedReturnAtMs = passthroughRetriedReturnAtMs,
+        recoveriesLeft = autoRecoveriesLeft(
+            if (currentStreamUrl == autoRecoveryBudgetUrl) autoRecoveryCountForCurrentStream else 0
+        )
+    )
+    if (retryPassthrough) {
+        if (!consumeAutoRecoveryBudget("passthrough retry after HDMI replug")) return false
+        passthroughRetriedReturnAtMs = hdmiReturnedAtMs
+        audioSinkStuckDetector.reset()
+        val line = "passthrough_retry reason=${trigger.reason.label} count=${trigger.count} " +
+            "sinceReplugMs=${nowMs - hdmiReturnedAtMs} positionMs=$positionMs"
+        Log.w(PlayerRuntimeController.TAG, line)
+        com.nuvio.tv.core.report.PlaybackRecorder.event(com.nuvio.tv.core.report.RecorderEvent.AUDIO_OUTPUT, line)
+        RecoveryStepNote.record(RecoveryStepNote.SAME_LINK_REBUILD)
+        scheduleOwnedPlaybackRecovery(
+            positionMs,
+            0L,
+            awaitOutputFor = PassthroughOutputReturn.encodingOf(player.audioFormat)
+        )
+        return true
+    }
+    if (!consumeAutoRecoveryBudget("stuck audio output PCM fallback")) return false
     val line = "audio_pcm_fallback reason=${trigger.reason.label} count=${trigger.count} positionMs=$positionMs"
     Log.w(PlayerRuntimeController.TAG, line)
     com.nuvio.tv.core.report.PlaybackRecorder.event(com.nuvio.tv.core.report.RecorderEvent.AUDIO_OUTPUT, line)
@@ -1080,6 +1107,7 @@ internal fun PlayerRuntimeController.tryParsingErrorProbeFallback(
         // A Blu-ray clip under another name, or a web listing of a disc folder. Probed only now,
         // so streams that play never pay for it.
         if (BlurayPlaylistResolver.READ_IN_EXOPLAYER && !isInBackground && currentStreamBluray == null &&
+            !HlsParameterSetInitDataSource.videoFiles.containsKey(probedUrl) &&
             !BlurayPlaylistResolver.isLikelyBdavM2tsName(probedUrl, currentFilename)
         ) {
             val bluray = PlayerMediaSourceFactory.probeBlurayLayout(url = probedUrl, headers = currentHeaders)
@@ -1549,6 +1577,8 @@ internal fun PlayerRuntimeController.movedOnAfterServerErrorAtStart(
         }
     }
 }
+
+internal fun autoRecoveriesLeft(spent: Int): Int = (MAX_TOTAL_AUTO_RECOVERIES_PER_STREAM - spent).coerceAtLeast(0)
 
 /**
  * Consumes one unit of the per-stream auto-recovery budget.

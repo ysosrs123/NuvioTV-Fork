@@ -483,6 +483,8 @@ internal fun PlayerRuntimeController.observeSubtitleSettings() {
 
             if (settings.rememberAudioDelayPerDevice && !wasRememberingAudioDelayPerDevice) {
                 applyStoredAudioDelayForCurrentRouteIfEnabled()
+            } else if (!settings.rememberAudioDelayPerDevice && wasRememberingAudioDelayPerDevice) {
+                showAudioDelayClass(null)
             }
 
             bufferLogsEnabled = settings.enableBufferLogs

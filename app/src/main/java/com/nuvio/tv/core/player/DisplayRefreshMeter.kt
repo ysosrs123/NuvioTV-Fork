@@ -88,7 +88,10 @@ object DisplayRefreshMeter {
         }
     }
 
-    /** Same count as [measure], taken during playback. Leaves [latest] and [readings] alone; the line goes to the log, the recorder and the report. */
+    /**
+     * Same count as [measure], taken during playback. The first count can catch the TV still changing over, so a clean
+     * later one replaces it in [latest]. The line goes to the log, the recorder and the report.
+     */
     fun check(moment: VsyncMoment, androidHz: Float, seamless: Boolean?) {
         main.post {
             val mine = ++checkRun
@@ -106,7 +109,9 @@ object DisplayRefreshMeter {
                     val reading = hz?.let {
                         Reading(it, androidHz, seamless, ticks.size, reliable(seamless, ticksIgnoreModeChanges) && plausible(it, androidHz))
                     }
-                    val line = checkLine(moment, reading, ticks.size, irregularPercent(ticks))
+                    val irregular = irregularPercent(ticks)
+                    if (reading != null && replacesFirst(latest, reading, irregular)) latest = reading
+                    val line = checkLine(moment, reading, ticks.size, irregular)
                     synchronized(recentChecks) {
                         recentChecks += line
                         while (recentChecks.size > MAX_RECENT_CHECKS) recentChecks.removeAt(0)
@@ -117,6 +122,9 @@ object DisplayRefreshMeter {
             })
         }
     }
+
+    internal fun replacesFirst(first: Reading?, check: Reading, irregular: Int): Boolean =
+        first != null && first.androidHz == check.androidHz && check.reliable && irregular <= MAX_CLEAN_IRREGULAR
 
     internal fun checkLine(moment: VsyncMoment, reading: Reading?, ticks: Int, irregular: Int): String =
         if (reading == null) "vsync_check moment=${moment.label} measured hz=n/a ticks=$ticks irregular=$irregular%"
@@ -159,6 +167,7 @@ object DisplayRefreshMeter {
     }
 
     private const val IRREGULAR_FRACTION = 0.2
+    private const val MAX_CLEAN_IRREGULAR = 2
 
     /** Only a count that sits on another rate screens really run at says the screen is at the wrong rate. */
     fun differs(reading: Reading): Boolean =

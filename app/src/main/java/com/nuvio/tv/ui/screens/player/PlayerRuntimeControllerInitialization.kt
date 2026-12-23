@@ -4199,7 +4199,8 @@ private class SubtitleOffsetRenderersFactory(
                 smallBox,
                 deniedTranscodeMimes.isNotEmpty()
             ),
-            prerollMs = com.nuvio.tv.ui.screens.player.iec.iecPrerollMs(am9SystemProperty("debug.nuvio.iec.preroll"))
+            prerollMs = com.nuvio.tv.ui.screens.player.iec.iecPrerollMs(am9SystemProperty("debug.nuvio.iec.preroll")),
+            decodedOnly = initialForcePcm
         )
         val playbackSpeedAwareAudioSink = PlaybackSpeedAwareAudioSink(
             sink = iecAudioSink,

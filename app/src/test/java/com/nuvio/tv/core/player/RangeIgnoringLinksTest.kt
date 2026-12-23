@@ -16,9 +16,33 @@ class RangeIgnoringLinksTest {
     }
 
     @Test
-    fun `a whole file for a head or tail range longer than asked proves it`() {
+    fun `a whole file for a head range longer than asked proves it`() {
         assertTrue(RangeIgnoringLinks.answerIgnoresRange("bytes=0-262143", 200, 18_706_030_371L, null))
-        assertTrue(RangeIgnoringLinks.answerIgnoresRange("bytes=-4194304", 200, 18_706_030_371L, null))
+    }
+
+    @Test
+    fun `a refused range from the end proves nothing`() {
+        assertFalse(RangeIgnoringLinks.answerIgnoresRange("bytes=-4194304", 200, 18_706_030_371L, null))
+        assertFalse(RangeIgnoringLinks.answerIgnoresRange("bytes=-4194304", 200, 18_706_030_371L, "none"))
+    }
+
+    @Test
+    fun `a server that serves the start but refuses the end can be jumped in, whichever answer is last`() {
+        val link = "https://host.example/film.mkv"
+        val head = { RangeIgnoringLinks.onAnswer(link, link, "bytes=0-262143", 206, 262_144L, "bytes") }
+        val tail = { RangeIgnoringLinks.onAnswer(link, link, "bytes=-4194304", 200, 7_564_716_002L, "bytes") }
+        head(); tail()
+        assertFalse(RangeIgnoringLinks.contains(link))
+        tail(); head()
+        assertFalse(RangeIgnoringLinks.contains(link))
+    }
+
+    @Test
+    fun `a server that ignores both early requests is still marked`() {
+        val link = "https://host.example/film.mkv"
+        RangeIgnoringLinks.onAnswer(link, link, "bytes=0-262143", 200, 7_564_716_002L, null)
+        RangeIgnoringLinks.onAnswer(link, link, "bytes=-4194304", 200, 7_564_716_002L, null)
+        assertTrue(RangeIgnoringLinks.contains(link))
     }
 
     @Test
@@ -83,9 +107,9 @@ class RangeIgnoringLinksTest {
     fun `a redirect marks both the resolve link and the server it led to`() {
         val resolve = "https://addon.example/resolve/abc"
         val mirror = "https://mirror.example/film.mkv"
-        RangeIgnoringLinks.onAnswer(resolve, resolve, "bytes=-4194304", 302, -1L, null)
+        RangeIgnoringLinks.onAnswer(resolve, resolve, "bytes=0-262143", 302, -1L, null)
         assertFalse(RangeIgnoringLinks.contains(resolve))
-        RangeIgnoringLinks.onAnswer(resolve, mirror, "bytes=-4194304", 200, 18_706_030_371L, null)
+        RangeIgnoringLinks.onAnswer(resolve, mirror, "bytes=0-262143", 200, 18_706_030_371L, null)
         assertTrue(RangeIgnoringLinks.contains(resolve))
         assertTrue(RangeIgnoringLinks.contains(mirror))
     }

@@ -201,6 +201,10 @@ private fun PlayerRuntimeController.onMpvCoreShutdown() {
 }
 
 internal fun PlayerRuntimeController.onMpvLogLine(prefix: String, level: Int, text: String) {
+    mpvDirectBufferSize(prefix, text)?.let {
+        mpvView?.onDirectBufferSize(it)
+        return
+    }
     val isHttp = MPV_HTTP_ERROR_REGEX.containsMatchIn(text)
     if (level > MPV.mpvLogLevel.MPV_LOG_LEVEL_INFO) return
     val isInfo = level > MPV.mpvLogLevel.MPV_LOG_LEVEL_WARN

@@ -142,6 +142,8 @@ data class PlayerUiState(
     val selectedAudioTrackIndex: Int = -1,
     val selectedSubtitleTrackIndex: Int = -1,
     val audioDelayMs: Int = 0,
+    /** What the delay on screen is remembered for; null while the output is unknown or nothing is remembered. */
+    val audioDelayClass: AudioDelayFormatClass? = null,
     val audioAmplificationDb: Int = 0,
     val nightMode: com.nuvio.tv.data.local.NightModeLevel = com.nuvio.tv.data.local.NightModeLevel.OFF,
     val nightModeLastOn: com.nuvio.tv.data.local.NightModeLevel = com.nuvio.tv.data.local.NightModeLevel.DEFAULT_ON,
@@ -537,9 +539,12 @@ sealed class PlayerEvent {
 
     sealed class AiSubtitles : PlayerEvent() {
         data class Translate(val target: AiTranslateTarget, val languageCode: String) : AiSubtitles()
+        data class TranslateFrom(val choice: TranslateSourceChoice) : AiSubtitles()
         data class Consent(val agreed: Boolean) : AiSubtitles()
         data object Stop : AiSubtitles()
         data class Second(val choice: SecondSubtitleChoice) : AiSubtitles()
+        /** Null puts the second subtitle's own delay back to 0. */
+        data class SecondDelay(val changeMs: Int?) : AiSubtitles()
         data class SecondStyle(
             val change: (com.nuvio.tv.core.aitranslate.SecondSubtitleStyle) -> com.nuvio.tv.core.aitranslate.SecondSubtitleStyle
         ) : AiSubtitles()

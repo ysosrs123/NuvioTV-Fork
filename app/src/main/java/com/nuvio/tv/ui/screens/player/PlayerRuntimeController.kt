@@ -282,6 +282,10 @@ class PlayerRuntimeController(
      */
     internal var expectedRuntimeMinutes: Int? = navigationArgs.runtimeMinutes
 
+    /** The length streams are ranked with: [video]'s own when it has one, else what is known of the title playing. */
+    internal fun rankingRuntimeMs(video: Video? = null): Long? =
+        com.nuvio.tv.core.streamrules.TitleKind.lengthMs(video?.runtime?.takeIf { it > 0 } ?: expectedRuntimeMinutes)
+
     /**
      * One-shot guard for the placeholder probe. STATE_READY fires again after
      * seeks and rebuffers; the probe is about the file, not the moment, so it
@@ -624,6 +628,8 @@ class PlayerRuntimeController(
     internal var tunnelAvSyncWatchdogJob: Job? = null
     internal var pausedOutputCheckJob: Job? = null
     internal var lastOutputChangeForTunnelMs: Long = 0L
+    internal var hdmiReturnedAtMs: Long = 0L
+    internal var passthroughRetriedReturnAtMs: Long = 0L
     internal var lateVideoWatchJob: Job? = null
     internal var lateVideoBaselineFps: Float? = null
     internal var lateVideoBaselineFormatFps: Float = -1f

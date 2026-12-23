@@ -163,7 +163,8 @@ internal class HardwareThumbDecoder(val codecName: String, val smallInput: Boole
             val latch = surface.arm()
             c.releaseOutputBuffer(oi, true)
             val pixels = surface.await(latch, left(deadline).coerceAtLeast(500L))
-                ?: throw HardwareThumbFailure("picture not drawn", missed = true)
+            surface.drawFailure?.let { throw HardwareThumbFailure("GPU took no picture: $it") }
+            if (pixels == null) throw HardwareThumbFailure("picture not drawn", missed = true)
             val bmp = Bitmap.createBitmap(plan.outW, plan.outH, Bitmap.Config.ARGB_8888)
             pixels.rewind()
             bmp.copyPixelsFromBuffer(pixels)

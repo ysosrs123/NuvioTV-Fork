@@ -627,6 +627,7 @@ public class MatroskaExtractor implements Extractor {
   private final SparseArray<Track> tracks;
   private boolean seekForCuesEnabled;
   @Nullable private BooleanSupplier cuesOutOfReach;
+  @Nullable private SkippedDataListener skippedDataListener;
   private final boolean parseSubtitlesDuringExtraction;
   private final SubtitleParser.Factory subtitleParserFactory;
   @Nullable private final DolbyVisionSampleTransformer dolbyVisionSampleTransformer;
@@ -897,6 +898,26 @@ public class MatroskaExtractor implements Extractor {
     this.cuesOutOfReach = cuesOutOfReach;
   }
 
+  /** Told when part of the film could not be read and was left out. */
+  public interface SkippedDataListener {
+    void onSkippedData(long fromPosition, long toPosition, String reason);
+  }
+
+  public final void setSkippedDataListener(@Nullable SkippedDataListener listener) {
+    skippedDataListener = listener;
+  }
+
+  @Nullable
+  public final SkippedDataListener getSkippedDataListener() {
+    return skippedDataListener;
+  }
+
+  private void reportSkippedData(long fromPosition, long toPosition, String reason) {
+    if (skippedDataListener != null) {
+      skippedDataListener.onSkippedData(fromPosition, toPosition, reason);
+    }
+  }
+
   /** Largest Cues read in one go; larger ones are read element by element. */
   public final void setMaxWholeCuesBytes(int maxWholeCuesBytes) {
     this.maxWholeCuesBytes = maxWholeCuesBytes;
@@ -1118,6 +1139,10 @@ public class MatroskaExtractor implements Extractor {
     while (continueReading && !haveOutputSample) {
       try {
         continueReading = reader.read(input);
+        long skipped = reader.takeSkippedBytes();
+        if (skipped > 0) {
+          reportSkippedData(input.getPosition() - skipped, input.getPosition(), "no element");
+        }
       } catch (ParserException | IllegalStateException malformed) {
         // Preserve the parse failure location: a failed fork recovery scan can move
         // tens of MB toward EOF, but must not turn mid-file corruption into a tail.
@@ -1144,6 +1169,7 @@ public class MatroskaExtractor implements Extractor {
                 + " to next cluster (budget left "
                 + resyncBudget
                 + ")");
+        reportSkippedData(failPosition, input.getPosition(), String.valueOf(malformed.getMessage()));
         continueReading = true;
         continue;
       }

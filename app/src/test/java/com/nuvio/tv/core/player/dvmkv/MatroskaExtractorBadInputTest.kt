@@ -174,10 +174,11 @@ class MatroskaExtractorBadInputTest {
      * EOFException) or seeks outside the data. Any other exception fails the test, and so does a read loop that
      * does not finish within [maxReads] calls.
      */
-    private fun drive(bytes: ByteArray, label: String, knownLength: Boolean = true, wholeCues: Boolean = true): Driven {
+    private fun drive(bytes: ByteArray, label: String, knownLength: Boolean = true, wholeCues: Boolean = true, skipped: MatroskaExtractor.SkippedDataListener? = null): Driven {
         val output = RecordingOutput()
         val extractor = MatroskaExtractor(SubtitleParser.Factory.UNSUPPORTED, 0, null)
         extractor.readCuesWhole = wholeCues
+        extractor.setSkippedDataListener(skipped)
         extractor.init(output)
         var input = inputAt(bytes, 0, knownLength)
         val holder = PositionHolder()
@@ -379,6 +380,35 @@ class MatroskaExtractorBadInputTest {
         assertEquals("end", drive(whole, "whole").outcome)
         assertEquals("end", drive(cut, "cut, known length").outcome)
         assertEquals("end", drive(cut, "cut, unknown length", knownLength = false).outcome)
+    }
+
+    @Test
+    fun `an unreadable stretch between clusters is reported with its place`() {
+        val damaged = master(0x1F43B675, uint(0xE7, 0), Node(0xE7, Kind.UINT, ByteArray(9)))
+        val first = build(1_000_000L, cluster = damaged, withTracks = false).bytes
+        val next = ByteArrayOutputStream().also { write(master(0x1F43B675, uint(0xE7, 5_000)), it, ArrayList()) }.toByteArray()
+        val reports = ArrayList<Triple<Long, Long, String>>()
+        val driven = drive(first + next, "damaged cluster", skipped = { from, to, reason -> reports += Triple(from, to, reason) })
+        assertEquals("end", driven.outcome)
+        assertEquals(1, reports.size)
+        assertEquals(first.size - 9L, reports.single().first)
+        assertEquals(first.size.toLong(), reports.single().second)
+        assertTrue(reports.single().third, reports.single().third.contains("Invalid integer size"))
+
+        reports.clear()
+        val intact = build(1_000_000L, cluster = master(0x1F43B675, uint(0xE7, 0)), withTracks = false).bytes
+        drive(intact + next, "intact", skipped = { from, to, reason -> reports += Triple(from, to, reason) })
+        assertTrue(reports.isEmpty())
+    }
+
+    @Test
+    fun `bytes left out while looking for the next element are counted once`() {
+        val reader = DefaultEbmlReader()
+        reader.init(TestProcessor())
+        val input = SourceInput(ArraySource(byteArrayOf(0, 0, 0, 0x1F, 0x43, 0xB6.toByte(), 0x75, 0x80.toByte())))
+        reader.read(input)
+        assertTrue(reader.takeSkippedBytes() > 0)
+        assertEquals(0L, reader.takeSkippedBytes())
     }
 
     @Test

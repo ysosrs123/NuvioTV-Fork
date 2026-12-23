@@ -74,10 +74,11 @@ object RangeIgnoringLinks {
     }
 
     /**
-     * Whether one answer proves the server ignores ranges. A 206 never does. "Accept-Ranges: none" does. A 200 does
-     * for a range that starts past byte 0, and for a range from byte 0 or from the end only when the body is longer
-     * than the part asked for (a whole file shorter than the range is a correct answer, and a compressed body's
-     * length says nothing about the file). An open "bytes=0-" never does.
+     * Whether one answer proves the server ignores ranges. A 206 never does, nor does any answer to a range counted
+     * from the end ("bytes=-N"): some servers ignore only that form. "Accept-Ranges: none" does. A 200 does for a
+     * range that starts past byte 0, and for a range from byte 0 only when the body is longer than the part asked
+     * for (a whole file shorter than the range is a correct answer, and a compressed body's length says nothing
+     * about the file). An open "bytes=0-" never does.
      */
     fun answerIgnoresRange(
         rangeHeader: String?,
@@ -87,6 +88,7 @@ object RangeIgnoringLinks {
         contentEncoding: String? = null,
     ): Boolean {
         if (code == 206) return false
+        if (countsFromTheEnd(rangeHeader)) return false
         if (code in 200..299 && acceptRanges?.trim().equals("none", ignoreCase = true)) return true
         if (code != 200) return false
         val spec = rangeHeader?.trim()?.takeIf { it.startsWith("bytes=", ignoreCase = true) }
@@ -96,15 +98,14 @@ object RangeIgnoringLinks {
         val startText = spec.substring(0, dash).trim()
         val endText = spec.substring(dash + 1).trim()
         val lengthIsTheFiles = contentEncoding.isNullOrBlank() || contentEncoding.trim().equals("identity", ignoreCase = true)
-        if (startText.isEmpty()) {
-            val suffix = endText.toLongOrNull()?.takeIf { it > 0L } ?: return false
-            return lengthIsTheFiles && contentLength > suffix
-        }
         val start = startText.toLongOrNull()?.takeIf { it >= 0L } ?: return false
         if (start > 0L) return true
         val end = endText.takeIf { it.isNotEmpty() }?.toLongOrNull() ?: return false
         return lengthIsTheFiles && end >= 0L && contentLength > end + 1L
     }
+
+    private fun countsFromTheEnd(rangeHeader: String?): Boolean =
+        rangeHeader?.trim()?.startsWith("bytes=-", ignoreCase = true) == true
 
     /**
      * The reader's own first answer says the server takes no ranges: "Accept-Ranges: none" on a whole-file answer

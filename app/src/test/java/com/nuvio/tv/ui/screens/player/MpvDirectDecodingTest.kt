@@ -81,4 +81,31 @@ class MpvDirectDecodingTest {
         assertEquals(DirectDecodeOutcome.REFUSED, directDecodeOutcome("no", "mediacodec-copy"))
         assertEquals(DirectDecodeOutcome.REFUSED, directDecodeOutcome("no", ""))
     }
+
+    @Test
+    fun `the buffer size line is read only from the direct route`() {
+        assertEquals(
+            MpvBufferSize(1920, 1088),
+            mpvDirectBufferSize("vo/gpu/aimagereader", "Texture dimensions changed to 1920x1088\n")
+        )
+        assertNull(mpvDirectBufferSize("vo/gpu", "Texture dimensions changed to 1920x1088"))
+        assertNull(mpvDirectBufferSize("vo/gpu/aimagereader", "Waiting for frame timed out!"))
+    }
+
+    @Test
+    fun `a padded buffer needs normal drawing`() {
+        assertTrue(mpvNeedsNormalDrawing(MpvBufferSize(1920, 1088), 1680, 750))
+        assertTrue(mpvNeedsNormalDrawing(MpvBufferSize(1920, 1088), 1920, 800))
+        assertTrue(mpvNeedsNormalDrawing(MpvBufferSize(1920, 1088), 1920, 1080))
+        assertTrue(mpvNeedsNormalDrawing(MpvBufferSize(4096, 2176), 3840, 2160))
+        assertTrue(mpvNeedsNormalDrawing(MpvBufferSize(3840, 2176), 3840, 1600))
+        assertTrue(mpvNeedsNormalDrawing(MpvBufferSize(1920, 1088), null, null))
+    }
+
+    @Test
+    fun `an exact buffer and a few alignment rows in 4K keep quick drawing`() {
+        assertFalse(mpvNeedsNormalDrawing(MpvBufferSize(1920, 1080), 1920, 1080))
+        assertFalse(mpvNeedsNormalDrawing(MpvBufferSize(3840, 2176), 3840, 2160))
+        assertFalse(mpvNeedsNormalDrawing(MpvBufferSize(3840, 1608), 3840, 1600))
+    }
 }

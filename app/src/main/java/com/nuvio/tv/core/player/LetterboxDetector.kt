@@ -6,6 +6,7 @@ import android.os.Looper
 import android.view.PixelCopy
 import android.view.SurfaceView
 import android.view.TextureView
+import com.nuvio.tv.ui.v2.components.PauseFrost
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlin.math.abs
@@ -74,9 +75,9 @@ class LetterboxSampler {
         return detect()
     }
 
-    /** A video plane cannot be read like a texture: one copy of its current frame is taken instead, never on Amlogic (see PauseFrost). */
+    /** A video plane cannot be read like a texture: one copy of its current frame is taken instead, only where [PauseFrost] may take one. */
     suspend fun sample(surfaceView: SurfaceView): Float? {
-        if (com.nuvio.tv.ui.screens.player.iec.isAmlogicBox()) return null
+        if (!PauseFrost.on()) return null
         val surface = surfaceView.holder.surface
         if (released || copying || surface == null || !surface.isValid) return null
         val copied = suspendCancellableCoroutine<Boolean> { continuation ->

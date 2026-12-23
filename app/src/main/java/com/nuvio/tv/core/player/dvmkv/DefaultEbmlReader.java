@@ -65,6 +65,7 @@ import org.checkerframework.checker.nullness.qual.RequiresNonNull;
   private long elementContentStart;
   private int elementIdLength;
   private int elementContentSizeLength;
+  private long skippedBytes;
 
   public DefaultEbmlReader() {
     scratch = new byte[8];
@@ -97,7 +98,9 @@ import org.checkerframework.checker.nullness.qual.RequiresNonNull;
       if (elementState == ELEMENT_STATE_READ_ID) {
         long result = varintReader.readUnsignedVarint(input, true, false, MAX_ID_BYTES);
         if (result == C.RESULT_MAX_LENGTH_EXCEEDED) {
+          long from = input.getPosition();
           result = maybeResyncToNextLevel1Element(input);
+          skippedBytes += input.getPosition() - from;
         } else {
           elementIdLength = varintReader.getLastLength();
         }
@@ -181,6 +184,13 @@ import org.checkerframework.checker.nullness.qual.RequiresNonNull;
               "Invalid element type " + type, /* cause= */ null);
       }
     }
+  }
+
+  @Override
+  public long takeSkippedBytes() {
+    long skipped = skippedBytes;
+    skippedBytes = 0;
+    return skipped;
   }
 
   private void checkContentFitsInInput(ExtractorInput input) throws ParserException {

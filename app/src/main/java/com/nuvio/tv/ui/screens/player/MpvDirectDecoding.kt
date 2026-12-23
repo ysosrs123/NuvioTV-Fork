@@ -46,6 +46,34 @@ internal fun directDecodeOutcome(hwdecCurrent: String?, valueBeforeRequest: Stri
     }
 }
 
+internal data class MpvBufferSize(val width: Long, val height: Long)
+
+internal const val MPV_DIRECT_FRAMES_LOG = "vo/gpu/aimagereader"
+private val DIRECT_BUFFER_SIZE = Regex("Texture dimensions changed to (\\d+)x(\\d+)")
+
+/** mpv logs the size of the decoder's buffers when it differs from the size of the video. */
+internal fun mpvDirectBufferSize(prefix: String, text: String): MpvBufferSize? {
+    if (prefix.trim() != MPV_DIRECT_FRAMES_LOG) return null
+    val (width, height) = DIRECT_BUFFER_SIZE.find(text)?.destructured ?: return null
+    return MpvBufferSize(width.toLongOrNull() ?: return null, height.toLongOrNull() ?: return null)
+}
+
+private const val FULL_HD_BUFFER_PIXELS = 1920L * 1088L
+private const val PADDING_WORTH_4K_PASS = 1.01
+
+/**
+ * mpv's quick drawing mode shows the whole decoder buffer, so the unused part of a padded one appears as a green band.
+ * The normal mode leaves it out but draws the picture twice. Above Full HD that is only worth it for more than the few
+ * alignment rows.
+ */
+internal fun mpvNeedsNormalDrawing(buffer: MpvBufferSize, videoWidth: Long?, videoHeight: Long?): Boolean {
+    val width = videoWidth?.takeIf { it > 0 } ?: return true
+    val height = videoHeight?.takeIf { it > 0 } ?: return true
+    if (buffer.width <= width && buffer.height <= height) return false
+    if (buffer.width * buffer.height <= FULL_HD_BUFFER_PIXELS) return true
+    return buffer.width > width * PADDING_WORTH_4K_PASS || buffer.height > height * PADDING_WORTH_4K_PASS
+}
+
 /** After this many refusals on files the chip decodes, Automatic keeps video on the copy route on this box. */
 internal const val DIRECT_REFUSALS_TO_REMEMBER = 2
 
