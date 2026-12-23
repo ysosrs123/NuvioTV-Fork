@@ -92,38 +92,14 @@ internal fun AiTranslateRow(
         TranslateModels.isRougher(provider) -> stringResource(R.string.ai_subs_from_service_rougher, providerLabel(provider))
         else -> stringResource(R.string.ai_subs_from_service, providerLabel(provider))
     }
-    val source = translateSourceLabel(
-        if (running) translateSourceKind(ui.source, ui.sourceInFile) else translateSourceKind(offer?.source, offer?.track != null),
-        if (running) ui.source else offer?.source
-    )
     PlayerPanelRow(
         title = if (running) label else stringResource(R.string.ai_subs_translate_into, label),
         titleEnd = stringResource(R.string.ai_subs_badge),
-        subtitle = if (source == null) subtitle else "$subtitle\n$source",
-        subtitleMaxLines = if (source == null) 1 else 2,
+        subtitle = subtitle,
         selected = running,
         onClick = { if (running) onStop() else onTranslate(language.code) },
         focusRequester = focusRequester
     )
-}
-
-/** Which English subtitle a translation is made from: the add-on's name, or the stream's own subtitle. */
-@Composable
-internal fun translateSourceLabel(kind: TranslateSourceKind?, source: Subtitle?): String? = when (kind) {
-    TranslateSourceKind.FILE -> stringResource(R.string.ai_subs_source_file)
-    TranslateSourceKind.STREAM -> stringResource(R.string.ai_subs_source_stream)
-    TranslateSourceKind.ADDON -> source?.addonName?.trim()?.let { stringResource(R.string.ai_subs_source, it) }
-    null -> null
-}
-
-internal enum class TranslateSourceKind { ADDON, STREAM, FILE }
-
-/** [inFile]: no add-on subtitle, the translation reads a text track inside the file. */
-internal fun translateSourceKind(source: Subtitle?, inFile: Boolean = false): TranslateSourceKind? = when {
-    source == null -> if (inFile) TranslateSourceKind.FILE else null
-    source.isStreamProvided -> TranslateSourceKind.STREAM
-    source.addonName.isNotBlank() -> TranslateSourceKind.ADDON
-    else -> null
 }
 
 /** Arc's own dialog, once per service: what is sent and what is not. */
@@ -166,7 +142,18 @@ internal fun AiConsentDialog(provider: AskProvider, onAgree: () -> Unit, onDecli
 }
 
 /** What the second line can show right now. */
-internal data class SecondSubtitleOption(val choice: SecondSubtitleChoice, val title: String, val subtitle: String? = null, val end: String? = null)
+internal data class SecondSubtitleOption(
+    val choice: SecondSubtitleChoice,
+    val title: String,
+    val subtitle: String? = null,
+    val end: String? = null,
+    /** Set for a language with add-on files. */
+    val language: String? = null,
+    val files: List<Subtitle> = emptyList()
+) {
+    fun isChosen(second: SecondSubtitleChoice): Boolean = choice == second ||
+        language != null && second is SecondSubtitleChoice.Human && normalizeOverlayLanguageKey(second.subtitle.lang) == language
+}
 
 @Composable
 internal fun secondSubtitleOptions(
@@ -199,14 +186,15 @@ internal fun secondSubtitleOptions(
             )
         }
     }
-    val order = installedAddonOrder.withIndex().associate { (index, name) -> name to index }
-    addonSubtitles
-        .filterNot { it.url.substringBefore('?').lowercase().let { path -> path.endsWith(".ass") || path.endsWith(".ssa") } }
-        .groupBy { normalizeOverlayLanguageKey(it.lang) }
-        .filterKeys { it != mainKey && it != "__unknown__" }
-        .map { (key, subs) ->
-            val first = subs.withIndex().sortedWith(compareBy({ if (it.value.isStreamProvided) 0 else 1 }, { order[it.value.addonName] ?: Int.MAX_VALUE }, { it.index })).first().value
-            SecondSubtitleOption(SecondSubtitleChoice.Human(first), languageCodeToName(key), subtitle = first.addonName)
+    val chosen = (ui.second as? SecondSubtitleChoice.Human)?.subtitle
+    secondSubtitleFiles(addonSubtitles, installedAddonOrder)
+        .filterKeys { it != mainKey }
+        .map { (key, files) ->
+            val shown = files.firstOrNull { it.url == chosen?.url } ?: files.first()
+            SecondSubtitleOption(
+                SecondSubtitleChoice.Human(files.first()), languageCodeToName(key), subtitle = shown.addonName,
+                end = files.size.toString().takeIf { files.size > 1 }, language = key, files = files
+            )
         }
         .sortedBy { it.title }
         .forEach { options += it }
@@ -240,6 +228,30 @@ private val secondBackgrounds: List<Pair<Int?, Int>> = listOf(
     0x80000000.toInt() to R.string.ai_subs_bg_half,
     0xFF000000.toInt() to R.string.ai_subs_bg_black
 )
+
+/** The second subtitle's own delay: left and right move it, OK puts it back to 0. */
+@Composable
+internal fun SecondSubtitleDelayRow(delayMs: Int, onChange: (Int?) -> Unit) {
+    val rtl = isRtlLayout()
+    PlayerPanelRow(
+        title = stringResource(R.string.ai_subs_second_delay),
+        titleEnd = "\u2039  ${secondDelayText(delayMs)}  \u203A",
+        subtitle = stringResource(R.string.ai_subs_second_delay_sub),
+        selected = false,
+        onClick = { onChange(null) },
+        modifier = Modifier.onPreviewKeyEvent { event ->
+            if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+            when (event.nativeKeyEvent.keyCode) {
+                android.view.KeyEvent.KEYCODE_DPAD_LEFT -> { onChange(if (rtl) SUBTITLE_DELAY_STEP_MS else -SUBTITLE_DELAY_STEP_MS); true }
+                android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> { onChange(if (rtl) -SUBTITLE_DELAY_STEP_MS else SUBTITLE_DELAY_STEP_MS); true }
+                else -> false
+            }
+        }
+    )
+}
+
+internal fun secondDelayText(delayMs: Int): String =
+    if (delayMs == 0) "0 s" else "%+.1f s".format(java.util.Locale.ROOT, delayMs / 1000f)
 
 private fun <T> List<T>.after(current: T): T = this[(indexOf(current) + 1).mod(size)]
 

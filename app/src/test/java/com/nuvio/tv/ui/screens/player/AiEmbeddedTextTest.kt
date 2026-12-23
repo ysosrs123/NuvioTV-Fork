@@ -42,14 +42,12 @@ class AiEmbeddedTextTest {
     }
 
     @Test
-    fun `an add-on file wins unless the viewer watches the track inside the file`() {
-        val tracks = listOf(track(0, "eng"))
-        val fromFile = aiTranslateOffer("de", listOf(sub("eng")), tracks, null)
-        assertEquals("eng", fromFile?.source?.lang)
-        assertNull(fromFile?.track)
-        val watching = aiTranslateOffer("de", listOf(sub("eng")), listOf(track(0, "eng", selected = true)), null)
-        assertEquals(0, watching?.track?.index)
-        assertNull(watching?.source)
+    fun `the full English track inside the file comes before add-on files`() {
+        val offer = aiTranslateOffer("de", listOf(sub("eng")), listOf(track(0, "eng")), null)
+        assertEquals(0, offer?.track?.index)
+        assertNull(offer?.source)
+        val autoSelected = aiTranslateOffer("de", listOf(sub("eng")), listOf(track(0, "eng")), sub("eng"))
+        assertEquals(0, autoSelected?.track?.index)
     }
 
     @Test

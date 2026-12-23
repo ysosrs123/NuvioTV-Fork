@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_subs_from_title">Translate from: %1$s</string>
+    <string name="ai_subs_from_picker">Translate from</string>
+    <string name="ai_subs_from_auto">Automatic: %1$s</string>
+    <string name="ai_subs_from_auto_short">Automatic</string>
+    <string name="ai_subs_from_file">From the file</string>
+</resources>

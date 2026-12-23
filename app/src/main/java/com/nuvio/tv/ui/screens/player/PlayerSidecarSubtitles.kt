@@ -470,16 +470,13 @@ internal fun PlayerRuntimeController.renderSidecarCuesAtCurrentPosition() {
     val cues = sidecarTimedCues
     if (cues.isEmpty() || activeSidecarSubtitleKey == null) return
     val player = _exoPlayer ?: return
-    val positionUs = (
-        player.currentPosition.coerceAtLeast(0L) * 1_000L +
-            audioDelayUs.get() -
-            subtitleDelayUs.get()
-        ).coerceAtLeast(0L)
+    val undelayedUs = player.currentPosition.coerceAtLeast(0L) * 1_000L + audioDelayUs.get()
+    val positionUs = (undelayedUs - subtitleDelayUs.get()).coerceAtLeast(0L)
     aiSubs.positionMs = positionUs / 1_000L
     val english = collectActiveSidecarCues(cues, positionUs)
     // Translations replace the text only; the timing stays the English subtitle's, synced or not.
     val active = aiMainCues(english)
-    val secondActive = aiSecondCues(english, positionUs)
+    val secondActive = aiSecondCues(english, undelayedUs)
     val stripSdh = currentPlayerSettingsForReport.subtitleStyle.effectiveStripSdh
     relayoutSecondSubtitle()
     // Sign before sanitising, filtering and merging to skip that work while cues are

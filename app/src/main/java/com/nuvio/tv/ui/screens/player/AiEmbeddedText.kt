@@ -40,6 +40,8 @@ import java.lang.ref.WeakReference
 private val TRANSLATABLE_EMBEDDED_CODECS = setOf("SRT", "VTT", "TTML", "TX3G")
 private val CLOSED_CAPTION_CODECS = setOf("CEA-608", "CEA-708")
 
+internal fun isClosedCaptionTrack(track: TrackInfo): Boolean = track.codec in CLOSED_CAPTION_CODECS
+
 /** Closed captions often carry no language; the first lines are checked for English before anything is sent. */
 internal fun isTranslatableEmbeddedTrack(track: TrackInfo): Boolean = when (track.codec) {
     in TRANSLATABLE_EMBEDDED_CODECS -> TranslateLanguages.isEnglish(track.language)
@@ -52,7 +54,7 @@ internal fun isTranslatableEmbeddedTrack(track: TrackInfo): Boolean = when (trac
 internal fun embeddedEnglishSource(tracks: List<TrackInfo>, selectedIndex: Int): TrackInfo? {
     val usable = tracks.filter(::isTranslatableEmbeddedTrack)
     usable.firstOrNull { it.index == selectedIndex }?.let { return it }
-    return usable.sortedWith(compareBy({ it.isForced }, { it.isSdh }, { it.index })).firstOrNull()
+    return usable.sortedWith(compareBy({ it.isForced }, { it.role == TrackRole.COMMENTARY }, { it.isSdh }, { it.index })).firstOrNull()
 }
 
 /**

@@ -60,6 +60,7 @@ import com.nuvio.tv.domain.model.SubtitleFont
 import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.util.onMenuKey
 
 /** The Font row's value: the imported font's name, or the bundled choice. */
 @Composable
@@ -227,6 +228,7 @@ private fun FontOptionCard(
         modifier = Modifier
             .fillMaxWidth()
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
+            .onMenuKey(onLongClick)
             .onFocusChanged { rowFocused = it.isFocused }
             .settingsPickerRow(rowFocused, selected)
             .semantics {

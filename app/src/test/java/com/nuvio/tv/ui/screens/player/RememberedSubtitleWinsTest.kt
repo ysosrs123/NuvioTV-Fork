@@ -41,6 +41,7 @@ class RememberedSubtitleWinsTest {
     private fun PlayerRuntimeController.stubSwitching() {
         every { selectSubtitleTrack(any()) } just Runs
         every { disableSubtitles() } just Runs
+        every { keepSubtitlesOff() } just Runs
     }
 
     @Test fun `with nothing remembered Prefer SDH picks the SDH track`() {
@@ -70,5 +71,40 @@ class RememberedSubtitleWinsTest {
         every { runtime.isUserExplicitSubtitleSelection } returns true
         runtime.tryAutoSelectPreferredSubtitleFromAvailableTracks()
         verify(exactly = 0) { runtime.selectSubtitleTrack(any()) }
+    }
+
+    private fun runtimeWithRememberedOff(tracks: List<TrackInfo>) = runtimeWith(tracks, selected = -1).apply {
+        stubSwitching()
+        every { persistedTrackPreference } returns PlayerRuntimeController.TrackPreference(
+            subtitle = PlayerRuntimeController.RememberedSubtitleSelection.Disabled
+        )
+        every { pendingEngineSwitchTrackPreference } returns null
+    }
+
+    @Test fun `a remembered Off waits for the file's tracks when the add-on search finishes first`() {
+        val runtime = runtimeWithRememberedOff(emptyList())
+        runtime.applyPersistedTrackPreference(emptyList(), emptyList())
+        verify { runtime.keepSubtitlesOff() }
+        verify {
+            runtime.persistedTrackPreference = match {
+                it?.subtitle == PlayerRuntimeController.RememberedSubtitleSelection.Disabled
+            }
+        }
+        runtime.applyPersistedTrackPreference(emptyList(), standardSelected)
+        verify { runtime.disableSubtitles() }
+    }
+
+    @Test fun `a remembered Off is settled once the tracks are known and none shows`() {
+        val runtime = runtimeWithRememberedOff(emptyList())
+        runtime.applyPersistedTrackPreference(emptyList(), standardSelected.map { it.copy(isSelected = false) })
+        verify { runtime.keepSubtitlesOff() }
+        verify { runtime.persistedTrackPreference = null }
+    }
+
+    @Test fun `a remembered Off also takes away an add-on subtitle that was already showing`() {
+        val runtime = runtimeWithRememberedOff(emptyList())
+        runtime._uiState.value = runtime._uiState.value.copy(selectedAddonSubtitle = mockk(relaxed = true))
+        runtime.applyPersistedTrackPreference(emptyList(), emptyList())
+        verify { runtime.disableSubtitles() }
     }
 }

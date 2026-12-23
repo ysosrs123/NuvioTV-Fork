@@ -3,9 +3,6 @@
     <string name="ai_subs_badge">AI</string>
     <string name="ai_subs_translate_into">Translate into %1$s</string>
     <string name="ai_subs_from_service">From English · %1$s</string>
-    <string name="ai_subs_source">Source: %1$s</string>
-    <string name="ai_subs_source_stream">Source: the stream\'s subtitle</string>
-    <string name="ai_subs_source_file">Source: the file\'s own subtitle</string>
     <string name="ai_subs_from_service_rougher">From English · %1$s · rougher</string>
     <string name="ai_subs_from_english_instead">From English instead · %1$s</string>
     <string name="ai_subs_from_english_instead_rougher">From English instead · %1$s · rougher</string>

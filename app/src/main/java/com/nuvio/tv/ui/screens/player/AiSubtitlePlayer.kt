@@ -72,13 +72,18 @@ data class AiSubtitleUi(
     val progress: TranslateProgress = TranslateProgress(),
     val consentProvider: AskProvider? = null,
     val second: SecondSubtitleChoice = SecondSubtitleChoice.Off,
+    /** Moves a second subtitle that is its own file; the first subtitle's delay doesn't touch it. */
+    val secondDelayMs: Int = 0,
     val secondStyle: SecondSubtitleStyle = SecondSubtitleStyle(),
     /** English add-on subtitles of this video, kept even when the panel shows only preferred languages. */
     val englishSources: List<Subtitle> = emptyList(),
     /** The English subtitle the running translation is made from. */
     val source: Subtitle? = null,
-    /** The running translation is made from a text track inside the file. */
-    val sourceInFile: Boolean = false
+    /** The text track inside the file the running translation is made from. */
+    val sourceTrack: TrackInfo? = null,
+    val sourceChoice: TranslateSourceChoice = TranslateSourceChoice.Automatic,
+    /** The add-on subtitle the viewer picked in the panel by hand. */
+    val pickedUrl: String? = null
 )
 
 /**
@@ -96,9 +101,8 @@ data class AiTranslateOffer(
 }
 
 /**
- * Offered when an English text subtitle exists and the viewer's preferred language is not English. The English
- * track inside the file the viewer is watching comes first, then add-on files, then other English tracks inside
- * the file. Styled ASS/SSA and picture subtitles are left out: Arc does not draw them as text it can swap.
+ * Offered when an English text subtitle exists and the viewer's preferred language is not English; [translateSources]
+ * has the order. Styled ASS/SSA and picture subtitles in the file are left out: Arc does not draw them as text it can swap.
  */
 internal fun aiTranslateOffer(
     preferredLanguage: String?,
@@ -106,16 +110,17 @@ internal fun aiTranslateOffer(
     internalTracks: List<TrackInfo>,
     selected: Subtitle?,
     installedAddonOrder: List<String> = emptyList(),
-    releaseName: String? = null
+    releaseName: String? = null,
+    choice: TranslateSourceChoice = TranslateSourceChoice.Automatic,
+    pickedUrl: String? = null
 ): AiTranslateOffer? {
     val language = TranslateLanguages.forPreference(preferredLanguage) ?: return null
     if (TranslateLanguages.isEnglish(preferredLanguage)) return null
     val existing = existingLanguageKey(preferredLanguage, addonSubtitles, internalTracks)
-    val track = embeddedEnglishSource(internalTracks, internalTracks.firstOrNull { it.isSelected }?.index ?: -1)
-    if (track != null && track.isSelected && selected == null) return AiTranslateOffer(language, null, existing, track)
-    val source = englishSourceFor(addonSubtitles, selected, installedAddonOrder, releaseName)
-    if (source == null && track == null) return null
-    return AiTranslateOffer(language, source, existing, track.takeIf { source == null })
+    val shownTrack = internalTracks.firstOrNull { it.isSelected }?.index ?: -1
+    val first = translateSources(addonSubtitles, internalTracks, selected, shownTrack, installedAddonOrder, releaseName, choice, pickedUrl)
+        .firstOrNull() ?: return null
+    return AiTranslateOffer(language, (first as? TranslateSource.AddOn)?.subtitle, existing, (first as? TranslateSource.InFile)?.track)
 }
 
 internal fun existingLanguageKey(preferredLanguage: String?, addonSubtitles: List<Subtitle>, internalTracks: List<TrackInfo>): String? {
@@ -148,13 +153,6 @@ internal fun aiAutoStartAllowed(
     sittingTranslation -> true
     else -> translateAutomatically && !stoppedByViewer
 }
-
-internal fun englishSourceFor(
-    addonSubtitles: List<Subtitle>,
-    selected: Subtitle?,
-    installedAddonOrder: List<String>,
-    releaseName: String? = null
-): Subtitle? = englishSourcesInOrder(addonSubtitles, selected, installedAddonOrder, releaseName).firstOrNull()
 
 /**
  * Every English subtitle that can be translated, the selected one first, then the panel's own order with plain
@@ -214,7 +212,7 @@ private fun rankedSubtitles(
  * file for this episode, not a subtitle.
  */
 private const val MIN_SUBTITLE_LINES = 5
-private const val MAX_SOURCE_TRIES = 3
+internal const val MAX_SOURCE_TRIES = 3
 
 internal fun isRealSubtitle(cues: List<CuesWithTiming>): Boolean =
     cues.asSequence()
@@ -317,6 +315,10 @@ internal class AiSubtitlePlayerState {
     /** The viewer stopped a translation in this sitting: "Translate automatically" leaves the next videos alone. */
     var stoppedByViewer: Boolean = false
     var autoTriedOn: String? = null
+    var sourceChoice: TranslateSourceChoice = TranslateSourceChoice.Automatic
+    /** The film or series [sourceChoice] was made for. */
+    var sourceChoiceTitle: String? = null
+    var pickedUrl: String? = null
     /** Loading candidate subtitles before a translation starts. */
     var sourceCheckJob: Job? = null
     /** A source that was loaded to check it, kept so the player does not download it a second time. */
@@ -335,6 +337,8 @@ internal class AiSubtitlePlayerState {
     var second: SecondSubtitleChoice = SecondSubtitleChoice.Off
     @Volatile var humanCues: List<CuesWithTiming> = emptyList()
     var humanJob: Job? = null
+    /** The next episode's file for the second line is looked for in this language. */
+    var secondLanguageWanted: String? = null
     val secondPresentation = SubtitlePresentation()
     var secondViewRef: WeakReference<SubtitleView>? = null
     var appliedSecondStyle: SubtitleStyleSettings? = null
@@ -361,6 +365,33 @@ internal fun PlayerRuntimeController.startAiSubtitles() {
     }
 }
 
+private fun PlayerRuntimeController.aiTitleKey(): String? = contentId ?: currentVideoId
+
+private fun PlayerRuntimeController.setTranslateSourceChoice(choice: TranslateSourceChoice) {
+    aiSubs.sourceChoice = choice
+    aiSubs.sourceChoiceTitle = aiTitleKey()
+    _uiState.update { it.copy(aiSubtitles = it.aiSubtitles.copy(sourceChoice = choice)) }
+}
+
+/** A running translation starts again from the newly picked subtitle; without one the pick waits for the next start. */
+private fun PlayerRuntimeController.chooseTranslateSource(choice: TranslateSourceChoice) {
+    setTranslateSourceChoice(choice)
+    val session = aiSubs.session?.takeIf { it.target == AiTranslateTarget.MAIN } ?: return
+    val running = _uiState.value.aiSubtitles.let { ui -> ui.sourceTrack?.let { TranslateSource.InFile(it) } ?: ui.source?.let { TranslateSource.AddOn(it) } }
+    val wanted = currentTranslateSources().firstOrNull()
+    aiReport("translate from ${choice::class.simpleName}")
+    if (wanted == null || wanted.toChoice() == running?.toChoice()) return
+    requestAiTranslation(AiTranslateTarget.MAIN, session.language.code)
+}
+
+private fun PlayerRuntimeController.currentTranslateSources(): List<TranslateSource> {
+    val state = _uiState.value
+    return translateSources(
+        offerCandidates(state.addonSubtitles, state.aiSubtitles.englishSources), state.subtitleTracks, state.selectedAddonSubtitle,
+        state.selectedSubtitleTrackIndex, state.installedSubtitleAddonOrder, aiReleaseName(), aiSubs.sourceChoice, aiSubs.pickedUrl
+    )
+}
+
 private fun PlayerRuntimeController.watchAiSubtitles() {
     if (isUsingMpvEngine()) {
         if (aiSubs.session != null) stopAiTranslation(remember = false)
@@ -372,6 +403,22 @@ private fun PlayerRuntimeController.watchAiSubtitles() {
         aiSubs.videoSeen = currentVideoId
         aiSubs.sourceCheckJob?.cancel()
         aiSubs.checkedBody = null
+        (aiSubs.second as? SecondSubtitleChoice.Human)?.let { old ->
+            selectSecondSubtitle(SecondSubtitleChoice.Off)
+            aiSubs.secondLanguageWanted = normalizeOverlayLanguageKey(old.subtitle.lang)
+        }
+        if (aiSubs.sourceChoice != TranslateSourceChoice.Automatic && aiSubs.sourceChoiceTitle != aiTitleKey()) {
+            setTranslateSourceChoice(TranslateSourceChoice.Automatic)
+        }
+    }
+    aiSubs.secondLanguageWanted?.let { language ->
+        val state = _uiState.value
+        if (state.addonSubtitles !== aiSubs.staleList) {
+            secondSubtitleFiles(state.addonSubtitles, state.installedSubtitleAddonOrder)[language]?.firstOrNull()?.let {
+                aiSubs.secondLanguageWanted = null
+                selectSecondSubtitle(SecondSubtitleChoice.Human(it))
+            }
+        }
     }
     val session = aiSubs.session
     if (session != null) {
@@ -517,27 +564,29 @@ private fun PlayerRuntimeController.maybeResumeAiTranslation() {
     val preferred = state.subtitleStyle.preferredLanguage
     val order = state.installedSubtitleAddonOrder
     val release = aiReleaseName()
-    val offer = aiTranslateOffer(preferred, candidates, state.subtitleTracks, selected, order, release) ?: return
+    val offer = aiTranslateOffer(preferred, candidates, state.subtitleTracks, selected, order, release, aiSubs.sourceChoice, aiSubs.pickedUrl) ?: return
     val config = service.configFor(offer.language) ?: return
     if (!service.hasConsent(config.provider)) return
     // The automatic start never translates over subtitles in the viewer's language that play for this video.
     val checkOwnLanguage = !resumesTranslation(offer, aiSubs.sittingTranslation && aiSubs.sittingOverExisting)
     if (checkOwnLanguage && embeddedLanguagePresent(preferred, state.subtitleTracks)) return
     val ownLanguage = if (checkOwnLanguage) preferredLanguageEntries(preferred, candidates, selected, order) else emptyList()
-    val sources = englishSourcesInOrder(candidates, selected, order, release)
+    val sources = translateSources(
+        candidates, state.subtitleTracks, selected, state.subtitleTracks.firstOrNull { it.isSelected }?.index ?: -1,
+        order, release, aiSubs.sourceChoice, aiSubs.pickedUrl
+    )
     aiSubs.sourceCheckJob?.cancel()
     aiSubs.sourceCheckJob = scope.launch {
         if (ownLanguage.isNotEmpty() && firstUsableSubtitle(ownLanguage) { loadsAsSubtitle(it) } != null) return@launch
         if (ownLanguage.isNotEmpty()) aiReport("no ${offer.language.code} subtitle loads for this video")
-        val track = offer.track?.takeIf { offer.source == null } ?: embeddedEnglishSource(state.subtitleTracks, -1)
-        val source = if (offer.source == null) null else firstUsableSubtitle(sources) { loadsAsSubtitle(it) }
-        if (source == null && track == null) {
+        val source = firstUsableSource(sources) { loadsAsSubtitle(it) }
+        if (source == null) {
             aiReport("no english source loads")
             return@launch
         }
         if (currentVideoId != video || aiSubs.session != null || !aiAutoStartAllowedNow(_uiState.value)) return@launch
         aiReport(if (aiSubs.sittingTranslation) "resume on new video" else "automatic start")
-        startAiTranslation(AiTranslateTarget.MAIN, offer.language, source, track.takeIf { source == null }, config, offer.languageExists && !checkOwnLanguage)
+        startAiTranslation(AiTranslateTarget.MAIN, offer.language, source, config, offer.languageExists && !checkOwnLanguage)
         showAiNotice(context.getString(R.string.ai_subs_auto_notice, translateLanguageLabel(offer.language), providerLabel(config.provider)))
     }
 }
@@ -602,6 +651,7 @@ internal fun sourceLinesOf(cues: List<CuesWithTiming>): List<SourceLine> {
 internal fun PlayerRuntimeController.onAiSubtitleEvent(event: PlayerEvent.AiSubtitles) {
     when (event) {
         is PlayerEvent.AiSubtitles.Translate -> requestAiTranslation(event.target, event.languageCode)
+        is PlayerEvent.AiSubtitles.TranslateFrom -> chooseTranslateSource(event.choice)
         is PlayerEvent.AiSubtitles.Consent -> {
             val pending = aiSubs.pending
             val provider = _uiState.value.aiSubtitles.consentProvider
@@ -617,7 +667,15 @@ internal fun PlayerRuntimeController.onAiSubtitleEvent(event: PlayerEvent.AiSubt
             aiSubs.sourceCheckJob?.cancel()
             stopAiTranslation(remember = true)
         }
-        is PlayerEvent.AiSubtitles.Second -> selectSecondSubtitle(event.choice)
+        is PlayerEvent.AiSubtitles.Second -> {
+            aiSubs.secondLanguageWanted = null
+            selectSecondSubtitle(event.choice)
+        }
+        is PlayerEvent.AiSubtitles.SecondDelay -> {
+            _uiState.update { it.copy(aiSubtitles = it.aiSubtitles.copy(secondDelayMs = secondDelayAfter(it.aiSubtitles.secondDelayMs, event.changeMs))) }
+            lastSidecarCueSignature = null
+            renderSidecarCuesAtCurrentPosition()
+        }
         is PlayerEvent.AiSubtitles.SecondStyle -> {
             aiService().updateSecondStyle(event.change)
             val style = aiService().secondStyle.value
@@ -632,14 +690,12 @@ internal fun PlayerRuntimeController.onAiSubtitleEvent(event: PlayerEvent.AiSubt
 private fun PlayerRuntimeController.requestAiTranslation(target: AiTranslateTarget, languageCode: String) {
     val language = TranslateLanguages.all.firstOrNull { it.code == languageCode } ?: return
     val state = _uiState.value
-    val sources = englishSourcesInOrder(
+    // The second line sits above the English subtitle on screen, so it is always made from an add-on file.
+    val sources = if (target == AiTranslateTarget.MAIN) currentTranslateSources() else englishSourcesInOrder(
         offerCandidates(state.addonSubtitles, state.aiSubtitles.englishSources), state.selectedAddonSubtitle, state.installedSubtitleAddonOrder,
         aiReleaseName()
-    )
-        .filter { target == AiTranslateTarget.MAIN || !isStyledSubtitleUrl(it.url) }
-    val track = embeddedEnglishSource(state.subtitleTracks, if (state.selectedAddonSubtitle == null) state.selectedSubtitleTrackIndex else -1)
-    val trackFirst = track != null && state.selectedAddonSubtitle == null && track.index == state.selectedSubtitleTrackIndex
-    if (sources.isEmpty() && track == null) {
+    ).filterNot { isStyledSubtitleUrl(it.url) }.map { TranslateSource.AddOn(it) }
+    if (sources.isEmpty()) {
         aiReport("no english source")
         showAiNotice(context.getString(R.string.ai_subs_no_english))
         return
@@ -662,26 +718,26 @@ private fun PlayerRuntimeController.requestAiTranslation(target: AiTranslateTarg
     // The selected subtitle can be one that does not load, such as a season pack without this episode.
     aiSubs.sourceCheckJob?.cancel()
     aiSubs.sourceCheckJob = scope.launch {
-        val source = if (trackFirst) null else firstUsableSubtitle(sources) { loadsAsSubtitle(it) }
+        val source = firstUsableSource(sources) { loadsAsSubtitle(it) }
         if (currentVideoId != video) return@launch
-        if (source == null && track == null) {
+        if (source == null) {
             aiReport("no english source loads")
             showAiNotice(context.getString(R.string.ai_subs_no_english))
             return@launch
         }
-        startAiTranslation(target, language, source, track.takeIf { source == null }, config, overExisting)
+        startAiTranslation(target, language, source, config, overExisting)
     }
 }
 
 private fun PlayerRuntimeController.startAiTranslation(
     target: AiTranslateTarget,
     language: TranslateLanguage,
-    source: Subtitle?,
-    track: TrackInfo?,
+    from: TranslateSource,
     config: AskConfig,
     overExisting: Boolean
 ) {
-    if (source == null && track == null) return
+    val source = (from as? TranslateSource.AddOn)?.subtitle
+    val track = (from as? TranslateSource.InFile)?.track
     stopAiTranslation(remember = false)
     val service = aiService()
     if (target == AiTranslateTarget.MAIN) {
@@ -739,7 +795,7 @@ private fun PlayerRuntimeController.startAiTranslation(
                 target = target,
                 languageCode = language.code,
                 source = source,
-                sourceInFile = source == null,
+                sourceTrack = track,
                 serviceName = providerLabel(config.provider),
                 rougher = TranslateModels.isRougher(config.provider),
                 progress = TranslateProgress(running = true),
@@ -809,7 +865,7 @@ internal fun PlayerRuntimeController.stopAiTranslation(remember: Boolean) {
     if (aiSubs.second is SecondSubtitleChoice.Ai || aiSubs.second == SecondSubtitleChoice.Original) aiSubs.second = SecondSubtitleChoice.Off
     lastSidecarCueSignature = null
     _uiState.update {
-        it.copy(aiSubtitles = it.aiSubtitles.copy(translating = false, progress = TranslateProgress(), second = aiSubs.second, source = null, sourceInFile = false))
+        it.copy(aiSubtitles = it.aiSubtitles.copy(translating = false, progress = TranslateProgress(), second = aiSubs.second, source = null, sourceTrack = null))
     }
     renderSidecarCuesAtCurrentPosition()
 }
@@ -824,6 +880,10 @@ internal fun PlayerRuntimeController.saveAiTranslationOnExit() {
 
 /** The viewer picked another subtitle in the panel: a translation shown in its place stops. */
 internal fun PlayerRuntimeController.onAiSubtitleManualChange(subtitle: Subtitle?) {
+    if (aiSubs.pickedUrl != subtitle?.url) {
+        aiSubs.pickedUrl = subtitle?.url
+        _uiState.update { it.copy(aiSubtitles = it.aiSubtitles.copy(pickedUrl = subtitle?.url)) }
+    }
     aiSubs.sourceCheckJob?.cancel()
     val session = aiSubs.session ?: return
     if (session.target == AiTranslateTarget.MAIN || subtitle == null || !TranslateLanguages.isEnglish(subtitle.lang)) {
@@ -867,8 +927,24 @@ private fun PlayerRuntimeController.selectSecondSubtitle(choice: SecondSubtitleC
         is SecondSubtitleChoice.Human -> "file lang=${choice.subtitle.lang} source=${choice.subtitle.addonName}"
     })
     lastSidecarCueSignature = null
-    _uiState.update { it.copy(aiSubtitles = it.aiSubtitles.copy(second = choice)) }
+    _uiState.update {
+        val sameFile = it.aiSubtitles.second == choice
+        it.copy(aiSubtitles = it.aiSubtitles.copy(second = choice, secondDelayMs = if (sameFile) it.aiSubtitles.secondDelayMs else 0))
+    }
     renderSidecarCuesAtCurrentPosition()
+}
+
+internal fun secondDelayAfter(currentMs: Int, changeMs: Int?): Int =
+    if (changeMs == null) 0 else (currentMs + changeMs).coerceIn(SUBTITLE_DELAY_MIN_MS, SUBTITLE_DELAY_MAX_MS)
+
+/** The add-on files the second line can show, by language, the add-on order first; styled files need the main line's renderer. */
+internal fun secondSubtitleFiles(subtitles: List<Subtitle>, installedAddonOrder: List<String>): Map<String, List<Subtitle>> {
+    val order = installedAddonOrder.withIndex().associate { (index, name) -> name to index }
+    return subtitles.distinctBy { it.url }
+        .filterNot { isStyledSubtitleUrl(it.url) }
+        .groupBy { normalizeOverlayLanguageKey(it.lang) }
+        .minus("__unknown__")
+        .mapValues { (_, files) -> files.sortedWith(compareBy({ if (it.isStreamProvided) 0 else 1 }, { order[it.addonName] ?: Int.MAX_VALUE })) }
 }
 
 private fun PlayerRuntimeController.showAiNotice(text: String) {
@@ -957,7 +1033,7 @@ private fun firstVisible(text: CharSequence): Int = text.indexOfFirst { !it.isWh
 private fun trailingBlank(text: CharSequence): Int = text.length - 1 - text.indexOfLast { !it.isWhitespace() }
 
 /** The second line's cues at this moment, before sanitising and styling. */
-internal fun PlayerRuntimeController.aiSecondCues(englishActive: List<Cue>, positionUs: Long): List<Cue> =
+internal fun PlayerRuntimeController.aiSecondCues(englishActive: List<Cue>, undelayedUs: Long): List<Cue> =
     when (val choice = aiSubs.second) {
         SecondSubtitleChoice.Off -> emptyList()
         SecondSubtitleChoice.Original ->
@@ -967,7 +1043,9 @@ internal fun PlayerRuntimeController.aiSecondCues(englishActive: List<Cue>, posi
             if (session == null || session.target != AiTranslateTarget.SECOND) emptyList()
             else englishActive.mapNotNull { cachedTranslation(it, session.memory) }
         }
-        is SecondSubtitleChoice.Human -> collectActiveSidecarCues(aiSubs.humanCues, positionUs)
+        is SecondSubtitleChoice.Human -> collectActiveSidecarCues(
+            aiSubs.humanCues, (undelayedUs - _uiState.value.aiSubtitles.secondDelayMs * 1_000L).coerceAtLeast(0L)
+        )
     }.map { cue -> cue.buildUpon().clearPositionForSecondLine().build() }
 
 /** The second line places itself; an add-on file's own positions would put it on top of the main line. */

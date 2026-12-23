@@ -194,20 +194,52 @@ internal fun SubtitleSelectionOverlay(
     val syncRowFocus = remember { FocusRequester() }
     val syncPageFocus = remember { FocusRequester() }
     var secondPickerOpen by remember(visible) { mutableStateOf(false) }
+    var secondFilesOf by remember(visible) { mutableStateOf<String?>(null) }
+    // The language row focus goes back to when its files close.
+    var secondFocusLanguage by remember(visible) { mutableStateOf<String?>(null) }
     var secondStyleTab by remember(visible) { mutableStateOf(false) }
     val mainTranslating = aiSubtitles.translating && aiSubtitles.target == AiTranslateTarget.MAIN
-    val translateOffer = remember(visible, sessionAddonSubtitles, sessionInternalTracks, isUsingMpv, selectedAddonSubtitle, aiSubtitles.englishSources) {
+    var sourcePickerOpen by remember(visible) { mutableStateOf(false) }
+    var returnToSourceRow by remember(visible) { mutableStateOf(false) }
+    val sourceRowFocus = remember { FocusRequester() }
+    fun closeSourcePicker() {
+        sourcePickerOpen = false
+        returnToSourceRow = true
+    }
+    val translateOffer = remember(
+        visible, sessionAddonSubtitles, sessionInternalTracks, isUsingMpv, selectedAddonSubtitle,
+        aiSubtitles.englishSources, aiSubtitles.sourceChoice, aiSubtitles.pickedUrl
+    ) {
         if (isUsingMpv) null else aiTranslateOffer(
             subtitleStyle.preferredLanguage, offerCandidates(sessionAddonSubtitles, aiSubtitles.englishSources),
-            sessionInternalTracks, selectedAddonSubtitle, sessionInstalledOrder, releaseName
+            sessionInternalTracks, selectedAddonSubtitle, sessionInstalledOrder, releaseName,
+            aiSubtitles.sourceChoice, aiSubtitles.pickedUrl
         )
+    }
+    val translateSource = if (mainTranslating) {
+        aiSubtitles.sourceTrack?.let { TranslateSource.InFile(it) } ?: aiSubtitles.source?.let { TranslateSource.AddOn(it) }
+    } else {
+        translateOffer?.track?.let { TranslateSource.InFile(it) } ?: translateOffer?.source?.let { TranslateSource.AddOn(it) }
+    }
+    val sourceRows = remember(sourcePickerOpen, sessionAddonSubtitles, sessionInternalTracks, aiSubtitles.englishSources) {
+        if (!sourcePickerOpen) emptyList() else translateSourceRows(
+            offerCandidates(sessionAddonSubtitles, aiSubtitles.englishSources), sessionInternalTracks, sessionInstalledOrder
+        )
+    }
+    val automaticSource = remember(sourceRows, selectedAddonSubtitle, aiSubtitles.pickedUrl) {
+        if (!sourcePickerOpen) null else translateSources(
+            offerCandidates(sessionAddonSubtitles, aiSubtitles.englishSources), sessionInternalTracks, selectedAddonSubtitle,
+            sessionInternalTracks.firstOrNull { it.isSelected }?.index ?: -1, sessionInstalledOrder, releaseName, pickedUrl = aiSubtitles.pickedUrl
+        ).firstOrNull()
     }
     val secondAvailable = !isUsingMpv && selectedAddonSubtitle != null &&
         !selectedAddonSubtitle.url.substringBefore('?').lowercase().let { it.endsWith(".ass") || it.endsWith(".ssa") }
     val secondOptions = secondSubtitleOptions(
         aiSubtitles, sessionAddonSubtitles, selectedAddonSubtitle, subtitleStyle.preferredLanguage, sessionInstalledOrder
     )
-    BackHandler(enabled = visible && secondPickerOpen) { secondPickerOpen = false }
+    val secondFiles = secondOptions.firstOrNull { it.language != null && it.language == secondFilesOf }
+    BackHandler(enabled = visible && secondPickerOpen) { if (secondFiles != null) secondFilesOf = null else secondPickerOpen = false }
+    BackHandler(enabled = visible && sourcePickerOpen) { closeSourcePicker() }
     var currentSelectedOptionId by remember(visible) { mutableStateOf(sessionSelectedOptionId) }
     // null = the language list is showing; otherwise the subtitles of that language.
     var shownLanguageKey by remember(visible) {
@@ -320,10 +352,12 @@ internal fun SubtitleSelectionOverlay(
         }
     }
 
-    LaunchedEffect(shownLanguage?.key, secondPickerOpen) {
+    LaunchedEffect(shownLanguage?.key, secondPickerOpen, secondFiles?.language, sourcePickerOpen) {
         if (!visible || editorOpen || syncPageOpen) return@LaunchedEffect
         kotlinx.coroutines.delay(80)
-        runCatching { listFocusRequester.requestFocus() }
+        val back = returnToSourceRow && !sourcePickerOpen
+        returnToSourceRow = false
+        if (!back || runCatching { sourceRowFocus.requestFocus() }.isFailure) runCatching { listFocusRequester.requestFocus() }
     }
 
     LaunchedEffect(visible, editorOpen) {
@@ -431,7 +465,29 @@ internal fun SubtitleSelectionOverlay(
                         .fillMaxWidth()
                         .dpadRepeatThrottle()
                 ) {
-                    if (secondPickerOpen) {
+                    if (secondPickerOpen && secondFiles != null) {
+                        val chosenUrl = (aiSubtitles.second as? SecondSubtitleChoice.Human)?.subtitle?.url
+                        val focusUrl = secondFiles.files.firstOrNull { it.url == chosenUrl }?.url ?: secondFiles.files.first().url
+                        item(key = "second_files_back") {
+                            PlayerPanelRow(
+                                title = "‹ ${stringResource(R.string.ai_subs_second)}",
+                                titleEnd = secondFiles.title,
+                                selected = false,
+                                onClick = { secondFilesOf = null }
+                            )
+                        }
+                        items(items = secondFiles.files, key = { "second_file:${it.url}" }) { file ->
+                            val title = file.addonName
+                            PlayerPanelRow(
+                                title = title,
+                                subtitle = subtitleRowMeta(file.label ?: file.id.takeIf { it != file.lang && it != file.url }, title),
+                                selected = file.url == chosenUrl,
+                                onClick = { onEvent(PlayerEvent.AiSubtitles.Second(SecondSubtitleChoice.Human(file))) },
+                                focusRequester = if (file.url == focusUrl) listFocusRequester else null
+                            )
+                        }
+                    } else if (secondPickerOpen) {
+                        val focusLanguage = secondFocusLanguage?.takeIf { key -> secondOptions.any { it.language == key } }
                         item(key = "second_back") {
                             PlayerPanelRow(
                                 title = "‹ ${stringResource(R.string.subtitle_dialog_title)}",
@@ -440,17 +496,61 @@ internal fun SubtitleSelectionOverlay(
                                 onClick = { secondPickerOpen = false }
                             )
                         }
+                        if (aiSubtitles.second is SecondSubtitleChoice.Human) {
+                            item(key = "second_delay") {
+                                SecondSubtitleDelayRow(aiSubtitles.secondDelayMs) { onEvent(PlayerEvent.AiSubtitles.SecondDelay(it)) }
+                            }
+                        }
                         items(items = secondOptions, key = { "second:${it.choice}" }) { option ->
+                            val takesFocus = if (focusLanguage != null) option.language == focusLanguage else option.isChosen(aiSubtitles.second)
                             PlayerPanelRow(
                                 title = option.title,
                                 titleEnd = option.end,
                                 subtitle = option.subtitle,
-                                selected = option.choice == aiSubtitles.second,
-                                onClick = {
+                                selected = option.isChosen(aiSubtitles.second),
+                                onClick = click@{
+                                    if (option.files.size > 1) {
+                                        secondFocusLanguage = option.language
+                                        secondFilesOf = option.language
+                                        return@click
+                                    }
                                     onEvent(PlayerEvent.AiSubtitles.Second(option.choice))
                                     secondPickerOpen = false
                                 },
-                                focusRequester = if (option.choice == aiSubtitles.second) listFocusRequester else null
+                                focusRequester = if (takesFocus) listFocusRequester else null
+                            )
+                        }
+                    } else if (sourcePickerOpen) {
+                        val choice = aiSubtitles.sourceChoice
+                        fun choose(picked: TranslateSourceChoice) {
+                            onEvent(PlayerEvent.AiSubtitles.TranslateFrom(picked))
+                            closeSourcePicker()
+                        }
+                        val chosen = if (choice == TranslateSourceChoice.Automatic) null else translateSource?.toChoice()
+                        item(key = "source_back") {
+                            PlayerPanelRow(
+                                title = "‹ ${stringResource(R.string.subtitle_dialog_title)}",
+                                titleEnd = stringResource(R.string.ai_subs_from_picker),
+                                selected = false,
+                                onClick = { closeSourcePicker() },
+                                focusRequester = if (automaticSource == null) listFocusRequester else null
+                            )
+                        }
+                        automaticSource?.let { source ->
+                            item(key = "source_automatic") {
+                                TranslateSourceRow(
+                                    source, automatic = true, selected = chosen == null,
+                                    onClick = { choose(TranslateSourceChoice.Automatic) },
+                                    focusRequester = if (sourceRows.none { it.toChoice() == chosen }) listFocusRequester else null
+                                )
+                            }
+                        }
+                        items(items = sourceRows, key = { "source:${it.toChoice()}" }) { source ->
+                            val rowChoice = source.toChoice()
+                            TranslateSourceRow(
+                                source, automatic = false, selected = rowChoice == chosen,
+                                onClick = { choose(rowChoice) },
+                                focusRequester = if (rowChoice == chosen) listFocusRequester else null
                             )
                         }
                     } else if (shownLanguage == null) {
@@ -465,7 +565,10 @@ internal fun SubtitleSelectionOverlay(
                                         else R.string.ai_subs_second_above
                                     ),
                                     selected = false,
-                                    onClick = { secondPickerOpen = true }
+                                    onClick = {
+                                        secondFocusLanguage = null
+                                        secondPickerOpen = true
+                                    }
                                 )
                             }
                         }
@@ -492,6 +595,11 @@ internal fun SubtitleSelectionOverlay(
                                     onStop = { onEvent(PlayerEvent.AiSubtitles.Stop) },
                                     focusRequester = null
                                 )
+                            }
+                            translateSource?.let { source ->
+                                item(key = "ai_translate_from") {
+                                    TranslateFromRow(source, aiSubtitles.sourceChoice, onClick = { sourcePickerOpen = true }, focusRequester = sourceRowFocus)
+                                }
                             }
                         }
                         if (showTranslateRow && translateUnder == null) translateRow()
