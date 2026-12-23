@@ -1,0 +1,213 @@
+ {
+    "interactionModel": {
+        "languageModel": {
+            "invocationName": "my t. v.",
+            "intents": [
+                {
+                    "name": "ApriNuvioIntent",
+                    "slots": [],
+                    "samples": [
+                        "open nuvio",
+                        "open movies"
+                    ]
+                },                
+                {
+                    "name": "AMAZON.CancelIntent",
+                    "samples": []
+                },
+                {
+                    "name": "AMAZON.HelpIntent",
+                    "samples": []
+                },
+                {
+                    "name": "AMAZON.StopIntent",
+                    "samples": []
+                },
+                {
+                    "name": "AMAZON.NavigateHomeIntent",
+                    "samples": []
+                },
+                {
+                    "name": "AMAZON.FallbackIntent",
+                    "samples": []
+                },
+                {
+                    "name": "PausaIntent",
+                    "slots": [],
+                    "samples": [
+                        "pause"
+                    ]
+                },
+                {
+                    "name": "RiprendiIntent",
+                    "slots": [],
+                    "samples": [
+                        "resume"
+                    ]
+                },
+                {
+                    "name": "AvantiIntent",
+                    "slots": [
+                        {
+                            "name": "durata",
+                            "type": "AMAZON.DURATION"
+                        }
+                    ],
+                    "samples": [
+                        "go forward",
+                        "go forward by {durata} minutes"
+                    ]
+                },
+                {
+                    "name": "IndietroIntent",
+                    "slots": [
+                        {
+                            "name": "durata",
+                            "type": "AMAZON.DURATION"
+                        }
+                    ],
+                    "samples": [
+                        "go back {durata} minutes"
+                    ]
+                },
+                {
+                    "name": "VaiAlMinutoIntent",
+                    "slots": [
+                        {
+                            "name": "minuti",
+                            "type": "AMAZON.NUMBER"
+                        }
+                    ],
+                    "samples": [
+                        "go to minute {minuti}"
+                    ]
+                },
+                {
+                    "name": "ProssimoEpisodioIntent",
+                    "slots": [],
+                    "samples": [
+                        "next episode",
+                        "the next episode",
+                        "to go next"
+                    ]
+                },
+                {
+                    "name": "SaltaIntroIntent",
+                    "slots": [],
+                    "samples": [
+                        "skip intro",
+                        "skip the intro"
+                    ]
+                },
+                {
+                    "name": "ChiudiVideoIntent",
+                    "slots": [],
+                    "samples": [
+                        "close"
+
+                    ]
+                },
+                {
+                    "name": "CercaIntent",
+                    "slots": [
+                        {
+                            "name": "titolo",
+                            "type": "AMAZON.SearchQuery"
+                        }
+                    ],
+                    "samples": [
+                        "search for {titolo}",
+                        "search {titolo}"
+                    ]
+                },
+                {
+                    "name": "GuardaIntent",
+                    "slots": [
+                        {
+                            "name": "titolo",
+                            "type": "AMAZON.SearchQuery"
+                        }
+                    ],
+                    "samples": [
+                        "play {titolo}"
+                    ]
+                },
+                {
+                    "name": "DirezioneIntent",
+                    "slots": [
+                        {
+                            "name": "direzione",
+                            "type": "DIREZIONE"
+                        },
+                        {
+                            "name": "volte",
+                            "type": "AMAZON.NUMBER"
+                        }
+                    ],
+                    "samples": [
+                        "{direzione}",
+                        "go {direzione}",
+                        "go {direzione} {volte} times"
+                    ]
+                },
+                {
+                    "name": "SelezionaIntent",
+                    "slots": [],
+                    "samples": [
+                        "select"
+                    ]
+                },
+                {
+                    "name": "TastoIndietroIntent",
+                    "slots": [],
+                    "samples": [
+                        "go back"
+                    ]
+                }
+            ],
+            "types": [
+                {
+                    "name": "DIREZIONE",
+                    "values": [
+                        {
+                            "id": "up",
+                            "name": {
+                                "value": "up",
+                                "synonyms": [
+                                    "upwards"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "down",
+                            "name": {
+                                "value": "down",
+                                "synonyms": [
+                                    "downwards"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "left",
+                            "name": {
+                                "value": "left",
+                                "synonyms": [
+                                    "to the left"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "right",
+                            "name": {
+                                "value": "right",
+                                "synonyms": [
+                                    "to the right"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,230 @@
+
+{
+    "interactionModel": {
+        "languageModel": {
+            "invocationName": "la mia tv",
+            "intents": [
+                {
+                    "name": "ApriNuvioIntent",
+                    "slots": [],
+                    "samples": [
+                        "apri nuvio",
+                        "apri i film"
+                    ]
+                },
+                {
+                    "name": "AMAZON.CancelIntent",
+                    "samples": []
+                },
+                {
+                    "name": "AMAZON.HelpIntent",
+                    "samples": []
+                },
+                {
+                    "name": "AMAZON.StopIntent",
+                    "samples": []
+                },
+                {
+                    "name": "AMAZON.NavigateHomeIntent",
+                    "samples": []
+                },
+                {
+                    "name": "AMAZON.FallbackIntent",
+                    "samples": []
+                },
+                {
+                    "name": "PausaIntent",
+                    "slots": [],
+                    "samples": [
+                        "metti in pausa",
+                        "pausa",
+                        "ferma la riproduzione"
+                    ]
+                },
+                {
+                    "name": "RiprendiIntent",
+                    "slots": [],
+                    "samples": [
+                        "riprendi",
+                        "continua",
+                        "riprendi la riproduzione"
+                    ]
+                },
+                {
+                    "name": "AvantiIntent",
+                    "slots": [
+                        {
+                            "name": "durata",
+                            "type": "AMAZON.DURATION"
+                        }
+                    ],
+                    "samples": [
+                        "vai avanti",
+                        "avanti di {durata}",
+                        "vai avanti di {durata} minuti"
+                    ]
+                },
+                {
+                    "name": "IndietroIntent",
+                    "slots": [
+                        {
+                            "name": "durata",
+                            "type": "AMAZON.DURATION"
+                        }
+                    ],
+                    "samples": [
+                        "vai indietro di {durata}",
+                        "torna indietro di {durata} minuti"
+                    ]
+                },
+                {
+                    "name": "VaiAlMinutoIntent",
+                    "slots": [
+                        {
+                            "name": "minuti",
+                            "type": "AMAZON.NUMBER"
+                        }
+                    ],
+                    "samples": [
+                        "vai al minuto {minuti}",
+                        "vai al minuto numero {minuti}"
+                    ]
+                },
+                {
+                    "name": "ProssimoEpisodioIntent",
+                    "slots": [],
+                    "samples": [
+                        "prossimo episodio",
+                        "vai al prossimo episodio",
+                        "passa all'episodio successivo"
+                    ]
+                },
+                {
+                    "name": "SaltaIntroIntent",
+                    "slots": [],
+                    "samples": [
+                        "salta intro",
+                        "salta l'introduzione",
+                        "salta la sigla"
+                    ]
+                },
+                {
+                    "name": "ChiudiVideoIntent",
+                    "slots": [],
+                    "samples": [
+                        "chiudi",
+                        "chiudi il video",
+                        "esci dal video"
+                    ]
+                },
+                {
+                    "name": "CercaIntent",
+                    "slots": [
+                        {
+                            "name": "titolo",
+                            "type": "AMAZON.SearchQuery"
+                        }
+                    ],
+                    "samples": [
+                        "cerca {titolo}",
+                        "cerca il film {titolo}",
+                        "cerca la serie {titolo}"
+                    ]
+                },
+                {
+                    "name": "GuardaIntent",
+                    "slots": [
+                        {
+                            "name": "titolo",
+                            "type": "AMAZON.SearchQuery"
+                        }
+                    ],
+                    "samples": [
+                        "guarda {titolo}",
+                        "riproduci {titolo}",
+                        "metti {titolo}"
+                    ]
+                },
+                {
+                    "name": "DirezioneIntent",
+                    "slots": [
+                        {
+                            "name": "direzione",
+                            "type": "DIREZIONE"
+                        },
+                        {
+                            "name": "volte",
+                            "type": "AMAZON.NUMBER"
+                        }
+                    ],
+                    "samples": [
+                        "{direzione}",
+                        "vai {direzione}",
+                        "vai {direzione} di {volte} posizioni"
+                    ]
+                },
+                {
+                    "name": "SelezionaIntent",
+                    "slots": [],
+                    "samples": [
+                        "seleziona",
+                        "conferma",
+                        "premi ok"
+                    ]
+                },
+                {
+                    "name": "TastoIndietroIntent",
+                    "slots": [],
+                    "samples": [
+                        "torna indietro",
+                        "indietro",
+                        "premi indietro"
+                    ]
+                }
+            ],
+            "types": [
+                {
+                    "name": "DIREZIONE",
+                    "values": [
+                        {
+                            "id": "up",
+                            "name": {
+                                "value": "su",
+                                "synonyms": [
+                                    "in alto"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "down",
+                            "name": {
+                                "value": "giù",
+                                "synonyms": [
+                                    "in basso"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "left",
+                            "name": {
+                                "value": "sinistra",
+                                "synonyms": [
+                                    "a sinistra"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "right",
+                            "name": {
+                                "value": "destra",
+                                "synonyms": [
+                                    "a destra"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    }
+}
