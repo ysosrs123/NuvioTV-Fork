@@ -46,33 +46,30 @@ class FormatsCompilerTest {
     }
 
     @Test
-    fun `recognised aggregators let the add-on decide unless the viewer changed it`() {
+    fun `Arc decides for aggregators too unless the viewer changed it`() {
         assertTrue(Aggregators.recognises("com.aiostreams.viren070", "AIOStreams", "My streams"))
         assertTrue(Aggregators.recognises("x", "y", "AIOStreams (2)"))
         assertFalse(Aggregators.recognises("com.stremio.torrentio.addon", "Torrentio", "Torrentio"))
-        val recognised = listOf("My streams", "MediaFusion")
-        assertEquals(
-            mapOf("My streams" to AggregatorMode.ADDON_DECIDES, "MediaFusion" to AggregatorMode.ADDON_DECIDES),
-            FormatsCompiler.aggregators(recognised, emptyMap())
-        )
+        assertTrue(FormatsCompiler.aggregators(emptyMap()).isEmpty())
         val saved = mapOf("My streams" to AggregatorMode.BLEND, "MediaFusion" to AggregatorMode.ARC_DECIDES, "Torrentio" to AggregatorMode.ADDON_DECIDES)
         assertEquals(
             mapOf("My streams" to AggregatorMode.BLEND, "Torrentio" to AggregatorMode.ADDON_DECIDES),
-            FormatsCompiler.aggregators(recognised, saved)
+            FormatsCompiler.aggregators(saved)
         )
-        assertEquals(AggregatorMode.ARC_DECIDES, FormatsCompiler.aggregatorMode("Torrentio", false, emptyMap()))
-        assertEquals(AggregatorMode.ADDON_DECIDES, FormatsCompiler.aggregatorMode("My streams", true, emptyMap()))
+        assertEquals(AggregatorMode.ARC_DECIDES, FormatsCompiler.aggregatorMode("My streams", emptyMap()))
+        assertEquals(AggregatorMode.ADDON_DECIDES, FormatsCompiler.aggregatorMode("Torrentio", saved))
     }
 
     @Test
-    fun `expert patterns and aggregator defaults reach the rules`() {
+    fun `expert patterns and add-on modes reach the rules`() {
         val settings = com.nuvio.tv.data.local.StreamChoiceSettings(
             style = ViewingStyle.HOME_CINEMA,
-            ownChoices = mapOf(Trait.Pattern("\\bHC\\b") to Choice.NEVER)
+            ownChoices = mapOf(Trait.Pattern("\\bHC\\b") to Choice.NEVER),
+            aggregators = mapOf("AIOStreams" to AggregatorMode.ADDON_DECIDES)
         )
         val rules = StreamRulesCompiler.compile(
             settings, com.nuvio.tv.data.local.PlayerSettings(), null, DeviceFacts.UNKNOWN,
-            aggregators = FormatsCompiler.aggregators(listOf("AIOStreams"), settings.aggregators)
+            aggregators = FormatsCompiler.aggregators(settings.aggregators)
         )
         assertEquals(Choice.NEVER, rules.choiceFor(Trait.Pattern("\\bHC\\b")))
         assertEquals(AggregatorMode.ADDON_DECIDES, rules.aggregators["AIOStreams"])

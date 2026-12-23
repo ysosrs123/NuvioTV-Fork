@@ -36,6 +36,13 @@ object UsenetBestQualityWait {
         return !pluginsOnly && (selectedAddons.isEmpty() || usenetName in selectedAddons)
     }
 
+    /** Usenet can still be the pick and has said nothing yet; a search ahead of Play never asks it. */
+    fun owed(pickable: Boolean, listed: Boolean, answered: () -> Boolean): Boolean = pickable && !listed && !answered()
+
+    /** With plugins left out of auto play there is nothing to wait for once only they are still searching. */
+    fun onlyPluginsLeft(source: StreamAutoPlaySource, hasStreams: Boolean, allButPlugins: Boolean, usenetOwed: Boolean): Boolean =
+        source == StreamAutoPlaySource.INSTALLED_ADDONS_ONLY && hasStreams && allButPlugins && !usenetOwed
+
     fun holding(holdUntilMs: Long, usenetAnswered: Boolean, elapsedMs: Long): Boolean =
         holdUntilMs > 0 && !usenetAnswered && elapsedMs < holdUntilMs
 

@@ -31,6 +31,7 @@ import com.nuvio.tv.core.streamrules.SoundSystem
 import com.nuvio.tv.core.streamrules.ViewingStyle
 import com.nuvio.tv.data.local.AudioLanguageOption
 import com.nuvio.tv.data.local.PlayerSettings
+import com.nuvio.tv.data.local.StreamChoiceSettings
 import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
 import com.nuvio.tv.ui.streamchoice.ReasonText
@@ -41,6 +42,25 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 import java.util.concurrent.TimeUnit
 
 private enum class StreamChoiceDialog { STYLE, SOUND, START, CHECK_TV }
+
+@Composable
+internal fun StreamListExtrasRow(viewModel: StreamChoiceSettingsViewModel = hiltViewModel()) {
+    val choice by viewModel.settings.collectAsState()
+    val on = choice.listExtras != false
+    SettingsToggleRow(
+        title = stringResource(R.string.stream_list_extras),
+        subtitle = stringResource(R.string.stream_list_extras_sub),
+        checked = on,
+        onToggle = { viewModel.setListExtras(!on) }
+    )
+}
+
+/** Under a viewing style, Best quality plays the top of the list; under Custom it keeps its own ranking. */
+@Composable
+internal fun bestQualityUnderStyle(viewModel: StreamChoiceSettingsViewModel = hiltViewModel()): String? {
+    val choice by viewModel.settings.collectAsState()
+    return if (choice.isCustomStyle()) null else stringResource(R.string.stream_choice_best_quality_sub)
+}
 
 /** "Your style" and the top of "Playing" on the Stream choice section. */
 @Composable
@@ -75,6 +95,12 @@ internal fun StreamChoiceStyleRows(
         subtitle = TvFactsText.rowSubtitle(res, facts, formatsChecked = checkedAt != null),
         value = checkedValue(checkedAt, speedTested = facts?.speedMbps != null),
         onClick = { dialog = StreamChoiceDialog.CHECK_TV }
+    )
+    if (style != ViewingStyle.CUSTOM) SettingsToggleRow(
+        title = stringResource(R.string.stream_choice_within_speed),
+        subtitle = stringResource(R.string.stream_choice_within_speed_sub),
+        checked = choice.stayWithinSpeed,
+        onToggle = { viewModel.setStayWithinSpeed(!choice.stayWithinSpeed) }
     )
 
     SettingsActionRow(
@@ -268,12 +294,20 @@ private fun CheckThisTvDialog(
     }
 }
 
+/** A profile that never picked a style is on Custom. */
+internal fun StreamChoiceSettings.isCustomStyle(): Boolean = (style ?: ViewingStyle.CUSTOM) == ViewingStyle.CUSTOM
+
 /** Sort sources belongs to the Custom style: with any other style the style itself orders the list. */
 @Composable
-internal fun sortSourcesSubtitle(viewModel: StreamChoiceSettingsViewModel = hiltViewModel()): String {
+internal fun SortSourcesRow(value: String, onClick: () -> Unit, viewModel: StreamChoiceSettingsViewModel = hiltViewModel()) {
     val choice by viewModel.settings.collectAsState()
-    val custom = (choice.style ?: ViewingStyle.CUSTOM) == ViewingStyle.CUSTOM
-    return stringResource(if (custom) R.string.stream_choice_sort_custom_subtitle else R.string.stream_choice_sort_styled_subtitle)
+    if (!choice.isCustomStyle()) return
+    SettingsActionRow(
+        title = stringResource(R.string.stream_sort_sources),
+        subtitle = stringResource(R.string.stream_choice_sort_custom_subtitle),
+        value = value,
+        onClick = onClick
+    )
 }
 
 @Composable

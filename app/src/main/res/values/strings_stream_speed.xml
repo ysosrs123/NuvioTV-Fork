@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_choice_within_speed">Stay within my internet speed</string>
+    <string name="stream_choice_within_speed_sub">Files that may need more than your measured speed go lower in the list. Off orders them by quality and only shows the warning.</string>
+    <string name="stream_choice_best_quality_sub">Plays the top stream of your viewing style.</string>
+</resources>

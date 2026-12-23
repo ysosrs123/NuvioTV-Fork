@@ -4,6 +4,7 @@ import com.nuvio.tv.core.streamrules.ListSort
 import com.nuvio.tv.core.streamrules.StreamChoice
 import com.nuvio.tv.core.streamrules.StreamRules
 import com.nuvio.tv.core.streamrules.Tier
+import com.nuvio.tv.core.streamrules.TitleKind
 import com.nuvio.tv.data.local.StreamListSort
 import com.nuvio.tv.core.util.TtffTrace
 import android.content.Context
@@ -39,7 +40,6 @@ import com.nuvio.tv.core.tracking.TrackingMediaKind
 import com.nuvio.tv.core.tracking.TrackingMediaReference
 import com.nuvio.tv.core.tracking.TrackingScrobbleCoordinator
 import com.nuvio.tv.core.tracking.buildTrackingMediaReference
-import com.nuvio.tv.core.util.parseRuntimeMinutes
 import com.nuvio.tv.core.stream.StreamListHandOver
 import com.nuvio.tv.core.streams.StreamBadgePresentation
 import com.nuvio.tv.core.streams.YouTubeStreamResolver
@@ -55,7 +55,6 @@ import com.nuvio.tv.data.mediaserver.ServerPlaybackTarget
 import com.nuvio.tv.data.mediaserver.ServerStreams
 import com.nuvio.tv.data.mediaserver.serverPlaybackMessageRes
 import com.nuvio.tv.domain.model.AddonStreams
-import com.nuvio.tv.domain.model.Meta
 import com.nuvio.tv.domain.model.Stream
 import com.nuvio.tv.domain.model.StreamBadge
 import com.nuvio.tv.domain.model.Video
@@ -231,7 +230,12 @@ class StreamScreenViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            streamRulesSource.rules.drop(1).collect {
+            streamRulesSource.rules.drop(1).collect { rules ->
+                if (rules.plainList) {
+                    sortOverride = null
+                    visitFilters = emptyMap()
+                    shownMore = emptySet()
+                }
                 if (_uiState.value.allStreams.isNotEmpty()) recut()
             }
         }
@@ -281,6 +285,7 @@ class StreamScreenViewModel @Inject constructor(
     private val listOrderLock = Any()
     private var listOrderJob: Job? = null
     @Volatile private var rankedAiringSeason: Int? = null
+    @Volatile private var rankedRuntimeMs: Long? = null
     private var streamBadgePresentationRequestId = 0L
     private val computedBadges = ConcurrentHashMap<String, List<StreamBadge>>()
     private val badgeCheckedKeys: MutableSet<String> = ConcurrentHashMap.newKeySet()
@@ -315,14 +320,14 @@ class StreamScreenViewModel @Inject constructor(
     private val contentId: String? = savedStateHandle.getOptionalString("contentId")
     private val contentName: String? = savedStateHandle.getOptionalString("contentName")
     private val contentLanguage: String? = savedStateHandle.getOptionalString("contentLanguage")
-    private fun animeTitle(): Boolean = com.nuvio.tv.core.streamrules.TitleKind.isAnime(contentType, genresOf(_uiState.value.genres ?: genres), videoId)
+    private fun animeTitle(): Boolean = TitleKind.isAnime(contentType, genresOf(_uiState.value.genres ?: genres), videoId)
 
     /** The season being played while it still airs, from the title's episode list once that is known. */
     private fun airingSeason(): Int? {
         if (season == null) return null
         val metaId = contentId ?: videoId.substringBefore(":")
         val episodes = playbackMetaVideos ?: metaRepository.getCachedMeta(contentType, metaId)?.videos
-        return com.nuvio.tv.core.streamrules.TitleKind.airingSeason(season, episodes)
+        return TitleKind.airingSeason(season, episodes)
     }
     private val playbackProfileId: Int = savedStateHandle.get<String>("profileId")?.toIntOrNull()
         ?: profileManager.activeProfileId.value
@@ -833,17 +838,19 @@ class StreamScreenViewModel @Inject constructor(
             val loadRules = streamRulesSource.nowFor(titleRef())
             // What SeaDex lists may come in while the add-ons are still searching; the settings stay as they were read.
             fun rulesNow(): StreamRules = if (loadRules.isCustom) loadRules else loadRules.copy(best = streamRulesSource.nowFor(titleRef()).best)
+            val usenetSearched = usenetSources?.ready == true && !isNativeServerRequest &&
+                contentType.lowercase() in com.nuvio.tv.core.usenet.BUILT_IN_USENET_TYPES
+            val usenetSelectable = UsenetBestQualityWait.usenetSelectable(
+                source = playerSettings.streamAutoPlaySource,
+                pluginsEnabled = com.nuvio.tv.core.build.AppFeaturePolicy.pluginsEnabled,
+                selectedAddons = playerSettings.streamAutoPlaySelectedAddons,
+                usenetName = com.nuvio.tv.core.usenet.BuiltInUsenetService.GROUP_NAME
+            )
             val usenetHoldUntilMs = if (!directAutoPlayFlowEnabledForSession) 0L else UsenetBestQualityWait.holdUntilMs(
                 mode = playerSettings.streamAutoPlayMode,
                 timeoutSeconds = playerSettings.streamAutoPlayTimeoutSeconds,
-                usenetSearched = usenetSources?.ready == true && !isNativeServerRequest &&
-                    contentType.lowercase() in com.nuvio.tv.core.usenet.BUILT_IN_USENET_TYPES,
-                usenetSelectable = UsenetBestQualityWait.usenetSelectable(
-                    source = playerSettings.streamAutoPlaySource,
-                    pluginsEnabled = com.nuvio.tv.core.build.AppFeaturePolicy.pluginsEnabled,
-                    selectedAddons = playerSettings.streamAutoPlaySelectedAddons,
-                    usenetName = com.nuvio.tv.core.usenet.BuiltInUsenetService.GROUP_NAME
-                )
+                usenetSearched = usenetSearched,
+                usenetSelectable = usenetSelectable
             )
             val usenetAnswered = MutableStateFlow(usenetHoldUntilMs == 0L)
             var usenetClockT0 = SystemClock.elapsedRealtime()
@@ -856,6 +863,10 @@ class StreamScreenViewModel @Inject constructor(
                     usenetAnswered.value = true
                 }
             }
+            fun usenetOwed(streams: List<Stream>): Boolean = UsenetBestQualityWait.owed(
+                pickable = usenetSearched && usenetSelectable,
+                listed = streams.any { it.builtInUsenetRank != null }
+            ) { streamRepository.builtInUsenetAnswered(contentType, videoId, season, episode, usenetClockT0) }
             fun holdingForUsenet(): Boolean = UsenetBestQualityWait.holding(
                 usenetHoldUntilMs, usenetAnswered.value, SystemClock.elapsedRealtime() - usenetClockT0
             )
@@ -883,7 +894,7 @@ class StreamScreenViewModel @Inject constructor(
                     val allButPlugins = streamRepository.sourcesAnsweredExceptPlugins(contentType, videoId, season, episode)
                     val searching = streamRepository.sourcesStillSearching(contentType, videoId, season, episode)
                     rules.sourcePriority?.order?.filterTo(answered) { key ->
-                        answeredBy(key, allButPlugins, searching)
+                        answeredBy(key, allButPlugins, searching, usenetOwed(streams))
                     }
                     StreamChoice.canStartNow(StreamChoice.rank(streams, base, runtimeMs = runtimeMs(), originalLanguage = contentLanguage, anime = animeTitle(),
                         airingSeason = airingSeason()), base, answered)
@@ -962,6 +973,7 @@ class StreamScreenViewModel @Inject constructor(
                             streams = allStreams,
                             inputs = autoPlayInputs,
                             debridStreamPreferences = debridPreferences,
+                            runtimeMs = runtimeMs(),
                             bingeGroupOnly = true,
                             rules = selectionRules,
                             originalLanguage = contentLanguage,
@@ -975,7 +987,13 @@ class StreamScreenViewModel @Inject constructor(
                 // configured timeout has elapsed. This gives slower addons a
                 // chance to return higher-quality streams before the selector
                 // picks from whatever is available.
-                val shouldAutoSelect = !autoPlayHandledForSession && !resolvedAutoPlayTarget && (isAllLoaded ||
+                val onlyPluginsLeft = UsenetBestQualityWait.onlyPluginsLeft(
+                    source = autoPlayInputs.source,
+                    hasStreams = allStreams.isNotEmpty(),
+                    allButPlugins = streamRepository.sourcesAnsweredExceptPlugins(contentType, videoId, season, episode),
+                    usenetOwed = usenetOwed(allStreams)
+                )
+                val shouldAutoSelect = !autoPlayHandledForSession && !resolvedAutoPlayTarget && (isAllLoaded || onlyPluginsLeft ||
                     priorityAllowsStart(allStreams, addonStreamGroups) { applySuccess(it, isAllLoaded = false) })
                 // Ranking here, on Main.immediate, costs about 350-400 ms,
                 // mostly inside DirectDebridStreamFilter.factsFor, so the
@@ -1007,6 +1025,7 @@ class StreamScreenViewModel @Inject constructor(
                                 streams = own,
                                 inputs = autoPlayInputs.allowing(serverFirstNames),
                                 debridStreamPreferences = debridPreferences,
+                                runtimeMs = runtimeMs(),
                                 rules = selectionRules,
                                 originalLanguage = contentLanguage,
                                 anime = animeTitle(),
@@ -1031,7 +1050,8 @@ class StreamScreenViewModel @Inject constructor(
                             installedAddonOrder = installedAddonOrder,
                             preferences = latestDebridStreamPreferences,
                             preferredServerNames = preferredServerNames,
-                            rulesVersion = AutoPlaySelection.rulesVersion(selectionRules)
+                            rulesVersion = AutoPlaySelection.rulesVersion(selectionRules),
+                            runtimeMs = AutoPlaySelection.rankedLength(selectionRules, runtimeMs())
                         ),
                         streams = allStreams,
                         identityOf = { it.badgeMergeKey() }
@@ -1052,6 +1072,7 @@ class StreamScreenViewModel @Inject constructor(
                                     streams = allStreams,
                                     inputs = autoPlayInputs,
                                     debridStreamPreferences = debridPreferences,
+                                    runtimeMs = runtimeMs(),
                                     rules = selectionRules,
                                     originalLanguage = contentLanguage,
                                     anime = animeTitle(),
@@ -1196,7 +1217,8 @@ class StreamScreenViewModel @Inject constructor(
                         season = season,
                         episode = episode,
                         playerSettings = playerSettings,
-                        installedAddonNames = installedAddonOrder.toSet()
+                        installedAddonNames = installedAddonOrder.toSet(),
+                        runtimeMs = runtimeMs()
                     ) { original, prepared ->
                         updateUiStateIfChanged { state ->
                             val updatedGroups = directDebridStreamPreparer.replacePreparedStream(
@@ -1305,6 +1327,7 @@ class StreamScreenViewModel @Inject constructor(
                                         streams = allStreams,
                                         inputs = autoPlayInputs,
                                         debridStreamPreferences = debridPreferences,
+                                        runtimeMs = runtimeMs(),
                                         bingeGroupOnly = true,
                                         rules = selectionRules,
                                         originalLanguage = contentLanguage,
@@ -1813,7 +1836,7 @@ class StreamScreenViewModel @Inject constructor(
             val metaYear = meta.releaseInfo
                 ?.substringBefore("-")
                 ?.takeIf { it.isNotBlank() }
-            val metaRuntime = extractRuntimeMinutes(meta)
+            val metaRuntime = TitleKind.lengthMinutes(meta, season, episode)
 
             _uiState.update { state ->
                 val posterValue = state.poster ?: meta.poster
@@ -1841,14 +1864,10 @@ class StreamScreenViewModel @Inject constructor(
                     )
                 }
             }
+            // The same for the length: without it the list can't tell what fits the speed.
+            val shown = _uiState.value.allStreams
+            if (shown.isNotEmpty() && runtimeMs() != rankedRuntimeMs) scheduleRanking(shown)
         }
-    }
-
-    private fun extractRuntimeMinutes(meta: Meta): Int? {
-        if (season != null && episode != null) {
-            return meta.videos.firstOrNull { it.season == season && it.episode == episode }?.runtime
-        }
-        return parseRuntimeMinutes(meta.runtime)
     }
 
     private suspend fun arrangeUsenetOutcomes(unplayable: com.nuvio.tv.core.usenet.UnplayableReleases) {
@@ -1901,7 +1920,11 @@ class StreamScreenViewModel @Inject constructor(
         contentType, contentId, videoId, season, episode, genresOf(_uiState.value.genres ?: genres), contentLanguage
     )
 
-    private fun runtimeMs(): Long? = _uiState.value.runtime?.takeIf { it > 0 }?.let { it * 60_000L }
+    private fun runtimeMs(): Long? {
+        val known = _uiState.value.runtime?.takeIf { it > 0 }
+            ?: TitleKind.lengthMinutes(metaRepository.getCachedMeta(contentType, contentId ?: videoId.substringBefore(":")), season, episode)
+        return TitleKind.lengthMs(known)
+    }
 
     private fun currentRanking(rules: StreamRules): StreamRanking? =
         ranking?.takeIf { it.rules.version == rules.version && it.sortOverride == sortOverride }
@@ -1942,7 +1965,7 @@ class StreamScreenViewModel @Inject constructor(
                 rows = ordered.map { StreamRowInfo(Tier.OTHER, emptyList()) },
                 total = ordered.size, sort = sort, sortChanged = sortOverride != null,
                 addonOrder = sort == ListSort.SOURCE_ORDER,
-                filters = visitFilters.filterValues { it != FilterState.SHOW }, ranked = false, style = rules.style
+                filters = visitFilters.filterValues { it != FilterState.SHOW }, ranked = false, style = rules.style, plain = rules.plainList
             ))
         }
         return current.cut(chosen, visitFilters, sort, ::groupStreamsByProvider, expanded = shownMore, capPairs = true, grouped = true)
@@ -1957,6 +1980,7 @@ class StreamScreenViewModel @Inject constructor(
             val anime = animeTitle()
             val airing = airingSeason()
             rankedAiringSeason = airing
+            rankedRuntimeMs = runtime
             listOrderJob = viewModelScope.launch(Dispatchers.Default) {
                 val next = StreamRanking.rank(all, rules, override, runtime, ::groupStreamsByProvider, contentLanguage, anime, airing) { it.badgeMergeKey() }
                 ensureActive()
@@ -3308,7 +3332,12 @@ private fun formatMB(context: android.content.Context, bytes: Long): String =
     context.getString(R.string.unit_size_mb, String.format("%.1f", bytes / 1_048_576.0))
 
 /** Whether a source in the priority order has answered, read from what the search still waits for. */
-internal fun answeredBy(key: com.nuvio.tv.core.streamrules.SourceKey, allButPlugins: Boolean, searching: Set<String>?): Boolean = when (key.kind) {
+internal fun answeredBy(key: com.nuvio.tv.core.streamrules.SourceKey, allButPlugins: Boolean, searching: Set<String>?, usenetOwed: Boolean = false): Boolean = when {
+    key.kind == com.nuvio.tv.core.streamrules.SourceKind.USENET && usenetOwed -> false
+    else -> answeredWithoutUsenetDebt(key, allButPlugins, searching)
+}
+
+private fun answeredWithoutUsenetDebt(key: com.nuvio.tv.core.streamrules.SourceKey, allButPlugins: Boolean, searching: Set<String>?): Boolean = when (key.kind) {
     com.nuvio.tv.core.streamrules.SourceKind.PLUGIN -> false
     com.nuvio.tv.core.streamrules.SourceKind.ADDON, com.nuvio.tv.core.streamrules.SourceKind.USENET ->
         allButPlugins || (searching != null && key.id !in searching)

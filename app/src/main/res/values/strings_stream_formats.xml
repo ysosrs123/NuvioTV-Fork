@@ -191,7 +191,7 @@
     <!-- Add-on modes -->
     <string name="addon_mode_dialog_sub">%1$s already sorts its streams. Choose how Arc treats them.</string>
     <string name="addon_mode_addon">Let my add-on decide</string>
-    <string name="addon_mode_addon_sub">Keeps its order. Arc only hides what this TV can\'t play.</string>
+    <string name="addon_mode_addon_sub">Keeps its order. Arc hides what this TV can\'t play and what you set to Never.</string>
     <string name="addon_mode_blend">Blend</string>
     <string name="addon_mode_blend_sub">Keeps its order inside Arc\'s groups: Best match, Also good and so on.</string>
     <string name="addon_mode_arc">Arc decides</string>

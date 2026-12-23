@@ -123,12 +123,45 @@ class StreamChoiceStyledTest {
     }
 
     @Test
+    fun `a small episode in a cached season pack does not sit under may buffer`() {
+        val episode = stream("Show.S01-S05.2160p.HEVC.DD5.1\nShow - S02E11.mp4\n💾 1.48 GB", cache = StreamDebridCacheState.CACHED)
+        val cached = episode.copy(debridCacheStatus = episode.debridCacheStatus!!.copy(cachedSize = 108_662_672_589L))
+        val item = StreamChoice.rank(listOf(cached), rules(ViewingStyle.RECOMMENDED), runtimeMs = 57L * 60 * 1000).shown.single()
+        assertEquals(Tier.BEST, item.tier)
+        assertTrue(item.traits.bitrateMbps!! < 5.0)
+    }
+
+    @Test
     fun `an add-on that decides keeps its own order`() {
         val streams = filmList()
         val r = rules(ViewingStyle.HOME_CINEMA).copy(aggregators = mapOf("AIOStreams" to AggregatorMode.ADDON_DECIDES))
         val list = rank(r, streams)
         val incoming = streams.filter { s -> list.shown.any { it.stream === s } }
         assertEquals(incoming, list.streams)
+    }
+
+    @Test
+    fun `an add-on that decides still loses what the viewer set to Never, but not what the style hides`() {
+        val av1 = stream("Film.1080p.WEB-DL.AV1.Opus.5.1-GRP", addon = "AIOStreams", sizeBytes = 3 * GB)
+        val av1ThreeD = stream("Film.1080p.3D.BluRay.AV1-GRP", addon = "AIOStreams", sizeBytes = 5 * GB)
+        val threeD = stream("Film.1080p.3D.BluRay.x264-GRP", addon = "AIOStreams", sizeBytes = 8 * GB)
+        val hevc = stream("Film.1080p.WEB-DL.HEVC.DDP5.1-GRP", addon = "AIOStreams", sizeBytes = 4 * GB)
+        val r = rules(ViewingStyle.RECOMMENDED, extra = mapOf(Trait.Codec(VideoCodec.AV1) to Choice.NEVER))
+            .copy(aggregators = mapOf("AIOStreams" to AggregatorMode.ADDON_DECIDES))
+        val list = rank(r, listOf(av1, av1ThreeD, threeD, hevc))
+        assertEquals(listOf(threeD, hevc), list.streams)
+        assertEquals(setOf(av1, av1ThreeD), list.hidden.map { it.stream }.toSet())
+        assertTrue(list.hidden.all { it.tier == Tier.HIDDEN_BY_STYLE && it.reasons.first().kind == ReasonKind.NEVER_CHOICE })
+        assertEquals(threeD, StreamChoice.pick(list, r, Purpose.AUTO_PLAY)?.stream)
+    }
+
+    @Test
+    fun `low quality groups set to Never are hidden for an add-on that decides`() {
+        val low = stream("Film.1080p.WEB-DL.x264-RARBG", addon = "AIOStreams", sizeBytes = 2 * GB)
+        val fine = stream("Film.1080p.WEB-DL.HEVC.DDP5.1-GRP", addon = "AIOStreams", sizeBytes = 4 * GB)
+        val r = rules(ViewingStyle.RECOMMENDED).copy(aggregators = mapOf("AIOStreams" to AggregatorMode.ADDON_DECIDES))
+        assertEquals(listOf(low, fine), rank(r, listOf(low, fine)).streams)
+        assertEquals(listOf(fine), rank(r.copy(trusted = TrustedSettings(lowQuality = Choice.NEVER)), listOf(low, fine)).streams)
     }
 
     @Test
@@ -179,6 +212,23 @@ class StreamChoiceStyledTest {
     }
 
     @Test
+    fun `with the speed switch off the big remux takes its place by quality and keeps the warning`() {
+        val slowLine = rules(ViewingStyle.HOME_CINEMA, device = dvTv.copy(speedMbps = 60.0))
+        assertEquals(Tier.MAY_BUFFER, rank(slowLine).shown.first { it.traits.source == SourceType.REMUX && it.traits.resolution == 2160 }.tier)
+        val off = slowLine.copy(stayWithinSpeed = false)
+        val list = rank(off)
+        val top = list.shown.first()
+        assertEquals(SourceType.REMUX, top.traits.source)
+        assertEquals(2160, top.traits.resolution)
+        assertEquals(Tier.BEST, top.tier)
+        assertTrue(top.reasons.any { it.kind == ReasonKind.MAY_BUFFER })
+        assertFalse(top.reasons.any { it.kind == ReasonKind.FITS_SPEED })
+        assertTrue(list.shown.none { it.tier == Tier.MAY_BUFFER })
+        assertEquals(top.stream, StreamChoice.pick(list, off, Purpose.PLAY_BEST)!!.stream)
+        assertTrue(slowLine.version != off.version)
+    }
+
+    @Test
     fun `only a stream that fits says it fits the speed`() {
         val shown = rank(rules(ViewingStyle.RECOMMENDED)).shown
         val slow = shown.filter { it.tier == Tier.MAY_BUFFER }
@@ -208,6 +258,20 @@ class StreamChoiceStyledTest {
         val list = rank(soundbar(setOf(AudioFormat.DDP, AudioFormat.ATMOS)), listOf(losslessAtmos, plusAtmos))
         assertEquals(plusAtmos, list.shown.first().stream)
         assertTrue(list.shown.none { item -> item.reasons.any { it.kind == ReasonKind.LOSSLESS } })
+
+    }
+
+    @Test
+    fun `a TrueHD Atmos copy with a Dolby Digital core does not promise Atmos to a soundbar that only takes Dolby Digital Plus`() {
+        val ubi = stream("Film.2160p.BDRip.HEVC.DV.TrueHD.7.1.Atmos.DD.5.1-UBi", sizeBytes = 17 * GB)
+        val bar = soundbar(setOf(AudioFormat.DDP, AudioFormat.ATMOS))
+        val item = rank(bar, listOf(ubi)).shown.single()
+        assertTrue(item.reasons.none { it.kind == ReasonKind.ATMOS })
+        assertTrue(item.reasons.none { it.kind == ReasonKind.LOSSLESS })
+        val takesTrueHd = rank(soundbar(setOf(AudioFormat.TRUEHD, AudioFormat.DDP, AudioFormat.ATMOS)), listOf(ubi)).shown.single()
+        assertTrue(takesTrueHd.reasons.any { it.kind == ReasonKind.ATMOS })
+        val plus = rank(bar, listOf(plusAtmos)).shown.single()
+        assertTrue(plus.reasons.any { it.kind == ReasonKind.ATMOS })
     }
 
     @Test
@@ -232,5 +296,25 @@ class StreamChoiceStyledTest {
         assertEquals(ReasonKind.SOURCE_PRIORITY, pick.reasons.first().kind)
         val plain = StreamChoice.pick(rank(rules(ViewingStyle.HOME_CINEMA), listOf(remux, own)), rules(ViewingStyle.HOME_CINEMA), Purpose.PLAY_BEST)!!
         assertTrue(plain.reasons.none { it.kind == ReasonKind.SOURCE_PRIORITY })
+    }
+
+    @Test
+    fun `best quality auto play takes the style's own top stream`() {
+        val bestQuality = AutoPlayRules(mode = StreamAutoPlayMode.QUALITY_RANK)
+        listOf(ViewingStyle.RECOMMENDED, ViewingStyle.HOME_CINEMA, ViewingStyle.HD_1080, ViewingStyle.DATA_SAVER).forEach { style ->
+            val r = rules(style).copy(autoPlay = bestQuality)
+            val list = rank(r)
+            assertEquals(style.name, list.shown.first().stream, StreamChoice.pick(list, r, Purpose.AUTO_PLAY)!!.stream)
+            assertEquals(style.name, list.shown.first().stream, StreamChoice.pick(list, r, Purpose.NEXT_EPISODE)!!.stream)
+        }
+    }
+
+    @Test
+    fun `best quality auto play agrees with the list when labels and size disagree`() {
+        val large = stream("Film.2160p.WEB-DL.HDR10.H.265-GRP", sizeBytes = 13 * GB)
+        val small = stream("Film.2160p.WEB-DL.DV.HDR10.TrueHD.Atmos.7.1.H.265-GRP", sizeBytes = 3 * GB)
+        val r = rules(ViewingStyle.HOME_CINEMA).copy(autoPlay = AutoPlayRules(mode = StreamAutoPlayMode.QUALITY_RANK))
+        val list = rank(r, listOf(small, large))
+        assertEquals(list.shown.first().stream, StreamChoice.pick(list, r, Purpose.AUTO_PLAY)!!.stream)
     }
 }

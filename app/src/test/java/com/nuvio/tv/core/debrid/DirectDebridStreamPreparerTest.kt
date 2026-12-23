@@ -18,7 +18,7 @@ class DirectDebridStreamPreparerTest {
         coEvery { resolver.cachedPlayableStream(any(), any(), any()) } returns null
         val preparer = DirectDebridStreamPreparer(store, resolver)
         for (enabled in listOf(false, true)) {
-            preparer.prepare(listOf(stream(7)), null, null, PlayerSettings(speculativeStreamSearchEnabled = enabled), emptySet()) { _, _ -> fail("No cached link") }
+            preparer.prepare(listOf(stream(7)), null, null, PlayerSettings(speculativeStreamSearchEnabled = enabled), emptySet(), null) { _, _ -> fail("No cached link") }
         }
         coVerify(exactly = 2) { resolver.cachedPlayableStream(any(), any(), any()) }
         coVerify(exactly = 0) { resolver.resolveToPlayableStream(any(), any(), any()) }
@@ -33,7 +33,7 @@ class DirectDebridStreamPreparerTest {
         coEvery { resolver.shouldResolveToPlayableStream(original) } returns true
         coEvery { resolver.cachedPlayableStream(original, null, null) } returns cached
         var reused: Stream? = null
-        DirectDebridStreamPreparer(store, resolver).prepare(listOf(original), null, null, PlayerSettings(), emptySet()) { _, result -> reused = result }
+        DirectDebridStreamPreparer(store, resolver).prepare(listOf(original), null, null, PlayerSettings(), emptySet(), null) { _, result -> reused = result }
         assertEquals(cached, reused)
         coVerify(exactly = 0) { resolver.resolveToPlayableStream(any(), any(), any()) }
     }

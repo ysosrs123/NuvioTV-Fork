@@ -99,7 +99,7 @@ internal fun PlaybackStreamSelectionSection(
 
     SettingsActionRow(
         title = stringResource(R.string.autoplay_stream_selection),
-        subtitle = null,
+        subtitle = if (settings.streamAutoPlayMode == StreamAutoPlayMode.QUALITY_RANK) bestQualityUnderStyle() else null,
         value = when (settings.streamAutoPlayMode) {
             StreamAutoPlayMode.MANUAL -> stringResource(R.string.autoplay_mode_manual)
             StreamAutoPlayMode.FIRST_STREAM -> stringResource(R.string.autoplay_mode_first)
@@ -109,12 +109,12 @@ internal fun PlaybackStreamSelectionSection(
         onClick = { onOpenDialog(PlaybackDialog.STREAM_AUTO_PLAY_MODE) }
     )
 
-    SettingsActionRow(
-        title = stringResource(R.string.stream_sort_sources),
-        subtitle = sortSourcesSubtitle(),
+    SortSourcesRow(
         value = stringResource(settings.streamListSort.label()),
         onClick = { onOpenDialog(PlaybackDialog.STREAM_LIST_SORT) }
     )
+
+    StreamListExtrasRow()
 
     if (settings.streamAutoPlayMode == StreamAutoPlayMode.REGEX_MATCH) {
         SettingsActionRow(
@@ -491,7 +491,7 @@ private fun StreamAutoPlayModeDialog(
         SettingsPickerOption(StreamAutoPlayMode.MANUAL, stringResource(R.string.autoplay_mode_manual), stringResource(R.string.autoplay_mode_manual_desc)),
         SettingsPickerOption(StreamAutoPlayMode.FIRST_STREAM, stringResource(R.string.autoplay_mode_first), stringResource(R.string.autoplay_mode_first_desc)),
         SettingsPickerOption(StreamAutoPlayMode.REGEX_MATCH, stringResource(R.string.autoplay_mode_regex), stringResource(R.string.autoplay_mode_regex_desc)),
-        SettingsPickerOption(StreamAutoPlayMode.QUALITY_RANK, stringResource(R.string.autoplay_mode_quality), stringResource(R.string.autoplay_mode_quality_desc))
+        SettingsPickerOption(StreamAutoPlayMode.QUALITY_RANK, stringResource(R.string.autoplay_mode_quality), bestQualityUnderStyle() ?: stringResource(R.string.autoplay_mode_quality_desc))
     )
 
     SettingsSingleChoiceDialog(

@@ -23,8 +23,46 @@ data class SourcePrefetchSignal(
     /** The size badge counts in units of 1000, as the winner's own text writes its size. */
     val decimalFileSize: Boolean = false,
     /** Picked by a viewing style: the line starts with "Best match". Custom keeps today's line. */
-    val bestMatch: Boolean = false
+    val bestMatch: Boolean = false,
+    /** While searching: how many sources were asked and how many have answered; 0 asked when not known yet. */
+    val asked: Int = 0,
+    val answered: Int = 0
 )
+
+/** How far the newest source search has come. */
+data class SourceSearchProgress(
+    val type: String,
+    val videoId: String,
+    val season: Int?,
+    val episode: Int?,
+    val asked: Int,
+    val answered: Int = 0
+)
+
+/** Counts the sources of the newest search. An older search still ending does not change its count. */
+internal class SourceSearchCounter {
+    private var token: Any? = null
+    private val state = kotlinx.coroutines.flow.MutableStateFlow<SourceSearchProgress?>(null)
+    val progress: kotlinx.coroutines.flow.StateFlow<SourceSearchProgress?> = state
+
+    /** Starts a count; the result is called once for each source that has answered. */
+    @Synchronized fun begin(progress: SourceSearchProgress): () -> Unit {
+        val mine = Any()
+        token = mine
+        state.value = progress
+        return { answered(mine) }
+    }
+
+    @Synchronized private fun answered(search: Any) {
+        val now = state.value ?: return
+        if (token === search && now.answered < now.asked) state.value = now.copy(answered = now.answered + 1)
+    }
+}
+
+/** The count belongs to a search that is still running; a found or empty line has none. */
+internal fun SourcePrefetchSignal.withProgress(progress: SourceSearchProgress?): SourcePrefetchSignal =
+    if (progress == null || phase != SourcePrefetchPhase.SEARCHING) this
+    else copy(asked = progress.asked, answered = progress.answered)
 
 /** The winner's size for the line, and whether its own text counts it in units of 1000. */
 internal fun sourceLineFileSize(stream: com.nuvio.tv.domain.model.Stream): Pair<Long?, Boolean> {
@@ -54,9 +92,13 @@ internal class SourcePrefetchSignalStore {
     val signals: kotlinx.coroutines.flow.StateFlow<SourcePrefetchSignal?> = state
     private var generation = 0L
 
-    @Synchronized fun begin(key: String): Long {
+    /** [keepLine] leaves what the line already shows for [key] in place until the new answer. */
+    @Synchronized fun begin(key: String, keepLine: Boolean = false): Long {
         generation++
-        state.value = SourcePrefetchSignal(key, SourcePrefetchPhase.SEARCHING, null)
+        val shown = state.value
+        if (!keepLine || shown?.uiKey != key) {
+            state.value = SourcePrefetchSignal(key, SourcePrefetchPhase.SEARCHING, null)
+        }
         return generation
     }
 

@@ -95,4 +95,29 @@ class SourcePrefetchSignalTest {
         assertEquals(300L, store.signals.value?.fileSizeBytes)
         assertEquals(SourcePrefetchPhase.READY, store.signals.value?.phase)
     }
+
+    @Test fun `the count follows the newest search and never passes the sources asked`() {
+        val counter = SourceSearchCounter()
+        assertNull(counter.progress.value)
+        val first = counter.begin(SourceSearchProgress("movie", "tt1", null, null, asked = 2))
+        first()
+        assertEquals(1, counter.progress.value?.answered)
+        val second = counter.begin(SourceSearchProgress("movie", "tt1", null, null, asked = 3))
+        assertEquals(0, counter.progress.value?.answered)
+        first()
+        assertEquals("a replaced search still ending", 0, counter.progress.value?.answered)
+        repeat(5) { second() }
+        assertEquals(3, counter.progress.value?.answered)
+    }
+
+    @Test fun `only a searching line carries the count`() {
+        val progress = SourceSearchProgress("movie", "tt1", null, null, asked = 5, answered = 3)
+        val searching = SourcePrefetchSignal("a", SourcePrefetchPhase.SEARCHING, null)
+        assertEquals(searching.copy(asked = 5, answered = 3), searching.withProgress(progress))
+        assertSame(searching, searching.withProgress(null))
+        listOf(SourcePrefetchPhase.RANKED, SourcePrefetchPhase.READY, SourcePrefetchPhase.EMPTY).forEach { phase ->
+            val done = SourcePrefetchSignal("a", phase, null)
+            assertSame(done, done.withProgress(progress))
+        }
+    }
 }

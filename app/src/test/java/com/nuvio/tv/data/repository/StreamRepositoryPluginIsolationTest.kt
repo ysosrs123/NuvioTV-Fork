@@ -648,6 +648,18 @@ class StreamRepositoryPluginIsolationTest {
     }
 
     @Test
+    fun `the count takes in every source asked, a failing one too`() = runBlocking {
+        val harness = newHarness(emptyList(), addons = listOf(compatibleAddon(), failingAddon()), health = emptyMap())
+
+        withTimeout(2_000) { harness.repository.getStreamsForPrefetch("movie", "tt1341338", null, null).toList() }
+
+        val progress = harness.repository.searchProgress.value
+        assertEquals("tt1341338", progress?.videoId)
+        assertEquals(2, progress?.asked)
+        assertEquals(2, progress?.answered)
+    }
+
+    @Test
     fun `a search before Play leaves out an add-on that keeps failing and reports it`() = runBlocking {
         val harness = newHarness(emptyList(), addons = listOf(compatibleAddon(), failingAddon()),
             health = mapOf(failingKey() to failingRecord()))

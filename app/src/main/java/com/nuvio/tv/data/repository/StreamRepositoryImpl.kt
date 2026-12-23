@@ -76,6 +76,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
@@ -185,13 +186,17 @@ class StreamRepositoryImpl @Inject constructor(
         searchControlScope.launch { streamSearchSessions.cancelSearchMode(CONTINUE_PLUGIN_SEARCH_MODE) }
     }
 
-    private val sourcesAnsweredExceptPlugins: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+    /** By title, the search whose add-ons and servers have all answered; a stopped search clears only its own mark. */
+    private val sourcesAnsweredExceptPlugins = java.util.concurrent.ConcurrentHashMap<String, Any>()
 
     override fun sourcesAnsweredExceptPlugins(type: String, videoId: String, season: Int?, episode: Int?): Boolean =
-        pluginSearchKey(type, videoId, season, episode) in sourcesAnsweredExceptPlugins
+        sourcesAnsweredExceptPlugins.containsKey(pluginSearchKey(type, videoId, season, episode))
 
     /** Add-ons (and built-in Usenet) still searching for a title, by name; one that answered, empty or failed is gone. */
     private val sourcesInFlight = java.util.concurrent.ConcurrentHashMap<String, MutableSet<String>>()
+
+    private val searchCounter = com.nuvio.tv.core.stream.SourceSearchCounter()
+    override val searchProgress = searchCounter.progress
 
     override fun sourcesStillSearching(type: String, videoId: String, season: Int?, episode: Int?): Set<String>? {
         val key = pluginSearchKey(type, videoId, season, episode)
@@ -540,7 +545,8 @@ class StreamRepositoryImpl @Inject constructor(
         val addonTimeoutMs = addonStreamTimeoutMs()
         val searchKey = pluginSearchKey(type, videoId, season, episode)
         // A side search fills in a few add-ons for a list already shown; what the title's own search knows stays.
-        if (!sideSearch) sourcesAnsweredExceptPlugins -= searchKey
+        val search = Any()
+        if (!sideSearch) sourcesAnsweredExceptPlugins.remove(searchKey)
 
         try {
             // A series started from a plugin keeps the next episode on that plugin.
@@ -587,6 +593,13 @@ class StreamRepositoryImpl @Inject constructor(
                 inFlight += streamAddons.map { it.displayName }
                 if (searchesUsenet) inFlight += BuiltInUsenetService.GROUP_NAME
                 if (!sideSearch) sourcesInFlight[searchKey] = inFlight
+                val sourceAnswered = if (sideSearch) ({}) else searchCounter.begin(
+                    com.nuvio.tv.core.stream.SourceSearchProgress(
+                        type, videoId, season, episode,
+                        asked = otherJobs + if (hasCompatiblePlugins) 1 else 0
+                    )
+                )
+                fun Job.countAnswer() = invokeOnCompletion { if (it == null) sourceAnswered() }
 
                 launch {
                     var counted = false
@@ -617,7 +630,7 @@ class StreamRepositoryImpl @Inject constructor(
                         inFlight -= BuiltInUsenetService.GROUP_NAME
                         finishJob(otherSource = searchesUsenet)
                     }
-                }
+                }.also { if (searchesUsenet) it.countAnswer() }
 
                 val serverAddonId = resolveAddonVideoId?.takeIf { streamAddons.isNotEmpty() }?.let { lookup -> async { lookup() } }
                 val addonLanes = StreamAddonFanOut.limit(boxTotalMemBytes, streamAddons.size)?.let { lanes ->
@@ -754,7 +767,7 @@ class StreamRepositoryImpl @Inject constructor(
                             recordAddonHealth(addon.baseUrl, addonOutcome, addonMs, addonCode)
                             finishJob(otherSource = true)
                         }
-                    }.invokeOnCompletion { inFlight -= addon.displayName }
+                    }.also { it.countAnswer() }.invokeOnCompletion { inFlight -= addon.displayName }
                 }
 
                 serverSources.forEach { source ->
@@ -808,7 +821,7 @@ class StreamRepositoryImpl @Inject constructor(
                             )
                             finishJob(otherSource = true)
                         }
-                    }
+                    }.countAnswer()
                 }
 
                 launch {
@@ -876,7 +889,7 @@ class StreamRepositoryImpl @Inject constructor(
                         )
                         finishJob(otherSource = false)
                     }
-                }
+                }.also { if (hasCompatiblePlugins) it.countAnswer() }
 
                 // Emit results as they arrive. Greedily drain
                 // whatever has already queued before annotating, so all groups
@@ -891,7 +904,7 @@ class StreamRepositoryImpl @Inject constructor(
                         batch += more
                     }
                     val othersDone = batch.removeAll { it === StreamSourceUpdate.OthersDone }
-                    if (othersDone) sourcesAnsweredExceptPlugins += searchKey
+                    if (othersDone) sourcesAnsweredExceptPlugins[searchKey] = search
                     val usenetDone = batch.removeAll { it === StreamSourceUpdate.UsenetDone }
                     // Each Usenet update replaces the whole snapshot: sorting, deduplication or the result limit
                     // can remove releases from a group emitted before.
@@ -959,7 +972,7 @@ class StreamRepositoryImpl @Inject constructor(
             Log.e(TAG, "Failed to fetch streams: ${e.message}", e)
             emit(NetworkResult.Error(e.message ?: context.getString(com.nuvio.tv.R.string.stream_error_fetch_failed)))
         } finally {
-            if (!sideSearch) sourcesAnsweredExceptPlugins -= searchKey
+            if (!sideSearch) sourcesAnsweredExceptPlugins.remove(searchKey, search)
         }
     }
 

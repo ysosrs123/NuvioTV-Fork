@@ -26,6 +26,10 @@ interface StreamRepository {
         type: String, videoId: String, season: Int?, episode: Int?, baseUrls: List<String>
     ): Flow<NetworkResult<List<AddonStreams>>> = kotlinx.coroutines.flow.emptyFlow()
 
+    /** How many sources the newest full search asked and how many have answered. */
+    val searchProgress: kotlinx.coroutines.flow.StateFlow<com.nuvio.tv.core.stream.SourceSearchProgress?>
+        get() = kotlinx.coroutines.flow.MutableStateFlow(null)
+
     /** Suspends local plugin work while playback owns the device, then resumes the same search. */
     fun setLocalPluginSearchPaused(paused: Boolean)
 

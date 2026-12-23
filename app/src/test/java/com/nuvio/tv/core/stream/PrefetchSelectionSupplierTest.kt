@@ -33,7 +33,7 @@ class PrefetchSelectionSupplierTest {
             val supplier = PrefetchSelectionSupplier(settings, addons, mockk(), debrid, badges, mockk(relaxed = true))
             val stream = Stream("Test", "Test", null,
                 "http://127.0.0.1:${server.localPort}/grab", null, null, null, null, null, "Test", null)
-            val result = supplier.rankForPrefetch(listOf(AddonStreams("Test", null, listOf(stream))), "title", null, null, uiKey = "test")
+            val result = supplier.rankForPrefetch(listOf(AddonStreams("Test", null, listOf(stream))), "title", null, null, uiKey = "test", runtimeMs = null)
             assertEquals(stream, result?.winner)
             assertEquals(SourcePrefetchPhase.RANKED, supplier.uiSignals.value?.phase)
             try {
@@ -64,7 +64,7 @@ class PrefetchSelectionSupplierTest {
 
         assertEquals(
             low,
-            supplier.rankForPrefetch(streams, "title", null, null, uiKey = "sort-source-order")?.winner
+            supplier.rankForPrefetch(streams, "title", null, null, uiKey = "sort-source-order", runtimeMs = null)?.winner
         )
 
         every { settings.playerSettings } returns flowOf(PlayerSettings(
@@ -75,7 +75,7 @@ class PrefetchSelectionSupplierTest {
         ))
         assertEquals(
             high,
-            supplier.rankForPrefetch(streams, "title", null, null, uiKey = "sort-best-quality")?.winner
+            supplier.rankForPrefetch(streams, "title", null, null, uiKey = "sort-best-quality", runtimeMs = null)?.winner
         )
 
         every { settings.playerSettings } returns flowOf(PlayerSettings(
@@ -86,7 +86,7 @@ class PrefetchSelectionSupplierTest {
         ))
         assertEquals(
             high,
-            supplier.rankForPrefetch(streams, "title", null, null, uiKey = "sort-resolution-size")?.winner
+            supplier.rankForPrefetch(streams, "title", null, null, uiKey = "sort-resolution-size", runtimeMs = null)?.winner
         )
     }
 
@@ -117,10 +117,10 @@ class PrefetchSelectionSupplierTest {
         )
         val groups = listOf(AddonStreams("Addon", null, listOf(addonStream)), AddonStreams("Plex · Home", null, listOf(plex)))
 
-        assertEquals(plex, supplier.rankForPrefetch(groups, "title", null, null, type = "movie", videoId = "tt1")?.winner)
+        assertEquals(plex, supplier.rankForPrefetch(groups, "title", null, null, type = "movie", videoId = "tt1", runtimeMs = null)?.winner)
 
         every { servers.autoPlayFirstNames("movie", "tt1") } returns emptySet()
-        assertEquals(addonStream, supplier.rankForPrefetch(groups, "title", null, null, type = "movie", videoId = "tt1")?.winner)
+        assertEquals(addonStream, supplier.rankForPrefetch(groups, "title", null, null, type = "movie", videoId = "tt1", runtimeMs = null)?.winner)
     }
 
     @Test fun `ranking names the server stream when a server has the title`() = runBlocking {
@@ -147,7 +147,8 @@ class PrefetchSelectionSupplierTest {
 
         val result = supplier.rankForPrefetch(
             listOf(AddonStreams("Addon", null, listOf(addonStream)), AddonStreams("Jellyfin · Den", null, listOf(serverStream))),
-            "title", null, null, uiKey = "server"
+            "title", null, null, uiKey = "server",
+            runtimeMs = null
         )
 
         assertEquals(serverStream, result?.winner)
@@ -182,7 +183,8 @@ class PrefetchSelectionSupplierTest {
 
         val result = supplier.rankForPrefetch(
             listOf(AddonStreams("Emby · Home", null, listOf(emby)), AddonStreams("Silo · Den", null, listOf(silo))),
-            "title", null, null, type = "movie", videoId = "tt1"
+            "title", null, null, type = "movie", videoId = "tt1",
+            runtimeMs = null
         )
 
         assertEquals(silo, result?.winner)

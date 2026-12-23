@@ -59,6 +59,10 @@ class StreamChoiceSettingsViewModel @Inject constructor(
 
     fun setSound(sound: SoundSystem) = viewModelScope.launch { store.setSound(sound) }
 
+    fun setListExtras(on: Boolean) = viewModelScope.launch { store.setListExtras(on) }
+
+    fun setStayWithinSpeed(on: Boolean) = viewModelScope.launch { store.setStayWithinSpeed(on) }
+
     fun runSpeedTest() {
         if (speedState.value == SpeedCheck.Running) return
         speedState.value = SpeedCheck.Running

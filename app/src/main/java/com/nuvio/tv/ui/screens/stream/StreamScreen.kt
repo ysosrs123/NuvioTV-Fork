@@ -1028,7 +1028,7 @@ private fun RightStreamSection(
         }
     }
     val chipListState = rememberLazyListState()
-    val listButtons = if (isLoading || (streams.isEmpty() && listView.filterCount == 0)) emptyList() else listOf(
+    val listButtons = if (isLoading || listView.plain || (streams.isEmpty() && listView.filterCount == 0)) emptyList() else listOf(
         com.nuvio.tv.ui.screens.player.TabRowButton(sortTitle(listView.sort), listView.sortChanged, Icons.Default.SwapVert, onOpenSort),
         com.nuvio.tv.ui.screens.player.TabRowButton(
             if (listView.filterCount > 0) stringResource(R.string.stream_list_filter_on, listView.filterCount)

@@ -78,7 +78,7 @@ fun AggregatorModeRows(viewModel: StreamFormatsViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var openFor by rememberSaveable { mutableStateOf<String?>(null) }
     state.aggregatorAddons.forEach { addon ->
-        val mode = FormatsCompiler.aggregatorMode(addon, addon in state.recognised, state.formats.aggregators)
+        val mode = FormatsCompiler.aggregatorMode(addon, state.formats.aggregators)
         SettingsActionRow(
             title = addon,
             subtitle = stringResource(mode.descriptionRes()),
@@ -94,7 +94,7 @@ fun AggregatorModeRows(viewModel: StreamFormatsViewModel = hiltViewModel()) {
         title = addon,
         subtitle = stringResource(R.string.addon_mode_dialog_sub, addon),
         options = options,
-        selectedValue = FormatsCompiler.aggregatorMode(addon, addon in state.recognised, state.formats.aggregators),
+        selectedValue = FormatsCompiler.aggregatorMode(addon, state.formats.aggregators),
         onOptionSelected = { viewModel.setAggregatorMode(addon, it); openFor = null },
         onDismiss = { openFor = null },
         width = 560.dp

@@ -1,23 +1,26 @@
 package com.nuvio.tv.core.usenet
 
 import android.content.Context
+import com.nuvio.tv.BuildConfig
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** How the app names itself to indexers and NZB servers unless the user sets a name: as a current NZBHydra2 does. */
-internal const val USENET_USER_AGENT = "NZBHydra2 9.4.0"
+/** How the app names itself to indexers unless the user sets a name. Its own name, so an indexer's rules apply to what it really is. */
+internal val USENET_USER_AGENT = "Nuvio/${BuildConfig.VERSION_NAME.ifBlank { "dev" }}"
 
-/** NZBHydra2 names itself only on searches; its NZB downloads go out as plain OkHttp, and some indexers refuse its name there. */
+/** NZB downloads go out as plain OkHttp. */
 internal const val USENET_DOWNLOAD_AGENT = "okhttp/4.11.0"
 
-/** Names that mean "automatic" when saved, including the defaults earlier builds used. */
-private val AUTOMATIC_USER_AGENTS = setOf(USENET_USER_AGENT, USENET_DOWNLOAD_AGENT, "NZBHydra2 9.3.4", "NZBHydra2", "Sonarr", "Sonarr/4.0", "Radarr/7.0")
+/** Names earlier builds saved as their own default, so they never were the user's choice. */
+private val EARLIER_DEFAULT_AGENTS = setOf("NZBHydra2 9.4.0", "NZBHydra2 9.3.4", "NZBHydra2", "Sonarr", "Sonarr/4.0", "Radarr/7.0")
 
-private fun customAgent(agent: String?): String =
-    agent?.trim()?.takeIf { isValidUserAgent(it) && it !in AUTOMATIC_USER_AGENTS }.orEmpty()
+private const val KEY_AGENTS_CHOSEN = "userAgentsChosen"
+
+private fun customAgent(agent: String?, automatic: String): String =
+    agent?.trim()?.takeIf { isValidUserAgent(it) && it != automatic }.orEmpty()
 
 internal const val USER_AGENT = "User-Agent"
 
@@ -62,8 +65,8 @@ class UsenetSettings @Inject constructor(@ApplicationContext private val context
         require(isValidUserAgent(configuration.downloadUserAgent.trim()))
         // Saving the default User-Agent stores nothing, so a later default still applies.
         val value = configuration.copy(
-            searchUserAgent = customAgent(configuration.searchUserAgent),
-            downloadUserAgent = customAgent(configuration.downloadUserAgent)
+            searchUserAgent = customAgent(configuration.searchUserAgent, USENET_USER_AGENT),
+            downloadUserAgent = customAgent(configuration.downloadUserAgent, USENET_DOWNLOAD_AGENT)
         )
         require(value.profile in listOf("low-memory", "balanced", "throughput"))
         require(value.readAhead in 0..512 && value.maxConnections in 0..4096)
@@ -85,6 +88,7 @@ class UsenetSettings @Inject constructor(@ApplicationContext private val context
             .putInt("fallbackMaxAttempts", value.fallbackMaxAttempts)
             .putString("searchUserAgent", value.searchUserAgent)
             .putString("downloadUserAgent", value.downloadUserAgent)
+            .putBoolean(KEY_AGENTS_CHOSEN, true)
             .remove("userAgent").apply()
         state.value = value
         UsenetSidecar.get(context).settingsChanged()
@@ -112,7 +116,12 @@ class UsenetSettings @Inject constructor(@ApplicationContext private val context
             val maxMissingArticles = prefs.getInt("maxMissingArticles", 5).coerceIn(1, 50)
             // Keep the old shared override for both until the separate fields have been saved.
             // An explicitly saved blank must stay automatic, without reviving the old override.
-            val legacyAgent = customAgent(prefs.getString("userAgent", null))
+            val legacyAgent = prefs.getString("userAgent", null)
+            // Before this was saved, a name equal to an old default was the app's, not the user's.
+            val agentsChosen = prefs.getBoolean(KEY_AGENTS_CHOSEN, false)
+            fun savedAgent(key: String, automatic: String): String =
+                customAgent(prefs.getString(key, legacyAgent), automatic)
+                    .takeUnless { !agentsChosen && (it in EARLIER_DEFAULT_AGENTS || it == USENET_DOWNLOAD_AGENT) }.orEmpty()
             return UsenetConfiguration(
                 profile = prefs.getString("profile", null)?.takeIf { it in listOf("low-memory", "balanced", "throughput") }
                     ?: defaultProfile(context),
@@ -129,8 +138,8 @@ class UsenetSettings @Inject constructor(@ApplicationContext private val context
                 maxConsecutiveMissing = prefs.getInt("maxConsecutiveMissing", 2).coerceIn(1, minOf(10, maxMissingArticles)),
                 fallbackEnabled = prefs.getBoolean("fallbackEnabled", false),
                 fallbackMaxAttempts = prefs.getInt("fallbackMaxAttempts", 5).coerceIn(1, 50),
-                searchUserAgent = customAgent(prefs.getString("searchUserAgent", legacyAgent)),
-                downloadUserAgent = customAgent(prefs.getString("downloadUserAgent", legacyAgent))
+                searchUserAgent = savedAgent("searchUserAgent", USENET_USER_AGENT),
+                downloadUserAgent = savedAgent("downloadUserAgent", USENET_DOWNLOAD_AGENT)
             )
         }
     }

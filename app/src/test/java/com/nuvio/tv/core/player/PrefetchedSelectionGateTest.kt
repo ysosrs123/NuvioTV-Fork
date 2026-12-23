@@ -42,7 +42,8 @@ class PrefetchedSelectionGateTest {
     ) = SelectionSnapshot(
         inputs = inputs(mode, listSort = listSort),
         installedAddonOrder = order,
-        preferences = prefs
+        preferences = prefs,
+        runtimeMs = null
     )
 
     private fun stream(name: String, sizeBytes: Long? = null) = Stream(

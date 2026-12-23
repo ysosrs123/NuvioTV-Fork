@@ -36,8 +36,8 @@ class AutoPlaySelectionRulesTest {
     @Test
     fun `no rules and custom rules pick exactly as today`() {
         val streams = filmList()
-        val today = AutoPlaySelection.select(streams, inputs, null)
-        assertEquals(today, AutoPlaySelection.select(streams, inputs, null, rules = StreamRules()))
+        val today = AutoPlaySelection.select(streams, inputs, null, runtimeMs = null)
+        assertEquals(today, AutoPlaySelection.select(streams, inputs, null, rules = StreamRules(), runtimeMs = null))
         assertEquals(StreamChoice.choose(streams, StreamRules.custom(inputs.autoPlayRules(), null), Purpose.AUTO_PLAY), today)
         assertEquals(0L, AutoPlaySelection.rulesVersion(StreamRules()))
     }
@@ -49,7 +49,7 @@ class AutoPlaySelectionRulesTest {
         val compiled = AutoPlaySelection.rulesFor(inputs, null, styled)
         assertEquals(inputs.autoPlayRules(), compiled.autoPlay)
         val expected = StreamChoice.choose(streams, compiled, Purpose.AUTO_PLAY)
-        assertEquals(expected, AutoPlaySelection.select(streams, inputs, null, rules = styled))
+        assertEquals(expected, AutoPlaySelection.select(streams, inputs, null, rules = styled, runtimeMs = null))
         assertTrue(ArcStreamPicks.lines().any { it.contains("decidedBy=style:hd_1080") })
         assertTrue(AutoPlaySelection.rulesVersion(styled) != 0L)
     }
@@ -65,7 +65,7 @@ class AutoPlaySelectionRulesTest {
     @Test
     fun `a pick made under other rules is ranked again live`() {
         val streams = filmList()
-        val snapshot = SelectionSnapshot(inputs, listOf("AIOStreams"), null, rulesVersion = AutoPlaySelection.rulesVersion(styled))
+        val snapshot = SelectionSnapshot(inputs, listOf("AIOStreams"), null, rulesVersion = AutoPlaySelection.rulesVersion(styled), runtimeMs = null)
         val prefetched = PrefetchedSelection(snapshot, streams.first(), streams)
         val now = snapshot.copy(rulesVersion = AutoPlaySelection.rulesVersion(styled.copy(style = ViewingStyle.HOME_CINEMA)))
         assertEquals(

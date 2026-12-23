@@ -26,7 +26,9 @@ data class SelectionSnapshot(
     /** Media servers listed first on the stream screen; they decide the order servers are ranked in. */
     val preferredServerNames: Set<String> = emptySet(),
     /** AutoPlaySelection.rulesVersion of the viewing style ranked under, so a pick from older rules is dropped. */
-    val rulesVersion: Long = 0L
+    val rulesVersion: Long = 0L,
+    /** AutoPlaySelection.rankedLength, so a pick made before the length was known is dropped once it is. */
+    val runtimeMs: Long?
 )
 
 /**

@@ -104,6 +104,7 @@ internal fun PlayerRuntimeController.tryFallbackToNextSourceAfterError(errorMess
                     triedKeys = tried,
                     failedAddonName = failedAddonName,
                     failedInfoHash = failedInfoHash,
+                    runtimeMs = rankingRuntimeMs(),
                     debridStreamPreferences = debridPreferences,
                     rules = compiledRules,
                     originalLanguage = contentLanguage,
@@ -164,6 +165,7 @@ internal fun nextSourceFallbackCandidate(
     triedKeys: Set<String>,
     failedAddonName: String?,
     failedInfoHash: String?,
+    runtimeMs: Long?,
     debridStreamPreferences: DebridStreamPreferences? = null,
     rules: StreamRules? = null,
     originalLanguage: String? = null,
@@ -181,6 +183,7 @@ internal fun nextSourceFallbackCandidate(
             AutoPlayRules.from(settings, installedAddonNames), debridStreamPreferences, rules
         ),
         purpose = Purpose.FALLBACK,
+        runtimeMs = runtimeMs,
         originalLanguage = originalLanguage,
         anime = anime,
         airingSeason = airingSeason

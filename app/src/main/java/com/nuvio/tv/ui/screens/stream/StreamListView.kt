@@ -47,7 +47,10 @@ data class StreamRowInfo(
     val item: RankedStream? = null,
     /** The add-on whose own heading this row sits under, when that add-on sorts for itself beside others. */
     val section: String? = null
-)
+) {
+    val warnsOfSpeed: Boolean get() = tier != Tier.HIDDEN_BY_STYLE && tier != Tier.HIDDEN_FOR_TV &&
+        (tier == Tier.MAY_BUFFER || reasons.any { it.kind == ReasonKind.MAY_BUFFER })
+}
 
 data class PlayBest(val stream: Stream, val reasons: List<Reason>, val addonFirstPick: String?)
 
@@ -80,7 +83,9 @@ data class StreamListView(
     /** The view holds one add-on only, set to "Let my add-on decide". */
     val ownOrder: Boolean = false,
     val parts: List<ListPart> = emptyList(),
-    val style: com.nuvio.tv.core.streamrules.ViewingStyle = com.nuvio.tv.core.streamrules.ViewingStyle.CUSTOM
+    val style: com.nuvio.tv.core.streamrules.ViewingStyle = com.nuvio.tv.core.streamrules.ViewingStyle.CUSTOM,
+    /** Extra controls on the streams page is off: links only, plus the hidden streams. */
+    val plain: Boolean = false
 ) {
     val filterCount: Int get() = filters.count { it.value != FilterState.SHOW }
 
@@ -313,7 +318,7 @@ internal class StreamRanking(
             fun count(rows: List<Pair<Stream, StreamRowInfo>>) = rows.count { row -> row.first.addonName.takeIf { it in sections } == name }
             ListPart(name, count(filtered), count(ordered))
         }
-        val (shown, more) = if (!capPairs || !inGroups) arranged to emptyMap<Tier, MoreInTier>()
+        val (shown, more) = if (!capPairs || rules.plainList || !inGroups) arranged to emptyMap<Tier, MoreInTier>()
             else StreamCap.apply(arranged, expanded) { it }
         val view = StreamListView(
             rows = shown.map { it.second },
@@ -326,6 +331,7 @@ internal class StreamRanking(
             ownOrder = ownOrder,
             parts = parts,
             style = rules.style,
+            plain = rules.plainList,
             filters = filters.filterValues { it != FilterState.SHOW },
             filterRows = StreamFilters.rows(visibleTraits, tvHidden.map { it.second.traits }, filters),
             hiddenByStyle = styleHidden.map { it.first },
@@ -357,10 +363,12 @@ internal class StreamRanking(
         Tier.HIDDEN_FOR_TV -> 5
     }
 
-    private fun info(item: RankedStream) = StreamRowInfo(item.tier, item.reasons, item.alsoOn.size, item.traits, item)
+    /** The plain list drops why the top one won, never its speed warning. */
+    private fun info(item: RankedStream) = StreamRowInfo(item.tier, if (rules.plainList && item.tier == Tier.BEST) item.reasons.filter { it.kind == ReasonKind.MAY_BUFFER } else item.reasons, item.alsoOn.size, item.traits, item)
 
     private fun playBest(view: List<Stream>): PlayBest? {
-        if (view.isEmpty()) return null
+        // Under the viewer's own rules it would only be the first link again.
+        if (view.isEmpty() || rules.isCustom || rules.plainList) return null
         val items = view.mapNotNull { stream -> shownByKey[keyOf(stream)]?.copy(stream = stream) }
         if (items.isEmpty()) return null
         val list = RankedList(ranked.rulesVersion, items, emptyList(), ranked.nothingMatched, items.map { it.stream })
@@ -368,7 +376,9 @@ internal class StreamRanking(
         val addon = pick.stream.addonName.takeIf {
             rules.aggregators[it] == com.nuvio.tv.core.streamrules.AggregatorMode.ADDON_DECIDES
         }
-        return PlayBest(pick.stream, pick.reasons, addon)
+        // Said only when Arc let it through on purpose: not when the whole list is over the speed, nor for an add-on's own pick.
+        val slow = pick.reasons.filter { it.kind == ReasonKind.MAY_BUFFER && !rules.stayWithinSpeed && addon == null }
+        return PlayBest(pick.stream, slow + pick.reasons.filter { it.kind != ReasonKind.MAY_BUFFER }, addon)
     }
 
     companion object {
@@ -437,7 +447,7 @@ internal class StreamListCutter(
         if (all.isNotEmpty() && (ranked == null || !ranked.covers(all))) schedule(all, current)
         if (ranked == null) {
             return StreamRanking.Cut(chosen, StreamListView(rows = chosen.map { StreamRowInfo(Tier.OTHER, emptyList()) },
-                total = chosen.size, sort = sort, ranked = false, style = current.style))
+                total = chosen.size, sort = sort, ranked = false, style = current.style, plain = current.plainList))
         }
         val cut = ranked.cut(chosen, emptyMap(), sort, { it }, grouped = true)
         val view = cut.view

@@ -7,7 +7,7 @@ import com.nuvio.tv.domain.model.Addon
 data class FormatsSettings(
     /** The viewer's own choices. They lie over the style's preset; DONT_MIND here clears a preset choice. */
     val choices: Map<Trait, Choice> = emptyMap(),
-    /** Add-on name to mode, as the viewer set it; recognised aggregators otherwise let the add-on decide. */
+    /** Add-on name to mode, as the viewer set it; without a mode Arc's rules cover the add-on. */
     val aggregators: Map<String, AggregatorMode> = emptyMap(),
     /** Null keeps today's order. */
     val sourcePriority: SourcePriority? = null
@@ -59,19 +59,12 @@ object FormatsCompiler {
             ?: choices(style, formats.copy(choices = emptyMap()))[trait]
             ?: Choice.DONT_MIND
 
-    /**
-     * Recognised aggregators (their names as streams carry them) let the add-on decide unless the viewer chose
-     * otherwise; Arc decides for the rest.
-     */
-    fun aggregators(recognised: Collection<String>, saved: Map<String, AggregatorMode>): Map<String, AggregatorMode> {
-        val out = LinkedHashMap<String, AggregatorMode>()
-        recognised.forEach { out[it] = AggregatorMode.ADDON_DECIDES }
-        out.putAll(saved)
-        return out.filterValues { it != AggregatorMode.ARC_DECIDES }
-    }
+    /** Arc decides for every add-on, aggregators too, unless the viewer chose otherwise. */
+    fun aggregators(saved: Map<String, AggregatorMode>): Map<String, AggregatorMode> =
+        saved.filterValues { it != AggregatorMode.ARC_DECIDES }
 
-    fun aggregatorMode(addon: String, recognised: Boolean, saved: Map<String, AggregatorMode>): AggregatorMode =
-        saved[addon] ?: if (recognised) AggregatorMode.ADDON_DECIDES else AggregatorMode.ARC_DECIDES
+    fun aggregatorMode(addon: String, saved: Map<String, AggregatorMode>): AggregatorMode =
+        saved[addon] ?: AggregatorMode.ARC_DECIDES
 }
 
 /** Add-ons that gather, filter and sort streams themselves, known by the name the stream list shows. */

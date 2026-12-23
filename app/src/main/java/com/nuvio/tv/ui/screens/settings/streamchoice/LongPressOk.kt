@@ -8,11 +8,12 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import com.nuvio.tv.ui.util.onMenuKey
 
 /** OK held down, as the system reports it. The release that ends the hold is swallowed so it doesn't click too. */
 internal fun Modifier.onLongPressOk(onHold: () -> Unit): Modifier = composed {
     val held = remember { BooleanArray(1) }
-    onPreviewKeyEvent { event ->
+    onMenuKey(onHold).onPreviewKeyEvent { event ->
         val ok = event.key == Key.DirectionCenter || event.key == Key.Enter || event.key == Key.NumPadEnter
         when {
             !ok -> false

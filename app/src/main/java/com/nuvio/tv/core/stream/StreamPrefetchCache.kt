@@ -9,6 +9,7 @@ import com.nuvio.tv.domain.repository.SkippedAddon
 import com.nuvio.tv.domain.repository.StreamRepository
 import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -16,7 +17,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelChildren
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -26,6 +26,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.job
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -109,6 +114,10 @@ object StreamPrefetchCache {
 
     private val completed = LinkedHashMap<String, Entry>(16, 0.75f, true)
     private var inFlightKey: String? = null
+
+    /** Per running search: the list as it stood once only plugins were still searching. Cancelled with the search. */
+    private val listsWithoutPlugins = java.util.concurrent.ConcurrentHashMap<Job, CompletableDeferred<List<AddonStreams>>>()
+
     private var inFlightJob: Deferred<List<AddonStreams>>? = null
 
     /**
@@ -272,7 +281,9 @@ object StreamPrefetchCache {
          * false so their repeat calls stay dedup no-ops (no republish storm,
          * and a no-uiKey warmer can never clobber the hero signal).
          */
-        republishOnDedup: Boolean = false
+        republishOnDedup: Boolean = false,
+        /** Called once with the list so far when only plugins are still searching; [rank] still follows at the end. */
+        onAddonsAnswered: (suspend (List<AddonStreams>) -> Unit)? = null
     ) {
         if (type.isBlank() || videoId.isBlank()) return
         val key = keyOf(type, videoId, season, episode)
@@ -323,7 +334,11 @@ object StreamPrefetchCache {
                 // Chain this caller's ranker onto the in-flight result so its
                 // uiSignal is published once that scrape completes (no re-scrape).
                 if (republishOnDedup && rank != null) {
+                    val withoutPlugins = listsWithoutPlugins[running]
                     scope.async {
+                        if (onAddonsAnswered != null && withoutPlugins != null) {
+                            awaitOrNull(withoutPlugins)?.let { tellAddonsAnswered(onAddonsAnswered, it) }
+                        }
                         val result = try {
                             running.await()
                         } catch (e: CancellationException) {
@@ -375,8 +390,11 @@ object StreamPrefetchCache {
             inFlightKey = key
             inFlightBackground = background
             inFlightSource = source
-            inFlightJob = scope.async {
-                val (result, capHit, skipped) = collectFinal(repository, type, videoId, season, episode, capMs)
+            val withoutPlugins = CompletableDeferred<List<AddonStreams>>()
+            val job = scope.async {
+                val (result, capHit, skipped) = collectFinal(repository, type, videoId, season, episode, capMs) { groups ->
+                    if (withoutPlugins.complete(groups)) onAddonsAnswered?.let { tellAddonsAnswered(it, groups) }
+                }
                 val rankT0 = SystemClock.elapsedRealtime()
                 val selection = if (rank != null) {
                     try {
@@ -414,30 +432,60 @@ object StreamPrefetchCache {
                 }
                 result
             }
+            inFlightJob = job
+            listsWithoutPlugins[job] = withoutPlugins
+            job.invokeOnCompletion {
+                listsWithoutPlugins.remove(job)
+                withoutPlugins.cancel()
+            }
         }
         Log.i(TAG, "PREFETCH start source=$source key=$key")
+    }
+
+    /** Null when the search ended before only its plugins were left. */
+    private suspend fun awaitOrNull(withoutPlugins: Deferred<List<AddonStreams>>): List<AddonStreams>? = try {
+        withoutPlugins.await()
+    } catch (e: CancellationException) {
+        currentCoroutineContext().ensureActive()
+        null
+    }
+
+    private suspend fun tellAddonsAnswered(tell: suspend (List<AddonStreams>) -> Unit, groups: List<AddonStreams>) {
+        try {
+            tell(groups)
+            Log.i(TAG, "PREFETCH plugins still searching, ranked groups=${groups.size}")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "PREFETCH early rank failed: ${e.message}")
+        }
     }
 
     /**
      * Runs [collect] until [capMs]; with no streams by then it keeps going until the first arrive, up to
      * [emptyWaitMs] from the start, so a slow source still gets a pick. True when the search was cut short.
+     * A cut search is cancelled but not waited for: a plugin stuck in a web request can take seconds to stop.
      */
     internal suspend fun collectCapped(
         capMs: Long,
         emptyWaitMs: Long,
         hasStreams: () -> Boolean,
         collect: suspend () -> Unit
-    ): Boolean = coroutineScope {
-        val collecting = launch { collect() }
-        val finished = withTimeoutOrNull(capMs) { collecting.join() } != null
-        if (!finished) {
-            withTimeoutOrNull((emptyWaitMs - capMs).coerceAtLeast(0L)) {
-                while (collecting.isActive && !hasStreams()) delay(EMPTY_CAP_POLL_MS)
+    ): Boolean {
+        val collecting = CoroutineScope(currentCoroutineContext() + scope.coroutineContext.job).async { collect() }
+        try {
+            val finished = withTimeoutOrNull(capMs) { collecting.join() } != null
+            if (!finished) {
+                withTimeoutOrNull((emptyWaitMs - capMs).coerceAtLeast(0L)) {
+                    while (collecting.isActive && !hasStreams()) delay(EMPTY_CAP_POLL_MS)
+                }
             }
+            if (collecting.isActive) return true
+            collecting.await()
+            return false
+        } finally {
+            collecting.cancel()
         }
-        val cut = collecting.isActive
-        if (cut) collecting.cancel()
-        cut
     }
 
     private data class CollectFinalResult(
@@ -452,7 +500,8 @@ object StreamPrefetchCache {
         videoId: String,
         season: Int?,
         episode: Int?,
-        capMs: Long?
+        capMs: Long?,
+        onAddonsAnswered: suspend (List<AddonStreams>) -> Unit
     ): CollectFinalResult {
         val last = AtomicReference<List<AddonStreams>>(emptyList())
         val skipped = AtomicReference<List<SkippedAddon>>(emptyList())
@@ -464,7 +513,12 @@ object StreamPrefetchCache {
         // remains partial: explicit Play can collect the normal complete search.
         val collectBlock: suspend () -> Unit = {
             repository.getStreamsForPrefetch(type, videoId, season, episode) { skipped.set(it) }.collect { result ->
-                if (result is NetworkResult.Success) last.set(result.data)
+                if (result is NetworkResult.Success) {
+                    last.set(result.data)
+                    if (result.data.isNotEmpty() && repository.sourcesAnsweredExceptPlugins(type, videoId, season, episode)) {
+                        onAddonsAnswered(result.data)
+                    }
+                }
             }
         }
         try {
@@ -609,10 +663,18 @@ object StreamPrefetchCache {
         val joinJob = join
         if (joinJob != null) {
             Log.i(TAG, "PREFETCH join key=$key")
-            return flow {
-                emit(NetworkResult.Loading)
+            val withoutPlugins = listsWithoutPlugins[joinJob]
+            return channelFlow {
+                send(NetworkResult.Loading)
+                val joinT0 = SystemClock.elapsedRealtime()
+                val soFar = withoutPlugins?.let { list -> withTimeoutOrNull(JOIN_TIMEOUT_MS) { awaitOrNull(list) } }
+                    ?.takeIf { currentProfile() == requestedProfile }
+                val list = PlayOnlyMerge(soFar.orEmpty()) { send(NetworkResult.Success(it)) }
+                if (soFar != null) list.update { it }
+                // Not left until the plugins are done: a slow one must not hold up what Play itself has to ask.
+                val playOnly = soFar?.let { launch { list.fill(type, videoId, season, episode, contentId) } }
                 val joined = try {
-                    withTimeoutOrNull(JOIN_TIMEOUT_MS) { joinJob.await() }
+                    withTimeoutOrNull(JOIN_TIMEOUT_MS - (SystemClock.elapsedRealtime() - joinT0)) { joinJob.await() }
                 } catch (e: CancellationException) {
                     currentCoroutineContext().ensureActive()
                     null // OFF/navigation cancelled the speculative job; Play still searches.
@@ -620,11 +682,13 @@ object StreamPrefetchCache {
                     null
                 }
                 if (currentProfile() == requestedProfile && joined != null && joined.isNotEmpty()) {
-                    emit(NetworkResult.Success(joined))
-                    emitPlayOnlySources(joined, type, videoId, season, episode, contentId)
+                    list.update { joined }
+                    if (playOnly == null) list.fill(type, videoId, season, episode, contentId)
                 } else {
                     Log.i(TAG, "PREFETCH join empty; falling back to live scrape")
-                    emitAll(repository.getStreamsFromAllAddons(type, videoId, season, episode, priorityBingeGroup = priorityBingeGroup, contentId = contentId))
+                    playOnly?.cancelAndJoin()
+                    repository.getStreamsFromAllAddons(type, videoId, season, episode, priorityBingeGroup = priorityBingeGroup, contentId = contentId)
+                        .collect { send(it) }
                 }
             }
         }
@@ -660,6 +724,35 @@ object StreamPrefetchCache {
             throw e
         } catch (e: Exception) {
             Log.w(TAG, "PREFETCH play-only sources failed: ${e.javaClass.simpleName}")
+        }
+    }
+
+    /** One list from two sides: the joined search's groups, and the play-only ones as they answer. */
+    private class PlayOnlyMerge(private var base: List<AddonStreams>, private val show: suspend (List<AddonStreams>) -> Unit) {
+        private val turn = Mutex()
+        private val extra = LinkedHashMap<String, AddonStreams>()
+
+        suspend fun update(change: (List<AddonStreams>) -> List<AddonStreams>) = turn.withLock {
+            base = change(base)
+            show(if (extra.isEmpty()) base else base.filterNot { it.addonName in extra } + extra.values)
+        }
+
+        suspend fun fill(type: String, videoId: String, season: Int?, episode: Int?, contentId: String?) {
+            val search = playOnlySources ?: return
+            var answered = false
+            try {
+                search(type, videoId, season, episode, contentId).collect { group ->
+                    answered = true
+                    turn.withLock { extra[group.addonName] = group }
+                    update { it }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "PREFETCH play-only sources failed: ${e.javaClass.simpleName}")
+            }
+            // Nothing found is an answer too: auto play may be waiting for it.
+            if (!answered) update { it }
         }
     }
 

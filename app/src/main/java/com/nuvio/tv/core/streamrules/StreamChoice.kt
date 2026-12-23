@@ -226,9 +226,13 @@ object StreamChoice {
         var score: Double,
         val tvHidden: Reason?,
         var styleHidden: Reason?,
+        /** Needs more than the measured speed: always said, but it only changes the place while that is asked for. */
+        val overSpeed: Boolean,
         val mayBuffer: Boolean,
         var reasons: List<Reason>,
         val addonDecides: Boolean,
+        /** An add-on that decides keeps what only the style would hide, not what the viewer ruled out. */
+        val staysListed: Boolean,
         val best: BestMatch? = null,
         val trustedScore: Double = 0.0,
         val topTier: Int? = null
@@ -247,15 +251,17 @@ object StreamChoice {
         val language = originalLanguage?.lowercase()?.take(2)
         val ownGroups = rules.choices.keys.filterIsInstance<Trait.Group>().mapTo(HashSet()) { it.name.lowercase() }
         val topLists = if (rules.topGroupsFirst) TrustedGroups.topLists(rules.trusted, language, anime) else emptySet()
-        val title = TitleFacts(language, TrustedGroups.listsInUse(rules.style, rules.trusted, language, anime), ownGroups, anime, airingSeason, topLists)
+        val preset = StylePresets.defaultChoices(rules.style)
+        val ownNever = rules.choices.filter { (trait, choice) -> choice == Choice.NEVER && preset[trait] != Choice.NEVER }
+        val title = TitleFacts(language, TrustedGroups.listsInUse(rules.style, rules.trusted, language, anime), ownGroups, anime, airingSeason, topLists, ownNever)
         val judged = streams.mapIndexed { index, stream -> judge(index, stream, StreamReader.read(stream, runtimeMs), rules, weights, title) }
         raiseBest(judged, rules, title)
         QualityChecks.untrustedFourK(judged.filter { it.tvHidden == null && it.styleHidden == null }, rules, title)
         QualityChecks.hideJunkWhenPlenty(judged.filter { it.tvHidden == null }, rules)
         val tvHidden = judged.filter { it.tvHidden != null }
         val playable = judged.filter { it.tvHidden == null }
-        var styleHidden = playable.filter { it.styleHidden != null && !it.addonDecides }
-        var visible = playable.filter { it.styleHidden == null || it.addonDecides }
+        var styleHidden = playable.filter { it.styleHidden != null && !it.staysListed }
+        var visible = playable.filter { it.styleHidden == null || it.staysListed }
         var nothingMatched = false
         if (visible.isEmpty() && styleHidden.isNotEmpty()) {
             // Closest matches: what a Must have left out, never what a Never ruled out.
@@ -278,7 +284,9 @@ object StreamChoice {
         val ownGroups: Set<String> = emptySet(),
         val anime: Boolean = false,
         val airingSeason: Int? = null,
-        val topLists: Set<TrustedList> = emptySet()
+        val topLists: Set<TrustedList> = emptySet(),
+        /** What the viewer set to Never themselves, without the style's own. */
+        val ownNever: Map<Trait, Choice> = emptyMap()
     )
 
     /** The checks borrowed from experienced AIOStreams set-ups, done the engine's way: push down, hide only when there is plenty. */
@@ -418,7 +426,7 @@ object StreamChoice {
                 Reason(ReasonKind.DOLBY_VISION_ONLY)
             else -> null
         }
-        val styleHidden = styleVerdict(traits, stream, rules, title)
+        val styleHidden = styleVerdict(traits, stream, rules.choices, title)
         var score = 0.0
         score += weights.resolutionScore(traits.resolution)
         score += weights.source[traits.source] ?: 0
@@ -458,12 +466,14 @@ object StreamChoice {
         val ceiling = ceilingMbps(rules, weights)
         val over = ceiling != null && traits.bitrateMbps != null && traits.bitrateMbps > ceiling
         val overStyleMax = weights.maxMbps != null && traits.bitrateMbps != null && traits.bitrateMbps > weights.maxMbps
-        if (overStyleMax && !over) score -= 30
+        val mayBuffer = over && rules.stayWithinSpeed
+        if (overStyleMax && !mayBuffer) score -= 30
         val lowHidden = if (trustedReason?.kind == ReasonKind.LOW_QUALITY_GROUP && rules.trusted.lowQuality == Choice.NEVER) trustedReason else null
+        val ownHidden = if (addonDecides) styleVerdict(traits, stream, title.ownNever, title) ?: lowHidden else null
         val bestReason = best?.let { Reason(ReasonKind.SEADEX_BEST, it.name) }
         val topTier = if (rules.topGroupsFirst) topTier(stream, traits, rules, title) else null
-        return Judged(index, stream, traits, score, tvHidden, styleHidden ?: lowHidden ?: packHidden, over,
-            listOfNotNull(bestReason) + reasonsFor(traits, rules) + listOfNotNull(trustedReason) + extra, addonDecides, best, trustedScore, topTier)
+        return Judged(index, stream, traits, score, tvHidden, ownHidden ?: styleHidden ?: lowHidden ?: packHidden, over, mayBuffer,
+            listOfNotNull(bestReason) + reasonsFor(traits, rules) + listOfNotNull(trustedReason) + extra, addonDecides, addonDecides && ownHidden == null, best, trustedScore, topTier)
     }
 
     /** The tier Top release groups first gives a stream, lowest first; null when it is not a trusted release. */
@@ -572,9 +582,9 @@ object StreamChoice {
         Trait.ReadyToPlay -> traits.readiness == Readiness.READY
     }
 
-    private fun styleVerdict(traits: StreamTraits, stream: Stream, rules: StreamRules, title: TitleFacts): Reason? {
-        val audioNever = rules.choices.filter { it.key is Trait.Audio && it.value == Choice.NEVER }.keys.map { (it as Trait.Audio).format }.toSet()
-        for ((trait, choice) in rules.choices) {
+    private fun styleVerdict(traits: StreamTraits, stream: Stream, choices: Map<Trait, Choice>, title: TitleFacts): Reason? {
+        val audioNever = choices.filter { it.key is Trait.Audio && it.value == Choice.NEVER }.keys.map { (it as Trait.Audio).format }.toSet()
+        for ((trait, choice) in choices) {
             when (choice) {
                 Choice.NEVER -> {
                     if (trait is Trait.Audio) {
@@ -686,7 +696,7 @@ object StreamChoice {
                 bestScore != null && good < MAX_GOOD && item.score >= bestScore - GOOD_GAP -> { good++; Tier.GOOD }
                 else -> Tier.OTHER
             }
-            val reasons = if (item.mayBuffer) item.reasons.filter { it.kind != ReasonKind.FITS_SPEED } + Reason(ReasonKind.MAY_BUFFER) else item.reasons
+            val reasons = if (item.overSpeed) item.reasons.filter { it.kind != ReasonKind.FITS_SPEED } + Reason(ReasonKind.MAY_BUFFER) else item.reasons
             RankedStream(item.stream, item.traits, tier, reasons, folded.copies, item.score, item.topTier)
         }
     }
@@ -705,7 +715,9 @@ object StreamChoice {
         }
         val sound = if (rules.isCustom) SoundSystem.AV_RECEIVER else effectiveSound(rules)
         when {
-            AudioFormat.ATMOS in traits.audio && sound != SoundSystem.TV_SPEAKERS -> out += Reason(ReasonKind.ATMOS)
+            AudioFormat.ATMOS in traits.audio && sound != SoundSystem.TV_SPEAKERS &&
+                !(sound == SoundSystem.SOUNDBAR && traits.lossless && !soundbarTakesLossless(traits, device)) ->
+                out += Reason(ReasonKind.ATMOS)
             traits.lossless && (sound == SoundSystem.AV_RECEIVER || sound == SoundSystem.SOUNDBAR && soundbarTakesLossless(traits, device)) ->
                 out += Reason(ReasonKind.LOSSLESS, traits.channels?.toString())
             traits.lossless && traits.hasCoreTrack -> out += Reason(ReasonKind.CORE_TRACK)
@@ -732,7 +744,7 @@ object StreamChoice {
         if (!rules.topGroupsFirst || list.nothingMatched) return null
         val mode = when (purpose) {
             Purpose.PLAY_BEST, Purpose.LIST, Purpose.FALLBACK -> StreamAutoPlayMode.FIRST_STREAM
-            else -> rules.autoPlay.mode
+            else -> styledMode(rules)
         }
         if (mode == StreamAutoPlayMode.MANUAL || mode == StreamAutoPlayMode.REGEX_MATCH) return null
         if (!context.bingeGroup.isNullOrBlank()) {
@@ -752,11 +764,15 @@ object StreamChoice {
         return null
     }
 
+    /** Under a style the list is already in the style's order, so Best quality plays its top stream. */
+    private fun styledMode(rules: StreamRules): StreamAutoPlayMode =
+        if (rules.autoPlay.mode == StreamAutoPlayMode.QUALITY_RANK) StreamAutoPlayMode.FIRST_STREAM else rules.autoPlay.mode
+
     private fun pickStyled(list: RankedList, rules: StreamRules, purpose: Purpose, context: PickContext): Stream? {
         val shown = list.shown.filter { it.stream !in context.tried }
         val mode = when (purpose) {
             Purpose.PLAY_BEST, Purpose.LIST, Purpose.FALLBACK -> StreamAutoPlayMode.FIRST_STREAM
-            else -> rules.autoPlay.mode
+            else -> styledMode(rules)
         }
         if (mode == StreamAutoPlayMode.REGEX_MATCH) {
             return selectLegacy(shown.map { it.stream }, rules, mode, StreamListSort.SOURCE_ORDER, context)

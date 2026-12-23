@@ -1,6 +1,8 @@
 package com.nuvio.tv.core.streamrules
 
 import com.nuvio.tv.core.util.parseEpisodeReleaseInstant
+import com.nuvio.tv.core.util.parseRuntimeMinutes
+import com.nuvio.tv.domain.model.Meta
 import com.nuvio.tv.domain.model.Video
 import java.time.Instant
 
@@ -28,4 +30,14 @@ object TitleKind {
         }
         return season.takeIf { upcoming }
     }
+
+    /** Length in minutes: an episode's own, never the show's; null when the title's details don't say. */
+    fun lengthMinutes(meta: Meta?, season: Int?, episode: Int?): Int? {
+        val minutes = if (season != null && episode != null) {
+            meta?.videos?.firstOrNull { it.season == season && it.episode == episode }?.runtime
+        } else parseRuntimeMinutes(meta?.runtime)
+        return minutes?.takeIf { it > 0 }
+    }
+
+    fun lengthMs(minutes: Int?): Long? = minutes?.takeIf { it > 0 }?.let { it * 60_000L }
 }

@@ -160,7 +160,7 @@ class StreamFormatsViewModel @Inject constructor(
     fun setGroupChoice(name: String, choice: Choice?) = updateChoices { it.withChoice(Trait.Group(name), choice) }
 
     fun setAggregatorMode(addon: String, mode: AggregatorMode) {
-        val byDefault = FormatsCompiler.aggregatorMode(addon, addon in uiState.value.recognised, emptyMap())
+        val byDefault = FormatsCompiler.aggregatorMode(addon, emptyMap())
         viewModelScope.launch { store.setAggregatorMode(addon, if (mode == byDefault) null else mode) }
     }
 

@@ -9,7 +9,7 @@
     </plurals>
     <string name="stream_list_count_filtered">%1$d of %2$d</string>
     <string name="stream_list_heading_end">%1$s · %2$s</string>
-    <string name="stream_list_hidden_rules">Hidden by your quality rules (%d)</string>
+    <string name="stream_list_hidden_rules">Hidden by your Advanced rules (%d)</string>
     <string name="stream_list_show">Show</string>
     <plurals name="stream_list_show_more">
         <item quantity="one">Show %d more</item>
@@ -35,7 +35,7 @@
     <string name="stream_list_sort_subtitle">For this visit only. Your saved settings stay as they are.</string>
     <string name="stream_list_sort_best">Best match</string>
     <string name="stream_list_sort_best_style">Your viewing style</string>
-    <string name="stream_list_sort_best_rules">Your quality rules</string>
+    <string name="stream_list_sort_best_rules">Your Advanced rules</string>
     <string name="stream_list_sort_addons">Your add-ons\' order</string>
     <string name="stream_list_sort_addons_desc">As your add-ons list them</string>
     <string name="stream_list_sort_resolution">Resolution, then size</string>

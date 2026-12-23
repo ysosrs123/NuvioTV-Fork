@@ -115,7 +115,8 @@ class SourceFallbackTest {
         installedAddonNames = setOf("Test"),
         triedKeys = triedKeys,
         failedAddonName = "Test",
-        failedInfoHash = failedInfoHash
+        failedInfoHash = failedInfoHash,
+        runtimeMs = null
     )
 
     private companion object {

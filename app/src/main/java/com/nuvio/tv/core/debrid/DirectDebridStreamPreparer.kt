@@ -25,6 +25,7 @@ class DirectDebridStreamPreparer @Inject constructor(
         episode: Int?,
         playerSettings: PlayerSettings,
         installedAddonNames: Set<String>,
+        runtimeMs: Long?,
         onPrepared: (original: Stream, prepared: Stream) -> Unit
     ) {
         val settings = dataStore.settings.first()
@@ -37,6 +38,7 @@ class DirectDebridStreamPreparer @Inject constructor(
             limit = limit,
             playerSettings = playerSettings,
             installedAddonNames = installedAddonNames,
+            runtimeMs = runtimeMs,
             debridStreamPreferences = debridStreamPreferences,
             rules = rulesSource.now()
         )
@@ -55,6 +57,7 @@ class DirectDebridStreamPreparer @Inject constructor(
         limit: Int,
         playerSettings: PlayerSettings,
         installedAddonNames: Set<String>,
+        runtimeMs: Long?,
         debridStreamPreferences: DebridStreamPreferences? = null,
         rules: com.nuvio.tv.core.streamrules.StreamRules? = null
     ): List<Stream> {
@@ -81,6 +84,7 @@ class DirectDebridStreamPreparer @Inject constructor(
                 listSort = playerSettings.streamListSort
             ),
             debridStreamPreferences = debridStreamPreferences,
+            runtimeMs = runtimeMs,
             rules = rules
         )
         if (autoPlaySelection?.let { it.isDirectDebrid() || it.isCachedLocalDebridTorrent() } == true) {

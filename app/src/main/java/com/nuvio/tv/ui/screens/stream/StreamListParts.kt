@@ -67,6 +67,7 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.streamchoice.ReasonText
 import com.nuvio.tv.core.streamrules.ViewingStyle
 import com.nuvio.tv.ui.util.contentTextDirection
+import com.nuvio.tv.ui.util.onMenuKey
 import com.nuvio.tv.ui.v2.components.ArcLook
 import com.nuvio.tv.ui.v2.components.arcLook
 
@@ -142,22 +143,15 @@ internal fun StreamReasonLine(info: StreamRowInfo?, focused: Boolean) {
     val res = LocalContext.current.resources
     when (info.tier) {
         Tier.BEST -> {
-            val words = remember(info.reasons, res) { ReasonText.line(res, info.reasons) }
-            if (words.isBlank()) return
-            val lead = ReasonText.whyLabel(res)
-            Text(
-                text = "$lead · $words",
+            val words = remember(info.reasons, res) { ReasonText.line(res, info.reasons.filter { it.kind != ReasonKind.MAY_BUFFER }) }
+            if (words.isNotBlank()) Text(
+                text = "${ReasonText.whyLabel(res)} · $words",
                 style = MaterialTheme.typography.bodySmall,
                 color = NuvioTheme.extendedColors.textSecondary,
                 maxLines = if (focused) 3 else 1,
                 overflow = TextOverflow.Ellipsis
             )
         }
-        Tier.MAY_BUFFER -> Text(
-            text = ReasonText.reason(res, com.nuvio.tv.core.streamrules.Reason(ReasonKind.MAY_BUFFER)).orEmpty(),
-            style = MaterialTheme.typography.bodySmall,
-            color = NuvioTheme.colors.Warning
-        )
         Tier.HIDDEN_BY_STYLE, Tier.HIDDEN_FOR_TV -> {
             val words = remember(info.reasons, res) { ReasonText.line(res, info.reasons) }
             if (words.isNotBlank()) Text(
@@ -168,6 +162,11 @@ internal fun StreamReasonLine(info: StreamRowInfo?, focused: Boolean) {
         }
         else -> Unit
     }
+    if (info.warnsOfSpeed) Text(
+        text = ReasonText.reason(res, com.nuvio.tv.core.streamrules.Reason(ReasonKind.MAY_BUFFER)).orEmpty(),
+        style = MaterialTheme.typography.bodySmall,
+        color = NuvioTheme.colors.Warning
+    )
     if (info.alsoOn > 0) Text(
         text = pluralStringResource(R.plurals.stream_list_also_on, info.alsoOn, info.alsoOn),
         style = MaterialTheme.typography.labelSmall,
@@ -194,7 +193,7 @@ internal fun PlayBestRow(
             val (number, inGb) = fileSizeBadgeNumber(it, com.nuvio.tv.core.debrid.StreamTextSizeParser.writesDecimalSize(best.stream, it))
             res.getString(if (inGb) R.string.unit_size_gb else R.string.unit_size_mb).format(number)
         }
-        listOfNotNull(ReasonText.line(res, best.reasons.filter { it.kind != ReasonKind.MAY_BUFFER }).ifBlank { null }, size).joinToString(" · ")
+        listOfNotNull(ReasonText.line(res, best.reasons).ifBlank { null }, size).joinToString(" · ")
     }
     StreamResultSurface(
         onClick = onClick,
@@ -338,7 +337,7 @@ internal fun hiddenSummary(res: android.content.res.Resources, rows: List<Stream
 internal fun Modifier.streamLongPress(onLongPress: (() -> Unit)?): Modifier {
     if (onLongPress == null) return this
     var fired by remember { mutableStateOf(false) }
-    return onFocusChanged { if (!it.isFocused) fired = false }.onPreviewKeyEvent { event ->
+    return onMenuKey(onLongPress).onFocusChanged { if (!it.isFocused) fired = false }.onPreviewKeyEvent { event ->
         val native = event.nativeKeyEvent
         val select = native.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || native.keyCode == KeyEvent.KEYCODE_ENTER ||
             native.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
@@ -547,23 +546,25 @@ internal fun StreamFilterDialog(
 internal fun streamReasonText(res: android.content.res.Resources, info: StreamRowInfo?): String? {
     info ?: return null
     val text = when (info.tier) {
-        Tier.BEST -> ReasonText.line(res, info.reasons).takeIf { it.isNotBlank() }?.let { "${ReasonText.whyLabel(res)} · $it" }
-        Tier.MAY_BUFFER -> ReasonText.reason(res, com.nuvio.tv.core.streamrules.Reason(ReasonKind.MAY_BUFFER))
+        Tier.BEST -> ReasonText.line(res, info.reasons.filter { it.kind != ReasonKind.MAY_BUFFER }).takeIf { it.isNotBlank() }?.let { "${ReasonText.whyLabel(res)} · $it" }
         Tier.HIDDEN_BY_STYLE, Tier.HIDDEN_FOR_TV -> ReasonText.line(res, info.reasons).takeIf { it.isNotBlank() }
         else -> null
     }
     val also = if (info.alsoOn > 0) res.getQuantityString(R.plurals.stream_list_also_on, info.alsoOn, info.alsoOn) else null
-    return listOfNotNull(text, also).joinToString(" · ").ifBlank { null }
+    val slow = if (info.warnsOfSpeed) ReasonText.reason(res, com.nuvio.tv.core.streamrules.Reason(ReasonKind.MAY_BUFFER)) else null
+    return listOfNotNull(text, slow, also).joinToString(" · ").ifBlank { null }
 }
 
-/** A heading goes above the first row and wherever the group changes; in add-on order only the hidden groups get one. */
+/** A heading goes above the first row and wherever the group changes; in add-on order only the hidden groups get one,
+ * and in the plain list nothing else does. */
 internal fun headingAt(view: StreamListView, index: Int): Tier? {
     if (!view.ranked) return null
     val info = view.rows.getOrNull(index) ?: return null
+    val hidden = info.tier == Tier.HIDDEN_BY_STYLE || info.tier == Tier.HIDDEN_FOR_TV
+    if (view.plain && !hidden) return null
     if (index == 0) return info.tier
     val previous = view.rows[index - 1]
     if (previous.section == info.section && (info.section != null || previous.tier == info.tier)) return null
-    val hidden = info.tier == Tier.HIDDEN_BY_STYLE || info.tier == Tier.HIDDEN_FOR_TV
     return if (!view.flat || hidden) info.tier else null
 }
 

@@ -48,7 +48,11 @@ data class StreamChoiceSettings(
     val trustedListsOff: Set<TrustedList> = emptySet(),
     /** Groups known for low quality: null pushes them down, NEVER hides them, DONT_MIND leaves them alone. */
     val lowQualityGroups: Choice? = null,
-    val topGroupsFirst: Boolean = false
+    val topGroupsFirst: Boolean = false,
+    /** Play best, Sort, Filter, headings and reasons on the streams page; null means on. */
+    val listExtras: Boolean? = null,
+    /** Off orders streams by quality alone and only marks the ones that may be too much for the measured speed. */
+    val stayWithinSpeed: Boolean = true
 ) {
     val trusted: TrustedSettings get() = TrustedSettings(trustedGroups ?: true, trustedListsOff, lowQualityGroups, topGroupsFirst)
 }
@@ -75,6 +79,8 @@ class StreamChoiceSettingsDataStore @Inject constructor(
         internal val trustedListsOffKey = stringPreferencesKey("trusted_lists_off")
         internal val lowQualityGroupsKey = stringPreferencesKey("trusted_low_quality")
         internal val topGroupsFirstKey = booleanPreferencesKey("top_groups_first")
+        internal val listExtrasKey = booleanPreferencesKey("list_extras")
+        internal val stayWithinSpeedKey = booleanPreferencesKey("stay_within_speed")
 
         /** Writes Recommended only for a new profile on a new install with no style yet; true when it wrote. */
         internal fun startingStyle(prefs: MutablePreferences, newInstall: Boolean, profileUntouched: Boolean): Boolean {
@@ -96,7 +102,9 @@ class StreamChoiceSettingsDataStore @Inject constructor(
             trustedGroups = prefs[trustedGroupsKey],
             trustedListsOff = decodeLists(prefs[trustedListsOffKey]),
             lowQualityGroups = TraitKeys.enumOrNull<Choice>(prefs[lowQualityGroupsKey]),
-            topGroupsFirst = prefs[topGroupsFirstKey] ?: false
+            topGroupsFirst = prefs[topGroupsFirstKey] ?: false,
+            listExtras = prefs[listExtrasKey],
+            stayWithinSpeed = prefs[stayWithinSpeedKey] ?: true
         )
 
         internal fun encodeLists(lists: Set<TrustedList>): String = JSONArray(lists.map { it.name }.sorted()).toString()
@@ -222,6 +230,12 @@ class StreamChoiceSettingsDataStore @Inject constructor(
 
     suspend fun setTopGroupsFirst(on: Boolean) = edit { prefs ->
         if (on) prefs[topGroupsFirstKey] = true else prefs.remove(topGroupsFirstKey)
+    }
+
+    suspend fun setListExtras(on: Boolean) = edit { it[listExtrasKey] = on }
+
+    suspend fun setStayWithinSpeed(on: Boolean) = edit { prefs ->
+        if (on) prefs.remove(stayWithinSpeedKey) else prefs[stayWithinSpeedKey] = false
     }
 
     private fun MutablePreferences.putChoices(choices: Map<Trait, Choice>) {

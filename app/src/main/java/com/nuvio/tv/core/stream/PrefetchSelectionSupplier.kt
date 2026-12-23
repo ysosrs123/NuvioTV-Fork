@@ -9,6 +9,7 @@ import com.nuvio.tv.data.local.BingeGroupCacheDataStore
 import com.nuvio.tv.data.local.DebridSettingsDataStore
 import com.nuvio.tv.data.local.PlayerSettingsDataStore
 import com.nuvio.tv.data.local.StreamAutoPlayMode
+import com.nuvio.tv.data.local.StreamAutoPlaySource
 import com.nuvio.tv.domain.model.AddonStreams
 import com.nuvio.tv.domain.model.enabledAddons
 import com.nuvio.tv.domain.repository.AddonRepository
@@ -40,21 +41,27 @@ class PrefetchSelectionSupplier @Inject constructor(
         rulesSource.nowFor(title)
     }
 
+    /** Auto play never picks from a plugin, so its pick is final once the add-ons and servers have answered. */
+    suspend fun leavesPluginsOut(): Boolean =
+        playerSettingsDataStore.playerSettings.first().streamAutoPlaySource == StreamAutoPlaySource.INSTALLED_ADDONS_ONLY
+
     /** Cache the winner and its settings snapshot for validation at the Play press. */
     suspend fun rankForPrefetch(
         groups: List<AddonStreams>,
         contentId: String?,
         season: Int?,
         episode: Int?,
+        runtimeMs: Long?,
         bingeOverride: String? = null,
         uiKey: String? = null,
         type: String? = null,
         videoId: String? = null,
         originalLanguage: String? = null,
         genres: List<String>? = null,
-        episodes: List<com.nuvio.tv.domain.model.Video>? = null
+        episodes: List<com.nuvio.tv.domain.model.Video>? = null,
+        keepLine: Boolean = false
     ): PrefetchedSelection? {
-        val generation = uiKey?.let(signalStore::begin)
+        val generation = uiKey?.let { signalStore.begin(it, keepLine) }
         val rankT0 = SystemClock.elapsedRealtime()
         val preferredServerNames = if (type != null && videoId != null) {
             serverStreams.preferredSourceNames(type, videoId)
@@ -68,7 +75,7 @@ class PrefetchSelectionSupplier @Inject constructor(
         }
         val anime = com.nuvio.tv.core.streamrules.TitleKind.isAnime(type, genres, contentId ?: videoId)
         val airingSeason = com.nuvio.tv.core.streamrules.TitleKind.airingSeason(season, episodes)
-        val selection = rank(groups, contentId, bingeOverride, preferredServerNames, serverFirstNames, originalLanguage, anime, airingSeason,
+        val selection = rank(groups, contentId, runtimeMs, bingeOverride, preferredServerNames, serverFirstNames, originalLanguage, anime, airingSeason,
             com.nuvio.tv.core.streamrules.TitleRef.of(type, contentId, videoId, season, episode, genres, originalLanguage))
         // Local ranking excludes provider resolution and media I/O.
         val winnerLabel = if (selection == null) "none" else "yes"
@@ -110,6 +117,7 @@ class PrefetchSelectionSupplier @Inject constructor(
     private suspend fun rank(
         groups: List<AddonStreams>,
         contentId: String?,
+        runtimeMs: Long?,
         bingeOverride: String?,
         preferredServerNames: Set<String>,
         serverFirstNames: Set<String> = emptySet(),
@@ -163,12 +171,13 @@ class PrefetchSelectionSupplier @Inject constructor(
         val allStreams = ordered.flatMap { it.streams }
         // A server set to go first wins here too, as on the stream screen, so no other link is readied for it.
         val winner = com.nuvio.tv.core.player.serverFirstPick(allStreams, serverFirstNames) { own ->
-            AutoPlaySelection.select(streams = own, inputs = inputs.allowing(serverFirstNames), debridStreamPreferences = preferences, rules = rules,
+            AutoPlaySelection.select(streams = own, inputs = inputs.allowing(serverFirstNames), debridStreamPreferences = preferences, runtimeMs = runtimeMs, rules = rules,
                 originalLanguage = originalLanguage, anime = anime, airingSeason = airingSeason)
         } ?: AutoPlaySelection.select(
             streams = allStreams,
             inputs = inputs,
             debridStreamPreferences = preferences,
+            runtimeMs = runtimeMs,
             rules = rules,
             originalLanguage = originalLanguage,
             anime = anime,
@@ -181,7 +190,8 @@ class PrefetchSelectionSupplier @Inject constructor(
                 installedAddonOrder = installedAddonOrder,
                 preferences = preferences,
                 preferredServerNames = preferredServerNames,
-                rulesVersion = AutoPlaySelection.rulesVersion(rules)
+                rulesVersion = AutoPlaySelection.rulesVersion(rules),
+                runtimeMs = AutoPlaySelection.rankedLength(rules, runtimeMs)
             ),
             winner = winner,
             candidates = allStreams

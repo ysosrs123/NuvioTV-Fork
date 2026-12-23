@@ -63,7 +63,7 @@ class UsenetUserAgentMigrationTest {
     @Test fun `resetting download after upgrade preserves the search override`() {
         values["userAgent"] = "ExistingClient/1.0"
         val settings = UsenetSettings(context)
-        settings.update(settings.settings.value.copy(downloadUserAgent = " $USENET_USER_AGENT "))
+        settings.update(settings.settings.value.copy(downloadUserAgent = " $USENET_DOWNLOAD_AGENT "))
         val restored = UsenetSettings(context).settings.value
         assertEquals("ExistingClient/1.0", restored.searchAgent)
         assertEquals(USENET_DOWNLOAD_AGENT, restored.downloadAgent)
@@ -86,7 +86,7 @@ class UsenetUserAgentMigrationTest {
         values["downloadUserAgent"] = " NZBHydra2 "
         val restored = UsenetSettings.read(context)
         assertEquals("", restored.searchUserAgent)
-        assertEquals("NZBHydra2 9.4.0", restored.searchAgent)
+        assertEquals(USENET_USER_AGENT, restored.searchAgent)
         assertEquals(USENET_DOWNLOAD_AGENT, restored.downloadAgent)
     }
 
@@ -95,7 +95,7 @@ class UsenetUserAgentMigrationTest {
         values["downloadUserAgent"] = "NZBHydra2 9.3.4"
         val restored = UsenetSettings.read(context)
         assertEquals("", restored.searchUserAgent)
-        assertEquals("NZBHydra2 9.4.0", restored.searchAgent)
+        assertEquals(USENET_USER_AGENT, restored.searchAgent)
         assertEquals(USENET_DOWNLOAD_AGENT, restored.downloadAgent)
         assertEquals("", restored.downloadUserAgent)
     }
@@ -105,5 +105,34 @@ class UsenetUserAgentMigrationTest {
         val restored = UsenetSettings.read(context)
         assertEquals(USENET_USER_AGENT, restored.searchAgent)
         assertEquals(USENET_DOWNLOAD_AGENT, restored.downloadAgent)
+    }
+
+    @Test fun `the download default typed into the search field stays a choice`() {
+        val settings = UsenetSettings(context)
+        settings.update(settings.settings.value.copy(searchUserAgent = " $USENET_DOWNLOAD_AGENT "))
+        val restored = UsenetSettings(context).settings.value
+        assertEquals(USENET_DOWNLOAD_AGENT, restored.searchUserAgent)
+        assertEquals(USENET_DOWNLOAD_AGENT, restored.searchAgent)
+    }
+
+    @Test fun `the current defaults typed into their own fields stay automatic`() {
+        val settings = UsenetSettings(context)
+        settings.update(settings.settings.value.copy(searchUserAgent = USENET_USER_AGENT, downloadUserAgent = USENET_DOWNLOAD_AGENT))
+        val restored = UsenetSettings(context).settings.value
+        assertEquals("", restored.searchUserAgent)
+        assertEquals("", restored.downloadUserAgent)
+    }
+
+    @Test fun `an earlier default typed by the user is kept`() {
+        val settings = UsenetSettings(context)
+        settings.update(settings.settings.value.copy(searchUserAgent = "NZBHydra2 9.4.0"))
+        assertEquals("NZBHydra2 9.4.0", UsenetSettings(context).settings.value.searchAgent)
+    }
+
+    @Test fun `the last build's hydra default moves to the new name and survives an unrelated save`() {
+        values["searchUserAgent"] = "NZBHydra2 9.4.0"
+        val settings = UsenetSettings(context)
+        settings.update(settings.settings.value.copy(cacheNzb = false))
+        assertEquals("", UsenetSettings(context).settings.value.searchUserAgent)
     }
 }

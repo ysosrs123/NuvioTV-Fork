@@ -76,6 +76,8 @@ class StreamChoiceSettingsDataStoreTest {
         assertNull(settings.sourcePriority)
         assertEquals(StartMode.BALANCED, settings.startMode)
         assertNull(settings.listSort)
+        assertNull(settings.listExtras)
+        assertEquals(true, settings.stayWithinSpeed)
     }
 
     @Test
@@ -91,7 +93,9 @@ class StreamChoiceSettingsDataStoreTest {
             StreamChoiceSettingsDataStore.aggregatorsKey to StreamChoiceSettingsDataStore.encodeAggregators(mapOf("AIOStreams" to AggregatorMode.ADDON_DECIDES)),
             StreamChoiceSettingsDataStore.startModeKey to StartMode.WAIT.name,
             StreamChoiceSettingsDataStore.listSortKey to ListSort.QUICKEST.name,
-            StreamChoiceSettingsDataStore.trustedGroupsKey to false
+            StreamChoiceSettingsDataStore.trustedGroupsKey to false,
+            StreamChoiceSettingsDataStore.listExtrasKey to false,
+            StreamChoiceSettingsDataStore.stayWithinSpeedKey to false
         )
         val settings = StreamChoiceSettingsDataStore.read(prefs)
         assertEquals(ViewingStyle.HOME_CINEMA, settings.style)
@@ -105,6 +109,8 @@ class StreamChoiceSettingsDataStoreTest {
         assertEquals(ListSort.QUICKEST, settings.listSort)
         assertEquals(false, settings.trustedGroups)
         assertEquals(false, settings.trusted.enabled)
+        assertEquals(false, settings.listExtras)
+        assertEquals(false, settings.stayWithinSpeed)
     }
 
     @Test

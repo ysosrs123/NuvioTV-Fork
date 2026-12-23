@@ -6,8 +6,6 @@ import com.nuvio.tv.data.local.PlayerSettingsDataStore
 import com.nuvio.tv.data.local.StreamChoiceSettings
 import com.nuvio.tv.data.local.StreamChoiceSettingsDataStore
 import com.nuvio.tv.domain.model.DebridStreamPreferences
-import com.nuvio.tv.domain.model.enabledAddons
-import com.nuvio.tv.domain.repository.AddonRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -63,7 +61,7 @@ object StreamRulesCompiler {
      * Custom is today's settings exactly: today's auto play lists and Quality rules, nothing from the style keys.
      * Every other style starts from its preset choices, then [extraChoices] (the Formats page's safety defaults),
      * then the viewer's own; it leaves the Quality rules out. Trusted release groups go in [StreamRules.trusted],
-     * which ranks them by tier. [aggregators] is the stored modes with the default for recognised add-ons applied.
+     * which ranks them by tier. [aggregators] is the stored modes; an add-on without one follows Arc's rules.
      */
     fun compile(
         choice: StreamChoiceSettings,
@@ -76,7 +74,8 @@ object StreamRulesCompiler {
         val autoPlay = AutoPlayRules.from(player, emptySet())
         val style = choice.style ?: ViewingStyle.CUSTOM
         if (style == ViewingStyle.CUSTOM) {
-            return StreamRules.custom(autoPlay, preferences).copy(sound = choice.sound, device = device)
+            return StreamRules.custom(autoPlay, preferences)
+                .copy(sound = choice.sound, device = device, plainList = choice.listExtras == false)
         }
         return StreamRules(
             style = style,
@@ -89,7 +88,9 @@ object StreamRulesCompiler {
             legacy = null,
             device = device,
             speedCeiling = StylePresets.weights(style).ceiling,
-            trusted = choice.trusted
+            stayWithinSpeed = choice.stayWithinSpeed,
+            trusted = choice.trusted,
+            plainList = choice.listExtras == false
         )
     }
 }
@@ -100,7 +101,6 @@ class StreamRulesRepository @Inject constructor(
     private val playerSettingsDataStore: PlayerSettingsDataStore,
     private val debridSettingsDataStore: DebridSettingsDataStore,
     private val deviceFacts: DeviceFactsSource,
-    private val addonRepository: AddonRepository,
     private val seaDex: dagger.Lazy<SeaDexLookup>
 ) : StreamRulesSource {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -117,14 +117,11 @@ class StreamRulesRepository @Inject constructor(
         choices,
         playerSettingsDataStore.playerSettings,
         debridSettingsDataStore.settings.map { it.streamPreferences }.distinctUntilChanged(),
-        deviceFacts.facts,
-        addonRepository.getInstalledAddons().map { addons ->
-            addons.enabledAddons().filter { Aggregators.recognises(it.id, it.name, it.displayName) }.map { it.displayName }
-        }.distinctUntilChanged()
-    ) { choice, player, preferences, device, addons ->
-        if (choice.style == null) null else StreamRulesCompiler.compile(
+        deviceFacts.facts
+    ) { choice, player, preferences, device ->
+        if (choice.style == null && choice.listExtras == null) null else StreamRulesCompiler.compile(
             choice, player, preferences, device ?: DeviceFacts.UNKNOWN,
-            aggregators = FormatsCompiler.aggregators(addons, choice.aggregators)
+            aggregators = FormatsCompiler.aggregators(choice.aggregators)
         )
     }.distinctUntilChanged().stateIn(scope, SharingStarted.Eagerly, null)
 

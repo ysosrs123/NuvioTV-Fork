@@ -66,22 +66,26 @@ object AutoPlaySelection {
      * compiled rules and takes this call's auto play lists, so a server set to go first is allowed here too.
      */
     fun rulesFor(inputs: Inputs, debridStreamPreferences: DebridStreamPreferences?, base: StreamRules? = null): StreamRules =
-        if (base == null || base.isCustom) StreamRules.custom(inputs.autoPlayRules(), debridStreamPreferences)
+        if (base == null || base.isCustom) StreamRules.custom(inputs.autoPlayRules(), debridStreamPreferences).copy(plainList = base?.plainList == true)
         else base.copy(autoPlay = inputs.autoPlayRules(), legacy = null)
 
     /** The same, for callers that hold today's auto play settings rather than [Inputs]. */
     fun rulesFor(autoPlay: AutoPlayRules, debridStreamPreferences: DebridStreamPreferences?, base: StreamRules?): StreamRules =
-        if (base == null || base.isCustom) StreamRules.custom(autoPlay, debridStreamPreferences)
+        if (base == null || base.isCustom) StreamRules.custom(autoPlay, debridStreamPreferences).copy(plainList = base?.plainList == true)
         else base.copy(autoPlay = autoPlay, legacy = null)
 
     /** What a prefetched pick must match besides [Inputs]: zero for Custom, whose settings are all in [Inputs]. */
     fun rulesVersion(base: StreamRules?): Long = if (base == null || base.isCustom) 0L else base.version
+
+    /** The length a prefetched pick was ranked with: null for Custom, which never looks at the speed a file needs. */
+    fun rankedLength(base: StreamRules?, runtimeMs: Long?): Long? = runtimeMs?.takeUnless { base == null || base.isCustom }
 
     /**
      * Selects the stream to auto-play, or null for the picker.
      *
      * @param bingeGroupOnly when true, a binge-group miss returns null instead
      *   of falling back to the configured mode -- the eager pre-timeout check.
+     * @param runtimeMs how long the title runs, so a file's speed can be worked out; null when unknown.
      * @param rules the profile's compiled rules (StreamRulesSource); null keeps today's settings.
      * @param originalLanguage the title's original language, for the styles' original-language line.
      * @param anime whether the title is anime ([com.nuvio.tv.core.streamrules.TitleKind.isAnime]).
@@ -91,6 +95,7 @@ object AutoPlaySelection {
         streams: List<Stream>,
         inputs: Inputs,
         debridStreamPreferences: DebridStreamPreferences?,
+        runtimeMs: Long?,
         bingeGroupOnly: Boolean = false,
         purpose: Purpose = Purpose.AUTO_PLAY,
         rules: StreamRules? = null,
@@ -101,10 +106,10 @@ object AutoPlaySelection {
         val compiled = rulesFor(inputs, debridStreamPreferences, rules)
         val context = PickContext(bingeGroup = inputs.preferredBingeGroup, bingeGroupOnly = bingeGroupOnly)
         if (compiled.isCustom || streams.isEmpty()) {
-            return StreamChoice.choose(streams = streams, rules = compiled, purpose = purpose, context = context, originalLanguage = originalLanguage, anime = anime, airingSeason = airingSeason)
+            return StreamChoice.choose(streams = streams, rules = compiled, purpose = purpose, context = context, runtimeMs = runtimeMs, originalLanguage = originalLanguage, anime = anime, airingSeason = airingSeason)
         }
         // A viewing style ranks the whole list anyway; keep the list so a report can say why the pick won.
-        val list = StreamChoice.rank(streams, compiled, originalLanguage = originalLanguage, anime = anime, airingSeason = airingSeason)
+        val list = StreamChoice.rank(streams, compiled, runtimeMs = runtimeMs, originalLanguage = originalLanguage, anime = anime, airingSeason = airingSeason)
         val pick = StreamChoice.pick(list, compiled, purpose, context) ?: return null
         notePick(compiled, list, pick)
         return pick.stream

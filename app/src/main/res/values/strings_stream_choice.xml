@@ -29,7 +29,6 @@
     <string name="stream_choice_advanced_rules">Advanced rules</string>
     <string name="stream_choice_advanced_rules_subtitle">Preferred, required and hidden lists, release groups and sort order.</string>
     <string name="stream_choice_sort_custom_subtitle">Order of the stream list. Both sorted options follow the resolution order in your Advanced rules.</string>
-    <string name="stream_choice_sort_styled_subtitle">Your viewing style orders the list. This choice is used by the Custom style.</string>
     <string name="stream_choice_advanced_rules_custom_only">Used by the Custom style.</string>
 
     <!-- Viewing styles -->

@@ -79,4 +79,21 @@ class UsenetBestQualityWaitTest {
         assertFalse(UsenetBestQualityWait.usenetSelectable(StreamAutoPlaySource.ENABLED_PLUGINS_ONLY, true, emptySet(), name))
         assertTrue(UsenetBestQualityWait.usenetSelectable(StreamAutoPlaySource.ENABLED_PLUGINS_ONLY, false, emptySet(), name))
     }
+
+    @Test
+    fun usenetIsOwedOnlyWhileItCanBePickedAndHasSaidNothing() {
+        assertTrue(UsenetBestQualityWait.owed(pickable = true, listed = false) { false })
+        assertFalse(UsenetBestQualityWait.owed(pickable = true, listed = true) { false })
+        assertFalse(UsenetBestQualityWait.owed(pickable = true, listed = false) { true })
+        assertFalse(UsenetBestQualityWait.owed(pickable = false, listed = false) { false })
+    }
+
+    @Test
+    fun addonOnlyAutoPlayStartsWithoutThePluginsButNotWithoutUsenet() {
+        val addons = StreamAutoPlaySource.INSTALLED_ADDONS_ONLY
+        assertTrue(UsenetBestQualityWait.onlyPluginsLeft(addons, hasStreams = true, allButPlugins = true, usenetOwed = false))
+        assertFalse(UsenetBestQualityWait.onlyPluginsLeft(addons, hasStreams = true, allButPlugins = true, usenetOwed = true))
+        assertFalse(UsenetBestQualityWait.onlyPluginsLeft(addons, hasStreams = false, allButPlugins = true, usenetOwed = false))
+        assertFalse(UsenetBestQualityWait.onlyPluginsLeft(StreamAutoPlaySource.ALL_SOURCES, hasStreams = true, allButPlugins = true, usenetOwed = false))
+    }
 }

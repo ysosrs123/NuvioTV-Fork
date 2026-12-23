@@ -322,7 +322,7 @@ class NewznabClientTest {
             client.verify(server.indexer())
             client.search(server.indexer(), UsenetSearchRequest(imdbId = "tt123"), caps)
             assertEquals(USENET_USER_AGENT, server.takeRequest().getHeader("User-Agent"))
-            assertEquals("NZBHydra2 9.4.0", USENET_USER_AGENT)
+            assertEquals("Nuvio/${com.nuvio.tv.BuildConfig.VERSION_NAME}", USENET_USER_AGENT)
             assertEquals(USENET_USER_AGENT, server.takeRequest().getHeader("User-Agent"))
             assertEquals(5, server.requestCount)
             repeat(3) { assertEquals("MyClient/1.0", server.takeRequest().getHeader("User-Agent")) }
@@ -338,7 +338,7 @@ class NewznabClientTest {
             client.search(server.indexer(), UsenetSearchRequest(imdbId = "tt2", series = true, season = 1, episode = 2), NewznabCapabilities())
             repeat(2) {
                 val request = server.takeRequest()
-                assertEquals("NZBHydra2 9.4.0", request.getHeader("User-Agent"))
+                assertEquals(USENET_USER_AGENT, request.getHeader("User-Agent"))
                 assertEquals("application/xml", request.getHeader("Accept"))
                 assertEquals("application/xml", request.getHeader("Content-Type"))
                 assertNull(request.getHeader("Cache-Control"))

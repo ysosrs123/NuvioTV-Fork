@@ -52,7 +52,8 @@ class StreamAutoPlaySelectorTest {
         val viaExtraction = AutoPlaySelection.select(
             streams = streams,
             inputs = baseInputs,
-            debridStreamPreferences = null
+            debridStreamPreferences = null,
+            runtimeMs = null
         )
 
         assertEquals(viaSelector, viaExtraction)
@@ -80,7 +81,8 @@ class StreamAutoPlaySelectorTest {
                 mode = StreamAutoPlayMode.MANUAL,
                 preferredBingeGroup = "same-group"
             ),
-            debridStreamPreferences = null
+            debridStreamPreferences = null,
+            runtimeMs = null
         )
         assertEquals(preferred, withGroup)
 
@@ -88,7 +90,8 @@ class StreamAutoPlaySelectorTest {
         val withoutGroup = AutoPlaySelection.select(
             streams = listOf(other, preferred),
             inputs = baseInputs.copy(mode = StreamAutoPlayMode.MANUAL),
-            debridStreamPreferences = null
+            debridStreamPreferences = null,
+            runtimeMs = null
         )
         assertNull(withoutGroup)
     }
@@ -105,7 +108,8 @@ class StreamAutoPlaySelectorTest {
             streams = listOf(only),
             inputs = baseInputs.copy(preferredBingeGroup = "missing-group"),
             debridStreamPreferences = null,
-            bingeGroupOnly = true
+            bingeGroupOnly = true,
+            runtimeMs = null
         )
         assertNull(eager)
 
@@ -113,7 +117,8 @@ class StreamAutoPlaySelectorTest {
         val fallback = AutoPlaySelection.select(
             streams = listOf(only),
             inputs = baseInputs.copy(preferredBingeGroup = "missing-group"),
-            debridStreamPreferences = null
+            debridStreamPreferences = null,
+            runtimeMs = null
         )
         assertEquals(only, fallback)
     }
@@ -349,12 +354,12 @@ class StreamAutoPlaySelectorTest {
         val addon = stream(addonName = "AddonA", url = "https://example.com/a.mkv", name = "1080p")
         val inputs = baseInputs.copy(selectedAddons = setOf("AddonA"))
 
-        assertEquals(addon, AutoPlaySelection.select(listOf(plex, addon), inputs, null))
+        assertEquals(addon, AutoPlaySelection.select(listOf(plex, addon), inputs, null, runtimeMs = null))
         assertEquals(
             addon,
-            AutoPlaySelection.select(listOf(plex, addon), inputs.copy(mode = StreamAutoPlayMode.QUALITY_RANK), null)
+            AutoPlaySelection.select(listOf(plex, addon), inputs.copy(mode = StreamAutoPlayMode.QUALITY_RANK), null, runtimeMs = null)
         )
-        assertNull(AutoPlaySelection.select(listOf(plex), inputs, null))
+        assertNull(AutoPlaySelection.select(listOf(plex), inputs, null, runtimeMs = null))
     }
 
     @Test
@@ -362,8 +367,8 @@ class StreamAutoPlaySelectorTest {
         val plex = serverStream("Plex · Home", "2160p", "p1")
         val addon = stream(addonName = "AddonA", url = "https://example.com/a.mkv", name = "1080p")
 
-        assertEquals(plex, AutoPlaySelection.select(listOf(plex, addon), baseInputs.copy(selectedAddons = setOf("Plex · Home", "AddonA")), null))
-        assertEquals(plex, AutoPlaySelection.select(listOf(plex, addon), baseInputs, null))
+        assertEquals(plex, AutoPlaySelection.select(listOf(plex, addon), baseInputs.copy(selectedAddons = setOf("Plex · Home", "AddonA")), null, runtimeMs = null))
+        assertEquals(plex, AutoPlaySelection.select(listOf(plex, addon), baseInputs, null, runtimeMs = null))
     }
 
     @Test
@@ -374,8 +379,8 @@ class StreamAutoPlaySelectorTest {
         val emby = serverStream("Emby · Home", "2160p", "e1")
         val silo = serverStream("Silo · Den", "2160p", "s1")
 
-        assertEquals(addon, AutoPlaySelection.select(listOf(jellyfin, emby, addon), inputs, null))
-        assertEquals(silo, AutoPlaySelection.select(listOf(jellyfin, emby, silo, addon), inputs, null))
+        assertEquals(addon, AutoPlaySelection.select(listOf(jellyfin, emby, addon), inputs, null, runtimeMs = null))
+        assertEquals(silo, AutoPlaySelection.select(listOf(jellyfin, emby, silo, addon), inputs, null, runtimeMs = null))
     }
 
     @Test
@@ -386,11 +391,11 @@ class StreamAutoPlaySelectorTest {
         val pluginsOnly = baseInputs.copy(source = StreamAutoPlaySource.ENABLED_PLUGINS_ONLY, selectedAddons = setOf("AddonA"))
 
         if (AppFeaturePolicy.pluginsEnabled) {
-            assertEquals(plex, AutoPlaySelection.select(listOf(plex, plugin), pluginsOnly, null))
+            assertEquals(plex, AutoPlaySelection.select(listOf(plex, plugin), pluginsOnly, null, runtimeMs = null))
         }
         assertEquals(
             plex,
-            AutoPlaySelection.select(listOf(plex, plugin), baseInputs.copy(source = StreamAutoPlaySource.INSTALLED_ADDONS_ONLY), null)
+            AutoPlaySelection.select(listOf(plex, plugin), baseInputs.copy(source = StreamAutoPlaySource.INSTALLED_ADDONS_ONLY), null, runtimeMs = null)
         )
     }
 
@@ -407,7 +412,7 @@ class StreamAutoPlaySelectorTest {
         val first = setOf("Plex · Home")
 
         assertEquals(uhd, serverFirstPick(listOf(hd, uhd, addon), first) { own ->
-            AutoPlaySelection.select(own, inputs.allowing(first), null)
+            AutoPlaySelection.select(own, inputs.allowing(first), null, runtimeMs = null)
         })
         assertEquals(setOf("AddonA", "Plex · Home"), inputs.allowing(first).selectedAddons)
         assertEquals(emptySet<String>(), baseInputs.allowing(first).selectedAddons)
@@ -921,7 +926,8 @@ class StreamAutoPlaySelectorTest {
             AutoPlaySelection.select(
                 streams = listOf(addon, server),
                 inputs = baseInputs.copy(mode = StreamAutoPlayMode.FIRST_STREAM),
-                debridStreamPreferences = null
+                debridStreamPreferences = null,
+                runtimeMs = null
             )
         )
         assertEquals(
@@ -929,7 +935,8 @@ class StreamAutoPlaySelectorTest {
             AutoPlaySelection.select(
                 streams = listOf(server, addon),
                 inputs = baseInputs.copy(mode = StreamAutoPlayMode.REGEX_MATCH, regexPattern = "2160p"),
-                debridStreamPreferences = null
+                debridStreamPreferences = null,
+                runtimeMs = null
             )
         )
         assertEquals(
@@ -937,11 +944,12 @@ class StreamAutoPlaySelectorTest {
             AutoPlaySelection.select(
                 streams = listOf(server, addon),
                 inputs = baseInputs.copy(mode = StreamAutoPlayMode.FIRST_STREAM),
-                debridStreamPreferences = null
+                debridStreamPreferences = null,
+                runtimeMs = null
             )
         )
         assertNull(
-            AutoPlaySelection.select(listOf(server, addon), baseInputs.copy(mode = StreamAutoPlayMode.MANUAL), debridStreamPreferences = null)
+            AutoPlaySelection.select(listOf(server, addon), baseInputs.copy(mode = StreamAutoPlayMode.MANUAL), debridStreamPreferences = null, runtimeMs = null)
         )
     }
 
@@ -953,7 +961,8 @@ class StreamAutoPlaySelectorTest {
         val selected = AutoPlaySelection.select(
             streams = listOf(low, high),
             inputs = baseInputs.copy(mode = StreamAutoPlayMode.REGEX_MATCH, regexPattern = "4K"),
-            debridStreamPreferences = null
+            debridStreamPreferences = null,
+            runtimeMs = null
         )
         assertEquals(high, selected)
     }
@@ -964,10 +973,10 @@ class StreamAutoPlaySelectorTest {
         val server = serverStream("Jellyfin · Den", "1080p")
         val limited = baseInputs.copy(source = StreamAutoPlaySource.INSTALLED_ADDONS_ONLY, selectedAddons = setOf("AddonA"))
 
-        assertEquals(addon, AutoPlaySelection.select(listOf(server, addon), limited, null))
+        assertEquals(addon, AutoPlaySelection.select(listOf(server, addon), limited, null, runtimeMs = null))
         assertEquals(
             server,
-            AutoPlaySelection.select(listOf(server, addon), limited.copy(selectedAddons = setOf("AddonA", "Jellyfin · Den")), null)
+            AutoPlaySelection.select(listOf(server, addon), limited.copy(selectedAddons = setOf("AddonA", "Jellyfin · Den")), null, runtimeMs = null)
         )
     }
 
@@ -979,7 +988,8 @@ class StreamAutoPlaySelectorTest {
         val selected = AutoPlaySelection.select(
             streams = listOf(server, addon),
             inputs = baseInputs.copy(preferredBingeGroup = "same-group"),
-            debridStreamPreferences = null
+            debridStreamPreferences = null,
+            runtimeMs = null
         )
         assertEquals(addon, selected)
     }
@@ -1077,7 +1087,8 @@ class StreamAutoPlaySelectorTest {
                     installedAddonNames = setOf("AIOStreams"),
                     preferredBingeGroup = "aio|FLUX"
                 ),
-                debridStreamPreferences = null
+                debridStreamPreferences = null,
+                runtimeMs = null
             )
         )
     }
@@ -1096,7 +1107,8 @@ class StreamAutoPlaySelectorTest {
             preferredBingeGroup = bingeGroup
         ),
         debridStreamPreferences = preferences,
-        bingeGroupOnly = bingeGroupOnly
+        bingeGroupOnly = bingeGroupOnly,
+        runtimeMs = null
     )
 
     private fun gib(value: Double): Long = (value * 1024 * 1024 * 1024).toLong()
@@ -1265,7 +1277,7 @@ class StreamAutoPlaySelectorTest {
         val inputs = baseInputs.copy(listSort = StreamListSort.SOURCE_ORDER)
         assertEquals(
             listWeb720,
-            AutoPlaySelection.select(listOf(listWeb720, listWeb4kBig, listRemux4k), inputs, null)
+            AutoPlaySelection.select(listOf(listWeb720, listWeb4kBig, listRemux4k), inputs, null, runtimeMs = null)
         )
     }
 
@@ -1274,7 +1286,7 @@ class StreamAutoPlaySelectorTest {
         val inputs = baseInputs.copy(listSort = StreamListSort.BEST_QUALITY_FIRST)
         assertEquals(
             listRemux4k,
-            AutoPlaySelection.select(listOf(listWeb720, listWeb4kBig, listRemux4k), inputs, null)
+            AutoPlaySelection.select(listOf(listWeb720, listWeb4kBig, listRemux4k), inputs, null, runtimeMs = null)
         )
     }
 
@@ -1283,7 +1295,7 @@ class StreamAutoPlaySelectorTest {
         val inputs = baseInputs.copy(listSort = StreamListSort.RESOLUTION_THEN_SIZE)
         assertEquals(
             listWeb4kBig,
-            AutoPlaySelection.select(listOf(listWeb720, listRemux4k, listWeb4kBig), inputs, null)
+            AutoPlaySelection.select(listOf(listWeb720, listRemux4k, listWeb4kBig), inputs, null, runtimeMs = null)
         )
     }
 
@@ -1299,11 +1311,11 @@ class StreamAutoPlaySelectorTest {
         val streams = listOf(listWeb720, notCached, listWeb4kBig)
         assertEquals(
             listWeb4kBig,
-            AutoPlaySelection.select(streams, baseInputs.copy(listSort = StreamListSort.BEST_QUALITY_FIRST), null)
+            AutoPlaySelection.select(streams, baseInputs.copy(listSort = StreamListSort.BEST_QUALITY_FIRST), null, runtimeMs = null)
         )
         assertEquals(
             listWeb4kBig,
-            AutoPlaySelection.select(streams, baseInputs.copy(listSort = StreamListSort.RESOLUTION_THEN_SIZE), null)
+            AutoPlaySelection.select(streams, baseInputs.copy(listSort = StreamListSort.RESOLUTION_THEN_SIZE), null, runtimeMs = null)
         )
     }
 
@@ -1320,7 +1332,8 @@ class StreamAutoPlaySelectorTest {
             AutoPlaySelection.select(
                 listOf(yify, listWeb720, listWeb4kBig),
                 baseInputs.copy(listSort = StreamListSort.BEST_QUALITY_FIRST),
-                null
+                null,
+                runtimeMs = null
             )
         )
     }
@@ -1344,7 +1357,8 @@ class StreamAutoPlaySelectorTest {
             AutoPlaySelection.select(
                 listOf(yifyWeb, yifyRemux),
                 baseInputs.copy(listSort = StreamListSort.BEST_QUALITY_FIRST),
-                null
+                null,
+                runtimeMs = null
             )
         )
     }
@@ -1361,11 +1375,11 @@ class StreamAutoPlaySelectorTest {
         val streams = listOf(listAddonA4k, listWeb720, web1080)
         assertEquals(
             web1080,
-            AutoPlaySelection.select(streams, inputs.copy(listSort = StreamListSort.BEST_QUALITY_FIRST), null)
+            AutoPlaySelection.select(streams, inputs.copy(listSort = StreamListSort.BEST_QUALITY_FIRST), null, runtimeMs = null)
         )
         assertEquals(
             web1080,
-            AutoPlaySelection.select(streams, inputs.copy(listSort = StreamListSort.RESOLUTION_THEN_SIZE), null)
+            AutoPlaySelection.select(streams, inputs.copy(listSort = StreamListSort.RESOLUTION_THEN_SIZE), null, runtimeMs = null)
         )
     }
 
@@ -1376,12 +1390,13 @@ class StreamAutoPlaySelectorTest {
         val sourceOrder = AutoPlaySelection.select(
             streams,
             inputs.copy(listSort = StreamListSort.SOURCE_ORDER),
-            null
+            null,
+            runtimeMs = null
         )
         assertEquals(listRemux4k, sourceOrder)
         assertEquals(
             sourceOrder,
-            AutoPlaySelection.select(streams, inputs.copy(listSort = StreamListSort.RESOLUTION_THEN_SIZE), null)
+            AutoPlaySelection.select(streams, inputs.copy(listSort = StreamListSort.RESOLUTION_THEN_SIZE), null, runtimeMs = null)
         )
     }
 
@@ -1407,11 +1422,11 @@ class StreamAutoPlaySelectorTest {
         val streams = listOf(listUsenetRemux, listRemuxCopy, listWeb720)
         val bestQuality = baseInputs.copy(listSort = StreamListSort.BEST_QUALITY_FIRST)
         val resolutionThenSize = baseInputs.copy(listSort = StreamListSort.RESOLUTION_THEN_SIZE)
-        assertEquals(listRemuxCopy, AutoPlaySelection.select(streams, bestQuality, null))
-        assertEquals(listRemuxCopy, AutoPlaySelection.select(streams, resolutionThenSize, null))
+        assertEquals(listRemuxCopy, AutoPlaySelection.select(streams, bestQuality, null, runtimeMs = null))
+        assertEquals(listRemuxCopy, AutoPlaySelection.select(streams, resolutionThenSize, null, runtimeMs = null))
         assertEquals(
-            AutoPlaySelection.select(streams, baseInputs.copy(mode = StreamAutoPlayMode.QUALITY_RANK), null),
-            AutoPlaySelection.select(streams, bestQuality, null)
+            AutoPlaySelection.select(streams, baseInputs.copy(mode = StreamAutoPlayMode.QUALITY_RANK), null, runtimeMs = null),
+            AutoPlaySelection.select(streams, bestQuality, null, runtimeMs = null)
         )
     }
 
@@ -1422,7 +1437,8 @@ class StreamAutoPlaySelectorTest {
             AutoPlaySelection.select(
                 listOf(listUsenetRemux, listRemuxCopy, listWeb720),
                 baseInputs.copy(listSort = StreamListSort.SOURCE_ORDER),
-                null
+                null,
+                runtimeMs = null
             )
         )
     }
@@ -1440,7 +1456,8 @@ class StreamAutoPlaySelectorTest {
             AutoPlaySelection.select(
                 streams,
                 baseInputs.copy(listSort = StreamListSort.BEST_QUALITY_FIRST),
-                null
+                null,
+                runtimeMs = null
             )
         )
         assertEquals(
@@ -1448,7 +1465,8 @@ class StreamAutoPlaySelectorTest {
             AutoPlaySelection.select(
                 streams,
                 baseInputs.copy(listSort = StreamListSort.RESOLUTION_THEN_SIZE),
-                null
+                null,
+                runtimeMs = null
             )
         )
     }

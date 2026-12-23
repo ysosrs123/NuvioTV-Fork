@@ -103,9 +103,13 @@ data class StreamRules(
     val legacy: DebridStreamPreferences? = null,
     val device: DeviceFacts = DeviceFacts.UNKNOWN,
     val speedCeiling: Double = DEFAULT_CEILING,
+    /** Streams that may need more than the measured speed go under the others; off only marks them. */
+    val stayWithinSpeed: Boolean = true,
     val trusted: TrustedSettings = TrustedSettings(),
     /** What SeaDex lists as best for the title being chosen for; null when it lists nothing or hasn't answered. */
-    val best: BestReleases? = null
+    val best: BestReleases? = null,
+    /** The list without Play best, Sort, Filter, headings and reasons. Never changes the order or a pick. */
+    val plainList: Boolean = false
 ) {
     /** Changes whenever anything that could change a pick changes; a prefetched pick made under another version is dropped. */
     val version: Long by lazy { hashCode().toLong() and 0xFFFFFFFFL }

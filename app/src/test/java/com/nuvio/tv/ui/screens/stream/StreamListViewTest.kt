@@ -205,6 +205,68 @@ class StreamListViewTest {
     }
 
     @Test
+    fun `the plain list keeps every link in the same order and drops Play best, headings and reasons`() {
+        val rules = StreamRules(style = ViewingStyle.HOME_CINEMA, choices = StylePresets.defaultChoices(ViewingStyle.HOME_CINEMA), device = tv)
+        val sort = ListSort.BEST_MATCH
+        fun shown(rules: StreamRules, expanded: Set<Tier>) =
+            rank(mixed, rules).cut(mixed, emptyMap(), sort, ::groupStreamsByProvider, expanded, capPairs = true, grouped = true)
+        val full = shown(rules, Tier.entries.toSet())
+        val plain = shown(rules.copy(plainList = true), emptySet())
+        assertTrue(full.view.rows.any { it.tier == Tier.BEST && it.reasons.isNotEmpty() })
+        assertEquals(full.streams, plain.streams)
+        assertTrue(plain.view.plain)
+        assertTrue(plain.view.more.isEmpty())
+        assertEquals(null, plain.view.playBest)
+        assertTrue(plain.view.rows.none { it.tier == Tier.BEST && it.reasons.isNotEmpty() })
+        assertEquals(full.view.rows.map { it.alsoOn }, plain.view.rows.map { it.alsoOn })
+        assertEquals(full.view.hiddenForTv, plain.view.hiddenForTv)
+        assertEquals(full.view.hiddenByStyle, plain.view.hiddenByStyle)
+        assertTrue(plain.view.rows.indices.all { headingAt(plain.view, it) == null })
+    }
+
+    @Test
+    fun `with the speed switch off the top row keeps its warning, also in the plain list`() {
+        val rules = StreamRules(style = ViewingStyle.HOME_CINEMA, choices = StylePresets.defaultChoices(ViewingStyle.HOME_CINEMA),
+            device = tv.copy(speedMbps = 5.0), stayWithinSpeed = false)
+        for (plain in listOf(false, true)) {
+            val view = cut(rank(mixed, rules.copy(plainList = plain)), mixed).view
+            val top = view.rows.first()
+            assertEquals(Tier.BEST, top.tier)
+            assertTrue(top.warnsOfSpeed)
+            if (plain) assertEquals(listOf(ReasonKind.MAY_BUFFER), top.reasons.map { it.kind })
+            else assertEquals(ReasonKind.MAY_BUFFER, view.playBest!!.reasons.first().kind)
+        }
+        assertTrue(cut(rank(mixed, rules.copy(stayWithinSpeed = true)), mixed).view.playBest!!.reasons.none { it.kind == ReasonKind.MAY_BUFFER })
+    }
+
+    @Test
+    fun `Play best says nothing about speed for an add-on's own pick`() {
+        val (films, base) = withAddon(AggregatorMode.ADDON_DECIDES)
+        val rules = base.copy(device = tv.copy(speedMbps = 5.0), stayWithinSpeed = false)
+        val own = films.filter { it.addonName == "AIOStreams" }
+        val best = cut(rank(films, rules), own).view.playBest!!
+        assertEquals("AIOStreams", best.addonFirstPick)
+        assertTrue(best.reasons.none { it.kind == ReasonKind.MAY_BUFFER })
+    }
+
+    @Test
+    fun `the plain list still puts a heading above hidden streams`() {
+        val rows = listOf(Tier.BEST, Tier.GOOD, Tier.HIDDEN_BY_STYLE, Tier.HIDDEN_FOR_TV, Tier.HIDDEN_FOR_TV).map { StreamRowInfo(it, emptyList()) }
+        val view = StreamListView(rows = rows, plain = true)
+        assertEquals(listOf(null, null, Tier.HIDDEN_BY_STYLE, Tier.HIDDEN_FOR_TV, null), rows.indices.map { headingAt(view, it) })
+    }
+
+    @Test
+    fun `the viewer's own rules get no Play best, and the switch reaches them`() {
+        val rules = custom(StreamListSort.BEST_QUALITY_FIRST)
+        assertEquals(null, cut(rank(mixed, rules), mixed).view.playBest)
+        val compiled = AutoPlaySelection.rulesFor(AutoPlayRules(), null, rules.copy(plainList = true))
+        assertTrue(compiled.isCustom && compiled.plainList)
+        assertFalse(AutoPlaySelection.rulesFor(AutoPlayRules(), null, rules).plainList)
+        assertFalse(AutoPlaySelection.rulesFor(AutoPlayRules(), null, null).plainList)
+    }
+
+    @Test
     fun `a source counts as answered once it is no longer searching`() {
         val addon = com.nuvio.tv.core.streamrules.SourceKey(com.nuvio.tv.core.streamrules.SourceKind.ADDON, "Torrentio")
         val plugin = com.nuvio.tv.core.streamrules.SourceKey(com.nuvio.tv.core.streamrules.SourceKind.PLUGIN, "Some plugin")
@@ -217,6 +279,10 @@ class StreamListViewTest {
         assertFalse(answeredBy(plugin, true, emptySet()))
         assertFalse(answeredBy(server, false, emptySet()))
         assertTrue(answeredBy(server, true, null))
+        val usenet = com.nuvio.tv.core.streamrules.SourceKey(com.nuvio.tv.core.streamrules.SourceKind.USENET, "Usenet")
+        assertFalse(answeredBy(usenet, true, emptySet(), usenetOwed = true))
+        assertTrue(answeredBy(usenet, true, emptySet(), usenetOwed = false))
+        assertTrue(answeredBy(addon, true, emptySet(), usenetOwed = true))
     }
 
     @Test
@@ -393,7 +459,7 @@ class StreamListViewTest {
         val style = StreamRules(style = ViewingStyle.RECOMMENDED, choices = StylePresets.defaultChoices(ViewingStyle.RECOMMENDED), device = tv)
         val rules = AutoPlaySelection.rulesFor(inputs, null, style)
         fun list(season: Int?) = cut(StreamRanking.rank(streams, rules, null, null, ::groupStreamsByProvider, airingSeason = season, keyOf = key), streams)
-        fun earlyPick(season: Int?) = AutoPlaySelection.select(streams, inputs, null, rules = style, airingSeason = season)
+        fun earlyPick(season: Int?) = AutoPlaySelection.select(streams, inputs, null, runtimeMs = null, rules = style, airingSeason = season)
 
         val whileAiring = list(airing)
         assertEquals(listOf(episode), whileAiring.streams)
