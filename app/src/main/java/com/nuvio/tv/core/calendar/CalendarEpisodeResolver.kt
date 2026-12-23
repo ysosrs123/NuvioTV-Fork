@@ -43,7 +43,7 @@ class CalendarEpisodeResolver @Inject constructor(
         val base = CalendarWatchTarget(
             contentId = contentId,
             contentType = type,
-            name = title.name.orEmpty(),
+            name = title.shownName.orEmpty(),
             poster = title.poster,
             backdrop = null,
             logo = null,

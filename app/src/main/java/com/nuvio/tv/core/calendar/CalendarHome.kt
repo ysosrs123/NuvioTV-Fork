@@ -68,7 +68,7 @@ fun calendarReminderCard(due: CalendarDueReminders, zone: ZoneId, now: Instant, 
 /** Everything that became due since the last check, shown together in the corner. */
 data class CalendarCornerMessage(val id: Long, val items: List<CalendarReminder>) {
     val count: Int get() = items.size
-    val names: List<String> get() = items.mapNotNull { it.title.name?.takeIf(String::isNotBlank) }.distinct()
+    val names: List<String> get() = items.mapNotNull { it.title.shownName?.takeIf(String::isNotBlank) }.distinct()
 }
 
 enum class CalendarComingUpWhen { NEW, TODAY, TONIGHT, TOMORROW, WEEKDAY, DATE }
@@ -143,7 +143,7 @@ private val comingUpOrder: Comparator<CalendarComingUpItem> =
     compareBy<CalendarComingUpItem> { it.date }
         .thenBy { it.time == null }
         .thenBy { it.time }
-        .thenBy { it.title.name.orEmpty().lowercase() }
+        .thenBy { it.title.shownName.orEmpty().lowercase() }
         .thenBy { it.entry.season ?: 0 }
         .thenBy { it.entry.episode ?: 0 }
 

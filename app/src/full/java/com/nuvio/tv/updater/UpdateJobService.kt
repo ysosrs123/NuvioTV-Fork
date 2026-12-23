@@ -11,6 +11,7 @@ import android.util.Log
 import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.core.player.PlayerSessionTracker
 import com.nuvio.tv.core.util.hasPendingJob
+import com.nuvio.tv.core.util.hasPendingJobForThisBoot
 import com.nuvio.tv.core.util.scheduleSafely
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -29,6 +30,7 @@ private const val JOB_ID_CHECK = 10_020
 private const val JOB_ID_INSTALL = 10_021
 private const val JOB_ID_CHECK_NOW = 10_022
 private const val CHECK_INTERVAL_MS = 12 * 60 * 60_000L
+private const val CHECK_FLEX_MS = 11 * 60 * 60_000L
 private const val CHECK_NOW_DELAY_MS = 3 * 60_000L
 private const val RETRY_BACKOFF_MS = 10 * 60_000L
 
@@ -140,14 +142,14 @@ class UpdateJobService : JobService() {
         fun canInstallSilently(context: Context): Boolean =
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && ApkInstaller.canRequestPackageInstalls(context)
 
+        /** First runs an hour after it was scheduled. Not kept over a restart of the box: Arc schedules it when it next opens. */
         fun schedulePeriodicCheck(context: Context) {
             val scheduler = context.jobScheduler()
-            if (scheduler.hasPendingJob(JOB_ID_CHECK)) return
+            if (scheduler.hasPendingJobForThisBoot(JOB_ID_CHECK)) return
             val job = JobInfo.Builder(JOB_ID_CHECK, ComponentName(context, UpdateJobService::class.java))
                 .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
-                .setPeriodic(CHECK_INTERVAL_MS)
+                .setPeriodic(CHECK_INTERVAL_MS, CHECK_FLEX_MS)
                 .setBackoffCriteria(RETRY_BACKOFF_MS, JobInfo.BACKOFF_POLICY_LINEAR)
-                .setPersisted(true)
                 .build()
             scheduler.scheduleSafely(job)
         }

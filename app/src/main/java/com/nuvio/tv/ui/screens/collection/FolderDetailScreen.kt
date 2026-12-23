@@ -29,6 +29,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -86,6 +87,7 @@ import com.nuvio.tv.ui.components.PosterCardDefaults
 import com.nuvio.tv.ui.components.PosterCardStyle
 import com.nuvio.tv.ui.components.rememberPosterCardStyle
 import com.nuvio.tv.ui.components.LocalCardDepthStyle
+import com.nuvio.tv.ui.components.LocalDimWatchedPosters
 import com.nuvio.tv.ui.components.LocalLandscapePosterMode
 import com.nuvio.tv.ui.components.nuvioCardDepth
 import com.nuvio.tv.domain.model.CardDepthSurface
@@ -156,94 +158,96 @@ fun FolderDetailScreen(
     val trailerPreviewAudioUrls by viewModel.trailerPreviewAudioUrls.collectAsStateWithLifecycle()
     val scrollToTopTrigger by viewModel.scrollToTopTrigger.collectAsStateWithLifecycle()
 
-    if (uiState.viewMode == FolderViewMode.FOLLOW_LAYOUT) {
-        FollowLayoutContent(
-            uiState = uiState,
-            focusState = followLayoutFocusState,
-            tabFocusState = tabFocusStates[uiState.selectedTabIndex] ?: FolderDetailGridFocusState(),
-            enrichingItemId = enrichingItemId,
-            enrichedPreviews = enrichedPreviews,
-            failedEnrichmentIds = failedEnrichmentIds,
-            onNavigateToDetail = openDetail,
-            onLoadMoreCatalog = viewModel::loadMoreForCatalog,
-            onSelectTab = viewModel::selectTab,
-            onLoadMoreForSelectedTab = { viewModel.loadMoreItems(viewModel.uiState.value.selectedTabIndex) },
-            onSaveFocusState = { vi, vo, rk, ikm, m, ma, ri, ii ->
-                viewModel.saveFollowLayoutFocusState(vi, vo, rk, ikm, m, ma, ri, ii)
-            },
-            onSaveTabFocusState = { verticalIndex, verticalOffset, focusedItemKey ->
-                viewModel.saveTabFocusState(
-                    tabIndex = uiState.selectedTabIndex,
-                    verticalScrollIndex = verticalIndex,
-                    verticalScrollOffset = verticalOffset,
-                    focusedItemKey = focusedItemKey
-                )
-            },
-            onItemFocus = viewModel::onItemFocused,
-            onPreloadAdjacentItem = viewModel::preloadAdjacentItem,
-            onCatalogItemLongPress = { item, addonBaseUrl ->
-                viewModel.posterOptions.show(item, addonBaseUrl)
-            },
-            trailerPreviewUrls = trailerPreviewUrls,
-            trailerPreviewAudioUrls = trailerPreviewAudioUrls,
-            onRequestTrailerPreview = viewModel::requestTrailerPreview,
-            onFocusedRowKeyChanged = viewModel::onFocusedRowChanged,
-            scrollToTopTrigger = scrollToTopTrigger
-        )
-    } else {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(top = NuvioTheme.spacing.xl)
-        ) {
-            when (uiState.viewMode) {
-                FolderViewMode.TABBED_GRID -> TabbedGridContent(
-                    scoutAction = viewModel.scoutSliceSaved?.let { saved ->
-                        {
-                            val isSaved by saved.collectAsStateWithLifecycle(false)
-                            com.nuvio.tv.ui.scout.ScoutPageButton(
-                                label = stringResource(if (isSaved) R.string.scout_saved_row else R.string.scout_save_row),
-                                onClick = viewModel::toggleScoutSlice
-                            )
-                        }
-                    },
-                    uiState = uiState,
-                    folder = folder,
-                    tabFocusState = tabFocusStates[uiState.selectedTabIndex] ?: FolderDetailGridFocusState(),
-                    onSelectTab = viewModel::selectTab,
-                    onNavigateToDetail = onNavigateToDetail,
-                    isItemWatched = isItemWatched,
-                    onLoadMore = { viewModel.loadMoreItems(uiState.selectedTabIndex) },
-                    onSaveFocusState = { verticalIndex, verticalOffset, focusedItemKey ->
-                        viewModel.saveTabFocusState(
-                            tabIndex = uiState.selectedTabIndex,
-                            verticalScrollIndex = verticalIndex,
-                            verticalScrollOffset = verticalOffset,
-                            focusedItemKey = focusedItemKey
-                        )
-                    },
-                    onItemLongPress = { item, addonBaseUrl ->
-                        viewModel.posterOptions.show(item, addonBaseUrl)
-                    }
-                )
-                FolderViewMode.ROWS -> {
-                    FolderHeader(folder = folder)
-                    RowsContent(
+    CompositionLocalProvider(LocalDimWatchedPosters provides uiState.dimWatched) {
+        if (uiState.viewMode == FolderViewMode.FOLLOW_LAYOUT) {
+            FollowLayoutContent(
+                uiState = uiState,
+                focusState = followLayoutFocusState,
+                tabFocusState = tabFocusStates[uiState.selectedTabIndex] ?: FolderDetailGridFocusState(),
+                enrichingItemId = enrichingItemId,
+                enrichedPreviews = enrichedPreviews,
+                failedEnrichmentIds = failedEnrichmentIds,
+                onNavigateToDetail = openDetail,
+                onLoadMoreCatalog = viewModel::loadMoreForCatalog,
+                onSelectTab = viewModel::selectTab,
+                onLoadMoreForSelectedTab = { viewModel.loadMoreItems(viewModel.uiState.value.selectedTabIndex) },
+                onSaveFocusState = { vi, vo, rk, ikm, m, ma, ri, ii ->
+                    viewModel.saveFollowLayoutFocusState(vi, vo, rk, ikm, m, ma, ri, ii)
+                },
+                onSaveTabFocusState = { verticalIndex, verticalOffset, focusedItemKey ->
+                    viewModel.saveTabFocusState(
+                        tabIndex = uiState.selectedTabIndex,
+                        verticalScrollIndex = verticalIndex,
+                        verticalScrollOffset = verticalOffset,
+                        focusedItemKey = focusedItemKey
+                    )
+                },
+                onItemFocus = viewModel::onItemFocused,
+                onPreloadAdjacentItem = viewModel::preloadAdjacentItem,
+                onCatalogItemLongPress = { item, addonBaseUrl ->
+                    viewModel.posterOptions.show(item, addonBaseUrl)
+                },
+                trailerPreviewUrls = trailerPreviewUrls,
+                trailerPreviewAudioUrls = trailerPreviewAudioUrls,
+                onRequestTrailerPreview = viewModel::requestTrailerPreview,
+                onFocusedRowKeyChanged = viewModel::onFocusedRowChanged,
+                scrollToTopTrigger = scrollToTopTrigger
+            )
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(top = NuvioTheme.spacing.xl)
+            ) {
+                when (uiState.viewMode) {
+                    FolderViewMode.TABBED_GRID -> TabbedGridContent(
+                        scoutAction = viewModel.scoutSliceSaved?.let { saved ->
+                            {
+                                val isSaved by saved.collectAsStateWithLifecycle(false)
+                                com.nuvio.tv.ui.scout.ScoutPageButton(
+                                    label = stringResource(if (isSaved) R.string.scout_saved_row else R.string.scout_save_row),
+                                    onClick = viewModel::toggleScoutSlice
+                                )
+                            }
+                        },
                         uiState = uiState,
-                        focusState = rowsFocusState,
+                        folder = folder,
+                        tabFocusState = tabFocusStates[uiState.selectedTabIndex] ?: FolderDetailGridFocusState(),
+                        onSelectTab = viewModel::selectTab,
                         onNavigateToDetail = onNavigateToDetail,
                         isItemWatched = isItemWatched,
-                        onLoadMoreCatalog = viewModel::loadMoreForCatalog,
-                        onSaveFocusState = { vi, vo, rk, ikm, m, ma, ri, ii ->
-                            viewModel.saveRowsFocusState(vi, vo, rk, ikm, m, ma, ri, ii)
+                        onLoadMore = { viewModel.loadMoreItems(uiState.selectedTabIndex) },
+                        onSaveFocusState = { verticalIndex, verticalOffset, focusedItemKey ->
+                            viewModel.saveTabFocusState(
+                                tabIndex = uiState.selectedTabIndex,
+                                verticalScrollIndex = verticalIndex,
+                                verticalScrollOffset = verticalOffset,
+                                focusedItemKey = focusedItemKey
+                            )
                         },
-                        onItemFocus = viewModel::onItemFocused,
                         onItemLongPress = { item, addonBaseUrl ->
                             viewModel.posterOptions.show(item, addonBaseUrl)
                         }
                     )
+                    FolderViewMode.ROWS -> {
+                        FolderHeader(folder = folder)
+                        RowsContent(
+                            uiState = uiState,
+                            focusState = rowsFocusState,
+                            onNavigateToDetail = onNavigateToDetail,
+                            isItemWatched = isItemWatched,
+                            onLoadMoreCatalog = viewModel::loadMoreForCatalog,
+                            onSaveFocusState = { vi, vo, rk, ikm, m, ma, ri, ii ->
+                                viewModel.saveRowsFocusState(vi, vo, rk, ikm, m, ma, ri, ii)
+                            },
+                            onItemFocus = viewModel::onItemFocused,
+                            onItemLongPress = { item, addonBaseUrl ->
+                                viewModel.posterOptions.show(item, addonBaseUrl)
+                            }
+                        )
+                    }
+                    FolderViewMode.FOLLOW_LAYOUT -> {} // handled above
                 }
-                FolderViewMode.FOLLOW_LAYOUT -> {} // handled above
             }
         }
     }

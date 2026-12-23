@@ -116,6 +116,7 @@ internal fun SettingsSearchContent(
     visibleCategories: List<SettingsCategory>,
     isEssentialMode: Boolean,
     simklConnected: Boolean,
+    customStyle: Boolean,
     listState: LazyListState,
     returnKey: Int?,
     initialFocusRequester: FocusRequester?,
@@ -125,11 +126,11 @@ internal fun SettingsSearchContent(
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val isV2 = LocalV2Appearance.current != null
-    val inReach = remember(visibleCategories, isV2, simklConnected, context) {
+    val inReach = remember(visibleCategories, isV2, simklConnected, customStyle, context) {
         val room = context.roomForBackgroundSound()
         SETTINGS_SEARCH_ENTRIES.filter {
             it.category in visibleCategories && it.shownIn(isV2) && it.fitsBox(room) &&
-                it.connectedFor(simklConnected) && it.inThisBuild(SpeechRelease.available)
+                it.connectedFor(simklConnected) && it.inThisBuild(SpeechRelease.available) && it.fitsStyle(customStyle)
         }
     }
     val items = remember(context, inReach) { context.searchItems(inReach) }

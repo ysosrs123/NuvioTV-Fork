@@ -6,13 +6,15 @@ import java.util.ArrayDeque
 import java.util.Date
 import java.util.Locale
 
-/** The last few screens and playback changes, kept in memory for a crash or stall report. */
+/** The last few screens and playback changes, kept in memory for a crash or stall report, and in the log for a native crash. */
 object ArcBreadcrumbs {
     private const val CAPACITY = 20
+    const val LOG_TAG = "ArcTrail"
     private val entries = ArrayDeque<String>(CAPACITY)
 
     fun note(text: String) {
         val line = "${clock()} $text"
+        android.util.Log.i(LOG_TAG, text)
         synchronized(entries) {
             if (entries.size == CAPACITY) entries.removeFirst()
             entries.addLast(line)

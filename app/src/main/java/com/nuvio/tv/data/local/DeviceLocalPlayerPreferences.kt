@@ -28,6 +28,7 @@ import javax.inject.Singleton
  *  - playerStatsHudButtonEnabled  (whether stats overlay button is available in stream info)
  *  - playerStatsHudActive  (whether playback stats HUD is turned on by the user)
  *  - remoteButtons  (jobs given to remote keys while a video plays; each box has its own remote)
+ *  - menuButton     (the coloured button that opens the long-press menu outside the player)
  *  - releaseDecoderOnBackground  (free the hardware decoder when the app leaves the foreground)
  */
 @Singleton
@@ -53,6 +54,7 @@ class DeviceLocalPlayerPreferences @Inject constructor(
     private val releaseDecoderOnBackgroundKey = booleanPreferencesKey("release_decoder_on_background")
     private val tunnelFrameReportDecodersKey = stringSetPreferencesKey("tunnel_frame_report_decoders")
     private val remoteButtonsKey = stringPreferencesKey("remote_buttons")
+    private val menuButtonKey = stringPreferencesKey("menu_button")
 
     val remoteButtons: Flow<RemoteButtonMap> = store.data.map { prefs ->
         RemoteButtonMap.decode(prefs[remoteButtonsKey])
@@ -61,6 +63,15 @@ class DeviceLocalPlayerPreferences @Inject constructor(
     suspend fun setRemoteButtons(map: RemoteButtonMap) {
         store.edit { prefs ->
             if (map == RemoteButtonMap.DEFAULT) prefs.remove(remoteButtonsKey) else prefs[remoteButtonsKey] = map.encode()
+        }
+    }
+
+    /** Null: the coloured buttons do nothing outside the player. */
+    val menuButton: Flow<MenuButton?> = store.data.map { prefs -> MenuButton.fromId(prefs[menuButtonKey]) }
+
+    suspend fun setMenuButton(button: MenuButton?) {
+        store.edit { prefs ->
+            if (button == null) prefs.remove(menuButtonKey) else prefs[menuButtonKey] = button.id
         }
     }
 

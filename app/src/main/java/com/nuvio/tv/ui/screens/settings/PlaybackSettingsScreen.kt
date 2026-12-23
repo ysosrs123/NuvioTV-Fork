@@ -105,6 +105,7 @@ fun PlaybackSettingsContent(
     }
     val transparentLetterbox by viewModel.transparentLetterbox.collectAsStateWithLifecycle(initialValue = false)
     val remoteButtons by viewModel.remoteButtons.collectAsStateWithLifecycle(initialValue = RemoteButtonMap.DEFAULT)
+    val menuButton by viewModel.menuButton.collectAsStateWithLifecycle(initialValue = null)
     val zeroDoviLevel5 by viewModel.zeroDoviLevel5.collectAsStateWithLifecycle(initialValue = false)
     val releaseDecoderOnBackground by viewModel.releaseDecoderOnBackground.collectAsStateWithLifecycle(initialValue = false)
     val torrentSettings by viewModel.torrentSettingsFlow.collectAsStateWithLifecycle(initialValue = TorrentSettingsData())
@@ -196,6 +197,7 @@ fun PlaybackSettingsContent(
                 p2p = p2p,
                 transparentLetterbox = transparentLetterbox,
                 remoteButtons = remoteButtons,
+                menuButton = menuButton,
                 zeroDoviLevel5 = zeroDoviLevel5,
                 releaseDecoderOnBackground = releaseDecoderOnBackground,
                 onUpdate = onUpdate,

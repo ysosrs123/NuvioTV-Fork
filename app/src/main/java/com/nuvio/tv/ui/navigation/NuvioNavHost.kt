@@ -47,7 +47,7 @@ import com.nuvio.tv.ui.screens.addon.CatalogOrderScreen
 import com.nuvio.tv.ui.screens.library.LibraryScreen
 import com.nuvio.tv.ui.screens.player.PlayerExitReason
 import com.nuvio.tv.ui.screens.player.PlayerScreen
-import com.nuvio.tv.ui.screens.player.isShortPlaceholderDuration
+import com.nuvio.tv.ui.screens.player.savedRuntimeMinutes
 import com.nuvio.tv.ui.screens.player.PostPlayRecommendation
 import com.nuvio.tv.ui.screens.player.playerBackOpensCurrentEpisodeStreams
 import com.nuvio.tv.ui.screens.plugin.PluginScreen
@@ -230,19 +230,7 @@ private fun PlaybackNavHost(
                         year = null,
                         contentId = item.progress.contentId,
                         contentName = item.progress.name,
-                        // WatchProgress.duration is overloaded: a real playback duration on
-                        // some write paths, a 1L "watched, duration unknown" sentinel on
-                        // others (mark-watched, poster options, next-up seeds). Filter it
-                        // through the fork's existing definition of "too short to be a real
-                        // title" rather than converting blindly -- and check > 0 explicitly,
-                        // because isShortPlaceholderDuration's range starts at 1 and would
-                        // otherwise let a zero through as "0 minutes".
-                        //
-                        // Truncating rather than rounding is deliberate: a smaller runtime
-                        // weakens the placeholder gate's guard, so the error is fail-safe.
-                        runtime = item.progress.duration
-                            .takeIf { it > 0L && !isShortPlaceholderDuration(it) }
-                            ?.let { (it / 60_000L).toInt() },
+                        runtime = savedRuntimeMinutes(item.progress.duration),
                         manualSelection = manualSelection,
                         returnToDetailOnBack = item.progress.contentType.equals("series", ignoreCase = true),
                         returnToHomeOnBack = true,

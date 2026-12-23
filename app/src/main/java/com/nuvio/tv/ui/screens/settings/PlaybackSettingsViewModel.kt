@@ -332,6 +332,12 @@ class PlaybackSettingsViewModel @Inject constructor(
 
     val remoteButtons: Flow<RemoteButtonMap> = deviceLocalPlayerPreferences.remoteButtons
 
+    val menuButton: Flow<com.nuvio.tv.data.local.MenuButton?> = deviceLocalPlayerPreferences.menuButton
+
+    suspend fun setMenuButton(button: com.nuvio.tv.data.local.MenuButton?) {
+        deviceLocalPlayerPreferences.setMenuButton(button)
+    }
+
     suspend fun setRemoteButtons(map: RemoteButtonMap) {
         deviceLocalPlayerPreferences.setRemoteButtons(map)
     }

@@ -170,6 +170,11 @@ private const val NO_RAIL_FALLBACK = -1L
 private const val SETTINGS_DETAIL_ANIM_IN_DURATION_MS = 200
 private const val SETTINGS_DETAIL_ANIM_OUT_DURATION_MS = 180
 internal const val SETTINGS_PANE_SETTLE_MS = 160L
+private const val SETTINGS_TRAIL_SETTLE_MS = 600L
+
+/** The open Settings page for a crash report, which otherwise only says "settings". */
+internal fun settingsTrail(category: SettingsCategory, section: IntegrationSettingsSection?): String =
+    listOfNotNull("settings", category.name.lowercase(java.util.Locale.ROOT), section?.name?.lowercase(java.util.Locale.ROOT)).joinToString(" ")
 
 /**
  * How long the options next to the menu wait before showing [target]. Moving along the menu shows a
@@ -665,6 +670,7 @@ fun SettingsScreen(
     }
     val searchViewModel: SettingsSearchViewModel = hiltViewModel()
     val simklConnected by searchViewModel.simklConnected.collectAsStateWithLifecycle()
+    val customStyle by searchViewModel.customStyle.collectAsStateWithLifecycle()
     val searchPane: @Composable (FocusRequester?) -> Unit = { focusRequester ->
         SettingsSearchContent(
             query = searchQuery,
@@ -675,12 +681,19 @@ fun SettingsScreen(
             visibleCategories = visibleCategories,
             isEssentialMode = isEssentialMode,
             simklConnected = simklConnected,
+            customStyle = customStyle,
             listState = searchListState,
             returnKey = searchReturnKey,
             initialFocusRequester = focusRequester,
             onOpen = openSearchResult
         )
     }
+    LaunchedEffect(selectedCategory, integrationSection) {
+        delay(SETTINGS_TRAIL_SETTLE_MS)
+        val section = integrationSection.takeIf { selectedCategory == SettingsCategory.INTEGRATION }
+        com.nuvio.tv.data.repository.ArcBreadcrumbs.note(settingsTrail(selectedCategory, section))
+    }
+
     LaunchedEffect(selectedCategory, allowDetailAutofocus, pendingContentFocusRequestId) {
         val wait = settingsPaneSettleMs(
             shown = paneCategory,

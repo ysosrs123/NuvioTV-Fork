@@ -841,7 +841,8 @@ private fun ModernCatalogRowItem(
                         HeroBackdropState.updateForTitle(
                             payload.itemId, payload.itemType,
                             enrichedBackdropUrl ?: item.metaPreview?.backdropUrl,
-                            enrichedLogoUrl ?: item.metaPreview?.logo
+                            enrichedLogoUrl ?: item.metaPreview?.logo,
+                            enrichedMeta?.description ?: item.metaPreview?.description
                         )
                         onNavigateToDetail(
                             payload.itemId,

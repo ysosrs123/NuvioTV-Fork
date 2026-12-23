@@ -13,7 +13,11 @@ import com.nuvio.tv.domain.model.toStreamAudioDelayLanguage
 import com.nuvio.tv.domain.model.toStreamAudioDelayMs
 import com.nuvio.tv.domain.model.toStreamClearKeys
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import kotlin.coroutines.ContinuationInterceptor
 import kotlin.coroutines.coroutineContext
@@ -44,6 +48,39 @@ private const val TAG = "PluginRuntime"
 private const val PLUGIN_TIMEOUT_MS = 60_000L
 private const val MAX_FETCH_RESPONSE_BYTES = 1024 * 1024
 private const val MAX_FETCH_BODY_CHARS = 1024 * 1024
+
+/** A plugin's running web requests. Its script blocks on each one, so a stopped plugin has to have them cancelled at once. */
+internal class PluginCalls(private val calls: MutableSet<Call> = ConcurrentHashMap.newKeySet()) : MutableSet<Call> by calls {
+    @Volatile private var stopped = false
+
+    override fun add(element: Call): Boolean {
+        val added = calls.add(element)
+        if (stopped) element.cancel()
+        return added
+    }
+
+    fun stop() {
+        stopped = true
+        calls.forEach { it.cancel() }
+    }
+
+    /** Runs [block]; a cancel or timeout stops the requests right away instead of after the block has returned. */
+    suspend fun <T> stoppedWhenCancelled(block: suspend () -> T): T = coroutineScope {
+        val watch = launch(Dispatchers.IO, start = CoroutineStart.UNDISPATCHED) {
+            try {
+                awaitCancellation()
+            } finally {
+                stop()
+            }
+        }
+        try {
+            block()
+        } finally {
+            watch.cancel()
+        }
+    }
+}
+
 @Singleton
 class PluginRuntime @Inject constructor() {
 
@@ -224,7 +261,10 @@ class PluginRuntime @Inject constructor() {
         scraperId: String,
         scraperSettings: Map<String, Any> = emptyMap()
     ): List<LocalScraperResult> = withTimeout(PLUGIN_TIMEOUT_MS) {
-        executePluginInternal(code, tmdbId, mediaType, season, episode, scraperId, scraperSettings)
+        val calls = PluginCalls()
+        calls.stoppedWhenCancelled {
+            executePluginInternal(code, tmdbId, mediaType, season, episode, scraperId, scraperSettings, calls)
+        }
     }
 
     private suspend fun executePluginInternal(
@@ -234,20 +274,12 @@ class PluginRuntime @Inject constructor() {
         season: Int?,
         episode: Int?,
         scraperId: String,
-        scraperSettings: Map<String, Any>
+        scraperSettings: Map<String, Any>,
+        inFlightCalls: PluginCalls
     ): List<LocalScraperResult> {
         val documentCache = ConcurrentHashMap<String, Document>()
         val loadedDocIds = java.util.Collections.synchronizedList(mutableListOf<String>())
         val elementCache = ConcurrentHashMap<String, Element>()
-        val inFlightCalls = ConcurrentHashMap.newKeySet<Call>()
-
-        val job = coroutineContext[kotlinx.coroutines.Job]
-        val cancellationRegistration = job?.invokeOnCompletion { cause ->
-            if (cause is kotlinx.coroutines.CancellationException) {
-                Log.d(TAG, "Scraper $scraperId coroutine cancelled! Cancelling ${inFlightCalls.size} in-flight HTTP calls.")
-                inFlightCalls.forEach { call -> call.cancel() }
-            }
-        }
 
         var resultJson = "[]"
         var qjsInstance: Any? = null
@@ -501,13 +533,11 @@ class PluginRuntime @Inject constructor() {
             Log.e(TAG, "Plugin execution failed: ${e.message}", e)
             throw e
         } finally {
-            cancellationRegistration?.dispose()
             // Clean up caches
             documentCache.clear()
             elementCache.clear()
             // Cancel any network calls still in progress when plugin execution exits.
-            inFlightCalls.forEach { call -> call.cancel() }
-            inFlightCalls.clear()
+            inFlightCalls.stop()
             // qjsInstance is cleared automatically when block finishes
         }
     }

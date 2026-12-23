@@ -40,8 +40,18 @@ object HeroBackdropState {
     private var selectedTitle: Pair<String, String>? = null
     private var selectedLogoUrl: String? = null
 
-    fun updateForTitle(id: String, type: String, url: String?, logoUrl: String? = null) {
+    private var openingText: Triple<String, String, String>? = null
+
+    /** The description Home showed for the title just opened, once; null when another title was opened. */
+    fun takeOpeningText(id: String, type: String): String? {
+        val text = openingText
+        openingText = null
+        return text?.takeIf { it.first == id && it.second == type }?.third
+    }
+
+    fun updateForTitle(id: String, type: String, url: String?, logoUrl: String? = null, description: String? = null) {
         update(url)
+        openingText = description?.takeIf(String::isNotBlank)?.let { Triple(id, type, it) }
         selectedTitle = id to type
         selectedLogoUrl = logoUrl?.takeIf(String::isNotBlank)
         selectPageArtwork("$type:$id", url)
@@ -76,6 +86,7 @@ object HeroBackdropState {
     fun reset() {
         currentHeroBackdropUrl = null
         lastDisplayedUrl = null
+        openingText = null
         selectedTitle = null
         selectedLogoUrl = null
         if (pageArtwork.ownerKey != null || pageArtwork.url != null) {

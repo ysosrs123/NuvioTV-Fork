@@ -147,7 +147,7 @@ fun calendarRow(
     return CalendarRow(
         key = "${title.key}|${entry?.slot ?: "next"}",
         titleKey = title.key,
-        name = title.name,
+        name = title.shownName,
         poster = title.poster,
         contentId = title.contentId ?: title.ids.imdb ?: title.ids.tmdb?.let { "tmdb:$it" },
         type = title.type,

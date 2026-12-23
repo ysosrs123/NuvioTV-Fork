@@ -710,12 +710,13 @@ class ServerRepository(
             showServerLogos = merged.showServerLogos
             save(merged.connections, merged.tokens, local = false)
             val unsigned = merged.connections.filter { it.enabled && merged.tokens[it.credentialRef] == null }
+            val signedIn = merged.connections.filter { it.credentialRef !in current.tokens && it.credentialRef in merged.tokens }
             mutableState.update { state ->
                 state.copy(
                     syncEnabled = syncEnabled,
                     fullSourceText = fullSourceText,
                     showServerLogos = showServerLogos,
-                    failures = state.failures + unsigned.associate { it.id to ServerFailure.AUTH_REQUIRED }
+                    failures = state.failures - signedIn.map { it.id }.toSet() + unsigned.associate { it.id to ServerFailure.AUTH_REQUIRED }
                 )
             }
             return true

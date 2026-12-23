@@ -33,6 +33,7 @@ import com.nuvio.tv.domain.model.HomeLayout
 import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.domain.model.TmdbCollectionSource
 import com.nuvio.tv.domain.model.TraktCollectionSource
+import com.nuvio.tv.domain.model.WatchedTitlesMode
 import com.nuvio.tv.core.ratinglimit.forActiveRatingLimit
 import com.nuvio.tv.domain.model.enabledAddons
 import com.nuvio.tv.domain.model.findCollectionCatalog
@@ -102,6 +103,7 @@ data class FolderDetailUiState(
     val selectedTabIndex: Int = 0,
     val isLoading: Boolean = true,
     val followLayoutHomeState: HomeUiState? = null,
+    val dimWatched: Boolean = false,
     val movieWatchedStatus: Map<String, Boolean> = emptyMap()
 )
 
@@ -299,6 +301,7 @@ class FolderDetailViewModel @Inject constructor(
             val catalogTypeSuffixEnabled = layoutPreferenceDataStore.catalogTypeSuffixEnabled.first()
             val hideUnreleasedContent = layoutPreferenceDataStore.hideUnreleasedContent.first()
             val showFullReleaseDate = layoutPreferenceDataStore.showFullReleaseDate.first()
+            val dimWatched = layoutPreferenceDataStore.watchedTitlesMode.first() != WatchedTitlesMode.SHOW
             val modernLandscapePosters = layoutPreferenceDataStore.landscapePosterScope.first().onAllScreens
             val modernFullScreenBackdrop = layoutPreferenceDataStore.modernHeroFullScreenBackdropEnabled.first()
             val alwaysShowLandscapeClearlogo = layoutPreferenceDataStore.alwaysShowLandscapeClearlogo.first()
@@ -401,6 +404,7 @@ class FolderDetailViewModel @Inject constructor(
                     catalogTypeSuffixEnabled = catalogTypeSuffixEnabled,
                     hideUnreleasedContent = hideUnreleasedContent,
                     showFullReleaseDate = showFullReleaseDate,
+                    dimWatched = dimWatched,
                     modernLandscapePostersEnabled = modernLandscapePosters,
                     modernHeroFullScreenBackdropEnabled = modernFullScreenBackdrop,
                     alwaysShowLandscapeClearlogo = alwaysShowLandscapeClearlogo,

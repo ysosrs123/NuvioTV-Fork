@@ -11,12 +11,14 @@ import java.util.Locale
  */
 object StreamTextSizeParser {
 
+    /** A size, not a speed such as "25 MB/s". */
     private val SIZE_REGEX = Regex(
-        """(\d+(?:[.,]\d+)?)\s*([TGMK])i?B\b""",
+        """(\d+(?:[.,]\d+)?)\s*([TGMK])i?B\b(?!\s*/\s*s(?:ec)?\b)""",
         RegexOption.IGNORE_CASE
     )
 
     private const val KILO = 1024.0
+    private const val WHOLE_TORRENT_SHARE = 0.9
 
     /**
      * Canonical stream size resolution: structured fields first, free-text
@@ -26,8 +28,17 @@ object StreamTextSizeParser {
     fun effectiveSizeBytes(stream: Stream): Long? =
         stream.clientResolve?.stream?.raw?.size
             ?: stream.behaviorHints?.videoSize
-            ?: stream.debridCacheStatus?.cachedSize
-            ?: sizeBytesFromStreamText(stream)
+            ?: fileSizeInTorrent(stream.debridCacheStatus?.cachedSize, sizeBytesFromStreamText(stream))
+
+    /**
+     * The debrid service's size is the whole torrent's, for a season pack every episode together. A clearly smaller
+     * size in the add-on's text is the file that plays; otherwise the service's exact number is kept.
+     */
+    private fun fileSizeInTorrent(torrentBytes: Long?, textBytes: Long?): Long? = when {
+        torrentBytes == null || torrentBytes <= 0L -> textBytes
+        textBytes != null && textBytes < torrentBytes * WHOLE_TORRENT_SHARE -> textBytes
+        else -> torrentBytes
+    }
 
     fun sizeBytesFromText(text: String?): Long? {
         if (text.isNullOrBlank()) return null

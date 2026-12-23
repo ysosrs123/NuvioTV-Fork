@@ -1243,7 +1243,7 @@
     <string name="autoplay_regex_title">Regex pattern</string>
     <string name="autoplay_no_items">No items available</string>
     <string name="autoplay_mode_manual_desc">Always show source list and let me choose.</string>
-    <string name="autoplay_mode_first_desc">Play the source at the top of the list automatically, in your Sort sources order.</string>
+    <string name="autoplay_mode_first_desc">Play the source at the top of the list automatically.</string>
     <string name="autoplay_mode_regex_desc">Play first source whose text matches your regex pattern.</string>
     <string name="autoplay_mode_quality">Best quality</string>
     <string name="autoplay_mode_quality_desc">Rank sources by resolution, HDR, source type, audio (lossless first) and container, then play the top pick.</string>

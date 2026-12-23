@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.settings
 
+import com.nuvio.tv.data.local.MenuButton
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.compose.foundation.layout.Arrangement
@@ -59,6 +60,7 @@ internal fun PlaybackSettingsSections(
     onMemorySettingChanged: () -> Unit,
     onClearTorrentCache: () -> Unit,
     remoteButtons: RemoteButtonMap = RemoteButtonMap.DEFAULT,
+    menuButton: MenuButton? = null,
     initialFocusRequester: FocusRequester? = null,
     onOpenConnectedServices: (() -> Unit)? = null,
     onShowControlLayoutEditor: (() -> Unit)? = null,
@@ -109,6 +111,7 @@ internal fun PlaybackSettingsSections(
                         p2p = p2p,
                         transparentLetterbox = transparentLetterbox,
                         remoteButtons = remoteButtons,
+                        menuButton = menuButton,
                         zeroDoviLevel5 = zeroDoviLevel5,
                         releaseDecoderOnBackground = releaseDecoderOnBackground,
                         onUpdate = onUpdate,
@@ -133,6 +136,7 @@ private fun PlaybackSectionContent(
     p2p: P2pSettingsUi,
     transparentLetterbox: Boolean,
     remoteButtons: RemoteButtonMap,
+    menuButton: MenuButton?,
     zeroDoviLevel5: Boolean,
     releaseDecoderOnBackground: Boolean,
     onUpdate: PlaybackSettingsUpdate,
@@ -171,8 +175,10 @@ private fun PlaybackSectionContent(
                 enabled = onShowControlLayoutEditor != null
             )
         }
-        PlaybackSection.REMOTE_BUTTONS -> PlaybackRemoteButtonsSection(remoteButtons) { map ->
-            onUpdate { setRemoteButtons(map) }
+        PlaybackSection.REMOTE_BUTTONS -> {
+            PlaybackMenuButtonSection(menuButton) { button -> onUpdate { setMenuButton(button) } }
+            SettingsSectionLabel(stringResource(R.string.menu_button_in_player))
+            PlaybackRemoteButtonsSection(remoteButtons) { map -> onUpdate { setRemoteButtons(map) } }
         }
         PlaybackSection.AUDIO -> PlaybackAudioSection(playerSettings, onUpdate, onOpenDialog)
         PlaybackSection.SUBTITLES -> PlaybackSubtitlesSection(playerSettings, onUpdate, onOpenDialog)

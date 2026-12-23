@@ -23,6 +23,8 @@ interface CalendarRemoteSources {
     suspend fun tmdbShow(tmdbId: Long): CalendarShowDates
     suspend fun tmdbSeason(tmdbId: Long, season: Int): List<CalendarEntry>
     suspend fun tmdbFilm(tmdbId: Long, region: String): CalendarShowDates
+    /** Null when TMDB has no name for it in [language]; throws when TMDB cannot be reached. */
+    suspend fun tmdbLocalName(tmdbId: Long, type: CalendarTitleType, language: String): String? = null
     /** Null when TheTVDB is off or has no regular time for the show. */
     suspend fun tvdbAirs(ids: CalendarIds): TvdbAirs? = null
 }
@@ -43,6 +45,8 @@ class DefaultCalendarRemoteSources @Inject constructor(
     override suspend fun tmdbShow(tmdbId: Long) = tmdb.show(tmdbId)
     override suspend fun tmdbSeason(tmdbId: Long, season: Int) = tmdb.season(tmdbId, season)
     override suspend fun tmdbFilm(tmdbId: Long, region: String) = tmdb.film(tmdbId, region)
+    override suspend fun tmdbLocalName(tmdbId: Long, type: CalendarTitleType, language: String) =
+        tmdb.localName(tmdbId, type, language)
     override suspend fun tvdbAirs(ids: CalendarIds) = tvdb.airs(ids)
 }
 

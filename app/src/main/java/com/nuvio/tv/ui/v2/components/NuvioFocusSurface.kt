@@ -22,8 +22,7 @@ import com.nuvio.tv.ui.v2.quality.LocalGlassTokens
 @Composable
 /**
  * [hardwareShadow] false for see-through glass: a hardware shadow shows through it as a polygon.
- * [over] draws on top of the focus edge, inside the focus layer, unclipped. It needs [swellOnPress] false: the swell's
- * layer comes and goes with the focus, and what [over] drew is lost when it goes.
+ * [over] draws on top of the focus edge, inside the focus layer, unclipped.
  */
 fun Modifier.nuvioV2Focus(focused: Boolean, shape: Shape, accentOverride: Color? = null, hardwareShadow: Boolean = true, stationary: Boolean = false,
     landing: (() -> Int)? = null,
@@ -66,6 +65,8 @@ fun Modifier.nuvioV2Focus(focused: Boolean, shape: Shape, accentOverride: Color?
             com.nuvio.tv.ui.v2.appearance.LocalResolvedAppearance.current?.playbackActive == true
         }
     ) else Modifier
+    val liquid = appearance.visualStyle == com.nuvio.tv.domain.model.VisualStyle.LIQUID_GLASS
+    val press = if (swellOnPress) rememberPressSwell(focused) else null
     // Stationary posters never transform or cast a shadow. Avoid a RenderNode per
     // cached card and, especially, subscribing every idle shadow to hero accent changes.
     // A sweeping glint on a stationary item redraws only that item, not the row or page it sits in.
@@ -73,7 +74,7 @@ fun Modifier.nuvioV2Focus(focused: Boolean, shape: Shape, accentOverride: Color?
         // Read animated state in the layer, not in composition or measurement.
         val p = progress.value
         val swell = if (liquidSwell && glint != null && p >= 1f) GlintDrawing.swell(glint.elapsed.floatValue) else 0f
-        scaleX = if (stationary) 1f else 1f + (transform.scale - 1f) * p + swell
+        scaleX = (if (stationary) 1f else 1f + (transform.scale - 1f) * p + swell) * PressSwell.scale(press?.value ?: 0f)
         scaleY = scaleX
         translationY = if (stationary) 0f else -transform.liftDp * density.density * p
         shadowElevation = if (hardwareShadow && !stationary && !clearGlass) tokens.shadowDp * density.density * p else 0f
@@ -84,8 +85,11 @@ fun Modifier.nuvioV2Focus(focused: Boolean, shape: Shape, accentOverride: Color?
             else Color.Transparent
         spotShadowColor = Color.Black
     }
-    val pressed = if (!swellOnPress) Modifier else Modifier.pressSwell(focused, shape, liquid = appearance.visualStyle == com.nuvio.tv.domain.model.VisualStyle.LIQUID_GLASS)
-    val decorated = then(pressed).then(transformLayer).then(glassDecoration).drawWithCache {
+    // The focus layer carries the swell. A stationary item has none, so there the swell is drawn without one.
+    val pressed = if (press == null) Modifier else Modifier.pressSwell(press, focused)
+        .then(if (stationary) Modifier.drawPressSwell(press) else Modifier)
+    val pressedLight = if (press != null && liquid) Modifier.pressLight(shape) else Modifier
+    val decorated = then(pressed).then(transformLayer).then(pressedLight).then(glassDecoration).drawWithCache {
         if (glassEdge || !visible.value) {
             return@drawWithCache onDrawWithContent { drawContent(); over?.invoke(this) }
         }

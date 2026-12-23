@@ -225,8 +225,15 @@ data class CalendarTitleRecord(
     val logo: String? = null,
     val backdropCheckedAtMs: Long = 0L,
     val rating: Double? = null,
-    val genre: String? = null
+    val genre: String? = null,
+    /** The name in the viewer's language; null when there is none or [name] is already right. */
+    @SerialName("ln") val localName: String? = null,
+    /** The language [localName] was last asked for. */
+    @SerialName("lnl") val localNameLanguage: String? = null,
+    @SerialName("lnc") val localNameCheckedAtMs: Long = 0L
 ) {
+    val shownName: String? get() = localName?.takeIf(String::isNotBlank) ?: name
+
     val entries: List<CalendarEntry> by lazy {
         val showZone = networkZone?.let { runCatching { ZoneId.of(it) }.getOrNull() }
         mergeCalendarEntries(calendarEntriesToMerge(this).map { it.placedFor(showZone) }, sourceFetchedAtMs)

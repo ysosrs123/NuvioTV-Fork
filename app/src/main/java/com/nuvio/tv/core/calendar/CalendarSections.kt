@@ -75,7 +75,7 @@ fun buildCalendarSections(
     }
     if (later.isNotEmpty()) sections += CalendarSection(CalendarSectionKind.LATER, null, later.sortedWith(itemOrder))
     if (undated.isNotEmpty()) {
-        sections += CalendarSection(CalendarSectionKind.NO_DATE, null, undated.sortedBy { it.title.name.orEmpty().lowercase() })
+        sections += CalendarSection(CalendarSectionKind.NO_DATE, null, undated.sortedBy { it.title.shownName.orEmpty().lowercase() })
     }
     return sections
 }
@@ -84,6 +84,6 @@ private val itemOrder: Comparator<CalendarItem> =
     compareBy<CalendarItem> { it.date }
         .thenBy { it.time == null }
         .thenBy { it.entry?.airInstantMs ?: 0L }
-        .thenBy { it.title.name.orEmpty().lowercase() }
+        .thenBy { it.title.shownName.orEmpty().lowercase() }
         .thenBy { it.entry?.season ?: 0 }
         .thenBy { it.entry?.episode ?: 0 }

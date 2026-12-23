@@ -2,11 +2,13 @@ package com.nuvio.tv.core.calendar
 
 import android.content.res.Resources
 import android.util.Log
+import com.nuvio.tv.LocaleCache
 import com.nuvio.tv.core.network.NetworkResult
 import com.nuvio.tv.core.player.ScreensaverController
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.core.tracking.TrackingProviderId
 import com.nuvio.tv.core.tracking.TrackingProviderRegistry
+import com.nuvio.tv.data.local.TmdbSettingsDataStore
 import com.nuvio.tv.data.repository.MetaCaller
 import com.nuvio.tv.data.repository.SimklIdResolver
 import com.nuvio.tv.domain.repository.MetaRepository
@@ -85,6 +87,9 @@ interface CalendarRefreshInputs {
     fun region(): String
     fun zone(): ZoneId = ZoneId.systemDefault()
 
+    /** The language names are shown in; null for English, which the trackers already use. */
+    fun nameLanguage(): String? = null
+
     /** A title's backdrop and logo from its details; null when they could not be read. */
     suspend fun fetchArt(type: String, ids: List<String>): CalendarArt? = null
 
@@ -102,6 +107,7 @@ class DefaultCalendarRefreshInputs @Inject constructor(
     private val zoneProvider: CalendarZoneProvider,
     private val metaRepository: MetaRepository,
     private val simklIdResolver: SimklIdResolver,
+    private val tmdbSettings: TmdbSettingsDataStore,
     profileManager: ProfileManager,
     screensaverController: ScreensaverController,
     appVisibility: CalendarAppVisibility
@@ -118,6 +124,11 @@ class DefaultCalendarRefreshInputs @Inject constructor(
     override suspend fun traktCalendar(today: LocalDate) = traktCalendarClient.myShows(today)
     override suspend fun refreshConcurrency() = deviceTier.refreshConcurrency()
     override fun zone(): ZoneId = zoneProvider.zone()
+
+    override fun nameLanguage(): String? = calendarNameLanguage(
+        tmdb = tmdbSettings.settings.value,
+        appTag = LocaleCache.localeTag.takeIf { it != LocaleCache.UNSET }
+    )
 
     override suspend fun fetchArt(type: String, ids: List<String>): CalendarArt? {
         for (id in ids) {
@@ -438,6 +449,7 @@ class CalendarRefresher internal constructor(
                     }
                 }
             }
+            fetchLocalNames(current, settings)
             try {
                 fetchCalendarArt(current, settings)
             } catch (cancelled: CancellationException) {
@@ -481,6 +493,47 @@ class CalendarRefresher internal constructor(
             )
             publishLocked(remaining = (_state.value.remaining - 1).coerceAtLeast(0))
         }
+        save(current, force = false)
+    }
+
+    /**
+     * Names in the viewer's language, one TMDB call at a time and soonest release first, published together. What cannot
+     * be read is left for the next refresh, and a run of failures ends the pass.
+     */
+    private suspend fun fetchLocalNames(current: Owner, settings: CalendarSettings) {
+        val language = inputs.nameLanguage()
+        val now = clock.instant()
+        val wanted = withOwner(current) {
+            val kept = data.titles.withoutOtherLanguageNames(language)
+            if (kept != data.titles) {
+                data = data.copy(titles = kept)
+                publishLocked()
+            }
+            if (language == null) emptyList() else calendarLocalNamesWanted(data.titles.visible(settings), language, now)
+        } ?: return
+        if (language == null || wanted.isEmpty()) return
+        var found = 0
+        var failuresInARow = 0
+        for (title in wanted) {
+            awaitNoPlayback()
+            val (tmdbId, name) = try {
+                val id = title.ids.tmdb ?: title.ids.imdb?.let { remote.tmdbFind(it, title.type) }
+                id to id?.let { remote.tmdbLocalName(it, title.type, language) }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Log.w(TAG, "name of ${title.key}: ${error.message}")
+                if (++failuresInARow >= CALENDAR_NAME_FAILURES_MAX) break
+                continue
+            }
+            failuresInARow = 0
+            if (name != null) found++
+            withOwner(current) {
+                data = data.copy(titles = data.titles.map { if (it.key == title.key) it.withLocalName(name, tmdbId, language, now) else it })
+            } ?: return
+        }
+        withOwner(current) { publishLocked() } ?: return
+        Log.i(TAG, "names language=$language asked=${wanted.size} found=$found")
         save(current, force = false)
     }
 

@@ -195,6 +195,15 @@ class AndroidTvChannelManager @Inject constructor(
                     "held=${heldOrder(existing.mapValues { it.value.stored[P.COLUMN_WEIGHT] }).joinToString(",")}"
             )
 
+            Log.d(
+                TAG,
+                "Channel weights " + heldWeights(
+                    items.map { progressKey(it) },
+                    existing.mapValues { it.value.stored[P.COLUMN_WEIGHT] },
+                    weightAttempts
+                )
+            )
+
             for ((key, rows) in existing) {
                 if (key !in desiredKeys) {
                     rows.rowIds.forEach { rowId ->
@@ -208,6 +217,7 @@ class AndroidTvChannelManager @Inject constructor(
                 }
             }
 
+            val results = ArrayList<String>(items.size)
             items.forEachIndexed { index, progress ->
                 val key = progressKey(progress)
                 val existingRows = existing[key]
@@ -254,15 +264,18 @@ class AndroidTvChannelManager @Inject constructor(
                     abs((oldFingerprint.position ?: 0) - (newFingerprint.position ?: 0)) < 2_000
                 ) {
                     // Item already in sync, skip database update to prevent waking up launcher
+                    val held = storedWeight?.toLongOrNull()
+                    results += if (held != null && held != weight.toLong()) "gave-up" else "unchanged"
                     return@forEachIndexed
                 }
 
                 val values = buildProgramValues(progress, channelId, index, key, newFingerprint.description)
                 if (existingRows != null && existingRows.rowIds.size == 1 &&
-                    storedProgramMatches(values.toMap(), existingRows.stored)
+                    storedProgramMatches(comparedValues(values), existingRows.stored)
                 ) {
                     // A fresh process has no fingerprints yet; the row the launcher holds already matches.
                     syncedProgramFingerprints[key] = newFingerprint
+                    results += "matches"
                     return@forEachIndexed
                 }
                 if (!rowIds.isNullOrEmpty() && fix == WeightFix.REINSERT) {
@@ -280,6 +293,7 @@ class AndroidTvChannelManager @Inject constructor(
                         syncedProgramFingerprints[key] = newFingerprint
                         Log.d(TAG, "Re-inserted program key=$key weight=$weight (held $storedWeight)")
                     }
+                    results += if (inserted != null) "re-inserted" else "failed"
                     return@forEachIndexed
                 }
                 if (fix == WeightFix.UPDATE) weightAttempts[key] = WeightAttempt(weight, 1)
@@ -304,8 +318,10 @@ class AndroidTvChannelManager @Inject constructor(
                     )
                 }
                 syncedProgramFingerprints[key] = newFingerprint
+                results += if (!rowIds.isNullOrEmpty()) "updated" else "inserted"
                 Log.d(TAG, "${if (!rowIds.isNullOrEmpty()) "Updated" else "Inserted"} program key=$key pos=${values.getAsInteger("last_playback_position_millis")} dur=${values.getAsInteger("duration_millis")} pct=${progress.progressPercent}")
             }
+            Log.d(TAG, "Channel results " + results.joinToString(","))
         }.onFailure { Log.w(TAG, "reconcile failed", it) }
     }
 
@@ -367,10 +383,6 @@ class AndroidTvChannelManager @Inject constructor(
         }
         return result
     }
-
-    private fun ContentValues.toMap(): Map<String, Any?> =
-        (valueSet() ?: emptySet()).filter { it.key in COMPARED_COLUMNS }.associate { it.key to it.value } +
-            COMPARED_COLUMNS.filterNot { containsKey(it) }.associateWith { null }
 
     private fun buildProgramValues(
         progress: WatchProgress,
@@ -518,6 +530,19 @@ class AndroidTvChannelManager @Inject constructor(
             }
         }
 
+        /** Per title in the order sent: the place the launcher holds, "none" unread, "new" not there yet; "xN" writes tried. */
+        internal fun heldWeights(
+            keys: List<String>,
+            weights: Map<String, String?>,
+            attempts: Map<String, WeightAttempt>
+        ): String = keys.joinToString(",") { key ->
+            val place = when {
+                key !in weights -> "new"
+                else -> weights[key]?.toLongOrNull()?.let { (Int.MAX_VALUE - it).toString() } ?: "none"
+            }
+            attempts[key]?.let { "${place}x${it.tries}" } ?: place
+        }
+
         /** The keys the provider holds, highest weight first: the order a launcher that follows the weight shows. */
         internal fun heldOrder(weights: Map<String, String?>): List<String> =
             weights.entries.sortedByDescending { it.value?.toLongOrNull() ?: Long.MIN_VALUE }.map { it.key }
@@ -540,6 +565,10 @@ class AndroidTvChannelManager @Inject constructor(
             P.COLUMN_EPISODE_DISPLAY_NUMBER,
             P.COLUMN_EPISODE_TITLE
         )
+
+        /** Read by column: entries kept from valueSet() all turn into the last one, Android reuses a single entry. */
+        internal fun comparedValues(values: ContentValues): Map<String, Any?> =
+            COMPARED_COLUMNS.associateWith { values.get(it) }
 
         /**
          * True when the row the launcher already holds carries every value about to be written, the position

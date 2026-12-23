@@ -30,7 +30,11 @@ internal data class SettingsSearchEntry(
     /** The row only exists while Simkl is connected. */
     val needsSimkl: Boolean = false,
     /** The row only exists in a build that has subtitles from speech. */
-    val needsSpeechSubtitles: Boolean = false
+    val needsSpeechSubtitles: Boolean = false,
+    /** The row only exists while the viewing style is Custom. */
+    val needsCustomStyle: Boolean = false,
+    /** The row only exists while a viewing style other than Custom is chosen. */
+    val needsViewingStyle: Boolean = false
 )
 
 internal fun SettingsSearchEntry.availableIn(isEssentialMode: Boolean): Boolean = when (modes) {
@@ -45,6 +49,8 @@ internal fun SettingsSearchEntry.fitsBox(roomForBackgroundSound: Boolean): Boole
 internal fun SettingsSearchEntry.connectedFor(simklConnected: Boolean): Boolean = !needsSimkl || simklConnected
 
 internal fun SettingsSearchEntry.inThisBuild(speechSubtitles: Boolean): Boolean = !needsSpeechSubtitles || speechSubtitles
+
+internal fun SettingsSearchEntry.fitsStyle(custom: Boolean): Boolean = if (custom) !needsViewingStyle else !needsCustomStyle
 
 internal fun SettingsSearchEntry.shownIn(isV2: Boolean): Boolean = when (look) {
     SettingsSearchLook.BOTH -> true

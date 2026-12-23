@@ -301,6 +301,9 @@ private data class MainUiPrefs(
 open class MainActivity : ComponentActivity() {
 
     @Inject
+    lateinit var deviceLocalPlayerPreferences: com.nuvio.tv.data.local.DeviceLocalPlayerPreferences
+
+    @Inject
     lateinit var themeDataStore: ThemeDataStore
 
     @Inject
@@ -442,6 +445,9 @@ open class MainActivity : ComponentActivity() {
     private var swallowKeysUntilUp = false
     private val ambientIdleController by lazy { AmbientIdleController(screensaverController) }
     private var calendarMenuKeyDown = false
+    @Volatile private var menuButton: com.nuvio.tv.data.local.MenuButton? = null
+    private val menuButtonPress = com.nuvio.tv.data.local.MenuButtonPress()
+    @Volatile private var playerPageOpen = false
     @Volatile private var searchKeyOpensSearch = false
     private val searchKeyPresses = mutableIntStateOf(0)
 
@@ -511,6 +517,8 @@ open class MainActivity : ComponentActivity() {
                     }
             }
         }
+
+        lifecycleScope.launch { deviceLocalPlayerPreferences.menuButton.collect { menuButton = it } }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) { traktForegroundRefresh.runWhileVisible() }
@@ -1214,6 +1222,7 @@ open class MainActivity : ComponentActivity() {
                     SideEffect {
                         playbackUiActive = playerShown
                         searchKeyOpensSearch = searchButtonOpensSearch(actualRoute, playbackUiActive)
+                        playerPageOpen = playbackUiActive || actualRoute == Screen.Player.route
                     }
                     val tryingAtmosphere = atmosphereTrial != null
                     LaunchedEffect(tryingAtmosphere) {
@@ -1607,6 +1616,7 @@ open class MainActivity : ComponentActivity() {
                             finishAndRemoveTask()
                             if (confirmExitEnabled) {
                                 com.nuvio.tv.core.sync.androidtv.TvChannelRefreshJobService.scheduleImmediate(this@MainActivity)
+                                com.nuvio.tv.core.sync.androidtv.TvChannelRefreshJobService.schedulePeriodic(this@MainActivity)
                                 // Kill the process to free RAM on low-memory devices.
                                 android.os.Process.killProcess(android.os.Process.myPid())
                             }
@@ -2040,6 +2050,7 @@ open class MainActivity : ComponentActivity() {
                 return true
             }
         }
+        if (menuButtonPress.takesKey(menuButton, playerPageOpen, event.keyCode, event.action, event.repeatCount) { pressMenuKey(event) }) return true
         if (event.keyCode == KeyEvent.KEYCODE_SEARCH && searchKeyOpensSearch) {
             if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) searchKeyPresses.intValue++
             return true
@@ -2061,6 +2072,14 @@ open class MainActivity : ComponentActivity() {
             return true
         }
         return super.dispatchKeyEvent(event)
+    }
+
+    /** Down and up together: the menu opens in its own window, so a later up would never reach the card. */
+    private fun pressMenuKey(from: KeyEvent) {
+        if (calendarReminders.onMenuKey()) return
+        listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP).forEach { action ->
+            super.dispatchKeyEvent(KeyEvent(from.downTime, from.eventTime, action, KeyEvent.KEYCODE_MENU, 0, 0, from.deviceId, 0, from.flags, from.source))
+        }
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

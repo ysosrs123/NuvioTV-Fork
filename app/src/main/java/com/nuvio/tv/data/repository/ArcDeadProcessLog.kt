@@ -21,7 +21,9 @@ object ArcDeadProcessLog {
     private const val READ_TIMEOUT_MS = 2_000L
     private const val CAPTURE_WAIT_MS = 9_000L
     internal const val TAIL_LINES = 40
-    internal const val MAX_BYTES = 8 * 1024
+    internal const val TRAIL_LINES = 10
+    internal const val MAX_BYTES = 16 * 1024
+    private const val TIME_LENGTH = 18
     internal const val HEADER = "--- Android log of the crashed run ---"
 
     private val IMPORTANT = Regex(
@@ -71,7 +73,7 @@ object ArcDeadProcessLog {
         exits.forEach { exit ->
             val file = File(target, fileName(exit.timestamp, exit.pid))
             if (file.exists()) return@forEach
-            val lines = (readLog(exit.pid, "crash") + readLog(exit.pid, "main")).sortedBy { it.take(18) }
+            val lines = (crashOf(readLog("crash"), exit.pid) + readLog("main", exit.pid)).sortedBy { it.take(TIME_LENGTH) }
             val kept = pick(lines.map { it.redactLinksForLog() })
             if (kept.isNotEmpty()) file.writeText((listOf(HEADER) + kept).joinToString("\n"))
             else file.writeText("$HEADER\nno log lines of the crashed run were left")
@@ -79,10 +81,25 @@ object ArcDeadProcessLog {
         prune(target)
     }
 
-    private fun readLog(pid: Int, buffer: String): List<String> {
+    /**
+     * Android's crash handler is a process of its own, so its lines (cause, abort message, frames) carry its number and
+     * name the crashed process only in their text. Picks both, and leaves out other crashes still in the log.
+     */
+    internal fun crashOf(lines: List<String>, pid: Int): List<String> {
+        val crashed = Regex("""\bpid: $pid, tid: """)
+        val writers = lines.filter { crashed.containsMatchIn(it) }
+            .mapNotNullTo(HashSet<Int>()) { HANDLER.find(it)?.groupValues?.get(1)?.toIntOrNull() }
+        writers += pid
+        return lines.filter { line -> WRITER.find(line)?.groupValues?.get(1)?.toIntOrNull()?.let { it in writers } == true }
+    }
+
+    private val WRITER = Regex("""^\S+ \S+ [A-Z]/.*?\(\s*(\d+)\): ?""")
+    private val HANDLER = Regex("""^\S+ \S+ F/DEBUG\s*\(\s*(\d+)\):""")
+
+    private fun readLog(buffer: String, pid: Int? = null): List<String> {
         val lines = ArrayList<String>()
         val process = runCatching {
-            ProcessBuilder("logcat", "-d", "-b", buffer, "-v", "time", "-t", READ_LINES.toString(), "--pid=$pid")
+            ProcessBuilder(listOf("logcat", "-d", "-b", buffer, "-v", "time", "-t", READ_LINES.toString()) + listOfNotNull(pid?.let { "--pid=$it" }))
                 .redirectErrorStream(true)
                 .start()
         }.getOrNull() ?: return emptyList()
@@ -96,13 +113,14 @@ object ArcDeadProcessLog {
         return synchronized(lines) { lines.filter { it.isNotBlank() && !it.startsWith("---------") && !it.startsWith("logcat:") } }
     }
 
-    /** The crash lines first, then the last lines of the run, each once, within [MAX_BYTES]. */
+    /** The crash lines first, then the last screens, then the last lines of the run, each text once, within [MAX_BYTES]. */
     internal fun pick(lines: List<String>, tail: Int = TAIL_LINES, maxBytes: Int = MAX_BYTES): List<String> {
         val important = lines.filter { IMPORTANT.containsMatchIn(it) }
-        val last = lines.takeLast(tail).filter { it !in important }
+        val trail = lines.filter { ArcBreadcrumbs.LOG_TAG in it }.takeLast(TRAIL_LINES)
+        val last = lines.asReversed().distinctBy { it.drop(TIME_LENGTH) }.take(tail).asReversed().filter { it !in important }
         val out = ArrayList<String>()
         var bytes = 0
-        for (line in (important + last).distinct()) {
+        for (line in (important + trail + last).distinct()) {
             val size = line.length + 1
             if (bytes + size > maxBytes) break
             out += line

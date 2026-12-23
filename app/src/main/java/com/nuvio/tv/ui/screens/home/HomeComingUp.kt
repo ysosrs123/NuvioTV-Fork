@@ -120,7 +120,7 @@ fun calendarComingUpCard(
         NextUpInfo(
             contentId = contentId,
             contentType = type,
-            name = title.name.orEmpty(),
+            name = title.shownName.orEmpty(),
             poster = title.poster,
             backdrop = backdrop,
             logo = logo,

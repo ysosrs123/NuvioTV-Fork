@@ -52,7 +52,7 @@ fun dueReminders(
                 CalendarReminder(title, entry, dueAt)
             }
         }
-        .sortedWith(compareByDescending<CalendarReminder> { it.dueAt }.thenBy { it.title.name.orEmpty().lowercase() })
+        .sortedWith(compareByDescending<CalendarReminder> { it.dueAt }.thenBy { it.title.shownName.orEmpty().lowercase() })
     return CalendarDueReminders(items)
 }
 

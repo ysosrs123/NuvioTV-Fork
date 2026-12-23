@@ -58,6 +58,7 @@ class AndroidTvChannelSyncService @Inject constructor(
             CoroutineExceptionHandler { _, e -> Log.w(TAG, "channel sync failed", e) }
     )
     private val reconcileMutex = Mutex()
+    private val jobLock = Any()
 
     // The launcher channel is only visible while the app is in the background. Reconciling on
     // every in-playback cache bump (~10s) thrashes the TvProvider and stops launchers like
@@ -77,9 +78,26 @@ class AndroidTvChannelSyncService @Inject constructor(
     fun onForegroundChanged(foreground: Boolean) {
         val wasForeground = appInForeground
         appInForeground = foreground
-        if (wasForeground && !foreground) {
-            scope.launch { reconcileFromCache() }
+        if (!wasForeground && foreground) {
+            scope.launch { if (manager.isSupported()) matchJobsToForeground() }
         }
+        if (wasForeground && !foreground) {
+            scope.launch {
+                if (manager.isSupported()) matchJobsToForeground()
+                if (!appInForeground) reconcileFromCache()
+            }
+        }
+    }
+
+    /** Follows where Arc is now, not where it was when the caller asked, so callers that overlap agree at the end. */
+    private fun matchJobsToForeground() = synchronized(jobLock) {
+        runCatching {
+            if (appInForeground) {
+                TvChannelRefreshJobService.cancelWhileInFront(context)
+            } else {
+                TvChannelRefreshJobService.schedulePeriodic(context)
+            }
+        }.onFailure { Log.w(TAG, "channel refresh job not updated", it) }
     }
 
     fun start() {
@@ -94,7 +112,7 @@ class AndroidTvChannelSyncService @Inject constructor(
 
     @OptIn(FlowPreview::class)
     private fun startSupported() {
-        scope.launch { TvChannelRefreshJobService.schedulePeriodic(context) }
+        scope.launch { matchJobsToForeground() }
 
         scope.launch {
             TvRecommendationManager.isPlaybackActive.collect { active ->

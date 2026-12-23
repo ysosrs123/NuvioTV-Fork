@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.home
 
+import com.nuvio.tv.core.streamrules.TitleKind
 import com.nuvio.tv.core.util.StartupLatencyTrace
 
 import android.util.Log
@@ -44,6 +45,7 @@ import com.nuvio.tv.domain.repository.LibraryRepository
 import com.nuvio.tv.domain.repository.MetaRepository
 import com.nuvio.tv.domain.repository.StreamRepository
 import com.nuvio.tv.domain.repository.WatchProgressRepository
+import com.nuvio.tv.ui.screens.player.savedRuntimeMinutes
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ensureActive
@@ -198,7 +200,15 @@ class HomeViewModel @Inject constructor(
         val season: Int?,
         val episode: Int?,
         /** Needed to read the binge-group cache the stream screen reads. */
-        val contentId: String?
+        val contentId: String?,
+        /** What the stream screen is told on a press; without it the title's cached details say, as they do there. */
+        val savedMinutes: Int? = null
+    )
+
+    private fun CwPrefetchTarget.runtimeMs(): Long? = TitleKind.lengthMs(
+        savedMinutes ?: TitleKind.lengthMinutes(
+            metaRepository.getCachedMeta(type, contentId ?: videoId.substringBefore(":")), season, episode
+        )
     )
 
     private fun cwPrefetchTargetOf(item: ContinueWatchingItem?): CwPrefetchTarget? = when (item) {
@@ -207,7 +217,8 @@ class HomeViewModel @Inject constructor(
             item.progress.videoId,
             item.progress.season,
             item.progress.episode,
-            item.progress.contentId
+            item.progress.contentId,
+            savedRuntimeMinutes(item.progress.duration)
         )
         is ContinueWatchingItem.NextUp -> CwPrefetchTarget(
             item.info.contentType,
@@ -247,6 +258,7 @@ class HomeViewModel @Inject constructor(
                             contentId = target.contentId,
                             season = target.season,
                             episode = target.episode,
+                            runtimeMs = target.runtimeMs(),
                             type = target.type,
                             videoId = target.videoId
                         )
@@ -284,6 +296,7 @@ class HomeViewModel @Inject constructor(
                     contentId = target.contentId,
                     season = target.season,
                     episode = target.episode,
+                    runtimeMs = target.runtimeMs(),
                     type = target.type,
                     videoId = target.videoId
                 )

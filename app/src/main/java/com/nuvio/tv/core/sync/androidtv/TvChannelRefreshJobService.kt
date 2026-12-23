@@ -7,7 +7,7 @@ import android.app.job.JobService
 import android.content.ComponentName
 import android.content.Context
 import android.util.Log
-import com.nuvio.tv.core.util.hasPendingJob
+import com.nuvio.tv.core.util.hasPendingJobForThisBoot
 import com.nuvio.tv.core.util.scheduleSafely
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -23,6 +23,8 @@ private const val TAG = "TvChannelSync"
 private const val JOB_ID_PERIODIC = 10_010
 private const val JOB_ID_IMMEDIATE = 10_011
 private const val PERIODIC_INTERVAL_MS = 15 * 60_000L  // 15 minutes (JobScheduler OS minimum)
+// Runs in the last minutes of each interval, so the first run is ten minutes after it was scheduled, never at once.
+private const val PERIODIC_FLEX_MS = 5 * 60_000L
 
 internal const val IMMEDIATE_DEADLINE_MS = 5_000L
 
@@ -96,16 +98,26 @@ class TvChannelRefreshJobService : JobService() {
     }
 
     companion object {
+        /**
+         * While Arc is in front a refresh job would only start and stop again, and every stop makes Android finish the
+         * app's pending settings writes on the screen thread.
+         */
+        fun cancelWhileInFront(context: Context) {
+            val scheduler = context.getSystemService(Context.JOB_SCHEDULER_SERVICE) as? JobScheduler ?: return
+            scheduler.cancel(JOB_ID_PERIODIC)
+            scheduler.cancel(JOB_ID_IMMEDIATE)
+        }
+
+        /** Not kept over a restart of the box: the boot receiver starts Arc's process, which schedules it again. */
         fun schedulePeriodic(context: Context) {
             val scheduler = context.getSystemService(Context.JOB_SCHEDULER_SERVICE) as JobScheduler
-            if (scheduler.hasPendingJob(JOB_ID_PERIODIC)) return
+            if (scheduler.hasPendingJobForThisBoot(JOB_ID_PERIODIC)) return
             val job = JobInfo.Builder(
                 JOB_ID_PERIODIC,
                 ComponentName(context, TvChannelRefreshJobService::class.java)
             )
                 .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
-                .setPeriodic(PERIODIC_INTERVAL_MS)
-                .setPersisted(true)
+                .setPeriodic(PERIODIC_INTERVAL_MS, PERIODIC_FLEX_MS)
                 .build()
             if (!scheduler.scheduleSafely(job)) return
             Log.d(TAG, "Scheduled periodic TV channel refresh every ${PERIODIC_INTERVAL_MS / 60_000}min")

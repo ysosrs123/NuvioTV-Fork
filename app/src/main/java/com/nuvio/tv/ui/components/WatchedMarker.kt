@@ -37,7 +37,7 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.theme.accentBrush
 import kotlinx.coroutines.flow.collectLatest
 
-/** True on Home when the watched titles setting is Dim or Hide: watched posters sit under a veil until focused. */
+/** True on Home and in collections when the watched titles setting is Dim or Hide: watched posters sit under a veil until focused. */
 val LocalDimWatchedPosters = staticCompositionLocalOf { false }
 
 private const val WATCHED_VEIL_ALPHA = 0.68f

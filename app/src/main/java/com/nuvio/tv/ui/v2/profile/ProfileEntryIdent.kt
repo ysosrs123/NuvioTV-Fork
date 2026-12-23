@@ -292,13 +292,13 @@ fun ProfileEntryIdent(
     fun surfaceEnded() {
         if (surfacePlaying.compareAndSet(true, false)) IntroSurfaceGuard.markFinished(context)
     }
-    // Only an entrance cut short by the app dying stays unfinished; leaving the app or the screen cleanly is not.
+    // Only an entrance cut short by a crash stays unfinished; leaving the app or the screen cleanly is not.
     DisposableEffect(lifecycle) {
         val observer = LifecycleEventObserver { _, event ->
             if (!surfacePlaying.get()) return@LifecycleEventObserver
             when (event) {
                 Lifecycle.Event.ON_START -> IntroSurfaceGuard.markStarted(context)
-                Lifecycle.Event.ON_STOP -> IntroSurfaceGuard.markFinished(context)
+                Lifecycle.Event.ON_STOP -> IntroSurfaceGuard.markFinished(context, leavingApp = true)
                 else -> Unit
             }
         }

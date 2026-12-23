@@ -38,6 +38,15 @@ class TmdbCalendarClient @Inject constructor(
         )
     }
 
+    suspend fun localName(tmdbId: Long, type: CalendarTitleType, language: String): String? {
+        val response = if (type == CalendarTitleType.MOVIE) {
+            tmdbApi.getMovieDetails(tmdbId.toInt(), apiKey, language)
+        } else {
+            tmdbApi.getTvDetails(tmdbId.toInt(), apiKey, language)
+        }
+        return response.foundOrNull()?.let { calendarLocalName(it, type, language) }
+    }
+
     suspend fun season(tmdbId: Long, season: Int): List<CalendarEntry> {
         val body = tmdbApi.getTvSeasonDetails(tmdbId.toInt(), season, apiKey).foundOrNull() ?: return emptyList()
         return body.episodes.orEmpty().mapNotNull { episode ->

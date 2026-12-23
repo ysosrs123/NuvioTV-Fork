@@ -525,11 +525,36 @@ fun SearchScreen(
         pendingFocusMoveToResultsQuery = null
         viewModel.onEvent(SearchEvent.ClearQuery)
     }
+    val listState = rememberLazyListState()
+    // Lands on the results like a typed search; the field stays read-only meanwhile so no keyboard
+    // opens over them. The latch is lifted once focus leaves the input row, so Back from the
+    // results still steps back to the field.
+    var linkLatch by remember { mutableStateOf(false) }
+    var linkLatchFocused by remember { mutableStateOf(false) }
+    val submitFromOutsideField: suspend (String) -> Unit = { query ->
+        backToFieldLatched = true
+        linkLatch = true
+        linkLatchFocused = false
+        submitAfterFocusMove(
+            settle = {
+                listState.scrollToItem(0)
+                repeat(2) { withFrameNanos { } }
+            },
+            focusInput = {
+                topInputFocusRequester.requestFocus()
+                keyboardController?.hide()
+            },
+            submit = {
+                viewModel.onEvent(SearchEvent.QueryChanged(query))
+                submitCurrentQuery(query)
+                backToFieldLatched = true
+            }
+        )
+    }
     val submitRecentSearch: (String) -> Unit = { recentQuery ->
         val trimmedRecentQuery = recentQuery.trim()
         if (trimmedRecentQuery.isNotEmpty()) {
-            viewModel.onEvent(SearchEvent.QueryChanged(trimmedRecentQuery))
-            submitCurrentQuery(trimmedRecentQuery)
+            coroutineScope.launch { submitFromOutsideField(trimmedRecentQuery) }
         }
     }
 
@@ -575,23 +600,10 @@ fun SearchScreen(
         runCatching { initialFocusRequester.requestFocus() }
     }
 
-    // A search opened from a link lands on the results like a typed one; the field stays
-    // read-only meanwhile so no keyboard opens over them.
-    // The latch is lifted once focus leaves the input row, so Back from the results still steps
-    // back to the field.
-    var linkLatch by remember { mutableStateOf(false) }
-    var linkLatchFocused by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         SearchLaunchQuery.pending.filterNotNull().collect {
             val query = SearchLaunchQuery.take() ?: return@collect
-            viewModel.onEvent(SearchEvent.QueryChanged(query))
-            submitCurrentQuery(query)
-            backToFieldLatched = true
-            linkLatch = true
-            linkLatchFocused = false
-            repeat(2) { withFrameNanos { } }
-            runCatching { initialFocusRequester.requestFocus() }
-            keyboardController?.hide()
+            submitFromOutsideField(query)
         }
     }
     LaunchedEffect(inputRowHasFocus, linkLatch) {
@@ -682,7 +694,6 @@ fun SearchScreen(
         contentAlignment = Alignment.TopCenter
     ) {
         if (isV2) V2Atmosphere(background = LocalV2Appearance.current!!.settingsBackground, titlePage = isDiscoverMode)
-        val listState = rememberLazyListState()
 
         // The row focus lands on may sit below rows that are still loading, out of view and not
         // built yet, so bring it into view for its focus request to run.
@@ -1674,6 +1685,20 @@ private fun SearchInputField(
  */
 internal fun searchFieldEdit(current: TextFieldValue, edited: TextFieldValue): String? =
     edited.text.takeIf { it != current.text }
+
+/**
+ * Moves focus to the input row before the query changes. The new query takes the focused recent
+ * search away, and focus that then falls on the field meets a layout that is still empty.
+ */
+internal suspend fun submitAfterFocusMove(
+    settle: suspend () -> Unit,
+    focusInput: () -> Unit,
+    submit: () -> Unit
+) {
+    settle()
+    runCatching(focusInput)
+    submit()
+}
 
 internal fun resyncSearchField(field: TextFieldValue, query: String): TextFieldValue =
     if (field.text == query) field else TextFieldValue(text = query, selection = TextRange(query.length))

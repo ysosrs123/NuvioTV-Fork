@@ -174,6 +174,7 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
         com.nuvio.tv.data.repository.ArcCrashFile.install(this) { screensaverController.playbackActive.value }
         com.nuvio.tv.data.repository.ArcExitNote.install(this)
         com.nuvio.tv.data.repository.ArcDeadProcessLog.start(this)
+        com.nuvio.tv.data.repository.ArcStartNote.start(this)
         com.nuvio.tv.core.player.BoxOwnOutput.warm()
         com.nuvio.tv.data.repository.ArcBuildLog.start(this)
         super.registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {

@@ -155,7 +155,7 @@ fun CalendarReminderHost(
             visible = true,
             backdropUrl = null,
             logoUrl = null,
-            title = reminder.title.name,
+            title = reminder.title.shownName,
             message = stringResource(R.string.calendar_reminder_finding),
             modifier = Modifier.fillMaxSize()
         )
@@ -254,7 +254,7 @@ private fun CalendarReminderDialog(
                 CalendarPoster(url = reminder.title.poster, width = 96.dp, height = 144.dp)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)) {
                     Text(
-                        text = reminder.title.name ?: stringResource(R.string.calendar_unknown_title),
+                        text = reminder.title.shownName ?: stringResource(R.string.calendar_unknown_title),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.SemiBold,
                         color = NuvioTheme.colors.TextPrimary,
@@ -382,7 +382,7 @@ private fun CalendarReminderRow(
                 CalendarPoster(url = reminder.title.poster, width = 40.dp, height = 60.dp)
                 Column(Modifier.weight(1f)) {
                     Text(
-                        text = reminder.title.name ?: stringResource(R.string.calendar_unknown_title),
+                        text = reminder.title.shownName ?: stringResource(R.string.calendar_unknown_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = arcOriginalFocusContent(focused, NuvioTheme.colors.TextPrimary),

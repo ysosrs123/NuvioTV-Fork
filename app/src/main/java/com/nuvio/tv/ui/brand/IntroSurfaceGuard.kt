@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.brand
 
+import android.app.ActivityManager
+import android.app.ApplicationExitInfo
 import android.content.Context
 import android.opengl.EGL14
 import android.opengl.EGLConfig
@@ -7,19 +9,24 @@ import android.opengl.EGLContext
 import android.opengl.EGLSurface
 import android.opengl.GLES20
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import com.nuvio.tv.BuildConfig
 
 /**
  * Whether an entrance may play on its own full-screen surface, or the still mark stands in. Mali-4xx GPUs run out
- * of graphics memory with that surface next to Home, and a box whose last surface entrance never finished (the app
- * died while it played) keeps the still mark until the app is updated. Every surface entrance asks here first and
+ * of graphics memory with that surface next to Home, and a box whose last surface entrance ended in a native crash
+ * keeps the still mark until the app is updated. Every surface entrance asks here first and
  * reports [markStarted] and [markFinished].
  */
 object IntroSurfaceGuard {
     enum class LastIntro { Clean, Unfinished }
 
     data class Decision(val surface: Boolean, val reason: String?)
+
+    /** One stop of the app's own process, as the system keeps it. */
+    data class Exit(val atMs: Long, val reason: Int, val status: Int)
 
     data class Gpu(val renderer: String, val vendor: String?)
 
@@ -30,12 +37,20 @@ object IntroSurfaceGuard {
     private const val Tag = "ArcIntro"
     private const val Preferences = "intro_surface"
     private const val KeyStarted = "started_version"
+    private const val KeyStartedAt = "started_at"
     private const val KeyUnfinished = "unfinished_version"
     private const val KeyRenderer = "renderer"
     private const val KeyRendererBuild = "renderer_build"
     private const val KeyVendor = "vendor"
     private val UtgardRenderer = Regex("""Mali-[234]\d0""", RegexOption.IGNORE_CASE)
     private val Surface = Decision(true, null)
+    private const val ExitHistory = 8
+    /** Letting go of the surface can still crash just after the entrance has ended. */
+    private const val FinishDelayMs = 1_500L
+    /** SIGILL, SIGTRAP, SIGABRT, SIGBUS, SIGFPE, SIGSEGV and SIGSYS. */
+    private val CrashSignals = setOf(4, 5, 6, 7, 8, 11, 31)
+    private val main by lazy { Handler(Looper.getMainLooper()) }
+    private var pendingFinish: Runnable? = null
 
     /** A renderer that cannot be read does not count against the surface; the unfinished check still covers it. */
     fun decide(renderer: String?, sdk: Int, last: LastIntro): Decision = when {
@@ -45,10 +60,21 @@ object IntroSurfaceGuard {
         else -> Surface
     }
 
-    /** [startedVersion] is the version whose entrance was still playing when the app last stopped, 0 for none. */
-    fun lastIntro(startedVersion: Int, unfinishedVersion: Int, version: Int): LastIntro {
-        val unfinished = if (startedVersion != 0) startedVersion else unfinishedVersion
+    /** [startedVersion] is the version whose entrance was still playing when the app last [crashed], 0 for none. */
+    fun lastIntro(startedVersion: Int, unfinishedVersion: Int, version: Int, crashed: Boolean = true): LastIntro {
+        val unfinished = if (startedVersion != 0 && crashed) startedVersion else unfinishedVersion
         return if (unfinished == version) LastIntro.Unfinished else LastIntro.Clean
+    }
+
+    /**
+     * Whether the app crashed natively after the entrance started at [startedAtMs]. A force stop or a kill by the system
+     * is no crash. A box that keeps no [exits] at all cannot tell them apart, so there it counts as one.
+     */
+    fun crashedDuringIntro(startedAtMs: Long, exits: List<Exit>?): Boolean {
+        if (exits.isNullOrEmpty()) return true
+        val ended = exits.filter { it.atMs >= startedAtMs }.minByOrNull { it.atMs } ?: return false
+        return ended.reason == ApplicationExitInfo.REASON_CRASH_NATIVE ||
+            (ended.reason == ApplicationExitInfo.REASON_SIGNALED && ended.status in CrashSignals)
     }
 
     @Volatile private var decision: Decision? = null
@@ -68,11 +94,27 @@ object IntroSurfaceGuard {
 
     fun markStarted(context: Context) {
         decision(context)
-        prefs(context).edit().putInt(KeyStarted, BuildConfig.VERSION_CODE).apply()
+        cancelPendingFinish()
+        prefs(context).edit().putInt(KeyStarted, BuildConfig.VERSION_CODE).putLong(KeyStartedAt, System.currentTimeMillis()).apply()
     }
 
-    fun markFinished(context: Context) {
-        prefs(context).edit().putInt(KeyStarted, 0).apply()
+    /** Call on the main thread, like [markStarted]. [leavingApp] when the app goes to the background with the entrance up. */
+    fun markFinished(context: Context, leavingApp: Boolean = false) {
+        cancelPendingFinish()
+        val app = context.applicationContext
+        val finish = Runnable {
+            pendingFinish = null
+            prefs(app).edit().putInt(KeyStarted, 0).apply()
+        }
+        // Before Android 11 a kill in the background cannot be told from a crash, so leaving the app clears it at once.
+        if (leavingApp && Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return finish.run()
+        pendingFinish = finish
+        main.postDelayed(finish, FinishDelayMs)
+    }
+
+    private fun cancelPendingFinish() {
+        pendingFinish?.let(main::removeCallbacks)
+        pendingFinish = null
     }
 
     private fun prefs(context: Context) = context.applicationContext.getSharedPreferences(Preferences, Context.MODE_PRIVATE)
@@ -80,8 +122,12 @@ object IntroSurfaceGuard {
     private fun read(context: Context): Decision {
         val prefs = prefs(context)
         val started = prefs.getInt(KeyStarted, 0)
-        val last = lastIntro(started, prefs.getInt(KeyUnfinished, 0), BuildConfig.VERSION_CODE)
-        if (started != 0) prefs.edit().putInt(KeyUnfinished, started).putInt(KeyStarted, 0).apply()
+        val crashed = started != 0 && crashedDuringIntro(prefs.getLong(KeyStartedAt, 0L), ownExits(context))
+        val last = lastIntro(started, prefs.getInt(KeyUnfinished, 0), BuildConfig.VERSION_CODE, crashed)
+        if (started != 0) {
+            Log.i(Tag, "last entrance did not finish, crashed=$crashed")
+            prefs.edit().apply { if (crashed) putInt(KeyUnfinished, started) }.putInt(KeyStarted, 0).apply()
+        }
         val renderer = if (prefs.getString(KeyRendererBuild, null) == Build.FINGERPRINT) {
             prefs.getString(KeyRenderer, null)
         } else {
@@ -93,6 +139,16 @@ object IntroSurfaceGuard {
         return decide(renderer, Build.VERSION.SDK_INT, last).also {
             Log.i(Tag, "renderer=$renderer last=$last surface=${it.surface}${it.reason?.let { r -> " ($r)" } ?: ""}")
         }
+    }
+
+    private fun ownExits(context: Context): List<Exit>? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
+        return runCatching {
+            context.getSystemService(ActivityManager::class.java)
+                ?.getHistoricalProcessExitReasons(context.packageName, 0, ExitHistory)
+                ?.filter { it.processName == context.packageName }
+                ?.map { Exit(it.timestamp, it.reason, it.status) }
+        }.getOrNull()
     }
 
     private fun queryGpu(): Gpu? {

@@ -9,7 +9,6 @@ import com.nuvio.tv.core.poster.withCustomPosterArt
 import com.nuvio.tv.data.local.LayoutPreferenceDataStore
 import com.nuvio.tv.domain.model.WatchProgress
 import com.nuvio.tv.domain.repository.MetaRepository
-import com.nuvio.tv.ui.screens.home.ContinueWatchingItem
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -59,36 +58,13 @@ class TvRecommendationManager @Inject constructor(
         val season: Int?,
         val episode: Int?,
         val logo: String?,
-        val description: String?
+        val description: String?,
+        val engagedAt: Long
     )
 
     companion object {
         const val TAG = "TvRecommendation"
         val isPlaybackActive = MutableStateFlow(false)
-    }
-
-    suspend fun updateWatchNextFromCwItems(items: List<ContinueWatchingItem>) {
-        val progressList = items.mapNotNull { item ->
-            when (item) {
-                is ContinueWatchingItem.InProgress -> item.progress
-                is ContinueWatchingItem.NextUp -> WatchProgress(
-                    contentId = item.info.contentId,
-                    contentType = item.info.contentType,
-                    name = item.info.name,
-                    poster = item.info.poster,
-                    backdrop = item.info.backdrop,
-                    logo = item.info.logo,
-                    videoId = item.info.videoId,
-                    season = item.info.season,
-                    episode = item.info.episode,
-                    episodeTitle = item.info.episodeTitle,
-                    position = 0L,
-                    duration = 0L,
-                    lastWatched = item.info.lastWatched
-                )
-            }
-        }
-        updateWatchNext(progressList)
     }
 
     suspend fun updateWatchNext(items: List<WatchProgress>, descriptions: Map<String, String> = emptyMap()) {
@@ -97,7 +73,7 @@ class TvRecommendationManager @Inject constructor(
             withContext(Dispatchers.IO) {
                 try {
                     val posterPattern = recommendationPosterPattern()
-                    val decorated = items.withCustomPosterArt(posterPattern)
+                    val decorated = items.withRowOrderTimes().withCustomPosterArt(posterPattern)
                     val currentInternalIds = decorated.map { programBuilder.watchNextId(it) }.toSet()
                     val existingInternalIds = programBuilder.getAllWatchNextInternalIds()
 
@@ -120,7 +96,8 @@ class TvRecommendationManager @Inject constructor(
                             season = p.season,
                             episode = p.episode,
                             logo = p.logo,
-                            description = description
+                            description = description,
+                            engagedAt = p.lastWatched
                         )
                         val oldFingerprint = syncedFingerprints[id]
                         if (oldFingerprint != null &&
@@ -132,6 +109,7 @@ class TvRecommendationManager @Inject constructor(
                             oldFingerprint.logo == newFingerprint.logo &&
                             oldFingerprint.description == newFingerprint.description &&
                             oldFingerprint.duration == newFingerprint.duration &&
+                            oldFingerprint.engagedAt == newFingerprint.engagedAt &&
                             abs(oldFingerprint.position - newFingerprint.position) < 2_000L
                         ) {
                             // No meaningful change: skip database update to prevent waking up launcher
@@ -188,7 +166,8 @@ class TvRecommendationManager @Inject constructor(
                     season = decorated.season,
                     episode = decorated.episode,
                     logo = decorated.logo,
-                    description = description
+                    description = description,
+                    engagedAt = decorated.lastWatched
                 )
                 val oldFingerprint = syncedFingerprints[id]
                 if (oldFingerprint != null &&
@@ -200,6 +179,7 @@ class TvRecommendationManager @Inject constructor(
                     oldFingerprint.logo == newFingerprint.logo &&
                     oldFingerprint.description == newFingerprint.description &&
                     oldFingerprint.duration == newFingerprint.duration &&
+                    abs(oldFingerprint.engagedAt - newFingerprint.engagedAt) < 60_000L &&
                     abs(oldFingerprint.position - newFingerprint.position) < 2_000L
                 ) {
                     return@withContext
@@ -249,4 +229,17 @@ class TvRecommendationManager @Inject constructor(
 
     private fun isTvDevice(): Boolean =
         context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+}
+
+/**
+ * Watch Next is sorted by the time on each program. Release dates without a clock time give several
+ * new episodes the same one, so an equal time is lifted just above the title that follows it.
+ */
+internal fun List<WatchProgress>.withRowOrderTimes(): List<WatchProgress> {
+    var next = Long.MIN_VALUE
+    return asReversed().map { item ->
+        val time = if (item.lastWatched > next) item.lastWatched else next + 1
+        next = time
+        if (time == item.lastWatched) item else item.copy(lastWatched = time)
+    }.asReversed()
 }

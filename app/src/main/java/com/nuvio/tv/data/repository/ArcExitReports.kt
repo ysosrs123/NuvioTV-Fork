@@ -431,7 +431,8 @@ class ArcExitReports @Inject constructor(@ApplicationContext private val context
                 androidTrace(exit)?.takeIf { it.isNotEmpty() } ?: ArcDeadProcessLog.linesFor(exit.timestampMs, exit.pid).orEmpty()
             else -> emptyList()
         }
-        return ExitRules.traceLines(own, facts, heartbeat, android, nativeCrash = exit.kind == UnexpectedExitKind.NativeCrash)
+        val freeze = if (exit.kind == UnexpectedExitKind.NotResponding) ExitFacts.freezeLines(android) else emptyList()
+        return ExitRules.traceLines(own, facts + freeze, heartbeat, android, nativeCrash = exit.kind == UnexpectedExitKind.NativeCrash)
             .takeIf { it.isNotEmpty() }
     }
 
@@ -844,6 +845,22 @@ internal object ExitFacts {
         val name = match.groupValues[2].takeIf { it.isNotBlank() }?.let { " ($it)" }.orEmpty()
         return "Android exit subreason: ${match.groupValues[1]}$name"
     }
+
+    private val DUMPED_AT = Regex("""dumping pid: \d+ at (\d+)""")
+    private val MAIN_THREAD = Regex("""^"main" .*tid=1\b""")
+    private val SCHEDSTAT = Regex("""schedstat=\( (\d+) (\d+) \d+ \)""")
+
+    /** From Android's own dump: how long the box was on, and whether the screen thread ran or waited for a free processor. */
+    fun freezeLines(android: List<String>): List<String> = buildList {
+        android.firstNotNullOfOrNull { DUMPED_AT.find(it) }?.let { add("Box up at the freeze: ${it.groupValues[1].toLong() / 1000} s") }
+        val main = android.indexOfFirst { MAIN_THREAD.containsMatchIn(it) }
+        if (main < 0) return@buildList
+        val stat = android.drop(main).take(MAIN_HEADER_LINES).firstNotNullOfOrNull { SCHEDSTAT.find(it) } ?: return@buildList
+        fun seconds(ns: String) = String.format(Locale.ROOT, "%.1f", ns.toLong() / 1e9)
+        add("Screen thread since the start: ran ${seconds(stat.groupValues[1])} s, waited ${seconds(stat.groupValues[2])} s for a free processor")
+    }
+
+    private const val MAIN_HEADER_LINES = 8
 
     /** The GPU as Android named it when Arc last read it; a report never reads it anew. */
     fun gpuLine(renderer: String?, vendor: String?): String {
