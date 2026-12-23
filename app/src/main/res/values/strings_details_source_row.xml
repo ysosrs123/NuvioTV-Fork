@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="details_source_line_count">
+        <item quantity="one">Checking %1$d source · %2$d answered</item>
+        <item quantity="other">Checking %1$d sources · %2$d answered</item>
+    </plurals>
+    <string name="details_source_line_none">No ready source yet · choose in Sources</string>
+</resources>

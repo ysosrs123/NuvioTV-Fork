@@ -683,7 +683,6 @@ fun MetaDetailsScreen(
     if (selectedBackdrop != detailBackdrop) detailBackdrop = selectedBackdrop
     val onBackdropFailed: (String?) -> Unit = { url -> detailBackdrop = detailBackdrop.failed(url) }
     val heroSourceSignal = viewModel.heroSourceSignal.collectAsStateWithLifecycle()
-    val heroSourceLineEnabled by viewModel.heroSourceLineEnabled.collectAsStateWithLifecycle()
     val posterCardCornerRadiusDp by viewModel.posterCardCornerRadiusDp.collectAsStateWithLifecycle()
     val effectiveAutoplayEnabled by viewModel.effectiveAutoplayEnabled.collectAsStateWithLifecycle(
         initialValue = false
@@ -1023,7 +1022,8 @@ fun MetaDetailsScreen(
                         ) {
                             MetaDetailsSkeleton(
                                 backdropAware = detailBackdrop.url != null,
-                                sourceLineEnabled = heroSourceLineEnabled
+                                sourceLineEnabled = uiState.heroSourceRow != HeroSourceRow.OFF,
+                                ratingsExpected = uiState.heroRatingsExpected
                             )
                         }
                     }
@@ -1113,7 +1113,7 @@ fun MetaDetailsScreen(
                         null,
                         genresString,
                         yearString,
-                        null,
+                        com.nuvio.tv.core.util.parseRuntimeMinutes(meta.runtime),
                         meta.resolveContentLanguage()
                     )
                 }
@@ -1136,7 +1136,7 @@ fun MetaDetailsScreen(
                         null,
                         genresString,
                         yearString,
-                        null,
+                        com.nuvio.tv.core.util.parseRuntimeMinutes(meta.runtime),
                         meta.resolveContentLanguage()
                     )
                 }
@@ -1264,7 +1264,6 @@ fun MetaDetailsScreen(
                     episodeSynopsisUnderRow = uiState.episodeSynopsisUnderRow,
                     detailButtonLabels = uiState.detailButtonLabels,
                     heroTextHeld = uiState.heroTextHeld,
-                    creditSlotReserved = uiState.creditSlotReserved,
                     showFullReleaseDate = uiState.showFullReleaseDate,
                     overallRatingsVisibility = uiState.overallRatingsVisibility,
                     detailImdbRatingsVisibility = uiState.detailImdbRatingsVisibility,
@@ -1280,7 +1279,7 @@ fun MetaDetailsScreen(
                     isEpisodeRatingsLoading = uiState.isEpisodeRatingsLoading,
                     episodeRatingsError = uiState.episodeRatingsError,
                     heroSourceSignal = heroSourceSignal,
-                    heroSourceLineEnabled = heroSourceLineEnabled,
+                    heroSourceRow = uiState.heroSourceRow,
                     mdbListRatingOrder = uiState.mdbListRatingOrder,
                     shouldShowCommentsSection = uiState.shouldShowCommentsSection,
                     commentsMode = uiState.commentsMode,
@@ -1334,7 +1333,7 @@ fun MetaDetailsScreen(
                             null,
                             genresString,
                             yearString,
-                            null,
+                            com.nuvio.tv.core.util.parseRuntimeMinutes(meta.runtime),
                             meta.resolveContentLanguage()
                         )
                     },
@@ -1631,7 +1630,6 @@ private fun MetaDetailsContent(
     episodeSynopsisUnderRow: Boolean,
     detailButtonLabels: DetailButtonLabels,
     heroTextHeld: Boolean = false,
-    creditSlotReserved: Boolean = false,
     showFullReleaseDate: Boolean,
     overallRatingsVisibility: HomeImdbRatingsVisibility,
     detailImdbRatingsVisibility: DetailImdbRatingsVisibility,
@@ -1647,7 +1645,7 @@ private fun MetaDetailsContent(
     isEpisodeRatingsLoading: Boolean,
     episodeRatingsError: String?,
     heroSourceSignal: State<com.nuvio.tv.core.stream.SourcePrefetchSignal?>,
-    heroSourceLineEnabled: Boolean = false,
+    heroSourceRow: HeroSourceRow = HeroSourceRow.OFF,
     mdbListRatingOrder: List<String> = com.nuvio.tv.domain.model.MDBListSettings.DEFAULT_RATING_ORDER,
     shouldShowCommentsSection: Boolean,
     commentsMode: CommentsMode,
@@ -1783,6 +1781,7 @@ private fun MetaDetailsContent(
     val selectedSeasonFocusRequester = remember { FocusRequester() }
     val heroPlayButtonFocusRequester = remember { FocusRequester() }
     var synopsisTruncated by remember(meta.id, meta.description) { mutableStateOf(false) }
+    var heroButtonsFocused by remember { mutableStateOf(false) }
     val heroPlayFocusRequester = if (synopsisTruncated || !(shufflePoolEmpty || isPlayEnabled)) null else heroPlayButtonFocusRequester
     val randomEpisodeFocusRequester = remember { FocusRequester() }
     val castTabFocusRequester = remember { FocusRequester() }
@@ -3088,6 +3087,28 @@ private fun MetaDetailsContent(
                                 }
                             }
                         }
+                        if (native.repeatCount == 0 &&
+                            (native.keyCode == KeyEvent.KEYCODE_DPAD_UP || native.keyCode == KeyEvent.KEYCODE_DPAD_DOWN)
+                        ) {
+                            when (
+                                heroEdgeFor(
+                                    down = native.keyCode == KeyEvent.KEYCODE_DPAD_DOWN,
+                                    nothingBelow = secondaryReady && !heroDownHasDestination,
+                                    onButtons = heroButtonsFocused,
+                                    readMore = synopsisTruncated,
+                                    canScrollDown = listState.canScrollForward,
+                                    scrolled = listState.canScrollBackward
+                                )
+                            ) {
+                                HeroEdge.BOTTOM -> {
+                                    val distance = remainingDetailScrollPx().toFloat()
+                                        .coerceAtMost(listState.layoutInfo.viewportSize.height / 2f)
+                                    coroutineScope.launch { listState.animateScrollBy(distance, NuvioMotion.slowTween()) }
+                                }
+                                HeroEdge.TOP -> coroutineScope.launch { listState.animateScrollToItem(0) }
+                                null -> Unit
+                            }
+                        }
                         if (pendingDown && cancelsWaitingHeroDown(native.keyCode)) {
                             pendingDown = false
                         }
@@ -3258,8 +3279,8 @@ private fun MetaDetailsContent(
                         onRateClick = { showRatingDialog = true },
                         mdbListRatings = ratings.ratings.takeIf { ratings.active },
                         mdbListRatingOrder = mdbListRatingOrder,
-                        sourceSignal = heroSourceSignal.value,
-                        sourceLineEnabled = heroSourceLineEnabled,
+                        sourceSignal = remember(heroSourceSignal) { { heroSourceSignal.value } },
+                        sourceRow = heroSourceRow,
                         hideMetaInfoImdb = !showStandardOverallRatings,
                         tmdbRating = ratings.tmdb.takeIf { showStandardOverallRatings },
                         showFullReleaseDate = showFullReleaseDate,
@@ -3320,11 +3341,13 @@ private fun MetaDetailsContent(
                         },
                         onShowFullDescription = { showSynopsisOverlay = true },
                         onTruncationChanged = { synopsisTruncated = it },
-                        onActionsFocusChanged = onHeroActionsFocusChanged,
+                        onActionsFocusChanged = {
+                            heroButtonsFocused = it
+                            onHeroActionsFocusChanged(it)
+                        },
                         detailButtonLabels = detailButtonLabels,
                         textHeld = heroTextHeld,
-                        creditSlotReserved = creditSlotReserved,
-                        mdbListRatingsLoading = ratings.loading
+                        ratingsExpected = ratings.active
                     )
                 }
             }

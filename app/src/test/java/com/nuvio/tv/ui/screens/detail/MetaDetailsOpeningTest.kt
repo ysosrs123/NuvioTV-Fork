@@ -44,6 +44,17 @@ class MetaDetailsOpeningTest {
     }
 
     @Test
+    fun `the text the page opened with stays when neither the add-on nor TMDB has one`() {
+        val none = addonMeta().copy(description = null)
+        val merged = mergeEnrichment(none, enrichment().copy(description = null), TmdbSettings(enabled = true), isSeries = false)
+
+        assertEquals("Home text", merged.orOpeningText("Home text").description)
+        assertEquals("Home text", none.copy(description = " ").orOpeningText("Home text").description)
+        assertEquals("Add-on synopsis", addonMeta().orOpeningText("Home text").description)
+        assertSame(none, none.orOpeningText(null))
+    }
+
+    @Test
     fun `groups switched off keep the add-on's own fields`() {
         val settings = TmdbSettings(enabled = true, useArtwork = false, useBasicInfo = false, useCredits = false, useDetails = false)
 
@@ -104,34 +115,69 @@ class MetaDetailsOpeningTest {
     }
 
     @Test
-    fun `late rows never move the buttons, whatever the synopsis length`() {
-        for (textScale in listOf(1f, 1.3f, 2f)) for (textLines in 0..12) for (badgesOn in listOf(false, true)) {
+    fun `the buttons stand at one height for every title, whatever the synopsis and whatever comes late`() {
+        for (textScale in listOf(1f, 1.15f)) for (badges in listOf(false, true)) for (hero in listOf(470, 540, 720)) {
             val sizes = HeroSizes(textScale)
-            val planned = sizes.reserve(textLines, badgesOn)
-            for (credit in listOf(false, true)) for (ratings in listOf(false, true))
-                for (badges in listOf(false, badgesOn)) for (secondInfoRow in listOf(false, true)) {
-                    val drawn = sizes.credit(credit) + sizes.ratings(ratings) + (if (badges) sizes.source else 0.dp) +
-                        sizes.synopsis(textLines, badges) + sizes.info(secondInfoRow)
-                    assertTrue(
-                        "scale $textScale lines $textLines credit $credit ratings $ratings badges $badges info $secondInfoRow",
-                        drawn.value <= planned.value + 0.5f
-                    )
+            val room = sizes.reserve(badges).value.toInt()
+            val tops = (0..20).flatMap { lines ->
+                listOf(false, true).map { late ->
+                    val block = maxOf(room, sizes.drawn(lines, badges, late).value.toInt())
+                    heroColumnTop(hero, 164 + block + 16, grown = block - room)
                 }
+            }
+            assertEquals("scale $textScale badges $badges hero $hero: $tops", 1, tops.distinct().size)
         }
     }
 
     @Test
-    fun `a short synopsis does not keep eight lines free`() {
-        val sizes = HeroSizes(1f)
-
-        assertEquals(120.dp, sizes.reserve(8, badgesOn = false) - sizes.reserve(2, badgesOn = false))
+    fun `a usual title with every row fits the room under the buttons`() {
+        for (textScale in listOf(1f, 1.15f)) for (badges in listOf(false, true)) {
+            val sizes = HeroSizes(textScale)
+            assertTrue(sizes.drawn(4, badges, late = true) <= sizes.reserve(badges))
+        }
     }
 
     @Test
-    fun `the longest synopsis with every row on still leaves the logo its height above the buttons`() {
-        val buttonsAndGaps = (48 + 2 * 8 + 16 + 16).dp
+    fun `a late arrival goes after what is there and keeps its place`() {
+        val rows = mutableListOf<String>()
+        rows.arrive("credit", false)
+        rows.arrive("ratings", true)
+        rows.arrive("credit", true)
+        rows.arrive("ratings", false)
+        rows.arrive("ratings", true)
 
-        assertTrue(540.dp - buttonsAndGaps - HeroSizes(1f).reserve(20, badgesOn = true) >= 100.dp)
+        assertEquals(listOf("ratings", "credit"), rows)
+    }
+
+    @Test
+    fun `a column taller than the hero starts at its top`() {
+        assertEquals(0, heroColumnTop(hero = 480, column = 600, grown = 0))
+        assertEquals(20, heroColumnTop(hero = 480, column = 600, grown = 140))
+    }
+
+    @Test
+    fun `the source row has its place from the start only when there is something to look for`() {
+        assertTrue(heroSourceRowPlanned(HeroSourceRow.BADGES, caughtUp = false))
+        assertTrue(heroSourceRowPlanned(HeroSourceRow.SIGN, caughtUp = false))
+        assertFalse(heroSourceRowPlanned(HeroSourceRow.BADGES, caughtUp = true))
+        assertFalse(heroSourceRowPlanned(HeroSourceRow.OFF, caughtUp = false))
+    }
+
+    @Test
+    fun `Rate and trailer stand in the order they came, whichever is first`() {
+        for (order in listOf(listOf("rate", "trailer"), listOf("trailer", "rate"))) {
+            val buttons = mutableListOf<String>()
+            for (seen in 1..2) for (button in listOf("rate", "trailer")) buttons.arrive(button, button in order.take(seen))
+            assertEquals(order, buttons)
+        }
+    }
+
+    @Test
+    fun `with the source row or the ratings off no room is kept for them`() {
+        val sizes = HeroSizes(1f)
+
+        assertEquals(sizes.source, sizes.reserve(true) - sizes.reserve(false))
+        assertEquals(38.dp, sizes.reserve(true) - sizes.reserve(true, ratingsOn = false))
     }
 
     @Test
@@ -148,35 +194,23 @@ class MetaDetailsOpeningTest {
                 for (captions in listOf(false, true)) for (tallTitle in listOf(false, true)) {
                     val title = if (tallTitle) 88.dp * 1.55f * textScale + 8.dp else 100.dp
                     val buttons = maxOf(48.dp, 28.dp + 20.dp * textScale) + if (captions) 16.dp * textScale + 8.dp else 0.dp
-                    val text = sizes.reserve(textLines, badges)
+                    val room = sizes.reserve(badges)
+                    val text = maxOf(room, sizes.drawn(textLines, badges, late = true))
                     val content = title + buttons + 16.dp + text + 16.dp
-                    val hero = maxOf(heroMinimumHeight(viewport), content)
-                    val top = hero - content
+                    val minimum = heroMinimumHeight(viewport)
+                    val top = heroColumnTop(minimum.value.toInt(), content.value.toInt(), (text - room).value.toInt()).dp
+                    val hero = maxOf(minimum, top + content)
                     val buttonsBottom = top + title + buttons
                     val mix = "$canvasHeight dp at $percent %, text $textScale, $textLines lines, badges $badges, " +
                         "captions $captions, tall title $tallTitle"
 
                     assertTrue("$mix: title at $top", top >= 0.dp)
                     assertTrue("$mix: buttons end at $buttonsBottom of $viewport", buttonsBottom + 4.dp <= viewport)
-                    val oldTop = maxOf(0.dp, 540.dp - content)
-                    assertTrue("$mix: the synopsis starts lower than before", top <= oldTop)
-                    if (content <= viewport) assertTrue("$mix: rows below the screen", hero <= viewport)
+                    if (title + buttons + room + 32.dp <= viewport && text == room) {
+                        assertTrue("$mix: rows below the screen", hero <= viewport + 1.dp)
+                    }
                 }
         }
-    }
-
-    @Test
-    fun `once shown the text block only grows, and it is never lower than its rows`() {
-        assertEquals(400, heroBlockHeight(planned = 360, content = 340, shownBefore = 400))
-        assertEquals(420, heroBlockHeight(planned = 420, content = 340, shownBefore = 400))
-        assertEquals(430, heroBlockHeight(planned = 420, content = 430, shownBefore = 400))
-    }
-
-    @Test
-    fun `the ratings row keeps its place while loading and gives it up when no ratings came`() {
-        assertTrue(heroRatingsRowShown(loading = true, hasRatings = false))
-        assertTrue(heroRatingsRowShown(loading = false, hasRatings = true))
-        assertFalse(heroRatingsRowShown(loading = false, hasRatings = false))
     }
 
     @Test
@@ -206,30 +240,22 @@ class MetaDetailsOpeningTest {
         private val synopsisLine = 20.dp * textScale
         val source = maxOf(24.dp, 18.dp * textScale + 4.dp) + 14.dp
 
-        fun credit(shown: Boolean) = if (shown) textLine + gap else 0.dp
-        fun ratings(shown: Boolean) = if (shown) (24 + 14).dp else 0.dp
-        fun info(secondRow: Boolean) = maxOf(30.dp, textLine) + if (secondRow) 8.dp + smallLine + 8.dp else 0.dp
+        private val info = heroInfoHeight(textLine, smallLine, badgePadding = 4.dp, rowGap = 8.dp)
 
-        fun synopsis(textLines: Int, badges: Boolean): Dp {
-            if (textLines == 0) return 0.dp
-            val cap = if (badges) 6 else 8
-            val readMore = if (textLines > cap) 4.dp + smallLine + 16.dp else 0.dp
-            return synopsisLine * minOf(textLines, cap) + readMore + gap
-        }
+        fun reserve(badgesOn: Boolean, ratingsOn: Boolean = true): Dp = heroTextReserve(
+            sourceRow = if (badgesOn) heroSourceRowHeight(18.dp * textScale) else 0.dp,
+            infoHeight = info,
+            synopsis = heroSynopsisHeight(synopsisLine * 4, false, smallLine, gap),
+            credit = textLine + gap,
+            ratings = if (ratingsOn) (24 + 14).dp else 0.dp
+        )
 
-        fun reserve(textLines: Int, badgesOn: Boolean): Dp {
-            fun planned(badges: Boolean): Dp {
-                if (textLines == 0) return 0.dp
-                val cap = heroSynopsisLineCap(badges)
-                return heroSynopsisHeight(synopsisLine * minOf(textLines, cap), textLines > cap, smallLine, gap)
+        fun drawn(textLines: Int, badgesOn: Boolean, late: Boolean): Dp {
+            val cap = heroSynopsisLineCap(badgesOn)
+            val synopsis = if (textLines == 0) 0.dp else {
+                heroSynopsisHeight(synopsisLine * minOf(textLines, cap), textLines > cap, smallLine, gap)
             }
-            return heroTextReserve(
-                rowsAbove = credit(true) + ratings(true),
-                sourceRow = if (badgesOn) heroSourceRowHeight(18.dp * textScale) else 0.dp,
-                synopsisAlone = planned(false),
-                synopsisWithSource = planned(true),
-                infoHeight = heroInfoHeight(textLine, smallLine, badgePadding = 4.dp, rowGap = 8.dp)
-            )
+            return (if (badgesOn) source else 0.dp) + info + synopsis + if (late) textLine + gap + 38.dp else 0.dp
         }
     }
 

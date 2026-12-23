@@ -11,4 +11,12 @@ class HeroSourceLineTest {
             assertEquals(false, heroSourceLineOn(false, mode))
         }
     }
+
+    @Test
+    fun `the row follows the search and the badges switch`() {
+        assertEquals(HeroSourceRow.BADGES, heroSourceRowFor(true, StreamAutoPlayMode.FIRST_STREAM, badges = true))
+        assertEquals(HeroSourceRow.SIGN, heroSourceRowFor(true, StreamAutoPlayMode.FIRST_STREAM, badges = false))
+        assertEquals(HeroSourceRow.OFF, heroSourceRowFor(true, StreamAutoPlayMode.MANUAL, badges = true))
+        assertEquals(HeroSourceRow.OFF, heroSourceRowFor(false, StreamAutoPlayMode.FIRST_STREAM, badges = true))
+    }
 }

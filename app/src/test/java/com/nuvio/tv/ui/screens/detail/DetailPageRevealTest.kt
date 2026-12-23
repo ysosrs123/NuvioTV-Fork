@@ -84,4 +84,25 @@ class DetailPageRevealTest {
     @Test fun `no container size keeps the normal scroll`() {
         assertEquals(450f, keepFittingItemInView(distance = 450f, offset = 200f, size = 400f, containerSize = 0f), 0.001f)
     }
+
+    private fun edge(
+        down: Boolean = true, nothingBelow: Boolean = true, onButtons: Boolean = true,
+        readMore: Boolean = false, canScrollDown: Boolean = true, scrolled: Boolean = false
+    ) = heroEdgeFor(down, nothingBelow, onButtons, readMore, canScrollDown, scrolled)
+
+    @Test
+    fun `with nothing below the hero Down shows its last rows and Up goes back`() {
+        assertEquals(HeroEdge.BOTTOM, edge())
+        assertEquals(HeroEdge.BOTTOM, edge(onButtons = false, readMore = true))
+        assertEquals(HeroEdge.TOP, edge(down = false, scrolled = true))
+    }
+
+    @Test
+    fun `Down goes to Read more first, and focus moves the page when there is a section below`() {
+        assertEquals(null, edge(readMore = true))
+        assertEquals(null, edge(nothingBelow = false))
+        assertEquals(null, edge(canScrollDown = false))
+        assertEquals(null, edge(down = false))
+        assertEquals(null, edge(down = false, onButtons = false, scrolled = true))
+    }
 }

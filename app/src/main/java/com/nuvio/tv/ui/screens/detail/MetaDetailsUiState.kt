@@ -28,11 +28,16 @@ enum class CommentsMode {
     EPISODE
 }
 
+/** What the details page says about the best source: no row, only whether it is ready, or its badges too. */
+enum class HeroSourceRow { OFF, SIGN, BADGES }
+
 data class MetaDetailsUiState(
     val isLoading: Boolean = true,
     val heroPresentationToken: Int = 0,
     val heroTextHeld: Boolean = false,
-    val creditSlotReserved: Boolean = false,
+    val heroSourceRow: HeroSourceRow = HeroSourceRow.OFF,
+    /** Whether the hero keeps room for a ratings row; follows the settings, not the title. */
+    val heroRatingsExpected: Boolean = false,
     val meta: Meta? = null,
     val error: String? = null,
     val selectedSeason: Int = 1,
@@ -98,7 +103,6 @@ data class MetaDetailsUiState(
     val mdbListRatings: MDBListRatings? = null,
     val mdbListRatingOrder: List<String> = com.nuvio.tv.domain.model.MDBListSettings.DEFAULT_RATING_ORDER,
     val isMdbListRatingsActive: Boolean = false,
-    val mdbListRatingsLoading: Boolean = false,
     val tmdbRating: Float? = null,
     val comments: List<TraktCommentReview> = emptyList(),
     val commentsCurrentPage: Int = 0,

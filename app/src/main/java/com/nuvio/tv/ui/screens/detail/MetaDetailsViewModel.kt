@@ -1,6 +1,7 @@
 package com.nuvio.tv.ui.screens.detail
 
 import com.nuvio.tv.core.stream.withFileSizeVisibility
+import com.nuvio.tv.core.stream.withProgress
 import com.nuvio.tv.core.stream.withSourceLineVisibility
 import kotlinx.coroutines.flow.stateIn
 import android.util.Log
@@ -12,6 +13,7 @@ import com.nuvio.tv.core.health.HealthOutcome
 import com.nuvio.tv.core.player.StreamAutoPlayPolicy
 import com.nuvio.tv.core.network.NetworkResult
 import com.nuvio.tv.core.poster.withCustomPosterUrls
+import com.nuvio.tv.core.streamrules.TitleKind
 import com.nuvio.tv.core.tmdb.TmdbEnrichment
 import com.nuvio.tv.core.tmdb.TmdbMetadataService
 import com.nuvio.tv.data.repository.MetaCaller
@@ -129,9 +131,6 @@ private const val SERVER_STATES_TIMEOUT_MS = 3_000L
 private const val ADDON_RETRY_WINDOW_MS = 60_000L
 internal const val HERO_TEXT_WAIT_MS = 300L
 
-/** How long the ratings row keeps its place for ratings that have not arrived. */
-internal const val RATINGS_SLOT_WAIT_MS = 5_000L
-
 /**
  * Whether pressing Back on the full-screen trailer should hand playback back to the
  * detail page as a background trailer instead of stopping it.
@@ -234,8 +233,11 @@ class MetaDetailsViewModel @Inject constructor(
         val season: Int?,
         val episode: Int?,
         /** The meta id, for the binge-group cache the stream screen reads. */
-        val contentId: String?
-    )
+        val contentId: String?,
+        val runtimeMs: Long? = null
+    ) {
+        fun withLength(meta: Meta?) = copy(runtimeMs = TitleKind.lengthMs(TitleKind.lengthMinutes(meta, season, episode)))
+    }
 
     private var metaLoadJob: Job? = null
     private var addonRetryJob: Job? = null
@@ -246,6 +248,7 @@ class MetaDetailsViewModel @Inject constructor(
     private val detailsResumed = MutableStateFlow(true)
     private var playbackStopsWhenLeft: Int? = null
     private var lastStreamPrefetchKey: String? = null
+    private var lastStreamPrefetchLength: Long? = null
     private var streamPrefetchJob: Job? = null
 
     /** Fork: details-page source line. Key of the hero-target prefetch; SEARCHING until the supplier signals. */
@@ -255,26 +258,34 @@ class MetaDetailsViewModel @Inject constructor(
             heroSourceKey,
             prefetchSelectionSupplier.uiSignals,
             playerSettingsDataStore.playerSettings,
-            streamBadgeSettingsDataStore.settings
-        ) { key, sig, settings, badgeSettings ->
+            streamBadgeSettingsDataStore.settings,
+            streamRepository.searchProgress
+        ) { key, sig, settings, badgeSettings, progress ->
             when {
                 key == null || !heroSourceLineOn(settings.speculativeStreamSearchEnabled, settings.streamAutoPlayMode) -> null
                 sig?.uiKey != key -> com.nuvio.tv.core.stream.SourcePrefetchSignal(
                     key, com.nuvio.tv.core.stream.SourcePrefetchPhase.SEARCHING, null
                 )
-                sig.phase == com.nuvio.tv.core.stream.SourcePrefetchPhase.EMPTY -> null
                 else -> sig.withFileSizeVisibility(badgeSettings.showFileSizeBadges)
-            }.withSourceLineVisibility(settings.showSourceLineBadges, settings.showSourceLineReleaseGroup)
+            }?.withProgress(progress?.takeIf {
+                com.nuvio.tv.core.stream.StreamPrefetchCache.keyOf(it.type, it.videoId, it.season, it.episode) == key
+            }).withSourceLineVisibility(settings.showSourceLineBadges, settings.showSourceLineReleaseGroup)
         }.stateIn(
             viewModelScope,
             kotlinx.coroutines.flow.SharingStarted.Eagerly,
             null
         )
 
-    val heroSourceLineEnabled: kotlinx.coroutines.flow.StateFlow<Boolean> = playerSettingsDataStore.playerSettings
-        .map { heroSourceLineOn(it.speculativeStreamSearchEnabled, it.streamAutoPlayMode) }
-        .distinctUntilChanged()
-        .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.Eagerly, false)
+    private val heroSourceRowObserver: Job = viewModelScope.launch {
+        playerSettingsDataStore.playerSettings
+            .map { heroSourceRowFor(it.speculativeStreamSearchEnabled, it.streamAutoPlayMode, it.showSourceLineBadges) }
+            .distinctUntilChanged()
+            .collect { row -> _uiState.update { it.copy(heroSourceRow = row) } }
+    }
+
+    /** What Home showed for this title, so the page opens with the same words. */
+    private val homeDescription: String? =
+        com.nuvio.tv.ui.screens.home.HeroBackdropState.takeOpeningText(itemId, itemType)
 
     /**
      * Kick the stream prefetch as early as the play target is knowable -
@@ -308,13 +319,13 @@ class MetaDetailsViewModel @Inject constructor(
                 if (ntw.isCaughtUp) {
                     null
                 } else ntw.nextVideoId?.let {
-                    StreamPrefetchTarget(rawMeta.apiType, it, ntw.nextSeason, ntw.nextEpisode, rawMeta.id)
+                    StreamPrefetchTarget(rawMeta.apiType, it, ntw.nextSeason, ntw.nextEpisode, rawMeta.id).withLength(rawMeta)
                 }
             } else {
-                StreamPrefetchTarget(rawMeta.apiType, rawMeta.id, null, null, rawMeta.id)
+                StreamPrefetchTarget(rawMeta.apiType, rawMeta.id, null, null, rawMeta.id).withLength(rawMeta)
             }
             target?.let {
-                onStreamPrefetchTarget(it.type, it.videoId, it.season, it.episode, it.contentId, "details_hero_early")
+                onStreamPrefetchTarget(it.type, it.videoId, it.season, it.episode, it.contentId, "details_hero_early", it.runtimeMs)
             }
         }
     }
@@ -325,12 +336,16 @@ class MetaDetailsViewModel @Inject constructor(
         season: Int?,
         episode: Int?,
         contentId: String?,
-        source: String
+        source: String,
+        runtimeMs: Long?
     ) {
         if (!detailsResumed.value || !com.nuvio.tv.core.stream.StreamPrefetchCache.speculationAllowed.value || type.isBlank() || videoId.isBlank()) return
         val key = com.nuvio.tv.core.stream.StreamPrefetchCache.keyOf(type, videoId, season, episode)
-        if (key == lastStreamPrefetchKey) return
+        // The length can arrive after the first ranking: rank again, from the same list, and keep the line up meanwhile.
+        val lengthArrived = key == lastStreamPrefetchKey
+        if (lengthArrived && runtimeMs == lastStreamPrefetchLength) return
         lastStreamPrefetchKey = key
+        lastStreamPrefetchLength = runtimeMs
         if (source != "episode_focus") heroSourceKey.value = key
         streamPrefetchJob?.cancel()
         streamPrefetchJob = viewModelScope.launch {
@@ -347,6 +362,24 @@ class MetaDetailsViewModel @Inject constructor(
                 com.nuvio.tv.core.streamrules.TitleRef.of(type, contentId, videoId, season, episode,
                     _uiState.value.meta?.genres, _uiState.value.meta?.resolveContentLanguage())
             )
+            val rankHero: suspend (List<com.nuvio.tv.domain.model.AddonStreams>, Boolean) -> com.nuvio.tv.core.player.PrefetchedSelection? =
+                { groups, keepLine ->
+                    prefetchSelectionSupplier.rankForPrefetch(
+                        groups = groups,
+                        contentId = contentId,
+                        season = season,
+                        episode = episode,
+                        runtimeMs = TitleKind.lengthMs(TitleKind.lengthMinutes(_uiState.value.meta, season, episode)) ?: runtimeMs,
+                        uiKey = if (source != "episode_focus") key else null,
+                        type = type,
+                        videoId = videoId,
+                        originalLanguage = _uiState.value.meta?.resolveContentLanguage(),
+                        genres = _uiState.value.meta?.genres,
+                        episodes = _uiState.value.meta?.videos,
+                        keepLine = keepLine
+                    )
+                }
+            var rankedWithoutPlugins = lengthArrived
             // Covers BOTH shapes: a movie's own id, and a series' hero
             // target (resume/next episode). Both rank locally
             // through the same supplier the Continue Watching path uses.
@@ -359,20 +392,13 @@ class MetaDetailsViewModel @Inject constructor(
                 source = source,
                 capMs = capMs,
                 republishOnDedup = source != "episode_focus",
-                rank = { groups ->
-                    prefetchSelectionSupplier.rankForPrefetch(
-                        groups = groups,
-                        contentId = contentId,
-                        season = season,
-                        episode = episode,
-                        uiKey = if (source != "episode_focus") key else null,
-                        type = type,
-                        videoId = videoId,
-                        originalLanguage = _uiState.value.meta?.resolveContentLanguage(),
-                        genres = _uiState.value.meta?.genres,
-                        episodes = _uiState.value.meta?.videos
-                    )
-                }
+                onAddonsAnswered = if (source != "episode_focus" && prefetchSelectionSupplier.leavesPluginsOut()) {
+                    { groups ->
+                        rankedWithoutPlugins = true
+                        rankHero(groups, lengthArrived)
+                    }
+                } else null,
+                rank = { groups -> rankHero(groups, rankedWithoutPlugins) }
             )
         }
     }
@@ -402,7 +428,8 @@ class MetaDetailsViewModel @Inject constructor(
                 videoId = episode.id,
                 season = episode.season,
                 episode = episode.episode,
-                contentId = meta.id
+                contentId = meta.id,
+                runtimeMs = TitleKind.lengthMs(episode.runtime)
             )
         )
     }
@@ -421,7 +448,8 @@ class MetaDetailsViewModel @Inject constructor(
                     target.season,
                     target.episode,
                     target.contentId,
-                    "episode_focus"
+                    "episode_focus",
+                    target.runtimeMs
                 )
             }
     }
@@ -432,7 +460,7 @@ class MetaDetailsViewModel @Inject constructor(
                 val meta = state.meta
                 val ntw = state.nextToWatch
                 val nextId = ntw?.nextVideoId
-                when {
+                val target = when {
                     meta == null -> null
                     // Fork: caught-up is checked BEFORE nextId - the
                     // caught-up target is the non-null LAST episode, which
@@ -445,7 +473,10 @@ class MetaDetailsViewModel @Inject constructor(
                     state.seasons.isEmpty() -> StreamPrefetchTarget(meta.apiType, meta.id, null, null, meta.id)
                     else -> null
                 }
+                target to meta
             }
+            .distinctUntilChanged { old, new -> old.first == new.first && old.second === new.second }
+            .map { (target, meta) -> target?.withLength(meta) }
             .distinctUntilChanged()
             .combine(com.nuvio.tv.core.stream.StreamPrefetchCache.speculationAllowed) { target, enabled ->
                 target.takeIf { enabled }
@@ -459,7 +490,8 @@ class MetaDetailsViewModel @Inject constructor(
                         target.season,
                         target.episode,
                         target.contentId,
-                        "details_hero"
+                        "details_hero",
+                        target.runtimeMs
                     )
                 } else {
                     // Fork: a null target must CLEAR the hero-key state.
@@ -951,6 +983,7 @@ class MetaDetailsViewModel @Inject constructor(
             _effectiveContentId
                 .flatMapLatest { contentId -> watchProgressRepository.getProgress(contentId) }
                 .distinctUntilChanged()
+                .flowOn(Dispatchers.Default)
                 .collectLatest { calculateNextToWatch() }
         }
     }
@@ -1263,7 +1296,7 @@ class MetaDetailsViewModel @Inject constructor(
                     episodeRatingsError = null,
                     mdbListRatings = null,
                     isMdbListRatingsActive = isMdbListActive,
-                    mdbListRatingsLoading = isMdbListActive && !isServerItem,
+                    heroRatingsExpected = isMdbListActive,
                     tmdbRating = null,
                     moreLikeThis = emptyList(),
                     moreLikeThisSource = null,
@@ -1390,13 +1423,10 @@ class MetaDetailsViewModel @Inject constructor(
     }
 
     private suspend fun tryApplyTmdbFallbackMeta(): Boolean {
-        val tmdbId = itemId
-            .takeIf { it.startsWith("tmdb:", ignoreCase = true) }
-            ?.substringAfter(':')
-            ?.substringBefore(':')
-            ?.toIntOrNull()
-            ?: return false
-        val type = ContentType.fromString(itemType)
+        val target = tmdbFallbackTarget(itemId, itemType, currentAddonUrls().isNotEmpty(), tmdbService) ?: return false
+        val tmdbId = target.tmdbId
+        val apiType = target.apiType
+        val type = ContentType.fromString(apiType)
         val settings = tmdbSettingsDataStore.settings.first()
         val enrichment = tmdbMetadataService.fetchEnrichment(
             tmdbId = tmdbId.toString(),
@@ -1405,7 +1435,7 @@ class MetaDetailsViewModel @Inject constructor(
             onHeroReady = { hero ->
                 withContext(Dispatchers.Main.immediate) {
                     publishMetaToUi(Meta(
-                        id = itemId, type = type, rawType = itemType,
+                        id = itemId, type = type, rawType = apiType,
                         name = hero.title ?: context.getString(R.string.detail_tmdb_fallback_title, tmdbId),
                         poster = hero.poster, posterShape = com.nuvio.tv.domain.model.PosterShape.POSTER,
                         background = hero.backdrop, logo = hero.logo, description = hero.description,
@@ -1422,7 +1452,7 @@ class MetaDetailsViewModel @Inject constructor(
         val meta = Meta(
             id = itemId,
             type = type,
-            rawType = itemType,
+            rawType = apiType,
             name = enrichment.localizedTitle ?: enrichment.originalTitle
                 ?: context.getString(R.string.detail_tmdb_fallback_title, tmdbId),
             poster = enrichment.poster,
@@ -1556,7 +1586,6 @@ class MetaDetailsViewModel @Inject constructor(
                 shouldShowCommentsSection = traktCommentsEnabled && traktAuthenticated && supportsComments(meta),
                 mdbListRatings = cachedMdbListRatings?.ratings ?: it.mdbListRatings,
                 mdbListRatingOrder = cachedMdbListRatings?.order ?: it.mdbListRatingOrder,
-                mdbListRatingsLoading = it.mdbListRatingsLoading && cachedMdbListRatings == null
             )
         }
 
@@ -1632,17 +1661,23 @@ class MetaDetailsViewModel @Inject constructor(
         refreshNextToWatchFromSnapshot(meta, "meta")
         val tmdbSettings = if (isServerItem) null else tmdbSettingsDataStore.settings.first()
         val cachedEnrichment = tmdbSettings?.let { cachedEnrichmentFor(meta, it) }
-        val textWaitsForTmdb = tmdbSettings?.enabled == true && tmdbSettings.useBasicInfo && cachedEnrichment == null
+        val textComesFromTmdb = tmdbSettings?.enabled == true && tmdbSettings.useBasicInfo && cachedEnrichment == null
+        val textWaitsForTmdb = textComesFromTmdb && homeDescription == null
+        // Everything that decides which rows the hero has is known before its first frame.
+        val sourceRow = playerSettingsDataStore.playerSettings.first()
+            .let { heroSourceRowFor(it.speculativeStreamSearchEnabled, it.streamAutoPlayMode, it.showSourceLineBadges) }
         _uiState.update {
             it.copy(
                 heroTextHeld = textWaitsForTmdb,
-                creditSlotReserved = tmdbSettings?.enabled == true && tmdbSettings.useCredits,
+                heroSourceRow = sourceRow,
                 tmdbRating = cachedEnrichment?.rating?.takeIf { tmdbSettings?.useBasicInfo == true }?.toFloat() ?: it.tmdbRating
             )
         }
         val firstMeta = if (cachedEnrichment != null && tmdbSettings != null) {
-            mergeEnrichment(meta, cachedEnrichment, tmdbSettings, isSeriesLikeType(meta.apiType))
-        } else meta
+            mergeEnrichment(meta, cachedEnrichment, tmdbSettings, isSeriesLikeType(meta.apiType)).orOpeningText(homeDescription)
+        } else if (textComesFromTmdb && homeDescription != null) {
+            meta.copy(description = homeDescription)
+        } else meta.orOpeningText(homeDescription)
         publishMetaToUi(firstMeta, earlyMdbListRatings)
         if (textWaitsForTmdb) releaseHeroTextAfterWait()
         // Queue now, but the job waits for hero readiness (or explicit Down navigation).
@@ -1656,7 +1691,7 @@ class MetaDetailsViewModel @Inject constructor(
         // Retain the early best-source head start, after the first hero frame.
         launchEarlyStreamPrefetch(meta)
         val enrichT0 = android.os.SystemClock.elapsedRealtime()
-        val enriched = if (isServerItem) meta else enrichMeta(meta)
+        val enriched = (if (isServerItem) meta else enrichMeta(meta)).orOpeningText(homeDescription)
         secondaryContentReady.value = true
         android.util.Log.i(
             "MetaTiming",
@@ -1682,7 +1717,7 @@ class MetaDetailsViewModel @Inject constructor(
         val cachedMdbListRatings = if (isServerItem) null else cachedMdbListRatings(enriched) ?: earlyMdbListRatings
         applyMeta(enriched, cachedMdbListRatings)
         heroTextWaitJob?.cancel()
-        _uiState.update { it.copy(heroTextHeld = false, creditSlotReserved = false) }
+        _uiState.update { it.copy(heroTextHeld = false) }
         // Remote-progress correctness: the local read above can
         // land before the remote provider (Simkl/Trakt) has finished its initial
         // sync, seeding an empty progress map and a wrong "Play S1E1" instead of
@@ -2104,10 +2139,6 @@ class MetaDetailsViewModel @Inject constructor(
     private suspend fun loadMDBListRatings(meta: Meta) {
         val settings = mdbListSettingsDataStore.settings.first()
         val isMdbListActive = mdbListRepository.isAvailable(settings)
-        val slotRelease = viewModelScope.launch {
-            delay(RATINGS_SLOT_WAIT_MS)
-            _uiState.update { it.copy(mdbListRatingsLoading = false) }
-        }
         val ratingsResult = runCatching {
             mdbListRepository.getRatingsForMeta(
                 meta = meta,
@@ -2115,12 +2146,10 @@ class MetaDetailsViewModel @Inject constructor(
                 fallbackItemType = itemType
             )
         }.getOrNull()
-        slotRelease.cancel()
 
         _uiState.update { state ->
             state.copy(
                 mdbListRatings = ratingsResult?.ratings,
-                mdbListRatingsLoading = false,
                 mdbListRatingOrder = settings.enabledRatingOrder(),
                 isMdbListRatingsActive = isMdbListActive
             )
@@ -2675,7 +2704,9 @@ class MetaDetailsViewModel @Inject constructor(
         val isSeries = isSeriesLikeType(meta.apiType)
 
         if (!isSeries) {
-            val progress = watchProgressRepository.getProgress(_effectiveContentId.value).first()
+            val progress = watchProgressRepository.getProgress(_effectiveContentId.value)
+                .flowOn(Dispatchers.Default)
+                .first()
             return if (progress != null && shouldResumeProgress(progress)) {
                 NextToWatch(
                     watchProgress = progress,
@@ -4448,6 +4479,16 @@ internal fun withTmdbSeasonPosters(meta: Meta, posters: Map<Int, String>): Meta 
         meta.videos.map { video -> posters[video.season]?.let { video.copy(seasonPoster = it) } ?: video }
     }
     return meta.copy(seasonPosters = meta.seasonPosters + posters, videos = videos)
+}
+
+internal fun heroSourceRowFor(
+    preSearch: Boolean,
+    autoPlayMode: com.nuvio.tv.data.local.StreamAutoPlayMode,
+    badges: Boolean
+): HeroSourceRow = when {
+    !heroSourceLineOn(preSearch, autoPlayMode) -> HeroSourceRow.OFF
+    badges -> HeroSourceRow.BADGES
+    else -> HeroSourceRow.SIGN
 }
 
 internal fun heroSourceLineOn(preSearch: Boolean, autoPlayMode: com.nuvio.tv.data.local.StreamAutoPlayMode): Boolean =

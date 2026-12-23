@@ -1,6 +1,7 @@
 package com.nuvio.tv.ui.components
 
 import com.nuvio.tv.ui.v2.components.arcInset
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -8,8 +9,8 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -18,25 +19,36 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Icon
+import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.R
 import com.nuvio.tv.core.debrid.DirectDebridStreamFilter
 import com.nuvio.tv.core.stream.SourcePrefetchPhase
 import com.nuvio.tv.core.stream.SourcePrefetchSignal
 import com.nuvio.tv.core.stream.showsReadyTick
+import com.nuvio.tv.ui.theme.NuvioMotion
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.domain.model.DebridStreamAudioChannel
 import com.nuvio.tv.domain.model.DebridStreamAudioTag
@@ -44,64 +56,183 @@ import com.nuvio.tv.domain.model.DebridStreamQuality
 import com.nuvio.tv.domain.model.DebridStreamResolution
 import com.nuvio.tv.domain.model.DebridStreamVisualTag
 
+private val SOURCE_CHIP_GAP = 9.dp
+private val SOURCE_OUTLINES = listOf(30.dp, 60.dp, 40.dp, 56.dp, 38.dp, 76.dp)
+private val SOURCE_OUTLINE_HEIGHT = 20.dp
+private const val SOURCE_SWEEP_MS = 2400
+private const val SOURCE_FILL_MS = 480
+private const val SOURCE_CHIP_STEP_MS = 45
+private const val SOURCE_CHIP_FADE_MS = 150
+
+/** Opacity of the chip at [index] when the found source has filled in to [fill] (0 to 1), first chip first. */
+internal fun sourceChipAlpha(fill: Float, index: Int): Float {
+    val lastStart = SOURCE_FILL_MS - SOURCE_CHIP_FADE_MS
+    val start = (index * SOURCE_CHIP_STEP_MS).coerceAtMost(lastStart)
+    return ((fill * SOURCE_FILL_MS - start) / SOURCE_CHIP_FADE_MS).coerceIn(0f, 1f)
+}
+
+/** How much light an outline centred at [centre] gets while the sweep is at [sweep], both 0 to 1 along the row. */
+internal fun sourceSweepLight(sweep: Float, centre: Float): Float =
+    (1f - kotlin.math.abs(sweep - centre) * 4.5f).coerceAtLeast(0f)
+
 /**
- * The details-page source line (fork feature): parsed badges for the
- * locally ranked auto-play winner, a spinner while searching,
- * and a green tick once the link is usable, or once the source is picked with
- * the badges hidden. Renders nothing when [signal] is
- * null (MANUAL mode, or no target).
+ * The details-page source line (fork feature), one line high in every state. Searching: outlines of
+ * chips with a light passing through them and how many sources have answered. Found: the chips of the
+ * locally ranked auto-play winner fill in, or a tick when the badges are hidden. Nothing found: a hint.
+ * [waiting] keeps the searching look before the first signal arrives; without one the hint shows.
  *
  * Badge order per the signed row rules: resolution, source, one video-tech
  * badge (DV wins), audio codec, Atmos, channels, then the release-group chip.
  */
 @Composable
 fun SourceBadgeRow(
-    signal: SourcePrefetchSignal?,
+    signal: () -> SourcePrefetchSignal?,
     modifier: Modifier = Modifier,
+    showBadges: Boolean = true,
+    waiting: Boolean = false,
     badgeHeight: androidx.compose.ui.unit.Dp = 22.dp
 ) {
-    if (signal == null || signal.phase == SourcePrefetchPhase.EMPTY) return
+    val current = signal()
+    val found = current?.phase == SourcePrefetchPhase.RANKED || current?.phase == SourcePrefetchPhase.READY
+    val searching = if (current == null) waiting else current.phase == SourcePrefetchPhase.SEARCHING
+    val fill = remember { Animatable(if (found) 1f else 0f) }
+    val filling = remember { derivedStateOf { fill.value < 1f } }
+    LaunchedEffect(found) {
+        if (found) fill.animateTo(1f, tween(SOURCE_FILL_MS, easing = LinearEasing)) else fill.snapTo(0f)
+    }
+    Box(modifier = modifier, contentAlignment = Alignment.CenterStart) {
+        if (searching || (found && filling.value)) {
+            SourceSearching(
+                signal = signal,
+                showOutlines = showBadges,
+                sweeping = searching,
+                modifier = Modifier.graphicsLayer {
+                    alpha = if (found) (1f - fill.value * SOURCE_FILL_MS / SOURCE_CHIP_FADE_MS).coerceAtLeast(0f) else 1f
+                }
+            )
+        }
+        when {
+            found && current != null -> SourceFound(current, badgeHeight, if (filling.value) ({ fill.value }) else null)
+            current?.phase == SourcePrefetchPhase.EMPTY || (current == null && !waiting) -> {
+                val shown = remember { Animatable(0f) }
+                LaunchedEffect(Unit) { shown.animateTo(1f, tween(NuvioMotion.tokens.durations.fast)) }
+                SourceLineText(
+                    stringResource(R.string.details_source_line_none),
+                    Modifier.graphicsLayer { alpha = shown.value }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SourceLineText(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        modifier = modifier,
+        style = MaterialTheme.typography.labelMedium,
+        color = NuvioTheme.extendedColors.textSecondary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis
+    )
+}
+
+@Composable
+private fun SourceSearching(
+    signal: () -> SourcePrefetchSignal?,
+    showOutlines: Boolean,
+    sweeping: Boolean,
+    modifier: Modifier
+) {
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(9.dp)
+        horizontalArrangement = Arrangement.spacedBy(15.dp)
     ) {
-        when (signal.phase) {
-            SourcePrefetchPhase.SEARCHING -> {
-                SourceLineSpinner()
-                Text(
-                    text = stringResource(R.string.details_source_line_searching),
-                    fontSize = 13.sp,
-                    color = Color.White.copy(alpha = 0.55f)
-                )
+        if (showOutlines) SourceOutlines(sweeping)
+        val now = signal()
+        val counted = remember { arrayOfNulls<SourcePrefetchSignal>(1) }
+        if (now?.phase == SourcePrefetchPhase.SEARCHING) counted[0] = now
+        val last = counted[0]
+        SourceLineText(
+            if (last == null || last.asked == 0) {
+                stringResource(R.string.details_source_line_searching)
+            } else {
+                pluralStringResource(R.plurals.details_source_line_count, last.asked, last.asked, last.answered)
             }
-            SourcePrefetchPhase.RANKED, SourcePrefetchPhase.READY -> {
-                if (signal.showsReadyTick) {
-                    Icon(
-                        imageVector = Icons.Default.CheckCircle,
-                        contentDescription = null,
-                        tint = NuvioTheme.colors.Success,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    if (signal.badgesHidden) {
-                        Text(
-                            text = stringResource(R.string.details_source_line_ready),
-                            fontSize = 13.sp,
-                            color = Color.White.copy(alpha = 0.55f)
-                        )
-                    }
-                }
-                if (signal.bestMatch && !signal.badgesHidden) {
-                    Text(
-                        text = stringResource(R.string.stream_tier_best),
-                        fontSize = 13.sp,
-                        color = Color.White.copy(alpha = 0.75f),
-                        maxLines = 1
-                    )
-                }
-                SourceBadges(signal.facts, signal.badges, badgeHeight, signal.fileSizeBytes, signal.decimalFileSize)
+        )
+    }
+}
+
+/** Outlines of a usual set of chips. The light is read while drawing, so the sweep repaints and never rebuilds. */
+@Composable
+private fun SourceOutlines(sweeping: Boolean) {
+    val sweep = if (sweeping) {
+        rememberInfiniteTransition(label = "sourceSweep").animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(durationMillis = SOURCE_SWEEP_MS, easing = LinearEasing)),
+            label = "sourceSweepPlace"
+        )
+    } else null
+    val accent = NuvioTheme.colors.Secondary
+    val width = SOURCE_OUTLINES.fold(SOURCE_CHIP_GAP * (SOURCE_OUTLINES.size - 1)) { sum, chip -> sum + chip }
+    Canvas(modifier = Modifier.size(width, SOURCE_OUTLINE_HEIGHT)) {
+        val line = 1.dp.toPx()
+        val corner = CornerRadius(size.height / 2f)
+        val stroke = Stroke(line)
+        var start = 0f
+        for (chip in SOURCE_OUTLINES) {
+            val chipWidth = chip.toPx()
+            val light = sweep?.let { sourceSweepLight(it.value, (start + chipWidth / 2f) / size.width) } ?: 0f
+            val left = if (layoutDirection == LayoutDirection.Rtl) size.width - start - chipWidth else start
+            if (light > 0f) {
+                drawRoundRect(accent.copy(alpha = 0.1f * light), Offset(left, 0f), Size(chipWidth, size.height), corner)
+            }
+            drawRoundRect(
+                Color.White.copy(alpha = 0.16f + 0.18f * light),
+                Offset(left + line / 2f, line / 2f),
+                Size(chipWidth - line, size.height - line),
+                corner,
+                stroke
+            )
+            start += chipWidth + SOURCE_CHIP_GAP.toPx()
+        }
+    }
+}
+
+@Composable
+private fun SourceFound(
+    signal: SourcePrefetchSignal,
+    badgeHeight: androidx.compose.ui.unit.Dp,
+    fill: (() -> Float)?
+) {
+    val first = if (fill == null) Modifier else Modifier.graphicsLayer { alpha = sourceChipAlpha(fill(), 0) }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(SOURCE_CHIP_GAP)
+    ) {
+        if (signal.showsReadyTick) {
+            Icon(
+                imageVector = Icons.Default.CheckCircle,
+                contentDescription = null,
+                tint = NuvioTheme.colors.Success,
+                modifier = first.size(18.dp)
+            )
+            if (signal.badgesHidden) {
+                SourceLineText(stringResource(R.string.details_source_line_ready), first)
             }
         }
+        if (signal.bestMatch && !signal.badgesHidden) {
+            Text(
+                text = stringResource(R.string.stream_tier_best),
+                modifier = first,
+                fontSize = 13.sp,
+                color = Color.White.copy(alpha = 0.75f),
+                maxLines = 1
+            )
+        }
+        SourceBadges(signal.facts, signal.badges, badgeHeight, signal.fileSizeBytes, signal.decimalFileSize, fill)
     }
 }
 
@@ -111,7 +242,8 @@ private fun SourceBadges(
     fusionBadges: List<com.nuvio.tv.domain.model.StreamBadge>,
     badgeHeight: androidx.compose.ui.unit.Dp,
     fileSizeBytes: Long?,
-    decimalFileSize: Boolean
+    decimalFileSize: Boolean,
+    fill: (() -> Float)?
 ) {
     val useFusion = fusionBadges.isNotEmpty()
     val resources = if (useFusion) emptyList() else facts?.let(::sourceBadgeResources).orEmpty()
@@ -165,13 +297,14 @@ private fun SourceBadges(
             .coerceIn(constraints.minHeight, constraints.maxHeight)
         layout(rowWidth, rowHeight) {
             var x = 0
-            for (p in kept) {
-                p.placeRelative(x, (rowHeight - p.height) / 2)
-                x += p.width + spacingPx
-            }
-            tail.forEach {
-                it.placeRelative(x, (rowHeight - it.height) / 2)
-                x += it.width + spacingPx
+            (kept + tail).forEachIndexed { index, chip ->
+                val y = (rowHeight - chip.height) / 2
+                if (fill == null) {
+                    chip.placeRelative(x, y)
+                } else {
+                    chip.placeRelativeWithLayer(x, y) { alpha = sourceChipAlpha(fill(), index) }
+                }
+                x += chip.width + spacingPx
             }
         }
     }
@@ -230,31 +363,4 @@ internal fun sourceBadgeResources(facts: DirectDebridStreamFilter.StreamFacts): 
         else -> Unit
     }
     return out
-}
-
-@Composable
-private fun SourceLineSpinner() {
-    val transition = rememberInfiniteTransition(label = "sourceLineSpinner")
-    val angle by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(tween(durationMillis = 900, easing = LinearEasing)),
-        label = "sourceLineSpinnerAngle"
-    )
-    Canvas(modifier = Modifier.size(14.dp)) {
-        drawArc(
-            color = Color.White.copy(alpha = 0.15f),
-            startAngle = 0f,
-            sweepAngle = 360f,
-            useCenter = false,
-            style = Stroke(width = 2.dp.toPx())
-        )
-        drawArc(
-            color = Color.White.copy(alpha = 0.85f),
-            startAngle = angle,
-            sweepAngle = 90f,
-            useCenter = false,
-            style = Stroke(width = 2.dp.toPx())
-        )
-    }
 }

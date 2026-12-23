@@ -56,6 +56,17 @@ class MetaRepositoryRateLimitTest {
     }
 
     @Test
+    fun `lookups that end at once leave nothing behind`() = runTest {
+        val repository = newRepository(apiAnswering { tooMany("30") }, addon("busy", "https://busy.example/one"))
+        repeat(500) { repository.getMetaFromAllAddons("movie", "tt%07d".format(it)).last() }
+
+        listOf("inFlightMeta", "inFlightAddonMeta", "inFlightPrimaryMeta").forEach { name ->
+            val left = MetaRepositoryImpl::class.java.getDeclaredField(name).apply { isAccessible = true }.get(repository) as Map<*, *>
+            assertTrue("$name keeps ${left.size}", left.isEmpty())
+        }
+    }
+
+    @Test
     fun `a second addon on the rate limited host is skipped in the same lookup`() = runTest {
         val repository = newRepository(
             apiAnswering { tooMany(null) },

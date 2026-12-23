@@ -51,6 +51,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.platform.LocalDensity
@@ -83,6 +84,8 @@ fun SynopsisDescription(
     onShowFullDescription: () -> Unit,
     modifier: Modifier = Modifier,
     maxLines: Int = 8,
+    /** The highlight reaches into the gaps above and below, so the words stand in one place, cut short or not. */
+    highlightInGaps: Boolean = false,
     focusRequester: FocusRequester? = null,
     upFocusRequester: FocusRequester? = null,
     downFocusRequester: FocusRequester? = null,
@@ -92,6 +95,7 @@ fun SynopsisDescription(
     var isFocused by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
     val highlightInset = 12.dp
+    val highlightAbove = 8.dp
     val readMoreLabel = stringResource(R.string.hero_synopsis_read_more)
     val textStyle = MaterialTheme.typography.bodyMedium.copy(
         textDirection = description.contentTextDirection()
@@ -127,6 +131,19 @@ fun SynopsisDescription(
                     Modifier
                         .offset(x = -highlightInset)
                         .then(
+                            if (highlightInGaps) {
+                                Modifier.layout { measurable, constraints ->
+                                    val inset = highlightAbove.roundToPx()
+                                    val block = measurable.measure(constraints.copy(minHeight = 0))
+                                    layout(block.width, (block.height - 2 * inset).coerceAtLeast(0)) {
+                                        block.place(0, -inset)
+                                    }
+                                }
+                            } else {
+                                Modifier
+                            }
+                        )
+                        .then(
                             if (focusRequester != null) {
                                 Modifier.focusRequester(focusRequester)
                             } else {
@@ -157,7 +174,7 @@ fun SynopsisDescription(
                             onClick = onShowFullDescription
                         )
                         .semantics { role = Role.Button; contentDescription = readMoreLabel }
-                        .padding(horizontal = highlightInset, vertical = 8.dp)
+                        .padding(horizontal = highlightInset, vertical = highlightAbove)
                 } else {
                     Modifier
                 }

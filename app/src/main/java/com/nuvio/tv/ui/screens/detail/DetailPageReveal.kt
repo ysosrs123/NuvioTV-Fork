@@ -25,3 +25,23 @@ internal fun keepFittingItemInView(distance: Float, offset: Float, size: Float, 
     if (containerSize <= 0f || size <= 0f || size > containerSize) return distance
     return distance.coerceIn(offset + size - containerSize, offset)
 }
+
+/** The end of the hero to show for Up or Down when the page has nothing to focus below it. */
+internal enum class HeroEdge { TOP, BOTTOM }
+
+/**
+ * Rows under a long synopsis can lie below the screen. With a section below, focus brings them in; without one
+ * Down shows them and Up goes back. The first Down from the buttons belongs to Read more when there is one.
+ */
+internal fun heroEdgeFor(
+    down: Boolean,
+    nothingBelow: Boolean,
+    onButtons: Boolean,
+    readMore: Boolean,
+    canScrollDown: Boolean,
+    scrolled: Boolean
+): HeroEdge? = when {
+    !nothingBelow -> null
+    down -> HeroEdge.BOTTOM.takeIf { canScrollDown && !(onButtons && readMore) }
+    else -> HeroEdge.TOP.takeIf { scrolled && onButtons }
+}

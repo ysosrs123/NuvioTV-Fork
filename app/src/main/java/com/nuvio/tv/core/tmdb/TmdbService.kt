@@ -156,6 +156,9 @@ class TmdbService @Inject constructor(
      * @param mediaType The media type ("movie" or "series"/"tv")
      * @return The IMDB ID, or null if not found
      */
+    /** TMDB answered that this title has no IMDb id, as opposed to not answering. */
+    fun hasNoImdbId(tmdbId: Int, mediaType: String): Boolean = idStore.hasNoImdbId("$tmdbId:${normalizeMediaType(mediaType)}")
+
     suspend fun tmdbToImdb(tmdbId: Int, mediaType: String): String? = withContext(Dispatchers.IO) {
         val normalizedType = normalizeMediaType(mediaType)
         val cacheKey = "$tmdbId:$normalizedType"

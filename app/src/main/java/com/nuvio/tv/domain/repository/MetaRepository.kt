@@ -26,6 +26,9 @@ interface MetaRepository {
         id: String
     ): Flow<NetworkResult<Meta>>
 
+    /** Names the add-on [getMetaFromPrimaryAddon] asks for this type, or null without one. */
+    suspend fun primaryMetaAddonKey(type: String): String? = null
+
     suspend fun getEpisodeSchedule(type: String, id: String): EpisodeScheduleResult
 
     /**

@@ -30,6 +30,7 @@ import com.nuvio.tv.R
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -63,6 +64,7 @@ class MetaRepositoryImpl @Inject constructor(
     private val serverCatalog: ServerCatalog
 ) : MetaRepository {
     companion object {
+        private const val NOT_FOUND_KEPT = 2_000
         private const val TAG = "MetaRepository"
         /** Default TTL when addon response has no Cache-Control header (6 hours). */
         private const val DEFAULT_TTL_MS = 6L * 60 * 60 * 1000
@@ -151,6 +153,8 @@ class MetaRepositoryImpl @Inject constructor(
     // Separate cache for full meta fetched from addons (bypasses catalog-level cache)
     private val addonMetaCache = BoundedMetaCache<String, CachedMeta>()
     private val primaryAddonMetaCache = BoundedMetaCache<String, CachedMeta>()
+    /** Titles the primary add-on last answered it doesn't have. */
+    private val primaryMetaNotFound: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
     private val serverMetaCache = BoundedMetaCache<String, CachedMeta>(maxEntries = 32)
     // Negative cache: without it a genuine miss re-runs the full
     // candidate loop on every detail-screen visit / enrichment for that title.
@@ -217,6 +221,8 @@ class MetaRepositoryImpl @Inject constructor(
     }
 
     // In-flight deduplication: prevents concurrent coroutines from firing duplicate requests
+    // Shared lookups start at their first await: one that ended before it was stored could not take
+    // itself out again, and every later caller got its old answer.
     private val inFlightMeta = ConcurrentHashMap<String, Deferred<SingleMetaFetch?>>()
     private val inFlightAddonMeta = ConcurrentHashMap<String, Deferred<MetaLookupResult>>()
     private val inFlightPrimaryMeta = ConcurrentHashMap<String, Deferred<Meta?>>()
@@ -230,8 +236,18 @@ class MetaRepositoryImpl @Inject constructor(
     // Shared lookups that a caller other than Continue Watching has joined.
     private val joinedLookups = MutableStateFlow<Set<Job>>(emptySet())
 
+    /** Of two callers at once, one lookup is kept; the other is cancelled before it starts. */
+    private inline fun <T> ConcurrentHashMap<String, Deferred<T>>.shareLookup(
+        key: String,
+        create: () -> Deferred<T>
+    ): Deferred<T> {
+        get(key)?.let { return it }
+        val made = create()
+        return putIfAbsent(key, made)?.also { made.cancel() } ?: made
+    }
+
     private fun noteJoined(lookup: Deferred<*>, caller: String) {
-        if (isBackgroundMetaCaller(caller) || !lookup.isActive) return
+        if (isBackgroundMetaCaller(caller) || lookup.isCompleted) return
         joinedLookups.update { it + lookup }
         lookup.invokeOnCompletion { joinedLookups.update { set -> set - lookup } }
     }
@@ -372,8 +388,8 @@ class MetaRepositoryImpl @Inject constructor(
         val caller = currentCaller()
         val host = addonHost(addonBaseUrl)
         val addonName = addon?.name ?: host
-        val deferred = inFlightMeta.getOrPut(cacheKey) {
-            repositoryScope.async {
+        val deferred = inFlightMeta.shareLookup(cacheKey) {
+            repositoryScope.async(start = CoroutineStart.LAZY) {
                 try {
                     if (rateLimits.isPaused(host)) {
                         noteSkipped(caller, addonName)
@@ -594,8 +610,8 @@ class MetaRepositoryImpl @Inject constructor(
         }
 
         var created: Deferred<MetaLookupResult>? = null
-        val deferred = inFlightAddonMeta.getOrPut(flightKey) {
-            repositoryScope.async {
+        val deferred = inFlightAddonMeta.shareLookup(flightKey) {
+            repositoryScope.async(start = CoroutineStart.LAZY) {
                 try {
                     // Kept here rather than in the enclosing flow's lists: this
                     // Deferred is shared, so only its creator would see those, and
@@ -841,6 +857,9 @@ class MetaRepositoryImpl @Inject constructor(
             )
         }
 
+    override suspend fun primaryMetaAddonKey(type: String): String? =
+        selectPrimaryMetaCandidate(installedAddonsOrEmpty(), type, type)?.first?.let { normalizedAddonKey(it.baseUrl) }
+
     override fun getMetaFromPrimaryAddon(
         type: String,
         id: String
@@ -889,8 +908,8 @@ class MetaRepositoryImpl @Inject constructor(
         val caller = currentCaller()
         val host = addonHost(addon.baseUrl)
         var created: Deferred<Meta?>? = null
-        val deferred = inFlightPrimaryMeta.getOrPut(cacheKey) {
-            repositoryScope.async {
+        val deferred = inFlightPrimaryMeta.shareLookup(cacheKey) {
+            repositoryScope.async(start = CoroutineStart.LAZY) {
                 try {
                     holdWhilePlayerOpen(caller)
                     if (rateLimits.isPaused(host)) {
@@ -904,6 +923,11 @@ class MetaRepositoryImpl @Inject constructor(
                     val response = withTimeoutOrNull(ADDON_REQUEST_TIMEOUT_MS) { api.getMeta(url) }
                         ?: throw java.io.IOException(context.getString(R.string.network_error_addon_timeout))
                     noteResponse(host, addon.name, response.code(), response.headers()["Retry-After"])
+                    primaryMetaNotFound.remove(cacheKey)
+                    if (response.code() == 404 || response.isSuccessful && response.body()?.meta == null) {
+                        if (primaryMetaNotFound.size >= NOT_FOUND_KEPT) primaryMetaNotFound.clear()
+                        primaryMetaNotFound += cacheKey
+                    }
                     if (response.isSuccessful) {
                         val metaDto = usableMeta(response.body()?.meta, host, addon.name) ?: return@async null
                         val meta = metaDto.toDomain(context.getString(R.string.episodes_episode))
@@ -936,7 +960,7 @@ class MetaRepositoryImpl @Inject constructor(
                 id = id,
                 attemptedAddonNames = listOf(addon.displayName),
                 failures = listOf(buildMissingMetaFailure(addon))
-            )))
+            ), NetworkResult.META_NOT_FOUND_CODE.takeIf { cacheKey in primaryMetaNotFound }))
         }
     }
 

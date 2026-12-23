@@ -60,6 +60,11 @@ class ImdbTrailerResolver @Inject constructor(
         // successfully parsed missing/SD-only heroes never reload the title three times.
         val fromApi = resolveFromApi(imdbId)
         val apiMs = SystemClock.elapsedRealtime() - started
+        if (fromApi == null && !TrailerPageFallback.allowed(appContext)) {
+            sourceCache.put(imdbId, null, 5 * 60_000L)
+            Log.d(TAG, "resolve $imdbId no page fallback: little memory")
+            return null
+        }
         val result = fromApi?.also { resolved ->
             via = "api"
             sourceCache.put(imdbId, resolved.source, if (resolved.source == null) 5 * 60_000L else 30 * 60_000L)

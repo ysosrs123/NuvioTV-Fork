@@ -9,10 +9,8 @@ internal data class DetailCommentState(
 internal fun MetaDetailsUiState.commentState() = DetailCommentState(
     comments, commentsCurrentPage, commentsPageCount, isCommentsLoading, isCommentsLoadingMore, commentsError)
 
-internal data class DetailRatingState(val ratings: MDBListRatings?, val active: Boolean, val tmdb: Float?,
-    val loading: Boolean = false)
-internal fun MetaDetailsUiState.ratingState() = DetailRatingState(mdbListRatings, isMdbListRatingsActive, tmdbRating,
-    mdbListRatingsLoading)
+internal data class DetailRatingState(val ratings: MDBListRatings?, val active: Boolean, val tmdb: Float?)
+internal fun MetaDetailsUiState.ratingState() = DetailRatingState(mdbListRatings, isMdbListRatingsActive, tmdbRating)
 internal data class DetailPeopleState(
     val cast: List<String>, val castMembers: List<MetaCastMember>,
     val companies: List<MetaCompany>, val networks: List<MetaCompany>)
@@ -24,4 +22,4 @@ internal fun MetaDetailsUiState.entryState() = copy(
     meta = meta?.copy(cast = emptyList(), castMembers = emptyList(), productionCompanies = emptyList(), networks = emptyList()),
     comments = emptyList(), commentsCurrentPage = 0, commentsPageCount = 0,
     isCommentsLoading = false, isCommentsLoadingMore = false, commentsError = null,
-    mdbListRatings = null, isMdbListRatingsActive = false, mdbListRatingsLoading = false, tmdbRating = null)
+    mdbListRatings = null, isMdbListRatingsActive = false, tmdbRating = null)
