@@ -158,7 +158,7 @@ Nuvio Arc is completely free, and I don't take donations. It's built on Nuvio, s
 
 **Copyright concerns.** This repository holds the app's source code and its own artwork and screenshots. If you believe something here infringes your rights, please write to me first at [arc_issues@mailbox.org](mailto:arc_issues@mailbox.org), naming the file or link, and I will deal with it promptly.
 
-**Names and logos.** Service names and logos belong to their owners and only show which service the app can connect to. Nuvio Arc is not affiliated with, endorsed by or certified by any of them, or by the NuvioTV project. This product uses the TMDB API but is not endorsed or certified by TMDB.
+**Names and logos.** Service names and logos belong to their owners and only show which service the app can connect to. Nuvio Arc is not affiliated with, endorsed by or certified by any of them, or by the NuvioTV project. This product uses the TMDB API but is not endorsed or certified by TMDB. Nuvio Arc uses Trakt but is not endorsed or certified by Trakt.
 
 **No warranty.** Nuvio Arc is provided as is, without warranty of any kind, under the [GNU General Public License v3.0](./LICENSE).
 
