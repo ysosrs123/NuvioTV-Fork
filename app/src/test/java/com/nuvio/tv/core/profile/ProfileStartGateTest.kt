@@ -100,6 +100,19 @@ class ProfileStartGateTest {
     }
 
     @Test
+    fun `when the open profile is removed the list shows, with or without a PIN on the main one`() {
+        for (hasPin in listOf(true, false, null)) for (count in 1..2) {
+            assertTrue(ProfileStartGate.showPicker(true, count, hasPin, pickerRequested = false, unpicked = true))
+            assertTrue(ProfileStartGate.showPicker(false, count, hasPin, pickerRequested = false, unpicked = true))
+        }
+    }
+
+    @Test
+    fun `the profile that took a removed one's place never opens by itself`() {
+        assertFalse(ProfileStartGate.canAutoSelect(true, true, shownHasPin = false, savedHasPin = false, unpicked = true))
+    }
+
+    @Test
     fun `a relaxed choice on a profile that lost its PIN is dropped`() {
         val asks = mapOf(1 to PinAsk.LIMITS_ONLY, 2 to PinAsk.NOT_AT_START, 3 to PinAsk.NOT_AT_START, 4 to PinAsk.EVERY_TIME)
         assertEquals(setOf(2, 3), PinAsk.withoutPin(asks, mapOf(1 to true, 2 to false, 4 to false)))
@@ -116,5 +129,20 @@ class ProfileStartGateTest {
         assertFalse(ProfileStartGate.holdStartScreen(authLoading = true, shownHasPin = false, autoSelectChecked = true, authWaitOver = true))
         assertTrue(ProfileStartGate.holdStartScreen(authLoading = true, shownHasPin = null, autoSelectChecked = true, authWaitOver = true))
         assertTrue(ProfileStartGate.holdStartScreen(authLoading = true, shownHasPin = false, autoSelectChecked = false, authWaitOver = true))
+    }
+
+    @Test
+    fun `Back goes home only to the profile the list was opened from`() {
+        assertTrue(ProfileStartGate.backReturnsHome(openedFrom = 2, activeProfileId = 2, hasPin = false, ask = null))
+        assertFalse(ProfileStartGate.backReturnsHome(openedFrom = 2, activeProfileId = 1, hasPin = false, ask = null))
+        assertFalse(ProfileStartGate.backReturnsHome(openedFrom = null, activeProfileId = 2, hasPin = false, ask = null))
+    }
+
+    @Test
+    fun `Back does not go around a PIN`() {
+        assertFalse(ProfileStartGate.backReturnsHome(1, 1, hasPin = true, ask = null))
+        assertFalse(ProfileStartGate.backReturnsHome(1, 1, hasPin = true, ask = PinAsk.NOT_AT_START))
+        assertFalse(ProfileStartGate.backReturnsHome(1, 1, hasPin = null, ask = null))
+        assertTrue(ProfileStartGate.backReturnsHome(1, 1, hasPin = true, ask = PinAsk.LIMITS_ONLY))
     }
 }

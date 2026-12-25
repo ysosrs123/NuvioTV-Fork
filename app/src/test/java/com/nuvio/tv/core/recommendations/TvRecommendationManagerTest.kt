@@ -26,6 +26,7 @@ class TvRecommendationManagerTest {
     private val program: WatchNextProgram = mockk(relaxed = true)
     private val layout: LayoutPreferenceDataStore = mockk(relaxed = true)
     private val metaRepository: MetaRepository = mockk(relaxed = true)
+    private val homeRow: TvHomeRowVisibility = mockk { io.mockk.coEvery { isShown() } returns true }
     private lateinit var manager: TvRecommendationManager
 
     @Before
@@ -38,7 +39,7 @@ class TvRecommendationManagerTest {
         every { layout.customPosterUrlPattern } returns flowOf("")
         every { layout.customPosterEnabledScreens } returns flowOf(emptySet())
         TvRecommendationManager.isPlaybackActive.value = false
-        manager = TvRecommendationManager(context, programBuilder, layout, metaRepository)
+        manager = TvRecommendationManager(context, programBuilder, layout, metaRepository, homeRow)
     }
 
     @After
@@ -52,6 +53,15 @@ class TvRecommendationManagerTest {
         manager.updateSingleWatchNextProgram(progress("tt1", 60_000L))
 
         verify(exactly = 1) { programBuilder.upsertWatchNextProgram(program, "wn_tt1") }
+    }
+
+    @Test
+    fun `a profile kept off the TV's home screen writes nothing`() = runTest {
+        io.mockk.coEvery { homeRow.isShown() } returns false
+
+        manager.updateSingleWatchNextProgram(progress("tt1", 60_000L))
+
+        verify(exactly = 0) { programBuilder.upsertWatchNextProgram(any(), any()) }
     }
 
     @Test

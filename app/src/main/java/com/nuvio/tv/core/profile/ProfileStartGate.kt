@@ -12,9 +12,15 @@ internal object ProfileStartGate {
     /**
      * The profile list at start: more than one profile, a PIN on the shown one, or asked for. [hasPin] is the real PIN
      * state; a relaxed PIN choice only lets the remembered profile open by itself, which happens before this is read.
+     * [unpicked]: the profile in use was removed, so the one that took its place waits for a pick, even mid-session.
      */
-    fun showPicker(selectedThisSession: Boolean, profileCount: Int, hasPin: Boolean?, pickerRequested: Boolean): Boolean =
-        !selectedThisSession && (profileCount > 1 || hasPin == true || pickerRequested)
+    fun showPicker(
+        selectedThisSession: Boolean,
+        profileCount: Int,
+        hasPin: Boolean?,
+        pickerRequested: Boolean,
+        unpicked: Boolean = false
+    ): Boolean = unpicked || (!selectedThisSession && (profileCount > 1 || hasPin == true || pickerRequested))
 
     /**
      * The start screen stays up until the remembered profile has had its chance to open by itself, so the profile
@@ -35,6 +41,15 @@ internal object ProfileStartGate {
         rememberLastProfile: Boolean,
         hasEverSelectedProfile: Boolean,
         shownHasPin: Boolean?,
-        savedHasPin: Boolean?
-    ): Boolean = rememberLastProfile && hasEverSelectedProfile && shownHasPin == false && savedHasPin == false
+        savedHasPin: Boolean?,
+        unpicked: Boolean = false
+    ): Boolean = !unpicked && rememberLastProfile && hasEverSelectedProfile && shownHasPin == false && savedHasPin == false
+
+    /**
+     * Back on the profile list goes back to Home when the list was opened from inside the app ([openedFrom]) and that
+     * profile is still the active one. Never into a profile whose PIN is asked to open it, or not known yet.
+     */
+    fun backReturnsHome(openedFrom: Int?, activeProfileId: Int, hasPin: Boolean?, ask: PinAsk?): Boolean =
+        openedFrom != null && openedFrom == activeProfileId && hasPin != null &&
+            !(ask ?: PinAsk.EVERY_TIME).toOpen(hasPin)
 }

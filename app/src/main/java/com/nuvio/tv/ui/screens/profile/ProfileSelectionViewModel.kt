@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -88,6 +89,30 @@ class ProfileSelectionViewModel @Inject constructor(
 
     val profileRatingLimits: StateFlow<Map<Int, com.nuvio.tv.core.ratinglimit.RatingLimit>> = ratingLimits.limits
         .also { viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) { ratingLimits.limitFor(profileManager.activeProfileId.value) } }
+
+    /** Which PIN deleting [profileId] asks for. Read here and now, so the answer never rests on what the page has loaded. */
+    internal fun deletePin(profileId: Int, ownerId: Int?, onAnswer: (DeletePin) -> Unit) {
+        viewModelScope.launch {
+            val limited = readOrNull { withContext(Dispatchers.IO) { ratingLimits.limitFor(profileId) != null } }
+            val pins = readOrNull { profileLockStateDataStore.pinEnabled.first() }
+            onAnswer(
+                deletePin(
+                    limited = limited,
+                    ownerHasPin = if (ownerId == null) false else pins?.let { it[ownerId] == true },
+                    ownPin = pins?.let { it[profileId] == true }
+                )
+            )
+        }
+    }
+
+    private suspend fun <T : Any> readOrNull(read: suspend () -> T): T? = try {
+        read()
+    } catch (error: CancellationException) {
+        throw error
+    } catch (error: Exception) {
+        Log.e("ProfileSelectionVM", "Failed to read what deleting a profile asks for", error.forLog())
+        null
+    }
 
     fun setRatingLimit(profileId: Int, limit: com.nuvio.tv.core.ratinglimit.RatingLimit?) = ratingLimits.setLimit(profileId, limit)
     val profiles: StateFlow<List<UserProfile>> = combine(profileManager.profiles, localAvatars.avatars) { list, _ ->
@@ -196,7 +221,10 @@ class ProfileSelectionViewModel @Inject constructor(
         isSelectingProfile = true
         viewModelScope.launch {
             try {
-                profileManager.setActiveProfile(id)
+                if (!profileManager.setActiveProfile(id)) {
+                    onFailure()
+                    return@launch
+                }
                 StartupLatencyTrace.mark("profile_active_set")
                 onComplete()
             } catch (error: CancellationException) {

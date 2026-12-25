@@ -212,13 +212,32 @@ enum class ProfileSelectionMode {
     Management
 }
 
+/** Accounts brought into a profile with a rating limit need the main profile's PIN, as adding them there does. */
+internal fun copyNeedsPin(
+    withAccounts: Boolean,
+    targetLimit: com.nuvio.tv.core.ratinglimit.RatingLimit?,
+    ownerHasPin: Boolean?
+): Boolean = withAccounts && targetLimit != null && ownerHasPin != false
+
+internal enum class DeletePin { NONE, OWN, MAIN }
+
+/**
+ * A profile's rating limit goes when it is deleted, so that takes the main profile's PIN, like changing the limit.
+ * That PIN is then enough, also for a profile with one of its own. Null is not known, which asks.
+ */
+internal fun deletePin(limited: Boolean?, ownerHasPin: Boolean?, ownPin: Boolean?): DeletePin = when {
+    limited != false && ownerHasPin != false -> DeletePin.MAIN
+    ownPin != false -> DeletePin.OWN
+    else -> DeletePin.NONE
+}
+
 internal sealed interface ProfilePinOverlayState {
     val profile: UserProfile
 
     data class Unlock(override val profile: UserProfile) : ProfilePinOverlayState
     data class Set(override val profile: UserProfile, val currentPin: String? = null) : ProfilePinOverlayState
     data class VerifyCurrentForChange(override val profile: UserProfile) : ProfilePinOverlayState
-    data class VerifyCurrentForRemove(override val profile: UserProfile) : ProfilePinOverlayState
+    data class VerifyCurrentForRemove(override val profile: UserProfile, val warning: String? = null) : ProfilePinOverlayState
     data class VerifyCurrentForDelete(override val profile: UserProfile) : ProfilePinOverlayState
     data class Ask(override val profile: UserProfile, val heading: String, val support: String) : ProfilePinOverlayState
 }
@@ -278,6 +297,8 @@ fun ProfileSelectionScreen(
     val ratingLimits by viewModel.profileRatingLimits.collectAsState()
     var pendingRatingLimit by remember { mutableStateOf<Triple<UserProfile, UserProfile, com.nuvio.tv.core.ratinglimit.RatingLimit?>?>(null) }
     var pendingAddProfile by remember { mutableStateOf(false) }
+    var pendingDelete by remember { mutableStateOf<UserProfile?>(null) }
+    var pendingCopy by remember { mutableStateOf<(() -> Unit)?>(null) }
     val pinAsks by viewModel.pinAsks.collectAsState()
     var pendingPinAsk by remember { mutableStateOf(false) }
     var pinAskFor by remember { mutableStateOf<UserProfile?>(null) }
@@ -487,6 +508,8 @@ fun ProfileSelectionScreen(
                         pendingRatingLimit?.let { profileToEdit = it.first }
                         pendingRatingLimit = null
                         pendingAddProfile = false
+                        pendingDelete = null
+                        pendingCopy = null
                         pendingPinAsk = false
                     },
                     onSubmit = { pin ->
@@ -500,6 +523,16 @@ fun ProfileSelectionScreen(
                                             pinOverlayState = null
                                             pendingPinAsk = false
                                             pinAskFor = activePinOverlay.profile
+                                        } else if (verify.unlocked && pendingCopy != null) {
+                                            pinOverlayError = null
+                                            pinOverlayState = null
+                                            pendingCopy?.invoke()
+                                            pendingCopy = null
+                                        } else if (verify.unlocked && pendingDelete != null) {
+                                            pinOverlayError = null
+                                            pinOverlayState = null
+                                            profileToDelete = pendingDelete
+                                            pendingDelete = null
                                         } else if (verify.unlocked && pendingAddProfile) {
                                             pinOverlayError = null
                                             pinOverlayState = null
@@ -819,7 +852,11 @@ fun ProfileSelectionScreen(
                         onClick = {
                             longPressedProfile = null
                             pinOverlayError = null
-                            pinOverlayState = ProfilePinOverlayState.VerifyCurrentForRemove(profile)
+                            pinOverlayState = ProfilePinOverlayState.VerifyCurrentForRemove(
+                                profile,
+                                warning = context.getString(R.string.source_pin_remove_warning)
+                                    .takeIf { profile.isPrimary && ratingLimits.isNotEmpty() }
+                            )
                         },
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -847,11 +884,21 @@ fun ProfileSelectionScreen(
                         label = stringResource(R.string.profile_delete),
                         onClick = {
                             longPressedProfile = null
-                            if (profilePinEnabled[profile.id] == true) {
+                            val owner = profiles.firstOrNull { it.isPrimary }
+                            viewModel.deletePin(profile.id, owner?.id) { pin ->
                                 pinOverlayError = null
-                                pinOverlayState = ProfilePinOverlayState.VerifyCurrentForDelete(profile)
-                            } else {
-                                profileToDelete = profile
+                                if (pin == DeletePin.MAIN && owner != null) {
+                                    pendingDelete = profile
+                                    pinOverlayState = ProfilePinOverlayState.Ask(
+                                        profile = owner,
+                                        heading = context.getString(R.string.rating_limit_delete_heading, owner.name),
+                                        support = context.getString(R.string.source_pin_why, profile.name)
+                                    )
+                                } else if (pin == DeletePin.OWN) {
+                                    pinOverlayState = ProfilePinOverlayState.VerifyCurrentForDelete(profile)
+                                } else {
+                                    profileToDelete = profile
+                                }
                             }
                         },
                         modifier = Modifier.fillMaxWidth(),
@@ -888,28 +935,44 @@ fun ProfileSelectionScreen(
                 onCopy = { sourceProfileId, copyProviderCredentials, copyServerSignIns ->
                     settingsCopyError = null
                     val sourceName = profiles.firstOrNull { it.id == sourceProfileId }?.name.orEmpty()
-                    viewModel.copyProfileSettings(
-                        sourceProfileId = sourceProfileId,
-                        targetProfileId = targetProfile.id,
-                        copyProviderCredentials = copyProviderCredentials,
-                        copyServerSignIns = copyServerSignIns
-                    ) { result ->
-                        if (result.isSuccess) {
-                            settingsCopyTarget = null
-                            profileActionMessage = context.getString(
-                                R.string.profile_copy_settings_success,
-                                sourceName,
-                                targetProfile.name
-                            )
-                        } else {
-                            settingsCopyError = context.getString(
-                                if (result.exceptionOrNull() is ProfileServersCopyException) {
-                                    R.string.profile_copy_servers_error
-                                } else {
-                                    R.string.profile_copy_settings_error
-                                }
-                            )
+                    val copy: () -> Unit = {
+                        settingsCopyTarget = targetProfile
+                        viewModel.copyProfileSettings(
+                            sourceProfileId = sourceProfileId,
+                            targetProfileId = targetProfile.id,
+                            copyProviderCredentials = copyProviderCredentials,
+                            copyServerSignIns = copyServerSignIns
+                        ) { result ->
+                            if (result.isSuccess) {
+                                settingsCopyTarget = null
+                                profileActionMessage = context.getString(
+                                    R.string.profile_copy_settings_success,
+                                    sourceName,
+                                    targetProfile.name
+                                )
+                            } else {
+                                settingsCopyError = context.getString(
+                                    if (result.exceptionOrNull() is ProfileServersCopyException) {
+                                        R.string.profile_copy_servers_error
+                                    } else {
+                                        R.string.profile_copy_settings_error
+                                    }
+                                )
+                            }
                         }
+                    }
+                    val owner = profiles.firstOrNull { it.isPrimary }
+                    if (owner != null && copyNeedsPin(copyProviderCredentials, ratingLimits[targetProfile.id], profilePinEnabled[owner.id])) {
+                        settingsCopyTarget = null
+                        pendingCopy = copy
+                        pinOverlayError = null
+                        pinOverlayState = ProfilePinOverlayState.Ask(
+                            profile = owner,
+                            heading = context.getString(R.string.source_pin_copy_heading, owner.name, targetProfile.name),
+                            support = context.getString(R.string.source_pin_why, targetProfile.name)
+                        )
+                    } else {
+                        copy()
                     }
                 }
             )
@@ -2538,7 +2601,8 @@ internal fun ProfilePinOverlay(
             state is ProfilePinOverlayState.Ask -> state.support
             state is ProfilePinOverlayState.Unlock -> stringResource(R.string.profile_pin_overlay_unlock_support)
             state is ProfilePinOverlayState.VerifyCurrentForChange -> stringResource(R.string.profile_pin_overlay_change_verify_support)
-            state is ProfilePinOverlayState.VerifyCurrentForRemove -> stringResource(R.string.profile_pin_overlay_remove_verify_support)
+            state is ProfilePinOverlayState.VerifyCurrentForRemove ->
+                state.warning ?: stringResource(R.string.profile_pin_overlay_remove_verify_support)
             state is ProfilePinOverlayState.VerifyCurrentForDelete -> stringResource(R.string.profile_pin_overlay_delete_verify_support)
             entryStage == ProfilePinEntryStage.Confirm -> stringResource(R.string.profile_pin_overlay_confirm_support)
             else -> stringResource(R.string.profile_pin_overlay_set_support)

@@ -19,6 +19,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.take
@@ -59,7 +61,16 @@ class ProfileManager internal constructor(
     val resolvedActiveProfileId: StateFlow<Int?> = profileDataStore.activeProfileId
         .stateIn(scope, SharingStarted.Eagerly, null)
 
+    private val _activeProfileUnpicked = kotlinx.coroutines.flow.MutableStateFlow(false)
+
+    /**
+     * The profile in use was removed and nobody picked the one that took its place. True before [activeProfileId]
+     * shows that one, so its Home never comes up in between. See [ProfileDataStore.activeProfileUnpicked].
+     */
+    val activeProfileUnpicked: StateFlow<Boolean> get() = _activeProfileUnpicked
+
     val activeProfileId: StateFlow<Int> = profileDataStore.activeProfileId
+        .onEach { if (profileDataStore.activeProfileUnpicked.firstOrNull() == true) _activeProfileUnpicked.value = true }
         .stateIn(scope, SharingStarted.Eagerly, 1)
 
     /**
@@ -107,13 +118,18 @@ class ProfileManager internal constructor(
     suspend fun savedRememberLastProfile(): Boolean =
         profileDataStore.rememberLastProfileEnabled.first() && profileDataStore.hasEverSelectedProfile.first()
 
+    /** As saved. When true, [activeProfileUnpicked] says so too by the time this returns. */
+    suspend fun savedActiveProfileUnpicked(): Boolean =
+        profileDataStore.activeProfileUnpicked.first().also { if (it) _activeProfileUnpicked.value = true }
+
     /**
      * True from the moment [profileId]'s data starts being deleted until a profile reusing its id is created or listed.
      * Writes pinned to a profile skip it, so they cannot recreate a deleted profile's files.
      */
     fun isProfileDeleted(profileId: Int): Boolean = factory.isProfileDeleted(profileId)
 
-    suspend fun setActiveProfile(id: Int) = snapshotStorage.lifecycleMutex.withLock {
+    /** False when [id] is no longer listed and nothing was switched. */
+    suspend fun setActiveProfile(id: Int): Boolean = snapshotStorage.lifecycleMutex.withLock {
         val exists = profileDataStore.profilesList.first().any { it.id == id }
         if (exists) {
             _profileSelectionRevision.update { it + 1 }
@@ -122,7 +138,9 @@ class ProfileManager internal constructor(
             // so turning the early search off here would leave it off until some setting is written.
             if (activeProfileId.value != id) com.nuvio.tv.core.stream.StreamPrefetchCache.updatePolicy(id, false)
             profileDataStore.setActiveProfile(id)
+            _activeProfileUnpicked.value = false
         }
+        exists
     }
 
     suspend fun setRememberLastProfileEnabled(enabled: Boolean) {
@@ -222,6 +240,7 @@ class ProfileManager internal constructor(
         credentialStores.forEach { store -> store.removeProfile(id) }
         runCatching { com.nuvio.tv.core.ratinglimit.ratingLimitGate(context).forgetProfile(id) }
         runCatching { pinAskStore(context).forgetProfile(id) }
+        runCatching { com.nuvio.tv.core.sync.ProfileSettingsSyncStateStore.forgetProfile(context, id) }
         snapshotStorage.clearProfile(id, retire = true)
         deleteProfileDataAsync(id)
     }

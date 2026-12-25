@@ -82,6 +82,9 @@ class RatingLimitGate @Inject constructor(
         return _limits.value[profileId]
     }
 
+    /** False while the limits have not been read yet. */
+    fun knownWithoutLimit(profileId: Int): Boolean = loaded && _limits.value[profileId] == null
+
     fun activeLimit(): RatingLimit? = limitFor(profileManager.activeProfileId.value)
 
     fun setLimit(profileId: Int, limit: RatingLimit?) {

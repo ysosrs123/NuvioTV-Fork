@@ -30,7 +30,8 @@ class TvRecommendationManager @Inject constructor(
     @ApplicationContext private val context: Context,
     private val programBuilder: ProgramBuilder,
     private val layoutPreferenceDataStore: LayoutPreferenceDataStore,
-    private val metaRepository: MetaRepository
+    private val metaRepository: MetaRepository,
+    private val tvHomeRow: TvHomeRowVisibility
 ) {
 
     private val mutex = Mutex()
@@ -154,6 +155,7 @@ class TvRecommendationManager @Inject constructor(
                 return@withContext
             }
             try {
+                if (!tvHomeRow.isShown()) return@withContext
                 val decorated = progress.withCustomPosterArt(recommendationPosterPattern())
                 val id = programBuilder.watchNextId(decorated)
                 val description = describe(decorated)

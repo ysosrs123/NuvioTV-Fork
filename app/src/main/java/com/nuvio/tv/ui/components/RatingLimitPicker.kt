@@ -86,7 +86,7 @@ fun RatingLimitPicker(
             }
         }
         Text(
-            text = stringResource(R.string.rating_limit_note, ownerName),
+            text = stringResource(R.string.rating_limit_note, ownerName) + " " + stringResource(R.string.source_pin_limit_note),
             modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth(),
             color = NuvioTheme.colors.TextTertiary,
             fontSize = 12.sp,
