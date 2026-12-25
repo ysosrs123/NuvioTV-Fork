@@ -145,6 +145,7 @@ class LayoutPreferenceDataStore @Inject constructor(
     private val detailImdbRatingsVisibilityKey = stringPreferencesKey("detail_imdb_ratings_visibility")
     private val useEpisodeThumbnailsInCwKey = booleanPreferencesKey("use_episode_thumbnails_in_cw")
     private val continueWatchingEnabledKey = booleanPreferencesKey("continue_watching_enabled")
+    private val tvHomeRowKey = booleanPreferencesKey("continue_watching_on_tv_home")
     private val continueWatchingCardStyleKey = stringPreferencesKey("continue_watching_card_style")
     private val showUnairedNextUpKey = booleanPreferencesKey("show_unaired_next_up")
     private val showLibraryBadgeKey = booleanPreferencesKey("show_library_badge")
@@ -465,6 +466,9 @@ class LayoutPreferenceDataStore @Inject constructor(
     val nextUpFromFurthestEpisode: StateFlow<Boolean> = profileFlow { prefs ->
         prefs[nextUpFromFurthestEpisodeKey] ?: true
     }.stateIn(scope, SharingStarted.Eagerly, true)
+
+    /** Null until the viewer chooses: the PIN decides then. */
+    fun tvHomeRowChoice(profileId: Int): Flow<Boolean?> = profileData(profileId).map { it[tvHomeRowKey] }
 
     val blurContinueWatchingNextUp: Flow<Boolean> = profileFlow { prefs ->
         prefs[blurContinueWatchingNextUpKey] ?: false
@@ -981,6 +985,10 @@ class LayoutPreferenceDataStore @Inject constructor(
         store().edit { prefs ->
             prefs[nextUpFromFurthestEpisodeKey] = enabled
         }
+    }
+
+    suspend fun setTvHomeRow(shown: Boolean) {
+        store().edit { prefs -> prefs[tvHomeRowKey] = shown }
     }
 
     suspend fun setBlurContinueWatchingNextUp(enabled: Boolean) {

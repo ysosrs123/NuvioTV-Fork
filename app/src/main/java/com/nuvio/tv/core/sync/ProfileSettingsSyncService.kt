@@ -283,12 +283,43 @@ class ProfileSettingsSyncService @Inject constructor(
         }
     }
 
-    suspend fun pushCurrentProfileToRemote(): Result<Unit> =
-        pushProfileSettingsToRemote(profileManager.activeProfileId.value)
+    suspend fun pushCurrentProfileToRemote(): Result<Unit> {
+        val profileId = profileManager.activeProfileId.value
+        if (!mayReplaceAccount(profileId)) pullCurrentProfileFromRemote().onFailure { return Result.failure(it) }
+        return pushProfileSettingsToRemote(profileId)
+    }
+
+    /** False while it isn't known whose account this is: the sign-in may be back by the time an upload goes out. */
+    private fun accountRead(profileId: Int): Boolean =
+        currentUserIdOrNull()?.let { syncStateStore.accountRead(profileId, it) } ?: false
+
+    /** An upload replaces the account's whole copy, so the set here must be built on that copy and undamaged. */
+    private fun mayReplaceAccount(profileId: Int): Boolean = accountRead(profileId) && damagedFiles(profileId).isEmpty()
+
+    /** This profile's settings files that were damaged and started again empty, until the account's copy was seen. */
+    private fun damagedFiles(profileId: Int): List<String> = syncedFeatures
+        .map { feature -> if (profileId == 1) feature else "${feature}_p$profileId" }
+        .filter { it in profileDataStoreFactory.corruptedFileNames }
+
+    /**
+     * No row at all is only the answer "nothing saved" while the same account is still signed in: without a session
+     * the server has no rows to show either. A row that holds something other than settings is no answer.
+     */
+    private fun requireAnswer(blob: JsonObject?, profileId: Int, userId: String?) {
+        if (mayReplaceAccount(profileId)) return
+        check(userId != null && currentUserIdOrNull() == userId && authManager.hasLiveSession()) { "The sign-in ended while the account's settings were read" }
+        check(blob.isNullOrEmpty() || blob["features"] is JsonObject) { "The account's settings could not be read" }
+    }
+
+    private fun markAccountRead(profileId: Int, userId: String?) {
+        if (userId != null) syncStateStore.markAccountRead(profileId, userId)
+    }
 
     private suspend fun pushProfileSettingsToRemote(profileId: Int): Result<Unit> = withContext(Dispatchers.IO) {
         syncMutex.withLock {
             try {
+                // Asked again here: the download before it may have been for the profile the viewer switched to.
+                check(mayReplaceAccount(profileId)) { "The account's settings for profile $profileId were not read yet" }
                 val pushedSequence = syncStateStore.currentSequence(profileId)
                 pushProfileToRemote(profileId)
                 syncStateStore.clearPending(profileId, pushedSequence)
@@ -309,7 +340,11 @@ class ProfileSettingsSyncService @Inject constructor(
                 val inheritedPluginSettingsApplied = pullInheritedPluginSettings(profileId)
                 val pending = syncStateStore.pending(profileId)
                 val currentUserId = currentUserIdOrNull()
-                if (pending != null && currentUserId != null) {
+                // Before the account's copy was read here once, a change may be Arc's own on an empty profile.
+                val pendingBeforeFirstRead = pending?.takeIf {
+                    shouldPushPendingInsteadOfApplyingRemote(it, currentUserId) && !mayReplaceAccount(profileId)
+                }
+                if (pending != null && currentUserId != null && pendingBeforeFirstRead == null) {
                     if (shouldPushPendingInsteadOfApplyingRemote(pending, currentUserId)) {
                         try {
                             pushProfileToRemote(profileId)
@@ -329,7 +364,13 @@ class ProfileSettingsSyncService @Inject constructor(
                 val blob = pullProfileFromRemote(profileId)
                 lastForegroundPullAtMs = SystemClock.elapsedRealtime()
                 StartupLatencyTrace.mark("settings_pull_response")
-                if (blob == null) {
+                requireAnswer(blob, profileId, currentUserId)
+                if (blob == null || blob.isEmpty() && !mayReplaceAccount(profileId)) {
+                    if (pendingBeforeFirstRead != null) {
+                        pushProfileToRemote(profileId)
+                        syncStateStore.clearPending(profileId, pendingBeforeFirstRead.sequence)
+                    }
+                    finishRead(profileId, currentUserId, null)
                     Log.d(TAG, "No remote profile settings blob for profile $profileId; keeping local settings")
                     return@withLock Result.success(inheritedPluginSettingsApplied)
                 }
@@ -339,11 +380,13 @@ class ProfileSettingsSyncService @Inject constructor(
                 val remoteSignature = buildSettingsSignature(featuresJson)
                 val localSignature = buildSettingsSignature(profileId)
                 if (remoteSignature == localSignature) {
+                    finishRead(profileId, currentUserId, pendingBeforeFirstRead)
                     Log.d(TAG, "Remote profile settings already match local for profile $profileId")
                     return@withLock Result.success(inheritedPluginSettingsApplied)
                 }
 
                 applySettingsBlob(profileId, featuresJson, remoteSignature)
+                finishRead(profileId, currentUserId, pendingBeforeFirstRead)
                 Log.d(TAG, "Applied remote profile settings blob for profile $profileId")
                 Result.success(true)
             } catch (e: Exception) {
@@ -351,6 +394,13 @@ class ProfileSettingsSyncService @Inject constructor(
                 Result.failure(e)
             }
         }
+    }
+
+    /** The set here now holds what the account has, so changes made from here on may go up. */
+    private fun finishRead(profileId: Int, userId: String?, replaced: PendingProfileSettingsPush?) {
+        markAccountRead(profileId, userId)
+        damagedFiles(profileId).forEach { profileDataStoreFactory.corruptedFileNames.remove(it) }
+        if (replaced != null) syncStateStore.clearPending(profileId, replaced.sequence)
     }
 
     suspend fun copyProfileSetup(
@@ -372,12 +422,13 @@ class ProfileSettingsSyncService @Inject constructor(
                         ) {
                             providerCredentialSyncService.syncFromRemote().getOrThrow()
                         }
-                        val sourceBlob = if (sourceProfileId == profileManager.activeProfileId.value) {
+                        val sourceBlob = if (sourceProfileId == profileManager.activeProfileId.value && accountRead(sourceProfileId)) {
                             exportSettingsBlob(sourceProfileId).also { blob ->
                                 pushProfileToRemote(sourceProfileId, blob)
                             }
                         } else {
-                            pullProfileFromRemote(sourceProfileId)
+                            val userId = currentUserIdOrNull()
+                            pullProfileFromRemote(sourceProfileId).also { requireAnswer(it, sourceProfileId, userId) }?.takeIf { it.isNotEmpty() }
                                 ?: exportSettingsBlob(sourceProfileId).also { blob ->
                                     pushProfileToRemote(sourceProfileId, blob)
                                 }
@@ -428,6 +479,7 @@ class ProfileSettingsSyncService @Inject constructor(
                         signature = buildSettingsSignature(targetFeatures)
                     )
                     if (authManager.isAuthenticated) {
+                        markAccountRead(targetProfileId, currentUserIdOrNull())
                         syncStateStore.clearPending(targetProfileId)
                     }
                     if (copyProviderCredentials) {
@@ -474,6 +526,7 @@ class ProfileSettingsSyncService @Inject constructor(
         profileId: Int,
         settingsJson: JsonObject? = null
     ) {
+        val userId = currentUserIdOrNull()
         val resolvedSettingsJson = settingsJson ?: exportSettingsBlob(profileId)
         val params = buildJsonObject {
             put("p_profile_id", profileId)
@@ -484,6 +537,7 @@ class ProfileSettingsSyncService @Inject constructor(
         withJwtRefreshRetry {
             postgrest.rpc("sync_push_profile_settings_blob", params)
         }
+        markAccountRead(profileId, userId)
     }
 
     private suspend fun pullProfileFromRemote(profileId: Int): JsonObject? {
@@ -533,7 +587,7 @@ class ProfileSettingsSyncService @Inject constructor(
     }
 
     private suspend fun pushLocalEdit(profileId: Int) {
-        if (pushProfileSettingsToRemote(profileId).isSuccess) {
+        if (sendLocalEdit(profileId)) {
             if (pushRetryProfileId == profileId) {
                 pushRetryJob?.cancel()
                 pushRetryJob = null
@@ -541,6 +595,14 @@ class ProfileSettingsSyncService @Inject constructor(
         } else {
             schedulePushRetry(profileId)
         }
+    }
+
+    /** A profile that may not replace the account's copy yet downloads it first. */
+    private suspend fun sendLocalEdit(profileId: Int): Boolean = when {
+        currentUserIdOrNull() == null -> false
+        mayReplaceAccount(profileId) -> pushProfileSettingsToRemote(profileId).isSuccess
+        profileManager.activeProfileId.value == profileId -> pullCurrentProfileFromRemote().isSuccess
+        else -> false
     }
 
     private fun schedulePushRetry(profileId: Int) {
@@ -554,7 +616,7 @@ class ProfileSettingsSyncService @Inject constructor(
                 if (profileManager.activeProfileId.value != profileId) break
                 val pending = syncStateStore.pending(profileId)
                 if (!shouldPushPendingInsteadOfApplyingRemote(pending, currentUserIdOrNull())) break
-                if (pushProfileSettingsToRemote(profileId).isSuccess) break
+                if (sendLocalEdit(profileId)) break
             }
         }
     }
@@ -720,7 +782,7 @@ class ProfileSettingsSyncService @Inject constructor(
                             if (
                                 !applyingRemoteBlob &&
                                 skipNextPushSignature == null &&
-                                profileDataStoreFactory.corruptedFileNames.isEmpty()
+                                damagedFiles(profileId).isEmpty()
                             ) {
                                 markLocalEdit(profileId)
                             }
@@ -729,10 +791,10 @@ class ProfileSettingsSyncService @Inject constructor(
                 .debounce(SETTINGS_PUSH_DEBOUNCE_MS)
                 .collect { (profileId, signature) ->
                     if (applyingRemoteBlob) return@collect
-                    if (profileDataStoreFactory.corruptedFileNames.isNotEmpty()) {
+                    val damaged = damagedFiles(profileId)
+                    if (damaged.isNotEmpty()) {
                         if (!authManager.isAuthenticated) return@collect
-                        Log.w(TAG, "DataStore corruption detected (${profileDataStoreFactory.corruptedFileNames}) — pulling from remote instead of pushing")
-                        profileDataStoreFactory.corruptedFileNames.clear()
+                        Log.w(TAG, "DataStore corruption detected ($damaged) — pulling from remote instead of pushing")
                         syncStateStore.clearPending(profileId)
                         pullCurrentProfileFromRemote()
                         return@collect

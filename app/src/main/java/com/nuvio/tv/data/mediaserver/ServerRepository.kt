@@ -556,11 +556,22 @@ class ServerRepository(
         updateConnection(connectionId) { it.copy(displayName = displayName) }
     }
 
-    /** A new token for the same sign-in, for example after picking another Silo profile. */
-    fun setCredential(connectionId: String, token: String) {
-        val connection = connection(connectionId) ?: return
-        save(mutableState.value.connections, synchronized(lock) { tokens } + (connection.credentialRef to token))
+    /**
+     * Moves a sign-in to another Silo profile or Plex Home user. [pick] gives that user's token, or null when the PIN
+     * is wrong. Each user may see other libraries, so theirs are read before anything is saved: when that fails, the
+     * user before stays with their own list. Libraries both can see keep their switch.
+     */
+    suspend fun switchUser(connectionId: String, pick: suspend (ServerProvider, ServerSession) -> String?): Boolean {
+        val (token, libraries) = call(connectionId) { provider, session ->
+            pick(provider, session)?.let { it to provider.libraries(ServerSession(session.connection, it, session.address)) }
+        } ?: return false
+        val connections = mutableState.value.connections.map {
+            if (it.id == connectionId) it.copy(libraries = mergeLibraries(it.libraries, libraries)) else it
+        }
+        val connection = connections.firstOrNull { it.id == connectionId } ?: return false
+        save(connections, synchronized(lock) { tokens } + (connection.credentialRef to token))
         setFailure(connectionId, null)
+        return true
     }
 
     fun forgetCertificates(connectionId: String) {

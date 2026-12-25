@@ -29,6 +29,15 @@ class BackupRestoreChecksTest {
     }
 
     @Test
+    fun `the proxy password belongs to the box, a sign-in still needs its profile`() {
+        fun check(store: String, slot: Int) = BackupRestoreChecks.validate(
+            mapOf(BackupPart.SECRETS to listOf(BackupEntry(BackupStoreKind.PROTECTED, store, slot, text = "x"))), setOf(BackupPart.SECRETS)
+        )
+        check("network_proxy_secret", 0)
+        assertThrows(BackupFormatException::class.java) { check("media_servers", 0) }
+    }
+
+    @Test
     fun `a broken profile list is refused, an unchosen part is not looked at`() {
         val entry = BackupEntry(
             BackupStoreKind.BOX_STORE, "profile_settings", values = mapOf("profiles_json" to BackupValue.Text("not json"))

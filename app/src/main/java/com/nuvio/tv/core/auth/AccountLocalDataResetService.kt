@@ -53,6 +53,8 @@ class AccountLocalDataResetService @Inject constructor(
                 .onFailure { Log.w(ACCOUNT_RESET_TAG, "Failed to clear the supporter marker", it) }
             runCatching { com.nuvio.tv.core.sync.AccountPendingChanges.clearAll(context) }
                 .onFailure { Log.w(ACCOUNT_RESET_TAG, "Failed to clear unsent account changes", it) }
+            runCatching { com.nuvio.tv.core.sync.ProfileSettingsSyncStateStore.clearAll(context) }
+                .onFailure { Log.w(ACCOUNT_RESET_TAG, "Failed to clear unsent settings changes", it) }
             runCatching { clearAccountFiles() }
                 .onFailure { Log.w(ACCOUNT_RESET_TAG, "Failed to clear account files", it) }
         }

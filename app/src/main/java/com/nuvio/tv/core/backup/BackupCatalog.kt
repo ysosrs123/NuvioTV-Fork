@@ -17,6 +17,8 @@ data class BackupStoreSpec(
     val resetKeys: Set<String> = emptySet(),
     /** PROTECTED only: the key the owner encrypts with. */
     val keyAlias: String? = null,
+    /** PROTECTED only: one value for the whole box, kept under 0 instead of a profile. */
+    val boxWide: Boolean = false,
     /** FILE only: the file name in front of `_<profile>.json`. */
     val filePrefix: String? = null
 )
@@ -85,7 +87,13 @@ object BackupCatalog {
         BackupStoreSpec(BackupStoreKind.BOX_STORE, "device_local_player_prefs", BackupPart.DEVICE),
 
         BackupStoreSpec(BackupStoreKind.PREFS, "profile_local_avatars", BackupPart.PROFILES),
+        BackupStoreSpec(BackupStoreKind.PREFS, BackupRatingLimits.STORE, BackupPart.PROFILES),
         BackupStoreSpec(BackupStoreKind.PREFS, "network_dns", BackupPart.SETTINGS),
+        // Without its sign-in a restored proxy stays on and says it was turned down; nothing goes round it.
+        BackupStoreSpec(
+            BackupStoreKind.PREFS, "network_proxy", BackupPart.SETTINGS,
+            partByKey = mapOf("username" to BackupPart.SECRETS)
+        ),
         BackupStoreSpec(BackupStoreKind.PREFS, "nuvio_tv_autosync", BackupPart.SETTINGS),
         BackupStoreSpec(BackupStoreKind.PREFS, "nuvio_audio_sync_settings", BackupPart.SETTINGS),
         BackupStoreSpec(BackupStoreKind.PREFS, "app_icon", BackupPart.SETTINGS),
@@ -105,6 +113,7 @@ object BackupCatalog {
         BackupStoreSpec(BackupStoreKind.PROTECTED, "floppy_auth", BackupPart.SECRETS, keyAlias = "com.nuvio.tv.floppy.credentials.v1"),
         BackupStoreSpec(BackupStoreKind.PROTECTED, "mdblist_auth", BackupPart.SECRETS, keyAlias = "com.nuvio.tv.mdblist.credentials.v1"),
         BackupStoreSpec(BackupStoreKind.PROTECTED, "wetrakr_auth", BackupPart.SECRETS, keyAlias = "com.nuvio.tv.wetrakr.credentials.v1"),
+        BackupStoreSpec(BackupStoreKind.PROTECTED, "network_proxy_secret", BackupPart.SECRETS, keyAlias = "com.nuvio.tv.proxy.credentials.v1", boxWide = true),
         BackupStoreSpec(BackupStoreKind.PROTECTED, "scout_ask_keys", BackupPart.SECRETS, keyAlias = "scout_ask_keys_v1"),
 
         BackupStoreSpec(BackupStoreKind.FILE, "scout_taste", BackupPart.SETTINGS, filePrefix = "scout/taste"),

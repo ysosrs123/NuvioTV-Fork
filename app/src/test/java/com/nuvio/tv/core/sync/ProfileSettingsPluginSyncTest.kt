@@ -382,6 +382,7 @@ class ProfileSettingsPluginSyncTest {
         every { profileManager.profiles } returns profiles
         every { profileManager.activeProfile } answers { profiles.value.first { it.id == activeProfileId.value } }
         val authManager = mockk<AuthManager>(relaxed = true)
+        every { authManager.currentUserId } returns "user-a"
         every { authManager.isAuthenticated } returns authenticated
         val identity = mockk<SyncClientIdentity>()
         every { identity.currentClientId() } returns "nuvio-tv-plugin-sync-test"
@@ -414,7 +415,10 @@ class ProfileSettingsPluginSyncTest {
         val service = ProfileSettingsSyncService(
             authManager, postgrest, profileManager, factory, identity,
             mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true),
-            mockk(relaxed = true), ProfileSettingsSyncStateStore(mockk(relaxed = true))
+            mockk(relaxed = true), mockk<ProfileSettingsSyncStateStore>(relaxed = true) {
+                every { accountRead(any(), any()) } returns true
+                every { pending(any()) } returns null
+            }
         )
         services += service
         val plugins = PluginDataStore(mockk(relaxed = true), Moshi.Builder().build(), factory, profileManager)

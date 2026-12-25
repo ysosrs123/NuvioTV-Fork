@@ -51,7 +51,8 @@ class ChannelJobForegroundTest {
         },
         mockk(relaxed = true),
         mockk(relaxed = true),
-        profileManagerMock(MutableStateFlow(1), MutableStateFlow(false))
+        profileManagerMock(MutableStateFlow(1), MutableStateFlow(false)),
+        mockk(relaxed = true)
     )
 
     @Before

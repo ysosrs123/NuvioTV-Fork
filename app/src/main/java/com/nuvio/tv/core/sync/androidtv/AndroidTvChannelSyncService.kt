@@ -6,6 +6,7 @@ import com.nuvio.tv.core.poster.CustomPosterScreen
 import com.nuvio.tv.core.poster.patternForScreen
 import com.nuvio.tv.core.poster.withCustomPosterArt
 import com.nuvio.tv.core.profile.ProfileManager
+import com.nuvio.tv.core.recommendations.TvHomeRowVisibility
 import com.nuvio.tv.core.recommendations.TvRecommendationManager
 import com.nuvio.tv.data.local.ContinueWatchingEnrichmentCache
 import com.nuvio.tv.data.local.LayoutPreferenceDataStore
@@ -51,7 +52,8 @@ class AndroidTvChannelSyncService @Inject constructor(
     private val traktSettingsDataStore: TraktSettingsDataStore,
     private val tvRecommendationManager: TvRecommendationManager,
     private val metaRepository: MetaRepository,
-    private val profileManager: ProfileManager
+    private val profileManager: ProfileManager,
+    private val tvHomeRow: TvHomeRowVisibility
 ) {
     private val scope = CoroutineScope(
         SupervisorJob() + Dispatchers.IO +
@@ -172,6 +174,16 @@ class AndroidTvChannelSyncService @Inject constructor(
     private suspend fun reconcileLocked(settings: ChannelSettingsSnapshot?, withWatchNext: Boolean) {
         // Both snapshots and the settings of one profile: a switch between the reads would mix two profiles' rows.
         val profileId = profileManager.activeProfileId.value
+        // Nobody picked this profile yet, so its titles stay off the launcher as well.
+        val shown = runCatching { !profileManager.savedActiveProfileUnpicked() && tvHomeRow.isShown(profileId) }.getOrElse {
+            Log.w(TAG, "Home row choice unreadable; channel sync skipped", it)
+            return
+        }
+        if (!shown) {
+            manager.reconcile(emptyList())
+            if (withWatchNext) runCatching { tvRecommendationManager.updateWatchNext(emptyList()) }
+            return
+        }
         val resolvedSettings = settings ?: runCatching {
             val daysCap = traktSettingsDataStore.continueWatchingDaysCap.first()
             val dismissed = traktSettingsDataStore.dismissedNextUpKeys.first()

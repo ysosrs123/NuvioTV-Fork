@@ -2,6 +2,7 @@ package com.nuvio.tv.data.local
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -38,6 +39,7 @@ class ProfileDataStore @Inject constructor(
     private val profilesJsonKey = stringPreferencesKey("profiles_json")
     private val activeProfileIdKey = intPreferencesKey("active_profile_id")
     private val hasEverSelectedProfileKey = booleanPreferencesKey("profile_has_ever_selected")
+    private val activeProfileUnpickedKey = booleanPreferencesKey("active_profile_unpicked")
     private val rememberLastProfileEnabledKey = booleanPreferencesKey("remember_last_profile_enabled")
     private val confirmExitEnabledKey = booleanPreferencesKey("confirm_exit_enabled")
     private val startupSplashEnabledKey = booleanPreferencesKey("startup_splash_enabled")
@@ -61,6 +63,14 @@ class ProfileDataStore @Inject constructor(
         prefs[hasEverSelectedProfileKey] ?: false
     }
 
+    /**
+     * True after the profile in use was removed and the main one took its place: nobody picked that one, so the
+     * profile page has to ask. Until the next pick, across restarts too.
+     */
+    val activeProfileUnpicked: Flow<Boolean> = dataStore.data.map { prefs ->
+        prefs[activeProfileUnpickedKey] ?: false
+    }
+
     val rememberLastProfileEnabled: Flow<Boolean> = dataStore.data.map { prefs ->
         prefs[rememberLastProfileEnabledKey] ?: false
     }
@@ -77,7 +87,14 @@ class ProfileDataStore @Inject constructor(
         dataStore.edit { prefs ->
             prefs[activeProfileIdKey] = id
             prefs[hasEverSelectedProfileKey] = true
+            prefs.remove(activeProfileUnpickedKey)
         }
+    }
+
+    /** The only way the active profile changes without a pick. */
+    private fun fallBackToMain(prefs: MutablePreferences) {
+        prefs[activeProfileIdKey] = 1
+        prefs[activeProfileUnpickedKey] = true
     }
 
     suspend fun setRememberLastProfileEnabled(enabled: Boolean) {
@@ -118,7 +135,7 @@ class ProfileDataStore @Inject constructor(
             current.removeAll { it.id == id }
             prefs[profilesJsonKey] = serializeProfiles(current)
             if ((prefs[activeProfileIdKey] ?: 1) == id) {
-                prefs[activeProfileIdKey] = 1
+                fallBackToMain(prefs)
             }
         }
     }
@@ -143,7 +160,7 @@ class ProfileDataStore @Inject constructor(
             prefs[profilesJsonKey] = serialized
             val activeId = prefs[activeProfileIdKey] ?: 1
             if (normalizedProfiles.none { it.id == activeId }) {
-                prefs[activeProfileIdKey] = 1
+                fallBackToMain(prefs)
             }
             replaced = true
         }

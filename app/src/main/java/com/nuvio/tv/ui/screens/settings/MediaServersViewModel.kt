@@ -167,8 +167,8 @@ class MediaServersViewModel @Inject constructor(
         }
         mutableSiloProfiles.value = change.copy(busy = true, pinWrong = false, error = null)
         viewModelScope.launch {
-            val token = try {
-                repository.call(change.connectionId) { provider, session ->
+            val switched = try {
+                repository.switchUser(change.connectionId) { provider, session ->
                     (provider as? SiloNativeProvider ?: throw ServerException(ServerFailure.UNSUPPORTED))
                         .withProfile(session, profile, pin)
                 }
@@ -178,10 +178,9 @@ class MediaServersViewModel @Inject constructor(
                 mutableSiloProfiles.update { it?.copy(busy = false, error = error.serverFailure()) }
                 return@launch
             }
-            if (token == null) {
+            if (!switched) {
                 mutableSiloProfiles.update { it?.copy(busy = false, pinWrong = true) }
             } else {
-                repository.setCredential(change.connectionId, token)
                 mutableSiloProfiles.value = null
                 runCatching { repository.refreshHomeRows(change.connectionId) }
             }
@@ -232,8 +231,8 @@ class MediaServersViewModel @Inject constructor(
         }
         mutablePlexUsers.value = change.copy(busy = true, pinWrong = false, error = null)
         viewModelScope.launch {
-            val token = try {
-                repository.call(change.connectionId) { provider, session ->
+            val switched = try {
+                repository.switchUser(change.connectionId) { provider, session ->
                     (provider as? PlexProvider ?: throw ServerException(ServerFailure.UNSUPPORTED)).withUser(session, user, pin)
                 }
             } catch (error: CancellationException) {
@@ -242,10 +241,9 @@ class MediaServersViewModel @Inject constructor(
                 mutablePlexUsers.update { it?.copy(busy = false, error = error.serverFailure()) }
                 return@launch
             }
-            if (token == null) {
+            if (!switched) {
                 mutablePlexUsers.update { it?.copy(busy = false, pinWrong = true) }
             } else {
-                repository.setCredential(change.connectionId, token)
                 mutablePlexUsers.value = null
                 try {
                     repository.refreshHomeRows(change.connectionId)

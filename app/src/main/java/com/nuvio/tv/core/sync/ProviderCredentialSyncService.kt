@@ -222,7 +222,7 @@ class ProviderCredentialSyncService @Inject constructor(
             when {
                 credential.provider.startsWith("debrid:") -> {
                     val providerId = credential.provider.substringAfter("debrid:")
-                    debridSettingsDataStore.setProviderApiKey(providerId, credential.value)
+                    debridSettingsDataStore.setProviderApiKey(providerId, credential.value, signedInHere = false)
                 }
                 credential.provider == ProviderCredentialIds.MDBLIST -> {
                     mdbListSettingsDataStore.setApiKey(credential.value)

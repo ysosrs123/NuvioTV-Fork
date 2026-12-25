@@ -20,6 +20,16 @@ class BackupCatalogTest {
     }
 
     @Test
+    fun `the stream proxy comes back with the settings, its sign-in only sealed`() {
+        val proxy = spec(BackupStoreKind.PREFS, "network_proxy")
+        for (key in listOf("enabled", "kind", "host", "port")) assertEquals(BackupPart.SETTINGS, BackupCatalog.partFor(proxy, key))
+        assertEquals(BackupPart.SECRETS, BackupCatalog.partFor(proxy, "username"))
+        val password = spec(BackupStoreKind.PROTECTED, "network_proxy_secret")
+        assertEquals(BackupPart.SECRETS, password.part)
+        assertEquals("com.nuvio.tv.proxy.credentials.v1", password.keyAlias)
+    }
+
+    @Test
     fun `box specific sound and picture keys stay apart`() {
         val player = spec(BackupStoreKind.PROFILE_STORE, "player_settings")
         assertEquals(BackupPart.DEVICE, BackupCatalog.partFor(player, "allow_truehd_passthrough"))

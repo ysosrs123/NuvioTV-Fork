@@ -133,11 +133,16 @@ class DebridSettingsDataStore @Inject constructor(
         store().edit { it[preferredResolverProviderIdKey] = normalized }
     }
 
-    suspend fun setProviderApiKey(providerId: String, apiKey: String) {
+    /** [signedInHere]: someone signed in on this box, not a key that came from another one. */
+    suspend fun setProviderApiKey(providerId: String, apiKey: String, signedInHere: Boolean = true) {
         val provider = DebridProviders.byId(providerId) ?: return
         val normalized = apiKey.trim()
         store().edit { prefs ->
+            val hadAccount = hasAnyVisibleApiKeyAfter(prefs, provider.id) ||
+                providerKey(provider.id)?.let { prefs[it] }.isNullOrBlank().not()
             providerKey(provider.id)?.let { key -> prefs[key] = normalized }
+            // The first account is there to play from. With one already saved, the switch is the viewer's own choice.
+            if (signedInHere && normalized.isNotBlank() && !hadAccount) prefs[enabledKey] = true
             if (normalized.isBlank() && !hasAnyVisibleApiKeyAfter(prefs, provider.id)) {
                 prefs[enabledKey] = false
             }

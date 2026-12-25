@@ -2,6 +2,7 @@ package com.nuvio.tv.core.sync.androidtv
 
 import android.content.Context
 import android.util.Log
+import com.nuvio.tv.core.recommendations.TvHomeRowVisibility
 import com.nuvio.tv.core.recommendations.TvRecommendationManager
 import com.nuvio.tv.data.local.CachedInProgressItem
 import com.nuvio.tv.data.local.CachedNextUpItem
@@ -39,6 +40,8 @@ class AndroidTvChannelSyncServiceTest {
     private val recommendations: TvRecommendationManager = mockk(relaxed = true)
     private val metaRepository: MetaRepository = mockk(relaxed = true)
 
+    private val homeRow: TvHomeRowVisibility = mockk { coEvery { isShown(any()) } returns true }
+
     private lateinit var service: AndroidTvChannelSyncService
 
     @Before
@@ -55,13 +58,24 @@ class AndroidTvChannelSyncServiceTest {
         coEvery { cache.getInProgressSnapshot(any()) } returns listOf(inProgress("tt1", 2_000L), inProgress("tt2", 1_000L))
         coEvery { cache.getNextUpSnapshot(any()) } returns listOf(nextUp("tt3", 1_500L))
         TvRecommendationManager.isPlaybackActive.value = false
-        service = AndroidTvChannelSyncService(context, manager, cache, layout, trakt, recommendations, metaRepository, profileManagerMock())
+        service = AndroidTvChannelSyncService(context, manager, cache, layout, trakt, recommendations, metaRepository, profileManagerMock(), homeRow)
     }
 
     @After
     fun tearDown() {
         TvRecommendationManager.isPlaybackActive.value = false
         unmockkAll()
+    }
+
+    @Test
+    fun `a profile kept off the TV's home screen empties the channel and Watch Next`() = runTest {
+        coEvery { homeRow.isShown(any()) } returns false
+
+        service.reconcileFromCache()
+
+        coVerify(exactly = 1) { manager.reconcile(emptyList(), any()) }
+        coVerify(exactly = 1) { recommendations.updateWatchNext(emptyList(), any()) }
+        coVerify(exactly = 0) { cache.getInProgressSnapshot(any()) }
     }
 
     @Test

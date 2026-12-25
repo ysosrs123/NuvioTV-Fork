@@ -113,6 +113,7 @@ class ProfileSettingsSubtitleLanguageSyncTest {
         every { profileManager.profiles } returns profiles
         every { profileManager.activeProfile } answers { profiles.value.first { it.id == activeProfileId.value } }
         val authManager = mockk<AuthManager>(relaxed = true)
+        every { authManager.currentUserId } returns "user-a"
         every { authManager.isAuthenticated } returns false
         val identity = mockk<SyncClientIdentity>()
         every { identity.currentClientId() } returns "nuvio-tv-subtitle-sync-test"
@@ -141,7 +142,10 @@ class ProfileSettingsSubtitleLanguageSyncTest {
         val service = ProfileSettingsSyncService(
             authManager, postgrest, profileManager, factory, identity,
             mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true),
-            mockk(relaxed = true), ProfileSettingsSyncStateStore(mockk(relaxed = true))
+            mockk(relaxed = true), mockk<ProfileSettingsSyncStateStore>(relaxed = true) {
+                every { accountRead(any(), any()) } returns true
+                every { pending(any()) } returns null
+            }
         )
         val player = PlayerSettingsDataStore(factory, profileManager, mockk(relaxed = true))
         scopes += privateScope(service, ProfileSettingsSyncService::class.java, "scope")

@@ -166,7 +166,7 @@ class BackupStores @Inject constructor(
         if (written > 0) com.nuvio.tv.data.local.AppearanceTidyUpgrade.runAgain(context)
         if (signedIn && (BackupPart.SETTINGS in parts || BackupPart.SECRETS in parts)) {
             val userId = authManager.currentUserId
-            restoredProfiles.forEach { profileId -> runCatching { syncStateStore.markPending(profileId, userId) } }
+            restoredProfiles.forEach { profileId -> runCatching { syncStateStore.markRestored(profileId, userId) } }
         }
         return BackupApplyResult(written, failed, restored)
     }
@@ -197,10 +197,13 @@ class BackupStores @Inject constructor(
             }
             BackupStoreKind.PREFS -> {
                 val prefs = context.getSharedPreferences(spec.name, Context.MODE_PRIVATE)
+                val values = if (spec.name == BackupRatingLimits.STORE) {
+                    BackupRatingLimits.restored(prefs.all, entry.values, signedIn, profileManager.profiles.value.mapTo(HashSet()) { it.id })
+                } else entry.values
                 val editor = prefs.edit()
-                prefs.all.keys.filter { BackupCatalog.partFor(spec, it) == part && it !in entry.values }
+                prefs.all.keys.filter { BackupCatalog.partFor(spec, it) == part && it !in values }
                     .forEach(editor::remove)
-                entry.values.forEach { (key, value) ->
+                values.forEach { (key, value) ->
                     when (value) {
                         is BackupValue.Text -> editor.putString(key, value.value)
                         is BackupValue.Flag -> editor.putBoolean(key, value.value)

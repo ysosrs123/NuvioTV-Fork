@@ -22,7 +22,7 @@ class LibrarySourceViewModel @Inject constructor(
 ) : ViewModel() {
     /** Nuvio's own library and every signed-in service that has one. */
     val modes: StateFlow<List<LibrarySourceMode>> = combine(providers.providers().map { it.isAuthenticated }) { read() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), read())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), availableLibrarySourceModes(emptySet()))
 
     private fun read() = availableLibrarySourceModes(providers.connectedProviderIds())
 

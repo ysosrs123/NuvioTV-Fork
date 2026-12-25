@@ -45,7 +45,7 @@ internal object BackupRestoreChecks {
                 when (entry.kind) {
                     BackupStoreKind.PROFILE_STORE -> requireProfile(entry)
                     BackupStoreKind.PROTECTED, BackupStoreKind.FILE, BackupStoreKind.USENET_SOURCES -> {
-                        requireProfile(entry)
+                        if (!spec.boxWide || entry.profileId != 0) requireProfile(entry)
                         if (entry.text == null) throw BackupFormatException("no text in ${spec.name}")
                     }
                     BackupStoreKind.BOX_STORE, BackupStoreKind.PREFS, BackupStoreKind.SECTION -> Unit

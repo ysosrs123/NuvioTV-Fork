@@ -56,7 +56,8 @@ class AndroidTvChannelSyncServiceProfileTest {
             },
             mockk(relaxed = true),
             mockk(relaxed = true),
-            profileManagerMock(activeProfile, ready)
+            profileManagerMock(activeProfile, ready),
+            mockk<com.nuvio.tv.core.recommendations.TvHomeRowVisibility> { coEvery { isShown(any()) } returns true }
         )
 
         val reconcile = launch(start = CoroutineStart.UNDISPATCHED) { service.reconcileFromCache() }
@@ -89,7 +90,8 @@ class AndroidTvChannelSyncServiceProfileTest {
         }
         val service = AndroidTvChannelSyncService(
             mockk(relaxed = true), manager, mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true),
-            mockk(relaxed = true), mockk(relaxed = true), profileManagerMock(MutableStateFlow(1), ready)
+            mockk(relaxed = true), mockk(relaxed = true), profileManagerMock(MutableStateFlow(1), ready),
+            mockk<com.nuvio.tv.core.recommendations.TvHomeRowVisibility> { coEvery { isShown(any()) } returns true }
         )
 
         val reconcile = launch(start = CoroutineStart.UNDISPATCHED) { service.reconcileFromCache() }
@@ -99,5 +101,25 @@ class AndroidTvChannelSyncServiceProfileTest {
 
         assertFalse(lock.isLocked)
         reconcile.cancel()
+    }
+
+    @Test
+    fun `a profile nobody picked shows nothing on the launcher`() = runBlocking {
+        val manager = mockk<AndroidTvChannelManager>(relaxed = true) {
+            every { isSupported() } returns true
+        }
+        val profiles = profileManagerMock(MutableStateFlow(1), MutableStateFlow(true))
+        coEvery { profiles.savedActiveProfileUnpicked() } returns true
+        val cache = mockk<ContinueWatchingEnrichmentCache>()
+        val service = AndroidTvChannelSyncService(
+            mockk(relaxed = true), manager, cache, mockk(relaxed = true), mockk(relaxed = true),
+            mockk(relaxed = true), mockk(relaxed = true), profiles,
+            mockk<com.nuvio.tv.core.recommendations.TvHomeRowVisibility> { coEvery { isShown(any()) } returns true }
+        )
+
+        service.reconcileFromCache()
+
+        coVerify(exactly = 1) { manager.reconcile(emptyList(), any()) }
+        coVerify(exactly = 0) { cache.getInProgressSnapshot(any()) }
     }
 }
