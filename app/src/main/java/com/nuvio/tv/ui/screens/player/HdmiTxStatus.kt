@@ -149,6 +149,10 @@ internal object HdmiTx {
         return parts.joinToString(" ")
     }
 
+    /** The transmitter's variable rate state, "qms-vrr" for a switch without a blank screen; null when it can't be read. */
+    fun vrrDetail(text: String?): String? =
+        text?.trim()?.lineSequence()?.firstOrNull()?.trim()?.takeIf { it.isNotEmpty() }?.let { "vrr=${token(it).take(24)}" }
+
     fun hdrLabel(s: String): String = when {
         s.contains("DolbyVision", ignoreCase = true) && s.contains("Low", ignoreCase = true) -> "DV LL"
         s.contains("DolbyVision", ignoreCase = true) -> "DV std"

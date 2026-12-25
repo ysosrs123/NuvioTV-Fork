@@ -8,12 +8,18 @@ package com.nuvio.tv.ui.screens.player.iec
  *
  * Not thread safe: the sink feeds it on the playback thread.
  */
-internal class DolbyIecBursts(val eac3: Boolean) {
+internal class DolbyIecBursts(val eac3: Boolean, private val followLayout: Boolean = false) {
     val burstBytes: Int = if (eac3) Iec61937Packer.EAC3_BURST_BYTES else Iec61937Packer.AC3_BURST_BYTES
     val pauseRepPeriod: Int = if (eac3) Iec61937Packer.EAC3_PAUSE_REP_PERIOD else Iec61937Packer.AC3_PAUSE_REP_PERIOD
     private val group = ByteArray(if (eac3) burstBytes - Iec61937Packer.DATA_OFFSET else 0)
     private var groupBytes = 0
     private var groupBlocks = 0
+    private var groupLayout = DolbyLayout.UNKNOWN
+
+    /** The layout of the last whole burst, read by the keep-alive thread; [DolbyLayout.UNKNOWN] unless followed. */
+    @Volatile
+    var layout: DolbyLayout = DolbyLayout.UNKNOWN
+        private set
 
     /**
      * Takes the whole syncframes in [data] from [start] to [end]. Each finished burst is packed into an array from
@@ -39,11 +45,13 @@ internal class DolbyIecBursts(val eac3: Boolean) {
                 if (!Iec61937Packer.packAc3Into(data, at, size, data[at + 5].toInt() and 0x07, burst)) {
                     return "too_big size=$size"
                 }
+                if (followLayout) layout = DolbyLayout.of(data, at, size)
                 emit(burst, false)
             } else {
                 val blocks = countedBlocks(data, at)
                 if (blocks > 0 && groupBlocks >= BLOCKS_PER_BURST) {
                     val burst = takeGroup(acquire) ?: return "too_big group=$groupBytes"
+                    layout = groupLayout
                     emit(burst, !fedThisCall)
                 }
                 if (blocks > 0 || groupBytes > 0) {
@@ -51,6 +59,7 @@ internal class DolbyIecBursts(val eac3: Boolean) {
                     System.arraycopy(data, at, group, groupBytes, size)
                     groupBytes += size
                     groupBlocks += blocks
+                    if (followLayout) groupLayout = if (blocks > 0) DolbyLayout.of(data, at, size) else DolbyLayout.EXTENDED
                     fedThisCall = true
                 }
             }

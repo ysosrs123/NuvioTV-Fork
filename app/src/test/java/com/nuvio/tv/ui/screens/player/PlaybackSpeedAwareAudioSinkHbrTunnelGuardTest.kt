@@ -119,6 +119,32 @@ class PlaybackSpeedAwareAudioSinkHbrTunnelGuardTest {
         assertTrue(coreSink(manual, takesCore = true).isPolicyDeniedPassthrough(dtsHd(DtsStreamType.EXPRESS)))
     }
 
+    @Test
+    fun tvSoundbarOnAuto_sendsTheDtsCore_andConvertsOnlyWhereTheOwnTrackCannot() {
+        val auto = autoWithSoundbar(dts = true)
+        val ma = dtsHd(DtsStreamType.MASTER_AUDIO)
+        assertFalse(coreSink(auto.policy, takesCore = true).isPolicyDeniedPassthrough(ma))
+        assertTrue(coreSink(auto.policy, takesCore = false).isPolicyDeniedPassthrough(ma))
+        assertTrue(auto.transcodePreferred)
+    }
+
+    @Test
+    fun tvSoundbarOnAuto_convertsDtsHdWhereTheOutputListsNoDts() {
+        val auto = autoWithSoundbar(dts = false)
+        assertTrue(coreSink(auto.policy, takesCore = true).isPolicyDeniedPassthrough(dtsHd(DtsStreamType.MASTER_AUDIO)))
+        assertTrue(auto.transcodePreferred)
+    }
+
+    private fun autoWithSoundbar(dts: Boolean) = com.nuvio.tv.core.player.SurroundFormatResolver.resolve(
+        manualMode = false, allowAc3 = true, allowEac3 = true, allowTrueHd = true, allowDts = true, allowDtsHd = true,
+        manualTranscodePreferred = false, manualChannelTargetChannels = null,
+        direct = com.nuvio.tv.core.player.SurroundFormatResolver.DirectSupport(
+            ac3 = true, eac3 = true, trueHd = true, dts = dts, dtsHd = dts
+        ),
+        rawMaxPcmChannels = 8, routeIsBluetooth = false, routeIsHdmiArc = false, softwareDecodersAvailable = true,
+        forceOpticalActive = false, learnedDeniedGroups = emptySet(), tvArcSoundbar = true
+    )
+
     private fun coreSink(policy: AudioPassthroughPolicy, takesCore: Boolean) = PlaybackSpeedAwareAudioSink(
         sink = com.nuvio.tv.ui.screens.player.iec.IecPassthroughAudioSink(
             sink = PlainSink(),

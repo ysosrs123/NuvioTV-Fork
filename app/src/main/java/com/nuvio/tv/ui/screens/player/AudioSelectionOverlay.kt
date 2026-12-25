@@ -11,6 +11,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import com.nuvio.tv.ui.v2.components.PlayerPanelContent
+import com.nuvio.tv.ui.v2.components.playerPanelGrey
 import com.nuvio.tv.ui.v2.player.v2PlayerPanel
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
 import com.nuvio.tv.ui.v2.components.ArcLook
@@ -209,6 +211,7 @@ internal fun AudioSelectionOverlay(
                 .v2PlayerPanel()
                 .padding(horizontal = 16.dp, vertical = 14.dp)
         ) {
+            PlayerPanelContent {
             PanelEyebrow(text = stringResource(R.string.audio_dialog_title))
 
             PanelActionRow(
@@ -262,6 +265,7 @@ internal fun AudioSelectionOverlay(
                     onTrackSelected = onTrackSelected
                 )
             }
+            }
         }
     }
 }
@@ -280,7 +284,7 @@ private fun AudioTracksContent(
         Text(
             text = stringResource(R.string.audio_lang_default),
             style = MaterialTheme.typography.bodyLarge,
-            color = Color.White.copy(alpha = 0.7f),
+            color = playerPanelGrey(Color.White.copy(alpha = 0.7f)),
             modifier = Modifier.padding(top = NuvioTheme.spacing.sm, bottom = NuvioTheme.spacing.md)
         )
         return
@@ -756,7 +760,7 @@ private fun AdjustmentSection(
             Text(
                 text = extraText,
                 style = MaterialTheme.typography.bodySmall,
-                color = Color.White.copy(alpha = 0.66f)
+                color = playerPanelGrey(Color.White.copy(alpha = 0.66f))
             )
         }
 
@@ -791,7 +795,7 @@ private fun AdjustmentSection(
         Text(
             text = helperText,
             style = MaterialTheme.typography.bodySmall,
-            color = Color.White.copy(alpha = 0.66f)
+            color = playerPanelGrey(Color.White.copy(alpha = 0.66f))
         )
     }
 }

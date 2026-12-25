@@ -44,6 +44,27 @@ class IecTooSlowRouteTest {
     }
 
     @Test
+    fun `a slow E-AC-3 output keeps its mark until the output changes, and IEC stays usable`() {
+        val factory = PlatformIecAudioTrackFactory()
+        assertFalse(factory.eac3TooSlowOnRoute())
+        factory.markEac3TooSlow()
+        PlatformIecAudioTrackFactory.invalidateIec61937ProbeMemo()
+        PlatformIecAudioTrackFactory.probeFoundIecUsableForTest()
+        assertTrue(PlatformIecAudioTrackFactory().eac3TooSlowOnRoute())
+        assertTrue(factory.iec61937Ready())
+        assertFalse(factory.iecPlainWriterOnRoute())
+
+        PlatformIecAudioTrackFactory.invalidateIec61937ProbeMemo(routeChanged = true)
+        assertFalse(factory.eac3TooSlowOnRoute())
+    }
+
+    @Test
+    fun `an output saved as needing the plain writer for TrueHD is not taken as slow for E-AC-3`() {
+        PlatformIecAudioTrackFactory.restoreIecPlainWriter()
+        assertFalse(PlatformIecAudioTrackFactory().eac3TooSlowOnRoute())
+    }
+
+    @Test
     fun `the plain writer mark survives a new probe and leaves IEC usable`() {
         val factory = PlatformIecAudioTrackFactory()
         factory.markIecPlainWriter()

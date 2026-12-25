@@ -81,6 +81,10 @@ internal class IecOutputStallWatch(private val memory: Memory = SharedMemory) {
     fun playCapFrames(sampleRate: Int): Long =
         if (memory.playCapRate == sampleRate) memory.playCapMs * sampleRate / 1000L else 0L
 
+    /** The play cap at this rate cannot be raised any more. */
+    fun playCapAtTop(sampleRate: Int): Boolean =
+        memory.playCapRate == sampleRate && memory.playCapMs + PLAY_CAP_STEP_MS > PLAY_CAP_MAX_MS
+
     /** One step more after an underrun while playing. Returns the new cap in ms, or 0 at the top. */
     fun raisePlayCap(sampleRate: Int): Long {
         val now = if (memory.playCapRate == sampleRate) memory.playCapMs else 0L

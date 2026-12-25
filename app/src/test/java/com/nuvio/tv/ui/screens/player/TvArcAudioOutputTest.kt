@@ -44,4 +44,14 @@ class TvArcAudioOutputTest {
         assertTrue(TvArcAudioOutput.matches("0", null, listOf(speaker, earc)))
         assertFalse(TvArcAudioOutput.matches("0", null, listOf(speaker)))
     }
+
+    @Test
+    fun tvSet_isKnownByItsTypeOrItsOutputs() {
+        assertTrue(TvArcAudioOutput.isTvSet("0", listOf(speaker, AudioDeviceInfo.TYPE_LINE_DIGITAL)))
+        assertTrue(TvArcAudioOutput.isTvSet("0,5", emptyList()))
+        assertTrue(TvArcAudioOutput.isTvSet(null, listOf(speaker, arc)))
+        assertFalse(TvArcAudioOutput.isTvSet("4", listOf(speaker, earc)))
+        assertFalse(TvArcAudioOutput.isTvSet("4", listOf(speaker)))
+        assertFalse(TvArcAudioOutput.isTvSet(null, listOf(speaker, hdmi)))
+    }
 }

@@ -75,6 +75,11 @@ internal fun interface IecAudioTrackFactory {
     /** The box played the IEC stream too slowly on this output; kept until the route changes. */
     fun markIecTooSlow() = Unit
 
+    /** E-AC-3 does not reach its real rate on Arc's own track on this output; kept until the route changes. */
+    fun eac3TooSlowOnRoute(): Boolean = false
+
+    fun markEac3TooSlow() = Unit
+
     fun matAvailableAt(sampleRate: Int, channelCount: Int): Boolean = false
 
     /** IEC bursts on this output are written without the keep-alive; kept until the route changes. */
@@ -131,6 +136,12 @@ internal class PlatformIecAudioTrackFactory : IecAudioTrackFactory {
     override fun markIecTooSlow() {
         iecTooSlowOnRoute = true
         markIecUnusable()
+    }
+
+    override fun eac3TooSlowOnRoute(): Boolean = eac3TooSlowOnRoute
+
+    override fun markEac3TooSlow() {
+        eac3TooSlowOnRoute = true
     }
 
     override fun matAvailableAt(sampleRate: Int, channelCount: Int): Boolean =
@@ -355,6 +366,9 @@ internal class PlatformIecAudioTrackFactory : IecAudioTrackFactory {
         private var iecTooSlowOnRoute: Boolean = false
 
         @Volatile
+        private var eac3TooSlowOnRoute: Boolean = false
+
+        @Volatile
         private var iecPlainWriterOnRoute: Boolean = false
 
         @Volatile
@@ -386,6 +400,7 @@ internal class PlatformIecAudioTrackFactory : IecAudioTrackFactory {
             iec61937ProbeExhausted = false
             iec61937KnownUnusable = false
             iecTooSlowOnRoute = false
+            eac3TooSlowOnRoute = false
             iecPlainWriterOnRoute = false
             iec61937ProbeRealFailures = 0
             iec61937ProbeResultListener = onResult
@@ -404,6 +419,7 @@ internal class PlatformIecAudioTrackFactory : IecAudioTrackFactory {
             if (routeChanged) {
                 iec61937KnownUnusable = false
                 iecTooSlowOnRoute = false
+                eac3TooSlowOnRoute = false
                 iecPlainWriterOnRoute = false
             }
         }
@@ -441,6 +457,7 @@ internal class PlatformIecAudioTrackFactory : IecAudioTrackFactory {
             iec61937ProbeExhausted = false
             iec61937KnownUnusable = false
             iecTooSlowOnRoute = false
+            eac3TooSlowOnRoute = false
             iecPlainWriterOnRoute = false
             plainWriterMarkedListener = null
             plainWriterMarkedOwner = null

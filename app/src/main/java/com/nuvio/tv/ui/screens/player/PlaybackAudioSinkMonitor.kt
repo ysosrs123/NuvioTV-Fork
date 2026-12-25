@@ -174,6 +174,7 @@ internal class PlaybackAudioSinkMonitor(
     fun onPositionRead(positionUs: Long, playbackSpeed: Float) {
         if (positionUs == AudioSink.CURRENT_POSITION_NOT_SET) return
         lastPositionUs = positionUs
+        if (playbackActive && playbackSpeed == 1f) PlaybackRecorder.noteSoundPosition(positionUs)
         val nowMs = SystemClock.elapsedRealtime()
         val lastWall = jitterLastWallMs
         if (lastWall != 0L && nowMs - lastWall < JITTER_MIN_INTERVAL_MS) return

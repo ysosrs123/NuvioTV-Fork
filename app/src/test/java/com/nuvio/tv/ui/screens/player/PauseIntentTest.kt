@@ -69,4 +69,33 @@ class PauseIntentTest {
         p.paused = true
         assertTrue(p.pausedByUser)
     }
+
+    @Test
+    fun `a lost output keeps the player and a rebuilt one paused`() {
+        val p = PauseIntent()
+        p.holdForOutput()
+        assertTrue(p.paused)
+        assertTrue(p.pausedByUser)
+        assertTrue(p.heldForOutput)
+    }
+
+    @Test
+    fun `the viewer's own pause ends the wait for the output`() {
+        val p = PauseIntent()
+        p.holdForOutput()
+        p.paused = true
+        assertTrue(p.pausedByUser)
+        assertFalse(p.heldForOutput)
+    }
+
+    @Test
+    fun `a play from any side ends the pause for a lost output`() {
+        val p = PauseIntent()
+        p.holdForOutput()
+        p.onPlayWhenReady(false)
+        assertTrue(p.heldForOutput)
+        p.onPlayWhenReady(true)
+        assertFalse(p.paused)
+        assertFalse(p.heldForOutput)
+    }
 }

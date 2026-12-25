@@ -40,6 +40,7 @@ internal class IecPassthroughAudioSink(
     private val trueHdSilenceEnabled: Boolean = false,
     private val dtsHdHoldPauseEnabled: Boolean = false,
     private val dolbyIecEnabled: Boolean = false,
+    private val dolbyHoldSilence: Boolean = false,
     private val prerollMs: Int = 0,
     // The player was built to decode, so nothing here ever goes out as a bitstream.
     private val decodedOnly: Boolean = false
@@ -105,6 +106,9 @@ internal class IecPassthroughAudioSink(
     private var dtsFillerCore: DtsSilence.CoreHeader? = null
     // AC-3 and E-AC-3 on the own track, so the keep-alive holds the receiver's Dolby mode through a pause.
     private var dolbyBursts: DolbyIecBursts? = null
+    private var dolbyPause: ByteArray? = null
+    private var dolbySilence: ByteArray? = null
+    private var dolbyHoldLayout: DolbyLayout? = null
     private var dolbyIecFailed = false
     private var dolbyScratch: ByteArray = ByteArray(0)
     private val dtsDuration = DtsHdFrameDurationEstimator()
@@ -613,6 +617,22 @@ internal class IecPassthroughAudioSink(
         } else {
             super.handleDiscontinuity()
         }
+    }
+
+    /**
+     * The next buffer's time does not follow on from the last one: sound is missing from the stream. Writes the sound
+     * before the jump, then starts a new timeline behind it. The track runs on, so the receiver keeps its lock.
+     * False while that sound still waits for room.
+     */
+    fun startAfterJump(): Boolean {
+        if (!isIecActive) return true
+        maybeFinishPreroll()
+        if (mode == Mode.DOLBY) queueDolbyGroup()
+        if (!drainPending()) return false
+        if (!isIecActive) return true
+        handleDiscontinuity()
+        synchronized(writeLock) { headAnchorFrames = fillerLedger.contentFrames(realEndFrames) }
+        return true
     }
 
     override fun reset() {
@@ -1181,7 +1201,8 @@ internal class IecPassthroughAudioSink(
             sampleRate = format.sampleRate,
             enabled = dolbyIecEnabled,
             iecReady = trackFactory.iec61937Ready(),
-            failed = dolbyIecFailed || iecFailedThisSession,
+            failed = dolbyIecFailed || iecFailedThisSession ||
+                (format.sampleMimeType != MimeTypes.AUDIO_AC3 && trackFactory.eac3TooSlowOnRoute()),
             androidPassesItThrough = { androidPassesThrough(format) }
         )
         if (!goes || !openDolbyTrack(format)) return false
@@ -1196,7 +1217,10 @@ internal class IecPassthroughAudioSink(
         super.getFormatSupport(format) == AudioSink.SINK_FORMAT_SUPPORTED_DIRECTLY
 
     private fun openDolbyTrack(format: Format): Boolean {
-        val bursts = DolbyIecBursts(eac3 = format.sampleMimeType != MimeTypes.AUDIO_AC3)
+        val bursts = DolbyIecBursts(
+            eac3 = format.sampleMimeType != MimeTypes.AUDIO_AC3,
+            followLayout = dolbyHoldSilence
+        )
         val sampleRate = if (bursts.eac3) IEC_SAMPLE_RATE else DolbyIecBursts.SAMPLE_RATE
         val track = trackFactory.openHbr(
             sampleRate = sampleRate,
@@ -1257,7 +1281,27 @@ internal class IecPassthroughAudioSink(
         val line = "iec_dolby_filler kind=pause burst=${pause.size}"
         android.util.Log.i("IecPassthrough", line)
         onDiagnosticEvent?.invoke(line)
+        dolbyPause = pause
         return pause
+    }
+
+    /**
+     * A pause in plain 2.0 or 5.1 holds on encoded silence, for outputs that show pause bursts as no signal. Atmos,
+     * 7.1 and anything else stay on pause bursts: plain silence would take the receiver out of them.
+     */
+    private fun nextDolbyFiller(pause: ByteArray): ByteArray {
+        if (!dolbyHoldSilence || !contentOnTrack || (playing && contentSinceHold)) return pause
+        val bursts = dolbyBursts ?: return pause
+        val atmos = configuredFormat?.sampleMimeType == MimeTypes.AUDIO_E_AC3_JOC
+        val layout = if (atmos) DolbyLayout.ATMOS else bursts.layout
+        if (layout != dolbyHoldLayout) {
+            dolbyHoldLayout = layout
+            dolbySilence = DolbySilence.burst(bursts.eac3, layout)
+            val line = "iec_dolby_hold kind=${if (dolbySilence != null) "silence" else "pause"} layout=${layout.label}"
+            android.util.Log.i("IecPassthrough", line)
+            onDiagnosticEvent?.invoke(line)
+        }
+        return dolbySilence ?: pause
     }
 
     /** Kodi's speaker layout for Android's own DTS outputs; falls back to the format's own when refused. */
@@ -1900,6 +1944,10 @@ internal class IecPassthroughAudioSink(
             fillerFrame = if (playingGap) dtsGapSilence ?: pause else pause
             return
         }
+        dolbyPause?.let { pause ->
+            fillerFrame = nextDolbyFiller(pause)
+            return
+        }
         val filler = trueHdFiller ?: return
         if (playingGap) {
             fillerFrame = filler.emptyFrame()
@@ -2316,6 +2364,9 @@ internal class IecPassthroughAudioSink(
                 fillerFrame = ByteArray(0)
                 trueHdFiller = null
                 dolbyBursts = null
+                dolbyPause = null
+                dolbySilence = null
+                dolbyHoldLayout = null
                 contentSinceFiller = false
                 dtsHoldPause = null
                 dtsGapSilence = null
@@ -2351,8 +2402,9 @@ internal class IecPassthroughAudioSink(
         flushedHead.headFrames(track.playbackHeadFrames(), writtenFrames)
 
     /**
-     * TrueHD and DTS-HD only; an underrun, a held output or a pause starts the measurement over. A track whose writes
-     * fail is left to the lost-output path.
+     * TrueHD, DTS-HD and E-AC-3; an underrun, a held output or a pause starts the measurement over. With E-AC-3 an
+     * underrun counts instead once the play cap is at its top: nothing else Arc can queue keeps that output going.
+     * A track whose writes fail is left to the lost-output path.
      */
     private fun headRunsOffRate(): Boolean {
         if (dtsCore || (mode == Mode.DOLBY && dolbyBursts?.eac3 != true)) return false
@@ -2364,14 +2416,17 @@ internal class IecPassthroughAudioSink(
             headRateUnderruns = underruns
             return false
         }
-        val steady = playing && trackStarted && heldSinceNanos == NOT_HELD && underruns == headRateUnderruns &&
+        val underran = underruns != headRateUnderruns
+        val ranDry = underran && headRateUnderruns >= 0 && mode == Mode.DOLBY &&
+            outputStall.playCapAtTop(track.sampleRate)
+        val steady = playing && trackStarted && heldSinceNanos == NOT_HELD && (!underran || ranDry) &&
             outputCheckedAtNanos == NEVER
         headRateUnderruns = underruns
         val queued = writtenFrames - head
         val full = pendingFrames.isNotEmpty() || queued * 4 >= keepAliveCapFrames(track) * 3 ||
             queued * 2 >= trackBufferFrames(track)
         val measured = headRate.windowsMeasured
-        val off = headRate.note(nanoTime(), head, iecOutputSampleRate, steady, full)
+        val off = headRate.note(nanoTime(), head, iecOutputSampleRate, steady, full, ranDry)
         if (headRate.windowsMeasured != measured) {
             val line = "iec_head_rate rate=${String.format(java.util.Locale.US, "%.3f", headRate.lastRate)} " +
                 "full=${headRate.lastWindowFull} off=${headRate.offWindows} payload=${track.payload} " +
@@ -2386,8 +2441,8 @@ internal class IecPassthroughAudioSink(
     /**
      * The box takes the IEC stream off its real rate. TrueHD in IEC bursts on a keep-alive track first moves to the
      * plain writer where the box has no Dolby MAT. After that, TrueHD in IEC bursts moves to Dolby MAT where the box
-     * has it (the track factory picks MAT once IEC is marked unusable). DTS-HD goes to RAW as before, without marking
-     * IEC unusable; MAT running off rate too goes to RAW.
+     * has it (the track factory picks MAT once IEC is marked unusable). DTS-HD and E-AC-3 go to RAW without marking
+     * IEC unusable, E-AC-3 for as long as the route stays; MAT running off rate too goes to RAW.
      */
     private fun reopenOffRate() {
         val track = iecTrack
@@ -2400,6 +2455,7 @@ internal class IecPassthroughAudioSink(
         val reason = "head_rate=${String.format(java.util.Locale.US, "%.2f", headRate.lastRate)} lost_ms=$lostMs"
         val format = configuredFormat
         if (format == null || mode != Mode.TRUEHD) {
+            if (mode == Mode.DOLBY) trackFactory.markEac3TooSlow()
             fallbackToWrappedSink(reason, markIecUnusable = false)
             if (format != null && mode == Mode.FORWARD) fallbackStart.arm()
             return
@@ -2691,6 +2747,18 @@ internal fun iecPrerollMs(property: String?): Int {
     if (value == "off") return 0
     return value.toIntOrNull()?.coerceIn(0, IEC_PREROLL_MAX_MS) ?: IEC_PREROLL_DEFAULT_MS
 }
+
+/**
+ * A test, off unless `setprop debug.nuvio.iec.dolby_hold silence` is set: plain Dolby Digital and Dolby Digital Plus
+ * hold on encoded silence while paused instead of pause bursts.
+ */
+internal fun dolbyHoldSilenceEnabled(property: String?): Boolean = when (property?.trim()) {
+    "silence" -> true
+    "pause" -> false
+    else -> DOLBY_HOLD_SILENCE_DEFAULT
+}
+
+internal const val DOLBY_HOLD_SILENCE_DEFAULT = false
 
 internal const val IEC_PREROLL_DEFAULT_MS = 1_000
 internal const val IEC_PREROLL_MAX_MS = 2_000

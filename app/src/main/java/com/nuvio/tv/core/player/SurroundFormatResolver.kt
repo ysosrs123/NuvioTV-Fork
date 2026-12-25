@@ -38,6 +38,18 @@ object SurroundFormatResolver {
         MimeTypes.AUDIO_DTS_HD
     )
 
+    /**
+     * True where the settings alone say DTS-HD goes out as its DTS core: Manual with DTS ticked and DTS-HD not, and
+     * Auto with the TV soundbar switch on, as ARC carries plain DTS but not DTS-HD.
+     */
+    fun dtsHdAsCoreByChoice(
+        manualMode: Boolean,
+        allowDts: Boolean,
+        allowDtsHd: Boolean,
+        tvArcSoundbar: Boolean,
+        softwareDecodersAvailable: Boolean
+    ): Boolean = if (manualMode) allowDts && !allowDtsHd else tvArcSoundbar && softwareDecodersAvailable
+
     private const val SURROUND_AAC_ON_ANY_STEREO_OUTPUT = false
 
     fun resolve(

@@ -470,6 +470,18 @@ class SurroundFormatResolverTest {
     }
 
     @Test
+    fun tvArcSoundbar_auto_sendsDtsHdAsItsCore() {
+        fun core(manual: Boolean, dts: Boolean = true, dtsHd: Boolean = true, soundbar: Boolean = true, decoders: Boolean = true) =
+            SurroundFormatResolver.dtsHdAsCoreByChoice(manual, dts, dtsHd, soundbar, decoders)
+        assertTrue(core(manual = false))
+        assertFalse(core(manual = false, soundbar = false))
+        assertFalse(core(manual = false, decoders = false))
+        assertTrue(core(manual = true, dtsHd = false, soundbar = false))
+        assertFalse(core(manual = true))
+        assertFalse(core(manual = true, dts = false, dtsHd = false))
+    }
+
+    @Test
     fun tvArcSoundbar_auto_decodesWhenAc3IsNotClaimed() {
         val direct = DirectSupport(ac3 = false, eac3 = false, trueHd = true, dts = false, dtsHd = false)
         val r = resolve(direct = direct, rawMaxPcmChannels = 6, tvArcSoundbar = true)

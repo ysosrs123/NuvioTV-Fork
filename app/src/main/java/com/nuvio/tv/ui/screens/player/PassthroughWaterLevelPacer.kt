@@ -17,6 +17,7 @@ internal class PassthroughWaterLevelPacer(
     private var positionAnchorUs: Long = C.TIME_UNSET
     private var gapCheckedPtsUs: Long = C.TIME_UNSET
     private var lastStepUs: Long = 0L
+    private var jumpedAhead: Boolean = false
     private var sampleMimeType: String? = null
     private var iecPacked: Boolean = false
     private var pacingReported: Boolean = false
@@ -32,11 +33,30 @@ internal class PassthroughWaterLevelPacer(
         positionAnchorUs = C.TIME_UNSET
         gapCheckedPtsUs = C.TIME_UNSET
         lastStepUs = 0L
+        jumpedAhead = false
         pacingReported = false
         frozenPlayingMs = 0L
         if (playing) {
             playStartedAtMs = nowMs
         }
+    }
+
+    /**
+     * The own IEC track counts the sound it has played from the first buffer on, so it has to start a new timeline
+     * where the stream's time jumps. The limit is Media3's own: a shorter jump would stay in the clock for good here,
+     * not only be waited out. Time going back counts only after a jump ahead, which it takes back.
+     */
+    fun jumpsAt(presentationTimeUs: Long): Boolean {
+        if (!iecPacked || presentationTimeUs == C.TIME_UNSET || lastAcceptedPtsUs == C.TIME_UNSET) return false
+        val stepUs = presentationTimeUs - lastAcceptedPtsUs
+        return isGap(stepUs) || (jumpedAhead && stepUs <= -IEC_GAP_MIN_US)
+    }
+
+    fun onJump(presentationTimeUs: Long, nowMs: Long) {
+        val stepUs = presentationTimeUs - lastAcceptedPtsUs
+        onDiagnosticEvent?.invoke("iec_time_jump mime=$sampleMimeType stepUs=$stepUs atUs=$presentationTimeUs")
+        onTimelineReset(nowMs)
+        jumpedAhead = stepUs > 0L
     }
 
     fun setIecPacked(packed: Boolean) {
@@ -64,6 +84,7 @@ internal class PassthroughWaterLevelPacer(
         positionAnchorUs = C.TIME_UNSET
         gapCheckedPtsUs = C.TIME_UNSET
         lastStepUs = 0L
+        jumpedAhead = false
         pacingReported = false
     }
 
@@ -73,6 +94,7 @@ internal class PassthroughWaterLevelPacer(
         positionAnchorUs = C.TIME_UNSET
         gapCheckedPtsUs = C.TIME_UNSET
         lastStepUs = 0L
+        jumpedAhead = false
         frozenPlayingMs = 0L
         if (playing) {
             playStartedAtMs = nowMs
@@ -118,7 +140,8 @@ internal class PassthroughWaterLevelPacer(
     }
 
     private fun isGap(stepUs: Long): Boolean =
-        lastStepUs > 0L && stepUs >= GAP_MIN_US && stepUs >= lastStepUs * GAP_MIN_STEPS
+        lastStepUs > 0L && stepUs >= (if (iecPacked) IEC_GAP_MIN_US else GAP_MIN_US) &&
+            stepUs >= lastStepUs * GAP_MIN_STEPS
 
     fun onBufferAccepted(presentationTimeUs: Long) {
         if (presentationTimeUs == C.TIME_UNSET) return
@@ -174,6 +197,7 @@ internal class PassthroughWaterLevelPacer(
         const val IEC_WRITE_AHEAD_US = 1_000_000L
         const val POSITION_LEAD_SLACK_US = 100_000L
         const val GAP_MIN_US = 500_000L
+        const val IEC_GAP_MIN_US = 200_000L
         /** Files that carry their sound in long pieces step far each time; a gap is well beyond the usual step. */
         const val GAP_MIN_STEPS = 4
 

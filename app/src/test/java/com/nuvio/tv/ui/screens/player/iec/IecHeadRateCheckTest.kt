@@ -14,12 +14,18 @@ class IecHeadRateCheckTest {
         var head = 0.0
         var firedAt = -1.0
 
-        fun play(seconds: Double, steady: Boolean = true, full: Boolean = true, share: (Double) -> Double) {
+        fun play(
+            seconds: Double,
+            steady: Boolean = true,
+            full: Boolean = true,
+            ranDry: (Double) -> Boolean = { false },
+            share: (Double) -> Double
+        ) {
             val steps = (seconds * 10).toInt()
             repeat(steps) {
                 now += 100_000_000L
                 head += rate * share(now / 1e9) / 10.0
-                if (check.note(now, head.toLong(), rate, steady, full) && firedAt < 0) firedAt = now / 1e9
+                if (check.note(now, head.toLong(), rate, steady, full, ranDry(now / 1e9)) && firedAt < 0) firedAt = now / 1e9
             }
         }
     }
@@ -75,6 +81,59 @@ class IecHeadRateCheckTest {
             run.play(120.0) { share }
             assertEquals("share $share", -1.0, run.firedAt, 0.0)
         }
+    }
+
+    /** Dry at one step of every second. */
+    private fun oncePerSecond(t: Double) = (t % 1.0) < 0.05
+
+    @Test
+    fun `an output that runs dry every second trips a little below its real rate already`() {
+        for (share in listOf(0.82, 0.84, 0.88)) {
+            val run = Run(IecHeadRateCheck(), 192_000)
+            run.play(12.0, ranDry = ::oncePerSecond) { share }
+            assertEquals("share $share", 10.0, run.firedAt, 0.15)
+            assertTrue(run.check.lastWindowSlow)
+        }
+    }
+
+    @Test
+    fun `an output that runs dry but keeps up, or waits for the film, does not trip`() {
+        val keepsUp = Run(IecHeadRateCheck(), 192_000)
+        keepsUp.play(60.0, ranDry = ::oncePerSecond) { 0.95 }
+        assertEquals(-1.0, keepsUp.firedAt, 0.0)
+        val starved = Run(IecHeadRateCheck(), 192_000)
+        starved.play(60.0, full = false, ranDry = ::oncePerSecond) { 0.6 }
+        assertEquals(-1.0, starved.firedAt, 0.0)
+    }
+
+    @Test
+    fun `a dry window with a stalled player thread in it is not judged`() {
+        fun run(gapNanos: Long): IecHeadRateCheck {
+            val check = IecHeadRateCheck()
+            var now = 0L
+            var head = 0.0
+            while (now < 60_000_000_000L) {
+                val stalled = now % 2_000_000_000L == 0L && now > 0L
+                val by = if (stalled) gapNanos else 10_000_000L
+                now += by
+                head += 192_000 * 0.88 * by / 1e9
+                if (check.note(now, head.toLong(), 192_000, steady = true, full = true, ranDry = stalled)) break
+            }
+            return check
+        }
+        assertEquals(3, run(gapNanos = 100_000_000L).offWindows)
+        val stalled = run(gapNanos = 700_000_000L)
+        assertEquals(0, stalled.offWindows)
+        assertTrue(stalled.lastWindowSlow)
+        assertFalse(stalled.lastWindowFull)
+    }
+
+    @Test
+    fun `one dry window does not lower the mark for the next`() {
+        val run = Run(IecHeadRateCheck(), 192_000)
+        run.play(60.0, ranDry = { it in 5.0..5.1 }) { 0.88 }
+        assertEquals(-1.0, run.firedAt, 0.0)
+        assertEquals(0, run.check.offWindows)
     }
 
     @Test

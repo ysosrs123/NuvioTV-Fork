@@ -29,16 +29,25 @@ internal object TvArcAudioOutput {
      */
     @SuppressLint("InlinedApi")
     internal fun matches(hdmiDeviceType: String?, routedType: Int?, outputTypes: Collection<Int>): Boolean {
-        val hasHdmiPort = AudioDeviceInfo.TYPE_HDMI in outputTypes
-        val tvPanel = hdmiDeviceType
-            ?.split(',')
-            ?.map { it.trim() }
-            ?.let { HDMI_DEVICE_TYPE_TV in it }
-            ?: (AudioDeviceInfo.TYPE_BUILTIN_SPEAKER in outputTypes && !hasHdmiPort)
-        if (!tvPanel) return false
+        if (!isTvSet(hdmiDeviceType, outputTypes)) return false
         if (routedType != null) return routedType in ARC_TYPES
-        return !hasHdmiPort && outputTypes.any { it in ARC_TYPES }
+        return AudioDeviceInfo.TYPE_HDMI !in outputTypes && outputTypes.any { it in ARC_TYPES }
     }
+
+    /** Arc runs on the TV itself: the picture stays on whatever happens to the sound output. */
+    fun isTvSet(context: Context): Boolean {
+        val outputs = runCatching {
+            (context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager)
+                ?.getDevices(AudioManager.GET_DEVICES_OUTPUTS)?.map { it.type }
+        }.getOrNull().orEmpty()
+        return isTvSet(hdmiDeviceType(), outputs)
+    }
+
+    internal fun isTvSet(hdmiDeviceType: String?, outputTypes: Collection<Int>): Boolean = hdmiDeviceType
+        ?.split(',')
+        ?.map { it.trim() }
+        ?.let { HDMI_DEVICE_TYPE_TV in it }
+        ?: (AudioDeviceInfo.TYPE_BUILTIN_SPEAKER in outputTypes && AudioDeviceInfo.TYPE_HDMI !in outputTypes)
 
     @SuppressLint("NewApi")
     private fun routedMediaType(audioManager: AudioManager): Int? {

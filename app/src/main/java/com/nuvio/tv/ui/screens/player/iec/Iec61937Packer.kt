@@ -62,7 +62,7 @@ internal object Iec61937Packer {
         require(out.size == burstSize) {
             "DTS-HD burst must be $burstSize bytes, was ${out.size}"
         }
-        out.fill(0)
+        BurstClear.clear(out)
         val accessUnitSize = accessUnit.remaining()
         val wrappedSize = DTSHD_START_CODE_SIZE + accessUnitSize
 
@@ -112,7 +112,7 @@ internal object Iec61937Packer {
 
     /** Fills [out] with an IEC 61937 pause burst for a gap of [gapSamples] at the stream's own rate; the receiver keeps the format. */
     fun packPauseInto(out: ByteArray, gapSamples: Int) {
-        out.fill(0)
+        BurstClear.clear(out)
         if (out.size < DATA_OFFSET + 4) return
         val header = ByteBuffer.wrap(out).order(ByteOrder.LITTLE_ENDIAN)
         header.putShort(0, PREAMBLE1)
@@ -170,7 +170,7 @@ internal object Iec61937Packer {
     ): Boolean {
         require(out.size == burstBytes) { "Dolby burst must be $burstBytes bytes, was ${out.size}" }
         if (size <= 0 || size > burstBytes - DATA_OFFSET || offset < 0 || offset + size > data.size) return false
-        out.fill(0)
+        BurstClear.clear(out)
         val header = ByteBuffer.wrap(out).order(ByteOrder.LITTLE_ENDIAN)
         header.putShort(0, PREAMBLE1)
         header.putShort(2, PREAMBLE2)
@@ -218,7 +218,7 @@ internal object Iec61937Packer {
             size <= burstSize - DATA_OFFSET -> DATA_OFFSET
             else -> return false
         }
-        out.fill(0)
+        BurstClear.clear(out)
         if (dataStart == DATA_OFFSET) {
             val header = ByteBuffer.wrap(out).order(ByteOrder.LITTLE_ENDIAN)
             header.putShort(0, PREAMBLE1)

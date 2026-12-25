@@ -154,7 +154,7 @@ internal class TrueHdMatPacker {
     }
 
     private fun writeHeader() {
-        buffer = synchronized(framePool) { framePool.poll() }?.also { it.fill(0) } ?: ByteArray(MAT_BUFFER_SIZE)
+        buffer = synchronized(framePool) { framePool.poll() }?.also(BurstClear::clear) ?: ByteArray(MAT_BUFFER_SIZE)
         val size = BURST_HEADER_SIZE + MAT_START_CODE.size
         System.arraycopy(MAT_START_CODE, 0, buffer, BURST_HEADER_SIZE, MAT_START_CODE.size)
         bufferCount = size

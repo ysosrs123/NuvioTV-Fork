@@ -42,7 +42,8 @@ internal class PlaybackSpeedAwareAudioSink(
     reducedStartThresholdFrames: Int = 0,
     platformSink: DefaultAudioSink? = null,
     // Encodings the platform sink was pinned to when built; null when it follows the output live.
-    val pinnedOutputEncodings: Set<Int>? = null
+    val pinnedOutputEncodings: Set<Int>? = null,
+    private val nowMs: () -> Long = SystemClock::elapsedRealtime
 ) : ForwardingAudioSink(sink) {
 
     // Set when the sink is built with forcePcm (error recovery). Don't clear on speed reset.
@@ -72,6 +73,10 @@ internal class PlaybackSpeedAwareAudioSink(
 
     @Volatile
     private var listener: AudioSink.Listener? = null
+
+    /** After each new input format, on the playback thread; a track switched while paused is only noticed here. */
+    @Volatile
+    var onConfigured: (() -> Unit)? = null
 
     private val passthroughPacer = PassthroughWaterLevelPacer(onDiagnosticEvent)
     private val ac3AccessUnits = Ac3AccessUnits()
@@ -238,6 +243,7 @@ internal class PlaybackSpeedAwareAudioSink(
         super.configure(inputFormat, specifiedBufferSize, outputChannels)
         passthroughPacer.setIecPacked(iecSink?.isIecActive == true)
         armForwardAnchor(armedBy = "configure")
+        onConfigured?.invoke()
     }
 
     override fun play() {
@@ -287,6 +293,13 @@ internal class PlaybackSpeedAwareAudioSink(
             evaluateForwardAnchor(buffer, presentationTimeUs)
         }
         val passthrough = passthroughPacer.appliesTo(currentInputFormat)
+        if (passthrough && passthroughPacer.jumpsAt(presentationTimeUs)) {
+            val iecWasActive = iecSink?.isIecActive == true
+            val restarted = iecSink?.startAfterJump() != false
+            noteIecFallbackIfFlipped(iecWasActive)
+            if (!restarted) return false
+            passthroughPacer.onJump(presentationTimeUs, nowMs())
+        }
         if (passthrough &&
             !passthroughPacer.shouldAcceptBuffer(presentationTimeUs, nowMs(), playbackSpeed)
         ) {
@@ -421,8 +434,6 @@ internal class PlaybackSpeedAwareAudioSink(
     private fun normalizeSpeed(speed: Float): Float {
         return speed.takeIf { it > 0f } ?: 1f
     }
-
-    private fun nowMs(): Long = SystemClock.elapsedRealtime()
 
     /**
      * Formats that devices may try to play via passthrough/offload and that Bluetooth cannot carry.
