@@ -1,5 +1,7 @@
 package com.nuvio.tv.data.local
 
+import androidx.datastore.preferences.core.MutablePreferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
@@ -43,7 +45,14 @@ data class TraktAuthState(
     val expiresAt: Long? = null,
     val pollInterval: Int? = null,
     /** The profile this was read for, so a renewed sign-in goes back to it after a profile switch. */
-    val profileId: Int? = null
+    val profileId: Int? = null,
+    /** The Trakt app this sign-in was made with; null when it is older than this note. */
+    val clientId: String? = null,
+    val deviceClientId: String? = null,
+    /** Trakt refuses the app of this sign-in, and the viewer has been told. */
+    val appRefused: Boolean = false,
+    /** Whose older sign-in Trakt ended, until somebody signs in again. */
+    val endedAccount: String? = null
 ) {
     val isAuthenticated: Boolean
         get() = !accessToken.isNullOrBlank() && !refreshToken.isNullOrBlank()
@@ -65,9 +74,14 @@ class TraktAuthDataStore @Inject constructor(
     private val createdAtKey = longPreferencesKey("created_at")
     private val expiresInKey = intPreferencesKey("expires_in")
 
+    private val clientIdKey = stringPreferencesKey("client_id")
+    private val appRefusedKey = booleanPreferencesKey("app_refused")
+    private val endedAccountKey = stringPreferencesKey("ended_account")
+
     private val usernameKey = stringPreferencesKey("username")
     private val userSlugKey = stringPreferencesKey("user_slug")
 
+    private val deviceClientIdKey = stringPreferencesKey("device_client_id")
     private val deviceCodeKey = stringPreferencesKey("device_code")
     private val userCodeKey = stringPreferencesKey("user_code")
     private val verificationUrlKey = stringPreferencesKey("verification_url")
@@ -91,7 +105,11 @@ class TraktAuthDataStore @Inject constructor(
                 userCode = preferences[userCodeKey],
                 verificationUrl = preferences[verificationUrlKey],
                 expiresAt = preferences[expiresAtKey],
-                pollInterval = preferences[pollIntervalKey]
+                pollInterval = preferences[pollIntervalKey],
+                clientId = preferences[clientIdKey],
+                deviceClientId = preferences[deviceClientIdKey],
+                appRefused = preferences[appRefusedKey] == true,
+                endedAccount = preferences[endedAccountKey]
             )
         }
     }
@@ -119,17 +137,23 @@ class TraktAuthDataStore @Inject constructor(
             verificationUrl = prefs[verificationUrlKey],
             expiresAt = prefs[expiresAtKey],
             pollInterval = prefs[pollIntervalKey],
-            profileId = profileId
+            profileId = profileId,
+            clientId = prefs[clientIdKey],
+            deviceClientId = prefs[deviceClientIdKey],
+            appRefused = prefs[appRefusedKey] == true,
+            endedAccount = prefs[endedAccountKey]
         )
     }
 
-    suspend fun saveToken(token: TraktTokenResponseDto, profileId: Int? = null) {
+    suspend fun saveToken(token: TraktTokenResponseDto, profileId: Int?, clientId: String) {
+        store(profileId ?: profileManager.activeProfileId.value).edit { writeToken(it, token, clientId) }
+    }
+
+    /** A sign-in the viewer just made. Nothing of the one it may replace is left, its account name included. */
+    suspend fun startSignIn(token: TraktTokenResponseDto, profileId: Int?, clientId: String) {
         store(profileId ?: profileManager.activeProfileId.value).edit { preferences ->
-            preferences[accessTokenKey] = token.accessToken
-            preferences[refreshTokenKey] = token.refreshToken
-            preferences[tokenTypeKey] = token.tokenType
-            preferences[createdAtKey] = token.createdAt
-            preferences[expiresInKey] = normalizeTraktTokenLifetimeSeconds(token.expiresIn)
+            clearSignIn(preferences)
+            writeToken(preferences, token, clientId)
         }
     }
 
@@ -148,7 +172,7 @@ class TraktAuthDataStore @Inject constructor(
         }
     }
 
-    suspend fun saveDeviceFlow(data: TraktDeviceCodeResponseDto) {
+    suspend fun saveDeviceFlow(data: TraktDeviceCodeResponseDto, clientId: String) {
         val now = System.currentTimeMillis()
         store().edit { preferences ->
             preferences[deviceCodeKey] = data.deviceCode
@@ -156,6 +180,7 @@ class TraktAuthDataStore @Inject constructor(
             preferences[verificationUrlKey] = data.verificationUrl
             preferences[expiresAtKey] = now + (data.expiresIn * 1000L)
             preferences[pollIntervalKey] = data.interval
+            preferences[deviceClientIdKey] = clientId
         }
     }
 
@@ -172,23 +197,60 @@ class TraktAuthDataStore @Inject constructor(
             preferences.remove(verificationUrlKey)
             preferences.remove(expiresAtKey)
             preferences.remove(pollIntervalKey)
+            preferences.remove(deviceClientIdKey)
+        }
+    }
+
+    /** Returns true the first time, so the viewer hears about it once. With [token], only while that is still the sign-in. */
+    suspend fun setAppRefused(refused: Boolean, profileId: Int?, token: String? = null): Boolean {
+        var changed = false
+        store(profileId ?: profileManager.activeProfileId.value).edit { preferences ->
+            changed = false
+            if (token != null && preferences[accessTokenKey] != token) return@edit
+            changed = (preferences[appRefusedKey] == true) != refused
+            if (refused) preferences[appRefusedKey] = true else preferences.remove(appRefusedKey)
+        }
+        return changed
+    }
+
+    /** Ends a sign-in but keeps whose it was, so what still waits for that account can go out after a new sign-in. */
+    suspend fun endKeepingAccount(profileId: Int?) {
+        store(profileId ?: profileManager.activeProfileId.value).edit { preferences ->
+            val account = preferences[userSlugKey]?.takeIf { it.isNotBlank() } ?: preferences[usernameKey]?.takeIf { it.isNotBlank() }
+            clearSignIn(preferences)
+            if (account != null) preferences[endedAccountKey] = account
         }
     }
 
     suspend fun clearAuth(profileId: Int? = null) {
-        store(profileId ?: profileManager.activeProfileId.value).edit { preferences ->
-            preferences.remove(accessTokenKey)
-            preferences.remove(refreshTokenKey)
-            preferences.remove(tokenTypeKey)
-            preferences.remove(createdAtKey)
-            preferences.remove(expiresInKey)
-            preferences.remove(usernameKey)
-            preferences.remove(userSlugKey)
-            preferences.remove(deviceCodeKey)
-            preferences.remove(userCodeKey)
-            preferences.remove(verificationUrlKey)
-            preferences.remove(expiresAtKey)
-            preferences.remove(pollIntervalKey)
-        }
+        store(profileId ?: profileManager.activeProfileId.value).edit { clearSignIn(it) }
+    }
+
+    private fun writeToken(preferences: MutablePreferences, token: TraktTokenResponseDto, clientId: String) {
+        preferences[accessTokenKey] = token.accessToken
+        preferences[refreshTokenKey] = token.refreshToken
+        preferences[tokenTypeKey] = token.tokenType
+        preferences[createdAtKey] = token.createdAt
+        preferences[expiresInKey] = normalizeTraktTokenLifetimeSeconds(token.expiresIn)
+        preferences[clientIdKey] = clientId
+    }
+
+    private fun clearSignIn(preferences: MutablePreferences) {
+        preferences.remove(accessTokenKey)
+        preferences.remove(refreshTokenKey)
+        preferences.remove(tokenTypeKey)
+        preferences.remove(createdAtKey)
+        preferences.remove(expiresInKey)
+        preferences.remove(clientIdKey)
+        preferences.remove(appRefusedKey)
+        preferences.remove(endedAccountKey)
+        preferences.remove(usernameKey)
+        preferences.remove(userSlugKey)
+        preferences.remove(deviceCodeKey)
+        preferences.remove(userCodeKey)
+        preferences.remove(verificationUrlKey)
+        preferences.remove(expiresAtKey)
+        preferences.remove(pollIntervalKey)
+        preferences.remove(deviceClientIdKey)
     }
 }

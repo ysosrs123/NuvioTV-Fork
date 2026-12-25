@@ -12,6 +12,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
@@ -23,6 +24,7 @@ import com.nuvio.tv.data.local.WatchProgressSource
 import com.nuvio.tv.data.simkl.SimklConnectionMode
 import com.nuvio.tv.domain.model.LibrarySourceMode
 import com.nuvio.tv.ui.theme.NuvioTheme
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -221,6 +223,27 @@ class TrackingSettingsOverviewTest {
         }
 
         composeRule.onNodeWithText(context.getString(R.string.action_retry)).assertExists()
+    }
+
+    @Test
+    fun aRefusedSignInOffersANewOne() {
+        var started = 0
+        composeRule.setContent {
+            NuvioTheme {
+                TraktAccountDialog(
+                    state = TraktUiState(mode = TraktConnectionMode.CONNECTED, needsNewSignIn = true),
+                    onStartConnection = { started++ },
+                    onRetryPolling = {},
+                    onSync = {},
+                    onDisconnect = {},
+                    onDismiss = {}
+                )
+            }
+        }
+
+        composeRule.onNodeWithText(context.getString(R.string.trakt_needs_new_sign_in)).assertExists()
+        composeRule.onNodeWithText(context.getString(R.string.trakt_sign_in_again)).performClick()
+        composeRule.runOnIdle { assertEquals(1, started) }
     }
 
     @Test

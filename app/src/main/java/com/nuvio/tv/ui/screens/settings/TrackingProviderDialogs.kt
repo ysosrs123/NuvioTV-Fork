@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.ui.focus.onFocusChanged
 import com.nuvio.tv.ui.v2.components.arcControlSurface
 import com.nuvio.tv.ui.v2.components.arcControlLine
+import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
 import com.nuvio.tv.ui.v2.components.arcControlFocusFill
 import com.nuvio.tv.ui.v2.components.arcControlFocusContent
 import com.nuvio.tv.ui.v2.components.ArcLook
@@ -100,17 +101,24 @@ internal fun TraktAccountDialog(
                 brand = TrackingDialogBrand.TRAKT,
                 logo = logo,
                 logoContentDescription = stringResource(R.string.cd_trakt_logo),
-                connectedLabel = stringResource(
-                    R.string.trakt_connected_as,
-                    state.username ?: stringResource(R.string.trakt_user_fallback)
+                connectedLabel = if (state.needsNewSignIn) {
+                    stringResource(R.string.trakt_needs_new_sign_in)
+                } else {
+                    stringResource(
+                        R.string.trakt_connected_as,
+                        state.username ?: stringResource(R.string.trakt_user_fallback)
+                    )
+                },
+                connectedDescription = stringResource(
+                    if (state.needsNewSignIn) R.string.trakt_needs_new_sign_in_why else R.string.trakt_description
                 ),
-                connectedDescription = stringResource(R.string.trakt_description),
                 statusMessage = state.statusMessage,
                 errorMessage = state.errorMessage,
                 isLoading = state.isLoading,
                 onDisconnect = onDisconnect,
-                onSync = onSync,
-                tokenRefreshText = state.tokenExpiresAtMillis?.let { expiresAt ->
+                onSync = if (state.needsNewSignIn) onStartConnection else onSync,
+                primaryLabel = if (state.needsNewSignIn) stringResource(R.string.trakt_sign_in_again) else null,
+                tokenRefreshText = state.tokenExpiresAtMillis?.takeUnless { state.needsNewSignIn }?.let { expiresAt ->
                     stringResource(
                         R.string.trakt_token_refreshes,
                         formatTrackingDuration((expiresAt - System.currentTimeMillis()).coerceAtLeast(0L))
@@ -501,6 +509,7 @@ internal fun ConnectedTrackingAccountContent(
     isLoading: Boolean,
     onDisconnect: () -> Unit,
     onSync: (() -> Unit)? = null,
+    primaryLabel: String? = null,
     tokenRefreshText: String? = null,
     stats: TraktCachedStats? = null,
     isStatsLoading: Boolean = false,
@@ -543,11 +552,14 @@ internal fun ConnectedTrackingAccountContent(
     }
     extraContent?.invoke()
     if (onSync != null) {
+        val primaryFocusRequester = remember { FocusRequester() }
+        if (primaryLabel != null) LaunchedEffect(Unit) { primaryFocusRequester.requestFocusAfterFrames() }
         TrackingBrandPrimaryButton(
-            label = stringResource(R.string.simkl_sync_now),
+            label = primaryLabel ?: stringResource(R.string.simkl_sync_now),
             loading = isLoading,
             enabled = !isLoading,
-            onClick = onSync
+            onClick = onSync,
+            modifier = Modifier.focusRequester(primaryFocusRequester)
         )
     }
     val visibleStatus = errorMessage ?: statusMessage
@@ -716,7 +728,8 @@ private fun TrackingBrandPrimaryButton(
     label: String,
     loading: Boolean,
     enabled: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     // The Standard Look's white button on the brand card; the other looks draw their own control and focus.
     val standard = arcLook() == ArcLook.STANDARD
@@ -727,7 +740,7 @@ private fun TrackingBrandPrimaryButton(
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .height(48.dp)
             .onFocusChanged { focused = it.isFocused }

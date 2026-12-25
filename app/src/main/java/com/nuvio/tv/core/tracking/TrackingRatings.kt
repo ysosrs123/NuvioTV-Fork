@@ -95,7 +95,7 @@ class TrackingRatings @Inject constructor(
 
     private fun provider(media: TrackingMediaReference): TrackingRatingProvider? {
         val source = source.value ?: return null
-        if (!trackingProviders.isAuthenticated(source)) return null
+        if (!trackingProviders.isKnownAuthenticated(source)) return null
         return providersById[source]?.takeIf { it.supports(media) }
     }
 

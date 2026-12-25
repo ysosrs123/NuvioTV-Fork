@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_app_changed_sign_in_again">Trakt needs a new sign-in. Sign in to Trakt again in Settings > Tracking.</string>
+    <string name="licenses_attributions_trakt_notice" translatable="false">Nuvio Arc uses Trakt but is not endorsed or certified by Trakt.</string>
+    <string name="trakt_needs_new_sign_in">Trakt needs a new sign-in</string>
+    <string name="trakt_needs_new_sign_in_why">Trakt no longer accepts Arc\'s earlier sign-in.</string>
+    <string name="trakt_sign_in_again">Sign in again</string>
+</resources>

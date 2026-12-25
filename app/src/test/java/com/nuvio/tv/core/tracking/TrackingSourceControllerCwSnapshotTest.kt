@@ -59,12 +59,12 @@ class TrackingSourceControllerCwSnapshotTest {
         val settings = mockk<TraktSettingsDataStore>(relaxed = true) { coEvery { getWatchProgressSource(1) } returns WatchProgressSource.NUVIO_SYNC }
         val provider = mockk<TrackingProgressProvider>(relaxed = true) { every { providerId } returns TrackingProviderId.TRAKT }
         val watchedItems = mockk<WatchedItemsPreferences>(relaxed = true) {
-            coEvery { clearAllKeepingPendingProviderMarks(1) } answers { activeProfile.value = 2 }
+            coEvery { setAsideKeepingPendingProviderMarks(1) } answers { activeProfile.value = 2 }
         }
 
         controller(activeProfile, settings, setOf(provider), watchedItems).selectWatchProgressSource(WatchProgressSource.TRAKT)
 
-        coVerify(exactly = 1) { watchedItems.clearAllKeepingPendingProviderMarks(1) }
+        coVerify(exactly = 1) { watchedItems.setAsideKeepingPendingProviderMarks(1) }
         coVerify(exactly = 0) { provider.refresh(any()) }
     }
 
@@ -77,7 +77,7 @@ class TrackingSourceControllerCwSnapshotTest {
         cwCache: ContinueWatchingEnrichmentCache = mockk(relaxed = true)
     ) = TrackingSourceController(
         settings, TrackingProgressProviderRegistry(providers), TrackingLibraryProviderRegistry(emptySet()),
-        mockk(relaxed = true), watchedItems, mockk(relaxed = true), mockk(relaxed = true),
+        mockk(relaxed = true), watchedItems, mockk(relaxed = true),
         holder, cwCache, profileManagerMock(activeProfile)
     )
 
@@ -97,7 +97,7 @@ class TrackingSourceControllerCwSnapshotTest {
 
         verify(exactly = 1) { holder.clearStoredIds(1) }
         verify(exactly = 0) { holder.clearStoredIds(neq(1)) }
-        coVerify(exactly = 0) { watchedItems.clearAllKeepingPendingProviderMarks(any()) }
+        coVerify(exactly = 0) { watchedItems.setAsideKeepingPendingProviderMarks(any()) }
         coVerify(exactly = 0) { provider.refresh(any()) }
     }
 
@@ -155,10 +155,9 @@ class TrackingSourceControllerCwSnapshotTest {
         val settings = mockk<TraktSettingsDataStore>(relaxed = true) { coEvery { getWatchProgressSource(1) } returns WatchProgressSource.NUVIO_SYNC }
         val provider = mockk<TrackingProgressProvider>(relaxed = true) {
             every { providerId } returns TrackingProviderId.TRAKT
-            every { clearsLocalProgressOnSelection } returns false
         }
         val watchedItems = mockk<WatchedItemsPreferences>(relaxed = true) {
-            coEvery { clearAllKeepingPendingProviderMarks(1) } answers { onClear(holder) }
+            coEvery { setAsideKeepingPendingProviderMarks(1) } answers { onClear(holder) }
         }
         return TraktSelection(profile1Store, holder, provider, controller(activeProfile, settings, setOf(provider), watchedItems, holder))
     }

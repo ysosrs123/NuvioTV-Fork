@@ -1,5 +1,6 @@
 package com.nuvio.tv.data.floppy
 
+import com.nuvio.tv.core.profile.FirstUseStateFlow
 import com.nuvio.tv.core.tracking.TrackingCapability
 import com.nuvio.tv.core.tracking.TrackingHistoryItem
 import com.nuvio.tv.core.tracking.TrackingHistoryWriter
@@ -37,9 +38,11 @@ class FloppyTrackingProvider @Inject constructor(
         setOf(TrackingCapability.AUTHENTICATION, TrackingCapability.SCROBBLE, TrackingCapability.WATCHED_WRITE)
     )
 
-    override val isAuthenticated: StateFlow<Boolean> = store.state
-        .map { it.isAuthenticated }
-        .stateIn(CoroutineScope(SupervisorJob() + Dispatchers.IO), SharingStarted.Eagerly, store.state.value.isAuthenticated)
+    override val isAuthenticated: StateFlow<Boolean> = FirstUseStateFlow(Dispatchers.IO) {
+        store.state
+            .map { it.isAuthenticated }
+            .stateIn(CoroutineScope(SupervisorJob() + Dispatchers.IO), SharingStarted.Eagerly, store.state.value.isAuthenticated)
+    }
 }
 
 @Singleton

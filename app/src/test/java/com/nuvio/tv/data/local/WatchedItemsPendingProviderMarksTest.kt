@@ -51,16 +51,52 @@ class WatchedItemsPendingProviderMarksTest {
     }
 
     @Test
-    fun `a source switch keeps pending marks and drops everything else`() = runTest {
+    fun `a source switch keeps pending marks and hides everything else`() = runTest {
         val preferences = harness()
         preferences.markAsWatched(item(VIDEO), profileId = 1, pendingProviderMark = true)
         preferences.markAsWatched(item(MOVIE), profileId = 1)
         preferences.markAsWatched(item("tt_show", season = 1, episode = 2), profileId = 1)
 
-        preferences.clearAllKeepingPendingProviderMarks(profileId = 1)
+        preferences.setAsideKeepingPendingProviderMarks(profileId = 1)
 
         assertEquals(listOf(VIDEO), preferences.getAllItems(1).map { it.contentId })
         assertEquals(setOf(VIDEO), preferences.observePendingProviderMarks(1).first())
+    }
+
+    @Test
+    fun `what a source switch hid comes back`() = runTest {
+        val preferences = harness()
+        preferences.markAsWatched(item(MOVIE), profileId = 1)
+        preferences.markAsWatched(item("tt_show", season = 1, episode = 2), profileId = 1)
+
+        preferences.setAsideKeepingPendingProviderMarks(profileId = 1)
+        assertEquals(emptyList<WatchedItem>(), preferences.getAllItems(1))
+        preferences.markAsWatched(item(MOVIE, watchedAt = 99L), profileId = 1)
+        // From one provider to the next: nothing set aside earlier is lost.
+        preferences.setAsideKeepingPendingProviderMarks(profileId = 1)
+        preferences.markAsWatched(item("tt_show", season = 1, episode = 3), profileId = 1)
+        preferences.restoreSetAside(profileId = 1)
+
+        assertEquals(
+            setOf(MOVIE to 99L, "tt_show" to 10L),
+            preferences.getAllItems(1).map { it.contentId to it.watchedAt }.toSet()
+        )
+        assertEquals(setOf(null, 2, 3), preferences.getAllItems(1).map { it.episode }.toSet())
+        assertEquals(3, preferences.getAllItems(1).size)
+    }
+
+    @Test
+    fun `a mark taken off while a provider is the source does not come back`() = runTest {
+        val preferences = harness()
+        preferences.markAsWatched(item(MOVIE), profileId = 1)
+        listOf(1, 2, 3).forEach { preferences.markAsWatched(item("tt_show", season = 1, episode = it), profileId = 1) }
+        preferences.setAsideKeepingPendingProviderMarks(profileId = 1)
+
+        preferences.unmarkAsWatched(MOVIE, profileId = 1)
+        preferences.unmarkAsWatchedBatch("tt_show", listOf(1 to 1, 1 to 2), profileId = 1)
+        preferences.restoreSetAside(profileId = 1)
+
+        assertEquals(listOf(3), preferences.getAllItems(1).map { it.episode })
     }
 
     @Test

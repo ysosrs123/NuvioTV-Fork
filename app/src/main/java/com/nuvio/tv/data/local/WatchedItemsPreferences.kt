@@ -11,6 +11,7 @@ import com.nuvio.tv.domain.model.WatchedItem
 import com.nuvio.tv.domain.model.WatchedMutationKey
 import com.nuvio.tv.domain.model.mutationKey
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.isActive
@@ -69,6 +70,10 @@ class WatchedItemsPreferences @Inject constructor(
     // decides what shows as watched, and it may never know an item, such as an add-on's YouTube
     // video, so these marks are read alongside it until it reports them or they are unmarked.
     private val pendingProviderMarksKey = stringSetPreferencesKey("pending_provider_watched_marks")
+
+    // What this box had marked when a tracking provider became the watch progress source. The provider's
+    // data decides while it is the source, so these stay out of sight until Nuvio Sync is chosen again.
+    private val setAsideItemsKey = stringSetPreferencesKey("set_aside_watched_items")
 
     suspend fun getLastSuccessfulPushMs(profileId: Int = profileManager.activeProfileId.value, generation: WatchedItemsGeneration? = null): Long {
         val prefs = owner(profileId, generation).readPreferences(generation?.epoch)
@@ -242,6 +247,7 @@ class WatchedItemsPreferences @Inject constructor(
                 decoder.key(json) == removeKey
             }
             preferences[watchedItemsKey] = filtered.toSet()
+            dropSetAside(preferences, decoder, setOf(removeKey))
             if (season == null && episode == null) {
                 val pending = preferences[pendingProviderMarksKey].orEmpty()
                 if (contentId in pending) preferences[pendingProviderMarksKey] = pending - contentId
@@ -276,6 +282,7 @@ class WatchedItemsPreferences @Inject constructor(
                 decoder.key(json) in removeKeys
             }
             preferences[watchedItemsKey] = filtered.toSet()
+            dropSetAside(preferences, decoder, removeKeys)
         }
     }
 
@@ -394,21 +401,25 @@ class WatchedItemsPreferences @Inject constructor(
             preferences.remove(deltaCursorKey)
             preferences.remove(deltaInitializedKey)
             preferences.remove(pendingProviderMarksKey)
+            preferences.remove(setAsideItemsKey)
         }
     }
 
     /**
-     * [clearAll] for a change of watch progress source, except for the pending provider marks,
-     * which no source can bring back.
+     * Empties the list for a tracking provider that becomes the watch progress source. The pending provider
+     * marks stay, and everything else is set aside for [restoreSetAside].
      */
-    suspend fun clearAllKeepingPendingProviderMarks(profileId: Int = profileManager.activeProfileId.value) {
+    suspend fun setAsideKeepingPendingProviderMarks(profileId: Int = profileManager.activeProfileId.value) {
         owner(profileId).edit(reset = true) { preferences, decoder ->
             val pending = preferences[pendingProviderMarksKey].orEmpty()
             val current = preferences[watchedItemsKey].orEmpty()
+            val aside = preferences[setAsideItemsKey].orEmpty()
+            decoder.decode(aside + current)
+            val merged = withMissing(current, aside, decoder)
+            if (merged.isNotEmpty()) preferences[setAsideItemsKey] = merged
             val kept = if (pending.isEmpty()) {
                 emptySet()
             } else {
-                decoder.decode(current)
                 current.filterTo(linkedSetOf()) { json ->
                     val key = decoder.key(json)
                     key != null && key.season == null && key.episode == null && key.contentId in pending
@@ -426,4 +437,28 @@ class WatchedItemsPreferences @Inject constructor(
         }
     }
 
+    /** Brings back what [setAsideKeepingPendingProviderMarks] set aside. A mark made since then wins. */
+    suspend fun restoreSetAside(profileId: Int = profileManager.activeProfileId.value) {
+        owner(profileId).edit { preferences, decoder ->
+            val aside = preferences[setAsideItemsKey].orEmpty()
+            if (aside.isEmpty()) return@edit
+            val current = preferences[watchedItemsKey].orEmpty()
+            decoder.decode(aside + current)
+            preferences[watchedItemsKey] = withMissing(current, aside, decoder)
+            preferences.remove(setAsideItemsKey)
+        }
+    }
+
+    private fun withMissing(first: Set<String>, second: Set<String>, decoder: WatchedItemsDecoder): Set<String> {
+        val known = first.mapNotNullTo(HashSet()) { json -> decoder.key(json) }
+        return first + second.filter { json -> decoder.key(json)?.let(known::add) == true }
+    }
+
+    private fun dropSetAside(preferences: MutablePreferences, decoder: WatchedItemsDecoder, keys: Set<WatchedMutationKey>) {
+        val aside = preferences[setAsideItemsKey].orEmpty()
+        if (aside.isEmpty()) return
+        decoder.decode(aside + preferences[watchedItemsKey].orEmpty())
+        val left = aside.filterNotTo(linkedSetOf()) { json -> decoder.key(json) in keys }
+        if (left.size != aside.size) preferences[setAsideItemsKey] = left
+    }
 }

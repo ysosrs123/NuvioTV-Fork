@@ -84,6 +84,32 @@ class TrackerMarkRetryCoreTest {
         assertTrue(trakt.sent.isEmpty())
     }
 
+    @Test fun aMarkOutlivesAnEndedSignInAndGoesOnlyToTheSameAccount() = runTest {
+        val store = MemoryStore()
+        val trakt = FakeWriter(TrackingProviderId.TRAKT)
+        var now = 1_000L
+        var connected = false
+        var signedIn: String? = null
+        val core = TrackerMarkRetryCore(store, { trakt }, { connected }, { 1 }, { now }, { _, _, ended -> signedIn ?: "viewer".takeIf { ended } })
+        core.noteFailedStops(1, TrackingScrobbleEvent(episode, 95.0), failure)
+        assertEquals("viewer", store.marks.single().account)
+
+        core.retry()
+        now += TrackerMarkRetryCore.MAX_AGE_MS + 1
+        connected = true
+        assertEquals(0, core.retry())
+        assertEquals(0, store.marks.single().attempts)
+
+        signedIn = "viewer"
+        assertEquals(1, core.retry())
+        assertEquals(listOf(1 to TrackingHistoryItem(episode, 1_000L)), trakt.sent)
+
+        core.noteFailedStops(1, TrackingScrobbleEvent(episode, 95.0), failure)
+        signedIn = "someone-else"
+        assertEquals(0, core.retry())
+        assertTrue(store.marks.isEmpty())
+    }
+
     @Test fun aLaterEndTheTrackerTookDropsTheKeptMark() = runTest {
         val (store, trakt, core) = setUp()
         core.noteFailedStops(1, TrackingScrobbleEvent(episode, 95.0), failure)

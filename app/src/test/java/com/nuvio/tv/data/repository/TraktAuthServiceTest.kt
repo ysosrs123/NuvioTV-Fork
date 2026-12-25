@@ -1,6 +1,10 @@
 package com.nuvio.tv.data.repository
 
 import android.content.Context
+import com.nuvio.tv.BuildConfig
+import com.nuvio.tv.core.trakt.TraktApp
+import com.nuvio.tv.core.trakt.TraktApps
+import com.nuvio.tv.core.trakt.TraktTokenApps
 import com.nuvio.tv.data.local.AuthSessionNoticeDataStore
 import com.nuvio.tv.data.local.TraktAuthDataStore
 import com.nuvio.tv.data.local.TraktAuthState
@@ -44,7 +48,7 @@ class TraktAuthServiceTest {
             traktApi = traktApi,
             traktAuthDataStore = traktAuthDataStore,
             authSessionNoticeDataStore = authSessionNoticeDataStore
-        )
+        ).apply { apps = oneApp }
 
         assertFalse(service.refreshTokenIfNeeded(force = true))
         assertEquals(2_000L, currentTime)
@@ -91,7 +95,7 @@ class TraktAuthServiceTest {
             traktApi = traktApi,
             traktAuthDataStore = traktAuthDataStore,
             authSessionNoticeDataStore = authSessionNoticeDataStore
-        )
+        ).apply { apps = oneApp }
 
         assertFalse(service.refreshTokenIfNeeded(force = true))
         assertFalse(service.refreshTokenIfNeeded(force = true))
@@ -112,7 +116,9 @@ class TraktAuthServiceTest {
         createdAt = System.currentTimeMillis() / 1000L
     )
 
-    private fun service() = TraktAuthService(mockk<Context>(relaxed = true), api, store, notices)
+    /** One app with a secret, whatever this build was made with. */
+    private val oneApp = TraktApps(TraktApp(BuildConfig.TRAKT_CLIENT_ID, "secret"), null)
+    private fun service() = TraktAuthService(mockk<Context>(relaxed = true), api, store, notices).apply { apps = oneApp }
 
     @Test
     fun `leaving the screen during a renewal still saves the new sign-in, to the profile it belongs to`() = runTest {
@@ -126,7 +132,7 @@ class TraktAuthServiceTest {
         answer.complete(Response.success(renewed))
         screen.join()
 
-        coVerify(exactly = 1) { store.saveToken(renewed, 3) }
+        coVerify(exactly = 1) { store.saveToken(renewed, 3, BuildConfig.TRAKT_CLIENT_ID) }
     }
 
     @Test
@@ -152,7 +158,7 @@ class TraktAuthServiceTest {
 
         assertTrue(service().refreshTokenIfNeeded())
 
-        coVerify(exactly = 1) { store.saveToken(renewed, null) }
+        coVerify(exactly = 1) { store.saveToken(renewed, null, BuildConfig.TRAKT_CLIENT_ID) }
         coVerify(exactly = 0) { store.clearAuth(any()) }
     }
 
@@ -176,6 +182,77 @@ class TraktAuthServiceTest {
         assertEquals(4, signIn.size)
         assertTrue(signIn.all { it.startsWith(TRAKT_AUTH_URL) })
         assertTrue((paths - signIn.toSet()).none { it.startsWith("http") })
+    }
+
+    private val twoApps = TraktApps(TraktApp("new-app", null), TraktApp("old-app", "old-secret"))
+    private fun twoAppService() = service().apply { apps = twoApps }
+    private fun freshState() = authenticatedState().copy(createdAt = System.currentTimeMillis() / 1000L)
+
+    @Test
+    fun `an older sign-in is renewed with the app it was made with`() = runTest {
+        coEvery { store.getCurrentState() } returns authenticatedState()
+        coEvery { api.refreshToken(any(), any()) } returns Response.success(renewed)
+
+        assertTrue(twoAppService().refreshTokenIfNeeded())
+
+        coVerify(exactly = 1) { api.refreshToken(match { it.clientId == "old-app" && it.clientSecret == "old-secret" }, "old-app") }
+        coVerify(exactly = 1) { store.saveToken(renewed, null, "old-app") }
+    }
+
+    @Test
+    fun `a new sign-in is renewed with the new app and no secret`() = runTest {
+        coEvery { store.getCurrentState() } returns authenticatedState().copy(clientId = "new-app")
+        coEvery { api.refreshToken(any(), any()) } returns Response.success(renewed)
+
+        assertTrue(twoAppService().refreshTokenIfNeeded())
+
+        coVerify(exactly = 1) { api.refreshToken(match { it.clientId == "new-app" && it.clientSecret == null }, null) }
+        coVerify(exactly = 1) { store.saveToken(renewed, null, "new-app") }
+    }
+
+    @Test
+    fun `the only app being refused never ends a sign-in`() = runTest {
+        coEvery { store.getCurrentState() } returns authenticatedState()
+        coEvery { api.refreshToken(any()) } answers { Response.error(401, "{\"error\":\"invalid_client\"}".toResponseBody()) }
+
+        assertFalse(service().refreshTokenIfNeeded())
+
+        coVerify(exactly = 0) { store.endKeepingAccount(any()) }
+        coVerify(exactly = 0) { store.clearAuth(any()) }
+        coVerify(exactly = 0) { notices.markTraktAppChanged() }
+    }
+
+    @Test
+    fun `a block at Trakt's front door does not touch an older sign-in`() = runTest {
+        coEvery { store.getCurrentState() } returns freshState()
+        coEvery { api.getLastActivities(any()) } answers { Response.error(403, "error code: 1010".toResponseBody()) }
+
+        twoAppService().executeAuthorizedRequest { api.getLastActivities(it) }
+
+        coVerify(exactly = 0) { api.refreshToken(any(), any()) }
+        coVerify(exactly = 0) { notices.markTraktAppChanged() }
+    }
+
+    @Test
+    fun `a request with an older sign-in names the older app`() = runTest {
+        coEvery { store.getCurrentState() } returns freshState().copy(accessToken = "older-token")
+        coEvery { api.getLastActivities(any()) } answers { Response.error(404, "".toResponseBody()) }
+
+        twoAppService().executeAuthorizedRequest { api.getLastActivities(it) }
+
+        assertEquals("old-app", TraktTokenApps.clientIdFor("Bearer older-token"))
+        assertNull(TraktTokenApps.clientIdFor("Bearer another-token"))
+        assertNull(TraktTokenApps.clientIdFor(null))
+    }
+
+    @Test
+    fun `a code asked for with the older app is not used up by the new one`() = runTest {
+        coEvery { store.getCurrentState() } returns TraktAuthState(deviceCode = "code", expiresAt = Long.MAX_VALUE)
+
+        assertEquals(TraktTokenPollResult.Expired, twoAppService().pollDeviceToken())
+
+        coVerify(exactly = 1) { store.clearDeviceFlow() }
+        coVerify(exactly = 0) { api.requestDeviceToken(any()) }
     }
 
     private fun authenticatedState(): TraktAuthState {

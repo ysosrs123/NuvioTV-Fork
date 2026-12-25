@@ -1,6 +1,8 @@
 package com.nuvio.tv.core.tracking
 
+import com.nuvio.tv.core.profile.valueIfKnown
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -68,13 +70,16 @@ class TrackingProviderRegistry private constructor(providers: Collection<Trackin
 
     fun isAuthenticated(id: TrackingProviderId): Boolean = providersById[id]?.isAuthenticated?.value == true
 
+    /** Signed in as far as is known by now. Never waits for the saved sign-in, so it is safe while a screen is drawn. */
+    fun isKnownAuthenticated(id: TrackingProviderId): Boolean = providersById[id]?.isAuthenticated?.valueIfKnown() == true
+
     fun connectedProviderIds(): Set<TrackingProviderId> = providers()
         .filter { it.isAuthenticated.value }
         .mapTo(linkedSetOf()) { it.descriptor.id }
 
-    fun connectedScrobblers(): List<TrackingScrobbler> = providers()
+    suspend fun connectedScrobblers(): List<TrackingScrobbler> = providers()
         .filter { provider ->
-            provider.isAuthenticated.value && TrackingCapability.SCROBBLE in provider.descriptor.capabilities
+            provider.isAuthenticated.first() && TrackingCapability.SCROBBLE in provider.descriptor.capabilities
         }
         .mapNotNull(TrackingProvider::scrobbler)
 }

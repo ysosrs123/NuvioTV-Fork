@@ -5,6 +5,8 @@ import android.util.Log
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.nuvio.tv.core.profile.ProfileManager
+import com.nuvio.tv.data.local.TraktAuthDataStore
+import com.nuvio.tv.data.trakt.traktAccount
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -25,7 +27,11 @@ data class PendingTrackerMark(
     val provider: String,
     val media: TrackingMediaReference,
     val watchedAtEpochMs: Long,
-    val attempts: Int = 0
+    val attempts: Int = 0,
+    /** Whose sign-in it was meant for, when the tracker names one. */
+    val account: String? = null,
+    /** It had to wait for a new sign-in, which can take the viewer longer than a tracker's bad day. */
+    val held: Boolean = false
 )
 
 /** Where the waiting marks are kept between starts. */
@@ -42,9 +48,11 @@ interface PendingTrackerMarkStore {
 class TrackerMarkRetryCore(
     private val store: PendingTrackerMarkStore,
     private val writer: (TrackingProviderId) -> TrackingHistoryWriter?,
-    private val isConnected: (TrackingProviderId) -> Boolean,
+    private val isConnected: suspend (TrackingProviderId) -> Boolean,
     private val activeProfileId: () -> Int?,
-    private val nowMs: () -> Long
+    private val nowMs: () -> Long,
+    /** The account signed in for a profile, or null when it is not known. [ended] also names one whose sign-in just ended. */
+    private val account: suspend (id: TrackingProviderId, profileId: Int, ended: Boolean) -> String? = { _, _, _ -> null }
 ) {
     private val lock = Mutex()
 
@@ -57,6 +65,7 @@ class TrackerMarkRetryCore(
         if (!endsPlayback(event)) return
         if (TrackingHistoryItem(event.media).isWholeSeriesMark) return
         val now = nowMs()
+        val accounts = failures.associate { it.providerId to account(it.providerId, profileId, true) }
         lock.withLock {
             val before = store.read()
             val kept = before.toMutableList()
@@ -66,7 +75,7 @@ class TrackerMarkRetryCore(
             failures.forEach { failure ->
                 val provider = failure.providerId.storageId
                 kept.removeAll { it.profileId == profileId && it.provider == provider && it.media.stableKey == event.media.stableKey }
-                kept += PendingTrackerMark(profileId, provider, event.media, now)
+                kept += PendingTrackerMark(profileId, provider, event.media, now, account = accounts[failure.providerId])
             }
             if (kept != before) store.write(kept.takeLast(MAX_KEPT))
         }
@@ -81,12 +90,21 @@ class TrackerMarkRetryCore(
         var delivered = 0
         val left = mutableListOf<PendingTrackerMark>()
         for (mark in store.read()) {
-            if (now - mark.watchedAtEpochMs > MAX_AGE_MS || mark.attempts >= MAX_ATTEMPTS) continue
+            if (now - mark.watchedAtEpochMs > (if (mark.held) MAX_HELD_AGE_MS else MAX_AGE_MS) || mark.attempts >= MAX_ATTEMPTS) continue
             val id = TrackingProviderId.fromStorage(mark.provider) ?: continue
             val target = writer(id) ?: continue
-            if (mark.profileId != profileId || !isConnected(id)) {
+            if (mark.profileId != profileId) {
                 left += mark
                 continue
+            }
+            if (!isConnected(id)) {
+                left += mark.copy(held = true)
+                continue
+            }
+            if (mark.account != null) {
+                val signedIn = account(id, profileId, false)
+                if (signedIn == null) left += mark.copy(held = true)
+                if (signedIn != mark.account) continue
             }
             try {
                 target.addToHistory(mark.profileId, listOf(TrackingHistoryItem(mark.media, mark.watchedAtEpochMs)))
@@ -109,6 +127,7 @@ class TrackerMarkRetryCore(
         const val MAX_KEPT = 50
         const val MAX_ATTEMPTS = 8
         const val MAX_AGE_MS = 14L * 24 * 60 * 60 * 1000
+        const val MAX_HELD_AGE_MS = 90L * 24 * 60 * 60 * 1000
 
         /** The stop that ends a viewing: past the completion bar, or past the credits when they are known. */
         fun endsPlayback(event: TrackingScrobbleEvent): Boolean =
@@ -124,16 +143,22 @@ class TrackerMarkRetry @Inject constructor(
     @ApplicationContext context: Context,
     historyWriters: TrackingHistoryWriterRegistry,
     providers: TrackingProviderRegistry,
-    private val profileManager: ProfileManager
+    private val profileManager: ProfileManager,
+    private val traktAuth: dagger.Lazy<TraktAuthDataStore>
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var retryJob: Job? = null
     private val core = TrackerMarkRetryCore(
         store = PrefsPendingTrackerMarkStore(context),
         writer = historyWriters::writer,
-        isConnected = providers::isAuthenticated,
+        isConnected = { id ->
+            providers.isAuthenticated(id) && (id != TrackingProviderId.TRAKT || traktAuth.get().takesMarks())
+        },
         activeProfileId = { profileManager.activeProfileId.value },
-        nowMs = System::currentTimeMillis
+        nowMs = System::currentTimeMillis,
+        account = { id, profileId, ended ->
+            if (id == TrackingProviderId.TRAKT) traktAuth.get().markAccount(profileId, ended) else null
+        }
     )
 
     /** Called after every stop: a failed one is kept, a delivered one shows the trackers answer again. */
@@ -162,6 +187,11 @@ class TrackerMarkRetry @Inject constructor(
         val RETRY_STEPS_MS = longArrayOf(60_000L, 5 * 60_000L, 30 * 60_000L)
     }
 }
+
+internal suspend fun TraktAuthDataStore.takesMarks(): Boolean = !getCurrentState().appRefused
+
+internal suspend fun TraktAuthDataStore.markAccount(profileId: Int, ended: Boolean): String? =
+    getCurrentState(profileId).let { it.traktAccount ?: it.endedAccount.takeIf { ended } }
 
 private class PrefsPendingTrackerMarkStore(context: Context) : PendingTrackerMarkStore {
     private val prefs = context.getSharedPreferences("tracker_mark_retry", Context.MODE_PRIVATE)

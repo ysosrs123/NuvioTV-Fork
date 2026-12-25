@@ -25,8 +25,6 @@ interface TrackingProgressProvider {
 
     val ownsCompletedHistoryProjection: Boolean
         get() = false
-    val clearsLocalProgressOnSelection: Boolean
-        get() = false
     val watchedItems: Flow<List<WatchedItem>>
         get() = flowOf(emptyList())
     val tasteHistory: Flow<List<WatchedItem>>

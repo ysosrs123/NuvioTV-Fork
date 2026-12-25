@@ -8,7 +8,7 @@ import org.junit.Test
 
 class TrackingProviderRegistryTest {
     @Test
-    fun `registry order is deterministic and capability lookup requires connection`() {
+    fun `registry order is deterministic and capability lookup requires connection`() = kotlinx.coroutines.test.runTest {
         val simkl = FakeProvider(TrackingProviderId.SIMKL, authenticated = true, scrobble = true)
         val trakt = FakeProvider(TrackingProviderId.TRAKT, authenticated = false, scrobble = true)
         val registry = TrackingProviderRegistry(listOf(simkl, trakt))

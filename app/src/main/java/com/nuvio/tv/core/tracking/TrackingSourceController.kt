@@ -5,7 +5,6 @@ import com.nuvio.tv.core.sync.WatchedItemsSyncService
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.data.local.ContinueWatchingEnrichmentCache
 import com.nuvio.tv.data.local.TraktSettingsDataStore
-import com.nuvio.tv.data.local.WatchProgressPreferences
 import com.nuvio.tv.data.local.WatchProgressSource
 import com.nuvio.tv.data.local.WatchedItemsPreferences
 import com.nuvio.tv.data.local.WatchedSeriesStateHolder
@@ -24,7 +23,6 @@ class TrackingSourceController @Inject constructor(
     private val libraryProviders: TrackingLibraryProviderRegistry,
     private val startupSyncService: StartupSyncService,
     private val watchedItemsPreferences: WatchedItemsPreferences,
-    private val watchProgressPreferences: WatchProgressPreferences,
     private val watchedItemsSyncService: WatchedItemsSyncService,
     private val watchedSeriesStateHolder: WatchedSeriesStateHolder,
     private val continueWatchingEnrichmentCache: ContinueWatchingEnrichmentCache,
@@ -97,6 +95,8 @@ class TrackingSourceController @Inject constructor(
     }
 
     private suspend fun applyWatchProgressSource(source: WatchProgressSource, profileId: Int) {
+        // Before the choice is stored: a source that is already chosen is not applied again.
+        if (source == WatchProgressSource.NUVIO_SYNC) watchedItemsPreferences.restoreSetAside(profileId)
         settingsDataStore.setWatchProgressSource(source, profileId)
         // The stored source changed for [profileId] even when it is no longer active, so its
         // snapshots of the previous source go too. They name [profileId] and touch no other profile.
@@ -110,12 +110,8 @@ class TrackingSourceController @Inject constructor(
         }
         if (profileManager.activeProfileId.value != profileId) return
         if (provider != null) {
-            if (provider.clearsLocalProgressOnSelection) {
-                watchProgressPreferences.clearAllPreservingNonTraktIds(profileId) { contentId ->
-                    provider.retainsLocalProgress(contentId)
-                }
-            }
-            watchedItemsPreferences.clearAllKeepingPendingProviderMarks(profileId)
+            // Places on this box stay where they are: only the provider's own show while it is the source.
+            watchedItemsPreferences.setAsideKeepingPendingProviderMarks(profileId)
             // Again, after the clears above: a Home pipeline run during them can have stored badge ids
             // computed from the source [profileId] just left. Straight to its store, so a switch during
             // the clears does not skip it.

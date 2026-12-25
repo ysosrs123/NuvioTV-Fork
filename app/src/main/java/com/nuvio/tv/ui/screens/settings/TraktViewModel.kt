@@ -38,6 +38,8 @@ enum class TraktConnectionMode {
 
 data class TraktUiState(
     val mode: TraktConnectionMode = TraktConnectionMode.DISCONNECTED,
+    /** Signed in, but Trakt refuses the app that sign-in was made with. It stays until a new one replaces it. */
+    val needsNewSignIn: Boolean = false,
     val credentialsConfigured: Boolean = true,
     val isLoading: Boolean = false,
     val isStatsLoading: Boolean = false,
@@ -54,7 +56,16 @@ data class TraktUiState(
     val statusMessage: String? = null,
     val errorMessage: String? = null,
     val moreLikeThisSource: MoreLikeThisSourcePreference = TraktSettingsDataStore.DEFAULT_MORE_LIKE_THIS_SOURCE
-)
+) {
+    /** Trakt answers this sign-in, so nothing is left for the viewer to do. */
+    val isWorking: Boolean get() = mode == TraktConnectionMode.CONNECTED && !needsNewSignIn
+}
+
+internal fun traktConnectionMode(state: TraktAuthState): TraktConnectionMode = when {
+    state.isAuthenticated && !(state.appRefused && !state.deviceCode.isNullOrBlank()) -> TraktConnectionMode.CONNECTED
+    !state.deviceCode.isNullOrBlank() -> TraktConnectionMode.AWAITING_APPROVAL
+    else -> TraktConnectionMode.DISCONNECTED
+}
 
 @HiltViewModel
 class TraktViewModel @Inject constructor(
@@ -72,6 +83,7 @@ class TraktViewModel @Inject constructor(
     private var connectJob: Job? = null
     private var pollJob: Job? = null
     private var lastMode: TraktConnectionMode? = null
+    private var replacingSignIn = false
     private var lastAutoSyncAtMs: Long = 0L
 
     init {
@@ -184,9 +196,10 @@ class TraktViewModel @Inject constructor(
         viewModelScope.launch {
             pollJob?.cancel()
             traktAuthDataStore.clearDeviceFlow()
+            val mode = traktConnectionMode(traktAuthService.getCurrentAuthState())
             _uiState.update {
                 it.copy(
-                    mode = TraktConnectionMode.DISCONNECTED,
+                    mode = mode,
                     isLoading = false,
                     isPolling = false,
                     statusMessage = null,
@@ -207,6 +220,7 @@ class TraktViewModel @Inject constructor(
                 it.copy(
                     isLoading = false,
                     mode = TraktConnectionMode.DISCONNECTED,
+                    needsNewSignIn = false,
                     isPolling = false,
                     isStatsLoading = false,
                     connectedStats = null,
@@ -281,11 +295,8 @@ class TraktViewModel @Inject constructor(
         val expiresAtSeconds = (authState.createdAt ?: 0L) + (authState.expiresIn ?: 0)
         val tokenExpiresAtMillis = if (expiresAtSeconds > 0L) expiresAtSeconds * 1000L else null
 
-        val mode = when {
-            authState.isAuthenticated -> TraktConnectionMode.CONNECTED
-            !authState.deviceCode.isNullOrBlank() -> TraktConnectionMode.AWAITING_APPROVAL
-            else -> TraktConnectionMode.DISCONNECTED
-        }
+        val mode = traktConnectionMode(authState)
+        val needsNewSignIn = authState.isAuthenticated && authState.appRefused
 
         val previousState = _uiState.value
         val connectedIdentityChanged = mode == TraktConnectionMode.CONNECTED &&
@@ -295,6 +306,7 @@ class TraktViewModel @Inject constructor(
         _uiState.update { current ->
             current.copy(
                 mode = mode,
+                needsNewSignIn = needsNewSignIn,
                 username = authState.username,
                 tokenExpiresAtMillis = tokenExpiresAtMillis,
                 deviceUserCode = authState.userCode,
@@ -316,7 +328,13 @@ class TraktViewModel @Inject constructor(
             )
         }
 
-        if (mode == TraktConnectionMode.CONNECTED && connectedIdentityChanged) {
+        val replaced = replacingSignIn && mode == TraktConnectionMode.CONNECTED && !needsNewSignIn
+        replacingSignIn = needsNewSignIn && mode == TraktConnectionMode.AWAITING_APPROVAL
+        if (replaced) {
+            startOverWithNewSignIn()
+        } else if (needsNewSignIn) {
+            if (_uiState.value.connectedStats == null) loadConnectedStats()
+        } else if (mode == TraktConnectionMode.CONNECTED && connectedIdentityChanged) {
             loadConnectedStats()
         } else if (mode == TraktConnectionMode.CONNECTED && lastMode == null) {
             loadConnectedStats()
@@ -334,6 +352,15 @@ class TraktViewModel @Inject constructor(
         } else {
             pollJob?.cancel()
             pollJob = null
+        }
+    }
+
+    /** The new sign-in may be another account, so what was kept for the old one goes, as after a disconnect. */
+    private fun startOverWithNewSignIn() {
+        viewModelScope.launch {
+            traktLibraryService.clearCurrentProfile()
+            traktSyncRepository.clearCurrentProfile()
+            autoSyncAfterConnected()
         }
     }
 

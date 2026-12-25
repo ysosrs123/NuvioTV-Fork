@@ -81,7 +81,7 @@ class WatchedSnapshotReuseTest {
     @Test fun `a list cleared since the snapshot is pulled again`() = actual { f ->
         f.remote = Result.success(listOf(item("a")))
         f.service.syncSnapshotFromRemote(1).getOrThrow()
-        f.prefs.clearAllKeepingPendingProviderMarks(1)
+        f.prefs.setAsideKeepingPendingProviderMarks(1)
         assertTrue(f.service.syncSnapshotFromRemoteUnlessCurrent(1).getOrThrow().usedSnapshot)
         assertEquals(2, f.pulls)
         assertEquals(listOf(item("a")), f.prefs.getAllItems(1))

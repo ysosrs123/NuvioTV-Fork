@@ -67,12 +67,14 @@ interface TraktApi {
 
     @POST("${TRAKT_AUTH_URL}oauth/token")
     suspend fun refreshToken(
-        @Body body: TraktRefreshTokenRequestDto
+        @Body body: TraktRefreshTokenRequestDto,
+        @Header("trakt-api-key") otherApp: String? = null
     ): Response<TraktTokenResponseDto>
 
     @POST("${TRAKT_AUTH_URL}oauth/revoke")
     suspend fun revokeToken(
-        @Body body: TraktRevokeRequestDto
+        @Body body: TraktRevokeRequestDto,
+        @Header("trakt-api-key") otherApp: String? = null
     ): Response<Unit>
 
     @GET("users/settings")

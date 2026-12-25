@@ -63,7 +63,6 @@ class TraktTrackingProgressProvider @Inject constructor(
     override val providerId = TrackingProviderId.TRAKT
     override val isAuthenticated = authDataStore.isEffectivelyAuthenticated
     override val ownsCompletedHistoryProjection = true
-    override val clearsLocalProgressOnSelection = true
     override val allProgress = combine(
         syncRepository.projection,
         settingsDataStore.continueWatchingDaysCap
