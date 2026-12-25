@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_page_closed">The TV has closed this page. Open it there again and scan the new code. What you typed is still here to copy.</string>
+    <string name="phone_page_wrong_code">That code isn\'t right. Check the TV and try again.</string>
+    <string name="phone_page_tries_used">Too many wrong codes. Close this page on the TV and open it there again for a new code.</string>
+    <string name="phone_page_cookies">This browser blocks cookies, and this page needs one to work. Allow cookies or use another browser, then scan the code on the TV again.</string>
+</resources>

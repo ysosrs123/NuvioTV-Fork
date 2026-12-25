@@ -28,6 +28,7 @@ data class PluginUiState(
     val isQrModeActive: Boolean = false,
     val qrCodeBitmap: Bitmap? = null,
     val serverUrl: String? = null,
+    val serverCode: String? = null,
     // Pending change from phone
     val pendingRepoChange: PendingRepoChangeInfo? = null,
     // Pending scraper enable confirmation

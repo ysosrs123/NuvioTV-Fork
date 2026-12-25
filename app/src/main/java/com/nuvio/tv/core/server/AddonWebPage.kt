@@ -3462,6 +3462,7 @@ if (addonUrlInput) {
 loadState();
 </script>
 ${WebPageDirection.AUTO_DIRECTION_SCRIPT}
+${PhonePageScript.html(context)}
 </body>
 </html>
 """.trimIndent()

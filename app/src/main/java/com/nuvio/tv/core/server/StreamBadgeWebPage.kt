@@ -321,6 +321,7 @@ badgePlacementButtons.TOP.addEventListener('click',()=>saveBadgePlacement('TOP')
 load().catch(()=>{statusBox.textContent=labels.loadError;statusBox.className='status error';});
 </script>
 ${WebPageDirection.AUTO_DIRECTION_SCRIPT}
+${PhonePageScript.html(context)}
 </body>
 </html>
 """.trimIndent()

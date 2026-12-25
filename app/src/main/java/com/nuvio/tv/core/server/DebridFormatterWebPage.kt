@@ -524,6 +524,7 @@ renderRules();
 load().catch(()=>{statusBox.textContent='${s(R.string.web_debrid_status_load_error, "Could not load Debrid settings").js()}';statusBox.className='status error';});
 </script>
 ${WebPageDirection.AUTO_DIRECTION_SCRIPT}
+${PhonePageScript.html(context)}
 </body>
 </html>
 """.trimIndent()

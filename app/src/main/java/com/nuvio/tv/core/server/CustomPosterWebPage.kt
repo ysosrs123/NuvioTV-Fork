@@ -112,6 +112,7 @@ catch(e){msg('$errorConnection',false)}}
 load();
 </script>
 ${WebPageDirection.AUTO_DIRECTION_SCRIPT}
+${PhonePageScript.html(context)}
 </body>
 </html>
 """.trimIndent()

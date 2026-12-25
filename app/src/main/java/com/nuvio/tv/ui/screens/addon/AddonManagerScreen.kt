@@ -819,6 +819,7 @@ fun AddonManagerScreen(
                 QrCodeOverlay(
                     qrBitmap = uiState.qrCodeBitmap,
                     serverUrl = uiState.serverUrl,
+                    code = uiState.serverCode,
                     instruction = qrInstruction,
                     onClose = viewModel::stopQrMode,
                     hasPendingChange = uiState.pendingChange != null
@@ -1099,6 +1100,7 @@ internal fun QrCodeOverlay(
     hasPendingChange: Boolean = false,
     qrSize: Dp = 220.dp,
     status: String? = null,
+    code: String? = null,
     modifier: Modifier = Modifier
 ) {
     val focusRequester = remember { FocusRequester() }
@@ -1109,6 +1111,7 @@ internal fun QrCodeOverlay(
         width = maxOf(qrSize + NuvioTheme.spacing.xl * 4, 460.dp),
         suppressFirstKeyUp = false
     ) {
+        if (code != null) PhonePageWatch(hasPendingChange, onClose)
         LaunchedEffect(hasPendingChange) {
             if (!hasPendingChange) focusRequester.requestFocusAfterFrames()
         }
@@ -1147,6 +1150,8 @@ internal fun QrCodeOverlay(
                 )
             }
 
+            if (code != null) PhonePageCode(code)
+
             if (status != null) {
                 Spacer(modifier = Modifier.height(NuvioTheme.spacing.md))
                 Text(
@@ -1162,6 +1167,18 @@ internal fun QrCodeOverlay(
             QrCloseButton(onClose, Modifier.focusRequester(focusRequester).semantics { role = Role.Button })
         }
     }
+}
+
+/** For a phone that types the address instead of scanning. */
+@Composable
+internal fun PhonePageCode(code: String) {
+    Text(
+        text = stringResource(R.string.auth_qr_code_display, code),
+        style = MaterialTheme.typography.bodyMedium,
+        color = NuvioTheme.colors.TextPrimary,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.padding(top = NuvioTheme.spacing.xs)
+    )
 }
 
 @OptIn(ExperimentalTvMaterial3Api::class)

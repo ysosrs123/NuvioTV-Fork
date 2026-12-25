@@ -3,7 +3,6 @@ package com.nuvio.tv.core.server
 import android.content.Context
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
-import fi.iki.elonen.NanoHTTPD
 import java.io.ByteArrayInputStream
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -14,7 +13,7 @@ class RepositoryConfigServer(
     private val onChangeProposed: (PendingRepoChange) -> Unit,
     private val logoProvider: (() -> ByteArray?)? = null,
     port: Int = 8090
-) : NanoHTTPD(port) {
+) : PhonePageServer(port, context) {
 
     data class RepositoryInfo(
         val url: String,
@@ -41,7 +40,7 @@ class RepositoryConfigServer(
         pendingChanges[id]?.status = ChangeStatus.REJECTED
     }
 
-    override fun serve(session: IHTTPSession): Response {
+    override fun answer(session: IHTTPSession): Response {
         val uri = session.uri
         val method = session.method
 

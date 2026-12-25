@@ -21,6 +21,7 @@ data class AddonManagerUiState(
     val isQrModeActive: Boolean = false,
     val qrCodeBitmap: Bitmap? = null,
     val serverUrl: String? = null,
+    val serverCode: String? = null,
     // Pending change from phone
     val pendingChange: PendingChangeInfo? = null,
     /** Null when built-in Usenet has no provider or indexer yet. */

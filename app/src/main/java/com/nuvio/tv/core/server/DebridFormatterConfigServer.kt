@@ -5,7 +5,6 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.nuvio.tv.core.debrid.DebridStreamFormatterDefaults
 import com.nuvio.tv.domain.model.DebridStreamPreferences
-import fi.iki.elonen.NanoHTTPD
 import java.io.ByteArrayInputStream
 import java.nio.charset.StandardCharsets
 
@@ -15,11 +14,11 @@ class DebridFormatterConfigServer(
     private val context: Context? = null,
     private val logoProvider: (() -> ByteArray?)? = null,
     port: Int = 8090
-) : NanoHTTPD(port) {
+) : PhonePageServer(port, context) {
     private val gson = Gson()
     private val settingsMapType = object : TypeToken<Map<String, Any?>>() {}.type
 
-    override fun serve(session: IHTTPSession): Response {
+    override fun answer(session: IHTTPSession): Response {
         return when {
             session.method == Method.GET && session.uri == "/" -> serveWebPage()
             session.method == Method.GET && session.uri == "/logo.png" -> serveLogo()

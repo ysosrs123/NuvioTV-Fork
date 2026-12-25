@@ -36,7 +36,7 @@ class DebridFormatterConfigServerTest {
             )
         )
 
-        val response = server.serve(FakePostSession(body))
+        val response = server.answer(FakePostSession(body))
 
         assertEquals(NanoHTTPD.Response.Status.OK, response.status)
         assertEquals("🔥4K UHD ☁️", saved?.nameTemplate)
@@ -65,7 +65,7 @@ class DebridFormatterConfigServerTest {
             )
         )
 
-        val response = server.serve(FakePostSession(body))
+        val response = server.answer(FakePostSession(body))
 
         assertEquals(NanoHTTPD.Response.Status.OK, response.status)
         assertEquals("", saved?.nameTemplate)

@@ -6,7 +6,6 @@ import com.google.gson.JsonParser
 import com.nuvio.tv.R
 import com.nuvio.tv.core.streamrules.Choice
 import com.nuvio.tv.core.streamrules.ExpertPatterns
-import fi.iki.elonen.NanoHTTPD
 import java.nio.charset.StandardCharsets
 
 /** Serves the phone page for expert patterns: a Prefer box and a Never box, one regex per line. */
@@ -15,10 +14,10 @@ class StreamPatternServer(
     private val onChange: (Map<String, Choice>) -> Unit,
     private val context: Context,
     port: Int
-) : NanoHTTPD(port) {
+) : PhonePageServer(port, context) {
     private val gson = Gson()
 
-    override fun serve(session: IHTTPSession): Response = when {
+    override fun answer(session: IHTTPSession): Response = when {
         session.method == Method.GET && session.uri == "/" ->
             newFixedLengthResponse(Response.Status.OK, "text/html; charset=utf-8", StreamPatternWebPage.html(context))
         session.method == Method.GET && session.uri == "/api/patterns" -> json(Response.Status.OK, patternsJson())
@@ -120,6 +119,7 @@ internal object StreamPatternWebPage {
   <div id="status" role="status" aria-live="polite"></div>
 </div>
 ${WebPageDirection.AUTO_DIRECTION_SCRIPT}
+${PhonePageScript.html(context)}
 <script>
   const status = document.getElementById('status');
   fetch('/api/patterns').then(r => r.json()).then(d => {

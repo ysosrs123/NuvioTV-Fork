@@ -405,6 +405,7 @@ fun PluginScreenContent(
             QrCodeOverlay(
                 qrBitmap = uiState.qrCodeBitmap,
                 serverUrl = uiState.serverUrl,
+                code = uiState.serverCode,
                 onClose = { viewModel.onEvent(PluginUiEvent.StopQrMode) },
                 hasPendingChange = uiState.pendingRepoChange != null
             )
@@ -809,6 +810,7 @@ private fun ManageFromPhoneCard(
 private fun QrCodeOverlay(
     qrBitmap: Bitmap?,
     serverUrl: String?,
+    code: String?,
     onClose: () -> Unit,
     hasPendingChange: Boolean = false
 ) {
@@ -822,6 +824,7 @@ private fun QrCodeOverlay(
     }
 
     BackHandler { onClose() }
+    com.nuvio.tv.ui.screens.addon.PhonePageWatch(hasPendingChange, onClose)
 
     Box(
         modifier = Modifier
@@ -860,6 +863,8 @@ private fun QrCodeOverlay(
                     textAlign = TextAlign.Center
                 )
             }
+
+            if (code != null) com.nuvio.tv.ui.screens.addon.PhonePageCode(code)
 
             Spacer(modifier = Modifier.height(NuvioTheme.spacing.xl))
 

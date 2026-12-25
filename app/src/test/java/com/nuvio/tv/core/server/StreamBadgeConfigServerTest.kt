@@ -40,7 +40,7 @@ class StreamBadgeConfigServerTest {
             )
         )
 
-        val response = server.serve(FakePostSession(body, "/api/badges/import"))
+        val response = server.answer(FakePostSession(body, "/api/badges/import"))
 
         assertEquals(NanoHTTPD.Response.Status.OK, response.status)
         assertEquals(1, settings.rules.imports.size)
@@ -71,7 +71,7 @@ class StreamBadgeConfigServerTest {
             )
         )
 
-        val response = server.serve(FakePostSession(body))
+        val response = server.answer(FakePostSession(body))
 
         assertEquals(NanoHTTPD.Response.Status.OK, response.status)
         assertEquals(1, saved?.rules?.imports?.size)
@@ -89,7 +89,7 @@ class StreamBadgeConfigServerTest {
         )
         val body = Gson().toJson(mapOf("showFileSizeBadges" to false))
 
-        val response = server.serve(FakePostSession(body))
+        val response = server.answer(FakePostSession(body))
 
         assertEquals(NanoHTTPD.Response.Status.OK, response.status)
         assertEquals(true, saved?.showInPlayer)
@@ -120,7 +120,7 @@ class StreamBadgeConfigServerTest {
         )
         val body = Gson().toJson(mapOf("streamBadgeRules" to rules))
 
-        val response = server.serve(FakePostSession(body))
+        val response = server.answer(FakePostSession(body))
 
         assertEquals(NanoHTTPD.Response.Status.OK, response.status)
         assertEquals(listOf(true, false), saved?.rules?.imports?.map { it.isActive })
@@ -151,7 +151,7 @@ class StreamBadgeConfigServerTest {
             onSettingsChanged = {}
         )
 
-        val response = server.serve(FakeGetSession())
+        val response = server.answer(FakeGetSession())
         val body = response.data.bufferedReader(StandardCharsets.UTF_8).use { it.readText() }
 
         assertEquals(NanoHTTPD.Response.Status.OK, response.status)

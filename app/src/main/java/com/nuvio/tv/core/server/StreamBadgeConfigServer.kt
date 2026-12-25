@@ -8,10 +8,7 @@ import com.nuvio.tv.core.streams.StreamBadgePlacement
 import com.nuvio.tv.core.streams.StreamBadgeRules
 import com.nuvio.tv.core.streams.StreamBadgeRulesParser
 import com.nuvio.tv.core.streams.StreamBadgeSettings
-import fi.iki.elonen.NanoHTTPD
 import java.io.ByteArrayInputStream
-import java.net.HttpURLConnection
-import java.net.URL
 import java.nio.charset.StandardCharsets
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerializationException
@@ -25,7 +22,7 @@ class StreamBadgeConfigServer(
     private val context: Context? = null,
     private val logoProvider: (() -> ByteArray?)? = null,
     port: Int = 8091
-) : NanoHTTPD(port) {
+) : PhonePageServer(port, context) {
     private val gson = Gson()
     private val settingsMapType = object : TypeToken<Map<String, Any?>>() {}.type
     @OptIn(ExperimentalSerializationApi::class)
@@ -34,7 +31,7 @@ class StreamBadgeConfigServer(
         explicitNulls = false
     }
 
-    override fun serve(session: IHTTPSession): Response {
+    override fun answer(session: IHTTPSession): Response {
         return when {
             session.method == Method.GET && session.uri == "/" -> serveWebPage()
             session.method == Method.GET && session.uri == "/logo.png" -> serveLogo()
@@ -186,10 +183,7 @@ class StreamBadgeConfigServer(
         }
 
     private fun fetchText(url: String): String {
-        val connection = URL(url).openConnection() as HttpURLConnection
-        connection.connectTimeout = 10_000
-        connection.readTimeout = 15_000
-        connection.requestMethod = "GET"
+        val connection = ImportAddress.open(url) ?: throw IllegalArgumentException(badgeImportFailedMessage())
         return try {
             val code = connection.responseCode
             if (code !in 200..299) {

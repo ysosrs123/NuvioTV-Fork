@@ -600,6 +600,7 @@ document.getElementById('repoUrl').addEventListener('keydown', function(e) {
 loadRepos();
 </script>
 ${WebPageDirection.AUTO_DIRECTION_SCRIPT}
+${PhonePageScript.html(context)}
 </body>
 </html>
 """.trimIndent()
