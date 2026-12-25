@@ -14,6 +14,15 @@ import java.net.InetAddress
 import java.net.SocketTimeoutException
 
 class PrefetchSelectionSupplierTest {
+    @Test fun `a ranking that throws leaves nothing found, not a search without end`() = runBlocking {
+        val settings = mockk<PlayerSettingsDataStore>()
+        every { settings.playerSettings } returns kotlinx.coroutines.flow.flow { throw IllegalStateException("settings") }
+        val supplier = PrefetchSelectionSupplier(settings, mockk(), mockk(), mockk(), mockk(), mockk(relaxed = true))
+        val thrown = runCatching { supplier.rankForPrefetch(emptyList(), "title", null, null, uiKey = "test", runtimeMs = null) }
+        assertEquals("settings", thrown.exceptionOrNull()?.message)
+        assertEquals(SourcePrefetchPhase.EMPTY, supplier.uiSignals.value?.phase)
+    }
+
     @Test fun `ranking preserves the chosen direct stream without opening a grab URL`() = runBlocking {
         val server = ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))
         server.soTimeout = 100

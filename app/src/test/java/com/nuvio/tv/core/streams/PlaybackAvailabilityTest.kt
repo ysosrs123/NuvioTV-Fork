@@ -22,6 +22,24 @@ class PlaybackAvailabilityTest {
     }
 
     @Test
+    fun `no source at all is told apart from one that cannot serve this title`() {
+        val metaAddon = addon().copy(resources = listOf(AddonResource("meta", listOf("movie"), null)))
+        val empty = PlaybackAvailability(addons = listOf(metaAddon), isLoaded = true, savedAddonCount = 1)
+        assertTrue(empty.hasNoSource)
+        assertTrue(empty.copy(addons = listOf(addon().copy(enabled = false))).hasNoSource)
+        assertFalse(empty.copy(isLoaded = false).hasNoSource)
+        assertFalse(empty.copy(addons = listOf(addon())).hasNoSource)
+        assertFalse(empty.copy(scrapers = listOf(scraper())).hasNoSource)
+        assertFalse(empty.copy(usenetReady = true).hasNoSource)
+        assertFalse(empty.copy(hasServers = true).hasNoSource)
+    }
+
+    @Test
+    fun `an add-on that did not answer is not taken for no source`() {
+        assertFalse(PlaybackAvailability(isLoaded = true, savedAddonCount = 1).hasNoSource)
+    }
+
+    @Test
     fun `addon must be enabled and match the type and video prefix`() {
         val available = PlaybackAvailability(addons = listOf(addon()))
         assertTrue(available.canStream("movie", "tt123"))

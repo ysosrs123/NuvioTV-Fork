@@ -4,6 +4,7 @@ import com.nuvio.tv.core.streamrules.AudioFormat
 import com.nuvio.tv.core.streamrules.HdrFormat
 import com.nuvio.tv.core.streamrules.ListSort
 import com.nuvio.tv.core.streamrules.Pick
+import com.nuvio.tv.core.streamrules.PickContext
 import com.nuvio.tv.core.streamrules.Purpose
 import com.nuvio.tv.core.streamrules.RankedList
 import com.nuvio.tv.core.streamrules.RankedStream
@@ -301,7 +302,7 @@ internal class StreamRanking(
         val filtered = if (filters.values.any { it != FilterState.SHOW }) {
             ordered.filter { (_, info) -> info.traits == null || StreamFilters.keeps(info.traits, filters) }
         } else ordered
-        val best = playBest(filtered.map { it.first })
+        val best = playBest(filtered.map { it.first }, chosen)
         val deciding = if (rules.isCustom) emptySet() else
             rules.aggregators.filterValues { it == com.nuvio.tv.core.streamrules.AggregatorMode.ADDON_DECIDES }.keys
         val inView = ordered.mapTo(HashSet()) { it.first.addonName }
@@ -366,13 +367,22 @@ internal class StreamRanking(
     /** The plain list drops why the top one won, never its speed warning. */
     private fun info(item: RankedStream) = StreamRowInfo(item.tier, if (rules.plainList && item.tier == Tier.BEST) item.reasons.filter { it.kind == ReasonKind.MAY_BUFFER } else item.reasons, item.alsoOn.size, item.traits, item)
 
-    private fun playBest(view: List<Stream>): PlayBest? {
+    private fun playBest(view: List<Stream>, chosen: List<Stream>): PlayBest? {
         // Under the viewer's own rules it would only be the first link again.
         if (view.isEmpty() || rules.isCustom || rules.plainList) return null
-        val items = view.mapNotNull { stream -> shownByKey[keyOf(stream)]?.copy(stream = stream) }
+        var items = view.mapNotNull { stream -> shownByKey[keyOf(stream)]?.copy(stream = stream) }
         if (items.isEmpty()) return null
+        var busy = com.nuvio.tv.core.player.BusyHosts.app.busyIn(items.map { it.stream })
+        if (busy.isNotEmpty()) {
+            // A copy may take over from a row on a busy host, but only one from the add-on being looked at.
+            val inView = chosen.associateBy(keyOf)
+            items = items.map { item -> item.copy(alsoOn = item.alsoOn.mapNotNull { inView[keyOf(it)] }) }
+            busy = com.nuvio.tv.core.player.BusyHosts.app.busyIn(items.flatMap { listOf(it.stream) + it.alsoOn })
+        }
         val list = RankedList(ranked.rulesVersion, items, emptyList(), ranked.nothingMatched, items.map { it.stream })
-        val pick: Pick = StreamChoice.pick(list, rules, Purpose.PLAY_BEST) ?: return null
+        val pick: Pick = StreamChoice.pick(
+            list, rules, Purpose.PLAY_BEST, PickContext(busy = busy)
+        ) ?: return null
         val addon = pick.stream.addonName.takeIf {
             rules.aggregators[it] == com.nuvio.tv.core.streamrules.AggregatorMode.ADDON_DECIDES
         }

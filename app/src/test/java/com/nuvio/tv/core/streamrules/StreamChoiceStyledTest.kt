@@ -310,6 +310,63 @@ class StreamChoiceStyledTest {
     }
 
     @Test
+    fun `the same release from another source takes over from a busy host`() {
+        val r = rules(ViewingStyle.STREAMING_4K)
+        val name = "Film.2160p.WEB-DL.DV.HDR10.DDP5.1.H.265-FLUX"
+        val row = stream(name, addon = "Comet", sizeBytes = 21 * GB)
+        val copy = stream(name, addon = "AIOStreams", sizeBytes = 21 * GB)
+        val notReady = stream(name, addon = "Torrentio", sizeBytes = 21 * GB, cache = StreamDebridCacheState.NOT_CACHED)
+        val lesser = stream("Film.1080p.WEB-DL.DDP5.1.H.264-FLUX", addon = "Comet", sizeBytes = 7 * GB)
+        val list = rank(r, listOf(row, notReady, copy, lesser))
+        assertEquals(2, list.shown.size)
+        val pick = StreamChoice.pick(list, r, Purpose.AUTO_PLAY, PickContext(busy = setOf(row)))!!
+        assertEquals(copy, pick.stream)
+        assertEquals(StreamChoice.pick(list, r, Purpose.AUTO_PLAY)!!.reasons, pick.reasons)
+        assertEquals(lesser, StreamChoice.pick(list, r, Purpose.AUTO_PLAY, PickContext(busy = setOf(row, copy)))!!.stream)
+    }
+
+    @Test
+    fun `a busy row that may be ready does not move to a copy that needs a download`() {
+        val r = rules(ViewingStyle.STREAMING_4K)
+        val name = "Film.2160p.WEB-DL.DV.HDR10.DDP5.1.H.265-FLUX"
+        val unsure = stream(name, addon = "Comet", sizeBytes = 21 * GB, cache = null, url = null).copy(nzbUrl = "https://indexer.example/a.nzb")
+        val traits = StreamReader.read(unsure)
+        assertEquals(Readiness.UNKNOWN, traits.readiness)
+        val torrent = stream(name, addon = "Torrentio", sizeBytes = 21 * GB, cache = null, url = null, infoHash = "abcdef0123456789abcdef0123456789abcdef01")
+        val next = stream("Film.2160p.WEB-DL.HDR10.DDP5.1.H.265-NTb", addon = "Comet", sizeBytes = 18 * GB)
+        val row = RankedStream(unsure, traits, Tier.BEST, emptyList(), alsoOn = listOf(torrent))
+        val list = RankedList(1L, listOf(row, RankedStream(next, StreamReader.read(next), Tier.GOOD, emptyList())), emptyList(), false, listOf(unsure, torrent, next))
+        assertEquals(unsure, StreamChoice.pick(list, r, Purpose.PLAY_BEST)!!.stream)
+        val picked = StreamChoice.pick(list, r, Purpose.PLAY_BEST, PickContext(busy = setOf(unsure)))!!.stream
+        assertEquals(next, picked)
+    }
+
+    @Test
+    fun `source priority does not start early for a source on a busy host`() {
+        val first = stream("Film 1080p WEB-DL H.264 DDP5.1", addon = "Comet", sizeBytes = 7 * GB)
+        val key = StreamReader.read(first).origin
+        val r = rules(ViewingStyle.HD_1080).copy(sourcePriority = SourcePriority(listOf(key, SourceKey(SourceKind.ADDON, "AIOStreams"))))
+        val list = rank(r, listOf(first))
+        assertTrue(StreamChoice.canStartNow(list, r, setOf(key)))
+        assertFalse(StreamChoice.canStartNow(list, r, setOf(key), busy = setOf(first)))
+    }
+
+    @Test
+    fun `a busy host gives way to the next best, but not to one that may buffer`() {
+        for (purpose in listOf(Purpose.AUTO_PLAY, Purpose.PLAY_BEST, Purpose.NEXT_EPISODE, Purpose.FALLBACK)) {
+            val r = rules(ViewingStyle.RECOMMENDED)
+            val list = rank(r)
+            val first = StreamChoice.pick(list, r, purpose)!!.stream
+            val next = StreamChoice.pick(list, r, purpose, PickContext(busy = setOf(first)))!!.stream
+            assertFalse(next === first)
+            val smooth = list.shown.filter { it.tier != Tier.MAY_BUFFER }.map { it.stream }.toSet()
+            assertTrue(next in smooth)
+            assertEquals(first, StreamChoice.pick(list, r, purpose, PickContext(busy = smooth))!!.stream)
+            assertEquals(first, StreamChoice.pick(list, r, purpose, PickContext(busy = list.streams.toSet()))!!.stream)
+        }
+    }
+
+    @Test
     fun `best quality auto play agrees with the list when labels and size disagree`() {
         val large = stream("Film.2160p.WEB-DL.HDR10.H.265-GRP", sizeBytes = 13 * GB)
         val small = stream("Film.2160p.WEB-DL.DV.HDR10.TrueHD.Atmos.7.1.H.265-GRP", sizeBytes = 3 * GB)

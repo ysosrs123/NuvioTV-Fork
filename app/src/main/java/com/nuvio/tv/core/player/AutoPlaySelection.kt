@@ -104,24 +104,24 @@ object AutoPlaySelection {
         airingSeason: Int? = null
     ): Stream? {
         val compiled = rulesFor(inputs, debridStreamPreferences, rules)
-        val context = PickContext(bingeGroup = inputs.preferredBingeGroup, bingeGroupOnly = bingeGroupOnly)
+        val context = PickContext(bingeGroup = inputs.preferredBingeGroup, bingeGroupOnly = bingeGroupOnly, busy = BusyHosts.app.busyIn(streams))
         if (compiled.isCustom || streams.isEmpty()) {
             return StreamChoice.choose(streams = streams, rules = compiled, purpose = purpose, context = context, runtimeMs = runtimeMs, originalLanguage = originalLanguage, anime = anime, airingSeason = airingSeason)
         }
         // A viewing style ranks the whole list anyway; keep the list so a report can say why the pick won.
         val list = StreamChoice.rank(streams, compiled, runtimeMs = runtimeMs, originalLanguage = originalLanguage, anime = anime, airingSeason = airingSeason)
         val pick = StreamChoice.pick(list, compiled, purpose, context) ?: return null
-        notePick(compiled, list, pick)
+        notePick(compiled, list, pick, context.busy)
         return pick.stream
     }
 
-    private fun notePick(rules: StreamRules, list: RankedList, pick: Pick) {
+    private fun notePick(rules: StreamRules, list: RankedList, pick: Pick, busy: Set<Stream>) {
         val runnerUp = list.shown.firstOrNull { it.stream !== pick.stream }
         fun words(reasons: List<Reason>) = reasons.joinToString(",") { r -> r.arg?.let { "${r.kind.name.lowercase()}:$it" } ?: r.kind.name.lowercase() }
         com.nuvio.tv.data.repository.ArcStreamPicks.note(
             decidedBy = "style:${rules.style.name.lowercase()}",
             winner = "${pick.stream.addonName} [${words(pick.reasons)}]",
-            runnerUp = runnerUp?.let { "${it.stream.addonName} ${it.tier.name.lowercase()} [${words(it.reasons)}]" } ?: "none"
+            runnerUp = runnerUp?.let { "${it.stream.addonName} ${it.tier.name.lowercase()} [${words(it.reasons)}]${if (it.stream in busy) " busy host" else ""}" } ?: "none"
         )
     }
 }

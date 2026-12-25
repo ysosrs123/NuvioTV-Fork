@@ -26,9 +26,17 @@ internal data class PlaybackAvailability(
     val isLoaded: Boolean = false,
     /** True when the built-in Usenet sources are enabled and have a provider and an indexer. */
     val usenetReady: Boolean = false,
+    val hasServers: Boolean = false,
+    /** Add-ons saved in this profile. More than [addons] while one of them has not answered. */
+    val savedAddonCount: Int = 0,
     private val cachedMeta: (String, String) -> Meta? = { _, _ -> null },
     private val serverStreams: (String, String) -> Boolean = { _, _ -> false }
 ) {
+    /** Nothing here could play any title, so the viewer needs a source rather than another title. */
+    val hasNoSource: Boolean = isLoaded && !usenetReady && !hasServers && savedAddonCount <= addons.size &&
+        addons.none { addon -> addon.enabled && addon.resources.any { it.name == "stream" } } &&
+        scrapers.none { it.enabled }
+
     fun canStream(
         type: String,
         videoId: String,

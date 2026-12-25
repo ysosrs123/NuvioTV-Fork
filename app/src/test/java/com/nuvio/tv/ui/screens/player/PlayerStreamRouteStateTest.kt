@@ -24,7 +24,7 @@ class PlayerStreamRouteStateTest {
             "videoId" to "tt1234567:1:3",
             "season" to "1",
             "episode" to "3",
-            "episodeTitle" to "Episode%203",
+            "episodeTitle" to "Episode 3",
             "bingeGroup" to "addon|1080p",
             "startFromBeginning" to "true",
             "infoHash" to "",
@@ -64,6 +64,16 @@ class PlayerStreamRouteStateTest {
         val handle = firstEpisodeRoute()
         values.forEach { (key, value) -> handle[key] = value }
         return PlayerNavigationArgs.from(handle)
+    }
+
+    @Test
+    fun `a launch keeps plus signs and percent codes as they were sent`() {
+        val headers = """{"Authorization":"Basic a+b/c==","Cookie":"policy=x%2By%3D"}"""
+        val args = restore(mapOf("title" to "Love+War 50%25", "headers" to headers, "filename" to "DD+5.1.mkv"))
+
+        assertEquals("Love+War 50%25", args.title)
+        assertEquals(headers, args.headersJson)
+        assertEquals("DD+5.1.mkv", args.filename)
     }
 
     @Test

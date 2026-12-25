@@ -116,6 +116,26 @@ class StreamListViewTest {
     }
 
     @Test
+    fun `Play best goes round a busy host with a copy from the add-on in view only`() {
+        val rules = StreamRules(style = ViewingStyle.STREAMING_4K, choices = StylePresets.defaultChoices(ViewingStyle.STREAMING_4K), device = tv)
+        val name = "Film.2160p.WEB-DL.DV.HDR10.DDP5.1.H.265-FLUX"
+        val row = stream(name, addon = "Comet", sizeBytes = 21 * GB, url = "https://busy.example/a.mkv")
+        val copy = stream(name, addon = "AIOStreams", sizeBytes = 21 * GB, url = "https://free.example/a.mkv")
+        val all = listOf(row, copy)
+        val ranking = rank(all, rules)
+        assertEquals(row, cut(ranking, all).view.playBest!!.stream)
+        val hosts = com.nuvio.tv.core.player.BusyHosts.app
+        try {
+            hosts.onAnswer("busy.example", 429, null)
+            hosts.onSourceLeft()
+            assertEquals(copy, cut(ranking, all).view.playBest!!.stream)
+            assertEquals(row, cut(ranking, listOf(row)).view.playBest!!.stream)
+        } finally {
+            hosts.onAnswer("busy.example", 200, null)
+        }
+    }
+
+    @Test
     fun `hidden for this TV is folded apart and its filter row says so`() {
         val noDv = tv.copy(hdr = setOf(HdrFormat.HDR10), codecs = mapOf(VideoCodec.AV1 to CodecVerdict.FAILS))
         val rules = StreamRules(style = ViewingStyle.RECOMMENDED, choices = StylePresets.defaultChoices(ViewingStyle.RECOMMENDED), device = noDv)

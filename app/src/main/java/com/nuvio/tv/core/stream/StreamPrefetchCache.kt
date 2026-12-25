@@ -185,6 +185,9 @@ object StreamPrefetchCache {
         return finishingJob?.takeIf { finishingKey == key && it.isActive }
     }
 
+    /** Whether a search for this [keyOf] key is still running. */
+    fun isRunning(key: String): Boolean = synchronized(lock) { runningForLocked(key) != null }
+
     fun keyOf(type: String, videoId: String, season: Int?, episode: Int?): String {
         return (currentProfile()?.toString() ?: "unbound") + "|" + type + "|" + videoId + "|" + (season ?: -1) + "|" + (episode ?: -1)
     }

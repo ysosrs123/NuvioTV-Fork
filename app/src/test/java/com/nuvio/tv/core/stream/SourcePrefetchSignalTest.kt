@@ -78,6 +78,66 @@ class SourcePrefetchSignalTest {
         assertFalse(ranked.withSourceLineVisibility(showLine = true, showReleaseGroup = true)!!.showsReadyTick)
     }
 
+    @Test fun `a new search forgets nothing found for its own title only and ends on its own answer`() {
+        val store = SourcePrefetchSignalStore()
+        store.forgetEmpty("a")
+        assertNull(store.signals.value)
+        store.publish(store.begin("a"), SourcePrefetchSignal("a", SourcePrefetchPhase.EMPTY, null))
+        store.forgetEmpty("b")
+        assertEquals(SourcePrefetchPhase.EMPTY, store.signals.value?.phase)
+        store.forgetEmpty("a")
+        assertNull(store.signals.value)
+        store.publish(store.begin("a"), SourcePrefetchSignal("a", SourcePrefetchPhase.EMPTY, null))
+        assertEquals(SourcePrefetchPhase.EMPTY, store.signals.value?.phase)
+    }
+
+    @Test fun `a new search leaves a found pick and a running search alone`() {
+        val store = SourcePrefetchSignalStore()
+        val ticket = store.begin("a")
+        store.forgetEmpty("a")
+        assertEquals(SourcePrefetchPhase.SEARCHING, store.signals.value?.phase)
+        val pick = SourcePrefetchSignal("a", SourcePrefetchPhase.RANKED, null, fileSizeBytes = 100)
+        store.publish(ticket, pick)
+        store.forgetEmpty("a")
+        assertSame(pick, store.signals.value)
+    }
+
+    @Test fun `a dropped search ends on nothing found and a pick that still comes is shown`() {
+        val store = SourcePrefetchSignalStore()
+        store.publish(store.begin("a"), SourcePrefetchSignal("a", SourcePrefetchPhase.EMPTY, null))
+        store.forgetEmpty("a")
+        store.endUnanswered("a")
+        assertEquals(SourcePrefetchPhase.EMPTY, store.signals.value?.phase)
+        store.forgetEmpty("a")
+        val ticket = store.begin("a")
+        store.endUnanswered("a")
+        assertEquals(SourcePrefetchPhase.EMPTY, store.signals.value?.phase)
+        store.publish(ticket, SourcePrefetchSignal("a", SourcePrefetchPhase.RANKED, null))
+        assertEquals(SourcePrefetchPhase.RANKED, store.signals.value?.phase)
+    }
+
+    @Test fun `a failed ranking ends its own searching line and nothing else`() {
+        val store = SourcePrefetchSignalStore()
+        val old = store.begin("a")
+        val ticket = store.begin("a")
+        store.failed(old)
+        assertEquals(SourcePrefetchPhase.SEARCHING, store.signals.value?.phase)
+        store.failed(ticket)
+        assertEquals(SourcePrefetchPhase.EMPTY, store.signals.value?.phase)
+        val pick = SourcePrefetchSignal("a", SourcePrefetchPhase.RANKED, null)
+        store.publish(store.begin("a"), pick)
+        store.failed(store.begin("a", keepLine = true))
+        assertSame(pick, store.signals.value)
+    }
+
+    @Test fun `dropping a search keeps the pick it already found`() {
+        val store = SourcePrefetchSignalStore()
+        val pick = SourcePrefetchSignal("a", SourcePrefetchPhase.RANKED, null, fileSizeBytes = 100)
+        store.publish(store.begin("a"), pick)
+        store.endUnanswered("a")
+        assertSame(pick, store.signals.value)
+    }
+
     @Test fun `new pick clears old size and late A results cannot replace a new visit to A`() {
         val store = SourcePrefetchSignalStore()
         val first = store.begin("a")

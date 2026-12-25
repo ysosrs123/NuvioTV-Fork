@@ -134,6 +134,16 @@ class SourceFailoverSelectionTest {
     }
 
     @Test
+    fun `a source on a busy host waits for the ones after it`() {
+        val streams = listOf("https://busy.example/a", "https://busy.example/b", "https://free.example/c").map { stream(url = it) }
+        fun next(dead: Set<String> = emptySet()) = SourceFailoverSelection.selectNext(streams, 0, key, key, dead, 1, 2) {
+            it.url!!.startsWith("https://busy")
+        }
+        assertSame(streams[2], next())
+        assertSame(streams[1], next(dead = setOf(streams[2].url!!)))
+    }
+
+    @Test
     fun `a list loaded for another episode gives no source`() {
         val streams = listOf(stream(url = "https://cdn.example/a.mkv"), stream(url = "https://cdn.example/b.mkv"))
         assertNull(SourceFailoverSelection.selectNext(streams, 0, "series|tt1:1:1|1|1", key, emptySet(), 1, 2))

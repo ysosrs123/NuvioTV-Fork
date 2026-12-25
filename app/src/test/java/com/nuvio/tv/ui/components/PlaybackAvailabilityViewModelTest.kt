@@ -51,6 +51,7 @@ class PlaybackAvailabilityViewModelTest {
             val pluginDataStore = mockk<PluginDataStore>()
             val metaRepository = mockk<MetaRepository>()
             every { addonRepository.getInstalledAddons() } returns addons
+            every { addonRepository.savedAddonCount() } returns flowOf(0)
             every { pluginDataStore.scrapers } returns scrapers
             every { pluginDataStore.repositories } returns repositories
             every { pluginDataStore.pluginsEnabled } returns pluginsEnabled
@@ -69,7 +70,9 @@ class PlaybackAvailabilityViewModelTest {
                 metaRepository,
                 usenetSettings,
                 serverRepository,
-                serverStreams
+                serverStreams,
+                mockk(),
+                mockk()
             )
             viewModelStore.put("availability", viewModel)
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
@@ -130,6 +133,7 @@ class PlaybackAvailabilityViewModelTest {
             val pluginDataStore = mockk<PluginDataStore>()
             val metaRepository = mockk<MetaRepository>()
             every { addonRepository.getInstalledAddons() } returns MutableStateFlow(emptyList())
+            every { addonRepository.savedAddonCount() } returns flowOf(0)
             every { pluginDataStore.scrapers } returns MutableStateFlow(emptyList())
             every { pluginDataStore.repositories } returns MutableStateFlow(emptyList())
             every { pluginDataStore.pluginsEnabled } returns MutableStateFlow(true)
@@ -149,7 +153,7 @@ class PlaybackAvailabilityViewModelTest {
             }
             val viewModel = PlaybackAvailabilityViewModel(
                 addonRepository, pluginDataStore, metaRepository, usenetSettings, serverRepository, serverStreams,
-                true
+                mockk(), mockk(), true
             )
             viewModelStore.put("availability", viewModel)
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {

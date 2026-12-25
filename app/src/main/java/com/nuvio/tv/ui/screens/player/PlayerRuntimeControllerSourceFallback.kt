@@ -3,7 +3,9 @@ package com.nuvio.tv.ui.screens.player
 import android.util.Log
 import com.nuvio.tv.R
 import com.nuvio.tv.core.debrid.DirectDebridPlayableResult
+import com.nuvio.tv.core.player.BusyHosts
 import com.nuvio.tv.core.streamrules.AutoPlayRules
+import com.nuvio.tv.core.streamrules.PickContext
 import com.nuvio.tv.core.streamrules.Purpose
 import com.nuvio.tv.core.streamrules.StreamChoice
 import com.nuvio.tv.core.streamrules.StreamRules
@@ -65,6 +67,7 @@ internal fun PlayerRuntimeController.showErrorUnlessSourceFallback(errorMessage:
  */
 internal fun PlayerRuntimeController.tryFallbackToNextSourceAfterError(errorMessage: String): Boolean {
     if (sourceFallbackJob?.isActive == true) return true
+    BusyHosts.app.onSourceLeft()
     if (!streamAutoPlayFallbackActive || autoSwitchInternalPlayerOnErrorEnabled) return false
     if (hasRenderedFirstFrame && !tunneledFirstFrameAssumed) return false
     val failedUrl = currentStreamUrl
@@ -183,6 +186,7 @@ internal fun nextSourceFallbackCandidate(
             AutoPlayRules.from(settings, installedAddonNames), debridStreamPreferences, rules
         ),
         purpose = Purpose.FALLBACK,
+        context = PickContext(busy = BusyHosts.app.busyIn(untried)),
         runtimeMs = runtimeMs,
         originalLanguage = originalLanguage,
         anime = anime,

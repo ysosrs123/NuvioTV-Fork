@@ -60,7 +60,9 @@ data class PickContext(
     val bingeGroup: String? = null,
     val bingeGroupOnly: Boolean = false,
     val tried: Set<Stream> = emptySet(),
-    val answered: Set<SourceKey>? = null
+    val answered: Set<SourceKey>? = null,
+    /** On a host that is turning requests away: taken only when nothing as good is left. */
+    val busy: Set<Stream> = emptySet()
 )
 
 data class Pick(val stream: Stream, val reasons: List<Reason>, val decidedEarly: Boolean = false)
@@ -96,13 +98,56 @@ object StreamChoice {
     ): Stream? {
         if (streams.isEmpty()) return null
         if (rules.isCustom && purpose != Purpose.PLAY_BEST && purpose != Purpose.LIST) {
-            val pool = if (context.tried.isEmpty()) streams else streams.filter { it !in context.tried }
-            return selectLegacy(pool, rules, rules.autoPlay.mode, rules.autoPlay.listSort, context)
+            fun select(left: Set<Stream>): Stream? = selectLegacy(
+                if (left.isEmpty()) streams else streams.filter { it !in left }, rules, rules.autoPlay.mode, rules.autoPlay.listSort, context
+            )
+            val first = select(context.tried)
+            if (first == null || first !in context.busy) return first
+            val other = select(context.tried + context.busy) ?: return first
+            return if (needsDownload(other) && !needsDownload(first)) first else other
         }
         return pick(rank(streams, rules, runtimeMs = runtimeMs, originalLanguage = originalLanguage, anime = anime, airingSeason = airingSeason), rules, purpose, context)?.stream
     }
 
+    internal fun needsDownload(stream: Stream): Boolean = StreamReader.read(stream, null).readiness == Readiness.NEEDS_DOWNLOAD
+
     fun pick(list: RankedList, rules: StreamRules, purpose: Purpose, context: PickContext = PickContext()): Pick? {
+        val first = pickFrom(list, rules, purpose, context)
+        if (first == null || first.stream !in context.busy) return first
+        val free = withFreeCopies(list, context)
+        val other = pickFrom(free, rules, purpose, context.copy(tried = context.tried + context.busy)) ?: return first
+        return if (isWorseKind(free, other.stream, list, first.stream)) first else other
+    }
+
+    /** One row stands for the same release from several sources: a row on a busy host moves to a copy that is not. */
+    private fun withFreeCopies(list: RankedList, context: PickContext): RankedList {
+        if (list.shown.none { it.stream in context.busy && it.alsoOn.isNotEmpty() }) return list
+        return list.copy(shown = list.shown.map { row ->
+            if (row.stream !in context.busy) return@map row
+            for (copy in row.alsoOn) {
+                if (copy in context.busy || copy in context.tried || !StreamAutoPlaySelector.isPlayable(copy)) continue
+                val read = StreamReader.read(copy, null)
+                if (row.traits.readiness == Readiness.READY && read.readiness != Readiness.READY) continue
+                if (row.traits.readiness != Readiness.NEEDS_DOWNLOAD && read.readiness == Readiness.NEEDS_DOWNLOAD) continue
+                return@map row.copy(
+                    stream = copy,
+                    traits = row.traits.copy(readiness = read.readiness, origin = read.origin, legacy = read.legacy),
+                    alsoOn = row.alsoOn.filter { it !== copy } + row.stream
+                )
+            }
+            row
+        })
+    }
+
+    /** Going round a busy host must not start a download, or a file too big for the connection. */
+    private fun isWorseKind(free: RankedList, other: Stream, list: RankedList, first: Stream): Boolean {
+        val second = free.shown.firstOrNull { it.stream === other } ?: return false
+        val best = list.shown.firstOrNull { it.stream === first } ?: return false
+        return second.traits.readiness == Readiness.NEEDS_DOWNLOAD && best.traits.readiness != Readiness.NEEDS_DOWNLOAD ||
+            second.tier == Tier.MAY_BUFFER && best.tier != Tier.MAY_BUFFER
+    }
+
+    private fun pickFrom(list: RankedList, rules: StreamRules, purpose: Purpose, context: PickContext): Pick? {
         val top = if (rules.isCustom) null else pickTopGroup(list, rules, purpose, context)
         val stream = top?.stream ?: (if (rules.isCustom) pickCustom(list, rules, purpose, context) else pickStyled(list, rules, purpose, context))
         stream ?: return null
@@ -118,19 +163,21 @@ object StreamChoice {
             fromSource -> listOf(Reason(ReasonKind.SOURCE_PRIORITY, stream.addonName)) + ownReasons
             else -> ownReasons
         }
-        val early = context.answered?.let { canStartNow(list, rules, it) } ?: false
+        val early = context.answered?.let { canStartNow(list, rules, it, context.busy) } ?: false
         return Pick(stream, reasons, early)
     }
 
     /**
      * True once the pick can no longer change: the source holding the best ready stream has answered,
-     * and so has every source ranked above it. Without a source priority the list waits as today.
+     * and so has every source ranked above it. Without a source priority the list waits as today. A stream on a
+     * [busy] host holds no place: the sources after it may still bring the pick.
      */
-    fun canStartNow(list: RankedList, rules: StreamRules, answered: Set<SourceKey>): Boolean {
+    fun canStartNow(list: RankedList, rules: StreamRules, answered: Set<SourceKey>, busy: Set<Stream> = emptySet()): Boolean {
         val priority = rules.sourcePriority ?: return false
         if (rules.isCustom || rules.topGroupsFirst) return false
         if (list.nothingMatched) return false
-        val rank = list.shown.filter { matchesForPriority(it) }.minOfOrNull { priority.rankOf(it.traits.origin) } ?: return false
+        val shown = if (busy.isEmpty()) list.shown else withFreeCopies(list, PickContext(busy = busy)).shown.filter { it.stream !in busy }
+        val rank = shown.filter { matchesForPriority(it) }.minOfOrNull { priority.rankOf(it.traits.origin) } ?: return false
         return priority.order.filterIndexed { index, _ -> index <= rank }.all { key ->
             if (priority.byKind) answered.any { it.kind == key.kind } else key in answered
         }

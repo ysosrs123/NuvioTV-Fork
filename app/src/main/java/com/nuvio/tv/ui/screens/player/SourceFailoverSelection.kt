@@ -58,7 +58,8 @@ internal object SourceFailoverSelection {
 
     /**
      * The first playable entry after [currentIndex] (or from the top when the playing entry is not
-     * in the list), keeping the list's order. Null when the list belongs to another request.
+     * in the list), keeping the list's order but
+     * leaving those on a [busy] host for when there is no other. Null when the list belongs to another request.
      */
     fun selectNext(
         streams: List<Stream>,
@@ -67,18 +68,21 @@ internal object SourceFailoverSelection {
         currentRequestKey: String?,
         deadUrls: Set<String>,
         season: Int?,
-        episode: Int?
+        episode: Int?,
+        busy: (Stream) -> Boolean = { false }
     ): Stream? {
         if (currentRequestKey == null || listRequestKey != currentRequestKey) return null
+        var onBusyHost: Stream? = null
         val startIndex = if (currentIndex >= 0) currentIndex + 1 else 0
         for (index in startIndex until streams.size) {
             val candidate = streams[index]
             if (!isAutoFailoverPlayable(candidate, season, episode)) continue
             val key = failoverKey(candidate) ?: continue
             if (key in deadUrls) continue
-            return candidate
+            if (!busy(candidate)) return candidate
+            if (onBusyHost == null) onBusyHost = candidate
         }
-        return null
+        return onBusyHost
     }
 
     /**

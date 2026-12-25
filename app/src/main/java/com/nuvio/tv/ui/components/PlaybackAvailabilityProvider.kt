@@ -1,14 +1,23 @@
 package com.nuvio.tv.ui.components
 
+import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nuvio.tv.R
 import com.nuvio.tv.core.build.AppFeaturePolicy
+import com.nuvio.tv.core.profile.ProfileManager
+import com.nuvio.tv.core.ratinglimit.RatingLimitGate
 import com.nuvio.tv.core.streams.PlaybackAvailability
 import com.nuvio.tv.core.usenet.UsenetSourceSettings
 import com.nuvio.tv.data.local.PluginDataStore
@@ -26,6 +35,8 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 internal val LocalPlaybackAvailability = compositionLocalOf { PlaybackAvailability() }
@@ -38,6 +49,8 @@ internal class PlaybackAvailabilityViewModel(
     usenetSettings: UsenetSourceSettings,
     serverRepository: ServerRepository,
     serverStreams: ServerStreams,
+    private val profileManager: ProfileManager,
+    private val ratingLimits: RatingLimitGate,
     builtInUsenet: Boolean
 ) : ViewModel() {
     @Inject constructor(
@@ -46,10 +59,12 @@ internal class PlaybackAvailabilityViewModel(
         metaRepository: MetaRepository,
         usenetSettings: UsenetSourceSettings,
         serverRepository: ServerRepository,
-        serverStreams: ServerStreams
+        serverStreams: ServerStreams,
+        profileManager: ProfileManager,
+        ratingLimits: RatingLimitGate
     ) : this(
         addonRepository, pluginDataStore, metaRepository, usenetSettings, serverRepository, serverStreams,
-        com.nuvio.tv.core.usenet.BuiltInUsenet.available
+        profileManager, ratingLimits, com.nuvio.tv.core.usenet.BuiltInUsenet.available
     )
 
     private val enabledScrapers = if (AppFeaturePolicy.pluginsEnabled) {
@@ -78,24 +93,54 @@ internal class PlaybackAvailabilityViewModel(
         addonRepository.getInstalledAddons(),
         enabledScrapers,
         serverRepository.uiState,
-        usenetReady
-    ) { addons, scrapers, _, usenet ->
+        usenetReady,
+        addonRepository.savedAddonCount()
+    ) { addons, scrapers, servers, usenet, savedAddons ->
         PlaybackAvailability(
             addons,
             scrapers,
             isLoaded = true,
             usenetReady = usenet,
+            hasServers = servers.enabledConnections.isNotEmpty(),
+            savedAddonCount = savedAddons,
             cachedMeta = metaRepository::getCachedMeta,
             serverStreams = serverStreams::canServe
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PlaybackAvailability())
+
+    suspend fun sourceHelp(): SourceHelp = withContext(Dispatchers.IO) {
+        SourceHelp.of(profileManager.activeProfile, ratingLimits.activeLimit() != null)
+    }
 }
 
+/** Tells the viewer why a title can't play: with no source at all, where to add one. */
+internal val LocalPlaybackUnavailable = staticCompositionLocalOf<() -> Unit> { {} }
+
 @Composable
-internal fun PlaybackAvailabilityProvider(content: @Composable () -> Unit) {
+internal fun PlaybackAvailabilityProvider(
+    onOpenAddons: () -> Unit,
+    onOpenServers: () -> Unit,
+    content: @Composable () -> Unit
+) {
     val viewModel: PlaybackAvailabilityViewModel = hiltViewModel()
     val availability by viewModel.availability.collectAsStateWithLifecycle()
-    CompositionLocalProvider(LocalPlaybackAvailability provides availability, content = content)
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val asking = remember { mutableStateOf<SourceHelp?>(null) }
+    val unavailable = remember(context, scope) {
+        {
+            if (viewModel.availability.value.hasNoSource) {
+                scope.launch { asking.value = viewModel.sourceHelp() }
+                Unit
+            } else ArcNotice.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
+        }
+    }
+    CompositionLocalProvider(
+        LocalPlaybackAvailability provides availability,
+        LocalPlaybackUnavailable provides unavailable,
+        content = content
+    )
+    NoSourceHost(asking, onOpenAddons, onOpenServers)
 }
 
 internal fun PlaybackAvailability.canStream(item: ContinueWatchingItem): Boolean = when (item) {

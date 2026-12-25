@@ -179,6 +179,30 @@ class StreamPrefetchSlowPluginTest {
         assertTrue(store.signals.value?.uiKey == "b")
     }
 
+    @Test fun `from the page's episode to another and back the line ends on the pick`() = runBlocking {
+        val store = SourcePrefetchSignalStore()
+        val one = StreamPrefetchCache.keyOf("series", "show", 1, 1)
+        fun search(episode: Int, rank: (suspend (List<AddonStreams>) -> com.nuvio.tv.core.player.PrefetchedSelection?)?) =
+            StreamPrefetchCache.prefetch(Repository(), "series", "show", 1, episode, "test", republishOnDedup = rank != null, rank = rank)
+        val found = SourcePrefetchSignal(one, SourcePrefetchPhase.RANKED, null)
+        val answered = CompletableDeferred<Unit>()
+        val pick: suspend (List<AddonStreams>) -> com.nuvio.tv.core.player.PrefetchedSelection? = {
+            store.publish(store.begin(one), found); answered.complete(Unit); null
+        }
+        search(1, pick)
+        assertTrue(StreamPrefetchCache.isRunning(one))
+        search(2, null)
+        assertFalse(StreamPrefetchCache.isRunning(one))
+        store.endUnanswered(one)
+        assertEquals(SourcePrefetchPhase.EMPTY, store.signals.value?.phase)
+        store.forgetEmpty(one)
+        search(1, pick)
+        assertTrue(StreamPrefetchCache.isRunning(one))
+        pluginAnswers.complete(Unit)
+        withTimeout(3_000) { answered.await() }
+        assertEquals(found, store.signals.value)
+    }
+
     private companion object {
         val nextProfile = AtomicInteger(71_000)
     }

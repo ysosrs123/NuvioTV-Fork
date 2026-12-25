@@ -102,6 +102,25 @@ internal class SourcePrefetchSignalStore {
         return generation
     }
 
+    /** A new search for [key] is starting: an earlier "nothing found" no longer counts. A found pick stays. */
+    @Synchronized fun forgetEmpty(key: String) {
+        val shown = state.value ?: return
+        if (shown.uiKey == key && shown.phase == SourcePrefetchPhase.EMPTY) state.value = null
+    }
+
+    /** The search for [key] was dropped: without an answer by now it counts as nothing found. A pick that still comes is shown. */
+    @Synchronized fun endUnanswered(key: String) {
+        val shown = state.value
+        if (shown?.uiKey == key && shown.phase != SourcePrefetchPhase.SEARCHING) return
+        state.value = SourcePrefetchSignal(key, SourcePrefetchPhase.EMPTY, null)
+    }
+
+    /** The ranking behind [ticket] failed or was cancelled, so it must not leave the line searching. */
+    @Synchronized fun failed(ticket: Long?) {
+        val shown = state.value ?: return
+        if (ticket == generation && shown.phase == SourcePrefetchPhase.SEARCHING) state.value = shown.copy(phase = SourcePrefetchPhase.EMPTY)
+    }
+
     @Synchronized fun publish(ticket: Long?, signal: SourcePrefetchSignal) {
         if (ticket == generation) state.value = signal
     }
