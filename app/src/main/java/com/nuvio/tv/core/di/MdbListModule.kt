@@ -70,7 +70,7 @@ object MdbListModule {
     @Provides
     @Singleton
     fun authStore(persistence: AndroidMdbListAuthPersistence, profileDataStore: ProfileDataStore): MdbListAuthStore {
-        val store = MdbListAuthStore(persistence)
+        val store = MdbListAuthStore(persistence, loadOn = Dispatchers.IO)
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             profileDataStore.activeProfileId.collect(store::selectProfile)
         }

@@ -17,6 +17,15 @@ import com.nuvio.tv.data.local.PlayerSettings
 import com.nuvio.tv.core.report.FRAME_BUCKET_EDGES_MS
 import com.nuvio.tv.core.report.RECORDER_UNKNOWN
 import com.nuvio.tv.core.report.RELEASE_BUCKET_COUNT
+import com.nuvio.tv.core.report.SCREEN_TIMING_COUNT
+import com.nuvio.tv.core.report.SHOWN_DELAY_EDGES_MS
+import com.nuvio.tv.core.report.SHOWN_GAP_BANDS
+import com.nuvio.tv.core.report.PHASE_BANDS
+import com.nuvio.tv.core.report.TIMING_PHASE
+import com.nuvio.tv.core.report.TIMING_SHOWN_DELAY
+import com.nuvio.tv.core.report.TIMING_SHOWN_GAP
+import com.nuvio.tv.core.report.TIMING_SOUND_PUSH
+import com.nuvio.tv.core.report.TIMING_TICK_SHIFT
 import com.nuvio.tv.core.report.RELEASE_GAP_EDGES_PERIODS
 import com.nuvio.tv.core.report.RELEASE_TIGHT_INDEX
 import com.nuvio.tv.core.report.RecorderSnapshot
@@ -95,6 +104,12 @@ internal fun RecorderSnapshot.toDto(
                 releaseGapBuckets = it.releaseBuckets?.let { flat -> releaseGapRows(flat, it.count) }.orEmpty(),
                 releaseGapEdgesFramePeriods = if (it.releaseBuckets != null) RELEASE_GAP_EDGES_PERIODS else emptyList(),
                 tightFrames = it.releaseBuckets?.let { flat -> tightFrameColumn(flat, it.count) }.orEmpty(),
+                shownGapBuckets = it.screenTiming?.let { flat -> timingRows(flat, it.count, TIMING_SHOWN_GAP, SHOWN_GAP_BANDS) }.orEmpty(),
+                shownDelayBuckets = it.screenTiming?.let { flat -> timingRows(flat, it.count, TIMING_SHOWN_DELAY, SHOWN_DELAY_EDGES_MS.size + 1) }.orEmpty(),
+                shownDelayEdgesMs = if (it.screenTiming != null) SHOWN_DELAY_EDGES_MS else emptyList(),
+                duePhaseBuckets = it.screenTiming?.let { flat -> timingRows(flat, it.count, TIMING_PHASE, PHASE_BANDS) }.orEmpty(),
+                screenTickShift = it.screenTiming?.let { flat -> timingColumn(flat, it.count, TIMING_TICK_SHIFT) }.orEmpty(),
+                soundClockWanderUs = it.screenTiming?.let { flat -> timingColumn(flat, it.count, TIMING_SOUND_PUSH) }.orEmpty(),
                 settling = it.settling.known()
             )
         },
@@ -188,6 +203,8 @@ internal fun PlaybackIssueRecorderSamplesDto.dropOldest(count: Int): PlaybackIss
         videoPath = videoPath.rest(), pictureHolds = pictureHolds.rest(),
         videoClockCorrections = videoClockCorrections.rest(), pictureOffsetMs = pictureOffsetMs.rest(),
         frameBuckets = frameBuckets.rest(), releaseGapBuckets = releaseGapBuckets.rest(), tightFrames = tightFrames.rest(),
+        shownGapBuckets = shownGapBuckets.rest(), shownDelayBuckets = shownDelayBuckets.rest(), duePhaseBuckets = duePhaseBuckets.rest(),
+        screenTickShift = screenTickShift.rest(), soundClockWanderUs = soundClockWanderUs.rest(),
         settling = settling.rest()
     )
 }
@@ -230,6 +247,17 @@ internal fun frameBucketRows(flat: IntArray, count: Int): List<List<Int>> = List
 internal fun releaseGapRows(flat: IntArray, count: Int): List<List<Int>> = List(count) { row ->
     val start = row * RELEASE_BUCKET_COUNT
     if (flat[start] == RECORDER_UNKNOWN) emptyList() else List(RELEASE_TIGHT_INDEX) { flat[start + it] }
+}
+
+/** One kind of screen number per sample; a row with nothing counted is empty. */
+internal fun timingRows(flat: IntArray, count: Int, from: Int, size: Int): List<List<Int>> = List(count) { row ->
+    val start = row * SCREEN_TIMING_COUNT + from
+    val values = List(size) { flat[start + it] }
+    if (values.any { it == RECORDER_UNKNOWN } || values.all { it == 0 }) emptyList() else values
+}
+
+internal fun timingColumn(flat: IntArray, count: Int, at: Int): List<Int?> = List(count) { row ->
+    flat[row * SCREEN_TIMING_COUNT + at].takeIf { it != RECORDER_UNKNOWN }
 }
 
 internal fun tightFrameColumn(flat: IntArray, count: Int): List<Int?> = List(count) { row ->

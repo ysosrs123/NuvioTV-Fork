@@ -164,6 +164,7 @@ fun LayoutSettingsContent(
             QrCodeOverlay(
                 qrBitmap = streamBadgeUiState.qrCodeBitmap,
                 serverUrl = streamBadgeUiState.serverUrl,
+                code = streamBadgeUiState.serverCode,
                 instruction = stringResource(R.string.stream_badge_qr_instruction),
                 onClose = {
                     streamBadgeQrFocusRequester.requestFocus()
@@ -178,6 +179,7 @@ fun LayoutSettingsContent(
             QrCodeOverlay(
                 qrBitmap = customPosterQrState.qrCodeBitmap,
                 serverUrl = customPosterQrState.serverUrl,
+                code = customPosterQrState.serverCode,
                 instruction = stringResource(R.string.custom_poster_qr_instruction),
                 onClose = {
                     customPosterQrFocusRequester.requestFocus()

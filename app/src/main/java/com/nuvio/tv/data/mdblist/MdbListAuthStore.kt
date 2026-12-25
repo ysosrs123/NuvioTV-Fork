@@ -1,10 +1,12 @@
 package com.nuvio.tv.data.mdblist
 
+import com.nuvio.tv.core.profile.FirstUseStateFlow
 import com.nuvio.tv.core.profile.ProfileScopedCredentialStore
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
@@ -16,19 +18,33 @@ interface MdbListAuthPersistence {
 
 class MdbListAuthStore(
     private val persistence: MdbListAuthPersistence,
-    initialProfileId: Int = 1
+    initialProfileId: Int = 1,
+    loadOn: CoroutineContext = EmptyCoroutineContext
 ) : ProfileScopedCredentialStore {
     private val lock = Any()
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
-    private var currentScope = MdbListAuthScope(initialProfileId, 0)
-    private var stored = load(initialProfileId)
-    private val mutableState = MutableStateFlow(stateFor())
+    /** Read without the lock, which is held while the box opens its secure storage. */
+    @Volatile private var currentScope = MdbListAuthScope(initialProfileId, 0)
+    @Volatile private var loaded: MdbListStoredAuth? = null
+    /** Read on first use: opening the box's secure storage can take seconds, and the app creates this while it starts. */
+    private var stored: MdbListStoredAuth
+        get() = loaded ?: load(currentScope.profileId).also {
+            loaded = it
+            publish()
+        }
+        set(value) {
+            loaded = value
+        }
+    private val mutableState = MutableStateFlow(MdbListAuthState(scope = currentScope))
 
-    val state: StateFlow<MdbListAuthState> = mutableState.asStateFlow()
+    val state: StateFlow<MdbListAuthState> = FirstUseStateFlow(loadOn) {
+        ensureLoaded()
+        mutableState
+    }
 
-    fun scope(): MdbListAuthScope = synchronized(lock) { currentScope }
+    fun scope(): MdbListAuthScope = currentScope
 
-    fun isCurrent(scope: MdbListAuthScope): Boolean = synchronized(lock) { currentScope == scope }
+    fun isCurrent(scope: MdbListAuthScope): Boolean = currentScope == scope
 
     fun checkScope(scope: MdbListAuthScope) {
         if (!isCurrent(scope)) throw CancellationException("MDBList account changed")
@@ -43,7 +59,10 @@ class MdbListAuthStore(
     }
 
     fun selectProfile(profileId: Int) = synchronized(lock) {
-        if (currentScope.profileId == profileId) return@synchronized
+        if (currentScope.profileId == profileId) {
+            ensureLoaded()
+            return@synchronized
+        }
         val value = load(profileId)
         currentScope = MdbListAuthScope(profileId, currentScope.generation + 1)
         stored = value
@@ -121,6 +140,10 @@ class MdbListAuthStore(
         if (advanceGeneration) currentScope = currentScope.copy(generation = currentScope.generation + 1)
         publish(error)
         true
+    }
+
+    private fun ensureLoaded() {
+        if (loaded == null) synchronized(lock) { stored }
     }
 
     private fun load(profileId: Int): MdbListStoredAuth = persistence.read(profileId)?.let { value ->

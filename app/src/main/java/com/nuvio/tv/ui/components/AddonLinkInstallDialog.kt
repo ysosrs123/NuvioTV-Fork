@@ -11,6 +11,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import com.nuvio.tv.R
+import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
 import com.nuvio.tv.ui.screens.settings.SettingsDialogActionButton
 import com.nuvio.tv.ui.theme.NuvioTheme
 
@@ -23,13 +24,13 @@ fun AddonLinkInstallDialog(
     onDismiss: () -> Unit
 ) {
     val cancelFocusRequester = remember { FocusRequester() }
-    LaunchedEffect(Unit) { cancelFocusRequester.requestFocus() }
 
     NuvioDialog(
         onDismiss = onDismiss,
         title = stringResource(R.string.addon_install_title),
         subtitle = stringResource(R.string.addon_link_install_body, addonName, addonLinkHost(address))
     ) {
+        LaunchedEffect(Unit) { cancelFocusRequester.requestFocusAfterFrames() }
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)

@@ -137,8 +137,9 @@ class DebridSettingsViewModel @Inject constructor(
         _uiState.update {
             it.copy(
                 isFormatterQrModeActive = true,
-                formatterQrCodeBitmap = QrCodeGenerator.generate(url, 512),
+                formatterQrCodeBitmap = QrCodeGenerator.generate(server.qrLink(url), 512),
                 formatterServerUrl = url,
+                formatterServerCode = server.code,
                 serverError = null
             )
         }
@@ -150,7 +151,8 @@ class DebridSettingsViewModel @Inject constructor(
             it.copy(
                 isFormatterQrModeActive = false,
                 formatterQrCodeBitmap = null,
-                formatterServerUrl = null
+                formatterServerUrl = null,
+                formatterServerCode = null
             )
         }
     }
@@ -499,6 +501,7 @@ data class DebridSettingsUiState(
     val isFormatterQrModeActive: Boolean = false,
     val formatterQrCodeBitmap: Bitmap? = null,
     val formatterServerUrl: String? = null,
+    val formatterServerCode: String? = null,
     val serverError: String? = null
 ) {
     val providerApiKeys: Map<String, String>

@@ -64,7 +64,7 @@ private class RecordingRun(
     val startedAtElapsedMs: Long,
     val startedAtWallMs: Long
 ) {
-    val samples = SampleRing(RECORDING_SAMPLE_CAPACITY, withFrameBuckets = true)
+    val samples = SampleRing(RECORDING_SAMPLE_CAPACITY, withFrameBuckets = true, withScreenTiming = true)
     val events = EventRing(RECORDING_EVENT_CAPACITY)
     val marks = RecordingMarks()
     var endedAtElapsedMs = 0L
@@ -132,6 +132,8 @@ internal object PlaybackRecorder {
     private val frameLead = FrameLeadTracker()
     private val releaseTiming = ReleaseTimingCounter()
     private val releaseScratch = IntArray(RELEASE_BUCKET_COUNT)
+    private val screenTiming = ScreenTimingCounter()
+    private val screenScratch = IntArray(SCREEN_TIMING_COUNT)
     @Volatile private var settleFromMs = 0L
     private var pendingSettling = RECORDER_UNKNOWN
     /** The sound route as the player describes it, for the first line of a recording. */
@@ -155,8 +157,7 @@ internal object PlaybackRecorder {
     private val pressureBuffer = ByteArray(256)
     private val vmNow = LongArray(SystemPressure.COUNTERS)
     private val vmBefore = LongArray(SystemPressure.COUNTERS) { -1L }
-    private var lastTickAtMs = 0L
-    private var lastTickPlaying = false
+    private val tickGap = ScreenTickGap()
     @Volatile private var heldUpMs = 0L
     private var lastGcCount = RECORDER_UNKNOWN
     private var lastGcMs = RECORDER_UNKNOWN
@@ -207,6 +208,8 @@ internal object PlaybackRecorder {
         lastWatchedAtMs = 0L
         frameLead.reset()
         restartFrameGaps()
+        tickGap.forget()
+        heldUpMs = 0L
         syncEnabled(isEnabled)
     }
 
@@ -243,11 +246,8 @@ internal object PlaybackRecorder {
      * sample writes that down with what it can see of the cause.
      */
     fun noteTick(playing: Boolean) {
-        val now = SystemClock.elapsedRealtime()
-        val gap = if (lastTickAtMs > 0L) now - lastTickAtMs else 0L
-        if (SystemPressure.heldUp(gap, lastTickPlaying, playing) && gap > heldUpMs) heldUpMs = gap
-        lastTickAtMs = now
-        lastTickPlaying = playing
+        val gap = tickGap.note(SystemClock.elapsedRealtime(), playing)
+        if (gap > heldUpMs) heldUpMs = gap
     }
 
     /** The film position at the last progress tick; event lines carry it. */
@@ -275,6 +275,7 @@ internal object PlaybackRecorder {
         val run = RecordingRun(SystemClock.elapsedRealtime(), System.currentTimeMillis())
         synchronized(lock) { recording = run }
         restartFrameGaps()
+        screenTiming.startRecording()
         autoStop = null
         recordingOn = true
         syncEnabled(true)
@@ -327,11 +328,13 @@ internal object PlaybackRecorder {
     /** The playing film's frame rate, for the release-time bands; 0 or less when not known. */
     fun noteFilmFps(fps: Float) {
         releaseTiming.framePeriodNs = if (fps >= 5f) (1_000_000_000.0 / fps).toLong() else 0L
+        screenTiming.framePeriodNs = releaseTiming.framePeriodNs
     }
 
     private fun restartFrameGaps() {
         frameBuckets.restart()
         releaseTiming.restart()
+        screenTiming.restart()
     }
 
     private fun settleFromNow() {
@@ -339,12 +342,36 @@ internal object PlaybackRecorder {
     }
 
     /** Called for each rendered frame; folds the gap into a count for the next sample. */
-    fun onFrame(releaseTimeNs: Long = 0L) {
+    fun onFrame(releaseTimeNs: Long = 0L, presentationUs: Long = 0L) {
         val now = System.nanoTime()
         FilmFrameCadence.counter.onFrame(now, releaseTimeNs)
         if (!enabled && !recordingOn) return
         frameBuckets.onFrame(now)
         releaseTiming.onFrame(now, releaseTimeNs)
+        if (recordingOn) screenTiming.onHandedOver(presentationUs, releaseTimeNs)?.let { event(RecorderEvent.UNEVEN_FRAME, it) }
+    }
+
+    /** The viewer is recording a problem. The screen's own timing is followed only then, never for the always-on five minutes. */
+    val recordingNow: Boolean get() = recordingOn
+
+    /** Playback thread, just before a frame is fitted to the screen's ticks. */
+    fun noteWantedFrame(wantedNs: Long, readAgeUs: Long) {
+        if (recordingOn) screenTiming.onWanted(wantedNs, readAgeUs)
+    }
+
+    /** The decoder reports a frame on screen; [shownNs] is in [System.nanoTime] time. */
+    fun onFrameShown(presentationUs: Long, shownNs: Long) {
+        if (recordingOn) screenTiming.onShown(presentationUs, shownNs)
+    }
+
+    /** One tick of the screen, taken once a sample. */
+    fun onScreenTick(timeNs: Long, refreshHz: Float) {
+        if (refreshHz >= 5f) screenTiming.onTick(timeNs, (1_000_000_000.0 / refreshHz).toLong())
+    }
+
+    /** Playback thread, each time the picture reads the sound position. */
+    fun noteSoundPosition(positionUs: Long) {
+        if (recordingOn) screenTiming.onSoundPosition(positionUs, System.nanoTime())
     }
 
     /** A new player starts drawing: its first frame has no gap to the last one of the player before. */
@@ -482,6 +509,7 @@ internal object PlaybackRecorder {
 
     fun event(kind: RecorderEvent, detail: String = "") {
         if (restartsFrameGap(kind)) restartFrameGaps()
+        if (kind == RecorderEvent.PAUSE) tickGap.forget()
         if (startsSettling(kind, detail)) settleFromNow()
         eventAt(kind, detail, System.currentTimeMillis(), lastPositionMs)
     }
@@ -575,7 +603,7 @@ internal object PlaybackRecorder {
                     events = null
                 }
                 lastCpuTicks = -1L
-                lastTickAtMs = 0L
+                tickGap.forget()
                 heldUpMs = 0L
             }
         }
@@ -651,6 +679,8 @@ internal object PlaybackRecorder {
         val buckets = bucketScratch.takeIf { pendingFramesTimed }
         releaseTiming.drainInto(releaseScratch)
         val releases = releaseScratch.takeIf { pendingFramesTimed }
+        screenTiming.drainInto(screenScratch)
+        val onScreen = screenScratch.takeIf { pendingFramesTimed || pendingTunnelled == 1 }
         synchronized(lock) {
             samples?.add(
                 timeMs = now,
@@ -739,6 +769,7 @@ internal object PlaybackRecorder {
                     pictureOffsetMs = extras.pictureOffsetMs,
                     frameBuckets = buckets,
                     releaseBuckets = releases,
+                    screenTiming = onScreen,
                     settling = pendingSettling
                 )
             }

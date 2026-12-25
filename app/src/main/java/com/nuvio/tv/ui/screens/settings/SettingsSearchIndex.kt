@@ -76,6 +76,7 @@ internal val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
     SettingsSearchEntry(R.string.essential_audio_language, R.string.essential_audio_language_subtitle, SettingsCategory.PLAYBACK, modes = SettingsSearchModes.ESSENTIAL),
     SettingsSearchEntry(R.string.audio_decoder_priority, R.string.audio_decoder_controls, SettingsCategory.PLAYBACK, modes = SettingsSearchModes.ESSENTIAL, keywords = listOf("ffmpeg", "hardware", "software")),
     SettingsSearchEntry(R.string.layout_cw_enabled, R.string.layout_cw_enabled_sub, SettingsCategory.LAYOUT, layout = LayoutSection.CONTINUE_WATCHING, modes = SettingsSearchModes.ADVANCED),
+    SettingsSearchEntry(R.string.layout_cw_tv_home, R.string.layout_cw_tv_home_sub, SettingsCategory.LAYOUT, layout = LayoutSection.CONTINUE_WATCHING, modes = SettingsSearchModes.ADVANCED, needsTvHomeRows = true),
     SettingsSearchEntry(R.string.layout_use_episode_thumbnails_cw, R.string.layout_use_episode_thumbnails_cw_sub, SettingsCategory.LAYOUT, layout = LayoutSection.CONTINUE_WATCHING, modes = SettingsSearchModes.ADVANCED),
     SettingsSearchEntry(R.string.layout_blur_cw_next_up, R.string.layout_blur_cw_next_up_sub, SettingsCategory.LAYOUT, layout = LayoutSection.CONTINUE_WATCHING, modes = SettingsSearchModes.ADVANCED),
     SettingsSearchEntry(R.string.layout_cw_episodes_left, R.string.layout_cw_episodes_left_sub, SettingsCategory.LAYOUT, layout = LayoutSection.CONTINUE_WATCHING, modes = SettingsSearchModes.ADVANCED),

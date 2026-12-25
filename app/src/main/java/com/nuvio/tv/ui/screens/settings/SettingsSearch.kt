@@ -31,6 +31,8 @@ internal data class SettingsSearchEntry(
     val needsSimkl: Boolean = false,
     /** The row only exists in a build that has subtitles from speech. */
     val needsSpeechSubtitles: Boolean = false,
+    /** The row only exists on a box whose own home screen takes rows from apps. */
+    val needsTvHomeRows: Boolean = false,
     /** The row only exists while the viewing style is Custom. */
     val needsCustomStyle: Boolean = false,
     /** The row only exists while a viewing style other than Custom is chosen. */
@@ -47,6 +49,8 @@ internal fun SettingsSearchEntry.fitsBox(roomForBackgroundSound: Boolean): Boole
     !needsRoomForBackgroundSound || roomForBackgroundSound
 
 internal fun SettingsSearchEntry.connectedFor(simklConnected: Boolean): Boolean = !needsSimkl || simklConnected
+
+internal fun SettingsSearchEntry.onThisHomeScreen(tvHomeRows: Boolean): Boolean = !needsTvHomeRows || tvHomeRows
 
 internal fun SettingsSearchEntry.inThisBuild(speechSubtitles: Boolean): Boolean = !needsSpeechSubtitles || speechSubtitles
 

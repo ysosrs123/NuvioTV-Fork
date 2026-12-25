@@ -422,7 +422,7 @@ private fun dataAttributionItems() = listOfNotNull(
     ),
     LicenseAttributionItem(
         title = stringResource(R.string.licenses_attributions_trakt_title),
-        body = stringResource(R.string.licenses_attributions_trakt_body),
+        body = stringResource(R.string.licenses_attributions_trakt_body) + "\n" + stringResource(R.string.licenses_attributions_trakt_notice),
         url = TraktUrl,
         logo = LicenseLogo.Raw(R.raw.trakt_tv_favicon)
     ),

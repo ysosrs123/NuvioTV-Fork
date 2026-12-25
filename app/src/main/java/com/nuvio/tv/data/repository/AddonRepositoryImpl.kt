@@ -29,10 +29,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import com.nuvio.tv.core.network.ADDON_REQUEST_TIMEOUT_MS
 import kotlinx.coroutines.flow.StateFlow
@@ -444,6 +446,9 @@ class AddonRepositoryImpl(
     }
 
     override fun getInstalledAddons(): Flow<List<Addon>> = installedAddonsFlow
+
+    override fun savedAddonCount(): Flow<Int> =
+        preferences.installedAddonUrls.map { it.size }.distinctUntilChanged()
 
     override suspend fun fetchAddon(baseUrl: String): NetworkResult<Addon> {
         val cleanBaseUrl = canonicalizeUrl(baseUrl)

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_source_title">Nothing to play this from yet</string>
+    <string name="no_source_message">Arc knows this title, but you haven\'t added anywhere to play it from. Install an add-on, or connect your own media server.</string>
+    <string name="no_source_message_shared">Arc knows this title, but there\'s nowhere to play it from yet. This profile uses the main profile\'s add-ons, so add one there, or connect your own media server here.</string>
+    <string name="no_source_message_limited">Arc knows this title, but there\'s nowhere to play it from yet. Ask whoever looks after the main profile to add something.</string>
+</resources>

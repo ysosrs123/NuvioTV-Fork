@@ -1,6 +1,7 @@
 package com.nuvio.tv.data.wetrakr
 
 import android.util.Log
+import com.nuvio.tv.core.profile.FirstUseStateFlow
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.core.tracking.TRACKING_SCROBBLE_DIAGNOSTIC_TAG
 import com.nuvio.tv.core.tracking.TrackingCapability
@@ -40,6 +41,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
@@ -62,12 +64,14 @@ class WeTrakrTrackingProvider @Inject constructor(
             TrackingCapability.PROGRESS_WRITE, TrackingCapability.SCROBBLE, TrackingCapability.RECOMMENDATIONS
         )
     )
-    override val isAuthenticated = combine(auth.state, profiles.activeProfileId) { authorization, profileId ->
-        authorization.isAuthenticated && authorization.scope.profileId == profileId
-    }.stateIn(
-        CoroutineScope(SupervisorJob() + Dispatchers.IO), SharingStarted.Eagerly,
-        auth.state.value.isAuthenticated && auth.scope().profileId == profiles.activeProfileId.value
-    )
+    override val isAuthenticated: StateFlow<Boolean> = FirstUseStateFlow(Dispatchers.IO) {
+        combine(auth.state, profiles.activeProfileId) { authorization, profileId ->
+            authorization.isAuthenticated && authorization.scope.profileId == profileId
+        }.stateIn(
+            CoroutineScope(SupervisorJob() + Dispatchers.IO), SharingStarted.Eagerly,
+            auth.state.value.isAuthenticated && auth.scope().profileId == profiles.activeProfileId.value
+        )
+    }
 }
 
 @Singleton

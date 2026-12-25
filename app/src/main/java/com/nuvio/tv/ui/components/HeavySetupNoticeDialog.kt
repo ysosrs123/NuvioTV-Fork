@@ -42,6 +42,7 @@ import androidx.tv.material3.Text
 import com.nuvio.tv.R
 import com.nuvio.tv.core.assessment.HeavySetup
 import com.nuvio.tv.ui.screens.ambient.AmbientDialogEffect
+import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.v2.components.arcSurface
 import com.nuvio.tv.ui.v2.components.SurfaceKind
@@ -54,7 +55,6 @@ fun HeavySetupNoticeDialog(
     onDismiss: () -> Unit
 ) {
     val showFocusRequester = remember { FocusRequester() }
-    LaunchedEffect(Unit) { showFocusRequester.requestFocus() }
     val catalogues = HeavySetup.Reason.CATALOGUES in check.reasons
     val catalogueCount = java.text.NumberFormat.getIntegerInstance().format(check.counts.catalogues)
     val body = if (catalogues && check.ceiling == HeavySetup.Ceiling.APP) {
@@ -73,6 +73,7 @@ fun HeavySetupNoticeDialog(
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
     ) {
         AmbientDialogEffect(onDismiss)
+        LaunchedEffect(Unit) { showFocusRequester.requestFocusAfterFrames() }
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(NuvioTheme.radii.xl))

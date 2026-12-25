@@ -47,6 +47,7 @@ class ProfileFacts @Inject constructor(
                     simkl = simklSigned,
                     simklAccount = simklAccount?.let { ProfileFactsText.accountKey("simkl", it) },
                     trakt = traktSigned,
+                    traktRefused = traktSigned && traktState?.appRefused == true,
                     traktAccount = if (!traktSigned) null else
                         (traktState?.userSlug ?: traktState?.username)?.let { ProfileFactsText.accountKey("trakt", it) },
                     limit = com.nuvio.tv.core.ratinglimit.RatingLimit.fromCode(limits.getString("p${profile.id}", null))?.code
@@ -76,7 +77,8 @@ internal data class ProfileSignIns(
     val simklAccount: String?,
     val trakt: Boolean,
     val traktAccount: String?,
-    val limit: String? = null
+    val limit: String? = null,
+    val traktRefused: Boolean = false
 )
 
 internal object ProfileFactsText {
@@ -92,7 +94,7 @@ internal object ProfileFactsText {
         profiles.mapNotNull { p -> p.limit?.let { "p${p.id} $it" } }.takeIf { it.isNotEmpty() }
             ?.let { parts += "rating limit ${it.joinToString(" ")}" }
         parts += tracker("Simkl", profiles) { it.simkl }
-        parts += tracker("Trakt", profiles) { it.trakt }
+        parts += tracker("Trakt", profiles, { it.traktRefused }) { it.trakt }
         val simkl = sharing(profiles.filter { it.simkl }.map { it.simklAccount })
         val trakt = sharing(profiles.filter { it.trakt }.map { it.traktAccount })
         val shared = listOfNotNull("Simkl".takeIf { simkl == true }, "Trakt".takeIf { trakt == true })
@@ -104,9 +106,14 @@ internal object ProfileFactsText {
         return parts.joinToString("; ")
     }
 
-    private fun tracker(name: String, profiles: List<ProfileSignIns>, signed: (ProfileSignIns) -> Boolean): String =
+    private fun tracker(
+        name: String,
+        profiles: List<ProfileSignIns>,
+        refused: (ProfileSignIns) -> Boolean = { false },
+        signed: (ProfileSignIns) -> Boolean
+    ): String =
         if (profiles.none(signed)) "$name none"
-        else "$name " + profiles.joinToString(" ") { "p${it.id} ${if (signed(it)) "yes" else "no"}" }
+        else "$name " + profiles.joinToString(" ") { "p${it.id} ${if (refused(it)) "refused" else if (signed(it)) "yes" else "no"}" }
 
     /** True when two signed-in profiles hold one account, false when all differ, null when it can't be told. */
     private fun sharing(accounts: List<String?>): Boolean? {

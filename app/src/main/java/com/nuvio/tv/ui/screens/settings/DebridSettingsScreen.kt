@@ -510,6 +510,7 @@ fun DebridSettingsContent(
                 QrCodeOverlay(
                     qrBitmap = uiState.formatterQrCodeBitmap,
                     serverUrl = uiState.formatterServerUrl,
+                    code = uiState.formatterServerCode,
                     instruction = stringResource(R.string.debrid_formatter_qr_instruction),
                     onClose = {
                         runCatching { formatterFocusRequester.requestFocus() }

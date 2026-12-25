@@ -78,14 +78,21 @@ object ApkInstaller {
      * Installs [apkFile] as an update of this app through a PackageInstaller session, adding the APK's own dex
      * metadata so the new version is compiled at install time. A [background] install asks the system to skip the
      * confirmation screen, which Android 12+ allows for an app updating itself; elsewhere the system still asks.
-     * The outcome arrives in [UpdateInstallResultReceiver].
+     * The outcome arrives in [UpdateInstallResultReceiver]. Installs take turns: they share one extracted metadata
+     * file, which the first to finish deletes.
      */
     fun install(
         context: Context,
         apkFile: File,
         background: Boolean,
         withDexMetadata: Boolean = true
-    ) {
+    ) = synchronized(installLock) {
+        installInTurn(context, apkFile, background, withDexMetadata)
+    }
+
+    private val installLock = Any()
+
+    private fun installInTurn(context: Context, apkFile: File, background: Boolean, withDexMetadata: Boolean) {
         val packageInstaller = context.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
             setAppPackageName(context.packageName)

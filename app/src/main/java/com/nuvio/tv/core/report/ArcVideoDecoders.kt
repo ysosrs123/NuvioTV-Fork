@@ -15,6 +15,7 @@ import com.nuvio.tv.core.player.VideoCodecReleaseGate
  * says what else in Arc had one and what Android answered.
  */
 object ArcVideoDecoders {
+    private const val PLAYER = "player"
     private const val CLOSED_KEPT = 4
     private const val HELD_KEPT = 12
     private const val CLOSED_WINDOW_MS = 30_000L
@@ -44,15 +45,21 @@ object ArcVideoDecoders {
             }
             held[key] = Held(owner, name, nowMs, alive)
         }
+        trail(owner, "decoder $name started")
+    }
+
+    /** A native crash in a decoder leaves only the log, so the film's own decoder is named there. */
+    private fun trail(owner: String, text: String) {
+        if (owner == PLAYER) com.nuvio.tv.data.repository.ArcBreadcrumbs.note(text)
     }
 
     internal fun heldCount(): Int = synchronized(this) { held.size }
 
     fun closed(key: Any, nowMs: Long = SystemClock.elapsedRealtime()) {
-        synchronized(this) {
-            val h = held.remove(key) ?: return
-            remember(Gone(h.owner, h.name, nowMs))
+        val h = synchronized(this) {
+            (held.remove(key) ?: return).also { remember(Gone(it.owner, it.name, nowMs)) }
         }
+        trail(h.owner, "decoder ${h.name} closed")
     }
 
     @OptIn(UnstableApi::class)

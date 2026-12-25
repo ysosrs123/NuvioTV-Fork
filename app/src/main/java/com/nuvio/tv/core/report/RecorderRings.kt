@@ -49,7 +49,8 @@ internal enum class RecorderEvent(val label: String) {
     MPV_TIMING("mpv_timing"),
     HELD_UP("held_up"),
     LONG_GC("long_gc"),
-    MEMORY_RECLAIM("memory_reclaim")
+    MEMORY_RECLAIM("memory_reclaim"),
+    UNEVEN_FRAME("uneven_frame")
 }
 
 /** Columns run oldest to newest. Every Int column uses [RECORDER_UNKNOWN] for a value that was not measured. */
@@ -99,6 +100,8 @@ class RecorderSamples internal constructor(
     val frameBuckets: IntArray? = null,
     /** [RELEASE_BUCKET_COUNT] counts per sample, flat, kept beside [frameBuckets]; a row of [RECORDER_UNKNOWN] was not timed. */
     val releaseBuckets: IntArray? = null,
+    /** [SCREEN_TIMING_COUNT] numbers per sample, flat; null outside a recording the viewer started. A row of [RECORDER_UNKNOWN] was not timed. */
+    val screenTiming: IntArray? = null,
     /** 1 for a sample within [SETTLE_MS] of a start, seek, resume or track change. */
     val settling: ByteArray = ByteArray(count) { RECORDER_UNKNOWN.toByte() }
 ) {
@@ -121,7 +124,11 @@ internal fun recorderKeptMinutes(coveredMs: Long): Int? =
 /** The always-on last five minutes: frame-gap bands included, so a plain report has them without a recording. */
 internal fun liveSampleRing(): SampleRing = SampleRing(RECORDER_SAMPLE_CAPACITY, withFrameBuckets = true)
 
-internal class SampleRing(val capacity: Int = RECORDER_SAMPLE_CAPACITY, withFrameBuckets: Boolean = false) {
+internal class SampleRing(
+    val capacity: Int = RECORDER_SAMPLE_CAPACITY,
+    withFrameBuckets: Boolean = false,
+    withScreenTiming: Boolean = false
+) {
     private val skippedFrames = IntArray(capacity)
     private val frameLeadUs = IntArray(capacity)
     private val audioJitterAvgMs = IntArray(capacity)
@@ -149,6 +156,7 @@ internal class SampleRing(val capacity: Int = RECORDER_SAMPLE_CAPACITY, withFram
     private val pictureOffsetMs = IntArray(capacity)
     private val frameBuckets = if (withFrameBuckets) IntArray(capacity * FRAME_BUCKET_COUNT) else null
     private val releaseBuckets = if (withFrameBuckets) IntArray(capacity * RELEASE_BUCKET_COUNT) else null
+    private val screenTiming = if (withScreenTiming) IntArray(capacity * SCREEN_TIMING_COUNT) else null
     private val settling = ByteArray(capacity)
     private val timeMs = LongArray(capacity)
     private val readyAheadMs = IntArray(capacity)
@@ -209,6 +217,7 @@ internal class SampleRing(val capacity: Int = RECORDER_SAMPLE_CAPACITY, withFram
         pictureOffsetMs: Int = RECORDER_UNKNOWN,
         frameBuckets: IntArray? = null,
         releaseBuckets: IntArray? = null,
+        screenTiming: IntArray? = null,
         settling: Int = RECORDER_UNKNOWN
     ) {
         val slot = next
@@ -216,6 +225,11 @@ internal class SampleRing(val capacity: Int = RECORDER_SAMPLE_CAPACITY, withFram
         this.releaseBuckets?.let { store ->
             for (i in 0 until RELEASE_BUCKET_COUNT) {
                 store[slot * RELEASE_BUCKET_COUNT + i] = releaseBuckets?.getOrNull(i) ?: RECORDER_UNKNOWN
+            }
+        }
+        this.screenTiming?.let { store ->
+            for (i in 0 until SCREEN_TIMING_COUNT) {
+                store[slot * SCREEN_TIMING_COUNT + i] = screenTiming?.getOrNull(i) ?: RECORDER_UNKNOWN
             }
         }
         this.videoPath[slot] = videoPath
@@ -323,6 +337,9 @@ internal class SampleRing(val capacity: Int = RECORDER_SAMPLE_CAPACITY, withFram
             },
             releaseBuckets = releaseBuckets?.let { store ->
                 IntArray(count * RELEASE_BUCKET_COUNT) { store[((first + it / RELEASE_BUCKET_COUNT) % capacity) * RELEASE_BUCKET_COUNT + it % RELEASE_BUCKET_COUNT] }
+            },
+            screenTiming = screenTiming?.let { store ->
+                IntArray(count * SCREEN_TIMING_COUNT) { store[((first + it / SCREEN_TIMING_COUNT) % capacity) * SCREEN_TIMING_COUNT + it % SCREEN_TIMING_COUNT] }
             },
             settling = bytes(settling)
         )

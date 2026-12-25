@@ -66,7 +66,7 @@ object WeTrakrModule {
     @Provides
     @Singleton
     fun authStore(persistence: AndroidWeTrakrAuthPersistence, profileDataStore: ProfileDataStore): WeTrakrAuthStore {
-        val store = WeTrakrAuthStore(persistence)
+        val store = WeTrakrAuthStore(persistence, loadOn = Dispatchers.IO)
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             profileDataStore.activeProfileId.collect(store::selectProfile)
         }

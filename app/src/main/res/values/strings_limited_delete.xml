@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_limit_delete_heading">Enter %1$s\'s PIN to delete a profile</string>
+</resources>

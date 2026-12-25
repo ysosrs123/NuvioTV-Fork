@@ -53,7 +53,7 @@ object FloppyModule {
     @Provides
     @Singleton
     fun authStore(persistence: AndroidFloppyAuthPersistence, profileDataStore: ProfileDataStore): FloppyAuthStore {
-        val store = FloppyAuthStore(persistence)
+        val store = FloppyAuthStore(persistence, loadOn = Dispatchers.IO)
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             profileDataStore.activeProfileId.collect(store::selectProfile)
         }

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_cw_tv_home">Show on the TV\'s home screen</string>
+    <string name="layout_cw_tv_home_sub">Puts these titles on your TV\'s own home screen too. Off for a profile with a PIN until you turn it on.</string>
+</resources>

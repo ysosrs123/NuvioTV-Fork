@@ -34,6 +34,7 @@ import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.res.stringResource
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import com.nuvio.tv.R
+import com.nuvio.tv.ui.components.SourcePinGuard
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 @Composable
@@ -110,16 +111,25 @@ internal fun ContentDiscoverySettingsContent(
                 initialFocusRow = contentDiscoveryFocusRow(lastOpenedRow, showPlugins, showCatalogOrder, showCollections),
                 serversFocusRequester = hubServersRequester
             )
-            SERVERS_PAGE -> MediaServersSettingsContent(
-                initialFocusRequester = serversRequester,
-                onOpenServer = { openPage(it) }
-            )
-            else -> MediaServerSettingsContent(
-                connectionId = page,
-                initialFocusRequester = serverRequester,
-                onOpenServer = { openPage(it) },
-                onBack = { openPage(SERVERS_PAGE) }
-            )
+            else -> SourcePinGuard(
+                page = stringResource(R.string.settings_media_servers),
+                onCancel = { openPage(null) },
+                paneFocus = if (page == SERVERS_PAGE) serversRequester else serverRequester
+            ) {
+                if (page == SERVERS_PAGE) {
+                    MediaServersSettingsContent(
+                        initialFocusRequester = serversRequester,
+                        onOpenServer = { openPage(it) }
+                    )
+                } else {
+                    MediaServerSettingsContent(
+                        connectionId = page,
+                        initialFocusRequester = serverRequester,
+                        onOpenServer = { openPage(it) },
+                        onBack = { openPage(SERVERS_PAGE) }
+                    )
+                }
+            }
         }
     }
 }

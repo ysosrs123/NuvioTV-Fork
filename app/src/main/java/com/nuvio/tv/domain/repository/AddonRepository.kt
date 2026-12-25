@@ -5,11 +5,15 @@ import com.nuvio.tv.domain.model.Addon
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flowOf
 
 interface AddonRepository {
     val installedAddonsLoaded: StateFlow<Boolean>
         get() = MutableStateFlow(true)
     fun getInstalledAddons(): Flow<List<Addon>>
+
+    /** How many add-ons are saved, counting those [getInstalledAddons] leaves out because they did not answer. */
+    fun savedAddonCount(): Flow<Int> = flowOf(0)
     suspend fun fetchAddon(baseUrl: String): NetworkResult<Addon>
     suspend fun addAddon(url: String)
     suspend fun removeAddon(url: String)

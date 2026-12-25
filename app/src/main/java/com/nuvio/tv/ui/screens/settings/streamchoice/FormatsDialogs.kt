@@ -136,14 +136,14 @@ internal fun ExpertPatternsDialog(patterns: Map<String, Choice>, onChange: (Map<
     val context = LocalContext.current
     val latest by rememberUpdatedState(patterns)
     val save by rememberUpdatedState(onChange)
-    var url by remember { mutableStateOf<String?>(null) }
+    var page by remember { mutableStateOf<Triple<String, String, String>?>(null) }
     var failed by remember { mutableStateOf(false) }
     DisposableEffect(Unit) {
         val ip = DeviceIpAddress.get(context)
         val server = ip?.let {
             StreamPatternServer.startOnAvailablePort(current = { latest }, onChange = { save(it) }, context = context)
         }
-        if (server == null) failed = true else url = "http://$ip:${server.listeningPort}"
+        if (server == null) failed = true else "http://$ip:${server.listeningPort}".let { page = Triple(it, server.qrLink(it), server.code) }
         onDispose { server?.stop() }
     }
     if (failed) {
@@ -154,11 +154,12 @@ internal fun ExpertPatternsDialog(patterns: Map<String, Choice>, onChange: (Map<
         )
         return
     }
-    val address = url ?: return
-    val bitmap = remember(address) { runCatching { QrCodeGenerator.generate(address, 512) }.getOrNull() }
+    val (address, link, code) = page ?: return
+    val bitmap = remember(link) { runCatching { QrCodeGenerator.generate(link, 512) }.getOrNull() }
     QrCodeOverlay(
         qrBitmap = bitmap,
         serverUrl = address,
+        code = code,
         instruction = stringResource(R.string.formats_expert_qr),
         onClose = onDismiss
     )

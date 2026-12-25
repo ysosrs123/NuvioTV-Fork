@@ -89,6 +89,8 @@ data class LayoutSettingsUiState(
     val detailImdbRatingsVisibility: DetailImdbRatingsVisibility = DetailImdbRatingsVisibility.SHOW_ALL,
     val blurContinueWatchingNextUp: Boolean = false,
     val cwEpisodesLeftEnabled: Boolean = false,
+    /** Null on a box whose home screen takes no rows from apps. */
+    val tvHomeRowShown: Boolean? = null,
     val useEpisodeThumbnailsInCw: Boolean = true,
     val detailPageTrailerButtonEnabled: Boolean = true,
     val detailPageTrailerAutoplayEnabled: Boolean = true,
@@ -169,6 +171,7 @@ sealed class LayoutSettingsEvent {
     data class SetHomeImdbRatingsVisibility(val visibility: HomeImdbRatingsVisibility) : LayoutSettingsEvent()
     data class SetDetailImdbRatingsVisibility(val visibility: DetailImdbRatingsVisibility) : LayoutSettingsEvent()
     data class SetBlurContinueWatchingNextUp(val enabled: Boolean) : LayoutSettingsEvent()
+    data class SetTvHomeRow(val shown: Boolean) : LayoutSettingsEvent()
     data class SetCwEpisodesLeftEnabled(val enabled: Boolean) : LayoutSettingsEvent()
     data class SetUseEpisodeThumbnailsInCw(val enabled: Boolean) : LayoutSettingsEvent()
     data class SetDetailPageTrailerButtonEnabled(val enabled: Boolean) : LayoutSettingsEvent()
@@ -214,7 +217,8 @@ class LayoutSettingsViewModel @Inject constructor(
     private val trailerSettingsDataStore: TrailerSettingsDataStore,
     private val addonRepository: AddonRepository,
     private val metaRepository: com.nuvio.tv.domain.repository.MetaRepository,
-    private val homeCatalogSettingsSyncService: HomeCatalogSettingsSyncService
+    private val homeCatalogSettingsSyncService: HomeCatalogSettingsSyncService,
+    private val tvHomeRow: com.nuvio.tv.core.recommendations.TvHomeRowVisibility
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(LayoutSettingsUiState())
@@ -429,6 +433,13 @@ class LayoutSettingsViewModel @Inject constructor(
                 updateUiStateIfChanged { it.copy(blurContinueWatchingNextUp = enabled) }
             }
         }
+        if (com.nuvio.tv.core.sync.androidtv.AndroidTvChannelManager.isSupported(context)) {
+            viewModelScope.launch {
+                tvHomeRow.shown.distinctUntilChanged().collectLatest { shown ->
+                    updateUiStateIfChanged { it.copy(tvHomeRowShown = shown) }
+                }
+            }
+        }
         viewModelScope.launch {
             layoutPreferenceDataStore.cwEpisodesLeftEnabled.distinctUntilChanged().collectLatest { enabled ->
                 updateUiStateIfChanged { it.copy(cwEpisodesLeftEnabled = enabled) }
@@ -611,6 +622,7 @@ class LayoutSettingsViewModel @Inject constructor(
             is LayoutSettingsEvent.SetHomeImdbRatingsVisibility -> setHomeImdbRatingsVisibility(event.visibility)
             is LayoutSettingsEvent.SetDetailImdbRatingsVisibility -> setDetailImdbRatingsVisibility(event.visibility)
             is LayoutSettingsEvent.SetBlurContinueWatchingNextUp -> setBlurContinueWatchingNextUp(event.enabled)
+            is LayoutSettingsEvent.SetTvHomeRow -> viewModelScope.launch { layoutPreferenceDataStore.setTvHomeRow(event.shown) }
             is LayoutSettingsEvent.SetCwEpisodesLeftEnabled -> setCwEpisodesLeftEnabled(event.enabled)
             is LayoutSettingsEvent.SetUseEpisodeThumbnailsInCw -> setUseEpisodeThumbnailsInCw(event.enabled)
             is LayoutSettingsEvent.SetDetailPageTrailerButtonEnabled -> setDetailPageTrailerButtonEnabled(event.enabled)
@@ -670,8 +682,9 @@ class LayoutSettingsViewModel @Inject constructor(
         _streamBadgeUiState.update {
             it.copy(
                 isQrModeActive = true,
-                qrCodeBitmap = QrCodeGenerator.generate(url, 512),
+                qrCodeBitmap = QrCodeGenerator.generate(server.qrLink(url), 512),
                 serverUrl = url,
+                serverCode = server.code,
                 serverError = null
             )
         }
@@ -683,7 +696,8 @@ class LayoutSettingsViewModel @Inject constructor(
             it.copy(
                 isQrModeActive = false,
                 qrCodeBitmap = null,
-                serverUrl = null
+                serverUrl = null,
+                serverCode = null
             )
         }
     }
@@ -1229,8 +1243,9 @@ class LayoutSettingsViewModel @Inject constructor(
         _customPosterQrState.update {
             it.copy(
                 isActive = true,
-                qrCodeBitmap = com.nuvio.tv.core.qr.QrCodeGenerator.generate(url, 512),
+                qrCodeBitmap = com.nuvio.tv.core.qr.QrCodeGenerator.generate(server.qrLink(url), 512),
                 serverUrl = url,
+                serverCode = server.code,
                 serverError = null
             )
         }
@@ -1239,7 +1254,7 @@ class LayoutSettingsViewModel @Inject constructor(
     fun stopCustomPosterQrMode() {
         stopCustomPosterServer()
         _customPosterQrState.update {
-            it.copy(isActive = false, qrCodeBitmap = null, serverUrl = null)
+            it.copy(isActive = false, qrCodeBitmap = null, serverUrl = null, serverCode = null)
         }
     }
 
@@ -1282,6 +1297,7 @@ data class StreamBadgeSettingsUiState(
     val isQrModeActive: Boolean = false,
     val qrCodeBitmap: Bitmap? = null,
     val serverUrl: String? = null,
+    val serverCode: String? = null,
     val serverError: String? = null
 ) {
     val rules: StreamBadgeRules
@@ -1307,5 +1323,6 @@ data class CustomPosterQrState(
     val isActive: Boolean = false,
     val qrCodeBitmap: android.graphics.Bitmap? = null,
     val serverUrl: String? = null,
+    val serverCode: String? = null,
     val serverError: String? = null
 )

@@ -203,6 +203,14 @@ internal fun LayoutContinueWatchingSection(
             onClick = { showSortModeDialog = true }
         )
     }
+    uiState.tvHomeRowShown?.let { shown ->
+        SettingsToggleRow(
+            title = stringResource(R.string.layout_cw_tv_home),
+            subtitle = stringResource(R.string.layout_cw_tv_home_sub),
+            checked = shown,
+            onToggle = { onEvent(LayoutSettingsEvent.SetTvHomeRow(!shown)) }
+        )
+    }
 
     if (showClickActionDialog) {
         ContinueWatchingClickActionDialog(

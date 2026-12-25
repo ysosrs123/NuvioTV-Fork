@@ -145,6 +145,17 @@ data class PlaybackIssueRecorderSamplesDto(
     @Json(name = "releaseGapEdgesFramePeriods") val releaseGapEdgesFramePeriods: List<Float> = emptyList(),
     /** Frames handed over less than 12 ms before they were due, or late. */
     @Json(name = "tightFrames") val tightFrames: List<Int?> = emptyList(),
+    /** Gaps between the times frames reached the screen, in the bands of [releaseGapBuckets]; empty when not timed. */
+    @Json(name = "shownGapBuckets") val shownGapBuckets: List<List<Int>> = emptyList(),
+    /** How long after its due time each frame reached the screen. */
+    @Json(name = "shownDelayBuckets") val shownDelayBuckets: List<List<Int>> = emptyList(),
+    @Json(name = "shownDelayEdgesMs") val shownDelayEdgesMs: List<Int> = emptyList(),
+    /** Where the due times lay between two screen ticks, in tenths of a tick. */
+    @Json(name = "duePhaseBuckets") val duePhaseBuckets: List<List<Int>> = emptyList(),
+    /** Thousandths of a tick the screen moved off an even beat since the last sample. */
+    @Json(name = "screenTickShift") val screenTickShift: List<Int?> = emptyList(),
+    /** How far the sound position wandered against the system clock within the sample, in microseconds. */
+    @Json(name = "soundClockWanderUs") val soundClockWanderUs: List<Int?> = emptyList(),
     /** 1 within five seconds of a start, seek, resume or track change. */
     @Json(name = "settling") val settling: List<Int?> = emptyList()
 )

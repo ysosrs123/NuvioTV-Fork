@@ -45,6 +45,7 @@ import com.nuvio.tv.ui.screens.scout.ask.rememberAskVoice
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
 import com.nuvio.tv.ui.v2.atmosphere.roomForBackgroundSound
+import com.nuvio.tv.core.sync.androidtv.AndroidTvChannelManager
 import java.util.Locale
 
 private class SettingsSearchItem(
@@ -128,9 +129,11 @@ internal fun SettingsSearchContent(
     val isV2 = LocalV2Appearance.current != null
     val inReach = remember(visibleCategories, isV2, simklConnected, customStyle, context) {
         val room = context.roomForBackgroundSound()
+        val tvHomeRows = AndroidTvChannelManager.isSupported(context)
         SETTINGS_SEARCH_ENTRIES.filter {
             it.category in visibleCategories && it.shownIn(isV2) && it.fitsBox(room) &&
-                it.connectedFor(simklConnected) && it.inThisBuild(SpeechRelease.available) && it.fitsStyle(customStyle)
+                it.connectedFor(simklConnected) && it.onThisHomeScreen(tvHomeRows) && it.inThisBuild(SpeechRelease.available) &&
+                it.fitsStyle(customStyle)
         }
     }
     val items = remember(context, inReach) { context.searchItems(inReach) }

@@ -5,6 +5,7 @@ import android.os.Debug
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import com.nuvio.tv.core.report.ReportBusy
 import java.io.File
 
 /**
@@ -143,9 +144,12 @@ object ArcMainWatchdog {
     }
 
     private fun watch(target: File, main: Handler, answer: Runnable) {
+        val memory = MemoryWork.Reader()
         while (true) {
             val askedAt = SystemClock.uptimeMillis()
             val gcBefore = runCatching { ArcStuckWaits.Gc.read(Debug::getRuntimeStat) }.getOrNull()
+            val workBefore = runCatching { memory.read() }.getOrNull()
+            noteHeap()
             main.postAtFrontOfQueue(answer)
             var startedWallMs = 0L
             var log: List<String> = emptyList()
@@ -155,6 +159,7 @@ object ArcMainWatchdog {
                 runCatching { Thread.sleep(CHECK_MS) }
                 if (answeredAt >= askedAt) break
                 val stuckMs = SystemClock.uptimeMillis() - askedAt
+                noteHeap()
                 if (stuckMs < STALL_MS || Debug.isDebuggerConnected()) continue
                 if (startedWallMs == 0L) startedWallMs = System.currentTimeMillis() - stuckMs
                 if (log.isEmpty() && stuckMs >= LOG_AFTER_MS) {
@@ -180,6 +185,7 @@ object ArcMainWatchdog {
                 val threads = buildList {
                     add(ArcStuckWaits.mainLine(state, stack))
                     gcLine?.let { add(it) }
+                    runCatching { MemoryWork.describe(workBefore, memory.read()) }.getOrNull()?.let { add("while stuck: $it") }
                     if (others.isNotEmpty()) {
                         add(ArcStuckWaits.HEADER)
                         addAll(others)
@@ -195,6 +201,15 @@ object ArcMainWatchdog {
                 }
             }
         }
+    }
+
+    private fun noteHeap() {
+        val runtime = Runtime.getRuntime()
+        HeapPeak.shared.note(
+            (runtime.totalMemory() - runtime.freeMemory()) / MB,
+            System.currentTimeMillis(),
+            ReportBusy.flags(thumbnailsWorking = false)
+        )
     }
 
     private fun otherThreads(mainThread: Thread): List<String> {

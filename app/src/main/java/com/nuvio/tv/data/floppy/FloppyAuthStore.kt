@@ -1,9 +1,11 @@
 package com.nuvio.tv.data.floppy
 
+import com.nuvio.tv.core.profile.FirstUseStateFlow
 import com.nuvio.tv.core.profile.ProfileScopedCredentialStore
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
@@ -15,20 +17,34 @@ interface FloppyAuthPersistence {
 
 class FloppyAuthStore(
     private val persistence: FloppyAuthPersistence,
-    initialProfileId: Int = 1
+    initialProfileId: Int = 1,
+    loadOn: CoroutineContext = EmptyCoroutineContext
 ) : ProfileScopedCredentialStore {
     private val lock = Any()
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
-    private var currentScope = FloppyAuthScope(initialProfileId, 0)
-    private var stored = load(initialProfileId)
-    private val mutableState = MutableStateFlow(stateFor())
+    /** Read without the lock, which is held while the box opens its secure storage. */
+    @Volatile private var currentScope = FloppyAuthScope(initialProfileId, 0)
+    @Volatile private var loaded: FloppyStoredAuth? = null
+    /** Read on first use: opening the box's secure storage can take seconds, and the app creates this while it starts. */
+    private var stored: FloppyStoredAuth
+        get() = loaded ?: load(currentScope.profileId).also {
+            loaded = it
+            publish()
+        }
+        set(value) {
+            loaded = value
+        }
+    private val mutableState = MutableStateFlow(FloppyAuthState(scope = currentScope))
 
-    val state: StateFlow<FloppyAuthState> = mutableState.asStateFlow()
+    val state: StateFlow<FloppyAuthState> = FirstUseStateFlow(loadOn) {
+        ensureLoaded()
+        mutableState
+    }
 
-    fun scope(): FloppyAuthScope = synchronized(lock) { currentScope }
+    fun scope(): FloppyAuthScope = currentScope
 
     fun checkScope(scope: FloppyAuthScope) {
-        if (synchronized(lock) { currentScope != scope }) throw FloppyAccountChangedException()
+        if (currentScope != scope) throw FloppyAccountChangedException()
     }
 
     fun authorization(): FloppyAuthorization? = synchronized(lock) {
@@ -40,7 +56,10 @@ class FloppyAuthStore(
     }
 
     fun selectProfile(profileId: Int) = synchronized(lock) {
-        if (currentScope.profileId == profileId) return@synchronized
+        if (currentScope.profileId == profileId) {
+            ensureLoaded()
+            return@synchronized
+        }
         stored = load(profileId)
         currentScope = FloppyAuthScope(profileId, currentScope.generation + 1)
         publish()
@@ -110,6 +129,10 @@ class FloppyAuthStore(
         if (advanceGeneration) currentScope = currentScope.copy(generation = currentScope.generation + 1)
         publish(error)
         true
+    }
+
+    private fun ensureLoaded() {
+        if (loaded == null) synchronized(lock) { stored }
     }
 
     private fun load(profileId: Int): FloppyStoredAuth = persistence.read(profileId)?.let { value ->

@@ -45,6 +45,7 @@ import com.nuvio.tv.core.party.nuvio.PartyError
 import com.nuvio.tv.core.qr.QrCodeGenerator
 import com.nuvio.tv.ui.screens.player.DialogButton
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.v2.components.playerPanelGrey
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -154,7 +155,7 @@ internal fun PartyInviteQr(code: String, large: Boolean = false, captionBetween:
             Text(
                 text = stringResource(R.string.party_invite_qr),
                 style = MaterialTheme.typography.bodySmall,
-                color = NuvioTheme.colors.TextTertiary,
+                color = playerPanelGrey(NuvioTheme.colors.TextTertiary),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.width(140.dp),
             )
@@ -186,7 +187,7 @@ internal fun PartyNuvioLine(state: PartyState) {
     Text(
         text = stringResource(R.string.party_nuvio_room_note),
         style = MaterialTheme.typography.bodySmall,
-        color = NuvioTheme.colors.TextTertiary,
+        color = playerPanelGrey(NuvioTheme.colors.TextTertiary),
     )
 }
 
@@ -265,7 +266,7 @@ internal fun PartyRoomContent(
                 Text(
                     text = stringResource(if (isHost) R.string.party_share_code else R.string.party_joined_code),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = NuvioTheme.colors.TextSecondary,
+                    color = playerPanelGrey(NuvioTheme.colors.TextSecondary),
                 )
                 Text(
                     text = PartyCode.display(state.code.orEmpty()),
@@ -282,13 +283,13 @@ internal fun PartyRoomContent(
             Text(
                 text = stringResource(if (withNuvioApps) R.string.party_nuvio_qr_caption else R.string.party_invite_qr),
                 style = MaterialTheme.typography.labelSmall,
-                color = NuvioTheme.colors.TextTertiary,
+                color = playerPanelGrey(NuvioTheme.colors.TextTertiary),
             )
         }
         Text(
             text = partyStatusLine(state),
             style = MaterialTheme.typography.bodyMedium,
-            color = NuvioTheme.colors.TextSecondary,
+            color = playerPanelGrey(NuvioTheme.colors.TextSecondary),
         )
         if (withNuvioApps) PartyNuvioLine(state)
         state.durationMismatchMs?.let { difference ->
@@ -298,7 +299,7 @@ internal fun PartyRoomContent(
                     formatSeconds(abs(difference)),
                 ),
                 style = MaterialTheme.typography.bodySmall,
-                color = NuvioTheme.colors.TextSecondary,
+                color = playerPanelGrey(NuvioTheme.colors.TextSecondary),
             )
         }
         Column(verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)) {
@@ -306,7 +307,7 @@ internal fun PartyRoomContent(
                 Text(
                     text = memberLine(member),
                     style = MaterialTheme.typography.bodySmall,
-                    color = NuvioTheme.colors.TextSecondary,
+                    color = playerPanelGrey(NuvioTheme.colors.TextSecondary),
                 )
             }
         }

@@ -115,3 +115,25 @@ internal object SystemPressure {
         null
     }
 }
+
+/**
+ * How long the screen's thread was held up between two progress ticks of a playing film. The ticks stop while the film
+ * is paused and between two films, so both have to be told with [forget].
+ */
+internal class ScreenTickGap {
+    @Volatile private var lastAtMs = 0L
+    @Volatile private var lastPlaying = false
+
+    /** The hold-up that ended with this tick, 0 for none. */
+    fun note(nowMs: Long, playing: Boolean): Long {
+        val gap = if (lastAtMs > 0L) nowMs - lastAtMs else 0L
+        val held = SystemPressure.heldUp(gap, lastPlaying, playing)
+        lastAtMs = nowMs
+        lastPlaying = playing
+        return if (held) gap else 0L
+    }
+
+    fun forget() {
+        lastAtMs = 0L
+    }
+}

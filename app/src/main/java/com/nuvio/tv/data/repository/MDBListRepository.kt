@@ -29,7 +29,7 @@ class MDBListRepository internal constructor(
         @dagger.hilt.android.qualifiers.ApplicationContext context: android.content.Context
     ) : this(api, settingsDataStore, tmdbService, MdbListRatingsLoader(api, MdbListRatingsDiskCache(context)))
 
-    fun isAvailable(settings: MDBListSettings): Boolean = settings.enabled && api.credential(settings.apiKey) != null
+    suspend fun isAvailable(settings: MDBListSettings): Boolean = settings.enabled && api.credential(settings.apiKey) != null
 
     suspend fun getImdbRatingForItem(itemId: String, itemType: String): Double? {
         val settings = settingsDataStore.settings.first()
@@ -99,7 +99,7 @@ class MDBListRepository internal constructor(
         settings: MDBListSettings
     ): MDBListRatingsResult? {
         if (!settings.enabled || !settings.hasEnabledProviders()) return null
-        val credential = api.credential(settings.apiKey) ?: return null
+        val credential = api.knownCredential(settings.apiKey) ?: return null
         val mediaType = normalizeMediaType(meta.apiType.ifBlank { fallbackItemType })
         val ref = resolveMediaRef(meta, fallbackItemId, fallbackItemType, mediaType) ?: return null
         return ratingsLoader.cachedRatings(ref.provider, ref.mediaType, ref.id, credential)?.let { settings.visibleRatings(it) }

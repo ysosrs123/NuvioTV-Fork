@@ -8,6 +8,7 @@ import com.nuvio.tv.domain.model.PosterShape
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 @Singleton
@@ -20,8 +21,7 @@ class WeTrakrRelatedService @Inject constructor(
     private val cache = WeTrakrLruCache<String, Cached>(CACHE_SIZE)
     private val ids = WeTrakrLruCache<String, Long>(CACHE_SIZE)
 
-    val isAvailable: Boolean
-        get() = auth.state.value.isAuthenticated
+    suspend fun isAvailable(): Boolean = auth.state.first().isAuthenticated
 
     suspend fun getRelated(meta: Meta, fallbackItemId: String? = null): List<MetaPreview> = withContext(Dispatchers.IO) {
         val show = meta.type != ContentType.MOVIE && meta.apiType.lowercase() !in setOf("movie", "film")

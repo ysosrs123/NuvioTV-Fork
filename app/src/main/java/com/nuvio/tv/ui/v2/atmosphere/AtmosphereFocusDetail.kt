@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import com.nuvio.tv.core.atmosphere.motion.AtmosMotion
 import com.nuvio.tv.core.atmosphere.motion.STAGE_W
+import java.lang.ref.WeakReference
 import java.util.WeakHashMap
 import kotlin.math.ceil
 
@@ -140,8 +141,14 @@ internal class AtmosphereFocusStage {
         }
     }
 
+    /** Held weakly: the coordinates reach the whole page, and this list outlives it. */
     internal class CardPlace {
-        var coords: LayoutCoordinates? = null
+        private var held: WeakReference<LayoutCoordinates>? = null
+        var coords: LayoutCoordinates?
+            get() = held?.get()
+            set(value) {
+                if (held?.get() !== value) held = value?.let(::WeakReference)
+            }
     }
 
     private class DetailLayer(

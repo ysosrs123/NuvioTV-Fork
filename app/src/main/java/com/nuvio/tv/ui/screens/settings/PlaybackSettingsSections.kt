@@ -212,7 +212,8 @@ private fun PlaybackThumbnailRows(
 
     SettingsToggleRow(
         title = stringResource(R.string.seek_thumbnails_title),
-        subtitle = stringResource(R.string.seek_thumbnails_mode_all_desc),
+        subtitle = stringResource(R.string.seek_thumbnails_mode_all_desc) + " " + stringResource(R.string.seek_thumbnails_torbox_note),
+        expandSubtitleOnFocus = true,
         checked = seekThumbModeRead == SeekThumbMode.ALL,
         onToggle = {
             val read = seekThumbModeRead ?: return@SettingsToggleRow

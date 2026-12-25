@@ -1000,7 +1000,7 @@
     <string name="audio_surround_mode_manual">Manual</string>
     <string name="audio_surround_mode_manual_desc">Choose per format whether your audio system can decode it. Use this when the automatic report is wrong.</string>
     <string name="audio_surround_tv_arc_soundbar">Sound goes through the TV to a soundbar (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Converts formats the soundbar cannot take to Dolby Digital 5.1 and sends other decoded sound as stereo. Dolby Digital and Dolby Digital Plus pass through untouched.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Leave this off if the soundbar uses eARC. Converts formats the soundbar cannot take to Dolby Digital 5.1 and sends other decoded sound as stereo. Dolby Digital and Dolby Digital Plus pass through untouched.</string>
     <!--
       Per-format passthrough labels.
 
@@ -1024,7 +1024,7 @@
     <string name="audio_surround_allow_dts">DTS capable receiver</string>
     <string name="audio_surround_allow_dts_sub">Off decodes DTS to PCM. Turn off if your receiver or TV cannot decode DTS - some TVs no longer license it.</string>
     <string name="audio_surround_allow_dtshd">DTS-HD capable receiver</string>
-    <string name="audio_surround_allow_dtshd_sub">Covers DTS-HD MA, HRA and DTS:X. Off decodes to PCM and loses DTS:X. Turn off if your receiver handles DTS but not DTS-HD.</string>
+    <string name="audio_surround_allow_dtshd_sub">Covers DTS-HD MA, HRA and DTS:X. Off sends plain DTS where it can, otherwise PCM, and loses DTS:X. Turn off if your receiver handles DTS but not DTS-HD.</string>
     <string name="audio_surround_transcode_denied">Transcode denied formats to AC-3</string>
     <string name="audio_surround_transcode_denied_sub">Re-encodes formats switched off above to Dolby Digital 5.1 instead of PCM. For receivers limited to 2-channel PCM; leave off if yours takes multichannel PCM.</string>
     <string name="audio_surround_channel_target">Decode Channel Target</string>

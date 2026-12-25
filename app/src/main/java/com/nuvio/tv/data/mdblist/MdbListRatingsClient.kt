@@ -1,5 +1,7 @@
 package com.nuvio.tv.data.mdblist
 
+import com.nuvio.tv.core.profile.valueIfKnown
+import kotlinx.coroutines.flow.first
 import com.nuvio.tv.data.remote.api.MDBListApi
 import com.nuvio.tv.data.remote.dto.mdblist.MDBListMediaResponseDto
 import com.nuvio.tv.data.remote.dto.mdblist.MDBListMediaRequestDto
@@ -32,10 +34,18 @@ class MdbListRatingsClient @Inject constructor(
     }
     private val requestAdapter by lazy { moshi.adapter(MDBListMediaRequestDto::class.java) }
 
-    fun credential(apiKey: String): MdbListRatingsCredential? {
-        apiKey.trim().takeIf { it.isNotEmpty() }?.let { return MdbListRatingsCredential.ApiKey(it) }
-        val state = authStore.state.value
-        return if (state.isAuthenticated) MdbListRatingsCredential.Account(state.scope) else null
+    suspend fun credential(apiKey: String): MdbListRatingsCredential? =
+        apiKeyCredential(apiKey) ?: accountCredential(authStore.state.first())
+
+    /** The same as far as is known by now. Never waits for the saved sign-in. */
+    fun knownCredential(apiKey: String): MdbListRatingsCredential? =
+        apiKeyCredential(apiKey) ?: accountCredential(authStore.state.valueIfKnown())
+
+    private fun apiKeyCredential(apiKey: String): MdbListRatingsCredential? =
+        apiKey.trim().takeIf { it.isNotEmpty() }?.let { MdbListRatingsCredential.ApiKey(it) }
+
+    private fun accountCredential(state: MdbListAuthState?): MdbListRatingsCredential? {
+        return if (state != null && state.isAuthenticated) MdbListRatingsCredential.Account(state.scope) else null
     }
 
     fun checkCredential(credential: MdbListRatingsCredential) {
