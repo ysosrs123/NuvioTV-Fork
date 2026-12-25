@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_cw_tv_home">Afficher sur l\'écran d\'accueil de la TV</string>
+    <string name="layout_cw_tv_home_sub">Affiche aussi ces titres sur l\'écran d\'accueil de votre TV. Désactivé pour un profil avec code PIN jusqu\'à ce que vous l\'activiez.</string>
+</resources>

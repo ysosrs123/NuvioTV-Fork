@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_pin_heading">Zum Öffnen von %2$s ist die PIN von %1$s nötig</string>
+    <string name="source_pin_why">Das Profil %1$s hat eine Altersgrenze.</string>
+    <string name="source_pin_until">Arc fragt erst wieder, wenn Sie die Einstellungen verlassen haben.</string>
+    <string name="source_pin_wrong">Diese PIN stimmt nicht. Versuchen Sie es erneut.</string>
+    <string name="source_pin_copy_heading">Zum Kopieren von Konten nach %2$s ist die PIN von %1$s nötig</string>
+    <string name="source_pin_remove_warning">Die Altersgrenzen bleiben. Ohne diese PIN kann aber jeder in diesen Profilen Add-ons, Server und Konten hinzufügen.</string>
+    <string name="source_pin_limit_note">Auch das Hinzufügen von Add-ons, Servern und Konten fragt danach.</string>
+</resources>

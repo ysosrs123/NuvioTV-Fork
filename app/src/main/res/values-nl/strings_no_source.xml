@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_source_title">Nog geen bron voor deze titel</string>
+    <string name="no_source_message">Arc kent deze titel, maar je hebt nog geen bron toegevoegd om hem af te spelen. Installeer een add-on of verbind je eigen mediaserver.</string>
+    <string name="no_source_message_shared">Arc kent deze titel, maar er is nog geen bron om hem af te spelen. Dit profiel gebruikt de add-ons van het hoofdprofiel. Voeg er daar een toe of verbind hier je eigen mediaserver.</string>
+    <string name="no_source_message_limited">Arc kent deze titel, maar er is nog geen bron om hem af te spelen. Vraag degene die het hoofdprofiel beheert om er een toe te voegen.</string>
+</resources>

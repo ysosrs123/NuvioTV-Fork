@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_page_closed">TV’et har lukket denne side. Åbn den igen på TV’et, og scan den nye kode. Det, du har skrevet, står her stadig, så du kan kopiere det.</string>
+    <string name="phone_page_wrong_code">Koden er ikke rigtig. Se på TV’et, og prøv igen.</string>
+    <string name="phone_page_tries_used">For mange forkerte koder. Luk siden på TV’et, og åbn den igen der for at få en ny kode.</string>
+    <string name="phone_page_cookies">Denne browser blokerer cookies, og siden har brug for dem for at virke. Tillad cookies, eller brug en anden browser, og scan så koden på TV’et igen.</string>
+</resources>

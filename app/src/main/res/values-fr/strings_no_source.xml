@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_source_title">Rien pour lire ce titre pour l’instant</string>
+    <string name="no_source_message">Arc connaît ce titre, mais vous n’avez encore ajouté aucune source pour le lire. Installez un addon ou connectez votre propre serveur multimédia.</string>
+    <string name="no_source_message_shared">Arc connaît ce titre, mais il n’y a encore aucune source pour le lire. Ce profil utilise les addons du profil principal : ajoutez-en un là-bas ou connectez ici votre propre serveur multimédia.</string>
+    <string name="no_source_message_limited">Arc connaît ce titre, mais il n’y a encore aucune source pour le lire. Demandez à la personne qui gère le profil principal d’en ajouter une.</string>
+</resources>

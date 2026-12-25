@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_source_title">لا يوجد مصدر لتشغيل هذا بعد</string>
+    <string name="no_source_message">يعرف Arc هذا العنوان، لكنك لم تضف بعد مصدرًا لتشغيله. ثبّت إضافة أو اربط خادم الوسائط الخاص بك.</string>
+    <string name="no_source_message_shared">يعرف Arc هذا العنوان، لكن لا يوجد بعد مصدر لتشغيله. يستخدم هذا الملف الشخصي إضافات الملف الشخصي الرئيسي، لذا أضف إضافة هناك أو اربط خادم الوسائط الخاص بك هنا.</string>
+    <string name="no_source_message_limited">يعرف Arc هذا العنوان، لكن لا يوجد بعد مصدر لتشغيله. اطلب من المسؤول عن الملف الشخصي الرئيسي إضافة مصدر.</string>
+</resources>

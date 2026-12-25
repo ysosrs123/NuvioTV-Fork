@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_tmdb_unreachable">Scout nu poate contacta TMDB acum</string>
+    <string name="scout_tmdb_unreachable_sub">Titlurile vin de acolo. Dacă restul aplicației Arc se încarcă, este posibil ca furnizorul de internet să blocheze TMDB. Un alt serviciu DNS poate ajuta.</string>
+</resources>

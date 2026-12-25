@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_pin_heading">PIN for %1$s trengs for å åpne %2$s</string>
+    <string name="source_pin_why">Profilen %1$s har en aldersgrense.</string>
+    <string name="source_pin_until">Arc spør ikke igjen før du forlater innstillingene.</string>
+    <string name="source_pin_wrong">Den PIN-koden er ikke riktig. Prøv igjen.</string>
+    <string name="source_pin_copy_heading">PIN for %1$s trengs for å kopiere kontoer til %2$s</string>
+    <string name="source_pin_remove_warning">Aldersgrensene blir værende. Men uten denne PIN-koden kan hvem som helst legge til tillegg, servere og kontoer i de profilene.</string>
+    <string name="source_pin_limit_note">Den trengs også for å legge til tillegg, servere og kontoer.</string>
+</resources>

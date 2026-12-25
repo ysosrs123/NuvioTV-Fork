@@ -3407,7 +3407,7 @@
     <string name="audio_surround_mode_manual">Rankinis</string>
     <string name="audio_surround_mode_manual_desc">Kiekvienam formatui pasirinkite, ar jūsų garso sistema gali jį dekoduoti. Naudokite, kai automatinė ataskaita klaidinga.</string>
     <string name="audio_surround_tv_arc_soundbar">Garsas eina per televizorių į garso juostą (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Formatus, kurių garso juosta nepriima, siunčia kaip Dolby Digital 5.1, o kitą dekoduotą garsą kaip stereo. Dolby Digital ir Dolby Digital Plus perduodami tiesiogiai, nepakeisti.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Palikite išjungta, jei garso juosta naudoja eARC. Formatus, kurių garso juosta nepriima, siunčia kaip Dolby Digital 5.1, o kitą dekoduotą garsą kaip stereo. Dolby Digital ir Dolby Digital Plus perduodami tiesiogiai, nepakeisti.</string>
     <string name="audio_surround_allow_ac3">Imtuvas palaiko Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">Išjungus AC-3 dekoduojamas į PCM programoje. Išjunkite tik jei imtuvas ar televizorius negali dekoduoti AC-3.</string>
     <string name="audio_surround_allow_eac3">Imtuvas palaiko Dolby Digital Plus (E-AC-3)</string>
@@ -3417,7 +3417,7 @@
     <string name="audio_surround_allow_dts">Imtuvas palaiko DTS</string>
     <string name="audio_surround_allow_dts_sub">Išjungus DTS dekoduojamas į PCM. Išjunkite, jei imtuvas ar televizorius negali dekoduoti DTS - kai kurie televizoriai nebeturi licencijos.</string>
     <string name="audio_surround_allow_dtshd">Imtuvas palaiko DTS-HD</string>
-    <string name="audio_surround_allow_dtshd_sub">Apima DTS-HD MA, HRA ir DTS:X. Išjungus dekoduojama į PCM ir prarandamas DTS:X. Išjunkite, jei imtuvas palaiko DTS, bet ne DTS-HD.</string>
+    <string name="audio_surround_allow_dtshd_sub">Apima DTS-HD MA, HRA ir DTS:X. Išjungus siunčiamas paprastas DTS, jei įmanoma, kitaip PCM, ir prarandamas DTS:X. Išjunkite, jei imtuvas palaiko DTS, bet ne DTS-HD.</string>
     <string name="audio_surround_transcode_denied">Atmestus formatus perkoduoti į AC-3</string>
     <string name="audio_surround_transcode_denied_sub">Aukščiau išjungtus formatus perkoduoja į Dolby Digital 5.1, o ne į PCM. Imtuvams, palaikantiems tik 2 kanalų PCM; palikite išjungtą, jei jūsiškis priima daugiakanalį PCM.</string>
     <string name="audio_surround_channel_target">Dekodavimo kanalų tikslas</string>

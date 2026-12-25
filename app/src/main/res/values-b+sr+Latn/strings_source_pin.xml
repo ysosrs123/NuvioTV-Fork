@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_pin_heading">Potreban je PIN profila %1$s da biste otvorili: %2$s</string>
+    <string name="source_pin_why">Profil %1$s ima ograničenje uzrasta.</string>
+    <string name="source_pin_until">Arc neće ponovo pitati dok ne napustite podešavanja.</string>
+    <string name="source_pin_wrong">Taj PIN nije tačan. Pokušajte ponovo.</string>
+    <string name="source_pin_copy_heading">Potreban je PIN profila %1$s za kopiranje naloga u profil %2$s</string>
+    <string name="source_pin_remove_warning">Ograničenja uzrasta ostaju. Ali bez ovog PIN-a svako može da doda dodatke, servere i naloge u tim profilima.</string>
+    <string name="source_pin_limit_note">Traži se i za dodavanje dodataka, servera i naloga.</string>
+</resources>

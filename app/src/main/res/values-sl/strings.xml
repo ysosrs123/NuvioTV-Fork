@@ -2307,7 +2307,7 @@
     <string name="audio_surround_mode_manual">Ročno</string>
     <string name="audio_surround_mode_manual_desc">Za vsak format izberite, ali ga vaš zvočni sistem zna dekodirati. Uporabite, kadar je samodejno poročilo napačno.</string>
     <string name="audio_surround_tv_arc_soundbar">Zvok gre prek televizorja na zvočno vrstico (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Pošlje formate, ki jih zvočna vrstica ne sprejme, kot Dolby Digital 5.1, ostali dekodirani zvok pa kot stereo. Dolby Digital in Dolby Digital Plus se pošljeta nespremenjena.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Pustite izklopljeno, če zvočna vrstica uporablja eARC. Pošlje formate, ki jih zvočna vrstica ne sprejme, kot Dolby Digital 5.1, ostali dekodirani zvok pa kot stereo. Dolby Digital in Dolby Digital Plus se pošljeta nespremenjena.</string>
     <string name="audio_surround_allow_ac3">Sprejemnik podpira Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">Izklopljeno dekodira AC-3 v PCM v aplikaciji. Izklopite samo, če sprejemnik ali TV ne zna dekodirati AC-3.</string>
     <string name="audio_surround_allow_eac3">Sprejemnik podpira Dolby Digital Plus (E-AC-3)</string>
@@ -2317,7 +2317,7 @@
     <string name="audio_surround_allow_dts">Sprejemnik podpira DTS</string>
     <string name="audio_surround_allow_dts_sub">Izklopljeno dekodira DTS v PCM. Izklopite, če sprejemnik ali TV ne zna dekodirati DTS - nekateri televizorji licence nimajo več.</string>
     <string name="audio_surround_allow_dtshd">Sprejemnik podpira DTS-HD</string>
-    <string name="audio_surround_allow_dtshd_sub">Zajema DTS-HD MA, HRA in DTS:X. Izklopljeno dekodira v PCM in izgubi DTS:X. Izklopite, če sprejemnik podpira DTS, ne pa DTS-HD.</string>
+    <string name="audio_surround_allow_dtshd_sub">Zajema DTS-HD MA, HRA in DTS:X. Izklopljeno pošilja navaden DTS, če je mogoče, sicer PCM, in izgubi DTS:X. Izklopite, če sprejemnik podpira DTS, ne pa DTS-HD.</string>
     <string name="audio_surround_transcode_denied">Izklopljene formate prekodiraj v AC-3</string>
     <string name="audio_surround_transcode_denied_sub">Zgoraj izklopljene formate prekodira v Dolby Digital 5.1 namesto v PCM. Za sprejemnike, omejene na 2-kanalni PCM; pustite izklopljeno, če vaš sprejme večkanalni PCM.</string>
     <string name="audio_surround_channel_target">Ciljna postavitev kanalov</string>

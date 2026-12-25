@@ -3650,7 +3650,7 @@
     <string name="audio_surround_mode_manual">Χειροκίνητο</string>
     <string name="audio_surround_mode_manual_desc">Επιλέξτε ανά φορμά αν το ηχοσύστημά σας μπορεί να το αποκωδικοποιήσει. Χρησιμοποιήστε το όταν η αυτόματη αναφορά είναι λάθος.</string>
     <string name="audio_surround_tv_arc_soundbar">Ο ήχος περνά μέσω της τηλεόρασης σε soundbar (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Στέλνει ως Dolby Digital 5.1 τα φορμά που το soundbar δεν υποστηρίζει και τον υπόλοιπο αποκωδικοποιημένο ήχο ως στερεοφωνικό. Τα Dolby Digital και Dolby Digital Plus περνούν με passthrough αμετάβλητα.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Αφήστε το απενεργοποιημένο αν το soundbar χρησιμοποιεί eARC. Στέλνει ως Dolby Digital 5.1 τα φορμά που το soundbar δεν υποστηρίζει και τον υπόλοιπο αποκωδικοποιημένο ήχο ως στερεοφωνικό. Τα Dolby Digital και Dolby Digital Plus περνούν με passthrough αμετάβλητα.</string>
     <string name="audio_surround_allow_ac3">Receiver με Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">Στο Απενεργοποιημένο, το AC-3 αποκωδικοποιείται σε PCM στην εφαρμογή. Απενεργοποιήστε μόνο αν ο receiver ή η τηλεόρασή σας δεν αποκωδικοποιεί AC-3.</string>
     <string name="audio_surround_allow_eac3">Receiver με Dolby Digital Plus (E-AC-3)</string>
@@ -3660,7 +3660,7 @@
     <string name="audio_surround_allow_dts">Receiver με DTS</string>
     <string name="audio_surround_allow_dts_sub">Στο Απενεργοποιημένο, το DTS αποκωδικοποιείται σε PCM. Απενεργοποιήστε αν ο receiver ή η τηλεόρασή σας δεν αποκωδικοποιεί DTS - ορισμένες τηλεοράσεις δεν έχουν πλέον άδεια.</string>
     <string name="audio_surround_allow_dtshd">Receiver με DTS-HD</string>
-    <string name="audio_surround_allow_dtshd_sub">Καλύπτει DTS-HD MA, HRA και DTS:X. Στο Απενεργοποιημένο αποκωδικοποιείται σε PCM και χάνεται το DTS:X. Απενεργοποιήστε αν ο receiver σας δέχεται DTS αλλά όχι DTS-HD.</string>
+    <string name="audio_surround_allow_dtshd_sub">Καλύπτει DTS-HD MA, HRA και DTS:X. Στο Απενεργοποιημένο στέλνεται απλό DTS όπου γίνεται, αλλιώς PCM, και χάνεται το DTS:X. Απενεργοποιήστε αν ο receiver σας δέχεται DTS αλλά όχι DTS-HD.</string>
     <string name="audio_surround_transcode_denied">Μετατροπή απορριφθέντων φορμά σε AC-3</string>
     <string name="audio_surround_transcode_denied_sub">Κωδικοποιεί ξανά τα φορμά που απενεργοποιήθηκαν παραπάνω σε Dolby Digital 5.1 αντί για PCM. Για receiver που δέχονται μόνο PCM 2 καναλιών· αφήστε το κλειστό αν ο δικός σας δέχεται πολυκάναλο PCM.</string>
     <string name="audio_surround_channel_target">Στόχος καναλιών αποκωδικοποίησης</string>

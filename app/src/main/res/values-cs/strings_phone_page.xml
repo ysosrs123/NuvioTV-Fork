@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_page_closed">Televize tuto stránku zavřela. Otevřete ji tam znovu a naskenujte nový kód. Co jste napsali, je stále zde a lze to zkopírovat.</string>
+    <string name="phone_page_wrong_code">Tento kód není správný. Podívejte se na televizi a zkuste to znovu.</string>
+    <string name="phone_page_tries_used">Příliš mnoho chybných kódů. Zavřete tuto stránku na televizi a otevřete ji tam znovu, zobrazí se nový kód.</string>
+    <string name="phone_page_cookies">Tento prohlížeč blokuje cookies a tato stránka je ke svému fungování potřebuje. Povolte cookies nebo použijte jiný prohlížeč a pak znovu naskenujte kód na televizi.</string>
+</resources>

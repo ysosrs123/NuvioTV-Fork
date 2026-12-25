@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_pin_heading">Do otwarcia potrzebny jest PIN profilu %1$s: %2$s</string>
+    <string name="source_pin_why">Profil %1$s ma limit wiekowy.</string>
+    <string name="source_pin_until">Arc nie zapyta ponownie, dopóki nie wyjdziesz z ustawień.</string>
+    <string name="source_pin_wrong">Ten PIN jest nieprawidłowy. Spróbuj ponownie.</string>
+    <string name="source_pin_copy_heading">Do skopiowania kont do profilu %2$s potrzebny jest PIN profilu %1$s</string>
+    <string name="source_pin_remove_warning">Limity wiekowe zostają. Ale bez tego kodu PIN każdy może dodawać w tych profilach dodatki, serwery i konta.</string>
+    <string name="source_pin_limit_note">Jest też potrzebny do dodania dodatków, serwerów i kont.</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_app_changed_sign_in_again">Trakt potrebuje novo prijavo. Znova se prijavite v Trakt v Nastavitve > Tracking.</string>
+    <string name="trakt_needs_new_sign_in">Trakt potrebuje novo prijavo</string>
+    <string name="trakt_needs_new_sign_in_why">Trakt ne sprejema več prejšnje prijave iz Arca.</string>
+    <string name="trakt_sign_in_again">Znova se prijavi</string>
+</resources>

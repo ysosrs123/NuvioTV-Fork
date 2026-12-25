@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_pin_heading">K otevření je potřeba PIN profilu %1$s: %2$s</string>
+    <string name="source_pin_why">Profil %1$s má věkový limit.</string>
+    <string name="source_pin_until">Arc se znovu nezeptá, dokud neopustíte nastavení.</string>
+    <string name="source_pin_wrong">Tento PIN není správný. Zkuste to znovu.</string>
+    <string name="source_pin_copy_heading">Ke zkopírování účtů do profilu %2$s je potřeba PIN profilu %1$s</string>
+    <string name="source_pin_remove_warning">Věkové limity zůstanou. Bez tohoto PINu ale může v těchto profilech přidávat doplňky, servery a účty kdokoli.</string>
+    <string name="source_pin_limit_note">Vyžaduje se i pro přidání doplňků, serverů a účtů.</string>
+</resources>

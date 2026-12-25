@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_app_changed_sign_in_again">Trakt behöver en ny inloggning. Logga in på Trakt igen i Inställningar > Tracking.</string>
+    <string name="trakt_needs_new_sign_in">Trakt behöver en ny inloggning</string>
+    <string name="trakt_needs_new_sign_in_why">Trakt godtar inte längre Arcs tidigare inloggning.</string>
+    <string name="trakt_sign_in_again">Logga in igen</string>
+</resources>

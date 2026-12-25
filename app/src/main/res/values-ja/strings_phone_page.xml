@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_page_closed">テレビ側でこのページが閉じられました。テレビでもう一度開き、新しいコードを読み取ってください。入力した内容はここに残っているのでコピーできます。</string>
+    <string name="phone_page_wrong_code">コードが正しくありません。テレビで確認して、もう一度お試しください。</string>
+    <string name="phone_page_tries_used">間違ったコードの入力が多すぎます。テレビでこのページを閉じ、もう一度開いて新しいコードを表示してください。</string>
+    <string name="phone_page_cookies">このブラウザーは Cookie をブロックしていますが、このページの動作には Cookie が必要です。Cookie を許可するか別のブラウザーを使い、テレビのコードをもう一度読み取ってください。</string>
+</resources>

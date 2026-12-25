@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_source_title">Ehhez még nincs forrás</string>
+    <string name="no_source_message">Az Arc ismeri ezt a címet, de még nem adtál hozzá forrást, ahonnan lejátszható. Telepíts egy kiegészítőt, vagy csatlakoztasd a saját médiaszerveredet.</string>
+    <string name="no_source_message_shared">Az Arc ismeri ezt a címet, de még nincs honnan lejátszani. Ez a profil a fő profil kiegészítőit használja, ezért ott adj hozzá egyet, vagy itt csatlakoztasd a saját médiaszerveredet.</string>
+    <string name="no_source_message_limited">Az Arc ismeri ezt a címet, de még nincs honnan lejátszani. Kérd meg a fő profil kezelőjét, hogy adjon hozzá egy forrást.</string>
+</resources>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_limit_delete_heading">Voer de pincode van %1$s in om een profiel te verwijderen</string>
+</resources>

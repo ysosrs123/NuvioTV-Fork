@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_app_changed_sign_in_again">Trakt nécessite une nouvelle connexion. Reconnectez-vous à Trakt dans Paramètres > Suivi.</string>
+    <string name="trakt_needs_new_sign_in">Trakt nécessite une nouvelle connexion</string>
+    <string name="trakt_needs_new_sign_in_why">Trakt n\'accepte plus l\'ancienne connexion d\'Arc.</string>
+    <string name="trakt_sign_in_again">Se reconnecter</string>
+</resources>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_limit_delete_heading">Introdu PIN-ul profilului %1$s pentru a șterge un profil</string>
+</resources>

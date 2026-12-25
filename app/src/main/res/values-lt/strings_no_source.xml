@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_source_title">Kol kas nėra iš kur paleisti</string>
+    <string name="no_source_message">Arc žino šį kūrinį, bet dar nepridėjote šaltinio, iš kurio jį būtų galima paleisti. Įdiekite priedą arba prijunkite savo medijos serverį.</string>
+    <string name="no_source_message_shared">Arc žino šį kūrinį, bet dar nėra šaltinio, iš kurio jį būtų galima paleisti. Šis profilis naudoja pagrindinio profilio priedus, todėl pridėkite priedą ten arba čia prijunkite savo medijos serverį.</string>
+    <string name="no_source_message_limited">Arc žino šį kūrinį, bet dar nėra šaltinio, iš kurio jį būtų galima paleisti. Paprašykite pagrindinį profilį tvarkančio žmogaus pridėti šaltinį.</string>
+</resources>

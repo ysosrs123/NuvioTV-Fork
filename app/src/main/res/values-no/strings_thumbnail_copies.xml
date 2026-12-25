@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="seek_thumbnails_torbox_note">Hvis du bruker TorBox, kan Arc legge til en bufret kopi av tittelen i listen din for å lage miniatyrer, og fjerner den etterpå.</string>
+</resources>

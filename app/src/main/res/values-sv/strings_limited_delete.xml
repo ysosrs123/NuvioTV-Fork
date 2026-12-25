@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_limit_delete_heading">Ange PIN för profilen %1$s för att ta bort en profil</string>
+</resources>

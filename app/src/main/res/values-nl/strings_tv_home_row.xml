@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_cw_tv_home">Tonen op het startscherm van de tv</string>
+    <string name="layout_cw_tv_home_sub">Toont deze titels ook op het startscherm van je tv. Voor een profiel met pincode uit totdat je het aanzet.</string>
+</resources>

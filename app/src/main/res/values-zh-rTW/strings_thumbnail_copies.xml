@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="seek_thumbnails_torbox_note">如果您使用 TorBox，Arc 可能會將該影片的快取副本加入您的清單以製作縮圖，並在之後將其移除。</string>
+</resources>

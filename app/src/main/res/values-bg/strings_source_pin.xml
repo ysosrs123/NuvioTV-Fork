@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_pin_heading">Нужен е ПИН кодът на %1$s, за да се отвори: %2$s</string>
+    <string name="source_pin_why">Профилът %1$s има възрастова граница.</string>
+    <string name="source_pin_until">Arc няма да пита отново, докато не излезете от настройките.</string>
+    <string name="source_pin_wrong">Този ПИН код не е верен. Опитайте отново.</string>
+    <string name="source_pin_copy_heading">Нужен е ПИН кодът на %1$s, за да се копират акаунти в %2$s</string>
+    <string name="source_pin_remove_warning">Възрастовите граници остават. Но без този ПИН код всеки може да добавя добавки, сървъри и акаунти в тези профили.</string>
+    <string name="source_pin_limit_note">Иска се и при добавяне на добавки, сървъри и акаунти.</string>
+</resources>

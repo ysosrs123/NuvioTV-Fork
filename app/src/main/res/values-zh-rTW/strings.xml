@@ -3367,7 +3367,7 @@
     <string name="audio_surround_mode_manual">手動</string>
     <string name="audio_surround_mode_manual_desc">逐一選擇音響系統能否解碼各格式。自動回報有誤時使用。</string>
     <string name="audio_surround_tv_arc_soundbar">聲音經電視傳到 Soundbar (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Soundbar 不支援的格式以 Dolby Digital 5.1 傳送，其他解碼後的聲音以立體聲傳送。Dolby Digital 和 Dolby Digital Plus 直接穿透，不做更動。</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">如果 Soundbar 使用 eARC，請保持關閉。Soundbar 不支援的格式以 Dolby Digital 5.1 傳送，其他解碼後的聲音以立體聲傳送。Dolby Digital 和 Dolby Digital Plus 直接穿透，不做更動。</string>
     <string name="audio_surround_allow_ac3">接收器支援 Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">關閉後由應用程式將 AC-3 解碼為 PCM。僅當接收器或電視無法解碼 AC-3 時才關閉。</string>
     <string name="audio_surround_allow_eac3">接收器支援 Dolby Digital Plus (E-AC-3)</string>
@@ -3377,7 +3377,7 @@
     <string name="audio_surround_allow_dts">接收器支援 DTS</string>
     <string name="audio_surround_allow_dts_sub">關閉後將 DTS 解碼為 PCM。如果接收器或電視無法解碼 DTS，請關閉 - 部分電視已不再提供 DTS 授權。</string>
     <string name="audio_surround_allow_dtshd">接收器支援 DTS-HD</string>
-    <string name="audio_surround_allow_dtshd_sub">涵蓋 DTS-HD MA、HRA 和 DTS:X。關閉後解碼為 PCM 並失去 DTS:X。如果接收器支援 DTS 但不支援 DTS-HD，請關閉。</string>
+    <string name="audio_surround_allow_dtshd_sub">涵蓋 DTS-HD MA、HRA 和 DTS:X。關閉後盡可能傳送一般 DTS，否則傳送 PCM，並失去 DTS:X。如果接收器支援 DTS 但不支援 DTS-HD，請關閉。</string>
     <string name="audio_surround_transcode_denied">將已拒絕的格式轉碼為 AC-3</string>
     <string name="audio_surround_transcode_denied_sub">將上方已關閉的格式重新編碼為 Dolby Digital 5.1 而非 PCM。適用於僅支援雙聲道 PCM 的接收器；如果您的接收器支援多聲道 PCM，請保持關閉。</string>
     <string name="audio_surround_channel_target">解碼聲道目標</string>

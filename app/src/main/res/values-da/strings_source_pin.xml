@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_pin_heading">PIN for %1$s kræves for at åbne %2$s</string>
+    <string name="source_pin_why">Profilen %1$s har en aldersgrænse.</string>
+    <string name="source_pin_until">Arc spørger ikke igen, før du forlader indstillingerne.</string>
+    <string name="source_pin_wrong">Den PIN er ikke rigtig. Prøv igen.</string>
+    <string name="source_pin_copy_heading">PIN for %1$s kræves for at kopiere konti til %2$s</string>
+    <string name="source_pin_remove_warning">Aldersgrænserne bliver. Men uden denne PIN kan alle tilføje addons, servere og konti i de profiler.</string>
+    <string name="source_pin_limit_note">Den kræves også for at tilføje addons, servere og konti.</string>
+</resources>

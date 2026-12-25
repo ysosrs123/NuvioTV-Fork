@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_tmdb_unreachable">Scout tidak dapat menjangkau TMDB saat ini</string>
+    <string name="scout_tmdb_unreachable_sub">Judulnya berasal dari sana. Jika bagian Arc lainnya dimuat, penyedia internet Anda mungkin memblokir TMDB. Layanan DNS lain dapat membantu.</string>
+</resources>

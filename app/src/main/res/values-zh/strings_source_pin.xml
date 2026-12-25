@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_pin_heading">需要 %1$s 的 PIN 才能打开%2$s</string>
+    <string name="source_pin_why">%1$s 的个人资料设置了分级限制。</string>
+    <string name="source_pin_until">在您离开设置之前，Arc 不会再次询问。</string>
+    <string name="source_pin_wrong">PIN 不正确。请重试。</string>
+    <string name="source_pin_copy_heading">需要 %1$s 的 PIN 才能将账户复制到 %2$s</string>
+    <string name="source_pin_remove_warning">分级限制会保留。但没有此 PIN，任何人都可以在这些个人资料中添加扩展、服务器和账户。</string>
+    <string name="source_pin_limit_note">添加扩展、服务器和账户时也需要此 PIN。</string>
+</resources>

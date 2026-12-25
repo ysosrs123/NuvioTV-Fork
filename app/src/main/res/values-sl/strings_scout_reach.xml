@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_tmdb_unreachable">Scout trenutno ne more doseči TMDB</string>
+    <string name="scout_tmdb_unreachable_sub">Naslovi prihajajo od tam. Če se preostali del aplikacije Arc naloži, vaš internetni ponudnik morda blokira TMDB. Pomaga lahko druga storitev DNS.</string>
+</resources>

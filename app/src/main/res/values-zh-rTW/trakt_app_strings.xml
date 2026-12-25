@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_app_changed_sign_in_again">Trakt 需要重新登入。請在設定 > 追蹤中重新登入 Trakt。</string>
+    <string name="trakt_needs_new_sign_in">Trakt 需要重新登入</string>
+    <string name="trakt_needs_new_sign_in_why">Trakt 不再接受 Arc 先前的登入。</string>
+    <string name="trakt_sign_in_again">重新登入</string>
+</resources>

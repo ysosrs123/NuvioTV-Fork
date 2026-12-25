@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_cw_tv_home">在電視主畫面上顯示</string>
+    <string name="layout_cw_tv_home_sub">也在電視本身的主畫面上顯示這些影片。設有 PIN 碼的個人資料預設關閉，直到你將其開啟。</string>
+</resources>

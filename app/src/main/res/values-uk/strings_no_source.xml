@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_source_title">Поки немає звідки відтворити</string>
+    <string name="no_source_message">Arc знає цю назву, але джерело для відтворення ще не додано. Встановіть адон або підключіть власний медіасервер.</string>
+    <string name="no_source_message_shared">Arc знає цю назву, але відтворити її поки нізвідки. Цей профіль використовує адони основного профілю: додайте адон там або підключіть тут власний медіасервер.</string>
+    <string name="no_source_message_limited">Arc знає цю назву, але відтворити її поки нізвідки. Попросіть того, хто керує основним профілем, додати джерело.</string>
+</resources>

@@ -118,7 +118,7 @@
     <string name="audio_surround_mode_manual">Ручно</string>
     <string name="audio_surround_mode_manual_desc">Изаберите за сваки формат да ли га ваш аудио систем декодира. Користите када је аутоматски извештај погрешан.</string>
     <string name="audio_surround_tv_arc_soundbar">Звук иде преко ТВ-а до звучне траке (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Шаље као Dolby Digital 5.1 формате које звучна трака не подржава, а остали декодирани звук као стерео. Dolby Digital и Dolby Digital Plus прослеђују се непромењени.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Оставите искључено ако звучна трака користи eARC. Шаље као Dolby Digital 5.1 формате које звучна трака не подржава, а остали декодирани звук као стерео. Dolby Digital и Dolby Digital Plus прослеђују се непромењени.</string>
     <string name="audio_surround_allow_ac3">Пријемник подржава Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">Искључено декодира AC-3 у PCM у апликацији. Искључите само ако пријемник или ТВ не декодира AC-3.</string>
     <string name="audio_surround_allow_eac3">Пријемник подржава Dolby Digital Plus (E-AC-3)</string>
@@ -128,7 +128,7 @@
     <string name="audio_surround_allow_dts">Пријемник подржава DTS</string>
     <string name="audio_surround_allow_dts_sub">Искључено декодира DTS у PCM. Искључите ако пријемник или ТВ не декодира DTS - неки ТВ више немају лиценцу.</string>
     <string name="audio_surround_allow_dtshd">Пријемник подржава DTS-HD</string>
-    <string name="audio_surround_allow_dtshd_sub">Обухвата DTS-HD MA, HRA и DTS:X. Искључено декодира у PCM и губи DTS:X. Искључите ако пријемник подржава DTS, али не и DTS-HD.</string>
+    <string name="audio_surround_allow_dtshd_sub">Обухвата DTS-HD MA, HRA и DTS:X. Искључено шаље обичан DTS кад је могуће, иначе PCM, и губи DTS:X. Искључите ако пријемник подржава DTS, али не и DTS-HD.</string>
     <string name="audio_surround_transcode_denied">Транскодирај одбијене формате у AC-3</string>
     <string name="audio_surround_transcode_denied_sub">Формате искључене изнад кодира у Dolby Digital 5.1 уместо у PCM. За пријемнике ограничене на 2-канални PCM; оставите искључено ако ваш прима вишеканални PCM.</string>
     <string name="audio_surround_channel_target">Циљни канали декодирања</string>

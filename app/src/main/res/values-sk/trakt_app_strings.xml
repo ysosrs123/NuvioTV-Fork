@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_app_changed_sign_in_again">Trakt vyžaduje nové prihlásenie. Prihláste sa do Trakt znova v Nastavenia > Sledovanie obsahu.</string>
+    <string name="trakt_needs_new_sign_in">Trakt vyžaduje nové prihlásenie</string>
+    <string name="trakt_needs_new_sign_in_why">Trakt už neprijíma skoršie prihlásenie z Arc.</string>
+    <string name="trakt_sign_in_again">Prihlásiť znova</string>
+</resources>

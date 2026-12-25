@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_pin_heading">Χρειάζεται το PIN του προφίλ %1$s για άνοιγμα: %2$s</string>
+    <string name="source_pin_why">Το προφίλ %1$s έχει όριο ηλικίας.</string>
+    <string name="source_pin_until">Το Arc δεν θα ρωτήσει ξανά μέχρι να βγείτε από τις Ρυθμίσεις.</string>
+    <string name="source_pin_wrong">Αυτό το PIN δεν είναι σωστό. Δοκιμάστε ξανά.</string>
+    <string name="source_pin_copy_heading">Χρειάζεται το PIN του προφίλ %1$s για αντιγραφή λογαριασμών στο προφίλ %2$s</string>
+    <string name="source_pin_remove_warning">Τα όρια ηλικίας παραμένουν. Χωρίς αυτό το PIN, όμως, οποιοσδήποτε μπορεί να προσθέσει πρόσθετα, διακομιστές και λογαριασμούς σε αυτά τα προφίλ.</string>
+    <string name="source_pin_limit_note">Ζητείται και για την προσθήκη πρόσθετων, διακομιστών και λογαριασμών.</string>
+</resources>

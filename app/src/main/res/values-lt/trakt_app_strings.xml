@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_app_changed_sign_in_again">„Trakt“ reikia naujo prisijungimo. Vėl prisijunkite prie „Trakt“: Nustatymai > Stebėjimas.</string>
+    <string name="trakt_needs_new_sign_in">„Trakt“ reikia naujo prisijungimo</string>
+    <string name="trakt_needs_new_sign_in_why">„Trakt“ nebepriima ankstesnio „Arc“ prisijungimo.</string>
+    <string name="trakt_sign_in_again">Prisijungti iš naujo</string>
+</resources>

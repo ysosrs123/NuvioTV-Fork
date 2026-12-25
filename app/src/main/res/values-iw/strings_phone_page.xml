@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_page_closed">הטלוויזיה סגרה את הדף הזה. פתחו אותו שם שוב וסרקו את הקוד החדש. מה שהקלדתם עדיין כאן ואפשר להעתיק אותו.</string>
+    <string name="phone_page_wrong_code">הקוד הזה שגוי. בדקו בטלוויזיה ונסו שוב.</string>
+    <string name="phone_page_tries_used">יותר מדי קודים שגויים. סגרו את הדף הזה בטלוויזיה ופתחו אותו שם שוב כדי לקבל קוד חדש.</string>
+    <string name="phone_page_cookies">הדפדפן הזה חוסם קובצי Cookie, והדף הזה זקוק להם כדי לפעול. אפשרו קובצי Cookie או השתמשו בדפדפן אחר, ואז סרקו שוב את הקוד בטלוויזיה.</string>
+</resources>

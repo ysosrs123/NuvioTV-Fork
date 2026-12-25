@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_cw_tv_home">Tampilkan di layar beranda TV</string>
+    <string name="layout_cw_tv_home_sub">Menampilkan judul-judul ini juga di layar beranda TV. Untuk profil dengan PIN, nonaktif sampai kamu mengaktifkannya.</string>
+</resources>

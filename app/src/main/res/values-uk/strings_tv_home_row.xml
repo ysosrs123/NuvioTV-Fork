@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_cw_tv_home">Показувати на головному екрані телевізора</string>
+    <string name="layout_cw_tv_home_sub">Показує ці назви й на головному екрані телевізора. Для профілю з PIN-кодом вимкнено, доки ви не ввімкнете.</string>
+</resources>

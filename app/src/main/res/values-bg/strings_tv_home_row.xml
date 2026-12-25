@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_cw_tv_home">Показване на началния екран на телевизора</string>
+    <string name="layout_cw_tv_home_sub">Показва тези заглавия и на началния екран на телевизора. За профил с ПИН е изключено, докато не го включиш.</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_pin_heading">Serve il PIN di %1$s per aprire %2$s</string>
+    <string name="source_pin_why">Il profilo %1$s ha un limite di età.</string>
+    <string name="source_pin_until">Arc non lo chiederà più finché non esci dalle impostazioni.</string>
+    <string name="source_pin_wrong">Il PIN non è corretto. Riprova.</string>
+    <string name="source_pin_copy_heading">Serve il PIN di %1$s per copiare gli account in %2$s</string>
+    <string name="source_pin_remove_warning">I limiti di età restano. Ma senza questo PIN chiunque può aggiungere addon, server e account in quei profili.</string>
+    <string name="source_pin_limit_note">Serve anche per aggiungere addon, server e account.</string>
+</resources>

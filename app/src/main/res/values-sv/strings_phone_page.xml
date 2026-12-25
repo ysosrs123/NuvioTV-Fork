@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_page_closed">TV:n har stängt den här sidan. Öppna den där igen och skanna den nya koden. Det du skrev finns kvar här att kopiera.</string>
+    <string name="phone_page_wrong_code">Koden stämmer inte. Titta på TV:n och försök igen.</string>
+    <string name="phone_page_tries_used">För många felaktiga koder. Stäng den här sidan på TV:n och öppna den där igen för att få en ny kod.</string>
+    <string name="phone_page_cookies">Den här webbläsaren blockerar cookies, och sidan behöver dem för att fungera. Tillåt cookies eller använd en annan webbläsare och skanna sedan koden på TV:n igen.</string>
+</resources>

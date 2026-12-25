@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_app_changed_sign_in_again">Trakt דורש התחברות חדשה. יש להתחבר שוב ל-Trakt בהגדרות > מעקב.</string>
+    <string name="trakt_needs_new_sign_in">Trakt דורש התחברות חדשה</string>
+    <string name="trakt_needs_new_sign_in_why">Trakt כבר לא מקבל את ההתחברות הקודמת של Arc.</string>
+    <string name="trakt_sign_in_again">התחברות מחדש</string>
+</resources>

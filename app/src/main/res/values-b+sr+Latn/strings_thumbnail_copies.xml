@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="seek_thumbnails_torbox_note">Ako koristite TorBox, Arc može da doda keširanu kopiju naslova na vašu listu da bi napravio sličice, a posle je uklanja.</string>
+</resources>

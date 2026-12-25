@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_page_closed">Televizorul a închis această pagină. Deschide-o din nou acolo și scanează noul cod. Ce ai scris este încă aici și poate fi copiat.</string>
+    <string name="phone_page_wrong_code">Codul nu este corect. Verifică pe televizor și încearcă din nou.</string>
+    <string name="phone_page_tries_used">Prea multe coduri greșite. Închide această pagină pe televizor și deschide-o din nou acolo pentru un cod nou.</string>
+    <string name="phone_page_cookies">Acest browser blochează cookie-urile, iar pagina are nevoie de ele pentru a funcționa. Permite cookie-urile sau folosește alt browser, apoi scanează din nou codul de pe televizor.</string>
+</resources>

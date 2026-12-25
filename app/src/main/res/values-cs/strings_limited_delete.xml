@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_limit_delete_heading">Zadejte PIN profilu %1$s pro smazání profilu</string>
+</resources>

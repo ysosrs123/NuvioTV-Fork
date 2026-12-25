@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_pin_heading">يلزم رمز PIN الخاص بـ %1$s لفتح %2$s</string>
+    <string name="source_pin_why">للملف الشخصي %1$s حد عمري.</string>
+    <string name="source_pin_until">لن يسأل Arc مرة أخرى حتى تغادر الإعدادات.</string>
+    <string name="source_pin_wrong">رمز PIN غير صحيح. حاول مجددًا.</string>
+    <string name="source_pin_copy_heading">يلزم رمز PIN الخاص بـ %1$s لنسخ الحسابات إلى %2$s</string>
+    <string name="source_pin_remove_warning">تبقى الحدود العمرية. لكن من دون رمز PIN هذا يمكن لأي شخص إضافة إضافات وخوادم وحسابات في تلك الملفات الشخصية.</string>
+    <string name="source_pin_limit_note">وتتطلب إضافة الإضافات والخوادم والحسابات هذا الرمز أيضًا.</string>
+</resources>

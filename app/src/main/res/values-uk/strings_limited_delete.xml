@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_limit_delete_heading">Введіть PIN-код профілю %1$s, щоб видалити профіль</string>
+</resources>

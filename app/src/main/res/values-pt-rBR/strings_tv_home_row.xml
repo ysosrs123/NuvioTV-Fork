@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_cw_tv_home">Mostrar na tela inicial da TV</string>
+    <string name="layout_cw_tv_home_sub">Mostra estes títulos também na tela inicial da TV. Em um perfil com PIN, fica desativado até você ativar.</string>
+</resources>

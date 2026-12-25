@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="seek_thumbnails_torbox_note">Ak používate TorBox, Arc môže do vášho zoznamu pridať kópiu titulu z vyrovnávacej pamäte, aby vytvoril miniatúry, a potom ju odstráni.</string>
+</resources>

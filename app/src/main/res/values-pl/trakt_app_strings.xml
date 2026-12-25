@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_app_changed_sign_in_again">Trakt wymaga nowego logowania. Zaloguj się ponownie do Trakt w Ustawienia > Śledzenie.</string>
+    <string name="trakt_needs_new_sign_in">Trakt wymaga nowego logowania</string>
+    <string name="trakt_needs_new_sign_in_why">Trakt nie przyjmuje już wcześniejszego logowania z Arc.</string>
+    <string name="trakt_sign_in_again">Zaloguj ponownie</string>
+</resources>

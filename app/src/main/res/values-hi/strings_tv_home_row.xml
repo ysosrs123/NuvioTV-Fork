@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_cw_tv_home">टीवी की होम स्क्रीन पर दिखाएँ</string>
+    <string name="layout_cw_tv_home_sub">ये टाइटल आपके टीवी की होम स्क्रीन पर भी दिखाता है। PIN वाली प्रोफ़ाइल के लिए यह तब तक बंद रहता है जब तक आप इसे चालू न करें।</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_page_closed">TV đã đóng trang này. Hãy mở lại trên TV và quét mã mới. Nội dung bạn đã nhập vẫn còn ở đây để sao chép.</string>
+    <string name="phone_page_wrong_code">Mã đó không đúng. Hãy xem lại trên TV rồi thử lại.</string>
+    <string name="phone_page_tries_used">Nhập sai mã quá nhiều lần. Hãy đóng trang này trên TV rồi mở lại để lấy mã mới.</string>
+    <string name="phone_page_cookies">Trình duyệt này chặn cookie, trong khi trang này cần cookie để hoạt động. Hãy cho phép cookie hoặc dùng trình duyệt khác, rồi quét lại mã trên TV.</string>
+</resources>

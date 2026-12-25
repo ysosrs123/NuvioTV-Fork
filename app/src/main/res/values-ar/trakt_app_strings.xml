@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_app_changed_sign_in_again">يحتاج Trakt إلى تسجيل دخول جديد. سجّل الدخول إلى Trakt مجددًا من الإعدادات > التتبع.</string>
+    <string name="trakt_needs_new_sign_in">يحتاج Trakt إلى تسجيل دخول جديد</string>
+    <string name="trakt_needs_new_sign_in_why">لم يعد Trakt يقبل تسجيل الدخول السابق في Arc.</string>
+    <string name="trakt_sign_in_again">تسجيل الدخول مجددًا</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_page_closed">TV telah menutup halaman ini. Buka lagi di TV dan pindai kode yang baru. Yang Anda ketik masih ada di sini untuk disalin.</string>
+    <string name="phone_page_wrong_code">Kode itu tidak benar. Periksa TV dan coba lagi.</string>
+    <string name="phone_page_tries_used">Terlalu banyak kode yang salah. Tutup halaman ini di TV, lalu buka lagi di sana untuk mendapatkan kode baru.</string>
+    <string name="phone_page_cookies">Browser ini memblokir cookie, padahal halaman ini memerlukannya. Izinkan cookie atau gunakan browser lain, lalu pindai lagi kode di TV.</string>
+</resources>

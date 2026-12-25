@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_pin_heading">Cần mã PIN của %1$s để mở %2$s</string>
+    <string name="source_pin_why">Hồ sơ %1$s có giới hạn độ tuổi.</string>
+    <string name="source_pin_until">Arc sẽ không hỏi lại cho đến khi bạn rời Cài đặt.</string>
+    <string name="source_pin_wrong">Mã PIN đó không đúng. Hãy thử lại.</string>
+    <string name="source_pin_copy_heading">Cần mã PIN của %1$s để sao chép tài khoản sang %2$s</string>
+    <string name="source_pin_remove_warning">Giới hạn độ tuổi vẫn giữ nguyên. Nhưng nếu không có mã PIN này, bất kỳ ai cũng có thể thêm tiện ích, máy chủ và tài khoản trong các hồ sơ đó.</string>
+    <string name="source_pin_limit_note">Mã này cũng được hỏi khi thêm tiện ích, máy chủ và tài khoản.</string>
+</resources>

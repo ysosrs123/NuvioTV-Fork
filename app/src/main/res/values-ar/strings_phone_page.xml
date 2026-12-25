@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_page_closed">أغلق التلفاز هذه الصفحة. افتحها عليه مجددًا وامسح الرمز الجديد. ما كتبته لا يزال هنا ويمكنك نسخه.</string>
+    <string name="phone_page_wrong_code">هذا الرمز غير صحيح. تحقق من التلفاز وحاول مجددًا.</string>
+    <string name="phone_page_tries_used">رموز خاطئة كثيرة. أغلق هذه الصفحة على التلفاز وافتحها عليه مجددًا للحصول على رمز جديد.</string>
+    <string name="phone_page_cookies">يحظر هذا المتصفح ملفات تعريف الارتباط، وتحتاج هذه الصفحة إليها كي تعمل. اسمح بها أو استخدم متصفحًا آخر، ثم امسح الرمز على التلفاز مجددًا.</string>
+</resources>

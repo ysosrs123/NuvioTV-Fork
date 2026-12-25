@@ -3633,7 +3633,7 @@
     <string name="audio_surround_mode_manual">Thủ công</string>
     <string name="audio_surround_mode_manual_desc">Chọn từng định dạng mà hệ thống âm thanh của bạn giải mã được. Dùng khi thông tin tự động bị sai.</string>
     <string name="audio_surround_tv_arc_soundbar">Âm thanh đi qua TV tới loa thanh (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Chuyển các định dạng loa thanh không nhận được sang Dolby Digital 5.1, còn âm thanh đã giải mã khác thì gửi dưới dạng stereo. Dolby Digital và Dolby Digital Plus được truyền thẳng, không thay đổi.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Để tắt nếu loa thanh dùng eARC. Chuyển các định dạng loa thanh không nhận được sang Dolby Digital 5.1, còn âm thanh đã giải mã khác thì gửi dưới dạng stereo. Dolby Digital và Dolby Digital Plus được truyền thẳng, không thay đổi.</string>
     <string name="audio_surround_allow_ac3">Bộ thu hỗ trợ Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">Khi tắt, AC-3 được giải mã sang PCM trong ứng dụng. Chỉ tắt nếu bộ thu hoặc TV không giải mã được AC-3.</string>
     <string name="audio_surround_allow_eac3">Bộ thu hỗ trợ Dolby Digital Plus (E-AC-3)</string>
@@ -3643,7 +3643,7 @@
     <string name="audio_surround_allow_dts">Bộ thu hỗ trợ DTS</string>
     <string name="audio_surround_allow_dts_sub">Khi tắt, DTS được giải mã sang PCM. Tắt nếu bộ thu hoặc TV không giải mã được DTS - một số TV không còn bản quyền DTS.</string>
     <string name="audio_surround_allow_dtshd">Bộ thu hỗ trợ DTS-HD</string>
-    <string name="audio_surround_allow_dtshd_sub">Gồm DTS-HD MA, HRA và DTS:X. Khi tắt sẽ giải mã sang PCM và mất DTS:X. Tắt nếu bộ thu xử lý được DTS nhưng không được DTS-HD.</string>
+    <string name="audio_surround_allow_dtshd_sub">Gồm DTS-HD MA, HRA và DTS:X. Khi tắt sẽ gửi DTS thường nếu được, nếu không thì PCM, và mất DTS:X. Tắt nếu bộ thu xử lý được DTS nhưng không được DTS-HD.</string>
     <string name="audio_surround_transcode_denied">Chuyển mã định dạng đã tắt sang AC-3</string>
     <string name="audio_surround_transcode_denied_sub">Mã hóa lại các định dạng đã tắt ở trên sang Dolby Digital 5.1 thay vì PCM. Dành cho bộ thu chỉ nhận PCM 2 kênh; để tắt nếu bộ thu nhận PCM đa kênh.</string>
     <string name="audio_surround_channel_target">Số kênh giải mã</string>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_source_title">Chưa có nguồn nào để phát nội dung này</string>
+    <string name="no_source_message">Arc biết nội dung này, nhưng bạn chưa thêm nguồn nào để phát. Hãy cài một tiện ích hoặc kết nối máy chủ đa phương tiện của riêng bạn.</string>
+    <string name="no_source_message_shared">Arc biết nội dung này, nhưng chưa có nguồn nào để phát. Hồ sơ này dùng tiện ích của hồ sơ chính, vì vậy hãy thêm tiện ích ở đó hoặc kết nối máy chủ đa phương tiện của riêng bạn tại đây.</string>
+    <string name="no_source_message_limited">Arc biết nội dung này, nhưng chưa có nguồn nào để phát. Hãy nhờ người quản lý hồ sơ chính thêm một nguồn.</string>
+</resources>

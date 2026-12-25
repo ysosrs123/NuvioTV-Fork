@@ -3666,7 +3666,7 @@
     <string name="audio_surround_mode_manual">Ręcznie</string>
     <string name="audio_surround_mode_manual_desc">Wybierz dla każdego formatu, czy system audio potrafi go zdekodować. Użyj, gdy automatyczne zgłoszenie jest błędne.</string>
     <string name="audio_surround_tv_arc_soundbar">Dźwięk idzie przez telewizor do soundbara (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Wysyła formaty, których soundbar nie obsługuje, jako Dolby Digital 5.1, a pozostały dekodowany dźwięk jako stereo. Dolby Digital i Dolby Digital Plus są przepuszczane bez zmian.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Pozostaw wyłączone, jeśli soundbar korzysta z eARC. Wysyła formaty, których soundbar nie obsługuje, jako Dolby Digital 5.1, a pozostały dekodowany dźwięk jako stereo. Dolby Digital i Dolby Digital Plus są przepuszczane bez zmian.</string>
     <string name="audio_surround_allow_ac3">Amplituner obsługuje Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">Wyłączone dekoduje AC-3 do PCM w aplikacji. Wyłącz tylko, jeśli amplituner lub telewizor nie dekoduje AC-3.</string>
     <string name="audio_surround_allow_eac3">Amplituner obsługuje Dolby Digital Plus (E-AC-3)</string>
@@ -3676,7 +3676,7 @@
     <string name="audio_surround_allow_dts">Amplituner obsługuje DTS</string>
     <string name="audio_surround_allow_dts_sub">Wyłączone dekoduje DTS do PCM. Wyłącz, jeśli amplituner lub telewizor nie dekoduje DTS - niektóre telewizory nie mają już licencji.</string>
     <string name="audio_surround_allow_dtshd">Amplituner obsługuje DTS-HD</string>
-    <string name="audio_surround_allow_dtshd_sub">Obejmuje DTS-HD MA, HRA i DTS:X. Wyłączone dekoduje do PCM i traci DTS:X. Wyłącz, jeśli amplituner obsługuje DTS, ale nie DTS-HD.</string>
+    <string name="audio_surround_allow_dtshd_sub">Obejmuje DTS-HD MA, HRA i DTS:X. Wyłączone wysyła zwykłe DTS, jeśli to możliwe, w przeciwnym razie PCM, i traci DTS:X. Wyłącz, jeśli amplituner obsługuje DTS, ale nie DTS-HD.</string>
     <string name="audio_surround_transcode_denied">Transkoduj wyłączone formaty do AC-3</string>
     <string name="audio_surround_transcode_denied_sub">Koduje formaty wyłączone powyżej do Dolby Digital 5.1 zamiast PCM. Dla amplitunerów ograniczonych do 2-kanałowego PCM; zostaw wyłączone, jeśli Twój przyjmuje wielokanałowe PCM.</string>
     <string name="audio_surround_channel_target">Docelowy układ kanałów</string>

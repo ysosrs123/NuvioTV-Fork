@@ -3706,7 +3706,7 @@
     <string name="audio_surround_mode_manual">Handmatig</string>
     <string name="audio_surround_mode_manual_desc">Kies per formaat of je audiosysteem het kan decoderen. Gebruik dit als de automatische melding niet klopt.</string>
     <string name="audio_surround_tv_arc_soundbar">Geluid gaat via de tv naar een soundbar (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Zet formaten die de soundbar niet aankan om naar Dolby Digital 5.1 en stuurt ander gedecodeerd geluid als stereo. Dolby Digital en Dolby Digital Plus worden ongewijzigd doorgegeven.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Laat dit uit als de soundbar eARC gebruikt. Zet formaten die de soundbar niet aankan om naar Dolby Digital 5.1 en stuurt ander gedecodeerd geluid als stereo. Dolby Digital en Dolby Digital Plus worden ongewijzigd doorgegeven.</string>
     <string name="audio_surround_allow_ac3">Receiver kan Dolby Digital (AC-3) aan</string>
     <string name="audio_surround_allow_ac3_sub">Uit decodeert AC-3 in de app naar PCM. Zet alleen uit als je receiver of tv AC-3 niet kan decoderen.</string>
     <string name="audio_surround_allow_eac3">Receiver kan Dolby Digital Plus (E-AC-3) aan</string>
@@ -3716,7 +3716,7 @@
     <string name="audio_surround_allow_dts">Receiver kan DTS aan</string>
     <string name="audio_surround_allow_dts_sub">Uit decodeert DTS naar PCM. Zet uit als je receiver of tv DTS niet kan decoderen - sommige tv\'s hebben er geen licentie meer voor.</string>
     <string name="audio_surround_allow_dtshd">Receiver kan DTS-HD aan</string>
-    <string name="audio_surround_allow_dtshd_sub">Omvat DTS-HD MA, HRA en DTS:X. Uit decodeert naar PCM en verliest DTS:X. Zet uit als je receiver wel DTS maar geen DTS-HD aankan.</string>
+    <string name="audio_surround_allow_dtshd_sub">Omvat DTS-HD MA, HRA en DTS:X. Uit stuurt gewone DTS als dat kan, anders PCM, en verliest DTS:X. Zet uit als je receiver wel DTS maar geen DTS-HD aankan.</string>
     <string name="audio_surround_transcode_denied">Geweigerde formaten transcoderen naar AC-3</string>
     <string name="audio_surround_transcode_denied_sub">Zet hierboven uitgeschakelde formaten om naar Dolby Digital 5.1 in plaats van PCM. Voor receivers die alleen 2-kanaals PCM aankunnen; laat uit als die van jou meerkanaals PCM aanneemt.</string>
     <string name="audio_surround_channel_target">Kanaaldoel bij decoderen</string>

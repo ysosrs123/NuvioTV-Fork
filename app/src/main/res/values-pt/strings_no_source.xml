@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_source_title">Ainda não há de onde reproduzir</string>
+    <string name="no_source_message">O Arc conhece este título, mas ainda não adicionaste nenhuma fonte para o reproduzir. Instala uma extensão ou liga o teu próprio servidor multimédia.</string>
+    <string name="no_source_message_shared">O Arc conhece este título, mas ainda não há de onde o reproduzir. Este perfil usa as extensões do perfil principal: adiciona uma lá ou liga aqui o teu próprio servidor multimédia.</string>
+    <string name="no_source_message_limited">O Arc conhece este título, mas ainda não há de onde o reproduzir. Pede a quem gere o perfil principal para adicionar uma fonte.</string>
+</resources>

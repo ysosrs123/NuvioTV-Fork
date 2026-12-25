@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_pin_heading">Le code PIN de %1$s est requis pour ouvrir %2$s</string>
+    <string name="source_pin_why">Le profil %1$s a une limite d’âge.</string>
+    <string name="source_pin_until">Arc ne le redemandera pas avant que vous quittiez les paramètres.</string>
+    <string name="source_pin_wrong">Ce code PIN n’est pas le bon. Réessayez.</string>
+    <string name="source_pin_copy_heading">Le code PIN de %1$s est requis pour copier des comptes vers %2$s</string>
+    <string name="source_pin_remove_warning">Les limites d’âge restent. Mais sans ce code PIN, n’importe qui peut ajouter des addons, des serveurs et des comptes dans ces profils.</string>
+    <string name="source_pin_limit_note">L’ajout d’addons, de serveurs et de comptes le demande aussi.</string>
+</resources>

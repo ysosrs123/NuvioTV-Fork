@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_tmdb_unreachable">Scout n\'arrive pas à joindre TMDB pour le moment</string>
+    <string name="scout_tmdb_unreachable_sub">Ses titres viennent de là. Si le reste d\'Arc se charge, votre fournisseur d\'accès bloque peut-être TMDB. Un autre service DNS peut aider.</string>
+</resources>

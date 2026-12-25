@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="seek_thumbnails_torbox_note">إذا كنت تستخدم TorBox، فقد يضيف Arc نسخة مخزنة مؤقتًا من العنوان إلى قائمتك لإنشاء الصور المصغرة، ثم يزيلها بعد ذلك.</string>
+</resources>

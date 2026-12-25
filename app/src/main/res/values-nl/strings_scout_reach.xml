@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_tmdb_unreachable">Scout kan TMDB nu niet bereiken</string>
+    <string name="scout_tmdb_unreachable_sub">De titels komen daarvandaan. Als de rest van Arc wel laadt, blokkeert je internetprovider TMDB misschien. Een andere DNS-dienst kan helpen.</string>
+</resources>

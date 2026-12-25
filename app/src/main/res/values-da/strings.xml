@@ -2832,7 +2832,7 @@
     <string name="audio_surround_mode_manual">Manuel</string>
     <string name="audio_surround_mode_manual_desc">Vælg for hvert format, om dit lydsystem kan dekode det. Brug dette, når den automatiske oplysning er forkert.</string>
     <string name="audio_surround_tv_arc_soundbar">Lyden går via dit TV til en soundbar (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Sender formater, som soundbaren ikke understøtter, i Dolby Digital 5.1 og anden dekodet lyd i stereo. Dolby Digital og Dolby Digital Plus sendes igennem uændret.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Lad det være slået fra, hvis soundbaren bruger eARC. Sender formater, som soundbaren ikke understøtter, i Dolby Digital 5.1 og anden dekodet lyd i stereo. Dolby Digital og Dolby Digital Plus sendes igennem uændret.</string>
     <string name="audio_surround_allow_ac3">Receiver med Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">Fra dekoder AC-3 til PCM i appen. Slå kun fra, hvis din receiver eller dit TV ikke kan dekode AC-3.</string>
     <string name="audio_surround_allow_eac3">Receiver med Dolby Digital Plus (E-AC-3)</string>
@@ -2842,7 +2842,7 @@
     <string name="audio_surround_allow_dts">Receiver med DTS</string>
     <string name="audio_surround_allow_dts_sub">Fra dekoder DTS til PCM. Slå fra, hvis din receiver eller dit TV ikke kan dekode DTS - nogle TV har ikke længere licens til det.</string>
     <string name="audio_surround_allow_dtshd">Receiver med DTS-HD</string>
-    <string name="audio_surround_allow_dtshd_sub">Dækker DTS-HD MA, HRA og DTS:X. Fra dekoder til PCM og mister DTS:X. Slå fra, hvis din receiver klarer DTS, men ikke DTS-HD.</string>
+    <string name="audio_surround_allow_dtshd_sub">Dækker DTS-HD MA, HRA og DTS:X. Fra sender almindelig DTS, hvor det er muligt, ellers PCM, og mister DTS:X. Slå fra, hvis din receiver klarer DTS, men ikke DTS-HD.</string>
     <string name="audio_surround_transcode_denied">Transkod fravalgte formater til AC-3</string>
     <string name="audio_surround_transcode_denied_sub">Omkoder formater, der er slået fra ovenfor, til Dolby Digital 5.1 i stedet for PCM. Til receivere, der kun tager 2-kanals PCM; lad den være slået fra, hvis din tager multikanals PCM.</string>
     <string name="audio_surround_channel_target">Kanalmål for dekodning</string>

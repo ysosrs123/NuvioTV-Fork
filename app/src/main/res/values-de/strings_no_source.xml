@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_source_title">Noch keine Quelle für diesen Titel</string>
+    <string name="no_source_message">Arc kennt diesen Titel, aber es ist noch keine Quelle zum Abspielen eingerichtet. Installieren Sie ein Add-on oder verbinden Sie Ihren eigenen Medienserver.</string>
+    <string name="no_source_message_shared">Arc kennt diesen Titel, aber es gibt noch keine Quelle zum Abspielen. Dieses Profil nutzt die Add-ons des Hauptprofils. Fügen Sie dort eines hinzu oder verbinden Sie hier Ihren eigenen Medienserver.</string>
+    <string name="no_source_message_limited">Arc kennt diesen Titel, aber es gibt noch keine Quelle zum Abspielen. Bitten Sie die Person, die das Hauptprofil verwaltet, eine Quelle hinzuzufügen.</string>
+</resources>

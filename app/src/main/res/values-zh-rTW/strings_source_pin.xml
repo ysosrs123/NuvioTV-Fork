@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_pin_heading">需要 %1$s 的 PIN 才能開啟%2$s</string>
+    <string name="source_pin_why">%1$s 的個人檔案設有分級限制。</string>
+    <string name="source_pin_until">在您離開設定之前，Arc 不會再次詢問。</string>
+    <string name="source_pin_wrong">PIN 不正確。請再試一次。</string>
+    <string name="source_pin_copy_heading">需要 %1$s 的 PIN 才能將帳號複製到 %2$s</string>
+    <string name="source_pin_remove_warning">分級限制會保留。但沒有此 PIN，任何人都可以在這些個人檔案中新增擴充套件、伺服器和帳號。</string>
+    <string name="source_pin_limit_note">新增擴充套件、伺服器和帳號時也需要此 PIN。</string>
+</resources>

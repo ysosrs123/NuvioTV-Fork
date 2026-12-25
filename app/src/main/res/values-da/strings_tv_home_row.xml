@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_cw_tv_home">Vis på tv\'ets startskærm</string>
+    <string name="layout_cw_tv_home_sub">Viser også titlerne på tv\'ets egen startskærm. Slået fra for en profil med pinkode, indtil du slår det til.</string>
+</resources>

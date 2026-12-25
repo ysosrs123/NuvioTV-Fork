@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_app_changed_sign_in_again">Trakt benötigt eine neue Anmeldung. Unter Optionen > Tracking erneut bei Trakt anmelden.</string>
+    <string name="trakt_needs_new_sign_in">Trakt benötigt eine neue Anmeldung</string>
+    <string name="trakt_needs_new_sign_in_why">Trakt akzeptiert die bisherige Anmeldung von Arc nicht mehr.</string>
+    <string name="trakt_sign_in_again">Erneut anmelden</string>
+</resources>

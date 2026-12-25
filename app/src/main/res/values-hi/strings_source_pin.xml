@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_pin_heading">%2$s खोलने के लिए %1$s का PIN चाहिए</string>
+    <string name="source_pin_why">%1$s की प्रोफ़ाइल पर रेटिंग सीमा है।</string>
+    <string name="source_pin_until">जब तक आप सेटिंग से बाहर नहीं जाते, Arc फिर से नहीं पूछेगा।</string>
+    <string name="source_pin_wrong">यह PIN सही नहीं है। फिर से कोशिश करें।</string>
+    <string name="source_pin_copy_heading">%2$s में खाते कॉपी करने के लिए %1$s का PIN चाहिए</string>
+    <string name="source_pin_remove_warning">रेटिंग सीमाएँ बनी रहेंगी। लेकिन इस PIN के बिना कोई भी उन प्रोफ़ाइलों में ऐडऑन, सर्वर और खाते जोड़ सकता है।</string>
+    <string name="source_pin_limit_note">ऐडऑन, सर्वर और खाते जोड़ने के लिए भी यह PIN माँगा जाता है।</string>
+</resources>

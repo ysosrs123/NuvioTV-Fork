@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_cw_tv_home">Zobraziť na domovskej obrazovke televízora</string>
+    <string name="layout_cw_tv_home_sub">Zobrazí tieto tituly aj na domovskej obrazovke televízora. Pri profile s PIN kódom je vypnuté, kým to nezapnete.</string>
+</resources>

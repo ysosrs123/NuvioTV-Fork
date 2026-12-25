@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_cw_tv_home">Rodyti televizoriaus pradžios ekrane</string>
+    <string name="layout_cw_tv_home_sub">Šiuos kūrinius rodo ir televizoriaus pradžios ekrane. Profiliui su PIN kodu išjungta, kol neįjungsite.</string>
+</resources>

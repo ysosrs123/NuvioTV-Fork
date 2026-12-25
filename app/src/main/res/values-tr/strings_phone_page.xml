@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_page_closed">TV bu sayfayı kapattı. Sayfayı TV’de yeniden açın ve yeni kodu tarayın. Yazdıklarınız hâlâ burada, kopyalayabilirsiniz.</string>
+    <string name="phone_page_wrong_code">Bu kod doğru değil. TV’ye bakıp yeniden deneyin.</string>
+    <string name="phone_page_tries_used">Çok fazla yanlış kod girildi. Yeni bir kod almak için TV’de bu sayfayı kapatıp yeniden açın.</string>
+    <string name="phone_page_cookies">Bu tarayıcı çerezleri engelliyor, ancak bu sayfanın çalışması için çerezler gerekli. Çerezlere izin verin veya başka bir tarayıcı kullanın, ardından TV’deki kodu yeniden tarayın.</string>
+</resources>

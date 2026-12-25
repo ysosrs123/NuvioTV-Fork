@@ -3555,7 +3555,7 @@
     <string name="audio_surround_mode_manual">Manual</string>
     <string name="audio_surround_mode_manual_desc">Pilih per format apakah sistem audio Anda dapat mendekodenya. Gunakan ini saat laporan otomatis keliru.</string>
     <string name="audio_surround_tv_arc_soundbar">Suara melewati TV ke soundbar (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Mengubah format yang tidak bisa diterima soundbar menjadi Dolby Digital 5.1, dan mengirim suara hasil dekode lainnya sebagai stereo. Dolby Digital dan Dolby Digital Plus diteruskan apa adanya.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Biarkan nonaktif jika soundbar memakai eARC. Mengubah format yang tidak bisa diterima soundbar menjadi Dolby Digital 5.1, dan mengirim suara hasil dekode lainnya sebagai stereo. Dolby Digital dan Dolby Digital Plus diteruskan apa adanya.</string>
     <string name="audio_surround_allow_ac3">Penerima mendukung Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">Saat nonaktif, AC-3 didekode ke PCM di aplikasi. Nonaktifkan hanya jika penerima AV atau TV Anda tidak dapat mendekode AC-3.</string>
     <string name="audio_surround_allow_eac3">Penerima mendukung Dolby Digital Plus (E-AC-3)</string>
@@ -3565,7 +3565,7 @@
     <string name="audio_surround_allow_dts">Penerima mendukung DTS</string>
     <string name="audio_surround_allow_dts_sub">Saat nonaktif, DTS didekode ke PCM. Nonaktifkan jika penerima AV atau TV Anda tidak dapat mendekode DTS - beberapa TV tidak lagi melisensikannya.</string>
     <string name="audio_surround_allow_dtshd">Penerima mendukung DTS-HD</string>
-    <string name="audio_surround_allow_dtshd_sub">Mencakup DTS-HD MA, HRA, dan DTS:X. Saat nonaktif, didekode ke PCM dan DTS:X hilang. Nonaktifkan jika penerima AV Anda menangani DTS tetapi tidak DTS-HD.</string>
+    <string name="audio_surround_allow_dtshd_sub">Mencakup DTS-HD MA, HRA, dan DTS:X. Saat nonaktif, DTS biasa dikirim jika bisa, jika tidak PCM, dan DTS:X hilang. Nonaktifkan jika penerima AV Anda menangani DTS tetapi tidak DTS-HD.</string>
     <string name="audio_surround_transcode_denied">Transcode format yang dinonaktifkan ke AC-3</string>
     <string name="audio_surround_transcode_denied_sub">Mengodekan ulang format yang dinonaktifkan di atas ke Dolby Digital 5.1, bukan PCM. Untuk penerima AV yang terbatas pada PCM 2 kanal; biarkan nonaktif jika penerima Anda menerima PCM multikanal.</string>
     <string name="audio_surround_channel_target">Target Kanal Dekode</string>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_app_changed_sign_in_again">Trakt heeft een nieuwe aanmelding nodig. Meld je opnieuw aan bij Trakt via Instellingen > Tracking.</string>
+    <string name="trakt_needs_new_sign_in">Trakt heeft een nieuwe aanmelding nodig</string>
+    <string name="trakt_needs_new_sign_in_why">Trakt accepteert de eerdere aanmelding van Arc niet meer.</string>
+    <string name="trakt_sign_in_again">Opnieuw aanmelden</string>
+</resources>

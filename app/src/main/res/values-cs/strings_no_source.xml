@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_source_title">Zatím není odkud přehrávat</string>
+    <string name="no_source_message">Arc tento titul zná, ale zatím jste nepřidali žádný zdroj, ze kterého by ho šlo přehrát. Nainstalujte doplněk nebo připojte vlastní mediální server.</string>
+    <string name="no_source_message_shared">Arc tento titul zná, ale zatím ho není odkud přehrát. Tento profil používá doplňky hlavního profilu, přidejte tedy doplněk tam, nebo zde připojte vlastní mediální server.</string>
+    <string name="no_source_message_limited">Arc tento titul zná, ale zatím ho není odkud přehrát. Požádejte toho, kdo spravuje hlavní profil, aby přidal zdroj.</string>
+</resources>

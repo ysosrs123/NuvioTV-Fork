@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_tmdb_unreachable">Scout-ஆல் இப்போது TMDB-ஐ அணுக முடியவில்லை</string>
+    <string name="scout_tmdb_unreachable_sub">அதன் தலைப்புகள் அங்கிருந்து வருகின்றன. Arc-இன் மற்ற பகுதிகள் ஏற்றப்பட்டால், உங்கள் இணைய வழங்குநர் TMDB-ஐத் தடுக்கக்கூடும். வேறொரு DNS சேவை உதவலாம்.</string>
+</resources>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_limit_delete_heading">Digite o PIN de %1$s para excluir um perfil</string>
+</resources>

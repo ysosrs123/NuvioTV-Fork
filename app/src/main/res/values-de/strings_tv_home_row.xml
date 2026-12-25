@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_cw_tv_home">Auf dem Startbildschirm des TVs zeigen</string>
+    <string name="layout_cw_tv_home_sub">Zeigt diese Titel auch auf dem Startbildschirm deines TVs. Bei einem Profil mit PIN aus, bis du es einschaltest.</string>
+</resources>

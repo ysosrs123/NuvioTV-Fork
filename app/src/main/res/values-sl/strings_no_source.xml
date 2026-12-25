@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_source_title">Za ta naslov še ni vira</string>
+    <string name="no_source_message">Arc pozna ta naslov, vendar še niste dodali vira za predvajanje. Namestite dodatek ali povežite svoj medijski strežnik.</string>
+    <string name="no_source_message_shared">Arc pozna ta naslov, vendar še ni vira za predvajanje. Ta profil uporablja dodatke glavnega profila, zato dodatek dodajte tam ali tukaj povežite svoj medijski strežnik.</string>
+    <string name="no_source_message_limited">Arc pozna ta naslov, vendar še ni vira za predvajanje. Prosite osebo, ki skrbi za glavni profil, naj doda vir.</string>
+</resources>

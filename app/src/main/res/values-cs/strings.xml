@@ -2970,7 +2970,7 @@
     <string name="audio_surround_mode_manual">Ručně</string>
     <string name="audio_surround_mode_manual_desc">U každého formátu zvolte, zda ho zvukový systém umí dekódovat. Použijte, když je automatické hlášení chybné.</string>
     <string name="audio_surround_tv_arc_soundbar">Zvuk jde přes TV do soundbaru (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Posílá formáty, které soundbar nezvládá, jako Dolby Digital 5.1 a ostatní dekódovaný zvuk jako stereo. Dolby Digital a Dolby Digital Plus posílá beze změny.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Nechte vypnuté, pokud soundbar používá eARC. Posílá formáty, které soundbar nezvládá, jako Dolby Digital 5.1 a ostatní dekódovaný zvuk jako stereo. Dolby Digital a Dolby Digital Plus posílá beze změny.</string>
     <string name="audio_surround_allow_ac3">Receiver umí Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">Vypnuto dekóduje AC-3 na PCM v aplikaci. Vypněte jen tehdy, když receiver nebo TV neumí AC-3 dekódovat.</string>
     <string name="audio_surround_allow_eac3">Receiver umí Dolby Digital Plus (E-AC-3)</string>
@@ -2980,7 +2980,7 @@
     <string name="audio_surround_allow_dts">Receiver umí DTS</string>
     <string name="audio_surround_allow_dts_sub">Vypnuto dekóduje DTS na PCM. Vypněte, pokud receiver nebo TV neumí DTS dekódovat - některé TV už licenci nemají.</string>
     <string name="audio_surround_allow_dtshd">Receiver umí DTS-HD</string>
-    <string name="audio_surround_allow_dtshd_sub">Zahrnuje DTS-HD MA, HRA a DTS:X. Vypnuto dekóduje na PCM a ztrácí DTS:X. Vypněte, pokud receiver zvládá DTS, ale ne DTS-HD.</string>
+    <string name="audio_surround_allow_dtshd_sub">Zahrnuje DTS-HD MA, HRA a DTS:X. Vypnuto posílá běžné DTS, pokud to jde, jinak PCM, a ztrácí DTS:X. Vypněte, pokud receiver zvládá DTS, ale ne DTS-HD.</string>
     <string name="audio_surround_transcode_denied">Transkódovat vypnuté formáty na AC-3</string>
     <string name="audio_surround_transcode_denied_sub">Formáty vypnuté výše překóduje na Dolby Digital 5.1 místo PCM. Pro receivery omezené na dvoukanálové PCM; nechte vypnuté, pokud váš přijímá vícekanálové PCM.</string>
     <string name="audio_surround_channel_target">Cílové rozložení kanálů</string>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_page_closed">Televízor túto stránku zatvoril. Otvorte ju tam znova a naskenujte nový kód. Čo ste napísali, je stále tu a dá sa to skopírovať.</string>
+    <string name="phone_page_wrong_code">Tento kód nie je správny. Pozrite sa na televízor a skúste to znova.</string>
+    <string name="phone_page_tries_used">Príliš veľa nesprávnych kódov. Zatvorte túto stránku na televízore a otvorte ju tam znova, zobrazí sa nový kód.</string>
+    <string name="phone_page_cookies">Tento prehliadač blokuje súbory cookie a táto stránka ich potrebuje na fungovanie. Povoľte súbory cookie alebo použite iný prehliadač a potom znova naskenujte kód na televízore.</string>
+</resources>

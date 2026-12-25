@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_cw_tv_home">Εμφάνιση στην αρχική οθόνη της τηλεόρασης</string>
+    <string name="layout_cw_tv_home_sub">Εμφανίζει αυτούς τους τίτλους και στην αρχική οθόνη της τηλεόρασης. Σε προφίλ με PIN είναι ανενεργό μέχρι να το ενεργοποιήσεις.</string>
+</resources>

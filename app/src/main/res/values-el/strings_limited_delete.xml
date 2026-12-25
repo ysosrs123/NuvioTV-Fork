@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_limit_delete_heading">Εισάγετε το PIN του προφίλ %1$s για διαγραφή προφίλ</string>
+</resources>

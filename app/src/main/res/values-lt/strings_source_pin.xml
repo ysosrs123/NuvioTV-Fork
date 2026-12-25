@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_pin_heading">Norint atverti, reikia profilio %1$s PIN: %2$s</string>
+    <string name="source_pin_why">Profilyje %1$s nustatyta amžiaus riba.</string>
+    <string name="source_pin_until">Arc daugiau neklaus, kol neišeisite iš nustatymų.</string>
+    <string name="source_pin_wrong">Šis PIN neteisingas. Bandykite dar kartą.</string>
+    <string name="source_pin_copy_heading">Norint nukopijuoti paskyras į profilį %2$s, reikia profilio %1$s PIN</string>
+    <string name="source_pin_remove_warning">Amžiaus ribos lieka. Tačiau be šio PIN bet kas gali tuose profiliuose pridėti priedų, serverių ir paskyrų.</string>
+    <string name="source_pin_limit_note">Jo prašoma ir pridedant priedus, serverius bei paskyras.</string>
+</resources>

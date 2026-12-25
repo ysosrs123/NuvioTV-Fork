@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_pin_heading">Za otvaranje je potreban PIN profila %1$s: %2$s</string>
+    <string name="source_pin_why">Profil %1$s ima dobnu granicu.</string>
+    <string name="source_pin_until">Arc neće ponovno pitati dok ne napustiš postavke.</string>
+    <string name="source_pin_wrong">Taj PIN nije točan. Pokušaj ponovno.</string>
+    <string name="source_pin_copy_heading">Za kopiranje računa u profil %2$s potreban je PIN profila %1$s</string>
+    <string name="source_pin_remove_warning">Dobne granice ostaju. Ali bez ovog PIN-a svatko može dodati dodatke, poslužitelje i račune u tim profilima.</string>
+    <string name="source_pin_limit_note">Traži se i za dodavanje dodataka, poslužitelja i računa.</string>
+</resources>

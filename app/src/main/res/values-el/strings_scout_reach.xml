@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_tmdb_unreachable">Το Scout δεν μπορεί να συνδεθεί με το TMDB αυτή τη στιγμή</string>
+    <string name="scout_tmdb_unreachable_sub">Οι τίτλοι του προέρχονται από εκεί. Αν το υπόλοιπο Arc φορτώνει, ο πάροχος διαδικτύου σας ίσως μπλοκάρει το TMDB. Μια άλλη υπηρεσία DNS μπορεί να βοηθήσει.</string>
+</resources>

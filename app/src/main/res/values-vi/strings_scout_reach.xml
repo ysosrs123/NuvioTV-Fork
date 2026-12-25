@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_tmdb_unreachable">Scout hiện không kết nối được với TMDB</string>
+    <string name="scout_tmdb_unreachable_sub">Các tựa phim được lấy từ đó. Nếu phần còn lại của Arc vẫn tải được, nhà cung cấp internet của bạn có thể đang chặn TMDB. Một dịch vụ DNS khác có thể giúp.</string>
+</resources>

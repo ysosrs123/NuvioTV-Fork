@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_source_title">Bunu oynatacak bir kaynak henüz yok</string>
+    <string name="no_source_message">Arc bu içeriği tanıyor, ancak oynatılacağı bir kaynak henüz eklemediniz. Bir eklenti kurun veya kendi medya sunucunuzu bağlayın.</string>
+    <string name="no_source_message_shared">Arc bu içeriği tanıyor, ancak henüz oynatılacağı bir kaynak yok. Bu profil ana profilin eklentilerini kullanıyor. Eklentiyi orada ekleyin veya burada kendi medya sunucunuzu bağlayın.</string>
+    <string name="no_source_message_limited">Arc bu içeriği tanıyor, ancak henüz oynatılacağı bir kaynak yok. Ana profili yöneten kişiden bir kaynak eklemesini isteyin.</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_tmdb_unreachable">Scout לא מצליח להגיע אל TMDB כרגע</string>
+    <string name="scout_tmdb_unreachable_sub">הכותרים מגיעים משם. אם שאר Arc נטען, ייתכן שספק האינטרנט שלך חוסם את TMDB. שירות DNS אחר עשוי לעזור.</string>
+</resources>

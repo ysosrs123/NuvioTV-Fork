@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_app_changed_sign_in_again">Trakt yeni bir giriş istiyor. Ayarlar > Takip bölümünden Trakt\'a yeniden giriş yapın.</string>
+    <string name="trakt_needs_new_sign_in">Trakt yeni bir giriş istiyor</string>
+    <string name="trakt_needs_new_sign_in_why">Trakt, Arc\'ın önceki oturumunu artık kabul etmiyor.</string>
+    <string name="trakt_sign_in_again">Yeniden giriş yap</string>
+</resources>

@@ -3741,7 +3741,7 @@
     <string name="audio_surround_mode_manual">يدوي</string>
     <string name="audio_surround_mode_manual_desc">حدّد لكل صيغة هل يستطيع نظامك الصوتي فكّ ترميزها. استخدمه عندما يكون التقرير التلقائي خاطئاً.</string>
     <string name="audio_surround_tv_arc_soundbar">الصوت يمر عبر التلفزيون إلى مكبر الصوت الشريطي (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">تُرسَل الصيغ التي لا يقبلها مكبر الصوت الشريطي بصيغة Dolby Digital 5.1، وبقية الصوت المفكوك ترميزه كصوت ستيريو. وتُمرَّر Dolby Digital و Dolby Digital Plus كما هي دون تغيير.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">اتركه معطّلًا إذا كان مكبر الصوت الشريطي يستخدم eARC. تُرسَل الصيغ التي لا يقبلها مكبر الصوت الشريطي بصيغة Dolby Digital 5.1، وبقية الصوت المفكوك ترميزه كصوت ستيريو. وتُمرَّر Dolby Digital و Dolby Digital Plus كما هي دون تغيير.</string>
     <string name="audio_surround_allow_ac3">مستقبل يدعم Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">عند التعطيل يُفكّ ترميز AC-3 إلى PCM داخل التطبيق. عطّله فقط إذا كان المستقبل أو التلفاز لا يفكّ ترميز AC-3.</string>
     <string name="audio_surround_allow_eac3">مستقبل يدعم Dolby Digital Plus (E-AC-3)</string>
@@ -3751,7 +3751,7 @@
     <string name="audio_surround_allow_dts">مستقبل يدعم DTS</string>
     <string name="audio_surround_allow_dts_sub">عند التعطيل يُفكّ ترميز DTS إلى PCM. عطّله إذا كان المستقبل أو التلفاز لا يفكّ ترميز DTS - بعض التلفزيونات لم تعد مرخّصة له.</string>
     <string name="audio_surround_allow_dtshd">مستقبل يدعم DTS-HD</string>
-    <string name="audio_surround_allow_dtshd_sub">يشمل DTS-HD MA و HRA و DTS:X. عند التعطيل يُفكّ الترميز إلى PCM ويُفقد DTS:X. عطّله إذا كان المستقبل يدعم DTS دون DTS-HD.</string>
+    <string name="audio_surround_allow_dtshd_sub">يشمل DTS-HD MA و HRA و DTS:X. عند التعطيل يُرسَل DTS العادي إن أمكن، وإلا فـ PCM، ويُفقد DTS:X. عطّله إذا كان المستقبل يدعم DTS دون DTS-HD.</string>
     <string name="audio_surround_transcode_denied">تحويل الصيغ المرفوضة إلى AC-3</string>
     <string name="audio_surround_transcode_denied_sub">يعيد ترميز الصيغ المعطّلة أعلاه إلى Dolby Digital 5.1 بدلاً من PCM. للمستقبلات المحدودة بـ PCM بقناتين؛ اتركه معطلاً إذا كان مستقبلك يقبل PCM متعدد القنوات.</string>
     <string name="audio_surround_channel_target">القنوات المستهدفة لفكّ الترميز</string>

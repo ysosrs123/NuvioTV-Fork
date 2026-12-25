@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_cw_tv_home">Mostra nella schermata Home della TV</string>
+    <string name="layout_cw_tv_home_sub">Mostra questi titoli anche nella schermata Home della TV. Per un profilo con PIN è disattivato finché non lo attivi.</string>
+</resources>

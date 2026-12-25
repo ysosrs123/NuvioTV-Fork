@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="seek_thumbnails_torbox_note">Якщо ви користуєтеся TorBox, Arc може додати до вашого списку кешовану копію, щоб зробити мініатюри, а потім видаляє її.</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_pin_heading">E nevoie de PIN-ul profilului %1$s pentru a deschide %2$s</string>
+    <string name="source_pin_why">Profilul %1$s are o limită de vârstă.</string>
+    <string name="source_pin_until">Arc nu va mai întreba până când ieși din setări.</string>
+    <string name="source_pin_wrong">PIN-ul nu este corect. Încearcă din nou.</string>
+    <string name="source_pin_copy_heading">E nevoie de PIN-ul profilului %1$s pentru a copia conturi în %2$s</string>
+    <string name="source_pin_remove_warning">Limitele de vârstă rămân. Dar fără acest PIN, oricine poate adăuga addonuri, servere și conturi în acele profiluri.</string>
+    <string name="source_pin_limit_note">Este cerut și la adăugarea de addonuri, servere și conturi.</string>
+</resources>

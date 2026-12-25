@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_cw_tv_home">Pokaži na začetnem zaslonu televizorja</string>
+    <string name="layout_cw_tv_home_sub">Te naslove pokaže tudi na začetnem zaslonu televizorja. Za profil s kodo PIN je izklopljeno, dokler tega ne vklopite.</string>
+</resources>

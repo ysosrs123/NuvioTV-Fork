@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_source_title">Încă nu există de unde să fie redat</string>
+    <string name="no_source_message">Arc cunoaște acest titlu, dar nu ai adăugat încă nicio sursă din care să fie redat. Instalează un addon sau conectează propriul server media.</string>
+    <string name="no_source_message_shared">Arc cunoaște acest titlu, dar încă nu există o sursă din care să fie redat. Acest profil folosește addonurile profilului principal, așa că adaugă unul acolo sau conectează aici propriul server media.</string>
+    <string name="no_source_message_limited">Arc cunoaște acest titlu, dar încă nu există o sursă din care să fie redat. Roagă persoana care se ocupă de profilul principal să adauge una.</string>
+</resources>

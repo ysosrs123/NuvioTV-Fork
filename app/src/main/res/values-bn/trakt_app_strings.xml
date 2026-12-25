@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_app_changed_sign_in_again">Trakt-এ নতুন করে সাইন ইন করতে হবে। সেটিংস > Tracking থেকে আবার Trakt-এ সাইন ইন করুন।</string>
+    <string name="trakt_needs_new_sign_in">Trakt-এ নতুন করে সাইন ইন করতে হবে</string>
+    <string name="trakt_needs_new_sign_in_why">Trakt আর Arc-এর আগের সাইন-ইন গ্রহণ করে না।</string>
+    <string name="trakt_sign_in_again">আবার সাইন ইন করুন</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_tmdb_unreachable">Scout 目前无法连接 TMDB</string>
+    <string name="scout_tmdb_unreachable_sub">影片信息来自 TMDB。如果 Arc 的其他内容可以加载，您的网络运营商可能屏蔽了 TMDB。换用其他 DNS 服务或许有帮助。</string>
+</resources>

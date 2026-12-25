@@ -2422,7 +2422,7 @@
     <string name="audio_surround_mode_manual">Manuell</string>
     <string name="audio_surround_mode_manual_desc">Pro Format festlegen, ob Ihr Audiosystem es decodieren kann. Verwenden, wenn die automatische Meldung falsch ist.</string>
     <string name="audio_surround_tv_arc_soundbar">Ton läuft über den Fernseher zu einer Soundbar (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Sendet Formate, die die Soundbar nicht verarbeiten kann, als Dolby Digital 5.1 und anderen decodierten Ton als Stereo. Dolby Digital und Dolby Digital Plus werden unverändert durchgeleitet.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Ausgeschaltet lassen, wenn die Soundbar eARC nutzt. Sendet Formate, die die Soundbar nicht verarbeiten kann, als Dolby Digital 5.1 und anderen decodierten Ton als Stereo. Dolby Digital und Dolby Digital Plus werden unverändert durchgeleitet.</string>
     <string name="audio_surround_allow_ac3">Receiver kann Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">Aus decodiert AC-3 in der App zu PCM. Nur ausschalten, wenn Receiver oder TV AC-3 nicht decodieren kann.</string>
     <string name="audio_surround_allow_eac3">Receiver kann Dolby Digital Plus (E-AC-3)</string>
@@ -2432,7 +2432,7 @@
     <string name="audio_surround_allow_dts">Receiver kann DTS</string>
     <string name="audio_surround_allow_dts_sub">Aus decodiert DTS zu PCM. Ausschalten, wenn Receiver oder TV DTS nicht decodieren kann - manche TVs haben dafür keine Lizenz mehr.</string>
     <string name="audio_surround_allow_dtshd">Receiver kann DTS-HD</string>
-    <string name="audio_surround_allow_dtshd_sub">Umfasst DTS-HD MA, HRA und DTS:X. Aus decodiert zu PCM, DTS:X geht verloren. Ausschalten, wenn der Receiver DTS, aber nicht DTS-HD beherrscht.</string>
+    <string name="audio_surround_allow_dtshd_sub">Umfasst DTS-HD MA, HRA und DTS:X. Aus sendet normales DTS, wenn möglich, sonst PCM; DTS:X geht verloren. Ausschalten, wenn der Receiver DTS, aber nicht DTS-HD beherrscht.</string>
     <string name="audio_surround_transcode_denied">Abgelehnte Formate zu AC-3 transcodieren</string>
     <string name="audio_surround_transcode_denied_sub">Codiert oben ausgeschaltete Formate zu Dolby Digital 5.1 statt PCM um. Für Receiver, die nur 2-Kanal-PCM annehmen; aus lassen, wenn Ihrer Mehrkanal-PCM annimmt.</string>
     <string name="audio_surround_channel_target">Kanalziel beim Decodieren</string>

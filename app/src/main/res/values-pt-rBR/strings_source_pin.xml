@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_pin_heading">É preciso o PIN de %1$s para abrir %2$s</string>
+    <string name="source_pin_why">O perfil %1$s tem um limite de classificação.</string>
+    <string name="source_pin_until">O Arc não vai perguntar de novo até você sair das configurações.</string>
+    <string name="source_pin_wrong">Esse PIN não está certo. Tente de novo.</string>
+    <string name="source_pin_copy_heading">É preciso o PIN de %1$s para copiar contas para %2$s</string>
+    <string name="source_pin_remove_warning">Os limites de classificação continuam. Mas, sem este PIN, qualquer pessoa pode adicionar addons, servidores e contas nesses perfis.</string>
+    <string name="source_pin_limit_note">Ele também é pedido para adicionar addons, servidores e contas.</string>
+</resources>

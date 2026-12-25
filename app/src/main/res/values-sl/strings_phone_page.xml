@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_page_closed">Televizor je zaprl to stran. Tam jo znova odprite in skenirajte novo kodo. Vneseno besedilo je še vedno tu in ga lahko kopirate.</string>
+    <string name="phone_page_wrong_code">Ta koda ni pravilna. Poglejte na televizor in poskusite znova.</string>
+    <string name="phone_page_tries_used">Preveč napačnih kod. Zaprite to stran na televizorju in jo tam znova odprite, da dobite novo kodo.</string>
+    <string name="phone_page_cookies">Ta brskalnik blokira piškotke, ta stran pa jih potrebuje za delovanje. Dovolite piškotke ali uporabite drug brskalnik in znova skenirajte kodo na televizorju.</string>
+</resources>

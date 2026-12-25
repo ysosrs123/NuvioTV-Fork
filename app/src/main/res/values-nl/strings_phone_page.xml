@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_page_closed">De tv heeft deze pagina gesloten. Open hem daar opnieuw en scan de nieuwe code. Wat je hebt getypt, staat hier nog om te kopiëren.</string>
+    <string name="phone_page_wrong_code">Die code klopt niet. Kijk op de tv en probeer het opnieuw.</string>
+    <string name="phone_page_tries_used">Te veel verkeerde codes. Sluit deze pagina op de tv en open hem daar opnieuw voor een nieuwe code.</string>
+    <string name="phone_page_cookies">Deze browser blokkeert cookies en deze pagina heeft ze nodig om te werken. Sta cookies toe of gebruik een andere browser en scan de code op de tv opnieuw.</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_tmdb_unreachable">Scout šiuo metu nepasiekia TMDB</string>
+    <string name="scout_tmdb_unreachable_sub">Pavadinimai gaunami iš ten. Jei likusi Arc dalis įkeliama, jūsų interneto tiekėjas galbūt blokuoja TMDB. Gali padėti kita DNS paslauga.</string>
+</resources>

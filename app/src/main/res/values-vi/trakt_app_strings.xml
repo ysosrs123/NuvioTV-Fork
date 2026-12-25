@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_app_changed_sign_in_again">Trakt cần đăng nhập lại. Hãy đăng nhập lại Trakt trong Cài đặt > Theo dõi.</string>
+    <string name="trakt_needs_new_sign_in">Trakt cần đăng nhập lại</string>
+    <string name="trakt_needs_new_sign_in_why">Trakt không còn chấp nhận lần đăng nhập trước của Arc.</string>
+    <string name="trakt_sign_in_again">Đăng nhập lại</string>
+</resources>

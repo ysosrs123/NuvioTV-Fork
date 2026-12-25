@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_page_closed">電視已關閉此頁面。請在電視上重新開啟並掃描新的 QR 碼。您輸入的內容仍在這裡，可以複製。</string>
+    <string name="phone_page_wrong_code">驗證碼不正確。請查看電視後再試一次。</string>
+    <string name="phone_page_tries_used">錯誤次數過多。請在電視上關閉此頁面並重新開啟，以取得新的驗證碼。</string>
+    <string name="phone_page_cookies">此瀏覽器封鎖了 Cookie，而此頁面需要 Cookie 才能使用。請允許 Cookie 或改用其他瀏覽器，然後重新掃描電視上的 QR 碼。</string>
+</resources>

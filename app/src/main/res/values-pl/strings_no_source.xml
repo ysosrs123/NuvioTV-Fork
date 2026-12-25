@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_source_title">Nie ma jeszcze skąd tego odtworzyć</string>
+    <string name="no_source_message">Arc zna ten tytuł, ale nie dodano jeszcze żadnego źródła, z którego można go odtworzyć. Zainstaluj dodatek lub połącz własny serwer multimediów.</string>
+    <string name="no_source_message_shared">Arc zna ten tytuł, ale nie ma jeszcze skąd go odtworzyć. Ten profil korzysta z dodatków profilu głównego, więc dodaj dodatek tam lub połącz tutaj własny serwer multimediów.</string>
+    <string name="no_source_message_limited">Arc zna ten tytuł, ale nie ma jeszcze skąd go odtworzyć. Poproś osobę zarządzającą profilem głównym o dodanie źródła.</string>
+</resources>

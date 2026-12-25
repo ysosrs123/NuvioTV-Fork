@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_pin_heading">De pincode van %1$s is nodig om %2$s te openen</string>
+    <string name="source_pin_why">Het profiel %1$s heeft een leeftijdsgrens.</string>
+    <string name="source_pin_until">Arc vraagt het pas weer als je Instellingen hebt verlaten.</string>
+    <string name="source_pin_wrong">Die pincode klopt niet. Probeer het opnieuw.</string>
+    <string name="source_pin_copy_heading">De pincode van %1$s is nodig om accounts naar %2$s te kopiëren</string>
+    <string name="source_pin_remove_warning">De leeftijdsgrenzen blijven. Maar zonder deze pincode kan iedereen in die profielen add-ons, servers en accounts toevoegen.</string>
+    <string name="source_pin_limit_note">Ook voor het toevoegen van add-ons, servers en accounts is die nodig.</string>
+</resources>

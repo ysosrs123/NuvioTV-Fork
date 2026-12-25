@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_source_title">Ancora nessuna fonte per questo titolo</string>
+    <string name="no_source_message">Arc conosce questo titolo, ma non hai ancora aggiunto una fonte da cui riprodurlo. Installa un addon o collega il tuo server multimediale.</string>
+    <string name="no_source_message_shared">Arc conosce questo titolo, ma non c’è ancora una fonte da cui riprodurlo. Questo profilo usa gli addon del profilo principale: aggiungine uno lì o collega qui il tuo server multimediale.</string>
+    <string name="no_source_message_limited">Arc conosce questo titolo, ma non c’è ancora una fonte da cui riprodurlo. Chiedi a chi gestisce il profilo principale di aggiungerne una.</string>
+</resources>

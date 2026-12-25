@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_source_title">Aún no hay de dónde reproducirlo</string>
+    <string name="no_source_message">Arc conoce este título, pero todavía no has añadido ninguna fuente para reproducirlo. Instala un complemento o conecta tu propio servidor multimedia.</string>
+    <string name="no_source_message_shared">Arc conoce este título, pero todavía no hay desde dónde reproducirlo. Este perfil usa los complementos del perfil principal: añade uno allí o conecta aquí tu propio servidor multimedia.</string>
+    <string name="no_source_message_limited">Arc conoce este título, pero todavía no hay desde dónde reproducirlo. Pide a quien gestiona el perfil principal que añada una fuente.</string>
+</resources>

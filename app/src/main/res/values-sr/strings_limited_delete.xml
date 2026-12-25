@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_limit_delete_heading">Унесите PIN профила %1$s да бисте избрисали профил</string>
+</resources>

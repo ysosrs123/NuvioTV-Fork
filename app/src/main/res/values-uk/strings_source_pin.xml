@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_pin_heading">Щоб відкрити «%2$s», потрібен PIN-код профілю %1$s</string>
+    <string name="source_pin_why">Профіль %1$s має вікове обмеження.</string>
+    <string name="source_pin_until">Arc не запитає знову, доки ви не вийдете з налаштувань.</string>
+    <string name="source_pin_wrong">Неправильний PIN-код. Спробуйте ще раз.</string>
+    <string name="source_pin_copy_heading">Щоб скопіювати облікові записи до профілю %2$s, потрібен PIN-код профілю %1$s</string>
+    <string name="source_pin_remove_warning">Вікові обмеження залишаться. Але без цього PIN-коду будь-хто зможе додавати в цих профілях адони, сервери та облікові записи.</string>
+    <string name="source_pin_limit_note">Він потрібен і для додавання адонів, серверів та облікових записів.</string>
+</resources>

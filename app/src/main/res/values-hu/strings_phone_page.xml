@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_page_closed">A tévé bezárta ezt az oldalt. Nyisd meg ott újra, és olvasd be az új kódot. Amit beírtál, még itt van, kimásolhatod.</string>
+    <string name="phone_page_wrong_code">Ez a kód nem jó. Nézd meg a tévén, és próbáld újra.</string>
+    <string name="phone_page_tries_used">Túl sok hibás kód. Zárd be ezt az oldalt a tévén, és nyisd meg ott újra, hogy új kódot kapj.</string>
+    <string name="phone_page_cookies">Ez a böngésző letiltja a sütiket, pedig az oldal működéséhez szükség van rájuk. Engedélyezd a sütiket, vagy használj másik böngészőt, majd olvasd be újra a tévén látható kódot.</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_page_closed">Televizorius uždarė šį puslapį. Atverkite jį ten iš naujo ir nuskaitykite naują kodą. Tai, ką įvedėte, tebėra čia ir galite tai nukopijuoti.</string>
+    <string name="phone_page_wrong_code">Šis kodas neteisingas. Pažiūrėkite į televizorių ir bandykite dar kartą.</string>
+    <string name="phone_page_tries_used">Per daug neteisingų kodų. Uždarykite šį puslapį televizoriuje ir atverkite jį ten iš naujo, kad gautumėte naują kodą.</string>
+    <string name="phone_page_cookies">Ši naršyklė blokuoja slapukus, o šiam puslapiui jų reikia. Leiskite slapukus arba naudokite kitą naršyklę ir dar kartą nuskaitykite kodą televizoriuje.</string>
+</resources>

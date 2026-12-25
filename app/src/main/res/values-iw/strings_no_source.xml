@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_source_title">עדיין אין מאיפה להפעיל את זה</string>
+    <string name="no_source_message">Arc מכיר את הכותר הזה, אבל עדיין לא הוספתם מקור להפעלה. התקינו תוסף או חברו שרת מדיה משלכם.</string>
+    <string name="no_source_message_shared">Arc מכיר את הכותר הזה, אבל עדיין אין מקור להפעלה. הפרופיל הזה משתמש בתוספים של הפרופיל הראשי, לכן הוסיפו תוסף שם או חברו כאן שרת מדיה משלכם.</string>
+    <string name="no_source_message_limited">Arc מכיר את הכותר הזה, אבל עדיין אין מקור להפעלה. בקשו ממי שמנהל את הפרופיל הראשי להוסיף מקור.</string>
+</resources>

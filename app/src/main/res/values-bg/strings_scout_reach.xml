@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_tmdb_unreachable">Scout не може да се свърже с TMDB в момента</string>
+    <string name="scout_tmdb_unreachable_sub">Заглавията идват оттам. Ако останалата част от Arc се зарежда, интернет доставчикът ви може да блокира TMDB. Друга DNS услуга може да помогне.</string>
+</resources>

@@ -3716,7 +3716,7 @@
     <string name="audio_surround_mode_manual">ידני</string>
     <string name="audio_surround_mode_manual_desc">בחירה לכל פורמט אם מערכת השמע יכולה לפענח אותו. מתאים כשהדיווח האוטומטי שגוי.</string>
     <string name="audio_surround_tv_arc_soundbar">השמע עובר דרך הטלוויזיה אל מקרן קול (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">פורמטים שמקרן הקול אינו תומך בהם נשלחים כ-Dolby Digital 5.1, ושמע מפוענח אחר כסטריאו. Dolby Digital ו-Dolby Digital Plus עוברים ללא שינוי.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">יש להשאיר כבוי אם מקרן הקול משתמש ב-eARC. פורמטים שמקרן הקול אינו תומך בהם נשלחים כ-Dolby Digital 5.1, ושמע מפוענח אחר כסטריאו. Dolby Digital ו-Dolby Digital Plus עוברים ללא שינוי.</string>
     <string name="audio_surround_allow_ac3">מקלט תומך Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">כבוי מפענח AC-3 ל-PCM באפליקציה. לכבות רק אם המקלט או הטלוויזיה אינם מפענחים AC-3.</string>
     <string name="audio_surround_allow_eac3">מקלט תומך Dolby Digital Plus (E-AC-3)</string>
@@ -3726,7 +3726,7 @@
     <string name="audio_surround_allow_dts">מקלט תומך DTS</string>
     <string name="audio_surround_allow_dts_sub">כבוי מפענח DTS ל-PCM. לכבות אם המקלט או הטלוויזיה אינם מפענחים DTS - יש טלוויזיות שכבר אין להן רישיון.</string>
     <string name="audio_surround_allow_dtshd">מקלט תומך DTS-HD</string>
-    <string name="audio_surround_allow_dtshd_sub">כולל DTS-HD MA, HRA ו-DTS:X. כבוי מפענח ל-PCM ומאבד את DTS:X. לכבות אם המקלט תומך ב-DTS אך לא ב-DTS-HD.</string>
+    <string name="audio_surround_allow_dtshd_sub">כולל DTS-HD MA, HRA ו-DTS:X. כבוי שולח DTS רגיל כשאפשר, אחרת PCM, ומאבד את DTS:X. לכבות אם המקלט תומך ב-DTS אך לא ב-DTS-HD.</string>
     <string name="audio_surround_transcode_denied">קידוד מחדש ל-AC-3 של פורמטים שנחסמו</string>
     <string name="audio_surround_transcode_denied_sub">מקודד מחדש פורמטים שכובו למעלה ל-Dolby Digital 5.1 במקום PCM. למקלטים המוגבלים ל-PCM בשני ערוצים; להשאיר כבוי אם המקלט מקבל PCM רב-ערוצי.</string>
     <string name="audio_surround_channel_target">יעד ערוצים לפענוח</string>

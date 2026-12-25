@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_limit_delete_heading">输入 %1$s 的 PIN 以删除个人资料</string>
+</resources>

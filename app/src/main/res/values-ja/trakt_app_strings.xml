@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_app_changed_sign_in_again">Traktに新しいサインインが必要です。設定 > トラッキングでTraktにもう一度サインインしてください。</string>
+    <string name="trakt_needs_new_sign_in">Traktに新しいサインインが必要です</string>
+    <string name="trakt_needs_new_sign_in_why">TraktがArcの以前のサインインを受け付けなくなりました。</string>
+    <string name="trakt_sign_in_again">もう一度サインイン</string>
+</resources>

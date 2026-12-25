@@ -3526,7 +3526,7 @@
     <string name="audio_surround_mode_manual">手動</string>
     <string name="audio_surround_mode_manual_desc">オーディオ機器がデコードできるかを形式ごとに選択します。自動の報告が正しくない場合に使用してください。</string>
     <string name="audio_surround_tv_arc_soundbar">テレビ経由でサウンドバーに接続（ARC）</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">サウンドバーが受け付けない形式をDolby Digital 5.1で、それ以外のデコード済み音声をステレオで送ります。Dolby DigitalとDolby Digital Plusはそのままパススルーします。</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">サウンドバーがeARC接続の場合はオフのままにしてください。サウンドバーが受け付けない形式をDolby Digital 5.1で、それ以外のデコード済み音声をステレオで送ります。Dolby DigitalとDolby Digital Plusはそのままパススルーします。</string>
     <string name="audio_surround_allow_ac3">Dolby Digital（AC-3）対応レシーバー</string>
     <string name="audio_surround_allow_ac3_sub">オフにするとAC-3をアプリでPCMにデコードします。レシーバーやテレビがAC-3をデコードできない場合のみオフにしてください。</string>
     <string name="audio_surround_allow_eac3">Dolby Digital Plus（E-AC-3）対応レシーバー</string>
@@ -3536,7 +3536,7 @@
     <string name="audio_surround_allow_dts">DTS対応レシーバー</string>
     <string name="audio_surround_allow_dts_sub">オフにするとDTSをPCMにデコードします。レシーバーやテレビがDTSをデコードできない場合はオフにしてください - 一部のテレビはDTSのライセンスを終了しています。</string>
     <string name="audio_surround_allow_dtshd">DTS-HD対応レシーバー</string>
-    <string name="audio_surround_allow_dtshd_sub">DTS-HD MA、HRA、DTS:Xが対象です。オフにするとPCMにデコードし、DTS:Xは失われます。レシーバーがDTSには対応しDTS-HDには対応しない場合はオフにしてください。</string>
+    <string name="audio_surround_allow_dtshd_sub">DTS-HD MA、HRA、DTS:Xが対象です。オフにすると、可能な場合は通常のDTS、それ以外はPCMで出力し、DTS:Xは失われます。レシーバーがDTSには対応しDTS-HDには対応しない場合はオフにしてください。</string>
     <string name="audio_surround_transcode_denied">拒否した形式をAC-3にトランスコード</string>
     <string name="audio_surround_transcode_denied_sub">上でオフにした形式をPCMではなくDolby Digital 5.1に再エンコードします。2チャンネルPCMまでのレシーバー向けです。マルチチャンネルPCMに対応する場合はオフのままにしてください。</string>
     <string name="audio_surround_channel_target">デコード時のチャンネル構成</string>

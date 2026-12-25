@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="seek_thumbnails_torbox_note">Dacă folosești TorBox, Arc poate adăuga în lista ta o copie din cache a titlului pentru a crea miniaturile și o elimină după aceea.</string>
+</resources>

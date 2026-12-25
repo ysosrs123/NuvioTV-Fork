@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_limit_delete_heading">Skriv inn PIN for %1$s for å slette en profil</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_page_closed">A TV fechou esta página. Abra-a de novo na TV e escaneie o novo código. O que você digitou ainda está aqui para copiar.</string>
+    <string name="phone_page_wrong_code">Esse código não está certo. Confira na TV e tente de novo.</string>
+    <string name="phone_page_tries_used">Muitos códigos errados. Feche esta página na TV e abra-a de novo para receber um novo código.</string>
+    <string name="phone_page_cookies">Este navegador bloqueia cookies, e esta página precisa deles para funcionar. Permita os cookies ou use outro navegador e escaneie de novo o código na TV.</string>
+</resources>

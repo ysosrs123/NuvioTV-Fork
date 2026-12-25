@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_cw_tv_home">Afișează pe ecranul principal al televizorului</string>
+    <string name="layout_cw_tv_home_sub">Afișează aceste titluri și pe ecranul principal al televizorului. Pentru un profil cu PIN este dezactivat până îl activezi.</string>
+</resources>

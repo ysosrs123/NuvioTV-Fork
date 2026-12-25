@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_pin_heading">Чтобы открыть «%2$s», нужен PIN-код профиля %1$s</string>
+    <string name="source_pin_why">У профиля %1$s есть возрастное ограничение.</string>
+    <string name="source_pin_until">Arc не спросит снова, пока вы не выйдете из настроек.</string>
+    <string name="source_pin_wrong">Неверный PIN-код. Попробуйте ещё раз.</string>
+    <string name="source_pin_copy_heading">Чтобы скопировать аккаунты в профиль %2$s, нужен PIN-код профиля %1$s</string>
+    <string name="source_pin_remove_warning">Возрастные ограничения останутся. Но без этого PIN-кода любой сможет добавлять в этих профилях аддоны, серверы и аккаунты.</string>
+    <string name="source_pin_limit_note">Он нужен и для добавления аддонов, серверов и аккаунтов.</string>
+</resources>

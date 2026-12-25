@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_cw_tv_home">Prikaži na početnom ekranu TV-a</string>
+    <string name="layout_cw_tv_home_sub">Prikazuje ove naslove i na početnom ekranu TV-a. Za profil sa PIN-om je isključeno dok ga ne uključiš.</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_tmdb_unreachable">Scout şu anda TMDB\'ye ulaşamıyor</string>
+    <string name="scout_tmdb_unreachable_sub">Yapımlar oradan geliyor. Arc\'ın geri kalanı yükleniyorsa internet sağlayıcınız TMDB\'yi engelliyor olabilir. Başka bir DNS hizmeti yardımcı olabilir.</string>
+</resources>

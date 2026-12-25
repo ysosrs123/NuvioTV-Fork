@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_limit_delete_heading">أدخل رمز PIN الخاص بـ %1$s لحذف ملف شخصي</string>
+</resources>

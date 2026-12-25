@@ -3503,7 +3503,7 @@
     <string name="audio_surround_mode_manual">Ръчно</string>
     <string name="audio_surround_mode_manual_desc">Избери за всеки формат дали аудио системата може да го декодира. Използвай, когато автоматичният отчет е грешен.</string>
     <string name="audio_surround_tv_arc_soundbar">Звукът минава през телевизора към саундбар (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Изпраща форматите, които саундбарът не поддържа, като Dolby Digital 5.1, а останалия декодиран звук като стерео. Dolby Digital и Dolby Digital Plus се предават без промяна.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Остави изключено, ако саундбарът използва eARC. Изпраща форматите, които саундбарът не поддържа, като Dolby Digital 5.1, а останалия декодиран звук като стерео. Dolby Digital и Dolby Digital Plus се предават без промяна.</string>
     <string name="audio_surround_allow_ac3">Receiver с поддръжка на Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">Изкл: AC-3 се декодира до PCM в приложението. Изключи само ако твоят receiver или телевизор не може да декодира AC-3.</string>
     <string name="audio_surround_allow_eac3">Receiver с поддръжка на Dolby Digital Plus (E-AC-3)</string>
@@ -3513,7 +3513,7 @@
     <string name="audio_surround_allow_dts">Receiver с поддръжка на DTS</string>
     <string name="audio_surround_allow_dts_sub">Изкл: DTS се декодира до PCM. Изключи, ако твоят receiver или телевизор не може да декодира DTS - някои телевизори вече нямат лиценз.</string>
     <string name="audio_surround_allow_dtshd">Receiver с поддръжка на DTS-HD</string>
-    <string name="audio_surround_allow_dtshd_sub">Покрива DTS-HD MA, HRA и DTS:X. Изкл: декодира до PCM и губи DTS:X. Изключи, ако твоят receiver поддържа DTS, но не и DTS-HD.</string>
+    <string name="audio_surround_allow_dtshd_sub">Покрива DTS-HD MA, HRA и DTS:X. Изкл: изпраща обикновен DTS, когато е възможно, иначе PCM, и губи DTS:X. Изключи, ако твоят receiver поддържа DTS, но не и DTS-HD.</string>
     <string name="audio_surround_transcode_denied">Транскодирай изключените формати към AC-3</string>
     <string name="audio_surround_transcode_denied_sub">Прекодира изключените по-горе формати към Dolby Digital 5.1 вместо PCM. За receiver-и, ограничени до 2-канален PCM; остави изключено, ако твоят приема многоканален PCM.</string>
     <string name="audio_surround_channel_target">Канали при декодиране</string>

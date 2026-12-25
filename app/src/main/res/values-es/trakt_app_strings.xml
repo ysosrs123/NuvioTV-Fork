@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_app_changed_sign_in_again">Trakt necesita un nuevo inicio de sesión. Vuelve a iniciar sesión en Trakt en Configuración > Seguimiento.</string>
+    <string name="trakt_needs_new_sign_in">Trakt necesita un nuevo inicio de sesión</string>
+    <string name="trakt_needs_new_sign_in_why">Trakt ya no acepta el inicio de sesión anterior de Arc.</string>
+    <string name="trakt_sign_in_again">Iniciar sesión de nuevo</string>
+</resources>

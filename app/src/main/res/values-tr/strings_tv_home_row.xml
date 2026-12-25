@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_cw_tv_home">TV\'nin ana ekranında göster</string>
+    <string name="layout_cw_tv_home_sub">Bu yapımları TV\'nin kendi ana ekranında da gösterir. PIN\'li profilde, sen açana kadar kapalıdır.</string>
+</resources>

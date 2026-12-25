@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_pin_heading">Za odpiranje je potrebna koda PIN profila %1$s: %2$s</string>
+    <string name="source_pin_why">Profil %1$s ima starostno omejitev.</string>
+    <string name="source_pin_until">Arc ne bo znova vprašal, dokler ne zapustite nastavitev.</string>
+    <string name="source_pin_wrong">Ta koda PIN ni pravilna. Poskusite znova.</string>
+    <string name="source_pin_copy_heading">Za kopiranje računov v profil %2$s je potrebna koda PIN profila %1$s</string>
+    <string name="source_pin_remove_warning">Starostne omejitve ostanejo. Brez te kode PIN pa lahko v teh profilih kdor koli dodaja dodatke, strežnike in račune.</string>
+    <string name="source_pin_limit_note">Potrebna je tudi za dodajanje dodatkov, strežnikov in računov.</string>
+</resources>

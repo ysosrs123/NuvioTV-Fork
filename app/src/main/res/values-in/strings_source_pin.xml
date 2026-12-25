@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_pin_heading">Perlu PIN %1$s untuk membuka %2$s</string>
+    <string name="source_pin_why">Profil %1$s memiliki batas rating.</string>
+    <string name="source_pin_until">Arc tidak akan bertanya lagi sampai Anda keluar dari Setelan.</string>
+    <string name="source_pin_wrong">PIN itu tidak benar. Coba lagi.</string>
+    <string name="source_pin_copy_heading">Perlu PIN %1$s untuk menyalin akun ke %2$s</string>
+    <string name="source_pin_remove_warning">Batas rating tetap berlaku. Namun tanpa PIN ini, siapa pun dapat menambahkan addon, server, dan akun di profil tersebut.</string>
+    <string name="source_pin_limit_note">PIN juga diminta saat menambahkan addon, server, dan akun.</string>
+</resources>

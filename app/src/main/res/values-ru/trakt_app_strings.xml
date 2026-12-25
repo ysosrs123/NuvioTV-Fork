@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_app_changed_sign_in_again">Trakt требует нового входа. Войдите в Trakt снова в «Настройки > Отслеживание».</string>
+    <string name="trakt_needs_new_sign_in">Trakt требует нового входа</string>
+    <string name="trakt_needs_new_sign_in_why">Trakt больше не принимает прежний вход из Arc.</string>
+    <string name="trakt_sign_in_again">Войти снова</string>
+</resources>

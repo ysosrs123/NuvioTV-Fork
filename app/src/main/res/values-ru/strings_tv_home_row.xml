@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_cw_tv_home">Показывать на главном экране телевизора</string>
+    <string name="layout_cw_tv_home_sub">Показывает эти названия и на главном экране телевизора. Для профиля с PIN-кодом выключено, пока вы не включите.</string>
+</resources>

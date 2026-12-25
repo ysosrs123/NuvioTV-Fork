@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_tmdb_unreachable">Scout は現在 TMDB に接続できません</string>
+    <string name="scout_tmdb_unreachable_sub">作品情報は TMDB から取得しています。Arc のほかの部分が読み込まれる場合は、インターネットプロバイダーが TMDB をブロックしている可能性があります。別の DNS サービスで改善することがあります。</string>
+</resources>

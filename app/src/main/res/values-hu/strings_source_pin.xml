@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_pin_heading">A megnyitáshoz %1$s PIN-kódja kell: %2$s</string>
+    <string name="source_pin_why">A(z) %1$s profilnak korhatára van.</string>
+    <string name="source_pin_until">Az Arc nem kérdezi újra, amíg ki nem lépsz a beállításokból.</string>
+    <string name="source_pin_wrong">Ez a PIN-kód nem jó. Próbáld újra.</string>
+    <string name="source_pin_copy_heading">A fiókok másolásához %1$s PIN-kódja kell. Cél: %2$s</string>
+    <string name="source_pin_remove_warning">A korhatárok megmaradnak. E nélkül a PIN-kód nélkül viszont bárki adhat hozzá kiegészítőket, kiszolgálókat és fiókokat azokban a profilokban.</string>
+    <string name="source_pin_limit_note">Kiegészítők, kiszolgálók és fiókok hozzáadásához is kell.</string>
+</resources>

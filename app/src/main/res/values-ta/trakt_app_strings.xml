@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_app_changed_sign_in_again">Trakt-க்கு புதிய உள்நுழைவு தேவை. அமைப்புகள் > Tracking பகுதியில் Trakt-இல் மீண்டும் உள்நுழையவும்.</string>
+    <string name="trakt_needs_new_sign_in">Trakt-க்கு புதிய உள்நுழைவு தேவை</string>
+    <string name="trakt_needs_new_sign_in_why">Arc-இன் முந்தைய உள்நுழைவை Trakt இனி ஏற்காது.</string>
+    <string name="trakt_sign_in_again">மீண்டும் உள்நுழைக</string>
+</resources>

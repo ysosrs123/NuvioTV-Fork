@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_source_title">Ingen kilde for denne tittelen ennå</string>
+    <string name="no_source_message">Arc kjenner tittelen, men du har ikke lagt til noe sted å spille den fra. Installer et tillegg, eller koble til din egen medieserver.</string>
+    <string name="no_source_message_shared">Arc kjenner tittelen, men det er ikke noe sted å spille den fra ennå. Profilen bruker hovedprofilens tillegg, så legg til et der, eller koble til din egen medieserver her.</string>
+    <string name="no_source_message_limited">Arc kjenner tittelen, men det er ikke noe sted å spille den fra ennå. Be den som styrer hovedprofilen, om å legge til en kilde.</string>
+</resources>

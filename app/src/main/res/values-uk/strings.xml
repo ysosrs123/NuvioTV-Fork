@@ -2868,7 +2868,7 @@
     <string name="audio_surround_mode_manual">Вручну</string>
     <string name="audio_surround_mode_manual_desc">Вкажіть для кожного формату, чи може аудіосистема його декодувати. Використовуйте, якщо автоматичні дані хибні.</string>
     <string name="audio_surround_tv_arc_soundbar">Звук іде через ТВ на саундбар (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Формати, які саундбар не приймає, надсилаються в Dolby Digital 5.1, а решта декодованого звуку у стерео. Dolby Digital і Dolby Digital Plus передаються без змін.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Не вмикайте, якщо саундбар підключено через eARC. Формати, які саундбар не приймає, надсилаються в Dolby Digital 5.1, а решта декодованого звуку у стерео. Dolby Digital і Dolby Digital Plus передаються без змін.</string>
     <string name="audio_surround_allow_ac3">Ресивер із підтримкою Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">Вимк: AC-3 декодується в PCM у застосунку. Вимикайте, лише якщо ресивер або ТВ не декодує AC-3.</string>
     <string name="audio_surround_allow_eac3">Ресивер із підтримкою Dolby Digital Plus (E-AC-3)</string>
@@ -2878,7 +2878,7 @@
     <string name="audio_surround_allow_dts">Ресивер із підтримкою DTS</string>
     <string name="audio_surround_allow_dts_sub">Вимк: DTS декодується в PCM. Вимкніть, якщо ресивер або ТВ не декодує DTS - деякі ТВ більше не мають ліцензії.</string>
     <string name="audio_surround_allow_dtshd">Ресивер із підтримкою DTS-HD</string>
-    <string name="audio_surround_allow_dtshd_sub">Охоплює DTS-HD MA, HRA і DTS:X. Вимк: декодування в PCM із втратою DTS:X. Вимкніть, якщо ресивер розуміє DTS, але не DTS-HD.</string>
+    <string name="audio_surround_allow_dtshd_sub">Охоплює DTS-HD MA, HRA і DTS:X. Вимк: надсилається звичайний DTS, якщо можливо, інакше PCM, із втратою DTS:X. Вимкніть, якщо ресивер розуміє DTS, але не DTS-HD.</string>
     <string name="audio_surround_transcode_denied">Транскодувати вимкнені формати в AC-3</string>
     <string name="audio_surround_transcode_denied_sub">Перекодовує вимкнені вище формати в Dolby Digital 5.1 замість PCM. Для ресиверів лише з 2-канальним PCM; не вмикайте, якщо ваш приймає багатоканальний PCM.</string>
     <string name="audio_surround_channel_target">Канали під час декодування</string>

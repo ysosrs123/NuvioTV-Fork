@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_cw_tv_home">Pokaż na ekranie głównym telewizora</string>
+    <string name="layout_cw_tv_home_sub">Pokazuje te tytuły także na ekranie głównym telewizora. W profilu z kodem PIN wyłączone, dopóki tego nie włączysz.</string>
+</resources>

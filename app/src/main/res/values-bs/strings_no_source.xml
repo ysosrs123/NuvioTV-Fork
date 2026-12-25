@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_source_title">Za ovaj naslov još nema izvora</string>
+    <string name="no_source_message">Arc poznaje ovaj naslov, ali izvor za reprodukciju još nije dodan. Instaliraj addon ili poveži vlastiti medijski server.</string>
+    <string name="no_source_message_shared">Arc poznaje ovaj naslov, ali još nema izvora za reprodukciju. Ovaj profil koristi addone glavnog profila, pa addon dodaj tamo ili ovdje poveži vlastiti medijski server.</string>
+    <string name="no_source_message_limited">Arc poznaje ovaj naslov, ali još nema izvora za reprodukciju. Zamoli osobu koja vodi glavni profil da doda izvor.</string>
+</resources>

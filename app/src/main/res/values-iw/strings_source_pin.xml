@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="source_pin_heading">נדרשת הסיסמה של %1$s כדי לפתוח את %2$s</string>
+    <string name="source_pin_why">לפרופיל %1$s יש הגבלת גיל.</string>
+    <string name="source_pin_until">Arc לא ישאל שוב עד שתצאו מההגדרות.</string>
+    <string name="source_pin_wrong">הסיסמה הזו שגויה. נסו שוב.</string>
+    <string name="source_pin_copy_heading">נדרשת הסיסמה של %1$s כדי להעתיק חשבונות אל %2$s</string>
+    <string name="source_pin_remove_warning">הגבלות הגיל נשארות. אבל בלי הסיסמה הזו כל אחד יכול להוסיף תוספים, שרתים וחשבונות בפרופילים האלה.</string>
+    <string name="source_pin_limit_note">היא נדרשת גם להוספת תוספים, שרתים וחשבונות.</string>
+</resources>

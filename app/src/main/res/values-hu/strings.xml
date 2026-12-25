@@ -3424,7 +3424,7 @@
     <string name="audio_surround_mode_manual">Kézi</string>
     <string name="audio_surround_mode_manual_desc">Formátumonként megadhatod, hogy a hangrendszered tudja-e dekódolni. Akkor használd, ha az automatikus jelentés hibás.</string>
     <string name="audio_surround_tv_arc_soundbar">A hang a tévén keresztül jut el a soundbarhoz (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Dolby Digital 5.1-ben küldi azokat a formátumokat, amelyeket a soundbar nem fogad, a többi dekódolt hangot pedig sztereóként. A Dolby Digitalt és a Dolby Digital Plust változatlanul átengedi.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Hagyd kikapcsolva, ha a soundbar eARC-ot használ. Dolby Digital 5.1-ben küldi azokat a formátumokat, amelyeket a soundbar nem fogad, a többi dekódolt hangot pedig sztereóként. A Dolby Digitalt és a Dolby Digital Plust változatlanul átengedi.</string>
     <string name="audio_surround_allow_ac3">Dolby Digital (AC-3) képes erősítő</string>
     <string name="audio_surround_allow_ac3_sub">Kikapcsolva az alkalmazás PCM-re dekódolja az AC-3-at. Csak akkor kapcsold ki, ha az erősítőd vagy a tévéd nem tudja dekódolni az AC-3-at.</string>
     <string name="audio_surround_allow_eac3">Dolby Digital Plus (E-AC-3) képes erősítő</string>
@@ -3434,7 +3434,7 @@
     <string name="audio_surround_allow_dts">DTS képes erősítő</string>
     <string name="audio_surround_allow_dts_sub">Kikapcsolva PCM-re dekódolja a DTS-t. Kapcsold ki, ha az erősítőd vagy a tévéd nem tudja dekódolni a DTS-t - néhány tévé már nem licenceli.</string>
     <string name="audio_surround_allow_dtshd">DTS-HD képes erősítő</string>
-    <string name="audio_surround_allow_dtshd_sub">A DTS-HD MA, a HRA és a DTS:X tartozik ide. Kikapcsolva PCM-re dekódol, és a DTS:X elvész. Kapcsold ki, ha az erősítőd a DTS-t kezeli, de a DTS-HD-t nem.</string>
+    <string name="audio_surround_allow_dtshd_sub">A DTS-HD MA, a HRA és a DTS:X tartozik ide. Kikapcsolva sima DTS-t küld, ha lehet, különben PCM-et, és a DTS:X elvész. Kapcsold ki, ha az erősítőd a DTS-t kezeli, de a DTS-HD-t nem.</string>
     <string name="audio_surround_transcode_denied">Letiltott formátumok átkódolása AC-3-ra</string>
     <string name="audio_surround_transcode_denied_sub">A fent kikapcsolt formátumokat PCM helyett Dolby Digital 5.1-re kódolja újra. 2 csatornás PCM-re korlátozott erősítőkhöz; hagyd kikapcsolva, ha a tiéd fogad többcsatornás PCM-et.</string>
     <string name="audio_surround_channel_target">Dekódolás csatornacélja</string>

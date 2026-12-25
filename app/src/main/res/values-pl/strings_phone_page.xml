@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_page_closed">Telewizor zamknął tę stronę. Otwórz ją tam ponownie i zeskanuj nowy kod. Wpisany tekst nadal tu jest i można go skopiować.</string>
+    <string name="phone_page_wrong_code">Ten kod jest nieprawidłowy. Sprawdź na telewizorze i spróbuj ponownie.</string>
+    <string name="phone_page_tries_used">Zbyt wiele błędnych kodów. Zamknij tę stronę na telewizorze i otwórz ją tam ponownie, aby otrzymać nowy kod.</string>
+    <string name="phone_page_cookies">Ta przeglądarka blokuje pliki cookie, a ta strona ich potrzebuje. Zezwól na pliki cookie lub użyj innej przeglądarki, a potem ponownie zeskanuj kod na telewizorze.</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_page_closed">电视已关闭此页面。请在电视上重新打开并扫描新的二维码。您输入的内容仍在这里，可以复制。</string>
+    <string name="phone_page_wrong_code">验证码不正确。请查看电视后重试。</string>
+    <string name="phone_page_tries_used">错误次数过多。请在电视上关闭此页面并重新打开，以获取新的验证码。</string>
+    <string name="phone_page_cookies">此浏览器阻止了 Cookie，而此页面需要 Cookie 才能使用。请允许 Cookie 或换用其他浏览器，然后重新扫描电视上的二维码。</string>
+</resources>

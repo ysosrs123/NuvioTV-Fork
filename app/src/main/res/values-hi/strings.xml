@@ -1119,7 +1119,7 @@
     <string name="audio_surround_mode_manual">मैनुअल</string>
     <string name="audio_surround_mode_manual_desc">हर फ़ॉर्मेट के लिए चुनें कि आपका ऑडियो सिस्टम उसे डिकोड कर सकता है या नहीं। ऑटोमैटिक रिपोर्ट गलत हो तो इसे इस्तेमाल करें।</string>
     <string name="audio_surround_tv_arc_soundbar">ऑडियो टीवी से होकर साउंडबार तक जाता है (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">उन फ़ॉर्मेट को Dolby Digital 5.1 में भेजता है जिन्हें साउंडबार नहीं ले सकता, और बाकी डिकोड किए गए ऑडियो को स्टीरियो में। Dolby Digital और Dolby Digital Plus बिना बदलाव के पासथ्रू होते हैं।</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">साउंडबार eARC इस्तेमाल करता हो तो इसे बंद रखें। उन फ़ॉर्मेट को Dolby Digital 5.1 में भेजता है जिन्हें साउंडबार नहीं ले सकता, और बाकी डिकोड किए गए ऑडियो को स्टीरियो में। Dolby Digital और Dolby Digital Plus बिना बदलाव के पासथ्रू होते हैं।</string>
     <string name="audio_surround_allow_ac3">Dolby Digital (AC-3) सक्षम रिसीवर</string>
     <string name="audio_surround_allow_ac3_sub">बंद होने पर AC-3 ऐप में PCM में डिकोड होता है। तभी बंद करें जब आपका रिसीवर या टीवी AC-3 डिकोड न कर सके।</string>
     <string name="audio_surround_allow_eac3">Dolby Digital Plus (E-AC-3) सक्षम रिसीवर</string>
@@ -1129,7 +1129,7 @@
     <string name="audio_surround_allow_dts">DTS सक्षम रिसीवर</string>
     <string name="audio_surround_allow_dts_sub">बंद होने पर DTS PCM में डिकोड होता है। रिसीवर या टीवी DTS डिकोड न कर सके तो बंद करें - कुछ टीवी में अब इसका लाइसेंस नहीं है।</string>
     <string name="audio_surround_allow_dtshd">DTS-HD सक्षम रिसीवर</string>
-    <string name="audio_surround_allow_dtshd_sub">DTS-HD MA, HRA और DTS:X शामिल। बंद होने पर PCM में डिकोड होता है और DTS:X चला जाता है। रिसीवर DTS चलाए पर DTS-HD नहीं, तो बंद करें।</string>
+    <string name="audio_surround_allow_dtshd_sub">DTS-HD MA, HRA और DTS:X शामिल। बंद होने पर जहाँ संभव हो सामान्य DTS भेजा जाता है, वरना PCM, और DTS:X चला जाता है। रिसीवर DTS चलाए पर DTS-HD नहीं, तो बंद करें।</string>
     <string name="audio_surround_transcode_denied">अस्वीकृत फ़ॉर्मेट AC-3 में ट्रांसकोड करें</string>
     <string name="audio_surround_transcode_denied_sub">ऊपर बंद किए फ़ॉर्मेट को PCM की जगह Dolby Digital 5.1 में री-एनकोड करता है। 2-चैनल PCM तक सीमित रिसीवर के लिए; आपका रिसीवर मल्टीचैनल PCM लेता हो तो बंद रखें।</string>
     <string name="audio_surround_channel_target">डिकोड चैनल लक्ष्य</string>

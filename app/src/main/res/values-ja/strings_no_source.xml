@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_source_title">再生元がまだありません</string>
+    <string name="no_source_message">Arc はこのタイトルを認識していますが、再生元がまだ追加されていません。アドオンをインストールするか、お使いのメディアサーバーを接続してください。</string>
+    <string name="no_source_message_shared">Arc はこのタイトルを認識していますが、再生元がまだありません。このプロフィールはメインプロフィールのアドオンを使用しています。メインプロフィールでアドオンを追加するか、ここでお使いのメディアサーバーを接続してください。</string>
+    <string name="no_source_message_limited">Arc はこのタイトルを認識していますが、再生元がまだありません。メインプロフィールを管理している人に追加を頼んでください。</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_app_changed_sign_in_again">O Trakt precisa de um novo início de sessão. Inicia sessão novamente no Trakt em Definições > Tracking.</string>
+    <string name="trakt_needs_new_sign_in">O Trakt precisa de um novo início de sessão</string>
+    <string name="trakt_needs_new_sign_in_why">O Trakt já não aceita o início de sessão anterior do Arc.</string>
+    <string name="trakt_sign_in_again">Iniciar sessão de novo</string>
+</resources>

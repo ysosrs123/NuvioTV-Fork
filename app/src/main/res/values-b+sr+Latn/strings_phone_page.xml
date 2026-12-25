@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_page_closed">Televizor je zatvorio ovu stranicu. Ponovo je otvorite na njemu i skenirajte novi kod. Ono što ste uneli je još ovde i možete to da kopirate.</string>
+    <string name="phone_page_wrong_code">Taj kod nije tačan. Pogledajte televizor i pokušajte ponovo.</string>
+    <string name="phone_page_tries_used">Previše pogrešnih kodova. Zatvorite ovu stranicu na televizoru i ponovo je otvorite na njemu da dobijete novi kod.</string>
+    <string name="phone_page_cookies">Ovaj pregledač blokira kolačiće, a ova stranica ne radi bez njih. Dozvolite kolačiće ili koristite drugi pregledač, pa ponovo skenirajte kod na televizoru.</string>
+</resources>

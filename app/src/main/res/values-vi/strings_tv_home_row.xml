@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_cw_tv_home">Hiển thị trên màn hình chính của TV</string>
+    <string name="layout_cw_tv_home_sub">Hiển thị các tựa phim này cả trên màn hình chính của TV. Với hồ sơ có mã PIN, mục này tắt cho đến khi bạn bật.</string>
+</resources>

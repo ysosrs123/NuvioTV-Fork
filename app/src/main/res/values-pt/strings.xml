@@ -117,7 +117,7 @@
     <string name="audio_surround_mode_manual">Manual</string>
     <string name="audio_surround_mode_manual_desc">Escolhe, formato a formato, se o teu sistema de áudio o consegue descodificar. Utiliza quando a indicação automática está errada.</string>
     <string name="audio_surround_tv_arc_soundbar">O som passa pela TV até uma barra de som (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Envia em Dolby Digital 5.1 os formatos que a barra de som não aceita e o resto do som descodificado em estéreo. Dolby Digital e Dolby Digital Plus são enviados em passthrough, sem alterações.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">Deixa desligado se a barra de som usar eARC. Envia em Dolby Digital 5.1 os formatos que a barra de som não aceita e o resto do som descodificado em estéreo. Dolby Digital e Dolby Digital Plus são enviados em passthrough, sem alterações.</string>
     <string name="audio_surround_allow_ac3">Recetor compatível com Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">Desligado descodifica AC-3 para PCM na app. Desliga apenas se o teu recetor ou a TV não descodificar AC-3.</string>
     <string name="audio_surround_allow_eac3">Recetor compatível com Dolby Digital Plus (E-AC-3)</string>
@@ -127,7 +127,7 @@
     <string name="audio_surround_allow_dts">Recetor compatível com DTS</string>
     <string name="audio_surround_allow_dts_sub">Desligado descodifica DTS para PCM. Desliga se o teu recetor ou a TV não descodificar DTS - algumas TVs já não o licenciam.</string>
     <string name="audio_surround_allow_dtshd">Recetor compatível com DTS-HD</string>
-    <string name="audio_surround_allow_dtshd_sub">Abrange DTS-HD MA, HRA e DTS:X. Desligado descodifica para PCM e perde o DTS:X. Desliga se o teu recetor suportar DTS mas não DTS-HD.</string>
+    <string name="audio_surround_allow_dtshd_sub">Abrange DTS-HD MA, HRA e DTS:X. Desligado envia DTS normal se possível, senão PCM, e perde o DTS:X. Desliga se o teu recetor suportar DTS mas não DTS-HD.</string>
     <string name="audio_surround_transcode_denied">Transcodificar formatos recusados para AC-3</string>
     <string name="audio_surround_transcode_denied_sub">Recodifica os formatos desligados acima para Dolby Digital 5.1 em vez de PCM. Para recetores limitados a PCM de 2 canais; deixa desligado se o teu aceitar PCM multicanal.</string>
     <string name="audio_surround_channel_target">Canais de destino da descodificação</string>

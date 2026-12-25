@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="seek_thumbnails_torbox_note">Ако използвате TorBox, Arc може да добави кеширано копие на заглавието в списъка ви, за да направи миниатюрите, и след това го премахва.</string>
+</resources>

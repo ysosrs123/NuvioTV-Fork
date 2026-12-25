@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trakt_app_changed_sign_in_again">Το Trakt χρειάζεται νέα σύνδεση. Συνδεθείτε ξανά στο Trakt στις Ρυθμίσεις > Παρακολούθηση.</string>
+    <string name="trakt_needs_new_sign_in">Το Trakt χρειάζεται νέα σύνδεση</string>
+    <string name="trakt_needs_new_sign_in_why">Το Trakt δεν δέχεται πλέον την προηγούμενη σύνδεση του Arc.</string>
+    <string name="trakt_sign_in_again">Σύνδεση ξανά</string>
+</resources>

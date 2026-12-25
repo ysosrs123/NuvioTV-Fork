@@ -3632,7 +3632,7 @@
     <string name="audio_surround_mode_manual">Manuel</string>
     <string name="audio_surround_mode_manual_desc">Choisissez pour chaque format si votre système audio peut le décoder. À utiliser quand la détection automatique est erronée.</string>
     <string name="audio_surround_tv_arc_soundbar">Le son passe par la TV vers une barre de son (ARC)</string>
-    <string name="audio_surround_tv_arc_soundbar_sub">Envoie en Dolby Digital 5.1 les formats que la barre de son ne gère pas, et les autres sons décodés en stéréo. Le Dolby Digital et le Dolby Digital Plus sont transmis en passthrough, sans modification.</string>
+    <string name="audio_surround_tv_arc_soundbar_sub">À laisser désactivé si la barre de son utilise l\'eARC. Envoie en Dolby Digital 5.1 les formats que la barre de son ne gère pas, et les autres sons décodés en stéréo. Le Dolby Digital et le Dolby Digital Plus sont transmis en passthrough, sans modification.</string>
     <string name="audio_surround_allow_ac3">Récepteur compatible Dolby Digital (AC-3)</string>
     <string name="audio_surround_allow_ac3_sub">Désactivé : l\'AC-3 est décodé en PCM dans l\'application. À désactiver uniquement si votre récepteur ou votre TV ne décode pas l\'AC-3.</string>
     <string name="audio_surround_allow_eac3">Récepteur compatible Dolby Digital Plus (E-AC-3)</string>
@@ -3642,7 +3642,7 @@
     <string name="audio_surround_allow_dts">Récepteur compatible DTS</string>
     <string name="audio_surround_allow_dts_sub">Désactivé : le DTS est décodé en PCM. À désactiver si votre récepteur ou votre TV ne décode pas le DTS - certaines TV n\'en ont plus la licence.</string>
     <string name="audio_surround_allow_dtshd">Récepteur compatible DTS-HD</string>
-    <string name="audio_surround_allow_dtshd_sub">Couvre le DTS-HD MA, HRA et le DTS:X. Désactivé : décodage en PCM et perte du DTS:X. À désactiver si votre récepteur gère le DTS mais pas le DTS-HD.</string>
+    <string name="audio_surround_allow_dtshd_sub">Couvre le DTS-HD MA, HRA et le DTS:X. Désactivé : envoi en DTS simple si possible, sinon en PCM, et perte du DTS:X. À désactiver si votre récepteur gère le DTS mais pas le DTS-HD.</string>
     <string name="audio_surround_transcode_denied">Transcoder les formats désactivés en AC-3</string>
     <string name="audio_surround_transcode_denied_sub">Réencode les formats désactivés ci-dessus en Dolby Digital 5.1 au lieu du PCM. Pour les récepteurs limités au PCM 2 canaux ; laissez désactivé si le vôtre accepte le PCM multicanal.</string>
     <string name="audio_surround_channel_target">Canaux cibles du décodage</string>

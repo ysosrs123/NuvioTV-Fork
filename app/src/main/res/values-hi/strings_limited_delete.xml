@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_limit_delete_heading">प्रोफ़ाइल हटाने के लिए %1$s का PIN दर्ज करें</string>
+</resources>

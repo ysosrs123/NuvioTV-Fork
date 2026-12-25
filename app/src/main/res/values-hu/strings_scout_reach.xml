@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_tmdb_unreachable">A Scout most nem éri el a TMDB-t</string>
+    <string name="scout_tmdb_unreachable_sub">A címek onnan származnak. Ha az Arc többi része betölt, lehet, hogy az internetszolgáltatód blokkolja a TMDB-t. Egy másik DNS-szolgáltatás segíthet.</string>
+</resources>

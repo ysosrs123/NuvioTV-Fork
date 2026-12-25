@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_page_closed">Il televisore ha chiuso questa pagina. Riaprila lì e scansiona il nuovo codice. Quello che hai scritto è ancora qui da copiare.</string>
+    <string name="phone_page_wrong_code">Il codice non è corretto. Controlla sul televisore e riprova.</string>
+    <string name="phone_page_tries_used">Troppi codici errati. Chiudi questa pagina sul televisore e riaprila lì per avere un nuovo codice.</string>
+    <string name="phone_page_cookies">Questo browser blocca i cookie, necessari per il funzionamento di questa pagina. Consenti i cookie o usa un altro browser, poi scansiona di nuovo il codice sul televisore.</string>
+</resources>

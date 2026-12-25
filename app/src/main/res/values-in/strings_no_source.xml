@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_source_title">Belum ada sumber untuk memutar ini</string>
+    <string name="no_source_message">Arc mengenal judul ini, tetapi Anda belum menambahkan sumber untuk memutarnya. Pasang addon atau hubungkan server media Anda sendiri.</string>
+    <string name="no_source_message_shared">Arc mengenal judul ini, tetapi belum ada sumber untuk memutarnya. Profil ini memakai addon profil utama, jadi tambahkan addon di sana atau hubungkan server media Anda sendiri di sini.</string>
+    <string name="no_source_message_limited">Arc mengenal judul ini, tetapi belum ada sumber untuk memutarnya. Minta orang yang mengurus profil utama untuk menambahkan sumber.</string>
+</resources>

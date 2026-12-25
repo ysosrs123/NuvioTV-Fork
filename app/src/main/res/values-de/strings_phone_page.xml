@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_page_closed">Der Fernseher hat diese Seite geschlossen. Öffnen Sie sie dort erneut und scannen Sie den neuen Code. Ihre Eingaben stehen hier noch zum Kopieren.</string>
+    <string name="phone_page_wrong_code">Dieser Code stimmt nicht. Sehen Sie auf dem Fernseher nach und versuchen Sie es erneut.</string>
+    <string name="phone_page_tries_used">Zu viele falsche Codes. Schließen Sie diese Seite auf dem Fernseher und öffnen Sie sie dort erneut, um einen neuen Code zu erhalten.</string>
+    <string name="phone_page_cookies">Dieser Browser blockiert Cookies, die diese Seite benötigt. Lassen Sie Cookies zu oder verwenden Sie einen anderen Browser und scannen Sie dann den Code auf dem Fernseher erneut.</string>
+</resources>

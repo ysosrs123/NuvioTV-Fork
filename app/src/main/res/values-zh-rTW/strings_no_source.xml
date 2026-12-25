@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_source_title">還沒有可播放的來源</string>
+    <string name="no_source_message">Arc 知道這個標題，但您還沒有新增可播放它的來源。請安裝擴充套件，或連接您自己的媒體伺服器。</string>
+    <string name="no_source_message_shared">Arc 知道這個標題，但還沒有可播放它的來源。此個人檔案使用主要個人檔案的擴充套件，請在那裡新增擴充套件，或在此連接您自己的媒體伺服器。</string>
+    <string name="no_source_message_limited">Arc 知道這個標題，但還沒有可播放它的來源。請讓管理主要個人檔案的人新增來源。</string>
+</resources>

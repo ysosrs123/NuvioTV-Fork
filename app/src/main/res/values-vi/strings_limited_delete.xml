@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_limit_delete_heading">Nhập mã PIN của %1$s để xóa hồ sơ</string>
+</resources>
