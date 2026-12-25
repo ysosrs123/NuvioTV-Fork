@@ -17,6 +17,18 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeRowsStillTest {
+    @Test fun glideToARowOffScreenLeavesNothingForTheFocusScroll() {
+        val rest = rowRestOffsetPx(insetPx = 80, titleHeightPx = 39, titleBottomPx = 28)
+        val cardTop = rest + 39 + 28
+        assertEquals(0f, verticalRowScrollDistance(cardTop.toFloat(), insetPx = 80f, canScrollBackward = true), 0.001f)
+    }
+
+    @Test fun glideStaysRightWithALargerFont() {
+        val rest = rowRestOffsetPx(insetPx = 80, titleHeightPx = 62, titleBottomPx = 28)
+        assertEquals(-10, rest)
+        assertEquals(0f, verticalRowScrollDistance((rest + 62 + 28).toFloat(), insetPx = 80f, canScrollBackward = true), 0.001f)
+    }
+
     @Test fun settledWorkWaitsUntilTheRowsStopSliding() = runTest {
         val scrolling = MutableStateFlow(true)
         var ran = false

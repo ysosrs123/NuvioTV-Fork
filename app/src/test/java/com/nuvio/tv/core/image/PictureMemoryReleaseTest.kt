@@ -50,6 +50,16 @@ class PictureMemoryReleaseTest {
         assertFalse(PictureMemoryRelease.forcesCollection(duringFilm) { 106_372L })
     }
 
+    @Test
+    fun `an empty cache still collects when far too many files are open`() {
+        val before = PictureMemoryRelease.Reason.BEFORE_PLAYBACK
+        assertTrue(PictureMemoryRelease.worthwhile(0L, manyOpenFiles = true, reason = before))
+        assertFalse(PictureMemoryRelease.worthwhile(0L, manyOpenFiles = false, reason = before))
+        assertTrue(PictureMemoryRelease.worthwhile(1L, manyOpenFiles = false, reason = before))
+        assertFalse(PictureMemoryRelease.worthwhile(0L, manyOpenFiles = true, reason = PictureMemoryRelease.Reason.DURING_FILM))
+        assertFalse(PictureMemoryRelease.worthwhile(0L, manyOpenFiles = true, reason = PictureMemoryRelease.Reason.ON_WARNING))
+    }
+
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun `closing the player before the delay keeps Home's pictures`() {
@@ -63,5 +73,17 @@ class PictureMemoryReleaseTest {
         PictureMemoryRelease.scheduleDuringFilm(scope) { released++ }
         scope.advanceUntilIdle()
         assertEquals(1, released)
+    }
+
+    @Test
+    fun `the release line says whether the open files went down afterwards`() {
+        assertEquals(
+            "Picture release: before playback, cache 20 MB, 3 s later 310, 17 s ago",
+            PictureMemoryRelease.releaseLine("before playback, cache 20 MB", 310, 17_400L)
+        )
+        assertEquals(
+            "Picture release: during film, cache 0 MB, not counted again, 1 s ago",
+            PictureMemoryRelease.releaseLine("during film, cache 0 MB", null, 1_000L)
+        )
     }
 }

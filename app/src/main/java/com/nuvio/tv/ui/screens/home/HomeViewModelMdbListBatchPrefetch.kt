@@ -16,12 +16,12 @@ import java.util.concurrent.ConcurrentHashMap
 private const val ROW_FOCUS_DEBOUNCE_MS = 250L
 
 internal fun HomeViewModel.onFocusedRowChangedForMdbBatch(rowKey: String?) {
-    if (rowKey == null) return
-    if (!isMdbBatchPrefetchEnabled()) return
+    if (rowKey == null || !isMdbBatchPrefetchWanted()) return
 
     val isFirst = !mdbBatchHasFired
     mdbBatchRowFocusJob?.cancel()
     mdbBatchRowFocusJob = viewModelScope.launch(Dispatchers.IO) {
+        if (!mdbListRepository.isAvailable(currentMdbListSettings)) return@launch
         if (!isFirst) delay(ROW_FOCUS_DEBOUNCE_MS)
         mdbBatchHasFired = true
         batchFetchRatingsForRowAndNext(rowKey)
@@ -29,9 +29,10 @@ internal fun HomeViewModel.onFocusedRowChangedForMdbBatch(rowKey: String?) {
 }
 
 internal fun HomeViewModel.onCatalogRowItemsChanged(rowKey: String) {
-    if (!isMdbBatchPrefetchEnabled()) return
+    if (!isMdbBatchPrefetchWanted()) return
 
     viewModelScope.launch(Dispatchers.IO) {
+        if (!mdbListRepository.isAvailable(currentMdbListSettings)) return@launch
         val row = readCatalogRow(rowKey) ?: return@launch
         val newItems = row.items.filter { it.mdbListRatings == null && it.id !in mdbBatchNegativeIds }
         if (newItems.isEmpty()) return@launch
@@ -134,10 +135,8 @@ internal suspend fun HomeViewModel.batchFetchRatingsForItems(items: List<MetaPre
 
 private const val MDB_BATCH_FLUSH_INTERVAL_MS = 250L
 
-private fun HomeViewModel.isMdbBatchPrefetchEnabled(): Boolean {
-    val settings = currentMdbListSettings
-    return mdbListRepository.isAvailable(settings) && settings.showOnHero
-}
+private fun HomeViewModel.isMdbBatchPrefetchWanted(): Boolean =
+    currentMdbListSettings.enabled && currentMdbListSettings.showOnHero
 
 private fun MetaPreview.toMdbMeta(): Meta = Meta(
     id = id,

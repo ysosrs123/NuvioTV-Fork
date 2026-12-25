@@ -692,11 +692,12 @@ class FolderDetailViewModel @Inject constructor(
         val state = _uiState.value
         if (state.viewMode != FolderViewMode.FOLLOW_LAYOUT || state.homeLayout != HomeLayout.MODERN) return
         val settings = currentMdbListSettings
-        if (settings == null || !mdbListRepository.isAvailable(settings) || !settings.showOnHero) return
+        if (settings == null || !settings.enabled || !settings.showOnHero) return
 
         val isFirst = !mdbBatchHasFired
         mdbBatchJob?.cancel()
         mdbBatchJob = viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            if (!mdbListRepository.isAvailable(settings)) return@launch
             if (!isFirst) kotlinx.coroutines.delay(250)
             mdbBatchHasFired = true
             val homeState = _uiState.value.followLayoutHomeState ?: return@launch

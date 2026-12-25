@@ -7,6 +7,8 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nuvio.tv.ui.theme.NuvioSpacing
@@ -29,6 +31,7 @@ import com.nuvio.tv.ui.util.StableList
 import com.nuvio.tv.ui.util.StableMap
 import com.nuvio.tv.ui.util.StableSet
 import com.nuvio.tv.ui.util.asStable
+import com.nuvio.tv.ui.util.contentTextDirection
 
 internal val YEAR_REGEX = Regex("""\b(19|20)\d{2}\b""")
 internal const val MODERN_HERO_TEXT_WIDTH_FRACTION = 0.42f
@@ -43,6 +46,13 @@ internal fun heroSettleDelayMs(gapSinceLastMoveMs: Long): Long =
     if (gapSinceLastMoveMs in 0 until MODERN_HERO_QUICK_KEYS_GAP_MS) MODERN_HERO_QUICK_KEYS_SETTLE_MS
     else MODERN_HERO_FOCUS_DEBOUNCE_MS
 internal val MODERN_ROW_HEADER_FOCUS_INSET = 40.dp
+internal val MODERN_ROW_TITLE_BOTTOM = 14.dp
+internal val MODERN_ROW_TITLE_END = 52.dp
+internal fun modernRowTitleStart(isV2: Boolean): Dp = if (isV2) 24.dp else 52.dp
+
+/** The row title's text style. The glide to a row off screen measures its title with it, so both must use this one. */
+internal fun modernRowTitleStyle(base: TextStyle, title: String): TextStyle =
+    base.copy(fontWeight = FontWeight.SemiBold, textDirection = title.contentTextDirection())
 private val MODERN_ROW_CARD_BOTTOM_ROOM = 8.dp
 private const val MODERN_ROWS_VIEWPORT_MAX_FRACTION = 0.6f
 

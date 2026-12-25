@@ -512,6 +512,7 @@ fun HomeScreen(
                     StartupAuthNotice.NUVIO -> stringResource(R.string.auth_notice_nuvio_logged_out)
                     StartupAuthNotice.TRAKT -> stringResource(R.string.auth_notice_trakt_logged_out)
                     StartupAuthNotice.TRAKT_RESTORED -> stringResource(R.string.backup_trakt_sign_in_again)
+                    StartupAuthNotice.TRAKT_APP_CHANGED -> stringResource(R.string.trakt_app_changed_sign_in_again)
                 },
                 maxLines = 2,
                 textColor = NuvioTheme.colors.Warning,

@@ -992,15 +992,15 @@ internal fun ModernRowSection(
         )
     ) {
         val rowTitle = row.title
-        val rowLeadingInset = if (LocalV2Appearance.current != null) 24.dp else 52.dp
+        val rowLeadingInset = modernRowTitleStart(LocalV2Appearance.current != null)
         val railHeaderModifier = remember(rowTitleBottom, rowLeadingInset) {
             Modifier
-                .padding(start = rowLeadingInset, end = 52.dp, bottom = rowTitleBottom)
+                .padding(start = rowLeadingInset, end = MODERN_ROW_TITLE_END, bottom = rowTitleBottom)
                 .fillMaxWidth()
         }
         Text(
             text = rowTitle,
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, textDirection = rowTitle.contentTextDirection()),
+            style = modernRowTitleStyle(MaterialTheme.typography.titleMedium, rowTitle),
             color = NuvioTheme.colors.TextPrimary,
             modifier = railHeaderModifier
         )

@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import coil3.SingletonImageLoader
 import com.nuvio.tv.core.player.BufferSizing
+import com.nuvio.tv.data.repository.OpenFilesGuard
 import com.nuvio.tv.ui.brand.ArcBrandArt
 import com.nuvio.tv.ui.components.releaseBadgeImageMemory
 import com.nuvio.tv.ui.screens.player.PlaybackRuntimeCounters
@@ -113,6 +114,28 @@ object PictureMemoryRelease {
         Reason.DURING_FILM -> (swapKb() ?: 0L) <= SWAPPED_SKIP_GC_KB
     }
 
+    /** An empty cache is not proof the pictures are gone: ones dropped earlier keep their open handles until a collection. */
+    internal fun worthwhile(heldBytes: Long, manyOpenFiles: Boolean, reason: Reason): Boolean =
+        heldBytes > 0L || (manyOpenFiles && reason != Reason.ON_WARNING && reason != Reason.DURING_FILM)
+
+    /** Long enough for a collection's finishers to close the pictures it found. */
+    private const val COUNT_AGAIN_MS = 3_000L
+
+    private class Released(val atMs: Long, val text: String) {
+        @Volatile var openFilesAfter: Int? = null
+    }
+
+    @Volatile private var lastRelease: Released? = null
+
+    /** The latest release for reports, so a high count of picture buffers can be read against it. */
+    fun lastReleaseLine(nowMs: Long = android.os.SystemClock.elapsedRealtime()): String? =
+        lastRelease?.let { releaseLine(it.text, it.openFilesAfter, nowMs - it.atMs) }
+
+    /** Still high after a collection means something holds the pictures; a drop means they were only waiting for one. */
+    internal fun releaseLine(text: String, openFilesAfter: Int?, agoMs: Long): String =
+        "Picture release: $text, ${openFilesAfter?.let { "${COUNT_AGAIN_MS / 1000} s later $it" } ?: "not counted again"}, " +
+            "${agoMs.coerceAtLeast(0L) / 1000} s ago"
+
     private fun readSwapKb(): Long? = runCatching {
         File("/proc/self/status").useLines { lines -> lines.firstOrNull { it.startsWith("VmSwap:") } }
     }.getOrNull()?.let { PlaybackRuntimeCounters.procStatusKb(it, "VmSwap") }
@@ -127,10 +150,20 @@ object PictureMemoryRelease {
         }.getOrDefault(0L)
         runCatching { releaseBadgeImageMemory() }
         runCatching { ArcBrandArt.release() }
-        if (held <= 0L) return
+        val openFiles = OpenFilesGuard.count()
+        if (!worthwhile(held, openFiles >= OpenFilesGuard.HIGH, reason)) return
         var swapKb: Long? = null
         val collect = forcesCollection(reason) { readSwapKb().also { swapKb = it } }
         if (collect) Runtime.getRuntime().gc()
+        val released = Released(
+            android.os.SystemClock.elapsedRealtime(),
+            "${reason.label}, cache ${held / MB} MB, collected ${if (collect) "yes" else "no"}, open files before $openFiles"
+        )
+        lastRelease = released
+        scope.launch {
+            delay(COUNT_AGAIN_MS)
+            released.openFilesAfter = OpenFilesGuard.count()
+        }
         val after = BufferSizing.read(context)
         Log.i(TAG, "MEMORY_RELEASE: pictures freed ${reason.label} cacheMb=${held / MB} " +
             "beforeAvailMb=${before?.availMb ?: -1} afterAvailMb=${after?.availMb ?: -1} gc=$collect" +

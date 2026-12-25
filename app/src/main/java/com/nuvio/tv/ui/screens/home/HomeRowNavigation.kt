@@ -147,6 +147,13 @@ internal fun verticalRowScrollDistance(offset: Float, insetPx: Float, canScrollB
     return distance
 }
 
+/**
+ * Where a row's own top rests below the top of the rows, so its cards sit [insetPx] below it. A glide that stops
+ * anywhere else is followed by a second scroll when the card takes focus.
+ */
+internal fun rowRestOffsetPx(insetPx: Int, titleHeightPx: Int, titleBottomPx: Int): Int =
+    insetPx - titleHeightPx - titleBottomPx
+
 /** The card focus was sent to in a row, once a card of [focusedRowKey] has taken focus: done with as soon as any card in its row has it. */
 internal fun pendingAfterFocus(pendingRowKey: String?, pendingIndex: Int?, focusedRowKey: String): Int? =
     if (pendingRowKey == focusedRowKey) null else pendingIndex

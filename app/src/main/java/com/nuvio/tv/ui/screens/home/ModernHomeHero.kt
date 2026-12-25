@@ -175,10 +175,8 @@ internal fun ModernHeroMediaLayer(
     requestHeightPx: Int,
     onVideoPlaneChosen: (TrailerVideoPlane) -> Unit = {}
 ) {
-    val latestShouldPlay = rememberUpdatedState(shouldPlayHeroTrailer)
-    val latestTrailerRendered = rememberUpdatedState(heroTrailerFirstFrameRendered)
-    val shouldPlay by remember { derivedStateOf { latestShouldPlay.value() } }
-    val trailerRendered by remember { derivedStateOf { latestTrailerRendered.value() } }
+    val shouldPlay by rememberFollowedFlag(shouldPlayHeroTrailer)
+    val trailerRendered by rememberFollowedFlag(heroTrailerFirstFrameRendered)
     val transitionProgressState = animateFloatAsState(
         targetValue = if (shouldPlay && trailerRendered) 1f else 0f,
         animationSpec = tween(durationMillis = 480),
@@ -247,8 +245,9 @@ internal fun ModernHeroMediaLayer(
                 alpha = if (featheredTrailer) 1f else 1f - transitionProgressState.value
             }.then(if (liveTrailerGlass) Modifier else Modifier.v2GlassSource())
         )
-        if (shouldPlay) {
-            val trailerUrlVal = heroTrailerUrl()
+        // The flag goes out a frame after the address does: no player is built for that frame.
+        val trailerUrlVal = if (shouldPlay) heroTrailerUrl() else null
+        if (trailerUrlVal != null) {
             val playbackKeyVal = heroTrailerPlaybackKey()
             val audioUrlVal = heroTrailerAudioUrl()
             val mutedVal = muted()
@@ -549,9 +548,8 @@ private fun HeroTitleContent(
     val logoMaxWidthPx = remember(density) { with(density) { 220.dp.roundToPx() } }
     val logoHeightPx = remember(density) { with(density) { 100.dp.roundToPx() } }
 
-    // Same idea as in HeroTitleBlock: only a flip of the result should recompose this content.
-    val latestTrailerPlaying = rememberUpdatedState(trailerPlaying)
-    val trailerPlayingValue by remember { derivedStateOf { latestTrailerPlaying.value() } }
+    // Only a flip of the result should recompose this content.
+    val trailerPlayingValue by rememberFollowedFlag(trailerPlaying)
     val metaAlpha by animateFloatAsState(
         targetValue = if (trailerPlayingValue) 0f else 1f,
         animationSpec = tween(durationMillis = 480),

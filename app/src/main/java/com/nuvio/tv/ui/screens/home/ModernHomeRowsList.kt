@@ -46,6 +46,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.tv.material3.MaterialTheme
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ExperimentalTvMaterial3Api
@@ -250,7 +253,20 @@ internal fun ModernHomeRowsList(
     }
 
     val density = LocalDensity.current
-    val rowRestInsetPx = with(density) { MODERN_ROW_HEADER_FOCUS_INSET.roundToPx() }
+    val rowTitleMeasurer = rememberTextMeasurer()
+    val rowTitleBase = MaterialTheme.typography.titleMedium
+    val rowTitleSidesPx = with(density) { modernRowTitleStart(isV2).roundToPx() + MODERN_ROW_TITLE_END.roundToPx() }
+    fun rowRestPx(title: String): Int {
+        val maxWidth = (verticalRowListState.layoutInfo.viewportSize.width - rowTitleSidesPx).coerceAtLeast(0)
+        val titleHeight = rowTitleMeasurer.measure(
+            text = title,
+            style = modernRowTitleStyle(rowTitleBase, title),
+            constraints = Constraints(maxWidth = maxWidth)
+        ).size.height
+        return with(density) {
+            rowRestOffsetPx(MODERN_ROW_HEADER_FOCUS_INSET.roundToPx(), titleHeight, MODERN_ROW_TITLE_BOTTOM.roundToPx())
+        }
+    }
     val context = LocalContext.current
     val layoutDirection = LocalLayoutDirection.current
     val verticalPrefetchImageLoader = context.imageLoader
@@ -551,7 +567,7 @@ internal fun ModernHomeRowsList(
                                     val attached = verticalRowListState.layoutInfo.visibleItemsInfo.any { it.index == targetIndex }
                                     if (!attached) {
                                         // Glide to where the row rests rather than jumping it to the top edge.
-                                        verticalRowListState.animateScrollToItem(targetIndex, -rowRestInsetPx)
+                                        verticalRowListState.animateScrollToItem(targetIndex, -rowRestPx(target.title))
                                         withFrameNanos { }
                                     }
                                     // Wait for the row to be laid out, so its own scroll decides which card is in the spot.
@@ -725,7 +741,7 @@ internal fun ModernHomeRowsList(
                     row = row,
                     isActiveRow = isActiveRowLambda,
                     rowFocusRequester = rowFocusRequesters.getOrPut(row.key) { FocusRequester() },
-                    rowTitleBottom = 14.dp, // rowTitleBottom
+                    rowTitleBottom = MODERN_ROW_TITLE_BOTTOM,
                     defaultBringIntoViewSpec = defaultBringIntoViewSpec,
                     focusStateCatalogRowScrollIndex = focusState.catalogRowScrollStates[row.key] ?: 0,
                     focusStateCatalogRowScrollAnchor = focusState.catalogRowScrollAnchors[row.key],
