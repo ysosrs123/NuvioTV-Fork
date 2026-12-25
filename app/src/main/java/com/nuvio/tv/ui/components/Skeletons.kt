@@ -116,7 +116,13 @@ fun StreamCardSkeleton(
 }
 
 @Composable
-fun MetaDetailsSkeleton(backdropAware: Boolean = false, sourceLineEnabled: Boolean = false, ratingsExpected: Boolean = false) {
+internal fun MetaDetailsSkeleton(
+    backdropAware: Boolean = false,
+    sourceLineEnabled: Boolean = false,
+    ratingsExpected: Boolean = false,
+    description: String? = null,
+    opening: com.nuvio.tv.ui.screens.detail.HeroOpening = remember { com.nuvio.tv.ui.screens.detail.HeroOpening() }
+) {
     val shimmerBrush = rememberShimmerFill(backdropAware = backdropAware)
     val episodeCardColor = if (backdropAware) {
         NuvioTheme.colors.BackgroundCard.copy(alpha = 0.40f)
@@ -133,7 +139,13 @@ fun MetaDetailsSkeleton(backdropAware: Boolean = false, sourceLineEnabled: Boole
             modifier = Modifier.fillMaxSize()
         ) {
             item {
-                MetaHeroSkeleton(shimmerBrush = shimmerBrush, sourceLineEnabled = sourceLineEnabled, ratingsExpected = ratingsExpected)
+                MetaHeroSkeleton(
+                    shimmerBrush = shimmerBrush,
+                    sourceLineEnabled = sourceLineEnabled,
+                    ratingsExpected = ratingsExpected,
+                    description = description,
+                    opening = opening
+                )
             }
 
             item {
@@ -167,7 +179,13 @@ fun MetaDetailsSkeleton(backdropAware: Boolean = false, sourceLineEnabled: Boole
  * places the real hero puts them, so nothing moves when it is replaced.
  */
 @Composable
-private fun MetaHeroSkeleton(shimmerBrush: ShimmerFill, sourceLineEnabled: Boolean, ratingsExpected: Boolean) {
+private fun MetaHeroSkeleton(
+    shimmerBrush: ShimmerFill,
+    sourceLineEnabled: Boolean,
+    ratingsExpected: Boolean,
+    description: String?,
+    opening: com.nuvio.tv.ui.screens.detail.HeroOpening
+) {
     val v2 = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null
     val density = androidx.compose.ui.platform.LocalDensity.current
     val typography = androidx.tv.material3.MaterialTheme.typography
@@ -176,7 +194,13 @@ private fun MetaHeroSkeleton(shimmerBrush: ShimmerFill, sourceLineEnabled: Boole
     val synopsisLine = with(density) { typography.bodyMedium.lineHeight.toDp() }
     val smallLine = with(density) { typography.labelMedium.lineHeight.toDp() }
     val sourceRow = if (sourceLineEnabled) com.nuvio.tv.ui.screens.detail.rememberHeroSourceRowHeight() else 0.dp
-    val textReserve = com.nuvio.tv.ui.screens.detail.rememberHeroTextReserve(sourceLineEnabled, ratingsExpected)
+    val textPlan = com.nuvio.tv.ui.screens.detail.rememberHeroTextPlan(
+        opening = opening,
+        description = description,
+        textHeld = false,
+        sourceLineEnabled = sourceLineEnabled,
+        ratingsExpected = ratingsExpected
+    )
     val buttonHeight = NuvioTheme.spacing.xxxl
     Column(
         modifier = Modifier
@@ -197,6 +221,7 @@ private fun MetaHeroSkeleton(shimmerBrush: ShimmerFill, sourceLineEnabled: Boole
             Box(modifier = Modifier.height(100.dp).fillMaxWidth(0.4f).padding(bottom = NuvioTheme.spacing.lg)) {
                 SkeletonBar(width = 0.8f, height = 100.dp - NuvioTheme.spacing.lg, brush = shimmerBrush, cornerRadius = NuvioTheme.spacing.md)
             }
+            Spacer(modifier = Modifier.height(com.nuvio.tv.ui.screens.detail.rememberHeroTitleSpace(textPlan.height)))
 
             Row(
                 horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md),
@@ -222,15 +247,15 @@ private fun MetaHeroSkeleton(shimmerBrush: ShimmerFill, sourceLineEnabled: Boole
 
             Spacer(modifier = Modifier.height(NuvioTheme.spacing.lg))
 
-            Column(modifier = Modifier.height(textReserve)) {
+            Column(modifier = Modifier.height(textPlan.height)) {
                 Spacer(modifier = Modifier.height(sourceRow + (30.dp - factsLine * 0.7f) / 2))
                 SkeletonBar(width = 0.35f, height = factsLine * 0.7f, brush = shimmerBrush, cornerRadius = 10.dp)
                 Spacer(modifier = Modifier.height((30.dp - factsLine * 0.7f) / 2 + NuvioTheme.spacing.sm + NuvioTheme.spacing.xs))
                 SkeletonBar(width = 0.3f, height = smallLine, brush = shimmerBrush, cornerRadius = 10.dp)
                 Spacer(modifier = Modifier.height(NuvioTheme.spacing.xs + gap))
-                repeat(4) { line ->
+                repeat(textPlan.lines) { line ->
                     SkeletonBar(
-                        width = if (line == 3) 0.45f else 0.6f,
+                        width = if (line == textPlan.lines - 1) 0.45f else 0.6f,
                         height = synopsisLine * 0.7f,
                         brush = shimmerBrush,
                         cornerRadius = 10.dp

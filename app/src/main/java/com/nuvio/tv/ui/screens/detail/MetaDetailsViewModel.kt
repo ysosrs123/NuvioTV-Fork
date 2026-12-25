@@ -284,7 +284,7 @@ class MetaDetailsViewModel @Inject constructor(
     }
 
     /** What Home showed for this title, so the page opens with the same words. */
-    private val homeDescription: String? =
+    internal val homeDescription: String? =
         com.nuvio.tv.ui.screens.home.HeroBackdropState.takeOpeningText(itemId, itemType)
 
     /**
@@ -346,7 +346,14 @@ class MetaDetailsViewModel @Inject constructor(
         if (lengthArrived && runtimeMs == lastStreamPrefetchLength) return
         lastStreamPrefetchKey = key
         lastStreamPrefetchLength = runtimeMs
-        if (source != "episode_focus") heroSourceKey.value = key
+        val focused = source == "episode_focus"
+        val forHero = answersHeroLine(focused, key, heroSourceKey.value)
+        // The focused episode can be the one the line is about: a pick it already shows stays up.
+        val keepLine = lengthArrived || focused
+        if (forHero) {
+            if (!lengthArrived) prefetchSelectionSupplier.searchStarting(key)
+            heroSourceKey.value = key
+        }
         streamPrefetchJob?.cancel()
         streamPrefetchJob = viewModelScope.launch {
             presentationGate.awaitPresentation()
@@ -363,23 +370,23 @@ class MetaDetailsViewModel @Inject constructor(
                     _uiState.value.meta?.genres, _uiState.value.meta?.resolveContentLanguage())
             )
             val rankHero: suspend (List<com.nuvio.tv.domain.model.AddonStreams>, Boolean) -> com.nuvio.tv.core.player.PrefetchedSelection? =
-                { groups, keepLine ->
+                { groups, keep ->
                     prefetchSelectionSupplier.rankForPrefetch(
                         groups = groups,
                         contentId = contentId,
                         season = season,
                         episode = episode,
                         runtimeMs = TitleKind.lengthMs(TitleKind.lengthMinutes(_uiState.value.meta, season, episode)) ?: runtimeMs,
-                        uiKey = if (source != "episode_focus") key else null,
+                        uiKey = if (forHero) key else null,
                         type = type,
                         videoId = videoId,
                         originalLanguage = _uiState.value.meta?.resolveContentLanguage(),
                         genres = _uiState.value.meta?.genres,
                         episodes = _uiState.value.meta?.videos,
-                        keepLine = keepLine
+                        keepLine = keep
                     )
                 }
-            var rankedWithoutPlugins = lengthArrived
+            var rankedWithoutPlugins = keepLine
             // Covers BOTH shapes: a movie's own id, and a series' hero
             // target (resume/next episode). Both rank locally
             // through the same supplier the Continue Watching path uses.
@@ -391,15 +398,19 @@ class MetaDetailsViewModel @Inject constructor(
                 episode = episode,
                 source = source,
                 capMs = capMs,
-                republishOnDedup = source != "episode_focus",
-                onAddonsAnswered = if (source != "episode_focus" && prefetchSelectionSupplier.leavesPluginsOut()) {
+                republishOnDedup = forHero,
+                onAddonsAnswered = if (forHero && prefetchSelectionSupplier.leavesPluginsOut()) {
                     { groups ->
+                        rankHero(groups, keepLine)
+                        // Only once it is through: cut off by the time limit, the last ranking starts on searching again.
                         rankedWithoutPlugins = true
-                        rankHero(groups, lengthArrived)
                     }
                 } else null,
                 rank = { groups -> rankHero(groups, rankedWithoutPlugins) }
             )
+            if (!forHero) heroSourceKey.value
+                ?.takeIf { !com.nuvio.tv.core.stream.StreamPrefetchCache.isRunning(it) }
+                ?.let(prefetchSelectionSupplier::searchDropped)
         }
     }
 
@@ -1295,8 +1306,6 @@ class MetaDetailsViewModel @Inject constructor(
                     isEpisodeRatingsLoading = false,
                     episodeRatingsError = null,
                     mdbListRatings = null,
-                    isMdbListRatingsActive = isMdbListActive,
-                    heroRatingsExpected = isMdbListActive,
                     tmdbRating = null,
                     moreLikeThis = emptyList(),
                     moreLikeThisSource = null,
@@ -1318,7 +1327,7 @@ class MetaDetailsViewModel @Inject constructor(
                     sharedTrailerAudioUrl = null,
                     sharedTrailerErrorMessage = null,
                     selectedSharedTrailer = null
-                )
+                ).withRatingSettings(isMdbListActive, mdbListSettings)
             }
 
             val metaLookupId = resolveMetaLookupId(itemId = itemId, itemType = itemType)
@@ -1954,7 +1963,7 @@ class MetaDetailsViewModel @Inject constructor(
             val source = when {
                 shouldLoadSimklMoreLikeThis() -> MoreLikeThisSource.SIMKL
                 moreLikeThisSourcePreference == com.nuvio.tv.data.local.MoreLikeThisSourcePreference.WETRAKR &&
-                    weTrakrRelatedService.isAvailable -> MoreLikeThisSource.WETRAKR
+                    weTrakrRelatedService.isAvailable() -> MoreLikeThisSource.WETRAKR
                 shouldLoadTraktMoreLikeThis(meta) -> MoreLikeThisSource.TRAKT
                 else -> {
                     val settings = tmdbSettingsDataStore.settings.first()
@@ -2150,9 +2159,8 @@ class MetaDetailsViewModel @Inject constructor(
         _uiState.update { state ->
             state.copy(
                 mdbListRatings = ratingsResult?.ratings,
-                mdbListRatingOrder = settings.enabledRatingOrder(),
-                isMdbListRatingsActive = isMdbListActive
-            )
+                mdbListRatingOrder = settings.enabledRatingOrder()
+            ).withRatingSettings(isMdbListActive, settings)
         }
     }
 
@@ -4480,6 +4488,9 @@ internal fun withTmdbSeasonPosters(meta: Meta, posters: Map<Int, String>): Meta 
     }
     return meta.copy(seasonPosters = meta.seasonPosters + posters, videos = videos)
 }
+
+/** A search answers the details page's line when it is the page's own, or for the focused episode the line is about. */
+internal fun answersHeroLine(focusedEpisode: Boolean, key: String, heroKey: String?): Boolean = !focusedEpisode || key == heroKey
 
 internal fun heroSourceRowFor(
     preSearch: Boolean,

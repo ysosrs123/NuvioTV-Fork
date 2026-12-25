@@ -646,6 +646,7 @@ fun MetaDetailsScreen(
 ) {
     com.nuvio.tv.core.performance.DetailEntryTrace.mark("screen_composition", once = true)
     val playbackAvailability = LocalPlaybackAvailability.current
+    val playbackUnavailable = com.nuvio.tv.ui.components.LocalPlaybackUnavailable.current
     val uiState by remember(viewModel) { viewModel.uiState.map { it.entryState() }.distinctUntilChanged() }
         .collectAsStateWithLifecycle(initialValue = viewModel.uiState.value.entryState())
     val commentState = remember(viewModel) { viewModel.uiState.map { it.commentState() }.distinctUntilChanged() }
@@ -728,7 +729,6 @@ fun MetaDetailsScreen(
     val childOverlayVisible = LocalDetailChildOverlayVisible.current
     val focusManager = LocalFocusManager.current
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    var heroActionsFocused by remember { mutableStateOf(false) }
     BackHandler(enabled = !childOverlayVisible) {
         if (selectedComment != null) {
             commentOverlayDirection = 0
@@ -972,11 +972,10 @@ fun MetaDetailsScreen(
                 val native = keyEvent.nativeKeyEvent
                 val overlayOpen = childOverlayVisible || selectedComment != null ||
                     uiState.isSharedTrailerOverlayVisible || trailerOwnsKeys
-                if (!isDetailEdgeBackPress(native.action, native.keyCode, native.repeatCount, isRtl, overlayOpen)) {
+                if (!isDetailEdgePress(native.action, native.keyCode, native.repeatCount, isRtl, overlayOpen)) {
                     return@onKeyEvent false
                 }
-                val moved = focusManager.moveFocus(if (isRtl) FocusDirection.Right else FocusDirection.Left)
-                if (detailEdgePressGoesBack(moved, heroActionsFocused)) onBackPress()
+                focusManager.moveFocus(if (isRtl) FocusDirection.Right else FocusDirection.Left)
                 true
             }
     ) {
@@ -996,6 +995,7 @@ fun MetaDetailsScreen(
             onLoaded = { settledBackdropUrl = it },
             onFailed = onBackdropFailed
         )
+        val heroOpening = remember(viewModel) { HeroOpening() }
         when {
             uiState.isLoading -> {
                 if (playOnLoad && !playOnLoadReturnContentRevealed) {
@@ -1023,7 +1023,9 @@ fun MetaDetailsScreen(
                             MetaDetailsSkeleton(
                                 backdropAware = detailBackdrop.url != null,
                                 sourceLineEnabled = uiState.heroSourceRow != HeroSourceRow.OFF,
-                                ratingsExpected = uiState.heroRatingsExpected
+                                ratingsExpected = uiState.heroRatingsExpected,
+                                description = viewModel.homeDescription,
+                                opening = heroOpening
                             )
                         }
                     }
@@ -1050,7 +1052,7 @@ fun MetaDetailsScreen(
                 }
                 val playEpisode: (Video) -> Unit = playEpisode@{ video ->
                     if (!playbackAvailability.canStream(meta.apiType, video.id, meta.id, video)) {
-                        com.nuvio.tv.ui.components.ArcNotice.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
+                        playbackUnavailable()
                         return@playEpisode
                     }
                     onPlaybackRequested()
@@ -1073,7 +1075,7 @@ fun MetaDetailsScreen(
                 }
                 val playEpisodeManually: (Video) -> Unit = playEpisodeManually@{ video ->
                     if (!playbackAvailability.canStream(meta.apiType, video.id, meta.id, video)) {
-                        com.nuvio.tv.ui.components.ArcNotice.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
+                        playbackUnavailable()
                         return@playEpisodeManually
                     }
                     onPlaybackRequested()
@@ -1096,7 +1098,7 @@ fun MetaDetailsScreen(
                 }
                 val playTitle: (String) -> Unit = playTitle@{ videoId ->
                     if (!playbackAvailability.canStream(meta.apiType, videoId, meta.id)) {
-                        com.nuvio.tv.ui.components.ArcNotice.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
+                        playbackUnavailable()
                         return@playTitle
                     }
                     onPlaybackRequested()
@@ -1119,7 +1121,7 @@ fun MetaDetailsScreen(
                 }
                 val playTitleManually: (String) -> Unit = playTitleManually@{ videoId ->
                     if (!playbackAvailability.canStream(meta.apiType, videoId, meta.id)) {
-                        com.nuvio.tv.ui.components.ArcNotice.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
+                        playbackUnavailable()
                         return@playTitleManually
                     }
                     onPlaybackRequested()
@@ -1171,7 +1173,7 @@ fun MetaDetailsScreen(
                     }
                     if (!playbackAvailability.canStream(meta.apiType, playOnLoadVideo?.id ?: meta.id, meta.id, playOnLoadVideo)) {
                         playOnLoadReturnObserved.value = true
-                        com.nuvio.tv.ui.components.ArcNotice.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
+                        playbackUnavailable()
                         return@LaunchedEffect
                     }
                     playOnLoadHandoffDispatched.value = true
@@ -1222,7 +1224,6 @@ fun MetaDetailsScreen(
                     artFold = artFold,
                     onScrollPastHero = { scrolledPastHero = it },
                     onHeroDrawn = { drawnHeroToken = uiState.heroPresentationToken },
-                    onHeroActionsFocusChanged = { heroActionsFocused = it },
                     secondaryContentReady = secondaryReady,
                     onSecondaryContentRequested = viewModel::onSecondaryContentRequested,
                     commentState = commentState,
@@ -1264,6 +1265,7 @@ fun MetaDetailsScreen(
                     episodeSynopsisUnderRow = uiState.episodeSynopsisUnderRow,
                     detailButtonLabels = uiState.detailButtonLabels,
                     heroTextHeld = uiState.heroTextHeld,
+                    heroOpening = heroOpening,
                     showFullReleaseDate = uiState.showFullReleaseDate,
                     overallRatingsVisibility = uiState.overallRatingsVisibility,
                     detailImdbRatingsVisibility = uiState.detailImdbRatingsVisibility,
@@ -1293,7 +1295,7 @@ fun MetaDetailsScreen(
                     onPlayManuallyClick = playTitleManually,
                     onEpisodeStartFromBeginningClick = onEpisodeStartFromBeginningClick@{ video ->
                         if (!playbackAvailability.canStream(meta.apiType, video.id, meta.id, video)) {
-                            com.nuvio.tv.ui.components.ArcNotice.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
+                            playbackUnavailable()
                             return@onEpisodeStartFromBeginningClick
                         }
                         onPlaybackRequested()
@@ -1316,7 +1318,7 @@ fun MetaDetailsScreen(
                     },
                     onPlayStartFromBeginningClick = onPlayStartFromBeginningClick@{ videoId ->
                         if (!playbackAvailability.canStream(meta.apiType, videoId, meta.id)) {
-                            com.nuvio.tv.ui.components.ArcNotice.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
+                            playbackUnavailable()
                             return@onPlayStartFromBeginningClick
                         }
                         onPlaybackRequested()
@@ -1592,7 +1594,6 @@ private fun MetaDetailsContent(
     artFold: com.nuvio.tv.ui.v2.appearance.DetailArtFold? = null,
     onScrollPastHero: (Boolean) -> Unit,
     onHeroDrawn: () -> Unit,
-    onHeroActionsFocusChanged: (Boolean) -> Unit,
     secondaryContentReady: Boolean,
     onSecondaryContentRequested: () -> Unit,
     commentState: State<DetailCommentState>,
@@ -1630,6 +1631,7 @@ private fun MetaDetailsContent(
     episodeSynopsisUnderRow: Boolean,
     detailButtonLabels: DetailButtonLabels,
     heroTextHeld: Boolean = false,
+    heroOpening: HeroOpening = remember { HeroOpening() },
     showFullReleaseDate: Boolean,
     overallRatingsVisibility: HomeImdbRatingsVisibility,
     detailImdbRatingsVisibility: DetailImdbRatingsVisibility,
@@ -1740,8 +1742,13 @@ private fun MetaDetailsContent(
         )
     }
     val isPlayEnabled = playbackAvailability.canStream(meta.apiType, heroVideo?.id ?: meta.id, meta.id, heroVideo)
+    // With no source at all Play stays open: pressing it says so and where to add one.
+    val playAnswers = isPlayEnabled || playbackAvailability.hasNoSource
     val canPlayEpisode = remember(playbackAvailability, meta.apiType, meta.id) {
         { video: Video -> playbackAvailability.canStream(meta.apiType, video.id, meta.id, video) }
+    }
+    val episodePlayAnswers = remember(canPlayEpisode) {
+        { video: Video -> playbackAvailability.hasNoSource || canPlayEpisode(video) }
     }
     val nestedPrefetchStrategy = remember { LazyListPrefetchStrategy(nestedPrefetchItemCount = 2) }
     val detailCacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 1f, behindFraction = 1f) }
@@ -1782,7 +1789,7 @@ private fun MetaDetailsContent(
     val heroPlayButtonFocusRequester = remember { FocusRequester() }
     var synopsisTruncated by remember(meta.id, meta.description) { mutableStateOf(false) }
     var heroButtonsFocused by remember { mutableStateOf(false) }
-    val heroPlayFocusRequester = if (synopsisTruncated || !(shufflePoolEmpty || isPlayEnabled)) null else heroPlayButtonFocusRequester
+    val heroPlayFocusRequester = if (synopsisTruncated || !(shufflePoolEmpty || playAnswers)) null else heroPlayButtonFocusRequester
     val randomEpisodeFocusRequester = remember { FocusRequester() }
     val castTabFocusRequester = remember { FocusRequester() }
     val moreLikeTabFocusRequester = remember { FocusRequester() }
@@ -3262,7 +3269,7 @@ private fun MetaDetailsContent(
                         nextEpisode = nextEpisode,
                         nextToWatch = nextToWatch,
                         onPlayClick = { if (shufflePoolEmpty) showRandomEpisodeOverlay = true else heroPlayClick() },
-                        isPlayEnabled = shufflePoolEmpty || isPlayEnabled,
+                        isPlayEnabled = shufflePoolEmpty || playAnswers,
                         onPlayLongPress = if (!shufflePoolEmpty && isPlayEnabled && (showManualPlayOption || nextToWatch?.isResume == true)) {
                             { showHeroPlayOptionsDialog = true }
                         } else {
@@ -3341,13 +3348,11 @@ private fun MetaDetailsContent(
                         },
                         onShowFullDescription = { showSynopsisOverlay = true },
                         onTruncationChanged = { synopsisTruncated = it },
-                        onActionsFocusChanged = {
-                            heroButtonsFocused = it
-                            onHeroActionsFocusChanged(it)
-                        },
+                        onActionsFocusChanged = { heroButtonsFocused = it },
                         detailButtonLabels = detailButtonLabels,
                         textHeld = heroTextHeld,
-                        ratingsExpected = ratings.active
+                        ratingsExpected = ratings.expected,
+                        opening = heroOpening
                     )
                 }
             }
@@ -3450,7 +3455,7 @@ private fun MetaDetailsContent(
                                 onSynopsisBlockHeightChanged = { episodeSynopsisBlockPx.intValue = it },
                                 posterCardCornerRadiusDp = posterCardCornerRadiusDp,
                                 onEpisodeClick = episodeClick,
-                                canPlayEpisode = canPlayEpisode,
+                                canPlayEpisode = episodePlayAnswers,
                                 onEpisodeManualPlayClick = episodeManualClick,
                                 onEpisodeStartFromBeginningClick = { video ->
                                     if (canPlayEpisode(video)) markEpisodeRestore(video.id)
@@ -4087,20 +4092,17 @@ private fun MetaDetailsContent(
     }
 }
 
-/** A fresh press towards the start edge. It leaves Details only from the hero buttons, when nothing further that way takes focus. */
-internal fun isDetailEdgeBackPress(
+/** A fresh press towards the start edge. The page keeps it, also when nothing further that way takes focus. */
+internal fun isDetailEdgePress(
     action: Int,
     keyCode: Int,
     repeatCount: Int,
     isRtl: Boolean,
     overlayOpen: Boolean
 ): Boolean {
-    val backKey = if (isRtl) KeyEvent.KEYCODE_DPAD_RIGHT else KeyEvent.KEYCODE_DPAD_LEFT
-    return action == KeyEvent.ACTION_DOWN && keyCode == backKey && repeatCount == 0 && !overlayOpen
+    val startKey = if (isRtl) KeyEvent.KEYCODE_DPAD_RIGHT else KeyEvent.KEYCODE_DPAD_LEFT
+    return action == KeyEvent.ACTION_DOWN && keyCode == startKey && repeatCount == 0 && !overlayOpen
 }
-
-internal fun detailEdgePressGoesBack(moved: Boolean, focusInHeroActions: Boolean): Boolean =
-    !moved && focusInHeroActions
 
 internal enum class HeroDownMove { NONE, WAIT, DROP, MOVE }
 

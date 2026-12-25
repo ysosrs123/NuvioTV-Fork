@@ -12,6 +12,13 @@ class HeroSourceLineTest {
         }
     }
 
+    @Test fun `a focused episode answers the line only when the line is about it`() {
+        assertEquals(true, answersHeroLine(focusedEpisode = false, key = "e1", heroKey = null))
+        assertEquals(false, answersHeroLine(focusedEpisode = true, key = "e2", heroKey = "e1"))
+        assertEquals(true, answersHeroLine(focusedEpisode = true, key = "e1", heroKey = "e1"))
+        assertEquals(false, answersHeroLine(focusedEpisode = true, key = "e1", heroKey = null))
+    }
+
     @Test
     fun `the row follows the search and the badges switch`() {
         assertEquals(HeroSourceRow.BADGES, heroSourceRowFor(true, StreamAutoPlayMode.FIRST_STREAM, badges = true))

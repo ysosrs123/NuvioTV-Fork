@@ -5,14 +5,14 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class DetailEdgeBackPressTest {
+class DetailEdgePressTest {
     private fun press(
         keyCode: Int = KeyEvent.KEYCODE_DPAD_LEFT,
         action: Int = KeyEvent.ACTION_DOWN,
         repeatCount: Int = 0,
         isRtl: Boolean = false,
         overlayOpen: Boolean = false
-    ) = isDetailEdgeBackPress(action, keyCode, repeatCount, isRtl, overlayOpen)
+    ) = isDetailEdgePress(action, keyCode, repeatCount, isRtl, overlayOpen)
 
     @Test fun `a fresh left press counts`() {
         assertTrue(press())
@@ -36,18 +36,5 @@ class DetailEdgeBackPressTest {
 
     @Test fun `an open overlay or trailer keeps the press`() {
         assertFalse(press(overlayOpen = true))
-    }
-
-    @Test fun `the hero buttons leave the page when nothing takes focus`() {
-        assertTrue(detailEdgePressGoesBack(moved = false, focusInHeroActions = true))
-    }
-
-    @Test fun `the start of a row below the hero stays on the page`() {
-        assertFalse(detailEdgePressGoesBack(moved = false, focusInHeroActions = false))
-    }
-
-    @Test fun `a press that moves focus never leaves`() {
-        assertFalse(detailEdgePressGoesBack(moved = true, focusInHeroActions = true))
-        assertFalse(detailEdgePressGoesBack(moved = true, focusInHeroActions = false))
     }
 }

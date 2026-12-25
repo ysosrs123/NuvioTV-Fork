@@ -158,7 +158,15 @@ private val DETAIL_CAPTION_END_ROOM = 80.dp
 private val DETAIL_ROUND_ICON = 22.dp
 
 private val HERO_HEIGHT = 540.dp
+/** Lines planned for a text that is not known yet. */
 private const val HERO_USUAL_SYNOPSIS_LINES = 4
+/** A synopsis is never cut shorter than this to make room. */
+private const val HERO_FEWEST_SYNOPSIS_LINES = 3
+private val HERO_LOGO_HEIGHT = 100.dp
+/** Free space kept above the title when the column fills the hero. */
+private val HERO_TOP_ROOM = 16.dp
+/** How far a full column may reach into the empty strip below its last row before the synopsis is cut. */
+private val HERO_BOTTOM_GIVE = 12.dp
 private const val HERO_OPENING_MS = 2_000L
 private val HERO_RATINGS_GAP = 14.dp
 private val HERO_INFO_ROW = 30.dp
@@ -190,16 +198,64 @@ internal fun rememberHeroMinimumHeight(): Dp {
 internal fun heroInfoHeight(primaryLine: Dp, secondaryLine: Dp, badgePadding: Dp, rowGap: Dp): Dp =
     maxOf(HERO_INFO_ROW, primaryLine) + rowGap + secondaryLine + badgePadding * 2
 
+/** Height of the hero's row of buttons with text lines of [textLine]. */
+internal fun heroButtonsHeight(textLine: Dp): Dp = maxOf(48.dp, textLine + 28.dp)
+
 /** Height of the source badges with the gap below them. */
 internal fun heroSourceRowHeight(textLine: Dp): Dp = maxOf(HERO_SOURCE_ROW, textLine + 4.dp) + HERO_RATINGS_GAP
 
 /**
- * Room under the hero buttons for a usual title: the source badges, the facts, a synopsis of a few lines and the
- * rows that may not come. It follows from the settings alone, so the buttons stand at the same height for every
- * title. [sourceRow] and [ratings] are 0 when they are switched off.
+ * Room under the hero buttons: the source badges, the facts, the synopsis and the rows that may not come.
+ * [sourceRow] and [ratings] are 0 when they are switched off.
  */
 internal fun heroTextReserve(sourceRow: Dp, infoHeight: Dp, synopsis: Dp, credit: Dp, ratings: Dp): Dp =
     sourceRow + infoHeight + synopsis + credit + ratings
+
+/**
+ * What the title gets on top of its [usual] distance to the buttons, up to [wanted] in all. It only takes room that is
+ * [free], so on a full page it shrinks before the synopsis does.
+ */
+internal fun heroTitleSpace(wanted: Dp, usual: Dp, free: Dp): Dp = minOf(wanted - usual, free).coerceAtLeast(0.dp)
+
+/** The [height] kept under the buttons, the [lines] of synopsis it holds and the [maxLines] a later text may have. */
+internal data class HeroTextPlan(val lines: Int, val maxLines: Int, val height: Dp)
+
+/**
+ * Fits a synopsis of [lines] lines into [room]. It is cut short only as far as needed; [linesBesideHighlight] is how
+ * many it has at the narrower width of a cut text. [heightWith] is the whole text block with that many lines.
+ */
+internal fun planHeroText(
+    lines: Int,
+    linesBesideHighlight: Int,
+    cap: Int,
+    room: Dp,
+    heightWith: (lines: Int, cut: Boolean) -> Dp
+): HeroTextPlan {
+    fun shown(most: Int) = if (linesBesideHighlight > most) most else minOf(lines, most)
+    fun height(most: Int) = heightWith(shown(most), linesBesideHighlight > most)
+    val choices = cap downTo HERO_FEWEST_SYNOPSIS_LINES
+    val most = choices.firstOrNull { height(it) <= room + HERO_BOTTOM_GIVE } ?: HERO_FEWEST_SYNOPSIS_LINES
+    val later = choices.firstOrNull { heightWith(it, true) <= room + HERO_BOTTOM_GIVE } ?: HERO_FEWEST_SYNOPSIS_LINES
+    val maxLines = if (linesBesideHighlight > most) most else maxOf(linesBesideHighlight, later)
+    return HeroTextPlan(shown(most), maxLines, minOf(height(most), room).coerceAtLeast(0.dp))
+}
+
+/**
+ * The hero's text plan, made once for the title: by the placeholder if there is one, otherwise by the page's first
+ * frame. Read and written while composing only.
+ */
+internal class HeroOpening {
+    private var madeFor: List<Any>? = null
+    private var plan: HeroTextPlan? = null
+
+    fun planFor(settings: List<Any>, room: Dp, make: () -> HeroTextPlan): HeroTextPlan {
+        val made = plan?.takeIf { madeFor == settings } ?: make().also {
+            plan = it
+            madeFor = settings
+        }
+        return if (made.height <= room) made else made.copy(height = room.coerceAtLeast(0.dp))
+    }
+}
 
 /** Adds a late arrival after the ones already there, so it never pushes them. */
 internal fun <T> MutableList<T>.arrive(item: T, here: Boolean) {
@@ -356,7 +412,7 @@ private fun ScoutRateAction(
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-fun HeroContentSection(
+internal fun HeroContentSection(
     meta: Meta,
     nextEpisode: Video?,
     nextToWatch: NextToWatch?,
@@ -401,7 +457,8 @@ fun HeroContentSection(
     heroLogoUrl: String? = null,
     detailButtonLabels: DetailButtonLabels = DetailButtonLabels.ALWAYS,
     textHeld: Boolean = false,
-    ratingsExpected: Boolean = false
+    ratingsExpected: Boolean = false,
+    opening: HeroOpening = remember(meta.id, meta.apiType) { HeroOpening() }
 ) {
     val context = LocalContext.current
     val v2Hero = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null
@@ -467,7 +524,7 @@ fun HeroContentSection(
     )
     // Animate logo properties for trailer mode
     val logoHeight by animateDpAsState(
-        targetValue = if (isTrailerPlaying && !hideLogoDuringTrailer) 60.dp else 100.dp,
+        targetValue = if (isTrailerPlaying && !hideLogoDuringTrailer) 60.dp else HERO_LOGO_HEIGHT,
         animationSpec = tween(600),
         label = "logoHeight"
     )
@@ -526,8 +583,31 @@ fun HeroContentSection(
         plan.source = true
     }
     val showSourceRow = plan.source
-    val synopsisLines = heroSynopsisLineCap(showSourceRow)
-    val textReserve = rememberHeroTextReserve(sourceRow != HeroSourceRow.OFF, ratingsExpected)
+    val textTitleHeight = if (shouldShowLogo) 0.dp else rememberHeroTitleHeight(meta.name)
+    val textPlan = rememberHeroTextPlan(
+        opening = opening,
+        description = meta.description.orEmpty(),
+        textHeld = textHeld,
+        // A logo can still take the place of a short text title.
+        titleHeight = when {
+            shouldShowLogo -> HERO_LOGO_HEIGHT
+            com.nuvio.tv.ui.components.titlesAsText() -> textTitleHeight
+            else -> maxOf(HERO_LOGO_HEIGHT, textTitleHeight)
+        },
+        captionReserve = captionReserve,
+        sourceLineEnabled = sourceRow != HeroSourceRow.OFF,
+        ratingsExpected = ratingsExpected
+    )
+    val synopsisLines = textPlan.maxLines
+    // Each has its own, so a logo that takes the place of a text title starts at the right one.
+    val textTitleSpace = rememberHeroTitleSpace(textPlan.height, textTitleHeight, NuvioTheme.spacing.sm, captionReserve)
+    val logoTitleSpace = rememberHeroTitleSpace(textPlan.height, captionReserve = captionReserve)
+    val titleInTrailer = isTrailerPlaying && !hideLogoDuringTrailer
+    val logoSpace = animateDpAsState(
+        targetValue = if (titleInTrailer) 0.dp else logoTitleSpace,
+        animationSpec = tween(600),
+        label = "logoSpace"
+    )
     // Original glides between the page's place and the trailer's; Arc goes there at once.
     val trailerPlace = updateTransition(isTrailerPlaying, label = "heroTrailerPlace").animateFloat(
         transitionSpec = { tween(600) },
@@ -564,7 +644,7 @@ fun HeroContentSection(
             // Logo/Title — always visible during trailer, animates size
             if (shouldShowLogo) {
                 Box(
-                    modifier = Modifier.height(logoHeight).fillMaxWidth(logoMaxWidth)
+                    modifier = Modifier.spaceBelow { logoSpace.value }.height(logoHeight).fillMaxWidth(logoMaxWidth)
                         .padding(bottom = logoBottomPadding)
                         .graphicsLayer { alpha = logoHideAlpha },
                     contentAlignment = Alignment.CenterStart
@@ -609,7 +689,8 @@ fun HeroContentSection(
                         color = NuvioTheme.colors.TextPrimary,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.fillMaxWidth(0.6f).padding(bottom = NuvioTheme.spacing.sm)
+                        modifier = Modifier.spaceBelow { if (isTrailerPlaying) 0.dp else textTitleSpace }
+                            .fillMaxWidth(0.6f).padding(bottom = NuvioTheme.spacing.sm)
                             .graphicsLayer { alpha = logoHideAlpha }
                     )
                 }
@@ -809,7 +890,7 @@ fun HeroContentSection(
                                         maxHeight = androidx.compose.ui.unit.Constraints.Infinity
                                     )
                                 )
-                                val reserve = textReserve.roundToPx()
+                                val reserve = textPlan.height.roundToPx()
                                 val height = maxOf(reserve, content.height)
                                 plan.grownPx = height - reserve
                                 layout(content.width, height) { content.placeRelative(0, 0) }
@@ -976,22 +1057,97 @@ internal fun rememberHeroSourceRowHeight(): Dp {
     return with(density) { heroSourceRowHeight(maxOf(line.toDp(), (13.sp * 1.4f).toDp())) }
 }
 
-/** [heroTextReserve] in the current text size, for the page and for its placeholder. */
+/** Adds [space] below the content; it is read while measuring only. */
+private fun Modifier.spaceBelow(space: () -> Dp): Modifier = layout { measurable, constraints ->
+    val content = measurable.measure(constraints)
+    layout(content.width, content.height + space().roundToPx()) { content.placeRelative(0, 0) }
+}
+
+/** Height the hero has for its title and for the text under the buttons. */
 @Composable
-internal fun rememberHeroTextReserve(sourceLineEnabled: Boolean, ratingsExpected: Boolean): Dp {
+private fun rememberHeroSpace(captionReserve: Dp): Dp {
+    val buttonLine = with(LocalDensity.current) { MaterialTheme.typography.labelLarge.lineHeight.toDp() }
+    return rememberHeroMinimumHeight() - HERO_TOP_ROOM - heroButtonsHeight(buttonLine) - captionReserve - NuvioTheme.spacing.lg * 2
+}
+
+/** [heroTitleSpace] for a title [titleHeight] high, for the page and for its placeholder. */
+@Composable
+internal fun rememberHeroTitleSpace(
+    textHeight: Dp,
+    titleHeight: Dp = HERO_LOGO_HEIGHT,
+    usual: Dp = NuvioTheme.spacing.lg,
+    captionReserve: Dp = 0.dp
+): Dp = heroTitleSpace(NuvioTheme.spacing.xxl, usual, rememberHeroSpace(captionReserve) - titleHeight - textHeight)
+
+@Composable
+private fun rememberHeroTitleHeight(title: String): Dp {
+    val style = com.nuvio.tv.ui.components.titleStyle(MaterialTheme.typography.displayMedium)
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val width = heroTextWidth()
+    return remember(title, style, density, width) {
+        val text = measurer.measure(title, style, TextOverflow.Ellipsis, maxLines = 2, constraints = heroTextConstraints(width))
+        with(density) { text.size.height.toDp() }
+    } + NuvioTheme.spacing.sm
+}
+
+/** Width of the title's text and of the synopsis, in pixels. */
+@Composable
+private fun heroTextWidth(): Int {
+    val window = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.width
+    val insets = detailStartInset + NuvioTheme.spacing.xxxl
+    return with(LocalDensity.current) { ((window - insets.roundToPx()) * HERO_SYNOPSIS_WIDTH).roundToInt() }
+}
+
+private fun heroTextConstraints(width: Int) = androidx.compose.ui.unit.Constraints(maxWidth = width.coerceAtLeast(0))
+
+/**
+ * The room under the buttons for this title, for the page and for its placeholder. [description] is null while no
+ * text is known; a [textHeld] one may still be replaced by a longer text, so it gets the usual room at least.
+ */
+@Composable
+internal fun rememberHeroTextPlan(
+    opening: HeroOpening,
+    description: String?,
+    textHeld: Boolean,
+    titleHeight: Dp = HERO_LOGO_HEIGHT,
+    captionReserve: Dp = 0.dp,
+    sourceLineEnabled: Boolean,
+    ratingsExpected: Boolean
+): HeroTextPlan {
     val density = LocalDensity.current
     val typography = MaterialTheme.typography
     val gap = NuvioTheme.spacing.md
+    val width = heroTextWidth()
+    val measurer = rememberTextMeasurer(cacheSize = 0)
+    val room = rememberHeroSpace(captionReserve) - titleHeight
+    val cap = heroSynopsisLineCap(sourceLineEnabled)
     val primaryLine = with(density) { typography.labelLarge.lineHeight.toDp() }
     val smallLine = with(density) { typography.labelMedium.lineHeight.toDp() }
-    val synopsisLine = with(density) { typography.bodyMedium.lineHeight.toDp() }
-    return heroTextReserve(
-        sourceRow = if (sourceLineEnabled) rememberHeroSourceRowHeight() else 0.dp,
-        infoHeight = heroInfoHeight(primaryLine, smallLine, NuvioTheme.spacing.xs, NuvioTheme.spacing.sm),
-        synopsis = heroSynopsisHeight(synopsisLine * HERO_USUAL_SYNOPSIS_LINES, false, smallLine, gap),
-        credit = primaryLine + gap,
-        ratings = if (ratingsExpected) NuvioTheme.spacing.xl + HERO_RATINGS_GAP else 0.dp
-    ) + HERO_ROUNDING_ROOM
+    val synopsisStyle = typography.bodyMedium
+    val synopsisLine = with(density) { synopsisStyle.lineHeight.toDp() }
+    val sourceRow = if (sourceLineEnabled) rememberHeroSourceRowHeight() else 0.dp
+    val infoHeight = heroInfoHeight(primaryLine, smallLine, NuvioTheme.spacing.xs, NuvioTheme.spacing.sm)
+    val ratings = if (ratingsExpected) NuvioTheme.spacing.xl + HERO_RATINGS_GAP else 0.dp
+    return opening.planFor(listOf(sourceLineEnabled, ratingsExpected, density, width), room) {
+        fun linesAt(textWidth: Int): Int = if (description.isNullOrBlank()) 0 else measurer.measure(
+            text = description,
+            style = synopsisStyle.copy(textDirection = description.contentTextDirection()),
+            maxLines = cap + 1,
+            constraints = heroTextConstraints(textWidth)
+        ).lineCount
+        val fewest = if (description == null || textHeld) HERO_USUAL_SYNOPSIS_LINES else 0
+        val cutInset = with(density) { (SYNOPSIS_HIGHLIGHT_INSET * 2).roundToPx() }
+        planHeroText(
+            lines = maxOf(fewest, linesAt(width)),
+            linesBesideHighlight = maxOf(fewest, linesAt(width - cutInset)),
+            cap = cap,
+            room = room
+        ) { lines, cut ->
+            val synopsis = if (lines == 0) 0.dp else heroSynopsisHeight(synopsisLine * lines, cut, smallLine, gap)
+            heroTextReserve(sourceRow, infoHeight, synopsis, credit = primaryLine + gap, ratings = ratings) + HERO_ROUNDING_ROOM
+        }
+    }
 }
 
 /** Which labels the hero Play button keeps room for, so it never grows while the page opens. */
@@ -1035,6 +1191,8 @@ internal fun PlayButton(
 ) {
     val isV2 = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null
     val labelMinWidth = playLabelSlotWidth(labelSlot)
+    // Obsidian's stone draws its own focused wash.
+    val stone = isV2 && com.nuvio.tv.ui.v2.components.arcLook() == com.nuvio.tv.ui.v2.components.ArcLook.OBSIDIAN
     val v2Cinematic = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current?.visualStyle?.blursPage == true
     var longPressTriggered by remember { mutableStateOf(false) }
     val longPressKeyTracker = rememberLongPressKeyTracker()
@@ -1057,7 +1215,7 @@ internal fun PlayButton(
             }
         },
         modifier = modifier
-            .nuvioControlSurface(RoundedCornerShape(if (isV2) 8.dp else NuvioTheme.spacing.xxl))
+            .nuvioControlSurface(RoundedCornerShape(if (isV2) 8.dp else NuvioTheme.spacing.xxl), stone = true)
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .onFocusChanged {
                 if (it.hasFocus) com.nuvio.tv.core.performance.DetailEntryTrace.mark("controls_focus", once = true)
@@ -1109,7 +1267,7 @@ internal fun PlayButton(
         scale = if (isV2) ButtonDefaults.scale(focusedScale = 1f) else ButtonDefaults.scale(),
         colors = ButtonDefaults.colors(
             containerColor = if (isV2) Color.Transparent else com.nuvio.tv.ui.v2.components.arcPrimaryFill(),
-            focusedContainerColor = if (isV2) {
+            focusedContainerColor = if (stone) Color.Transparent else if (isV2) {
                 NuvioTheme.colors.Secondary.copy(alpha = if (v2Cinematic) .16f else .24f)
             } else {
                 com.nuvio.tv.ui.v2.components.arcPrimaryFill()
@@ -1179,7 +1337,7 @@ private fun ScoutRateButton(
     val secondary = NuvioTheme.colors.Secondary
     if (com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null) {
         val shape = if (iconOnly) CircleShape else RoundedCornerShape(12.dp)
-        val accent = if (rating != null) Modifier.background(secondary.copy(alpha = .34f), shape).border(1.dp, secondary, shape) else Modifier
+        val accent = if (rating != null) Modifier.background(secondary.copy(alpha = .34f), shape) else Modifier
         if (iconOnly) {
             V2DetailGlassAction(
                 label, onClick, onFocused, true, null,

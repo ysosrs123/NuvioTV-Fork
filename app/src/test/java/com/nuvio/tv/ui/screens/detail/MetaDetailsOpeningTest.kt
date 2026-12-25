@@ -115,26 +115,95 @@ class MetaDetailsOpeningTest {
     }
 
     @Test
-    fun `the buttons stand at one height for every title, whatever the synopsis and whatever comes late`() {
-        for (textScale in listOf(1f, 1.15f)) for (badges in listOf(false, true)) for (hero in listOf(470, 540, 720)) {
+    fun `whatever comes after the first frame, the buttons stay where they were`() {
+        for (textScale in listOf(1f, 1.15f)) for (badges in listOf(false, true)) for (hero in listOf(470, 540)) for (lines in 0..20) {
             val sizes = HeroSizes(textScale)
-            val room = sizes.reserve(badges).value.toInt()
-            val tops = (0..20).flatMap { lines ->
+            val plan = sizes.plan(lines, badges, hero.dp)
+            val room = plan.height.value.toInt()
+            val tops = listOf(lines, lines + 1, 20).flatMap { later ->
                 listOf(false, true).map { late ->
-                    val block = maxOf(room, sizes.drawn(lines, badges, late).value.toInt())
+                    val block = maxOf(room, sizes.drawn(later, badges, late, plan.maxLines).value.toInt())
                     heroColumnTop(hero, 164 + block + 16, grown = block - room)
                 }
             }
-            assertEquals("scale $textScale badges $badges hero $hero: $tops", 1, tops.distinct().size)
+            assertEquals("scale $textScale badges $badges hero $hero lines $lines: $tops", 1, tops.distinct().size)
         }
     }
 
     @Test
-    fun `a usual title with every row fits the room under the buttons`() {
-        for (textScale in listOf(1f, 1.15f)) for (badges in listOf(false, true)) {
-            val sizes = HeroSizes(textScale)
-            assertTrue(sizes.drawn(4, badges, late = true) <= sizes.reserve(badges))
+    fun `director and ratings are in view and the title keeps its margin, for one to eight lines`() {
+        // 75 percent has the full hero height, 115 percent on a 540 dp screen leaves 470.
+        for (hero in listOf(540, 470)) for (textScale in listOf(1f, 1.15f)) for (badges in listOf(false, true))
+            for (ratings in listOf(false, true)) for (lines in 1..8) {
+                val sizes = HeroSizes(textScale)
+                val plan = sizes.plan(lines, badges, hero.dp, ratings)
+                val drawn = sizes.drawn(lines, badges, late = true, plan.maxLines, ratings)
+                val grown = maxOf(drawn, plan.height) - plan.height
+                val top = hero.dp - (sizes.above + plan.height + 16.dp)
+                val mix = "$hero dp, text $textScale, badges $badges, ratings $ratings, $lines lines: $plan"
+
+                assertTrue("$mix: title at $top", top >= 16.dp)
+                assertTrue("$mix: last row $grown too low", grown <= 12.dp)
+                assertEquals("$mix: cut although there is room", lines <= plan.maxLines, plan.lines == lines)
+            }
+    }
+
+    @Test
+    fun `a longer text starts higher and a shorter one lower`() {
+        for (badges in listOf(false, true)) {
+            val heights = (1..6).map { HeroSizes(1f).plan(it, badges, 540.dp).height }
+            assertEquals(heights.sorted().distinct(), heights)
         }
+    }
+
+    @Test
+    fun `a synopsis is shortened only as far as the screen needs`() {
+        val normal = HeroSizes(1f)
+        assertEquals(6, normal.plan(6, true, 540.dp).lines)
+        assertEquals(8, normal.plan(8, false, 540.dp).lines)
+        assertEquals(5, normal.plan(5, true, 470.dp).lines)
+        assertEquals(4, normal.plan(6, true, 470.dp).lines)
+        assertEquals(6, normal.plan(6, false, 470.dp).lines)
+        for (lines in 1..20) for (hero in listOf(300, 470, 540)) {
+            assertTrue(HeroSizes(1.15f).plan(lines, true, hero.dp).lines >= minOf(lines, 3))
+        }
+    }
+
+    @Test
+    fun `the title gets its space only from room that is left, and never less than before`() {
+        assertEquals(16.dp, heroTitleSpace(wanted = 32.dp, usual = 16.dp, free = 200.dp))
+        assertEquals(24.dp, heroTitleSpace(wanted = 32.dp, usual = 8.dp, free = 200.dp))
+        assertEquals(5.dp, heroTitleSpace(wanted = 32.dp, usual = 16.dp, free = 5.dp))
+        assertEquals(0.dp, heroTitleSpace(wanted = 32.dp, usual = 16.dp, free = (-20).dp))
+        for (hero in listOf(540, 470)) for (textScale in listOf(1f, 1.15f)) for (badges in listOf(false, true)) for (lines in 0..20) {
+            val sizes = HeroSizes(textScale)
+            val plan = sizes.plan(lines, badges, hero.dp)
+            val free = hero.dp - 16.dp - sizes.above - 16.dp - plan.height
+            val top = hero.dp - 16.dp - plan.height - sizes.above - heroTitleSpace(32.dp, 16.dp, free)
+
+            assertTrue("$hero dp, text $textScale, badges $badges, $lines lines: title at $top", top >= 16.dp)
+        }
+        val full = HeroSizes(1f).plan(6, true, 470.dp)
+        assertEquals(4, full.lines)
+        assertEquals(0.dp, heroTitleSpace(32.dp, 16.dp, 470.dp - 32.dp - HeroSizes(1f).above - full.height))
+    }
+
+    @Test
+    fun `a text that only runs over at the width of a cut one counts as cut`() {
+        val plan = planHeroText(lines = 6, linesBesideHighlight = 7, cap = 6, room = 500.dp) { lines, cut -> 20.dp * lines + if (cut) 20.dp else 0.dp }
+
+        assertEquals(HeroTextPlan(lines = 6, maxLines = 6, height = 140.dp), plan)
+    }
+
+    @Test
+    fun `the page keeps the plan its placeholder made`() {
+        val opening = HeroOpening()
+        val settings = listOf<Any>(true, true)
+        val placeholder = opening.planFor(settings, 300.dp) { HeroSizes(1f).plan(4, true, 540.dp) }
+
+        assertEquals(placeholder, opening.planFor(settings, 300.dp) { HeroSizes(1f).plan(8, true, 540.dp) })
+        assertEquals(200.dp, opening.planFor(settings, 200.dp) { error("made twice") }.height)
+        assertEquals(HeroTextPlan(1, 6, 10.dp), opening.planFor(listOf(false, true), 300.dp) { HeroTextPlan(1, 6, 10.dp) })
     }
 
     @Test
@@ -175,9 +244,10 @@ class MetaDetailsOpeningTest {
     @Test
     fun `with the source row or the ratings off no room is kept for them`() {
         val sizes = HeroSizes(1f)
+        val all = sizes.plan(4, true, 540.dp).height
 
-        assertEquals(sizes.source, sizes.reserve(true) - sizes.reserve(false))
-        assertEquals(38.dp, sizes.reserve(true) - sizes.reserve(true, ratingsOn = false))
+        assertEquals(sizes.source, all - sizes.plan(4, false, 540.dp).height)
+        assertEquals(38.dp, all - sizes.plan(4, true, 540.dp, ratingsOn = false).height)
     }
 
     @Test
@@ -194,10 +264,11 @@ class MetaDetailsOpeningTest {
                 for (captions in listOf(false, true)) for (tallTitle in listOf(false, true)) {
                     val title = if (tallTitle) 88.dp * 1.55f * textScale + 8.dp else 100.dp
                     val buttons = maxOf(48.dp, 28.dp + 20.dp * textScale) + if (captions) 16.dp * textScale + 8.dp else 0.dp
-                    val room = sizes.reserve(badges)
-                    val text = maxOf(room, sizes.drawn(textLines, badges, late = true))
-                    val content = title + buttons + 16.dp + text + 16.dp
                     val minimum = heroMinimumHeight(viewport)
+                    val plan = sizes.plan(textLines, badges, minimum, above = title + buttons + 16.dp)
+                    val room = plan.height
+                    val text = maxOf(room, sizes.drawn(textLines, badges, late = true, plan.maxLines))
+                    val content = title + buttons + 16.dp + text + 16.dp
                     val top = heroColumnTop(minimum.value.toInt(), content.value.toInt(), (text - room).value.toInt()).dp
                     val hero = maxOf(minimum, top + content)
                     val buttonsBottom = top + title + buttons
@@ -242,21 +313,24 @@ class MetaDetailsOpeningTest {
 
         private val info = heroInfoHeight(textLine, smallLine, badgePadding = 4.dp, rowGap = 8.dp)
 
-        fun reserve(badgesOn: Boolean, ratingsOn: Boolean = true): Dp = heroTextReserve(
+        /** Logo, buttons and the gap below them. */
+        val above = 100.dp + heroButtonsHeight(textLine) + 16.dp
+
+        fun plan(textLines: Int, badgesOn: Boolean, hero: Dp, ratingsOn: Boolean = true, above: Dp = this.above) =
+            planHeroText(textLines, textLines, heroSynopsisLineCap(badgesOn), room = hero - 16.dp - above - 16.dp) { lines, cut ->
+                block(lines, cut, badgesOn, late = true, ratingsOn)
+            }
+
+        fun drawn(textLines: Int, badgesOn: Boolean, late: Boolean, maxLines: Int, ratingsOn: Boolean = true): Dp =
+            block(minOf(textLines, maxLines), textLines > maxLines, badgesOn, late, ratingsOn)
+
+        private fun block(lines: Int, cut: Boolean, badgesOn: Boolean, late: Boolean, ratingsOn: Boolean): Dp = heroTextReserve(
             sourceRow = if (badgesOn) heroSourceRowHeight(18.dp * textScale) else 0.dp,
             infoHeight = info,
-            synopsis = heroSynopsisHeight(synopsisLine * 4, false, smallLine, gap),
-            credit = textLine + gap,
-            ratings = if (ratingsOn) (24 + 14).dp else 0.dp
+            synopsis = if (lines == 0) 0.dp else heroSynopsisHeight(synopsisLine * lines, cut, smallLine, gap),
+            credit = if (late) textLine + gap else 0.dp,
+            ratings = if (late && ratingsOn) (24 + 14).dp else 0.dp
         )
-
-        fun drawn(textLines: Int, badgesOn: Boolean, late: Boolean): Dp {
-            val cap = heroSynopsisLineCap(badgesOn)
-            val synopsis = if (textLines == 0) 0.dp else {
-                heroSynopsisHeight(synopsisLine * minOf(textLines, cap), textLines > cap, smallLine, gap)
-            }
-            return (if (badgesOn) source else 0.dp) + info + synopsis + if (late) textLine + gap + 38.dp else 0.dp
-        }
     }
 
     private fun enrichment() = TmdbEnrichment(

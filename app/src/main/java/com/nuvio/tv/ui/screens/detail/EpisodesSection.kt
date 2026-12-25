@@ -373,6 +373,7 @@ private fun SeasonTab(
     var longPressTriggered by remember { mutableStateOf(false) }
     val longPressKeyTracker = rememberLongPressKeyTracker()
     val label = if (season == 0) stringResource(R.string.episodes_specials) else stringResource(R.string.episodes_season, season)
+    // The next season opens a moment after the highlight reaches it; until then the one just left is an ordinary tab.
     val isHighlighted = isFocused || (isSelected && !rowHasFocus)
 
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -387,14 +388,14 @@ private fun SeasonTab(
             modifier = Modifier
                 .nuvioV2Focus(isFocused, tabShape)
                 .then(
-                    if (compact && !isPosterMode && (isFocused || isSelected)) {
+                    if (compact && !isPosterMode && isHighlighted) {
                         Modifier.nuvioGlass(GlassRole.CONTROL, isFocused, tabShape)
                     } else {
                         Modifier
                     }
                 )
                 .then(
-                    if (compact && !isPosterMode && isSelected && !isFocused) {
+                    if (compact && !isPosterMode && isHighlighted && !isFocused) {
                         Modifier.drawWithContent {
                             drawContent()
                             val barWidth = 18.dp.toPx()
@@ -470,9 +471,9 @@ private fun SeasonTab(
             } else {
                 CardDefaults.colors(
                     containerColor = when {
-                        compact && isSelected -> Color.Transparent
-                        isSelected -> accent
-                        else -> Color.White.copy(alpha = 0.08f)
+                        !isHighlighted -> Color.White.copy(alpha = 0.08f)
+                        compact -> Color.Transparent
+                        else -> accent
                     },
                     focusedContainerColor = if (compact) accent.copy(alpha = if (v2Cinematic) .16f else .24f) else accent
                 )
@@ -487,10 +488,9 @@ private fun SeasonTab(
                     text = label,
                     style = if (compact) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleMedium,
                     color = when {
-                        compact && isFocused -> NuvioTheme.colors.TextPrimary
-                        compact && isSelected -> accent
-                        isFocused || isSelected -> NuvioTheme.colors.OnSecondary
-                        else -> Color(0xFFE8E8EC)
+                        !isHighlighted -> Color(0xFFE8E8EC)
+                        compact -> NuvioTheme.colors.TextPrimary
+                        else -> NuvioTheme.colors.OnSecondary
                     },
                     modifier = Modifier.padding(vertical = 10.dp, horizontal = 20.dp)
                 )
