@@ -29,6 +29,7 @@ class StartupWatchdogDecisionTest {
         decoderOpenedSinceLastCheck: Boolean = false,
         torrentProgressRose: Boolean = false,
         releaseTimedOutBefore: Boolean = false,
+        playerLoading: Boolean = true,
     ) = StartupWatchdogDecision.next(
         elapsedMs, 20_000L, ceilingMs, slowStart, bufferedAheadMs, lastBufferedAheadMs, ready, playing,
         positionMs, lastPositionMs, videoRestarted, tracksRead, hasVideoTrack, videoSelected, playbackThreadAnswers,
@@ -41,7 +42,35 @@ class StartupWatchdogDecisionTest {
         decoderOpenedSinceLastCheck = decoderOpenedSinceLastCheck,
         torrentProgressRose = torrentProgressRose,
         releaseTimedOutBefore = releaseTimedOutBefore,
+        playerLoading = playerLoading,
     )
+
+    @Test
+    fun aDecoderSilentForAWholeIntervalMovesOnWhileTheFilmStillLoads() {
+        // RTD1325 box, 4K HEVC: decoder opened 13 s in, no picture, the film still loading at 40 s.
+        assertEquals(Step.Extend, step(bufferedAheadMs = 18_000L, videoDecoderOpened = true,
+            decoderOpenedSinceLastCheck = true, bytesSinceLastCheck = 22_000_000L))
+        assertEquals(Step.Fire("video_never_decoded"), step(elapsedMs = 40_000L, bufferedAheadMs = 60_000L,
+            lastBufferedAheadMs = 18_000L, videoDecoderOpened = true, bytesSinceLastCheck = 50_000_000L))
+        // Little buffered and still loading: a slow link, keep waiting.
+        assertEquals(Step.Extend, step(elapsedMs = 40_000L, bufferedAheadMs = 6_000L, lastBufferedAheadMs = 3_000L,
+            videoDecoderOpened = true, bytesSinceLastCheck = 2_000_000L))
+        // No decoder opened, a stuck player thread or a ready player: as before.
+        assertEquals(Step.Extend, step(elapsedMs = 40_000L, bufferedAheadMs = 60_000L, lastBufferedAheadMs = 18_000L))
+        assertEquals(Step.Extend, step(elapsedMs = 40_000L, bufferedAheadMs = 60_000L, lastBufferedAheadMs = 18_000L,
+            videoDecoderOpened = true, playbackThreadAnswers = false))
+        assertEquals(Step.Extend, step(elapsedMs = 40_000L, bufferedAheadMs = 60_000L, lastBufferedAheadMs = 18_000L,
+            videoDecoderOpened = true, ready = true))
+    }
+
+    @Test
+    fun aSmallBufferThatIsFullCountsAsFed() {
+        // onn 4K, 61 GB remux: the 50 MB buffer was full at 5.3 s and the decoder gave nothing.
+        assertEquals(Step.Fire("video_never_decoded"), step(elapsedMs = 40_000L, bufferedAheadMs = 5_300L,
+            lastBufferedAheadMs = 5_300L, videoDecoderOpened = true, playerLoading = false))
+        assertEquals(Step.Fire("decoder_unresponsive"), step(elapsedMs = 40_000L, bufferedAheadMs = 1_000L,
+            lastBufferedAheadMs = 1_000L, videoDecoderOpened = true, playerLoading = false))
+    }
 
     @Test
     fun aLinkThatOnlyJustStartedAnsweringGetsOneMoreInterval() {

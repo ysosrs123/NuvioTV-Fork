@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.core.streamrules.StreamChoice
 import com.nuvio.tv.data.local.PlayerSettings
 import com.nuvio.tv.data.local.StreamAutoPlayMode
 import com.nuvio.tv.domain.model.AddonStreams
@@ -34,16 +35,21 @@ internal data class NextEpisodeSource(val addonName: String?, val service: Strin
 
 /**
  * Runs [pick] on the streams from [source] first, then on all of them when [allowOtherSources] is set.
- * An unknown source leaves the streams as they are.
+ * An unknown source leaves the streams as they are. A pick on a [busy] host does not keep the others out,
+ * unless the other one would have to download first.
  */
 internal fun pickSameSourceFirst(
     streams: List<Stream>,
     source: NextEpisodeSource,
     allowOtherSources: Boolean,
+    busy: (Stream) -> Boolean = { false },
     pick: (List<Stream>) -> Stream?
 ): Stream? {
     if (!source.isKnown) return pick(streams)
     val sameSource = streams.filter(source::matches)
-    if (sameSource.isNotEmpty()) pick(sameSource)?.let { return it }
-    return if (allowOtherSources) pick(streams) else null
+    val own = if (sameSource.isNotEmpty()) pick(sameSource) else null
+    if (own != null && !(allowOtherSources && busy(own))) return own
+    if (!allowOtherSources) return null
+    val other = pick(streams) ?: return own
+    return if (own != null && StreamChoice.needsDownload(other) && !StreamChoice.needsDownload(own)) own else other
 }

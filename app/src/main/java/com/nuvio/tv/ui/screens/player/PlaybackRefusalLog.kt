@@ -2,6 +2,7 @@ package com.nuvio.tv.ui.screens.player
 
 import android.util.Log
 import com.nuvio.tv.core.logging.withoutRequestSecrets
+import com.nuvio.tv.core.player.BusyHosts
 import com.nuvio.tv.core.player.thumbnail.RequestBudget
 import okhttp3.Headers
 import okhttp3.Interceptor
@@ -13,6 +14,7 @@ import okhttp3.Response
  */
 internal class PlaybackRefusalLog(
     private val budget: RequestBudget = RequestBudget.app,
+    private val busyHosts: BusyHosts = BusyHosts.app,
     private val sink: (String) -> Unit = { line ->
         Log.w("NuvioNet", line)
         PlaybackConnectionEvents.recordEvent(line)
@@ -43,6 +45,7 @@ internal class PlaybackRefusalLog(
         val response = chain.proceed(chain.request())
         val host = chain.request().url.host
         budget.note(host)
+        busyHosts.onAnswer(host, response.code, ParallelRangeRetryAfter.parseHeaderMs(response.header("Retry-After")))
         if (response.code == 429 || response.code == 503) {
             budget.noteRefused(host, ParallelRangeRetryAfter.parseHeaderMs(response.header("Retry-After")))
             runCatching {

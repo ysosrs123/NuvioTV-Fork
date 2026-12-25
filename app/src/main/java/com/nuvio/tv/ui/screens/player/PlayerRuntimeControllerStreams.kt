@@ -8,9 +8,11 @@ import androidx.media3.common.util.UnstableApi
 import com.nuvio.tv.core.debrid.DirectDebridPlayableResult
 import com.nuvio.tv.core.network.NetworkResult
 import com.nuvio.tv.core.player.AutoPlaySelection
+import com.nuvio.tv.core.player.BusyHosts
 import com.nuvio.tv.core.player.PlayerSessionTracker
 import com.nuvio.tv.core.player.StreamAutoPlaySelector
 import com.nuvio.tv.core.streamrules.AutoPlayRules
+import com.nuvio.tv.core.streamrules.PickContext
 import com.nuvio.tv.core.streamrules.Purpose
 import com.nuvio.tv.core.streamrules.StreamChoice
 import com.nuvio.tv.core.streamrules.StreamRules
@@ -1692,6 +1694,7 @@ private suspend fun PlayerRuntimeController.selectEpisodeAutoPlayStream(
                 AutoPlayRules.from(settings, installedAddonNames), debridPreferences, streamRulesFor(video.id, video.season, video.episode)
             ),
             purpose = Purpose.NEXT_EPISODE,
+            context = PickContext(busy = BusyHosts.app.busyIn(streams)),
             runtimeMs = rankingRuntimeMs(video),
             originalLanguage = contentLanguage,
             anime = animeTitle(),
@@ -2541,7 +2544,7 @@ internal fun PlayerRuntimeController.playNextEpisode(userInitiated: Boolean = fa
                 }?.let { return it }
                 // A pick made for Manual mode tries the current add-on and service first.
                 return if (shouldAutoSelectInManualMode) {
-                    pickSameSourceFirst(allStreams, currentSource, !sameSourceOnly, ::select)
+                    pickSameSourceFirst(allStreams, currentSource, !sameSourceOnly, BusyHosts.app::isBusy, ::select)
                 } else {
                     select(allStreams)
                 }
@@ -2561,16 +2564,18 @@ internal fun PlayerRuntimeController.playNextEpisode(userInitiated: Boolean = fa
                 // Other sources wait until the current add-on has answered or the search is over.
                 val allowOtherSources = !sameSourceOnly &&
                     (searchFinished || timeoutElapsed || currentSource.hasResponded(data))
-                return pickSameSourceFirst(allStreams, currentSource, allowOtherSources) { streams ->
+                return pickSameSourceFirst(allStreams, currentSource, allowOtherSources, BusyHosts.app::isBusy) { streams ->
                     // The next episode's file in the same group first, best quality among the
                     // add-ons that list it; then the group alone.
                     nextEpisodeFilename()?.let { nextFilename ->
-                        StreamAutoPlaySelector.selectByFilename(
-                            streams = streams,
-                            nextFilename = nextFilename,
-                            bingeGroup = currentStreamBingeGroup,
-                            debridStreamPreferences = debridStreamPreferences
-                        )
+                        BusyHosts.app.freeFirst(streams) { pool ->
+                            StreamAutoPlaySelector.selectByFilename(
+                                streams = pool,
+                                nextFilename = nextFilename,
+                                bingeGroup = currentStreamBingeGroup,
+                                debridStreamPreferences = debridStreamPreferences
+                            )
+                        }
                     } ?: AutoPlaySelection.select(
                         // The guard above returns early when currentStreamBingeGroup is
                         // null, so the derived preferBingeGroupInSelection is true here.
@@ -2593,8 +2598,11 @@ internal fun PlayerRuntimeController.playNextEpisode(userInitiated: Boolean = fa
                         anime = animeTitle(),
                         airingSeason = airingSeason(nextVideo.season)
                     )
-                }
+                }?.takeUnless(BusyHosts.app::isBusy)
             }
+
+            // The same release on a host that turns requests away: only when the full selection finds nothing.
+            var busyFilenameMatch: Stream? = null
 
             // The same release in any group, once the group search has had its chance.
             fun tryFilenameOnlyInner(data: List<AddonStreams>): Stream? {
@@ -2604,13 +2612,17 @@ internal fun PlayerRuntimeController.playNextEpisode(userInitiated: Boolean = fa
                     sourceOrder,
                     preferredServerNames
                 )
-                return pickSameSourceFirst(orderedStreams.flattenInSearchOrder(), currentSource, !sameSourceOnly) { streams ->
-                    StreamAutoPlaySelector.selectByFilename(
-                        streams = streams,
-                        nextFilename = nextFilename,
-                        debridStreamPreferences = debridStreamPreferences
-                    )
+                val match = pickSameSourceFirst(orderedStreams.flattenInSearchOrder(), currentSource, !sameSourceOnly, BusyHosts.app::isBusy) { streams ->
+                    BusyHosts.app.freeFirst(streams) { pool ->
+                        StreamAutoPlaySelector.selectByFilename(
+                            streams = pool,
+                            nextFilename = nextFilename,
+                            debridStreamPreferences = debridStreamPreferences
+                        )
+                    }
                 }
+                busyFilenameMatch = match?.takeIf(BusyHosts.app::isBusy)
+                return match.takeIf { busyFilenameMatch == null }
             }
 
             // Ranking can take about 500 ms on a slow box. These timed
@@ -2619,7 +2631,7 @@ internal fun PlayerRuntimeController.playNextEpisode(userInitiated: Boolean = fa
             // selectors funnel through them.
             suspend fun trySelectStream(data: List<AddonStreams>): Stream? {
                 val rankT0 = android.os.SystemClock.elapsedRealtime()
-                val result = withContext(Dispatchers.Default) { trySelectStreamInner(data) }
+                val result = withContext(Dispatchers.Default) { trySelectStreamInner(data) } ?: busyFilenameMatch
                 selectionRankMs += android.os.SystemClock.elapsedRealtime() - rankT0
                 selectionRankCalls++
                 return result

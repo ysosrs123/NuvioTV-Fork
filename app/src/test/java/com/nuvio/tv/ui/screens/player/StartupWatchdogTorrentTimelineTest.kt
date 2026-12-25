@@ -136,8 +136,8 @@ class StartupWatchdogTorrentTimelineTest {
                 torrentBytesSinceLastCheck = torrentBytes,
             )
         assertEquals(Step.Fire("video_never_decoded"), fullBuffer(torrentBytes = 80 * mib, torrentProgressRose = true))
-        // The player still pulling data is progress, as before.
-        assertEquals(Step.Extend, fullBuffer(torrentBytes = 80 * mib, torrentProgressRose = true, playerBytes = 8 * mib))
+        // Nor by the player still pulling data: 52 s is plenty for a decoder that was open the whole time.
+        assertEquals(Step.Fire("video_never_decoded"), fullBuffer(torrentBytes = 80 * mib, torrentProgressRose = true, playerBytes = 8 * mib))
     }
 
     @Test
@@ -174,7 +174,7 @@ class StartupWatchdogTorrentTimelineTest {
     @Test
     fun aSmallBoxBufferThatStoppedUnderTheCutOffIsNotKeptWaitingByTheTorrent() {
         // 1 GB box: the byte cap stops the player at 7 s, the loader is idle, the torrent keeps loading.
-        assertEquals(Step.Fire("decoder_unresponsive"), buffered(aheadMs = 7_000L, cutoffMs = 10_000L, loading = false))
+        assertEquals(Step.Fire("video_never_decoded"), buffered(aheadMs = 7_000L, cutoffMs = 10_000L, loading = false))
         assertEquals(Step.Extend, buffered(aheadMs = 7_000L, cutoffMs = 10_000L, loading = true))
     }
 

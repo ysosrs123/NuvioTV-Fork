@@ -66,6 +66,24 @@ class NextEpisodeSourceTest {
     }
 
     @Test
+    fun `the same service on a busy host lets the others in`() {
+        val streams = listOf(torBox1080, easyNews2160)
+        val busy = { stream: Stream -> stream === torBox1080 }
+        val notBusy = { pool: List<Stream> -> pool.firstOrNull { !busy(it) } ?: pool.firstOrNull() }
+        assertEquals(easyNews2160, pickSameSourceFirst(streams, playedOnTorBox, allowOtherSources = true, busy = busy, pick = notBusy))
+        assertEquals(torBox1080, pickSameSourceFirst(streams, playedOnTorBox, allowOtherSources = false, busy = busy, pick = notBusy))
+        assertEquals(torBox1080, pickSameSourceFirst(listOf(torBox1080), playedOnTorBox, allowOtherSources = true, busy = busy, pick = notBusy))
+    }
+
+    @Test
+    fun `the same service on a busy host stays when the other needs a download`() {
+        val notCached = easyNews2160.copy(debridCacheStatus = com.nuvio.tv.domain.model.StreamDebridCacheStatus(
+            "torbox", "TorBox", com.nuvio.tv.domain.model.StreamDebridCacheState.NOT_CACHED))
+        assertEquals(torBox1080, pickSameSourceFirst(listOf(torBox1080, notCached), playedOnTorBox, allowOtherSources = true,
+            busy = { it === torBox1080 }, pick = { pool -> pool.firstOrNull { it === notCached } ?: pool.firstOrNull() }))
+    }
+
+    @Test
     fun `a shared binge group keeps the same service ahead of an earlier listed one`() {
         val streams = listOf(easyNews2160, torBox1080)
         assertEquals(easyNews2160, firstInGroup(streams))

@@ -20,12 +20,13 @@ class PlaybackRefusalLogTest {
     private val recorded = ArrayList<String>()
     private var now = 1_000_000L
     private lateinit var client: OkHttpClient
+    private val busyHosts = com.nuvio.tv.core.player.BusyHosts({ now }, {})
 
     @Before
     fun setUp() {
         server.start()
         client = OkHttpClient.Builder()
-            .addNetworkInterceptor(PlaybackRefusalLog(budget = RequestBudget { now }, sink = { lines += it }, recorder = { recorded += it }, clockMs = { now }, pageAllowed = { true }))
+            .addNetworkInterceptor(PlaybackRefusalLog(budget = RequestBudget { now }, busyHosts = busyHosts, sink = { lines += it }, recorder = { recorded += it }, clockMs = { now }, pageAllowed = { true }))
             .build()
     }
 
@@ -41,6 +42,22 @@ class PlaybackRefusalLogTest {
         val response = MockResponse().setResponseCode(code).setBody(body)
         headers.forEach { response.addHeader(it.first, it.second) }
         return response
+    }
+
+    @Test
+    fun `a refusal marks its host once playback leaves the source, and an answer clears it`() {
+        val source = com.nuvio.tv.domain.model.Stream(
+            name = "Film", title = null, description = null, url = server.url("/f").toString(), ytId = null, infoHash = null,
+            fileIdx = null, externalUrl = null, behaviorHints = null, addonName = "Addon", addonLogo = null
+        )
+        server.enqueue(answer(429, "", "Retry-After" to "120"))
+        get()
+        busyHosts.onSourceLeft()
+        now += 119_000L
+        assertTrue(busyHosts.isBusy(source))
+        server.enqueue(answer(206, "x"))
+        get()
+        assertFalse(busyHosts.isBusy(source))
     }
 
     @Test

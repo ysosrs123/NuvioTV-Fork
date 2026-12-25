@@ -212,7 +212,7 @@ internal object PlaybackStatsDv {
         fun eventDetail(): String? {
             if (!present) return null
             val reading = runCatching { HdmiTx.resolve(::readNode) }.getOrNull() ?: HdmiTxReading(null, null, off = false)
-            return HdmiTx.eventDetail(reading)
+            return listOfNotNull(HdmiTx.eventDetail(reading), HdmiTx.vrrDetail(readNode("vrr_mode"))).joinToString(" ")
         }
 
         private fun read(): String? = if (present) HdmiTx.panelText(HdmiTx.resolve(::readNode).status) else null

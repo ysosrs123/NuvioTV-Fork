@@ -46,6 +46,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
+import com.nuvio.tv.ui.v2.components.PlayerPanelContent
+import com.nuvio.tv.ui.v2.components.playerPanelGrey
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch as coroutineLaunch
 import kotlinx.coroutines.flow.first
@@ -283,6 +285,7 @@ internal fun StreamSourcesSidePanel(
             .then(if (LocalV2Appearance.current != null) Modifier.v2PlayerPanel()
                 else Modifier.arcSurface(SurfaceKind.PLAYER_PANEL, RoundedCornerShape(topStart = NuvioTheme.spacing.lg, bottomStart = NuvioTheme.spacing.lg), Color.Black.copy(alpha = 0.85f)))
     ) {
+        PlayerPanelContent {
         Column(modifier = Modifier.padding(NuvioTheme.spacing.lg)) {
             PanelEyebrow(text = stringResource(R.string.sources_title))
 
@@ -337,7 +340,7 @@ internal fun StreamSourcesSidePanel(
             Text(
                 text = contentInfoText,
                 style = MaterialTheme.typography.bodyMedium,
-                color = NuvioTheme.extendedColors.textSecondary,
+                color = playerPanelGrey(NuvioTheme.extendedColors.textSecondary),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -406,7 +409,7 @@ internal fun StreamSourcesSidePanel(
                     Text(
                         text = stringResource(R.string.sources_no_streams),
                         style = MaterialTheme.typography.bodyLarge,
-                        color = Color.White.copy(alpha = 0.7f)
+                        color = playerPanelGrey(Color.White.copy(alpha = 0.7f))
                     )
                 }
 
@@ -558,6 +561,7 @@ internal fun StreamSourcesSidePanel(
                     }
                 }
             }
+        }
         }
     }
 }

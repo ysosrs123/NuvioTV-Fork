@@ -13,6 +13,7 @@ import com.nuvio.tv.core.party.PartyFingerprint
 import com.nuvio.tv.core.party.PartyLinkPolicy
 import com.nuvio.tv.core.party.PartyMedia
 import com.nuvio.tv.core.party.PartyPlayer
+import com.nuvio.tv.core.party.PartyRole
 import com.nuvio.tv.core.party.PartyRuntime
 import com.nuvio.tv.data.mediaserver.ServerItemRef
 import com.nuvio.tv.ui.screens.party.rememberPartyRuntime
@@ -62,6 +63,11 @@ internal class PartyPlayerBridge(
 
     override fun play() {
         if (controller.exitState.pending) return
+        // With its HDMI gone this device sits out; the room plays on without it.
+        if (controller.pauseIntent.heldForOutput) {
+            controller.pausedFromOutside = true
+            return
+        }
         partyPaused = false
         controller.scrubHoldPaused = false
         controller.userPausedManually = false
@@ -107,6 +113,8 @@ internal class PartyPlayerBridge(
 
     /** True while this player is in a party: the room decides when it plays. */
     val inParty: Boolean get() = runtime.state.value.isActive
+
+    val hostsParty: Boolean get() = runtime.state.value.let { it.isActive && it.role == PartyRole.HOST }
 
     /** Called before the player handles an event. True means the party has dealt with it. */
     fun onPlayerEvent(event: PlayerEvent): Boolean {

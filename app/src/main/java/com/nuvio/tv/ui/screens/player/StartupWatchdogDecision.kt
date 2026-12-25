@@ -20,11 +20,17 @@ internal object StartupWatchdogDecision {
     /** The box's decoder did not come back after a release timed out; not a loading problem. */
     const val DECODER_STUCK = "decoder_stuck"
 
+    /** The box's decoder took the film and never gave a picture back. */
+    const val NEVER_DECODED = "video_never_decoded"
+
     /** Read timeout of the playback HTTP client. */
     const val READ_WAIT_MS = 15_000L
 
     /** Buffered this far ahead with an open decoder and still no picture: the decoder is fed but cannot show it. */
     const val WELL_AHEAD_MS = 10_000L
+
+    /** With the player's loading stopped, this much counts as fed too: a small box's buffer can be full at 5 s. */
+    const val FULL_BUFFER_MIN_MS = 2_000L
 
     /** Bytes read since the last check that count as the stream still arriving, though nothing is buffered yet. */
     const val MIN_PROGRESS_BYTES = 1L shl 20
@@ -92,6 +98,11 @@ internal object StartupWatchdogDecision {
         val dataFlowing = bufferedAheadMs > lastBufferedAheadMs || (playbackThreadAnswers &&
             (bytesSinceLastCheck >= MIN_PROGRESS_BYTES || firstDataSinceLastCheck || decoderOpenedSinceLastCheck ||
                 torrentFeedsPlayer))
+        // A viewer's long start buffer is waited for first, as for a torrent.
+        val decoderFed = bufferedAheadMs >= maxOf(WELL_AHEAD_MS, torrentCutoffMs) || (!playerLoading && bufferedAheadMs >= FULL_BUFFER_MIN_MS)
+        val decoderSilent = tracksRead && hasVideoTrack && videoDecoderOpened && playbackThreadAnswers && !ready && decoderFed
+        // Open for a whole interval with plenty to decode and still no picture: more data will not change that.
+        if (decoderSilent && !decoderOpenedSinceLastCheck) return Step.Fire(NEVER_DECODED)
         if (dataFlowing && anotherIntervalFits) return Step.Extend
         if (bufferedAheadMs == 0L && !ready && playbackThreadAnswers && !loadErrorSeen && !readWaitGiven &&
             openRequestAgeMs != null && openRequestAgeMs < READ_WAIT_MS && anotherIntervalFits
@@ -103,11 +114,10 @@ internal object StartupWatchdogDecision {
                 !hasVideoTrack && videoFileWithUnreadPicture -> "video_track_unreadable"
                 !hasVideoTrack -> "no_video_track"
                 bufferedAheadMs == 0L && !ready && playbackThreadAnswers -> "no_data_buffered"
-                videoDecoderOpened && playbackThreadAnswers && !ready && bufferedAheadMs >= WELL_AHEAD_MS ->
-                    "video_never_decoded"
+                decoderSilent -> NEVER_DECODED
                 videoDecoderOpened && playbackThreadAnswers && ready && playing && videoRestarted &&
                     bufferedAheadMs >= WELL_AHEAD_MS && positionMs - lastPositionMs >= PLAYING_WITHOUT_PICTURE_MS ->
-                    "video_never_decoded"
+                    NEVER_DECODED
                 else -> "decoder_unresponsive"
             }
         )

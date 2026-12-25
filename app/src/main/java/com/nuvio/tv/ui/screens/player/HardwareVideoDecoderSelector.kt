@@ -65,6 +65,13 @@ internal fun decoderRefusesDeclaredFrameRate(
 internal fun requiresRealSurfaceForInitialCodec(codecName: String): Boolean =
     codecName.startsWith(MTK_CODEC2_DECODER_PREFIX, ignoreCase = true)
 
+/** For reports: whether a decoder was opened on the picture itself or on Media3's stand-in for it. */
+internal fun firstSurfaceLabel(surface: android.view.Surface?): String = when (surface) {
+    null -> "none"
+    is androidx.media3.exoplayer.video.PlaceholderSurface -> "placeholder"
+    else -> "screen"
+}
+
 /**
  * Startup gate for [DecodeOrderPtsVideoRenderer], applied only to decoders matching
  * [requiresRealSurfaceForInitialCodec] (`c2.mtk.*`).

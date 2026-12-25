@@ -131,6 +131,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.annotation.RawRes
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -2314,7 +2315,10 @@ fun PlayerScreen(
                 onSkip = { viewModel.onEvent(PlayerEvent.OnSkipIntro) },
                 onDismiss = { viewModel.onEvent(PlayerEvent.OnDismissSkipIntro) },
                 onVisibilityChanged = { skipButtonActuallyVisible = it },
-                onFocused = { viewModel.scheduleHideControls() },
+                onFocused = {
+                    viewModel.dropPausedThumbnail()
+                    viewModel.scheduleHideControls()
+                },
                 focusRequester = skipIntroFocusRequester,
                 downFocusRequester = if (uiState.showControls) progressBarFocusRequester else null,
                 upFocusRequester = if (uiState.showSubtitleDelayOverlay || uiState.showSubtitleTimingDialog) {
@@ -2342,6 +2346,7 @@ fun PlayerScreen(
                     .startAndBottomPadding(NuvioTheme.spacing.xxl, skipButtonBottomPadding)
                     .zIndex(2.1f)
                     .reportSubtitleClearance(subtitleClearanceGapPx) { skipClearancePx.floatValue = it }
+                    .hideUnderSeekThumbnails()
             )
             PostPlayOverlay(
                 mode = postPlayOverlayMode,
@@ -4356,13 +4361,15 @@ internal fun PlayerControlsProgressBarHost(
 }
 
 @Composable
-internal fun PlayerControlsTimeTextHost(viewModel: PlayerViewModel) {
+internal fun PlayerControlsTimeTextHost(viewModel: PlayerViewModel, underMenu: Boolean = false) {
     val playbackTimeline by viewModel.playbackTimeline.collectAsState()
     val shownPosition = if (ScrubGlide.active) ScrubGlide.positionMs else playbackTimeline.currentPosition
     val remainingMs = (playbackTimeline.duration - shownPosition).coerceAtLeast(0L)
+    // The smoked menu lies over this row and would let the times show through its text.
+    val shown = animateFloatAsState(if (underMenu) 0f else 1f, tween(150), label = "timesUnderMenu")
 
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().graphicsLayer { alpha = shown.value },
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {

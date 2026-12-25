@@ -192,7 +192,10 @@ class TrailerService(
                         Log.d(TAG, "IMDb stand-in error: ${error.message}")
                         null
                     }
-                    if (standIn != null) return@withLock TrailerLookupResult(standIn)
+                    if (standIn != null) {
+                        TrailerTries.note("IMDb stood in for YouTube")
+                        return@withLock TrailerLookupResult(standIn)
+                    }
                 }
                 if (lookup.source == null) lowResolution()?.let { return@withLock it }
                 if (videoRefused) lookup = askYouTube()
@@ -201,6 +204,7 @@ class TrailerService(
                 val source = lookup.source?.let {
                     it.copy(validUntilMs = minOf(clock.millis() + ttl, TrailerSourceExpiry.expiresAtMs(it)))
                 }
+                if (source == null) TrailerTries.note(TrailerTries.missed(lookup))
                 val definiteMiss = lookup.definiteMiss && !imdbFailed
                 val refused = lookup.refused && !imdbFailed
                 // Retry the preferred provider soon after a YouTube fallback.

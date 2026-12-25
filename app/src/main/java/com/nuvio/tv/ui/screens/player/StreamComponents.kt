@@ -71,6 +71,7 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.withFrameNanos
+import com.nuvio.tv.ui.v2.components.playerPanelGrey
 import kotlinx.coroutines.launch as coroutineLaunch
 import com.nuvio.tv.ui.components.RefreshFilterChip
 import com.nuvio.tv.R
@@ -608,7 +609,7 @@ private fun StreamRowReason(text: String, focused: Boolean) {
         text = text,
         style = MaterialTheme.typography.bodySmall,
         color = com.nuvio.tv.ui.components.LocalPanelRowSubtitleColor.current
-            .takeOrElse { NuvioTheme.extendedColors.textSecondary },
+            .takeOrElse { playerPanelGrey(NuvioTheme.extendedColors.textSecondary) },
         maxLines = if (focused) 3 else 1,
         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
         modifier = Modifier.padding(top = NuvioTheme.spacing.xxs)

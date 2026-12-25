@@ -497,6 +497,7 @@ class InAppYouTubeExtractor internal constructor(
             ?: return ExtractionAttempt(null, savedConfigFailed = config.unprovenFromDisk)
         val reply = readYouTubeReply(videoId, playerResponse)
         if (reply.kind != YouTubeReplyKind.PLAYABLE) {
+            TrailerTries.note("YouTube ${client.key} answered ${reply.kind} ${reply.status.orEmpty()}".trimEnd())
             Log.w(
                 TAG,
                 "Client ${client.key}: ${reply.kind} (${reply.status}, ${reply.reason.take(120)}) " +

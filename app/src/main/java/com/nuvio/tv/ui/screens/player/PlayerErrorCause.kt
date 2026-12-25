@@ -604,11 +604,18 @@ internal fun storageFullCard(context: Context, boxFull: Boolean): PlayerErrorCar
 /** The box has no hardware decoder for the film's video, and its software decoding fell behind or never showed a picture. */
 internal fun boxSoftwareCard(context: Context, format: Format?, droppedPercent: Int?, source: String?, fromWatchdog: Boolean): PlayerErrorCard {
     val codec = PlayerErrorCauses.codecName(format?.sampleMimeType) ?: format?.sampleMimeType.orEmpty()
-    val summary = format?.let { PlayerErrorCauses.formatSummary(it.width, it.height, it.sampleMimeType, it.frameRate) }
+    val unusual = UnusualVideoProfile.of(format?.codecs)
+    val summary = format?.let {
+        PlayerErrorCauses.formatSummary(it.width, it.height, it.sampleMimeType, it.frameRate, codecLabel = unusual?.label)
+    }
     return PlayerErrorCard(
         PlayerErrorCause.BoxTooSlow,
         context.getString(R.string.player_error_card_box_title),
-        context.getString(R.string.player_error_card_box_software, codec),
+        when (unusual) {
+            UnusualVideoProfile.HevcRangeExtensions -> context.getString(R.string.player_error_card_box_rext_slow)
+            UnusualVideoProfile.H264TenBit -> context.getString(R.string.player_error_card_box_hi10p)
+            null -> context.getString(R.string.player_error_card_box_software, codec)
+        },
         PlayerErrorCauses.factsLine(source, summary, droppedPercent?.let { "$it% dropped" }),
         fromWatchdog,
         proven = true

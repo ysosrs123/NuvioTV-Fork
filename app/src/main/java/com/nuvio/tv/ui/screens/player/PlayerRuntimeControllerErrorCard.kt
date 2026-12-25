@@ -322,6 +322,7 @@ internal fun PlayerRuntimeController.arcConvertsVideo(): Boolean =
 /** Software decoding, on a box with no chip for this video, that drops a fifth of the frames or more. */
 private fun PlayerRuntimeController.softwareDecodeCheckCard(): PlayerErrorCard? {
     if (!hasRenderedFirstFrame || _uiState.value.error != null) return null
+    if (isUsingMpvEngine()) return mpvSoftwareDecodeCheckCard()
     val player = _exoPlayer ?: return null
     if (!SoftwareDecodeCheck.isSoftware(playbackAnalyticsDiagnostics.activeVideoDecoder)) return null
     val format = player.videoFormat ?: return null
@@ -329,6 +330,16 @@ private fun PlayerRuntimeController.softwareDecodeCheckCard(): PlayerErrorCard? 
     counters.ensureUpdated()
     val percent = SoftwareDecodeCheck.droppedPercent(counters.renderedOutputBufferCount, counters.droppedBufferCount)
     if (!SoftwareDecodeCheck.tooSlow(true, BoxDecoders.hasHardware(format.sampleMimeType), percent)) return null
+    return boxSoftwareCard(context, format, percent, reportSourceLine(), fromWatchdog = false)
+}
+
+/** The same for a film Arc gave to MPV's software decoder because the box's chip can't take its video. */
+private fun PlayerRuntimeController.mpvSoftwareDecodeCheckCard(): PlayerErrorCard? {
+    if (currentStreamUrl !in mpvSoftwareDecodeStreamUrls) return null
+    val format = mpvSoftwareDecodeFormat ?: return null
+    val fps = mpvView?.frameTiming()?.containerFps ?: _uiState.value.detectedFrameRate.toDouble()
+    val percent = mpvDropMeter.droppedPercent(currentStreamUrl, fps)
+    if (!SoftwareDecodeCheck.tooSlow(software = true, hardwareDecoderExists = false, droppedPercent = percent)) return null
     return boxSoftwareCard(context, format, percent, reportSourceLine(), fromWatchdog = false)
 }
 

@@ -68,7 +68,7 @@ class PostPlayRecommendationSchedulingTest {
         }
         val ratings = mockk<MDBListRepository>(relaxed=true) {
             coEvery { getRatingsForMeta(any(),any(),any()) } coAnswers { ratingCalls+=secondArg<String>();null }
-            every { isAvailable(any()) } answers { firstArg<MDBListSettings>().let { it.enabled && it.apiKey.isNotBlank() } }
+            coEvery { isAvailable(any()) } answers { firstArg<MDBListSettings>().let { it.enabled && it.apiKey.isNotBlank() } }
         }
         val trailers = mockk<TrailerService>(relaxed=true) {
             coEvery { getTrailerPlaybackSource(any(),any(),any(),any(),any()) } coAnswers { trailerCalls+=firstArg<String>();null }

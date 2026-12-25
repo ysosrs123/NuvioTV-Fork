@@ -72,6 +72,16 @@ class BluetoothAudioRoutePolicyTest {
     }
 
     @Test
+    fun `each new sound format is reported with the format already in place`() {
+        val sink = PlaybackSpeedAwareAudioSink(sink = AlwaysSupportedDelegateSink())
+        val seen = mutableListOf<Pair<String?, Boolean>>()
+        sink.onConfigured = { seen += sink.activeInputFormat?.sampleMimeType to sink.isDirectPlaybackActive() }
+        sink.configure(mime(MimeTypes.AUDIO_TRUEHD), 0, null)
+        sink.configure(mime(MimeTypes.AUDIO_E_AC3), 0, null)
+        assertEquals(listOf(MimeTypes.AUDIO_TRUEHD to true, MimeTypes.AUDIO_E_AC3 to true), seen)
+    }
+
+    @Test
     fun `speed change alone forces pcm for surround without bluetooth flag`() {
         val sink = PlaybackSpeedAwareAudioSink(
             sink = AlwaysSupportedDelegateSink(),

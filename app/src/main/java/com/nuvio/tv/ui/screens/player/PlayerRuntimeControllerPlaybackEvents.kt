@@ -232,7 +232,10 @@ internal fun PlayerRuntimeController.mpvSubtitleDelayMs(userDelayMs: Int): Int =
     userDelayMs + (streamSubtitleDelayUs.get() / 1000L).toInt()
 
 internal fun PlayerRuntimeController.skipActiveInterval(): Boolean {
-    return skipInterval(_uiState.value.activeSkipInterval ?: return false)
+    val interval = _uiState.value.activeSkipInterval ?: return false
+    // Otherwise the next Play goes to the jump that was still waiting.
+    finishSeekSettle(seek = false, reason = "skip")
+    return skipInterval(interval)
 }
 
 internal fun PlayerRuntimeController.skipInterval(interval: SkipInterval): Boolean {
@@ -2420,7 +2423,10 @@ fun PlayerRuntimeController.onEvent(
                     hasRenderedFirstFrame = hasRenderedFirstFrame
                 )
             }
-            if (event is PlayerEvent.OnSetPlaybackPaused && event.paused != canPause) return
+            if (event is PlayerEvent.OnSetPlaybackPaused && event.paused != canPause) {
+                if (event.paused && pauseIntent.heldForOutput) userPausedManually = true
+                return
+            }
             var pausedNow = false
             if (usingMpv) {
                 if (canPause) {

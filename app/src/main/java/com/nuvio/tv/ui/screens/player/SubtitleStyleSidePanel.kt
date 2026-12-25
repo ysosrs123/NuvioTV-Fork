@@ -27,6 +27,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import com.nuvio.tv.ui.v2.components.PlayerPanelContent
+import com.nuvio.tv.ui.v2.components.playerPanelGrey
 import kotlin.math.roundToInt
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -137,6 +139,7 @@ internal fun SubtitleStyleSidePanel(
             .then(if (isStyleDisabledByLibass && !assTrack) Modifier.focusProperties { canFocus = false } else Modifier)
             .padding(start = NuvioTheme.spacing.lg, end = NuvioTheme.spacing.lg, top = 22.dp, bottom = 10.dp)
     ) {
+        PlayerPanelContent {
         Box(
             modifier = Modifier.fillMaxWidth(),
             contentAlignment = Alignment.TopCenter
@@ -166,7 +169,7 @@ internal fun SubtitleStyleSidePanel(
                     Text(
                         text = stringResource(R.string.subtitle_style_reset),
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (resetFocused) arcControlFocusContent(Color.White.copy(alpha = 0.8f)) else Color.White.copy(alpha = 0.8f),
+                        color = if (resetFocused) arcControlFocusContent(Color.White.copy(alpha = 0.8f)) else playerPanelGrey(Color.White.copy(alpha = 0.8f)),
                         modifier = Modifier.padding(horizontal = NuvioTheme.spacing.md, vertical = 6.dp)
                     )
                 }
@@ -175,9 +178,9 @@ internal fun SubtitleStyleSidePanel(
 
         if (bitmapTrack) Text(
             stringResource(if (bitmapScaleAvailable) R.string.subtitle_bitmap_style_note else R.string.subtitle_bitmap_mpv_note),
-            color = Color.White.copy(alpha = .7f)
+            color = playerPanelGrey(Color.White.copy(alpha = .7f))
         )
-        if (assTrack) Text(stringResource(R.string.subtitle_ass_style_note), color = Color.White.copy(alpha = .7f))
+        if (assTrack) Text(stringResource(R.string.subtitle_ass_style_note), color = playerPanelGrey(Color.White.copy(alpha = .7f)))
         Spacer(modifier = Modifier.height(6.dp))
 
         Row(
@@ -418,6 +421,7 @@ internal fun SubtitleStyleSidePanel(
                 }
             }
         }
+        }
     }
     if (showFontPicker && !bitmapTrack && !isStyleDisabledByLibass) SubtitleFontDialog(
         selected = subtitleStyle.font,
@@ -451,7 +455,7 @@ private fun SubtitleStyleSection(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.labelMedium,
-                    color = Color.White.copy(alpha = 0.8f)
+                    color = playerPanelGrey(Color.White.copy(alpha = 0.8f))
                 )
             }
         }
@@ -593,7 +597,7 @@ private fun SubtitleStyleToggleButton(
         shape = CardDefaults.shape(RoundedCornerShape(10.dp)),
         border = CardDefaults.border(border = innerControlLine(RoundedCornerShape(10.dp)))
     ) {
-        val restColor = if (isEnabled) Color.White else Color.White.copy(alpha = 0.55f)
+        val restColor = if (isEnabled) Color.White else playerPanelGrey(Color.White.copy(alpha = 0.55f))
         Text(
             text = if (isEnabled) stringResource(R.string.subtitle_style_on) else stringResource(R.string.subtitle_style_off),
             style = MaterialTheme.typography.bodySmall,

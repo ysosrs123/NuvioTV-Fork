@@ -1392,6 +1392,7 @@ internal fun PlayerRuntimeController.advanceToNextLiveSource(
 ): Boolean {
     // A built-in Usenet release moves on within its own queue; every other source takes the failover below.
     if (tryNextStream(detailedError)) return true
+    com.nuvio.tv.core.player.BusyHosts.app.onSourceLeft()
     deadSourceStreamUrls.add(currentStreamUrl)
     serverPlayback.session(currentStreamUrl)?.target?.let { deadSourceStreamUrls.add(it.key()) }
     _uiState.update { it.copy(deadSourceStreamUrls = deadSourceStreamUrls.toSet()) }
@@ -1478,7 +1479,8 @@ private fun PlayerRuntimeController.nextFailoverSource(): Stream? {
         currentRequestKey = currentSourceRequestKey(),
         deadUrls = deadSourceStreamUrls,
         season = request?.season,
-        episode = request?.episode
+        episode = request?.episode,
+        busy = com.nuvio.tv.core.player.BusyHosts.app::isBusy
     )
 }
 

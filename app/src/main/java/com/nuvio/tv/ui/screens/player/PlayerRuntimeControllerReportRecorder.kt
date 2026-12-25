@@ -16,7 +16,7 @@ import com.nuvio.tv.core.report.SampleExtras
 import kotlin.math.roundToInt
 
 @OptIn(UnstableApi::class)
-private val recordedFrameListener = VideoFrameMetadataListener { _, releaseTimeNs, _, _ -> PlaybackRecorder.onFrame(releaseTimeNs) }
+private val recordedFrameListener = VideoFrameMetadataListener { presentationUs, releaseTimeNs, _, _ -> PlaybackRecorder.onFrame(releaseTimeNs, presentationUs) }
 
 @OptIn(UnstableApi::class)
 internal fun PlayerRuntimeController.recordExoSample(player: ExoPlayer, positionMs: Long) {
@@ -32,6 +32,7 @@ internal fun PlayerRuntimeController.recordExoSample(player: ExoPlayer, position
         return
     }
     val tunnelled = player.isTunnelingEnabled
+    if (PlaybackRecorder.recordingNow) noteScreenTick()
     PlaybackRecorder.noteFilmFps(player.videoFormat?.frameRate ?: 0f)
     // The native FEL renderer hands frames straight to the video layer: its counters stay at zero, which is not a
     // measurement. Its own picture clock readings stand in for them.
@@ -85,6 +86,15 @@ internal fun PlayerRuntimeController.recordExoSample(player: ExoPlayer, position
     reportRecordingEnded(PlaybackRecorder.takeAutoStop())
 }
 
+/** One tick a second is enough to see where frames land and whether the screen keeps an even beat. */
+private fun PlayerRuntimeController.noteScreenTick() {
+    val refreshHz = runCatching {
+        context.getSystemService(android.hardware.display.DisplayManager::class.java)
+            ?.getDisplay(android.view.Display.DEFAULT_DISPLAY)?.refreshRate
+    }.getOrNull() ?: return
+    android.view.Choreographer.getInstance().postFrameCallback { timeNs -> PlaybackRecorder.onScreenTick(timeNs, refreshHz) }
+}
+
 /** The recorder keeps -1 for "not measured", so a real -1 ms is written as 0. */
 private fun felPictureOffsetMs(): Int {
     val offset = AmlFelPresentationStats.pictureOffsetMs
@@ -117,6 +127,9 @@ internal fun PlayerRuntimeController.recordMpvSample(
     PlaybackRecorder.noteMpvState(playing, stalled)
     if (playing || stalled) {
         PlayerStallWatch.mpvActive(MpvWorker.shared, 31 * System.identityHashCode(this) + currentStreamUrl.hashCode(), hasRenderedFirstFrame)
+    }
+    if (currentStreamUrl in mpvSoftwareDecodeStreamUrls) {
+        mpvDropMeter.note(currentStreamUrl, SystemClock.elapsedRealtime(), playing && !stalled && hasRenderedFirstFrame, frameDrops())
     }
     if (!PlaybackRecorder.isSampleDue(currentPlayerSettingsForReport.reportRecorderEnabled)) return
     PlaybackRecorder.checkRecordingLimits()

@@ -36,6 +36,7 @@ import com.nuvio.tv.ui.screens.player.autosync.AutoSyncVia
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.util.keepLtr
 import com.nuvio.tv.ui.v2.components.arcInset
+import com.nuvio.tv.ui.v2.components.playerPanelGrey
 import java.util.Locale
 import kotlin.math.abs
 import kotlinx.coroutines.delay
@@ -253,7 +254,7 @@ private fun SubtitleSyncStatusBlock(
         Text(
             text = stringResource(R.string.subtitle_auto_sync_select_addon_track),
             style = MaterialTheme.typography.bodySmall,
-            color = Color.White.copy(alpha = 0.6f),
+            color = playerPanelGrey(Color.White.copy(alpha = 0.6f)),
             modifier = Modifier.padding(start = 10.dp, end = 10.dp, top = 2.dp, bottom = 10.dp)
         )
         return
@@ -291,7 +292,7 @@ private fun SubtitleSyncStatusBlock(
                         Text(
                             text = stringResource(statLabel(stat.kind)),
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color.White.copy(alpha = 0.6f),
+                            color = playerPanelGrey(Color.White.copy(alpha = 0.6f)),
                             modifier = Modifier.weight(1f)
                         )
                         Text(

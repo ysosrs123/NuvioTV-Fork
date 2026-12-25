@@ -75,7 +75,10 @@ internal fun PlayerRuntimeController.releasePlayer(
     timing.mark("flush")
 
     timing.measure("audiofx") { notifyAudioSessionUpdate(false, offMain = trimBufferInBackground) }
-    timing.measure("route") { unregisterAudioDelayRouteCallback(offMain = trimBufferInBackground) }
+    timing.measure("route") {
+        unregisterAudioDelayRouteCallback(offMain = trimBufferInBackground)
+        unregisterMpvOutputGoneReceiver(offMain = trimBufferInBackground)
+    }
     audioRouteChangeJob?.cancel()
     audioRouteChangeJob = null
     audioRouteChangeFromRoute = null

@@ -54,7 +54,10 @@ internal object TrailerFormatNote {
 @Singleton
 class TrailerFormatFacts @Inject constructor() : ReportFactsProvider {
     override suspend fun reportFacts(): Map<String, String> =
-        TrailerFormatNote.latest?.let { mapOf("Last trailer" to it) }.orEmpty()
+        buildMap {
+            TrailerFormatNote.latest?.let { put("Last trailer", it) }
+            com.nuvio.tv.data.trailer.TrailerTries.line()?.let { put("Trailer look-ups", it) }
+        }
 }
 
 @Module

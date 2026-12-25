@@ -46,9 +46,8 @@ fun NuvioSideSheet(
         NuvioGlassSurface(GlassRole.PANEL, Modifier.width(width).fillMaxHeight(), playerPanel = true) {
             Column(
                 Modifier.fillMaxSize().padding(24.dp).focusRequester(focus)
-                    .focusProperties { onExit = { cancelFocusChange() } }.focusGroup(),
-                content = content
-            )
+                    .focusProperties { onExit = { cancelFocusChange() } }.focusGroup()
+            ) { PlayerPanelContent { content() } }
         }
     }
 }

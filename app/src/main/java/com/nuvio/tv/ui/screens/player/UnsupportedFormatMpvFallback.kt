@@ -2,6 +2,7 @@ package com.nuvio.tv.ui.screens.player
 
 import android.util.Log
 import androidx.media3.common.C
+import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.exoplayer.upstream.Loader
@@ -337,6 +338,12 @@ internal fun PlayerRuntimeController.switchToMpvForUnsupportedFormat(reason: Str
     if (!mpvFormatFallbackStreamUrls.add(url)) return false
     if (UnsupportedFormatMpvFallbackPolicy.needsSoftwareDecode(currentVideoTrackMimeType, currentVideoTrackCodecs)) {
         mpvSoftwareDecodeStreamUrls.add(url)
+        mpvSoftwareDecodeFormat = Format.Builder()
+            .setSampleMimeType(currentVideoTrackMimeType)
+            .setCodecs(currentVideoTrackCodecs)
+            .setWidth(currentVideoTrackWidth)
+            .setHeight(currentVideoTrackHeight)
+            .build()
     }
     Log.w(
         PlayerRuntimeController.TAG,

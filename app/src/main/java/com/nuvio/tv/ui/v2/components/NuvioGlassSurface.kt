@@ -162,6 +162,8 @@ fun Modifier.nuvioGlass(
     }
     val backdrop = if (role == GlassRole.MODAL) popupBackdrop?.state else LocalGlassBackdrop.current
     val cinematic = appearance?.visualStyle == VisualStyle.CINEMATIC_GLASS
+    val frostedPanel = if (playerPanel && role == GlassRole.PANEL && (playback || inPlayer) && !trailingEdgeOnly)
+        FrostedPlayerPanel.preset(appearance) else null
     val smoke = LocalGlassVideoSmoke.current.takeIf { cinematic && !playback && role != GlassRole.MODAL }
     val smoked = if (smoke != null) remember(smoke) { derivedStateOf { smoke.value >= 1f } }.value else false
     // Popup capture attaches on demand, after this consumer enters composition.
@@ -200,11 +202,11 @@ fun Modifier.nuvioGlass(
     val neutralGlass = clearGlass
     // Let the live picture supply playback's colour. Keep navigation artwork/accent
     // tint out of resting player surfaces; focus still uses the selected theme.
-    val tintMode = if (neutralBody || neutralGlass || playbackGlass || black) GlassTintMode.NEUTRAL
+    val tintMode = if (neutralBody || neutralGlass || playbackGlass || black || frostedPanel != null) GlassTintMode.NEUTRAL
         else glassMode ?: GlassTintMode.NEUTRAL
     val accentStops = com.nuvio.tv.ui.v2.appearance.rememberV2AccentStops()
     val transparency = appearance?.glassTransparencyPercent ?: 60
-    val bodyAlpha = remember(dark, black, role, glassBody, playback, transparency, cinematic, clearGlass, neutralBody, smokedStone, blackPlayerPanel, liquid) {
+    val bodyAlpha = remember(dark, black, role, glassBody, playback, transparency, cinematic, clearGlass, neutralBody, smokedStone, blackPlayerPanel, liquid, frostedPanel) {
         val legacyAlpha = when (role) {
             GlassRole.HUD -> if (playbackGlass) .38f else if (playback) .82f else .91f
             GlassRole.CONTROL -> if (playbackGlass) .18f else if (playback) .55f else if (dark) .80f else if (glassBody) .48f else .84f
@@ -212,7 +214,7 @@ fun Modifier.nuvioGlass(
             GlassRole.MODAL -> if (glassBody) .62f else .97f
             else -> if (playbackGlass) .28f else if (playback) .70f else if (dark) .94f else if (glassBody) .50f else .94f
         }
-        if (smokedStone) ObsidianGlass.SMOKED_ALPHA else if (blackPlayerPanel) com.nuvio.tv.ui.v2.appearance.PureBlackLook.PLAYER_ALPHA
+        if (frostedPanel != null) FrostedPlayerPanel.bodyAlpha(frostedPanel) else if (smokedStone) ObsidianGlass.SMOKED_ALPHA else if (blackPlayerPanel) com.nuvio.tv.ui.v2.appearance.PureBlackLook.PLAYER_ALPHA
             else if (black && !playback) 1f else if (neutralBody) .96f else if (clearGlass) clearGlassBodyAlpha(role, transparency)
             else if (cinematic) glassBodyAlpha(role, playback, legacyAlpha, transparency)
             else if (liquid && !playback) LiquidGlass.bodyAlpha(role, glassBody, legacyAlpha) else legacyAlpha
@@ -224,8 +226,10 @@ fun Modifier.nuvioGlass(
         (stoneBody ?: stoneTile)?.let { ObsidianGlass.Stone(it, onSelf = groupStone && !obsidianEdge) }
     }
     val background = remember(tokens, dark, black, obsidian, neutralGlass, playbackGlass, clearGlass, neutralBody, bodyAlpha, playback,
-        liquidPlayer, liquidSmoke, liquidTint) {
+        liquidPlayer, liquidSmoke, liquidTint, frostedPanel) {
         val alpha = bodyAlpha
+        if (frostedPanel != null) return@remember Brush.verticalGradient(
+            listOf(FrostedPlayerPanel.Top.copy(alpha = alpha), FrostedPlayerPanel.Bottom.copy(alpha = alpha)))
         if (liquidPlayer || liquidSmoke) return@remember SolidColor(com.nuvio.tv.ui.v2.appearance.LiquidTint.playerSmoke(liquidTint,
             if (liquidPlayer) com.nuvio.tv.ui.v2.appearance.LiquidTint.PLAYER_ALPHA else alpha))
         // A translucent body and lit rim give playback glass depth without copying
@@ -301,13 +305,13 @@ fun Modifier.nuvioGlass(
                 // Only surfaces that show the accent follow its fade; the rest never read it and are not redrawn.
                 val accentColors = if (tintMode == GlassTintMode.ACCENT || focused) accentStops() else listOf(accent)
                 val accentBrush = com.nuvio.tv.ui.theme.createThemeBrush(accentColors)
-                val reflection = if (clearGlass) Brush.verticalGradient(
+                val reflection = if (clearGlass && frostedPanel == null) Brush.verticalGradient(
                     0f to Color.White.copy(alpha = .065f),
                     .10f to Color.Transparent,
                     .92f to Color.Transparent,
                     1f to Color.White.copy(alpha = .015f)
-                ) else if (playbackGlass) Brush.verticalGradient(
-                    0f to Color.White.copy(alpha = if (role == GlassRole.CONTROL) .22f else .14f),
+                ) else if (playbackGlass || frostedPanel != null) Brush.verticalGradient(
+                    0f to Color.White.copy(alpha = if (frostedPanel != null) FrostedPlayerPanel.SHEEN else if (role == GlassRole.CONTROL) .22f else .14f),
                     .38f to Color.White.copy(alpha = .025f),
                     .72f to Color.Transparent,
                     1f to Color.White.copy(alpha = .06f)

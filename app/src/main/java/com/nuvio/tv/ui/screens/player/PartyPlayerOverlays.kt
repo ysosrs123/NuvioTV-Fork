@@ -33,6 +33,8 @@ import com.nuvio.tv.ui.screens.party.rememberPartyRuntime
 import com.nuvio.tv.ui.components.NuvioNoticePill
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
+import com.nuvio.tv.ui.v2.components.PlayerPanelContent
+import com.nuvio.tv.ui.v2.components.playerPanelGrey
 import kotlinx.coroutines.delay
 import com.nuvio.tv.ui.v2.components.arcSurface
 import com.nuvio.tv.ui.v2.components.SurfaceKind
@@ -74,6 +76,7 @@ internal fun PartyPanelOverlay(
                 .padding(NuvioTheme.spacing.xl),
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md),
         ) {
+            PlayerPanelContent {
             Text(
                 text = stringResource(R.string.party_title),
                 style = MaterialTheme.typography.headlineSmall,
@@ -93,7 +96,7 @@ internal fun PartyPanelOverlay(
                 Text(
                     text = stringResource(if (canCreate) R.string.party_create_description else R.string.party_not_available),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = NuvioTheme.colors.TextSecondary,
+                    color = playerPanelGrey(NuvioTheme.colors.TextSecondary),
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)) {
                     DialogButton(
@@ -116,6 +119,7 @@ internal fun PartyPanelOverlay(
                         modifier = if (canCreate) Modifier else Modifier.focusRequester(firstFocus),
                     )
                 }
+            }
             }
         }
     }

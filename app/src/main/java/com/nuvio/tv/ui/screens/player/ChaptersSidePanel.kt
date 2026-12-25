@@ -64,7 +64,9 @@ import com.nuvio.tv.ui.components.FocusScrollingText
 import com.nuvio.tv.ui.components.NuvioScrollDefaults
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
+import com.nuvio.tv.ui.v2.components.PlayerPanelContent
 import com.nuvio.tv.ui.v2.components.nuvioControlSurface
+import com.nuvio.tv.ui.v2.components.playerPanelGrey
 import com.nuvio.tv.ui.v2.player.v2PlayerPanel
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -136,6 +138,7 @@ internal fun ChaptersSidePanel(
             .clip(RoundedCornerShape(topStart = NuvioTheme.spacing.lg, bottomStart = NuvioTheme.spacing.lg))
             .then(if (v2) Modifier.v2PlayerPanel() else Modifier.arcSurface(SurfaceKind.PLAYER_PANEL, RoundedCornerShape(topStart = NuvioTheme.spacing.lg, bottomStart = NuvioTheme.spacing.lg), NuvioTheme.colors.BackgroundElevated))
     ) {
+        PlayerPanelContent {
         Column(modifier = Modifier.padding(NuvioTheme.spacing.xl)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -173,6 +176,7 @@ internal fun ChaptersSidePanel(
                 }
             }
             }
+        }
         }
     }
 }
@@ -274,7 +278,7 @@ private fun ChapterItem(
                     Text(
                         text = if (chapter.title != null) stringResource(R.string.player_chapter_number, chapter.number) else "",
                         style = MaterialTheme.typography.bodySmall,
-                        color = com.nuvio.tv.ui.v2.components.arcOriginalFocusContent(isFocused, NuvioTheme.extendedColors.textSecondary),
+                        color = com.nuvio.tv.ui.v2.components.arcOriginalFocusContent(isFocused, playerPanelGrey(NuvioTheme.extendedColors.textSecondary)),
                         maxLines = 1
                     )
                     if (isCurrent) {

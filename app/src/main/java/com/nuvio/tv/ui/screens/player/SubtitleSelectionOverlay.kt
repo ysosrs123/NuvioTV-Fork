@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.ui.v2.components.PlayerPanelContent
 import com.nuvio.tv.ui.v2.components.arcInset
 import com.nuvio.tv.data.local.SubtitleOutlineSize
 import com.nuvio.tv.data.local.next
@@ -11,6 +12,7 @@ import com.nuvio.tv.ui.screens.settings.subtitleOutlineSizeName
 import com.nuvio.tv.ui.components.PanelEyebrow
 import com.nuvio.tv.ui.components.PanelActionRow
 import com.nuvio.tv.ui.components.PlayerPanelRow
+import com.nuvio.tv.ui.v2.components.playerPanelGrey
 import com.nuvio.tv.ui.v2.player.v2PlayerPanel
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -385,6 +387,7 @@ internal fun SubtitleSelectionOverlay(
                 .v2PlayerPanel()
                 .padding(horizontal = 16.dp, vertical = 14.dp)
         ) {
+            PlayerPanelContent {
             PanelEyebrow(
                 text = stringResource(if (syncPageOpen) R.string.subtitle_sync_panel_title else R.string.subtitle_dialog_title)
             )
@@ -425,7 +428,7 @@ internal fun SubtitleSelectionOverlay(
                 val bitmapTrack = selectedAddonSubtitle == null && isBitmapSubtitleCodec(codec)
                 if (bitmapTrack) {
                     Text(stringResource(if (isUsingMpv) R.string.subtitle_bitmap_mpv_note else R.string.subtitle_bitmap_style_note), style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = .7f), modifier = Modifier.padding(bottom = 8.dp))
+                        color = playerPanelGrey(Color.White.copy(alpha = .7f)), modifier = Modifier.padding(bottom = 8.dp))
                 }
                 val dual = aiSubtitles.second != SecondSubtitleChoice.Off
                 if (dual) SecondStyleTabRows(secondTab = secondStyleTab, onTab = { secondStyleTab = it })
@@ -684,6 +687,7 @@ internal fun SubtitleSelectionOverlay(
                     }
                 }
             }
+            }
         }
     }
     if (visible && speechSubtitles.askDownload) {
@@ -788,7 +792,7 @@ private fun SubtitleStyleRail(
                     Text(
                         text = stringResource(R.string.subtitle_ass_style_note),
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.7f)
+                        color = playerPanelGrey(Color.White.copy(alpha = 0.7f))
                     )
                 }
             }
@@ -1065,7 +1069,7 @@ private fun OverlayLoadingCard(text: String) {
             Text(
                 text = text,
                 style = MaterialTheme.typography.bodyMedium,
-                color = NuvioTheme.colors.TextTertiary
+                color = playerPanelGrey(NuvioTheme.colors.TextTertiary)
             )
         }
     }
@@ -1081,7 +1085,7 @@ private fun OverlayEmptyCard(text: String) {
         Text(
             text = text,
             style = MaterialTheme.typography.bodyLarge,
-            color = NuvioTheme.colors.TextTertiary
+            color = playerPanelGrey(NuvioTheme.colors.TextTertiary)
         )
     }
 }

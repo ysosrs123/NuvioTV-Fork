@@ -132,4 +132,21 @@ class PlayerStartupPlaybackPolicyTest {
 
         assertEquals(PlayerStartupPlaybackPolicy.ReadyAction.None, transition.action)
     }
+
+    @Test
+    fun `READY after the sound output went away does not start the film`() {
+        val pause = PauseIntent().apply { holdForOutput() }
+        listOf(false, true).forEach { tunneled ->
+            val action = PlayerStartupPlaybackPolicy.onStateReady(
+                PlayerStartupPlaybackPolicy.ReadyState(
+                    shouldEnforceAutoplayOnFirstReady = false,
+                    hasRenderedFirstFrame = true,
+                    userPausedManually = pause.paused,
+                    startPaused = false,
+                    isTunneledPlayback = tunneled,
+                )
+            ).action
+            assertEquals(PlayerStartupPlaybackPolicy.ReadyAction.None, action)
+        }
+    }
 }

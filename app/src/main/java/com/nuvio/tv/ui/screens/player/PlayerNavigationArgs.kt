@@ -3,7 +3,6 @@ package com.nuvio.tv.ui.screens.player
 import androidx.lifecycle.SavedStateHandle
 import com.nuvio.tv.domain.model.toStreamClearKeys
 import org.json.JSONArray
-import java.net.URLDecoder
 
 internal data class PlayerNavigationArgs(
     val streamUrl: String,
@@ -63,57 +62,51 @@ internal data class PlayerNavigationArgs(
 
     companion object {
         fun from(savedStateHandle: SavedStateHandle): PlayerNavigationArgs {
-            fun decodedOrNull(key: String): String? {
-                val value = savedStateHandle.get<String>(key) ?: return null
-                if (value.isEmpty()) return null
-                // Stream metadata occasionally contains stray `%` or malformed escapes
-                // Fall back to the raw value rather
-                // than crashing the player on launch.
-                return runCatching { URLDecoder.decode(value, "UTF-8") }.getOrDefault(value)
-            }
+            // NavController has already decoded every value; a second pass turns "+" into a space.
+            fun textOrNull(key: String): String? =
+                savedStateHandle.get<String>(key)?.takeIf { it.isNotEmpty() }
 
             return PlayerNavigationArgs(
                 streamUrl = savedStateHandle.get<String>("streamUrl") ?: "",
-                title = decodedOrNull("title") ?: "",
-                streamName = decodedOrNull("streamName"),
-                year = decodedOrNull("year"),
-                headersJson = decodedOrNull("headers"),
-                // NavController already decodes these IDs.
+                title = textOrNull("title") ?: "",
+                streamName = textOrNull("streamName"),
+                year = textOrNull("year"),
+                headersJson = textOrNull("headers"),
                 contentId = savedStateHandle.get<String>("contentId")?.takeIf { it.isNotEmpty() },
                 contentType = savedStateHandle.get<String>("contentType")?.takeIf { it.isNotEmpty() },
-                contentName = decodedOrNull("contentName"),
-                poster = decodedOrNull("poster"),
-                backdrop = decodedOrNull("backdrop"),
-                logo = decodedOrNull("logo"),
+                contentName = textOrNull("contentName"),
+                poster = textOrNull("poster"),
+                backdrop = textOrNull("backdrop"),
+                logo = textOrNull("logo"),
                 videoId = savedStateHandle.get<String>("videoId")?.takeIf { it.isNotEmpty() },
                 initialSeason = savedStateHandle.get<String>("season")?.toIntOrNull(),
                 initialEpisode = savedStateHandle.get<String>("episode")?.toIntOrNull(),
-                initialEpisodeTitle = decodedOrNull("episodeTitle"),
+                initialEpisodeTitle = textOrNull("episodeTitle"),
                 bingeGroup = savedStateHandle.get<String>("bingeGroup")?.takeIf { it.isNotEmpty() },
-                filename = decodedOrNull("filename"),
+                filename = textOrNull("filename"),
                 videoHash = savedStateHandle.get<String>("videoHash")?.takeIf { it.isNotEmpty() },
                 videoSize = savedStateHandle.get<String>("videoSize")?.toLongOrNull(),
                 runtimeMinutes = savedStateHandle.get<String>("runtimeMinutes")?.toIntOrNull(),
                 startFromBeginning = savedStateHandle.get<String>("startFromBeginning")?.toBooleanStrictOrNull() == true,
-                addonName = decodedOrNull("addonName"),
-                addonLogo = decodedOrNull("addonLogo"),
-                streamDescription = decodedOrNull("streamDescription"),
+                addonName = textOrNull("addonName"),
+                addonLogo = textOrNull("addonLogo"),
+                streamDescription = textOrNull("streamDescription"),
                 infoHash = savedStateHandle.get<String>("infoHash")?.takeIf { it.isNotEmpty() },
                 fileIdx = savedStateHandle.get<String>("fileIdx")?.toIntOrNull(),
-                sourcesJson = decodedOrNull("sources"),
-                contentLanguage = decodedOrNull("contentLanguage"),
-                cloudSessionToken = decodedOrNull("cloudSessionToken"),
-                rememberedAudioLanguage = decodedOrNull("rememberedAudioLanguage"),
-                rememberedAudioName = decodedOrNull("rememberedAudioName"),
+                sourcesJson = textOrNull("sources"),
+                contentLanguage = textOrNull("contentLanguage"),
+                cloudSessionToken = textOrNull("cloudSessionToken"),
+                rememberedAudioLanguage = textOrNull("rememberedAudioLanguage"),
+                rememberedAudioName = textOrNull("rememberedAudioName"),
                 launchStartedAtMs = savedStateHandle.get<String>("launchStartedAtMs")?.toLongOrNull(),
                 profileId = savedStateHandle.get<String>("profileId")?.toIntOrNull(),
                 audioDelayMs = savedStateHandle.get<String>("audioDelayMs")?.toIntOrNull(),
-                audioDelayLanguage = decodedOrNull("audioDelayLanguage"),
+                audioDelayLanguage = textOrNull("audioDelayLanguage"),
                 fromLinkCache = savedStateHandle.get<String>("fromLinkCache")?.toBooleanStrictOrNull() == true,
                 autoPlayNav = savedStateHandle.get<String>("autoPlayNav")?.toBooleanStrictOrNull() == true,
-                streamType = decodedOrNull("streamType"),
+                streamType = textOrNull("streamType"),
                 // Re-normalized: the route is restored from saved state.
-                clearKeys = decodedOrNull("clearKeys").toStreamClearKeys()
+                clearKeys = textOrNull("clearKeys").toStreamClearKeys()
             )
         }
     }
