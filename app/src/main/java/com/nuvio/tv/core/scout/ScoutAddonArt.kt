@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -37,6 +38,9 @@ private const val LOOKUP_BUDGET_MS = 20_000L
 private const val SHOW_EVERY_MS = 15_000L
 private const val RETRY_AFTER_MS = 10L * 60 * 1000
 private const val KEPT_TITLES = 1_500
+
+/** Home listens again half a second after its rows change; art found in between is still told, once. */
+private const val LATE_LISTENER_MS = 5_000L
 
 /** One title's name and pictures from the viewer's metadata add-on; all null when the add-on has none. */
 @JsonClass(generateAdapter = true)
@@ -86,10 +90,20 @@ class ScoutAddonArt @Inject constructor(
     private val failedAt = HashMap<String, Long>()
     private var working = false
     private val found = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    @Volatile
+    private var foundAtNs: Long? = null
+    internal var nanoClock: () -> Long = System::nanoTime
 
     /** New art came in, or the choice was changed: rows with Scout titles read themselves again. */
     val changes: Flow<Unit> =
-        merge(found, store.profile.map { it.settings.addonArtwork }.distinctUntilChanged().drop(1).map { })
+        merge(found.onSubscription { if (foundJustNow()) emit(Unit) }, store.profile.map { it.settings.addonArtwork }.distinctUntilChanged().drop(1).map { })
+
+    private fun foundJustNow(): Boolean = foundAtNs?.let { nanoClock() - it < LATE_LISTENER_MS * 1_000_000 } == true
+
+    private fun tellFound() {
+        foundAtNs = nanoClock()
+        found.tryEmit(Unit)
+    }
 
     suspend fun isOn(): Boolean = store.profile.first().settings.addonArtwork
 
@@ -172,11 +186,11 @@ class ScoutAddonArt @Inject constructor(
                 if (news && now - shownAt >= SHOW_EVERY_MS) {
                     news = false
                     shownAt = now
-                    found.tryEmit(Unit)
+                    tellFound()
                 }
             }
             save()
-            if (news) found.tryEmit(Unit)
+            if (news) tellFound()
         }
     }
 

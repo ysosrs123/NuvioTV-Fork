@@ -32,7 +32,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -46,9 +45,12 @@ import androidx.lifecycle.viewModelScope
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
-import coil3.compose.AsyncImage
 import com.nuvio.tv.R
+import com.nuvio.tv.core.poster.CustomPosterScreen
 import com.nuvio.tv.core.scout.SCOUT_READY_SHOWS
+import com.nuvio.tv.core.scout.ScoutArtwork
+import com.nuvio.tv.core.scout.toPosterTitle
+import com.nuvio.tv.domain.model.ScoutPick
 import com.nuvio.tv.core.scout.SCOUT_NOT_FAMILY_FEELS
 import com.nuvio.tv.core.scout.ScoutMixBlend
 import com.nuvio.tv.core.scout.ScoutMixDecade
@@ -86,13 +88,16 @@ data class ScoutMixOwnState(
     val recipe: ScoutMixRecipe = ScoutMixRecipe(),
     val preview: ScoutMixPreview? = null,
     val finding: Boolean = true,
-    val making: Boolean = false
+    val making: Boolean = false,
+    /** The viewer's own posters for the shows found, by pick. */
+    val posters: Map<String, String> = emptyMap()
 )
 
 @HiltViewModel
 class ScoutMixOwnViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    private val builder: ScoutReadyMixBuilder
+    private val builder: ScoutReadyMixBuilder,
+    private val artwork: ScoutArtwork
 ) : ViewModel() {
     private val _state = MutableStateFlow(ScoutMixOwnState(recipe = ScoutMixRecipe.decode(savedStateHandle.get<String>("recipe")) ?: ScoutMixRecipe()))
     val state: StateFlow<ScoutMixOwnState> = _state.asStateFlow()
@@ -155,6 +160,10 @@ class ScoutMixOwnViewModel @Inject constructor(
                 null
             }
             _state.update { if (it.recipe == recipe) it.copy(preview = found, finding = false) else it }
+            val titles = found?.picks.orEmpty().take(SCOUT_READY_SHOWS).map(ScoutPick::toPosterTitle)
+            artwork.postersAsTheyCome(titles, CustomPosterScreen.COLLECTIONS).collect { posters ->
+                _state.update { if (it.recipe == recipe) it.copy(posters = posters) else it }
+            }
         }
     }
 }
@@ -304,10 +313,10 @@ fun ScoutMixOwnScreen(
                 userScrollEnabled = false
             ) {
                 items(picks, key = { it.key }) { pick ->
-                    AsyncImage(
-                        model = pick.poster,
-                        contentDescription = pick.name,
-                        contentScale = ContentScale.Crop,
+                    ScoutChosenPoster(
+                        chosen = state.posters[pick.key],
+                        poster = pick.poster,
+                        name = pick.name,
                         modifier = Modifier
                             .height(POSTER_HEIGHT)
                             .width(POSTER_HEIGHT * 2f / 3f)

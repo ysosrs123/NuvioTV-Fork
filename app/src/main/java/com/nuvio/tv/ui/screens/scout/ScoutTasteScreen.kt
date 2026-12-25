@@ -219,6 +219,7 @@ internal fun ScoutTasteBottom(
     val settings = state.profile.settings
     val showNudge = settings.ratingsEnabled && state.nudge != null
     val rowShown by viewModel.rowShown.collectAsState()
+    val posters by viewModel.posters.collectAsState()
     val row = (rowShown?.takeIf { it.profileId == state.profile.profileId }?.row ?: state.profile.settings.tasteRow).let { chosen ->
         when {
             chosen == SCOUT_ROW_LEARN && !showNudge -> SCOUT_ROW_TITLES
@@ -263,7 +264,7 @@ internal fun ScoutTasteBottom(
                 horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.lg)
             ) {
                 items(state.shaping, key = { it.id }) { title ->
-                    ScoutPosterTile(title, slot, onClick = { onOpenTitle(title.id, title.type) }, modifier = focus("taste_title_${title.id}"))
+                    ScoutPosterTile(title, posters[title.id], slot, onClick = { onOpenTitle(title.id, title.type) }, modifier = focus("taste_title_${title.id}"))
                 }
             }
         }
@@ -271,7 +272,7 @@ internal fun ScoutTasteBottom(
 }
 
 @Composable
-private fun ScoutPosterTile(title: ScoutShapingTitle, width: Dp, onClick: () -> Unit, modifier: Modifier) {
+private fun ScoutPosterTile(title: ScoutShapingTitle, chosen: String?, width: Dp, onClick: () -> Unit, modifier: Modifier) {
     var focused by remember { mutableStateOf(false) }
     val v2 = LocalV2Appearance.current != null
     val shape = RoundedCornerShape(NuvioTheme.radii.md)
@@ -290,10 +291,10 @@ private fun ScoutPosterTile(title: ScoutShapingTitle, width: Dp, onClick: () -> 
         )
     ) {
         Box(Modifier.fillMaxSize()) {
-            AsyncImage(
-                model = title.poster?.let { sizedHomeArtworkUrl(it, POSTER_IMAGE_WIDTH) },
-                contentDescription = title.name,
-                contentScale = ContentScale.Crop,
+            ScoutChosenPoster(
+                chosen = chosen,
+                poster = title.poster?.let { sizedHomeArtworkUrl(it, POSTER_IMAGE_WIDTH) },
+                name = title.name,
                 modifier = Modifier.fillMaxSize()
             )
             title.rating?.let { thumb ->

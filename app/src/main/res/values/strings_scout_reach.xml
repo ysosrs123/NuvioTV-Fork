@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scout_tmdb_unreachable">Scout can\'t reach TMDB right now</string>
+    <string name="scout_tmdb_unreachable_sub">Its titles come from there. If the rest of Arc loads, your internet provider may be blocking TMDB. Another DNS service can help.</string>
+</resources>

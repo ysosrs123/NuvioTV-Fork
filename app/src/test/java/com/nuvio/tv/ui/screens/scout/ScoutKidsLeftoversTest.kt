@@ -8,8 +8,10 @@ import com.nuvio.tv.core.scout.ScoutReadyMixBuilder
 import com.nuvio.tv.core.scout.ScoutWidened
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -22,6 +24,7 @@ class ScoutKidsLeftoversTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val builder = mockk<ScoutReadyMixBuilder>()
+    private val artwork = mockk<com.nuvio.tv.core.scout.ScoutArtwork> { every { postersAsTheyCome(any(), any()) } returns flowOf(emptyMap()) }
     private val nothing = ScoutMixPreview(emptyList(), ScoutWidened.NONE, true)
 
     @Test
@@ -30,7 +33,7 @@ class ScoutKidsLeftoversTest {
         coEvery { builder.limited() } coAnswers { answer.await() }
         coEvery { builder.preview(any(), any(), any()) } returns nothing
 
-        val model = ScoutMixOwnViewModel(SavedStateHandle(), builder)
+        val model = ScoutMixOwnViewModel(SavedStateHandle(), builder, artwork)
         advanceUntilIdle()
         coVerify(exactly = 0) { builder.preview(any(), any(), any()) }
 
@@ -47,7 +50,7 @@ class ScoutKidsLeftoversTest {
         coEvery { builder.limited() } returns false
         coEvery { builder.preview(any(), any(), any()) } returns nothing
 
-        ScoutMixOwnViewModel(SavedStateHandle(), builder)
+        ScoutMixOwnViewModel(SavedStateHandle(), builder, artwork)
         advanceUntilIdle()
         coVerify(exactly = 1) { builder.preview(ScoutMixRecipe(), any(), any()) }
     }
@@ -58,7 +61,7 @@ class ScoutKidsLeftoversTest {
         coEvery { builder.limited() } coAnswers { answer.await() }
         coEvery { builder.preview(any(), any(), any()) } returns nothing
 
-        val model = ScoutMixOwnViewModel(SavedStateHandle(), builder)
+        val model = ScoutMixOwnViewModel(SavedStateHandle(), builder, artwork)
         val blend = com.nuvio.tv.core.scout.ScoutMixBlend.entries.last()
         model.change { it.copy(blend = blend) }
         answer.complete(true)
@@ -83,7 +86,7 @@ class ScoutKidsLeftoversTest {
         coEvery { builder.preview(any(), any(), any()) } returns nothing
         coEvery { builder.own(any(), any()) } returns null
 
-        val model = ScoutMixOwnViewModel(SavedStateHandle(), builder)
+        val model = ScoutMixOwnViewModel(SavedStateHandle(), builder, artwork)
         model.mixIt("Mine")
         advanceUntilIdle()
         coVerify(exactly = 0) { builder.own(any(), any()) }

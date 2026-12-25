@@ -2,6 +2,9 @@ package com.nuvio.tv.ui.screens.scout
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nuvio.tv.core.poster.CustomPosterScreen
+import com.nuvio.tv.core.scout.ScoutArtwork
+import com.nuvio.tv.core.scout.ScoutPosterTitle
 import com.nuvio.tv.core.scout.ScoutEngine
 import com.nuvio.tv.core.scout.ScoutTasteProgress
 import com.nuvio.tv.core.scout.ScoutTasteRepository
@@ -25,7 +28,10 @@ import com.nuvio.tv.core.scout.scoutWatchScore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -121,7 +127,8 @@ class ScoutTasteViewModel @Inject constructor(
     private val store: ScoutStore,
     private val engine: ScoutEngine,
     private val taste: ScoutTasteRepository,
-    private val watchProgress: WatchProgressRepository
+    private val watchProgress: WatchProgressRepository,
+    private val artwork: ScoutArtwork
 ) : ViewModel() {
     private val progress = MutableStateFlow(ScoutTasteProgress(emptyList(), 0, 0))
     private val skipped = MutableStateFlow<Set<String>>(emptySet())
@@ -141,6 +148,14 @@ class ScoutTasteViewModel @Inject constructor(
             nudge = scoutNudge(pool, profile, skip)
         )
     }.flowOn(Dispatchers.Default).conflate().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ScoutTasteState())
+
+    /** The viewer's own posters for the titles that shape the taste, by title id. */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val posters: StateFlow<Map<String, String>> = state
+        .map { shown -> shown.shaping.map { ScoutPosterTitle(it.id, it.id, it.type != "movie", it.name, it.poster) } }
+        .distinctUntilChanged()
+        .flatMapLatest { titles -> artwork.postersAsTheyCome(titles, CustomPosterScreen.COLLECTIONS) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
     // The row shows at once from memory; the choice is saved once the viewer has rested on it, not on every move.
     // It is saved for the profile that made it, and still saved if the screen closes before the rest is over.

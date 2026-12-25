@@ -334,14 +334,19 @@ class ScoutPicksFinder @Inject constructor(
         }
     }
 
+    private val reach = ScoutReach()
+
+    /** TMDB did not answer Scout's latest question for titles. */
+    val tmdbUnreachable: Boolean get() = reach.unreachable
+
     fun surprisePool(): List<ScoutPick> = engine.pool.value?.picked.orEmpty().take(SURPRISE_FROM)
 
     suspend fun moreLike(pick: ScoutPick): List<ScoutPick> {
         val language = tmdbSettings.settings.first().language
         val key = BuildConfig.TMDB_API_KEY
-        val body = runCatching {
+        val body = reach.ask {
             if (pick.tv) tmdbApi.getTvRecommendations(pick.tmdbId, key, language) else tmdbApi.getMovieRecommendations(pick.tmdbId, key, language)
-        }.getOrNull()?.body()
+        }?.body()
         return body?.results.orEmpty().mapNotNull { it.toPick(pick.tv) }
     }
 
@@ -439,7 +444,7 @@ class ScoutPicksFinder @Inject constructor(
 
     private suspend fun discover(f: TmdbCollectionFilters, tv: Boolean, sortBy: String?, page: Int, language: String): List<ScoutPick> {
         val key = BuildConfig.TMDB_API_KEY
-        val body = runCatching {
+        val body = reach.ask {
             if (tv) tmdbApi.discoverTv(
                 apiKey = key, language = language, page = page, sortBy = sortBy ?: POPULAR,
                 firstAirDateLte = f.releaseDateLte, firstAirDateGte = f.releaseDateGte,
@@ -458,7 +463,7 @@ class ScoutPicksFinder @Inject constructor(
                 withRuntimeLte = f.withRuntimeLte, withRuntimeGte = f.withRuntimeGte,
                 certificationCountry = f.certificationCountry, certificationLte = f.certificationLte
             )
-        }.getOrNull()?.body()
+        }?.body()
         return body?.results.orEmpty().mapNotNull { it.toPick(tv) }
     }
 }

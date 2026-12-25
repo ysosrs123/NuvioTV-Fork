@@ -14,7 +14,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
-import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -52,7 +53,8 @@ class ScoutAddonArtTest {
     @Test
     fun `TMDB shows first, the add-on's art follows and is remembered`() = runBlocking {
         val art = art()
-        val told = async(start = CoroutineStart.UNDISPATCHED) { art.changes.first() }
+        // Unconfined: listening before the look-up starts, a change nobody hears is not kept.
+        val told = async(Dispatchers.Unconfined) { art.changes.first() }
         assertEquals(listOf(pick), art.forPicks(listOf(pick)))
         withTimeout(5_000) { told.await() }
         val dressed = art.forPicks(listOf(pick)).single()
@@ -62,6 +64,20 @@ class ScoutAddonArtTest {
         assertEquals("https://own/l.png", art.logoFor(pick))
         assertEquals("Own name", art().forPicks(listOf(pick)).single().name)
         verify(exactly = 1) { repository.getMetaFromPrimaryAddon(any(), any()) }
+    }
+
+    @Test
+    fun `a row that starts listening just after the art came is told, a later one is not`() = runBlocking {
+        val art = art()
+        var now = 0L
+        art.nanoClock = { now }
+        val told = async(Dispatchers.Unconfined) { art.changes.first() }
+        art.forPicks(listOf(pick))
+        withTimeout(5_000) { told.await() }
+        now = 1_000_000_000L
+        assertEquals(Unit, withTimeoutOrNull(5_000) { art.changes.first() })
+        now = 6_000_000_000L
+        assertEquals(null, withTimeoutOrNull(300) { art.changes.first() })
     }
 
     @Test
@@ -77,13 +93,13 @@ class ScoutAddonArtTest {
         every { repository.getMetaFromPrimaryAddon(any(), any()) } returns flowOf(NetworkResult.Error("down"))
         repeat(3) {
             assertEquals(pick, art.forPicks(listOf(pick)).single())
+            verify(timeout = 5_000, exactly = 1) { repository.getMetaFromPrimaryAddon(any(), any()) }
             delay(200)
         }
         verify(exactly = 1) { repository.getMetaFromPrimaryAddon(any(), any()) }
         coEvery { repository.primaryMetaAddonKey(any()) } returns "https://other"
         art.forPicks(listOf(pick))
-        delay(200)
-        verify(exactly = 2) { repository.getMetaFromPrimaryAddon(any(), any()) }
+        verify(timeout = 5_000, exactly = 2) { repository.getMetaFromPrimaryAddon(any(), any()) }
     }
 
     @Test

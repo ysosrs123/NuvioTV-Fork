@@ -85,6 +85,8 @@ data class ScoutScreenState(
     val everyone: Set<String> = emptySet(),
     val rowLoading: Boolean = true,
     val nothing: Boolean = false,
+    /** Nothing to show because TMDB did not answer, not because of the choices. */
+    val unreachable: Boolean = false,
     val hero: ScoutShownPick? = null,
     /** What is known about the row's titles, so a tile and the top of the page give the same reason. */
     val details: Map<String, ScoutPickDetail> = emptyMap(),
@@ -372,7 +374,7 @@ class ScoutViewModel @Inject constructor(
     private suspend fun warm(s: ScoutScreenState) {
         val picks = rowFor(s)
         val mood = s.answers.mood
-        if (s.kids && mood != null && picks.isEmpty()) _state.update { it.copy(emptyMoods = it.emptyMoods + s.moodKey(mood)) }
+        if (s.kids && mood != null && picks.isEmpty() && !finder.tmdbUnreachable) _state.update { it.copy(emptyMoods = it.emptyMoods + s.moodKey(mood)) }
         val top = picks.firstOrNull() ?: return
         coroutineScope {
             launch { finder.detail(top, s.answers.family)?.let { noteDetail(top.key, it) } }
@@ -405,7 +407,7 @@ class ScoutViewModel @Inject constructor(
             pick.key in ownPool && others.all { member -> member.pool?.picked.orEmpty().any { it.key == pick.key } }
         }.map { it.key }.toSet()
         _state.update {
-            it.copy(row = picks, rowTurn = nextRowTurn(it.row, picks, it.rowTurn), everyone = everyone, rowLoading = false, nothing = picks.isEmpty())
+            it.copy(row = picks, rowTurn = nextRowTurn(it.row, picks, it.rowTurn), everyone = everyone, rowLoading = false, nothing = picks.isEmpty(), unreachable = picks.isEmpty() && finder.tmdbUnreachable)
         }
         warmMoods()
         picks.firstOrNull()?.let { showHero(it) }
@@ -423,7 +425,7 @@ class ScoutViewModel @Inject constructor(
             answers.family
         )
         if (fresh.size < ROW_SIZE) fresh = (fresh + order(finder.fetch(answers, 1, relaxed = false), answers.family)).distinctBy { it.key }
-        if (fresh.size < ROW_SIZE / 2) fresh = (fresh + order(finder.fetch(answers, 1, relaxed = true), answers.family)).distinctBy { it.key }
+        if (fresh.size < ROW_SIZE / 2 && !finder.tmdbUnreachable) fresh = (fresh + order(finder.fetch(answers, 1, relaxed = true), answers.family)).distinctBy { it.key }
         if (answers.time != ScoutTime.QUICK_EPISODES && answers.time != ScoutTime.SHORT) return fresh.take(ROW_SIZE)
         val kept = ArrayList<ScoutPick>()
         var checks = 0
