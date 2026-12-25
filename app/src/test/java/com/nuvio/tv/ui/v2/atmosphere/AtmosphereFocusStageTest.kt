@@ -1,9 +1,12 @@
 package com.nuvio.tv.ui.v2.atmosphere
 
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.layout.LayoutCoordinates
 import com.nuvio.tv.core.atmosphere.motion.AtmosEnv
 import com.nuvio.tv.core.atmosphere.motion.AtmosMotion
 import com.nuvio.tv.core.atmosphere.motion.AtmosSink
+import io.mockk.mockk
+import java.lang.ref.WeakReference
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -25,6 +28,46 @@ class AtmosphereFocusStageTest {
         val seen = HashSet<Any>()
         Snapshot.observe(readObserver = { seen += it }, block = block)
         return seen
+    }
+
+    @Test
+    fun `pages opened and closed again are not kept by their cards' places`() {
+        val stage = AtmosphereFocusStage()
+        val pages = List(6) { WeakReference(openPage(stage)) }
+        val end = System.currentTimeMillis() + 10_000
+        while (pages.any { it.get() != null } && System.currentTimeMillis() < end) {
+            System.gc()
+            Thread.sleep(20)
+        }
+        assertEquals(0, pages.count { it.get() != null })
+    }
+
+    @Test
+    fun `a card on screen keeps its place`() {
+        val stage = AtmosphereFocusStage()
+        val card = Any()
+        val placed = PagePlace(card)
+        stage.placeFor(card).coords = placed
+        System.gc()
+        assertSame(placed, stage.placeFor(card).coords)
+    }
+
+    /** As on a page: the place reaches the card it belongs to. */
+    private class PagePlace(val card: Any) : LayoutCoordinates by anyPlace
+
+    private class CardOf(val page: Any)
+
+    private fun openPage(stage: AtmosphereFocusStage): Any {
+        val page = Any()
+        repeat(10) {
+            val card = CardOf(page)
+            stage.placeFor(card).coords = PagePlace(card)
+        }
+        return page
+    }
+
+    private companion object {
+        val anyPlace = mockk<LayoutCoordinates>()
     }
 
     @Test

@@ -96,4 +96,22 @@ class SystemPressureTest {
             SystemPressure.heldUpLine(2000, RECORDER_UNKNOWN, RECORDER_UNKNOWN, RECORDER_UNKNOWN, "reclaim=unknown", null, null)
         )
     }
+
+    @Test fun `a pause between two ticks is not a hold-up`() {
+        val ticks = ScreenTickGap()
+        assertEquals(0L, ticks.note(1_000L, playing = true))
+        ticks.forget()
+        assertEquals(0L, ticks.note(121_600L, playing = true))
+        assertEquals(0L, ticks.note(122_100L, playing = true))
+        assertEquals(8_000L, ticks.note(130_100L, playing = true))
+    }
+
+    @Test fun `ticks that arrive while the film is paused do not start a hold-up`() {
+        val ticks = ScreenTickGap()
+        ticks.note(1_000L, playing = true)
+        ticks.forget()
+        assertEquals(0L, ticks.note(1_200L, playing = false))
+        assertEquals(0L, ticks.note(61_200L, playing = true))
+        assertEquals(5_000L, ticks.note(66_200L, playing = true))
+    }
 }

@@ -37,6 +37,16 @@ class ProfileFactsTextTest {
     }
 
     @Test
+    fun `a sign-in Trakt refuses is said so`() {
+        val text = profilesText(
+            activeId = 1,
+            activeUsesMainAddons = false,
+            profiles = listOf(ProfileSignIns(1, simkl = false, simklAccount = null, trakt = true, traktAccount = null, traktRefused = true))
+        )
+        assertEquals("1, active 1 (main); Simkl none; Trakt p1 refused; shared account no", text)
+    }
+
+    @Test
     fun `one profile signed in is not shared and an unknown account is said so`() {
         val one = listOf(
             ProfileSignIns(1, simkl = true, simklAccount = null, trakt = false, traktAccount = null),

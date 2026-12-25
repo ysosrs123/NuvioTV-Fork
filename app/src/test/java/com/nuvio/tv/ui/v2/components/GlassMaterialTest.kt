@@ -49,7 +49,7 @@ class GlassMaterialTest {
 
     @Test fun `balanced retains the approved neutral player body opacity`() {
         assertEquals(.18f, glassBodyAlpha(GlassRole.CONTROL, true, .18f, 60), .0001f)
-        assertEquals(.28f, glassBodyAlpha(GlassRole.PANEL, true, .28f, 60), .0001f)
+        assertEquals(.75f, FrostedPlayerPanel.bodyAlpha(GlassPreset.BALANCED), .0001f)
         assertEquals(.38f, glassBodyAlpha(GlassRole.HUD, true, .38f, 60), .0001f)
     }
 

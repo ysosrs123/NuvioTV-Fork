@@ -815,6 +815,55 @@ class PartySessionTest {
     }
 
     @Test
+    fun `a host whose HDMI drops for a moment keeps the room, which pauses and goes on with it`() {
+        val sim = Sim()
+        val (host, guest, guestPlayer) = party(sim)
+        sim.advance(10_000)
+        host.player!!.wantsToPlay = false
+        sim.advance(3_000)
+        assertFalse(guestPlayer.wantsToPlay)
+        host.player!!.wantsToPlay = true
+        sim.advance(10_000)
+        assertEquals(PartyRole.HOST, host.state.role)
+        assertEquals(PartyRole.GUEST, guest.state.role)
+        assertTrue(guestPlayer.wantsToPlay)
+        assertTrue("gap ${gap(host.player!!, guestPlayer)}", gap(host.player!!, guestPlayer) <= 600)
+    }
+
+    @Test
+    fun `a host whose film stays paused hands the room over after the pause`() {
+        val sim = Sim()
+        val (host, guest, guestPlayer) = party(sim)
+        sim.advance(10_000)
+        host.player!!.wantsToPlay = false
+        sim.advance(15_000)
+        assertEquals(PartyRole.HOST, host.state.role)
+        host.player!!.isAway = true
+        sim.advance(3_000)
+        assertEquals(PartyRole.HOST, guest.state.role)
+        guestPlayer.play()
+        sim.advance(5_000)
+        assertTrue("the room plays on without the old host", guestPlayer.wantsToPlay)
+        assertFalse(host.player!!.wantsToPlay)
+    }
+
+    @Test
+    fun `a guest whose HDMI drops for a moment is held alone and catches up`() {
+        val sim = Sim()
+        val (host, guest, guestPlayer) = party(sim)
+        sim.advance(10_000)
+        guestPlayer.goAway()
+        sim.advance(3_000)
+        assertTrue("the room keeps playing", host.player!!.wantsToPlay)
+        guestPlayer.wantsToPlay = true
+        guestPlayer.isAway = false
+        sim.advance(20_000)
+        assertTrue(host.player!!.wantsToPlay)
+        assertEquals(PartyRole.GUEST, guest.state.role)
+        assertTrue("gap ${gap(host.player!!, guestPlayer)}", gap(host.player!!, guestPlayer) <= 600)
+    }
+
+    @Test
     fun `a guest joining an away host takes over from where the room was`() {
         val sim = Sim()
         val host = sim.device("Lounge")

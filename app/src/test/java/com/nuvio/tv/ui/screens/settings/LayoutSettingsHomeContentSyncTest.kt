@@ -60,7 +60,8 @@ class LayoutSettingsHomeContentSyncTest {
             trailerSettingsDataStore = mockk(relaxed = true),
             addonRepository = mockk(relaxed = true),
             metaRepository = mockk(relaxed = true),
-            homeCatalogSettingsSyncService = homeCatalogSync
+            homeCatalogSettingsSyncService = homeCatalogSync,
+            tvHomeRow = mockk(relaxed = true)
         )
         runCurrent()
         return viewModel

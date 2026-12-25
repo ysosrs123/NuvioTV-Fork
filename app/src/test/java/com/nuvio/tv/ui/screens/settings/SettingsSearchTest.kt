@@ -202,6 +202,13 @@ class SettingsSearchTest {
     }
 
     @Test
+    fun `the TV home screen row is offered only where that screen takes rows from apps`() {
+        val without = SETTINGS_SEARCH_ENTRIES.filterNot { it.onThisHomeScreen(tvHomeRows = false) }
+        assertEquals(listOf(R.string.layout_cw_tv_home), without.map { it.title })
+        assertTrue(SETTINGS_SEARCH_ENTRIES.all { it.onThisHomeScreen(tvHomeRows = true) })
+    }
+
+    @Test
     fun `rows of the Classic and Grid Home are not offered`() {
         val index = File(settingsFolder, "SettingsSearchIndex.kt").readText()
         assertEquals(emptyList<String>(), classicHomeRows.filter { "R.string.$it," in index })

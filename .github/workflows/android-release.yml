@@ -217,12 +217,16 @@ jobs:
             NUVIO_RELEASE_KEY_ALIAS
             NUVIO_RELEASE_KEY_PASSWORD
             TRAKT_CLIENT_ID
-            TRAKT_CLIENT_SECRET
           )
           for property_name in "${required_properties[@]}"; do
             if ! grep -Eq "^[[:space:]]*${property_name}[[:space:]]*=[[:space:]]*.+$" local.properties; then
               echo "Missing required property: ${property_name}" >&2
               exit 1
+            fi
+          done
+          for property_name in TRAKT_CLIENT_SECRET TRAKT_PREVIOUS_CLIENT_ID TRAKT_PREVIOUS_CLIENT_SECRET; do
+            if ! grep -Eq "^[[:space:]]*${property_name}[[:space:]]*=[[:space:]]*.+$" local.properties; then
+              echo "::notice::${property_name} is blank"
             fi
           done
 
