@@ -130,6 +130,23 @@ class NextToWatchProgressTest {
         assertEquals(e6Completed, anchored)
     }
 
+    @Test
+    fun `an episode left behind by the finished finale is not open to resume`() {
+        val e3Half = progress("e3", 1, 3, 500L, 1000L, lastWatched = 1_000L, progressPercent = 50f)
+        val e10Done = progress("e10", 1, 10, 1000L, 1000L, lastWatched = 2_000L, progressPercent = 100f)
+
+        assertEquals(emptyList<WatchProgress>(), resumableEntries(listOf(e3Half, e10Done), resumable, false))
+        assertEquals(emptyList<WatchProgress>(), resumableEntries(listOf(e3Half, e10Done), resumable, true))
+    }
+
+    @Test
+    fun `an episode started again after the finale stays open to resume`() {
+        val e10Done = progress("e10", 1, 10, 1000L, 1000L, lastWatched = 1_000L, progressPercent = 100f)
+        val e3Half = progress("e3", 1, 3, 500L, 1000L, lastWatched = 2_000L, progressPercent = 50f)
+
+        assertEquals(listOf(e3Half), resumableEntries(listOf(e3Half, e10Done), resumable, false))
+    }
+
     private val resumable: (WatchProgress) -> Boolean = { !it.isCompleted() && it.progressPercentage >= 0.02f }
 
     private fun progress(

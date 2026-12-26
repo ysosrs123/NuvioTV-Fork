@@ -19,18 +19,19 @@ import androidx.compose.ui.graphics.graphicsLayer
 internal fun LazyListScope.detailSection(
     key: String,
     contentType: String,
-    immediate: Boolean,
+    immediate: () -> Boolean,
     content: @Composable () -> Unit
 ) = item(key = key, contentType = contentType) {
+    val now = immediate()
     var appeared by rememberSaveable { mutableStateOf(false) }
     val opacity = animateFloatAsState(
-        targetValue = if (appeared || immediate) 1f else 0f,
-        animationSpec = tween(if (immediate) 0 else 180),
+        targetValue = if (appeared || now) 1f else 0f,
+        animationSpec = tween(if (now) 0 else 180),
         label = "detailSectionReveal"
     )
     LaunchedEffect(Unit) { appeared = true }
     Box(Modifier.fillMaxWidth().graphicsLayer {
         compositingStrategy = CompositingStrategy.ModulateAlpha
-        alpha = if (immediate) 1f else opacity.value
+        alpha = if (now) 1f else opacity.value
     }) { content() }
 }

@@ -61,19 +61,17 @@ import com.nuvio.tv.ui.util.dpadVerticalFastScroll
 import com.nuvio.tv.ui.util.localizedContentType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.withFrameNanos
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.tv.material3.Card
-import androidx.tv.material3.CardDefaults
+import com.nuvio.tv.ui.light.Card
+import com.nuvio.tv.ui.light.CardDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Tab
-import androidx.tv.material3.TabRow
+import com.nuvio.tv.ui.light.LightTabRow
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import com.nuvio.tv.domain.model.FolderViewMode
@@ -98,12 +96,12 @@ import com.nuvio.tv.ui.screens.home.ClassicHomeContent
 import com.nuvio.tv.ui.screens.home.toClassicFocusArtwork
 import com.nuvio.tv.ui.screens.home.ContinueWatchingItem
 import com.nuvio.tv.ui.screens.home.GridHomeContent
-import com.nuvio.tv.core.player.LocalBackgroundTrailerController
-import com.nuvio.tv.ui.screens.home.HeroBackdropState
 import com.nuvio.tv.ui.screens.home.HomeScreenFocusState
 import com.nuvio.tv.ui.screens.home.key
 import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.ui.screens.home.ModernHomeContent
+import com.nuvio.tv.ui.screens.home.posterOpener
+import com.nuvio.tv.ui.screens.home.rowPosterOpener
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.delay
@@ -146,21 +144,6 @@ fun FolderDetailScreen(
             Text(stringResource(R.string.folder_detail_not_found), color = NuvioTheme.colors.TextSecondary)
         }
         return
-    }
-
-    val homeState = uiState.followLayoutHomeState
-    val isContentReady = uiState.viewMode != FolderViewMode.FOLLOW_LAYOUT ||
-        (homeState != null && !(homeState.isLoading && homeState.catalogRows.isEmpty()))
-    if (isContentReady) {
-        val backgroundColor = NuvioTheme.colors.Background
-        val backgroundTrailerController = LocalBackgroundTrailerController.current
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .drawBehind {
-                    if (backgroundTrailerController?.activeRequest == null) drawRect(backgroundColor)
-                }
-        )
     }
 
     val isItemWatched: (MetaPreview) -> Boolean = remember(uiState.movieWatchedStatus) {
@@ -274,7 +257,9 @@ fun FolderDetailScreen(
     com.nuvio.tv.ui.components.posteroptions.PosterOptionsHost(
         state = posterOptionsState,
         controller = viewModel.posterOptions,
-        onNavigateToDetail = openDetail
+        onNavigateToDetail = remember(posterOptionsState.target, openDetail) {
+            rowPosterOpener(listOfNotNull(posterOptionsState.target), openDetail)
+        }
     )
 }
 
@@ -402,46 +387,41 @@ private fun TabbedGridContent(
         scoutAction?.invoke()
 
         if (uiState.tabs.size > 1) {
-            TabRow(
-                selectedTabIndex = uiState.selectedTabIndex,
+            LightTabRow(
+                count = uiState.tabs.size,
+                selected = uiState.selectedTabIndex,
+                onFocus = onSelectTab,
+                onClick = {
+                    onSelectTab(it)
+                    gridScrollToTopTrigger++
+                },
+                tabModifier = { index -> tabFocusRequesters.getOrNull(index)?.let { Modifier.focusRequester(it) } ?: Modifier },
                 modifier = Modifier
                     .focusRestorer {
                         tabFocusRequesters.getOrNull(uiState.selectedTabIndex) ?: FocusRequester.Default
                     }
-            ) {
-                uiState.tabs.forEachIndexed { index, tab ->
-                    Tab(
-                        selected = index == uiState.selectedTabIndex,
-                        onFocus = { onSelectTab(index) },
-                        onClick = {
-                            onSelectTab(index)
-                            gridScrollToTopTrigger++
-                        },
-                        modifier = if (index < tabFocusRequesters.size) {
-                            Modifier.focusRequester(tabFocusRequesters[index])
-                        } else Modifier
+            ) { index ->
+                uiState.tabs.getOrNull(index)?.let { tab ->
+                    Column(
+                        modifier = Modifier.padding(horizontal = NuvioTheme.spacing.lg, vertical = NuvioTheme.spacing.sm),
+                        horizontalAlignment = Alignment.Start
                     ) {
-                        Column(
-                            modifier = Modifier.padding(horizontal = NuvioTheme.spacing.lg, vertical = NuvioTheme.spacing.sm),
-                            horizontalAlignment = Alignment.Start
-                        ) {
-                            Text(
-                                text = if (tab.isAllTab) stringResource(R.string.collections_tab_all) else tab.label,
-                                style = MaterialTheme.typography.labelLarge
-                            )
-                            if (uiState.catalogTypeSuffixEnabled && tab.typeLabel.isNotBlank()) {
-                                val localizedType = when {
-                                    tab.isAllTab -> stringResource(R.string.collections_tab_combined)
-                                    tab.rawType.lowercase() == "movie" -> stringResource(R.string.type_movie)
-                                    tab.rawType.lowercase() == "series" -> stringResource(R.string.type_series)
-                                    else -> tab.typeLabel
-                                }
-                                Text(
-                                    text = localizedType,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = NuvioTheme.colors.TextTertiary
-                                )
+                        Text(
+                            text = if (tab.isAllTab) stringResource(R.string.collections_tab_all) else tab.label,
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                        if (uiState.catalogTypeSuffixEnabled && tab.typeLabel.isNotBlank()) {
+                            val localizedType = when {
+                                tab.isAllTab -> stringResource(R.string.collections_tab_combined)
+                                tab.rawType.lowercase() == "movie" -> stringResource(R.string.type_movie)
+                                tab.rawType.lowercase() == "series" -> stringResource(R.string.type_series)
+                                else -> tab.typeLabel
                             }
+                            Text(
+                                text = localizedType,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = NuvioTheme.colors.TextTertiary
+                            )
                         }
                     }
                 }
@@ -590,12 +570,7 @@ private fun TabbedGridContent(
                         showReleaseInfo = true,
                         onFocused = { lastFocusedItemKey = itemKey },
                         onClick = {
-                            HeroBackdropState.update(item.backdropUrl)
-                            onNavigateToDetail(
-                                item.id,
-                                item.apiType,
-                                currentTab.catalogRow.addonBaseUrl
-                            )
+                            posterOpener(onNavigateToDetail)(item, currentTab.catalogRow.addonBaseUrl)
                         },
                         onLongPress = {
                             lastFocusedItemKey = itemKey
@@ -920,7 +895,7 @@ private fun RowsContent(
                         val rowFocusRequester = rowFocusRequesters.getOrPut(rowKey) { FocusRequester() }
                         CatalogRowSection(
                             catalogRow = catalogRow,
-                            onItemClick = onNavigateToDetail,
+                            onItemClick = remember(catalogRow.items, onNavigateToDetail) { rowPosterOpener(catalogRow.items, onNavigateToDetail) },
                             onItemLongPress = onItemLongPress,
                             posterCardStyle = posterCardStyle,
                             focusedPosterBackdropExpandEnabled = focusedPosterBackdropExpandEnabled,

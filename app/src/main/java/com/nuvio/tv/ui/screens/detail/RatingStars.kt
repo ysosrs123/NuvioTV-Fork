@@ -52,6 +52,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min as minDp
 import androidx.tv.material3.Icon
+import com.nuvio.tv.ui.light.paintedLine
+import com.nuvio.tv.ui.light.paintedFill
 import com.nuvio.tv.R
 import com.nuvio.tv.core.tracking.TrackingRatings
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -79,12 +81,12 @@ internal fun RatingStars(
     var confirmArmed by remember { mutableStateOf(false) }
     val description = stringResource(R.string.rating_value, value.toString())
     val shape = RoundedCornerShape(NuvioTheme.radii.xl)
-    val container by animateColorAsState(
+    val container = animateColorAsState(
         targetValue = if (focused) NuvioTheme.colors.FocusBackground.copy(alpha = 0.32f) else Color.Transparent,
         animationSpec = tween(durationMillis = 180),
         label = "rating_stars_container"
     )
-    val border by animateColorAsState(
+    val border = animateColorAsState(
         targetValue = if (focused) NuvioTheme.colors.FocusRing else Color.Transparent,
         animationSpec = tween(durationMillis = 180),
         label = "rating_stars_border"
@@ -155,8 +157,8 @@ internal fun RatingStars(
                     }
                 }
                 .focusable()
-                .background(container, shape)
-                .border(NuvioTheme.spacing.xxs, border, shape)
+                .paintedFill(shape) { container.value }
+                .paintedLine(NuvioTheme.spacing.xxs, shape) { border.value }
                 .padding(horizontal = horizontalPadding, vertical = 14.dp),
             horizontalArrangement = Arrangement.spacedBy(fittedStarSize / 6)
         ) {

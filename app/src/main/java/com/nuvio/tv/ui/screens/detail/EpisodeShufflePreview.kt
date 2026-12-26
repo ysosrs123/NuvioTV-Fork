@@ -34,16 +34,16 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
-import androidx.tv.material3.Button
+import com.nuvio.tv.ui.components.PageDialog
+import com.nuvio.tv.ui.components.screenHeightHere
+import com.nuvio.tv.ui.light.Button
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
@@ -83,13 +83,13 @@ internal fun EpisodeShufflePreview(
     var acceptsSelectKey by remember { mutableStateOf(false) }
     var showPlayOptions by remember(episode.id) { mutableStateOf(false) }
     var restorePlayFocusToken by remember { mutableIntStateOf(0) }
-    val compact = LocalConfiguration.current.screenHeightDp < 600
 
-    Dialog(
+    PageDialog(
         onDismissRequest = { if (!starting) onBack() },
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
         AmbientDialogEffect { if (!starting) onBack() }
+        val compact = screenHeightHere() < 600.dp
         LaunchedEffect(canShuffleAgain) { playFocus.requestFocusAfterFrames() }
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
         SideEffect {

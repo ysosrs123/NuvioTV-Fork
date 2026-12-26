@@ -38,6 +38,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.nuvio.tv.ui.light.PaintedText
 import com.nuvio.tv.R
 import com.nuvio.tv.core.tracking.TrackingMediaReference
 import com.nuvio.tv.core.tracking.TrackingProviderId
@@ -174,7 +175,7 @@ internal fun RatingPanel(
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun RatingScore(value: Int) {
-    val color by animateColorAsState(
+    val color = animateColorAsState(
         targetValue = if (value > 0) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.TextTertiary,
         animationSpec = tween(durationMillis = 200),
         label = "rating_score_color"
@@ -194,11 +195,14 @@ private fun RatingScore(value: Int) {
             },
             label = "rating_score"
         ) { score ->
-            Text(
+            PaintedText(
                 text = if (score > 0) score.toString() else "–",
-                style = MaterialTheme.typography.displayMedium.copy(fontSize = 64.sp, lineHeight = 68.sp),
-                fontWeight = if (score > 0) FontWeight.Bold else FontWeight.Light,
-                color = color
+                style = MaterialTheme.typography.displayMedium.copy(
+                    fontSize = 64.sp,
+                    lineHeight = 68.sp,
+                    fontWeight = if (score > 0) FontWeight.Bold else FontWeight.Light
+                ),
+                color = { color.value }
             )
         }
         Text(

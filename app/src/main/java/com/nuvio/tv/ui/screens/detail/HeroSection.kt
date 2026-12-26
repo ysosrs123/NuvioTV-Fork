@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.detail
 
+import androidx.compose.ui.unit.Constraints
 import com.nuvio.tv.ui.v2.components.nuvioControlSurface
 import com.nuvio.tv.ui.components.SourceBadgeRow
 import com.nuvio.tv.core.util.formatRuntimeMinutes
@@ -93,12 +94,12 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.tv.material3.Border
-import androidx.tv.material3.Button
-import androidx.tv.material3.ButtonDefaults
+import com.nuvio.tv.ui.light.Button
+import com.nuvio.tv.ui.light.ButtonDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
-import androidx.tv.material3.IconButton
-import androidx.tv.material3.IconButtonDefaults
+import com.nuvio.tv.ui.light.IconButton
+import com.nuvio.tv.ui.light.IconButtonDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
@@ -523,17 +524,17 @@ internal fun HeroContentSection(
         label = "logoHideAlpha"
     )
     // Animate logo properties for trailer mode
-    val logoHeight by animateDpAsState(
+    val logoHeight = animateDpAsState(
         targetValue = if (isTrailerPlaying && !hideLogoDuringTrailer) 60.dp else HERO_LOGO_HEIGHT,
         animationSpec = tween(600),
         label = "logoHeight"
     )
-    val logoBottomPadding by animateDpAsState(
+    val logoBottomPadding = animateDpAsState(
         targetValue = if (isTrailerPlaying && !hideLogoDuringTrailer) NuvioTheme.spacing.xl else NuvioTheme.spacing.lg,
         animationSpec = tween(600),
         label = "logoPadding"
     )
-    val logoMaxWidth by animateFloatAsState(
+    val logoMaxWidth = animateFloatAsState(
         targetValue = if (isTrailerPlaying && !hideLogoDuringTrailer) 0.25f else 0.4f,
         animationSpec = tween(600),
         label = "logoWidth"
@@ -644,8 +645,15 @@ internal fun HeroContentSection(
             // Logo/Title — always visible during trailer, animates size
             if (shouldShowLogo) {
                 Box(
-                    modifier = Modifier.spaceBelow { logoSpace.value }.height(logoHeight).fillMaxWidth(logoMaxWidth)
-                        .padding(bottom = logoBottomPadding)
+                    modifier = Modifier
+                        .spaceBelow { logoSpace.value }
+                        .layout { measurable, constraints ->
+                            val wide = (constraints.maxWidth * logoMaxWidth.value).roundToInt()
+                            val high = logoHeight.value.roundToPx().coerceIn(constraints.minHeight, constraints.maxHeight)
+                            val gap = logoBottomPadding.value.roundToPx()
+                            val logo = measurable.measure(Constraints.fixed(wide, (high - gap).coerceAtLeast(0)))
+                            layout(wide, high) { logo.place(0, 0) }
+                        }
                         .graphicsLayer { alpha = logoHideAlpha },
                     contentAlignment = Alignment.CenterStart
                 ) {

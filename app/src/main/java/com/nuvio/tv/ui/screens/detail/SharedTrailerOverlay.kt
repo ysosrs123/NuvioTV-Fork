@@ -1,5 +1,9 @@
 package com.nuvio.tv.ui.screens.detail
 
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import com.nuvio.tv.ui.components.PageDialog
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.compose.animation.AnimatedVisibility
@@ -41,7 +45,6 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
@@ -92,7 +95,7 @@ fun SharedTrailerOverlay(
         }
     }
 
-    Dialog(
+    PageDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(
             usePlatformDefaultWidth = false,
@@ -294,7 +297,7 @@ fun TrailerSeekOverlay(
     } else {
         0f
     }
-    val animatedProgress by animateFloatAsState(
+    val animatedProgress = animateFloatAsState(
         targetValue = progress,
         animationSpec = tween(100),
         label = "trailerSeekProgress"
@@ -315,12 +318,11 @@ fun TrailerSeekOverlay(
                     .clip(RoundedCornerShape(3.dp))
                     .background(arcControlLine(Color.White.copy(alpha = 0.3f)))
             ) {
+                val played = NuvioTheme.colors.Secondary
                 Box(
-                    modifier = Modifier
-                        .fillMaxHeight()
-                        .fillMaxWidth(animatedProgress)
-                        .clip(RoundedCornerShape(3.dp))
-                        .background(NuvioTheme.colors.Secondary)
+                    modifier = Modifier.fillMaxSize().drawBehind {
+                        drawRoundRect(played, size = Size(size.width * animatedProgress.value, size.height), cornerRadius = CornerRadius(3.dp.toPx()))
+                    }
                 )
             }
     
