@@ -129,6 +129,10 @@ private fun PlaybackNavHost(
     val playbackUnavailable = com.nuvio.tv.ui.components.LocalPlaybackUnavailable.current
     val scoutNav: com.nuvio.tv.ui.screens.scout.ScoutNavViewModel = androidx.hilt.navigation.compose.hiltViewModel()
     val scoutMixNav: com.nuvio.tv.ui.screens.scout.ScoutMixNavViewModel = androidx.hilt.navigation.compose.hiltViewModel()
+
+    // The details page is opaque, so the page under it stays fully drawn while details fades over it.
+    fun coversPreviousScreen(route: String): Boolean = route.startsWith("detail/")
+
     fun isStreamToPlayer(from: String, to: String): Boolean {
         return from.startsWith("stream/") && to.startsWith("player/")
     }
@@ -166,6 +170,8 @@ private fun PlaybackNavHost(
             if ((isStreamToPlayer(from, to) && isAutoPlayNav) ||
                 (v2 && (from.startsWith("detail/") || to.startsWith("detail/")))) {
                 ExitTransition.None
+            } else if (coversPreviousScreen(to)) {
+                fadeOut(animationSpec = tween(transitionMs), targetAlpha = 1f)
             } else {
                 fadeOut(animationSpec = tween(transitionMs))
             }
@@ -179,6 +185,8 @@ private fun PlaybackNavHost(
             if ((isPlayerToStream(from, to) && isAutoPlayNav) ||
                 (v2 && (from.startsWith("detail/") || to.startsWith("detail/")))) {
                 EnterTransition.None
+            } else if (coversPreviousScreen(from)) {
+                fadeIn(animationSpec = tween(transitionMs), initialAlpha = 1f)
             } else {
                 fadeIn(animationSpec = tween(transitionMs))
             }
@@ -1694,8 +1702,8 @@ private fun PlaybackNavHost(
         ) {
             com.nuvio.tv.ui.screens.collection.FolderDetailScreen(
                 onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
-                    val heroBackdrop = HeroBackdropState.consumeAndClear()
-                    navController.navigate(Screen.Detail.createRoute(itemId, itemType, addonBaseUrl, heroBackdropUrl = heroBackdrop))
+                    val art = HeroBackdropState.consumeArtworkForTitle(itemId, itemType)
+                    navController.navigate(Screen.Detail.createRoute(itemId, itemType, addonBaseUrl, heroBackdropUrl = art?.backdropUrl, heroLogoUrl = art?.logoUrl))
                 },
                 onBack = { navController.popBackStack() }
             )
@@ -1784,7 +1792,8 @@ private fun PlaybackNavHost(
                 searchViewModel = searchViewModel,
                 viewModel = homeViewModel,
                 onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
-                    navController.navigate(Screen.Detail.createRoute(itemId, itemType, addonBaseUrl))
+                    val art = HeroBackdropState.consumeArtworkForTitle(itemId, itemType)
+                    navController.navigate(Screen.Detail.createRoute(itemId, itemType, addonBaseUrl, heroBackdropUrl = art?.backdropUrl, heroLogoUrl = art?.logoUrl))
                 },
                 onBackPress = { navController.popBackStack() }
             )

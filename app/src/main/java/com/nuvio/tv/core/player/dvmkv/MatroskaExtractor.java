@@ -131,6 +131,11 @@ public class MatroskaExtractor implements Extractor {
    */
   public interface DolbyVisionSampleTransformer {
 
+    /** Opt in to retaining an unmodified IDR for this track's decoder, including on resume. */
+    default boolean needsDolbyVisionIdr() {
+      return false;
+    }
+
     /**
      * Returns whether this transformer actually wants to process samples for the given track.
      */
@@ -284,6 +289,13 @@ public class MatroskaExtractor implements Extractor {
   private static final int BLOCK_STATE_HEADER = 1;
   private static final int BLOCK_STATE_DATA = 2;
 
+  /** Lives on a single track's Format, never shared between source files. */
+  public static final class DolbyVisionPrimer {
+    @Nullable public volatile byte[] idr;
+    private boolean pending = true;
+  }
+
+  private static final int MAX_DV_PEEK_BYTES = 1024 * 1024;
   // Bounds for the early DTS mime scan that peeks ahead right after the Tracks element.
   private static final int MAX_EARLY_AUDIO_SCAN_BYTES = 8 * 1024 * 1024;
   private static final int MAX_EARLY_DTS_FRAME_BYTES = 256 * 1024;
@@ -747,6 +759,9 @@ public class MatroskaExtractor implements Extractor {
   private boolean seekingByEstimate;
   @Nullable private EstimatedSeekMap estimatedSeekMap;
   private boolean resyncAfterEstimatedSeek;
+  @Nullable private SeekMap seekableMap;
+  // Where a seek has to start reading while the loader stands somewhere else, see jumpTarget().
+  private long pendingJumpPosition = C.INDEX_UNSET;
   private long estimateTargetUs = C.TIME_UNSET;
   private long estimateCorrectionPosition = C.INDEX_UNSET;
   private long currentClusterContentPosition = C.INDEX_UNSET;
@@ -967,6 +982,23 @@ public class MatroskaExtractor implements Extractor {
     resyncAfterEstimatedSeek = seekingByEstimate;
     estimateTargetUs = seekingByEstimate ? timeUs : C.TIME_UNSET;
     estimateCorrectionPosition = C.INDEX_UNSET;
+    pendingJumpPosition = jumpTarget(seekableMap, position, timeUs);
+  }
+
+  /**
+   * Media3 retries a load whose first open failed from where the previous load stopped reading, not
+   * from the position of the seek. Read on from there, a film resumed far in would first have to
+   * load everything before that point. Returns the position the seek belongs to, or
+   * {@link C#INDEX_UNSET} when the loader stands there already.
+   */
+  static long jumpTarget(@Nullable SeekMap seekMap, long position, long timeUs) {
+    if (seekMap == null || !seekMap.isSeekable()) {
+      return C.INDEX_UNSET;
+    }
+    SeekMap.SeekPoints points = seekMap.getSeekPoints(timeUs);
+    return position == points.first.position || position == points.second.position
+        ? C.INDEX_UNSET
+        : points.first.position;
   }
 
   // NuvioTV fork: extracted verbatim from the original seek() body so the
@@ -1090,6 +1122,14 @@ public class MatroskaExtractor implements Extractor {
 
   private int readFromInput(ExtractorInput input, PositionHolder seekPosition) throws IOException {
     inputLength = input.getLength();
+    if (pendingJumpPosition != C.INDEX_UNSET) {
+      // Kept until reading really starts there: this jump's own open can fail as well.
+      if (input.getPosition() != pendingJumpPosition) {
+        seekPosition.position = pendingJumpPosition;
+        return Extractor.RESULT_SEEK;
+      }
+      pendingJumpPosition = C.INDEX_UNSET;
+    }
     if (indexJumpTarget != C.INDEX_UNSET) {
       long target = indexJumpTarget;
       indexJumpTarget = C.INDEX_UNSET;
@@ -1659,6 +1699,7 @@ public class MatroskaExtractor implements Extractor {
           }
           if (!hasAnyCues || durationUs == C.TIME_UNSET) {
             // Cues are missing, empty, or duration is unknown.
+            seekableMap = estimatedSeekMap;
             extractorOutput.seekMap(
                 estimatedSeekMap != null ? estimatedSeekMap : new SeekMap.Unseekable(durationUs));
           } else {
@@ -1672,6 +1713,7 @@ public class MatroskaExtractor implements Extractor {
                     primarySeekTrackNumber,
                     segmentContentPosition,
                     segmentContentSize);
+            seekableMap = seekMap;
             extractorOutput.seekMap(seekMap);
           }
           sentSeekMap = true;
@@ -3467,6 +3509,7 @@ public class MatroskaExtractor implements Extractor {
       seekMap = estimatedSeekMap;
       seekingByEstimate = true;
     }
+    seekableMap = seekMap;
     checkNotNull(extractorOutput).seekMap(seekMap);
     sentSeekMap = true;
     for (int i = 0; i < tracks.size(); i++) {
@@ -3789,11 +3832,12 @@ public class MatroskaExtractor implements Extractor {
    * must be positioned right after the Tracks element (typically at the first cluster).
    * Peeks forward up to {@link #MAX_EARLY_AUDIO_SCAN_BYTES} looking for the first block of
    * each audio track awaiting analysis, and refines its format in place.
+   * Also keeps the first picture of a Dolby Vision track whose decoder asks for one.
    * Any failure leaves tracks provisional; the late refinement in writeSampleData() still
    * applies in that case. Never consumes input; always resets the peek position.
    */
   private void analyzePendingAudioTracksEarly(ExtractorInput input) {
-    if (!hasWaitingAudioTrack()) {
+    if (!needsEarlyScan(0)) {
       return;
     }
     input.resetPeekPosition();
@@ -3822,6 +3866,22 @@ public class MatroskaExtractor implements Extractor {
               && track.contentCompressionAlgorithm != CONTENT_COMPRESSION_ZLIB)
           || (track.waitingForEac3Analysis
               && track.contentCompressionAlgorithm != CONTENT_COMPRESSION_ZLIB)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private boolean needsEarlyScan(int cursor) {
+    if (hasWaitingAudioTrack()) {
+      return true;
+    }
+    if (cursor >= MAX_DV_PEEK_BYTES) {
+      return false;
+    }
+    for (int i = 0; i < tracks.size(); i++) {
+      Track track = tracks.valueAt(i);
+      if (track.primer != null && track.primer.pending) {
         return true;
       }
     }
@@ -3861,7 +3921,7 @@ public class MatroskaExtractor implements Extractor {
    */
   private void scanElementSequence(ExtractorInput input, int cursor, int sequenceEnd, int depth)
       throws IOException {
-    while (cursor < sequenceEnd && hasWaitingAudioTrack()) {
+    while (cursor < sequenceEnd && needsEarlyScan(cursor)) {
       if (!ensureScanBytes(input, cursor + MAX_EBML_HEADER_SIZE)) {
         return;
       }
@@ -3917,13 +3977,18 @@ public class MatroskaExtractor implements Extractor {
     int trackNumber = (int) readEbmlVintValue(dataStart, trackNumberLength);
     Track track = tracks.get(trackNumber);
     if (track == null || (!track.waitingForDtsAnalysis && track.dtsTypeBlocksToRead == 0
-        && !track.waitingForEac3Analysis && track.trueHdSamplesToAnalyze == 0)) {
+        && !track.waitingForEac3Analysis && track.trueHdSamplesToAnalyze == 0
+        && track.primer == null)) {
       return;
     }
     int pos = dataStart + trackNumberLength;
     if (pos + 3 > dataEnd || !ensureScanBytes(input, pos + 3)) return;
     int flags = earlyAudioScanBuffer[pos + 2] & 0xff;
     pos += 3;
+    if (track.primer != null) {
+      capturePrimer(input, track, flags, pos, dataEnd);
+      return;
+    }
     if (!track.waitingForDtsAnalysis && track.dtsTypeBlocksToRead == 0) {
       int headerLimit = min(dataEnd, pos + MAX_EARLY_DTS_BLOCK_HEADER_BYTES);
       if (!ensureScanBytes(input, headerLimit)) return;
@@ -3986,6 +4051,28 @@ public class MatroskaExtractor implements Extractor {
                 || DtsStreamType.of(track.format) != null
             ? 0
             : track.dtsTypeBlocksToRead - 1;
+  }
+
+  private void capturePrimer(ExtractorInput input, Track track, int flags, int pos, int dataEnd)
+      throws IOException {
+    DolbyVisionPrimer primer = track.primer;
+    if (primer == null || !primer.pending) {
+      return;
+    }
+    primer.pending = false;
+    if ((flags & 0x06) != 0 || dataEnd > MAX_DV_PEEK_BYTES || pos >= dataEnd
+        || !ensureScanBytes(input, dataEnd)) {
+      return;
+    }
+    byte[] sample = Arrays.copyOfRange(earlyAudioScanBuffer, pos, dataEnd);
+    try {
+      primer.idr =
+          convertLengthDelimitedSampleToAnnexB(
+              sample, sample.length, track.nalUnitLengthFieldLength, CODEC_ID_H265);
+    } catch (ParserException | RuntimeException e) {
+      // The audio tracks still need the rest of the scan.
+      Log.w(TAG, "Dolby Vision primer skipped: " + e.getMessage());
+    }
   }
 
   private static boolean refineTrueHdTrack(Track track, byte[] data, int offset, int limit) {
@@ -4453,6 +4540,7 @@ public class MatroskaExtractor implements Extractor {
     public int nalUnitLengthFieldLength;
     public boolean requiresDolbyVisionTransform;
     public boolean probeFirstSample;
+    @Nullable private DolbyVisionPrimer primer;
     public boolean isHevc;
     // Leading HEVC samples still to scan for an alternative transfer SEI.
     public int hevcAlternativeTransferSamplesToCheck = MAX_HEVC_ALTERNATIVE_TRANSFER_SAMPLES;
@@ -4891,6 +4979,14 @@ public class MatroskaExtractor implements Extractor {
       probeFirstSample =
           isHevc && dolbyVisionSampleTransformer != null && !hasContentEncryption
               && dolbyVisionSampleTransformer.probesFirstSample(codecs, dolbyVisionConfigBytes);
+      if (isHevc && !isWebm && !hasContentEncryption && drmInitData == null
+          && contentCompressionAlgorithm == CONTENT_COMPRESSION_NONE
+          && !requiresDolbyVisionTransform && "dvhe.08.03".equals(codecs)
+          && MimeTypes.VIDEO_DOLBY_VISION.equals(mimeType)
+          && dolbyVisionSampleTransformer != null && dolbyVisionSampleTransformer.needsDolbyVisionIdr()) {
+        primer = new DolbyVisionPrimer();
+        format = format.buildUpon().setCustomData(primer).build();
+      }
     }
 
     /** Forces any pending sample metadata to be flushed to the output. */

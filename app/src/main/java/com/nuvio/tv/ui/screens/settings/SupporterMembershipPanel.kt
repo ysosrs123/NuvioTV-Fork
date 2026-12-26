@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,27 +41,28 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.Button
-import androidx.tv.material3.ButtonDefaults
+import com.nuvio.tv.ui.light.Button
+import com.nuvio.tv.ui.light.ButtonDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.R
 import com.nuvio.tv.core.qr.QrCodeGenerator
+import com.nuvio.tv.data.repository.MembershipLink
 import com.nuvio.tv.domain.model.MemberTier
 import com.nuvio.tv.domain.model.MembershipOverview
 import com.nuvio.tv.domain.model.MembershipOverviewState
+import com.nuvio.tv.ui.components.LoadingIndicator
 import com.nuvio.tv.ui.components.badgeStyle
 import com.nuvio.tv.ui.components.rememberMemberBadgeGradientBrush
 import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
 import com.nuvio.tv.ui.theme.NuvioTheme
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 import com.nuvio.tv.ui.v2.components.arcSurface
 import com.nuvio.tv.ui.v2.components.arcLook
 import com.nuvio.tv.ui.v2.components.SurfaceKind
 import com.nuvio.tv.ui.v2.components.ArcLook
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 internal const val PatreonMembershipUrl = "https://www.patreon.com/settings/memberships"
 
@@ -72,7 +74,7 @@ private val MembershipTertiaryText = Color.White.copy(alpha = 0.52f)
 @Composable
 internal fun SupporterMembershipPanel(
     state: MembershipOverviewState,
-    supportUrl: String,
+    checkoutLink: MembershipLink?,
     actionFocusRequester: FocusRequester,
     backFocusRequester: FocusRequester,
     showQr: Boolean,
@@ -82,10 +84,13 @@ internal fun SupporterMembershipPanel(
     modifier: Modifier = Modifier
 ) {
     val manageMembership = state.overview?.subscriptionActive == true
-    val actionUrl = if (manageMembership) PatreonMembershipUrl else supportUrl
-    val qrBitmap = remember(actionUrl) {
-        runCatching { QrCodeGenerator.generate(actionUrl, 420) }.getOrNull()
-    }
+    val actionUrl = if (manageMembership) PatreonMembershipUrl else checkoutLink?.url
+    val qrBitmap = produceState<Bitmap?>(initialValue = null, actionUrl) {
+        value = null
+        value = actionUrl?.let { url ->
+            withContext(Dispatchers.Default) { runCatching { QrCodeGenerator.generate(url, 420) }.getOrNull() }
+        }
+    }.value
     val rotation = animateFloatAsState(
         targetValue = if (showQr) 180f else 0f,
         animationSpec = tween(durationMillis = 480),
@@ -117,6 +122,7 @@ internal fun SupporterMembershipPanel(
             state = state,
             actionFocusRequester = actionFocusRequester,
             manageMembership = manageMembership,
+            hasShownQr = hasShownQr.value,
             isVisible = !showQr,
             onShowQr = onShowQr,
             onRefresh = onRefresh,
@@ -131,6 +137,7 @@ internal fun SupporterMembershipPanel(
 
         MembershipPanelBack(
             qrBitmap = qrBitmap,
+            reference = checkoutLink?.reference,
             manageMembership = manageMembership,
             backFocusRequester = backFocusRequester,
             isVisible = showQr,
@@ -151,6 +158,7 @@ private fun MembershipPanelFront(
     state: MembershipOverviewState,
     actionFocusRequester: FocusRequester,
     manageMembership: Boolean,
+    hasShownQr: Boolean,
     isVisible: Boolean,
     onShowQr: () -> Unit,
     onRefresh: () -> Unit,
@@ -159,6 +167,7 @@ private fun MembershipPanelFront(
     val overview = state.overview
     val showPrimaryAction = !state.isLoading && overview != null
     val showRefresh = !state.isLoading && when {
+        hasShownQr -> true
         overview == null -> true
         state.hasError -> true
         overview.subscriptionActive -> true
@@ -282,7 +291,7 @@ private fun ConnectedMembershipContent() {
 @Composable
 private fun ActiveSubscriptionContent(overview: MembershipOverview) {
     val tier = overview.membershipLevel ?: overview.tier ?: MemberTier.SUPPORTER
-    val supporterSince = overview.supporterSince?.let(::formatMembershipDate)
+    val supporterSince = formatMembershipDate(overview.supporterSince)
 
     MembershipTierTitle(tier = tier)
     supporterSince?.let { date ->
@@ -298,7 +307,7 @@ private fun ActiveSubscriptionContent(overview: MembershipOverview) {
 @Composable
 private fun GrantMembershipContent(overview: MembershipOverview) {
     val tier = overview.grantTier ?: overview.tier ?: MemberTier.SUPPORTER
-    val supporterSince = overview.supporterSince?.let(::formatMembershipDate)
+    val supporterSince = formatMembershipDate(overview.supporterSince)
     MembershipTierTitle(tier = tier)
     supporterSince?.let { date ->
         Spacer(modifier = Modifier.height(16.dp))
@@ -439,6 +448,7 @@ private fun MembershipPrimaryButton(
 @Composable
 private fun MembershipPanelBack(
     qrBitmap: Bitmap?,
+    reference: String?,
     manageMembership: Boolean,
     backFocusRequester: FocusRequester,
     isVisible: Boolean,
@@ -465,15 +475,13 @@ private fun MembershipPanelBack(
         )
         Spacer(modifier = Modifier.height(10.dp))
         Text(
-            text = stringResource(
-                if (manageMembership) {
-                    R.string.supporter_membership_scan_manage_description
-                } else {
-                    R.string.supporter_membership_scan_support_description
-                }
-            ),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MembershipSecondaryText,
+            text = when {
+                manageMembership -> stringResource(R.string.supporter_membership_scan_manage_description)
+                reference != null -> stringResource(R.string.auth_qr_code_display, reference)
+                else -> stringResource(R.string.supporter_membership_scan_support_description)
+            },
+            style = if (reference == null) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleLarge,
+            color = if (reference == null) MembershipSecondaryText else MembershipPrimaryText,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(22.dp))
@@ -485,6 +493,10 @@ private fun MembershipPanelBack(
                     .size(220.dp)
                     .clip(RoundedCornerShape(NuvioTheme.spacing.xl))
             )
+        } else if (isVisible) {
+            Box(Modifier.size(220.dp), contentAlignment = Alignment.Center) {
+                LoadingIndicator(color = MembershipPrimaryText)
+            }
         }
         Spacer(modifier = Modifier.height(18.dp))
         val backModifier = Modifier
@@ -519,8 +531,3 @@ private fun MembershipPanelBack(
         }
     }
 }
-
-private fun formatMembershipDate(rawDate: String): String = runCatching {
-    val date = LocalDate.parse(rawDate.substringBefore('T'))
-    date.format(DateTimeFormatter.ofPattern("MMM d, uuuu", Locale.getDefault()))
-}.getOrDefault(rawDate)

@@ -1678,7 +1678,10 @@ internal fun PlayerRuntimeController.initializePlayer(
                     audioSinkStreamUrl = currentStreamUrl
                     sink.onConfigured = {
                         Handler(Looper.getMainLooper()).post {
-                            if (playbackSpeedAwareAudioSink === sink) refreshAudioDelayFormatClass("sound format change")
+                            if (playbackSpeedAwareAudioSink === sink) {
+                                refreshAudioDelayFormatClass("sound format change")
+                                updateAudioControlAvailability()
+                            }
                         }
                     }
                 },
@@ -3187,6 +3190,8 @@ internal fun PlayerRuntimeController.initializePlayer(
                 currentExoAnalyticsListener = null
                 audioSinkStuckDetector.reset()
                 val exoAnalyticsListenerForStream = object : AnalyticsListener {
+                    private var askedToPlay = this@apply.playWhenReady
+
                     override fun onAudioTrackInitialized(
                         eventTime: AnalyticsListener.EventTime,
                         audioTrackConfig: androidx.media3.exoplayer.audio.AudioSink.AudioTrackConfig
@@ -3336,6 +3341,8 @@ internal fun PlayerRuntimeController.initializePlayer(
                         playWhenReady: Boolean,
                         reason: Int
                     ) {
+                        val wasPlaying = askedToPlay
+                        askedToPlay = playWhenReady
                         val exit = teardownTiming
                         if (exit != null) {
                             exit.measure("pauseanalytics") {
@@ -3347,7 +3354,7 @@ internal fun PlayerRuntimeController.initializePlayer(
                         if (_exoPlayer === this@apply) {
                             pauseIntent.onPlayWhenReady(playWhenReady)
                             if (!playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY) {
-                                onSoundOutputGone()
+                                onSoundOutputGone(wasPlaying)
                             }
                             PlaybackConnectionEvents.refusals.onPlayWhenReady(playWhenReady, SystemClock.elapsedRealtime())
                         }
@@ -3808,6 +3815,7 @@ internal fun PlayerRuntimeController.resetAddonSubtitleStateForNewStream() {
     stopSidecarAddonSubtitle(clearView = true)
     _uiState.update {
         it.copy(
+            subtitleTracks = emptyList(),
             addonSubtitles = emptyList(),
             selectedAddonSubtitle = null,
             selectedSubtitleTrackIndex = -1,
@@ -4066,7 +4074,7 @@ private class SubtitleOffsetRenderersFactory(
         for (vc1RestampRenderer in vc1RestampTmp) {
             if (vc1RestampRenderer::class.java == MediaCodecVideoRenderer::class.java) {
                 val vc1RestampBuilder = MediaCodecVideoRenderer.Builder(context)
-                    .setCodecAdapterFactory(getCodecAdapterFactory())
+                    .setCodecAdapterFactory(OmxDvPrimingAdapter.factory(getCodecAdapterFactory()))
                     .setMediaCodecSelector(mediaCodecSelector)
                     .setAllowedJoiningTimeMs(allowedVideoJoiningTimeMs)
                     .setEnableDecoderFallback(enableDecoderFallback)

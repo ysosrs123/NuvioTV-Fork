@@ -37,7 +37,6 @@ import androidx.compose.foundation.lazy.LazyListPrefetchStrategy
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -92,8 +91,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nuvio.tv.core.util.parseEpisodeReleaseLocalDate
 import androidx.tv.material3.Border
-import androidx.tv.material3.Card
-import androidx.tv.material3.CardDefaults
+import com.nuvio.tv.ui.light.Card
+import com.nuvio.tv.ui.light.CardDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
@@ -185,30 +184,23 @@ fun SeasonTabs(
     }
     val lazyListState = rememberLazyListState(initialFirstVisibleItemIndex = initialSeasonIndex)
 
-    var lastAppliedSeason by remember { mutableStateOf(selectedSeason) }
-    var lastFocusedSeason by remember { mutableStateOf(selectedSeason) }
-    val seasonFocusRequesters = remember { mutableMapOf<Int, FocusRequester>() }
-    if (lastAppliedSeason != selectedSeason) {
-        lastAppliedSeason = selectedSeason
-        lastFocusedSeason = selectedSeason
-    }
-
     var pendingSeason by remember { mutableStateOf<Int?>(null) }
     var seasonRowHasFocus by remember { mutableStateOf(false) }
     var lastHorizontalKeyRepeatTime by remember { mutableStateOf(0L) }
     val currentOnSeasonSelected by rememberUpdatedState(onSeasonSelected)
+    val currentFocusEnabled by rememberUpdatedState(isFocusEnabled)
     val currentOnSeasonLongPress by rememberUpdatedState(onSeasonLongPress)
     val onTabClick: (Int) -> Unit = remember { { season -> currentOnSeasonSelected(season) } }
     val onTabLongPress: (Int) -> Unit = remember { { season -> currentOnSeasonLongPress(season) } }
     val onTabFocused: (Int, Boolean) -> Unit = remember {
         { season, isSelected ->
-            lastFocusedSeason = season
-            if (!isSelected) {
-                pendingSeason = season
-            } else if (pendingSeason != null) {
-                pendingSeason = null
+            if (currentFocusEnabled) {
+                pendingSeason = if (isSelected) null else season
             }
         }
+    }
+    LaunchedEffect(isFocusEnabled) {
+        if (!isFocusEnabled) pendingSeason = null
     }
     LaunchedEffect(pendingSeason) {
         val target = pendingSeason ?: return@LaunchedEffect
@@ -222,13 +214,6 @@ fun SeasonTabs(
         val selectedIndex = sortedSeasons.indexOf(selectedSeason)
         if (seasonRowHasFocus || selectedIndex < 0) return@LaunchedEffect
         lazyListState.requestScrollToItem(selectedIndex)
-    }
-
-    val restorerRequester = remember(lastFocusedSeason, selectedSeason, selectedTabFocusRequester) {
-        when {
-            lastFocusedSeason == selectedSeason -> selectedTabFocusRequester
-            else -> seasonFocusRequesters.getOrPut(lastFocusedSeason) { FocusRequester() }
-        }
     }
 
     val compact = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null
@@ -271,11 +256,13 @@ fun SeasonTabs(
                     }
                     false
                 }
-                .focusRestorer {
-                    if (pendingSeason != null) {
-                        FocusRequester.Cancel
-                    } else {
-                        restorerRequester
+                .focusProperties {
+                    onEnter = {
+                        if (pendingSeason != null) {
+                            cancelFocusChange()
+                        } else {
+                            selectedTabFocusRequester.requestFocus()
+                        }
                     }
                 }
                 .focusGroup(),
@@ -293,7 +280,7 @@ fun SeasonTabs(
                 val seasonFocusRequester = if (isSelected) {
                     selectedTabFocusRequester
                 } else {
-                    remember(season) { seasonFocusRequesters.getOrPut(season) { FocusRequester() } }
+                    remember(season) { FocusRequester() }
                 }
                 SeasonTab(
                     season = season,

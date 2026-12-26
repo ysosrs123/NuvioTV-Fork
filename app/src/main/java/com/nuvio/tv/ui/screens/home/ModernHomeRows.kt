@@ -128,6 +128,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -207,6 +208,7 @@ import com.nuvio.tv.ui.util.rememberLongPressKeyTracker
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.withTimeoutOrNull
 
 private const val MODERN_HORIZONTAL_FOCUS_DEBOUNCE_MS = 250L
 private const val POSTER_PREFETCH_DISTANCE = 5
@@ -346,6 +348,13 @@ internal class RowFocusGlide {
     var showing by mutableStateOf(false)
         private set
     var ringSize by mutableStateOf(IntSize.Zero)
+    // The focused card's own moving width, where it has one: read in the same frame the card is measured with it.
+    var cardWidth by mutableStateOf<State<Dp>?>(null)
+    // How much wider than the focused card the ring still is, on its way from a wider or narrower one.
+    private val extraWidth = Animatable(0f)
+    // The expanded card focus left, while it closes, and the width it closes to.
+    private var closingKey: Any? = null
+    private var closedWidth = 0
     // Null until the focused card reports its shape, so the ring never shows square corners first.
     var ringShape by mutableStateOf<Shape?>(null)
     private var listState: LazyListState? = null
@@ -368,10 +377,16 @@ internal class RowFocusGlide {
         val info = listState.layoutInfo
         val left = info.visibleItemsInfo.firstOrNull { it.index == previous }
         val shrink = shrinkAhead(previous, index, left?.size ?: 0, widthAtFocus)
+        val reopened = info.visibleItemsInfo.firstOrNull { it.index == index }?.key?.takeIf { it == closingKey }
+        val closedTo = closedWidth
+        if (shrink > 0) {
+            closingKey = left?.key
+            closedWidth = widthAtFocus
+        }
         focusedIndex = index
         focusedKey = info.visibleItemsInfo.firstOrNull { it.index == index }?.key
         val card = cardOffset(index, info) ?: return
-        widthAtFocus = card.second
+        widthAtFocus = if (reopened != null) closedTo else card.second
         if (previous != index) landingCount.intValue++
         showing = true
         val move = ++moves
@@ -382,22 +397,31 @@ internal class RowFocusGlide {
         lastMoveAt = now
         if (from == null || previous == index) {
             gliding = false
-            scope.launch(start = CoroutineStart.UNDISPATCHED) { ringX.snapTo(card.first.toFloat()) }
+            scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                if (from == null) extraWidth.snapTo(0f)
+                ringX.snapTo(card.first.toFloat())
+            }
             return
         }
-        val to = restingOffset(card.first - shrink, card.second, info)
+        val to = restingOffset(card.first - shrinkToCome(), card.second, info)
         val glide = if (gap < ROW_GLIDE_MS) {
             tween<Float>(gap.toInt().coerceAtLeast(MIN_HELD_GLIDE_MS), easing = LinearEasing)
         } else {
             tween(ROW_GLIDE_MS, easing = LinearOutSlowInEasing)
         }
+        val extra = extraWidth.value + if (left != null) left.size - card.second else 0
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            extraWidth.snapTo(extra)
             ringX.snapTo(from)
             gliding = true
+            if (extra != 0f) launch { extraWidth.animateTo(0f, glide) }
             ringX.animateTo(to, glide)
-            // Stay where the card will rest until the row has finished sliding it there.
+            // Stay where the card will rest until the row has finished sliding it there and the card left behind
+            // has closed.
             snapshotFlow { listState.isScrollInProgress }.first { !it }
+            withTimeoutOrNull(CARD_CLOSE_WAIT_MS) { snapshotFlow { shrinkToCome() }.first { it == 0 } }
             if (move != moves) return@launch
+            closingKey = null
             // Rows with cards of different widths can rest a little elsewhere: glide the rest of the way.
             val rest = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }?.offset?.toFloat()
             if (rest != null && abs(rest - ringX.value) > 1f) {
@@ -407,8 +431,23 @@ internal class RowFocusGlide {
         }
     }
 
+    /** How much further the focused card still moves towards the row's start because the card before it closes. */
+    fun shrinkToCome(): Int {
+        val key = closingKey ?: return 0
+        val closing = listState?.layoutInfo?.visibleItemsInfo?.firstOrNull { it.key == key } ?: return 0
+        if (closing.index >= focusedIndex) return 0
+        return (closing.size - closedWidth).coerceAtLeast(0)
+    }
+
+    /** The ring's width; read while laying out the ring only. */
+    fun ringWidth(density: Density): Int {
+        val card = cardWidth?.let { width -> with(density) { width.value.roundToPx() } } ?: ringSize.width
+        return (card + extraWidth.value.roundToInt()).coerceAtLeast(0)
+    }
+
     fun clear() {
         widthAtFocus = 0
+        closingKey = null
         focusedIndex = -1
         focusedKey = null
         moves++
@@ -469,8 +508,40 @@ internal fun shrinkAhead(previous: Int, index: Int, previousWidth: Int, previous
     if (previous in 0 until index && previousWidthAtFocus > 0 && previousWidth > previousWidthAtFocus)
         previousWidth - previousWidthAtFocus else 0
 
+/**
+ * How far a row whose ring stays put scrolls to bring the focused card between [low] and [high]. [shrinkToCome] is how
+ * much the card before it still has to close: that much of the way needs no scrolling.
+ */
+internal fun stationaryScrollDistance(
+    offset: Float,
+    size: Float,
+    low: Float,
+    high: Float,
+    shrinkToCome: Int,
+    isRtl: Boolean
+): Float {
+    val resting = if (isRtl) offset + shrinkToCome else offset - shrinkToCome
+    return when {
+        abs(size) > high - low -> if (isRtl) resting + size - high else resting - low
+        resting < low -> resting - low
+        resting + size > high -> resting + size - high
+        else -> 0f
+    }
+}
+
+/** Whether a card shows its wide picture: while it is open, and until it has closed to the poster's width again. */
+internal class WideCardArtwork {
+    private var shown = false
+
+    fun shows(expanded: Boolean, widthMoving: Boolean): Boolean {
+        shown = expanded || (shown && widthMoving)
+        return shown
+    }
+}
+
 internal const val ROW_GLIDE_MS = 180
 private const val SETTLE_GLIDE_MS = 120
+private const val CARD_CLOSE_WAIT_MS = 600L
 private val ROW_END_PADDING = 52.dp
 private const val MIN_HELD_GLIDE_MS = 32
 
@@ -482,7 +553,10 @@ internal fun Modifier.rowFocusRing(focused: Boolean, shape: Shape): Modifier {
     val glide = LocalRowFocusGlide.current
     if (glide == null || v2FocusDrawsOwnEdge()) return nuvioV2Focus(focused, shape, stationary = true)
     if (!focused) return this
-    SideEffect { glide.ringShape = shape }
+    SideEffect {
+        glide.ringShape = shape
+        glide.cardWidth = null
+    }
     val reportSize = remember(glide) { { size: IntSize -> glide.ringSize = size } }
     return onSizeChanged(reportSize)
 }
@@ -490,14 +564,21 @@ internal fun Modifier.rowFocusRing(focused: Boolean, shape: Shape): Modifier {
 /**
  * As [rowFocusRing], with focus never read in composition: the card reports its shape and size to the
  * row when it gains focus. Where the card draws its own V2 edge, [rowOwnFocusEdge] gives it to the card.
+ * A card whose width moves passes it as [width].
  */
 @Composable
-internal fun Modifier.rowFocusRing(focused: State<Boolean>, shape: Shape): Modifier {
+internal fun Modifier.rowFocusRing(focused: State<Boolean>, shape: Shape, width: State<Dp>? = null): Modifier {
     val glide = LocalRowFocusGlide.current
     if (glide == null || v2FocusDrawsOwnEdge()) return this
     val report = remember(glide) { RowRingReport(glide) }
     report.shape = shape
-    SideEffect { if (report.focused) glide.ringShape = shape }
+    report.width = width
+    SideEffect {
+        if (report.focused) {
+            glide.ringShape = shape
+            glide.cardWidth = width
+        }
+    }
     return then(report.modifier)
 }
 
@@ -511,6 +592,7 @@ internal fun rowOwnFocusEdge(focused: State<Boolean>, shape: Shape): OwnFocusEdg
 
 private class RowRingReport(private val glide: RowFocusGlide) {
     var shape: Shape? = null
+    var width: State<Dp>? = null
     var focused = false
         private set
     // The card's own coordinates: their size is the size it was last measured at, also in a reused slot.
@@ -523,6 +605,7 @@ private class RowRingReport(private val glide: RowFocusGlide) {
             focused = it.isFocused
             if (focused) {
                 shape?.let { ringShape -> glide.ringShape = ringShape }
+                glide.cardWidth = width
                 coordinates?.takeIf { coords -> coords.isAttached }?.size
                     ?.takeIf { size -> size != IntSize.Zero }
                     ?.let { size -> glide.ringSize = size }
@@ -556,8 +639,9 @@ private fun RowFocusRing(glide: RowFocusGlide, startPaddingPx: Int) {
             // Sized while laying out, in the same pass that measures the focused card.
             .layout { measurable, _ ->
                 val size = glide.ringSize
-                val placeable = measurable.measure(Constraints.fixed(size.width, size.height))
-                layout(size.width, size.height) { if (size != IntSize.Zero) placeable.place(0, 0) }
+                val width = glide.ringWidth(this)
+                val placeable = measurable.measure(Constraints.fixed(width, size.height))
+                layout(width, size.height) { if (size != IntSize.Zero) placeable.place(0, 0) }
             }
             .nuvioV2Focus(focused = true, shape = shape, stationary = true, landing = { glide.landings })
     )
@@ -837,13 +921,12 @@ private fun ModernCatalogRowItem(
             when (payload) {
                 is ModernPayload.Catalog -> {
                     if (!payload.itemId.startsWith("__placeholder_")) {
-                        // Capture the clicked title, not the deliberately delayed hero image.
-                        HeroBackdropState.updateForTitle(
-                            payload.itemId, payload.itemType,
-                            enrichedBackdropUrl ?: item.metaPreview?.backdropUrl,
-                            enrichedLogoUrl ?: item.metaPreview?.logo,
-                            enrichedMeta?.description ?: item.metaPreview?.description
-                        )
+                        // The hero follows focus with a delay, so its picture only counts when it is this card's.
+                        item.metaPreview?.let { preview ->
+                            HeroBackdropState.updateForPoster(
+                                preview, item.heroOwnerKey(), enrichedMeta, enrichedMeta?.description ?: preview.description
+                            )
+                        }
                         onNavigateToDetail(
                             payload.itemId,
                             payload.itemType,
@@ -1285,6 +1368,7 @@ internal fun ModernRowSection(
         val layoutDirection = LocalLayoutDirection.current
         val isRtl = layoutDirection == LayoutDirection.Rtl
         val stationaryPosterFocus = LocalV2Appearance.current != null
+        val focusGlide = remember { RowFocusGlide() }
         val horizontalBringIntoViewSpec = remember(density, defaultBringIntoViewSpec, rowStartPadding, isRtl, stationaryPosterFocus) {
             val parentStartOffsetPx = with(density) { rowStartPadding.roundToPx() }
             val parentEndOffsetPx = with(density) { ROW_END_PADDING.roundToPx() }
@@ -1305,12 +1389,7 @@ internal fun ModernRowSection(
                         // to the edge you are heading for, then stays there while the row slides.
                         val low = (if (isRtl) parentEndOffsetPx else parentStartOffsetPx).toFloat()
                         val high = containerSize - (if (isRtl) parentStartOffsetPx else parentEndOffsetPx)
-                        return when {
-                            childSize > high - low -> if (isRtl) offset + size - high else offset - low
-                            offset < low -> offset - low
-                            offset + size > high -> offset + size - high
-                            else -> 0f
-                        }
+                        return stationaryScrollDistance(offset, size, low, high, focusGlide.shrinkToCome(), isRtl)
                     }
                     if (isRtl) {
                         val childSmallerThanParent = childSize <= containerSize
@@ -1388,7 +1467,6 @@ internal fun ModernRowSection(
         }
 
         val rowHasFocus = remember(rowKey) { mutableStateOf(false) }
-        val focusGlide = remember { RowFocusGlide() }
         val focusGlideScope = rememberCoroutineScope()
         CompositionLocalProvider(
             LocalBringIntoViewSpec provides horizontalBringIntoViewSpec,
@@ -1505,12 +1583,7 @@ internal fun ModernRowSection(
                     when (val payload = item.payload) {
                         is ModernPayload.ContinueWatching -> {
                             val comingUp = row.key == MODERN_COMING_UP_ROW_KEY
-                            val openComingUp = remember(onNavigateToDetail) {
-                                { cw: ContinueWatchingItem ->
-                                    (cw as? ContinueWatchingItem.NextUp)?.info?.let { onNavigateToDetail(it.contentId, it.contentType, "") }
-                                    Unit
-                                }
-                            }
+                            val openComingUp = remember(onNavigateToDetail) { comingUpOpener(onNavigateToDetail) }
                             ModernContinueWatchingRowItem(
                                 payload = payload,
                                 requester = requester,
@@ -1726,6 +1799,8 @@ private fun ModernCarouselCard(
     } else {
         rememberUpdatedState(targetCardWidth)
     }
+    val wideArtwork = remember { WideCardArtwork() }
+    val showsWideArtwork = focusedPosterBackdropExpandEnabled && wideArtwork.shows(isBackdropExpanded, cardWidthMoving)
     // Freeze the logo URL for row cards - enrichment updates must not cause flickering.
     // The first non-blank value wins and is never replaced.
     // Primary source of truth is the data-layer frozen value (survives navigation);
@@ -1766,10 +1841,10 @@ private fun ModernCarouselCard(
     val payload = item.payload as? ModernPayload.CollectionFolder
     val isCollectionFolder = item.payload is ModernPayload.CollectionFolder
     val effectiveIgnoreLandscapePoster = alwaysShowLandscapeClearlogo
-    val useLandscapeAsExpanded = focusedPosterBackdropExpandEnabled && isBackdropExpanded &&
+    val useLandscapeAsExpanded = showsWideArtwork &&
         !alwaysShowLandscapeClearlogo &&
         !item.metaPreview?.landscapePoster.isNullOrBlank()
-    val baseImageUrl = if (focusedPosterBackdropExpandEnabled && isBackdropExpanded) {
+    val baseImageUrl = if (showsWideArtwork) {
         if (useLandscapeOverlayTreatment) {
             if (effectiveIgnoreLandscapePoster) {
                 effectiveBackdropUrl ?: item.heroPreview.backdrop ?: item.imageUrl ?: item.heroPreview.poster
@@ -1801,7 +1876,7 @@ private fun ModernCarouselCard(
     // Use the selected artwork's target, not the largest possible card. A portrait
     // decoded to the expanded landscape width uses ~7x the pixels it displays.
     // The target changes only at expansion boundaries, never on animation frames.
-    val maxRequestCardWidth = if (focusedPosterBackdropExpandEnabled && isBackdropExpanded) {
+    val maxRequestCardWidth = if (showsWideArtwork) {
         maxOf(cardWidth, expandedCardWidth)
     } else {
         cardWidth
@@ -1815,8 +1890,7 @@ private fun ModernCarouselCard(
 
     val homeImagePriority = com.nuvio.tv.core.image.LocalHomePosterPriority.current
     val revalidationKey = com.nuvio.tv.core.image.rememberImageRevalidationKey(imageUrl)
-    val showsLandscapeArtwork = useLandscapeOverlayTreatment ||
-        (focusedPosterBackdropExpandEnabled && isBackdropExpanded)
+    val showsLandscapeArtwork = useLandscapeOverlayTreatment || showsWideArtwork
     var failedWithoutFallback by remember(imageUrl) { mutableStateOf(false) }
     val lateFallbackUrl = if (failedWithoutFallback) {
         item.metaPreview?.posterFallbackUrl(imageUrl, landscapeCard = showsLandscapeArtwork)
@@ -1887,7 +1961,7 @@ private fun ModernCarouselCard(
             (useLandscapeOverlayTreatment && !effectiveIgnoreLandscapePoster &&
                 !item.metaPreview?.landscapePoster.isNullOrBlank()))
     val showTitleOverlay =
-        (useLandscapeOverlayTreatment || isBackdropExpanded) &&
+        (useLandscapeOverlayTreatment || showsWideArtwork) &&
             !isCollectionFolder &&
             cardTitleOverlayVisible(
                 artworkCarriesTitle = fitPortraitArtwork || showsLandscapePoster,
@@ -1979,7 +2053,7 @@ private fun ModernCarouselCard(
                 .height(cardHeight)
                 // One description per card: the artwork, badges and overlays inside are not read one by one.
                 .semantics { contentDescription = cardDescription }
-                .rowFocusRing(focusedState, cardShape)
+                .rowFocusRing(focusedState, cardShape, animatedCardWidthState)
                 .atmosphereFocusDetail(atmosphereStage, focusedState)
                 .noirDollySource(com.nuvio.tv.ui.v2.atmosphere.LocalNoirDolly.current, focusedState)
                 .focusRequester(focusRequester)
@@ -2264,7 +2338,8 @@ private fun ModernCarouselCard(
             }
         }
 
-        if (showLabels && item.title.isNotBlank() && payload?.scoutMix == null) {
+        val reservesLabelSpace = item.imageUrl.isPlaceholder()
+        if (showLabels && (item.title.isNotBlank() || reservesLabelSpace) && payload?.scoutMix == null) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -2279,7 +2354,7 @@ private fun ModernCarouselCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                item.subtitle?.takeIf { it.isNotBlank() }?.let { subtitle ->
+                (item.subtitle?.takeIf { it.isNotBlank() } ?: "".takeIf { reservesLabelSpace })?.let { subtitle ->
                     Spacer(modifier = Modifier.height(NuvioTheme.spacing.xxs))
                     Text(
                         text = subtitle,

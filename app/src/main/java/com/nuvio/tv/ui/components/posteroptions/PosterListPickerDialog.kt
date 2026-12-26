@@ -21,6 +21,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -106,7 +107,9 @@ fun PosterListPickerDialog(
 ) {
     val sources = remember(tabs, preferredSourceId) { listPickerSources(tabs, preferredSourceId) }
     val isSplit = sources.size > 1
-    var shownKey by remember(sources) { mutableStateOf(sources.firstOrNull()?.key) }
+    var shownKey by remember { mutableStateOf<String?>(null) }
+    val shown = sources.firstOrNull { it.key == shownKey } ?: sources.firstOrNull()
+    var returnToLists by remember { mutableStateOf(false) }
     val sourceRequesters = remember(sources) { sources.associate { it.key to FocusRequester() } }
     val firstListRequester = remember { FocusRequester() }
     val listsRequester = remember { FocusRequester() }
@@ -119,7 +122,7 @@ fun PosterListPickerDialog(
         width = if (isSplit) 820.dp else 500.dp,
         usePlatformDefaultWidth = !isSplit
     ) {
-        LaunchedEffect(Unit) {
+        LaunchedEffect(isSplit, sources.isNotEmpty()) {
             if (sources.isNotEmpty()) {
                 requestFocusWhenReady(
                     if (isSplit) sourceRequesters.getValue(sources.first().key) else firstListRequester
@@ -135,8 +138,7 @@ fun PosterListPickerDialog(
         }
 
         val rowsAlpha = if (isPending) 0.6f else 1f
-        if (isSplit) {
-            val shown = sources.firstOrNull { it.key == shownKey } ?: sources.first()
+        if (isSplit && shown != null) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -157,7 +159,10 @@ fun PosterListPickerDialog(
                             source = source,
                             membership = membership,
                             isShown = source.key == shown.key,
-                            onFocused = { shownKey = source.key },
+                            onFocused = {
+                                shownKey = source.key
+                                returnToLists = false
+                            },
                             onClick = { listsRequester.requestFocus() },
                             focusRequester = sourceRequesters.getValue(source.key)
                         )
@@ -170,9 +175,11 @@ fun PosterListPickerDialog(
                     onToggle = onToggle,
                     firstListRequester = firstListRequester,
                     withService = false,
+                    startRequester = sourceRequesters[shown.key] ?: FocusRequester.Default,
                     endRequester = saveRequester,
                     modifier = Modifier
                         .weight(1f)
+                        .onFocusChanged { if (it.hasFocus) returnToLists = true }
                         .focusRequester(listsRequester)
                         .focusRestorer(firstListRequester)
                 )
@@ -198,7 +205,13 @@ fun PosterListPickerDialog(
             label = if (isPending) stringResource(R.string.action_saving) else stringResource(R.string.action_save),
             onClick = onSave,
             enabled = !isPending,
-            modifier = if (isSplit) Modifier.focusProperties { up = listsRequester } else Modifier,
+            modifier = if (isSplit) {
+                Modifier.focusProperties {
+                    up = if (returnToLists) listsRequester else shown?.let { sourceRequesters[it.key] } ?: FocusRequester.Default
+                }
+            } else {
+                Modifier
+            },
             focusRequester = saveRequester
         )
     }
@@ -240,6 +253,7 @@ private fun ListRows(
     onToggle: (String) -> Unit,
     firstListRequester: FocusRequester,
     withService: Boolean,
+    startRequester: FocusRequester = FocusRequester.Default,
     endRequester: FocusRequester = FocusRequester.Default,
     modifier: Modifier = Modifier
 ) {
@@ -254,7 +268,11 @@ private fun ListRows(
                 title = if (withService) tab.localizedMembershipTitle() else tab.localizedTitle(),
                 selected = checked,
                 onClick = { if (!isPending) onToggle(tab.key) },
-                modifier = Modifier.focusProperties { end = endRequester }.semantics {
+                modifier = Modifier.focusProperties {
+                    start = startRequester
+                    end = endRequester
+                    if (tab.key == tabs.lastOrNull()?.key) down = endRequester
+                }.semantics {
                     role = Role.Checkbox
                     toggleableState = if (checked) ToggleableState.On else ToggleableState.Off
                 },

@@ -121,6 +121,7 @@ internal fun MetaDetailsSkeleton(
     sourceLineEnabled: Boolean = false,
     ratingsExpected: Boolean = false,
     description: String? = null,
+    textHeld: Boolean = false,
     opening: com.nuvio.tv.ui.screens.detail.HeroOpening = remember { com.nuvio.tv.ui.screens.detail.HeroOpening() }
 ) {
     val shimmerBrush = rememberShimmerFill(backdropAware = backdropAware)
@@ -144,6 +145,7 @@ internal fun MetaDetailsSkeleton(
                     sourceLineEnabled = sourceLineEnabled,
                     ratingsExpected = ratingsExpected,
                     description = description,
+                    textHeld = textHeld,
                     opening = opening
                 )
             }
@@ -184,6 +186,7 @@ private fun MetaHeroSkeleton(
     sourceLineEnabled: Boolean,
     ratingsExpected: Boolean,
     description: String?,
+    textHeld: Boolean,
     opening: com.nuvio.tv.ui.screens.detail.HeroOpening
 ) {
     val v2 = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null
@@ -197,7 +200,7 @@ private fun MetaHeroSkeleton(
     val textPlan = com.nuvio.tv.ui.screens.detail.rememberHeroTextPlan(
         opening = opening,
         description = description,
-        textHeld = false,
+        textHeld = textHeld,
         sourceLineEnabled = sourceLineEnabled,
         ratingsExpected = ratingsExpected
     )

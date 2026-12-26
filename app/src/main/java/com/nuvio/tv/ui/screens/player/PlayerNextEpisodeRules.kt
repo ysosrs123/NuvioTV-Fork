@@ -88,9 +88,9 @@ object PlayerNextEpisodeRules {
             if (durationMs <= 0L) return false
 
             // Use the same post-credits detection as the skip-credits button so
-            // the next-episode card never appears over a post-credits scene.
-            val latestOutro = outroSegments.maxByOrNull { it.endTime }
-            val postCreditsScene = latestOutro?.followingPostCreditsScene(skipIntervals, durationMs)
+            // the next-episode card never appears over a known post-credits scene.
+            val latestOutro = outroSegments.maxBy { it.endTime }
+            val postCreditsScene = latestOutro.followingPostCreditsScene(skipIntervals, durationMs)
 
             if (postCreditsScene != null) {
                 val sceneEndMs = (postCreditsScene.endTime * 1_000.0).toLong()
@@ -98,12 +98,11 @@ object PlayerNextEpisodeRules {
                 val userTriggerMs = userThresholdPositionMs(
                     durationMs, thresholdMode, thresholdPercent, thresholdMinutesBeforeEnd
                 )
-                // A guessed scene is only the time left after the credits, so the user's threshold decides.
-                return if (postCreditsScene.provider == "heuristic") {
-                    positionMs >= userTriggerMs
-                } else {
-                    positionMs >= maxOf(sceneEndMs, userTriggerMs)
-                }
+                // A guessed scene follows the user's threshold, but never before the credits start.
+                // A known scene holds the card until it ends.
+                val isGuess = postCreditsScene.provider == "heuristic"
+                val earliestCardMs = if (isGuess) (latestOutro.startTime * 1_000.0).toLong() else sceneEndMs
+                return positionMs >= maxOf(earliestCardMs, userTriggerMs)
             }
 
             val latestOutroEndMs = (outroSegments.maxOf { it.endTime } * 1_000.0).toLong()

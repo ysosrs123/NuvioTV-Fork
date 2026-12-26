@@ -2,9 +2,11 @@ package com.nuvio.tv.core.player
 
 import androidx.media3.common.C
 import androidx.media3.common.Format
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.ParsableByteArray
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.container.DolbyVisionConfig
+import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import com.nuvio.tv.core.player.dvmkv.MatroskaExtractor
 import java.io.ByteArrayOutputStream
 
@@ -205,6 +207,11 @@ internal class DolbyVisionMatroskaTransformer(
             )
         }
     }
+
+    override fun needsDolbyVisionIdr(): Boolean = runCatching {
+        MediaCodecSelector.DEFAULT.getDecoderInfos(MimeTypes.VIDEO_DOLBY_VISION, false, false)
+            .any { it.name == OMX_DV_ST_DECODER }
+    }.getOrDefault(false)
 
     override fun shouldTransform(codecs: String?, dolbyVisionConfigBytes: ByteArray?): Boolean {
         if (stripHdr10PlusSei) return true
@@ -747,3 +754,5 @@ internal class DolbyVisionMatroskaTransformer(
         const val RPU_FAILURE_ABANDON_THRESHOLD = 60
     }
 }
+
+internal const val OMX_DV_ST_DECODER = "OMX.dolby.vision.dvhe.st.decoder"

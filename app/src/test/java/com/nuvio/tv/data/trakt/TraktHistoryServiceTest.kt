@@ -19,8 +19,14 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import java.io.IOException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import okhttp3.ResponseBody.Companion.toResponseBody
@@ -48,6 +54,8 @@ class TraktHistoryServiceTest {
     private val shawshankMovie = traktMovie("tt0111161", 278, 234, "The Shawshank Redemption", "2026-01-01T00:00:00Z")
     private val api = mockk<TraktApi>()
     private var activitiesCalls = 0
+    private var activitiesGate: CompletableDeferred<Unit>? = null
+    private var activitiesFailure: IOException? = null
     private val auth = mockk<TraktAuthService> {
         coEvery { getCurrentAuthState() } returns TraktAuthState(accessToken = "token", refreshToken = "refresh")
         coEvery { executeAuthorizedWriteRequest<Any>(any()) } coAnswers {
@@ -63,6 +71,8 @@ class TraktHistoryServiceTest {
         val remote = mockk<TraktSyncRemote> {
             coEvery { fetchActivities() } coAnswers {
                 activitiesCalls += 1
+                activitiesGate?.await()
+                activitiesFailure?.let { throw it }
                 snapshot.activities ?: TraktSyncActivities()
             }
         }
@@ -342,5 +352,97 @@ class TraktHistoryServiceTest {
 
         coVerify(exactly = 0) { api.removeHistory(any(), any()) }
         assertEquals(setOf(2 to 1), repository.projection.value.watchedShowEpisodes["tt0434665"])
+    }
+
+    private fun sentEpisodes(
+        watched: List<Int>,
+        marked: List<Int>,
+        paused: Int? = null,
+        checkTimeoutMs: Long = 10_000L
+    ): List<Int?> = runBlocking {
+        val show = traktShow(
+            "tt0434665", 30984, 30857, "Bleach",
+            episodes = watched.map { watchedEpisode(2, it, "2026-06-10T20:00:00Z") }
+        )
+        val mapping = mockk<TraktEpisodeMappingService> {
+            coEvery { resolveTraktEpisode(any(), any(), any(), any(), any(), any()) } returns TraktEpisodeResolution.Unchanged
+        }
+        val requests = mutableListOf<TraktHistoryAddRequestDto>()
+        coEvery { api.addHistory(any(), capture(requests)) } returns Response.success(
+            TraktHistoryAddResponseDto(added = TraktHistoryRemoveCountDto(episodes = 1))
+        )
+        val (history, repository) = service(
+            TraktSyncSnapshot(
+                schemaVersion = TRAKT_SNAPSHOT_SCHEMA_VERSION,
+                isInitialized = true,
+                activities = TraktSyncActivities(all = "2026-12-09T09:00:00.000Z"),
+                watchedShows = listOf(show),
+                ratings = emptyList(),
+                playback = listOfNotNull(paused?.let { episodePlayback(22, show, 2, it, 40f, "2026-12-02T00:00:00Z") })
+            ),
+            mapping
+        )
+        repository.ensureLoaded()
+        history.missingCheckTimeoutMs = checkTimeoutMs
+        history.markSeasonWatchedBatch(marked.map(::bleachEpisode))
+        requests.flatMap { it.shows.orEmpty() }.flatMap { it.seasons.orEmpty() }
+            .flatMap { it.episodes.orEmpty() }.map { it.number }
+    }
+
+    @Test
+    fun `marking several episodes sends only the ones Trakt does not have`() {
+        assertEquals(listOf<Int?>(3), sentEpisodes(watched = listOf(1, 2), marked = listOf(1, 2, 3)))
+    }
+
+    @Test
+    fun `marking several episodes Trakt already has sends nothing`() {
+        assertEquals(emptyList<Int?>(), sentEpisodes(watched = listOf(1, 2), marked = listOf(1, 2)))
+    }
+
+    @Test
+    fun `a watched episode with a paused replay is still sent`() {
+        assertEquals(listOf<Int?>(2), sentEpisodes(watched = listOf(1, 2), marked = listOf(1, 2), paused = 2))
+    }
+
+    @Test
+    fun `the last known history decides when Trakt cannot be asked`() {
+        activitiesFailure = IOException("offline")
+        assertEquals(listOf<Int?>(3), sentEpisodes(watched = listOf(1, 2), marked = listOf(1, 2, 3)))
+    }
+
+    @Test
+    fun `the last known history decides when Trakt takes too long to answer`() {
+        activitiesGate = CompletableDeferred()
+        assertEquals(
+            listOf<Int?>(3),
+            sentEpisodes(watched = listOf(1, 2), marked = listOf(1, 2, 3), checkTimeoutMs = 50L)
+        )
+    }
+
+    @Test
+    fun `ticks for several episodes show before Trakt has said which ones it has`() = runBlocking {
+        val gate = CompletableDeferred<Unit>()
+        activitiesGate = gate
+        val mapping = mockk<TraktEpisodeMappingService> {
+            coEvery { resolveTraktEpisode(any(), any(), any(), any(), any(), any()) } returns TraktEpisodeResolution.Unchanged
+        }
+        coEvery { api.addHistory(any(), any()) } returns Response.success(
+            TraktHistoryAddResponseDto(added = TraktHistoryRemoveCountDto(episodes = 2))
+        )
+        val (history, repository) = service(emptySnapshot.copy(ratings = emptyList()), mapping)
+        repository.ensureLoaded()
+
+        val marking = launch(Dispatchers.Default) {
+            history.markSeasonWatchedBatch(listOf(bleachEpisode(1), bleachEpisode(2)))
+        }
+        withTimeout(5_000L) {
+            while (repository.projection.value.watchedShowEpisodes["tt0434665"] != setOf(2 to 1, 2 to 2)) delay(10L)
+        }
+        coVerify(exactly = 0) { api.addHistory(any(), any()) }
+
+        gate.complete(Unit)
+        withTimeout(5_000L) { marking.join() }
+        coVerify(exactly = 1) { api.addHistory(any(), any()) }
+        assertEquals(setOf(2 to 1, 2 to 2), repository.projection.value.watchedShowEpisodes["tt0434665"])
     }
 }

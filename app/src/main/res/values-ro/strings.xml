@@ -2174,7 +2174,7 @@
     <string name="genre_music">Muzică</string>
     <string name="genre_mystery">Mister</string>
     <string name="genre_romance">Romantic</string>
-    <string name="genre_science_fiction">Science Fiction</string>
+    <string name="genre_science_fiction">SF</string>
     <string name="genre_tv_movie">Film TV</string>
     <string name="genre_thriller">Thriller</string>
     <string name="genre_war">Război</string>
@@ -2981,10 +2981,10 @@
     <string name="autoplay_regex_preset_no_cam_ts">Fără CAM/TS</string>
     <string name="autoplay_regex_preset_no_remux_hdr">Fără REMUX/HDR</string>
     <string name="playback_player_internal_desc">Folosește playerul integrat al NuvioTV</string>
-    <string name="player_torrent_peer_info">%1$d seeds · %2$d peers</string>
+    <string name="player_torrent_peer_info">%1$d seederi · %2$d peeri</string>
     <string name="player_torrent_buffered_status">%1$s în buffer · %2$s · %3$s</string>
     <string name="player_torrent_status">%1$s · %2$s</string>
-    <string name="player_torrent_stats">%1$d peers · %2$d seeds · %3$d%%</string>
+    <string name="player_torrent_stats">%1$d peeri · %2$d seederi · %3$d%%</string>
     <string name="player_torrent_connecting_peers">Se conectează la peers…</string>
     <string name="player_torrent_fetching_metadata">Se preiau metadatele torrentului…</string>
     <string name="player_torrent_preparing_stream">Se pregătește stream-ul torrent…</string>
@@ -3122,12 +3122,10 @@
     <string name="supporters_error_load">Nu s-au putut încărca susținătorii.</string>
     <string name="contributors_error_load">Nu s-au putut încărca contribuitorii.</string>
     <string name="sponsors_error_load">Nu s-au putut încărca sponsorii.</string>
-    <string name="contributors_error_api_not_configured">API-ul pentru contribuitori nu este configurat.</string>
     <string name="contributors_error_api_http">Eroare API contribuitori: %1$d</string>
     <string name="supporters_error_api_http">Eroare API donații: %1$d</string>
     <string name="sponsors_error_api_http">Eroare API sponsori: %1$d</string>
     <string name="contributor_role_translator">Traducător</string>
-    <string name="contributor_role_maintainer">Responsabil proiect</string>
     <string name="network_error_empty_response_body">Răspuns gol de la server</string>
     <string name="network_error_unknown">A apărut o eroare necunoscută</string>
     <string name="network_fast_error_script_path_missing">fast.com: calea scriptului nu a fost găsită</string>
@@ -3585,7 +3583,7 @@
     <string name="diag_value_el_all_layers_fmt">%1$s · RPU + BL + EL, toate cele trei straturi folosite</string>
     <string name="diag_value_el_converted_fmt">%1$s · BL + RPU, convertit în 8.1 (EL nefolosit)</string>
     <string name="diag_value_el_base_only_fmt">%1$s · doar BL (RPU și EL nefolosite)</string>
-    <string name="diag_label_dv_hdr_mastering">DV HDR mastering</string>
+    <string name="diag_label_dv_hdr_mastering">Mastering HDR DV</string>
     <string name="diag_label_dv_rpu_drops">Pierderi DV RPU</string>
     <string name="sub_tertiary_lang">Limba preferată terțiară</string>
     <string name="sub_addon_subtitles">Subtitrări din suplimente</string>
@@ -3740,7 +3738,7 @@
     <string name="playback_buffer_back_fitted">Păstrat în „Dimensiune buffer țintă”. La %1$d MB aplicația păstrează până la circa %2$d s din el (%3$d MB la 80 Mbit/s), ca să rămână cel puțin 5 s în avans.</string>
     <string name="playback_buffer_back_fitted_none">Păstrat în „Dimensiune buffer țintă”. La %1$d MB nu mai are loc, așa că aplicația păstrează în schimb 5 s în avans.</string>
     <string name="playback_buffer_managed_desc">Stabilește bufferul după memoria liberă a dispozitivului la pornirea redării și îl micșorează când memoria e puțină. Dezactivează pentru a alege singur „Dimensiune buffer țintă”: aplicația păstrează atunci dimensiunea ta când memoria scade, iar dacă dispozitivul rămâne cu adevărat fără memorie, Android poate închide playerul. Pe dispozitivele mici, o dimensiune mai mare poate face redarea sacadată.</string>
-    <string name="playback_buffer_target_size_sub">Memorie folosită pentru bufferul video în avans. Limita depinde de memoria totală a acestui dispozitiv. Cu Managed memory budget activat, aplicația stabilește dimensiunea după memoria liberă la pornirea redării și micșorează bufferul cât timp dispozitivul are puțină memorie.</string>
+    <string name="playback_buffer_target_size_sub">Memorie folosită pentru bufferul video în avans. Limita depinde de memoria totală a acestui dispozitiv. Cu Buget de memorie gestionat activat, aplicația stabilește dimensiunea după memoria liberă la pornirea redării și micșorează bufferul cât timp dispozitivul are puțină memorie.</string>
     <string name="playback_buffer_target_stutter_warning">Acest dispozitiv are %1$s de memorie. Peste %2$d MB, redarea poate fi sacadată.</string>
     <string name="playback_buffer_allow_large_desc">Permite ca „Dimensiune buffer țintă” să ajungă la 2 GB. Doar pentru dispozitive cu 4 GB de memorie sau mai mult; pe cele mai mici, dimensiunile mari duc la sacadări sau blocări.</string>
     <string name="playback_net_auto_speedup">Accelerare automată</string>
@@ -4111,7 +4109,7 @@
     <string name="seek_thumbnails_time_left_minutes">Au mai rămas circa %1$d min %2$d s</string>
     <string name="seek_thumbnails_count">%1$d din %2$d</string>
     <string name="seek_thumbnails_start_now">Începe vizionarea acum</string>
-    <string name="seek_thumbnails_settings_hint">Activează sau dezactivează în Setări › Redare › Player Interface</string>
+    <string name="seek_thumbnails_settings_hint">Activează sau dezactivează în Setări › Redare › Interfață player</string>
     <string name="seek_thumbnails_progress_chip">Miniaturi %1$d%%</string>
     <string name="party_title">Petrecere de vizionare</string>
     <string name="party_settings_subtitle">Vizionează același lucru în același moment cu oameni din alte case</string>
@@ -4628,7 +4626,7 @@
     <string name="qms_hint_effect_judder">Se vede ca o sacadare constantă.</string>
     <string name="qms_hint_mode_tip">Unele boxe și receivere au o setare pentru frecvențe exacte de film (23,976 Hz), numite adesea frecvențe fracționare. Arc nu o poate schimba.</string>
     <string name="qms_hint_ok">OK</string>
-    <string name="player_error_torrent_no_space">Nu există destul spațiu liber pe acest dispozitiv pentru a porni acest torrent. Eliberează spațiu sau folosește „Clear torrent cache”.</string>
+    <string name="player_error_torrent_no_space">Nu există destul spațiu liber pe acest dispozitiv pentru a porni acest torrent. Eliberează spațiu sau folosește „Golește cache-ul torrent”.</string>
     <string name="subtitle_style_ass_size">Dimensiunea subtitrărilor stilizate</string>
     <string name="subtitle_style_ass_size_sub">Subtitrări ASS/SSA, care își setează singure fontul și culorile</string>
     <string name="subtitle_ass_style_note">Această pistă își setează singură fontul și culorile. Doar dimensiunea poate fi schimbată.</string>

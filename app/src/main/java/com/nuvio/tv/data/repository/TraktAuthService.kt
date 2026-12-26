@@ -417,6 +417,11 @@ class TraktAuthService @Inject constructor(
 
     suspend fun <T> executeAuthorizedRequest(
         call: suspend (authorizationHeader: String) -> Response<T>
+    ): Response<T>? = executeAuthorizedRequest(retryRateLimit = true, call = call)
+
+    internal suspend fun <T> executeAuthorizedRequest(
+        retryRateLimit: Boolean,
+        call: suspend (authorizationHeader: String) -> Response<T>
     ): Response<T>? {
         if (isCircuitOpen()) {
             trace("authorized request: circuit breaker is OPEN, skipping request")
@@ -496,7 +501,7 @@ class TraktAuthService @Inject constructor(
                 return response
             }
 
-            if (code == 429 && !retriedRateLimit) {
+            if (retryRateLimit && code == 429 && !retriedRateLimit) {
                 val waitSeconds = delayForRetryAfter(response = response, fallbackSeconds = 2L, maxSeconds = 60L)
                 trace("authorized request: 429 for ${responseTarget(response)}, retrying in ${waitSeconds}s")
                 retriedRateLimit = true

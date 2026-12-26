@@ -97,7 +97,7 @@
     <string name="home_no_addons">Nenhuma extensão instalada. Adiciona uma para começar.</string>
     <string name="home_no_catalog_addons">Nenhuma extensão de catálogo instalada. Instala uma para veres conteúdos.</string>
     <string name="auth_notice_nuvio_logged_out">A tua sessão no Nuvio terminou. Inicia sessão novamente.</string>
-    <string name="auth_notice_trakt_logged_out">A sessão do Trakt expirou. Volta a ligar em Definições > Tracking (as sessões duram cerca de 7 dias).</string>
+    <string name="auth_notice_trakt_logged_out">A sessão do Trakt expirou. Volta a ligar em Definições > Acompanhamento (as sessões duram cerca de 7 dias).</string>
     <string name="error_generic">Ocorreu um erro</string>
     <string name="action_retry">Tentar novamente</string>
     <string name="error_state_generic_issue">Ocorreu um problema.</string>
@@ -355,7 +355,7 @@
     <string name="licenses_attributions_mdblist_body">O Nuvio Arc utiliza o MDBList para classificações e dados de pontuações externas. O Nuvio Arc não é afiliado nem endossado pelo MDBList.</string>
     <string name="licenses_attributions_introdb_title">IntroDB</string>
     <string name="licenses_attributions_introdb_body">O Nuvio Arc utiliza a API do IntroDB para marcas de tempo de introduções, resumos, créditos e pré-visualizações fornecidas pela comunidade, utilizadas pelos controlos de salto. O Nuvio Arc não é afiliado nem endossado pelo IntroDB.</string>
-    <string name="licenses_attributions_imdb_title">IMDb Non-Commercial Datasets</string>
+    <string name="licenses_attributions_imdb_title">Conjuntos de dados não comerciais do IMDb</string>
     <string name="licenses_attributions_imdb_body">O Nuvio Arc utiliza os conjuntos de dados não comerciais do IMDb, incluindo title.ratings.tsv.gz, para classificações e contagens de votos do IMDb. Informação cedida pelo IMDb (https://www.imdb.com). Utilizado com permissão. Os dados do IMDb destinam-se a uso pessoal e não comercial nos termos do IMDb.</string>
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
     <string name="licenses_attributions_exoplayer_body">Usado como motor de reprodução Android. Licenciado sob a Licença Apache, Versão 2.0.</string>
@@ -2434,13 +2434,11 @@
     <string name="supporters_error_load">Não foi possível carregar os apoiantes.</string>
     <string name="contributors_error_load">Não foi possível carregar os colaboradores.</string>
     <string name="sponsors_error_load">Não foi possível carregar os patrocinadores.</string>
-    <string name="contributors_error_api_not_configured">A API de colaboradores não está configurada.</string>
     <string name="contributors_error_api_http">Erro da API de colaboradores: %1$d</string>
     <string name="supporters_error_api_http">Erro da API de donativos: %1$d</string>
     <string name="sponsors_error_api_http">Erro da API de patrocinadores: %1$d</string>
     <!-- Contributor role badges -->
     <string name="contributor_role_translator">Tradutor</string>
-    <string name="contributor_role_maintainer">Responsável de manutenção</string>
     <!-- Network / safe API errors -->
     <string name="network_error_empty_response_body">Corpo da resposta vazio</string>
     <string name="network_error_unknown">Ocorreu um erro desconhecido</string>
@@ -4049,7 +4047,7 @@
     <string name="seek_thumbnails_time_left_minutes">Faltam cerca de %1$d min %2$d s</string>
     <string name="seek_thumbnails_count">%1$d de %2$d</string>
     <string name="seek_thumbnails_start_now">Começar a ver agora</string>
-    <string name="seek_thumbnails_settings_hint">Liga ou desliga em Definições › Reprodução › Player Interface</string>
+    <string name="seek_thumbnails_settings_hint">Liga ou desliga em Definições › Reprodução › Interface do leitor</string>
     <string name="seek_thumbnails_progress_chip">Miniaturas %1$d%%</string>
     <string name="party_title">Sessão de grupo</string>
     <string name="party_settings_subtitle">Vê a mesma coisa, no mesmo momento, com pessoas noutras casas</string>

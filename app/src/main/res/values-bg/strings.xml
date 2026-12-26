@@ -99,7 +99,7 @@
     <string name="home_no_addons">Няма инсталирани добавки. Добавете една, за да започнете.</string>
     <string name="home_no_catalog_addons">Няма инсталирани добавки за каталог. Инсталирайте добавка за каталог, за да видите съдържанието.</string>
     <string name="auth_notice_nuvio_logged_out">Излезли сте от Nuvio. Моля, влезте отново.</string>
-    <string name="auth_notice_trakt_logged_out">Сесията в Trakt изтече. Свържи се отново в Настройки > Tracking (сесиите траят около 7 дни).</string>
+    <string name="auth_notice_trakt_logged_out">Сесията в Trakt изтече. Свържи се отново в Настройки > Проследяване (сесиите траят около 7 дни).</string>
     <string name="error_generic">Възникна грешка</string>
 
     <string name="action_retry">Повторен опит</string>
@@ -3073,14 +3073,12 @@
     <string name="supporters_error_load">Не може да се заредят поддръжниците.</string>
     <string name="contributors_error_load">Не може да се заредят сътрудниците.</string>
     <string name="sponsors_error_load">Не може да се заредят спонсорите.</string>
-    <string name="contributors_error_api_not_configured">API на сътрудниците не е конфигуриран.</string>
     <string name="contributors_error_api_http">Грешка в API на сътрудниците: %1$d</string>
     <string name="supporters_error_api_http">Грешка в API за дарения: %1$d</string>
     <string name="sponsors_error_api_http">Грешка в API на спонсорите: %1$d</string>
 
     <!-- Contributor role badges -->
     <string name="contributor_role_translator">Преводач</string>
-    <string name="contributor_role_maintainer">Поддържащ</string>
 
     <!-- Network / safe API errors -->
     <string name="network_error_empty_response_body">Празно тяло на отговора</string>
@@ -3265,7 +3263,7 @@
     <string name="playback_buffer_managed_sub">Ограничава буфера до безопасен дял от паметта на това устройство. Изключете, за да зададете сами размера на целевия буфер (разширено — големите стойности могат да доведат до срив на устройства с малко памет).</string>
     <string name="playback_buffer_target">Целеви размер на буфера</string>
     <string name="playback_buffer_target_sub">Максимална RAM памет, използвана за предварително буфериране. Максималната стойност се изчислява от наличната памет на вашето устройство (лимитът на Android за heap памет на приложение), така че устройствата с по-висок капацитет на RAM паметта автоматично отключват по-големи ограничения.</string>
-    <string name="playback_buffer_target_managed_hint">Управлявано от бюджета на паметта на устройството. Изключи Managed Memory Budget, за да зададеш това.</string>
+    <string name="playback_buffer_target_managed_hint">Управлявано от бюджета на паметта на устройството. Изключи Управляван бюджет на паметта, за да зададеш това.</string>
     <string name="playback_buffer_target_warning">Предупреждение: над безопасния лимит на устройството (%1$d MB). Приложението може да се срине по време на възпроизвеждане.</string>
     <string name="playback_buffer_target_danger_warning">Опасност: Над лимита за предупреждение (%1$d MB). Висок риск от срив.</string>
     <string name="playback_buffer_allow_large">Разреши по-голям Target Buffer</string>
@@ -3542,7 +3540,7 @@
     <string name="diag_value_el_all_layers_fmt">%1$s · RPU + BL + EL, използвани са и трите слоя</string>
     <string name="diag_value_el_converted_fmt">%1$s · BL + RPU, конвертирано в 8.1 (EL не се използва)</string>
     <string name="diag_value_el_base_only_fmt">%1$s · само BL (RPU и EL не се използват)</string>
-    <string name="diag_label_dv_hdr_mastering">DV HDR mastering</string>
+    <string name="diag_label_dv_hdr_mastering">DV HDR мастеринг</string>
     <string name="diag_label_dv_rpu_drops">Пропуснати DV RPU</string>
     <string name="sub_tertiary_lang">Трети предпочитан език</string>
     <string name="sub_addon_subtitles">Субтитри от добавки</string>
@@ -3707,7 +3705,7 @@
     <string name="debrid_filters_show_everything_action">Покажи всички</string>
     <string name="playback_net_device_memory_auto">Това устройство има %1$s памет. Приложението буферира до %2$d MB напред, по-малко при недостиг на памет.</string>
     <string name="playback_net_native_memory_sub">Приложението избира буфера за това устройство и го държи в нативна памет, с по-бързо превъртане. Включването задава и стойностите за буфер и мрежа по-долу за това устройство.</string>
-    <string name="playback_buffer_custom_desc">Използвай стойностите по-долу вместо тези на приложението. Изкл.: с включена ExoPlayer Native Memory приложението буферира 15 до 45 s в размера, избран за устройството; без нея се ползва стандартният буфер на Media3.</string>
+    <string name="playback_buffer_custom_desc">Използвай стойностите по-долу вместо тези на приложението. Изкл.: с включена Нативна памет на ExoPlayer приложението буферира 15 до 45 s в размера, избран за устройството; без нея се ползва стандартният буфер на Media3.</string>
     <string name="playback_buffer_ahead">Буфер напред</string>
     <string name="playback_buffer_ahead_sub">Колко от филма да се държи готово пред мястото, където сте. Приложението го допълва постоянно. Повече помага при нестабилни сървъри; границата е паметта на това устройство.</string>
     <string name="playback_buffer_ahead_reach">Това устройство побира около %2$d s от 4K remux и %3$d s от уеб файл (%1$d MB свободни при последното възпроизвеждане).</string>
@@ -3778,7 +3776,7 @@
     <string name="assessment_item_parallel">Паралелни връзки</string>
     <string name="assessment_item_chunk">Размер на chunk</string>
     <string name="assessment_item_network_master">Персонализирана мрежа</string>
-    <string name="assessment_item_perf_mode">ExoPlayer Native Memory</string>
+    <string name="assessment_item_perf_mode">Нативна памет на ExoPlayer</string>
     <string name="assessment_item_buffer_master">Персонализирани буфери за възпроизвеждане</string>
     <string name="assessment_item_managed_budget">Управляван бюджет на паметта</string>
     <string name="assessment_item_target_buffer">Целеви размер на буфера</string>
@@ -4087,7 +4085,7 @@
     <string name="seek_thumbnails_time_left_minutes">Остават около %1$d мин %2$d сек</string>
     <string name="seek_thumbnails_count">%1$d от %2$d</string>
     <string name="seek_thumbnails_start_now">Гледай сега</string>
-    <string name="seek_thumbnails_settings_hint">Включва се и се изключва в Настройки › Възпроизвеждане › Player Interface</string>
+    <string name="seek_thumbnails_settings_hint">Включва се и се изключва в Настройки › Възпроизвеждане › Интерфейс на плейъра</string>
     <string name="seek_thumbnails_progress_chip">Миниатюри %1$d%%</string>
     <string name="party_title">Съвместно гледане</string>
     <string name="party_settings_subtitle">Гледай едно и също в един и същи момент с хора в други домове</string>

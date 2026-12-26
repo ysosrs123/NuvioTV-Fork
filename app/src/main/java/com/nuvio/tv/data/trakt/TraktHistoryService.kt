@@ -2,6 +2,7 @@ package com.nuvio.tv.data.trakt
 
 import android.content.Context
 import android.util.Log
+import androidx.annotation.VisibleForTesting
 import com.nuvio.tv.R
 import com.nuvio.tv.core.tmdb.TmdbService
 import com.nuvio.tv.core.tracking.TrackingRefreshIntent
@@ -141,21 +142,21 @@ class TraktHistoryService @Inject constructor(
         }
         val watchedAtMs = System.currentTimeMillis()
         val title = first.name.takeIf(String::isNotBlank)
-        val episodes = progressList.mapNotNull { item ->
+        val resolved = progressList.mapNotNull { item ->
             val season = item.season ?: return@mapNotNull null
             val episode = item.episode ?: return@mapNotNull null
             traktEpisode(item.contentId, item.contentType, item.videoId, season, episode, item.episodeTitle)
         }.distinct()
-        if (episodes.isEmpty()) {
+        if (resolved.isEmpty()) {
             syncRepository.refreshAsync(TrackingRefreshIntent.INVALIDATED)
             return
         }
         val pending = ids.toSyncIds()?.let { syncIds ->
-            TraktMutationReceipt.HistoryAdded(shows = listOf(TraktReceiptShow(TraktSyncMedia(syncIds, title), episodes)), watchedAtMs = watchedAtMs)
+            TraktMutationReceipt.HistoryAdded(shows = listOf(TraktReceiptShow(TraktSyncMedia(syncIds, title), resolved)), watchedAtMs = watchedAtMs)
         }
         val token = showPending(pending)
         try {
-            markSeasonWatchedOnTrakt(progressList, ids, title, episodes, watchedAtMs)
+            markSeasonWatchedOnTrakt(progressList, ids, title, resolved, watchedAtMs)
         } finally {
             dropPending(token)
         }
@@ -165,9 +166,11 @@ class TraktHistoryService @Inject constructor(
         progressList: List<WatchProgress>,
         ids: TraktIdsDto,
         title: String?,
-        episodes: List<Pair<Int, Int>>,
+        resolved: List<Pair<Int, Int>>,
         watchedAtMs: Long
     ) {
+        val episodes = if (progressList.size > 1) withoutWatchedEpisodes(ids, resolved) else resolved
+        if (episodes.isEmpty()) return
         val response = authService.executeAuthorizedWriteRequest { auth ->
             traktApi.addHistory(auth, showHistoryAddRequest(ids, title, episodes, watchedAtMs))
         }
@@ -326,6 +329,21 @@ class TraktHistoryService @Inject constructor(
             if (response?.isSuccessful == true || response?.code() == 404) removed += item.id
         }
         if (removed.isNotEmpty()) commitAndRefresh(TraktMutationReceipt.PlaybackRemoved(removed))
+    }
+
+    @VisibleForTesting
+    internal var missingCheckTimeoutMs = 10_000L
+
+    /** The episodes Trakt does not have yet, by the last known history when Trakt cannot answer in time. */
+    private suspend fun withoutWatchedEpisodes(ids: TraktIdsDto, episodes: List<Pair<Int, Int>>): List<Pair<Int, Int>> {
+        val syncIds = ids.toSyncIds() ?: return episodes
+        syncRepository.refreshWithin(TrackingRefreshIntent.AUTOMATIC, missingCheckTimeoutMs)
+        val snapshot = syncRepository.state.value.snapshot
+        val show = snapshot.watchedShows.filter { it.media.ids.matches(syncIds) }.singleOrNull() ?: return episodes
+        val paused = snapshot.playback
+            .filter { it.show?.ids?.matches(syncIds) == true }
+            .mapNotNullTo(mutableSetOf()) { item -> item.episode?.let { it.season to it.number } }
+        return episodes.filter { episode -> episode in paused || !show.hasWatched(episode.first, episode.second) }
     }
 
     private suspend fun commitAndRefresh(receipt: TraktMutationReceipt) {

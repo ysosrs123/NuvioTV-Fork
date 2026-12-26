@@ -9,7 +9,7 @@
     <string name="home_no_addons">Inga tillägg installerade. Lägg till ett tillägg för att komma igång.</string>
     <string name="home_no_catalog_addons">Inga tillägg med kataloger installerade. Installera ett katalogtillägg för att se innehåll.</string>
     <string name="auth_notice_nuvio_logged_out">Du har loggats ut från Nuvio. Logga in igen.</string>
-    <string name="auth_notice_trakt_logged_out">Trakt-sessionen har gått ut. Anslut igen i Inställningar > Tracking (sessioner varar ungefär 7 dagar).</string>
+    <string name="auth_notice_trakt_logged_out">Trakt-sessionen har gått ut. Anslut igen i Inställningar > Visningshistorik och synkronisering (sessioner varar ungefär 7 dagar).</string>
     <string name="error_generic">Ett fel uppstod</string>
 
     <!-- ErrorState -->
@@ -3312,12 +3312,10 @@
     <string name="supporters_error_load">Det gick inte att läsa in listan över dem som stöder projektet.</string>
     <string name="contributors_error_load">Det gick inte att läsa in listan över medverkande.</string>
     <string name="sponsors_error_load">Det gick inte att läsa in listan över sponsorer.</string>
-    <string name="contributors_error_api_not_configured">API:et för medverkande är inte konfigurerat.</string>
     <string name="contributors_error_api_http">API-fel vid hämtning av medverkande: %1$d</string>
     <string name="supporters_error_api_http">API-fel vid hämtning av donationer: %1$d</string>
     <string name="sponsors_error_api_http">API-fel vid hämtning av sponsorer: %1$d</string>
     <string name="contributor_role_translator">Översättare</string>
-    <string name="contributor_role_maintainer">Projektansvarig</string>
     <string name="network_error_empty_response_body">Svaret saknade innehåll</string>
     <string name="network_error_unknown">Ett okänt fel uppstod</string>
     <string name="network_fast_error_script_path_missing">fast.com: sökvägen till skriptet hittades inte</string>
@@ -3589,7 +3587,7 @@
     <string name="autosync_thorough_title">Grundlig sökning vid automatisk synkronisering</string>
     <string name="autosync_thorough_description">Jämför fler undertexter och inbäddade spår för att hitta en bättre träff före synkroniseringen. Om alternativet är av används den första säkra träffen. Bara tillförlitliga träffar används i båda fallen.</string>
     <string name="autosync_label_synced">Automatiskt synkroniserad</string>
-    <string name="autosync_status_title">Auto Sync-status</string>
+    <string name="autosync_status_title">Status för automatisk synkronisering</string>
     <string name="autosync_status_synced">Synkad</string>
     <string name="autosync_status_not_needed">Behövs inte</string>
     <string name="autosync_status_in_progress">Pågår</string>
@@ -3879,7 +3877,7 @@
     <string name="debrid_filters_show_everything_action">Visa alla</string>
     <string name="playback_net_device_memory_auto">Den här boxen har %1$s minne. Appen buffrar upp till %2$d MB i förväg, mindre när minnet är knappt.</string>
     <string name="playback_net_native_memory_sub">Låter appen anpassa bufferten för den här boxen och hålla den i nativt minne, med snabbare spolning. När den slås på ställs även buffert- och nätverksvärdena nedan in för den här boxen.</string>
-    <string name="playback_buffer_custom_desc">Använd värdena nedan i stället för appens egna. Av: med ExoPlayer native memory på buffrar appen 15 till 45 s inom den storlek den väljer för den här boxen; annars Media3:s standardbuffert.</string>
+    <string name="playback_buffer_custom_desc">Använd värdena nedan i stället för appens egna. Av: med Inbyggd minneshantering i ExoPlayer på buffrar appen 15 till 45 s inom den storlek den väljer för den här boxen; annars Media3:s standardbuffert.</string>
     <string name="playback_buffer_ahead">Buffert framåt</string>
     <string name="playback_buffer_ahead_sub">Hur mycket av filmen som hålls redo före där du är. Appen fyller på den hela tiden. Mer hjälper på ostadiga servrar; gränsen är minnet i den här boxen.</string>
     <string name="playback_buffer_ahead_reach">Den här boxen rymmer ungefär %2$d s av en 4K-remux och %3$d s av en webbfil (%1$d MB ledigt vid senaste uppspelningen).</string>
@@ -3888,7 +3886,7 @@
     <string name="playback_buffer_back_fitted">Ryms inom Målbuffertstorlek. Vid %1$d MB behåller appen upp till ungefär %2$d s av den (%3$d MB vid 80 Mbit/s), så att minst 5 s ligger före.</string>
     <string name="playback_buffer_back_fitted_none">Ryms inom Målbuffertstorlek. Vid %1$d MB finns det ingen plats för den, så appen håller 5 s före i stället.</string>
     <string name="playback_buffer_managed_desc">Ställer in bufferten utifrån ledigt minne när uppspelningen startar och krymper den när boxen får ont om minne. Stäng av för att välja Målbuffertstorlek själv: appen behåller då din storlek när minnet blir knappt, och om boxen verkligen får slut på minne kan Android stänga spelaren. På små boxar kan ett större värde få uppspelningen att hacka.</string>
-    <string name="playback_buffer_target_size_sub">Minne som används för att buffra video i förväg. Gränsen följer boxens totala minne. Med Managed memory budget på väljer appen storleken utifrån ledigt minne när uppspelningen startar och krymper bufferten medan boxen har ont om minne.</string>
+    <string name="playback_buffer_target_size_sub">Minne som används för att buffra video i förväg. Gränsen följer boxens totala minne. Med Automatisk minnesgräns på väljer appen storleken utifrån ledigt minne när uppspelningen startar och krymper bufferten medan boxen har ont om minne.</string>
     <string name="playback_buffer_target_stutter_warning">Den här boxen har %1$s minne. Över %2$d MB kan uppspelningen hacka.</string>
     <string name="playback_buffer_allow_large_desc">Låter Målbuffertstorlek gå upp till 2 GB. Bara för boxar med 4 GB minne eller mer; på mindre boxar hackar eller kraschar stora värden.</string>
     <string name="playback_net_auto_speedup">Automatisk acceleration</string>
@@ -3950,7 +3948,7 @@
     <string name="assessment_item_parallel">Parallella anslutningar</string>
     <string name="assessment_item_chunk">Blockstorlek</string>
     <string name="assessment_item_network_master">Anpassat nätverk</string>
-    <string name="assessment_item_perf_mode">ExoPlayer Native Memory</string>
+    <string name="assessment_item_perf_mode">Inbyggd minneshantering i ExoPlayer</string>
     <string name="assessment_item_buffer_master">Anpassade uppspelningsbuffertar</string>
     <string name="assessment_item_managed_budget">Hanterad minnesbudget</string>
     <string name="assessment_item_target_buffer">Målbuffertstorlek</string>
@@ -4259,7 +4257,7 @@
     <string name="seek_thumbnails_time_left_minutes">Ungefär %1$d min %2$d s kvar</string>
     <string name="seek_thumbnails_count">%1$d av %2$d</string>
     <string name="seek_thumbnails_start_now">Börja titta nu</string>
-    <string name="seek_thumbnails_settings_hint">Slå på eller av detta i Inställningar › Uppspelning › Player Interface</string>
+    <string name="seek_thumbnails_settings_hint">Slå på eller av detta i Inställningar › Uppspelning › Spelargränssnitt</string>
     <string name="seek_thumbnails_progress_chip">Miniatyrer %1$d%%</string>
     <string name="party_settings_subtitle">Titta på samma sak i samma ögonblick med folk i andra hem</string>
     <string name="party_settings_row_subtitle">Skapa en fest eller gå med via en kod</string>
@@ -4760,7 +4758,7 @@
     <string name="qms_hint_effect_judder">Det syns som ett jämnt hackande.</string>
     <string name="qms_hint_mode_tip">Vissa boxar och receivrar har en inställning för exakta filmfrekvenser (23,976 Hz), ofta kallade bråkfrekvenser. Arc kan inte ändra den.</string>
     <string name="qms_hint_ok">OK</string>
-    <string name="player_error_torrent_no_space">Det finns inte tillräckligt med ledigt utrymme på den här enheten för att starta den här torrenten. Frigör lite utrymme eller använd ”Clear torrent cache”.</string>
+    <string name="player_error_torrent_no_space">Det finns inte tillräckligt med ledigt utrymme på den här enheten för att starta den här torrenten. Frigör lite utrymme eller använd ”Rensa torrentcachen”.</string>
     <string name="subtitle_style_ass_size">Storlek på stiliserade undertexter</string>
     <string name="subtitle_style_ass_size_sub">ASS/SSA-undertexter, som har eget typsnitt och egna färger</string>
     <string name="subtitle_ass_style_note">Det här spåret har eget typsnitt och egna färger. Bara storleken kan ändras.</string>
