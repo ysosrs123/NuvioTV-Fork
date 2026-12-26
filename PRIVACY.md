@@ -8,6 +8,8 @@ They are kept on your box. A backup file only includes sign-ins and keys if you 
 
 If you sign in with a Nuvio account, your profiles, settings, add-ons, watch history, debrid keys and media servers can sync through the Nuvio project's servers, under the [Nuvio privacy policy](https://nuvio.tv/privacy-policy). I have no access to those servers.
 
+The page Support Nuvio can show a code for supporting the Nuvio team. If you open it while you're signed in to your Nuvio account, Arc sends that sign-in to nuvio.tv, so your support is linked to your account. This only happens while the code is on screen. If you aren't signed in, or use your own server, the code is just a link to the support page.
+
 ## Services Arc uses
 
 Arc talks to the services you set up, such as add-ons, debrid services, media servers and trackers. It also gets titles, artwork, ratings and air times from public services such as TMDB, TVmaze and TheTVDB, and checks GitHub for new versions. Each service gets what it needs to answer, including your internet address, and handles it under its own privacy policy.
