@@ -39,6 +39,20 @@ internal class AudioSinkStuckDetector(
         fun outputPresent(live: Set<Int>, routeKey: String?): Boolean =
             live.isNotEmpty() || routeKey?.startsWith("type:built_in_speaker") == true
 
+        /**
+         * The sound goes to the TV or receiver undecoded. Arc's own output never reports its track to the player, and
+         * may have none open while the output is away, so the sink is asked as well.
+         */
+        fun goesOutUndecoded(androidPassthrough: Boolean, sinkDirect: Boolean, ownOutputActive: Boolean): Boolean =
+            androidPassthrough || sinkDirect || ownOutputActive
+
+        /**
+         * Whether the output can take the sound now. No listed format only means an undecoded output is away when it
+         * listed some earlier in this film; an optical output, for one, may never list any.
+         */
+        fun outputReady(undecoded: Boolean, listedFormatsBefore: Boolean, live: Set<Int>, routeKey: String?): Boolean =
+            if (undecoded && listedFormatsBefore) outputPresent(live, routeKey) else live.isNotEmpty() || routeKey != null
+
         fun decide(
             outputReady: Boolean,
             recoveryRunning: Boolean,

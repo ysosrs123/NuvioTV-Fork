@@ -33,6 +33,13 @@ internal object SoundOutputGoneRule {
         "usb_headset", "usb_device", "usb_accessory", "wired_headset", "wired_headphones"
     )
 
+    /**
+     * Whether the loss stops a film that was playing. Android also reports one while the viewer's own pause is on, such
+     * as when a box changes picture mode for its screensaver; that pause stays as it is. [heldByArc]: Arc paused the
+     * film itself for a moment and would play on.
+     */
+    fun interrupts(wasPlaying: Boolean, heldByArc: Boolean): Boolean = wasPlaying || heldByArc
+
     enum class Step { WAIT, PLAY, STAY_PAUSED }
 
     enum class Loss {

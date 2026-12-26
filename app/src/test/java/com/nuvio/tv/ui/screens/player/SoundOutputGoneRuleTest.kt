@@ -124,4 +124,11 @@ class SoundOutputGoneRuleTest {
         assertFalse(SoundOutputGoneRule.awayAtOnce(Loss.HDMI, hostsParty = true))
         assertTrue(SoundOutputGoneRule.awayAtOnce(Loss.HEADPHONES, hostsParty = true))
     }
+
+    @Test
+    fun `a film the viewer paused stays paused when HDMI drops`() {
+        assertFalse(SoundOutputGoneRule.interrupts(wasPlaying = false, heldByArc = false))
+        assertTrue(SoundOutputGoneRule.interrupts(wasPlaying = true, heldByArc = false))
+        assertTrue(SoundOutputGoneRule.interrupts(wasPlaying = false, heldByArc = true))
+    }
 }

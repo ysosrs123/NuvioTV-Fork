@@ -16,7 +16,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** The sound output went away and the player is paused for it; [SoundOutputGoneRule] decides whether it goes on. */
-internal fun PlayerRuntimeController.onSoundOutputGone() {
+internal fun PlayerRuntimeController.onSoundOutputGone(wasPlaying: Boolean) {
+    val heldByArc = pauseIntent.heldForOutput || pauseIntent.heldForThumbnails || scrubHoldPaused
+    if (!SoundOutputGoneRule.interrupts(wasPlaying, heldByArc)) {
+        noteOutputGone("already paused, stays paused")
+        return
+    }
     val loss = soundOutputLoss()
     noteOutputGone("loss=$loss route=${currentAudioOutputRoute?.key}")
     if (loss == SoundOutputGoneRule.Loss.SOUND_OF_TV) return
@@ -112,7 +117,7 @@ internal fun PlayerRuntimeController.registerMpvOutputGoneReceiver() {
             stopWatchProgressSaving()
             emitPauseScrobbleForCurrentProgress()
             saveWatchProgress()
-            onSoundOutputGone()
+            onSoundOutputGone(wasPlaying = true)
             schedulePauseOverlay()
         }
     }

@@ -71,8 +71,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Border
-import androidx.tv.material3.Card
-import androidx.tv.material3.CardDefaults
+import com.nuvio.tv.ui.light.Card
+import com.nuvio.tv.ui.light.CardDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
@@ -711,7 +711,8 @@ private fun AudioControlsContent(
                     com.nuvio.tv.ui.screens.settings.SettingsTogglePill(
                         checked = persistAmplification,
                         enabled = true,
-                        onPill = com.nuvio.tv.ui.v2.components.arcShowsPill(persistFocused)
+                        onPill = com.nuvio.tv.ui.v2.components.arcShowsPill(persistFocused),
+                        onSilver = persistFocused && arcLook() == ArcLook.OBSIDIAN
                     )
                 }
             }

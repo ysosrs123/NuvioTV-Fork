@@ -158,4 +158,50 @@ class AudioSinkStuckDetectorTest {
         assertTrue(AudioSinkStuckDetector.outputPresent(emptySet(), "type:built_in_speaker|name:smart_tv_pro"))
         assertFalse(AudioSinkStuckDetector.outputPresent(emptySet(), null))
     }
+
+    @Test
+    fun `sound through Arc's own output counts as undecoded, also while its track is closed`() {
+        fun undecoded(android: Boolean = false, direct: Boolean = false, own: Boolean = false) =
+            AudioSinkStuckDetector.goesOutUndecoded(androidPassthrough = android, sinkDirect = direct, ownOutputActive = own)
+
+        assertTrue(undecoded(direct = true, own = true))
+        assertTrue(undecoded(direct = true))
+        assertTrue(undecoded(own = true))
+        assertTrue(undecoded(android = true))
+        assertFalse(undecoded())
+    }
+
+    @Test
+    fun `a full buffer is not rebuilt while the TV is on another input`() {
+        val ready = AudioSinkStuckDetector.outputReady(
+            undecoded = true,
+            listedFormatsBefore = true,
+            live = emptySet(),
+            routeKey = "type:hdmi|name:AM9"
+        )
+        assertEquals(
+            AudioSinkStuckDetector.Decision.RESET,
+            AudioSinkStuckDetector.decide(
+                outputReady = ready,
+                recoveryRunning = false,
+                tunneling = false,
+                nowMs = 100_000L,
+                lastOutputChangeMs = 0L
+            )
+        )
+    }
+
+    @Test
+    fun `an output that never listed a format in this film counts as there while it is a route`() {
+        fun ready(undecoded: Boolean, before: Boolean, live: Set<Int>, route: String?) =
+            AudioSinkStuckDetector.outputReady(undecoded, listedFormatsBefore = before, live = live, routeKey = route)
+        val optical = "type:spdif|name:optical"
+
+        assertTrue(ready(undecoded = true, before = false, live = emptySet(), route = optical))
+        assertFalse(ready(undecoded = true, before = false, live = emptySet(), route = null))
+        assertFalse(ready(undecoded = true, before = true, live = emptySet(), route = optical))
+        assertTrue(ready(undecoded = true, before = true, live = setOf(14), route = "type:hdmi|name:AM9"))
+        assertTrue(ready(undecoded = false, before = true, live = emptySet(), route = "type:hdmi|name:AM9"))
+        assertFalse(ready(undecoded = false, before = true, live = emptySet(), route = null))
+    }
 }
