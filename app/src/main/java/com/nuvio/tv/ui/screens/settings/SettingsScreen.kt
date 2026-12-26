@@ -2,6 +2,8 @@
 
 package com.nuvio.tv.ui.screens.settings
 
+import com.nuvio.tv.ui.light.movingWidth
+import com.nuvio.tv.ui.light.movingHeight
 import com.nuvio.tv.ui.util.isRtlLayout
 import com.nuvio.tv.ui.v2.components.sidebarPageContent
 
@@ -1689,23 +1691,21 @@ private fun Key.isDirection(): Boolean =
 private fun SettingsHorizonFocusPill(bounds: Rect, focused: Boolean, modifier: Modifier) {
     val density = LocalDensity.current
     val glideSpec = tween<Float>(durationMillis = 250, easing = FastOutSlowInEasing)
-    val pillLeft by animateFloatAsState(bounds.left, glideSpec, label = "pillLeft")
-    val pillTop by animateFloatAsState(bounds.top, glideSpec, label = "pillTop")
-    val pillWidth by animateFloatAsState(bounds.width, glideSpec, label = "pillWidth")
-    val pillHeight by animateFloatAsState(bounds.height, glideSpec, label = "pillHeight")
-    val pillAlpha by animateFloatAsState(
+    val pillLeft = animateFloatAsState(bounds.left, glideSpec, label = "pillLeft")
+    val pillTop = animateFloatAsState(bounds.top, glideSpec, label = "pillTop")
+    val pillWidth = animateFloatAsState(bounds.width, glideSpec, label = "pillWidth")
+    val pillHeight = animateFloatAsState(bounds.height, glideSpec, label = "pillHeight")
+    val pillAlpha = animateFloatAsState(
         targetValue = if (focused) 1f else 0f,
         animationSpec = tween(durationMillis = 200),
         label = "pillAlpha"
     )
     Box(
         modifier = modifier
-            .absoluteOffset { IntOffset(pillLeft.roundToInt(), pillTop.roundToInt()) }
-            .size(
-                width = with(density) { pillWidth.toDp() },
-                height = with(density) { pillHeight.toDp() }
-            )
-            .graphicsLayer { alpha = pillAlpha }
+            .absoluteOffset { IntOffset(pillLeft.value.roundToInt(), pillTop.value.roundToInt()) }
+            .movingWidth { with(density) { pillWidth.value.toDp() } }
+            .movingHeight { with(density) { pillHeight.value.toDp() } }
+            .graphicsLayer { alpha = pillAlpha.value }
             .clip(RoundedCornerShape(SettingsPillRadius))
             .background(NuvioTheme.colors.FocusBackground)
     )

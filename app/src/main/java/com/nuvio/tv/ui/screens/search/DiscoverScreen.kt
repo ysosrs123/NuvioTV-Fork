@@ -148,6 +148,7 @@ fun DiscoverScreen(
                 pendingDiscoverRestoreOnResume = true
                 val clickedItem = uiState.discoverResults.firstOrNull { it.id == id }
                 HeroBackdropState.update(clickedItem?.backdropUrl)
+                HeroBackdropState.planHeightWith(id, type, clickedItem?.description)
                 onNavigateToDetail(id, type, addonBaseUrl)
             }
         )

@@ -6,8 +6,11 @@ import java.net.URI
 object PartyLinkPolicy {
     private val ACCOUNT_MARKERS = listOf(
         "debrid", "premiumize", "torbox", "offcloud", "pikpak", "put.io", "putio", "easynews", "rdeb.io",
-        "api_key", "apikey", "x-emby-token", "x-plex-token", "access_token", "/emby/", "password=",
+        "api_key", "apikey", "x-emby-token", "x-plex-token", "access_token", "/emby/", "password=", "username=",
     )
+
+    /** TV providers put the name and the password into the path: "/movie/name/password/123.mkv", or "/name/password/123". */
+    private val LOGIN_IN_PATH = Regex("/(?:movie|series|live|timeshift)/[^/]+/[^/]+/[^/]+|^https?://[^/]+/[^/]+/[^/]+/\\d+(?:\\.\\w+)?(?:[?#].*)?$")
 
     fun isShareable(url: String?): Boolean {
         if (url.isNullOrBlank()) return false
@@ -18,7 +21,7 @@ object PartyLinkPolicy {
         val host = uri.host?.lowercase()?.trim('[', ']') ?: return false
         if (isLocalHost(host)) return false
         val lowered = url.lowercase()
-        return ACCOUNT_MARKERS.none { it in lowered }
+        return ACCOUNT_MARKERS.none { it in lowered } && !LOGIN_IN_PATH.containsMatchIn(lowered)
     }
 
     private fun isLocalHost(host: String): Boolean {

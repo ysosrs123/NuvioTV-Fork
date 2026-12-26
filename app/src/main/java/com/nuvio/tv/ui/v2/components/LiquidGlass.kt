@@ -660,10 +660,13 @@ internal object LiquidLens {
                 g = mix(k, k * hue, 0.14 * s);
             }
             g += float3(0.9, 0.95, 1.0) * 0.07 * s;
-            float f = dot(outward(p, b, radius), float2(-0.8660254, -0.5));
-            float lit = pow(max(f, 0.0), 3.0);
-            float far = pow(max(-f, 0.0), 3.0) * 0.7;
-            g += bell(e, 0.9 * dp, 0.75 * dp) * (0.16 + 0.72 * (lit + far)) + 0.12 * lit * exp(-e / (5.0 * dp));
+            // Further in, it adds less than a tenth of one colour step.
+            if (e < 30.0 * dp) {
+                float f = dot(outward(p, b, radius), float2(-0.8660254, -0.5));
+                float lit = pow(max(f, 0.0), 3.0);
+                float far = pow(max(-f, 0.0), 3.0) * 0.7;
+                g += bell(e, 0.9 * dp, 0.75 * dp) * (0.16 + 0.72 * (lit + far)) + 0.12 * lit * exp(-e / (5.0 * dp));
+            }
             g = clamp(g, 0.0, 1.0);
             float opacity = cover * mix(reveal, 1.0, inward);
             return half4(half3(g * opacity), half(opacity));

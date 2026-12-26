@@ -135,7 +135,7 @@ private fun FloppySignInForm(
             placeholder = stringResource(R.string.floppy_address_placeholder),
             keyboardType = KeyboardType.Uri,
             imeAction = if (showToken) ImeAction.Next else ImeAction.Done,
-            onImeAction = { if (!showToken && address.isNotBlank()) onNext() },
+            onImeAction = if (showToken) null else ({ if (address.isNotBlank()) onNext() }),
             modifier = Modifier.fillMaxWidth()
         )
         if (showToken) {

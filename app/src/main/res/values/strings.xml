@@ -3718,7 +3718,6 @@
     <string name="supporters_error_load">Unable to load supporters.</string>
     <string name="contributors_error_load">Unable to load contributors.</string>
     <string name="sponsors_error_load">Unable to load sponsors.</string>
-    <string name="contributors_error_api_not_configured">Contributors API is not configured.</string>
     <string name="contributors_error_api_http">Contributors API error: %1$d</string>
     <string name="supporters_error_api_http">Donations API error: %1$d</string>
     <string name="sponsors_error_api_http">Sponsors API error: %1$d</string>

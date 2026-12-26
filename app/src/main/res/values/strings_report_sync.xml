@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_sync_title">How is the sound out of sync?</string>
+    <string name="report_sync_hint">Watch someone\'s lips as they talk. Answer what you can, or go on without.</string>
+    <string name="report_sync_comes">The sound comes</string>
+    <string name="report_sync_gap">How far apart</string>
+    <string name="report_sync_with">It happens with</string>
+    <string name="report_sync_not_sure">Not sure</string>
+    <string name="report_sync_early">Too early</string>
+    <string name="report_sync_late">Too late</string>
+    <string name="report_sync_drifts">In time at first, then drifts</string>
+    <string name="report_sync_slight">Only just noticeable</string>
+    <string name="report_sync_half">About half a second</string>
+    <string name="report_sync_second">A second or more</string>
+    <string name="report_sync_one_title">Only this title</string>
+    <string name="report_sync_everything">Everything I watch</string>
+</resources>

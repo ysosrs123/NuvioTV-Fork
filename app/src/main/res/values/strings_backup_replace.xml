@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_now_keeps">The two newest are kept, and the newest with passwords</string>
+    <string name="backup_with_secrets">With passwords and keys</string>
+    <string name="backup_replace_title">Replace an older backup?</string>
+    <string name="backup_replace_sub">Arc removes this backup once the new one is saved.</string>
+    <string name="backup_replace_title_two">Replace two older backups?</string>
+    <string name="backup_replace_sub_two">Arc removes these backups once the new one is saved.</string>
+</resources>

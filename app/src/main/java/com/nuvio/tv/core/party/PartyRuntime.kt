@@ -9,6 +9,7 @@ import android.os.SystemClock
 import android.util.Log
 import android.provider.Settings
 import com.nuvio.tv.core.profile.ProfileManager
+import com.nuvio.tv.core.sync.StartupSyncService
 import com.nuvio.tv.core.party.nuvio.PartyError
 import com.nuvio.tv.core.party.nuvio.PartyRepository
 import com.nuvio.tv.data.local.ProfileLockStateDataStore
@@ -59,6 +60,7 @@ class PartyRuntime @Inject constructor(
     private val friendStore: PartyFriendStore,
     private val memberAccess: MemberAccessRepository,
     private val nuvioParties: PartyRepository,
+    private val startupSync: dagger.Lazy<StartupSyncService>,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -458,10 +460,15 @@ class PartyRuntime @Inject constructor(
         }
         scope.launch {
             val switched = runCatching {
-                profileManager.setActiveProfile(current.profileId)
-                withTimeoutOrNull(PROFILE_SWITCH_WAIT_MS) { profileManager.activeProfileId.first { it == current.profileId } } != null
+                profileManager.setActiveProfile(current.profileId) &&
+                    withTimeoutOrNull(PROFILE_SWITCH_WAIT_MS) { profileManager.activeProfileId.first { it == current.profileId } } != null
             }.getOrDefault(false)
-            if (switched) session.joinParty(current.invite.code, current.invite.roomKey, current.invite.hostId) else log("profile switch for an invite failed")
+            if (switched) {
+                startupSync.get().requestSyncNow(profileId = current.profileId)
+                session.joinParty(current.invite.code, current.invite.roomKey, current.invite.hostId)
+            } else {
+                log("profile switch for an invite failed")
+            }
         }
     }
 

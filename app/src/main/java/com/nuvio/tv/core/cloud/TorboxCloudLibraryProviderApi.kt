@@ -100,8 +100,9 @@ fun TorboxCloudItemDto.toCloudLibraryItem(
         ?: hash?.trim()?.takeIf { it.isNotBlank() }
         ?: return null
     val itemName = name?.trim()?.takeIf { it.isNotBlank() } ?: itemId
+    val parentDisplayName = itemName.normalizeDisplayName()
     val mappedFiles = files.orEmpty().mapNotNull { file ->
-        file.toCloudLibraryFile(parentName = itemName)
+        file.toCloudLibraryFileUnder(parentDisplayName)
     }
     val filesSize = mappedFiles
         .mapNotNull { it.sizeBytes }
@@ -120,8 +121,11 @@ fun TorboxCloudItemDto.toCloudLibraryItem(
     )
 }
 
-fun TorboxCloudFileDto.toCloudLibraryFile(parentName: String? = null): CloudLibraryFile? {
-    val name = bestCloudFileName(parentName = parentName) ?: return null
+fun TorboxCloudFileDto.toCloudLibraryFile(parentName: String? = null): CloudLibraryFile? =
+    toCloudLibraryFileUnder(parentName?.trim()?.takeIf { it.isNotBlank() }?.normalizeDisplayName())
+
+private fun TorboxCloudFileDto.toCloudLibraryFileUnder(parentDisplayName: String?): CloudLibraryFile? {
+    val name = bestCloudFileName(parentDisplayName) ?: return null
     val fileId = id.scalarString()
     val mime = listOf(mimeType, mimeTypeAlt).firstNonBlank()
     return CloudLibraryFile(
@@ -133,14 +137,13 @@ fun TorboxCloudFileDto.toCloudLibraryFile(parentName: String? = null): CloudLibr
     )
 }
 
-private fun TorboxCloudFileDto.bestCloudFileName(parentName: String?): String? {
+private fun TorboxCloudFileDto.bestCloudFileName(parentDisplayName: String?): String? {
     val rawName = name?.trim()?.takeIf { it.isNotBlank() }
     val short = shortName?.trim()?.takeIf { it.isNotBlank() }
     val pathName = absolutePath
         ?.trim()
         ?.pathBasename()
         ?.takeIf { it.isNotBlank() }
-    val parent = parentName?.trim()?.takeIf { it.isNotBlank() }
     val rawNameIsPath = rawName?.isPathLike() == true
     val rawNameBasename = rawName
         ?.takeIf { rawNameIsPath }
@@ -155,7 +158,7 @@ private fun TorboxCloudFileDto.bestCloudFileName(parentName: String?): String? {
         absolutePath?.trim()?.takeIf { it.isNotBlank() }
     )
     return candidates.firstOrNull { candidate ->
-        candidate?.isUsableCloudFileName(parentName = parent, pathName = pathName) == true
+        candidate?.isUsableCloudFileName(parentDisplayName, pathName) == true
     } ?: candidates.firstNonBlank()
 }
 
@@ -170,16 +173,13 @@ fun torboxRequestIdParameterName(type: CloudLibraryItemType): String =
 private fun List<String?>.firstNonBlank(): String? =
     firstOrNull { !it.isNullOrBlank() }?.trim()
 
-private fun String.sameDisplayName(other: String?): Boolean {
-    val normalized = normalizeDisplayName()
-    return normalized.isNotBlank() && normalized == other?.normalizeDisplayName()
-}
-
-private fun String.isUsableCloudFileName(parentName: String?, pathName: String?): Boolean {
-    if (isBlank() || sameDisplayName(parentName)) return false
+private fun String.isUsableCloudFileName(parentDisplayName: String?, pathName: String?): Boolean {
+    if (isBlank()) return false
+    val displayName = normalizeDisplayName()
+    if (displayName.isBlank()) return true
+    if (displayName == parentDisplayName) return false
     val pathNameWithoutExtension = pathName?.substringBeforeLast('.', pathName)
-    if (!contains('.') && sameDisplayName(pathNameWithoutExtension)) return false
-    return true
+    return contains('.') || displayName != pathNameWithoutExtension?.normalizeDisplayName()
 }
 
 private fun String.isPathLike(): Boolean =

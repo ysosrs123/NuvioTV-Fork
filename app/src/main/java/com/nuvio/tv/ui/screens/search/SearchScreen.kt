@@ -118,11 +118,11 @@ import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
-import androidx.tv.material3.Button
-import androidx.tv.material3.ButtonDefaults
+import com.nuvio.tv.ui.light.Button
+import com.nuvio.tv.ui.light.ButtonDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
-import androidx.tv.material3.IconButton as TvIconButton
-import androidx.tv.material3.IconButtonDefaults as TvIconButtonDefaults
+import com.nuvio.tv.ui.light.IconButton as TvIconButton
+import com.nuvio.tv.ui.light.IconButtonDefaults as TvIconButtonDefaults
 import androidx.tv.material3.Text
 import com.nuvio.tv.ui.components.CatalogRowSection
 import com.nuvio.tv.ui.components.EmptyScreenState
@@ -1059,6 +1059,7 @@ fun SearchScreen(
                                     val backdrop = viewModel.getCachedBackdrop(id, type)
                                         ?: clickedItem?.backdropUrl
                                     HeroBackdropState.update(backdrop)
+                                    HeroBackdropState.planHeightWith(id, type, clickedItem?.description)
                                     onNavigateToDetail(id, type, addonBaseUrl)
                                 },
                                 onItemLongPress = { item, addonBaseUrl ->
@@ -1132,6 +1133,7 @@ fun SearchScreen(
                 .firstOrNull { it.id == id }
                 ?: uiState.discoverResults.firstOrNull { it.id == id }
             HeroBackdropState.update(clickedItem?.backdropUrl)
+            HeroBackdropState.planHeightWith(id, type, clickedItem?.description)
             onNavigateToDetail(id, type, addonBaseUrl)
         }
     )
@@ -1435,7 +1437,7 @@ private fun SearchInputField(
             )
 
             // RMS-based ring — smoothly follows mic input level
-            val animatedRms by animateFloatAsState(
+            val animatedRms = animateFloatAsState(
                 targetValue = if (isVoiceListening) voiceRmsLevel else 0f,
                 animationSpec = tween(100),
                 label = "rmsRing"
@@ -1457,14 +1459,16 @@ private fun SearchInputField(
                 }
 
                 // Layer 2: RMS level ring (voice-reactive)
-                if (isVoiceListening && animatedRms > 0.01f) {
+                if (isVoiceListening) {
                     Canvas(modifier = Modifier.matchParentSize()) {
-                        val rmsRadius = (size.minDimension / 2f) * (1f + animatedRms * 0.35f)
+                        val level = animatedRms.value
+                        if (level <= 0.01f) return@Canvas
+                        val rmsRadius = (size.minDimension / 2f) * (1f + level * 0.35f)
                         drawCircle(
-                            color = themeAccent.copy(alpha = 0.25f + animatedRms * 0.25f),
+                            color = themeAccent.copy(alpha = 0.25f + level * 0.25f),
                             radius = rmsRadius,
                             style = androidx.compose.ui.graphics.drawscope.Stroke(
-                                width = 2.5f + animatedRms * 3f
+                                width = 2.5f + level * 3f
                             )
                         )
                     }

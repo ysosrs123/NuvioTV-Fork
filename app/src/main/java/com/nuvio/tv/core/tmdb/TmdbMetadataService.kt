@@ -617,7 +617,8 @@ class TmdbMetadataService(
                     originalTitle = originalTitle,
                     alternativeTitles = altTitles,
                     trailers = trailers,
-                    seasonPosters = seasonPosters
+                    seasonPosters = seasonPosters,
+                    seasonNumbers = tmdbSeasonNumbers(details?.seasons)
                 )
                 enrichmentCache[cacheKey] = enrichment
                 requestDeferred.complete(enrichment)
@@ -1862,8 +1863,13 @@ data class TmdbEnrichment(
     val originalTitle: String? = null,
     val alternativeTitles: List<String> = emptyList(),
     val trailers: List<MetaTrailer> = emptyList(),
-    val seasonPosters: Map<Int, String> = emptyMap()
+    val seasonPosters: Map<Int, String> = emptyMap(),
+    val seasonNumbers: List<Int> = emptyList()
 )
+
+/** The seasons that have episodes, specials included. */
+internal fun tmdbSeasonNumbers(seasons: List<TmdbSeasonSummary>?): List<Int> =
+    seasons.orEmpty().filter { it.episodeCount != 0 }.mapNotNull { it.seasonNumber }.distinct().sorted()
 
 /** Season posters as the series details list them, so the season tabs need no request per season. */
 internal fun tmdbSeasonPosters(seasons: List<TmdbSeasonSummary>?): Map<Int, String> =

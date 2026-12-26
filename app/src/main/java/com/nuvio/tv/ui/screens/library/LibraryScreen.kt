@@ -1,5 +1,8 @@
 package com.nuvio.tv.ui.screens.library
 
+import androidx.compose.foundation.layout.heightIn
+import com.nuvio.tv.ui.v2.components.arcSurface
+import com.nuvio.tv.ui.components.PageDropdownMenu
 import com.nuvio.tv.ui.screens.settings.librarySourceLabel
 import com.nuvio.tv.ui.screens.settings.SettingsSingleChoiceDialog
 import com.nuvio.tv.ui.screens.settings.SettingsPickerOption
@@ -25,7 +28,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -46,7 +48,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.runtime.getValue
@@ -95,16 +96,16 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.tv.material3.Button
-import androidx.tv.material3.ButtonDefaults
+import com.nuvio.tv.ui.light.Button
+import com.nuvio.tv.ui.light.ButtonDefaults
 import androidx.tv.material3.Border
-import androidx.tv.material3.Card
-import androidx.tv.material3.CardDefaults
-import androidx.tv.material3.ClickableSurfaceDefaults
+import com.nuvio.tv.ui.light.Card
+import com.nuvio.tv.ui.light.CardDefaults
+import com.nuvio.tv.ui.light.ClickableSurfaceDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Surface
+import com.nuvio.tv.ui.light.Surface
 import androidx.tv.material3.Text
 import com.nuvio.tv.core.cloud.CloudLibraryFile
 import com.nuvio.tv.core.cloud.CloudLibraryItem
@@ -136,10 +137,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.TextStyle
 import com.nuvio.tv.R
-import com.nuvio.tv.ui.v2.components.arcSurface
-import com.nuvio.tv.ui.v2.components.arcLook
 import com.nuvio.tv.ui.v2.components.SurfaceKind
-import com.nuvio.tv.ui.v2.components.ArcLook
 
 private const val KEY_REPEAT_THROTTLE_MS = 80L
 
@@ -614,6 +612,7 @@ fun LibraryScreen(
                         lastFocusedPosterKey = focusKey
                         val backdrop = viewModel.getCachedBackdrop(item.id, item.type)
                         HeroBackdropState.update(backdrop)
+                        HeroBackdropState.planHeightWith(item.id, item.type, item.description)
                         onNavigateToDetail(item.id, item.type, item.addonBaseUrl)
                     },
                     onLongPress = {
@@ -1476,6 +1475,8 @@ private fun LibraryDropdownPicker(
 ) {
     var isFocused by remember { mutableStateOf(false) }
     var anchorSize by remember { mutableStateOf(IntSize.Zero) }
+    var menuWanted by remember { mutableStateOf(false) }
+    if (expanded) menuWanted = true
     // Seed focused option with the current selection so reopen highlights the right row
     // even before focus lands (fixes #2848 / incomplete #2507 race on TV).
     var focusedOptionValue by remember(expanded) {
@@ -1572,21 +1573,15 @@ private fun LibraryDropdownPicker(
             }
         }
 
-        DropdownMenu(
+        // The panel is prepared when it first opens, and stays for its closing animation.
+        if (menuWanted) PageDropdownMenu(
             expanded = expanded,
             onDismissRequest = {
                 focusedOptionValue = null
                 onExpandedChange(false)
             },
-            modifier = Modifier
-                .width(with(LocalDensity.current) { anchorSize.width.toDp() })
-                .heightIn(max = 320.dp)
-                .then(if (arcLook() != ArcLook.STANDARD) Modifier.arcSurface(SurfaceKind.PANEL, RoundedCornerShape(14.dp), NuvioTheme.colors.BackgroundCard) else Modifier),
-            shape = RoundedCornerShape(14.dp),
-            containerColor = if (arcLook() != ArcLook.STANDARD) Color.Transparent else NuvioTheme.colors.BackgroundCard,
-            tonalElevation = NuvioTheme.spacing.none,
-            shadowElevation = NuvioTheme.spacing.sm,
-            border = if (arcLook() != ArcLook.STANDARD) null else BorderStroke(NuvioTheme.spacing.hairline, NuvioTheme.colors.Border)
+            width = with(LocalDensity.current) { anchorSize.width.toDp() },
+            maxHeight = 320.dp
         ) {
             options().forEach { option ->
                 val isSelected = option.value == selectedValue

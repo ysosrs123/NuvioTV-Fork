@@ -1,8 +1,8 @@
 package com.nuvio.tv.ui.screens.settings
 
 import androidx.tv.material3.Text
-import androidx.tv.material3.ButtonDefaults
-import androidx.tv.material3.Button
+import com.nuvio.tv.ui.light.ButtonDefaults
+import com.nuvio.tv.ui.light.Button
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.draw.drawWithCache
 import com.nuvio.tv.ui.v2.components.arcLook

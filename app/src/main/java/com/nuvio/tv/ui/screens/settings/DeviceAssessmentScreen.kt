@@ -1,6 +1,6 @@
 package com.nuvio.tv.ui.screens.settings
 
-import androidx.tv.material3.CardBorder
+import com.nuvio.tv.ui.light.CardBorder
 import com.nuvio.tv.ui.v2.components.arcLook
 import com.nuvio.tv.ui.v2.components.ArcLook
 import android.app.Activity
@@ -39,8 +39,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color
 import androidx.tv.material3.Border
-import androidx.tv.material3.Card
-import androidx.tv.material3.CardDefaults
+import com.nuvio.tv.ui.light.Card
+import com.nuvio.tv.ui.light.CardDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.R

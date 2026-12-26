@@ -105,6 +105,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -148,8 +149,11 @@ import androidx.metrics.performance.PerformanceMetricsState
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.tv.material3.Card
-import androidx.tv.material3.CardDefaults
+import com.nuvio.tv.ui.light.Card
+import com.nuvio.tv.ui.light.CardDefaults
+import com.nuvio.tv.ui.light.PaintedIcon
+import com.nuvio.tv.ui.light.movingWidth
+import com.nuvio.tv.ui.light.paintedFill
 import androidx.tv.material3.DrawerValue
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
@@ -349,6 +353,9 @@ open class MainActivity : ComponentActivity() {
     lateinit var profileLockStateDataStore: com.nuvio.tv.data.local.ProfileLockStateDataStore
 
     @Inject
+    lateinit var profilePinMarks: com.nuvio.tv.core.profile.ProfilePinMarks
+
+    @Inject
     lateinit var authManager: AuthManager
 
     @Inject
@@ -446,7 +453,7 @@ open class MainActivity : ComponentActivity() {
 
     /** True after an idle-overlay wake until the waking press's ACTION_UP has been swallowed. */
     private var swallowKeysUntilUp = false
-    private val ambientIdleController by lazy { AmbientIdleController(screensaverController) }
+    private val ambientIdleController by lazy { AmbientIdleController(screensaverController, themeDataStore.screensaverDimPercent) }
     private var calendarMenuKeyDown = false
     @Volatile private var menuButton: com.nuvio.tv.data.local.MenuButton? = null
     private val menuButtonPress = com.nuvio.tv.data.local.MenuButtonPress()
@@ -497,7 +504,7 @@ open class MainActivity : ComponentActivity() {
         // OLED screensaver: 1 Hz idle ticker while STARTED. collectLatest restarts the
         // loop (and the idle clock) whenever the enable/timeout settings change, and the
         // clock also restarts every time the activity returns to STARTED. The dimmer
-        // yields to Ambient Mode when both are on (AMBIENT_BEFORE_OLED_DIM).
+        // yields to Ambient Mode where that one runs (AMBIENT_BEFORE_OLED_DIM).
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 combine(
@@ -505,9 +512,9 @@ open class MainActivity : ComponentActivity() {
                     themeDataStore.screensaverTimeoutMinutes,
                     ambientModeDataStore.settings.map { it.enabled }
                 ) { enabled, minutes, ambientEnabled ->
-                    (enabled && !(ambientEnabled && AMBIENT_BEFORE_OLED_DIM)) to minutes
+                    Triple(enabled, ambientEnabled && AMBIENT_BEFORE_OLED_DIM, minutes)
                 }
-                    .collectLatest { (enabled, minutes) ->
+                    .collectLatest { (enabled, ambientFirst, minutes) ->
                         if (!enabled) {
                             screensaverController.notifyWake()
                             return@collectLatest
@@ -515,7 +522,11 @@ open class MainActivity : ComponentActivity() {
                         screensaverController.notifyInteraction()
                         while (true) {
                             delay(1_000)
-                            screensaverController.maybeEngage(minutes * 60_000L)
+                            if (!ambientFirst || !ambientIdleController.covers) {
+                                screensaverController.maybeEngage(minutes * 60_000L)
+                            } else if (screensaverController.overlayVisible.value) {
+                                screensaverController.notifyWake()
+                            }
                         }
                     }
             }
@@ -617,8 +628,7 @@ open class MainActivity : ComponentActivity() {
 
             LaunchedEffect(authState, profiles) {
                 if (authState is AuthState.FullAccount) {
-                    profileSyncService.pullProfileLockStates()
-                        .onSuccess { profileLockStateDataStore.replaceAll(it) }
+                    profilePinMarks.refresh()
                 }
             }
 
@@ -650,7 +660,7 @@ open class MainActivity : ComponentActivity() {
                 ) {
                     hasSelectedProfileThisSession = true
                     if (authManager.authState.value is AuthState.FullAccount) {
-                        startupSyncService.requestSyncNow()
+                        startupSyncService.requestSyncNow(profileId = savedId)
                     }
                 }
                 if (activeProfileHasPin != null) startProfileChecked = true
@@ -1107,13 +1117,13 @@ open class MainActivity : ComponentActivity() {
                                     handleExitApp()
                                 }
                             },
-                            onProfileSelected = {
+                            onProfileSelected = { chosenProfileId ->
                                 v2ProfilePickerRequested = false
                                 pickerOpenedFromProfile = null
                                 profileEntry.start(appearance.introAnimationEnabled)
                                 hasSelectedProfileThisSession = true
                                 if (authManager.authState.value is AuthState.FullAccount) {
-                                    startupSyncService.requestSyncNow()
+                                    startupSyncService.requestSyncNow(profileId = chosenProfileId)
                                 }
                             }
                         )
@@ -1880,6 +1890,7 @@ open class MainActivity : ComponentActivity() {
                                     !isTrailerPlaying &&
                                     !profileEntry.pending &&
                                     (AMBIENT_BEFORE_OLED_DIM || !dimWhenIdle),
+                                covers = !playbackUiActive && !profileEntry.pending,
                                 onShown = {
                                     trailerPlayerPool.setScreensaverSuppressed(true)
                                     trailerPlayerPool.stop()
@@ -2334,7 +2345,7 @@ private fun LegacySidebarScaffold(
                         }
                 ) {
                     val isExpanded = drawerValue == DrawerValue.Open
-                    val itemWidth by animateDpAsState(
+                    val itemWidth = animateDpAsState(
                         targetValue = if (isExpanded) openDrawerItemWidth else NuvioTheme.sizes.avatars.md,
                         animationSpec = tween(durationMillis = NuvioMotion.tokens.durations.fast, easing = NuvioMotion.tokens.easings.standard),
                         label = "legacySidebarItemWidth"
@@ -2362,7 +2373,7 @@ private fun LegacySidebarScaffold(
                                 ) {
                                     Row(
                                         modifier = Modifier
-                                            .width(itemWidth)
+                                            .movingWidth { itemWidth.value }
                                             .height(sidebarTokens.itemHeight)
                                             .background(color = profileBgColor, shape = profileItemShape)
                                             .onFocusChanged { isProfileFocused = it.isFocused }
@@ -2433,7 +2444,7 @@ private fun LegacySidebarScaffold(
                                     modifier = Modifier.focusRequester(
                                         drawerItemFocusRequesters.getValue(item.route)
                                     )
-                                        .width(itemWidth)
+                                        .movingWidth { itemWidth.value }
                                         .offset(x = NuvioTheme.spacing.md)
                                 )
                         }
@@ -2536,7 +2547,7 @@ private fun LegacySidebarButton(
     val obsidianRing = com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()
     val obsidianFocus = if (obsidianRing) NuvioTheme.colors.Secondary.copy(alpha = .24f)
         .compositeOver(com.nuvio.tv.ui.v2.appearance.ObsidianBody) else null
-    val backgroundColor by animateColorAsState(
+    val backgroundColor = animateColorAsState(
         targetValue = when {
             isFocused -> pill ?: obsidianFocus ?: NuvioTheme.colors.FocusBackground
             pill != null -> Color.Transparent
@@ -2545,7 +2556,7 @@ private fun LegacySidebarButton(
         },
         label = "legacySidebarItemBackground"
     )
-    val contentColor by animateColorAsState(
+    val contentColor = animateColorAsState(
         targetValue = when {
             pill != null && isFocused -> pillText
             pill != null && expanded && selected -> NuvioTheme.colors.TextPrimary
@@ -2555,7 +2566,7 @@ private fun LegacySidebarButton(
         },
         label = "legacySidebarItemContent"
     )
-    val iconTint by animateColorAsState(
+    val iconTint = animateColorAsState(
         targetValue = when {
             pill != null && (isFocused || railPill) -> pillText
             pill != null && selected -> NuvioTheme.colors.TextPrimary
@@ -2589,10 +2600,11 @@ private fun LegacySidebarButton(
             }
             .focusProperties { canFocus = expanded }
             .onFocusChanged { isFocused = it.hasFocus }
-            .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalCutRing(itemShape, { isFocused }, obsidianRing) }),
+            .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalCutRing(itemShape, { isFocused }, obsidianRing) })
+            .paintedFill(itemShape) { backgroundColor.value },
         colors = CardDefaults.colors(
-            containerColor = backgroundColor,
-            focusedContainerColor = backgroundColor,
+            containerColor = Color.Transparent,
+            focusedContainerColor = Color.Transparent,
         ),
         border = CardDefaults.border(
             border = if (pageOutline) androidx.tv.material3.Border(
@@ -2626,7 +2638,7 @@ private fun LegacySidebarButton(
         DrawerItemIcon(
             iconRes = iconRes,
             icon = icon,
-            tint = iconTint,
+            tint = { iconTint.value },
             brush = selectedCollapsedIconBrush,
             modifier = Modifier
                 .size(NuvioComponents.tokens.sidebar.iconSize)
@@ -2636,7 +2648,7 @@ private fun LegacySidebarButton(
         if (expanded) {
             com.nuvio.tv.ui.components.AutoResizeText(
                 text = label,
-                color = contentColor,
+                color = { contentColor.value },
                 textAlign = TextAlign.Start,
                 modifier = Modifier
                     .align(Alignment.CenterStart)
@@ -3493,6 +3505,16 @@ internal fun DrawerItemIcon(
     modifier: Modifier = Modifier,
     tint: Color = androidx.tv.material3.LocalContentColor.current,
     brush: Brush? = null
+) = DrawerItemIcon(iconRes, icon, { tint }, modifier, brush)
+
+/** For a tint that fades: [tint] is read while drawing. */
+@Composable
+internal fun DrawerItemIcon(
+    iconRes: Int?,
+    icon: ImageVector?,
+    tint: () -> Color,
+    modifier: Modifier = Modifier,
+    brush: Brush? = null
 ) {
     val iconModifier = if (brush == null) {
         modifier
@@ -3506,18 +3528,16 @@ internal fun DrawerItemIcon(
                 }
             }
     }
-    val iconTint = if (brush == null) tint else Color.White
+    val iconTint = if (brush == null) tint else ({ Color.White })
     when {
-        icon != null -> Icon(
-            imageVector = icon,
-            contentDescription = null,
+        icon != null -> PaintedIcon(
+            painter = rememberVectorPainter(icon),
             tint = iconTint,
             modifier = iconModifier
         )
 
-        iconRes != null -> Icon(
+        iconRes != null -> PaintedIcon(
             painter = rememberRawSvgPainter(iconRes),
-            contentDescription = null,
             tint = iconTint,
             modifier = iconModifier
         )

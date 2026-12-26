@@ -48,11 +48,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
+import com.nuvio.tv.ui.components.PageDialog
 import com.nuvio.tv.R
 import com.nuvio.tv.core.backup.BackupCrypto
 import com.nuvio.tv.core.backup.BackupDocument
@@ -66,6 +66,7 @@ import com.nuvio.tv.ui.screens.profile.ProfilePinBoxes
 import com.nuvio.tv.ui.screens.settings.SettingsActionRow
 import com.nuvio.tv.ui.screens.settings.SettingsDialogActionButton
 import com.nuvio.tv.ui.screens.settings.SettingsDialogActionRow
+import com.nuvio.tv.ui.screens.settings.SettingsGroupCard
 import com.nuvio.tv.ui.screens.settings.SettingsToggleRow
 import com.nuvio.tv.ui.theme.NuvioTheme
 import java.util.Date
@@ -193,6 +194,24 @@ internal fun BackupFlow(state: BackupUiState, viewModel: BackupViewModel) {
             }
             LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
         }
+        is BackupDialog.Replace -> {
+            val two = dialog.items.size > 1
+            NuvioDialog(
+                onDismiss = viewModel::dismissDialog,
+                title = stringResource(if (two) R.string.backup_replace_title_two else R.string.backup_replace_title),
+                subtitle = stringResource(if (two) R.string.backup_replace_sub_two else R.string.backup_replace_sub)
+            ) {
+                val cancel = remember { FocusRequester() }
+                SettingsGroupCard {
+                    dialog.items.forEach { item -> SummaryRow(backupDate(context, item), backupContents(item, withDevice = false), subtitleLines = 3) }
+                }
+                SettingsDialogActionRow {
+                    SettingsDialogActionButton(stringResource(R.string.action_cancel), viewModel::dismissDialog, modifier = Modifier.focusRequester(cancel))
+                    SettingsDialogActionButton(stringResource(R.string.backup_group_back_up), viewModel::replaceOlder, primary = true)
+                }
+                LaunchedEffect(Unit) { runCatching { cancel.requestFocus() } }
+            }
+        }
         is BackupDialog.Choose -> NuvioDialog(
             onDismiss = viewModel::dismissDialog,
             title = stringResource(R.string.backup_choose_title),
@@ -212,13 +231,9 @@ internal fun BackupFlow(state: BackupUiState, viewModel: BackupViewModel) {
                     )
                 }
                 dialog.items.forEachIndexed { index, item ->
-                    val header = item.document?.header
                     SettingsActionRow(
-                        title = dateTime(context, header?.createdAtMs?.takeIf { it > 0 } ?: item.file.modifiedMs),
-                        subtitle = listOfNotNull(
-                            header?.device?.model?.takeIf { it.isNotBlank() },
-                            header?.profileNames?.takeIf { it.isNotEmpty() }?.joinToString(", ")
-                        ).joinToString(" · ").ifBlank { item.file.displayName },
+                        title = backupDate(context, item),
+                        subtitle = backupContents(item, withDevice = true),
                         onClick = { viewModel.pick(item) },
                         modifier = if (index == 0) Modifier.focusRequester(first) else Modifier
                     )
@@ -260,8 +275,22 @@ internal fun BackupFlow(state: BackupUiState, viewModel: BackupViewModel) {
     }
 }
 
+private fun backupDate(context: android.content.Context, item: BackupListItem): String =
+    dateTime(context, item.document?.header?.createdAtMs?.takeIf { it > 0 } ?: item.file.modifiedMs)
+
+/** Whose backup it is, and on a line of its own that it has the passwords. */
 @Composable
-private fun SummaryRow(title: String, subtitle: String) {
+private fun backupContents(item: BackupListItem, withDevice: Boolean): String {
+    val header = item.document?.header
+    val about = listOfNotNull(
+        header?.device?.model?.takeIf { withDevice && it.isNotBlank() },
+        header?.profileNames?.takeIf { it.isNotEmpty() }?.joinToString(", ")
+    ).joinToString(" · ").ifBlank { item.file.displayName }
+    return if (item.document?.sealedSecrets == null) about else about + "\n" + stringResource(R.string.backup_with_secrets)
+}
+
+@Composable
+private fun SummaryRow(title: String, subtitle: String, subtitleLines: Int = 2) {
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = NuvioTheme.spacing.lg, vertical = NuvioTheme.spacing.xs)) {
         Text(text = title, style = androidx.tv.material3.MaterialTheme.typography.bodyLarge, color = NuvioTheme.colors.TextPrimary)
         if (subtitle.isNotBlank()) {
@@ -269,7 +298,7 @@ private fun SummaryRow(title: String, subtitle: String) {
                 text = subtitle,
                 style = androidx.tv.material3.MaterialTheme.typography.bodySmall,
                 color = NuvioTheme.colors.TextSecondary,
-                maxLines = 2,
+                maxLines = subtitleLines,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
         }
@@ -444,7 +473,7 @@ private fun BackupPinOverlay(
 ) {
     var pin by remember(step) { mutableStateOf("") }
     val focusRequester = remember(step) { FocusRequester() }
-    val cursorAlpha by rememberInfiniteTransition(label = "backupPinCursor").animateFloat(
+    val cursorAlpha = rememberInfiniteTransition(label = "backupPinCursor").animateFloat(
         initialValue = 0.25f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(animation = tween(520), repeatMode = RepeatMode.Reverse),
@@ -483,7 +512,7 @@ private fun BackupPinOverlay(
     }
     LaunchedEffect(errorMessage) { if (!errorMessage.isNullOrEmpty()) pin = "" }
 
-    Dialog(
+    PageDialog(
         onDismissRequest = onSkip,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {

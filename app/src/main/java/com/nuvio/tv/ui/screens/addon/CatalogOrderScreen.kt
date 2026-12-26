@@ -2,7 +2,9 @@
 
 package com.nuvio.tv.ui.screens.addon
 
+import com.nuvio.tv.ui.v2.components.ArcLook
 import com.nuvio.tv.ui.v2.components.ArcOwnButton
+import com.nuvio.tv.ui.v2.components.arcLook
 import com.nuvio.tv.ui.v2.components.arcSurfaceColor
 import com.nuvio.tv.data.mediaserver.ServerCatalog
 import com.nuvio.tv.ui.theme.NuvioMotion
@@ -63,13 +65,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.tv.material3.Border
-import androidx.tv.material3.Button
-import androidx.tv.material3.ButtonDefaults
-import androidx.tv.material3.ClickableSurfaceDefaults
+import com.nuvio.tv.ui.light.Button
+import com.nuvio.tv.ui.light.ButtonDefaults
+import com.nuvio.tv.ui.light.ClickableSurfaceDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
+import com.nuvio.tv.ui.light.Surface
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Switch
 import androidx.tv.material3.SwitchDefaults
@@ -370,7 +373,8 @@ private fun CatalogOrderCard(
                     NuvioActionPill(onClick = onToggleClick,
                         modifier = toggleSemantics.onFocusChanged { toggleFocused = it.isFocused }) {
                         SettingsTogglePill(checked = !item.isDisabled, enabled = true,
-                            onPill = com.nuvio.tv.ui.v2.components.arcShowsPill(toggleFocused))
+                            onPill = com.nuvio.tv.ui.v2.components.arcShowsPill(toggleFocused),
+                            onSilver = toggleFocused && arcLook() == ArcLook.OBSIDIAN)
                     }
                 } else {
                     Surface(

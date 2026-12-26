@@ -52,6 +52,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextDirection
@@ -59,8 +60,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Border
-import androidx.tv.material3.Card
-import androidx.tv.material3.CardDefaults
+import com.nuvio.tv.ui.light.Card
+import com.nuvio.tv.ui.light.CardDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
@@ -1649,6 +1650,7 @@ private fun DebridApiKeyDialog(
     onDismiss: () -> Unit
 ) {
     var value by remember(currentValue) { mutableStateOf(currentValue) }
+    var keyShown by remember { mutableStateOf(false) }
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
     val validating by viewModel.validating.collectAsStateWithLifecycle()
@@ -1678,12 +1680,18 @@ private fun DebridApiKeyDialog(
             value = value,
             onValueChange = { value = it },
             placeholder = placeholder,
+            keyboardType = KeyboardType.Password,
+            isPassword = !keyShown,
             imeAction = ImeAction.Done,
             onImeAction = { submit() },
             modifier = Modifier.fillMaxWidth()
         )
 
         SettingsDialogActionRow {
+            SettingsDialogActionButton(
+                text = stringResource(if (keyShown) R.string.stream_list_hide else R.string.stream_list_show),
+                onClick = { keyShown = !keyShown }
+            )
             SettingsDialogActionButton(
                 text = stringResource(R.string.action_cancel),
                 onClick = onDismiss

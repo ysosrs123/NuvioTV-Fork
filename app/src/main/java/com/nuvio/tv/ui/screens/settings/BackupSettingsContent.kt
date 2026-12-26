@@ -52,7 +52,7 @@ internal fun BackupSettingsContent(
             SettingsGroupCard(title = stringResource(R.string.backup_group_back_up)) {
                 SettingsActionRow(
                     title = stringResource(R.string.backup_now),
-                    subtitle = stringResource(R.string.backup_now_sub),
+                    subtitle = stringResource(R.string.backup_now_sub) + "\n" + stringResource(R.string.backup_now_keeps),
                     value = state.lastBackupMs.takeIf { it > 0L }?.let { stringResource(R.string.backup_last, dateTime(context, it)) },
                     onClick = { opener = nowFocus; viewModel.backUpNow() },
                     modifier = Modifier.focusRequester(nowFocus)

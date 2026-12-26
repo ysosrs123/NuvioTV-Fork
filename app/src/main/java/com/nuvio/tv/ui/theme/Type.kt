@@ -2,9 +2,11 @@ package com.nuvio.tv.ui.theme
 
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.ExperimentalTvMaterial3Api
@@ -12,47 +14,52 @@ import androidx.tv.material3.Typography
 import com.nuvio.tv.R
 import com.nuvio.tv.domain.model.AppFont
 
+/** One file holds every weight. [Font] alone names the weight but doesn't set it, and then each one is drawn the same. */
+@OptIn(ExperimentalTextApi::class)
+private fun variableFont(file: Int, weight: FontWeight, style: FontStyle = FontStyle.Normal): Font =
+    Font(file, weight, style, variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)))
+
 val DMSansFamily = FontFamily(
-    Font(R.font.dm_sans_variable, FontWeight.Normal),
-    Font(R.font.dm_sans_variable, FontWeight.Medium),
-    Font(R.font.dm_sans_variable, FontWeight.SemiBold),
-    Font(R.font.dm_sans_variable, FontWeight.Bold)
+    variableFont(R.font.dm_sans_variable, FontWeight.Normal),
+    variableFont(R.font.dm_sans_variable, FontWeight.Medium),
+    variableFont(R.font.dm_sans_variable, FontWeight.SemiBold),
+    variableFont(R.font.dm_sans_variable, FontWeight.Bold)
 )
 
 val InterFamily = FontFamily(
-    Font(R.font.inter_variable, FontWeight.Normal),
-    Font(R.font.inter_variable, FontWeight.Medium),
-    Font(R.font.inter_variable, FontWeight.SemiBold),
-    Font(R.font.inter_variable, FontWeight.Bold)
+    variableFont(R.font.inter_variable, FontWeight.Normal),
+    variableFont(R.font.inter_variable, FontWeight.Medium),
+    variableFont(R.font.inter_variable, FontWeight.SemiBold),
+    variableFont(R.font.inter_variable, FontWeight.Bold)
 )
 
 val OpenSansFamily = FontFamily(
-    Font(R.font.opensans_variable, FontWeight.Normal),
-    Font(R.font.opensans_variable, FontWeight.Medium),
-    Font(R.font.opensans_variable, FontWeight.SemiBold),
-    Font(R.font.opensans_variable, FontWeight.Bold)
+    variableFont(R.font.opensans_variable, FontWeight.Normal),
+    variableFont(R.font.opensans_variable, FontWeight.Medium),
+    variableFont(R.font.opensans_variable, FontWeight.SemiBold),
+    variableFont(R.font.opensans_variable, FontWeight.Bold)
 )
 
 val AtkinsonHyperlegibleNextFamily = FontFamily(
-    Font(R.font.atkinson_hyperlegible_next_variable, FontWeight.Normal),
-    Font(R.font.atkinson_hyperlegible_next_variable, FontWeight.Medium),
-    Font(R.font.atkinson_hyperlegible_next_variable, FontWeight.SemiBold),
-    Font(R.font.atkinson_hyperlegible_next_variable, FontWeight.Bold),
-    Font(R.font.atkinson_hyperlegible_next_italic, FontWeight.Normal, FontStyle.Italic),
-    Font(R.font.atkinson_hyperlegible_next_italic, FontWeight.Medium, FontStyle.Italic),
-    Font(R.font.atkinson_hyperlegible_next_italic, FontWeight.SemiBold, FontStyle.Italic),
-    Font(R.font.atkinson_hyperlegible_next_italic, FontWeight.Bold, FontStyle.Italic)
+    variableFont(R.font.atkinson_hyperlegible_next_variable, FontWeight.Normal),
+    variableFont(R.font.atkinson_hyperlegible_next_variable, FontWeight.Medium),
+    variableFont(R.font.atkinson_hyperlegible_next_variable, FontWeight.SemiBold),
+    variableFont(R.font.atkinson_hyperlegible_next_variable, FontWeight.Bold),
+    variableFont(R.font.atkinson_hyperlegible_next_italic, FontWeight.Normal, FontStyle.Italic),
+    variableFont(R.font.atkinson_hyperlegible_next_italic, FontWeight.Medium, FontStyle.Italic),
+    variableFont(R.font.atkinson_hyperlegible_next_italic, FontWeight.SemiBold, FontStyle.Italic),
+    variableFont(R.font.atkinson_hyperlegible_next_italic, FontWeight.Bold, FontStyle.Italic)
 )
 
 val SourceSans3Family = FontFamily(
-    Font(R.font.source_sans3_variable, FontWeight.Normal),
-    Font(R.font.source_sans3_variable, FontWeight.Medium),
-    Font(R.font.source_sans3_variable, FontWeight.SemiBold),
-    Font(R.font.source_sans3_variable, FontWeight.Bold),
-    Font(R.font.source_sans3_italic, FontWeight.Normal, FontStyle.Italic),
-    Font(R.font.source_sans3_italic, FontWeight.Medium, FontStyle.Italic),
-    Font(R.font.source_sans3_italic, FontWeight.SemiBold, FontStyle.Italic),
-    Font(R.font.source_sans3_italic, FontWeight.Bold, FontStyle.Italic)
+    variableFont(R.font.source_sans3_variable, FontWeight.Normal),
+    variableFont(R.font.source_sans3_variable, FontWeight.Medium),
+    variableFont(R.font.source_sans3_variable, FontWeight.SemiBold),
+    variableFont(R.font.source_sans3_variable, FontWeight.Bold),
+    variableFont(R.font.source_sans3_italic, FontWeight.Normal, FontStyle.Italic),
+    variableFont(R.font.source_sans3_italic, FontWeight.Medium, FontStyle.Italic),
+    variableFont(R.font.source_sans3_italic, FontWeight.SemiBold, FontStyle.Italic),
+    variableFont(R.font.source_sans3_italic, FontWeight.Bold, FontStyle.Italic)
 )
 
 fun getFontFamily(appFont: AppFont): FontFamily = when (appFont) {

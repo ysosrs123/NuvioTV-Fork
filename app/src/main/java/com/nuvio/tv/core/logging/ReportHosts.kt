@@ -18,6 +18,8 @@ object ReportHosts {
         return KNOWN.firstOrNull { (suffix, _) -> name == suffix || name.endsWith(".$suffix") }?.second
     }
 
+    fun isServiceName(text: String): Boolean = KNOWN.any { (_, service) -> service.equals(text, ignoreCase = true) }
+
     private fun isPrivateAddress(name: String): Boolean {
         val v4 = V4.matchEntire(name)
         if (v4 != null) {

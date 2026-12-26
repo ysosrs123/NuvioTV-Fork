@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.search
 
+import com.nuvio.tv.ui.components.PageDropdownMenu
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
 import com.nuvio.tv.ui.v2.appearance.V2Atmosphere
 import com.nuvio.tv.ui.v2.components.nuvioControlSurface
@@ -20,7 +21,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -34,7 +34,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.runtime.Composable
@@ -73,8 +72,8 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.tv.material3.Border
-import androidx.tv.material3.Card
-import androidx.tv.material3.CardDefaults
+import com.nuvio.tv.ui.light.Card
+import com.nuvio.tv.ui.light.CardDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
@@ -93,10 +92,6 @@ import com.nuvio.tv.ui.util.dpadVerticalFastScroll
 import com.nuvio.tv.ui.util.formatAddonTypeLabel
 import com.nuvio.tv.ui.util.localizedContentType
 import com.nuvio.tv.ui.util.localizedGenreLabel
-import com.nuvio.tv.ui.v2.components.arcSurface
-import com.nuvio.tv.ui.v2.components.arcLook
-import com.nuvio.tv.ui.v2.components.SurfaceKind
-import com.nuvio.tv.ui.v2.components.ArcLook
 import com.nuvio.tv.ui.util.restoreGridFocus
 
 @OptIn(ExperimentalTvMaterial3Api::class)
@@ -319,6 +314,7 @@ internal fun DiscoverSection(
                     onLoadMore = onLoadMore,
                     onItemClick = { _, item ->
                         HeroBackdropState.update(item.backdropUrl)
+                        HeroBackdropState.planHeightWith(item.id, item.apiType, item.description)
                         onNavigateToDetail(
                             item.id,
                             item.apiType,
@@ -368,6 +364,8 @@ private fun DiscoverDropdownPicker(
 ) {
     var isFocused by remember { mutableStateOf(false) }
     var anchorSize by remember { mutableStateOf(IntSize.Zero) }
+    var menuWanted by remember { mutableStateOf(false) }
+    if (expanded) menuWanted = true
     // Seed focused option with the current selection so reopen highlights the right row
     // even before focus lands (fixes #2848 / incomplete #2507 race on TV).
     var focusedOptionValue by remember(expanded) {
@@ -466,21 +464,15 @@ private fun DiscoverDropdownPicker(
             }
         }
 
-        DropdownMenu(
+        // The panel is prepared when it first opens, and stays for its closing animation.
+        if (menuWanted) PageDropdownMenu(
             expanded = expanded,
             onDismissRequest = {
                 focusedOptionValue = null
                 onExpandedChange(false)
             },
-            modifier = Modifier
-                .width(with(LocalDensity.current) { anchorSize.width.toDp() })
-                .heightIn(max = 320.dp)
-                .then(if (arcLook() != ArcLook.STANDARD) Modifier.arcSurface(SurfaceKind.PANEL, RoundedCornerShape(14.dp), NuvioTheme.colors.BackgroundCard) else Modifier),
-            shape = RoundedCornerShape(14.dp),
-            containerColor = if (arcLook() != ArcLook.STANDARD) Color.Transparent else NuvioTheme.colors.BackgroundCard,
-            tonalElevation = NuvioTheme.spacing.none,
-            shadowElevation = NuvioTheme.spacing.sm,
-            border = if (arcLook() != ArcLook.STANDARD) null else BorderStroke(NuvioTheme.spacing.hairline, NuvioTheme.colors.Border)
+            width = with(LocalDensity.current) { anchorSize.width.toDp() },
+            maxHeight = 320.dp
         ) {
             options.forEach { option ->
                 val isSelected = option.value == selectedValue

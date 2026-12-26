@@ -294,6 +294,7 @@ internal val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
     SettingsSearchEntry(R.string.scout_country_setting, R.string.scout_country_setting_sub, SettingsCategory.SCOUT),
     SettingsSearchEntry(R.string.scout_leave_out, R.string.scout_leave_out_sub, SettingsCategory.SCOUT),
     SettingsSearchEntry(R.string.scout_leave_out_languages, R.string.scout_leave_out_languages_sub, SettingsCategory.SCOUT),
+    SettingsSearchEntry(R.string.scout_min_rating, R.string.scout_min_rating_sub, SettingsCategory.SCOUT, keywords = listOf("score", "tmdb", "stars")),
     SettingsSearchEntry(R.string.scout_art_source, R.string.scout_art_source_sub, SettingsCategory.SCOUT, keywords = listOf("poster", "backdrop", "tmdb")),
     SettingsSearchEntry(R.string.scout_ratings_enabled, R.string.scout_ratings_enabled_sub, SettingsCategory.SCOUT),
     SettingsSearchEntry(R.string.scout_ask_enabled, R.string.scout_ask_enabled_sub, SettingsCategory.SCOUT),

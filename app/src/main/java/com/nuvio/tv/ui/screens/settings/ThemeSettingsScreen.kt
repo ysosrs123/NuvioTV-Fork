@@ -71,10 +71,10 @@ import kotlinx.coroutines.launch
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Border
-import androidx.tv.material3.Button
-import androidx.tv.material3.ButtonDefaults
-import androidx.tv.material3.Card
-import androidx.tv.material3.CardDefaults
+import com.nuvio.tv.ui.light.Button
+import com.nuvio.tv.ui.light.ButtonDefaults
+import com.nuvio.tv.ui.light.Card
+import com.nuvio.tv.ui.light.CardDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
@@ -400,20 +400,21 @@ fun ThemeSettingsContent(
                 ) {
                     val ambientViewModel: AmbientModeSettingsViewModel = hiltViewModel()
                     val ambientEnabled = ambientViewModel.uiState.collectAsStateWithLifecycle().value.settings.enabled
-                    val dimRuns = !(ambientEnabled && AMBIENT_BEFORE_OLED_DIM)
                     AmbientModeSettingsRows(ambientViewModel)
                     var showScreensaverTimeoutDialog by remember { mutableStateOf(false) }
                     var showScreensaverDimDialog by remember { mutableStateOf(false) }
                     SettingsToggleRow(
                         title = stringResource(R.string.appearance_screensaver_enabled),
-                        subtitle = stringResource(R.string.appearance_screensaver_enabled_subtitle),
+                        subtitle = stringResource(
+                            if (ambientEnabled && AMBIENT_BEFORE_OLED_DIM) R.string.appearance_screensaver_with_ambient_subtitle
+                            else R.string.appearance_screensaver_enabled_subtitle
+                        ),
                         checked = uiState.screensaverEnabled,
-                        enabled = dimRuns,
                         onToggle = {
                             viewModel.onEvent(ThemeSettingsEvent.ToggleScreensaver(!uiState.screensaverEnabled))
                         }
                     )
-                    if (uiState.screensaverEnabled && dimRuns) {
+                    if (uiState.screensaverEnabled) {
                         SettingsActionRow(
                             title = stringResource(R.string.appearance_screensaver_timeout),
                             subtitle = stringResource(R.string.appearance_screensaver_timeout_subtitle),

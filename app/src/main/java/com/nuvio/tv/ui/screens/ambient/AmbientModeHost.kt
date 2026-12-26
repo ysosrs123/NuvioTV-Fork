@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.collectLatest
 fun AmbientModeHost(
     controller: AmbientIdleController,
     allowed: Boolean,
+    covers: Boolean,
     onShown: () -> Unit,
     viewModel: AmbientModeViewModel = hiltViewModel()
 ) {
@@ -38,6 +39,11 @@ fun AmbientModeHost(
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val active = settings.enabled && allowed && lifecycleState.isAtLeast(Lifecycle.State.RESUMED)
     val timeoutMs = settings.timeoutMinutes * 60_000L
+
+    DisposableEffect(controller, covers) {
+        controller.covers = covers
+        onDispose { controller.covers = false }
+    }
 
     LaunchedEffect(active, timeoutMs) {
         if (!active) {

@@ -80,14 +80,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.tv.material3.Border
-import androidx.tv.material3.Button
-import androidx.tv.material3.ButtonDefaults
-import androidx.tv.material3.Card
-import androidx.tv.material3.CardDefaults
+import com.nuvio.tv.ui.light.Button
+import com.nuvio.tv.ui.light.ButtonDefaults
+import com.nuvio.tv.ui.light.Card
+import com.nuvio.tv.ui.light.CardDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Tab
-import androidx.tv.material3.TabRow
+import com.nuvio.tv.ui.light.LightTabRow
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
@@ -614,31 +613,26 @@ private fun FilmographyFilterTabs(
     onSelect: (FilmographyFilter) -> Unit
 ) {
     val filters = FilmographyFilter.entries
-    TabRow(
-        selectedTabIndex = filters.indexOf(selected),
-        modifier = Modifier.focusRestorer { tabFocusRequesters.getValue(selected) }
-    ) {
-        filters.forEach { filter ->
-            Tab(
-                selected = filter == selected,
-                onFocus = { onSelect(filter) },
-                onClick = { onSelect(filter) },
-                modifier = Modifier.focusRequester(tabFocusRequesters.getValue(filter))
-            ) {
-                Text(
-                    text = when (filter) {
-                        FilmographyFilter.ALL -> stringResource(R.string.cast_detail_filter_all)
-                        FilmographyFilter.MOVIES -> stringResource(R.string.type_movies)
-                        FilmographyFilter.SERIES -> stringResource(R.string.type_series_plural)
-                    },
-                    style = MaterialTheme.typography.labelLarge,
-                    modifier = Modifier.padding(
-                        horizontal = NuvioTheme.spacing.lg,
-                        vertical = NuvioTheme.spacing.xs
-                    )
-                )
-            }
-        }
+    LightTabRow(
+        count = filters.size,
+        selected = filters.indexOf(selected),
+        onFocus = { onSelect(filters[it]) },
+        onClick = { onSelect(filters[it]) },
+        modifier = Modifier.focusRestorer { tabFocusRequesters.getValue(selected) },
+        tabModifier = { Modifier.focusRequester(tabFocusRequesters.getValue(filters[it])) }
+    ) { index ->
+        Text(
+            text = when (filters[index]) {
+                FilmographyFilter.ALL -> stringResource(R.string.cast_detail_filter_all)
+                FilmographyFilter.MOVIES -> stringResource(R.string.type_movies)
+                FilmographyFilter.SERIES -> stringResource(R.string.type_series_plural)
+            },
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.padding(
+                horizontal = NuvioTheme.spacing.lg,
+                vertical = NuvioTheme.spacing.xs
+            )
+        )
     }
 }
 

@@ -10,7 +10,9 @@ import com.nuvio.tv.data.local.DebridSettingsDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 
 @Singleton
 class CloudLibraryRepository @Inject constructor(
@@ -45,7 +47,7 @@ class CloudLibraryRepository @Inject constructor(
                 )
             }
 
-            api.listItems(credential.apiKey)
+            api.listItemsInBackground(credential.apiKey)
                 .fold(
                     onSuccess = { items ->
                         CloudLibraryProviderState(
@@ -102,3 +104,7 @@ class CloudLibraryRepository @Inject constructor(
             .filter { credential -> credential.provider.supports(DebridProviderCapability.CloudLibrary) }
     }
 }
+
+/** A large cloud library can hold thousands of file names to read, too much work for the screen thread. */
+internal suspend fun CloudLibraryProviderApi.listItemsInBackground(apiKey: String): Result<List<CloudLibraryItem>> =
+    withContext(Dispatchers.Default) { listItems(apiKey) }

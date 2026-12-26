@@ -4,6 +4,9 @@ package com.nuvio.tv.ui.screens.settings
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import com.nuvio.tv.ui.light.PaintedText
+import com.nuvio.tv.ui.light.PaintedIcon
 import com.nuvio.tv.ui.v2.components.arcInset
 import com.nuvio.tv.ui.v2.components.arcControlFocusFill
 import com.nuvio.tv.ui.v2.components.arcControlFocusContent
@@ -96,12 +99,12 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.res.stringResource
 import androidx.tv.material3.Border
-import androidx.tv.material3.Button
-import androidx.tv.material3.ButtonDefaults
-import androidx.tv.material3.Card
-import androidx.tv.material3.CardBorder
-import androidx.tv.material3.CardColors
-import androidx.tv.material3.CardDefaults
+import com.nuvio.tv.ui.light.Button
+import com.nuvio.tv.ui.light.ButtonDefaults
+import com.nuvio.tv.ui.light.Card
+import com.nuvio.tv.ui.light.CardBorder
+import com.nuvio.tv.ui.light.CardColors
+import com.nuvio.tv.ui.light.CardDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
@@ -551,7 +554,7 @@ internal fun SettingsTopBarTab(
     } else {
         modifier
     }
-    val contentColor by animateColorAsState(
+    val contentColor = animateColorAsState(
         targetValue = when {
             isFocused -> if (glideIndicator) Color.White else NuvioTheme.colors.OnSecondary
             isSelected -> NuvioTheme.colors.TextPrimary
@@ -603,29 +606,18 @@ internal fun SettingsTopBarTab(
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (rawIconRes != null) {
-                Image(
-                    painter = rememberRawSvgPainter(rawIconRes),
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    contentScale = ContentScale.Fit,
-                    colorFilter = ColorFilter.tint(contentColor)
-                )
+                PaintedIcon(rememberRawSvgPainter(rawIconRes), { contentColor.value }, Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(NuvioTheme.spacing.sm))
             } else if (icon != null) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = contentColor,
-                    modifier = Modifier.size(16.dp)
-                )
+                PaintedIcon(rememberVectorPainter(icon), { contentColor.value }, Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(NuvioTheme.spacing.sm))
             }
-            Text(
+            PaintedText(
                 text = title,
                 style = MaterialTheme.typography.titleSmall.copy(
                     fontWeight = if (isSelected || isFocused) FontWeight.SemiBold else FontWeight.Medium
                 ),
-                color = contentColor,
+                color = { contentColor.value },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -1319,10 +1311,10 @@ internal fun settingsPickerDetailText(focused: Boolean): Color =
     if (focused && arcLook() == ArcLook.PURE_BLACK) com.nuvio.tv.ui.v2.appearance.PureBlackLook.PillText.copy(alpha = .72f)
     else NuvioTheme.colors.TextSecondary
 
-/** The chosen row's name: the accent, white in the glass looks, where the accent tick marks the row. */
+/** The chosen row's name: as bright as the others, since the tick marks the row and an accent can be the dimmer one. */
 @Composable
 internal fun settingsPickerChosenText(): Color =
-    if (pickListGlass(arcLook())) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.Secondary
+    NuvioTheme.colors.TextPrimary
 
 /** The chosen row's tick: the accent, and the focus text on a focused glass row, whose tint takes the accent. */
 @Composable

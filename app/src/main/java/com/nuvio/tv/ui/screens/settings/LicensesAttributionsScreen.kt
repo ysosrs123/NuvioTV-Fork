@@ -4,12 +4,9 @@ package com.nuvio.tv.ui.screens.settings
 
 import com.nuvio.tv.ui.theme.NuvioTheme
 
-import android.content.Intent
-import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.RawRes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -34,7 +31,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,8 +51,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Border
-import androidx.tv.material3.Card
-import androidx.tv.material3.CardDefaults
+import com.nuvio.tv.ui.light.Card
+import com.nuvio.tv.ui.light.CardDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
@@ -66,6 +66,7 @@ import com.nuvio.tv.core.cloud.TorboxCloudLibraryPosterUrl
 import com.nuvio.tv.core.cloud.cloudLibraryDisplayArtworkUrl
 import com.nuvio.tv.ui.components.TVDB_NAME
 import com.nuvio.tv.ui.components.TVDB_URL
+import com.nuvio.tv.ui.components.WebLinkDialog
 import com.nuvio.tv.ui.components.tvdbCreditShown
 import com.nuvio.tv.ui.screens.player.speechsubs.SpeechRelease
 import com.nuvio.tv.ui.util.rememberRawSvgPainter
@@ -277,12 +278,11 @@ private fun AttributionDetailRow(
     item: LicenseAttributionItem,
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
+    var linkShown by remember { mutableStateOf(false) }
+    if (linkShown) WebLinkDialog(title = item.title, url = item.url, onDismiss = { linkShown = false })
 
     Card(
-        onClick = {
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.url)))
-        },
+        onClick = { linkShown = true },
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 76.dp),
