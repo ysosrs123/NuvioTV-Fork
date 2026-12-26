@@ -16,6 +16,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
@@ -73,7 +74,11 @@ class MembershipQrTest {
         compose.waitForIdle()
         compose.onNodeWithText(context.getString(R.string.auth_qr_code_display, link.reference))
             .assertIsDisplayed()
-        val qr = compose.onNodeWithContentDescription(context.getString(R.string.cd_membership_qr))
+        val qrDescription = context.getString(R.string.cd_membership_qr)
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithContentDescription(qrDescription).fetchSemanticsNodes().isNotEmpty()
+        }
+        val qr = compose.onNodeWithContentDescription(qrDescription)
             .assertIsDisplayed().captureToImage().asAndroidBitmap()
         val pixels = IntArray(qr.width * qr.height)
         qr.getPixels(pixels, 0, qr.width, 0, 0, qr.width, qr.height)

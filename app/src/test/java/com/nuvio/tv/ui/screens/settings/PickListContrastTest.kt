@@ -10,7 +10,7 @@ import org.junit.Test
 class PickListContrastTest {
 
     @Test
-    fun `only the glass looks write the chosen row in white`() {
+    fun `only the glass looks tint the focused row of a pick list`() {
         val glass = ArcLook.values().filter { pickListGlass(it) }.toSet()
         assertEquals(setOf(ArcLook.LIQUID_GLASS, ArcLook.FROSTED_GLASS), glass)
     }

@@ -38,6 +38,7 @@ class ArcLookCoverageTest {
     /** Decided exceptions: kept as they are in every look. */
     private val decided = mapOf(
         "main/com/nuvio/tv/ui/components/NuvioDialog.kt" to Decided(setOf(Rule.R6), "the shared pop-up itself"),
+        "main/com/nuvio/tv/ui/components/PageWindows.kt" to Decided(setOf(Rule.R6), "only hands a pop-up the interface scale; whoever calls PageDialog is counted"),
         "main/com/nuvio/tv/ui/components/ArcNotice.kt" to Decided(setOf(Rule.R6), "the shared notice host"),
         "main/com/nuvio/tv/ui/components/StreamBadgeChips.kt" to Decided(setOf(Rule.R1, Rule.R8, Rule.R9), "format badges, pictures in their own colours"),
         "main/com/nuvio/tv/ui/components/AutoScrollingText.kt" to Decided(setOf(Rule.R8), "alpha fade mask on scrolling text"),
@@ -89,8 +90,8 @@ class ArcLookCoverageTest {
     private val cardColour = Regex("""containerColor\s*=\s*NuvioTheme\.colors\.(BackgroundCard|BackgroundElevated)\b""")
     private val themeSurface = Regex("""NuvioTheme\.colors\.(BackgroundCard|BackgroundElevated|Surface|SurfaceVariant)\b""")
     private val themeColour = Regex("""NuvioTheme\.colors\.\w+""")
-    private val rawDialog = Regex("""(?<![\w.])(Dialog|Popup)\(\s*(onDismissRequest|properties|alignment|offset|\)|$)""")
-    private val dialogCall = Regex("""(?<![\w.])(Dialog|Popup)\(""")
+    private val rawDialog = Regex("""(?<![\w.])(PageDialog|Dialog|Popup)\(\s*(onDismissRequest|properties|alignment|offset|\)|$)""")
+    private val dialogCall = Regex("""(?<![\w.])(PageDialog|Dialog|Popup)\(""")
     private val borderCall = Regex("""\.border\(|BorderStroke\(""")
     private val fillCall = Regex("""\.background\(""")
     private val gradient = Regex("""Brush\.(linear|horizontal|vertical|radial|sweep)Gradient\(""")

@@ -50,7 +50,9 @@ class ArtScrimTest {
     fun `the screens use the one draw and keep the old layers behind the switch`() {
         val details = File(root, "com/nuvio/tv/ui/screens/detail/MetaDetailsScreen.kt").readText()
         assertTrue(details.contains("drawBehind { if (!artFold.covers()) drawRect(pageColour) }"))
-        assertTrue(details.contains("if (gradientAlphaState.value > 0f && artFold?.folds() != true)"))
+        assertTrue(details.contains(".drawLeftGradient(leftGradient) { if (artFold?.folds() == true) 0f else gradientAlphaState.value }"))
+        assertTrue(details.contains(".drawLeftGradient(shade) { if (artFold.folds()) 0f else 1f }"))
+        assertTrue(details.contains("if (gradientAlpha <= 0f) return@drawBehind"))
         assertTrue(details.contains("if (art != null && shade != null && artFold?.folds() == true)"))
         assertTrue(details.contains("artFold.trailer = isAnyTrailerPlaying"))
         assertTrue(details.contains("SideEffect { artFold.handoff = handoffShown }"))

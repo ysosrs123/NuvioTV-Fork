@@ -16,4 +16,14 @@ class ObsidianOffSwitchTest {
         assertTrue(track.indexOf("checked ->") < track.indexOf("onSilver ->"))
         assertTrue(track.indexOf("onSilver ->") < track.indexOf("else ->"))
     }
+
+    @Test
+    fun `the sound panel and the catalogue order pass the silver row on`() {
+        mapOf(
+            "player/AudioSelectionOverlay.kt" to "onSilver = persistFocused && arcLook() == ArcLook.OBSIDIAN",
+            "addon/CatalogOrderScreen.kt" to "onSilver = toggleFocused && arcLook() == ArcLook.OBSIDIAN"
+        ).forEach { (file, passed) ->
+            assertTrue(file, File(root, "com/nuvio/tv/ui/screens/$file").readText().contains(passed))
+        }
+    }
 }

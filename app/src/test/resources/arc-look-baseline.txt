@@ -6,4 +6,5 @@ R1 1 main/com/nuvio/tv/ui/screens/player/SubtitleStyleSidePanel.kt
 R3 1 main/com/nuvio/tv/ui/screens/player/StreamInfoOverlay.kt
 R3 4 main/com/nuvio/tv/ui/screens/player/PlayerScreen.kt
 R6 1 main/com/nuvio/tv/ui/screens/player/PlayerScreen.kt
+R6 2 main/com/nuvio/tv/ui/screens/stream/StreamScreen.kt
 R9 1 main/com/nuvio/tv/ui/screens/account/AccountSignOutConfirmationDialog.kt

@@ -60,6 +60,22 @@ class TrailerIdMappingTest {
     }
 
     @Test
+    fun `a trailer takes its description from the stream with the same youtube video`() {
+        val trailers = mapTrailers(
+            trailers = listOf(
+                MetaTrailerDto(source = "abcdefghijk", name = "Official Trailer"),
+                MetaTrailerDto(source = "ABCDEFGHIJK", description = "Teaser")
+            ),
+            trailerStreams = listOf(
+                TrailerStreamDto(ytId = "https://youtu.be/abcdefghijk", description = "1080p, English")
+            )
+        )
+
+        assertEquals(listOf("Official Trailer", "Teaser"), trailers.map { it.name })
+        assertEquals(listOf("1080p, English", null), trailers.map { it.description })
+    }
+
+    @Test
     fun `catalog items carry the same trailers, ids and links as the full mapping`() {
         val trailerDtos = listOf(
             MetaTrailerDto(source = "https://youtu.be/ABCDEFGHIJK"),
