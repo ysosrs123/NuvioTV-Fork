@@ -74,8 +74,8 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.zIndex
 import com.nuvio.tv.R
 import androidx.tv.material3.Border
-import androidx.tv.material3.Card
-import androidx.tv.material3.CardDefaults
+import com.nuvio.tv.ui.light.Card
+import com.nuvio.tv.ui.light.CardDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
@@ -168,6 +168,7 @@ fun ModernHomeContent(
     onNavigateToDetail: (String, String, String) -> Unit,
     onContinueWatchingClick: (ContinueWatchingItem) -> Unit,
     onContinueWatchingDetails: (ContinueWatchingItem) -> Unit = { item ->
+        HeroBackdropState.updateForCard(item)
         onNavigateToDetail(item.contentId(), item.contentType(), "")
     },
     onContinueWatchingStartFromBeginning: (ContinueWatchingItem) -> Unit = {},
@@ -255,9 +256,7 @@ fun ModernHomeContent(
                     items = uiState.heroItems.asStable(),
                     showImdbRatings = uiState.homeImdbRatingsVisibility.showRatings,
                     descriptionAutoScrollEnabled = uiState.heroDescriptionAutoScrollEnabled,
-                    onItemClick = { item ->
-                        onNavigateToDetail(item.id, item.apiType, "")
-                    },
+                    onItemClick = { item -> posterOpener(onNavigateToDetail)(item, "") },
                     onItemFocus = { item -> onItemFocus(item) }
                 )
             }
@@ -1419,6 +1418,7 @@ private fun ModernHomeHero(
 ) {
     val preparedHeroScene = rememberPreparedHeroScene(liveScene, heroMediaWidthPx, heroMediaHeightPx)
     val heroSceneState = remember(preparedHeroScene) { { preparedHeroScene.value } }
+    ShapeHeroTextAhead(remember(liveScene) { { liveScene.value.preview } }, portraitMode)
     com.nuvio.tv.ui.v2.appearance.HoldArtworkAccent()
     LaunchedEffect(artworkAccent, preparedHeroScene) {
         snapshotFlow { preparedHeroScene.value.artwork.ownerKey to preparedHeroScene.value.heroBackdrop }

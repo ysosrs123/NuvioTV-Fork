@@ -578,6 +578,7 @@ class HomeViewModel @Inject constructor(
         }
     }
     internal var pendingPosterListPickerChanges: ListMembershipChanges? = null
+    internal var loadedPosterListPickerMembership: Map<String, Boolean> = emptyMap()
     internal var pendingPosterLibraryToggle: LibraryEntryInput? = null
     internal var pendingPosterLibraryToggleAlias: com.nuvio.tv.ui.components.posteroptions.TitleAlias? = null
     internal var pendingPosterLibraryToggleStatusKey: String? = null
@@ -1211,7 +1212,7 @@ class HomeViewModel @Inject constructor(
             val showUnaired = layoutPreferenceDataStore.showUnairedNextUp.first()
             val clock = Clock.systemDefaultZone()
             val nextUpItems = cachedNextUp
-                .filter { showUnaired || !isNextUpEpisodeUnaired(it.released, clock) }
+                .filter { !isNextUpHidden(it.released, showUnaired, clock) }
                 .filter { !watchProgressRepository.isDroppedShow(it.contentId) }
                 .filter { nextUpDismissKey(it.contentId, it.seedSeason, it.seedEpisode) !in dismissedNextUp }
                 .map { cached ->

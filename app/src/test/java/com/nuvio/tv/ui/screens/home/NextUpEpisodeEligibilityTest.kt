@@ -105,4 +105,14 @@ class NextUpEpisodeEligibilityTest {
     fun `a missing date is unaired rather than aired`() {
         assertTrue(isNextUpEpisodeUnaired(null, before))
     }
+
+    @Test
+    fun `a card dated today stays from local midnight on`() {
+        val brisbane = Clock.fixed(Instant.parse("2026-12-20T19:00:00Z"), ZoneId.of("Australia/Brisbane"))
+
+        assertFalse(isNextUpHidden("2026-12-21", showUnairedNextUp = false, clock = brisbane))
+        assertTrue(isNextUpHidden("2026-12-21T10:00:00Z", showUnairedNextUp = false, clock = brisbane))
+        assertTrue(isNextUpHidden(null, showUnairedNextUp = false, clock = brisbane))
+        assertFalse(isNextUpHidden("2026-12-22", showUnairedNextUp = true, clock = brisbane))
+    }
 }

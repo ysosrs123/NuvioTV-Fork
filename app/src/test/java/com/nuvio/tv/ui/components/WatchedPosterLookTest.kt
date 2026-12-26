@@ -39,7 +39,7 @@ class WatchedPosterLookTest {
         org.junit.Assert.assertTrue("colorFilter = noirHeroFilter()" in hero)
         org.junit.Assert.assertTrue("if (noir) TrailerVideoPlane.TEXTURE else TrailerVideoPlane.current()" in hero)
         org.junit.Assert.assertEquals(2, Regex("""keepPrevious = keepPreviousArt""").findAll(hero).count())
-        org.junit.Assert.assertTrue("texture.setLayerPaint(if (noirGrey) noirTrailerPaint else null)" in trailer)
+        org.junit.Assert.assertTrue("texture.setLayerPaint(if (noirGrey) noirTrailerPaint else TrailerColourFix.paint)" in trailer)
         org.junit.Assert.assertTrue("val noirGrey = LocalNoirPosters.current" in trailer)
     }
 }

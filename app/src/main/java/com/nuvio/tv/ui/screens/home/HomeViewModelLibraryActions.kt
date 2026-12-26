@@ -5,6 +5,7 @@ import android.widget.Toast
 import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.core.tracking.TrackingMembershipRemovalConfirmation
 import com.nuvio.tv.core.tracking.TrackingProviderId
+import com.nuvio.tv.core.tracking.changedTrackingMembership
 import com.nuvio.tv.core.tracking.mergeTrackingMembershipWithTabs
 import com.nuvio.tv.core.tracking.toggleTrackingMembershipSelection
 import com.nuvio.tv.core.util.withAppLocale
@@ -146,6 +147,7 @@ private suspend fun HomeViewModel.updatePosterLibraryMembership(
 
 fun HomeViewModel.openPosterListPicker(item: MetaPreview, addonBaseUrl: String?) {
     activePosterListPickerInput = null
+    loadedPosterListPickerMembership = emptyMap()
     activePosterListPickerStatusKey = homeItemStatusKey(item.id, item.apiType)
 
     _uiState.update { state ->
@@ -181,6 +183,7 @@ fun HomeViewModel.openPosterListPicker(item: MetaPreview, addonBaseUrl: String?)
                     )
                 )
             }
+            loadedPosterListPickerMembership = _uiState.value.posterListPickerMembership
         }.onFailure { error ->
             Log.w(HomeViewModel.TAG, "Failed to load poster list picker for ${item.id}: ${error.message}")
             _uiState.update { state ->
@@ -213,7 +216,10 @@ fun HomeViewModel.savePosterListPickerMembership() {
     if (_uiState.value.posterListPickerPending) return
     val input = activePosterListPickerInput ?: return
     val changes = ListMembershipChanges(
-        desiredMembership = _uiState.value.posterListPickerMembership
+        desiredMembership = changedTrackingMembership(
+            loaded = loadedPosterListPickerMembership,
+            selected = _uiState.value.posterListPickerMembership
+        )
     )
 
     viewModelScope.launch {
@@ -239,7 +245,7 @@ fun HomeViewModel.savePosterListPickerMembership() {
                     )
                 }
             } else {
-                closePosterListPickerAfterSave(changes)
+                closePosterListPickerAfterSave()
             }
         }.onFailure { error ->
             Log.w(HomeViewModel.TAG, "Failed to save poster list picker: ${error.message}")
@@ -297,7 +303,7 @@ fun HomeViewModel.confirmPosterListPickerRemoval() {
                     )
                 }
             } else {
-                closePosterListPickerAfterSave(changes)
+                closePosterListPickerAfterSave()
             }
         }.onFailure { error ->
             Log.w(HomeViewModel.TAG, "Failed to confirm poster list removal: ${error.message}")
@@ -335,10 +341,10 @@ fun HomeViewModel.dismissPosterListPicker() {
     }
 }
 
-private fun HomeViewModel.closePosterListPickerAfterSave(changes: ListMembershipChanges) {
+private fun HomeViewModel.closePosterListPickerAfterSave() {
     val statusKey = activePosterListPickerStatusKey
         ?: activePosterListPickerInput?.let { homeItemStatusKey(it.itemId, it.itemType) }
-    val anyListSelected = changes.desiredMembership.values.any { it }
+    val anyListSelected = _uiState.value.posterListPickerMembership.values.any { it }
     activePosterListPickerInput = null
     activePosterListPickerStatusKey = null
     pendingPosterListPickerChanges = null

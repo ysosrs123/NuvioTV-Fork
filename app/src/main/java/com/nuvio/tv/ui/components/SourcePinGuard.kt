@@ -19,7 +19,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -29,6 +28,7 @@ import com.nuvio.tv.R
 import com.nuvio.tv.core.ratinglimit.SourcePin
 import com.nuvio.tv.core.ratinglimit.SourcePinAnswer
 import com.nuvio.tv.core.ratinglimit.SourcePinGate
+import com.nuvio.tv.domain.model.UserProfile
 import com.nuvio.tv.ui.screens.profile.ProfilePinOverlay
 import com.nuvio.tv.ui.screens.profile.ProfilePinOverlayState
 import com.nuvio.tv.ui.screens.settings.LocalSettingsJump
@@ -137,30 +137,69 @@ internal fun SourcePinGuard(
         val working by viewModel.working.collectAsStateWithLifecycle()
         val error by viewModel.error.collectAsStateWithLifecycle()
         val why = stringResource(R.string.source_pin_why, ask.profileName)
-        Box(Modifier.fillMaxSize().background(NuvioTheme.colors.Background)) {
-            ProfilePinOverlay(
-                state = ProfilePinOverlayState.Ask(
-                    profile = ask.owner,
-                    heading = stringResource(R.string.source_pin_heading, ask.owner.name, page),
-                    support = if (once) why else why + " " + stringResource(R.string.source_pin_until)
-                ),
-                isWorking = working,
-                errorMessage = error,
-                onClearError = viewModel::clearError,
-                onDismiss = onCancel,
-                onSubmit = { viewModel.submit(ask, it, remember = !once) { if (once) openedHere = true } }
-            )
-        }
+        OwnerPinPage(
+            owner = ask.owner,
+            heading = stringResource(R.string.source_pin_heading, ask.owner.name, page),
+            support = if (once) why else why + " " + stringResource(R.string.source_pin_until),
+            isWorking = working,
+            errorMessage = error,
+            onClearError = viewModel::clearError,
+            onDismiss = onCancel,
+            onSubmit = { viewModel.submit(ask, it, remember = !once) { if (once) openedHere = true } }
+        )
     }
     if (paneFocus == null && !once) {
         pin()
         return
     }
+    WholeScreenDialog(onCancel) { pin() }
+}
+
+@Composable
+private fun OwnerPinPage(
+    owner: UserProfile,
+    heading: String,
+    support: String,
+    isWorking: Boolean,
+    errorMessage: String?,
+    onClearError: () -> Unit,
+    onDismiss: () -> Unit,
+    onSubmit: (String) -> Unit
+) {
+    Box(Modifier.fillMaxSize().background(NuvioTheme.colors.Background)) {
+        ProfilePinOverlay(
+            state = ProfilePinOverlayState.Ask(owner, heading, support),
+            isWorking = isWorking,
+            errorMessage = errorMessage,
+            onClearError = onClearError,
+            onDismiss = onDismiss,
+            onSubmit = onSubmit
+        )
+    }
+}
+
+/** Asks for the main profile's PIN over the whole screen. */
+@Composable
+internal fun OwnerPinDialog(
+    owner: UserProfile,
+    heading: String,
+    support: String,
+    isWorking: Boolean,
+    errorMessage: String?,
+    onClearError: () -> Unit,
+    onDismiss: () -> Unit,
+    onSubmit: (String) -> Unit
+) = WholeScreenDialog(onDismiss) {
+    OwnerPinPage(owner, heading, support, isWorking, errorMessage, onClearError, onDismiss, onSubmit)
+}
+
+@Composable
+private fun WholeScreenDialog(onDismiss: () -> Unit, content: @Composable () -> Unit) {
     val density = LocalDensity.current
-    Dialog(
-        onDismissRequest = onCancel,
+    PageDialog(
+        onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
-        CompositionLocalProvider(LocalDensity provides density) { pin() }
+        CompositionLocalProvider(LocalDensity provides density) { content() }
     }
 }

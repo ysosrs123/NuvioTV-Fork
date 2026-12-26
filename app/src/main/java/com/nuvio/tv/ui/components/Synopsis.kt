@@ -61,7 +61,6 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
@@ -251,9 +250,10 @@ fun SynopsisOverlay(
         scrollState.scrollTo(0)
     }
 
-    Dialog(
+    PageDialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+        followsScale = false
     ) {
         AmbientDialogEffect(onDismiss)
         Box(

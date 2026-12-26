@@ -1,14 +1,19 @@
 package com.nuvio.tv.ui.components
 
 import com.nuvio.tv.core.profile.LocalProfileAvatars
+import com.nuvio.tv.ui.light.PaintedText
+import com.nuvio.tv.ui.light.paintedFill
+import com.nuvio.tv.ui.light.paintedLine
 import com.nuvio.tv.ui.theme.NuvioTheme
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
+import androidx.tv.material3.LocalTextStyle
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
@@ -245,7 +250,7 @@ private fun CategoryTab(
     var isFocused by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
 
-    val bgColor by animateColorAsState(
+    val bgColor = animateColorAsState(
         targetValue = when {
             isSelected && isFocused -> NuvioTheme.colors.FocusBackground
             isSelected -> NuvioTheme.colors.Secondary.copy(alpha = 0.22f)
@@ -255,7 +260,7 @@ private fun CategoryTab(
         animationSpec = tween(150),
         label = "categoryBg"
     )
-    val borderColor by animateColorAsState(
+    val borderColor = animateColorAsState(
         targetValue = when {
             isSelected && isFocused -> NuvioTheme.colors.FocusRing
             isFocused -> NuvioTheme.colors.FocusRing
@@ -265,7 +270,7 @@ private fun CategoryTab(
         animationSpec = tween(150),
         label = "categoryBorder"
     )
-    val borderWidth by animateDpAsState(
+    val borderWidth = animateDpAsState(
         targetValue = when {
             isSelected && isFocused -> NuvioTheme.spacing.xxs
             isFocused -> NuvioTheme.spacing.xxs
@@ -275,12 +280,13 @@ private fun CategoryTab(
         animationSpec = tween(150),
         label = "categoryBorderWidth"
     )
-    val textColor by animateColorAsState(
+    val textColor = animateColorAsState(
         targetValue = if (isFocused) com.nuvio.tv.ui.v2.components.arcControlFocusContent(Color.White)
             else if (isSelected) Color.White else NuvioTheme.colors.TextSecondary,
         animationSpec = tween(150),
         label = "categoryText"
     )
+    val ring = NuvioTheme.focusRing.brush()
     val standard = com.nuvio.tv.ui.v2.components.arcLook() == com.nuvio.tv.ui.v2.components.ArcLook.STANDARD
 
     Box(
@@ -291,14 +297,10 @@ private fun CategoryTab(
                 if (leftFocusRequester != null) start = leftFocusRequester
             }
             .clip(RoundedCornerShape(20.dp))
-            .then(if (standard) Modifier.background(bgColor).border(
-                border = if (isFocused) {
-                    NuvioTheme.focusRing.border(borderWidth)
-                } else {
-                    BorderStroke(borderWidth, borderColor)
-                },
-                shape = RoundedCornerShape(20.dp)
-            ) else Modifier.originalLookTab(isFocused, isSelected, RoundedCornerShape(20.dp), bgColor))
+            .then(if (standard) Modifier.paintedFill { bgColor.value }
+                .then(if (isFocused) Modifier.paintedLine(RoundedCornerShape(20.dp), { ring }) { borderWidth.value }
+                    else Modifier.paintedLine(RoundedCornerShape(20.dp), { SolidColor(borderColor.value) }) { borderWidth.value })
+                else Modifier.originalLookTab(isFocused, isSelected, RoundedCornerShape(20.dp)) { bgColor.value })
             .onFocusChanged { isFocused = it.isFocused }
             .clickable(
                 interactionSource = interactionSource,
@@ -312,11 +314,10 @@ private fun CategoryTab(
             .padding(horizontal = 18.dp, vertical = NuvioTheme.spacing.sm),
         contentAlignment = Alignment.Center
     ) {
-        Text(
+        PaintedText(
             text = label,
-            color = textColor,
-            fontSize = 13.sp,
-            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
+            style = LocalTextStyle.current.merge(TextStyle(fontSize = 13.sp, fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium)),
+            color = { textColor.value }
         )
     }
 }
@@ -334,7 +335,8 @@ private fun AvatarGridItem(
 ) {
     if (com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null) {
         var focused by remember { mutableStateOf(false) }
-        com.nuvio.tv.ui.v2.components.NuvioAvatar(
+        // The grid stretches its cells; a box around the avatar keeps it round.
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { com.nuvio.tv.ui.v2.components.NuvioAvatar(
             avatar = com.nuvio.tv.ui.v2.components.AvatarModel(avatar.id, avatar.displayName, "#24465C", avatar.imageUrl),
             size = 80.dp, focused = focused, selected = isSelected,
             modifier = Modifier.focusRequester(focusRequester)
@@ -345,7 +347,7 @@ private fun AvatarGridItem(
                 }
                 .onFocusChanged { focused = it.isFocused; onFocused(it.isFocused) }
                 .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onClick)
-        )
+        ) }
         return
     }
     var isFocused by remember { mutableStateOf(false) }
@@ -356,7 +358,7 @@ private fun AvatarGridItem(
         animationSpec = tween(150),
         label = "avatarScale"
     )
-    val borderWidth by animateDpAsState(
+    val borderWidth = animateDpAsState(
         targetValue = when {
             isSelected -> 3.dp
             isFocused -> NuvioTheme.spacing.xxs
@@ -365,6 +367,7 @@ private fun AvatarGridItem(
         animationSpec = tween(120),
         label = "avatarBorder"
     )
+    val ring = NuvioTheme.focusRing.brush()
     Box(
         modifier = Modifier
             .requiredSize(80.dp)
@@ -383,14 +386,7 @@ private fun AvatarGridItem(
                 onFocused(it.isFocused)
             }
             .clip(CircleShape)
-            .border(
-                border = if (isSelected || isFocused) {
-                    NuvioTheme.focusRing.border(borderWidth)
-                } else {
-                    BorderStroke(borderWidth, Color.Transparent)
-                },
-                shape = CircleShape
-            )
+            .then(if (isSelected || isFocused) Modifier.paintedLine(CircleShape, { ring }) { borderWidth.value } else Modifier)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,

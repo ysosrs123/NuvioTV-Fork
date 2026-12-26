@@ -51,7 +51,12 @@ import coil3.request.allowRgb565
 import coil3.request.crossfade
 import com.nuvio.tv.R
 import com.nuvio.tv.data.remote.supabase.ProfileBackgroundCatalogItem
+import com.nuvio.tv.ui.light.PaintedText
+import com.nuvio.tv.ui.light.paintedLine
 import com.nuvio.tv.ui.theme.NuvioTheme
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
+import androidx.tv.material3.LocalTextStyle
 import com.nuvio.tv.ui.v2.components.nuvioV2Focus
 
 @Composable
@@ -133,16 +138,19 @@ private fun ProfileBackgroundItem(
         animationSpec = tween(150),
         label = "profileBackgroundScale"
     )
-    val borderWidth by animateDpAsState(
+    val borderWidth = animateDpAsState(
         targetValue = if (isSelected) 3.dp else if (isFocused) 2.dp else 1.dp,
         animationSpec = tween(120),
         label = "profileBackgroundBorder"
     )
-    val labelColor by animateColorAsState(
+    val labelColor = animateColorAsState(
         targetValue = if (isSelected || isFocused) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.TextSecondary,
         animationSpec = tween(120),
         label = "profileBackgroundLabel"
     )
+    val accent = SolidColor(NuvioTheme.colors.Secondary)
+    val line = SolidColor(NuvioTheme.colors.Border)
+    val ring = NuvioTheme.focusRing.brush()
     val shape = RoundedCornerShape(12.dp)
     val v2 = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null
     val cutRing = com.nuvio.tv.ui.v2.components.ObsidianGlass.originalCutRing()
@@ -174,26 +182,25 @@ private fun ProfileBackgroundItem(
                 .then(if (v2) Modifier.nuvioV2Focus(isFocused, shape, stationary = true) else Modifier)
                 .clip(shape)
                 .background(com.nuvio.tv.ui.v2.components.arcSurfaceColor(NuvioTheme.colors.BackgroundCard))
-                .border(
-                    border = when {
-                        (v2 || cutRing) && isSelected -> BorderStroke(borderWidth, NuvioTheme.colors.Secondary)
-                        v2 || cutRing -> BorderStroke(1.dp, NuvioTheme.colors.Border)
-                        isSelected || isFocused -> NuvioTheme.focusRing.border(borderWidth)
-                        else -> BorderStroke(borderWidth, NuvioTheme.colors.Border)
-                    },
-                    shape = shape
-                )
+                .then(when {
+                    (v2 || cutRing) && isSelected -> Modifier.paintedLine(shape, { accent }) { borderWidth.value }
+                    v2 || cutRing -> Modifier.border(BorderStroke(1.dp, NuvioTheme.colors.Border), shape)
+                    isSelected || isFocused -> Modifier.paintedLine(shape, { ring }) { borderWidth.value }
+                    else -> Modifier.paintedLine(shape, { line }) { borderWidth.value }
+                })
                 .then(with(com.nuvio.tv.ui.v2.components.ObsidianGlass) { Modifier.originalCutRing(shape, { isFocused }, cutRing) })
         ) {
             content()
         }
 
-        Text(
+        PaintedText(
             text = label,
-            color = labelColor,
-            fontSize = 13.sp,
-            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-            textAlign = TextAlign.Center,
+            style = LocalTextStyle.current.merge(TextStyle(
+                fontSize = 13.sp,
+                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                textAlign = TextAlign.Center
+            )),
+            color = { labelColor.value },
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )

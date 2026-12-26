@@ -624,13 +624,7 @@ fun ClassicHomeContent(
                     showBackdrop = false,
                     onItemFocus = handleHeroFocus,
                     initialActiveIndex = savedHeroIndex.intValue,
-                    onItemClick = { item ->
-                        onNavigateToDetail(
-                            item.id,
-                            item.apiType,
-                            ""
-                        )
-                    }
+                    onItemClick = { item -> posterOpener(onNavigateToDetail)(item, "") }
                 )
             }
         }
@@ -792,9 +786,7 @@ fun ClassicHomeContent(
                         comingUpPendingScrollToStart.intValue = 0
                     }
                 }
-                val openComingUp: (ContinueWatchingItem) -> Unit = { item ->
-                    (item as? ContinueWatchingItem.NextUp)?.info?.let { onNavigateToDetail(it.contentId, it.contentType, "") }
-                }
+                val openComingUp = remember(onNavigateToDetail) { comingUpOpener(onNavigateToDetail) }
                 ContinueWatchingSection(
                     items = uiState.comingUpItems,
                     title = stringResource(R.string.calendar_coming_up_title),
@@ -910,9 +902,7 @@ fun ClassicHomeContent(
                         isItemWatched = isCatalogItemWatched,
                         onItemLongPress = onCatalogItemLongPress,
                         seeAllLabel = catalogSeeAllLabel,
-                        onItemClick = { id, type, addonBaseUrl ->
-                            onNavigateToDetail(id, type, addonBaseUrl)
-                        },
+                        onItemClick = remember(catalogRow.items, onNavigateToDetail) { rowPosterOpener(catalogRow.items, onNavigateToDetail) },
                         onSeeAll = {
                             onNavigateToCatalogSeeAll(
                                 catalogRow.catalogId,

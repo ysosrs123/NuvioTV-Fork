@@ -27,7 +27,14 @@ internal fun rememberPreparedHeroScene(
     // The jobs read the title, its logo and every presentation step in a scope of their own, so
     // those steps do not rebuild the hero that calls this.
     PreparedHeroSceneJobs(requested, width, height, presentation)
-    return remember { preparedHeroSceneState({ presentation.value.displayed }, { latestRequested.value }) }
+    val size = rememberUpdatedState(width to height)
+    return remember {
+        preparedHeroSceneState({ presentation.value.displayed }, { latestRequested.value }) { live ->
+            val (w, h) = size.value
+            live.artwork.urls.firstOrNull()?.let { heroTransferUrl(it, w) }
+                ?.let { url -> shownHeroImage.recall(url, w, h)?.let { url to it } }
+        }
+    }
 }
 
 @Composable
@@ -153,11 +160,21 @@ private fun PreparedHeroSceneJobs(
  */
 internal fun preparedHeroSceneState(
     displayed: () -> ModernHeroSceneState?,
-    requested: () -> State<ModernHeroSceneState>
+    requested: () -> State<ModernHeroSceneState>,
+    lastShown: (ModernHeroSceneState) -> Pair<String, Image>? = { null }
 ): State<ModernHeroSceneState> = derivedStateOf {
     val live = requested().value
-    presentedHeroScene(displayed() ?: live.neutralHero(), live)
+    presentedHeroScene(displayed() ?: live.returningHero(lastShown(live)), live)
 }
+
+/** Back on Home nothing is prepared yet: the picture last shown there stands in when it is this title's. */
+internal fun ModernHeroSceneState.returningHero(lastShown: Pair<String, Image>?): ModernHeroSceneState =
+    waitingHero().let { waiting ->
+        if (lastShown == null) waiting else waiting.copy(
+            artwork = heroArtworkSelection(artwork.ownerKey, lastShown.first),
+            heroBackdrop = lastShown.first, preparedImage = lastShown.second
+        )
+    }
 
 internal fun presentedHeroScene(shown: ModernHeroSceneState, live: ModernHeroSceneState): ModernHeroSceneState =
     if (shown.artwork.ownerKey != live.artwork.ownerKey) {

@@ -212,6 +212,7 @@ fun HomeScreen(
                     videoUrl = viewModel.trailerPreviewUrlsState[itemId],
                     audioUrl = viewModel.trailerPreviewAudioUrlsState[itemId]
                 )
+                HeroBackdropState.updateForCard(item)
                 if (noirDolly?.open { onContinueWatchingDetails(item) } != true) onContinueWatchingDetails(item)
             } else {
                 onContinueWatchingClick(item)
@@ -226,6 +227,7 @@ fun HomeScreen(
                 videoUrl = viewModel.trailerPreviewUrlsState[itemId],
                 audioUrl = viewModel.trailerPreviewAudioUrlsState[itemId]
             )
+            HeroBackdropState.updateForCard(item)
             onContinueWatchingDetails(item)
         }
     }
@@ -561,7 +563,7 @@ fun HomeScreen(
             mixItem = item,
             onDismiss = { posterOptionsTarget = null },
             onDetails = {
-                onNavigateToDetail(item.id, item.apiType, selectedPoster.addonBaseUrl)
+                posterOpener(onNavigateToDetail)(item, selectedPoster.addonBaseUrl)
                 posterOptionsTarget = null
             },
             onToggleLibrary = {

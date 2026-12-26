@@ -28,6 +28,17 @@ fun AutoResizeText(
     style: TextStyle = LocalTextStyle.current,
     minFontSize: TextUnit = 9.sp,
     textAlign: TextAlign? = null
+) = AutoResizeText(text, { color }, modifier, style, minFontSize, textAlign)
+
+/** For a colour that fades: [color] is read while drawing. */
+@Composable
+fun AutoResizeText(
+    text: String,
+    color: () -> Color,
+    modifier: Modifier = Modifier,
+    style: TextStyle = LocalTextStyle.current,
+    minFontSize: TextUnit = 9.sp,
+    textAlign: TextAlign? = null
 ) {
     val maxFontSize = if (style.fontSize.type == TextUnitType.Sp) style.fontSize else 14.sp
     val autoSize = remember(minFontSize, maxFontSize) {
@@ -44,7 +55,7 @@ fun AutoResizeText(
         text = text,
         modifier = modifier,
         style = mergedStyle,
-        color = ColorProducer { color },
+        color = ColorProducer { color() },
         autoSize = autoSize,
         maxLines = 1,
         softWrap = false,

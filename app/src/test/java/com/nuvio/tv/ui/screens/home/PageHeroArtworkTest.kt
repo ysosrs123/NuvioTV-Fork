@@ -26,6 +26,20 @@ class PageHeroArtworkTest {
         assertNull(HeroBackdropState.takeOpeningText("a", "movie"))
     }
 
+    @Test fun `the words of a list only plan the height, once, for the title that was opened`() {
+        HeroBackdropState.planHeightWith("a", "movie", "List words")
+        assertNull(HeroBackdropState.takeOpeningText("a", "movie"))
+        assertEquals("List words", HeroBackdropState.takeHeightText("a", "movie"))
+        assertNull(HeroBackdropState.takeHeightText("a", "movie"))
+        HeroBackdropState.planHeightWith("a", "movie", "List words")
+        assertNull(HeroBackdropState.takeHeightText("a", "series"))
+        HeroBackdropState.planHeightWith("a", "movie", " ")
+        assertNull(HeroBackdropState.takeHeightText("a", "movie"))
+        HeroBackdropState.planHeightWith("a", "movie", "List words")
+        HeroBackdropState.reset()
+        assertNull(HeroBackdropState.takeHeightText("a", "movie"))
+    }
+
     @Test fun `different title or type cannot inherit a logo`() {
         for ((id, type) in listOf("b" to "series", "a" to "movie")) {
             HeroBackdropState.updateForTitle("a", "series", "a.jpg", "a-logo.png")

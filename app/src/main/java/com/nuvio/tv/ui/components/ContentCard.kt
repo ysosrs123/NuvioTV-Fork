@@ -64,8 +64,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.nuvio.tv.R
 import androidx.tv.material3.Border
-import androidx.tv.material3.Card
-import androidx.tv.material3.CardDefaults
+import com.nuvio.tv.ui.light.Card
+import com.nuvio.tv.ui.light.CardDefaults
 import com.nuvio.tv.ui.v2.components.originalPressLight
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
@@ -77,6 +77,7 @@ import com.nuvio.tv.domain.model.ContentType
 import com.nuvio.tv.domain.model.CardDepthSurface
 import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.domain.model.PosterShape
+import com.nuvio.tv.ui.light.movingWidth
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
 import com.nuvio.tv.ui.v2.components.nuvioV2Focus
@@ -197,12 +198,11 @@ fun ContentCard(
     // Only pay the animation cost on the card that is actually focused/expanding.
     // Unfocused cards snap directly to baseCardWidth — no animation state overhead.
     val animatedCardWidth = when {
-        !effectiveExpandEnabled -> baseCardWidth
-        !isFocused && !isBackdropExpanded -> baseCardWidth
+        !effectiveExpandEnabled -> null
+        !isFocused && !isBackdropExpanded -> null
         else -> {
             val targetCardWidth = if (isBackdropExpanded) expandedCardWidth else baseCardWidth
-            val width by animateDpAsState(targetValue = targetCardWidth, label = "contentCardWidth")
-            width
+            animateDpAsState(targetValue = targetCardWidth, label = "contentCardWidth")
         }
     }
     val metaTokensContext = LocalContext.current
@@ -244,7 +244,7 @@ fun ContentCard(
     Column(
         horizontalAlignment = Alignment.Start,
         modifier = modifier
-            .width(animatedCardWidth)
+            .then(if (animatedCardWidth != null) Modifier.movingWidth { animatedCardWidth.value } else Modifier.width(baseCardWidth))
             .recompositionHighlighter()
     ) {
         val context = LocalContext.current
@@ -513,14 +513,13 @@ fun ContentCard(
 
                 // Only allocate animation state when trailer is actually playing.
                 val trailerCoverAlpha = if (shouldPlayTrailerPreview) {
-                    val alpha by animateFloatAsState(
+                    animateFloatAsState(
                         targetValue = if (!trailerFirstFrameRendered) 1f else 0f,
                         animationSpec = tween(durationMillis = 250),
                         label = "trailerCoverAlpha"
                     )
-                    alpha
                 } else {
-                    0f
+                    null
                 }
 
                 if (shouldPlayTrailerPreview) {
@@ -556,7 +555,7 @@ fun ContentCard(
                         contentDescription = null,
                         modifier = Modifier
                             .fillMaxSize()
-                            .graphicsLayer { alpha = trailerCoverAlpha }
+                            .graphicsLayer { alpha = trailerCoverAlpha?.value ?: 0f }
                             .portraitArtworkBackdrop(fitPortraitArtwork),
                         contentScale = ContentScale.Crop,
                         colorFilter = portraitArtworkBackdropFilter(fitPortraitArtwork)
@@ -565,7 +564,7 @@ fun ContentCard(
                         FittedPortraitArtwork(
                             imageModel,
                             contentDescription = null,
-                            modifier = Modifier.graphicsLayer { alpha = trailerCoverAlpha }
+                            modifier = Modifier.graphicsLayer { alpha = trailerCoverAlpha?.value ?: 0f }
                         )
                     }
                 }

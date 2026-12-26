@@ -6,6 +6,7 @@ import com.nuvio.tv.ui.util.StableList
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -94,6 +95,32 @@ class PreparedHeroSceneTest {
         assertEquals("spider", prepared.value.artwork.ownerKey)
         assertNull(prepared.value.heroBackdrop)
         assertTrue(prepared.value.shouldPlayTrailer)
+    }
+
+    @Test fun `back on Home the picture last shown stands in until the scene is prepared`() {
+        val art = io.mockk.mockk<coil3.Image>()
+        val request = mutableStateOf<State<ModernHeroSceneState>>(mutableStateOf(scene("spider")))
+        val displayed = mutableStateOf<ModernHeroSceneState?>(null)
+        val prepared = preparedHeroSceneState({ displayed.value }, { request.value }) { live ->
+            live.artwork.urls.first().takeIf { it == "https://img/spider.jpg" }?.let { it to art }
+        }
+        assertSame(art, prepared.value.preparedImage)
+        assertEquals("https://img/spider.jpg", prepared.value.heroBackdrop)
+        assertEquals("spider", prepared.value.artwork.ownerKey)
+
+        val ready = io.mockk.mockk<coil3.Image>()
+        displayed.value = scene("spider").copy(preparedImage = ready)
+        assertSame(ready, prepared.value.preparedImage)
+    }
+
+    @Test fun `another title never gets the picture last shown`() {
+        val request = mutableStateOf<State<ModernHeroSceneState>>(mutableStateOf(scene("resident")))
+        val prepared = preparedHeroSceneState({ null }, { request.value }) { live ->
+            live.artwork.urls.first().takeIf { it == "https://img/spider.jpg" }?.let { it to io.mockk.mockk<coil3.Image>() }
+        }
+        assertNull(prepared.value.preparedImage)
+        assertNull(prepared.value.heroBackdrop)
+        assertTrue(prepared.value.artPending)
     }
 
     private fun withLogo(logo: String?) = scene("spider").copy(

@@ -5,6 +5,7 @@ import android.widget.Toast
 import com.nuvio.tv.core.util.withAppLocale
 import com.nuvio.tv.core.tracking.TrackingMembershipRemovalConfirmation
 import com.nuvio.tv.core.tracking.TrackingProviderId
+import com.nuvio.tv.core.tracking.changedTrackingMembership
 import com.nuvio.tv.core.tracking.mergeTrackingMembershipWithTabs
 import com.nuvio.tv.core.tracking.toggleTrackingMembershipSelection
 import com.nuvio.tv.data.local.WatchedSeriesStateHolder
@@ -62,6 +63,7 @@ class PosterOptionsController @Inject constructor(
     private var bound = false
     private var showJob: kotlinx.coroutines.Job? = null
     private var pendingMembershipChanges: ListMembershipChanges? = null
+    private var loadedPickerMembership: Map<String, Boolean> = emptyMap()
     private var pendingToggleInput: LibraryEntryInput? = null
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -276,6 +278,7 @@ class PosterOptionsController @Inject constructor(
             )
         }
         targetFlow.value = null
+        loadedPickerMembership = emptyMap()
 
         scope.launch {
             val canonical = titleIdentity.resolve(item, state.addonBaseUrl.takeIf { it.isNotBlank() })
@@ -294,6 +297,7 @@ class PosterOptionsController @Inject constructor(
                         )
                     )
                 }
+                loadedPickerMembership = _state.value.listPickerMembership
             }.onFailure { error ->
                 Log.w(TAG, "Failed to load list picker for ${canonical.id}: ${error.message}")
                 _state.update { current ->
@@ -327,20 +331,19 @@ class PosterOptionsController @Inject constructor(
         val input = activeListPickerInput ?: return
         val scope = this.scope ?: return
 
+        val changes = ListMembershipChanges(
+            desiredMembership = changedTrackingMembership(loadedPickerMembership, state.listPickerMembership)
+        )
         _state.update { it.copy(listPickerPending = true, listPickerError = null) }
         scope.launch {
             runCatching {
                 libraryRepository.applyMembershipChanges(
                     item = input,
-                    changes = ListMembershipChanges(
-                        desiredMembership = _state.value.listPickerMembership
-                    )
+                    changes = changes
                 )
             }.onSuccess { result ->
                 if (result.requiresRemovalConfirmation) {
-                    pendingMembershipChanges = ListMembershipChanges(
-                        desiredMembership = _state.value.listPickerMembership
-                    )
+                    pendingMembershipChanges = changes
                     _state.update {
                         it.copy(
                             listPickerPending = false,

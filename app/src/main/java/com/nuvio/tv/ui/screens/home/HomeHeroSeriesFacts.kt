@@ -60,6 +60,9 @@ internal fun ModernCarouselItem.heroSeriesRef(): HeroSeriesRef? =
 
 /** Continue watching keys are per show; the hero scene follows the episode, so a card that moves on rebuilds it. */
 internal fun ModernCarouselItem.heroOwnerKey(): String =
+    (payload as? ModernPayload.ContinueWatching)?.item?.heroOwnerKey(key) ?: key
+
+internal fun ContinueWatchingItem.heroOwnerKey(key: String = continueWatchingItemKey(this)): String =
     heroSeriesRef()?.let { "$key|${it.season ?: 0}:${it.episode ?: 0}" } ?: key
 
 private fun String?.clean(): String? = this?.trim()?.takeIf { it.isNotEmpty() }

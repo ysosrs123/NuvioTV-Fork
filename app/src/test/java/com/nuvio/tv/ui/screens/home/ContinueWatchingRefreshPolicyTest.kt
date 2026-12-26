@@ -3,6 +3,7 @@ package com.nuvio.tv.ui.screens.home
 import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -126,6 +127,23 @@ class ContinueWatchingRefreshPolicyTest {
         assertEquals(now + day, running.caughtUpRecheckMs(now))
         assertEquals(now + 7 * day, ended.caughtUpRecheckMs(now))
         assertEquals(Instant.parse("2026-10-20T01:00:00Z").toEpochMilli(), upcoming.caughtUpRecheckMs(now))
+    }
+
+    @Test
+    fun `an episode missing on the media server sets no recheck time`() {
+        val airsAt = Instant.parse("2026-10-20T01:00:00Z")
+        val missing = episode(1, 2, airsAt.toString()).copy(
+            id = com.nuvio.tv.data.mediaserver.ServerItemRef("c1", "e2").encode(),
+            available = false
+        )
+        val meta = summary(status = "Continuing", videos = listOf(episode(1, 1, "2026-10-01"), missing))
+        val flagged = meta.copy(videos = listOf(episode(1, 1, "2026-10-01"), missing.copy(id = "tt-test:1:2")))
+
+        assertNull(meta.earliestRevalidationMs(Instant.ofEpochMilli(now), showUnairedNextUp = false))
+        assertEquals(
+            airsAt.toEpochMilli(),
+            flagged.earliestRevalidationMs(Instant.ofEpochMilli(now), showUnairedNextUp = false)
+        )
     }
 
     @Test

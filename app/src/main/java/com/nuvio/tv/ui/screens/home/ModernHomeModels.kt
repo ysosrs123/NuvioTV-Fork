@@ -583,7 +583,7 @@ internal fun buildCatalogItem(
     )
 
     return ModernCarouselItem(
-        key = "catalog_${row.key()}_${item.id}_${occurrence}",
+        key = catalogItemKey(row.key(), item.id, occurrence),
         title = item.name,
         subtitle = item.releaseInfo,
         imageUrl = if (useLandscapePosters) {
@@ -659,6 +659,12 @@ internal fun buildCollectionFolderItem(
         )
     )
 }
+
+internal fun catalogItemKey(rowKey: String, itemId: String, occurrence: Int): String = "catalog_${rowKey}_${itemId}_$occurrence"
+
+/** Whether [key] is the key of this title's card, in whichever row and place. */
+internal fun isCatalogItemKey(key: String?, itemId: String): Boolean =
+    key != null && key.startsWith("catalog_") && key.substringBeforeLast('_').endsWith("_$itemId")
 
 // One key per show, like the shuffle key: when its card moves to another episode it stays the
 // same row item, so focus stays on it instead of passing to the next card.

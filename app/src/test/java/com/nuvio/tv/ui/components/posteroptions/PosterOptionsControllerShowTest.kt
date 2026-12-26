@@ -3,9 +3,13 @@ package com.nuvio.tv.ui.components.posteroptions
 import android.content.Context
 import android.util.Log
 import com.nuvio.tv.core.tmdb.TmdbService
+import com.nuvio.tv.core.tracking.TrackingMembershipApplyResult
 import com.nuvio.tv.data.local.WatchedSeriesStateHolder
 import com.nuvio.tv.domain.model.ContentType
+import com.nuvio.tv.domain.model.LibraryListTab
 import com.nuvio.tv.domain.model.LibrarySourceMode
+import com.nuvio.tv.domain.model.ListMembershipChanges
+import com.nuvio.tv.domain.model.ListMembershipSnapshot
 import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.domain.model.PosterShape
 import com.nuvio.tv.domain.repository.LibraryRepository
@@ -15,6 +19,7 @@ import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
+import io.mockk.slot
 import io.mockk.unmockkStatic
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -189,14 +194,47 @@ class PosterOptionsControllerShowTest {
         bindScope.cancel()
     }
 
-    private fun newController(isInLibrary: Boolean, isWatched: Boolean): PosterOptionsController {
-        val context = mockk<Context>(relaxed = true)
+    @Test
+    fun `saving leaves out the lists that were not touched while the picker was open, a new one included`() = runTest {
+        val saved = slot<ListMembershipChanges>()
+        val tabs = listOf("watchlist", "favourites").map { key ->
+            LibraryListTab(key = key, title = key, type = LibraryListTab.Type.PERSONAL)
+        }
+        val shownTabs = MutableStateFlow(tabs)
         val libraryRepository = mockk<LibraryRepository>(relaxed = true) {
             every { sourceMode } returns flowOf(LibrarySourceMode.LOCAL)
             every { listTabs } returns flowOf(emptyList())
-            every { membershipListTabs } returns flowOf(emptyList())
-            every { isInLibrary(any(), any()) } returns flowOf(isInLibrary)
+            every { membershipListTabs } returns shownTabs
+            every { isInLibrary(any(), any()) } returns flowOf(false)
+            coEvery { getMembershipSnapshot(any()) } returns
+                ListMembershipSnapshot(mapOf("watchlist" to false, "favourites" to false, "new" to true))
+            coEvery { applyMembershipChanges(any(), capture(saved), any()) } returns TrackingMembershipApplyResult()
         }
+        val controller = newController(isInLibrary = false, isWatched = false, libraryRepository = libraryRepository)
+        val bindScope = CoroutineScope(coroutineContext + Job())
+        controller.bind(bindScope)
+        controller.show(samplePreview(), addonBaseUrl = null)
+        runCurrent()
+        controller.openListPicker()
+        runCurrent()
+
+        shownTabs.value = tabs + LibraryListTab(key = "new", title = "new", type = LibraryListTab.Type.PERSONAL)
+        runCurrent()
+        controller.toggleListMembership("favourites")
+        controller.saveListPicker()
+        runCurrent()
+
+        assertEquals(mapOf("favourites" to true), saved.captured.desiredMembership)
+        assertEquals(false, controller.state.value.listPickerActive)
+        bindScope.cancel()
+    }
+
+    private fun newController(
+        isInLibrary: Boolean,
+        isWatched: Boolean,
+        libraryRepository: LibraryRepository = repositoryWith(isInLibrary)
+    ): PosterOptionsController {
+        val context = mockk<Context>(relaxed = true)
         val watchProgressRepository = mockk<WatchProgressRepository>(relaxed = true) {
             every { isWatched(any(), any(), any(), any()) } returns flowOf(isWatched)
         }
@@ -213,6 +251,13 @@ class PosterOptionsControllerShowTest {
             watchedSeriesStateHolder = watchedSeriesStateHolder,
             titleIdentity = PosterTitleIdentity(metaRepository, tmdbService) { false }
         )
+    }
+
+    private fun repositoryWith(isInLibrary: Boolean) = mockk<LibraryRepository>(relaxed = true) {
+        every { sourceMode } returns flowOf(LibrarySourceMode.LOCAL)
+        every { listTabs } returns flowOf(emptyList())
+        every { membershipListTabs } returns flowOf(emptyList())
+        every { isInLibrary(any(), any()) } returns flowOf(isInLibrary)
     }
 
     private fun samplePreview(id: String = "tt1234567"): MetaPreview = MetaPreview(

@@ -73,8 +73,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.tv.material3.Card
-import androidx.tv.material3.CardDefaults
+import com.nuvio.tv.ui.light.Card
+import com.nuvio.tv.ui.light.CardDefaults
 import androidx.tv.material3.Icon
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -532,13 +532,7 @@ fun GridHomeContent(
                                     if (idx >= 0) savedHeroIndex.intValue = idx
                                 },
                                 onItemClick = remember(onNavigateToDetail) {
-                                    { item ->
-                                        onNavigateToDetail(
-                                            item.id,
-                                            item.apiType,
-                                            ""
-                                        )
-                                    }
+                                    { item -> posterOpener(onNavigateToDetail)(item, "") }
                                 },
                                 fullWidth = gridWidth,
                                 modifier = Modifier.fillMaxWidth()
@@ -686,9 +680,7 @@ fun GridHomeContent(
                             comingUpPendingScrollToStart.intValue = 0
                         }
                     }
-                    val openComingUp: (ContinueWatchingItem) -> Unit = { item ->
-                        (item as? ContinueWatchingItem.NextUp)?.info?.let { onNavigateToDetail(it.contentId, it.contentType, "") }
-                    }
+                    val openComingUp = remember(onNavigateToDetail) { comingUpOpener(onNavigateToDetail) }
                     GridContinueWatchingSection(
                         modifier = Modifier.fillMaxWidth(),
                         fullWidth = gridWidth,
@@ -753,13 +745,7 @@ fun GridHomeContent(
                                     if (idx >= 0) savedHeroIndex.intValue = idx
                                 },
                                 onItemClick = remember(onNavigateToDetail) {
-                                    { item ->
-                                        onNavigateToDetail(
-                                            item.id,
-                                            item.apiType,
-                                            ""
-                                        )
-                                    }
+                                    { item -> posterOpener(onNavigateToDetail)(item, "") }
                                 },
                                 fullWidth = gridWidth,
                                 modifier = Modifier.fillMaxWidth()
@@ -823,13 +809,7 @@ fun GridHomeContent(
                                 }
                             },
                             onClick = remember(gridItem.item, gridItem.addonBaseUrl) {
-                                {
-                                    onNavigateToDetail(
-                                        gridItem.item.id,
-                                        gridItem.item.apiType,
-                                        gridItem.addonBaseUrl
-                                    )
-                                }
+                                { posterOpener(onNavigateToDetail)(gridItem.item, gridItem.addonBaseUrl) }
                             },
                             onLongPress = remember(gridItem.item, gridItem.addonBaseUrl) {
                                 {

@@ -43,6 +43,7 @@ import com.nuvio.tv.core.player.LetterboxTracker
 import com.nuvio.tv.core.player.LocalTrailerPlayerPool
 import com.nuvio.tv.core.player.TrailerPlayerPool
 import com.nuvio.tv.core.player.applyTrailerVolume
+import com.nuvio.tv.core.player.TrailerColourFix
 import com.nuvio.tv.core.player.TrailerVideoPlane
 import com.nuvio.tv.data.local.SubtitleStyleSettings
 import com.nuvio.tv.data.trailer.TrailerPlaybackFailures
@@ -414,7 +415,7 @@ fun TrailerPlayer(
                         if (texture.isOpaque == transparentVideoBackground) {
                             texture.isOpaque = !transparentVideoBackground
                         }
-                        texture.setLayerPaint(if (noirGrey) noirTrailerPaint else null)
+                        texture.setLayerPaint(if (noirGrey) noirTrailerPaint else TrailerColourFix.paint)
                     }
                     // Re-attach player in case it was reclaimed after yield
                     if (view.player !== trailerPlayer) {

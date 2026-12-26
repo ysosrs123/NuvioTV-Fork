@@ -534,7 +534,6 @@ private fun HeroTitleContent(
     descriptionAutoScrollEnabled: Boolean = false
 ) {
     val highlighterEnabled = LocalRecompositionHighlighterEnabled.current
-    val descriptionScale = if (portraitMode) 0.90f else 1f
     val titleScale = if (portraitMode) 0.92f else 1f
     val metaScale = 1f
     val titleSpacing = NuvioTheme.spacing.sm * titleScale
@@ -542,9 +541,7 @@ private fun HeroTitleContent(
     val imdbMetaSpacing = NuvioTheme.spacing.xs * metaScale
     val context = LocalContext.current
     val density = LocalDensity.current
-    val headlineLarge = MaterialTheme.typography.headlineLarge
     val labelMedium = MaterialTheme.typography.labelMedium
-    val bodyMedium = MaterialTheme.typography.bodyMedium
     val logoMaxWidthPx = remember(density) { with(density) { 220.dp.roundToPx() } }
     val logoHeightPx = remember(density) { with(density) { 100.dp.roundToPx() } }
 
@@ -555,18 +552,9 @@ private fun HeroTitleContent(
         animationSpec = tween(durationMillis = 480),
         label = "heroMetaFade"
     )
-    val scaledTitleStyle = remember(headlineLarge, titleScale) {
-        headlineLarge.copy(
-            fontSize = headlineLarge.fontSize * titleScale,
-            lineHeight = headlineLarge.lineHeight * titleScale
-        )
-    }
-    val scaledDescriptionStyle = remember(bodyMedium, descriptionScale) {
-        bodyMedium.copy(
-            fontSize = bodyMedium.fontSize * descriptionScale,
-            lineHeight = bodyMedium.lineHeight * descriptionScale
-        )
-    }
+    val scaledTitleStyle = heroTitleTextStyle(portraitMode)
+    val scaledDescriptionStyle = heroDescriptionTextStyle(portraitMode)
+    val page = LocalLayoutDirection.current
 
     val scoutReason = preview.secondaryHighlightText?.trim()?.takeIf { it.isNotBlank() }
     val hasScoutLine = scoutReason != null
@@ -830,14 +818,18 @@ private fun HeroTitleContent(
         // The block sits on the rows and grows upwards, so a short description leaves no gap above them.
         // Weighted, the description is measured last and gives up lines first when the hero is short.
         preview.description?.takeIf { it.isNotBlank() }?.let { description ->
+            val direction = remember(description) { description.contentTextDirection() }
             AutoScrollingText(
                 text = description,
-                style = scaledDescriptionStyle.copy(textDirection = description.contentTextDirection()),
+                style = scaledDescriptionStyle.copy(textDirection = direction),
                 color = NuvioTheme.colors.TextPrimary,
                 maxLines = heroDescriptionLines(descriptionMaxLines, hasScoutLine),
                 autoScrollEnabled = descriptionAutoScrollEnabled,
                 paused = trailerPlaying,
-                modifier = Modifier.weight(1f, fill = false).graphicsLayer { alpha = metaAlpha }
+                // A set width spares measuring the whole description as one line first.
+                modifier = Modifier.weight(1f, fill = false)
+                    .then(if (startsWithPage(direction, page)) Modifier.fillMaxWidth() else Modifier)
+                    .graphicsLayer { alpha = metaAlpha }
             )
         }
     }

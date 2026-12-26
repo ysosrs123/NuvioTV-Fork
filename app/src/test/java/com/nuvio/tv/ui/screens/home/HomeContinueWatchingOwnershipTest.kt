@@ -134,6 +134,52 @@ class HomeContinueWatchingOwnershipTest {
         assertEquals("ja",(vm._uiState.value.continueWatchingItems.single() as ContinueWatchingItem.InProgress).contentLanguage)
     }
 
+    @Test fun `a restored card for an unaired episode stays out while unaired episodes are hidden`() = runTest {
+        val vm=newViewModel()
+        val ahead=com.nuvio.tv.cachedNextUp("ahead",hasAired=false).copy(released="2099-01-01T01:00:00Z")
+        val aired=com.nuvio.tv.cachedNextUp("aired").copy(released="2020-01-01")
+        coEvery { vm.cwEnrichmentCache.getInProgressSnapshot(1) } returns emptyList()
+        coEvery { vm.cwEnrichmentCache.getNextUpSnapshot(1) } returns listOf(ahead,aired)
+        vm.restoreContinueWatchingSnapshot(1,vm.cwHomeOwner.value,0)
+        assertEquals(listOf("aired"),vm._uiState.value.continueWatchingItems.map { it.contentId() })
+        assertTrue(vm._uiState.value.upcomingItems.isEmpty())
+    }
+
+    @Test fun `a hidden release refreshes the row once and stops when its show is gone`() = runTest {
+        val vm=newViewModel()
+        val before=vm.cwPipelineRefreshTrigger.value
+        vm.observeContinueWatchingReleases();runCurrent()
+        vm.cwNoNextUpSeeds.value=mapOf("show" to System.currentTimeMillis()+60_000L)
+        advanceTimeBy(62_000L);runCurrent()
+        assertEquals(before+1,vm.cwPipelineRefreshTrigger.value)
+        vm.cwNoNextUpSeeds.value=emptyMap();runCurrent()
+        advanceTimeBy(62_000L);runCurrent()
+        assertEquals(before+1,vm.cwPipelineRefreshTrigger.value)
+    }
+
+    @Test fun `a show due at airtime is looked up again under its add-on numbering`() = runTest {
+        val vm=newViewModel()
+        val id="tt1234567"
+        val seed=com.nuvio.tv.testWatchProgress(id,"series",season=1,episode=3,progressPercent=100f)
+        val renumbered=seed.copy(episode=1)
+        val renumberedKey=buildNextUpSeedCacheKey(renumbered,false)
+        every { vm.watchProgressRepository.observeNextUpSeeds() } returns flowOf(listOf(seed))
+        every { vm.watchProgressRepository.shouldUseAsNextUpSeed(any(),any()) } returns true
+        coEvery { vm.watchProgressRepository.prepareNextUpSeed(seed) } returns renumbered
+        coEvery { vm.episodeShuffleStore.mixPlayed(any()) } returns emptySet()
+        coEvery { vm.cwEnrichmentCache.getInProgressSnapshot(1) } returns emptyList()
+        coEvery { vm.cwEnrichmentCache.getNextUpSnapshot(1) } returns emptyList()
+        coEvery { vm.cwEnrichmentCache.getNoNextUpSeeds(1) } returns mapOf(buildNextUpSeedCacheKey(seed,false) to 1L)
+        val videos=(1..2).map { CwVideoSummary("$id:1:$it","Ep $it","2020-01-0$it",null,1,it,null) }
+        vm.cwMetaCache["series:$id"]=CwMetaSummary(id,"Show",null,null,null,null,emptyList(),null,null,null,null,videos)
+        vm.cwMetaRefreshAtMs["series:$id"]=Long.MAX_VALUE
+        vm.cwNextUpResolutionCache[renumberedKey]=null
+        vm.cwNextUpNegativeCacheTimestamps[renumberedKey]=android.os.SystemClock.elapsedRealtime()
+        vm.loadContinueWatchingPipeline();runCurrent();advanceTimeBy(600)
+        waitFor { vm.cwNextUpResolutionCache[renumberedKey]!=null }
+        assertEquals(2,vm.cwNextUpResolutionCache[renumberedKey]?.episode)
+    }
+
     @Test fun `leaving Home cancels already admitted rich metadata lookup`() = runTest {
         val vm=newViewModel()
         vm.currentTmdbSettings=TmdbSettings(enabled=true,enrichContinueWatching=true)
@@ -255,6 +301,7 @@ class HomeContinueWatchingOwnershipTest {
                 every { showUnairedNextUp } returns MutableStateFlow(false)
                 every { nextUpFromFurthestEpisode } returns MutableStateFlow(false)
                 every { continueWatchingSortMode } returns flowOf(ContinueWatchingSortMode.DEFAULT)
+                every { detailImdbRatingsVisibility } returns flowOf(com.nuvio.tv.domain.model.DetailImdbRatingsVisibility.SHOW_ALL)
             },
             playerSettingsDataStore = mockk(relaxed = true) {
                 every { playerSettings } returns flowOf(com.nuvio.tv.data.local.PlayerSettings())

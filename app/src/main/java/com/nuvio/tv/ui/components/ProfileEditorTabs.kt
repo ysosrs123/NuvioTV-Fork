@@ -3,7 +3,6 @@ package com.nuvio.tv.ui.components
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.Role
@@ -28,10 +27,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.TextStyle
+import androidx.tv.material3.LocalTextStyle
 import androidx.tv.material3.Text
 import com.nuvio.tv.R
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.light.PaintedText
+import com.nuvio.tv.ui.light.paintedFill
+import com.nuvio.tv.ui.v2.components.ArcLook
 import com.nuvio.tv.ui.v2.components.arcControlSurface
+import com.nuvio.tv.ui.v2.components.arcLook
 
 enum class ProfileEditorTab {
     Avatar,
@@ -97,7 +102,7 @@ private fun ProfileEditorTabItem(
     }
     var isFocused by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
-    val backgroundColor by animateColorAsState(
+    val backgroundColor = animateColorAsState(
         targetValue = when {
             isFocused -> NuvioTheme.colors.FocusBackground
             isSelected -> NuvioTheme.colors.Secondary.copy(alpha = 0.22f)
@@ -106,7 +111,7 @@ private fun ProfileEditorTabItem(
         animationSpec = tween(120),
         label = "profileEditorTabBackground"
     )
-    val textColor by animateColorAsState(
+    val textColor = animateColorAsState(
         targetValue = if (isFocused) com.nuvio.tv.ui.v2.components.arcControlFocusContent(Color.White)
             else if (isSelected) Color.White else NuvioTheme.colors.TextSecondary,
         animationSpec = tween(120),
@@ -115,21 +120,20 @@ private fun ProfileEditorTabItem(
     val shape = RoundedCornerShape(20.dp)
     val standard = com.nuvio.tv.ui.v2.components.arcLook() == com.nuvio.tv.ui.v2.components.ArcLook.STANDARD
 
-    Text(
+    PaintedText(
         text = label,
-        color = textColor,
-        fontSize = 13.sp,
-        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+        style = LocalTextStyle.current.merge(TextStyle(fontSize = 13.sp, fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium)),
+        color = { textColor.value },
         modifier = Modifier
             .clip(shape)
-            .then(if (standard) Modifier.background(backgroundColor).border(
+            .then(if (standard) Modifier.paintedFill { backgroundColor.value }.border(
                 border = if (isFocused) {
                     NuvioTheme.focusRing.border(2.dp)
                 } else {
                     BorderStroke(1.dp, if (isSelected) NuvioTheme.colors.Secondary else NuvioTheme.colors.Border)
                 },
                 shape = shape
-            ) else Modifier.originalLookTab(isFocused, isSelected, shape, backgroundColor))
+            ) else Modifier.originalLookTab(isFocused, isSelected, shape) { backgroundColor.value })
             .onFocusChanged { isFocused = it.isFocused }
             .clickable(
                 interactionSource = interactionSource,
@@ -146,6 +150,9 @@ private fun ProfileEditorTabItem(
 
 /** A Nuvio Original tab in its Pure Black or Obsidian Look: the look's control, the selected one keeps its accent line. */
 @Composable
-internal fun Modifier.originalLookTab(focused: Boolean, selected: Boolean, shape: androidx.compose.ui.graphics.Shape, fallback: Color): Modifier =
-    arcControlSurface(focused, shape, fallback)
+internal fun Modifier.originalLookTab(focused: Boolean, selected: Boolean, shape: androidx.compose.ui.graphics.Shape, fill: () -> Color): Modifier =
+    when (arcLook()) {
+        ArcLook.PURE_BLACK, ArcLook.OBSIDIAN -> arcControlSurface(focused, shape, Color.Transparent)
+        else -> paintedFill(shape, fill).then(if (focused) Modifier.border(NuvioTheme.focusRing.border(2.dp), shape) else Modifier)
+    }
         .then(if (selected && !focused) Modifier.border(1.dp, NuvioTheme.colors.Secondary, shape) else Modifier)
