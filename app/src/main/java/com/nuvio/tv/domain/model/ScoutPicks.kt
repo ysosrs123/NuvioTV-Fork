@@ -10,7 +10,7 @@ const val SCOUT_MAX_NEGATIVE_SEEDS = 4
 const val SCOUT_MIN_SEEDS = 3
 const val SCOUT_REFRESH_MS = 24L * 60 * 60 * 1000
 const val SCOUT_MIN_REBUILD_GAP_MS = 60L * 60 * 1000
-const val SCOUT_POOL_VERSION = 1
+const val SCOUT_POOL_VERSION = 2
 private const val RECENCY_DECAY = 0.97
 private const val FINISHED_WEIGHT = 1.0
 private const val LIKE_WEIGHT = 3.0
@@ -134,9 +134,12 @@ data class ScoutExclusions(
     val genres: Set<Int> = emptySet(),
     val languages: Set<String> = emptySet(),
     /** Anime films TMDB marks as re-cuts of a TV season. */
-    val recaps: Set<String> = emptySet()
+    val recaps: Set<String> = emptySet(),
+    /** The lowest rating the profile wants; 0 lets every title through. */
+    val minRating: Float = SCOUT_MIN_RATING
 ) {
     fun blocks(pick: ScoutPick): Boolean {
+        if (!pick.meetsScoutMinimum(minRating)) return true
         if (pick.key in tmdbKeys || pick.genres.any { it in genres }) return true
         if (com.nuvio.tv.core.scout.scoutIsAnimeRecap(pick, recaps)) return true
         if (pick.language != null && pick.language in languages) return true
@@ -152,6 +155,14 @@ fun scoutExclusionName(name: String, releaseInfo: String?): String {
     val year = releaseInfo?.let { SCOUT_YEAR.find(it)?.value }
     return scoutNormalizedName(name) + (year?.let { "|$it" } ?: "")
 }
+
+/** The lowest TMDB rating Scout offers unless the profile chose another. */
+const val SCOUT_MIN_RATING = 6f
+
+/** A title TMDB has no rating for yet comes as null or 0 and counts as just good enough. */
+fun ScoutPick.scoutRating(): Float = rating?.takeIf { it > 0f } ?: SCOUT_MIN_RATING
+
+fun ScoutPick.meetsScoutMinimum(minimum: Float = SCOUT_MIN_RATING): Boolean = scoutRating() >= minimum
 
 fun scoutRank(
     resultsBySeed: List<Pair<ScoutSeed, List<ScoutPick>>>,
@@ -196,6 +207,7 @@ fun scoutShouldRefresh(pool: ScoutPool?, signature: String, now: Long): Boolean 
 }
 
 /** Rebuilding is only worth a request when something to base picks on has changed. */
-fun scoutHistorySignature(seeds: List<ScoutSeed>, leftOut: Set<Int>, leftOutLanguages: Set<String> = emptySet()): String =
+fun scoutHistorySignature(seeds: List<ScoutSeed>, leftOut: Set<Int>, leftOutLanguages: Set<String> = emptySet(), minRating: Float = SCOUT_MIN_RATING): String =
     (seeds.map { it.contentId + ":" + it.weight.toInt() } + leftOut.sorted().map(Int::toString) +
-        leftOutLanguages.sorted().map { "lang:$it" }).joinToString(",")
+        leftOutLanguages.sorted().map { "lang:$it" } +
+        listOfNotNull("rating:$minRating".takeIf { minRating != SCOUT_MIN_RATING })).joinToString(",")

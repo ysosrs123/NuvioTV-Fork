@@ -149,6 +149,44 @@ class ServerRepositoryTest {
     }
 
     @Test
+    fun aLibraryKeepsItsSwitchPastAProfileThatCannotSeeIt() = runTest {
+        val (repository, id) = signedInAsMain(ProfileProvider())
+        val ticks = { repository.connection(id)!!.libraries.map { it.id to it.selected } }
+        repository.setLibrarySelected(id, "2", false)
+
+        repository.switchUser(id) { _, _ -> "kids" }
+        assertEquals(listOf("1" to true, "3" to true), ticks())
+        repository.refreshLibraries(id)
+        repository.setLibrarySelected(id, "3", false)
+        repository.switchUser(id) { _, _ -> "main" }
+        assertEquals(listOf("1" to true, "2" to false), ticks())
+
+        repository.setLibrarySelected(id, "2", true)
+        repository.switchUser(id) { _, _ -> "kids" }
+        assertEquals(listOf("1" to true, "3" to false), ticks())
+        repository.switchUser(id) { _, _ -> "main" }
+        assertEquals(listOf("1" to true, "2" to true), ticks())
+    }
+
+    @Test
+    fun theSwitchOfAnUnseenLibraryIsStillKnownAfterARestart() = runTest {
+        val provider = ProfileProvider()
+        val saved = MemoryServerPersistence()
+        val open = { ServerRepository(saved, listOf(provider), CoroutineScope(Dispatchers.Unconfined)) }
+        val first = open()
+        first.store(connection("c1", "k1").copy(providerId = provider.id), "main")
+        first.refreshLibraries("c1")
+        first.setLibrarySelected("c1", "2", false)
+        first.switchUser("c1") { _, _ -> "kids" }
+
+        val second = open()
+        second.ensureLoaded()
+        second.switchUser("c1") { _, _ -> "main" }
+
+        assertEquals(listOf("1" to true, "2" to false), second.connection("c1")!!.libraries.map { it.id to it.selected })
+    }
+
+    @Test
     fun aWrongPinChangesNothing() = runTest {
         val (repository, id) = signedInAsMain(ProfileProvider())
 

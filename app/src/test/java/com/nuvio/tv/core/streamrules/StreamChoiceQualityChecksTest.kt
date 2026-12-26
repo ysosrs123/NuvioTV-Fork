@@ -35,6 +35,23 @@ class StreamChoiceQualityChecksTest {
     }
 
     @Test
+    fun `the smaller it is for its label the more it loses, and a near miss is never hidden`() {
+        fun remux(mbps: Double) = stream("Film.2016.2160p.BluRay.REMUX.HEVC.TrueHD.7.1-SomeGrp", sizeBytes = (mbps * 900_000_000L).toLong())
+        fun score(mbps: Double) = StreamChoice.rank(listOf(remux(mbps)), rules(ViewingStyle.HOME_CINEMA), runtimeMs = twoHours).shown.single()
+        val full = score(25.1).score
+        assertEquals(full, score(24.9).score, 0.3)
+        assertEquals(full - 10, score(20.0).score, 0.1)
+        assertEquals(full - 20, score(14.9).score, 0.1)
+        assertEquals(full - 20, score(5.0).score, 0.1)
+        assertTrue(score(22.3).reasons.none { it.kind == ReasonKind.SMALL_FOR_LABEL })
+        assertTrue(score(18.0).reasons.any { it.kind == ReasonKind.SMALL_FOR_LABEL })
+        val many = (1..12).map { stream("Film.2016.2160p.WEB-DL.H.265-Grp$it", sizeBytes = 20 * GB) }
+        fun hidden(mbps: Double) = remux(mbps).let { r -> StreamChoice.rank(many + r, rules(ViewingStyle.HOME_CINEMA), runtimeMs = twoHours).hidden.any { it.stream == r } }
+        assertTrue(!hidden(22.3) && !hidden(15.1))
+        assertTrue(hidden(14.9))
+    }
+
+    @Test
     fun `an uncached Real-Debrid web release is pushed down, a cached one is not`() {
         fun rd(cached: Boolean) = stream("Film.2016.1080p.WEB-DL.DDP5.1.H.264-GRP", sizeBytes = 6 * GB, cache = null).copy(
             clientResolve = StreamClientResolve(

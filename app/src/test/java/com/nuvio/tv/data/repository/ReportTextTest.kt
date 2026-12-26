@@ -80,6 +80,50 @@ class ReportTextTest {
         )) assertEquals(keep, ReportText.clean(keep, 200))
     }
 
+    @Test fun `film download lines name the kind of server only`() {
+        val names = mapOf(
+            "mynas" to "local network name", "media.smith.ninja" to "other server", "Media.Smith.com" to "other server",
+            "eu1.tb-cdn.st" to "TorBox", "203.0.113.9" to "internet address", "192.168.1.5" to "local network address",
+            "[2001:db8::5]" to "internet address", "[fd00::5]" to "local network address"
+        )
+        for ((host, label) in names) {
+            for (line in listOf(
+                "LINK_LOOKUP forget host=$host: timeout",
+                "LINK_LOOKUP adopt host=$host",
+                "Subtitle request detected. Bypassing parallel mode for single-connection download: host=$host"
+            )) assertEquals(line.replace(host, "[host: $label]"), ReportText.eventLine(line, 300))
+        }
+        val addresses = listOf("203.0.113.9:443", "192.168.1.5:8096", "[2001:db8::5]:443", "2001:db8:1:2:3:4:5:6:443", "fd00::5:8096", "2001:db8::5:443", "192.168.1.5 (port 8096)")
+        for ((host, label) in names.filterKeys { it.any(Char::isLetter) && '[' !in it }) {
+            for (address in addresses) for (start in listOf(
+                "Chunk 12 download failed (attempt 1), retrying: ",
+                "Continuation open failed at 1234; using chunk path: ",
+                "RS_ESCALATE failed chunk=3: "
+            )) {
+                val text = ReportText.eventLine("${start}Failed to connect to $host/$address", 300)!!
+                assertTrue(text, text.startsWith("${start}Failed to connect to [host: $label]/"))
+                assertFalse(text, host in text || "113.9" in text || "168.1" in text || "db8" in text || "fd00" in text)
+            }
+        }
+    }
+
+    @Test fun `server names in certificate and connection errors do not survive`() {
+        for (line in listOf(
+            "Hostname mynas not verified: certificate: sha256/AbCd DN: CN=media.smith.ninja subjectAltNames: [media.smith.ninja, mynas]",
+            "No subject alternative DNS name matching media.smith.ninja found",
+            "Connection to mynas:8096 refused",
+            "unexpected end of stream on Connection{mynas:8096, proxy=DIRECT hostAddress=mynas/192.168.1.5:8096 protocol=http/1.1}",
+            "open pendingHost=mynas openHost=media.smith.ninja"
+        )) {
+            val text = ReportText.eventLine(line, 300)!!
+            assertFalse(text, "mynas" in text || "smith" in text || "192.168" in text)
+        }
+        for (keep in listOf(
+            "host=null", "host=TorBox", "host=local network address", "sentToHost=true endedByHost=false", "connection to the server lost",
+            "video/hevc audio/eac3 read 12/34", "at 12/25 05:23:11", "Media3/1.8.0", "hostname verified"
+        )) assertEquals(keep, ReportText.eventLine(keep, 300))
+    }
+
     @Test fun `iptv logins and addresses do not survive`() {
         val private = listOf(
             "Unable to open /live/fakeuser/fakepass/12345.ts" to "fakepass",

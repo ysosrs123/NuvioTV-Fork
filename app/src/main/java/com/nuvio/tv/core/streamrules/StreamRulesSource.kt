@@ -1,10 +1,15 @@
 package com.nuvio.tv.core.streamrules
 
+import com.nuvio.tv.core.auth.AuthManager
+import com.nuvio.tv.core.profile.ProfileManager
+import com.nuvio.tv.core.sync.ProfileSettingsSyncStateStore
 import com.nuvio.tv.data.local.DebridSettingsDataStore
 import com.nuvio.tv.data.local.PlayerSettings
 import com.nuvio.tv.data.local.PlayerSettingsDataStore
 import com.nuvio.tv.data.local.StreamChoiceSettings
 import com.nuvio.tv.data.local.StreamChoiceSettingsDataStore
+import com.nuvio.tv.data.local.carryOnUnsaved
+import com.nuvio.tv.domain.model.AuthState
 import com.nuvio.tv.domain.model.DebridStreamPreferences
 import dagger.Binds
 import dagger.Module
@@ -101,16 +106,37 @@ class StreamRulesRepository @Inject constructor(
     private val playerSettingsDataStore: PlayerSettingsDataStore,
     private val debridSettingsDataStore: DebridSettingsDataStore,
     private val deviceFacts: DeviceFactsSource,
+    private val profileManager: ProfileManager,
+    private val authManager: AuthManager,
+    private val syncState: ProfileSettingsSyncStateStore,
     private val seaDex: dagger.Lazy<SeaDexLookup>
 ) : StreamRulesSource {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     /** The choice store; a new profile on a new install starts on Recommended, every other one stays as it is. */
-    private val choices = choiceStore.settings.onEach {
-        if (it.style != null || !deviceFacts.installedWithStreamChoice()) return@onEach
-        if (choiceStore.startOnRecommended(newInstall = true, profileUntouched = playerSettingsDataStore.isUntouched())) {
-            playerSettingsDataStore.seedOriginalAudioFirst(java.util.Locale.getDefault().language)
-        }
+    private val choices = combine(choiceStore.settings, authManager.authState, syncState.accountReads) { choice, _, _ -> choice }.onEach {
+        if (it.style != null) return@onEach
+        carryOnUnsaved("new viewer start") { startNewViewer() }
+    }.distinctUntilChanged()
+
+    private suspend fun startNewViewer() {
+        if (!deviceFacts.installedWithStreamChoice()) return
+        val profileId = profileManager.activeProfileId.value
+        if (!accountHeard(profileId)) return
+        // Quality rules only work on Custom: a viewer who made some has chosen it.
+        if (debridSettingsDataStore.settings.first().streamPreferences != DebridStreamPreferences()) return
+        if (!playerSettingsDataStore.isNewProfile(profileId)) return
+        // The style comes last: while it is missing, a start that was cut short is finished the next time.
+        playerSettingsDataStore.seedOriginalAudioFirst(profileId, java.util.Locale.getDefault().language)
+        choiceStore.startOnRecommended(profileId, newInstall = true, profileUntouched = true)
+    }
+
+    /** Signed in, only the account can tell whether this viewer is new; until it was read here nothing is decided. */
+    private fun accountHeard(profileId: Int): Boolean = when (authManager.authState.value) {
+        AuthState.SignedOut -> true
+        AuthState.Loading -> false
+        is AuthState.FullAccount ->
+            authManager.currentUserId?.takeIf { it.isNotEmpty() }?.let { syncState.accountRead(profileId, it) } ?: false
     }
 
     private val compiled: StateFlow<StreamRules?> = combine(

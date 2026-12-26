@@ -47,6 +47,21 @@ class StreamReaderTest {
     }
 
     @Test
+    fun `reads a sound format joined to its layout, and E-AC3 as DD+`() {
+        fun sound(name: String) = StreamReader.read(stream(name)).audio
+        assertEquals(setOf(AudioFormat.DD), sound("Film.2016.1080p.WEB-DL.DD5.1.H.264-GRP"))
+        assertEquals(setOf(AudioFormat.DD), sound("Film 2016 1080p BluRay AC-3 5.1"))
+        assertEquals(setOf(AudioFormat.DDP), sound("Film.2016.1080p.WEB-DL.DD+5.1.H.264-GRP"))
+        assertEquals(setOf(AudioFormat.DDP), sound("Film.2016.1080p.WEB-DL.DDP5.1.H.264-GRP"))
+        for (name in listOf("EAC3.5.1", "E-AC3 5.1", "E-AC-3 5.1", "EAC35.1")) assertEquals(name, setOf(AudioFormat.DDP), sound("Film.2016.1080p.WEB.$name-GRP"))
+        assertEquals(setOf(AudioFormat.DDP, AudioFormat.DD), sound("Film.2016.1080p.BluRay.EAC3.5.1.AC3.2.0-GRP"))
+        assertEquals(setOf(AudioFormat.AAC), sound("Film.2016.1080p.WEBRip.AAC2.0-GRP"))
+        assertEquals(setOf(AudioFormat.FLAC), sound("Film.2016.1080p.BluRay.FLAC2.0-GRP"))
+        assertEquals(setOf(AudioFormat.DTS), sound("Film.2016.1080p.BluRay.DTS5.1-GRP"))
+        assertEquals(emptySet<AudioFormat>(), sound("Film.2016.1080p.BluRay.x264-DDR"))
+    }
+
+    @Test
     fun `splits Dolby Vision only from Dolby Vision with HDR10`() {
         assertEquals(setOf(HdrFormat.DV_HDR10, HdrFormat.HDR10), StreamReader.read(stream("Film.2160p.WEB-DL.DV.HDR10.H.265-GRP")).hdr)
         assertEquals(setOf(HdrFormat.DV_ONLY), StreamReader.read(stream("Film.2160p.WEB-DL.DV.H.265-GRP")).hdr)

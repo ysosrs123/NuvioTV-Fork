@@ -115,14 +115,22 @@ object StreamReader {
             DebridStreamAudioTag.UNKNOWN -> Unit
         }
         if (PCM.containsMatchIn(text)) out += AudioFormat.PCM
+        for (name in JOINED_SOUND.findAll(text)) when (name.groupValues[2]) {
+            "aac" -> out += AudioFormat.AAC
+            "flac" -> out += AudioFormat.FLAC
+            "opus" -> out += AudioFormat.OPUS
+            "dts" -> out += AudioFormat.DTS
+        }
         val dtsHd = DTS_HD_MA.containsMatchIn(text)
         val dtsX = DTS_X.containsMatchIn(text)
         if (dtsHd) out += AudioFormat.DTS_HD_MA
         if (dtsX) out += AudioFormat.DTS_X
         // The core inside DTS-HD MA or DTS:X is not a separate track unless plain DTS is named as well.
         if ((dtsHd || dtsX) && !PLAIN_DTS.containsMatchIn(DTS_X.replace(DTS_HD_ANY.replace(text, " "), " "))) out -= AudioFormat.DTS
-        // "DD+" also contains "DD"; keep plain DD only when it is named on its own.
-        if (AudioFormat.DDP in out && AudioFormat.DD in out && !PLAIN_DD.containsMatchIn(text)) out -= AudioFormat.DD
+        // "DD+" also contains "DD", and "EAC3" "AC3"; keep plain DD only when it is named on its own.
+        if (EAC3.containsMatchIn(text)) out += AudioFormat.DDP
+        if (PLAIN_DD.containsMatchIn(EAC3.replace(text, " "))) out += AudioFormat.DD
+        else if (AudioFormat.DDP in out) out -= AudioFormat.DD
         return out
     }
 
@@ -165,7 +173,8 @@ object StreamReader {
         return out
     }
 
-    private fun readinessOf(stream: Stream): Readiness {
+    /** On its own for a caller that needs nothing else read. */
+    internal fun readinessOf(stream: Stream): Readiness {
         if (stream.serverTarget != null) return Readiness.READY
         if (stream.clientResolve?.isCached == true) return Readiness.READY
         when (stream.debridCacheStatus?.state) {
@@ -177,8 +186,8 @@ object StreamReader {
         if (stream.clientResolve?.isCached == false) return Readiness.NEEDS_DOWNLOAD
         if (stream.isUsenet() || stream.builtInUsenetRank != null) return Readiness.UNKNOWN
         if (stream.isTorrent()) return Readiness.NEEDS_DOWNLOAD
-        if (!stream.url.isNullOrBlank()) return Readiness.READY
-        return Readiness.UNKNOWN
+        if (stream.debridResolved) return Readiness.READY
+        return CacheMarks.read(stream)
     }
 
     // Ids match the Source priority list: a server by its connection (its streams carry a per-version label),
@@ -206,7 +215,11 @@ object StreamReader {
     private val DTS_X = Regex("dts[ ._:-]?x([^a-z0-9]|$)")
     private val PLAIN_DTS = token("dts")
     private val CHANNELS = Regex("(?<![0-9.])([2567])\\.([01])(?![0-9])")
-    private val PLAIN_DD = Regex("(^|[^a-z0-9+])(dd|ac3)([^a-z0-9+]|$)")
+    private const val JOINED_LAYOUT = "[12567][ ._]?[01]"
+    private val PLAIN_DD = Regex("(^|[^a-z0-9+])(dd|ac-?3)($JOINED_LAYOUT)?([^a-z0-9+]|$)")
+    private val EAC3 = Regex("(?<![a-z0-9])e-?ac-?3")
+    /** "AAC2.0" and "FLAC5.1": the layout joined to the name, which the token parser skips. */
+    private val JOINED_SOUND = Regex("(^|[^a-z0-9])(aac|flac|opus|dts)$JOINED_LAYOUT(?![a-z0-9])")
     private val UPSCALE = token("upscaled?|upscale|regrade")
     private val OPEN_MATTE = token("open[ ._-]?matte")
     private val HARDCODED = token("hc|hardcoded|hardsub|hardsubs|korsub")

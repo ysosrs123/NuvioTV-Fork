@@ -445,8 +445,7 @@ class ServerRepository(
         if (startedGeneration != generation || profileId != loadedProfileId) {
             throw CancellationException("Server scope changed")
         }
-        val connection = draft.copy(
-            libraries = mergeLibraries(existing?.libraries.orEmpty(), libraries, byName = matching == null && previous != null),
+        val connection = draft.withLibraries(existing, libraries, byName = matching == null && previous != null).copy(
             homeRows = homeRows ?: matching?.homeRows.orEmpty(),
             showHomeRows = existing?.showHomeRows ?: true,
             offersHomeRows = offersHomeRows ?: existing?.offersHomeRows
@@ -472,8 +471,7 @@ class ServerRepository(
         val homeRows = call(connectionId) { provider, session -> homeRowsOrNull(provider, session) }
         val offersHomeRows = call(connectionId) { provider, session -> offersHomeRowsOrNull(provider, session) }
         updateConnection(connectionId) { connection ->
-            connection.copy(
-                libraries = mergeLibraries(connection.libraries, libraries),
+            connection.withLibraries(connection, libraries).copy(
                 homeRows = homeRows ?: connection.homeRows,
                 offersHomeRows = offersHomeRows ?: connection.offersHomeRows
             )
@@ -559,14 +557,14 @@ class ServerRepository(
     /**
      * Moves a sign-in to another Silo profile or Plex Home user. [pick] gives that user's token, or null when the PIN
      * is wrong. Each user may see other libraries, so theirs are read before anything is saved: when that fails, the
-     * user before stays with their own list. Libraries both can see keep their switch.
+     * user before stays with their own list. A library keeps its switch, also past a user who cannot see it.
      */
     suspend fun switchUser(connectionId: String, pick: suspend (ServerProvider, ServerSession) -> String?): Boolean {
         val (token, libraries) = call(connectionId) { provider, session ->
             pick(provider, session)?.let { it to provider.libraries(ServerSession(session.connection, it, session.address)) }
         } ?: return false
         val connections = mutableState.value.connections.map {
-            if (it.id == connectionId) it.copy(libraries = mergeLibraries(it.libraries, libraries)) else it
+            if (it.id == connectionId) it.withLibraries(it, libraries) else it
         }
         val connection = connections.firstOrNull { it.id == connectionId } ?: return false
         save(connections, synchronized(lock) { tokens } + (connection.credentialRef to token))
@@ -668,7 +666,8 @@ class ServerRepository(
                     tlsPins = local?.tlsPins.orEmpty(),
                     homeRows = local?.homeRows.orEmpty(),
                     showHomeRows = local?.showHomeRows ?: true,
-                    offersHomeRows = local?.offersHomeRows
+                    offersHomeRows = local?.offersHomeRows,
+                    untickedUnseen = local?.untickedUnseen.orEmpty()
                 )
         }
         val offered = snapshot.servers.mapTo(mutableSetOf()) { it.key }
@@ -872,16 +871,23 @@ class ServerRepository(
         return (runCatching { json.decodeFromString(StoredServers.serializer(), raw) }.getOrNull() ?: StoredServers()) to false
     }
 
-    private fun mergeLibraries(
-        previous: List<ServerLibrary>,
+    /** The libraries as the server lists them now, with the switches of [previous]. [byName] when its ids may be other ones. */
+    private fun ServerConnection.withLibraries(
+        previous: ServerConnection?,
         current: List<ServerLibrary>,
         byName: Boolean = false
-    ): List<ServerLibrary> {
-        val selection = previous.associate { it.id to it.selected }
-        val selectionByName = if (byName) previous.associate { it.name.lowercase() to it.selected } else emptyMap()
-        return current.map { library ->
-            library.copy(selected = selection[library.id] ?: selectionByName[library.name.lowercase()] ?: true)
-        }
+    ): ServerConnection {
+        val before = previous?.libraries.orEmpty()
+        val unseen = if (byName) emptySet() else previous?.untickedUnseen.orEmpty()
+        val selection = unseen.associateWith { false } + before.associate { it.id to it.selected }
+        val selectionByName = if (byName) before.associate { it.name.lowercase() to it.selected } else emptyMap()
+        val unticked = if (byName) emptySet() else selection.filterValues { !it }.keys
+        return copy(
+            libraries = current.map { library ->
+                library.copy(selected = selection[library.id] ?: selectionByName[library.name.lowercase()] ?: true)
+            },
+            untickedUnseen = unticked - current.map { it.id }.toSet()
+        )
     }
 
     /** What a connection hands on to the sign-in that replaces it: its name as shown, its choices and certificates. */

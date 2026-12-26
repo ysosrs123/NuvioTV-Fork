@@ -55,7 +55,9 @@ data class ScoutSettings(
     val menuVisible: Boolean = true,
     val countryShelf: Boolean = true,
     /** Titles and artwork from the viewer's add-ons first, TMDB where they have none. */
-    val addonArtwork: Boolean = false
+    val addonArtwork: Boolean = false,
+    /** Titles rated lower on TMDB are left out; 0 for no minimum. */
+    val minRating: Float = SCOUT_MIN_RATING
 )
 
 data class ScoutProfile(

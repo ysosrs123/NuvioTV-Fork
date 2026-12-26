@@ -92,7 +92,9 @@ data class ServerConnection(
     /** False for a server with no Home rows of its own; null until checked. */
     val offersHomeRows: Boolean? = null,
     /** The account's import_watch_state for this server as other apps set it, sent back unchanged. */
-    val syncedImportWatchState: Boolean? = null
+    val syncedImportWatchState: Boolean? = null,
+    /** Unticked libraries the user in use cannot see, so they are still off for one who can. This device only. */
+    val untickedUnseen: Set<String> = emptySet()
 ) {
     val shownName: String
         get() = displayName?.takeIf { it.isNotBlank() } ?: name

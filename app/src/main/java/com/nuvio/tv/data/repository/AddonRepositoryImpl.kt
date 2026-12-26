@@ -108,6 +108,7 @@ class AddonRepositoryImpl(
     private val syncScope = CoroutineScope(SupervisorJob() + dispatcher)
     private var syncJob: Job? = null
     private val remoteSyncDepth = AtomicInteger(0)
+    private val changedDuringSync = java.util.concurrent.atomic.AtomicBoolean(false)
     private val recentLocalAdds = ConcurrentHashMap<String, Long>()
 
     /** Counts overlapping pulls: each `true` needs its own `false`, so one pull ending does not clear another. */
@@ -117,7 +118,8 @@ class AddonRepositoryImpl(
             if (value) {
                 remoteSyncDepth.incrementAndGet()
             } else {
-                remoteSyncDepth.updateAndGet { (it - 1).coerceAtLeast(0) }
+                val left = remoteSyncDepth.updateAndGet { (it - 1).coerceAtLeast(0) }
+                if (left == 0 && changedDuringSync.compareAndSet(true, false)) schedulePush()
             }
         }
 
@@ -128,11 +130,16 @@ class AddonRepositoryImpl(
     private fun normalizeUrl(url: String): String = canonicalizeUrl(url).lowercase()
 
     private fun triggerRemoteSync() {
+        addonSyncService.markLocalChange()
         if (isSyncingFromRemote) {
-            Log.d(TAG, "triggerRemoteSync: skipped (syncing from remote)")
+            Log.d(TAG, "triggerRemoteSync: waits (syncing from remote)")
+            changedDuringSync.set(true)
             return
         }
-        addonSyncService.markLocalChange()
+        schedulePush()
+    }
+
+    private fun schedulePush() {
         if (!authManager.isAuthenticated) {
             Log.d(TAG, "triggerRemoteSync: skipped (not authenticated, state=${authManager.authState.value})")
             return
@@ -141,6 +148,8 @@ class AddonRepositoryImpl(
         syncJob?.cancel()
         syncJob = syncScope.launch {
             delay(500)
+            // The change belongs to the profile it was made in, which may no longer be the open one.
+            if (!addonSyncService.hasUnsentChange()) return@launch
             val result = addonSyncService.pushToRemote()
             Log.d(TAG, "triggerRemoteSync: push result=${result.isSuccess} ${result.exceptionOrNull()?.message ?: ""}")
         }
@@ -568,6 +577,7 @@ class AddonRepositoryImpl(
         if (finalList != currentCanonical) {
             preferences.setAddonOrder(finalList)
         }
+        addonSyncService.listTakenOver()
     }
 
     private fun placeholderAddon(
