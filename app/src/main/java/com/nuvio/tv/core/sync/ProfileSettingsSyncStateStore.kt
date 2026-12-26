@@ -5,6 +5,9 @@ import android.content.SharedPreferences
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 
 private const val PREFERENCES_NAME = "profile_settings_sync_state"
 private const val LAST_USER_ID_KEY = "lastUserId"
@@ -44,6 +47,10 @@ class ProfileSettingsSyncStateStore @Inject constructor(
         context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE).also(::keepProfilesInUse)
     }
     private val lock = Any()
+    private val reads = MutableStateFlow(0)
+
+    /** Changes each time an account's copy was read for a profile that had none read here before. */
+    internal val accountReads: StateFlow<Int> = reads
 
     internal fun pending(profileId: Int): PendingProfileSettingsPush? = synchronized(lock) {
         if (!preferences.getBoolean(pendingKey(profileId), false)) return null
@@ -91,6 +98,7 @@ class ProfileSettingsSyncStateStore @Inject constructor(
     internal fun markAccountRead(profileId: Int, userId: String) = synchronized(lock) {
         if (preferences.getString(readKey(profileId), null) != userId) {
             preferences.edit().putString(readKey(profileId), userId).commit()
+            reads.update { it + 1 }
         }
     }
 

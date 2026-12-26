@@ -28,10 +28,15 @@ class ProfileLockStateDataStore @Inject constructor(
         decode(prefs[pinEnabledMapKey])
     }
 
-    suspend fun replaceAll(states: Map<Int, Boolean>) {
+    /** Returns the profiles that have a PIN now and had none here before. */
+    suspend fun replaceAll(states: Map<Int, Boolean>): Set<Int> {
+        var newlyLocked = emptySet<Int>()
         dataStore.edit { prefs ->
+            val before = decode(prefs[pinEnabledMapKey])
+            newlyLocked = states.filter { (id, enabled) -> enabled && before[id] != true }.keys
             prefs[pinEnabledMapKey] = encode(states)
         }
+        return newlyLocked
     }
 
     suspend fun setPinEnabled(profileId: Int, enabled: Boolean) {

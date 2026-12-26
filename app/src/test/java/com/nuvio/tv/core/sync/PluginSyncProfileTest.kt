@@ -152,7 +152,7 @@ class PluginSyncProfileTest {
             plugins,
             profileManager,
             identity,
-            io.mockk.mockk(relaxed = true)
+            io.mockk.mockk<AccountPendingChanges>(relaxed = true) { every { accountRead(any(), any(), any()) } returns true }
         )
         return Harness(plugins, service, activeProfileId, factory, pushedProfiles, pushedRepositoryIds)
     }

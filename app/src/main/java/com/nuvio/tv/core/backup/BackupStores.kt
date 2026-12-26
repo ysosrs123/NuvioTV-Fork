@@ -258,9 +258,9 @@ internal fun Preferences.toBackupValues(): Map<String, BackupValue> =
     asMap().mapNotNull { (key, raw) -> BackupValue.of(raw)?.let { key.name to it } }.toMap()
 
 internal fun MutablePreferences.replacePart(spec: BackupStoreSpec, part: BackupPart, values: Map<String, BackupValue>) {
-    asMap().keys.filter { BackupCatalog.partFor(spec, it.name) == part && it.name !in values }.forEach { remove(it) }
+    asMap().keys.filter { BackupCatalog.clears(spec, it.name, part) && it.name !in values }.forEach { remove(it) }
     values.forEach { (key, value) ->
-        if (BackupCatalog.partFor(spec, key) != part) return@forEach
+        if (!BackupCatalog.restores(spec, key, part)) return@forEach
         when (value) {
             is BackupValue.Text -> this[stringPreferencesKey(key)] = value.value
             is BackupValue.Flag -> this[booleanPreferencesKey(key)] = value.value

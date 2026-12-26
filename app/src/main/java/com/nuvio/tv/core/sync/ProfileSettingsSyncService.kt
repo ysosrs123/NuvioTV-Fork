@@ -19,6 +19,7 @@ import com.nuvio.tv.core.auth.AuthManager
 import com.nuvio.tv.core.calendar.CalendarSettingsDataStore
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.data.local.AmbientModeDataStore
+import com.nuvio.tv.data.local.PlayerSettingsUpkeep
 import com.nuvio.tv.data.local.StreamChoiceSettingsDataStore
 import com.nuvio.tv.data.local.AtmosphereDataStore
 import com.nuvio.tv.data.local.ContinueWatchingEnrichmentCache
@@ -184,7 +185,9 @@ internal val localOnlyPlayerProfileSettingsKeys = setOf(
     "audio_rejections_confirmed",
     "audio_rejection_reset_token",
     "migration_back_buffer_budget_done",
-    "inject_hdr10_metadata_on_strip"
+    "inject_hdr10_metadata_on_strip",
+    "migration_profile_new_here",
+    "migration_new_viewer_audio_seeded"
 )
 
 // 4K trailers depend on the device's RAM, so a choice made on one device must not reach another.
@@ -211,6 +214,7 @@ internal fun shouldExcludePreferenceFromProfileSettingsSync(feature: String, key
         feature == PLAYER_SETTINGS_FEATURE && keyName in localOnlyPlayerProfileSettingsKeys -> true
         feature == "trailer_settings" && keyName in localOnlyTrailerProfileSettingsKeys -> true
         feature == PluginDataStore.FEATURE && keyName != PluginDataStore.GROUP_STREAMS_BY_REPOSITORY -> true
+        feature == StreamChoiceSettingsDataStore.FEATURE && keyName == StreamChoiceSettingsDataStore.startedByArcKey.name -> true
         keyName in credentialProfileSettingsKeys[feature].orEmpty() -> true
         else -> false
     }
@@ -375,6 +379,7 @@ class ProfileSettingsSyncService @Inject constructor(
                     return@withLock Result.success(inheritedPluginSettingsApplied)
                 }
 
+                markKnownToAccount(profileId)
                 val featuresJson = blob["features"]?.jsonObject
                     ?: return@withLock Result.success(inheritedPluginSettingsApplied)
                 val remoteSignature = buildSettingsSignature(featuresJson)
@@ -394,6 +399,13 @@ class ProfileSettingsSyncService @Inject constructor(
                 Result.failure(e)
             }
         }
+    }
+
+    /** The account has settings for this profile, however few, so its viewer is not a new one. */
+    private suspend fun markKnownToAccount(profileId: Int) {
+        val store = profileDataStoreFactory.get(profileId, PLAYER_SETTINGS_FEATURE)
+        if (store.data.first()[PlayerSettingsUpkeep.newHereKey] == false) return
+        store.edit { it[PlayerSettingsUpkeep.newHereKey] = false }
     }
 
     /** The set here now holds what the account has, so changes made from here on may go up. */
@@ -684,6 +696,10 @@ class ProfileSettingsSyncService @Inject constructor(
     private suspend fun importSettingsBlob(profileId: Int, featuresJson: JsonObject) {
         applyingRemoteBlob = true
         try {
+            if (!accountRead(profileId)) {
+                profileDataStoreFactory.get(profileId, StreamChoiceSettingsDataStore.FEATURE)
+                    .edit { StreamChoiceSettingsDataStore.takeBackStart(it) }
+            }
             syncedFeatures.forEach { feature ->
                 val featureJson = featuresJson[feature]?.jsonObject ?: return@forEach
                 if (featureJson.isEmpty() && feature in featuresAddedLater) return@forEach

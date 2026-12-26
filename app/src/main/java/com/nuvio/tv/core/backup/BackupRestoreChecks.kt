@@ -15,9 +15,12 @@ internal val providerKeyStores = setOf("debrid_settings", "mdblist_settings", "a
 
 /** The profile store part a write rewrote, or null when the write did nothing or the store is not a profile's. */
 internal fun restoredProfileStore(part: BackupPart, entry: BackupEntry, written: Boolean): RestoredProfileStore? =
-    if (written && entry.kind == BackupStoreKind.PROFILE_STORE) {
+    if (written && entry.kind == BackupStoreKind.PROFILE_STORE && !lacksPluginList(entry)) {
         entry.profileId?.let { RestoredProfileStore(entry.store, it, part) }
     } else null
+
+/** Without its PIN a backup may have left the plugin list out. The account's own list then stays as it is. */
+private fun lacksPluginList(entry: BackupEntry) = entry.store == "plugin_settings" && "repositories" !in entry.values
 
 /** What a restore sends to [ownerUserId] at the next sync; nothing when nobody is signed in. */
 internal fun restoreMarks(restored: Set<RestoredProfileStore>, ownerUserId: String?): Set<Pair<AccountSurface, Int>> =
@@ -27,7 +30,7 @@ private fun RestoredProfileStore.accountSurface(): AccountSurface? = when {
     part == BackupPart.SECRETS && store == "addon_preferences" -> AccountSurface.ADDONS
     part == BackupPart.SECRETS && store in providerKeyStores -> AccountSurface.PROVIDER_KEYS
     part == BackupPart.SETTINGS && store == "collections" -> AccountSurface.COLLECTIONS
-    part == BackupPart.SETTINGS && store == "plugin_settings" -> AccountSurface.PLUGINS
+    store == "plugin_settings" -> AccountSurface.PLUGINS
     part == BackupPart.SETTINGS && store == "layout_settings" -> AccountSurface.HOME_LAYOUT
     else -> null
 }

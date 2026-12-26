@@ -64,7 +64,7 @@ class StreamBadgeSettingsDataStore @Inject constructor(
     // Shared so the badge rules JSON is decoded once per change, not on every
     // read: the stream screens read these settings for each batch of streams.
     val settings: Flow<StreamBadgeSettings> = profileManager.activeProfileId.flatMapLatest { pid ->
-        factory.get(pid, FEATURE).data.onStart { migrateProfile(pid) }
+        factory.get(pid, FEATURE).data.onStart { carryOnUnsaved("badge rules move") { migrateProfile(pid) } }
     }.map { prefs ->
         StreamBadgeSettings(
             rules = parseStreamBadgeRules(prefs[streamBadgeRulesKey]) ?: StreamBadgeRules(),

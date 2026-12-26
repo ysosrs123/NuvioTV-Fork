@@ -60,6 +60,7 @@ class ScoutStore @Inject constructor(
     private val menuVisible = booleanPreferencesKey("menu_visible")
     private val countryShelf = booleanPreferencesKey("country_shelf")
     private val addonArtwork = booleanPreferencesKey("addon_artwork")
+    private val minRating = androidx.datastore.preferences.core.floatPreferencesKey("min_rating")
     private val dismissed = stringSetPreferencesKey("import_dismissed")
 
     private val _pendingAsk = MutableStateFlow<ScoutAskTarget?>(null)
@@ -236,6 +237,7 @@ class ScoutStore @Inject constructor(
             it[menuVisible] = next.menuVisible
             it[countryShelf] = next.countryShelf
             it[addonArtwork] = next.addonArtwork
+            it[minRating] = next.minRating
         }
     }
 
@@ -260,7 +262,8 @@ class ScoutStore @Inject constructor(
         useTrackerRatings = p[useTrackerRatings] ?: true,
         menuVisible = p[menuVisible] ?: true,
         countryShelf = p[countryShelf] ?: true,
-        addonArtwork = p[addonArtwork] ?: false
+        addonArtwork = p[addonArtwork] ?: false,
+        minRating = p[minRating] ?: com.nuvio.tv.domain.model.SCOUT_MIN_RATING
     )
 
     private fun readProfile(profileId: Int, p: Preferences): ScoutProfile {

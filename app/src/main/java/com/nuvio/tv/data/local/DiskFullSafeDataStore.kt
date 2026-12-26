@@ -20,6 +20,20 @@ internal class StorageFullException(store: String, cause: Throwable) :
     }
 }
 
+/**
+ * For a write a reader does on the way, such as moving an old value: when it can't be saved, the reader goes on with
+ * what is stored, and the next one tries again.
+ */
+internal suspend fun carryOnUnsaved(what: String, write: suspend () -> Unit) {
+    try {
+        write()
+    } catch (error: StorageFullException) {
+        Log.w("ProfileDataStoreFactory", "$what not saved, carrying on", error)
+    } catch (error: IOException) {
+        Log.w("ProfileDataStoreFactory", "$what not saved, carrying on", error)
+    }
+}
+
 /** A write that fails because storage is full stops its caller the way a retired profile store does. */
 internal class DiskFullSafeDataStore<T>(
     private val delegate: DataStore<T>,

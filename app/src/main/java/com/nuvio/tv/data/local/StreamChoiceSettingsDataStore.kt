@@ -82,10 +82,21 @@ class StreamChoiceSettingsDataStore @Inject constructor(
         internal val listExtrasKey = booleanPreferencesKey("list_extras")
         internal val stayWithinSpeedKey = booleanPreferencesKey("stay_within_speed")
 
+        /** The style is Arc's own start, not the viewer's choice. Never leaves this box. */
+        internal val startedByArcKey = booleanPreferencesKey("style_started_by_arc")
+
+        /** The account's settings come first: a start Arc made here before they were read goes. */
+        internal fun takeBackStart(prefs: MutablePreferences) {
+            if (prefs[startedByArcKey] != true) return
+            prefs.remove(styleKey)
+            prefs.remove(startedByArcKey)
+        }
+
         /** Writes Recommended only for a new profile on a new install with no style yet; true when it wrote. */
         internal fun startingStyle(prefs: MutablePreferences, newInstall: Boolean, profileUntouched: Boolean): Boolean {
             if (!newInstall || !profileUntouched || prefs[styleKey] != null) return false
             prefs[styleKey] = ViewingStyle.RECOMMENDED.name
+            prefs[startedByArcKey] = true
             return true
         }
 
@@ -167,14 +178,17 @@ class StreamChoiceSettingsDataStore @Inject constructor(
      * Puts a brand new profile on a new install on Recommended. Anything else is left unwritten: no style
      * already reads as Custom, and a write here would sync over the profile's copy on the viewer's other boxes.
      */
-    suspend fun startOnRecommended(newInstall: Boolean, profileUntouched: Boolean): Boolean {
+    suspend fun startOnRecommended(profileId: Int, newInstall: Boolean, profileUntouched: Boolean): Boolean {
         if (!newInstall || !profileUntouched) return false
         var written = false
-        store().edit { written = startingStyle(it, newInstall, profileUntouched) }
+        factory.get(profileId, FEATURE).edit { written = startingStyle(it, newInstall, profileUntouched) }
         return written
     }
 
-    suspend fun setStyle(style: ViewingStyle) = edit { it[styleKey] = style.name }
+    suspend fun setStyle(style: ViewingStyle) = edit {
+        it[styleKey] = style.name
+        it.remove(startedByArcKey)
+    }
 
     suspend fun setSound(sound: SoundSystem) = edit { it[soundKey] = sound.name }
 

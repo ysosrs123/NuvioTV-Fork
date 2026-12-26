@@ -77,9 +77,57 @@ class AccountPendingChangesTest {
     }
 
     @Test
+    fun `a list counts as read for its own account, profile and kind only, until the box is cleared`() {
+        store.markAccountRead(AccountSurface.ADDONS, 1, "a")
+        assertTrue(store.accountRead(AccountSurface.ADDONS, 1, "a"))
+        assertFalse(store.accountRead(AccountSurface.ADDONS, 1, "b"))
+        assertFalse(store.accountRead(AccountSurface.ADDONS, 2, "a"))
+        assertFalse(store.accountRead(AccountSurface.PLUGINS, 1, "a"))
+        AccountPendingChanges.clearAll(context)
+        assertFalse(store.accountRead(AccountSurface.ADDONS, 1, "a"))
+    }
+
+    @Test
+    fun `a removed profile leaves nothing to the next one with its number`() {
+        for (id in 2..3) {
+            store.markAccountRead(AccountSurface.PLUGINS, id, "a")
+            store.setNotTakenOver(AccountSurface.PLUGINS, id, setOf("x"))
+            store.mark(AccountSurface.PLUGINS, id, "a")
+        }
+        AccountPendingChanges.forgetProfile(context, 2)
+        assertFalse(store.accountRead(AccountSurface.PLUGINS, 2, "a") || store.hasPending(AccountSurface.PLUGINS, 2))
+        assertTrue(store.notTakenOver(AccountSurface.PLUGINS, 2).isEmpty())
+        assertTrue(store.accountRead(AccountSurface.PLUGINS, 3, "a") && store.hasPending(AccountSurface.PLUGINS, 3))
+    }
+
+    @Test
+    fun `a change says what it was about until it is sent, and one that didn't say stays unknown`() {
+        val keys = AccountSurface.PROVIDER_KEYS
+        store.mark(keys, 1, "a", parts = setOf("x"))
+        store.mark(keys, 1, "a", parts = setOf("y"))
+        assertEquals(setOf("x", "y"), store.changedParts(keys, 1))
+        store.mark(keys, 1, "a")
+        assertEquals(setOf("x", "y", AccountPendingChanges.ANY_PART), store.changedParts(keys, 1))
+        store.clear(keys, 1, store.sequence(keys, 1))
+        assertTrue(store.changedParts(keys, 1).isEmpty())
+        store.mark(keys, 1, "a", parts = setOf("x"))
+        store.mark(keys, 1, "b", parts = setOf("z"))
+        assertEquals("another account's change starts anew", setOf("z"), store.changedParts(keys, 1))
+    }
+
+    @Test
+    fun `an unsent change from before changes said what they were about is unknown`() {
+        preferences.edit().putString("owner_keys_1", "a").putLong("seq_keys_1", 4L).commit()
+        assertEquals(setOf(AccountPendingChanges.ANY_PART), store.changedParts(AccountSurface.PROVIDER_KEYS, 1))
+        store.mark(AccountSurface.PROVIDER_KEYS, 1, "a", parts = setOf("x"))
+        assertEquals(setOf("x", AccountPendingChanges.ANY_PART), store.changedParts(AccountSurface.PROVIDER_KEYS, 1))
+    }
+
+    @Test
     fun `collections changed while the sign-in was restoring are sent at the next pull, not replaced`() = runBlocking {
         val authState = MutableStateFlow<AuthState>(AuthState.Loading)
         store.lastAccount = "a"
+        store.markAccountRead(AccountSurface.COLLECTIONS, 1, "a")
         val harness = collections(authState)
 
         harness.service.triggerPush()
@@ -109,10 +157,11 @@ class AccountPendingChangesTest {
     @Test
     fun `a failed push keeps its mark for the next pull`() = runBlocking {
         val authState = MutableStateFlow<AuthState>(AuthState.FullAccount("a", "a@example.com"))
+        store.markAccountRead(AccountSurface.COLLECTIONS, 1, "a")
         val harness = collections(authState, pushFails = true)
 
         harness.service.triggerPush()
-        kotlinx.coroutines.delay(800)
+        kotlinx.coroutines.withTimeout(15_000) { while (harness.calls.isEmpty()) kotlinx.coroutines.delay(20) }
 
         assertEquals(listOf("sync_push_collections"), harness.calls)
         assertTrue(store.hasPending(AccountSurface.COLLECTIONS, 1))
@@ -129,6 +178,7 @@ class AccountPendingChangesTest {
     @Test
     fun `marked add-ons are sent and the box's list comes back for the reconcile`() = runBlocking {
         store.mark(AccountSurface.ADDONS, 1, "a")
+        store.markAccountRead(AccountSurface.ADDONS, 1, "a")
         val harness = addons(usesPrimary = false)
 
         val urls = harness.service.fetchAndApplyRemoteAddonUrls().getOrNull()
@@ -228,7 +278,7 @@ class AccountPendingChangesTest {
         coEvery { data.exportCurrentProfileJson() } returns "[{\"id\":\"local\"}]"
         every { data.importFromJson(any()) } returns listOf(mockk(relaxed = true))
         coEvery { data.getCurrentCollections() } returns listOf(mockk(relaxed = true))
-        val calls = mutableListOf<String>()
+        val calls = java.util.concurrent.CopyOnWriteArrayList<String>()
         val postgrest = mockk<Postgrest>()
         every { postgrest.serializer } returns KotlinXSerializer()
         coEvery { postgrest.rpc(any(), any<JsonObject>()) } answers {
@@ -245,7 +295,7 @@ class AccountPendingChangesTest {
         return Collections(CollectionSyncService(postgrest, auth, data, profiles, identity, store), data, calls)
     }
 
-    private class MemoryPreferences : SharedPreferences {
+    internal class MemoryPreferences : SharedPreferences {
         private val values = mutableMapOf<String, Any?>()
 
         override fun getAll(): MutableMap<String, *> = values.toMutableMap()

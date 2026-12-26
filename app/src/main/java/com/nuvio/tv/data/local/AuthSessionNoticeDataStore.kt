@@ -81,6 +81,11 @@ class AuthSessionNoticeDataStore @Inject constructor(
         preferences[lastNuvioUserKey]?.takeIf { preferences[hadNuvioAuthKey] == true }
     }
 
+    /** The account whose data is on this box, also after a sign-out that kept it. */
+    suspend fun dataOwner(): String? = context.authSessionNoticeDataStore.data.first().let { preferences ->
+        preferences[keptDataUserKey] ?: preferences[lastNuvioUserKey]
+    }
+
     /** True when the data kept on the box belongs to someone other than [userId]. */
     suspend fun keptDataBelongsToAnotherAccount(userId: String): Boolean =
         isKeptDataOfAnotherAccount(context.authSessionNoticeDataStore.data.first()[keptDataUserKey], userId)

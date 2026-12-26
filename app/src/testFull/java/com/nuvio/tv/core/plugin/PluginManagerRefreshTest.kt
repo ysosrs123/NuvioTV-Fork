@@ -275,6 +275,41 @@ class PluginManagerRefreshTest {
     }
 
     @Test
+    fun `refreshing a JS repository whose manifest lists no scrapers keeps every scraper and its choice`() = runBlocking {
+        val server = MockWebServer()
+        server.enqueue(
+            MockResponse()
+                .setHeader("Content-Type", "application/json")
+                .setBody("""{"name":"JS repo","version":"2","scrapers":[]}"""),
+        )
+        server.start()
+
+        val repo = PluginRepository(
+            id = "repo-js",
+            name = "JS repo",
+            url = server.url("/manifest.json").toString(),
+            scraperCount = 2,
+        )
+        val installed = listOf(
+            scraper("repo-js", idSuffix = "on", enabled = true),
+            scraper("repo-js", idSuffix = "off", enabled = false),
+            scraper("repo-other", idSuffix = "scraper", enabled = true),
+        )
+        val dataStore = mockk<PluginDataStore>(relaxed = true)
+        every { dataStore.repositories } returns flowOf(listOf(repo))
+        every { dataStore.scrapers } returns flowOf(installed)
+        val savedSlot = slot<List<ScraperInfo>>()
+        coEvery { dataStore.saveScrapers(capture(savedSlot)) } returns Unit
+
+        newManager(dataStore).refreshRepository("repo-js")
+
+        assertEquals(1, server.requestCount)
+        assertEquals(installed, savedSlot.captured)
+        coVerify(exactly = 0) { dataStore.deleteScraperCode(any()) }
+        server.shutdown()
+    }
+
+    @Test
     fun `refreshing a JS repository keeps a manifest scraper whose code download fails`() = runBlocking {
         val server = MockWebServer()
         val code = "module.exports = {}"
@@ -494,14 +529,41 @@ class PluginManagerRefreshTest {
         assertFalse(savedSlot.captured.any { it.enabled })
     }
 
+    @Test
+    fun `a source that can't be added is reported, and taking the account's list over sends nothing back`() = runBlocking {
+        val repos = kotlinx.coroutines.flow.MutableStateFlow(listOf(PluginRepository(id = "a", name = "A", url = "https://a.test/manifest.json")))
+        val dataStore = mockk<PluginDataStore>(relaxed = true)
+        every { dataStore.repositories } returns repos
+        every { dataStore.scrapers } returns flowOf(emptyList())
+        val server = MockWebServer().apply {
+            enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody("""{"name":"New","version":"1","scrapers":[]}"""))
+        }
+        coEvery { dataStore.addRepository(any()) } answers { repos.value += firstArg<PluginRepository>() }
+        val sync = mockk<com.nuvio.tv.core.sync.PluginSyncService>(relaxed = true)
+        val manager = newManager(dataStore, pluginSyncService = sync)
+        val answering = server.url("/new/manifest.json").toString()
+        val silent = "http://127.0.0.1:1/manifest.json"
+
+        manager.isSyncingFromRemote = true
+        manager.reconcileWithRemoteRepoUrls(listOf("https://a.test/manifest.json", answering, silent).map { RemotePluginInfo(url = it) })
+        manager.isSyncingFromRemote = false
+        manager.flushPendingSync()
+
+        assertEquals(2, repos.value.size)
+        verify(exactly = 1) { sync.listTakenOver(listOf(silent)) }
+        verify(exactly = 0) { sync.markLocalChange() }
+        server.shutdown()
+    }
+
     private fun newManager(
         dataStore: PluginDataStore,
+        pluginSyncService: com.nuvio.tv.core.sync.PluginSyncService = mockk(relaxed = true),
         externalRepoParser: ExternalRepoParser = mockk(relaxed = true),
         externalExtensionLoader: ExternalExtensionLoader = mockk(relaxed = true),
     ): PluginManager = PluginManager(
         dataStore = dataStore,
         runtime = mockk(relaxed = true),
-        pluginSyncService = mockk(relaxed = true),
+        pluginSyncService = pluginSyncService,
         authManager = mockk<AuthManager>(relaxed = true),
         externalRepoParser = externalRepoParser,
         externalExtensionLoader = externalExtensionLoader,

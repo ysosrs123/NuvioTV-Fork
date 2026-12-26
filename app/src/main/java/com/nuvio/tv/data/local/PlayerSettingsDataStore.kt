@@ -1142,8 +1142,8 @@ class PlayerSettingsDataStore @Inject constructor(
         }
         ioScope.launch {
             profileManager.activeProfileId.collect { pid ->
-                migrateProfile(pid)
-                migrateLegacyDiagnostics(pid)
+                upkeep(pid)
+                carryOnUnsaved("diagnostics move") { migrateLegacyDiagnostics(pid) }
             }
         }
     }
@@ -1157,8 +1157,12 @@ class PlayerSettingsDataStore @Inject constructor(
         factory.get(profileId, FEATURE).edit { it.remove(lastPlaybackDiagnosticsKey) }
     }
 
+    private suspend fun upkeep(profileId: Int) = carryOnUnsaved("player settings upkeep") { migrateProfile(profileId) }
+
     private suspend fun migrateProfile(profileId: Int) {
         factory.get(profileId, FEATURE).edit { prefs ->
+                if (prefs.asMap().isEmpty()) prefs[PlayerSettingsUpkeep.newHereKey] = true
+
                 val loadControlMigrated = prefs.typed(migrationLoadControlDefaultsAlignedDoneKey) ?: false
                 if (!loadControlMigrated) {
                     val currentMin = prefs.typed(minBufferMsKey)
@@ -1420,18 +1424,18 @@ class PlayerSettingsDataStore @Inject constructor(
     /** Capture profile identity inside its store flow; never pair separately sampled flows. */
     internal val runtimePlayerSettings: Flow<PlayerRuntimeSettingsSnapshot> =
         profileManager.activeProfileId.flatMapLatest { pid ->
-            readPlayerSettings(factory.get(pid, FEATURE).data.onStart { migrateProfile(pid) })
+            readPlayerSettings(factory.get(pid, FEATURE).data.onStart { upkeep(pid) })
                 .map { PlayerRuntimeSettingsSnapshot(pid, it) }
         }
 
     val playerSettings: Flow<PlayerSettings> = readPlayerSettings(
         profileManager.activeProfileId.flatMapLatest { pid ->
-            factory.get(pid, FEATURE).data.onStart { migrateProfile(pid) }
+            factory.get(pid, FEATURE).data.onStart { upkeep(pid) }
         }
     )
 
     internal fun playerSettingsForProfile(profileId: Int): Flow<PlayerSettings> = readPlayerSettings(
-        factory.get(profileId, FEATURE).data.onStart { migrateProfile(profileId) }
+        factory.get(profileId, FEATURE).data.onStart { upkeep(profileId) }
     )
 
     private fun readPlayerSettings(data: Flow<androidx.datastore.preferences.core.Preferences>): Flow<PlayerSettings> = data.map { prefs ->
@@ -1750,13 +1754,13 @@ class PlayerSettingsDataStore @Inject constructor(
         }
 
     val useLibass: Flow<Boolean> = profileManager.activeProfileId.flatMapLatest { pid ->
-        factory.get(pid, FEATURE).data.onStart { migrateProfile(pid) }
+        factory.get(pid, FEATURE).data.onStart { upkeep(pid) }
     }.map { prefs ->
         prefs.typed(useLibassKey) ?: false
     }
 
     val libassRenderType: Flow<LibassRenderType> = profileManager.activeProfileId.flatMapLatest { pid ->
-        factory.get(pid, FEATURE).data.onStart { migrateProfile(pid) }
+        factory.get(pid, FEATURE).data.onStart { upkeep(pid) }
     }.map { prefs ->
         prefs.typed(libassRenderTypeKey)?.let {
             try { LibassRenderType.valueOf(it) } catch (e: Exception) { LibassRenderType.OVERLAY_OPEN_GL }
@@ -1770,7 +1774,7 @@ class PlayerSettingsDataStore @Inject constructor(
 
     internal fun lastPlaybackDiagnosticsForProfile(profileId: Int): Flow<LastPlaybackDiagnostics> =
         factory.get(profileId, DIAGNOSTICS_FEATURE).data
-            .onStart { migrateLegacyDiagnostics(profileId) }
+            .onStart { carryOnUnsaved("diagnostics move") { migrateLegacyDiagnostics(profileId) } }
             .catch { e ->
                 if (e is IOException) {
                     Log.w("PlayerSettingsDataStore", "Failed to read playback diagnostics, using EMPTY", e)
@@ -2179,14 +2183,18 @@ class PlayerSettingsDataStore @Inject constructor(
         store().edit { it[preferredAudioLanguageKey] = normalizeSelectableLanguageCode(language.ifBlank { AudioLanguageOption.DEVICE }) }
     }
 
-    /** True while this profile has no player settings saved or synced in, so it is a new profile. */
-    suspend fun isUntouched(): Boolean = store().data.first().asMap().isEmpty()
+    /** True while neither the viewer nor the account has set anything in this profile, so it is a new one. */
+    suspend fun isNewProfile(profileId: Int): Boolean {
+        migrateProfile(profileId)
+        return PlayerSettingsUpkeep.isNew(factory.get(profileId, FEATURE).data.first())
+    }
 
     /** A new viewer hears a film in its own language first, then [deviceLanguage]; a saved choice is never replaced. */
-    suspend fun seedOriginalAudioFirst(deviceLanguage: String?) {
-        store().edit { prefs ->
+    suspend fun seedOriginalAudioFirst(profileId: Int, deviceLanguage: String?) {
+        factory.get(profileId, FEATURE).edit { prefs ->
             if (prefs[preferredAudioLanguageKey] != null) return@edit
             prefs[preferredAudioLanguageKey] = AudioLanguageOption.ORIGINAL
+            prefs[PlayerSettingsUpkeep.audioSeededKey] = true
             val second = deviceLanguage?.takeIf { it.isNotBlank() }?.let(::normalizeSecondaryAudioLanguageCode)
             if (second != null && prefs[secondaryPreferredAudioLanguageKey] == null) prefs[secondaryPreferredAudioLanguageKey] = second
         }

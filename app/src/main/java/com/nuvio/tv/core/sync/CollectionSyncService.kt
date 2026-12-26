@@ -13,6 +13,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -38,6 +40,7 @@ class CollectionSyncService @Inject constructor(
     var isSyncingFromRemote: Boolean = false
 
     private var pushJob: Job? = null
+    private val listLock = Mutex()
 
     private suspend fun <T> withJwtRefreshRetry(block: suspend () -> T): T {
         return try {
@@ -52,16 +55,30 @@ class CollectionSyncService @Inject constructor(
      * Push local collections JSON to Supabase via RPC.
      * Uses a SECURITY DEFINER function to handle RLS for linked devices.
      */
-    suspend fun pushToRemote(): Result<Unit> = withContext(Dispatchers.IO) {
-        try {
+    suspend fun pushToRemote(): Result<Unit> = withContext(Dispatchers.IO) { listLock.withLock { send() } }
+
+    /** Until this box has the account's collections, what was made here is sent after them instead of over them. */
+    private suspend fun send(): Result<Unit> {
+        return try {
             val profileId = profileManager.activeProfileId.value
             val sequence = pendingChanges.sequence(AccountSurface.COLLECTIONS, profileId)
             val json = collectionsDataStore.exportCurrentProfileJson()
 
-            val collectionsJsonElement = if (json.isNullOrBlank()) {
+            var collectionsJsonElement = if (json.isNullOrBlank()) {
                 JsonArray(emptyList())
             } else {
                 Json.parseToJsonElement(json)
+            }
+            val userId = authManager.currentUserId
+            val firstRead = userId != null && !pendingChanges.accountRead(AccountSurface.COLLECTIONS, profileId, userId)
+            val inAccount = if (firstRead) readAccountCollections(profileId)?.collectionsJson as? JsonArray else null
+            if (!inAccount.isNullOrEmpty()) {
+                val joined = collectionsWithNewOnes(inAccount, collectionsJsonElement as? JsonArray ?: JsonArray(emptyList()))
+                if (joined == null) {
+                    pendingChanges.clear(AccountSurface.COLLECTIONS, profileId, sequence)
+                    return Result.success(Unit)
+                }
+                collectionsJsonElement = joined
             }
 
             val params = buildJsonObject {
@@ -75,6 +92,7 @@ class CollectionSyncService @Inject constructor(
             }
 
             pendingChanges.clear(AccountSurface.COLLECTIONS, profileId, sequence)
+            if (firstRead && inAccount.isNullOrEmpty()) pendingChanges.markAccountRead(AccountSurface.COLLECTIONS, profileId, userId)
             Log.d(TAG, "Pushed collections to remote for profile $profileId")
             Result.success(Unit)
         } catch (e: Exception) {
@@ -87,27 +105,41 @@ class CollectionSyncService @Inject constructor(
      * Pull remote collections JSON and apply locally.
      * Returns true if local state was updated.
      */
-    suspend fun pullFromRemote(): Result<Boolean> = withContext(Dispatchers.IO) {
-        try {
+    suspend fun pullFromRemote(): Result<Boolean> = withContext(Dispatchers.IO) { listLock.withLock { pull() } }
+
+    private suspend fun readAccountCollections(profileId: Int): SupabaseCollectionBlob? {
+        val params = buildJsonObject {
+            put("p_profile_id", profileId)
+        }
+        val response = withJwtRefreshRetry {
+            postgrest.rpc("sync_pull_collections", params)
+        }
+        return response.decodeList<SupabaseCollectionBlob>().firstOrNull()
+    }
+
+    private suspend fun pull(): Result<Boolean> {
+        return try {
             val profileId = profileManager.activeProfileId.value
             if (pushLocalInsteadOfRemote(pendingChanges.pending(AccountSurface.COLLECTIONS, profileId), authManager.currentUserId)) {
                 Log.d(TAG, "Collections changed here and not sent yet for profile $profileId; sending them")
-                pushToRemote()
-                return@withContext Result.success(false)
+                val sent = send()
+                if (authManager.currentUserId?.let { pendingChanges.accountRead(AccountSurface.COLLECTIONS, profileId, it) } == true) {
+                    return Result.success(false)
+                }
+                sent.getOrThrow()
             }
 
-            val params = buildJsonObject {
-                put("p_profile_id", profileId)
+            val userId = authManager.currentUserId
+            fun takenOver() {
+                if (userId != null && authManager.currentUserId == userId && profileManager.activeProfileId.value == profileId) {
+                    pendingChanges.markAccountRead(AccountSurface.COLLECTIONS, profileId, userId)
+                }
             }
-
-            val response = withJwtRefreshRetry {
-                postgrest.rpc("sync_pull_collections", params)
-            }
-            val rows = response.decodeList<SupabaseCollectionBlob>()
-            val blob = rows.firstOrNull()
+            val blob = readAccountCollections(profileId)
             if (blob == null) {
                 Log.d(TAG, "No remote collections for profile $profileId; keeping local")
-                return@withContext Result.success(false)
+                takenOver()
+                return Result.success(false)
             }
 
             val remoteJson = blob.collectionsJson.toString()
@@ -117,14 +149,16 @@ class CollectionSyncService @Inject constructor(
             val localCollections = collectionsDataStore.getCurrentCollections()
             if (remoteCollections.isEmpty() && localCollections.isNotEmpty()) {
                 Log.w(TAG, "Remote collections empty while local has ${localCollections.size}; preserving local")
-                return@withContext Result.success(false)
+                takenOver()
+                return Result.success(false)
             }
 
             // Check if different
             val localJson = collectionsDataStore.exportCurrentProfileJson() ?: ""
             if (remoteJson == localJson) {
                 Log.d(TAG, "Remote collections already match local for profile $profileId")
-                return@withContext Result.success(false)
+                takenOver()
+                return Result.success(false)
             }
 
             isSyncingFromRemote = true
@@ -133,6 +167,7 @@ class CollectionSyncService @Inject constructor(
             } finally {
                 isSyncingFromRemote = false
             }
+            takenOver()
 
             Log.d(TAG, "Applied ${remoteCollections.size} remote collections for profile $profileId")
             Result.success(true)
@@ -152,7 +187,8 @@ class CollectionSyncService @Inject constructor(
         pushJob?.cancel()
         pushJob = scope.launch {
             delay(500)
-            pushToRemote()
+            // The change belongs to the profile it was made in, which may no longer be the open one.
+            if (pendingChanges.unsent(AccountSurface.COLLECTIONS, profileManager.activeProfileId.value, authManager.currentUserId)) pushToRemote()
         }
     }
 }

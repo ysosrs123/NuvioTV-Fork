@@ -28,20 +28,30 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.combine
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.coroutineContext
 
 private const val TAG = "StartupSyncService"
 private const val FORCE_RESYNC_MIN_INTERVAL_MS = 30_000L
+private const val ACTIVE_PROFILE_WAIT_MS = 10_000L
+private const val STARTUP_PULL_RETRY_DELAY_MS = 3_000L
 private const val FULL_STARTUP_PULL_TTL_MS = 6 * 60 * 60 * 1000L
 private const val FOREGROUND_ACTIVITY_PULL_DELAY_MS = 2_500L
 private const val FOREGROUND_ACTIVITY_PULL_MIN_INTERVAL_MS = 2 * 60_000L
 private const val FOREGROUND_PANEL_PULL_MIN_INTERVAL_MS = 15 * 60_000L
 private const val PERIODIC_SURFACE_PULL_INTERVAL_MS = 15 * 60_000L
+private const val PROFILE_LIST_RETRY_MS = 5_000L
 private const val PLUGIN_STARTUP_REFRESH_DELAY_MS = 60_000L
 
 internal data class SurfacePullFreshness(
@@ -92,7 +102,8 @@ class StartupSyncService @Inject constructor(
     private val watchProgressPreferences: WatchProgressPreferences,
     private val profileManager: ProfileManager,
     private val startupSyncPreferences: StartupSyncPreferences,
-    private val cwEnrichmentCache: com.nuvio.tv.data.local.ContinueWatchingEnrichmentCache
+    private val cwEnrichmentCache: com.nuvio.tv.data.local.ContinueWatchingEnrichmentCache,
+    private val profilePinMarks: com.nuvio.tv.core.profile.ProfilePinMarks
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var startupPullJob: Job? = null
@@ -117,6 +128,10 @@ class StartupSyncService @Inject constructor(
     private var lastPulledAtMs: Long = 0L
     private var activityPullFreshness = SurfacePullFreshness()
     private var foregroundPanelPullJob: Job? = null
+    private var profileListAfterPlaybackJob: Job? = null
+    private val profileListMutex = Mutex()
+    /** Pulls under way that go by the active profile, which a new profile list can change. */
+    private val surfacePulls = AtomicInteger(0)
     private var foregroundPanelPullFreshness = SurfacePullFreshness()
     @Volatile
     private var forceSyncRequested: Boolean = false
@@ -125,7 +140,12 @@ class StartupSyncService @Inject constructor(
     @Volatile
     private var pendingResyncKey: String? = null
     @Volatile
+    private var pendingResyncProfileId: Int = 1
+    @Volatile
     private var pendingResyncIncludesProfileSettings: Boolean = false
+    private var startupPullKey: String? = null
+    /** True once a sync for another profile was asked for while the startup pull runs. */
+    private val startupPullOvertaken = MutableStateFlow(false)
 
     init {
         scope.launch {
@@ -159,6 +179,8 @@ class StartupSyncService @Inject constructor(
                         foregroundPanelPullJob = null
                         periodicSurfacePullJob?.cancel()
                         periodicSurfacePullJob = null
+                        profileListAfterPlaybackJob?.cancel()
+                        profileListAfterPlaybackJob = null
                         pluginSyncScheduler.cancel()
                         lastPulledKey = null
                         lastPulledIncludedProfileSettings = false
@@ -191,13 +213,15 @@ class StartupSyncService @Inject constructor(
         periodicSurfacePullJob = null
     }
 
-    fun requestSyncNow(includeProfileSettings: Boolean = true) {
+    /** [profileId] is the profile just chosen, for a caller that knows it; otherwise the active one is synced. */
+    fun requestSyncNow(includeProfileSettings: Boolean = true, profileId: Int? = null) {
         forceSyncRequested = true
         forceSyncIncludesProfileSettings = forceSyncIncludesProfileSettings || includeProfileSettings
         when (val state = authManager.authState.value) {
             is AuthState.FullAccount -> {
                 val started = scheduleStartupPull(
                     userId = state.userId,
+                    profileId = profileId ?: profileManager.activeProfileId.value,
                     force = true,
                     includeProfileSettings = includeProfileSettings
                 )
@@ -248,8 +272,8 @@ class StartupSyncService @Inject constructor(
             val currentState = authManager.authState.value as? AuthState.FullAccount ?: return@launch
             if (pullKey(currentState.userId) != key || startupPullJob?.isActive == true) return@launch
             val profileId = profileManager.activeProfileId.value
-            Log.d(TAG, "Foreground panel sync started profile=$profileId")
-            val succeeded = ReportBusy.during(ReportBusy.SYNC) {
+            val succeeded = withFreshProfileList(currentState.userId, profileId) {
+                Log.d(TAG, "Foreground panel sync started profile=$profileId")
                 coroutineScope {
                     val addons = async { pullRealtimeAddons(profileId) }
                     val profileSettings = async {
@@ -274,7 +298,7 @@ class StartupSyncService @Inject constructor(
                     }
                     addons.await() && profileSettings.await() && homeCatalogs.await()
                 }
-            }
+            } ?: return@launch
             if (succeeded) {
                 foregroundPanelPullFreshness = SurfacePullFreshness(
                     key = key,
@@ -412,14 +436,14 @@ class StartupSyncService @Inject constructor(
             val currentState = authManager.authState.value as? AuthState.FullAccount ?: return@launch
             if (pullKey(currentState.userId) != key || startupPullJob?.isActive == true) return@launch
             val profileId = profileManager.activeProfileId.value
-            Log.d(TAG, "Activity sync started profile=$profileId reason=$reason")
-            val succeeded = ReportBusy.during(ReportBusy.SYNC) {
+            val succeeded = withFreshProfileList(currentState.userId, profileId) {
+                Log.d(TAG, "Activity sync started profile=$profileId reason=$reason")
                 coroutineScope {
                     val watchState = async { pullPeriodicWatchState() }
                     val library = async { pullPeriodicLibrary() }
                     watchState.await() && library.await()
                 }
-            }
+            } ?: return@launch
             if (succeeded) {
                 activityPullFreshness = SurfacePullFreshness(
                     key = key,
@@ -429,6 +453,51 @@ class StartupSyncService @Inject constructor(
             Log.d(TAG, "Activity sync completed profile=$profileId reason=$reason succeeded=$succeeded")
         }
         return true
+    }
+
+    /**
+     * Reads the profile list, then runs [pull] for [profileId]; null when that profile is no longer the active one.
+     * The list is left alone while another pull runs, so the active profile never changes under one.
+     */
+    private suspend fun <T> withFreshProfileList(userId: String, profileId: Int, pull: suspend () -> T): T? =
+        ReportBusy.during(ReportBusy.SYNC) {
+            val current = profileListMutex.withLock {
+                if (surfacePulls.get() == 0) refreshProfileList()
+                val same = !profileManager.isProfileDeleted(profileId) && isActiveProfile(profileId) &&
+                    (authManager.authState.value as? AuthState.FullAccount)?.userId == userId
+                if (same) surfacePulls.incrementAndGet()
+                same
+            }
+            if (!current) return@during null
+            try {
+                pull()
+            } finally {
+                surfacePulls.decrementAndGet()
+            }
+        }
+
+    /** A profile removed on another device closes here, but never during playback: then the list waits for its end. */
+    private suspend fun refreshProfileList(): Boolean {
+        val applied = profileSyncService.refreshProfiles { !PlayerSessionTracker.isOpenNow }
+        if (!applied && PlayerSessionTracker.isOpenNow) refreshProfileListAfterPlayback()
+        if (applied) scope.launch { profilePinMarks.refresh() }
+        return applied
+    }
+
+    private fun refreshProfileListAfterPlayback() {
+        if (profileListAfterPlaybackJob?.isActive == true) return
+        profileListAfterPlaybackJob = scope.launch {
+            while (true) {
+                PlayerSessionTracker.isSessionOpen.first { open -> !open }
+                delay(PROFILE_LIST_RETRY_MS)
+                if (PlayerSessionTracker.isOpenNow) continue
+                val done = profileListMutex.withLock {
+                    if (surfacePulls.get() > 0 || startupPullJob?.isActive == true) return@withLock false
+                    refreshProfileList() || !PlayerSessionTracker.isOpenNow
+                }
+                if (done) break
+            }
+        }
     }
 
     private suspend fun pullPeriodicWatchState(): Boolean {
@@ -465,17 +534,16 @@ class StartupSyncService @Inject constructor(
         return pullNuvioLibrary(profileId)
     }
 
-    private fun pullKey(userId: String): String {
-        val profileId = profileManager.activeProfileId.value
-        return "${userId}_p${profileId}"
-    }
+    private fun pullKey(userId: String, profileId: Int = profileManager.activeProfileId.value): String =
+        "${userId}_p${profileId}"
 
     private fun scheduleStartupPull(
         userId: String,
+        profileId: Int = profileManager.activeProfileId.value,
         force: Boolean = false,
         includeProfileSettings: Boolean = true
     ): Boolean {
-        val key = pullKey(userId)
+        val key = pullKey(userId, profileId)
         val now = SystemClock.elapsedRealtime()
         val sameKey = lastPulledKey == key
         val coversProfileSettings = !includeProfileSettings || lastPulledIncludedProfileSettings
@@ -496,6 +564,8 @@ class StartupSyncService @Inject constructor(
         if (startupPullJob?.isActive == true) {
             if (force) {
                 pendingResyncKey = key
+                pendingResyncProfileId = profileId
+                if (key != startupPullKey) startupPullOvertaken.value = true
                 pendingResyncIncludesProfileSettings =
                     pendingResyncIncludesProfileSettings || includeProfileSettings
             }
@@ -504,13 +574,20 @@ class StartupSyncService @Inject constructor(
         activityPullJob?.cancel()
         activityPullJob = null
 
+        startupPullKey = key
+        startupPullOvertaken.value = false
         startupPullJob = scope.launch {
             val maxAttempts = 3
             var syncCompleted = false
+            var profileWasActive = false
             for (attempt in 1..maxAttempts) {
+                if (profileManager.isProfileDeleted(profileId)) break
+                profileWasActive = awaitActiveProfile(profileId) || profileWasActive
+                if (startupPullOvertaken.value || profileManager.isProfileDeleted(profileId)) break
                 val result = ReportBusy.during(ReportBusy.SYNC) {
                     pullRemoteData(
                         userId = userId,
+                        profileId = profileId,
                         force = force,
                         includeProfileSettings = includeProfileSettings
                     )
@@ -534,8 +611,10 @@ class StartupSyncService @Inject constructor(
                 }
 
                 Log.w(TAG, "Startup sync attempt $attempt failed for key=$key", result.exceptionOrNull()?.forLog())
+                // The viewer is on another profile by now, which gets a sync of its own below.
+                if (startupPullOvertaken.value || (profileWasActive && !isActiveProfile(profileId))) break
                 if (attempt < maxAttempts) {
-                    delay(3000)
+                    delay(STARTUP_PULL_RETRY_DELAY_MS)
                 }
             }
             
@@ -544,30 +623,53 @@ class StartupSyncService @Inject constructor(
                 val resyncIncludesProfileSettings = pendingResyncIncludesProfileSettings
                 pendingResyncKey = null
                 pendingResyncIncludesProfileSettings = false
+                if (!isActive) return@launch
                 if (
                     !syncCompleted ||
                     resyncKey != lastPulledKey ||
                     (resyncIncludesProfileSettings && !lastPulledIncludedProfileSettings)
                 ) {
+                    // This job still counts as running, and a running pull only notes the next one.
+                    startupPullJob = null
                     scheduleStartupPull(
                         userId = userId,
+                        profileId = pendingResyncProfileId,
                         force = true,
                         includeProfileSettings = resyncIncludesProfileSettings
                     )
                 }
+            } else if (
+                isActive && !syncCompleted && !isActiveProfile(profileId) &&
+                (profileWasActive || profileManager.isProfileDeleted(profileId))
+            ) {
+                // Moved without a request, as when the profile was deleted on another device.
+                startupPullJob = null
+                scheduleStartupPull(userId = userId, force = true, includeProfileSettings = includeProfileSettings)
             }
             if (isActive) enqueuePluginSync()
         }
         return true
     }
 
+    private fun isActiveProfile(profileId: Int): Boolean = profileManager.activeProfileId.value == profileId
+
+    /** Waits, within a limit, for the chosen profile to be the active one. Ends early when another one is chosen. */
+    private suspend fun awaitActiveProfile(profileId: Int): Boolean {
+        withTimeoutOrNull(ACTIVE_PROFILE_WAIT_MS) {
+            combine(profileManager.activeProfileId, startupPullOvertaken) { active, overtaken ->
+                active == profileId || overtaken
+            }.first { it }
+        }
+        return isActiveProfile(profileId)
+    }
+
     private suspend fun pullRemoteData(
         userId: String,
+        profileId: Int,
         force: Boolean,
         includeProfileSettings: Boolean
     ): Result<Unit> {
         try {
-            val profileId = profileManager.activeProfileId.value
             val syncState = startupSyncPreferences.getState(profileId)
             // Decided from the saved state, so a cold start within FULL_STARTUP_PULL_TTL_MS of the last full pull
             // reads only what changed; the full pull still runs once that time has passed.
@@ -659,15 +761,22 @@ class StartupSyncService @Inject constructor(
         }
     }
 
+    /**
+     * Settings, library, add-ons, collections and Home rows go by the active profile themselves, so they are left out
+     * while that is not [profileId]. The pull then fails, and does not count as [profileId]'s sync.
+     */
     private suspend fun pullBroadRemoteData(
         profileId: Int,
         includeProfileSettings: Boolean,
         pullWatchState: suspend () -> Unit
     ) {
+        val leftOut = AtomicBoolean(false)
+        fun isActiveOrLeftOut(): Boolean = isActiveProfile(profileId).also { if (!it) leftOut.set(true) }
+
         profileSyncService.pullFromRemote().getOrElse { throw it }
         Log.d(TAG, "Pulled profiles from remote")
 
-        if (includeProfileSettings) {
+        if (includeProfileSettings && isActiveOrLeftOut()) {
             profileSettingsSyncService.pullCurrentProfileFromRemote()
                 .onSuccess { applied ->
                     Log.d(TAG, "Profile settings blob pull completed for profile $profileId (applied=$applied)")
@@ -687,6 +796,7 @@ class StartupSyncService @Inject constructor(
 
         coroutineScope {
             val libraryJob = async {
+                if (!isActiveOrLeftOut()) return@async
                 val isTrackingLibrary = libraryRepository.sourceMode.first() != LibrarySourceMode.LOCAL
                 if (!isTrackingLibrary) {
                     libraryRepository.isSyncingFromRemote = true
@@ -710,6 +820,7 @@ class StartupSyncService @Inject constructor(
             }
 
             val addonJob = async {
+                if (!isActiveOrLeftOut()) return@async
                 addonRepository.isSyncingFromRemote = true
                 try {
                     val remoteAddonUrls = addonSyncService.fetchAndApplyRemoteAddonUrls().getOrElse { throw it }
@@ -734,6 +845,7 @@ class StartupSyncService @Inject constructor(
             }
 
             val collectionJob = async {
+                if (!isActiveOrLeftOut()) return@async
                 try {
                     collectionSyncService.pullFromRemote()
                         .onSuccess { applied ->
@@ -748,6 +860,7 @@ class StartupSyncService @Inject constructor(
             }
 
             val homeCatalogJob = async {
+                if (!isActiveOrLeftOut()) return@async
                 try {
                     homeCatalogSettingsSyncService.pullFromRemote()
                         .onSuccess { applied ->
@@ -766,6 +879,9 @@ class StartupSyncService @Inject constructor(
             homeCatalogJob.await()
             libraryJob.await()
             watchStateJob.await()
+        }
+        check(!leftOut.get() && isActiveProfile(profileId) && !startupPullOvertaken.value) {
+            "profile $profileId was not the active one throughout"
         }
     }
 

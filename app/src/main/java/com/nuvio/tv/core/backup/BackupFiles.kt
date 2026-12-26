@@ -38,10 +38,23 @@ data class SavedBackup(
     val kind: BackupKind get() = BackupKind.of(displayName) ?: BackupKind.MANUAL
 }
 
-/** The files to delete so every kind keeps only its newest ones. */
-internal fun backupsToTrim(backups: List<SavedBackup>): List<SavedBackup> =
+/**
+ * The files to delete so every kind keeps only its newest ones. The newest backup with passwords stays as well, and so
+ * does a file [hasPasswords] can't tell about (null).
+ */
+internal fun backupsToTrim(backups: List<SavedBackup>, hasPasswords: (SavedBackup) -> Boolean?): List<SavedBackup> =
     backups.groupBy { it.kind }.flatMap { (kind, ofKind) ->
-        ofKind.sortedByDescending { it.modifiedMs }.drop(kind.keep)
+        val sorted = ofKind.sortedByDescending { it.modifiedMs }
+        val older = sorted.drop(kind.keep)
+        if (kind != BackupKind.MANUAL || older.isEmpty()) return@flatMap older
+        var passwordsKept = sorted.take(kind.keep).any { hasPasswords(it) == true }
+        older.filter { file ->
+            when (hasPasswords(file)) {
+                null -> false
+                false -> true
+                true -> passwordsKept.also { passwordsKept = true }
+            }
+        }
     }
 
 /**
@@ -62,7 +75,13 @@ class BackupFiles @Inject constructor(
     fun fileName(nowMs: Long = System.currentTimeMillis(), kind: BackupKind = BackupKind.MANUAL): String =
         "${kind.prefix} ${SimpleDateFormat("yyyy-MM-dd HHmm", Locale.US).format(Date(nowMs))}.json"
 
-    fun save(text: String, nowMs: Long = System.currentTimeMillis(), kind: BackupKind = BackupKind.MANUAL): SavedBackup {
+    /** Saves, then removes older files of the same kind. Of the backups made by hand only those in [agreed] go, by id. */
+    fun save(
+        text: String,
+        nowMs: Long = System.currentTimeMillis(),
+        kind: BackupKind = BackupKind.MANUAL,
+        agreed: Set<String> = emptySet()
+    ): SavedBackup {
         val name = fileName(nowMs, kind)
         val saved = if (kind == BackupKind.SAFETY) {
             runCatching {
@@ -72,7 +91,7 @@ class BackupFiles @Inject constructor(
         } else {
             saveInDownloads(text, name)
         }
-        trim()
+        trim(kind, agreed)
         return saved
     }
 
@@ -95,8 +114,12 @@ class BackupFiles @Inject constructor(
 
     fun readBytes(id: String): ByteArray? = read(id)?.toByteArray(Charsets.UTF_8)
 
-    private fun trim() {
-        backupsToTrim(list()).forEach { old ->
+    private fun hasPasswords(backup: SavedBackup): Boolean? =
+        read(backup.id)?.let { text -> runCatching { BackupFormat.decode(text).sealedSecrets != null }.getOrNull() }
+
+    private fun trim(kind: BackupKind, agreed: Set<String>) {
+        val going = backupsToTrim(list().filter { it.kind == kind }, ::hasPasswords)
+        going.filter { kind != BackupKind.MANUAL || it.id in agreed }.forEach { old ->
             runCatching {
                 if (old.id.startsWith(APP_FOLDER_ID)) appFolderFile(old.id)?.delete()
                 else if (usesMediaStore) context.contentResolver.delete(mediaUri(old.id), null, null)

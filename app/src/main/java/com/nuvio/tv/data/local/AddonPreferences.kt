@@ -26,6 +26,12 @@ class AddonPreferences @Inject constructor(
 ) {
     companion object {
         private const val FEATURE = "addon_preferences"
+
+        /** What a box starts with before the viewer or the account changes it. */
+        internal val STARTING_ADDONS = setOf(
+            "https://v3-cinemeta.strem.io",
+            "https://opensubtitles-v3.strem.io"
+        )
     }
 
     private fun effectiveProfileId(): Int {
@@ -243,10 +249,7 @@ class AddonPreferences @Inject constructor(
         }
     }
 
-    private fun getDefaultAddons(): Set<String> = setOf(
-        "https://v3-cinemeta.strem.io",
-        "https://opensubtitles-v3.strem.io"
-    )
+    private fun getDefaultAddons(): Set<String> = STARTING_ADDONS
 }
 
 /** [current] with the entries named in [wanted] put in that order; every other entry stays in its slot. */

@@ -5,6 +5,7 @@ import android.util.Log
 import com.nuvio.tv.core.auth.AuthManager
 import com.nuvio.tv.core.logging.forLog
 import com.nuvio.tv.core.profile.ProfileManager
+import com.nuvio.tv.core.profile.UnsentProfiles
 import com.nuvio.tv.data.local.ProfileDataStore
 import com.nuvio.tv.data.remote.supabase.SupabaseProfileLockState
 import com.nuvio.tv.data.remote.supabase.SupabaseProfile
@@ -27,6 +28,9 @@ import javax.inject.Singleton
 
 private const val TAG = "ProfileSyncService"
 private const val PROFILE_PULL_MIN_INTERVAL_MS = 10_000L
+private const val LIST_WRITE_TRIES = 3
+
+private class ProfileListNotAppliedException : IllegalStateException("Profile list not applied")
 
 private class ProfilePullOwnerRetiredException : IllegalStateException("Profile sync owner changed")
 
@@ -71,9 +75,18 @@ class ProfileSyncService @Inject constructor(
     }
 
     suspend fun pushToRemote(): Result<Unit> = withContext(Dispatchers.IO) {
-        try {
+        pullMutex.withLock {
+            val userId = (authManager.authState.value as? AuthState.FullAccount)?.userId
             val profiles = profileManager.profiles.value
+            send(profiles).onSuccess {
+                val everyId = (1..ProfileManager.MAX_PROFILES).toSet()
+                if (userId != null) profileDataStore.markSent(userId, profiles, ours = everyId)
+            }
+        }
+    }
 
+    private suspend fun send(profiles: List<UserProfile>): Result<Unit> {
+        return try {
             val params = buildJsonObject {
                 put("p_client_max_profiles", ProfileManager.MAX_PROFILES)
                 put("p_profiles", buildJsonArray {
@@ -105,7 +118,19 @@ class ProfileSyncService @Inject constructor(
         }
     }
 
-    suspend fun pullFromRemote(force: Boolean = false): Result<List<UserProfile>> = withContext(Dispatchers.IO) {
+    suspend fun pullFromRemote(force: Boolean = false): Result<List<UserProfile>> = pull(force) { true }
+
+    /**
+     * The list as the account has it now, for a box in use. Left alone while [mayApply] is false. False when it was
+     * not read or not applied.
+     */
+    suspend fun refreshProfiles(mayApply: () -> Boolean): Boolean =
+        mayApply() && pull(force = false, mayApply).isSuccess
+
+    private suspend fun pull(
+        force: Boolean,
+        mayApply: () -> Boolean
+    ): Result<List<UserProfile>> = withContext(Dispatchers.IO) {
         pullMutex.withLock {
             val userId = (authManager.authState.value as? AuthState.FullAccount)?.userId
                 ?: return@withLock Result.failure(ProfilePullOwnerRetiredException())
@@ -114,7 +139,7 @@ class ProfileSyncService @Inject constructor(
                 (authManager.authState.value as? AuthState.FullAccount)?.userId == userId
             if (!isCurrentOwner()) return@withLock Result.failure(ProfilePullOwnerRetiredException())
             val now = SystemClock.elapsedRealtime()
-            if (!force && pullFreshness.isRecent(userId, now)) {
+            if (!force && pullFreshness.isRecent(userId, now) && profileDataStore.profilesWithUnsent(userId).second.isEmpty()) {
                 return@withLock if (isCurrentOwner()) Result.success(lastPulledProfiles)
                 else Result.failure(ProfilePullOwnerRetiredException())
             }
@@ -128,7 +153,7 @@ class ProfileSyncService @Inject constructor(
 
                 Log.d(TAG, "pullFromRemote: fetched ${remote.size} profiles from Supabase")
 
-                val profiles = remote.map { entry ->
+                var account = remote.map { entry ->
                     UserProfile(
                         id = entry.profileIndex,
                         name = entry.name,
@@ -142,13 +167,36 @@ class ProfileSyncService @Inject constructor(
                     )
                 }
 
-                if (profiles.isNotEmpty()) {
-                    // Recheck inside the actual queued DataStore edit, rather
-                    // than only before its asynchronous mutation admission.
-                    val published = profileManager.publishRemoteProfiles(profiles) {
-                        profileDataStore.replaceAllProfilesIfCurrent(profiles, ::isCurrentOwner)
+                var profiles = account
+                if (account.isNotEmpty()) {
+                    var published = false
+                    // A profile changed here in between makes the write decline; the change then goes in on the next try.
+                    for (attempt in 1..LIST_WRITE_TRIES) {
+                        if (!mayApply()) return@withLock Result.failure(ProfileListNotAppliedException())
+                        val listChanges = profileManager.localListChanges.value
+                        val (local, unsent) = profileDataStore.profilesWithUnsent(userId)
+                        val merged = UnsentProfiles.merged(account, local, unsent)
+                        profiles = merged.profiles
+                        if (unsent.isNotEmpty() && !sendUnsent(account, merged, ::isCurrentOwner)) {
+                            Log.w(TAG, "Profile changes made here could not be sent; keeping this box's list")
+                            return@withLock if (isCurrentOwner()) Result.success(local)
+                            else Result.failure(ProfilePullOwnerRetiredException())
+                        }
+                        // Recheck inside the actual queued DataStore edit, rather
+                        // than only before its asynchronous mutation admission.
+                        published = profileManager.publishRemoteProfiles(profiles) {
+                            if (isCurrentOwner()) profileManager.putLimitsBack(userId, profiles.map { it.id }.toSet())
+                            profileDataStore.replaceAllProfilesIfCurrent(profiles) {
+                                isCurrentOwner() && mayApply() && profileManager.localListChanges.value == listChanges
+                            }
+                        }
+                        if (unsent.isNotEmpty()) profileDataStore.markSent(userId, profiles, merged.ours)
+                        account = profiles
+                        if (published || !isCurrentOwner()) break
                     }
-                    if (!published) return@withLock Result.failure(ProfilePullOwnerRetiredException())
+                    if (!published) return@withLock Result.failure(
+                        if (isCurrentOwner()) ProfileListNotAppliedException() else ProfilePullOwnerRetiredException()
+                    )
                     Log.d(TAG, "Merged ${profiles.size} remote profiles into local store")
                 }
 
@@ -170,6 +218,21 @@ class ProfileSyncService @Inject constructor(
         }
     }
 
+    /** Sends the profile changes made on this box, a deleted profile's data first. True when nothing is left to send. */
+    private suspend fun sendUnsent(
+        account: List<UserProfile>,
+        merged: UnsentProfiles.Merged,
+        isCurrentOwner: () -> Boolean
+    ): Boolean {
+        for (id in merged.removeDataOf) {
+            if (!isCurrentOwner() || deleteProfileData(id).isFailure) return false
+        }
+        if (merged.profiles.size == account.size &&
+            merged.profiles.all { profile -> UnsentProfiles.sameContent(profile, account.firstOrNull { it.id == profile.id }) }
+        ) return true
+        return isCurrentOwner() && send(merged.profiles).isSuccess
+    }
+
     suspend fun deleteProfileData(profileId: Int): Result<Unit> = withContext(Dispatchers.IO) {
         try {
             val params = buildJsonObject {
@@ -179,6 +242,7 @@ class ProfileSyncService @Inject constructor(
             withJwtRefreshRetry {
                 postgrest.rpc("sync_delete_profile_data", params)
             }
+            profileDataStore.markAccountDataRemoved(profileId)
 
             Log.d(TAG, "Deleted remote data for profile $profileId")
             Result.success(Unit)

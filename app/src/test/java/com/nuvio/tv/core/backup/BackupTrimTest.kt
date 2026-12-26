@@ -15,7 +15,7 @@ class BackupTrimTest {
         val manual = (1..4).map { backup("Arc backup 2026-11-0$it 1200.json", it.toLong()) }
         val safety = (1..3).map { backup("Arc safety copy 2026-11-0$it 1300.json", 100L + it) }
 
-        val trimmed = backupsToTrim(manual + safety).map { it.displayName }.toSet()
+        val trimmed = backupsToTrim(manual + safety) { false }.map { it.displayName }.toSet()
 
         assertEquals(
             setOf(
@@ -32,7 +32,32 @@ class BackupTrimTest {
         val manual = (1..2).map { backup("Arc backup 2026-11-0$it 1200.json", it.toLong()) }
         val safety = backup("Arc safety copy 2026-11-09 1300.json", 900L)
 
-        assertTrue(backupsToTrim(manual + safety).isEmpty())
+        assertTrue(backupsToTrim(manual + safety) { false }.isEmpty())
+    }
+
+    private fun trimmed(vararg passwords: Boolean?): List<Int> {
+        val files = passwords.indices.map { backup("Arc backup 2026-12-0${9 - it} 1200.json", 100L - it) }
+        return backupsToTrim(files.shuffled()) { passwords[files.indexOf(it)] }.map(files::indexOf).sorted()
+    }
+
+    @Test
+    fun `two backups without passwords never push out the only one with them`() {
+        assertEquals(emptyList<Int>(), trimmed(false, false, true))
+        assertEquals(listOf(2), trimmed(false, false, false, true))
+        assertEquals(listOf(3), trimmed(false, false, true, true))
+    }
+
+    @Test
+    fun `a newer backup with passwords takes the place of the older one`() {
+        assertEquals(listOf(2), trimmed(true, false, true))
+        assertEquals(listOf(2, 3), trimmed(true, false, false, true))
+        assertEquals(listOf(2), trimmed(false, true, false))
+    }
+
+    @Test
+    fun `a file that can not be read is not removed`() {
+        assertEquals(emptyList<Int>(), trimmed(false, false, null))
+        assertEquals(listOf(3), trimmed(true, false, null, true))
     }
 
     @Test

@@ -19,6 +19,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -128,6 +130,7 @@ class HomeCatalogSettingsSyncService @Inject constructor(
     var isSyncingFromRemote: Boolean = false
 
     private var pushJob: Job? = null
+    private val listLock = Mutex()
     @Volatile
     private var cachedSharedSettings: CachedSharedSettings? = null
 
@@ -140,11 +143,23 @@ class HomeCatalogSettingsSyncService @Inject constructor(
         }
     }
 
+    /** Until this box has the account's rows, an order made from the starting ones is not sent over them. */
     suspend fun pushToRemote(reason: String = "unspecified"): Result<Unit> = withContext(Dispatchers.IO) {
-        try {
+        listLock.withLock {
+            val scope = currentScope(profileManager.activeProfileId.value)
+            if (scope != null && !pendingChanges.accountRead(AccountSurface.HOME_LAYOUT, scope.profileId, scope.userId)) {
+                pull(sendIfNone = true).map { }
+            } else {
+                send(reason)
+            }
+        }
+    }
+
+    private suspend fun send(reason: String): Result<Unit> {
+        return try {
             val profileId = profileManager.activeProfileId.value
             val syncScope = currentScope(profileId)
-                ?: return@withContext Result.success(Unit)
+                ?: return Result.success(Unit)
             val sequence = pendingChanges.sequence(AccountSurface.HOME_LAYOUT, profileId)
             val payload = loadLocalPayload()
             Log.d(TAG, "Push start profile=$profileId reason=$reason ${payload.summary()}")
@@ -159,11 +174,20 @@ class HomeCatalogSettingsSyncService @Inject constructor(
         }
     }
 
-    suspend fun pullFromRemote(): Result<Boolean> = withContext(Dispatchers.IO) {
-        try {
+    suspend fun pullFromRemote(): Result<Boolean> = withContext(Dispatchers.IO) { listLock.withLock { pull(sendIfNone = false) } }
+
+    private suspend fun pull(sendIfNone: Boolean): Result<Boolean> {
+        return try {
             val profileId = profileManager.activeProfileId.value
             val syncScope = currentScope(profileId)
-                ?: return@withContext Result.success(false)
+                ?: return Result.success(false)
+            val sequence = pendingChanges.sequence(AccountSurface.HOME_LAYOUT, profileId)
+            val alreadyRead = pendingChanges.accountRead(AccountSurface.HOME_LAYOUT, profileId, syncScope.userId)
+            fun takenOver() {
+                if (currentScope(profileId) == syncScope) {
+                    pendingChanges.markAccountRead(AccountSurface.HOME_LAYOUT, profileId, syncScope.userId)
+                }
+            }
             val localState = layoutPreferenceDataStore.getHomeCatalogSettingsState()
             Log.d(TAG, "Pull start profile=$profileId ${localState.summary()}")
 
@@ -177,39 +201,44 @@ class HomeCatalogSettingsSyncService @Inject constructor(
                         isSyncingFromRemote = false
                     }
                     Log.i(TAG, "Migrated legacy local keys profile=$profileId ${localPayload.summary()} (no startup push)")
-                    return@withContext Result.success(true)
+                    return Result.success(true)
                 }
             }
 
             val localPayload = loadLocalPayload()
             val remoteBlob = fetchRemoteBlob(profileId)
             if (currentScope(profileId) != syncScope) {
-                return@withContext Result.success(false)
+                return Result.success(false)
             }
             cachedSharedSettings = CachedSharedSettings(
                 scope = syncScope,
                 settingsJson = remoteBlob?.settingsJson ?: buildJsonObject { }
             )
-            if (pushLocalInsteadOfRemote(pendingChanges.pending(AccountSurface.HOME_LAYOUT, profileId), syncScope.userId)) {
+            val changedHere = pushLocalInsteadOfRemote(pendingChanges.pending(AccountSurface.HOME_LAYOUT, profileId), syncScope.userId)
+            if (changedHere && alreadyRead) {
                 Log.d(TAG, "Home layout changed here and not sent yet profile=$profileId; sending it")
-                pushToRemote(reason = "pendingLocalChange")
-                return@withContext Result.success(false)
+                send(reason = "pendingLocalChange")
+                return Result.success(false)
             }
             if (remoteBlob == null) {
-                Log.d(TAG, "No remote row profile=$profileId; preserving local (startup is pull-only)")
-                return@withContext Result.success(false)
+                Log.d(TAG, "No remote row profile=$profileId; preserving local")
+                takenOver()
+                if (changedHere || sendIfNone) send(reason = "firstRead").getOrThrow()
+                return Result.success(false)
             }
 
             val remotePayload = decodePayloadPreservingLocalDefaults(remoteBlob.settingsJson, localPayload)
             if (remotePayload == null) {
-                Log.w(TAG, "Pull parse failure profile=$profileId")
-                return@withContext Result.success(false)
+                Log.w(TAG, "The account's Home rows can't be read, so this box sends none of its own profile=$profileId")
+                return Result.success(false)
             }
             Log.d(TAG, "Pull remote payload profile=$profileId ${remotePayload.summary()}")
 
             if (remotePayload.items.isEmpty()) {
-                Log.d(TAG, "Remote payload empty profile=$profileId; preserving local (startup is pull-only)")
-                return@withContext Result.success(false)
+                Log.d(TAG, "Remote payload empty profile=$profileId; preserving local")
+                takenOver()
+                if (changedHere || sendIfNone) send(reason = "firstRead").getOrThrow()
+                return Result.success(false)
             }
 
             isSyncingFromRemote = true
@@ -219,6 +248,8 @@ class HomeCatalogSettingsSyncService @Inject constructor(
                 isSyncingFromRemote = false
             }
 
+            takenOver()
+            if (changedHere) pendingChanges.clear(AccountSurface.HOME_LAYOUT, profileId, sequence)
             Log.d(TAG, "Pull apply success profile=$profileId ${remotePayload.summary()}")
             Result.success(true)
         } catch (e: Exception) {
@@ -234,7 +265,9 @@ class HomeCatalogSettingsSyncService @Inject constructor(
         pushJob?.cancel()
         pushJob = scope.launch {
             delay(500)
-            pushToRemote(reason = "triggerPush")
+            // The change belongs to the profile it was made in, which may no longer be the open one.
+            val profileId = profileManager.activeProfileId.value
+            if (pendingChanges.unsent(AccountSurface.HOME_LAYOUT, profileId, authManager.currentUserId)) pushToRemote(reason = "triggerPush")
         }
     }
 

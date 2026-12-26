@@ -67,7 +67,8 @@ class BackupManager @Inject constructor(
         }
     }
 
-    suspend fun backUp(pin: String?): BackupSaved = withContext(Dispatchers.IO) {
+    /** [agreed]: the ids of the older backups the viewer lets go. No others are removed. */
+    suspend fun backUp(pin: String?, agreed: Set<String> = emptySet()): BackupSaved = withContext(Dispatchers.IO) {
         val sectionData = sections.associate { it.id to it.collect() }
         val all = BackupSections.merged(stores.collect(), sectionData)
         val entries = BackupSupporter.placed(all, sealed = pin != null)
@@ -80,10 +81,21 @@ class BackupManager @Inject constructor(
         val now = System.currentTimeMillis()
         val summary = BackupSections.summary(sectionData, sealed != null)
         val document = BackupDocument(stores.header(parts.toSet(), now, summary), kept, sealed)
-        val saved = files.save(BackupFormat.encode(document), now)
+        val saved = files.save(BackupFormat.encode(document), now, agreed = agreed)
         _lastBackupMs.value = now
         prefs.edit().putLong(KEY_LAST, now).apply()
         BackupSaved(saved, document, BackupSupporter.isSupporter(all))
+    }
+
+    /** The backups a new one would push out, newest first. Empty while there is room. */
+    suspend fun pushedOutByNew(withPasswords: Boolean): List<Pair<SavedBackup, BackupDocument?>> = withContext(Dispatchers.IO) {
+        val manual = files.list().filter { it.kind == BackupKind.MANUAL }
+        if (manual.size < BackupKind.MANUAL.keep) return@withContext emptyList()
+        val documents = manual.associate { it.id to read(it.id) }
+        val coming = SavedBackup("", files.fileName(), Long.MAX_VALUE, 0L)
+        backupsToTrim(manual + coming) { file ->
+            if (file === coming) withPasswords else documents[file.id]?.let { it.sealedSecrets != null }
+        }.takeLast(ASKED_AT_ONCE).map { it to documents[it.id] }
     }
 
     fun read(id: String): BackupDocument? = files.read(id)?.let { runCatching { BackupFormat.decode(it) }.getOrNull() }
@@ -156,6 +168,11 @@ class BackupManager @Inject constructor(
     private fun markRestoredForAccount(restored: Set<RestoredProfileStore>) {
         val owner = stores.signedInUserId
         restoreMarks(restored, owner).forEach { (surface, profileId) ->
+            // The viewer chose this list, so it goes up whole. Keys are sent one by one and need no such mark.
+            if (owner != null && surface != com.nuvio.tv.core.sync.AccountSurface.PROVIDER_KEYS) {
+                pendingChanges.markAccountRead(surface, profileId, owner, writeNow = true)
+                pendingChanges.setNotTakenOver(surface, profileId, emptySet())
+            }
             pendingChanges.mark(surface, profileId, owner, writeNow = true)
         }
     }
@@ -167,5 +184,6 @@ class BackupManager @Inject constructor(
     private companion object {
         const val KEY_SECRETS = "include_secrets"
         const val KEY_LAST = "last_backup_ms"
+        const val ASKED_AT_ONCE = 2
     }
 }

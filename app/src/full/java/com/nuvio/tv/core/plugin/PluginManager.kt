@@ -423,6 +423,7 @@ class PluginManager @Inject constructor(
         val pinnedProfileId = PluginSyncProfile.current()
         syncJob = syncScope.launch(pinnedProfileId?.let(::PluginSyncProfile) ?: kotlin.coroutines.EmptyCoroutineContext) {
             kotlinx.coroutines.delay(500)
+            if (!pluginSyncService.hasUnsentChange()) return@launch
             val result = pluginSyncService.pushToRemote()
             Log.d(TAG, "triggerRemoteSync: push result=${result.isSuccess} ${result.exceptionOrNull()?.message ?: ""}")
         }
@@ -683,6 +684,7 @@ class PluginManager @Inject constructor(
             .distinctBy { normalizeUrl(it.url) }
         val remoteUrlSet = normalizedRemote.map { normalizeUrl(it.url) }.toSet()
 
+        val changeWaiting = pendingPushAfterSync
         val initialLocalRepos = dataStore.repositories.first()
         val initialLocalByNormalizedUrl = initialLocalRepos.associateBy { normalizeUrl(it.url) }
         val shouldRemoveMissingLocal = if (removeMissingLocal && normalizedRemote.isEmpty() && initialLocalRepos.isNotEmpty()) {
@@ -724,11 +726,18 @@ class PluginManager @Inject constructor(
         val extras = currentRepos
             .filter { normalizeUrl(it.url) !in remoteUrlSet }
 
-        val reordered = if (shouldRemoveMissingLocal) remoteOrderedRepos else remoteOrderedRepos + extras
+        val initialIds = initialLocalRepos.map { it.id }.toSet()
+        val addedMeanwhile = extras.filter { it.id !in initialIds }
+        val reordered = remoteOrderedRepos + if (shouldRemoveMissingLocal) addedMeanwhile else extras
         if (reordered.map { it.id } != currentRepos.map { it.id }) {
             dataStore.saveRepositories(reordered)
         }
         pruneOrphanedScrapersLocked(reordered)
+        // What this did to the list is the account's doing, not a change to send back.
+        pendingPushAfterSync = changeWaiting || addedMeanwhile.isNotEmpty()
+        pluginSyncService.listTakenOver(
+            missing = normalizedRemote.filter { normalizeUrl(it.url) !in currentByNormalizedUrl }.map { it.url }
+        )
     }
 
     private suspend fun deleteScraperArtifact(scraper: ScraperInfo) {
@@ -772,9 +781,9 @@ class PluginManager @Inject constructor(
         repoId: String,
         manifestScraperIds: Set<String>
     ) {
-        val removed = existingScrapers.filter {
-            it.repositoryId == repoId && it.id !in manifestScraperIds
-        }
+        // An empty list is treated as a bad answer, so it never costs the user their providers.
+        if (manifestScraperIds.isEmpty()) return
+        val removed = scrapersDroppedFromRepo(existingScrapers, repoId, manifestScraperIds)
         if (removed.isEmpty()) return
 
         Log.w(
@@ -855,9 +864,6 @@ class PluginManager @Inject constructor(
 
             // Re-download scrapers
             downloadJsScrapers(repo.id, repo.url, manifest.scrapers, startOff = newProvidersOff)
-            if (manifest.scrapers.isNotEmpty()) {
-                removeScrapersDroppedFromRepo(repo.id, manifest.scrapers.map { "${repo.id}:${it.id}" }.toSet())
-            }
             settleJsScraperCount(repo.id)
 
             Result.success(Unit)

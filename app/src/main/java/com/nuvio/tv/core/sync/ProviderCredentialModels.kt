@@ -36,6 +36,22 @@ internal data class ProviderCredentialSnapshot(
         require(values.map(ProviderCredentialValue::provider).distinct().size == values.size)
     }
 
+    /** The services whose key differs from [other]. */
+    fun changedSince(other: ProviderCredentialSnapshot): Set<String> {
+        val before = other.values.associate { it.provider to it.value }
+        return values.filter { before[it.provider] != it.value }.map { it.provider }.toSet()
+    }
+
+    /**
+     * What to send for [changed]. An empty key overwrites the account's, so it only goes for a service named there, not
+     * for a change that doesn't say what it was, such as a restored backup.
+     */
+    fun toSend(changed: Set<String>): ProviderCredentialSnapshot = copy(
+        values = values.filter { key ->
+            key.provider in changed || AccountPendingChanges.ANY_PART in changed && key.value.isNotBlank()
+        }
+    )
+
     fun mergeRemote(rows: List<SupabaseProviderCredential>): ProviderCredentialSnapshot {
         val remoteByProvider = rows.associateBy { it.provider.lowercase() }
         return copy(

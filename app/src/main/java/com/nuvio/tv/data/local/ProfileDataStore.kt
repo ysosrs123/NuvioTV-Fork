@@ -12,11 +12,15 @@ import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStore
 import com.nuvio.tv.R
+import com.nuvio.tv.core.profile.UnsentProfile
+import com.nuvio.tv.core.profile.UnsentProfiles
+import com.nuvio.tv.core.sync.AccountPendingChanges
 import com.nuvio.tv.domain.model.UserProfile
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.Types
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -37,6 +41,7 @@ class ProfileDataStore @Inject constructor(
     private val dataStore = context.profileDataStore
 
     private val profilesJsonKey = stringPreferencesKey("profiles_json")
+    private val unsentProfilesKey = stringPreferencesKey("profiles_unsent_json")
     private val activeProfileIdKey = intPreferencesKey("active_profile_id")
     private val hasEverSelectedProfileKey = booleanPreferencesKey("profile_has_ever_selected")
     private val activeProfileUnpickedKey = booleanPreferencesKey("active_profile_unpicked")
@@ -44,6 +49,7 @@ class ProfileDataStore @Inject constructor(
     private val confirmExitEnabledKey = booleanPreferencesKey("confirm_exit_enabled")
     private val startupSplashEnabledKey = booleanPreferencesKey("startup_splash_enabled")
 
+    private val unsentListType = Types.newParameterizedType(List::class.java, UnsentProfileJson::class.java)
     private val profileListType = Types.newParameterizedType(List::class.java, ProfileJson::class.java)
 
     val profilesList: Flow<List<UserProfile>> = dataStore.data.map { prefs ->
@@ -64,8 +70,8 @@ class ProfileDataStore @Inject constructor(
     }
 
     /**
-     * True after the profile in use was removed and the main one took its place: nobody picked that one, so the
-     * profile page has to ask. Until the next pick, across restarts too.
+     * True after the profile in use was removed and the main one took its place, or after it got a PIN on another
+     * device: nobody picked it knowing the PIN, so the profile page has to ask. Until the next pick, across restarts too.
      */
     val activeProfileUnpicked: Flow<Boolean> = dataStore.data.map { prefs ->
         prefs[activeProfileUnpickedKey] ?: false
@@ -89,6 +95,10 @@ class ProfileDataStore @Inject constructor(
             prefs[hasEverSelectedProfileKey] = true
             prefs.remove(activeProfileUnpickedKey)
         }
+    }
+
+    suspend fun markActiveProfileUnpicked() {
+        dataStore.edit { prefs -> prefs[activeProfileUnpickedKey] = true }
     }
 
     /** The only way the active profile changes without a pick. */
@@ -119,6 +129,7 @@ class ProfileDataStore @Inject constructor(
         dataStore.edit { prefs ->
             val current = parseProfiles(prefs[profilesJsonKey]).toMutableList()
             val index = current.indexOfFirst { it.id == profile.id }
+            markUnsent(prefs, profile.id, before = current.getOrNull(index), after = profile)
             if (index >= 0) {
                 current[index] = profile
             } else {
@@ -132,11 +143,67 @@ class ProfileDataStore @Inject constructor(
         if (id == 1) return
         dataStore.edit { prefs ->
             val current = parseProfiles(prefs[profilesJsonKey]).toMutableList()
+            markUnsent(prefs, id, before = current.firstOrNull { it.id == id }, after = null)
             current.removeAll { it.id == id }
             prefs[profilesJsonKey] = serializeProfiles(current)
             if ((prefs[activeProfileIdKey] ?: 1) == id) {
                 fallBackToMain(prefs)
             }
+        }
+    }
+
+    /** Written together with the list, so a change is never saved without its mark. */
+    private fun markUnsent(prefs: MutablePreferences, id: Int, before: UserProfile?, after: UserProfile?) {
+        val owner = AccountPendingChanges.lastAccount(context)
+        writeUnsent(prefs, UnsentProfiles.marked(readUnsent(prefs), owner, id, before, after))
+    }
+
+    /** This box's list and the changes in it that the account [owner] does not have yet. */
+    internal suspend fun profilesWithUnsent(owner: String): Pair<List<UserProfile>, List<UnsentProfile>> {
+        val prefs = dataStore.data.first()
+        return parseProfiles(prefs[profilesJsonKey]) to readUnsent(prefs).filter { it.owner == owner }
+    }
+
+    /** The account [owner] now has the list [sent], with this box's own entry for each of [ours]. */
+    internal suspend fun markSent(owner: String, sent: List<UserProfile>, ours: Set<Int>) {
+        dataStore.edit { prefs ->
+            val unsent = readUnsent(prefs)
+            if (unsent.isEmpty()) return@edit
+            writeUnsent(prefs, UnsentProfiles.afterSending(unsent, owner, sent, ours, parseProfiles(prefs[profilesJsonKey])))
+        }
+    }
+
+    /** The account no longer has a deleted profile's data, so it is not removed again from a new profile's number. */
+    internal suspend fun markAccountDataRemoved(id: Int) {
+        dataStore.edit { prefs ->
+            val unsent = readUnsent(prefs)
+            if (unsent.none { it.id == id && it.dataLeft }) return@edit
+            writeUnsent(prefs, unsent.map { if (it.id == id) it.copy(dataLeft = false) else it })
+        }
+    }
+
+    private fun readUnsent(prefs: Preferences): List<UnsentProfile> {
+        val json = prefs[unsentProfilesKey] ?: return emptyList()
+        return runCatching { moshi.adapter<List<UnsentProfileJson>>(unsentListType).fromJson(json) }.getOrNull()
+            .orEmpty().map { UnsentProfile(it.id, it.owner, it.base?.toDomain(), it.entry?.toDomain(), it.deleted, it.dataLeft) }
+    }
+
+    private fun writeUnsent(prefs: MutablePreferences, unsent: List<UnsentProfile>) {
+        if (unsent.isEmpty()) {
+            prefs.remove(unsentProfilesKey)
+        } else {
+            prefs[unsentProfilesKey] = moshi.adapter<List<UnsentProfileJson>>(unsentListType).toJson(
+                unsent.map {
+                    UnsentProfileJson(
+                        id = it.id,
+                        owner = it.owner,
+                        base = it.base?.let(ProfileJson::fromDomain),
+                        entry = it.entry?.let(ProfileJson::fromDomain),
+                        deleted = it.deleted,
+                        dataLeft = it.dataLeft
+                    )
+                }
+            )
         }
     }
 
@@ -240,5 +307,15 @@ internal data class ProfileJson(
         )
     }
 }
+
+@com.squareup.moshi.JsonClass(generateAdapter = true)
+internal data class UnsentProfileJson(
+    val id: Int,
+    val owner: String,
+    val base: ProfileJson? = null,
+    val entry: ProfileJson? = null,
+    val deleted: Boolean = false,
+    val dataLeft: Boolean = false
+)
 
 internal fun Context.backupProfilesStore(): DataStore<Preferences> = profileDataStore

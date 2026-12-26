@@ -102,16 +102,19 @@ class ProviderCredentialSyncService @Inject constructor(
                     pendingChanges.pending(AccountSurface.PROVIDER_KEYS, profileId),
                     credentialScope.userId
                 )
+                val changedParts = if (changedHere) pendingChanges.changedParts(AccountSurface.PROVIDER_KEYS, profileId) else emptySet()
+                var changedSinceRead = emptySet<String>()
                 val unsentThisSession = synchronized(stateLock) {
                     val baseline = baselineSnapshots.getOrPut(credentialScope) {
                         observedSnapshots[profileId]?.takeIf { observedOwners[profileId] == credentialScope.userId }
                             ?: localSnapshot
                     }
+                    changedSinceRead = localSnapshot.changedSince(baseline)
                     credentialScope in pendingScopes || baseline != localSnapshot
                 }
                 val shouldPush = shouldPushProviderKeys(changedHere, unsentThisSession, localSnapshot.values.isEmpty())
                 if (shouldPush) {
-                    pushSnapshot(localSnapshot)
+                    pushSnapshot(localSnapshot.toSend(changedParts + changedSinceRead))
                     pendingChanges.clear(AccountSurface.PROVIDER_KEYS, profileId, sequence)
                     synchronized(stateLock) {
                         pendingScopes.remove(credentialScope)
@@ -174,6 +177,7 @@ class ProviderCredentialSyncService @Inject constructor(
     }
 
     private suspend fun pushSnapshot(snapshot: ProviderCredentialSnapshot) {
+        if (snapshot.values.isEmpty()) return
         val params = credentialParams(snapshot)
         withJwtRefreshRetry {
             postgrest.rpc("sync_push_provider_credentials", params)
@@ -276,7 +280,7 @@ class ProviderCredentialSyncService @Inject constructor(
                 observedSnapshots.put(snapshot.profileId, snapshot).takeIf { sameOwner }
             }
             if (previous != null && previous != snapshot) {
-                pendingChanges.mark(AccountSurface.PROVIDER_KEYS, snapshot.profileId, owner)
+                pendingChanges.mark(AccountSurface.PROVIDER_KEYS, snapshot.profileId, owner, parts = snapshot.changedSince(previous))
             }
             val sequence = pendingChanges.sequence(AccountSurface.PROVIDER_KEYS, snapshot.profileId)
             val credentialScope = currentScope(snapshot.profileId) ?: return
@@ -296,7 +300,8 @@ class ProviderCredentialSyncService @Inject constructor(
             }
 
             try {
-                pushSnapshot(snapshot)
+                val unsent = pendingChanges.changedParts(AccountSurface.PROVIDER_KEYS, snapshot.profileId)
+                pushSnapshot(snapshot.toSend(unsent + snapshot.changedSince(baseline)))
                 pendingChanges.clear(AccountSurface.PROVIDER_KEYS, snapshot.profileId, sequence)
                 synchronized(stateLock) {
                     baselineSnapshots[credentialScope] = snapshot

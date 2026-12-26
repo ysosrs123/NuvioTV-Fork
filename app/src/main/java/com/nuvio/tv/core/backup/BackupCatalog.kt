@@ -15,6 +15,10 @@ data class BackupStoreSpec(
     val skipKeys: Set<String> = emptySet(),
     /** Sync positions: never copied, and removed when the part is restored so the next sign-in pulls everything. */
     val resetKeys: Set<String> = emptySet(),
+    /** Lists that can hold a private address. If one does they are all sealed, else they stay with the settings. */
+    val addressKeys: Set<String> = emptySet(),
+    /** Always sealed now; backups made earlier hold them with the settings. */
+    val sealedSinceKeys: Set<String> = emptySet(),
     /** PROTECTED only: the key the owner encrypts with. */
     val keyAlias: String? = null,
     /** PROTECTED only: one value for the whole box, kept under 0 instead of a profile. */
@@ -37,17 +41,21 @@ object BackupCatalog {
         profile("layout_settings"),
         profile("experience_settings", skipKeys = setOf("essential_chosen")),
         profile("player_settings", skipKeys = setOf("night_override_level", "night_override_until_ms")),
-        profile("stream_badge_settings"),
-        profile("plugin_settings"),
+        profile("stream_badge_settings", addressKeys = setOf("stream_badge_rules", "player_badge_source")),
+        profile(
+            "plugin_settings",
+            addressKeys = setOf("repositories", "scrapers", "synced_repos_to_review"),
+            sealedSinceKeys = setOf("scraper_settings")
+        ),
         profile("trailer_settings", deviceKeys = setOf("trailer_allow_4k")),
         profile("tmdb_settings"),
         profile("mdblist_settings"),
         profile("trakt_settings"),
-        profile("debrid_settings"),
+        profile("debrid_settings", addressKeys = setOf("debrid_stream_badge_rules")),
         profile("track_preference"),
         profile("calendar_settings"),
         profile("ambient_mode_settings"),
-        profile("stream_choice_settings"),
+        profile("stream_choice_settings", resetKeys = setOf("style_started_by_arc")),
         profile("atmosphere"),
         profile("discover_selection"),
         profile("collections"),
@@ -76,7 +84,7 @@ object BackupCatalog {
         BackupStoreSpec(
             BackupStoreKind.BOX_STORE, "profile_settings", BackupPart.SETTINGS,
             partByKey = mapOf("profiles_json" to BackupPart.PROFILES),
-            skipKeys = setOf("active_profile_id", "profile_has_ever_selected")
+            skipKeys = setOf("active_profile_id", "profile_has_ever_selected", "active_profile_unpicked", "profiles_unsent_json")
         ),
         BackupStoreSpec(BackupStoreKind.BOX_STORE, "app_onboarding", BackupPart.SETTINGS),
         BackupStoreSpec(BackupStoreKind.BOX_STORE, "appearance_v2", BackupPart.SETTINGS),
@@ -134,6 +142,16 @@ object BackupCatalog {
         return spec.part
     }
 
+    /** Whether [part] of a backup may bring [key] back. A list with an address can come from either part. */
+    fun restores(spec: BackupStoreSpec, key: String, part: BackupPart): Boolean =
+        partFor(spec, key) == part || (part == BackupPart.SECRETS && isMovable(spec, key))
+
+    /** Whether restoring [part] clears [key] when the backup has no value for it. */
+    fun clears(spec: BackupStoreSpec, key: String, part: BackupPart): Boolean =
+        partFor(spec, key) == part && !isMovable(spec, key)
+
+    private fun isMovable(spec: BackupStoreSpec, key: String) = key in spec.addressKeys || key in spec.sealedSinceKeys
+
     /** `layout_settings` is profile 1, `layout_settings_p3` is profile 3. */
     fun profileStoreFileName(name: String, profileId: Int): String =
         if (profileId == 1) name else "${name}_p$profileId"
@@ -147,8 +165,11 @@ object BackupCatalog {
     /** Splits the values of one store into the parts they belong to. */
     fun split(spec: BackupStoreSpec, values: Map<String, BackupValue>): Map<BackupPart, Map<String, BackupValue>> {
         val result = linkedMapOf<BackupPart, MutableMap<String, BackupValue>>()
+        val sealAddresses = spec.addressKeys.any { key -> values[key]?.let(BackupAddresses::holdsPrivate) == true }
         values.forEach { (key, value) ->
-            val part = partFor(spec, key) ?: return@forEach
+            val usual = partFor(spec, key) ?: return@forEach
+            val sealed = key in spec.sealedSinceKeys || (sealAddresses && key in spec.addressKeys)
+            val part = if (sealed) BackupPart.SECRETS else usual
             result.getOrPut(part) { linkedMapOf() }[key] = value
         }
         return result
@@ -157,6 +178,16 @@ object BackupCatalog {
     private fun history(name: String, vararg resetKeys: String) =
         BackupStoreSpec(BackupStoreKind.PROFILE_STORE, name, BackupPart.HISTORY, resetKeys = resetKeys.toSet())
 
-    private fun profile(name: String, deviceKeys: Set<String> = emptySet(), skipKeys: Set<String> = emptySet()) =
-        BackupStoreSpec(BackupStoreKind.PROFILE_STORE, name, BackupPart.SETTINGS, deviceKeys = deviceKeys, skipKeys = skipKeys)
+    private fun profile(
+        name: String,
+        deviceKeys: Set<String> = emptySet(),
+        skipKeys: Set<String> = emptySet(),
+        resetKeys: Set<String> = emptySet(),
+        addressKeys: Set<String> = emptySet(),
+        sealedSinceKeys: Set<String> = emptySet()
+    ) = BackupStoreSpec(
+        BackupStoreKind.PROFILE_STORE, name, BackupPart.SETTINGS,
+        deviceKeys = deviceKeys, skipKeys = skipKeys, resetKeys = resetKeys,
+        addressKeys = addressKeys, sealedSinceKeys = sealedSinceKeys
+    )
 }

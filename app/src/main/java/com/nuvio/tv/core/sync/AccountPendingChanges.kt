@@ -59,16 +59,62 @@ class AccountPendingChanges @Inject constructor(
         AccountPendingChange(owner, preferences.getLong(sequenceKey(surface, profileId), 0L))
     }
 
-    /** Marks a change for [ownerUserId]; with no owner the change belongs to no account and nothing is marked. */
-    fun mark(surface: AccountSurface, profileId: Int?, ownerUserId: String?, writeNow: Boolean = false) {
+    /**
+     * Marks a change for [ownerUserId]; with no owner the change belongs to no account and nothing is marked. [parts]
+     * names what was changed, for a surface that can send only that; null is a change that doesn't say.
+     */
+    fun mark(
+        surface: AccountSurface,
+        profileId: Int?,
+        ownerUserId: String?,
+        writeNow: Boolean = false,
+        parts: Set<String>? = null
+    ) {
         val owner = ownerUserId?.takeIf { it.isNotEmpty() } ?: return
         synchronized(lock) {
             val sequence = preferences.getLong(sequenceKey(surface, profileId), 0L) + 1L
+            val sameOwner = pending(surface, profileId)?.ownerUserId == owner
+            val allParts = (changedParts(surface, profileId).takeIf { sameOwner }.orEmpty() + (parts ?: setOf(ANY_PART))).toMutableSet()
             val edit = preferences.edit()
                 .putString(ownerKey(surface, profileId), owner)
                 .putLong(sequenceKey(surface, profileId), sequence)
+                .putStringSet(partsKey(surface, profileId), allParts)
             if (writeNow) edit.commit() else edit.apply()
         }
+    }
+
+    /** What the unsent change is about; [ANY_PART] in it when some of it isn't known. Empty with nothing unsent. */
+    internal fun changedParts(surface: AccountSurface, profileId: Int?): Set<String> = synchronized(lock) {
+        if (pending(surface, profileId) == null) return emptySet()
+        preferences.getStringSet(partsKey(surface, profileId), null)?.toSet() ?: setOf(ANY_PART)
+    }
+
+    /**
+     * True once this box has taken over [userId]'s copy of the profile's list, or found that there is none. Until then
+     * the list here may be little more than what every box starts with, so it must not replace the account's.
+     */
+    internal fun accountRead(surface: AccountSurface, profileId: Int, userId: String): Boolean = synchronized(lock) {
+        preferences.getString(readKey(surface, profileId), null) == userId
+    }
+
+    internal fun markAccountRead(surface: AccountSurface, profileId: Int, userId: String, writeNow: Boolean = false) =
+        synchronized(lock) {
+            if (accountRead(surface, profileId, userId)) return@synchronized
+            val edit = preferences.edit().putString(readKey(surface, profileId), userId)
+            if (writeNow) edit.commit() else edit.apply()
+        }
+
+    /** What the account lists but this box could not take over, such as a source that didn't answer. */
+    internal fun notTakenOver(surface: AccountSurface, profileId: Int): Set<String> = synchronized(lock) {
+        preferences.getStringSet(missingKey(surface, profileId), null)?.toSet().orEmpty()
+    }
+
+    internal fun setNotTakenOver(surface: AccountSurface, profileId: Int, items: Set<String>) = synchronized(lock) {
+        if (notTakenOver(surface, profileId) == items) return@synchronized
+        preferences.edit().apply {
+            if (items.isEmpty()) remove(missingKey(surface, profileId))
+            else putStringSet(missingKey(surface, profileId), items.toMutableSet())
+        }.apply()
     }
 
     /** The number a push should hand back to [clear], read before the data it sends. */
@@ -80,15 +126,21 @@ class AccountPendingChanges @Inject constructor(
     fun clear(surface: AccountSurface, profileId: Int?, pushedSequence: Long) {
         synchronized(lock) {
             if (preferences.getLong(sequenceKey(surface, profileId), 0L) > pushedSequence) return
-            preferences.edit().remove(ownerKey(surface, profileId)).apply()
+            preferences.edit().remove(ownerKey(surface, profileId)).remove(partsKey(surface, profileId)).apply()
         }
     }
 
     fun hasPending(surface: AccountSurface, profileId: Int? = null): Boolean = pending(surface, profileId) != null
 
+    /** Whether [userId] has a change here that was not sent yet. */
+    internal fun unsent(surface: AccountSurface, profileId: Int, userId: String?): Boolean =
+        pushLocalInsteadOfRemote(pending(surface, profileId), userId)
+
     fun ownerFor(state: AuthState): String? = accountEditOwner(state, lastAccount)
 
     companion object {
+        internal const val ANY_PART = "*"
+
         private fun preferences(context: Context): SharedPreferences =
             context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 
@@ -100,6 +152,25 @@ class AccountPendingChanges @Inject constructor(
         fun clearAll(context: Context) {
             preferences(context).edit().clear().commit()
         }
+
+        /** A removed profile's number is used again, and the next profile with it starts with nothing read or unsent. */
+        internal fun forgetProfile(context: Context, profileId: Int) {
+            preferences(context).edit().apply {
+                AccountSurface.entries.forEach { surface ->
+                    remove(ownerKey(surface, profileId))
+                    remove(partsKey(surface, profileId))
+                    remove(readKey(surface, profileId))
+                    remove(missingKey(surface, profileId))
+                }
+            }.commit()
+        }
+
+        private fun partsKey(surface: AccountSurface, profileId: Int?) =
+            "parts_${surface.key}" + (profileId?.let { "_$it" } ?: "")
+
+        private fun readKey(surface: AccountSurface, profileId: Int) = "read_${surface.key}_$profileId"
+
+        private fun missingKey(surface: AccountSurface, profileId: Int) = "missing_${surface.key}_$profileId"
 
         private fun ownerKey(surface: AccountSurface, profileId: Int?) =
             "owner_${surface.key}" + (profileId?.let { "_$it" } ?: "")
