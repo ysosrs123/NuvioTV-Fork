@@ -68,10 +68,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.tv.material3.Border
-import androidx.tv.material3.Button
-import androidx.tv.material3.ButtonDefaults
-import androidx.tv.material3.Card
-import androidx.tv.material3.CardDefaults
+import com.nuvio.tv.ui.light.Button
+import com.nuvio.tv.ui.light.ButtonDefaults
+import com.nuvio.tv.ui.light.Card
+import com.nuvio.tv.ui.light.CardDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
@@ -151,7 +151,6 @@ fun CalendarScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val viewMode by viewModel.viewMode.collectAsState()
-    val focus by viewModel.focus.collectAsState()
     val v2 = LocalV2Appearance.current
     val performance = LocalVisualQuality.current.tier == VisualQualityTier.PERFORMANCE
     val formats = rememberCalendarFormats()
@@ -161,12 +160,6 @@ fun CalendarScreen(
     var finding by remember { mutableStateOf<CalendarRow?>(null) }
     LaunchedEffect(Unit) { viewModel.onScreenShown() }
     BackHandler(enabled = finding != null) { finding = null }
-
-    val backdrop = focus?.details?.backdrop ?: focus?.row?.backdrop
-    LaunchedEffect(backdrop, v2 != null) {
-        if (v2 == null) return@LaunchedEffect
-        HeroBackdropState.selectPageArtwork(ownerKey = backdrop?.let { "calendar" }, url = backdrop)
-    }
 
     val open: (CalendarRow) -> Unit = { row ->
         HeroBackdropState.update(viewModel.focus.value?.takeIf { it.row.titleKey == row.titleKey }?.details?.backdrop ?: row.backdrop)
@@ -188,9 +181,7 @@ fun CalendarScreen(
 
     Box(Modifier.fillMaxSize().background(NuvioTheme.colors.Background)) {
         if (v2 != null) V2Atmosphere(background = v2.settingsBackground, titlePage = true)
-        if (v2 == null && viewMode == CalendarViewMode.WEEK && uiState.phase == CalendarPhase.READY) {
-            CalendarPageBackdrop(backdrop)
-        }
+        CalendarFocusBackdrop(viewModel, inPage = viewMode == CalendarViewMode.WEEK && uiState.phase == CalendarPhase.READY)
 
         Column(
             modifier = Modifier
@@ -213,7 +204,6 @@ fun CalendarScreen(
                         CalendarViewMode.WEEK -> CalendarWeekView(
                             viewModel = viewModel,
                             uiState = uiState,
-                            focus = focus,
                             formats = formats,
                             performance = performance,
                             onOpen = open,
@@ -222,7 +212,6 @@ fun CalendarScreen(
                         CalendarViewMode.LIST -> CalendarListView(
                             viewModel = viewModel,
                             uiState = uiState,
-                            focus = focus,
                             formats = formats,
                             performance = performance,
                             onOpen = open,
@@ -373,6 +362,18 @@ private fun CalendarHeader(
     }
 }
 
+/** The highlighted title's picture behind the page; reads the highlight itself, so a move does not rebuild the page. */
+@Composable
+private fun CalendarFocusBackdrop(viewModel: CalendarViewModel, inPage: Boolean) {
+    val focus by viewModel.focus.collectAsState()
+    val v2 = LocalV2Appearance.current != null
+    val backdrop = focus?.details?.backdrop ?: focus?.row?.backdrop
+    LaunchedEffect(backdrop, v2) {
+        if (v2) HeroBackdropState.selectPageArtwork(ownerKey = backdrop?.let { "calendar" }, url = backdrop)
+    }
+    if (!v2 && inPage) CalendarPageBackdrop(backdrop)
+}
+
 /** The Original look has no page artwork of its own, so the Week view draws the focused title's backdrop. */
 @Composable
 private fun CalendarPageBackdrop(url: String?) {
@@ -440,7 +441,6 @@ private fun CalendarStateMessage(uiState: CalendarUiState, modeFocusRequester: F
 private fun CalendarListView(
     viewModel: CalendarViewModel,
     uiState: CalendarUiState,
-    focus: CalendarFocus?,
     formats: CalendarFormats,
     performance: Boolean,
     onOpen: (CalendarRow) -> Unit,
@@ -491,10 +491,9 @@ private fun CalendarListView(
         )
         Spacer(Modifier.width(NuvioTheme.spacing.xl))
         CalendarSidePanel(
-            focus = focus,
+            viewModel = viewModel,
+            uiState = uiState,
             formats = formats,
-            today = uiState.today,
-            next = focus?.row?.let { calendarNextFrom(uiState.byTitle, it) }.orEmpty(),
             performance = performance,
             onWatch = onWatch,
             onOpen = onOpen,
@@ -949,10 +948,9 @@ internal fun calendarWhenLine(row: CalendarRow, formats: CalendarFormats, today:
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun CalendarSidePanel(
-    focus: CalendarFocus?,
+    viewModel: CalendarViewModel,
+    uiState: CalendarUiState,
     formats: CalendarFormats,
-    today: LocalDate?,
-    next: List<CalendarRow>,
     performance: Boolean,
     onWatch: (CalendarRow) -> Unit,
     onOpen: (CalendarRow) -> Unit,
@@ -968,8 +966,11 @@ private fun CalendarSidePanel(
             Box(modifier.arcSurface(SurfaceKind.PANEL, shape, NuvioTheme.colors.BackgroundCard).clip(shape)) { content() }
         }
     }
+    val focus by viewModel.focus.collectAsState()
     val row = focus?.row ?: return
-    val details = focus.details
+    val details = focus?.details
+    val today = uiState.today
+    val next = remember(uiState.byTitle, row) { calendarNextFrom(uiState.byTitle, row) }
     val scroll = remember(row.key) { ScrollState(0) }
     container {
         Column(Modifier.fillMaxSize().verticalScroll(scroll)) {

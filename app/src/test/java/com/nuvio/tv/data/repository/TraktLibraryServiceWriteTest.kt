@@ -4,6 +4,7 @@ import android.content.Context
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.data.remote.api.TraktApi
 import com.nuvio.tv.data.remote.dto.trakt.TraktIdsDto
+import com.nuvio.tv.data.remote.dto.trakt.TraktListIdsDto
 import com.nuvio.tv.data.remote.dto.trakt.TraktListItemDto
 import com.nuvio.tv.data.remote.dto.trakt.TraktListItemsMutationResponseDto
 import com.nuvio.tv.data.remote.dto.trakt.TraktListMutationCountDto
@@ -17,6 +18,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -120,6 +122,48 @@ class TraktLibraryServiceWriteTest {
         coVerify(exactly = 1) { api.removeFromWatchlist(any(), any()) }
         coVerify(exactly = 0) { api.addToWatchlist(any(), any()) }
     }
+
+    @Test
+    fun `adding to the watchlist leaves the personal lists alone`() = runBlocking {
+        coEvery { api.getUserLists(any(), any()) } returns Response.success(listOf(personalList()))
+        coEvery { api.getUserListItems(any(), any(), any(), any(), any(), any(), any(), any(), any()) } coAnswers {
+            Response.success(if (arg<String>(3) == "movie") listOf(movieItem()) else emptyList())
+        }
+        val service = service()
+        eventually { service.currentItemsOrNull() != null }
+
+        service.applyMembershipChanges(movie, ListMembershipChanges(mapOf(TraktLibraryService.WATCHLIST_KEY to true)))
+
+        coVerify(exactly = 1) { api.addToWatchlist(any(), any()) }
+        coVerify(exactly = 0) { api.removeUserListItems(any(), any(), any(), any()) }
+        assertEquals(
+            mapOf(TraktLibraryService.WATCHLIST_KEY to true, TraktLibraryService.PERSONAL_KEY_PREFIX + "7" to true),
+            service.getDefaultMembershipSnapshot(movie).listMembership
+        )
+    }
+
+    @Test
+    fun `a change made before the first load does not stand in for the lists`() = runBlocking {
+        val listsAnswer = AtomicBoolean(false)
+        coEvery { api.getUserLists(any(), any()) } coAnswers {
+            if (listsAnswer.get()) Response.success(emptyList()) else Response.error(500, "".toResponseBody(null))
+        }
+        val service = service()
+        eventually { watchlistCalls.get() >= 1 }
+        delay(200)
+        service.applyMembershipChanges(movie, ListMembershipChanges(mapOf(TraktLibraryService.WATCHLIST_KEY to true)))
+
+        listsAnswer.set(true)
+        val membership = withTimeout(5_000) { service.getMembershipSnapshot(movie).listMembership }
+
+        assertEquals(mapOf(TraktLibraryService.WATCHLIST_KEY to true), membership)
+    }
+
+    private fun personalList() = TraktListSummaryDto(
+        name = "Favourites",
+        type = "personal",
+        ids = TraktListIdsDto(trakt = 7, slug = "favourites")
+    )
 
     private fun movieItem() = TraktListItemDto(
         rank = 1,

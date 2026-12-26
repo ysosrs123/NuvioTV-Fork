@@ -26,6 +26,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -64,8 +66,8 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Border
-import androidx.tv.material3.Card
-import androidx.tv.material3.CardDefaults
+import com.nuvio.tv.ui.light.Card
+import com.nuvio.tv.ui.light.CardDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
@@ -163,7 +165,6 @@ internal fun CalendarFocusCard(
 internal fun CalendarWeekView(
     viewModel: CalendarViewModel,
     uiState: CalendarUiState,
-    focus: CalendarFocus?,
     formats: CalendarFormats,
     performance: Boolean,
     onOpen: (CalendarRow) -> Unit,
@@ -184,12 +185,9 @@ internal fun CalendarWeekView(
 
     val openingKey = remember(week) { calendarWeekOpeningKey(week) }
     val openingCard = remember(week, openingKey) { week.flatMap { it.cards }.firstOrNull { it.key == openingKey } }
-    val focusInWeek = focus?.row?.let { row -> week.any { day -> day.cards.any { card -> card.rows.any { it.key == row.key } } } } == true
-    val heroRow = if (focusInWeek) focus?.row else openingCard?.row
-    val heroDetails = focus?.details?.takeIf { focus.row.key == heroRow?.key }
 
     LaunchedEffect(weekStart, filter, openingKey) {
-        if (!focusInWeek) openingCard?.let { viewModel.onRowFocused(it.row, fromList = false) }
+        if (!calendarWeekHolds(week, viewModel.focus.value?.row)) openingCard?.let { viewModel.onRowFocused(it.row, fromList = false) }
     }
 
     fun jumpTo(date: LocalDate, focusCard: Boolean) {
@@ -258,10 +256,7 @@ internal fun CalendarWeekView(
             onFilter = viewModel::setFilter
         )
         Spacer(Modifier.height(NuvioTheme.spacing.md))
-        if (heroRow != null) {
-            CalendarWeekHero(row = heroRow, details = heroDetails, formats = formats, today = today)
-            Spacer(Modifier.height(NuvioTheme.spacing.md))
-        }
+        CalendarWeekFocusHero(viewModel, week, openingCard?.row, formats, today)
         if (shelves.isEmpty()) {
             Text(
                 text = stringResource(R.string.calendar_week_empty),
@@ -345,65 +340,74 @@ private fun CalendarWeekStrip(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)
     ) {
-        CalendarRoundButton(
-            icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-            description = stringResource(R.string.calendar_cd_week_previous),
-            performance = performance,
-            onClick = { onShift(-1) }
-        )
-        week.forEach { day ->
-            val isToday = day.date == today
-            CalendarFocusCard(
-                onClick = { onDay(day.date) },
-                shape = chipShape,
+        // The filters get their room first; on a tight row the other days narrow, never the word for today.
+        Row(
+            modifier = Modifier.weight(1f, fill = false),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)
+        ) {
+            CalendarRoundButton(
+                icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                description = stringResource(R.string.calendar_cd_week_previous),
                 performance = performance,
-                control = true,
-                modifier = Modifier
-                    .width(if (v2) 58.dp else 54.dp)
-                    .then(if (isToday || (week.none { it.date == today } && day == week.first())) Modifier.focusRequester(stripRequester) else Modifier)
-            ) { focused ->
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .then(if (v2 && focused) Modifier.nuvioGlass(GlassRole.CONTROL, focused = true, shape = chipShape) else Modifier)
-                        .clip(chipShape)
-                        .then(
-                            if (!v2 && focused) Modifier.calendarFocusFill(chipShape)
-                            else Modifier.background(
-                                if (isToday) NuvioTheme.colors.Secondary.copy(alpha = 0.16f)
-                                else com.nuvio.tv.ui.v2.components.arcOriginalSurfaceColor(NuvioTheme.colors.BackgroundCard.copy(alpha = if (v2) 0.45f else 0.8f))
+                onClick = { onShift(-1) }
+            )
+            week.forEach { day ->
+                val isToday = day.date == today
+                CalendarFocusCard(
+                    onClick = { onDay(day.date) },
+                    shape = chipShape,
+                    performance = performance,
+                    control = true,
+                    modifier = Modifier
+                        .then(if (isToday) Modifier else Modifier.weight(1f, fill = false))
+                        .widthIn(min = if (v2) 58.dp else 54.dp)
+                        .width(IntrinsicSize.Max)
+                        .then(if (isToday || (week.none { it.date == today } && day == week.first())) Modifier.focusRequester(stripRequester) else Modifier)
+                ) { focused ->
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .then(if (v2 && focused) Modifier.nuvioGlass(GlassRole.CONTROL, focused = true, shape = chipShape) else Modifier)
+                            .clip(chipShape)
+                            .then(
+                                if (!v2 && focused) Modifier.calendarFocusFill(chipShape)
+                                else Modifier.background(
+                                    if (isToday) NuvioTheme.colors.Secondary.copy(alpha = 0.16f)
+                                    else com.nuvio.tv.ui.v2.components.arcOriginalSurfaceColor(NuvioTheme.colors.BackgroundCard.copy(alpha = if (v2) 0.45f else 0.8f))
+                                )
                             )
+                            .padding(horizontal = NuvioTheme.spacing.xs, vertical = NuvioTheme.spacing.xs),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = if (isToday) stringResource(R.string.calendar_section_today) else formats.weekday(day.date.dayOfWeek),
+                            style = CalendarText.stripDay,
+                            color = arcOriginalFocusContent(focused, if (isToday) NuvioTheme.colors.Secondary else NuvioTheme.colors.TextSecondary),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
-                        .padding(vertical = NuvioTheme.spacing.xs),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = if (isToday) stringResource(R.string.calendar_section_today) else formats.weekday(day.date.dayOfWeek),
-                        style = CalendarText.stripDay,
-                        color = arcOriginalFocusContent(focused, if (isToday) NuvioTheme.colors.Secondary else NuvioTheme.colors.TextSecondary),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = day.date.dayOfMonth.toString(),
-                        style = CalendarText.stripNumber,
-                        color = arcOriginalFocusContent(focused, NuvioTheme.colors.TextPrimary)
-                    )
-                    val dot = arcOriginalFocusContent(focused, NuvioTheme.colors.TextPrimary)
-                    Row(Modifier.height(6.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                        repeat(day.dots) {
-                            Box(Modifier.size(4.dp).clip(CircleShape).background(dot.copy(alpha = 0.8f)))
+                        Text(
+                            text = day.date.dayOfMonth.toString(),
+                            style = CalendarText.stripNumber,
+                            color = arcOriginalFocusContent(focused, NuvioTheme.colors.TextPrimary)
+                        )
+                        val dot = arcOriginalFocusContent(focused, NuvioTheme.colors.TextPrimary)
+                        Row(Modifier.height(6.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                            repeat(day.dots) {
+                                Box(Modifier.size(4.dp).clip(CircleShape).background(dot.copy(alpha = 0.8f)))
+                            }
                         }
                     }
                 }
             }
+            CalendarRoundButton(
+                icon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                description = stringResource(R.string.calendar_cd_week_next),
+                performance = performance,
+                onClick = { onShift(1) }
+            )
         }
-        CalendarRoundButton(
-            icon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-            description = stringResource(R.string.calendar_cd_week_next),
-            performance = performance,
-            onClick = { onShift(1) }
-        )
         Spacer(Modifier.width(NuvioTheme.spacing.lg))
         CalendarFilter.entries.forEach { option ->
             val selected = option == filter
@@ -468,6 +472,23 @@ internal fun CalendarRoundButton(
         ) {
             Icon(icon, contentDescription = description, tint = arcOriginalFocusContent(focused, tint), modifier = Modifier.size(size * 0.6f))
         }
+    }
+}
+
+/** Reads the highlight itself, so a move between cards does not rebuild the week around it. */
+@Composable
+private fun CalendarWeekFocusHero(
+    viewModel: CalendarViewModel,
+    week: List<CalendarWeekDay>,
+    opening: CalendarRow?,
+    formats: CalendarFormats,
+    today: LocalDate
+) {
+    val focus by viewModel.focus.collectAsState()
+    val row = focus?.row?.takeIf { calendarWeekHolds(week, it) } ?: opening ?: return
+    Column {
+        CalendarWeekHero(row = row, details = focus?.takeIf { it.row.key == row.key }?.details, formats = formats, today = today)
+        Spacer(Modifier.height(NuvioTheme.spacing.md))
     }
 }
 

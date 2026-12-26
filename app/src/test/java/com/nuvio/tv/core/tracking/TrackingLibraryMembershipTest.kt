@@ -40,6 +40,31 @@ class TrackingLibraryMembershipTest {
     }
 
     @Test
+    fun `only the lists whose tick was changed are sent`() {
+        val loaded = mapOf("watchlist" to false, "list" to true)
+
+        assertEquals(emptyMap<String, Boolean>(), changedTrackingMembership(loaded, loaded))
+        assertEquals(mapOf("list" to false), changedTrackingMembership(loaded, loaded + ("list" to false)))
+        assertEquals(mapOf("watchlist" to true), changedTrackingMembership(loaded, loaded + ("watchlist" to true)))
+    }
+
+    @Test
+    fun `a list that was not loaded counts as unticked`() {
+        assertEquals(
+            mapOf("new" to true),
+            changedTrackingMembership(emptyMap(), mapOf("new" to true, "other" to false))
+        )
+    }
+
+    @Test
+    fun `moving to another status sends both statuses`() {
+        val loaded = mapOf(watching.key to true, planned.key to false)
+        val selected = toggleTrackingMembershipSelection(tabs, loaded, planned.key, "series").orEmpty()
+
+        assertEquals(mapOf(watching.key to false, planned.key to true), changedTrackingMembership(loaded, selected))
+    }
+
+    @Test
     fun `selecting one provider status clears its sibling`() {
         val result = toggleTrackingMembershipSelection(
             tabs = tabs,

@@ -32,11 +32,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -79,6 +81,8 @@ import com.nuvio.tv.ui.v2.components.SurfaceKind
 import com.nuvio.tv.ui.v2.components.ObsidianGlass
 import com.nuvio.tv.ui.v2.components.arcOriginalFocusContent
 
+private const val CALENDAR_WEEKS_A_FRAME = 2
+
 @Composable
 internal fun CalendarMonthView(
     viewModel: CalendarViewModel,
@@ -99,7 +103,18 @@ internal fun CalendarMonthView(
     var gridFocused by remember { mutableStateOf(false) }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val grid = remember(month, formats.firstDayOfWeek) { calendarMonthGrid(month, formats.firstDayOfWeek) }
+    val weekdays = remember(formats) { grid.take(7).map { formats.weekday(it.dayOfWeek) } }
     val dayRows = uiState.days[focusedDay].orEmpty()
+    val weeks = remember(grid) { grid.chunked(7) }
+    // 42 days of pictures in one frame hold up the turn, so the days and numbers come first and the pictures right behind.
+    val pictured = remember(month) { List(weeks.size) { mutableStateOf(false) } }
+    LaunchedEffect(pictured) {
+        withFrameNanos { }
+        pictured.chunked(CALENDAR_WEEKS_A_FRAME).forEach { next ->
+            withFrameNanos { }
+            next.forEach { it.value = true }
+        }
+    }
     // A month turn changes every day number; measured once, they are drawn from this cache instead of laid out again.
     val numbers = rememberTextMeasurer(cacheSize = 96)
 
@@ -118,55 +133,16 @@ internal fun CalendarMonthView(
         }
     ) {
         Column(Modifier.weight(0.62f).fillMaxHeight().padding(bottom = NuvioTheme.spacing.xxl)) {
-            // Up from the grid's top week lands on the month arrows, up again on Week / List / Month.
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md),
-                modifier = Modifier.focusRestorer()
-            ) {
-                CalendarRoundButton(
-                    icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                    description = formats.month(month.minusMonths(1)),
-                    performance = performance,
-                    onClick = { viewModel.focusDay(focusedDay.minusMonths(1)) },
-                    modifier = Modifier
-                        .focusRequester(monthArrowRequester)
-                        .focusProperties {
-                            up = tabsRequester
-                            down = gridRequester
-                        }
-                )
-                Text(
-                    text = formats.month(month),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = NuvioTheme.colors.TextPrimary,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.widthIn(min = 150.dp)
-                )
-                CalendarRoundButton(
-                    icon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    description = formats.month(month.plusMonths(1)),
-                    performance = performance,
-                    onClick = { viewModel.focusDay(focusedDay.plusMonths(1)) },
-                    modifier = Modifier.focusProperties {
-                        up = tabsRequester
-                        down = gridRequester
-                    }
-                )
-            }
-            Spacer(Modifier.height(NuvioTheme.spacing.sm))
-            Row(Modifier.fillMaxWidth()) {
-                grid.take(7).forEach { date ->
-                    Text(
-                        text = formats.weekday(date.dayOfWeek),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = NuvioTheme.colors.TextTertiary,
-                        modifier = Modifier.weight(1f).padding(start = NuvioTheme.spacing.sm),
-                        maxLines = 1
-                    )
-                }
-            }
+            CalendarMonthHeading(
+                month = month,
+                weekdays = weekdays,
+                formats = formats,
+                performance = performance,
+                onShift = { by -> viewModel.focusDay(viewModel.month.value.focusedDay(today).plusMonths(by)) },
+                arrowRequester = monthArrowRequester,
+                tabsRequester = tabsRequester,
+                gridRequester = gridRequester
+            )
             Spacer(Modifier.height(NuvioTheme.spacing.xs))
             Column(
                 Modifier
@@ -215,22 +191,19 @@ internal fun CalendarMonthView(
                     }
                     .focusable()
             ) {
-                grid.chunked(7).forEach { week ->
-                    Row(Modifier.fillMaxWidth().weight(1f)) {
-                        week.forEach { date ->
-                            CalendarMonthCell(
-                                date = date,
-                                inMonth = YearMonth.from(date) == month,
-                                today = date == today,
-                                focused = gridFocused && date == focusedDay,
-                                selected = date == focusedDay,
-                                mosaic = calendarMosaic(uiState.days[date]),
-                                performance = performance,
-                                numbers = numbers,
-                                modifier = Modifier.weight(1f).fillMaxHeight()
-                            )
-                        }
-                    }
+                weeks.forEachIndexed { index, week ->
+                    CalendarMonthWeek(
+                        week = week,
+                        month = month,
+                        today = today,
+                        chosen = focusedDay.takeIf { it in week },
+                        gridFocused = gridFocused && focusedDay in week,
+                        days = uiState.days,
+                        pictured = pictured[index],
+                        performance = performance,
+                        numbers = numbers,
+                        modifier = Modifier.fillMaxWidth().weight(1f)
+                    )
                 }
             }
         }
@@ -250,6 +223,104 @@ internal fun CalendarMonthView(
     }
 }
 
+/** The arrows, the month and the weekdays: they only change with the month, not with the chosen day. */
+@Composable
+private fun CalendarMonthHeading(
+    month: YearMonth,
+    weekdays: List<String>,
+    formats: CalendarFormats,
+    performance: Boolean,
+    onShift: (Long) -> Unit,
+    arrowRequester: FocusRequester,
+    tabsRequester: FocusRequester,
+    gridRequester: FocusRequester
+) {
+    Column {
+        // Up from the grid's top week lands on the month arrows, up again on Week / List / Month.
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md),
+            modifier = Modifier.focusRestorer()
+        ) {
+            CalendarRoundButton(
+                icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                description = formats.month(month.minusMonths(1)),
+                performance = performance,
+                onClick = { onShift(-1) },
+                modifier = Modifier
+                    .focusRequester(arrowRequester)
+                    .focusProperties {
+                        up = tabsRequester
+                        down = gridRequester
+                    }
+            )
+            Text(
+                text = formats.month(month),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = NuvioTheme.colors.TextPrimary,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.widthIn(min = 150.dp)
+            )
+            CalendarRoundButton(
+                icon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                description = formats.month(month.plusMonths(1)),
+                performance = performance,
+                onClick = { onShift(1) },
+                modifier = Modifier.focusProperties {
+                    up = tabsRequester
+                    down = gridRequester
+                }
+            )
+        }
+        Spacer(Modifier.height(NuvioTheme.spacing.sm))
+        Row(Modifier.fillMaxWidth()) {
+            weekdays.forEach { name ->
+                Text(
+                    text = name,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = NuvioTheme.colors.TextTertiary,
+                    modifier = Modifier.weight(1f).padding(start = NuvioTheme.spacing.sm),
+                    maxLines = 1
+                )
+            }
+        }
+    }
+}
+
+/** One week of the month; only the weeks the chosen day leaves and enters are rebuilt. */
+@Composable
+private fun CalendarMonthWeek(
+    week: List<LocalDate>,
+    month: YearMonth,
+    today: LocalDate,
+    chosen: LocalDate?,
+    gridFocused: Boolean,
+    days: Map<LocalDate, List<CalendarRow>>,
+    pictured: State<Boolean>,
+    performance: Boolean,
+    numbers: TextMeasurer,
+    modifier: Modifier
+) {
+    Row(modifier) {
+        week.forEach { date ->
+            val rows = days[date]
+            CalendarMonthCell(
+                date = date,
+                inMonth = YearMonth.from(date) == month,
+                today = date == today,
+                focused = gridFocused && date == chosen,
+                selected = date == chosen,
+                mosaic = remember(rows) { calendarMosaic(rows) },
+                pictured = pictured,
+                performance = performance,
+                numbers = numbers,
+                modifier = Modifier.weight(1f).fillMaxHeight()
+            )
+        }
+    }
+}
+
 @Composable
 private fun CalendarMonthCell(
     date: LocalDate,
@@ -258,6 +329,7 @@ private fun CalendarMonthCell(
     focused: Boolean,
     selected: Boolean,
     mosaic: CalendarMosaic,
+    pictured: State<Boolean>,
     performance: Boolean,
     numbers: TextMeasurer,
     modifier: Modifier
@@ -287,8 +359,8 @@ private fun CalendarMonthCell(
                     }
                 )
         ) {
-            if (inMonth || mosaic.layout != CalendarMosaicLayout.NONE) {
-                CalendarMosaicArt(mosaic, performance, Modifier.fillMaxSize().alpha(if (inMonth) 1f else 0.45f))
+            if (mosaic.layout != CalendarMosaicLayout.NONE) {
+                CalendarMosaicArt(mosaic, pictured, performance, Modifier.fillMaxSize().alpha(if (inMonth) 1f else 0.45f))
             }
             val number = date.dayOfMonth.toString()
             val numberStyle = MaterialTheme.typography.labelMedium.copy(fontWeight = if (today) FontWeight.Bold else FontWeight.SemiBold)
@@ -322,8 +394,8 @@ private fun CalendarMonthCell(
 
 /** One title fills the day, two share it side by side, three or four make a 2 x 2 grid with "+N" for the rest. */
 @Composable
-private fun CalendarMosaicArt(mosaic: CalendarMosaic, performance: Boolean, modifier: Modifier) {
-    if (mosaic.layout == CalendarMosaicLayout.NONE) return
+private fun CalendarMosaicArt(mosaic: CalendarMosaic, pictured: State<Boolean>, performance: Boolean, modifier: Modifier) {
+    if (!pictured.value) return
     val more = if (performance) mosaic.more + mosaic.tiles.size - 1 else mosaic.more
     val layout = if (performance) CalendarMosaicLayout.FULL else mosaic.layout
     Box(modifier) {

@@ -5,6 +5,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -130,5 +131,14 @@ class CalendarWeekModelTest {
         val dexter = episode("tt1", 1, 2, LocalDate.of(2026, 11, 13), time = null)
         assertEquals(com.nuvio.tv.R.string.calendar_time_not_announced, calendarNoTimeLabel(dexter))
         assertEquals(com.nuvio.tv.R.string.calendar_streaming, calendarNoTimeLabel(dexter.copy(streaming = true)))
+    }
+
+    @Test
+    fun `the week's text follows a title only while it is in that week`() {
+        val inside = episode("tt1", 1, 2, monday.plusDays(2))
+        val week = buildCalendarWeek(mapOf(monday.plusDays(2) to listOf(inside)), monday, CalendarFilter.ALL)
+        assertTrue(calendarWeekHolds(week, inside))
+        assertFalse(calendarWeekHolds(week, episode("tt1", 1, 3, monday.plusDays(9))))
+        assertFalse(calendarWeekHolds(week, null))
     }
 }

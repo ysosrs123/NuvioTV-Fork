@@ -76,6 +76,9 @@ fun calendarNextFrom(byTitle: Map<String, List<CalendarRow>>, row: CalendarRow, 
     return later.filter { it.date != null && it.date >= date && it.key != row.key }.take(max)
 }
 
+internal fun calendarWeekHolds(week: List<CalendarWeekDay>, row: CalendarRow?): Boolean =
+    row != null && week.any { day -> day.cards.any { card -> card.rows.any { it.key == row.key } } }
+
 enum class CalendarMosaicLayout { NONE, FULL, SPLIT, GRID }
 
 /** How a month day shows its titles: one picture, two halves, or a 2 x 2 grid whose last tile may be "+N". */

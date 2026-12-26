@@ -22,10 +22,12 @@ class MdbListHistoryService @Inject constructor(
         val snapshot = sync.ensureLoaded() ?: return add(scope, items)
         val projection = sync.currentProjection().takeIf { it !== MdbListProgressProjection.Empty }
         val index = projection?.mediaIndex ?: MdbListMediaIndex(snapshot)
-        val missing = items.filterNot { item ->
-            val target = snapshot.mutationTarget(item.media, projection, index) ?: return@filterNot false
-            snapshot.watched.any(target::matches) && snapshot.playback.none(target::covers)
-        }
+        val targets = items.map { item -> item to snapshot.mutationTarget(item.media, projection, index) }
+        val ids = targets.mapNotNull { (_, target) -> target?.media?.ids }.distinct()
+        val watched = snapshot.watched.filter { record -> ids.any { it.matches(record.media.ids) } }
+        val missing = targets.filterNot { (_, target) ->
+            target != null && watched.any(target::matches) && snapshot.playback.none(target::covers)
+        }.map { (item, _) -> item }
         if (missing.isEmpty()) return TrackingMutationResult(0)
         return add(scope, missing)
     }

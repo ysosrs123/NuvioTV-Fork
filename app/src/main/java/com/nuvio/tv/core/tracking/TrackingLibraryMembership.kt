@@ -142,3 +142,9 @@ fun mergeTrackingMembershipWithTabs(
         tabs.forEach { tab -> put(tab.key, membership[tab.key] == true) }
     }
 }
+
+/** The lists whose tick was changed, so a list that moved elsewhere in the meantime is left alone. */
+fun changedTrackingMembership(
+    loaded: Map<String, Boolean>,
+    selected: Map<String, Boolean>
+): Map<String, Boolean> = selected.filter { (key, isSelected) -> (loaded[key] == true) != isSelected }

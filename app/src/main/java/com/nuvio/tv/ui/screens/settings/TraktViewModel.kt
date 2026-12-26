@@ -361,6 +361,7 @@ class TraktViewModel @Inject constructor(
             traktLibraryService.clearCurrentProfile()
             traktSyncRepository.clearCurrentProfile()
             autoSyncAfterConnected()
+            traktLibraryService.ensureFresh()
         }
     }
 
@@ -475,8 +476,10 @@ class TraktViewModel @Inject constructor(
                     }
 
                     is TraktTokenPollResult.Approved -> {
+                        traktLibraryService.clearCurrentProfile()
                         traktSyncRepository.clearCurrentProfile()
                         traktSyncRepository.refreshAsync(TrackingRefreshIntent.INVALIDATED)
+                        viewModelScope.launch { traktLibraryService.ensureFresh() }
                         _uiState.update {
                             it.copy(
                                 isPolling = false,
